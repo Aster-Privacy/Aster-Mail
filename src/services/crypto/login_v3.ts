@@ -76,6 +76,7 @@ export async function derive_login_v3_input(
 let pending_sign_in: {
   user_hash: string;
   v1_proof: string;
+  required: boolean;
   created_at: number;
 } | null = null;
 
@@ -113,15 +114,26 @@ export function unpin_login_v3(user_hash: string): void {
   }
 }
 
-export function set_pending_login_v3(user_hash: string, v1_proof: string): void {
-  pending_sign_in = { user_hash, v1_proof, created_at: Date.now() };
+export function set_pending_login_v3(
+  user_hash: string,
+  v1_proof: string,
+  required = false,
+): void {
+  pending_sign_in = { user_hash, v1_proof, required, created_at: Date.now() };
 }
 
 export function clear_pending_login_v3(): void {
   pending_sign_in = null;
 }
 
-export function take_pending_login_v3(user_hash: string): string | null {
+export interface PendingLoginV3 {
+  v1_proof: string;
+  required: boolean;
+}
+
+export function take_pending_login_v3_entry(
+  user_hash: string,
+): PendingLoginV3 | null {
   const pending = pending_sign_in;
 
   pending_sign_in = null;
@@ -134,7 +146,11 @@ export function take_pending_login_v3(user_hash: string): string | null {
     return null;
   }
 
-  return pending.v1_proof;
+  return { v1_proof: pending.v1_proof, required: pending.required };
+}
+
+export function take_pending_login_v3(user_hash: string): string | null {
+  return take_pending_login_v3_entry(user_hash)?.v1_proof ?? null;
 }
 
 export interface LoginV3Request {
@@ -295,4 +311,18 @@ export async function enroll_login_v3(
   } finally {
     input?.fill(0);
   }
+}
+
+export async function enroll_login_v3_after_password_change(
+  user_hash: string,
+  v1_proof: string,
+  password_proof: string,
+): Promise<boolean> {
+  if (!is_login_v3_pinned(user_hash)) return false;
+
+  const enrolled = await enroll_login_v3(v1_proof, password_proof, user_hash);
+
+  if (!enrolled) unpin_login_v3(user_hash);
+
+  return enrolled;
 }
