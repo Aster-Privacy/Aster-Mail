@@ -29,6 +29,7 @@ import {
 
 import { api_client } from "@/services/api/client";
 import {
+  get_codes_status,
   save_recovery_backup,
   verify_codes_step_up,
 } from "@/services/api/recovery";
@@ -43,6 +44,7 @@ import {
   hash_recovery_code,
   decrypt_recovery_key_with_code,
   decrypt_vault_backup,
+  derive_code_verifier,
 } from "@/services/crypto/recovery_key";
 import {
   clear_pending_login_enrollment,
@@ -62,6 +64,7 @@ vi.mock("@/services/api/webauthn", () => ({
 }));
 
 vi.mock("@/services/api/recovery", () => ({
+  get_codes_status: vi.fn(),
   save_recovery_backup: vi.fn(),
   verify_codes_step_up: vi.fn(),
 }));
@@ -187,6 +190,7 @@ vi.mock("@aster/ui", async (import_original) => ({
 
 const mocked_get = vi.mocked(api_client.get);
 const mocked_save = vi.mocked(save_recovery_backup);
+const mocked_codes_status = vi.mocked(get_codes_status);
 const mocked_step_up = vi.mocked(verify_codes_step_up);
 const mocked_key_assertion = vi.mocked(step_up_key_assertion_if_enrolled);
 const mocked_vault = vi.mocked(get_vault_from_memory);
@@ -306,6 +310,12 @@ function find_button(label: string): HTMLButtonElement {
   return match;
 }
 
+async function wait_for_password_step() {
+  await wait_until(
+    () => container.querySelector("#codes-current-password") !== null,
+  );
+}
+
 async function submit_password(label: string, value = "correct horse") {
   const password_input = container.querySelector(
     "#codes-current-password",
@@ -327,6 +337,9 @@ describe("RecoveryCodesModal", () => {
     root = createRoot(container);
     mocked_get.mockReset();
     mocked_save.mockReset();
+    mocked_codes_status
+      .mockReset()
+      .mockResolvedValue({ data: { verifier_salts: [null, null] } } as never);
     vi.mocked(read_latest_vault).mockClear();
     mocked_step_up.mockReset();
     mocked_key_assertion.mockReset().mockResolvedValue(undefined);
@@ -409,9 +422,16 @@ describe("RecoveryCodesModal", () => {
 
     const first_code = shown_codes[0];
     const first_hash = await hash_recovery_code(first_code);
-    const matching_share = shares.find(
-      (share) => share.code_hash === first_hash,
+    const share_verifiers = await Promise.all(
+      shares.map((share) =>
+        derive_code_verifier(first_hash, share.verifier_salt as string),
+      ),
     );
+    const matching_share = shares.find(
+      (share, index) => share.code_verifier === share_verifiers[index],
+    );
+
+    expect(shares.every((share) => share.code_hash === "")).toBe(true);
 
     expect(matching_share).toBeTruthy();
 
@@ -461,9 +481,20 @@ describe("RecoveryCodesModal", () => {
     const first_shares = mocked_save.mock.calls[0][3];
     const second_shares = mocked_save.mock.calls[1][3];
 
-    expect(second_shares.map((share) => share.code_hash)).toEqual(
-      first_shares.map((share) => share.code_hash),
-    );
+    const shown = shown_codes();
+
+    for (const shares of [first_shares, second_shares]) {
+      expect(shares.map((share) => share.code_verifier)).toEqual(
+        await Promise.all(
+          shown.map(async (code, index) =>
+            derive_code_verifier(
+              await hash_recovery_code(code),
+              shares[index].verifier_salt as string,
+            ),
+          ),
+        ),
+      );
+    }
     expect(mocked_save.mock.calls[1][4]).toMatchObject({
       encrypted_vault: "encrypted-vault",
       expected_vault_sha256: "sha",
@@ -670,6 +701,7 @@ describe("RecoveryCodesModal", () => {
     const codes = await open_required_codes();
 
     await confirm_codes_saved();
+    await wait_for_password_step();
 
     expect(mocked_save).not.toHaveBeenCalled();
     expect(has_button("common.cancel")).toBe(false);
@@ -686,17 +718,22 @@ describe("RecoveryCodesModal", () => {
     expect(options).toMatchObject({ step_up_token: "step-up-token" });
     expect(shares).toHaveLength(10);
 
-    const expected_hashes = await Promise.all(
-      codes.map((code) => hash_recovery_code(code)),
+    expect(shares.every((share) => share.code_hash === "")).toBe(true);
+
+    const expected_verifiers = await Promise.all(
+      codes.map(async (code, index) =>
+        derive_code_verifier(
+          await hash_recovery_code(code),
+          shares[index].verifier_salt as string,
+        ),
+      ),
     );
 
-    expect(shares.map((share) => share.code_hash).sort()).toEqual(
-      [...expected_hashes].sort(),
+    expect(shares.map((share) => share.code_verifier)).toEqual(
+      expected_verifiers,
     );
 
-    const matching_share = shares.find(
-      (share) => share.code_hash === expected_hashes[0],
-    );
+    const matching_share = shares[0];
     const recovery_key = await decrypt_recovery_key_with_code(
       {
         encrypted_key: matching_share!.encrypted_recovery_key,
@@ -725,6 +762,92 @@ describe("RecoveryCodesModal", () => {
     );
   });
 
+  it("asks for the password before replacing codes even when salted verifiers exist", async () => {
+    vi.useRealTimers();
+
+    const salt = btoa("0123456789abcdef");
+
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [salt, salt], backup_generation: 4 },
+    } as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+
+    expect(mocked_save).not.toHaveBeenCalled();
+
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(mocked_step_up).toHaveBeenCalledTimes(1);
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(mocked_save.mock.calls[0][4]).toMatchObject({
+      step_up_token: "step-up-token",
+    });
+    expect(mocked_save.mock.calls[0][4]).not.toHaveProperty(
+      "current_code_proof",
+    );
+  });
+
+  it("asks for the password again when the server needs a fresh step-up", async () => {
+    vi.useRealTimers();
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "step up",
+        status: 403,
+        server_code: "STEP_UP_REQUIRED",
+      } as never)
+      .mockResolvedValueOnce({ data: { success: true } } as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => mocked_save.mock.calls.length === 1);
+    await wait_for_password_step();
+
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+    expect(container.textContent ?? "").not.toContain("step up");
+    expect(has_button("common.not_now")).toBe(false);
+
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(mocked_step_up).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["a network error", { error: "network down" }],
+    ["a server error", { error: "server down", status: 500 }],
+    [
+      "a validation error",
+      { error: "bad input", status: 400, server_code: "INVALID_INPUT" },
+    ],
+    [
+      "a refusal that is not a step-up",
+      { error: "forbidden", status: 403, server_code: "FORBIDDEN" },
+    ],
+  ])("shows %s instead of asking for the password again", async (_, reply) => {
+    vi.useRealTimers();
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [btoa("0123456789abcdef"), null] },
+    } as never);
+    mocked_save.mockResolvedValue(reply as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => (container.textContent ?? "").includes(reply.error));
+
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(has_button("common.not_now")).toBe(true);
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+    expect(on_close).not.toHaveBeenCalled();
+  });
+
   it("changes nothing when a required replacement stops at the password", async () => {
     vi.useRealTimers();
     mocked_step_up.mockResolvedValue({
@@ -734,6 +857,7 @@ describe("RecoveryCodesModal", () => {
     const codes = await open_required_codes();
 
     await confirm_codes_saved();
+    await wait_for_password_step();
     await submit_password(REQUIRED_ACTION, "wrong");
     await wait_until(() =>
       (container.textContent ?? "").includes(
@@ -755,6 +879,7 @@ describe("RecoveryCodesModal", () => {
     expect(shown_codes()).toEqual(codes);
 
     await click("common.continue");
+    await wait_for_password_step();
     await submit_password(REQUIRED_ACTION, "wrong");
     await wait_until(() => mocked_step_up.mock.calls.length === 4);
     await click("common.not_now");
@@ -774,6 +899,7 @@ describe("RecoveryCodesModal", () => {
     const codes = await open_required_codes();
 
     await confirm_codes_saved();
+    await wait_for_password_step();
     await submit_password(REQUIRED_ACTION);
     await wait_until(() => has_button("common.not_now"));
 
@@ -787,13 +913,27 @@ describe("RecoveryCodesModal", () => {
     expect(shown_codes()).toEqual(codes);
 
     await click("common.continue");
+    await wait_for_password_step();
     await submit_password(REQUIRED_ACTION);
     await wait_until(() => on_close.mock.calls.length === 1);
 
     expect(mocked_save).toHaveBeenCalledTimes(2);
-    expect(
-      mocked_save.mock.calls[1][3].map((share) => share.code_hash),
-    ).toEqual(mocked_save.mock.calls[0][3].map((share) => share.code_hash));
+    for (const call of mocked_save.mock.calls) {
+      const shares = call[3];
+
+      expect(
+        shares.map((share) => share.code_verifier),
+      ).toEqual(
+        await Promise.all(
+          codes.map(async (code, index) =>
+            derive_code_verifier(
+              await hash_recovery_code(code),
+              shares[index].verifier_salt as string,
+            ),
+          ),
+        ),
+      );
+    }
     expect(on_saved).toHaveBeenCalledTimes(1);
   });
 
@@ -810,6 +950,7 @@ describe("RecoveryCodesModal", () => {
       encrypted_vault: "server-vault",
       vault_nonce: "server-nonce",
     } as never);
+    await wait_for_password_step();
     await submit_password(REQUIRED_ACTION);
     await wait_until(() => on_close.mock.calls.length === 1);
 

@@ -67,6 +67,7 @@ export interface CodesStatus {
   verifier_salts?: (string | null)[];
   code_hash_optional?: boolean;
   backup_covers_published_keys?: boolean | null;
+  backup_generation?: number | null;
 }
 
 export interface VerifierCandidate {

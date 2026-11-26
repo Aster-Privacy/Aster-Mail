@@ -29,7 +29,6 @@ import {
   read_recovery_backup_floor,
   type RecoveryBackupBinding,
 } from "./recovery_backup_floor";
-import { is_code_hash_optional } from "./recovery_code_capability";
 import { zero_uint8_array } from "./secure_memory";
 
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -686,7 +685,6 @@ export async function matches_stored_code(
 
 export interface RecoveryShareOptions {
   verifier_salt?: string | null;
-  include_code_hash?: boolean;
 }
 
 export async function generate_recovery_share_data(
@@ -697,11 +695,9 @@ export async function generate_recovery_share_data(
   const code_hash = await hash_recovery_code(code);
   const encrypted = await encrypt_recovery_key_with_code(recovery_key, code);
   const verifier_salt = options.verifier_salt ?? generate_verifier_salt();
-  const include_code_hash =
-    options.include_code_hash ?? !is_code_hash_optional();
 
   return {
-    code_hash: include_code_hash ? code_hash : "",
+    code_hash: "",
     verifier_salt,
     code_verifier: await derive_code_verifier(code_hash, verifier_salt),
     code_salt: encrypted.salt,

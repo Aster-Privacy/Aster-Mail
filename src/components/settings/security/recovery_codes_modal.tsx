@@ -79,7 +79,11 @@ import {
   matches_stored_code,
 } from "@/services/crypto/recovery_key";
 import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
-import { current_recovery_backup_binding } from "@/services/crypto/recovery_backup_refresh";
+import {
+  current_recovery_backup_binding,
+  current_share_set_context,
+  is_recovery_backup_outdated,
+} from "@/services/crypto/recovery_backup_refresh";
 import { raise_recovery_backup_floor } from "@/services/crypto/recovery_backup_floor";
 import {
   save_recovery_backup,
@@ -95,6 +99,7 @@ import {
   read_kdf_version,
 } from "@/services/crypto/login_proof";
 import { step_up_key_assertion_if_enrolled } from "@/services/api/webauthn";
+import { STEP_UP_REQUIRED_CODE } from "@/services/api/step_up";
 import { user_facing_error } from "@/utils/user_facing_error";
 
 interface SaltResponse {
@@ -352,7 +357,11 @@ export function RecoveryCodesModal({
         };
       }
 
-      const binding = await current_recovery_backup_binding(latest.vault);
+      const context = await current_share_set_context();
+      const binding = await current_recovery_backup_binding(
+        latest.vault,
+        context.server_generation,
+      );
       const updated_vault = {
         ...latest.vault,
         recovery_codes: new_codes,
@@ -395,6 +404,15 @@ export function RecoveryCodesModal({
       );
 
       if (is_vault_conflict(save_response)) continue;
+
+      if (is_recovery_backup_outdated(save_response)) continue;
+
+      if (
+        save_response.status === 403 &&
+        save_response.server_code === STEP_UP_REQUIRED_CODE
+      ) {
+        return { status: "step_up_required" as const };
+      }
 
       if (save_response.error || !save_response.data?.success) {
         return {
@@ -476,6 +494,12 @@ export function RecoveryCodesModal({
         );
         on_saved();
         on_close();
+
+        return;
+      }
+
+      if (saved.status === "step_up_required") {
+        set_step("verify");
 
         return;
       }

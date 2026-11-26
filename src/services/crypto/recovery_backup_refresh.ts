@@ -63,6 +63,7 @@ import { ignore_error } from "@/lib/ignore_error";
 
 export const RECOVERY_BACKUP_REFRESH_DELAY_MS = 1500;
 export const BACKUP_DROPS_PUBLISHED_KEY = "backup_drops_published_key";
+export const RECOVERY_BACKUP_OUTDATED = "RECOVERY_BACKUP_OUTDATED";
 
 const KEY_FIELDS: (keyof EncryptedVault)[] = [
   "data_kek",
@@ -84,7 +85,12 @@ const KEY_FIELDS: (keyof EncryptedVault)[] = [
   "signed_prekey_private",
 ];
 
-type SaveOutcome = "saved" | "drops_published_key" | "failed";
+type SaveOutcome = "saved" | "drops_published_key" | "outdated" | "failed";
+
+export interface RecoveryShareSetContext {
+  share_options: RecoveryShareOptions;
+  server_generation: number;
+}
 
 let save_chain: Promise<unknown> = Promise.resolve();
 let refresh_timer: ReturnType<typeof setTimeout> | null = null;
@@ -121,14 +127,24 @@ export async function recovery_backup_binding_if_ready(
   return readiness.recovery_backup_bound ? binding : null;
 }
 
+export function server_backup_generation(value: unknown): number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0
+    ? value
+    : 0;
+}
+
 export async function current_recovery_backup_binding(
   vault?: EncryptedVault,
+  server_generation = 0,
 ): Promise<RecoveryBackupBinding | null> {
   const { get_current_account } = await import("@/services/account_manager");
 
   return recovery_backup_binding_if_ready(
     (await get_current_account())?.user?.id ?? "",
-    vault?.recovery_backup_generation ?? 0,
+    Math.max(
+      vault?.recovery_backup_generation ?? 0,
+      server_backup_generation(server_generation),
+    ),
   );
 }
 
@@ -178,23 +194,25 @@ export async function stored_user_id_for_email(
   }
 }
 
-async function current_set_share_options(): Promise<RecoveryShareOptions> {
+export async function current_share_set_context(): Promise<RecoveryShareSetContext> {
   try {
     const status = (await get_codes_status({ skip_cache: true })).data;
     const salts = status?.verifier_salts ?? [];
     const first = salts[0];
+    const server_generation = server_backup_generation(
+      status?.backup_generation,
+    );
 
     if (typeof first === "string" && salts.every((salt) => salt === first)) {
-      return {
-        verifier_salt: first,
-        include_code_hash: status?.code_hash_optional !== true,
-      };
+      return { share_options: { verifier_salt: first }, server_generation };
     }
+
+    return { share_options: {}, server_generation };
   } catch (caught) {
     ignore_error("services/crypto/recovery_backup_refresh:status", caught);
   }
 
-  return { include_code_hash: true };
+  return { share_options: {}, server_generation: 0 };
 }
 
 function key_material_of(vault: EncryptedVault): [string, unknown][] {
@@ -240,6 +258,18 @@ async function is_already_backed_up(
   if (!last_backed_up || last_backed_up.user_id !== user_id) return false;
 
   return last_backed_up.digest === (await key_material_digest(vault));
+}
+
+export function is_recovery_backup_outdated(
+  response: ApiResponse<unknown>,
+): boolean {
+  if (response.status !== 409) return false;
+
+  const body = response.body ?? {};
+
+  return [response.server_code, body.code, body.error].some(
+    (value) => value === RECOVERY_BACKUP_OUTDATED,
+  );
 }
 
 export function is_backup_drops_published_key(
@@ -297,7 +327,11 @@ async function save_backup_once(
   const recovery_key = generate_recovery_key();
 
   try {
-    const binding = await current_recovery_backup_binding(vault);
+    const context = await current_share_set_context();
+    const binding = await current_recovery_backup_binding(
+      vault,
+      context.server_generation,
+    );
     const backup = await encrypt_vault_backup(
       await build_backup_vault(vault, passphrase),
       recovery_key,
@@ -306,7 +340,7 @@ async function save_backup_once(
     const shares = await generate_all_recovery_shares(
       codes,
       recovery_key,
-      await current_set_share_options(),
+      context.share_options,
     );
     const backup_key_fingerprints = await backup_key_fingerprints_of(vault);
     const response = await save_recovery_backup(
@@ -318,6 +352,8 @@ async function save_backup_once(
     );
 
     if (is_backup_drops_published_key(response)) return "drops_published_key";
+
+    if (is_recovery_backup_outdated(response)) return "outdated";
 
     if (response.error || response.data?.success !== true) return "failed";
 
@@ -372,6 +408,10 @@ async function save_with_retry(
 
   let outcome = await save_backup_once(vault, passphrase, codes);
 
+  if (outcome === "outdated") {
+    outcome = await save_backup_once(vault, passphrase, codes);
+  }
+
   if (outcome === "drops_published_key") {
     const merged = await merged_with_server(vault, passphrase);
     const retry_codes = recovery_codes_of(merged);
@@ -393,11 +433,23 @@ export function refresh_recovery_backup(
   return serialized(() => save_with_retry(vault, passphrase));
 }
 
+export function is_server_backup_unbound(
+  vault: EncryptedVault,
+  server_generation?: number | null,
+): boolean {
+  if (server_generation === undefined) {
+    return (vault.recovery_backup_generation ?? 0) <= 0;
+  }
+
+  return server_backup_generation(server_generation) === 0;
+}
+
 export async function reseal_unbound_recovery_backup(
   vault: EncryptedVault,
   passphrase: string,
+  server_generation?: number | null,
 ): Promise<boolean> {
-  if ((vault.recovery_backup_generation ?? 0) > 0) return false;
+  if (!is_server_backup_unbound(vault, server_generation)) return false;
 
   if (recovery_codes_of(vault).length === 0) return false;
 
@@ -505,6 +557,7 @@ export function backup_needs_catch_up(
 async function catch_up_from_latest_vault(
   user_id: string,
   covers: boolean | null | undefined,
+  server_generation?: number | null,
 ): Promise<boolean> {
   const passphrase = vault_passphrase();
 
@@ -523,7 +576,11 @@ async function catch_up_from_latest_vault(
     );
 
     if (!needed) {
-      return reseal_unbound_recovery_backup(latest.vault, passphrase);
+      return reseal_unbound_recovery_backup(
+        latest.vault,
+        passphrase,
+        server_generation,
+      );
     }
 
     return refresh_recovery_backup(latest.vault, passphrase);
@@ -553,6 +610,7 @@ export async function check_recovery_backup_coverage(): Promise<boolean> {
     return await catch_up_from_latest_vault(
       user_id,
       response.data.backup_covers_published_keys,
+      response.data.backup_generation,
     );
   } catch (caught) {
     ignore_error("services/crypto/recovery_backup_refresh:check", caught);
