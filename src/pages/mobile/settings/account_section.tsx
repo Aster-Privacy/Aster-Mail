@@ -159,6 +159,9 @@ function RecoveryModal({
           }
         />
         {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
+        <p className="mt-3 text-xs text-txt-muted">
+          {t("common.recovery_email_readable_notice")}
+        </p>
       </ModalBody>
       <ModalFooter>
         <Button variant="ghost" onClick={on_close}>

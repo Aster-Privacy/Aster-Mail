@@ -336,6 +336,7 @@ export const ja = {
       "アカウントの復旧に使用されるメールアドレスです",
     recovery_email_modal_description:
       "アクセスできなくなった場合にアカウントを復旧するために使用されます。",
+    recovery_email_readable_notice: "このアドレスに確認メッセージとパスワードのリセットメッセージを送信するため、Aster Mail はサーバー上にこのアドレスの読み取り可能なコピーを保持します。",
     enter_recovery_email: "復旧用メールアドレスを入力",
     enter_valid_email: "有効なメールアドレスを入力してください",
     failed_to_save:
@@ -10559,8 +10560,8 @@ export const ja = {
     fetching_auth_data: "認証データを取得中...",
     verifying_credentials: "認証情報を確認中...",
     sign_in_enhanced_unavailable: "Aster Mail はこのアカウントで強化されたサインイン保護を使用できなかったため、まだサインインしていません。別のデバイスでパスワードを変更した場合は、もう一度サインインすると標準の保護で続行できます。",
-    sign_in_standard_protection: "強化されたサインイン保護は現在利用できないため、標準の保護でサインインしました。",
     sign_in_older_method_requested: "サーバーがこのデバイスに、アカウントで以前のサインイン方法を使うよう求めたため、まだサインインしていません。別のデバイスでパスワードを変更した場合を除き、これは起こらないはずです。パスワードを変更した場合は、もう一度サインインして続行してください。変更していない場合は、続行しないでください。",
+    sign_in_standard_protection: "強化されたサインイン保護は現在利用できないため、標準の保護でサインインしました。",
     sign_in_enhanced_required: "Aster Mail は強化されたサインイン保護を使用できなかったため、サインインしていません。このデバイスは、このアカウントに強化された保護でのみサインインします。数分後にもう一度お試しください。",
     checkout_link_expired: "このサインインリンクは有効期限が切れています。ユーザー名とパスワードでサインインしてください。",
     decrypting_vault: "キー保管庫を復号中...",

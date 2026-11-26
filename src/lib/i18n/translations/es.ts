@@ -301,6 +301,7 @@ export const es = {
       "Este es el correo usado para recuperar tu cuenta",
     recovery_email_modal_description:
       "Este correo se usará para recuperar tu cuenta si pierdes acceso.",
+    recovery_email_readable_notice: "Para enviar mensajes de verificación y de restablecimiento de contraseña a esta dirección, Aster Mail guarda una copia legible de ella en el servidor.",
     enter_recovery_email: "Ingresa el correo de recuperación",
     enter_valid_email: "Ingresa un correo válido",
     failed_to_save:
@@ -10848,8 +10849,8 @@ export const es = {
     fetching_auth_data: "Obteniendo datos de autenticación...",
     verifying_credentials: "Verificando credenciales...",
     sign_in_enhanced_unavailable: "Aster Mail no pudo usar la protección de inicio de sesión mejorada para esta cuenta, así que aún no has iniciado sesión. Si cambiaste tu contraseña en otro dispositivo, vuelve a iniciar sesión para continuar con la protección estándar.",
-    sign_in_standard_protection: "La protección de inicio de sesión mejorada no está disponible en este momento, así que iniciaste sesión con la protección estándar.",
     sign_in_older_method_requested: "El servidor pidió a este dispositivo que use el método de inicio de sesión anterior para tu cuenta, así que aún no has iniciado sesión. Esto no debería ocurrir a menos que hayas cambiado tu contraseña en otro dispositivo. Si la cambiaste, vuelve a iniciar sesión para continuar. Si no la cambiaste, no continúes.",
+    sign_in_standard_protection: "La protección de inicio de sesión mejorada no está disponible en este momento, así que iniciaste sesión con la protección estándar.",
     sign_in_enhanced_required: "Aster Mail no pudo usar la protección de inicio de sesión mejorada, así que no has iniciado sesión. Este dispositivo solo inicia sesión en esta cuenta con protección mejorada. Vuelve a intentarlo en unos minutos.",
     checkout_link_expired: "Este enlace de inicio de sesión ha caducado. Inicia sesión con tu nombre de usuario y contraseña.",
     decrypting_vault: "Descifrando tu bóveda de claves...",

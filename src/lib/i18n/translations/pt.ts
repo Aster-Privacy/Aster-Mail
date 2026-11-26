@@ -286,6 +286,7 @@ export const pt = {
       "Este é o e-mail utilizado para recuperar a sua conta",
     recovery_email_modal_description:
       "Este e-mail será utilizado para recuperar a sua conta caso perca o acesso.",
+    recovery_email_readable_notice: "Para enviar mensagens de verificação e de reposição da palavra-passe para este endereço, o Aster Mail guarda uma cópia legível dele no servidor.",
     enter_recovery_email: "Introduza o e-mail de recuperação",
     enter_valid_email: "Introduza um e-mail válido",
     failed_to_save:
@@ -10932,8 +10933,8 @@ export const pt = {
     fetching_auth_data: "A obter dados de autenticação...",
     verifying_credentials: "A verificar credenciais...",
     sign_in_enhanced_unavailable: "O Aster Mail não conseguiu utilizar a proteção de início de sessão melhorada nesta conta, pelo que ainda não iniciou sessão. Se alterou a palavra-passe noutro dispositivo, inicie sessão novamente para continuar com a proteção padrão.",
-    sign_in_standard_protection: "A proteção de início de sessão avançada não está disponível de momento, por isso iniciou sessão com a proteção padrão.",
     sign_in_older_method_requested: "O servidor pediu a este dispositivo que utilize o método de início de sessão anterior para a sua conta, por isso ainda não iniciou sessão. Isto só deveria acontecer se tivesse alterado a palavra-passe noutro dispositivo. Se a alterou, inicie sessão novamente para continuar. Se não a alterou, não continue.",
+    sign_in_standard_protection: "A proteção de início de sessão avançada não está disponível de momento, por isso iniciou sessão com a proteção padrão.",
     sign_in_enhanced_required: "O Aster Mail não conseguiu usar a proteção de início de sessão reforçada, por isso não iniciou sessão. Este dispositivo só inicia sessão nesta conta com proteção reforçada. Tente novamente dentro de alguns minutos.",
     checkout_link_expired: "Esta ligação de início de sessão expirou. Inicie sessão com o seu nome de utilizador e palavra-passe.",
     decrypting_vault: "A desencriptar o seu cofre de chaves...",

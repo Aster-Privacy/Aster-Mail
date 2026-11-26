@@ -288,6 +288,7 @@ export const tr = {
       "Bu, hesabınızı kurtarmak için kullanılan e-posta adresidir",
     recovery_email_modal_description:
       "Erişiminizi kaybederseniz hesabınızı kurtarmak için bu e-posta kullanılacaktır.",
+    recovery_email_readable_notice: "Bu adrese doğrulama ve şifre sıfırlama iletileri göndermek için Aster Mail, adresin okunabilir bir kopyasını sunucuda tutar.",
     enter_recovery_email: "Kurtarma e-postasını girin",
     enter_valid_email: "Geçerli bir e-posta girin",
     failed_to_save:
@@ -10722,8 +10723,8 @@ export const tr = {
     fetching_auth_data: "Kimlik doğrulama verileri alınıyor...",
     verifying_credentials: "Kimlik bilgileri doğrulanıyor...",
     sign_in_enhanced_unavailable: "Aster Mail bu hesap için gelişmiş oturum açma korumasını kullanamadı, bu nedenle henüz oturum açmadınız. Parolanızı başka bir cihazda değiştirdiyseniz standart korumayla devam etmek için yeniden oturum açın.",
-    sign_in_standard_protection: "Gelişmiş oturum açma koruması şu anda kullanılamıyor, bu yüzden standart korumayla oturum açtınız.",
     sign_in_older_method_requested: "Sunucu bu cihazdan hesabınız için eski oturum açma yöntemini kullanmasını istedi, bu nedenle henüz oturum açmadınız. Şifrenizi başka bir cihazda değiştirmediyseniz bu durum yaşanmamalıdır. Değiştirdiyseniz devam etmek için tekrar oturum açın. Değiştirmediyseniz devam etmeyin.",
+    sign_in_standard_protection: "Gelişmiş oturum açma koruması şu anda kullanılamıyor, bu yüzden standart korumayla oturum açtınız.",
     sign_in_enhanced_required: "Aster Mail gelişmiş oturum açma korumasını kullanamadı, bu nedenle oturum açmadınız. Bu cihaz bu hesapta yalnızca gelişmiş korumayla oturum açar. Birkaç dakika sonra yeniden deneyin.",
     checkout_link_expired: "Bu oturum açma bağlantısının süresi doldu. Kullanıcı adınız ve parolanızla oturum açın.",
     decrypting_vault: "Anahtar kasanız çözülüyor...",

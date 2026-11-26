@@ -1313,6 +1313,7 @@ export interface CommonTranslations {
   recovery_email: string;
   recovery_email_description: string;
   recovery_email_modal_description: string;
+  recovery_email_readable_notice: string;
   enter_recovery_email: string;
   enter_valid_email: string;
   failed_to_save: string;
@@ -10011,8 +10012,8 @@ export interface AuthTranslations {
   fetching_auth_data: string;
   verifying_credentials: string;
   sign_in_enhanced_unavailable: string;
-  sign_in_standard_protection: string;
   sign_in_older_method_requested: string;
+  sign_in_standard_protection: string;
   sign_in_enhanced_required: string;
   checkout_link_expired: string;
   decrypting_vault: string;

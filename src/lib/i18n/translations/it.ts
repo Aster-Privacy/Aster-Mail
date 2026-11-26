@@ -294,6 +294,7 @@ export const it = {
       "Questa è l'email utilizzata per recuperare il tuo account",
     recovery_email_modal_description:
       "Questa email verrà utilizzata per recuperare il tuo account in caso di perdita dell'accesso.",
+    recovery_email_readable_notice: "Per inviare messaggi di verifica e di reimpostazione della password a questo indirizzo, Aster Mail ne conserva una copia leggibile sul server.",
     enter_recovery_email: "Inserisci email di recupero",
     enter_valid_email: "Inserisci un'email valida",
     failed_to_save:
@@ -10884,8 +10885,8 @@ export const it = {
     fetching_auth_data: "Recupero dati di autenticazione...",
     verifying_credentials: "Verifica credenziali...",
     sign_in_enhanced_unavailable: "Aster Mail non è riuscito a usare la protezione di accesso avanzata per questo account, quindi non hai ancora eseguito l'accesso. Se hai cambiato la password su un altro dispositivo, accedi di nuovo per continuare con la protezione standard.",
-    sign_in_standard_protection: "La protezione di accesso avanzata non è al momento disponibile, quindi hai effettuato l'accesso con la protezione standard.",
     sign_in_older_method_requested: "Il server ha chiesto a questo dispositivo di usare il metodo di accesso precedente per il tuo account, quindi non hai ancora effettuato l'accesso. Questo non dovrebbe succedere a meno che tu non abbia cambiato la password su un altro dispositivo. Se l'hai cambiata, accedi di nuovo per continuare. Se non l'hai cambiata, non continuare.",
+    sign_in_standard_protection: "La protezione di accesso avanzata non è al momento disponibile, quindi hai effettuato l'accesso con la protezione standard.",
     sign_in_enhanced_required: "Aster Mail non è riuscito a usare la protezione di accesso avanzata, quindi non hai eseguito l'accesso. Questo dispositivo accede a questo account solo con la protezione avanzata. Riprova tra qualche minuto.",
     checkout_link_expired: "Questo link di accesso è scaduto. Accedi con il tuo nome utente e la tua password.",
     decrypting_vault: "Decrittazione del tuo vault di chiavi...",

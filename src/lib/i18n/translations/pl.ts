@@ -297,6 +297,7 @@ export const pl = {
       "To jest adres e-mail używany do odzyskiwania konta",
     recovery_email_modal_description:
       "Ten adres e-mail zostanie użyty do odzyskania konta w przypadku utraty dostępu.",
+    recovery_email_readable_notice: "Aby wysyłać na ten adres wiadomości weryfikacyjne i wiadomości resetowania hasła, Aster Mail przechowuje jego czytelną kopię na serwerze.",
     enter_recovery_email: "Wprowadź e-mail do odzyskiwania",
     enter_valid_email: "Wprowadź prawidłowy adres e-mail",
     failed_to_save:
@@ -11074,8 +11075,8 @@ export const pl = {
     fetching_auth_data: "Pobieranie danych uwierzytelniania...",
     verifying_credentials: "Weryfikowanie poświadczeń...",
     sign_in_enhanced_unavailable: "Aster Mail nie mógł użyć rozszerzonej ochrony logowania dla tego konta, więc nie zalogowano Cię jeszcze. Jeśli zmieniono hasło na innym urządzeniu, zaloguj się ponownie, aby kontynuować ze standardową ochroną.",
-    sign_in_standard_protection: "Rozszerzona ochrona logowania jest teraz niedostępna, więc zalogowano Cię ze standardową ochroną.",
     sign_in_older_method_requested: "Serwer poprosił to urządzenie o użycie starszej metody logowania do Twojego konta, więc nie jesteś jeszcze zalogowany. Nie powinno się to zdarzyć, chyba że zmieniłeś hasło na innym urządzeniu. Jeśli je zmieniłeś, zaloguj się ponownie, aby kontynuować. Jeśli nie, nie kontynuuj.",
+    sign_in_standard_protection: "Rozszerzona ochrona logowania jest teraz niedostępna, więc zalogowano Cię ze standardową ochroną.",
     sign_in_enhanced_required: "Aster Mail nie mógł użyć rozszerzonej ochrony logowania, więc nie jesteś zalogowany. To urządzenie loguje się do tego konta tylko z rozszerzoną ochroną. Spróbuj ponownie za kilka minut.",
     checkout_link_expired: "Ten link logowania wygasł. Zaloguj się, podając nazwę użytkownika i hasło.",
     decrypting_vault: "Odszyfrowywanie sejfu kluczy...",
