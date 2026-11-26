@@ -738,6 +738,9 @@ describe("a pinned account whose salt this device knows", () => {
     const first = await login_user({ user_hash: "abc", password_hash: "proof" });
 
     expect(first.server_code).toBe(LOGIN_V3_UNAVAILABLE);
+    expect(first.error).toBe(
+      get_active_translations().auth.sign_in_older_method_requested,
+    );
 
     const second = await login_user({
       user_hash: "abc",

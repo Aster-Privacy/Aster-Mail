@@ -165,6 +165,9 @@ describe("login_user with the newer sign-in", () => {
     expect(sign_in_v3).not.toHaveBeenCalled();
     expect(post).not.toHaveBeenCalled();
     expect(response.server_code).toBe(LOGIN_V3_UNAVAILABLE);
+    expect(response.error).toBe(
+      get_active_translations().auth.sign_in_older_method_requested,
+    );
     expect(is_login_v3_pinned("hash")).toBe(true);
   });
 

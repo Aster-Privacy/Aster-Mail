@@ -9680,6 +9680,7 @@ export const zh_CN = {
     verifying_credentials: "验证凭据中...",
     sign_in_enhanced_unavailable: "Aster Mail 无法为此帐户使用增强登录保护，因此你尚未登录。如果你在另一台设备上更改了密码，请重新登录以继续使用标准保护。",
     sign_in_standard_protection: "增强登录保护暂时不可用，因此你已使用标准保护登录。",
+    sign_in_older_method_requested: "服务器要求此设备为你的账户使用旧版登录方式，因此你尚未登录。除非你在另一台设备上更改了密码，否则不应出现这种情况。如果你更改了密码，请重新登录以继续。如果没有更改，请不要继续。",
     sign_in_enhanced_required: "Aster Mail 无法使用增强的登录保护，因此你尚未登录。此设备仅使用增强保护登录此帐户。请几分钟后重试。",
     checkout_link_expired: "此登录链接已过期。请使用你的用户名和密码登录。",
     decrypting_vault: "解密密钥库中...",

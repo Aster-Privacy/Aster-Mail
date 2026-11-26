@@ -10012,6 +10012,7 @@ export interface AuthTranslations {
   verifying_credentials: string;
   sign_in_enhanced_unavailable: string;
   sign_in_standard_protection: string;
+  sign_in_older_method_requested: string;
   sign_in_enhanced_required: string;
   checkout_link_expired: string;
   decrypting_vault: string;

@@ -385,6 +385,7 @@ export function forget_standard_sign_in_consent(): void {
 
 async function enhanced_sign_in_unavailable<T>(
   user_hash: string,
+  older_method_requested: boolean,
 ): Promise<ApiResponse<T>> {
   standard_sign_in_consent = {
     user_hash,
@@ -396,7 +397,11 @@ async function enhanced_sign_in_unavailable<T>(
   try {
     const { get_active_translations } = await import("@/lib/i18n/translations");
 
-    message = get_active_translations().auth.sign_in_enhanced_unavailable;
+    const auth_strings = get_active_translations().auth;
+
+    message = older_method_requested
+      ? auth_strings.sign_in_older_method_requested
+      : auth_strings.sign_in_enhanced_unavailable;
   } catch (caught) {
     ignore_error("services/api/auth:enhanced_unavailable_message", caught);
   }
@@ -449,7 +454,10 @@ export async function login_user(
     !v3_response && (!!v1_proof || is_login_v3_pinned(request.user_hash));
 
   if (expects_enhanced && !take_standard_sign_in_consent(request.user_hash)) {
-    return enhanced_sign_in_unavailable<LoginResponse>(request.user_hash);
+    return enhanced_sign_in_unavailable<LoginResponse>(
+      request.user_hash,
+      !v1_proof,
+    );
   }
 
   if (v3_response) forget_standard_sign_in_consent();
