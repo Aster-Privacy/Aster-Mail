@@ -93,6 +93,7 @@ import { set_my_badge_prefs } from "@/stores/my_badge_prefs_store";
 import { format_date } from "@/utils/date_format";
 import { is_reauth_required } from "@/services/api/step_up";
 import {
+  allow_recovery_email_delivery,
   get_recovery_email,
   save_recovery_email,
   INVALID_RECOVERY_EMAIL_CODE,
@@ -262,6 +263,7 @@ export function AccountSection() {
   const [show_modal, set_show_modal] = useState(false);
   const [pending, set_pending] = useState(false);
   const [resending, set_resending] = useState(false);
+  const [allowing_delivery, set_allowing_delivery] = useState(false);
   const [show_reset_confirm, set_show_reset_confirm] = useState(false);
   const [show_step_up, set_show_step_up] = useState(false);
   const [step_up_mode, set_step_up_mode] = useState<
@@ -612,6 +614,21 @@ export function AccountSection() {
       set_pending(false);
       set_show_step_up(false);
       show_toast(t("common.recovery_email_removed"), "success");
+    }
+  };
+
+  const handle_allow_delivery = async () => {
+    if (allowing_delivery) return;
+    set_allowing_delivery(true);
+    try {
+      if (await allow_recovery_email_delivery(recovery)) {
+        set_recovery({ ...recovery, needs_server_copy: false });
+        show_toast(t("common.recovery_email_delivery_allowed"), "success");
+      } else {
+        show_toast(t("common.recovery_email_delivery_failed"), "error");
+      }
+    } finally {
+      set_allowing_delivery(false);
     }
   };
 
@@ -966,6 +983,11 @@ export function AccountSection() {
           description={
             <>
               {t("common.recovery_email_description")}
+              {recovery.needs_server_copy && (
+                <span className="block mt-1 text-txt-tertiary">
+                  {t("common.recovery_email_delivery_description")}
+                </span>
+              )}
               {pending && recovery.email && !recovery.verified && (
                 <span className="block mt-1 text-txt-tertiary">
                   {t("common.verification_sent").replace(
@@ -1008,6 +1030,17 @@ export function AccountSection() {
               >
                 {recovery.exists ? t("common.update") : t("common.add")}
               </Button>
+              {recovery.needs_server_copy && (
+                <Button
+                  disabled={allowing_delivery}
+                  is_loading={allowing_delivery}
+                  size="md"
+                  variant="outline"
+                  onClick={() => void handle_allow_delivery()}
+                >
+                  {t("common.recovery_email_delivery_allow")}
+                </Button>
+              )}
               {recovery.exists && !recovery.verified && (
                 <Button
                   disabled={resending}
