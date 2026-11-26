@@ -19,6 +19,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 const FLOOR_KEY_PREFIX = "aster_recovery_backup_floor:";
+export const MAX_RECOVERY_BACKUP_GENERATION = Number.MAX_SAFE_INTEGER;
+export const MAX_RECOVERY_BACKUP_GENERATION_STEP = 1024;
 
 export interface RecoveryBackupBinding {
   user_id: string;
@@ -43,7 +45,11 @@ export function read_recovery_backup_floor(user_id: string): number {
     const raw = globalThis.localStorage?.getItem(floor_key(user_id));
     const value = raw ? Number(raw) : 0;
 
-    return Number.isSafeInteger(value) && value > 0 ? value : 0;
+    return Number.isSafeInteger(value) &&
+      value > 0 &&
+      value < MAX_RECOVERY_BACKUP_GENERATION
+      ? value
+      : 0;
   } catch {
     return 0;
   }
@@ -79,4 +85,40 @@ export function next_recovery_backup_binding(
     user_id,
     generation: Math.max(read_recovery_backup_floor(user_id), known) + 1,
   };
+}
+
+export function fit_recovery_backup_binding(
+  binding: RecoveryBackupBinding,
+  server_generation = 0,
+): RecoveryBackupBinding | null {
+  const server =
+    Number.isSafeInteger(server_generation) && server_generation > 0
+      ? server_generation
+      : 0;
+  const generation =
+    server > 0 &&
+    binding.generation > server + MAX_RECOVERY_BACKUP_GENERATION_STEP
+      ? server + 1
+      : binding.generation;
+
+  if (!Number.isSafeInteger(generation) || generation <= 0) return null;
+
+  return generation <= MAX_RECOVERY_BACKUP_GENERATION
+    ? { ...binding, generation }
+    : null;
+}
+
+export function settle_recovery_backup_floor(
+  user_id: string,
+  generation: number,
+): void {
+  if (!user_id || !Number.isSafeInteger(generation) || generation <= 0) {
+    return;
+  }
+
+  try {
+    globalThis.localStorage?.setItem(floor_key(user_id), String(generation));
+  } catch {
+    return;
+  }
 }

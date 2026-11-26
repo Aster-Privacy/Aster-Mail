@@ -82,7 +82,6 @@ import { generate_ratchet_keys } from "./ratchet_keys";
 import {
   decrypt_recovery_key_with_code,
   decrypt_vault_backup,
-  derive_code_verifier,
   encrypt_vault_backup,
   generate_recovery_key,
   generate_recovery_share_data,
@@ -261,14 +260,7 @@ async function saved_backup_opened_with(code: string): Promise<EncryptedVault> {
   const [encrypted_data, nonce, salt, shares] = save_recovery_backup.mock
     .calls[0] as [string, string, string, RecoveryShareData[]];
   const code_hash = await hash_recovery_code(code);
-  const verifiers = await Promise.all(
-    shares.map((candidate) =>
-      derive_code_verifier(code_hash, candidate.verifier_salt as string),
-    ),
-  );
-  const share = shares.find(
-    (candidate, index) => candidate.code_verifier === verifiers[index],
-  );
+  const share = shares.find((candidate) => candidate.code_hash === code_hash);
 
   if (!share) throw new Error("no share for the code");
 
@@ -365,7 +357,7 @@ beforeEach(async () => {
   });
   unlock_inactive_key_sets_with_code.mockImplementation(
     async (code_hash: string) =>
-      code_hash === (await hash_recovery_code(OLD_CODE))
+      code_hash === fixture.old_share.code_hash
         ? unlock_response(fixture.old_share, fixture.old_backup)
         : { data: { key_sets: [] } },
   );

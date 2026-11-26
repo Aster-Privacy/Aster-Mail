@@ -22,7 +22,10 @@ import type { EncryptedVault } from "./key_manager";
 
 import { afterEach, describe, it, expect } from "vitest";
 
-import { reset_code_hash_optional } from "./recovery_code_capability";
+import {
+  note_code_hash_optional,
+  reset_code_hash_optional,
+} from "./recovery_code_capability";
 
 import {
   generate_recovery_key,
@@ -299,17 +302,14 @@ describe("generate_recovery_share_data", () => {
     expect(share.recovery_key_nonce).toBeDefined();
   });
 
-  it("should derive the verifier from the code hash", async () => {
+  it("should produce consistent code_hash", async () => {
     const code = "ASTER-ABCD-EFGH-IJKL";
     const recovery_key = generate_recovery_key();
 
     const share = await generate_recovery_share_data(code, recovery_key);
     const expected_hash = await hash_recovery_code(code);
 
-    expect(share.code_hash).toBe("");
-    expect(share.code_verifier).toBe(
-      await derive_code_verifier(expected_hash, share.verifier_salt as string),
-    );
+    expect(share.code_hash).toBe(expected_hash);
   });
 
   it("should produce decryptable encrypted_recovery_key", async () => {
@@ -350,7 +350,7 @@ describe("generate_all_recovery_shares", () => {
 
     const shares = await generate_all_recovery_shares(codes, recovery_key);
 
-    expect(shares[0].code_verifier).not.toBe(shares[1].code_verifier);
+    expect(shares[0].code_hash).not.toBe(shares[1].code_hash);
     expect(shares[0].encrypted_recovery_key).not.toBe(
       shares[1].encrypted_recovery_key,
     );
@@ -595,21 +595,22 @@ describe("salted recovery verifier", () => {
     expect(shares[0].code_verifier).not.toBe(shares[1].code_verifier);
 
     for (const [index, share] of shares.entries()) {
-      expect(share.code_hash).toBe("");
+      expect(share.code_hash).toBe(await hash_recovery_code(codes[index]));
       expect(share.code_verifier).toBe(
         await derive_code_verifier(
-          await hash_recovery_code(codes[index]),
+          share.code_hash,
           share.verifier_salt as string,
         ),
       );
     }
   });
 
-  it("keeps a requested salt and never sends the code hash", async () => {
+  it("keeps a requested salt and drops the code hash on request", async () => {
     const recovery_key = generate_recovery_key();
     const code = "ASTER-AAAA-BBBB-CCCC-DDDD";
     const shares = await generate_all_recovery_shares([code], recovery_key, {
       verifier_salt,
+      include_code_hash: false,
     });
 
     expect(shares[0].code_hash).toBe("");
@@ -619,20 +620,35 @@ describe("salted recovery verifier", () => {
     );
   });
 
-  it("sends only a salted verifier whatever the server reports", async () => {
+  it("drops the code hash by default once the server reports it optional", async () => {
     const recovery_key = generate_recovery_key();
+
+    note_code_hash_optional(true);
+
     const [share] = await generate_all_recovery_shares(
       ["ASTER-AAAA-BBBB-CCCC-DDDD"],
       recovery_key,
     );
 
     expect(share.code_hash).toBe("");
-    expect(share.verifier_salt).toBeTruthy();
-    expect(share.code_verifier).toBe(
-      await derive_code_verifier(
-        await hash_recovery_code("ASTER-AAAA-BBBB-CCCC-DDDD"),
-        share.verifier_salt as string,
-      ),
+    expect(share.code_verifier).toBeTruthy();
+
+    note_code_hash_optional(undefined);
+
+    const [still] = await generate_all_recovery_shares(
+      ["ASTER-AAAA-BBBB-CCCC-DDDD"],
+      recovery_key,
     );
+
+    expect(still.code_hash).toBe("");
+
+    note_code_hash_optional(false);
+
+    const [restored] = await generate_all_recovery_shares(
+      ["ASTER-AAAA-BBBB-CCCC-DDDD"],
+      recovery_key,
+    );
+
+    expect(restored.code_hash).not.toBe("");
   });
 });

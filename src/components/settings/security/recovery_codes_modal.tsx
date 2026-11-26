@@ -84,7 +84,7 @@ import {
   current_share_set_context,
   is_recovery_backup_outdated,
 } from "@/services/crypto/recovery_backup_refresh";
-import { raise_recovery_backup_floor } from "@/services/crypto/recovery_backup_floor";
+import { settle_recovery_backup_floor } from "@/services/crypto/recovery_backup_floor";
 import {
   save_recovery_backup,
   verify_codes_step_up,
@@ -328,6 +328,8 @@ export function RecoveryCodesModal({
     new_codes: string[],
     recovery_key: Uint8Array,
   ) => {
+    let refused_generation = 0;
+
     for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
       const latest = await read_latest_vault(passphrase);
 
@@ -361,6 +363,7 @@ export function RecoveryCodesModal({
       const binding = await current_recovery_backup_binding(
         latest.vault,
         context.server_generation,
+        refused_generation,
       );
       const updated_vault = {
         ...latest.vault,
@@ -405,7 +408,10 @@ export function RecoveryCodesModal({
 
       if (is_vault_conflict(save_response)) continue;
 
-      if (is_recovery_backup_outdated(save_response)) continue;
+      if (is_recovery_backup_outdated(save_response)) {
+        refused_generation = binding?.generation ?? 0;
+        continue;
+      }
 
       if (
         save_response.status === 403 &&
@@ -423,7 +429,7 @@ export function RecoveryCodesModal({
       }
 
       if (binding) {
-        raise_recovery_backup_floor(binding.user_id, binding.generation);
+        settle_recovery_backup_floor(binding.user_id, binding.generation);
       }
 
       return {

@@ -39,6 +39,8 @@ import {
   store_vault_in_memory,
 } from "@/services/crypto/memory_key_store";
 import { read_latest_vault } from "@/services/crypto/vault_cas_write";
+import { reset_sync_format_readiness_cache } from "@/services/api/sync_format_readiness";
+import { read_recovery_backup_floor } from "@/services/crypto/recovery_backup_floor";
 import { store_encrypted_vault } from "@/contexts/auth/session_passphrase";
 import {
   hash_recovery_code,
@@ -57,6 +59,10 @@ vi.mock("@/services/api/client", () => ({
     post: vi.fn(),
     put: vi.fn(),
   },
+}));
+
+vi.mock("@/services/account_manager", () => ({
+  get_current_account: async () => ({ user: { id: "user-1" } }),
 }));
 
 vi.mock("@/services/api/webauthn", () => ({
@@ -337,6 +343,8 @@ describe("RecoveryCodesModal", () => {
     root = createRoot(container);
     mocked_get.mockReset();
     mocked_save.mockReset();
+    reset_sync_format_readiness_cache();
+    globalThis.localStorage?.clear();
     mocked_codes_status
       .mockReset()
       .mockResolvedValue({ data: { verifier_salts: [null, null] } } as never);
@@ -788,6 +796,38 @@ describe("RecoveryCodesModal", () => {
     expect(mocked_save.mock.calls[0][4]).not.toHaveProperty(
       "current_code_proof",
     );
+  });
+
+  it("retries a refused backup at a strictly higher generation", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "outdated",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_OUTDATED",
+      } as never)
+      .mockResolvedValueOnce({ data: { success: true } } as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(read_recovery_backup_floor("user-1")).toBe(6);
   });
 
   it("asks for the password again when the server needs a fresh step-up", async () => {

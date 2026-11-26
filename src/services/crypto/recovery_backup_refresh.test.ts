@@ -7,12 +7,10 @@ const encrypt_vault_backup = vi.fn();
 const generate_all_recovery_shares = vi.fn();
 const clear_recovery_key = vi.fn();
 const recovery_key = new Uint8Array(32).fill(9);
+const readiness = vi.fn();
 
 vi.mock("../api/sync_format_readiness", () => ({
-  get_sync_format_readiness: async () => ({
-    ratchet_sync_bound: true,
-    recovery_backup_bound: true,
-  }),
+  get_sync_format_readiness: () => readiness(),
 }));
 
 vi.mock("./vault_cas_write", () => ({
@@ -42,6 +40,10 @@ vi.mock("@/services/account_manager", () => ({
   get_current_account: async () => ({ user: { id: "user-refresh" } }),
 }));
 
+import {
+  read_recovery_backup_floor,
+  raise_recovery_backup_floor,
+} from "./recovery_backup_floor";
 import { refresh_recovery_backup } from "./recovery_backup_refresh";
 
 const CODES = ["ASTER-AAAA-BBBB-CCCC-DDDD", "ASTER-EEEE-FFFF-GGGG-HHHH"];
@@ -73,6 +75,10 @@ describe("refresh_recovery_backup", () => {
     generate_all_recovery_shares.mockResolvedValue([{ share_index: 0 }]);
     save_recovery_backup.mockResolvedValue({ data: { success: true } });
     get_codes_status.mockResolvedValue({ data: { verifier_salts: [null] } });
+    readiness.mockResolvedValue({
+      ratchet_sync_bound: true,
+      recovery_backup_bound: true,
+    });
   });
 
   it("rewraps the backup for every current code without a vault update", async () => {
@@ -84,7 +90,7 @@ describe("refresh_recovery_backup", () => {
     expect(generate_all_recovery_shares).toHaveBeenCalledWith(
       CODES,
       recovery_key,
-      {},
+      { include_code_hash: true },
     );
     expect(save_recovery_backup).toHaveBeenCalledWith(
       "evb",
@@ -106,7 +112,28 @@ describe("refresh_recovery_backup", () => {
     expect(generate_all_recovery_shares).toHaveBeenCalledWith(
       CODES,
       recovery_key,
-      { verifier_salt: "c2FsdA==" },
+      { verifier_salt: "c2FsdA==", include_code_hash: true },
+    );
+  });
+
+  it("leaves the code hash out only once the server reports it optional", async () => {
+    get_codes_status.mockResolvedValue({
+      data: { verifier_salts: ["c2FsdA=="], code_hash_optional: true },
+    });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
+
+    get_codes_status.mockResolvedValue({
+      data: { verifier_salts: ["c2FsdA=="], code_hash_optional: false },
+    });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
+
+    expect(generate_all_recovery_shares.mock.calls.map((call) => call[2])).toEqual(
+      [
+        { verifier_salt: "c2FsdA==", include_code_hash: false },
+        { verifier_salt: "c2FsdA==", include_code_hash: true },
+      ],
     );
   });
 
@@ -122,7 +149,7 @@ describe("refresh_recovery_backup", () => {
     await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
 
     expect(generate_all_recovery_shares.mock.calls.map((call) => call[2])).toEqual(
-      [{}, {}],
+      [{ include_code_hash: false }, { include_code_hash: true }],
     );
   });
 
@@ -159,6 +186,87 @@ describe("refresh_recovery_backup", () => {
     expect(save_recovery_backup).toHaveBeenCalledTimes(2);
     expect(encrypt_vault_backup.mock.calls[1][2]).toMatchObject({
       generation: 10,
+    });
+  });
+
+  it("retries above the refused generation even when the status has not moved", async () => {
+    get_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null], backup_generation: 4 },
+    });
+    save_recovery_backup
+      .mockResolvedValueOnce({
+        error: "outdated",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_OUTDATED",
+      })
+      .mockResolvedValueOnce({ data: { success: true } });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
+
+    const [first, second] = encrypt_vault_backup.mock.calls.map(
+      (call) => call[2].generation,
+    );
+
+    expect(first).toBe(5);
+    expect(second).toBeGreaterThan(first);
+  });
+
+  it("writes an unbound backup while the account is not ready for bound ones", async () => {
+    readiness.mockResolvedValue({
+      ratchet_sync_bound: true,
+      recovery_backup_bound: false,
+    });
+    raise_recovery_backup_floor("user-refresh", 7);
+
+    await expect(
+      refresh_recovery_backup(
+        { ...vault(), recovery_backup_generation: 7 } as ReturnType<
+          typeof vault
+        >,
+        "pass",
+      ),
+    ).resolves.toBe(true);
+
+    expect(encrypt_vault_backup.mock.calls[0][2]).toBeNull();
+  });
+
+  it("comes back to the server generation when the local floor ran far ahead", async () => {
+    raise_recovery_backup_floor("user-refresh", 5000);
+    get_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null], backup_generation: 10 },
+    });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
+
+    expect(encrypt_vault_backup.mock.calls[0][2]).toMatchObject({
+      generation: 11,
+    });
+    expect(read_recovery_backup_floor("user-refresh")).toBe(11);
+  });
+
+  it("falls back to an unbound backup at the end of the generation range", async () => {
+    await expect(
+      refresh_recovery_backup(
+        {
+          ...vault(),
+          recovery_backup_generation: Number.MAX_SAFE_INTEGER,
+        } as ReturnType<typeof vault>,
+        "pass",
+      ),
+    ).resolves.toBe(true);
+
+    expect(encrypt_vault_backup.mock.calls[0][2]).toBeNull();
+  });
+
+  it("ignores a server generation outside the safe range", async () => {
+    get_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null], backup_generation: 2 ** 60 },
+    });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
+
+    expect(encrypt_vault_backup.mock.calls[0][2]).toMatchObject({
+      generation: 1,
     });
   });
 
