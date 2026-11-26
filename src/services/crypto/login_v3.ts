@@ -114,6 +114,30 @@ export function unpin_login_v3(user_hash: string): void {
   }
 }
 
+export function clear_local_storage_keeping_login_v3_pins(): void {
+  const kept: [string, string][] = [];
+
+  try {
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index);
+      const value = key ? localStorage.getItem(key) : null;
+
+      if (key && value !== null && key.startsWith(LOGIN_V3_PIN_PREFIX)) {
+        kept.push([key, value]);
+      }
+    }
+  } catch {
+    kept.length = 0;
+  }
+
+  try {
+    localStorage.clear();
+    for (const [key, value] of kept) localStorage.setItem(key, value);
+  } catch {
+    return;
+  }
+}
+
 export function set_pending_login_v3(
   user_hash: string,
   v1_proof: string,
