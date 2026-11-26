@@ -1336,6 +1336,10 @@ export interface CommonTranslations {
   security_key_error_failed: string;
   recovery_email_removed: string;
   recovery_email_hidden: string;
+  recovery_email_delivery_description: string;
+  recovery_email_delivery_allow: string;
+  recovery_email_delivery_allowed: string;
+  recovery_email_delivery_failed: string;
   profile_picture_updated: string;
   profile_picture_removed: string;
   failed_save_profile_picture: string;
@@ -10008,6 +10012,8 @@ export interface AuthTranslations {
   verifying_credentials: string;
   sign_in_enhanced_unavailable: string;
   sign_in_standard_protection: string;
+  sign_in_enhanced_required: string;
+  checkout_link_expired: string;
   decrypting_vault: string;
   getting_user_info: string;
   checkout_confirm_title: string;

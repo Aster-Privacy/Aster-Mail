@@ -1965,6 +1965,10 @@ export const ko = {
       "보안 키에 문제가 발생했습니다. 다시 시도하세요.",
     recovery_email_removed: "복구 이메일이 제거되었습니다",
     recovery_email_hidden: "이 계정에 저장됨",
+    recovery_email_delivery_description: "이 주소로 비밀번호 재설정 및 계정 메시지를 받으려면 Aster Mail이 서버에 이 주소의 읽을 수 있는 사본을 보관해야 합니다.",
+    recovery_email_delivery_allow: "복구 메일 허용",
+    recovery_email_delivery_allowed: "이 주소에 복구 메일이 켜져 있습니다.",
+    recovery_email_delivery_failed: "복구 메일을 켤 수 없습니다. 다시 시도하세요.",
     failed_save_profile_color:
       "색상 선택을 저장하지 못했습니다. 다시 시도하세요.",
     image_load_failed:
@@ -10384,6 +10388,8 @@ export const ko = {
     verifying_credentials: "자격 증명 확인 중...",
     sign_in_enhanced_unavailable: "Aster Mail에서 이 계정에 강화된 로그인 보호를 사용할 수 없어 아직 로그인되지 않았습니다. 다른 기기에서 암호를 변경했다면 다시 로그인하여 표준 보호로 계속하세요.",
     sign_in_standard_protection: "강화된 로그인 보호를 지금 사용할 수 없어 표준 보호로 로그인했습니다.",
+    sign_in_enhanced_required: "Aster Mail에서 강화된 로그인 보호를 사용할 수 없어 로그인되지 않았습니다. 이 기기는 강화된 보호로만 이 계정에 로그인합니다. 몇 분 후에 다시 시도하세요.",
+    checkout_link_expired: "이 로그인 링크가 만료되었습니다. 사용자 이름과 비밀번호로 로그인하세요.",
     decrypting_vault: "키 금고 복호화 중...",
     getting_user_info: "사용자 정보 가져오는 중...",
     checkout_confirm_title: "로그인 완료",

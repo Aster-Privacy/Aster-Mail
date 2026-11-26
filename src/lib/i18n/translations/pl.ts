@@ -1840,6 +1840,10 @@ export const pl = {
       "Wystąpił problem z kluczem bezpieczeństwa. Spróbuj ponownie.",
     recovery_email_removed: "E-mail odzyskiwania został usunięty",
     recovery_email_hidden: "Zapisano na tym koncie",
+    recovery_email_delivery_description: "Aby otrzymywać na ten adres wiadomości o resetowaniu hasła i koncie, Aster Mail musi przechowywać jego czytelną kopię na serwerze.",
+    recovery_email_delivery_allow: "Zezwól na wiadomości odzyskiwania",
+    recovery_email_delivery_allowed: "Wiadomości odzyskiwania są włączone dla tego adresu.",
+    recovery_email_delivery_failed: "Nie udało się włączyć wiadomości odzyskiwania. Spróbuj ponownie.",
     failed_save_profile_color:
       "Wybrany kolor nie został zapisany. Spróbuj ponownie.",
     image_load_failed:
@@ -11071,6 +11075,8 @@ export const pl = {
     verifying_credentials: "Weryfikowanie poświadczeń...",
     sign_in_enhanced_unavailable: "Aster Mail nie mógł użyć rozszerzonej ochrony logowania dla tego konta, więc nie zalogowano Cię jeszcze. Jeśli zmieniono hasło na innym urządzeniu, zaloguj się ponownie, aby kontynuować ze standardową ochroną.",
     sign_in_standard_protection: "Rozszerzona ochrona logowania jest teraz niedostępna, więc zalogowano Cię ze standardową ochroną.",
+    sign_in_enhanced_required: "Aster Mail nie mógł użyć rozszerzonej ochrony logowania, więc nie jesteś zalogowany. To urządzenie loguje się do tego konta tylko z rozszerzoną ochroną. Spróbuj ponownie za kilka minut.",
+    checkout_link_expired: "Ten link logowania wygasł. Zaloguj się, podając nazwę użytkownika i hasło.",
     decrypting_vault: "Odszyfrowywanie sejfu kluczy...",
     getting_user_info: "Pobieranie informacji o użytkowniku...",
     checkout_confirm_title: "Dokończ logowanie",

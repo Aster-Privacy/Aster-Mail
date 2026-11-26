@@ -37,8 +37,12 @@ vi.mock("@/services/crypto/login_v3", async (original) => ({
   sign_in_v3,
 }));
 
-const { forget_standard_sign_in_consent, LOGIN_V3_UNAVAILABLE, login_user } =
-  await import("./auth");
+const {
+  forget_standard_sign_in_consent,
+  LOGIN_V3_REQUIRED,
+  LOGIN_V3_UNAVAILABLE,
+  login_user,
+} = await import("./auth");
 const { set_pending_login_v3, clear_pending_login_v3, is_login_v3_pinned } =
   await import("@/services/crypto/login_v3");
 const { get_active_translations } = await import("@/lib/i18n/translations");
@@ -111,6 +115,26 @@ describe("login_user with the newer sign-in", () => {
     expect(response.error).toBe(
       get_active_translations().auth.sign_in_enhanced_unavailable,
     );
+    expect(set_authenticated).not.toHaveBeenCalled();
+  });
+
+  it("never falls back for an account this device holds to the newer sign-in", async () => {
+    post.mockResolvedValue({ data: session });
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      set_pending_login_v3("hash", "proof", true);
+      sign_in_v3.mockResolvedValue(null);
+
+      const response = await login_user(request as never);
+
+      expect(response.data).toBeUndefined();
+      expect(response.server_code).toBe(LOGIN_V3_REQUIRED);
+      expect(response.error).toBe(
+        get_active_translations().auth.sign_in_enhanced_required,
+      );
+    }
+
+    expect(post).not.toHaveBeenCalled();
     expect(set_authenticated).not.toHaveBeenCalled();
   });
 
