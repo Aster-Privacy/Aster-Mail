@@ -278,6 +278,29 @@ describe("refresh_recovery_backup", () => {
     expect(read_recovery_backup_floor("user-refresh")).toBe(3000);
   });
 
+  it("stops when a step refusal reports an empty server floor", async () => {
+    raise_recovery_backup_floor("user-refresh", 3000);
+    get_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null], backup_generation: 0 },
+    });
+    save_recovery_backup.mockResolvedValue({
+      error: "too far",
+      status: 409,
+      server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+      body: {
+        code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        backup_generation: 0,
+      },
+    });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(
+      false,
+    );
+
+    expect(save_recovery_backup).toHaveBeenCalledTimes(1);
+    expect(read_recovery_backup_floor("user-refresh")).toBe(3000);
+  });
+
   it("still rebases when its floor is within one step of the refused floor", async () => {
     raise_recovery_backup_floor("user-refresh", 2500);
     get_codes_status.mockResolvedValue({

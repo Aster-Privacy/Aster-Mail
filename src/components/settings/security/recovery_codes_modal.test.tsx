@@ -914,6 +914,41 @@ describe("RecoveryCodesModal", () => {
     expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
   });
 
+  it("stops when a step refusal carries no server floor", async () => {
+    vi.useRealTimers();
+    raise_recovery_backup_floor("user-1", 3000);
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 0 },
+    } as never);
+    mocked_save.mockResolvedValue({
+      error: "too far",
+      status: 409,
+      server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+      body: { code: "RECOVERY_BACKUP_GENERATION_TOO_FAR" },
+    } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_backup_ahead",
+      ),
+    );
+
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(read_recovery_backup_floor("user-1")).toBe(3000);
+    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+  });
+
   it("builds the new shares with the share options the server reports", async () => {
     vi.useRealTimers();
     const salt = btoa("verifier-salt-16");

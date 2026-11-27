@@ -332,7 +332,7 @@ export function RecoveryCodesModal({
     new_codes: string[],
     recovery_key: Uint8Array,
   ) => {
-    let refused_generation = 0;
+    let refused_generation: number | null = null;
 
     for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
       const latest = await read_latest_vault(passphrase);
@@ -367,12 +367,12 @@ export function RecoveryCodesModal({
       const binding = await current_recovery_backup_binding(
         latest.vault,
         context.server_generation,
-        refused_generation,
+        refused_generation ?? 0,
       );
 
       if (
         binding &&
-        refused_generation > 0 &&
+        refused_generation !== null &&
         !backup_floor_within_reach(binding.generation - 1, refused_generation)
       ) {
         return {

@@ -425,7 +425,7 @@ async function save_backup_once(
   vault: EncryptedVault,
   passphrase: string,
   codes: string[],
-  refused_generation = 0,
+  refused_generation: number | null = null,
 ): Promise<SaveResult> {
   const recovery_key = generate_recovery_key();
   let generation = 0;
@@ -439,14 +439,14 @@ async function save_backup_once(
     const binding = await current_recovery_backup_binding(
       vault,
       context.server_generation,
-      refused_generation,
+      refused_generation ?? 0,
     );
 
     generation = binding?.generation ?? 0;
 
     if (
       binding &&
-      refused_generation > 0 &&
+      refused_generation !== null &&
       !backup_floor_within_reach(binding.generation - 1, refused_generation)
     ) {
       return result("ahead");
