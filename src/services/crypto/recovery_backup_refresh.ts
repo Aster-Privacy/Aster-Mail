@@ -43,9 +43,9 @@ import {
   backup_floor_within_reach,
   fit_recovery_backup_binding,
   next_recovery_backup_binding,
+  raise_recovery_backup_floor,
   read_recovery_backup_floor,
   RecoveryBackupBindingUnavailableError,
-  settle_recovery_backup_floor,
   type RecoveryBackupBinding,
 } from "./recovery_backup_floor";
 import { is_code_hash_optional } from "./recovery_code_capability";
@@ -215,7 +215,7 @@ export async function record_recovery_backup_generation(
 ): Promise<void> {
   if (!binding) return;
 
-  settle_recovery_backup_floor(binding.user_id, binding.generation);
+  raise_recovery_backup_floor(binding.user_id, binding.generation);
 
   const base = vault ?? get_vault_from_memory();
 

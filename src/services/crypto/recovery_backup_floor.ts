@@ -113,10 +113,3 @@ export function fit_recovery_backup_binding(
 ): RecoveryBackupBinding | null {
   return usable_recovery_backup_generation(binding.generation) ? binding : null;
 }
-
-export function settle_recovery_backup_floor(
-  user_id: string,
-  generation: number,
-): void {
-  raise_recovery_backup_floor(user_id, generation);
-}

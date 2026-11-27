@@ -27,7 +27,6 @@ import {
   next_recovery_backup_binding,
   raise_recovery_backup_floor,
   read_recovery_backup_floor,
-  settle_recovery_backup_floor,
 } from "./recovery_backup_floor";
 
 const USER = "user-floor";
@@ -95,25 +94,25 @@ describe("next_recovery_backup_binding", () => {
   });
 });
 
-describe("settle_recovery_backup_floor", () => {
+describe("raise_recovery_backup_floor after a save", () => {
   beforeEach(() => {
     globalThis.localStorage?.clear();
   });
 
   it("never moves the floor down", () => {
     raise_recovery_backup_floor(USER, 5000);
-    settle_recovery_backup_floor(USER, 11);
+    raise_recovery_backup_floor(USER, 11);
 
     expect(read_recovery_backup_floor(USER)).toBe(5000);
 
-    settle_recovery_backup_floor(USER, 5001);
+    raise_recovery_backup_floor(USER, 5001);
 
     expect(read_recovery_backup_floor(USER)).toBe(5001);
   });
 
   it("ignores a generation at the end of the range", () => {
     raise_recovery_backup_floor(USER, 9);
-    settle_recovery_backup_floor(USER, MAX_RECOVERY_BACKUP_GENERATION);
+    raise_recovery_backup_floor(USER, MAX_RECOVERY_BACKUP_GENERATION);
     raise_recovery_backup_floor(USER, MAX_RECOVERY_BACKUP_GENERATION);
 
     expect(read_recovery_backup_floor(USER)).toBe(9);
@@ -121,8 +120,8 @@ describe("settle_recovery_backup_floor", () => {
 
   it("ignores generations that are not positive safe integers", () => {
     raise_recovery_backup_floor(USER, 9);
-    settle_recovery_backup_floor(USER, 0);
-    settle_recovery_backup_floor(USER, 2 ** 60);
+    raise_recovery_backup_floor(USER, 0);
+    raise_recovery_backup_floor(USER, 2 ** 60);
 
     expect(read_recovery_backup_floor(USER)).toBe(9);
   });

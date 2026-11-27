@@ -87,7 +87,7 @@ import {
 } from "@/services/crypto/recovery_backup_refresh";
 import {
   backup_floor_within_reach,
-  settle_recovery_backup_floor,
+  raise_recovery_backup_floor,
 } from "@/services/crypto/recovery_backup_floor";
 import {
   save_recovery_backup,
@@ -454,7 +454,7 @@ export function RecoveryCodesModal({
       }
 
       if (binding) {
-        settle_recovery_backup_floor(binding.user_id, binding.generation);
+        raise_recovery_backup_floor(binding.user_id, binding.generation);
       }
 
       return {
