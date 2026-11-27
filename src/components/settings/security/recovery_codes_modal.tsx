@@ -411,12 +411,12 @@ export function RecoveryCodesModal({
         ),
       );
 
-      if (is_vault_conflict(save_response)) continue;
-
       if (is_recovery_backup_outdated(save_response)) {
         refused_generation = binding?.generation ?? 0;
         continue;
       }
+
+      if (is_vault_conflict(save_response)) continue;
 
       if (
         save_response.status === 403 &&

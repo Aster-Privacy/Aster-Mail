@@ -439,9 +439,8 @@ describe("RecoveryCodesModal", () => {
       (share, index) => share.code_verifier === share_verifiers[index],
     );
 
-    expect(shares.every((share) => share.code_hash === "")).toBe(true);
-
     expect(matching_share).toBeTruthy();
+    expect(matching_share!.code_hash).toBe(first_hash);
 
     const recovery_key = await decrypt_recovery_key_with_code(
       {
@@ -726,7 +725,9 @@ describe("RecoveryCodesModal", () => {
     expect(options).toMatchObject({ step_up_token: "step-up-token" });
     expect(shares).toHaveLength(10);
 
-    expect(shares.every((share) => share.code_hash === "")).toBe(true);
+    expect(shares.map((share) => share.code_hash)).toEqual(
+      await Promise.all(codes.map((code) => hash_recovery_code(code))),
+    );
 
     const expected_verifiers = await Promise.all(
       codes.map(async (code, index) =>
