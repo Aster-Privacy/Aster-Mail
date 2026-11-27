@@ -8,13 +8,14 @@ const generate_all_recovery_shares = vi.fn();
 const clear_recovery_key = vi.fn();
 const recovery_key = new Uint8Array(32).fill(9);
 const readiness = vi.fn();
+const write_vault_merged = vi.fn();
 
 vi.mock("../api/sync_format_readiness", () => ({
   get_sync_format_readiness: () => readiness(),
 }));
 
 vi.mock("./vault_cas_write", () => ({
-  write_vault_merged: async () => ({ status: "written" }),
+  write_vault_merged: (...args: unknown[]) => write_vault_merged(...args),
 }));
 
 vi.mock("../api/recovery", () => ({
@@ -78,7 +79,9 @@ describe("refresh_recovery_backup", () => {
     readiness.mockResolvedValue({
       ratchet_sync_bound: true,
       recovery_backup_bound: true,
+      known: true,
     });
+    write_vault_merged.mockResolvedValue({ status: "written" });
   });
 
   it("rewraps the backup for every current code without a vault update", async () => {
@@ -129,12 +132,12 @@ describe("refresh_recovery_backup", () => {
 
     await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
 
-    expect(generate_all_recovery_shares.mock.calls.map((call) => call[2])).toEqual(
-      [
-        { verifier_salt: "c2FsdA==", include_code_hash: false },
-        { verifier_salt: "c2FsdA==", include_code_hash: true },
-      ],
-    );
+    expect(
+      generate_all_recovery_shares.mock.calls.map((call) => call[2]),
+    ).toEqual([
+      { verifier_salt: "c2FsdA==", include_code_hash: false },
+      { verifier_salt: "c2FsdA==", include_code_hash: true },
+    ]);
   });
 
   it("starts a fresh salt when the set is partly salted or the status fails", async () => {
@@ -148,9 +151,9 @@ describe("refresh_recovery_backup", () => {
 
     await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
 
-    expect(generate_all_recovery_shares.mock.calls.map((call) => call[2])).toEqual(
-      [{ include_code_hash: false }, { include_code_hash: true }],
-    );
+    expect(
+      generate_all_recovery_shares.mock.calls.map((call) => call[2]),
+    ).toEqual([{ include_code_hash: false }, { include_code_hash: true }]);
   });
 
   it("binds the backup above the generation the server holds", async () => {
@@ -211,10 +214,11 @@ describe("refresh_recovery_backup", () => {
     expect(second).toBeGreaterThan(first);
   });
 
-  it("writes an unbound backup while the account is not ready for bound ones", async () => {
+  it("keeps binding above a bound generation even when the account reports not ready", async () => {
     readiness.mockResolvedValue({
       ratchet_sync_bound: true,
       recovery_backup_bound: false,
+      known: true,
     });
     raise_recovery_backup_floor("user-refresh", 7);
 
@@ -227,10 +231,91 @@ describe("refresh_recovery_backup", () => {
       ),
     ).resolves.toBe(true);
 
-    expect(encrypt_vault_backup.mock.calls[0][2]).toBeNull();
+    expect(encrypt_vault_backup.mock.calls[0][2]).toMatchObject({
+      generation: 8,
+    });
   });
 
-  it("comes back to the server generation when the local floor ran far ahead", async () => {
+  it("keeps binding when the readiness check fails and the vault holds a bound generation", async () => {
+    readiness.mockResolvedValue({
+      ratchet_sync_bound: false,
+      recovery_backup_bound: false,
+      known: false,
+    });
+
+    await expect(
+      refresh_recovery_backup(
+        { ...vault(), recovery_backup_generation: 7 } as ReturnType<
+          typeof vault
+        >,
+        "pass",
+      ),
+    ).resolves.toBe(true);
+
+    expect(readiness).not.toHaveBeenCalled();
+    expect(encrypt_vault_backup.mock.calls[0][2]).toMatchObject({
+      generation: 8,
+    });
+  });
+
+  it("keeps binding when only the vault marker shows a bound backup", async () => {
+    readiness.mockResolvedValue({
+      ratchet_sync_bound: false,
+      recovery_backup_bound: false,
+      known: false,
+    });
+
+    await expect(
+      refresh_recovery_backup(
+        { ...vault(), recovery_backup_v2: true } as ReturnType<typeof vault>,
+        "pass",
+      ),
+    ).resolves.toBe(true);
+
+    expect(encrypt_vault_backup.mock.calls[0][2]).toMatchObject({
+      generation: 1,
+    });
+  });
+
+  it("skips the write while readiness is unknown and nothing shows a bound backup", async () => {
+    readiness.mockResolvedValue({
+      ratchet_sync_bound: false,
+      recovery_backup_bound: false,
+      known: false,
+    });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(false);
+
+    expect(save_recovery_backup).not.toHaveBeenCalled();
+  });
+
+  it("writes an unbound first backup while the server is not ready for bound ones", async () => {
+    readiness.mockResolvedValue({
+      ratchet_sync_bound: false,
+      recovery_backup_bound: false,
+      known: true,
+    });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
+
+    expect(encrypt_vault_backup.mock.calls[0][2]).toBeNull();
+    expect(write_vault_merged).not.toHaveBeenCalled();
+  });
+
+  it("stamps the bound format marker in the vault after a bound save", async () => {
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
+
+    expect(write_vault_merged).toHaveBeenCalledWith(
+      expect.objectContaining({
+        next: expect.objectContaining({
+          recovery_backup_generation: 1,
+          recovery_backup_v2: true,
+        }),
+      }),
+    );
+  });
+
+  it("stays above the local floor when the server reports a much lower generation", async () => {
     raise_recovery_backup_floor("user-refresh", 5000);
     get_codes_status.mockResolvedValue({
       data: { verifier_salts: [null], backup_generation: 10 },
@@ -239,12 +324,27 @@ describe("refresh_recovery_backup", () => {
     await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
 
     expect(encrypt_vault_backup.mock.calls[0][2]).toMatchObject({
-      generation: 11,
+      generation: 5001,
     });
-    expect(read_recovery_backup_floor("user-refresh")).toBe(11);
+    expect(read_recovery_backup_floor("user-refresh")).toBe(5001);
   });
 
-  it("falls back to an unbound backup at the end of the generation range", async () => {
+  it("skips the write when the server reports a generation at the end of the range", async () => {
+    raise_recovery_backup_floor("user-refresh", 9);
+    get_codes_status.mockResolvedValue({
+      data: {
+        verifier_salts: [null],
+        backup_generation: Number.MAX_SAFE_INTEGER - 1,
+      },
+    });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(false);
+
+    expect(save_recovery_backup).not.toHaveBeenCalled();
+    expect(read_recovery_backup_floor("user-refresh")).toBe(9);
+  });
+
+  it("skips the write instead of writing unbound at the end of the generation range", async () => {
     await expect(
       refresh_recovery_backup(
         {
@@ -253,9 +353,9 @@ describe("refresh_recovery_backup", () => {
         } as ReturnType<typeof vault>,
         "pass",
       ),
-    ).resolves.toBe(true);
+    ).resolves.toBe(false);
 
-    expect(encrypt_vault_backup.mock.calls[0][2]).toBeNull();
+    expect(save_recovery_backup).not.toHaveBeenCalled();
   });
 
   it("ignores a server generation outside the safe range", async () => {

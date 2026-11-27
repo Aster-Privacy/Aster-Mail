@@ -23,6 +23,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   MAX_RECOVERY_BACKUP_GENERATION,
   fit_recovery_backup_binding,
+  next_recovery_backup_binding,
   raise_recovery_backup_floor,
   read_recovery_backup_floor,
   settle_recovery_backup_floor,
@@ -31,43 +32,51 @@ import {
 const USER = "user-floor";
 
 describe("fit_recovery_backup_binding", () => {
-  it("keeps a generation within the step the server accepts", () => {
+  it("keeps a generation inside the range whatever the server reports", () => {
     expect(
-      fit_recovery_backup_binding({ user_id: USER, generation: 1034 }, 10),
-    ).toEqual({ user_id: USER, generation: 1034 });
-  });
-
-  it("returns to one above the server once the step is exceeded", () => {
+      fit_recovery_backup_binding({ user_id: USER, generation: 1035 }),
+    ).toEqual({ user_id: USER, generation: 1035 });
     expect(
-      fit_recovery_backup_binding({ user_id: USER, generation: 1035 }, 10),
-    ).toEqual({ user_id: USER, generation: 11 });
-  });
-
-  it("leaves the generation alone when the server holds none", () => {
-    expect(
-      fit_recovery_backup_binding({ user_id: USER, generation: 90000 }, 0),
+      fit_recovery_backup_binding({ user_id: USER, generation: 90000 }),
     ).toEqual({ user_id: USER, generation: 90000 });
   });
 
-  it("drops the binding past the end of the range", () => {
+  it("drops the binding at the end of the range", () => {
+    for (const generation of [
+      MAX_RECOVERY_BACKUP_GENERATION,
+      MAX_RECOVERY_BACKUP_GENERATION + 1,
+      0,
+      -3,
+      1.5,
+    ]) {
+      expect(
+        fit_recovery_backup_binding({ user_id: USER, generation }),
+      ).toBeNull();
+    }
     expect(
       fit_recovery_backup_binding({
         user_id: USER,
-        generation: MAX_RECOVERY_BACKUP_GENERATION + 1,
+        generation: MAX_RECOVERY_BACKUP_GENERATION - 1,
       }),
-    ).toBeNull();
-    expect(
-      fit_recovery_backup_binding(
-        { user_id: USER, generation: MAX_RECOVERY_BACKUP_GENERATION + 1 },
-        MAX_RECOVERY_BACKUP_GENERATION,
-      ),
-    ).toBeNull();
-    expect(
-      fit_recovery_backup_binding({
-        user_id: USER,
-        generation: MAX_RECOVERY_BACKUP_GENERATION,
-      }),
-    ).toEqual({ user_id: USER, generation: MAX_RECOVERY_BACKUP_GENERATION });
+    ).toEqual({
+      user_id: USER,
+      generation: MAX_RECOVERY_BACKUP_GENERATION - 1,
+    });
+  });
+});
+
+describe("next_recovery_backup_binding", () => {
+  beforeEach(() => {
+    globalThis.localStorage?.clear();
+  });
+
+  it("stays above the floor when the server reports a much lower generation", () => {
+    raise_recovery_backup_floor(USER, 5000);
+
+    expect(next_recovery_backup_binding(USER, 10)).toEqual({
+      user_id: USER,
+      generation: 5001,
+    });
   });
 });
 
@@ -76,17 +85,23 @@ describe("settle_recovery_backup_floor", () => {
     globalThis.localStorage?.clear();
   });
 
-  it("moves the floor down to a generation the server accepted", () => {
+  it("never moves the floor down", () => {
     raise_recovery_backup_floor(USER, 5000);
     settle_recovery_backup_floor(USER, 11);
 
-    expect(read_recovery_backup_floor(USER)).toBe(11);
+    expect(read_recovery_backup_floor(USER)).toBe(5000);
+
+    settle_recovery_backup_floor(USER, 5001);
+
+    expect(read_recovery_backup_floor(USER)).toBe(5001);
   });
 
-  it("ignores a floor at the end of the range so the device is not stuck", () => {
+  it("ignores a generation at the end of the range", () => {
+    raise_recovery_backup_floor(USER, 9);
     settle_recovery_backup_floor(USER, MAX_RECOVERY_BACKUP_GENERATION);
+    raise_recovery_backup_floor(USER, MAX_RECOVERY_BACKUP_GENERATION);
 
-    expect(read_recovery_backup_floor(USER)).toBe(0);
+    expect(read_recovery_backup_floor(USER)).toBe(9);
   });
 
   it("ignores generations that are not positive safe integers", () => {

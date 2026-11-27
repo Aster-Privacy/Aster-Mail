@@ -42,6 +42,8 @@ import {
 import {
   fit_recovery_backup_binding,
   next_recovery_backup_binding,
+  read_recovery_backup_floor,
+  RecoveryBackupBindingUnavailableError,
   settle_recovery_backup_floor,
   type RecoveryBackupBinding,
 } from "./recovery_backup_floor";
@@ -112,28 +114,64 @@ export function recovery_codes_of(vault: EncryptedVault): string[] {
   );
 }
 
+type RecoveryBackupMarkedVault = EncryptedVault & {
+  recovery_backup_v2?: unknown;
+};
+
+function marks_bound_backup(vault: EncryptedVault | null | undefined): boolean {
+  if (!vault) return false;
+
+  return (
+    (vault as RecoveryBackupMarkedVault).recovery_backup_v2 === true ||
+    server_backup_generation(vault.recovery_backup_generation) > 0
+  );
+}
+
 export async function recovery_backup_binding_if_ready(
   user_id: string,
   known_generation = 0,
   server_generation = 0,
+  vault?: EncryptedVault | null,
 ): Promise<RecoveryBackupBinding | null> {
   if (!user_id) return null;
 
-  const readiness = await get_sync_format_readiness();
+  const memory = get_vault_from_memory();
+  const bound_before =
+    server_backup_generation(known_generation) > 0 ||
+    server_backup_generation(server_generation) > 0 ||
+    read_recovery_backup_floor(user_id) > 0 ||
+    marks_bound_backup(vault) ||
+    marks_bound_backup(memory);
 
-  if (!readiness.recovery_backup_bound) return null;
+  if (!bound_before) {
+    const readiness = await get_sync_format_readiness();
 
-  return fit_recovery_backup_binding(
+    if (!readiness.recovery_backup_bound) {
+      if (readiness.known === false) {
+        throw new RecoveryBackupBindingUnavailableError();
+      }
+
+      return null;
+    }
+  }
+
+  const binding = fit_recovery_backup_binding(
     next_recovery_backup_binding(
       user_id,
       Math.max(
-        known_generation,
-        server_generation,
-        get_vault_from_memory()?.recovery_backup_generation ?? 0,
+        server_backup_generation(known_generation),
+        server_backup_generation(server_generation),
+        server_backup_generation(vault?.recovery_backup_generation),
+        server_backup_generation(memory?.recovery_backup_generation),
       ),
     ),
-    server_generation,
   );
+
+  if (!binding && bound_before) {
+    throw new RecoveryBackupBindingUnavailableError();
+  }
+
+  return binding;
 }
 
 export function server_backup_generation(value: unknown): number {
@@ -152,10 +190,11 @@ export async function current_recovery_backup_binding(
   return recovery_backup_binding_if_ready(
     (await get_current_account())?.user?.id ?? "",
     Math.max(
-      vault?.recovery_backup_generation ?? 0,
+      server_backup_generation(vault?.recovery_backup_generation),
       server_backup_generation(refused_generation),
     ),
     server_backup_generation(server_generation),
+    vault,
   );
 }
 
@@ -173,8 +212,14 @@ export async function record_recovery_backup_generation(
   if (!base) return;
 
   try {
+    const next: RecoveryBackupMarkedVault = {
+      ...base,
+      recovery_backup_generation: binding.generation,
+      recovery_backup_v2: true,
+    };
+
     await write_vault_merged({
-      next: { ...base, recovery_backup_generation: binding.generation },
+      next,
       base,
       passphrase,
       user_id: binding.user_id,
@@ -482,9 +527,11 @@ export async function reseal_unbound_recovery_backup(
 
   if (recovery_codes_of(vault).length === 0) return false;
 
-  const readiness = await get_sync_format_readiness();
+  if (!marks_bound_backup(vault)) {
+    const readiness = await get_sync_format_readiness();
 
-  if (!readiness.recovery_backup_bound) return false;
+    if (!readiness.recovery_backup_bound) return false;
+  }
 
   return refresh_recovery_backup(vault, passphrase);
 }

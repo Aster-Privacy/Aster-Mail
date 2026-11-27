@@ -27,6 +27,22 @@ export interface RecoveryBackupBinding {
   generation: number;
 }
 
+export class RecoveryBackupBindingUnavailableError extends Error {
+  constructor() {
+    super("recovery backup generation is not available yet");
+    this.name = "RecoveryBackupBindingUnavailableError";
+  }
+}
+
+export function usable_recovery_backup_generation(value: unknown): number {
+  return typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value > 0 &&
+    value < MAX_RECOVERY_BACKUP_GENERATION
+    ? value
+    : 0;
+}
+
 export class RecoveryBackupStaleError extends Error {
   constructor() {
     super("recovery backup is older than one this device has seen");
@@ -43,13 +59,8 @@ export function read_recovery_backup_floor(user_id: string): number {
 
   try {
     const raw = globalThis.localStorage?.getItem(floor_key(user_id));
-    const value = raw ? Number(raw) : 0;
 
-    return Number.isSafeInteger(value) &&
-      value > 0 &&
-      value < MAX_RECOVERY_BACKUP_GENERATION
-      ? value
-      : 0;
+    return usable_recovery_backup_generation(raw ? Number(raw) : 0);
   } catch {
     return 0;
   }
@@ -59,9 +70,7 @@ export function raise_recovery_backup_floor(
   user_id: string,
   generation: number,
 ): void {
-  if (!user_id || !Number.isSafeInteger(generation) || generation <= 0) {
-    return;
-  }
+  if (!user_id || !usable_recovery_backup_generation(generation)) return;
 
   if (generation <= read_recovery_backup_floor(user_id)) return;
 
@@ -89,36 +98,13 @@ export function next_recovery_backup_binding(
 
 export function fit_recovery_backup_binding(
   binding: RecoveryBackupBinding,
-  server_generation = 0,
 ): RecoveryBackupBinding | null {
-  const server =
-    Number.isSafeInteger(server_generation) && server_generation > 0
-      ? server_generation
-      : 0;
-  const generation =
-    server > 0 &&
-    binding.generation > server + MAX_RECOVERY_BACKUP_GENERATION_STEP
-      ? server + 1
-      : binding.generation;
-
-  if (!Number.isSafeInteger(generation) || generation <= 0) return null;
-
-  return generation <= MAX_RECOVERY_BACKUP_GENERATION
-    ? { ...binding, generation }
-    : null;
+  return usable_recovery_backup_generation(binding.generation) ? binding : null;
 }
 
 export function settle_recovery_backup_floor(
   user_id: string,
   generation: number,
 ): void {
-  if (!user_id || !Number.isSafeInteger(generation) || generation <= 0) {
-    return;
-  }
-
-  try {
-    globalThis.localStorage?.setItem(floor_key(user_id), String(generation));
-  } catch {
-    return;
-  }
+  raise_recovery_backup_floor(user_id, generation);
 }

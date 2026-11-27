@@ -368,7 +368,12 @@ export function RecoveryCodesModal({
       const updated_vault = {
         ...latest.vault,
         recovery_codes: new_codes,
-        ...(binding ? { recovery_backup_generation: binding.generation } : {}),
+        ...(binding
+          ? {
+              recovery_backup_generation: binding.generation,
+              recovery_backup_v2: true,
+            }
+          : {}),
       };
       const new_backup = await encrypt_vault_backup(
         await build_backup_vault(updated_vault, passphrase),

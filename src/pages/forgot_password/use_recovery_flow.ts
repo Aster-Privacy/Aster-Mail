@@ -555,7 +555,6 @@ export function use_recovery_flow() {
       backup_user_id && backup_generation > 0
         ? fit_recovery_backup_binding(
             next_recovery_backup_binding(backup_user_id, backup_generation),
-            backup_generation,
           )
         : null;
     const new_backup = await encrypt_vault_backup(
