@@ -68,6 +68,7 @@ export interface CodesStatus {
   code_hash_optional?: boolean;
   backup_covers_published_keys?: boolean | null;
   backup_generation?: number | null;
+  backup_bound?: boolean | null;
 }
 
 export interface VerifierCandidate {
@@ -290,6 +291,7 @@ export interface SaveRecoveryBackupOptions {
   expected_vault_sha256?: string;
   vault_kdf_iterations?: number;
   backup_key_fingerprints?: string[];
+  previous_backup_generation?: number;
 }
 
 export interface ResetSecondFactorStatus {

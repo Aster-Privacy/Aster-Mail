@@ -80,9 +80,11 @@ import {
 } from "@/services/crypto/recovery_key";
 import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
 import {
+  backup_generation_claim,
   current_recovery_backup_binding,
   current_share_set_context,
   is_recovery_backup_outdated,
+  refused_backup_generation,
 } from "@/services/crypto/recovery_backup_refresh";
 import { settle_recovery_backup_floor } from "@/services/crypto/recovery_backup_floor";
 import {
@@ -383,6 +385,7 @@ export function RecoveryCodesModal({
       const new_shares = await generate_all_recovery_shares(
         new_codes,
         recovery_key,
+        context.share_options,
       );
       const vault_write = await prepare_vault_write(
         updated_vault,
@@ -406,13 +409,17 @@ export function RecoveryCodesModal({
             ...(latest.vault_sha256
               ? { expected_vault_sha256: latest.vault_sha256 }
               : {}),
+            ...backup_generation_claim(binding),
             ...kdf_field,
           },
         ),
       );
 
       if (is_recovery_backup_outdated(save_response)) {
-        refused_generation = binding?.generation ?? 0;
+        refused_generation = refused_backup_generation(
+          save_response,
+          binding?.generation ?? 0,
+        );
         continue;
       }
 

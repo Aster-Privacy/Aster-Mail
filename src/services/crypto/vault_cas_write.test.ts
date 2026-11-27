@@ -182,6 +182,37 @@ async function read_server_vault(): Promise<EncryptedVault> {
 }
 
 describe("merge_vault_for_write", () => {
+  it("keeps the bound recovery backup marker once any copy has it", () => {
+    const marked = {
+      ...random_server_vault(),
+      recovery_backup_v2: true,
+      recovery_backup_generation: 7,
+    } as EncryptedVault;
+    const unmarked: EncryptedVault & { recovery_backup_v2?: boolean } = {
+      ...marked,
+    };
+
+    delete unmarked.recovery_backup_v2;
+
+    const from_server = merge_vault_for_write(
+      marked,
+      marked,
+      { ...unmarked, identity_key: "identity-2" } as EncryptedVault,
+      false,
+    ) as EncryptedVault & { recovery_backup_v2?: boolean };
+    const from_device = merge_vault_for_write(
+      unmarked as EncryptedVault,
+      unmarked as EncryptedVault,
+      marked,
+      false,
+    ) as EncryptedVault & { recovery_backup_v2?: boolean };
+
+    expect(from_server.recovery_backup_v2).toBe(true);
+    expect(from_server.recovery_backup_generation).toBe(7);
+    expect(from_server.identity_key).toBe("identity-2");
+    expect(from_device.recovery_backup_v2).toBe(true);
+  });
+
   it("does not write back a storage key retired on the server", () => {
     const retired_ids = mark_keks_for_retirement(undefined, [
       base64_to_array(WEAK_KEK),

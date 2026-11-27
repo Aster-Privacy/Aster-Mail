@@ -67,6 +67,8 @@ import { ignore_error } from "@/lib/ignore_error";
 export const RECOVERY_BACKUP_REFRESH_DELAY_MS = 1500;
 export const BACKUP_DROPS_PUBLISHED_KEY = "backup_drops_published_key";
 export const RECOVERY_BACKUP_OUTDATED = "RECOVERY_BACKUP_OUTDATED";
+export const RECOVERY_BACKUP_GENERATION_TOO_FAR =
+  "RECOVERY_BACKUP_GENERATION_TOO_FAR";
 
 const KEY_FIELDS: (keyof EncryptedVault)[] = [
   "data_kek",
@@ -91,6 +93,7 @@ const KEY_FIELDS: (keyof EncryptedVault)[] = [
 type SaveOutcome = "saved" | "drops_published_key" | "outdated" | "failed";
 
 interface SaveResult {
+  refused_generation?: number;
   outcome: SaveOutcome;
   generation: number;
 }
@@ -321,16 +324,56 @@ async function is_already_backed_up(
   return last_backed_up.digest === (await key_material_digest(vault));
 }
 
-export function is_recovery_backup_outdated(
+function has_backup_refusal_code(
   response: ApiResponse<unknown>,
+  code: string,
 ): boolean {
   if (response.status !== 409) return false;
 
   const body = response.body ?? {};
 
   return [response.server_code, body.code, body.error].some(
-    (value) => value === RECOVERY_BACKUP_OUTDATED,
+    (value) => value === code,
   );
+}
+
+export function is_recovery_backup_outdated(
+  response: ApiResponse<unknown>,
+): boolean {
+  return (
+    has_backup_refusal_code(response, RECOVERY_BACKUP_OUTDATED) ||
+    has_backup_refusal_code(response, RECOVERY_BACKUP_GENERATION_TOO_FAR)
+  );
+}
+
+export function refused_backup_generation(
+  response: ApiResponse<unknown>,
+  attempted: number,
+): number {
+  const body = response.body ?? {};
+  const details = response.details ?? {};
+  const floor = Math.max(
+    server_backup_generation(body.backup_generation),
+    server_backup_generation(details.backup_generation),
+  );
+
+  if (floor > 0) return floor;
+
+  return has_backup_refusal_code(response, RECOVERY_BACKUP_OUTDATED)
+    ? server_backup_generation(attempted)
+    : 0;
+}
+
+export function backup_generation_claim(
+  binding: RecoveryBackupBinding | null,
+): { previous_backup_generation?: number } {
+  if (!binding) return {};
+
+  const previous = binding.generation - 1;
+
+  return Number.isSafeInteger(previous) && previous >= 0
+    ? { previous_backup_generation: previous }
+    : {};
 }
 
 export function is_backup_drops_published_key(
@@ -418,14 +461,22 @@ async function save_backup_once(
       backup.nonce,
       backup.salt,
       shares,
-      backup_key_fingerprints.length ? { backup_key_fingerprints } : {},
+      {
+        ...(backup_key_fingerprints.length ? { backup_key_fingerprints } : {}),
+        ...backup_generation_claim(binding),
+      },
     );
 
     if (is_backup_drops_published_key(response)) {
       return result("drops_published_key");
     }
 
-    if (is_recovery_backup_outdated(response)) return result("outdated");
+    if (is_recovery_backup_outdated(response)) {
+      return {
+        ...result("outdated"),
+        refused_generation: refused_backup_generation(response, generation),
+      };
+    }
 
     if (response.error || response.data?.success !== true) {
       return result("failed");
@@ -483,7 +534,12 @@ async function save_with_retry(
   let saved = await save_backup_once(vault, passphrase, codes);
 
   if (saved.outcome === "outdated") {
-    saved = await save_backup_once(vault, passphrase, codes, saved.generation);
+    saved = await save_backup_once(
+      vault,
+      passphrase,
+      codes,
+      saved.refused_generation ?? 0,
+    );
   }
 
   if (saved.outcome === "drops_published_key") {

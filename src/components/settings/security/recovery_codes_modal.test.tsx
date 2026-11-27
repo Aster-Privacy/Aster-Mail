@@ -831,6 +831,70 @@ describe("RecoveryCodesModal", () => {
     expect(read_recovery_backup_floor("user-1")).toBe(6);
   });
 
+  it("rebases a refused backup on the floor the server reports", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "too far",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        body: {
+          code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+          backup_generation: 2000,
+        },
+      } as never)
+      .mockResolvedValueOnce({ data: { success: true } } as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(mocked_save.mock.calls[0][4]).toMatchObject({
+      previous_backup_generation: 4,
+    });
+    expect(mocked_save.mock.calls[1][4]).toMatchObject({
+      previous_backup_generation: 2000,
+    });
+    expect(read_recovery_backup_floor("user-1")).toBe(2001);
+  });
+
+  it("builds the new shares with the share options the server reports", async () => {
+    vi.useRealTimers();
+    const salt = btoa("verifier-salt-16");
+
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [salt, salt], code_hash_optional: true },
+    } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_save.mock.calls.length === 1);
+
+    const shares = mocked_save.mock.calls[0][3];
+
+    expect(shares).toHaveLength(10);
+
+    for (const share of shares) {
+      expect(share.code_hash).toBe("");
+      expect(share.verifier_salt).toBe(salt);
+    }
+  });
+
   it("asks for the password again when the server needs a fresh step-up", async () => {
     vi.useRealTimers();
     mocked_save
