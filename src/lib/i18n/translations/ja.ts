@@ -2492,6 +2492,8 @@ export const ja = {
       "閉じる前に新しいコードを保存してください。表示されるのは一度だけです。",
     recovery_codes_saved_checkbox:
       "リカバリーコードを安全な場所に保存しました。",
+    recovery_codes_backup_ahead:
+      "このデバイスにはサーバーより新しいリカバリーバックアップがあるため、リカバリーコードを保存できませんでした。サポートにお問い合わせください。",
     recovery_codes_save_failed:
       "リカバリーコードをサーバーに保存できませんでした。もう一度お試しください。",
     recovery_codes_required_save_desc:

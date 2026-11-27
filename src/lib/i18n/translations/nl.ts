@@ -4050,6 +4050,8 @@ export const nl = {
       "Sla de nieuwe codes op voordat je dit venster sluit. Ze worden maar één keer getoond.",
     recovery_codes_saved_checkbox:
       "Ik heb mijn herstelcodes op een veilige plek opgeslagen.",
+    recovery_codes_backup_ahead:
+      "Je herstelcodes konden niet worden opgeslagen, omdat dit apparaat een nieuwere herstelback-up heeft dan de server. Neem contact op met support.",
     recovery_codes_save_failed:
       "Je herstelcodes konden niet op de server worden opgeslagen. Probeer het opnieuw.",
     recovery_codes_required_save_desc:

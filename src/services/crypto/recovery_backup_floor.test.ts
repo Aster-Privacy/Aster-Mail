@@ -22,6 +22,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import {
   MAX_RECOVERY_BACKUP_GENERATION,
+  backup_floor_within_reach,
   fit_recovery_backup_binding,
   next_recovery_backup_binding,
   raise_recovery_backup_floor,
@@ -30,6 +31,20 @@ import {
 } from "./recovery_backup_floor";
 
 const USER = "user-floor";
+
+describe("backup_floor_within_reach", () => {
+  it("reaches the server floor only inside one step", () => {
+    expect(backup_floor_within_reach(0, 0)).toBe(true);
+    expect(backup_floor_within_reach(0, 9000)).toBe(true);
+    expect(backup_floor_within_reach(1023, 0)).toBe(true);
+    expect(backup_floor_within_reach(1024, 0)).toBe(false);
+    expect(backup_floor_within_reach(2000, 977)).toBe(true);
+    expect(backup_floor_within_reach(2000, 976)).toBe(false);
+    expect(backup_floor_within_reach(MAX_RECOVERY_BACKUP_GENERATION, 0)).toBe(
+      true,
+    );
+  });
+});
 
 describe("fit_recovery_backup_binding", () => {
   it("keeps a generation inside the range whatever the server reports", () => {

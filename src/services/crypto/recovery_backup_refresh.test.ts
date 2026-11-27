@@ -46,6 +46,10 @@ import {
   raise_recovery_backup_floor,
 } from "./recovery_backup_floor";
 import { refresh_recovery_backup } from "./recovery_backup_refresh";
+import {
+  note_code_hash_optional,
+  reset_code_hash_optional,
+} from "./recovery_code_capability";
 
 const CODES = ["ASTER-AAAA-BBBB-CCCC-DDDD", "ASTER-EEEE-FFFF-GGGG-HHHH"];
 
@@ -100,7 +104,7 @@ describe("refresh_recovery_backup", () => {
       "vbn",
       "rks",
       [{ share_index: 0 }],
-      { previous_backup_generation: 0 },
+      {},
     );
     expect(clear_recovery_key).toHaveBeenCalledWith(recovery_key);
   });
@@ -210,9 +214,9 @@ describe("refresh_recovery_backup", () => {
     expect(encrypt_vault_backup.mock.calls[1][2]).toMatchObject({
       generation: 2001,
     });
-    expect(save_recovery_backup.mock.calls[1][4]).toMatchObject({
-      previous_backup_generation: 2000,
-    });
+    expect(save_recovery_backup.mock.calls[1][4]).not.toHaveProperty(
+      "previous_backup_generation",
+    );
   });
 
   it("retries a step-limit refusal from the floor the server reports", async () => {
@@ -239,19 +243,84 @@ describe("refresh_recovery_backup", () => {
     });
   });
 
-  it("tells the server which generation the new backup follows", async () => {
+  it("sends no generation claim with the backup", async () => {
     get_codes_status.mockResolvedValue({
       data: { verifier_salts: [null], backup_generation: 41 },
     });
 
     await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
 
-    expect(save_recovery_backup.mock.calls[0][4]).toMatchObject({
-      previous_backup_generation: 41,
+    expect(save_recovery_backup.mock.calls[0][4]).not.toHaveProperty(
+      "previous_backup_generation",
+    );
+  });
+
+  it("stops instead of lowering its floor when the server floor is out of reach", async () => {
+    raise_recovery_backup_floor("user-refresh", 3000);
+    get_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null], backup_generation: 1 },
+    });
+    save_recovery_backup.mockResolvedValue({
+      error: "too far",
+      status: 409,
+      server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+      body: {
+        code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        backup_generation: 5,
+      },
+    });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(
+      false,
+    );
+
+    expect(save_recovery_backup).toHaveBeenCalledTimes(1);
+    expect(read_recovery_backup_floor("user-refresh")).toBe(3000);
+  });
+
+  it("still rebases when its floor is within one step of the refused floor", async () => {
+    raise_recovery_backup_floor("user-refresh", 2500);
+    get_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null], backup_generation: 1 },
+    });
+    save_recovery_backup
+      .mockResolvedValueOnce({
+        error: "too far",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        body: {
+          code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+          backup_generation: 2000,
+        },
+      })
+      .mockResolvedValueOnce({ data: { success: true } });
+
+    await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(true);
+
+    expect(save_recovery_backup).toHaveBeenCalledTimes(2);
+    expect(encrypt_vault_backup.mock.calls[1][2]).toMatchObject({
+      generation: 2501,
     });
   });
 
-  it("keeps writing after a recovery elsewhere left the server floor below this device", async () => {
+  it("uses the last reported code hash capability when the status fails", async () => {
+    note_code_hash_optional(true);
+    get_codes_status.mockRejectedValue(new Error("offline"));
+
+    try {
+      await expect(refresh_recovery_backup(vault(), "pass")).resolves.toBe(
+        true,
+      );
+    } finally {
+      reset_code_hash_optional();
+    }
+
+    expect(generate_all_recovery_shares.mock.calls[0][2]).toEqual({
+      include_code_hash: false,
+    });
+  });
+
+  it("binds above its own floor when the server reports a lower one", async () => {
     raise_recovery_backup_floor("user-refresh", 2000);
     get_codes_status.mockResolvedValue({
       data: { verifier_salts: [null], backup_generation: 1 },
@@ -262,9 +331,6 @@ describe("refresh_recovery_backup", () => {
     expect(save_recovery_backup).toHaveBeenCalledTimes(1);
     expect(encrypt_vault_backup.mock.calls[0][2]).toMatchObject({
       generation: 2001,
-    });
-    expect(save_recovery_backup.mock.calls[0][4]).toMatchObject({
-      previous_backup_generation: 2000,
     });
   });
 

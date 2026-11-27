@@ -80,13 +80,15 @@ import {
 } from "@/services/crypto/recovery_key";
 import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
 import {
-  backup_generation_claim,
   current_recovery_backup_binding,
   current_share_set_context,
   is_recovery_backup_outdated,
   refused_backup_generation,
 } from "@/services/crypto/recovery_backup_refresh";
-import { settle_recovery_backup_floor } from "@/services/crypto/recovery_backup_floor";
+import {
+  backup_floor_within_reach,
+  settle_recovery_backup_floor,
+} from "@/services/crypto/recovery_backup_floor";
 import {
   save_recovery_backup,
   verify_codes_step_up,
@@ -367,6 +369,18 @@ export function RecoveryCodesModal({
         context.server_generation,
         refused_generation,
       );
+
+      if (
+        binding &&
+        refused_generation > 0 &&
+        !backup_floor_within_reach(binding.generation - 1, refused_generation)
+      ) {
+        return {
+          status: "failed" as const,
+          failed: t("settings.recovery_codes_backup_ahead"),
+        };
+      }
+
       const updated_vault = {
         ...latest.vault,
         recovery_codes: new_codes,
@@ -409,7 +423,6 @@ export function RecoveryCodesModal({
             ...(latest.vault_sha256
               ? { expected_vault_sha256: latest.vault_sha256 }
               : {}),
-            ...backup_generation_claim(binding),
             ...kdf_field,
           },
         ),

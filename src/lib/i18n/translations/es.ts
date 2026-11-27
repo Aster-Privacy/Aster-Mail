@@ -2511,6 +2511,8 @@ export const es = {
       "Guarda los nuevos códigos antes de cerrar. Solo se muestran una vez.",
     recovery_codes_saved_checkbox:
       "He guardado mis códigos de recuperación en un lugar seguro.",
+    recovery_codes_backup_ahead:
+      "No se pudieron guardar tus códigos de recuperación porque este dispositivo tiene una copia de recuperación más reciente que la del servidor. Ponte en contacto con el soporte.",
     recovery_codes_save_failed:
       "No se pudieron guardar tus códigos de recuperación en el servidor. Inténtalo de nuevo.",
     recovery_codes_required_save_desc:

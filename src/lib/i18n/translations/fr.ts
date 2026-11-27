@@ -2522,6 +2522,8 @@ export const fr = {
       "Enregistrez les nouveaux codes avant de fermer. Ils ne sont affichés qu'une seule fois.",
     recovery_codes_saved_checkbox:
       "J'ai enregistré mes codes de récupération en lieu sûr.",
+    recovery_codes_backup_ahead:
+      "Vos codes de récupération n'ont pas pu être enregistrés, car cet appareil possède une sauvegarde de récupération plus récente que celle du serveur. Contactez l'assistance.",
     recovery_codes_save_failed:
       "Vos codes de récupération n'ont pas pu être enregistrés sur le serveur. Réessayez.",
     recovery_codes_required_save_desc:

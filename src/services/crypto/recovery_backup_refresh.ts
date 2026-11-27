@@ -40,6 +40,7 @@ import {
   write_recovery_backup_coverage,
 } from "./recovery_backup_coverage";
 import {
+  backup_floor_within_reach,
   fit_recovery_backup_binding,
   next_recovery_backup_binding,
   read_recovery_backup_floor,
@@ -47,6 +48,7 @@ import {
   settle_recovery_backup_floor,
   type RecoveryBackupBinding,
 } from "./recovery_backup_floor";
+import { is_code_hash_optional } from "./recovery_code_capability";
 import {
   clear_recovery_key,
   encrypt_vault_backup,
@@ -90,7 +92,12 @@ const KEY_FIELDS: (keyof EncryptedVault)[] = [
   "signed_prekey_private",
 ];
 
-type SaveOutcome = "saved" | "drops_published_key" | "outdated" | "failed";
+type SaveOutcome =
+  | "saved"
+  | "drops_published_key"
+  | "outdated"
+  | "ahead"
+  | "failed";
 
 interface SaveResult {
   refused_generation?: number;
@@ -276,7 +283,10 @@ export async function current_share_set_context(): Promise<RecoveryShareSetConte
     ignore_error("services/crypto/recovery_backup_refresh:status", caught);
   }
 
-  return { share_options: { include_code_hash: true }, server_generation: 0 };
+  return {
+    share_options: { include_code_hash: !is_code_hash_optional() },
+    server_generation: 0,
+  };
 }
 
 function key_material_of(vault: EncryptedVault): [string, unknown][] {
@@ -364,18 +374,6 @@ export function refused_backup_generation(
     : 0;
 }
 
-export function backup_generation_claim(
-  binding: RecoveryBackupBinding | null,
-): { previous_backup_generation?: number } {
-  if (!binding) return {};
-
-  const previous = binding.generation - 1;
-
-  return Number.isSafeInteger(previous) && previous >= 0
-    ? { previous_backup_generation: previous }
-    : {};
-}
-
 export function is_backup_drops_published_key(
   response: ApiResponse<unknown>,
 ): boolean {
@@ -445,6 +443,15 @@ async function save_backup_once(
     );
 
     generation = binding?.generation ?? 0;
+
+    if (
+      binding &&
+      refused_generation > 0 &&
+      !backup_floor_within_reach(binding.generation - 1, refused_generation)
+    ) {
+      return result("ahead");
+    }
+
     const backup = await encrypt_vault_backup(
       await build_backup_vault(vault, passphrase),
       recovery_key,
@@ -461,10 +468,7 @@ async function save_backup_once(
       backup.nonce,
       backup.salt,
       shares,
-      {
-        ...(backup_key_fingerprints.length ? { backup_key_fingerprints } : {}),
-        ...backup_generation_claim(binding),
-      },
+      backup_key_fingerprints.length ? { backup_key_fingerprints } : {},
     );
 
     if (is_backup_drops_published_key(response)) {
@@ -566,7 +570,10 @@ export function refresh_recovery_backup(
 export function is_server_backup_unbound(
   vault: EncryptedVault,
   server_generation?: number | null,
+  backup_bound?: boolean | null,
 ): boolean {
+  if (typeof backup_bound === "boolean") return !backup_bound;
+
   if (server_generation === undefined) {
     return (vault.recovery_backup_generation ?? 0) <= 0;
   }
@@ -578,8 +585,11 @@ export async function reseal_unbound_recovery_backup(
   vault: EncryptedVault,
   passphrase: string,
   server_generation?: number | null,
+  backup_bound?: boolean | null,
 ): Promise<boolean> {
-  if (!is_server_backup_unbound(vault, server_generation)) return false;
+  if (!is_server_backup_unbound(vault, server_generation, backup_bound)) {
+    return false;
+  }
 
   if (recovery_codes_of(vault).length === 0) return false;
 
@@ -690,6 +700,7 @@ async function catch_up_from_latest_vault(
   user_id: string,
   covers: boolean | null | undefined,
   server_generation?: number | null,
+  backup_bound?: boolean | null,
 ): Promise<boolean> {
   const passphrase = vault_passphrase();
 
@@ -712,6 +723,7 @@ async function catch_up_from_latest_vault(
         latest.vault,
         passphrase,
         server_generation,
+        backup_bound,
       );
     }
 
@@ -743,6 +755,7 @@ export async function check_recovery_backup_coverage(): Promise<boolean> {
       user_id,
       response.data.backup_covers_published_keys,
       response.data.backup_generation,
+      response.data.backup_bound,
     );
   } catch (caught) {
     ignore_error("services/crypto/recovery_backup_refresh:check", caught);

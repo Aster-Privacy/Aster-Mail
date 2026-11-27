@@ -291,7 +291,6 @@ export interface SaveRecoveryBackupOptions {
   expected_vault_sha256?: string;
   vault_kdf_iterations?: number;
   backup_key_fingerprints?: string[];
-  previous_backup_generation?: number;
 }
 
 export interface ResetSecondFactorStatus {

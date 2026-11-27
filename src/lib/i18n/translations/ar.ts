@@ -2613,6 +2613,8 @@ export const ar = {
     recovery_codes_saved_confirm:
       "احفظ الرموز الجديدة قبل الإغلاق. تُعرض مرة واحدة فقط.",
     recovery_codes_saved_checkbox: "لقد حفظت رموز الاسترداد في مكان آمن.",
+    recovery_codes_backup_ahead:
+      "تعذر حفظ رموز الاسترداد لأن لدى هذا الجهاز نسخة احتياطية للاسترداد أحدث من تلك الموجودة على الخادم. تواصل مع الدعم للمساعدة.",
     recovery_codes_save_failed:
       "تعذر حفظ رموز الاسترداد على الخادم. حاول مرة أخرى.",
     recovery_codes_required_save_desc:

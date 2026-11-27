@@ -2428,6 +2428,8 @@ export const en: Translations = {
     recovery_codes_saved_confirm:
       "Save the new codes before closing. They are shown only once.",
     recovery_codes_saved_checkbox: "I saved my recovery codes in a safe place.",
+    recovery_codes_backup_ahead:
+      "Your recovery codes could not be saved because this device has a newer recovery backup than the server. Contact support for help.",
     recovery_codes_save_failed:
       "Your recovery codes could not be saved to the server. Try again.",
     recovery_codes_required_save_desc:

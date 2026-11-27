@@ -2493,6 +2493,8 @@ export const de = {
       "Speichern Sie die neuen Codes vor dem Schließen. Sie werden nur einmal angezeigt.",
     recovery_codes_saved_checkbox:
       "Ich habe meine Wiederherstellungscodes an einem sicheren Ort gespeichert.",
+    recovery_codes_backup_ahead:
+      "Ihre Wiederherstellungscodes konnten nicht gespeichert werden, weil dieses Gerät eine neuere Wiederherstellungssicherung hat als der Server. Wenden Sie sich an den Support.",
     recovery_codes_save_failed:
       "Ihre Wiederherstellungscodes konnten nicht auf dem Server gespeichert werden. Versuchen Sie es erneut.",
     recovery_codes_required_save_desc:

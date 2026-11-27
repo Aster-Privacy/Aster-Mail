@@ -96,6 +96,18 @@ export function next_recovery_backup_binding(
   };
 }
 
+export function backup_floor_within_reach(
+  local_floor: number,
+  server_floor: number,
+): boolean {
+  return (
+    usable_recovery_backup_generation(local_floor) +
+      1 -
+      usable_recovery_backup_generation(server_floor) <=
+    MAX_RECOVERY_BACKUP_GENERATION_STEP
+  );
+}
+
 export function fit_recovery_backup_binding(
   binding: RecoveryBackupBinding,
 ): RecoveryBackupBinding | null {

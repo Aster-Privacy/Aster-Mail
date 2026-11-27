@@ -2513,6 +2513,8 @@ export const pt_br = {
       "Salve os novos códigos antes de fechar. Eles são exibidos apenas uma vez.",
     recovery_codes_saved_checkbox:
       "Salvei meus códigos de recuperação em um lugar seguro.",
+    recovery_codes_backup_ahead:
+      "Não foi possível salvar seus códigos de recuperação porque este dispositivo tem um backup de recuperação mais recente que o do servidor. Entre em contato com o suporte.",
     recovery_codes_save_failed:
       "Não foi possível salvar seus códigos de recuperação no servidor. Tente novamente.",
     recovery_codes_required_save_desc:
