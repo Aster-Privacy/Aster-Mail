@@ -120,6 +120,7 @@ interface DisplayCode {
 export type RecoveryCodesModalMode = "show" | "regenerate";
 
 const DEFER_AFTER_REJECTED_ATTEMPTS = 3;
+const MAX_BACKUP_REFUSAL_RETRIES = 1;
 
 function is_same_code_set(
   stored: readonly string[] | null | undefined,
@@ -333,6 +334,7 @@ export function RecoveryCodesModal({
     recovery_key: Uint8Array,
   ) => {
     let refused_generation: number | null = null;
+    let backup_refusals = 0;
 
     for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
       const latest = await read_latest_vault(passphrase);
@@ -429,6 +431,13 @@ export function RecoveryCodesModal({
       );
 
       if (is_recovery_backup_outdated(save_response)) {
+        if (backup_refusals >= MAX_BACKUP_REFUSAL_RETRIES) {
+          return {
+            status: "failed" as const,
+            failed: t("settings.recovery_codes_save_failed"),
+          };
+        }
+        backup_refusals += 1;
         refused_generation = refused_backup_generation(
           save_response,
           binding?.generation ?? 0,
