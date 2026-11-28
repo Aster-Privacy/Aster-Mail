@@ -9718,6 +9718,10 @@ export const de = {
     protocol_tooltip_pop3:
       "Aster ruft neue E-Mails nur aus dem Posteingang dieses Kontos ab. Änderungen wie Löschungen werden in keine Richtung übernommen.",
     remove_account_tooltip: "Konto entfernen",
+    show_reply_buttons: "Antwortschaltflächen anzeigen",
+    show_reply_buttons_description: "Zeigt die Schaltflächen „Antworten“ und „Weiterleiten“ unter jeder Nachricht. Du kannst weiterhin über das Nachrichtenmenü oder mit Tastenkürzeln antworten.",
+    show_inbox_footer: "Fußzeile der Mailliste anzeigen",
+    show_inbox_footer_description: "Zeigt Speichernutzung, rechtliche Links und letzte Geräteaktivität unter deiner Mailliste.",
     show_side_panel: "Seitenleiste anzeigen",
     show_side_panel_description:
       "Behalten Sie Kontakte und andere Werkzeuge in einer Leiste neben Ihren E-Mails.",
@@ -13265,6 +13269,8 @@ export const de = {
     force_dark_mode_emails: "Dunkelmodus für E-Mails erzwingen, dunkle E-Mails, E-Mail invertieren, Dark Mode E-Mail",
     sidebar_width: "Seitenleistenbreite, Größe der Seitenleiste, Panelbreite",
     minimize_sidebar: "Seitenleiste minimieren, Seitenleiste einklappen, Seitenleiste ausblenden",
+    show_reply_buttons: "Antworten-Schaltfläche, Weiterleiten-Schaltfläche, Antworten ausblenden, weniger Unordnung",
+    show_inbox_footer: "Fußzeile, Speicherleiste, Fußzeile ausblenden, untere Leiste",
     show_side_panel: "Seitenbereich anzeigen, Kontaktleiste, Seitenbereich, Seitenbereich deaktivieren",
     sidebar_layout: "Seitenleisten-Layout, Seitenleiste neu anordnen, Ordner ausblenden, Labels ausblenden, Aliase ausblenden, Reihenfolge der Seitenleiste, linkes Panel",
     default_reply: "Standardantwort, allen antworten, Absender antworten",

@@ -195,6 +195,8 @@ export interface SettingsKeywordsTranslations {
   force_dark_mode_emails: string;
   sidebar_width: string;
   minimize_sidebar: string;
+  show_reply_buttons: string;
+  show_inbox_footer: string;
   show_side_panel: string;
   sidebar_layout: string;
   default_reply: string;
@@ -5855,6 +5857,10 @@ export interface SettingsTranslations {
   compact_mode_description: string;
   minimize_sidebar: string;
   minimize_sidebar_description: string;
+  show_reply_buttons: string;
+  show_reply_buttons_description: string;
+  show_inbox_footer: string;
+  show_inbox_footer_description: string;
   show_side_panel: string;
   show_side_panel_description: string;
   enable_shortcuts_description: string;

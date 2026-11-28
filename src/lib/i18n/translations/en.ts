@@ -9377,6 +9377,10 @@ export const en: Translations = {
     protocol_tooltip_pop3:
       "Aster brings in new mail from this account’s inbox only. Changes such as deletions aren’t mirrored either way.",
     remove_account_tooltip: "Remove account",
+    show_reply_buttons: "Show reply buttons",
+    show_reply_buttons_description: "Show Reply and Forward buttons below each message. You can still reply from the message menu or with keyboard shortcuts.",
+    show_inbox_footer: "Show mail list footer",
+    show_inbox_footer_description: "Show storage use, legal links, and recent device activity below your mail list.",
     show_side_panel: "Show side panel",
     show_side_panel_description:
       "Keep contacts and other tools in a panel beside your mail.",
@@ -12811,6 +12815,8 @@ export const en: Translations = {
     force_dark_mode_emails: "dark emails, invert email, dark mode email",
     sidebar_width: "sidebar size, panel width",
     minimize_sidebar: "collapse sidebar, hide sidebar",
+    show_reply_buttons: "reply button, forward button, hide reply, hide forward, less clutter",
+    show_inbox_footer: "footer, storage bar, hide footer, bottom bar, less clutter",
     show_side_panel: "contacts rail, side panel, disable side panel",
     sidebar_layout: "reorder sidebar, hide folders, hide labels, hide aliases, hide sidebar items, sidebar order, left panel",
     default_reply: "reply all, reply to sender",

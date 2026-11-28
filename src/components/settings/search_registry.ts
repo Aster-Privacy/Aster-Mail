@@ -866,6 +866,20 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.show_side_panel_description",
   },
   {
+    id: "show_reply_buttons",
+    label_key: "settings.show_reply_buttons",
+    section: "behavior",
+    crumb_key: "settings_search.reading_and_conversations",
+    description_key: "settings.show_reply_buttons_description",
+  },
+  {
+    id: "show_inbox_footer",
+    label_key: "settings.show_inbox_footer",
+    section: "behavior",
+    crumb_key: "settings_search.navigation_panel",
+    description_key: "settings.show_inbox_footer_description",
+  },
+  {
     id: "sidebar_layout",
     label_key: "settings.sidebar_layout",
     section: "behavior",
