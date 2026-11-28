@@ -42,6 +42,7 @@ import {
   RowActionButton,
   StarToggleButton,
   format_mobile_timestamp,
+  render_aligned_digits,
   get_density_classes,
   sweep_drag_images,
   truncate_preview,
@@ -944,7 +945,7 @@ export const InboxEmailListItem = memo(
             </div>
 
             <span className={cn(MAIL_ROW_LAYOUT.mobile_date, "text-txt-muted")}>
-              {format_mobile_timestamp(email.timestamp)}
+              {render_aligned_digits(format_mobile_timestamp(email.timestamp))}
             </span>
           </div>
 
@@ -1021,7 +1022,7 @@ export const InboxEmailListItem = memo(
                 show_hover_actions && "group-hover:opacity-0",
               )}
             >
-              {email.timestamp}
+              {render_aligned_digits(email.timestamp)}
             </span>
 
             {show_hover_actions && (

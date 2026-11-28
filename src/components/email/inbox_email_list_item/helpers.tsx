@@ -89,6 +89,20 @@ export function truncate_preview(preview: string, max_cap?: number): string {
   return truncate_with_ellipsis(preview, char_budget);
 }
 
+export function render_aligned_digits(text: string): ReactNode[] {
+  return text
+    .split(/(\d)/)
+    .map((part, index) =>
+      /^\d$/.test(part) ? (
+        <span key={index} className="inline-block w-[1ch] text-center">
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    );
+}
+
 export function format_mobile_timestamp(timestamp: string): string {
   if (timestamp.includes("/") || timestamp.includes("-")) {
     const parts = timestamp.split(/[/\-]/);
