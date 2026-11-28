@@ -9915,7 +9915,6 @@ export const hi = {
     drop_to_move_here: "यहां ले जाने के लिए छोड़ें",
     tab_new_count: "नया",
     tab_unread_count: "{{count}} बिना पढ़े",
-    tab_counting_unread: "बिना पढ़े संदेश गिने जा रहे हैं",
     category_empty_primary_title: "इनबॉक्स में कुछ नहीं है",
     category_empty_primary_desc: "आपके निजी संदेश और बातचीत यहां दिखेंगे।",
     category_empty_promotions_title: "कोई ऑफ़र नहीं",

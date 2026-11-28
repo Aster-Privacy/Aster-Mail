@@ -9279,7 +9279,6 @@ export interface MailTranslations {
   tab_new_count: string;
   tab_unread_count: string;
   tab_unread_count_one?: string;
-  tab_counting_unread: string;
   category_empty_primary_title: string;
   category_empty_primary_desc: string;
   category_empty_promotions_title: string;

@@ -9702,7 +9702,6 @@ export const it = {
     tab_new_count: "nuovi",
     tab_unread_count: "{{count}} non letti",
     tab_unread_count_one: "{{count}} non letto",
-    tab_counting_unread: "Conteggio dei messaggi non letti",
     category_empty_primary_title: "Niente in Posta in arrivo",
     category_empty_primary_desc:
       "I tuoi messaggi personali e le conversazioni appariranno qui.",

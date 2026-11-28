@@ -1742,51 +1742,30 @@
 }
 
 .aster_cat_badge {
-  display: inline-flex;
-  align-items: center;
-  font-size: calc(11px * var(--font-scale, 1));
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 500;
-  line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--cat-fg);
+  animation: aster_cat_count_in 150ms ease-out;
 }
 
 .aster_cat_badge_muted {
   color: var(--text-muted);
 }
 
-.aster_cat_badge_counting {
-  justify-content: center;
-  width: 18px;
-  min-width: 18px;
-  height: 18px;
-}
-
-.aster_cat_badge_counting::before {
-  content: "";
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--cat-solid);
-  animation: aster_cat_counting_pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes aster_cat_counting_pulse {
-  0%,
-  100% {
-    opacity: 0.45;
+@keyframes aster_cat_count_in {
+  from {
+    opacity: 0;
   }
-  50% {
+  to {
     opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aster_cat_badge_counting::before {
+  .aster_cat_badge {
     animation: none;
-    opacity: 0.75;
   }
 }
 

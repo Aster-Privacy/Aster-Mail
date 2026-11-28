@@ -181,9 +181,8 @@ export function CategoryTabs({
         const unread_count = counts_badge ? (bucket?.unread ?? 0) : 0;
         const new_count =
           is_active || !counts_badge ? 0 : (bucket?.new_count ?? 0);
-        const show_counting = counts_pending && unread_count + new_count > 0;
-        const show_new = !show_counting && new_count > 0;
-        const show_unread = !show_counting && !show_new && unread_count > 0;
+        const show_new = !counts_pending && new_count > 0;
+        const show_unread = !counts_pending && !show_new && unread_count > 0;
         const is_drop_target = drop_enabled && drop_target === key;
         const preview = show_new ? previews[key] : undefined;
         const show_preview = !drop_enabled && !!preview;
@@ -259,14 +258,8 @@ export function CategoryTabs({
                   drop_enabled || show_preview ? "-translate-y-2" : ""
                 }`}
               >
-                <span className="flex h-5 w-full min-w-0 items-center gap-2">
+                <span className="flex h-5 w-full min-w-0 items-baseline gap-1.5">
                   <span className="truncate">{label}</span>
-                  {show_counting ? (
-                    <span
-                      aria-label={t("mail.tab_counting_unread")}
-                      className="aster_cat_badge aster_cat_badge_counting shrink-0"
-                    />
-                  ) : null}
                   {show_new ? (
                     <span className="aster_cat_badge shrink-0">
                       {format_count(new_count)} {t("mail.tab_new_count")}

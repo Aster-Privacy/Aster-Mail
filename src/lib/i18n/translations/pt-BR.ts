@@ -9695,7 +9695,6 @@ export const pt_br = {
     tab_new_count: "novo(s)",
     tab_unread_count: "{{count}} não lidas",
     tab_unread_count_one: "{{count}} não lida",
-    tab_counting_unread: "Contando mensagens não lidas",
     category_empty_primary_title: "Nada na Caixa de entrada",
     category_empty_primary_desc:
       "Suas mensagens pessoais e conversas aparecerão aqui.",
