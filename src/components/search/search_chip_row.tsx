@@ -235,7 +235,7 @@ function PersonChip({
             visible.map((person) => (
               <button
                 key={person.email}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[var(--aster-radius-item,8px)] text-start hover:bg-[var(--aster-floating-hover,var(--bg-hover))]"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[var(--aster-radius-item)] text-start hover:bg-[var(--aster-floating-hover,var(--bg-hover))]"
                 type="button"
                 onClick={() => apply(person.email)}
               >
@@ -282,7 +282,7 @@ function PersonChip({
 }
 
 const MENU_ITEM_CLASS =
-  "w-full flex items-center gap-2 px-2.5 py-2 rounded-[var(--aster-radius-item,8px)] text-[13px] text-start hover:bg-[var(--aster-floating-hover,var(--bg-hover))]";
+  "w-full flex items-center gap-2 px-2.5 py-2 rounded-[var(--aster-radius-item)] text-[13px] text-start hover:bg-[var(--aster-floating-hover,var(--bg-hover))]";
 
 const FLOATING_STYLE: CSSProperties = {
   backgroundColor: "var(--aster-floating-bg)",
@@ -695,7 +695,7 @@ export function SearchChipRow({
                 value={custom_before}
               />
               <button
-                className="h-8 rounded-[10px] text-xs font-medium bg-[var(--accent-blue)] text-[var(--accent-fg,#ffffff)] hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="h-8 rounded-lg text-xs font-medium bg-[var(--accent-blue)] text-[var(--accent-fg,#ffffff)] hover:opacity-90 transition-opacity disabled:opacity-50"
                 disabled={!custom_after && !custom_before}
                 type="button"
                 onClick={apply_custom_range}

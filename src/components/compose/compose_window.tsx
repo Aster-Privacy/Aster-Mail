@@ -343,12 +343,12 @@ export function ComposeWindow({
       <div
         className={`flex flex-col shadow-[var(--aster-floating-shadow)] overflow-hidden bg-[var(--aster-dialog-bg,var(--modal-bg))] ${
           shell_mode === "minimized"
-            ? "rounded-t-[var(--aster-radius-floating,16px)]"
+            ? "rounded-t-[var(--aster-radius-floating)]"
             : shell_mode === "expanded"
-              ? "fixed inset-4 z-50 rounded-[var(--aster-radius-floating,16px)]"
+              ? "fixed inset-4 z-50 rounded-[var(--aster-radius-floating)]"
               : has_been_moved || resize_state
-                ? "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-[var(--aster-radius-floating,16px)]"
-                : "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-t-[var(--aster-radius-floating,16px)]"
+                ? "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-[var(--aster-radius-floating)]"
+                : "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-t-[var(--aster-radius-floating)]"
         } ${(has_been_moved || resize_state) && shell_mode === "docked" ? "sm:!fixed sm:!z-50" : ""}`}
         style={{
           ...(shell_mode === "minimized"

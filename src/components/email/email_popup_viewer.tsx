@@ -347,7 +347,7 @@ export function EmailPopupViewer({
           : viewer.is_dragging
             ? "grabbing"
             : "default",
-        borderRadius: "var(--aster-radius-floating, 16px)",
+        borderRadius: "var(--aster-radius-floating)",
         willChange: "opacity",
       }}
       transition={{ duration: reduce_motion ? 0 : 0.15, ease: "easeOut" }}

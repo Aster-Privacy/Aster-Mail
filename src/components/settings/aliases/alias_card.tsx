@@ -744,9 +744,7 @@ export function DomainAddressItem({
             </Badge>
             {address.sidebar_hidden && <SidebarHiddenBadge />}
             {is_primary && (
-              <span
-                className="inline-flex shrink-0 items-center gap-1 rounded-[14px] border border-edge-secondary px-2 py-0.5 text-[12px] font-medium text-txt-secondary"
-              >
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-edge-secondary px-2 py-0.5 text-[12px] font-medium text-txt-secondary">
                 {t("settings.primary_badge")}
               </span>
             )}

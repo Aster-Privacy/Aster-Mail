@@ -202,7 +202,7 @@ function CurrentAccountCard({
   const greeting = use_time_greeting();
 
   return (
-    <div className="account_menu_card rounded-[18px] px-4 py-4">
+    <div className="account_menu_card rounded-xl px-4 py-4">
       <div className="flex items-center gap-3.5">
         <span
           className={`link_device_avatar_slot inline-flex leading-none flex-shrink-0 ${identity.is_paid_plan ? "plan_ring" : ""}`}
@@ -400,7 +400,7 @@ function AccountChooser({
                 return (
                   <button
                     key={acc.id}
-                    className="account_menu_row group relative w-full h-[60px] flex-shrink-0 px-3.5 flex items-center gap-3.5 rounded-[16px]"
+                    className="account_menu_row group relative w-full h-[60px] flex-shrink-0 px-3.5 flex items-center gap-3.5 rounded-xl"
                     disabled={switching_id !== null}
                     type="button"
                     onClick={() => handle_switch(acc.id)}
@@ -511,13 +511,11 @@ function LinkDeviceFlow({
   const [device_info, set_device_info] = useState<DeviceInfo | null>(null);
   const [error, set_error] = useState<string | null>(null);
   const [is_verifying, set_is_verifying] = useState(false);
-  const [link_commitment, set_link_commitment] = useState<string | null>(
-    () => {
-      capture_link_commitment();
+  const [link_commitment, set_link_commitment] = useState<string | null>(() => {
+    capture_link_commitment();
 
-      return read_link_commitment();
-    },
-  );
+    return read_link_commitment();
+  });
   const [fingerprint_input, set_fingerprint_input] = useState("");
   const [fingerprint_missing, set_fingerprint_missing] = useState(false);
   const fingerprint_ref = useRef<HTMLInputElement>(null);
@@ -882,7 +880,7 @@ function LinkDeviceFlow({
         <CurrentAccountPill on_click={open_account_chooser} />
 
         <Panel>
-          <div className="account_menu_card rounded-[18px] px-4 py-4">
+          <div className="account_menu_card rounded-xl px-4 py-4">
             <div className="flex items-center gap-3.5">
               <span className="account_menu_tile_icon">
                 {is_extension ? (
@@ -955,7 +953,7 @@ function LinkDeviceFlow({
                 aria-label={t("auth.device_fingerprint")}
                 autoCapitalize="characters"
                 autoComplete="off"
-                className="link_device_code_input mt-2 w-full rounded-[12px] px-3 py-2.5 text-center font-mono text-[14px] font-semibold tracking-wide text-txt-primary placeholder:font-normal placeholder:text-txt-muted"
+                className="link_device_code_input mt-2 w-full rounded-lg px-3 py-2.5 text-center font-mono text-[14px] font-semibold tracking-wide text-txt-primary placeholder:font-normal placeholder:text-txt-muted"
                 data-testid="device_fingerprint_input"
                 placeholder={t("auth.link_device_fingerprint_placeholder")}
                 spellCheck={false}
@@ -1053,7 +1051,7 @@ function LinkDeviceFlow({
         autoFocus
         aria-label={t("auth.link_device_enter_code")}
         autoComplete="off"
-        className="link_device_code_input w-full mt-6 rounded-[18px] px-5 py-4 text-center text-2xl font-mono font-bold tracking-[0.15em] text-txt-primary placeholder:text-txt-muted placeholder:font-normal placeholder:text-xl placeholder:tracking-[0.1em]"
+        className="link_device_code_input w-full mt-6 rounded-xl px-5 py-4 text-center text-2xl font-mono font-bold tracking-[0.15em] text-txt-primary placeholder:text-txt-muted placeholder:font-normal placeholder:text-xl placeholder:tracking-[0.1em]"
         placeholder={t("auth.link_device_code_placeholder")}
         spellCheck={false}
         type="text"

@@ -611,7 +611,7 @@ export const InboxEmailListItem = memo(
                 (preferences.thread_count_position ?? "right") === "left" && (
                   <span
                     className={cn(
-                      "text-xs font-medium tabular-nums flex-shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px] border border-transparent bg-[color-mix(in_srgb,currentColor_12%,transparent)]",
+                      "text-xs font-medium tabular-nums flex-shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-sm border border-transparent bg-[color-mix(in_srgb,currentColor_12%,transparent)]",
                       email.is_read ? "text-txt-muted" : "text-txt-secondary",
                     )}
                   >
@@ -662,7 +662,7 @@ export const InboxEmailListItem = memo(
                 (preferences.thread_count_position ?? "right") === "right" && (
                   <span
                     className={cn(
-                      "text-xs font-medium tabular-nums flex-shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px] border border-transparent bg-[color-mix(in_srgb,currentColor_12%,transparent)]",
+                      "text-xs font-medium tabular-nums flex-shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-sm border border-transparent bg-[color-mix(in_srgb,currentColor_12%,transparent)]",
                       email.is_read ? "text-txt-muted" : "text-txt-secondary",
                     )}
                   >
@@ -919,28 +919,28 @@ export const InboxEmailListItem = memo(
                 </span>
               )}
               {listed_attachments && listed_attachments.length > 0 && (
-                  <div
-                    className="hidden md:flex items-center gap-1.5 flex-shrink-0"
-                    data-testid="attachment-chips-container"
-                  >
-                    {listed_attachments.slice(0, 1).map((att) => (
-                      <AttachmentChip
-                        key={att.id}
-                        filename={att.filename}
-                        muted={email.is_read}
-                        type_color={att.type_color}
-                        type_label={att.type_label}
-                      />
-                    ))}
-                    {listed_attachments.length > 1 && (
-                      <span className="text-xs tabular-nums text-txt-muted">
-                        {t("mail.attachment_chips_more", {
-                          count: listed_attachments.length - 1,
-                        })}
-                      </span>
-                    )}
-                  </div>
-                )}
+                <div
+                  className="hidden md:flex items-center gap-1.5 flex-shrink-0"
+                  data-testid="attachment-chips-container"
+                >
+                  {listed_attachments.slice(0, 1).map((att) => (
+                    <AttachmentChip
+                      key={att.id}
+                      filename={att.filename}
+                      muted={email.is_read}
+                      type_color={att.type_color}
+                      type_label={att.type_label}
+                    />
+                  ))}
+                  {listed_attachments.length > 1 && (
+                    <span className="text-xs tabular-nums text-txt-muted">
+                      {t("mail.attachment_chips_more", {
+                        count: listed_attachments.length - 1,
+                      })}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             <span className={cn(MAIL_ROW_LAYOUT.mobile_date, "text-txt-muted")}>

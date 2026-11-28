@@ -98,7 +98,7 @@ export function RequiredPlanPill({
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-[14px] border px-2 py-0.5 text-[12px] font-medium text-txt-secondary ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-0.5 text-[12px] font-medium text-txt-secondary ${className}`}
       style={{
         borderColor: "color-mix(in srgb, var(--text-primary) 14%, transparent)",
       }}

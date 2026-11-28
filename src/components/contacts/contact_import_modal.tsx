@@ -589,7 +589,7 @@ export function ContactImportModal({
         ref={dialog_ref}
         aria-labelledby={title_id}
         aria-modal="true"
-        className="relative mx-4 flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] outline-none"
+        className="relative mx-4 flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] outline-none"
         role="dialog"
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
@@ -602,7 +602,7 @@ export function ContactImportModal({
             {t("common.import_contacts")}
           </h2>
           <button
-            className="p-1 rounded-[14px] transition-colors hover:bg-[var(--aster-floating-hover)] disabled:opacity-40 disabled:cursor-not-allowed"
+            className="p-1 rounded-xl transition-colors hover:bg-[var(--aster-floating-hover)] disabled:opacity-40 disabled:cursor-not-allowed"
             disabled={is_importing}
             type="button"
             onClick={request_close}
@@ -770,7 +770,7 @@ export function ContactImportModal({
                 >
                   <span
                     aria-hidden
-                    className="quick_contacts_select_box flex h-[18px] w-[18px] items-center justify-center rounded-[5px]"
+                    className="quick_contacts_select_box flex h-[18px] w-[18px] items-center justify-center rounded-sm"
                     data-checked={all_visible_included}
                   >
                     {all_visible_included && (
@@ -819,7 +819,7 @@ export function ContactImportModal({
                       >
                         <span
                           aria-hidden
-                          className="quick_contacts_select_box flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[5px]"
+                          className="quick_contacts_select_box flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-sm"
                           data-checked={is_included}
                         >
                           {is_included && (

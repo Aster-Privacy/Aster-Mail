@@ -152,7 +152,7 @@ export function PlanPrompt({
       {is_open && (
         <motion.div
           animate={{ opacity: 1, y: 0 }}
-          className="fixed bottom-5 end-5 z-30 w-[320px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-[var(--aster-radius-floating,16px)] p-4"
+          className="fixed bottom-5 end-5 z-30 w-[320px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-[var(--aster-radius-floating)] p-4"
           exit={{ opacity: 0, y: 8 }}
           initial={{ opacity: 0, y: 8 }}
           style={{

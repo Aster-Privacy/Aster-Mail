@@ -131,7 +131,7 @@ export function StarToggleButton({
     <button
       ref={star_ref}
       aria-label={label}
-      className="p-1.5 rounded-[14px] hover:bg-black/10 dark:hover:bg-white/10"
+      className="p-1.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10"
       title={label}
       type="button"
       onClick={handle_click}
@@ -157,7 +157,7 @@ export function RowActionButton({
   return (
     <button
       aria-label={label}
-      className="p-1.5 rounded-[14px] hover:bg-black/10 dark:hover:bg-white/10"
+      className="p-1.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10"
       title={label}
       type="button"
       onClick={on_click}

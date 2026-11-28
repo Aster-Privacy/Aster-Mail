@@ -238,7 +238,7 @@ export function SettingsHeader({
         type="button"
         onClick={on_close}
       >
-        <XMarkIcon className="h-4 w-4" strokeWidth={2.5} />
+        <XMarkIcon className="h-4 w-4" />
       </motion.button>
     </header>
   );

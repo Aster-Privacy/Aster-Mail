@@ -83,7 +83,7 @@ export function FolderResultRow({
 
   return (
     <button
-      className="search_result_row flex items-center gap-2.5 w-full px-3 py-2 text-start rounded-[14px]"
+      className="search_result_row flex items-center gap-2.5 w-full px-3 py-2 text-start rounded-xl"
       onClick={on_click}
     >
       <FolderIcon

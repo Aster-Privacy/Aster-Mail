@@ -635,7 +635,7 @@ export function ActionToast({ position }: ActionToastProps) {
           <div
             ref={box_ref}
             aria-live={toast.result_tone === "error" ? "assertive" : "polite"}
-            className={`rounded-[var(--aster-radius-floating,16px)] shadow-[var(--aster-floating-shadow)] flex flex-col bg-[var(--aster-floating-bg,var(--modal-bg))] ${
+            className={`rounded-[var(--aster-radius-floating)] shadow-[var(--aster-floating-shadow)] flex flex-col bg-[var(--aster-floating-bg,var(--modal-bg))] ${
               toast.progress ? "gap-2.5 px-4 py-3" : "gap-2 px-4 py-2.5"
             }`}
             style={{

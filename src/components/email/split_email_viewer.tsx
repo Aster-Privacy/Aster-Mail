@@ -455,7 +455,7 @@ export function SplitEmailViewer({
           </span>
           <button
             aria-label={t("common.close")}
-            className="p-1.5 rounded-[14px] transition-colors text-txt-muted"
+            className="p-1.5 rounded-xl transition-colors text-txt-muted"
             onClick={on_close}
           >
             <XMarkIcon className="w-5 h-5" />

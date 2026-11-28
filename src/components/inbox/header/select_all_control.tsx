@@ -86,7 +86,7 @@ export function SelectAllControl({
   return (
     <div
       aria-disabled={disabled || undefined}
-      className={`list_select_control group/select flex h-9 flex-shrink-0 items-center rounded-[10px] transition-colors duration-150 ${disabled ? "pointer-events-none opacity-40" : "hover:bg-[var(--bg-hover)] has-[[data-state=open]]:bg-[var(--bg-hover)]"}`}
+      className={`list_select_control group/select flex h-9 flex-shrink-0 items-center rounded-lg transition-colors duration-150 ${disabled ? "pointer-events-none opacity-40" : "hover:bg-[var(--bg-hover)] has-[[data-state=open]]:bg-[var(--bg-hover)]"}`}
       data-testid="list-select-control"
       style={{ marginInlineStart: -layout.inset_px }}
     >
@@ -100,7 +100,7 @@ export function SelectAllControl({
           aria-label={
             has_selection ? t("common.deselect_all") : t("common.select_all")
           }
-          className="list_select_control_toggle flex h-9 flex-shrink-0 cursor-pointer items-center rounded-[10px]"
+          className="list_select_control_toggle flex h-9 flex-shrink-0 cursor-pointer items-center rounded-lg"
           data-testid="list-select-toggle"
           aria-disabled={disabled || undefined}
           role="checkbox"
@@ -142,7 +142,7 @@ export function SelectAllControl({
           <DropdownMenuTrigger asChild>
             <button
               aria-label={t("common.select_label")}
-              className="list_select_control_menu flex h-9 flex-shrink-0 items-center rounded-[10px] ps-0.5 pe-1.5 text-[var(--icon-secondary)] transition-colors duration-150 group-hover/select:text-[var(--icon-active)] focus:outline-none data-[state=open]:text-[var(--icon-active)]"
+              className="list_select_control_menu flex h-9 flex-shrink-0 items-center rounded-lg ps-0.5 pe-1.5 text-[var(--icon-secondary)] transition-colors duration-150 group-hover/select:text-[var(--icon-active)] focus:outline-none data-[state=open]:text-[var(--icon-active)]"
               data-testid="list-select-menu"
               disabled={disabled}
               style={{

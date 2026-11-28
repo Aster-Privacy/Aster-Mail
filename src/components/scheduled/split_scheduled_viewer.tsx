@@ -310,7 +310,7 @@ export function SplitScheduledViewer({
             </div>
             <button
               aria-label={t("common.close")}
-              className="p-1.5 rounded-[14px] transition-colors hover:bg-surf-hover flex-shrink-0 -mt-1 -me-1 text-txt-muted"
+              className="p-1.5 rounded-xl transition-colors hover:bg-surf-hover flex-shrink-0 -mt-1 -me-1 text-txt-muted"
               onClick={on_close}
             >
               <XMarkIcon aria-hidden="true" className="w-5 h-5" />
@@ -403,7 +403,7 @@ export function SplitScheduledViewer({
       <div className="flex items-center gap-2 px-3 @md:px-4 py-3 border-t border-edge-primary">
         {is_unreadable ? (
           <button
-            className="flex-1 h-10 flex items-center justify-center gap-2 rounded-[14px] text-sm font-medium transition-all duration-150 hover:bg-surf-hover disabled:opacity-50 disabled:cursor-not-allowed bg-surf-secondary text-red-500 shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_0_0_1px_var(--border-primary)]"
+            className="flex-1 h-10 flex items-center justify-center gap-2 rounded-xl text-sm font-medium transition-all duration-150 hover:bg-surf-hover disabled:opacity-50 disabled:cursor-not-allowed bg-surf-secondary text-red-500 shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_0_0_1px_var(--border-primary)]"
             disabled={is_cancelling}
             type="button"
             onClick={() => set_show_cancel_confirm(true)}
@@ -430,7 +430,7 @@ export function SplitScheduledViewer({
               tooltip_key="common.reschedule"
               trigger={
                 <button
-                  className="flex-1 h-10 flex items-center justify-center gap-2 rounded-[14px] text-sm font-medium transition-all duration-150 hover:bg-surf-hover disabled:opacity-50 disabled:cursor-not-allowed bg-surf-secondary text-txt-primary shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_0_0_1px_var(--border-primary)]"
+                  className="flex-1 h-10 flex items-center justify-center gap-2 rounded-xl text-sm font-medium transition-all duration-150 hover:bg-surf-hover disabled:opacity-50 disabled:cursor-not-allowed bg-surf-secondary text-txt-primary shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_0_0_1px_var(--border-primary)]"
                   disabled={is_rescheduling}
                   type="button"
                 >
@@ -441,7 +441,7 @@ export function SplitScheduledViewer({
             />
             {on_edit && (
               <button
-                className="flex-1 h-10 flex items-center justify-center gap-2 rounded-[14px] text-sm font-medium transition-all duration-150 hover:bg-surf-hover disabled:opacity-50 disabled:cursor-not-allowed bg-surf-secondary text-txt-primary shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_0_0_1px_var(--border-primary)]"
+                className="flex-1 h-10 flex items-center justify-center gap-2 rounded-xl text-sm font-medium transition-all duration-150 hover:bg-surf-hover disabled:opacity-50 disabled:cursor-not-allowed bg-surf-secondary text-txt-primary shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.06),inset_0_0_0_1px_var(--border-primary)]"
                 disabled={is_loading_content}
                 onClick={handle_edit}
               >
@@ -452,7 +452,7 @@ export function SplitScheduledViewer({
             )}
             <button
               aria-label={t("mail.cancel_scheduled_email")}
-              className="h-10 w-10 flex items-center justify-center rounded-[10px] transition-colors hover:bg-surf-hover disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-10 w-10 flex items-center justify-center rounded-lg transition-colors hover:bg-surf-hover disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={is_cancelling}
               onClick={() => set_show_cancel_confirm(true)}
             >

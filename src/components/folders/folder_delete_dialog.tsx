@@ -428,7 +428,7 @@ export function FolderDeleteDialog({
             <>
               <p className="text-[14px] text-txt-secondary">{outcome_text}</p>
               <Button
-                className="mt-4 w-full rounded-[16px] py-3 text-[15px] font-medium"
+                className="mt-4 w-full rounded-xl py-3 text-[15px] font-medium"
                 type="button"
                 variant="depth"
                 onClick={on_close}
@@ -441,7 +441,7 @@ export function FolderDeleteDialog({
               {confirm_body}
               <div className="mt-4 flex gap-2">
                 <Button
-                  className="flex-1 rounded-[16px] py-3 text-[15px] font-medium"
+                  className="flex-1 rounded-xl py-3 text-[15px] font-medium"
                   disabled={is_loading}
                   type="button"
                   variant="outline"
@@ -450,7 +450,7 @@ export function FolderDeleteDialog({
                   {t("common.cancel")}
                 </Button>
                 <Button
-                  className="flex-1 rounded-[16px] py-3 text-[15px] font-medium"
+                  className="flex-1 rounded-xl py-3 text-[15px] font-medium"
                   disabled={confirm_disabled}
                   is_loading={is_loading}
                   type="button"
@@ -471,7 +471,9 @@ export function FolderDeleteDialog({
     <Modal is_open={is_open} on_close={handle_dismiss} size="md">
       <ModalHeader>
         <ModalTitle>{t("common.delete_folder")}</ModalTitle>
-        <ModalDescription className="break-words">{folder_name}</ModalDescription>
+        <ModalDescription className="break-words">
+          {folder_name}
+        </ModalDescription>
       </ModalHeader>
 
       <ModalBody>
