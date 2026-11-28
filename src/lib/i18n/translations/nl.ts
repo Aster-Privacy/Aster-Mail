@@ -10357,6 +10357,11 @@ export const nl = {
     empty_snoozed_title: "Geen uitgestelde berichten",
     empty_snoozed_subtitle: "Uitgestelde berichten verschijnen hier tot ze terugkeren naar je inbox",
     enter_password_to_access: "Voer je wachtwoord in om \"{{folder}}\" te openen.",
+    empty_scheduled_title: "Niets ingepland",
+    empty_scheduled_subtitle: "E-mails die je voor later inplant, verschijnen hier",
+    empty_alias_title: "Nog geen mail voor deze alias",
+    empty_alias_subtitle: "Mail die naar of vanaf deze alias is verzonden, verschijnt hier",
+    list_load_failed_title: "Je mail is niet geladen",
     use_arrows_to_navigate:
       "Gebruik de pijlen hierboven om tussen pagina's te navigeren",
     all_on_page_selected:
