@@ -10470,6 +10470,11 @@ export const pt = {
     manual_unsubscribe_link: "Link para cancelar a subscrição manualmente:",
     empty_snoozed_title: "Nenhum e-mail adiado",
     empty_snoozed_subtitle: "Os e-mails que adiar aparecem aqui",
+    empty_scheduled_title: "Nada agendado",
+    empty_scheduled_subtitle: "Os e-mails que agendar para mais tarde aparecem aqui",
+    empty_alias_title: "Ainda não há e-mails para este alias",
+    empty_alias_subtitle: "Os e-mails enviados para ou a partir deste alias aparecem aqui",
+    list_load_failed_title: "O seu e-mail não carregou",
     block_sender_spam_warning:
       "Os novos e-mails deste remetente vão para o Spam. Pode desbloqueá-lo mais tarde na sua lista de bloqueios.",
     block_sender_confirm_message:

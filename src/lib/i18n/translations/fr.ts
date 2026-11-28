@@ -10526,6 +10526,11 @@ export const fr = {
     manual_unsubscribe_link: "Lien de désabonnement manuel :",
     empty_snoozed_title: "Aucun message en attente",
     empty_snoozed_subtitle: "Les messages mis en attente apparaissent ici jusqu'à leur retour dans la boîte de réception",
+    empty_scheduled_title: "Aucun envoi programmé",
+    empty_scheduled_subtitle: "Les e-mails que vous programmez pour plus tard apparaissent ici",
+    empty_alias_title: "Aucun e-mail pour cet alias",
+    empty_alias_subtitle: "Les e-mails envoyés à cet alias ou depuis celui-ci apparaissent ici",
+    list_load_failed_title: "Vos e-mails ne se sont pas chargés",
     block_sender_spam_warning:
       "Les nouveaux e-mails de cet expéditeur vont dans les indésirables. Vous pouvez les débloquer plus tard depuis votre liste de blocage.",
     block_sender_confirm_message:
