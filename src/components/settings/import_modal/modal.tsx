@@ -70,10 +70,16 @@ import {
 import {
   MAX_IMPORT_BATCH_ATTACHMENT_BYTES,
   encrypt_import_attachments,
-  encrypted_attachment_bytes,
+  import_email_bytes,
+  import_request_fit,
 } from "@/services/import/attachments";
 import {
+  MAX_SINGLE_EMAIL_SIZE,
+  size_limit_mb,
+} from "@/services/import/types";
+import {
   count_attachment_messages,
+  count_store_outcome,
   import_attachment_notice,
   plan_import_fills,
   should_review_attachments,
@@ -164,6 +170,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
     drafts_skipped: number;
     invalid: number;
     failed: number;
+    too_large?: number;
     attachments_filled?: number;
     attachment_daily_limit?: boolean;
     attachments_skipped?: number;
@@ -577,6 +584,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
         let imported_count = 0;
         let failed_count = 0;
+        let too_large_count = 0;
         let store_duplicate_count = 0;
         let invalid_count = 0;
 
@@ -743,18 +751,19 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
           }
 
           if (store_response.data) {
-            const { stored_count, duplicate_count, skipped_quota_count } =
-              store_response.data;
+            const { stored_count, duplicate_count } = store_response.data;
 
             imported_count += stored_count;
             store_duplicate_count += duplicate_count;
             attachments_filled +=
               store_response.data.attachments_filled_count ?? 0;
-            failed_count +=
-              batch.length -
-              stored_count -
-              duplicate_count -
-              skipped_quota_count;
+            const outcome = count_store_outcome(
+              batch.length,
+              store_response.data,
+            );
+
+            failed_count += outcome.failed;
+            too_large_count += outcome.too_large;
 
             if (store_response.data.quota_exceeded) {
               quota_exceeded = true;
@@ -874,23 +883,25 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                 }
               }
 
-              const email_bytes =
-                encrypted.encrypted_envelope.length +
-                encrypted_attachment_bytes(encrypted.attachments);
+              const email_bytes = import_email_bytes(encrypted);
 
-              if (
-                should_flush_import_batch(
-                  encrypted_batch.length,
-                  encrypted_batch_bytes,
-                  email_bytes,
-                  MAX_IMPORT_BATCH_ATTACHMENT_BYTES,
-                )
-              ) {
-                await flush_batch();
+              if (import_request_fit(encrypted) === "too_large") {
+                too_large_count++;
+              } else {
+                if (
+                  should_flush_import_batch(
+                    encrypted_batch.length,
+                    encrypted_batch_bytes,
+                    email_bytes,
+                    MAX_IMPORT_BATCH_ATTACHMENT_BYTES,
+                  )
+                ) {
+                  await flush_batch();
+                }
+
+                encrypted_batch.push(encrypted);
+                encrypted_batch_bytes += email_bytes;
               }
-
-              encrypted_batch.push(encrypted);
-              encrypted_batch_bytes += email_bytes;
             } catch (error) {
               if (import.meta.env.DEV) console.error(error);
               failed_count++;
@@ -925,7 +936,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
           status: final_status,
           processed_emails: imported_count,
           skipped_emails: skipped_count,
-          failed_emails: failed_count,
+          failed_emails: failed_count + too_large_count,
         });
 
         const attachments_skipped = attachments_allowed
@@ -946,6 +957,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
           drafts_skipped: drafts_skipped_count,
           invalid: invalid_count,
           failed: failed_count,
+          too_large: too_large_count,
           quota_exceeded,
           folders_skipped: skipped_folder_count,
           labels_created: created_label_count,
@@ -1556,6 +1568,14 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                           : "settings.import_trash_archived",
                       { count: import_result.trash_count ?? 0 },
                     )}
+                  </p>
+                )}
+                {(import_result.too_large ?? 0) > 0 && (
+                  <p className="text-xs text-red-500">
+                    {t("settings.import_too_large_skipped", {
+                      count: import_result.too_large ?? 0,
+                      limit: size_limit_mb(MAX_SINGLE_EMAIL_SIZE),
+                    })}
                   </p>
                 )}
                 {import_result.failed > 0 && (

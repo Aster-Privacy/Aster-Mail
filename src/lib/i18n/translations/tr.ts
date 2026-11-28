@@ -6397,6 +6397,10 @@ export const tr = {
       "Göndereni veya içeriği olmayan {{count}} ileti atlandı",
     import_invalid_skipped_one:
       "Göndereni veya içeriği olmayan {{count}} ileti atlandı",
+    import_too_large_skipped:
+      "{{count}} e-posta {{limit}} MB sınırını aştığı için içe aktarılmadı",
+    import_too_large_skipped_one:
+      "{{count}} e-posta {{limit}} MB sınırını aştığı için içe aktarılmadı",
     import_folder_hint:
       "Bazı e-postaları bulamıyor musunuz? Spam ve Gönderilmiş klasörlerini kontrol edin - içe aktarılan e-postalar orada sıralanmış olabilir.",
     n_failed_count: "{{count}} başarısız",
@@ -11652,7 +11656,7 @@ export const tr = {
     no_data_in_csv:
       "Bu CSV dosyasında hiç satır yok. Farklı bir dosya deneyin.",
     email_skipped_size:
-      "{{number}} numaralı e-posta 50 MB sınırını aştığı için atlandı. İçe aktarmanın geri kalanı devam ediyor.",
+      "{{number}} numaralı e-posta {{limit}} MB sınırını aştığı için atlandı. İçe aktarmanın geri kalanı devam ediyor.",
     failed_parse_email:
       "{{number}} numaralı e-posta okunamadı: {{error}}. İçe aktarmanın geri kalanı devam ediyor.",
     failed_parse_pst:

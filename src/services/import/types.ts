@@ -99,3 +99,7 @@ export interface CsvRow {
 
 export const MAX_FILE_SIZE = 500 * 1024 * 1024;
 export const MAX_SINGLE_EMAIL_SIZE = 50 * 1024 * 1024;
+
+export function size_limit_mb(bytes: number): string {
+  return String(Math.floor(bytes / 1024 / 1024));
+}

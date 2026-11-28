@@ -6555,6 +6555,10 @@ export const fr = {
       "{{count}} messages sans expéditeur ni contenu ignorés",
     import_invalid_skipped_one:
       "{{count}} message sans expéditeur ni contenu ignoré",
+    import_too_large_skipped:
+      "{{count}} e-mails dépassent la limite de {{limit}} Mo et n'ont pas été importés",
+    import_too_large_skipped_one:
+      "{{count}} e-mail dépasse la limite de {{limit}} Mo et n'a pas été importé",
     import_folder_hint:
       "Vous ne trouvez pas certains e-mails ? Vérifiez vos dossiers Spam et Envoyés - les e-mails importés peuvent y être classés.",
     n_failed_count: "{{count}} échec",
@@ -11824,7 +11828,7 @@ export const fr = {
       "astermail.org et aster.cx ne peuvent pas être utilisés ici. Utilisez un autre domaine qui vous appartient.",
     domain_too_long: "Ce domaine est trop long. Utilisez-en un plus court.",
     email_skipped_size:
-      "L'e-mail {{number}} a été ignoré car il dépasse la limite de 50 Mo. Le reste de votre importation continue.",
+      "L'e-mail {{number}} a été ignoré car il dépasse la limite de {{limit}} Mo. Le reste de votre importation continue.",
     emails_skipped_invalid: "{{count}} e-mail(s) ignoré(s) - invalide(s)",
     encryption_keys_not_loaded:
       "Vos clés privées sont verrouillées sur cet appareil. Pour les déverrouiller, saisissez votre mot de passe. Vos clés sur le serveur sont inchangées.",

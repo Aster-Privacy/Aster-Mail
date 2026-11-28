@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { api_client, type ApiResponse } from "./client";
+import { upload_timeout_ms } from "./upload_timeout";
 
 export type ImportSource =
   | "gmail"
@@ -108,6 +109,7 @@ export interface StoreEmailsResponse {
   stored_count: number;
   duplicate_count: number;
   skipped_quota_count: number;
+  too_large_count?: number;
   quota_exceeded: boolean;
   success: boolean;
   attachments_filled_count?: number;
@@ -191,7 +193,23 @@ export async function store_imported_emails(
   job_id: string,
   emails: ImportedEmailData[],
 ): Promise<ApiResponse<StoreEmailsResponse>> {
-  return api_client.post(`/mail/v1/email_import/jobs/${job_id}/emails`, {
-    emails,
-  });
+  const payload_bytes = emails.reduce(
+    (total, email) =>
+      total +
+      email.encrypted_envelope.length +
+      (email.attachments ?? []).reduce(
+        (sum, attachment) =>
+          sum +
+          attachment.encrypted_data.length +
+          attachment.encrypted_meta.length,
+        0,
+      ),
+    0,
+  );
+
+  return api_client.post(
+    `/mail/v1/email_import/jobs/${job_id}/emails`,
+    { emails },
+    { timeout: upload_timeout_ms(payload_bytes) },
+  );
 }

@@ -7158,6 +7158,8 @@ export interface SettingsTranslations {
   import_drafts_chats_skipped_one?: string;
   import_invalid_skipped: string;
   import_invalid_skipped_one?: string;
+  import_too_large_skipped: string;
+  import_too_large_skipped_one?: string;
   import_folder_hint: string;
   n_failed_count: string;
   import_folders_skipped: string;

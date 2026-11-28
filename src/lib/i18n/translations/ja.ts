@@ -6369,6 +6369,8 @@ export const ja = {
       "{{count}}件の下書きとチャットをスキップしました",
     import_invalid_skipped:
       "差出人または内容のない{{count}}件のメッセージをスキップしました",
+    import_too_large_skipped:
+      "{{count}} 件のメールは {{limit}} MB の上限を超えているため、インポートされませんでした",
     import_folder_hint:
       "メールが見つかりませんか？スパムと送信済みフォルダを確認してください。インポートされたメールがそこに分類されている場合があります。",
     n_failed_count: "{{count}} 件失敗",
@@ -11494,7 +11496,7 @@ export const ja = {
     no_data_in_csv:
       "この CSV にはデータ行がありません。別のファイルをお試しください。",
     email_skipped_size:
-      "メール {{number}} は 50 MB の上限を超えているためスキップされました。インポートの残りは続行しています。",
+      "メール {{number}} は {{limit}} MB の上限を超えているためスキップされました。インポートの残りは続行しています。",
     failed_parse_email:
       "メール {{number}} を読み取れませんでした：{{error}}。インポートの残りは続行しています。",
     failed_parse_pst:

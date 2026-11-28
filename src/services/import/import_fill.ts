@@ -20,6 +20,7 @@
 //
 import type { ParsedEmail } from "./types";
 import type { ApiResponse } from "@/services/api/client/helpers";
+import type { StoreEmailsResponse } from "@/services/api/email_import";
 
 export type ImportAttachmentNotice = "none" | "upgrade" | "import_again";
 
@@ -94,6 +95,32 @@ export function should_flush_import_batch(
   max_bytes: number,
 ): boolean {
   return batch_count > 0 && batch_bytes + next_bytes > max_bytes;
+}
+
+export interface StoreOutcome {
+  failed: number;
+  too_large: number;
+}
+
+export function count_store_outcome(
+  batch_length: number,
+  response: Pick<
+    StoreEmailsResponse,
+    | "stored_count"
+    | "duplicate_count"
+    | "skipped_quota_count"
+    | "too_large_count"
+  >,
+): StoreOutcome {
+  const too_large = response.too_large_count ?? 0;
+  const failed =
+    batch_length -
+    response.stored_count -
+    response.duplicate_count -
+    response.skipped_quota_count -
+    too_large;
+
+  return { failed: Math.max(0, failed), too_large };
 }
 
 const RATE_LIMIT_RETRIES = 3;

@@ -6358,6 +6358,10 @@ export const nl = {
       "{{count}} berichten zonder afzender of inhoud overgeslagen",
     import_invalid_skipped_one:
       "{{count}} bericht zonder afzender of inhoud overgeslagen",
+    import_too_large_skipped:
+      "{{count}} e-mails zijn groter dan de limiet van {{limit}} MB en zijn niet geïmporteerd",
+    import_too_large_skipped_one:
+      "{{count}} e-mail is groter dan de limiet van {{limit}} MB en is niet geïmporteerd",
     import_folder_hint:
       "Sommige e-mails niet gevonden? Controleer de mappen Spam en Verzonden - geïmporteerde e-mails kunnen daar worden gesorteerd.",
     n_failed_count: "{{count}} mislukt",
@@ -11767,7 +11771,7 @@ export const nl = {
       "Dit PST-bestand bevat geen leesbare e-mails. Probeer een andere export.",
     no_data_in_csv: "Dit CSV-bestand bevat geen rijen. Probeer een ander bestand.",
     email_skipped_size:
-      "E-mail {{number}} is overgeslagen omdat het de limiet van 50 MB overschrijdt. De rest van je import gaat door.",
+      "E-mail {{number}} is overgeslagen omdat het de limiet van {{limit}} MB overschrijdt. De rest van je import gaat door.",
     failed_parse_email:
       "E-mail {{number}} kon niet worden gelezen: {{error}}. De rest van je import gaat door.",
     failed_parse_pst:

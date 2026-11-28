@@ -7877,6 +7877,10 @@ export const en: Translations = {
       "{{count}} messages with no sender or content skipped",
     import_invalid_skipped_one:
       "{{count}} message with no sender or content skipped",
+    import_too_large_skipped:
+      "{{count}} emails are over the {{limit}} MB limit and weren't imported",
+    import_too_large_skipped_one:
+      "{{count}} email is over the {{limit}} MB limit and wasn't imported",
     import_folder_hint:
       "Can't find some emails? Check your Spam and Sent folders - imported emails may be sorted there based on their content.",
     n_failed_count: "{{count}} failed",
@@ -11473,7 +11477,7 @@ export const en: Translations = {
       "This PST file has no readable emails. Try a different export.",
     no_data_in_csv: "This CSV file has no rows. Try a different file.",
     email_skipped_size:
-      "Email {{number}} was skipped because it is over the 50 MB limit. The rest of your import is continuing.",
+      "Email {{number}} was skipped because it is over the {{limit}} MB limit. The rest of your import is continuing.",
     failed_parse_email:
       "Email {{number}} could not be read: {{error}}. The rest of your import is continuing.",
     failed_parse_pst:
