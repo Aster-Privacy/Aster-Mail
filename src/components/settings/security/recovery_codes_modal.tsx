@@ -83,6 +83,7 @@ import {
   current_recovery_backup_binding,
   current_share_set_context,
   is_recovery_backup_outdated,
+  is_recovery_backup_too_far,
   refused_backup_generation,
 } from "@/services/crypto/recovery_backup_refresh";
 import {
@@ -432,9 +433,21 @@ export function RecoveryCodesModal({
 
       if (is_recovery_backup_outdated(save_response)) {
         if (backup_refusals >= MAX_BACKUP_REFUSAL_RETRIES) {
+          const out_of_reach =
+            !!binding &&
+            is_recovery_backup_too_far(save_response) &&
+            !backup_floor_within_reach(
+              binding.generation - 1,
+              refused_backup_generation(save_response, binding.generation),
+            );
+
           return {
             status: "failed" as const,
-            failed: t("settings.recovery_codes_save_failed"),
+            failed: t(
+              out_of_reach
+                ? "settings.recovery_codes_backup_ahead"
+                : "settings.recovery_codes_save_failed",
+            ),
           };
         }
         backup_refusals += 1;

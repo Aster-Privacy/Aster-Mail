@@ -356,6 +356,12 @@ export function is_recovery_backup_outdated(
   );
 }
 
+export function is_recovery_backup_too_far(
+  response: ApiResponse<unknown>,
+): boolean {
+  return has_backup_refusal_code(response, RECOVERY_BACKUP_GENERATION_TOO_FAR);
+}
+
 export function refused_backup_generation(
   response: ApiResponse<unknown>,
   attempted: number,
