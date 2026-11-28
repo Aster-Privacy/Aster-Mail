@@ -300,7 +300,7 @@ describe("CategoryTabs", () => {
       expect(tab.querySelector("span.w-\\[124px\\]")).toBeNull();
     }
   });
-  it("swaps the count for a dot while the first index build is counting", () => {
+  it("shows no count and no dot while the first index build is counting", () => {
     const el = render(
       <CategoryTabs
         counts_pending
@@ -310,27 +310,28 @@ describe("CategoryTabs", () => {
       />,
     );
     const promotions = tab_of(el, "category_promotions");
-    const dot = promotions.querySelector(".aster_cat_badge_counting");
 
-    expect(dot).toBeTruthy();
-    expect(dot?.textContent).toBe("");
-    expect(promotions.querySelector(".aster_cat_badge_muted")).toBeNull();
+    expect(promotions.querySelector(".aster_cat_badge")).toBeNull();
     expect(promotions.textContent).not.toContain("42");
+    expect(promotions.textContent).not.toContain("mail.tab_new_count");
+    expect(el.querySelector("[class*='counting']")).toBeNull();
   });
 
-  it("shows no dot on a category with nothing unread", () => {
+  it("puts the label and the count on one text baseline", () => {
     const el = render(
       <CategoryTabs
-        counts_pending
         active_category="primary"
         counts={counts}
         on_change={() => {}}
       />,
     );
+    const row = tab_of(el, "category_promotions").querySelector(
+      ".aster_cat_badge",
+    )?.parentElement;
 
-    expect(
-      tab_of(el, "category_social").querySelector(".aster_cat_badge_counting"),
-    ).toBeNull();
+    expect(row?.getAttribute("class")).toContain("items-baseline");
+    expect(row?.getAttribute("class")).toContain("gap-1.5");
+    expect(row?.getAttribute("class")).not.toContain("items-center");
   });
 
   it("shows the real count once the index has finished counting", () => {
@@ -343,7 +344,6 @@ describe("CategoryTabs", () => {
     );
     const promotions = tab_of(el, "category_promotions");
 
-    expect(promotions.querySelector(".aster_cat_badge_counting")).toBeNull();
     expect(promotions.querySelector(".aster_cat_badge")?.textContent).toContain(
       "42",
     );

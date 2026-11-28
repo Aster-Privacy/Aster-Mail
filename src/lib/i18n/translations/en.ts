@@ -9896,7 +9896,6 @@ export const en: Translations = {
     drop_to_move_here: "Drop to move here",
     tab_new_count: "new",
     tab_unread_count: "{{count}} unread",
-    tab_counting_unread: "Counting unread messages",
     category_empty_primary_title: "Nothing in Inbox",
     category_empty_primary_desc:
       "Your personal messages and conversations appear here.",

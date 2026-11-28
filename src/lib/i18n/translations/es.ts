@@ -9696,7 +9696,6 @@ export const es = {
     drop_to_move_here: "Suelta aquí para mover",
     tab_new_count: "nuevos",
     tab_unread_count: "{{count}} sin leer",
-    tab_counting_unread: "Contando mensajes sin leer",
     category_empty_primary_title: "No hay nada en la bandeja de entrada",
     category_empty_primary_desc:
       "Tus mensajes personales y conversaciones aparecerán aquí.",
