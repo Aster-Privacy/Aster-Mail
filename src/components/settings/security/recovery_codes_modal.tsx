@@ -87,7 +87,7 @@ import {
   refused_backup_generation,
 } from "@/services/crypto/recovery_backup_refresh";
 import {
-  backup_floor_within_reach,
+  is_backup_ahead,
   raise_recovery_backup_floor,
 } from "@/services/crypto/recovery_backup_floor";
 import {
@@ -373,11 +373,7 @@ export function RecoveryCodesModal({
         refused_generation ?? 0,
       );
 
-      if (
-        binding &&
-        refused_generation !== null &&
-        !backup_floor_within_reach(binding.generation - 1, refused_generation)
-      ) {
+      if (is_backup_ahead(binding, refused_generation)) {
         return {
           status: "failed" as const,
           failed: t("settings.recovery_codes_backup_ahead"),
@@ -434,11 +430,13 @@ export function RecoveryCodesModal({
       if (is_recovery_backup_outdated(save_response)) {
         if (backup_refusals >= MAX_BACKUP_REFUSAL_RETRIES) {
           const out_of_reach =
-            !!binding &&
             is_recovery_backup_too_far(save_response) &&
-            !backup_floor_within_reach(
-              binding.generation - 1,
-              refused_backup_generation(save_response, binding.generation),
+            is_backup_ahead(
+              binding,
+              refused_backup_generation(
+                save_response,
+                binding?.generation ?? 0,
+              ),
             );
 
           return {

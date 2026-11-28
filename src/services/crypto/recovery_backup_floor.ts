@@ -100,11 +100,24 @@ export function backup_floor_within_reach(
   local_floor: number,
   server_floor: number,
 ): boolean {
+  const server = usable_recovery_backup_generation(server_floor);
+
+  if (!server && server_floor !== 0) return true;
+
   return (
-    usable_recovery_backup_generation(local_floor) +
-      1 -
-      usable_recovery_backup_generation(server_floor) <=
+    usable_recovery_backup_generation(local_floor) + 1 - server <=
     MAX_RECOVERY_BACKUP_GENERATION_STEP
+  );
+}
+
+export function is_backup_ahead(
+  binding: RecoveryBackupBinding | null,
+  server_floor: number | null,
+): boolean {
+  return (
+    binding !== null &&
+    server_floor !== null &&
+    !backup_floor_within_reach(binding.generation - 1, server_floor)
   );
 }
 

@@ -24,6 +24,7 @@ import {
   MAX_RECOVERY_BACKUP_GENERATION,
   backup_floor_within_reach,
   fit_recovery_backup_binding,
+  is_backup_ahead,
   next_recovery_backup_binding,
   raise_recovery_backup_floor,
   read_recovery_backup_floor,
@@ -42,6 +43,24 @@ describe("backup_floor_within_reach", () => {
     expect(backup_floor_within_reach(MAX_RECOVERY_BACKUP_GENERATION, 0)).toBe(
       true,
     );
+  });
+});
+
+describe("is_backup_ahead", () => {
+  it("is ahead only when a known server floor is out of reach", () => {
+    const binding = { user_id: USER, generation: 2001 };
+
+    expect(is_backup_ahead(binding, 976)).toBe(true);
+    expect(is_backup_ahead(binding, 977)).toBe(false);
+    expect(is_backup_ahead(binding, 0)).toBe(true);
+    expect(is_backup_ahead(binding, null)).toBe(false);
+    expect(is_backup_ahead(null, 976)).toBe(false);
+    expect(is_backup_ahead(binding, MAX_RECOVERY_BACKUP_GENERATION)).toBe(
+      false,
+    );
+    expect(
+      backup_floor_within_reach(2000, MAX_RECOVERY_BACKUP_GENERATION),
+    ).toBe(true);
   });
 });
 
