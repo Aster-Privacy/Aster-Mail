@@ -40,7 +40,7 @@ import {
   TAG_COLOR_PRESETS,
 } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
-import { fill_text_color } from "@/lib/color_wheel";
+import { depth_fill_style } from "@/lib/color_wheel";
 import { has_sibling_named, use_folders } from "@/hooks/use_folders";
 import { MAX_FOLDER_DEPTH } from "@/hooks/use_folders/tree";
 import { use_i18n } from "@/lib/i18n/context";
@@ -500,10 +500,7 @@ export function FolderManagementModal({
               <Button
                 className="flex-1 label_folder_action"
                 disabled={is_loading}
-                style={{
-                  backgroundColor: new_color,
-                  color: fill_text_color(new_color, TAG_PRESET_HEXES),
-                }}
+                style={depth_fill_style(new_color, TAG_PRESET_HEXES)}
                 variant="depth"
                 onClick={handle_recolor}
               >

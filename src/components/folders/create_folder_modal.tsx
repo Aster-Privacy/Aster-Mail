@@ -39,7 +39,7 @@ import {
   TAG_COLOR_PRESETS,
 } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
-import { DEFAULT_PICKER_COLOR, fill_text_color } from "@/lib/color_wheel";
+import { DEFAULT_PICKER_COLOR, depth_fill_style } from "@/lib/color_wheel";
 import {
   use_folders,
   build_folder_tree,
@@ -338,10 +338,7 @@ export function CreateFolderModal({
                 className="label_folder_action"
                 disabled={!trimmed_name || is_creating || !!validation_error}
                 is_loading={is_creating}
-                style={{
-                  backgroundColor: selected_color,
-                  color: fill_text_color(selected_color, TAG_PRESET_HEXES),
-                }}
+                style={depth_fill_style(selected_color, TAG_PRESET_HEXES)}
                 variant="depth"
                 onClick={handle_create}
               >
