@@ -20,25 +20,37 @@
 //
 import { describe, it, expect } from "vitest";
 
-import { archive_keeps_row, unarchive_keeps_row } from "./view_membership";
+import {
+  archive_keeps_row,
+  archive_source_folder,
+  unarchive_keeps_row,
+} from "./view_membership";
 
 describe("archive_keeps_row", () => {
-  it.each([
-    "all",
-    "starred",
-    "snoozed",
-    "sent",
-    "folder-a",
-    "tag-b",
-    "alias-c",
-  ])("keeps the row in %s", (view) => {
-    expect(archive_keeps_row(view)).toBe(true);
-  });
+  it.each(["all", "starred", "snoozed", "sent", "tag-b", "alias-c"])(
+    "keeps the row in %s",
+    (view) => {
+      expect(archive_keeps_row(view)).toBe(true);
+    },
+  );
 
-  it.each(["inbox", "", "archive", "trash", "spam", "drafts"])(
+  it.each(["inbox", "", "archive", "trash", "spam", "drafts", "folder-a"])(
     "removes the row in %s",
     (view) => {
       expect(archive_keeps_row(view)).toBe(false);
+    },
+  );
+});
+
+describe("archive_source_folder", () => {
+  it("returns the folder token of a folder view", () => {
+    expect(archive_source_folder("folder-a1b2")).toBe("a1b2");
+  });
+
+  it.each(["inbox", "all", "archive", "tag-a", "alias-a", "folder-"])(
+    "returns null in %s",
+    (view) => {
+      expect(archive_source_folder(view)).toBeNull();
     },
   );
 });

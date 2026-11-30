@@ -45,8 +45,20 @@ export function view_includes_archived(view: string): boolean {
   );
 }
 
+export function archive_source_folder(view: string): string | null {
+  if (!view.startsWith("folder-")) return null;
+
+  const folder_token = view.slice("folder-".length);
+
+  return folder_token.length > 0 ? folder_token : null;
+}
+
 export function archive_keeps_row(view: string): boolean {
-  return view !== "archive" && view_includes_archived(view);
+  return (
+    view !== "archive" &&
+    archive_source_folder(view) === null &&
+    view_includes_archived(view)
+  );
 }
 
 export function unarchive_keeps_row(view: string): boolean {
