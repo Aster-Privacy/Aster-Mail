@@ -27,7 +27,7 @@ import { describe, expect, it } from "vitest";
 const here = dirname(fileURLToPath(import.meta.url));
 
 const line_budget: Record<string, number> = {
-  "x3dh.ts": 932,
+  "x3dh.ts": 934,
   "key_manager_pgp_signing.ts": 331,
   "ratchet_prekey_bundle.ts": 383,
   "ratchet_identity_pin.ts": 1549,
