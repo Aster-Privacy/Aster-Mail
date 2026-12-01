@@ -25,9 +25,6 @@ import { forwardRef, memo, useMemo, useState, useRef, useEffect } from "react";
 import {
   ArchiveBoxArrowDownIcon,
   ArrowUturnLeftIcon,
-  AtSymbolIcon,
-  EnvelopeIcon,
-  EnvelopeOpenIcon,
   InboxIcon,
   PaperClipIcon,
   TrashIcon,
@@ -43,8 +40,8 @@ import {
   MAIL_ROW_LAYOUT,
   RowActionButton,
   StarToggleButton,
-  format_email_size,
   format_mobile_timestamp,
+  render_aligned_digits,
   get_density_classes,
   sweep_drag_images,
   truncate_preview,
@@ -59,6 +56,7 @@ import {
   NotSpamIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
+import { ReadToggleIcon } from "@/components/email/read_state_icons";
 import { use_i18n } from "@/lib/i18n/context";
 import { custom_forward_via_domain } from "@/utils/forwarding_alias";
 import { strip_preview_filler } from "@/utils/preview_text";
@@ -96,6 +94,7 @@ import {
   is_mac_platform,
   is_system_email,
   trust_source_for_display,
+  is_aster_trusted_sender,
 } from "@/lib/utils";
 import { list_click_intent } from "@/lib/list_click_selection";
 import { is_compact_density, list_select_slot_class } from "@/lib/list_density";
@@ -124,6 +123,7 @@ import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { resolve_mail_location } from "@/lib/system_move_targets";
+import { AliasAtIcon } from "@/components/icons/alias_icons";
 
 export const InboxEmailListItem = memo(
   forwardRef<HTMLDivElement, InboxEmailListItemProps>(
@@ -133,7 +133,7 @@ export const InboxEmailListItem = memo(
         density,
         show_profile_pictures,
         show_email_preview,
-        show_message_size,
+        show_message_size: _show_message_size,
         show_thread_count = true,
         search_preview_node,
         current_view,
@@ -164,6 +164,10 @@ export const InboxEmailListItem = memo(
         email.thread_message_count,
       );
       const has_new_reaction = use_has_unseen_reaction(email);
+      const listed_attachments =
+        attachment_previews?.state === "loaded"
+          ? attachment_previews.attachments.filter((att) => !att.is_inline)
+          : null;
       const is_trash_view = current_view === "trash";
       const is_spam_view = current_view === "spam";
       const is_archive_view = current_view === "archive";
@@ -431,6 +435,7 @@ export const InboxEmailListItem = memo(
         <div
           ref={ref}
           draggable
+          data-ripple
           className={cn(
             "mail_row group relative cursor-pointer",
             MAIL_ROW_LAYOUT.row,
@@ -566,7 +571,7 @@ export const InboxEmailListItem = memo(
                       plain={marks_hidden}
                       sender_authenticated={
                         !marks_hidden &&
-                        is_system_email(
+                        is_aster_trusted_sender(
                           trust_source_for_display(email, show_sender_email),
                         )
                       }
@@ -607,10 +612,10 @@ export const InboxEmailListItem = memo(
 
               {show_thread_count &&
                 thread_message_count > 1 &&
-                (preferences.thread_count_position ?? "left") === "left" && (
+                (preferences.thread_count_position ?? "right") === "left" && (
                   <span
                     className={cn(
-                      "text-xs font-medium flex-shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px] border border-transparent bg-[color-mix(in_srgb,currentColor_12%,transparent)]",
+                      "text-xs font-medium tabular-nums flex-shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-sm border border-transparent bg-[color-mix(in_srgb,currentColor_12%,transparent)]",
                       email.is_read ? "text-txt-muted" : "text-txt-secondary",
                     )}
                   >
@@ -622,7 +627,7 @@ export const InboxEmailListItem = memo(
                 className={cn(
                   "truncate text-sm",
                   email.is_read
-                    ? "font-normal text-txt-muted"
+                    ? "font-normal text-txt-secondary"
                     : "font-semibold text-txt-primary",
                 )}
                 dir="auto"
@@ -658,10 +663,10 @@ export const InboxEmailListItem = memo(
 
               {show_thread_count &&
                 thread_message_count > 1 &&
-                (preferences.thread_count_position ?? "left") === "right" && (
+                (preferences.thread_count_position ?? "right") === "right" && (
                   <span
                     className={cn(
-                      "text-xs font-medium flex-shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-[5px] border border-transparent bg-[color-mix(in_srgb,currentColor_12%,transparent)]",
+                      "text-xs font-medium tabular-nums flex-shrink-0 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-sm border border-transparent bg-[color-mix(in_srgb,currentColor_12%,transparent)]",
                       email.is_read ? "text-txt-muted" : "text-txt-secondary",
                     )}
                   >
@@ -853,11 +858,12 @@ export const InboxEmailListItem = memo(
                 </div>
               )}
 
-              {email.has_attachment && (
+              {email.has_attachment && listed_attachments?.length !== 0 && (
                 <span
                   aria-label={t("mail.has_attachments")}
                   className={cn(
                     "flex-shrink-0 inline-flex items-center",
+                    listed_attachments && "md:hidden",
                     email.is_read ? "text-txt-muted" : "text-txt-secondary",
                   )}
                   data-testid="attachment-indicator"
@@ -882,8 +888,8 @@ export const InboxEmailListItem = memo(
                   className={cn(
                     "truncate",
                     email.is_read
-                      ? "font-normal text-txt-tertiary"
-                      : "font-medium text-txt-primary",
+                      ? "font-normal text-txt-secondary"
+                      : "font-semibold text-txt-primary",
                   )}
                   dir="auto"
                 >
@@ -891,8 +897,7 @@ export const InboxEmailListItem = memo(
                 </span>
                 {show_email_preview &&
                   (search_preview_node || email.preview) && (
-                    <span className="text-txt-muted" dir="auto">
-                      {" - "}
+                    <span className="ms-3 text-txt-muted" dir="auto">
                       {search_preview_node ||
                         (email.preview === RATCHET_UNDECRYPTABLE_SENTINEL ||
                         email.preview === PGP_UNDECRYPTABLE_SENTINEL
@@ -917,41 +922,32 @@ export const InboxEmailListItem = memo(
                   />
                 </span>
               )}
-              {attachment_previews?.state === "loaded" &&
-                attachment_previews.attachments.length > 0 && (
-                  <div
-                    className="hidden md:flex min-w-0 items-center gap-1 mt-1 mb-0.5 overflow-hidden"
-                    data-testid="attachment-chips-container"
-                  >
-                    {attachment_previews.attachments.slice(0, 3).map((att) => (
-                      <AttachmentChip
-                        key={att.id}
-                        content_type={att.content_type}
-                        filename={att.filename}
-                        muted={email.is_read}
-                        type_label={att.type_label}
-                      />
-                    ))}
-                    <AttachmentChipOverflow
-                      count={attachment_previews.attachments.length - 3}
-                      label={t("mail.attachment_chips_more", {
-                        count: attachment_previews.attachments.length - 3,
-                      })}
+              {listed_attachments && listed_attachments.length > 0 && (
+                <div
+                  className="hidden md:flex min-w-0 flex-shrink-0 items-center gap-1.5"
+                  data-testid="attachment-chips-container"
+                >
+                  {listed_attachments.slice(0, 1).map((att) => (
+                    <AttachmentChip
+                      key={att.id}
+                      content_type={att.content_type}
+                      filename={att.filename}
+                      muted={email.is_read}
+                      type_label={att.type_label}
                     />
-                  </div>
-                )}
+                  ))}
+                  <AttachmentChipOverflow
+                    count={listed_attachments.length - 1}
+                    label={t("mail.attachment_chips_more", {
+                      count: listed_attachments.length - 1,
+                    })}
+                  />
+                </div>
+              )}
             </div>
 
             <span className={cn(MAIL_ROW_LAYOUT.mobile_date, "text-txt-muted")}>
-              {format_mobile_timestamp(email.timestamp)}
-              {show_message_size &&
-                email.size_bytes != null &&
-                email.size_bytes > 0 && (
-                  <span className="ms-1.5">
-                    {"\u2022 "}
-                    {format_email_size(email.size_bytes)}
-                  </span>
-                )}
+              {render_aligned_digits(format_mobile_timestamp(email.timestamp))}
             </span>
           </div>
 
@@ -1009,7 +1005,7 @@ export const InboxEmailListItem = memo(
                   address: alias_delivery.address,
                 })}
               >
-                <AtSymbolIcon className="h-3.5 w-3.5" />
+                <AliasAtIcon className="h-3.5 w-3.5" />
               </span>
             )}
 
@@ -1028,15 +1024,7 @@ export const InboxEmailListItem = memo(
                 show_hover_actions && "group-hover:opacity-0",
               )}
             >
-              {email.timestamp}
-              {show_message_size &&
-                email.size_bytes != null &&
-                email.size_bytes > 0 && (
-                  <span className="ms-1.5">
-                    {"\u2022 "}
-                    {format_email_size(email.size_bytes)}
-                  </span>
-                )}
+              {render_aligned_digits(email.timestamp)}
             </span>
 
             {show_hover_actions && (
@@ -1080,11 +1068,10 @@ export const InboxEmailListItem = memo(
                     }
                     on_click={() => on_toggle_read(email)}
                   >
-                    {email.is_read ? (
-                      <EnvelopeIcon className="w-4 h-4 text-txt-muted" />
-                    ) : (
-                      <EnvelopeOpenIcon className="w-4 h-4 text-txt-muted" />
-                    )}
+                    <ReadToggleIcon
+                      className="w-4 h-4 text-txt-muted"
+                      is_read={email.is_read}
+                    />
                   </RowActionButton>
                 )}
 

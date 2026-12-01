@@ -37,6 +37,7 @@ import {
 } from "@/lib/material_theme";
 import { refresh_resolved_accent } from "@/lib/resolved_accent";
 import {
+  freeze_theme_transitions,
   is_dark_appearance_active,
   is_dark_only_color_theme,
   set_palette_forces_dark,
@@ -76,6 +77,7 @@ export function apply_color_theme_class(
 ) {
   const root = document.documentElement;
 
+  freeze_theme_transitions();
   root.style.removeProperty("--bg-secondary");
   root.style.removeProperty("--border-secondary");
   root.style.removeProperty("--text-tertiary");

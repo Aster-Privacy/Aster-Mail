@@ -22,10 +22,7 @@ import type { ThreadMessageBlockProps } from "./use_thread_message_block";
 
 import { quotable_source } from "@/lib/html_text";
 import {
-  AtSymbolIcon,
   StarIcon,
-  EyeIcon,
-  EyeSlashIcon,
   EllipsisVerticalIcon,
   ChevronDownIcon,
   ArchiveBoxIcon,
@@ -51,12 +48,17 @@ import { IslandDivider, IslandIconButton, Tooltip } from "@aster/ui";
 import { render_collapsed_thread_message } from "./thread_message_collapsed";
 import { use_thread_message_block } from "./use_thread_message_block";
 
+import { ReadToggleIcon } from "@/components/email/read_state_icons";
+import {
+  phishing_menu_state,
+  use_phishing_reported,
+} from "@/components/email/viewer_shared/report_phishing";
 import {
   NotSpamIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
 import { copy_text_or_throw } from "@/utils/copy_text";
-import { is_system_email, trust_source_for_display } from "@/lib/utils";
+import { trust_source_for_display, is_aster_trusted_sender } from "@/lib/utils";
 import { EmailTag } from "@/components/ui/email_tag";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
@@ -115,6 +117,7 @@ import { SETTINGS_ANCHORS, open_settings_target } from "@/lib/settings_links";
 import { ForwardedViaLine } from "@/components/email/shared/forwarded_via_line";
 import { use_forward_as_attachment } from "@/components/compose/use_forward_as_attachment";
 import { has_text_selection_within } from "@/lib/text_selection";
+import { AliasAtIcon, GhostMaskIcon } from "@/components/icons/alias_icons";
 
 export function ThreadMessageBlock(
   props: ThreadMessageBlockProps,
@@ -125,6 +128,7 @@ export function ThreadMessageBlock(
     is_expanded,
     is_single_message = false,
     is_last_in_thread = false,
+    is_last_displayed = true,
     on_toggle,
     is_starred = false,
     is_read = true,
@@ -162,6 +166,13 @@ export function ThreadMessageBlock(
     island_ref,
   } = props;
   const state = use_thread_message_block(props);
+  const phishing_reported = use_phishing_reported(message.id);
+  const phishing_menu = phishing_menu_state({
+    item_type: message.item_type,
+    is_own_message,
+    in_spam: !!on_not_spam,
+    is_reported: phishing_reported,
+  });
   const forward_mail_as_attachment = use_forward_as_attachment();
   const {
     t,
@@ -339,9 +350,10 @@ export function ThreadMessageBlock(
   }
 
   return wrap_in_island(
-    <div className="overflow-hidden">
+    <div key="expanded" className="overflow-hidden">
       <div
         className={`group flex items-start gap-3 ps-4 pe-2 pt-3 pb-2 ${can_collapse ? "cursor-pointer select-none" : ""}`}
+        data-ripple={can_collapse ? "" : undefined}
         role={can_collapse ? "button" : undefined}
         tabIndex={can_collapse ? 0 : undefined}
         onClick={
@@ -373,7 +385,7 @@ export function ThreadMessageBlock(
             className="flex-shrink-0 mt-0.5 select-none"
             email={message.sender_email}
             name={message.sender_name}
-            sender_authenticated={is_system_email(message)}
+            sender_authenticated={is_aster_trusted_sender(message)}
             size="md"
           />
         ) : (
@@ -382,6 +394,7 @@ export function ThreadMessageBlock(
             email={message.sender_email}
             name={sender_trust ? sender_trust.name : message.sender_name}
             plain={marks_hidden}
+            sender_authenticated={is_aster_trusted_sender(message)}
           >
             <ProfileAvatar
               use_domain_logo
@@ -390,7 +403,7 @@ export function ThreadMessageBlock(
               plain={marks_hidden}
               sender_authenticated={
                 !marks_hidden &&
-                is_system_email(
+                is_aster_trusted_sender(
                   trust_source_for_display(message, show_sender_email),
                 )
               }
@@ -414,6 +427,7 @@ export function ThreadMessageBlock(
                 name={sender_trust ? sender_trust.name : message.sender_name}
                 plain={marks_hidden}
                 selectable
+                sender_authenticated={is_aster_trusted_sender(message)}
               >
                 {name}
               </SenderProfileTrigger>
@@ -450,7 +464,7 @@ export function ThreadMessageBlock(
               <Tooltip tip={t("common.ghost_mode_tooltip")}>
                 <EmailTag
                   className="flex-shrink-0"
-                  icon="eye-slash"
+                  icon={<GhostMaskIcon className="w-full h-full" />}
                   label={t("common.ghost_label")}
                   muted={is_read}
                   size="sm"
@@ -499,7 +513,7 @@ export function ThreadMessageBlock(
                   plain_avatar={marks_hidden}
                   sender_authenticated={
                     !marks_hidden &&
-                    is_system_email(
+                    is_aster_trusted_sender(
                       trust_source_for_display(message, show_sender_email),
                     )
                   }
@@ -522,7 +536,7 @@ export function ThreadMessageBlock(
                   })}
                   className="flex-shrink-0 inline-flex items-center text-txt-muted"
                 >
-                  <AtSymbolIcon className="h-3.5 w-3.5" />
+                  <AliasAtIcon className="h-3.5 w-3.5" />
                 </span>
               </Tooltip>
             )}
@@ -627,11 +641,10 @@ export function ThreadMessageBlock(
                     on_toggle_read?.();
                   }}
                 >
-                  {is_read ? (
-                    <EyeSlashIcon className="w-4 h-4 me-2" />
-                  ) : (
-                    <EyeIcon className="w-4 h-4 me-2" />
-                  )}
+                  <ReadToggleIcon
+                    className="w-4 h-4 me-2"
+                    is_read={is_read}
+                  />
                   {is_read ? t("mail.mark_unread") : t("mail.mark_read")}
                 </DropdownMenuItem>
               )}
@@ -757,7 +770,7 @@ export function ThreadMessageBlock(
                 <CodeBracketIcon className="w-4 h-4 me-2" />
                 {viewing_source ? t("mail.hide_source") : t("mail.view_source")}
               </DropdownMenuItem>
-              {on_not_spam ? (
+              {on_not_spam && phishing_menu.show_not_spam && (
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.stopPropagation();
@@ -767,19 +780,24 @@ export function ThreadMessageBlock(
                   <NotSpamIcon className="w-4 h-4 me-2" />
                   {t("mail.not_spam")}
                 </DropdownMenuItem>
-              ) : on_report_phishing ? (
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    on_report_phishing(message);
-                  }}
-                >
-                  <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
-                  <span className="text-amber-500">
-                    {t("common.report_phishing")}
-                  </span>
-                </DropdownMenuItem>
-              ) : null}
+              )}
+              {on_report_phishing &&
+                phishing_menu.report_phishing !== "hidden" && (
+                  <DropdownMenuItem
+                    disabled={phishing_menu.report_phishing === "reported"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      on_report_phishing(message);
+                    }}
+                  >
+                    <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
+                    <span className="text-amber-500">
+                      {phishing_menu.report_phishing === "reported"
+                        ? t("common.reported_as_phishing")
+                        : t("common.report_phishing")}
+                    </span>
+                  </DropdownMenuItem>
+                )}
               {on_block_sender && !is_own_message && (
                 <DropdownMenuItem
                   onClick={(e) => {
@@ -920,7 +938,7 @@ export function ThreadMessageBlock(
         )}
 
       <div
-        className={`${is_plain_text || show_as_text ? "ps-[52px] pb-4" : "pb-0"} pt-1`}
+        className={`${is_plain_text || show_as_text ? "ps-[52px] pb-4" : "pb-3"} pt-1`}
       >
         {message.is_sending === true && (
           <div
@@ -946,12 +964,12 @@ export function ThreadMessageBlock(
           </div>
         )}
         {message.payload_unavailable ? (
-          <div className="mx-4 mb-3 rounded-[20px] bg-surf-primary px-4 py-3">
+          <div className="mx-4 mb-3 rounded-3xl bg-surf-primary px-4 py-3">
             <p className="text-sm text-txt-muted">
               {t("common.message_temporarily_unavailable")}
             </p>
             <button
-              className="mt-3 px-4 py-2 text-sm font-medium rounded-[14px] transition-colors bg-surf-secondary text-txt-primary"
+              className="mt-3 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
               type="button"
               onClick={(event) => {
                 event.stopPropagation();
@@ -969,7 +987,7 @@ export function ThreadMessageBlock(
             on_decrypted={set_password_unlocked_body}
           />
         ) : is_ratchet_undecryptable ? (
-          <p className="mx-4 mb-3 rounded-[20px] bg-surf-primary px-4 py-3 text-sm italic text-txt-muted">
+          <p className="mx-4 mb-3 rounded-3xl bg-surf-primary px-4 py-3 text-sm italic text-txt-muted">
             {t("mail.encrypted_message_unavailable")}
           </p>
         ) : (is_sanitize_pending && !show_as_text) || is_decrypt_pending ? (
@@ -1024,7 +1042,7 @@ export function ThreadMessageBlock(
 
       {!show_inline_reply && (
         <div
-          className={`${is_single_message || is_last_in_thread ? "sticky bottom-0 z-10" : ""} bg-[var(--aster-island-fill)]`}
+          className={`${is_single_message || (is_last_in_thread && is_last_displayed) ? "sticky bottom-0 z-10" : ""} bg-[var(--aster-island-fill)] pt-2 empty:hidden`}
           onClick={(e) => e.stopPropagation()}
         >
           <ThreadMessageActions

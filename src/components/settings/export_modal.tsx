@@ -736,7 +736,7 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
           <p className="text-xs font-medium text-txt-muted mb-2">
             {t("settings.export_scope_date_range")}
           </p>
-          <div className="grid grid-cols-2 gap-3 rounded-[16px] border border-edge-secondary p-3">
+          <div className="grid grid-cols-2 gap-3 rounded-xl border border-edge-secondary p-3">
             <div>
               <label className="text-xs text-txt-muted">
                 {t("settings.export_scope_date_from")}

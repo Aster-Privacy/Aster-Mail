@@ -27,11 +27,12 @@ import type {
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
 import { Tooltip } from "@aster/ui";
 
-import { is_system_email, trust_source_for_display } from "@/lib/utils";
+import { trust_source_for_display, is_aster_trusted_sender } from "@/lib/utils";
 import { has_text_selection_within } from "@/lib/text_selection";
 import { EmailTag } from "@/components/ui/email_tag";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { MessageDetailsModal } from "@/components/email/message_details_modal";
+import { GhostMaskIcon } from "@/components/icons/alias_icons";
 
 export function render_collapsed_thread_message(
   props: ThreadMessageBlockProps,
@@ -60,7 +61,9 @@ export function render_collapsed_thread_message(
 
   return (
     <div
+      key="collapsed"
       className="group flex cursor-pointer select-none items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--aster-island-hover)] focus-visible:bg-[var(--aster-island-hover)]"
+      data-ripple
       role="button"
       tabIndex={0}
       onClick={(e) => {
@@ -84,7 +87,9 @@ export function render_collapsed_thread_message(
         plain={marks_hidden}
         sender_authenticated={
           !marks_hidden &&
-          is_system_email(trust_source_for_display(message, show_sender_email))
+          is_aster_trusted_sender(
+            trust_source_for_display(message, show_sender_email),
+          )
         }
         size="md"
       />
@@ -100,7 +105,7 @@ export function render_collapsed_thread_message(
             <Tooltip tip={t("common.ghost_mode_tooltip")}>
               <EmailTag
                 className="flex-shrink-0"
-                icon="eye-slash"
+                icon={<GhostMaskIcon className="w-full h-full" />}
                 label={t("common.ghost_label")}
                 muted={is_read}
                 size="sm"

@@ -144,7 +144,10 @@ export function EncryptionSection({
       }
     } catch (caught) {
       set_auth_error(
-        t(login_safety_error_key(caught) ?? "settings.failed_verify_credentials"),
+        t(
+          login_safety_error_key(caught) ??
+            "settings.failed_verify_credentials",
+        ),
       );
     } finally {
       set_is_loading(false);
@@ -334,7 +337,7 @@ export function EncryptionSection({
                     </code>
                     <button
                       aria-label={t("settings.copy_fingerprint")}
-                      className="p-2 rounded-[14px] active:bg-[var(--mobile-bg-card-hover)]"
+                      className="p-2 rounded-xl active:bg-[var(--mobile-bg-card-hover)]"
                       type="button"
                       onClick={enc.handle_copy_fingerprint}
                     >
@@ -372,7 +375,7 @@ export function EncryptionSection({
                     {t("settings.export_private_key_label")}
                   </motion.button>
                   <button
-                    className="flex w-full items-center justify-center gap-2 rounded-[16px] py-3 text-[14px] font-medium text-[var(--mobile-text-secondary)] bg-[var(--mobile-bg-card-hover)]"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-medium text-[var(--mobile-text-secondary)] bg-[var(--mobile-bg-card-hover)]"
                     type="button"
                     onClick={enc.handle_copy_public_key}
                   >
@@ -413,7 +416,7 @@ export function EncryptionSection({
             </p>
             <div className="flex flex-col gap-2">
               <button
-                className="rounded-[14px] border-2 overflow-hidden text-start"
+                className="rounded-xl border-2 overflow-hidden text-start"
                 style={{
                   borderColor:
                     enc.preferences.storage_format === "aster"
@@ -440,7 +443,7 @@ export function EncryptionSection({
                 </div>
               </button>
               <button
-                className="rounded-[14px] border-2 overflow-hidden text-start"
+                className="rounded-xl border-2 overflow-hidden text-start"
                 style={{
                   borderColor:
                     enc.preferences.storage_format === "ipfs"
@@ -662,7 +665,7 @@ export function EncryptionSection({
             <p className="text-[13px] text-[var(--mobile-text-muted)] mb-3">
               {t("settings.verify_identity_export")}
             </p>
-            <div className="mb-4 flex items-start gap-2.5 rounded-[16px] bg-[var(--mobile-bg-card-hover)] px-3.5 py-3">
+            <div className="mb-4 flex items-start gap-2.5 rounded-xl bg-[var(--mobile-bg-card-hover)] px-3.5 py-3">
               <ExclamationTriangleIcon
                 aria-hidden="true"
                 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mobile-warning,#f59e0b)]"
@@ -720,7 +723,7 @@ export function EncryptionSection({
               )}
               <div className="flex gap-3 mt-2">
                 <button
-                  className="flex-1 rounded-[16px] py-3.5 text-[15px] font-medium text-[var(--mobile-text-secondary)] bg-[var(--mobile-bg-card-hover)]"
+                  className="flex-1 rounded-xl py-3.5 text-[15px] font-medium text-[var(--mobile-text-secondary)] bg-[var(--mobile-bg-card-hover)]"
                   type="button"
                   onClick={enc.close_export_prompt}
                 >

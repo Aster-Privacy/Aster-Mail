@@ -22,22 +22,13 @@ import type { InboxEmail } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n";
 import type { MobileActionSheetItem } from "@aster/ui";
 
-import {
-  memo,
-  useRef,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { memo, useRef, useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
-  AtSymbolIcon,
   PaperClipIcon,
   StarIcon as StarOutlineIcon,
   CheckIcon,
-  EnvelopeIcon,
   InboxIcon,
   ClipboardDocumentIcon,
   DocumentDuplicateIcon,
@@ -48,6 +39,7 @@ import {
 } from "@heroicons/react/24/solid";
 import { Tooltip } from "@aster/ui";
 
+import { MarkUnreadIcon } from "@/components/email/read_state_icons";
 import {
   SwipeActions,
   type SwipeAction,
@@ -67,7 +59,7 @@ import {
   press_control,
   use_press_prefetch,
 } from "@/components/email/hooks/use_press_prefetch";
-import { is_system_email, trust_source_for_display } from "@/lib/utils";
+import { trust_source_for_display, is_aster_trusted_sender } from "@/lib/utils";
 import { use_should_reduce_motion } from "@/provider";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
@@ -93,6 +85,7 @@ import {
 import { haptic_long_press, haptic_impact } from "@/native/haptic_feedback";
 import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
+import { AliasAtIcon } from "@/components/icons/alias_icons";
 
 interface MobileEmailRowProps {
   email: InboxEmail;
@@ -384,7 +377,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
       const Icon = is_unarchive
         ? InboxIcon
         : is_mark_unread
-          ? EnvelopeIcon
+          ? MarkUnreadIcon
           : definition.icon;
       const label_key: TranslationKey = is_unarchive
         ? "mail.move_to_inbox"
@@ -472,6 +465,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
         is_selected ? "bg-[var(--accent-color,#3b82f6)]/8" : ""
       }`}
       data-email-id={email.id}
+      data-ripple
       role="button"
       tabIndex={0}
       onClick={handle_click}
@@ -498,7 +492,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             plain={marks_hidden}
             sender_authenticated={
               !marks_hidden &&
-              is_system_email(
+              is_aster_trusted_sender(
                 trust_source_for_display(email, show_sender_email),
               )
             }
@@ -588,14 +582,14 @@ export const MobileEmailRow = memo(function MobileEmailRow(
                 })}
                 className="shrink-0 inline-flex items-center text-[var(--text-muted)]"
               >
-                <AtSymbolIcon className="h-3.5 w-3.5" />
+                <AliasAtIcon className="h-3.5 w-3.5" />
               </span>
             </Tooltip>
           )}
 
           {email.item_type === "sent" && current_view !== "sent" && (
             <span
-              className="shrink-0 rounded-[5px] bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] text-[var(--text-muted)]"
+              className="shrink-0 rounded-sm bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] text-[var(--text-muted)]"
               data-testid="mobile-row-sent-tag"
             >
               {t("mail.sent_label")}
@@ -603,7 +597,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
           )}
 
           {thread_count > 1 && (
-            <span className="shrink-0 rounded-[5px] bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] tabular-nums text-[var(--text-muted)]">
+            <span className="shrink-0 rounded-sm bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] tabular-nums text-[var(--text-muted)]">
               {thread_count}
             </span>
           )}

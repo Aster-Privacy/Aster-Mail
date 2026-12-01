@@ -178,7 +178,7 @@ export function OtpInput({
             "text-center font-semibold tabular-nums outline-none transition-colors bg-surf-primary text-txt-primary border-2",
             size === "lg"
               ? "w-16 h-[76px] rounded-2xl text-4xl"
-              : "w-11 h-[52px] rounded-[10px] text-xl",
+              : "w-11 h-[52px] rounded-lg text-xl",
             status === "error"
               ? "border-red-500"
               : "border-edge-primary focus:border-brand",

@@ -38,6 +38,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
+import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { TrackingProtectionShield } from "@/components/email/tracking_protection_shield";
 import { ExpirationCountdown } from "@/components/email/expiration_countdown";
 import { SnoozeBadge } from "@/components/ui/snooze_badge";
@@ -47,7 +48,11 @@ import {
   type TagIconName,
 } from "@/components/ui/email_tag";
 import { use_tags } from "@/hooks/use_tags";
-import { is_system_email, trust_source_for_display } from "@/lib/utils";
+import {
+  is_system_email,
+  trust_source_for_display,
+  is_aster_trusted_sender,
+} from "@/lib/utils";
 import { OfficialBadge } from "@/components/email/official_badge";
 import { PriorityBadge } from "@/components/email/priority_badge";
 import { priority_from_headers } from "@/services/mail_priority";
@@ -236,6 +241,10 @@ export function PopupEmailHeader({
             sender_verification={email.sender_verification}
             size={20}
           />
+          <SafetyNumberNotice
+            email={email.sender_email}
+            name={email.sender}
+          />
           {tracking_report && (
             <TrackingProtectionShield report={tracking_report} size={20} />
           )}
@@ -291,7 +300,7 @@ export function PopupEmailHeader({
             plain={marks_hidden}
             sender_authenticated={
               !marks_hidden &&
-              is_system_email(
+              is_aster_trusted_sender(
                 trust_source_for_display(email, show_sender_email),
               )
             }

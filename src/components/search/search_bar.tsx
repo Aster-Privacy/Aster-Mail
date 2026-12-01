@@ -53,7 +53,7 @@ import {
 import { CorrectionNotice } from "@/components/search/correction_notice";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { use_search_sender_trust } from "@/hooks/use_sender_trust";
-import { cn, is_system_email } from "@/lib/utils";
+import { cn, is_aster_trusted_sender } from "@/lib/utils";
 import {
   format_date,
   format_date_short,
@@ -749,7 +749,7 @@ export function SearchBar({
                   </div>
                   <div className="search_divider_t p-1.5">
                     <button
-                      className="search_list_row w-full flex items-center gap-3 px-2.5 py-2 rounded-[var(--aster-radius-item,8px)] text-start text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      className="search_list_row w-full flex items-center gap-3 px-2.5 py-2 rounded-[var(--aster-radius-item)] text-start text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       type="button"
                       onClick={() => submit_full(preview_query)}
                     >
@@ -844,7 +844,7 @@ const PreviewRow = memo(function PreviewRow({
   return (
     <button
       className={cn(
-        "search_list_row rounded-[var(--aster-radius-item,8px)] text-start",
+        "search_list_row rounded-[var(--aster-radius-item)] text-start",
         SEARCH_PREVIEW_ROW_LAYOUT,
       )}
       type="button"
@@ -855,7 +855,7 @@ const PreviewRow = memo(function PreviewRow({
         image_url={marks_hidden ? undefined : result.avatar_url}
         name={participants}
         plain={marks_hidden}
-        sender_authenticated={!marks_hidden && is_system_email(result)}
+        sender_authenticated={!marks_hidden && is_aster_trusted_sender(result)}
         size="sm"
         use_domain_logo={
           preferences.show_profile_pictures !== false && !result.is_spam

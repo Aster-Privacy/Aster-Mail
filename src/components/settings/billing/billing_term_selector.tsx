@@ -50,7 +50,7 @@ export function BillingTermSelector<T extends string>({
         </p>
       )}
 
-      <div className="aster_island rounded-[18px] p-1.5" role="radiogroup">
+      <div className="aster_island rounded-xl p-1.5" role="radiogroup">
         <div
           className="grid gap-1.5"
           style={{
@@ -64,7 +64,7 @@ export function BillingTermSelector<T extends string>({
               <button
                 key={option.id}
                 aria-checked={active}
-                className={`relative flex items-center gap-2.5 rounded-[14px] border px-3 py-2.5 text-start transition-all focus:outline-none disabled:opacity-60 ${
+                className={`relative flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-start transition-all focus:outline-none disabled:opacity-60 ${
                   active
                     ? "plan_galaxy shadow-sm"
                     : "border-transparent bg-transparent hover:bg-surf-tertiary"

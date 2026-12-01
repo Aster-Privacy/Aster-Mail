@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useEffect, useState } from "react";
-import { PlusIcon, AtSymbolIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/24/outline";
 import { Button, IslandSection, IslandSections, PillButton } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -33,6 +33,7 @@ import { plan_allows_premium_alias_domains } from "@/components/settings/billing
 import { get_alias_preferences } from "@/services/api/aliases";
 import { SettingsTabBar } from "@/components/settings/settings_tab_bar";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
+import { show_upgrade_plans } from "@/stores/upgrade_store";
 import { use_aliases } from "@/components/settings/hooks/use_aliases";
 import {
   CreateAliasModal,
@@ -54,6 +55,7 @@ import {
   AUTO_OPEN_CREATE_ALIAS_EVENT,
   consume_auto_open_create_alias,
 } from "@/components/settings/aliases/create_alias_request";
+import { AliasAtIcon } from "@/components/icons/alias_icons";
 
 export { DomainSetupWizard } from "@/components/settings/aliases/domain_setup_wizard";
 
@@ -236,7 +238,7 @@ export function AliasesSection() {
           <IslandSection
             bare
             description={t("settings.aliases_description")}
-            icon={<AtSymbolIcon />}
+            icon={<AliasAtIcon />}
             title={t("settings.email_aliases")}
             trailing={
               <div className="flex items-center gap-1">
@@ -405,7 +407,8 @@ export function AliasesSection() {
       />
 
       <ConfirmationModal
-        confirm_text={null}
+        cancel_text={t("common.close")}
+        confirm_text={t("common.upgrade")}
         is_open={hook.alias_too_new_info.is_open}
         message={t("settings.alias_too_new_message", {
           date: hook.alias_too_new_info.eligible_date ?? "",
@@ -413,9 +416,10 @@ export function AliasesSection() {
         on_cancel={() =>
           hook.set_alias_too_new_info({ is_open: false, eligible_date: null })
         }
-        on_confirm={() =>
-          hook.set_alias_too_new_info({ is_open: false, eligible_date: null })
-        }
+        on_confirm={() => {
+          hook.set_alias_too_new_info({ is_open: false, eligible_date: null });
+          show_upgrade_plans();
+        }}
         title={t("settings.alias_too_new_title")}
         variant="info"
       />

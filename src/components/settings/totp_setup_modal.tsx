@@ -263,7 +263,7 @@ export function TotpSetupModal({
                 </code>
                 <button
                   aria-label={t("common.copy")}
-                  className="p-2 rounded-[14px] transition-colors hover:bg-[var(--aster-hover)]"
+                  className="p-2 rounded-xl transition-colors hover:bg-[var(--aster-hover)]"
                   type="button"
                   onClick={copy_secret}
                 >

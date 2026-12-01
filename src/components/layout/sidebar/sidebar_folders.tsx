@@ -32,8 +32,8 @@ import {
 } from "react";
 import {
   BarsArrowDownIcon,
+  FolderIcon,
   LockClosedIcon,
-  PlusIcon,
 } from "@heroicons/react/24/outline";
 import {
   SidebarEmptyText,
@@ -84,6 +84,7 @@ import {
 } from "@/services/expanded_folders_store";
 import { app_locale } from "@/utils/date_format";
 import { new_tab_handlers } from "@/components/layout/sidebar/new_tab_target";
+import { get_rail_section_action } from "@/components/layout/sidebar/rail_section_action";
 
 export interface FolderModalData {
   folder_id: string;
@@ -138,6 +139,7 @@ interface SidebarFoldersProps {
   sort_folders_a_z?: () => Promise<boolean>;
   load_failed?: boolean;
   on_retry?: () => void;
+  on_reveal_section?: () => void;
 }
 
 export const SidebarFolders = memo(function SidebarFolders({
@@ -167,6 +169,7 @@ export const SidebarFolders = memo(function SidebarFolders({
   sort_folders_a_z,
   load_failed = false,
   on_retry,
+  on_reveal_section,
 }: SidebarFoldersProps) {
   const { t } = use_i18n();
   const skeleton_visible = use_delayed_flag(is_loading);
@@ -275,6 +278,49 @@ export const SidebarFolders = memo(function SidebarFolders({
     set_expanded_folders(account_id, next);
   };
 
+  const open_folder = (folder: DecryptedFolder) =>
+    handle_nav_click(() => {
+      if (folder.is_password_protected) {
+        if (!folder.password_set) {
+          set_password_modal_folder({
+            folder_id: folder.id,
+            folder_name: folder.name,
+            folder_token: folder.folder_token,
+            mode: "setup",
+          });
+
+          return;
+        }
+        if (!is_folder_unlocked(folder.id)) {
+          set_password_modal_folder({
+            folder_id: folder.id,
+            folder_name: folder.name,
+            folder_token: folder.folder_token,
+            mode: "unlock",
+          });
+
+          return;
+        }
+      }
+      set_selected_item(`folder-${folder.folder_token}`);
+      navigate(`/folder/${encodeURIComponent(folder.folder_token)}`);
+    });
+
+  const rail_action = get_rail_section_action(tree.length, is_loading);
+  const handle_rail_click = () => {
+    if (rail_action === "create") {
+      set_is_create_folder_open(true);
+
+      return;
+    }
+    if (rail_action === "open" && tree[0]) {
+      open_folder(tree[0].folder);
+
+      return;
+    }
+    on_reveal_section?.();
+  };
+
   return (
     <>
       {!is_pinned && (
@@ -322,9 +368,13 @@ export const SidebarFolders = memo(function SidebarFolders({
 
       {is_collapsed && !is_pinned && (
         <SidebarRailSectionButton
-          icon={PlusIcon}
-          label={t("common.create_folder")}
-          on_click={() => set_is_create_folder_open(true)}
+          icon={FolderIcon}
+          label={
+            rail_action === "create"
+              ? t("common.create_folder")
+              : t("common.folders")
+          }
+          on_click={handle_rail_click}
         />
       )}
 
@@ -473,36 +523,7 @@ export const SidebarFolders = memo(function SidebarFolders({
                         ? t("common.notifications_muted")
                         : undefined
                     }
-                    on_click={() =>
-                      handle_nav_click(() => {
-                        if (folder.is_password_protected) {
-                          if (!folder.password_set) {
-                            set_password_modal_folder({
-                              folder_id: folder.id,
-                              folder_name: folder.name,
-                              folder_token: folder.folder_token,
-                              mode: "setup",
-                            });
-
-                            return;
-                          }
-                          if (!is_folder_unlocked(folder.id)) {
-                            set_password_modal_folder({
-                              folder_id: folder.id,
-                              folder_name: folder.name,
-                              folder_token: folder.folder_token,
-                              mode: "unlock",
-                            });
-
-                            return;
-                          }
-                        }
-                        set_selected_item(folder_item_id);
-                        navigate(
-                          `/folder/${encodeURIComponent(folder.folder_token)}`,
-                        );
-                      })
-                    }
+                    on_click={() => open_folder(folder)}
                     on_toggle_expanded={() =>
                       toggle_expanded(folder.folder_token)
                     }

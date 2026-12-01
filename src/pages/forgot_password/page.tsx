@@ -250,7 +250,7 @@ export default function ForgotPasswordPage() {
                   <DropdownMenuTrigger asChild>
                     <button
                       aria-label={t("auth.switch_domain")}
-                      className="notranslate absolute end-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-[var(--aster-radius-item,8px)] px-1.5 py-1 text-sm text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
+                      className="notranslate absolute end-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-[var(--aster-radius-item)] px-1.5 py-1 text-sm text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
                       tabIndex={-1}
                       translate="no"
                       type="button"

@@ -81,11 +81,11 @@ export function ViewerErrorState({
         <NoSymbolIcon className="w-12 h-12 mx-auto mb-3 text-txt-muted" />
         {decrypt_failed && error && !payload_unavailable ? (
           <LockedMailNotice
-            button_class_name="mt-4 mx-1 px-4 py-2 text-sm font-medium rounded-[14px] transition-colors bg-brand text-[var(--accent-fg,#ffffff)]"
+            button_class_name="mt-4 mx-1 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-brand text-[var(--accent-fg,#ffffff)]"
             error={error}
             message_created_at={message_created_at}
             on_recovered={on_retry}
-            secondary_button_class_name="mt-4 mx-1 px-4 py-2 text-sm font-medium rounded-[14px] transition-colors bg-surf-secondary text-txt-primary"
+            secondary_button_class_name="mt-4 mx-1 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
             text_class_name="text-sm text-txt-muted max-w-sm mx-auto"
           />
         ) : (
@@ -95,7 +95,7 @@ export function ViewerErrorState({
         )}
         {on_retry && (
           <button
-            className="mt-4 mx-1 px-4 py-2 text-sm font-medium rounded-[14px] transition-colors bg-surf-secondary text-txt-primary"
+            className="mt-4 mx-1 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
             type="button"
             onClick={on_retry}
           >
@@ -106,7 +106,7 @@ export function ViewerErrorState({
         )}
         {show_back_button && (
           <button
-            className="mt-4 px-4 py-2 text-sm font-medium rounded-[14px] transition-colors bg-surf-secondary text-txt-primary"
+            className="mt-4 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
             onClick={on_dismiss}
           >
             {t("common.back_to_inbox")}

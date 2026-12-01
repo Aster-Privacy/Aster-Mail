@@ -29,11 +29,8 @@ import React from "react";
 import {
   XMarkIcon,
   NoSymbolIcon,
-  CheckCircleIcon,
   ArchiveBoxIcon,
   TrashIcon,
-  EnvelopeIcon,
-  EnvelopeOpenIcon,
   EllipsisHorizontalIcon,
   PrinterIcon,
   FolderIcon,
@@ -48,6 +45,11 @@ import {
 } from "@heroicons/react/24/outline";
 import { Button, Tooltip } from "@aster/ui";
 
+import {
+  MarkReadIcon,
+  MarkUnreadIcon,
+  ReadToggleIcon,
+} from "@/components/email/read_state_icons";
 import {
   NotSpamIcon,
   ReportSpamIcon,
@@ -106,6 +108,8 @@ export interface ViewerToolbarActionsProps {
   on_read_toggle: () => void;
   on_spam?: () => void;
   on_not_spam?: () => void;
+  on_report_phishing?: () => void;
+  is_phishing_reported?: boolean;
   is_spam?: boolean;
   on_print: () => void;
   on_unsubscribe: () => void;
@@ -152,6 +156,8 @@ export function ViewerToolbarActions({
   on_read_toggle,
   on_spam,
   on_not_spam,
+  on_report_phishing,
+  is_phishing_reported = false,
   is_spam,
   on_print,
   on_unsubscribe,
@@ -508,11 +514,7 @@ export function ViewerToolbarActions({
             variant="ghost"
             onClick={on_read_toggle}
           >
-            {is_read ? (
-              <EnvelopeIcon className={icon_size} />
-            ) : (
-              <EnvelopeOpenIcon className={icon_size} />
-            )}
+            <ReadToggleIcon className={icon_size} is_read={is_read} />
           </Button>
         </Tooltip>
       )}
@@ -585,12 +587,12 @@ export function ViewerToolbarActions({
           <DropdownMenuItem onClick={on_read_toggle}>
             {is_read ? (
               <>
-                <EnvelopeIcon className="w-4 h-4 me-2" />
+                <MarkUnreadIcon className="w-4 h-4 me-2" />
                 {t("mail.mark_as_unread")}
               </>
             ) : (
               <>
-                <EnvelopeOpenIcon className="w-4 h-4 me-2" />
+                <MarkReadIcon className="w-4 h-4 me-2" />
                 {t("mail.mark_as_read")}
               </>
             )}
@@ -614,6 +616,19 @@ export function ViewerToolbarActions({
               {t("mail.report_spam")}
             </DropdownMenuItem>
           ) : null}
+          {on_report_phishing && (
+            <DropdownMenuItem
+              disabled={is_phishing_reported}
+              onClick={on_report_phishing}
+            >
+              <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
+              <span className="text-amber-500">
+                {is_phishing_reported
+                  ? t("common.reported_as_phishing")
+                  : t("common.report_phishing")}
+              </span>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem disabled={is_trash_loading} onClick={on_trash}>
             <TrashIcon className="w-4 h-4 me-2" />
             {is_trashed_item
@@ -658,7 +673,7 @@ export function ViewerToolbarActions({
             <DropdownMenuItem
               onClick={() => thread_list_ref.current?.mark_all_read()}
             >
-              <CheckCircleIcon className="w-4 h-4 me-2" />
+              <MarkReadIcon className="w-4 h-4 me-2" />
               {t("mail.mark_all_read")}
             </DropdownMenuItem>
           )}

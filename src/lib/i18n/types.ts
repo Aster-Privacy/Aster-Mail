@@ -58,6 +58,7 @@ export interface TranslationNamespace {
   compose: ComposeTranslations;
   passkeys: PasskeysTranslations;
   shared_mailboxes: SharedMailboxesTranslations;
+  found_us: FoundUsTranslations;
   review_prompt: ReviewPromptTranslations;
   survey: SurveyTranslations;
   calendar: CalendarTranslations;
@@ -95,6 +96,7 @@ export interface SettingsKeywordsTranslations {
   settings_search_account_recovery: string;
   feature_recovery_codes: string;
   settings_search_active_sessions: string;
+  link_device: string;
   account_security_review_cta: string;
   export_public_key_label: string;
   export_private_key_label: string;
@@ -190,10 +192,11 @@ export interface SettingsKeywordsTranslations {
   conversation_order: string;
   thread_count_position: string;
   reading_pane_position: string;
-  show_message_size: string;
   force_dark_mode_emails: string;
   sidebar_width: string;
   minimize_sidebar: string;
+  show_reply_buttons: string;
+  show_inbox_footer: string;
   show_side_panel: string;
   sidebar_layout: string;
   default_reply: string;
@@ -820,6 +823,12 @@ export interface PasskeysTranslations {
 }
 
 export interface SecureViewTranslations {
+  preview: string;
+  preview_attachment: string;
+  download_attachment: string;
+  text_preview_truncated: string;
+  media_unsupported: string;
+  expires_on: string;
   title: string;
   from: string;
   expires: string;
@@ -1169,6 +1178,20 @@ export interface MailRulesTranslations {
 }
 
 export interface CommonTranslations {
+  safety_number_compare: string;
+  safety_number_section_title: string;
+  safety_number: string;
+  safety_number_not_verified: string;
+  safety_number_verified: string;
+  safety_number_status_changed: string;
+  safety_number_changed: string;
+  safety_number_description: string;
+  safety_number_changed_description: string;
+  safety_number_unavailable: string;
+  safety_number_copy: string;
+  safety_number_mark_verified: string;
+  safety_number_clear: string;
+  safety_number_save_failed: string;
   couldnt_load: string;
   try_again_action: string;
   post_quantum_unavailable_title: string;
@@ -5490,6 +5513,11 @@ export interface SettingsTranslations {
   storage_promo_cta: string;
   storage_select_option_first: string;
   storage_used_of_total: string;
+  inbox_footer_legal: string;
+  inbox_footer_terms: string;
+  inbox_footer_privacy: string;
+  inbox_footer_other_device_activity: string;
+  inbox_footer_only_this_device: string;
   storage_nudge_almost_title: string;
   storage_nudge_critical_title: string;
   storage_nudge_full_title: string;
@@ -5538,6 +5566,45 @@ export interface SettingsTranslations {
   usage_filters: string;
   usage_custom_categories: string;
   upgrade_modal_title: string;
+  plan_picker_limit_subtitle: string;
+  plan_picker_generic_subtitle: string;
+  plan_picker_storage_subtitle: string;
+  plan_picker_family_link: string;
+  plan_picker_individual_link: string;
+  plan_required_for_aliases: string;
+  plan_required_for_domains: string;
+  plan_required_for_templates: string;
+  plan_required_for_signatures: string;
+  plan_required_for_filters: string;
+  plan_required_for_categories: string;
+  plan_required_for_linked_accounts: string;
+  plan_required_for_synced_accounts: string;
+  plan_required_for_send_only_accounts: string;
+  plan_required_for_folders: string;
+  plan_required_for_storage: string;
+  plan_required_for_advanced_aliases: string;
+  plan_required_for_alias_photos: string;
+  plan_required_for_alias_rules: string;
+  plan_required_for_external_relay: string;
+  plan_required_for_auto_delete: string;
+  plan_required_for_auto_forwarding: string;
+  plan_required_for_catch_all: string;
+  plan_required_for_priority_support: string;
+  plan_required_for_quiet_hours: string;
+  plan_required_for_remove_branding: string;
+  plan_required_for_vacation_reply: string;
+  plan_required_for_directories: string;
+  plan_required_for_contact_merge: string;
+  plan_required_for_key_rotation: string;
+  plan_required_for_encrypted_export: string;
+  plan_required_for_mta_sts: string;
+  plan_required_for_locked_folders: string;
+  plan_required_for_dedicated_support: string;
+  plan_required_for_early_access: string;
+  plan_required_for_receipt_tracking: string;
+  plan_required_for_primary_renames: string;
+  plan_required_for_sender_pinning: string;
+  plan_required_for_reverse_contacts: string;
   upgrade_modal_description_specific: string;
   upgrade_modal_description_generic: string;
   usage_linked_accounts: string;
@@ -5819,6 +5886,10 @@ export interface SettingsTranslations {
   compact_mode_description: string;
   minimize_sidebar: string;
   minimize_sidebar_description: string;
+  show_reply_buttons: string;
+  show_reply_buttons_description: string;
+  show_inbox_footer: string;
+  show_inbox_footer_description: string;
   show_side_panel: string;
   show_side_panel_description: string;
   enable_shortcuts_description: string;
@@ -6238,6 +6309,7 @@ export interface SettingsTranslations {
   external_reconnect_required: string;
   external_message_rejected: string;
   external_send_reconnect_required: string;
+  external_provider_not_ready: string;
   oauth_folder_picker_title: string;
   oauth_folder_picker_description: string;
   oauth_folder_picker_load_failed: string;
@@ -6454,11 +6526,9 @@ export interface SettingsTranslations {
   address_label: string;
   display_name_sender_note: string;
   aliases_description: string;
-  twin_address_title: string;
-  twin_address_reserved_description: string;
-  twin_address_available_description: string;
-  twin_address_title_multiple: string;
-  twin_address_multiple_description: string;
+  twin_address_reserved: string;
+  twin_address_available: string;
+  twin_address_reserved_multiple: string;
   twin_address_create: string;
   twin_address_dismiss: string;
   custom_domain_addresses_note: string;
@@ -7103,6 +7173,8 @@ export interface SettingsTranslations {
   import_drafts_chats_skipped_one?: string;
   import_invalid_skipped: string;
   import_invalid_skipped_one?: string;
+  import_too_large_skipped: string;
+  import_too_large_skipped_one?: string;
   import_folder_hint: string;
   n_failed_count: string;
   import_folders_skipped: string;
@@ -8840,7 +8912,10 @@ export interface MailTranslations {
   alias_sent_indexing: string;
   sender_identity_rotated: string;
   sender_identity_downgraded: string;
+  recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
+  sender_identity_unverified: string;
+  sender_identity_mismatch: string;
   recipient_identity_changed: string;
   message_password_requirements: string;
   recipient_identity_untrusted: string;
@@ -9183,6 +9258,7 @@ export interface MailTranslations {
   empty_trash_confirmation: string;
   empty_tag_subtitle: string;
   self_destructs_in: string;
+  expires_in_time: string;
   cancel_scheduled_confirmation: string;
   shipping_label_created: string;
   shipping_shipped: string;
@@ -9250,6 +9326,11 @@ export interface MailTranslations {
   empty_trash_title: string;
   empty_snoozed_title: string;
   empty_snoozed_subtitle: string;
+  empty_scheduled_title: string;
+  empty_scheduled_subtitle: string;
+  empty_alias_title: string;
+  empty_alias_subtitle: string;
+  list_load_failed_title: string;
   empty_folder_title: string;
   empty_folder_subtitle: string;
   empty_tag_title: string;
@@ -9269,6 +9350,10 @@ export interface MailTranslations {
   move_to_category: string;
   moved_to_category: string;
   sender_rule_offer: string;
+  category_future_prompt_one: string;
+  category_future_prompt_many: string;
+  category_future_done_one: string;
+  category_future_done_many: string;
   sender_rule_confirm: string;
   sender_rule_created: string;
   sender_rule_name: string;
@@ -9276,7 +9361,6 @@ export interface MailTranslations {
   tab_new_count: string;
   tab_unread_count: string;
   tab_unread_count_one?: string;
-  tab_counting_unread: string;
   category_empty_primary_title: string;
   category_empty_primary_desc: string;
   category_empty_promotions_title: string;
@@ -9650,6 +9734,7 @@ export interface MailTranslations {
   mark_read: string;
   official_sender: string;
   official_sender_desc: string;
+  system_sender_no_replies: string;
   verified_sender: string;
   verified_sender_desc: string;
   sender_warning_title: string;
@@ -9928,6 +10013,7 @@ export interface AuthTranslations {
   link_device_already_linked: string;
   link_device_rate_limited: string;
   link_device_account_suspended: string;
+  link_device_step_up_canceled: string;
   keep_signed_in: string;
   back_to_inbox: string;
   back_to_link_device: string;
@@ -10017,6 +10103,7 @@ export interface AuthTranslations {
   addresses_step_desc: string;
   address_n: string;
   address_must_begin_end_alphanumeric: string;
+  addresses_step_check_failed: string;
   custom_domain_step_title: string;
   custom_domain_step_desc: string;
   custom_domain_own: string;
@@ -10477,6 +10564,41 @@ export interface BadgesTranslations {
   claim_failed: string;
 }
 
+export interface FoundUsTranslations {
+  banner_message: string;
+  banner_answer: string;
+  banner_dismiss: string;
+  remind_later: string;
+  dont_ask: string;
+  modal_title: string;
+  modal_subtitle: string;
+  source_reddit: string;
+  source_youtube: string;
+  source_friend: string;
+  source_invite_link: string;
+  source_search_engine: string;
+  source_comparison_site: string;
+  source_privacy_directory: string;
+  source_article: string;
+  source_app_store: string;
+  source_github: string;
+  source_social_media: string;
+  source_short_video: string;
+  source_forum: string;
+  source_ai_assistant: string;
+  source_other: string;
+  other_label: string;
+  other_placeholder: string;
+  char_count: string;
+  pick_one_error: string;
+  other_required_error: string;
+  privacy_note: string;
+  skip: string;
+  send: string;
+  thanks: string;
+  send_failed: string;
+}
+
 export interface ReviewPromptTranslations {
   banner_message: string;
   banner_open: string;
@@ -10686,6 +10808,7 @@ export interface GuardTranslations {
   held_already_ended: string;
   held_stale: string;
   held_toast: string;
+  held_toast_confirm: string;
   held_view: string;
   held_kind_forwarding_change: string;
   held_kind_mail_rule_change: string;
@@ -10853,6 +10976,7 @@ export type TranslationKey =
   | `compose.${keyof ComposeTranslations}`
   | `passkeys.${keyof PasskeysTranslations}`
   | `shared_mailboxes.${keyof SharedMailboxesTranslations}`
+  | `found_us.${keyof FoundUsTranslations}`
   | `review_prompt.${keyof ReviewPromptTranslations}`
   | `survey.${keyof SurveyTranslations}`
   | `calendar.${keyof CalendarTranslations}`

@@ -200,7 +200,7 @@ export default function InvitePage() {
           )}
         </div>
 
-        <div className="account_menu_card rounded-[18px] p-5 space-y-3">
+        <div className="account_menu_card rounded-xl p-5 space-y-3">
           <p className="text-xs font-semibold text-txt-muted uppercase tracking-wide">
             {t("settings.invite_benefits_heading")}
           </p>

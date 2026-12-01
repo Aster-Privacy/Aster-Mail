@@ -24,7 +24,7 @@ import type { MemberRetentionPolicy } from "@/services/api/family_org";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { CheckIcon, LockClosedIcon } from "@heroicons/react/24/outline";
-import { Switch, UpgradeBtn } from "@aster/ui";
+import { Switch } from "@aster/ui";
 
 import {
   SettingsGroup,
@@ -47,7 +47,7 @@ import { SkinToneSwatches } from "@/components/settings/skin_tone_swatches";
 import { normalize_skin_tone } from "@/config/emoji/skin_tones";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
-import { prompt_upgrade } from "@/components/settings/aliases/feature_lock";
+import { PlanUpgradeButton } from "@/components/common/plan_locked";
 import {
   get_spam_settings,
   save_spam_settings,
@@ -512,21 +512,6 @@ export function BehaviorSection({
             }
           />
           <SettingsRow
-            label={t("settings.show_message_size")}
-            trailing={
-              <Switch
-                checked={preferences.show_message_size === true}
-                onCheckedChange={() =>
-                  update_preference(
-                    "show_message_size",
-                    !preferences.show_message_size,
-                    true,
-                  )
-                }
-              />
-            }
-          />
-          <SettingsRow
             label={t("settings.quick_preview_text")}
             trailing={
               <Switch
@@ -777,6 +762,21 @@ export function BehaviorSection({
           />
         </SettingsGroup>
 
+        <SettingsGroup title={t("settings.show_reply_buttons")}>
+          <SettingsRow
+            description={t("settings.show_reply_buttons_description")}
+            label={t("settings.show_reply_buttons")}
+            trailing={
+              <Switch
+                checked={preferences.show_reply_buttons !== false}
+                onCheckedChange={(v) =>
+                  update_preference("show_reply_buttons", v, true)
+                }
+              />
+            }
+          />
+        </SettingsGroup>
+
         <SettingsGroup title={t("settings.reactions_enabled")}>
           <SettingsRow
             label={t("settings.reactions_enabled")}
@@ -923,18 +923,10 @@ export function BehaviorSection({
                   }
                 />
               ) : (
-                <UpgradeBtn
-                  size="sm"
-                  onClick={() =>
-                    prompt_upgrade(
-                      t("settings.feature_requires_upgrade"),
-                      undefined,
-                      "has_remove_branding",
-                    )
-                  }
-                >
-                  {t("settings.upgrade_to_unlock")}
-                </UpgradeBtn>
+                <PlanUpgradeButton
+                  feature="has_remove_branding"
+                  message={t("settings.feature_requires_upgrade")}
+                />
               )
             }
           />

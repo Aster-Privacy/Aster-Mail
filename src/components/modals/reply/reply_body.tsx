@@ -350,7 +350,7 @@ export function ReplyBody({
 
       {!is_minimized && error_message && (
         <div
-          className="mx-3 mb-2 p-3 rounded-[12px] flex items-center gap-2 flex-shrink-0"
+          className="mx-3 mb-2 p-3 rounded-lg flex items-center gap-2 flex-shrink-0"
           style={{
             backgroundColor: "#dc2626",
           }}

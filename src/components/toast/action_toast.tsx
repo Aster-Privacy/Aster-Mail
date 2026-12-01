@@ -29,7 +29,6 @@ import {
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  CheckIcon,
   ExclamationCircleIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
@@ -521,11 +520,14 @@ function render_toast_icon(icon: ActionToastIcon) {
     case "download":
       return <ArrowDownTrayIcon className={icon_class} />;
     case "check":
-      return <CheckIcon className={icon_class} />;
+      return null;
     default:
       return <InformationCircleIcon className={icon_class} />;
   }
 }
+
+const TOAST_ACTION_CLASS =
+  "inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 -my-1 text-[13px] font-semibold leading-5 text-brand transition-colors hover:bg-brand/10 hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default disabled:hover:bg-transparent";
 
 let island_visible = false;
 const island_listeners = new Set<() => void>();
@@ -576,8 +578,14 @@ export function ActionToast({ position }: ActionToastProps) {
 
   const handle_cancel = useCallback(() => {
     toast?.on_cancel?.();
-    hide_action_toast();
+    if (toast?.resume_key) {
+      release_action_toast(toast.resume_key);
+    } else {
+      hide_action_toast();
+    }
   }, [toast]);
+
+  const toast_icon = toast ? render_toast_icon(resolve_toast_icon(toast)) : null;
 
   const progress_percentage =
     toast?.progress && toast.progress.total > 0
@@ -635,7 +643,7 @@ export function ActionToast({ position }: ActionToastProps) {
           <div
             ref={box_ref}
             aria-live={toast.result_tone === "error" ? "assertive" : "polite"}
-            className={`rounded-[var(--aster-radius-floating,16px)] shadow-[var(--aster-floating-shadow)] flex flex-col bg-[var(--aster-floating-bg,var(--modal-bg))] ${
+            className={`rounded-[var(--aster-radius-floating)] shadow-[var(--aster-floating-shadow)] flex flex-col bg-[var(--aster-floating-bg,var(--modal-bg))] ${
               toast.progress ? "gap-2.5 px-4 py-3" : "gap-2 px-4 py-2.5"
             }`}
             style={{
@@ -643,9 +651,11 @@ export function ActionToast({ position }: ActionToastProps) {
             }}
           >
             <div className="flex items-center gap-2">
-              <span className="flex-shrink-0 text-txt-primary">
-                {render_toast_icon(resolve_toast_icon(toast))}
-              </span>
+              {toast_icon && (
+                <span className="flex-shrink-0 text-txt-primary">
+                  {toast_icon}
+                </span>
+              )}
               <span
                 className={`min-w-0 text-[13px] font-medium leading-snug text-txt-primary text-pretty [overflow-wrap:anywhere] ${
                   toast.progress ? "flex-1" : ""
@@ -657,7 +667,7 @@ export function ActionToast({ position }: ActionToastProps) {
                 toast.actions?.map((action) => (
                   <button
                     key={action.label}
-                    className="inline-flex flex-shrink-0 items-center whitespace-nowrap text-[13px] font-medium ms-1 underline text-brand"
+                    className={TOAST_ACTION_CLASS}
                     type="button"
                     onClick={() => {
                       if (toast.resume_key) {
@@ -673,8 +683,8 @@ export function ActionToast({ position }: ActionToastProps) {
                 ))}
               {toast.on_undo && !toast.progress && (
                 <button
-                  className="inline-flex flex-shrink-0 items-center whitespace-nowrap text-[13px] font-medium ms-1 underline text-brand"
                   aria-busy={is_undoing}
+                  className={TOAST_ACTION_CLASS}
                   disabled={is_undoing}
                   type="button"
                   onClick={handle_undo}
@@ -708,7 +718,8 @@ export function ActionToast({ position }: ActionToastProps) {
                 </span>
                 {toast.on_cancel && (
                   <button
-                    className="text-[13px] font-medium text-brand hover:underline flex-shrink-0"
+                    className={TOAST_ACTION_CLASS}
+                    type="button"
                     onClick={handle_cancel}
                   >
                     {t("common.cancel")}

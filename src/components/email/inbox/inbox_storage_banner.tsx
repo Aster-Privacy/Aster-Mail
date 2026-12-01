@@ -237,7 +237,7 @@ export function StorageBanner({
               type="button"
               onClick={handle_dismiss}
             >
-              <XMarkIcon className="h-5 w-5" strokeWidth={2} />
+              <XMarkIcon className="h-5 w-5" />
             </IslandIconButton>
           )}
         </div>

@@ -33,6 +33,7 @@ import {
 import { TagIcon } from "@heroicons/react/24/solid";
 import { Button, Tooltip } from "@aster/ui";
 
+import { with_shortcut_hint } from "@/constants/keyboard_shortcuts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -303,7 +304,8 @@ function top_bar_base({
         <Tooltip delay={1200} tip={t("common.aster_mail")}>
           <button
             aria-label={t("common.aster_mail")}
-            className="hidden sm:flex min-w-0 items-center select-none overflow-hidden px-2 py-2 -mx-2 rounded-[var(--aster-radius-item,8px)] outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+            className="hidden sm:flex min-w-0 items-center select-none overflow-hidden px-2 py-2 -mx-2 rounded-[var(--aster-radius-item)] outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+            data-no-press=""
             type="button"
             onClick={go_home}
           >
@@ -330,7 +332,7 @@ function top_bar_base({
 
       <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0 ms-auto ps-2">
         <DropdownMenu>
-          <Tooltip tip={t("common.help")}>
+          <Tooltip tip={with_shortcut_hint(t("common.help"), "show_shortcuts")}>
             <DropdownMenuTrigger asChild>
               <button
                 aria-label={t("common.help")}

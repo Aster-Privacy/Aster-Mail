@@ -84,7 +84,7 @@ export function DnsRecordCard({
   );
 
   return (
-    <div className="p-3 rounded-[var(--aster-radius-field,10px)] bg-[var(--aster-field-bg)]">
+    <div className="p-3 rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)]">
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--aster-field-hover)] text-txt-secondary">
           {record.record_type}
@@ -95,7 +95,7 @@ export function DnsRecordCard({
           </span>
         )}
         <span
-          className={`inline-flex items-center rounded-[14px] border px-2 py-0.5 text-[12px] font-medium ${
+          className={`inline-flex items-center rounded-xl border px-2 py-0.5 text-[12px] font-medium ${
             record.required === false ? "text-txt-muted" : "text-txt-secondary"
           }`}
           style={{
@@ -138,7 +138,7 @@ export function DnsRecordCard({
           </code>
           {!host_is_blank && (
             <Button
-              className="h-7 w-7 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+              className="row_icon_action h-7 w-7 flex-shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
               size="icon"
               variant="ghost"
               onClick={(e) => {
@@ -187,7 +187,7 @@ export function DnsRecordCard({
             {record.value}
           </code>
           <Button
-            className="h-7 w-7 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+            className="row_icon_action h-7 w-7 flex-shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
             size="icon"
             variant="ghost"
             onClick={(e) => {

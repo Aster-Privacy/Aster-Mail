@@ -58,7 +58,7 @@ export function AttachmentCard({
 
   return (
     <div
-      className="message_attachment_card relative w-[200px] rounded-[14px] overflow-hidden cursor-pointer select-none"
+      className="message_attachment_card relative w-[200px] rounded-xl overflow-hidden cursor-pointer select-none"
       style={{ opacity: is_downloading ? 0.5 : 1 }}
       onClick={on_click}
     >
@@ -104,7 +104,7 @@ export function AttachmentCard({
           </div>
         </div>
         <button
-          className="message_attachment_download flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-[9px] text-txt-secondary hover:text-txt-primary transition-colors"
+          className="message_attachment_download flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary transition-colors"
           title={t("mail.download_file_named", { filename: att.filename })}
           onClick={on_download}
         >

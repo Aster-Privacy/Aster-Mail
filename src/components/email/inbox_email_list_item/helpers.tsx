@@ -75,7 +75,7 @@ export const MAIL_ROW_LAYOUT = {
   select_slot: "relative flex-shrink-0 flex items-center justify-center",
   content: "flex-1 min-w-0 flex items-center gap-3 sm:gap-6 overflow-hidden",
   sender:
-    "flex items-center gap-1.5 min-w-0 sm:w-44 sm:shrink-0 sm:max-w-[45%] overflow-hidden pe-px",
+    "flex items-center gap-1.5 min-w-0 sm:w-[200px] sm:shrink-0 sm:max-w-[45%] overflow-hidden pe-px",
   subject: "flex-1 min-w-0 overflow-hidden flex items-center gap-1.5",
   mobile_date: "text-xs tabular-nums whitespace-nowrap sm:hidden shrink-0",
   meta: "hidden sm:flex items-center gap-2 flex-shrink-0 ms-auto",
@@ -87,6 +87,20 @@ export function truncate_preview(preview: string, max_cap?: number): string {
   const char_budget = Math.min(max_cap ?? PREVIEW_CHAR_CAP, PREVIEW_CHAR_CAP);
 
   return truncate_with_ellipsis(preview, char_budget);
+}
+
+export function render_aligned_digits(text: string): ReactNode[] {
+  return text
+    .split(/(\d)/)
+    .map((part, index) =>
+      /^\d$/.test(part) ? (
+        <span key={index} className="inline-block w-[1ch] text-center">
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    );
 }
 
 export function format_mobile_timestamp(timestamp: string): string {
@@ -131,7 +145,7 @@ export function StarToggleButton({
     <button
       ref={star_ref}
       aria-label={label}
-      className="p-1.5 rounded-[14px] hover:bg-black/10 dark:hover:bg-white/10"
+      className="p-1.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10"
       title={label}
       type="button"
       onClick={handle_click}
@@ -157,7 +171,7 @@ export function RowActionButton({
   return (
     <button
       aria-label={label}
-      className="p-1.5 rounded-[14px] hover:bg-black/10 dark:hover:bg-white/10"
+      className="p-1.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10"
       title={label}
       type="button"
       onClick={on_click}

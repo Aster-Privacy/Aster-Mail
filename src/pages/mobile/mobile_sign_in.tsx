@@ -114,7 +114,9 @@ export default function MobileSignInPage() {
   }
 
   const returns_to_link_device =
-    get_safe_next_path().replace(/^\/u\/\d+/, "") === "/link-device";
+    get_safe_next_path()
+      .replace(/^\/u\/\d+/, "")
+      .split(/[?#]/)[0] === "/link-device";
 
   const { handle_cancel_add_account, handle_totp_cancel, handle_login } =
     build_mobile_sign_in_handlers({
@@ -477,7 +479,7 @@ export default function MobileSignInPage() {
                   }}
                 />
                 <button
-                  className={`relative h-10 flex-1 rounded-[14px] text-sm font-medium transition-colors duration-150 ${email_domain === "astermail.org" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
+                  className={`relative h-10 flex-1 rounded-xl text-sm font-medium transition-colors duration-150 ${email_domain === "astermail.org" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
                   disabled={is_loading}
                   type="button"
                   onClick={() => set_email_domain("astermail.org")}
@@ -485,7 +487,7 @@ export default function MobileSignInPage() {
                   @astermail.org
                 </button>
                 <button
-                  className={`relative h-10 flex-1 rounded-[14px] text-sm font-medium transition-colors duration-150 ${email_domain === "aster.cx" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
+                  className={`relative h-10 flex-1 rounded-xl text-sm font-medium transition-colors duration-150 ${email_domain === "aster.cx" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
                   disabled={is_loading}
                   type="button"
                   onClick={() => set_email_domain("aster.cx")}

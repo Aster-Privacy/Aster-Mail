@@ -34,7 +34,7 @@ interface ProfileNotesInlineProps {
 const NOTE_MAX_LENGTH = 50000;
 
 const FIELD_SURFACE_CLASS =
-  "rounded-[var(--aster-radius-field,10px)] bg-[var(--aster-field-bg)]";
+  "rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)]";
 
 function stop_propagation(event: SyntheticEvent) {
   event.stopPropagation();

@@ -22,20 +22,23 @@ import type { InboxEmail, EmailCategory } from "@/types/email";
 
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import {
-  FolderIcon,
-  LockClosedIcon,
-  InboxIcon,
-  PaperAirplaneIcon,
-  PencilSquareIcon,
-  StarIcon,
-  ArchiveBoxArrowDownIcon,
-  ShieldExclamationIcon,
-  TrashIcon as TrashIconOutline,
+  ArchiveBoxIcon,
+  ArrowPathIcon,
+  AtSymbolIcon,
+  BellSnoozeIcon,
   ClockIcon,
-  TagIcon,
+  DocumentTextIcon,
   EnvelopeIcon,
+  ExclamationTriangleIcon,
+  FolderIcon,
+  InboxIcon,
+  LockClosedIcon,
+  PaperAirplaneIcon,
+  StarIcon,
+  TagIcon,
+  TrashIcon,
+  WifiIcon,
 } from "@heroicons/react/24/outline";
-import { Button } from "@aster/ui";
 
 import {
   InboxEmailListItem,
@@ -44,7 +47,15 @@ import {
 import { EmailContextMenuContent } from "@/components/email/email_context_menu";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context_menu";
 import { FolderPasswordModal } from "@/components/folders/folder_password_modal";
+import type { TranslationKey } from "@/lib/i18n/types";
+
+import {
+  ListEmptyState,
+  type ListEmptyIcon,
+} from "@/components/common/list_empty_state";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_spam_confirm } from "@/components/email/use_spam_confirm";
+import { report_phishing_for_emails } from "@/components/email/viewer_shared/report_phishing";
 import {
   preload_email_detail,
   is_preload_busy,
@@ -110,6 +121,7 @@ export interface SelectionMenuScope {
   on_mark_unread: () => void;
   on_restore: () => void;
   on_mark_not_spam: () => void;
+  on_report_phishing?: () => void;
   on_move_to_inbox: () => void;
   on_snooze: (snooze_until: Date) => Promise<boolean | void>;
   on_custom_snooze: () => void;
@@ -200,6 +212,8 @@ export function EmailList({
   selected_email_id,
 }: EmailListProps): React.ReactElement {
   const { user } = use_auth();
+  const { t: translate } = use_i18n();
+  const { request_spam, spam_confirm_dialog } = use_spam_confirm();
   const { preferences } = use_preferences();
   const hover_timer_ref = useRef<number | null>(null);
   const last_pointer_move_ref = useRef(0);
@@ -656,7 +670,7 @@ export function EmailList({
     <InboxEmailListItem
       attachment_previews={attachment_previews.get(email.id)}
       className={cn(
-        email.id === first_row_id && "border-t-0",
+        email.id === first_row_id && "border-t-transparent",
         email.id === last_row_id && "border-b",
       )}
       current_view={current_view}
@@ -685,171 +699,205 @@ export function EmailList({
     />
   );
 
+  const request_phishing_report = (perform: () => void, in_spam: boolean) =>
+    request_spam(perform, in_spam);
+
   return (
-    <ContextMenu modal={false} onOpenChange={handle_menu_open_change}>
-      <ContextMenuTrigger asChild onContextMenu={handle_trigger_context_menu}>
-        <div
-          style={{ display: "contents" }}
-          onBlur={handle_list_blur}
-          onClickCapture={handle_row_click_capture}
-          onContextMenu={handle_list_context_menu}
-          onFocus={handle_list_focus}
-          onMouseOut={handle_list_mouse_out}
-          onMouseOver={handle_list_mouse_over}
-          onPointerCancel={press_prefetch.onPointerCancel}
-          onPointerDown={press_prefetch.onPointerDown}
-          onPointerMove={handle_list_pointer_move}
-          onPointerUp={press_prefetch.onPointerUp}
-        >
-          {pinned_emails.length > 0 && (
-            <>
-              {pinned_emails.map((email) => (
-                <div
-                  key={email.id}
-                  data-row-email-id={email.id}
-                  style={{
-                    contentVisibility: "auto",
-                    containIntrinsicSize: `auto ${list_row_intrinsic_height(density, preferences.compact_mode ?? false, email.has_attachment)}px`,
-                  }}
-                >
-                  {render_email_item(email)}
-                </div>
-              ))}
-            </>
-          )}
+    <>
+      <ContextMenu modal={false} onOpenChange={handle_menu_open_change}>
+        <ContextMenuTrigger asChild onContextMenu={handle_trigger_context_menu}>
+          <div
+            style={{ display: "contents" }}
+            onBlur={handle_list_blur}
+            onClickCapture={handle_row_click_capture}
+            onContextMenu={handle_list_context_menu}
+            onFocus={handle_list_focus}
+            onMouseOut={handle_list_mouse_out}
+            onMouseOver={handle_list_mouse_over}
+            onPointerCancel={press_prefetch.onPointerCancel}
+            onPointerDown={press_prefetch.onPointerDown}
+            onPointerMove={handle_list_pointer_move}
+            onPointerUp={press_prefetch.onPointerUp}
+          >
+            {pinned_emails.length > 0 && (
+              <>
+                {pinned_emails.map((email) => (
+                  <div
+                    key={email.id}
+                    data-row-email-id={email.id}
+                    style={{
+                      contentVisibility: "auto",
+                      containIntrinsicSize: `auto ${list_row_intrinsic_height(density, preferences.compact_mode ?? false, email.has_attachment)}px`,
+                    }}
+                  >
+                    {render_email_item(email)}
+                  </div>
+                ))}
+              </>
+            )}
 
-          {primary_emails.length > 0 && (
-            <>
-              {primary_emails.map((email) => (
-                <div
-                  key={email.id}
-                  data-row-email-id={email.id}
-                  style={{
-                    contentVisibility: "auto",
-                    containIntrinsicSize: `auto ${list_row_intrinsic_height(density, preferences.compact_mode ?? false, email.has_attachment)}px`,
-                  }}
-                >
-                  {render_email_item(email)}
-                </div>
-              ))}
-            </>
-          )}
-        </div>
-      </ContextMenuTrigger>
+            {primary_emails.length > 0 && (
+              <>
+                {primary_emails.map((email) => (
+                  <div
+                    key={email.id}
+                    data-row-email-id={email.id}
+                    style={{
+                      contentVisibility: "auto",
+                      containIntrinsicSize: `auto ${list_row_intrinsic_height(density, preferences.compact_mode ?? false, email.has_attachment)}px`,
+                    }}
+                  >
+                    {render_email_item(email)}
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        </ContextMenuTrigger>
 
-      {live_menu_email && (
-        <EmailContextMenuContent
-          key={live_menu_email.id}
-          categories_enabled={categories_enabled}
-          current_view={current_view}
-          email={live_menu_email}
-          folders={menu_folders}
-          on_archive={run_menu_action(() =>
-            menu_uses_selection && selection_menu
-              ? selection_menu.on_archive()
-              : on_archive(live_menu_email),
-          )}
-          on_category_change={
-            menu_uses_selection && selection_menu
-              ? selection_menu.on_category_change
-                ? run_menu_action((category: EmailCategory) =>
-                    selection_menu.on_category_change?.(category),
-                  )
+        {live_menu_email && (
+          <EmailContextMenuContent
+            key={live_menu_email.id}
+            categories_enabled={categories_enabled}
+            current_view={current_view}
+            email={live_menu_email}
+            folders={menu_folders}
+            on_archive={run_menu_action(() =>
+              menu_uses_selection && selection_menu
+                ? selection_menu.on_archive()
+                : on_archive(live_menu_email),
+            )}
+            on_category_change={
+              menu_uses_selection && selection_menu
+                ? selection_menu.on_category_change
+                  ? run_menu_action((category: EmailCategory) =>
+                      selection_menu.on_category_change?.(category),
+                    )
+                  : undefined
+                : on_category_change
+                  ? run_menu_action((category: EmailCategory) =>
+                      on_category_change(live_menu_email, category),
+                    )
+                  : undefined
+            }
+            on_custom_snooze={run_menu_action(() =>
+              menu_uses_selection && selection_menu
+                ? selection_menu.on_custom_snooze()
+                : on_custom_snooze(live_menu_email),
+            )}
+            on_delete={run_menu_action(() =>
+              menu_uses_selection && selection_menu
+                ? selection_menu.on_delete()
+                : on_delete(live_menu_email),
+            )}
+            on_find_from_sender={
+              on_find_from_sender
+                ? run_menu_action(() => on_find_from_sender(live_menu_email))
                 : undefined
-              : on_category_change
-                ? run_menu_action((category: EmailCategory) =>
-                    on_category_change(live_menu_email, category),
-                  )
+            }
+            on_folder_toggle={run_menu_action(stable_on_folder_toggle)}
+            on_forward={run_menu_action(() => on_forward(live_menu_email))}
+            on_mark_not_spam={run_menu_action(() =>
+              menu_uses_selection && selection_menu
+                ? selection_menu.on_mark_not_spam()
+                : on_mark_not_spam(live_menu_email),
+            )}
+            on_mark_read={
+              menu_uses_selection && selection_menu
+                ? run_menu_action(() => selection_menu.on_mark_read())
                 : undefined
-          }
-          on_custom_snooze={run_menu_action(() =>
-            menu_uses_selection && selection_menu
-              ? selection_menu.on_custom_snooze()
-              : on_custom_snooze(live_menu_email),
-          )}
-          on_delete={run_menu_action(() =>
-            menu_uses_selection && selection_menu
-              ? selection_menu.on_delete()
-              : on_delete(live_menu_email),
-          )}
-          on_find_from_sender={
-            on_find_from_sender
-              ? run_menu_action(() => on_find_from_sender(live_menu_email))
-              : undefined
-          }
-          on_folder_toggle={run_menu_action(stable_on_folder_toggle)}
-          on_forward={run_menu_action(() => on_forward(live_menu_email))}
-          on_mark_not_spam={run_menu_action(() =>
-            menu_uses_selection && selection_menu
-              ? selection_menu.on_mark_not_spam()
-              : on_mark_not_spam(live_menu_email),
-          )}
-          on_mark_read={
-            menu_uses_selection && selection_menu
-              ? run_menu_action(() => selection_menu.on_mark_read())
-              : undefined
-          }
-          on_mark_unread={
-            menu_uses_selection && selection_menu
-              ? run_menu_action(() => selection_menu.on_mark_unread())
-              : undefined
-          }
-          on_move_to_inbox={run_menu_action(() =>
-            menu_uses_selection && selection_menu
-              ? selection_menu.on_move_to_inbox()
-              : on_move_to_inbox(live_menu_email),
-          )}
-          on_open_in_new_window={
-            on_open_in_new_window
-              ? run_menu_action(() => on_open_in_new_window(live_menu_email))
-              : undefined
-          }
-          on_reply={run_menu_action(() => on_reply(live_menu_email))}
-          on_reply_all={
-            on_reply_all
-              ? run_menu_action(() => on_reply_all(live_menu_email))
-              : undefined
-          }
-          on_restore={run_menu_action(() =>
-            menu_uses_selection && selection_menu
-              ? selection_menu.on_restore()
-              : on_restore(live_menu_email),
-          )}
-          on_snooze={run_menu_action((snooze_until: Date) =>
-            menu_uses_selection && selection_menu
-              ? selection_menu.on_snooze(snooze_until)
-              : on_snooze(live_menu_email, snooze_until),
-          )}
-          on_spam={run_menu_action(() =>
-            menu_uses_selection && selection_menu
-              ? selection_menu.on_spam()
-              : on_spam(live_menu_email),
-          )}
-          on_tag_toggle={run_menu_action(stable_on_tag_toggle)}
-          on_toggle_pin={run_menu_action(() => on_toggle_pin(live_menu_email))}
-          on_toggle_read={run_menu_action(() =>
-            on_toggle_read(live_menu_email),
-          )}
-          on_unsnooze={run_menu_action(() => on_unsnooze(live_menu_email))}
-          selection={
-            menu_uses_selection && selection_menu
-              ? {
-                  count: selection_menu.count,
-                  is_all_mode: selection_menu.is_all_mode,
-                  has_unread: selection_menu.has_unread,
-                  has_read: selection_menu.has_read,
-                }
-              : undefined
-          }
-          tags={menu_tags}
-        />
-      )}
-    </ContextMenu>
+            }
+            on_mark_unread={
+              menu_uses_selection && selection_menu
+                ? run_menu_action(() => selection_menu.on_mark_unread())
+                : undefined
+            }
+            on_move_to_inbox={run_menu_action(() =>
+              menu_uses_selection && selection_menu
+                ? selection_menu.on_move_to_inbox()
+                : on_move_to_inbox(live_menu_email),
+            )}
+            on_open_in_new_window={
+              on_open_in_new_window
+                ? run_menu_action(() => on_open_in_new_window(live_menu_email))
+                : undefined
+            }
+            on_reply={run_menu_action(() => on_reply(live_menu_email))}
+            on_reply_all={
+              on_reply_all
+                ? run_menu_action(() => on_reply_all(live_menu_email))
+                : undefined
+            }
+            on_restore={run_menu_action(() =>
+              menu_uses_selection && selection_menu
+                ? selection_menu.on_restore()
+                : on_restore(live_menu_email),
+            )}
+            on_snooze={run_menu_action((snooze_until: Date) =>
+              menu_uses_selection && selection_menu
+                ? selection_menu.on_snooze(snooze_until)
+                : on_snooze(live_menu_email, snooze_until),
+            )}
+            on_spam={run_menu_action(() =>
+              menu_uses_selection && selection_menu
+                ? selection_menu.on_spam()
+                : on_spam(live_menu_email),
+            )}
+            on_report_phishing={
+              menu_uses_selection && selection_menu
+                ? selection_menu.on_report_phishing
+                  ? run_menu_action(() =>
+                      request_phishing_report(
+                        () => selection_menu.on_report_phishing?.(),
+                        current_view === "spam",
+                      ),
+                    )
+                  : undefined
+                : run_menu_action(() => {
+                    const in_spam =
+                      current_view === "spam" ||
+                      live_menu_email.is_spam === true;
+
+                    request_phishing_report(
+                      () =>
+                        void report_phishing_for_emails(
+                          [live_menu_email],
+                          in_spam,
+                          translate,
+                        ),
+                      in_spam,
+                    );
+                  })
+            }
+            on_tag_toggle={run_menu_action(stable_on_tag_toggle)}
+            on_toggle_pin={run_menu_action(() =>
+              on_toggle_pin(live_menu_email),
+            )}
+            on_toggle_read={run_menu_action(() =>
+              on_toggle_read(live_menu_email),
+            )}
+            on_unsnooze={run_menu_action(() => on_unsnooze(live_menu_email))}
+            selection={
+              menu_uses_selection && selection_menu
+                ? {
+                    count: selection_menu.count,
+                    is_all_mode: selection_menu.is_all_mode,
+                    has_unread: selection_menu.has_unread,
+                    has_read: selection_menu.has_read,
+                  }
+                : undefined
+            }
+            tags={menu_tags}
+          />
+        )}
+      </ContextMenu>
+      {spam_confirm_dialog}
+    </>
   );
 }
 
 export function LoadingState(): React.ReactElement {
-  return <MailRowSkeletonList first_row_class_name="border-t-0" />;
+  return <MailRowSkeletonList first_row_class_name="border-t-transparent" />;
 }
 
 interface EmptyStateProps {
@@ -859,6 +907,63 @@ interface EmptyStateProps {
   on_retry?: () => void;
 }
 
+type EmptyCopy = [ListEmptyIcon, TranslationKey, TranslationKey];
+
+const VIEW_EMPTY_COPY: Readonly<Record<string, EmptyCopy>> = {
+  inbox: [InboxIcon, "mail.empty_inbox_title", "mail.empty_inbox_subtitle"],
+  sent: [PaperAirplaneIcon, "mail.empty_sent_title", "mail.empty_sent_subtitle"],
+  scheduled: [
+    ClockIcon,
+    "mail.empty_scheduled_title",
+    "mail.empty_scheduled_subtitle",
+  ],
+  drafts: [
+    DocumentTextIcon,
+    "mail.empty_drafts_title",
+    "mail.empty_drafts_subtitle",
+  ],
+  starred: [StarIcon, "mail.empty_starred_title", "mail.empty_starred_subtitle"],
+  archive: [ArchiveBoxIcon, "mail.empty_archive_title", "mail.archive_subtitle"],
+  spam: [
+    ExclamationTriangleIcon,
+    "mail.empty_spam_title",
+    "mail.empty_spam_subtitle",
+  ],
+  trash: [TrashIcon, "mail.empty_trash_title", "mail.trash_subtitle"],
+  snoozed: [
+    BellSnoozeIcon,
+    "mail.empty_snoozed_title",
+    "mail.empty_snoozed_subtitle",
+  ],
+  all: [EnvelopeIcon, "mail.empty_all_title", "mail.empty_all_subtitle"],
+};
+
+const PREFIX_EMPTY_COPY: ReadonlyArray<[string, EmptyCopy]> = [
+  [
+    "folder-",
+    [FolderIcon, "mail.empty_folder_title", "mail.empty_folder_subtitle"],
+  ],
+  ["tag-", [TagIcon, "mail.empty_tag_title", "mail.empty_tag_subtitle"]],
+  [
+    "alias-",
+    [AtSymbolIcon, "mail.empty_alias_title", "mail.empty_alias_subtitle"],
+  ],
+];
+
+const DEFAULT_EMPTY_COPY: EmptyCopy = [
+  EnvelopeIcon,
+  "mail.no_messages",
+  "mail.empty_default_subtitle",
+];
+
+function empty_copy_for(view: string): EmptyCopy {
+  return (
+    VIEW_EMPTY_COPY[view || "inbox"] ??
+    PREFIX_EMPTY_COPY.find(([prefix]) => view.startsWith(prefix))?.[1] ??
+    DEFAULT_EMPTY_COPY
+  );
+}
+
 export function EmptyState({
   current_view,
   user_email,
@@ -866,155 +971,39 @@ export function EmptyState({
   on_retry,
 }: EmptyStateProps): React.ReactElement {
   const { t } = use_i18n();
-  const is_inbox = current_view === "inbox" || current_view === "";
 
   if (has_load_error) {
     return (
-      <div className="relative flex flex-col items-center justify-center h-full px-4">
-        <ShieldExclamationIcon
-          className="w-12 h-12 sm:w-14 sm:h-14 mb-4 text-txt-muted"
-          strokeWidth={1}
-        />
-        <div className="text-center">
-          <p className="text-sm sm:text-base font-medium text-txt-primary mb-1">
-            {t("errors.connection_failed")}
-          </p>
-          {on_retry && (
-            <Button
-              className="mt-3"
-              size="sm"
-              variant="outline"
-              onClick={on_retry}
-            >
-              {t("common.retry")}
-            </Button>
-          )}
-        </div>
-      </div>
+      <ListEmptyState
+        actions={
+          on_retry
+            ? [
+                {
+                  label: t("common.retry"),
+                  on_click: on_retry,
+                  icon: ArrowPathIcon,
+                },
+              ]
+            : []
+        }
+        description={t("errors.connection_failed")}
+        icon={WifiIcon}
+        testid="list-error-state"
+        title={t("mail.list_load_failed_title")}
+      />
     );
   }
 
-  const get_empty_config = () => {
-    if (current_view === "inbox" || current_view === "") {
-      return {
-        icon: InboxIcon,
-        icon_color: "text-txt-muted",
-        title: t("mail.empty_inbox_title"),
-        subtitle: t("mail.empty_inbox_subtitle"),
-      };
-    }
-    if (current_view === "sent") {
-      return {
-        icon: PaperAirplaneIcon,
-        icon_color: "text-txt-muted",
-        title: t("mail.empty_sent_title"),
-        subtitle: t("mail.empty_sent_subtitle"),
-      };
-    }
-    if (current_view === "drafts") {
-      return {
-        icon: PencilSquareIcon,
-        icon_color: "text-txt-muted",
-        title: t("mail.empty_drafts_title"),
-        subtitle: t("mail.empty_drafts_subtitle"),
-      };
-    }
-    if (current_view === "starred") {
-      return {
-        icon: StarIcon,
-        icon_color: "text-amber-400",
-        title: t("mail.empty_starred_title"),
-        subtitle: t("mail.empty_starred_subtitle"),
-      };
-    }
-    if (current_view === "archive") {
-      return {
-        icon: ArchiveBoxArrowDownIcon,
-        icon_color: "text-txt-muted",
-        title: t("mail.empty_archive_title"),
-        subtitle: t("mail.archive_subtitle"),
-      };
-    }
-    if (current_view === "spam") {
-      return {
-        icon: ShieldExclamationIcon,
-        icon_color: "text-txt-muted",
-        title: t("mail.empty_spam_title"),
-        subtitle: t("mail.empty_spam_subtitle"),
-      };
-    }
-    if (current_view === "trash") {
-      return {
-        icon: TrashIconOutline,
-        icon_color: "text-txt-muted",
-        title: t("mail.empty_trash_title"),
-        subtitle: t("mail.trash_subtitle"),
-      };
-    }
-    if (current_view === "snoozed") {
-      return {
-        icon: ClockIcon,
-        icon_color: "text-txt-muted",
-        title: t("mail.empty_snoozed_title"),
-        subtitle: t("mail.empty_snoozed_subtitle"),
-      };
-    }
-    if (current_view === "all") {
-      return {
-        icon: EnvelopeIcon,
-        icon_color: "text-txt-muted",
-        title: t("mail.empty_all_title"),
-        subtitle: t("mail.empty_all_subtitle"),
-      };
-    }
-    if (current_view.startsWith("folder-")) {
-      return {
-        icon: FolderIcon,
-        icon_color: "text-txt-muted",
-        title: t("mail.empty_folder_title"),
-        subtitle: t("mail.empty_folder_subtitle"),
-      };
-    }
-    if (current_view.startsWith("tag-")) {
-      return {
-        icon: TagIcon,
-        icon_color: "text-txt-muted",
-        title: t("mail.empty_tag_title"),
-        subtitle: t("mail.empty_tag_subtitle"),
-      };
-    }
-
-    return {
-      icon: EnvelopeIcon,
-      icon_color: "text-txt-muted",
-      title: t("mail.no_messages"),
-      subtitle: t("mail.empty_default_subtitle"),
-    };
-  };
-
-  const config = get_empty_config();
-  const IconComponent = config.icon;
+  const [icon, title_key, subtitle_key] = empty_copy_for(current_view);
+  const is_inbox = current_view === "inbox" || current_view === "";
 
   return (
-    <div className="relative flex flex-col items-center justify-center h-full px-4">
-      <IconComponent
-        className={`w-12 h-12 sm:w-14 sm:h-14 mb-4 ${config.icon_color}`}
-        strokeWidth={1}
-      />
-      <div className="text-center">
-        <p className="text-sm sm:text-base font-medium text-txt-primary mb-1">
-          {config.title}
-        </p>
-        <p className="text-xs sm:text-sm text-txt-muted max-w-[260px]">
-          {config.subtitle}
-        </p>
-        {is_inbox && user_email && (
-          <p className="text-[10px] sm:text-xs mt-3 text-txt-muted opacity-60 truncate max-w-full">
-            {user_email}
-          </p>
-        )}
-      </div>
-    </div>
+    <ListEmptyState
+      caption={is_inbox ? user_email : undefined}
+      description={t(subtitle_key)}
+      icon={icon}
+      title={t(title_key)}
+    />
   );
 }
 
@@ -1027,20 +1016,11 @@ export function FolderNotFoundState(): React.ReactElement {
   const { t } = use_i18n();
 
   return (
-    <div className="flex flex-col items-center justify-center h-full px-4">
-      <FolderIcon
-        className="w-12 h-12 sm:w-14 sm:h-14 mb-4 text-txt-muted"
-        strokeWidth={1}
-      />
-      <div className="text-center">
-        <p className="text-sm sm:text-base font-medium text-txt-primary mb-1">
-          {t("mail.folder_not_found_title")}
-        </p>
-        <p className="text-xs sm:text-sm text-txt-muted">
-          {t("mail.folder_not_found_subtitle")}
-        </p>
-      </div>
-    </div>
+    <ListEmptyState
+      description={t("mail.folder_not_found_subtitle")}
+      icon={FolderIcon}
+      title={t("mail.folder_not_found_title")}
+    />
   );
 }
 
@@ -1048,20 +1028,11 @@ export function TagNotFoundState(): React.ReactElement {
   const { t } = use_i18n();
 
   return (
-    <div className="flex flex-col items-center justify-center h-full px-4">
-      <TagIcon
-        className="w-12 h-12 sm:w-14 sm:h-14 mb-4 text-txt-muted"
-        strokeWidth={1}
-      />
-      <div className="text-center">
-        <p className="text-sm sm:text-base font-medium text-txt-primary mb-1">
-          {t("mail.tag_not_found_title")}
-        </p>
-        <p className="text-xs sm:text-sm text-txt-muted">
-          {t("mail.tag_not_found_subtitle")}
-        </p>
-      </div>
-    </div>
+    <ListEmptyState
+      description={t("mail.tag_not_found_subtitle")}
+      icon={TagIcon}
+      title={t("mail.tag_not_found_title")}
+    />
   );
 }
 
@@ -1073,24 +1044,19 @@ export function LockedFolderState({
   const [show_unlock_modal, set_show_unlock_modal] = useState(false);
 
   return (
-    <div className="flex flex-col items-center justify-center h-full px-4">
-      <LockClosedIcon
-        className="w-12 h-12 sm:w-14 sm:h-14 mb-4 text-txt-muted"
-        strokeWidth={1}
-      />
-      <div className="text-center">
-        <p className="text-sm sm:text-base font-medium text-txt-primary mb-1">
-          {t("mail.folder_locked_title")}
-        </p>
-        <p className="text-xs sm:text-sm text-txt-muted mb-4">
-          {t("mail.enter_password_to_access", { folder: folder_name })}
-        </p>
-        <Button variant="depth" onClick={() => set_show_unlock_modal(true)}>
-          <LockClosedIcon className="w-4 h-4 me-2" />
-          {t("settings.unlock_folder")}
-        </Button>
-      </div>
-
+    <ListEmptyState
+      actions={[
+        {
+          label: t("settings.unlock_folder"),
+          on_click: () => set_show_unlock_modal(true),
+          icon: LockClosedIcon,
+          primary: true,
+        },
+      ]}
+      description={t("mail.enter_password_to_access", { folder: folder_name })}
+      icon={LockClosedIcon}
+      title={t("mail.folder_locked_title")}
+    >
       <FolderPasswordModal
         folder_id={folder_id}
         folder_name={folder_name}
@@ -1098,6 +1064,6 @@ export function LockedFolderState({
         mode="unlock"
         on_close={() => set_show_unlock_modal(false)}
       />
-    </div>
+    </ListEmptyState>
   );
 }

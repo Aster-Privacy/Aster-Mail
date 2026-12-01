@@ -27,7 +27,6 @@ import {
   useRef,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useCallback,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -37,9 +36,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronDownIcon,
   CheckIcon,
-  AtSymbolIcon,
-  EyeSlashIcon,
   MagnifyingGlassIcon,
+  PlusIcon,
 } from "@heroicons/react/24/outline";
 
 import { Badge } from "@aster/ui";
@@ -48,8 +46,6 @@ import { PinIcon } from "@/components/common/icons";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { COMPOSE_PICKER_TRIGGER_CLASS } from "@/components/compose/compose_toolbar/shared";
 import { use_should_reduce_motion } from "@/provider";
-import { get_gradient_background } from "@/constants/profile";
-import { get_alias_color } from "@/lib/avatar_color";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
 import { is_composing } from "@/utils/ime";
@@ -61,20 +57,19 @@ import {
   typed_catch_all_domains,
   typed_catch_all_options,
 } from "@/services/catch_all_sender";
+import {
+  AliasAtIcon,
+  AliasGlyphAvatar,
+  GhostMaskIcon,
+} from "@/components/icons/alias_icons";
 
 function SenderAliasIcon({
-  address,
   size,
   profile_picture,
 }: {
-  address: string;
   size: string;
   profile_picture?: string;
 }) {
-  const gradient = useMemo(
-    () => get_gradient_background(get_alias_color(address)),
-    [address],
-  );
   const dim = size === "xs" ? 24 : 20;
   const icon_cls = size === "xs" ? "w-3.5 h-3.5" : "w-3 h-3";
 
@@ -94,18 +89,9 @@ function SenderAliasIcon({
   }
 
   return (
-    <div
-      className="rounded-full flex items-center justify-center flex-shrink-0"
-      style={{
-        width: dim,
-        height: dim,
-        background: gradient,
-        boxShadow:
-          "inset 0 1px 1px rgba(255,255,255,0.2), inset 0 -1px 1px rgba(0,0,0,0.15)",
-      }}
-    >
-      <AtSymbolIcon className={`${icon_cls} text-white`} />
-    </div>
+    <AliasGlyphAvatar size={dim}>
+      <AliasAtIcon className={icon_cls} />
+    </AliasGlyphAvatar>
   );
 }
 
@@ -114,18 +100,9 @@ function GhostSenderIcon({ size }: { size: string }) {
   const icon_cls = size === "xs" ? "w-3.5 h-3.5" : "w-3 h-3";
 
   return (
-    <div
-      className="rounded-full flex items-center justify-center flex-shrink-0"
-      style={{
-        width: dim,
-        height: dim,
-        background: "linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)",
-        boxShadow:
-          "inset 0 1px 1px rgba(255,255,255,0.2), inset 0 -1px 1px rgba(0,0,0,0.15)",
-      }}
-    >
-      <EyeSlashIcon className={`${icon_cls} text-white`} />
-    </div>
+    <AliasGlyphAvatar size={dim}>
+      <GhostMaskIcon className={icon_cls} />
+    </AliasGlyphAvatar>
   );
 }
 
@@ -134,7 +111,7 @@ function CatchAllBadge() {
 
   return (
     <span
-      className="inline-flex flex-shrink-0 items-center rounded-[14px] border px-1.5 py-px text-[11px] font-medium leading-4 text-txt-secondary"
+      className="inline-flex flex-shrink-0 items-center rounded-xl border px-1.5 py-px text-[11px] font-medium leading-4 text-txt-secondary"
       style={{
         borderColor: "color-mix(in srgb, var(--text-primary) 14%, transparent)",
       }}
@@ -179,17 +156,9 @@ function SenderOptionIcon({
     );
   }
 
-  if (option.profile_picture) {
-    return (
-      <SenderAliasIcon
-        address={option.email}
-        profile_picture={option.profile_picture}
-        size={size}
-      />
-    );
-  }
-
-  return <SenderAliasIcon address={option.email} size={size} />;
+  return (
+    <SenderAliasIcon profile_picture={option.profile_picture} size={size} />
+  );
 }
 
 interface SenderSelectorProps {
@@ -236,33 +205,51 @@ function render_option(
   const pin_enabled =
     !!on_toggle_preferred && option.type !== "ghost" && !option.is_catch_all;
 
+  const disabled = option.sending_disabled === true;
+
   return (
     <div
       key={option.id}
-      className={`group w-full px-2.5 py-2 flex items-center gap-2 rounded-[var(--aster-radius-item)] transition-colors ${is_selected || is_active ? "bg-[var(--aster-selected)]" : "hover:bg-[var(--aster-floating-hover)]"}`}
+      className="aster_menu_row w-full"
+      data-active={is_active || undefined}
+      data-disabled={disabled || undefined}
+      data-ripple-row
+      data-selected={is_selected || undefined}
       data-sender-active={is_active || undefined}
     >
       <button
-        aria-disabled={option.sending_disabled || undefined}
-        className={`flex items-center gap-2.5 text-start flex-1 min-w-0 ${option.sending_disabled ? "opacity-60" : ""}`}
+        data-row-primary
+        aria-disabled={disabled || undefined}
+        className="aster_menu_row_main gap-2.5 ps-2.5 pe-2 py-2"
         type="button"
         onClick={on_click}
       >
-        <SenderOptionIcon option={option} size="xs" />
-        <div className="flex flex-1 min-w-0 flex-col justify-center">
-          <div className="flex items-center gap-2 min-w-0">
-            <p className="min-w-0 text-sm leading-5 truncate text-txt-primary">
+        <span className={disabled ? "flex opacity-60" : "flex"}>
+          <SenderOptionIcon option={option} size="xs" />
+        </span>
+        <span className="flex flex-1 min-w-0 flex-col justify-center">
+          <span className="flex items-center gap-2 min-w-0">
+            <span
+              className={`min-w-0 text-sm leading-5 truncate ${disabled ? "text-txt-secondary" : "text-txt-primary"}`}
+            >
               {option.email}
-            </p>
+            </span>
             {option.is_catch_all && <CatchAllBadge />}
-            {option.sending_disabled && <SendingDisabledBadge />}
-          </div>
-          {option.display_name && (
-            <p className="text-xs truncate text-txt-muted">
-              {option.display_name}
-            </p>
+          </span>
+          {(option.display_name || disabled) && (
+            <span className="flex items-center gap-1.5 min-w-0">
+              {option.display_name && (
+                <span className="min-w-0 text-xs truncate text-txt-muted">
+                  {option.display_name}
+                </span>
+              )}
+              {disabled && <SendingDisabledBadge />}
+            </span>
           )}
-        </div>
+        </span>
+        {is_selected && (
+          <CheckIcon className="w-4 h-4 flex-shrink-0 text-txt-primary" />
+        )}
       </button>
       {pin_enabled && (
         <button
@@ -271,11 +258,9 @@ function render_option(
               ? t("common.unpin_preferred_sender")
               : t("common.pin_preferred_sender")
           }
-          className={`flex-shrink-0 p-1.5 rounded transition-opacity ${
-            is_preferred
-              ? "opacity-100 text-[var(--accent-color)] hover:text-[var(--accent-color)]"
-              : "sm:opacity-0 opacity-60 sm:group-hover:opacity-60 text-txt-muted hover:opacity-100"
-          }`}
+          aria-pressed={is_preferred}
+          className="aster_menu_row_action"
+          data-on={is_preferred || undefined}
           title={
             is_preferred
               ? t("common.unpin_preferred_sender")
@@ -292,9 +277,6 @@ function render_option(
             filled={is_preferred}
           />
         </button>
-      )}
-      {is_selected && (
-        <CheckIcon className="w-4 h-4 flex-shrink-0 text-txt-primary" />
       )}
     </div>
   );
@@ -483,7 +465,7 @@ export function SenderSelector({
       <div className="flex-1 flex items-center gap-1.5">
         <GhostSenderIcon size="xs" />
         <span className="text-sm text-txt-primary">{display_option.email}</span>
-        <EyeSlashIcon className="w-3.5 h-3.5 text-purple-400" />
+        <GhostMaskIcon className="w-3.5 h-3.5 text-txt-muted" />
       </div>
     );
   }
@@ -805,28 +787,13 @@ export function SenderSelector({
                           on_create_ghost();
                         }}
                       >
-                        <div
-                          className="rounded-full flex items-center justify-center flex-shrink-0"
-                          style={{
-                            width: 24,
-                            height: 24,
-                            background:
-                              "linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)",
-                            boxShadow:
-                              "inset 0 1px 1px rgba(255,255,255,0.2), inset 0 -1px 1px rgba(0,0,0,0.15)",
-                          }}
-                        >
-                          <svg
-                            className="w-3 h-3 text-white"
-                            fill="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-                          </svg>
-                          {is_creating_ghost && (
-                            <ButtonSpinner className="text-white" size="xs" />
+                        <AliasGlyphAvatar size={24}>
+                          {is_creating_ghost ? (
+                            <ButtonSpinner size="xs" />
+                          ) : (
+                            <PlusIcon className="w-3 h-3" />
                           )}
-                        </div>
+                        </AliasGlyphAvatar>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm text-txt-primary">
                             {is_creating_ghost

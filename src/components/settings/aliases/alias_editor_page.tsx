@@ -24,7 +24,6 @@ import type { DecryptedDomainAddress } from "@/services/api/domains";
 import { useMemo } from "react";
 import {
   ArrowLeftIcon,
-  AtSymbolIcon,
   ChartBarIcon,
   IdentificationIcon,
   InboxArrowDownIcon,
@@ -37,7 +36,6 @@ import {
   Island,
   IslandSection,
   IslandSections,
-  IslandStack,
   SettingControlRow,
   Switch,
 } from "@aster/ui";
@@ -51,7 +49,7 @@ import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { update_alias } from "@/services/api/aliases";
 import { update_domain_address } from "@/services/api/domains";
 import { show_toast } from "@/components/toast/simple_toast";
-import { LockedFeatureCard } from "@/components/settings/aliases/feature_lock";
+import { PlanLockedPanel } from "@/components/common/plan_locked";
 import {
   FEATURE_MIN_PLAN,
   PLAN_TIERS,
@@ -66,6 +64,7 @@ import {
   StatsPanel,
   type AliasDeliveryState,
 } from "@/components/settings/aliases/alias_advanced_panel";
+import { AliasAtIcon } from "@/components/icons/alias_icons";
 
 interface EditorSection {
   key: string;
@@ -381,7 +380,7 @@ export function AliasEditorPage({
               <ArrowLeftIcon className="h-[18px] w-[18px] rtl:-scale-x-100" />
             </button>
             <h3 className="min-w-0 text-base font-semibold text-txt-primary flex items-center gap-2">
-              <AtSymbolIcon className="w-[18px] h-[18px] text-txt-primary flex-shrink-0" />
+              <AliasAtIcon className="w-[18px] h-[18px] text-txt-primary flex-shrink-0" />
               <button
                 className="min-w-0 truncate rounded-none text-start transition-colors hover:text-txt-secondary"
                 title={t("common.copy_address")}
@@ -433,37 +432,12 @@ export function AliasEditorPage({
       ))}
 
       {locked_sections.length > 0 && (
-        <div className="relative min-h-[196px]">
-          <IslandSections
-            aria-hidden="true"
-            className="pointer-events-none select-none opacity-40 blur-[1px]"
-          >
-            {locked_sections.map((section) => (
-              <IslandSection
-                key={section.key}
-                bare
-                icon={<section.icon />}
-                title={section.label}
-              >
-                <fieldset disabled className="min-w-0 border-0 p-0 m-0">
-                  <IslandStack>{section.render()}</IslandStack>
-                </fieldset>
-              </IslandSection>
-            ))}
-          </IslandSections>
-
-          <div className="pointer-events-none absolute inset-0 flex items-start justify-center p-4">
-            <div className="sticky top-6">
-              <LockedFeatureCard
-                detail={locked_sections
-                  .map((section) => section.label)
-                  .join(" · ")}
-                feature={locked_feature}
-                message={t("settings.upgrade_to_unlock")}
-              />
-            </div>
-          </div>
-        </div>
+        <PlanLockedPanel
+          description={locked_sections
+            .map((section) => section.label)
+            .join(", ")}
+          feature={locked_feature}
+        />
       )}
     </IslandSections>
   );

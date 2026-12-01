@@ -117,7 +117,7 @@ export function AppSwitcher() {
 
   const desktop_shell = is_desktop_shell();
   const row_class =
-    "app_switcher_row group flex cursor-pointer items-center gap-3 rounded-[10px] px-2 py-2 outline-none data-[highlighted]:bg-[var(--aster-hover)] focus-visible:bg-[var(--aster-hover)]";
+    "app_switcher_row group flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 outline-none data-[highlighted]:bg-[var(--aster-hover)] focus-visible:bg-[var(--aster-hover)]";
 
   const render_row = (app: AppEntry) => (
     <>

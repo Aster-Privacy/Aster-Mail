@@ -786,6 +786,28 @@ export function replace_matched_ranges<T extends { start: number; end: number }>
   return result + value.slice(cursor);
 }
 
+const BLOCK_BOUNDARY_SELECTOR =
+  "p, div, li, ul, ol, dl, dt, dd, table, thead, tbody, tfoot, tr, td, th, h1, h2, h3, h4, h5, h6, section, article, header, footer, nav, aside, main, blockquote, pre, center, form, hr, button";
+
+function space_block_boundaries(doc: Document, root: ParentNode): void {
+  root.querySelectorAll("br, hr").forEach((el) => {
+    el.replaceWith(doc.createTextNode(" "));
+  });
+
+  root.querySelectorAll(BLOCK_BOUNDARY_SELECTOR).forEach((el) => {
+    el.prepend(doc.createTextNode(" "));
+    el.append(doc.createTextNode(" "));
+  });
+}
+
+export function spaced_text_content(element: Element): string {
+  const clone = element.cloneNode(true) as Element;
+
+  space_block_boundaries(element.ownerDocument, clone);
+
+  return clone.textContent ?? "";
+}
+
 export function strip_html_tags(html: string): string {
   if (!html || typeof html !== "string") return "";
 
@@ -803,15 +825,7 @@ export function strip_html_tags(html: string): string {
           )
           .forEach((el) => el.remove());
 
-        doc.querySelectorAll("br").forEach((el) => {
-          el.replaceWith(doc.createTextNode(" "));
-        });
-
-        doc
-          .querySelectorAll("p, div, li, td, tr, h1, h2, h3, h4, h5, h6")
-          .forEach((el) => {
-            el.append(doc.createTextNode(" "));
-          });
+        space_block_boundaries(doc, doc);
 
         return doc.body?.textContent || "";
       },

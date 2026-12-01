@@ -24,6 +24,10 @@ import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
 export const MOBILE_EXPERIENCE_BREAKPOINT_PX = 768;
 
+export function short_viewport_side(): number {
+  return Math.min(window.innerWidth, window.innerHeight);
+}
+
 export function compute_is_mobile_experience(): boolean {
   if (Capacitor.isNativePlatform()) return true;
   if (has_tauri_runtime()) return false;
@@ -36,7 +40,7 @@ export function compute_is_mobile_experience(): boolean {
 
   const ua = navigator.userAgent.toLowerCase();
   const is_mobile_ua = /android|iphone|ipad|ipod|mobile/i.test(ua);
-  const is_narrow = window.innerWidth < MOBILE_EXPERIENCE_BREAKPOINT_PX;
+  const is_narrow = short_viewport_side() < MOBILE_EXPERIENCE_BREAKPOINT_PX;
 
   return is_mobile_ua && is_narrow;
 }

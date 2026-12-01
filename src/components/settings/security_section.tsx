@@ -18,10 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { peek_totp_required } from "@/services/api/step_up_cache";
 import type { ApiResponse } from "@/services/api/client";
 import type { HardwareKeysListResponse } from "@/services/api/webauthn";
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Badge,
   Button,
@@ -37,6 +39,7 @@ import {
   CodeBracketIcon,
   CpuChipIcon,
   BugAntIcon,
+  ComputerDesktopIcon,
 } from "@heroicons/react/24/outline";
 
 import { TotpDisableModal } from "./totp_disable_modal";
@@ -116,6 +119,7 @@ export function SecuritySection({
     guard_protection_state(guard_status.status),
   );
   const { t } = use_i18n();
+  const navigate = useNavigate();
   const { preferences, update_preference, update_preferences } =
     use_preferences();
   const lockdown_active = use_lockdown_active();
@@ -277,9 +281,6 @@ export function SecuritySection({
             password_loading: security.password_loading,
             password_success: security.password_success,
             password_unreadable_notice: security.password_unreadable_notice,
-            set_totp_code: security.set_password_totp_code,
-            totp_code: security.password_totp_code,
-            totp_enabled: security.totp_status?.enabled ?? false,
             set_confirm_password: security.set_confirm_password,
             set_current_password: security.set_current_password,
             set_new_password: security.set_new_password,
@@ -289,6 +290,10 @@ export function SecuritySection({
             show_current_password: security.show_current_password,
             show_new_password: security.show_new_password,
             show_password_section: security.show_password_section,
+            totp_enabled:
+              security.totp_status?.enabled ?? peek_totp_required() === true,
+            totp_code: security.password_totp_code,
+            set_totp_code: security.set_password_totp_code,
           }}
           show_inline_totp_setup={show_inline_totp_setup}
           totp_backup_codes_remaining={
@@ -316,6 +321,17 @@ export function SecuritySection({
           sessions_loading={security.sessions_loading}
         />
       </div>
+
+      <IslandSection
+        icon={<ComputerDesktopIcon />}
+        title={t("auth.link_device_title")}
+      >
+        <IslandRow
+          description={t("auth.link_device_enter_code")}
+          label={t("auth.link_device_title")}
+          on_press={() => navigate("/link-device")}
+        />
+      </IslandSection>
 
       <div id={SETTINGS_ANCHORS.trusted_devices}>
         <TrustedDevicesSection />

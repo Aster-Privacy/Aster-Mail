@@ -231,6 +231,12 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     crumb_key: "settings_search.sessions",
   },
   {
+    id: "link_device",
+    label_key: "auth.link_device_title",
+    section: "security",
+    crumb_key: "settings_search.sessions",
+  },
+  {
     id: "account_security_review_cta",
     label_key: "settings.account_security_review_cta",
     section: "security",
@@ -833,13 +839,6 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.reading_pane_description",
   },
   {
-    id: "show_message_size",
-    label_key: "settings.show_message_size",
-    section: "behavior",
-    crumb_key: "settings_search.reading_and_conversations",
-    description_key: "settings.show_message_size_description",
-  },
-  {
     id: "force_dark_mode_emails",
     label_key: "settings.force_dark_mode_emails",
     section: "behavior",
@@ -865,6 +864,20 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     section: "behavior",
     crumb_key: "settings_search.navigation_panel",
     description_key: "settings.show_side_panel_description",
+  },
+  {
+    id: "show_reply_buttons",
+    label_key: "settings.show_reply_buttons",
+    section: "behavior",
+    crumb_key: "settings_search.reading_and_conversations",
+    description_key: "settings.show_reply_buttons_description",
+  },
+  {
+    id: "show_inbox_footer",
+    label_key: "settings.show_inbox_footer",
+    section: "behavior",
+    crumb_key: "settings_search.navigation_panel",
+    description_key: "settings.show_inbox_footer_description",
   },
   {
     id: "sidebar_layout",

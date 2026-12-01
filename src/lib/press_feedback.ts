@@ -60,6 +60,19 @@ const INTERACTIVE_SELECTOR = [
   "[data-pressable]",
 ].join(",");
 
+export const RIPPLE_ATTRIBUTE = "data-ripple";
+export const RIPPLE_ROW_ATTRIBUTE = "data-ripple-row";
+export const ROW_PRIMARY_ATTRIBUTE = "data-row-primary";
+
+const RIPPLE_SELECTOR = [
+  `[${RIPPLE_ATTRIBUTE}]`,
+  `[${RIPPLE_ROW_ATTRIBUTE}]`,
+  ".aster_btn_primary",
+  ".aster_btn_destructive",
+  ".aster_btn_depth",
+  ".aster_btn_depth_destructive",
+].join(",");
+
 const EDITABLE_SELECTOR =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
 
@@ -165,12 +178,12 @@ function find_pointer_cursor_host(start: Element): HTMLElement | null {
   return null;
 }
 
-export function find_press_target(
+export function find_interactive_target(
   start: EventTarget | null,
 ): HTMLElement | null {
   if (!(start instanceof Element)) return null;
   if (start.closest(EDITABLE_SELECTOR)) return null;
-  const matched = start.closest(INTERACTIVE_SELECTOR);
+  const matched = start.closest(`${INTERACTIVE_SELECTOR},${RIPPLE_SELECTOR}`);
   const target =
     matched instanceof HTMLElement ? matched : find_pointer_cursor_host(start);
 
@@ -181,6 +194,25 @@ export function find_press_target(
   if (target.matches('a[href], [role="link"]') && is_inline_text(target)) {
     return null;
   }
+
+  return target;
+}
+
+export function find_press_target(
+  start: EventTarget | null,
+): HTMLElement | null {
+  const target = find_interactive_target(start);
+
+  if (!target) return null;
+  if (target.hasAttribute(ROW_PRIMARY_ATTRIBUTE)) {
+    const row = target.closest(`[${RIPPLE_ROW_ATTRIBUTE}]`);
+
+    return row instanceof HTMLElement ? row : null;
+  }
+  if (!target.matches(RIPPLE_SELECTOR)) return null;
+  const skip = start instanceof Element ? start.closest(SKIP_SELECTOR) : null;
+
+  if (skip && target.contains(skip)) return null;
 
   return target;
 }
@@ -447,6 +479,14 @@ export function start_press_feedback(): () => void {
     const el = current;
 
     if (!el || !el.hasAttribute(PRESS_ATTRIBUTE)) return;
+    if (!el.isConnected || !el.matches(RIPPLE_SELECTOR)) {
+      clear_timers();
+      is_down = false;
+      clear_element(el);
+      current = null;
+
+      return;
+    }
     refit_ripple(el);
     size_frame = requestAnimationFrame(watch_size);
   };
@@ -614,9 +654,13 @@ export function start_press_feedback(): () => void {
   const handle_key_down = (e: KeyboardEvent) => {
     if (e.repeat) return;
     if (e.key !== "Enter" && e.key !== " ") return;
-    const target = find_press_target(document.activeElement);
+    const active = document.activeElement;
+    const target = find_press_target(active);
 
-    if (!target || target !== document.activeElement) return;
+    if (!target || !active) return;
+    if (target !== active && !active.hasAttribute(ROW_PRIMARY_ATTRIBUTE)) {
+      return;
+    }
     press(target, null);
   };
 
@@ -630,7 +674,7 @@ export function start_press_feedback(): () => void {
     if (e.target instanceof Element && e.target.closest(SELECTABLE_SELECTOR)) {
       return;
     }
-    const target = find_press_target(e.target);
+    const target = find_interactive_target(e.target);
 
     if (!target || !target.matches(INTERACTIVE_SELECTOR)) return;
     e.preventDefault();

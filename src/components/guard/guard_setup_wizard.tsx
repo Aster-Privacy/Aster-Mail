@@ -26,12 +26,9 @@ import type { ReactNode } from "react";
 import { Children, useEffect, useState } from "react";
 import { Island, IslandRow, SettingToggleRow } from "@aster/ui";
 import {
-  ArrowDownTrayIcon,
-  ArrowUturnRightIcon,
   ClockIcon,
   DevicePhoneMobileIcon,
   EnvelopeIcon,
-  KeyIcon,
   LifebuoyIcon,
 } from "@heroicons/react/24/outline";
 
@@ -41,10 +38,7 @@ import {
   rescue_code_confirmed,
 } from "@/components/guard/guard_rescue_code_block";
 import type { GuardFeatureKind } from "@/components/guard/guard_visuals";
-import {
-  GuardFeatureIcon,
-  GuardLogo,
-} from "@/components/guard/guard_visuals";
+import { GuardFeatureIcon, GuardLogo } from "@/components/guard/guard_visuals";
 import { use_guard_step_up } from "@/components/guard/use_guard_step_up";
 import { Button } from "@/components/ui/button";
 import {
@@ -58,11 +52,7 @@ import {
 import { generate_rescue_code } from "@/lib/crypto/guard_rescue_code";
 import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
-import {
-  GUARD_ALL_SCOPES,
-  GUARD_SCOPE,
-  GUARD_SWITCH,
-} from "@/services/api/guard";
+import { GUARD_ALL_SCOPES, GUARD_SWITCH } from "@/services/api/guard";
 import type {
   GuardEnrollOutcome,
   GuardEnrollStep,
@@ -196,34 +186,15 @@ export function GuardSwitchRows({
   const hold = has(GUARD_SWITCH.hold_changes);
   const describe = (key: TranslationKey) =>
     disabled && disabled_reason ? disabled_reason : t(key);
-  const scope_rows = [
-    {
-      scope: GUARD_SCOPE.forwarding_rules,
-      label: "guard.setup_scope_forwarding",
-      description: "guard.setup_scope_forwarding_description",
-      icon: <ArrowUturnRightIcon />,
-    },
-    {
-      scope: GUARD_SCOPE.recovery_password,
-      label: "guard.setup_scope_recovery_password",
-      description: "guard.setup_scope_recovery_password_description",
-      icon: <KeyIcon />,
-    },
-    {
-      scope: GUARD_SCOPE.security_export,
-      label: "guard.setup_scope_security_export",
-      description: "guard.setup_scope_security_export_description",
-      icon: <ArrowDownTrayIcon />,
-    },
-  ] as const;
-
   return (
     <>
       <GuardSubOptions
         parent={
           <SettingToggleRow
             checked={nda}
-            description={describe("guard.setup_new_device_approval_description")}
+            description={describe(
+              "guard.setup_new_device_approval_description",
+            )}
             disabled={disabled}
             icon={<DevicePhoneMobileIcon />}
             label={t("guard.setup_new_device_approval")}
@@ -259,40 +230,18 @@ export function GuardSwitchRows({
           }
         />
       </GuardSubOptions>
-      <GuardSubOptions
-        parent={
-          <SettingToggleRow
-            checked={hold}
-            description={describe("guard.setup_hold_changes_description")}
-            disabled={disabled}
-            icon={<ClockIcon />}
-            label={t("guard.setup_hold_changes")}
-            on_change={(on) =>
-              on_change(
-                toggle_guard_switch(selection, GUARD_SWITCH.hold_changes, on),
-              )
-            }
-          />
+      <SettingToggleRow
+        checked={hold}
+        description={describe("guard.setup_hold_changes_description")}
+        disabled={disabled}
+        icon={<ClockIcon />}
+        label={t("guard.setup_hold_changes")}
+        on_change={(on) =>
+          on_change(
+            toggle_guard_switch(selection, GUARD_SWITCH.hold_changes, on),
+          )
         }
-        active={hold}
-        label={t("guard.setup_hold_scopes_title")}
-        test_id="guard_setup_hold_scopes"
-      >
-        {scope_rows.map((row) => (
-          <SettingToggleRow
-            key={row.scope}
-            checked={hold && (selection.hold_scopes & row.scope) !== 0}
-            description={describe(row.description)}
-            disabled={disabled || !hold}
-            icon={row.icon}
-            label={t(row.label)}
-            size="md"
-            on_change={(on) =>
-              on_change(toggle_guard_scope(selection, row.scope, on))
-            }
-          />
-        ))}
-      </GuardSubOptions>
+      />
       <SettingToggleRow
         checked={has(GUARD_SWITCH.recovery_wait)}
         description={describe("guard.setup_recovery_wait_description")}
@@ -355,7 +304,9 @@ function WizardSteps({ step }: { step: number }) {
             key={index}
             className={cn(
               "h-1.5 flex-1 rounded-full transition-colors",
-              index < step ? "bg-brand" : "bg-[color-mix(in_srgb,var(--text-muted)_26%,transparent)]",
+              index < step
+                ? "bg-brand"
+                : "bg-[color-mix(in_srgb,var(--text-muted)_26%,transparent)]",
             )}
           />
         ))}
@@ -505,7 +456,7 @@ export function GuardSetupWizard({
                 {t("guard.intro_note")}
               </p>
               <Button
-                className="mt-3 h-[52px] w-full rounded-[14px] text-base"
+                className="mt-3 h-[52px] w-full rounded-xl text-base"
                 data-testid="guard_setup_start"
                 variant="depth"
                 onClick={() => set_step("choose")}
@@ -513,7 +464,7 @@ export function GuardSetupWizard({
                 {t("guard.intro_start")}
               </Button>
               <Button
-                className="mt-2.5 h-[52px] w-full rounded-[14px] text-base"
+                className="mt-2.5 h-[52px] w-full rounded-xl text-base"
                 variant="ghost"
                 onClick={on_close}
               >

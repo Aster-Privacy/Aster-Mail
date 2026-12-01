@@ -74,7 +74,7 @@ export const AttachmentChip = memo(function AttachmentChip({
 
   return (
     <span
-      className="inline-flex h-5 min-w-0 max-w-[168px] flex-shrink items-center gap-1 rounded-[6px] border border-edge-secondary px-1.5 text-[11px] leading-none select-none"
+      className="inline-flex h-5 min-w-0 max-w-[168px] flex-shrink items-center gap-1 rounded-[var(--aster-radius-chip)] border border-edge-secondary px-1.5 text-[11px] leading-none select-none"
       data-kind={kind}
       data-testid="attachment-chip"
       title={filename}
@@ -106,7 +106,7 @@ export function AttachmentChipOverflow({
 
   return (
     <span
-      className="inline-flex h-5 flex-shrink-0 items-center rounded-[6px] border border-edge-secondary px-1.5 text-[11px] font-medium leading-none tabular-nums text-txt-muted select-none"
+      className="inline-flex h-5 flex-shrink-0 items-center rounded-[var(--aster-radius-chip)] border border-edge-secondary px-1.5 text-[11px] font-medium leading-none tabular-nums text-txt-muted select-none"
       data-testid="attachment-chip-overflow"
       title={label}
     >

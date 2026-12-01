@@ -73,6 +73,7 @@ import {
   sanitize_sidebar_section_order,
 } from "@/lib/sidebar_layout";
 import { locale_date_format, locale_time_format } from "@/utils/date_format";
+import { sanitize_kept_senders } from "@/utils/kept_unsubscribe_senders";
 import {
   is_week_start_preference,
   type WeekStartPreference,
@@ -291,12 +292,15 @@ export interface UserPreferences {
   thread_count_position: "left" | "right";
   compose_window_mode: "default" | "fullscreen" | "minimized";
   reactions_enabled: boolean;
+  show_reply_buttons: boolean;
+  show_inbox_footer: boolean;
   purge_locked_folder_on_delete: boolean;
   family_setup_wizard_dismissed: boolean;
   translate_incoming: "off" | "ask" | "always";
   translate_languages: string[];
   translate_never_languages: string[];
   muted_folder_tokens: string[];
+  kept_unsubscribe_senders: string[];
   muted_notification_categories: string[];
   inbox_page_size: number;
   iconic_sounds_enabled: boolean;
@@ -814,7 +818,10 @@ export function get_cached_preferences(): UserPreferences | null {
 
 const SIDEBAR_CACHE_KEY = "aster_sidebar_state";
 
-export function get_cached_sidebar_state(key: string): boolean {
+export function get_cached_sidebar_state(
+  key: string,
+  fallback = false,
+): boolean {
   try {
     const cached = localStorage.getItem(SIDEBAR_CACHE_KEY);
 
@@ -827,7 +834,7 @@ export function get_cached_sidebar_state(key: string): boolean {
     ignore_error("services/api/preferences:get_cached_sidebar_state", caught);
   }
 
-  return false;
+  return fallback;
 }
 
 export function cache_sidebar_state(key: string, value: boolean): void {
@@ -988,7 +995,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   sidebar_more_collapsed: false,
   sidebar_folders_collapsed: false,
   sidebar_labels_collapsed: false,
-  sidebar_aliases_collapsed: false,
+  sidebar_aliases_collapsed: true,
   sidebar_folders_show_all: false,
   sidebar_labels_show_all: false,
   sidebar_aliases_show_all: false,
@@ -1026,15 +1033,18 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   show_side_panel: true,
   strip_exif_on_compose: true,
   send_error_reports: true,
-  thread_count_position: "left",
+  thread_count_position: "right",
   compose_window_mode: "default",
   reactions_enabled: true,
+  show_reply_buttons: true,
+  show_inbox_footer: true,
   purge_locked_folder_on_delete: false,
   family_setup_wizard_dismissed: false,
   translate_incoming: "off",
   translate_languages: [],
   translate_never_languages: [],
   muted_folder_tokens: [],
+  kept_unsubscribe_senders: [],
   muted_notification_categories: [],
   inbox_page_size: DEFAULT_INBOX_PAGE_SIZE,
   iconic_sounds_enabled: false,
@@ -1233,6 +1243,9 @@ export function build_merged_preferences(
   )
     ? merged.translate_never_languages.filter((c) => typeof c === "string")
     : [];
+  merged.kept_unsubscribe_senders = sanitize_kept_senders(
+    merged.kept_unsubscribe_senders,
+  );
   merged.muted_folder_tokens = Array.isArray(merged.muted_folder_tokens)
     ? merged.muted_folder_tokens.filter((c) => typeof c === "string")
     : [];
