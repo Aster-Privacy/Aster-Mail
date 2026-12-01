@@ -271,7 +271,7 @@ self.addEventListener("push", (event: PushEvent) => {
         !is_test &&
         data.type !== "reaction" &&
         (await push_has_muted_categories());
-      const options: NotificationOptions = {
+      const options: NotificationOptions & { renotify: boolean } = {
         body: await push_notification_body(data.type === "reaction"),
         icon: "/pwa-192x192.png",
         badge: "/favicon-32x32.png",
