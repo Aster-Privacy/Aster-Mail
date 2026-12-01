@@ -232,8 +232,8 @@ mod tests {
     #[test]
     fn parses_only_absolute_paths() {
         let absolute = absolute_example();
-        let text = absolute.to_str().unwrap();
-        assert_eq!(parse_saved(text), Some(absolute.clone()));
+        let text = absolute.to_str().unwrap().to_string();
+        assert_eq!(parse_saved(&text), Some(absolute.clone()));
         assert_eq!(parse_saved(&format!("{text}\r\n")), Some(absolute));
         assert_eq!(parse_saved(""), None);
         assert_eq!(parse_saved("\n"), None);
