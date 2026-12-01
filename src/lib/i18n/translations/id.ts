@@ -25,40 +25,52 @@ const with_id_keywords = (english: string, indonesian: string): string =>
   `${english}, ${indonesian}`;
 
 const common_id_additional = {
-  image_processing_failed: "Gambar ini tidak dapat diproses. Coba gunakan file lain.",
-  valid_image_error: "File ini bukan gambar yang didukung. Gunakan file JPEG, PNG, atau WebP.",
-  image_size_error: "Ukuran gambar ini melebihi batas 5 MB. Gunakan gambar yang lebih kecil atau sudah dikompresi.",
+  image_processing_failed:
+    "Gambar ini tidak dapat diproses. Coba gunakan file lain.",
+  valid_image_error:
+    "File ini bukan gambar yang didukung. Gunakan file JPEG, PNG, atau WebP.",
+  image_size_error:
+    "Ukuran gambar ini melebihi batas 5 MB. Gunakan gambar yang lebih kecil atau sudah dikompresi.",
   alias_avatar_updated: "Avatar alias diperbarui",
   alias_avatar_removed: "Avatar alias dihapus",
-  failed_update_alias_avatar: "Avatar alias tidak berhasil diperbarui. Coba lagi.",
+  failed_update_alias_avatar:
+    "Avatar alias tidak berhasil diperbarui. Coba lagi.",
   alias_display_name_updated: "Nama tampilan diperbarui",
-  failed_update_alias_display_name: "Nama tampilan tidak berhasil diperbarui. Coba lagi.",
-  display_name_too_long: "Nama tampilan ini melebihi batas panjang. Gunakan nama yang lebih singkat.",
+  failed_update_alias_display_name:
+    "Nama tampilan tidak berhasil diperbarui. Coba lagi.",
+  display_name_too_long:
+    "Nama tampilan ini melebihi batas panjang. Gunakan nama yang lebih singkat.",
   add_display_name_placeholder: "Tambahkan nama tampilan",
   edit_display_name: "Edit nama tampilan",
   alias_note_updated: "Catatan diperbarui",
   alias_websites_updated: "Situs web diperbarui",
   failed_update_alias_websites: "Situs web tidak berhasil disimpan. Coba lagi.",
-  alias_website_invalid: "Alamat situs web tersebut tampaknya tidak valid. Coba format seperti example.com.",
-  alias_websites_limit_reached: "Anda dapat menyimpan maksimal 10 situs web untuk setiap alias.",
+  alias_website_invalid:
+    "Alamat situs web tersebut tampaknya tidak valid. Coba format seperti example.com.",
+  alias_websites_limit_reached:
+    "Anda dapat menyimpan maksimal 10 situs web untuk setiap alias.",
   add_alias_website: "Tambahkan situs web",
   add_alias_website_placeholder: "Tambahkan situs web tempat Anda mendaftar",
   alias_add_details: "Tambahkan detail",
   alias_websites_count: "{{count}} situs web",
   remove_alias_website: "Hapus situs web",
   failed_update_alias_note: "Catatan Anda tidak tersimpan. Coba lagi.",
-  alias_note_too_long: "Catatan ini melebihi batas panjang. Gunakan catatan yang lebih singkat.",
+  alias_note_too_long:
+    "Catatan ini melebihi batas panjang. Gunakan catatan yang lebih singkat.",
   add_alias_note_placeholder: "Tambahkan catatan",
   edit_alias_note: "Edit catatan alias",
   toggle_alias: "Aktifkan atau nonaktifkan alias ini",
   change_alias_avatar: "Ubah foto profil",
   remove_alias_avatar: "Hapus foto profil",
-  alias_avatars_locked: "Avatar khusus tersedia pada paket berbayar. Upgrade untuk mengaktifkannya.",
-  recovery_conflict: "Alamat tersebut sudah digunakan sebagai email pemulihan untuk 20 akun Aster, yaitu batas maksimum. Gunakan alamat lain.",
+  alias_avatars_locked:
+    "Avatar khusus tersedia pada paket berbayar. Upgrade untuk mengaktifkannya.",
+  recovery_conflict:
+    "Alamat tersebut sudah digunakan sebagai email pemulihan untuk 20 akun Aster, yaitu batas maksimum. Gunakan alamat lain.",
   copied_to_clipboard: "Disalin ke papan klip",
   address_copied_to_clipboard: "Alamat disalin ke papan klip",
   offline: "Offline",
-  offline_features_limited: "Anda sedang offline. Beberapa fitur tidak akan berfungsi sampai koneksi tersambung kembali.",
+  offline_features_limited:
+    "Anda sedang offline. Beberapa fitur tidak akan berfungsi sampai koneksi tersambung kembali.",
   back_online: "Kembali online",
   dont_ask_again: "Jangan tanyakan lagi",
   not_now: "Nanti saja",
@@ -83,7 +95,8 @@ const common_id_additional = {
   lock: "Kunci",
   folder_password_settings: "Pengaturan kata sandi",
   lock_all_folders: "Kunci semua folder yang dilindungi",
-  lock_all_folders_description: "Mengunci semua folder terlindungi yang sedang terbuka",
+  lock_all_folders_description:
+    "Mengunci semua folder terlindungi yang sedang terbuka",
   folder_locked_notice: "Folder dikunci",
   folders_locked_notice: "Folder yang dilindungi dikunci",
   change_color: "Ubah warna",
@@ -97,9 +110,12 @@ const common_id_additional = {
   unlock_folder: "Buka kunci folder",
   lock_folder: "Kunci folder",
   extra_protection_layer: "Lapisan perlindungan tambahan",
-  lock_folder_description: "Data Anda sudah dienkripsi. Mengunci folder ini menambahkan lapisan enkripsi tambahan sehingga Anda perlu melakukan autentikasi ekstra untuk membukanya.",
-  unlock_folder_description: "Folder ini akan dibuka kuncinya dan lapisan perlindungan tambahan akan dihapus. Data Anda akan tetap dienkripsi dengan enkripsi standar.",
-  lock_extra_security: "Penguncian menambahkan keamanan ekstra di atas enkripsi yang sudah ada. Anda dapat membuka kuncinya kapan saja.",
+  lock_folder_description:
+    "Data Anda sudah dienkripsi. Mengunci folder ini menambahkan lapisan enkripsi tambahan sehingga Anda perlu melakukan autentikasi ekstra untuk membukanya.",
+  unlock_folder_description:
+    "Folder ini akan dibuka kuncinya dan lapisan perlindungan tambahan akan dihapus. Data Anda akan tetap dienkripsi dengan enkripsi standar.",
+  lock_extra_security:
+    "Penguncian menambahkan keamanan ekstra di atas enkripsi yang sudah ada. Anda dapat membuka kuncinya kapan saja.",
   rename_folder: "Ubah nama folder",
   rename_folder_description: "Masukkan nama baru untuk folder ini",
   folder_name: "Nama folder",
@@ -115,14 +131,16 @@ const common_id_additional = {
   parent_label: "Label induk",
   no_parent_label: "Level teratas (tanpa induk)",
   failed_to_move_label: "Label ini tidak berhasil dipindahkan. Coba lagi.",
-  label_delete_keeps_sublabels: "Sublabel tidak dihapus. Sublabel akan dipindahkan satu tingkat ke atas.",
+  label_delete_keeps_sublabels:
+    "Sublabel tidak dihapus. Sublabel akan dipindahkan satu tingkat ke atas.",
   move_up: "Pindahkan ke atas",
   hide_from_sidebar: "Sembunyikan dari bilah samping",
   show_in_sidebar: "Tampilkan di bilah samping",
   hidden_from_sidebar: "Disembunyikan dari bilah samping",
   alias_hidden_from_sidebar_toast: "Alias disembunyikan dari bilah samping",
   alias_shown_in_sidebar_toast: "Alias ditampilkan di bilah samping",
-  aliases_all_hidden_from_sidebar: "Semua alias Anda disembunyikan dari bilah samping.",
+  aliases_all_hidden_from_sidebar:
+    "Semua alias Anda disembunyikan dari bilah samping.",
   labels_sorted_a_to_z: "Label diurutkan dari A ke Z",
   move_down: "Pindahkan ke bawah",
   sort_a_to_z: "Urutkan A–Z",
@@ -130,20 +148,28 @@ const common_id_additional = {
   move_to: "Pindahkan ke",
   change_folder_color: "Ubah warna folder",
   select_a_color: "Pilih warna",
-  delete_folder_warning: "Folder ini akan dihapus dan tindakan ini tidak dapat dibatalkan. Email di dalamnya tetap ada di akun Anda, tetapi tidak lagi tersimpan dalam folder ini.",
+  delete_folder_warning:
+    "Folder ini akan dihapus dan tindakan ini tidak dapat dibatalkan. Email di dalamnya tetap ada di akun Anda, tetapi tidak lagi tersimpan dalam folder ini.",
   delete_folder_subfolders: " Subfolder akan dipindahkan ke tingkat teratas.",
   delete_folder_confirm: "Anda yakin ingin menghapus folder ini",
   collapse_all: "Ciutkan semua",
   expand_all: "Perluas semua",
   unsubscribed_successfully: "Berhasil berhenti berlangganan",
-  unsubscribe_error_manual: "Kami tidak dapat membatalkan langganan untuk Anda. Untuk berhenti berlangganan melalui situs pengirim, pilih Buka tautan.",
-  one_click_unsubscribe_available: "Tersedia opsi berhenti berlangganan sekali klik",
-  email_unsubscribe_available: "Tersedia opsi berhenti berlangganan melalui email",
+  unsubscribe_error_manual:
+    "Kami tidak dapat membatalkan langganan untuk Anda. Untuk berhenti berlangganan melalui situs pengirim, pilih Buka tautan.",
+  one_click_unsubscribe_available:
+    "Tersedia opsi berhenti berlangganan sekali klik",
+  email_unsubscribe_available:
+    "Tersedia opsi berhenti berlangganan melalui email",
   unsubscribe_link_available: "Tersedia tautan berhenti berlangganan",
-  folder_name_too_long: "Nama folder dibatasi hingga {{max}} karakter. Gunakan nama yang lebih singkat.",
-  folder_already_exists: "Anda sudah memiliki folder dengan nama ini. Pilih nama lain.",
-  label_name_too_long: "Nama label dibatasi hingga {{max}} karakter. Gunakan nama yang lebih singkat.",
-  label_already_exists: "Anda sudah memiliki label dengan nama ini. Pilih nama lain.",
+  folder_name_too_long:
+    "Nama folder dibatasi hingga {{max}} karakter. Gunakan nama yang lebih singkat.",
+  folder_already_exists:
+    "Anda sudah memiliki folder dengan nama ini. Pilih nama lain.",
+  label_name_too_long:
+    "Nama label dibatasi hingga {{max}} karakter. Gunakan nama yang lebih singkat.",
+  label_already_exists:
+    "Anda sudah memiliki label dengan nama ini. Pilih nama lain.",
   saved_at_time: "Disimpan pada {{ time }}",
   saved_on_date: "Disimpan {{ date }}",
   now: "Sekarang",
@@ -155,7 +181,8 @@ const common_id_additional = {
   exit_fullscreen: "Keluar dari layar penuh",
   delete_draft: "Hapus draf",
   remove_formatting: "Hapus pemformatan",
-  remove_formatting_warning: "Beralih ke teks biasa akan menghapus semua pemformatan dari draf ini dan tidak dapat dipulihkan. Draf Anda yang lain tidak akan terpengaruh.",
+  remove_formatting_warning:
+    "Beralih ke teks biasa akan menghapus semua pemformatan dari draf ini dan tidak dapat dipulihkan. Draf Anda yang lain tidak akan terpengaruh.",
   seconds: "detik",
   password_protected: "Dilindungi kata sandi",
   open_menu: "Buka menu",
@@ -166,7 +193,8 @@ const common_id_additional = {
   skip_to_content: "Lewati ke konten utama",
   main_navigation: "Navigasi utama",
   enable_shortcuts: "Aktifkan pintasan",
-  shortcuts_disabled_message: "Pintasan keyboard dinonaktifkan. Untuk menggunakannya, aktifkan di Pengaturan > Aksesibilitas.",
+  shortcuts_disabled_message:
+    "Pintasan keyboard dinonaktifkan. Untuk menggunakannya, aktifkan di Pengaturan > Aksesibilitas.",
   navigation: "Navigasi",
   actions: "Tindakan",
   global: "Global",
@@ -252,13 +280,16 @@ const common_id_additional = {
   processing: "Memproses...",
   action_cannot_be_undone: "Tindakan ini tidak dapat dibatalkan.",
   discard: "Buang",
-  discard_new_contact_message: "Kontak yang mulai Anda buat belum disimpan. Jika sekarang Anda membuka kontak lain, kontak ini akan hilang.",
+  discard_new_contact_message:
+    "Kontak yang mulai Anda buat belum disimpan. Jika sekarang Anda membuka kontak lain, kontak ini akan hilang.",
   discard_changes_title: "Buang perubahan?",
-  discard_changes_message: "Perubahan Anda belum disimpan. Jika Anda menutup sekarang, perubahan tersebut akan hilang.",
+  discard_changes_message:
+    "Perubahan Anda belum disimpan. Jika Anda menutup sekarang, perubahan tersebut akan hilang.",
   select_placeholder: "Pilih...",
   processing_count: "Memproses {{completed}} dari {{total}}...",
   scanning_mailbox: "Memindai kotak surat...",
-  marking_as_read_count: "Menandai {{completed}} dari {{total}} sebagai telah dibaca...",
+  marking_as_read_count:
+    "Menandai {{completed}} dari {{total}} sebagai telah dibaca...",
   add_to_contacts: "Tambahkan ke kontak",
   work: "Kantor",
   personal: "Pribadi",
@@ -365,8 +396,10 @@ const common_id_additional = {
   postal_code_placeholder: "10110",
   country_placeholder: "Indonesia",
   website_placeholder: "https://example.com",
-  delete_contact_confirmation: "Hapus {{name}}? Tindakan ini tidak dapat dibatalkan.",
-  delete_contacts_confirmation: "Hapus {{count}} kontak? Tindakan ini tidak dapat dibatalkan.",
+  delete_contact_confirmation:
+    "Hapus {{name}}? Tindakan ini tidak dapat dibatalkan.",
+  delete_contacts_confirmation:
+    "Hapus {{count}} kontak? Tindakan ini tidak dapat dibatalkan.",
   add_new_field_type: "Tambahkan jenis bidang baru",
   field_name_placeholder: "Nama bidang...",
   skip: "Lewati",
@@ -379,12 +412,15 @@ const common_id_additional = {
   go_back: "Kembali",
   continue_anyway: "Tetap lanjutkan",
   set_as_default: "Jadikan default",
-  billing_alert_body: "Pembayaran Anda tidak berhasil diproses. Akses Anda akan segera dibatasi.",
-  billing_alert_body_days: "Pembayaran Anda tidak berhasil diproses. Akses Anda akan dibatasi dalam {{days}} hari.",
+  billing_alert_body:
+    "Pembayaran Anda tidak berhasil diproses. Akses Anda akan segera dibatasi.",
+  billing_alert_body_days:
+    "Pembayaran Anda tidak berhasil diproses. Akses Anda akan dibatasi dalam {{days}} hari.",
   billing_alert_action: "Bayar",
   dismiss: "Tutup",
   web_sandbox_off_title: "Konten web berjalan tanpa sandbox sistem",
-  web_sandbox_off_body: "Di komputer ini, Aster Mail tidak dapat menjalankan sandbox bubblewrap, sehingga konten web berjalan tanpa sandbox tersebut. Untuk mengaktifkannya kembali, instal paket bubblewrap dan izinkan namespace pengguna tanpa hak istimewa, lalu mulai ulang Aster Mail.",
+  web_sandbox_off_body:
+    "Di komputer ini, Aster Mail tidak dapat menjalankan sandbox bubblewrap, sehingga konten web berjalan tanpa sandbox tersebut. Untuk mengaktifkannya kembali, instal paket bubblewrap dan izinkan namespace pengguna tanpa hak istimewa, lalu mulai ulang Aster Mail.",
   load_content: "Muat",
   open_link: "Buka tautan",
   zoom_in: "Perbesar",
@@ -495,24 +531,31 @@ const common_id_additional = {
   commands_count_one: "{{count}} perintah",
   no_commands_found: "Tidak ada perintah yang ditemukan",
   type_command_or_search: "Ketik perintah atau lakukan pencarian...",
-  failed_to_load_emails: "Kotak masuk Anda tidak dapat dimuat. Tarik untuk menyegarkan atau coba lagi. Email Anda di server tetap aman.",
+  failed_to_load_emails:
+    "Kotak masuk Anda tidak dapat dimuat. Tarik untuk menyegarkan atau coba lagi. Email Anda di server tetap aman.",
   no_emails_match_criteria: "Tidak ada email yang sesuai dengan kriteria ini",
-  failed_to_update_emails: "Perubahan ini tidak tersimpan. Coba lagi. Emailnya sendiri tidak berubah.",
-  failed_to_archive_emails: "Pengarsipan belum selesai. Coba lagi. Email masih ada di kotak masuk.",
-  failed_to_unarchive_emails: "Pemindahan ke kotak masuk belum selesai. Coba lagi. Email masih diarsipkan.",
+  failed_to_update_emails:
+    "Perubahan ini tidak tersimpan. Coba lagi. Emailnya sendiri tidak berubah.",
+  failed_to_archive_emails:
+    "Pengarsipan belum selesai. Coba lagi. Email masih ada di kotak masuk.",
+  failed_to_unarchive_emails:
+    "Pemindahan ke kotak masuk belum selesai. Coba lagi. Email masih diarsipkan.",
   keyboard_shortcut_label: "Pintasan keyboard: {shortcut}",
   something_went_wrong_try_again: "Terjadi kesalahan. Coba lagi sebentar lagi.",
   something_went_wrong: "Terjadi kesalahan.",
-  unexpected_error_refresh: "Terjadi kesalahan. Segarkan halaman untuk melanjutkan.",
+  unexpected_error_refresh:
+    "Terjadi kesalahan. Segarkan halaman untuk melanjutkan.",
   unsupported_browser: "Browser tidak didukung.",
   unsupported_browser_detail: "Coba gunakan browser lain.",
   try_again: "Coba lagi",
   view_status: "Lihat status",
   error_details: "Detail kesalahan",
   unable_to_display_email: "Email ini tidak dapat ditampilkan saat ini.",
-  email_render_error: "Email ini tidak dapat ditampilkan di perangkat ini. Coba buka lagi atau lihat sumber mentahnya. Kotak masuk Anda tidak terpengaruh.",
+  email_render_error:
+    "Email ini tidak dapat ditampilkan di perangkat ini. Coba buka lagi atau lihat sumber mentahnya. Kotak masuk Anda tidak terpengaruh.",
   unable_to_load_composer: "Jendela penulisan email tidak dapat dimuat.",
-  composer_load_error: "Jendela penulisan email tidak dapat dimuat. Tutup jendela ini dan buka kembali. Draf Anda sudah disimpan.",
+  composer_load_error:
+    "Jendela penulisan email tidak dapat dimuat. Tutup jendela ini dan buka kembali. Draf Anda sudah disimpan.",
   enter_field_value: "Masukkan {{field}}...",
   no_matching_labels: "Tidak ada label yang cocok",
   and: "dan",
@@ -532,43 +575,61 @@ const common_id_additional = {
   host_name: "Nama host",
   dns_required: "Wajib",
   dns_recommended: "Disarankan",
-  dns_caveat_mx_replaces_existing: "Ini akan menggantikan semua data MX yang sudah ada. Hapus data MX dari penyedia email lama Anda, atau email baru tidak akan sampai ke Aster.",
-  dns_caveat_spf_single_record_other_senders: "Publikasikan hanya satu data SPF. Jika layanan lain juga mengirim email menggunakan domain ini, gabungkan istilah include: mereka ke dalam satu data ini.",
-  dns_caveat_dmarc_add_after_spf_dkim: "Tambahkan ini terakhir, setelah SPF dan DKIM sama-sama terverifikasi. Jika diterbitkan terlalu awal, email Anda sendiri dapat masuk ke spam.",
-  dns_caveat_dkim_long_value: "Nilai ini lebih panjang dari 255 karakter. Beberapa penyedia DNS, seperti Shopify, tidak menerima nilai sepanjang ini. Jika ditolak, gunakan kunci yang lebih pendek.",
+  dns_caveat_mx_replaces_existing:
+    "Ini akan menggantikan semua data MX yang sudah ada. Hapus data MX dari penyedia email lama Anda, atau email baru tidak akan sampai ke Aster.",
+  dns_caveat_spf_single_record_other_senders:
+    "Publikasikan hanya satu data SPF. Jika layanan lain juga mengirim email menggunakan domain ini, gabungkan istilah include: mereka ke dalam satu data ini.",
+  dns_caveat_dmarc_add_after_spf_dkim:
+    "Tambahkan ini terakhir, setelah SPF dan DKIM sama-sama terverifikasi. Jika diterbitkan terlalu awal, email Anda sendiri dapat masuk ke spam.",
+  dns_caveat_dkim_long_value:
+    "Nilai ini lebih panjang dari 255 karakter. Beberapa penyedia DNS, seperti Shopify, tidak menerima nilai sepanjang ini. Jika ditolak, gunakan kunci yang lebih pendek.",
   dkim_short_key_button: "Gunakan kunci yang lebih pendek",
-  dkim_short_key_confirm: "Aster akan mengganti kunci DKIM domain ini dengan kunci 1024-bit yang muat dalam 255 karakter. Nama dan nilai data DNS akan berubah, jadi tambahkan data baru di penyedia DNS Anda dan hapus data lama.",
+  dkim_short_key_confirm:
+    "Aster akan mengganti kunci DKIM domain ini dengan kunci 1024-bit yang muat dalam 255 karakter. Nama dan nilai data DNS akan berubah, jadi tambahkan data baru di penyedia DNS Anda dan hapus data lama.",
   dkim_short_key_confirm_button: "Ganti kunci",
   dkim_short_key_working: "Mengganti kunci",
-  dkim_short_key_done: "Kunci DKIM baru dibuat. Tambahkan data baru di penyedia DNS Anda.",
-  dkim_short_key_done_auto: "Kunci DKIM baru dibuat dan dipublikasikan ke DNS Anda.",
+  dkim_short_key_done:
+    "Kunci DKIM baru dibuat. Tambahkan data baru di penyedia DNS Anda.",
+  dkim_short_key_done_auto:
+    "Kunci DKIM baru dibuat dan dipublikasikan ke DNS Anda.",
   dkim_short_key_wait: "Tunggu beberapa detik, lalu coba lagi.",
   dns_host_leave_blank: "Biarkan kosong",
-  dns_host_provider_hint: "{{provider}} menggunakan format ini untuk kolom host. Salin persis seperti yang ditampilkan.",
-  dns_host_zone_hint: "Nama host ini bersifat relatif terhadap {{zone}}, yaitu domain tempat Anda mengelola data DNS.",
+  dns_host_provider_hint:
+    "{{provider}} menggunakan format ini untuk kolom host. Salin persis seperti yang ditampilkan.",
+  dns_host_zone_hint:
+    "Nama host ini bersifat relatif terhadap {{zone}}, yaitu domain tempat Anda mengelola data DNS.",
   dns_full_record_name: "Nama data lengkap",
-  dns_propagation_note: "Perubahan DNS dapat memerlukan waktu hingga 48 jam untuk tersebar.",
+  dns_propagation_note:
+    "Perubahan DNS dapat memerlukan waktu hingga 48 jam untuk tersebar.",
   post: "Posting",
   link_copied: "Tautan disalin ke papan klip",
   invite_sent: "Undangan terkirim",
   email_sent: "Email terkirim.",
   undo_send_already_sent: "Gagal membatalkan pengiriman. Email sudah terkirim.",
   undo_send_failed: "Gagal membatalkan pengiriman. Coba lagi.",
-  undo_send_failed_offline: "Gagal membatalkan pengiriman. Periksa koneksi Anda.",
-  undo_send_too_late: "Pesan ini sudah dikirim dan tidak dapat ditarik kembali.",
+  undo_send_failed_offline:
+    "Gagal membatalkan pengiriman. Periksa koneksi Anda.",
+  undo_send_too_late:
+    "Pesan ini sudah dikirim dan tidak dapat ditarik kembali.",
   email_sent_successfully: "Email berhasil dikirim",
   scheduled_email_cancelled: "Pengiriman email terjadwal dibatalkan",
-  scheduled_cancel_failed: "Pengiriman email terjadwal ini tidak dibatalkan. Coba lagi.",
-  scheduled_cancel_partial: "Beberapa pengiriman email terjadwal tidak berhasil dibatalkan. Coba lagi.",
+  scheduled_cancel_failed:
+    "Pengiriman email terjadwal ini tidak dibatalkan. Coba lagi.",
+  scheduled_cancel_partial:
+    "Beberapa pengiriman email terjadwal tidak berhasil dibatalkan. Coba lagi.",
   email_snoozed: "Email ditunda",
   email_unsnoozed: "Penundaan email dibatalkan",
-  failed_to_snooze: "Email ini tidak berhasil ditunda. Coba lagi. Email masih ada di kotak masuk.",
-  failed_to_unsnooze: "Email ini tidak berhasil dikembalikan ke kotak masuk. Coba lagi.",
+  failed_to_snooze:
+    "Email ini tidak berhasil ditunda. Coba lagi. Email masih ada di kotak masuk.",
+  failed_to_unsnooze:
+    "Email ini tidak berhasil dikembalikan ke kotak masuk. Coba lagi.",
   conversation_moved_to_trash: "Percakapan dipindahkan ke Sampah",
   conversation_archived: "Percakapan diarsipkan",
   conversation_marked_as_spam: "Percakapan ditandai sebagai spam",
-  failed_to_mark_as_spam: "Email ini tidak berhasil dipindahkan ke spam. Coba lagi.",
-  failed_to_snooze_conversations: "Percakapan ini tidak berhasil ditunda. Coba lagi.",
+  failed_to_mark_as_spam:
+    "Email ini tidak berhasil dipindahkan ke spam. Coba lagi.",
+  failed_to_snooze_conversations:
+    "Percakapan ini tidak berhasil ditunda. Coba lagi.",
   marked_as_read_toast: "Ditandai telah dibaca",
   marked_as_unread_toast: "Ditandai belum dibaca",
   email_permanently_deleted: "Email dihapus secara permanen",
@@ -622,30 +683,42 @@ const common_id_additional = {
   number_type: "Angka",
   phone_type: "Telepon",
   email_type: "Email",
-  failed_to_fetch_contacts: "Kontak Anda tidak dapat dimuat. Coba lagi. Kontak yang tersimpan tetap aman.",
+  failed_to_fetch_contacts:
+    "Kontak Anda tidak dapat dimuat. Coba lagi. Kontak yang tersimpan tetap aman.",
   failed_to_delete_contact: "Kontak ini tidak berhasil dihapus. Coba lagi.",
   contact_deleted: "Kontak dihapus",
   contact_saved: "Kontak disimpan",
   contact_created: "Kontak dibuat",
   failed_to_create_contact: "Kontak ini tidak tersimpan. Coba lagi.",
-  failed_to_save_contact: "Perubahan pada kontak ini tidak tersimpan. Coba lagi. Versi sebelumnya masih tersedia.",
+  failed_to_save_contact:
+    "Perubahan pada kontak ini tidak tersimpan. Coba lagi. Versi sebelumnya masih tersedia.",
   failed_to_delete_contacts: "Kontak ini tidak berhasil dihapus. Coba lagi.",
-  failed_to_update_favorites: "Daftar favorit Anda tidak diperbarui. Coba lagi.",
+  failed_to_update_favorites:
+    "Daftar favorit Anda tidak diperbarui. Coba lagi.",
   failed_to_read_file: "File ini tidak dapat dibaca. Coba file lain.",
-  import_failed: "Impor belum selesai. Coba lagi. Data yang sudah ada tidak berubah.",
+  import_failed:
+    "Impor belum selesai. Coba lagi. Data yang sudah ada tidak berubah.",
   scan_failed: "Pemindaian belum selesai. Coba lagi.",
-  failed_to_load_custom_fields: "Bidang kustom ini tidak dapat dimuat. Coba lagi.",
+  failed_to_load_custom_fields:
+    "Bidang kustom ini tidak dapat dimuat. Coba lagi.",
   failed_to_create_field: "Bidang kustom ini tidak tersimpan. Coba lagi.",
   delete_custom_field_title: "Hapus bidang kustom?",
-  delete_custom_field_message: "Menghapus bidang ini juga akan menghapus nilainya dari semua kontak. Tindakan ini tidak dapat dibatalkan.",
-  failed_to_delete_field: "Bidang kustom ini tidak berhasil dihapus. Coba lagi.",
-  failed_to_save_value: "Perubahan Anda tidak tersimpan. Coba lagi. Nilai sebelumnya masih tersedia.",
+  delete_custom_field_message:
+    "Menghapus bidang ini juga akan menghapus nilainya dari semua kontak. Tindakan ini tidak dapat dibatalkan.",
+  failed_to_delete_field:
+    "Bidang kustom ini tidak berhasil dihapus. Coba lagi.",
+  failed_to_save_value:
+    "Perubahan Anda tidak tersimpan. Coba lagi. Nilai sebelumnya masih tersedia.",
   never_synced: "Belum pernah disinkronkan",
   last_sync_successful: "Sinkronisasi terakhir berhasil",
-  last_sync_failed: "Sinkronisasi terakhir belum selesai. Aster akan mencoba lagi secara otomatis.",
-  failed_to_forward: "Email terusan tidak terkirim. Coba lagi. Draf Anda sudah disimpan.",
-  failed_to_schedule: "Jadwal tidak tersimpan. Coba lagi. Draf Anda tetap aman.",
-  sync_failed: "Sinkronisasi belum selesai. Aster akan mencoba lagi secara otomatis. Email di kedua sisi tetap aman.",
+  last_sync_failed:
+    "Sinkronisasi terakhir belum selesai. Aster akan mencoba lagi secara otomatis.",
+  failed_to_forward:
+    "Email terusan tidak terkirim. Coba lagi. Draf Anda sudah disimpan.",
+  failed_to_schedule:
+    "Jadwal tidak tersimpan. Coba lagi. Draf Anda tetap aman.",
+  sync_failed:
+    "Sinkronisasi belum selesai. Aster akan mencoba lagi secara otomatis. Email di kedua sisi tetap aman.",
   clearing: "Mengosongkan...",
   clear: "Bersihkan",
   clear_all: "Bersihkan semua",
@@ -656,23 +729,35 @@ const common_id_additional = {
   moved_to_folder: "Dipindahkan ke {{folder}}",
   removed_label: "Label {{label}} dihapus",
   added_label: "Label {{label}} ditambahkan",
-  spam_emails_permanently_deleted: "{{count}} email spam dihapus secara permanen",
+  spam_emails_permanently_deleted:
+    "{{count}} email spam dihapus secara permanen",
   trash_emptied: "Sampah dikosongkan",
-  trash_empty_failed: "Sampah tidak dapat dikosongkan. Coba lagi sebentar lagi. Tidak ada yang dihapus.",
-  spam_empty_failed: "Folder Spam tidak dapat dikosongkan. Coba lagi sebentar lagi. Tidak ada yang dihapus.",
-  conversations_marked_as_spam_bulk: "{{count}} percakapan ditandai sebagai spam",
+  trash_empty_failed:
+    "Sampah tidak dapat dikosongkan. Coba lagi sebentar lagi. Tidak ada yang dihapus.",
+  spam_empty_failed:
+    "Folder Spam tidak dapat dikosongkan. Coba lagi sebentar lagi. Tidak ada yang dihapus.",
+  conversations_marked_as_spam_bulk:
+    "{{count}} percakapan ditandai sebagai spam",
   conversations_restored_bulk: "{{count}} percakapan dipulihkan",
-  failed_to_restore_conversations: "Percakapan ini tidak berhasil dipulihkan. Coba lagi.",
+  failed_to_restore_conversations:
+    "Percakapan ini tidak berhasil dipulihkan. Coba lagi.",
   conversations_snoozed_bulk: "{{count}} percakapan ditunda",
-  conversations_marked_as_read_bulk: "{{count}} percakapan ditandai telah dibaca",
-  conversations_marked_as_unread_bulk: "{{count}} percakapan ditandai belum dibaca",
+  conversations_marked_as_read_bulk:
+    "{{count}} percakapan ditandai telah dibaca",
+  conversations_marked_as_unread_bulk:
+    "{{count}} percakapan ditandai belum dibaca",
   conversations_starred_bulk: "{{count}} percakapan diberi bintang",
   conversations_unstarred_bulk: "{{count}} percakapan dihapus bintangnya",
-  conversations_moved_to_inbox_bulk: "{{count}} percakapan dipindahkan ke kotak masuk",
-  conversations_marked_as_not_spam_bulk: "{{count}} percakapan ditandai bukan spam",
-  bulk_action_partially_applied: "{{count}} dari {{total}} percakapan diperbarui. Sisanya tidak diubah.",
-  bulk_action_truncated: "Proses ini mencakup {{count}} pesan pertama. Jalankan lagi untuk memproses sisanya.",
-  bulk_action_continues_in_background: "Pesan yang tersisa masih diperbarui di latar belakang.",
+  conversations_moved_to_inbox_bulk:
+    "{{count}} percakapan dipindahkan ke kotak masuk",
+  conversations_marked_as_not_spam_bulk:
+    "{{count}} percakapan ditandai bukan spam",
+  bulk_action_partially_applied:
+    "{{count}} dari {{total}} percakapan diperbarui. Sisanya tidak diubah.",
+  bulk_action_truncated:
+    "Proses ini mencakup {{count}} pesan pertama. Jalankan lagi untuk memproses sisanya.",
+  bulk_action_continues_in_background:
+    "Pesan yang tersisa masih diperbarui di latar belakang.",
   select_none: "Tidak ada",
   select_read: "Telah dibaca",
   select_unread: "Belum dibaca",
@@ -685,19 +770,24 @@ const common_id_additional = {
   switch_to_advanced: "Beralih ke mode lanjutan",
   star_selected: "Beri bintang",
   all_short: "Semua",
-  conversations_removed_from_folder: "{{count}} percakapan dihapus dari {{folder}}",
-  conversations_moved_to_folder: "{{count}} percakapan dipindahkan ke {{folder}}",
+  conversations_removed_from_folder:
+    "{{count}} percakapan dihapus dari {{folder}}",
+  conversations_moved_to_folder:
+    "{{count}} percakapan dipindahkan ke {{folder}}",
   conversations_removed_label: "{{count}} percakapan: label {{label}} dihapus",
-  conversations_added_label: "{{count}} percakapan: label {{label}} ditambahkan",
+  conversations_added_label:
+    "{{count}} percakapan: label {{label}} ditambahkan",
   already_in_folder: "Sudah ada di {{folder}}",
-  cannot_move_from_view: "Anda tidak dapat memindahkan pesan dari tampilan ini.",
+  cannot_move_from_view:
+    "Anda tidak dapat memindahkan pesan dari tampilan ini.",
   already_has_label: "Sudah memiliki label {{label}}",
   contact_details: "Detail kontak",
   history: "Riwayat",
   all_mail: "Semua email",
   import_contacts: "Impor kontak",
   import_contacts_short: "Impor",
-  import_choose_file_desc: "Pilih file untuk mengimpor kontak. Format yang didukung: vCard (.vcf) dan CSV.",
+  import_choose_file_desc:
+    "Pilih file untuk mengimpor kontak. Format yang didukung: vCard (.vcf) dan CSV.",
   click_to_select_file: "Klik untuk memilih file",
   or_drag_and_drop: "atau seret dan lepas",
   map_csv_columns: "Petakan kolom CSV ke bidang kontak:",
@@ -727,25 +817,41 @@ const common_id_additional = {
   open_file: "Buka",
   show_in_folder: "Tampilkan di folder",
   show_in_finder: "Tampilkan di Finder",
-  download_open_failed: "File ini tidak dapat dibuka. Mungkin file sudah dipindahkan atau dihapus.",
-  download_reveal_failed: "File ini tidak dapat ditampilkan. Mungkin file sudah dipindahkan atau dihapus.",
-  attachment_locked: "Lampiran ini tidak dapat dibuka karena kunci enkripsinya tidak tersedia di perangkat ini.",
-  attachment_content_mismatch: "Lampiran ini tidak cocok dengan pesan yang menyertainya, jadi lampiran tidak dibuka.",
-  scheduled_no_attachments: "Email terjadwal belum dapat menyertakan lampiran. Kirim sekarang atau hapus file agar dapat menjadwalkannya.",
-  scheduled_connected_account: "Pengiriman terjadwal tidak tersedia untuk akun yang terhubung. Kirim pesan ini sekarang atau pilih alamat Aster.",
-  scheduled_no_expiry: "Email terjadwal belum dapat menggunakan masa kedaluwarsa. Kirim sekarang atau hapus masa kedaluwarsa agar dapat menjadwalkannya.",
-  scheduled_too_far_ahead: "Email hanya dapat dijadwalkan hingga 28 hari ke depan. Pilih waktu yang lebih awal.",
-  scheduled_requires_encryption: "Enkripsi wajib sedang aktif, dan email terjadwal ke alamat di luar Aster tidak dienkripsi ujung ke ujung. Kirim pesan ini sekarang atau nonaktifkan enkripsi wajib di Pengaturan.",
-  scheduled_no_pgp: "Email terjadwal ke alamat di luar Aster belum dapat menggunakan enkripsi PGP. Kirim pesan ini sekarang untuk mengenkripsinya.",
-  expiry_no_pgp: "Email yang memiliki masa kedaluwarsa dan dikirim ke alamat di luar Aster tidak dapat menggunakan enkripsi PGP. Untuk mengenkripsi pesan ini dengan PGP, hapus masa kedaluwarsanya.",
-  offline_password_protected_unavailable: "Anda tidak dapat mengantrekan email yang dilindungi kata sandi saat offline. Kirim pesan setelah koneksi tersambung kembali.",
-  offline_settings_unavailable: "Pengaturan Anda tidak dapat dimuat, jadi pesan tidak dikirim. Coba lagi setelah koneksi tersambung kembali.",
-  cannot_send_key_changed_offline: "Kunci enkripsi penerima berubah saat pesan ini menunggu untuk dikirim, sehingga pesan tidak dikirim.",
-  failed_to_merge_contacts: "Penggabungan belum selesai. Coba lagi. Kontak asli Anda tidak berubah.",
+  download_open_failed:
+    "File ini tidak dapat dibuka. Mungkin file sudah dipindahkan atau dihapus.",
+  download_reveal_failed:
+    "File ini tidak dapat ditampilkan. Mungkin file sudah dipindahkan atau dihapus.",
+  attachment_locked:
+    "Lampiran ini tidak dapat dibuka karena kunci enkripsinya tidak tersedia di perangkat ini.",
+  attachment_content_mismatch:
+    "Lampiran ini tidak cocok dengan pesan yang menyertainya, jadi lampiran tidak dibuka.",
+  scheduled_no_attachments:
+    "Email terjadwal belum dapat menyertakan lampiran. Kirim sekarang atau hapus file agar dapat menjadwalkannya.",
+  scheduled_connected_account:
+    "Pengiriman terjadwal tidak tersedia untuk akun yang terhubung. Kirim pesan ini sekarang atau pilih alamat Aster.",
+  scheduled_no_expiry:
+    "Email terjadwal belum dapat menggunakan masa kedaluwarsa. Kirim sekarang atau hapus masa kedaluwarsa agar dapat menjadwalkannya.",
+  scheduled_too_far_ahead:
+    "Email hanya dapat dijadwalkan hingga 28 hari ke depan. Pilih waktu yang lebih awal.",
+  scheduled_requires_encryption:
+    "Enkripsi wajib sedang aktif, dan email terjadwal ke alamat di luar Aster tidak dienkripsi ujung ke ujung. Kirim pesan ini sekarang atau nonaktifkan enkripsi wajib di Pengaturan.",
+  scheduled_no_pgp:
+    "Email terjadwal ke alamat di luar Aster belum dapat menggunakan enkripsi PGP. Kirim pesan ini sekarang untuk mengenkripsinya.",
+  expiry_no_pgp:
+    "Email yang memiliki masa kedaluwarsa dan dikirim ke alamat di luar Aster tidak dapat menggunakan enkripsi PGP. Untuk mengenkripsi pesan ini dengan PGP, hapus masa kedaluwarsanya.",
+  offline_password_protected_unavailable:
+    "Anda tidak dapat mengantrekan email yang dilindungi kata sandi saat offline. Kirim pesan setelah koneksi tersambung kembali.",
+  offline_settings_unavailable:
+    "Pengaturan Anda tidak dapat dimuat, jadi pesan tidak dikirim. Coba lagi setelah koneksi tersambung kembali.",
+  cannot_send_key_changed_offline:
+    "Kunci enkripsi penerima berubah saat pesan ini menunggu untuk dikirim, sehingga pesan tidak dikirim.",
+  failed_to_merge_contacts:
+    "Penggabungan belum selesai. Coba lagi. Kontak asli Anda tidak berubah.",
   enter_valid_emails: "Masukkan alamat email yang valid",
   enter_contact_details: "Masukkan detail kontak",
   select_valid_image: "Pilih gambar JPEG, PNG, WebP, atau GIF",
-  image_too_large: "Ukuran gambar ini melebihi batas 10 MB. Gunakan gambar yang lebih kecil atau sudah dikompresi.",
+  image_too_large:
+    "Ukuran gambar ini melebihi batas 10 MB. Gunakan gambar yang lebih kecil atau sudah dikompresi.",
   failed_to_upload_photo: "Foto ini tidak berhasil diunggah. Coba lagi.",
   contact_photo: "Foto kontak",
   failed_to_delete_account: "Akun Anda tidak dapat dihapus. Coba lagi.",
@@ -758,173 +864,265 @@ const common_id_additional = {
   emails_from_senders_archived: "{{count}} email dari {{senders}} diarsipkan",
   emails_from_senders_deleted: "{{count}} email dari {{senders}} dihapus",
   emails_added_to_folder: "{{count}} email ditambahkan ke {{folder}}",
-  failed_to_snooze_emails: "Email ini tidak berhasil ditunda. Coba lagi. Email masih ada di kotak masuk.",
+  failed_to_snooze_emails:
+    "Email ini tidak berhasil ditunda. Coba lagi. Email masih ada di kotak masuk.",
   failed_to_copy: "Tidak ada yang disalin. Coba lagi.",
   error_copied_to_clipboard: "Kesalahan disalin ke papan klip",
-  failed_to_update_contact: "Perubahan kontak Anda tidak tersimpan. Coba lagi. Versi sebelumnya masih tersedia.",
+  failed_to_update_contact:
+    "Perubahan kontak Anda tidak tersimpan. Coba lagi. Versi sebelumnya masih tersedia.",
   failed_to_block_sender: "Pengirim ini tidak dapat diblokir. Coba lagi.",
-  failed_to_rename_folder: "Folder ini tidak berhasil diubah namanya. Coba lagi. Folder dan email di dalamnya tidak berubah.",
+  failed_to_rename_folder:
+    "Folder ini tidak berhasil diubah namanya. Coba lagi. Folder dan email di dalamnya tidak berubah.",
   failed_to_change_folder_color: "Warna folder tidak diperbarui. Coba lagi.",
-  failed_to_delete_folder: "Folder ini tidak berhasil dihapus. Coba lagi. Email di dalamnya tetap aman.",
+  failed_to_delete_folder:
+    "Folder ini tidak berhasil dihapus. Coba lagi. Email di dalamnya tetap aman.",
   failed_to_move_folder: "Folder ini tidak berhasil dipindahkan. Coba lagi.",
-  failed_to_update_folder_encryption: "Pengaturan kunci folder tidak berubah. Coba lagi. Kondisi folder tetap seperti semula.",
+  failed_to_update_folder_encryption:
+    "Pengaturan kunci folder tidak berubah. Coba lagi. Kondisi folder tetap seperti semula.",
   failed_to_rename_label: "Label ini tidak berhasil diubah namanya. Coba lagi.",
   failed_to_change_label_color: "Warna label tidak diperbarui. Coba lagi.",
   failed_to_change_label_icon: "Ikon label tidak diperbarui. Coba lagi.",
-  failed_to_delete_label: "Label ini tidak berhasil dihapus. Coba lagi. Email Anda tidak terpengaruh.",
+  failed_to_delete_label:
+    "Label ini tidak berhasil dihapus. Coba lagi. Email Anda tidak terpengaruh.",
   failed_to_create_label: "Label ini tidak tersimpan. Coba lagi.",
   failed_to_create_folder_error: "Folder ini tidak tersimpan. Coba lagi.",
-  folder_plan_limit_reached: "Anda telah mencapai batas jumlah folder pada paket saat ini. Tingkatkan paket untuk membuat folder lainnya.",
+  folder_plan_limit_reached:
+    "Anda telah mencapai batas jumlah folder pada paket saat ini. Tingkatkan paket untuk membuat folder lainnya.",
   authenticate_to_send: "Lakukan autentikasi untuk mengirim email",
-  send_authentication_failed: "Autentikasi belum selesai, sehingga email ini tidak terkirim.",
-  failed_to_send_reply: "Balasan ini tidak terkirim. Coba lagi. Draf Anda sudah disimpan.",
+  send_authentication_failed:
+    "Autentikasi belum selesai, sehingga email ini tidak terkirim.",
+  failed_to_send_reply:
+    "Balasan ini tidak terkirim. Coba lagi. Draf Anda sudah disimpan.",
   failed_to_delete_draft: "Draf ini tidak berhasil dihapus. Coba lagi.",
-  failed_to_update_rule: "Aturan ini tidak tersimpan. Coba lagi. Versi sebelumnya masih aktif.",
-  failed_to_send_verification: "Email verifikasi tidak dapat dikirim. Coba lagi sebentar lagi.",
-  failed_to_load_email: "Email ini tidak dapat dimuat. Coba segarkan halaman. Email tetap aman di server.",
-  failed_to_decrypt_email: "Email ini tidak dapat dibuka di perangkat ini. Segarkan halaman. Jika masalah terus terjadi, keluar lalu masuk kembali.",
-  failed_to_disable_2fa: "Autentikasi dua faktor tidak dapat dinonaktifkan. Coba lagi. Akun Anda tetap terlindungi.",
+  failed_to_update_rule:
+    "Aturan ini tidak tersimpan. Coba lagi. Versi sebelumnya masih aktif.",
+  failed_to_send_verification:
+    "Email verifikasi tidak dapat dikirim. Coba lagi sebentar lagi.",
+  failed_to_load_email:
+    "Email ini tidak dapat dimuat. Coba segarkan halaman. Email tetap aman di server.",
+  failed_to_decrypt_email:
+    "Email ini tidak dapat dibuka di perangkat ini. Segarkan halaman. Jika masalah terus terjadi, keluar lalu masuk kembali.",
+  failed_to_disable_2fa:
+    "Autentikasi dua faktor tidak dapat dinonaktifkan. Coba lagi. Akun Anda tetap terlindungi.",
   removed_from_contacts: "Dihapus dari kontak",
   added_to_contacts: "Ditambahkan ke kontak",
   senders_emails_count: "{{senders}} ({{emails}})",
-  no_read_emails_to_archive: "Tidak ada email yang sudah dibaca untuk diarsipkan",
+  no_read_emails_to_archive:
+    "Tidak ada email yang sudah dibaca untuk diarsipkan",
   no_unread_emails: "Tidak ada email yang belum dibaca",
   email_copied: "Email disalin",
   message_id_copied: "ID pesan disalin",
   draft_deleted: "Draf dihapus secara permanen",
   no_recipients: "Tidak ada penerima",
   sync_complete: "Sinkronisasi selesai",
-  sync_timeout: "Sinkronisasi memerlukan waktu lebih lama dari perkiraan dan mungkin masih berlangsung.",
-  session_expired_login: "Sesi Anda telah berakhir. Masuk kembali untuk melanjutkan. Data dan draf Anda sudah disimpan di server.",
-  session_expired_refresh: "Sesi Anda telah berakhir. Segarkan halaman untuk masuk kembali. Data Anda aman.",
-  email_in_locked_folder: "Email ini berada di folder yang Anda kunci. Untuk membukanya, buka kunci folder tersebut.",
-  no_vault_available: "Kunci privat Anda belum dimuat di perangkat ini. Untuk membukanya, masuk kembali. Kunci Anda di server tidak berubah.",
-  offline_action_queued: "Anda sedang offline. Tindakan ini masuk antrean dan akan selesai setelah koneksi tersambung kembali.",
+  sync_timeout:
+    "Sinkronisasi memerlukan waktu lebih lama dari perkiraan dan mungkin masih berlangsung.",
+  session_expired_login:
+    "Sesi Anda telah berakhir. Masuk kembali untuk melanjutkan. Data dan draf Anda sudah disimpan di server.",
+  session_expired_refresh:
+    "Sesi Anda telah berakhir. Segarkan halaman untuk masuk kembali. Data Anda aman.",
+  email_in_locked_folder:
+    "Email ini berada di folder yang Anda kunci. Untuk membukanya, buka kunci folder tersebut.",
+  no_vault_available:
+    "Kunci privat Anda belum dimuat di perangkat ini. Untuk membukanya, masuk kembali. Kunci Anda di server tidak berubah.",
+  offline_action_queued:
+    "Anda sedang offline. Tindakan ini masuk antrean dan akan selesai setelah koneksi tersambung kembali.",
   failed_to_update: "Perubahan ini tidak tersimpan. Coba lagi.",
   search_failed_try_again: "Pencarian belum selesai. Coba lagi sebentar lagi.",
-  search_load_failed_try_again: "Email Anda tidak dapat dimuat untuk pencarian. Coba lagi. Email Anda tetap aman.",
+  search_load_failed_try_again:
+    "Email Anda tidak dapat dimuat untuk pencarian. Coba lagi. Email Anda tetap aman.",
   failed_to_fetch_tags: "Label Anda tidak dapat dimuat. Coba lagi.",
   failed_to_fetch_folders: "Folder Anda tidak dapat dimuat. Coba lagi.",
-  failed_to_unlock_folder: "Folder ini tidak dapat dibuka kuncinya. Periksa kata sandi dan coba lagi. Isi folder tetap aman.",
-  failed_to_set_folder_password: "Kata sandi folder tidak tersimpan. Coba lagi. Isi folder tidak berubah.",
-  failed_to_change_folder_password: "Kata sandi folder tidak berubah. Coba lagi. Kata sandi lama masih dapat digunakan.",
-  failed_to_remove_folder_password: "Kata sandi folder tidak dapat dihapus. Coba lagi. Folder tetap terkunci.",
+  failed_to_unlock_folder:
+    "Folder ini tidak dapat dibuka kuncinya. Periksa kata sandi dan coba lagi. Isi folder tetap aman.",
+  failed_to_set_folder_password:
+    "Kata sandi folder tidak tersimpan. Coba lagi. Isi folder tidak berubah.",
+  failed_to_change_folder_password:
+    "Kata sandi folder tidak berubah. Coba lagi. Kata sandi lama masih dapat digunakan.",
+  failed_to_remove_folder_password:
+    "Kata sandi folder tidak dapat dihapus. Coba lagi. Folder tetap terkunci.",
   incorrect_password: "Kata sandi salah. Coba lagi. Akun Anda tidak dikunci.",
-  folder_no_password_protection: "Folder ini saat ini tidak dilindungi kata sandi, jadi tidak ada yang perlu diubah.",
-  password_already_set: "Folder ini sudah memiliki kata sandi. Untuk memperbaruinya, gunakan Ubah kata sandi.",
-  folder_must_be_unlocked: "Untuk mengubah pengaturan ini, buka kunci folder terlebih dahulu.",
-  cannot_remove_vault_password: "Folder Vault selalu memerlukan kata sandinya sendiri, dan perlindungan ini tidak dapat dihapus.",
-  failed_to_load_snoozed_emails: "Email yang ditunda tidak dapat dimuat. Coba lagi. Email tersebut tetap aman di server.",
+  folder_no_password_protection:
+    "Folder ini saat ini tidak dilindungi kata sandi, jadi tidak ada yang perlu diubah.",
+  password_already_set:
+    "Folder ini sudah memiliki kata sandi. Untuk memperbaruinya, gunakan Ubah kata sandi.",
+  folder_must_be_unlocked:
+    "Untuk mengubah pengaturan ini, buka kunci folder terlebih dahulu.",
+  cannot_remove_vault_password:
+    "Folder Vault selalu memerlukan kata sandinya sendiri, dan perlindungan ini tidak dapat dihapus.",
+  failed_to_load_snoozed_emails:
+    "Email yang ditunda tidak dapat dimuat. Coba lagi. Email tersebut tetap aman di server.",
   unexpected_error: "Terjadi kesalahan. Coba lagi.",
-  failed_to_load_drafts: "Draf Anda tidak dapat dimuat. Coba lagi. Draf yang tersimpan tetap aman.",
-  failed_to_load_scheduled_emails: "Email terjadwal Anda tidak dapat dimuat. Coba lagi. Email tersebut tetap dijadwalkan untuk dikirim.",
-  value_too_long: "Nilai ini melebihi batas panjang. Gunakan nilai yang lebih singkat.",
-  please_enter_valid_domain: "Domain ini tidak valid. Masukkan domain seperti example.com.",
-  please_enter_valid_email: "Alamat email ini tidak valid. Masukkan alamat seperti nama@example.com.",
-  email_local_part_too_long: "Bagian alamat sebelum tanda @ terlalu panjang. Gunakan alamat yang lebih singkat.",
+  failed_to_load_drafts:
+    "Draf Anda tidak dapat dimuat. Coba lagi. Draf yang tersimpan tetap aman.",
+  failed_to_load_scheduled_emails:
+    "Email terjadwal Anda tidak dapat dimuat. Coba lagi. Email tersebut tetap dijadwalkan untuk dikirim.",
+  value_too_long:
+    "Nilai ini melebihi batas panjang. Gunakan nilai yang lebih singkat.",
+  please_enter_valid_domain:
+    "Domain ini tidak valid. Masukkan domain seperti example.com.",
+  please_enter_valid_email:
+    "Alamat email ini tidak valid. Masukkan alamat seperti nama@example.com.",
+  email_local_part_too_long:
+    "Bagian alamat sebelum tanda @ terlalu panjang. Gunakan alamat yang lebih singkat.",
   forwarding_rule_updated: "Aturan penerusan diperbarui",
   forwarding_rule_created: "Aturan penerusan dibuat",
   email_sent_via_external: "Email dikirim melalui akun eksternal.",
   encryption_keys_rotated: "Kunci enkripsi dirotasi",
-  failed_to_retrieve_key: "Kunci Anda saat ini tidak dapat diambil dari server. Coba lagi.",
+  failed_to_retrieve_key:
+    "Kunci Anda saat ini tidak dapat diambil dari server. Coba lagi.",
   sending: "Mengirim...",
   in_one_minute: "Dalam 1 menit",
   marketing: "Pemasaran",
   operation: "Operasi",
   folder_label: "Folder",
-  please_enter_valid_url: "Alamat web ini tidak valid. Masukkan tautan lengkap seperti https://example.com.",
+  please_enter_valid_url:
+    "Alamat web ini tidak valid. Masukkan tautan lengkap seperti https://example.com.",
   csv_file_empty: "File CSV ini tidak berisi baris data. Coba file lain.",
   label_name_cannot_be_empty: "Masukkan nama untuk label ini.",
   folder_name_cannot_be_empty: "Masukkan nama untuk folder ini.",
   please_enter_password: "Masukkan kata sandi untuk melanjutkan.",
-  rotation_failed: "Pembaruan kunci belum selesai. Periksa kata sandi Anda dan coba lagi. Kunci lama Anda masih berfungsi dan data Anda tetap aman.",
-  delete_account_error: "Akun Anda tidak dapat dihapus. Coba lagi sebentar lagi. Jika masalah berlanjut, hubungi hello@astermail.org.",
-  encryption_vault_not_available: "Kunci privat Anda terkunci di perangkat ini. Untuk membukanya, masuk kembali. Kunci Anda di server tidak berubah.",
-  email_data_missing: "Konten email ini tidak dapat dimuat. Buka kembali dari kotak masuk. Kotak masuk Anda tidak berubah.",
-  message_temporarily_unavailable: "Pesan ini untuk sementara tidak tersedia. Coba lagi sebentar lagi.",
-  attachment_temporarily_unavailable: "Lampiran ini untuk sementara tidak tersedia. Coba lagi sebentar lagi.",
+  rotation_failed:
+    "Pembaruan kunci belum selesai. Periksa kata sandi Anda dan coba lagi. Kunci lama Anda masih berfungsi dan data Anda tetap aman.",
+  delete_account_error:
+    "Akun Anda tidak dapat dihapus. Coba lagi sebentar lagi. Jika masalah berlanjut, hubungi hello@astermail.org.",
+  encryption_vault_not_available:
+    "Kunci privat Anda terkunci di perangkat ini. Untuk membukanya, masuk kembali. Kunci Anda di server tidak berubah.",
+  email_data_missing:
+    "Konten email ini tidak dapat dimuat. Buka kembali dari kotak masuk. Kotak masuk Anda tidak berubah.",
+  message_temporarily_unavailable:
+    "Pesan ini untuk sementara tidak tersedia. Coba lagi sebentar lagi.",
+  attachment_temporarily_unavailable:
+    "Lampiran ini untuk sementara tidak tersedia. Coba lagi sebentar lagi.",
   unavailable_try_again: "Coba lagi",
   later: "Nanti",
   welcome_to_aster: "Selamat datang di Aster Mail",
-  purchase_thank_you: "Terima kasih atas pembelian Anda. Langganan Anda kini aktif.",
+  purchase_thank_you:
+    "Terima kasih atas pembelian Anda. Langganan Anda kini aktif.",
   purchase_congrats_title: "Pembelian selesai",
   go_to_inbox: "Buka kotak masuk",
   view_billing_settings: "Lihat pengaturan penagihan",
-  welcome_description: "Tur ini memerlukan waktu sekitar satu menit dan mencakup empat fitur untuk membantu Anda memulai.",
+  welcome_description:
+    "Tur ini memerlukan waktu sekitar satu menit dan mencakup empat fitur untuk membantu Anda memulai.",
   organize_with_folders: "Atur email dengan folder",
-  organize_folders_description: "Seret pesan ke folder untuk menyimpannya di sana, atau pilih beberapa pesan lalu pindahkan sekaligus. Untuk menambahkan folder, klik + di samping Folder.",
-  customize_settings_description: "Di Pengaturan, Anda dapat menambahkan alias, menghubungkan domain khusus, dan mengaktifkan autentikasi dua faktor.",
+  organize_folders_description:
+    "Seret pesan ke folder untuk menyimpannya di sana, atau pilih beberapa pesan lalu pindahkan sekaligus. Untuk menambahkan folder, klik + di samping Folder.",
+  customize_settings_description:
+    "Di Pengaturan, Anda dapat menambahkan alias, menghubungkan domain khusus, dan mengaktifkan autentikasi dua faktor.",
   youre_ready: "Anda siap",
-  youre_ready_description: "Email Anda disimpan dalam keadaan terenkripsi, dan hanya Anda yang memegang kuncinya. Tekan ? kapan saja untuk melihat semua pintasan keyboard.",
+  youre_ready_description:
+    "Email Anda disimpan dalam keadaan terenkripsi, dan hanya Anda yang memegang kuncinya. Tekan ? kapan saja untuk melihat semua pintasan keyboard.",
   skip_tour: "Lewati tur",
   get_started: "Mulai",
   step: "Langkah",
   protected_in_transit: "Dilindungi saat transit",
   recipient_key_outdated: "Kunci penerima sudah kedaluwarsa",
-  recipient_key_outdated_desc: "Kunci yang dipublikasikan oleh penerima ini sudah kedaluwarsa atau tidak valid, sehingga pesan tidak dapat dienkripsi ujung ke ujung. Pesan hanya akan dilindungi selama transit.",
+  recipient_key_outdated_desc:
+    "Kunci yang dipublikasikan oleh penerima ini sudah kedaluwarsa atau tidak valid, sehingga pesan tidak dapat dienkripsi ujung ke ujung. Pesan hanya akan dilindungi selama transit.",
   encryption_available: "Enkripsi tersedia",
-  encryption_available_desc: "Penerima ini memiliki kunci di server kunci publik yang tidak dapat diverifikasi oleh Aster. Untuk mengenkripsi pesan ini ujung ke ujung, klik ikon gembok.",
+  encryption_available_desc:
+    "Penerima ini memiliki kunci di server kunci publik yang tidak dapat diverifikasi oleh Aster. Untuk mengenkripsi pesan ini ujung ke ujung, klik ikon gembok.",
   click_to_encrypt: "Klik untuk mengenkripsi pesan ini ujung ke ujung",
-  click_to_disable_encryption: "Terenkripsi — klik untuk menonaktifkan enkripsi pada pesan ini",
+  click_to_disable_encryption:
+    "Terenkripsi — klik untuk menonaktifkan enkripsi pada pesan ini",
   encryption_status_unknown: "Status enkripsi tidak tersedia",
-  encryption_status_unknown_desc: "Kunci penerima ini tidak dapat diperiksa. Coba lagi untuk mengetahui apakah pesan ini dapat dienkripsi ujung ke ujung.",
+  encryption_status_unknown_desc:
+    "Kunci penerima ini tidak dapat diperiksa. Coba lagi untuk mengetahui apakah pesan ini dapat dienkripsi ujung ke ujung.",
   end_to_end_encrypted_label: "Dienkripsi ujung ke ujung",
-  encrypted_in_transit_stored: "Dienkripsi saat transit dan disimpan dalam keadaan terenkripsi.",
+  encrypted_in_transit_stored:
+    "Dienkripsi saat transit dan disimpan dalam keadaan terenkripsi.",
   only_you_and_sender: "Hanya Anda dan pengirim yang dapat membacanya.",
-  only_you_and_sender_details_from_server: "Hanya Anda dan pengirim yang dapat membaca pesan ini. Server menyediakan nama pengirim, penerima, dan tanggal, sehingga informasi tersebut tidak tercakup dalam enkripsi ujung ke ujung.",
-  encrypted_to_you_unconfirmed_sender: "Pesan ini dienkripsi dengan kunci publik Anda. Identitas pengirim belum terverifikasi.",
-  only_you_can_read_contacts: "Hanya Anda yang dapat membaca kontak Anda. Aster tidak dapat melihat data ini.",
-  wkd_encrypted_description: "Dienkripsi dengan kunci publik penerima yang dipublikasikan.",
+  only_you_and_sender_details_from_server:
+    "Hanya Anda dan pengirim yang dapat membaca pesan ini. Server menyediakan nama pengirim, penerima, dan tanggal, sehingga informasi tersebut tidak tercakup dalam enkripsi ujung ke ujung.",
+  encrypted_to_you_unconfirmed_sender:
+    "Pesan ini dienkripsi dengan kunci publik Anda. Identitas pengirim belum terverifikasi.",
+  only_you_can_read_contacts:
+    "Hanya Anda yang dapat membaca kontak Anda. Aster tidak dapat melihat data ini.",
+  wkd_encrypted_description:
+    "Dienkripsi dengan kunci publik penerima yang dipublikasikan.",
   files_end_to_end_encrypted: "File ini dienkripsi ujung ke ujung.",
-  files_protected_in_transit: "File ini dilindungi dan dienkripsi selama transit.",
+  files_protected_in_transit:
+    "File ini dilindungi dan dienkripsi selama transit.",
   files_outside_encrypted_label: "Tidak termasuk dalam pesan terenkripsi",
-  files_outside_encrypted: "File ini tidak termasuk dalam pesan terenkripsi. Buka hanya jika Anda memercayai pengirimnya.",
+  files_outside_encrypted:
+    "File ini tidak termasuk dalam pesan terenkripsi. Buka hanya jika Anda memercayai pengirimnya.",
   sender_verified: "Pengirim terverifikasi",
-  sender_verified_desc: "Tanda tangan pada pesan ini cocok dengan kunci yang dipublikasikan oleh pengirim.",
+  sender_verified_desc:
+    "Tanda tangan pada pesan ini cocok dengan kunci yang dipublikasikan oleh pengirim.",
   sender_invalid: "Tanda tangan pengirim tidak cocok",
-  sender_invalid_desc: "Pesan ini ditandatangani, tetapi tanda tangannya tidak cocok dengan identitas yang dipublikasikan oleh pengirim. Pesan mungkin telah diubah atau dikirim oleh orang lain. Sebelum melakukan tindakan penting, konfirmasikan melalui saluran lain.",
+  sender_invalid_desc:
+    "Pesan ini ditandatangani, tetapi tanda tangannya tidak cocok dengan identitas yang dipublikasikan oleh pengirim. Pesan mungkin telah diubah atau dikirim oleh orang lain. Sebelum melakukan tindakan penting, konfirmasikan melalui saluran lain.",
   sender_invalid_short: "Tanda tangan tidak cocok",
   sender_no_keys: "Identitas pengirim tidak dapat diperiksa",
-  sender_no_keys_desc: "Identitas pengirim tidak dapat dicari, sehingga Aster tidak dapat memastikan bahwa pesan ini benar-benar berasal darinya. Berhati-hatilah terhadap informasi sensitif di dalamnya.",
+  sender_no_keys_desc:
+    "Identitas pengirim tidak dapat dicari, sehingga Aster tidak dapat memastikan bahwa pesan ini benar-benar berasal darinya. Berhati-hatilah terhadap informasi sensitif di dalamnya.",
   sender_unsigned: "Pengirim tidak menandatangani email ini",
-  sender_unsigned_desc: "Pesan ini tidak ditandatangani, sehingga Aster tidak dapat memastikan bahwa pesan berasal dari pengirim ini. Berhati-hatilah terhadap informasi sensitif di dalamnya.",
-  failed_to_send_email: "Email ini tidak terkirim. Coba lagi. Draf Anda sudah disimpan.",
-  failed_to_send_external_email: "Email ini tidak terkirim melalui akun eksternal yang terhubung. Coba lagi. Draf Anda sudah disimpan.",
-  external_account_token_missing: "Akun eksternal yang terhubung perlu dihubungkan kembali sebelum Anda dapat mengirim melalui akun tersebut. Untuk menghubungkannya kembali, buka Pengaturan > Akun terhubung.",
-  failed_to_send_via_external: "Email tidak dapat dikirim melalui akun eksternal yang terhubung. Coba lagi. Draf Anda sudah disimpan.",
-  offline_change_failed: "Perubahan yang Anda buat saat offline tidak dapat disimpan.",
-  storage_key_update_pending: "Aster Mail tidak dapat menyelesaikan pembaruan kunci yang melindungi data tersimpan Anda. Perubahan Anda tetap tersimpan, dan Aster Mail akan terus mencoba di latar belakang.",
-  offline_send_failed: "Email yang Anda tulis saat offline tidak dapat dikirim.",
-  offline_email_queued: "Anda sedang offline. Email ini akan dikirim setelah koneksi tersambung kembali.",
-  failed_to_queue_offline: "Email ini tidak dapat dimasukkan ke antrean untuk dikirim nanti. Coba lagi. Draf Anda sudah disimpan.",
-  password_needs_outside_recipients_only: "Perlindungan kata sandi hanya berfungsi jika semua penerima menggunakan penyedia email lain. Untuk menyertakan pengguna Aster, nonaktifkan perlindungan kata sandi atau kirim pesan terpisah kepada mereka.",
+  sender_unsigned_desc:
+    "Pesan ini tidak ditandatangani, sehingga Aster tidak dapat memastikan bahwa pesan berasal dari pengirim ini. Berhati-hatilah terhadap informasi sensitif di dalamnya.",
+  failed_to_send_email:
+    "Email ini tidak terkirim. Coba lagi. Draf Anda sudah disimpan.",
+  failed_to_send_external_email:
+    "Email ini tidak terkirim melalui akun eksternal yang terhubung. Coba lagi. Draf Anda sudah disimpan.",
+  external_account_token_missing:
+    "Akun eksternal yang terhubung perlu dihubungkan kembali sebelum Anda dapat mengirim melalui akun tersebut. Untuk menghubungkannya kembali, buka Pengaturan > Akun terhubung.",
+  failed_to_send_via_external:
+    "Email tidak dapat dikirim melalui akun eksternal yang terhubung. Coba lagi. Draf Anda sudah disimpan.",
+  offline_change_failed:
+    "Perubahan yang Anda buat saat offline tidak dapat disimpan.",
+  storage_key_update_pending:
+    "Aster Mail tidak dapat menyelesaikan pembaruan kunci yang melindungi data tersimpan Anda. Perubahan Anda tetap tersimpan, dan Aster Mail akan terus mencoba di latar belakang.",
+  offline_send_failed:
+    "Email yang Anda tulis saat offline tidak dapat dikirim.",
+  offline_email_queued:
+    "Anda sedang offline. Email ini akan dikirim setelah koneksi tersambung kembali.",
+  failed_to_queue_offline:
+    "Email ini tidak dapat dimasukkan ke antrean untuk dikirim nanti. Coba lagi. Draf Anda sudah disimpan.",
+  password_needs_outside_recipients_only:
+    "Perlindungan kata sandi hanya berfungsi jika semua penerima menggunakan penyedia email lain. Untuk menyertakan pengguna Aster, nonaktifkan perlindungan kata sandi atau kirim pesan terpisah kepada mereka.",
   post_quantum_unavailable_title: "Kirim tanpa enkripsi pascakuantum?",
-  post_quantum_unavailable_message: "{{recipients}} belum memublikasikan kunci pascakuantum, sehingga pesan ini hanya dapat menggunakan enkripsi ujung ke ujung standar. Minta mereka membuka Aster atau memperbarui aplikasinya untuk mengaktifkan kembali perlindungan pascakuantum.",
+  post_quantum_unavailable_message:
+    "{{recipients}} belum memublikasikan kunci pascakuantum, sehingga pesan ini hanya dapat menggunakan enkripsi ujung ke ujung standar. Minta mereka membuka Aster atau memperbarui aplikasinya untuk mengaktifkan kembali perlindungan pascakuantum.",
   post_quantum_send_anyway: "Tetap kirim",
   key_trust_change_title: "Kunci enkripsi berubah",
-  key_trust_change_message: "Kunci enkripsi untuk {{recipients}} berubah sejak terakhir kali diperiksa. Periksa sidik jari kunci yang baru dengan penerima melalui saluran lain sebelum mengirim.",
-  key_trust_change_detail: "{{email}}: sebelumnya {{prior}}, sekarang {{current}}.",
-  key_trust_unreadable_message: "Kunci enkripsi tersimpan untuk {{recipients}} tidak dapat dibaca di perangkat ini. Periksa sidik jari kunci saat ini dengan penerima melalui saluran lain sebelum mengirim.",
+  key_trust_change_message:
+    "Kunci enkripsi untuk {{recipients}} berubah sejak terakhir kali diperiksa. Periksa sidik jari kunci yang baru dengan penerima melalui saluran lain sebelum mengirim.",
+  key_trust_change_detail:
+    "{{email}}: sebelumnya {{prior}}, sekarang {{current}}.",
+  key_trust_unreadable_message:
+    "Kunci enkripsi tersimpan untuk {{recipients}} tidak dapat dibaca di perangkat ini. Periksa sidik jari kunci saat ini dengan penerima melalui saluran lain sebelum mengirim.",
   key_trust_unreadable_detail: "{{email}}: sekarang {{current}}.",
-  key_trust_own_message: "Kunci enkripsi untuk alamat Anda {{recipients}} telah berubah. Jika Anda tidak mengatur ulang kunci atau menyiapkan perangkat baru, jangan percayai kunci yang baru.",
+  key_trust_own_message:
+    "Kunci enkripsi untuk alamat Anda {{recipients}} telah berubah. Jika Anda tidak mengatur ulang kunci atau menyiapkan perangkat baru, jangan percayai kunci yang baru.",
   key_trust_change_confirm: "Percayai kunci baru",
   key_trust_missing_title: "Kunci enkripsi tidak ditemukan",
-  key_trust_missing_message: "{{recipients}} memiliki kunci enkripsi yang tersimpan di perangkat ini, tetapi kini tidak ada kunci yang tersedia. Jika Anda melanjutkan, pesan ini akan dikirim tanpa enkripsi ujung ke ujung. Periksa dengan penerima melalui saluran lain sebelum mengirim.",
+  key_trust_missing_message:
+    "{{recipients}} memiliki kunci enkripsi yang tersimpan di perangkat ini, tetapi kini tidak ada kunci yang tersedia. Jika Anda melanjutkan, pesan ini akan dikirim tanpa enkripsi ujung ke ujung. Periksa dengan penerima melalui saluran lain sebelum mengirim.",
   key_trust_missing_detail: "{{email}}: sebelumnya {{prior}}.",
-  key_trust_missing_unreadable_detail: "{{email}}: kunci tersimpan tidak dapat dibaca.",
+  key_trust_missing_unreadable_detail:
+    "{{email}}: kunci tersimpan tidak dapat dibaca.",
   key_trust_missing_confirm: "Kirim tanpa enkripsi",
-  key_trust_account_key_detail: "{{email}} kunci akun: sebelumnya {{prior}}, sekarang {{current}}.",
-  key_trust_identity_key_detail: "{{email}} kunci identitas: sebelumnya {{prior}}, sekarang {{current}}.",
-  post_quantum_downgrade_title: "Kirim tanpa kunci pascakuantum yang diharapkan?",
-  post_quantum_downgrade_message: "{{recipients}} memublikasikan kunci pascakuantum, tetapi paket kunci yang diberikan untuk pesan ini tidak memuatnya. Hal ini dapat disebabkan oleh masalah server atau manipulasi saat pencarian kunci. Untuk mempertahankan perlindungan pascakuantum, batalkan dan coba lagi nanti.",
+  key_trust_account_key_detail:
+    "{{email}} kunci akun: sebelumnya {{prior}}, sekarang {{current}}.",
+  key_trust_identity_key_detail:
+    "{{email}} kunci identitas: sebelumnya {{prior}}, sekarang {{current}}.",
+  post_quantum_downgrade_title:
+    "Kirim tanpa kunci pascakuantum yang diharapkan?",
+  post_quantum_downgrade_message:
+    "{{recipients}} memublikasikan kunci pascakuantum, tetapi paket kunci yang diberikan untuk pesan ini tidak memuatnya. Hal ini dapat disebabkan oleh masalah server atau manipulasi saat pencarian kunci. Untuk mempertahankan perlindungan pascakuantum, batalkan dan coba lagi nanti.",
   empty_body_error: "Tambahkan subjek atau teks pesan sebelum mengirim.",
-  duplicate_send_blocked: "Pesan ini baru saja terkirim. Periksa folder Terkirim sebelum mengirimnya lagi.",
-  subject_too_long: "Subjek Anda melebihi batas 998 karakter. Gunakan subjek yang lebih singkat.",
-  failed_to_schedule_email: "Jadwal tidak tersimpan. Coba lagi. Draf Anda sudah disimpan.",
-  failed_to_restore_draft: "Draf ini tidak dapat dipulihkan. Coba buka lagi. Draf Anda yang lain tidak terpengaruh.",
-  failed_to_undo_spam: "Tindakan tidak dapat dibatalkan. Pindahkan kembali secara manual.",
+  duplicate_send_blocked:
+    "Pesan ini baru saja terkirim. Periksa folder Terkirim sebelum mengirimnya lagi.",
+  subject_too_long:
+    "Subjek Anda melebihi batas 998 karakter. Gunakan subjek yang lebih singkat.",
+  failed_to_schedule_email:
+    "Jadwal tidak tersimpan. Coba lagi. Draf Anda sudah disimpan.",
+  failed_to_restore_draft:
+    "Draf ini tidak dapat dipulihkan. Coba buka lagi. Draf Anda yang lain tidak terpengaruh.",
+  failed_to_undo_spam:
+    "Tindakan tidak dapat dibatalkan. Pindahkan kembali secara manual.",
   conversation_moved_to_trash_toast: "Percakapan dipindahkan ke Sampah",
-  failed_to_undo_trash: "Tindakan tidak dapat dibatalkan. Pindahkan kembali secara manual.",
+  failed_to_undo_trash:
+    "Tindakan tidak dapat dibatalkan. Pindahkan kembali secara manual.",
   message_archived: "Pesan diarsipkan",
   message_moved_to_trash: "Pesan dipindahkan ke Sampah",
   message_marked_as_spam: "Pesan ditandai sebagai spam",
@@ -966,8 +1164,10 @@ const common_id_additional = {
   emoji: "Emoji",
   recipients: "Penerima",
   encrypted_attachment: "Lampiran terenkripsi",
-  forward_attachments_locked: "Beberapa lampiran tidak disertakan dalam pesan ini karena kunci enkripsinya tidak tersedia.",
-  forward_attachments_unavailable: "Beberapa lampiran tidak dapat ditambahkan ke pesan ini.",
+  forward_attachments_locked:
+    "Beberapa lampiran tidak disertakan dalam pesan ini karena kunci enkripsinya tidak tersedia.",
+  forward_attachments_unavailable:
+    "Beberapa lampiran tidak dapat ditambahkan ke pesan ini.",
   image: "Gambar",
   system: "Sistem",
   failed_to_permanently_delete: "Item ini tidak berhasil dihapus. Coba lagi.",
@@ -977,14 +1177,20 @@ const common_id_additional = {
   n_conversations_archived: "{{ count }} percakapan diarsipkan",
   n_conversations_archived_one: "{{count}} percakapan diarsipkan",
   n_conversations_archived_other: "{{count}} percakapan diarsipkan",
-  n_conversations_moved_to_trash: "{{ count }} percakapan dipindahkan ke Sampah",
-  n_conversations_moved_to_trash_one: "{{count}} percakapan dipindahkan ke Sampah",
-  n_conversations_moved_to_trash_other: "{{count}} percakapan dipindahkan ke Sampah",
-  n_conversations_marked_as_spam: "{{ count }} percakapan ditandai sebagai spam",
-  n_conversations_marked_as_spam_one: "{{ count }} percakapan ditandai sebagai spam",
+  n_conversations_moved_to_trash:
+    "{{ count }} percakapan dipindahkan ke Sampah",
+  n_conversations_moved_to_trash_one:
+    "{{count}} percakapan dipindahkan ke Sampah",
+  n_conversations_moved_to_trash_other:
+    "{{count}} percakapan dipindahkan ke Sampah",
+  n_conversations_marked_as_spam:
+    "{{ count }} percakapan ditandai sebagai spam",
+  n_conversations_marked_as_spam_one:
+    "{{ count }} percakapan ditandai sebagai spam",
   external_only: "Hanya eksternal",
   all_accounts: "Semua akun",
-  failed_to_rotate_keys: "Pembaruan kunci belum selesai. Coba lagi. Kunci lama Anda masih berfungsi dan data Anda tetap aman.",
+  failed_to_rotate_keys:
+    "Pembaruan kunci belum selesai. Coba lagi. Kunci lama Anda masih berfungsi dan data Anda tetap aman.",
   read: "Baca",
   or_conjunction: "atau",
   press_label: "Tekan",
@@ -1013,10 +1219,12 @@ const common_id_additional = {
   removed_count_from_allowlist: "{{ count }} dihapus dari daftar izin",
   failed_to_add_label: "Label ini tidak berhasil ditambahkan. Coba lagi.",
   failed_to_remove_label: "Label ini tidak berhasil dihapus. Coba lagi.",
-  failed_to_move_email: "Email ini tidak berhasil dipindahkan. Coba lagi. Email tetap aman di lokasi sebelumnya.",
+  failed_to_move_email:
+    "Email ini tidak berhasil dipindahkan. Coba lagi. Email tetap aman di lokasi sebelumnya.",
   failed_to_add_labels: "Label ini tidak berhasil ditambahkan. Coba lagi.",
   failed_to_remove_labels: "Label ini tidak berhasil dihapus. Coba lagi.",
-  failed_to_copy_to_clipboard: "Tidak ada yang disalin ke papan klip. Coba lagi.",
+  failed_to_copy_to_clipboard:
+    "Tidak ada yang disalin ke papan klip. Coba lagi.",
   add_note_placeholder: "Tambahkan catatan...",
   add_private_note_placeholder: "Tambahkan catatan pribadi...",
   search_anything: "Cari apa saja...",
@@ -1028,25 +1236,33 @@ const common_id_additional = {
   link_dialog_title: "Buka tautan ini?",
   link_dialog_body: "Tautan ini membuka halaman web di luar Aster Mail.",
   link_dialog_lockdown_title: "Tautan tidak dapat dibuka dalam Mode Lockdown",
-  link_dialog_lockdown_body: "Mode Lockdown menjaga agar tautan tetap tertutup sehingga situs tidak dapat melihat alamat IP Anda. Anda dapat menyalin alamatnya sebagai gantinya.",
+  link_dialog_lockdown_body:
+    "Mode Lockdown menjaga agar tautan tetap tertutup sehingga situs tidak dapat melihat alamat IP Anda. Anda dapat menyalin alamatnya sebagai gantinya.",
   link_dialog_mail_title: "Buka aplikasi email Anda?",
-  link_dialog_mail_body: "Tautan ini akan membuka pesan baru ke alamat tersebut di aplikasi email perangkat Anda.",
+  link_dialog_mail_body:
+    "Tautan ini akan membuka pesan baru ke alamat tersebut di aplikasi email perangkat Anda.",
   link_dialog_blocked_title: "Tautan ini tidak dapat dibuka",
-  link_dialog_blocked_body: "Aster Mail tidak membuka jenis tautan ini karena tautan tersebut dapat menjalankan kode atau menyamarkan tujuan akhirnya.",
+  link_dialog_blocked_body:
+    "Aster Mail tidak membuka jenis tautan ini karena tautan tersebut dapat menjalankan kode atau menyamarkan tujuan akhirnya.",
   link_dialog_show_full: "Tampilkan alamat lengkap",
   link_dialog_copy: "Salin tautan",
   link_dialog_warnings_label: "Periksa sebelum membuka",
-  link_dialog_warning_http: "Halaman web ini tidak menggunakan koneksi aman, sehingga orang lain di jaringan dapat melihat atau mengubah data yang Anda kirim.",
-  link_dialog_warning_lookalike: "Alamat ini juga dapat ditampilkan sebagai {{host}}. Alamat ini mencampur huruf dari alfabet yang berbeda, sehingga dapat terlihat seperti situs web lain.",
-  link_dialog_warning_mismatch: "Teks tautan menampilkan {{shown}}, tetapi tautan akan membuka {{site}}.",
-  link_dialog_warning_ip: "Tautan ini menggunakan alamat numerik, bukan nama situs web, sehingga lebih sulit mengetahui siapa yang mengelola halaman tersebut.",
+  link_dialog_warning_http:
+    "Halaman web ini tidak menggunakan koneksi aman, sehingga orang lain di jaringan dapat melihat atau mengubah data yang Anda kirim.",
+  link_dialog_warning_lookalike:
+    "Alamat ini juga dapat ditampilkan sebagai {{host}}. Alamat ini mencampur huruf dari alfabet yang berbeda, sehingga dapat terlihat seperti situs web lain.",
+  link_dialog_warning_mismatch:
+    "Teks tautan menampilkan {{shown}}, tetapi tautan akan membuka {{site}}.",
+  link_dialog_warning_ip:
+    "Tautan ini menggunakan alamat numerik, bukan nama situs web, sehingga lebih sulit mengetahui siapa yang mengelola halaman tersebut.",
   link_dialog_full_address: "Alamat lengkap",
   unlock_aster_mail: "Buka kunci Aster Mail",
   aster_mail_locked: "Aster Mail terkunci",
   merge_contacts: "Gabungkan kontak",
   contact_sync: "Sinkronisasi kontak",
   sync_confirm_title: "Sinkronkan kontak",
-  sync_confirm_message: "Sinkronkan kontak di perangkat seluler Anda ke Aster? Kontak baru dari perangkat akan diimpor.",
+  sync_confirm_message:
+    "Sinkronkan kontak di perangkat seluler Anda ke Aster? Kontak baru dari perangkat akan diimpor.",
   sync_button: "Sinkronkan",
   server_url: "URL server",
   from_label: "Dari:",
@@ -1094,39 +1310,57 @@ const common_id_additional = {
   tracking_pixels_count: "{{count}} piksel pelacak",
   tracking_pixels_count_one: "{{count}} piksel pelacak",
   me: "Saya",
-  notification_banner_message: "Aktifkan notifikasi desktop untuk menerima pemberitahuan email baru",
+  notification_banner_message:
+    "Aktifkan notifikasi desktop untuk menerima pemberitahuan email baru",
   notification_banner_allow: "Izinkan",
   notification_banner_no_thanks: "Tidak, terima kasih",
   locked_data_banner_message: "Sebagian data terenkripsi lama Anda terkunci.",
   locked_data_banner_action: "Pulihkan data",
   locked_data_banner_dismiss: "Tutup",
-  external_account_health_banner_reauth: "{{email}} berhenti disinkronkan. Masuk kembali untuk melanjutkan.",
-  external_account_health_banner_failing: "{{email}} tidak disinkronkan selama lebih dari sehari.",
-  external_account_health_banner_multiple: "Beberapa akun eksternal berhenti disinkronkan.",
+  external_account_health_banner_reauth:
+    "{{email}} berhenti disinkronkan. Masuk kembali untuk melanjutkan.",
+  external_account_health_banner_failing:
+    "{{email}} tidak disinkronkan selama lebih dari sehari.",
+  external_account_health_banner_multiple:
+    "Beberapa akun eksternal berhenti disinkronkan.",
   external_account_health_banner_action: "Tinjau",
   external_account_health_banner_dismiss: "Tutup",
-  locked_mail_after_reset: "Email ini dienkripsi dengan kunci yang Anda gunakan sebelum mengatur ulang kata sandi. Untuk membacanya, pulihkan data lama menggunakan kata sandi lama atau kode pemulihan lama.",
+  locked_mail_after_reset:
+    "Email ini dienkripsi dengan kunci yang Anda gunakan sebelum mengatur ulang kata sandi. Untuk membacanya, pulihkan data lama menggunakan kata sandi lama atau kode pemulihan lama.",
   recover_data_title: "Pulihkan data",
-  recover_data_description: "Untuk membuka data dari sebelum perubahan atau pengaturan ulang kata sandi, masukkan kata sandi yang Anda gunakan saat itu.",
+  recover_data_description:
+    "Untuk membuka data dari sebelum perubahan atau pengaturan ulang kata sandi, masukkan kata sandi yang Anda gunakan saat itu.",
   recover_data_button: "Pulihkan",
   recover_data_success: "Data lama Anda berhasil dibuka.",
-  recover_data_no_match: "Kata sandi tersebut tidak dapat membuka data apa pun. Coba kata sandi lama lainnya.",
-  recover_data_code_description: "Untuk membuka email dari sebelum pengaturan ulang kata sandi, masukkan salah satu kode pemulihan yang Anda simpan sebelum pengaturan ulang.",
-  recover_data_code_no_match: "Kode tersebut tidak dapat membuka data apa pun. Masukkan kode yang Anda simpan sebelum pengaturan ulang.",
-  recover_data_partial: "Sebagian email lama Anda berhasil dibuka. Untuk membuka sisanya, masukkan kata sandi sebelumnya.",
-  recover_data_rate_limited: "Terlalu banyak percobaan. Tunggu 30 menit, lalu coba lagi.",
-  recover_data_failed: "Sebagian data tidak dapat dibuka. Periksa koneksi dan coba lagi.",
+  recover_data_no_match:
+    "Kata sandi tersebut tidak dapat membuka data apa pun. Coba kata sandi lama lainnya.",
+  recover_data_code_description:
+    "Untuk membuka email dari sebelum pengaturan ulang kata sandi, masukkan salah satu kode pemulihan yang Anda simpan sebelum pengaturan ulang.",
+  recover_data_code_no_match:
+    "Kode tersebut tidak dapat membuka data apa pun. Masukkan kode yang Anda simpan sebelum pengaturan ulang.",
+  recover_data_partial:
+    "Sebagian email lama Anda berhasil dibuka. Untuk membuka sisanya, masukkan kata sandi sebelumnya.",
+  recover_data_rate_limited:
+    "Terlalu banyak percobaan. Tunggu 30 menit, lalu coba lagi.",
+  recover_data_failed:
+    "Sebagian data tidak dapat dibuka. Periksa koneksi dan coba lagi.",
   recover_data_key_file_label: "File kunci",
-  recover_data_key_file_description: "Untuk membuka email lama dengan kunci privat yang Anda ekspor dari Aster, pilih file .asc. Untuk membuka email yang dienkripsi dengan PGP juga, masukkan kata sandi akun yang Anda gunakan saat mengekspor kunci.",
+  recover_data_key_file_description:
+    "Untuk membuka email lama dengan kunci privat yang Anda ekspor dari Aster, pilih file .asc. Untuk membuka email yang dienkripsi dengan PGP juga, masukkan kata sandi akun yang Anda gunakan saat mengekspor kunci.",
   recover_data_choose_file: "Pilih file",
   recover_data_key_file_password: "Kata sandi saat ekspor (opsional)",
-  recover_data_key_file_invalid: "File ini bukan kunci privat yang diekspor. Pilih file .asc yang Anda unduh dari Aster.",
-  recover_data_key_file_wrong_password: "Kata sandi tersebut tidak dapat membuka file kunci ini. Masukkan kata sandi akun yang Anda gunakan saat mengekspor kunci.",
+  recover_data_key_file_invalid:
+    "File ini bukan kunci privat yang diekspor. Pilih file .asc yang Anda unduh dari Aster.",
+  recover_data_key_file_wrong_password:
+    "Kata sandi tersebut tidak dapat membuka file kunci ini. Masukkan kata sandi akun yang Anda gunakan saat mengekspor kunci.",
   recover_data_key_file_already: "Kunci ini sudah ada di akun Anda.",
   recover_data_key_file_success: "File kunci Anda berhasil diimpor.",
-  recover_data_key_file_success_locked: "File kunci Anda berhasil diimpor. Untuk membuka email yang dienkripsi dengan PGP juga, impor kembali file ini dengan kata sandi akun yang Anda gunakan saat mengekspor kunci.",
-  payment_past_due_message: "Pembayaran terakhir Anda tidak berhasil. Perbarui metode pembayaran agar paket Anda tetap aktif.",
-  payment_past_due_message_days: "Pembayaran terakhir Anda tidak berhasil. Perbarui metode pembayaran dalam {{days}} hari agar paket Anda tetap aktif.",
+  recover_data_key_file_success_locked:
+    "File kunci Anda berhasil diimpor. Untuk membuka email yang dienkripsi dengan PGP juga, impor kembali file ini dengan kata sandi akun yang Anda gunakan saat mengekspor kunci.",
+  payment_past_due_message:
+    "Pembayaran terakhir Anda tidak berhasil. Perbarui metode pembayaran agar paket Anda tetap aktif.",
+  payment_past_due_message_days:
+    "Pembayaran terakhir Anda tidak berhasil. Perbarui metode pembayaran dalam {{days}} hari agar paket Anda tetap aktif.",
   payment_past_due_action: "Perbarui pembayaran",
   subscriptions: "Langganan",
   unsubscribed_count: "Berhenti berlangganan ({{count}})",
@@ -1134,7 +1368,8 @@ const common_id_additional = {
   no_unsubscribed_senders: "Belum ada pengirim yang dihentikan langganannya",
   total: "Total",
   ghost_label: "Ghost",
-  ghost_mode_tooltip: "Dikirim melalui Ghost Mode. Alamat asli Anda disembunyikan.",
+  ghost_mode_tooltip:
+    "Dikirim melalui Ghost Mode. Alamat asli Anda disembunyikan.",
   bounced_label: "Ditolak",
   failed_label: "Gagal",
   scheduled_label: "Terjadwal",
@@ -1154,12 +1389,14 @@ const common_id_additional = {
   n_days: "{{count}} hari",
   change_password_label: "Ubah kata sandi",
   set_password_label: "Tetapkan kata sandi",
-  require_password_expiry: "Wajibkan kata sandi untuk melihat email ini setelah masa berlakunya habis.",
+  require_password_expiry:
+    "Wajibkan kata sandi untuk melihat email ini setelah masa berlakunya habis.",
   enter_password_optional: "Masukkan kata sandi (opsional)",
   developer_label: "Pengembang",
   developer_mode_enabled: "Mode pengembang diaktifkan",
   developer_mode_disabled: "Mode pengembang dinonaktifkan",
-  taps_to_developer_mode: "{{count}} ketukan lagi untuk mengaktifkan mode pengembang",
+  taps_to_developer_mode:
+    "{{count}} ketukan lagi untuk mengaktifkan mode pengembang",
   service_workers_unregistered: "Pendaftaran service worker dibatalkan",
   disable_developer_mode: "Nonaktifkan mode pengembang",
   storage_keys: "Kunci penyimpanan",
@@ -1193,7 +1430,8 @@ const common_id_additional = {
   empty: "Kosong",
   disabled: "Nonaktif",
   ghost_mode_title: "Ghost Mode",
-  ghost_mode_description: "Balas menggunakan alias sekali pakai. Alamat asli Anda tetap tersembunyi.",
+  ghost_mode_description:
+    "Balas menggunakan alias sekali pakai. Alamat asli Anda tetap tersembunyi.",
   edit_folder: "Edit folder",
   edit_label: "Edit label",
   communication_history: "Riwayat komunikasi",
@@ -1212,29 +1450,34 @@ const common_id_additional = {
   delete_confirm_phrase: "hapus akun saya",
   legal_agree_prefix: "Dengan membuat akun, Anda menyetujui",
   and_word: "dan",
-  external_link_warning: "Anda akan meninggalkan Aster dan membuka situs eksternal. Buka tautan ini hanya jika Anda memercayai tujuannya.",
+  external_link_warning:
+    "Anda akan meninggalkan Aster dan membuka situs eksternal. Buka tautan ini hanya jika Anda memercayai tujuannya.",
   dont_show_warning_again: "Jangan tampilkan peringatan ini lagi",
   unknown_label: "Tidak diketahui",
   n_hours: "{{ count }} jam",
   one_day: "1 hari",
   vault_locked: "Vault terkunci",
   unlock_vault_to_view: "Buka kunci Vault untuk melihat kontak",
-  delete_contact_confirm: "Hapus kontak ini secara permanen? Tindakan ini tidak dapat dibatalkan.",
-  delete_contacts_confirm: "Hapus kontak ini secara permanen? Tindakan ini tidak dapat dibatalkan.",
+  delete_contact_confirm:
+    "Hapus kontak ini secara permanen? Tindakan ini tidak dapat dibatalkan.",
+  delete_contacts_confirm:
+    "Hapus kontak ini secara permanen? Tindakan ini tidak dapat dibatalkan.",
   this_contact: "kontak ini",
   all_done: "Selesai",
   continue_label: "Lanjutkan",
   send_invite_via_email: "Kirim undangan melalui email",
   copy_invite_link: "Salin tautan undangan",
   share_on_social: "Bagikan di media sosial",
-  check_out_aster_mail: "Saya menggunakan Aster Mail untuk email pribadi yang terenkripsi. Anda juga dapat mencobanya.",
+  check_out_aster_mail:
+    "Saya menggunakan Aster Mail untuk email pribadi yang terenkripsi. Anda juga dapat mencobanya.",
   n_lines: "{{ count }} baris",
   n_lines_one: "{{ count }} baris",
   hide_details: "Sembunyikan detail",
   show_details: "Tampilkan detail",
   not_phishing: "Bukan phishing",
   auth_fail_banner_title: "Pengirim tidak dapat dikonfirmasi.",
-  auth_fail_banner_body: "Aster tidak dapat memastikan bahwa email ini berasal dari alamat yang ditampilkan, dan email tersebut mungkin dipalsukan. Sebelum membuka tautan atau lampiran, verifikasi pengirim melalui saluran lain. Akun Anda tidak terpengaruh.",
+  auth_fail_banner_body:
+    "Aster tidak dapat memastikan bahwa email ini berasal dari alamat yang ditampilkan, dan email tersebut mungkin dipalsukan. Sebelum membuka tautan atau lampiran, verifikasi pengirim melalui saluran lain. Akun Anda tidak terpengaruh.",
   shipment_update: "Pembaruan pengiriman",
   track_package: "Lacak paket",
   tracking_number: "Nomor pelacakan",
@@ -1252,9 +1495,12 @@ const common_id_additional = {
   cc_bcc_label: "Cc/Bcc",
   secured_by_aster_mail: "Dilindungi oleh",
   press_shortcut_to_send: "Tekan ⌘+Enter untuk mengirim",
-  session_expired_sign_in: "Sesi Anda telah berakhir. Masuk kembali untuk melanjutkan. Data dan draf Anda sudah disimpan di server.",
-  signed_out_inactivity: "Anda keluar secara otomatis setelah tidak aktif selama beberapa waktu untuk melindungi akun. Masuk kembali untuk melanjutkan.",
-  device_revoked: "Perangkat ini telah dihapus dari akun Anda, dan Anda telah keluar. Jika ini bukan tindakan Anda, segera ubah kata sandi di astermail.org/security.",
+  session_expired_sign_in:
+    "Sesi Anda telah berakhir. Masuk kembali untuk melanjutkan. Data dan draf Anda sudah disimpan di server.",
+  signed_out_inactivity:
+    "Anda keluar secara otomatis setelah tidak aktif selama beberapa waktu untuk melindungi akun. Masuk kembali untuk melanjutkan.",
+  device_revoked:
+    "Perangkat ini telah dihapus dari akun Anda, dan Anda telah keluar. Jika ini bukan tindakan Anda, segera ubah kata sandi di astermail.org/security.",
   emails_snoozed: "Email ditunda",
   emails_will_reappear: "{{count}} email akan muncul kembali {{time}}",
   snoozing_emails: "Menunda email...",
@@ -1266,32 +1512,41 @@ const common_id_additional = {
   submitting: "Mengirim...",
   suspended_alert: "Akun ini digunakan dengan cara yang melanggar {terms}.",
   suspended_alert_terms: "Ketentuan Layanan Aster",
-  suspended_since_with_deletion: "Akun ini tidak tersedia sejak {date}. Mulai {deletion_date}, akun ini dapat dipertimbangkan untuk dihapus.",
+  suspended_since_with_deletion:
+    "Akun ini tidak tersedia sejak {date}. Mulai {deletion_date}, akun ini dapat dipertimbangkan untuk dihapus.",
   suspended_since: "Akun ini tidak tersedia sejak {date}.",
   suspended_title: "Akun ini ditangguhkan",
-  suspended_appeal_hint: "Jika menurut Anda ini adalah kesalahan, Anda dapat mengajukan banding. Aster meninjau setiap banding dan membalas melalui email.",
-  suspended_download_hint: "Anda tetap dapat mengunduh salinan data. Email Anda didekripsi hanya di perangkat ini, sehingga tidak ada orang lain yang dapat membaca ekspornya.",
+  suspended_appeal_hint:
+    "Jika menurut Anda ini adalah kesalahan, Anda dapat mengajukan banding. Aster meninjau setiap banding dan membalas melalui email.",
+  suspended_download_hint:
+    "Anda tetap dapat mengunduh salinan data. Email Anda didekripsi hanya di perangkat ini, sehingga tidak ada orang lain yang dapat membaca ekspornya.",
   suspended_download: "Unduh data Anda",
   suspended_start_appeal: "Ajukan banding",
-  suspended_limited_access: "Selama akun ini ditangguhkan, Anda dapat mengajukan banding, mengunduh data, atau keluar.",
+  suspended_limited_access:
+    "Selama akun ini ditangguhkan, Anda dapat mengajukan banding, mengunduh data, atau keluar.",
   pending_deletion_title: "Akun dijadwalkan untuk dihapus",
-  pending_deletion_body: "Akun Anda dijadwalkan untuk dihapus. Batalkan penghapusan untuk mempertahankan akun dan memulihkan akses ke email.",
-  pending_deletion_days: "Akun Anda dijadwalkan untuk dihapus dalam {{days}} hari. Batalkan penghapusan untuk mempertahankan akun dan memulihkan akses ke email.",
+  pending_deletion_body:
+    "Akun Anda dijadwalkan untuk dihapus. Batalkan penghapusan untuk mempertahankan akun dan memulihkan akses ke email.",
+  pending_deletion_days:
+    "Akun Anda dijadwalkan untuk dihapus dalam {{days}} hari. Batalkan penghapusan untuk mempertahankan akun dan memulihkan akses ke email.",
   pending_deletion_sign_out: "Keluar",
   pending_deletion_error: "Akun Anda tidak dapat dipulihkan. Coba lagi.",
   pending_deletion_keep: "Pertahankan akun saya",
   pending_deletion_cancelling: "Membatalkan...",
   family_2fa_title: "Autentikasi dua faktor wajib",
-  family_2fa_body: "Paket keluarga Anda mewajibkan autentikasi dua faktor. Aktifkan untuk terus menggunakan akun ini.",
+  family_2fa_body:
+    "Paket keluarga Anda mewajibkan autentikasi dua faktor. Aktifkan untuk terus menggunakan akun ini.",
   family_2fa_action: "Aktifkan autentikasi dua faktor",
   family_2fa_sign_out: "Keluar",
-  settings_disabled_suspended: "Pengaturan dinonaktifkan selama akun Anda ditangguhkan. Untuk mengajukan banding atau mendapatkan detail lebih lanjut, hubungi hello@astermail.org.",
+  settings_disabled_suspended:
+    "Pengaturan dinonaktifkan selama akun Anda ditangguhkan. Untuk mengajukan banding atau mendapatkan detail lebih lanjut, hubungi hello@astermail.org.",
   new_email_body: "Anda menerima email baru",
   new_emails_body_one: "Anda menerima {{count}} email baru",
   new_emails_body: "Anda menerima {{count}} email baru",
   new_emails_body_other: "Anda menerima {{count}} email baru",
   create_ghost_alias: "Buat alias Ghost",
-  hide_real_address_expiry: "Sembunyikan alamat asli Anda (kedaluwarsa dalam {{days}} hari)",
+  hide_real_address_expiry:
+    "Sembunyikan alamat asli Anda (kedaluwarsa dalam {{days}} hari)",
   sender_group_primary: "Alamat utama",
   sender_group_aliases: "Alias",
   sender_group_custom_domains: "Domain khusus",
@@ -1307,13 +1562,15 @@ const common_id_additional = {
   pin_preferred_sender: "Sematkan sebagai pengirim pilihan",
   unpin_preferred_sender: "Lepas sematan pengirim pilihan",
   recovery_email_label: "Email pemulihan",
-  check_spam_folder_note: "Tidak menerima email? Periksa folder spam. Tautan akan kedaluwarsa dalam 24 jam.",
+  check_spam_folder_note:
+    "Tidak menerima email? Periksa folder spam. Tautan akan kedaluwarsa dalam 24 jam.",
   job_title_at_company: "{{ job_title }} di {{ company }}",
   export_all_contacts: "Ekspor semua kontak",
   export_filtered_count: "Ekspor hasil filter ({{ count }})",
   no_contacts_yet: "Belum ada kontak",
-  add_contacts_quick_email_hint: "Tambahkan kontak untuk mengirim email kepada orang yang sering Anda hubungi",
-  no_contacts_match: "Tidak ada kontak yang cocok dengan \"{{ query }}\"",
+  add_contacts_quick_email_hint:
+    "Tambahkan kontak untuk mengirim email kepada orang yang sering Anda hubungi",
+  no_contacts_match: 'Tidak ada kontak yang cocok dengan "{{ query }}"',
   contact_count_one: "{{count}} kontak",
   contact_count_other: "{{count}} kontak",
   n_of_n_contacts: "{{ filtered }} dari {{ total }}",
@@ -1326,7 +1583,8 @@ const common_id_additional = {
   enter_contact_group_name: "Masukkan nama grup",
   manage_contact_groups: "Kelola grup",
   no_contact_groups_yet: "Belum ada grup",
-  contact_group_name_too_long: "Nama grup dapat berisi maksimal {{ max }} karakter.",
+  contact_group_name_too_long:
+    "Nama grup dapat berisi maksimal {{ max }} karakter.",
   contact_group_already_exists: "Grup dengan nama ini sudah ada.",
   contact_group_limit_reached: "Anda dapat membuat maksimal {{ max }} grup.",
   failed_to_fetch_contact_groups: "Grup tidak dapat dimuat. Coba lagi.",
@@ -1347,31 +1605,41 @@ const common_id_additional = {
   change_label_icon: "Ubah ikon label",
   select_an_icon: "Pilih ikon",
   delete_label: "Hapus label",
-  label_permanently_deleted_warning: "Ini akan menghapus label dari setiap email yang memilikinya. Tindakan ini tidak dapat dibatalkan. Emailnya sendiri tetap ada di akun Anda.",
+  label_permanently_deleted_warning:
+    "Ini akan menghapus label dari setiap email yang memilikinya. Tindakan ini tidak dapat dibatalkan. Emailnya sendiri tetap ada di akun Anda.",
   confirm_delete_label: "Anda yakin ingin menghapus label",
   add_another_email_count: "Tambahkan email lain ({{current}}/{{max}})",
   n_messages_count: "{{count}} pesan",
   unable_to_decrypt: "Pesan ini tidak dapat dibuka",
-  decrypt_session_expired_message: "Pesan ini tidak dapat dibuka di perangkat ini. Hal ini sering terjadi saat sesi Anda berakhir. Pesan dan kunci Anda di server tidak berubah.",
-  decrypt_try_sign_out: "Untuk memuat ulang kunci, keluar lalu masuk kembali. Jika pesan tetap tidak dapat dibuka, hubungi hello@astermail.org.",
+  decrypt_session_expired_message:
+    "Pesan ini tidak dapat dibuka di perangkat ini. Hal ini sering terjadi saat sesi Anda berakhir. Pesan dan kunci Anda di server tidak berubah.",
+  decrypt_try_sign_out:
+    "Untuk memuat ulang kunci, keluar lalu masuk kembali. Jika pesan tetap tidak dapat dibuka, hubungi hello@astermail.org.",
   n_more_recipients: "+{{count}} lainnya",
-  file_exceeds_max_size: "\"{{name}}\" melebihi batas ukuran {{size}} untuk satu file. Gunakan file yang lebih kecil atau bagikan tautan.",
-  file_exceeds_max_size_upgradable: "\"{{name}}\" melebihi batas ukuran {{size}} per file pada paket Anda. Dengan meningkatkan paket, batas ini menjadi {{max_size}}.",
-  adding_file_would_exceed_limit: "Menambahkan \"{{name}}\" akan membuat total lampiran melebihi batas {{size}}. Hapus file terlebih dahulu atau kirim melalui email terpisah.",
-  too_many_attachments: "Satu email dapat memiliki maksimal {{count}} lampiran. Kirim sisanya melalui email terpisah.",
-  file_already_attached: "\"{{name}}\" sudah dilampirkan ke email ini.",
-  metadata_not_removed: "Metadata tersembunyi dari {{names}} tidak dapat dihapus. File dilampirkan tanpa perubahan.",
-  failed_to_read_named_file: "\"{{name}}\" tidak dapat dibaca. Coba file lain.",
+  file_exceeds_max_size:
+    '"{{name}}" melebihi batas ukuran {{size}} untuk satu file. Gunakan file yang lebih kecil atau bagikan tautan.',
+  file_exceeds_max_size_upgradable:
+    '"{{name}}" melebihi batas ukuran {{size}} per file pada paket Anda. Dengan meningkatkan paket, batas ini menjadi {{max_size}}.',
+  adding_file_would_exceed_limit:
+    'Menambahkan "{{name}}" akan membuat total lampiran melebihi batas {{size}}. Hapus file terlebih dahulu atau kirim melalui email terpisah.',
+  too_many_attachments:
+    "Satu email dapat memiliki maksimal {{count}} lampiran. Kirim sisanya melalui email terpisah.",
+  file_already_attached: '"{{name}}" sudah dilampirkan ke email ini.',
+  metadata_not_removed:
+    "Metadata tersembunyi dari {{names}} tidak dapat dihapus. File dilampirkan tanpa perubahan.",
+  failed_to_read_named_file: '"{{name}}" tidak dapat dibaca. Coba file lain.',
   unknown_error: "Terjadi kesalahan. Coba lagi.",
   unsaved_changes_title: "Buang perubahan Anda?",
-  unsaved_changes_body: "Detail yang Anda masukkan belum disimpan. Jika Anda menutup formulir ini sekarang, detail tersebut akan hilang.",
+  unsaved_changes_body:
+    "Detail yang Anda masukkan belum disimpan. Jika Anda menutup formulir ini sekarang, detail tersebut akan hilang.",
   unknown_sender: "Tidak diketahui",
   unknown_merchant: "Pedagang tidak diketahui",
   uncategorized: "Tanpa kategori",
   draft_category: "Draf",
   scheduled_category: "Terjadwal",
   account_suspended: "Akun Anda ditangguhkan.",
-  account_limit_reached: "Anda telah mencapai batas akun untuk jaringan ini. Jika menurut Anda ini keliru, hubungi hello@astermail.org.",
+  account_limit_reached:
+    "Anda telah mencapai batas akun untuk jaringan ini. Jika menurut Anda ini keliru, hubungi hello@astermail.org.",
   health_check_failed: "Diagnostik belum selesai. Coba lagi.",
   print_from: "Dari:",
   print_to: "Kepada:",
@@ -1387,10 +1655,14 @@ const common_id_additional = {
   recovery_pdf_account: "Akun:",
   recovery_pdf_generated: "Dibuat:",
   recovery_pdf_important_warning: "Penting",
-  recovery_pdf_code_used_once: "Setiap kode pemulihan hanya dapat digunakan SATU KALI",
-  recovery_pdf_store_secure: "Simpan dokumen ini di tempat yang aman (brankas atau kotak penyimpanan aman)",
-  recovery_pdf_no_digital: "JANGAN simpan secara digital atau bagikan kepada siapa pun",
-  recovery_pdf_unrecoverable: "Tanpa kode ini, tidak ada yang dapat memulihkan akses ke akun Anda jika Anda lupa kata sandi, dan email terenkripsi Anda akan hilang selamanya.",
+  recovery_pdf_code_used_once:
+    "Setiap kode pemulihan hanya dapat digunakan SATU KALI",
+  recovery_pdf_store_secure:
+    "Simpan dokumen ini di tempat yang aman (brankas atau kotak penyimpanan aman)",
+  recovery_pdf_no_digital:
+    "JANGAN simpan secara digital atau bagikan kepada siapa pun",
+  recovery_pdf_unrecoverable:
+    "Tanpa kode ini, tidak ada yang dapat memulihkan akses ke akun Anda jika Anda lupa kata sandi, dan email terenkripsi Anda akan hilang selamanya.",
   recovery_pdf_your_codes: "Kode pemulihan Anda",
   recovery_pdf_used: "Digunakan",
   recovery_pdf_footer: "Aster Mail - Email terenkripsi ujung ke ujung",
@@ -1398,7 +1670,8 @@ const common_id_additional = {
   recovery_text_keep_safe: "SIMPAN FILE INI DI TEMPAT YANG AMAN",
   recovery_text_store_secure: "Simpan file ini di tempat yang aman",
   recovery_text_no_share: "JANGAN bagikan kepada siapa pun",
-  recovery_text_unrecoverable: "Tanpa kode ini, tidak ada yang dapat memulihkan akses ke akun Anda jika Anda lupa kata sandi.",
+  recovery_text_unrecoverable:
+    "Tanpa kode ini, tidak ada yang dapat memulihkan akses ke akun Anda jika Anda lupa kata sandi.",
   recovery_text_your_codes: "KODE PEMULIHAN ANDA:",
   recovery_text_mark_used: "Tandai kode yang telah digunakan:",
   recovery_text_code_used_on: "Kode {{ number }} digunakan pada: ____________",
@@ -1415,19 +1688,24 @@ const common_id_additional = {
   enter_passphrase: "Masukkan frasa sandi",
   wrong_pin: "PIN salah",
   app_lock_locked_out: "Terlalu banyak percobaan yang salah",
-  app_lock_server_unreachable: "Aster Mail tidak dapat memeriksa PIN Anda saat ini. Periksa koneksi atau buka kunci dengan kata sandi.",
+  app_lock_server_unreachable:
+    "Aster Mail tidak dapat memeriksa PIN Anda saat ini. Periksa koneksi atau buka kunci dengan kata sandi.",
   app_lock_unlock_with_password: "Buka kunci dengan kata sandi",
   app_lock_use_pin: "Gunakan PIN",
   app_lock_enter_password: "Masukkan kata sandi",
   app_lock_wrong_password: "Kata sandi salah. Coba lagi.",
-  app_lock_try_again_later: "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.",
-  app_lock_pin_reset: "Kunci aplikasi dinonaktifkan di perangkat ini. Jika diminta untuk masuk, gunakan kata sandi, lalu tetapkan PIN baru di Pengaturan.",
+  app_lock_try_again_later:
+    "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.",
+  app_lock_pin_reset:
+    "Kunci aplikasi dinonaktifkan di perangkat ini. Jika diminta untuk masuk, gunakan kata sandi, lalu tetapkan PIN baru di Pengaturan.",
   app_lock_attempts_remaining: "{{count}} percobaan tersisa",
   app_lock_try_again_in: "Coba lagi dalam {{s}} detik",
   duress_confirm_title: "Anda yakin?",
   duress_confirm_subtitle: "Hapus data lokal",
-  duress_confirm_desc: "Ini akan menghapus semua email, kunci, dan data sesi yang tersimpan di perangkat ini, lalu mengeluarkan Anda dari akun.",
-  duress_confirm_detail: "Akun dan data terenkripsi Anda tetap aman di server Aster. Anda dapat masuk kembali kapan saja untuk memulihkan akses.",
+  duress_confirm_desc:
+    "Ini akan menghapus semua email, kunci, dan data sesi yang tersimpan di perangkat ini, lalu mengeluarkan Anda dari akun.",
+  duress_confirm_detail:
+    "Akun dan data terenkripsi Anda tetap aman di server Aster. Anda dapat masuk kembali kapan saja untuk memulihkan akses.",
   duress_confirm_proceed: "Hapus data lokal",
   images_count: "{{count}} gambar",
   blocked_items_count: "{{count}} item",
@@ -1442,20 +1720,26 @@ const common_id_additional = {
   time_seconds_short: "d",
   folder_fallback: "folder",
   label_fallback: "label",
-  permission_denied: "Anda tidak memiliki izin untuk melakukan tindakan tersebut. Jika menurut Anda ini keliru, hubungi administrator.",
+  permission_denied:
+    "Anda tidak memiliki izin untuk melakukan tindakan tersebut. Jika menurut Anda ini keliru, hubungi administrator.",
   n_contacts_imported: "{{ count }} kontak diimpor",
   n_contacts_imported_one: "{{ count }} kontak diimpor",
   yourname_placeholder: "namaanda",
   allow_sender: "Tambahkan ke daftar izin",
   remove_from_allowlist_action: "Hapus dari daftar izin",
-  failed_to_allow_sender: "Pengirim ini tidak berhasil ditambahkan ke daftar izin. Coba lagi.",
+  failed_to_allow_sender:
+    "Pengirim ini tidak berhasil ditambahkan ke daftar izin. Coba lagi.",
   contacts_deleted: "{{ count }} kontak dihapus",
   contacts_starred: "{{ count }} kontak diberi bintang",
   contacts_unstarred: "{{ count }} kontak dihapus bintangnya",
-  auth_fail_tooltip_intro: "Pesan ini gagal melewati pemeriksaan pengirim berikut:",
-  auth_fail_tooltip_spf: "Server yang mengirim pesan ini bukan pengirim yang disetujui untuk domain pada baris Dari.",
-  auth_fail_tooltip_dkim: "Tanda tangan pengirim tidak ada atau tidak cocok, sehingga Aster tidak dapat memastikan bahwa pesan tidak diubah selama transit.",
-  auth_fail_tooltip_dmarc: "Kebijakan domain ini sendiri menyatakan bahwa pesan seperti ini harus ditolak.",
+  auth_fail_tooltip_intro:
+    "Pesan ini gagal melewati pemeriksaan pengirim berikut:",
+  auth_fail_tooltip_spf:
+    "Server yang mengirim pesan ini bukan pengirim yang disetujui untuk domain pada baris Dari.",
+  auth_fail_tooltip_dkim:
+    "Tanda tangan pengirim tidak ada atau tidak cocok, sehingga Aster tidak dapat memastikan bahwa pesan tidak diubah selama transit.",
+  auth_fail_tooltip_dmarc:
+    "Kebijakan domain ini sendiri menyatakan bahwa pesan seperti ini harus ditolak.",
   label_system_inbox: "Kotak Masuk",
   label_system_sent: "Terkirim",
   label_system_drafts: "Draf",
@@ -1470,29 +1754,36 @@ const common_id_additional = {
   onboarding_checklist_domain_badge: "Opsional",
   onboarding_checklist_domain_get: "Dapatkan domain khusus",
   onboarding_checklist_domain_existing: "Gunakan domain milik Anda",
-  onboarding_checklist_hide_forever: "Sembunyikan daftar tutorial secara permanen",
+  onboarding_checklist_hide_forever:
+    "Sembunyikan daftar tutorial secara permanen",
   onboarding_checklist_shortcuts: "Pintasan keyboard",
   onboarding_checklist_open: "Tampilkan daftar tutorial",
   onboarding_checklist_close: "Tutup daftar tutorial",
   onboarding_checklist_task_done: "Selesai",
   onboarding_checklist_first_email: "Kirim email pertama Anda",
   recovery_reminder_title: "Tambahkan cara untuk memulihkan akses ke akun",
-  recovery_reminder_body: "Aster mengenkripsi email Anda dengan kata sandi Anda, jadi tidak ada orang yang dapat mengatur ulangnya untuk Anda. Tambahkan email pemulihan agar Anda tetap dapat mengakses akun.",
+  recovery_reminder_body:
+    "Aster mengenkripsi email Anda dengan kata sandi Anda, jadi tidak ada orang yang dapat mengatur ulangnya untuk Anda. Tambahkan email pemulihan agar Anda tetap dapat mengakses akun.",
   recovery_reminder_action: "Tambahkan email pemulihan",
   recovery_reminder_later: "Nanti",
   recovery_codes_reminder_title: "Simpan kode pemulihan Anda",
-  recovery_codes_reminder_body: "Aster mengenkripsi email Anda dengan kata sandi Anda, jadi tidak ada orang yang dapat mengatur ulangnya untuk Anda. Kode pemulihan adalah satu-satunya cara untuk mendapatkan kembali akses ke email terenkripsi Anda.",
+  recovery_codes_reminder_body:
+    "Aster mengenkripsi email Anda dengan kata sandi Anda, jadi tidak ada orang yang dapat mengatur ulangnya untuk Anda. Kode pemulihan adalah satu-satunya cara untuk mendapatkan kembali akses ke email terenkripsi Anda.",
   recovery_codes_reminder_action: "Dapatkan kode pemulihan",
   recovery_codes_low_reminder_title: "Kode pemulihan Anda hampir habis",
-  recovery_codes_low_reminder_body: "Setiap kode hanya dapat digunakan sekali, dan Anda memiliki {{count}} kode tersisa. Dapatkan kode baru agar Anda tidak kehilangan akses.",
+  recovery_codes_low_reminder_body:
+    "Setiap kode hanya dapat digunakan sekali, dan Anda memiliki {{count}} kode tersisa. Dapatkan kode baru agar Anda tidak kehilangan akses.",
   recovery_codes_low_reminder_action: "Dapatkan kode baru",
   recovery_codes_refresh_title: "Dapatkan kode pemulihan baru",
-  recovery_codes_refresh_body: "Kode pemulihan Anda sudah kedaluwarsa. Dapatkan kode baru dan simpan di tempat aman. Setelah Anda memiliki kode baru, kode lama tidak lagi berfungsi.",
+  recovery_codes_refresh_body:
+    "Kode pemulihan Anda sudah kedaluwarsa. Dapatkan kode baru dan simpan di tempat aman. Setelah Anda memiliki kode baru, kode lama tidak lagi berfungsi.",
   recovery_phrase_migrate_title: "Beralih ke kode pemulihan",
-  recovery_phrase_migrate_body: "Frasa pemulihan akan dihentikan. Dapatkan kode pemulihan sekarang agar Anda tetap dapat memulihkan akun.",
+  recovery_phrase_migrate_body:
+    "Frasa pemulihan akan dihentikan. Dapatkan kode pemulihan sekarang agar Anda tetap dapat memulihkan akun.",
   recovery_phrase_migrate_action: "Dapatkan kode",
   plan_prompt_title: "Anda menggunakan paket gratis",
-  plan_prompt_body: "Paket berbayar menyediakan lebih banyak penyimpanan, domain khusus, dan alias tanpa batas.",
+  plan_prompt_body:
+    "Paket berbayar menyediakan lebih banyak penyimpanan, domain khusus, dan alias tanpa batas.",
   plan_prompt_action: "Lihat paket",
   plan_prompt_dismiss: "Tutup",
   or: "atau",
@@ -1543,37 +1834,58 @@ const common_id_additional = {
   drafts_deleted_one: "{{count}} draf dihapus secara permanen",
   drafts_deleted_other: "{{count}} draf dihapus secara permanen",
   spam_emails_moved_to_trash_one: "{{count}} email spam dipindahkan ke Sampah",
-  spam_emails_moved_to_trash_other: "{{count}} email spam dipindahkan ke Sampah",
-  spam_emails_permanently_deleted_one: "{{count}} email spam dihapus secara permanen",
-  spam_emails_permanently_deleted_other: "{{count}} email spam dihapus secara permanen",
+  spam_emails_moved_to_trash_other:
+    "{{count}} email spam dipindahkan ke Sampah",
+  spam_emails_permanently_deleted_one:
+    "{{count}} email spam dihapus secara permanen",
+  spam_emails_permanently_deleted_other:
+    "{{count}} email spam dihapus secara permanen",
   newsletters_archived_one: "{{count}} buletin diarsipkan",
   newsletters_archived_other: "{{count}} buletin diarsipkan",
-  conversations_marked_as_spam_bulk_one: "{{count}} percakapan ditandai sebagai spam",
+  conversations_marked_as_spam_bulk_one:
+    "{{count}} percakapan ditandai sebagai spam",
   conversations_restored_bulk_one: "{{count}} percakapan dipulihkan",
   conversations_snoozed_bulk_one: "{{count}} percakapan ditunda",
-  conversations_marked_as_read_bulk_one: "{{count}} percakapan ditandai telah dibaca",
-  conversations_marked_as_unread_bulk_one: "{{count}} percakapan ditandai belum dibaca",
+  conversations_marked_as_read_bulk_one:
+    "{{count}} percakapan ditandai telah dibaca",
+  conversations_marked_as_unread_bulk_one:
+    "{{count}} percakapan ditandai belum dibaca",
   conversations_starred_bulk_one: "{{count}} percakapan diberi bintang",
   conversations_unstarred_bulk_one: "{{count}} percakapan dihapus bintangnya",
-  conversations_moved_to_inbox_bulk_one: "{{count}} percakapan dipindahkan ke kotak masuk",
-  conversations_marked_as_not_spam_bulk_one: "{{count}} percakapan ditandai bukan spam",
-  conversations_removed_from_folder_one: "{{count}} percakapan dihapus dari {{folder}}",
-  conversations_moved_to_folder_one: "{{count}} percakapan dipindahkan ke {{folder}}",
-  conversations_removed_label_one: "{{count}} percakapan: label {{label}} dihapus",
-  conversations_added_label_one: "{{count}} percakapan: label {{label}} ditambahkan",
-  conversations_marked_as_spam_bulk_other: "{{count}} percakapan ditandai sebagai spam",
+  conversations_moved_to_inbox_bulk_one:
+    "{{count}} percakapan dipindahkan ke kotak masuk",
+  conversations_marked_as_not_spam_bulk_one:
+    "{{count}} percakapan ditandai bukan spam",
+  conversations_removed_from_folder_one:
+    "{{count}} percakapan dihapus dari {{folder}}",
+  conversations_moved_to_folder_one:
+    "{{count}} percakapan dipindahkan ke {{folder}}",
+  conversations_removed_label_one:
+    "{{count}} percakapan: label {{label}} dihapus",
+  conversations_added_label_one:
+    "{{count}} percakapan: label {{label}} ditambahkan",
+  conversations_marked_as_spam_bulk_other:
+    "{{count}} percakapan ditandai sebagai spam",
   conversations_restored_bulk_other: "{{count}} percakapan dipulihkan",
   conversations_snoozed_bulk_other: "{{count}} percakapan ditunda",
-  conversations_marked_as_read_bulk_other: "{{count}} percakapan ditandai telah dibaca",
-  conversations_marked_as_unread_bulk_other: "{{count}} percakapan ditandai belum dibaca",
+  conversations_marked_as_read_bulk_other:
+    "{{count}} percakapan ditandai telah dibaca",
+  conversations_marked_as_unread_bulk_other:
+    "{{count}} percakapan ditandai belum dibaca",
   conversations_starred_bulk_other: "{{count}} percakapan diberi bintang",
   conversations_unstarred_bulk_other: "{{count}} percakapan dihapus bintangnya",
-  conversations_moved_to_inbox_bulk_other: "{{count}} percakapan dipindahkan ke kotak masuk",
-  conversations_marked_as_not_spam_bulk_other: "{{count}} percakapan ditandai bukan spam",
-  conversations_removed_from_folder_other: "{{count}} percakapan dihapus dari {{folder}}",
-  conversations_moved_to_folder_other: "{{count}} percakapan dipindahkan ke {{folder}}",
-  conversations_removed_label_other: "{{count}} percakapan: label {{label}} dihapus",
-  conversations_added_label_other: "{{count}} percakapan: label {{label}} ditambahkan",
+  conversations_moved_to_inbox_bulk_other:
+    "{{count}} percakapan dipindahkan ke kotak masuk",
+  conversations_marked_as_not_spam_bulk_other:
+    "{{count}} percakapan ditandai bukan spam",
+  conversations_removed_from_folder_other:
+    "{{count}} percakapan dihapus dari {{folder}}",
+  conversations_moved_to_folder_other:
+    "{{count}} percakapan dipindahkan ke {{folder}}",
+  conversations_removed_label_other:
+    "{{count}} percakapan: label {{label}} dihapus",
+  conversations_added_label_other:
+    "{{count}} percakapan: label {{label}} ditambahkan",
   contacts_deleted_one: "{{ count }} kontak dihapus",
   contacts_deleted_other: "{{ count }} kontak dihapus",
   contacts_starred_one: "{{ count }} kontak diberi bintang",
@@ -1582,16 +1894,20 @@ const common_id_additional = {
   contacts_unstarred_other: "{{ count }} kontak dihapus bintangnya",
   taps_to_developer_mode_one: "{{count}} ketukan lagi untuk mode pengembang",
   taps_to_developer_mode_other: "{{count}} ketukan lagi untuk mode pengembang",
-  delete_contacts_confirmation_one: "Hapus {{count}} kontak? Tindakan ini tidak dapat dibatalkan.",
-  delete_contacts_confirmation_other: "Hapus {{count}} kontak? Tindakan ini tidak dapat dibatalkan.",
+  delete_contacts_confirmation_one:
+    "Hapus {{count}} kontak? Tindakan ini tidak dapat dibatalkan.",
+  delete_contacts_confirmation_other:
+    "Hapus {{count}} kontak? Tindakan ini tidak dapat dibatalkan.",
   sender_count_one: "{{count}} pengirim",
   sender_count_other: "{{count}} pengirim",
   email_count_one: "{{count}} email",
   email_count_other: "{{count}} email",
   file_count_one: "{{count}} file",
   file_count_other: "{{count}} file",
-  emails_from_senders_archived_one: "{{count}} email dari {{senders}} diarsipkan",
-  emails_from_senders_archived_other: "{{count}} email dari {{senders}} diarsipkan",
+  emails_from_senders_archived_one:
+    "{{count}} email dari {{senders}} diarsipkan",
+  emails_from_senders_archived_other:
+    "{{count}} email dari {{senders}} diarsipkan",
   emails_from_senders_deleted_one: "{{count}} email dari {{senders}} dihapus",
   emails_from_senders_deleted_other: "{{count}} email dari {{senders}} dihapus",
   app_lock_attempts_remaining_one: "{{count}} percobaan tersisa",
@@ -1610,13 +1926,17 @@ const common_id_additional = {
   tray_display_reset: "Atur ulang cache tampilan dan mulai ulang",
   push_new_message: "Anda memiliki pesan baru",
   new_reaction_body: "Anda mendapat reaksi baru",
-  too_many_recipients_in_field: "Masing-masing kolom Kepada, Cc, dan Bcc dapat memuat hingga {{max}} alamat. Untuk mengirim pesan ini, pindahkan beberapa alamat ke pesan kedua.",
-  too_many_recipients_in_message: "Satu pesan dapat memuat hingga {{max}} alamat di kolom Kepada, Cc, dan Bcc. Bagi daftar tersebut menjadi beberapa pesan yang lebih kecil.",
-  credit_balance_changed: "Saldo kredit Anda berubah saat halaman pembayaran terbuka. Tutup halaman pembayaran dan mulai lagi agar kredit yang tersedia saat ini diterapkan.",
+  too_many_recipients_in_field:
+    "Masing-masing kolom Kepada, Cc, dan Bcc dapat memuat hingga {{max}} alamat. Untuk mengirim pesan ini, pindahkan beberapa alamat ke pesan kedua.",
+  too_many_recipients_in_message:
+    "Satu pesan dapat memuat hingga {{max}} alamat di kolom Kepada, Cc, dan Bcc. Bagi daftar tersebut menjadi beberapa pesan yang lebih kecil.",
+  credit_balance_changed:
+    "Saldo kredit Anda berubah saat halaman pembayaran terbuka. Tutup halaman pembayaran dan mulai lagi agar kredit yang tersedia saat ini diterapkan.",
   add_group: "Tambahkan grup",
   create_contact: "Buat kontak",
   create_multiple_contacts: "Buat beberapa kontak",
-  bulk_create_hint: "Tambahkan satu kontak per baris. Untuk menyimpan alamat email beserta nama, letakkan alamat di dalam tanda kurung sudut.",
+  bulk_create_hint:
+    "Tambahkan satu kontak per baris. Untuk menyimpan alamat email beserta nama, letakkan alamat di dalam tanda kurung sudut.",
   bulk_create_placeholder: "Ada Lovelace <ada@example.com>",
   bulk_create_ready: "{{count}} siap dibuat",
   contacts_created: "{{count}} kontak dibuat",
@@ -1628,21 +1948,27 @@ const common_id_additional = {
   frequent_contacts: "Sering dihubungi",
   other_contacts: "Kontak lainnya",
   no_frequent_contacts: "Belum ada kontak yang sering dihubungi",
-  frequent_contacts_hint: "Kontak yang paling sering Anda kirimi email akan muncul di sini.",
+  frequent_contacts_hint:
+    "Kontak yang paling sering Anda kirimi email akan muncul di sini.",
   no_other_contacts: "Tidak ada kontak lainnya",
-  other_contacts_hint: "Alamat yang disimpan dari email Anda tetapi belum memiliki nama akan muncul di sini.",
+  other_contacts_hint:
+    "Alamat yang disimpan dari email Anda tetapi belum memiliki nama akan muncul di sini.",
   add_birthdays: "Tambahkan tanggal lahir",
-  add_birthdays_hint: "Tambahkan tanggal lahir ke kontak dan Aster akan mengingatkan Anda sebelum harinya.",
+  add_birthdays_hint:
+    "Tambahkan tanggal lahir ke kontak dan Aster akan mengingatkan Anda sebelum harinya.",
   birthdays_upcoming: "{{count}} ulang tahun akan datang",
   birthdays_upcoming_one: "{{count}} ulang tahun akan datang",
   add_new_group: "Grup baru",
   add_to_group: "Tambahkan ke grup",
   added_to_group: "Ditambahkan ke grup",
-  delete_group_confirmation: "Menghapus “{{name}}” akan menghapus grup. Kontak di dalamnya tetap ada di buku alamat Anda.",
+  delete_group_confirmation:
+    "Menghapus “{{name}}” akan menghapus grup. Kontak di dalamnya tetap ada di buku alamat Anda.",
   email_group: "Tulis email ke grup",
-  no_contact_details: "Kontak ini belum memiliki detail. Pilih Edit untuk menambahkannya.",
+  no_contact_details:
+    "Kontak ini belum memiliki detail. Pilih Edit untuk menambahkannya.",
   failed_to_remove_from_group: "Kontak tidak dapat dihapus dari grup.",
-  group_empty_hint: "Untuk mengisi grup ini, pilih kontak di tab Kontak lalu pilih Tambahkan ke grup.",
+  group_empty_hint:
+    "Untuk mengisi grup ini, pilih kontak di tab Kontak lalu pilih Tambahkan ke grup.",
   group_empty_title: "Tidak ada kontak dalam grup ini",
   remove_from_group: "Hapus dari grup",
   removed_from_group: "Dihapus dari grup",
@@ -1652,11 +1978,13 @@ const common_id_additional = {
   clear_selection: "Hapus pilihan",
   compose_to_selection: "Tulis email kepada kontak yang dipilih",
   contact_change_undone: "Perubahan dibatalkan",
-  contact_encryption_info: "Saat kontak memublikasikan kunci publik terverifikasi, Aster otomatis mengenkripsi email yang Anda kirim kepada mereka.",
+  contact_encryption_info:
+    "Saat kontak memublikasikan kunci publik terverifikasi, Aster otomatis mengenkripsi email yang Anda kirim kepada mereka.",
   contact_moved_to_trash: "Kontak dipindahkan ke Sampah",
   contact_restored: "Kontak dipulihkan",
   contacts_exported: "Kontak diekspor",
-  contacts_in_trash_notice: "Kontak di Sampah akan dihapus secara permanen setelah 30 hari.",
+  contacts_in_trash_notice:
+    "Kontak di Sampah akan dihapus secara permanen setelah 30 hari.",
   contacts_merged: "Kontak digabungkan",
   contacts_moved_to_trash: "Kontak dipindahkan ke Sampah",
   contacts_updated_stat: "Diperbarui",
@@ -1683,9 +2011,11 @@ const common_id_additional = {
   add_members_title: "Tambahkan anggota ke {{name}}",
   add_members_none_left: "Semua kontak sudah ada di grup ini.",
   edit_group: "Edit grup",
-  group_empty_add_hint: "Untuk menambahkan kontak ke grup ini, pilih Tambahkan anggota.",
+  group_empty_add_hint:
+    "Untuk menambahkan kontak ke grup ini, pilih Tambahkan anggota.",
   group_members_label: "Anggota {{name}}",
-  group_modal_description: "Buat grup untuk menulis email kepada beberapa kontak sekaligus.",
+  group_modal_description:
+    "Buat grup untuk menulis email kepada beberapa kontak sekaligus.",
   group_name: "Nama grup",
   groups: "Grup",
   import_add_to_group: "Tambahkan kontak yang diimpor ke grup",
@@ -1695,7 +2025,8 @@ const common_id_additional = {
   import_select_all: "Pilih semua",
   import_selected_count: "{{selected}} dari {{total}} dipilih",
   merge: "Gabungkan",
-  merge_contacts_hint: "Pilih detail yang ingin dipertahankan. Kontak lainnya akan dipindahkan ke Sampah.",
+  merge_contacts_hint:
+    "Pilih detail yang ingin dipertahankan. Kontak lainnya akan dipindahkan ke Sampah.",
   merge_keeps_this: "Dipertahankan",
   merged_contact_preview: "Kontak gabungan",
   no_contact_changes: "Belum ada perubahan",
@@ -1712,7 +2043,8 @@ const common_id_additional = {
   review: "Tinjau",
   add_to_favorites: "Tambahkan ke favorit",
   remove_from_favorites: "Hapus dari favorit",
-  duplicates_found_hint: "Gabungkan agar setiap orang hanya memiliki satu kontak.",
+  duplicates_found_hint:
+    "Gabungkan agar setiap orang hanya memiliki satu kontak.",
   search_groups: "Cari grup",
   select_contact: "Pilih kontak",
   share_contact: "Bagikan kontak",
@@ -1726,39 +2058,57 @@ const common_id_additional = {
   biometry_iris: "iris",
   biometry_generic: "biometrik",
   share_via: "Bagikan melalui",
-  zip_archive: "Arsip ZIP"
+  zip_archive: "Arsip ZIP",
 } satisfies Partial<Translations["common"]>;
 
 const settings_id_additional = {
   plan_required_for_quiet_hours: "Paket {{plan}} diperlukan untuk Jam Tenang",
-  plan_required_for_remove_branding: "Paket {{plan}} diperlukan untuk menghapus merek Aster",
-  plan_required_for_vacation_reply: "Paket {{plan}} diperlukan untuk balasan saat liburan",
-  plan_required_for_directories: "Paket {{plan}} diperlukan untuk direktori alias",
-  plan_required_for_contact_merge: "Paket {{plan}} diperlukan untuk menggabungkan kontak duplikat",
-  plan_required_for_key_rotation: "Paket {{plan}} diperlukan untuk rotasi kunci khusus",
-  plan_required_for_encrypted_export: "Paket {{plan}} diperlukan untuk ekspor terenkripsi",
+  plan_required_for_remove_branding:
+    "Paket {{plan}} diperlukan untuk menghapus merek Aster",
+  plan_required_for_vacation_reply:
+    "Paket {{plan}} diperlukan untuk balasan saat liburan",
+  plan_required_for_directories:
+    "Paket {{plan}} diperlukan untuk direktori alias",
+  plan_required_for_contact_merge:
+    "Paket {{plan}} diperlukan untuk menggabungkan kontak duplikat",
+  plan_required_for_key_rotation:
+    "Paket {{plan}} diperlukan untuk rotasi kunci khusus",
+  plan_required_for_encrypted_export:
+    "Paket {{plan}} diperlukan untuk ekspor terenkripsi",
   plan_required_for_mta_sts: "Paket {{plan}} diperlukan untuk hosting MTA-STS",
-  plan_required_for_locked_folders: "Paket {{plan}} diperlukan untuk folder yang dilindungi kata sandi",
-  plan_required_for_dedicated_support: "Paket {{plan}} diperlukan untuk dukungan khusus",
+  plan_required_for_locked_folders:
+    "Paket {{plan}} diperlukan untuk folder yang dilindungi kata sandi",
+  plan_required_for_dedicated_support:
+    "Paket {{plan}} diperlukan untuk dukungan khusus",
   plan_required_for_early_access: "Paket {{plan}} diperlukan untuk akses awal",
-  plan_required_for_receipt_tracking: "Paket {{plan}} diperlukan untuk pelacakan tanda terima dan pengiriman",
-  plan_required_for_primary_renames: "Paket {{plan}} diperlukan untuk mengubah alamat utama",
-  plan_required_for_sender_pinning: "Paket {{plan}} diperlukan untuk menyematkan pengirim",
-  plan_required_for_reverse_contacts: "Paket {{plan}} diperlukan untuk lebih banyak kontak terbalik",
-  upgrade_modal_description_specific: "Anda telah mencapai batas {{resource}} pada paket {{plan}}. Tingkatkan paket untuk mendapatkan lebih banyak.",
-  upgrade_modal_description_generic: "Anda telah mencapai batas pada paket saat ini. Tingkatkan paket untuk mendapatkan lebih banyak.",
+  plan_required_for_receipt_tracking:
+    "Paket {{plan}} diperlukan untuk pelacakan tanda terima dan pengiriman",
+  plan_required_for_primary_renames:
+    "Paket {{plan}} diperlukan untuk mengubah alamat utama",
+  plan_required_for_sender_pinning:
+    "Paket {{plan}} diperlukan untuk menyematkan pengirim",
+  plan_required_for_reverse_contacts:
+    "Paket {{plan}} diperlukan untuk lebih banyak kontak terbalik",
+  upgrade_modal_description_specific:
+    "Anda telah mencapai batas {{resource}} pada paket {{plan}}. Tingkatkan paket untuk mendapatkan lebih banyak.",
+  upgrade_modal_description_generic:
+    "Anda telah mencapai batas pada paket saat ini. Tingkatkan paket untuk mendapatkan lebih banyak.",
   usage_linked_accounts: "Akun yang masuk",
-  upgrade_linked_accounts_note: "Akun Anda tidak terpengaruh. Batas ini menentukan jumlah akun yang dapat tetap masuk di perangkat ini secara bersamaan.",
+  upgrade_linked_accounts_note:
+    "Akun Anda tidak terpengaruh. Batas ini menentukan jumlah akun yang dapat tetap masuk di perangkat ini secara bersamaan.",
   upgrade_linked_accounts_link: "Pelajari cara kerja beberapa akun",
   upgrade_generic_resource: "Batas paket",
-  upgrade_perk_storage: "Lebih banyak penyimpanan untuk email selama bertahun-tahun",
+  upgrade_perk_storage:
+    "Lebih banyak penyimpanan untuk email selama bertahun-tahun",
   upgrade_perk_aliases: "Lebih banyak alias dan domain khusus",
   upgrade_perk_domains: "Filter, tanda tangan, dan templat lanjutan",
-  upgrade_perk_features: "Balasan saat liburan, pengiriman terjadwal, dan lainnya",
+  upgrade_perk_features:
+    "Balasan saat liburan, pengiriman terjadwal, dan lainnya",
   upgrade_view_plans: "Lihat paket",
   upgrade_buy_storage: "Beli penyimpanan",
   upgrade_inline_card_title: "Anda telah mencapai batas paket",
-  upgrade_inline_card_description: "Untuk menambah ruang, tingkatkan paket atau hapus beberapa item.",
+  upgrade_inline_card_description:
+    "Untuk menambah ruang, tingkatkan paket atau hapus beberapa item.",
   promo_code: "Kode promo",
   promo_code_placeholder: "Masukkan kode promo",
   apply_promo: "Terapkan",
@@ -1771,8 +2121,10 @@ const settings_id_additional = {
   promo_validating: "Memvalidasi...",
   promo_applying: "Menerapkan...",
   promo_apply: "Terapkan",
-  promo_then_reverts: "Setelah {{months}} bulan, harga kembali menjadi {{price}}{{interval}}",
-  promo_once_reverts: "Hanya berlaku untuk {{period}} Anda, lalu harga kembali menjadi {{price}}{{interval}}",
+  promo_then_reverts:
+    "Setelah {{months}} bulan, harga kembali menjadi {{price}}{{interval}}",
+  promo_once_reverts:
+    "Hanya berlaku untuk {{period}} Anda, lalu harga kembali menjadi {{price}}{{interval}}",
   promo_forever: "Berlaku selama langganan aktif",
   discount_first_year: "Tahun pertama",
   discount_first_month: "Bulan pertama",
@@ -1781,36 +2133,52 @@ const settings_id_additional = {
   checkout_term_save: "Hemat {{amount}}",
   checkout_term_per_month: "{{amount}}/bulan",
   checkout_term_crypto_only: "Khusus kripto",
-  billing_onion_card_notice: "Untuk membayar dengan kartu, masuk ke app.astermail.org. Pembayaran melalui alamat ini menggunakan kripto.",
-  checkout_card_term_unavailable: "Paket 2 tahun hanya tersedia jika Anda membayar dengan kripto.",
+  billing_onion_card_notice:
+    "Untuk membayar dengan kartu, masuk ke app.astermail.org. Pembayaran melalui alamat ini menggunakan kripto.",
+  checkout_card_term_unavailable:
+    "Paket 2 tahun hanya tersedia jika Anda membayar dengan kripto.",
   checkout_term_total: "Total {{amount}}",
   checkout_method_description: "Pilih cara pembayaran yang Anda inginkan.",
-  checkout_method_card_note: "Diperpanjang otomatis hingga Anda membatalkannya.",
-  checkout_method_crypto_note: "Bayar sekali untuk durasi yang Anda pilih. Tidak ada perpanjangan otomatis.",
+  checkout_method_card_note:
+    "Diperpanjang otomatis hingga Anda membatalkannya.",
+  checkout_method_crypto_note:
+    "Bayar sekali untuk durasi yang Anda pilih. Tidak ada perpanjangan otomatis.",
   checkout_method_title: "Metode pembayaran",
   checkout_description: "Masukkan detail pembayaran untuk berlangganan.",
-  autorenew_notice: "Langganan Anda diperpanjang otomatis sebesar {amount} hingga Anda membatalkannya. Untuk menghindari tagihan berikutnya, batalkan di Pengaturan sebelum tanggal perpanjangan.",
-  autorenew_notice_short: "Paket Anda diperpanjang otomatis saat membayar dengan kartu. Untuk menghindari tagihan berikutnya, batalkan di Pengaturan sebelum tanggal perpanjangan.",
+  autorenew_notice:
+    "Langganan Anda diperpanjang otomatis sebesar {amount} hingga Anda membatalkannya. Untuk menghindari tagihan berikutnya, batalkan di Pengaturan sebelum tanggal perpanjangan.",
+  autorenew_notice_short:
+    "Paket Anda diperpanjang otomatis saat membayar dengan kartu. Untuk menghindari tagihan berikutnya, batalkan di Pengaturan sebelum tanggal perpanjangan.",
   payment_complete: "Pembayaran selesai",
   payment_success: "Pembayaran berhasil",
-  billing_checkout_cancelled: "Pembayaran dibatalkan. Tidak ada biaya yang ditagihkan. Anda dapat mencoba lagi kapan saja melalui Pengaturan.",
+  billing_checkout_cancelled:
+    "Pembayaran dibatalkan. Tidak ada biaya yang ditagihkan. Anda dapat mencoba lagi kapan saja melalui Pengaturan.",
   upgrade_resume_title: "Selesaikan peningkatan paket Anda",
-  upgrade_resume_description: "Anda meninggalkan halaman pembayaran sebelum membayar. Lanjutkan dari langkah terakhir.",
-  payment_failed: "Metode pembayaran Anda tidak berhasil ditagih. Coba lagi atau perbarui metode pembayaran di Pengaturan > Penagihan.",
+  upgrade_resume_description:
+    "Anda meninggalkan halaman pembayaran sebelum membayar. Lanjutkan dari langkah terakhir.",
+  payment_failed:
+    "Metode pembayaran Anda tidak berhasil ditagih. Coba lagi atau perbarui metode pembayaran di Pengaturan > Penagihan.",
   finish_plan_setup_title: "Selesaikan penyiapan paket {{plan}} Anda",
-  finish_plan_setup_message: "Anda menutup halaman pembayaran sebelum membayar. Akun Anda akan tetap menggunakan paket gratis hingga proses selesai.",
+  finish_plan_setup_message:
+    "Anda menutup halaman pembayaran sebelum membayar. Akun Anda akan tetap menggunakan paket gratis hingga proses selesai.",
   finish_plan_setup_action: "Selesaikan penyiapan",
-  yearly_switch_title: "Beralih ke paket tahunan dan hemat {{amount}} per tahun",
-  yearly_switch_body: "Saat ini Anda membayar {{monthly}} per bulan. Dengan paket tahunan, biayanya setara dengan {{yearly_monthly}} per bulan, dan tagihan berikutnya akan disesuaikan dengan waktu yang sudah Anda bayar.",
+  yearly_switch_title:
+    "Beralih ke paket tahunan dan hemat {{amount}} per tahun",
+  yearly_switch_body:
+    "Saat ini Anda membayar {{monthly}} per bulan. Dengan paket tahunan, biayanya setara dengan {{yearly_monthly}} per bulan, dan tagihan berikutnya akan disesuaikan dengan waktu yang sudah Anda bayar.",
   yearly_switch_action: "Beralih ke paket tahunan",
   win_back_offer_title: "Diskon {{discount}} Anda masih tersedia",
-  win_back_offer_expires_today: "Hari ini adalah hari terakhir untuk menggunakannya.",
+  win_back_offer_expires_today:
+    "Hari ini adalah hari terakhir untuk menggunakannya.",
   win_back_offer_expires_tomorrow: "Penawaran berakhir besok.",
   win_back_offer_expires_in: "Penawaran berakhir dalam {{days}} hari.",
-  win_back_offer_auto_applied: "Diskon sudah ditambahkan ke akun Anda, jadi akan diterapkan otomatis saat pembayaran. Kode {{code}}.",
+  win_back_offer_auto_applied:
+    "Diskon sudah ditambahkan ke akun Anda, jadi akan diterapkan otomatis saat pembayaran. Kode {{code}}.",
   win_back_offer_action: "Pilih paket",
-  payment_activation_pending: "Pembayaran Anda berhasil, tetapi paket belum aktif. Segarkan halaman sebentar lagi. Jika tetap belum aktif, hubungi dukungan.",
-  payment_processing_delayed: "Pembayaran Anda sedang diproses. Aktivasi mungkin memerlukan waktu beberapa saat.",
+  payment_activation_pending:
+    "Pembayaran Anda berhasil, tetapi paket belum aktif. Segarkan halaman sebentar lagi. Jika tetap belum aktif, hubungi dukungan.",
+  payment_processing_delayed:
+    "Pembayaran Anda sedang diproses. Aktivasi mungkin memerlukan waktu beberapa saat.",
   payment_details: "Detail pembayaran",
   card_number: "Nomor kartu",
   card_expiry: "Tanggal kedaluwarsa",
@@ -1819,19 +2187,25 @@ const settings_id_additional = {
   billing_postal: "Kode pos",
   processing_payment: "Memproses pembayaran...",
   subscribe_now: "Berlangganan sekarang",
-  stripe_secure_notice: "Dilindungi oleh Stripe. Informasi pembayaran Anda dienkripsi.",
+  stripe_secure_notice:
+    "Dilindungi oleh Stripe. Informasi pembayaran Anda dienkripsi.",
   preparing_checkout: "Menyiapkan pembayaran...",
-  first_addon_discount_applied: "{{months}} bulan pertama Anda mendapat diskon {{percent}}%",
-  first_addon_discount_applied_singular: "Bulan pertama Anda mendapat diskon {{percent}}%",
-  credits_will_be_applied: "Kredit sebesar {{amount}} akan diterapkan saat pembayaran",
+  first_addon_discount_applied:
+    "{{months}} bulan pertama Anda mendapat diskon {{percent}}%",
+  first_addon_discount_applied_singular:
+    "Bulan pertama Anda mendapat diskon {{percent}}%",
+  credits_will_be_applied:
+    "Kredit sebesar {{amount}} akan diterapkan saat pembayaran",
   checkout_method_card: "Kartu",
   checkout_method_wallet: "Apple Pay / Google Pay",
   checkout_method_sepa: "SEPA",
   checkout_method_cashapp: "Cash App",
   checkout_method_crypto: "Kripto",
   crypto_pay_now: "Bayar dengan kripto",
-  crypto_select_term: "Pilih durasi. Anda akan ditagih sekali dalam USDC, dan paket tetap aktif hingga akhir durasi. Tidak ada perpanjangan otomatis.",
-  cashapp_redirect_notice: "Anda akan dialihkan ke Cash App untuk menyetujui pembayaran ini. Kembali ke sini setelah menyetujui untuk menyelesaikan proses.",
+  crypto_select_term:
+    "Pilih durasi. Anda akan ditagih sekali dalam USDC, dan paket tetap aktif hingga akhir durasi. Tidak ada perpanjangan otomatis.",
+  cashapp_redirect_notice:
+    "Anda akan dialihkan ke Cash App untuk menyetujui pembayaran ini. Kembali ke sini setelah menyetujui untuk menyelesaikan proses.",
   checkout_card_number: "Nomor kartu",
   checkout_card_expiry: "Kedaluwarsa",
   checkout_card_cvc: "CVC",
@@ -1859,15 +2233,19 @@ const settings_id_additional = {
   adding_card: "Menambahkan...",
   card_added: "Metode pembayaran ditambahkan",
   payment_retry_succeeded: "Pembayaran Anda berhasil. Paket Anda tetap aktif.",
-  payment_retry_failed: "Bank Anda menolak kartu tersebut. Coba metode pembayaran lain.",
+  payment_retry_failed:
+    "Bank Anda menolak kartu tersebut. Coba metode pembayaran lain.",
   card_removed: "Metode pembayaran dihapus",
   default_updated: "Metode pembayaran default diperbarui",
-  payment_settled: "Metode pembayaran default diperbarui. Saldo tertunggak Anda telah dibayar.",
-  payment_still_due: "Kartu Anda tersimpan, tetapi saldo tertunggak belum dibayar. Coba kartu lain agar paket tetap aktif.",
+  payment_settled:
+    "Metode pembayaran default diperbarui. Saldo tertunggak Anda telah dibayar.",
+  payment_still_due:
+    "Kartu Anda tersimpan, tetapi saldo tertunggak belum dibayar. Coba kartu lain agar paket tetap aktif.",
   no_payment_methods: "Tidak ada metode pembayaran yang tersimpan",
   save_card: "Simpan kartu",
   cancel_reason_title: "Sebelum Anda pergi",
-  cancel_reason_description: "Apa alasan Anda membatalkan? Ini opsional dan membantu kami meningkatkan layanan.",
+  cancel_reason_description:
+    "Apa alasan Anda membatalkan? Ini opsional dan membantu kami meningkatkan layanan.",
   cancel_reason_too_expensive: "Terlalu mahal",
   cancel_reason_not_using: "Saya tidak cukup sering menggunakannya",
   cancel_reason_missing_feature: "Fitur yang saya butuhkan tidak tersedia",
@@ -1876,27 +2254,41 @@ const settings_id_additional = {
   cancel_reason_privacy_trust: "Kekhawatiran tentang privasi atau kepercayaan",
   cancel_reason_just_testing: "Saya hanya sedang mencobanya",
   cancel_reason_other: "Alasan lain",
-  cancel_reason_text_placeholder: "Ada hal lain yang ingin Anda sampaikan? (opsional)",
-  cancel_reason_placeholder_too_expensive: "Harga berapa yang menurut Anda wajar?",
-  cancel_reason_placeholder_not_using: "Apa yang dapat membuat layanan ini menjadi bagian dari rutinitas Anda?",
+  cancel_reason_text_placeholder:
+    "Ada hal lain yang ingin Anda sampaikan? (opsional)",
+  cancel_reason_placeholder_too_expensive:
+    "Harga berapa yang menurut Anda wajar?",
+  cancel_reason_placeholder_not_using:
+    "Apa yang dapat membuat layanan ini menjadi bagian dari rutinitas Anda?",
   cancel_reason_placeholder_missing_feature: "Fitur apa yang Anda butuhkan?",
-  cancel_reason_placeholder_switched_provider: "Layanan apa yang Anda gunakan sekarang, dan apa yang membuat Anda memilihnya?",
+  cancel_reason_placeholder_switched_provider:
+    "Layanan apa yang Anda gunakan sekarang, dan apa yang membuat Anda memilihnya?",
   cancel_reason_placeholder_bugs: "Masalah apa yang paling mengganggu Anda?",
   cancel_reason_placeholder_privacy_trust: "Apa yang menimbulkan kekhawatiran?",
-  cancel_reason_placeholder_just_testing: "Apa yang ingin Anda ketahui saat mencobanya?",
-  cancel_reason_placeholder_other: "Apa alasan Anda memutuskan untuk membatalkan?",
-  cancel_not_cancellable: "Langganan ini tidak dapat dibatalkan melalui aplikasi. Hubungi dukungan untuk membatalkannya.",
-  cancel_failed: "Paket Anda tidak dibatalkan. Penagihan Anda tidak berubah, jadi Anda dapat mencoba lagi.",
+  cancel_reason_placeholder_just_testing:
+    "Apa yang ingin Anda ketahui saat mencobanya?",
+  cancel_reason_placeholder_other:
+    "Apa alasan Anda memutuskan untuk membatalkan?",
+  cancel_not_cancellable:
+    "Langganan ini tidak dapat dibatalkan melalui aplikasi. Hubungi dukungan untuk membatalkannya.",
+  cancel_failed:
+    "Paket Anda tidak dibatalkan. Penagihan Anda tidak berubah, jadi Anda dapat mencoba lagi.",
   cancel_reason_continue: "Lanjutkan",
   cancel_impact_title: "Perubahan setelah Anda membatalkan",
-  cancel_impact_description: "Paket Anda tetap aktif hingga {{date}}. Setelah itu:",
+  cancel_impact_description:
+    "Paket Anda tetap aktif hingga {{date}}. Setelah itu:",
   cancel_impact_description_nodate: "Saat periode penagihan saat ini berakhir:",
   cancel_impact_loading: "Memeriksa perubahan pada akun Anda...",
-  cancel_impact_unavailable: "Detail tidak dapat dimuat. Anda tetap dapat membatalkan.",
-  cancel_impact_storage: "Penyimpanan turun dari {{current}} menjadi {{after}}.",
-  cancel_impact_storage_over: "Anda menggunakan {{used}}, melebihi batas tersebut. Selama penggunaan Anda masih melebihi batas, email masuk akan ditolak, dan setelah 7 hari penolakan menjadi permanen.",
-  cancel_impact_aliases: "{{count}} alias akan berhenti menerima email setelah {{days}} hari.",
-  cancel_impact_aliases_one: "{{count}} alias akan berhenti menerima email setelah {{days}} hari.",
+  cancel_impact_unavailable:
+    "Detail tidak dapat dimuat. Anda tetap dapat membatalkan.",
+  cancel_impact_storage:
+    "Penyimpanan turun dari {{current}} menjadi {{after}}.",
+  cancel_impact_storage_over:
+    "Anda menggunakan {{used}}, melebihi batas tersebut. Selama penggunaan Anda masih melebihi batas, email masuk akan ditolak, dan setelah 7 hari penolakan menjadi permanen.",
+  cancel_impact_aliases:
+    "{{count}} alias akan berhenti menerima email setelah {{days}} hari.",
+  cancel_impact_aliases_one:
+    "{{count}} alias akan berhenti menerima email setelah {{days}} hari.",
   cancel_impact_domains: "{{count}} domain khusus akan ditangguhkan.",
   cancel_impact_domains_one: "{{count}} domain khusus akan ditangguhkan.",
   cancel_impact_catch_all: "Alamat catch-all akan dinonaktifkan.",
@@ -1904,39 +2296,55 @@ const settings_id_additional = {
   cancel_impact_templates_one: "{{count}} templat email akan dinonaktifkan.",
   cancel_impact_signatures: "{{count}} tanda tangan akan dinonaktifkan.",
   cancel_impact_signatures_one: "{{count}} tanda tangan akan dinonaktifkan.",
-  cancel_impact_family: "{{count}} anggota keluarga akan memasuki masa tenggang {{days}} hari.",
-  cancel_impact_family_one: "{{count}} anggota keluarga akan memasuki masa tenggang {{days}} hari.",
-  cancel_impact_family_addresses: "{{count}} alamat keluarga yang dicadangkan akan dilepas.",
-  cancel_impact_family_addresses_one: "{{count}} alamat keluarga yang dicadangkan akan dilepas.",
+  cancel_impact_family:
+    "{{count}} anggota keluarga akan memasuki masa tenggang {{days}} hari.",
+  cancel_impact_family_one:
+    "{{count}} anggota keluarga akan memasuki masa tenggang {{days}} hari.",
+  cancel_impact_family_addresses:
+    "{{count}} alamat keluarga yang dicadangkan akan dilepas.",
+  cancel_impact_family_addresses_one:
+    "{{count}} alamat keluarga yang dicadangkan akan dilepas.",
   cancel_impact_features: "{{count}} fitur berbayar akan dinonaktifkan.",
   cancel_impact_features_one: "{{count}} fitur berbayar akan dinonaktifkan.",
-  cancel_impact_reactivate_hint: "Tidak ada yang dihapus. Berlangganan kembali akan memulihkan hal-hal yang dinonaktifkan, sesuai batas paket baru Anda.",
+  cancel_impact_reactivate_hint:
+    "Tidak ada yang dihapus. Berlangganan kembali akan memulihkan hal-hal yang dinonaktifkan, sesuai batas paket baru Anda.",
   cancel_impact_continue: "Lanjutkan pembatalan",
   cancel_offer_yearly_title: "Bayar tahunan saja",
-  cancel_offer_yearly_description: "Anda dapat mempertahankan paket dan membayar lebih murah dengan penagihan setahun sekali.",
+  cancel_offer_yearly_description:
+    "Anda dapat mempertahankan paket dan membayar lebih murah dengan penagihan setahun sekali.",
   cancel_offer_both_title: "Cara untuk membayar lebih murah",
-  cancel_offer_both_description: "Anda dapat membayar tahunan untuk paket saat ini atau beralih ke paket yang lebih murah dan tetap mempertahankan akun.",
-  cancel_offer_yearly_body: "Pertahankan {{plan}} dengan biaya {{price}} per bulan, ditagih setiap tahun. Anda menghemat {{amount}} per tahun dibandingkan penagihan bulanan.",
+  cancel_offer_both_description:
+    "Anda dapat membayar tahunan untuk paket saat ini atau beralih ke paket yang lebih murah dan tetap mempertahankan akun.",
+  cancel_offer_yearly_body:
+    "Pertahankan {{plan}} dengan biaya {{price}} per bulan, ditagih setiap tahun. Anda menghemat {{amount}} per tahun dibandingkan penagihan bulanan.",
   cancel_offer_yearly_heading: "{{plan}}, ditagih setiap tahun",
   cancel_offer_per_month: "per bulan",
-  cancel_offer_yearly_billed: "Ditagih sebesar {{total}} sekali setahun. Anda menghemat {{amount}} dibandingkan penagihan bulanan.",
-  cancel_offer_downgrade_detail: "Email, alias, dan pengaturan Anda tetap seperti semula.",
+  cancel_offer_yearly_billed:
+    "Ditagih sebesar {{total}} sekali setahun. Anda menghemat {{amount}} dibandingkan penagihan bulanan.",
+  cancel_offer_downgrade_detail:
+    "Email, alias, dan pengaturan Anda tetap seperti semula.",
   cancel_offer_save_badge: "Hemat {{amount}}",
   cancel_offer_title: "Pilih paket yang lebih kecil",
-  cancel_offer_description: "Anda dapat beralih ke paket yang lebih murah dan tetap mempertahankan akun.",
-  cancel_offer_body: "{{plan}} seharga {{price}} per bulan. Email, alias, dan pengaturan Anda tetap seperti semula.",
+  cancel_offer_description:
+    "Anda dapat beralih ke paket yang lebih murah dan tetap mempertahankan akun.",
+  cancel_offer_body:
+    "{{plan}} seharga {{price}} per bulan. Email, alias, dan pengaturan Anda tetap seperti semula.",
   cancel_offer_switch: "Beralih ke {{plan}}",
-  cancel_offer_hint: "Apa pun yang melebihi batas paket yang lebih kecil akan dinonaktifkan seperti saat Anda membatalkan langganan.",
+  cancel_offer_hint:
+    "Apa pun yang melebihi batas paket yang lebih kecil akan dinonaktifkan seperti saat Anda membatalkan langganan.",
   cancel_offer_continue: "Lanjutkan pembatalan",
   cancel_now: "Batalkan langganan",
   cancel_see_options: "Lihat cara mempertahankan paket saya",
   public_cancel_title: "Batalkan paket Anda",
-  public_cancel_description: "Untuk membatalkan paket tanpa masuk, masukkan alamat akun. Anda akan menerima email berisi tautan konfirmasi.",
+  public_cancel_description:
+    "Untuk membatalkan paket tanpa masuk, masukkan alamat akun. Anda akan menerima email berisi tautan konfirmasi.",
   public_cancel_address_label: "Alamat Aster Mail",
   public_cancel_submit: "Kirim tautan pembatalan",
   public_cancel_done_title: "Periksa kotak masuk Anda",
-  public_cancel_done_body: "Jika alamat ini memiliki paket yang dapat dibatalkan di sini, tautan konfirmasi akan dikirim ke kotak masuk dan email pemulihannya. Buka tautan dalam 24 jam untuk menyelesaikan pembatalan.",
-  public_cancel_store_note: "Jika Anda berlangganan melalui Google Play atau App Store, batalkan melalui pengaturan langganan di toko tersebut.",
+  public_cancel_done_body:
+    "Jika alamat ini memiliki paket yang dapat dibatalkan di sini, tautan konfirmasi akan dikirim ke kotak masuk dan email pemulihannya. Buka tautan dalam 24 jam untuk menyelesaikan pembatalan.",
+  public_cancel_store_note:
+    "Jika Anda berlangganan melalui Google Play atau App Store, batalkan melalui pengaturan langganan di toko tersebut.",
   public_cancel_invalid: "Masukkan alamat yang valid.",
   public_cancel_error: "Permintaan Anda tidak berhasil diproses. Coba lagi.",
   public_cancel_rate_limited: "Terlalu banyak permintaan. Coba lagi nanti.",
@@ -1944,69 +2352,96 @@ const settings_id_additional = {
   public_cancel_reason_label: "Alasan pembatalan (opsional)",
   public_cancel_confirm_title: "Konfirmasi pembatalan",
   public_cancel_ends_on: "Paket {{plan}} Anda berakhir pada {{date}}.",
-  public_cancel_ends_period: "Paket {{plan}} Anda berakhir pada akhir periode penagihan saat ini.",
-  public_cancel_confirm_note: "Anda tetap dapat menggunakan semua fitur hingga saat itu, dan tidak akan ditagih lagi.",
+  public_cancel_ends_period:
+    "Paket {{plan}} Anda berakhir pada akhir periode penagihan saat ini.",
+  public_cancel_confirm_note:
+    "Anda tetap dapat menggunakan semua fitur hingga saat itu, dan tidak akan ditagih lagi.",
   public_cancel_confirm_button: "Batalkan paket saya",
   public_cancel_keep: "Pertahankan paket saya",
-  public_cancel_alternatives: "Untuk menjeda paket atau beralih ke harga yang lebih rendah, masuk dan buka Penagihan.",
+  public_cancel_alternatives:
+    "Untuk menjeda paket atau beralih ke harga yang lebih rendah, masuk dan buka Penagihan.",
   public_cancel_confirmed_title: "Paket Anda dibatalkan",
-  public_cancel_confirmed_note: "Email konfirmasi sedang dikirim ke kotak masuk Anda. Jika ingin mempertahankan paket, masuk, buka Penagihan, lalu klik Aktifkan kembali.",
+  public_cancel_confirmed_note:
+    "Email konfirmasi sedang dikirim ke kotak masuk Anda. Jika ingin mempertahankan paket, masuk, buka Penagihan, lalu klik Aktifkan kembali.",
   public_cancel_already_title: "Paket ini sudah dibatalkan",
   public_cancel_link_invalid_title: "Tautan ini tidak berlaku lagi",
-  public_cancel_link_invalid_body: "Tautan pembatalan hanya dapat digunakan sekali dan kedaluwarsa setelah 24 jam. Untuk mendapatkan tautan baru, masukkan alamat Anda lagi.",
+  public_cancel_link_invalid_body:
+    "Tautan pembatalan hanya dapat digunakan sekali dan kedaluwarsa setelah 24 jam. Untuk mendapatkan tautan baru, masukkan alamat Anda lagi.",
   public_cancel_request_again: "Dapatkan tautan baru",
   pause_offer_title: "Jeda paket Anda saja",
-  pause_offer_description: "Beristirahat hingga 3 bulan tanpa kehilangan apa pun.",
-  pause_offer_body: "Anda tetap memiliki {{plan}} hingga {{date}}. Selama paket dijeda, Anda tidak ditagih, akun menggunakan batas paket gratis, dan alamat Anda tetap menerima email. Tidak ada yang dihapus.",
+  pause_offer_description:
+    "Beristirahat hingga 3 bulan tanpa kehilangan apa pun.",
+  pause_offer_body:
+    "Anda tetap memiliki {{plan}} hingga {{date}}. Selama paket dijeda, Anda tidak ditagih, akun menggunakan batas paket gratis, dan alamat Anda tetap menerima email. Tidak ada yang dihapus.",
   pause_offer_length_label: "Durasi jeda",
   pause_length_1: "1 bulan",
   pause_length_2: "2 bulan",
   pause_length_3: "3 bulan",
   pause_offer_resume_on: "Penagihan dilanjutkan secara otomatis pada {{date}}.",
   pause_offer_action: "Jeda saja",
-  pause_offer_scheduled_toast: "Jeda paket dijadwalkan. Penagihan dilanjutkan pada {{date}}.",
+  pause_offer_scheduled_toast:
+    "Jeda paket dijadwalkan. Penagihan dilanjutkan pada {{date}}.",
   pause_offer_failed: "Paket Anda tidak dapat dijeda. Coba lagi.",
   save_offer_title: "Pilih harga yang lebih rendah",
-  save_offer_description: "Anda dapat mempertahankan paket dan membayar lebih murah untuk sementara.",
-  save_offer_body: "Pertahankan {{plan}} dengan diskon {{percent}}% untuk {{count}} pembayaran bulanan berikutnya. Email, alamat, dan pengaturan Anda tetap seperti semula.",
-  save_offer_body_one: "Pertahankan {{plan}} dengan diskon {{percent}}% untuk pembayaran bulanan berikutnya. Email, alamat, dan pengaturan Anda tetap seperti semula.",
+  save_offer_description:
+    "Anda dapat mempertahankan paket dan membayar lebih murah untuk sementara.",
+  save_offer_body:
+    "Pertahankan {{plan}} dengan diskon {{percent}}% untuk {{count}} pembayaran bulanan berikutnya. Email, alamat, dan pengaturan Anda tetap seperti semula.",
+  save_offer_body_one:
+    "Pertahankan {{plan}} dengan diskon {{percent}}% untuk pembayaran bulanan berikutnya. Email, alamat, dan pengaturan Anda tetap seperti semula.",
   save_offer_action: "Pertahankan paket saya dengan diskon {{percent}}%",
-  save_offer_hint: "Setelah diskon berakhir, paket Anda diperpanjang dengan harga normal. Penawaran ini hanya tersedia sekali per akun.",
-  save_offer_applied_toast: "Diskon aktif. Anda membayar {{percent}}% lebih murah untuk {{count}} pembayaran bulanan berikutnya.",
-  save_offer_applied_toast_one: "Diskon aktif. Anda membayar {{percent}}% lebih murah untuk pembayaran bulanan berikutnya.",
+  save_offer_hint:
+    "Setelah diskon berakhir, paket Anda diperpanjang dengan harga normal. Penawaran ini hanya tersedia sekali per akun.",
+  save_offer_applied_toast:
+    "Diskon aktif. Anda membayar {{percent}}% lebih murah untuk {{count}} pembayaran bulanan berikutnya.",
+  save_offer_applied_toast_one:
+    "Diskon aktif. Anda membayar {{percent}}% lebih murah untuk pembayaran bulanan berikutnya.",
   save_offer_failed: "Diskon tidak dapat diterapkan. Coba lagi.",
-  pause_cancel_note: "Paket Anda sedang dijeda, jadi pembatalan langsung berlaku dan penagihan tidak akan dilanjutkan.",
+  pause_cancel_note:
+    "Paket Anda sedang dijeda, jadi pembatalan langsung berlaku dan penagihan tidak akan dilanjutkan.",
   pause_scheduled_title: "Jeda dijadwalkan",
-  pause_scheduled_body: "Paket Anda dijeda pada {{start}} dan penagihan dilanjutkan pada {{end}}. Hingga saat itu, tidak ada perubahan.",
+  pause_scheduled_body:
+    "Paket Anda dijeda pada {{start}} dan penagihan dilanjutkan pada {{end}}. Hingga saat itu, tidak ada perubahan.",
   pause_active_title: "Dijeda hingga {{date}}",
-  pause_active_body: "Anda tidak ditagih selama paket dijeda, dan akun menggunakan batas paket gratis. Email, alamat, dan pengaturan Anda tetap seperti semula.",
+  pause_active_body:
+    "Anda tidak ditagih selama paket dijeda, dan akun menggunakan batas paket gratis. Email, alamat, dan pengaturan Anda tetap seperti semula.",
   pause_resume_action: "Lanjutkan",
   pause_cancel_scheduled_action: "Batalkan jeda",
   pause_resumed_toast: "Paket Anda aktif kembali.",
-  pause_schedule_cleared_toast: "Jeda dibatalkan, dan paket Anda diperpanjang seperti biasa.",
+  pause_schedule_cleared_toast:
+    "Jeda dibatalkan, dan paket Anda diperpanjang seperti biasa.",
   pause_resume_failed: "Paket Anda tidak dapat dilanjutkan. Coba lagi.",
   cancel_final_title: "Konfirmasi pembatalan",
-  cancel_final_description: "Paket {{plan}} Anda tetap aktif hingga {{date}} dan tidak akan diperpanjang setelah itu.",
-  cancel_final_description_nodate: "Paket {{plan}} Anda tetap aktif hingga akhir periode penagihan saat ini dan tidak akan diperpanjang setelah itu.",
+  cancel_final_description:
+    "Paket {{plan}} Anda tetap aktif hingga {{date}} dan tidak akan diperpanjang setelah itu.",
+  cancel_final_description_nodate:
+    "Paket {{plan}} Anda tetap aktif hingga akhir periode penagihan saat ini dan tidak akan diperpanjang setelah itu.",
   cancel_final_confirm: "Batalkan paket saya",
   cancel_confirm_title: "Batalkan langganan",
-  cancel_confirm_description: "Batalkan langganan Anda? Paket tetap aktif hingga akhir periode penagihan saat ini.",
+  cancel_confirm_description:
+    "Batalkan langganan Anda? Paket tetap aktif hingga akhir periode penagihan saat ini.",
   cancel_enter_password: "Masukkan kata sandi untuk mengonfirmasi pembatalan:",
   cancel_password_placeholder: "Masukkan kata sandi",
   cancel_confirm_button: "Batalkan langganan",
-  cancel_password_required: "Kata sandi Anda digunakan untuk mengonfirmasi bahwa Anda ingin membatalkan.",
-  cancel_password_error: "Paket Anda tidak dapat dibatalkan. Periksa kata sandi dan coba lagi. Paket dan penagihan Anda tidak berubah.",
+  cancel_password_required:
+    "Kata sandi Anda digunakan untuk mengonfirmasi bahwa Anda ingin membatalkan.",
+  cancel_password_error:
+    "Paket Anda tidak dapat dibatalkan. Periksa kata sandi dan coba lagi. Paket dan penagihan Anda tidak berubah.",
   credits: "Kredit",
-  credits_description: "Dapatkan kredit melalui referral, kode promo, dan kartu hadiah. Kredit dapat digunakan untuk membayar perpanjangan paket.",
+  credits_description:
+    "Dapatkan kredit melalui referral, kode promo, dan kartu hadiah. Kredit dapat digunakan untuk membayar perpanjangan paket.",
   credit_balance: "Saldo kredit",
   use_credits_for_renewals: "Gunakan kredit untuk perpanjangan",
-  use_credits_for_renewals_description: "Terapkan saldo kredit secara otomatis untuk perpanjangan paket dan add-on. Jika saldo tidak mencukupi untuk seluruh jumlah, sisanya ditagihkan ke metode pembayaran Anda.",
+  use_credits_for_renewals_description:
+    "Terapkan saldo kredit secara otomatis untuk perpanjangan paket dan add-on. Jika saldo tidak mencukupi untuk seluruh jumlah, sisanya ditagihkan ke metode pembayaran Anda.",
   credits_toggle_updated: "Pengaturan kredit diperbarui",
-  credits_toggle_failed: "Pengaturan ini tidak dapat disimpan. Coba lagi. Nilai sebelumnya masih aktif.",
+  credits_toggle_failed:
+    "Pengaturan ini tidak dapat disimpan. Coba lagi. Nilai sebelumnya masih aktif.",
   credits_earn_first: "Dapatkan kredit untuk mengaktifkan ini",
   recent_transactions: "Transaksi terbaru",
   view_all_transactions: "Lihat semua",
-  no_credits_yet: "Belum ada kredit. Dapatkan kredit melalui referral atau kartu hadiah.",
+  no_credits_yet:
+    "Belum ada kredit. Dapatkan kredit melalui referral atau kartu hadiah.",
   credit_type_referral_reward: "Referral",
   credit_type_referral_commission: "Komisi",
   credit_type_admin_grant: "Bonus",
@@ -2026,7 +2461,8 @@ const settings_id_additional = {
   credit_type_prepaid_switch_residual: "Perubahan paket",
   credit_type_prepaid_switch_residual_reversal: "Pembalikan perubahan paket",
   top_up_credits: "Isi saldo kredit",
-  top_up_credits_description: "Tambahkan kredit ke akun Anda. Kredit diterapkan secara otomatis untuk perpanjangan paket.",
+  top_up_credits_description:
+    "Tambahkan kredit ke akun Anda. Kredit diterapkan secara otomatis untuk perpanjangan paket.",
   credit_packages_loading: "Memuat paket...",
   credit_packages_failed: "Paket kredit tidak dapat dimuat.",
   credit_package_bonus: "+{{ bonus }} bonus",
@@ -2041,33 +2477,48 @@ const settings_id_additional = {
   in_credits: "dalam kredit",
   credit_transactions: "Transaksi kredit",
   academic_discount_title: "Diskon mahasiswa dan jurnalis",
-  academic_discount_description: "Diskon 30% untuk paket individu bagi mahasiswa dan jurnalis terverifikasi.",
-  academic_intro: "Verifikasi alamat email akademik Anda untuk mendapatkan kode diskon pribadi 30% untuk paket Star, Nova, dan Supernova.",
+  academic_discount_description:
+    "Diskon 30% untuk paket individu bagi mahasiswa dan jurnalis terverifikasi.",
+  academic_intro:
+    "Verifikasi alamat email akademik Anda untuk mendapatkan kode diskon pribadi 30% untuk paket Star, Nova, dan Supernova.",
   academic_email_placeholder: "you@university.edu",
   academic_send_verification: "Kirim verifikasi",
   academic_sending: "Mengirim...",
-  academic_verification_sent: "Email verifikasi terkirim. Periksa kotak masuk email akademik Anda.",
+  academic_verification_sent:
+    "Email verifikasi terkirim. Periksa kotak masuk email akademik Anda.",
   academic_pending_title: "Menunggu verifikasi",
-  academic_pending_description: "Kami mengirim tautan verifikasi ke email akademik Anda. Tautan akan kedaluwarsa dalam 24 jam.",
+  academic_pending_description:
+    "Kami mengirim tautan verifikasi ke email akademik Anda. Tautan akan kedaluwarsa dalam 24 jam.",
   academic_resend: "Kirim ulang email",
   academic_resend_cooldown: "Kirim ulang dalam {{ seconds }} d",
   academic_code_ready_title: "Kode diskon Anda",
-  academic_use_at_checkout: "Kode diterapkan secara otomatis saat pembayaran. Anda juga dapat memasukkannya secara manual.",
-  academic_terms: "Diskon 30% selama 12 bulan untuk paket individu. Gunakan dalam 90 hari.",
-  academic_verified_toast: "Email akademik terverifikasi. Kode diskon Anda siap digunakan.",
-  academic_failed_toast: "Email Anda tidak dapat diverifikasi. Tautan mungkin sudah kedaluwarsa. Minta tautan baru.",
-  academic_invalid_email: "Gunakan alamat email akademik, misalnya yang berakhiran .edu atau .ac.uk. Jika universitas Anda menggunakan domain lain, hubungi dukungan.",
-  academic_email_in_use: "Email akademik ini sudah digunakan untuk mendapatkan diskon.",
+  academic_use_at_checkout:
+    "Kode diterapkan secara otomatis saat pembayaran. Anda juga dapat memasukkannya secara manual.",
+  academic_terms:
+    "Diskon 30% selama 12 bulan untuk paket individu. Gunakan dalam 90 hari.",
+  academic_verified_toast:
+    "Email akademik terverifikasi. Kode diskon Anda siap digunakan.",
+  academic_failed_toast:
+    "Email Anda tidak dapat diverifikasi. Tautan mungkin sudah kedaluwarsa. Minta tautan baru.",
+  academic_invalid_email:
+    "Gunakan alamat email akademik, misalnya yang berakhiran .edu atau .ac.uk. Jika universitas Anda menggunakan domain lain, hubungi dukungan.",
+  academic_email_in_use:
+    "Email akademik ini sudah digunakan untuk mendapatkan diskon.",
   academic_request_failed: "Email verifikasi tidak dapat dikirim. Coba lagi.",
   academic_copy_failed: "Kode tidak dapat disalin.",
   academic_captcha_required: "Selesaikan verifikasi captcha.",
-  academic_captcha_unavailable: "Aster Mail tidak dapat memverifikasi permintaan Anda saat ini. Coba lagi nanti atau ajukan diskon melalui web.",
-  academic_too_many_attempts: "Anda telah mengirim terlalu banyak permintaan verifikasi. Coba lagi nanti.",
-  academic_no_pending_request: "Permintaan verifikasi Anda tidak lagi tertunda. Masukkan kembali email akademik Anda.",
-  academic_journalist_hint: "Jurnalis? Hubungi dukungan dengan bukti identitas pers untuk mendapatkan kode.",
+  academic_captcha_unavailable:
+    "Aster Mail tidak dapat memverifikasi permintaan Anda saat ini. Coba lagi nanti atau ajukan diskon melalui web.",
+  academic_too_many_attempts:
+    "Anda telah mengirim terlalu banyak permintaan verifikasi. Coba lagi nanti.",
+  academic_no_pending_request:
+    "Permintaan verifikasi Anda tidak lagi tertunda. Masukkan kembali email akademik Anda.",
+  academic_journalist_hint:
+    "Jurnalis? Hubungi dukungan dengan bukti identitas pers untuk mendapatkan kode.",
   refer_a_friend: "Ajak teman",
   referral_program: "Program referral",
-  referral_program_description: "Undang teman ke Aster Mail. Anda berdua akan mendapat tambahan penyimpanan {{ amount }} setelah mereka mulai menggunakan akun.",
+  referral_program_description:
+    "Undang teman ke Aster Mail. Anda berdua akan mendapat tambahan penyimpanan {{ amount }} setelah mereka mulai menggunakan akun.",
   your_referral_link: "Tautan referral Anda",
   copy_link: "Salin tautan",
   link_copied: "Tautan disalin ke papan klip",
@@ -2076,17 +2527,23 @@ const settings_id_additional = {
   completed_referrals: "Selesai",
   credits_earned: "Kredit yang diperoleh",
   referral_how_it_works: "Cara kerjanya",
-  referral_step_share: "Bagikan tautan undangan kepada teman, keluarga, atau rekan kerja.",
-  referral_step_signup: "Mereka membuat akun melalui tautan Anda dan mulai menggunakannya.",
-  referral_step_earn: "Anda masing-masing mendapat tambahan penyimpanan {{ amount }}, hingga batas {{ max }}.",
+  referral_step_share:
+    "Bagikan tautan undangan kepada teman, keluarga, atau rekan kerja.",
+  referral_step_signup:
+    "Mereka membuat akun melalui tautan Anda dan mulai menggunakannya.",
+  referral_step_earn:
+    "Anda masing-masing mendapat tambahan penyimpanan {{ amount }}, hingga batas {{ max }}.",
   referral_rewards: "Hadiah",
   credits_title: "Kredit",
-  credits_subtitle: "Dapatkan kredit Aster dengan menyelesaikan berbagai tugas.",
+  credits_subtitle:
+    "Dapatkan kredit Aster dengan menyelesaikan berbagai tugas.",
   credits_balance_label: "Saldo tersedia",
-  credits_balance_note: "Kredit otomatis digunakan untuk pembelian dan perpanjangan paket berbayar.",
+  credits_balance_note:
+    "Kredit otomatis digunakan untuk pembelian dan perpanjangan paket berbayar.",
   credits_shop_plans: "Lihat paket",
   credit_task_refer_title: "Ajak teman ke Aster",
-  credit_task_refer_hint: "Dapatkan persentase dari setiap pembayaran yang dilakukan teman setelah mereka berlangganan.",
+  credit_task_refer_hint:
+    "Dapatkan persentase dari setiap pembayaran yang dilakukan teman setelah mereka berlangganan.",
   credit_task_refer_cta: "Undang",
   credit_task_ios_title: "Unduh aplikasi Aster untuk iOS",
   credit_task_ios_hint_coming: "Segera hadir",
@@ -2098,26 +2555,33 @@ const settings_id_additional = {
   no_referrals_yet: "Belum ada undangan. Bagikan tautan Anda untuk memulai.",
   referral_status_pending: "Menunggu",
   referral_status_completed: "Selesai",
-  referral_reward_info: "Anda dan teman Anda masing-masing mendapat tambahan penyimpanan {{ amount }}. Penyimpanan akan ditambahkan setelah mereka menggunakan akun selama beberapa hari, dan tetap ada di akun Anda selama mereka terus menggunakan Aster Mail.",
-  referral_commission_info: "Anda memperoleh {{ percent }}% dari setiap pembayaran yang dilakukan oleh orang yang Anda referensikan, selama mereka tetap berlangganan.",
+  referral_reward_info:
+    "Anda dan teman Anda masing-masing mendapat tambahan penyimpanan {{ amount }}. Penyimpanan akan ditambahkan setelah mereka menggunakan akun selama beberapa hari, dan tetap ada di akun Anda selama mereka terus menggunakan Aster Mail.",
+  referral_commission_info:
+    "Anda memperoleh {{ percent }}% dari setiap pembayaran yang dilakukan oleh orang yang Anda referensikan, selama mereka tetap berlangganan.",
   referral_max_credits: "Penghasilan maksimum: {{ value }} per tahun",
   referral_gauge_earned_label: "Diperoleh",
   total_earned: "Total diperoleh",
   send_referral_to_contacts: "Email ke semua kontak",
   referral_email_subject: "Coba Aster Mail",
-  referral_email_body: "Hai,\n\nSaya sudah menggunakan Aster Mail selama beberapa waktu dan sangat menyukainya. Email Anda disimpan dalam keadaan terenkripsi dengan kunci yang hanya Anda pegang, sehingga orang yang mengelola layanan ini tidak dapat membaca kotak surat Anda.\n\nJika ingin mencobanya, berikut tautan undangan saya:\n\n{{ referral_link }}\n\nKita berdua akan mendapatkan tambahan penyimpanan sebesar {{ amount }} setelah Anda mulai menggunakannya, jadi Anda juga mendapatkan manfaatnya.\n\nSalam,",
-  referral_no_contacts: "Tidak ada kontak yang ditemukan. Tambahkan kontak terlebih dahulu.",
+  referral_email_body:
+    "Hai,\n\nSaya sudah menggunakan Aster Mail selama beberapa waktu dan sangat menyukainya. Email Anda disimpan dalam keadaan terenkripsi dengan kunci yang hanya Anda pegang, sehingga orang yang mengelola layanan ini tidak dapat membaca kotak surat Anda.\n\nJika ingin mencobanya, berikut tautan undangan saya:\n\n{{ referral_link }}\n\nKita berdua akan mendapatkan tambahan penyimpanan sebesar {{ amount }} setelah Anda mulai menggunakannya, jadi Anda juga mendapatkan manfaatnya.\n\nSalam,",
+  referral_no_contacts:
+    "Tidak ada kontak yang ditemukan. Tambahkan kontak terlebih dahulu.",
   referral_loading_contacts: "Memuat kontak...",
   referral_your_discount: "Diskon Anda",
   referral_discount_active: "Aktif",
   referral_discount_redeemed: "Digunakan",
   referral_discount_expired: "Kedaluwarsa",
-  referral_discount_auto_apply: "Diterapkan secara otomatis saat pembayaran. Anda tidak perlu memasukkannya.",
+  referral_discount_auto_apply:
+    "Diterapkan secara otomatis saat pembayaran. Anda tidak perlu memasukkannya.",
   referral_discount_expires: "Kedaluwarsa {{ date }}",
   invite_friends: "Undang teman",
   invite_sidebar_earned: "Diperoleh {{ amount }}",
-  referral_storage_headline: "Dapatkan tambahan penyimpanan {{ amount }} untuk setiap teman yang bergabung",
-  referral_storage_subhead: "Teman Anda juga mendapat {{ amount }}. Penyimpanan akan ditambahkan setelah mereka mulai menggunakan akun, hingga batas {{ max }}.",
+  referral_storage_headline:
+    "Dapatkan tambahan penyimpanan {{ amount }} untuk setiap teman yang bergabung",
+  referral_storage_subhead:
+    "Teman Anda juga mendapat {{ amount }}. Penyimpanan akan ditambahkan setelah mereka mulai menggunakan akun, hingga batas {{ max }}.",
   referral_storage_earned_badge: "Diperoleh {{ amount }}",
   referral_active_referrals: "Aktif",
   referral_share_button: "Bagikan undangan",
@@ -2126,30 +2590,41 @@ const settings_id_additional = {
   referral_qr_hint: "Arahkan kamera ponsel ke kode ini untuk membuka undangan.",
   referral_qr_alt: "Kode QR untuk tautan undangan Aster Mail Anda",
   referral_share_title: "Bergabunglah dengan saya di Aster Mail",
-  referral_share_message: "Saya menggunakan Aster Mail untuk email terenkripsi ujung ke ujung. Bergabunglah melalui tautan saya dan kita berdua mendapat tambahan penyimpanan {{ amount }}.",
+  referral_share_message:
+    "Saya menggunakan Aster Mail untuk email terenkripsi ujung ke ujung. Bergabunglah melalui tautan saya dan kita berdua mendapat tambahan penyimpanan {{ amount }}.",
   referral_shared: "Undangan dibagikan",
   referral_message_copied: "Pesan undangan disalin",
   referral_bonus_gauge_label: "Penyimpanan yang diperoleh",
   referral_bonus_max: "Maksimum: {{ value }}",
   referral_status_active: "Aktif",
-  referral_email_all_contacts_hint: "Mengirim satu pesan ke setiap kontak di buku alamat Anda.",
+  referral_email_all_contacts_hint:
+    "Mengirim satu pesan ke setiap kontak di buku alamat Anda.",
   referral_claim_title: "Anda diundang?",
-  referral_claim_description: "Masukkan kode dari undangan Anda dan Anda berdua akan mendapat tambahan penyimpanan {{ amount }}. Anda memiliki waktu hingga {{ date }} untuk menambahkannya.",
+  referral_claim_description:
+    "Masukkan kode dari undangan Anda dan Anda berdua akan mendapat tambahan penyimpanan {{ amount }}. Anda memiliki waktu hingga {{ date }} untuk menambahkannya.",
   referral_claim_placeholder: "Kode undangan",
   referral_claim_button: "Tambahkan kode",
-  referral_claim_success: "Undangan ditambahkan. Penyimpanan Anda akan bertambah setelah Anda menggunakan Aster Mail selama beberapa hari.",
+  referral_claim_success:
+    "Undangan ditambahkan. Penyimpanan Anda akan bertambah setelah Anda menggunakan Aster Mail selama beberapa hari.",
   referral_claim_invalid: "Kode undangan tersebut tidak valid.",
-  referral_commission_headline: "Dapatkan {{ percent }}% dari setiap pembayaran teman Anda",
-  referral_commission_subhead: "Bagikan tautan Anda. Setelah teman berlangganan, Anda mendapat bagian dari setiap pembayaran yang mereka lakukan selama tetap berlangganan.",
-  referral_step_earn_commission: "Setelah mereka berlangganan, Anda mendapat {{ percent }}% dari setiap pembayaran yang mereka lakukan.",
-  referral_share_message_plain: "Saya menggunakan Aster Mail untuk email terenkripsi ujung ke ujung. Bergabunglah melalui tautan saya.",
-  referral_email_body_plain: "Hai,\n\nSaya sudah menggunakan Aster Mail selama beberapa waktu dan sangat menyukainya. Email Anda disimpan dalam keadaan terenkripsi dengan kunci yang hanya Anda pegang, sehingga orang yang mengelola layanan ini tidak dapat membaca kotak surat Anda.\n\nJika ingin mencobanya, berikut tautan undangan saya:\n\n{{ referral_link }}\n\nSalam",
-  referral_claim_window_closed: "Waktu untuk menambahkan kode undangan ke akun ini sudah berakhir.",
+  referral_commission_headline:
+    "Dapatkan {{ percent }}% dari setiap pembayaran teman Anda",
+  referral_commission_subhead:
+    "Bagikan tautan Anda. Setelah teman berlangganan, Anda mendapat bagian dari setiap pembayaran yang mereka lakukan selama tetap berlangganan.",
+  referral_step_earn_commission:
+    "Setelah mereka berlangganan, Anda mendapat {{ percent }}% dari setiap pembayaran yang mereka lakukan.",
+  referral_share_message_plain:
+    "Saya menggunakan Aster Mail untuk email terenkripsi ujung ke ujung. Bergabunglah melalui tautan saya.",
+  referral_email_body_plain:
+    "Hai,\n\nSaya sudah menggunakan Aster Mail selama beberapa waktu dan sangat menyukainya. Email Anda disimpan dalam keadaan terenkripsi dengan kunci yang hanya Anda pegang, sehingga orang yang mengelola layanan ini tidak dapat membaca kotak surat Anda.\n\nJika ingin mencobanya, berikut tautan undangan saya:\n\n{{ referral_link }}\n\nSalam",
+  referral_claim_window_closed:
+    "Waktu untuk menambahkan kode undangan ke akun ini sudah berakhir.",
   referral_claim_already: "Akun ini sudah memiliki undangan.",
   referral_claim_self: "Anda tidak dapat menggunakan kode undangan sendiri.",
   affiliate_program: "Program afiliasi",
   affiliate_status_title: "Status mitra afiliasi",
-  affiliate_status_description: "Anda terdaftar dalam Program Afiliasi Aster Mail dan memperoleh komisi {{ percent }}% dari setiap pembayaran yang dilakukan oleh pelanggan yang Anda referensikan, selama mereka tetap berlangganan.",
+  affiliate_status_description:
+    "Anda terdaftar dalam Program Afiliasi Aster Mail dan memperoleh komisi {{ percent }}% dari setiap pembayaran yang dilakukan oleh pelanggan yang Anda referensikan, selama mereka tetap berlangganan.",
   affiliate_commission_rate: "Tarif komisi",
   affiliate_total_earned: "Total penghasilan",
   affiliate_amount_owed: "Jumlah yang belum dibayarkan",
@@ -2159,36 +2634,54 @@ const settings_id_additional = {
   affiliate_lifetime_cap: "Batas penghasilan bulanan: {{ value }}",
   affiliate_cap_resets_in: "Diatur ulang dalam {{ days }} hari",
   affiliate_info_hint_cap_title: "Batas penghasilan bulanan",
-  affiliate_info_hint_cap: "Komisi afiliasi dibatasi hingga {{ value }} per bulan kalender. Setelah mencapai batas, komisi tambahan tidak akan diperoleh hingga batas diatur ulang secara otomatis pada awal bulan berikutnya, dalam {{ days }} hari.",
+  affiliate_info_hint_cap:
+    "Komisi afiliasi dibatasi hingga {{ value }} per bulan kalender. Setelah mencapai batas, komisi tambahan tidak akan diperoleh hingga batas diatur ulang secara otomatis pada awal bulan berikutnya, dalam {{ days }} hari.",
   affiliate_info_hint_paid_out_title: "Sudah dibayarkan",
-  affiliate_info_hint_paid_out: "Total komisi yang telah dibayarkan kepada Anda melalui semua permintaan pencairan yang selesai. Angka ini tidak diatur ulang setiap bulan.",
+  affiliate_info_hint_paid_out:
+    "Total komisi yang telah dibayarkan kepada Anda melalui semua permintaan pencairan yang selesai. Angka ini tidak diatur ulang setiap bulan.",
   affiliate_info_hint_owed_title: "Jumlah yang belum dibayarkan",
-  affiliate_info_hint_owed: "Saldo komisi Anda yang saat ini belum dibayarkan. Jumlah ini tersedia untuk diajukan sebagai pencairan berikutnya dan akan terus bertambah hingga Anda mengajukan pencairan.",
+  affiliate_info_hint_owed:
+    "Saldo komisi Anda yang saat ini belum dibayarkan. Jumlah ini tersedia untuk diajukan sebagai pencairan berikutnya dan akan terus bertambah hingga Anda mengajukan pencairan.",
   affiliate_info_title: "Ketentuan program",
-  affiliate_info_step_commission: "Komisi diperoleh sebesar {{ percent }}% dari jumlah pembayaran pelanggan, sebelum pajak dan biaya yang berlaku. Komisi ini berulang: Anda memperoleh komisi dari setiap pembayaran perpanjangan yang dilakukan pelanggan yang Anda referensikan selama mereka tetap berlangganan, bukan hanya dari pembayaran pertama.",
-  affiliate_info_step_cap: "Total penghasilan dibatasi hingga {{ value }} per bulan kalender untuk setiap afiliasi merek. Batas diatur ulang secara otomatis pada awal setiap bulan, dan tidak ada komisi tambahan yang diperoleh setelah batas bulanan tercapai.",
-  affiliate_info_step_payout: "Saldo tertunggak minimum $5 diperlukan untuk mengajukan pencairan. Permintaan pencairan ditinjau secara manual oleh tim kami dan, setelah disetujui, biasanya diproses dalam 3–5 hari kerja.",
-  affiliate_info_step_disclosure: "Afiliasi merek wajib mengungkapkan secara jelas hubungan afiliasi mereka dengan Aster Mail di mana pun program ini dipromosikan, sesuai dengan peraturan pengungkapan iklan yang berlaku.",
-  affiliate_info_step_tax: "Anda sepenuhnya bertanggung jawab untuk melaporkan dan membayar pajak yang terutang atas penghasilan afiliasi di yurisdiksi Anda.",
-  affiliate_info_step_tax_reporting: "Jika total penghasilan komisi Anda mencapai $2.000 atau lebih dalam satu tahun kalender, kami wajib melaporkan penghasilan Anda kepada otoritas pajak yang berlaku. Untuk itu, kami memerlukan formulir W-9 (orang AS) atau W-8BEN (bukan orang AS) yang telah diisi. Pencairan berikutnya akan ditangguhkan sampai kami menerimanya. Jika formulir yang valid tidak diberikan, undang-undang pajak mungkin mewajibkan kami memotong sebagian pencairan berikutnya. Kami akan menghubungi Anda secara langsung jika ketentuan ini berlaku bagi Anda.",
-  affiliate_info_step_account_binding: "Status afiliasi dan mitra merek hanya terhubung ke satu akun Aster Mail. Status ini tidak dapat diberikan, dialihkan, atau diduplikasi ke beberapa akun yang dimiliki individu atau entitas yang sama.",
-  affiliate_info_footer_note: "Ketentuan ini berlaku sejak tanggal pendaftaran Anda dan dapat diperbarui secara berkala. Jika kami melakukan perubahan material yang memengaruhi tarif komisi, batas bulanan, atau ketentuan pencairan, kami akan memberi tahu Anda secara langsung (melalui aplikasi atau email) sebelum perubahan berlaku. Keikutsertaan yang berlanjut setelah pemberitahuan tersebut dianggap sebagai persetujuan atas perubahan.",
-  affiliate_payout_processing_note: "Permintaan pencairan ditinjau secara manual dan biasanya diproses dalam 3–5 hari kerja.",
+  affiliate_info_step_commission:
+    "Komisi diperoleh sebesar {{ percent }}% dari jumlah pembayaran pelanggan, sebelum pajak dan biaya yang berlaku. Komisi ini berulang: Anda memperoleh komisi dari setiap pembayaran perpanjangan yang dilakukan pelanggan yang Anda referensikan selama mereka tetap berlangganan, bukan hanya dari pembayaran pertama.",
+  affiliate_info_step_cap:
+    "Total penghasilan dibatasi hingga {{ value }} per bulan kalender untuk setiap afiliasi merek. Batas diatur ulang secara otomatis pada awal setiap bulan, dan tidak ada komisi tambahan yang diperoleh setelah batas bulanan tercapai.",
+  affiliate_info_step_payout:
+    "Saldo tertunggak minimum $5 diperlukan untuk mengajukan pencairan. Permintaan pencairan ditinjau secara manual oleh tim kami dan, setelah disetujui, biasanya diproses dalam 3–5 hari kerja.",
+  affiliate_info_step_disclosure:
+    "Afiliasi merek wajib mengungkapkan secara jelas hubungan afiliasi mereka dengan Aster Mail di mana pun program ini dipromosikan, sesuai dengan peraturan pengungkapan iklan yang berlaku.",
+  affiliate_info_step_tax:
+    "Anda sepenuhnya bertanggung jawab untuk melaporkan dan membayar pajak yang terutang atas penghasilan afiliasi di yurisdiksi Anda.",
+  affiliate_info_step_tax_reporting:
+    "Jika total penghasilan komisi Anda mencapai $2.000 atau lebih dalam satu tahun kalender, kami wajib melaporkan penghasilan Anda kepada otoritas pajak yang berlaku. Untuk itu, kami memerlukan formulir W-9 (orang AS) atau W-8BEN (bukan orang AS) yang telah diisi. Pencairan berikutnya akan ditangguhkan sampai kami menerimanya. Jika formulir yang valid tidak diberikan, undang-undang pajak mungkin mewajibkan kami memotong sebagian pencairan berikutnya. Kami akan menghubungi Anda secara langsung jika ketentuan ini berlaku bagi Anda.",
+  affiliate_info_step_account_binding:
+    "Status afiliasi dan mitra merek hanya terhubung ke satu akun Aster Mail. Status ini tidak dapat diberikan, dialihkan, atau diduplikasi ke beberapa akun yang dimiliki individu atau entitas yang sama.",
+  affiliate_info_footer_note:
+    "Ketentuan ini berlaku sejak tanggal pendaftaran Anda dan dapat diperbarui secara berkala. Jika kami melakukan perubahan material yang memengaruhi tarif komisi, batas bulanan, atau ketentuan pencairan, kami akan memberi tahu Anda secara langsung (melalui aplikasi atau email) sebelum perubahan berlaku. Keikutsertaan yang berlanjut setelah pemberitahuan tersebut dianggap sebagai persetujuan atas perubahan.",
+  affiliate_payout_processing_note:
+    "Permintaan pencairan ditinjau secara manual dan biasanya diproses dalam 3–5 hari kerja.",
   affiliate_payout_email_subject: "Permintaan pencairan afiliasi",
-  affiliate_payout_instructions: "Ajukan pencairan di bawah ini. Kami akan membuka email yang sudah diisi untuk hello@astermail.org.",
+  affiliate_payout_instructions:
+    "Ajukan pencairan di bawah ini. Kami akan membuka email yang sudah diisi untuk hello@astermail.org.",
   affiliate_copy_template: "Ajukan pencairan",
   affiliate_template_copied: "Permintaan pencairan dibuat",
-  affiliate_payout_email_body: "Hai,\n\nSaya ingin mengajukan pencairan komisi afiliasi saya.\n\nID permintaan: {{ request_id }}\nTarif komisi: {{ commission_percent }}%\nTotal penghasilan: {{ total_earned }}\nSudah dibayarkan: {{ total_paid_out }}\nJumlah belum dibayarkan: {{ outstanding }}\n\nMohon beri tahu saya langkah selanjutnya.\n\nTerima kasih",
-  affiliate_nothing_owed: "Belum ada saldo yang dapat diajukan untuk pencairan.",
-  affiliate_payout_request_failed: "Permintaan pencairan tidak dapat dibuat. Coba lagi.",
+  affiliate_payout_email_body:
+    "Hai,\n\nSaya ingin mengajukan pencairan komisi afiliasi saya.\n\nID permintaan: {{ request_id }}\nTarif komisi: {{ commission_percent }}%\nTotal penghasilan: {{ total_earned }}\nSudah dibayarkan: {{ total_paid_out }}\nJumlah belum dibayarkan: {{ outstanding }}\n\nMohon beri tahu saya langkah selanjutnya.\n\nTerima kasih",
+  affiliate_nothing_owed:
+    "Belum ada saldo yang dapat diajukan untuk pencairan.",
+  affiliate_payout_request_failed:
+    "Permintaan pencairan tidak dapat dibuat. Coba lagi.",
   affiliate_email_link_button: "Tautan email",
   affiliate_payout_amount_label: "Jumlah yang akan diajukan",
   affiliate_payout_amount_max: "Maks.",
   affiliate_payout_amount_invalid: "Masukkan jumlah pencairan yang valid.",
-  affiliate_payout_amount_exceeds: "Jumlah tersebut melebihi saldo Anda yang belum dibayarkan.",
+  affiliate_payout_amount_exceeds:
+    "Jumlah tersebut melebihi saldo Anda yang belum dibayarkan.",
   affiliate_payout_amount_below_minimum: "Jumlah minimum pencairan adalah $5.",
   affiliate_learn_more_irs_confirm_title: "Tinggalkan Aster Mail?",
-  affiliate_learn_more_irs_confirm: "Anda akan membuka situs web IRS (irs.gov) di tab baru.",
+  affiliate_learn_more_irs_confirm:
+    "Anda akan membuka situs web IRS (irs.gov) di tab baru.",
   affiliate_payout_history_title: "Riwayat pencairan",
   affiliate_payout_history_empty: "Belum ada permintaan pencairan.",
   affiliate_payout_status_pending: "Menunggu",
@@ -2196,7 +2689,8 @@ const settings_id_additional = {
   affiliate_payout_status_rejected: "Ditolak",
   affiliate_payout_requested_on: "Diminta {{ date }}",
   billing_address: "Alamat penagihan",
-  billing_address_description: "Tambahkan detail penagihan agar tercantum pada faktur.",
+  billing_address_description:
+    "Tambahkan detail penagihan agar tercantum pada faktur.",
   company_name: "Nama perusahaan",
   vat_number: "Nomor PPN",
   address_line1: "Alamat baris 1",
@@ -2207,19 +2701,22 @@ const settings_id_additional = {
   country: "Negara",
   save_address: "Simpan alamat",
   address_saved: "Alamat penagihan disimpan",
-  address_save_failed: "Alamat penagihan tidak dapat disimpan. Coba lagi. Alamat sebelumnya tetap tersimpan.",
+  address_save_failed:
+    "Alamat penagihan tidak dapat disimpan. Coba lagi. Alamat sebelumnya tetap tersimpan.",
   saving: "Menyimpan...",
   redeem: "Tukarkan",
   redeeming: "Menukarkan...",
   data_export: "Ekspor data Anda",
-  data_export_description: "Unduh salinan semua data Anda, termasuk email, kontak, dan pengaturan.",
+  data_export_description:
+    "Unduh salinan semua data Anda, termasuk email, kontak, dan pengaturan.",
   request_export: "Minta ekspor",
   requesting_export: "Meminta...",
   export_requested: "Ekspor diminta. Anda akan menerima email saat file siap.",
   export_ready: "Ekspor Anda siap diunduh.",
   export_processing: "Ekspor sedang disiapkan...",
   download_export: "Unduh",
-  export_failed: "Ekspor tidak dapat dimulai. Coba lagi. Email Anda tidak berubah.",
+  export_failed:
+    "Ekspor tidak dapat dimulai. Coba lagi. Email Anda tidak berubah.",
   biennial: "2 tahun",
   all_star_features: "Semua fitur Star, ditambah:",
   all_nova_features: "Semua fitur Nova, ditambah:",
@@ -2228,10 +2725,14 @@ const settings_id_additional = {
   renews: "Diperpanjang",
   your_feedback: "Kirim masukan",
   feedback_placeholder: "Jelaskan ide atau masalah yang Anda temukan",
-  feedback_not_encrypted: "Masukan tidak dienkripsi ujung ke ujung, jadi jangan sertakan kata sandi, kode pemulihan, atau informasi pribadi lainnya.",
-  feedback_support_notice: "Formulir ini untuk masukan, ide, dan laporan bug. Untuk pertanyaan atau bantuan terkait akun, kirim email kepada tim dukungan di {{ email }}.",
-  feedback_intro: "Bagikan ide, laporkan bug, atau sampaikan pendapat Anda kepada tim Aster. Masukan tidak membuat permintaan dukungan, jadi untuk mendapatkan bantuan atau balasan, hubungi dukungan.",
-  support_intro: "Untuk bantuan terkait akun, penagihan, atau masalah yang tidak dapat Anda atasi, kirim email kepada tim dukungan.",
+  feedback_not_encrypted:
+    "Masukan tidak dienkripsi ujung ke ujung, jadi jangan sertakan kata sandi, kode pemulihan, atau informasi pribadi lainnya.",
+  feedback_support_notice:
+    "Formulir ini untuk masukan, ide, dan laporan bug. Untuk pertanyaan atau bantuan terkait akun, kirim email kepada tim dukungan di {{ email }}.",
+  feedback_intro:
+    "Bagikan ide, laporkan bug, atau sampaikan pendapat Anda kepada tim Aster. Masukan tidak membuat permintaan dukungan, jadi untuk mendapatkan bantuan atau balasan, hubungi dukungan.",
+  support_intro:
+    "Untuk bantuan terkait akun, penagihan, atau masalah yang tidak dapat Anda atasi, kirim email kepada tim dukungan.",
   support_email_label: "Email dukungan",
   support_help_label: "Pusat bantuan",
   support_help_desc: "Temukan panduan dan jawaban atas pertanyaan umum.",
@@ -2244,7 +2745,8 @@ const settings_id_additional = {
   feedback_category_general: "Masukan",
   feedback_category_idea: "Ide",
   feedback_category_bug: "Bug",
-  too_many_requests: "Anda melakukan tindakan ini terlalu cepat. Tunggu sebentar lalu coba lagi.",
+  too_many_requests:
+    "Anda melakukan tindakan ini terlalu cepat. Tunggu sebentar lalu coba lagi.",
   please_log_in_feedback: "Untuk mengirim masukan, masuk terlebih dahulu.",
   failed_send_feedback: "Masukan Anda tidak dapat dikirim. Coba lagi.",
   other_ways_to_reach: "Hubungi dukungan",
@@ -2252,20 +2754,25 @@ const settings_id_additional = {
   section_reset: "Bagian diatur ulang ke default",
   reset_all_confirm: "Atur ulang semua pengaturan ke default?",
   reset_section_confirm: "Atur ulang bagian ini?",
-  reset_all_type_confirm: "Ini akan mengatur ulang semua preferensi Anda. Ketik RESET untuk mengonfirmasi.",
+  reset_all_type_confirm:
+    "Ini akan mengatur ulang semua preferensi Anda. Ketik RESET untuk mengonfirmasi.",
   type_to_confirm: "Ketik {{text}} untuk mengonfirmasi.",
   confirm_reset: "Konfirmasi pengaturan ulang",
   delete_account_title: "Hapus akun",
   delete_account_permanent: "Tindakan ini permanen dan tidak dapat dibatalkan",
-  delete_account_description: "Semua email, folder, kontak, dan kunci enkripsi Anda akan dihapus secara permanen. Anda tidak akan dapat memulihkan data apa pun yang terkait dengan akun ini.",
+  delete_account_description:
+    "Semua email, folder, kontak, dan kunci enkripsi Anda akan dihapus secara permanen. Anda tidak akan dapat memulihkan data apa pun yang terkait dengan akun ini.",
   type_delete_confirm: "Untuk mengonfirmasi penghapusan, ketik",
   type_to_confirm_placeholder: "Ketik untuk mengonfirmasi",
   enter_password_confirm: "Masukkan kata sandi untuk mengonfirmasi:",
   verifying_credentials: "Memverifikasi kredensial...",
-  failed_verify_credentials: "Kata sandi salah. Coba lagi. Akun Anda tidak berubah.",
+  failed_verify_credentials:
+    "Kata sandi salah. Coba lagi. Akun Anda tidak berubah.",
   deleting_account: "Menghapus akun...",
-  failed_delete_account: "Akun Anda tidak dapat dihapus. Periksa kata sandi dan coba lagi. Akun Anda tidak berubah.",
-  error_deleting_account: "Akun Anda tidak dapat dihapus. Coba lagi sebentar lagi. Jika masalah berlanjut, hubungi hello@astermail.org.",
+  failed_delete_account:
+    "Akun Anda tidak dapat dihapus. Periksa kata sandi dan coba lagi. Akun Anda tidak berubah.",
+  error_deleting_account:
+    "Akun Anda tidak dapat dihapus. Coba lagi sebentar lagi. Jika masalah berlanjut, hubungi hello@astermail.org.",
   domain_ownership_verification: "Verifikasi kepemilikan domain",
   txt_record: "Data TXT",
   mail_routing: "Perutean email",
@@ -2278,9 +2785,12 @@ const settings_id_additional = {
   dmarc_record: "Data DMARC (TXT)",
   tls_reporting: "Pelaporan TLS",
   tlsrpt_record: "Data TLS-RPT",
-  tlsrpt_description: "Opsional, tetapi disarankan. Server penerima akan mengirim ringkasan harian saat pengiriman terenkripsi ke domain Anda gagal, sehingga Anda dapat mendeteksi masalah sebelum pengguna mengalaminya.",
-  dns_instruction_set_tlsrpt_host: "Salin nama host yang ditampilkan di bawah ke kolom host",
-  dns_instruction_set_tlsrpt_value: "Tempel nilai TLS-RPT persis seperti yang ditampilkan",
+  tlsrpt_description:
+    "Opsional, tetapi disarankan. Server penerima akan mengirim ringkasan harian saat pengiriman terenkripsi ke domain Anda gagal, sehingga Anda dapat mendeteksi masalah sebelum pengguna mengalaminya.",
+  dns_instruction_set_tlsrpt_host:
+    "Salin nama host yang ditampilkan di bawah ke kolom host",
+  dns_instruction_set_tlsrpt_value:
+    "Tempel nilai TLS-RPT persis seperti yang ditampilkan",
   optional_step: "Opsional",
   gmail_import: "Gmail",
   gmail_import_description: "MBOX dari Google Takeout",
@@ -2301,79 +2811,111 @@ const settings_id_additional = {
   search_history: "Riwayat pencarian",
   folders_limit: "Folder",
   onboarding_compose_title: "Tulis pesan pertama Anda",
-  onboarding_compose_description: "Tekan C di mana saja di kotak masuk untuk mulai menulis. Aster mengenkripsi pesan di perangkat Anda sebelum pesan meninggalkan perangkat.",
+  onboarding_compose_description:
+    "Tekan C di mana saja di kotak masuk untuk mulai menulis. Aster mengenkripsi pesan di perangkat Anda sebelum pesan meninggalkan perangkat.",
   onboarding_search_title: "Temukan apa pun secara privat",
-  onboarding_search_description: "Tekan / untuk langsung membuka pencarian. Persempit hasil berdasarkan pengirim, tanggal, atau lampiran tanpa meninggalkan keyboard.",
+  onboarding_search_description:
+    "Tekan / untuk langsung membuka pencarian. Persempit hasil berdasarkan pengirim, tanggal, atau lampiran tanpa meninggalkan keyboard.",
   delete_imported_emails_confirm: "Hapus email yang diimpor?",
-  import_delete_warning: "Ini akan menghapus secara permanen pesan yang diimpor melalui proses impor ini. Tindakan ini tidak dapat dibatalkan.",
+  import_delete_warning:
+    "Ini akan menghapus secara permanen pesan yang diimpor melalui proses impor ini. Tindakan ini tidak dapat dibatalkan.",
   all_emails_filter: "Semua email",
   choose_label_color: "Pilih warna label",
   hex_color_value: "Nilai warna heksadesimal",
   fetch_imap_folders: "Ambil folder IMAP",
   imap_folder_selection: "Pemilihan folder IMAP",
-  fetch_folders_instruction: "Klik \"Ambil folder\" untuk memuat folder IMAP yang tersedia.",
+  fetch_folders_instruction:
+    'Klik "Ambil folder" untuk memuat folder IMAP yang tersedia.',
   test_incoming_connection: "Uji koneksi email masuk",
   test_smtp_connection: "Uji koneksi SMTP",
   show_sync_error_details: "Tampilkan detail kesalahan sinkronisasi",
   disable_two_factor_auth: "Nonaktifkan autentikasi dua faktor",
-  disable_2fa_description: "Masukkan kode autentikator dan kata sandi untuk menonaktifkan autentikasi dua faktor. Ini akan mengurangi keamanan akun Anda.",
+  disable_2fa_description:
+    "Masukkan kode autentikator dan kata sandi untuk menonaktifkan autentikasi dua faktor. Ini akan mengurangi keamanan akun Anda.",
   authenticator_code: "Kode autentikator",
   disabling: "Menonaktifkan...",
   disable_2fa: "Nonaktifkan autentikasi dua faktor",
   setup_two_factor_auth: "Siapkan autentikasi dua faktor",
-  verify_2fa_setup: "Masukkan kode 6 digit dari aplikasi autentikator untuk memverifikasi penyiapan",
+  verify_2fa_setup:
+    "Masukkan kode 6 digit dari aplikasi autentikator untuk memverifikasi penyiapan",
   view_guide: "Lihat panduan",
   two_factor_guide_title: "Cara kerja autentikasi dua faktor",
-  two_factor_guide_step_app: "Buka aplikasi autentikator pilihan Anda di ponsel.",
-  two_factor_guide_step_scan: "Pindai kode QR dengan aplikasi atau masukkan kunci rahasia secara manual jika tidak dapat memindainya.",
-  two_factor_guide_step_code: "Masukkan kode 6 digit yang dibuat aplikasi di bawah ini untuk menyelesaikan penyiapan.",
+  two_factor_guide_step_app:
+    "Buka aplikasi autentikator pilihan Anda di ponsel.",
+  two_factor_guide_step_scan:
+    "Pindai kode QR dengan aplikasi atau masukkan kunci rahasia secara manual jika tidak dapat memindainya.",
+  two_factor_guide_step_code:
+    "Masukkan kode 6 digit yang dibuat aplikasi di bawah ini untuk menyelesaikan penyiapan.",
   two_factor_auth_enabled: "Autentikasi dua faktor diaktifkan",
   two_factor_auth_disabled: "Autentikasi dua faktor telah dinonaktifkan",
-  backup_code_security_note: "Setiap kode cadangan hanya dapat digunakan sekali. Simpan dengan aman.",
-  delete_alias_confirmation: "Hapus alias ini? Tindakan ini tidak dapat dibatalkan.",
+  backup_code_security_note:
+    "Setiap kode cadangan hanya dapat digunakan sekali. Simpan dengan aman.",
+  delete_alias_confirmation:
+    "Hapus alias ini? Tindakan ini tidak dapat dibatalkan.",
   alias_too_new_title: "Alias ini belum dapat dihapus",
-  alias_too_new_message: "Alias baru harus tetap aktif selama 30 hari. Anda dapat menghapus alias ini mulai {{date}}, atau meningkatkan ke Supernova untuk langsung menghapus alias.",
+  alias_too_new_message:
+    "Alias baru harus tetap aktif selama 30 hari. Anda dapat menghapus alias ini mulai {{date}}, atau meningkatkan ke Supernova untuk langsung menghapus alias.",
   ghost_alias_too_new_title: "Alias Ghost ini belum dapat kedaluwarsa",
-  ghost_alias_too_new_message: "Alias Ghost baru harus tetap aktif selama 30 hari. Anda dapat membuat alias ini kedaluwarsa mulai {{date}}, atau meningkatkan ke Supernova untuk langsung membuat alias Ghost kedaluwarsa.",
-  delete_signature_confirmation: "Hapus tanda tangan ini? Tindakan ini tidak dapat dibatalkan.",
+  ghost_alias_too_new_message:
+    "Alias Ghost baru harus tetap aktif selama 30 hari. Anda dapat membuat alias ini kedaluwarsa mulai {{date}}, atau meningkatkan ke Supernova untuk langsung membuat alias Ghost kedaluwarsa.",
+  delete_signature_confirmation:
+    "Hapus tanda tangan ini? Tindakan ini tidak dapat dibatalkan.",
   delete_signature_title: "Hapus tanda tangan",
-  delete_signature_message: "Hapus tanda tangan ini? Tindakan ini tidak dapat dibatalkan.",
+  delete_signature_message:
+    "Hapus tanda tangan ini? Tindakan ini tidak dapat dibatalkan.",
   delete_template_title: "Hapus templat",
-  delete_template_message: "Hapus templat ini? Tindakan ini tidak dapat dibatalkan.",
-  delete_domain_confirmation: "Hapus domain ini? Tindakan ini tidak dapat dibatalkan.",
-  delete_address_confirmation: "Hapus alamat ini? Tindakan ini tidak dapat dibatalkan.",
+  delete_template_message:
+    "Hapus templat ini? Tindakan ini tidak dapat dibatalkan.",
+  delete_domain_confirmation:
+    "Hapus domain ini? Tindakan ini tidak dapat dibatalkan.",
+  delete_address_confirmation:
+    "Hapus alamat ini? Tindakan ini tidak dapat dibatalkan.",
   colorblind_protanopia: "Protanopia",
   enable_undo_send_label: "Aktifkan urungkan pengiriman",
   cancellation_period_label: "Periode pembatalan dalam detik",
   delete_your_account: "Hapus akun Anda",
   auto_discover_keys_title: "Temukan kunci penerima secara otomatis",
   encrypt_by_default_title: "Enkripsi secara default",
-  encrypt_by_default_description: "Enkripsi secara otomatis saat penerima memublikasikan kunci terverifikasi",
+  encrypt_by_default_description:
+    "Enkripsi secara otomatis saat penerima memublikasikan kunci terverifikasi",
   require_encryption_title: "Wajibkan enkripsi",
-  require_encryption_description: "Cegah pengiriman tanpa enkripsi kepada penerima yang kuncinya diketahui",
+  require_encryption_description:
+    "Cegah pengiriman tanpa enkripsi kepada penerima yang kuncinya diketahui",
   obscure_subject_title: "Sembunyikan subjek pada email terenkripsi",
-  obscure_subject_description: "Ganti subjek yang terlihat dengan tiga titik saat pesan dienkripsi, dan sertakan subjek sebenarnya di dalam bagian terenkripsi",
+  obscure_subject_description:
+    "Ganti subjek yang terlihat dengan tiga titik saat pesan dienkripsi, dan sertakan subjek sebenarnya di dalam bagian terenkripsi",
   show_encryption_indicators_title: "Tampilkan indikator enkripsi",
-  show_encryption_indicators_description: "Tampilkan ikon gembok pada pesan terenkripsi",
+  show_encryption_indicators_description:
+    "Tampilkan ikon gembok pada pesan terenkripsi",
   publish_keys_wkd_title: "Publikasikan kunci ke WKD",
   alias_pgp_title: "Gunakan PGP dengan alias",
-  alias_pgp_description: "Jika dinonaktifkan, email yang Anda kirim dari alias tidak menyertakan tanda tangan PGP atau detail kunci yang mengaitkannya dengan akun Anda.",
-  publish_keys_wkd_description: "Buat kunci untuk alamat utama Anda dapat ditemukan melalui Web Key Directory.",
-  publish_keys_wkd_not_covered: "WKD tidak memublikasikan kunci untuk alias atau alamat domain khusus. Tidak tercakup: {{addresses}}",
+  alias_pgp_description:
+    "Jika dinonaktifkan, email yang Anda kirim dari alias tidak menyertakan tanda tangan PGP atau detail kunci yang mengaitkannya dengan akun Anda.",
+  publish_keys_wkd_description:
+    "Buat kunci untuk alamat utama Anda dapat ditemukan melalui Web Key Directory.",
+  publish_keys_wkd_not_covered:
+    "WKD tidak memublikasikan kunci untuk alias atau alamat domain khusus. Tidak tercakup: {{addresses}}",
   publish_to_keyservers_title: "Publikasikan ke server kunci",
-  publish_to_keyservers_description: "Buat kunci Anda dapat ditemukan di server kunci publik",
+  publish_to_keyservers_description:
+    "Buat kunci Anda dapat ditemukan di server kunci publik",
   info_forward_secrecy_title: "Apa itu kerahasiaan ke depan?",
-  info_forward_secrecy_description: "Kunci enkripsi Anda dirotasi secara otomatis sesuai jadwal, sehingga kebocoran satu kunci membatasi jumlah email baru yang dapat dibuka. Agar email tetap dapat dibaca di semua perangkat, akun Anda menyimpan kunci sebelumnya dan salinan pesan, yang dilindungi oleh kata sandi Anda. Siapa pun yang mendapatkan kata sandi Anda tetap dapat membaca email lama.",
+  info_forward_secrecy_description:
+    "Kunci enkripsi Anda dirotasi secara otomatis sesuai jadwal, sehingga kebocoran satu kunci membatasi jumlah email baru yang dapat dibuka. Agar email tetap dapat dibaca di semua perangkat, akun Anda menyimpan kunci sebelumnya dan salinan pesan, yang dilindungi oleh kata sandi Anda. Siapa pun yang mendapatkan kata sandi Anda tetap dapat membaca email lama.",
   info_key_rotation_interval_title: "Interval rotasi kunci",
-  info_key_rotation_interval_description: "Seberapa sering kunci enkripsi Anda dirotasi. Rotasi yang lebih sering lebih aman, tetapi menambah sedikit beban. Satu minggu cocok untuk kebanyakan orang.",
+  info_key_rotation_interval_description:
+    "Seberapa sering kunci enkripsi Anda dirotasi. Rotasi yang lebih sering lebih aman, tetapi menambah sedikit beban. Satu minggu cocok untuk kebanyakan orang.",
   info_key_history_limit_title: "Batas riwayat kunci",
-  info_key_history_limit_description: "Jumlah kunci lama yang disimpan Aster agar Anda tetap dapat mendekripsi email lama. Jika nilainya terlalu rendah, pesan sebelum rotasi terakhir mungkin tidak dapat dibaca.",
+  info_key_history_limit_description:
+    "Jumlah kunci lama yang disimpan Aster agar Anda tetap dapat mendekripsi email lama. Jika nilainya terlalu rendah, pesan sebelum rotasi terakhir mungkin tidak dapat dibaca.",
   info_wkd_title: "Apa itu WKD?",
-  info_wkd_description: "Standar yang memungkinkan aplikasi email seperti Thunderbird atau Proton menemukan kunci publik Anda secara otomatis. Orang lain dapat mengirim email terenkripsi kepada Anda tanpa perlu meminta Anda membagikan kunci secara manual.",
+  info_wkd_description:
+    "Standar yang memungkinkan aplikasi email seperti Thunderbird atau Proton menemukan kunci publik Anda secara otomatis. Orang lain dapat mengirim email terenkripsi kepada Anda tanpa perlu meminta Anda membagikan kunci secara manual.",
   info_keyservers_title: "Apa itu server kunci?",
-  info_keyservers_description: "Direktori publik tempat kunci PGP dapat dicari berdasarkan email. Publikasi di sini memungkinkan siapa pun menemukan kunci Anda. Sebagian besar server kunci tidak memungkinkan penghapusan kunci secara menyeluruh setelah dipublikasikan.",
+  info_keyservers_description:
+    "Direktori publik tempat kunci PGP dapat dicari berdasarkan email. Publikasi di sini memungkinkan siapa pun menemukan kunci Anda. Sebagian besar server kunci tidak memungkinkan penghapusan kunci secara menyeluruh setelah dipublikasikan.",
   keyserver_urls_title: "URL server kunci",
-  keyserver_urls_description: "Server kunci tambahan yang akan dicari dan digunakan untuk publikasi, selain server default (keys.openpgp.org)",
+  keyserver_urls_description:
+    "Server kunci tambahan yang akan dicari dan digunakan untuk publikasi, selain server default (keys.openpgp.org)",
   keyserver_url_placeholder: "https://keys.example.com",
   keyserver_add: "Tambahkan",
   keyserver_remove: "Hapus",
@@ -2386,62 +2928,91 @@ const settings_id_additional = {
   keyserver_status_not_published: "Belum dipublikasikan",
   keyserver_status_awaiting: "Menunggu konfirmasi",
   keyserver_status_failed: "Gagal",
-  keyserver_awaiting_hint: "Kunci Anda telah diunggah. Periksa kotak masuk untuk email konfirmasi dari keys.openpgp.org dan klik tautannya untuk menyelesaikan publikasi.",
-  keyserver_failed_hint: "Server kunci menolak kunci Anda. Coba publikasikan lagi.",
+  keyserver_awaiting_hint:
+    "Kunci Anda telah diunggah. Periksa kotak masuk untuk email konfirmasi dari keys.openpgp.org dan klik tautannya untuk menyelesaikan publikasi.",
+  keyserver_failed_hint:
+    "Server kunci menolak kunci Anda. Coba publikasikan lagi.",
   keyserver_publish_btn: "Publikasikan kunci",
   keyserver_republish_btn: "Publikasikan ulang kunci",
-  keyserver_permanent_warning: "Setelah dipublikasikan, sebagian besar server kunci tidak memungkinkan penghapusan kunci secara menyeluruh.",
+  keyserver_permanent_warning:
+    "Setelah dipublikasikan, sebagian besar server kunci tidak memungkinkan penghapusan kunci secara menyeluruh.",
   keyserver_addresses_title: "Alamat yang akan dipublikasikan",
-  keyserver_addresses_hint: "Pilih alamat yang akan dicantumkan bersama kunci publik Anda. Siapa pun dapat melihat bahwa alamat yang dipilih menggunakan satu kunci yang sama. Server kunci akan mengirim email konfirmasi ke setiap alamat.",
-  keyserver_key_update_failed: "Alamat yang dipilih tidak dapat ditambahkan ke kunci Anda. Coba lagi.",
+  keyserver_addresses_hint:
+    "Pilih alamat yang akan dicantumkan bersama kunci publik Anda. Siapa pun dapat melihat bahwa alamat yang dipilih menggunakan satu kunci yang sama. Server kunci akan mengirim email konfirmasi ke setiap alamat.",
+  keyserver_key_update_failed:
+    "Alamat yang dipilih tidak dapat ditambahkan ke kunci Anda. Coba lagi.",
   keyserver_add_custom_label: "Tambahkan server kunci kustom",
   info_require_encryption_title: "Wajibkan enkripsi",
-  info_require_encryption_description: "Hanya kirim email yang dapat dienkripsi ujung ke ujung. Jika penerima tidak memiliki kunci PGP, pesan tidak akan dikirim. Aktifkan hanya jika Anda tidak pernah mengirim email kepada orang di luar ekosistem PGP.",
+  info_require_encryption_description:
+    "Hanya kirim email yang dapat dienkripsi ujung ke ujung. Jika penerima tidak memiliki kunci PGP, pesan tidak akan dikirim. Aktifkan hanya jika Anda tidak pernah mengirim email kepada orang di luar ekosistem PGP.",
   info_obscure_subject_title: "Sembunyikan subjek pada email terenkripsi",
-  info_obscure_subject_description: "Subjek email biasanya dikirim tanpa enkripsi, sehingga siapa pun yang menangani pesan dapat membacanya. Jika diaktifkan, pesan terenkripsi dikirim dengan tiga titik sebagai pengganti subjek, sementara subjek sebenarnya dilindungi di dalam bagian terenkripsi. Penerima yang aplikasi emailnya mendukung header terlindungi akan melihat subjek sebenarnya. Penerima lainnya akan melihat tiga titik di daftar kotak masuk dan menemukan subjek di bagian atas pesan. Aktifkan hanya jika Anda menerima konsekuensi tersebut.",
+  info_obscure_subject_description:
+    "Subjek email biasanya dikirim tanpa enkripsi, sehingga siapa pun yang menangani pesan dapat membacanya. Jika diaktifkan, pesan terenkripsi dikirim dengan tiga titik sebagai pengganti subjek, sementara subjek sebenarnya dilindungi di dalam bagian terenkripsi. Penerima yang aplikasi emailnya mendukung header terlindungi akan melihat subjek sebenarnya. Penerima lainnya akan melihat tiga titik di daftar kotak masuk dan menemukan subjek di bagian atas pesan. Aktifkan hanya jika Anda menerima konsekuensi tersebut.",
   info_storage_format_title: "Tentang format penyimpanan",
-  info_storage_format_description: "Aster Server menyimpan email terenkripsi Anda dalam format penyimpanan standar Aster. Private IPFS menyimpannya dalam penyimpanan berbasis alamat konten yang juga berjalan di server Aster. Dalam kedua format, hanya kunci Anda yang dapat mendekripsinya.",
+  info_storage_format_description:
+    "Aster Server menyimpan email terenkripsi Anda dalam format penyimpanan standar Aster. Private IPFS menyimpannya dalam penyimpanan berbasis alamat konten yang juga berjalan di server Aster. Dalam kedua format, hanya kunci Anda yang dapat mendekripsinya.",
   info_block_fonts_title: "Mengapa memblokir font jarak jauh?",
-  info_block_fonts_description: "Email dapat memuat font dari server eksternal. Saat font dimuat, server pengirim dapat melihat alamat IP Anda dan mengetahui bahwa Anda membuka pesan. Cara kerjanya mirip piksel pelacak, tetapi menggunakan font.",
+  info_block_fonts_description:
+    "Email dapat memuat font dari server eksternal. Saat font dimuat, server pengirim dapat melihat alamat IP Anda dan mengetahui bahwa Anda membuka pesan. Cara kerjanya mirip piksel pelacak, tetapi menggunakan font.",
   info_block_css_title: "Mengapa memblokir stylesheet jarak jauh?",
-  info_block_css_description: "Stylesheet dalam email berfungsi seperti pelacak tersembunyi. Memuatnya memberi tahu server pengirim alamat IP Anda, kapan Anda membukanya, dan perangkat yang Anda gunakan.",
+  info_block_css_description:
+    "Stylesheet dalam email berfungsi seperti pelacak tersembunyi. Memuatnya memberi tahu server pengirim alamat IP Anda, kapan Anda membukanya, dan perangkat yang Anda gunakan.",
   info_strip_exif_title: "Apa itu metadata gambar?",
-  info_strip_exif_description: "Foto yang diambil dengan ponsel dan kamera menyertakan data tersembunyi seperti koordinat GPS, model perangkat, stempel waktu, dan informasi lensa. Saat Anda mengirim gambar, data ini ikut terkirim. Aster menghapusnya sebelum pengunggahan sehingga penerima hanya melihat gambar.",
+  info_strip_exif_description:
+    "Foto yang diambil dengan ponsel dan kamera menyertakan data tersembunyi seperti koordinat GPS, model perangkat, stempel waktu, dan informasi lensa. Saat Anda mengirim gambar, data ini ikut terkirim. Aster menghapusnya sebelum pengunggahan sehingga penerima hanya melihat gambar.",
   info_spy_pixels_title: "Apa itu piksel pelacak?",
-  info_spy_pixels_description: "Gambar tak terlihat berukuran 1x1 yang disembunyikan di dalam email. Saat dimuat, pengirim dapat melihat alamat IP Anda, kapan Anda membuka pesan, dan jenis perangkat yang digunakan. Aster menghapusnya sebelum sempat dimuat.",
+  info_spy_pixels_description:
+    "Gambar tak terlihat berukuran 1x1 yang disembunyikan di dalam email. Saat dimuat, pengirim dapat melihat alamat IP Anda, kapan Anda membuka pesan, dan jenis perangkat yang digunakan. Aster menghapusnya sebelum sempat dimuat.",
   info_folder_lock_mode_title: "Mode kunci folder",
-  info_folder_lock_mode_description: "Sesi mengunci folder saat Anda menutup aplikasi atau sesi berakhir. Saat Ditinggalkan, folder langsung dikunci ketika Anda berpindah dari folder tersebut, sehingga Anda perlu memasukkan kata sandi setiap kali kembali.",
+  info_folder_lock_mode_description:
+    "Sesi mengunci folder saat Anda menutup aplikasi atau sesi berakhir. Saat Ditinggalkan, folder langsung dikunci ketika Anda berpindah dari folder tersebut, sehingga Anda perlu memasukkan kata sandi setiap kali kembali.",
   info_block_remote_images_title: "Mengapa memblokir gambar jarak jauh?",
-  info_block_remote_images_description: "Saat email memuat gambar dari server eksternal, pengirim dapat melihat alamat IP Anda dan kapan Anda membuka email. Memblokirnya menjaga informasi tersebut tetap privat.",
+  info_block_remote_images_description:
+    "Saat email memuat gambar dari server eksternal, pengirim dapat melihat alamat IP Anda dan kapan Anda membuka email. Memblokirnya menjaga informasi tersebut tetap privat.",
   info_remote_image_loading_title: "Opsi pemuatan gambar",
-  info_remote_image_loading_description: "Jangan pernah: selalu blokir gambar. Tanyakan: tampilkan konfirmasi setiap kali. Selalu: muat tanpa bertanya. Pengaturan ini menentukan kapan pengecualian terhadap pemblokiran gambar diterapkan.",
+  info_remote_image_loading_description:
+    "Jangan pernah: selalu blokir gambar. Tanyakan: tampilkan konfirmasi setiap kali. Selalu: muat tanpa bertanya. Pengaturan ini menentukan kapan pengecualian terhadap pemblokiran gambar diterapkan.",
   info_tracking_protection_title: "Perlindungan pelacakan",
-  info_tracking_protection_description: "Mencegah email mengirim laporan kepada pengirim saat Anda membukanya. Pengirim menggunakan piksel pelacak, font, dan CSS untuk mencatat siapa yang membuka email dan kapan.",
+  info_tracking_protection_description:
+    "Mencegah email mengirim laporan kepada pengirim saat Anda membukanya. Pengirim menggunakan piksel pelacak, font, dan CSS untuk mencatat siapa yang membuka email dan kapan.",
   info_block_tracking_links_title: "Apa itu tautan pelacak?",
-  info_block_tracking_links_description: "Email pemasaran menambahkan tag tersembunyi ke tautan, seperti utm_source, fbclid, dan gclid. Tag tersebut memberi tahu pengirim kampanye mana yang membawa Anda ke halaman itu dan mengonfirmasi bahwa Anda mengekliknya. Aster menghapus tag tersebut dari setiap tautan dalam pesan, sehingga tautan tetap membuka halaman yang sama tanpa mengirim laporan kepada pengirim.",
+  info_block_tracking_links_description:
+    "Email pemasaran menambahkan tag tersembunyi ke tautan, seperti utm_source, fbclid, dan gclid. Tag tersebut memberi tahu pengirim kampanye mana yang membawa Anda ke halaman itu dan mengonfirmasi bahwa Anda mengekliknya. Aster menghapus tag tersebut dari setiap tautan dalam pesan, sehingga tautan tetap membuka halaman yang sama tanpa mengirim laporan kepada pengirim.",
   info_two_factor_auth_title: "Autentikasi dua faktor",
-  info_two_factor_auth_description: "Menambahkan lapisan keamanan kedua saat masuk. Setelah memasukkan kata sandi, Anda juga memasukkan kode 6 digit dari aplikasi autentikator.",
+  info_two_factor_auth_description:
+    "Menambahkan lapisan keamanan kedua saat masuk. Setelah memasukkan kata sandi, Anda juga memasukkan kode 6 digit dari aplikasi autentikator.",
   info_session_timeout_title: "Batas waktu sesi",
-  info_session_timeout_description: "Secara otomatis mengeluarkan Anda setelah tidak aktif selama jangka waktu tertentu. Berguna pada komputer bersama atau saat Anda ingin tetap terlindungi ketika meninggalkan perangkat.",
+  info_session_timeout_description:
+    "Secara otomatis mengeluarkan Anda setelah tidak aktif selama jangka waktu tertentu. Berguna pada komputer bersama atau saat Anda ingin tetap terlindungi ketika meninggalkan perangkat.",
   info_login_alerts_title: "Peringatan masuk",
-  info_login_alerts_description: "Mengirim email setiap kali akun Anda dimasuki dari perangkat atau lokasi baru. Ini membantu Anda mendeteksi akses tanpa izin sejak dini.",
+  info_login_alerts_description:
+    "Mengirim email setiap kali akun Anda dimasuki dari perangkat atau lokasi baru. Ini membantu Anda mendeteksi akses tanpa izin sejak dini.",
   info_external_link_warnings_title: "Peringatan tautan eksternal",
-  info_external_link_warnings_description: "Menampilkan peringatan sebelum membuka tautan apa pun di luar Aster. Membantu Anda mengenali upaya phishing sebelum mengeklik tautan.",
+  info_external_link_warnings_description:
+    "Menampilkan peringatan sebelum membuka tautan apa pun di luar Aster. Membantu Anda mengenali upaya phishing sebelum mengeklik tautan.",
   info_auto_discover_keys_title: "Temukan kunci secara otomatis",
-  info_auto_discover_keys_description: "Mencari kunci publik penerima melalui WKD, DANE, Autocrypt, dan server kunci publik saat Anda menulis pesan.",
+  info_auto_discover_keys_description:
+    "Mencari kunci publik penerima melalui WKD, DANE, Autocrypt, dan server kunci publik saat Anda menulis pesan.",
   info_encrypt_by_default_title: "Enkripsi secara default",
-  info_encrypt_by_default_description: "Secara otomatis mengenkripsi email keluar saat kunci penerima berasal dari domainnya sendiri melalui WKD atau DANE, atau dari Autocrypt. Aster tidak dapat memverifikasi kunci yang hanya tersedia di server kunci publik, jadi untuk menggunakannya, klik ikon gembok pada pesan.",
+  info_encrypt_by_default_description:
+    "Secara otomatis mengenkripsi email keluar saat kunci penerima berasal dari domainnya sendiri melalui WKD atau DANE, atau dari Autocrypt. Aster tidak dapat memverifikasi kunci yang hanya tersedia di server kunci publik, jadi untuk menggunakannya, klik ikon gembok pada pesan.",
   info_show_encryption_indicators_title: "Indikator enkripsi",
-  info_show_encryption_indicators_description: "Menampilkan ikon gembok pada email untuk memberi tahu apakah pesan dienkripsi, ditandatangani, atau tidak keduanya, sehingga Anda dapat langsung melihat apa yang terlindungi.",
+  info_show_encryption_indicators_description:
+    "Menampilkan ikon gembok pada email untuk memberi tahu apakah pesan dienkripsi, ditandatangani, atau tidak keduanya, sehingga Anda dapat langsung melihat apa yang terlindungi.",
   info_force_dark_mode_title: "Paksa email menggunakan mode gelap",
-  info_force_dark_mode_description: "Saat Aster menggunakan tema gelap, gaya email diubah agar menggunakan latar belakang gelap dan teks terang. Berguna jika email putih terang membuat mata Anda tidak nyaman.",
+  info_force_dark_mode_description:
+    "Saat Aster menggunakan tema gelap, gaya email diubah agar menggunakan latar belakang gelap dan teks terang. Berguna jika email putih terang membuat mata Anda tidak nyaman.",
   info_undo_send_title: "Urungkan pengiriman",
-  info_undo_send_description: "Memberi Anda waktu singkat untuk membatalkan email setelah dikirim. Email baru dikirim setelah penghitung waktu berakhir.",
+  info_undo_send_description:
+    "Memberi Anda waktu singkat untuk membatalkan email setelah dikirim. Email baru dikirim setelah penghitung waktu berakhir.",
   info_spam_sensitivity_title: "Sensitivitas spam",
-  info_spam_sensitivity_description: "Tinggi mendeteksi lebih banyak spam, tetapi terkadang dapat menandai email asli. Rendah meloloskan lebih banyak email dengan lebih sedikit kesalahan deteksi. Sedang cocok untuk kebanyakan orang.",
+  info_spam_sensitivity_description:
+    "Tinggi mendeteksi lebih banyak spam, tetapi terkadang dapat menandai email asli. Rendah meloloskan lebih banyak email dengan lebih sedikit kesalahan deteksi. Sedang cocok untuk kebanyakan orang.",
   info_conversation_grouping_title: "Pengelompokan percakapan",
-  info_conversation_grouping_description: "Mengelompokkan email dengan subjek yang sama ke dalam satu utas. Memudahkan Anda mengikuti percakapan tanpa menelusuri setiap pesan satu per satu.",
-  one_click_unsubscribe_supported: "Mendukung berhenti berlangganan sekali klik",
+  info_conversation_grouping_description:
+    "Mengelompokkan email dengan subjek yang sama ke dalam satu utas. Memudahkan Anda mengikuti percakapan tanpa menelusuri setiap pesan satu per satu.",
+  one_click_unsubscribe_supported:
+    "Mendukung berhenti berlangganan sekali klik",
   open_unsubscribe_page: "Buka halaman berhenti berlangganan",
   font_size: "Ukuran teks",
   vision: "Penglihatan",
@@ -2449,21 +3020,28 @@ const settings_id_additional = {
   reading: "Membaca",
   motion_layout: "Gerakan dan tata letak",
   high_contrast: "Kontras tinggi",
-  high_contrast_description: "Tingkatkan kontras antara teks dan latar belakang",
+  high_contrast_description:
+    "Tingkatkan kontras antara teks dan latar belakang",
   reduce_transparency: "Kurangi transparansi",
-  reduce_transparency_description: "Hilangkan efek blur dan tingkatkan opasitas lapisan",
+  reduce_transparency_description:
+    "Hilangkan efek blur dan tingkatkan opasitas lapisan",
   underline_links: "Garis bawahi tautan",
-  underline_links_description: "Selalu garis bawahi tautan agar lebih mudah dikenali",
+  underline_links_description:
+    "Selalu garis bawahi tautan agar lebih mudah dikenali",
   dyslexia_friendly_font: "Font ramah disleksia",
-  dyslexia_friendly_font_description: "Gunakan OpenDyslexic, jenis huruf yang dirancang agar lebih mudah dibaca",
+  dyslexia_friendly_font_description:
+    "Gunakan OpenDyslexic, jenis huruf yang dirancang agar lebih mudah dibaca",
   text_spacing: "Jarak teks",
-  text_spacing_description: "Tingkatkan tinggi baris, jarak huruf, dan jarak kata",
+  text_spacing_description:
+    "Tingkatkan tinggi baris, jarak huruf, dan jarak kata",
   reduce_motion: "Kurangi gerakan",
   reduce_motion_description: "Minimalkan animasi dan transisi",
   compact_mode: "Mode ringkas",
-  compact_mode_description: "Tampilkan lebih banyak konten dengan jarak yang lebih rapat",
+  compact_mode_description:
+    "Tampilkan lebih banyak konten dengan jarak yang lebih rapat",
   minimize_sidebar: "Ciutkan bilah samping",
-  minimize_sidebar_description: "Ciutkan bilah samping menjadi ikon untuk menghemat ruang",
+  minimize_sidebar_description:
+    "Ciutkan bilah samping menjadi ikon untuk menghemat ruang",
   enable_shortcuts_description: "Gunakan pintasan keyboard di seluruh aplikasi",
   font_size_small: "Kecil",
   font_size_default: "Bawaan",
@@ -2487,124 +3065,173 @@ const settings_id_additional = {
   primary_address_label: "Alamat utama",
   change_address: "Ubah alamat",
   address_change_title: "Ubah alamat Anda",
-  address_change_intro_lead: "Baca perubahan yang akan terjadi sebelum melanjutkan.",
+  address_change_intro_lead:
+    "Baca perubahan yang akan terjadi sebelum melanjutkan.",
   address_change_keep_old_title: "Anda tetap memiliki {{email}}",
-  address_change_keep_old_body: "Email yang dikirim ke alamat tersebut tetap masuk ke kotak masuk, dan Anda tetap dapat masuk dengan alamat itu di semua perangkat.",
+  address_change_keep_old_body:
+    "Email yang dikirim ke alamat tersebut tetap masuk ke kotak masuk, dan Anda tetap dapat masuk dengan alamat itu di semua perangkat.",
   address_change_no_limit_title: "Alamat lama tetap menjadi milik Anda",
-  address_change_no_limit_body: "Alamat tersebut tidak dihitung dalam batas alias, tidak dapat diklaim oleh orang lain, dan tidak dapat dihapus.",
+  address_change_no_limit_body:
+    "Alamat tersebut tidak dihitung dalam batas alias, tidak dapat diklaim oleh orang lain, dan tidak dapat dihapus.",
   address_change_once_title: "Satu perubahan setiap 30 hari",
-  address_change_once_body: "Setelah perubahan ini, Anda dapat mengubahnya lagi pada {{date}}.",
+  address_change_once_body:
+    "Setelah perubahan ini, Anda dapat mengubahnya lagi pada {{date}}.",
   address_change_effect_alias_title: "{{email}} tidak lagi menjadi alias",
-  address_change_effect_alias_body: "Semua aturan, penerusan, tanda tangan, dan alias balik yang Anda siapkan untuk alias ini akan dihapus. Email yang dikirim ke alamat tersebut tetap masuk, tetapi kini sebagai alamat utama Anda.",
+  address_change_effect_alias_body:
+    "Semua aturan, penerusan, tanda tangan, dan alias balik yang Anda siapkan untuk alias ini akan dihapus. Email yang dikirim ke alamat tersebut tetap masuk, tetapi kini sebagai alamat utama Anda.",
   address_change_permanent_title: "Perubahan ini tidak dapat dibatalkan",
-  address_change_permanent_body: "{{email}} tidak dapat dijadikan alamat utama Anda lagi.",
+  address_change_permanent_body:
+    "{{email}} tidak dapat dijadikan alamat utama Anda lagi.",
   address_change_pick_title: "Pilih alamat baru Anda",
   address_change_use_alias: "Gunakan salah satu alias Anda",
   address_change_alias_placeholder: "Pilih alias",
   address_change_alias_search: "Cari alias",
-  address_change_alias_no_results: "Tidak ada alias yang cocok dengan pencarian Anda.",
+  address_change_alias_no_results:
+    "Tidak ada alias yang cocok dengan pencarian Anda.",
   address_change_use_new: "Pilih alamat baru",
-  address_change_name_rule: "Gunakan 3 hingga 40 huruf, angka, atau titik. Alamat tidak boleh diawali atau diakhiri titik, dan titik tidak boleh berurutan.",
+  address_change_name_rule:
+    "Gunakan 3 hingga 40 huruf, angka, atau titik. Alamat tidak boleh diawali atau diakhiri titik, dan titik tidak boleh berurutan.",
   address_change_name_placeholder: "namaanda",
-  primary_address_info: "Paket Supernova dan Family memungkinkan Anda mengubah alamat setiap 30 hari. Alamat lama tetap menjadi milik Anda: alamat tersebut tetap menerima email dan tetap dapat digunakan untuk masuk.",
+  primary_address_info:
+    "Paket Supernova dan Family memungkinkan Anda mengubah alamat setiap 30 hari. Alamat lama tetap menjadi milik Anda: alamat tersebut tetap menerima email dan tetap dapat digunakan untuk masuk.",
   address_change_checking: "Memeriksa ketersediaan",
   address_change_available: "{{email}} tersedia",
   address_change_unavailable: "{{email}} tidak tersedia",
   address_change_same_as_current: "Itu sudah menjadi alamat Anda",
-  address_change_check_failed: "Alamat tersebut tidak dapat diperiksa. Coba lagi sebentar lagi.",
+  address_change_check_failed:
+    "Alamat tersebut tidak dapat diperiksa. Coba lagi sebentar lagi.",
   address_change_review_title: "Tinjau perubahan",
   address_change_from: "Sekarang",
   address_change_to: "Setelah",
-  address_change_effect_sending: "Pesan yang Anda kirim akan berasal dari {{email}}.",
-  address_change_effect_key: "Kunci enkripsi Anda tetap sama dan menambahkan {{email}} sebagai identitas kedua.",
+  address_change_effect_sending:
+    "Pesan yang Anda kirim akan berasal dari {{email}}.",
+  address_change_effect_key:
+    "Kunci enkripsi Anda tetap sama dan menambahkan {{email}} sebagai identitas kedua.",
   address_change_effect_signed_in: "Anda tetap masuk di semua perangkat.",
-  address_change_effect_final: "Perubahan ini bersifat final. Untuk melanjutkan, ketik alamat baru Anda.",
+  address_change_effect_final:
+    "Perubahan ini bersifat final. Untuk melanjutkan, ketik alamat baru Anda.",
   address_change_type_to_confirm: "Ketik {{email}} untuk mengonfirmasi",
   address_change_password_title: "Konfirmasi bahwa ini Anda",
   address_change_password_body: "Untuk melanjutkan, masukkan kata sandi Anda.",
   address_change_code_resent: "Kode baru telah dikirim.",
   address_change_code_title: "Masukkan kode konfirmasi",
-  address_change_code_body: "Periksa {{email}} untuk mendapatkan kode 6 digit. Kode akan kedaluwarsa dalam 15 menit.",
+  address_change_code_body:
+    "Periksa {{email}} untuk mendapatkan kode 6 digit. Kode akan kedaluwarsa dalam 15 menit.",
   address_change_code_label: "Kode konfirmasi",
   address_change_done_title: "Alamat Anda sekarang {{email}}",
-  address_change_done_body: "{{email}} tetap menerima email dan dapat digunakan untuk masuk.",
-  address_change_done_partial: "Alamat Anda telah berubah, tetapi pembaruan kunci enkripsi belum selesai. Sampai selesai, alamat baru Anda belum tercantum pada kunci.",
+  address_change_done_body:
+    "{{email}} tetap menerima email dan dapat digunakan untuk masuk.",
+  address_change_done_partial:
+    "Alamat Anda telah berubah, tetapi pembaruan kunci enkripsi belum selesai. Sampai selesai, alamat baru Anda belum tercantum pada kunci.",
   address_change_updating_key: "Memperbarui kunci enkripsi Anda",
   address_change_failed: "Alamat Anda tidak dapat diubah. Coba lagi.",
-  address_change_code_too_many: "Terlalu banyak kode yang salah. Untuk mendapatkan kode baru, mulai proses perubahan lagi.",
-  address_change_code_expired: "Kode tersebut kedaluwarsa. Untuk mendapatkan yang baru, mulai proses perubahan lagi.",
-  address_change_taken_now: "Orang lain sudah lebih dulu menggunakan alamat tersebut. Pilih alamat lain.",
+  address_change_code_too_many:
+    "Terlalu banyak kode yang salah. Untuk mendapatkan kode baru, mulai proses perubahan lagi.",
+  address_change_code_expired:
+    "Kode tersebut kedaluwarsa. Untuk mendapatkan yang baru, mulai proses perubahan lagi.",
+  address_change_taken_now:
+    "Orang lain sudah lebih dulu menggunakan alamat tersebut. Pilih alamat lain.",
   address_change_code_invalid: "Kode tersebut salah.",
-  address_change_locked_plan: "Perubahan alamat hanya tersedia pada paket Supernova dan Family.",
-  address_change_locked_cooldown: "Anda dapat mengubah alamat lagi pada {{date}}.",
-  address_change_locked_cooldown_unknown: "Anda telah mengubah alamat dalam 30 hari terakhir, jadi belum dapat mengubahnya lagi.",
-  address_change_once_unknown: "Setelah perubahan ini, Anda dapat mengubah alamat lagi dalam 30 hari.",
+  address_change_locked_plan:
+    "Perubahan alamat hanya tersedia pada paket Supernova dan Family.",
+  address_change_locked_cooldown:
+    "Anda dapat mengubah alamat lagi pada {{date}}.",
+  address_change_locked_cooldown_unknown:
+    "Anda telah mengubah alamat dalam 30 hari terakhir, jadi belum dapat mengubahnya lagi.",
+  address_change_once_unknown:
+    "Setelah perubahan ini, Anda dapat mengubah alamat lagi dalam 30 hari.",
   address_change_password_wrong: "Kata sandi tersebut salah.",
   address_change_not_eligible: "Anda tidak dapat mengubah alamat saat ini.",
-  address_change_too_many_requests: "Anda telah memulai terlalu banyak perubahan alamat. Coba lagi dalam satu jam.",
+  address_change_too_many_requests:
+    "Anda telah memulai terlalu banyak perubahan alamat. Coba lagi dalam satu jam.",
   address_change_resend_too_soon: "Tunggu sebentar sebelum meminta kode lagi.",
-  address_change_send_failed: "Kode tidak dapat dikirim. Coba lagi dalam beberapa menit.",
-  address_change_invalid_address: "Alamat tersebut tidak valid. Pilih alamat lain.",
-  address_change_locked_account_kind: "Hanya akun pribadi yang dapat mengubah alamat.",
-  address_change_locked_custom_domain: "Alamat pada domain milik Anda sendiri tidak dapat diubah di sini.",
-  address_change_locked_unavailable: "Perubahan alamat tidak tersedia saat ini.",
-  address_change_eligibility_failed: "Kelayakan Anda untuk mengubah alamat tidak dapat diperiksa.",
+  address_change_send_failed:
+    "Kode tidak dapat dikirim. Coba lagi dalam beberapa menit.",
+  address_change_invalid_address:
+    "Alamat tersebut tidak valid. Pilih alamat lain.",
+  address_change_locked_account_kind:
+    "Hanya akun pribadi yang dapat mengubah alamat.",
+  address_change_locked_custom_domain:
+    "Alamat pada domain milik Anda sendiri tidak dapat diubah di sini.",
+  address_change_locked_unavailable:
+    "Perubahan alamat tidak tersedia saat ini.",
+  address_change_eligibility_failed:
+    "Kelayakan Anda untuk mengubah alamat tidak dapat diperiksa.",
   address_change_domain_label: "Domain",
   primary_address_set: "Alamat utama diperbarui",
   primary_address_reset: "Kembali ke alamat default",
   also_receives_at: "Juga menerima di {{email}}",
   alias_grace_days: "{{days}} hari tersisa",
   domain_grace_days: "{{days}} hari tersisa",
-  domain_grace_upgrade_hint: "Tingkatkan paket untuk mempertahankan domain ini tetap aktif",
+  domain_grace_upgrade_hint:
+    "Tingkatkan paket untuk mempertahankan domain ini tetap aktif",
   domain_shared_by: "Dibagikan oleh {{owner}}",
-  domain_shared_hint: "Domain ini milik anggota lain dalam paket keluarga Anda. Hanya pemilik yang dapat mengubah pengaturannya.",
+  domain_shared_hint:
+    "Domain ini milik anggota lain dalam paket keluarga Anda. Hanya pemilik yang dapat mengubah pengaturannya.",
   domain_shared_label: "Dibagikan",
   alias_reserved: "Dicadangkan",
-  alias_grace_upgrade_hint: "Tingkatkan paket untuk mempertahankan alias ini tetap aktif",
-  alias_reserved_upgrade_hint: "Tingkatkan paket untuk mengaktifkan kembali alias ini",
+  alias_grace_upgrade_hint:
+    "Tingkatkan paket untuk mempertahankan alias ini tetap aktif",
+  alias_reserved_upgrade_hint:
+    "Tingkatkan paket untuk mengaktifkan kembali alias ini",
   create_alias_display_name_label: "Nama tampilan (opsional)",
   create_alias_display_name_placeholder: "Ditampilkan sebagai nama pengirim",
   create_alias_note_label: "Catatan (opsional)",
   create_alias_note_placeholder: "Hanya Anda yang dapat melihatnya",
   alias_availability_on_save: "Ketersediaan diperiksa saat Anda menyimpan.",
   alias_decrypt_failed_title: "Alias ini tidak dapat didekripsi",
-  alias_decrypt_failed_hint: "Detailnya tidak tersedia di perangkat ini. Untuk memperbaikinya, masuk kembali atau pulihkan kunci Anda.",
+  alias_decrypt_failed_hint:
+    "Detailnya tidak tersedia di perangkat ini. Untuk memperbaikinya, masuk kembali atau pulihkan kunci Anda.",
   alias_orphaned_title: "Alias ini masih menerima email",
-  alias_orphaned_hint: "Labelnya dienkripsi dengan kata sandi sebelumnya, sehingga perangkat ini tidak dapat membacanya. Jika Anda ingat alamatnya, Anda dapat memulihkan label. Email yang dikirim ke alamat ini tetap masuk, dan Anda dapat melihat alamat lengkap di header pesan yang diterima.",
+  alias_orphaned_hint:
+    "Labelnya dienkripsi dengan kata sandi sebelumnya, sehingga perangkat ini tidak dapat membacanya. Jika Anda ingat alamatnya, Anda dapat memulihkan label. Email yang dikirim ke alamat ini tetap masuk, dan Anda dapat melihat alamat lengkap di header pesan yang diterima.",
   alias_restore_action: "Pulihkan alias ini",
-  alias_restore_prompt: "Masukkan alamat. Aster akan mencocokkannya dengan alias ini sebelum memulihkan label.",
+  alias_restore_prompt:
+    "Masukkan alamat. Aster akan mencocokkannya dengan alias ini sebelum memulihkan label.",
   alias_restore_placeholder: "Alamat",
   alias_restore_confirm: "Pulihkan",
-  alias_restore_mismatch: "Alamat tersebut tidak cocok dengan alias ini. Periksa header pesan yang diterima melalui alamat tersebut.",
+  alias_restore_mismatch:
+    "Alamat tersebut tidak cocok dengan alias ini. Periksa header pesan yang diterima melalui alamat tersebut.",
   alias_restore_failed: "Alias tidak dapat dipulihkan. Coba lagi.",
-  recently_deleted_load_failed: "Alias yang baru dihapus tidak dapat dimuat. Coba lagi.",
+  recently_deleted_load_failed:
+    "Alias yang baru dihapus tidak dapat dimuat. Coba lagi.",
   invalid_address: "Masukkan alamat email yang valid.",
   alias_already_taken: "Alias ini sudah digunakan. Coba alamat lain.",
-  alias_create_failed: "Alias ini tidak dapat dibuat. Coba lagi. Alias Anda yang lain tidak berubah.",
+  alias_create_failed:
+    "Alias ini tidak dapat dibuat. Coba lagi. Alias Anda yang lain tidak berubah.",
   alias_captcha_required: "Untuk membuat alias, selesaikan verifikasi captcha.",
   alias_generate_failed: "Alias tidak dapat dibuat. Coba lagi.",
-  alias_invalid: "Alias ini tidak valid. Gunakan hanya huruf, angka, titik, garis bawah, dan tanda hubung.",
+  alias_invalid:
+    "Alias ini tidak valid. Gunakan hanya huruf, angka, titik, garis bawah, dan tanda hubung.",
   domain_not_available: "Domain ini tidak tersedia saat ini. Coba domain lain.",
   failed_create_address: "Alamat ini tidak dapat disimpan. Coba lagi.",
   domain_limit_reached: "Batas domain tercapai",
   add_custom_domain: "Tambahkan domain khusus",
   domain_name_label: "Nama domain",
   invalid_domain: "Masukkan domain yang valid.",
-  failed_add_domain: "Domain ini tidak dapat ditambahkan. Coba lagi. Domain Anda yang lain tidak berubah.",
+  failed_add_domain:
+    "Domain ini tidak dapat ditambahkan. Coba lagi. Domain Anda yang lain tidak berubah.",
   configure_dns_for: "Konfigurasikan DNS untuk {{domain}}",
   dns_instruction_login: "Masuk ke registrar domain atau penyedia DNS Anda",
   dns_instruction_navigate: "Buka pengelolaan DNS untuk domain Anda",
-  dns_instruction_add_txt: "Tambahkan data TXT baru dengan host dan nilai yang ditampilkan di bawah",
+  dns_instruction_add_txt:
+    "Tambahkan data TXT baru dengan host dan nilai yang ditampilkan di bawah",
   dns_instruction_save_wait: "Simpan perubahan dan tunggu propagasi",
   dns_instruction_add_mx: "Tambahkan data MX baru di pengaturan DNS",
-  dns_instruction_set_priority: "Atur prioritas dan server email seperti yang ditampilkan di bawah",
+  dns_instruction_set_priority:
+    "Atur prioritas dan server email seperti yang ditampilkan di bawah",
   dns_instruction_save: "Simpan perubahan",
   dns_instruction_add_txt_settings: "Tambahkan data TXT baru di pengaturan DNS",
-  dns_instruction_set_spf: "Atur nilainya sesuai data SPF yang ditampilkan di bawah",
-  dns_instruction_merge_spf: "Jika sudah memiliki data SPF, tambahkan direktif include: ke data yang sudah ada",
-  dns_instruction_set_dkim: "Atur nilainya sesuai kunci DKIM yang ditampilkan di bawah",
-  dns_instruction_set_dmarc_host: "Salin nama host yang ditampilkan di bawah ke kolom host",
-  dns_instruction_set_dmarc_value: "Atur nilainya sesuai kebijakan DMARC yang ditampilkan di bawah",
+  dns_instruction_set_spf:
+    "Atur nilainya sesuai data SPF yang ditampilkan di bawah",
+  dns_instruction_merge_spf:
+    "Jika sudah memiliki data SPF, tambahkan direktif include: ke data yang sudah ada",
+  dns_instruction_set_dkim:
+    "Atur nilainya sesuai kunci DKIM yang ditampilkan di bawah",
+  dns_instruction_set_dmarc_host:
+    "Salin nama host yang ditampilkan di bawah ke kolom host",
+  dns_instruction_set_dmarc_value:
+    "Atur nilainya sesuai kebijakan DMARC yang ditampilkan di bawah",
   edit_external_account: "Edit akun eksternal",
   add_external_account: "Tambahkan akun eksternal",
   edit_account: "Edit akun",
@@ -2615,35 +3242,54 @@ const settings_id_additional = {
   security_implicit: "Implisit",
   security_none: "Tidak ada",
   email_required: "Masukkan alamat email.",
-  valid_email_required: "Masukkan alamat email yang valid, seperti nama@example.com.",
+  valid_email_required:
+    "Masukkan alamat email yang valid, seperti nama@example.com.",
   incoming_server_required: "Masukkan server email masuk.",
-  private_address_error: "Masukkan server email publik, bukan alamat lokal atau privat. Gunakan nama host publik yang diberikan penyedia Anda.",
+  private_address_error:
+    "Masukkan server email publik, bukan alamat lokal atau privat. Gunakan nama host publik yang diberikan penyedia Anda.",
   username_required: "Masukkan nama pengguna untuk akun ini.",
   password_required: "Masukkan kata sandi untuk akun ini.",
   connection_timeout_error: "Masukkan batas waktu antara 5 hingga 120 detik.",
-  fill_server_first: "Untuk menguji koneksi, masukkan server, nama pengguna, dan kata sandi terlebih dahulu.",
-  fill_smtp_first: "Untuk menguji server keluar, masukkan detailnya terlebih dahulu.",
-  fill_connection_first: "Untuk menguji koneksi, masukkan detail koneksi terlebih dahulu.",
-  connection_test_failed: "Uji koneksi gagal. Periksa server, port, dan kata sandi di bawah. Koneksi yang tersimpan tidak berubah.",
+  fill_server_first:
+    "Untuk menguji koneksi, masukkan server, nama pengguna, dan kata sandi terlebih dahulu.",
+  fill_smtp_first:
+    "Untuk menguji server keluar, masukkan detailnya terlebih dahulu.",
+  fill_connection_first:
+    "Untuk menguji koneksi, masukkan detail koneksi terlebih dahulu.",
+  connection_test_failed:
+    "Uji koneksi gagal. Periksa server, port, dan kata sandi di bawah. Koneksi yang tersimpan tidak berubah.",
   account_updated: "Akun diperbarui",
   account_added: "Akun ditambahkan",
-  account_settings_not_saved: "Akun disimpan, tetapi pengaturan sinkronisasi dan lanjutan tidak tersimpan",
-  failed_update_account: "Akun ini tidak dapat diperbarui. Coba lagi. Pengaturan sebelumnya tetap aktif.",
+  account_settings_not_saved:
+    "Akun disimpan, tetapi pengaturan sinkronisasi dan lanjutan tidak tersimpan",
+  failed_update_account:
+    "Akun ini tidak dapat diperbarui. Coba lagi. Pengaturan sebelumnya tetap aktif.",
   failed_add_account: "Akun ini tidak dapat ditambahkan. Coba lagi.",
   switch_failed: "Akun tidak dapat dialihkan. Coba lagi.",
   unexpected_error: "Terjadi kesalahan. Coba lagi.",
-  failed_sync: "Sinkronisasi belum selesai. Aster Mail akan mencoba lagi secara otomatis, dan email Anda di kedua sisi tetap aman.",
-  failed_delete_emails_external: "Email ini tidak dapat dihapus dari akun yang terhubung. Coba lagi.",
-  failed_fetch_folders_external: "Folder dari akun yang terhubung tidak dapat dimuat. Coba lagi.",
-  external_sign_in_rejected: "Server email tidak menerima nama pengguna dan kata sandi ini. Periksa kembali. Jika penyedia Anda memerlukan kata sandi aplikasi, masukkan kata sandi tersebut.",
-  external_mailbox_access_off: "Penyedia email menerima proses masuk, tetapi tidak membuka kotak surat. Untuk menggunakan akun ini, aktifkan akses IMAP di pengaturan akun email, lalu coba lagi.",
-  external_server_unreachable: "Aster Mail tidak dapat terhubung ke server email ini. Periksa nama server, port, dan pengaturan keamanan, lalu coba lagi.",
-  external_reconnect_required: "Penyedia Anda tidak lagi menerima kredensial masuk yang tersimpan untuk akun ini. Untuk terus menggunakannya, hubungkan kembali akun.",
-  external_message_rejected: "Server email untuk akun ini menolak pengiriman pesan.",
-  external_send_reconnect_required: "Untuk mengirim dari akun ini, hubungkan kembali akun dan izinkan Aster Mail mengirim email.",
-  external_provider_not_ready: "Penyedia Anda menerima proses masuk, tetapi belum membuka kotak surat untuk Aster Mail. Tunggu beberapa menit, lalu coba lagi.",
+  failed_sync:
+    "Sinkronisasi belum selesai. Aster Mail akan mencoba lagi secara otomatis, dan email Anda di kedua sisi tetap aman.",
+  failed_delete_emails_external:
+    "Email ini tidak dapat dihapus dari akun yang terhubung. Coba lagi.",
+  failed_fetch_folders_external:
+    "Folder dari akun yang terhubung tidak dapat dimuat. Coba lagi.",
+  external_sign_in_rejected:
+    "Server email tidak menerima nama pengguna dan kata sandi ini. Periksa kembali. Jika penyedia Anda memerlukan kata sandi aplikasi, masukkan kata sandi tersebut.",
+  external_mailbox_access_off:
+    "Penyedia email menerima proses masuk, tetapi tidak membuka kotak surat. Untuk menggunakan akun ini, aktifkan akses IMAP di pengaturan akun email, lalu coba lagi.",
+  external_server_unreachable:
+    "Aster Mail tidak dapat terhubung ke server email ini. Periksa nama server, port, dan pengaturan keamanan, lalu coba lagi.",
+  external_reconnect_required:
+    "Penyedia Anda tidak lagi menerima kredensial masuk yang tersimpan untuk akun ini. Untuk terus menggunakannya, hubungkan kembali akun.",
+  external_message_rejected:
+    "Server email untuk akun ini menolak pengiriman pesan.",
+  external_send_reconnect_required:
+    "Untuk mengirim dari akun ini, hubungkan kembali akun dan izinkan Aster Mail mengirim email.",
+  external_provider_not_ready:
+    "Penyedia Anda menerima proses masuk, tetapi belum membuka kotak surat untuk Aster Mail. Tunggu beberapa menit, lalu coba lagi.",
   oauth_folder_picker_title: "Pilih folder untuk disinkronkan",
-  oauth_folder_picker_description: "Aster Mail hanya menyalin email dari folder yang Anda pilih. Kotak Masuk sudah dipilih untuk Anda.",
+  oauth_folder_picker_description:
+    "Aster Mail hanya menyalin email dari folder yang Anda pilih. Kotak Masuk sudah dipilih untuk Anda.",
   oauth_folder_picker_load_failed: "Folder untuk akun ini tidak dapat dimuat.",
   oauth_folder_picker_none_selected: "Pilih setidaknya satu folder.",
   oauth_folder_picker_start: "Mulai sinkronisasi",
@@ -2653,31 +3299,43 @@ const settings_id_additional = {
   show_smtp_password: "Tampilkan kata sandi SMTP",
   please_enter_password: "Masukkan kata sandi untuk melanjutkan.",
   please_enter_2fa_code: "Masukkan kode terbaru dari aplikasi autentikator.",
-  invalid_2fa_code: "Kode tersebut tidak cocok. Masukkan kode terbaru dari aplikasi autentikator.",
-  incorrect_password_error: "Kata sandi salah. Coba lagi. Akun Anda tidak dikunci.",
+  invalid_2fa_code:
+    "Kode tersebut tidak cocok. Masukkan kode terbaru dari aplikasi autentikator.",
+  incorrect_password_error:
+    "Kata sandi salah. Coba lagi. Akun Anda tidak dikunci.",
   failed_retrieve_auth: "Informasi masuk Anda tidak dapat dimuat. Coba lagi.",
   failed_verify_password: "Kata sandi salah. Coba lagi.",
-  failed_export_private_key: "Kunci Anda tidak dapat diekspor. Coba lagi. Kunci Anda tidak berubah.",
+  failed_export_private_key:
+    "Kunci Anda tidak dapat diekspor. Coba lagi. Kunci Anda tidak berubah.",
   type_regenerate: "Ketik regenerate",
   client_side_encryption: "Enkripsi sisi klien",
-  client_side_encryption_description: "Semua enkripsi dilakukan di browser Anda sebelum data meninggalkan perangkat.",
+  client_side_encryption_description:
+    "Semua enkripsi dilakukan di browser Anda sebelum data meninggalkan perangkat.",
   zero_knowledge_storage: "Penyimpanan zero-access",
-  zero_knowledge_storage_description: "Kami tidak dapat membaca data yang Anda simpan. Hanya Anda yang memegang kuncinya.",
+  zero_knowledge_storage_description:
+    "Kami tidak dapat membaca data yang Anda simpan. Hanya Anda yang memegang kuncinya.",
   email_content_attachments: "Konten email dan lampiran",
   folder_names_structure: "Nama dan struktur folder",
   drafts_signatures: "Draf dan tanda tangan",
   contact_information_label: "Informasi kontak",
-  auto_discover_keys_description: "Cari kunci penerima melalui WKD, DANE, dan server kunci saat Anda menulis pesan",
+  auto_discover_keys_description:
+    "Cari kunci penerima melalui WKD, DANE, dan server kunci saat Anda menulis pesan",
   key_published_wkd: "Kunci dipublikasikan ke WKD",
   key_removed_wkd: "Kunci dihapus dari WKD",
-  failed_publish_wkd: "Kunci publik Anda tidak dapat dipublikasikan ke direktori publik. Coba lagi. Kunci Anda tidak berubah.",
-  failed_remove_wkd: "Kunci Anda tidak dapat dihapus dari direktori publik. Coba lagi.",
+  failed_publish_wkd:
+    "Kunci publik Anda tidak dapat dipublikasikan ke direktori publik. Coba lagi. Kunci Anda tidak berubah.",
+  failed_remove_wkd:
+    "Kunci Anda tidak dapat dihapus dari direktori publik. Coba lagi.",
   key_published_keyserver: "Kunci dipublikasikan ke server kunci",
-  keyserver_publish_unconfirmed: "Permintaan publikasi dikirim, tetapi statusnya tidak dapat dikonfirmasi.",
-  failed_publish_keyserver: "Kunci publik Anda tidak dapat dipublikasikan ke server kunci. Coba lagi.",
-  mailto_unregister_manual: "Untuk menghentikan Aster Mail membuka tautan mailto, hapus penangan tautan tersebut di pengaturan browser.",
+  keyserver_publish_unconfirmed:
+    "Permintaan publikasi dikirim, tetapi statusnya tidak dapat dikonfirmasi.",
+  failed_publish_keyserver:
+    "Kunci publik Anda tidak dapat dipublikasikan ke server kunci. Coba lagi.",
+  mailto_unregister_manual:
+    "Untuk menghentikan Aster Mail membuka tautan mailto, hapus penangan tautan tersebut di pengaturan browser.",
   failed_save_setting: "Pengaturan ini tidak dapat disimpan. Coba lagi.",
-  keys_cannot_remove_keyservers: "Setelah kunci dipublikasikan ke server kunci publik, kunci tersebut tidak dapat dihapus. Pertimbangkan dengan cermat sebelum memublikasikannya.",
+  keys_cannot_remove_keyservers:
+    "Setelah kunci dipublikasikan ke server kunci publik, kunci tersebut tidak dapat dihapus. Pertimbangkan dengan cermat sebelum memublikasikannya.",
   copied_to_clipboard: "Disalin ke papan klip",
   category_storage_limits: "Penyimpanan dan batas",
   category_email_features: "Fitur email",
@@ -2763,8 +3421,10 @@ const settings_id_additional = {
   continue_with_plan: "Lanjutkan dengan {{plan}}",
   select_your_plan: "Pilih paket Anda",
   plan_features: "Fitur {{plan}}",
-  all_plans_include_privacy: "Semua paket mencakup fitur privasi dan keamanan inti kami.",
-  upgrade_downgrade_anytime: "Anda dapat meningkatkan atau menurunkan paket kapan saja melalui pengaturan.",
+  all_plans_include_privacy:
+    "Semua paket mencakup fitur privasi dan keamanan inti kami.",
+  upgrade_downgrade_anytime:
+    "Anda dapat meningkatkan atau menurunkan paket kapan saja melalui pengaturan.",
   features: "Fitur",
   protect_folder: "Lindungi folder",
   unlock_folder: "Buka kunci folder",
@@ -2778,7 +3438,8 @@ const settings_id_additional = {
   submit: "Kirim",
   enter_strong_password: "Masukkan kata sandi yang kuat",
   re_enter_password: "Masukkan ulang kata sandi",
-  keep_saved_password: "Biarkan kosong untuk mempertahankan kata sandi yang tersimpan",
+  keep_saved_password:
+    "Biarkan kosong untuk mempertahankan kata sandi yang tersimpan",
   enter_your_password: "Masukkan kata sandi Anda",
   enter_current_password_folder: "Masukkan kata sandi saat ini",
   enter_new_password_folder: "Masukkan kata sandi baru",
@@ -2786,18 +3447,23 @@ const settings_id_additional = {
   enter_password_to_confirm: "Masukkan kata sandi untuk mengonfirmasi",
   password_min_8: "Gunakan minimal 8 karakter.",
   passwords_do_not_match_folder: "Kata sandi tidak cocok. Masukkan ulang.",
-  choose_stronger_password: "Kata sandi ini lemah. Gunakan kata sandi yang lebih panjang atau lebih beragam.",
+  choose_stronger_password:
+    "Kata sandi ini lemah. Gunakan kata sandi yang lebih panjang atau lebih beragam.",
   enter_password_required: "Masukkan kata sandi untuk melanjutkan.",
   enter_current_password_required: "Masukkan kata sandi saat ini.",
   new_password_min_8: "Gunakan minimal 8 karakter.",
   new_passwords_do_not_match: "Kata sandi tidak cocok. Masukkan ulang.",
-  choose_stronger_new_password: "Kata sandi ini lemah. Gunakan kata sandi yang lebih panjang atau lebih beragam.",
+  choose_stronger_new_password:
+    "Kata sandi ini lemah. Gunakan kata sandi yang lebih panjang atau lebih beragam.",
   enter_password_confirm_required: "Masukkan kata sandi untuk melanjutkan.",
   no_password_recovery_title: "Kata sandi ini tidak dapat dipulihkan.",
-  no_password_recovery_desc: "Jika Anda lupa kata sandi ini, tidak ada yang dapat memulihkan akses ke folder ini untuk Anda. Simpan kata sandi di tempat yang aman.",
-  folder_protected_desc: "Folder ini dilindungi. Masukkan kata sandi untuk mengakses isinya.",
+  no_password_recovery_desc:
+    "Jika Anda lupa kata sandi ini, tidak ada yang dapat memulihkan akses ke folder ini untuk Anda. Simpan kata sandi di tempat yang aman.",
+  folder_protected_desc:
+    "Folder ini dilindungi. Masukkan kata sandi untuk mengakses isinya.",
   remove_protection_warning_title: "Hapus kata sandi folder ini",
-  remove_protection_warning_desc: "Setelah ini, siapa pun yang masuk ke akun Anda dapat membaca folder ini tanpa kata sandi terpisah. Pastikan akun Anda sendiri terlindungi dengan baik.",
+  remove_protection_warning_desc:
+    "Setelah ini, siapa pun yang masuk ke akun Anda dapat membaca folder ini tanpa kata sandi terpisah. Pastikan akun Anda sendiri terlindungi dengan baik.",
   password_strength_label: "Kekuatan kata sandi",
   all_emails_conversations: "Semua email dan percakapan",
   drafts_templates: "Draf dan templat",
@@ -2808,7 +3474,8 @@ const settings_id_additional = {
   delete_confirmation_word: "DELETE",
   type_delete_placeholder: "Ketik {word} di sini",
   enter_your_password_placeholder: "Masukkan kata sandi Anda",
-  all_info_permanently_deleted: "Semua informasi Anda akan dihapus secara permanen.",
+  all_info_permanently_deleted:
+    "Semua informasi Anda akan dihapus secara permanen.",
   password_label: "Kata sandi",
   two_factor_code_label: "Kode autentikasi dua faktor",
   type_delete_to_confirm: "Ketik {word} untuk mengonfirmasi",
@@ -2816,82 +3483,114 @@ const settings_id_additional = {
   delete_account_button: "Hapus akun",
   macos: "macOS",
   windows_linux: "Windows/Linux",
-  font_size_description: "Mengubah ukuran teks email dan sebagian teks di aplikasi. Untuk memperbesar semuanya, gunakan zoom browser.",
+  font_size_description:
+    "Mengubah ukuran teks email dan sebagian teks di aplikasi. Untuk memperbesar semuanya, gunakan zoom browser.",
   font_size_reset: "Atur ulang",
-  font_size_description_desktop: "Mengubah ukuran teks email dan sebagian teks di aplikasi. Untuk memperbesar semuanya, ubah Ukuran antarmuka di Tampilan.",
+  font_size_description_desktop:
+    "Mengubah ukuran teks email dan sebagian teks di aplikasi. Untuk memperbesar semuanya, ubah Ukuran antarmuka di Tampilan.",
   interface_zoom: "Ukuran antarmuka",
-  interface_zoom_description: "Memperbesar atau memperkecil teks, ikon, dan jarak di seluruh aplikasi.",
-  interface_zoom_shortcut: "Untuk mengubah ukuran dengan keyboard, tekan Control+Plus atau Control+Minus. Untuk mengatur ulang, tekan Control+0.",
-  interface_zoom_shortcut_mac: "Untuk mengubah ukuran dengan keyboard, tekan Command+Plus atau Command+Minus. Untuk mengatur ulang, tekan Command+0.",
+  interface_zoom_description:
+    "Memperbesar atau memperkecil teks, ikon, dan jarak di seluruh aplikasi.",
+  interface_zoom_shortcut:
+    "Untuk mengubah ukuran dengan keyboard, tekan Control+Plus atau Control+Minus. Untuk mengatur ulang, tekan Control+0.",
+  interface_zoom_shortcut_mac:
+    "Untuk mengubah ukuran dengan keyboard, tekan Command+Plus atau Command+Minus. Untuk mengatur ulang, tekan Command+0.",
   vision_description: "Pengaturan untuk meningkatkan keterlihatan dan kontras",
-  color_vision_description: "Terapkan filter warna untuk menyesuaikan antarmuka bagi pengguna dengan gangguan penglihatan warna",
-  reading_description: "Sesuaikan font dan jarak untuk meningkatkan keterbacaan",
+  color_vision_description:
+    "Terapkan filter warna untuk menyesuaikan antarmuka bagi pengguna dengan gangguan penglihatan warna",
+  reading_description:
+    "Sesuaikan font dan jarak untuk meningkatkan keterbacaan",
   motion_layout_description: "Atur animasi dan kepadatan antarmuka",
-  keyboard_shortcuts_description: "Gunakan pintasan keyboard untuk tindakan umum",
-  manage_encryption_description: "Kelola kunci enkripsi dan pemulihan akun Anda",
+  keyboard_shortcuts_description:
+    "Gunakan pintasan keyboard untuk tindakan umum",
+  manage_encryption_description:
+    "Kelola kunci enkripsi dan pemulihan akun Anda",
   password_required_title: "Kata sandi diperlukan",
-  enter_password_view_settings: "Masukkan kata sandi untuk melihat pengaturan enkripsi",
+  enter_password_view_settings:
+    "Masukkan kata sandi untuk melihat pengaturan enkripsi",
   created_date: "Dibuat {{date}}",
   export_public_key_label: "Ekspor kunci publik",
   export_private_key_label: "Ekspor kunci privat",
-  verify_identity_export: "Kunci privat Anda membuka setiap pesan yang dikirim kepada Anda. Masukkan kata sandi untuk mengunduhnya sebagai file.",
-  export_private_key_warning: "Simpan file di tempat yang aman dan jangan pernah membagikannya. Siapa pun yang memilikinya dapat membaca email Anda.",
-  export_two_factor_hint: "Akun Anda menggunakan autentikasi dua faktor. Masukkan kode terbaru dari aplikasi autentikator untuk melanjutkan.",
+  verify_identity_export:
+    "Kunci privat Anda membuka setiap pesan yang dikirim kepada Anda. Masukkan kata sandi untuk mengunduhnya sebagai file.",
+  export_private_key_warning:
+    "Simpan file di tempat yang aman dan jangan pernah membagikannya. Siapa pun yang memilikinya dapat membaca email Anda.",
+  export_two_factor_hint:
+    "Akun Anda menggunakan autentikasi dua faktor. Masukkan kode terbaru dari aplikasi autentikator untuk melanjutkan.",
   two_fa_code_label: "Kode verifikasi",
   codes_remaining_count: "{{remaining}} dari {{total}} tersisa",
   codes_used_count: "{{used}} digunakan",
-  running_low_warning: "Kode pemulihan Anda hampir habis. Buat kumpulan kode baru dan simpan di tempat yang aman.",
+  running_low_warning:
+    "Kode pemulihan Anda hampir habis. Buat kumpulan kode baru dan simpan di tempat yang aman.",
   download_pdf: "Unduh PDF",
   regenerate_codes_label: "Buat ulang kode",
-  regenerate_codes_warning: "Kode pemulihan saat ini akan langsung berhenti berfungsi setelah Anda membuat kode baru. Simpan kumpulan kode baru di tempat yang aman sebelum menutup jendela ini. Ketik",
+  regenerate_codes_warning:
+    "Kode pemulihan saat ini akan langsung berhenti berfungsi setelah Anda membuat kode baru. Simpan kumpulan kode baru di tempat yang aman sebelum menutup jendela ini. Ketik",
   end_to_end_encrypted: "Dienkripsi ujung ke ujung",
   all_data_protected: "Semua data Anda dilindungi dengan enkripsi zero-access",
   pgp_compatible: "Kompatibel dengan PGP",
-  pgp_compatible_description: "Kirim email terenkripsi kepada siapa pun yang menggunakan PGP.",
+  pgp_compatible_description:
+    "Kirim email terenkripsi kepada siapa pun yang menggunakan PGP.",
   emails_decrypted: "Email didekripsi",
   last_decryption: "Dekripsi terakhir",
   encryption_behavior: "Perilaku enkripsi",
-  control_encryption_description: "Atur cara enkripsi diterapkan pada email Anda",
+  control_encryption_description:
+    "Atur cara enkripsi diterapkan pada email Anda",
   encryption_title: "Enkripsi",
-  alias_limit_all_used: "Anda telah menggunakan {{used}} dari {{count}} alias pada paket saat ini.",
-  alias_forwards_description: "Buat alamat baru yang meneruskan email ke kotak masuk Anda.",
+  alias_limit_all_used:
+    "Anda telah menggunakan {{used}} dari {{count}} alias pada paket saat ini.",
+  alias_forwards_description:
+    "Buat alamat baru yang meneruskan email ke kotak masuk Anda.",
   address_label: "Alamat",
-  display_name_sender_note: "Ditampilkan sebagai nama pengirim saat Anda membalas dari alias ini.",
-  aliases_description: "Buat alamat email alternatif yang meneruskan email ke kotak masuk utama Anda. Gunakan untuk melindungi privasi atau mengatur email masuk.",
+  display_name_sender_note:
+    "Ditampilkan sebagai nama pengirim saat Anda membalas dari alias ini.",
+  aliases_description:
+    "Buat alamat email alternatif yang meneruskan email ke kotak masuk utama Anda. Gunakan untuk melindungi privasi atau mengatur email masuk.",
   twin_address_reserved: "Dicadangkan untuk Anda",
   twin_address_available: "Tersedia untuk Anda",
-  twin_address_reserved_multiple: "Dicadangkan untuk Anda di {{ count }} domain",
+  twin_address_reserved_multiple:
+    "Dicadangkan untuk Anda di {{ count }} domain",
   twin_address_create: "Buat alias",
   twin_address_dismiss: "Tutup",
-  custom_domain_addresses_note: "Anda juga dapat membuat alamat pada domain khusus yang telah diverifikasi.",
+  custom_domain_addresses_note:
+    "Anda juga dapat membuat alamat pada domain khusus yang telah diverifikasi.",
   alias_taken_try_different: "Alias ini sudah digunakan. Coba nama lain.",
   alias_is_available: "Alias ini tersedia.",
   alias_not_available: "Alias ini tidak tersedia.",
   checking_availability: "Memeriksa ketersediaan...",
-  upgrade_plan_more_aliases: "Tingkatkan paket untuk membuat lebih banyak alias dan mendapatkan fitur tambahan.",
-  upgrade_plan_more_domains: "Tingkatkan paket untuk menambahkan lebih banyak domain dan mendapatkan fitur tambahan.",
+  upgrade_plan_more_aliases:
+    "Tingkatkan paket untuk membuat lebih banyak alias dan mendapatkan fitur tambahan.",
+  upgrade_plan_more_domains:
+    "Tingkatkan paket untuk menambahkan lebih banyak domain dan mendapatkan fitur tambahan.",
   custom_domains_not_available: "Domain khusus tidak tersedia",
-  no_aliases_yet: "Belum ada alias tambahan. Buat alias untuk melindungi privasi Anda.",
+  no_aliases_yet:
+    "Belum ada alias tambahan. Buat alias untuk melindungi privasi Anda.",
   no_domains_yet: "Belum ada domain khusus",
   add_first_domain: "Tambahkan domain khusus pertama Anda untuk memulai",
   continue_setup: "Lanjutkan penyiapan",
-  domain_pending_hint: "Untuk mengonfigurasi data DNS dan memverifikasi domain, klik Lanjutkan penyiapan.",
+  domain_pending_hint:
+    "Untuk mengonfigurasi data DNS dan memverifikasi domain, klik Lanjutkan penyiapan.",
   verified_count: "{{count}}/5 terverifikasi",
-  domain_receives_mail_send_pending: "Dapat menerima email. Untuk mengirim dari domain ini, selesaikan penyiapan.",
+  domain_receives_mail_send_pending:
+    "Dapat menerima email. Untuk mengirim dari domain ini, selesaikan penyiapan.",
   used_count: "{{current}} / {{max}} digunakan",
   alias_usage_remaining: "{{count}} alias tersisa pada paket Anda",
   alias_usage_remaining_one: "{{count}} alias tersisa pada paket Anda",
   alias_usage_remaining_other: "{{count}} alias tersisa pada paket Anda",
-  alias_cap_upsell_benefit: "{{plan}} memberi Anda {{aliases}} alias dengan harga {{price}} per bulan.",
-  alias_cap_upsell_benefit_unlimited: "{{plan}} memberi Anda alias tanpa batas dengan harga {{price}} per bulan.",
-  alias_cap_upsell_alternative: "{{plan}} menghapus batas alias jika Anda membutuhkan lebih banyak.",
+  alias_cap_upsell_benefit:
+    "{{plan}} memberi Anda {{aliases}} alias dengan harga {{price}} per bulan.",
+  alias_cap_upsell_benefit_unlimited:
+    "{{plan}} memberi Anda alias tanpa batas dengan harga {{price}} per bulan.",
+  alias_cap_upsell_alternative:
+    "{{plan}} menghapus batas alias jika Anda membutuhkan lebih banyak.",
   alias_cap_upsell_cta: "Tingkatkan ke {{plan}}",
   special_offer_button: "Penawaran khusus",
   special_offer_title: "Email privat, setengah harga",
   special_offer_subtitle: "Diskon 50% untuk 12 bulan pertama",
   special_offer_price_period: "per bulan",
   special_offer_save_badge: "Hemat {{percent}}%",
-  special_offer_unavailable: "Penawaran ini sudah tidak tersedia. Anda tetap dapat meningkatkan paket dengan harga normal.",
+  special_offer_unavailable:
+    "Penawaran ini sudah tidak tersedia. Anda tetap dapat meningkatkan paket dengan harga normal.",
   special_offer_checkout_error: "Pembayaran tidak dapat dimulai. Coba lagi.",
   special_offer_was_price: "Sebelumnya {{price}} per bulan",
   special_offer_original_price: "Harga asli: {{price}}",
@@ -2899,46 +3598,65 @@ const settings_id_additional = {
   special_offer_feature_aliases: "Alias tanpa batas",
   special_offer_feature_vanguard: "Keamanan tingkat lanjut dengan Vanguard",
   special_offer_feature_storage: "Penyimpanan terenkripsi 500 GB",
-  special_offer_why_body: "Aster adalah perusahaan independen yang dikelola oleh tim kecil, dan dukungan Anda sangat berarti bagi kami. Langganan membantu menjaga layanan tetap berjalan dan memungkinkan kami terus mengembangkan Aster dengan penuh perhatian setiap hari. Penawaran ini memudahkan Anda untuk mulai menggunakannya.",
+  special_offer_why_body:
+    "Aster adalah perusahaan independen yang dikelola oleh tim kecil, dan dukungan Anda sangat berarti bagi kami. Langganan membantu menjaga layanan tetap berjalan dan memungkinkan kami terus mengembangkan Aster dengan penuh perhatian setiap hari. Penawaran ini memudahkan Anda untuk mulai menggunakannya.",
   special_offer_why_label: "Mengapa ada penawaran ini?",
-  special_offer_feature_vanguard_body: "Kunci aplikasi dan perlindungan privasi tingkat lanjut.",
-  special_offer_feature_domains_body: "Kirim email dari alamat pada domain milik Anda.",
+  special_offer_feature_vanguard_body:
+    "Kunci aplikasi dan perlindungan privasi tingkat lanjut.",
+  special_offer_feature_domains_body:
+    "Kirim email dari alamat pada domain milik Anda.",
   special_offer_feature_domains: "Hingga 30 domain khusus",
-  special_offer_feature_storage_body: "Ruang untuk email dan file selama bertahun-tahun.",
-  special_offer_feature_aliases_body: "Gunakan alamat berbeda untuk setiap situs.",
-  special_offer_fine_print: "Anda membayar {{offer_price}} per bulan selama {{months}} bulan pertama. Setelah itu, paket diperpanjang dengan harga {{price}} per bulan hingga Anda membatalkannya di Pengaturan.",
+  special_offer_feature_storage_body:
+    "Ruang untuk email dan file selama bertahun-tahun.",
+  special_offer_feature_aliases_body:
+    "Gunakan alamat berbeda untuk setiap situs.",
+  special_offer_fine_print:
+    "Anda membayar {{offer_price}} per bulan selama {{months}} bulan pertama. Setelah itu, paket diperpanjang dengan harga {{price}} per bulan hingga Anda membatalkannya di Pengaturan.",
   special_offer_dismiss: "Jangan tampilkan penawaran ini lagi",
-  special_offer_dismissed_toast: "Kami tidak akan menampilkan penawaran ini lagi.",
+  special_offer_dismissed_toast:
+    "Kami tidak akan menampilkan penawaran ini lagi.",
   special_offer_success_title: "Terima kasih. Paket Anda sekarang Nova.",
-  special_offer_success_body: "Terima kasih telah berlangganan. Dukungan Anda sangat berarti bagi kami.",
+  special_offer_success_body:
+    "Terima kasih telah berlangganan. Dukungan Anda sangat berarti bagi kami.",
   special_offer_hero_duration: "selama {{months}} bulan",
   special_offer_price_period_year: "per tahun",
   special_offer_hero_duration_year: "untuk tahun pertama Anda",
-  special_offer_fine_print_year: "Anda membayar {{offer_price}} untuk tahun pertama. Setelah itu, paket diperpanjang dengan harga {{price}} per tahun hingga Anda membatalkannya di Pengaturan.",
+  special_offer_fine_print_year:
+    "Anda membayar {{offer_price}} untuk tahun pertama. Setelah itu, paket diperpanjang dengan harga {{price}} per tahun hingga Anda membatalkannya di Pengaturan.",
   special_offer_billing_period: "Periode penagihan",
-  special_offer_black_friday_title: "Black Friday: diskon {{percent}}% selama {{months}} bulan",
-  special_offer_black_friday_body: "Dapatkan diskon {{percent}}% untuk paket tahunan apa pun, atau paket bulanan apa pun kecuali Star, selama {{months}} bulan pertama.",
+  special_offer_black_friday_title:
+    "Black Friday: diskon {{percent}}% selama {{months}} bulan",
+  special_offer_black_friday_body:
+    "Dapatkan diskon {{percent}}% untuk paket tahunan apa pun, atau paket bulanan apa pun kecuali Star, selama {{months}} bulan pertama.",
   special_offer_ends_in: "Berakhir dalam {{time}}",
   special_offer_not_on_star_monthly: "Tidak tersedia untuk paket bulanan Star",
-  special_offer_renews_at: "Diperpanjang dengan harga {{price}} setelah {{months}} bulan",
-  special_offer_prices_in_usd: "Harga dalam dolar AS (USD), mata uang yang Anda gunakan untuk membayar.",
-  special_offer_success_title_plan: "Terima kasih. Paket Anda sekarang {{plan}}.",
+  special_offer_renews_at:
+    "Diperpanjang dengan harga {{price}} setelah {{months}} bulan",
+  special_offer_prices_in_usd:
+    "Harga dalam dolar AS (USD), mata uang yang Anda gunakan untuk membayar.",
+  special_offer_success_title_plan:
+    "Terima kasih. Paket Anda sekarang {{plan}}.",
   special_offer_choose_plan: "Pilih paket",
-  plan_billing_terms: "Langganan diperpanjang otomatis dengan tarif standar hingga Anda membatalkannya. Batalkan kapan saja di Pengaturan.",
+  plan_billing_terms:
+    "Langganan diperpanjang otomatis dengan tarif standar hingga Anda membatalkannya. Batalkan kapan saja di Pengaturan.",
   upgrade_offer_note: "Diskon {{percent}}% Anda diterapkan saat pembayaran.",
   dns_records_for_domain: "Data DNS untuk domain ini:",
-  add_dns_records_description: "Tambahkan data DNS berikut di registrar domain Anda untuk memverifikasi kepemilikan dan mengaktifkan email:",
+  add_dns_records_description:
+    "Tambahkan data DNS berikut di registrar domain Anda untuk memverifikasi kepemilikan dan mengaktifkan email:",
   domain_promo_title: "Gunakan domain khusus milik Anda",
-  domain_promo_subtitle: "Hubungkan domain Anda untuk mengirim dan menerima email dengan alamat pribadi pilihan Anda",
+  domain_promo_subtitle:
+    "Hubungkan domain Anda untuk mengirim dan menerima email dengan alamat pribadi pilihan Anda",
   domain_purchase_banner_title: "Dapatkan domain email milik Anda sendiri",
-  domain_purchase_banner_subtitle: "Cari, beli, dan mulai menerima email dalam hitungan detik. DNS disiapkan untuk Anda.",
+  domain_purchase_banner_subtitle:
+    "Cari, beli, dan mulai menerima email dalam hitungan detik. DNS disiapkan untuk Anda.",
   domain_purchase_banner_cta: "Beli domain",
   domain_purchase_title: "Beli domain",
   domain_purchase_search_placeholder: "Cari nama domain",
   domain_purchase_per_year: "{{price}}/tahun",
   domain_purchase_taken: "Sudah digunakan",
   domain_purchase_unchecked: "Tidak dapat diperiksa",
-  domain_purchase_unchecked_hint: "Domain ini tidak dapat diperiksa saat ini. Coba lagi nanti.",
+  domain_purchase_unchecked_hint:
+    "Domain ini tidak dapat diperiksa saat ini. Coba lagi nanti.",
   domain_purchase_no_results: "Tidak ditemukan domain yang tersedia",
   domain_purchase_renews_at: "Diperpanjang dengan harga {{price}}/tahun",
   domain_purchase_years: "Periode pendaftaran",
@@ -2948,49 +3666,71 @@ const settings_id_additional = {
   domain_purchase_pay_card: "Kartu",
   domain_purchase_buy: "Beli seharga {{price}}",
   domain_purchase_error: "Pembelian tidak dapat diselesaikan. Coba lagi.",
-  domain_purchase_error_taken: "Domain tersebut baru saja digunakan orang lain. Pilih domain lain.",
-  domain_purchase_error_limit: "Anda telah mencapai batas domain pada paket Anda. Tingkatkan paket untuk menambahkan domain lainnya.",
-  domain_purchase_error_slow_down: "Terlalu banyak pesanan domain saat ini. Selesaikan pesanan yang sedang diproses atau tunggu hingga selesai.",
-  domain_purchase_error_paused: "Pembelian domain dijeda selama beberapa menit. Coba lagi sebentar lagi.",
-  domain_purchase_error_not_allowed: "Domain ini tidak tersedia untuk akun Anda saat ini. Coba nama lain atau hubungi dukungan.",
+  domain_purchase_error_taken:
+    "Domain tersebut baru saja digunakan orang lain. Pilih domain lain.",
+  domain_purchase_error_limit:
+    "Anda telah mencapai batas domain pada paket Anda. Tingkatkan paket untuk menambahkan domain lainnya.",
+  domain_purchase_error_slow_down:
+    "Terlalu banyak pesanan domain saat ini. Selesaikan pesanan yang sedang diproses atau tunggu hingga selesai.",
+  domain_purchase_error_paused:
+    "Pembelian domain dijeda selama beberapa menit. Coba lagi sebentar lagi.",
+  domain_purchase_error_not_allowed:
+    "Domain ini tidak tersedia untuk akun Anda saat ini. Coba nama lain atau hubungi dukungan.",
   domain_purchase_progress_title: "Menyiapkan {{domain}}",
   domain_purchase_step_payment: "Pembayaran diterima",
   domain_purchase_step_registering: "Mendaftarkan melalui NameSilo",
   domain_purchase_step_dns: "Mengonfigurasi DNS",
   domain_purchase_step_activating: "Mengaktifkan kotak surat",
   domain_purchase_step_done: "Domain aktif",
-  domain_purchase_done_note: "Domain Anda siap. Sekarang Anda dapat membuat alamat dan alias di dalamnya.",
-  domain_purchase_slow_note: "Proses ini memerlukan waktu lebih lama dari biasanya. Kami akan menyelesaikannya di latar belakang dan mengirim email saat selesai.",
-  domain_purchase_refunded: "Domain ini tidak lagi tersedia sebelum kami dapat mendaftarkannya. Pembayaran Anda telah dikembalikan.",
-  domain_purchase_order_expired: "Pesanan ini kedaluwarsa sebelum dibayar. Mulai pembelian baru untuk mendapatkan domain.",
-  domain_purchase_order_lapsed: "Domain ini telah mencapai tanggal kedaluwarsa dan tidak lagi aktif. Beli kembali untuk mengaktifkannya.",
+  domain_purchase_done_note:
+    "Domain Anda siap. Sekarang Anda dapat membuat alamat dan alias di dalamnya.",
+  domain_purchase_slow_note:
+    "Proses ini memerlukan waktu lebih lama dari biasanya. Kami akan menyelesaikannya di latar belakang dan mengirim email saat selesai.",
+  domain_purchase_refunded:
+    "Domain ini tidak lagi tersedia sebelum kami dapat mendaftarkannya. Pembayaran Anda telah dikembalikan.",
+  domain_purchase_order_expired:
+    "Pesanan ini kedaluwarsa sebelum dibayar. Mulai pembelian baru untuk mendapatkan domain.",
+  domain_purchase_order_lapsed:
+    "Domain ini telah mencapai tanggal kedaluwarsa dan tidak lagi aktif. Beli kembali untuk mengaktifkannya.",
   domain_purchase_try_instead: "Coba salah satu pilihan ini",
-  domain_purchase_empty_subtitle: "Masukkan kata, nama, atau domain lengkap. Kami memeriksa semua ekstensi yang dijual dan menampilkan yang tersedia.",
-  domain_purchase_empty_included: "Setiap domain dilengkapi DNS yang disiapkan untuk Anda, alamat tanpa batas, dan privasi WHOIS jika diizinkan oleh registri.",
-  domain_purchase_terms_inline: "Domain didaftarkan melalui NameSilo. Dengan membeli, Anda menyetujui {{aster}}, {{registrar}}, dan {{icann}}. Pendaftaran bersifat final setelah domain dibuat.",
+  domain_purchase_empty_subtitle:
+    "Masukkan kata, nama, atau domain lengkap. Kami memeriksa semua ekstensi yang dijual dan menampilkan yang tersedia.",
+  domain_purchase_empty_included:
+    "Setiap domain dilengkapi DNS yang disiapkan untuk Anda, alamat tanpa batas, dan privasi WHOIS jika diizinkan oleh registri.",
+  domain_purchase_terms_inline:
+    "Domain didaftarkan melalui NameSilo. Dengan membeli, Anda menyetujui {{aster}}, {{registrar}}, dan {{icann}}. Pendaftaran bersifat final setelah domain dibuat.",
   domain_purchase_empty_title: "Masukkan nama untuk mulai mencari",
-  domain_purchase_search_failed: "Pencarian tidak dapat diselesaikan. Coba lagi.",
-  domain_purchase_search_rate_limited: "Terlalu banyak pencarian. Coba lagi dalam satu menit.",
-  domain_purchase_not_released: "Pembelian domain belum tersedia. Fitur ini akan hadir dalam pembaruan mendatang.",
+  domain_purchase_search_failed:
+    "Pencarian tidak dapat diselesaikan. Coba lagi.",
+  domain_purchase_search_rate_limited:
+    "Terlalu banyak pencarian. Coba lagi dalam satu menit.",
+  domain_purchase_not_released:
+    "Pembelian domain belum tersedia. Fitur ini akan hadir dalam pembaruan mendatang.",
   domain_purchase_retry: "Coba lagi",
   domain_purchase_step_choose: "Pilih nama",
   domain_purchase_step_checkout: "Pembayaran",
   domain_purchase_step_activate: "Aktifkan",
   domain_purchase_intro_title: "Temukan domain email Anda",
-  domain_purchase_intro_sub: "Jawab dua pertanyaan untuk melihat domain yang tersedia.",
-  domain_purchase_intro_name_q: "Nama apa yang Anda inginkan? Nama bisnis, proyek, atau nama Anda sendiri.",
-  domain_purchase_intro_name_ph: "Ketik nama, misalnya harborcoffee atau alexcarter",
+  domain_purchase_intro_sub:
+    "Jawab dua pertanyaan untuk melihat domain yang tersedia.",
+  domain_purchase_intro_name_q:
+    "Nama apa yang Anda inginkan? Nama bisnis, proyek, atau nama Anda sendiri.",
+  domain_purchase_intro_name_ph:
+    "Ketik nama, misalnya harborcoffee atau alexcarter",
   domain_purchase_intro_tld_q: "Punya ekstensi favorit?",
   domain_purchase_intro_cta: "Tampilkan domain yang tersedia",
   domain_purchase_intro_skip: "Lewati dan cari",
   domain_purchase_intro_replay: "Tampilkan panduan awal lagi",
   domain_purchase_intro_examples: "Atau mulai dari contoh",
   domain_purchase_intro_tld_title: "Sekarang pilih ekstensi",
-  domain_purchase_intro_tld_sub: "Ekstensi memengaruhi harga dan karakter alamat Anda. Jika belum yakin, biarkan Semua agar semua pilihan yang sesuai ditampilkan.",
+  domain_purchase_intro_tld_sub:
+    "Ekstensi memengaruhi harga dan karakter alamat Anda. Jika belum yakin, biarkan Semua agar semua pilihan yang sesuai ditampilkan.",
   domain_purchase_results_for: "Hasil untuk {{name}}",
-  domain_purchase_results_for_sub: "Pilih domain. Pembayaran memerlukan sekitar satu menit, dan alamat baru Anda dapat menerima email segera setelah selesai.",
+  domain_purchase_results_for_sub:
+    "Pilih domain. Pembayaran memerlukan sekitar satu menit, dan alamat baru Anda dapat menerima email segera setelah selesai.",
   domain_purchase_change_name: "Ubah nama",
-  domain_purchase_purchased_desc: "Domain yang Anda beli melalui Aster akan muncul di sini dan otomatis berfungsi sebagai domain khusus. Pilih nama, bayar, lalu langsung gunakan.",
+  domain_purchase_purchased_desc:
+    "Domain yang Anda beli melalui Aster akan muncul di sini dan otomatis berfungsi sebagai domain khusus. Pilih nama, bayar, lalu langsung gunakan.",
   domain_purchase_filter_price: "Harga maksimum",
   domain_purchase_filter_price_any: "Harga berapa pun",
   domain_purchase_more_suggestions: "Buat lebih banyak ide",
@@ -3006,7 +3746,8 @@ const settings_id_additional = {
   domain_purchase_included_heading: "Semua yang termasuk dalam domain Anda",
   domain_purchase_renew: "Perpanjang",
   domain_purchase_manage: "Kelola",
-  domain_purchase_manage_description: "Tinjau pendaftaran ini dan perpanjang sebelum kedaluwarsa.",
+  domain_purchase_manage_description:
+    "Tinjau pendaftaran ini dan perpanjang sebelum kedaluwarsa.",
   domain_purchase_manage_status: "Status",
   domain_purchase_manage_status_active: "Aktif",
   domain_purchase_manage_status_expiring: "Segera kedaluwarsa",
@@ -3014,32 +3755,48 @@ const settings_id_additional = {
   domain_purchase_manage_expires: "Kedaluwarsa",
   domain_purchase_manage_term: "Jangka waktu",
   domain_purchase_manage_paid: "Dibayar",
-  domain_purchase_manage_auto_renew_note: "Domain ini tidak diperpanjang secara otomatis. Untuk mempertahankannya, perpanjang sebelum tanggal kedaluwarsa.",
+  domain_purchase_manage_auto_renew_note:
+    "Domain ini tidak diperpanjang secara otomatis. Untuk mempertahankannya, perpanjang sebelum tanggal kedaluwarsa.",
   domain_purchase_auto_renew_label: "Perpanjang otomatis",
-  domain_purchase_auto_renew_hint: "Aster menagih kartu Anda setahun sekali dan mengirim email berisi harga 15 hari sebelum setiap penagihan. Anda dapat menonaktifkannya di Pengaturan.",
-  domain_purchase_manage_auto_renew_on_note: "Aster menagih kartu tersimpan Anda 30 hari sebelum tanggal kedaluwarsa dan mengirim email berisi harga 15 hari sebelumnya.",
-  domain_purchase_manage_auto_renew_error: "Perpanjangan otomatis tidak dapat diperbarui. Coba lagi.",
+  domain_purchase_auto_renew_hint:
+    "Aster menagih kartu Anda setahun sekali dan mengirim email berisi harga 15 hari sebelum setiap penagihan. Anda dapat menonaktifkannya di Pengaturan.",
+  domain_purchase_manage_auto_renew_on_note:
+    "Aster menagih kartu tersimpan Anda 30 hari sebelum tanggal kedaluwarsa dan mengirim email berisi harga 15 hari sebelumnya.",
+  domain_purchase_manage_auto_renew_error:
+    "Perpanjangan otomatis tidak dapat diperbarui. Coba lagi.",
   domain_purchase_manage_dns: "Kelola DNS",
-  domain_purchase_manage_support_note: "Untuk pertanyaan tentang penagihan atau pengembalian dana, hubungi dukungan.",
+  domain_purchase_manage_support_note:
+    "Untuk pertanyaan tentang penagihan atau pengembalian dana, hubungi dukungan.",
   domain_purchase_manage_support_subject: "Bantuan untuk {{domain}}",
   domain_transfer_button: "Transfer",
   domain_transfer_title: "Transfer domain",
-  domain_transfer_hint: "Pindahkan domain ini ke registrar lain. Dukungan akan mengirim kode transfer ke kotak masuk Aster Anda.",
-  domain_transfer_message: "Untuk memindahkan {{domain}} ke registrar lain, Anda memerlukan kode transfer. Saat melanjutkan, Aster akan membuka email untuk dukungan. Tim dukungan akan memastikan permintaan berasal dari akun ini, lalu mengirim kode ke kotak masuk Aster Anda. Transfer biasanya memerlukan waktu 5 hingga 7 hari setelah Anda memulainya di registrar baru.",
-  domain_transfer_locked_message: "Registrar tidak mengizinkan transfer dalam {{count}} hari sejak pendaftaran. Anda dapat meminta transfer untuk {{domain}} mulai {{date}}.",
+  domain_transfer_hint:
+    "Pindahkan domain ini ke registrar lain. Dukungan akan mengirim kode transfer ke kotak masuk Aster Anda.",
+  domain_transfer_message:
+    "Untuk memindahkan {{domain}} ke registrar lain, Anda memerlukan kode transfer. Saat melanjutkan, Aster akan membuka email untuk dukungan. Tim dukungan akan memastikan permintaan berasal dari akun ini, lalu mengirim kode ke kotak masuk Aster Anda. Transfer biasanya memerlukan waktu 5 hingga 7 hari setelah Anda memulainya di registrar baru.",
+  domain_transfer_locked_message:
+    "Registrar tidak mengizinkan transfer dalam {{count}} hari sejak pendaftaran. Anda dapat meminta transfer untuk {{domain}} mulai {{date}}.",
   domain_transfer_confirm: "Kirim email ke dukungan",
   domain_transfer_email_subject: "Permintaan transfer untuk {{domain}}",
-  domain_transfer_email_body: "Saya ingin memindahkan {{domain}} ke registrar lain. Kirim kode transfer ke alamat ini.\n\nID pesanan: {{order_id}}\nRegistrar baru:",
+  domain_transfer_email_body:
+    "Saya ingin memindahkan {{domain}} ke registrar lain. Kirim kode transfer ke alamat ini.\n\nID pesanan: {{order_id}}\nRegistrar baru:",
   purchased_dns_title: "Data DNS",
-  purchased_dns_description: "Data untuk {{domain}}. Perubahan biasanya berlaku dalam satu jam.",
+  purchased_dns_description:
+    "Data untuk {{domain}}. Perubahan biasanya berlaku dalam satu jam.",
   purchased_dns_locked_title: "Pengeditan dinonaktifkan",
-  purchased_dns_locked_note: "Anda dapat melihat data ini, tetapi tidak dapat mengubahnya saat ini.",
-  purchased_dns_lock_frozen: "Pengeditan dijeda untuk domain ini. Hubungi dukungan untuk mengetahui lebih lanjut.",
-  purchased_dns_lock_payment: "Pengeditan dinonaktifkan karena pembayaran untuk domain ini dibatalkan.",
-  purchased_dns_lock_lapsed: "Pengeditan dinonaktifkan karena domain ini kedaluwarsa. Perpanjang untuk membuat perubahan.",
-  purchased_dns_lock_suspended: "Pengeditan dinonaktifkan karena domain ini ditangguhkan.",
+  purchased_dns_locked_note:
+    "Anda dapat melihat data ini, tetapi tidak dapat mengubahnya saat ini.",
+  purchased_dns_lock_frozen:
+    "Pengeditan dijeda untuk domain ini. Hubungi dukungan untuk mengetahui lebih lanjut.",
+  purchased_dns_lock_payment:
+    "Pengeditan dinonaktifkan karena pembayaran untuk domain ini dibatalkan.",
+  purchased_dns_lock_lapsed:
+    "Pengeditan dinonaktifkan karena domain ini kedaluwarsa. Perpanjang untuk membuat perubahan.",
+  purchased_dns_lock_suspended:
+    "Pengeditan dinonaktifkan karena domain ini ditangguhkan.",
   purchased_dns_unlock_title: "Konfirmasi identitas Anda",
-  purchased_dns_unlock_description: "Untuk mengubah data DNS, konfirmasi identitas Anda. Pengeditan akan tetap aktif selama 15 menit.",
+  purchased_dns_unlock_description:
+    "Untuk mengubah data DNS, konfirmasi identitas Anda. Pengeditan akan tetap aktif selama 15 menit.",
   purchased_dns_unlock: "Aktifkan pengeditan",
   purchased_dns_unlocked: "Pengeditan aktif",
   purchased_dns_unlocked_for: "Pengeditan aktif selama {{time}}",
@@ -3051,22 +3808,26 @@ const settings_id_additional = {
   purchased_dns_updated: "Data diperbarui",
   purchased_dns_deleted: "Data dihapus",
   purchased_dns_delete_title: "Hapus data?",
-  purchased_dns_delete_message: "Data {{type}} untuk {{name}} akan segera berhenti di-resolve setelah Anda menghapusnya.",
+  purchased_dns_delete_message:
+    "Data {{type}} untuk {{name}} akan segera berhenti di-resolve setelah Anda menghapusnya.",
   purchased_dns_edit_record: "Edit data {{type}} untuk {{name}}",
   purchased_dns_copy_record: "Salin nilai data {{type}} untuk {{name}}",
   purchased_dns_delete_record: "Hapus data {{type}} untuk {{name}}",
   purchased_dns_read_only: "Hanya baca",
   purchased_dns_mail_group: "Data Aster Mail",
-  purchased_dns_mail_group_tip: "Aster mengelola data ini agar email Anda tetap berfungsi. Anda tidak dapat mengedit atau menghapusnya.",
+  purchased_dns_mail_group_tip:
+    "Aster mengelola data ini agar email Anda tetap berfungsi. Anda tidak dapat mengedit atau menghapusnya.",
   purchased_dns_your_records: "Data Anda",
   purchased_dns_empty: "Anda belum menambahkan data apa pun.",
-  purchased_dns_limit_reached: "Domain ini sudah mencapai batas maksimum {{count}} data. Hapus satu data untuk menambahkan yang lain.",
+  purchased_dns_limit_reached:
+    "Domain ini sudah mencapai batas maksimum {{count}} data. Hapus satu data untuk menambahkan yang lain.",
   purchased_dns_col_type: "Jenis",
   purchased_dns_col_name: "Nama",
   purchased_dns_col_content: "Konten",
   purchased_dns_col_ttl: "TTL",
   purchased_dns_col_actions: "Tindakan",
-  purchased_dns_host_hint: "Gunakan @ untuk domain itu sendiri, atau masukkan subdomain seperti www.",
+  purchased_dns_host_hint:
+    "Gunakan @ untuk domain itu sendiri, atau masukkan subdomain seperti www.",
   purchased_dns_field_ipv4: "Alamat IPv4",
   purchased_dns_field_ipv6: "Alamat IPv6",
   purchased_dns_field_target: "Tujuan",
@@ -3083,46 +3844,68 @@ const settings_id_additional = {
   purchased_dns_ttl_one_day: "1 hari",
   purchased_dns_ttl_days: "{{count}} hari",
   purchased_dns_error_required: "Isi kolom ini.",
-  purchased_dns_error_host: "Masukkan nama yang valid. Gunakan huruf, angka, tanda hubung, dan garis bawah, dengan maksimal 63 karakter per label.",
-  purchased_dns_error_protected_host: "Nama ini dicadangkan untuk data Aster Mail.",
-  purchased_dns_error_apex_mx: "Data email untuk domain itu sendiri dikelola oleh Aster. Tambahkan data MX pada subdomain.",
-  purchased_dns_error_apex_cname: "Data CNAME tidak dapat menggunakan domain itu sendiri. Gunakan data A atau AAAA.",
-  purchased_dns_error_apex_spf: "Aster sudah menerbitkan data SPF untuk domain ini, dan satu domain hanya boleh memiliki satu data SPF.",
+  purchased_dns_error_host:
+    "Masukkan nama yang valid. Gunakan huruf, angka, tanda hubung, dan garis bawah, dengan maksimal 63 karakter per label.",
+  purchased_dns_error_protected_host:
+    "Nama ini dicadangkan untuk data Aster Mail.",
+  purchased_dns_error_apex_mx:
+    "Data email untuk domain itu sendiri dikelola oleh Aster. Tambahkan data MX pada subdomain.",
+  purchased_dns_error_apex_cname:
+    "Data CNAME tidak dapat menggunakan domain itu sendiri. Gunakan data A atau AAAA.",
+  purchased_dns_error_apex_spf:
+    "Aster sudah menerbitkan data SPF untuk domain ini, dan satu domain hanya boleh memiliki satu data SPF.",
   purchased_dns_error_value: "Periksa nilainya lalu coba lagi.",
   purchased_dns_error_ip: "Masukkan alamat IP yang valid.",
-  purchased_dns_error_ipv4: "Masukkan alamat IPv4 yang valid, seperti 203.0.113.10.",
-  purchased_dns_error_ipv6: "Masukkan alamat IPv6 yang valid, seperti 2001:db8::1.",
-  purchased_dns_error_private_ip: "Masukkan alamat IP publik. Alamat privat, lokal, dan yang dicadangkan tidak dapat dijangkau dari internet.",
-  purchased_dns_error_target: "Masukkan nama host yang valid, seperti example.com.",
-  purchased_dns_error_cname_self: "Data CNAME tidak dapat menunjuk ke namanya sendiri.",
-  purchased_dns_error_cname_conflict: "Nama yang memiliki data CNAME tidak dapat memiliki data lain. Hapus data lainnya terlebih dahulu atau pilih nama lain.",
-  purchased_dns_error_txt_length: "Konten TXT dapat berisi maksimal 2.048 karakter.",
-  purchased_dns_error_txt_chars: "Konten TXT hanya boleh menggunakan karakter standar yang dapat dicetak, tanpa tanda kutip atau garis miring terbalik.",
+  purchased_dns_error_ipv4:
+    "Masukkan alamat IPv4 yang valid, seperti 203.0.113.10.",
+  purchased_dns_error_ipv6:
+    "Masukkan alamat IPv6 yang valid, seperti 2001:db8::1.",
+  purchased_dns_error_private_ip:
+    "Masukkan alamat IP publik. Alamat privat, lokal, dan yang dicadangkan tidak dapat dijangkau dari internet.",
+  purchased_dns_error_target:
+    "Masukkan nama host yang valid, seperti example.com.",
+  purchased_dns_error_cname_self:
+    "Data CNAME tidak dapat menunjuk ke namanya sendiri.",
+  purchased_dns_error_cname_conflict:
+    "Nama yang memiliki data CNAME tidak dapat memiliki data lain. Hapus data lainnya terlebih dahulu atau pilih nama lain.",
+  purchased_dns_error_txt_length:
+    "Konten TXT dapat berisi maksimal 2.048 karakter.",
+  purchased_dns_error_txt_chars:
+    "Konten TXT hanya boleh menggunakan karakter standar yang dapat dicetak, tanpa tanda kutip atau garis miring terbalik.",
   purchased_dns_error_ttl: "Pilih TTL dari daftar.",
   purchased_dns_error_priority: "Masukkan prioritas antara 0 hingga 65535.",
   purchased_dns_error_weight: "Masukkan bobot antara 0 hingga 65535.",
   purchased_dns_error_port: "Masukkan port antara 1 hingga 65535.",
-  purchased_dns_error_srv_host: "Nama SRV dimulai dengan layanan dan protokol, seperti _sip._tcp.",
+  purchased_dns_error_srv_host:
+    "Nama SRV dimulai dengan layanan dan protokol, seperti _sip._tcp.",
   purchased_dns_error_caa_flags: "Pilih 0 atau 128 untuk flag.",
   purchased_dns_error_caa_tag: "Pilih issue, issuewild, atau iodef untuk tag.",
-  purchased_dns_error_caa_value: "Masukkan nilai dengan maksimal 255 karakter, tanpa tanda kutip atau garis miring terbalik.",
+  purchased_dns_error_caa_value:
+    "Masukkan nilai dengan maksimal 255 karakter, tanpa tanda kutip atau garis miring terbalik.",
   purchased_dns_error_duplicate: "Data ini sudah ada.",
-  purchased_dns_error_too_many: "Domain ini sudah mencapai jumlah maksimum data. Hapus satu data untuk menambahkan yang lain.",
-  purchased_dns_error_protected_record: "Aster mengelola data ini, jadi Anda tidak dapat mengubahnya.",
-  purchased_dns_error_type_change: "Jenis data tidak dapat diubah. Hapus data ini, lalu tambahkan data baru.",
+  purchased_dns_error_too_many:
+    "Domain ini sudah mencapai jumlah maksimum data. Hapus satu data untuk menambahkan yang lain.",
+  purchased_dns_error_protected_record:
+    "Aster mengelola data ini, jadi Anda tidak dapat mengubahnya.",
+  purchased_dns_error_type_change:
+    "Jenis data tidak dapat diubah. Hapus data ini, lalu tambahkan data baru.",
   purchased_dns_error_locked: "Pengeditan dinonaktifkan untuk domain ini.",
   purchased_dns_error_busy: "Registrar sedang sibuk.",
   purchased_dns_error_not_found: "Data ini sudah tidak ada.",
   purchased_dns_error_rate_limited: "Anda melakukan perubahan terlalu cepat.",
   purchased_dns_error_retry_in: "{{message}} Coba lagi dalam {{count}} detik.",
-  purchased_dns_error_retry_in_one: "{{message}} Coba lagi dalam {{count}} detik.",
+  purchased_dns_error_retry_in_one:
+    "{{message}} Coba lagi dalam {{count}} detik.",
   purchased_dns_ttl_seconds: "{{count}} detik",
-  purchased_dns_expired_note: "Pengeditan dinonaktifkan. Perubahan Anda belum disimpan. Saat mengeklik Simpan, Anda perlu mengonfirmasi identitas terlebih dahulu.",
+  purchased_dns_expired_note:
+    "Pengeditan dinonaktifkan. Perubahan Anda belum disimpan. Saat mengeklik Simpan, Anda perlu mengonfirmasi identitas terlebih dahulu.",
   purchased_dns_filter_placeholder: "Filter data",
   purchased_dns_filter_no_results: "Tidak ada data yang cocok dengan filter.",
   purchased_dns_keep_editing: "Lanjutkan pengeditan",
-  purchased_dns_error_unlock_failed: "Pengeditan tidak dapat diaktifkan. Coba lagi.",
-  purchased_dns_error_generic: "Perubahan Anda tidak dapat disimpan. Coba lagi.",
+  purchased_dns_error_unlock_failed:
+    "Pengeditan tidak dapat diaktifkan. Coba lagi.",
+  purchased_dns_error_generic:
+    "Perubahan Anda tidak dapat disimpan. Coba lagi.",
   purchased_dns_load_failed: "Data DNS tidak dapat dimuat. Coba lagi.",
   domain_purchase_filter_all: "Semua",
   domain_purchase_filter_available: "Tersedia",
@@ -3135,50 +3918,64 @@ const settings_id_additional = {
   domain_purchase_sort_discount: "Diskon terbesar",
   domain_purchase_show_more: "Tampilkan lebih banyak hasil",
   domain_purchase_results_count: "{{count}} hasil",
-  domain_purchase_discount_tooltip: "Harga promo tahun pertama dari registrar kami. Setelah itu, perpanjangan seharga {{price}} per tahun.",
-  domain_purchase_purchased_info: "Ini adalah domain yang Anda beli melalui Aster. Kami mendaftarkannya untuk Anda dengan privasi WHOIS jika diizinkan oleh registri, menyiapkan semua DNS email secara otomatis, dan Anda dapat langsung membuat alamat di dalamnya. Setiap domain hanya diperpanjang setelah Anda menyetujuinya. Jika nanti ingin memindahkan domain ke registrar lain, tim dukungan kami akan menangani transfernya. ICANN mengunci pendaftaran baru selama 60 hari pertama.",
+  domain_purchase_discount_tooltip:
+    "Harga promo tahun pertama dari registrar kami. Setelah itu, perpanjangan seharga {{price}} per tahun.",
+  domain_purchase_purchased_info:
+    "Ini adalah domain yang Anda beli melalui Aster. Kami mendaftarkannya untuk Anda dengan privasi WHOIS jika diizinkan oleh registri, menyiapkan semua DNS email secara otomatis, dan Anda dapat langsung membuat alamat di dalamnya. Setiap domain hanya diperpanjang setelah Anda menyetujuinya. Jika nanti ingin memindahkan domain ke registrar lain, tim dukungan kami akan menangani transfernya. ICANN mengunci pendaftaran baru selama 60 hari pertama.",
   domain_purchase_dont_have: "Belum punya domain? Beli di sini.",
   domain_purchase_sort_price: "Harga terendah",
   domain_purchase_leave_title: "Tinggalkan Aster Mail?",
-  domain_purchase_leave_message: "Tautan ini akan membuka {{host}} di tab baru.",
+  domain_purchase_leave_message:
+    "Tautan ini akan membuka {{host}} di tab baru.",
   domain_purchase_purchased_label: "Domain yang dibeli",
   domain_purchase_purchased_empty: "Belum ada domain yang dibeli",
   domain_purchase_purchased_expires: "Kedaluwarsa {{date}}",
   domain_purchase_purchased_in_progress: "Menyiapkan...",
   domain_purchase_purchased_awaiting: "Menunggu pembayaran",
-  domain_purchase_awaiting_note: "Kami belum menerima pembayaran Anda. Selesaikan pembayaran untuk menuntaskan pesanan, atau tutup jendela ini dan bayar nanti melalui Domain yang dibeli.",
-  domain_purchase_done_warmup: "DNS domain Anda dapat memerlukan waktu hingga satu jam untuk tersebar di internet, dan penyedia email besar biasanya lebih berhati-hati terhadap domain baru. Kemampuan pengiriman email akan meningkat seiring bertambahnya riwayat domain Anda.",
+  domain_purchase_awaiting_note:
+    "Kami belum menerima pembayaran Anda. Selesaikan pembayaran untuk menuntaskan pesanan, atau tutup jendela ini dan bayar nanti melalui Domain yang dibeli.",
+  domain_purchase_done_warmup:
+    "DNS domain Anda dapat memerlukan waktu hingga satu jam untuk tersebar di internet, dan penyedia email besar biasanya lebih berhati-hati terhadap domain baru. Kemampuan pengiriman email akan meningkat seiring bertambahnya riwayat domain Anda.",
   domain_purchase_create_first_address: "Buat alamat pertama Anda",
-  domain_purchase_progress_note: "Aster sedang mendaftarkan domain dan menyiapkan kotak surat Anda. Proses ini biasanya memerlukan sekitar satu menit.",
+  domain_purchase_progress_note:
+    "Aster sedang mendaftarkan domain dan menyiapkan kotak surat Anda. Proses ini biasanya memerlukan sekitar satu menit.",
   domain_purchase_complete_cta: "Selesaikan pembelian",
   domain_purchase_open_checkout: "Buka halaman pembayaran lagi",
   domain_purchase_cancel_payment_title: "Batalkan pembayaran ini?",
-  domain_purchase_cancel_payment_message: "Anda yakin ingin membatalkan pembayaran untuk domain khusus ini?",
+  domain_purchase_cancel_payment_message:
+    "Anda yakin ingin membatalkan pembayaran untuk domain khusus ini?",
   domain_purchase_cancel_payment_confirm: "Batalkan pembayaran",
   domain_purchase_cancel_payment_keep: "Pertahankan pembayaran",
   domain_purchase_purchased_lapsed: "Kedaluwarsa — beli lagi",
-  domain_purchase_terms_notice: "Aster mendaftarkan domain atas nama Anda melalui mitra registrar kami, dan harga perpanjangan selalu ditampilkan sebelum Anda membayar. Jika domain kedaluwarsa, registrar mungkin mengenakan biaya pemulihan untuk mendapatkannya kembali.",
+  domain_purchase_terms_notice:
+    "Aster mendaftarkan domain atas nama Anda melalui mitra registrar kami, dan harga perpanjangan selalu ditampilkan sebelum Anda membayar. Jika domain kedaluwarsa, registrar mungkin mengenakan biaya pemulihan untuk mendapatkannya kembali.",
   domain_purchase_terms_aster: "Ketentuan Layanan Aster",
   domain_purchase_terms_registrar: "Syarat dan ketentuan NameSilo",
   domain_purchase_terms_icann: "Manfaat dan Tanggung Jawab Pendaftar ICANN",
   domain_purchase_detail_privacy_title: "Privat secara default",
   domain_purchase_detail_public_whois_title: "Daftar WHOIS publik",
-  domain_purchase_whois_public_notice: "Registri .{{tld}} tidak mengizinkan privasi WHOIS. Aster mendaftarkan domain dengan detail kontak perusahaan sendiri, sehingga informasi pribadi Anda tidak dipublikasikan.",
+  domain_purchase_whois_public_notice:
+    "Registri .{{tld}} tidak mengizinkan privasi WHOIS. Aster mendaftarkan domain dengan detail kontak perusahaan sendiri, sehingga informasi pribadi Anda tidak dipublikasikan.",
   domain_purchase_detail_setup_title: "Tanpa konfigurasi",
   domain_purchase_detail_instant_title: "Siap dalam hitungan detik",
   domain_purchase_detail_ownership_title: "Tetap menjadi milik Anda",
   domain_promo_cta: "Hubungkan domain Anda",
-  domains_description: "Tambahkan domain sendiri untuk membuat alamat dan mengirim email dari domain tersebut. Domain terverifikasi akan muncul di pemilih domain alias.",
-  domains_page_description: "Gunakan domain sendiri dengan Aster Mail. Tambahkan domain yang sudah Anda miliki, atau beli domain baru dan Aster Mail akan menyiapkan DNS untuk Anda. Domain terverifikasi akan muncul di pemilih domain alias.",
+  domains_description:
+    "Tambahkan domain sendiri untuk membuat alamat dan mengirim email dari domain tersebut. Domain terverifikasi akan muncul di pemilih domain alias.",
+  domains_page_description:
+    "Gunakan domain sendiri dengan Aster Mail. Tambahkan domain yang sudah Anda miliki, atau beli domain baru dan Aster Mail akan menyiapkan DNS untuk Anda. Domain terverifikasi akan muncul di pemilih domain alias.",
   add_or_buy_domain: "Tambahkan atau beli domain",
   add_domain_you_own: "Tambahkan domain yang Anda miliki",
   buy_new_domain: "Beli domain baru",
   search_domains_placeholder: "Cari domain Anda",
   no_matching_domains: "Tidak ada domain yang cocok dengan pencarian.",
-  domains_send_receive_description: "Tambahkan domain sendiri untuk mengirim dan menerima email. Anda memerlukan akses ke pengaturan DNS domain untuk menyelesaikan verifikasi.",
+  domains_send_receive_description:
+    "Tambahkan domain sendiri untuk mengirim dan menerima email. Anda memerlukan akses ke pengaturan DNS domain untuk menyelesaikan verifikasi.",
   verification_failed_retry: "Verifikasi gagal. Coba lagi.",
-  dns_propagation_close_note: "Perubahan DNS dapat memerlukan waktu hingga 48 jam untuk tersebar. Anda dapat menutup panduan ini dan melakukan verifikasi nanti.",
-  configure_dns_description: "Ikuti setiap langkah untuk menyiapkan domain. Aster memverifikasi data secara langsung melalui DNS.",
+  dns_propagation_close_note:
+    "Perubahan DNS dapat memerlukan waktu hingga 48 jam untuk tersebar. Anda dapat menutup panduan ini dan melakukan verifikasi nanti.",
+  configure_dns_description:
+    "Ikuti setiap langkah untuk menyiapkan domain. Aster memverifikasi data secara langsung melalui DNS.",
   domain_step_ownership_title: "Buktikan bahwa domain ini milik Anda",
   domain_step_mx_title: "Terima email di domain Anda",
   domain_step_spf_title: "Izinkan Aster mengirim email atas nama Anda",
@@ -3186,44 +3983,67 @@ const settings_id_additional = {
   domain_step_dmarc_title: "Cegah orang lain menyamar sebagai Anda",
   domain_step_tlsrpt_title: "Dapatkan laporan kegagalan enkripsi",
   domain_health_ok_title: "{{domain}} berfungsi",
-  domain_health_ok_body: "Anda dapat mengirim dan menerima email di domain ini, dan pesan Anda ditandatangani agar masuk ke kotak masuk.",
+  domain_health_ok_body:
+    "Anda dapat mengirim dan menerima email di domain ini, dan pesan Anda ditandatangani agar masuk ke kotak masuk.",
   domain_health_warning_title: "Email berfungsi, tetapi mungkin masuk ke spam",
-  domain_health_warning_body: "Anda dapat menerima email di domain ini. Selesaikan item di bawah agar pesan yang Anda kirim dipercaya.",
+  domain_health_warning_body:
+    "Anda dapat menerima email di domain ini. Selesaikan item di bawah agar pesan yang Anda kirim dipercaya.",
   domain_health_critical_title: "Anda tidak menerima email",
-  domain_health_critical_body: "Email yang dikirim ke domain ini tidak sampai ke Aster. Perbaiki item di bawah agar pengiriman kembali normal dalam beberapa menit.",
+  domain_health_critical_body:
+    "Email yang dikirim ke domain ini tidak sampai ke Aster. Perbaiki item di bawah agar pengiriman kembali normal dalam beberapa menit.",
   domain_health_unknown_title: "DNS Anda tidak dapat dibaca",
-  domain_health_unknown_body: "Ini biasanya berarti data baru saja berubah dan belum tersebar. Aster terus memeriksanya.",
+  domain_health_unknown_body:
+    "Ini biasanya berarti data baru saja berubah dan belum tersebar. Aster terus memeriksanya.",
   domain_health_recheck: "Periksa sekarang",
   domain_health_checking: "Memeriksa",
   domain_health_last_checked: "Terakhir diperiksa pada {{when}}",
-  domain_health_auto_checking: "Memeriksa lagi secara otomatis setiap beberapa detik",
+  domain_health_auto_checking:
+    "Memeriksa lagi secara otomatis setiap beberapa detik",
   domain_check_mx_label: "Penerimaan email",
   domain_check_spf_label: "Izin pengiriman",
   domain_check_dkim_label: "Penandatanganan pesan",
   domain_check_dmarc_label: "Perlindungan penyamaran",
-  domain_check_mx_pass: "Email yang dikirim ke domain ini masuk ke kotak masuk Aster Anda.",
-  domain_check_spf_pass: "Penyedia lain menerima email yang dikirim Aster atas nama Anda.",
-  domain_check_dkim_pass: "Email keluar Anda ditandatangani, sehingga tidak dianggap sebagai email palsu.",
-  domain_check_dmarc_pass: "Tidak ada orang lain yang dapat mengirim email dengan menyamar sebagai domain Anda.",
+  domain_check_mx_pass:
+    "Email yang dikirim ke domain ini masuk ke kotak masuk Aster Anda.",
+  domain_check_spf_pass:
+    "Penyedia lain menerima email yang dikirim Aster atas nama Anda.",
+  domain_check_dkim_pass:
+    "Email keluar Anda ditandatangani, sehingga tidak dianggap sebagai email palsu.",
+  domain_check_dmarc_pass:
+    "Tidak ada orang lain yang dapat mengirim email dengan menyamar sebagai domain Anda.",
   domain_check_unknown: "Data ini belum dapat dibaca. Masih memeriksa.",
-  domain_check_generic_failure: "Data ini belum dikonfigurasi dengan benar. Tambahkan data di bawah untuk memperbaikinya.",
-  domain_reason_mx_missing: "Belum ada yang dapat mengirim email kepada Anda. Domain ini tidak memiliki rute email, sehingga pesan akan dikembalikan kepada pengirim.",
-  domain_reason_mx_points_elsewhere: "Email diarahkan ke penyedia lama Anda, bukan ke Aster. Hapus data MX lama agar pesan masuk ke kotak surat ini.",
-  domain_reason_mx_shared: "Sebagian email Anda mungkin masuk ke {{detail}}, bukan ke Aster, karena data MX tersebut memiliki prioritas yang sama atau lebih tinggi. Hapus data tersebut agar semua email masuk ke kotak surat ini.",
-  domain_reason_spf_missing: "Email yang Anda kirim mungkin ditolak atau ditandai sebagai spam karena tidak ada data yang memberi tahu penyedia lain bahwa Aster diizinkan mengirim atas nama Anda.",
-  domain_reason_spf_missing_include: "Domain Anda sudah memiliki data SPF, tetapi belum mencantumkan Aster. Tambahkan Aster ke data tersebut atau email keluar Anda mungkin ditolak.",
-  domain_reason_spf_duplicate_records: "Anda memiliki lebih dari satu data SPF. Penyedia mengabaikan semuanya, jadi gabungkan menjadi satu data.",
-  domain_reason_dkim_missing_or_stale: "Email keluar Anda tidak ditandatangani, sehingga tampak seperti email palsu. Tambahkan data penandatanganan agar email Anda dipercaya.",
-  domain_hint_dkim_truncated: "Data DKIM Anda terpotong, yang dapat terjadi saat host DNS membatasi nilai hingga 255 karakter. Tempel seluruh nilainya atau gunakan kunci yang lebih pendek.",
-  domain_hint_dkim_quoted: "Data DKIM Anda berisi tanda kutip. Hapus tanda kutip dan tempel nilainya dalam satu baris.",
-  domain_hint_dkim_other_key: "Data DKIM Anda berisi kunci yang berbeda. Ganti nilainya dengan yang ditampilkan di sini.",
-  domain_reason_dmarc_missing: "Siapa pun dapat mengirim email dengan menyamar sebagai domain Anda. Tambahkan data ini setelah dua data di atas berfungsi.",
+  domain_check_generic_failure:
+    "Data ini belum dikonfigurasi dengan benar. Tambahkan data di bawah untuk memperbaikinya.",
+  domain_reason_mx_missing:
+    "Belum ada yang dapat mengirim email kepada Anda. Domain ini tidak memiliki rute email, sehingga pesan akan dikembalikan kepada pengirim.",
+  domain_reason_mx_points_elsewhere:
+    "Email diarahkan ke penyedia lama Anda, bukan ke Aster. Hapus data MX lama agar pesan masuk ke kotak surat ini.",
+  domain_reason_mx_shared:
+    "Sebagian email Anda mungkin masuk ke {{detail}}, bukan ke Aster, karena data MX tersebut memiliki prioritas yang sama atau lebih tinggi. Hapus data tersebut agar semua email masuk ke kotak surat ini.",
+  domain_reason_spf_missing:
+    "Email yang Anda kirim mungkin ditolak atau ditandai sebagai spam karena tidak ada data yang memberi tahu penyedia lain bahwa Aster diizinkan mengirim atas nama Anda.",
+  domain_reason_spf_missing_include:
+    "Domain Anda sudah memiliki data SPF, tetapi belum mencantumkan Aster. Tambahkan Aster ke data tersebut atau email keluar Anda mungkin ditolak.",
+  domain_reason_spf_duplicate_records:
+    "Anda memiliki lebih dari satu data SPF. Penyedia mengabaikan semuanya, jadi gabungkan menjadi satu data.",
+  domain_reason_dkim_missing_or_stale:
+    "Email keluar Anda tidak ditandatangani, sehingga tampak seperti email palsu. Tambahkan data penandatanganan agar email Anda dipercaya.",
+  domain_hint_dkim_truncated:
+    "Data DKIM Anda terpotong, yang dapat terjadi saat host DNS membatasi nilai hingga 255 karakter. Tempel seluruh nilainya atau gunakan kunci yang lebih pendek.",
+  domain_hint_dkim_quoted:
+    "Data DKIM Anda berisi tanda kutip. Hapus tanda kutip dan tempel nilainya dalam satu baris.",
+  domain_hint_dkim_other_key:
+    "Data DKIM Anda berisi kunci yang berbeda. Ganti nilainya dengan yang ditampilkan di sini.",
+  domain_reason_dmarc_missing:
+    "Siapa pun dapat mengirim email dengan menyamar sebagai domain Anda. Tambahkan data ini setelah dua data di atas berfungsi.",
   domain_fix_show_record: "Tampilkan data yang harus ditambahkan",
   domain_fix_hide_record: "Sembunyikan data",
   domain_provider_detected: "DNS Anda dikelola oleh {{provider}}",
   domain_provider_open: "Buka {{provider}}",
-  domain_input_description: "Masukkan nama domain Anda. Setelah menambahkannya, Aster akan memandu Anda menyiapkan DNS.",
-  domain_limit_all_used: "Anda telah menggunakan semua {{count}} domain pada paket saat ini.",
+  domain_input_description:
+    "Masukkan nama domain Anda. Setelah menambahkannya, Aster akan memandu Anda menyiapkan DNS.",
+  domain_limit_all_used:
+    "Anda telah menggunakan semua {{count}} domain pada paket saat ini.",
   domain_without_www_note: "Masukkan domain tanpa www atau https://",
   catch_all_label: "Catch-all",
   bimi_adj_added_title: "Menambahkan judul.",
@@ -3234,48 +4054,67 @@ const settings_id_additional = {
   bimi_adj_removed_metadata: "Menghapus metadata.",
   bimi_adj_removed_position: "Menghapus offset posisi.",
   bimi_adj_removed_size: "Menghapus lebar dan tinggi tetap.",
-  bimi_adj_removed_unsupported_attributes: "Menghapus atribut yang tidak didukung.",
+  bimi_adj_removed_unsupported_attributes:
+    "Menghapus atribut yang tidak didukung.",
   bimi_adj_set_tiny_ps_profile: "Mengatur profil SVG ke Tiny PS.",
-  bimi_adjustments_title: "Aster menyesuaikan file Anda agar memenuhi persyaratan:",
-  bimi_auto_checking: "Aster memeriksa data secara otomatis selama halaman ini terbuka.",
+  bimi_adjustments_title:
+    "Aster menyesuaikan file Anda agar memenuhi persyaratan:",
+  bimi_auto_checking:
+    "Aster memeriksa data secara otomatis selama halaman ini terbuka.",
   bimi_check_again: "Periksa lagi",
   bimi_checking: "Memeriksa",
   bimi_choose_file: "Pilih file",
-  bimi_dmarc_invalid: "Data DMARC Anda tidak dapat dibaca. Ganti dengan data yang valid.",
+  bimi_dmarc_invalid:
+    "Data DMARC Anda tidak dapat dibaca. Ganti dengan data yang valid.",
   bimi_dmarc_missing: "Tambahkan data DMARC dengan p=quarantine atau p=reject.",
-  bimi_dmarc_not_enforced: "Ubah kebijakan DMARC menjadi p=quarantine atau p=reject.",
-  bimi_dmarc_organization_not_enforced: "Kebijakan DMARC domain induk Anda juga harus menggunakan quarantine atau reject.",
-  bimi_dmarc_partial: "Hapus tag pct dari data DMARC Anda atau atur nilainya menjadi 100.",
+  bimi_dmarc_not_enforced:
+    "Ubah kebijakan DMARC menjadi p=quarantine atau p=reject.",
+  bimi_dmarc_organization_not_enforced:
+    "Kebijakan DMARC domain induk Anda juga harus menggunakan quarantine atau reject.",
+  bimi_dmarc_partial:
+    "Hapus tag pct dari data DMARC Anda atau atur nilainya menjadi 100.",
   bimi_dmarc_ready: "Kebijakan DMARC Anda menggunakan quarantine atau reject.",
-  bimi_dmarc_subdomain_policy_none: "Ubah tag sp pada data DMARC Anda menjadi quarantine atau reject.",
+  bimi_dmarc_subdomain_policy_none:
+    "Ubah tag sp pada data DMARC Anda menjadi quarantine atau reject.",
   bimi_drop_here: "Seret logo SVG Anda ke sini.",
-  bimi_err_doctype_entities: "File ini mendeklarasikan entitas khusus, yang tidak diizinkan.",
+  bimi_err_doctype_entities:
+    "File ini mendeklarasikan entitas khusus, yang tidak diizinkan.",
   bimi_err_empty: "Gambar ini kosong.",
-  bimi_err_external_reference: "File ini tertaut ke sumber daya eksternal, yang tidak diizinkan.",
+  bimi_err_external_reference:
+    "File ini tertaut ke sumber daya eksternal, yang tidak diizinkan.",
   bimi_err_invalid_reference: "File ini berisi referensi internal yang rusak.",
   bimi_err_invalid_value: "File ini berisi nilai atribut yang tidak diizinkan.",
   bimi_err_malformed: "File ini bukan SVG yang valid.",
-  bimi_err_missing_view_box: "Gambar ini tidak memiliki viewBox. Ekspor dengan viewBox.",
-  bimi_err_not_square: "Logo ini tidak berbentuk persegi. Samakan lebar dan tingginya.",
+  bimi_err_missing_view_box:
+    "Gambar ini tidak memiliki viewBox. Ekspor dengan viewBox.",
+  bimi_err_not_square:
+    "Logo ini tidak berbentuk persegi. Samakan lebar dan tingginya.",
   bimi_err_not_svg: "File ini bukan gambar SVG.",
   bimi_err_not_utf8: "File ini bukan file SVG teks.",
-  bimi_err_raster_image: "File ini berisi gambar bitmap yang disematkan. Gunakan bentuk vektor saja.",
+  bimi_err_raster_image:
+    "File ini berisi gambar bitmap yang disematkan. Gunakan bentuk vektor saja.",
   bimi_err_script_content: "File ini berisi skrip, yang tidak diizinkan.",
-  bimi_err_text_not_outlined: "Logo ini berisi teks. Ubah teks menjadi outline sebelum mengekspor.",
-  bimi_err_too_complex: "Gambar ini terlalu rumit. Sederhanakan lalu ekspor kembali.",
+  bimi_err_text_not_outlined:
+    "Logo ini berisi teks. Ubah teks menjadi outline sebelum mengekspor.",
+  bimi_err_too_complex:
+    "Gambar ini terlalu rumit. Sederhanakan lalu ekspor kembali.",
   bimi_err_too_large: "Ukuran file terlalu besar.",
   bimi_err_unsupported_element: "File ini berisi elemen yang tidak diizinkan.",
-  bimi_err_unsupported_style: "File ini menggunakan gaya atau efek yang tidak diizinkan, seperti filter, mask, atau stylesheet.",
-  bimi_error_domain_not_active: "Selesaikan penyiapan domain ini sebelum memublikasikan logo.",
+  bimi_err_unsupported_style:
+    "File ini menggunakan gaya atau efek yang tidak diizinkan, seperti filter, mask, atau stylesheet.",
+  bimi_error_domain_not_active:
+    "Selesaikan penyiapan domain ini sebelum memublikasikan logo.",
   bimi_error_file_too_large: "Ukuran file melebihi 64 KB.",
   bimi_error_logo_required: "Unggah logo sebelum memublikasikannya.",
   bimi_error_not_svg_file: "Pilih file SVG.",
   bimi_error_throttled: "Tunggu sebentar, lalu coba lagi.",
   bimi_errors_title: "File ini tidak dapat digunakan sebagai logo merek:",
   bimi_last_checked: "Terakhir diperiksa {time}",
-  bimi_logo_public_note: "Logo Anda bersifat publik. Siapa pun yang menerima email Anda dapat melihatnya.",
+  bimi_logo_public_note:
+    "Logo Anda bersifat publik. Siapa pun yang menerima email Anda dapat melihatnya.",
   bimi_logo_ready: "Logo Anda memenuhi persyaratan.",
-  bimi_managed_note: "Domain Anda dibeli melalui Aster, jadi data DNS ditambahkan untuk Anda.",
+  bimi_managed_note:
+    "Domain Anda dibeli melalui Aster, jadi data DNS ditambahkan untuk Anda.",
   bimi_preview_alt: "Pratinjau logo merek Anda",
   bimi_preview_dark: "Gelap",
   bimi_preview_inbox_subject: "Pembaruan terbaru Anda",
@@ -3283,36 +4122,47 @@ const settings_id_additional = {
   bimi_preview_light: "Terang",
   bimi_publish: "Publikasikan logo",
   bimi_publishing: "Memublikasikan",
-  bimi_record_conflict: "Data BIMI lain sudah ada untuk domain ini. Hapus data tersebut agar hanya data ini yang tersisa.",
-  bimi_record_external: "Data BIMI yang ada mengarah ke host lain. Ganti dengan data ini untuk menggunakan hosting Aster.",
+  bimi_record_conflict:
+    "Data BIMI lain sudah ada untuk domain ini. Hapus data tersebut agar hanya data ini yang tersisa.",
+  bimi_record_external:
+    "Data BIMI yang ada mengarah ke host lain. Ganti dengan data ini untuk menggunakan hosting Aster.",
   bimi_record_host: "Host",
-  bimi_record_missing: "Data belum terlihat. Perubahan DNS dapat memerlukan waktu hingga 48 jam.",
-  bimi_record_removed: "Aster tidak lagi menemukan data ini. Tambahkan kembali di penyedia DNS Anda.",
+  bimi_record_missing:
+    "Data belum terlihat. Perubahan DNS dapat memerlukan waktu hingga 48 jam.",
+  bimi_record_removed:
+    "Aster tidak lagi menemukan data ini. Tambahkan kembali di penyedia DNS Anda.",
   bimi_record_published: "Data dipublikasikan.",
   bimi_record_title: "Tambahkan data ini di penyedia DNS Anda",
   bimi_record_type: "Jenis",
   bimi_copy_field: "Salin {field}",
   bimi_record_value: "Nilai",
   bimi_replace_logo: "Ganti logo",
-  bimi_req_auth_fail: "Verifikasi data SPF dan DKIM untuk domain ini terlebih dahulu.",
+  bimi_req_auth_fail:
+    "Verifikasi data SPF dan DKIM untuk domain ini terlebih dahulu.",
   bimi_req_auth_ok: "SPF dan DKIM terverifikasi.",
   bimi_req_auth_title: "Autentikasi email",
   bimi_req_dmarc_title: "Penegakan DMARC",
   bimi_req_not_checked: "Belum diperiksa.",
   bimi_requirements_title: "Persyaratan",
-  bimi_row_attention: "Logo Anda sudah dipublikasikan, tetapi ada persyaratan yang tidak lagi terpenuhi.",
+  bimi_row_attention:
+    "Logo Anda sudah dipublikasikan, tetapi ada persyaratan yang tidak lagi terpenuhi.",
   bimi_row_draft: "Logo Anda siap. Publikasikan untuk mulai menggunakannya.",
-  bimi_row_external: "Domain ini memiliki data BIMI yang mengarah ke host lain.",
-  bimi_row_inactive: "Selesaikan penyiapan domain ini untuk menambahkan logo merek.",
+  bimi_row_external:
+    "Domain ini memiliki data BIMI yang mengarah ke host lain.",
+  bimi_row_inactive:
+    "Selesaikan penyiapan domain ini untuk menambahkan logo merek.",
   bimi_row_live: "Logo Anda dipublikasikan.",
-  bimi_row_off: "Tampilkan logo di samping email Anda pada kotak masuk yang mendukung logo merek.",
+  bimi_row_off:
+    "Tampilkan logo di samping email Anda pada kotak masuk yang mendukung logo merek.",
   bimi_row_pending: "Tambahkan data DNS, lalu periksa kembali.",
-  bimi_row_pending_managed: "Data DNS Anda sedang dipublikasikan. Proses ini dapat memerlukan beberapa menit.",
+  bimi_row_pending_managed:
+    "Data DNS Anda sedang dipublikasikan. Proses ini dapat memerlukan beberapa menit.",
   bimi_rule_safe: "Tanpa skrip atau tautan eksternal",
   bimi_rule_size: "Ukuran 32 KB atau kurang setelah dioptimalkan oleh Aster",
   bimi_rule_square: "Berbentuk persegi, dengan lebar dan tinggi yang sama",
   bimi_rule_svg: "File SVG",
-  bimi_rule_vector: "Hanya bentuk vektor, dengan teks yang sudah diubah menjadi outline",
+  bimi_rule_vector:
+    "Hanya bentuk vektor, dengan teks yang sudah diubah menjadi outline",
   bimi_rules_title: "Persyaratan file",
   bimi_set_up: "Siapkan",
   bimi_state_attention: "Perlu perhatian",
@@ -3332,19 +4182,31 @@ const settings_id_additional = {
   mta_sts_state_pending_certificate: "Menerbitkan sertifikat",
   mta_sts_state_live: "Aktif",
   mta_sts_state_attention: "Perlu perhatian",
-  mta_sts_row_off: "Wajibkan koneksi terenkripsi untuk email yang dikirim ke domain ini.",
-  mta_sts_row_locked: "Hosting MTA-STS tersedia pada paket Nova, Supernova, Duo, dan Family.",
-  mta_sts_row_retiring: "Kebijakan Anda sedang dinonaktifkan. Pengirim berhenti mewajibkan enkripsi setelah salinan yang tersimpan di cache kedaluwarsa.",
-  mta_sts_row_pending_dns: "Tambahkan data DNS yang ditampilkan di pengaturan MTA-STS.",
-  mta_sts_row_pending_dns_managed: "Aster sedang menambahkan data DNS untuk Anda. Proses ini dapat memerlukan beberapa menit.",
-  mta_sts_row_pending_certificate: "Data DNS Anda sudah tersedia. Aster sedang menerbitkan sertifikat.",
+  mta_sts_row_off:
+    "Wajibkan koneksi terenkripsi untuk email yang dikirim ke domain ini.",
+  mta_sts_row_locked:
+    "Hosting MTA-STS tersedia pada paket Nova, Supernova, Duo, dan Family.",
+  mta_sts_row_retiring:
+    "Kebijakan Anda sedang dinonaktifkan. Pengirim berhenti mewajibkan enkripsi setelah salinan yang tersimpan di cache kedaluwarsa.",
+  mta_sts_row_pending_dns:
+    "Tambahkan data DNS yang ditampilkan di pengaturan MTA-STS.",
+  mta_sts_row_pending_dns_managed:
+    "Aster sedang menambahkan data DNS untuk Anda. Proses ini dapat memerlukan beberapa menit.",
+  mta_sts_row_pending_certificate:
+    "Data DNS Anda sudah tersedia. Aster sedang menerbitkan sertifikat.",
   mta_sts_row_live: "Pengirim dapat menemukan dan menggunakan kebijakan Anda.",
-  mta_sts_row_attention: "Ada perubahan. Buka pengaturan MTA-STS untuk meninjaunya.",
-  mta_sts_row_inactive: "Untuk menyiapkan MTA-STS, verifikasi domain ini terlebih dahulu.",
-  mta_sts_attention_plan: "Paket Anda tidak mencakup hosting MTA-STS. Untuk mempertahankan kebijakan, tingkatkan paket.",
-  mta_sts_attention_domain: "Domain ini belum diverifikasi, jadi Aster tidak menyajikan kebijakan Anda. Verifikasi domain untuk menyajikannya kembali.",
-  mta_sts_attention_certificate: "Aster tidak dapat menerbitkan sertifikat untuk host kebijakan Anda. Periksa apakah data CNAME cocok dengan nilai yang ditampilkan, lalu periksa kembali.",
-  mta_sts_attention_records: "Satu atau beberapa data DNS hilang atau tidak cocok. Perbarui agar sesuai dengan nilai yang ditampilkan.",
+  mta_sts_row_attention:
+    "Ada perubahan. Buka pengaturan MTA-STS untuk meninjaunya.",
+  mta_sts_row_inactive:
+    "Untuk menyiapkan MTA-STS, verifikasi domain ini terlebih dahulu.",
+  mta_sts_attention_plan:
+    "Paket Anda tidak mencakup hosting MTA-STS. Untuk mempertahankan kebijakan, tingkatkan paket.",
+  mta_sts_attention_domain:
+    "Domain ini belum diverifikasi, jadi Aster tidak menyajikan kebijakan Anda. Verifikasi domain untuk menyajikannya kembali.",
+  mta_sts_attention_certificate:
+    "Aster tidak dapat menerbitkan sertifikat untuk host kebijakan Anda. Periksa apakah data CNAME cocok dengan nilai yang ditampilkan, lalu periksa kembali.",
+  mta_sts_attention_records:
+    "Satu atau beberapa data DNS hilang atau tidak cocok. Perbarui agar sesuai dengan nilai yang ditampilkan.",
   mta_sts_record_policy_host: "Host kebijakan",
   mta_sts_record_policy_id: "ID kebijakan",
   mta_sts_record_tls_reporting: "Pelaporan TLS",
@@ -3354,81 +4216,124 @@ const settings_id_additional = {
   mta_sts_status_wrong: "Tidak cocok",
   mta_sts_status_stale: "ID lama",
   mta_sts_status_multiple: "Lebih dari satu data",
-  mta_sts_error_throttled: "Anda melakukan perubahan terlalu cepat. Tunggu beberapa menit, lalu coba lagi.",
-  mta_sts_error_registrar: "Aster tidak dapat memperbarui data DNS di registrar Anda. Coba lagi nanti.",
-  mta_sts_error_record_conflict: "Domain ini sudah memiliki data MTA-STS yang berbeda. Hapus data tersebut, lalu coba lagi.",
-  mta_sts_error_domain_in_use: "MTA-STS sudah disiapkan untuk domain ini di akun lain.",
-  mta_sts_error_capacity: "Aster tidak dapat menyiapkan kebijakan MTA-STS baru saat ini. Coba lagi nanti.",
-  mta_sts_error_not_verified: "Verifikasi domain ini sebelum mengaktifkan MTA-STS.",
-  mta_sts_error_unsupported: "Domain ini tidak dapat menggunakan hosting MTA-STS.",
+  mta_sts_error_throttled:
+    "Anda melakukan perubahan terlalu cepat. Tunggu beberapa menit, lalu coba lagi.",
+  mta_sts_error_registrar:
+    "Aster tidak dapat memperbarui data DNS di registrar Anda. Coba lagi nanti.",
+  mta_sts_error_record_conflict:
+    "Domain ini sudah memiliki data MTA-STS yang berbeda. Hapus data tersebut, lalu coba lagi.",
+  mta_sts_error_domain_in_use:
+    "MTA-STS sudah disiapkan untuk domain ini di akun lain.",
+  mta_sts_error_capacity:
+    "Aster tidak dapat menyiapkan kebijakan MTA-STS baru saat ini. Coba lagi nanti.",
+  mta_sts_error_not_verified:
+    "Verifikasi domain ini sebelum mengaktifkan MTA-STS.",
+  mta_sts_error_unsupported:
+    "Domain ini tidak dapat menggunakan hosting MTA-STS.",
   mta_sts_error_not_enabled: "MTA-STS tidak diaktifkan untuk domain ini.",
-  mta_sts_locked_description: "MTA-STS yang di-hosting memberi tahu server email lain agar hanya mengirim email ke domain Anda melalui koneksi terenkripsi. Fitur ini tersedia pada paket Nova, Supernova, Duo, dan Family.",
-  mta_sts_intro: "MTA-STS memberi tahu server email lain agar hanya mengirim email ke domain Anda melalui koneksi terenkripsi dan terverifikasi. Aster meng-hosting file kebijakan dan sertifikatnya untuk Anda.",
+  mta_sts_locked_description:
+    "MTA-STS yang di-hosting memberi tahu server email lain agar hanya mengirim email ke domain Anda melalui koneksi terenkripsi. Fitur ini tersedia pada paket Nova, Supernova, Duo, dan Family.",
+  mta_sts_intro:
+    "MTA-STS memberi tahu server email lain agar hanya mengirim email ke domain Anda melalui koneksi terenkripsi dan terverifikasi. Aster meng-hosting file kebijakan dan sertifikatnya untuk Anda.",
   mta_sts_mode_label: "Mode",
   mta_sts_mode_testing: "Pengujian",
-  mta_sts_mode_testing_description: "Pengirim melaporkan masalah koneksi, tetapi tetap mengirim email saat koneksi aman gagal. Mulailah dengan mode ini.",
+  mta_sts_mode_testing_description:
+    "Pengirim melaporkan masalah koneksi, tetapi tetap mengirim email saat koneksi aman gagal. Mulailah dengan mode ini.",
   mta_sts_mode_enforce: "Terapkan",
-  mta_sts_mode_enforce_description: "Pengirim tidak akan mengirim email kecuali dapat terhubung dengan aman.",
+  mta_sts_mode_enforce_description:
+    "Pengirim tidak akan mengirim email kecuali dapat terhubung dengan aman.",
   mta_sts_turn_on: "Aktifkan",
   mta_sts_turning_on: "Mengaktifkan",
   mta_sts_save_mode: "Simpan mode",
   mta_sts_records_title: "Data DNS",
-  mta_sts_records_description: "Tambahkan data ini di penyedia DNS Anda. Aster akan memeriksanya secara otomatis.",
-  mta_sts_records_managed: "Aster mengelola DNS untuk domain ini dan menambahkan data tersebut untuk Anda.",
-  mta_sts_tls_reporting_description: "Data pelaporan TLS bersifat opsional. Data ini meminta pengirim melaporkan masalah koneksi kepada Aster.",
-  mta_sts_certificate_pending: "Aster sedang menerbitkan sertifikat untuk host kebijakan Anda. Proses ini biasanya memerlukan beberapa menit.",
+  mta_sts_records_description:
+    "Tambahkan data ini di penyedia DNS Anda. Aster akan memeriksanya secara otomatis.",
+  mta_sts_records_managed:
+    "Aster mengelola DNS untuk domain ini dan menambahkan data tersebut untuk Anda.",
+  mta_sts_tls_reporting_description:
+    "Data pelaporan TLS bersifat opsional. Data ini meminta pengirim melaporkan masalah koneksi kepada Aster.",
+  mta_sts_certificate_pending:
+    "Aster sedang menerbitkan sertifikat untuk host kebijakan Anda. Proses ini biasanya memerlukan beberapa menit.",
   mta_sts_live_message: "Kebijakan Anda aktif di {url}.",
   mta_sts_policy_preview: "File kebijakan",
-  mta_sts_retiring_message: "MTA-STS sedang dinonaktifkan. Pengirim menerima kebijakan dengan mode none hingga {date}, lalu Aster berhenti menyajikannya. Untuk tetap menggunakan MTA-STS, aktifkan kembali.",
+  mta_sts_retiring_message:
+    "MTA-STS sedang dinonaktifkan. Pengirim menerima kebijakan dengan mode none hingga {date}, lalu Aster berhenti menyajikannya. Untuk tetap menggunakan MTA-STS, aktifkan kembali.",
   mta_sts_turn_off: "Nonaktifkan MTA-STS",
-  mta_sts_turn_off_description: "Pengirim berhenti mewajibkan koneksi terenkripsi setelah kebijakan yang tersimpan di cache kedaluwarsa.",
+  mta_sts_turn_off_description:
+    "Pengirim berhenti mewajibkan koneksi terenkripsi setelah kebijakan yang tersimpan di cache kedaluwarsa.",
   mta_sts_turn_off_title: "Nonaktifkan MTA-STS?",
-  mta_sts_turn_off_body: "Aster menyajikan kebijakan dengan mode none selama 8 hari agar pengirim memperbarui salinan yang tersimpan di cache, lalu berhenti menyajikannya. Setelah itu, Anda dapat menghapus data DNS.",
+  mta_sts_turn_off_body:
+    "Aster menyajikan kebijakan dengan mode none selama 8 hari agar pengirim memperbarui salinan yang tersimpan di cache, lalu berhenti menyajikannya. Setelah itu, Anda dapat menghapus data DNS.",
   mta_sts_turn_off_confirm: "Nonaktifkan",
   mta_sts_check_again: "Periksa lagi",
   mta_sts_checking: "Memeriksa",
   mta_sts_last_checked: "Terakhir diperiksa {date}",
   mta_sts_plan_feature: "MTA-STS yang di-hosting",
-  mta_sts_plan_feature_description: "Aster meng-hosting kebijakan MTA-STS untuk domain khusus Anda, sehingga pengirim hanya mengirim email kepada Anda melalui koneksi terenkripsi.",
+  mta_sts_plan_feature_description:
+    "Aster meng-hosting kebijakan MTA-STS untuk domain khusus Anda, sehingga pengirim hanya mengirim email kepada Anda melalui koneksi terenkripsi.",
   bimi_turn_off: "Nonaktifkan",
-  bimi_turn_off_body: "Logo Anda akan langsung berhenti di-hosting dan kotak masuk akan menampilkan ikon default sebagai gantinya.",
+  bimi_turn_off_body:
+    "Logo Anda akan langsung berhenti di-hosting dan kotak masuk akan menampilkan ikon default sebagai gantinya.",
   bimi_turn_off_confirm: "Nonaktifkan",
   bimi_turn_off_description: "Berhenti menampilkan logo Anda di kotak masuk.",
-  bimi_turn_off_remove_record: "Hapus data TXT default._bimi dari penyedia DNS Anda.",
+  bimi_turn_off_remove_record:
+    "Hapus data TXT default._bimi dari penyedia DNS Anda.",
   bimi_turn_off_title: "Nonaktifkan logo merek?",
   bimi_uploading: "Mengunggah",
-  bimi_verified_mark_note: "Sebagian kotak masuk hanya menampilkan logo merek untuk domain yang memiliki sertifikat tanda terverifikasi.",
-  catch_all_description: "Terima email yang dikirim ke alamat apa pun pada domain ini",
-  set_host_root: "Atur host ke @. Jangan masukkan nama domain karena penyedia Anda akan menambahkannya secara otomatis.",
-  use_exact_host: "Gunakan host/nama persis seperti yang ditampilkan di bawah (termasuk awalan selector)",
-  verification_description: "Buktikan kepemilikan domain dengan menambahkan data TXT. Ini wajib dilakukan sebelum data lainnya diperiksa.",
-  mx_description: "Arahkan email masuk ke server email Aster. Tanpa data ini, Anda tidak dapat menerima email di domain khusus.",
-  spf_description: "Izinkan Aster mengirim email atas nama domain Anda. Ini mencegah email Anda ditandai sebagai spam.",
-  dkim_description: "Tambahkan tanda tangan kriptografis untuk memverifikasi bahwa email yang dikirim dari domain Anda asli dan tidak diubah.",
-  dmarc_description: "Tentukan cara server penerima menangani email yang gagal dalam pemeriksaan SPF atau DKIM. Ini melindungi domain Anda dari penyamaran.",
-  verification_help: "Sebagian besar registrar memiliki bagian DNS atau Zone Editor. Cari opsi seperti \"Tambah Data\" atau \"Kelola DNS\". Pilih TXT sebagai jenis data.",
-  mx_help: "Data MX memberi tahu server email lain ke mana email untuk domain Anda harus dikirim. Angka prioritas menentukan urutan server yang dicoba, dimulai dari angka terendah.",
-  spf_help: "Data SPF adalah data TXT yang menentukan server email mana yang diizinkan mengirim email untuk domain Anda. Setiap domain hanya boleh memiliki satu data SPF.",
-  dkim_help: "DKIM menggunakan tanda tangan kriptografis Ed25519. Setiap email yang dikirim melalui Aster akan ditandatangani dengan kunci privat, dan server penerima memverifikasi tanda tangan menggunakan kunci publik ini di DNS Anda.",
-  dmarc_help: "DMARC dibangun di atas SPF dan DKIM untuk memberi Anda kendali atas penanganan email yang tidak terautentikasi. Kebijakan \"quarantine\" memberi tahu penerima untuk menandai email yang mencurigakan sebagai spam.",
+  bimi_verified_mark_note:
+    "Sebagian kotak masuk hanya menampilkan logo merek untuk domain yang memiliki sertifikat tanda terverifikasi.",
+  catch_all_description:
+    "Terima email yang dikirim ke alamat apa pun pada domain ini",
+  set_host_root:
+    "Atur host ke @. Jangan masukkan nama domain karena penyedia Anda akan menambahkannya secara otomatis.",
+  use_exact_host:
+    "Gunakan host/nama persis seperti yang ditampilkan di bawah (termasuk awalan selector)",
+  verification_description:
+    "Buktikan kepemilikan domain dengan menambahkan data TXT. Ini wajib dilakukan sebelum data lainnya diperiksa.",
+  mx_description:
+    "Arahkan email masuk ke server email Aster. Tanpa data ini, Anda tidak dapat menerima email di domain khusus.",
+  spf_description:
+    "Izinkan Aster mengirim email atas nama domain Anda. Ini mencegah email Anda ditandai sebagai spam.",
+  dkim_description:
+    "Tambahkan tanda tangan kriptografis untuk memverifikasi bahwa email yang dikirim dari domain Anda asli dan tidak diubah.",
+  dmarc_description:
+    "Tentukan cara server penerima menangani email yang gagal dalam pemeriksaan SPF atau DKIM. Ini melindungi domain Anda dari penyamaran.",
+  verification_help:
+    'Sebagian besar registrar memiliki bagian DNS atau Zone Editor. Cari opsi seperti "Tambah Data" atau "Kelola DNS". Pilih TXT sebagai jenis data.',
+  mx_help:
+    "Data MX memberi tahu server email lain ke mana email untuk domain Anda harus dikirim. Angka prioritas menentukan urutan server yang dicoba, dimulai dari angka terendah.",
+  spf_help:
+    "Data SPF adalah data TXT yang menentukan server email mana yang diizinkan mengirim email untuk domain Anda. Setiap domain hanya boleh memiliki satu data SPF.",
+  dkim_help:
+    "DKIM menggunakan tanda tangan kriptografis Ed25519. Setiap email yang dikirim melalui Aster akan ditandatangani dengan kunci privat, dan server penerima memverifikasi tanda tangan menggunakan kunci publik ini di DNS Anda.",
+  dmarc_help:
+    'DMARC dibangun di atas SPF dan DKIM untuk memberi Anda kendali atas penanganan email yang tidak terautentikasi. Kebijakan "quarantine" memberi tahu penerima untuk menandai email yang mencurigakan sebagai spam.',
   host_required: "Masukkan host {{label}}.",
-  host_invalid_characters: "Nama server {{label}} berisi karakter yang tidak valid. Masukkan nama host saja, seperti mail.example.com.",
-  host_private_address: "Masukkan server email publik, bukan alamat lokal atau privat. Gunakan nama host publik yang diberikan penyedia Anda.",
-  incoming_server_invalid: "Ini bukan alamat server yang valid. Masukkan nama host saja, seperti imap.example.com.",
+  host_invalid_characters:
+    "Nama server {{label}} berisi karakter yang tidak valid. Masukkan nama host saja, seperti mail.example.com.",
+  host_private_address:
+    "Masukkan server email publik, bukan alamat lokal atau privat. Gunakan nama host publik yang diberikan penyedia Anda.",
+  incoming_server_invalid:
+    "Ini bukan alamat server yang valid. Masukkan nama host saja, seperti imap.example.com.",
   incoming_port_error: "Masukkan nomor port antara 1 dan 65535.",
   incoming_mail_server: "Server email masuk",
   smtp_server: "Server SMTP",
   smtp_server_required: "Masukkan host server SMTP.",
-  smtp_server_invalid: "Ini bukan server keluar yang valid. Masukkan nama host saja, seperti smtp.example.com.",
-  smtp_private_address_error: "Masukkan server email publik, bukan alamat lokal atau privat. Gunakan nama host publik yang diberikan penyedia Anda.",
+  smtp_server_invalid:
+    "Ini bukan server keluar yang valid. Masukkan nama host saja, seperti smtp.example.com.",
+  smtp_private_address_error:
+    "Masukkan server email publik, bukan alamat lokal atau privat. Gunakan nama host publik yang diberikan penyedia Anda.",
   smtp_port_error: "Masukkan nomor port antara 1 dan 65535.",
   smtp_username_required: "Masukkan nama pengguna SMTP.",
   smtp_password_required: "Masukkan kata sandi SMTP.",
   label_color_invalid: "Warna ini tidak tersedia. Pilih warna dari palet.",
-  smtp_test_failed: "Uji server keluar gagal. Periksa server, port, dan kata sandi di bawah.",
+  smtp_test_failed:
+    "Uji server keluar gagal. Periksa server, port, dan kata sandi di bawah.",
   deleted_emails_count: "{{count}} email dihapus",
-  edit_external_account_description: "Perbarui pengaturan akun eksternal. Untuk mengubah kredensial, masukkan kembali.",
-  add_external_account_description: "Hubungkan akun POP3 atau IMAP eksternal untuk mengimpor email.",
+  edit_external_account_description:
+    "Perbarui pengaturan akun eksternal. Untuk mengubah kredensial, masukkan kembali.",
+  add_external_account_description:
+    "Hubungkan akun POP3 atau IMAP eksternal untuk mengimpor email.",
   account_info: "Info akun",
   incoming_mail: "Email masuk",
   protocol: "Protokol",
@@ -3457,214 +4362,306 @@ const settings_id_additional = {
   tls_method: "Metode TLS",
   connection_timeout: "Batas waktu koneksi (detik)",
   import_existing_mail: "Impor email yang sudah ada",
-  import_existing_mail_off: "Aster Mail hanya mengimpor email yang diterima setelah Anda menambahkan akun.",
-  import_existing_mail_on: "Aster Mail juga mengimpor email yang sudah ada di akun.",
+  import_existing_mail_off:
+    "Aster Mail hanya mengimpor email yang diterima setelah Anda menambahkan akun.",
+  import_existing_mail_on:
+    "Aster Mail juga mengimpor email yang sudah ada di akun.",
   test_connection: "Uji koneksi",
   test_smtp: "Uji SMTP",
   syncing: "Menyinkronkan...",
   syncing_progress: "Menyinkronkan ({{processed}}/{{total}})",
   fetching_emails: "Mengambil email...",
-  sync_failed: "Sinkronisasi belum selesai. Aster Mail akan mencoba lagi secara otomatis, dan email Anda di kedua sisi tetap aman.",
+  sync_failed:
+    "Sinkronisasi belum selesai. Aster Mail akan mencoba lagi secara otomatis, dan email Anda di kedua sisi tetap aman.",
   not_synced: "Belum disinkronkan",
-  sync_failed_detail: "Sinkronisasi terakhir pada {{time}} belum selesai. Coba lagi atau periksa kata sandi akun Anda.",
+  sync_failed_detail:
+    "Sinkronisasi terakhir pada {{time}} belum selesai. Coba lagi atau periksa kata sandi akun Anda.",
   external_accounts: "Akun eksternal",
-  external_accounts_description: "Hubungkan akun email eksternal untuk mengimpor dan mengirim email melalui penyedia lain.",
+  external_accounts_description:
+    "Hubungkan akun email eksternal untuk mengimpor dan mengirim email melalui penyedia lain.",
   add_account: "Tambahkan akun",
   remove_account: "Hapus akun",
   no_external_accounts: "Tidak ada akun eksternal",
-  no_external_accounts_description: "Hubungkan akun email eksternal untuk mengimpor dan mengirim email melalui penyedia lain",
+  no_external_accounts_description:
+    "Hubungkan akun email eksternal untuk mengimpor dan mengirim email melalui penyedia lain",
   external_account_count: "{{count}} akun eksternal",
   external_account_health_summary: "Kondisi sinkronisasi",
   external_account_health_ok: "Normal",
   external_account_health_failing: "Bermasalah",
   external_account_health_reauth: "Perlu masuk kembali",
   email_count: "{{count}} email",
-  purge_confirm_message: "Ini akan menghapus secara permanen semua {{count}} email yang diimpor dari {{email}}. Tindakan ini tidak dapat dibatalkan.",
+  purge_confirm_message:
+    "Ini akan menghapus secara permanen semua {{count}} email yang diimpor dari {{email}}. Tindakan ini tidak dapat dibatalkan.",
   this_account: "akun ini",
   storage_limit_reached: "Batas penyimpanan tercapai",
   auto_forward_title: "Penerusan otomatis",
   forwarding_failed_badge: "Tidak terkirim",
-  forwarding_failed_encryption: "Wajibkan enkripsi sedang aktif, tetapi {{ address }} tidak memiliki kunci PGP, sehingga pesan tidak diteruskan. Nonaktifkan Wajibkan enkripsi di pengaturan enkripsi atau tambahkan kunci publik penerima.",
-  forwarding_failed_generic: "Penerusan terakhir ke {{ address }} gagal: {{ error }}",
+  forwarding_failed_encryption:
+    "Wajibkan enkripsi sedang aktif, tetapi {{ address }} tidak memiliki kunci PGP, sehingga pesan tidak diteruskan. Nonaktifkan Wajibkan enkripsi di pengaturan enkripsi atau tambahkan kunci publik penerima.",
+  forwarding_failed_generic:
+    "Penerusan terakhir ke {{ address }} gagal: {{ error }}",
   forwarding_failed_count: "Pesan yang tidak diteruskan: {{ count }}",
   forwarding_pending_verification: "Menunggu verifikasi",
   resend_verification_email: "Kirim ulang email verifikasi",
-  forwarding_awaiting_verification: "Masukkan kode yang dikirim ke {{ addresses }} untuk mulai meneruskan email.",
-  forwarding_verification_sent: "Email verifikasi dikirim ke {{ address }}. Penerusan akan dimulai setelah alamat dikonfirmasi.",
-  forwarding_verification_resent: "Email verifikasi dikirim ulang ke {{ address }}",
+  forwarding_awaiting_verification:
+    "Masukkan kode yang dikirim ke {{ addresses }} untuk mulai meneruskan email.",
+  forwarding_verification_sent:
+    "Email verifikasi dikirim ke {{ address }}. Penerusan akan dimulai setelah alamat dikonfirmasi.",
+  forwarding_verification_resent:
+    "Email verifikasi dikirim ulang ke {{ address }}",
   forwarding_confirmed_success: "Tujuan terverifikasi. Penerusan kini aktif.",
-  forwarding_confirmed_failed: "Tautan verifikasi tersebut tidak valid atau sudah kedaluwarsa. Kirim tautan baru dari aturan ini.",
+  forwarding_confirmed_failed:
+    "Tautan verifikasi tersebut tidak valid atau sudah kedaluwarsa. Kirim tautan baru dari aturan ini.",
   forwarding_enter_code: "Kode konfirmasi untuk {{ address }}",
   forwarding_code_placeholder: "Kode 8 digit",
   forwarding_confirm_code: "Konfirmasi",
   forwarding_resend_code: "Kirim ulang kode",
-  forwarding_code_confirmed: "{{ address }} telah dikonfirmasi. Penerusan ke alamat ini kini aktif.",
-  forwarding_code_invalid: "Kode tersebut salah. Periksa email konfirmasi lalu coba lagi.",
-  forwarding_code_expired: "Kode ini sudah kedaluwarsa. Kirim ulang email konfirmasi untuk mendapatkan kode baru.",
-  forwarding_code_attempts_exhausted: "Terlalu banyak kode yang salah. Kirim ulang email konfirmasi untuk mendapatkan kode baru.",
-  forwarding_send_failed: "Email konfirmasi ke {{ address }} tidak dapat dikirim. Kirim ulang untuk mencoba lagi.",
-  forwarding_send_rejected: "Server email untuk {{ address }} menolak email konfirmasi. Periksa alamat lalu kirim ulang.",
-  auto_forward_description: "Teruskan email masuk secara otomatis ke alamat lain berdasarkan kondisi. Aturan penerusan mengevaluasi header email (pengirim, penerima, subjek) tanpa mengakses konten email.",
+  forwarding_code_confirmed:
+    "{{ address }} telah dikonfirmasi. Penerusan ke alamat ini kini aktif.",
+  forwarding_code_invalid:
+    "Kode tersebut salah. Periksa email konfirmasi lalu coba lagi.",
+  forwarding_code_expired:
+    "Kode ini sudah kedaluwarsa. Kirim ulang email konfirmasi untuk mendapatkan kode baru.",
+  forwarding_code_attempts_exhausted:
+    "Terlalu banyak kode yang salah. Kirim ulang email konfirmasi untuk mendapatkan kode baru.",
+  forwarding_send_failed:
+    "Email konfirmasi ke {{ address }} tidak dapat dikirim. Kirim ulang untuk mencoba lagi.",
+  forwarding_send_rejected:
+    "Server email untuk {{ address }} menolak email konfirmasi. Periksa alamat lalu kirim ulang.",
+  auto_forward_description:
+    "Teruskan email masuk secara otomatis ke alamat lain berdasarkan kondisi. Aturan penerusan mengevaluasi header email (pengirim, penerima, subjek) tanpa mengakses konten email.",
   add_rule: "Tambahkan aturan",
   edit_forwarding_rule: "Edit aturan penerusan",
   create_forwarding_rule: "Buat aturan penerusan",
   no_forwarding_rules: "Tidak ada aturan penerusan",
-  create_rule_description: "Buat aturan untuk meneruskan email secara otomatis ke alamat lain",
+  create_rule_description:
+    "Buat aturan untuk meneruskan email secara otomatis ke alamat lain",
   try_different_search: "Coba istilah pencarian lain",
   allowlist_title: "Daftar izin",
-  allowlist_description: "Email dari pengirim yang diizinkan tidak akan pernah ditandai sebagai spam.",
+  allowlist_description:
+    "Email dari pengirim yang diizinkan tidak akan pernah ditandai sebagai spam.",
   add_to_allowlist: "Tambahkan ke daftar izin",
-  allowlist_popup_description: "Email dari pengirim atau domain ini tidak akan pernah ditandai sebagai spam dan akan selalu masuk ke kotak masuk.",
+  allowlist_popup_description:
+    "Email dari pengirim atau domain ini tidak akan pernah ditandai sebagai spam dan akan selalu masuk ke kotak masuk.",
   entire_domain: "Seluruh domain",
   unreadable_entry_title: "Entri tidak dapat dibaca",
-  unreadable_entry_hint: "Perangkat ini tidak dapat membaca entri ini. Entri tetap berlaku sampai Anda menghapusnya.",
-  unreadable_entries_notice: "Beberapa entri tidak dapat dibaca di perangkat ini, jadi tidak ditampilkan di sini.",
-  external_accounts_limit_reached: "Anda dapat menghubungkan hingga {{count}} akun. Untuk menambahkan akun lain, hapus salah satu terlebih dahulu.",
-  ext_v2_smtp_verify_failed: "Server SMTP menolak proses masuk. Periksa server, port, nama pengguna, dan kata sandi, lalu coba lagi.",
-  ext_v2_send_only_credentials_invalid: "Beberapa detail pengiriman tidak valid. Periksa setiap kolom lalu coba lagi.",
+  unreadable_entry_hint:
+    "Perangkat ini tidak dapat membaca entri ini. Entri tetap berlaku sampai Anda menghapusnya.",
+  unreadable_entries_notice:
+    "Beberapa entri tidak dapat dibaca di perangkat ini, jadi tidak ditampilkan di sini.",
+  external_accounts_limit_reached:
+    "Anda dapat menghubungkan hingga {{count}} akun. Untuk menambahkan akun lain, hapus salah satu terlebih dahulu.",
+  ext_v2_smtp_verify_failed:
+    "Server SMTP menolak proses masuk. Periksa server, port, nama pengguna, dan kata sandi, lalu coba lagi.",
+  ext_v2_send_only_credentials_invalid:
+    "Beberapa detail pengiriman tidak valid. Periksa setiap kolom lalu coba lagi.",
   ext_v2_mode_invalid: "Jenis akun ini tidak didukung.",
   ext_v2_mode_unavailable: "Jenis akun ini tidak tersedia untuk akun Anda.",
-  ext_v2_from_not_verified: "Anda hanya dapat mengirim dari akun ini menggunakan alamatnya yang telah diverifikasi.",
-  ext_v2_account_paused_send: "Akun ini dijeda, jadi Anda tidak dapat mengirim darinya. Untuk melanjutkannya, tingkatkan paket atau hapus akun lain.",
-  ext_v2_account_changed: "Akun ini berubah saat Anda mengeditnya. Muat ulang halaman lalu coba lagi.",
-  ext_v2_test_throttled: "Terlalu banyak uji koneksi. Tunggu beberapa menit lalu coba lagi.",
-  ext_v2_send_only_limit_reached: "Anda telah mencapai batas akun khusus pengiriman pada paket Anda.",
-  ext_v2_sync_limit_reached: "Anda telah mencapai batas akun tersinkronisasi pada paket Anda.",
+  ext_v2_from_not_verified:
+    "Anda hanya dapat mengirim dari akun ini menggunakan alamatnya yang telah diverifikasi.",
+  ext_v2_account_paused_send:
+    "Akun ini dijeda, jadi Anda tidak dapat mengirim darinya. Untuk melanjutkannya, tingkatkan paket atau hapus akun lain.",
+  ext_v2_account_changed:
+    "Akun ini berubah saat Anda mengeditnya. Muat ulang halaman lalu coba lagi.",
+  ext_v2_test_throttled:
+    "Terlalu banyak uji koneksi. Tunggu beberapa menit lalu coba lagi.",
+  ext_v2_send_only_limit_reached:
+    "Anda telah mencapai batas akun khusus pengiriman pada paket Anda.",
+  ext_v2_sync_limit_reached:
+    "Anda telah mencapai batas akun tersinkronisasi pada paket Anda.",
   ext_v2_protocol_tooltip_smtp: "Mengirim melalui server SMTP akun ini",
   ext_v2_send_only_badge: "Khusus pengiriman",
-  ext_v2_send_only_tooltip: "Aster Mail mengirim dari alamat ini, tetapi tidak mengambil emailnya.",
+  ext_v2_send_only_tooltip:
+    "Aster Mail mengirim dari alamat ini, tetapi tidak mengambil emailnya.",
   ext_v2_plan_paused_badge: "Dijeda",
-  ext_v2_plan_paused_tooltip: "Akun ini melebihi batas paket Anda, jadi dijeda. Untuk melanjutkannya, tingkatkan paket.",
-  ext_v2_sync_limit_footer: "Anda telah mencapai batas akun tersinkronisasi. Anda masih dapat menambahkan akun khusus pengiriman.",
-  ext_v2_send_only_limit_footer: "Anda telah mencapai batas akun khusus pengiriman. Anda masih dapat menambahkan akun tersinkronisasi.",
+  ext_v2_plan_paused_tooltip:
+    "Akun ini melebihi batas paket Anda, jadi dijeda. Untuk melanjutkannya, tingkatkan paket.",
+  ext_v2_sync_limit_footer:
+    "Anda telah mencapai batas akun tersinkronisasi. Anda masih dapat menambahkan akun khusus pengiriman.",
+  ext_v2_send_only_limit_footer:
+    "Anda telah mencapai batas akun khusus pengiriman. Anda masih dapat menambahkan akun tersinkronisasi.",
   ext_v2_mode_chooser_title: "Tambahkan akun",
-  ext_v2_mode_chooser_description: "Pilih cara Aster Mail bekerja dengan akun ini.",
+  ext_v2_mode_chooser_description:
+    "Pilih cara Aster Mail bekerja dengan akun ini.",
   ext_v2_mode_sync_title: "Sinkronkan email",
-  ext_v2_mode_sync_description: "Aster Mail mengambil email dari akun ini dan dapat mengirim email darinya.",
+  ext_v2_mode_sync_description:
+    "Aster Mail mengambil email dari akun ini dan dapat mengirim email darinya.",
   ext_v2_mode_send_only_title: "Khusus pengiriman",
-  ext_v2_mode_send_only_description: "Kirim dari alamat ini melalui server SMTP-nya. Aster Mail tidak pernah mengambil email dari akun ini.",
+  ext_v2_mode_send_only_description:
+    "Kirim dari alamat ini melalui server SMTP-nya. Aster Mail tidak pernah mengambil email dari akun ini.",
   ext_v2_upgrade_badge: "Tingkatkan",
   ext_v2_send_only_add_title: "Tambahkan akun khusus pengiriman",
   ext_v2_send_only_edit_title: "Edit akun khusus pengiriman",
-  ext_v2_send_only_description: "Masukkan detail SMTP dari penyedia email Anda. Aster Mail mengenkripsi kata sandi Anda dan tidak pernah mengambil email dari akun ini.",
+  ext_v2_send_only_description:
+    "Masukkan detail SMTP dari penyedia email Anda. Aster Mail mengenkripsi kata sandi Anda dan tidak pernah mengambil email dari akun ini.",
   ext_v2_from_address: "Alamat pengirim",
   ext_v2_from_name: "Nama tampilan",
-  ext_v2_send_only_verify_note: "Saat Anda menyimpan, Aster Mail masuk ke server SMTP untuk memverifikasi detail ini.",
+  ext_v2_send_only_verify_note:
+    "Saat Anda menyimpan, Aster Mail masuk ke server SMTP untuk memverifikasi detail ini.",
   ext_v2_send_only_verifying: "Memverifikasi...",
   ext_v2_field_host_invalid: "Masukkan nama server SMTP yang valid.",
   ext_v2_field_port_invalid: "Gunakan port 465, 587, atau 2525.",
   ext_v2_field_username_invalid: "Masukkan nama pengguna yang valid.",
   ext_v2_field_password_invalid: "Masukkan kata sandi yang valid.",
   ext_v2_field_from_address_invalid: "Masukkan alamat email yang valid.",
-  ext_v2_field_from_name_invalid: "Nama tampilan harus muat dalam satu baris dan maksimal 128 karakter.",
+  ext_v2_field_from_name_invalid:
+    "Nama tampilan harus muat dalam satu baris dan maksimal 128 karakter.",
   ext_v2_usage_send_only_accounts: "Akun khusus pengiriman",
-  ext_v2_oauth_limit_reason: "Anda telah mencapai batas akun eksternal pada paket Anda.",
-  ext_v2_upgrade_send_only_note: "Tingkatkan paket untuk menambahkan lebih banyak akun khusus pengiriman.",
+  ext_v2_oauth_limit_reason:
+    "Anda telah mencapai batas akun eksternal pada paket Anda.",
+  ext_v2_upgrade_send_only_note:
+    "Tingkatkan paket untuk menambahkan lebih banyak akun khusus pengiriman.",
   ext_v2_plan_free_import: "1, satu arah",
-  ext_v2_plan_tip_external_accounts: "Bawa email dari akun email lain ke Aster Mail melalui IMAP atau POP3. Pada paket Gratis, Aster Mail mengimpor email dari satu akun secara satu arah.",
+  ext_v2_plan_tip_external_accounts:
+    "Bawa email dari akun email lain ke Aster Mail melalui IMAP atau POP3. Pada paket Gratis, Aster Mail mengimpor email dari satu akun secara satu arah.",
   ext_v2_plan_f_send_only_accounts: "Akun khusus pengiriman",
-  ext_v2_plan_tip_send_only_accounts: "Kirim dari alamat lain melalui server SMTP-nya. Aster Mail tidak pernah mengambil email dari akun tersebut.",
+  ext_v2_plan_tip_send_only_accounts:
+    "Kirim dari alamat lain melalui server SMTP-nya. Aster Mail tidak pernah mengambil email dari akun tersebut.",
   ext_v2_plan_f_two_way_sync: "Sinkronisasi dua arah",
-  ext_v2_plan_tip_two_way_sync: "Saat Anda membaca, memberi tanda, memindahkan, atau menghapus email di Aster Mail, perubahan yang sama juga terjadi di akun lain.",
+  ext_v2_plan_tip_two_way_sync:
+    "Saat Anda membaca, memberi tanda, memindahkan, atau menghapus email di Aster Mail, perubahan yang sama juga terjadi di akun lain.",
   ext_v2_plan_f_instant_sync: "Sinkronisasi instan",
-  ext_v2_plan_tip_instant_sync: "Email baru dari akun lain tiba segera setelah diterima, bukan berdasarkan jadwal.",
+  ext_v2_plan_tip_instant_sync:
+    "Email baru dari akun lain tiba segera setelah diterima, bukan berdasarkan jadwal.",
   ext_v2_plan_f_source_cleanup: "Hapus dari sumber",
-  ext_v2_plan_tip_source_cleanup: "Setelah email tersimpan dengan aman di Aster Mail, hapus salinan lama dari akun lain.",
+  ext_v2_plan_tip_source_cleanup:
+    "Setelah email tersimpan dengan aman di Aster Mail, hapus salinan lama dari akun lain.",
   ext_v2_plan_f_catch_all_send: "Kirim dari alamat catch-all mana pun",
-  ext_v2_plan_tip_catch_all_send: "Kirim dan balas dari alamat apa pun pada domain khusus yang mengaktifkan catch-all.",
+  ext_v2_plan_tip_catch_all_send:
+    "Kirim dan balas dari alamat apa pun pada domain khusus yang mengaktifkan catch-all.",
   ext_v2_plan_f_custom_domain_primary: "Domain khusus sebagai alamat utama",
-  ext_v2_plan_tip_custom_domain_primary: "Jadikan alamat pada domain milik Anda sebagai alamat utama akun.",
-  ext_v2_plan_feat_external_accounts: "{{value}} akun eksternal dengan sinkronisasi dua arah",
-  ext_v2_plan_desc_external_accounts: "Sinkronisasi dua arah, pengiriman instan, dan pembersihan email lama dari sumber",
-  ext_v2_plan_synced_accounts_suffix: "akun eksternal dengan sinkronisasi dua arah",
+  ext_v2_plan_tip_custom_domain_primary:
+    "Jadikan alamat pada domain milik Anda sebagai alamat utama akun.",
+  ext_v2_plan_feat_external_accounts:
+    "{{value}} akun eksternal dengan sinkronisasi dua arah",
+  ext_v2_plan_desc_external_accounts:
+    "Sinkronisasi dua arah, pengiriman instan, dan pembersihan email lama dari sumber",
+  ext_v2_plan_synced_accounts_suffix:
+    "akun eksternal dengan sinkronisasi dua arah",
   ext_v2_rule_field_source: "Diterima melalui",
   ext_v2_rule_source_aster: "Alamat Aster",
   ext_v2_notify_sources_title: "Sumber",
-  ext_v2_notify_sources_description: "Pilih sumber yang mengirim notifikasi saat ada email baru.",
+  ext_v2_notify_sources_description:
+    "Pilih sumber yang mengirim notifikasi saat ada email baru.",
   ext_v2_notify_source_all: "Semua email baru",
   ext_v2_notify_source_none: "Tidak ada",
-  ext_v2_notify_source_save_failed: "Pengaturan notifikasi Anda tidak tersimpan. Coba lagi.",
+  ext_v2_notify_source_save_failed:
+    "Pengaturan notifikasi Anda tidak tersimpan. Coba lagi.",
   ext_v2_source_removed: "Sumber dihapus",
   ext_v2_source_device: "Impor perangkat",
   ext_v2_source_forwarding: "Email yang diteruskan",
-  ext_v2_protocol_tooltip_oauth: "Terhubung dengan masuk melalui penyedia Anda. Aster Mail tidak pernah melihat kata sandi Anda.",
-  ext_v2_all_limits_footer: "Anda telah mencapai batas akun tersinkronisasi dan khusus pengiriman. Untuk menambahkan akun lain, hapus salah satu atau tingkatkan paket.",
+  ext_v2_protocol_tooltip_oauth:
+    "Terhubung dengan masuk melalui penyedia Anda. Aster Mail tidak pernah melihat kata sandi Anda.",
+  ext_v2_all_limits_footer:
+    "Anda telah mencapai batas akun tersinkronisasi dan khusus pengiriman. Untuk menambahkan akun lain, hapus salah satu atau tingkatkan paket.",
   ext_v2_usage_synced_accounts: "Akun tersinkronisasi",
-  ext_v2_usage_over_limit_note: "Akun yang melebihi batas paket Anda dijeda. Untuk melanjutkannya, tingkatkan paket atau hapus salah satu akun.",
-  ext_v2_label_description: "Aster Mail menambahkan label ini ke email dari akun ini.",
-  ext_v2_folders_inbox_note: "Kotak Masuk selalu disinkronkan. Pilih folder lain yang juga ingin disinkronkan.",
+  ext_v2_usage_over_limit_note:
+    "Akun yang melebihi batas paket Anda dijeda. Untuk melanjutkannya, tingkatkan paket atau hapus salah satu akun.",
+  ext_v2_label_description:
+    "Aster Mail menambahkan label ini ke email dari akun ini.",
+  ext_v2_folders_inbox_note:
+    "Kotak Masuk selalu disinkronkan. Pilih folder lain yang juga ingin disinkronkan.",
   ext_v2_tls_description: "Enkripsi koneksi ke server.",
-  ext_v2_smtp_same_description: "Masuk ke server email keluar menggunakan nama pengguna dan kata sandi email masuk Anda.",
+  ext_v2_smtp_same_description:
+    "Masuk ke server email keluar menggunakan nama pengguna dan kata sandi email masuk Anda.",
   ext_v2_folders_selected: "{{selected}} dari {{total}} dipilih",
-  ext_v2_sync_frequency_description: "Seberapa sering Aster Mail memeriksa email baru di akun ini.",
+  ext_v2_sync_frequency_description:
+    "Seberapa sering Aster Mail memeriksa email baru di akun ini.",
   ext_v2_advanced_description: "Metode enkripsi dan batas waktu koneksi.",
   ext_v2_tls_method_description: "Cara koneksi ke server dienkripsi.",
-  ext_v2_timeout_description: "Jumlah detik untuk menunggu server sebelum koneksi gagal.",
-  ext_v2_two_way_needs_imap: "Sinkronisasi dua arah hanya berfungsi dengan IMAP dan akun yang terhubung melalui proses masuk.",
-  ext_v2_two_way_unverified: "Untuk mengaktifkan sinkronisasi dua arah, uji koneksi ke akun ini terlebih dahulu.",
-  ext_v2_two_way_needs_folders: "Untuk mengaktifkan sinkronisasi dua arah, pilih folder yang akan disinkronkan terlebih dahulu.",
-  ext_v2_cleanup_needs_two_way: "Untuk membersihkan email di server, aktifkan sinkronisasi dua arah terlebih dahulu.",
+  ext_v2_timeout_description:
+    "Jumlah detik untuk menunggu server sebelum koneksi gagal.",
+  ext_v2_two_way_needs_imap:
+    "Sinkronisasi dua arah hanya berfungsi dengan IMAP dan akun yang terhubung melalui proses masuk.",
+  ext_v2_two_way_unverified:
+    "Untuk mengaktifkan sinkronisasi dua arah, uji koneksi ke akun ini terlebih dahulu.",
+  ext_v2_two_way_needs_folders:
+    "Untuk mengaktifkan sinkronisasi dua arah, pilih folder yang akan disinkronkan terlebih dahulu.",
+  ext_v2_cleanup_needs_two_way:
+    "Untuk membersihkan email di server, aktifkan sinkronisasi dua arah terlebih dahulu.",
   ext_v2_two_way_title: "Sinkronisasi dua arah",
   ext_v2_two_way_label: "Kirim perubahan kembali ke akun ini",
-  ext_v2_two_way_description: "Saat Anda membaca, menandai, memindahkan, atau menghapus email di Aster, perubahan yang sama juga terjadi di {{email}}.",
+  ext_v2_two_way_description:
+    "Saat Anda membaca, menandai, memindahkan, atau menghapus email di Aster, perubahan yang sama juga terjadi di {{email}}.",
   ext_v2_two_way_on: "Sinkronisasi dua arah aktif.",
   ext_v2_two_way_off: "Sinkronisasi dua arah nonaktif.",
   ext_v2_two_way_confirm_title: "Aktifkan sinkronisasi dua arah?",
-  ext_v2_two_way_confirm_message: "Saat Anda membaca, menandai, memindahkan, atau menghapus email di Aster, perubahan yang sama juga terjadi di {{email}}. Pesan yang Anda hapus di Aster juga dipindahkan ke Sampah di {{email}}.",
+  ext_v2_two_way_confirm_message:
+    "Saat Anda membaca, menandai, memindahkan, atau menghapus email di Aster, perubahan yang sama juga terjadi di {{email}}. Pesan yang Anda hapus di Aster juga dipindahkan ke Sampah di {{email}}.",
   ext_v2_two_way_confirm_action: "Aktifkan",
-  ext_v2_two_way_matching: "Aster sedang mencocokkan email yang sudah ada dengan {{email}}. Sejauh ini {{count}} pesan cocok.",
+  ext_v2_two_way_matching:
+    "Aster sedang mencocokkan email yang sudah ada dengan {{email}}. Sejauh ini {{count}} pesan cocok.",
   ext_v2_two_way_pending: "{{count}} perubahan menunggu sinkronisasi.",
-  ext_v2_two_way_failing: "{{count}} perubahan belum sampai ke {{email}}. Aster mencoba lagi secara otomatis.",
+  ext_v2_two_way_failing:
+    "{{count}} perubahan belum sampai ke {{email}}. Aster mencoba lagi secara otomatis.",
   ext_v2_two_way_up_to_date: "Semua perubahan sudah disinkronkan.",
-  ext_v2_two_way_paused_no_trash: "Sinkronisasi dua arah dijeda karena Aster tidak dapat menemukan folder Sampah di {{email}}.",
+  ext_v2_two_way_paused_no_trash:
+    "Sinkronisasi dua arah dijeda karena Aster tidak dapat menemukan folder Sampah di {{email}}.",
   ext_v2_cleanup_title: "Pembersihan server",
-  ext_v2_cleanup_description: "Memindahkan email lama ke Sampah di {{email}} setelah Aster menyimpannya. Email yang ditandai tetap berada di tempatnya.",
+  ext_v2_cleanup_description:
+    "Memindahkan email lama ke Sampah di {{email}} setelah Aster menyimpannya. Email yang ditandai tetap berada di tempatnya.",
   ext_v2_cleanup_label: "Pindahkan email ke Sampah setelah",
   ext_v2_cleanup_never: "Tidak pernah",
   ext_v2_cleanup_days: "{{count}} hari",
   ext_v2_cleanup_review_title: "Tinjau pembersihan pertama",
-  ext_v2_cleanup_review_description: "Sebelum Aster memindahkan apa pun, periksa apa saja yang tercakup dalam pembersihan pertama.",
+  ext_v2_cleanup_review_description:
+    "Sebelum Aster memindahkan apa pun, periksa apa saja yang tercakup dalam pembersihan pertama.",
   ext_v2_cleanup_preview: "Tinjau",
-  ext_v2_cleanup_summary_count: "{{count}} pesan akan dipindahkan ke Sampah di {{email}}.",
-  ext_v2_cleanup_summary_none: "Belum ada pesan yang cukup lama untuk dipindahkan. Pembersihan akan berjalan setelah waktunya tiba.",
+  ext_v2_cleanup_summary_count:
+    "{{count}} pesan akan dipindahkan ke Sampah di {{email}}.",
+  ext_v2_cleanup_summary_none:
+    "Belum ada pesan yang cukup lama untuk dipindahkan. Pembersihan akan berjalan setelah waktunya tiba.",
   ext_v2_cleanup_summary_oldest: "Pesan tertua: {{date}}",
   ext_v2_cleanup_summary_folders: "Folder: {{folders}}",
-  ext_v2_cleanup_skipped_flagged: "{{count}} pesan yang ditandai tetap berada di tempatnya.",
-  ext_v2_cleanup_skipped_no_id: "{{count}} pesan tetap berada di tempatnya karena Aster tidak dapat mencocokkannya dengan andal.",
+  ext_v2_cleanup_skipped_flagged:
+    "{{count}} pesan yang ditandai tetap berada di tempatnya.",
+  ext_v2_cleanup_skipped_no_id:
+    "{{count}} pesan tetap berada di tempatnya karena Aster tidak dapat mencocokkannya dengan andal.",
   ext_v2_cleanup_confirm: "Aktifkan pembersihan",
-  ext_v2_cleanup_active: "Email yang lebih lama dari {{count}} hari akan dipindahkan ke Sampah di {{email}} setelah Aster menyimpannya.",
+  ext_v2_cleanup_active:
+    "Email yang lebih lama dari {{count}} hari akan dipindahkan ke Sampah di {{email}} setelah Aster menyimpannya.",
   ext_v2_cleanup_confirmed: "Pembersihan server aktif.",
   ext_v2_cleanup_saved: "Pengaturan pembersihan disimpan.",
-  ext_v2_cleanup_paused_plan: "Pembersihan dijeda karena paket Anda tidak mencakup fitur ini.",
-  ext_v2_cleanup_paused_no_trash: "Pembersihan dijeda karena Aster tidak dapat menemukan folder Sampah di {{email}}.",
+  ext_v2_cleanup_paused_plan:
+    "Pembersihan dijeda karena paket Anda tidak mencakup fitur ini.",
+  ext_v2_cleanup_paused_no_trash:
+    "Pembersihan dijeda karena Aster tidak dapat menemukan folder Sampah di {{email}}.",
   ext_v2_cleanup_history: "Riwayat pembersihan",
   ext_v2_cleanup_history_empty: "Belum ada pembersihan yang dijalankan.",
   ext_v2_cleanup_run_moved: "Memindahkan {{moved}} dari {{eligible}} pesan",
   ext_v2_cleanup_run_skipped: "{{count}} dilewati",
   ext_v2_cleanup_run_in_progress: "Sedang berlangsung",
   ext_v2_forwarding_title: "Alamat penerusan",
-  ext_v2_forwarding_description: "Terima email dari {{email}} tanpa membagikan kata sandinya. Email yang dikirim ke alamat ini akan diberi label {{label}}.",
+  ext_v2_forwarding_description:
+    "Terima email dari {{email}} tanpa membagikan kata sandinya. Email yang dikirim ke alamat ini akan diberi label {{label}}.",
   ext_v2_forwarding_step_copy: "Salin alamat di atas.",
-  ext_v2_forwarding_step_add: "Di pengaturan untuk {{email}}, teruskan email ke alamat ini.",
-  ext_v2_forwarding_step_confirm: "Jika {{email}} mengirim pesan konfirmasi, pesan tersebut akan masuk ke Aster dengan label {{label}}.",
+  ext_v2_forwarding_step_add:
+    "Di pengaturan untuk {{email}}, teruskan email ke alamat ini.",
+  ext_v2_forwarding_step_confirm:
+    "Jika {{email}} mengirim pesan konfirmasi, pesan tersebut akan masuk ke Aster dengan label {{label}}.",
   ext_v2_forwarding_create: "Buat alamat",
   ext_v2_forwarding_created: "Alamat penerusan dibuat.",
   ext_v2_forwarding_last_received: "Pesan terakhir diterima {{date}}",
   ext_v2_forwarding_never_received: "Belum ada email yang diterima",
-  ext_v2_forwarding_hidden: "Alamat ini tidak dapat ditampilkan di perangkat ini. Ganti untuk mendapatkan alamat baru.",
+  ext_v2_forwarding_hidden:
+    "Alamat ini tidak dapat ditampilkan di perangkat ini. Ganti untuk mendapatkan alamat baru.",
   ext_v2_forwarding_replace: "Ganti",
   ext_v2_forwarding_replace_title: "Ganti alamat penerusan?",
-  ext_v2_forwarding_replace_message: "Aster membuat alamat baru dan berhenti menerima email di alamat lama. Setelah itu, perbarui pengaturan penerusan di {{email}}.",
+  ext_v2_forwarding_replace_message:
+    "Aster membuat alamat baru dan berhenti menerima email di alamat lama. Setelah itu, perbarui pengaturan penerusan di {{email}}.",
   ext_v2_forwarding_replaced: "Alamat penerusan diganti.",
   ext_v2_forwarding_remove: "Hapus",
   ext_v2_forwarding_remove_title: "Hapus alamat penerusan?",
-  ext_v2_forwarding_remove_message: "Aster akan berhenti menerima email di alamat ini. Email yang sudah Anda terima tetap ada di Aster.",
+  ext_v2_forwarding_remove_message:
+    "Aster akan berhenti menerima email di alamat ini. Email yang sudah Anda terima tetap ada di Aster.",
   ext_v2_forwarding_removed: "Alamat penerusan dihapus.",
-  ext_v2_forwarding_limit: "Anda telah mencapai batas alamat penerusan pada paket Anda.",
+  ext_v2_forwarding_limit:
+    "Anda telah mencapai batas alamat penerusan pada paket Anda.",
   no_allowed_senders: "Tidak ada pengirim yang diizinkan",
   failed_to_load_allowlist: "Daftar izin Anda tidak dapat dimuat. Coba lagi.",
   failed_to_load_blocklist: "Daftar blokir Anda tidak dapat dimuat. Coba lagi.",
-  add_senders_allowlist_hint: "Tambahkan pengirim atau domain agar email mereka selalu masuk ke kotak masuk",
+  add_senders_allowlist_hint:
+    "Tambahkan pengirim atau domain agar email mereka selalu masuk ke kotak masuk",
   allow_sender: "Izinkan pengirim",
   sender_added_to_allowlist: "Pengirim ditambahkan ke daftar izin",
   allowed_senders_count: "{{count}} pengirim diizinkan",
@@ -3677,7 +4674,8 @@ const settings_id_additional = {
   drop_files_here: "Letakkan file di sini",
   drag_drop_files: "Seret dan lepas file Anda di sini",
   supported_import_formats: "Mendukung file MBOX, EML, CSV, dan PST",
-  import_file_attachments_note: "Pada paket berbayar, impor file menyertakan pesan beserta lampirannya. Pada paket Gratis, impor file menyertakan pesan tanpa lampiran.",
+  import_file_attachments_note:
+    "Pada paket berbayar, impor file menyertakan pesan beserta lampirannya. Pada paket Gratis, impor file menyertakan pesan tanpa lampiran.",
   browse_files: "Telusuri file",
   browse_folder: "Pilih folder",
   importing_emails_progress: "Mengimpor email...",
@@ -3687,52 +4685,81 @@ const settings_id_additional = {
   emails_imported_count_one: "{{count}} email diimpor",
   duplicates_skipped: "{{count}} duplikat dilewati",
   duplicates_skipped_one: "{{count}} duplikat dilewati",
-  import_attachments_filled: "Lampiran ditambahkan ke {{count}} pesan yang sebelumnya Anda impor",
-  import_attachments_filled_one: "Lampiran ditambahkan ke {{count}} pesan yang sebelumnya Anda impor",
-  import_attachment_daily_limit: "Anda telah mencapai batas harian untuk lampiran yang diimpor, sehingga beberapa pesan masuk tanpa lampiran. Untuk menambahkannya, impor file yang sama lagi besok.",
-  import_review_attachments_free: "{{count}} pesan memiliki lampiran. Pada paket Gratis, pesan tersebut masuk tanpa lampirannya. Untuk menyertakan lampiran, tingkatkan paket sebelum mengimpor.",
-  import_review_attachments_free_one: "{{count}} pesan memiliki lampiran. Pada paket Gratis, pesan tersebut masuk tanpa lampirannya. Untuk menyertakan lampiran, tingkatkan paket sebelum mengimpor.",
-  import_attachments_skipped_free: "{{count}} pesan masuk tanpa lampiran karena impor file pada paket Gratis tidak menyertakan lampiran. Untuk menambahkannya, tingkatkan paket lalu impor file yang sama lagi. Pesan Anda tidak akan diduplikasi.",
-  import_attachments_skipped_free_one: "{{count}} pesan masuk tanpa lampiran karena impor file pada paket Gratis tidak menyertakan lampiran. Untuk menambahkannya, tingkatkan paket lalu impor file yang sama lagi. Pesan Anda tidak akan diduplikasi.",
-  import_attachments_skipped_retry: "{{count}} pesan masuk tanpa lampiran. Untuk menambahkannya, impor file yang sama lagi nanti. Pesan Anda tidak akan diduplikasi.",
-  import_attachments_skipped_retry_one: "{{count}} pesan masuk tanpa lampiran. Untuk menambahkannya, impor file yang sama lagi nanti. Pesan Anda tidak akan diduplikasi.",
+  import_attachments_filled:
+    "Lampiran ditambahkan ke {{count}} pesan yang sebelumnya Anda impor",
+  import_attachments_filled_one:
+    "Lampiran ditambahkan ke {{count}} pesan yang sebelumnya Anda impor",
+  import_attachment_daily_limit:
+    "Anda telah mencapai batas harian untuk lampiran yang diimpor, sehingga beberapa pesan masuk tanpa lampiran. Untuk menambahkannya, impor file yang sama lagi besok.",
+  import_review_attachments_free:
+    "{{count}} pesan memiliki lampiran. Pada paket Gratis, pesan tersebut masuk tanpa lampirannya. Untuk menyertakan lampiran, tingkatkan paket sebelum mengimpor.",
+  import_review_attachments_free_one:
+    "{{count}} pesan memiliki lampiran. Pada paket Gratis, pesan tersebut masuk tanpa lampirannya. Untuk menyertakan lampiran, tingkatkan paket sebelum mengimpor.",
+  import_attachments_skipped_free:
+    "{{count}} pesan masuk tanpa lampiran karena impor file pada paket Gratis tidak menyertakan lampiran. Untuk menambahkannya, tingkatkan paket lalu impor file yang sama lagi. Pesan Anda tidak akan diduplikasi.",
+  import_attachments_skipped_free_one:
+    "{{count}} pesan masuk tanpa lampiran karena impor file pada paket Gratis tidak menyertakan lampiran. Untuk menambahkannya, tingkatkan paket lalu impor file yang sama lagi. Pesan Anda tidak akan diduplikasi.",
+  import_attachments_skipped_retry:
+    "{{count}} pesan masuk tanpa lampiran. Untuk menambahkannya, impor file yang sama lagi nanti. Pesan Anda tidak akan diduplikasi.",
+  import_attachments_skipped_retry_one:
+    "{{count}} pesan masuk tanpa lampiran. Untuk menambahkannya, impor file yang sama lagi nanti. Pesan Anda tidak akan diduplikasi.",
   import_review_ready: "{{count}} email siap diimpor.",
   import_review_ready_one: "{{count}} email siap diimpor.",
-  import_review_trash_found: "{{count}} di antaranya berada di Sampah pada akun lama Anda. Pilih tempat untuk menyimpannya.",
-  import_review_trash_found_one: "{{count}} di antaranya berada di Sampah pada akun lama Anda. Pilih tempat untuk menyimpannya.",
+  import_review_trash_found:
+    "{{count}} di antaranya berada di Sampah pada akun lama Anda. Pilih tempat untuk menyimpannya.",
+  import_review_trash_found_one:
+    "{{count}} di antaranya berada di Sampah pada akun lama Anda. Pilih tempat untuk menyimpannya.",
   import_review_trash_label: "Pesan dari Sampah",
   import_trash_mode_archive: "Pindahkan ke Arsip",
-  import_trash_mode_archive_hint: "Menyimpannya di luar kotak masuk tanpa menghapusnya.",
+  import_trash_mode_archive_hint:
+    "Menyimpannya di luar kotak masuk tanpa menghapusnya.",
   import_trash_mode_trash: "Simpan di Sampah",
-  import_trash_mode_trash_hint: "Aster menghapus pesan di Sampah secara permanen setelah 30 hari.",
+  import_trash_mode_trash_hint:
+    "Aster menghapus pesan di Sampah secara permanen setelah 30 hari.",
   import_trash_mode_skip: "Jangan impor",
   import_trash_mode_skip_hint: "Tidak menyertakannya dalam impor ini.",
-  import_review_spam_note: "{{count}} email dari Spam akan masuk ke folder Spam Anda.",
-  import_review_spam_note_one: "{{count}} email dari Spam akan masuk ke folder Spam Anda.",
+  import_review_spam_note:
+    "{{count}} email dari Spam akan masuk ke folder Spam Anda.",
+  import_review_spam_note_one:
+    "{{count}} email dari Spam akan masuk ke folder Spam Anda.",
   import_review_start: "Mulai impor",
   import_trash_archived: "{{count}} email dari Sampah lama Anda ada di Arsip",
-  import_trash_archived_one: "{{count}} email dari Sampah lama Anda ada di Arsip",
-  import_trash_kept: "{{count}} email ada di Sampah dan dihapus secara permanen setelah 30 hari",
-  import_trash_kept_one: "{{count}} email ada di Sampah dan dihapus secara permanen setelah 30 hari",
+  import_trash_archived_one:
+    "{{count}} email dari Sampah lama Anda ada di Arsip",
+  import_trash_kept:
+    "{{count}} email ada di Sampah dan dihapus secara permanen setelah 30 hari",
+  import_trash_kept_one:
+    "{{count}} email ada di Sampah dan dihapus secara permanen setelah 30 hari",
   import_trash_skipped: "{{count}} email dari Sampah lama Anda dilewati",
   import_trash_skipped_one: "{{count}} email dari Sampah lama Anda dilewati",
   import_drafts_chats_skipped: "{{count}} draf dan obrolan dilewati",
   import_drafts_chats_skipped_one: "{{count}} draf atau obrolan dilewati",
   import_invalid_skipped: "{{count}} pesan tanpa pengirim atau konten dilewati",
-  import_invalid_skipped_one: "{{count}} pesan tanpa pengirim atau konten dilewati",
-  import_folder_hint: "Tidak menemukan beberapa email? Periksa folder Spam dan Terkirim—email yang diimpor mungkin diurutkan ke sana berdasarkan kontennya.",
+  import_invalid_skipped_one:
+    "{{count}} pesan tanpa pengirim atau konten dilewati",
+  import_folder_hint:
+    "Tidak menemukan beberapa email? Periksa folder Spam dan Terkirim—email yang diimpor mungkin diurutkan ke sana berdasarkan kontennya.",
   n_failed_count: "{{count}} gagal",
-  import_folders_skipped: "{{count}} folder tidak dapat dibuat, jadi pesannya ada di kotak masuk Anda.",
-  import_folders_skipped_one: "{{count}} folder tidak dapat dibuat, jadi pesannya ada di kotak masuk Anda.",
-  import_folders_skipped_other: "{{count}} folder tidak dapat dibuat, jadi pesannya ada di kotak masuk Anda.",
-  import_folders_skipped_plural: "{{count}} folder tidak dapat dibuat, jadi pesannya ada di kotak masuk Anda.",
+  import_folders_skipped:
+    "{{count}} folder tidak dapat dibuat, jadi pesannya ada di kotak masuk Anda.",
+  import_folders_skipped_one:
+    "{{count}} folder tidak dapat dibuat, jadi pesannya ada di kotak masuk Anda.",
+  import_folders_skipped_other:
+    "{{count}} folder tidak dapat dibuat, jadi pesannya ada di kotak masuk Anda.",
+  import_folders_skipped_plural:
+    "{{count}} folder tidak dapat dibuat, jadi pesannya ada di kotak masuk Anda.",
   import_labels_created: "{{count}} label dibuat",
   import_labels_created_one: "{{count}} label dibuat",
-  import_labels_skipped: "{{count}} label tidak dapat dibuat, jadi pesannya diimpor tanpa label tersebut.",
-  import_labels_skipped_one: "{{count}} label tidak dapat dibuat, jadi pesannya diimpor tanpa label tersebut.",
-  storage_quota_reached: "Penyimpanan Anda penuh. Untuk menyediakan ruang bagi impor lainnya, tingkatkan paket atau hapus beberapa email.",
-  no_emails_in_file: "Tidak ada email yang ditemukan di file yang dipilih. Pastikan setiap file menggunakan format yang didukung (MBOX, EML, CSV, atau PST).",
-  import_failed: "Impor belum selesai. Coba lagi. Data yang sudah ada tidak berubah.",
+  import_labels_skipped:
+    "{{count}} label tidak dapat dibuat, jadi pesannya diimpor tanpa label tersebut.",
+  import_labels_skipped_one:
+    "{{count}} label tidak dapat dibuat, jadi pesannya diimpor tanpa label tersebut.",
+  storage_quota_reached:
+    "Penyimpanan Anda penuh. Untuk menyediakan ruang bagi impor lainnya, tingkatkan paket atau hapus beberapa email.",
+  no_emails_in_file:
+    "Tidak ada email yang ditemukan di file yang dipilih. Pastikan setiap file menggunakan format yang didukung (MBOX, EML, CSV, atau PST).",
+  import_failed:
+    "Impor belum selesai. Coba lagi. Data yang sudah ada tidak berubah.",
   failed_to_parse_file: "File ini tidak dapat dibaca. Coba file lain.",
   plan_storage_value: "Penyimpanan {{value}}",
   plan_aliases_count: "{{count}} alias",
@@ -3740,7 +4767,8 @@ const settings_id_additional = {
   forwarding_rules_count: "{{count}} aturan penerusan",
   keeps_copy: "Simpan salinan",
   vacation_reply_title: "Balasan saat liburan",
-  vacation_reply_description: "Siapkan balasan otomatis untuk email masuk saat Anda sedang tidak ada. Fitur ini hanya menggunakan metadata pengirim dan penerima, tanpa mengakses konten email.",
+  vacation_reply_description:
+    "Siapkan balasan otomatis untuk email masuk saat Anda sedang tidak ada. Fitur ini hanya menggunakan metadata pengirim dan penerima, tanpa mengakses konten email.",
   vacation_reply_subject: "Subjek",
   vacation_reply_body: "Pesan",
   vacation_reply_start_date: "Tanggal mulai",
@@ -3751,9 +4779,11 @@ const settings_id_additional = {
   vacation_reply_save: "Simpan",
   vacation_reply_delete: "Hapus",
   vacation_reply_delete_title: "Hapus balasan saat liburan?",
-  vacation_reply_delete_message: "Balasan saat liburan dan jadwalnya akan dihapus.",
+  vacation_reply_delete_message:
+    "Balasan saat liburan dan jadwalnya akan dihapus.",
   delete_forwarding_rule_title: "Hapus aturan penerusan?",
-  delete_forwarding_rule_message: "Email yang cocok dengan aturan ini tidak akan diteruskan lagi.",
+  delete_forwarding_rule_message:
+    "Email yang cocok dengan aturan ini tidak akan diteruskan lagi.",
   vacation_reply_empty: "Belum ada balasan saat liburan",
   vacation_reply_saved: "Balasan saat liburan disimpan",
   vacation_reply_deleted: "Balasan saat liburan dihapus",
@@ -3762,13 +4792,17 @@ const settings_id_additional = {
   vacation_reply_toggled_on: "Balasan saat liburan diaktifkan",
   vacation_reply_toggled_off: "Balasan saat liburan dinonaktifkan",
   blocked_senders_title: "Pengirim yang diblokir",
-  blocked_senders_description: "Email dari pengirim yang diblokir otomatis disaring dari kotak masuk Anda.",
-  block_sender_popup_description: "Email dari pengirim ini akan otomatis disaring dari kotak masuk Anda.",
+  blocked_senders_description:
+    "Email dari pengirim yang diblokir otomatis disaring dari kotak masuk Anda.",
+  block_sender_popup_description:
+    "Email dari pengirim ini akan otomatis disaring dari kotak masuk Anda.",
   no_blocked_senders: "Tidak ada pengirim yang diblokir",
-  block_senders_hint: "Blokir pengirim dari menu profil untuk menyaring email mereka dari kotak masuk Anda",
+  block_senders_hint:
+    "Blokir pengirim dari menu profil untuk menyaring email mereka dari kotak masuk Anda",
   blocked_senders_count: "{{count}} pengirim diblokir",
   blocked_date: "Diblokir {{date}}",
-  snooze_description: "Tunda langganan yang tidak diinginkan. Aster otomatis menyaring pengirim yang ditunda dari kotak masuk Anda.",
+  snooze_description:
+    "Tunda langganan yang tidak diinginkan. Aster otomatis menyaring pengirim yang ditunda dari kotak masuk Anda.",
   active_count: "Aktif ({{count}})",
   snoozed_count: "Ditunda ({{count}})",
   snooze_count: "Tunda ({{count}})",
@@ -3779,44 +4813,57 @@ const settings_id_additional = {
   delete_selected_subscriptions: "Hapus ({{count}})",
   delete_subscriptions_title: "Hapus {{count}} langganan?",
   delete_subscriptions_title_one: "Hapus {{count}} langganan?",
-  delete_subscriptions_body: "Entri yang dihapus tidak dapat dipulihkan. Jika pengirim mengirim email lagi, entri tersebut akan muncul kembali dalam daftar ini.",
-  bulk_unsubscribe_pages_note: "Pengirim yang menggunakan situs web tercantum berikutnya, sehingga Anda dapat menyelesaikannya satu per satu.",
+  delete_subscriptions_body:
+    "Entri yang dihapus tidak dapat dipulihkan. Jika pengirim mengirim email lagi, entri tersebut akan muncul kembali dalam daftar ini.",
+  bulk_unsubscribe_pages_note:
+    "Pengirim yang menggunakan situs web tercantum berikutnya, sehingga Anda dapat menyelesaikannya satu per satu.",
   bulk_unsubscribe_position: "{{current}} dari {{total}}",
   bulk_unsubscribe_pages_title: "Selesaikan di setiap situs web",
-  bulk_unsubscribe_pages_body: "Pengirim ini tidak menerima permintaan otomatis. Buka halaman, berhenti berlangganan di sana, lalu tandai sebagai selesai.",
+  bulk_unsubscribe_pages_body:
+    "Pengirim ini tidak menerima permintaan otomatis. Buka halaman, berhenti berlangganan di sana, lalu tandai sebagai selesai.",
   bulk_unsubscribe_mark_done: "Tandai selesai",
   bulk_unsubscribe_summary_title: "Hasil berhenti berlangganan",
   bulk_unsubscribe_summary_automatic: "Berhenti berlangganan otomatis",
   bulk_unsubscribe_summary_website: "Berhenti berlangganan melalui situs web",
   bulk_unsubscribe_summary_skipped: "Dilewati",
   bulk_unsubscribe_summary_failed: "Tidak dapat berhenti berlangganan",
-  bulk_unsubscribe_summary_note: "Pengirim yang Anda lewati atau tidak dapat dihentikan langganannya tetap ada dalam daftar Aktif.",
+  bulk_unsubscribe_summary_note:
+    "Pengirim yang Anda lewati atau tidak dapat dihentikan langganannya tetap ada dalam daftar Aktif.",
   subscriptions_deleted: "{{count}} langganan dihapus",
   subscriptions_deleted_one: "{{count}} langganan dihapus",
-  delete_subscriptions_failed: "Langganan yang dipilih tidak dapat dihapus. Coba lagi.",
+  delete_subscriptions_failed:
+    "Langganan yang dipilih tidak dapat dihapus. Coba lagi.",
   snoozed_appear_here: "Pengirim yang Anda tunda akan muncul di sini",
-  scan_inbox_description: "Untuk mendeteksi buletin dan email pemasaran, klik Pindai kotak masuk",
+  scan_inbox_description:
+    "Untuk mendeteksi buletin dan email pemasaran, klik Pindai kotak masuk",
   emails_count: "{{count}} email",
   newsletter: "Buletin",
   social: "Sosial",
   transactional: "Transaksional",
   other: "Lainnya",
   email_signature_title: "Tanda tangan email",
-  email_signature_description: "Buat dan kelola tanda tangan email Anda. Semua tanda tangan dienkripsi ujung ke ujung.",
+  email_signature_description:
+    "Buat dan kelola tanda tangan email Anda. Semua tanda tangan dienkripsi ujung ke ujung.",
   show_badges_in_signature: "Tampilkan lencana di tanda tangan",
-  show_badges_in_signature_description: "Tampilkan lencana Anda di area tanda tangan pada email keluar.",
+  show_badges_in_signature_description:
+    "Tampilkan lencana Anda di area tanda tangan pada email keluar.",
   show_signature_separator: "Pemisah tanda tangan",
-  show_signature_separator_description: "Tambahkan baris pemisah '--' di atas tanda tangan Anda pada email keluar.",
+  show_signature_separator_description:
+    "Tambahkan baris pemisah '--' di atas tanda tangan Anda pada email keluar.",
   show_aster_branding: "Watermark Aster Mail",
-  show_aster_branding_description: "Tampilkan 'Dilindungi oleh Aster Mail' di bagian bawah email keluar.",
-  show_aster_branding_free_note: "Tingkatkan ke paket berbayar untuk menghapus watermark.",
+  show_aster_branding_description:
+    "Tampilkan 'Dilindungi oleh Aster Mail' di bagian bawah email keluar.",
+  show_aster_branding_free_note:
+    "Tingkatkan ke paket berbayar untuk menghapus watermark.",
   signature_mode: "Mode tanda tangan",
   signature_off: "Nonaktif",
   signature_auto: "Otomatis",
   signature_manual: "Manual",
   signature_off_description: "Tanda tangan tidak ditambahkan ke email Anda.",
-  signature_auto_description: "Tanda tangan default Anda otomatis ditambahkan ke email baru.",
-  signature_manual_description: "Anda dapat menyisipkan tanda tangan secara manual saat menulis email.",
+  signature_auto_description:
+    "Tanda tangan default Anda otomatis ditambahkan ke email baru.",
+  signature_manual_description:
+    "Anda dapat menyisipkan tanda tangan secara manual saat menulis email.",
   your_signatures: "Tanda tangan Anda ({{count}})",
   add_signature: "Tambahkan tanda tangan",
   signature_name: "Nama tanda tangan",
@@ -3825,16 +4872,21 @@ const settings_id_additional = {
   signature_content_placeholder: "Salam,\nNama Anda\nemail@anda.com",
   signature_name_required: "Masukkan nama untuk tanda tangan ini.",
   signature_content_required: "Tambahkan konten untuk tanda tangan ini.",
-  signature_image_too_large: "Gambar ini terlalu besar untuk ditambahkan ke tanda tangan. Pilih gambar yang lebih kecil.",
-  signature_too_large: "Tanda tangan Anda terlalu besar untuk disimpan. Hapus gambar atau persingkat teks.",
-  signature_image_invalid: "Hanya gambar PNG, JPEG, GIF, dan WebP yang dapat ditambahkan.",
+  signature_image_too_large:
+    "Gambar ini terlalu besar untuk ditambahkan ke tanda tangan. Pilih gambar yang lebih kecil.",
+  signature_too_large:
+    "Tanda tangan Anda terlalu besar untuk disimpan. Hapus gambar atau persingkat teks.",
+  signature_image_invalid:
+    "Hanya gambar PNG, JPEG, GIF, dan WebP yang dapat ditambahkan.",
   signature_image_failed: "Gambar ini tidak dapat ditambahkan. Coba file lain.",
-  signature_divider_limit: "Tanda tangan dapat memuat maksimal {{count}} pemisah.",
+  signature_divider_limit:
+    "Tanda tangan dapat memuat maksimal {{count}} pemisah.",
   plain_text_hint: "Hanya teks biasa. Gunakan baris baru untuk pemformatan.",
   update_signature: "Perbarui tanda tangan",
   create_signature: "Buat tanda tangan",
   no_signatures_yet: "Belum ada tanda tangan",
-  no_signatures_description: "Buat tanda tangan pertama Anda untuk mempersonalisasi email.",
+  no_signatures_description:
+    "Buat tanda tangan pertama Anda untuk mempersonalisasi email.",
   default_badge: "Bawaan",
   signature_placement: "Penempatan tanda tangan",
   signature_placement_description: "Pilih posisi tanda tangan pada balasan",
@@ -3844,11 +4896,14 @@ const settings_id_additional = {
   above_quoted_description: "Tanda tangan muncul sebelum pesan yang dikutip",
   signature_alias: "Terapkan ke",
   signature_alias_default: "Semua alias (default)",
-  signature_alias_in_use: "Tanda tangan lain sudah menggunakan alias ini. Pilih alias lain.",
+  signature_alias_in_use:
+    "Tanda tangan lain sudah menggunakan alias ini. Pilih alias lain.",
   signature_placement_inherit: "Gunakan pengaturan global",
-  signature_alias_conflict_error: "Tanda tangan lain sudah menggunakan alias ini. Pilih alias lain.",
+  signature_alias_conflict_error:
+    "Tanda tangan lain sudah menggunakan alias ini. Pilih alias lain.",
   email_templates_title: "Templat email",
-  email_templates_description: "Buat dan kelola templat email yang dapat digunakan kembali. Semua templat dienkripsi ujung ke ujung.",
+  email_templates_description:
+    "Buat dan kelola templat email yang dapat digunakan kembali. Semua templat dienkripsi ujung ke ujung.",
   your_templates: "Templat Anda ({{count}})",
   add_template: "Tambahkan templat",
   template_name: "Nama templat",
@@ -3856,33 +4911,44 @@ const settings_id_additional = {
   category: "Kategori",
   category_placeholder: "mis., Kerja, Pribadi",
   template_content: "Isi templat",
-  template_content_placeholder: "Hai [Nama],\n\nSaya ingin menjadwalkan rapat...\n\nSalam",
-  placeholders_hint: "Gunakan placeholder seperti [Nama] dan [Tanggal] untuk menyesuaikan setiap email.",
+  template_content_placeholder:
+    "Hai [Nama],\n\nSaya ingin menjadwalkan rapat...\n\nSalam",
+  placeholders_hint:
+    "Gunakan placeholder seperti [Nama] dan [Tanggal] untuk menyesuaikan setiap email.",
   update_template: "Perbarui templat",
   create_template: "Buat templat",
   no_templates_yet: "Belum ada templat",
-  no_templates_description: "Buat templat pertama Anda untuk mempercepat penulisan email.",
+  no_templates_description:
+    "Buat templat pertama Anda untuk mempercepat penulisan email.",
   spam_filtering_title: "Penyaringan spam",
   spam_filtering_description: "Atur cara spam dideteksi dan dikelola.",
   spam_filter_enabled: "Aktifkan penyaringan spam",
-  spam_filter_enabled_description: "Deteksi spam secara otomatis dan saring ke folder Spam. Nonaktifkan jika Anda lebih suka mengelola spam secara manual.",
-  spam_settings_load_failed: "Pengaturan spam Anda tidak dapat dimuat, jadi nilai ini mungkin tidak sesuai dengan akun Anda.",
+  spam_filter_enabled_description:
+    "Deteksi spam secara otomatis dan saring ke folder Spam. Nonaktifkan jika Anda lebih suka mengelola spam secara manual.",
+  spam_settings_load_failed:
+    "Pengaturan spam Anda tidak dapat dimuat, jadi nilai ini mungkin tidak sesuai dengan akun Anda.",
   dev_mode_needs_unlock: "Buka kunci Vault untuk mengubah mode pengembang.",
-  translate_languages_keep_one: "Pertahankan setidaknya satu bahasa untuk penerjemahan.",
+  translate_languages_keep_one:
+    "Pertahankan setidaknya satu bahasa untuk penerjemahan.",
   spam_sensitivity: "Sensitivitas spam",
-  spam_sensitivity_description: "Atur seberapa agresif filter spam menangkap email yang mencurigakan.",
+  spam_sensitivity_description:
+    "Atur seberapa agresif filter spam menangkap email yang mencurigakan.",
   auto_delete_spam_after: "Hapus spam otomatis setelah",
   auto_delete_trash_after: "Hapus Sampah otomatis setelah",
-  auto_delete_trash_description: "Pesan dihapus secara permanen setelah jangka waktu ini sejak dipindahkan ke Sampah.",
-  auto_delete_spam_description: "Email spam yang lebih lama dari jangka waktu ini akan dihapus secara permanen.",
-  spam_delete_hint: "Email spam yang lebih lama dari jangka waktu ini akan dihapus secara permanen",
+  auto_delete_trash_description:
+    "Pesan dihapus secara permanen setelah jangka waktu ini sejak dipindahkan ke Sampah.",
+  auto_delete_spam_description:
+    "Email spam yang lebih lama dari jangka waktu ini akan dihapus secara permanen.",
+  spam_delete_hint:
+    "Email spam yang lebih lama dari jangka waktu ini akan dihapus secara permanen",
   save_changes: "Simpan perubahan",
   spam_low: "Rendah",
   spam_low_description: "Hanya spam yang jelas terdeteksi dan disaring",
   spam_medium: "Sedang",
   spam_medium_description: "Penyaringan seimbang",
   spam_high: "Tinggi",
-  spam_high_description: "Penyaringan agresif, tetapi beberapa email asli mungkin ikut tersaring",
+  spam_high_description:
+    "Penyaringan agresif, tetapi beberapa email asli mungkin ikut tersaring",
   retention_7_days: "7 hari",
   retention_14_days: "14 hari",
   retention_30_days: "30 hari",
@@ -3895,23 +4961,31 @@ const settings_id_additional = {
   import_emails_title: "Impor email",
   import_add_another: "Tambahkan akun lain",
   import_choose_source: "Pilih sumber",
-  import_emails_description: "Pindahkan email Anda dari Gmail, Outlook, atau layanan email lainnya. File yang Anda unggah dienkripsi di perangkat, dan email dari akun yang terhubung dienkripsi oleh server Aster sebelum disimpan.",
+  import_emails_description:
+    "Pindahkan email Anda dari Gmail, Outlook, atau layanan email lainnya. File yang Anda unggah dienkripsi di perangkat, dan email dari akun yang terhubung dienkripsi oleh server Aster sebelum disimpan.",
   import_emails_button: "Impor email",
   import_how_it_works: "Cara kerjanya",
   regroup_conversations_title: "Percakapan",
   regroup_conversations_label: "Kelompokkan ulang percakapan yang diimpor",
-  regroup_conversations_description: "Jika balasan dari email yang diimpor muncul sebagai pesan terpisah, Aster memeriksa email Anda lagi dan mengelompokkan setiap balasan ke dalam percakapannya.",
+  regroup_conversations_description:
+    "Jika balasan dari email yang diimpor muncul sebagai pesan terpisah, Aster memeriksa email Anda lagi dan mengelompokkan setiap balasan ke dalam percakapannya.",
   regroup_conversations_button: "Kelompokkan ulang",
   regroup_conversations_done: "Percakapan Anda sudah diperbarui.",
-  regroup_conversations_failed: "Percakapan tidak dapat dikelompokkan ulang. Coba lagi sebentar lagi.",
+  regroup_conversations_failed:
+    "Percakapan tidak dapat dikelompokkan ulang. Coba lagi sebentar lagi.",
   import_oauth_title: "Hubungkan akun",
-  import_oauth_description: "Hubungkan akun untuk mengimpor semua emailnya, termasuk email yang diarsipkan, terkirim, dan label. Gmail terhubung dengan kata sandi aplikasi, sedangkan Outlook terhubung saat Anda masuk ke akun. Kotak surat besar dapat memerlukan beberapa hari untuk selesai diimpor.",
+  import_oauth_description:
+    "Hubungkan akun untuk mengimpor semua emailnya, termasuk email yang diarsipkan, terkirim, dan label. Gmail terhubung dengan kata sandi aplikasi, sedangkan Outlook terhubung saat Anda masuk ke akun. Kotak surat besar dapat memerlukan beberapa hari untuk selesai diimpor.",
   import_labels_title: "Pesan dengan beberapa label",
-  import_labels_description: "Jika akun lain menggunakan label, satu pesan dapat memiliki beberapa label. Aster menempatkan setiap pesan dalam satu folder dan menambahkan label Aster untuk setiap labelnya, sehingga Anda dapat menemukannya melalui semua label yang dimilikinya.",
+  import_labels_description:
+    "Jika akun lain menggunakan label, satu pesan dapat memiliki beberapa label. Aster menempatkan setiap pesan dalam satu folder dan menambahkan label Aster untuk setiap labelnya, sehingga Anda dapat menemukannya melalui semua label yang dimilikinya.",
   import_manual_title: "Impor manual",
-  import_manual_step_1: "Ekspor email dari penyedia saat ini sebagai file MBOX, EML, atau PST",
-  import_manual_step_2: "Untuk Gmail, gunakan Google Takeout. Untuk Outlook, ekspor sebagai PST atau MBOX",
-  import_manual_step_3: "Pilih penyedia di atas dan klik \"Manual\" untuk mengunggah file",
+  import_manual_step_1:
+    "Ekspor email dari penyedia saat ini sebagai file MBOX, EML, atau PST",
+  import_manual_step_2:
+    "Untuk Gmail, gunakan Google Takeout. Untuk Outlook, ekspor sebagai PST atau MBOX",
+  import_manual_step_3:
+    'Pilih penyedia di atas dan klik "Manual" untuk mengunggah file',
   import_manual_step_4: "Email Anda dienkripsi di perangkat sebelum disimpan",
   import_oauth_button: "OAuth",
   import_manual_button: "Manual",
@@ -3932,60 +5006,87 @@ const settings_id_additional = {
   sync_result_imported_one: "{{ count }} email baru diimpor",
   sync_result_up_to_date: "Sudah diperbarui. Tidak ada email baru.",
   sync_stopped: "Sinkronisasi dihentikan",
-  purging_progress: "Menghapus email yang diimpor… {{ current }} dari {{ total }}",
+  purging_progress:
+    "Menghapus email yang diimpor… {{ current }} dari {{ total }}",
   purging_simple: "Menghapus email yang diimpor…",
   connected_accounts_sync_now: "Sinkronkan sekarang",
   connected_accounts_disconnect: "Putuskan hubungan",
   disconnect_title: "Putuskan hubungan akun",
-  disconnect_confirm: "Putuskan hubungan akun ini? Email yang disinkronkan dari akun ini tetap ada di kotak masuk kecuali Anda memilih untuk menghapusnya.",
+  disconnect_confirm:
+    "Putuskan hubungan akun ini? Email yang disinkronkan dari akun ini tetap ada di kotak masuk kecuali Anda memilih untuk menghapusnya.",
   disconnect_button: "Putuskan hubungan",
   disconnect_delete_messages_label: "Hapus juga pesan yang diimpor",
-  disconnect_delete_messages_label_count: "Hapus juga {{ count }} email yang diimpor dari akun ini",
-  disconnect_delete_messages_label_count_one: "Hapus juga {{ count }} email yang diimpor dari akun ini",
+  disconnect_delete_messages_label_count:
+    "Hapus juga {{ count }} email yang diimpor dari akun ini",
+  disconnect_delete_messages_label_count_one:
+    "Hapus juga {{ count }} email yang diimpor dari akun ini",
   disconnect_success: "Akun diputuskan",
   disconnect_deleted_success: "Akun diputuskan, {{ count }} email dihapus",
   disconnect_deleted_success_one: "Akun diputuskan, {{ count }} email dihapus",
   stop_sync_title: "Hentikan sinkronisasi?",
-  stop_sync_description: "Hentikan sinkronisasi? Email yang sudah diimpor tetap ada di kotak surat Anda.",
-  connected_accounts_error: "Akun tertaut ini mengalami masalah saat disinkronkan. Aster Mail akan mencoba lagi secara otomatis.",
-  connected_accounts_app_password_needed: "Gagal masuk. Akun ini memerlukan kata sandi aplikasi, bukan kata sandi biasa Anda.",
-  connected_accounts_password_reauth_needed: "Gagal masuk. Edit akun untuk memperbarui kata sandi.",
-  connected_accounts_reauth_needed: "Untuk melanjutkan sinkronisasi, klik Hubungkan kembali dan masuk lagi.",
+  stop_sync_description:
+    "Hentikan sinkronisasi? Email yang sudah diimpor tetap ada di kotak surat Anda.",
+  connected_accounts_error:
+    "Akun tertaut ini mengalami masalah saat disinkronkan. Aster Mail akan mencoba lagi secara otomatis.",
+  connected_accounts_app_password_needed:
+    "Gagal masuk. Akun ini memerlukan kata sandi aplikasi, bukan kata sandi biasa Anda.",
+  connected_accounts_password_reauth_needed:
+    "Gagal masuk. Edit akun untuk memperbarui kata sandi.",
+  connected_accounts_reauth_needed:
+    "Untuk melanjutkan sinkronisasi, klik Hubungkan kembali dan masuk lagi.",
   connected_accounts_reconnect: "Hubungkan kembali",
   connected_accounts_enabled: "Aktif",
   connected_accounts_disabled: "Nonaktif",
   oauth_import_success: "Akun {{ provider }} terhubung",
-  oauth_import_error: "Akun Anda tidak dapat dihubungkan: {{reason}}. Coba lagi atau pilih penyedia lain.",
+  oauth_import_error:
+    "Akun Anda tidak dapat dihubungkan: {{reason}}. Coba lagi atau pilih penyedia lain.",
   connect_modal_title: "Hubungkan {{ provider }} ke Aster",
-  connect_modal_description: "Masuk ke {{ provider }} untuk mengimpor email Anda ke Aster. Server Aster mengunduh pesan Anda dari {{ provider }} dan mengenkripsinya sebelum disimpan.",
-  connect_modal_privacy_note: "Aster hanya meminta akses email yang diperlukan untuk mengimpor kotak masuk Anda, dan tidak pernah memindai atau menjual pesan Anda.",
+  connect_modal_description:
+    "Masuk ke {{ provider }} untuk mengimpor email Anda ke Aster. Server Aster mengunduh pesan Anda dari {{ provider }} dan mengenkripsinya sebelum disimpan.",
+  connect_modal_privacy_note:
+    "Aster hanya meminta akses email yang diperlukan untuk mengimpor kotak masuk Anda, dan tidak pernah memindai atau menjual pesan Anda.",
   connect_provider_name_google: "Gmail",
   connect_provider_name_microsoft: "Outlook",
   connect_provider_name_yahoo: "Yahoo",
   connect_sign_in_google: "Masuk dengan Google",
   connect_sign_in_microsoft: "Masuk dengan Microsoft",
   connect_sign_in_yahoo: "Masuk dengan Yahoo",
-  oauth_reason_provider_denied: "Penyedia lain tidak menerima koneksi ini. Coba hubungkan lagi atau periksa akun Anda di penyedia tersebut.",
-  oauth_reason_missing_code: "Proses masuk tidak selesai di sisi penyedia. Coba lagi.",
-  oauth_reason_missing_state: "Permintaan koneksi tidak dapat diverifikasi. Mulai ulang lalu coba lagi.",
-  oauth_reason_internal_error: "Terjadi masalah di server. Coba lagi sebentar lagi.",
-  oauth_reason_invalid_state: "Sesi koneksi ini tidak lagi valid. Mulai ulang untuk menghubungkan kembali.",
-  oauth_reason_expired_state: "Tautan koneksi sudah kedaluwarsa. Mulai ulang untuk menghubungkan kembali.",
-  oauth_reason_invalid_provider: "Penyedia ini tidak dikenali. Pilih penyedia yang didukung dari daftar.",
-  oauth_reason_provider_not_configured: "Penyedia ini belum disiapkan di Aster. Untuk bantuan, hubungi hello@astermail.org.",
-  oauth_reason_token_exchange_failed: "Koneksi tidak selesai. Coba lagi. Akun Anda yang lain tidak berubah.",
-  oauth_reason_encryption_error: "Koneksi tidak dapat diamankan. Coba lagi. Jika masalah berlanjut, hubungi hello@astermail.org.",
-  oauth_reason_account_creation_failed: "Penyiapan akun tertaut Anda tidak dapat diselesaikan. Coba lagi.",
-  oauth_reason_email_not_found: "Alamat email Anda tidak dapat diambil dari penyedia. Coba lagi. Jika tetap gagal, gunakan opsi IMAP manual.",
+  oauth_reason_provider_denied:
+    "Penyedia lain tidak menerima koneksi ini. Coba hubungkan lagi atau periksa akun Anda di penyedia tersebut.",
+  oauth_reason_missing_code:
+    "Proses masuk tidak selesai di sisi penyedia. Coba lagi.",
+  oauth_reason_missing_state:
+    "Permintaan koneksi tidak dapat diverifikasi. Mulai ulang lalu coba lagi.",
+  oauth_reason_internal_error:
+    "Terjadi masalah di server. Coba lagi sebentar lagi.",
+  oauth_reason_invalid_state:
+    "Sesi koneksi ini tidak lagi valid. Mulai ulang untuk menghubungkan kembali.",
+  oauth_reason_expired_state:
+    "Tautan koneksi sudah kedaluwarsa. Mulai ulang untuk menghubungkan kembali.",
+  oauth_reason_invalid_provider:
+    "Penyedia ini tidak dikenali. Pilih penyedia yang didukung dari daftar.",
+  oauth_reason_provider_not_configured:
+    "Penyedia ini belum disiapkan di Aster. Untuk bantuan, hubungi hello@astermail.org.",
+  oauth_reason_token_exchange_failed:
+    "Koneksi tidak selesai. Coba lagi. Akun Anda yang lain tidak berubah.",
+  oauth_reason_encryption_error:
+    "Koneksi tidak dapat diamankan. Coba lagi. Jika masalah berlanjut, hubungi hello@astermail.org.",
+  oauth_reason_account_creation_failed:
+    "Penyiapan akun tertaut Anda tidak dapat diselesaikan. Coba lagi.",
+  oauth_reason_email_not_found:
+    "Alamat email Anda tidak dapat diambil dari penyedia. Coba lagi. Jika tetap gagal, gunakan opsi IMAP manual.",
   oauth_reason_session_expired: "Sesi masuk sudah berakhir. Coba lagi.",
-  oauth_reason_wrong_account: "Koneksi dimulai dari akun Aster Mail yang berbeda. Masuk dengan akun tersebut lalu coba lagi.",
+  oauth_reason_wrong_account:
+    "Koneksi dimulai dari akun Aster Mail yang berbeda. Masuk dengan akun tersebut lalu coba lagi.",
   oauth_reason_unknown: "Terjadi kesalahan. Coba lagi.",
   oauth_import_loading: "Menghubungkan ke {{ provider }}...",
   oauth_setting_up_folders: "Menyiapkan folder...",
   oauth_folders_ready: "Folder disinkronkan",
   oauth_folders_error: "Penyiapan folder tidak dapat diselesaikan. Coba lagi.",
-  oauth_folders_partial: "{{count}} folder tidak selesai disiapkan, sedangkan folder lainnya siap digunakan.",
-  oauth_folders_partial_one: "{{count}} folder tidak selesai disiapkan, sedangkan folder lainnya siap digunakan.",
+  oauth_folders_partial:
+    "{{count}} folder tidak selesai disiapkan, sedangkan folder lainnya siap digunakan.",
+  oauth_folders_partial_one:
+    "{{count}} folder tidak selesai disiapkan, sedangkan folder lainnya siap digunakan.",
   import_stage_setting_up_folders: "Menyiapkan folder",
   import_stage_importing_emails: "Mengimpor email",
   import_stage_cancel: "Batalkan",
@@ -3996,23 +5097,28 @@ const settings_id_additional = {
   status_failed: "Gagal",
   status_cancelled: "Dibatalkan",
   status_interrupted: "Terputus",
-  import_interrupted_hint: "Untuk menambahkan sisanya, impor file yang sama lagi. Aster Mail melewati pesan yang sudah ada di kotak surat Anda.",
-  import_interrupted_error: "Impor ini berhenti sebelum selesai. Untuk menambahkan sisanya, impor file yang sama lagi. Aster Mail melewati pesan yang sudah ada di kotak surat Anda.",
+  import_interrupted_hint:
+    "Untuk menambahkan sisanya, impor file yang sama lagi. Aster Mail melewati pesan yang sudah ada di kotak surat Anda.",
+  import_interrupted_error:
+    "Impor ini berhenti sebelum selesai. Untuk menambahkan sisanya, impor file yang sama lagi. Aster Mail melewati pesan yang sudah ada di kotak surat Anda.",
   just_now: "Baru saja",
   source_import: "Impor {{source}}",
   imported_skipped: "{{imported}} diimpor{{skipped}}",
   export_import_settings_title: "Ekspor dan impor pengaturan",
-  export_import_settings_description: "Cadangkan pengaturan Anda atau pindahkan ke akun lain",
+  export_import_settings_description:
+    "Cadangkan pengaturan Anda atau pindahkan ke akun lain",
   export_settings: "Ekspor pengaturan",
   import_settings_button: "Impor pengaturan",
-  invalid_settings_format: "File ini tidak sesuai dengan format pengaturan yang diharapkan. Coba ekspor lain. Pengaturan Anda saat ini tidak berubah.",
+  invalid_settings_format:
+    "File ini tidak sesuai dengan format pengaturan yang diharapkan. Coba ekspor lain. Pengaturan Anda saat ini tidak berubah.",
   settings_imported: "Pengaturan diimpor",
   rule_name_optional: "Nama aturan (opsional)",
   rule_name_placeholder: "mis., Email kantor, Cadangan buletin...",
   conditions: "Kondisi",
   value_placeholder: "Nilai...",
   add_condition: "Tambahkan kondisi",
-  and_logic_hint: "Beberapa kondisi menggunakan logika DAN, jadi semuanya harus cocok",
+  and_logic_hint:
+    "Beberapa kondisi menggunakan logika DAN, jadi semuanya harus cocok",
   forward_to: "Teruskan ke",
   email_address_input_placeholder: "Masukkan alamat email...",
   add_another_address: "Tambahkan alamat lain",
@@ -4038,12 +5144,14 @@ const settings_id_additional = {
   server_capabilities: "Kemampuan server",
   tls_information: "Informasi TLS",
   run_health_check: "Jalankan pemeriksaan kesehatan",
-  connection_failed: "Tidak dapat terhubung. Periksa pengaturan Anda lalu coba lagi.",
-  removed_forwarding_rule: "Aturan penerusan \"{{ name }}\" dihapus",
+  connection_failed:
+    "Tidak dapat terhubung. Periksa pengaturan Anda lalu coba lagi.",
+  removed_forwarding_rule: 'Aturan penerusan "{{ name }}" dihapus',
   removed_forwarding_rules_count: "{{ count }} aturan penerusan dihapus",
   removed_forwarding_rules_count_one: "{{ count }} aturan penerusan dihapus",
   customize_toolbar: "Sesuaikan bilah alat",
-  customize_toolbar_description: "Pilih tindakan yang ditampilkan di bilah alat bawah.",
+  customize_toolbar_description:
+    "Pilih tindakan yang ditampilkan di bilah alat bawah.",
   toolbar_dots_hint: "Menu tiga titik selalu menampilkan semua opsi.",
   toolbar_section_quick_actions: "Tindakan cepat",
   toolbar_section_organize: "Pengaturan",
@@ -4054,99 +5162,142 @@ const settings_id_additional = {
   swipe_right: "Geser ke kanan",
   swipe_none: "Tidak ada",
   swipe_toggle_read: "Tandai telah dibaca atau belum dibaca",
-  swipe_actions_description: "Pilih tindakan saat Anda menggeser email ke kiri atau kanan.",
-  feature_locked: "Fitur ini termasuk dalam paket {{plan}}. Tingkatkan paket untuk mengaktifkannya.",
+  swipe_actions_description:
+    "Pilih tindakan saat Anda menggeser email ke kiri atau kanan.",
+  feature_locked:
+    "Fitur ini termasuk dalam paket {{plan}}. Tingkatkan paket untuk mengaktifkannya.",
   available_on_plan: "Tersedia pada paket {{plan}} ke atas",
-  vacation_reply_locked: "Balasan saat liburan memungkinkan Anda mengirim balasan otomatis saat sedang tidak berada di tempat.",
-  catch_all_locked: "Catch-all menerima email yang dikirim ke alamat apa pun pada domain Anda.",
+  vacation_reply_locked:
+    "Balasan saat liburan memungkinkan Anda mengirim balasan otomatis saat sedang tidak berada di tempat.",
+  catch_all_locked:
+    "Catch-all menerima email yang dikirim ke alamat apa pun pada domain Anda.",
   auto_forward_locked: "Teruskan email masuk secara otomatis ke alamat lain.",
-  subscription_manager_locked: "Kelola langganan buletin dan berhenti berlangganan secara massal.",
+  subscription_manager_locked:
+    "Kelola langganan buletin dan berhenti berlangganan secara massal.",
   quiet_hours_locked: "Bisukan notifikasi selama jam yang Anda tentukan.",
   carddav_locked: "Impor kontak dari layanan yang kompatibel dengan CardDAV.",
   contact_merge_locked: "Gabungkan kontak duplikat.",
   encrypted_export_locked: "Ekspor data Anda dengan enkripsi ujung ke ujung.",
   folder_lock_locked: "Lindungi folder sensitif dengan kata sandi tambahan.",
-  key_rotation_locked: "Atur interval khusus untuk rotasi kunci enkripsi otomatis.",
-  receipt_tracking_locked: "Ekstrak detail pembelian secara otomatis dari email tanda terima.",
+  key_rotation_locked:
+    "Atur interval khusus untuk rotasi kunci enkripsi otomatis.",
+  receipt_tracking_locked:
+    "Ekstrak detail pembelian secara otomatis dari email tanda terima.",
   mail_section: "Email",
   about: "Tentang",
-  scan_qr_code_description: "Pindai kode QR dengan aplikasi autentikator pilihan Anda.",
-  cant_scan_enter_manually: "Tidak dapat memindai? Masukkan kode ini secara manual:",
-  save_backup_codes_description: "Simpan kode cadangan ini di tempat yang aman. Anda dapat menggunakannya untuk mengakses akun jika kehilangan perangkat autentikator.",
-  two_factor_other_devices_signed_out: "Aster telah mengeluarkan Anda dari perangkat lain. Untuk menggunakannya kembali, masuk lalu masukkan kode dari aplikasi autentikator Anda.",
+  scan_qr_code_description:
+    "Pindai kode QR dengan aplikasi autentikator pilihan Anda.",
+  cant_scan_enter_manually:
+    "Tidak dapat memindai? Masukkan kode ini secara manual:",
+  save_backup_codes_description:
+    "Simpan kode cadangan ini di tempat yang aman. Anda dapat menggunakannya untuk mengakses akun jika kehilangan perangkat autentikator.",
+  two_factor_other_devices_signed_out:
+    "Aster telah mengeluarkan Anda dari perangkat lain. Untuk menggunakannya kembali, masuk lalu masukkan kode dari aplikasi autentikator Anda.",
   copy_all_codes: "Salin semua kode",
   backup_codes: "Kode cadangan",
   regenerate_backup_codes: "Buat ulang kode cadangan",
-  regenerate_backup_codes_description: "Ganti kode yang tersisa dengan 10 kode cadangan baru yang masing-masing hanya dapat digunakan sekali.",
+  regenerate_backup_codes_description:
+    "Ganti kode yang tersisa dengan 10 kode cadangan baru yang masing-masing hanya dapat digunakan sekali.",
   backup_codes_regenerated: "Kode cadangan baru berhasil dibuat",
   authenticator_or_backup_code: "Kode autentikator atau kode cadangan",
-  disable_2fa_code_hint: "Masukkan kode autentikator 6 digit, atau salah satu kode cadangan jika Anda tidak lagi memiliki perangkat autentikator.",
+  disable_2fa_code_hint:
+    "Masukkan kode autentikator 6 digit, atau salah satu kode cadangan jika Anda tidak lagi memiliki perangkat autentikator.",
   rotate_encryption_keys: "Rotasi kunci enkripsi",
   key_rotation_required: "Rotasi kunci diperlukan",
   forward_secrecy_protection: "Perlindungan kerahasiaan ke depan",
   keys_rotated_successfully: "Kunci berhasil dirotasi",
   encryption_keys_updated: "Kunci enkripsi Anda telah diperbarui.",
   current_key_age: "Usia kunci saat ini",
-  rotate_keys_description_manual: "Masukkan kata sandi untuk merotasi kunci enkripsi Anda.",
-  rotate_keys_description_required: "Kunci enkripsi Anda perlu dirotasi. Masukkan kata sandi untuk membuat kunci baru.",
+  rotate_keys_description_manual:
+    "Masukkan kata sandi untuk merotasi kunci enkripsi Anda.",
+  rotate_keys_description_required:
+    "Kunci enkripsi Anda perlu dirotasi. Masukkan kata sandi untuk membuat kunci baru.",
   rotating: "Merotasi...",
   rotate_keys: "Rotasi kunci",
-  key_rotation_prune_warning: "Rotasi sekarang akan menghapus {{count}} kunci Anda yang paling lama. Setelah itu, Anda tidak dapat membuka email yang hanya dienkripsi untuk kunci tersebut, dan tindakan ini tidak dapat dibatalkan.",
-  key_rotation_prune_warning_one: "Rotasi sekarang akan menghapus kunci Anda yang paling lama. Setelah itu, Anda tidak dapat membuka email yang hanya dienkripsi untuk kunci tersebut, dan tindakan ini tidak dapat dibatalkan.",
-  key_rotation_history_kept: "Akun Anda tetap menyimpan kunci sebelumnya, sehingga email yang sudah ada tetap dapat dibaca.",
+  key_rotation_prune_warning:
+    "Rotasi sekarang akan menghapus {{count}} kunci Anda yang paling lama. Setelah itu, Anda tidak dapat membuka email yang hanya dienkripsi untuk kunci tersebut, dan tindakan ini tidak dapat dibatalkan.",
+  key_rotation_prune_warning_one:
+    "Rotasi sekarang akan menghapus kunci Anda yang paling lama. Setelah itu, Anda tidak dapat membuka email yang hanya dienkripsi untuk kunci tersebut, dan tindakan ini tidak dapat dibatalkan.",
+  key_rotation_history_kept:
+    "Akun Anda tetap menyimpan kunci sebelumnya, sehingga email yang sudah ada tetap dapat dibaca.",
   bulk_unsubscribe: "Berhenti berlangganan secara massal",
   senders_unsubscribed: "{{ count }} pengirim dihentikan langganannya",
   senders_unsubscribed_one: "{{ count }} pengirim dihentikan langganannya",
-  opened_in_browser: "{{ count }} diarsipkan; konfirmasi manual mungkin diperlukan",
-  could_not_unsubscribe: "{{ count }} pengirim tidak dapat dihentikan langganannya",
+  opened_in_browser:
+    "{{ count }} diarsipkan; konfirmasi manual mungkin diperlukan",
+  could_not_unsubscribe:
+    "{{ count }} pengirim tidak dapat dihentikan langganannya",
   some_messages_not_archived: "Beberapa pesan tidak diarsipkan",
   unsubscribing: "Menghentikan langganan...",
   scanning: "Memindai...",
   all_clear: "Tidak ada masalah",
   no_subscriptions_found: "Tidak ada langganan yang ditemukan",
   instructions_for_provider: "Petunjuk untuk {{ provider }}",
-  record_not_detected: "Catatan DNS ini belum ditemukan. Perubahan dapat memerlukan beberapa menit untuk tersebar, jadi periksa kembali sebentar lagi.",
-  error_tip_txt: "Catatan TXT harus menggunakan nilai persis seperti yang ditampilkan di atas. Perubahan DNS dapat memerlukan beberapa menit untuk tersebar.",
-  error_tip_mx: "Catatan MX harus menggunakan prioritas 10 dan mengarah ke server email yang ditampilkan di atas.",
-  error_tip_spf: "Jika sudah ada catatan SPF, gabungkan dengan catatan di atas. Dua catatan SPF akan saling membatalkan.",
-  error_tip_dkim: "Catatan penandatanganan ini panjang. Pastikan Anda menyalin seluruh nilainya tanpa terpotong.",
-  error_tip_dmarc: "Beberapa penyedia DNS menambahkan domain Anda secara otomatis. Masukkan _dmarc sebagai host, bukan _dmarc.domainanda.com.",
+  record_not_detected:
+    "Catatan DNS ini belum ditemukan. Perubahan dapat memerlukan beberapa menit untuk tersebar, jadi periksa kembali sebentar lagi.",
+  error_tip_txt:
+    "Catatan TXT harus menggunakan nilai persis seperti yang ditampilkan di atas. Perubahan DNS dapat memerlukan beberapa menit untuk tersebar.",
+  error_tip_mx:
+    "Catatan MX harus menggunakan prioritas 10 dan mengarah ke server email yang ditampilkan di atas.",
+  error_tip_spf:
+    "Jika sudah ada catatan SPF, gabungkan dengan catatan di atas. Dua catatan SPF akan saling membatalkan.",
+  error_tip_dkim:
+    "Catatan penandatanganan ini panjang. Pastikan Anda menyalin seluruh nilainya tanpa terpotong.",
+  error_tip_dmarc:
+    "Beberapa penyedia DNS menambahkan domain Anda secara otomatis. Masukkan _dmarc sebagai host, bukan _dmarc.domainanda.com.",
   verify_all_records: "Verifikasi semua catatan",
   need_help_link: "Perlu bantuan?",
   catch_all_enabled_toast: "Catch-all diaktifkan",
   catch_all_disabled: "Catch-all dinonaktifkan",
   rotate_dkim_key: "Rotasi kunci DKIM",
-  rotate_dkim_description: "Buat kunci penandatanganan DKIM baru. Ini akan membuat catatan DNS baru dengan nama host baru yang harus Anda publikasikan di registrar.",
+  rotate_dkim_description:
+    "Buat kunci penandatanganan DKIM baru. Ini akan membuat catatan DNS baru dengan nama host baru yang harus Anda publikasikan di registrar.",
   rotate_label: "Rotasi",
-  rotate_dkim_description_managed: "Buat kunci penandatanganan DKIM baru. Aster Mail akan memperbarui catatan DNS untuk Anda.",
+  rotate_dkim_description_managed:
+    "Buat kunci penandatanganan DKIM baru. Aster Mail akan memperbarui catatan DNS untuk Anda.",
   rotate_dkim_confirm_title: "Rotasi kunci DKIM?",
-  rotate_dkim_confirm_managed: "Aster Mail akan membuat kunci DKIM baru untuk {{domain}} dan memperbarui catatan DNS untuk Anda. Anda tidak perlu mengubah apa pun.",
-  rotate_dkim_confirm_manual: "Aster Mail akan membuat kunci DKIM baru untuk {{domain}} dan langsung menggunakannya untuk menandatangani email Anda. Tambahkan catatan TXT baru di penyedia DNS Anda. Sebelum catatan tersebut dipublikasikan, pemeriksaan DKIM pada email yang Anda kirim dapat gagal.",
-  dkim_rotated_auto_published: "Kunci DKIM dirotasi. Aster Mail telah memperbarui catatan DNS untuk Anda.",
-  dkim_rotated: "Kunci DKIM dirotasi. Tambahkan catatan DNS baru di bawah ini pada registrar Anda.",
+  rotate_dkim_confirm_managed:
+    "Aster Mail akan membuat kunci DKIM baru untuk {{domain}} dan memperbarui catatan DNS untuk Anda. Anda tidak perlu mengubah apa pun.",
+  rotate_dkim_confirm_manual:
+    "Aster Mail akan membuat kunci DKIM baru untuk {{domain}} dan langsung menggunakannya untuk menandatangani email Anda. Tambahkan catatan TXT baru di penyedia DNS Anda. Sebelum catatan tersebut dipublikasikan, pemeriksaan DKIM pada email yang Anda kirim dapat gagal.",
+  dkim_rotated_auto_published:
+    "Kunci DKIM dirotasi. Aster Mail telah memperbarui catatan DNS untuk Anda.",
+  dkim_rotated:
+    "Kunci DKIM dirotasi. Tambahkan catatan DNS baru di bawah ini pada registrar Anda.",
   dkim_rotated_warning_title: "Tambahkan ini sebagai catatan DNS baru",
-  dkim_rotated_warning_body: "Rotasi mengubah selector, sehingga nama host di bawah ini berbeda dari catatan DKIM lama Anda. Buat catatan TXT baru pada host ini. Jangan mengubah catatan lama. Biarkan catatan lama tetap ada sampai verifikasi berhasil, lalu Anda dapat menghapusnya.",
+  dkim_rotated_warning_body:
+    "Rotasi mengubah selector, sehingga nama host di bawah ini berbeda dari catatan DKIM lama Anda. Buat catatan TXT baru pada host ini. Jangan mengubah catatan lama. Biarkan catatan lama tetap ada sampai verifikasi berhasil, lalu Anda dapat menghapusnya.",
   view_dns_records: "Lihat catatan DNS",
-  delete_domain_warning: "Semua alamat pada domain ini akan langsung berhenti menerima email setelah Anda menghapusnya. Tindakan ini tidak dapat dibatalkan.",
-  delete_domain_cooldown: "Setelah menghapus domain ini, Anda tidak dapat menambahkannya kembali selama 30 hari.",
+  delete_domain_warning:
+    "Semua alamat pada domain ini akan langsung berhenti menerima email setelah Anda menghapusnya. Tindakan ini tidak dapat dibatalkan.",
+  delete_domain_cooldown:
+    "Setelah menghapus domain ini, Anda tidak dapat menambahkannya kembali selama 30 hari.",
   provider_cf_login: "Masuk ke dasbor Cloudflare",
   provider_cf_select_domain: "Pilih domain Anda, lalu buka DNS > Records",
-  provider_cf_add_record: "Klik Add Record, pilih TXT, lalu tempel nilai di bawah ini",
+  provider_cf_add_record:
+    "Klik Add Record, pilih TXT, lalu tempel nilai di bawah ini",
   provider_cf_save: "Klik Save",
-  provider_cf_add_mx: "Klik Add Record, pilih MX, atur prioritas, lalu tempel nilai di bawah ini",
-  provider_cf_add_txt_record: "Klik Add Record, pilih TXT, lalu tempel nilai di bawah ini",
+  provider_cf_add_mx:
+    "Klik Add Record, pilih MX, atur prioritas, lalu tempel nilai di bawah ini",
+  provider_cf_add_txt_record:
+    "Klik Add Record, pilih TXT, lalu tempel nilai di bawah ini",
   provider_gd_login: "Masuk ke akun GoDaddy",
   provider_gd_manage_dns: "Buka My Products > domain Anda > DNS > Manage",
-  provider_gd_add_record: "Klik Add, pilih TXT, lalu masukkan nilai di bawah ini",
+  provider_gd_add_record:
+    "Klik Add, pilih TXT, lalu masukkan nilai di bawah ini",
   provider_gd_save: "Klik Save",
-  provider_gd_add_mx: "Klik Add, pilih MX, atur prioritas, lalu masukkan nilai di bawah ini",
+  provider_gd_add_mx:
+    "Klik Add, pilih MX, atur prioritas, lalu masukkan nilai di bawah ini",
   provider_gd_add_txt: "Klik Add, pilih TXT, lalu masukkan nilai di bawah ini",
   provider_nc_login: "Masuk ke akun Namecheap",
   provider_nc_advanced_dns: "Buka Domain List > domain Anda > Advanced DNS",
-  provider_nc_add_record: "Klik Add New Record, pilih TXT, lalu masukkan nilai di bawah ini",
+  provider_nc_add_record:
+    "Klik Add New Record, pilih TXT, lalu masukkan nilai di bawah ini",
   provider_nc_save: "Klik Save All Changes",
-  provider_nc_add_mx: "Klik Add New Record, pilih MX, atur prioritas, lalu masukkan nilai di bawah ini",
-  provider_nc_add_txt: "Klik Add New Record, pilih TXT, lalu masukkan nilai di bawah ini",
+  provider_nc_add_mx:
+    "Klik Add New Record, pilih MX, atur prioritas, lalu masukkan nilai di bawah ini",
+  provider_nc_add_txt:
+    "Klik Add New Record, pilih TXT, lalu masukkan nilai di bawah ini",
   vacation_reply_count_one: "{{count}} balasan terkirim",
   vacation_reply_count_other: "{{count}} balasan terkirim",
   vacation_reply_last: "Terakhir: {{date}}",
@@ -4173,12 +5324,16 @@ const settings_id_additional = {
   dev_signatures_label: "Tanda tangan",
   dev_password_kdf_label: "KDF kata sandi",
   select_color: "Pilih warna {{name}}",
-  failed_create_import_job: "Impor tidak dapat dimulai. Coba lagi. Email Anda yang sudah ada tetap aman.",
+  failed_create_import_job:
+    "Impor tidak dapat dimulai. Coba lagi. Email Anda yang sudah ada tetap aman.",
   ghost_aliases_title: "Alias Ghost",
-  ghost_aliases_info: "Alias Ghost bersifat sementara dan kedaluwarsa secara otomatis, jadi Anda tidak perlu menghapusnya. Gunakan untuk pendaftaran sekali pakai atau di tempat yang tidak memerlukan alamat permanen.",
+  ghost_aliases_info:
+    "Alias Ghost bersifat sementara dan kedaluwarsa secara otomatis, jadi Anda tidak perlu menghapusnya. Gunakan untuk pendaftaran sekali pakai atau di tempat yang tidak memerlukan alamat permanen.",
   ghost_aliases_this_month: "{{ count }} bulan ini",
-  ghost_aliases_description: "Alias sekali pakai yang dibuat melalui Ghost Mode. Alamat asli Anda tetap tersembunyi.",
-  ghost_aliases_empty: "Belum ada alias Ghost. Gunakan Ghost Mode saat menulis email untuk membuatnya.",
+  ghost_aliases_description:
+    "Alias sekali pakai yang dibuat melalui Ghost Mode. Alamat asli Anda tetap tersembunyi.",
+  ghost_aliases_empty:
+    "Belum ada alias Ghost. Gunakan Ghost Mode saat menulis email untuk membuatnya.",
   ghost_aliases_compose_cta: "Tulis email dengan Ghost Mode",
   ghost_alias_active: "Aktif",
   alias_contacts_empty: "Belum ada kontak.",
@@ -4191,65 +5346,95 @@ const settings_id_additional = {
   alias_contact_unblock: "Buka blokir",
   alias_contact_blocked: "Diblokir",
   alias_delivery_log_title: "Log email yang diblokir",
-  alias_delivery_log_info: "Email yang diblokir sebelum mencapai kotak masuk Anda. Entri disimpan selama 30 hari.",
-  alias_delivery_log_empty: "Tidak ada email yang diblokir dalam 30 hari terakhir.",
+  alias_delivery_log_info:
+    "Email yang diblokir sebelum mencapai kotak masuk Anda. Entri disimpan selama 30 hari.",
+  alias_delivery_log_empty:
+    "Tidak ada email yang diblokir dalam 30 hari terakhir.",
   alias_delivery_log_reason_sender_pin: "Diblokir oleh filter pengirim",
   alias_delivery_log_reason_alias_rule: "Dibuang oleh aturan",
   alias_delivery_log_reason_alias_disabled: "Alias dinonaktifkan",
   alias_delivery_log_reason_unknown: "Diblokir",
   alias_delivery_title: "Pengiriman",
   alias_delivery_folder: "Kirim ke",
-  alias_delivery_folder_desc: "Email yang dikirim ke alias ini akan masuk ke folder yang Anda pilih. Secara default, email masuk ke Kotak Masuk.",
-  alias_delivery_folder_info: "Email yang dikirim ke alias ini akan masuk ke folder yang Anda pilih tanpa memerlukan aturan. Jika aturan email cocok dengan pesan tersebut, folder yang ditentukan oleh aturan akan diprioritaskan.",
-  alias_delivery_folder_error: "Pengaturan ini tidak dapat disimpan. Coba lagi.",
+  alias_delivery_folder_desc:
+    "Email yang dikirim ke alias ini akan masuk ke folder yang Anda pilih. Secara default, email masuk ke Kotak Masuk.",
+  alias_delivery_folder_info:
+    "Email yang dikirim ke alias ini akan masuk ke folder yang Anda pilih tanpa memerlukan aturan. Jika aturan email cocok dengan pesan tersebut, folder yang ditentukan oleh aturan akan diprioritaskan.",
+  alias_delivery_folder_error:
+    "Pengaturan ini tidak dapat disimpan. Coba lagi.",
   alias_delivery_folder_missing: "Folder dihapus",
   alias_delivery_label: "Label",
-  alias_delivery_label_desc: "Terapkan label ke setiap pesan yang masuk ke alias ini.",
-  alias_delivery_label_info: "Email yang dikirim ke alias ini akan diberi label secara otomatis tanpa memerlukan aturan. Label diterapkan di mana pun pesan tersebut masuk.",
+  alias_delivery_label_desc:
+    "Terapkan label ke setiap pesan yang masuk ke alias ini.",
+  alias_delivery_label_info:
+    "Email yang dikirim ke alias ini akan diberi label secara otomatis tanpa memerlukan aturan. Label diterapkan di mana pun pesan tersebut masuk.",
   alias_delivery_label_none: "Tanpa label",
   alias_delivery_label_missing: "Label dihapus",
   alias_apply_existing: "Terapkan ke email yang sudah ada",
-  alias_apply_existing_desc: "Atur email yang sudah diterima alias ini ke folder dan label yang Anda pilih.",
+  alias_apply_existing_desc:
+    "Atur email yang sudah diterima alias ini ke folder dan label yang Anda pilih.",
   alias_apply_existing_cancel: "Hentikan",
-  alias_apply_existing_started: "Pengaturan pengiriman sedang diterapkan ke email yang sudah ada. Proses ini berjalan di latar belakang.",
-  alias_apply_existing_failed: "Pengaturan ini tidak dapat diterapkan. Coba lagi.",
-  alias_apply_existing_cancel_failed: "Proses ini tidak dapat dihentikan. Coba lagi.",
+  alias_apply_existing_started:
+    "Pengaturan pengiriman sedang diterapkan ke email yang sudah ada. Proses ini berjalan di latar belakang.",
+  alias_apply_existing_failed:
+    "Pengaturan ini tidak dapat diterapkan. Coba lagi.",
+  alias_apply_existing_cancel_failed:
+    "Proses ini tidak dapat dihentikan. Coba lagi.",
   alias_apply_existing_queued: "Masuk antrean...",
-  alias_apply_existing_progress: "Menerapkan pengaturan pengiriman: {{scanned}} pesan dipindai, {{applied}} pesan diperbarui",
-  alias_apply_existing_progress_total: "Menerapkan pengaturan pengiriman: {{scanned}} dari {{total}} pesan dipindai, {{applied}} pesan diperbarui",
-  alias_apply_existing_done: "Selesai: {{scanned}} pesan dipindai, {{applied}} pesan diperbarui",
-  alias_apply_existing_canceled: "Dihentikan setelah memperbarui {{applied}} pesan",
-  alias_apply_existing_error: "Pengaturan ini tidak dapat diterapkan ke email yang sudah ada. Coba lagi.",
-  alias_apply_existing_unavailable: "Email yang sudah ada di akun Anda tidak dapat dipindahkan ke Spam.",
-  alias_apply_existing_confirm_folder_label: "Email yang sudah diterima alias ini akan dipindahkan ke {{folder}} dan diberi label {{label}}. Email di Sampah dan Spam tetap di tempatnya.",
-  alias_apply_existing_confirm_folder: "Email yang sudah diterima alias ini akan dipindahkan ke {{folder}}. Email di Sampah dan Spam tetap di tempatnya.",
-  alias_apply_existing_confirm_label: "Email yang sudah diterima alias ini akan diberi label {{label}}. Email di Sampah dan Spam tetap di tempatnya.",
+  alias_apply_existing_progress:
+    "Menerapkan pengaturan pengiriman: {{scanned}} pesan dipindai, {{applied}} pesan diperbarui",
+  alias_apply_existing_progress_total:
+    "Menerapkan pengaturan pengiriman: {{scanned}} dari {{total}} pesan dipindai, {{applied}} pesan diperbarui",
+  alias_apply_existing_done:
+    "Selesai: {{scanned}} pesan dipindai, {{applied}} pesan diperbarui",
+  alias_apply_existing_canceled:
+    "Dihentikan setelah memperbarui {{applied}} pesan",
+  alias_apply_existing_error:
+    "Pengaturan ini tidak dapat diterapkan ke email yang sudah ada. Coba lagi.",
+  alias_apply_existing_unavailable:
+    "Email yang sudah ada di akun Anda tidak dapat dipindahkan ke Spam.",
+  alias_apply_existing_confirm_folder_label:
+    "Email yang sudah diterima alias ini akan dipindahkan ke {{folder}} dan diberi label {{label}}. Email di Sampah dan Spam tetap di tempatnya.",
+  alias_apply_existing_confirm_folder:
+    "Email yang sudah diterima alias ini akan dipindahkan ke {{folder}}. Email di Sampah dan Spam tetap di tempatnya.",
+  alias_apply_existing_confirm_label:
+    "Email yang sudah diterima alias ini akan diberi label {{label}}. Email di Sampah dan Spam tetap di tempatnya.",
   alias_delivery_label_error: "Pengaturan ini tidak dapat disimpan. Coba lagi.",
-  alias_delivery_rule_note: "Aturan email \"{{ rule }}\" sudah memindahkan email untuk alias ini ke {{ target }}.",
-  alias_delivery_rule_conflict: "Aturan email \"{{ rule }}\" memindahkan email untuk alias ini ke {{ rule_target }}, bukan ke {{ target }}.",
-  alias_delivery_label_rule_note: "Aturan email \"{{ rule }}\" sudah memberi label {{ target }} pada email untuk alias ini.",
-  alias_delivery_label_rule_conflict: "Aturan email \"{{ rule }}\" memberi label {{ rule_target }} pada email untuk alias ini, bukan {{ target }}.",
+  alias_delivery_rule_note:
+    'Aturan email "{{ rule }}" sudah memindahkan email untuk alias ini ke {{ target }}.',
+  alias_delivery_rule_conflict:
+    'Aturan email "{{ rule }}" memindahkan email untuk alias ini ke {{ rule_target }}, bukan ke {{ target }}.',
+  alias_delivery_label_rule_note:
+    'Aturan email "{{ rule }}" sudah memberi label {{ target }} pada email untuk alias ini.',
+  alias_delivery_label_rule_conflict:
+    'Aturan email "{{ rule }}" memberi label {{ rule_target }} pada email untuk alias ini, bukan {{ target }}.',
   alias_relay_title: "Pengiriman",
   alias_relay_description: "Pilih cara pengiriman email ke alias ini.",
   alias_relay_mode_native: "Internal",
-  alias_relay_mode_native_hint: "Email tetap berada di kotak surat Aster Anda yang terenkripsi.",
+  alias_relay_mode_native_hint:
+    "Email tetap berada di kotak surat Aster Anda yang terenkripsi.",
   alias_relay_mode_relay: "Penerusan",
-  alias_relay_mode_relay_hint: "Teruskan email ke alamat eksternal yang Anda kendalikan.",
-  alias_relay_not_private_warning: "Penerusan ke alamat eksternal tidak bersifat privat ujung ke ujung. Penyedia tujuan dapat membaca email yang diteruskan.",
+  alias_relay_mode_relay_hint:
+    "Teruskan email ke alamat eksternal yang Anda kendalikan.",
+  alias_relay_not_private_warning:
+    "Penerusan ke alamat eksternal tidak bersifat privat ujung ke ujung. Penyedia tujuan dapat membaca email yang diteruskan.",
   alias_relay_destinations_title: "Teruskan ke",
   alias_relay_destination_empty: "Belum ada tujuan.",
   alias_relay_destination_unknown: "Tujuan",
   alias_relay_destination_add: "Tambahkan tujuan",
   alias_relay_destination_added: "Tujuan ditambahkan",
   alias_relay_destination_removed: "Tujuan dihapus",
-  alias_relay_destination_add_failed: "Tujuan ini tidak dapat ditambahkan. Coba lagi.",
+  alias_relay_destination_add_failed:
+    "Tujuan ini tidak dapat ditambahkan. Coba lagi.",
   alias_relay_pgp_key: "Kunci publik PGP (opsional)",
   alias_relay_strip_trackers: "Hapus pelacak",
   alias_relay_keep_copy: "Simpan salinan di kotak surat ini",
   alias_relay_mode_updated: "Mode pengiriman diperbarui",
   alias_directories_title: "Direktori",
-  alias_directories_info: "Pilih kata kunci. Email yang dikirim ke anything.keyword@astermail.org akan otomatis membuat alias baru tanpa membuka aplikasi. Gunakan fitur ini untuk mendaftar ke layanan tanpa harus membuat alamat baru setiap kali.",
-  alias_directories_description: "Email ke anything.<key>@astermail.org otomatis membuat alias untuk Anda.",
+  alias_directories_info:
+    "Pilih kata kunci. Email yang dikirim ke anything.keyword@astermail.org akan otomatis membuat alias baru tanpa membuka aplikasi. Gunakan fitur ini untuk mendaftar ke layanan tanpa harus membuat alamat baru setiap kali.",
+  alias_directories_description:
+    "Email ke anything.<key>@astermail.org otomatis membuat alias untuk Anda.",
   alias_directories_empty: "Belum ada direktori.",
   alias_directory_key_label: "Kunci direktori",
   alias_directory_key_placeholder: "belanja",
@@ -4259,37 +5444,56 @@ const settings_id_additional = {
   alias_directory_not_available: "Direktori ini sudah digunakan.",
   alias_directory_removed: "Direktori dihapus",
   alias_directory_create_failed: "Direktori ini tidak dapat dibuat. Coba lagi.",
-  alias_directory_separator_hint: "Titik, garis miring, tanda plus, atau tanda pagar dapat digunakan sebelum nama direktori.",
+  alias_directory_separator_hint:
+    "Titik, garis miring, tanda plus, atau tanda pagar dapat digunakan sebelum nama direktori.",
   alias_bulk_enabled: "Alias yang dipilih diaktifkan.",
   alias_bulk_disabled: "Alias yang dipilih dinonaktifkan.",
-  alias_bulk_update_partial_failed: "{{count}} dari {{total}} alias tidak diperbarui.",
-  alias_bulk_update_partial_failed_one: "{{count}} dari {{total}} alias tidak diperbarui.",
-  alias_bulk_delete_partial_failed: "{{count}} dari {{total}} alias tidak dihapus. Anda dapat menghapus alias 30 hari setelah membuatnya.",
-  alias_bulk_delete_partial_failed_one: "{{count}} dari {{total}} alias tidak dihapus. Anda dapat menghapus alias 30 hari setelah membuatnya.",
+  alias_bulk_update_partial_failed:
+    "{{count}} dari {{total}} alias tidak diperbarui.",
+  alias_bulk_update_partial_failed_one:
+    "{{count}} dari {{total}} alias tidak diperbarui.",
+  alias_bulk_delete_partial_failed:
+    "{{count}} dari {{total}} alias tidak dihapus. Anda dapat menghapus alias 30 hari setelah membuatnya.",
+  alias_bulk_delete_partial_failed_one:
+    "{{count}} dari {{total}} alias tidak dihapus. Anda dapat menghapus alias 30 hari setelah membuatnya.",
   alias_directory_auto_create: "Buat alias secara otomatis",
-  alias_directory_pattern_hint: "Kirim ke anything.{{ key }}@{{ domain }} untuk membuat alias baru.",
+  alias_directory_pattern_hint:
+    "Kirim ke anything.{{ key }}@{{ domain }} untuk membuat alias baru.",
   alias_directory_color: "Warna",
   alias_directory_updated: "Direktori diperbarui",
-  alias_feature_locked_directories: "Setiap alamat dalam direktori akan menjadi alias saat pertama kali menerima email.",
-  alias_feature_locked_rules: "Tingkatkan paket untuk menggunakan aturan alias.",
-  alias_feature_locked_relay: "Tingkatkan paket untuk menggunakan relay eksternal.",
-  alias_feature_locked_contacts: "Tingkatkan paket untuk menggunakan kontak alias terbalik.",
-  alias_feature_locked_sender_pinning: "Tingkatkan paket untuk menyematkan pengirim.",
-  alias_feature_locked_stats: "Tingkatkan paket untuk melihat aktivitas alias ini.",
-  alias_feature_locked_delivery_log: "Tingkatkan paket untuk melihat email yang diblokir.",
+  alias_feature_locked_directories:
+    "Setiap alamat dalam direktori akan menjadi alias saat pertama kali menerima email.",
+  alias_feature_locked_rules:
+    "Tingkatkan paket untuk menggunakan aturan alias.",
+  alias_feature_locked_relay:
+    "Tingkatkan paket untuk menggunakan relay eksternal.",
+  alias_feature_locked_contacts:
+    "Tingkatkan paket untuk menggunakan kontak alias terbalik.",
+  alias_feature_locked_sender_pinning:
+    "Tingkatkan paket untuk menyematkan pengirim.",
+  alias_feature_locked_stats:
+    "Tingkatkan paket untuk melihat aktivitas alias ini.",
+  alias_feature_locked_delivery_log:
+    "Tingkatkan paket untuk melihat email yang diblokir.",
   alias_paid_badge: "Berbayar",
   export_warning_title: "Sebelum melanjutkan",
-  export_warning_body: "File yang diekspor berisi pesan Anda tanpa enkripsi. Aplikasi apa pun yang dapat membaca file di komputer ini, termasuk layanan sinkronisasi cloud seperti OneDrive, iCloud, dan Dropbox, juga dapat membacanya. Simpan file di lokasi yang tidak disinkronkan.",
+  export_warning_body:
+    "File yang diekspor berisi pesan Anda tanpa enkripsi. Aplikasi apa pun yang dapat membaca file di komputer ini, termasuk layanan sinkronisasi cloud seperti OneDrive, iCloud, dan Dropbox, juga dapat membacanya. Simpan file di lokasi yang tidak disinkronkan.",
   export_warning_confirm: "Saya mengerti, lanjutkan",
   export_step_scope_title: "Data yang akan diekspor",
   export_scope_mail_title: "Email",
-  export_scope_mail_body: "Semua pesan dan lampiran Anda dalam format MBOX atau .eml standar.",
-  export_scope_mail_help: "MBOX menggabungkan semua pesan ke dalam satu file; .EML menyimpan setiap pesan sebagai file tersendiri. Kedua format dapat digunakan dengan sebagian besar aplikasi email desktop.",
+  export_scope_mail_body:
+    "Semua pesan dan lampiran Anda dalam format MBOX atau .eml standar.",
+  export_scope_mail_help:
+    "MBOX menggabungkan semua pesan ke dalam satu file; .EML menyimpan setiap pesan sebagai file tersendiri. Kedua format dapat digunakan dengan sebagian besar aplikasi email desktop.",
   export_scope_contacts_title: "Kontak",
-  export_scope_contacts_body: "Buku alamat diekspor sebagai vCard 4.0 (dapat diimpor ke Apple, Google, Thunderbird, dan lainnya) serta file JSON lengkap.",
-  export_scope_contacts_help: "vCard 4.0 adalah format kontak universal yang dapat langsung diimpor oleh sebagian besar aplikasi. File JSON tambahan menyimpan bidang yang tidak dapat disimpan dalam vCard.",
+  export_scope_contacts_body:
+    "Buku alamat diekspor sebagai vCard 4.0 (dapat diimpor ke Apple, Google, Thunderbird, dan lainnya) serta file JSON lengkap.",
+  export_scope_contacts_help:
+    "vCard 4.0 adalah format kontak universal yang dapat langsung diimpor oleh sebagian besar aplikasi. File JSON tambahan menyimpan bidang yang tidak dapat disimpan dalam vCard.",
   export_scope_settings_title: "Pengaturan dan aturan",
-  export_scope_settings_body: "Alias, tanda tangan, templat, aturan email, pengirim yang diblokir dan diizinkan, folder, serta data akun lainnya.",
+  export_scope_settings_body:
+    "Alias, tanda tangan, templat, aturan email, pengirim yang diblokir dan diizinkan, folder, serta data akun lainnya.",
   export_scope_preset_all: "Seluruh akun",
   export_scope_preset_custom: "Pilihan khusus",
   export_scope_folders_label: "Folder",
@@ -4297,16 +5501,20 @@ const settings_id_additional = {
   export_scope_date_range: "Rentang tanggal",
   export_scope_date_from: "Dari",
   export_scope_date_to: "Sampai",
-  export_scope_empty_warning: "Tidak ada pesan yang cocok dengan pilihan saat ini.",
+  export_scope_empty_warning:
+    "Tidak ada pesan yang cocok dengan pilihan saat ini.",
   export_step_format_title: "Pilih format",
   export_format_mbox_name: "MBOX (satu file)",
-  export_format_mbox_hint: "Satu file kotak surat yang dapat dibuka di Thunderbird, mutt, Apple Mail, dan sebagian besar aplikasi email desktop.",
+  export_format_mbox_hint:
+    "Satu file kotak surat yang dapat dibuka di Thunderbird, mutt, Apple Mail, dan sebagian besar aplikasi email desktop.",
   export_format_eml_name: "File .EML terpisah",
-  export_format_eml_hint: "Satu file .eml untuk setiap pesan di folder yang Anda pilih. Setiap file adalah pesan RFC 5322 yang sesuai standar dengan lampiran disertakan di dalamnya.",
+  export_format_eml_hint:
+    "Satu file .eml untuk setiap pesan di folder yang Anda pilih. Setiap file adalah pesan RFC 5322 yang sesuai standar dengan lampiran disertakan di dalamnya.",
   export_step_destination_title: "Pilih lokasi penyimpanan",
   export_destination_pick_file: "Pilih lokasi file",
   export_destination_pick_folder: "Pilih folder",
-  export_destination_fallback_notice: "Browser Anda tidak dapat menyimpan langsung ke disk, jadi ekspor akan diunduh sebagai satu file setelah selesai.",
+  export_destination_fallback_notice:
+    "Browser Anda tidak dapat menyimpan langsung ke disk, jadi ekspor akan diunduh sebagai satu file setelah selesai.",
   export_destination_chosen: "Menyimpan ke: {{ location }}",
   export_step_progress_title: "Mengekspor",
   export_progress_messages: "{{ processed }} dari {{ total }} pesan",
@@ -4315,40 +5523,56 @@ const settings_id_additional = {
   export_progress_working: "Ekspor sedang diproses.",
   export_progress_eta: "Sisa waktu sekitar {{ duration }}",
   export_cancel: "Batalkan ekspor",
-  export_cancelled_partial_saved: "Ekspor dibatalkan. File sebagian disimpan di {{ location }}.",
+  export_cancelled_partial_saved:
+    "Ekspor dibatalkan. File sebagian disimpan di {{ location }}.",
   export_step_complete_title: "Ekspor selesai",
   export_step_incomplete_title: "Ekspor tidak selesai",
-  export_complete_summary: "Berhasil mengekspor {{ count }} dari {{ total }} pesan.",
-  export_incomplete_summary: "Berhasil mengekspor {{ count }} dari {{ total }} pesan sebelum proses berhenti.",
+  export_complete_summary:
+    "Berhasil mengekspor {{ count }} dari {{ total }} pesan.",
+  export_incomplete_summary:
+    "Berhasil mengekspor {{ count }} dari {{ total }} pesan sebelum proses berhenti.",
   export_progress_messages_unknown_total: "{{ processed }} pesan diekspor",
-  export_complete_summary_unknown_total: "Berhasil mengekspor {{ count }} pesan.",
-  export_incomplete_summary_unknown_total: "Berhasil mengekspor {{ count }} pesan sebelum proses berhenti.",
-  export_incomplete_partial_saved: "File Anda berisi pesan yang berhasil diekspor sejauh ini.",
+  export_complete_summary_unknown_total:
+    "Berhasil mengekspor {{ count }} pesan.",
+  export_incomplete_summary_unknown_total:
+    "Berhasil mengekspor {{ count }} pesan sebelum proses berhenti.",
+  export_incomplete_partial_saved:
+    "File Anda berisi pesan yang berhasil diekspor sejauh ini.",
   export_complete_data_only: "Ekspor Anda siap.",
   export_complete_errors: "{{ count }} pesan tidak dapat diekspor.",
   export_complete_bytes: "Ukuran total: {{ bytes }}",
   export_complete_location: "Disimpan ke: {{ location }}",
-  export_complete_skipped_undecryptable: "{{ count }} pesan tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
-  export_complete_skipped_attachments: "{{ count }} lampiran tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
-  export_complete_errors_in_mbox_hint: "Log kesalahan ditambahkan di akhir file kotak surat.",
-  export_error_write_partial: "Ekspor berhenti sebelum selesai. File Anda berisi pesan yang berhasil diekspor sejauh ini.",
-  export_error_write_fatal: "Tidak dapat menulis ke lokasi yang dipilih, sehingga ekspor dihentikan.",
-  export_error_no_vault: "Vault enkripsi Anda terkunci. Untuk mengekspor, masuk kembali.",
-  export_error_no_messages_match: "Tidak ada pesan yang cocok dengan pilihan Anda.",
+  export_complete_skipped_undecryptable:
+    "{{ count }} pesan tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
+  export_complete_skipped_attachments:
+    "{{ count }} lampiran tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
+  export_complete_errors_in_mbox_hint:
+    "Log kesalahan ditambahkan di akhir file kotak surat.",
+  export_error_write_partial:
+    "Ekspor berhenti sebelum selesai. File Anda berisi pesan yang berhasil diekspor sejauh ini.",
+  export_error_write_fatal:
+    "Tidak dapat menulis ke lokasi yang dipilih, sehingga ekspor dihentikan.",
+  export_error_no_vault:
+    "Vault enkripsi Anda terkunci. Untuk mengekspor, masuk kembali.",
+  export_error_no_messages_match:
+    "Tidak ada pesan yang cocok dengan pilihan Anda.",
   export_rate_limited_paused: "Dijeda sebentar untuk mematuhi batas server.",
   alias_tab_aliases: "Alias",
   alias_tab_directories: "Direktori",
   alias_tab_ghost: "Alias Ghost",
   alias_tab_sending: "Pengiriman",
   sending_blocks_title: "Pengiriman",
-  sending_blocks_description: "Pilih alamat mana yang dapat mengirim email. Jika Anda menonaktifkan pengiriman untuk suatu alamat, alamat tersebut tetap dapat menerima email.",
+  sending_blocks_description:
+    "Pilih alamat mana yang dapat mengirim email. Jika Anda menonaktifkan pengiriman untuk suatu alamat, alamat tersebut tetap dapat menerima email.",
   sending_blocks_search_placeholder: "Cari alamat",
   sending_blocks_empty: "Anda belum memiliki alias atau alamat domain.",
   sending_blocks_sending_allowed: "Pengiriman diizinkan",
   sending_blocks_toggle_label: "Izinkan pengiriman dari {{ email }}",
-  sending_blocks_update_failed: "Pengaturan pengiriman untuk alamat ini tidak dapat diperbarui. Coba lagi.",
+  sending_blocks_update_failed:
+    "Pengaturan pengiriman untuk alamat ini tidak dapat diperbarui. Coba lagi.",
   sending_blocks_primary_label: "Alamat utama",
-  sending_blocks_all_disabled: "Pengiriman dinonaktifkan untuk semua alamat, sehingga Anda tidak dapat mengirim email. Untuk mengirim email, aktifkan pengiriman pada setidaknya satu alamat.",
+  sending_blocks_all_disabled:
+    "Pengiriman dinonaktifkan untuk semua alamat, sehingga Anda tidak dapat mengirim email. Untuk mengirim email, aktifkan pengiriman pada setidaknya satu alamat.",
   alias_tab_preferences: "Preferensi",
   alias_search_placeholder: "Cari alias...",
   alias_filter_all: "Semua",
@@ -4373,25 +5597,32 @@ const settings_id_additional = {
   alias_directory_separator: "Pemisah",
   alias_export_csv: "Ekspor CSV",
   alias_export_title: "Ekspor alias",
-  alias_export_description: "Pilih data yang ingin disertakan. File dibuat di browser Anda dan tidak pernah dikirim ke server kami.",
+  alias_export_description:
+    "Pilih data yang ingin disertakan. File dibuat di browser Anda dan tidak pernah dikirim ke server kami.",
   alias_export_format_csv: "CSV (lembar kerja)",
   alias_activity_empty: "Belum ada aktivitas",
   alias_transfer: "Pindahkan alias",
   alias_transfer_title: "Pindahkan alias",
-  alias_transfer_warning: "Setelah dipindahkan, Anda tidak lagi memiliki akses ke alias ini.",
+  alias_transfer_warning:
+    "Setelah dipindahkan, Anda tidak lagi memiliki akses ke alias ini.",
   alias_transfer_recipient_label: "Email penerima",
   alias_transfer_confirm: "Pindahkan",
   alias_transfer_success: "Alias berhasil dipindahkan.",
   low_network_mode_section_title: "Performa",
   low_network_mode_label: "Mode hemat jaringan",
-  low_network_mode_description: "Menonaktifkan foto profil, favicon, gambar eksternal, dan pramuat email, serta menampilkan semua email sebagai teks biasa. Berguna saat koneksi lambat atau berkuota.",
+  low_network_mode_description:
+    "Menonaktifkan foto profil, favicon, gambar eksternal, dan pramuat email, serta menampilkan semua email sebagai teks biasa. Berguna saat koneksi lambat atau berkuota.",
   low_network_mode_active_banner: "Mode hemat jaringan aktif",
   info_saved_images_title: "Apa itu gambar tersimpan?",
-  info_saved_images_description: "Saat Anda membuka pesan, Aster menyimpan salinan gambarnya dalam keadaan terenkripsi di perangkat ini, sehingga saat pesan dibuka kembali, pengirim tidak dihubungi. Menghapus gambar ini akan mengosongkan ruang di perangkat dan tidak menghapus email apa pun. Gambar akan diunduh lagi saat Anda membuka pesan yang memuatnya.",
+  info_saved_images_description:
+    "Saat Anda membuka pesan, Aster menyimpan salinan gambarnya dalam keadaan terenkripsi di perangkat ini, sehingga saat pesan dibuka kembali, pengirim tidak dihubungi. Menghapus gambar ini akan mengosongkan ruang di perangkat dan tidak menghapus email apa pun. Gambar akan diunduh lagi saat Anda membuka pesan yang memuatnya.",
   info_low_network_mode_title: "Apa fungsi mode hemat jaringan?",
-  info_low_network_mode_description: "Memblokir semua permintaan jaringan yang tidak penting agar Aster tetap dapat digunakan pada koneksi lambat atau berkuota. Menonaktifkan foto profil, logo pengirim, favicon domain, gambar eksternal dalam email, pramuat email, font khusus, pratinjau lampiran, dan suara notifikasi. Semua email ditampilkan sebagai teks biasa, dan setiap utas email dibatasi hingga 4 pesan. Mode hemat jaringan aktif otomatis pada koneksi 2G atau koneksi dengan Save-Data. Anda juga dapat mengaktifkannya dengan menambahkan ?low_bandwidth=1 ke URL.",
-  sign_out_everywhere_success_one: "Anda telah keluar dari {{count}} sesi lain.",
-  sign_out_everywhere_success_other: "Anda telah keluar dari {{count}} sesi lain.",
+  info_low_network_mode_description:
+    "Memblokir semua permintaan jaringan yang tidak penting agar Aster tetap dapat digunakan pada koneksi lambat atau berkuota. Menonaktifkan foto profil, logo pengirim, favicon domain, gambar eksternal dalam email, pramuat email, font khusus, pratinjau lampiran, dan suara notifikasi. Semua email ditampilkan sebagai teks biasa, dan setiap utas email dibatasi hingga 4 pesan. Mode hemat jaringan aktif otomatis pada koneksi 2G atau koneksi dengan Save-Data. Anda juga dapat mengaktifkannya dengan menambahkan ?low_bandwidth=1 ke URL.",
+  sign_out_everywhere_success_one:
+    "Anda telah keluar dari {{count}} sesi lain.",
+  sign_out_everywhere_success_other:
+    "Anda telah keluar dari {{count}} sesi lain.",
   deleted_emails_count_one: "{{count}} email dihapus",
   deleted_emails_count_other: "{{count}} email dihapus",
   external_account_count_one: "{{count}} akun eksternal",
@@ -4408,14 +5639,22 @@ const settings_id_additional = {
   forwarding_rules_count_other: "{{count}} aturan penerusan",
   export_complete_errors_one: "{{count}} pesan tidak dapat diekspor.",
   export_complete_errors_other: "{{count}} pesan tidak dapat diekspor.",
-  export_complete_skipped_undecryptable_one: "{{count}} pesan tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
-  export_complete_skipped_undecryptable_other: "{{count}} pesan tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
-  export_complete_skipped_attachments_one: "{{count}} lampiran tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
-  export_complete_skipped_attachments_other: "{{count}} lampiran tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
-  fam_consent_body_one: "Perubahan ini memengaruhi data semua anggota keluarga. Aster mengirim permintaan persetujuan kepada {{count}} anggota. Perubahan hanya berlaku setelah semua anggota menyetujuinya.",
-  fam_consent_body_other: "Perubahan ini memengaruhi data semua anggota keluarga. Aster mengirim permintaan persetujuan kepada {{count}} anggota. Perubahan hanya berlaku setelah semua anggota menyetujuinya.",
-  purge_confirm_message_one: "Ini akan menghapus secara permanen {{count}} email yang diimpor dari {{email}}. Tindakan ini tidak dapat dibatalkan.",
-  purge_confirm_message_other: "Ini akan menghapus secara permanen semua {{count}} email yang diimpor dari {{email}}. Tindakan ini tidak dapat dibatalkan.",
+  export_complete_skipped_undecryptable_one:
+    "{{count}} pesan tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
+  export_complete_skipped_undecryptable_other:
+    "{{count}} pesan tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
+  export_complete_skipped_attachments_one:
+    "{{count}} lampiran tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
+  export_complete_skipped_attachments_other:
+    "{{count}} lampiran tidak dapat didekripsi dan tidak disertakan dalam arsip ini.",
+  fam_consent_body_one:
+    "Perubahan ini memengaruhi data semua anggota keluarga. Aster mengirim permintaan persetujuan kepada {{count}} anggota. Perubahan hanya berlaku setelah semua anggota menyetujuinya.",
+  fam_consent_body_other:
+    "Perubahan ini memengaruhi data semua anggota keluarga. Aster mengirim permintaan persetujuan kepada {{count}} anggota. Perubahan hanya berlaku setelah semua anggota menyetujuinya.",
+  purge_confirm_message_one:
+    "Ini akan menghapus secara permanen {{count}} email yang diimpor dari {{email}}. Tindakan ini tidak dapat dibatalkan.",
+  purge_confirm_message_other:
+    "Ini akan menghapus secara permanen semua {{count}} email yang diimpor dari {{email}}. Tindakan ini tidak dapat dibatalkan.",
   alias_export_summary_one: "{{count}} entri dalam {{files}}.",
   alias_export_summary_other: "{{count}} entri dalam {{files}}.",
   app_lock_attempts_remaining_one: "{{count}} percobaan tersisa",
@@ -4428,112 +5667,162 @@ const settings_id_additional = {
   fam_org_activity_events_other: "{{count}} aktivitas",
   family_activity_events_one: "{{count}} aktivitas",
   family_activity_events_other: "{{count}} aktivitas",
-  fam_org_2fa_banner_one: "{{count}} anggota belum mengaktifkan autentikasi dua faktor",
-  fam_org_2fa_banner_other: "{{count}} anggota belum mengaktifkan autentikasi dua faktor",
-  family_security_warning_2fa_one: "{{count}} anggota belum mengaktifkan autentikasi dua faktor",
-  family_security_warning_2fa_other: "{{count}} anggota belum mengaktifkan autentikasi dua faktor",
+  fam_org_2fa_banner_one:
+    "{{count}} anggota belum mengaktifkan autentikasi dua faktor",
+  fam_org_2fa_banner_other:
+    "{{count}} anggota belum mengaktifkan autentikasi dua faktor",
+  family_security_warning_2fa_one:
+    "{{count}} anggota belum mengaktifkan autentikasi dua faktor",
+  family_security_warning_2fa_other:
+    "{{count}} anggota belum mengaktifkan autentikasi dua faktor",
   fam_org_sec_session_count_one: "{{count}} sesi aktif",
   fam_org_sec_session_count_other: "{{count}} sesi aktif",
   fam_org_stat_seats_available_one: "{{count}} kursi tersedia",
   fam_org_stat_seats_available_other: "{{count}} kursi tersedia",
-  fam_org_members_count_one: "{{used}} dari {{max}} kursi digunakan · {{count}} kursi tersedia",
-  fam_org_members_count_other: "{{used}} dari {{max}} kursi digunakan · {{count}} kursi tersedia",
+  fam_org_members_count_one:
+    "{{used}} dari {{max}} kursi digunakan · {{count}} kursi tersedia",
+  fam_org_members_count_other:
+    "{{used}} dari {{max}} kursi digunakan · {{count}} kursi tersedia",
   account_enabled_tooltip: "Akun ini sedang disinkronkan.",
   account_pause_tooltip: "Jeda sinkronisasi",
   account_paused_tooltip: "Sinkronisasi untuk akun ini dijeda.",
   account_resume_tooltip: "Lanjutkan sinkronisasi",
-  alias_domain_requires_plan: "Domain alias tambahan tersedia pada paket {{plan}} ke atas.",
+  alias_domain_requires_plan:
+    "Domain alias tambahan tersedia pada paket {{plan}} ke atas.",
   app_password_create_link: "Buat kata sandi aplikasi",
   app_password_required: "Kata sandi aplikasi diperlukan",
   category_info_newsletters: "Buletin dan milis yang Anda langgani.",
-  category_info_transactions: "Pesanan, pembayaran, dan tanda terima dari toko dan layanan.",
+  category_info_transactions:
+    "Pesanan, pembayaran, dan tanda terima dari toko dan layanan.",
   category_newsletters: "Buletin",
   category_transactions: "Pembelian",
   checkout_abandon_confirm: "Batalkan pembayaran",
   checkout_abandon_keep: "Lanjutkan pembayaran",
-  checkout_abandon_message: "Faktur Anda dibatalkan dan tidak ada biaya yang ditagihkan. Anda dapat memulai lagi kapan saja.",
+  checkout_abandon_message:
+    "Faktur Anda dibatalkan dan tidak ada biaya yang ditagihkan. Anda dapat memulai lagi kapan saja.",
   checkout_abandon_title: "Batalkan pembayaran ini?",
   checkout_add_promo: "Tambahkan kode promo",
   checkout_amount_due: "Jumlah yang harus dibayar",
-  checkout_offer_switch_term: "Beralih ke {{term}} untuk mendapatkan diskon {{percent}}%",
-  checkout_offer_switch_crypto: "Bayar dengan kripto untuk mendapatkan diskon {{percent}}%",
-  checkout_offer_switch_card: "Bayar dengan kartu untuk mendapatkan diskon {{percent}}%",
-  checkout_offer_renewal: "{{offer_price}} per bulan selama {{months}} bulan, lalu {{price}} per bulan",
+  checkout_offer_switch_term:
+    "Beralih ke {{term}} untuk mendapatkan diskon {{percent}}%",
+  checkout_offer_switch_crypto:
+    "Bayar dengan kripto untuk mendapatkan diskon {{percent}}%",
+  checkout_offer_switch_card:
+    "Bayar dengan kartu untuk mendapatkan diskon {{percent}}%",
+  checkout_offer_renewal:
+    "{{offer_price}} per bulan selama {{months}} bulan, lalu {{price}} per bulan",
   checkout_card_details: "Detail kartu",
   checkout_full_features_title: "Fitur {{plan}}",
-  checkout_leave_warning: "Pembayaran Anda sedang berlangsung. Jika Anda meninggalkan halaman ini sekarang, pembayaran tidak akan selesai.",
+  checkout_leave_warning:
+    "Pembayaran Anda sedang berlangsung. Jika Anda meninggalkan halaman ini sekarang, pembayaran tidak akan selesai.",
   checkout_pay_amount: "Bayar {{amount}}",
   checkout_review_title: "Tinjau dan bayar",
   checkout_what_you_get: "Yang Anda dapatkan",
-  credits_method_card_note: "Kredit akan ditambahkan setelah pembayaran berhasil.",
-  credits_method_crypto_note: "Bayar sekali dengan kripto. Kredit ditambahkan setelah pembayaran terkonfirmasi di blockchain.",
+  credits_method_card_note:
+    "Kredit akan ditambahkan setelah pembayaran berhasil.",
+  credits_method_crypto_note:
+    "Bayar sekali dengan kripto. Kredit ditambahkan setelah pembayaran terkonfirmasi di blockchain.",
   edit_account_tooltip: "Edit akun",
-  gmail_app_password_notice: "Penyedia ini memerlukan kata sandi aplikasi. Kata sandi akun biasa Anda tidak akan berfungsi.",
+  gmail_app_password_notice:
+    "Penyedia ini memerlukan kata sandi aplikasi. Kata sandi akun biasa Anda tidak akan berfungsi.",
   gmail_sync_continue: "Lanjutkan",
-  gmail_sync_intro: "Aster mengimpor semua email Anda, termasuk email yang diarsipkan, email terkirim, dan label. Untuk menghubungkan akun, buat kata sandi aplikasi lalu tempelkan ke Aster.",
-  gmail_sync_note_unavailable: "Jika Anda tidak melihat menu App passwords, aktifkan verifikasi dua langkah lalu periksa kembali. Kata sandi aplikasi tidak tersedia untuk akun yang hanya menggunakan kunci keamanan, akun dalam Program Perlindungan Lanjutan, atau beberapa akun kerja dan sekolah.",
+  gmail_sync_intro:
+    "Aster mengimpor semua email Anda, termasuk email yang diarsipkan, email terkirim, dan label. Untuk menghubungkan akun, buat kata sandi aplikasi lalu tempelkan ke Aster.",
+  gmail_sync_note_unavailable:
+    "Jika Anda tidak melihat menu App passwords, aktifkan verifikasi dua langkah lalu periksa kembali. Kata sandi aplikasi tidak tersedia untuk akun yang hanya menggunakan kunci keamanan, akun dalam Program Perlindungan Lanjutan, atau beberapa akun kerja dan sekolah.",
   gmail_sync_open_google: "Buka pengaturan akun",
   gmail_sync_setup_button: "Tunjukkan caranya",
-  plan_tip_sub_scanner: "Temukan semua buletin dan layanan yang Anda langgani, lalu berhenti berlangganan dari satu tempat.",
-  plan_tip_vanguard_app_lock: "Wajibkan kode sandi perangkat atau biometrik setiap kali Anda membuka Aster.",
-  plan_tip_vanguard_lockdown_mode: "Blokir konten jarak jauh, tautan eksternal, dan pengirim baru sampai Anda menonaktifkannya.",
-  plan_tip_wkd: "Publikasikan kunci publik di domain Anda sendiri agar siapa pun dapat menemukannya dan mengirim email terenkripsi kepada Anda.",
-  protocol_desc_imap: "Mengambil email dan folder baru. Perubahan tidak disinkronkan kembali.",
+  plan_tip_sub_scanner:
+    "Temukan semua buletin dan layanan yang Anda langgani, lalu berhenti berlangganan dari satu tempat.",
+  plan_tip_vanguard_app_lock:
+    "Wajibkan kode sandi perangkat atau biometrik setiap kali Anda membuka Aster.",
+  plan_tip_vanguard_lockdown_mode:
+    "Blokir konten jarak jauh, tautan eksternal, dan pengirim baru sampai Anda menonaktifkannya.",
+  plan_tip_wkd:
+    "Publikasikan kunci publik di domain Anda sendiri agar siapa pun dapat menemukannya dan mengirim email terenkripsi kepada Anda.",
+  protocol_desc_imap:
+    "Mengambil email dan folder baru. Perubahan tidak disinkronkan kembali.",
   protocol_desc_pop3: "Mengambil email baru hanya dari kotak masuk Anda.",
-  protocol_tooltip_imap: "Aster mengambil email dan folder baru dari akun ini. Perubahan seperti penghapusan tidak disinkronkan ke kedua arah.",
-  protocol_tooltip_jmap: "JMAP adalah protokol sinkronisasi modern yang hanya didukung oleh beberapa penyedia.",
-  protocol_tooltip_pop3: "Aster mengambil email baru hanya dari kotak masuk akun ini. Perubahan seperti penghapusan tidak disinkronkan ke kedua arah.",
+  protocol_tooltip_imap:
+    "Aster mengambil email dan folder baru dari akun ini. Perubahan seperti penghapusan tidak disinkronkan ke kedua arah.",
+  protocol_tooltip_jmap:
+    "JMAP adalah protokol sinkronisasi modern yang hanya didukung oleh beberapa penyedia.",
+  protocol_tooltip_pop3:
+    "Aster mengambil email baru hanya dari kotak masuk akun ini. Perubahan seperti penghapusan tidak disinkronkan ke kedua arah.",
   remove_account_tooltip: "Hapus akun",
   show_side_panel: "Tampilkan panel samping",
-  show_side_panel_description: "Tampilkan kontak dan alat lainnya di panel di samping email.",
+  show_side_panel_description:
+    "Tampilkan kontak dan alat lainnya di panel di samping email.",
   stripe_secure_short: "Dilindungi oleh Stripe",
   sync_now_tooltip: "Sinkronkan sekarang",
-  upgrade_external_accounts_note: "Tingkatkan paket untuk menghubungkan lebih banyak akun eksternal.",
+  upgrade_external_accounts_note:
+    "Tingkatkan paket untuk menghubungkan lebih banyak akun eksternal.",
   usage_external_accounts: "Akun eksternal",
   sidebar_layout: "Tata letak bilah samping",
-  sidebar_layout_description: "Pilih urutan bagian bilah samping dan bagian mana yang ditampilkan.",
+  sidebar_layout_description:
+    "Pilih urutan bagian bilah samping dan bagian mana yang ditampilkan.",
   reset_sidebar_layout: "Atur ulang tata letak",
-  sidebar_mail_section_description: "Kotak Masuk selalu ditampilkan di bilah samping.",
+  sidebar_mail_section_description:
+    "Kotak Masuk selalu ditampilkan di bilah samping.",
   sidebar_mail_items: "Item email",
-  sidebar_mail_items_description: "Pilih kotak surat yang ditampilkan di bagian Email.",
+  sidebar_mail_items_description:
+    "Pilih kotak surat yang ditampilkan di bagian Email.",
   sidebar_show_all_folders: "Tampilkan semua folder",
-  sidebar_show_all_folders_description: "Tampilkan setiap folder di bilah samping, bukan hanya lima folder pertama.",
+  sidebar_show_all_folders_description:
+    "Tampilkan setiap folder di bilah samping, bukan hanya lima folder pertama.",
   sidebar_move_section_up: "Pindahkan {{name}} ke atas",
   sidebar_move_section_down: "Pindahkan {{name}} ke bawah",
   "connection.title": "Koneksi",
   "connection.description": "Pilih cara menghubungkan ke layanan Aster.",
-  "connection.title_info": "Aster menyediakan beberapa jalur koneksi ke servernya. Jalur yang Anda pilih menentukan siapa yang dapat melihat alamat IP Anda dan bagaimana permintaan mencapai server Aster. Pesan Anda tetap dienkripsi ujung ke ujung dengan cara apa pun.",
+  "connection.title_info":
+    "Aster menyediakan beberapa jalur koneksi ke servernya. Jalur yang Anda pilih menentukan siapa yang dapat melihat alamat IP Anda dan bagaimana permintaan mencapai server Aster. Pesan Anda tetap dienkripsi ujung ke ujung dengan cara apa pun.",
   "connection.direct": "Langsung",
-  "connection.direct_description": "Perangkat Anda terhubung langsung ke server Aster. Ini opsi tercepat, tetapi Aster dapat melihat alamat IP Anda.",
+  "connection.direct_description":
+    "Perangkat Anda terhubung langsung ke server Aster. Ini opsi tercepat, tetapi Aster dapat melihat alamat IP Anda.",
   "connection.tor_description": "Rutekan lalu lintas melalui jaringan Tor.",
   "connection.tor_snowflake": "Tor dengan Snowflake",
-  "connection.tor_snowflake_description": "Gunakan bridge Snowflake untuk membantu menghindari sensor.",
+  "connection.tor_snowflake_description":
+    "Gunakan bridge Snowflake untuk membantu menghindari sensor.",
   "connection.cdn_relay": "Relay CDN",
-  "connection.cdn_relay_description": "Permintaan melewati relay yang dijalankan Aster di Cloudflare sebelum mencapai server Aster. Bagi jaringan Anda, lalu lintas ini terlihat seperti lalu lintas CDN biasa, sehingga dapat membantu di jaringan yang memblokir Aster. Aster tetap dapat melihat alamat IP Anda. Untuk menyembunyikannya dari Aster, gunakan Tor.",
-  "connection.tor_warning": "Semua lalu lintas akan dialihkan melalui jaringan Tor. Koneksi mungkin menjadi lebih lambat.",
+  "connection.cdn_relay_description":
+    "Permintaan melewati relay yang dijalankan Aster di Cloudflare sebelum mencapai server Aster. Bagi jaringan Anda, lalu lintas ini terlihat seperti lalu lintas CDN biasa, sehingga dapat membantu di jaringan yang memblokir Aster. Aster tetap dapat melihat alamat IP Anda. Untuk menyembunyikannya dari Aster, gunakan Tor.",
+  "connection.tor_warning":
+    "Semua lalu lintas akan dialihkan melalui jaringan Tor. Koneksi mungkin menjadi lebih lambat.",
   "connection.status_connected": "Terhubung",
   "connection.status_connecting": "Menghubungkan...",
-  "connection.status_error": "Koneksi terputus. Mencoba kembali secara otomatis.",
+  "connection.status_error":
+    "Koneksi terputus. Mencoba kembali secara otomatis.",
   "connection.status_disconnected": "Terputus",
-  "connection.tor_unavailable_fallback": "Tor tidak tersedia di Aster Mail, sehingga koneksi Anda sekarang langsung ke Aster. Untuk menggunakan Tor, buka Aster Mail melalui Tor Browser.",
-  "connection.tor_blocked": "Tor dinonaktifkan, jadi Aster memblokir permintaan ini agar lalu lintas Anda tidak bocor. Aktifkan Tor untuk mengizinkannya.",
-  "connection.tor_blocked_connecting": "Tor masih menghubungkan, jadi Aster memblokir permintaan ini agar lalu lintas Anda tidak bocor. Tunggu hingga Tor terhubung, lalu coba lagi.",
+  "connection.tor_unavailable_fallback":
+    "Tor tidak tersedia di Aster Mail, sehingga koneksi Anda sekarang langsung ke Aster. Untuk menggunakan Tor, buka Aster Mail melalui Tor Browser.",
+  "connection.tor_blocked":
+    "Tor dinonaktifkan, jadi Aster memblokir permintaan ini agar lalu lintas Anda tidak bocor. Aktifkan Tor untuk mengizinkannya.",
+  "connection.tor_blocked_connecting":
+    "Tor masih menghubungkan, jadi Aster memblokir permintaan ini agar lalu lintas Anda tidak bocor. Tunggu hingga Tor terhubung, lalu coba lagi.",
   ghost_alias_expires_in: "Kedaluwarsa dalam {{ days }} hari",
   ghost_alias_extend: "Perpanjang",
   ghost_alias_expire_now: "Akhiri sekarang",
-  ghost_alias_max_extension_toast: "Alias Ghost ini sudah mencapai masa aktif maksimum 90 hari dan tidak dapat diperpanjang lagi.",
+  ghost_alias_max_extension_toast:
+    "Alias Ghost ini sudah mencapai masa aktif maksimum 90 hari dan tidak dapat diperpanjang lagi.",
   ghost_alias_expire_confirm_title: "Akhiri masa aktif alias Ghost ini?",
-  ghost_alias_expire_confirm_message_named: "Anda tidak dapat memulihkan {{address}} setelah masa aktifnya berakhir. Masa tenggangnya berlaku hingga {{date}}.",
-  delete_aliases_confirmation_count: "Hapus {{count}} alias? Tindakan ini tidak dapat dibatalkan.",
-  delete_alias_confirmation_named: "Hapus {{address}}? Tindakan ini tidak dapat dibatalkan.",
-  delete_address_confirmation_named: "Hapus {{address}}? Tindakan ini tidak dapat dibatalkan.",
+  ghost_alias_expire_confirm_message_named:
+    "Anda tidak dapat memulihkan {{address}} setelah masa aktifnya berakhir. Masa tenggangnya berlaku hingga {{date}}.",
+  delete_aliases_confirmation_count:
+    "Hapus {{count}} alias? Tindakan ini tidak dapat dibatalkan.",
+  delete_alias_confirmation_named:
+    "Hapus {{address}}? Tindakan ini tidak dapat dibatalkan.",
+  delete_address_confirmation_named:
+    "Hapus {{address}}? Tindakan ini tidak dapat dibatalkan.",
   alias_directory_delete_title: "Hapus direktori",
-  alias_directory_delete_message: "Hapus direktori {{address}}? Email ke alamat baru dengan pola ini tidak akan masuk lagi. Alias yang sudah dibuat oleh direktori ini tetap berfungsi.",
-  ghost_alias_expire_confirm_message: "Anda tidak dapat memulihkan alias ini setelah masa aktifnya berakhir. Masa tenggangnya berlaku hingga {{date}}.",
+  alias_directory_delete_message:
+    "Hapus direktori {{address}}? Email ke alamat baru dengan pola ini tidak akan masuk lagi. Alias yang sudah dibuat oleh direktori ini tetap berfungsi.",
+  ghost_alias_expire_confirm_message:
+    "Anda tidak dapat memulihkan alias ini setelah masa aktifnya berakhir. Masa tenggangnya berlaku hingga {{date}}.",
   ghost_alias_expired_grace: "Kedaluwarsa (masa tenggang)",
   ghost_alias_grace_until: "Masa tenggang hingga {{ date }}",
   recently_deleted_aliases_title: "Baru dihapus",
-  recently_deleted_aliases_description: "Pulihkan alias yang Anda hapus. Alias yang dihapus disimpan untuk waktu terbatas.",
+  recently_deleted_aliases_description:
+    "Pulihkan alias yang Anda hapus. Alias yang dihapus disimpan untuk waktu terbatas.",
   recently_deleted_aliases_empty: "Tidak ada alias yang baru dihapus",
   alias_deleted_at: "Dihapus {{ date }}",
   restore_alias_action: "Pulihkan",
@@ -4542,24 +5831,31 @@ const settings_id_additional = {
   recently_deleted_empty_trash: "Kosongkan Sampah",
   delete_alias_permanently_action: "Hapus permanen",
   purge_alias_confirm_title: "Hapus alias secara permanen?",
-  purge_alias_confirm_message: "Hapus {{ address }} secara permanen? Tindakan ini tidak dapat dibatalkan. Alamat tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
+  purge_alias_confirm_message:
+    "Hapus {{ address }} secara permanen? Tindakan ini tidak dapat dibatalkan. Alamat tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
   alias_purged: "Alias dihapus secara permanen",
   failed_purge_alias: "Alias ini tidak dapat dihapus. Coba lagi.",
   empty_trash_confirm_title: "Kosongkan daftar Baru Dihapus?",
-  empty_trash_confirm_message: "Hapus secara permanen semua {{ count }} alias dalam daftar Baru Dihapus? Tindakan ini tidak dapat dibatalkan. Alamat-alamat tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
-  empty_trash_confirm_message_one: "Hapus secara permanen {{ count }} alias dalam daftar Baru Dihapus? Tindakan ini tidak dapat dibatalkan. Alamat tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
+  empty_trash_confirm_message:
+    "Hapus secara permanen semua {{ count }} alias dalam daftar Baru Dihapus? Tindakan ini tidak dapat dibatalkan. Alamat-alamat tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
+  empty_trash_confirm_message_one:
+    "Hapus secara permanen {{ count }} alias dalam daftar Baru Dihapus? Tindakan ini tidak dapat dibatalkan. Alamat tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
   trash_emptied: "Daftar Baru Dihapus dikosongkan",
   failed_empty_trash: "Daftar Baru Dihapus tidak dapat dikosongkan. Coba lagi.",
   recently_deleted_directories_title: "Baru dihapus",
-  recently_deleted_directories_description: "Pulihkan direktori yang Anda hapus. Direktori yang dihapus tidak lagi menerima email baru sampai dipulihkan.",
+  recently_deleted_directories_description:
+    "Pulihkan direktori yang Anda hapus. Direktori yang dihapus tidak lagi menerima email baru sampai dipulihkan.",
   directory_restored: "Direktori dipulihkan",
   failed_restore_directory: "Direktori ini tidak dapat dipulihkan. Coba lagi.",
   purge_directory_confirm_title: "Hapus direktori secara permanen?",
-  purge_directory_confirm_message: "Hapus {{ key }}@{{ domain }} secara permanen? Tindakan ini tidak dapat dibatalkan. Direktori tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
+  purge_directory_confirm_message:
+    "Hapus {{ key }}@{{ domain }} secara permanen? Tindakan ini tidak dapat dibatalkan. Direktori tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
   directory_purged: "Direktori dihapus secara permanen",
   failed_purge_directory: "Direktori ini tidak dapat dihapus. Coba lagi.",
-  empty_directory_trash_confirm_message: "Hapus secara permanen semua {{ count }} direktori dalam daftar Baru Dihapus? Tindakan ini tidak dapat dibatalkan. Direktori tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
-  empty_directory_trash_confirm_message_one: "Hapus secara permanen {{ count }} direktori dalam daftar Baru Dihapus? Tindakan ini tidak dapat dibatalkan. Direktori tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
+  empty_directory_trash_confirm_message:
+    "Hapus secara permanen semua {{ count }} direktori dalam daftar Baru Dihapus? Tindakan ini tidak dapat dibatalkan. Direktori tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
+  empty_directory_trash_confirm_message_one:
+    "Hapus secara permanen {{ count }} direktori dalam daftar Baru Dihapus? Tindakan ini tidak dapat dibatalkan. Direktori tersebut tetap dicadangkan untuk akun Anda, sehingga tidak dapat diklaim oleh orang lain.",
   alias_stats_title: "Statistik",
   alias_stats_description: "Jumlah email yang ditangani alias ini.",
   alias_stats_received: "{{ count }} diterima",
@@ -4578,45 +5874,56 @@ const settings_id_additional = {
   alias_details_title: "Detail",
   alias_display_name_label: "Nama tampilan",
   alias_note_label: "Catatan",
-  alias_details_description: "Beri nama alias ini dan catat tempat Anda menggunakannya.",
-  alias_display_name_desc: "Ditampilkan sebagai nama pengirim saat Anda menulis email dari alias ini.",
+  alias_details_description:
+    "Beri nama alias ini dan catat tempat Anda menggunakannya.",
+  alias_display_name_desc:
+    "Ditampilkan sebagai nama pengirim saat Anda menulis email dari alias ini.",
   alias_note_desc: "Pengingat pribadi tentang kegunaan alias ini.",
   alias_websites_desc: "Situs tempat Anda mendaftar menggunakan alias ini.",
   alias_usage_used_of: "{{ used }} dari {{ max }} alias digunakan",
   alias_usage_unlock: "Dapatkan alias tanpa batas",
-  alias_usage_nudge: "Paket berbayar mencakup alias tanpa batas, domain khusus, aturan alias, dan penyematan pengirim.",
+  alias_usage_nudge:
+    "Paket berbayar mencakup alias tanpa batas, domain khusus, aturan alias, dan penyematan pengirim.",
   alias_field_display_name_label: "Nama tampilan",
   alias_field_note_label: "Catatan",
   alias_field_websites_label: "Situs web",
   alias_sender_pinning_title: "Penyematan pengirim",
-  alias_sender_pinning_info: "Pilih siapa yang dapat mengirim email ke alias ini. Jika dinonaktifkan, siapa pun dapat menghubungi Anda. Mode kunci ke pengirim pertama hanya menerima email dari orang yang pertama kali mengirim email ke alias ini, sehingga cocok untuk pendaftaran sekali pakai. Daftar izin hanya menerima email dari orang yang Anda tambahkan.",
-  alias_sender_pinning_description: "Atur pengirim mana yang dapat menghubungi alias ini.",
+  alias_sender_pinning_info:
+    "Pilih siapa yang dapat mengirim email ke alias ini. Jika dinonaktifkan, siapa pun dapat menghubungi Anda. Mode kunci ke pengirim pertama hanya menerima email dari orang yang pertama kali mengirim email ke alias ini, sehingga cocok untuk pendaftaran sekali pakai. Daftar izin hanya menerima email dari orang yang Anda tambahkan.",
+  alias_sender_pinning_description:
+    "Atur pengirim mana yang dapat menghubungi alias ini.",
   alias_sender_pin_mode_label: "Mode",
   alias_sender_pin_mode_off: "Nonaktif",
   alias_sender_pin_mode_off_hint: "Terima email dari siapa pun.",
   alias_sender_pin_mode_lock_first: "Kunci ke pengirim pertama",
-  alias_sender_pin_mode_lock_first_hint: "Setelah pengirim pertama mengirim email ke alias ini, hanya pengirim tersebut yang diterima.",
+  alias_sender_pin_mode_lock_first_hint:
+    "Setelah pengirim pertama mengirim email ke alias ini, hanya pengirim tersebut yang diterima.",
   alias_sender_pin_mode_allowlist: "Daftar izin",
-  alias_sender_pin_mode_allowlist_hint: "Hanya pengirim yang Anda tambahkan di bawah ini yang diterima.",
+  alias_sender_pin_mode_allowlist_hint:
+    "Hanya pengirim yang Anda tambahkan di bawah ini yang diterima.",
   alias_sender_add: "Tambahkan pengirim",
   alias_sender_add_from_contacts: "Tambahkan dari kontak",
   alias_sender_pick_title: "Tambahkan pengirim dari kontak",
-  alias_sender_pick_description: "Pilih siapa yang dapat mengirim email ke alamat ini. Setiap kontak yang Anda pilih akan ditambahkan ke daftar izin, dan dapat dihapus kapan saja.",
+  alias_sender_pick_description:
+    "Pilih siapa yang dapat mengirim email ke alamat ini. Setiap kontak yang Anda pilih akan ditambahkan ke daftar izin, dan dapat dihapus kapan saja.",
   alias_sender_pick_select_all: "Pilih semua",
   alias_sender_pick_selected: "{{count}} dipilih",
   alias_sender_pick_selected_one: "{{count}} dipilih",
   alias_sender_pick_already_added: "Sudah ditambahkan",
   alias_sender_pick_blocked: "Diblokir",
   alias_sender_pick_no_contacts_title: "Tidak ada kontak dengan alamat email",
-  alias_sender_pick_no_contacts_description: "Kontak yang Anda simpan dengan alamat email akan muncul di sini.",
+  alias_sender_pick_no_contacts_description:
+    "Kontak yang Anda simpan dengan alamat email akan muncul di sini.",
   alias_sender_pick_all_added: "Semua kontak Anda sudah ada dalam daftar ini.",
-  alias_sender_pick_limit: "Anda dapat menambahkan hingga {{count}} pengirim sekaligus.",
+  alias_sender_pick_limit:
+    "Anda dapat menambahkan hingga {{count}} pengirim sekaligus.",
   alias_sender_pick_submit: "Tambahkan pengirim",
   alias_sender_pick_submit_count: "Tambahkan {{count}} pengirim",
   alias_sender_pick_submit_count_one: "Tambahkan {{count}} pengirim",
   alias_sender_pick_added: "{{count}} pengirim ditambahkan",
   alias_sender_pick_added_one: "{{count}} pengirim ditambahkan",
-  alias_sender_pick_partial: "{{added}} dari {{total}} pengirim ditambahkan. Sisanya masih dipilih, jadi Anda dapat mencoba lagi.",
+  alias_sender_pick_partial:
+    "{{added}} dari {{total}} pengirim ditambahkan. Sisanya masih dipilih, jadi Anda dapat mencoba lagi.",
   alias_sender_pick_address_count: "{{count}} alamat",
   alias_sender_pick_address_count_one: "{{count}} alamat",
   alias_sender_list_empty: "Belum ada pengirim yang disematkan.",
@@ -4634,8 +5941,10 @@ const settings_id_additional = {
   domain_delete_failed: "Domain tidak dapat dihapus. Coba lagi.",
   aliases_load_failed: "Alias Anda tidak dapat dimuat. Coba lagi.",
   alias_rules_title: "Aturan",
-  alias_rules_info: "Aturan memproses email sebelum mencapai kotak masuk Anda. Berdasarkan pengirim atau subjek, aturan dapat memblokir pesan, memindahkannya ke Sampah, atau menerapkan label.",
-  alias_rules_description: "Jalankan tindakan pada email masuk yang cocok dengan kondisi Anda.",
+  alias_rules_info:
+    "Aturan memproses email sebelum mencapai kotak masuk Anda. Berdasarkan pengirim atau subjek, aturan dapat memblokir pesan, memindahkannya ke Sampah, atau menerapkan label.",
+  alias_rules_description:
+    "Jalankan tindakan pada email masuk yang cocok dengan kondisi Anda.",
   alias_rules_empty: "Belum ada aturan.",
   alias_rule_add: "Tambahkan aturan",
   alias_rule_save: "Simpan aturan",
@@ -4667,8 +5976,10 @@ const settings_id_additional = {
   alias_rule_action_subject_mask_placeholder: "subjek pengganti",
   alias_rule_action_auto_reply_placeholder: "pesan balasan otomatis",
   alias_contacts_title: "Kontak terbalik",
-  alias_contacts_info: "Untuk mengirim email kepada seseorang dari alias ini, tambahkan orang tersebut di sini. Mereka akan melihat alias Anda sebagai pengirim, sehingga alamat asli Anda tetap privat. Anda dapat memblokir kontak tertentu tanpa memengaruhi kontak lainnya.",
-  alias_contacts_description: "Lacak pengirim di balik alias terbalik untuk setiap kontak dan blokir mereka satu per satu.",
+  alias_contacts_info:
+    "Untuk mengirim email kepada seseorang dari alias ini, tambahkan orang tersebut di sini. Mereka akan melihat alias Anda sebagai pengirim, sehingga alamat asli Anda tetap privat. Anda dapat memblokir kontak tertentu tanpa memengaruhi kontak lainnya.",
+  alias_contacts_description:
+    "Lacak pengirim di balik alias terbalik untuk setiap kontak dan blokir mereka satu per satu.",
   requires_plan: "Memerlukan paket {{plan}}",
   alias_domain_group_extra: "Domain tambahan",
   alias_feature_locked_view_plans: "Lihat paket",
@@ -4691,7 +6002,8 @@ const settings_id_additional = {
   auto_forward_tab_label: "Penerusan otomatis",
   vacation_reply_tab_label: "Balasan saat liburan",
   per_two_years: "/2 thn",
-  password_breach_warning: "Kata sandi ini pernah muncul dalam kebocoran data yang diketahui. Untuk menjaga keamanan akun Anda, pilih kata sandi lain.",
+  password_breach_warning:
+    "Kata sandi ini pernah muncul dalam kebocoran data yang diketahui. Untuk menjaga keamanan akun Anda, pilih kata sandi lain.",
   browser_on_os: "{{ browser }} di {{ os }}",
   n_skipped: "{{ count }} dilewati",
   sync_5_min: "5 menit",
@@ -4732,28 +6044,34 @@ const settings_id_additional = {
   import_status_pending: "Menunggu",
   import_status_cancelled: "Dibatalkan",
   import_delete_confirm_title: "Hapus impor ini?",
-  import_delete_confirm_description: "Ini akan menghapus semua email yang diimpor oleh tugas ini. Anda dapat mengimpornya lagi nanti, dan tidak ada email yang akan dilewati. Tindakan ini tidak dapat dibatalkan.",
+  import_delete_confirm_description:
+    "Ini akan menghapus semua email yang diimpor oleh tugas ini. Anda dapat mengimpornya lagi nanti, dan tidak ada email yang akan dilewati. Tindakan ini tidak dapat dibatalkan.",
   navigation_panel: "Panel navigasi",
   sidebar_width: "Lebar bilah samping",
   sidebar_width_description: "Sesuaikan lebar bilah navigasi samping.",
   import_folder_prep_status: "Menyiapkan folder... ({{ done }}/{{ total }})",
   export: "Ekspor",
   export_title: "Ekspor email",
-  export_description: "Unduh kotak surat Anda sebagai file MBOX standar atau folder berisi file .EML terpisah.",
+  export_description:
+    "Unduh kotak surat Anda sebagai file MBOX standar atau folder berisi file .EML terpisah.",
   export_start_button: "Mulai ekspor",
   export_step_reauth_title: "Konfirmasi kata sandi Anda",
   export_reauth_prompt: "Untuk mengekspor data, masukkan kata sandi akun Anda.",
   export_reauth_submit: "Otorisasi",
   export_reauth_failed: "Kata sandi salah. Coba lagi.",
   export_step_verify_title: "Verifikasi identitas Anda",
-  export_verify_description: "Untuk menyiapkan ekspor, konfirmasi kata sandi akun Anda.",
+  export_verify_description:
+    "Untuk menyiapkan ekspor, konfirmasi kata sandi akun Anda.",
   export_verify_submit: "Verifikasi",
   export_security_section_title: "Verifikasi diperlukan",
   export_security_password_row_title: "Kata sandi akun dan 2FA",
-  export_security_password_row_body: "Sebelum setiap ekspor, Anda harus mengonfirmasi kata sandi dan, jika 2FA aktif, kode autentikator.",
+  export_security_password_row_body:
+    "Sebelum setiap ekspor, Anda harus mengonfirmasi kata sandi dan, jika 2FA aktif, kode autentikator.",
   export_security_vault_row_title: "Pemeriksaan kata sandi di perangkat ini",
-  export_security_vault_row_body: "Aster Mail memeriksa kata sandi Anda di perangkat ini sebelum mendekripsi email untuk diekspor.",
-  export_security_vault_row_help: "Pemeriksaan ini hanya dilakukan di perangkat ini. Pemeriksaan menggunakan kata sandi yang sama dengan yang Anda gunakan untuk masuk, yang juga membuka kunci enkripsi di perangkat ini.",
+  export_security_vault_row_body:
+    "Aster Mail memeriksa kata sandi Anda di perangkat ini sebelum mendekripsi email untuk diekspor.",
+  export_security_vault_row_help:
+    "Pemeriksaan ini hanya dilakukan di perangkat ini. Pemeriksaan menggunakan kata sandi yang sama dengan yang Anda gunakan untuk masuk, yang juga membuka kunci enkripsi di perangkat ini.",
   export_security_required_badge: "Wajib",
   alias_export_confirm_description: "Periksa data yang akan Anda unduh.",
   alias_export_source_domain_addresses: "Alamat domain khusus",
@@ -4776,23 +6094,31 @@ const settings_id_additional = {
   alias_export_column_color: "Warna",
   alias_export_column_expires_at: "Kedaluwarsa",
   alias_export_warning_title: "File ini tidak dienkripsi",
-  alias_export_warning_body: "Siapa pun yang membukanya dapat membaca semua alias, catatan, dan situs web di dalamnya. Simpan file ini di pengelola kata sandi atau drive terenkripsi.",
+  alias_export_warning_body:
+    "Siapa pun yang membukanya dapat membaca semua alias, catatan, dan situs web di dalamnya. Simpan file ini di pengelola kata sandi atau drive terenkripsi.",
   alias_export_summary: "{{count}} entri dalam {{files}}.",
   alias_export_download: "Unduh",
-  alias_export_incomplete: "Hanya {{loaded}} dari {{total}} alias yang selesai dimuat. Muat ulang alias Anda lalu coba lagi agar cadangan lengkap.",
-  alias_export_undecryptable: "{{count}} alias tidak dapat didekripsi dan tidak disertakan.",
-  alias_export_undecryptable_one: "{{count}} alias tidak dapat didekripsi dan tidak disertakan.",
-  alias_export_undecryptable_ghost: "{{count}} alias Ghost tidak dapat didekripsi dan tidak disertakan.",
-  alias_export_undecryptable_ghost_one: "{{count}} alias Ghost tidak dapat didekripsi dan tidak disertakan.",
+  alias_export_incomplete:
+    "Hanya {{loaded}} dari {{total}} alias yang selesai dimuat. Muat ulang alias Anda lalu coba lagi agar cadangan lengkap.",
+  alias_export_undecryptable:
+    "{{count}} alias tidak dapat didekripsi dan tidak disertakan.",
+  alias_export_undecryptable_one:
+    "{{count}} alias tidak dapat didekripsi dan tidak disertakan.",
+  alias_export_undecryptable_ghost:
+    "{{count}} alias Ghost tidak dapat didekripsi dan tidak disertakan.",
+  alias_export_undecryptable_ghost_one:
+    "{{count}} alias Ghost tidak dapat didekripsi dan tidak disertakan.",
   alias_export_load_failed: "Direktori atau alias Ghost tidak dapat dimuat.",
-  alias_export_failed: "Alias Anda tidak dapat diekspor. Tidak ada file yang diunduh.",
+  alias_export_failed:
+    "Alias Anda tidak dapat diekspor. Tidak ada file yang diunduh.",
   alias_import_csv: "Impor alias",
   alias_import_progress: "Mengimpor {{current}} dari {{total}}...",
   alias_import_done: "Berhasil mengimpor {{count}} alias.",
   alias_import_done_one: "Berhasil mengimpor {{count}} alias.",
   alias_import_skipped: "{{skipped}} dilewati (domain tidak didukung).",
   alias_import_title: "Impor alias",
-  alias_import_drop_hint: "Letakkan file CSV, daftar teks biasa, atau ekspor JSON di sini, atau pilih file.",
+  alias_import_drop_hint:
+    "Letakkan file CSV, daftar teks biasa, atau ekspor JSON di sini, atau pilih file.",
   alias_import_choose_file: "Pilih file",
   alias_import_preview_title: "Pratinjau",
   alias_import_will_import: "Akan diimpor",
@@ -4808,71 +6134,97 @@ const settings_id_additional = {
   alias_import_summary_invalid: "{{count}} tidak valid",
   alias_import_summary_unselected: "{{count}} tidak dipilih",
   alias_import_summary_failed: "{{count}} gagal",
-  alias_import_failed_hint: "Alamat tidak dapat diimpor jika sudah digunakan, termasuk di akun Aster Mail lain, pernah digunakan sebelumnya, atau jika Anda telah mencapai batas alias pada paket.",
-  alias_import_error_no_aliases: "Tidak ada alias yang dapat diimpor dalam file ini.",
-  alias_import_protonpass_encrypted_error: "Ekspor Proton Pass ini dienkripsi. Gunakan 'Export without encryption' di Proton Pass, lalu impor kembali.",
+  alias_import_failed_hint:
+    "Alamat tidak dapat diimpor jika sudah digunakan, termasuk di akun Aster Mail lain, pernah digunakan sebelumnya, atau jika Anda telah mencapai batas alias pada paket.",
+  alias_import_error_no_aliases:
+    "Tidak ada alias yang dapat diimpor dalam file ini.",
+  alias_import_protonpass_encrypted_error:
+    "Ekspor Proton Pass ini dienkripsi. Gunakan 'Export without encryption' di Proton Pass, lalu impor kembali.",
   alias_import_target_domain: "Impor ke",
   alias_import_invalid: "Tidak valid",
   alias_import_col_address: "Alamat",
   alias_import_col_status: "Status",
   alias_pref_section: "Preferensi",
   alias_pref_default_domain: "Domain bawaan",
-  alias_pref_default_domain_desc: "Domain yang digunakan saat membuat alias baru.",
+  alias_pref_default_domain_desc:
+    "Domain yang digunakan saat membuat alias baru.",
   alias_pref_sender_format: "Format tampilan pengirim",
-  alias_pref_sender_format_desc: "Cara nama pengirim ditampilkan saat email diteruskan ke alias Anda.",
+  alias_pref_sender_format_desc:
+    "Cara nama pengirim ditampilkan saat email diteruskan ke alias Anda.",
   alias_pref_sender_via: "Nama melalui email",
   alias_pref_sender_at: "Nama - email di domain",
   alias_pref_readable_reverse: "Sertakan pengirim dalam alias terbalik",
-  alias_pref_readable_reverse_desc: "Alias terbalik baru akan menggunakan alamat pengirim sehingga Anda dapat mengetahui siapa yang mengirim email dengan mudah.",
+  alias_pref_readable_reverse_desc:
+    "Alias terbalik baru akan menggunakan alamat pengirim sehingga Anda dapat mengetahui siapa yang mengirim email dengan mudah.",
   alias_pref_always_expand: "Selalu tampilkan detail alias",
-  alias_pref_always_expand_desc: "Tampilkan panel pengaturan alias lengkap secara default, bukan menyembunyikannya di balik ikon roda gigi.",
+  alias_pref_always_expand_desc:
+    "Tampilkan panel pengaturan alias lengkap secara default, bukan menyembunyikannya di balik ikon roda gigi.",
   alias_pref_unsubscribe_action: "Tindakan tombol berhenti berlangganan",
-  alias_pref_unsubscribe_action_desc: "Apa yang terjadi saat Anda mengeklik tombol berhenti berlangganan pada email yang diteruskan.",
+  alias_pref_unsubscribe_action_desc:
+    "Apa yang terjadi saat Anda mengeklik tombol berhenti berlangganan pada email yang diteruskan.",
   alias_pref_unsubscribe_preserve: "Gunakan kebijakan asli",
   alias_pref_unsubscribe_disable_alias: "Nonaktifkan alias",
   alias_pref_unsubscribe_block_contact: "Blokir pengirim",
   alias_pref_disabled_response: "Tanggapan untuk email yang diblokir",
-  alias_pref_disabled_response_desc: "Apa yang terjadi saat pengirim yang diblokir mengirim email kepada Anda, atau saat seseorang mengirim email ke alias atau alamat yang dinonaktifkan.",
+  alias_pref_disabled_response_desc:
+    "Apa yang terjadi saat pengirim yang diblokir mengirim email kepada Anda, atau saat seseorang mengirim email ke alias atau alamat yang dinonaktifkan.",
   alias_pref_disabled_ignore: "Abaikan tanpa memberi tahu",
   alias_pref_disabled_reject: "Tolak (kirim pesan pantulan)",
   alias_pref_delete_action: "Saat menghapus alias",
-  alias_pref_delete_action_desc: "Pilih apakah alias yang dihapus dipindahkan ke Sampah (dapat dipulihkan selama 30 hari) atau langsung dihapus.",
-  alias_pref_sender_format_info: "Cara nama pengirim ditampilkan dalam email yang diteruskan.",
-  alias_pref_readable_reverse_info: "Jika diaktifkan, alamat alias terbalik menyertakan alamat email pengirim sehingga Anda dapat langsung mengetahui siapa yang mengirim email.",
-  alias_pref_always_expand_info: "Tampilkan panel pengaturan lengkap untuk setiap alias secara otomatis, bukan menyembunyikannya di balik ikon roda gigi.",
-  alias_pref_unsubscribe_action_info: "Apa yang terjadi saat Anda mengeklik tombol berhenti berlangganan dalam email yang diteruskan.",
-  alias_pref_disabled_response_info: "Jika Anda memilih untuk mengabaikannya, pengirim tidak akan menerima pemberitahuan apa pun. Email dari pengirim yang diblokir mengikuti pengaturan pemblokiran Anda, misalnya dipindahkan ke Spam, sedangkan email ke alias atau alamat yang dinonaktifkan akan dibuang. Jika Anda memilih untuk menolaknya, email ditolak dan pengirim diberi tahu bahwa email tidak terkirim.",
-  alias_pref_delete_action_info: "Pindahkan ke Sampah membuat alias yang dihapus dapat dipulihkan selama 30 hari. Hapus langsung akan menghapusnya secara permanen.",
+  alias_pref_delete_action_desc:
+    "Pilih apakah alias yang dihapus dipindahkan ke Sampah (dapat dipulihkan selama 30 hari) atau langsung dihapus.",
+  alias_pref_sender_format_info:
+    "Cara nama pengirim ditampilkan dalam email yang diteruskan.",
+  alias_pref_readable_reverse_info:
+    "Jika diaktifkan, alamat alias terbalik menyertakan alamat email pengirim sehingga Anda dapat langsung mengetahui siapa yang mengirim email.",
+  alias_pref_always_expand_info:
+    "Tampilkan panel pengaturan lengkap untuk setiap alias secara otomatis, bukan menyembunyikannya di balik ikon roda gigi.",
+  alias_pref_unsubscribe_action_info:
+    "Apa yang terjadi saat Anda mengeklik tombol berhenti berlangganan dalam email yang diteruskan.",
+  alias_pref_disabled_response_info:
+    "Jika Anda memilih untuk mengabaikannya, pengirim tidak akan menerima pemberitahuan apa pun. Email dari pengirim yang diblokir mengikuti pengaturan pemblokiran Anda, misalnya dipindahkan ke Spam, sedangkan email ke alias atau alamat yang dinonaktifkan akan dibuang. Jika Anda memilih untuk menolaknya, email ditolak dan pengirim diberi tahu bahwa email tidak terkirim.",
+  alias_pref_delete_action_info:
+    "Pindahkan ke Sampah membuat alias yang dihapus dapat dipulihkan selama 30 hari. Hapus langsung akan menghapusnya secara permanen.",
   alias_pref_delete_trash: "Pindahkan ke Sampah",
   alias_pref_delete_immediate: "Hapus langsung",
   alias_activity_title: "Aktivitas (14 hari terakhir)",
   alias_activity_received: "{{count}} diterima",
   alias_activity_forwarded: "{{count}} diteruskan",
   alias_activity_blocked: "{{count}} diblokir",
-  gmail_sync_step_1: "Aktifkan verifikasi dua langkah untuk akun Anda jika belum aktif.",
+  gmail_sync_step_1:
+    "Aktifkan verifikasi dua langkah untuk akun Anda jika belum aktif.",
   gmail_sync_step_2: "Buat kata sandi aplikasi lalu salin.",
-  gmail_sync_step_3: "Di pengaturan kotak surat, pilih Show in IMAP untuk All Mail, Sent Mail, dan label Anda, lalu atur Folder size limits ke Do not limit.",
-  gmail_sync_step_4: "Masukkan alamat email Anda dan tempel kata sandi aplikasi ke Aster.",
+  gmail_sync_step_3:
+    "Di pengaturan kotak surat, pilih Show in IMAP untuk All Mail, Sent Mail, dan label Anda, lalu atur Folder size limits ke Do not limit.",
+  gmail_sync_step_4:
+    "Masukkan alamat email Anda dan tempel kata sandi aplikasi ke Aster.",
   gmail_sync_title: "Buat kata sandi aplikasi",
-  gmail_wizard_app_password_error_body: "Kata sandi akun biasa Anda tidak dapat digunakan di sini. Aktifkan verifikasi dua langkah, buat kata sandi aplikasi, lalu tempelkan kata sandi tersebut di atas.",
+  gmail_wizard_app_password_error_body:
+    "Kata sandi akun biasa Anda tidak dapat digunakan di sini. Aktifkan verifikasi dua langkah, buat kata sandi aplikasi, lalu tempelkan kata sandi tersebut di atas.",
   gmail_wizard_app_password_error_title: "Kata sandi tersebut tidak diterima",
   gmail_wizard_connect: "Hubungkan kotak surat",
   gmail_wizard_password_label: "Kata sandi aplikasi",
   gmail_wizard_progress: "Langkah {{current}} dari {{total}}",
   gmail_wizard_reveal_password: "Tampilkan kata sandi aplikasi",
   gmail_wizard_step_1_action: "Buka halaman verifikasi dua langkah",
-  gmail_wizard_step_1_body: "Akun Anda memerlukan verifikasi dua langkah sebelum dapat membuat kata sandi aplikasi. Jika fitur ini sudah aktif, lanjutkan ke langkah berikutnya.",
+  gmail_wizard_step_1_body:
+    "Akun Anda memerlukan verifikasi dua langkah sebelum dapat membuat kata sandi aplikasi. Jika fitur ini sudah aktif, lanjutkan ke langkah berikutnya.",
   gmail_wizard_step_1_title: "Aktifkan verifikasi dua langkah",
-  gmail_wizard_step_2_body: "Di halaman App passwords, masukkan nama seperti Aster lalu klik Create. Salin kata sandi 16 karakter yang muncul karena kata sandi itu hanya ditampilkan sekali.",
+  gmail_wizard_step_2_body:
+    "Di halaman App passwords, masukkan nama seperti Aster lalu klik Create. Salin kata sandi 16 karakter yang muncul karena kata sandi itu hanya ditampilkan sekali.",
   gmail_wizard_step_2_title: "Buat kata sandi aplikasi",
-  gmail_wizard_step_3_body: "Pengaturan kotak surat menentukan email mana yang dapat diimpor Aster. Pada tab Labels, pilih Show in IMAP untuk All Mail, Sent Mail, dan setiap label Anda. Pada tab Forwarding and POP/IMAP, atur Folder size limits ke Do not limit, lalu klik Save Changes.",
+  gmail_wizard_step_3_body:
+    "Pengaturan kotak surat menentukan email mana yang dapat diimpor Aster. Pada tab Labels, pilih Show in IMAP untuk All Mail, Sent Mail, dan setiap label Anda. Pada tab Forwarding and POP/IMAP, atur Folder size limits ke Do not limit, lalu klik Save Changes.",
   gmail_wizard_step_3_title: "Sediakan semua email Anda",
-  gmail_wizard_step_4_body: "Gunakan alamat akun yang Anda gunakan untuk membuat kata sandi aplikasi.",
+  gmail_wizard_step_4_body:
+    "Gunakan alamat akun yang Anda gunakan untuk membuat kata sandi aplikasi.",
   gmail_wizard_step_3_labels_action: "Buka pengaturan label",
   gmail_wizard_step_3_imap_action: "Buka pengaturan IMAP",
   gmail_wizard_step_5_title: "Tempel kata sandi aplikasi",
-  gmail_wizard_step_5_body: "Tempel kata sandi aplikasi di bawah ini, dengan atau tanpa spasi. Aster menyimpannya dalam keadaan terenkripsi dan hanya menggunakannya untuk menyinkronkan kotak surat ini.",
-  gmail_wizard_import_note: "Aster mengimpor semua email Anda, termasuk email yang diarsipkan, email terkirim, dan label. Kotak surat yang besar dapat memerlukan waktu beberapa hari, dan Anda tetap dapat menggunakan Aster selama proses impor berlangsung.",
+  gmail_wizard_step_5_body:
+    "Tempel kata sandi aplikasi di bawah ini, dengan atau tanpa spasi. Aster menyimpannya dalam keadaan terenkripsi dan hanya menggunakannya untuk menyinkronkan kotak surat ini.",
+  gmail_wizard_import_note:
+    "Aster mengimpor semua email Anda, termasuk email yang diarsipkan, email terkirim, dan label. Kotak surat yang besar dapat memerlukan waktu beberapa hari, dan Anda tetap dapat menggunakan Aster selama proses impor berlangsung.",
   gmail_wizard_step_4_title: "Masukkan alamat email Anda",
   gmail_wizard_title: "Hubungkan kotak surat Anda",
   last_sync_tooltip: "Terakhir kali akun ini disinkronkan",
@@ -4880,8 +6232,10 @@ const settings_id_additional = {
   offer_modal_action: "Klaim penawaran ini",
   offer_modal_badge: "Diskon {{percent}}%",
   offer_modal_dismiss: "Nanti saja",
-  offer_modal_fine_print: "Kode {{code}} berlaku saat pembayaran. Hanya dapat digunakan sekali per akun.",
-  offer_modal_first_year_note: "Ditagih setiap tahun. Anda membayar {{first}} untuk tahun pertama. Setelah diskon berakhir, paket Anda diperpanjang dengan harga {{price}} per tahun sampai Anda membatalkannya.",
+  offer_modal_fine_print:
+    "Kode {{code}} berlaku saat pembayaran. Hanya dapat digunakan sekali per akun.",
+  offer_modal_first_year_note:
+    "Ditagih setiap tahun. Anda membayar {{first}} untuk tahun pertama. Setelah diskon berakhir, paket Anda diperpanjang dengan harga {{price}} per tahun sampai Anda membatalkannya.",
   offer_modal_price_note: "Diskon diterapkan saat pembayaran.",
   offer_modal_subtitle: "Beralih ke {{plan}} dengan harga lebih rendah.",
   offer_modal_title: "Hemat {{percent}}% untuk paket Anda",
@@ -4927,26 +6281,39 @@ const settings_id_additional = {
   plan_f_vanguard_app_lock: "Kunci aplikasi",
   plan_f_vanguard_lockdown_mode: "Mode Lockdown",
   plan_f_wkd: "Direktori kunci web",
-  plan_tip_alias_bulk: "Aktifkan, nonaktifkan, atau hapus banyak alias sekaligus.",
-  plan_tip_alias_csv: "Ekspor semua alias beserta aturan dan statusnya sebagai file CSV.",
-  plan_tip_alias_import: "Pindahkan alias dari penyedia lain dalam satu langkah.",
-  plan_tip_alias_no_cooldown: "Buat alias berturut-turut tanpa harus menunggu di antaranya.",
-  plan_tip_alias_pin: "Sematkan alias yang paling sering Anda gunakan di bagian atas daftar.",
+  plan_tip_alias_bulk:
+    "Aktifkan, nonaktifkan, atau hapus banyak alias sekaligus.",
+  plan_tip_alias_csv:
+    "Ekspor semua alias beserta aturan dan statusnya sebagai file CSV.",
+  plan_tip_alias_import:
+    "Pindahkan alias dari penyedia lain dalam satu langkah.",
+  plan_tip_alias_no_cooldown:
+    "Buat alias berturut-turut tanpa harus menunggu di antaranya.",
+  plan_tip_alias_pin:
+    "Sematkan alias yang paling sering Anda gunakan di bagian atas daftar.",
   plan_tip_alias_transfer: "Pindahkan alias ke akun Aster lain milik Anda.",
-  plan_tip_allowlist: "Izinkan pengirim tertentu meskipun filter biasanya akan memblokirnya.",
-  plan_tip_contact_sync: "Sinkronkan kontak ke Kontak di macOS dan iOS, DAVx5 di Android, atau klien CardDAV apa pun. Memerlukan aplikasi pendamping Aster Bridge di perangkat Anda.",
-  plan_tip_custom_categories: "Buat tab kotak masuk sendiri dan tentukan pesan yang masuk ke setiap tab.",
-  plan_tip_email_export: "Unduh email Anda sebagai arsip standar yang dapat dibuka di mana saja.",
-  plan_tip_email_import: "Impor email dari penyedia lain melalui IMAP dengan folder tetap utuh.",
-  plan_tip_expiration: "Tentukan tanggal setelah itu email dihapus dari tampilan penerima.",
-  plan_tip_extra_alias_domains: "Buat alias pada domain Aster tambahan, bukan hanya astermail.org.",
-  plan_tip_folder_auto_clean: "Hapus semua yang lebih lama dari batas usia yang Anda tetapkan, untuk setiap folder.",
+  plan_tip_allowlist:
+    "Izinkan pengirim tertentu meskipun filter biasanya akan memblokirnya.",
+  plan_tip_contact_sync:
+    "Sinkronkan kontak ke Kontak di macOS dan iOS, DAVx5 di Android, atau klien CardDAV apa pun. Memerlukan aplikasi pendamping Aster Bridge di perangkat Anda.",
+  plan_tip_custom_categories:
+    "Buat tab kotak masuk sendiri dan tentukan pesan yang masuk ke setiap tab.",
+  plan_tip_email_export:
+    "Unduh email Anda sebagai arsip standar yang dapat dibuka di mana saja.",
+  plan_tip_email_import:
+    "Impor email dari penyedia lain melalui IMAP dengan folder tetap utuh.",
+  plan_tip_expiration:
+    "Tentukan tanggal setelah itu email dihapus dari tampilan penerima.",
+  plan_tip_extra_alias_domains:
+    "Buat alias pada domain Aster tambahan, bukan hanya astermail.org.",
+  plan_tip_folder_auto_clean:
+    "Hapus semua yang lebih lama dari batas usia yang Anda tetapkan, untuk setiap folder.",
   last_checked: "Terakhir diperiksa: {{time}}",
   alias_tab_domains: "Domain",
   alias_export_source_aliases: "Alias",
   alias_export_source_directories: "Direktori",
   alias_export_source_ghost: "Alias Ghost",
-  plan_f_alias_transfer: "Pemindahan alias"
+  plan_f_alias_transfer: "Pemindahan alias",
 } satisfies Partial<Translations["settings"]>;
 
 export const id: Translations = {
@@ -5095,7 +6462,8 @@ export const id: Translations = {
     all_settings_reset: "Semua pengaturan dikembalikan ke nilai default",
     delete_account: "Hapus akun",
     erase_all_data: "Hapus semua konten dan data Anda secara permanen",
-    display_name_visible: "Nama yang akan dilihat orang lain di ruang kerja Anda",
+    display_name_visible:
+      "Nama yang akan dilihat orang lain di ruang kerja Anda",
     inactivity_window: "Periode tidak aktif",
     inactivity_window_description:
       "Akun gratis yang tidak aktif selama jumlah bulan ini akan dihapus secara permanen. Peringatan dikirim ke kotak masuk Aster dan email pemulihan Anda.",
@@ -5178,8 +6546,7 @@ export const id: Translations = {
     profile_picture_cat_ocean: "Laut",
     profile_picture_cat_desert: "Gurun",
     profile_picture_credit: "Foto: {{credit}}. Dipotong dan diubah ukurannya.",
-    failed_save_profile_color:
-      "Pilihan warna Anda tidak tersimpan. Coba lagi.",
+    failed_save_profile_color: "Pilihan warna Anda tidak tersimpan. Coba lagi.",
     failed_upload_image: "Unggahan tidak selesai. Coba lagi.",
     image_load_failed: "Gambar ini tidak dapat dimuat. Coba segarkan halaman.",
   },
@@ -5198,7 +6565,7 @@ export const id: Translations = {
     remove: "Hapus",
     delete_passkey_title: "Hapus passkey?",
     delete_passkey_description:
-      "\"{{name}}\" akan dihapus dari akun Anda. Anda tidak dapat lagi menggunakannya untuk masuk.",
+      '"{{name}}" akan dihapus dari akun Anda. Anda tidak dapat lagi menggunakannya untuk masuk.',
     delete_security_key_title: "Hapus kunci keamanan?",
     other_devices_signed_out:
       "Aster telah mengeluarkan Anda dari perangkat lain. Untuk menggunakannya kembali, masuk dan konfirmasikan dengan kunci keamanan Anda.",
@@ -5206,7 +6573,7 @@ export const id: Translations = {
     remove_last_key_step_up_description:
       "Untuk menghapus kunci keamanan ini, masukkan kata sandi Anda.",
     delete_security_key_description:
-      "\"{{name}}\" akan dihapus dari akun Anda. Kunci ini tidak lagi dapat digunakan sebagai faktor kedua.",
+      '"{{name}}" akan dihapus dari akun Anda. Kunci ini tidak lagi dapat digunakan sebagai faktor kedua.',
     removed: "Passkey dihapus",
     rename: "Ubah nama",
     rename_saved: "Nama diperbarui",
@@ -5243,7 +6610,8 @@ export const id: Translations = {
     edit_title: "Pembersihan otomatis folder",
     folder: "Folder",
     select_folder: "Pilih folder",
-    no_folders: "Buat folder khusus terlebih dahulu untuk menggunakan pembersihan otomatis.",
+    no_folders:
+      "Buat folder khusus terlebih dahulu untuk menggunakan pembersihan otomatis.",
     retention_period: "Hapus email yang lebih lama dari",
     days_suffix: "hari",
     mode: "Saat membersihkan",
@@ -5252,10 +6620,13 @@ export const id: Translations = {
     mode_permanent: "Hapus permanen",
     mode_permanent_hint: "Tidak dapat dibatalkan",
     mode_archive: "Pindahkan ke arsip",
-    mode_archive_hint: "Dihapus dari kotak masuk, tetapi tetap tersimpan dan dapat dipulihkan",
+    mode_archive_hint:
+      "Dihapus dari kotak masuk, tetapi tetap tersimpan dan dapat dipulihkan",
     enabled: "Aktif",
-    preview_some: "Sekitar {{count}} email akan dibersihkan pada proses berikutnya.",
-    preview_some_one: "Sekitar {{count}} email akan dibersihkan pada proses berikutnya.",
+    preview_some:
+      "Sekitar {{count}} email akan dibersihkan pada proses berikutnya.",
+    preview_some_one:
+      "Sekitar {{count}} email akan dibersihkan pada proses berikutnya.",
     preview_none: "Saat ini tidak ada email yang cocok dengan aturan ini.",
     keeps_note: "Email berbintang dan yang disematkan selalu dipertahankan.",
     save: "Simpan",
@@ -5271,7 +6642,8 @@ export const id: Translations = {
     card_badge: "Pembersihan otomatis",
     disabled_badge: "Nonaktif",
     upgrade_title: "Pembersihan otomatis folder adalah fitur berbayar",
-    upgrade_body: "Tingkatkan ke paket Star atau lebih tinggi untuk membersihkan folder secara otomatis.",
+    upgrade_body:
+      "Tingkatkan ke paket Star atau lebih tinggi untuk membersihkan folder secara otomatis.",
     save_failed: "Aturan pembersihan otomatis tidak dapat disimpan. Coba lagi.",
     load_failed: "Aturan pembersihan otomatis tidak dapat dimuat. Coba lagi.",
     deleted_toast: "Aturan pembersihan otomatis dihapus.",
@@ -5328,7 +6700,8 @@ export const id: Translations = {
     reply_failed: "Balasan Anda tidak dapat dikirim. Coba lagi.",
     reply_limit_reached: "Pesan ini telah mencapai batas jumlah balasannya.",
     delete_button: "Hapus pesan",
-    delete_confirm_prompt: "Hapus pesan ini? Tindakan ini tidak dapat dibatalkan.",
+    delete_confirm_prompt:
+      "Hapus pesan ini? Tindakan ini tidak dapat dibatalkan.",
     delete_confirm_yes: "Hapus",
     delete_confirm_no: "Batal",
     delete_failed: "Pesan ini tidak dapat dihapus. Coba lagi.",
@@ -5358,7 +6731,8 @@ export const id: Translations = {
       "Akses dihapus, tetapi kunci tidak dapat diperbarui. Untuk menyelesaikannya, ketuk Perbarui akses. Anggota tersebut tetap memiliki akses sampai Anda melakukannya.",
     created_grant_pending:
       "Kotak surat dibuat, tetapi Aster tidak dapat menyiapkan akses Anda. Untuk menggunakannya, buka baris kotak surat dan berikan akses kepada diri sendiri.",
-    load_failed_retry: "Kotak surat bersama tidak dapat dimuat. Ketuk untuk mencoba lagi.",
+    load_failed_retry:
+      "Kotak surat bersama tidak dapat dimuat. Ketuk untuk mencoba lagi.",
     open: "Buka",
     grant_added: "Akses diberikan",
     grant_revoked: "Akses dihapus",
@@ -5379,7 +6753,8 @@ export const id: Translations = {
       "Seseorang yang bukan anggota aktif paket keluarga Anda memiliki akses ke kotak surat ini, sehingga kuncinya tidak diperbarui. Hubungi dukungan Aster.",
   },
   found_us: {
-    banner_message: "Bagaimana Anda pertama kali mengetahui Aster Mail? Ini satu pertanyaan opsional.",
+    banner_message:
+      "Bagaimana Anda pertama kali mengetahui Aster Mail? Ini satu pertanyaan opsional.",
     banner_answer: "Jawab",
     banner_dismiss: "Tutup",
     remind_later: "Ingatkan saya minggu depan",
@@ -5456,7 +6831,8 @@ export const id: Translations = {
     stood_price: "Harga",
     stood_ui: "Antarmuka / kustomisasi",
     q_upgrade_blocker: "Apa yang membuat Anda belum beralih ke paket berbayar?",
-    q_upgrade_trigger: "Apa yang akhirnya membuat Anda beralih ke paket berbayar?",
+    q_upgrade_trigger:
+      "Apa yang akhirnya membuat Anda beralih ke paket berbayar?",
     trigger_storage: "Kehabisan ruang penyimpanan",
     trigger_feature: "Membutuhkan fitur tertentu",
     trigger_support_mission: "Ingin mendukung misi / proyek ini",
@@ -5596,7 +6972,8 @@ export const id: Translations = {
       "Untuk menghubungkan perangkat ini, masukkan kode ini di perangkat yang sudah Anda gunakan untuk masuk.",
     link_device_change_account: "Ganti akun",
     link_device_choose_account: "Pilih akun",
-    link_device_choose_account_description: "Untuk menghubungkan perangkat baru",
+    link_device_choose_account_description:
+      "Untuk menghubungkan perangkat baru",
     link_device_choose_account_note:
       "Kunci enkripsi Anda tetap terenkripsi saat dipindahkan antarperangkat.",
     link_device_use_another_account: "Gunakan akun lain",
@@ -5632,10 +7009,12 @@ export const id: Translations = {
     link_code_failed_title: "Tidak dapat memperoleh kode penghubung",
     link_code_failed_description:
       "Aster Mail tidak dapat membuat kode untuk perangkat ini saat ini. Coba lagi. Jika masalah berlanjut, hubungi dukungan dengan referensi di bawah.",
-    link_device_try_again: "Proses tidak berhasil. Mulai lagi dan coba kembali.",
+    link_device_try_again:
+      "Proses tidak berhasil. Mulai lagi dan coba kembali.",
     link_device_upgrade_required_toast:
       "Menghubungkan perangkat Bridge memerlukan paket Star atau lebih tinggi. Tingkatkan paket untuk melanjutkan.",
-    link_device_upgrade_title: "Tingkatkan paket untuk menghubungkan perangkat ini",
+    link_device_upgrade_title:
+      "Tingkatkan paket untuk menghubungkan perangkat ini",
     link_device_upgrade_description:
       "Menghubungkan Bridge desktop ke akun Anda memerlukan paket Star atau lebih tinggi. Pilih paket di bawah, lalu perangkat akan terhubung setelah pembayaran.",
     link_device_already_linked:
@@ -5675,12 +7054,9 @@ export const id: Translations = {
       "Terlalu banyak percobaan autentikasi dua faktor. Tunggu beberapa menit, lalu coba lagi.",
     sign_in_session_expired:
       "Sesi masuk Anda sudah berakhir. Kembali dan masuk lagi.",
-    backup_codes_remaining_after_login:
-      "Tersisa {{count}} kode cadangan",
-    backup_codes_remaining_after_login_one:
-      "Tersisa {{count}} kode cadangan",
-    backup_code_description:
-      "Masukkan salah satu kode cadangan untuk masuk",
+    backup_codes_remaining_after_login: "Tersisa {{count}} kode cadangan",
+    backup_codes_remaining_after_login_one: "Tersisa {{count}} kode cadangan",
+    backup_code_description: "Masukkan salah satu kode cadangan untuk masuk",
     backup_code_single_use: "Setiap kode cadangan hanya dapat digunakan sekali",
     backup_code_placeholder: "XXXX-XXXX-XXXX",
     use_authenticator_instead: "Gunakan aplikasi autentikator",
@@ -5715,7 +7091,8 @@ export const id: Translations = {
     your_new_aster_address: "Alamat Aster Mail baru Anda",
     profile_color: "Warna profil",
     secure_your_account: "Amankan akun Anda",
-    create_strong_password: "Buat kata sandi yang kuat untuk melindungi akun Anda",
+    create_strong_password:
+      "Buat kata sandi yang kuat untuk melindungi akun Anda",
     setting_up_account: "Menyiapkan akun",
     save_recovery_codes: "Simpan kode pemulihan Anda",
     store_codes_safely:
@@ -5773,8 +7150,7 @@ export const id: Translations = {
     custom_domain_own_desc:
       "Hubungkan domain dari registrar mana pun dalam beberapa menit.",
     custom_domain_new: "Dapatkan domain baru",
-    custom_domain_new_desc:
-      "Cari dan beli domain tanpa meninggalkan Aster.",
+    custom_domain_new_desc: "Cari dan beli domain tanpa meninggalkan Aster.",
     recovery_email_required_gate_title: "Email pemulihan diperlukan",
     recovery_email_required_gate_desc:
       "Email pemulihan diperlukan untuk membuat akun tambahan. Ini membantu melindungi semua akun Anda.",
@@ -5786,7 +7162,8 @@ export const id: Translations = {
     username_max_length: "Gunakan kurang dari 40 karakter.",
     username_alphanumeric:
       "Gunakan huruf, angka, dan titik. Titik tidak boleh berada di awal atau akhir, maupun digunakan berurutan.",
-    username_not_available: "Nama pengguna ini sudah digunakan. Coba yang lain.",
+    username_not_available:
+      "Nama pengguna ini sudah digunakan. Coba yang lain.",
     password_req_length: "Minimal 8 karakter",
     password_req_uppercase: "Satu huruf kapital",
     password_req_lowercase: "Satu huruf kecil",
@@ -5794,7 +7171,8 @@ export const id: Translations = {
     password_max_length_register: "Gunakan kurang dari 128 karakter.",
     password_invalid_chars: "Gunakan hanya karakter pada papan ketik standar.",
     password_error_length: "Gunakan setidaknya 8 karakter untuk kata sandi.",
-    complete_captcha_first: "Selesaikan pemeriksaan keamanan untuk melanjutkan.",
+    complete_captcha_first:
+      "Selesaikan pemeriksaan keamanan untuk melanjutkan.",
     password_error_uppercase: "Sertakan setidaknya satu huruf kapital.",
     password_error_lowercase: "Sertakan setidaknya satu huruf kecil.",
     password_error_number: "Sertakan setidaknya satu angka.",
@@ -5844,7 +7222,8 @@ export const id: Translations = {
     recovery_phrase_desc:
       "Ke-12 kata ini adalah satu-satunya cara untuk memulihkan akun dan seluruh email terenkripsi jika Anda lupa kata sandi. Catat kata-kata sesuai urutannya dan simpan di tempat yang aman serta luring.",
     recovery_phrase_copied: "Frasa pemulihan disalin",
-    recovery_phrase_reveal: "Klik ikon mata untuk menampilkan frasa terlebih dahulu",
+    recovery_phrase_reveal:
+      "Klik ikon mata untuk menampilkan frasa terlebih dahulu",
     recovery_phrase_saved_checkbox:
       "Saya sudah menyimpan frasa pemulihan di tempat yang aman",
     recovery_phrase_skip_warning:
@@ -5855,7 +7234,8 @@ export const id: Translations = {
     recovery_phrase_confirm_word_prompt: "Kata nomor {n}",
     recovery_phrase_confirm_error:
       "Ada satu atau beberapa kata yang tidak cocok. Periksa frasa yang Anda simpan, lalu coba lagi.",
-    recovery_phrase_skip_check: "Saya sudah menyimpannya, lewati pemeriksaan ini",
+    recovery_phrase_skip_check:
+      "Saya sudah menyimpannya, lewati pemeriksaan ini",
     forgot_method_full_restore: "Pemulihan penuh",
     forgot_method_access_only: "Akses saja",
     forgot_method_phrase_title: "Gunakan frasa pemulihan",
@@ -5909,12 +7289,12 @@ export const id: Translations = {
     recovering_account_data: "Memulihkan data akun...",
     generating_new_encryption_keys: "Membuat kunci enkripsi baru...",
     creating_new_recovery_codes: "Membuat kode pemulihan baru...",
-    encrypting_vault_new_password: "Mengenkripsi brankas dengan kata sandi baru...",
+    encrypting_vault_new_password:
+      "Mengenkripsi brankas dengan kata sandi baru...",
     creating_new_recovery_backup: "Membuat cadangan pemulihan baru...",
     saving_new_credentials: "Menyimpan kredensial baru...",
     recover_your_account: "Pulihkan akun Anda",
-    enter_email_associated:
-      "Masukkan alamat akun yang ingin Anda pulihkan.",
+    enter_email_associated: "Masukkan alamat akun yang ingin Anda pulihkan.",
     back_to_sign_in: "Kembali ke halaman masuk",
     email_me_reset_link: "Kirim tautan pengaturan ulang melalui email",
     reset_link_sent_title: "Periksa email Anda",
@@ -5931,8 +7311,7 @@ export const id: Translations = {
       "Masukkan kata sandi saat ini atau gunakan kode pemulihan.",
     reset_legacy_login_salt:
       "Agar email lama tetap dapat dibuka dengan kata sandi saat ini, buka tautan pengaturan ulang ini di perangkat yang pernah Anda gunakan dengan Aster. Jika tidak bisa, gunakan kode pemulihan.",
-    reset_lost_everything:
-      "Saya kehilangan kata sandi dan kode pemulihan",
+    reset_lost_everything: "Saya kehilangan kata sandi dan kode pemulihan",
     reset_remember_password: "Saya masih ingat kata sandi",
     reset_lost_everything_warning:
       "Tanpa kata sandi atau kode pemulihan, Aster Mail tidak dapat membuka kunci enkripsi Anda. Pengaturan ulang akan membuat kunci baru, dan email yang sudah ada tidak dapat dibaca lagi kecuali Anda menemukan kata sandi lama atau kode pemulihan.",
@@ -5989,7 +7368,8 @@ export const id: Translations = {
     other_way_email_desc:
       "Aster Mail akan mengirimkan tautan ke email pemulihan agar Anda dapat memilih kata sandi baru.",
     other_way_none_title: "Saya tidak memiliki satu pun dari opsi ini",
-    other_way_none_desc: "Hubungi dukungan untuk mendapatkan bantuan selanjutnya.",
+    other_way_none_desc:
+      "Hubungi dukungan untuk mendapatkan bantuan selanjutnya.",
     reset_account_title: "Atur ulang dengan email pemulihan",
     reset_account_desc:
       "Aster Mail akan mengirimkan tautan ke email pemulihan Anda. Buka tautan tersebut untuk memilih kata sandi baru. Email lama tetap terenkripsi sampai Anda membukanya dengan kode pemulihan atau kata sandi sebelumnya.",
@@ -6028,7 +7408,8 @@ export const id: Translations = {
     import_mail_step_desc:
       "Pindahkan pesan dari akun lain ke Aster. File yang Anda unggah dienkripsi di perangkat, dan email dari akun yang terhubung dienkripsi oleh server Aster sebelum disimpan.",
     import_mail_skip: "Mulai dengan kotak masuk kosong",
-    import_mail_privacy_note: "Anda juga dapat mengimpor email nanti dari Pengaturan.",
+    import_mail_privacy_note:
+      "Anda juga dapat mengimpor email nanti dari Pengaturan.",
     password_reset_successful: "Kata sandi berhasil diatur ulang",
     account_recovered_sign_in:
       "Masuk dengan kata sandi baru. Setelah masuk, Anda dapat membuka email lama menggunakan kode pemulihan atau kata sandi sebelumnya.",
@@ -6143,7 +7524,6 @@ export const id: Translations = {
       "Email modern yang terenkripsi untuk Anda dan tidak dapat dibaca orang lain.",
     last_updated: "Terakhir diperbarui: {{date}}",
     backup_email_placeholder: "backup@email.com",
-
   },
 
   errors: {
@@ -6157,15 +7537,18 @@ export const id: Translations = {
       "File terlalu besar untuk diunggah. Hapus file atau perkecil ukurannya, lalu coba lagi.",
     generic: "Terjadi kesalahan. Coba lagi.",
     failed_remove_reaction: "Reaksi tidak dapat dihapus. Coba lagi.",
-    cannot_react_own_message: "Anda tidak dapat memberi reaksi pada pesan sendiri.",
-    cannot_react_draft: "Anda tidak dapat memberi reaksi pada draf atau pesan terjadwal.",
+    cannot_react_own_message:
+      "Anda tidak dapat memberi reaksi pada pesan sendiri.",
+    cannot_react_draft:
+      "Anda tidak dapat memberi reaksi pada draf atau pesan terjadwal.",
     cannot_react_spam_or_trash:
       "Anda tidak dapat memberi reaksi pada pesan di folder Spam atau Sampah.",
     cannot_react_reply_to:
       "Anda tidak dapat memberi reaksi pada pesan yang memiliki alamat Reply-To.",
     cannot_react_too_many_recipients:
       "Anda tidak dapat memberi reaksi pada pesan dengan lebih dari 20 penerima.",
-    cannot_react_bcc: "Anda tidak dapat memberi reaksi pada pesan yang menerima Anda melalui BCC.",
+    cannot_react_bcc:
+      "Anda tidak dapat memberi reaksi pada pesan yang menerima Anda melalui BCC.",
     cannot_react_too_many_emojis:
       "Pesan ini sudah mencapai jumlah maksimum reaksi.",
     cannot_react_limit:
@@ -6176,14 +7559,17 @@ export const id: Translations = {
       "Saat pengaturan Wajibkan enkripsi aktif, Anda tidak dapat memberi reaksi pada pesan dari orang di luar Aster.",
     failed_send_reaction: "Reaksi tidak dapat dikirim. Coba lagi.",
     reactions_disabled: "Reaksi dinonaktifkan di pengaturan Anda.",
-    network: "Tidak dapat terhubung ke server. Periksa koneksi, lalu coba lagi.",
+    network:
+      "Tidak dapat terhubung ke server. Periksa koneksi, lalu coba lagi.",
     unauthorized:
       "Anda tidak memiliki izin untuk melakukan tindakan ini. Jika menurut Anda ini keliru, hubungi administrator.",
-    not_found: "Tidak dapat menemukan item tersebut. Mungkin sudah dipindahkan atau dihapus.",
+    not_found:
+      "Tidak dapat menemukan item tersebut. Mungkin sudah dipindahkan atau dihapus.",
     validation: "Periksa kolom yang disorot, lalu coba lagi.",
     server: "Terjadi masalah di sisi kami. Coba lagi sebentar lagi.",
     timeout: "Permintaan kehabisan waktu. Periksa koneksi, lalu coba lagi.",
-    rate_limit: "Anda melakukan tindakan ini terlalu sering. Tunggu sebentar, lalu coba lagi.",
+    rate_limit:
+      "Anda melakukan tindakan ini terlalu sering. Tunggu sebentar, lalu coba lagi.",
     send_limit_reached:
       "Batas pengiriman harian Anda tercapai. Coba lagi dalam {{time}}. Draf Anda sudah disimpan.",
     pending_email_verification:
@@ -6197,13 +7583,14 @@ export const id: Translations = {
     try_again: "Coba lagi.",
     sign_in_domain_unsupported:
       "Masuk menggunakan alamat astermail.org atau aster.cx yang Anda daftarkan. Alamat pada domain milik Anda sendiri tetap mengarah ke akun yang sama.",
-    invalid_username: "Masukkan nama pengguna dengan panjang 3 hingga 40 karakter.",
+    invalid_username:
+      "Masukkan nama pengguna dengan panjang 3 hingga 40 karakter.",
     enter_password: "Masukkan kata sandi untuk melanjutkan.",
-    password_too_long: "Kata sandi ini terlalu panjang. Gunakan kata sandi yang lebih pendek.",
+    password_too_long:
+      "Kata sandi ini terlalu panjang. Gunakan kata sandi yang lebih pendek.",
     account_not_found:
       "Tidak dapat menemukan akun dengan nama tersebut. Periksa ejaannya atau atur ulang kata sandi di astermail.org/reset.",
-    login_failed:
-      "Anda tidak dapat masuk. Coba lagi. Akun Anda tidak dikunci.",
+    login_failed: "Anda tidak dapat masuk. Coba lagi. Akun Anda tidak dikunci.",
     decrypt_failed:
       "Kata sandi tersebut tidak dapat membuka kunci Anda di perangkat ini. Coba lagi. Jika tetap gagal, gunakan kode pemulihan di astermail.org/reset. Data di server tidak berubah.",
     an_error_occurred: "Terjadi kesalahan. Coba lagi.",
@@ -6216,14 +7603,15 @@ export const id: Translations = {
       "Alias samaran untuk utas ini tidak dapat dimuat. Coba lagi.",
     ghost_alias_rate_limit:
       "Anda sudah menggunakan semua alias samaran untuk bulan ini. Untuk mendapatkan lebih banyak, tingkatkan paket atau tunggu hingga kuota bulanan diatur ulang.",
-    ghost_alias_already_exists:
-      "Alias samaran ini sudah ada di akun Anda.",
+    ghost_alias_already_exists: "Alias samaran ini sudah ada di akun Anda.",
     failed_to_create_ghost_alias:
       "Alias samaran ini tidak dapat disimpan. Coba lagi. Alias lainnya tidak berubah.",
     ghost_expiry_extend_only:
       "Masa berlaku alias samaran hanya dapat diperpanjang, bukan dipersingkat.",
-    ghost_expiry_update_failed: "Masa berlaku tidak dapat diperbarui. Coba lagi.",
-    failed_to_activate_ghost_mode: "Ghost Mode tidak dapat diaktifkan. Coba lagi.",
+    ghost_expiry_update_failed:
+      "Masa berlaku tidak dapat diperbarui. Coba lagi.",
+    failed_to_activate_ghost_mode:
+      "Ghost Mode tidak dapat diaktifkan. Coba lagi.",
     failed_to_queue_email:
       "Email ini tidak dapat dimasukkan ke antrean pengiriman. Coba lagi. Draf Anda sudah disimpan.",
     failed_to_send_queued:
@@ -6242,12 +7630,17 @@ export const id: Translations = {
     auth_required: "Masuk untuk melanjutkan.",
     no_permission:
       "Anda tidak memiliki izin untuk melakukan tindakan ini. Jika menurut Anda ini keliru, hubungi administrator.",
-    invalid_request: "Permintaan tidak dapat diproses. Muat ulang halaman, lalu coba lagi.",
-    conflict: "Item ini sudah diubah di tempat lain. Segarkan halaman untuk melihat versi terbaru.",
-    rate_limited: "Anda melakukan tindakan ini terlalu sering. Tunggu sebentar, lalu coba lagi.",
+    invalid_request:
+      "Permintaan tidak dapat diproses. Muat ulang halaman, lalu coba lagi.",
+    conflict:
+      "Item ini sudah diubah di tempat lain. Segarkan halaman untuk melihat versi terbaru.",
+    rate_limited:
+      "Anda melakukan tindakan ini terlalu sering. Tunggu sebentar, lalu coba lagi.",
     internal_error: "Terjadi masalah di sisi kami. Coba lagi sebentar lagi.",
-    connection_failed: "Tidak dapat terhubung ke server. Periksa koneksi, lalu coba lagi.",
-    request_timeout: "Permintaan kehabisan waktu. Periksa koneksi, lalu coba lagi.",
+    connection_failed:
+      "Tidak dapat terhubung ke server. Periksa koneksi, lalu coba lagi.",
+    request_timeout:
+      "Permintaan kehabisan waktu. Periksa koneksi, lalu coba lagi.",
     unexpected_error: "Terjadi kesalahan. Coba lagi.",
     encryption_keys_not_loaded:
       "Kunci privat Anda terkunci di perangkat ini. Masukkan kata sandi untuk membukanya. Kunci di server tidak berubah.",
@@ -6317,7 +7710,8 @@ export const id: Translations = {
     no_recipients: "Tambahkan setidaknya satu penerima sebelum mengirim.",
     failed_queue_forward:
       "Email terusan ini tidak dapat dimasukkan ke antrean pengiriman. Coba lagi. Draf Anda sudah disimpan.",
-    failed_send: "Email ini tidak dapat dikirim. Coba lagi. Draf Anda sudah disimpan.",
+    failed_send:
+      "Email ini tidak dapat dikirim. Coba lagi. Draf Anda sudah disimpan.",
     send_unconfirmed:
       "Aster tidak dapat memastikan apakah email ini sudah terkirim. Periksa folder Terkirim sebelum mencoba lagi. Draf Anda sudah disimpan.",
     scheduled_unverifiable:
@@ -6358,7 +7752,8 @@ export const id: Translations = {
     alias_invalid_chars:
       "Gunakan hanya huruf, angka, titik, garis bawah, dan tanda hubung.",
     domain_empty: "Masukkan nama domain.",
-    domain_too_long: "Domain ini terlalu panjang. Gunakan nama yang lebih pendek.",
+    domain_too_long:
+      "Domain ini terlalu panjang. Gunakan nama yang lebih pendek.",
     domain_reserved:
       "Anda tidak dapat menggunakan astermail.org atau aster.cx di sini. Gunakan domain lain milik Anda.",
     domain_invalid_format: "Masukkan domain yang valid.",
@@ -6371,7 +7766,8 @@ export const id: Translations = {
     address_too_long: "Gunakan maksimal 64 karakter.",
     address_invalid_chars:
       "Gunakan hanya huruf, angka, titik, garis bawah, dan tanda hubung.",
-    address_consecutive_dots: "Alamat tidak boleh memiliki dua titik berurutan.",
+    address_consecutive_dots:
+      "Alamat tidak boleh memiliki dua titik berurutan.",
     address_numeric_only: "Alamat tidak boleh hanya terdiri dari angka.",
     max_accounts:
       "Anda dapat masuk ke maksimal {{max}} akun sekaligus. Hapus salah satu akun untuk menambahkan akun lain.",
@@ -6416,7 +7812,8 @@ export const id: Translations = {
       "Aster tidak dapat membaca {{name}}. Format yang didukung adalah MBOX, EML, CSV, dan PST. Simpan file dalam salah satu format tersebut, lalu coba lagi.",
     unknown_error: "Terjadi kesalahan. Coba lagi.",
     health_check_failed: "Diagnostik tidak selesai. Coba lagi.",
-    unexpected_health_check_error: "Terjadi kesalahan saat menjalankan diagnostik. Coba lagi.",
+    unexpected_health_check_error:
+      "Terjadi kesalahan saat menjalankan diagnostik. Coba lagi.",
     all_emails_rejected:
       "Semua {{count}} email dalam file ini dilewati karena masing-masing tidak memiliki pengirim atau isi pesan, sehingga tidak ada yang diimpor. Periksa ekspor sumber, lalu coba lagi.",
     wrong_vault_password:
@@ -6427,7 +7824,8 @@ export const id: Translations = {
       "Aster sedang meningkatkan penyimpanan terenkripsi Anda dari versi lama. Data Anda aman dan proses ini hanya terjadi sekali.",
     vault_missing_key:
       "Kunci perangkat yang diperlukan untuk membaca penyimpanan ini tidak ditemukan. Untuk menghubungkan perangkat lagi, keluar lalu masuk kembali. Data di server tidak berubah.",
-    wrong_folder_password: "Kata sandi folder salah. Coba lagi. Folder tetap terkunci.",
+    wrong_folder_password:
+      "Kata sandi folder salah. Coba lagi. Folder tetap terkunci.",
     wrong_external_account_password:
       "Kata sandi untuk akun eksternal Anda tidak cocok. Periksa di Pengaturan, lalu coba lagi. Koneksi tersimpan tidak berubah.",
     decrypt_wrong_key:
@@ -6494,7 +7892,8 @@ export const id: Translations = {
       "Aturan sedang diterapkan pada email yang sudah ada. Proses ini berjalan di latar belakang.",
     apply_to_existing_failed: "Aturan tidak dapat mulai diterapkan. Coba lagi.",
     apply_to_existing_cancel: "Hentikan penerapan",
-    apply_to_existing_cancel_failed: "Proses ini tidak dapat dihentikan. Coba lagi.",
+    apply_to_existing_cancel_failed:
+      "Proses ini tidak dapat dihentikan. Coba lagi.",
     apply_to_existing_queued: "Masuk antrean...",
     apply_to_existing_progress:
       "Menerapkan aturan: {{scanned}} pesan diperiksa, {{applied}} pesan diperbarui",
@@ -6508,7 +7907,8 @@ export const id: Translations = {
       "Selesai: {{scanned}} pesan diperiksa, {{applied}} pesan diperbarui. Aturan ini melewati {{count}} pesan terenkripsi karena hanya perangkat Anda yang dapat membacanya.",
     apply_to_existing_done_encrypted_other:
       "Selesai: {{scanned}} pesan diperiksa, {{applied}} pesan diperbarui. Aturan ini melewati {{count}} pesan terenkripsi karena hanya perangkat Anda yang dapat membacanya.",
-    apply_to_existing_canceled: "Dihentikan setelah memperbarui {{applied}} pesan",
+    apply_to_existing_canceled:
+      "Dihentikan setelah memperbarui {{applied}} pesan",
     apply_to_existing_canceled_encrypted:
       "Dihentikan setelah memperbarui {{applied}} pesan. Aturan ini melewati {{count}} pesan terenkripsi karena hanya perangkat Anda yang dapat membacanya.",
     apply_to_existing_canceled_encrypted_one:
@@ -6523,8 +7923,7 @@ export const id: Translations = {
       "Pesan terenkripsi yang diperiksa di perangkat ini: {{checked}}; {{applied}} pesan diperbarui.",
     local_apply_unreadable:
       "Pesan yang tidak dapat didekripsi: {{unreadable}}.",
-    local_apply_capped:
-      "Hanya {{limit}} pesan terbaru Anda yang diperiksa.",
+    local_apply_capped: "Hanya {{limit}} pesan terbaru Anda yang diperiksa.",
     local_apply_failed:
       "Beberapa pesan terenkripsi tidak dapat diperbarui. Coba lagi.",
     local_apply_unsupported:
@@ -6603,8 +8002,7 @@ export const id: Translations = {
     regex_empty: "Pola regex harus diisi sebelum aturan disimpan.",
     regex_too_complex:
       "Pola regex ini terlalu rumit untuk disimpan. Kurangi pengulangan atau alternatif, lalu coba lagi.",
-    regex_invalid_reason:
-      "Pola regex ini tidak valid: {{reason}}",
+    regex_invalid_reason: "Pola regex ini tidak valid: {{reason}}",
     regex_too_long: "Regex ini terlalu panjang. Persingkat, lalu coba lagi.",
     last_condition_required:
       "Tambahkan setidaknya satu kondisi sebelum menyimpan aturan ini.",
@@ -6714,8 +8112,10 @@ export const id: Translations = {
     expr_invalid_number: "Angka tersebut tidak valid.",
     expr_expected_is: 'Kata "is" seharusnya ada di sini.',
     expr_expected_bool_value: "Masukkan true atau false di sini.",
-    expr_expected_bool_value_got: 'Masukkan true atau false, bukan "{{value}}".',
-    expr_expected_auth_value: "Masukkan pass, fail, none, atau missing di sini.",
+    expr_expected_bool_value_got:
+      'Masukkan true atau false, bukan "{{value}}".',
+    expr_expected_auth_value:
+      "Masukkan pass, fail, none, atau missing di sini.",
     expr_expected_auth_value_got:
       'Masukkan pass, fail, none, atau missing di sini, bukan "{{value}}".',
     expr_expected_numeric_op:
@@ -6841,8 +8241,7 @@ export const id: Translations = {
     beta_waitlist_feature_recurring_body:
       "Ulangi acara setiap hari, minggu, bulan, tahun, atau sesuai jadwal khusus.",
     beta_waitlist_feature_import: "Impor kalender Anda",
-    beta_waitlist_feature_import_body:
-      "Impor acara dari file .ics mana pun.",
+    beta_waitlist_feature_import_body: "Impor acara dari file .ics mana pun.",
     beta_waitlist_apply: "Bergabung ke daftar tunggu",
     beta_waitlist_joined: "Anda sudah masuk daftar tunggu",
     beta_waitlist_joined_body:
@@ -6916,8 +8315,7 @@ export const id: Translations = {
       "Untuk merespons dari aplikasi kalender lain, buka file undangan invite.ics yang terlampir.",
     invite_body_intro: "{{organizer}} mengundang Anda ke {{title}}.",
     invite_body_organizer: "Penyelenggara: {{organizer}}",
-    invite_body_reply:
-      "{{name}} membalas {{response}} untuk {{title}}.",
+    invite_body_reply: "{{name}} membalas {{response}} untuk {{title}}.",
     invite_body_updated: "{{organizer}} memperbarui {{title}}.",
     invite_body_when: "Waktu: {{when}}",
     invite_body_where: "Lokasi: {{where}}",
@@ -7095,8 +8493,7 @@ export const id: Translations = {
 
   guard: {
     step_up_title: "Konfirmasikan identitas Anda",
-    step_up_description:
-      "Masukkan kata sandi untuk mengubah pengaturan Guard.",
+    step_up_description: "Masukkan kata sandi untuk mengubah pengaturan Guard.",
     step_up_confirm: "Lanjutkan",
     step_up_use_passkey: "Gunakan passkey",
     sign_in_waiting_title: "Setujui proses masuk ini",
@@ -7111,7 +8508,8 @@ export const id: Translations = {
     sign_in_paused:
       "Terlalu banyak percobaan, sehingga permintaan ini dijeda. Proses akan dilanjutkan sebentar lagi.",
     sign_in_denied: "Proses masuk ini ditolak di perangkat Anda yang lain.",
-    sign_in_expired: "Masuk lagi untuk mengirim permintaan baru ke perangkat Anda.",
+    sign_in_expired:
+      "Masuk lagi untuk mengirim permintaan baru ke perangkat Anda.",
     sign_in_error:
       "Aster tidak dapat menyelesaikan permintaan ini. Untuk mencoba lagi, masuk kembali.",
     sign_in_denied_title: "Proses masuk ditolak",
@@ -7173,7 +8571,8 @@ export const id: Translations = {
       "Permintaan masuk ini sudah berakhir. Untuk masuk, mulai lagi dari perangkat baru.",
     approve_number_rejected:
       "Nomor tersebut tidak cocok, sehingga Guard menolak proses masuk ini. Untuk masuk, mulai lagi dari perangkat baru.",
-    approve_unlock_first: "Buka kunci Aster di perangkat ini terlebih dahulu untuk menyetujui.",
+    approve_unlock_first:
+      "Buka kunci Aster di perangkat ini terlebih dahulu untuk menyetujui.",
     approve_keys_changed:
       "Kunci perangkat baru berubah, sehingga Aster tidak dapat menyetujuinya. Mulai proses masuk baru di perangkat tersebut.",
     approve_error: "Aster tidak dapat mengirimkan jawaban Anda. Coba lagi.",
@@ -7222,7 +8621,8 @@ export const id: Translations = {
       "Jika Anda kehilangan semua perangkat yang disetujui, kode ini dapat digunakan untuk menonaktifkan Aster Guard setelah masa tunggu 72 jam. Simpan di tempat yang aman karena Aster tidak dapat menampilkannya lagi.",
     setup_rescue_copied: "Kode penyelamatan disalin",
     setup_rescue_file_heading: "Kode penyelamatan Aster Guard",
-    setup_rescue_saved: "Saya sudah menyimpan kode penyelamatan di tempat yang aman",
+    setup_rescue_saved:
+      "Saya sudah menyimpan kode penyelamatan di tempat yang aman",
     setup_rescue_confirm_label:
       "Untuk mengonfirmasi, masukkan kelompok karakter terakhir dari kode penyelamatan",
     setup_confirm_title: "Aktifkan Aster Guard",
@@ -7234,7 +8634,8 @@ export const id: Translations = {
     setup_wrong_credentials: "Kata sandi atau kode salah. Coba lagi.",
     setup_code_used:
       "Kode tersebut sudah digunakan. Tunggu kode baru, lalu coba lagi.",
-    setup_locked: "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.",
+    setup_locked:
+      "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.",
     setup_done_title: "Aster Guard aktif",
     setup_done_description:
       "Saat masuk di perangkat baru, setujui perangkat tersebut di sini atau masukkan kode Guard di bawah.",
@@ -7261,11 +8662,14 @@ export const id: Translations = {
       "Saat kode baru mulai berlaku, kode lama tidak lagi berfungsi. Simpan kode baru di tempat yang aman karena Aster tidak dapat menampilkannya lagi.",
     rescue_rotate_confirm: "Gunakan kode ini",
     rescue_rotate_applied: "Kode penyelamatan baru Anda sudah aktif.",
-    rescue_rotate_held: "Kode penyelamatan baru Anda mulai berlaku pada {{time}}.",
-    rescue_rotate_error: "Kode penyelamatan baru tidak dapat dibuat. Coba lagi.",
+    rescue_rotate_held:
+      "Kode penyelamatan baru Anda mulai berlaku pada {{time}}.",
+    rescue_rotate_error:
+      "Kode penyelamatan baru tidak dapat dibuat. Coba lagi.",
     switches_not_an_approver:
       "Browser ini tidak dapat menyetujui proses masuk atau mengubah Guard. Tambahkan browser ini sebagai perangkat penyetuju agar dapat melakukan perubahan di sini.",
-    switches_locked_reason: "Hanya perangkat penyetuju yang dapat mengubah ini.",
+    switches_locked_reason:
+      "Hanya perangkat penyetuju yang dapat mengubah ini.",
     section_info_title: "Tentang Aster Guard",
     section_info_description:
       "Aster Guard meminta perangkat yang sudah Anda percayai untuk menyetujui setiap proses masuk baru, dan menahan perubahan berisiko agar Anda dapat menghentikannya. Hanya perangkat yang dapat menyetujui proses masuk yang boleh mengubah pengaturan ini. Jika tombol pengaturan tampak redup, browser ini belum menjadi perangkat penyetuju. Tambahkan dari perangkat yang Anda percayai.",
@@ -7361,8 +8765,7 @@ export const id: Translations = {
     rescue_banner_stop: "Hentikan pemulihan darurat",
     rescue_banner_stopped:
       "Anda menghentikan pemulihan darurat dan Aster Guard tetap aktif. Jika bukan Anda yang memulainya, segera ubah kata sandi.",
-    rescue_banner_error:
-      "Pemulihan darurat tidak dapat dihentikan. Coba lagi.",
+    rescue_banner_error: "Pemulihan darurat tidak dapat dihentikan. Coba lagi.",
     criterion_guard: "Persetujuan perangkat baru dengan Aster Guard",
     criterion_guard_turning_off: "Sedang dinonaktifkan",
     approve_request_label: "Detail permintaan masuk",
@@ -7384,7 +8787,8 @@ export const id: Translations = {
     held_progress_label: "Masa tunggu",
     setup_hold_scopes_title: "Perubahan yang akan ditahan",
     sign_in_waiting_chip: "Menunggu persetujuan",
-    panic_will_sign_out: "Mengeluarkan semua sesi yang lebih baru atau belum disetujui",
+    panic_will_sign_out:
+      "Mengeluarkan semua sesi yang lebih baru atau belum disetujui",
     panic_will_remove_devices:
       "Menghapus perangkat penyetuju yang ditambahkan setelah perangkat ini",
     panic_will_cancel_changes: "Membatalkan semua perubahan yang ditahan",
@@ -7472,8 +8876,7 @@ export const id: Translations = {
       "Kata sandi salah. Saat perubahan kata sandi sedang ditahan, masukkan kata sandi saat ini, bukan kata sandi baru.",
     step_up_code_wrong:
       "Kode autentikator salah. Masukkan kode terbaru dari aplikasi autentikator.",
-    step_up_code_required:
-      "Masukkan kode 6 digit dari aplikasi autentikator.",
+    step_up_code_required: "Masukkan kode 6 digit dari aplikasi autentikator.",
     step_up_key_failed:
       "Kunci keamanan Anda tidak dapat diverifikasi. Coba lagi.",
     step_up_attempts_left:
@@ -7516,8 +8919,10 @@ export const id: Translations = {
     intro_hold_timing_body:
       "Perubahan kata sandi dan keamanan ditahan selama 24 jam, penerusan dan aturan email selama 1 jam, serta perubahan pemulihan selama 72 jam, sehingga Anda dapat menghentikannya.",
     setup_progress_keys: "Langkah 1 dari 3: Membuat kunci untuk perangkat ini",
-    setup_progress_server: "Langkah 2 dari 3: Mengaktifkan Aster Guard untuk akun Anda",
-    setup_progress_device: "Langkah 3 dari 3: Menyimpan perangkat ini sebagai perangkat yang disetujui",
+    setup_progress_server:
+      "Langkah 2 dari 3: Mengaktifkan Aster Guard untuk akun Anda",
+    setup_progress_device:
+      "Langkah 3 dari 3: Menyimpan perangkat ini sebagai perangkat yang disetujui",
     setup_retry: "Coba lagi",
   },
 
@@ -7543,7 +8948,8 @@ export const id: Translations = {
     alias_direction_all: "Semua",
     alias_direction_received: "Diterima",
     alias_direction_sent: "Terkirim",
-    alias_sent_indexing: "Email terkirim yang lebih lama masih sedang diindeks.",
+    alias_sent_indexing:
+      "Email terkirim yang lebih lama masih sedang diindeks.",
     sender_identity_rotated:
       "Identitas enkripsi pengirim ini berubah sejak terakhir kali Anda bertukar pesan. Jika perubahan ini tidak Anda duga, konfirmasikan kepada pengirim melalui cara lain.",
     sender_identity_downgraded:
@@ -7571,15 +8977,11 @@ export const id: Translations = {
       "Kata sandi tersebut tidak cocok. Periksa kepada pengirim, lalu coba lagi.",
     all_on_page_selected:
       "Semua {{ count }} percakapan di halaman ini dipilih.",
-    all_on_page_selected_one:
-      "{{ count }} percakapan di halaman ini dipilih.",
-    select_all_in_folder:
-      "Pilih semua {{ count }} percakapan di {{ folder }}",
-    select_all_in_folder_one:
-      "Pilih {{ count }} percakapan di {{ folder }}",
+    all_on_page_selected_one: "{{ count }} percakapan di halaman ini dipilih.",
+    select_all_in_folder: "Pilih semua {{ count }} percakapan di {{ folder }}",
+    select_all_in_folder_one: "Pilih {{ count }} percakapan di {{ folder }}",
     select_all_in_folder_unknown: "Pilih semua percakapan di {{ folder }}",
-    all_in_folder_selected_unknown:
-      "Semua percakapan di {{ folder }} dipilih.",
+    all_in_folder_selected_unknown: "Semua percakapan di {{ folder }} dipilih.",
     all_in_folder_selected: "Semua {{ count }} percakapan dipilih.",
     all_in_folder_selected_one: "{{ count }} percakapan dipilih.",
     inbox: "Kotak masuk",
@@ -7588,8 +8990,7 @@ export const id: Translations = {
     starred: "Berbintang",
     archive: "Arsip",
     archive_action: "Arsipkan",
-    archive_conversation_count:
-      "Arsipkan percakapan ({{count}} pesan)",
+    archive_conversation_count: "Arsipkan percakapan ({{count}} pesan)",
     move_conversation_to_trash_count:
       "Pindahkan percakapan ke Sampah ({{count}} pesan)",
     spam: "Spam",
@@ -7688,8 +9089,7 @@ export const id: Translations = {
       "Penerjemahan sepenuhnya berjalan di perangkat Anda, sehingga hanya tersedia untuk paket bahasa yang disediakan Aster. Paket untuk {{language}} belum tersedia, dan tidak ada data yang dikirim ke server.",
     translation_unsupported_info_body_list:
       "Penerjemahan sepenuhnya berjalan di perangkat Anda, sehingga hanya tersedia untuk paket bahasa yang disediakan Aster. Paket untuk {{language}} belum tersedia. Bahasa yang saat ini tersedia: {{languages}}. Tidak ada data yang dikirim ke server.",
-    translation_unavailable_info_title:
-      "Mengapa pesan ini tidak diterjemahkan",
+    translation_unavailable_info_title: "Mengapa pesan ini tidak diterjemahkan",
     translation_unavailable_info_body:
       "Penerjemah di perangkat tidak dapat menyelesaikan pesan ini. Hal ini dapat terjadi jika paket bahasa masih diunduh, pesan mencampur beberapa bahasa, atau sebagian besar isinya berupa nama, angka, dan tautan. Tidak ada data yang dikirim ke server.",
     no_subject: "(Tanpa subjek)",
@@ -7786,8 +9186,7 @@ export const id: Translations = {
       "Pesan ini menautkan ke domain yang terkait dengan phishing",
     spam_reason_user_spam_learning:
       "Anda sebelumnya melaporkan spam dari domain pengirim ini",
-    spam_reason_global_domain_reputation:
-      "Reputasi domain pengirim ini buruk",
+    spam_reason_global_domain_reputation: "Reputasi domain pengirim ini buruk",
     spam_reason_auth_hard_fail: "Pengirim tidak dapat diautentikasi",
     spam_reason_sender_marked_spam: "Anda menandai pengirim ini sebagai spam",
     block_sender: "Blokir pengirim",
@@ -7828,8 +9227,7 @@ export const id: Translations = {
       "Aster Mail akan mengirimkan email berhenti berlangganan untuk Anda.",
     unsubscribe_link_body:
       "Pengirim ini menangani permintaan berhenti berlangganan melalui situs webnya.",
-    unsubscribe_senders_title:
-      "Berhenti berlangganan dari {{count}} pengirim?",
+    unsubscribe_senders_title: "Berhenti berlangganan dari {{count}} pengirim?",
     unsubscribe_senders_title_one:
       "Berhenti berlangganan dari {{count}} pengirim?",
     unsubscribe_bulk_body:
@@ -7878,8 +9276,7 @@ export const id: Translations = {
     mark_all_read_confirm_title: "Tandai semua sudah dibaca?",
     mark_all_read_confirm_message:
       "Semua email yang belum dibaca di kotak masuk Anda akan ditandai sudah dibaca.",
-    archive_all_read_confirm_title:
-      "Arsipkan semua email yang sudah dibaca?",
+    archive_all_read_confirm_title: "Arsipkan semua email yang sudah dibaca?",
     archive_all_read_confirm_message:
       "Semua email yang sudah dibaca di kotak masuk Anda akan diarsipkan. Anda dapat langsung mengurungkan tindakan ini.",
     delete_old_confirm_title: "Hapus email yang lebih lama dari 30 hari?",
@@ -7890,8 +9287,7 @@ export const id: Translations = {
     trash_subtitle: "Pesan yang dihapus akan muncul di sini",
     trash_auto_delete_notice:
       "Pesan dihapus {{ days }} hari setelah dipindahkan ke Sampah.",
-    spam_auto_delete_notice:
-      "Pesan di Spam dihapus setelah {{ days }} hari.",
+    spam_auto_delete_notice: "Pesan di Spam dihapus setelah {{ days }} hari.",
     trash_auto_delete_notice_family:
       "Pesan dihapus {{ days }} hari setelah dipindahkan ke Sampah, sesuai pengaturan administrator keluarga Anda.",
     spam_auto_delete_notice_family:
@@ -7918,19 +9314,16 @@ export const id: Translations = {
     delete_messages_confirmation:
       "Pesan yang dipilih akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
     confirm_bulk_action_title: "Konfirmasi tindakan massal",
-    bulk_action_index_not_ready:
-      "Tab ini masih diindeks. Coba lagi sebentar.",
+    bulk_action_index_not_ready: "Tab ini masih diindeks. Coba lagi sebentar.",
     bulk_action_index_building:
       "Tab ini masih diindeks. Tindakan Anda akan dimulai setelah indeks siap.",
     bulk_action_index_capped:
       "Tab ini memiliki terlalu banyak percakapan untuk diperbarui sekaligus. Pilih percakapan, lalu coba lagi.",
-    archive_messages_confirmation:
-      "Arsipkan pesan yang dipilih?",
+    archive_messages_confirmation: "Arsipkan pesan yang dipilih?",
     spam_email_sender_message:
       "Pesan ini akan dipindahkan ke Spam, bersama pesan lain dari pengirim ini dalam tampilan ini. Pesan baru dari pengirim ini juga akan masuk ke Spam.",
     mark_spam_title: "Tandai sebagai spam?",
-    mark_spam_confirmation:
-      "Tandai pesan yang dipilih sebagai spam?",
+    mark_spam_confirmation: "Tandai pesan yang dipilih sebagai spam?",
     archive_email_title: "Arsipkan email?",
     delete_email_confirmation:
       "Email ini akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
@@ -8082,10 +9475,8 @@ export const id: Translations = {
     clear_selection: "Batalkan pilihan",
     archive_email_question: "Arsipkan email?",
     move_to_trash_question: "Pindahkan ke Sampah?",
-    archive_email_message:
-      "Email ini akan dipindahkan ke folder Arsip.",
-    trash_email_message:
-      "Email ini akan dipindahkan ke folder Sampah.",
+    archive_email_message: "Email ini akan dipindahkan ke folder Arsip.",
+    trash_email_message: "Email ini akan dipindahkan ke folder Sampah.",
     toggle_filters: "Aktifkan/nonaktifkan filter",
     advanced_search: "Lanjutan",
     save_search: "Simpan pencarian ini",
@@ -8115,7 +9506,8 @@ export const id: Translations = {
     view_scheduled: "Lihat email terjadwal",
     view_all_mail: "Lihat semua email",
     start_new_message: "Mulai menulis pesan baru",
-    mark_all_unread_as_read: "Tandai semua email yang belum dibaca sebagai sudah dibaca",
+    mark_all_unread_as_read:
+      "Tandai semua email yang belum dibaca sebagai sudah dibaca",
     move_read_to_archive: "Pindahkan semua email yang sudah dibaca ke Arsip",
     move_old_to_trash: "Pindahkan email lama ke Sampah",
     star_all_unread: "Beri bintang pada semua email yang belum dibaca",
@@ -8185,7 +9577,8 @@ export const id: Translations = {
     search_from_placeholder: "name@example.com",
     search_to_placeholder: "name@example.com",
     search_subject_placeholder: "Kata dalam subjek",
-    search_has_words_placeholder: "Kata yang ada di bagian mana pun dalam pesan",
+    search_has_words_placeholder:
+      "Kata yang ada di bagian mana pun dalam pesan",
     search_does_not_have_placeholder: "Kata yang ingin dikecualikan",
     search_has_words: "Mengandung kata",
     search_section_message: "Pesan",
@@ -8215,8 +9608,7 @@ export const id: Translations = {
       "Filter sedang aktif. Hapus filter untuk melihat lebih banyak hasil.",
     clear_filters: "Hapus filter",
     chip_date_range: "{{ from }} hingga {{ to }}",
-    try_adjusting_filters:
-      "Coba sesuaikan filter atau cari hal lain",
+    try_adjusting_filters: "Coba sesuaikan filter atau cari hal lain",
     no_emails_match_query: "Tidak ada email yang cocok dengan “{{query}}”",
     showing_results_for: "Menampilkan hasil untuk “{{corrected}}”",
     search_instead_for: "Cari “{{original}}”",
@@ -8228,8 +9620,7 @@ export const id: Translations = {
     showing_results: "Menampilkan {{shown}} dari {{total}} hasil",
     indexing: "Mengindeks",
     indexing_messages: "Mengindeks pesan...",
-    message_download_status:
-      "Status unduhan pesan: {{done}} dari {{total}}",
+    message_download_status: "Status unduhan pesan: {{done}} dari {{total}}",
     message_download_count: "Pesan diunduh: {{done}}",
     estimated_time_remaining: "Perkiraan waktu tersisa: {{duration}}",
     download_paused: "Unduhan dijeda",
@@ -8356,7 +9747,7 @@ export const id: Translations = {
       "Label ini mungkin sudah dihapus atau belum pernah ada. Pilih label lain dari bilah samping.",
     folder_locked_title: "Folder ini terkunci.",
     enter_password_to_access:
-      "Untuk membuka \"{{folder}}\", masukkan kata sandi Anda.",
+      'Untuk membuka "{{folder}}", masukkan kata sandi Anda.',
     shortcut_next_email: "Email berikutnya",
     shortcut_previous_email: "Email sebelumnya",
     shortcut_open_email: "Buka email",
@@ -8384,8 +9775,7 @@ export const id: Translations = {
     replying_to: "Membalas {{name}}",
     reply_sent_successfully: "Balasan terkirim",
     successfully_unsubscribed: "Berhasil berhenti berlangganan",
-    unsubscribe_failed:
-      "Tidak dapat berhenti berlangganan. Coba lagi nanti.",
+    unsubscribe_failed: "Tidak dapat berhenti berlangganan. Coba lagi nanti.",
     unsubscribe_on_website:
       "Berhenti berlangganan dari pengirim ini melalui situs webnya.",
     unsubscribe_not_confirmed:
@@ -8509,12 +9899,10 @@ export const id: Translations = {
       "Tanda tangan valid, sehingga pesan tidak berubah setelah ditandatangani.",
     email_auth_dkim_fail:
       "Tanda tangan tidak valid atau pesan berubah setelah ditandatangani.",
-    email_auth_dmarc_pass:
-      "Pesan memenuhi kebijakan domain pengirim.",
+    email_auth_dmarc_pass: "Pesan memenuhi kebijakan domain pengirim.",
     email_auth_dmarc_fail:
       "Pesan tidak memenuhi kebijakan domain pengirim. Pengirim mungkin bukan pihak yang mereka akui.",
-    email_auth_check_none:
-      "Domain pengirim tidak menggunakan pemeriksaan ini.",
+    email_auth_check_none: "Domain pengirim tidak menggunakan pemeriksaan ini.",
     email_auth_check_missing:
       "Tidak ada hasil yang tercatat untuk pemeriksaan ini.",
     email_auth_check_other:
@@ -8533,10 +9921,10 @@ export const id: Translations = {
       "Mempertahankan hasil pemeriksaan asli saat penerus atau milis meneruskan pesan.",
     header_help_message_id:
       "Pengenal unik yang diberikan pengirim untuk pesan ini.",
-    header_help_list_unsubscribe:
-      "Cara berhenti berlangganan dari milis ini.",
+    header_help_list_unsubscribe: "Cara berhenti berlangganan dari milis ini.",
     header_help_spam: "Hasil dan skor dari filter spam.",
-    header_added_before_aster: "Ditambahkan sebelum mencapai Aster — belum diverifikasi",
+    header_added_before_aster:
+      "Ditambahkan sebelum mencapai Aster — belum diverifikasi",
     headers_formatted: "Terformat",
     headers_raw: "Mentah",
     headers_view_label: "Tampilan header",
@@ -8621,10 +10009,8 @@ export const id: Translations = {
     reply_to_name: "Balas {{name}}",
     reply_all_to_name: "Balas semua kepada {{name}}",
     forward_message_heading: "Teruskan pesan",
-    param_removed_from_n_links_one:
-      "{{param}} dihapus dari {{count}} tautan",
-    param_removed_from_n_links_other:
-      "{{param}} dihapus dari {{count}} tautan",
+    param_removed_from_n_links_one: "{{param}} dihapus dari {{count}} tautan",
+    param_removed_from_n_links_other: "{{param}} dihapus dari {{count}} tautan",
     bulk_archive_title: "Arsipkan {{count}} email?",
     bulk_archive_title_one: "Arsipkan {{count}} email?",
     bulk_archive_title_other: "Arsipkan {{count}} email?",
@@ -8666,397 +10052,1559 @@ export const id: Translations = {
     category_future_done_many:
       "Pesan berikutnya dari {{count}} pengirim ini akan masuk ke {{category}}.",
 
-    email_is_clean: "Tidak ada elemen pelacakan yang terdeteksi dalam email ini.",
+    email_is_clean:
+      "Tidak ada elemen pelacakan yang terdeteksi dalam email ini.",
   },
 
   settings_keywords: {
-    theme_dark: with_id_keywords("dark mode, night mode, theme", "mode gelap, tema gelap, tampilan malam"),
-    theme_light: with_id_keywords("light mode, theme", "mode terang, tema terang, tampilan siang"),
-    theme_system: with_id_keywords("system theme, auto theme, match device", "tema sistem, ikuti sistem, ikuti perangkat, otomatis"),
-    theme_sync_across_devices: with_id_keywords("theme sync, per device theme, device theme, separate theme", "sinkronisasi tema, tema tiap perangkat, tema per perangkat"),
-    hide_scrollbars: with_id_keywords("scroll bars, scrollbars, hide scroll bars, scrolling, scroll indicator", "bilah gulir, sembunyikan bilah gulir, indikator gulir"),
-    custom_theme_colors_title: with_id_keywords("color theme, purple, green, rose, orange, teal, indigo, amber, cyan, slate, aster blue, blue, lime, fuchsia, magenta, emerald, pink, black, dark, oled, accent color", "warna tema, ungu, hijau, merah muda, oranye, toska, nila, kuning sawo, biru muda, abu-abu, biru Aster, biru, hijau limau, fuchsia, magenta, zamrud, hitam, gelap, oled, warna aksen"),
-    custom_theme_title: with_id_keywords("custom color, palette, seed color, custom palette, starplan, premium theme", "warna khusus, palet warna, warna dasar, palet kustom, tema premium"),
-    font_choice_title: with_id_keywords("font switcher, typeface, font family, starplan", "pilih font, jenis huruf, keluarga font, tipe huruf"),
-    email_font_choice_title: with_id_keywords("monospace, mono, message font, reading font, email typeface, courier", "monospace, font monospasi, font pesan, font baca, jenis huruf email"),
-    density: with_id_keywords("layout density, compact, comfortable, cozy", "kerapatan tata letak, ringkas, nyaman, padat"),
-    settings_search_language: with_id_keywords("locale, region", "bahasa, lokal, wilayah, regional"),
-    date_format: with_id_keywords("date format, dd/mm/yyyy, mm/dd/yyyy, date style", "format tanggal, tanggal, hari bulan tahun, bulan tanggal tahun"),
-    time_format: with_id_keywords("12 hour, 24 hour, clock", "format waktu, jam 12, jam 24, format jam"),
-    time_zone: with_id_keywords("timezone, utc, region, local time", "zona waktu, utc, wilayah, waktu setempat"),
-    alias_display_name_label: with_id_keywords("change name, username, handle, profile photo, avatar, picture, change photo", "ubah nama, nama pengguna, nama tampilan, foto profil, avatar, gambar profil"),
-    common_recovery_email_label: with_id_keywords("recovery email, backup email, reset email, forgot password", "email pemulihan, email cadangan, email untuk reset kata sandi, lupa kata sandi"),
-    session_timeout: with_id_keywords("auto-logout, auto logout, inactivity timeout, sign out automatically", "keluar otomatis, batas waktu sesi, waktu tidak aktif, otomatis keluar"),
-    common_delete_account: with_id_keywords("close account, remove account", "tutup akun, hapus akun, nonaktifkan akun"),
-    font_size: with_id_keywords("font size, larger text, zoom", "ukuran font, ukuran huruf, teks lebih besar, perbesar teks"),
-    reduce_motion: with_id_keywords("animations, transitions", "kurangi gerakan, animasi, transisi, efek gerak"),
-    high_contrast: with_id_keywords("contrast, high contrast, visibility, accessibility", "kontras tinggi, keterbacaan, aksesibilitas, visibilitas"),
-    common_change_password_label: with_id_keywords("reset password, update password", "ubah kata sandi, ganti kata sandi, atur ulang kata sandi"),
-    criterion_two_factor: with_id_keywords("2fa, totp, authenticator app, otp, google authenticator, two factor", "autentikasi dua faktor, 2fa, aplikasi autentikator, kode otp, verifikasi dua langkah"),
-    settings_search_passkeys: with_id_keywords("fido, webauthn, biometric, face id, touch id, fingerprint, hardware security keys, yubikey, fido2, security key, usb key, rename passkey, rename hardware key", "passkey, biometrik, face id, touch id, sidik jari, kunci keamanan, yubikey, kunci usb, ubah nama passkey"),
-    backup_codes: with_id_keywords("recovery codes, one-time codes", "kode pemulihan, kode cadangan, kode sekali pakai"),
-    settings_search_account_recovery: with_id_keywords("restore account, forgot password, recovery methods", "pemulihan akun, pulihkan akun, lupa kata sandi, metode pemulihan"),
-    feature_recovery_codes: with_id_keywords("regenerate codes, backup codes, recovery phrase, one-time codes", "buat ulang kode, kode cadangan, frasa pemulihan, kode sekali pakai"),
-    settings_search_active_sessions: with_id_keywords("sign out all devices, logout everywhere, login history", "keluar dari semua perangkat, riwayat masuk, perangkat yang masuk"),
-    link_device: with_id_keywords("add device, pair device, sign in on another device, device code", "tambahkan perangkat, hubungkan perangkat, pasangkan perangkat, masuk di perangkat lain, kode perangkat"),
-    account_security_review_cta: with_id_keywords("security checkup, protection score, account protection", "pemeriksaan keamanan, skor perlindungan, keamanan akun, lindungi akun"),
-    export_public_key_label: with_id_keywords("download public key, share public key, key algorithm, ecc, curve25519, rsa, algorithm", "unduh kunci publik, bagikan kunci publik, algoritma kunci, kurva eliptik"),
-    export_private_key_label: with_id_keywords("download private key, backup private key, import key, upload key, restore key", "unduh kunci privat, cadangkan kunci privat, impor kunci, unggah kunci, pulihkan kunci"),
-    rotate_keys_now: with_id_keywords("rotate encryption key, key rotation, new key, regenerate key", "rotasi kunci enkripsi, ganti kunci, kunci baru, buat ulang kunci"),
-    feature_recovery_codes_encryption: with_id_keywords("regenerate codes, backup codes", "buat ulang kode, kode cadangan, kode pemulihan"),
-    storage_format_title: with_id_keywords("ipfs, decentralized", "ipfs, terdesentralisasi, penyimpanan terdistribusi"),
-    obscure_subject_title: with_id_keywords("obscure subject, protected headers, encrypted subject, hide subject", "samarkan subjek, header terlindungi, subjek terenkripsi, sembunyikan subjek"),
-    trusted_devices: with_id_keywords("trusted devices, remembered devices, device list", "perangkat tepercaya, perangkat yang diingat, daftar perangkat"),
-    trusted_devices_revoke: with_id_keywords("revoke device, remove device, untrust", "cabut perangkat, hapus perangkat, batalkan kepercayaan perangkat"),
-    sign_out_all_other: with_id_keywords("sign out device, log out other devices, sign out everywhere", "keluarkan perangkat, keluar dari perangkat lain, keluar dari semua perangkat"),
-    create_alias: with_id_keywords("new alias, add alias, create alias, masked email", "alias baru, tambahkan alias, buat alias, email samaran, alamat alternatif"),
-    settings_search_custom_domain: with_id_keywords("add domain, domain setup", "tambahkan domain, siapkan domain, domain milik sendiri"),
-    domain_purchase_banner_cta: with_id_keywords("purchase domain, register domain, domain search, new domain", "beli domain, daftarkan domain, cari domain, domain baru"),
-    verify_all_records: with_id_keywords("domain verification, verify domain, dns setup", "verifikasi domain, validasi domain, penyiapan dns, periksa catatan dns"),
-    settings_search_dns_records: with_id_keywords("mx record, dkim, spf, dmarc", "catatan mx, dkim, spf, dmarc, dns"),
-    common_delete_alias: with_id_keywords("remove alias, deactivate alias", "hapus alias, nonaktifkan alias, cabut alias"),
-    current_plan: with_id_keywords("plan, subscription, tier, current plan", "paket, langganan, tingkat paket, paket saat ini"),
-    manage_plan: with_id_keywords("upgrade plan, upgrade, change plan, pro, star, supernova", "tingkatkan paket, ubah paket, paket pro, star, supernova"),
-    cancel_subscription: with_id_keywords("cancel, downgrade", "batalkan langganan, berhenti berlangganan, turunkan paket"),
-    settings_search_payment_method: with_id_keywords("credit card, add card, update card", "kartu kredit, tambah kartu, perbarui kartu, metode pembayaran"),
-    billing_history: with_id_keywords("invoices, receipts, past payments", "faktur, tanda terima, riwayat pembayaran, pembayaran sebelumnya"),
-    settings_search_storage_add_on: with_id_keywords("buy storage, extra storage, more space", "beli penyimpanan, penyimpanan tambahan, tambah ruang"),
-    your_referral_link: with_id_keywords("referral code, invite code, share code", "kode referral, kode undangan, tautan rujukan"),
-    copy_link: with_id_keywords("invite a friend, refer, share", "undang teman, ajak teman, bagikan tautan"),
-    gmail_import: with_id_keywords("import from gmail, google import, migrate gmail", "impor dari gmail, pindahkan email google, migrasi gmail"),
-    outlook_import: with_id_keywords("import from outlook, microsoft import, migrate outlook", "impor dari outlook, pindahkan email microsoft, migrasi outlook"),
-    manual_import: with_id_keywords("import from imap, imap import, pop3 import, migrate imap, mbox, eml, proton, protonmail", "impor dari imap, impor pop3, migrasi imap, mbox, eml, proton, protonmail"),
-    bridge_app_name: with_id_keywords("download bridge, installer, desktop bridge, thunderbird, apple mail, mac mail", "unduh bridge, pemasang, bridge desktop, thunderbird, apple mail"),
-    bridge_cli_name: with_id_keywords("cli, command line, terminal, headless, ssh, server, aster-bridge", "cli, baris perintah, terminal, tanpa antarmuka, ssh, server, aster-bridge"),
-    smtp_tokens: with_id_keywords("smtp settings, smtp server, smtp port, outgoing mail, imap settings, imap server, imap port, incoming mail, pop3, jmap", "pengaturan smtp, server smtp, port smtp, email keluar, pengaturan imap, email masuk, pop3, jmap"),
-    settings_search_connect_apple_mail: with_id_keywords("apple mail setup, mac mail", "penyiapan apple mail, email mac, hubungkan apple mail"),
-    common_push_notifications: with_id_keywords("enable notifications, disable notifications", "aktifkan notifikasi, nonaktifkan notifikasi, pemberitahuan push"),
-    desktop_notifications: with_id_keywords("desktop notifications, browser notifications, system alerts", "notifikasi desktop, notifikasi browser, peringatan sistem"),
-    ext_v2_notify_sources_title: with_id_keywords("notification sources, external accounts, connected accounts, account notifications", "sumber notifikasi, akun eksternal, akun terhubung, notifikasi akun"),
-    notification_sound: with_id_keywords("new mail sound, audio, chime, play sound, mute", "suara email baru, audio, bunyi notifikasi, bunyikan, bisukan"),
-    iconic_sounds: with_id_keywords("sound effects, audio, chime, send sound, undo send, aster sounds", "efek suara, audio, bunyi, suara kirim, urungkan pengiriman, suara aster"),
-    badge_count_setting: with_id_keywords("badge count, app icon badge, unread count", "jumlah lencana, lencana ikon aplikasi, jumlah belum dibaca"),
-    toast_position: with_id_keywords("toast position, popup position, top right, bottom right, top left, bottom left", "posisi toast, posisi pop-up, kanan atas, kanan bawah, kiri atas, kiri bawah"),
-    add_signature: with_id_keywords("new signature, create signature, add signature", "tanda tangan baru, buat tanda tangan, tambahkan tanda tangan email"),
-    signature_mode: with_id_keywords("edit signature, signature mode, html signature, rich text, plain text signature, automatic, manual", "edit tanda tangan, mode tanda tangan, tanda tangan html, teks kaya, teks biasa, otomatis, manual"),
-    create_template: with_id_keywords("new template, add template", "templat baru, tambah templat, buat templat"),
-    email_templates_title: with_id_keywords("manage templates, edit template, delete template", "kelola templat, edit templat, hapus templat"),
-    settings_search_reading_pane: with_id_keywords("preview pane, split view", "panel pratinjau, tampilan terpisah, panel baca"),
-    settings_view_mode: with_id_keywords("settings popup, settings full screen, settings window, open settings", "jendela pengaturan, pengaturan layar penuh, buka pengaturan"),
-    feature_undo_send: with_id_keywords("unsend, recall email", "batalkan pengiriman, tarik kembali email, urungkan kirim"),
-    family_filters_action_mark_read: with_id_keywords("mark as read, read, unread", "tandai sudah dibaca, tandai belum dibaca, status baca"),
-    auto_advance: with_id_keywords("auto advance, next email, open next, auto open", "lanjut otomatis, email berikutnya, buka berikutnya"),
-    swipe_actions: with_id_keywords("swipe gesture", "gestur geser, tindakan geser, usap layar"),
-    alias_pref_unsubscribe_block_contact: with_id_keywords("blocklist, ban sender", "daftar blokir, blokir pengirim, larang pengirim"),
-    settings_search_allowlist: with_id_keywords("whitelist, safe senders, trusted senders", "daftar izin, pengirim aman, pengirim tepercaya"),
-    mail_rules_create_rule: with_id_keywords("add rule, new filter, create filter, filter, filters, email filter, organize mail", "tambah aturan, filter baru, buat filter email, atur email otomatis"),
-    settings_search_auto_label: with_id_keywords("automatic label, tag email", "label otomatis, beri label email otomatis, tag email"),
-    settings_search_auto_archive: with_id_keywords("automatic archive", "arsip otomatis, arsipkan otomatis"),
-    mail_move_to_folder: with_id_keywords("move to folder, folder, organize", "pindahkan ke folder, folder, atur email"),
-    smtp_token_generate: with_id_keywords("smtp token, smtp password, app password, create token, revoke smtp token, delete token, remove token", "token smtp, kata sandi smtp, kata sandi aplikasi, buat token, cabut token"),
-    your_feedback: with_id_keywords("your feedback, report a bug, bug report, submit bug, feature request, suggest feature, request feature", "masukan Anda, laporkan bug, laporan bug, kirim bug, permintaan fitur, usulkan fitur"),
-    other_ways_to_reach: with_id_keywords("get help, support ticket, reach us", "dapatkan bantuan, tiket dukungan, hubungi kami"),
-    developer_mode: with_id_keywords("dev mode, debug mode", "mode pengembang, mode debug, pengembangan"),
-    network: with_id_keywords("request logs, api logs, connectivity", "log permintaan, log api, konektivitas, jaringan"),
-    updates_check_now: with_id_keywords("check for updates, update now, new version", "periksa pembaruan, perbarui sekarang, versi baru"),
-    settings_search_auto_update: with_id_keywords("automatic updates, update automatically", "pembaruan otomatis, perbarui otomatis"),
-    updates_release_notes: with_id_keywords("changelog, what's new", "catatan perubahan, apa yang baru, catatan rilis"),
-    family_invite_member: with_id_keywords("invite family member, add member", "undang anggota keluarga, tambah anggota"),
-    fam_org_tab_members: with_id_keywords("manage family members, family members", "kelola anggota keluarga, anggota keluarga"),
-    fam_kids_tab: with_id_keywords("children's accounts, kids account, child account", "akun anak, akun anak-anak, anak"),
-    email_view_mode: with_id_keywords("popup, split view, full page, open email, reading layout", "pop-up, tampilan terpisah, halaman penuh, buka email, tata letak baca"),
-    close_popup_on_outside_click: with_id_keywords("popup, click outside, close popup, dismiss", "pop-up, klik di luar, tutup pop-up, singkirkan"),
-    open_popup_maximized: with_id_keywords("popup, full screen, maximize, open maximized, larger window", "pop-up, layar penuh, maksimalkan, jendela besar"),
-    compose_window_mode: with_id_keywords("floating popup, full screen compose, minimized compose, compose layout", "pop-up mengambang, tulis layar penuh, minimalkan penulisan, tata letak penulisan"),
-    reduce_transparency: with_id_keywords("transparency, blur, opaque", "transparansi, buram, opak, efek blur"),
-    underline_links: with_id_keywords("links, underline", "tautan, garis bawah tautan"),
-    dyslexia_friendly_font: with_id_keywords("dyslexia, opendyslexic, readable font", "disleksia, opendyslexic, font mudah dibaca"),
-    text_spacing: with_id_keywords("letter spacing, line height, spacing", "jarak huruf, tinggi baris, spasi teks"),
-    compact_mode: with_id_keywords("density, spacing, more content", "kerapatan, spasi, lebih banyak konten, mode ringkas"),
-    common_enable_shortcuts: with_id_keywords("keyboard shortcuts, hotkeys, keybindings, keyboard navigation, screen reader, accessibility", "pintasan papan ketik, hotkey, navigasi papan ketik, pembaca layar, aksesibilitas"),
-    common_keyboard_shortcuts: with_id_keywords("shortcut list, hotkey list, view all shortcuts", "daftar pintasan, daftar hotkey, lihat semua pintasan"),
-    low_network_mode_label: with_id_keywords("network, performance, slow connection, metered, data saver, plain text, bandwidth, offline", "jaringan lambat, performa, koneksi lambat, hemat data, teks biasa, bandwidth, luring"),
-    primary_address_label: with_id_keywords("email address, main address", "alamat email, alamat utama, alamat primer"),
-    change_address: with_id_keywords("rename, new address, change email", "ubah alamat, alamat baru, ganti email, ganti alamat"),
-    common_inactivity_window: with_id_keywords("auto logout, session timeout, inactivity", "keluar otomatis, batas waktu sesi, tidak aktif"),
-    common_reset_all_settings: with_id_keywords("defaults, restore defaults, factory reset", "default, pulihkan default, atur ulang pabrik, reset pengaturan"),
-    settings_search_quiet_hours: with_id_keywords("do not disturb, dnd, silence, schedule, mute hours", "jangan ganggu, dnd, senyapkan, jadwal, jam hening"),
-    toast_duration: with_id_keywords("toast duration, popup duration, how long", "durasi toast, durasi pop-up, berapa lama"),
-    new_emails: with_id_keywords("notify new mail, incoming mail alert", "notifikasi email baru, peringatan email masuk"),
-    replies: with_id_keywords("reply notifications", "notifikasi balasan, pemberitahuan balasan"),
-    send_test_notification: with_id_keywords("test notification, try notification", "uji notifikasi, coba notifikasi, tes pemberitahuan"),
-    muted_categories: with_id_keywords("mute category, silence category, deals, newsletters, social, notifications tab, purchases, discussions, finance, travel, shopping, promotions, updates", "bisukan kategori, senyapkan kategori, promo, buletin, sosial, notifikasi, pembelian, diskusi, keuangan, perjalanan, belanja, pembaruan"),
-    translate_incoming: with_id_keywords("translation, translate, language, bergamot", "terjemahan, terjemahkan, bahasa, bergamot, terjemahkan email masuk"),
-    translate_my_languages: with_id_keywords("known languages, no translate", "bahasa yang saya pahami, bahasa yang dikenal, jangan terjemahkan"),
-    translate_never_languages: with_id_keywords("skip translation, exclude language", "lewati terjemahan, kecualikan bahasa, jangan pernah terjemahkan"),
-    translation_packs: with_id_keywords("language pack, download, storage, offline, remove models", "paket bahasa, unduh bahasa, penyimpanan, luring, hapus model"),
-    conversation_grouping: with_id_keywords("thread, thread view, group emails, group by thread, conversation view, threading", "utas, tampilan utas, kelompokkan email, kelompokkan percakapan"),
-    conversation_order: with_id_keywords("oldest first, newest first, thread order", "terlama dahulu, terbaru dahulu, urutan utas"),
-    thread_count_position: with_id_keywords("thread count, badge position", "jumlah utas, posisi lencana, hitungan percakapan"),
-    reading_pane_position: with_id_keywords("preview pane, right side, bottom, hidden", "panel pratinjau, sisi kanan, bawah, tersembunyi"),
-    force_dark_mode_emails: with_id_keywords("dark emails, invert email, dark mode email", "email gelap, balik warna email, mode gelap email"),
-    sidebar_width: with_id_keywords("sidebar size, panel width", "ukuran bilah samping, lebar panel"),
-    minimize_sidebar: with_id_keywords("collapse sidebar, hide sidebar", "ciutkan bilah samping, sembunyikan bilah samping"),
-    show_side_panel: with_id_keywords("contacts rail, side panel, disable side panel", "panel kontak, panel samping, nonaktifkan panel samping"),
-    sidebar_layout: with_id_keywords("reorder sidebar, hide folders, hide labels, hide aliases, hide sidebar items, sidebar order, left panel", "atur ulang bilah samping, sembunyikan folder, sembunyikan label, sembunyikan alias, urutan bilah samping"),
-    default_reply: with_id_keywords("reply all, reply to sender", "balas semua, balas pengirim, balasan default"),
-    auto_save_recipients_to_contacts: with_id_keywords("auto save contacts, recent recipients, save contacts automatically, address book", "simpan kontak otomatis, penerima terbaru, buku alamat"),
-    reactions_enabled: with_id_keywords("emoji reactions, thumbs up", "reaksi emoji, jempol, reaksi pesan"),
-    emoji_skin_tone: with_id_keywords("emoji, skin tone, reactions, hand, color", "emoji, warna kulit, reaksi, tangan"),
-    purge_locked_folder_on_delete: with_id_keywords("purge folder, destroy mail, delete protected folder, permanent delete", "musnahkan folder, hapus email terlindungi, hapus folder terkunci, hapus permanen"),
-    protected_folders: with_id_keywords("folder password, lock folder, folder lock mode, unlock", "kata sandi folder, kunci folder, mode kunci folder, buka kunci"),
-    folder_lock_mode: with_id_keywords("lock on leave, unlocked for session", "kunci saat keluar, buka kunci selama sesi"),
-    cancellation_period: with_id_keywords("undo send delay, undo window, seconds, send delay, delay send, scheduled send", "jeda urungkan pengiriman, jendela pembatalan, detik, tunda kirim, kirim terjadwal"),
-    confirm_delete: with_id_keywords("delete confirmation, ask before delete", "konfirmasi hapus, tanyakan sebelum menghapus"),
-    confirm_permanent_delete: with_id_keywords("permanent delete confirmation, ask before deleting forever, delete permanently", "konfirmasi hapus permanen, tanyakan sebelum menghapus selamanya"),
-    confirm_archive: with_id_keywords("archive confirmation, ask before archive", "konfirmasi arsip, tanyakan sebelum mengarsipkan"),
-    confirm_spam: with_id_keywords("spam confirmation, ask before spam", "konfirmasi spam, tanyakan sebelum menandai spam"),
-    spam_filter_enabled: with_id_keywords("spam filter, junk filter, junk mail, spam settings, spam sensitivity, low medium high", "filter spam, filter sampah, email sampah, pengaturan spam, sensitivitas spam, rendah, sedang, tinggi"),
-    tracking_protection_enabled: with_id_keywords("tracker blocking, privacy protection", "blokir pelacak, perlindungan privasi, cegah pelacakan"),
-    block_spy_pixels: with_id_keywords("tracking pixel, spy pixel, 1x1 pixel, open tracking", "piksel pelacak, piksel mata-mata, piksel 1x1, pelacakan pembukaan"),
-    block_tracking_links: with_id_keywords("utm, link tracking, strip parameters", "utm, pelacakan tautan, hapus parameter pelacakan"),
-    remote_image_loading: with_id_keywords("block remote images, load images, external images, ask before loading", "blokir gambar eksternal, muat gambar, gambar jarak jauh, tanyakan sebelum memuat"),
-    block_remote_fonts_label: with_id_keywords("external fonts, web fonts", "font eksternal, font web, huruf jarak jauh"),
-    block_remote_css_label: with_id_keywords("external stylesheets, remote styles", "stylesheet eksternal, css jarak jauh, lembar gaya eksternal"),
-    image_cache_label: with_id_keywords("image cache, saved images, offline images, keep images", "cache gambar, gambar tersimpan, gambar luring, simpan gambar"),
-    image_prefetch_label: with_id_keywords("prefetch images, load images on arrival, read tracking, open tracking", "ambil gambar lebih awal, muat gambar saat diterima, pelacakan baca, pelacakan buka"),
-    image_cache_clear_label: with_id_keywords("clear saved images, delete image cache, remove cached images", "hapus gambar tersimpan, bersihkan cache gambar, hapus gambar cache"),
-    strip_exif_on_compose_label: with_id_keywords("exif, metadata removal, image privacy", "exif, hapus metadata, privasi gambar"),
-    send_error_reports_label: with_id_keywords("telemetry, diagnostics, crash reports", "telemetri, diagnostik, laporan kerusakan, laporan kesalahan"),
-    prefer_plain_text_label: with_id_keywords("plain text version, text alternative, multipart", "versi teks biasa, alternatif teks, multipart"),
-    html_rendering_mode_label: with_id_keywords("plain text only, disable html", "hanya teks biasa, nonaktifkan html"),
-    settings_search_app_lock: with_id_keywords("pin lock, lock app, pin code", "kunci pin, kunci aplikasi, kode pin, kode sandi"),
-    settings_search_duress_pin: with_id_keywords("panic pin, fake pin, coercion", "pin panik, pin palsu, pin paksaan, pin darurat"),
-    plan_feat_vanguard: with_id_keywords("vanguard, advanced protection, lockdown, lockdown mode", "vanguard, perlindungan lanjutan, penguncian, mode terkunci"),
-    info_login_alerts_title: with_id_keywords("new login notification, sign-in alerts", "notifikasi masuk baru, peringatan proses masuk"),
-    external_link_warnings: with_id_keywords("link warning, suspicious links, confirm links", "peringatan tautan, tautan mencurigakan, konfirmasi tautan"),
-    settings_search_vacation_reply: with_id_keywords("auto reply, out of office, ooo, away message, autoresponder", "balasan otomatis, sedang di luar kantor, pesan tidak di tempat, penjawab otomatis, liburan"),
-    auto_forward_tab_label: with_id_keywords("forwarding, automatic forward, email forwarding, forward email, forward all mail, redirect mail", "penerusan, teruskan email, pengalihan email, penerusan otomatis, teruskan semua email"),
-    settings_search_external_accounts: with_id_keywords("connected accounts, gmail sync, fetch mail, other mailbox", "akun terhubung, sinkronisasi gmail, ambil email, kotak surat lain"),
-    export_title: with_id_keywords("download mail, backup emails, mbox, eml, export contacts, takeout, subscription manager, unsubscribe, newsletters, mailing lists", "unduh email, cadangkan email, mbox, eml, ekspor kontak, takeout, kelola langganan, berhenti berlangganan, buletin, milis"),
-    folder_retention_add: with_id_keywords("folder auto-clean, retention, auto delete, clean folder, delete old emails, expire emails, older than", "pembersihan otomatis folder, retensi, hapus otomatis, bersihkan folder, hapus email lama, kedaluwarsa email"),
-    inbox_categories: with_id_keywords("tabs, category tabs, sort inbox, primary, deals, newsletters, social, notifications, purchases, discussions, finance, travel, shopping, promotions", "tab, tab kategori, urutkan kotak masuk, utama, promo, buletin, sosial, notifikasi, pembelian, diskusi, keuangan, perjalanan, belanja, pembaruan"),
-    learn_from_category_moves: with_id_keywords("learn, learned senders, remember category, auto sort, sender category, move to category, forget, clear learned senders, reset learned categories", "pelajari, pengirim yang dipelajari, ingat kategori, urutkan otomatis, kategori pengirim, pindahkan ke kategori, lupakan, hapus pengirim yang dipelajari"),
-    custom_categories_title: with_id_keywords("add category, new category, custom tab", "tambah kategori, kategori baru, tab khusus"),
-    settings_search_ghost_aliases: with_id_keywords("ghost mode, expiring alias, temporary email, burner, create ghost alias, burn address, anonymous address, masked email, hide email, anonymous email, disposable", "ghost mode, alias kedaluwarsa, email sementara, email sekali pakai, alamat anonim, email samaran, sembunyikan email"),
-    ghost_aliases_compose_cta: with_id_keywords("ghost compose, anonymous send", "tulis email anonim, kirim anonim"),
-    settings_search_directories: with_id_keywords("directory key, auto-create aliases, wildcard alias, catch-all directory", "kunci direktori, buat alias otomatis, alias wildcard, direktori catch-all"),
-    catch_all_label: with_id_keywords("catch-all email address, catch all, wildcard, any address", "alamat email catch-all, semua alamat, wildcard, alamat apa pun"),
-    settings_search_credits: with_id_keywords("credit balance, top up, referral credits, transactions, use credits for renewals", "saldo kredit, isi saldo, kredit referral, transaksi, gunakan kredit untuk perpanjangan"),
-    settings_search_build_info: with_id_keywords("version, release, build number, environment, platform", "versi, rilis, nomor build, lingkungan, platform"),
-    crypto_status: with_id_keywords("vault, fingerprint, key age, wkd, keyserver, kdf", "brankas, sidik jari, usia kunci, wkd, server kunci, kdf"),
-    email_statistics: with_id_keywords("total emails, storage used, unread count", "jumlah email, penyimpanan terpakai, jumlah belum dibaca"),
-    service_worker: with_id_keywords("sw, cache, pwa, offline", "sw, cache, pwa, luring"),
-    vision: with_id_keywords("visibility, contrast, eyesight, low vision", "visibilitas, kontras, penglihatan, gangguan penglihatan"),
-    reading: with_id_keywords("readability, text, reading comfort", "keterbacaan, teks, kenyamanan membaca"),
-    motion_layout: with_id_keywords("animation, motion, layout, density", "animasi, gerakan, tata letak, kerapatan"),
-    low_network_mode_section_title: with_id_keywords("speed, slow, fast, performance, data", "kecepatan, lambat, cepat, performa, data"),
-    display_name: with_id_keywords("name, full name, your name, sender name, profile", "nama, nama lengkap, nama Anda, nama pengirim, profil"),
-    badges_show_on_profile: with_id_keywords("badge, profile, flair", "lencana, profil, hiasan profil"),
-    badges_show_in_signature: with_id_keywords("badge, signature, flair", "lencana, tanda tangan, hiasan"),
-    badges_active_badge: with_id_keywords("badge, flair, award, choose badge", "lencana, penghargaan, pilih lencana"),
-    common_recovery_email: with_id_keywords("recovery email, backup email, reset email, forgot password", "email pemulihan, email cadangan, email reset, lupa kata sandi"),
-    auth_display_name_optional: with_id_keywords("name, full name, your name, sender name, profile", "nama, nama lengkap, nama Anda, nama pengirim, profil"),
-    auth_profile_color: with_id_keywords("avatar color, profile colour, initials color", "warna avatar, warna profil, warna inisial"),
-    alias_delivery_folder: with_id_keywords("deliver to, folder, destination, route alias mail", "kirim ke, folder tujuan, tujuan, rute email alias"),
-    alias_delivery_label: with_id_keywords("label, tag, alias label", "label, tag, label alias"),
-    alias_apply_existing: with_id_keywords("existing mail, sort old mail, apply to old messages", "email yang sudah ada, urutkan email lama, terapkan ke pesan lama"),
-    alias_note_label: with_id_keywords("note, memo, comment, description", "catatan, memo, komentar, deskripsi"),
-    common_websites: with_id_keywords("websites, sites, signups, domains used", "situs web, situs, pendaftaran, domain yang digunakan"),
-    alias_sent_mail_label: with_id_keywords("sent mail, sent from alias, outgoing", "email terkirim, kirim dari alias, email keluar"),
-    alias_rules_title: with_id_keywords("alias rules, filters, alias filter", "aturan alias, filter, filter alias"),
-    alias_sender_pin_mode_label: with_id_keywords("pin sender, sender pinning, allowed senders, lock sender", "sematkan pengirim, pin pengirim, pengirim yang diizinkan, kunci pengirim"),
-    alias_pref_section: with_id_keywords("alias preferences, alias defaults, alias options", "preferensi alias, default alias, opsi alias"),
-    alias_pref_default_domain: with_id_keywords("alias domain, default domain, new alias domain", "domain alias, domain default, domain alias baru"),
-    alias_pref_sender_format: with_id_keywords("sender format, from name, forwarded sender, display format", "format pengirim, nama dari, pengirim terusan, format tampilan"),
-    alias_pref_readable_reverse: with_id_keywords("reverse alias, reply alias, sender address", "alias balik, alias balasan, alamat pengirim"),
-    alias_pref_unsubscribe_action: with_id_keywords("unsubscribe, unsubscribe button, newsletter", "berhenti berlangganan, tombol berhenti berlangganan, buletin"),
-    alias_pref_disabled_response: with_id_keywords("bounce, reject, blocked mail, disabled alias", "pantulan email, tolak email, email diblokir, alias nonaktif"),
-    alias_pref_delete_action: with_id_keywords("delete alias, remove alias, alias trash", "hapus alias, hapus alias dari akun, sampah alias"),
-    sending_blocks_title: with_id_keywords("alias sending, send from alias, turn off sending, disable sending, block sending, receive only", "pengiriman alias, kirim dari alias, matikan pengiriman, nonaktifkan pengiriman, blokir pengiriman, hanya menerima"),
-    email_aliases: with_id_keywords("alias, aliases, alternate address, masked email, forwarding address", "alias, alamat alternatif, email samaran, alamat penerusan"),
-    alias_directories_title: with_id_keywords("directory, auto create, wildcard, catch-all alias", "direktori, buat otomatis, wildcard, alias catch-all"),
-    allowlist_title: with_id_keywords("whitelist, safe senders, trusted senders, never spam", "daftar izin, pengirim aman, pengirim tepercaya, jangan tandai spam"),
-    interface_zoom: with_id_keywords("zoom, scale, ui size, interface scale, bigger, smaller", "zoom, skala, ukuran antarmuka, perbesar, perkecil"),
-    theme: with_id_keywords("dark mode, light mode, night mode, color scheme, appearance", "mode gelap, mode terang, mode malam, skema warna, tampilan"),
-    language_format_title: with_id_keywords("language, locale, region, date format, time format", "bahasa, lokal, wilayah, format tanggal, format waktu"),
-    language: with_id_keywords("locale, translation, interface language, region", "bahasa, lokal, terjemahan, bahasa antarmuka, wilayah"),
-    week_starts_on: with_id_keywords("week start, monday, sunday, saturday, first day, calendar", "awal minggu, senin, minggu, sabtu, hari pertama, kalender"),
-    auto_forward_title: with_id_keywords("forwarding, forward email, redirect mail, automatic forward", "penerusan, teruskan email, alihkan email, penerusan otomatis"),
-    reading_and_conversations: with_id_keywords("reading, conversations, threads, inbox display", "membaca, percakapan, utas, tampilan kotak masuk"),
-    mark_as_read: with_id_keywords("read status, unread, mark read, read receipt, delay", "status baca, belum dibaca, tandai dibaca, tanda terima baca, jeda"),
-    emails_per_page: with_id_keywords("page size, per page, pagination, results, list length", "ukuran halaman, per halaman, paginasi, hasil, panjang daftar"),
-    relative_dates: with_id_keywords("relative, today, yesterday, timestamp, date, time", "relatif, hari ini, kemarin, cap waktu, tanggal, waktu"),
-    show_alias_indicators: with_id_keywords("alias, indicator, badge, delivered to", "alias, indikator, lencana, dikirim ke"),
-    sender_pictures: with_id_keywords("avatar, picture, photo, initials, sender image, profile", "avatar, gambar, foto, inisial, gambar pengirim, profil"),
-    sender_logos: with_id_keywords("company, logo, logos, favicon, brand, brand icon, business icon", "perusahaan, logo, favicon, merek, ikon merek, ikon bisnis"),
-    translation: with_id_keywords("translate, translation, language, foreign", "terjemahan, terjemahkan, bahasa asing, alih bahasa"),
-    navigation_panel: with_id_keywords("sidebar, navigation, left panel, folders", "bilah samping, navigasi, panel kiri, folder"),
-    composing_and_replies: with_id_keywords("compose, write, reply, replies", "tulis email, buat pesan, balas, balasan"),
-    compose_from_selected_alias: with_id_keywords("alias, from, sender, compose, new message", "alias, dari, pengirim, tulis email, pesan baru"),
-    undo_send: with_id_keywords("unsend, recall email, delay send, cancel send", "urungkan kirim, tarik kembali email, tunda pengiriman, batalkan pengiriman"),
-    enable_undo_send: with_id_keywords("unsend, recall email, delay send, cancel send", "urungkan kirim, tarik kembali email, tunda pengiriman, batalkan pengiriman"),
-    confirmations: with_id_keywords("confirm, ask before, prompt, are you sure", "konfirmasi, tanyakan sebelum, prompt, apakah Anda yakin"),
-    spam_filtering_title: with_id_keywords("spam, junk, filter, spam filter", "spam, sampah, filter, filter spam"),
-    spam_sensitivity: with_id_keywords("spam level, junk sensitivity, aggressive, low, medium, high", "tingkat spam, sensitivitas spam, agresif, rendah, sedang, tinggi"),
-    auto_delete_spam_after: with_id_keywords("delete spam, empty spam, purge junk, spam retention", "hapus spam, kosongkan spam, bersihkan sampah, retensi spam"),
-    mail_trash: with_id_keywords("trash, bin, deleted items, garbage", "sampah, tong sampah, item terhapus, email terhapus"),
-    auto_delete_trash_after: with_id_keywords("empty trash, delete trash, purge bin, trash retention", "kosongkan sampah, hapus sampah, bersihkan tong sampah, retensi sampah"),
-    advanced: with_id_keywords("advanced, desktop app, startup", "lanjutan, aplikasi desktop, saat mulai"),
-    default_email_app: with_id_keywords("mailto, default mail app, default client, handler", "mailto, aplikasi email default, klien email default, penangan tautan"),
-    launch_at_login: with_id_keywords("startup, autostart, launch on boot, open at login", "startup, mulai otomatis, jalankan saat boot, buka saat masuk"),
-    start_minimized: with_id_keywords("minimized, background, hidden on start, tray", "minimalkan, latar belakang, sembunyikan saat mulai, baki sistem"),
-    close_to_tray: with_id_keywords("tray, system tray, background, keep running, close", "baki sistem, latar belakang, tetap berjalan, tutup jendela"),
-    hide_dock_on_close: with_id_keywords("dock, menu bar, app switcher, hide app", "dock, bilah menu, pengalih aplikasi, sembunyikan aplikasi"),
-    sidebar_mail_items: with_id_keywords("sidebar, mailboxes, folders, show folders, hide folders", "bilah samping, kotak surat, folder, tampilkan folder, sembunyikan folder"),
-    sidebar_show_all_folders: with_id_keywords("folders, show all folders, more folders, expand folders, sidebar", "folder, tampilkan semua folder, folder lainnya, perluas folder, bilah samping"),
-    quick_preview_text: with_id_keywords("preview, snippet, message preview, preview lines", "pratinjau, cuplikan, pratinjau pesan, baris pratinjau"),
-    signature: with_id_keywords("signature, sign off, footer", "tanda tangan, salam penutup, footer"),
-    haptic_feedback_title: with_id_keywords("haptics, vibration, vibrate, feedback", "haptik, getaran, bergetar, umpan balik"),
-    haptic_feedback_label: with_id_keywords("haptics, vibration, vibrate", "haptik, getaran, bergetar"),
-    customize_toolbar: with_id_keywords("toolbar, actions, buttons, quick actions", "bilah alat, tindakan, tombol, tindakan cepat"),
-    academic_discount_title: with_id_keywords("student, journalist, education, academic, discount, school", "mahasiswa, jurnalis, pendidikan, akademik, diskon, sekolah"),
-    change_plan: with_id_keywords("upgrade, downgrade, change plan, switch plan, subscription", "tingkatkan paket, turunkan paket, ubah paket, ganti paket, langganan"),
-    billing_payment_method: with_id_keywords("credit card, card, payment, update card, paypal", "kartu kredit, kartu, pembayaran, perbarui kartu, paypal"),
-    switch_to_yearly: with_id_keywords("annual, yearly, billing interval, save money", "tahunan, per tahun, interval tagihan, hemat"),
-    switch_to_monthly: with_id_keywords("monthly, billing interval, monthly billing", "bulanan, per bulan, interval tagihan, tagihan bulanan"),
-    cancel_plan: with_id_keywords("cancel, cancel subscription, downgrade, stop paying", "batalkan, batalkan langganan, turunkan paket, berhenti membayar"),
-    use_credits_for_renewals: with_id_keywords("credits, renew, renewal, credit balance", "kredit, perpanjang, perpanjangan, saldo kredit"),
-    recent_transactions: with_id_keywords("transactions, history, credit history, payments", "transaksi, riwayat, riwayat kredit, pembayaran"),
-    credits: with_id_keywords("credit balance, top up, credits, balance", "saldo kredit, isi saldo, kredit, saldo"),
-    billing_renewals_heading: with_id_keywords("renewal, renew, auto renew, next payment", "perpanjangan, perpanjang, perpanjangan otomatis, pembayaran berikutnya"),
-    billing_plan_heading: with_id_keywords("plan, subscription, current plan, tier", "paket, langganan, paket saat ini, tingkat paket"),
-    fam_org_manage_billing: with_id_keywords("family billing, family payment, family plan", "tagihan keluarga, pembayaran keluarga, paket keluarga"),
-    family_leave: with_id_keywords("leave family, exit family, remove me", "keluar dari keluarga, tinggalkan keluarga, hapus keanggotaan saya"),
-    fam_org_add_member: with_id_keywords("add member, invite, family member, seat", "tambah anggota, undang, anggota keluarga, kursi"),
-    family_members: with_id_keywords("members, family members, people, seats", "anggota, anggota keluarga, orang, kursi"),
-    fam_org_filters_new: with_id_keywords("family filter, organization filter, new filter", "filter keluarga, filter organisasi, filter baru"),
-    fam_org_sec_require_2fa: with_id_keywords("require 2fa, enforce two factor, family security", "wajibkan 2fa, wajibkan autentikasi dua faktor, keamanan keluarga"),
-    fam_org_sec_grace: with_id_keywords("grace period, new members, setup time", "masa tenggang, anggota baru, waktu penyiapan"),
-    fam_org_sec_max_sessions: with_id_keywords("session limit, max sessions, devices per member", "batas sesi, sesi maksimum, perangkat per anggota"),
-    fam_org_sec_auto_signout: with_id_keywords("auto sign out, session timeout, inactivity", "keluar otomatis, batas waktu sesi, tidak aktif"),
-    referral_program: with_id_keywords("referral, refer, invite friends, share code", "referral, rujukan, undang teman, bagikan kode"),
-    add_storage: with_id_keywords("buy storage, extra storage, more space, storage add-on", "beli penyimpanan, penyimpanan tambahan, tambah ruang, add-on penyimpanan"),
-    storage: with_id_keywords("storage, space, quota, disk, usage", "penyimpanan, ruang, kuota, disk, penggunaan"),
-    available_plans: with_id_keywords("plans, pricing, upgrade, tiers", "paket, harga, tingkatkan, tingkatan"),
-    compare_plans: with_id_keywords("compare plans, pricing, plan features, upgrade", "bandingkan paket, harga, fitur paket, tingkatkan"),
-    common_contact_support: with_id_keywords("support, help, contact, billing question", "dukungan, bantuan, kontak, pertanyaan tagihan"),
-    blocked_senders_title: with_id_keywords("block, blocklist, blacklist, ban sender, blocked addresses", "blokir, daftar blokir, daftar hitam, larang pengirim, alamat diblokir"),
-    bridge_installations: with_id_keywords("bridge devices, installations, paired, revoke bridge", "perangkat bridge, instalasi, dipasangkan, cabut bridge"),
-    bridge_support_title: with_id_keywords("bridge help, setup help, troubleshoot", "bantuan bridge, panduan penyiapan, pemecahan masalah"),
-    categories_title: with_id_keywords("categories, tabs, inbox tabs, sorting", "kategori, tab, tab kotak masuk, pengurutan"),
-    default_sender_group: with_id_keywords("sending, from address, sender", "pengiriman, alamat dari, pengirim"),
-    compose_defaults_title: with_id_keywords("formatting, default format, compose style", "pemformatan, format default, gaya penulisan"),
-    plain_text_compose_label: with_id_keywords("plain text, rich text, html, format, compose", "teks biasa, teks kaya, html, format, tulis email"),
-    compose_default_font_size: with_id_keywords("font size, text size, compose, default font", "ukuran font, ukuran teks, penulisan, font default"),
-    compose_default_font_color: with_id_keywords("font color, text color, compose, default color", "warna font, warna teks, penulisan, warna default"),
-    reply_defaults_title: with_id_keywords("reply, replies, quoting", "balasan, kutipan"),
-    reply_include_quoted: with_id_keywords("quote, quoted text, original message, reply", "kutipan, teks kutipan, pesan asli, balasan"),
-    reply_prefix_subject: with_id_keywords("re, subject prefix, reply subject", "re, awalan subjek, subjek balasan"),
-    default_sender_title: with_id_keywords("default sender, from address, send as, alias, identity", "pengirim default, alamat dari, kirim sebagai, alias, identitas"),
-    build_info: with_id_keywords("version, build, release, build number", "versi, build, rilis, nomor build"),
-    session_account: with_id_keywords("session, account id, debug session", "sesi, id akun, sesi debug"),
-    performance: with_id_keywords("performance, memory, speed, metrics", "performa, memori, kecepatan, metrik"),
-    actions: with_id_keywords("developer actions, clear cache, reset, debug", "tindakan pengembang, hapus cache, reset, debug"),
-    alias_tab_domains: with_id_keywords("domains, custom domain, own domain", "domain, domain khusus, domain sendiri"),
-    domain_purchase_purchased_label: with_id_keywords("purchased domains, bought domains, registered domains", "domain yang dibeli, domain terdaftar, domain milik saya"),
-    encryption_behavior: with_id_keywords("encryption, pgp, openpgp, e2ee", "enkripsi, pgp, openpgp, e2ee"),
-    auto_discover_keys_title: with_id_keywords("wkd, dane, keyserver, key lookup, recipient keys", "wkd, dane, server kunci, pencarian kunci, kunci penerima"),
-    encrypt_by_default_title: with_id_keywords("always encrypt, pgp, encrypt automatically", "selalu enkripsi, pgp, enkripsi otomatis"),
-    require_encryption_title: with_id_keywords("require encryption, block unencrypted, force pgp", "wajibkan enkripsi, blokir tanpa enkripsi, paksa pgp"),
-    show_encryption_indicators_title: with_id_keywords("lock icon, encrypted badge, indicator", "ikon gembok, lencana terenkripsi, indikator enkripsi"),
-    publish_keys_wkd_title: with_id_keywords("wkd, web key directory, publish key, public key", "wkd, direktori kunci web, terbitkan kunci, kunci publik"),
-    alias_pgp_title: with_id_keywords("alias, pgp, signature, signing, public key, key sharing", "alias, pgp, tanda tangan, penandatanganan, kunci publik, berbagi kunci"),
-    publish_to_keyservers_title: with_id_keywords("keyserver, keys.openpgp.org, publish key", "server kunci, keys.openpgp.org, terbitkan kunci"),
-    keyserver_addresses_title: with_id_keywords("keyserver, publish addresses, public key addresses", "server kunci, terbitkan alamat, alamat kunci publik"),
-    key_fingerprint: with_id_keywords("fingerprint, verification code, key id", "sidik jari, kode verifikasi, id kunci"),
-    external_key_algorithm: with_id_keywords("algorithm, rsa, ecc, curve25519", "algoritma, rsa, ecc, curve25519"),
-    external_key_expiry: with_id_keywords("expiry, expiration, expires, key validity", "masa berlaku, kedaluwarsa, berakhir, validitas kunci"),
-    external_key_title: with_id_keywords("pgp, openpgp, gpg, import key, own key, external key, private key", "pgp, openpgp, gpg, impor kunci, kunci sendiri, kunci eksternal, kunci privat"),
-    external_key_your_key: with_id_keywords("imported key, pgp key, own key", "kunci yang diimpor, kunci pgp, kunci sendiri"),
-    external_key_publish_label: with_id_keywords("publish key, external senders, wkd, public key", "terbitkan kunci, pengirim eksternal, wkd, kunci publik"),
-    external_key_stop_publishing: with_id_keywords("unpublish key, stop publishing, hide key", "jangan terbitkan kunci, hentikan publikasi, sembunyikan kunci"),
-    encryption_keys: with_id_keywords("keys, encryption keys, pgp keys, key pair", "kunci, kunci enkripsi, kunci pgp, pasangan kunci"),
-    your_encryption_key: with_id_keywords("pgp key, openpgp, public key, fingerprint", "kunci pgp, openpgp, kunci publik, sidik jari"),
-    current_key_status: with_id_keywords("key status, key age, current key", "status kunci, usia kunci, kunci saat ini"),
-    export_step_scope_title: with_id_keywords("export scope, what to export, select data", "cakupan ekspor, apa yang diekspor, pilih data"),
-    export_scope_settings_title: with_id_keywords("export settings, export rules, backup settings", "ekspor pengaturan, ekspor aturan, cadangan pengaturan"),
-    export_security_section_title: with_id_keywords("verification, confirm identity, export security", "verifikasi, konfirmasi identitas, keamanan ekspor"),
-    export_security_password_row_title: with_id_keywords("password, 2fa, verify export", "kata sandi, 2fa, verifikasi ekspor"),
-    support_email_label: with_id_keywords("email support, contact, help, support address", "email dukungan, kontak, bantuan, alamat dukungan"),
-    support_help_label: with_id_keywords("help center, faq, guides, documentation, knowledge base", "pusat bantuan, faq, panduan, dokumentasi, basis pengetahuan"),
-    support_status_label: with_id_keywords("status, outage, downtime, service status, uptime", "status, gangguan, waktu henti, status layanan, uptime"),
-    support_security_label: with_id_keywords("security report, vulnerability, bug bounty, responsible disclosure", "laporan keamanan, kerentanan, bug bounty, pengungkapan bertanggung jawab"),
-    folder_retention_title: with_id_keywords("folder auto-clean, retention, auto delete, clean folder, delete old emails", "pembersihan otomatis folder, retensi, hapus otomatis, bersihkan folder, hapus email lama"),
-    mail_rules_templates_button: with_id_keywords("rule templates, preset rules, examples", "templat aturan, aturan bawaan, contoh aturan"),
-    ghost_aliases_title: with_id_keywords("ghost mode, burner, temporary email, disposable", "ghost mode, email sementara, email sekali pakai, email anonim"),
-    import_emails_title: with_id_keywords("import, migrate, move mail, transfer email", "impor, migrasi, pindahkan email, transfer email"),
-    connected_accounts_title: with_id_keywords("connected accounts, linked accounts, external mailbox", "akun terhubung, akun tertaut, kotak surat eksternal"),
-    recent_imports: with_id_keywords("import history, past imports, import status", "riwayat impor, impor sebelumnya, status impor"),
-    import_how_it_works: with_id_keywords("import help, how import works", "bantuan impor, cara kerja impor"),
-    regroup_conversations_title: with_id_keywords("regroup, conversations, threads, group replies", "kelompokkan ulang, percakapan, utas, kelompokkan balasan"),
-    regroup_conversations_label: with_id_keywords("regroup, merge conversations, fix threads, imported mail", "kelompokkan ulang, gabungkan percakapan, perbaiki utas, email impor"),
-    mail_rules_title: with_id_keywords("filters, rules, mail rules, organize, automation", "filter, aturan, aturan email, atur email, otomatisasi"),
-    notifications: with_id_keywords("notifications, alerts, notify", "notifikasi, pemberitahuan, peringatan"),
-    desktop: with_id_keywords("desktop notifications, browser notifications, system alerts", "notifikasi desktop, notifikasi browser, peringatan sistem"),
-    push: with_id_keywords("push notifications, mobile notifications, phone alerts", "notifikasi push, notifikasi seluler, peringatan ponsel"),
-    events: with_id_keywords("events, notification events, what to notify", "acara, peristiwa notifikasi, notifikasi apa saja"),
-    product_updates: with_id_keywords("news, announcements, release notes, product news", "berita, pengumuman, catatan rilis, berita produk"),
-    special_offers: with_id_keywords("offers, deals, discounts, promotions, marketing", "penawaran, promo, diskon, promosi, pemasaran"),
-    quiet_hours: with_id_keywords("do not disturb, dnd, silence, schedule, mute hours", "jangan ganggu, dnd, senyapkan, jadwal, jam hening"),
-    enable_quiet_hours: with_id_keywords("do not disturb, dnd, silence, mute", "jangan ganggu, dnd, senyapkan, bisukan"),
-    channels: with_id_keywords("channels, notification channels, push, desktop", "saluran, saluran notifikasi, push, desktop"),
-    sound_new_notifications: with_id_keywords("sound, chime, audio, notification sound", "suara, bunyi, audio, suara notifikasi"),
-    referral_your_discount: with_id_keywords("discount, referral discount, savings", "diskon, diskon referral, penghematan"),
-    affiliate_program: with_id_keywords("affiliate, partner, commission, earn", "afiliasi, mitra, komisi, dapatkan penghasilan"),
-    referral_claim_title: with_id_keywords("invite code, claim referral, redeem code", "kode undangan, klaim referral, tukarkan kode"),
-    send_referral_to_contacts: with_id_keywords("email contacts, invite contacts, share referral", "email kontak, undang kontak, bagikan referral"),
-    referral_how_it_works: with_id_keywords("how referrals work, referral help", "cara kerja referral, bantuan referral"),
-    referral_rewards: with_id_keywords("rewards, bonus, free storage, earn", "hadiah, bonus, penyimpanan gratis, dapatkan"),
-    referral_history: with_id_keywords("referral history, invited friends, past referrals", "riwayat referral, teman yang diundang, referral sebelumnya"),
-    account_recovery_title: with_id_keywords("recovery, restore account, forgot password, recovery methods", "pemulihan, pulihkan akun, lupa kata sandi, metode pemulihan"),
-    recovery_codes_show: with_id_keywords("show codes, recovery codes, backup codes", "tampilkan kode, kode pemulihan, kode cadangan"),
-    common_recover_data_title: with_id_keywords("recover data, locked data, unlock old mail", "pulihkan data, data terkunci, buka email lama"),
-    app_lock_pin: with_id_keywords("pin, app lock, lock app, pin code, passcode", "pin, kunci aplikasi, kunci app, kode pin, kode sandi"),
-    basics_section_title: with_id_keywords("basics, password, account security", "dasar, kata sandi, keamanan akun"),
-    duress_pin: with_id_keywords("panic pin, fake pin, coercion, duress", "pin panik, pin palsu, paksaan, pin darurat"),
-    security_keys: with_id_keywords("yubikey, fido, webauthn, passkey, hardware key, security key", "yubikey, fido, webauthn, passkey, kunci perangkat keras, kunci keamanan"),
-    password: with_id_keywords("password, change password, reset password, passphrase", "kata sandi, ubah kata sandi, atur ulang kata sandi, frasa sandi"),
-    change_password: with_id_keywords("password, change password, reset password, passphrase", "kata sandi, ubah kata sandi, ganti kata sandi, frasa sandi"),
-    browsers_and_devices: with_id_keywords("sessions, devices, browsers, signed in, sign out", "sesi, perangkat, browser, masuk, keluar"),
-    trusted_2fa_title: with_id_keywords("trusted devices, remember device, skip 2fa", "perangkat tepercaya, ingat perangkat, lewati 2fa"),
-    authenticator_app: with_id_keywords("2fa, two factor, otp, totp, authenticator, mfa", "2fa, autentikasi dua faktor, otp, totp, autentikator, mfa"),
-    two_factor_auth: with_id_keywords("2fa, two factor, otp, totp, authenticator, mfa", "2fa, autentikasi dua faktor, otp, totp, autentikator, mfa"),
-    login_alerts_sessions_title: with_id_keywords("login alerts, sessions, sign-in alerts", "peringatan masuk, sesi, peringatan login"),
-    login_alerts: with_id_keywords("login alerts, new sign-in, sign-in notification", "peringatan masuk, masuk baru, notifikasi login"),
-    session_security: with_id_keywords("session security, session timeout, sessions", "keamanan sesi, batas waktu sesi, sesi"),
-    recent_sign_ins: with_id_keywords("sign-in history, login history, recent logins", "riwayat masuk, riwayat login, login terbaru"),
-    forward_secrecy: with_id_keywords("forward secrecy, ratchet, key rotation, pfs", "forward secrecy, ratchet, rotasi kunci, pfs"),
-    encryption: with_id_keywords("encryption, pgp, openpgp, keys, e2ee", "enkripsi, pgp, openpgp, kunci, e2ee"),
-    tracking_protection_title: with_id_keywords("tracker, tracking, spy pixel, privacy", "pelacak, pelacakan, piksel mata-mata, privasi"),
-    images_section_title: with_id_keywords("images, remote images, pictures, load images", "gambar, gambar eksternal, foto, muat gambar"),
-    block_remote_images_label: with_id_keywords("remote images, load images, external images, block images", "gambar jarak jauh, muat gambar, gambar eksternal, blokir gambar"),
-    html_content_section_title: with_id_keywords("html, rich content, styles, fonts", "html, konten kaya, gaya, font"),
-    error_reports_title: with_id_keywords("crash reports, telemetry, diagnostics, error reports", "laporan kerusakan, telemetri, diagnostik, laporan kesalahan"),
-    vanguard_title: with_id_keywords("vanguard, lockdown, advanced protection", "vanguard, penguncian, perlindungan lanjutan"),
-    email_signature_title: with_id_keywords("signature, sign off, footer", "tanda tangan email, salam penutup, footer"),
-    show_badges_in_signature: with_id_keywords("badge, signature badge, flair", "lencana, lencana tanda tangan, hiasan"),
-    signature_placement: with_id_keywords("signature position, above quote, below quote, placement", "posisi tanda tangan, di atas kutipan, di bawah kutipan, penempatan"),
-    show_signature_separator: with_id_keywords("separator, dashes, signature line, delimiter", "pemisah, garis, tanda tangan, delimiter"),
-    show_aster_branding: with_id_keywords("watermark, branding, sent with aster, footer", "watermark, merek, dikirim dengan aster, footer"),
-    sound: with_id_keywords("sound, audio, chime, volume", "suara, audio, bunyi, volume"),
-    storage_breakdown_title: with_id_keywords("storage usage, what uses space, breakdown", "penggunaan penyimpanan, penggunaan ruang, rincian penyimpanan"),
-    storage_capacity_title: with_id_keywords("capacity, quota, storage limit, space", "kapasitas, kuota, batas penyimpanan, ruang"),
-    desktop_bridge_upgrade_title: with_id_keywords("bridge, mail client, imap, smtp, desktop client", "bridge, klien email, imap, smtp, klien desktop"),
-    desktop_bridge_title: with_id_keywords("bridge, mail client, imap, smtp, desktop client", "bridge, klien email, imap, smtp, klien desktop"),
-    updates: with_id_keywords("updates, new version, upgrade app", "pembaruan, versi baru, perbarui aplikasi"),
-    updates_auto_label: with_id_keywords("auto update, automatic updates, update automatically", "pembaruan otomatis, perbarui otomatis"),
-    vacation_reply_title: with_id_keywords("auto reply, out of office, ooo, away message, autoresponder, vacation", "balasan otomatis, di luar kantor, pesan sedang pergi, penjawab otomatis, liburan"),
-    build: with_id_keywords("version, build, build number, release", "versi, build, nomor build, rilis"),
-    auth_privacy_policy: with_id_keywords("privacy policy, data policy, legal", "kebijakan privasi, kebijakan data, hukum"),
-    auth_terms_of_service: with_id_keywords("terms, terms of service, tos, legal", "ketentuan, ketentuan layanan, tos, hukum"),
-    mail_view_keyboard_shortcuts: with_id_keywords("keyboard shortcuts, hotkeys, keybindings", "pintasan papan ketik, hotkey, keybinding"),
-    trusted_devices_revoke_all: with_id_keywords("revoke all, remove devices, untrust all", "cabut semua, hapus perangkat, batalkan kepercayaan semua perangkat"),
+    theme_dark: with_id_keywords(
+      "dark mode, night mode, theme",
+      "mode gelap, tema gelap, tampilan malam",
+    ),
+    theme_light: with_id_keywords(
+      "light mode, theme",
+      "mode terang, tema terang, tampilan siang",
+    ),
+    theme_system: with_id_keywords(
+      "system theme, auto theme, match device",
+      "tema sistem, ikuti sistem, ikuti perangkat, otomatis",
+    ),
+    theme_sync_across_devices: with_id_keywords(
+      "theme sync, per device theme, device theme, separate theme",
+      "sinkronisasi tema, tema tiap perangkat, tema per perangkat",
+    ),
+    hide_scrollbars: with_id_keywords(
+      "scroll bars, scrollbars, hide scroll bars, scrolling, scroll indicator",
+      "bilah gulir, sembunyikan bilah gulir, indikator gulir",
+    ),
+    custom_theme_colors_title: with_id_keywords(
+      "color theme, purple, green, rose, orange, teal, indigo, amber, cyan, slate, aster blue, blue, lime, fuchsia, magenta, emerald, pink, black, dark, oled, accent color",
+      "warna tema, ungu, hijau, merah muda, oranye, toska, nila, kuning sawo, biru muda, abu-abu, biru Aster, biru, hijau limau, fuchsia, magenta, zamrud, hitam, gelap, oled, warna aksen",
+    ),
+    custom_theme_title: with_id_keywords(
+      "custom color, palette, seed color, custom palette, starplan, premium theme",
+      "warna khusus, palet warna, warna dasar, palet kustom, tema premium",
+    ),
+    font_choice_title: with_id_keywords(
+      "font switcher, typeface, font family, starplan",
+      "pilih font, jenis huruf, keluarga font, tipe huruf",
+    ),
+    email_font_choice_title: with_id_keywords(
+      "monospace, mono, message font, reading font, email typeface, courier",
+      "monospace, font monospasi, font pesan, font baca, jenis huruf email",
+    ),
+    density: with_id_keywords(
+      "layout density, compact, comfortable, cozy",
+      "kerapatan tata letak, ringkas, nyaman, padat",
+    ),
+    settings_search_language: with_id_keywords(
+      "locale, region",
+      "bahasa, lokal, wilayah, regional",
+    ),
+    date_format: with_id_keywords(
+      "date format, dd/mm/yyyy, mm/dd/yyyy, date style",
+      "format tanggal, tanggal, hari bulan tahun, bulan tanggal tahun",
+    ),
+    time_format: with_id_keywords(
+      "12 hour, 24 hour, clock",
+      "format waktu, jam 12, jam 24, format jam",
+    ),
+    time_zone: with_id_keywords(
+      "timezone, utc, region, local time",
+      "zona waktu, utc, wilayah, waktu setempat",
+    ),
+    alias_display_name_label: with_id_keywords(
+      "change name, username, handle, profile photo, avatar, picture, change photo",
+      "ubah nama, nama pengguna, nama tampilan, foto profil, avatar, gambar profil",
+    ),
+    common_recovery_email_label: with_id_keywords(
+      "recovery email, backup email, reset email, forgot password",
+      "email pemulihan, email cadangan, email untuk reset kata sandi, lupa kata sandi",
+    ),
+    session_timeout: with_id_keywords(
+      "auto-logout, auto logout, inactivity timeout, sign out automatically",
+      "keluar otomatis, batas waktu sesi, waktu tidak aktif, otomatis keluar",
+    ),
+    common_delete_account: with_id_keywords(
+      "close account, remove account",
+      "tutup akun, hapus akun, nonaktifkan akun",
+    ),
+    font_size: with_id_keywords(
+      "font size, larger text, zoom",
+      "ukuran font, ukuran huruf, teks lebih besar, perbesar teks",
+    ),
+    reduce_motion: with_id_keywords(
+      "animations, transitions",
+      "kurangi gerakan, animasi, transisi, efek gerak",
+    ),
+    high_contrast: with_id_keywords(
+      "contrast, high contrast, visibility, accessibility",
+      "kontras tinggi, keterbacaan, aksesibilitas, visibilitas",
+    ),
+    common_change_password_label: with_id_keywords(
+      "reset password, update password",
+      "ubah kata sandi, ganti kata sandi, atur ulang kata sandi",
+    ),
+    criterion_two_factor: with_id_keywords(
+      "2fa, totp, authenticator app, otp, google authenticator, two factor",
+      "autentikasi dua faktor, 2fa, aplikasi autentikator, kode otp, verifikasi dua langkah",
+    ),
+    settings_search_passkeys: with_id_keywords(
+      "fido, webauthn, biometric, face id, touch id, fingerprint, hardware security keys, yubikey, fido2, security key, usb key, rename passkey, rename hardware key",
+      "passkey, biometrik, face id, touch id, sidik jari, kunci keamanan, yubikey, kunci usb, ubah nama passkey",
+    ),
+    backup_codes: with_id_keywords(
+      "recovery codes, one-time codes",
+      "kode pemulihan, kode cadangan, kode sekali pakai",
+    ),
+    settings_search_account_recovery: with_id_keywords(
+      "restore account, forgot password, recovery methods",
+      "pemulihan akun, pulihkan akun, lupa kata sandi, metode pemulihan",
+    ),
+    feature_recovery_codes: with_id_keywords(
+      "regenerate codes, backup codes, recovery phrase, one-time codes",
+      "buat ulang kode, kode cadangan, frasa pemulihan, kode sekali pakai",
+    ),
+    settings_search_active_sessions: with_id_keywords(
+      "sign out all devices, logout everywhere, login history",
+      "keluar dari semua perangkat, riwayat masuk, perangkat yang masuk",
+    ),
+    link_device: with_id_keywords(
+      "add device, pair device, sign in on another device, device code",
+      "tambahkan perangkat, hubungkan perangkat, pasangkan perangkat, masuk di perangkat lain, kode perangkat",
+    ),
+    account_security_review_cta: with_id_keywords(
+      "security checkup, protection score, account protection",
+      "pemeriksaan keamanan, skor perlindungan, keamanan akun, lindungi akun",
+    ),
+    export_public_key_label: with_id_keywords(
+      "download public key, share public key, key algorithm, ecc, curve25519, rsa, algorithm",
+      "unduh kunci publik, bagikan kunci publik, algoritma kunci, kurva eliptik",
+    ),
+    export_private_key_label: with_id_keywords(
+      "download private key, backup private key, import key, upload key, restore key",
+      "unduh kunci privat, cadangkan kunci privat, impor kunci, unggah kunci, pulihkan kunci",
+    ),
+    rotate_keys_now: with_id_keywords(
+      "rotate encryption key, key rotation, new key, regenerate key",
+      "rotasi kunci enkripsi, ganti kunci, kunci baru, buat ulang kunci",
+    ),
+    feature_recovery_codes_encryption: with_id_keywords(
+      "regenerate codes, backup codes",
+      "buat ulang kode, kode cadangan, kode pemulihan",
+    ),
+    storage_format_title: with_id_keywords(
+      "ipfs, decentralized",
+      "ipfs, terdesentralisasi, penyimpanan terdistribusi",
+    ),
+    obscure_subject_title: with_id_keywords(
+      "obscure subject, protected headers, encrypted subject, hide subject",
+      "samarkan subjek, header terlindungi, subjek terenkripsi, sembunyikan subjek",
+    ),
+    trusted_devices: with_id_keywords(
+      "trusted devices, remembered devices, device list",
+      "perangkat tepercaya, perangkat yang diingat, daftar perangkat",
+    ),
+    trusted_devices_revoke: with_id_keywords(
+      "revoke device, remove device, untrust",
+      "cabut perangkat, hapus perangkat, batalkan kepercayaan perangkat",
+    ),
+    sign_out_all_other: with_id_keywords(
+      "sign out device, log out other devices, sign out everywhere",
+      "keluarkan perangkat, keluar dari perangkat lain, keluar dari semua perangkat",
+    ),
+    create_alias: with_id_keywords(
+      "new alias, add alias, create alias, masked email",
+      "alias baru, tambahkan alias, buat alias, email samaran, alamat alternatif",
+    ),
+    settings_search_custom_domain: with_id_keywords(
+      "add domain, domain setup",
+      "tambahkan domain, siapkan domain, domain milik sendiri",
+    ),
+    domain_purchase_banner_cta: with_id_keywords(
+      "purchase domain, register domain, domain search, new domain",
+      "beli domain, daftarkan domain, cari domain, domain baru",
+    ),
+    verify_all_records: with_id_keywords(
+      "domain verification, verify domain, dns setup",
+      "verifikasi domain, validasi domain, penyiapan dns, periksa catatan dns",
+    ),
+    settings_search_dns_records: with_id_keywords(
+      "mx record, dkim, spf, dmarc",
+      "catatan mx, dkim, spf, dmarc, dns",
+    ),
+    common_delete_alias: with_id_keywords(
+      "remove alias, deactivate alias",
+      "hapus alias, nonaktifkan alias, cabut alias",
+    ),
+    current_plan: with_id_keywords(
+      "plan, subscription, tier, current plan",
+      "paket, langganan, tingkat paket, paket saat ini",
+    ),
+    manage_plan: with_id_keywords(
+      "upgrade plan, upgrade, change plan, pro, star, supernova",
+      "tingkatkan paket, ubah paket, paket pro, star, supernova",
+    ),
+    cancel_subscription: with_id_keywords(
+      "cancel, downgrade",
+      "batalkan langganan, berhenti berlangganan, turunkan paket",
+    ),
+    settings_search_payment_method: with_id_keywords(
+      "credit card, add card, update card",
+      "kartu kredit, tambah kartu, perbarui kartu, metode pembayaran",
+    ),
+    billing_history: with_id_keywords(
+      "invoices, receipts, past payments",
+      "faktur, tanda terima, riwayat pembayaran, pembayaran sebelumnya",
+    ),
+    settings_search_storage_add_on: with_id_keywords(
+      "buy storage, extra storage, more space",
+      "beli penyimpanan, penyimpanan tambahan, tambah ruang",
+    ),
+    your_referral_link: with_id_keywords(
+      "referral code, invite code, share code",
+      "kode referral, kode undangan, tautan rujukan",
+    ),
+    copy_link: with_id_keywords(
+      "invite a friend, refer, share",
+      "undang teman, ajak teman, bagikan tautan",
+    ),
+    gmail_import: with_id_keywords(
+      "import from gmail, google import, migrate gmail",
+      "impor dari gmail, pindahkan email google, migrasi gmail",
+    ),
+    outlook_import: with_id_keywords(
+      "import from outlook, microsoft import, migrate outlook",
+      "impor dari outlook, pindahkan email microsoft, migrasi outlook",
+    ),
+    manual_import: with_id_keywords(
+      "import from imap, imap import, pop3 import, migrate imap, mbox, eml, proton, protonmail",
+      "impor dari imap, impor pop3, migrasi imap, mbox, eml, proton, protonmail",
+    ),
+    bridge_app_name: with_id_keywords(
+      "download bridge, installer, desktop bridge, thunderbird, apple mail, mac mail",
+      "unduh bridge, pemasang, bridge desktop, thunderbird, apple mail",
+    ),
+    bridge_cli_name: with_id_keywords(
+      "cli, command line, terminal, headless, ssh, server, aster-bridge",
+      "cli, baris perintah, terminal, tanpa antarmuka, ssh, server, aster-bridge",
+    ),
+    smtp_tokens: with_id_keywords(
+      "smtp settings, smtp server, smtp port, outgoing mail, imap settings, imap server, imap port, incoming mail, pop3, jmap",
+      "pengaturan smtp, server smtp, port smtp, email keluar, pengaturan imap, email masuk, pop3, jmap",
+    ),
+    settings_search_connect_apple_mail: with_id_keywords(
+      "apple mail setup, mac mail",
+      "penyiapan apple mail, email mac, hubungkan apple mail",
+    ),
+    common_push_notifications: with_id_keywords(
+      "enable notifications, disable notifications",
+      "aktifkan notifikasi, nonaktifkan notifikasi, pemberitahuan push",
+    ),
+    desktop_notifications: with_id_keywords(
+      "desktop notifications, browser notifications, system alerts",
+      "notifikasi desktop, notifikasi browser, peringatan sistem",
+    ),
+    ext_v2_notify_sources_title: with_id_keywords(
+      "notification sources, external accounts, connected accounts, account notifications",
+      "sumber notifikasi, akun eksternal, akun terhubung, notifikasi akun",
+    ),
+    notification_sound: with_id_keywords(
+      "new mail sound, audio, chime, play sound, mute",
+      "suara email baru, audio, bunyi notifikasi, bunyikan, bisukan",
+    ),
+    iconic_sounds: with_id_keywords(
+      "sound effects, audio, chime, send sound, undo send, aster sounds",
+      "efek suara, audio, bunyi, suara kirim, urungkan pengiriman, suara aster",
+    ),
+    badge_count_setting: with_id_keywords(
+      "badge count, app icon badge, unread count",
+      "jumlah lencana, lencana ikon aplikasi, jumlah belum dibaca",
+    ),
+    toast_position: with_id_keywords(
+      "toast position, popup position, top right, bottom right, top left, bottom left",
+      "posisi toast, posisi pop-up, kanan atas, kanan bawah, kiri atas, kiri bawah",
+    ),
+    add_signature: with_id_keywords(
+      "new signature, create signature, add signature",
+      "tanda tangan baru, buat tanda tangan, tambahkan tanda tangan email",
+    ),
+    signature_mode: with_id_keywords(
+      "edit signature, signature mode, html signature, rich text, plain text signature, automatic, manual",
+      "edit tanda tangan, mode tanda tangan, tanda tangan html, teks kaya, teks biasa, otomatis, manual",
+    ),
+    create_template: with_id_keywords(
+      "new template, add template",
+      "templat baru, tambah templat, buat templat",
+    ),
+    email_templates_title: with_id_keywords(
+      "manage templates, edit template, delete template",
+      "kelola templat, edit templat, hapus templat",
+    ),
+    settings_search_reading_pane: with_id_keywords(
+      "preview pane, split view",
+      "panel pratinjau, tampilan terpisah, panel baca",
+    ),
+    settings_view_mode: with_id_keywords(
+      "settings popup, settings full screen, settings window, open settings",
+      "jendela pengaturan, pengaturan layar penuh, buka pengaturan",
+    ),
+    feature_undo_send: with_id_keywords(
+      "unsend, recall email",
+      "batalkan pengiriman, tarik kembali email, urungkan kirim",
+    ),
+    family_filters_action_mark_read: with_id_keywords(
+      "mark as read, read, unread",
+      "tandai sudah dibaca, tandai belum dibaca, status baca",
+    ),
+    auto_advance: with_id_keywords(
+      "auto advance, next email, open next, auto open",
+      "lanjut otomatis, email berikutnya, buka berikutnya",
+    ),
+    swipe_actions: with_id_keywords(
+      "swipe gesture",
+      "gestur geser, tindakan geser, usap layar",
+    ),
+    alias_pref_unsubscribe_block_contact: with_id_keywords(
+      "blocklist, ban sender",
+      "daftar blokir, blokir pengirim, larang pengirim",
+    ),
+    settings_search_allowlist: with_id_keywords(
+      "whitelist, safe senders, trusted senders",
+      "daftar izin, pengirim aman, pengirim tepercaya",
+    ),
+    mail_rules_create_rule: with_id_keywords(
+      "add rule, new filter, create filter, filter, filters, email filter, organize mail",
+      "tambah aturan, filter baru, buat filter email, atur email otomatis",
+    ),
+    settings_search_auto_label: with_id_keywords(
+      "automatic label, tag email",
+      "label otomatis, beri label email otomatis, tag email",
+    ),
+    settings_search_auto_archive: with_id_keywords(
+      "automatic archive",
+      "arsip otomatis, arsipkan otomatis",
+    ),
+    mail_move_to_folder: with_id_keywords(
+      "move to folder, folder, organize",
+      "pindahkan ke folder, folder, atur email",
+    ),
+    smtp_token_generate: with_id_keywords(
+      "smtp token, smtp password, app password, create token, revoke smtp token, delete token, remove token",
+      "token smtp, kata sandi smtp, kata sandi aplikasi, buat token, cabut token",
+    ),
+    your_feedback: with_id_keywords(
+      "your feedback, report a bug, bug report, submit bug, feature request, suggest feature, request feature",
+      "masukan Anda, laporkan bug, laporan bug, kirim bug, permintaan fitur, usulkan fitur",
+    ),
+    other_ways_to_reach: with_id_keywords(
+      "get help, support ticket, reach us",
+      "dapatkan bantuan, tiket dukungan, hubungi kami",
+    ),
+    developer_mode: with_id_keywords(
+      "dev mode, debug mode",
+      "mode pengembang, mode debug, pengembangan",
+    ),
+    network: with_id_keywords(
+      "request logs, api logs, connectivity",
+      "log permintaan, log api, konektivitas, jaringan",
+    ),
+    updates_check_now: with_id_keywords(
+      "check for updates, update now, new version",
+      "periksa pembaruan, perbarui sekarang, versi baru",
+    ),
+    settings_search_auto_update: with_id_keywords(
+      "automatic updates, update automatically",
+      "pembaruan otomatis, perbarui otomatis",
+    ),
+    updates_release_notes: with_id_keywords(
+      "changelog, what's new",
+      "catatan perubahan, apa yang baru, catatan rilis",
+    ),
+    family_invite_member: with_id_keywords(
+      "invite family member, add member",
+      "undang anggota keluarga, tambah anggota",
+    ),
+    fam_org_tab_members: with_id_keywords(
+      "manage family members, family members",
+      "kelola anggota keluarga, anggota keluarga",
+    ),
+    fam_kids_tab: with_id_keywords(
+      "children's accounts, kids account, child account",
+      "akun anak, akun anak-anak, anak",
+    ),
+    email_view_mode: with_id_keywords(
+      "popup, split view, full page, open email, reading layout",
+      "pop-up, tampilan terpisah, halaman penuh, buka email, tata letak baca",
+    ),
+    close_popup_on_outside_click: with_id_keywords(
+      "popup, click outside, close popup, dismiss",
+      "pop-up, klik di luar, tutup pop-up, singkirkan",
+    ),
+    open_popup_maximized: with_id_keywords(
+      "popup, full screen, maximize, open maximized, larger window",
+      "pop-up, layar penuh, maksimalkan, jendela besar",
+    ),
+    compose_window_mode: with_id_keywords(
+      "floating popup, full screen compose, minimized compose, compose layout",
+      "pop-up mengambang, tulis layar penuh, minimalkan penulisan, tata letak penulisan",
+    ),
+    reduce_transparency: with_id_keywords(
+      "transparency, blur, opaque",
+      "transparansi, buram, opak, efek blur",
+    ),
+    underline_links: with_id_keywords(
+      "links, underline",
+      "tautan, garis bawah tautan",
+    ),
+    dyslexia_friendly_font: with_id_keywords(
+      "dyslexia, opendyslexic, readable font",
+      "disleksia, opendyslexic, font mudah dibaca",
+    ),
+    text_spacing: with_id_keywords(
+      "letter spacing, line height, spacing",
+      "jarak huruf, tinggi baris, spasi teks",
+    ),
+    compact_mode: with_id_keywords(
+      "density, spacing, more content",
+      "kerapatan, spasi, lebih banyak konten, mode ringkas",
+    ),
+    common_enable_shortcuts: with_id_keywords(
+      "keyboard shortcuts, hotkeys, keybindings, keyboard navigation, screen reader, accessibility",
+      "pintasan papan ketik, hotkey, navigasi papan ketik, pembaca layar, aksesibilitas",
+    ),
+    common_keyboard_shortcuts: with_id_keywords(
+      "shortcut list, hotkey list, view all shortcuts",
+      "daftar pintasan, daftar hotkey, lihat semua pintasan",
+    ),
+    low_network_mode_label: with_id_keywords(
+      "network, performance, slow connection, metered, data saver, plain text, bandwidth, offline",
+      "jaringan lambat, performa, koneksi lambat, hemat data, teks biasa, bandwidth, luring",
+    ),
+    primary_address_label: with_id_keywords(
+      "email address, main address",
+      "alamat email, alamat utama, alamat primer",
+    ),
+    change_address: with_id_keywords(
+      "rename, new address, change email",
+      "ubah alamat, alamat baru, ganti email, ganti alamat",
+    ),
+    common_inactivity_window: with_id_keywords(
+      "auto logout, session timeout, inactivity",
+      "keluar otomatis, batas waktu sesi, tidak aktif",
+    ),
+    common_reset_all_settings: with_id_keywords(
+      "defaults, restore defaults, factory reset",
+      "default, pulihkan default, atur ulang pabrik, reset pengaturan",
+    ),
+    settings_search_quiet_hours: with_id_keywords(
+      "do not disturb, dnd, silence, schedule, mute hours",
+      "jangan ganggu, dnd, senyapkan, jadwal, jam hening",
+    ),
+    toast_duration: with_id_keywords(
+      "toast duration, popup duration, how long",
+      "durasi toast, durasi pop-up, berapa lama",
+    ),
+    new_emails: with_id_keywords(
+      "notify new mail, incoming mail alert",
+      "notifikasi email baru, peringatan email masuk",
+    ),
+    replies: with_id_keywords(
+      "reply notifications",
+      "notifikasi balasan, pemberitahuan balasan",
+    ),
+    send_test_notification: with_id_keywords(
+      "test notification, try notification",
+      "uji notifikasi, coba notifikasi, tes pemberitahuan",
+    ),
+    muted_categories: with_id_keywords(
+      "mute category, silence category, deals, newsletters, social, notifications tab, purchases, discussions, finance, travel, shopping, promotions, updates",
+      "bisukan kategori, senyapkan kategori, promo, buletin, sosial, notifikasi, pembelian, diskusi, keuangan, perjalanan, belanja, pembaruan",
+    ),
+    translate_incoming: with_id_keywords(
+      "translation, translate, language, bergamot",
+      "terjemahan, terjemahkan, bahasa, bergamot, terjemahkan email masuk",
+    ),
+    translate_my_languages: with_id_keywords(
+      "known languages, no translate",
+      "bahasa yang saya pahami, bahasa yang dikenal, jangan terjemahkan",
+    ),
+    translate_never_languages: with_id_keywords(
+      "skip translation, exclude language",
+      "lewati terjemahan, kecualikan bahasa, jangan pernah terjemahkan",
+    ),
+    translation_packs: with_id_keywords(
+      "language pack, download, storage, offline, remove models",
+      "paket bahasa, unduh bahasa, penyimpanan, luring, hapus model",
+    ),
+    conversation_grouping: with_id_keywords(
+      "thread, thread view, group emails, group by thread, conversation view, threading",
+      "utas, tampilan utas, kelompokkan email, kelompokkan percakapan",
+    ),
+    conversation_order: with_id_keywords(
+      "oldest first, newest first, thread order",
+      "terlama dahulu, terbaru dahulu, urutan utas",
+    ),
+    thread_count_position: with_id_keywords(
+      "thread count, badge position",
+      "jumlah utas, posisi lencana, hitungan percakapan",
+    ),
+    reading_pane_position: with_id_keywords(
+      "preview pane, right side, bottom, hidden",
+      "panel pratinjau, sisi kanan, bawah, tersembunyi",
+    ),
+    force_dark_mode_emails: with_id_keywords(
+      "dark emails, invert email, dark mode email",
+      "email gelap, balik warna email, mode gelap email",
+    ),
+    sidebar_width: with_id_keywords(
+      "sidebar size, panel width",
+      "ukuran bilah samping, lebar panel",
+    ),
+    minimize_sidebar: with_id_keywords(
+      "collapse sidebar, hide sidebar",
+      "ciutkan bilah samping, sembunyikan bilah samping",
+    ),
+    show_side_panel: with_id_keywords(
+      "contacts rail, side panel, disable side panel",
+      "panel kontak, panel samping, nonaktifkan panel samping",
+    ),
+    sidebar_layout: with_id_keywords(
+      "reorder sidebar, hide folders, hide labels, hide aliases, hide sidebar items, sidebar order, left panel",
+      "atur ulang bilah samping, sembunyikan folder, sembunyikan label, sembunyikan alias, urutan bilah samping",
+    ),
+    default_reply: with_id_keywords(
+      "reply all, reply to sender",
+      "balas semua, balas pengirim, balasan default",
+    ),
+    auto_save_recipients_to_contacts: with_id_keywords(
+      "auto save contacts, recent recipients, save contacts automatically, address book",
+      "simpan kontak otomatis, penerima terbaru, buku alamat",
+    ),
+    reactions_enabled: with_id_keywords(
+      "emoji reactions, thumbs up",
+      "reaksi emoji, jempol, reaksi pesan",
+    ),
+    emoji_skin_tone: with_id_keywords(
+      "emoji, skin tone, reactions, hand, color",
+      "emoji, warna kulit, reaksi, tangan",
+    ),
+    purge_locked_folder_on_delete: with_id_keywords(
+      "purge folder, destroy mail, delete protected folder, permanent delete",
+      "musnahkan folder, hapus email terlindungi, hapus folder terkunci, hapus permanen",
+    ),
+    protected_folders: with_id_keywords(
+      "folder password, lock folder, folder lock mode, unlock",
+      "kata sandi folder, kunci folder, mode kunci folder, buka kunci",
+    ),
+    folder_lock_mode: with_id_keywords(
+      "lock on leave, unlocked for session",
+      "kunci saat keluar, buka kunci selama sesi",
+    ),
+    cancellation_period: with_id_keywords(
+      "undo send delay, undo window, seconds, send delay, delay send, scheduled send",
+      "jeda urungkan pengiriman, jendela pembatalan, detik, tunda kirim, kirim terjadwal",
+    ),
+    confirm_delete: with_id_keywords(
+      "delete confirmation, ask before delete",
+      "konfirmasi hapus, tanyakan sebelum menghapus",
+    ),
+    confirm_permanent_delete: with_id_keywords(
+      "permanent delete confirmation, ask before deleting forever, delete permanently",
+      "konfirmasi hapus permanen, tanyakan sebelum menghapus selamanya",
+    ),
+    confirm_archive: with_id_keywords(
+      "archive confirmation, ask before archive",
+      "konfirmasi arsip, tanyakan sebelum mengarsipkan",
+    ),
+    confirm_spam: with_id_keywords(
+      "spam confirmation, ask before spam",
+      "konfirmasi spam, tanyakan sebelum menandai spam",
+    ),
+    spam_filter_enabled: with_id_keywords(
+      "spam filter, junk filter, junk mail, spam settings, spam sensitivity, low medium high",
+      "filter spam, filter sampah, email sampah, pengaturan spam, sensitivitas spam, rendah, sedang, tinggi",
+    ),
+    tracking_protection_enabled: with_id_keywords(
+      "tracker blocking, privacy protection",
+      "blokir pelacak, perlindungan privasi, cegah pelacakan",
+    ),
+    block_spy_pixels: with_id_keywords(
+      "tracking pixel, spy pixel, 1x1 pixel, open tracking",
+      "piksel pelacak, piksel mata-mata, piksel 1x1, pelacakan pembukaan",
+    ),
+    block_tracking_links: with_id_keywords(
+      "utm, link tracking, strip parameters",
+      "utm, pelacakan tautan, hapus parameter pelacakan",
+    ),
+    remote_image_loading: with_id_keywords(
+      "block remote images, load images, external images, ask before loading",
+      "blokir gambar eksternal, muat gambar, gambar jarak jauh, tanyakan sebelum memuat",
+    ),
+    block_remote_fonts_label: with_id_keywords(
+      "external fonts, web fonts",
+      "font eksternal, font web, huruf jarak jauh",
+    ),
+    block_remote_css_label: with_id_keywords(
+      "external stylesheets, remote styles",
+      "stylesheet eksternal, css jarak jauh, lembar gaya eksternal",
+    ),
+    image_cache_label: with_id_keywords(
+      "image cache, saved images, offline images, keep images",
+      "cache gambar, gambar tersimpan, gambar luring, simpan gambar",
+    ),
+    image_prefetch_label: with_id_keywords(
+      "prefetch images, load images on arrival, read tracking, open tracking",
+      "ambil gambar lebih awal, muat gambar saat diterima, pelacakan baca, pelacakan buka",
+    ),
+    image_cache_clear_label: with_id_keywords(
+      "clear saved images, delete image cache, remove cached images",
+      "hapus gambar tersimpan, bersihkan cache gambar, hapus gambar cache",
+    ),
+    strip_exif_on_compose_label: with_id_keywords(
+      "exif, metadata removal, image privacy",
+      "exif, hapus metadata, privasi gambar",
+    ),
+    send_error_reports_label: with_id_keywords(
+      "telemetry, diagnostics, crash reports",
+      "telemetri, diagnostik, laporan kerusakan, laporan kesalahan",
+    ),
+    prefer_plain_text_label: with_id_keywords(
+      "plain text version, text alternative, multipart",
+      "versi teks biasa, alternatif teks, multipart",
+    ),
+    html_rendering_mode_label: with_id_keywords(
+      "plain text only, disable html",
+      "hanya teks biasa, nonaktifkan html",
+    ),
+    settings_search_app_lock: with_id_keywords(
+      "pin lock, lock app, pin code",
+      "kunci pin, kunci aplikasi, kode pin, kode sandi",
+    ),
+    settings_search_duress_pin: with_id_keywords(
+      "panic pin, fake pin, coercion",
+      "pin panik, pin palsu, pin paksaan, pin darurat",
+    ),
+    plan_feat_vanguard: with_id_keywords(
+      "vanguard, advanced protection, lockdown, lockdown mode",
+      "vanguard, perlindungan lanjutan, penguncian, mode terkunci",
+    ),
+    info_login_alerts_title: with_id_keywords(
+      "new login notification, sign-in alerts",
+      "notifikasi masuk baru, peringatan proses masuk",
+    ),
+    external_link_warnings: with_id_keywords(
+      "link warning, suspicious links, confirm links",
+      "peringatan tautan, tautan mencurigakan, konfirmasi tautan",
+    ),
+    settings_search_vacation_reply: with_id_keywords(
+      "auto reply, out of office, ooo, away message, autoresponder",
+      "balasan otomatis, sedang di luar kantor, pesan tidak di tempat, penjawab otomatis, liburan",
+    ),
+    auto_forward_tab_label: with_id_keywords(
+      "forwarding, automatic forward, email forwarding, forward email, forward all mail, redirect mail",
+      "penerusan, teruskan email, pengalihan email, penerusan otomatis, teruskan semua email",
+    ),
+    settings_search_external_accounts: with_id_keywords(
+      "connected accounts, gmail sync, fetch mail, other mailbox",
+      "akun terhubung, sinkronisasi gmail, ambil email, kotak surat lain",
+    ),
+    export_title: with_id_keywords(
+      "download mail, backup emails, mbox, eml, export contacts, takeout, subscription manager, unsubscribe, newsletters, mailing lists",
+      "unduh email, cadangkan email, mbox, eml, ekspor kontak, takeout, kelola langganan, berhenti berlangganan, buletin, milis",
+    ),
+    folder_retention_add: with_id_keywords(
+      "folder auto-clean, retention, auto delete, clean folder, delete old emails, expire emails, older than",
+      "pembersihan otomatis folder, retensi, hapus otomatis, bersihkan folder, hapus email lama, kedaluwarsa email",
+    ),
+    inbox_categories: with_id_keywords(
+      "tabs, category tabs, sort inbox, primary, deals, newsletters, social, notifications, purchases, discussions, finance, travel, shopping, promotions",
+      "tab, tab kategori, urutkan kotak masuk, utama, promo, buletin, sosial, notifikasi, pembelian, diskusi, keuangan, perjalanan, belanja, pembaruan",
+    ),
+    learn_from_category_moves: with_id_keywords(
+      "learn, learned senders, remember category, auto sort, sender category, move to category, forget, clear learned senders, reset learned categories",
+      "pelajari, pengirim yang dipelajari, ingat kategori, urutkan otomatis, kategori pengirim, pindahkan ke kategori, lupakan, hapus pengirim yang dipelajari",
+    ),
+    custom_categories_title: with_id_keywords(
+      "add category, new category, custom tab",
+      "tambah kategori, kategori baru, tab khusus",
+    ),
+    settings_search_ghost_aliases: with_id_keywords(
+      "ghost mode, expiring alias, temporary email, burner, create ghost alias, burn address, anonymous address, masked email, hide email, anonymous email, disposable",
+      "ghost mode, alias kedaluwarsa, email sementara, email sekali pakai, alamat anonim, email samaran, sembunyikan email",
+    ),
+    ghost_aliases_compose_cta: with_id_keywords(
+      "ghost compose, anonymous send",
+      "tulis email anonim, kirim anonim",
+    ),
+    settings_search_directories: with_id_keywords(
+      "directory key, auto-create aliases, wildcard alias, catch-all directory",
+      "kunci direktori, buat alias otomatis, alias wildcard, direktori catch-all",
+    ),
+    catch_all_label: with_id_keywords(
+      "catch-all email address, catch all, wildcard, any address",
+      "alamat email catch-all, semua alamat, wildcard, alamat apa pun",
+    ),
+    settings_search_credits: with_id_keywords(
+      "credit balance, top up, referral credits, transactions, use credits for renewals",
+      "saldo kredit, isi saldo, kredit referral, transaksi, gunakan kredit untuk perpanjangan",
+    ),
+    settings_search_build_info: with_id_keywords(
+      "version, release, build number, environment, platform",
+      "versi, rilis, nomor build, lingkungan, platform",
+    ),
+    crypto_status: with_id_keywords(
+      "vault, fingerprint, key age, wkd, keyserver, kdf",
+      "brankas, sidik jari, usia kunci, wkd, server kunci, kdf",
+    ),
+    email_statistics: with_id_keywords(
+      "total emails, storage used, unread count",
+      "jumlah email, penyimpanan terpakai, jumlah belum dibaca",
+    ),
+    service_worker: with_id_keywords(
+      "sw, cache, pwa, offline",
+      "sw, cache, pwa, luring",
+    ),
+    vision: with_id_keywords(
+      "visibility, contrast, eyesight, low vision",
+      "visibilitas, kontras, penglihatan, gangguan penglihatan",
+    ),
+    reading: with_id_keywords(
+      "readability, text, reading comfort",
+      "keterbacaan, teks, kenyamanan membaca",
+    ),
+    motion_layout: with_id_keywords(
+      "animation, motion, layout, density",
+      "animasi, gerakan, tata letak, kerapatan",
+    ),
+    low_network_mode_section_title: with_id_keywords(
+      "speed, slow, fast, performance, data",
+      "kecepatan, lambat, cepat, performa, data",
+    ),
+    display_name: with_id_keywords(
+      "name, full name, your name, sender name, profile",
+      "nama, nama lengkap, nama Anda, nama pengirim, profil",
+    ),
+    badges_show_on_profile: with_id_keywords(
+      "badge, profile, flair",
+      "lencana, profil, hiasan profil",
+    ),
+    badges_show_in_signature: with_id_keywords(
+      "badge, signature, flair",
+      "lencana, tanda tangan, hiasan",
+    ),
+    badges_active_badge: with_id_keywords(
+      "badge, flair, award, choose badge",
+      "lencana, penghargaan, pilih lencana",
+    ),
+    common_recovery_email: with_id_keywords(
+      "recovery email, backup email, reset email, forgot password",
+      "email pemulihan, email cadangan, email reset, lupa kata sandi",
+    ),
+    auth_display_name_optional: with_id_keywords(
+      "name, full name, your name, sender name, profile",
+      "nama, nama lengkap, nama Anda, nama pengirim, profil",
+    ),
+    auth_profile_color: with_id_keywords(
+      "avatar color, profile colour, initials color",
+      "warna avatar, warna profil, warna inisial",
+    ),
+    alias_delivery_folder: with_id_keywords(
+      "deliver to, folder, destination, route alias mail",
+      "kirim ke, folder tujuan, tujuan, rute email alias",
+    ),
+    alias_delivery_label: with_id_keywords(
+      "label, tag, alias label",
+      "label, tag, label alias",
+    ),
+    alias_apply_existing: with_id_keywords(
+      "existing mail, sort old mail, apply to old messages",
+      "email yang sudah ada, urutkan email lama, terapkan ke pesan lama",
+    ),
+    alias_note_label: with_id_keywords(
+      "note, memo, comment, description",
+      "catatan, memo, komentar, deskripsi",
+    ),
+    common_websites: with_id_keywords(
+      "websites, sites, signups, domains used",
+      "situs web, situs, pendaftaran, domain yang digunakan",
+    ),
+    alias_sent_mail_label: with_id_keywords(
+      "sent mail, sent from alias, outgoing",
+      "email terkirim, kirim dari alias, email keluar",
+    ),
+    alias_rules_title: with_id_keywords(
+      "alias rules, filters, alias filter",
+      "aturan alias, filter, filter alias",
+    ),
+    alias_sender_pin_mode_label: with_id_keywords(
+      "pin sender, sender pinning, allowed senders, lock sender",
+      "sematkan pengirim, pin pengirim, pengirim yang diizinkan, kunci pengirim",
+    ),
+    alias_pref_section: with_id_keywords(
+      "alias preferences, alias defaults, alias options",
+      "preferensi alias, default alias, opsi alias",
+    ),
+    alias_pref_default_domain: with_id_keywords(
+      "alias domain, default domain, new alias domain",
+      "domain alias, domain default, domain alias baru",
+    ),
+    alias_pref_sender_format: with_id_keywords(
+      "sender format, from name, forwarded sender, display format",
+      "format pengirim, nama dari, pengirim terusan, format tampilan",
+    ),
+    alias_pref_readable_reverse: with_id_keywords(
+      "reverse alias, reply alias, sender address",
+      "alias balik, alias balasan, alamat pengirim",
+    ),
+    alias_pref_unsubscribe_action: with_id_keywords(
+      "unsubscribe, unsubscribe button, newsletter",
+      "berhenti berlangganan, tombol berhenti berlangganan, buletin",
+    ),
+    alias_pref_disabled_response: with_id_keywords(
+      "bounce, reject, blocked mail, disabled alias",
+      "pantulan email, tolak email, email diblokir, alias nonaktif",
+    ),
+    alias_pref_delete_action: with_id_keywords(
+      "delete alias, remove alias, alias trash",
+      "hapus alias, hapus alias dari akun, sampah alias",
+    ),
+    sending_blocks_title: with_id_keywords(
+      "alias sending, send from alias, turn off sending, disable sending, block sending, receive only",
+      "pengiriman alias, kirim dari alias, matikan pengiriman, nonaktifkan pengiriman, blokir pengiriman, hanya menerima",
+    ),
+    email_aliases: with_id_keywords(
+      "alias, aliases, alternate address, masked email, forwarding address",
+      "alias, alamat alternatif, email samaran, alamat penerusan",
+    ),
+    alias_directories_title: with_id_keywords(
+      "directory, auto create, wildcard, catch-all alias",
+      "direktori, buat otomatis, wildcard, alias catch-all",
+    ),
+    allowlist_title: with_id_keywords(
+      "whitelist, safe senders, trusted senders, never spam",
+      "daftar izin, pengirim aman, pengirim tepercaya, jangan tandai spam",
+    ),
+    interface_zoom: with_id_keywords(
+      "zoom, scale, ui size, interface scale, bigger, smaller",
+      "zoom, skala, ukuran antarmuka, perbesar, perkecil",
+    ),
+    theme: with_id_keywords(
+      "dark mode, light mode, night mode, color scheme, appearance",
+      "mode gelap, mode terang, mode malam, skema warna, tampilan",
+    ),
+    language_format_title: with_id_keywords(
+      "language, locale, region, date format, time format",
+      "bahasa, lokal, wilayah, format tanggal, format waktu",
+    ),
+    language: with_id_keywords(
+      "locale, translation, interface language, region",
+      "bahasa, lokal, terjemahan, bahasa antarmuka, wilayah",
+    ),
+    week_starts_on: with_id_keywords(
+      "week start, monday, sunday, saturday, first day, calendar",
+      "awal minggu, senin, minggu, sabtu, hari pertama, kalender",
+    ),
+    auto_forward_title: with_id_keywords(
+      "forwarding, forward email, redirect mail, automatic forward",
+      "penerusan, teruskan email, alihkan email, penerusan otomatis",
+    ),
+    reading_and_conversations: with_id_keywords(
+      "reading, conversations, threads, inbox display",
+      "membaca, percakapan, utas, tampilan kotak masuk",
+    ),
+    mark_as_read: with_id_keywords(
+      "read status, unread, mark read, read receipt, delay",
+      "status baca, belum dibaca, tandai dibaca, tanda terima baca, jeda",
+    ),
+    emails_per_page: with_id_keywords(
+      "page size, per page, pagination, results, list length",
+      "ukuran halaman, per halaman, paginasi, hasil, panjang daftar",
+    ),
+    relative_dates: with_id_keywords(
+      "relative, today, yesterday, timestamp, date, time",
+      "relatif, hari ini, kemarin, cap waktu, tanggal, waktu",
+    ),
+    show_alias_indicators: with_id_keywords(
+      "alias, indicator, badge, delivered to",
+      "alias, indikator, lencana, dikirim ke",
+    ),
+    sender_pictures: with_id_keywords(
+      "avatar, picture, photo, initials, sender image, profile",
+      "avatar, gambar, foto, inisial, gambar pengirim, profil",
+    ),
+    sender_logos: with_id_keywords(
+      "company, logo, logos, favicon, brand, brand icon, business icon",
+      "perusahaan, logo, favicon, merek, ikon merek, ikon bisnis",
+    ),
+    translation: with_id_keywords(
+      "translate, translation, language, foreign",
+      "terjemahan, terjemahkan, bahasa asing, alih bahasa",
+    ),
+    navigation_panel: with_id_keywords(
+      "sidebar, navigation, left panel, folders",
+      "bilah samping, navigasi, panel kiri, folder",
+    ),
+    composing_and_replies: with_id_keywords(
+      "compose, write, reply, replies",
+      "tulis email, buat pesan, balas, balasan",
+    ),
+    compose_from_selected_alias: with_id_keywords(
+      "alias, from, sender, compose, new message",
+      "alias, dari, pengirim, tulis email, pesan baru",
+    ),
+    undo_send: with_id_keywords(
+      "unsend, recall email, delay send, cancel send",
+      "urungkan kirim, tarik kembali email, tunda pengiriman, batalkan pengiriman",
+    ),
+    enable_undo_send: with_id_keywords(
+      "unsend, recall email, delay send, cancel send",
+      "urungkan kirim, tarik kembali email, tunda pengiriman, batalkan pengiriman",
+    ),
+    confirmations: with_id_keywords(
+      "confirm, ask before, prompt, are you sure",
+      "konfirmasi, tanyakan sebelum, prompt, apakah Anda yakin",
+    ),
+    spam_filtering_title: with_id_keywords(
+      "spam, junk, filter, spam filter",
+      "spam, sampah, filter, filter spam",
+    ),
+    spam_sensitivity: with_id_keywords(
+      "spam level, junk sensitivity, aggressive, low, medium, high",
+      "tingkat spam, sensitivitas spam, agresif, rendah, sedang, tinggi",
+    ),
+    auto_delete_spam_after: with_id_keywords(
+      "delete spam, empty spam, purge junk, spam retention",
+      "hapus spam, kosongkan spam, bersihkan sampah, retensi spam",
+    ),
+    mail_trash: with_id_keywords(
+      "trash, bin, deleted items, garbage",
+      "sampah, tong sampah, item terhapus, email terhapus",
+    ),
+    auto_delete_trash_after: with_id_keywords(
+      "empty trash, delete trash, purge bin, trash retention",
+      "kosongkan sampah, hapus sampah, bersihkan tong sampah, retensi sampah",
+    ),
+    advanced: with_id_keywords(
+      "advanced, desktop app, startup",
+      "lanjutan, aplikasi desktop, saat mulai",
+    ),
+    default_email_app: with_id_keywords(
+      "mailto, default mail app, default client, handler",
+      "mailto, aplikasi email default, klien email default, penangan tautan",
+    ),
+    launch_at_login: with_id_keywords(
+      "startup, autostart, launch on boot, open at login",
+      "startup, mulai otomatis, jalankan saat boot, buka saat masuk",
+    ),
+    start_minimized: with_id_keywords(
+      "minimized, background, hidden on start, tray",
+      "minimalkan, latar belakang, sembunyikan saat mulai, baki sistem",
+    ),
+    close_to_tray: with_id_keywords(
+      "tray, system tray, background, keep running, close",
+      "baki sistem, latar belakang, tetap berjalan, tutup jendela",
+    ),
+    hide_dock_on_close: with_id_keywords(
+      "dock, menu bar, app switcher, hide app",
+      "dock, bilah menu, pengalih aplikasi, sembunyikan aplikasi",
+    ),
+    sidebar_mail_items: with_id_keywords(
+      "sidebar, mailboxes, folders, show folders, hide folders",
+      "bilah samping, kotak surat, folder, tampilkan folder, sembunyikan folder",
+    ),
+    sidebar_show_all_folders: with_id_keywords(
+      "folders, show all folders, more folders, expand folders, sidebar",
+      "folder, tampilkan semua folder, folder lainnya, perluas folder, bilah samping",
+    ),
+    quick_preview_text: with_id_keywords(
+      "preview, snippet, message preview, preview lines",
+      "pratinjau, cuplikan, pratinjau pesan, baris pratinjau",
+    ),
+    signature: with_id_keywords(
+      "signature, sign off, footer",
+      "tanda tangan, salam penutup, footer",
+    ),
+    haptic_feedback_title: with_id_keywords(
+      "haptics, vibration, vibrate, feedback",
+      "haptik, getaran, bergetar, umpan balik",
+    ),
+    haptic_feedback_label: with_id_keywords(
+      "haptics, vibration, vibrate",
+      "haptik, getaran, bergetar",
+    ),
+    customize_toolbar: with_id_keywords(
+      "toolbar, actions, buttons, quick actions",
+      "bilah alat, tindakan, tombol, tindakan cepat",
+    ),
+    academic_discount_title: with_id_keywords(
+      "student, journalist, education, academic, discount, school",
+      "mahasiswa, jurnalis, pendidikan, akademik, diskon, sekolah",
+    ),
+    change_plan: with_id_keywords(
+      "upgrade, downgrade, change plan, switch plan, subscription",
+      "tingkatkan paket, turunkan paket, ubah paket, ganti paket, langganan",
+    ),
+    billing_payment_method: with_id_keywords(
+      "credit card, card, payment, update card, paypal",
+      "kartu kredit, kartu, pembayaran, perbarui kartu, paypal",
+    ),
+    switch_to_yearly: with_id_keywords(
+      "annual, yearly, billing interval, save money",
+      "tahunan, per tahun, interval tagihan, hemat",
+    ),
+    switch_to_monthly: with_id_keywords(
+      "monthly, billing interval, monthly billing",
+      "bulanan, per bulan, interval tagihan, tagihan bulanan",
+    ),
+    cancel_plan: with_id_keywords(
+      "cancel, cancel subscription, downgrade, stop paying",
+      "batalkan, batalkan langganan, turunkan paket, berhenti membayar",
+    ),
+    use_credits_for_renewals: with_id_keywords(
+      "credits, renew, renewal, credit balance",
+      "kredit, perpanjang, perpanjangan, saldo kredit",
+    ),
+    recent_transactions: with_id_keywords(
+      "transactions, history, credit history, payments",
+      "transaksi, riwayat, riwayat kredit, pembayaran",
+    ),
+    credits: with_id_keywords(
+      "credit balance, top up, credits, balance",
+      "saldo kredit, isi saldo, kredit, saldo",
+    ),
+    billing_renewals_heading: with_id_keywords(
+      "renewal, renew, auto renew, next payment",
+      "perpanjangan, perpanjang, perpanjangan otomatis, pembayaran berikutnya",
+    ),
+    billing_plan_heading: with_id_keywords(
+      "plan, subscription, current plan, tier",
+      "paket, langganan, paket saat ini, tingkat paket",
+    ),
+    fam_org_manage_billing: with_id_keywords(
+      "family billing, family payment, family plan",
+      "tagihan keluarga, pembayaran keluarga, paket keluarga",
+    ),
+    family_leave: with_id_keywords(
+      "leave family, exit family, remove me",
+      "keluar dari keluarga, tinggalkan keluarga, hapus keanggotaan saya",
+    ),
+    fam_org_add_member: with_id_keywords(
+      "add member, invite, family member, seat",
+      "tambah anggota, undang, anggota keluarga, kursi",
+    ),
+    family_members: with_id_keywords(
+      "members, family members, people, seats",
+      "anggota, anggota keluarga, orang, kursi",
+    ),
+    fam_org_filters_new: with_id_keywords(
+      "family filter, organization filter, new filter",
+      "filter keluarga, filter organisasi, filter baru",
+    ),
+    fam_org_sec_require_2fa: with_id_keywords(
+      "require 2fa, enforce two factor, family security",
+      "wajibkan 2fa, wajibkan autentikasi dua faktor, keamanan keluarga",
+    ),
+    fam_org_sec_grace: with_id_keywords(
+      "grace period, new members, setup time",
+      "masa tenggang, anggota baru, waktu penyiapan",
+    ),
+    fam_org_sec_max_sessions: with_id_keywords(
+      "session limit, max sessions, devices per member",
+      "batas sesi, sesi maksimum, perangkat per anggota",
+    ),
+    fam_org_sec_auto_signout: with_id_keywords(
+      "auto sign out, session timeout, inactivity",
+      "keluar otomatis, batas waktu sesi, tidak aktif",
+    ),
+    referral_program: with_id_keywords(
+      "referral, refer, invite friends, share code",
+      "referral, rujukan, undang teman, bagikan kode",
+    ),
+    add_storage: with_id_keywords(
+      "buy storage, extra storage, more space, storage add-on",
+      "beli penyimpanan, penyimpanan tambahan, tambah ruang, add-on penyimpanan",
+    ),
+    storage: with_id_keywords(
+      "storage, space, quota, disk, usage",
+      "penyimpanan, ruang, kuota, disk, penggunaan",
+    ),
+    available_plans: with_id_keywords(
+      "plans, pricing, upgrade, tiers",
+      "paket, harga, tingkatkan, tingkatan",
+    ),
+    compare_plans: with_id_keywords(
+      "compare plans, pricing, plan features, upgrade",
+      "bandingkan paket, harga, fitur paket, tingkatkan",
+    ),
+    common_contact_support: with_id_keywords(
+      "support, help, contact, billing question",
+      "dukungan, bantuan, kontak, pertanyaan tagihan",
+    ),
+    blocked_senders_title: with_id_keywords(
+      "block, blocklist, blacklist, ban sender, blocked addresses",
+      "blokir, daftar blokir, daftar hitam, larang pengirim, alamat diblokir",
+    ),
+    bridge_installations: with_id_keywords(
+      "bridge devices, installations, paired, revoke bridge",
+      "perangkat bridge, instalasi, dipasangkan, cabut bridge",
+    ),
+    bridge_support_title: with_id_keywords(
+      "bridge help, setup help, troubleshoot",
+      "bantuan bridge, panduan penyiapan, pemecahan masalah",
+    ),
+    categories_title: with_id_keywords(
+      "categories, tabs, inbox tabs, sorting",
+      "kategori, tab, tab kotak masuk, pengurutan",
+    ),
+    default_sender_group: with_id_keywords(
+      "sending, from address, sender",
+      "pengiriman, alamat dari, pengirim",
+    ),
+    compose_defaults_title: with_id_keywords(
+      "formatting, default format, compose style",
+      "pemformatan, format default, gaya penulisan",
+    ),
+    plain_text_compose_label: with_id_keywords(
+      "plain text, rich text, html, format, compose",
+      "teks biasa, teks kaya, html, format, tulis email",
+    ),
+    compose_default_font_size: with_id_keywords(
+      "font size, text size, compose, default font",
+      "ukuran font, ukuran teks, penulisan, font default",
+    ),
+    compose_default_font_color: with_id_keywords(
+      "font color, text color, compose, default color",
+      "warna font, warna teks, penulisan, warna default",
+    ),
+    reply_defaults_title: with_id_keywords(
+      "reply, replies, quoting",
+      "balasan, kutipan",
+    ),
+    reply_include_quoted: with_id_keywords(
+      "quote, quoted text, original message, reply",
+      "kutipan, teks kutipan, pesan asli, balasan",
+    ),
+    reply_prefix_subject: with_id_keywords(
+      "re, subject prefix, reply subject",
+      "re, awalan subjek, subjek balasan",
+    ),
+    default_sender_title: with_id_keywords(
+      "default sender, from address, send as, alias, identity",
+      "pengirim default, alamat dari, kirim sebagai, alias, identitas",
+    ),
+    build_info: with_id_keywords(
+      "version, build, release, build number",
+      "versi, build, rilis, nomor build",
+    ),
+    session_account: with_id_keywords(
+      "session, account id, debug session",
+      "sesi, id akun, sesi debug",
+    ),
+    performance: with_id_keywords(
+      "performance, memory, speed, metrics",
+      "performa, memori, kecepatan, metrik",
+    ),
+    actions: with_id_keywords(
+      "developer actions, clear cache, reset, debug",
+      "tindakan pengembang, hapus cache, reset, debug",
+    ),
+    alias_tab_domains: with_id_keywords(
+      "domains, custom domain, own domain",
+      "domain, domain khusus, domain sendiri",
+    ),
+    domain_purchase_purchased_label: with_id_keywords(
+      "purchased domains, bought domains, registered domains",
+      "domain yang dibeli, domain terdaftar, domain milik saya",
+    ),
+    encryption_behavior: with_id_keywords(
+      "encryption, pgp, openpgp, e2ee",
+      "enkripsi, pgp, openpgp, e2ee",
+    ),
+    auto_discover_keys_title: with_id_keywords(
+      "wkd, dane, keyserver, key lookup, recipient keys",
+      "wkd, dane, server kunci, pencarian kunci, kunci penerima",
+    ),
+    encrypt_by_default_title: with_id_keywords(
+      "always encrypt, pgp, encrypt automatically",
+      "selalu enkripsi, pgp, enkripsi otomatis",
+    ),
+    require_encryption_title: with_id_keywords(
+      "require encryption, block unencrypted, force pgp",
+      "wajibkan enkripsi, blokir tanpa enkripsi, paksa pgp",
+    ),
+    show_encryption_indicators_title: with_id_keywords(
+      "lock icon, encrypted badge, indicator",
+      "ikon gembok, lencana terenkripsi, indikator enkripsi",
+    ),
+    publish_keys_wkd_title: with_id_keywords(
+      "wkd, web key directory, publish key, public key",
+      "wkd, direktori kunci web, terbitkan kunci, kunci publik",
+    ),
+    alias_pgp_title: with_id_keywords(
+      "alias, pgp, signature, signing, public key, key sharing",
+      "alias, pgp, tanda tangan, penandatanganan, kunci publik, berbagi kunci",
+    ),
+    publish_to_keyservers_title: with_id_keywords(
+      "keyserver, keys.openpgp.org, publish key",
+      "server kunci, keys.openpgp.org, terbitkan kunci",
+    ),
+    keyserver_addresses_title: with_id_keywords(
+      "keyserver, publish addresses, public key addresses",
+      "server kunci, terbitkan alamat, alamat kunci publik",
+    ),
+    key_fingerprint: with_id_keywords(
+      "fingerprint, verification code, key id",
+      "sidik jari, kode verifikasi, id kunci",
+    ),
+    external_key_algorithm: with_id_keywords(
+      "algorithm, rsa, ecc, curve25519",
+      "algoritma, rsa, ecc, curve25519",
+    ),
+    external_key_expiry: with_id_keywords(
+      "expiry, expiration, expires, key validity",
+      "masa berlaku, kedaluwarsa, berakhir, validitas kunci",
+    ),
+    external_key_title: with_id_keywords(
+      "pgp, openpgp, gpg, import key, own key, external key, private key",
+      "pgp, openpgp, gpg, impor kunci, kunci sendiri, kunci eksternal, kunci privat",
+    ),
+    external_key_your_key: with_id_keywords(
+      "imported key, pgp key, own key",
+      "kunci yang diimpor, kunci pgp, kunci sendiri",
+    ),
+    external_key_publish_label: with_id_keywords(
+      "publish key, external senders, wkd, public key",
+      "terbitkan kunci, pengirim eksternal, wkd, kunci publik",
+    ),
+    external_key_stop_publishing: with_id_keywords(
+      "unpublish key, stop publishing, hide key",
+      "jangan terbitkan kunci, hentikan publikasi, sembunyikan kunci",
+    ),
+    encryption_keys: with_id_keywords(
+      "keys, encryption keys, pgp keys, key pair",
+      "kunci, kunci enkripsi, kunci pgp, pasangan kunci",
+    ),
+    your_encryption_key: with_id_keywords(
+      "pgp key, openpgp, public key, fingerprint",
+      "kunci pgp, openpgp, kunci publik, sidik jari",
+    ),
+    current_key_status: with_id_keywords(
+      "key status, key age, current key",
+      "status kunci, usia kunci, kunci saat ini",
+    ),
+    export_step_scope_title: with_id_keywords(
+      "export scope, what to export, select data",
+      "cakupan ekspor, apa yang diekspor, pilih data",
+    ),
+    export_scope_settings_title: with_id_keywords(
+      "export settings, export rules, backup settings",
+      "ekspor pengaturan, ekspor aturan, cadangan pengaturan",
+    ),
+    export_security_section_title: with_id_keywords(
+      "verification, confirm identity, export security",
+      "verifikasi, konfirmasi identitas, keamanan ekspor",
+    ),
+    export_security_password_row_title: with_id_keywords(
+      "password, 2fa, verify export",
+      "kata sandi, 2fa, verifikasi ekspor",
+    ),
+    support_email_label: with_id_keywords(
+      "email support, contact, help, support address",
+      "email dukungan, kontak, bantuan, alamat dukungan",
+    ),
+    support_help_label: with_id_keywords(
+      "help center, faq, guides, documentation, knowledge base",
+      "pusat bantuan, faq, panduan, dokumentasi, basis pengetahuan",
+    ),
+    support_status_label: with_id_keywords(
+      "status, outage, downtime, service status, uptime",
+      "status, gangguan, waktu henti, status layanan, uptime",
+    ),
+    support_security_label: with_id_keywords(
+      "security report, vulnerability, bug bounty, responsible disclosure",
+      "laporan keamanan, kerentanan, bug bounty, pengungkapan bertanggung jawab",
+    ),
+    folder_retention_title: with_id_keywords(
+      "folder auto-clean, retention, auto delete, clean folder, delete old emails",
+      "pembersihan otomatis folder, retensi, hapus otomatis, bersihkan folder, hapus email lama",
+    ),
+    mail_rules_templates_button: with_id_keywords(
+      "rule templates, preset rules, examples",
+      "templat aturan, aturan bawaan, contoh aturan",
+    ),
+    ghost_aliases_title: with_id_keywords(
+      "ghost mode, burner, temporary email, disposable",
+      "ghost mode, email sementara, email sekali pakai, email anonim",
+    ),
+    import_emails_title: with_id_keywords(
+      "import, migrate, move mail, transfer email",
+      "impor, migrasi, pindahkan email, transfer email",
+    ),
+    connected_accounts_title: with_id_keywords(
+      "connected accounts, linked accounts, external mailbox",
+      "akun terhubung, akun tertaut, kotak surat eksternal",
+    ),
+    recent_imports: with_id_keywords(
+      "import history, past imports, import status",
+      "riwayat impor, impor sebelumnya, status impor",
+    ),
+    import_how_it_works: with_id_keywords(
+      "import help, how import works",
+      "bantuan impor, cara kerja impor",
+    ),
+    regroup_conversations_title: with_id_keywords(
+      "regroup, conversations, threads, group replies",
+      "kelompokkan ulang, percakapan, utas, kelompokkan balasan",
+    ),
+    regroup_conversations_label: with_id_keywords(
+      "regroup, merge conversations, fix threads, imported mail",
+      "kelompokkan ulang, gabungkan percakapan, perbaiki utas, email impor",
+    ),
+    mail_rules_title: with_id_keywords(
+      "filters, rules, mail rules, organize, automation",
+      "filter, aturan, aturan email, atur email, otomatisasi",
+    ),
+    notifications: with_id_keywords(
+      "notifications, alerts, notify",
+      "notifikasi, pemberitahuan, peringatan",
+    ),
+    desktop: with_id_keywords(
+      "desktop notifications, browser notifications, system alerts",
+      "notifikasi desktop, notifikasi browser, peringatan sistem",
+    ),
+    push: with_id_keywords(
+      "push notifications, mobile notifications, phone alerts",
+      "notifikasi push, notifikasi seluler, peringatan ponsel",
+    ),
+    events: with_id_keywords(
+      "events, notification events, what to notify",
+      "acara, peristiwa notifikasi, notifikasi apa saja",
+    ),
+    product_updates: with_id_keywords(
+      "news, announcements, release notes, product news",
+      "berita, pengumuman, catatan rilis, berita produk",
+    ),
+    special_offers: with_id_keywords(
+      "offers, deals, discounts, promotions, marketing",
+      "penawaran, promo, diskon, promosi, pemasaran",
+    ),
+    quiet_hours: with_id_keywords(
+      "do not disturb, dnd, silence, schedule, mute hours",
+      "jangan ganggu, dnd, senyapkan, jadwal, jam hening",
+    ),
+    enable_quiet_hours: with_id_keywords(
+      "do not disturb, dnd, silence, mute",
+      "jangan ganggu, dnd, senyapkan, bisukan",
+    ),
+    channels: with_id_keywords(
+      "channels, notification channels, push, desktop",
+      "saluran, saluran notifikasi, push, desktop",
+    ),
+    sound_new_notifications: with_id_keywords(
+      "sound, chime, audio, notification sound",
+      "suara, bunyi, audio, suara notifikasi",
+    ),
+    referral_your_discount: with_id_keywords(
+      "discount, referral discount, savings",
+      "diskon, diskon referral, penghematan",
+    ),
+    affiliate_program: with_id_keywords(
+      "affiliate, partner, commission, earn",
+      "afiliasi, mitra, komisi, dapatkan penghasilan",
+    ),
+    referral_claim_title: with_id_keywords(
+      "invite code, claim referral, redeem code",
+      "kode undangan, klaim referral, tukarkan kode",
+    ),
+    send_referral_to_contacts: with_id_keywords(
+      "email contacts, invite contacts, share referral",
+      "email kontak, undang kontak, bagikan referral",
+    ),
+    referral_how_it_works: with_id_keywords(
+      "how referrals work, referral help",
+      "cara kerja referral, bantuan referral",
+    ),
+    referral_rewards: with_id_keywords(
+      "rewards, bonus, free storage, earn",
+      "hadiah, bonus, penyimpanan gratis, dapatkan",
+    ),
+    referral_history: with_id_keywords(
+      "referral history, invited friends, past referrals",
+      "riwayat referral, teman yang diundang, referral sebelumnya",
+    ),
+    account_recovery_title: with_id_keywords(
+      "recovery, restore account, forgot password, recovery methods",
+      "pemulihan, pulihkan akun, lupa kata sandi, metode pemulihan",
+    ),
+    recovery_codes_show: with_id_keywords(
+      "show codes, recovery codes, backup codes",
+      "tampilkan kode, kode pemulihan, kode cadangan",
+    ),
+    common_recover_data_title: with_id_keywords(
+      "recover data, locked data, unlock old mail",
+      "pulihkan data, data terkunci, buka email lama",
+    ),
+    app_lock_pin: with_id_keywords(
+      "pin, app lock, lock app, pin code, passcode",
+      "pin, kunci aplikasi, kunci app, kode pin, kode sandi",
+    ),
+    basics_section_title: with_id_keywords(
+      "basics, password, account security",
+      "dasar, kata sandi, keamanan akun",
+    ),
+    duress_pin: with_id_keywords(
+      "panic pin, fake pin, coercion, duress",
+      "pin panik, pin palsu, paksaan, pin darurat",
+    ),
+    security_keys: with_id_keywords(
+      "yubikey, fido, webauthn, passkey, hardware key, security key",
+      "yubikey, fido, webauthn, passkey, kunci perangkat keras, kunci keamanan",
+    ),
+    password: with_id_keywords(
+      "password, change password, reset password, passphrase",
+      "kata sandi, ubah kata sandi, atur ulang kata sandi, frasa sandi",
+    ),
+    change_password: with_id_keywords(
+      "password, change password, reset password, passphrase",
+      "kata sandi, ubah kata sandi, ganti kata sandi, frasa sandi",
+    ),
+    browsers_and_devices: with_id_keywords(
+      "sessions, devices, browsers, signed in, sign out",
+      "sesi, perangkat, browser, masuk, keluar",
+    ),
+    trusted_2fa_title: with_id_keywords(
+      "trusted devices, remember device, skip 2fa",
+      "perangkat tepercaya, ingat perangkat, lewati 2fa",
+    ),
+    authenticator_app: with_id_keywords(
+      "2fa, two factor, otp, totp, authenticator, mfa",
+      "2fa, autentikasi dua faktor, otp, totp, autentikator, mfa",
+    ),
+    two_factor_auth: with_id_keywords(
+      "2fa, two factor, otp, totp, authenticator, mfa",
+      "2fa, autentikasi dua faktor, otp, totp, autentikator, mfa",
+    ),
+    login_alerts_sessions_title: with_id_keywords(
+      "login alerts, sessions, sign-in alerts",
+      "peringatan masuk, sesi, peringatan login",
+    ),
+    login_alerts: with_id_keywords(
+      "login alerts, new sign-in, sign-in notification",
+      "peringatan masuk, masuk baru, notifikasi login",
+    ),
+    session_security: with_id_keywords(
+      "session security, session timeout, sessions",
+      "keamanan sesi, batas waktu sesi, sesi",
+    ),
+    recent_sign_ins: with_id_keywords(
+      "sign-in history, login history, recent logins",
+      "riwayat masuk, riwayat login, login terbaru",
+    ),
+    forward_secrecy: with_id_keywords(
+      "forward secrecy, ratchet, key rotation, pfs",
+      "forward secrecy, ratchet, rotasi kunci, pfs",
+    ),
+    encryption: with_id_keywords(
+      "encryption, pgp, openpgp, keys, e2ee",
+      "enkripsi, pgp, openpgp, kunci, e2ee",
+    ),
+    tracking_protection_title: with_id_keywords(
+      "tracker, tracking, spy pixel, privacy",
+      "pelacak, pelacakan, piksel mata-mata, privasi",
+    ),
+    images_section_title: with_id_keywords(
+      "images, remote images, pictures, load images",
+      "gambar, gambar eksternal, foto, muat gambar",
+    ),
+    block_remote_images_label: with_id_keywords(
+      "remote images, load images, external images, block images",
+      "gambar jarak jauh, muat gambar, gambar eksternal, blokir gambar",
+    ),
+    html_content_section_title: with_id_keywords(
+      "html, rich content, styles, fonts",
+      "html, konten kaya, gaya, font",
+    ),
+    error_reports_title: with_id_keywords(
+      "crash reports, telemetry, diagnostics, error reports",
+      "laporan kerusakan, telemetri, diagnostik, laporan kesalahan",
+    ),
+    vanguard_title: with_id_keywords(
+      "vanguard, lockdown, advanced protection",
+      "vanguard, penguncian, perlindungan lanjutan",
+    ),
+    email_signature_title: with_id_keywords(
+      "signature, sign off, footer",
+      "tanda tangan email, salam penutup, footer",
+    ),
+    show_badges_in_signature: with_id_keywords(
+      "badge, signature badge, flair",
+      "lencana, lencana tanda tangan, hiasan",
+    ),
+    signature_placement: with_id_keywords(
+      "signature position, above quote, below quote, placement",
+      "posisi tanda tangan, di atas kutipan, di bawah kutipan, penempatan",
+    ),
+    show_signature_separator: with_id_keywords(
+      "separator, dashes, signature line, delimiter",
+      "pemisah, garis, tanda tangan, delimiter",
+    ),
+    show_aster_branding: with_id_keywords(
+      "watermark, branding, sent with aster, footer",
+      "watermark, merek, dikirim dengan aster, footer",
+    ),
+    sound: with_id_keywords(
+      "sound, audio, chime, volume",
+      "suara, audio, bunyi, volume",
+    ),
+    storage_breakdown_title: with_id_keywords(
+      "storage usage, what uses space, breakdown",
+      "penggunaan penyimpanan, penggunaan ruang, rincian penyimpanan",
+    ),
+    storage_capacity_title: with_id_keywords(
+      "capacity, quota, storage limit, space",
+      "kapasitas, kuota, batas penyimpanan, ruang",
+    ),
+    desktop_bridge_upgrade_title: with_id_keywords(
+      "bridge, mail client, imap, smtp, desktop client",
+      "bridge, klien email, imap, smtp, klien desktop",
+    ),
+    desktop_bridge_title: with_id_keywords(
+      "bridge, mail client, imap, smtp, desktop client",
+      "bridge, klien email, imap, smtp, klien desktop",
+    ),
+    updates: with_id_keywords(
+      "updates, new version, upgrade app",
+      "pembaruan, versi baru, perbarui aplikasi",
+    ),
+    updates_auto_label: with_id_keywords(
+      "auto update, automatic updates, update automatically",
+      "pembaruan otomatis, perbarui otomatis",
+    ),
+    vacation_reply_title: with_id_keywords(
+      "auto reply, out of office, ooo, away message, autoresponder, vacation",
+      "balasan otomatis, di luar kantor, pesan sedang pergi, penjawab otomatis, liburan",
+    ),
+    build: with_id_keywords(
+      "version, build, build number, release",
+      "versi, build, nomor build, rilis",
+    ),
+    auth_privacy_policy: with_id_keywords(
+      "privacy policy, data policy, legal",
+      "kebijakan privasi, kebijakan data, hukum",
+    ),
+    auth_terms_of_service: with_id_keywords(
+      "terms, terms of service, tos, legal",
+      "ketentuan, ketentuan layanan, tos, hukum",
+    ),
+    mail_view_keyboard_shortcuts: with_id_keywords(
+      "keyboard shortcuts, hotkeys, keybindings",
+      "pintasan papan ketik, hotkey, keybinding",
+    ),
+    trusted_devices_revoke_all: with_id_keywords(
+      "revoke all, remove devices, untrust all",
+      "cabut semua, hapus perangkat, batalkan kepercayaan semua perangkat",
+    ),
   },
 
   settings: {
@@ -9190,8 +11738,7 @@ export const id: Translations = {
       "Setiap anggota mendapatkan alamat @astermail.org sendiri",
     fam_welcome_step1_point2:
       "Anggota tidak dapat melihat email satu sama lain",
-    fam_welcome_step1_point3:
-      "Enkripsi pascakuantum antar akun Aster",
+    fam_welcome_step1_point3: "Enkripsi pascakuantum antar akun Aster",
     fam_welcome_step2_title: "Satu kumpulan penyimpanan, Anda yang mengaturnya",
     fam_welcome_step2_desc:
       "Paket Anda mencakup kumpulan penyimpanan bersama. Tentukan jatah untuk setiap anggota dan sesuaikan kapan saja.",
@@ -9281,8 +11828,7 @@ export const id: Translations = {
     trusted_devices_last_seen: "Terakhir terlihat",
     trusted_devices_revoke_confirm: "Cabut akses {{ name }}?",
     trusted_devices_revoke_all: "Cabut semua akses",
-    trusted_devices_revoke_all_confirm:
-      "Cabut akses semua perangkat?",
+    trusted_devices_revoke_all_confirm: "Cabut akses semua perangkat?",
     trusted_devices_revoked_all_toast: "Akses semua perangkat dicabut",
     bridge: "Bridge",
     bridge_app_name: "Aster Bridge",
@@ -9313,11 +11859,11 @@ export const id: Translations = {
     bridge_format_pacman_desc: "Arch Linux dan turunannya",
     bridge_download_started: "Unduhan dimulai",
     bridge_download_failed: "Unduhan tidak dimulai. Coba lagi.",
-    bridge_support_help_desc: "Panduan penyiapan dan jawaban atas pertanyaan umum",
+    bridge_support_help_desc:
+      "Panduan penyiapan dan jawaban atas pertanyaan umum",
     bridge_support_discord_desc:
       "Tanyakan kepada tim dan pengguna Aster lainnya",
-    bridge_support_reddit_desc:
-      "Ikuti pengumuman dan bergabung dalam diskusi",
+    bridge_support_reddit_desc: "Ikuti pengumuman dan bergabung dalam diskusi",
     bridge_support_github_desc: "Baca kode sumber dan laporkan masalah",
     bridge_all_platforms: "Semua platform",
     bridge_upgrade_benefit_clients:
@@ -9326,8 +11872,7 @@ export const id: Translations = {
       "Berjalan secara lokal, sehingga email Anda tetap terenkripsi",
     bridge_upgrade_benefit_platforms:
       "Tersedia untuk Windows, macOS, dan Linux",
-    bridge_upgrade_benefit_cli:
-      "Menyertakan versi baris perintah untuk server",
+    bridge_upgrade_benefit_cli: "Menyertakan versi baris perintah untuk server",
     bridge_cli_install_hint_windows:
       "Unduh arsip, ekstrak, lalu tambahkan foldernya ke PATH.",
     bridge_cli_name: "Baris perintah",
@@ -9357,8 +11902,7 @@ export const id: Translations = {
     bridge_popover_description:
       "Aplikasi ringan yang berjalan di komputer Anda. Aplikasi ini mendekripsi email secara lokal dan menyediakannya melalui IMAP dan SMTP standar, sehingga klien email apa pun dapat terhubung.",
     desktop_bridge_title: "Klien email desktop",
-    desktop_bridge_description_short:
-      "Unduh Aster Bridge untuk komputer Anda.",
+    desktop_bridge_description_short: "Unduh Aster Bridge untuk komputer Anda.",
     desktop_bridge_description:
       "Gunakan Aster dengan Thunderbird, Apple Mail, Outlook, atau klien IMAP/JMAP mana pun. Aster Bridge berjalan di komputer Anda, mendekripsi email di sana, lalu meneruskannya ke klien email.",
     desktop_bridge_set_up: "Siapkan {{ client }}",
@@ -9399,7 +11943,8 @@ export const id: Translations = {
     smtp_tokens_upgrade_description:
       "Buat kredensial SMTP khusus pengiriman untuk domain khusus yang sudah terverifikasi. Tersedia mulai paket Star.",
     smtp_tokens_upgrade_cta: "Tingkatkan ke Star",
-    smtp_tokens_no_domain_title: "Tambahkan domain khusus terverifikasi terlebih dahulu",
+    smtp_tokens_no_domain_title:
+      "Tambahkan domain khusus terverifikasi terlebih dahulu",
     smtp_tokens_no_domain_description:
       "Token SMTP hanya dapat dikaitkan dengan alamat pada domain khusus yang sudah terverifikasi. Tambahkan dan verifikasi domain khusus untuk memulai.",
     smtp_tokens_add_domain_cta: "Tambahkan domain khusus",
@@ -9499,8 +12044,7 @@ export const id: Translations = {
     custom_theme_color_label: "Warna dasar",
     language_format_title: "Bahasa dan format",
     custom_theme_active: "Sedang diterapkan",
-    custom_theme_inactive:
-      "Pilih warna untuk menerapkan tema khusus Anda",
+    custom_theme_inactive: "Pilih warna untuk menerapkan tema khusus Anda",
     custom_theme_role_accent: "Aksen",
     custom_theme_role_accent_hover: "Aksen (saat diarahkan)",
     custom_theme_role_background: "Latar belakang",
@@ -9592,11 +12136,13 @@ export const id: Translations = {
     app_lock_enabled_toast: "Kunci aplikasi diaktifkan",
     app_lock_disabled_toast: "Kunci aplikasi dinonaktifkan",
     app_lock_change_pin: "Ubah PIN",
-    app_lock_enter_to_disable: "Masukkan PIN untuk menonaktifkan kunci aplikasi",
+    app_lock_enter_to_disable:
+      "Masukkan PIN untuk menonaktifkan kunci aplikasi",
     app_lock_enter_to_change: "Masukkan PIN saat ini untuk melanjutkan",
     app_lock_wrong_pin: "PIN salah",
     app_lock_attempts_remaining: "Tersisa {{count}} percobaan",
-    app_lock_locked_out_for: "Terlalu banyak percobaan. Coba lagi dalam {{s}} dtk.",
+    app_lock_locked_out_for:
+      "Terlalu banyak percobaan. Coba lagi dalam {{s}} dtk.",
     app_lock_choose_mode: "Pilih jenis kunci",
     app_lock_mode_numeric: "PIN angka",
     app_lock_mode_numeric_desc: "Gunakan kode angka",
@@ -9651,7 +12197,8 @@ export const id: Translations = {
     vanguard_feature_app_lock: "Kunci aplikasi dengan PIN",
     vanguard_feature_app_lock_desc:
       "Kunci aplikasi dengan PIN saat Anda meninggalkan perangkat.",
-    vanguard_feature_enhanced_monitoring: "Pemantauan keamanan yang ditingkatkan",
+    vanguard_feature_enhanced_monitoring:
+      "Pemantauan keamanan yang ditingkatkan",
     vanguard_feature_enhanced_monitoring_desc:
       "Perlindungan tambahan untuk akun Anda",
     vanguard_confirm_disable_title: "Nonaktifkan Aster Vanguard?",
@@ -9673,7 +12220,8 @@ export const id: Translations = {
     lockdown_notification_generic: "Pesan baru",
     lockdown_content_blocked_note: "Mode Lockdown aktif",
     lockdown_link_warning_title: "Membuka tautan eksternal",
-    lockdown_link_warning_body: "Tindakan ini akan mengungkap alamat IP Anda kepada:",
+    lockdown_link_warning_body:
+      "Tindakan ini akan mengungkap alamat IP Anda kepada:",
     lockdown_info:
       "Mode Lockdown mencegah email yang Anda baca menghubungi server lain. Gambar, font, dan gaya eksternal tidak dimuat; notifikasi tidak menampilkan isi pesan; dan sinkronisasi waktu nyata dijeda. Tautan tidak dapat dibuka, tetapi tetap dapat disalin.",
     lockdown_badge: "Lockdown",
@@ -9717,7 +12265,8 @@ export const id: Translations = {
     external_key_expires_soon_short: "Segera kedaluwarsa",
     external_key_warning_rsa_2048:
       "Kunci ini menggunakan RSA 2048-bit, di bawah rekomendasi saat ini. Sebaiknya buat kunci yang lebih kuat.",
-    external_key_changes_title: "Aster Mail akan membuat perubahan berikut pada kunci:",
+    external_key_changes_title:
+      "Aster Mail akan membuat perubahan berikut pada kunci:",
     external_key_change_preferences:
       "Memperbarui preferensi algoritma agar pengirim menggunakan enkripsi yang kuat.",
     external_key_change_user_id: "Menambahkan {{address}} ke kunci.",
@@ -9727,8 +12276,7 @@ export const id: Translations = {
       "Menghapus tanda tangan dari orang lain.",
     external_key_change_user_ids_removed:
       "Menghapus identitas yang kedaluwarsa atau dicabut.",
-    external_key_change_subkeys_removed:
-      "Menghapus subkunci yang tidak valid.",
+    external_key_change_subkeys_removed: "Menghapus subkunci yang tidak valid.",
     external_key_replace_warning:
       "Mengganti kunci akan menghapus kunci saat ini. Email yang dienkripsi dengan kunci lama tidak dapat dibaca lagi di perangkat mana pun.",
     external_key_imported: "Kunci diimpor",
@@ -9833,8 +12381,7 @@ export const id: Translations = {
     copy_fingerprint: "Salin kode verifikasi",
     copy_public_key: "Salin kunci publik",
     view_public_key: "Lihat kunci publik",
-    failed_download_codes:
-      "Kode pemulihan tidak dapat diunduh. Coba lagi.",
+    failed_download_codes: "Kode pemulihan tidak dapat diunduh. Coba lagi.",
     export_keys: "Ekspor kunci dan kode pemulihan",
     recovery_codes: "Kode pemulihan",
     changes_saved_automatically: "Perubahan disimpan secara otomatis",
@@ -9842,8 +12389,7 @@ export const id: Translations = {
     behavior: "Perilaku",
     behavior_description: "Sesuaikan cara kerja aplikasi",
     developer: "Pengembang",
-    developer_description:
-      "Alat pengembangan dan informasi debug",
+    developer_description: "Alat pengembangan dan informasi debug",
     updates: "Pembaruan",
     updates_description:
       "Periksa pembaruan aplikasi dan atur pembaruan otomatis",
@@ -9922,8 +12468,7 @@ export const id: Translations = {
     external_link_warnings: "Peringatan tautan eksternal",
     external_link_warning_enabled:
       "Tampilkan peringatan sebelum membuka tautan eksternal dalam email",
-    external_link_warning_disabled:
-      "Tautan terbuka langsung tanpa konfirmasi",
+    external_link_warning_disabled: "Tautan terbuka langsung tanpa konfirmasi",
     ipfs_attachment_storage: "Penyimpanan lampiran IPFS",
     ipfs_enabled_description:
       "Lampiran disimpan di penyimpanan IPFS privat milik Aster",
@@ -10015,8 +12560,7 @@ export const id: Translations = {
     previous_password: "Kata sandi sebelumnya",
     password_change_sent_mail_locked:
       "Kata sandi Anda berubah. {{count}} email terkirim dienkripsi dengan kata sandi sebelumnya dan belum diperbarui. Untuk membukanya, pilih Pulihkan data pada banner di bagian atas kotak masuk.",
-    password_changed_signing_out:
-      "Kata sandi berubah. Mengeluarkan Anda...",
+    password_changed_signing_out: "Kata sandi berubah. Mengeluarkan Anda...",
     password_changed_success: "Kata sandi berhasil diubah",
     session_security: "Keamanan sesi",
     browsers_and_devices: "Browser dan perangkat",
@@ -10028,10 +12572,8 @@ export const id: Translations = {
       "Tindakan ini akan mengeluarkan Anda dari semua perangkat dan browser lain",
     sign_out_everywhere_confirm:
       "Keluar dari semua perangkat lain? Tindakan ini mengakhiri semua sesi aktif lainnya.",
-    sign_out_everywhere_success:
-      "Keluar dari {{count}} sesi lainnya",
-    failed_sign_out:
-      "Sesi di perangkat lain tidak dapat diakhiri. Coba lagi.",
+    sign_out_everywhere_success: "Keluar dari {{count}} sesi lainnya",
+    failed_sign_out: "Sesi di perangkat lain tidak dapat diakhiri. Coba lagi.",
     active_now: "Aktif sekarang",
     minutes_ago: "{{count}} menit lalu",
     minutes_ago_one: "{{count}} menit lalu",
@@ -10057,8 +12599,7 @@ export const id: Translations = {
     trusted_2fa_revoke_all_confirm:
       "Setiap perangkat tepercaya akan memerlukan kode verifikasi saat masuk berikutnya.",
     trusted_2fa_revoked_toast: "Kepercayaan pada perangkat dicabut",
-    trusted_2fa_revoked_all_toast:
-      "Kepercayaan pada semua perangkat dicabut",
+    trusted_2fa_revoked_all_toast: "Kepercayaan pada semua perangkat dicabut",
     trusted_2fa_last_used: "Terakhir digunakan {{when}}",
     trusted_2fa_expires: "Kedaluwarsa {{when}}",
     failed_load_sessions: "Sesi tidak dapat dimuat. Coba lagi.",
@@ -10076,8 +12617,7 @@ export const id: Translations = {
     authenticator_app: "Aplikasi autentikator 2FA",
     enable_2fa: "Aktifkan 2FA",
     setup_2fa: "Siapkan",
-    notifications_configure:
-      "Atur cara dan waktu Anda menerima notifikasi",
+    notifications_configure: "Atur cara dan waktu Anda menerima notifikasi",
     notifications_enabled: "Notifikasi aktif",
     notifications_blocked: "Notifikasi diblokir",
     notifications_not_supported: "Tidak didukung",
@@ -10088,8 +12628,7 @@ export const id: Translations = {
       "Aktifkan notifikasi di pengaturan browser Anda",
     notifications_unsupported_description:
       "Browser Anda tidak mendukung notifikasi",
-    permission_required_description:
-      "Berikan izin untuk menerima notifikasi",
+    permission_required_description: "Berikan izin untuk menerima notifikasi",
     channels: "Saluran",
     desktop: "Desktop",
     show_desktop_notifications: "Tampilkan notifikasi desktop",
@@ -10125,8 +12664,7 @@ export const id: Translations = {
     special_offers_save_failed:
       "Pengaturan penawaran khusus tidak tersimpan. Coba lagi.",
     toast_position: "Posisi notifikasi",
-    toast_position_description:
-      "Lokasi kemunculan pop-up notifikasi di layar",
+    toast_position_description: "Lokasi kemunculan pop-up notifikasi di layar",
     toast_position_top: "Atas",
     toast_position_top_right: "Kanan atas",
     toast_position_middle: "Tengah",
@@ -10134,17 +12672,14 @@ export const id: Translations = {
     toast_position_top_left: "Kiri atas",
     toast_position_bottom_left: "Kiri bawah",
     toast_duration: "Durasi notifikasi",
-    toast_duration_description:
-      "Lama pop-up notifikasi ditampilkan di layar",
+    toast_duration_description: "Lama pop-up notifikasi ditampilkan di layar",
     toast_duration_default: "Default (2 dtk)",
     toast_duration_long: "Lama (5 dtk)",
     toast_duration_longer: "Lebih lama (10 dtk)",
     toast_duration_longest: "Paling lama (20 dtk)",
     send_test_notification: "Kirim notifikasi uji",
-    test_notification_blocked:
-      "Aktifkan notifikasi desktop untuk mengujinya.",
-    choose_notification_events:
-      "Pilih peristiwa yang memicu notifikasi",
+    test_notification_blocked: "Aktifkan notifikasi desktop untuk mengujinya.",
+    choose_notification_events: "Pilih peristiwa yang memicu notifikasi",
     quiet_hours: "Jam tenang",
     enable_quiet_hours: "Aktifkan jam tenang",
     mute_notifications_description:
@@ -10158,8 +12693,7 @@ export const id: Translations = {
     reading_and_conversations: "Membaca dan percakapan",
     composing_and_replies: "Menulis email dan balasan",
     conversation_order: "Urutan percakapan",
-    conversation_order_description:
-      "Urutan pesan dalam utas percakapan",
+    conversation_order_description: "Urutan pesan dalam utas percakapan",
     oldest_first: "Terlama lebih dahulu",
     newest_first: "Terbaru lebih dahulu",
     mark_as_read: "Tandai sudah dibaca",
@@ -10186,8 +12720,7 @@ export const id: Translations = {
     bottom: "Bawah",
     hidden_click_to_open: "Tersembunyi (klik untuk membuka)",
     default_reply: "Balasan default",
-    default_reply_description:
-      "Tindakan default saat membalas email",
+    default_reply_description: "Tindakan default saat membalas email",
     reply_to_sender: "Balas pengirim",
     reply_to_all: "Balas semua",
     conversation_grouping: "Pengelompokan percakapan",
@@ -10207,12 +12740,9 @@ export const id: Translations = {
     category_info_primary:
       "Semua pesan yang tidak cocok dengan kategori lain. Selalu aktif.",
     category_info_promotions: "Email pemasaran, penawaran, dan promo.",
-    category_info_social:
-      "Notifikasi dari jejaring sosial dan komunitas.",
-    category_info_updates:
-      "Tanda terima, konfirmasi, dan notifikasi layanan.",
-    category_info_forums:
-      "Pesan dari milis, forum, dan grup diskusi.",
+    category_info_social: "Notifikasi dari jejaring sosial dan komunitas.",
+    category_info_updates: "Tanda terima, konfirmasi, dan notifikasi layanan.",
+    category_info_forums: "Pesan dari milis, forum, dan grup diskusi.",
     category_info_finance:
       "Laporan, faktur, dan peringatan dari bank serta layanan keuangan.",
     category_info_travel:
@@ -10342,8 +12872,7 @@ export const id: Translations = {
     translation_packs: "Paket bahasa yang diunduh",
     translation_packs_description:
       "Paket bahasa disimpan di perangkat ini. Hapus paket untuk mengosongkan ruang. Aster akan mengunduhnya lagi saat Anda menerjemahkan dari bahasa tersebut.",
-    translation_packs_empty:
-      "Anda belum mengunduh paket bahasa apa pun.",
+    translation_packs_empty: "Anda belum mengunduh paket bahasa apa pun.",
     translation_packs_total: "{{size}} digunakan di perangkat ini",
     translation_packs_remove: "Hapus",
     translation_packs_remove_all: "Hapus semua",
@@ -10421,14 +12950,11 @@ export const id: Translations = {
     account_protection_strong: "Kuat",
     account_protection_hint_weak:
       "Akun Anda berisiko. Aktifkan lebih banyak opsi perlindungan sekarang.",
-    account_protection_hint_fair:
-      "Akun Anda memerlukan perlindungan tambahan.",
+    account_protection_hint_fair: "Akun Anda memerlukan perlindungan tambahan.",
     account_protection_hint_partial:
       "Aktifkan lebih banyak opsi untuk perlindungan yang lebih kuat.",
-    account_protection_hint_strong:
-      "Akun Anda terlindungi dengan baik.",
-    account_security_percent_title:
-      "Keamanan akun Anda {{percent}}%",
+    account_protection_hint_strong: "Akun Anda terlindungi dengan baik.",
+    account_security_percent_title: "Keamanan akun Anda {{percent}}%",
     account_security_review_subtitle:
       "Periksa pengaturan keamanan akun secara berkala dan perbarui kata sandi Anda.",
     account_security_dismiss: "Tutup",
@@ -10438,8 +12964,7 @@ export const id: Translations = {
     security_center_recommended: "Tindakan yang disarankan",
     security_center_protected: "Terlindungi",
     security_center_all_clear: "Semua perlindungan sudah aktif.",
-    security_center_met_of_total:
-      "{{met}} dari {{total}} perlindungan aktif",
+    security_center_met_of_total: "{{met}} dari {{total}} perlindungan aktif",
     security_center_account: "Akun Anda",
     security_center_protection_score: "Skor perlindungan",
     security_center_encryption_title: "Enkripsi ujung ke ujung",
@@ -10493,8 +13018,7 @@ export const id: Translations = {
       "Simpan otomatis penerima terbaru ke kontak",
     auto_save_recipients_to_contacts_description:
       "Tambahkan alamat email yang Anda kirimi pesan sebagai kontak secara otomatis",
-    disable_recent_recipients_title:
-      "Nonaktifkan penerima terbaru?",
+    disable_recent_recipients_title: "Nonaktifkan penerima terbaru?",
     disable_recent_recipients_description:
       "Semua penerima terbaru yang tersimpan akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
     disable_and_clear: "Nonaktifkan dan hapus data",
@@ -10508,8 +13032,7 @@ export const id: Translations = {
     confirm_permanent_delete_description:
       "Konfirmasikan sebelum menghapus email secara permanen",
     confirm_archive: "Konfirmasi pengarsipan",
-    confirm_archive_description:
-      "Konfirmasikan sebelum mengarsipkan email",
+    confirm_archive_description: "Konfirmasikan sebelum mengarsipkan email",
     confirm_spam: "Konfirmasi spam",
     confirm_spam_description:
       "Konfirmasikan sebelum menandai email sebagai spam",
@@ -10549,8 +13072,7 @@ export const id: Translations = {
     twelve_hours: "12 jam",
     twenty_four_hours: "24 jam",
     email_view_mode: "Mode tampilan email",
-    email_view_description:
-      "Pilih cara email dibuka saat Anda mengekliknya",
+    email_view_description: "Pilih cara email dibuka saat Anda mengekliknya",
     popup: "Pop-up",
     popup_description:
       "Dibuka dalam pop-up yang dapat dipindahkan dan diubah ukurannya",
@@ -10597,8 +13119,7 @@ export const id: Translations = {
     compose_default_font_color_theme: "Default tema",
     compose_default_font_color_reset: "Gunakan default tema",
     reply_defaults_title: "Balasan",
-    reply_defaults_description:
-      "Pilih isi awal untuk balasan baru.",
+    reply_defaults_description: "Pilih isi awal untuk balasan baru.",
     reply_include_quoted: "Sertakan teks kutipan",
     reply_include_quoted_description:
       "Mulai setiap balasan dengan kutipan pesan asli di bawah teks Anda.",
@@ -10730,8 +13251,7 @@ export const id: Translations = {
     billing_storage_status_ok: "Ruang masih banyak",
     billing_storage_status_near: "Hampir penuh",
     billing_storage_status_full: "Tindakan diperlukan",
-    billing_upgrade_note:
-      "Batalkan kapan saja. Email Anda tetap tersimpan.",
+    billing_upgrade_note: "Batalkan kapan saja. Email Anda tetap tersimpan.",
     billing_thanks_title: "Terima kasih telah mendukung Aster",
     billing_thanks_body:
       "Dukungan Anda membantu tim kecil terus mengembangkan Aster.",
@@ -10766,18 +13286,15 @@ export const id: Translations = {
       "Dikembalikan karena proses pembayaran tidak diselesaikan",
     credit_desc_returned_payment_failed:
       "Dikembalikan karena pembayaran tertunda gagal",
-    credit_desc_reversed_invoice_voided:
-      "Dibatalkan karena faktur dibatalkan",
+    credit_desc_reversed_invoice_voided: "Dibatalkan karena faktur dibatalkan",
     credit_desc_reversed_refunded:
       "Dibatalkan karena pembelian dikembalikan dananya atau disengketakan",
-    credit_desc_referral_commission:
-      "Komisi referral dari langganan teman",
+    credit_desc_referral_commission: "Komisi referral dari langganan teman",
     credit_desc_reversal_crypto_overpayment:
       "Pembalikan kredit kelebihan pembayaran kripto",
     credit_desc_reversal_prepaid_residual:
       "Pembalikan kredit sisa dari pergantian paket prabayar",
-    credit_desc_unused_prepaid:
-      "Sisa waktu prabayar dari paket sebelumnya",
+    credit_desc_unused_prepaid: "Sisa waktu prabayar dari paket sebelumnya",
     credit_desc_purchased: "Membeli kredit senilai {{amount}}",
     credit_desc_referral_reversed: "Komisi referral dibatalkan: {{reason}}",
     credit_desc_install_bonus: "Bonus pemasangan aplikasi desktop",
@@ -10853,8 +13370,7 @@ export const id: Translations = {
     checkout_decline_try_again:
       "Bank Anda tidak dapat memproses pembayaran saat ini. Tidak ada dana yang ditagih. Tunggu sebentar, lalu coba lagi.",
     checkout_decline_switch_card: "Bayar dengan kartu",
-    checkout_decline_switch_wallet:
-      "Bayar dengan Apple Pay atau Google Pay",
+    checkout_decline_switch_wallet: "Bayar dengan Apple Pay atau Google Pay",
     checkout_decline_switch_cashapp: "Bayar dengan Cash App",
     checkout_decline_switch_crypto: "Bayar dengan kripto",
     checkout_too_many_attempts:
@@ -10969,8 +13485,7 @@ export const id: Translations = {
 
     crypto_native_check_no_change:
       "Pembayaran Anda belum terlihat, tetapi kami terus memantaunya.",
-    crypto_native_check_updated:
-      "Status pembayaran diperbarui: {{status}}",
+    crypto_native_check_updated: "Status pembayaran diperbarui: {{status}}",
     crypto_native_check_failed:
       "Tidak dapat terhubung ke jaringan. Pembayaran Anda tidak terpengaruh. Coba lagi sebentar.",
     crypto_native_last_checked: "Terakhir diperiksa pada {{time}}",
@@ -10994,7 +13509,8 @@ export const id: Translations = {
     crypto_native_unavailable: "Pembayaran tidak dapat dimuat",
     crypto_native_unavailable_body:
       "Tidak dapat terhubung ke server. Periksa koneksi, lalu coba lagi. Pembayaran Anda tidak terpengaruh.",
-    crypto_native_pending_banner: "Ada pembayaran kripto yang sedang berlangsung",
+    crypto_native_pending_banner:
+      "Ada pembayaran kripto yang sedang berlangsung",
     crypto_native_pending_banner_action: "Lanjutkan pembayaran",
     crypto_native_pending_banner_multi:
       "Ada {{count}} pembayaran kripto yang sedang berlangsung",
@@ -11035,11 +13551,11 @@ export const id: Translations = {
     crypto_native_coins_unavailable:
       "Opsi pembayaran kripto tidak dapat dimuat.",
     crypto_native_copy_tx_hash: "Salin hash transaksi",
-    crypto_native_expiry_progress:
-      "Sisa waktu sebelum faktur ini kedaluwarsa",
+    crypto_native_expiry_progress: "Sisa waktu sebelum faktur ini kedaluwarsa",
     crypto_native_confirmations_progress: "Konfirmasi jaringan",
     crypto_paid_until: "Dibayar hingga {{date}} (kripto)",
-    crypto_no_renew_notice: "Pembelian dengan kripto tidak diperpanjang otomatis.",
+    crypto_no_renew_notice:
+      "Pembelian dengan kripto tidak diperpanjang otomatis.",
     special_offer_crypto_one_payment:
       "Diskon {{percent}}% hanya berlaku untuk pembayaran ini. Pembayaran kripto berikutnya menggunakan harga normal. Untuk mendapatkan diskon selama setahun penuh, pilih durasi 12 bulan.",
     crypto_renew_link: "Perpanjang dengan kripto",
@@ -11076,8 +13592,7 @@ export const id: Translations = {
       "Tingkatkan ke {{plan}}. Sisa waktu paket saat ini akan dikreditkan ke paket baru.",
     plan_change_credit: "Kredit dari paket saat ini",
     plan_change_due_today: "Harus dibayar hari ini",
-    plan_change_preview_failed:
-      "Rincian harga tidak dapat dimuat. Coba lagi.",
+    plan_change_preview_failed: "Rincian harga tidak dapat dimuat. Coba lagi.",
     plan_change_confirm_button: "Konfirmasi dan bayar",
     plan_change_confirming: "Memproses...",
     promo_error_invalid:
@@ -11098,16 +13613,13 @@ export const id: Translations = {
       "Kode promo ini hanya berlaku untuk pembayaran dengan kartu.",
     promo_error_with_credits:
       "Anda tidak dapat menggunakan kode promo dan kredit akun dalam pembayaran yang sama.",
-    promo_error_not_for_addon:
-      "Kode promo tidak dapat digunakan untuk add-on.",
+    promo_error_not_for_addon: "Kode promo tidak dapat digunakan untuk add-on.",
     promo_error_generic:
       "Kode promo tidak dapat diperiksa. Coba lagi sebentar.",
     plan_change_discount_amount: "Diskon {{amount}}",
     plan_change_discount_once: "Diskon {{discount}} untuk pembayaran ini",
-    plan_change_discount_forever:
-      "Diskon {{discount}} untuk setiap pembayaran",
-    plan_change_discount_months:
-      "Diskon {{discount}} selama {{count}} bulan",
+    plan_change_discount_forever: "Diskon {{discount}} untuk setiap pembayaran",
+    plan_change_discount_months: "Diskon {{discount}} selama {{count}} bulan",
     plan_change_discount_months_one:
       "Diskon {{discount}} selama {{count}} bulan",
     plan_change_discount_months_other:
@@ -11143,7 +13655,8 @@ export const id: Translations = {
     family_join_shared_storage: "penyimpanan bersama",
     family_join_storage_suffix: "penyimpanan {{ size }}",
     family_join_benefits_heading: "Yang Anda dapatkan",
-    family_join_benefit_private_inbox: "Kotak masuk pribadi terenkripsi milik Anda",
+    family_join_benefit_private_inbox:
+      "Kotak masuk pribadi terenkripsi milik Anda",
     family_join_benefit_separate: "Terpisah dari anggota keluarga lainnya",
     family_join_benefit_e2e: "Email terenkripsi ujung ke ujung",
     family_join_benefit_no_tracking: "Tanpa iklan, tanpa pelacakan",
@@ -11175,8 +13688,7 @@ export const id: Translations = {
       "{{name}} tetap memiliki akses selama 30 hari sebelum paketnya beralih ke Gratis. Email dan datanya tetap menjadi miliknya.",
     family_remove_confirm_action: "Hapus anggota",
     family_transfer_admin: "Alihkan administrator",
-    family_transfer_confirm_title:
-      "Alihkan administrator kepada {{name}}?",
+    family_transfer_confirm_title: "Alihkan administrator kepada {{name}}?",
     family_transfer_confirm_body:
       "{{name}} menjadi pemilik grup dan mengelola tagihan. Anda menjadi anggota biasa.",
     family_transfer_confirm_action: "Alihkan administrator",
@@ -11196,7 +13708,8 @@ export const id: Translations = {
     invite_title_generic: "Anda diundang ke Aster",
     invite_subtitle:
       "Email dan kalender privat dengan enkripsi ujung ke ujung. Hanya Anda yang memegang kuncinya, sehingga tidak seorang pun, termasuk kami, dapat membaca email Anda.",
-    invite_storage_line: "Anda berdua mendapatkan tambahan penyimpanan {{ amount }}",
+    invite_storage_line:
+      "Anda berdua mendapatkan tambahan penyimpanan {{ amount }}",
     invite_storage_note:
       "Daftar melalui tautan ini. Penyimpanan akan ditambahkan ke kedua akun setelah Anda mulai menggunakan akun Anda.",
     invite_discount_line:
@@ -11206,8 +13719,10 @@ export const id: Translations = {
       "Tambahan diskon {{ percent }}% jika Anda meningkatkan paket nanti.",
     invite_benefits_heading: "Yang Anda dapatkan",
     invite_benefit_zero_access: "Email dan kalender terenkripsi ujung ke ujung",
-    invite_benefit_no_ads: "Tanpa iklan, tanpa pelacakan, dan tanpa penjualan data",
-    invite_benefit_open_source: "Kode sumber terbuka yang dapat ditinjau siapa saja",
+    invite_benefit_no_ads:
+      "Tanpa iklan, tanpa pelacakan, dan tanpa penjualan data",
+    invite_benefit_open_source:
+      "Kode sumber terbuka yang dapat ditinjau siapa saja",
     invite_cta_create_account: "Klaim diskon {{ percent }}% saya",
     invite_cta_create_account_storage: "Buat akun gratis saya",
     invite_cta_sign_in: "Sudah punya akun? Masuk",
@@ -11297,8 +13812,7 @@ export const id: Translations = {
       "Tidak ditemukan domain khusus. Anggota dapat menambahkan domain melalui pengaturan Alias dan domain.",
     family_domains_share: "Bagikan",
     family_domains_shared: "Domain dibagikan",
-    family_domains_share_failed:
-      "Domain tidak dapat dibagikan. Coba lagi.",
+    family_domains_share_failed: "Domain tidak dapat dibagikan. Coba lagi.",
     family_domains_load_failed: "Domain tidak dapat dimuat. Coba lagi.",
     family_domains_select_member: "Pilih anggota...",
     family_security_require_2fa: "Wajibkan autentikasi dua faktor",
@@ -11335,13 +13849,11 @@ export const id: Translations = {
     family_retention_trash: "Sampah",
     family_retention_trash_hint: "Hapus email di Sampah secara otomatis",
     family_retention_spam: "Spam",
-    family_retention_spam_hint:
-      "Hapus spam secara otomatis (default 30 hari)",
+    family_retention_spam_hint: "Hapus spam secara otomatis (default 30 hari)",
     family_retention_sent: "Terkirim",
     family_retention_sent_hint: "Hapus email terkirim secara otomatis",
     family_retention_all_mail: "Semua email",
-    family_retention_all_mail_hint:
-      "Batas maksimum untuk semua pesan",
+    family_retention_all_mail_hint: "Batas maksimum untuk semua pesan",
     family_retention_enforce: "Terapkan untuk semua anggota",
     family_retention_enforce_hint:
       "Terapkan kebijakan ini ke setiap akun dalam keluarga",
@@ -11401,8 +13913,7 @@ export const id: Translations = {
     fam_kids_status_claimed: "Aktif",
     fam_kids_claimed_active:
       "Akun selesai disiapkan dan bergabung dengan keluarga",
-    fam_kids_load_failed:
-      "Reservasi tidak dapat dimuat. Coba lagi.",
+    fam_kids_load_failed: "Reservasi tidak dapat dimuat. Coba lagi.",
     fam_kids_claim_setup_for: "Menyiapkan {{address}}",
     fam_kids_claim_intro:
       "Pilih kata sandi untuk menyelesaikan penyiapan alamat keluarga ini.",
@@ -11492,8 +14003,7 @@ export const id: Translations = {
       "Akses kotak surat bersama diberikan",
     fam_org_event_shared_mailbox_grant_revoked:
       "Akses kotak surat bersama dihapus",
-    fam_org_event_shared_mailbox_rotated:
-      "Kunci kotak surat bersama dirotasi",
+    fam_org_event_shared_mailbox_rotated: "Kunci kotak surat bersama dirotasi",
     fam_org_event_consent_request_created: "Persetujuan diminta",
     fam_org_event_consent_declined: "Persetujuan ditolak",
     fam_org_event_consent_all_accepted: "Proses persetujuan selesai",
@@ -11519,22 +14029,18 @@ export const id: Translations = {
       "{{actor}} menghapus {{target}} dari grup",
     fam_org_activity_group_member_removed_generic:
       "{{actor}} menghapus anggota dari grup",
-    fam_org_activity_consent_request_created:
-      "{{actor}} meminta persetujuan",
+    fam_org_activity_consent_request_created: "{{actor}} meminta persetujuan",
     fam_org_activity_consent_declined:
       "{{actor}} menolak permintaan persetujuan",
     fam_org_activity_consent_all_accepted:
       "Semua orang menerima permintaan persetujuan",
     fam_org_activity_someone: "Seseorang",
-    fam_org_activity_member_joined:
-      "{{target}} bergabung dengan keluarga",
+    fam_org_activity_member_joined: "{{target}} bergabung dengan keluarga",
     fam_org_activity_member_joined_generic: "Seorang anggota bergabung",
-    fam_org_activity_member_removed:
-      "{{actor}} menghapus {{target}}",
+    fam_org_activity_member_removed: "{{actor}} menghapus {{target}}",
     fam_org_activity_member_removed_generic:
       "{{actor}} menghapus seorang anggota",
-    fam_org_activity_member_left:
-      "{{target}} keluar dari keluarga",
+    fam_org_activity_member_left: "{{target}} keluar dari keluarga",
     fam_org_activity_member_left_generic: "Seorang anggota keluar",
     fam_org_activity_admin_transferred:
       "{{actor}} mengalihkan peran administrator kepada {{target}}",
@@ -11545,22 +14051,18 @@ export const id: Translations = {
     fam_org_activity_filter_created: "{{actor}} membuat filter",
     fam_org_activity_domain_shared:
       "{{actor}} membagikan domain kepada {{target}}",
-    fam_org_activity_domain_shared_generic:
-      "{{actor}} membagikan domain",
+    fam_org_activity_domain_shared_generic: "{{actor}} membagikan domain",
     fam_org_activity_retention_updated:
       "{{actor}} memperbarui kebijakan retensi",
     fam_org_activity_security_policy_updated:
       "{{actor}} memperbarui kebijakan keamanan",
     fam_org_activity_security_notify_sent:
       "{{actor}} mengirim pengingat 2FA kepada anggota",
-    fam_org_activity_invite_sent:
-      "{{actor}} mengundang {{target}}",
-    fam_org_activity_invite_sent_generic:
-      "{{actor}} mengirim undangan",
+    fam_org_activity_invite_sent: "{{actor}} mengundang {{target}}",
+    fam_org_activity_invite_sent_generic: "{{actor}} mengirim undangan",
     fam_org_activity_invite_revoked:
       "{{actor}} mencabut undangan untuk {{target}}",
-    fam_org_activity_invite_revoked_generic:
-      "{{actor}} mencabut undangan",
+    fam_org_activity_invite_revoked_generic: "{{actor}} mencabut undangan",
     fam_org_activity_storage_updated:
       "{{actor}} memperbarui penyimpanan untuk {{target}}",
     fam_org_activity_storage_updated_generic:
@@ -11638,8 +14140,7 @@ export const id: Translations = {
     fam_org_domains_subtitle:
       "Bagikan domain khusus agar anggota keluarga dapat membuat alias di domain tersebut.",
     fam_org_domains_loading: "Memuat...",
-    fam_org_domains_empty_title:
-      "Tidak ada domain khusus dalam keluarga ini",
+    fam_org_domains_empty_title: "Tidak ada domain khusus dalam keluarga ini",
     fam_org_domains_empty_desc:
       "Domain khusus memungkinkan anggota keluarga mengirim email dari alamat @yourdomain.com milik sendiri.",
     fam_org_domains_add_domain: "Tambahkan domain",
@@ -11658,13 +14159,11 @@ export const id: Translations = {
     fam_org_domains_shared: "Domain dibagikan",
     fam_org_domains_revoked: "Berbagi domain dicabut",
     fam_org_domains_share_failed: "Domain tidak dapat dibagikan",
-    fam_org_domains_revoke_failed:
-      "Berbagi domain tidak dapat dicabut",
+    fam_org_domains_revoke_failed: "Berbagi domain tidak dapat dicabut",
     fam_org_domains_load_failed: "Domain tidak dapat dimuat",
     fam_org_2fa_banner:
       "{{count}} anggota belum mengaktifkan autentikasi dua faktor",
-    fam_org_2fa_banner_plural:
-      "{{count}} anggota belum mengaktifkan 2FA",
+    fam_org_2fa_banner_plural: "{{count}} anggota belum mengaktifkan 2FA",
     fam_org_2fa_send_reminder: "Kirim pengingat",
     fam_org_2fa_sending: "Mengirim...",
     fam_org_2fa_reminder_sent: "Pengingat terkirim",
@@ -11681,8 +14180,7 @@ export const id: Translations = {
     fam_org_sec_require_2fa: "Wajibkan autentikasi dua faktor",
     fam_org_sec_require_2fa_desc:
       "Semua anggota harus mengaktifkan 2FA untuk mengakses akun mereka",
-    fam_org_sec_require_2fa_info_title:
-      "Wajibkan autentikasi dua faktor",
+    fam_org_sec_require_2fa_info_title: "Wajibkan autentikasi dua faktor",
     fam_org_sec_require_2fa_info_desc:
       "Anggota akan diminta menyiapkan autentikasi dua faktor dan tidak dapat mengakses kotak surat sampai selesai. Sangat disarankan untuk setiap paket keluarga.",
     fam_org_sec_active: "Aktif",
@@ -11697,8 +14195,7 @@ export const id: Translations = {
     fam_org_sec_max_sessions: "Maksimum sesi aktif per anggota",
     fam_org_sec_max_sessions_desc:
       "Batasi jumlah perangkat yang dapat masuk secara bersamaan. Kosongkan untuk tanpa batas.",
-    fam_org_sec_max_sessions_info_title:
-      "Maksimum sesi aktif per anggota",
+    fam_org_sec_max_sessions_info_title: "Maksimum sesi aktif per anggota",
     fam_org_sec_max_sessions_info_desc:
       "Jumlah maksimum perangkat atau browser yang dapat digunakan anggota untuk masuk secara bersamaan. Jika batas terlampaui, sesi yang paling lama akan dikeluarkan.",
     fam_org_sec_no_limit: "Tanpa batas",
@@ -11735,8 +14232,7 @@ export const id: Translations = {
     fam_org_sec_no_sessions: "Tidak ada sesi aktif",
     fam_org_sec_last_seen: "terakhir terlihat {{time}}",
     fam_org_sec_never_signed_in: "Belum pernah masuk",
-    fam_org_sec_load_failed:
-      "Pengaturan keamanan tidak dapat dimuat",
+    fam_org_sec_load_failed: "Pengaturan keamanan tidak dapat dimuat",
     fam_org_sec_save_failed: "Perubahan tidak dapat disimpan",
     fam_org_ret_intro:
       "Atur batas untuk menghapus pesan lama secara otomatis. Perubahan disimpan otomatis. Kosongkan untuk menyimpan selamanya. Berlaku untuk semua anggota jika Terapkan untuk semua anggota aktif.",
@@ -11746,8 +14242,7 @@ export const id: Translations = {
     fam_org_ret_trash_info:
       "Pesan dihapus secara permanen setelah jumlah hari ini sejak dipindahkan ke Sampah.",
     fam_org_ret_spam: "Spam",
-    fam_org_ret_spam_hint:
-      "Hapus spam secara otomatis (default 30 hari)",
+    fam_org_ret_spam_hint: "Hapus spam secara otomatis (default 30 hari)",
     fam_org_ret_spam_info:
       "Pesan di Spam dimusnahkan setelah jumlah hari ini. Kebanyakan penyedia menggunakan 30 hari sebagai default.",
     fam_org_ret_sent: "Terkirim",
@@ -11769,14 +14264,12 @@ export const id: Translations = {
     fam_org_ret_enforce_off_desc:
       "Jika diaktifkan, batas ini berlaku untuk semua akun anggota dan tidak dapat diubah oleh mereka.",
     fam_org_ret_saving: "Menyimpan...",
-    fam_org_ret_confirm_title:
-      "Terapkan retensi untuk semua anggota?",
+    fam_org_ret_confirm_title: "Terapkan retensi untuk semua anggota?",
     fam_org_ret_confirm_body:
       "Batas retensi ini akan diterapkan ke setiap akun dalam keluarga. Anggota tidak dapat mengubahnya, dan email yang lebih lama dari batas tersebut akan dihapus secara permanen dari akun mereka. Pesan yang sudah dihapus tidak dapat dipulihkan.",
     fam_org_ret_confirm_cancel: "Batal",
     fam_org_ret_confirm_action: "Terapkan untuk semua anggota",
-    fam_org_ret_load_failed:
-      "Pengaturan retensi tidak dapat dimuat",
+    fam_org_ret_load_failed: "Pengaturan retensi tidak dapat dimuat",
     fam_org_ret_save_failed: "Perubahan tidak dapat disimpan",
     controlled_by_family_admin: "Dikendalikan oleh administrator keluarga",
     fam_consent_title: "Persetujuan anggota diperlukan",
@@ -11786,8 +14279,7 @@ export const id: Translations = {
     fam_consent_send: "Kirim permintaan persetujuan",
     fam_consent_sent_toast:
       "Permintaan persetujuan dikirim kepada semua anggota",
-    fam_consent_send_failed:
-      "Permintaan persetujuan tidak dapat dikirim",
+    fam_consent_send_failed: "Permintaan persetujuan tidak dapat dikirim",
     fam_consent_member_title: "Permintaan persetujuan administrator",
     fam_consent_member_from: "Diminta oleh {{name}}",
     fam_consent_member_accept: "Terima",
@@ -11820,8 +14312,7 @@ export const id: Translations = {
     fam_org_action_failed: "Terjadi kesalahan. Coba lagi.",
     fam_org_invite_exists:
       "Sudah ada undangan tertunda untuk alamat email ini.",
-    fam_org_captcha_required:
-      "Untuk mengirim undangan, selesaikan captcha.",
+    fam_org_captcha_required: "Untuk mengirim undangan, selesaikan captcha.",
     fam_org_invite_summary:
       "Anggota ini mendapatkan {{member}}. Tersisa {{free}} dari kumpulan keluarga {{pool}} untuk anggota lainnya.",
     fam_org_invite_summary_over:
@@ -11878,23 +14369,18 @@ export const id: Translations = {
     fam_org_you_are_member: "Anda adalah anggota paket ini",
     fam_org_leave_desc: "Hapus akun Anda dari paket keluarga ini",
     fam_org_invite_title: "Undang seseorang",
-    fam_org_row_members_desc:
-      "Undang orang dan kelola penyimpanan mereka",
+    fam_org_row_members_desc: "Undang orang dan kelola penyimpanan mereka",
     fam_org_row_kids_desc: "Buat alamat untuk anak",
     fam_org_row_shared_desc:
       "Kotak surat yang dapat digunakan beberapa anggota",
     fam_org_row_groups_desc:
       "Alamat yang mengirimkan email ke beberapa anggota",
-    fam_org_row_filters_desc:
-      "Aturan yang berlaku untuk email semua anggota",
-    fam_org_row_domains_desc:
-      "Domain khusus yang dibagikan kepada anggota",
+    fam_org_row_filters_desc: "Aturan yang berlaku untuk email semua anggota",
+    fam_org_row_domains_desc: "Domain khusus yang dibagikan kepada anggota",
     fam_org_row_security_desc:
       "Persyaratan autentikasi dua faktor dan proses masuk",
-    fam_org_row_retention_desc:
-      "Lama penyimpanan email keluarga",
-    fam_org_row_activity_desc:
-      "Perubahan terbaru pada paket keluarga",
+    fam_org_row_retention_desc: "Lama penyimpanan email keluarga",
+    fam_org_row_activity_desc: "Perubahan terbaru pada paket keluarga",
     fam_org_n_members: "{{count}} anggota",
     fam_org_n_members_one: "{{count}} anggota",
     fam_org_n_members_other: "{{count}} anggota",
@@ -11956,8 +14442,7 @@ export const id: Translations = {
     fam_org_wizard_feat_filters_desc:
       "Aturan blokir, arsip, dan label untuk seluruh organisasi",
     fam_org_wizard_feat_domains: "Domain",
-    fam_org_wizard_feat_domains_desc:
-      "Bagikan domain khusus kepada anggota",
+    fam_org_wizard_feat_domains_desc: "Bagikan domain khusus kepada anggota",
     fam_org_wizard_feat_retention: "Retensi",
     fam_org_wizard_feat_retention_desc:
       "Hapus Sampah, spam, dan email lama secara otomatis",
@@ -11973,8 +14458,7 @@ export const id: Translations = {
     fam_org_wizard_back: "Kembali",
     fam_org_wizard_skip: "Lewati untuk sekarang",
     fam_org_wizard_send_invite: "Kirim undangan",
-    fam_org_wizard_done_title_sent:
-      "Undangan terkirim. Jelajahi paket Anda.",
+    fam_org_wizard_done_title_sent: "Undangan terkirim. Jelajahi paket Anda.",
     fam_org_wizard_done_title: "Jelajahi paket keluarga Anda",
     fam_org_wizard_done_desc_sent:
       "Undangan dikirim ke {{email}}. Mereka memiliki waktu 7 hari untuk menerimanya.",
@@ -12002,12 +14486,10 @@ export const id: Translations = {
     fam_org_wizard_done: "Selesai",
     fam_org_plan_upgraded: "Paket ditingkatkan",
     fam_org_invalid_email: "Masukkan alamat email yang valid",
-    fam_org_invalid_storage:
-      "Masukkan jumlah penyimpanan minimal 1 GB",
+    fam_org_invalid_storage: "Masukkan jumlah penyimpanan minimal 1 GB",
     fam_org_invite_revoked_toast: "Undangan dicabut",
     fam_org_member_removed_toast: "Anggota dihapus",
-    fam_org_admin_transferred_toast:
-      "Peran administrator dialihkan",
+    fam_org_admin_transferred_toast: "Peran administrator dialihkan",
     family_per_member: "Per anggota",
     family_seat_upgrade_msg:
       "Semua {{count}} kursi telah digunakan. Tingkatkan ke paket Keluarga untuk menampung hingga 6 anggota.",
@@ -12043,14 +14525,12 @@ export const id: Translations = {
     five_keys: "5 kunci",
     ten_keys: "10 kunci",
     twenty_five_keys: "25 kunci",
-    auto_lock_after:
-      "Kunci otomatis setelah tidak aktif selama {{duration}}",
+    auto_lock_after: "Kunci otomatis setelah tidak aktif selama {{duration}}",
     hours: "{{count}} jam",
     hours_one: "{{count}} jam",
     days: "{{count}} hari",
     days_one: "{{count}} hari",
-    failed_get_auth_data:
-      "Informasi masuk Anda tidak dapat dimuat. Coba lagi.",
+    failed_get_auth_data: "Informasi masuk Anda tidak dapat dimuat. Coba lagi.",
     downgrade: "Turunkan paket",
     upgrade: "Tingkatkan paket",
     downgrade_scheduled:
@@ -12083,8 +14563,7 @@ export const id: Translations = {
     add_storage: "Tambahkan penyimpanan",
     popular: "Populer",
     best_value: "Paling hemat",
-    storage_purchase_coming_soon:
-      "Add-on penyimpanan belum tersedia.",
+    storage_purchase_coming_soon: "Add-on penyimpanan belum tersedia.",
     purchase_addon: "Beli add-on",
     addon_purchased: "Add-on penyimpanan dibeli.",
     subscription_activated: "Langganan diaktifkan.",
@@ -12102,8 +14581,7 @@ export const id: Translations = {
     addon_cancel_failed:
       "Add-on penyimpanan tidak dapat dibatalkan. Coba lagi. Add-on Anda masih aktif.",
     addon_purchase_success: "Mengalihkan ke halaman pembayaran...",
-    addon_checkout_opened:
-      "Selesaikan pembelian di tab baru.",
+    addon_checkout_opened: "Selesaikan pembelian di tab baru.",
     plan_recommended: "Direkomendasikan",
     plan_top_tier_title: "Anda menggunakan paket tertinggi",
     plan_top_tier_note:
@@ -12131,8 +14609,7 @@ export const id: Translations = {
     upgrade_for_more:
       "Tingkatkan paket untuk mendapatkan lebih banyak penyimpanan, alias, dan fitur",
     free_upgrade_title: "Dapatkan lebih banyak dengan {{plan}}",
-    free_upgrade_price_note:
-      "Paket mulai dari {{price}} per bulan.",
+    free_upgrade_price_note: "Paket mulai dari {{price}} per bulan.",
     upgrade_for_more_short: "Tingkatkan untuk mendapatkan lebih banyak",
     plans_coming_soon: "Langganan paket belum tersedia.",
     free_plan_description:
@@ -12185,7 +14662,8 @@ export const id: Translations = {
     plan_f_custom_themes: "Tema khusus",
     plan_f_smart_folders: "Folder pintar",
     plan_f_imap_smtp: "Akses IMAP dan SMTP",
-    plan_f_imap_smtp_bridge: "Akses aplikasi email (IMAP dan SMTP) melalui Aster Bridge",
+    plan_f_imap_smtp_bridge:
+      "Akses aplikasi email (IMAP dan SMTP) melalui Aster Bridge",
     plan_f_bridge_hint:
       "Berjalan melalui aplikasi pendamping Aster Bridge di perangkat Anda.",
     plan_f_external_accounts: "Akun eksternal (IMAP dan POP3)",
@@ -12223,25 +14701,20 @@ export const id: Translations = {
     plan_desc_catch_all:
       "Terima email yang dikirim ke alamat apa pun di domain Anda",
     plan_desc_apps: "Hubungkan aplikasi email apa pun melalui Aster Bridge",
-    plan_desc_vanguard:
-      "Pertahanan tambahan terhadap phishing dan pelacak",
+    plan_desc_vanguard: "Pertahanan tambahan terhadap phishing dan pelacak",
     plan_desc_smart_folders:
       "Folder yang terisi otomatis berdasarkan aturan Anda",
-    plan_desc_folder_lock:
-      "Lindungi folder pribadi dengan kata sandi kedua",
-    plan_desc_external_accounts:
-      "Baca kotak surat lain di dalam Aster",
+    plan_desc_folder_lock: "Lindungi folder pribadi dengan kata sandi kedua",
+    plan_desc_external_accounts: "Baca kotak surat lain di dalam Aster",
     plan_desc_alias_directory:
       "Alias baru dibuat secara otomatis saat email masuk",
-    plan_desc_multi_accounts:
-      "Tetap masuk ke beberapa akun sekaligus",
-    plan_desc_instant_alias_delete:
-      "Hapus alias tanpa masa tunggu 30 hari",
-    plan_desc_encrypted_exports:
-      "Unduh email sebagai arsip terenkripsi",
+    plan_desc_multi_accounts: "Tetap masuk ke beberapa akun sekaligus",
+    plan_desc_instant_alias_delete: "Hapus alias tanpa masa tunggu 30 hari",
+    plan_desc_encrypted_exports: "Unduh email sebagai arsip terenkripsi",
     plan_desc_support_dedicated:
       "Obrolan langsung dengan petugas yang mengenal akun Anda",
-    plan_desc_early_access: "Coba fitur baru sebelum tersedia untuk semua orang",
+    plan_desc_early_access:
+      "Coba fitur baru sebelum tersedia untuk semua orang",
     plan_feat_storage_50: "Penyimpanan terenkripsi 50 GB",
     plan_feat_storage_500: "Penyimpanan terenkripsi 500 GB",
     plan_feat_storage_5tb: "Penyimpanan terenkripsi 5 TB",
@@ -12289,8 +14762,7 @@ export const id: Translations = {
     mail_rules_suffix: "aturan email",
     f_e2ee: "Enkripsi ujung ke ujung",
     f_zero_knowledge: "Arsitektur tanpa akses penyedia",
-    f_tracker_protection_long:
-      "Pemblokiran pelacak dan gambar jarak jauh",
+    f_tracker_protection_long: "Pemblokiran pelacak dan gambar jarak jauh",
     f_auto_forward: "Penerusan otomatis dan balasan saat liburan",
     f_folder_lock: "Penguncian folder",
     storage_approaching_title: "Penyimpanan mulai penuh.",
@@ -12362,8 +14834,7 @@ export const id: Translations = {
       "Anda telah mencapai batas paket saat ini. Tingkatkan paket atau hapus beberapa item untuk menyediakan ruang.",
     upgrade_to_unlock: "Tingkatkan paket untuk mendapatkan lebih banyak",
     usage_overview: "Ringkasan penggunaan",
-    usage_overview_description:
-      "Pantau penggunaan fitur paket Anda saat ini.",
+    usage_overview_description: "Pantau penggunaan fitur paket Anda saat ini.",
     usage_aliases: "Alias email",
     usage_domains: "Domain khusus",
     usage_templates: "Templat email",
@@ -12379,8 +14850,7 @@ export const id: Translations = {
     upgrade_modal_title: "Anda telah mencapai batas paket",
     plan_picker_limit_subtitle:
       "Anda telah mencapai batas {{resource}} pada paket {{plan}}.",
-    plan_picker_generic_subtitle:
-      "Anda telah mencapai salah satu batas paket.",
+    plan_picker_generic_subtitle: "Anda telah mencapai salah satu batas paket.",
     plan_picker_storage_subtitle:
       "Email baru dijeda sampai Anda mengosongkan ruang atau meningkatkan paket.",
     plan_picker_family_link: "Lihat paket keluarga",
@@ -12423,7 +14893,5 @@ export const id: Translations = {
       "Paket {{plan}} diperlukan untuk alamat catch-all",
     plan_required_for_priority_support:
       "Paket {{plan}} diperlukan untuk dukungan prioritas",
-
   },
-
 };

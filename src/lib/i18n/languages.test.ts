@@ -50,13 +50,9 @@ describe("Indonesian language", () => {
     expect(is_valid_language_code("id")).toBe(true);
   });
 
-  it.each(["id", "id-ID"])(
-    "detects browser locale %s",
-    (browser_language) => {
-      vi.stubGlobal("navigator", { language: browser_language });
+  it.each(["id", "id-ID"])("detects browser locale %s", (browser_language) => {
+    vi.stubGlobal("navigator", { language: browser_language });
 
-      expect(detect_browser_language()).toBe("id");
-    },
-  );
-
+    expect(detect_browser_language()).toBe("id");
+  });
 });
