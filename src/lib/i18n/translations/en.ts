@@ -3039,7 +3039,7 @@ export const en: Translations = {
     recent_sign_ins: "Recent sign-ins",
     no_sign_in_history: "No sign-in history yet",
     external_link_warnings: "External link warnings",
-    unsubscribe_confirm: "Unsubscribe Confirmation",
+    unsubscribe_confirm: "Unsubscribe confirmation",
     unsubscribe_confirm_enabled:
       "Confirm before opening a sender's unsubscribe page",
     unsubscribe_confirm_disabled:
