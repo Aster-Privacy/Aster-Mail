@@ -24,6 +24,19 @@ const server = vi.hoisted(() => ({
   recipient_record: null as string | null,
   own_rows: [] as Array<{ record: string; sealed_private: string }>,
   puts: [] as Array<Record<string, string>>,
+  lane_key_pins: new Set<string>(),
+  lane_key_pin_unreadable: false,
+}));
+
+vi.mock("./ratchet_lane_sender_pin", () => ({
+  lookup_lane_key_pin: async (email: string) => {
+    if (server.lane_key_pin_unreadable) return "unreadable";
+
+    return server.lane_key_pins.has(email) ? "pinned" : "unpinned";
+  },
+  pin_lane_key: async (email: string) => {
+    server.lane_key_pins.add(email);
+  },
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -81,6 +94,7 @@ const own_keys = {
   identity_jwk: inputs.recipient_identity_jwk,
   identity_public: inputs.recipient_identity_public,
 };
+const RECIPIENT_EMAIL = "peer@astermail.org";
 const sender = {
   identity_jwk: inputs.sender_identity_jwk,
   identity_public: inputs.sender_identity_public,
@@ -116,6 +130,8 @@ beforeEach(() => {
   server.recipient_record = null;
   server.own_rows = [];
   server.puts = [];
+  server.lane_key_pins.clear();
+  server.lane_key_pin_unreadable = false;
   vi.useRealTimers();
 });
 
@@ -313,6 +329,7 @@ describe("sending picks the lane format from the recipient", () => {
       inputs.plaintext,
       inputs.conversation_id,
       sender,
+      RECIPIENT_EMAIL,
       { identity_public: inputs.recipient_identity_public },
       inputs.transcript,
     );
@@ -327,6 +344,7 @@ describe("sending picks the lane format from the recipient", () => {
       inputs.plaintext,
       inputs.conversation_id,
       sender,
+      RECIPIENT_EMAIL,
       { identity_public: inputs.recipient_identity_public },
       inputs.transcript,
     );
@@ -364,6 +382,38 @@ describe("sending picks the lane format from the recipient", () => {
         inputs.transcript,
       ),
     ).toBe(inputs.plaintext);
+  });
+});
+
+describe("a recipient seen with a lane key", () => {
+  async function send() {
+    return seal_lane_with_heal(
+      inputs.plaintext,
+      inputs.conversation_id,
+      sender,
+      RECIPIENT_EMAIL,
+      { identity_public: inputs.recipient_identity_public },
+      inputs.transcript,
+    );
+  }
+
+  it("gets no identity-sealed lane once the key is withheld", async () => {
+    vi.useFakeTimers({ now: NOW * 1000, toFake: ["Date"] });
+    server.recipient_record = expected.record;
+
+    expect((await send())?.v).toBe(2);
+    expect(server.lane_key_pins.has(RECIPIENT_EMAIL)).toBe(true);
+
+    clear_vault_from_memory();
+    server.recipient_record = null;
+
+    expect(await send()).toBeUndefined();
+  });
+
+  it("gets no identity-sealed lane when the pin cannot be read", async () => {
+    server.lane_key_pin_unreadable = true;
+
+    expect(await send()).toBeUndefined();
   });
 });
 

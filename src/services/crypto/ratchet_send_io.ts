@@ -26,6 +26,7 @@ import { type DoubleRatchet } from "./double_ratchet";
 import { get_vault_from_memory } from "./memory_key_store";
 import { get_sync_encryption_key } from "./ratchet_conversation";
 import { fetch_recipient_lane_key } from "./ratchet_lane_key_store";
+import { lookup_lane_key_pin, pin_lane_key } from "./ratchet_lane_sender_pin";
 import {
   seal_recovery_lane,
   RecoveryLaneSenderKeyMissingError,
@@ -101,10 +102,18 @@ export async function seal_lane_with_heal(
   message_key: string,
   conversation_id: string,
   sender_identity: SenderIdentity,
+  recipient_email: string,
   recipient: RecoveryLaneRecipientKeys,
   transcript: RecoveryLaneTranscript,
 ): Promise<RecoveryLaneData | undefined> {
   const lane_key = await fetch_recipient_lane_key(recipient.identity_public);
+
+  if (lane_key) {
+    await pin_lane_key(recipient_email);
+  } else if ((await lookup_lane_key_pin(recipient_email)) !== "unpinned") {
+    return undefined;
+  }
+
   const seal = (identity_jwk: string): Promise<RecoveryLaneData> =>
     lane_key
       ? seal_keyed_recovery_lane(

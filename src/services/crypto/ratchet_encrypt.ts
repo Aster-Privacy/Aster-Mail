@@ -893,6 +893,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
         array_to_base64(message_key),
         conversation_id,
         sender_identity,
+        recipient_email,
         recovery_keys,
         recovery_lane_transcript(encrypted, Date.now()),
       );
