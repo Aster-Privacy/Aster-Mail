@@ -864,10 +864,34 @@ export async function owner_key_fingerprint(
   return key.getFingerprint().toLowerCase();
 }
 
+async function contradicts_identity_pin(
+  slot: ContactSlot,
+  pin_id: string,
+  identity_key: string,
+): Promise<boolean> {
+  let read: ContactRead<StoredIdentityPin>;
+
+  try {
+    read = await load_identity_pin(slot);
+  } catch {
+    throw new KeyPinUnavailableError(pin_id);
+  }
+
+  if (!is_settled(read)) throw new RecipientPinUnreadableError(pin_id);
+  if (read.state === "absent") return false;
+  if (read.conflict) return true;
+
+  return (
+    read.value.fingerprint !==
+    (await compute_hash(base64_to_array(identity_key)))
+  );
+}
+
 async function pin_owner_key_in_lock(
   slot: ContactSlot,
   pin_id: string,
   armored_public_key: string,
+  identity_key?: string,
 ): Promise<OwnerKeyPinStatus> {
   let read: ContactRead<StoredOwnerKeyPin>;
 
@@ -904,6 +928,13 @@ async function pin_owner_key_in_lock(
     return "ok";
   }
 
+  if (
+    identity_key !== undefined &&
+    (await contradicts_identity_pin(slot, pin_id, identity_key))
+  ) {
+    return "unknown";
+  }
+
   let created: boolean;
 
   try {
@@ -932,6 +963,7 @@ async function pin_owner_key_in_lock(
 export async function check_owner_key_pin(
   pin_id: string,
   armored_public_key: string,
+  identity_key?: string,
 ): Promise<OwnerKeyPinStatus> {
   if (!pin_id || !armored_public_key) return "unknown";
 
@@ -948,7 +980,7 @@ export async function check_owner_key_pin(
   const opened = slot;
 
   return with_contact_lock(opened, () =>
-    pin_owner_key_in_lock(opened, pin_id, armored_public_key),
+    pin_owner_key_in_lock(opened, pin_id, armored_public_key, identity_key),
   );
 }
 

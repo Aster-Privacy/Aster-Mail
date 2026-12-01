@@ -215,7 +215,11 @@ async function verify_recipient_bundle(
   const owner_public_key = owner_key.data?.public_key ?? null;
   const pin_id = (recipient_email ?? recipient_username).toLowerCase();
   const owner_pin = owner_public_key
-    ? await check_owner_key_pin(pin_id, owner_public_key)
+    ? await check_owner_key_pin(
+        pin_id,
+        owner_public_key,
+        bundle.kem_identity_key,
+      )
     : "unknown";
   const flagged_untrusted = await is_recipient_flagged_untrusted(pin_id);
 

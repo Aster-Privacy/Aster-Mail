@@ -25,6 +25,7 @@ import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 const h = vi.hoisted(() => ({
   public_keys: new Map<string, string>(),
   pin_checks: [] as string[],
+  pin_identities: [] as Array<string | undefined>,
 }));
 
 vi.mock("@/services/api/keys", () => ({
@@ -44,11 +45,14 @@ vi.mock("@/services/crypto/handshake_keys/bundle_signing", () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
-  check_owner_key_pin: vi.fn(async (pin_id: string) => {
-    h.pin_checks.push(pin_id);
+  check_owner_key_pin: vi.fn(
+    async (pin_id: string, _owner_key: string, identity_key?: string) => {
+      h.pin_checks.push(pin_id);
+      h.pin_identities.push(identity_key);
 
-    return "first" as const;
-  }),
+      return "first" as const;
+    },
+  ),
 }));
 
 import {
@@ -93,6 +97,7 @@ describe("address entry owner binding", () => {
   beforeEach(() => {
     h.public_keys.clear();
     h.pin_checks.length = 0;
+    h.pin_identities.length = 0;
   });
 
   it("signs a fixed text over the entry keys", () => {
@@ -120,6 +125,7 @@ describe("address entry owner binding", () => {
       }),
     ).toBe("first");
     expect(h.pin_checks).toEqual([ADDRESS]);
+    expect(h.pin_identities).toEqual([ENTRY.kem_identity_key]);
   });
 
   it("refuses an entry without a binding or signed by another key", async () => {

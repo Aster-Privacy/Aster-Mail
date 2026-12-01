@@ -326,6 +326,19 @@ describe("owner key pin", () => {
     expect(await check_owner_key_pin("alice", "not a key")).toBe("unknown");
   });
 
+  it("pins no owner key for an identity other than the pinned one", async () => {
+    await check_and_pin_identity("alice", KEY_A);
+
+    expect(await check_owner_key_pin("alice", owner_a, KEY_B)).toBe("unknown");
+    expect(await get_pinned_owner_key_fingerprint("alice")).toBeNull();
+    expect(await check_owner_key_pin("alice", owner_b, KEY_A)).toBe("first");
+  });
+
+  it("pins the owner key for a peer with no identity pin", async () => {
+    expect(await check_owner_key_pin("alice", owner_a, KEY_B)).toBe("first");
+    expect(await check_owner_key_pin("alice", owner_a, KEY_A)).toBe("ok");
+  });
+
   it("treats an unparseable key as changed once a key is pinned", async () => {
     expect(await check_owner_key_pin("alice", owner_a)).toBe("first");
     expect(await check_owner_key_pin("alice", "not a key")).toBe("changed");

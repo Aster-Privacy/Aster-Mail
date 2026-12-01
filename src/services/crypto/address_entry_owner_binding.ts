@@ -95,7 +95,11 @@ export async function verify_entry_owner(
         owner_public_key,
       )
     ) {
-      return check_owner_key_pin(pin_id, owner_public_key);
+      return check_owner_key_pin(
+        pin_id,
+        owner_public_key,
+        entry.kem_identity_key,
+      );
     }
   }
 
