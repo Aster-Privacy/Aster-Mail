@@ -11163,6 +11163,8 @@ export const pl = {
     address_n: "Adres {{n}}",
     address_must_begin_end_alphanumeric:
       "Adres e-mail musi zaczynać się i kończyć literą lub cyfrą.",
+    addresses_step_check_failed:
+      "Weryfikacja bezpieczeństwa nie została ukończona. Spróbuj ponownie lub pomiń ten krok.",
     custom_domain_step_title: "Spersonalizuj swój adres własną domeną",
     custom_domain_step_desc:
       "Wysyłaj i odbieraj pocztę z adresu w domenie, która należy do Ciebie.",

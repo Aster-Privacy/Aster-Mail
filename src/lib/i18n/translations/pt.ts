@@ -11028,6 +11028,8 @@ export const pt = {
     address_n: "Endereço {{n}}",
     address_must_begin_end_alphanumeric:
       "O endereço de e-mail deve começar e terminar com uma letra ou um número.",
+    addresses_step_check_failed:
+      "A verificação de segurança não foi concluída. Tente novamente ou ignore este passo.",
     custom_domain_step_title:
       "Personalize o seu endereço com um domínio próprio",
     custom_domain_step_desc:

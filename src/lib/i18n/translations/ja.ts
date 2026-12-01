@@ -10653,6 +10653,8 @@ export const ja = {
     address_n: "アドレス {{n}}",
     address_must_begin_end_alphanumeric:
       "メールアドレスは英字または数字で始まり、英字または数字で終わる必要があります。",
+    addresses_step_check_failed:
+      "セキュリティチェックを完了できませんでした。もう一度お試しいただくか、この手順をスキップしてください。",
     custom_domain_step_title: "カスタムドメインでアドレスをパーソナライズ",
     custom_domain_step_desc:
       "自分のドメインのアドレスでメールを送受信できます。",

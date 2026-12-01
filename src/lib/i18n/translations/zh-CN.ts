@@ -9760,6 +9760,7 @@ export const zh_CN = {
       "为工作、订阅或购物添加额外地址。所有邮件都会进入同一个收件箱。",
     address_n: "地址 {{n}}",
     address_must_begin_end_alphanumeric: "邮箱地址必须以字母或数字开头和结尾。",
+    addresses_step_check_failed: "安全检查未完成。请重试，或跳过此步骤。",
     custom_domain_step_title: "使用自定义域名个性化您的地址",
     custom_domain_step_desc: "使用属于您自己的域名地址收发邮件。",
     custom_domain_own: "设置您已拥有的域名",

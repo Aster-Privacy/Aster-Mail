@@ -10814,6 +10814,8 @@ export const tr = {
     address_n: "Adres {{n}}",
     address_must_begin_end_alphanumeric:
       "E-posta adresi bir harf veya rakamla başlamalı ve bitmelidir.",
+    addresses_step_check_failed:
+      "Güvenlik denetimi tamamlanmadı. Tekrar deneyin veya bu adımı atlayın.",
     custom_domain_step_title: "Adresinizi özel bir alan adıyla kişiselleştirin",
     custom_domain_step_desc:
       "Size ait bir alan adındaki adresten e-posta gönderin ve alın.",

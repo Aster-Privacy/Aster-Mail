@@ -10902,6 +10902,8 @@ export const nl = {
     address_n: "Adres {{n}}",
     address_must_begin_end_alphanumeric:
       "Het e-mailadres moet beginnen en eindigen met een letter of cijfer.",
+    addresses_step_check_failed:
+      "De beveiligingscontrole is niet voltooid. Probeer het opnieuw of sla deze stap over.",
     custom_domain_step_title: "Personaliseer je adres met een eigen domein",
     custom_domain_step_desc:
       "Verstuur en ontvang e-mail vanaf een adres op een domein dat van jou is.",

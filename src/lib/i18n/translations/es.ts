@@ -10944,6 +10944,8 @@ export const es = {
     address_n: "Dirección {{n}}",
     address_must_begin_end_alphanumeric:
       "La dirección de correo debe empezar y terminar con una letra o un número.",
+    addresses_step_check_failed:
+      "La comprobación de seguridad no se completó. Inténtalo de nuevo u omite este paso.",
     custom_domain_step_title: "Personaliza tu dirección con un dominio propio",
     custom_domain_step_desc:
       "Envía y recibe correo desde una dirección en un dominio que te pertenece.",

@@ -11132,6 +11132,8 @@ export const ru = {
     address_n: "Адрес {{n}}",
     address_must_begin_end_alphanumeric:
       "Адрес электронной почты должен начинаться и заканчиваться буквой или цифрой.",
+    addresses_step_check_failed:
+      "Проверка безопасности не завершена. Повторите попытку или пропустите этот шаг.",
     custom_domain_step_title:
       "Персонализируйте адрес с помощью собственного домена",
     custom_domain_step_desc:

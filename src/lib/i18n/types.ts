@@ -10086,6 +10086,7 @@ export interface AuthTranslations {
   addresses_step_desc: string;
   address_n: string;
   address_must_begin_end_alphanumeric: string;
+  addresses_step_check_failed: string;
   custom_domain_step_title: string;
   custom_domain_step_desc: string;
   custom_domain_own: string;
