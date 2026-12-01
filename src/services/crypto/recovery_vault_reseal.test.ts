@@ -41,6 +41,7 @@ import {
   recovery_needs_previous_password,
   reseal_recovery_vault,
 } from "./recovery_vault_reseal";
+import { MAX_PREVIOUS_KEYS } from "./identity_key_materials";
 
 const OLD_PASSPHRASE = "Old-Passw0rd-before-reset";
 const NEW_PASSPHRASE = "New-Passw0rd-after-reset";
@@ -119,6 +120,30 @@ async function make_vault(): Promise<{
 }
 
 describe("reseal_recovery_vault", () => {
+  it(
+    "reseals a backup that holds more keys than the cap without dropping any",
+    async () => {
+      const { vault, identity } = await make_vault();
+      const held = Array.from(
+        { length: MAX_PREVIOUS_KEYS + 2 },
+        (_, index) => `held-key-${index}`,
+      );
+
+      vault.previous_keys = [...(vault.previous_keys ?? []), ...held];
+
+      const result = await reseal_recovery_vault(
+        vault,
+        new Map([[identity.locked, identity.unlocked]]),
+        NEW_PASSPHRASE,
+        null,
+      );
+
+      expect(result.vault.previous_keys).toHaveLength(held.length + 1);
+      for (const key of held) expect(result.vault.previous_keys).toContain(key);
+    },
+    LONG_TEST,
+  );
+
   it(
     "asks for the previous password only when the backup lacks the identity",
     async () => {

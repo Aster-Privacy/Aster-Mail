@@ -183,15 +183,10 @@ export async function merge_identity_keys_with(
     identity_recovered.push(identity_ok);
   }
 
-  const held_previous = ensure_previous_keys_fit(
-    await unique_by_fingerprint(vault.previous_keys ?? []),
-  );
-  const previous_keys = (
-    await unique_by_fingerprint([
-      ...held_previous,
-      ...recovered_per_vault.flat(),
-    ])
-  ).slice(0, MAX_PREVIOUS_KEYS);
+  const previous_keys = await unique_by_fingerprint([
+    ...(vault.previous_keys ?? []),
+    ...recovered_per_vault.flat(),
+  ]);
 
   const kept = new Set<string>();
 
@@ -271,12 +266,10 @@ export async function reprotect_vault_keys_for_password_change(
       )
     : vault.signed_prekey_private;
 
-  const previous_keys = ensure_previous_keys_fit(
-    await unique_by_fingerprint([
-      reprotected_identity_key,
-      ...reprotected_previous,
-    ]),
-  );
+  const previous_keys = await unique_by_fingerprint([
+    reprotected_identity_key,
+    ...reprotected_previous,
+  ]);
 
   vault.identity_key = reprotected_identity_key;
   vault.previous_keys = previous_keys;
@@ -386,13 +379,11 @@ export async function repair_vault_pgp_keys_with(
     };
   }
 
-  const previous_keys = ensure_previous_keys_fit(
-    await unique_by_fingerprint([
-      ...repaired_previous.filter((key) => usable_materials.has(key)),
-      ...recovered_legacy,
-      ...repaired_previous.filter((key) => !usable_materials.has(key)),
-    ]),
-  );
+  const previous_keys = await unique_by_fingerprint([
+    ...repaired_previous.filter((key) => usable_materials.has(key)),
+    ...recovered_legacy,
+    ...repaired_previous.filter((key) => !usable_materials.has(key)),
+  ]);
 
   const legacy_identity_keys = unique_non_empty([
     ...replaced,

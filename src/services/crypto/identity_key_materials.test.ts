@@ -216,6 +216,19 @@ describe("password change keeps identity-scoped data readable", () => {
 });
 
 describe("password change key bookkeeping", () => {
+  it("changes the password of a vault that holds more keys than the cap", async () => {
+    const held = Array.from(
+      { length: MAX_PREVIOUS_KEYS + 2 },
+      (_, index) => `held-key-${index}`,
+    );
+    const vault = base_vault(held);
+
+    await reprotect_vault_keys_for_password_change(vault, PASS_1, PASS_2);
+
+    expect(await unlocks(vault.identity_key, PASS_2)).toBe(true);
+    for (const key of held) expect(vault.previous_keys).toContain(key);
+  }, 60000);
+
   it("re-locks the identity, previous keys, and prekey under the new password only", async () => {
     const vault = base_vault([recovered_identity.secret_key]);
 
@@ -432,7 +445,7 @@ describe("recovering identity keys from an archived key set", () => {
     expect(result.legacy_identity_keys).toContain(identity.secret_key);
   }, 60000);
 
-  it("never evicts a key the vault already holds", async () => {
+  it("keeps every held and recovered key when the vault is already full", async () => {
     const held = Array.from(
       { length: MAX_PREVIOUS_KEYS },
       (_, index) => `held-key-${index}`,
@@ -445,8 +458,9 @@ describe("recovering identity keys from an archived key set", () => {
       PASS_2,
     );
 
-    expect(result.previous_keys).toEqual(held);
-    expect(result.absorbed).toEqual([false]);
+    expect(result.previous_keys.slice(0, MAX_PREVIOUS_KEYS)).toEqual(held);
+    expect(result.previous_keys.length).toBeGreaterThan(MAX_PREVIOUS_KEYS);
+    expect(result.absorbed).toEqual([true]);
   }, 60000);
 
   it("reports the set as not absorbed when the password does not open its key", async () => {
