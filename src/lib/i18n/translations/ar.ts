@@ -10743,6 +10743,8 @@ export const ar = {
     address_n: "العنوان {{n}}",
     address_must_begin_end_alphanumeric:
       "يجب أن يبدأ عنوان البريد الإلكتروني وينتهي بحرف أو رقم.",
+    addresses_step_check_failed:
+      "لم يكتمل التحقق الأمني. حاول مرة أخرى أو تخطَّ هذه الخطوة.",
     custom_domain_step_title: "خصّص عنوانك بنطاق مخصص",
     custom_domain_step_desc: "أرسل واستقبل البريد من عنوان على نطاق تملكه.",
     custom_domain_own: "إعداد نطاق تملكه بالفعل",

@@ -10788,6 +10788,8 @@ export const en: Translations = {
     address_n: "Address {{n}}",
     address_must_begin_end_alphanumeric:
       "Email address must begin and end with a letter or number.",
+    addresses_step_check_failed:
+      "The security check didn't finish. Try again, or skip this step.",
     custom_domain_step_title: "Personalize your address with a custom domain",
     custom_domain_step_desc:
       "Send and receive mail from an address on a domain that is yours.",

@@ -11056,6 +11056,8 @@ export const fr = {
     address_n: "Adresse {{n}}",
     address_must_begin_end_alphanumeric:
       "L'adresse e-mail doit commencer et se terminer par une lettre ou un chiffre.",
+    addresses_step_check_failed:
+      "La vérification de sécurité n'a pas abouti. Réessayez ou ignorez cette étape.",
     custom_domain_step_title:
       "Personnalisez votre adresse avec un domaine personnalisé",
     custom_domain_step_desc:

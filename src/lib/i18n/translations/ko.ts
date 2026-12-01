@@ -10477,6 +10477,8 @@ export const ko = {
     address_n: "주소 {{n}}",
     address_must_begin_end_alphanumeric:
       "이메일 주소는 문자 또는 숫자로 시작하고 끝나야 합니다.",
+    addresses_step_check_failed:
+      "보안 확인을 완료하지 못했습니다. 다시 시도하거나 이 단계를 건너뛰세요.",
     custom_domain_step_title: "사용자 지정 도메인으로 주소 개인화",
     custom_domain_step_desc: "내 소유 도메인의 주소로 메일을 주고받으세요.",
     custom_domain_own: "이미 소유한 도메인 설정",

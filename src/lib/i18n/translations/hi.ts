@@ -10838,6 +10838,8 @@ export const hi = {
     address_n: "पता {{n}}",
     address_must_begin_end_alphanumeric:
       "ईमेल पता किसी अक्षर या अंक से शुरू और खत्म होना चाहिए।",
+    addresses_step_check_failed:
+      "सुरक्षा जांच पूरी नहीं हुई। फिर से कोशिश करें या यह चरण छोड़ दें।",
     custom_domain_step_title: "अपने पते को कस्टम डोमेन से पर्सनलाइज़ करें",
     custom_domain_step_desc:
       "ऐसे डोमेन के पते से मेल भेजें और पाएं जो आपका अपना है।",
