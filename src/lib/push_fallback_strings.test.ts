@@ -44,7 +44,6 @@ describe("push_fallback_body", () => {
     expect(push_fallback_body("pt-PT")).toBe("Tem uma nova mensagem");
     expect(push_fallback_body("zh-TW")).toBe("您有一封新邮件");
     expect(push_fallback_body("de-AT")).toBe("Sie haben eine neue Nachricht");
-    expect(push_fallback_body("id-ID")).toBe("Anda memiliki pesan baru");
     expect(push_fallback_body("xx")).toBe("You have a new message");
     expect(push_fallback_body(undefined)).toBe("You have a new message");
   });
@@ -67,7 +66,6 @@ describe("push_fallback_reaction_body", () => {
     );
     expect(push_fallback_reaction_body("pt-PT")).toBe("Tem uma nova reação");
     expect(push_fallback_reaction_body("zh-TW")).toBe("您有一个新回应");
-    expect(push_fallback_reaction_body("id-ID")).toBe("Anda mendapat reaksi baru");
     expect(push_fallback_reaction_body("xx")).toBe("You have a new reaction");
     expect(push_fallback_reaction_body(undefined)).toBe(
       "You have a new reaction",

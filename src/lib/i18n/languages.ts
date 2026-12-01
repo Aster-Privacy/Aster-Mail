@@ -108,8 +108,8 @@ export function detect_browser_language(): LanguageCode {
     navigator.language ||
     (navigator as { userLanguage?: string }).userLanguage ||
     "en";
-  const full = browser_lang.toLowerCase().replace(/_/g, "-");
-  const primary = full.split("-")[0];
+  const primary = browser_lang.split("-")[0].toLowerCase();
+  const full = browser_lang.toLowerCase().replace("_", "-");
 
   if (LANGUAGE_MAP.has(full as LanguageCode)) {
     return full as LanguageCode;
@@ -136,7 +136,6 @@ export function is_valid_language_code(code: string): code is LanguageCode {
 
 const INTL_LOCALES: Record<string, string> = {
   pt: "pt-PT",
-  id: "id-ID",
 };
 
 export function to_intl_locale(code: string): string {

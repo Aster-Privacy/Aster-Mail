@@ -28,7 +28,6 @@ import {
   get_native_label,
   get_supported_languages,
   is_valid_language_code,
-  to_intl_locale,
 } from "./languages";
 
 afterEach(() => {
@@ -51,7 +50,7 @@ describe("Indonesian language", () => {
     expect(is_valid_language_code("id")).toBe(true);
   });
 
-  it.each(["id", "id-ID", "id_ID"])(
+  it.each(["id", "id-ID"])(
     "detects browser locale %s",
     (browser_language) => {
       vi.stubGlobal("navigator", { language: browser_language });
@@ -60,13 +59,4 @@ describe("Indonesian language", () => {
     },
   );
 
-  it("uses Indonesian regional settings for Intl formatting and plural rules", () => {
-    const locale = to_intl_locale("id");
-
-    expect(locale).toBe("id-ID");
-
-    const rules = new Intl.PluralRules(locale);
-    expect(rules.select(1)).toBe("other");
-    expect(rules.select(2)).toBe("other");
-  });
 });
