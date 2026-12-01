@@ -506,11 +506,40 @@ fn persist_new_wrap_key<S: WrapKeyStores>(stores: &S, key: &[u8; 32]) -> Result<
     }
 }
 
+fn stored_copy_confirmed<S: WrapKeyStores>(stores: &S, key: &[u8; 32]) -> bool {
+    if let KeyringRead::Found(stored) = stores.keyring_load() {
+        if stored[..] == key[..] {
+            return true;
+        }
+    }
+
+    matches!(stores.protected_load(), Ok(Some(stored)) if stored[..] == key[..])
+}
+
+fn retire_legacy_copy_of<S: WrapKeyStores>(stores: &S, key: &[u8; 32]) {
+    match stores.legacy_load() {
+        Some(file_key) if file_key[..] == key[..] => stores.legacy_retire(),
+        Some(_) => {
+            tracing::warn!(
+                "device wrap key file differs from the stored copy and was left in place"
+            );
+            stores.legacy_restrict();
+        }
+        None => {}
+    }
+}
+
 fn adopt_legacy_wrap_key<S: WrapKeyStores>(stores: &S) -> Option<WrapKey> {
     let key = stores.legacy_load()?;
 
     match persist_new_wrap_key(stores, &key) {
-        Ok(()) => stores.legacy_retire(),
+        Ok(()) if stored_copy_confirmed(stores, &key) => stores.legacy_retire(),
+        Ok(()) => {
+            tracing::warn!(
+                "device wrap key remains on disk because the stored copy could not be confirmed"
+            );
+            stores.legacy_restrict();
+        }
         Err(e) => {
             tracing::warn!(
                 "device wrap key remains on disk because the system keychain is unavailable: {}",
@@ -525,7 +554,10 @@ fn adopt_legacy_wrap_key<S: WrapKeyStores>(stores: &S) -> Option<WrapKey> {
 
 fn find_wrap_key<S: WrapKeyStores>(stores: &S) -> Result<(Option<WrapKey>, KeyringRead), String> {
     let read = match stores.keyring_load() {
-        KeyringRead::Found(key) => return Ok((Some(key), KeyringRead::Missing)),
+        KeyringRead::Found(key) => {
+            retire_legacy_copy_of(stores, &key);
+            return Ok((Some(key), KeyringRead::Missing));
+        }
         other => other,
     };
 
@@ -533,6 +565,7 @@ fn find_wrap_key<S: WrapKeyStores>(stores: &S) -> Result<(Option<WrapKey>, Keyri
         .protected_load()
         .map_err(|e| protected_key_unreadable_error(&e))?
     {
+        retire_legacy_copy_of(stores, &key);
         return Ok((Some(key), read));
     }
 
@@ -3371,6 +3404,7 @@ mod wrap_key_fallback_tests {
         WriteRefused,
         Refused,
         Broken,
+        WriteLost,
     }
 
     enum ProtectedMode {
@@ -3409,10 +3443,12 @@ mod wrap_key_fallback_tests {
     impl WrapKeyStores for FakeStores {
         fn keyring_load(&self) -> KeyringRead {
             match self.keyring_mode {
-                KeyringMode::Working | KeyringMode::WriteRefused => match *self.keyring.borrow() {
-                    Some(key) => KeyringRead::Found(Zeroizing::new(key)),
-                    None => KeyringRead::Missing,
-                },
+                KeyringMode::Working | KeyringMode::WriteRefused | KeyringMode::WriteLost => {
+                    match *self.keyring.borrow() {
+                        Some(key) => KeyringRead::Found(Zeroizing::new(key)),
+                        None => KeyringRead::Missing,
+                    }
+                }
                 KeyringMode::Refused => KeyringRead::Refused(REFUSED.to_string()),
                 KeyringMode::Broken => KeyringRead::Failed(
                     "keyring get wrap: Platform secure storage failure".to_string(),
@@ -3421,11 +3457,14 @@ mod wrap_key_fallback_tests {
         }
 
         fn keyring_store(&self, key: &[u8; 32]) -> Result<(), String> {
-            if self.keyring_mode != KeyringMode::Working {
-                return Err(STORE_REFUSED.to_string());
+            match self.keyring_mode {
+                KeyringMode::Working => {
+                    *self.keyring.borrow_mut() = Some(*key);
+                    Ok(())
+                }
+                KeyringMode::WriteLost => Ok(()),
+                _ => Err(STORE_REFUSED.to_string()),
             }
-            *self.keyring.borrow_mut() = Some(*key);
-            Ok(())
         }
 
         fn protected_supported(&self) -> bool {
@@ -3600,6 +3639,60 @@ mod wrap_key_fallback_tests {
         assert_eq!(*select_or_create_wrap_key(&stores).unwrap(), [3u8; 32]);
         assert_eq!(*stores.legacy.borrow(), Some([3u8; 32]));
         assert!(stores.legacy_restricted.get());
+    }
+
+    #[test]
+    fn a_legacy_key_moves_into_the_keyring_once_the_copy_reads_back() {
+        let stores = FakeStores::new(KeyringMode::Working, ProtectedMode::Unsupported);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [3u8; 32]);
+        assert_eq!(*stores.keyring.borrow(), Some([3u8; 32]));
+        assert!(stores.legacy.borrow().is_none());
+        assert!(!stores.legacy_restricted.get());
+    }
+
+    #[test]
+    fn a_legacy_key_stays_when_the_keyring_write_cannot_be_read_back() {
+        let stores = FakeStores::new(KeyringMode::WriteLost, ProtectedMode::Unsupported);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [3u8; 32]);
+        assert_eq!(*stores.legacy.borrow(), Some([3u8; 32]));
+        assert!(stores.legacy_restricted.get());
+        assert_eq!(*select_or_create_wrap_key(&stores).unwrap(), [3u8; 32]);
+        assert_eq!(*stores.legacy.borrow(), Some([3u8; 32]));
+    }
+
+    #[test]
+    fn a_leftover_legacy_file_is_removed_when_the_keyring_holds_the_same_key() {
+        let stores = FakeStores::new(KeyringMode::Working, ProtectedMode::Memory);
+        *stores.keyring.borrow_mut() = Some([3u8; 32]);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [3u8; 32]);
+        assert!(stores.legacy.borrow().is_none());
+    }
+
+    #[test]
+    fn a_leftover_legacy_file_with_another_key_is_kept_and_restricted() {
+        let stores = FakeStores::new(KeyringMode::Working, ProtectedMode::Memory);
+        *stores.keyring.borrow_mut() = Some([1u8; 32]);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [1u8; 32]);
+        assert_eq!(*stores.legacy.borrow(), Some([3u8; 32]));
+        assert!(stores.legacy_restricted.get());
+    }
+
+    #[test]
+    fn a_leftover_legacy_file_is_removed_when_the_protected_file_holds_the_same_key() {
+        let stores = FakeStores::new(KeyringMode::Refused, ProtectedMode::Memory);
+        *stores.protected.borrow_mut() = Some([3u8; 32]);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [3u8; 32]);
+        assert!(stores.legacy.borrow().is_none());
     }
 
     #[test]
