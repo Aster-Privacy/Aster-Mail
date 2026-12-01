@@ -61,12 +61,7 @@ function flat_keys(source: Translations): Map<string, string> {
 }
 
 const english = flat_keys(en as unknown as Translations);
-const NO_PLURAL_ONE_FORM = new Set<LanguageCode>([
-  "zh-CN",
-  "ja",
-  "ko",
-  "id",
-]);
+const NO_PLURAL_ONE_FORM = new Set<LanguageCode>(["zh-CN", "ja", "ko", "id"]);
 
 describe("locale loading", () => {
   it.each(LOCALES)("%s resolves every English key by itself", async (code) => {

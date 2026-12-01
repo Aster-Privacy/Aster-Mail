@@ -42,10 +42,7 @@ const LOCALE_TERMS: Record<
   tr: { forward_secrecy: "ileri gizlili", password: "parola" },
   ar: { forward_secrecy: "السرية الأمامية", password: "كلمة المرور" },
   hi: { forward_secrecy: "फ़ॉरवर्ड सीक्रेसी", password: "पासवर्ड" },
-  id: {
-    forward_secrecy: "kerahasiaan ke depan",
-    password: "kata sandi",
-  },
+  id: { forward_secrecy: "kerahasiaan ke depan", password: "kata sandi" },
   ja: { forward_secrecy: "前方秘匿性", password: "パスワード" },
   ko: { forward_secrecy: "순방향 비밀성", password: "비밀번호" },
   ru: { forward_secrecy: "прямую секретность", password: "пароль" },

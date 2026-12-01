@@ -42,14 +42,7 @@ const { alias_run_status_label } =
 
 type TranslateFn = ReturnType<typeof use_i18n>["t"];
 
-const languages: LanguageCode[] = [
-  "en",
-  "pt",
-  "pt-BR",
-  "es",
-  "it",
-  "id",
-];
+const languages: LanguageCode[] = ["en", "pt", "pt-BR", "es", "it", "id"];
 const translators: Partial<Record<LanguageCode, TranslateFn>> = {};
 
 let container: HTMLDivElement;

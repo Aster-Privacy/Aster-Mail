@@ -30,16 +30,7 @@ import { LOW_RECOVERY_CODES } from "@/hooks/use_recovery_status";
 
 type TranslateFn = ReturnType<typeof use_i18n>["t"];
 
-const languages: LanguageCode[] = [
-  "pt",
-  "pt-BR",
-  "es",
-  "it",
-  "ru",
-  "pl",
-  "hi",
-  "id",
-];
+const languages: LanguageCode[] = ["pt", "pt-BR", "es", "it", "ru", "pl", "hi", "id"];
 const translators: Partial<Record<LanguageCode, TranslateFn>> = {};
 
 let container: HTMLDivElement;

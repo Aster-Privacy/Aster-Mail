@@ -57,12 +57,7 @@ const SUPPORTED_LANGUAGES: Language[] = [
   { code: "ko", name: "Korean", native_name: "한국어", direction: "ltr" },
   { code: "ar", name: "Arabic", native_name: "العربية", direction: "rtl" },
   { code: "hi", name: "Hindi", native_name: "हिन्दी", direction: "ltr" },
-  {
-    code: "id",
-    name: "Indonesian",
-    native_name: "Bahasa Indonesia",
-    direction: "ltr",
-  },
+  { code: "id", name: "Indonesian", native_name: "Bahasa Indonesia", direction: "ltr" },
 ];
 
 const LANGUAGE_MAP = new Map<LanguageCode, Language>(
