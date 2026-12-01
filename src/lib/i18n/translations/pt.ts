@@ -286,6 +286,7 @@ export const pt = {
       "Este é o e-mail utilizado para recuperar a sua conta",
     recovery_email_modal_description:
       "Este e-mail será utilizado para recuperar a sua conta caso perca o acesso.",
+    recovery_email_readable_notice: "Para enviar mensagens de verificação e de reposição da palavra-passe para este endereço, o Aster Mail guarda uma cópia legível dele no servidor.",
     enter_recovery_email: "Introduza o e-mail de recuperação",
     enter_valid_email: "Introduza um e-mail válido",
     failed_to_save:
@@ -1935,6 +1936,10 @@ export const pt = {
     recovery_email_label: "E-mail de recuperação",
     recovery_email_removed: "E-mail de recuperação removido",
     recovery_email_hidden: "Guardado nesta conta",
+    recovery_email_delivery_description: "Para receber mensagens de reposição da palavra-passe e da conta neste endereço, o Aster Mail precisa de guardar uma cópia legível no servidor.",
+    recovery_email_delivery_allow: "Permitir e-mail de recuperação",
+    recovery_email_delivery_allowed: "O e-mail de recuperação está ativado para este endereço.",
+    recovery_email_delivery_failed: "Não foi possível ativar o e-mail de recuperação. Tente novamente.",
     recovery_pdf_account: "Conta:",
     recovery_pdf_code_used_once:
       "Cada código de recuperação só pode ser usado UMA VEZ",
@@ -10938,7 +10943,10 @@ export const pt = {
     fetching_auth_data: "A obter dados de autenticação...",
     verifying_credentials: "A verificar credenciais...",
     sign_in_enhanced_unavailable: "O Aster Mail não conseguiu utilizar a proteção de início de sessão melhorada nesta conta, pelo que ainda não iniciou sessão. Se alterou a palavra-passe noutro dispositivo, inicie sessão novamente para continuar com a proteção padrão.",
+    sign_in_older_method_requested: "O servidor pediu a este dispositivo que utilize o método de início de sessão anterior para a sua conta, por isso ainda não iniciou sessão. Isto só deveria acontecer se tivesse alterado a palavra-passe noutro dispositivo. Se a alterou, inicie sessão novamente para continuar. Se não a alterou, não inicie sessão neste dispositivo e contacte o suporte.",
     sign_in_standard_protection: "A proteção de início de sessão avançada não está disponível de momento, por isso iniciou sessão com a proteção padrão.",
+    sign_in_enhanced_required: "O Aster Mail não conseguiu usar a proteção de início de sessão reforçada, por isso não iniciou sessão. Este dispositivo só inicia sessão nesta conta com proteção reforçada. Tente novamente dentro de alguns minutos.",
+    checkout_link_expired: "Esta ligação de início de sessão expirou. Inicie sessão com o seu nome de utilizador e palavra-passe.",
     decrypting_vault: "A desencriptar o seu cofre de chaves...",
     getting_user_info: "A obter informações do utilizador...",
     checkout_confirm_title: "Concluir o início de sessão",

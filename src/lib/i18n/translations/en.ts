@@ -192,6 +192,7 @@ export const en: Translations = {
       "This is the email used to recover your account",
     recovery_email_modal_description:
       "This email will be used to recover your account if you lose access.",
+    recovery_email_readable_notice: "To send verification and password reset messages to this address, Aster Mail keeps a readable copy of it on the server.",
     enter_recovery_email: "Enter recovery email",
     enter_valid_email: "Enter a valid email",
     failed_to_save:
@@ -231,6 +232,10 @@ export const en: Translations = {
       "Something went wrong with the security key. Try again.",
     recovery_email_removed: "Recovery email removed",
     recovery_email_hidden: "Saved on this account",
+    recovery_email_delivery_description: "To get password reset and account messages at this address, Aster Mail needs to keep a readable copy of it on the server.",
+    recovery_email_delivery_allow: "Allow recovery mail",
+    recovery_email_delivery_allowed: "Recovery mail is on for this address.",
+    recovery_email_delivery_failed: "Couldn't turn on recovery mail. Try again.",
     profile_picture_updated: "Profile picture updated",
     profile_picture_removed: "Profile picture removed",
     failed_save_profile_picture:
@@ -10697,7 +10702,10 @@ export const en: Translations = {
     fetching_auth_data: "Fetching authentication data...",
     verifying_credentials: "Verifying credentials...",
     sign_in_enhanced_unavailable: "Aster Mail couldn't use enhanced sign-in protection for this account, so you aren't signed in yet. If you changed your password on another device, sign in again to continue with standard protection.",
+    sign_in_older_method_requested: "The server asked this device to use the older sign-in method for your account, so you aren't signed in yet. This shouldn't happen unless you changed your password on another device. If you changed it, sign in again to continue. If you didn't, don't sign in on this device, and contact support.",
     sign_in_standard_protection: "Enhanced sign-in protection is unavailable right now, so you signed in with standard protection.",
+    sign_in_enhanced_required: "Aster Mail couldn't use enhanced sign-in protection, so you aren't signed in. This device signs in to this account only with enhanced protection. Try again in a few minutes.",
+    checkout_link_expired: "This sign-in link has expired. Sign in with your username and password.",
     decrypting_vault: "Decrypting your key vault...",
     getting_user_info: "Getting user info...",
     checkout_confirm_title: "Finish signing in",

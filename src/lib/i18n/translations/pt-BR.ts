@@ -282,6 +282,7 @@ export const pt_br = {
       "Este é o e-mail usado para recuperar sua conta",
     recovery_email_modal_description:
       "Este e-mail será usado para recuperar sua conta caso você perca o acesso.",
+    recovery_email_readable_notice: "Para enviar mensagens de verificação e de redefinição de senha para este endereço, o Aster Mail mantém uma cópia legível dele no servidor.",
     enter_recovery_email: "Digite o e-mail de recuperação",
     enter_valid_email: "Digite um e-mail válido",
     failed_to_save:
@@ -1899,6 +1900,10 @@ export const pt_br = {
     recovery_email_label: "E-mail de recuperação",
     recovery_email_removed: "E-mail de recuperação removido",
     recovery_email_hidden: "Salvo nesta conta",
+    recovery_email_delivery_description: "Para receber mensagens de redefinição de senha e da conta neste endereço, o Aster Mail precisa guardar uma cópia legível dele no servidor.",
+    recovery_email_delivery_allow: "Permitir e-mail de recuperação",
+    recovery_email_delivery_allowed: "O e-mail de recuperação está ativado para este endereço.",
+    recovery_email_delivery_failed: "Não foi possível ativar o e-mail de recuperação. Tente novamente.",
     recovery_pdf_account: "Conta:",
     recovery_pdf_code_used_once:
       "Cada código de recuperação só pode ser usado UMA VEZ",
@@ -10885,7 +10890,10 @@ export const pt_br = {
     fetching_auth_data: "Buscando dados de autenticação...",
     verifying_credentials: "Verificando credenciais...",
     sign_in_enhanced_unavailable: "O Aster Mail não conseguiu usar a proteção de login aprimorada nesta conta, então você ainda não entrou. Se você alterou sua senha em outro dispositivo, entre novamente para continuar com a proteção padrão.",
+    sign_in_older_method_requested: "O servidor pediu a este dispositivo que use o método de login anterior para sua conta, então você ainda não entrou. Isso só deveria acontecer se você tivesse alterado sua senha em outro dispositivo. Se você a alterou, entre novamente para continuar. Se não alterou, não entre neste dispositivo e fale com o suporte.",
     sign_in_standard_protection: "A proteção de login avançada não está disponível no momento, então você entrou com a proteção padrão.",
+    sign_in_enhanced_required: "O Aster Mail não conseguiu usar a proteção de login reforçada, então você não entrou. Este dispositivo só entra nesta conta com proteção reforçada. Tente novamente em alguns minutos.",
+    checkout_link_expired: "Este link de login expirou. Entre com seu nome de usuário e senha.",
     decrypting_vault: "Descriptografando seu cofre de chaves...",
     getting_user_info: "Obtendo informações do usuário...",
     checkout_confirm_title: "Concluir o login",

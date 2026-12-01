@@ -39,7 +39,13 @@ import {
   decrypt_vault,
   base64_to_array,
 } from "@/services/crypto/key_manager";
-import { login_user, get_user_salt, get_user_info } from "@/services/api/auth";
+import {
+  login_user,
+  get_user_salt,
+  get_user_info,
+  redeem_checkout_handoff,
+  CHECKOUT_HANDOFF_ERROR,
+} from "@/services/api/auth";
 import { resend_pending_verification } from "@/services/api/recovery_email";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
 import { type TurnstileWidgetRef } from "@/components/auth/turnstile_widget";
@@ -90,12 +96,23 @@ type device_login_detail = {
   passphrase: string | null;
 };
 
+function scrub_checkout_secrets(): void {
+  const clean_url = new URL(window.location.href);
+
+  clean_url.searchParams.delete("ep");
+  clean_url.searchParams.delete("en");
+  clean_url.searchParams.delete("h");
+  clean_url.hash = "";
+  window.history.replaceState({}, "", clean_url.toString());
+}
+
 function scrub_checkout_params(): void {
   const clean_url = new URL(window.location.href);
 
   clean_url.searchParams.delete("checkout");
   clean_url.searchParams.delete("ep");
   clean_url.searchParams.delete("en");
+  clean_url.searchParams.delete("h");
   clean_url.searchParams.delete("u");
   clean_url.searchParams.delete("plan");
   clean_url.searchParams.delete("billing");
@@ -160,8 +177,7 @@ export function use_sign_in_page() {
 
     return (
       params.get("checkout") === "success" &&
-      !!params.get("ep") &&
-      !!params.get("en") &&
+      (!!params.get("h") || (!!params.get("ep") && !!params.get("en"))) &&
       !!params.get("u") &&
       hash.includes("tk=")
     );
@@ -422,6 +438,7 @@ export function use_sign_in_page() {
 
     if (params.get("checkout") !== "success") return;
 
+    const handoff_code = params.get("h");
     const ep = params.get("ep");
     const en = params.get("en");
     const checkout_identity = params.get("u") || "";
@@ -442,13 +459,18 @@ export function use_sign_in_page() {
     const hash = window.location.hash;
     const tk_match = hash.match(/tk=([A-Za-z0-9_-]+)/);
 
-    if (!ep || !en || !tk_match || !checkout_username) {
+    if (
+      (!handoff_code && (!ep || !en)) ||
+      !tk_match ||
+      !checkout_username
+    ) {
       set_is_checkout_login(false);
 
       return;
     }
 
     checkout_started.current = true;
+    scrub_checkout_secrets();
 
     if (has_existing_session) {
       scrub_checkout_params();
@@ -473,8 +495,24 @@ export function use_sign_in_page() {
 
         let raw_password: string;
 
+        const sealed = handoff_code
+          ? await redeem_checkout_handoff(handoff_code)
+          : null;
+
         try {
-          raw_password = await decrypt_checkout_password(ep, en, tk_match[1]);
+          if (sealed) {
+            raw_password = await decrypt_checkout_password(
+              sealed.sealed_password,
+              sealed.nonce,
+              tk_match[1],
+            );
+          } else {
+            raw_password = await decrypt_checkout_password(
+              ep || "",
+              en || "",
+              tk_match[1],
+            );
+          }
         } catch (decrypt_err) {
           throw new Error(
             `Decryption failed: ${decrypt_err instanceof Error ? decrypt_err.message : "unknown"}`,
@@ -618,6 +656,11 @@ export function use_sign_in_page() {
         if (safety_key) {
           void api_client.clear_session_cookies();
           set_error(translate(safety_key));
+        } else if (
+          err instanceof Error &&
+          err.name === CHECKOUT_HANDOFF_ERROR
+        ) {
+          set_error(translate("auth.checkout_link_expired"));
         } else if (is_crypto_module_load_error(err)) {
           set_error(translate("errors.crypto_module_unavailable"));
         } else if (err instanceof Error && /decrypt/i.test(err.message)) {

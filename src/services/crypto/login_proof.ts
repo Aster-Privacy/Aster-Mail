@@ -32,6 +32,7 @@ import { derive_password_hash, hash_email } from "./key_manager";
 import {
   clear_pending_login_v3,
   enroll_login_v3,
+  is_login_v3_pinned,
   read_login_v3_flag,
   set_pending_login_v3,
 } from "./login_v3";
@@ -856,6 +857,9 @@ export async function derive_sign_in_proof(
   const has_login_v3 = read_login_v3_flag(signals.login_v3);
 
   const pin_keys = [user_hash_pin_key(user_hash)];
+  const login_v3_required =
+    is_login_v3_pinned(user_hash) &&
+    match_login_salt_record(pin_keys, salt) === "match";
   const proof = await derive_account_proof(
     password,
     salt,
@@ -873,12 +877,14 @@ export async function derive_sign_in_proof(
     pin_keys,
     salt,
     rotation,
-    !has_login_v3 && read_login_v3_flag(signals.login_v3_enroll),
+    !has_login_v3 &&
+      !login_v3_required &&
+      read_login_v3_flag(signals.login_v3_enroll),
     user_hash,
   );
 
-  if (has_login_v3) {
-    set_pending_login_v3(user_hash, proof.v1_proof);
+  if (has_login_v3 || login_v3_required) {
+    set_pending_login_v3(user_hash, proof.v1_proof, login_v3_required);
   } else {
     clear_pending_login_v3();
   }

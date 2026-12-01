@@ -201,6 +201,7 @@ export const de = {
       "Diese E-Mail wird zur Wiederherstellung Ihres Kontos verwendet",
     recovery_email_modal_description:
       "Diese E-Mail wird zur Wiederherstellung Ihres Kontos verwendet, falls Sie den Zugang verlieren.",
+    recovery_email_readable_notice: "Um Bestätigungs- und Passwortzurücksetzungsnachrichten an diese Adresse zu senden, speichert Aster Mail eine lesbare Kopie davon auf dem Server.",
     enter_recovery_email: "Wiederherstellungs-E-Mail eingeben",
     enter_valid_email: "Geben Sie eine gültige E-Mail-Adresse ein",
     failed_to_save:
@@ -1885,6 +1886,10 @@ export const de = {
     profile: "Profil",
     recovery_email_removed: "Wiederherstellungs-E-Mail entfernt.",
     recovery_email_hidden: "In diesem Konto gespeichert",
+    recovery_email_delivery_description: "Damit Sie Nachrichten zum Zurücksetzen des Passworts und zum Konto an diese Adresse erhalten, muss Aster Mail eine lesbare Kopie davon auf dem Server speichern.",
+    recovery_email_delivery_allow: "Wiederherstellungs-E-Mails erlauben",
+    recovery_email_delivery_allowed: "Wiederherstellungs-E-Mails sind für diese Adresse aktiviert.",
+    recovery_email_delivery_failed: "Wiederherstellungs-E-Mails konnten nicht aktiviert werden. Versuchen Sie es erneut.",
     recovery_pdf_account: "Konto:",
     recovery_pdf_code_used_once:
       "Jeder Wiederherstellungscode kann nur EINMAL verwendet werden",
@@ -10956,7 +10961,10 @@ export const de = {
     fetching_auth_data: "Authentifizierungsdaten werden abgerufen...",
     verifying_credentials: "Zugangsdaten werden überprüft...",
     sign_in_enhanced_unavailable: "Aster Mail konnte den erweiterten Anmeldeschutz für dieses Konto nicht verwenden, daher sind Sie noch nicht angemeldet. Wenn Sie Ihr Passwort auf einem anderen Gerät geändert haben, melden Sie sich erneut an, um mit dem Standardschutz fortzufahren.",
+    sign_in_older_method_requested: "Der Server hat dieses Gerät aufgefordert, für Ihr Konto die ältere Anmeldemethode zu verwenden, daher sind Sie noch nicht angemeldet. Das sollte nur passieren, wenn Sie Ihr Passwort auf einem anderen Gerät geändert haben. Wenn Sie es geändert haben, melden Sie sich erneut an, um fortzufahren. Wenn nicht, melden Sie sich auf diesem Gerät nicht an und wenden Sie sich an den Support.",
     sign_in_standard_protection: "Der erweiterte Anmeldeschutz ist derzeit nicht verfügbar. Sie wurden mit dem Standardschutz angemeldet.",
+    sign_in_enhanced_required: "Aster Mail konnte den erweiterten Anmeldeschutz nicht verwenden, daher sind Sie nicht angemeldet. Dieses Gerät meldet sich bei diesem Konto nur mit erweitertem Schutz an. Versuchen Sie es in einigen Minuten erneut.",
+    checkout_link_expired: "Dieser Anmeldelink ist abgelaufen. Melden Sie sich mit Ihrem Benutzernamen und Passwort an.",
     decrypting_vault: "Ihr Schlüsseltresor wird entschlüsselt...",
     getting_user_info: "Benutzerinformationen werden abgerufen...",
     checkout_confirm_title: "Anmeldung abschließen",
