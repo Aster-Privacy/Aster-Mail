@@ -36,6 +36,7 @@ const LOCALES = [
   "pl",
   "tr",
   "hi",
+  "id",
 ];
 
 interface CategoryNames {

@@ -28,6 +28,7 @@ const LOCALES = [
   "es",
   "fr",
   "hi",
+  "id",
   "it",
   "ja",
   "ko",

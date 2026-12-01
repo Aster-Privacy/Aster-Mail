@@ -151,6 +151,18 @@ describe("startup locale preload", { timeout: 120_000 }, () => {
     expect(events).toEqual(["load:de", "render"]);
   });
 
+  it("preloads Indonesian before the first render", async () => {
+    await boot_with("id", "en-US", "/settings");
+
+    expect(events).toEqual(["load:id", "render"]);
+  });
+
+  it("detects and preloads Indonesian from the browser locale", async () => {
+    await boot_with(null, "id-ID", "/settings");
+
+    expect(events).toEqual(["load:id", "render"]);
+  });
+
   it("requests no locale for English once its strings are in memory", async () => {
     await boot_with("en", "en-US", "/settings");
     await flush_imports();

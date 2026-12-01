@@ -34,7 +34,8 @@ export type LanguageCode =
   | "nl"
   | "pl"
   | "tr"
-  | "hi";
+  | "hi"
+  | "id";
 
 export interface Language {
   code: LanguageCode;

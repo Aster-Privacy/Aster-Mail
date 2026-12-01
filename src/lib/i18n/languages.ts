@@ -57,6 +57,12 @@ const SUPPORTED_LANGUAGES: Language[] = [
   { code: "ko", name: "Korean", native_name: "한국어", direction: "ltr" },
   { code: "ar", name: "Arabic", native_name: "العربية", direction: "rtl" },
   { code: "hi", name: "Hindi", native_name: "हिन्दी", direction: "ltr" },
+  {
+    code: "id",
+    name: "Indonesian",
+    native_name: "Bahasa Indonesia",
+    direction: "ltr",
+  },
 ];
 
 const LANGUAGE_MAP = new Map<LanguageCode, Language>(
@@ -102,8 +108,8 @@ export function detect_browser_language(): LanguageCode {
     navigator.language ||
     (navigator as { userLanguage?: string }).userLanguage ||
     "en";
-  const primary = browser_lang.split("-")[0].toLowerCase();
-  const full = browser_lang.toLowerCase().replace("_", "-");
+  const full = browser_lang.toLowerCase().replace(/_/g, "-");
+  const primary = full.split("-")[0];
 
   if (LANGUAGE_MAP.has(full as LanguageCode)) {
     return full as LanguageCode;
@@ -130,6 +136,7 @@ export function is_valid_language_code(code: string): code is LanguageCode {
 
 const INTL_LOCALES: Record<string, string> = {
   pt: "pt-PT",
+  id: "id-ID",
 };
 
 export function to_intl_locale(code: string): string {

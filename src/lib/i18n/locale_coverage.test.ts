@@ -38,9 +38,10 @@ const LOCALES = [
   "pl",
   "tr",
   "hi",
+  "id",
 ];
 
-const NO_PLURAL_ONE_FORM = new Set(["zh-CN", "ja", "ko"]);
+const NO_PLURAL_ONE_FORM = new Set(["zh-CN", "ja", "ko", "id"]);
 
 function flat(source: unknown): Set<string> {
   const out = new Set<string>();

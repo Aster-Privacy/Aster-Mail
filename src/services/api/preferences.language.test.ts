@@ -30,7 +30,7 @@ import { label_to_language_code } from "@/contexts/preferences_context/helpers";
 import { get_display_name, get_native_label } from "@/lib/i18n/languages";
 
 describe("explicit_language_preference", () => {
-  it.each(["en", "pt", "pt-BR", "zh-CN", "ar"] as const)(
+  it.each(["en", "pt", "pt-BR", "zh-CN", "ar", "id"] as const)(
     "marks %s as an explicit choice with a label that maps back to the code",
     (code) => {
       const update = explicit_language_preference(code);

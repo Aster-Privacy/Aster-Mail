@@ -23,6 +23,7 @@ import { describe, expect, it } from "vitest";
 import { sanitize_html, type SanitizeOptions } from "./html_sanitizer";
 
 import { pre_process_email_html } from "@/components/email/email_pre_process";
+import { id } from "@/lib/i18n/translations/id";
 import { pt } from "@/lib/i18n/translations/pt";
 import { pt_br } from "@/lib/i18n/translations/pt-BR";
 
@@ -138,6 +139,7 @@ function svg_of(img: Element): string {
 describe("blocked image labels", () => {
   it.each([
     ["pt", pt.common, "Imagem bloqueada", "Píxel de rastreio bloqueado"],
+    ["id", id.common, "Gambar diblokir", "Piksel pelacak diblokir"],
     [
       "pt-BR",
       pt_br.common,

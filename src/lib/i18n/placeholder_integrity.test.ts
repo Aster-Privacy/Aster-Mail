@@ -38,6 +38,7 @@ const LOCALES = [
   "pl",
   "tr",
   "hi",
+  "id",
 ];
 
 const EXPLICIT_COUNT_SUFFIXES = ["_zero", "_one", "_two"];
