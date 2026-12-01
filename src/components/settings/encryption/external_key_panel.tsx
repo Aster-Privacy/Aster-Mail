@@ -845,7 +845,7 @@ export function ExternalKeyPanel() {
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 min-w-0 break-all rounded-[var(--aster-radius-field,10px)] bg-[var(--aster-field-bg)] px-3 py-2 text-[11px] font-mono tracking-wide text-txt-primary">
+                  <code className="flex-1 min-w-0 break-all rounded-[var(--aster-radius-field)] bg-[var(--aster-field-bg)] px-3 py-2 text-[11px] font-mono tracking-wide text-txt-primary">
                     {format_external_fingerprint(record.fingerprint)}
                   </code>
                   <Button

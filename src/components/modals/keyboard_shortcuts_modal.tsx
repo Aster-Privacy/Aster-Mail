@@ -238,7 +238,7 @@ export function KeyboardShortcutsModal({
       {keys.map((key, kidx) => (
         <kbd
           key={kidx}
-          className="inline-flex h-6 min-w-6 items-center justify-center rounded-[7px] bg-[var(--aster-dialog-bg,var(--modal-bg))] px-1.5 font-sans text-[12px] font-semibold text-txt-primary shadow-[inset_0_-1px_0_var(--aster-floating-divider),0_0_0_1px_var(--aster-floating-divider)]"
+          className="inline-flex h-6 min-w-6 items-center justify-center rounded-sm bg-[var(--aster-dialog-bg,var(--modal-bg))] px-1.5 font-sans text-[12px] font-semibold text-txt-primary shadow-[inset_0_-1px_0_var(--aster-floating-divider),0_0_0_1px_var(--aster-floating-divider)]"
         >
           {key}
         </kbd>
@@ -267,7 +267,7 @@ export function KeyboardShortcutsModal({
           <motion.div
             ref={modal_ref}
             animate={{ opacity: 1, scale: 1 }}
-            className="relative flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-dialog-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+            className="relative flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-dialog-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
             exit={{ opacity: 0, scale: 0.97 }}
             initial={reduce_motion ? false : { opacity: 0, scale: 0.97 }}
             transition={{ duration: reduce_motion ? 0 : 0.15, ease: "easeOut" }}
@@ -317,7 +317,7 @@ export function KeyboardShortcutsModal({
                     <h3 className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-txt-muted">
                       {section.title}
                     </h3>
-                    <div className="overflow-hidden rounded-[var(--aster-radius-control,16px)] bg-[var(--aster-field-bg)]">
+                    <div className="overflow-hidden rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)]">
                       {section.shortcuts.map((shortcut, sidx) => {
                         const alternatives = get_alternative_shortcuts(
                           shortcut.action_id,

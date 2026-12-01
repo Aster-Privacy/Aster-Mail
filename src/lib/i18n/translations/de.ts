@@ -20,6 +20,20 @@
 //
 export const de = {
   common: {
+    safety_number_compare: "Sicherheitsnummern vergleichen",
+    safety_number_section_title: "Verschlüsselung",
+    safety_number: "Sicherheitsnummer",
+    safety_number_not_verified: "Nicht verifiziert",
+    safety_number_verified: "Verifiziert",
+    safety_number_status_changed: "Geändert",
+    safety_number_changed: "Sicherheitsnummer geändert",
+    safety_number_description: "Um sicherzustellen, dass nur {{name}} Ihre verschlüsselten E-Mails lesen kann, vergleichen Sie diese Zahlen mit denen auf dem Gerät von {{name}}, persönlich oder in einem Anruf.",
+    safety_number_changed_description: "Der Kontoschlüssel von {{name}} hat sich geändert. Ihre E-Mails bleiben verschlüsselt. Um sicherzustellen, dass niemand sonst die Schlüssel von {{name}} besitzt, vergleichen Sie die Sicherheitsnummern erneut.",
+    safety_number_unavailable: "Die Sicherheitsnummer ist gerade nicht verfügbar. Versuchen Sie es später erneut.",
+    safety_number_copy: "Nummer kopieren",
+    safety_number_mark_verified: "Als verifiziert markieren",
+    safety_number_clear: "Verifizierung entfernen",
+    safety_number_save_failed: "Die Verifizierung wurde nicht gespeichert. Versuchen Sie es erneut.",
     couldnt_load: "Laden fehlgeschlagen.",
     try_again_action: "Erneut versuchen",
     merge_primary_label: "Hauptkontakt",
@@ -6338,6 +6352,10 @@ export const de = {
       "{{count}} Nachrichten ohne Absender oder Inhalt übersprungen",
     import_invalid_skipped_one:
       "{{count}} Nachricht ohne Absender oder Inhalt übersprungen",
+    import_too_large_skipped:
+      "{{count}} E-Mails überschreiten das {{limit}}-MB-Limit und wurden nicht importiert",
+    import_too_large_skipped_one:
+      "{{count}} E-Mail überschreitet das {{limit}}-MB-Limit und wurde nicht importiert",
     import_folder_hint:
       "E-Mails nicht gefunden? Prüfen Sie die Spam- und Gesendet-Ordner - importierte E-Mails können dort einsortiert sein.",
     n_failed_count: "{{count}} fehlgeschlagen",
@@ -9718,6 +9736,10 @@ export const de = {
     protocol_tooltip_pop3:
       "Aster ruft neue E-Mails nur aus dem Posteingang dieses Kontos ab. Änderungen wie Löschungen werden in keine Richtung übernommen.",
     remove_account_tooltip: "Konto entfernen",
+    show_reply_buttons: "Antwortschaltflächen anzeigen",
+    show_reply_buttons_description: "Zeigt die Schaltflächen „Antworten“ und „Weiterleiten“ unter jeder Nachricht. Du kannst weiterhin über das Nachrichtenmenü oder mit Tastenkürzeln antworten.",
+    show_inbox_footer: "Fußzeile der Mailliste anzeigen",
+    show_inbox_footer_description: "Zeigt Speichernutzung, rechtliche Links und letzte Geräteaktivität unter deiner Mailliste.",
     show_side_panel: "Seitenleiste anzeigen",
     show_side_panel_description:
       "Behalten Sie Kontakte und andere Werkzeuge in einer Leiste neben Ihren E-Mails.",
@@ -9764,8 +9786,14 @@ export const de = {
       "Die Verschlüsselungsidentität dieses Absenders hat sich seit Ihrem letzten Nachrichtenaustausch geändert. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
     sender_identity_downgraded:
       "Die Nachrichten dieses Absenders sind nicht mehr durch Post-Quanten-Verschlüsselung geschützt. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
+    recipient_identity_downgraded:
+      "Nachrichten an {{email}} sind nicht mehr durch Post-Quanten-Verschlüsselung geschützt. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
     sender_identity_unreadable:
       "Der gespeicherte Verschlüsselungsschlüssel dieses Absenders kann auf diesem Gerät nicht gelesen werden, daher lässt sich diese Nachricht nicht verifizieren. Bestätigen Sie den Schlüssel auf anderem Weg mit dieser Person und wählen Sie dann „Neuem Schlüssel vertrauen“.",
+    sender_identity_unverified:
+      "Es lässt sich nicht verifizieren, dass diese Nachricht von diesem Absender stammt. Wenn Sie sie nicht erwartet haben, bestätigen Sie sie auf anderem Weg mit dieser Person.",
+    sender_identity_mismatch:
+      "Diese Nachricht wurde mit einem Schlüssel verschlüsselt, der nicht zum veröffentlichten Schlüssel dieses Absenders passt. Vertrauen Sie ihr erst, wenn Sie den Schlüssel auf anderem Weg mit dieser Person bestätigt haben.",
     recipient_identity_changed:
       "Der Verschlüsselungsschlüssel von {{email}} hat sich geändert. Wenn Sie das nicht erwartet haben, bestätigen Sie die Änderung auf einem anderen Weg mit dieser Person, bevor Sie vertrauliche Inhalte senden.",
     message_password_requirements:
@@ -11014,6 +11042,8 @@ export const de = {
     address_n: "Adresse {{n}}",
     address_must_begin_end_alphanumeric:
       "Die E-Mail-Adresse muss mit einem Buchstaben oder einer Zahl beginnen und enden.",
+    addresses_step_check_failed:
+      "Die Sicherheitsprüfung wurde nicht abgeschlossen. Versuche es erneut oder überspringe diesen Schritt.",
     custom_domain_step_title:
       "Personalisieren Sie Ihre Adresse mit einer eigenen Domain",
     custom_domain_step_desc:
@@ -11798,7 +11828,7 @@ export const de = {
       "astermail.org und aster.cx können hier nicht verwendet werden. Verwenden Sie eine andere Domain, die Ihnen gehört.",
     domain_too_long: "Diese Domain ist zu lang. Verwenden Sie eine kürzere.",
     email_skipped_size:
-      "E-Mail {{number}} wurde übersprungen, da sie das 50-MB-Limit überschreitet. Ihr Import wird fortgesetzt.",
+      "E-Mail {{number}} wurde übersprungen, da sie das {{limit}}-MB-Limit überschreitet. Ihr Import wird fortgesetzt.",
     emails_skipped_invalid:
       "Wir haben {{count}} E-Mails übersprungen, die keinen Absender oder Inhalt hatten. Der Rest wurde importiert.",
     encryption_keys_not_loaded:
@@ -13265,6 +13295,8 @@ export const de = {
     force_dark_mode_emails: "Dunkelmodus für E-Mails erzwingen, dunkle E-Mails, E-Mail invertieren, Dark Mode E-Mail",
     sidebar_width: "Seitenleistenbreite, Größe der Seitenleiste, Panelbreite",
     minimize_sidebar: "Seitenleiste minimieren, Seitenleiste einklappen, Seitenleiste ausblenden",
+    show_reply_buttons: "Antworten-Schaltfläche, Weiterleiten-Schaltfläche, Antworten ausblenden, weniger Unordnung",
+    show_inbox_footer: "Fußzeile, Speicherleiste, Fußzeile ausblenden, untere Leiste",
     show_side_panel: "Seitenbereich anzeigen, Kontaktleiste, Seitenbereich, Seitenbereich deaktivieren",
     sidebar_layout: "Seitenleisten-Layout, Seitenleiste neu anordnen, Ordner ausblenden, Labels ausblenden, Aliase ausblenden, Reihenfolge der Seitenleiste, linkes Panel",
     default_reply: "Standardantwort, allen antworten, Absender antworten",

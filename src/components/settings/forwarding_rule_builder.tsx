@@ -281,7 +281,7 @@ export function ForwardingRuleBuilder({
               {conditions.length > 1 && (
                 <button
                   aria-label={t("common.remove")}
-                  className="p-1 rounded-[14px] transition-colors hover:bg-surf-hover"
+                  className="p-1 rounded-xl transition-colors hover:bg-surf-hover"
                   type="button"
                   onClick={() => remove_condition(index)}
                 >
@@ -346,7 +346,7 @@ export function ForwardingRuleBuilder({
               {forward_to.length > 1 && (
                 <button
                   aria-label={t("common.remove")}
-                  className="p-1.5 rounded-[14px] transition-colors hover:bg-surf-hover"
+                  className="p-1.5 rounded-xl transition-colors hover:bg-surf-hover"
                   type="button"
                   onClick={() => remove_forward_address(index)}
                 >

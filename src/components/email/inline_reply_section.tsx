@@ -724,7 +724,7 @@ export const InlineReplySection = forwardRef<
               </div>
               <button
                 aria-label={t("common.close")}
-                className="p-1.5 rounded-[14px] transition-colors hover:bg-surf-hover text-txt-muted"
+                className="p-1.5 rounded-xl transition-colors hover:bg-surf-hover text-txt-muted"
                 onClick={handle_cancel}
               >
                 <XMarkIcon className="w-5 h-5" />
@@ -786,7 +786,7 @@ export const InlineReplySection = forwardRef<
                   <button
                     aria-expanded={show_emoji_picker && !is_disabled}
                     aria-haspopup="dialog"
-                    className="p-2 rounded-[14px] transition-colors enabled:hover:bg-[var(--bg-hover)] disabled:opacity-50"
+                    className="p-2 rounded-xl transition-colors enabled:hover:bg-[var(--bg-hover)] disabled:opacity-50"
                     disabled={is_disabled}
                     onClick={() =>
                       !is_disabled && set_show_emoji_picker(!show_emoji_picker)
@@ -822,7 +822,7 @@ export const InlineReplySection = forwardRef<
                   {send_state === "sending" && <ButtonSpinner />}
                 </Button>
                 <button
-                  className="px-4 py-2.5 border border-edge-secondary rounded-[14px] font-medium transition-colors text-sm hover_bg text-txt-secondary"
+                  className="px-4 py-2.5 border border-edge-secondary rounded-xl font-medium transition-colors text-sm hover_bg text-txt-secondary"
                   onClick={handle_cancel}
                 >
                   {t("common.cancel")}

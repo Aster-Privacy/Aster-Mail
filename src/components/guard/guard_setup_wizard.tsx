@@ -38,10 +38,7 @@ import {
   rescue_code_confirmed,
 } from "@/components/guard/guard_rescue_code_block";
 import type { GuardFeatureKind } from "@/components/guard/guard_visuals";
-import {
-  GuardFeatureIcon,
-  GuardLogo,
-} from "@/components/guard/guard_visuals";
+import { GuardFeatureIcon, GuardLogo } from "@/components/guard/guard_visuals";
 import { use_guard_step_up } from "@/components/guard/use_guard_step_up";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,10 +52,7 @@ import {
 import { generate_rescue_code } from "@/lib/crypto/guard_rescue_code";
 import { use_i18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
-import {
-  GUARD_ALL_SCOPES,
-  GUARD_SWITCH,
-} from "@/services/api/guard";
+import { GUARD_ALL_SCOPES, GUARD_SWITCH } from "@/services/api/guard";
 import type {
   GuardEnrollOutcome,
   GuardEnrollStep,
@@ -198,7 +192,9 @@ export function GuardSwitchRows({
         parent={
           <SettingToggleRow
             checked={nda}
-            description={describe("guard.setup_new_device_approval_description")}
+            description={describe(
+              "guard.setup_new_device_approval_description",
+            )}
             disabled={disabled}
             icon={<DevicePhoneMobileIcon />}
             label={t("guard.setup_new_device_approval")}
@@ -308,7 +304,9 @@ function WizardSteps({ step }: { step: number }) {
             key={index}
             className={cn(
               "h-1.5 flex-1 rounded-full transition-colors",
-              index < step ? "bg-brand" : "bg-[color-mix(in_srgb,var(--text-muted)_26%,transparent)]",
+              index < step
+                ? "bg-brand"
+                : "bg-[color-mix(in_srgb,var(--text-muted)_26%,transparent)]",
             )}
           />
         ))}
@@ -458,7 +456,7 @@ export function GuardSetupWizard({
                 {t("guard.intro_note")}
               </p>
               <Button
-                className="mt-3 h-[52px] w-full rounded-[14px] text-base"
+                className="mt-3 h-[52px] w-full rounded-xl text-base"
                 data-testid="guard_setup_start"
                 variant="depth"
                 onClick={() => set_step("choose")}
@@ -466,7 +464,7 @@ export function GuardSetupWizard({
                 {t("guard.intro_start")}
               </Button>
               <Button
-                className="mt-2.5 h-[52px] w-full rounded-[14px] text-base"
+                className="mt-2.5 h-[52px] w-full rounded-xl text-base"
                 variant="ghost"
                 onClick={on_close}
               >

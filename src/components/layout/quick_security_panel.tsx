@@ -90,7 +90,7 @@ type PanelIcon = ComponentType<{ className?: string }>;
 
 const ALIAS_PREVIEW_LIMIT = 4;
 const ROW_CLASS =
-  "quick_settings_row flex w-full items-center gap-3 rounded-[10px] px-2 py-2.5 text-start";
+  "quick_settings_row flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-start";
 const ROW_TITLE_CLASS =
   "block truncate text-[13px] leading-5 font-medium text-txt-primary";
 const ROW_VALUE_CLASS =
@@ -336,7 +336,7 @@ export function QuickSecurityPanel({
         <div className="aster_scrollbar_thin flex-1 overflow-y-auto overscroll-contain px-3 pb-1">
           {overview.has_failed && (
             <button
-              className="quick_settings_row mb-2 flex w-full items-center gap-2 rounded-[10px] px-2 py-2 text-start text-[12.5px] text-txt-secondary"
+              className="quick_settings_row mb-2 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-start text-[12.5px] text-txt-secondary"
               type="button"
               onClick={overview.reload}
             >

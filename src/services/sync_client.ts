@@ -75,6 +75,7 @@ import {
 import {
   claim_own_mail_mutation_echo,
   clear_own_mail_mutations,
+  defer_during_bulk_mutation,
 } from "@/services/own_mail_mutations";
 import {
   note_purged_mail,
@@ -625,6 +626,8 @@ class SyncClient {
 
       return;
     }
+
+    if (defer_during_bulk_mutation()) return;
 
     if (ids.length > 0 && REMOVAL_ACTIONS.has(action)) {
       emit_mail_remote_items_removed({ ids, action });

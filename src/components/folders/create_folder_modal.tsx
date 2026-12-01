@@ -22,10 +22,7 @@ import type { DecryptedFolder } from "@/hooks/use_folders";
 
 import { useState, useMemo, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  FolderIcon,
-  ChevronDownIcon,
-} from "@heroicons/react/24/outline";
+import { FolderIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -35,9 +32,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown_menu";
 import { Input } from "@/components/ui/input";
-import {
-  TAG_COLOR_PRESETS,
-} from "@/components/ui/email_tag";
+import { TAG_COLOR_PRESETS } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
 import { DEFAULT_PICKER_COLOR, fill_text_color } from "@/lib/color_wheel";
 import {
@@ -74,9 +69,8 @@ export function CreateFolderModal({
   const reduce_motion = use_should_reduce_motion();
   const { create_new_folder, state: folders_state } = use_folders();
   const [folder_name, set_folder_name] = useState("");
-  const [selected_color, set_selected_color] = useState<string>(
-    DEFAULT_PICKER_COLOR,
-  );
+  const [selected_color, set_selected_color] =
+    useState<string>(DEFAULT_PICKER_COLOR);
   const [is_creating, set_is_creating] = useState(false);
   const [error, set_error] = useState("");
   const [selected_parent_token, set_selected_parent_token] = useState<
@@ -184,7 +178,7 @@ export function CreateFolderModal({
           <motion.div
             ref={dialog_ref}
             animate={{ opacity: 1, scale: 1 }}
-            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
             exit={{ opacity: 0, scale: 0.96 }}
             initial={reduce_motion ? false : { opacity: 0, scale: 0.96 }}
             tabIndex={-1}

@@ -99,7 +99,7 @@ export function CheckoutTermSelector({
             <button
               key={option.term}
               aria-checked={is_selected}
-              className="flex w-full items-center gap-3 rounded-[14px] border p-3.5 text-start transition-colors"
+              className="flex w-full items-center gap-3 rounded-xl border p-3.5 text-start transition-colors"
               disabled={disabled}
               role="radio"
               style={{

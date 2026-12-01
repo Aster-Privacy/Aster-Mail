@@ -230,7 +230,7 @@ export function MobileActionMenuSheet({
 
         <div className="space-y-0.5">
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_reply}
           >
@@ -244,7 +244,7 @@ export function MobileActionMenuSheet({
               (menu_message.cc_recipients?.length ?? 0) >=
               2 && (
               <button
-                className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
                 type="button"
                 onClick={on_reply_all}
               >
@@ -255,7 +255,7 @@ export function MobileActionMenuSheet({
               </button>
             )}
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_forward}
           >
@@ -268,7 +268,7 @@ export function MobileActionMenuSheet({
           <div className="my-1 h-px bg-[var(--border-primary)]" />
 
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_toggle_star}
           >
@@ -282,7 +282,7 @@ export function MobileActionMenuSheet({
             </span>
           </button>
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_toggle_pin}
           >
@@ -295,7 +295,7 @@ export function MobileActionMenuSheet({
             </span>
           </button>
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_toggle_read}
           >
@@ -313,7 +313,7 @@ export function MobileActionMenuSheet({
           <div className="my-1 h-px bg-[var(--border-primary)]" />
 
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_snooze}
           >
@@ -324,7 +324,7 @@ export function MobileActionMenuSheet({
           </button>
           {on_move_to_category && (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_move_to_category}
             >
@@ -335,7 +335,7 @@ export function MobileActionMenuSheet({
             </button>
           )}
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_archive}
           >
@@ -350,7 +350,7 @@ export function MobileActionMenuSheet({
           </button>
           {is_spam ? (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_not_spam}
             >
@@ -361,7 +361,7 @@ export function MobileActionMenuSheet({
             </button>
           ) : (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_spam}
             >
@@ -372,7 +372,7 @@ export function MobileActionMenuSheet({
             </button>
           )}
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_trash}
           >
@@ -388,7 +388,7 @@ export function MobileActionMenuSheet({
 
           {menu_source === "message" && (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_toggle_dark_mode}
             >
@@ -406,7 +406,7 @@ export function MobileActionMenuSheet({
           )}
           {menu_source === "toolbar" && (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_toggle_all_dark_mode}
             >
@@ -423,7 +423,7 @@ export function MobileActionMenuSheet({
             </button>
           )}
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_print}
           >
@@ -434,7 +434,7 @@ export function MobileActionMenuSheet({
           </button>
           {plain_view?.available && on_toggle_plain_view && (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_toggle_plain_view}
             >
@@ -447,7 +447,7 @@ export function MobileActionMenuSheet({
             </button>
           )}
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_view_source}
           >
@@ -457,7 +457,7 @@ export function MobileActionMenuSheet({
             </span>
           </button>
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_copy_id}
           >
@@ -467,7 +467,7 @@ export function MobileActionMenuSheet({
             </span>
           </button>
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_message_details}
           >
@@ -511,7 +511,7 @@ export function MobileActionMenuSheet({
           )}
 
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_customize_toolbar}
           >
@@ -618,7 +618,7 @@ export function MobileSnoozeSheet({
           ].map((opt) => (
             <button
               key={opt.label}
-              className="flex w-full items-center gap-3 rounded-[16px] px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={() => on_snooze(opt.date)}
             >
@@ -697,7 +697,7 @@ export function MobileToolbarCustomizerSheet({
                   return (
                     <button
                       key={id}
-                      className={`flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 active:bg-[var(--bg-tertiary)] ${
+                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 active:bg-[var(--bg-tertiary)] ${
                         at_limit ? "opacity-40" : ""
                       }`}
                       disabled={at_limit}

@@ -759,7 +759,10 @@ export function ContactList({
             )}
           </div>
         )}
-        <div className="contact_list_setting_row">
+        <div
+          className="contact_list_setting_row"
+          hidden={is_loading && contacts.length === 0}
+        >
           <label
             className="contact_list_setting_label"
             htmlFor={auto_save_switch_id}

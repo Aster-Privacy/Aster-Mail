@@ -696,8 +696,11 @@ const sidebar_base = ({
       if (is_mobile && on_mobile_toggle) {
         on_mobile_toggle();
       }
+      if (!is_mobile && !is_tablet) {
+        set_force_expanded(false);
+      }
     },
-    [on_nav_click, is_mobile, on_mobile_toggle],
+    [on_nav_click, is_mobile, is_tablet, on_mobile_toggle],
   );
 
   const toggle_more_collapsed = useCallback(() => {
@@ -727,6 +730,53 @@ const sidebar_base = ({
     cache_sidebar_state("sidebar_aliases_collapsed", next);
     update_preference("sidebar_aliases_collapsed", next, true);
   }, [preferences.sidebar_aliases_collapsed, update_preference]);
+
+  const reveal_section = useCallback(
+    (section_collapsed: boolean | undefined, toggle_section: () => void) => {
+      set_force_expanded(true);
+      if (section_collapsed) toggle_section();
+    },
+    [],
+  );
+
+  const reveal_folders = useCallback(
+    () =>
+      reveal_section(
+        preferences.sidebar_folders_collapsed,
+        toggle_folders_collapsed,
+      ),
+    [
+      reveal_section,
+      preferences.sidebar_folders_collapsed,
+      toggle_folders_collapsed,
+    ],
+  );
+
+  const reveal_labels = useCallback(
+    () =>
+      reveal_section(
+        preferences.sidebar_labels_collapsed,
+        toggle_labels_collapsed,
+      ),
+    [
+      reveal_section,
+      preferences.sidebar_labels_collapsed,
+      toggle_labels_collapsed,
+    ],
+  );
+
+  const reveal_aliases = useCallback(
+    () =>
+      reveal_section(
+        preferences.sidebar_aliases_collapsed,
+        toggle_aliases_collapsed,
+      ),
+    [
+      reveal_section,
+      preferences.sidebar_aliases_collapsed,
+      toggle_aliases_collapsed,
+    ],
+  );
 
   const SIDEBAR_MIN_WIDTH = 200;
   const SIDEBAR_MAX_WIDTH = 360;
@@ -817,6 +867,7 @@ const sidebar_base = ({
         navigate={sidebar_navigate}
         on_drop_emails={on_drop_to_folder}
         on_retry={retry_folders}
+        on_reveal_section={reveal_folders}
         on_toggle_section={toggle_folders_collapsed}
         reorder_folders={reorder_folders}
         section_collapsed={preferences.sidebar_folders_collapsed}
@@ -842,6 +893,7 @@ const sidebar_base = ({
         on_create_sublabel={create_sublabel}
         on_drop_emails={on_drop_to_tag}
         on_retry={retry_tags}
+        on_reveal_section={reveal_labels}
         on_toggle_section={toggle_labels_collapsed}
         reorder_tags={reorder_tags}
         section_collapsed={preferences.sidebar_labels_collapsed}
@@ -870,6 +922,7 @@ const sidebar_base = ({
         navigate={sidebar_navigate}
         on_create_alias={create_alias}
         on_retry={retry_aliases}
+        on_reveal_section={reveal_aliases}
         on_settings_click={on_settings_click}
         on_toggle_section={toggle_aliases_collapsed}
         section_collapsed={preferences.sidebar_aliases_collapsed}

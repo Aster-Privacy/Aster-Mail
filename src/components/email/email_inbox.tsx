@@ -331,12 +331,14 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                 />
               )}
             {show_indexing_notice && <AliasIndexingNotice />}
-            {filtered_emails.length > 0 && !skeleton_visible && (
-              <InboxListFooter
-                storage_total_bytes={mail_stats.storage_total_bytes}
-                storage_used_bytes={mail_stats.storage_used_bytes}
-              />
-            )}
+            {filtered_emails.length > 0 &&
+              !skeleton_visible &&
+              preferences.show_inbox_footer !== false && (
+                <InboxListFooter
+                  storage_total_bytes={mail_stats.storage_total_bytes}
+                  storage_used_bytes={mail_stats.storage_used_bytes}
+                />
+              )}
           </div>
           {(skeleton_visible ||
             ((manual_refresh_active || email_state.is_loading_more) &&

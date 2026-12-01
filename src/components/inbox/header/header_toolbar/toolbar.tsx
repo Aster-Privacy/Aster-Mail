@@ -98,7 +98,7 @@ export function HeaderToolbar({
       {!hide_refresh && (
         <Tooltip tip={t("common.refresh")}>
           <Button
-            className="hidden md:flex h-9 w-9 rounded-[10px] text-[var(--icon-secondary)] hover:text-[var(--icon-active)] hover:bg-[var(--bg-hover)]"
+            className="hidden md:flex h-9 w-9 rounded-xl text-[var(--icon-secondary)] hover:text-[var(--icon-active)] hover:bg-[var(--bg-hover)]"
             size="icon"
             variant="ghost"
             onClick={handle_refresh}
@@ -117,7 +117,7 @@ export function HeaderToolbar({
           <Tooltip tip={t("mail.quick_actions")}>
             <DropdownMenuTrigger asChild>
               <Button
-                className="hidden md:flex h-9 w-9 rounded-[10px] text-[var(--icon-secondary)] hover:text-[var(--icon-active)] hover:bg-[var(--bg-hover)]"
+                className="hidden md:flex h-9 w-9 rounded-xl text-[var(--icon-secondary)] hover:text-[var(--icon-active)] hover:bg-[var(--bg-hover)]"
                 size="icon"
                 variant="ghost"
               >

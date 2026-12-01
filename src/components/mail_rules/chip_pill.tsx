@@ -111,8 +111,8 @@ export const ChipSegment = React.forwardRef<
           "text-txt-primary",
           "hover:bg-[var(--aster-field-hover)]",
           is_active && "bg-[var(--aster-field-hover)]",
-          is_first && "rounded-s-[11px]",
-          is_last && "rounded-e-[11px]",
+          is_first && "rounded-s-lg",
+          is_last && "rounded-e-lg",
           className,
         )}
         type="button"
@@ -172,7 +172,7 @@ export const ChipPill = React.forwardRef<HTMLDivElement, ChipPillProps>(
       <div
         ref={ref}
         className={cn(
-          "inline-flex items-stretch h-7 rounded-[12px] bg-[var(--aster-field-bg)]",
+          "inline-flex items-stretch h-7 rounded-lg bg-[var(--aster-field-bg)]",
           "overflow-hidden divide-x divide-[var(--aster-floating-divider,var(--border-secondary))]",
           className,
         )}

@@ -961,12 +961,12 @@ export function ThreadMessageBlock(
           </div>
         )}
         {message.payload_unavailable ? (
-          <div className="mx-4 mb-3 rounded-[20px] bg-surf-primary px-4 py-3">
+          <div className="mx-4 mb-3 rounded-3xl bg-surf-primary px-4 py-3">
             <p className="text-sm text-txt-muted">
               {t("common.message_temporarily_unavailable")}
             </p>
             <button
-              className="mt-3 px-4 py-2 text-sm font-medium rounded-[14px] transition-colors bg-surf-secondary text-txt-primary"
+              className="mt-3 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
               type="button"
               onClick={(event) => {
                 event.stopPropagation();
@@ -984,7 +984,7 @@ export function ThreadMessageBlock(
             on_decrypted={set_password_unlocked_body}
           />
         ) : is_ratchet_undecryptable ? (
-          <p className="mx-4 mb-3 rounded-[20px] bg-surf-primary px-4 py-3 text-sm italic text-txt-muted">
+          <p className="mx-4 mb-3 rounded-3xl bg-surf-primary px-4 py-3 text-sm italic text-txt-muted">
             {t("mail.encrypted_message_unavailable")}
           </p>
         ) : (is_sanitize_pending && !show_as_text) || is_decrypt_pending ? (
@@ -1039,7 +1039,7 @@ export function ThreadMessageBlock(
 
       {!show_inline_reply && (
         <div
-          className={`${is_single_message || (is_last_in_thread && is_last_displayed) ? "sticky bottom-0 z-10" : ""} bg-[var(--aster-island-fill)] pt-2`}
+          className={`${is_single_message || (is_last_in_thread && is_last_displayed) ? "sticky bottom-0 z-10" : ""} bg-[var(--aster-island-fill)] pt-2 empty:hidden`}
           onClick={(e) => e.stopPropagation()}
         >
           <ThreadMessageActions

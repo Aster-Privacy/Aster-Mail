@@ -20,6 +20,20 @@
 //
 export const es = {
   common: {
+    safety_number_compare: "Comparar números de seguridad",
+    safety_number_section_title: "Cifrado",
+    safety_number: "Número de seguridad",
+    safety_number_not_verified: "Sin verificar",
+    safety_number_verified: "Verificado",
+    safety_number_status_changed: "Cambiado",
+    safety_number_changed: "El número de seguridad cambió",
+    safety_number_description: "Para asegurarte de que solo {{name}} pueda leer tu correo cifrado, compara estos números con los que ve {{name}} en su dispositivo, en persona o en una llamada.",
+    safety_number_changed_description: "La clave de cuenta de {{name}} cambió. Tu correo sigue cifrado. Para asegurarte de que nadie más tenga las claves de {{name}}, vuelve a comparar los números de seguridad.",
+    safety_number_unavailable: "El número de seguridad no está disponible ahora. Inténtalo más tarde.",
+    safety_number_copy: "Copiar número",
+    safety_number_mark_verified: "Marcar como verificado",
+    safety_number_clear: "Quitar verificación",
+    safety_number_save_failed: "No se guardó la verificación. Inténtalo de nuevo.",
     couldnt_load: "No se pudo cargar.",
     try_again_action: "Reintentar",
     merge_primary_label: "Principal",
@@ -2401,6 +2415,10 @@ export const es = {
     gmail_wizard_step_4_title: "Escribe tu dirección de correo",
     gmail_wizard_title: "Conecta tu buzón",
     last_sync_tooltip: "Cuándo se sincronizó esta cuenta por última vez",
+    show_reply_buttons: "Mostrar botones de respuesta",
+    show_reply_buttons_description: "Muestra los botones Responder y Reenviar debajo de cada mensaje. Puedes seguir respondiendo desde el menú del mensaje o con atajos de teclado.",
+    show_inbox_footer: "Mostrar pie de la lista de correo",
+    show_inbox_footer_description: "Muestra el uso de almacenamiento, los enlaces legales y la actividad reciente de dispositivos debajo de tu lista de correo.",
     show_side_panel: "Mostrar el panel lateral",
     sync_now_tooltip: "Sincronizar ahora",
     purge_locked_folder_on_delete: "Purgar contenido de carpetas protegidas",
@@ -6478,6 +6496,10 @@ export const es = {
       "{{count}} mensajes sin remitente ni contenido omitidos",
     import_invalid_skipped_one:
       "{{count}} mensaje sin remitente ni contenido omitido",
+    import_too_large_skipped:
+      "{{count}} correos superan el límite de {{limit}} MB y no se importaron",
+    import_too_large_skipped_one:
+      "{{count}} correo supera el límite de {{limit}} MB y no se importó",
     import_folder_hint:
       "¿No encuentras algunos correos? Revisa las carpetas de Spam y Enviados - los correos importados pueden estar ordenados allí.",
     n_failed_count: "{{count}} fallidos",
@@ -9676,8 +9698,14 @@ export const es = {
       "La identidad de cifrado de este remitente cambió desde la última vez que intercambiaron mensajes. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     sender_identity_downgraded:
       "Los mensajes de este remitente ya no cuentan con protección poscuántica. Si no lo esperabas, confírmalo con esa persona por otro medio.",
+    recipient_identity_downgraded:
+      "Los mensajes para {{email}} ya no cuentan con protección poscuántica. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     sender_identity_unreadable:
       "La clave de cifrado guardada de este remitente no se puede leer en este dispositivo, así que este mensaje no se puede verificar. Para volver a verificar sus mensajes, confirma la clave con esa persona por otro medio y elige Confiar en la nueva clave.",
+    sender_identity_unverified:
+      "No se puede verificar que este mensaje proceda de este remitente. Si no lo esperabas, confírmalo con esa persona por otro medio.",
+    sender_identity_mismatch:
+      "Este mensaje se cifró con una clave que no coincide con la clave que publicó este remitente. No confíes en él hasta confirmar su clave con esa persona por otro medio.",
     recipient_identity_changed:
       "La clave de cifrado de {{email}} cambió. Si no lo esperabas, confirma el cambio con esa persona por otro medio antes de enviar información confidencial.",
     message_password_requirements:
@@ -10920,6 +10948,8 @@ export const es = {
     address_n: "Dirección {{n}}",
     address_must_begin_end_alphanumeric:
       "La dirección de correo debe empezar y terminar con una letra o un número.",
+    addresses_step_check_failed:
+      "La comprobación de seguridad no se completó. Inténtalo de nuevo u omite este paso.",
     custom_domain_step_title: "Personaliza tu dirección con un dominio propio",
     custom_domain_step_desc:
       "Envía y recibe correo desde una dirección en un dominio que te pertenece.",
@@ -11669,7 +11699,7 @@ export const es = {
       "No puedes usar astermail.org ni aster.cx aquí. Usa otro dominio que te pertenezca.",
     domain_too_long: "Este dominio es demasiado largo. Usa uno más corto.",
     email_skipped_size:
-      "El correo {{number}} fue omitido porque supera el límite de 50 MB. El resto de la importación continúa.",
+      "El correo {{number}} fue omitido porque supera el límite de {{limit}} MB. El resto de la importación continúa.",
     emails_skipped_invalid: "{{count}} correo(s) omitido(s) - inválido(s)",
     encryption_keys_not_loaded:
       "Tus claves privadas están bloqueadas en este dispositivo. Introduce tu contraseña para desbloquearlas. Tus claves en el servidor no han cambiado.",
@@ -13109,6 +13139,8 @@ export const es = {
     force_dark_mode_emails: "Forzar modo oscuro en correos, correos oscuros, invertir correo, modo oscuro en correo",
     sidebar_width: "Ancho de la barra lateral, tamaño de la barra lateral, ancho del panel",
     minimize_sidebar: "Minimizar barra lateral, contraer barra lateral, ocultar barra lateral",
+    show_reply_buttons: "botón responder, botón reenviar, ocultar responder, menos desorden",
+    show_inbox_footer: "pie de página, barra de almacenamiento, ocultar pie, barra inferior",
     show_side_panel: "Mostrar panel lateral, barra de contactos, panel lateral, desactivar panel lateral",
     sidebar_layout: "Diseño de la barra lateral, reordenar barra lateral, ocultar carpetas, ocultar etiquetas, ocultar alias, orden de la barra lateral, panel izquierdo",
     default_reply: "Respuesta predeterminada, responder a todos, responder al remitente",

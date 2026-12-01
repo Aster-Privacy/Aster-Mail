@@ -211,7 +211,7 @@ function ProgressRing({
       </motion.div>
       <motion.div
         animate={{ scale: busy ? 0.74 : 1 }}
-        className="relative h-10 w-10 overflow-hidden rounded-[11px]"
+        className="relative h-10 w-10 overflow-hidden rounded-lg"
         initial={false}
         transition={{ duration: reduce_motion ? 0 : 0.35, ease: EASE }}
       >
@@ -371,7 +371,7 @@ export function UpdateCard({
       aria-live="polite"
       className={`text-txt-primary ${
         floating
-          ? "w-[min(380px,calc(100vw-32px))] rounded-[var(--aster-radius-floating,16px)] p-4"
+          ? "w-[min(380px,calc(100vw-32px))] rounded-[var(--aster-radius-floating)] p-4"
           : "w-full"
       }`}
       data-phase={phase}

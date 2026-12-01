@@ -235,7 +235,7 @@ export function ComposeAttachments({
       )}
       {show_add_button && (
         <button
-          className="flex items-center gap-2 px-2 py-1 text-[11px] text-txt-tertiary hover:text-txt-primary rounded-[var(--aster-radius-item,8px)] bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] transition-colors mt-0.5"
+          className="flex items-center gap-2 px-2 py-1 text-[11px] text-txt-tertiary hover:text-txt-primary rounded-[var(--aster-radius-item)] bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] transition-colors mt-0.5"
           type="button"
           onClick={compose.trigger_file_select}
         >
@@ -287,7 +287,7 @@ export function AttachmentListSimple({
         />
       ))}
       <button
-        className="flex items-center gap-2 px-2 py-1 text-[11px] text-txt-tertiary hover:text-txt-primary rounded-[var(--aster-radius-item,8px)] bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] transition-colors mt-0.5"
+        className="flex items-center gap-2 px-2 py-1 text-[11px] text-txt-tertiary hover:text-txt-primary rounded-[var(--aster-radius-item)] bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)] transition-colors mt-0.5"
         type="button"
         onClick={trigger_file_select}
       >

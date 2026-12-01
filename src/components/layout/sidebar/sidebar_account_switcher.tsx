@@ -32,7 +32,7 @@ const CRITICAL_STORAGE_PERCENT = 90;
 export const STORAGE_VISIBLE_PERCENT = 80;
 
 const footer_row_class =
-  "flex items-center h-8 rounded-[10px] text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover,var(--bg-hover))]";
+  "flex items-center h-8 rounded-lg text-txt-secondary hover:text-txt-primary hover:bg-[var(--aster-hover,var(--bg-hover))]";
 
 interface SidebarAccountSwitcherProps {
   is_collapsed: boolean;

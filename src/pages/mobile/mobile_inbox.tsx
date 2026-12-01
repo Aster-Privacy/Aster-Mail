@@ -1436,7 +1436,10 @@ function MobileInbox({
         </div>
       ) : tag_not_found ? (
         <div className="flex flex-col items-center justify-center flex-1 px-4 py-20">
-          <TagIcon className="w-12 h-12 mb-4 text-txt-muted" strokeWidth={1} />
+          <TagIcon
+            className="w-12 h-12 mb-4 text-txt-muted"
+            strokeWidth={1.25}
+          />
           <p className="text-sm font-medium text-txt-primary mb-1">
             {t("mail.tag_not_found_title")}
           </p>
@@ -1699,7 +1702,7 @@ function MobileInbox({
             ].map((opt) => (
               <button
                 key={opt.label}
-                className="flex w-full items-center gap-3 rounded-[16px] px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
                 type="button"
                 onClick={() => handle_snooze_select(opt.date)}
               >
@@ -1736,7 +1739,7 @@ function MobileInbox({
               : ""}
           </p>
           {scheduled_target?.status === "failed" && (
-            <div className="mb-3 rounded-[12px] border border-danger/40 bg-danger/10 px-3 py-2 text-[12px] text-danger">
+            <div className="mb-3 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-[12px] text-danger">
               {t(
                 scheduled_failure_message_key(scheduled_target?.failure_reason),
               )}
@@ -1745,7 +1748,7 @@ function MobileInbox({
           <div className="space-y-1">
             {scheduled_target_readable && (
               <button
-                className="flex w-full items-center gap-3 rounded-[16px] px-3 py-3 text-start text-[14px] font-medium text-[var(--text-primary)] active:bg-[var(--bg-tertiary)]"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start text-[14px] font-medium text-[var(--text-primary)] active:bg-[var(--bg-tertiary)]"
                 type="button"
                 onClick={handle_scheduled_send_now}
               >
@@ -1760,7 +1763,7 @@ function MobileInbox({
                 tooltip_key="common.reschedule"
                 trigger={
                   <button
-                    className="flex w-full items-center gap-3 rounded-[16px] px-3 py-3 text-start text-[14px] font-medium text-[var(--text-primary)] active:bg-[var(--bg-tertiary)]"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start text-[14px] font-medium text-[var(--text-primary)] active:bg-[var(--bg-tertiary)]"
                     type="button"
                   >
                     {t("common.reschedule")}
@@ -1769,7 +1772,7 @@ function MobileInbox({
               />
             )}
             <button
-              className="flex w-full items-center gap-3 rounded-[16px] px-3 py-3 text-start text-[14px] font-medium text-[var(--color-error,#ef4444)] active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start text-[14px] font-medium text-[var(--color-error,#ef4444)] active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={handle_scheduled_cancel}
             >

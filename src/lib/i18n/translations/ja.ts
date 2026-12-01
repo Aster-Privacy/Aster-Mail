@@ -20,6 +20,20 @@
 //
 export const ja = {
   common: {
+    safety_number_compare: "安全番号を比べる",
+    safety_number_section_title: "暗号化",
+    safety_number: "安全番号",
+    safety_number_not_verified: "未確認",
+    safety_number_verified: "確認済み",
+    safety_number_status_changed: "変更あり",
+    safety_number_changed: "安全番号が変更されました",
+    safety_number_description: "暗号化されたメールを {{name}} だけが読めることを確認するには、対面または通話で、{{name}} のデバイスに表示される数字とこの数字を比べてください。",
+    safety_number_changed_description: "{{name}} のアカウントキーが変更されました。メールは引き続き暗号化されています。{{name}} の鍵をほかの誰も持っていないことを確認するには、安全番号をもう一度比べてください。",
+    safety_number_unavailable: "現在、安全番号を表示できません。しばらくしてからもう一度お試しください。",
+    safety_number_copy: "番号をコピー",
+    safety_number_mark_verified: "確認済みにする",
+    safety_number_clear: "確認を解除",
+    safety_number_save_failed: "確認を保存できませんでした。もう一度お試しください。",
     couldnt_load: "読み込めませんでした。",
     try_again_action: "再試行",
     merge_primary_label: "メイン",
@@ -2387,6 +2401,10 @@ export const ja = {
     purge_confirm_message_one:
       "{{email}} からインポートした {{count}} 件のメールを完全に削除します。この操作は取り消せません。",
     remove_account_tooltip: "アカウントを削除",
+    show_reply_buttons: "返信ボタンを表示",
+    show_reply_buttons_description: "各メッセージの下に「返信」と「転送」ボタンを表示します。メッセージメニューやキーボードショートカットからも返信できます。",
+    show_inbox_footer: "メール一覧のフッターを表示",
+    show_inbox_footer_description: "メール一覧の下にストレージ使用量、法的リンク、最近のデバイスのアクティビティを表示します。",
     show_side_panel: "サイドパネルを表示",
     sign_out_everywhere_success_one:
       "他の {{count}} 件のセッションからサインアウトしました",
@@ -6351,6 +6369,8 @@ export const ja = {
       "{{count}}件の下書きとチャットをスキップしました",
     import_invalid_skipped:
       "差出人または内容のない{{count}}件のメッセージをスキップしました",
+    import_too_large_skipped:
+      "{{count}} 件のメールは {{limit}} MB の上限を超えているため、インポートされませんでした",
     import_folder_hint:
       "メールが見つかりませんか？スパムと送信済みフォルダを確認してください。インポートされたメールがそこに分類されている場合があります。",
     n_failed_count: "{{count}} 件失敗",
@@ -9423,8 +9443,14 @@ export const ja = {
       "この送信者の暗号化 ID は、前回メッセージをやり取りしたときから変更されています。心当たりがない場合は、別の方法で本人に確認してください。",
     sender_identity_downgraded:
       "この送信者のメッセージは耐量子暗号で保護されなくなりました。心当たりがない場合は、別の方法で本人に確認してください。",
+    recipient_identity_downgraded:
+      "{{email}} 宛てのメッセージは耐量子暗号で保護されなくなりました。心当たりがない場合は、別の方法で本人に確認してください。",
     sender_identity_unreadable:
       "このデバイスでこの送信者の保存済み暗号鍵を読み取れないため、このメッセージを検証できません。再び検証できるようにするには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
+    sender_identity_unverified:
+      "このメッセージがこの送信者から送られたことを検証できません。心当たりがない場合は、別の方法で相手に確認してください。",
+    sender_identity_mismatch:
+      "このメッセージは、この送信者が公開している鍵と一致しない鍵で暗号化されています。別の方法で相手に鍵を確認するまで、このメッセージを信頼しないでください。",
     recipient_identity_changed:
       "{{email}} の暗号鍵が変更されました。心当たりがない場合は、機密情報を送信する前に別の方法で本人に確認してください。",
     message_password_requirements:
@@ -10629,6 +10655,8 @@ export const ja = {
     address_n: "アドレス {{n}}",
     address_must_begin_end_alphanumeric:
       "メールアドレスは英字または数字で始まり、英字または数字で終わる必要があります。",
+    addresses_step_check_failed:
+      "セキュリティチェックを完了できませんでした。もう一度お試しいただくか、この手順をスキップしてください。",
     custom_domain_step_title: "カスタムドメインでアドレスをパーソナライズ",
     custom_domain_step_desc:
       "自分のドメインのアドレスでメールを送受信できます。",
@@ -11470,7 +11498,7 @@ export const ja = {
     no_data_in_csv:
       "この CSV にはデータ行がありません。別のファイルをお試しください。",
     email_skipped_size:
-      "メール {{number}} は 50 MB の上限を超えているためスキップされました。インポートの残りは続行しています。",
+      "メール {{number}} は {{limit}} MB の上限を超えているためスキップされました。インポートの残りは続行しています。",
     failed_parse_email:
       "メール {{number}} を読み取れませんでした：{{error}}。インポートの残りは続行しています。",
     failed_parse_pst:
@@ -12809,6 +12837,8 @@ export const ja = {
     force_dark_mode_emails: "メールを強制的にダークモード, ダークメール, メールの色を反転, メールのダークモード",
     sidebar_width: "サイドバーの幅, サイドバーのサイズ, パネルの幅",
     minimize_sidebar: "サイドバーを最小化, サイドバーを折りたたむ, サイドバーを隠す",
+    show_reply_buttons: "返信ボタン, 転送ボタン, 返信を非表示, すっきり",
+    show_inbox_footer: "フッター, ストレージバー, フッターを非表示, 下部バー",
     show_side_panel: "サイドパネルを表示, 連絡先パネル, サイドパネル, サイドパネルをオフ",
     sidebar_layout: "サイドバーのレイアウト, サイドバーの並べ替え, フォルダを非表示, ラベルを非表示, エイリアスを非表示, 左パネル",
     default_reply: "デフォルトの返信, 全員に返信, 送信者に返信",

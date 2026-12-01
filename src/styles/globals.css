@@ -176,7 +176,7 @@
   --color-warning: #f59e0b;
   --color-success: #22c55e;
   --color-info: var(--accent-color);
-  --radius: 0.625rem;
+  --radius: 8px;
   --thread-card-bg: #f8f8f8;
   --thread-card-bg-hover: #f0f0f0;
   --thread-card-border: #e0e0e0;
@@ -1997,6 +1997,12 @@
   background-color: color-mix(in srgb, var(--accent-color) 24%, transparent);
 }
 
+.aster_theme_switching *,
+.aster_theme_switching *::before,
+.aster_theme_switching *::after {
+  transition: none !important;
+}
+
 .dark ::selection {
   background-color: color-mix(in srgb, var(--accent-color) 40%, transparent);
 }
@@ -2011,6 +2017,8 @@ body,
 html,
 body {
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
@@ -2359,7 +2367,7 @@ textarea.aster_input {
 
 .aster_simple_toast_host .bg-modal-bg.border {
   border: 0;
-  border-radius: var(--aster-radius-floating, 16px);
+  border-radius: var(--aster-radius-floating);
   background-color: var(--aster-floating-bg, var(--modal-bg));
   box-shadow: var(--aster-floating-shadow);
   max-width: 100%;
@@ -2416,7 +2424,7 @@ textarea.aster_input {
 }
 
 .aster_input.aster_input_tonal {
-  border-radius: var(--aster-radius-field, 10px);
+  border-radius: var(--aster-radius-field);
   border-color: transparent;
   background-color: var(--aster-field-bg);
   box-shadow: none;
@@ -2455,7 +2463,7 @@ textarea.aster_input {
 }
 
 .contact_form_select.aster_select_trigger {
-  border-radius: var(--aster-radius-field, 10px);
+  border-radius: var(--aster-radius-field);
 }
 
 .contact_form_select.aster_select_trigger:focus-visible {
@@ -2684,13 +2692,14 @@ button.press_scale:active {
 }
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-xs: 6px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 20px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -3187,7 +3196,7 @@ html:not([data-input-modality="keyboard"])
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--text-muted);
   transition:
     background-color 0.14s ease,
@@ -3382,7 +3391,7 @@ html:not([data-input-modality="keyboard"])
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--text-muted);
   transition:
     background-color 0.14s ease,
@@ -4730,7 +4739,7 @@ html:not(.dark) .sender_logo_light > img {
 .account_menu_badge {
   flex-shrink: 0;
   padding: 2px 8px;
-  border-radius: 5px;
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 500;
   line-height: 1.45;
@@ -4759,7 +4768,7 @@ html:not(.dark) .sender_logo_light > img {
   padding: 0.24em 0.62em;
   border-radius: 999px;
   font-size: 0.72rem;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.012em;
   line-height: 1;
   white-space: nowrap;
@@ -5055,7 +5064,7 @@ html:not(.dark) .sender_logo_light > img {
   width: 100%;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--text-muted);
   transition:
     background-color 0.12s ease,
@@ -5098,7 +5107,7 @@ html:not(.dark) .sender_logo_light > img {
 }
 
 .contact_group_member_row {
-  border-radius: var(--aster-radius-item, 8px);
+  border-radius: var(--aster-radius-item);
   background-color: transparent;
   color: var(--text-primary);
   transition: background-color 150ms ease;
@@ -5190,7 +5199,7 @@ html:not(.dark) .sender_logo_light > img {
   flex-direction: column;
   gap: 2px;
   padding: var(--aster-floating-pad, 6px);
-  border-radius: var(--aster-radius-control, 16px);
+  border-radius: var(--aster-radius-control);
   background-color: color-mix(in srgb, var(--text-primary) 4%, transparent);
   box-shadow: inset 0 0 0 1px
     var(
@@ -5206,7 +5215,7 @@ html:not(.dark) .sender_logo_light > img {
   align-items: center;
   gap: 0.75rem;
   padding: 0.375rem 0.625rem;
-  border-radius: var(--aster-radius-item, 8px);
+  border-radius: var(--aster-radius-item);
   transition: background-color 150ms ease;
 }
 
@@ -5396,7 +5405,7 @@ html:not(.dark) .sender_logo_light > img {
 }
 
 .contact_suggestion_card {
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--border-secondary);
   background-color: var(--bg-primary);
   padding: 0.5rem 0.75rem;
@@ -7231,7 +7240,7 @@ html:root [data-onboarding="compose-button"] span {
 [data-sidebar-root] .sidebar-nav-btn > svg {
   width: 18px;
   height: 18px;
-  stroke-width: 1.6;
+  stroke-width: 1.5;
   color: var(--text-secondary) !important;
   opacity: 0.82;
 }

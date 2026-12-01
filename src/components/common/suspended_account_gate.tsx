@@ -136,10 +136,9 @@ export function build_appeal_url(address: string, base = APPEAL_URL): string {
 }
 
 async function fetch_suspension_status(): Promise<SuspensionStatus | null> {
-  const response = await api_client.get<SuspensionStatus>(
-    SUSPENSION_ENDPOINT,
-    { skip_cache: true },
-  );
+  const response = await api_client.get<SuspensionStatus>(SUSPENSION_ENDPOINT, {
+    skip_cache: true,
+  });
 
   return response.data ?? null;
 }
@@ -288,7 +287,7 @@ export function SuspendedAccountScreen() {
             trigger={
               <button
                 aria-label={t("auth.your_accounts")}
-                className="account_menu_card mt-6 flex w-full items-center gap-3.5 rounded-[18px] px-4 py-3.5 text-start transition-[filter] hover:brightness-[1.06]"
+                className="account_menu_card mt-6 flex w-full items-center gap-3.5 rounded-xl px-4 py-3.5 text-start transition-[filter] hover:brightness-[1.06]"
                 data-testid="suspended_account_switcher"
                 type="button"
               >
@@ -373,7 +372,7 @@ export function SuspendedAccountScreen() {
 
           <div className="mt-6 flex w-full flex-col gap-2">
             <a
-              className="account_menu_row flex w-full items-center gap-3.5 rounded-[16px] px-3.5 py-3.5 no-underline"
+              className="account_menu_row flex w-full items-center gap-3.5 rounded-xl px-3.5 py-3.5 no-underline"
               data-testid="suspended_start_appeal"
               href={build_appeal_url(display_email, details.appeal_url)}
               rel="noopener noreferrer"
@@ -393,7 +392,7 @@ export function SuspendedAccountScreen() {
               <RowChevron />
             </a>
             <button
-              className="account_menu_row flex w-full items-center gap-3.5 rounded-[16px] px-3.5 py-3.5 text-start disabled:opacity-50"
+              className="account_menu_row flex w-full items-center gap-3.5 rounded-xl px-3.5 py-3.5 text-start disabled:opacity-50"
               data-testid="suspended_download"
               disabled={is_busy}
               type="button"

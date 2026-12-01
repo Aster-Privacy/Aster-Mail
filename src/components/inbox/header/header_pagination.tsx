@@ -142,7 +142,7 @@ export function HeaderPagination({
         <span className="inline-flex">
           <Button
             aria-disabled={prev_disabled}
-            className={`h-9 w-9 rounded-[10px] text-[var(--icon-secondary)] ${prev_disabled ? "opacity-40 pointer-events-none" : "hover:text-[var(--icon-active)]"}`}
+            className={`h-9 w-9 rounded-xl text-[var(--icon-secondary)] ${prev_disabled ? "opacity-40 pointer-events-none" : "hover:text-[var(--icon-active)]"}`}
             size="icon"
             tabIndex={prev_disabled ? -1 : undefined}
             variant="ghost"
@@ -188,7 +188,7 @@ export function HeaderPagination({
         <span className="inline-flex">
           <Button
             aria-disabled={next_disabled}
-            className={`h-9 w-9 rounded-[10px] text-[var(--icon-secondary)] ${next_disabled ? "opacity-40 pointer-events-none" : "hover:text-[var(--icon-active)]"}`}
+            className={`h-9 w-9 rounded-xl text-[var(--icon-secondary)] ${next_disabled ? "opacity-40 pointer-events-none" : "hover:text-[var(--icon-active)]"}`}
             size="icon"
             tabIndex={next_disabled ? -1 : undefined}
             variant="ghost"
