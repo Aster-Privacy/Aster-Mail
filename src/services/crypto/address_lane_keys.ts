@@ -35,13 +35,17 @@ export async function ensure_address_lane_keys(
   if (!current) return;
 
   for (const form of address_entry_forms(address)) {
-    const derived = derive_address_key_set(current, form);
+    try {
+      const derived = derive_address_key_set(current, form);
 
-    if (!derived) continue;
+      if (!derived) continue;
 
-    await ensure_lane_key_current(
-      derived.ratchet_identity_key,
-      derived.ratchet_identity_public,
-    ).catch(() => false);
+      await ensure_lane_key_current(
+        derived.ratchet_identity_key,
+        derived.ratchet_identity_public,
+      );
+    } catch {
+      continue;
+    }
   }
 }
