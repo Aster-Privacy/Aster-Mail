@@ -195,11 +195,26 @@ async function push_has_muted_categories(): Promise<boolean> {
   }
 }
 
+function mail_push_tag(type: unknown, item_id: unknown): string {
+  const base = typeof type === "string" && type ? type : "default";
+
+  if (typeof item_id === "string" && /^[0-9a-fA-F-]{8,64}$/.test(item_id)) {
+    return `${base}_${item_id}`;
+  }
+
+  return base;
+}
+
 self.addEventListener("push", (event: PushEvent) => {
   if (!event.data) return;
 
-  let data: { type?: string; title?: string; body?: string; url?: unknown } =
-    {};
+  let data: {
+    type?: string;
+    title?: string;
+    body?: string;
+    url?: unknown;
+    item_id?: unknown;
+  } = {};
 
   try {
     data = event.data.json();
@@ -248,7 +263,7 @@ self.addEventListener("push", (event: PushEvent) => {
           client.postMessage({ type: "aster_push_arrived" });
         }
 
-        return;
+        if (guard_window_is_watching(clients)) return;
       }
 
       const safe_url = sanitize_notification_path(data.url);
@@ -260,7 +275,8 @@ self.addEventListener("push", (event: PushEvent) => {
         body: await push_notification_body(data.type === "reaction"),
         icon: "/pwa-192x192.png",
         badge: "/favicon-32x32.png",
-        tag: data.type || "default",
+        tag: mail_push_tag(data.type, data.item_id),
+        renotify: true,
         data: { url: safe_url },
         ...(silent ? { silent: true } : {}),
       };
