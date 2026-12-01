@@ -77,7 +77,7 @@ export function is_settings_tab_available(
   if (tab === "developer") return availability.show_developer;
   if (tab === "updates") return availability.show_updates;
   if (tab === "family") return availability.is_family_plan;
-  if (tab === "trusted_devices") return availability.has_devices;
+  if (tab === "trusted_devices") return true;
 
   return true;
 }
