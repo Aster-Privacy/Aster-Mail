@@ -134,7 +134,7 @@ function CatchAllBadge() {
 
   return (
     <span
-      className="inline-flex flex-shrink-0 items-center rounded-[14px] border px-1.5 py-px text-[11px] font-medium leading-4 text-txt-secondary"
+      className="inline-flex flex-shrink-0 items-center rounded-xl border px-1.5 py-px text-[11px] font-medium leading-4 text-txt-secondary"
       style={{
         borderColor: "color-mix(in srgb, var(--text-primary) 14%, transparent)",
       }}

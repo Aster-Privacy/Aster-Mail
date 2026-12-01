@@ -143,7 +143,7 @@ export function PageJumpMenu({
       <DropdownMenuTrigger asChild>
         <Button
           aria-label={aria_label}
-          className="h-9 min-w-0 px-2 rounded-[10px] tabular-nums text-sm font-normal whitespace-nowrap text-[var(--text-muted)] hover:text-[var(--text-primary)] data-[state=open]:text-[var(--text-primary)] data-[state=open]:bg-[var(--aster-hover)] @max-[420px]/listbar:hidden"
+          className="h-9 min-w-0 px-2 rounded-lg tabular-nums text-sm font-normal whitespace-nowrap text-[var(--text-muted)] hover:text-[var(--text-primary)] data-[state=open]:text-[var(--text-primary)] data-[state=open]:bg-[var(--aster-hover)] @max-[420px]/listbar:hidden"
           data-testid="page-jump-trigger"
           size="sm"
           variant="ghost"

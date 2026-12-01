@@ -290,6 +290,8 @@ export interface UserPreferences {
   thread_count_position: "left" | "right";
   compose_window_mode: "default" | "fullscreen" | "minimized";
   reactions_enabled: boolean;
+  show_reply_buttons: boolean;
+  show_inbox_footer: boolean;
   purge_locked_folder_on_delete: boolean;
   family_setup_wizard_dismissed: boolean;
   translate_incoming: "off" | "ask" | "always";
@@ -1030,6 +1032,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   thread_count_position: "right",
   compose_window_mode: "default",
   reactions_enabled: true,
+  show_reply_buttons: true,
+  show_inbox_footer: true,
   purge_locked_folder_on_delete: false,
   family_setup_wizard_dismissed: false,
   translate_incoming: "off",

@@ -778,7 +778,7 @@ export function SecuritySection({
               )}
               <div className="flex gap-2">
                 <button
-                  className="flex-1 rounded-[16px] bg-[var(--bg-tertiary)] py-3 text-[15px] font-medium text-[var(--text-primary)] disabled:opacity-50"
+                  className="flex-1 rounded-xl bg-[var(--bg-tertiary)] py-3 text-[15px] font-medium text-[var(--text-primary)] disabled:opacity-50"
                   disabled={pw_loading}
                   type="button"
                   onClick={() => {

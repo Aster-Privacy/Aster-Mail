@@ -2401,6 +2401,10 @@ export const ja = {
     purge_confirm_message_one:
       "{{email}} からインポートした {{count}} 件のメールを完全に削除します。この操作は取り消せません。",
     remove_account_tooltip: "アカウントを削除",
+    show_reply_buttons: "返信ボタンを表示",
+    show_reply_buttons_description: "各メッセージの下に「返信」と「転送」ボタンを表示します。メッセージメニューやキーボードショートカットからも返信できます。",
+    show_inbox_footer: "メール一覧のフッターを表示",
+    show_inbox_footer_description: "メール一覧の下にストレージ使用量、法的リンク、最近のデバイスのアクティビティを表示します。",
     show_side_panel: "サイドパネルを表示",
     sign_out_everywhere_success_one:
       "他の {{count}} 件のセッションからサインアウトしました",
@@ -12829,6 +12833,8 @@ export const ja = {
     force_dark_mode_emails: "メールを強制的にダークモード, ダークメール, メールの色を反転, メールのダークモード",
     sidebar_width: "サイドバーの幅, サイドバーのサイズ, パネルの幅",
     minimize_sidebar: "サイドバーを最小化, サイドバーを折りたたむ, サイドバーを隠す",
+    show_reply_buttons: "返信ボタン, 転送ボタン, 返信を非表示, すっきり",
+    show_inbox_footer: "フッター, ストレージバー, フッターを非表示, 下部バー",
     show_side_panel: "サイドパネルを表示, 連絡先パネル, サイドパネル, サイドパネルをオフ",
     sidebar_layout: "サイドバーのレイアウト, サイドバーの並べ替え, フォルダを非表示, ラベルを非表示, エイリアスを非表示, 左パネル",
     default_reply: "デフォルトの返信, 全員に返信, 送信者に返信",

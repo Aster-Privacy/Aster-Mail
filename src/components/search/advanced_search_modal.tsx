@@ -312,7 +312,7 @@ export function AdvancedSearchModal({
                       !state.is_searching &&
                       !state.is_loading && (
                         <button
-                          className="search_load_more w-full py-3 text-xs text-center rounded-[16px] mt-2"
+                          className="search_load_more w-full py-3 text-xs text-center rounded-xl mt-2"
                           onClick={load_more}
                         >
                           {t("common.load_more")}
@@ -367,7 +367,7 @@ export function AdvancedSearchModal({
                       ].map((item: OperatorHint) => (
                         <button
                           key={item.op}
-                          className="search_operator_row flex items-start gap-2 p-2 rounded-[14px] text-start"
+                          className="search_operator_row flex items-start gap-2 p-2 rounded-xl text-start"
                           onClick={() =>
                             handle_operator_insert(item.insert ?? item.op)
                           }

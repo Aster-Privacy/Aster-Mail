@@ -1681,7 +1681,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             aria-labelledby={title_id}
             aria-modal="true"
-            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] outline-none"
+            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] outline-none"
             exit={{ opacity: 0, scale: 0.97, y: 4 }}
             initial={reduce_motion ? false : { opacity: 0, scale: 0.97, y: 4 }}
             role="dialog"

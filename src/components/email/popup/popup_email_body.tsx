@@ -257,11 +257,11 @@ export function PopupEmailBody({
           </div>
           {decrypt_failed && !payload_unavailable ? (
             <LockedMailNotice
-              button_class_name="px-4 py-2 text-sm font-medium rounded-[14px] transition-colors bg-brand text-[var(--accent-fg,#ffffff)]"
+              button_class_name="px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-brand text-[var(--accent-fg,#ffffff)]"
               error={error}
               message_created_at={decrypt_failed_created_at}
               on_recovered={on_close}
-              secondary_button_class_name="px-4 py-2 text-sm font-medium rounded-[14px] transition-colors bg-surf-secondary text-txt-primary"
+              secondary_button_class_name="px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
               text_class_name="text-sm text-txt-secondary text-center max-w-sm"
             />
           ) : (

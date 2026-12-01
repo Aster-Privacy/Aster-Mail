@@ -168,7 +168,7 @@ export function MobileUnsubscribeBanner({
             {t("mail.unsubscribe")}
           </button>
           <button
-            className="rounded-[14px] p-1 text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
+            className="rounded-xl p-1 text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={() => set_dismissed(true)}
           >
@@ -270,7 +270,7 @@ export function MobileExternalContentBanner({
             </button>
           )}
           <button
-            className="rounded-[14px] p-1 text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
+            className="rounded-xl p-1 text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={() => set_dismissed(true)}
           >
@@ -293,7 +293,7 @@ export function MobileExternalContentBanner({
             <TrackingProtectionDetails summary={tracking_summary} />
             <div className="mx-4 my-1 border-t border-[var(--border-primary)]" />
             <button
-              className="flex w-full items-center justify-center rounded-[16px] px-4 py-3 text-[15px] font-medium text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center justify-center rounded-xl px-4 py-3 text-[15px] font-medium text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={() => set_trackers_open(false)}
             >

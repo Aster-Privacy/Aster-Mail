@@ -114,7 +114,7 @@ function use_session_summary(): SessionSummary | null {
 }
 
 const quiet_link =
-  "rounded-[4px] text-txt-muted hover:text-txt-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] transition-colors";
+  "rounded-sm text-txt-muted hover:text-txt-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] transition-colors";
 
 export function InboxListFooter({
   storage_used_bytes,

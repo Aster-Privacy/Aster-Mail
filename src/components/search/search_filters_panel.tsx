@@ -414,7 +414,7 @@ export function SaveSearchDialog({
     >
       <motion.div
         animate={{ scale: 1, opacity: 1 }}
-        className="rounded-[var(--aster-radius-floating,16px)] p-5 w-full max-w-sm mx-4 bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+        className="rounded-[var(--aster-radius-floating)] p-5 w-full max-w-sm mx-4 bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
         exit={{ scale: 0.95, opacity: 0 }}
         initial={reduce_motion ? false : { scale: 0.95, opacity: 0 }}
         onClick={(e) => e.stopPropagation()}
@@ -462,13 +462,13 @@ export function SaveSearchDialog({
         )}
         <div className="flex justify-end gap-2 pt-3">
           <button
-            className="search_pill px-4 py-2 text-sm rounded-[14px]"
+            className="search_pill px-4 py-2 text-sm rounded-xl"
             onClick={on_close}
           >
             {t("common.cancel")}
           </button>
           <button
-            className="px-4 py-2 text-sm rounded-[14px] font-medium transition-all hover:opacity-90 bg-brand text-[var(--accent-fg,#ffffff)]"
+            className="px-4 py-2 text-sm rounded-xl font-medium transition-all hover:opacity-90 bg-brand text-[var(--accent-fg,#ffffff)]"
             onClick={handle_save}
           >
             {t("common.save")}

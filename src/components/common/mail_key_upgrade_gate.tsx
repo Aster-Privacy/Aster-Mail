@@ -91,7 +91,7 @@ export function MailKeyUpgradeDialog({
         aria-describedby="mail-key-upgrade-body"
         aria-labelledby="mail-key-upgrade-title"
         aria-modal="true"
-        className="relative w-full max-w-[420px] overflow-hidden rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] px-6 pt-6 pb-5 shadow-[var(--aster-floating-shadow)] outline-none"
+        className="relative w-full max-w-[420px] overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] px-6 pt-6 pb-5 shadow-[var(--aster-floating-shadow)] outline-none"
         role="alertdialog"
         tabIndex={-1}
       >

@@ -2393,6 +2393,10 @@ export const ko = {
     purge_confirm_message_one:
       "{{email}}에서 가져온 메일 {{count}}개를 영구 삭제합니다. 이 작업은 되돌릴 수 없습니다.",
     remove_account_tooltip: "계정 제거",
+    show_reply_buttons: "답장 버튼 표시",
+    show_reply_buttons_description: "각 메시지 아래에 답장 및 전달 버튼을 표시합니다. 메시지 메뉴나 키보드 단축키로도 답장할 수 있습니다.",
+    show_inbox_footer: "메일 목록 바닥글 표시",
+    show_inbox_footer_description: "메일 목록 아래에 저장 공간 사용량, 법적 링크, 최근 기기 활동을 표시합니다.",
     show_side_panel: "사이드 패널 표시",
     sign_out_everywhere_success_one:
       "다른 세션 {{count}}개에서 로그아웃했습니다",
@@ -12614,6 +12618,8 @@ export const ko = {
     force_dark_mode_emails: "이메일에 다크 모드 강제 적용, 어두운 이메일, 이메일 색상 반전, 이메일 다크 모드",
     sidebar_width: "사이드바 너비, 사이드바 크기, 패널 너비",
     minimize_sidebar: "사이드바 최소화, 사이드바 접기, 사이드바 숨기기",
+    show_reply_buttons: "답장 버튼, 전달 버튼, 답장 숨기기, 깔끔하게",
+    show_inbox_footer: "바닥글, 저장 공간 막대, 바닥글 숨기기, 하단 막대",
     show_side_panel: "측면 패널 표시, 연락처 패널, 측면 패널, 측면 패널 끄기",
     sidebar_layout: "사이드바 레이아웃, 사이드바 순서 변경, 폴더 숨기기, 라벨 숨기기, 별칭 숨기기, 왼쪽 패널",
     default_reply: "기본 답장, 전체 답장, 발신자에게 답장",

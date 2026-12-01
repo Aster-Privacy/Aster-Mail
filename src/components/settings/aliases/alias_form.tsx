@@ -574,7 +574,7 @@ export function CreateAliasModal({
                                 {d}
                                 {!premium_domains_allowed && (
                                   <span
-                                    className="inline-flex shrink-0 items-center gap-1 rounded-[14px] border px-2 py-0.5 text-[12px] font-medium text-txt-secondary"
+                                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-0.5 text-[12px] font-medium text-txt-secondary"
                                     style={{
                                       borderColor:
                                         "color-mix(in srgb, var(--text-primary) 14%, transparent)",
@@ -676,7 +676,7 @@ export function CreateAliasModal({
                       {t("settings.create_alias_display_name_placeholder")}
                     </span>
                     <button
-                      className="inline-flex shrink-0 items-center gap-1 rounded-[14px] border px-2 py-0.5 text-[12px] font-medium text-txt-secondary transition-opacity hover:opacity-80"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-0.5 text-[12px] font-medium text-txt-secondary transition-opacity hover:opacity-80"
                       style={{
                         borderColor:
                           "color-mix(in srgb, var(--text-primary) 14%, transparent)",

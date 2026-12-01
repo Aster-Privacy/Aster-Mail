@@ -48,10 +48,7 @@ import { EmailProfileTrigger } from "@/components/email/email_profile_trigger";
 import { use_should_reduce_motion } from "@/provider";
 import { use_external_link } from "@/contexts/external_link_context";
 import { build_contact_social_url } from "@/utils/contact_links";
-import {
-  extra_social_networks,
-  social_href,
-} from "@/utils/contact_socials";
+import { extra_social_networks, social_href } from "@/utils/contact_socials";
 import {
   SOCIAL_TYPE_OPTIONS,
   entry_type_text,
@@ -361,88 +358,88 @@ export function ModalContactDetail({
                 selected_contact.social_links.linkedin ||
                 selected_contact.social_links.twitter ||
                 selected_contact.social_links.github))) && (
-              <div className="flex items-center gap-3 p-3.5 rounded-xl bg-surf-secondary">
-                <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 bg-surf-primary">
-                  <GlobeAltIcon className="w-4 h-4 text-txt-muted" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-medium uppercase tracking-wider mb-1 text-txt-muted">
-                    {t("common.social_links")}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {(
-                      [
-                        ["website", "common.website"],
-                        ["linkedin", "common.linkedin"],
-                        ["twitter", "common.twitter_x"],
-                        ["github", "common.github"],
-                      ] as const
-                    ).map(([kind, label_key]) => {
-                      const value = selected_contact.social_links?.[kind];
+            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-surf-secondary">
+              <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 bg-surf-primary">
+                <GlobeAltIcon className="w-4 h-4 text-txt-muted" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-medium uppercase tracking-wider mb-1 text-txt-muted">
+                  {t("common.social_links")}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      ["website", "common.website"],
+                      ["linkedin", "common.linkedin"],
+                      ["twitter", "common.twitter_x"],
+                      ["github", "common.github"],
+                    ] as const
+                  ).map(([kind, label_key]) => {
+                    const value = selected_contact.social_links?.[kind];
 
-                      if (!value) return null;
-                      const url = build_contact_social_url(kind, value);
+                    if (!value) return null;
+                    const url = build_contact_social_url(kind, value);
 
-                      if (!url) {
-                        return (
-                          <span
-                            key={kind}
-                            className="text-[13px] px-2.5 py-1 rounded-[12px] bg-surf-primary text-txt-secondary"
-                          >
-                            {t(label_key)}
-                          </span>
-                        );
-                      }
-
+                    if (!url) {
                       return (
-                        <button
+                        <span
                           key={kind}
-                          className="text-[13px] px-2.5 py-1 rounded-[var(--aster-radius-control)] transition-colors bg-surf-primary text-[var(--accent-color,#3b82f6)] hover:bg-surf-tertiary"
-                          title={url}
-                          type="button"
-                          onClick={() => handle_external_link(url)}
+                          className="text-[13px] px-2.5 py-1 rounded-lg bg-surf-primary text-txt-secondary"
                         >
                           {t(label_key)}
-                        </button>
+                        </span>
                       );
-                    })}
-                    {extra_socials.map((entry, index) => {
-                      const label = entry_type_text(
-                        t,
-                        entry,
-                        SOCIAL_TYPE_OPTIONS,
-                      );
-                      const url = social_href(entry);
+                    }
 
-                      if (!url) {
-                        return (
-                          <span
-                            key={`extra_social_${index}`}
-                            className="text-[13px] px-2.5 py-1 rounded-[12px] bg-surf-primary text-txt-secondary break-all"
-                            dir="auto"
-                          >
-                            {`${label}: ${entry.value}`}
-                          </span>
-                        );
-                      }
+                    return (
+                      <button
+                        key={kind}
+                        className="text-[13px] px-2.5 py-1 rounded-[var(--aster-radius-control)] transition-colors bg-surf-primary text-[var(--accent-color,#3b82f6)] hover:bg-surf-tertiary"
+                        title={url}
+                        type="button"
+                        onClick={() => handle_external_link(url)}
+                      >
+                        {t(label_key)}
+                      </button>
+                    );
+                  })}
+                  {extra_socials.map((entry, index) => {
+                    const label = entry_type_text(
+                      t,
+                      entry,
+                      SOCIAL_TYPE_OPTIONS,
+                    );
+                    const url = social_href(entry);
 
+                    if (!url) {
                       return (
-                        <button
+                        <span
                           key={`extra_social_${index}`}
-                          className="text-[13px] px-2.5 py-1 rounded-[var(--aster-radius-control)] transition-colors bg-surf-primary text-[var(--accent-color,#3b82f6)] hover:bg-surf-tertiary"
+                          className="text-[13px] px-2.5 py-1 rounded-lg bg-surf-primary text-txt-secondary break-all"
                           dir="auto"
-                          title={url}
-                          type="button"
-                          onClick={() => handle_external_link(url)}
                         >
-                          {label}
-                        </button>
+                          {`${label}: ${entry.value}`}
+                        </span>
                       );
-                    })}
-                  </div>
+                    }
+
+                    return (
+                      <button
+                        key={`extra_social_${index}`}
+                        className="text-[13px] px-2.5 py-1 rounded-[var(--aster-radius-control)] transition-colors bg-surf-primary text-[var(--accent-color,#3b82f6)] hover:bg-surf-tertiary"
+                        dir="auto"
+                        title={url}
+                        type="button"
+                        onClick={() => handle_external_link(url)}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-            )}
+            </div>
+          )}
 
           {selected_contact.notes && (
             <div className="flex gap-3 p-3.5 rounded-xl bg-surf-secondary">

@@ -941,7 +941,7 @@ export default function SignInPage() {
                     return (
                       <button
                         key={acc.id}
-                        className="account_menu_row group relative w-full h-[60px] flex-shrink-0 px-3.5 flex items-center gap-3.5 rounded-[16px]"
+                        className="account_menu_row group relative w-full h-[60px] flex-shrink-0 px-3.5 flex items-center gap-3.5 rounded-xl"
                         disabled={hub_signing_in_id !== null || is_loading}
                         type="button"
                         onClick={() => handle_hub_account(acc)}
@@ -1061,7 +1061,7 @@ export default function SignInPage() {
                       <DropdownMenuTrigger asChild>
                         <button
                           aria-label={t("auth.switch_domain")}
-                          className="notranslate absolute end-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-[var(--aster-radius-item,8px)] px-1.5 py-1 text-sm text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
+                          className="notranslate absolute end-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-[var(--aster-radius-item)] px-1.5 py-1 text-sm text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
                           disabled={is_loading}
                           tabIndex={-1}
                           translate="no"

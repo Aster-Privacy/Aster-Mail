@@ -548,7 +548,7 @@ export function SecurityContent({
         >
           <div className="absolute inset-0 aster_scrim" />
           <div
-            className="relative w-full max-w-sm rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] p-6 shadow-[var(--aster-floating-shadow)]"
+            className="relative w-full max-w-sm rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] p-6 shadow-[var(--aster-floating-shadow)]"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="mb-2 text-base font-semibold text-txt-primary">

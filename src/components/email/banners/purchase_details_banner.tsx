@@ -454,7 +454,7 @@ export function PurchaseDetailsBanner({
               size="sm"
               type="button"
             >
-              <InformationCircleIcon strokeWidth={1.75} />
+              <InformationCircleIcon strokeWidth={1.5} />
             </IslandIconButton>
           </PopoverTrigger>
           <PopoverContent
@@ -488,7 +488,7 @@ export function PurchaseDetailsBanner({
             {is_confirmed ? (
               <HandThumbUpIconSolid />
             ) : (
-              <HandThumbUpIcon strokeWidth={1.75} />
+              <HandThumbUpIcon strokeWidth={1.5} />
             )}
           </IslandIconButton>
         </Tooltip>
@@ -507,7 +507,7 @@ export function PurchaseDetailsBanner({
             {is_corrected ? (
               <HandThumbDownIconSolid />
             ) : (
-              <HandThumbDownIcon strokeWidth={1.75} />
+              <HandThumbDownIcon strokeWidth={1.5} />
             )}
           </IslandIconButton>
         </Tooltip>
@@ -523,7 +523,7 @@ export function PurchaseDetailsBanner({
         <ReceiptPercentIcon
           aria-hidden="true"
           className="w-5 h-5 text-txt-secondary"
-          strokeWidth={1.75}
+          strokeWidth={1.5}
         />
       }
       on_toggle={toggle_collapsed}

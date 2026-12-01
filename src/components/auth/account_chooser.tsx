@@ -54,7 +54,7 @@ export function AccountChooser(): JSX.Element {
             ? t("auth.account_chooser_body")
             : t("auth.account_chooser_empty")}
         </p>
-        <div className="mt-6 overflow-hidden rounded-[16px] border border-[var(--border-primary)] bg-[var(--bg-secondary)]">
+        <div className="mt-6 overflow-hidden rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)]">
           {accounts.map((account, index) => {
             const name =
               account.user.display_name ||

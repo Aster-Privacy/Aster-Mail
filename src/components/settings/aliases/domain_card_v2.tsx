@@ -280,7 +280,7 @@ export function DomainCardV2({
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
               {is_shared && (
                 <span
-                  className="inline-flex shrink-0 items-center gap-1 rounded-[14px] border px-2 py-0.5 text-[12px] font-medium text-txt-secondary"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-0.5 text-[12px] font-medium text-txt-secondary"
                   style={{
                     borderColor:
                       "color-mix(in srgb, var(--text-primary) 14%, transparent)",

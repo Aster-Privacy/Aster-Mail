@@ -70,7 +70,7 @@ export function FilterDropdown({
       <Tooltip tip={t("mail.filter")}>
         <DropdownMenuTrigger asChild>
           <Button
-            className="hidden md:flex h-9 w-9 rounded-[10px]"
+            className="hidden md:flex h-9 w-9 rounded-xl"
             data-active={
               active_filter !== "all" ||
               (alias_direction !== undefined && alias_direction !== "all")

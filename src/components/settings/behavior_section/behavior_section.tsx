@@ -1107,6 +1107,19 @@ export function BehaviorSection() {
           title={t("settings.show_side_panel")}
         />
 
+        <ToggleSetting
+          description={t("settings.show_inbox_footer_description")}
+          enabled={preferences.show_inbox_footer !== false}
+          on_toggle={() =>
+            update_preference(
+              "show_inbox_footer",
+              preferences.show_inbox_footer === false,
+              true,
+            )
+          }
+          title={t("settings.show_inbox_footer")}
+        />
+
         <SidebarLayoutSetting />
       </IslandSection>
 
@@ -1163,6 +1176,19 @@ export function BehaviorSection() {
             );
           }}
           title={t("settings.auto_save_recipients_to_contacts")}
+        />
+
+        <ToggleSetting
+          description={t("settings.show_reply_buttons_description")}
+          enabled={preferences.show_reply_buttons !== false}
+          on_toggle={() =>
+            update_preference(
+              "show_reply_buttons",
+              preferences.show_reply_buttons === false,
+              true,
+            )
+          }
+          title={t("settings.show_reply_buttons")}
         />
 
         <ToggleSetting
