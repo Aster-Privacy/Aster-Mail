@@ -45,6 +45,7 @@ import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_c
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
 import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
+import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 import { ThreadMessagesList } from "@/components/email/thread_message_block";
 import { ThreadDraftBadge } from "@/components/email/thread_draft_badge";
 import { PriorityBadge } from "@/components/email/priority_badge";
@@ -245,6 +246,17 @@ export function EmailDetailBody({
             className="mb-4 sm:mb-6"
             send_error={mail_item?.send_error}
             send_status={mail_item?.send_status}
+          />
+
+          <VerificationCodeCard
+            body_html={email.html_content}
+            body_text={email.body}
+            className="mb-4 sm:mb-6"
+            code={extraction?.verification_code}
+            email_id={email.id}
+            is_spam={!!mail_item?.is_spam}
+            sender_email={email.sender_email}
+            sender_name={email.sender}
           />
 
           {email.unsubscribe_info?.has_unsubscribe &&

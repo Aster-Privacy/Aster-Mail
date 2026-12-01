@@ -8829,6 +8829,8 @@ export const zh_CN = {
     unsubscribe: "取消订阅",
     copy_code: "复制验证码",
     copy_code_value: "复制验证码 {{code}}",
+    code_card_title: "您的验证码",
+    code_card_caption: "Aster 在您的设备上找到了此验证码。",
     copy_subject: "复制主题",
     code_copied: "验证码已复制",
     subject_copied: "主题已复制",

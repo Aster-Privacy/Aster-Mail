@@ -9927,6 +9927,8 @@ export const es = {
     unsubscribe: "Cancelar suscripción",
     copy_code: "Copiar código",
     copy_code_value: "Copiar código {{code}}",
+    code_card_title: "Tu código",
+    code_card_caption: "Aster encontró este código en tu dispositivo.",
     copy_subject: "Copiar asunto",
     code_copied: "Código copiado",
     subject_copied: "Asunto copiado",

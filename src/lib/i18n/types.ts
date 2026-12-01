@@ -9129,6 +9129,8 @@ export interface MailTranslations {
   unsubscribe: string;
   copy_code: string;
   copy_code_value: string;
+  code_card_title: string;
+  code_card_caption: string;
   copy_subject: string;
   code_copied: string;
   subject_copied: string;

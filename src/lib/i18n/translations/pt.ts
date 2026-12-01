@@ -10012,6 +10012,8 @@ export const pt = {
     unsubscribe: "Cancelar subscrição",
     copy_code: "Copiar código",
     copy_code_value: "Copiar código {{code}}",
+    code_card_title: "O seu código",
+    code_card_caption: "O Aster encontrou este código no seu dispositivo.",
     copy_subject: "Copiar assunto",
     code_copied: "Código copiado",
     subject_copied: "Assunto copiado",

@@ -60,7 +60,7 @@ import { ReadToggleIcon } from "@/components/email/read_state_icons";
 import { use_i18n } from "@/lib/i18n/context";
 import { custom_forward_via_domain } from "@/utils/forwarding_alias";
 import { strip_preview_filler } from "@/utils/preview_text";
-import { detect_verification_code } from "@/utils/verification_code";
+import { detect_verification_code_for_display } from "@/utils/verification_code";
 import {
   RATCHET_UNDECRYPTABLE_SENTINEL,
   PGP_UNDECRYPTABLE_SENTINEL,
@@ -257,7 +257,7 @@ export const InboxEmailListItem = memo(
       const verification_code = useMemo(
         () =>
           can_copy_code
-            ? detect_verification_code(
+            ? detect_verification_code_for_display(
                 email.subject,
                 has_readable_preview ? email.preview : null,
                 email.sender_email,

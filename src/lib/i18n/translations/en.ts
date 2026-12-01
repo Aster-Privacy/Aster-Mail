@@ -9711,6 +9711,8 @@ export const en: Translations = {
     unsubscribe: "Unsubscribe",
     copy_code: "Copy code",
     copy_code_value: "Copy code {{code}}",
+    code_card_title: "Your code",
+    code_card_caption: "Aster found this code on your device.",
     copy_subject: "Copy subject",
     code_copied: "Code copied",
     subject_copied: "Subject copied",

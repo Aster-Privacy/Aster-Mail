@@ -9905,6 +9905,8 @@ export const nl = {
     unsubscribe: "Uitschrijven",
     copy_code: "Code kopiëren",
     copy_code_value: "Code {{code}} kopiëren",
+    code_card_title: "Je code",
+    code_card_caption: "Aster heeft deze code op je apparaat gevonden.",
     copy_subject: "Onderwerp kopiëren",
     code_copied: "Code gekopieerd",
     subject_copied: "Onderwerp gekopieerd",

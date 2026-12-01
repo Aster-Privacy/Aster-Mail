@@ -10025,6 +10025,8 @@ export const de = {
     unsubscribe: "Abmelden",
     copy_code: "Code kopieren",
     copy_code_value: "Code {{code}} kopieren",
+    code_card_title: "Ihr Code",
+    code_card_caption: "Aster hat diesen Code auf Ihrem Gerät gefunden.",
     copy_subject: "Betreff kopieren",
     code_copied: "Code kopiert",
     subject_copied: "Betreff kopiert",

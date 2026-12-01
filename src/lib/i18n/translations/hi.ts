@@ -9771,6 +9771,8 @@ export const hi = {
     unsubscribe: "सदस्यता छोड़ें",
     copy_code: "कोड कॉपी करें",
     copy_code_value: "कोड {{code}} कॉपी करें",
+    code_card_title: "आपका कोड",
+    code_card_caption: "Aster ने यह कोड आपके डिवाइस पर ढूंढा।",
     copy_subject: "विषय कॉपी करें",
     code_copied: "कोड कॉपी हो गया",
     subject_copied: "विषय कॉपी हो गया",
