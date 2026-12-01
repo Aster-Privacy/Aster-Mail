@@ -46,6 +46,7 @@ import { RailUnreadDot } from "@/components/common/rail_unread_dot";
 import { AliasNavIcon } from "@/components/common/alias_nav_icon";
 import { AliasContextMenu } from "@/components/layout/sidebar/alias_context_menu";
 import { is_sidebar_orderable } from "@/hooks/sidebar_alias_order";
+import { get_rail_section_action } from "@/components/layout/sidebar/rail_section_action";
 
 interface SidebarAliasesProps {
   is_collapsed: boolean;
@@ -69,6 +70,7 @@ interface SidebarAliasesProps {
   can_move_alias?: (alias_id: string, direction: "up" | "down") => boolean;
   on_move_alias?: (alias_id: string, direction: "up" | "down") => void;
   on_hide_alias?: (alias_id: string) => void;
+  on_reveal_section?: () => void;
 }
 
 export const SidebarAliases = memo(function SidebarAliases({
@@ -93,6 +95,7 @@ export const SidebarAliases = memo(function SidebarAliases({
   can_move_alias,
   on_move_alias,
   on_hide_alias,
+  on_reveal_section,
 }: SidebarAliasesProps) {
   const { t } = use_i18n();
   const skeleton_visible = use_delayed_flag(is_loading);
@@ -107,6 +110,27 @@ export const SidebarAliases = memo(function SidebarAliases({
     ? aliases
     : aliases.slice(0, max_visible);
   const hidden_count = aliases.length - max_visible;
+
+  const open_alias = (alias: DecryptedEmailAlias) =>
+    handle_nav_click(() => {
+      set_selected_item(`alias-${alias.full_address}`);
+      navigate(`/alias/${encodeURIComponent(alias.full_address)}`);
+    });
+
+  const rail_action = get_rail_section_action(aliases.length, is_loading);
+  const handle_rail_click = () => {
+    if (rail_action === "create") {
+      on_create_alias();
+
+      return;
+    }
+    if (rail_action === "open" && aliases[0]) {
+      open_alias(aliases[0]);
+
+      return;
+    }
+    on_reveal_section?.();
+  };
 
   return (
     <>
@@ -127,8 +151,12 @@ export const SidebarAliases = memo(function SidebarAliases({
         <SidebarRailSectionButton
           icon={AtSymbolIcon}
           icon_style={{ color: "var(--accent-color)" }}
-          label={t("common.aliases")}
-          on_click={() => on_settings_click("aliases")}
+          label={
+            rail_action === "create"
+              ? t("settings.create_alias")
+              : t("common.aliases")
+          }
+          on_click={handle_rail_click}
         />
       )}
 
@@ -186,14 +214,7 @@ export const SidebarAliases = memo(function SidebarAliases({
                   }
                   is_collapsed={is_collapsed}
                   label={alias.full_address}
-                  on_click={() =>
-                    handle_nav_click(() => {
-                      set_selected_item(alias_item_id);
-                      navigate(
-                        `/alias/${encodeURIComponent(alias.full_address)}`,
-                      );
-                    })
-                  }
+                  on_click={() => open_alias(alias)}
                   selected={selected}
                   trailing={
                     <CountBadge count={unread_count} is_active={selected} />

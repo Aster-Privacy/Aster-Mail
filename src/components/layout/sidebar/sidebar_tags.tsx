@@ -73,6 +73,7 @@ import {
   subscribe_expanded_tags,
 } from "@/services/expanded_tags_store";
 import { new_tab_handlers } from "@/components/layout/sidebar/new_tab_target";
+import { get_rail_section_action } from "@/components/layout/sidebar/rail_section_action";
 
 export type TagModalAction =
   "rename" | "recolor" | "reicon" | "move" | "delete";
@@ -112,6 +113,7 @@ interface SidebarTagsProps {
   on_retry?: () => void;
   reorder_tags?: (entries: TagOrderEntry[]) => Promise<boolean>;
   sort_tags_a_z?: () => Promise<boolean>;
+  on_reveal_section?: () => void;
 }
 
 export const SidebarTags = memo(function SidebarTags({
@@ -136,6 +138,7 @@ export const SidebarTags = memo(function SidebarTags({
   on_retry,
   reorder_tags,
   sort_tags_a_z,
+  on_reveal_section,
 }: SidebarTagsProps) {
   const { t } = use_i18n();
   const skeleton_visible = use_delayed_flag(is_loading);
@@ -224,6 +227,27 @@ export const SidebarTags = memo(function SidebarTags({
   const hide_empty_section =
     all_tags.length === 0 && !is_loading && !show_failure;
 
+  const open_tag = (tag: DecryptedTag) =>
+    handle_nav_click(() => {
+      set_selected_item(`tag-${tag.tag_token}`);
+      navigate(`/tag/${encodeURIComponent(tag.tag_token)}`);
+    });
+
+  const rail_action = get_rail_section_action(all_tags.length, is_loading);
+  const handle_rail_click = () => {
+    if (rail_action === "create") {
+      set_is_create_tag_open(true);
+
+      return;
+    }
+    if (rail_action === "open" && all_tags[0]) {
+      open_tag(all_tags[0]);
+
+      return;
+    }
+    on_reveal_section?.();
+  };
+
   return (
     <>
       {!hide_empty_section && (
@@ -244,8 +268,12 @@ export const SidebarTags = memo(function SidebarTags({
       {is_collapsed && !hide_empty_section && (
         <SidebarRailSectionButton
           icon={TagIcon}
-          label={t("common.create_label")}
-          on_click={() => set_is_create_tag_open(true)}
+          label={
+            rail_action === "create"
+              ? t("common.create_label")
+              : t("common.labels")
+          }
+          on_click={handle_rail_click}
         />
       )}
 
@@ -375,12 +403,7 @@ export const SidebarTags = memo(function SidebarTags({
                     }
                     is_collapsed={is_collapsed}
                     label={tag.name}
-                    on_click={() =>
-                      handle_nav_click(() => {
-                        set_selected_item(tag_item_id);
-                        navigate(`/tag/${encodeURIComponent(tag.tag_token)}`);
-                      })
-                    }
+                    on_click={() => open_tag(tag)}
                     on_drag_enter={(e) => {
                       if (!is_email_drag(e.dataTransfer)) return;
                       set_drag_over_token(tag.tag_token);
