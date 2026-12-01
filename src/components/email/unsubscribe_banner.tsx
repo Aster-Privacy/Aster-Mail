@@ -31,6 +31,11 @@ import {
 } from "@/utils/unsubscribe_detector";
 import { use_unsubscribed_senders } from "@/hooks/use_unsubscribed_senders";
 import { use_unsubscribe_action } from "@/hooks/use_unsubscribe_action";
+import { use_preferences } from "@/contexts/preferences_context";
+import {
+  add_kept_sender,
+  is_sender_kept,
+} from "@/utils/kept_unsubscribe_senders";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { safe_sender_name } from "@/lib/sender_trust_store";
@@ -54,6 +59,7 @@ export function UnsubscribeBanner({
   const sender_name = safe_sender_name(claimed_name, sender_email);
   const reduce_motion = use_should_reduce_motion();
   const { is_unsubscribed } = use_unsubscribed_senders();
+  const { preferences, update_preference } = use_preferences();
   const [is_dismissed, set_is_dismissed] = useState(false);
   const { unsubscribe: handle_unsubscribe, is_pending } =
     use_unsubscribe_action({
@@ -68,6 +74,7 @@ export function UnsubscribeBanner({
     !unsubscribe_info.has_unsubscribe ||
     is_dismissed ||
     is_pending ||
+    is_sender_kept(preferences.kept_unsubscribe_senders, sender_email) ||
     is_unsubscribed(sender_email)
   ) {
     return null;
@@ -115,7 +122,14 @@ export function UnsubscribeBanner({
             <button
               className="p-1.5 rounded-xl transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
               type="button"
-              onClick={() => set_is_dismissed(true)}
+              onClick={() => {
+                update_preference(
+                  "kept_unsubscribe_senders",
+                  add_kept_sender(preferences.kept_unsubscribe_senders, sender_email),
+                  true,
+                );
+                set_is_dismissed(true);
+              }}
             >
               <XMarkIcon className="w-4 h-4" />
             </button>

@@ -532,3 +532,25 @@ describe("build_merged_preferences subject hiding default", () => {
     expect(merged.obscure_subject_when_encrypted).toBe(true);
   });
 });
+
+describe("kept_unsubscribe_senders", () => {
+  it("defaults to an empty list", () => {
+    expect(DEFAULT_PREFERENCES.kept_unsubscribe_senders).toEqual([]);
+  });
+
+  it("keeps a list saved by another client and repairs a malformed one", () => {
+    const good = build_merged_preferences(
+      { ...DEFAULT_PREFERENCES, kept_unsubscribe_senders: ["A@b.org", "a@b.org"] },
+      DEFAULT_PREFERENCES,
+    );
+
+    expect(good.kept_unsubscribe_senders).toEqual(["a@b.org"]);
+
+    const bad = build_merged_preferences(
+      { ...DEFAULT_PREFERENCES, kept_unsubscribe_senders: "oops" },
+      DEFAULT_PREFERENCES,
+    );
+
+    expect(bad.kept_unsubscribe_senders).toEqual([]);
+  });
+});
