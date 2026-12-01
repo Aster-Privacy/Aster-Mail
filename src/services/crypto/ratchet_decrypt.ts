@@ -375,16 +375,17 @@ function valid_opened_at(opened_at: number | undefined): number | null {
 
 const SENT_AT_CLOCK_SKEW_MS = 10 * 60 * 1000;
 
-export function opening_reference_time(
-  sent_at: number | undefined,
-  first_opened_at: number | undefined,
-  now: number = Date.now(),
+export function plausible_server_sent_at(
+  server_sent_at: number | undefined,
+  first_opened_at: number,
 ): number | undefined {
-  const sent = valid_opened_at(sent_at);
+  const sent = valid_opened_at(server_sent_at);
 
-  if (sent !== null && sent <= now + SENT_AT_CLOCK_SKEW_MS) return sent;
+  if (sent === null || sent > first_opened_at + SENT_AT_CLOCK_SKEW_MS) {
+    return undefined;
+  }
 
-  return first_opened_at;
+  return sent;
 }
 
 export function opening_sets_floor(
@@ -399,6 +400,7 @@ async function judge_opening(
   sender_email: string,
   account_unbound: boolean,
   opened_at: number | undefined,
+  server_sent_at: number | undefined,
 ): Promise<OpeningStanding> {
   if (!account_unbound) return "clean";
   if (is_own_sender_address(sender_email, account_email)) return "clean";
@@ -420,8 +422,13 @@ async function judge_opening(
   const first_opened = valid_opened_at(opened_at);
 
   if (first_opened === null) return "unknown";
+  if (first_opened <= bound_at) return "clean";
 
-  return first_opened > bound_at ? "downgraded" : "clean";
+  const sent = plausible_server_sent_at(server_sent_at, first_opened);
+
+  if (sent !== undefined && sent < bound_at) return "unknown";
+
+  return "downgraded";
 }
 
 function is_own_sender_address(
@@ -592,7 +599,8 @@ async function settle_cached_plaintext(
         account_email,
         sender_email,
         opening?.account_unbound === true,
-        opening_reference_time(sent_at, opening?.sent_at),
+        opening?.sent_at,
+        opening?.server_sent_at,
       );
   const standing: OpeningStanding = judged;
 
@@ -846,14 +854,14 @@ async function attempt_ratchet_decrypt(
 
       const unauthenticated = is_unauthenticated_plaintext(plaintext);
       const from_escrow = lane_plaintext && !unauthenticated;
-      const first_opened_at = Date.now();
-      const opened_at =
-        opening_reference_time(sent_at, first_opened_at) ?? first_opened_at;
+      const opened_at = Date.now();
+      const server_sent_at = plausible_server_sent_at(sent_at, opened_at);
       const standing = await judge_opening(
         account_email,
         sender_email,
         decrypted.account_unbound,
         opened_at,
+        server_sent_at,
       );
       const downgraded = standing === "downgraded";
       const unconfirmed_sender =
@@ -868,6 +876,7 @@ async function attempt_ratchet_decrypt(
         downgraded,
         account_unbound: decrypted.account_unbound,
         sent_at: opened_at,
+        server_sent_at,
       };
 
       if (downgraded) {
@@ -951,6 +960,7 @@ async function attempt_ratchet_decrypt(
               downgraded,
             ),
             sent_at: opened_at,
+            server_sent_at,
           },
         ).catch((caught) =>
           ignore_error(
@@ -980,6 +990,7 @@ async function attempt_ratchet_decrypt(
               sender_email,
               escrowed.account_unbound,
               escrowed.sent_at,
+              escrowed.server_sent_at,
             );
 
         if (escrowed_standing !== "clean") {

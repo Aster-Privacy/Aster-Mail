@@ -58,6 +58,7 @@ const h = vi.hoisted(() => ({
       downgraded: boolean;
       account_unbound: boolean;
       sent_at?: number;
+      server_sent_at?: number;
     }
   >(),
 }));
@@ -150,6 +151,7 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", async () => {
           downgraded?: boolean;
           account_unbound?: boolean;
           sent_at?: number;
+          server_sent_at?: number;
         } = {},
       ) => {
         if (!h.cache_on) return;
@@ -164,7 +166,15 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", async () => {
           account_unbound:
             opening.account_unbound === true ||
             existing?.account_unbound === true,
-          sent_at: opening.sent_at ?? existing?.sent_at,
+          ...(existing?.sent_at !== undefined
+            ? {
+                sent_at: existing.sent_at,
+                server_sent_at: existing.server_sent_at,
+              }
+            : {
+                sent_at: opening.sent_at,
+                server_sent_at: opening.server_sent_at,
+              }),
         });
       },
     ),
@@ -176,6 +186,7 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", async () => {
             downgraded: entry.downgraded,
             account_unbound: entry.account_unbound,
             sent_at: entry.sent_at,
+            server_sent_at: entry.server_sent_at,
           }
         : null;
     }),
@@ -932,6 +943,51 @@ describe("decrypting an older start after an account bound opening", () => {
     );
 
     expect(is_downgraded_plaintext(plaintext, "floor-24")).toBe(true);
+  });
+
+  it("never judges a backdated server time on an opening after the floor clean", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+
+    await seed_floor(sender_vault, RECIPIENT, 5000);
+
+    const plaintext = await receive(envelope, receiver_vault, "floor-25", 2000);
+
+    expect(is_downgraded_plaintext(plaintext, "floor-25")).toBe(false);
+    expect(is_unconfirmed_sender_plaintext(plaintext, "floor-25")).toBe(true);
+    expect(get_message_sender_identity("floor-25")).toBe("unverified");
+  });
+
+  it("keeps a saved downgrade when a later render reports an earlier server time", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+
+    await seed_floor(sender_vault, RECIPIENT, 5000);
+
+    const first = await receive(envelope, receiver_vault, "floor-26", 6000);
+
+    expect(is_downgraded_plaintext(first, "floor-26")).toBe(true);
+
+    clear_ratchet_verification_status();
+
+    const again = await receive(envelope, receiver_vault, "floor-26", 2000);
+
+    expect(is_downgraded_plaintext(again, "floor-26")).toBe(true);
+    expect(get_message_sender_identity("floor-26")).toBe("unverified");
+  });
+
+  it("keeps a saved unknown verdict when a later render reports another server time", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+
+    await seed_floor(sender_vault, RECIPIENT, 5000);
+    await receive(envelope, receiver_vault, "floor-27", 2000);
+    clear_ratchet_verification_status();
+
+    const later = await receive(envelope, receiver_vault, "floor-27", 6000);
+
+    expect(is_downgraded_plaintext(later, "floor-27")).toBe(false);
+    expect(is_unconfirmed_sender_plaintext(later, "floor-27")).toBe(true);
   });
 
   it("keeps the earliest floor after our primary address changes", async () => {

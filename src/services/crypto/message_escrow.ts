@@ -288,6 +288,7 @@ interface BoundEscrowPayload {
   downgraded: boolean;
   account_unbound: boolean;
   sent_at?: number;
+  server_sent_at?: number;
 }
 
 export interface EscrowedPlaintext {
@@ -297,12 +298,14 @@ export interface EscrowedPlaintext {
   downgraded: boolean;
   account_unbound: boolean;
   sent_at?: number;
+  server_sent_at?: number;
 }
 
 export interface EscrowOpening {
   account_unbound?: boolean;
   account_bound?: boolean;
   sent_at?: number;
+  server_sent_at?: number;
 }
 
 function escrow_sent_at(value: unknown): number | undefined {
@@ -323,6 +326,8 @@ function encode_bound_payload(
   opening: EscrowOpening,
 ): Uint8Array {
   const sent_at = escrow_sent_at(opening.sent_at);
+  const server_sent_at =
+    sent_at !== undefined ? escrow_sent_at(opening.server_sent_at) : undefined;
   const header = JSON.stringify({
     s: normalize_sender(binding.sender),
     c: binding.conversation_id,
@@ -331,6 +336,7 @@ function encode_bound_payload(
     ...(opening.account_unbound === true ? { a: 1 } : {}),
     ...(opening.account_bound === true ? { b: 1 } : {}),
     ...(sent_at !== undefined ? { t: sent_at } : {}),
+    ...(server_sent_at !== undefined ? { r: server_sent_at } : {}),
   });
 
   return new TextEncoder().encode(`${header}\n${plaintext}`);
@@ -351,6 +357,7 @@ function decode_bound_payload(bytes: ArrayBuffer): BoundEscrowPayload | null {
       a?: unknown;
       b?: unknown;
       t?: unknown;
+      r?: unknown;
     };
 
     if (typeof header.s !== "string" || typeof header.c !== "string") {
@@ -365,6 +372,10 @@ function decode_bound_payload(bytes: ArrayBuffer): BoundEscrowPayload | null {
       downgraded: header.m === 1,
       account_unbound: header.a === 1 || header.b !== 1,
       sent_at: escrow_sent_at(header.t),
+      server_sent_at:
+        escrow_sent_at(header.t) !== undefined
+          ? escrow_sent_at(header.r)
+          : undefined,
     };
   } catch {
     return null;
@@ -584,6 +595,7 @@ async function adopt_bound_payload(
       downgraded: bound.downgraded,
       account_unbound: bound.account_unbound,
       sent_at: bound.sent_at,
+      server_sent_at: bound.server_sent_at,
     },
   );
 }
@@ -648,6 +660,7 @@ export async function fetch_from_escrow(
       downgraded: bound.downgraded,
       account_unbound: bound.account_unbound,
       sent_at: bound.sent_at,
+      server_sent_at: bound.server_sent_at,
     };
   }
 
@@ -712,6 +725,7 @@ export async function sync_escrow_to_cache(): Promise<void> {
         downgraded: payload.downgraded,
         account_unbound: payload.account_unbound,
         sent_at: payload.sent_at,
+        server_sent_at: payload.server_sent_at,
       },
     );
   }

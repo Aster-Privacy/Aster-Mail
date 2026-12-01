@@ -347,6 +347,25 @@ describe("escrow entries are bound to their message", () => {
     });
   });
 
+  it("carries the server send time seen at the first opening to the other devices", async () => {
+    await upload_to_escrow(KEY, "older body", ALICE, false, false, {
+      account_unbound: true,
+      sent_at: 6000,
+      server_sent_at: 2000,
+    });
+    serve_posted();
+
+    expect(await fetch_from_escrow(KEY, ALICE)).toEqual({
+      plaintext: "older body",
+      verified: true,
+      unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
+      sent_at: 6000,
+      server_sent_at: 2000,
+    });
+  });
+
   it("keeps an account bound opening clean on the other devices", async () => {
     await upload_to_escrow(KEY, "bound body", ALICE, false, false, {
       account_bound: true,
