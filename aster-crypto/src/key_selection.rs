@@ -167,7 +167,11 @@ fn binding_state(sub: &SignedPublicSubKey, binding: &Signature, now: DateTime<Ut
     }
 }
 
-fn subkey_state(spk: &SignedPublicKey, sub: &SignedPublicSubKey, now: DateTime<Utc>) -> SubkeyState {
+fn subkey_state(
+    spk: &SignedPublicKey,
+    sub: &SignedPublicSubKey,
+    now: DateTime<Utc>,
+) -> SubkeyState {
     if !subkey_algo_is_supported(sub) {
         return SubkeyState::Unusable;
     }
@@ -188,7 +192,10 @@ fn verified_self_certifications(spk: &SignedPublicKey) -> impl Iterator<Item = &
     })
 }
 
-fn self_signature_expires_at(spk: &SignedPublicKey, signature: &Signature) -> Option<DateTime<Utc>> {
+fn self_signature_expires_at(
+    spk: &SignedPublicKey,
+    signature: &Signature,
+) -> Option<DateTime<Utc>> {
     signature
         .key_expiration_time()
         .filter(|duration| !duration.is_zero())
@@ -285,6 +292,50 @@ pub(crate) fn select_encryption_subkey(
     select_encryption_subkey_at(spk, Utc::now())
 }
 
+fn newest_key_timestamp(spk: &SignedPublicKey) -> DateTime<Utc> {
+    let primary = *PublicKeyTrait::created_at(&spk.primary_key);
+    let subkeys = spk.public_subkeys.iter().flat_map(|sub| {
+        std::iter::once(*PublicKeyTrait::created_at(&sub.key))
+            .chain(sub.signatures.iter().filter_map(|s| s.created().copied()))
+    });
+    let certifications = verified_self_certifications(spk).filter_map(|s| s.created().copied());
+    subkeys
+        .chain(certifications)
+        .fold(primary, |newest, at| newest.max(at))
+}
+
+pub(crate) fn own_key_evaluation_time(spk: &SignedPublicKey, now: DateTime<Utc>) -> DateTime<Utc> {
+    now.max(newest_key_timestamp(spk))
+}
+
+pub(crate) fn select_own_encryption_subkey_at(
+    spk: &SignedPublicKey,
+    now: DateTime<Utc>,
+) -> Result<&SignedPublicSubKey, RecipientKeyProblem> {
+    match select_encryption_subkey_at(spk, now) {
+        Err(RecipientKeyProblem::NotYetValid) => {
+            select_encryption_subkey_at(spk, own_key_evaluation_time(spk, now))
+        }
+        other => other,
+    }
+}
+
+pub(crate) fn select_own_encryption_subkey(
+    spk: &SignedPublicKey,
+) -> Result<&SignedPublicSubKey, RecipientKeyProblem> {
+    select_own_encryption_subkey_at(spk, Utc::now())
+}
+
+pub(crate) fn primary_is_own_sole_encryption_key(spk: &SignedPublicKey) -> bool {
+    let now = Utc::now();
+    primary_is_sole_encryption_key_at(spk, now)
+        || primary_is_sole_encryption_key_at(spk, own_key_evaluation_time(spk, now))
+}
+
+pub(crate) fn has_own_encryption_key(spk: &SignedPublicKey) -> bool {
+    select_own_encryption_subkey(spk).is_ok() || primary_is_own_sole_encryption_key(spk)
+}
+
 fn claims_encryption_without_verification(sub: &SignedPublicSubKey) -> bool {
     if !PublicKeyTrait::is_encryption_key(&sub.key) {
         return false;
@@ -312,6 +363,34 @@ pub(crate) fn has_unsupported_encryption_subkey(spk: &SignedPublicKey) -> bool {
         })
 }
 
+fn primary_allows_encryption(spk: &SignedPublicKey) -> bool {
+    if !PublicKeyTrait::is_encryption_key(&spk.primary_key) {
+        return false;
+    }
+    let Some(certification) = newest_signature(verified_self_certifications(spk)) else {
+        return false;
+    };
+    if !has_key_flags(certification) {
+        return matches!(
+            PublicKeyTrait::algorithm(&spk.primary_key),
+            PublicKeyAlgorithm::RSAEncrypt | PublicKeyAlgorithm::Elgamal
+        );
+    }
+    let flags = certification.key_flags();
+    flags.encrypt_comms() || flags.encrypt_storage()
+}
+
+pub(crate) fn primary_is_sole_encryption_key_at(spk: &SignedPublicKey, now: DateTime<Utc>) -> bool {
+    primary_problem(spk, now).is_none()
+        && subkeys_in_state(spk, now, |s| s != SubkeyState::Unusable).is_empty()
+        && primary_allows_encryption(spk)
+}
+
+#[cfg(test)]
+pub(crate) fn primary_is_sole_encryption_key(spk: &SignedPublicKey) -> bool {
+    primary_is_sole_encryption_key_at(spk, Utc::now())
+}
+
 pub(crate) fn has_encryption_capable_subkey(spk: &SignedPublicKey) -> bool {
     !subkeys_in_state(spk, Utc::now(), |s| s != SubkeyState::Unusable).is_empty()
 }
@@ -322,9 +401,9 @@ pub(crate) fn has_valid_encryption_subkey(spk: &SignedPublicKey) -> bool {
 
 pub(crate) fn encryption_expires_at(spk: &SignedPublicKey) -> Option<DateTime<Utc>> {
     let now = Utc::now();
-    let sub = select_encryption_subkey_at(spk, now).ok().or_else(|| {
-        newest_subkey(subkeys_in_state(spk, now, |s| s != SubkeyState::Unusable))
-    })?;
+    let sub = select_encryption_subkey_at(spk, now)
+        .ok()
+        .or_else(|| newest_subkey(subkeys_in_state(spk, now, |s| s != SubkeyState::Unusable)))?;
     let subkey_expiry = encryption_binding(spk, sub).and_then(|b| binding_expires_at(sub, b));
     earliest(primary_expires_at(spk), subkey_expiry)
 }
@@ -370,6 +449,88 @@ mod tests {
             Some(RecipientKeyProblem::NotYetValid)
         );
         assert!(select_encryption_subkey_at(&owner, created - Duration::seconds(60)).is_ok());
+    }
+
+    fn future_owner(ahead: Duration) -> SignedPublicKey {
+        crate::external_key::test_support::build(
+            pgp::composed::KeyType::EdDSALegacy,
+            Some(pgp::composed::KeyType::ECDH(ECCCurve::Curve25519)),
+            None,
+            Some(Utc::now() + ahead),
+        )
+        .into()
+    }
+
+    #[test]
+    fn an_own_key_from_a_fast_device_clock_is_still_selected() {
+        let owner = future_owner(Duration::hours(9));
+        assert_eq!(
+            select_encryption_subkey(&owner).err(),
+            Some(RecipientKeyProblem::NotYetValid)
+        );
+        assert!(select_own_encryption_subkey(&owner).is_ok());
+        assert!(has_own_encryption_key(&owner));
+    }
+
+    #[test]
+    fn own_key_selection_still_refuses_a_revoked_or_unusable_key() {
+        let mut owner = future_owner(Duration::hours(2));
+        owner.public_subkeys = public("other").public_subkeys;
+        assert_eq!(
+            select_own_encryption_subkey(&owner).err(),
+            Some(RecipientKeyProblem::NoEncryptionSubkey)
+        );
+        assert!(!has_own_encryption_key(&owner));
+    }
+
+    #[test]
+    fn own_key_selection_matches_recipient_selection_for_a_current_key() {
+        let owner = public("owner");
+        assert_eq!(
+            select_own_encryption_subkey(&owner)
+                .ok()
+                .map(|s| s.key.fingerprint()),
+            select_encryption_subkey(&owner)
+                .ok()
+                .map(|s| s.key.fingerprint())
+        );
+    }
+
+    fn primary_only(can_encrypt: bool) -> SignedPublicKey {
+        use pgp::composed::{KeyType, SecretKeyParamsBuilder};
+        use rand::rngs::OsRng;
+        SecretKeyParamsBuilder::default()
+            .key_type(KeyType::Rsa(2048))
+            .can_sign(true)
+            .can_encrypt(can_encrypt)
+            .primary_user_id("owner <owner@example.com>".into())
+            .build()
+            .unwrap()
+            .generate(OsRng)
+            .unwrap()
+            .sign(OsRng, String::new)
+            .unwrap()
+            .into()
+    }
+
+    #[test]
+    fn a_primary_key_flagged_for_encryption_is_the_sole_encryption_key() {
+        let owner = primary_only(true);
+        assert_eq!(
+            select_encryption_subkey(&owner).err(),
+            Some(RecipientKeyProblem::NoEncryptionSubkey)
+        );
+        assert!(primary_is_sole_encryption_key(&owner));
+    }
+
+    #[test]
+    fn a_primary_key_without_the_encryption_flag_is_never_used() {
+        assert!(!primary_is_sole_encryption_key(&primary_only(false)));
+    }
+
+    #[test]
+    fn a_key_with_an_encryption_subkey_never_uses_its_primary() {
+        assert!(!primary_is_sole_encryption_key(&public("owner")));
     }
 
     #[test]
