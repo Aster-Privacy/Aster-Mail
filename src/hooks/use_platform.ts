@@ -68,6 +68,12 @@ function get_device_type(width: number): DeviceType {
   return "phone";
 }
 
+function is_mobile_user_agent(): boolean {
+  if (typeof navigator === "undefined") return false;
+
+  return /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
+}
+
 function is_touch_device(): boolean {
   if (typeof window === "undefined") return false;
 
@@ -123,8 +129,12 @@ function create_platform_info(): PlatformInfo {
   const viewport_width = typeof window !== "undefined" ? window.innerWidth : 0;
   const viewport_height =
     typeof window !== "undefined" ? window.innerHeight : 0;
-  const device_type = get_device_type(viewport_width);
   const is_native = Capacitor.isNativePlatform();
+  const device_type = get_device_type(
+    is_native || !is_mobile_user_agent()
+      ? viewport_width
+      : Math.min(viewport_width, viewport_height),
+  );
 
   return {
     platform,
