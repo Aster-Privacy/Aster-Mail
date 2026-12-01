@@ -3695,6 +3695,14 @@ export const hi = {
     hide_dock_on_close: "विंडो बंद करने पर Dock से छिपाएँ",
     hide_dock_on_close_description:
       "विंडो बंद करने पर Aster Mail, Dock और ऐप स्विचर से हट जाता है और मेनू बार में चलता रहता है। इसे फिर से खोलने के लिए मेनू बार में इसके आइकन पर क्लिक करें।",
+    download_location: "डाउनलोड का स्थान",
+    download_location_description: "वह फ़ोल्डर चुनें जहाँ आपकी डाउनलोड की गई फ़ाइलें सहेजी जाती हैं।",
+    download_location_change: "बदलें",
+    download_location_reset: "रीसेट करें",
+    download_location_changed: "डाउनलोड अब आपके चुने गए फ़ोल्डर में सहेजे जाते हैं।",
+    download_location_reset_done: "डाउनलोड अब आपके Downloads फ़ोल्डर में सहेजे जाते हैं।",
+    download_location_unwritable: "आप इस फ़ोल्डर में डाउनलोड नहीं सहेज सकते। कोई दूसरा फ़ोल्डर चुनें।",
+    download_location_unavailable: "यह फ़ोल्डर उपलब्ध नहीं है, इसलिए इसके वापस आने तक डाउनलोड आपके Downloads फ़ोल्डर में सहेजे जाते हैं।",
     default_email_app: "डिफ़ॉल्ट ईमेल ऐप",
     default_email_app_description:
       "mailto: लिंक अपने डिफ़ॉल्ट ईमेल ऐप के बजाय Aster Mail में खोलें",
@@ -13009,6 +13017,7 @@ export const hi = {
     start_minimized: "छोटा करके शुरू करें, मिनिमाइज़, बैकग्राउंड, शुरू होने पर छिपा, ट्रे",
     close_to_tray: "विंडो बंद करने पर चालू रखें, सिस्टम ट्रे, ट्रे, बैकग्राउंड, चलता रहे",
     hide_dock_on_close: "Dock से छिपाएं, Dock, मेन्यू बार, ऐप स्विचर, ऐप छिपाएं",
+    download_location: "डाउनलोड, फ़ोल्डर, सहेजने का स्थान, सहेजें, डाउनलोड पथ, अटैचमेंट, download, folder",
     sidebar_mail_items: "मेल आइटम, साइडबार, मेलबॉक्स, फ़ोल्डर, फ़ोल्डर दिखाएं, फ़ोल्डर छिपाएं",
     sidebar_show_all_folders: "फ़ोल्डर, सभी फ़ोल्डर दिखाएं, और फ़ोल्डर, फ़ोल्डर विस्तृत करें, साइडबार",
     quick_preview_text: "प्रीव्यू टेक्स्ट, प्रीव्यू, स्निपेट, संदेश प्रीव्यू, प्रीव्यू लाइनें",

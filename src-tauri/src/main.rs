@@ -31,6 +31,7 @@ mod default_mail_linux;
 mod default_mail_store;
 mod device;
 mod downloads;
+mod download_folder;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod download_origin;
 #[cfg(all(unix, not(target_os = "macos")))]
@@ -183,6 +184,12 @@ fn mark_download_quarantined(path: &std::path::Path) {
 }
 
 fn resolve_download_destination(app: &tauri::AppHandle, destination: &mut std::path::PathBuf) {
+    if let Some(folder) = download_folder::active_folder() {
+        let suggested = download_folder::suggested_name(destination);
+        *destination = unique_download_path(&folder, &suggested);
+        return;
+    }
+
     if destination.is_absolute() {
         return;
     }
@@ -772,6 +779,9 @@ fn main() {
             open_external_url,
             downloads::open_download,
             downloads::reveal_download,
+            download_folder::download_folder_status,
+            download_folder::choose_download_folder,
+            download_folder::reset_download_folder,
             default_mail::take_pending_mailto,
             mail_notification::show_mail_notification,
             mail_notification::clear_mail_notifications,

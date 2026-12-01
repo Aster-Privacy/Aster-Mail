@@ -3606,6 +3606,14 @@ export const en: Translations = {
     hide_dock_on_close: "Hide from the Dock when you close the window",
     hide_dock_on_close_description:
       "When you close the window, Aster Mail leaves the Dock and the app switcher and keeps running in the menu bar. To open it again, click its icon in the menu bar.",
+    download_location: "Download location",
+    download_location_description: "Choose the folder where your downloaded files are saved.",
+    download_location_change: "Change",
+    download_location_reset: "Reset",
+    download_location_changed: "Downloads now save to the folder you chose.",
+    download_location_reset_done: "Downloads now save to your Downloads folder.",
+    download_location_unwritable: "You can't save downloads to this folder. Choose a different folder.",
+    download_location_unavailable: "This folder isn't available, so downloads save to your Downloads folder until it's back.",
     default_email_app: "Default email app",
     default_email_app_description:
       "Open mailto: links in Aster Mail instead of your default email app",
@@ -12954,6 +12962,7 @@ export const en: Translations = {
     start_minimized: "minimized, background, hidden on start, tray",
     close_to_tray: "tray, system tray, background, keep running, close",
     hide_dock_on_close: "dock, menu bar, app switcher, hide app",
+    download_location: "download, downloads, folder, save location, save to, download path, attachments",
     sidebar_mail_items: "sidebar, mailboxes, folders, show folders, hide folders",
     sidebar_show_all_folders: "folders, show all folders, more folders, expand folders, sidebar",
     quick_preview_text: "preview, snippet, message preview, preview lines",

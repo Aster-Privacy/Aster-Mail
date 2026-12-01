@@ -1568,6 +1568,14 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     platform: "desktop",
   },
   {
+    id: "download_location",
+    label_key: "settings.download_location",
+    section: "behavior",
+    crumb_key: "settings.advanced",
+    description_key: "settings.download_location_description",
+    platform: "desktop",
+  },
+  {
     id: "hide_dock_on_close",
     label_key: "settings.hide_dock_on_close",
     section: "behavior",
