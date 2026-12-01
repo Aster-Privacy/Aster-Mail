@@ -31,6 +31,7 @@ import {
   compute_agreement_bits,
 } from "./key_manager";
 import { load_pq_secret, refuse_used_pq_prekey } from "./pq_prekey_store";
+import { load_unused_ec_one_time_secret } from "./ec_prekey_consumed";
 import { judge_one_time_prekey_offer } from "./one_time_prekey_watch";
 import { complete_p256_private_jwk } from "./p256_jwk";
 import {
@@ -386,12 +387,17 @@ function receiver_x3dh_version(
   receiver_identity_raw: Uint8Array | null,
   receiver_signed_prekey_raw: Uint8Array | null,
 ): number {
+  if (requested === undefined) return X3DH_VERSION_LEGACY;
+
   if (
-    requested !== undefined &&
-    requested >= X3DH_VERSION_KEY_BOUND &&
-    requested <= X3DH_READ_VERSION_MAX &&
-    Number.isInteger(requested)
+    !Number.isInteger(requested) ||
+    requested < X3DH_VERSION_LEGACY ||
+    requested > X3DH_READ_VERSION_MAX
   ) {
+    throw new Error("Unsupported handshake version");
+  }
+
+  if (requested >= X3DH_VERSION_KEY_BOUND) {
     if (!receiver_identity_raw || !receiver_signed_prekey_raw) {
       throw new Error("Missing public keys for the key bound handshake");
     }
@@ -813,8 +819,10 @@ export async function receive_handshake(
       throw new Error("Missing one-time prekey id for the one-time handshake");
     }
 
-    const { load_ec_one_time_secret } = await import("./ec_prekey_store");
-    const one_time_jwk = await load_ec_one_time_secret(one_time_prekey_id);
+    const one_time_jwk = await load_unused_ec_one_time_secret(
+      one_time_prekey_id,
+      array_to_base64(sender_ephemeral_raw),
+    );
 
     one_time_public_raw = one_time_jwk ? jwk_to_raw_public(one_time_jwk) : null;
 

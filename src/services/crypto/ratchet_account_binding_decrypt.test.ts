@@ -855,7 +855,7 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(await floors()).toEqual({});
   });
 
-  it("opens an older start sent before the account bound opening normally", async () => {
+  it("opens an older start first opened before the account bound opening normally", async () => {
     const baseline = await pinned_first_message();
     const without_floor = await receive(
       baseline.envelope,
@@ -866,7 +866,7 @@ describe("decrypting an older start after an account bound opening", () => {
     const { receiver_vault, sender_vault, envelope } =
       await pinned_first_message();
 
-    await seed_floor(sender_vault, RECIPIENT, 5000);
+    await seed_floor(sender_vault, RECIPIENT, Date.now() + 3_600_000);
 
     const plaintext = await receive(envelope, receiver_vault, "floor-3", 2000);
 
@@ -881,7 +881,7 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(get_peer_identity_event(SENDER)).toBeNull();
   });
 
-  it("does not trust an older start without a server time once a floor exists", async () => {
+  it("marks an older start without a server time as downgraded once a floor exists", async () => {
     const { receiver_vault, sender_vault, envelope } =
       await pinned_first_message();
 
@@ -891,7 +891,20 @@ describe("decrypting an older start after an account bound opening", () => {
 
     expect(plaintext).toBe("first");
     expect(is_unconfirmed_sender_plaintext(plaintext, "floor-4")).toBe(true);
-    expect(is_downgraded_plaintext(plaintext, "floor-4")).toBe(false);
+    expect(is_downgraded_plaintext(plaintext, "floor-4")).toBe(true);
+  });
+
+  it("marks an older start with a server time before the floor as downgraded when first opened after it", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+
+    await seed_floor(sender_vault, RECIPIENT, 5000);
+
+    const plaintext = await receive(envelope, receiver_vault, "floor-23", 2000);
+
+    expect(plaintext).toBe("first");
+    expect(is_downgraded_plaintext(plaintext, "floor-23")).toBe(true);
+    expect(get_peer_identity_event(SENDER)?.event).toBe("downgraded");
   });
 
   it("keeps the earliest floor after our primary address changes", async () => {
@@ -966,7 +979,7 @@ describe("decrypting an older start after an account bound opening", () => {
       await pinned_first_message();
 
     await seed_floor(sender_vault, "news@astermail.org", 1000);
-    await seed_floor(sender_vault, RECIPIENT, 3000);
+    await seed_floor(sender_vault, RECIPIENT, Date.now() + 3_600_000);
 
     const plaintext = await receive(envelope, receiver_vault, "floor-10", 2000);
 
@@ -1128,16 +1141,23 @@ describe("decrypting an older start after an account bound opening", () => {
     }
   });
 
-  it("keeps an older start sent at the same moment as the floor clean", async () => {
+  it("keeps an older start first opened at the same moment as the floor clean", async () => {
     const { receiver_vault, sender_vault, envelope } =
       await pinned_first_message();
+    const now = Date.now();
 
-    await seed_floor(sender_vault, RECIPIENT, 1000);
+    await seed_floor(sender_vault, RECIPIENT, now);
 
-    const plaintext = await receive(envelope, receiver_vault, "floor-17", 1000);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
 
-    expect(plaintext).toBe("first");
-    expect(is_downgraded_plaintext(plaintext, "floor-17")).toBe(false);
+    try {
+      const plaintext = await receive(envelope, receiver_vault, "floor-17", 1);
+
+      expect(plaintext).toBe("first");
+      expect(is_downgraded_plaintext(plaintext, "floor-17")).toBe(false);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("marks an older start sent just after the floor as downgraded", async () => {

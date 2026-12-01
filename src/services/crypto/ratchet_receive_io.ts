@@ -108,9 +108,12 @@ export async function discard_used_one_time_prekey(
   }
 
   try {
-    const { delete_ec_one_time_secret } = await import("./ec_prekey_store");
+    const { consume_ec_prekey } = await import("./ec_prekey_consumed");
 
-    await delete_ec_one_time_secret(data.opk_id);
+    await consume_ec_prekey(
+      data.opk_id,
+      array_to_base64(base64_to_array(data.ephemeral_key)),
+    );
   } catch (caught) {
     ignore_error(
       "services/crypto/ratchet_decrypt:discard_used_one_time_prekey",

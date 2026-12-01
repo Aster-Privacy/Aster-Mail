@@ -1694,7 +1694,11 @@ describe("recovery lane trust", () => {
       expect.objectContaining({ sender: SENDER }),
       true,
       false,
-      { account_unbound: true, account_bound: false, sent_at: undefined },
+      {
+        account_unbound: true,
+        account_bound: false,
+        sent_at: expect.any(Number),
+      },
     );
 
     h.vault = receiver_vault;

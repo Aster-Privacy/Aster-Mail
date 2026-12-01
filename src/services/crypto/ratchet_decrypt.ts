@@ -365,9 +365,11 @@ function is_unbound_handshake(x3dh_v: number | undefined): boolean {
   );
 }
 
-function valid_server_time(sent_at: number | undefined): number | null {
-  return typeof sent_at === "number" && Number.isFinite(sent_at) && sent_at > 0
-    ? sent_at
+function valid_opened_at(opened_at: number | undefined): number | null {
+  return typeof opened_at === "number" &&
+    Number.isFinite(opened_at) &&
+    opened_at > 0
+    ? opened_at
     : null;
 }
 
@@ -382,7 +384,7 @@ async function judge_opening(
   account_email: string,
   sender_email: string,
   account_unbound: boolean,
-  sent_at: number | undefined,
+  opened_at: number | undefined,
 ): Promise<OpeningStanding> {
   if (!account_unbound) return "clean";
   if (is_own_sender_address(sender_email, account_email)) return "clean";
@@ -401,11 +403,11 @@ async function judge_opening(
   const bound_at =
     floor.bound_at[scope] ?? Math.min(...Object.values(floor.bound_at));
 
-  const server_time = valid_server_time(sent_at);
+  const first_opened = valid_opened_at(opened_at);
 
-  if (server_time === null) return "unknown";
+  if (first_opened === null) return "unknown";
 
-  return server_time > bound_at ? "downgraded" : "clean";
+  return first_opened > bound_at ? "downgraded" : "clean";
 }
 
 function is_own_sender_address(
@@ -576,7 +578,7 @@ async function settle_cached_plaintext(
         account_email,
         sender_email,
         opening?.account_unbound === true,
-        sent_at ?? opening?.sent_at,
+        opening?.sent_at,
       );
   const standing: OpeningStanding = judged;
 
@@ -830,11 +832,12 @@ async function attempt_ratchet_decrypt(
 
       const unauthenticated = is_unauthenticated_plaintext(plaintext);
       const from_escrow = lane_plaintext && !unauthenticated;
+      const opened_at = Date.now();
       const standing = await judge_opening(
         account_email,
         sender_email,
         decrypted.account_unbound,
-        sent_at,
+        opened_at,
       );
       const downgraded = standing === "downgraded";
       const unconfirmed_sender =
@@ -848,7 +851,7 @@ async function attempt_ratchet_decrypt(
       const opening = {
         downgraded,
         account_unbound: decrypted.account_unbound,
-        sent_at,
+        sent_at: opened_at,
       };
 
       if (downgraded) {
@@ -930,7 +933,7 @@ async function attempt_ratchet_decrypt(
               unconfirmed_sender,
               downgraded,
             ),
-            sent_at,
+            sent_at: opened_at,
           },
         ).catch((caught) =>
           ignore_error(
@@ -959,7 +962,7 @@ async function attempt_ratchet_decrypt(
               account_email,
               sender_email,
               escrowed.account_unbound,
-              sent_at ?? escrowed.sent_at,
+              escrowed.sent_at,
             );
 
         if (escrowed_standing !== "clean") {
@@ -1472,11 +1475,8 @@ async function init_receiver_from_bootstrap(
   const peer = sender_email.toLowerCase();
   const floor = await read_peer_downgrade_floor(peer);
   const floor_unreadable = floor === "unreadable";
-  const pq_missing =
-    !pq_input &&
-    !!keys.ratchet_pq_identity_public &&
-    !floor_unreadable &&
-    floor.pq_seen;
+  const pq_absent = !pq_input && !!keys.ratchet_pq_identity_public;
+  const pq_missing = pq_absent && !floor_unreadable && floor.pq_seen;
 
   if (pq_missing) {
     record_peer_identity_event(sender_email, "downgraded");
@@ -1484,7 +1484,7 @@ async function init_receiver_from_bootstrap(
 
   const weak_bootstrap =
     floor_unreadable ||
-    pq_missing ||
+    pq_absent ||
     is_below_remembered_x3dh(data.x3dh_v, floor.x3dh_version);
 
   const handshake = await receive_handshake(
@@ -2229,7 +2229,7 @@ async function decrypt_ratchet_for_recipient(
         sender_email.trim().toLowerCase(),
         account_bound_floor_key(account_email),
         remote_identity_key,
-        sent_at,
+        Date.now(),
       );
     }
   }
