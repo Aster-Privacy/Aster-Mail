@@ -33,6 +33,7 @@ import { EmailTag } from "@/components/ui/email_tag";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { MessageDetailsModal } from "@/components/email/message_details_modal";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
+import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 
 export function render_collapsed_thread_message(
   props: ThreadMessageBlockProps,
@@ -56,6 +57,7 @@ export function render_collapsed_thread_message(
     show_sender_email,
     sender_trust,
     name,
+    alias_delivery,
   } = state;
   const marks_hidden = sender_trust?.show_identity_marks === false;
 
@@ -113,6 +115,7 @@ export function render_collapsed_thread_message(
               />
             </Tooltip>
           )}
+          {alias_delivery && <AliasDeliveryTag delivery={alias_delivery} />}
           <span className="ms-auto flex flex-shrink-0 items-center gap-1.5 ps-2">
             {is_starred && (
               <StarIconSolid

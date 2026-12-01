@@ -98,7 +98,7 @@ import {
 import { use_auth_safe } from "@/contexts/auth_context";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 import { resolve_received_on_address } from "@/utils/delivered_to";
-import { EmailTag } from "@/components/ui/email_tag";
+import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import {
   normalize_alias_candidates,
   use_alias_delivery,
@@ -724,16 +724,9 @@ function MobileThreadMessageContent({
           )}
           {alias_delivery && (
             <div className="mt-0.5 flex">
-              <EmailTag
-                show_icon
+              <AliasDeliveryTag
                 className="max-w-[12rem]"
-                icon="at"
-                label={alias_delivery.label}
-                size="xs"
-                title={t("mail.received_via_alias", {
-                  address: alias_delivery.address,
-                })}
-                variant="purple"
+                delivery={alias_delivery}
               />
             </div>
           )}
