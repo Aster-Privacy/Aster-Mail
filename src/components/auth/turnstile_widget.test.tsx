@@ -28,8 +28,10 @@ vi.mock("@/contexts/theme_context", () => ({
   useTheme: () => ({ theme: "light" }),
 }));
 
+const locale = vi.hoisted(() => ({ language: "en" }));
+
 vi.mock("@/lib/i18n/context", () => ({
-  use_i18n: () => ({ t: (key: string) => key, language: "en" }),
+  use_i18n: () => ({ t: (key: string) => key, language: locale.language }),
 }));
 
 vi.mock("@/lib/onion_host", () => ({
@@ -48,14 +50,17 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let container: HTMLDivElement;
 let root: Root;
 let callbacks: Record<string, (token: string) => void>;
+let render_options: Record<string, unknown> | null;
 let reset_spy: ReturnType<typeof vi.fn<(widget_id: string) => void>>;
 let original_append: typeof document.head.appendChild;
 
 function install_turnstile_stub() {
   callbacks = {};
+  render_options = null;
   reset_spy = vi.fn<(widget_id: string) => void>();
   window.turnstile = {
     render: (_element: HTMLElement, options: Record<string, unknown>) => {
+      render_options = options;
       callbacks.verify = options.callback as (token: string) => void;
 
       return "widget-1";
@@ -77,6 +82,7 @@ function install_turnstile_stub() {
 describe("TurnstileWidget refresh", () => {
   beforeEach(() => {
     vi.resetModules();
+    locale.language = "en";
     vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "0x000000000000000000");
     install_turnstile_stub();
     container = document.createElement("div");
@@ -118,5 +124,17 @@ describe("TurnstileWidget refresh", () => {
 
     expect(resolved).toBe("second-token");
     expect(on_verify).toHaveBeenLastCalledWith("second-token");
+  });
+
+  it("uses Indonesian for the widget language", async () => {
+    locale.language = "id";
+    const { TurnstileWidget } = await import("./turnstile_widget");
+
+    root = createRoot(container);
+    await act(async () => {
+      root.render(<TurnstileWidget on_verify={vi.fn()} />);
+    });
+
+    expect(render_options?.language).toBe("id-id");
   });
 });
