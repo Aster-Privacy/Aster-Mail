@@ -9499,6 +9499,8 @@ export const ko = {
     unsubscribe: "구독 취소",
     copy_code: "코드 복사",
     copy_code_value: "코드 {{code}} 복사",
+    code_card_title: "코드",
+    code_card_caption: "Aster가 이 코드를 기기에서 찾았습니다.",
     copy_subject: "제목 복사",
     code_copied: "코드를 복사했습니다",
     subject_copied: "제목을 복사했습니다",

@@ -10149,6 +10149,8 @@ export const pl = {
     unsubscribe: "Wypisz się",
     copy_code: "Kopiuj kod",
     copy_code_value: "Kopiuj kod {{code}}",
+    code_card_title: "Twój kod",
+    code_card_caption: "Aster znalazł ten kod na Twoim urządzeniu.",
     copy_subject: "Kopiuj temat",
     code_copied: "Skopiowano kod",
     subject_copied: "Skopiowano temat",

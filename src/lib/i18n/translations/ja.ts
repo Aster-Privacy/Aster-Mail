@@ -9664,6 +9664,8 @@ export const ja = {
     unsubscribe: "購読解除",
     copy_code: "コードをコピー",
     copy_code_value: "コード {{code}} をコピー",
+    code_card_title: "コード",
+    code_card_caption: "Aster がこのコードをお使いのデバイス上で検出しました。",
     copy_subject: "件名をコピー",
     code_copied: "コードをコピーしました",
     subject_copied: "件名をコピーしました",

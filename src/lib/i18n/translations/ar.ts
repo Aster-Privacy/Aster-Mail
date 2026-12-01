@@ -9737,6 +9737,8 @@ export const ar = {
     unsubscribe: "إلغاء الاشتراك",
     copy_code: "نسخ الرمز",
     copy_code_value: "نسخ الرمز {{code}}",
+    code_card_title: "رمزك",
+    code_card_caption: "عثر Aster على هذا الرمز على جهازك.",
     copy_subject: "نسخ الموضوع",
     code_copied: "تم نسخ الرمز",
     subject_copied: "تم نسخ الموضوع",

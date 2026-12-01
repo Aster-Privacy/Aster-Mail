@@ -10106,6 +10106,8 @@ export const ru = {
     unsubscribe: "Отписаться",
     copy_code: "Копировать код",
     copy_code_value: "Копировать код {{code}}",
+    code_card_title: "Ваш код",
+    code_card_caption: "Aster нашел этот код на вашем устройстве.",
     copy_subject: "Копировать тему",
     code_copied: "Код скопирован",
     subject_copied: "Тема скопирована",

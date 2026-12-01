@@ -44,6 +44,7 @@ import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_c
 import { invite_attachment_hints } from "@/services/calendar/invite_detect";
 import { SendFailureBanner } from "@/components/email/banners/send_failure_banner";
 import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
+import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 
 export interface ViewerThreadContentProps {
   email: DecryptedEmail;
@@ -212,6 +213,18 @@ export function ViewerThreadContent({
         className="mx-3 @md:mx-4 mb-3"
         send_error={email.send_error}
         send_status={email.send_status}
+      />
+      <VerificationCodeCard
+        body_html={email.html_content}
+        body_text={email.body}
+        className="mx-3 @md:mx-4 mb-3"
+        code={extraction?.verification_code}
+        email_id={email.id}
+        is_spam={
+          !!thread_messages.find((message) => message.id === email.id)?.is_spam
+        }
+        sender_email={email.sender_email}
+        sender_name={email.sender}
       />
       {extraction?.has_purchase_details && extraction.purchase && (
         <PurchaseDetailsBanner

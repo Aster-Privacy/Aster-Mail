@@ -45,6 +45,8 @@ import { use_mobile_mail_detail } from "./use_mobile_mail_detail";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
 import { MobileHeader } from "@/components/mobile/mobile_header";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
+import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
+import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { safe_sender_name } from "@/lib/sender_trust_store";
@@ -193,6 +195,18 @@ function MobileMailDetail() {
       ),
     );
   const menu_is_reported = use_phishing_reported(live_menu_message?.id);
+  const code_extraction = use_email_extraction(
+    detail.email
+      ? {
+          email_id: detail.email.id,
+          subject: detail.email.subject ?? "",
+          body_text: detail.email.body ?? "",
+          body_html: detail.email.html_content,
+          from_email: detail.email.sender_email ?? "",
+          from_name: detail.email.sender ?? "",
+        }
+      : null,
+  );
 
   if (detail.error) {
     return (
@@ -322,6 +336,17 @@ function MobileMailDetail() {
               : t("mail.messages_label")}
           </p>
         </div>
+
+        <VerificationCodeCard
+          body_html={email.html_content}
+          body_text={email.body}
+          className="mx-3 mt-1 mb-3"
+          code={code_extraction?.verification_code}
+          email_id={email.id}
+          is_spam={!!detail.mail_item?.is_spam}
+          sender_email={email.sender_email}
+          sender_name={email.sender}
+        />
 
         {email.unsubscribe_info?.has_unsubscribe && (
           <MobileUnsubscribeBanner

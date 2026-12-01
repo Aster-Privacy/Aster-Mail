@@ -72,15 +72,26 @@ const STRIPPED_SEGMENTS = [
   /\S+@\S+/gu,
 ];
 
-const TECHNICAL_MARKERS = [
-  /(?<![\p{L}\p{N}])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}(?![\p{L}\p{N}])/gu,
-  /[\p{L}\p{N}_/.-]+\.(?:rs|ts|tsx|js|jsx|mjs|kt|kts|swift|py|go|java|rb|php|c|cc|cpp|h|hpp|cs|sql|sh|yml|yaml|toml|gradle)(?![\p{L}\p{N}])/giu,
-  /(?<![\p{L}\p{N}])v[0-9]+\.[0-9]+(?:\.[0-9]+)*(?![\p{L}\p{N}])/giu,
-  /(?<![\p{L}\p{N}])(?:commits?|branch|pull request|merge request|stack ?trace|regression|segfault|null pointer|exception|cve-[0-9]{4}-[0-9]+|ghsa-[\p{L}\p{N}-]+|line [0-9]+)(?![\p{L}\p{N}])/giu,
+const TECHNICAL_MARKER_SOURCES: [string, string][] = [
+  [
+    String.raw`(?<![\p{L}\p{N}])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}(?![\p{L}\p{N}])`,
+    "gu",
+  ],
+  [
+    String.raw`[\p{L}\p{N}_/.-]+\.(?:rs|ts|tsx|js|jsx|mjs|kt|kts|swift|py|go|java|rb|php|c|cc|cpp|h|hpp|cs|sql|sh|yml|yaml|toml|gradle)(?![\p{L}\p{N}])`,
+    "giu",
+  ],
+  [
+    String.raw`(?<![\p{L}\p{N}])v[0-9]+\.[0-9]+(?:\.[0-9]+)*(?![\p{L}\p{N}])`,
+    "giu",
+  ],
+  [
+    String.raw`(?<![\p{L}\p{N}])(?:commits?|branch|pull request|merge request|stack ?trace|regression|segfault|null pointer|exception|cve-[0-9]{4}-[0-9]+|ghsa-[\p{L}\p{N}-]+|line [0-9]+)(?![\p{L}\p{N}])`,
+    "giu",
+  ],
 ];
 
-const PROMOTION_PATTERN =
-  /(?<![\p{L}\p{N}])(?:gift ?cards?|promo\p{L}*|coupons?|discount\p{L}*|vouchers?|rabatt\p{L}*|gutschein\p{L}*|descuento\p{L}*|cup[oó]n\p{L}*|réduction\p{L}*|sconto|скидк\p{L}*)|[0-9]{1,3} ?% off|优惠|折扣|割引/iu;
+const PROMOTION_SOURCE = String.raw`(?<![\p{L}\p{N}])(?:gift ?cards?|promo\p{L}*|coupons?|discount\p{L}*|vouchers?|rabatt\p{L}*|gutschein\p{L}*|descuento\p{L}*|cup[oó]n\p{L}*|réduction\p{L}*|sconto|скидк\p{L}*)|[0-9]{1,3} ?% off|优惠|折扣|割引`;
 
 const BOUNDED_START = "(?<![\\p{L}\\p{N}])";
 const BOUNDED_END = "(?![\\p{L}\\p{N}])";
@@ -362,9 +373,34 @@ function bounded_pattern(words: string[], bare: string[]): RegExp {
   return new RegExp(parts.join("|"), "giu");
 }
 
-const STRONG_PATTERN = bounded_pattern(STRONG_BOUNDED, STRONG_BARE);
-const WEAK_PATTERN = bounded_pattern(WEAK_BOUNDED, WEAK_BARE);
-const BLOCKING_PATTERN = bounded_pattern(BLOCKING_WORDS, BLOCKING_BARE);
+interface Patterns {
+  strong: RegExp;
+  weak: RegExp;
+  blocking: RegExp;
+  technical: RegExp[];
+  promotion: RegExp;
+}
+
+let compiled_patterns: Patterns | null | undefined;
+
+function get_patterns(): Patterns | null {
+  if (compiled_patterns !== undefined) return compiled_patterns;
+  try {
+    compiled_patterns = {
+      strong: bounded_pattern(STRONG_BOUNDED, STRONG_BARE),
+      weak: bounded_pattern(WEAK_BOUNDED, WEAK_BARE),
+      blocking: bounded_pattern(BLOCKING_WORDS, BLOCKING_BARE),
+      technical: TECHNICAL_MARKER_SOURCES.map(
+        ([source, flags]) => new RegExp(source, flags),
+      ),
+      promotion: new RegExp(PROMOTION_SOURCE, "iu"),
+    };
+  } catch {
+    compiled_patterns = null;
+  }
+
+  return compiled_patterns;
+}
 
 function find_spans(text: string, pattern: RegExp): Span[] {
   const spans: Span[] = [];
@@ -469,10 +505,10 @@ function sender_is_automated(sender: string | null | undefined): boolean {
   return AUTOMATED_LOCAL_PART.test(address.slice(0, at));
 }
 
-function is_technical(text: string): boolean {
+function is_technical(text: string, markers: RegExp[]): boolean {
   let total = 0;
 
-  for (const pattern of TECHNICAL_MARKERS) {
+  for (const pattern of markers) {
     total += count_matches(text, pattern);
     if (total >= TECHNICAL_MARKER_LIMIT) return true;
   }
@@ -704,20 +740,25 @@ export function detect_verification_code(
     .join("\n");
 
   if (!text) return null;
-  if (PROMOTION_PATTERN.test(text)) return null;
-  if (is_technical(`${raw_subject}\n${raw_body}`)) return null;
+
+  const patterns = get_patterns();
+
+  if (!patterns) return null;
+  if (patterns.promotion.test(text)) return null;
+  if (is_technical(`${raw_subject}\n${raw_body}`, patterns.technical))
+    return null;
 
   const human_reply = is_reply && !sender_is_automated(sender);
   const long_body = clean_body.length > LONG_BODY_LENGTH;
-  const blocking = find_spans(text, BLOCKING_PATTERN);
+  const blocking = find_spans(text, patterns.blocking);
   const strong: Span[] = [];
   const weak: Span[] = [];
 
-  for (const span of find_spans(text, STRONG_PATTERN)) {
+  for (const span of find_spans(text, patterns.strong)) {
     if (is_qualified(text, span)) blocking.push(span);
     else strong.push(span);
   }
-  for (const span of find_spans(text, WEAK_PATTERN)) {
+  for (const span of find_spans(text, patterns.weak)) {
     if (is_qualified(text, span)) blocking.push(span);
     else if (!blocking.some((block) => overlaps(block, span))) weak.push(span);
   }

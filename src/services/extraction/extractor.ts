@@ -32,6 +32,7 @@ import { CARRIER_TRACKING_URLS, CARRIER_NAMES } from "./types";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 import { app_locale } from "@/utils/date_format";
+import { detect_verification_code } from "@/utils/verification_code";
 
 import {
   MONEY_TOKEN,
@@ -1748,6 +1749,11 @@ export function extract_email_details(
           from_email,
         )
       : null,
+    verification_code: detect_verification_code(
+      clean_subject,
+      clean_text,
+      from_email,
+    ),
     extracted_at: Date.now(),
   };
 }

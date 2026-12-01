@@ -9813,6 +9813,8 @@ export const tr = {
     unsubscribe: "Aboneliği iptal et",
     copy_code: "Kodu kopyala",
     copy_code_value: "{{code}} kodunu kopyala",
+    code_card_title: "Kodunuz",
+    code_card_caption: "Aster bu kodu cihazınızda buldu.",
     copy_subject: "Konuyu kopyala",
     code_copied: "Kod kopyalandı",
     subject_copied: "Konu kopyalandı",
