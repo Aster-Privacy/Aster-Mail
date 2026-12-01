@@ -305,6 +305,7 @@ function top_bar_base({
           <button
             aria-label={t("common.aster_mail")}
             className="hidden sm:flex min-w-0 items-center select-none overflow-hidden px-2 py-2 -mx-2 rounded-[var(--aster-radius-item)] outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+            data-no-press=""
             type="button"
             onClick={go_home}
           >
