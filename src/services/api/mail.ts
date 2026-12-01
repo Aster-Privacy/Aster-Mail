@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { MAIL_EVENTS } from "@/hooks/mail_events";
 import type { MailItemMetadata } from "@/types/email";
 
 import { api_client, type ApiResponse } from "./client";
@@ -45,6 +46,7 @@ import { ingest_unseen_reaction_flags } from "@/services/unseen_reactions";
 import { note_purged_mail } from "@/services/search/index_removals";
 import {
   note_own_mail_mutation,
+  begin_bulk_mutation_hold,
   settle_own_mail_mutation,
 } from "@/services/own_mail_mutations";
 import {
@@ -1162,6 +1164,7 @@ export interface BatchedBulkResult {
 export interface BatchedBulkOptions {
   signal?: AbortSignal;
   on_progress?: (completed: number, total: number) => void;
+  hold_remote_refresh?: boolean;
 }
 
 async function run_batched_operation(
@@ -1172,21 +1175,32 @@ async function run_batched_operation(
 ): Promise<BatchedBulkResult> {
   const { process_batches, batch_retry_after_ms } =
     await import("@/services/batch_processor");
+  const release_hold = options?.hold_remote_refresh
+    ? begin_bulk_mutation_hold()
+    : null;
 
-  const result = await process_batches({
-    ids,
-    batch_size,
-    signal: options?.signal,
-    on_progress: options?.on_progress,
-    process_batch: async (batch) => {
-      const response = await api_call(batch);
+  let result: Awaited<ReturnType<typeof process_batches>>;
 
-      return {
-        ok: !response.error,
-        retry_after_ms: batch_retry_after_ms(response),
-      };
-    },
-  });
+  try {
+    result = await process_batches({
+      ids,
+      batch_size,
+      signal: options?.signal,
+      on_progress: options?.on_progress,
+      process_batch: async (batch) => {
+        const response = await api_call(batch);
+
+        return {
+          ok: !response.error,
+          retry_after_ms: batch_retry_after_ms(response),
+        };
+      },
+    });
+  } finally {
+    if (release_hold?.()) {
+      window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
+    }
+  }
 
   return {
     success: result.failed === 0 && !result.was_cancelled,
@@ -1223,7 +1237,7 @@ export async function batched_bulk_add_folder(
     ids,
     BATCH_LIMITS.LABELS,
     (batch) => bulk_add_folder(batch, folder_token, { include_thread }),
-    batch_options,
+    { ...batch_options, hold_remote_refresh: true },
   );
 }
 
@@ -1239,7 +1253,7 @@ export async function batched_bulk_remove_folder(
     ids,
     BATCH_LIMITS.LABELS,
     (batch) => bulk_remove_folder(batch, folder_token, { include_thread }),
-    batch_options,
+    { ...batch_options, hold_remote_refresh: true },
   );
 }
 
