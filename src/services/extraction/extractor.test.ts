@@ -1144,4 +1144,28 @@ describe("verification code", () => {
 
     expect(result.verification_code).toBeNull();
   });
+
+  it("ignores a code a person mentions in everyday mail", () => {
+    const result = extract_email_details(
+      "Friday visit",
+      "Hi! The gate code is 4821 and your code for the lockbox is 7390. See you soon.",
+      undefined,
+      "sam@example.com",
+      "Sam",
+    );
+
+    expect(result.verification_code).toBeNull();
+  });
+
+  it("finds the code from a person when the subject is about the code", () => {
+    const result = extract_email_details(
+      "Your verification code",
+      "Your verification code is 482913.",
+      undefined,
+      "sam@example.com",
+      "Sam",
+    );
+
+    expect(result.verification_code).toBe("482913");
+  });
 });

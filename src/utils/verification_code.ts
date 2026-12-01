@@ -809,3 +809,33 @@ export function detect_verification_code(
 
   return best ? best.value : null;
 }
+
+function subject_states_intent(subject: string, patterns: Patterns): boolean {
+  const clean = strip_segments(
+    subject.slice(0, MAX_SCAN_LENGTH).replace(REPLY_PREFIX, ""),
+  ).trim();
+
+  if (!clean) return false;
+
+  return [patterns.strong, patterns.weak].some((pattern) =>
+    find_spans(clean, pattern).some((span) => !is_qualified(clean, span)),
+  );
+}
+
+export function detect_verification_code_for_display(
+  subject: string | null | undefined,
+  body: string | null | undefined,
+  sender: string | null | undefined,
+): string | null {
+  const patterns = get_patterns();
+
+  if (!patterns) return null;
+  if (
+    !sender_is_automated(sender) &&
+    !subject_states_intent(subject ?? "", patterns)
+  ) {
+    return null;
+  }
+
+  return detect_verification_code(subject, body, sender);
+}

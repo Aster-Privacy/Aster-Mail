@@ -47,7 +47,7 @@ import {
 import { get_swipe_action } from "@/components/mobile/swipe_action_registry";
 import { MobileActionSheet } from "@/components/mobile/mobile_action_sheet";
 import { copy_with_toast } from "@/utils/copy_with_toast";
-import { detect_verification_code } from "@/utils/verification_code";
+import { detect_verification_code_for_display } from "@/utils/verification_code";
 import {
   PGP_UNDECRYPTABLE_SENTINEL,
   RATCHET_UNDECRYPTABLE_SENTINEL,
@@ -196,7 +196,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
         ? email.preview
         : null;
     const code = can_copy_code
-      ? detect_verification_code(
+      ? detect_verification_code_for_display(
           email.subject,
           readable_preview,
           email.sender_email,
