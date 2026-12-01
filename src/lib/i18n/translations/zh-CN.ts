@@ -5838,6 +5838,11 @@ export const zh_CN = {
     import_folder_hint:
       "找不到某些邮件？请检查垃圾邮件和已发送文件夹 - 导入的邮件可能已根据内容排序到那里。",
     n_failed_count: "失败 {{count}}",
+    import_failure_read_failed: "有 {{count}} 封无法从文件中读取",
+    import_failure_prepare_failed: "有 {{count}} 封无法准备导入",
+    import_failure_server_rejected: "服务器未接受 {{count}} 封",
+    import_failure_upload_failed: "有 {{count}} 封无法上传。请检查网络连接。",
+    import_retry_failed: "重试失败项",
     import_folders_skipped:
       "有 {{count}} 个文件夹无法创建，其中的邮件已放入收件箱。",
     import_folders_skipped_other:

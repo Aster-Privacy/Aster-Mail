@@ -6433,6 +6433,11 @@ export const pt_br = {
     import_folder_hint:
       "Não encontra alguns e-mails? Verifique as pastas Spam e Enviados - os e-mails importados podem ser organizados nelas com base no conteúdo.",
     n_failed_count: "{{count}} com falha",
+    import_failure_read_failed: "{{count}} não puderam ser lidos do arquivo",
+    import_failure_prepare_failed: "{{count}} não puderam ser preparados para importação",
+    import_failure_server_rejected: "{{count}} não foram aceitos pelo servidor",
+    import_failure_upload_failed: "{{count}} não puderam ser enviados. Verifique sua conexão.",
+    import_retry_failed: "Tentar novamente os que falharam",
     import_folders_skipped:
       "Não foi possível criar {{count}} pasta, então as mensagens dela estão na sua caixa de entrada.",
     import_folders_skipped_one:

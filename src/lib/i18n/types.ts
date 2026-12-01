@@ -7162,6 +7162,11 @@ export interface SettingsTranslations {
   import_too_large_skipped_one?: string;
   import_folder_hint: string;
   n_failed_count: string;
+  import_failure_read_failed: string;
+  import_failure_prepare_failed: string;
+  import_failure_server_rejected: string;
+  import_failure_upload_failed: string;
+  import_retry_failed: string;
   import_folders_skipped: string;
   import_folders_skipped_one?: string;
   import_folders_skipped_other: string;

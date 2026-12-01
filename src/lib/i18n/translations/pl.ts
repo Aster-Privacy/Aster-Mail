@@ -6645,6 +6645,11 @@ export const pl = {
     import_folder_hint:
       "Nie możesz znaleźć niektórych e-maili? Sprawdź foldery Spam i Wysłane - zaimportowane e-maile mogą być tam posortowane.",
     n_failed_count: "{{count}} niepowodzeń",
+    import_failure_read_failed: "Nie udało się odczytać z pliku: {{count}}",
+    import_failure_prepare_failed: "Nie udało się przygotować do importu: {{count}}",
+    import_failure_server_rejected: "Serwer nie przyjął: {{count}}",
+    import_failure_upload_failed: "Nie udało się przesłać: {{count}}. Sprawdź połączenie.",
+    import_retry_failed: "Ponów nieudane",
     import_folders_skipped:
       "Nie udało się utworzyć {{count}} folderu, więc jego wiadomości są w skrzynce odbiorczej.",
     import_folders_skipped_one:

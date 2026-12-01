@@ -6375,6 +6375,11 @@ export const ja = {
     import_folder_hint:
       "メールが見つかりませんか？スパムと送信済みフォルダを確認してください。インポートされたメールがそこに分類されている場合があります。",
     n_failed_count: "{{count}} 件失敗",
+    import_failure_read_failed: "ファイルから読み取れなかった項目: {{count}}",
+    import_failure_prepare_failed: "インポートの準備ができなかった項目: {{count}}",
+    import_failure_server_rejected: "サーバーが受け付けなかった項目: {{count}}",
+    import_failure_upload_failed: "アップロードできなかった項目: {{count}}。接続を確認してください。",
+    import_retry_failed: "失敗した項目を再試行",
     import_folders_skipped:
       "{{count}} 件のフォルダを作成できなかったため、その中のメールは受信トレイに入っています。",
     import_folders_skipped_other:

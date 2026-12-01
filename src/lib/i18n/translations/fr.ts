@@ -6563,6 +6563,11 @@ export const fr = {
     import_folder_hint:
       "Vous ne trouvez pas certains e-mails ? Vérifiez vos dossiers Spam et Envoyés - les e-mails importés peuvent y être classés.",
     n_failed_count: "{{count}} échec",
+    import_failure_read_failed: "{{count}} n'ont pas pu être lus dans le fichier",
+    import_failure_prepare_failed: "{{count}} n'ont pas pu être préparés pour l'importation",
+    import_failure_server_rejected: "{{count}} n'ont pas été acceptés par le serveur",
+    import_failure_upload_failed: "{{count}} n'ont pas pu être envoyés. Vérifiez votre connexion.",
+    import_retry_failed: "Réessayer les échecs",
     import_folders_skipped:
       "{{count}} dossier n'a pas pu être créé, donc ses messages sont dans votre boîte de réception.",
     import_folders_skipped_one:

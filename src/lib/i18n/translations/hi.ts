@@ -7965,6 +7965,11 @@ export const hi = {
     import_folder_hint:
       "कुछ ईमेल नहीं मिल रहीं? अपने स्पैम और भेजे गए फ़ोल्डर देखें, इंपोर्ट की गई ईमेल उनकी सामग्री के आधार पर वहां जा सकती हैं।",
     n_failed_count: "{{count}} विफल",
+    import_failure_read_failed: "फ़ाइल से {{count}} पढ़े नहीं जा सके",
+    import_failure_prepare_failed: "{{count}} को आयात के लिए तैयार नहीं किया जा सका",
+    import_failure_server_rejected: "सर्वर ने {{count}} स्वीकार नहीं किए",
+    import_failure_upload_failed: "{{count}} अपलोड नहीं हो सके। अपना कनेक्शन जांचें।",
+    import_retry_failed: "विफल को फिर आज़माएं",
     import_folders_skipped:
       "{{count}} फ़ोल्डर नहीं बन सका, इसलिए उसके संदेश आपके इनबॉक्स में हैं।",
     import_folders_skipped_one:

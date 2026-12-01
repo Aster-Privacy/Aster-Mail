@@ -7884,6 +7884,11 @@ export const en: Translations = {
     import_folder_hint:
       "Can't find some emails? Check your Spam and Sent folders - imported emails may be sorted there based on their content.",
     n_failed_count: "{{count}} failed",
+    import_failure_read_failed: "{{count}} could not be read from the file",
+    import_failure_prepare_failed: "{{count}} could not be prepared for import",
+    import_failure_server_rejected: "{{count}} were not accepted by the server",
+    import_failure_upload_failed: "{{count}} could not be uploaded. Check your connection.",
+    import_retry_failed: "Retry failed",
     import_folders_skipped:
       "{{count}} folder couldn't be created, so its messages are in your inbox.",
     import_folders_skipped_one:

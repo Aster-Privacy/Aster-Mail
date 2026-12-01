@@ -7866,6 +7866,11 @@ export const it = {
     import_folder_hint:
       "Non riesci a trovare alcune email? Controlla le cartelle Spam e Inviati - le email importate potrebbero essere ordinate lì.",
     n_failed_count: "{{count}} non riusciti",
+    import_failure_read_failed: "{{count}} non si sono potuti leggere dal file",
+    import_failure_prepare_failed: "{{count}} non si sono potuti preparare per l'importazione",
+    import_failure_server_rejected: "{{count}} non sono stati accettati dal server",
+    import_failure_upload_failed: "{{count}} non si sono potuti caricare. Controlla la connessione.",
+    import_retry_failed: "Riprova quelli non riusciti",
     import_folders_skipped:
       "Non è stato possibile creare {{count}} cartella, quindi i suoi messaggi sono in Posta in arrivo.",
     import_folders_skipped_one:

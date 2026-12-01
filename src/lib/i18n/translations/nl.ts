@@ -6366,6 +6366,11 @@ export const nl = {
     import_folder_hint:
       "Sommige e-mails niet gevonden? Controleer de mappen Spam en Verzonden - geïmporteerde e-mails kunnen daar worden gesorteerd.",
     n_failed_count: "{{count}} mislukt",
+    import_failure_read_failed: "{{count}} konden niet uit het bestand worden gelezen",
+    import_failure_prepare_failed: "{{count}} konden niet worden voorbereid voor import",
+    import_failure_server_rejected: "{{count}} zijn niet door de server geaccepteerd",
+    import_failure_upload_failed: "{{count}} konden niet worden geüpload. Controleer je verbinding.",
+    import_retry_failed: "Mislukte opnieuw proberen",
     import_folders_skipped:
       "{{count}} map kon niet worden aangemaakt, dus de berichten daaruit staan in je postvak IN.",
     import_folders_skipped_one:

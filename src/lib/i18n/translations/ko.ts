@@ -6386,6 +6386,11 @@ export const ko = {
     import_folder_hint:
       "일부 이메일을 찾을 수 없나요? 스팸 및 보낸 편지함 폴더를 확인하세요 - 가져온 이메일이 그곳에 정렬되어 있을 수 있습니다.",
     n_failed_count: "{{count}}개 실패",
+    import_failure_read_failed: "파일에서 읽지 못한 항목: {{count}}",
+    import_failure_prepare_failed: "가져오기를 준비하지 못한 항목: {{count}}",
+    import_failure_server_rejected: "서버에서 받아들이지 않은 항목: {{count}}",
+    import_failure_upload_failed: "업로드하지 못한 항목: {{count}}. 연결을 확인하세요.",
+    import_retry_failed: "실패한 항목 다시 시도",
     import_folders_skipped:
       "폴더 {{count}}개를 만들지 못해 해당 메일은 받은 편지함에 있습니다.",
     import_folders_skipped_other:

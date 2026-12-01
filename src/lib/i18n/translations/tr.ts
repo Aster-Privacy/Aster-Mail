@@ -6405,6 +6405,11 @@ export const tr = {
     import_folder_hint:
       "Bazı e-postaları bulamıyor musunuz? Spam ve Gönderilmiş klasörlerini kontrol edin - içe aktarılan e-postalar orada sıralanmış olabilir.",
     n_failed_count: "{{count}} başarısız",
+    import_failure_read_failed: "{{count}} öğe dosyadan okunamadı",
+    import_failure_prepare_failed: "{{count}} öğe içe aktarma için hazırlanamadı",
+    import_failure_server_rejected: "{{count}} öğe sunucu tarafından kabul edilmedi",
+    import_failure_upload_failed: "{{count}} öğe yüklenemedi. Bağlantınızı kontrol edin.",
+    import_retry_failed: "Başarısız olanları yeniden dene",
     import_folders_skipped:
       "{{count}} klasör oluşturulamadı, bu yüzden iletileri gelen kutunuzda.",
     import_folders_skipped_one:

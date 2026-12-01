@@ -6607,6 +6607,11 @@ export const ru = {
     import_folder_hint:
       "Не можете найти некоторые письма? Проверьте папки Спам и Отправленные - импортированные письма могут быть отсортированы туда.",
     n_failed_count: "{{count}} не удалось",
+    import_failure_read_failed: "Не удалось прочитать из файла: {{count}}",
+    import_failure_prepare_failed: "Не удалось подготовить к импорту: {{count}}",
+    import_failure_server_rejected: "Сервер не принял: {{count}}",
+    import_failure_upload_failed: "Не удалось загрузить: {{count}}. Проверьте подключение.",
+    import_retry_failed: "Повторить неудавшиеся",
     import_folders_skipped:
       "Не удалось создать {{count}} папку, поэтому письма из нее находятся во входящих.",
     import_folders_skipped_one:
