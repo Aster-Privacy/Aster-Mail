@@ -385,10 +385,11 @@ export async function repair_vault_pgp_keys_with(
     ...repaired_previous.filter((key) => !usable_materials.has(key)),
   ]);
 
+  const stored_legacy = unique_non_empty(vault.legacy_identity_keys ?? []);
   const legacy_identity_keys = unique_non_empty([
+    ...stored_legacy,
     ...replaced,
-    ...(vault.legacy_identity_keys ?? []),
-  ]).slice(0, MAX_LEGACY_IDENTITY_KEYS);
+  ]).slice(0, Math.max(MAX_LEGACY_IDENTITY_KEYS, stored_legacy.length));
 
   return {
     identity_key,
