@@ -22,14 +22,7 @@ import type { InboxEmail } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n";
 import type { MobileActionSheetItem } from "@aster/ui";
 
-import {
-  memo,
-  useRef,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { memo, useRef, useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
@@ -596,7 +589,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
 
           {email.item_type === "sent" && current_view !== "sent" && (
             <span
-              className="shrink-0 rounded-[5px] bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] text-[var(--text-muted)]"
+              className="shrink-0 rounded-sm bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] text-[var(--text-muted)]"
               data-testid="mobile-row-sent-tag"
             >
               {t("mail.sent_label")}
@@ -604,7 +597,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
           )}
 
           {thread_count > 1 && (
-            <span className="shrink-0 rounded-[5px] bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] tabular-nums text-[var(--text-muted)]">
+            <span className="shrink-0 rounded-sm bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] tabular-nums text-[var(--text-muted)]">
               {thread_count}
             </span>
           )}

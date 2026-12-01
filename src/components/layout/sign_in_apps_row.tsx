@@ -54,7 +54,7 @@ export function SignInAppsRow() {
   ];
 
   const tile_class =
-    "flex h-10 w-10 items-center justify-center rounded-[10px] transition-[background-color] duration-150 ease-out";
+    "flex h-10 w-10 items-center justify-center rounded-lg transition-[background-color] duration-150 ease-out";
 
   return (
     <nav

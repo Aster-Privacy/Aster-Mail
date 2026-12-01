@@ -108,7 +108,7 @@ export function EmailDetailHeader({
       )}
       {is_popup ? (
         <button
-          className="flex items-center gap-1.5 h-9 px-3 rounded-[14px] text-txt-secondary hover:bg-[var(--aster-hover)] transition-colors cursor-pointer border-none bg-transparent"
+          className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-txt-secondary hover:bg-[var(--aster-hover)] transition-colors cursor-pointer border-none bg-transparent"
           onClick={() => window.close()}
         >
           <XMarkIcon className="w-5 h-5 flex-shrink-0" />
@@ -116,7 +116,7 @@ export function EmailDetailHeader({
         </button>
       ) : (
         <button
-          className="flex items-center gap-1.5 h-9 px-3 rounded-[14px] text-txt-secondary hover:bg-[var(--aster-hover)] transition-colors cursor-pointer border-none bg-transparent"
+          className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-txt-secondary hover:bg-[var(--aster-hover)] transition-colors cursor-pointer border-none bg-transparent"
           onClick={() => leave_email_detail(navigate, false)}
         >
           <ArrowLeftIcon className="w-5 h-5 flex-shrink-0 rtl:-scale-x-100" />

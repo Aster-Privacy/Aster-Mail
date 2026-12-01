@@ -491,7 +491,7 @@ function CommandBlock({
           type="button"
           onClick={copy_command}
         >
-          <ClipboardDocumentIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <ClipboardDocumentIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
           <span>{t("common.copy")}</span>
         </button>
       </div>
@@ -717,7 +717,7 @@ const help_icon = (
     className="w-[18px] h-[18px]"
     fill="none"
     stroke="currentColor"
-    strokeWidth={1.75}
+    strokeWidth={1.5}
     viewBox="0 0 24 24"
   >
     <circle cx="12" cy="12" r="10" />

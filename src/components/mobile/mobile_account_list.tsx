@@ -107,7 +107,7 @@ export function MobileAccountList({
         return (
           <button
             key={acc.id}
-            className="flex w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={() => handle_switch(acc.id)}
           >
@@ -135,7 +135,7 @@ export function MobileAccountList({
         );
       })}
       <button
-        className={`flex w-full items-center gap-3 rounded-[16px] px-3 py-3 text-start active:bg-[var(--bg-tertiary)]${at_limit ? " opacity-60" : ""}`}
+        className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start active:bg-[var(--bg-tertiary)]${at_limit ? " opacity-60" : ""}`}
         type="button"
         onClick={handle_add}
       >

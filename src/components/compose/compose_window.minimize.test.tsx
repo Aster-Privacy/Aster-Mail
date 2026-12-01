@@ -247,7 +247,9 @@ describe("compose window minimize while full window", () => {
     click(minimize_button());
 
     expect(shell().className).not.toContain("inset-4");
-    expect(shell().className).toContain("rounded-t-[var(--aster-radius-floating,16px)]");
+    expect(shell().className).toContain(
+      "rounded-t-[var(--aster-radius-floating)]",
+    );
     expect(shell().style.width).toBe("320px");
   });
 

@@ -193,7 +193,7 @@ export function RecoveryReminder(): JSX.Element | null {
           >
             <motion.div
               animate={{ opacity: 1, y: 0 }}
-              className="w-full max-w-[400px] rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] p-6"
+              className="w-full max-w-[400px] rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] p-6"
               exit={{ opacity: 0, y: reduce_motion ? 0 : 8 }}
               initial={{ opacity: 0, y: reduce_motion ? 0 : 12 }}
               transition={{ duration, ease: "easeOut" }}

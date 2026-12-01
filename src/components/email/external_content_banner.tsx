@@ -351,7 +351,7 @@ export function ExternalContentBanner({
               </button>
             )}
             <button
-              className="p-1 rounded-[14px] transition-colors text-txt-muted"
+              className="p-1 rounded-xl transition-colors text-txt-muted"
               title={t("common.dismiss")}
               type="button"
               onClick={on_dismiss}

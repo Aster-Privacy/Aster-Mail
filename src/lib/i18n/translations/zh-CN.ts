@@ -20,6 +20,20 @@
 //
 export const zh_CN = {
   common: {
+    safety_number_compare: "比对安全码",
+    safety_number_section_title: "加密",
+    safety_number: "安全码",
+    safety_number_not_verified: "未验证",
+    safety_number_verified: "已验证",
+    safety_number_status_changed: "已更改",
+    safety_number_changed: "安全码已更改",
+    safety_number_description: "为确保只有 {{name}} 能读取你的加密邮件，请当面或通过通话，将这些数字与 {{name}} 设备上显示的数字进行比对。",
+    safety_number_changed_description: "{{name}} 的账户密钥已更改。你的邮件仍然是加密的。为确保没有其他人持有 {{name}} 的密钥，请重新比对安全码。",
+    safety_number_unavailable: "安全码暂时不可用。请稍后再试。",
+    safety_number_copy: "复制号码",
+    safety_number_mark_verified: "标记为已验证",
+    safety_number_clear: "移除验证",
+    safety_number_save_failed: "验证未保存。请重试。",
     couldnt_load: "无法加载。",
     try_again_action: "重试",
     merge_primary_label: "主要",
@@ -2211,6 +2225,10 @@ export const zh_CN = {
     purge_confirm_message_one:
       "这会永久删除从 {{email}} 导入的 {{count}} 封邮件。此操作无法撤销。",
     remove_account_tooltip: "移除账户",
+    show_reply_buttons: "显示回复按钮",
+    show_reply_buttons_description: "在每封邮件下方显示“回复”和“转发”按钮。你仍然可以通过邮件菜单或键盘快捷键回复。",
+    show_inbox_footer: "显示邮件列表页脚",
+    show_inbox_footer_description: "在邮件列表下方显示存储用量、法律链接和最近的设备活动。",
     show_side_panel: "显示侧边栏",
     show_side_panel_description: "把联系人和其他工具放在邮件旁边的面板中。",
     sign_out_everywhere_success_one: "已从另外 {{count}} 个会话中退出登录",
@@ -5814,6 +5832,8 @@ export const zh_CN = {
     import_trash_skipped_one: "已跳过旧废纸篓中的 {{count}} 封邮件",
     import_drafts_chats_skipped: "已跳过 {{count}} 封草稿和聊天记录",
     import_invalid_skipped: "已跳过 {{count}} 封缺少发件人或内容的邮件",
+    import_too_large_skipped:
+      "{{count}} 封邮件超过 {{limit}} MB 的限制，未能导入",
     import_folder_hint:
       "找不到某些邮件？请检查垃圾邮件和已发送文件夹 - 导入的邮件可能已根据内容排序到那里。",
     n_failed_count: "失败 {{count}}",
@@ -8602,8 +8622,14 @@ export const zh_CN = {
       "自上次互发邮件以来，此发件人的加密身份已更改。如果这不在您的预期之内，请通过其他方式向对方确认。",
     sender_identity_downgraded:
       "此发件人的邮件不再受后量子保护。如果这不在您的预期之内，请通过其他方式向对方确认。",
+    recipient_identity_downgraded:
+      "发送给 {{email}} 的邮件不再受后量子保护。如果这不在您的预期之内，请通过其他方式向对方确认。",
     sender_identity_unreadable:
       "此设备无法读取此发件人的已保存加密密钥，因此无法验证此邮件。要重新验证对方的邮件，请通过其他方式与对方确认密钥，然后选择“信任新密钥”。",
+    sender_identity_unverified:
+      "无法验证此邮件是否来自该发件人。如果你没有预料到这封邮件，请通过其他方式与对方确认。",
+    sender_identity_mismatch:
+      "此邮件使用的密钥与该发件人发布的密钥不一致。在通过其他方式与对方确认其密钥之前，请勿信任此邮件。",
     recipient_identity_changed:
       "{{email}} 的加密密钥已更改。如果这不在您的预期之内，请在发送敏感信息前通过其他方式向对方确认。",
     message_password_requirements:
@@ -9736,6 +9762,7 @@ export const zh_CN = {
       "为工作、订阅或购物添加额外地址。所有邮件都会进入同一个收件箱。",
     address_n: "地址 {{n}}",
     address_must_begin_end_alphanumeric: "邮箱地址必须以字母或数字开头和结尾。",
+    addresses_step_check_failed: "安全检查未完成。请重试，或跳过此步骤。",
     custom_domain_step_title: "使用自定义域名个性化您的地址",
     custom_domain_step_desc: "使用属于您自己的域名地址收发邮件。",
     custom_domain_own: "设置您已拥有的域名",
@@ -10486,7 +10513,7 @@ export const zh_CN = {
     no_emails_in_pst: "此 PST 文件中没有可读取的邮件。请换一个导出文件。",
     no_data_in_csv: "此 CSV 文件中没有任何数据行。请换一个文件。",
     email_skipped_size:
-      "第 {{number}} 封邮件已跳过，因为它超过了 50 MB 的限制。其余导入正在继续。",
+      "第 {{number}} 封邮件已跳过，因为它超过了 {{limit}} MB 的限制。其余导入正在继续。",
     failed_parse_email:
       "第 {{number}} 封邮件无法读取：{{error}}。其余导入正在继续。",
     failed_parse_pst:
@@ -11764,6 +11791,8 @@ export const zh_CN = {
     force_dark_mode_emails: "邮件强制深色模式, 深色邮件, 反转邮件颜色, 邮件暗黑模式",
     sidebar_width: "侧边栏宽度, 侧边栏大小, 面板宽度",
     minimize_sidebar: "最小化侧边栏, 收起侧边栏, 隐藏侧边栏",
+    show_reply_buttons: "回复按钮, 转发按钮, 隐藏回复, 更简洁",
+    show_inbox_footer: "页脚, 存储条, 隐藏页脚, 底部栏",
     show_side_panel: "显示侧面板, 联系人栏, 侧面板, 关闭侧面板",
     sidebar_layout: "侧边栏布局, 侧边栏排序, 隐藏文件夹, 隐藏标签, 隐藏别名, 隐藏侧边栏项目, 左侧面板",
     default_reply: "默认回复, 全部回复, 回复发件人",

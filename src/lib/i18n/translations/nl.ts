@@ -20,6 +20,20 @@
 //
 export const nl = {
   common: {
+    safety_number_compare: "Veiligheidsnummers vergelijken",
+    safety_number_section_title: "Versleuteling",
+    safety_number: "Veiligheidsnummer",
+    safety_number_not_verified: "Niet geverifieerd",
+    safety_number_verified: "Geverifieerd",
+    safety_number_status_changed: "Gewijzigd",
+    safety_number_changed: "Veiligheidsnummer gewijzigd",
+    safety_number_description: "Om zeker te weten dat alleen {{name}} je versleutelde mail kan lezen, vergelijk je deze cijfers met die op het apparaat van {{name}}, persoonlijk of tijdens een gesprek.",
+    safety_number_changed_description: "De accountsleutel van {{name}} is gewijzigd. Je mail is nog steeds versleuteld. Om zeker te weten dat niemand anders de sleutels van {{name}} heeft, vergelijk je de veiligheidsnummers opnieuw.",
+    safety_number_unavailable: "Het veiligheidsnummer is nu niet beschikbaar. Probeer het later opnieuw.",
+    safety_number_copy: "Nummer kopiëren",
+    safety_number_mark_verified: "Markeren als geverifieerd",
+    safety_number_clear: "Verificatie verwijderen",
+    safety_number_save_failed: "De verificatie is niet opgeslagen. Probeer het opnieuw.",
     couldnt_load: "Laden mislukt.",
     try_again_action: "Opnieuw proberen",
     merge_primary_label: "Primair",
@@ -2393,6 +2407,10 @@ export const nl = {
     gmail_wizard_step_4_title: "Vul je e-mailadres in",
     not_synced_tooltip: "Dit account is nog niet gesynchroniseerd.",
     remove_account_tooltip: "Account verwijderen",
+    show_reply_buttons: "Antwoordknoppen tonen",
+    show_reply_buttons_description: "Toont de knoppen Beantwoorden en Doorsturen onder elk bericht. Je kunt nog steeds antwoorden via het berichtmenu of met sneltoetsen.",
+    show_inbox_footer: "Voettekst van de maillijst tonen",
+    show_inbox_footer_description: "Toont opslaggebruik, juridische links en recente apparaatactiviteit onder je maillijst.",
     show_side_panel: "Zijpaneel tonen",
     sync_now_tooltip: "Nu synchroniseren",
     purge_locked_folder_on_delete: "Inhoud van beveiligde mappen vernietigen",
@@ -6340,6 +6358,10 @@ export const nl = {
       "{{count}} berichten zonder afzender of inhoud overgeslagen",
     import_invalid_skipped_one:
       "{{count}} bericht zonder afzender of inhoud overgeslagen",
+    import_too_large_skipped:
+      "{{count}} e-mails zijn groter dan de limiet van {{limit}} MB en zijn niet geïmporteerd",
+    import_too_large_skipped_one:
+      "{{count}} e-mail is groter dan de limiet van {{limit}} MB en is niet geïmporteerd",
     import_folder_hint:
       "Sommige e-mails niet gevonden? Controleer de mappen Spam en Verzonden - geïmporteerde e-mails kunnen daar worden gesorteerd.",
     n_failed_count: "{{count}} mislukt",
@@ -9648,8 +9670,14 @@ export const nl = {
       "De versleutelingsidentiteit van deze afzender is veranderd sinds je voor het laatst berichten hebt uitgewisseld. Als je dat niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
     sender_identity_downgraded:
       "De berichten van deze afzender hebben geen post-quantumbescherming meer. Als je dat niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
+    recipient_identity_downgraded:
+      "Berichten aan {{email}} hebben geen post-quantumbescherming meer. Als je dat niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
     sender_identity_unreadable:
       "De opgeslagen versleutelingssleutel van deze afzender kan op dit apparaat niet worden gelezen, dus dit bericht kan niet worden geverifieerd. Bevestig de sleutel op een andere manier bij deze persoon en kies daarna Nieuwe sleutel vertrouwen.",
+    sender_identity_unverified:
+      "Er kan niet worden geverifieerd dat dit bericht van deze afzender komt. Als je het niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
+    sender_identity_mismatch:
+      "Dit bericht is versleuteld met een sleutel die niet overeenkomt met de sleutel die deze afzender heeft gepubliceerd. Vertrouw het pas als je de sleutel op een andere manier met deze persoon hebt bevestigd.",
     recipient_identity_changed:
       "De versleutelingssleutel van {{email}} is gewijzigd. Als je dat niet verwachtte, bevestig de wijziging dan op een andere manier met deze persoon voordat je gevoelige informatie verstuurt.",
     message_password_requirements:
@@ -10878,6 +10906,8 @@ export const nl = {
     address_n: "Adres {{n}}",
     address_must_begin_end_alphanumeric:
       "Het e-mailadres moet beginnen en eindigen met een letter of cijfer.",
+    addresses_step_check_failed:
+      "De beveiligingscontrole is niet voltooid. Probeer het opnieuw of sla deze stap over.",
     custom_domain_step_title: "Personaliseer je adres met een eigen domein",
     custom_domain_step_desc:
       "Verstuur en ontvang e-mail vanaf een adres op een domein dat van jou is.",
@@ -11743,7 +11773,7 @@ export const nl = {
       "Dit PST-bestand bevat geen leesbare e-mails. Probeer een andere export.",
     no_data_in_csv: "Dit CSV-bestand bevat geen rijen. Probeer een ander bestand.",
     email_skipped_size:
-      "E-mail {{number}} is overgeslagen omdat het de limiet van 50 MB overschrijdt. De rest van je import gaat door.",
+      "E-mail {{number}} is overgeslagen omdat het de limiet van {{limit}} MB overschrijdt. De rest van je import gaat door.",
     failed_parse_email:
       "E-mail {{number}} kon niet worden gelezen: {{error}}. De rest van je import gaat door.",
     failed_parse_pst:
@@ -13093,6 +13123,8 @@ export const nl = {
     force_dark_mode_emails: "donkere e-mails, e-mail omkeren, donkere modus e-mail",
     sidebar_width: "zijbalkbreedte, zijbalkgrootte, paneelbreedte",
     minimize_sidebar: "zijbalk inklappen, zijbalk verbergen, zijbalk minimaliseren",
+    show_reply_buttons: "antwoordknop, doorstuurknop, antwoorden verbergen, minder rommel",
+    show_inbox_footer: "voettekst, opslagbalk, voettekst verbergen, onderbalk",
     show_side_panel: "contactenbalk, zijpaneel, zijpaneel uitschakelen",
     sidebar_layout: "zijbalk herschikken, mappen verbergen, labels verbergen, aliassen verbergen, zijbalkitems verbergen, volgorde zijbalk, linkerpaneel",
     default_reply: "allen beantwoorden, afzender beantwoorden, standaard antwoord",

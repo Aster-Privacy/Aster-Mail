@@ -399,7 +399,7 @@ export function AliasesSection({
                 {t("settings.domain_purchase_banner_subtitle")}
               </p>
               <button
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[14px] text-[14px] font-semibold bg-white text-blue-900"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-[14px] font-semibold bg-white text-blue-900"
                 style={{
                   boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
                   WebkitTapHighlightColor: "transparent",

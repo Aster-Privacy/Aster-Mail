@@ -106,6 +106,7 @@ describe("press_feedback", () => {
       <button id="menu" data-ripple><span id="icon">i</span></button>
       <button id="other" data-ripple>o</button>
       <button id="off" data-ripple disabled>x</button>
+      <button id="logo_button" data-no-press type="button"><img id="logo_image" alt="" /></button>
       <div id="body"><p id="text">hello world</p></div>
       <div contenteditable="true"><button id="inside_editor">b</button></div>
       <textarea id="area"></textarea>
@@ -139,6 +140,15 @@ describe("press_feedback", () => {
     stop();
     vi.useRealTimers();
     document.body.innerHTML = "";
+  });
+
+  it("never presses a no-press logo button or its image", () => {
+    expect(find_press_target(document.getElementById("logo_button"))).toBeNull();
+    expect(find_press_target(document.getElementById("logo_image"))).toBeNull();
+    pointer("pointerdown", document.getElementById("logo_image")!);
+    expect(
+      document.getElementById("logo_button")!.hasAttribute(PRESS_ATTRIBUTE),
+    ).toBe(false);
   });
 
   it("clears the ripple when its element stops being a ripple target", () => {

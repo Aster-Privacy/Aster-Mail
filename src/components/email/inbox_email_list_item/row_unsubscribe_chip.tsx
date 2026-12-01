@@ -83,7 +83,7 @@ export function RowUnsubscribeChip({ email }: RowUnsubscribeChipProps) {
 
   return (
     <button
-      className="inline-flex h-7 items-center rounded-[14px] px-2 text-[12.5px] font-medium leading-none text-txt-muted transition-colors hover:bg-black/10 hover:text-txt-primary dark:hover:bg-white/10"
+      className="inline-flex h-7 items-center rounded-xl px-2 text-[12.5px] font-medium leading-none text-txt-muted transition-colors hover:bg-black/10 hover:text-txt-primary dark:hover:bg-white/10"
       data-testid="row-unsubscribe"
       type="button"
       onClick={(e) => {

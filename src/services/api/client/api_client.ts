@@ -140,6 +140,8 @@ const OUTGOING_CHECKPOINT_TIMEOUT_MS = 6000;
 const REQUEST_HOLD_MAX_WAIT_MS = 20_000;
 const REQUEST_HOLD_TIMED_OUT = Symbol("request_hold_timed_out");
 const REFRESH_LOCK_PREFIX = "aster-session-refresh";
+const REFRESH_RECOVERY_ATTEMPTS = 3;
+const REFRESH_RECOVERY_BACKOFF_MS = 1000;
 
 interface TimedResponse {
   response: Response;
@@ -171,6 +173,24 @@ function is_transient_response(result: {
     typeof result.status === "number" &&
     (TRANSIENT_RESPONSE_STATUSES.has(result.status) || result.status >= 500)
   );
+}
+
+const RECOVERY_RETRY_STATUSES = new Set([408, 425, 429]);
+
+function is_transient_recovery_failure(result: {
+  code?: unknown;
+  status?: unknown;
+}): boolean {
+  if (
+    typeof result.code === "string" &&
+    TRANSIENT_RESPONSE_CODES.has(result.code)
+  ) {
+    return true;
+  }
+
+  if (typeof result.status !== "number" || result.status === 0) return true;
+
+  return RECOVERY_RETRY_STATUSES.has(result.status) || result.status >= 500;
 }
 
 const EXPECTED_USER_HEADER = "X-Aster-Expected-User";
@@ -444,6 +464,28 @@ export class ApiClient {
       return false;
     }
 
+    for (
+      let attempt = 0;
+      attempt < REFRESH_RECOVERY_ATTEMPTS;
+      attempt += 1
+    ) {
+      if (attempt > 0) {
+        await this.delay(REFRESH_RECOVERY_BACKOFF_MS * attempt);
+      }
+
+      const outcome = await this.attempt_refresh_cookie_recovery();
+
+      if (outcome !== "transient") {
+        return outcome === "recovered";
+      }
+    }
+
+    return false;
+  }
+
+  private async attempt_refresh_cookie_recovery(): Promise<
+    "recovered" | "denied" | "transient"
+  > {
     try {
       const body: { refresh_token?: string; expected_user_id?: string } = {};
 
@@ -464,7 +506,7 @@ export class ApiClient {
       }>("/core/v1/auth/refresh", body, { skip_session_refresh: true });
 
       if (!response.data?.csrf_token) {
-        return false;
+        return is_transient_recovery_failure(response) ? "transient" : "denied";
       }
 
       clear_csrf_cache();
@@ -479,9 +521,9 @@ export class ApiClient {
         );
       }
 
-      return true;
+      return "recovered";
     } catch {
-      return false;
+      return "transient";
     }
   }
 

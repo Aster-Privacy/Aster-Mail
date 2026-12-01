@@ -86,10 +86,10 @@ function ComposeWindowFallback({
       aria-label={t("common.loading")}
       className={`flex items-center justify-center shadow-[var(--aster-floating-shadow)] overflow-hidden bg-[var(--aster-dialog-bg,var(--modal-bg))] text-txt-muted ${
         shell_mode === "minimized"
-          ? "h-[53px] rounded-t-[var(--aster-radius-floating,16px)]"
+          ? "h-[53px] rounded-t-[var(--aster-radius-floating)]"
           : shell_mode === "expanded"
-            ? "fixed inset-4 z-50 rounded-[var(--aster-radius-floating,16px)]"
-            : "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-t-[var(--aster-radius-floating,16px)]"
+            ? "fixed inset-4 z-50 rounded-[var(--aster-radius-floating)]"
+            : "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-t-[var(--aster-radius-floating)]"
       }`}
       role="status"
       style={

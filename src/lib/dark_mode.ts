@@ -45,10 +45,36 @@ export function is_dark_only_color_theme(color_theme: unknown): boolean {
   return typeof color_theme === "string" && dark_only_set.has(color_theme);
 }
 
+const THEME_SWITCHING_CLASS = "aster_theme_switching";
+
+let release_frame: number | null = null;
+
+export function freeze_theme_transitions(): void {
+  if (
+    typeof document === "undefined" ||
+    typeof requestAnimationFrame === "undefined"
+  )
+    return;
+  const root = document.documentElement;
+
+  root.classList.add(THEME_SWITCHING_CLASS);
+  if (release_frame !== null) cancelAnimationFrame(release_frame);
+  release_frame = requestAnimationFrame(() => {
+    release_frame = requestAnimationFrame(() => {
+      release_frame = null;
+      root.classList.remove(THEME_SWITCHING_CLASS);
+    });
+  });
+}
+
 function apply_dark_class(): void {
   if (typeof document === "undefined") return;
 
   const is_dark = theme_is_dark || palette_forces_dark;
+
+  if (document.documentElement.classList.contains("dark") !== is_dark) {
+    freeze_theme_transitions();
+  }
 
   document.documentElement.classList.toggle("dark", is_dark);
   document.documentElement.classList.toggle("light", !is_dark);

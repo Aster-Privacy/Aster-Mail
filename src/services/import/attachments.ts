@@ -20,11 +20,18 @@
 //
 import type { ParsedAttachment, ParsedEmail } from "./types";
 import type { Attachment } from "@/components/compose/compose_shared_core";
-import type { ImportedAttachmentData } from "@/services/api/email_import";
+import type {
+  ImportedAttachmentData,
+  ImportedEmailData,
+} from "@/services/api/email_import";
 
 import { encrypt_attachments_for_send } from "@/services/crypto/attachment_crypto";
 
 export const MAX_IMPORT_BATCH_ATTACHMENT_BYTES = 48 * 1024 * 1024;
+export const MAX_IMPORT_ENVELOPE_BYTES = 80 * 1024 * 1024;
+export const MAX_IMPORT_REQUEST_BYTES = 88 * 1024 * 1024;
+
+export type ImportRequestFit = "fits" | "too_large";
 
 export function importable_attachments(email: ParsedEmail): ParsedAttachment[] {
   return email.attachments.filter(
@@ -82,4 +89,22 @@ export function encrypted_attachment_bytes(
       attachment.encrypted_meta.length,
     0,
   );
+}
+
+export function import_email_bytes(
+  email: Pick<ImportedEmailData, "encrypted_envelope" | "attachments">,
+): number {
+  return (
+    email.encrypted_envelope.length +
+    encrypted_attachment_bytes(email.attachments)
+  );
+}
+
+export function import_request_fit(
+  email: Pick<ImportedEmailData, "encrypted_envelope" | "attachments">,
+): ImportRequestFit {
+  return email.encrypted_envelope.length > MAX_IMPORT_ENVELOPE_BYTES ||
+    import_email_bytes(email) > MAX_IMPORT_REQUEST_BYTES
+    ? "too_large"
+    : "fits";
 }

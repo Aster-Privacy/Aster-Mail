@@ -196,6 +196,8 @@ export interface SettingsKeywordsTranslations {
   force_dark_mode_emails: string;
   sidebar_width: string;
   minimize_sidebar: string;
+  show_reply_buttons: string;
+  show_inbox_footer: string;
   show_side_panel: string;
   sidebar_layout: string;
   default_reply: string;
@@ -1169,6 +1171,20 @@ export interface MailRulesTranslations {
 }
 
 export interface CommonTranslations {
+  safety_number_compare: string;
+  safety_number_section_title: string;
+  safety_number: string;
+  safety_number_not_verified: string;
+  safety_number_verified: string;
+  safety_number_status_changed: string;
+  safety_number_changed: string;
+  safety_number_description: string;
+  safety_number_changed_description: string;
+  safety_number_unavailable: string;
+  safety_number_copy: string;
+  safety_number_mark_verified: string;
+  safety_number_clear: string;
+  safety_number_save_failed: string;
   couldnt_load: string;
   try_again_action: string;
   post_quantum_unavailable_title: string;
@@ -5856,6 +5872,10 @@ export interface SettingsTranslations {
   compact_mode_description: string;
   minimize_sidebar: string;
   minimize_sidebar_description: string;
+  show_reply_buttons: string;
+  show_reply_buttons_description: string;
+  show_inbox_footer: string;
+  show_inbox_footer_description: string;
   show_side_panel: string;
   show_side_panel_description: string;
   enable_shortcuts_description: string;
@@ -7139,6 +7159,8 @@ export interface SettingsTranslations {
   import_drafts_chats_skipped_one?: string;
   import_invalid_skipped: string;
   import_invalid_skipped_one?: string;
+  import_too_large_skipped: string;
+  import_too_large_skipped_one?: string;
   import_folder_hint: string;
   n_failed_count: string;
   import_folders_skipped: string;
@@ -8876,7 +8898,10 @@ export interface MailTranslations {
   alias_sent_indexing: string;
   sender_identity_rotated: string;
   sender_identity_downgraded: string;
+  recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
+  sender_identity_unverified: string;
+  sender_identity_mismatch: string;
   recipient_identity_changed: string;
   message_password_requirements: string;
   recipient_identity_untrusted: string;
@@ -10064,6 +10089,7 @@ export interface AuthTranslations {
   addresses_step_desc: string;
   address_n: string;
   address_must_begin_end_alphanumeric: string;
+  addresses_step_check_failed: string;
   custom_domain_step_title: string;
   custom_domain_step_desc: string;
   custom_domain_own: string;

@@ -611,7 +611,7 @@ export function PaymentMethodsModal({
             </button>
           )}
           <button
-            className="flex items-center justify-center rounded-[14px] p-1.5 transition-colors hover:opacity-80"
+            className="flex items-center justify-center rounded-xl p-1.5 transition-colors hover:opacity-80"
             disabled={is_any_busy}
             style={{ color: "var(--text-tertiary)" }}
             onClick={() => handle_delete(method.id)}

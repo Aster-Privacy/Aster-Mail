@@ -20,6 +20,20 @@
 //
 export const fr = {
   common: {
+    safety_number_compare: "Comparer les numéros de sécurité",
+    safety_number_section_title: "Chiffrement",
+    safety_number: "Numéro de sécurité",
+    safety_number_not_verified: "Non vérifié",
+    safety_number_verified: "Vérifié",
+    safety_number_status_changed: "Modifié",
+    safety_number_changed: "Le numéro de sécurité a changé",
+    safety_number_description: "Pour vous assurer que seul {{name}} peut lire vos e-mails chiffrés, comparez ces chiffres avec ceux affichés sur l’appareil de {{name}}, en personne ou lors d’un appel.",
+    safety_number_changed_description: "La clé de compte de {{name}} a changé. Vos e-mails restent chiffrés. Pour vous assurer que personne d’autre ne détient les clés de {{name}}, comparez à nouveau les numéros de sécurité.",
+    safety_number_unavailable: "Le numéro de sécurité n’est pas disponible pour le moment. Réessayez plus tard.",
+    safety_number_copy: "Copier le numéro",
+    safety_number_mark_verified: "Marquer comme vérifié",
+    safety_number_clear: "Retirer la vérification",
+    safety_number_save_failed: "La vérification n’a pas été enregistrée. Réessayez.",
     couldnt_load: "Échec du chargement.",
     try_again_action: "Réessayer",
     merge_primary_label: "Principal",
@@ -2412,6 +2426,10 @@ export const fr = {
     gmail_wizard_step_4_title: "Saisissez votre adresse e-mail",
     last_sync_tooltip: "Date de la dernière synchronisation de ce compte",
     not_synced_tooltip: "Ce compte n’a pas encore été synchronisé.",
+    show_reply_buttons: "Afficher les boutons de réponse",
+    show_reply_buttons_description: "Affiche les boutons Répondre et Transférer sous chaque message. Vous pouvez toujours répondre depuis le menu du message ou avec les raccourcis clavier.",
+    show_inbox_footer: "Afficher le pied de la liste des e-mails",
+    show_inbox_footer_description: "Affiche l’utilisation du stockage, les liens légaux et l’activité récente des appareils sous votre liste d’e-mails.",
     show_side_panel: "Afficher le panneau latéral",
     sync_now_tooltip: "Synchroniser maintenant",
     purge_locked_folder_on_delete: "Purger le contenu des dossiers protégés",
@@ -6537,6 +6555,10 @@ export const fr = {
       "{{count}} messages sans expéditeur ni contenu ignorés",
     import_invalid_skipped_one:
       "{{count}} message sans expéditeur ni contenu ignoré",
+    import_too_large_skipped:
+      "{{count}} e-mails dépassent la limite de {{limit}} Mo et n'ont pas été importés",
+    import_too_large_skipped_one:
+      "{{count}} e-mail dépasse la limite de {{limit}} Mo et n'a pas été importé",
     import_folder_hint:
       "Vous ne trouvez pas certains e-mails ? Vérifiez vos dossiers Spam et Envoyés - les e-mails importés peuvent y être classés.",
     n_failed_count: "{{count}} échec",
@@ -9778,8 +9800,14 @@ export const fr = {
       "L'identité de chiffrement de cet expéditeur a changé depuis votre dernier échange de messages. Si vous ne vous y attendiez pas, confirmez-le avec cette personne par un autre moyen.",
     sender_identity_downgraded:
       "Les messages de cet expéditeur ne bénéficient plus de la protection post-quantique. Si vous ne vous y attendiez pas, confirmez-le avec cette personne par un autre moyen.",
+    recipient_identity_downgraded:
+      "Les messages envoyés à {{email}} ne bénéficient plus de la protection post-quantique. Si vous ne vous y attendiez pas, confirmez-le avec cette personne par un autre moyen.",
     sender_identity_unreadable:
       "La clé de chiffrement enregistrée de cet expéditeur est illisible sur cet appareil, ce message ne peut donc pas être vérifié. Pour vérifier de nouveau ses messages, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
+    sender_identity_unverified:
+      "Impossible de vérifier que ce message provient de cet expéditeur. Si vous ne l'attendiez pas, confirmez-le auprès de cette personne par un autre moyen.",
+    sender_identity_mismatch:
+      "Ce message a été chiffré avec une clé qui ne correspond pas à la clé publiée par cet expéditeur. Ne vous y fiez pas avant d'avoir confirmé sa clé auprès de cette personne par un autre moyen.",
     recipient_identity_changed:
       "La clé de chiffrement de {{email}} a changé. Si vous ne vous y attendiez pas, confirmez ce changement avec cette personne par un autre moyen avant d'envoyer des informations sensibles.",
     message_password_requirements:
@@ -11032,6 +11060,8 @@ export const fr = {
     address_n: "Adresse {{n}}",
     address_must_begin_end_alphanumeric:
       "L'adresse e-mail doit commencer et se terminer par une lettre ou un chiffre.",
+    addresses_step_check_failed:
+      "La vérification de sécurité n'a pas abouti. Réessayez ou ignorez cette étape.",
     custom_domain_step_title:
       "Personnalisez votre adresse avec un domaine personnalisé",
     custom_domain_step_desc:
@@ -11800,7 +11830,7 @@ export const fr = {
       "astermail.org et aster.cx ne peuvent pas être utilisés ici. Utilisez un autre domaine qui vous appartient.",
     domain_too_long: "Ce domaine est trop long. Utilisez-en un plus court.",
     email_skipped_size:
-      "L'e-mail {{number}} a été ignoré car il dépasse la limite de 50 Mo. Le reste de votre importation continue.",
+      "L'e-mail {{number}} a été ignoré car il dépasse la limite de {{limit}} Mo. Le reste de votre importation continue.",
     emails_skipped_invalid: "{{count}} e-mail(s) ignoré(s) - invalide(s)",
     encryption_keys_not_loaded:
       "Vos clés privées sont verrouillées sur cet appareil. Pour les déverrouiller, saisissez votre mot de passe. Vos clés sur le serveur sont inchangées.",
@@ -13251,6 +13281,8 @@ export const fr = {
     force_dark_mode_emails: "Forcer le mode sombre pour les e-mails, e-mails sombres, inverser l'e-mail, mode sombre e-mail",
     sidebar_width: "Largeur de la barre latérale, taille de la barre latérale, largeur du panneau",
     minimize_sidebar: "Réduire la barre latérale, replier la barre latérale, masquer la barre latérale",
+    show_reply_buttons: "bouton répondre, bouton transférer, masquer répondre, moins encombré",
+    show_inbox_footer: "pied de page, barre de stockage, masquer le pied, barre inférieure",
     show_side_panel: "Afficher le panneau latéral, barre des contacts, panneau latéral, désactiver le panneau latéral",
     sidebar_layout: "Disposition de la barre latérale, réorganiser la barre latérale, masquer les dossiers, masquer les libellés, masquer les alias, ordre de la barre latérale, panneau de gauche",
     default_reply: "Réponse par défaut, répondre à tous, répondre à l'expéditeur",

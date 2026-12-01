@@ -5,6 +5,7 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
+    "core:window:allow-set-theme",
     "core:tray:default",
     "core:menu:default",
     "shell:allow-open",

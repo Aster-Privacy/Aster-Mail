@@ -595,7 +595,7 @@ export function FolderPasswordModal({
           <motion.div
             ref={dialog_ref}
             animate={{ opacity: 1 }}
-            className="relative w-full max-w-[400px] overflow-hidden rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+            className="relative w-full max-w-[400px] overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
             exit={{ opacity: 0 }}
             initial={reduce_motion ? false : { opacity: 0 }}
             tabIndex={-1}
@@ -610,7 +610,7 @@ export function FolderPasswordModal({
                   <p className="text-[13px] text-txt-muted">{folder_name}</p>
                 </div>
                 <button
-                  className="p-1.5 rounded-[14px] hover:bg-[var(--aster-hover)] transition-colors text-txt-muted"
+                  className="p-1.5 rounded-xl hover:bg-[var(--aster-hover)] transition-colors text-txt-muted"
                   onClick={handle_close}
                 >
                   <XMarkIcon className="w-4 h-4" />
