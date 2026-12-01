@@ -62,6 +62,7 @@ import {
   clamp_undo_seconds,
 } from "./shared";
 import { TranslationPacks } from "./translation_packs";
+import { DownloadFolderSetting } from "./download_folder_setting";
 import { SidebarLayoutSetting } from "./sidebar_layout_setting";
 import { apply_spam_settings_patch } from "./spam_settings_sync";
 
@@ -1592,6 +1593,7 @@ export function BehaviorSection() {
             title={t("settings.hide_dock_on_close")}
           />
         )}
+        {is_desktop_app && <DownloadFolderSetting />}
         <ToggleSetting
           description={t("settings.developer_mode_description")}
           enabled={dev_mode_enabled}

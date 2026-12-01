@@ -308,6 +308,7 @@ export interface SettingsKeywordsTranslations {
   start_minimized: string;
   close_to_tray: string;
   hide_dock_on_close: string;
+  download_location: string;
   sidebar_mail_items: string;
   sidebar_show_all_folders: string;
   quick_preview_text: string;
@@ -4193,6 +4194,14 @@ export interface SettingsTranslations {
   close_to_tray_description: string;
   hide_dock_on_close: string;
   hide_dock_on_close_description: string;
+  download_location: string;
+  download_location_description: string;
+  download_location_change: string;
+  download_location_reset: string;
+  download_location_changed: string;
+  download_location_reset_done: string;
+  download_location_unwritable: string;
+  download_location_unavailable: string;
   default_email_app: string;
   default_email_app_description: string;
   default_email_app_desktop_description: string;
