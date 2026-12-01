@@ -20,6 +20,7 @@
 import { encrypted_get, encrypted_set } from "./encrypted_storage";
 import { has_vault_in_memory } from "./memory_key_store";
 import { load_storage_write_key_bytes } from "./storage_write_key";
+
 import { ignore_error } from "@/lib/ignore_error";
 
 export const MAX_PREKEY_CONSUMED_ENTRIES = 4096;

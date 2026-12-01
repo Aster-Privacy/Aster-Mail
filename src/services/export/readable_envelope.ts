@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MailOrigin } from "@/services/crypto/internal_sender_authentication";
 import type { DecryptedEnvelope } from "@/types/email";
 
 import { is_html_content } from "@/lib/html_text";
@@ -31,7 +32,6 @@ import {
   split_pgp_block,
 } from "@/utils/email_crypto";
 import { is_undecryptable_body } from "@/utils/undecryptable_body";
-import type { MailOrigin } from "@/services/crypto/internal_sender_authentication";
 
 const RATCHET_TYPE_MARKER = '"type":"double_ratchet';
 

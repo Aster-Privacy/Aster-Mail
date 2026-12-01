@@ -37,7 +37,6 @@ import {
 } from "./prekey_seal";
 import { zero_uint8_array } from "./secure_memory";
 import { is_prekey_secret_key_binding_enabled } from "./prekey_secret_binding";
-import { ignore_error } from "@/lib/ignore_error";
 import {
   MAX_PREKEY_CONSUMED_ENTRIES,
   prekey_accepts,
@@ -45,6 +44,7 @@ import {
   with_prekey_consumed,
 } from "./prekey_consumed_log";
 
+import { ignore_error } from "@/lib/ignore_error";
 import { api_client } from "@/services/api/client";
 
 const PQ_PREKEY_STORAGE_PREFIX = "pq_prekey_secret_";
