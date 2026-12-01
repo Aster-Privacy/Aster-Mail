@@ -204,7 +204,6 @@ export function UndoSendContainer({
         sound: "none",
         email_ids: [],
         duration_ms: remaining * 1000,
-        hide_dismiss: true,
         resume_key: undo_send_toast_key(pending_data.id),
         actions: [
           {

@@ -576,7 +576,11 @@ export function ActionToast({ position }: ActionToastProps) {
 
   const handle_cancel = useCallback(() => {
     toast?.on_cancel?.();
-    hide_action_toast();
+    if (toast?.resume_key) {
+      release_action_toast(toast.resume_key);
+    } else {
+      hide_action_toast();
+    }
   }, [toast]);
 
   const progress_percentage =
