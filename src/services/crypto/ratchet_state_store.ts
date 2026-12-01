@@ -37,7 +37,7 @@ import {
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
 const RATCHET_INDEX_KEY = "ratchet_conversation_index";
-const MAX_ARCHIVED_RATCHET_STATES = 3;
+const MAX_ARCHIVED_RATCHET_STATES = 2;
 
 export const ARCHIVED_RATCHET_STATE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -178,6 +178,10 @@ function stamp_and_prune(
     kept.push(entry);
   }
 
+  if (kept.length > MAX_ARCHIVED_RATCHET_STATES) {
+    return { kept: kept.slice(-MAX_ARCHIVED_RATCHET_STATES), changed: true };
+  }
+
   return { kept, changed };
 }
 
@@ -196,11 +200,11 @@ async function write_archive(
   await scoped_set(RATCHET_STATE_PREFIX, uid, name, entries, storage_key);
 }
 
-export async function load_archived_ratchet_states(
+async function prune_archive(
+  storage_key: CryptoKey,
+  uid: string | null,
   conversation_id: string,
-): Promise<DoubleRatchet[]> {
-  const storage_key = await get_storage_encryption_key();
-  const uid = await current_account_uid();
+): Promise<ArchivedRatchetState[]> {
   const name = archive_name(conversation_id);
   const archived = await scoped_get<ArchivedRatchetState[]>(
     RATCHET_STATE_PREFIX,
@@ -217,6 +221,27 @@ export async function load_archived_ratchet_states(
   if (changed) {
     await write_archive(storage_key, uid, name, kept);
   }
+
+  return kept;
+}
+
+export async function prune_ratchet_archives(): Promise<void> {
+  const storage_key = await get_storage_encryption_key();
+  const uid = await current_account_uid();
+  const index =
+    (await encrypted_get<string[]>(index_key_for(uid), storage_key)) || [];
+
+  for (const conversation_id of index) {
+    await prune_archive(storage_key, uid, conversation_id);
+  }
+}
+
+export async function load_archived_ratchet_states(
+  conversation_id: string,
+): Promise<DoubleRatchet[]> {
+  const storage_key = await get_storage_encryption_key();
+  const uid = await current_account_uid();
+  const kept = await prune_archive(storage_key, uid, conversation_id);
 
   return kept.flatMap((entry) => {
     const ratchet = deserialize_or_null({

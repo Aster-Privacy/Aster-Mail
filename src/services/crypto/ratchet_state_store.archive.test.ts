@@ -71,6 +71,7 @@ import {
   ARCHIVED_RATCHET_STATE_MAX_AGE_MS,
   archive_ratchet_state,
   load_archived_ratchet_states,
+  prune_ratchet_archives,
 } from "@/services/crypto/ratchet_state_store";
 import {
   RATCHET_STATE_PREFIX,
@@ -225,12 +226,39 @@ describe("archived ratchet state expiry", () => {
     expect(await loaded_tags()).toEqual([]);
   });
 
-  it("still keeps only the three most recent archived states", async () => {
+  it("keeps only the two most recent archived states", async () => {
     for (const tag of ["a", "b", "c", "d"]) {
       await archive_ratchet_state(make_state(tag));
     }
 
-    expect(await loaded_tags()).toEqual(["root-b", "root-c", "root-d"]);
+    expect(await loaded_tags()).toEqual(["root-c", "root-d"]);
+  });
+
+  it("deletes an expired archive of an untouched conversation on the scheduled sweep", async () => {
+    h.store.set("ratchet_conversation_index_user-1", [CONVERSATION]);
+    await archive_ratchet_state(make_state("a"));
+    vi.setSystemTime(START + 31 * DAY_MS);
+
+    await prune_ratchet_archives();
+
+    expect(await read_raw()).toBeFalsy();
+  });
+
+  it("trims an archive written by an older release to the cap on the sweep", async () => {
+    h.store.set("ratchet_conversation_index_user-1", [CONVERSATION]);
+    await write_raw(
+      ["a", "b", "c"].map((tag) => ({
+        ...make_state(tag),
+        archived_at: START,
+      })),
+    );
+
+    await prune_ratchet_archives();
+
+    expect((await read_raw())!.map((entry) => entry.state.root_key)).toEqual([
+      "root-b",
+      "root-c",
+    ]);
   });
 
   it("hands the ratchet only the serialized state, not the archive time", async () => {

@@ -44,7 +44,10 @@ import {
   retain_replaced_ratchet_keys,
   vault_holds_ratchet_keys,
 } from "./ratchet_key_continuity";
-import { clear_all_ratchet_states } from "./ratchet_state_store";
+import {
+  clear_all_ratchet_states,
+  prune_ratchet_archives,
+} from "./ratchet_state_store";
 import { report_envelope_capability_if_due } from "./envelope_capability";
 import { with_vault_write_lock } from "./vault_write_lock";
 import {
@@ -150,6 +153,9 @@ export async function push_vault_to_server(
 }
 
 let in_flight: Promise<boolean> | null = null;
+let archives_pruned_at = 0;
+
+const ARCHIVE_PRUNE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 async function report_capability(): Promise<void> {
   try {
@@ -168,6 +174,11 @@ async function report_capability(): Promise<void> {
         lane_vault.ratchet_identity_key,
         lane_vault.ratchet_identity_public,
       ).catch(() => false);
+    }
+
+    if (Date.now() - archives_pruned_at >= ARCHIVE_PRUNE_INTERVAL_MS) {
+      archives_pruned_at = Date.now();
+      await prune_ratchet_archives().catch(() => undefined);
     }
 
     const result = await report_envelope_capability_if_due(user_id);
