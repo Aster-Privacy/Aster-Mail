@@ -223,15 +223,14 @@ export function displayed_sender_verification(
 ): SenderVerificationStatus | undefined {
   const status = flags.sender_verification;
 
-  if (flags.is_external === false) {
-    if (
-      is_received_message(flags) &&
-      !shows_end_to_end(flags) &&
-      (!status || status === "unknown" || status === "unsigned")
-    ) {
-      return "unsigned";
-    }
-    if (status === "unsigned") return undefined;
+  if (
+    flags.is_external === false &&
+    (status === "unsigned" ||
+      (is_received_message(flags) &&
+        !shows_end_to_end(flags) &&
+        (!status || status === "unknown")))
+  ) {
+    return undefined;
   }
   if (status && status !== "unknown") return status;
 

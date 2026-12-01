@@ -118,6 +118,7 @@ export async function ensure_pgp_key_published(options?: {
     const held_as = await published_key_holder(existing.data, vault);
     const should_republish =
       held_as === "not_held" ||
+      (held_as === "identity_key" && !sealable_at_rest(existing.data)) ||
       (held_as === "previous_key" &&
         (await server_identity_matches_vault(vault.identity_key)));
 
@@ -160,6 +161,12 @@ export async function ensure_pgp_key_published(options?: {
   }
 
   return "failed";
+}
+
+function sealable_at_rest(published: unknown): boolean {
+  return (
+    (published as { sealable_at_rest?: unknown }).sealable_at_rest !== false
+  );
 }
 
 type PublishedKeyHolder = "identity_key" | "previous_key" | "not_held";

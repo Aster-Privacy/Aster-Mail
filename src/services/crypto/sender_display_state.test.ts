@@ -127,7 +127,7 @@ describe("displayed_sender_verification", () => {
   });
 
   it.each([undefined, "unknown", "unsigned"] as const)(
-    "reports unsigned Aster mail without a verified body when the status is %s",
+    "shows Aster mail without a verified body as neutral when the status is %s",
     (status) => {
       expect(
         displayed_sender_verification({
@@ -136,7 +136,7 @@ describe("displayed_sender_verification", () => {
           e2e_verified: false,
           sender_verification: status,
         }),
-      ).toBe("unsigned");
+      ).toBeUndefined();
     },
   );
 });

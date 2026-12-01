@@ -170,6 +170,71 @@ describe("ensure_pgp_key_published", () => {
     expect(republish_pgp_key).not.toHaveBeenCalled();
   });
 
+  it("does not publish a second key when the server can seal to the current one", async () => {
+    const armored = await generate_armored_private_key();
+    const published_public = (
+      await openpgp.readPrivateKey({ armoredKey: armored })
+    )
+      .toPublic()
+      .armor();
+
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: armored,
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: {
+        fingerprint: "ABC",
+        public_key_armored: published_public,
+        sealable_at_rest: true,
+      },
+    });
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("already_published");
+    expect(republish_pgp_key).not.toHaveBeenCalled();
+    expect(install_missing_identity_key).not.toHaveBeenCalled();
+  });
+
+  it("republishes the held key when the server cannot seal to its stored copy", async () => {
+    const armored = await generate_armored_private_key();
+    const published_public = (
+      await openpgp.readPrivateKey({ armoredKey: armored })
+    )
+      .toPublic()
+      .armor();
+
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: armored,
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: {
+        fingerprint: "ABC",
+        public_key_armored: published_public,
+        sealable_at_rest: false,
+      },
+    });
+    vi.mocked(republish_pgp_key).mockResolvedValue({
+      data: { fingerprint: "ABC", success: true },
+    });
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("healed");
+    expect(republish_pgp_key).toHaveBeenCalledTimes(1);
+
+    const payload = vi.mocked(republish_pgp_key).mock.calls[0][0] as Record<
+      string,
+      string
+    >;
+
+    expect(payload.encrypted_private_key.length).toBeGreaterThan(0);
+    expect(
+      (await openpgp.readKey({ armoredKey: payload.public_key_armored }))
+        .getFingerprint(),
+    ).toBe((await openpgp.readPrivateKey({ armoredKey: armored })).getFingerprint());
+  });
+
   it("republishes the vault key when the published key is no longer held", async () => {
     const armored = await generate_armored_private_key();
     const dropped = await generate_armored_private_key();

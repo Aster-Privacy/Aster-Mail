@@ -31,6 +31,7 @@ import {
   split_pgp_block,
 } from "@/utils/email_crypto";
 import { is_undecryptable_body } from "@/utils/undecryptable_body";
+import type { MailOrigin } from "@/services/crypto/internal_sender_authentication";
 
 const RATCHET_TYPE_MARKER = '"type":"double_ratchet';
 
@@ -75,6 +76,7 @@ export async function readable_export_envelope(
   resolve_our_email: () => Promise<string | undefined>,
   message_id: string,
   created_at?: string,
+  origin?: MailOrigin,
 ): Promise<DecryptedEnvelope | null> {
   if (!needs_inner_decryption(envelope)) return envelope;
 
@@ -98,6 +100,7 @@ export async function readable_export_envelope(
     message_id,
     undefined,
     created_at,
+    origin,
   );
 
   let text = processed.body_text ?? "";
