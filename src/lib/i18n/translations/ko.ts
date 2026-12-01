@@ -10896,8 +10896,6 @@ export const ko = {
     use_another_method: "다른 방법 사용",
     webauthn_not_supported:
       "이 브라우저는 보안 키를 지원하지 않습니다. 다른 브라우저를 사용하거나 비밀번호로 로그인하세요.",
-    account_flagged_notice:
-      "자동 보안 시스템이 당분간 계정에 제한을 적용하여 일부 기능을 사용하지 못할 수 있습니다. 나머지 기능은 정상적으로 작동합니다. 잘못되었다고 생각되면 hello@astermail.org로 문의하세요.",
     username_in_use:
       "이 사용자 이름은 이미 사용 중입니다. 다른 이름을 선택하세요.",
     password_breach_warning:

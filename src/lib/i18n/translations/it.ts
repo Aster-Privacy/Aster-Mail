@@ -11327,8 +11327,6 @@ export const it = {
       "Email moderna, crittografata per te e illeggibile per tutti gli altri.",
     recovery_email_required_notice:
       "L'email di recupero è necessaria per prevenire lo spam.",
-    account_flagged_notice:
-      "Il nostro sistema di sicurezza automatico ha posto dei limiti temporanei sul tuo account e alcune funzionalità potrebbero non essere disponibili. Il resto dell'account funziona normalmente. Se pensi che si tratti di un errore, contatta hello@astermail.org.",
     email_copied: "Email copiata",
     device_code_copy: "Copia codice",
     device_code_expired: "Questo codice è scaduto.",

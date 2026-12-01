@@ -11354,8 +11354,6 @@ export const nl = {
     use_another_method: "Een andere verificatiemethode gebruiken",
     webauthn_not_supported:
       "Deze browser ondersteunt geen beveiligingssleutels. Probeer een andere browser of log in met je wachtwoord.",
-    account_flagged_notice:
-      "Ons geautomatiseerde beveiligingssysteem heeft tijdelijk beperkingen op je account geplaatst, en sommige functies zijn mogelijk niet beschikbaar. De rest van je account werkt normaal. Denk je dat dit een vergissing is, neem dan contact op met hello@astermail.org.",
     username_in_use:
       "Deze gebruikersnaam is al in gebruik. Probeer een andere.",
     password_breach_warning:

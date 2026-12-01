@@ -10161,8 +10161,6 @@ export const zh_CN = {
     use_another_method: "使用其他验证方式",
     webauthn_not_supported:
       "此浏览器不支持安全密钥。请换一个浏览器，或使用密码登录。",
-    account_flagged_notice:
-      "我们的自动安全系统暂时限制了您的账户，部分功能可能不可用。账户的其他功能可以正常使用。如果您认为这是误判，请联系 hello@astermail.org。",
     username_in_use: "此用户名已被占用。请换一个试试。",
     password_breach_warning: "此密码已在数据泄露中出现过，建议使用其他密码。",
     plan_selection_title: "选择您的套餐",

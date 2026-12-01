@@ -11383,8 +11383,6 @@ export const pt = {
       "E-mail moderno, encriptado para si e ilegível para todos os outros.",
     browser_login_desc:
       "Abra o Aster Mail no seu navegador, aceda a Definições e introduza este código para associar o seu telemóvel.",
-    account_flagged_notice:
-      "O nosso sistema de segurança automático impôs limites temporários à sua conta, e algumas funcionalidades podem estar indisponíveis. O resto da sua conta funciona normalmente. Se considerar que se trata de um erro, contacte hello@astermail.org.",
     email_copied: "E-mail copiado",
     device_code_copy: "Copiar código",
     device_code_expired: "Este código expirou.",

@@ -11250,8 +11250,6 @@ export const pt_br = {
       "E-mail moderno, criptografado para você e ilegível para todos os outros.",
     browser_login_desc:
       "Abra o Aster Mail no seu navegador, vá em Configurações e digite este código para vincular seu celular.",
-    account_flagged_notice:
-      "Nosso sistema de segurança automático colocou limites temporários na sua conta, e alguns recursos podem estar indisponíveis. O restante da sua conta funciona normalmente. Se você acha que isso é um engano, entre em contato com hello@astermail.org.",
     email_copied: "E-mail copiado",
     device_code_copy: "Copiar código",
     device_code_expired: "Este código expirou.",

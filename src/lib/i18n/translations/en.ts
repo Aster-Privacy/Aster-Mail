@@ -10828,8 +10828,6 @@ export const en: Translations = {
       "A recovery email is required to create an additional account. This helps protect all your accounts.",
     recovery_email_required_notice:
       "Recovery email is required to prevent spam.",
-    account_flagged_notice:
-      "Our automated security system has placed limits on your account for now, and a few features may be unavailable. The rest of your account works normally. If you think this is a mistake, contact hello@astermail.org.",
     username_min_length: "Use at least 3 characters.",
     username_max_length: "Use fewer than 40 characters.",
     username_alphanumeric:
