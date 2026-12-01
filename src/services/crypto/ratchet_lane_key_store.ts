@@ -1,0 +1,218 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { on_vault_cleared } from "./memory_key_store";
+import {
+  LANE_KEY_LIFETIME_SECONDS,
+  LANE_KEY_ROTATE_AFTER_SECONDS,
+  generate_lane_key,
+  open_lane_key_private,
+  parse_lane_key_record,
+  seal_lane_key_private,
+  verify_lane_key_record,
+  type LaneKeyPublic,
+  type LaneKeySecret,
+} from "./ratchet_lane_key";
+
+import { api_client } from "@/services/api/client";
+
+export const RECOVERY_LANE_CAPABILITY_VERSION = 2;
+
+const LANE_KEY_API = "/crypto/v1/ratchet/lane-key";
+const RECIPIENT_CACHE_MS = 10 * 60 * 1000;
+const OWN_REFRESH_MS = 60 * 1000;
+
+interface OwnLaneKeyRow {
+  record: string;
+  sealed_private: string;
+}
+
+const recipient_cache = new Map<
+  string,
+  { key: LaneKeyPublic | null; fetched_at: number }
+>();
+const own_secrets = new Map<string, LaneKeySecret>();
+let own_rows: { rows: OwnLaneKeyRow[]; fetched_at: number } | null = null;
+
+function now_seconds(): number {
+  return Math.floor(Date.now() / 1000);
+}
+
+function wipe_lane_key_cache(): void {
+  for (const secret of own_secrets.values()) {
+    secret.ec_private.fill(0);
+    secret.pq_secret.fill(0);
+  }
+  own_secrets.clear();
+  recipient_cache.clear();
+  own_rows = null;
+}
+
+let vault_listener_armed = false;
+
+function arm_vault_listener(): void {
+  if (vault_listener_armed) return;
+  vault_listener_armed = true;
+  on_vault_cleared(wipe_lane_key_cache);
+}
+
+export async function fetch_recipient_lane_key(
+  identity_public: string,
+): Promise<LaneKeyPublic | null> {
+  const cached = recipient_cache.get(identity_public);
+
+  if (cached && Date.now() - cached.fetched_at < RECIPIENT_CACHE_MS) {
+    return cached.key && cached.key.not_after > now_seconds()
+      ? cached.key
+      : null;
+  }
+
+  let key: LaneKeyPublic | null = null;
+
+  try {
+    arm_vault_listener();
+
+    const response = await api_client.get<{ record: string }>(
+      `${LANE_KEY_API}?identity=${encodeURIComponent(identity_public)}`,
+    );
+
+    if (!response.error && response.data?.record) {
+      key = verify_lane_key_record(
+        response.data.record,
+        identity_public,
+        now_seconds(),
+      );
+    }
+  } catch {
+    key = null;
+  }
+
+  recipient_cache.set(identity_public, { key, fetched_at: Date.now() });
+
+  return key;
+}
+
+async function load_own_rows(force: boolean): Promise<OwnLaneKeyRow[]> {
+  if (
+    own_rows &&
+    (!force || Date.now() - own_rows.fetched_at < OWN_REFRESH_MS)
+  ) {
+    return own_rows.rows;
+  }
+
+  const response = await api_client.get<{ keys: OwnLaneKeyRow[] }>(
+    `${LANE_KEY_API}/own`,
+  );
+
+  if (response.error || !Array.isArray(response.data?.keys)) {
+    throw new Error("lane keys unavailable");
+  }
+
+  own_rows = { rows: response.data.keys, fetched_at: Date.now() };
+
+  return own_rows.rows;
+}
+
+function find_row(
+  rows: OwnLaneKeyRow[],
+  identity_public: string,
+  lane_key_id: number,
+): OwnLaneKeyRow | undefined {
+  return rows.find((row) => {
+    const key = parse_lane_key_record(row.record)?.key;
+
+    return (
+      key?.lane_key_id === lane_key_id &&
+      key.identity_public === identity_public
+    );
+  });
+}
+
+export async function own_lane_key_secret(
+  identity_jwk: string,
+  identity_public: string,
+  lane_key_id: number,
+): Promise<LaneKeySecret | null> {
+  const cache_key = `${identity_public}:${lane_key_id}`;
+  const cached = own_secrets.get(cache_key);
+
+  if (cached) return cached;
+
+  try {
+    arm_vault_listener();
+
+    const row =
+      find_row(await load_own_rows(false), identity_public, lane_key_id) ??
+      find_row(await load_own_rows(true), identity_public, lane_key_id);
+
+    if (!row) return null;
+
+    const secret = await open_lane_key_private(
+      identity_jwk,
+      row.record,
+      row.sealed_private,
+    );
+
+    if (secret) own_secrets.set(cache_key, secret);
+
+    return secret;
+  } catch {
+    return null;
+  }
+}
+
+export async function ensure_lane_key_current(
+  identity_jwk: string,
+  identity_public: string,
+): Promise<boolean> {
+  const now = now_seconds();
+  const newest = (await load_own_rows(true))
+    .map((row) => parse_lane_key_record(row.record)?.key)
+    .filter((key) => key?.identity_public === identity_public)
+    .reduce((max, key) => Math.max(max, key!.not_after), 0);
+
+  if (
+    newest - LANE_KEY_LIFETIME_SECONDS + LANE_KEY_ROTATE_AFTER_SECONDS >
+    now
+  ) {
+    return false;
+  }
+
+  const built = generate_lane_key(identity_jwk, identity_public, now);
+
+  try {
+    const sealed_private = await seal_lane_key_private(
+      identity_jwk,
+      built.record,
+      built.secret,
+    );
+    const response = await api_client.put<{ success: boolean }>(LANE_KEY_API, {
+      record: built.record,
+      sealed_private,
+    });
+
+    own_rows = null;
+
+    return !response.error;
+  } finally {
+    built.secret.ec_private.fill(0);
+    built.secret.pq_secret.fill(0);
+  }
+}

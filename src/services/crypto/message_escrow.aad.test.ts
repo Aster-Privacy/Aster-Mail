@@ -43,7 +43,10 @@ vi.mock("./memory_key_store", () => ({
   }),
 }));
 
-const escrow_switch = vi.hoisted(() => ({ bound_only: true }));
+const escrow_switch = vi.hoisted(() => ({
+  bound_only: true,
+  server_durable: false,
+}));
 
 vi.mock("@/services/api/account_key", () => ({
   get_account_key_capabilities: async () => ({
@@ -76,7 +79,9 @@ vi.mock("@/services/api/client", () => ({
     post: async (_url: string, body: Record<string, string>) => {
       posted.push(body);
 
-      return { data: {} };
+      return {
+        data: escrow_switch.server_durable ? { durable: body.durable } : {},
+      };
     },
     get: async (url: string) => {
       if (url.endsWith("/plaintexts")) {
@@ -500,9 +505,9 @@ odd body`,
 
     expect((await fetch_from_escrow(KEY, ALICE))?.verified).toBe(false);
     expect(cached_flags.get(KEY)).toBe(true);
-    expect(
-      (await fetch_from_escrow("mail-old:BA==:1", ALICE))?.verified,
-    ).toBe(false);
+    expect((await fetch_from_escrow("mail-old:BA==:1", ALICE))?.verified).toBe(
+      false,
+    );
     expect(cached_flags.get("mail-old:BA==:1")).toBe(true);
     expect(await fetch_verified_from_escrow(KEY, ALICE)).toBeNull();
     expect(posted).toHaveLength(0);
@@ -732,5 +737,44 @@ odd body`,
 
     expect(cached.get("mail-a:BA==:1")).toBe("body of a");
     expect(cached.has("mail-b:BA==:1")).toBe(false);
+  });
+});
+
+describe("escrow reports whether the server keeps the copy", () => {
+  beforeEach(() => {
+    posted.length = 0;
+    clear_escrow_miss_cache();
+  });
+
+  it("asks for a durable copy and reports false when the server ignores it", async () => {
+    escrow_switch.server_durable = false;
+
+    expect(await upload_to_escrow(KEY, "real body", ALICE)).toBe(false);
+    expect(
+      posted.every(
+        (entry) => (entry as unknown as { durable: boolean }).durable,
+      ),
+    ).toBe(true);
+  });
+
+  it("reports true once the server confirms a durable copy", async () => {
+    escrow_switch.server_durable = true;
+
+    try {
+      expect(await upload_to_escrow(KEY, "real body", ALICE)).toBe(true);
+    } finally {
+      escrow_switch.server_durable = false;
+    }
+  });
+
+  it("reports false when nothing was written", async () => {
+    escrow_switch.server_durable = true;
+
+    try {
+      expect(await upload_to_escrow(KEY, "", ALICE)).toBe(false);
+      expect(posted).toHaveLength(0);
+    } finally {
+      escrow_switch.server_durable = false;
+    }
   });
 });

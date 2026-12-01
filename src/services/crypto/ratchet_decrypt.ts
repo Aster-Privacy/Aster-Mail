@@ -37,7 +37,6 @@ import { type RatchetKeySet } from "./key_manager_core";
 import {
   fetch_from_escrow,
   fetch_verified_from_escrow,
-  upload_to_escrow,
 } from "./message_escrow";
 import {
   derive_conversation_id,
@@ -86,6 +85,7 @@ import {
   lookup_lane_sender_pin,
   pin_lane_sender,
 } from "./ratchet_lane_sender_pin";
+import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
 import {
   open_recovery_lane,
@@ -920,7 +920,8 @@ async function attempt_ratchet_decrypt(
           identity_key,
           opening,
         );
-        void upload_to_escrow(
+        void escrow_and_strip_lanes(
+          message_id,
           dedupe_key,
           plaintext,
           binding,

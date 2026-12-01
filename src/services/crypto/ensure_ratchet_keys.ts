@@ -38,6 +38,7 @@ import {
   derive_pq_identity_from_seed,
 } from "./ratchet_manager";
 import { upload_prekey_bundle_result } from "./ratchet_prekey_bundle";
+import { ensure_lane_key_current } from "./ratchet_lane_key_store";
 import {
   carry_displaced_ratchet_keys,
   retain_replaced_ratchet_keys,
@@ -156,6 +157,18 @@ async function report_capability(): Promise<void> {
     const user_id = account?.user?.id;
 
     if (!user_id) return;
+
+    const lane_vault = get_vault_from_memory();
+
+    if (
+      lane_vault?.ratchet_identity_key &&
+      lane_vault.ratchet_identity_public
+    ) {
+      await ensure_lane_key_current(
+        lane_vault.ratchet_identity_key,
+        lane_vault.ratchet_identity_public,
+      ).catch(() => false);
+    }
 
     const result = await report_envelope_capability_if_due(user_id);
 

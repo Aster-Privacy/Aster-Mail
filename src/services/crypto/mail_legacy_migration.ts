@@ -385,7 +385,7 @@ export async function classify_stored_envelope(
   }
 }
 
-async function open_resealed_text(
+export async function open_resealed_text(
   sealed: { encrypted: string; nonce: string },
   vault: EncryptedVault,
   item_id: string,
@@ -433,7 +433,7 @@ export async function reseal_stored_envelope(
   }
 }
 
-async function safe_sha256_hex(b64: string): Promise<string | null> {
+export async function safe_sha256_hex(b64: string): Promise<string | null> {
   try {
     const hex = await envelope_sha256_hex(b64);
 

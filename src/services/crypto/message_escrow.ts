@@ -386,7 +386,7 @@ async function post_escrow_entry(
   row_key: string,
   payload: Uint8Array,
   additional_data: Uint8Array,
-): Promise<void> {
+): Promise<boolean> {
   const nonce = crypto.getRandomValues(new Uint8Array(12));
 
   const ciphertext = await crypto.subtle.encrypt(
@@ -395,14 +395,20 @@ async function post_escrow_entry(
     payload,
   );
 
-  await api_client.post(`${API_BASE}/plaintext`, {
-    message_id: row_key,
-    encrypted_plaintext: array_to_base64(new Uint8Array(ciphertext)),
-    plaintext_nonce: array_to_base64(nonce),
-  });
+  const response = await api_client.post<{ durable?: boolean }>(
+    `${API_BASE}/plaintext`,
+    {
+      message_id: row_key,
+      encrypted_plaintext: array_to_base64(new Uint8Array(ciphertext)),
+      plaintext_nonce: array_to_base64(nonce),
+      durable: true,
+    },
+  );
 
   escrow_misses.delete(row_key);
   flush_escrow_misses();
+
+  return !response?.error && response?.data?.durable === true;
 }
 
 export async function upload_to_escrow(
@@ -412,42 +418,43 @@ export async function upload_to_escrow(
   unconfirmed_sender = false,
   downgraded = false,
   opening: EscrowOpening = {},
-): Promise<void> {
-  if (!dedupe_key || !plaintext) return;
+): Promise<boolean> {
+  if (!dedupe_key || !plaintext) return false;
 
   if (new TextEncoder().encode(plaintext).length > MAX_ESCROW_PLAINTEXT_BYTES) {
-    return;
+    return false;
   }
 
   const escrow_key = await get_escrow_key();
 
-  if (!escrow_key) return;
+  if (!escrow_key) return false;
 
   const verifying_key = await get_verifying_escrow_key();
+  const bound_durable = verifying_key
+    ? await post_escrow_entry(
+        verifying_key,
+        bound_escrow_key(dedupe_key),
+        encode_bound_payload(
+          binding,
+          plaintext,
+          unconfirmed_sender,
+          downgraded,
+          opening,
+        ),
+        escrow_aad_v3(dedupe_key),
+      )
+    : null;
 
-  if (verifying_key) {
-    await post_escrow_entry(
-      verifying_key,
-      bound_escrow_key(dedupe_key),
-      encode_bound_payload(
-        binding,
-        plaintext,
-        unconfirmed_sender,
-        downgraded,
-        opening,
-      ),
-      escrow_aad_v3(dedupe_key),
-    );
-  }
+  if (await unbound_escrow_writes_retired()) return bound_durable === true;
 
-  if (await unbound_escrow_writes_retired()) return;
-
-  await post_escrow_entry(
+  const unbound_durable = await post_escrow_entry(
     escrow_key,
     dedupe_key,
     new TextEncoder().encode(plaintext),
     escrow_aad_v2(dedupe_key),
   );
+
+  return unbound_durable && bound_durable !== false;
 }
 
 async function unbound_escrow_writes_retired(): Promise<boolean> {
