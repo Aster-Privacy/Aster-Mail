@@ -203,7 +203,7 @@ async function resolve_envelope_body(
 
   const verification = sent_scope_fields(
     envelope,
-    ratchet_end_to_end || pgp.verified === true,
+    ratchet_end_to_end || pgp.decrypted,
     ratchet_verified || pgp.verified === true,
   );
 
