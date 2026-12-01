@@ -271,6 +271,7 @@ import {
 } from "@/services/crypto/sender_identity_authentication";
 import { array_to_base64 } from "@/services/crypto/base64";
 import { X3DH_VERSION_ACCOUNT_BOUND } from "@/services/crypto/x3dh";
+import { clear_prekey_consumed_memory } from "@/services/crypto/prekey_consumed_log";
 import { set_trust_own_addresses } from "@/lib/sender_trust_store";
 import {
   clear_ratchet_verification_status,
@@ -425,6 +426,8 @@ function recipient(
 }
 
 const NO_KEYS = {} as RatchetKeySet;
+
+beforeEach(() => clear_prekey_consumed_memory());
 
 describe("sender_account_binding", () => {
   beforeEach(() => {
@@ -743,6 +746,7 @@ describe("decrypting an older start after an account bound opening", () => {
     const made = await first_message();
 
     restore(new Map());
+    clear_prekey_consumed_memory();
     h.vault = made.receiver_vault;
 
     await check_and_pin_identity(
@@ -894,7 +898,7 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(is_downgraded_plaintext(plaintext, "floor-4")).toBe(true);
   });
 
-  it("marks an older start with a server time before the floor as downgraded when first opened after it", async () => {
+  it("shows no downgrade for an old unbound message first opened after the floor", async () => {
     const { receiver_vault, sender_vault, envelope } =
       await pinned_first_message();
 
@@ -903,8 +907,31 @@ describe("decrypting an older start after an account bound opening", () => {
     const plaintext = await receive(envelope, receiver_vault, "floor-23", 2000);
 
     expect(plaintext).toBe("first");
-    expect(is_downgraded_plaintext(plaintext, "floor-23")).toBe(true);
-    expect(get_peer_identity_event(SENDER)?.event).toBe("downgraded");
+    expect(Date.now()).toBeGreaterThan(5000);
+    expect(is_downgraded_plaintext(plaintext, "floor-23")).toBe(false);
+    expect(get_peer_identity_event(SENDER)).toBeNull();
+
+    clear_ratchet_verification_status();
+
+    const again = await receive(envelope, receiver_vault, "floor-23", 2000);
+
+    expect(is_downgraded_plaintext(again, "floor-23")).toBe(false);
+  });
+
+  it("falls back to the first opening when the server time is in the future", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+
+    await seed_floor(sender_vault, RECIPIENT, 5000);
+
+    const plaintext = await receive(
+      envelope,
+      receiver_vault,
+      "floor-24",
+      Date.now() + 86_400_000,
+    );
+
+    expect(is_downgraded_plaintext(plaintext, "floor-24")).toBe(true);
   });
 
   it("keeps the earliest floor after our primary address changes", async () => {

@@ -35,7 +35,7 @@ const line_budget: Record<string, number> = {
   "recipient_identity_check.ts": 389,
   "double_ratchet.ts": 1120,
   "ratchet_encrypt.ts": 1173,
-  "ratchet_decrypt.ts": 2324,
+  "ratchet_decrypt.ts": 2339,
   "aes_gcm_aad_fallback.ts": 66,
   "envelope.ts": 621,
   "sender_key_retirement.ts": 154,

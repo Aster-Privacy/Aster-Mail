@@ -373,6 +373,20 @@ function valid_opened_at(opened_at: number | undefined): number | null {
     : null;
 }
 
+const SENT_AT_CLOCK_SKEW_MS = 10 * 60 * 1000;
+
+export function opening_reference_time(
+  sent_at: number | undefined,
+  first_opened_at: number | undefined,
+  now: number = Date.now(),
+): number | undefined {
+  const sent = valid_opened_at(sent_at);
+
+  if (sent !== null && sent <= now + SENT_AT_CLOCK_SKEW_MS) return sent;
+
+  return first_opened_at;
+}
+
 export function opening_sets_floor(
   identity_status: SenderIdentityStatus,
   key_standing: SenderKeyStanding | undefined,
@@ -578,7 +592,7 @@ async function settle_cached_plaintext(
         account_email,
         sender_email,
         opening?.account_unbound === true,
-        opening?.sent_at,
+        opening_reference_time(sent_at, opening?.sent_at),
       );
   const standing: OpeningStanding = judged;
 
@@ -832,7 +846,9 @@ async function attempt_ratchet_decrypt(
 
       const unauthenticated = is_unauthenticated_plaintext(plaintext);
       const from_escrow = lane_plaintext && !unauthenticated;
-      const opened_at = Date.now();
+      const first_opened_at = Date.now();
+      const opened_at =
+        opening_reference_time(sent_at, first_opened_at) ?? first_opened_at;
       const standing = await judge_opening(
         account_email,
         sender_email,
