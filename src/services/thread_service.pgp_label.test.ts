@@ -146,11 +146,11 @@ describe("received PGP mail in a thread", () => {
     envelope_mocks.decrypt_mail_envelope.mockResolvedValue(pgp_envelope());
   });
 
-  it("is end-to-end only when the sender signature verifies", async () => {
+  it("is end-to-end whenever our key decrypts it, signed or not", async () => {
     const unverified = await thread_message(false);
 
     expect(unverified.body).toContain("See you at noon.");
-    expect(unverified.e2e_verified).toBe(false);
+    expect(unverified.e2e_verified).toBe(true);
 
     clear_thread_decrypt_cache();
     const verified = await thread_message(true);
@@ -162,7 +162,7 @@ describe("received PGP mail in a thread", () => {
     const unverified = await group_message(false);
 
     expect(unverified.body).toContain("See you at noon.");
-    expect(unverified.e2e_verified).toBe(false);
+    expect(unverified.e2e_verified).toBe(true);
 
     const verified = await group_message(true);
 

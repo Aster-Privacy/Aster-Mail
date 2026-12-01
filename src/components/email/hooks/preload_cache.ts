@@ -565,6 +565,7 @@ export async function preload_email_detail(
       const e2e_sender_bound =
         ratchet_sealed || sent_encryption_scope !== undefined || pgp.verified;
       const e2e_verified =
+        pgp.decrypted ||
         e2e_sender_bound ||
         is_ratchet_end_to_end_body(resolved_text, pre_pgp_text, item.id);
 
