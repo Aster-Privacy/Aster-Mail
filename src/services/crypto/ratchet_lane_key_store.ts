@@ -88,6 +88,7 @@ export async function fetch_recipient_lane_key(
   }
 
   let key: LaneKeyPublic | null = null;
+  let settled = false;
 
   try {
     arm_vault_listener();
@@ -102,12 +103,17 @@ export async function fetch_recipient_lane_key(
         identity_public,
         now_seconds(),
       );
+      settled = key !== null;
+    } else {
+      settled = response.status === 404 || response.code === "NOT_FOUND";
     }
   } catch {
     key = null;
   }
 
-  recipient_cache.set(identity_public, { key, fetched_at: Date.now() });
+  if (settled) {
+    recipient_cache.set(identity_public, { key, fetched_at: Date.now() });
+  }
 
   return key;
 }

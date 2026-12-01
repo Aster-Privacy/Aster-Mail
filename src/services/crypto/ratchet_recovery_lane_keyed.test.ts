@@ -26,6 +26,7 @@ const server = vi.hoisted(() => ({
   puts: [] as Array<Record<string, string>>,
   lane_key_pins: new Set<string>(),
   lane_key_pin_unreadable: false,
+  recipient_unavailable: false,
 }));
 
 vi.mock("./ratchet_lane_sender_pin", () => ({
@@ -46,6 +47,10 @@ vi.mock("@/services/api/client", () => ({
         return { data: { keys: server.own_rows } };
       }
       if (url.includes("/lane-key?identity=")) {
+        if (server.recipient_unavailable) {
+          return { error: "unavailable", status: 503 };
+        }
+
         return server.recipient_record
           ? { data: { record: server.recipient_record } }
           : { error: "not found", code: "NOT_FOUND" };
@@ -136,6 +141,7 @@ beforeEach(() => {
   server.puts = [];
   server.lane_key_pins.clear();
   server.lane_key_pin_unreadable = false;
+  server.recipient_unavailable = false;
   vi.useRealTimers();
 });
 
@@ -368,6 +374,28 @@ describe("sending picks the lane format from the recipient", () => {
     expect(lane?.v).toBe(2);
     expect(lane?.lk).toBe(inputs.lane_key_id);
     expect(lane?.ciphertext).toBeUndefined();
+  });
+
+  it("looks the lane key up again after a failed lookup", async () => {
+    vi.useFakeTimers({ now: NOW * 1000, toFake: ["Date"] });
+    server.recipient_unavailable = true;
+
+    const send = () =>
+      seal_lane_with_heal(
+        inputs.plaintext,
+        inputs.conversation_id,
+        sender,
+        RECIPIENT_EMAIL,
+        { identity_public: inputs.recipient_identity_public },
+        inputs.transcript,
+      );
+
+    expect((await send())?.v).toBe(RECOVERY_LANE_VERSION);
+
+    server.recipient_unavailable = false;
+    server.recipient_record = expected.record;
+
+    expect((await send())?.v).toBe(2);
   });
 
   it("keeps the current lane format when no lane key is published", async () => {
