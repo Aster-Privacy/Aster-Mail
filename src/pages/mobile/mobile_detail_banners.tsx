@@ -48,6 +48,10 @@ import {
 } from "@/hooks/use_unsubscribed_senders";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { use_preferences } from "@/contexts/preferences_context";
+import {
+  add_kept_sender,
+  is_sender_kept,
+} from "@/utils/kept_unsubscribe_senders";
 import { get_undo_send_delay_ms } from "@/services/send_queue";
 
 export function MobileUnsubscribeBanner({
@@ -69,7 +73,7 @@ export function MobileUnsubscribeBanner({
   delivery: UnsubscribeDelivery;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
 }) {
-  const { preferences } = use_preferences();
+  const { preferences, update_preference } = use_preferences();
   const { is_unsubscribed } = use_unsubscribed_senders();
   const [dismissed, set_dismissed] = useState(false);
   const pending_timeout_ref = useRef<NodeJS.Timeout | null>(null);
@@ -86,6 +90,9 @@ export function MobileUnsubscribeBanner({
 
   if (dismissed || !email.unsubscribe_info?.has_unsubscribe) return null;
   if (is_system_email(email)) return null;
+  if (is_sender_kept(preferences.kept_unsubscribe_senders, email.sender_email)) {
+    return null;
+  }
   if (is_unsubscribed(email.sender_email)) return null;
 
   const info = email.unsubscribe_info;
@@ -170,7 +177,17 @@ export function MobileUnsubscribeBanner({
           <button
             className="rounded-[14px] p-1 text-[var(--text-muted)] active:bg-[var(--bg-tertiary)]"
             type="button"
-            onClick={() => set_dismissed(true)}
+            onClick={() => {
+              update_preference(
+                "kept_unsubscribe_senders",
+                add_kept_sender(
+                  preferences.kept_unsubscribe_senders,
+                  email.sender_email,
+                ),
+                true,
+              );
+              set_dismissed(true);
+            }}
           >
             <XMarkIcon className="h-4 w-4" />
           </button>
