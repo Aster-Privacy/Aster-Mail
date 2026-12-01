@@ -10951,7 +10951,7 @@ export const de = {
     fetching_auth_data: "Authentifizierungsdaten werden abgerufen...",
     verifying_credentials: "Zugangsdaten werden überprüft...",
     sign_in_enhanced_unavailable: "Aster Mail konnte den erweiterten Anmeldeschutz für dieses Konto nicht verwenden, daher sind Sie noch nicht angemeldet. Wenn Sie Ihr Passwort auf einem anderen Gerät geändert haben, melden Sie sich erneut an, um mit dem Standardschutz fortzufahren.",
-    sign_in_older_method_requested: "Der Server hat dieses Gerät aufgefordert, für Ihr Konto die ältere Anmeldemethode zu verwenden, daher sind Sie noch nicht angemeldet. Das sollte nur passieren, wenn Sie Ihr Passwort auf einem anderen Gerät geändert haben. Wenn Sie es geändert haben, melden Sie sich erneut an, um fortzufahren. Wenn nicht, fahren Sie nicht fort.",
+    sign_in_older_method_requested: "Der Server hat dieses Gerät aufgefordert, für Ihr Konto die ältere Anmeldemethode zu verwenden, daher sind Sie noch nicht angemeldet. Das sollte nur passieren, wenn Sie Ihr Passwort auf einem anderen Gerät geändert haben. Wenn Sie es geändert haben, melden Sie sich erneut an, um fortzufahren. Wenn nicht, melden Sie sich auf diesem Gerät nicht an und wenden Sie sich an den Support.",
     sign_in_standard_protection: "Der erweiterte Anmeldeschutz ist derzeit nicht verfügbar. Sie wurden mit dem Standardschutz angemeldet.",
     sign_in_enhanced_required: "Aster Mail konnte den erweiterten Anmeldeschutz nicht verwenden, daher sind Sie nicht angemeldet. Dieses Gerät meldet sich bei diesem Konto nur mit erweitertem Schutz an. Versuchen Sie es in einigen Minuten erneut.",
     checkout_link_expired: "Dieser Anmeldelink ist abgelaufen. Melden Sie sich mit Ihrem Benutzernamen und Passwort an.",

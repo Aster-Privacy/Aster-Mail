@@ -10880,7 +10880,7 @@ export const pt_br = {
     fetching_auth_data: "Buscando dados de autenticação...",
     verifying_credentials: "Verificando credenciais...",
     sign_in_enhanced_unavailable: "O Aster Mail não conseguiu usar a proteção de login aprimorada nesta conta, então você ainda não entrou. Se você alterou sua senha em outro dispositivo, entre novamente para continuar com a proteção padrão.",
-    sign_in_older_method_requested: "O servidor pediu a este dispositivo que use o método de login anterior para sua conta, então você ainda não entrou. Isso só deveria acontecer se você tivesse alterado sua senha em outro dispositivo. Se você a alterou, entre novamente para continuar. Se não alterou, não continue.",
+    sign_in_older_method_requested: "O servidor pediu a este dispositivo que use o método de login anterior para sua conta, então você ainda não entrou. Isso só deveria acontecer se você tivesse alterado sua senha em outro dispositivo. Se você a alterou, entre novamente para continuar. Se não alterou, não entre neste dispositivo e fale com o suporte.",
     sign_in_standard_protection: "A proteção de login avançada não está disponível no momento, então você entrou com a proteção padrão.",
     sign_in_enhanced_required: "O Aster Mail não conseguiu usar a proteção de login reforçada, então você não entrou. Este dispositivo só entra nesta conta com proteção reforçada. Tente novamente em alguns minutos.",
     checkout_link_expired: "Este link de login expirou. Entre com seu nome de usuário e senha.",

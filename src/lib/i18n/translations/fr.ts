@@ -10960,7 +10960,7 @@ export const fr = {
     fetching_auth_data: "Récupération des données d'authentification...",
     verifying_credentials: "Vérification des identifiants...",
     sign_in_enhanced_unavailable: "Aster Mail n'a pas pu utiliser la protection de connexion renforcée pour ce compte, vous n'êtes donc pas encore connecté. Si vous avez changé votre mot de passe sur un autre appareil, reconnectez-vous pour continuer avec la protection standard.",
-    sign_in_older_method_requested: "Le serveur a demandé à cet appareil d'utiliser l'ancienne méthode de connexion pour votre compte, vous n'êtes donc pas encore connecté. Cela ne devrait se produire que si vous avez modifié votre mot de passe sur un autre appareil. Si vous l'avez modifié, reconnectez-vous pour continuer. Sinon, ne continuez pas.",
+    sign_in_older_method_requested: "Le serveur a demandé à cet appareil d'utiliser l'ancienne méthode de connexion pour votre compte, vous n'êtes donc pas encore connecté. Cela ne devrait se produire que si vous avez modifié votre mot de passe sur un autre appareil. Si vous l'avez modifié, reconnectez-vous pour continuer. Sinon, ne vous connectez pas sur cet appareil et contactez l'assistance.",
     sign_in_standard_protection: "La protection de connexion renforcée n'est pas disponible pour le moment. Vous vous êtes connecté avec la protection standard.",
     sign_in_enhanced_required: "Aster Mail n'a pas pu utiliser la protection de connexion renforcée, vous n'êtes donc pas connecté. Cet appareil se connecte à ce compte uniquement avec la protection renforcée. Réessayez dans quelques minutes.",
     checkout_link_expired: "Ce lien de connexion a expiré. Connectez-vous avec votre nom d'utilisateur et votre mot de passe.",

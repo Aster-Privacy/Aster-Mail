@@ -10692,7 +10692,7 @@ export const en: Translations = {
     fetching_auth_data: "Fetching authentication data...",
     verifying_credentials: "Verifying credentials...",
     sign_in_enhanced_unavailable: "Aster Mail couldn't use enhanced sign-in protection for this account, so you aren't signed in yet. If you changed your password on another device, sign in again to continue with standard protection.",
-    sign_in_older_method_requested: "The server asked this device to use the older sign-in method for your account, so you aren't signed in yet. This shouldn't happen unless you changed your password on another device. If you changed it, sign in again to continue. If you didn't, don't continue.",
+    sign_in_older_method_requested: "The server asked this device to use the older sign-in method for your account, so you aren't signed in yet. This shouldn't happen unless you changed your password on another device. If you changed it, sign in again to continue. If you didn't, don't sign in on this device, and contact support.",
     sign_in_standard_protection: "Enhanced sign-in protection is unavailable right now, so you signed in with standard protection.",
     sign_in_enhanced_required: "Aster Mail couldn't use enhanced sign-in protection, so you aren't signed in. This device signs in to this account only with enhanced protection. Try again in a few minutes.",
     checkout_link_expired: "This sign-in link has expired. Sign in with your username and password.",
