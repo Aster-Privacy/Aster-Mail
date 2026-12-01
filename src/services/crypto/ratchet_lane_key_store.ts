@@ -49,7 +49,10 @@ const recipient_cache = new Map<
   { key: LaneKeyPublic | null; fetched_at: number }
 >();
 const own_secrets = new Map<string, LaneKeySecret>();
-let own_rows: { rows: OwnLaneKeyRow[]; fetched_at: number } | null = null;
+const own_rows = new Map<
+  string,
+  { rows: OwnLaneKeyRow[]; fetched_at: number }
+>();
 
 function now_seconds(): number {
   return Math.floor(Date.now() / 1000);
@@ -62,7 +65,7 @@ function wipe_lane_key_cache(): void {
   }
   own_secrets.clear();
   recipient_cache.clear();
-  own_rows = null;
+  own_rows.clear();
 }
 
 let vault_listener_armed = false;
@@ -109,25 +112,30 @@ export async function fetch_recipient_lane_key(
   return key;
 }
 
-async function load_own_rows(force: boolean): Promise<OwnLaneKeyRow[]> {
-  if (
-    own_rows &&
-    (!force || Date.now() - own_rows.fetched_at < OWN_REFRESH_MS)
-  ) {
-    return own_rows.rows;
+async function load_own_rows(
+  identity_public: string,
+  force: boolean,
+): Promise<OwnLaneKeyRow[]> {
+  const cached = own_rows.get(identity_public);
+
+  if (cached && (!force || Date.now() - cached.fetched_at < OWN_REFRESH_MS)) {
+    return cached.rows;
   }
 
   const response = await api_client.get<{ keys: OwnLaneKeyRow[] }>(
-    `${LANE_KEY_API}/own`,
+    `${LANE_KEY_API}/own?identity=${encodeURIComponent(identity_public)}`,
   );
 
   if (response.error || !Array.isArray(response.data?.keys)) {
     throw new Error("lane keys unavailable");
   }
 
-  own_rows = { rows: response.data.keys, fetched_at: Date.now() };
+  own_rows.set(identity_public, {
+    rows: response.data.keys,
+    fetched_at: Date.now(),
+  });
 
-  return own_rows.rows;
+  return response.data.keys;
 }
 
 function find_row(
@@ -159,8 +167,16 @@ export async function own_lane_key_secret(
     arm_vault_listener();
 
     const row =
-      find_row(await load_own_rows(false), identity_public, lane_key_id) ??
-      find_row(await load_own_rows(true), identity_public, lane_key_id);
+      find_row(
+        await load_own_rows(identity_public, false),
+        identity_public,
+        lane_key_id,
+      ) ??
+      find_row(
+        await load_own_rows(identity_public, true),
+        identity_public,
+        lane_key_id,
+      );
 
     if (!row) return null;
 
@@ -183,7 +199,7 @@ export async function ensure_lane_key_current(
   identity_public: string,
 ): Promise<boolean> {
   const now = now_seconds();
-  const newest = (await load_own_rows(true))
+  const newest = (await load_own_rows(identity_public, true))
     .map((row) => parse_lane_key_record(row.record)?.key)
     .filter((key) => key?.identity_public === identity_public)
     .reduce((max, key) => Math.max(max, key!.not_after), 0);
@@ -208,7 +224,7 @@ export async function ensure_lane_key_current(
       sealed_private,
     });
 
-    own_rows = null;
+    own_rows.delete(identity_public);
 
     return !response.error;
   } finally {

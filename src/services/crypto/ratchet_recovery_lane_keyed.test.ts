@@ -42,7 +42,7 @@ vi.mock("./ratchet_lane_sender_pin", () => ({
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: async (url: string) => {
-      if (url.endsWith("/lane-key/own")) {
+      if (url.includes("/lane-key/own?identity=")) {
         return { data: { keys: server.own_rows } };
       }
       if (url.includes("/lane-key?identity=")) {
@@ -61,7 +61,11 @@ vi.mock("@/services/api/client", () => ({
   },
 }));
 
+import { derive_address_key_set } from "./address_identity_entry";
+import { ensure_address_lane_keys } from "./address_lane_keys";
+import { derive_address_key } from "./address_sender_identity";
 import { array_to_base64, base64_to_array } from "./base64";
+import { type EncryptedVault } from "./key_manager";
 import { clear_vault_from_memory } from "./memory_key_store";
 import {
   LANE_KEY_LIFETIME_SECONDS,
@@ -457,5 +461,72 @@ describe("lane key rotation", () => {
       ),
     ).toBe(false);
     expect(server.puts).toHaveLength(0);
+  });
+});
+
+describe("address identities", () => {
+  const ADDRESS = "shop@astermail.org";
+  const signed_prekey = derive_address_key(
+    inputs.recipient_identity_jwk,
+    "signed-prekey@astermail.org",
+  )!;
+  const account = {
+    ratchet_identity_key: inputs.recipient_identity_jwk,
+    ratchet_identity_public: inputs.recipient_identity_public,
+    ratchet_signed_prekey: signed_prekey.identity_jwk,
+    ratchet_signed_prekey_public: signed_prekey.identity_public,
+  };
+  const address_keys = derive_address_key_set(account, ADDRESS)!;
+
+  it("publish a lane key bound to the address identity", async () => {
+    await ensure_address_lane_keys(account as EncryptedVault, ADDRESS);
+
+    const now = Math.floor(Date.now() / 1000);
+
+    expect(server.puts).toHaveLength(1);
+    expect(
+      verify_lane_key_record(
+        server.puts[0].record,
+        address_keys.ratchet_identity_public,
+        now,
+      ),
+    ).not.toBeNull();
+    expect(
+      verify_lane_key_record(
+        server.puts[0].record,
+        inputs.recipient_identity_public,
+        now,
+      ),
+    ).toBeNull();
+  });
+
+  it("receive keyed lanes sent to the address", async () => {
+    await ensure_address_lane_keys(account as EncryptedVault, ADDRESS);
+    server.recipient_record = server.puts[0].record;
+    server.own_rows = [...server.puts] as typeof server.own_rows;
+
+    const lane = await seal_lane_with_heal(
+      inputs.plaintext,
+      inputs.conversation_id,
+      sender,
+      ADDRESS,
+      { identity_public: address_keys.ratchet_identity_public },
+      inputs.transcript,
+    );
+
+    expect(lane?.v).toBe(2);
+    expect(
+      await open_recovery_lane(
+        lane!,
+        inputs.conversation_id,
+        inputs.sender_identity_public,
+        {
+          identity_jwk: address_keys.ratchet_identity_key,
+          identity_public: address_keys.ratchet_identity_public,
+        },
+        "",
+        inputs.transcript,
+      ),
+    ).toBe(inputs.plaintext);
   });
 });

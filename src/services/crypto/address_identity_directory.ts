@@ -29,6 +29,7 @@ import {
   verify_address_entry,
   type AddressEntryKeys,
 } from "./address_identity_entry";
+import { ensure_address_lane_keys } from "./address_lane_keys";
 import { normalize_identity_address } from "./address_sender_identity";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import { is_address_identity_mode_enabled } from "./crypto_enforcement_policy";
@@ -190,6 +191,10 @@ async function publish_address_forms(
     published_states.delete(exact);
 
     return "failed";
+  }
+
+  if (result.state === "active") {
+    await ensure_address_lane_keys(vault, exact);
   }
 
   published_states.set(exact, {
