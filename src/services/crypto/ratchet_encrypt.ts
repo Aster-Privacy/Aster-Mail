@@ -884,6 +884,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
     const { message: encrypted, message_key } =
       await ratchet.encrypt_returning_message_key(body);
 
+    await save_ratchet_state(ratchet);
+
     let recovery: RecoveryLaneData | undefined;
 
     try {
@@ -899,8 +901,6 @@ async function encrypt_for_ratchet_recipient_unlocked(
     } finally {
       zero_uint8_array(message_key);
     }
-
-    await save_ratchet_state(ratchet);
 
     const sync_key_send = await get_sync_encryption_key();
 

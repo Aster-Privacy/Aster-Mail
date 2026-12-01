@@ -24,10 +24,20 @@ import {
   type RatchetHeaderFields,
 } from "./handshake_encoding";
 import {
-  MAX_RECEIVED_CHAINS,
   record_received_chain,
   type ReceivedChain,
 } from "./ratchet_received_chains";
+import {
+  MAX_HEADER_COUNTER,
+  MAX_TOTAL_SKIPPED_KEYS,
+  is_header_counter,
+  is_valid_serialized_state,
+} from "./ratchet_state_shape";
+import {
+  failed_opening,
+  opening_attempt_key,
+  remember_failed_opening,
+} from "./ratchet_failed_openings";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -39,7 +49,6 @@ const ECDH_CURVE = "P-256";
 const KDF_INFO_ROOT = new TextEncoder().encode("Aster Mail_Root_KDF");
 const KDF_INFO_CHAIN = new TextEncoder().encode("Aster Mail_Chain_KDF");
 const MAX_SKIP = 1000;
-const MAX_TOTAL_SKIPPED_KEYS = 2000;
 
 interface RatchetKeyPair {
   public_key: Uint8Array;
@@ -118,17 +127,6 @@ function header_ad(
   }
 
   return encode_ratchet_header_ad(header);
-}
-
-const MAX_HEADER_COUNTER = 0x7fffffff;
-
-function is_header_counter(value: unknown): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= 0 &&
-    value <= MAX_HEADER_COUNTER
-  );
 }
 
 const MAX_HEADER_VERSION = 0xff;
@@ -482,102 +480,6 @@ export class InvalidRatchetStateError extends Error {
   }
 }
 
-function is_record(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function is_optional(
-  value: unknown,
-  check: (inner: unknown) => boolean,
-): boolean {
-  return value === undefined || value === null || check(value);
-}
-
-function is_string(value: unknown): value is string {
-  return typeof value === "string";
-}
-
-function is_nullable_string(value: unknown): boolean {
-  return value === null || typeof value === "string";
-}
-
-function is_boolean(value: unknown): value is boolean {
-  return typeof value === "boolean";
-}
-
-function is_finite_number(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
-
-function is_epoch(value: unknown): boolean {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
-function is_skipped_key(value: unknown): boolean {
-  return (
-    is_record(value) &&
-    is_string(value.dh_public) &&
-    is_header_counter(value.message_number) &&
-    is_string(value.message_key) &&
-    is_finite_number(value.timestamp)
-  );
-}
-
-function is_received_chain(value: unknown): boolean {
-  return (
-    is_record(value) &&
-    is_string(value.dh_public) &&
-    is_header_counter(value.next)
-  );
-}
-
-function is_received_chain_list(value: unknown): boolean {
-  return (
-    Array.isArray(value) &&
-    value.length <= MAX_RECEIVED_CHAINS &&
-    value.every(is_received_chain)
-  );
-}
-
-function is_valid_serialized_state(data: unknown): data is SerializedState {
-  if (!is_record(data) || !is_string(data.conversation_id)) return false;
-
-  const state = data.state;
-
-  if (!is_record(state)) return false;
-
-  const keypair = state.dh_keypair;
-  const skipped = state.skipped_message_keys;
-
-  return (
-    is_record(keypair) &&
-    is_string(keypair.public_key) &&
-    is_string(keypair.secret_key) &&
-    is_nullable_string(state.dh_remote_public) &&
-    is_string(state.root_key) &&
-    is_nullable_string(state.chain_key_send) &&
-    is_nullable_string(state.chain_key_recv) &&
-    is_header_counter(state.send_message_number) &&
-    is_header_counter(state.recv_message_number) &&
-    is_header_counter(state.previous_chain_length) &&
-    is_optional(state.epoch, is_epoch) &&
-    Array.isArray(skipped) &&
-    skipped.length <= MAX_TOTAL_SKIPPED_KEYS &&
-    skipped.every(is_skipped_key) &&
-    is_optional(state.received_chains, is_received_chain_list) &&
-    is_optional(state.version, is_finite_number) &&
-    is_optional(state.dirty_since_sync, is_boolean) &&
-    is_optional(state.created_at, is_finite_number) &&
-    is_optional(state.updated_at, is_finite_number) &&
-    is_optional(state.bootstrap, is_record) &&
-    is_optional(state.remote_identity_key, is_string) &&
-    is_optional(state.header_bound, is_boolean) &&
-    is_optional(state.weak_bootstrap, is_boolean) &&
-    is_optional(state.account_unbound, is_boolean) &&
-    is_optional(state.session_binding, is_string)
-  );
-}
-
 export class DoubleRatchet {
   private state: RatchetState;
   private conversation_id: string;
@@ -626,6 +528,7 @@ export class DoubleRatchet {
       created_at: Date.now(),
       updated_at: Date.now(),
       ...(remote_identity_key ? { remote_identity_key } : {}),
+      header_bound: true,
       ...bound_session_field(session_binding),
     };
 
@@ -773,6 +676,11 @@ export class DoubleRatchet {
       throw new SkipLimitError();
     }
 
+    const attempt = opening_attempt_key(this.state, message);
+    const earlier_failure = failed_opening(attempt);
+
+    if (earlier_failure) throw earlier_failure;
+
     const work = clone_state(this.state);
     const header_dh_public = base64_to_array(message.header.dh_public);
 
@@ -816,6 +724,7 @@ export class DoubleRatchet {
     } catch (error) {
       zero_uint8_array(chain_key);
       zero_uint8_array(message_key);
+      remember_failed_opening(attempt, error as Error);
       throw error;
     }
 

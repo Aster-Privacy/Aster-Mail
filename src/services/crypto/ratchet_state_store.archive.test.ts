@@ -84,12 +84,13 @@ const START = Date.UTC(2026, 10, 1);
 
 type StoredArchive = SerializedState & { archived_at?: number };
 
-function make_state(tag: string): SerializedState {
+function make_state(tag: string, created_at?: number): SerializedState {
   return {
     conversation_id: CONVERSATION,
     state: {
       dh_keypair: { public_key: `pub-${tag}`, private_key: `priv-${tag}` },
       root_key: `root-${tag}`,
+      created_at,
     },
   } as unknown as SerializedState;
 }
@@ -195,6 +196,20 @@ describe("archived ratchet state expiry", () => {
 
     expect(raw).toHaveLength(1);
     expect(raw![0].archived_at).toBe(START);
+  });
+
+  it("keeps the first archive time when the archived session steps forward", async () => {
+    await archive_ratchet_state(make_state("a", 1));
+    vi.setSystemTime(START + 20 * DAY_MS);
+    await archive_ratchet_state(make_state("a2", 1));
+
+    const raw = await read_raw();
+
+    expect(raw!.map((entry) => entry.state.root_key)).toEqual(["root-a2"]);
+    expect(raw![0].archived_at).toBe(START);
+
+    vi.setSystemTime(START + 31 * DAY_MS);
+    expect(await loaded_tags()).toEqual([]);
   });
 
   it("treats legacy archives without a time as archived now instead of deleting them", async () => {

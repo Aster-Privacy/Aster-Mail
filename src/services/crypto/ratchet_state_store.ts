@@ -38,6 +38,7 @@ import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
 const RATCHET_INDEX_KEY = "ratchet_conversation_index";
 const MAX_ARCHIVED_RATCHET_STATES = 3;
+
 export const ARCHIVED_RATCHET_STATE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 type ArchivedRatchetState = SerializedState & { archived_at?: number };
@@ -137,6 +138,17 @@ function archived_entry_id(state: SerializedState): string {
   return `${state.state.dh_keypair.public_key}:${state.state.root_key}`;
 }
 
+function same_archived_session(
+  a: SerializedState,
+  b: SerializedState,
+): boolean {
+  return (
+    archived_entry_id(a) === archived_entry_id(b) ||
+    (Number.isFinite(a.state.created_at) &&
+      a.state.created_at === b.state.created_at)
+  );
+}
+
 function is_archive_expired(entry: ArchivedRatchetState, now: number): boolean {
   return (
     typeof entry.archived_at === "number" &&
@@ -232,9 +244,8 @@ export async function archive_ratchet_state(
       { include_unscoped: false },
     )) || [];
   const { kept: live } = stamp_and_prune(stored, now);
-  const id = archived_entry_id(state);
-  const previous = live.find((entry) => archived_entry_id(entry) === id);
-  const kept = live.filter((entry) => archived_entry_id(entry) !== id);
+  const previous = live.find((entry) => same_archived_session(entry, state));
+  const kept = live.filter((entry) => !same_archived_session(entry, state));
 
   kept.push({
     state: state.state,
