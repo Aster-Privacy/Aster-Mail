@@ -569,10 +569,6 @@ fn select_or_create_wrap_key<S: WrapKeyStores>(stores: &S) -> Result<WrapKey, St
     Ok(key)
 }
 
-fn wrap_key_file_adopt() -> Option<WrapKey> {
-    adopt_legacy_wrap_key(&SystemWrapKeyStores)
-}
-
 fn wrap_key_load() -> Result<Option<WrapKey>, String> {
     select_wrap_key(&SystemWrapKeyStores)
 }
@@ -3302,7 +3298,11 @@ mod wrap_key_handling_tests {
         );
         assert_eq!(loaded_type(wrap_key_file_load), cleared, "wrap_key_file_load");
         assert_eq!(loaded_type(wrap_key_load), cleared, "wrap_key_load");
-        assert_eq!(adopted_type(wrap_key_file_adopt), cleared, "wrap_key_file_adopt");
+        assert_eq!(
+            adopted_type(|| adopt_legacy_wrap_key(&SystemWrapKeyStores)),
+            cleared,
+            "adopt_legacy_wrap_key"
+        );
         assert_eq!(created_type(wrap_key_load_or_create), cleared, "wrap_key_load_or_create");
     }
 
