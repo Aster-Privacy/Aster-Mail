@@ -45,6 +45,9 @@ vi.mock("@/components/auth/turnstile_widget", () => ({
     },
   ),
 }));
+vi.mock("@/services/api/aliases/matching_claim", () => ({
+  auto_claim_matching_addresses: vi.fn().mockResolvedValue([]),
+}));
 vi.mock("@/services/api/aliases/crud", () => ({
   create_alias: api.create_alias,
 }));
@@ -119,7 +122,7 @@ describe("onboarding addresses step", () => {
 
     widget.refresh.mockResolvedValue("token-1");
     api.create_alias.mockResolvedValue({ data: { id: "a1" } });
-    act(() => root.render(<RegisterStepAddresses reg={reg} />));
+    await act(async () => root.render(<RegisterStepAddresses reg={reg} />));
     type_first_address("work");
     await press_add();
 
@@ -145,7 +148,7 @@ describe("onboarding addresses step", () => {
       error: "rejected",
       server_code: "CAPTCHA_FAILED",
     });
-    act(() => root.render(<RegisterStepAddresses reg={reg} />));
+    await act(async () => root.render(<RegisterStepAddresses reg={reg} />));
     type_first_address("work");
     await press_add();
     expect(widget.reset).toHaveBeenCalled();
@@ -169,7 +172,7 @@ describe("onboarding addresses step", () => {
     const reg = build_reg();
 
     widget.refresh.mockResolvedValue("");
-    act(() => root.render(<RegisterStepAddresses reg={reg} />));
+    await act(async () => root.render(<RegisterStepAddresses reg={reg} />));
     type_first_address("work");
     await press_add();
 
@@ -190,7 +193,7 @@ describe("onboarding addresses step", () => {
       code: "FORBIDDEN",
       server_code: "CAPTCHA_FAILED",
     });
-    act(() => root.render(<RegisterStepAddresses reg={reg} />));
+    await act(async () => root.render(<RegisterStepAddresses reg={reg} />));
     type_first_address("work");
     await press_add();
 
@@ -208,7 +211,7 @@ describe("onboarding addresses step", () => {
         finish = resolve;
       }),
     );
-    act(() => root.render(<RegisterStepAddresses reg={reg} />));
+    await act(async () => root.render(<RegisterStepAddresses reg={reg} />));
     type_first_address("work");
     await press_add();
 
