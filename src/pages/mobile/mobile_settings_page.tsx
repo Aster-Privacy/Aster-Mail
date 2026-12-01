@@ -656,19 +656,17 @@ function MobileSettingsPage() {
                       </span>
                       <ChevronRightIcon className="h-5 w-5 shrink-0 text-[var(--text-muted)] rtl:-scale-x-100" />
                     </button>
-                    {has_devices && (
-                      <button
-                        className="flex w-full items-center gap-3 px-4 py-3 text-start active:opacity-80"
-                        type="button"
-                        onClick={() => open_section("trusted_devices")}
-                      >
-                        <ComputerDesktopIcon className="h-5 w-5 shrink-0 text-[var(--text-primary)]" />
-                        <span className="min-w-0 flex-1 text-[15px] text-[var(--text-primary)]">
-                          {t("settings.trusted_devices")}
-                        </span>
-                        <ChevronRightIcon className="h-5 w-5 shrink-0 text-[var(--text-muted)] rtl:-scale-x-100" />
-                      </button>
-                    )}
+                    <button
+                      className="flex w-full items-center gap-3 px-4 py-3 text-start active:opacity-80"
+                      type="button"
+                      onClick={() => open_section("trusted_devices")}
+                    >
+                      <ComputerDesktopIcon className="h-5 w-5 shrink-0 text-[var(--text-primary)]" />
+                      <span className="min-w-0 flex-1 text-[15px] text-[var(--text-primary)]">
+                        {t("settings.trusted_devices")}
+                      </span>
+                      <ChevronRightIcon className="h-5 w-5 shrink-0 text-[var(--text-muted)] rtl:-scale-x-100" />
+                    </button>
                   </SettingsGroup>
 
                   <SettingsGroup title={t("settings.aliases_and_domains")}>

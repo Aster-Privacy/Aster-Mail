@@ -59,6 +59,46 @@ vi.mock("@/components/settings/hooks/use_settings_prefetch", () => ({
   }),
 }));
 
+const sessions_state = vi.hoisted(() => ({
+  sessions: [
+    {
+      id: "s1",
+      device_type: "desktop",
+      browser: "Tor Browser",
+      os: "Linux",
+      last_active: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      is_current: true,
+    },
+    {
+      id: "s2",
+      device_type: "mobile",
+      browser: "Aster Mail Android",
+      os: "Android",
+      last_active: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      is_current: false,
+    },
+    {
+      id: "s3",
+      device_type: "bridge",
+      browser: "Aster Bridge",
+      os: "",
+      last_active: new Date().toISOString(),
+      created_at: new Date().toISOString(),
+      is_current: false,
+    },
+  ],
+}));
+
+vi.mock("@/services/api/sessions", () => ({
+  list_sessions: vi.fn(async () => ({
+    data: { sessions: sessions_state.sessions, current_session_id: "s1" },
+  })),
+  revoke_session: vi.fn(),
+  revoke_all_sessions: vi.fn(),
+}));
+
 vi.mock("@/services/api/devices", () => ({
   revoke_device: vi.fn(),
 }));
@@ -259,5 +299,24 @@ describe("TrustedDevicesPanel desktop client setup", () => {
     });
 
     expect(error_toasts()).toHaveLength(0);
+  });
+});
+
+describe("TrustedDevicesPanel sessions", () => {
+  it("lists the paired Android app and Bridge sessions", async () => {
+    const container = document.createElement("div");
+
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(<TrustedDevicesPanel />);
+    });
+    await act(async () => {});
+
+    expect(container.textContent).toContain("Aster Mail Android");
+    expect(container.textContent).toContain("Aster Bridge");
+    act(() => root.unmount());
+    container.remove();
   });
 });
