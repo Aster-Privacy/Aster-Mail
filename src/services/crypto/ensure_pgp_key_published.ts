@@ -116,16 +116,28 @@ export async function ensure_pgp_key_published(options?: {
   if (!existing) return "skipped";
   if (existing.data) {
     const held_as = await published_key_holder(existing.data, vault);
+    const state = await identity_key_state(vault.identity_key);
     const should_republish =
       held_as === "not_held" ||
-      (held_as === "identity_key" && !sealable_at_rest(existing.data)) ||
+      (held_as === "identity_key" &&
+        (!sealable_at_rest(existing.data) || state === "expired")) ||
       (held_as === "previous_key" &&
         (await server_identity_matches_vault(vault.identity_key)));
+    const curable =
+      state === "publishable" ||
+      state === "expired" ||
+      (state === "known_bad" && held_as === "identity_key");
 
     if (
       should_republish &&
-      (await identity_key_state(vault.identity_key)) === "publishable" &&
-      (await republish_identity_key(vault.identity_key, passphrase))
+      curable &&
+      (await heal_identity_key(
+        state,
+        vault.identity_key,
+        passphrase,
+        account?.user?.email ?? null,
+        account?.user?.display_name ?? null,
+      ))
     ) {
       attempted_account_ids.add(account_id);
 
@@ -146,13 +158,13 @@ export async function ensure_pgp_key_published(options?: {
 
   if (state === "unreadable") return "failed";
 
-  const healed =
-    state === "publishable"
-      ? await republish_identity_key(vault.identity_key, passphrase)
-      : await rekey_unpublishable_identity_key(
-          account?.user?.email ?? null,
-          account?.user?.display_name ?? null,
-        );
+  const healed = await heal_identity_key(
+    state,
+    vault.identity_key,
+    passphrase,
+    account?.user?.email ?? null,
+    account?.user?.display_name ?? null,
+  );
 
   if (healed) {
     attempted_account_ids.add(account_id);
@@ -348,22 +360,51 @@ async function rekey_unpublishable_identity_key(
   return rekey_pgp_if_needed(user_email, user_name);
 }
 
-type IdentityKeyState = "publishable" | "known_bad" | "unreadable";
+async function heal_identity_key(
+  state: IdentityKeyState,
+  armored_identity_key: string,
+  passphrase: string,
+  user_email: string | null,
+  user_name: string | null,
+): Promise<boolean> {
+  if (state === "unreadable") return false;
+  if (state === "publishable") {
+    return republish_identity_key(armored_identity_key, passphrase);
+  }
+  if (state === "expired") {
+    const { republish_renewed_identity_key } =
+      await import("@/services/pgp_uid_service");
+
+    if (await republish_renewed_identity_key()) return true;
+  }
+
+  return rekey_unpublishable_identity_key(user_email, user_name);
+}
+
+type IdentityKeyState = "publishable" | "expired" | "known_bad" | "unreadable";
 
 async function identity_key_state(
   armored_identity_key: string,
 ): Promise<IdentityKeyState> {
   const openpgp = await load_openpgp();
+  let private_key: Awaited<ReturnType<typeof openpgp.readPrivateKey>>;
 
   try {
-    const private_key = await openpgp.readPrivateKey({
+    private_key = await openpgp.readPrivateKey({
       armoredKey: armored_identity_key,
     });
-
-    return is_known_bad_key(private_key) ? "known_bad" : "publishable";
   } catch {
     return "unreadable";
   }
+
+  if (is_known_bad_key(private_key)) return "known_bad";
+
+  const { identity_key_needs_renewal } =
+    await import("@/services/pgp_uid_service");
+
+  return (await identity_key_needs_renewal(private_key))
+    ? "expired"
+    : "publishable";
 }
 
 export async function republish_identity_key(
