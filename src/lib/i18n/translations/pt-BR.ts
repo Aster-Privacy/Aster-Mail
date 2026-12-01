@@ -6425,6 +6425,10 @@ export const pt_br = {
       "{{count}} mensagens sem remetente ou conteúdo ignoradas",
     import_invalid_skipped_one:
       "{{count}} mensagem sem remetente ou conteúdo ignorada",
+    import_too_large_skipped:
+      "{{count}} e-mails estão acima do limite de {{limit}} MB e não foram importados",
+    import_too_large_skipped_one:
+      "{{count}} e-mail está acima do limite de {{limit}} MB e não foi importado",
     import_folder_hint:
       "Não encontra alguns e-mails? Verifique as pastas Spam e Enviados - os e-mails importados podem ser organizados nelas com base no conteúdo.",
     n_failed_count: "{{count}} com falha",
@@ -11738,7 +11742,7 @@ export const pt_br = {
       "Não é possível usar astermail.org ou aster.cx aqui. Use outro domínio de sua propriedade.",
     domain_too_long: "Este domínio é muito longo. Use um mais curto.",
     email_skipped_size:
-      "O e-mail {{number}} foi ignorado porque está acima do limite de 50 MB. O restante da importação continua.",
+      "O e-mail {{number}} foi ignorado porque está acima do limite de {{limit}} MB. O restante da importação continua.",
     emails_skipped_invalid:
       "Ignoramos {{count}} e-mails que não tinham remetente ou corpo. Os demais foram importados.",
     encryption_keys_not_loaded:

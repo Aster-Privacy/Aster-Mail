@@ -6635,6 +6635,12 @@ export const pl = {
       "Pominięto {{count}} wiadomość bez nadawcy lub treści",
     import_invalid_skipped_few:
       "Pominięto {{count}} wiadomości bez nadawcy lub treści",
+    import_too_large_skipped:
+      "Pominięto {{count}} wiadomości większych niż limit {{limit}} MB",
+    import_too_large_skipped_one:
+      "Pominięto {{count}} wiadomość większą niż limit {{limit}} MB",
+    import_too_large_skipped_few:
+      "Pominięto {{count}} wiadomości większe niż limit {{limit}} MB",
     import_folder_hint:
       "Nie możesz znaleźć niektórych e-maili? Sprawdź foldery Spam i Wysłane - zaimportowane e-maile mogą być tam posortowane.",
     n_failed_count: "{{count}} niepowodzeń",
@@ -12007,7 +12013,7 @@ export const pl = {
     no_data_in_csv:
       "Ten plik CSV nie zawiera żadnych wierszy. Użyj innego pliku.",
     email_skipped_size:
-      "Wiadomość {{number}} została pominięta, ponieważ przekracza limit 50 MB. Import pozostałych jest kontynuowany.",
+      "Wiadomość {{number}} została pominięta, ponieważ przekracza limit {{limit}} MB. Import pozostałych jest kontynuowany.",
     failed_parse_email:
       "Wiadomość {{number}} nie mogła zostać odczytana: {{error}}. Import pozostałych jest kontynuowany.",
     failed_parse_pst:

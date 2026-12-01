@@ -6380,6 +6380,8 @@ export const ko = {
     import_trash_skipped_one: "이전 휴지통의 이메일 {{count}}개를 건너뛰었습니다",
     import_drafts_chats_skipped: "임시 보관 메일 및 채팅 {{count}}개 건너뜀",
     import_invalid_skipped: "보낸 사람이나 내용이 없는 메일 {{count}}개 건너뜀",
+    import_too_large_skipped:
+      "{{count}}개의 메일이 {{limit}} MB 제한을 초과하여 가져오지 못했습니다",
     import_folder_hint:
       "일부 이메일을 찾을 수 없나요? 스팸 및 보낸 편지함 폴더를 확인하세요 - 가져온 이메일이 그곳에 정렬되어 있을 수 있습니다.",
     n_failed_count: "{{count}}개 실패",
@@ -11278,7 +11280,7 @@ export const ko = {
     no_emails_in_pst: "이 PST 파일에 읽을 수 있는 이메일이 없습니다. 다른 내보내기 파일을 사용해 보세요.",
     no_data_in_csv: "이 CSV 파일에 행이 없습니다. 다른 파일을 사용해 보세요.",
     email_skipped_size:
-      "이메일 {{number}}번이 50 MB 제한을 초과하여 건너뜠습니다. 나머지 가져오기는 계속됩니다.",
+      "이메일 {{number}}번이 {{limit}} MB 제한을 초과하여 건너뜠습니다. 나머지 가져오기는 계속됩니다.",
     failed_parse_email:
       "이메일 {{number}}번을 읽을 수 없었습니다: {{error}}. 나머지 가져오기는 계속됩니다.",
     failed_parse_pst:

@@ -7858,6 +7858,10 @@ export const it = {
       "{{count}} messaggi senza mittente né contenuto saltati",
     import_invalid_skipped_one:
       "{{count}} messaggio senza mittente né contenuto saltato",
+    import_too_large_skipped:
+      "{{count}} email superano il limite di {{limit}} MB e non sono state importate",
+    import_too_large_skipped_one:
+      "{{count}} email supera il limite di {{limit}} MB e non è stata importata",
     import_folder_hint:
       "Non riesci a trovare alcune email? Controlla le cartelle Spam e Inviati - le email importate potrebbero essere ordinate lì.",
     n_failed_count: "{{count}} non riusciti",
@@ -11742,7 +11746,7 @@ export const it = {
       "Non puoi usare astermail.org o aster.cx qui. Usa un altro dominio di tua proprietà.",
     domain_too_long: "Questo dominio è troppo lungo. Usane uno più corto.",
     email_skipped_size:
-      "L'email {{number}} è stata saltata perché supera il limite di 50 MB. Il resto dell'importazione continua.",
+      "L'email {{number}} è stata saltata perché supera il limite di {{limit}} MB. Il resto dell'importazione continua.",
     emails_skipped_invalid:
       "Abbiamo saltato {{count}} email che non avevano mittente o corpo. Le altre sono state importate.",
     encryption_keys_not_loaded:

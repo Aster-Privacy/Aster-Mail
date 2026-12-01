@@ -6496,6 +6496,10 @@ export const ar = {
     import_drafts_chats_skipped_one: "تم تخطي {{count}} مسودة أو محادثة",
     import_invalid_skipped: "تم تخطي {{count}} من الرسائل بلا مرسل أو محتوى",
     import_invalid_skipped_one: "تم تخطي {{count}} رسالة بلا مرسل أو محتوى",
+    import_too_large_skipped:
+      "لم يتم استيراد {{count}} من الرسائل لأنها تتجاوز حد {{limit}} ميغابايت",
+    import_too_large_skipped_one:
+      "لم يتم استيراد {{count}} رسالة لأنها تتجاوز حد {{limit}} ميغابايت",
     import_folder_hint:
       "لا تجد بعض الرسائل؟ تحقق من مجلدي البريد العشوائي والمرسل - قد تكون الرسائل المستوردة مرتبة هناك.",
     n_failed_count: "{{count}} فشل",
@@ -11545,7 +11549,7 @@ export const ar = {
       "ملف PST هذا لا يحتوي على رسائل قابلة للقراءة. جرّب تصديرًا مختلفًا.",
     no_data_in_csv: "ملف CSV هذا لا يحتوي على صفوف. جرّب ملفًا مختلفًا.",
     email_skipped_size:
-      "تم تخطي الرسالة {{number}} لأنها تتجاوز حد 50 ميغابايت. استيرادك لا يزال مستمرًا.",
+      "تم تخطي الرسالة {{number}} لأنها تتجاوز حد {{limit}} ميغابايت. استيرادك لا يزال مستمرًا.",
     failed_parse_email:
       "تعذّرت قراءة الرسالة {{number}}: {{error}}. استيرادك لا يزال مستمرًا.",
     failed_parse_pst:
