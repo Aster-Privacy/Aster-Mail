@@ -336,6 +336,13 @@ export async function resolve_sender_identity(
   return derived;
 }
 
+function is_own_entry_missing(err: unknown): boolean {
+  return (
+    err instanceof KeyPinUnavailableError &&
+    !(err instanceof RecipientPinUnreadableError)
+  );
+}
+
 function own_local_bundle(
   vault: EncryptedVault,
   sender_email: string,
@@ -475,7 +482,9 @@ export async function encrypt_for_recipients(
               own_bundle,
             );
           } catch (err) {
-            throw map_ratchet_error(err);
+            if (!is_own_entry_missing(err)) throw map_ratchet_error(err);
+
+            self_result = null;
           }
 
           if (self_result) {
