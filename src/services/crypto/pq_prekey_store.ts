@@ -642,9 +642,12 @@ export async function consume_pq_prekey(
   key_id: number,
   ephemeral_b64: string,
 ): Promise<void> {
-  await record_pq_prekey_consumed(key_id, ephemeral_b64);
-  await delete_local_pq_secret(key_id);
-  await delete_pq_secret_on_server(key_id);
+  try {
+    await record_pq_prekey_consumed(key_id, ephemeral_b64);
+  } finally {
+    await delete_local_pq_secret(key_id);
+    await delete_pq_secret_on_server(key_id);
+  }
 }
 
 export async function refuse_used_pq_prekey(

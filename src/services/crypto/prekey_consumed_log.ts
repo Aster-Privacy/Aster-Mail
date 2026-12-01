@@ -21,8 +21,6 @@ import { encrypted_get, encrypted_set } from "./encrypted_storage";
 import { has_vault_in_memory } from "./memory_key_store";
 import { load_storage_write_key_bytes } from "./storage_write_key";
 
-import { ignore_error } from "@/lib/ignore_error";
-
 export const MAX_PREKEY_CONSUMED_ENTRIES = 4096;
 
 export type PrekeyConsumedRecord = Record<string, string>;
@@ -57,6 +55,25 @@ export function with_prekey_consumed(
   );
 }
 
+export function union_consumed(
+  stored: PrekeyConsumedRecord,
+  remembered: PrekeyConsumedRecord,
+): PrekeyConsumedRecord {
+  let merged = stored;
+
+  for (const [id, ephemeral] of Object.entries(remembered)) {
+    const key_id = Number(id);
+
+    if (typeof ephemeral !== "string" || !Number.isSafeInteger(key_id)) {
+      continue;
+    }
+
+    merged = with_prekey_consumed(merged, key_id, ephemeral);
+  }
+
+  return merged;
+}
+
 async function get_storage_key(): Promise<CryptoKey> {
   if (!has_vault_in_memory()) throw new Error("Session expired");
 
@@ -88,8 +105,16 @@ async function current_account_uid(): Promise<string | null> {
   }
 }
 
+const remembered_logs = new Set<Map<string, PrekeyConsumedRecord>>();
+
+export function clear_prekey_consumed_memory(): void {
+  for (const memory of remembered_logs) memory.clear();
+}
+
 export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
   const memory = new Map<string, PrekeyConsumedRecord>();
+
+  remembered_logs.add(memory);
 
   async function read(scope: string): Promise<PrekeyConsumedRecord> {
     try {
@@ -97,10 +122,12 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
         scope,
         await get_storage_key(),
       );
-      const record =
+      const record = union_consumed(
         stored && typeof stored === "object" && !Array.isArray(stored)
           ? stored
-          : {};
+          : {},
+        memory.get(scope) ?? {},
+      );
 
       memory.set(scope, record);
 
@@ -129,11 +156,7 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
 
       memory.set(scope, next);
 
-      try {
-        await encrypted_set(scope, next, await get_storage_key());
-      } catch (caught) {
-        ignore_error("services/crypto/prekey_consumed_log:record", caught);
-      }
+      await encrypted_set(scope, next, await get_storage_key());
     },
   };
 }

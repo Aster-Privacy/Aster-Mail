@@ -23,6 +23,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   storage: new Map<string, unknown>(),
   delete_mock: vi.fn(),
+  refuse_writes: false,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -44,6 +45,7 @@ vi.mock("./storage_write_key", () => ({
 vi.mock("./encrypted_storage", () => ({
   encrypted_get: async (key: string) => h.storage.get(key) ?? null,
   encrypted_set: async (key: string, value: unknown) => {
+    if (h.refuse_writes) throw new Error("storage full");
     h.storage.set(key, JSON.parse(JSON.stringify(value)));
   },
   encrypted_delete: async (key: string) => {
@@ -68,6 +70,7 @@ describe("one-time pq prekey consumption", () => {
   beforeEach(() => {
     h.delete_mock.mockReset();
     h.delete_mock.mockResolvedValue({ data: { deleted: true } });
+    h.refuse_writes = false;
   });
 
   it("accepts a key nobody has used, or the same opening message again", () => {
@@ -120,6 +123,39 @@ describe("one-time pq prekey consumption", () => {
     expect(h.delete_mock).toHaveBeenCalledWith(
       "/crypto/v1/ratchet/pq-secret/202",
     );
+  });
+
+  it("keeps a use it already saw when the stored record reads back empty", async () => {
+    await consume_pq_prekey(404, "eph-a");
+    h.storage.delete("pq_prekey_consumed_u1");
+
+    expect(await refuse_used_pq_prekey(404, "eph-b")).toBe(true);
+    expect(await pq_prekey_consumer(404)).toBe("eph-a");
+  });
+
+  it("keeps uses recorded elsewhere when it merges the stored record", async () => {
+    await consume_pq_prekey(405, "eph-a");
+    h.storage.set("pq_prekey_consumed_u1", { "406": "eph-c" });
+
+    expect(await pq_prekey_consumer(405)).toBe("eph-a");
+    expect(await pq_prekey_consumer(406)).toBe("eph-c");
+  });
+
+  it("fails the use when it cannot save it and still deletes the secret", async () => {
+    h.storage.set("pq_prekey_secret_u1_505", {
+      key_id: 505,
+      secret_key_b64: "AQID",
+    });
+    h.refuse_writes = true;
+
+    await expect(consume_pq_prekey(505, "eph-a")).rejects.toThrow(
+      /storage full/,
+    );
+    expect(h.storage.has("pq_prekey_secret_u1_505")).toBe(false);
+    expect(h.delete_mock).toHaveBeenCalledWith(
+      "/crypto/v1/ratchet/pq-secret/505",
+    );
+    expect(await refuse_used_pq_prekey(505, "eph-b")).toBe(true);
   });
 
   it("lets an unused key through", async () => {

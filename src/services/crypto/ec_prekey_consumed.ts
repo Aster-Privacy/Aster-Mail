@@ -46,9 +46,11 @@ export async function consume_ec_prekey(
   key_id: number,
   ephemeral_b64: string,
 ): Promise<void> {
-  await ec_consumed_log.record(key_id, ephemeral_b64);
-
   const { delete_ec_one_time_secret } = await import("./ec_prekey_store");
 
-  await delete_ec_one_time_secret(key_id);
+  try {
+    await ec_consumed_log.record(key_id, ephemeral_b64);
+  } finally {
+    await delete_ec_one_time_secret(key_id);
+  }
 }
