@@ -23,7 +23,14 @@ import { load_storage_write_key_bytes } from "./storage_write_key";
 
 export const MAX_PREKEY_CONSUMED_ENTRIES = 4096;
 
-export type PrekeyConsumedRecord = Record<string, string>;
+export type PrekeyConsumedRecord = ReadonlyArray<readonly [string, string]>;
+
+export class PrekeyConsumedLogUnreadableError extends Error {
+  constructor() {
+    super("Prekey consumed log could not be read");
+    this.name = "PrekeyConsumedLogUnreadableError";
+  }
+}
 
 export interface PrekeyConsumedLog {
   consumer(key_id: number): Promise<string | null>;
@@ -37,36 +44,59 @@ export function prekey_accepts(
   return !consumer || consumer === ephemeral_b64;
 }
 
+export function prekey_consumer_in(
+  record: PrekeyConsumedRecord,
+  key_id: number,
+): string | null {
+  const id = String(key_id);
+
+  return record.find(([entry_id]) => entry_id === id)?.[1] ?? null;
+}
+
 export function with_prekey_consumed(
   record: PrekeyConsumedRecord,
   key_id: number,
   ephemeral_b64: string,
 ): PrekeyConsumedRecord {
-  const id = String(key_id);
+  if (prekey_consumer_in(record, key_id) !== null) return record;
 
-  if (record[id] !== undefined) return record;
+  const entries = [...record, [String(key_id), ephemeral_b64] as const];
 
-  const entries = Object.entries(record);
-
-  entries.push([id, ephemeral_b64]);
-
-  return Object.fromEntries(
-    entries.slice(Math.max(0, entries.length - MAX_PREKEY_CONSUMED_ENTRIES)),
+  return entries.slice(
+    Math.max(0, entries.length - MAX_PREKEY_CONSUMED_ENTRIES),
   );
 }
 
+function stored_entries(stored: unknown): Array<[string, string]> {
+  if (Array.isArray(stored)) {
+    return stored.filter(
+      (entry): entry is [string, string] =>
+        Array.isArray(entry) &&
+        entry.length === 2 &&
+        typeof entry[0] === "string" &&
+        typeof entry[1] === "string",
+    );
+  }
+
+  if (stored && typeof stored === "object") {
+    return Object.entries(stored).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    );
+  }
+
+  return [];
+}
+
 export function union_consumed(
-  stored: PrekeyConsumedRecord,
+  stored: unknown,
   remembered: PrekeyConsumedRecord,
 ): PrekeyConsumedRecord {
-  let merged = stored;
+  let merged: PrekeyConsumedRecord = [];
 
-  for (const [id, ephemeral] of Object.entries(remembered)) {
+  for (const [id, ephemeral] of [...stored_entries(stored), ...remembered]) {
     const key_id = Number(id);
 
-    if (typeof ephemeral !== "string" || !Number.isSafeInteger(key_id)) {
-      continue;
-    }
+    if (!Number.isSafeInteger(key_id)) continue;
 
     merged = with_prekey_consumed(merged, key_id, ephemeral);
   }
@@ -116,24 +146,21 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
 
   remembered_logs.add(memory);
 
-  async function read(scope: string): Promise<PrekeyConsumedRecord> {
+  async function read(
+    scope: string,
+  ): Promise<{ record: PrekeyConsumedRecord; readable: boolean }> {
     try {
-      const stored = await encrypted_get<PrekeyConsumedRecord>(
+      const stored = await encrypted_get<unknown>(
         scope,
         await get_storage_key(),
       );
-      const record = union_consumed(
-        stored && typeof stored === "object" && !Array.isArray(stored)
-          ? stored
-          : {},
-        memory.get(scope) ?? {},
-      );
+      const record = union_consumed(stored, memory.get(scope) ?? []);
 
       memory.set(scope, record);
 
-      return record;
+      return { record, readable: true };
     } catch {
-      return memory.get(scope) ?? {};
+      return { record: memory.get(scope) ?? [], readable: false };
     }
   }
 
@@ -143,18 +170,18 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
 
   return {
     async consumer(key_id) {
-      const consumer = (await read(await scope_key()))[String(key_id)];
+      const { record } = await read(await scope_key());
 
-      return typeof consumer === "string" ? consumer : null;
+      return prekey_consumer_in(record, key_id);
     },
     async record(key_id, ephemeral_b64) {
       const scope = await scope_key();
-      const current = await read(scope);
+      const { record: current, readable } = await read(scope);
       const next = with_prekey_consumed(current, key_id, ephemeral_b64);
 
+      if (next !== current) memory.set(scope, next);
+      if (!readable) throw new PrekeyConsumedLogUnreadableError();
       if (next === current) return;
-
-      memory.set(scope, next);
 
       await encrypted_set(scope, next, await get_storage_key());
     },

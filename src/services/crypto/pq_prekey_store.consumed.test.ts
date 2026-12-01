@@ -24,6 +24,7 @@ const h = vi.hoisted(() => ({
   storage: new Map<string, unknown>(),
   delete_mock: vi.fn(),
   refuse_writes: false,
+  refuse_reads: false,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -43,7 +44,11 @@ vi.mock("./storage_write_key", () => ({
 }));
 
 vi.mock("./encrypted_storage", () => ({
-  encrypted_get: async (key: string) => h.storage.get(key) ?? null,
+  encrypted_get: async (key: string) => {
+    if (h.refuse_reads) throw new Error("storage unreadable");
+
+    return h.storage.get(key) ?? null;
+  },
   encrypted_set: async (key: string, value: unknown) => {
     if (h.refuse_writes) throw new Error("storage full");
     h.storage.set(key, JSON.parse(JSON.stringify(value)));
@@ -62,6 +67,7 @@ import {
   MAX_PQ_CONSUMED_ENTRIES,
   pq_prekey_accepts,
   pq_prekey_consumer,
+  pq_prekey_consumer_in,
   refuse_used_pq_prekey,
   with_pq_prekey_consumed,
 } from "./pq_prekey_store";
@@ -71,6 +77,7 @@ describe("one-time pq prekey consumption", () => {
     h.delete_mock.mockReset();
     h.delete_mock.mockResolvedValue({ data: { deleted: true } });
     h.refuse_writes = false;
+    h.refuse_reads = false;
   });
 
   it("accepts a key nobody has used, or the same opening message again", () => {
@@ -81,21 +88,60 @@ describe("one-time pq prekey consumption", () => {
   });
 
   it("keeps the first ephemeral for a key and bounds the record", () => {
-    const first = with_pq_prekey_consumed({}, 7, "eph-a");
+    const first = with_pq_prekey_consumed([], 7, "eph-a");
 
     expect(with_pq_prekey_consumed(first, 7, "eph-b")).toBe(first);
 
-    let record = {};
+    let record = with_pq_prekey_consumed([], 0, "eph-0");
 
-    for (let id = 0; id < MAX_PQ_CONSUMED_ENTRIES + 5; id++) {
+    for (let id = 1; id < MAX_PQ_CONSUMED_ENTRIES + 5; id++) {
       record = with_pq_prekey_consumed(record, id, `eph-${id}`);
     }
 
-    expect(Object.keys(record)).toHaveLength(MAX_PQ_CONSUMED_ENTRIES);
-    expect((record as Record<string, string>)["0"]).toBeUndefined();
-    expect(
-      (record as Record<string, string>)[String(MAX_PQ_CONSUMED_ENTRIES + 4)],
-    ).toBe(`eph-${MAX_PQ_CONSUMED_ENTRIES + 4}`);
+    expect(record).toHaveLength(MAX_PQ_CONSUMED_ENTRIES);
+    expect(pq_prekey_consumer_in(record, 0)).toBeNull();
+    expect(pq_prekey_consumer_in(record, MAX_PQ_CONSUMED_ENTRIES + 4)).toBe(
+      `eph-${MAX_PQ_CONSUMED_ENTRIES + 4}`,
+    );
+  });
+
+  it("evicts the oldest uses first, not the lowest key ids", () => {
+    let record = with_pq_prekey_consumed([], 900_000, "eph-old");
+
+    for (let id = 0; id < MAX_PQ_CONSUMED_ENTRIES; id++) {
+      record = with_pq_prekey_consumed(record, id, `eph-${id}`);
+    }
+
+    expect(pq_prekey_consumer_in(record, 900_000)).toBeNull();
+    expect(pq_prekey_consumer_in(record, 0)).toBe("eph-0");
+  });
+
+  it("keeps the order of uses across a save and a reload", async () => {
+    await consume_pq_prekey(900_001, "eph-old");
+    await consume_pq_prekey(3, "eph-new");
+
+    expect(h.storage.get("pq_prekey_consumed_u1")).toEqual([
+      ["900001", "eph-old"],
+      ["3", "eph-new"],
+    ]);
+  });
+
+  it("refuses to overwrite the stored log when it cannot read it", async () => {
+    h.storage.set("pq_prekey_consumed_u1", [["606", "eph-a"]]);
+    h.refuse_reads = true;
+
+    await expect(consume_pq_prekey(707, "eph-b")).rejects.toThrow(
+      /could not be read/,
+    );
+    expect(h.storage.get("pq_prekey_consumed_u1")).toEqual([["606", "eph-a"]]);
+    expect(h.delete_mock).toHaveBeenCalledWith(
+      "/crypto/v1/ratchet/pq-secret/707",
+    );
+
+    h.refuse_reads = false;
+
+    expect(await pq_prekey_consumer(606)).toBe("eph-a");
+    expect(await pq_prekey_consumer(707)).toBe("eph-b");
   });
 
   it("records the use, drops the local secret and deletes it on the server", async () => {

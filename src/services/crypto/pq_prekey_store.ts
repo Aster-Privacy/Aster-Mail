@@ -41,6 +41,7 @@ import {
   MAX_PREKEY_CONSUMED_ENTRIES,
   prekey_accepts,
   prekey_consumed_log,
+  prekey_consumer_in,
   with_prekey_consumed,
 } from "./prekey_consumed_log";
 
@@ -622,6 +623,7 @@ const pq_consumed_log = prekey_consumed_log("pq_prekey_consumed_");
 export {
   MAX_PREKEY_CONSUMED_ENTRIES as MAX_PQ_CONSUMED_ENTRIES,
   prekey_accepts as pq_prekey_accepts,
+  prekey_consumer_in as pq_prekey_consumer_in,
   with_prekey_consumed as with_pq_prekey_consumed,
 };
 
