@@ -2484,6 +2484,8 @@ export const tr = {
       "Kapatmadan önce yeni kodları kaydedin. Yalnızca bir kez gösterilir.",
     recovery_codes_saved_checkbox:
       "Kurtarma kodlarımı güvenli bir yere kaydettim.",
+    recovery_codes_backup_ahead:
+      "Bu cihazda sunucudakinden daha yeni bir kurtarma yedeği olduğu için kurtarma kodlarınız kaydedilemedi. Yardım için destek ekibiyle iletişime geçin.",
     recovery_codes_save_failed:
       "Kurtarma kodlarınız sunucuya kaydedilemedi. Yeniden deneyin.",
     recovery_codes_required_save_desc:

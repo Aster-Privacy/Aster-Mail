@@ -19,10 +19,28 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 const FLOOR_KEY_PREFIX = "aster_recovery_backup_floor:";
+export const MAX_RECOVERY_BACKUP_GENERATION = Number.MAX_SAFE_INTEGER;
+export const MAX_RECOVERY_BACKUP_GENERATION_STEP = 1024;
 
 export interface RecoveryBackupBinding {
   user_id: string;
   generation: number;
+}
+
+export class RecoveryBackupBindingUnavailableError extends Error {
+  constructor() {
+    super("recovery backup generation is not available yet");
+    this.name = "RecoveryBackupBindingUnavailableError";
+  }
+}
+
+export function usable_recovery_backup_generation(value: unknown): number {
+  return typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value > 0 &&
+    value < MAX_RECOVERY_BACKUP_GENERATION
+    ? value
+    : 0;
 }
 
 export class RecoveryBackupStaleError extends Error {
@@ -41,9 +59,8 @@ export function read_recovery_backup_floor(user_id: string): number {
 
   try {
     const raw = globalThis.localStorage?.getItem(floor_key(user_id));
-    const value = raw ? Number(raw) : 0;
 
-    return Number.isSafeInteger(value) && value > 0 ? value : 0;
+    return usable_recovery_backup_generation(raw ? Number(raw) : 0);
   } catch {
     return 0;
   }
@@ -53,9 +70,7 @@ export function raise_recovery_backup_floor(
   user_id: string,
   generation: number,
 ): void {
-  if (!user_id || !Number.isSafeInteger(generation) || generation <= 0) {
-    return;
-  }
+  if (!user_id || !usable_recovery_backup_generation(generation)) return;
 
   if (generation <= read_recovery_backup_floor(user_id)) return;
 
@@ -79,4 +94,35 @@ export function next_recovery_backup_binding(
     user_id,
     generation: Math.max(read_recovery_backup_floor(user_id), known) + 1,
   };
+}
+
+export function backup_floor_within_reach(
+  local_floor: number,
+  server_floor: number,
+): boolean {
+  const server = usable_recovery_backup_generation(server_floor);
+
+  if (!server && server_floor !== 0) return true;
+
+  return (
+    usable_recovery_backup_generation(local_floor) + 1 - server <=
+    MAX_RECOVERY_BACKUP_GENERATION_STEP
+  );
+}
+
+export function is_backup_ahead(
+  binding: RecoveryBackupBinding | null,
+  server_floor: number | null,
+): boolean {
+  return (
+    binding !== null &&
+    server_floor !== null &&
+    !backup_floor_within_reach(binding.generation - 1, server_floor)
+  );
+}
+
+export function fit_recovery_backup_binding(
+  binding: RecoveryBackupBinding,
+): RecoveryBackupBinding | null {
+  return usable_recovery_backup_generation(binding.generation) ? binding : null;
 }

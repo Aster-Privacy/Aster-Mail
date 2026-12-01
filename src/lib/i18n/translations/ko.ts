@@ -3963,6 +3963,8 @@ export const ko = {
     recovery_codes_saved_confirm:
       "닫기 전에 새 코드를 저장하세요. 한 번만 표시됩니다.",
     recovery_codes_saved_checkbox: "복구 코드를 안전한 곳에 저장했습니다.",
+    recovery_codes_backup_ahead:
+      "이 기기에 서버보다 최신 복구 백업이 있어 복구 코드를 저장하지 못했습니다. 지원팀에 문의하세요.",
     recovery_codes_save_failed:
       "복구 코드를 서버에 저장하지 못했습니다. 다시 시도하세요.",
     recovery_codes_required_save_desc:

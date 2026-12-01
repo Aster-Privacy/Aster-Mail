@@ -269,6 +269,13 @@ function keep_monotonic_fields(
     merged.ratchet_state_v2 = true;
   }
 
+  if (
+    (server as unknown as VaultRecord).recovery_backup_v2 === true ||
+    (next as unknown as VaultRecord).recovery_backup_v2 === true
+  ) {
+    merged.recovery_backup_v2 = true;
+  }
+
   const floors = merged_floors(
     server.ratchet_sync_floors,
     next.ratchet_sync_floors,

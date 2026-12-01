@@ -2305,6 +2305,8 @@ export const zh_CN = {
     recovery_method_not_set: "未设置",
     recovery_codes_saved_confirm: "关闭前请先保存新代码，它们只会显示这一次。",
     recovery_codes_saved_checkbox: "我已将恢复代码保存在安全的地方。",
+    recovery_codes_backup_ahead:
+      "由于此设备上的恢复备份比服务器上的更新，无法保存您的恢复代码。请联系支持团队获取帮助。",
     recovery_codes_save_failed: "无法将恢复代码保存到服务器，请重试。",
     recovery_codes_required_save_desc: "请将这些新代码保存在安全的地方。在您于下一步确认之前，当前代码仍然有效。",
     recovery_codes_required_verify_desc: "要开始使用新代码，请输入您的密码。之后，以前的代码将停止使用。",

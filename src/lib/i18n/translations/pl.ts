@@ -2669,6 +2669,8 @@ export const pl = {
       "Zapisz nowe kody przed zamknięciem. Są wyświetlane tylko raz.",
     recovery_codes_saved_checkbox:
       "Moje kody odzyskiwania są zapisane w bezpiecznym miejscu.",
+    recovery_codes_backup_ahead:
+      "Nie udało się zapisać kodów odzyskiwania, ponieważ to urządzenie ma nowszą kopię zapasową odzyskiwania niż serwer. Skontaktuj się z pomocą techniczną.",
     recovery_codes_save_failed:
       "Nie udało się zapisać kodów odzyskiwania na serwerze. Spróbuj ponownie.",
     recovery_codes_required_save_desc:
