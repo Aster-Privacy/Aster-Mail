@@ -25,7 +25,7 @@ import {
   reprotect_pgp_key,
 } from "./key_manager_pgp_keygen";
 import {
-  MAX_PREVIOUS_KEYS,
+  ensure_previous_keys_fit,
   private_key_unlocks,
   retained_identity_key_materials,
 } from "./identity_key_materials";
@@ -209,7 +209,7 @@ export async function reseal_recovery_vault(
     previous_keys.push(resealed ?? armored);
   }
 
-  vault.previous_keys = previous_keys.slice(0, MAX_PREVIOUS_KEYS);
+  vault.previous_keys = ensure_previous_keys_fit(previous_keys);
 
   if (vault.signed_prekey_private && usable_previous) {
     const resealed = await reprotect_with_previous(
