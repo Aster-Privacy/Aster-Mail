@@ -107,6 +107,7 @@ vi.mock("@/services/api/client", () => ({
 import { process_envelope_body } from "./build_email_from_envelope";
 
 import { trust_recipient_keys } from "@/services/crypto/ratchet_identity_pin";
+import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 
 import {
   generate_ratchet_keys,
@@ -183,6 +184,15 @@ async function build_real_internal_envelope(
   );
 
   expect(envelope_json).toContain("double_ratchet_v2");
+
+  h.names.clear();
+  h.bundle = {
+    kem_identity_key: sender_keys.identity_public,
+    signed_prekey: sender_keys.signed_prekey_public,
+    signed_prekey_signature: "",
+    one_time_prekey: null,
+    pq_prekey: null,
+  };
 
   if (sender_confirmed) {
     h.vault = receiver_vault;
@@ -264,6 +274,7 @@ describe("sealed message fields", () => {
     h.bundle = null;
     h.continuity = "known";
     h.names.clear();
+    clear_sender_identity_authentication_cache();
     clear_attachment_keys();
   });
 
