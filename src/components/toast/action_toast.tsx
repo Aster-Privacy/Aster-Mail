@@ -28,9 +28,7 @@ import {
   useRef,
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@aster/ui";
 import {
-  CheckCircleIcon,
   ExclamationCircleIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
@@ -41,6 +39,7 @@ import {
 
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
+import { ButtonSpinner } from "@/components/ui/spinner";
 import { play_iconic_sound, type IconicSound } from "@/services/iconic_sounds";
 import {
   use_toast_position,
@@ -521,11 +520,14 @@ function render_toast_icon(icon: ActionToastIcon) {
     case "download":
       return <ArrowDownTrayIcon className={icon_class} />;
     case "check":
-      return <CheckCircleIcon className={`${icon_class} text-success`} />;
+      return null;
     default:
       return <InformationCircleIcon className={icon_class} />;
   }
 }
+
+const TOAST_ACTION_CLASS =
+  "inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 -my-1 text-[13px] font-semibold leading-5 text-brand transition-colors hover:bg-brand/10 hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default disabled:hover:bg-transparent";
 
 let island_visible = false;
 const island_listeners = new Set<() => void>();
@@ -582,6 +584,8 @@ export function ActionToast({ position }: ActionToastProps) {
       hide_action_toast();
     }
   }, [toast]);
+
+  const toast_icon = toast ? render_toast_icon(resolve_toast_icon(toast)) : null;
 
   const progress_percentage =
     toast?.progress && toast.progress.total > 0
@@ -647,9 +651,11 @@ export function ActionToast({ position }: ActionToastProps) {
             }}
           >
             <div className="flex items-center gap-2">
-              <span className="flex-shrink-0 text-txt-primary">
-                {render_toast_icon(resolve_toast_icon(toast))}
-              </span>
+              {toast_icon && (
+                <span className="flex-shrink-0 text-txt-primary">
+                  {toast_icon}
+                </span>
+              )}
               <span
                 className={`min-w-0 text-[13px] font-medium leading-snug text-txt-primary text-pretty [overflow-wrap:anywhere] ${
                   toast.progress ? "flex-1" : ""
@@ -659,11 +665,10 @@ export function ActionToast({ position }: ActionToastProps) {
               </span>
               {!toast.progress &&
                 toast.actions?.map((action) => (
-                  <Button
+                  <button
                     key={action.label}
-                    className="flex-shrink-0 whitespace-nowrap font-medium"
-                    size="sm"
-                    variant="ghost"
+                    className={TOAST_ACTION_CLASS}
+                    type="button"
                     onClick={() => {
                       if (toast.resume_key) {
                         release_action_toast(toast.resume_key);
@@ -674,18 +679,19 @@ export function ActionToast({ position }: ActionToastProps) {
                     }}
                   >
                     {action.label}
-                  </Button>
+                  </button>
                 ))}
               {toast.on_undo && !toast.progress && (
-                <Button
-                  className="flex-shrink-0 whitespace-nowrap font-medium"
-                  is_loading={is_undoing}
-                  size="sm"
-                  variant="ghost"
+                <button
+                  aria-busy={is_undoing}
+                  className={TOAST_ACTION_CLASS}
+                  disabled={is_undoing}
+                  type="button"
                   onClick={handle_undo}
                 >
                   {toast.action_label || t("common.undo")}
-                </Button>
+                  {is_undoing && <ButtonSpinner size="xs" />}
+                </button>
               )}
               {!toast.hide_dismiss && (
                 <button
@@ -711,14 +717,13 @@ export function ActionToast({ position }: ActionToastProps) {
                   {progress_percentage}%
                 </span>
                 {toast.on_cancel && (
-                  <Button
-                    className="flex-shrink-0 font-medium"
-                    size="sm"
-                    variant="ghost"
+                  <button
+                    className={TOAST_ACTION_CLASS}
+                    type="button"
                     onClick={handle_cancel}
                   >
                     {t("common.cancel")}
-                  </Button>
+                  </button>
                 )}
               </div>
             )}
