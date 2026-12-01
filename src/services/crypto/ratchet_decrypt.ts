@@ -18,10 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import {
-  address_receiver_key_sets,
-  canonical_address_form,
-} from "./address_identity_entry";
+import { address_receiver_key_sets } from "./address_identity_entry";
 import { is_own_address_identity_key } from "./address_sender_identity";
 import { base64_to_array, canonical_base64_to_array } from "./base64";
 import {
@@ -134,7 +131,6 @@ import {
   has_received_sender_identity,
   is_sender_identity_published,
   note_message_sender_identity,
-  sender_key_standing,
   type SenderIdentityContinuity,
   SenderIdentityUnverifiedError,
   AccountBindingRefusedError,
@@ -144,7 +140,6 @@ import {
   minimum_x3dh_version,
   receive_handshake,
   X3DH_VERSION_ACCOUNT_BOUND,
-  X3DH_READ_VERSION_MAX,
   X3DH_VERSION_MAX,
   X3DH_VERSION_ONE_TIME_BOUND,
   type HandshakeBinding,
@@ -155,10 +150,20 @@ import {
   published_owner_fingerprint,
   responder_binding,
 } from "./ratchet_receive_io";
+import {
+  escrow_account_bound,
+  opening_key_standing,
+  type OpeningStanding,
+  account_bound_floor_key,
+  is_unbound_handshake,
+  plausible_server_sent_at,
+  opening_sets_floor,
+  judge_opening,
+  is_own_sender_address,
+} from "./ratchet_opening_verdict";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { ignore_error } from "@/lib/ignore_error";
-import { get_sender_trust_context } from "@/lib/sender_trust_store";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 
 interface ResolvedRecipientData {
@@ -331,118 +336,6 @@ interface RatchetSessionPlaintext {
   first_contact: boolean;
   key_standing?: SenderKeyStanding;
   session_bound?: boolean;
-}
-
-export function escrow_account_bound(
-  session_bound: boolean | undefined,
-  unconfirmed_sender: boolean,
-  downgraded: boolean,
-): boolean {
-  return session_bound === true && !unconfirmed_sender && !downgraded;
-}
-
-async function opening_key_standing(
-  sender_email: string,
-  identity_key: string | null,
-  sent_at: number | undefined,
-): Promise<SenderKeyStanding> {
-  return sender_key_standing(sender_email, identity_key ?? "", sent_at).catch(
-    () => "unavailable" as const,
-  );
-}
-
-type OpeningStanding = "clean" | "downgraded" | "unknown";
-
-function account_bound_floor_key(account_email: string): string {
-  return (
-    canonical_address_form(account_email) || account_email.trim().toLowerCase()
-  );
-}
-
-function is_unbound_handshake(x3dh_v: number | undefined): boolean {
-  return (
-    (x3dh_v ?? 1) < Math.min(X3DH_VERSION_ACCOUNT_BOUND, X3DH_READ_VERSION_MAX)
-  );
-}
-
-function valid_opened_at(opened_at: number | undefined): number | null {
-  return typeof opened_at === "number" &&
-    Number.isFinite(opened_at) &&
-    opened_at > 0
-    ? opened_at
-    : null;
-}
-
-const SENT_AT_CLOCK_SKEW_MS = 10 * 60 * 1000;
-
-export function plausible_server_sent_at(
-  server_sent_at: number | undefined,
-  first_opened_at: number,
-): number | undefined {
-  const sent = valid_opened_at(server_sent_at);
-
-  if (sent === null || sent > first_opened_at + SENT_AT_CLOCK_SKEW_MS) {
-    return undefined;
-  }
-
-  return sent;
-}
-
-export function opening_sets_floor(
-  identity_status: SenderIdentityStatus,
-  key_standing: SenderKeyStanding | undefined,
-): boolean {
-  return identity_status === "verified" && standing_confirms(key_standing ?? null);
-}
-
-async function judge_opening(
-  account_email: string,
-  sender_email: string,
-  account_unbound: boolean,
-  opened_at: number | undefined,
-  server_sent_at: number | undefined,
-): Promise<OpeningStanding> {
-  if (!account_unbound) return "clean";
-  if (is_own_sender_address(sender_email, account_email)) return "clean";
-
-  const floor = await read_peer_downgrade_floor(
-    sender_email.trim().toLowerCase(),
-  ).catch(() => "unreadable" as const);
-
-  if (floor === "unreadable") return "unknown";
-  if (Object.keys(floor.bound_at).length === 0) return "clean";
-
-  const scope = account_bound_floor_key(account_email);
-
-  if (!scope) return "unknown";
-
-  const bound_at =
-    floor.bound_at[scope] ?? Math.min(...Object.values(floor.bound_at));
-
-  const first_opened = valid_opened_at(opened_at);
-
-  if (first_opened === null) return "unknown";
-  if (first_opened <= bound_at) return "clean";
-
-  const sent = plausible_server_sent_at(server_sent_at, first_opened);
-
-  if (sent !== undefined && sent < bound_at) return "unknown";
-
-  return "downgraded";
-}
-
-function is_own_sender_address(
-  sender_email: string,
-  our_email: string,
-): boolean {
-  const sender = sender_email.trim();
-
-  if (sender.length === 0) return false;
-  if (same_address_ignoring_dots(sender, our_email.trim())) return true;
-
-  return get_sender_trust_context().own_addresses.some((address) =>
-    same_address_ignoring_dots(sender, address),
-  );
 }
 
 async function sender_continuity(
@@ -2348,3 +2241,8 @@ async function trusted_lane_plaintext(
 }
 
 export { discard_used_one_time_prekey };
+export {
+  escrow_account_bound,
+  plausible_server_sent_at,
+  opening_sets_floor,
+} from "./ratchet_opening_verdict";

@@ -405,15 +405,12 @@ function receiver_x3dh_version(
     return requested;
   }
 
-  if (requested === X3DH_VERSION_TRANSCRIPT_BOUND) {
-    if (!receiver_identity_raw) {
-      throw new Error("Missing public keys for the transcript bound handshake");
-    }
-
-    return X3DH_VERSION_TRANSCRIPT_BOUND;
+  if (requested !== X3DH_VERSION_TRANSCRIPT_BOUND) return X3DH_VERSION_LEGACY;
+  if (!receiver_identity_raw) {
+    throw new Error("Missing public keys for the transcript bound handshake");
   }
 
-  return X3DH_VERSION_LEGACY;
+  return X3DH_VERSION_TRANSCRIPT_BOUND;
 }
 
 function select_pq_encapsulation_target(

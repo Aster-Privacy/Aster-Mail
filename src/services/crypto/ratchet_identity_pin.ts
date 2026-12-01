@@ -30,7 +30,6 @@ import {
   SENDER_HISTORY_PREFIX,
 } from "./storage_key_names";
 import { base64_to_array, compute_hash } from "./key_manager_core";
-import { canonical_address_form } from "./address_identity_entry";
 import {
   dismiss_peer_identity_event,
   note_peer_alias,
@@ -53,7 +52,35 @@ import {
   type ContactSlot,
 } from "./contact_entries";
 
+import {
+  ACCOUNT_BOUND_FLOORS_MAX,
+  type AccountBoundFloors,
+  bound_at_field,
+  bound_floor_key,
+  highest_x3dh_seen,
+  hosted_field,
+  is_hosted_owner_pin,
+  is_rolled_back_bundle,
+  is_settled,
+  is_signed_before_pin,
+  keys_digest_field,
+  load_identity_pin,
+  load_owner_pin,
+  merge_bound_floors,
+  rooted_field,
+  same_fingerprint,
+  settled_value,
+  signed_at_field,
+  signed_pq_field,
+  type StoredIdentityPin,
+  type StoredOwnerKeyPin,
+  valid_bound_at,
+  x3dh_field,
+} from "./ratchet_pin_records";
+
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
+
+export type { AccountBoundFloors } from "./ratchet_pin_records";
 
 export type OwnerKeyPinStatus = "first" | "ok" | "changed" | "unknown";
 
@@ -70,13 +97,6 @@ export interface RecipientPinSnapshot {
 export interface PinnedIdentity {
   id: string;
   fingerprint: string | null;
-}
-
-interface StoredOwnerKeyPin {
-  fingerprint: string;
-  pinned_at: number;
-  hosted?: boolean;
-  missing_accepted_at?: number;
 }
 
 interface StoredUntrustedFlag {
@@ -117,104 +137,11 @@ export type IdentityPinStatus =
   | "unreadable"
   | "unknown";
 
-interface StoredIdentityPin {
-  fingerprint: string;
-  verified: boolean;
-  pinned_at: number;
-  pq_seen?: boolean;
-  pq_signed_seen?: boolean;
-  x3dh_seen?: number;
-  x3dh_bound_at?: AccountBoundFloors;
-  rotated?: boolean;
-  missing_accepted_at?: number;
-  address_rooted?: boolean;
-  signed_at?: number;
-  keys_digest?: string;
-}
-
 export interface IdentityPinRecord {
   fingerprint: string;
   rotated: boolean;
   address_rooted: boolean;
   verified?: boolean;
-}
-
-function rooted_field(address_rooted: boolean): { address_rooted?: true } {
-  return address_rooted ? { address_rooted: true } : {};
-}
-
-function highest_x3dh_seen(
-  stored: number | null | undefined,
-  advertised: number | null | undefined,
-): number {
-  let highest = 1;
-
-  for (const value of [stored, advertised]) {
-    if (typeof value === "number" && Number.isFinite(value)) {
-      highest = Math.max(highest, Math.floor(value));
-    }
-  }
-
-  return highest;
-}
-
-function signed_pq_field(signed: boolean | undefined): {
-  pq_signed_seen?: true;
-} {
-  return signed ? { pq_signed_seen: true } : {};
-}
-
-function x3dh_field(x3dh_seen: number | undefined): { x3dh_seen?: number } {
-  return x3dh_seen !== undefined && x3dh_seen > 1 ? { x3dh_seen } : {};
-}
-
-export type AccountBoundFloors = Readonly<Record<string, number>>;
-
-const ACCOUNT_BOUND_FLOORS_MAX = 64;
-
-function valid_bound_at(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) && value > 0
-    ? Math.floor(value)
-    : null;
-}
-
-function bound_floor_key(our_address: string): string {
-  return (
-    canonical_address_form(our_address) || our_address.trim().toLowerCase()
-  );
-}
-
-function merge_bound_floors(
-  ...sources: (AccountBoundFloors | null | undefined)[]
-): Record<string, number> {
-  const merged: Record<string, number> = {};
-
-  for (const source of sources) {
-    if (!source || typeof source !== "object" || Array.isArray(source)) {
-      continue;
-    }
-
-    for (const [address, value] of Object.entries(source)) {
-      const key = bound_floor_key(address);
-      const at = valid_bound_at(value);
-
-      if (!key || at === null) continue;
-
-      const previous = merged[key];
-
-      merged[key] = previous === undefined ? at : Math.min(previous, at);
-    }
-  }
-
-  return merged;
-}
-
-function bound_at_field(
-  ...sources: (AccountBoundFloors | null | undefined)[]
-): { x3dh_bound_at?: AccountBoundFloors } {
-  const merged = merge_bound_floors(...sources);
-
-  return Object.keys(merged).length > 0 ? { x3dh_bound_at: merged } : {};
 }
 
 export type IdentityPinLookup = IdentityPinRecord | "unreadable" | null;
@@ -255,20 +182,6 @@ export async function open_pin_contact(
 }
 
 const open_pins = open_pin_contact;
-
-function hosted_field(slot: ContactSlot): { hosted?: true } {
-  return slot.contact.kind === "hosted" ? { hosted: true } : {};
-}
-
-function is_hosted_owner_pin(
-  owner: ContactRead<StoredOwnerKeyPin>,
-  identity: ContactRead<StoredIdentityPin>,
-): boolean {
-  return (
-    owner.state === "found" &&
-    (owner.value.hosted === true || identity.state === "found")
-  );
-}
 
 function remembered_keys(stored: unknown): string[] {
   return Array.isArray(stored)
@@ -449,69 +362,6 @@ export async function is_first_contact_unconfirmed(
   return !(await is_identity_confirmed_by_user(pin_id, identity_key));
 }
 
-function same_fingerprint(
-  left: { fingerprint: string },
-  right: { fingerprint: string },
-): boolean {
-  return left.fingerprint === right.fingerprint;
-}
-
-function merge_identity_pins(
-  left: StoredIdentityPin,
-  right: StoredIdentityPin,
-): StoredIdentityPin {
-  return {
-    fingerprint: left.fingerprint,
-    verified: left.verified || right.verified,
-    pinned_at: Math.min(left.pinned_at, right.pinned_at),
-    pq_seen: Boolean(left.pq_seen) || Boolean(right.pq_seen),
-    ...signed_pq_field(
-      Boolean(left.pq_signed_seen) || Boolean(right.pq_signed_seen),
-    ),
-    ...x3dh_field(highest_x3dh_seen(left.x3dh_seen, right.x3dh_seen)),
-    ...bound_at_field(left.x3dh_bound_at, right.x3dh_bound_at),
-    ...(left.rotated || right.rotated ? { rotated: true } : {}),
-    ...rooted_field(
-      Boolean(left.address_rooted) || Boolean(right.address_rooted),
-    ),
-    ...signed_at_field(left.signed_at, right.signed_at ?? null),
-    ...keys_digest_field(
-      left,
-      right.keys_digest ?? null,
-      right.signed_at ?? null,
-    ),
-    ...(left.missing_accepted_at && right.missing_accepted_at
-      ? {
-          missing_accepted_at: Math.max(
-            left.missing_accepted_at,
-            right.missing_accepted_at,
-          ),
-        }
-      : {}),
-  };
-}
-
-function load_identity_pin(
-  slot: ContactSlot,
-): Promise<ContactRead<StoredIdentityPin>> {
-  return read_contact_entry<StoredIdentityPin>(
-    IDENTITY_PIN_PREFIX,
-    slot,
-    same_fingerprint,
-    merge_identity_pins,
-  );
-}
-
-function load_owner_pin(
-  slot: ContactSlot,
-): Promise<ContactRead<StoredOwnerKeyPin>> {
-  return read_contact_entry<StoredOwnerKeyPin>(
-    OWNER_KEY_PIN_PREFIX,
-    slot,
-    same_fingerprint,
-  );
-}
-
 function load_identity_change(
   slot: ContactSlot,
 ): Promise<ContactRead<IdentityChangeRecord>> {
@@ -531,67 +381,6 @@ function load_untrusted_flag(
     IDENTITY_UNTRUSTED_PREFIX,
     slot,
     () => true,
-  );
-}
-
-function is_settled<T>(
-  read: ContactRead<T>,
-): read is
-  | { state: "found"; value: T; conflict: boolean }
-  | { state: "absent" } {
-  return read.state === "found" || read.state === "absent";
-}
-
-function settled_value<T>(read: ContactRead<T>): T | null {
-  return read.state === "found" ? read.value : null;
-}
-
-const SIGNED_AT_SKEW_MS = 60 * 60 * 1000;
-
-function signed_at_field(
-  previous: number | undefined,
-  signed_at: number | null,
-): { signed_at?: number } {
-  const ceiling = Date.now() + SIGNED_AT_SKEW_MS;
-  const latest = Math.min(Math.max(previous ?? 0, signed_at ?? 0), ceiling);
-
-  return latest > 0 ? { signed_at: latest } : {};
-}
-
-function keys_digest_field(
-  previous: { keys_digest?: string; signed_at?: number } | null,
-  keys_digest: string | null,
-  signed_at: number | null,
-): { keys_digest?: string } {
-  const latest =
-    keys_digest !== null && (signed_at ?? 0) >= (previous?.signed_at ?? 0)
-      ? keys_digest
-      : (previous?.keys_digest ?? keys_digest);
-
-  return latest ? { keys_digest: latest } : {};
-}
-
-function is_rolled_back_bundle(
-  existing: StoredIdentityPin,
-  keys_digest: string | null,
-  signed_at: number | null,
-): boolean {
-  return (
-    keys_digest !== null &&
-    existing.keys_digest !== undefined &&
-    existing.keys_digest !== keys_digest &&
-    is_signed_before_pin(existing.signed_at, signed_at)
-  );
-}
-
-function is_signed_before_pin(
-  previous: number | undefined,
-  signed_at: number | null,
-): boolean {
-  return (
-    previous !== undefined &&
-    signed_at !== null &&
-    signed_at + SIGNED_AT_SKEW_MS < Math.min(previous, Date.now())
   );
 }
 
