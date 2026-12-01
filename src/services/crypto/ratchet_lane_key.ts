@@ -35,6 +35,7 @@ const P256_POINT_LEN = 65;
 const P256_SCALAR_LEN = 32;
 const ML_KEM_PUBLIC_LEN = 1184;
 const ML_KEM_SECRET_LEN = 2400;
+const ML_KEM_PKE_SECRET_LEN = 1152;
 const SIGNATURE_LEN = 64;
 const NONCE_LEN = 12;
 
@@ -176,7 +177,7 @@ export function verify_lane_key_record(
       parsed.signature,
       sha256(parsed.message),
       base64_to_array(identity_public),
-      { prehash: false, lowS: false },
+      { prehash: false, lowS: true },
     );
 
     return valid ? parsed.key : null;
@@ -268,10 +269,19 @@ export async function open_lane_key_private(
 
     opened.fill(0);
 
+    const pq_public = pq_secret.slice(
+      ML_KEM_PKE_SECRET_LEN,
+      ML_KEM_PKE_SECRET_LEN + ML_KEM_PUBLIC_LEN,
+    );
+
     if (
       array_to_base64(p256.getPublicKey(ec_private, false)) !==
-      parsed.key.ec_public
+        parsed.key.ec_public ||
+      array_to_base64(pq_public) !== parsed.key.pq_public
     ) {
+      ec_private.fill(0);
+      pq_secret.fill(0);
+
       return null;
     }
 

@@ -242,6 +242,33 @@ describe("keyed recovery lane shared vectors", () => {
       ),
     ).toBeNull();
   });
+
+  it("refuses the high-S twin of a valid record signature", () => {
+    const order = BigInt(
+      "0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551",
+    );
+    const record = base64_to_array(expected.record);
+    const s_at = record.length - 32;
+    const s = BigInt(
+      "0x" +
+        Array.from(record.slice(s_at), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join(""),
+    );
+    const high = (order - s).toString(16).padStart(64, "0");
+
+    for (let i = 0; i < 32; i++) {
+      record[s_at + i] = parseInt(high.slice(i * 2, i * 2 + 2), 16);
+    }
+
+    expect(
+      verify_lane_key_record(
+        array_to_base64(record),
+        inputs.recipient_identity_public,
+        NOW,
+      ),
+    ).toBeNull();
+  });
 });
 
 describe("keyed lanes need the deletable lane key", () => {
@@ -461,6 +488,78 @@ describe("lane key rotation", () => {
       ),
     ).toBe(false);
     expect(server.puts).toHaveLength(0);
+  });
+
+  it("rotates past an own row signed by another key", async () => {
+    vi.useFakeTimers({ now: NOW * 1000, toFake: ["Date"] });
+
+    const forged = build_lane_key(
+      inputs.sender_identity_jwk,
+      inputs.recipient_identity_public,
+      inputs.lane_key_id,
+      NOW + 20 * LANE_KEY_LIFETIME_SECONDS,
+      base64_to_array(inputs.lane_ec_private),
+      base64_to_array(inputs.lane_kem_seed),
+    );
+
+    server.own_rows = [
+      {
+        record: forged.record,
+        sealed_private: await seal_lane_key_private(
+          inputs.recipient_identity_jwk,
+          forged.record,
+          forged.secret,
+        ),
+      },
+    ];
+
+    expect(
+      await ensure_lane_key_current(
+        inputs.recipient_identity_jwk,
+        inputs.recipient_identity_public,
+      ),
+    ).toBe(true);
+    expect(server.puts).toHaveLength(1);
+  });
+
+  it("rotates past an own row whose private half this device cannot open", async () => {
+    vi.useFakeTimers({ now: NOW * 1000, toFake: ["Date"] });
+    server.own_rows = [
+      {
+        record: expected.record,
+        sealed_private: array_to_base64(new Uint8Array(64)),
+      },
+    ];
+
+    expect(
+      await ensure_lane_key_current(
+        inputs.recipient_identity_jwk,
+        inputs.recipient_identity_public,
+      ),
+    ).toBe(true);
+    expect(server.puts).toHaveLength(1);
+  });
+
+  it("refuses a sealed private half whose post-quantum secret is for another key", async () => {
+    const built = vector_key();
+    const other = generate_lane_key(
+      inputs.recipient_identity_jwk,
+      inputs.recipient_identity_public,
+      NOW,
+    );
+    const sealed = await seal_lane_key_private(
+      inputs.recipient_identity_jwk,
+      built.record,
+      { ...built.secret, pq_secret: other.secret.pq_secret },
+    );
+
+    expect(
+      await open_lane_key_private(
+        inputs.recipient_identity_jwk,
+        built.record,
+        sealed,
+      ),
+    ).toBeNull();
   });
 });
 

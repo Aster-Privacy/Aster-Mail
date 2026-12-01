@@ -194,15 +194,44 @@ export async function own_lane_key_secret(
   }
 }
 
+async function usable_own_not_after(
+  identity_jwk: string,
+  identity_public: string,
+  row: OwnLaneKeyRow,
+  now: number,
+): Promise<number> {
+  const key = verify_lane_key_record(row.record, identity_public, now);
+
+  if (!key) return 0;
+
+  const secret = await open_lane_key_private(
+    identity_jwk,
+    row.record,
+    row.sealed_private,
+  );
+
+  if (!secret) return 0;
+
+  secret.ec_private.fill(0);
+  secret.pq_secret.fill(0);
+
+  return key.not_after;
+}
+
 export async function ensure_lane_key_current(
   identity_jwk: string,
   identity_public: string,
 ): Promise<boolean> {
   const now = now_seconds();
-  const newest = (await load_own_rows(identity_public, true))
-    .map((row) => parse_lane_key_record(row.record)?.key)
-    .filter((key) => key?.identity_public === identity_public)
-    .reduce((max, key) => Math.max(max, key!.not_after), 0);
+  const rows = await load_own_rows(identity_public, true);
+  let newest = 0;
+
+  for (const row of rows) {
+    newest = Math.max(
+      newest,
+      await usable_own_not_after(identity_jwk, identity_public, row, now),
+    );
+  }
 
   if (
     newest - LANE_KEY_LIFETIME_SECONDS + LANE_KEY_ROTATE_AFTER_SECONDS >
