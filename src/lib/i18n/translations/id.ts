@@ -24,7 +24,7 @@ import type { Translations } from "../types";
 const with_id_keywords = (english: string, indonesian: string): string =>
   `${english}, ${indonesian}`;
 
-const common_id_additional: Partial<Translations["common"]> = {
+const common_id_additional = {
   image_processing_failed: "Gambar ini tidak dapat diproses. Coba gunakan file lain.",
   valid_image_error: "File ini bukan gambar yang didukung. Gunakan file JPEG, PNG, atau WebP.",
   image_size_error: "Ukuran gambar ini melebihi batas 5 MB. Gunakan gambar yang lebih kecil atau sudah dikompresi.",
@@ -1727,9 +1727,9 @@ const common_id_additional: Partial<Translations["common"]> = {
   biometry_generic: "biometrik",
   share_via: "Bagikan melalui",
   zip_archive: "Arsip ZIP"
-};
+} satisfies Partial<Translations["common"]>;
 
-const settings_id_additional: Partial<Translations["settings"]> = {
+const settings_id_additional = {
   plan_required_for_quiet_hours: "Paket {{plan}} diperlukan untuk Jam Tenang",
   plan_required_for_remove_branding: "Paket {{plan}} diperlukan untuk menghapus merek Aster",
   plan_required_for_vacation_reply: "Paket {{plan}} diperlukan untuk balasan saat liburan",
@@ -4947,7 +4947,7 @@ const settings_id_additional: Partial<Translations["settings"]> = {
   alias_export_source_directories: "Direktori",
   alias_export_source_ghost: "Alias Ghost",
   plan_f_alias_transfer: "Pemindahan alias"
-};
+} satisfies Partial<Translations["settings"]>;
 
 export const id: Translations = {
   common: {
@@ -9061,6 +9061,7 @@ export const id: Translations = {
 
   settings: {
     ...settings_id_additional,
+    "connection.tor": "Tor",
     alias_contact_email_placeholder: "contact@example.com",
     alias_export_format_json: "JSON",
     alias_format_uuid: "UUID",

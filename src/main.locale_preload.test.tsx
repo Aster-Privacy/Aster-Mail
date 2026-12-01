@@ -32,21 +32,25 @@ vi.mock("react-dom/client", () => ({
   },
 }));
 
-vi.mock("@/lib/i18n/translations", async (import_original) => {
-  const actual =
-    await import_original<typeof import("@/lib/i18n/translations")>();
+function mock_translations() {
+  vi.doMock("@/lib/i18n/translations", async (import_original) => {
+    const actual =
+      await import_original<typeof import("@/lib/i18n/translations")>();
 
-  return {
-    ...actual,
-    get_translations_async: (
-      code: Parameters<typeof actual.get_translations_async>[0],
-    ) => {
-      events.push(`load:${code}`);
+    await actual.get_translations_async("en");
 
-      return actual.get_translations_async(code);
-    },
-  };
-});
+    return {
+      ...actual,
+      get_translations_async: (
+        code: Parameters<typeof actual.get_translations_async>[0],
+      ) => {
+        events.push(`load:${code}`);
+
+        return actual.get_translations_async(code);
+      },
+    };
+  });
+}
 
 vi.mock("@/App", () => ({ default: () => null }));
 vi.mock("@/mobile_app", () => {
@@ -128,6 +132,7 @@ async function flush_imports() {
 
 beforeEach(() => {
   vi.resetModules();
+  mock_translations();
   watch_page_chunks();
   events.length = 0;
   localStorage.clear();

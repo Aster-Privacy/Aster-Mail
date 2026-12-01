@@ -71,7 +71,7 @@ const locales: Array<[LanguageCode, Record<string, unknown>]> = [
   ["es", es],
   ["fr", fr],
   ["de", de],
-  ["id", id],
+  ["id", id as unknown as Record<string, unknown>],
   ["it", it_locale],
   ["pt", pt],
   ["pt-BR", pt_br],
