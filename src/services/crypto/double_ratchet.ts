@@ -528,7 +528,6 @@ export class DoubleRatchet {
       created_at: Date.now(),
       updated_at: Date.now(),
       ...(remote_identity_key ? { remote_identity_key } : {}),
-      header_bound: true,
       ...bound_session_field(session_binding),
     };
 

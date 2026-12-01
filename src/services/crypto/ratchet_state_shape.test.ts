@@ -67,6 +67,28 @@ function unbound(message: EncryptedMessage): EncryptedMessage {
   return { ...message, header: { ...message.header, v: 1 } };
 }
 
+async function sealed_without_header(
+  ratchet: DoubleRatchet,
+  text: string,
+): Promise<EncryptedMessage> {
+  const encrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+  const spy = vi
+    .spyOn(crypto.subtle, "encrypt")
+    .mockImplementation(async (algorithm, key, data) => {
+      const without_header = { ...(algorithm as AesGcmParams) };
+
+      delete without_header.additionalData;
+
+      return encrypt(without_header, key, data);
+    });
+
+  try {
+    return await ratchet.encrypt(text);
+  } finally {
+    spy.mockRestore();
+  }
+}
+
 describe("ratchet state shape", () => {
   it("accepts a real session", async () => {
     const { alice, bob } = await make_pair();
@@ -107,17 +129,31 @@ describe("ratchet state shape", () => {
 });
 
 describe("sender session binding", () => {
-  it("binds the session that starts the conversation", async () => {
+  it("opens a v1 reply on a session this side started", async () => {
     const { alice, bob } = await make_pair();
 
     await bob.decrypt(await alice.encrypt("one"));
-    const reply = await bob.encrypt("two");
+    const reply = unbound(await sealed_without_header(bob, "two"));
 
-    expect(state_of(alice).header_bound).toBe(true);
-    await expect(alice.decrypt(unbound(reply))).rejects.toThrow(
-      /unbound header/,
-    );
+    expect(state_of(alice).header_bound).toBeUndefined();
     expect(await alice.decrypt(reply)).toBe("two");
+    expect(state_of(alice).header_bound).toBeUndefined();
+  });
+
+  it("opens a bound reply sealed without its header and binds after a bound one", async () => {
+    const { alice, bob } = await make_pair();
+
+    await bob.decrypt(await alice.encrypt("one"));
+
+    expect(await alice.decrypt(await sealed_without_header(bob, "two"))).toBe(
+      "two",
+    );
+    expect(state_of(alice).header_bound).toBeUndefined();
+    expect(await alice.decrypt(await bob.encrypt("three"))).toBe("three");
+    expect(state_of(alice).header_bound).toBe(true);
+    await expect(
+      alice.decrypt(unbound(await sealed_without_header(bob, "four"))),
+    ).rejects.toThrow(/unbound header/);
   });
 });
 
@@ -140,5 +176,42 @@ describe("repeated failed openings", () => {
     expect(spy.mock.calls.length).toBe(first_attempt);
     expect(await bob.decrypt(message)).toBe("one");
     spy.mockRestore();
+  });
+
+  it("retries a message whose opening failed for a reason other than authentication", async () => {
+    const { alice, bob } = await make_pair();
+    const message = await alice.encrypt("one");
+    const spy = vi
+      .spyOn(crypto.subtle, "decrypt")
+      .mockRejectedValueOnce(new TypeError("transient"));
+
+    await expect(bob.decrypt(message)).rejects.toThrow(/transient/);
+    expect(await bob.decrypt(message)).toBe("one");
+    spy.mockRestore();
+  });
+
+  it("redoes the key work once a remembered failure has expired", async () => {
+    vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ["Date"] });
+
+    try {
+      const { alice, bob } = await make_pair();
+      const message = await alice.encrypt("one");
+      const forged = {
+        ...message,
+        header: { ...message.header, message_number: 40 },
+      };
+      const spy = vi.spyOn(crypto.subtle, "importKey");
+
+      await expect(bob.decrypt(forged)).rejects.toThrow();
+      const first_attempt = spy.mock.calls.length;
+
+      vi.setSystemTime(1_800_000_000_000 + 61_000);
+      await expect(bob.decrypt(forged)).rejects.toThrow();
+
+      expect(spy.mock.calls.length).toBeGreaterThan(first_attempt);
+      spy.mockRestore();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

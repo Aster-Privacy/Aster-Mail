@@ -25,8 +25,9 @@ import { sha256 } from "@noble/hashes/sha256";
 import { array_to_base64 } from "./base64";
 
 const MAX_FAILED_OPENINGS = 512;
+const FAILED_OPENING_TTL_MS = 60_000;
 
-const failed_openings = new Map<string, Error>();
+const failed_openings = new Map<string, { error: Error; at: number }>();
 
 export function opening_attempt_key(
   state: RatchetState,
@@ -53,12 +54,32 @@ export function opening_attempt_key(
 }
 
 export function failed_opening(attempt: string): Error | undefined {
-  return failed_openings.get(attempt);
+  const entry = failed_openings.get(attempt);
+
+  if (!entry) return undefined;
+
+  if (Date.now() - entry.at > FAILED_OPENING_TTL_MS) {
+    failed_openings.delete(attempt);
+
+    return undefined;
+  }
+
+  return entry.error;
+}
+
+function is_authentication_failure(error: unknown): error is Error {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { name?: unknown }).name === "OperationError"
+  );
 }
 
 export function remember_failed_opening(attempt: string, error: Error): void {
+  if (!is_authentication_failure(error)) return;
+
   failed_openings.delete(attempt);
-  failed_openings.set(attempt, error);
+  failed_openings.set(attempt, { error, at: Date.now() });
 
   while (failed_openings.size > MAX_FAILED_OPENINGS) {
     failed_openings.delete(failed_openings.keys().next().value!);
