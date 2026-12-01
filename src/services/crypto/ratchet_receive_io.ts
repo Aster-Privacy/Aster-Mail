@@ -97,7 +97,9 @@ async function discard_used_pq_one_time_prekey(
 }
 
 function warn_consumed_log_unsaved(kind: "classical" | "post-quantum"): void {
-  console.warn(`one-time prekey use could not be saved (${kind})`);
+  if (import.meta.env.DEV) {
+    console.warn(`one-time prekey use could not be saved (${kind})`);
+  }
 }
 
 export async function discard_used_one_time_prekey(
