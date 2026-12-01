@@ -27,6 +27,8 @@ const SESSION_KEY_ID = "session_encryption_key";
 
 const IDB_OPEN_TIMEOUT_MS = 10000;
 const IDB_TX_TIMEOUT_MS = 8000;
+const IDB_READ_STEP_TIMEOUT_MS = 4000;
+const IDB_READ_ATTEMPTS = 3;
 
 let session_encryption_key: CryptoKey | null = null;
 
@@ -37,11 +39,15 @@ export class RequiresReauthError extends Error {
   }
 }
 
-function open_session_key_db(): Promise<IDBDatabase> {
+function open_session_key_db(
+  timeout_ms: number = IDB_OPEN_TIMEOUT_MS,
+): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    let timed_out = false;
     const timeout_id = setTimeout(() => {
+      timed_out = true;
       reject(new Error("IndexedDB open timed out"));
-    }, IDB_OPEN_TIMEOUT_MS);
+    }, timeout_ms);
 
     const request = indexedDB.open(SESSION_KEY_DB_NAME, 1);
 
@@ -51,6 +57,11 @@ function open_session_key_db(): Promise<IDBDatabase> {
     };
     request.onsuccess = () => {
       clearTimeout(timeout_id);
+      if (timed_out) {
+        request.result.close();
+
+        return;
+      }
       resolve(release_on_version_change(request.result));
     };
 
@@ -119,44 +130,64 @@ async function delete_session_key_row(): Promise<void> {
   }
 }
 
-async function get_session_key_from_db(): Promise<CryptoKey | null> {
+type SessionKeyRow = { key?: unknown; raw?: unknown };
+
+type SessionKeyRead =
+  | { status: "read"; row: SessionKeyRow | null }
+  | { status: "failed" };
+
+async function read_session_key_row(): Promise<SessionKeyRead> {
   let db: IDBDatabase;
 
   try {
-    db = await open_session_key_db();
+    db = await open_session_key_db(IDB_READ_STEP_TIMEOUT_MS);
   } catch {
-    return null;
+    return { status: "failed" };
   }
 
-  const row = await new Promise<{ key?: unknown; raw?: unknown } | null>(
-    (resolve) => {
-      const timeout_id = setTimeout(() => {
-        try {
-          db.close();
-        } catch (caught) {
-          ignore_error(
-            "contexts/auth/session_key_db:get_session_key_from_db",
-            caught,
-          );
-        }
-        resolve(null);
-      }, IDB_TX_TIMEOUT_MS);
+  return new Promise<SessionKeyRead>((resolve) => {
+    const timeout_id = setTimeout(() => {
+      try {
+        db.close();
+      } catch (caught) {
+        ignore_error("contexts/auth/session_key_db:read_session_key_row", caught);
+      }
+      resolve({ status: "failed" });
+    }, IDB_READ_STEP_TIMEOUT_MS);
 
+    try {
       const tx = db.transaction(SESSION_KEY_STORE, "readonly");
       const store = tx.objectStore(SESSION_KEY_STORE);
       const request = store.get(SESSION_KEY_ID);
 
       request.onerror = () => {
         clearTimeout(timeout_id);
-        resolve(null);
+        resolve({ status: "failed" });
       };
       request.onsuccess = () => {
         clearTimeout(timeout_id);
-        resolve(request.result ?? null);
+        resolve({ status: "read", row: request.result ?? null });
       };
       tx.oncomplete = () => db.close();
-    },
-  );
+    } catch {
+      clearTimeout(timeout_id);
+      db.close();
+      resolve({ status: "failed" });
+    }
+  });
+}
+
+async function get_session_key_from_db(): Promise<CryptoKey | null> {
+  let row: SessionKeyRow | null = null;
+
+  for (let attempt = 0; attempt < IDB_READ_ATTEMPTS; attempt += 1) {
+    const result = await read_session_key_row();
+
+    if (result.status === "read") {
+      row = result.row;
+      break;
+    }
+  }
 
   if (!row) {
     return null;

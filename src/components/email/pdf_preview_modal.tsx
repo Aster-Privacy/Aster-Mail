@@ -151,7 +151,9 @@ function is_editable_target(target: EventTarget | null): boolean {
 }
 
 function is_firefox(): boolean {
-  return typeof navigator !== "undefined" && /firefox/i.test(navigator.userAgent);
+  return (
+    typeof navigator !== "undefined" && /firefox/i.test(navigator.userAgent)
+  );
 }
 
 function reset_text_layer(layer: HTMLElement) {
@@ -334,9 +336,7 @@ function use_pdf_text_selection(root: HTMLElement | null) {
         }
 
         const parent = anchor?.parentElement ?? null;
-        const layer = parent?.closest<HTMLElement>(
-          `.${PDF_TEXT_LAYER_CLASS}`,
-        );
+        const layer = parent?.closest<HTMLElement>(`.${PDF_TEXT_LAYER_CLASS}`);
         const end = layer?.querySelector<HTMLElement>(
           `.${PDF_END_OF_CONTENT_CLASS}`,
         );
@@ -457,9 +457,8 @@ function PdfPage({
     const controller = new AbortController();
     const timer = window.setTimeout(
       async () => {
-        const { render_pdf_page_scaled, is_pdf_abort_error } = await import(
-          "@/lib/pdf_utils"
-        );
+        const { render_pdf_page_scaled, is_pdf_abort_error } =
+          await import("@/lib/pdf_utils");
         const canvas = document.createElement("canvas");
 
         try {
@@ -608,17 +607,13 @@ export function PdfPreviewModal({
   const pdf_doc_ref = useRef<PDFDocumentProxy | null>(null);
   const cancelled_ref = useRef(false);
   const text_queue_ref = useRef<Promise<void>>(Promise.resolve());
-  const pending_scroll_ref = useRef<{ top: number; left: number } | null>(
-    null,
-  );
+  const pending_scroll_ref = useRef<{ top: number; left: number } | null>(null);
   const decrypted_ref = useRef<{
     data: ArrayBuffer;
     filename: string;
     content_type: string;
   } | null>(null);
-  const [scroll_root, set_scroll_root] = useState<HTMLDivElement | null>(
-    null,
-  );
+  const [scroll_root, set_scroll_root] = useState<HTMLDivElement | null>(null);
   const [pdf_doc, set_pdf_doc] = useState<PDFDocumentProxy | null>(null);
   const [page_sizes, set_page_sizes] = useState<PdfPageSize[]>([]);
   const [view_state, set_view_state] = useState<PdfViewState>("loading");
@@ -1021,7 +1016,7 @@ export function PdfPreviewModal({
           <form
             noValidate
             autoComplete="off"
-            className="flex flex-col gap-3 w-[360px] max-w-[88vw] p-5 rounded-[16px] bg-white/10 backdrop-blur-sm"
+            className="flex flex-col gap-3 w-[360px] max-w-[88vw] p-5 rounded-xl bg-white/10 backdrop-blur-sm"
             data-testid="pdf-password-form"
             onSubmit={handle_unlock}
           >
@@ -1090,9 +1085,7 @@ export function PdfPreviewModal({
               disabled={is_unlocking || password_value.length === 0}
               type="submit"
             >
-              {is_unlocking && (
-                <Spinner className="text-black/70" size="sm" />
-              )}
+              {is_unlocking && <Spinner className="text-black/70" size="sm" />}
               {t("mail.pdf_password_submit")}
             </button>
           </form>

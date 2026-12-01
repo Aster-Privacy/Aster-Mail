@@ -160,7 +160,7 @@ function ImageWidthField({
   );
 
   const chip_class =
-    "inline-flex h-6 items-center gap-0.5 whitespace-nowrap rounded-[var(--aster-radius-item,6px)] bg-black/75 px-2 text-[11px] tabular-nums text-white shadow-sm";
+    "inline-flex h-6 items-center gap-0.5 whitespace-nowrap rounded-[var(--aster-radius-item)] bg-black/75 px-2 text-[11px] tabular-nums text-white shadow-sm";
 
   if (editing) {
     const parsed = parseInt(value, 10);
@@ -301,7 +301,7 @@ export function ImageResizeOverlay({
         return (
           <div
             key={handle}
-            className={`pointer-events-auto absolute flex items-center justify-center rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,#3b82f6)] ${placement.class_name}`}
+            className={`pointer-events-auto absolute flex items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color,#3b82f6)] ${placement.class_name}`}
             data-image-resize-handle={handle}
             style={{
               width: `${HANDLE_HIT_SIZE}px`,
@@ -328,7 +328,7 @@ export function ImageResizeOverlay({
         />
         <button
           aria-label={t("mail.delete_image")}
-          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--aster-radius-item,6px)] border-none bg-red-600/90 text-white shadow-sm hover:bg-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--aster-radius-item)] border-none bg-red-600/90 text-white shadow-sm hover:bg-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           type="button"
           onClick={remove_image}
           onMouseDown={(e) => e.preventDefault()}

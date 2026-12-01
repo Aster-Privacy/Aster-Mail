@@ -505,7 +505,7 @@ function RuleCard({
           <div className="flex flex-wrap items-center gap-1.5">
             {nested_expression !== null && (
               <span
-                className="inline-flex items-center h-7 min-w-0 max-w-full px-2.5 rounded-[12px] bg-[var(--aster-field-bg)] text-txt-primary font-mono text-[12px]"
+                className="inline-flex items-center h-7 min-w-0 max-w-full px-2.5 rounded-lg bg-[var(--aster-field-bg)] text-txt-primary font-mono text-[12px]"
                 title={nested_expression}
               >
                 <span className="truncate">{nested_expression}</span>

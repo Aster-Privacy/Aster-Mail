@@ -35,6 +35,11 @@ import { auto_claim_matching_addresses } from "@/services/api/aliases/matching_c
 import { clear_twin_address_cache } from "@/components/settings/aliases/use_twin_address";
 import { validate_local_part } from "@/services/api/aliases/validate";
 import {
+  TurnstileWidget,
+  type TurnstileWidgetRef,
+  TURNSTILE_SITE_KEY,
+} from "@/components/auth/turnstile_widget";
+import {
   CheckCircleIcon,
   OnboardingButton,
   OnboardingInput,
@@ -115,6 +120,25 @@ export const RegisterStepAddresses = ({ reg }: RegisterStepAddressesProps) => {
     };
   }, [username, email_domain, set_added_addresses]);
 
+  const turnstile_ref = useRef<TurnstileWidgetRef>(null);
+  const unused_captcha_token_ref = useRef<string | null>(null);
+  const skipped_ref = useRef(false);
+  const [check_failed, set_check_failed] = useState(false);
+  const turnstile_required = !!TURNSTILE_SITE_KEY;
+
+  const take_captcha_token = async (): Promise<string | undefined> => {
+    if (!turnstile_required) return undefined;
+    const ready = unused_captcha_token_ref.current;
+
+    unused_captcha_token_ref.current = null;
+    if (ready) return ready;
+    const fresh = (await turnstile_ref.current?.refresh()) ?? "";
+
+    unused_captcha_token_ref.current = null;
+
+    return fresh || undefined;
+  };
+
   const pending_count = values.filter(
     (value, index) => value.trim() && !reg.added_addresses[index],
   ).length;
@@ -143,6 +167,7 @@ export const RegisterStepAddresses = ({ reg }: RegisterStepAddressesProps) => {
     set_errors(next_errors);
     if (has_error || pending_count === 0) return;
 
+    set_check_failed(false);
     set_is_adding(true);
     const added = [...reg.added_addresses];
 
@@ -159,8 +184,25 @@ export const RegisterStepAddresses = ({ reg }: RegisterStepAddressesProps) => {
           window.setTimeout(resolve, ALIAS_CREATE_COOLDOWN_MS - since_last),
         );
       }
-      const response = await create_alias(value, domains[index]);
+      if (skipped_ref.current) break;
+      const captcha_token = await take_captcha_token();
 
+      if (skipped_ref.current) break;
+      if (turnstile_required && !captcha_token) {
+        set_check_failed(true);
+        break;
+      }
+      const response = await create_alias(
+        value,
+        domains[index],
+        undefined,
+        captcha_token,
+      );
+
+      if (response.server_code === "CAPTCHA_FAILED") {
+        set_check_failed(true);
+        break;
+      }
       if (response.error || !response.data) {
         next_errors[index] =
           response.error ?? reg.t("settings.alias_create_failed");
@@ -170,7 +212,11 @@ export const RegisterStepAddresses = ({ reg }: RegisterStepAddressesProps) => {
       added[index] = `${value}@${domains[index]}`;
     }
     reg.set_added_addresses(added);
+    if (skipped_ref.current) return;
     set_errors([...next_errors]);
+    if (turnstile_required && !unused_captcha_token_ref.current) {
+      turnstile_ref.current?.reset();
+    }
     set_is_adding(false);
   };
 
@@ -298,6 +344,30 @@ export const RegisterStepAddresses = ({ reg }: RegisterStepAddressesProps) => {
         })}
       </div>
 
+      {turnstile_required && (
+        <div className="mt-4 flex w-full justify-center">
+          <TurnstileWidget
+            ref={turnstile_ref}
+            on_expire={() => {
+              unused_captcha_token_ref.current = null;
+            }}
+            on_verify={(token) => {
+              unused_captcha_token_ref.current = token;
+            }}
+          />
+        </div>
+      )}
+
+      {check_failed && (
+        <p
+          className="mt-3 w-full text-center text-xs"
+          role="alert"
+          style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
+        >
+          {reg.t("auth.addresses_step_check_failed")}
+        </p>
+      )}
+
       <OnboardingButton
         className="mt-4 w-full"
         disabled={is_adding || is_claiming || pending_count === 0}
@@ -309,11 +379,13 @@ export const RegisterStepAddresses = ({ reg }: RegisterStepAddressesProps) => {
       </OnboardingButton>
 
       <SkipLink
-        disabled={is_adding}
         label={
           has_added ? reg.t("common.continue") : reg.t("auth.skip_for_now")
         }
-        on_click={reg.handle_addresses_continue}
+        on_click={() => {
+          skipped_ref.current = true;
+          reg.handle_addresses_continue();
+        }}
       />
     </StepShell>
   );

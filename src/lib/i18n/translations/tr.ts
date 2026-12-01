@@ -20,6 +20,20 @@
 //
 export const tr = {
   common: {
+    safety_number_compare: "Güvenlik numaralarını karşılaştır",
+    safety_number_section_title: "Şifreleme",
+    safety_number: "Güvenlik numarası",
+    safety_number_not_verified: "Doğrulanmadı",
+    safety_number_verified: "Doğrulandı",
+    safety_number_status_changed: "Değişti",
+    safety_number_changed: "Güvenlik numarası değişti",
+    safety_number_description: "Şifreli e-postalarınızı yalnızca {{name}} kişisinin okuyabildiğinden emin olmak için bu rakamları yüz yüze veya bir arama sırasında {{name}} kişisinin cihazındaki rakamlarla karşılaştırın.",
+    safety_number_changed_description: "{{name}} kişisinin hesap anahtarı değişti. E-postalarınız hâlâ şifreli. {{name}} kişisinin anahtarlarının başka kimsede olmadığından emin olmak için güvenlik numaralarını yeniden karşılaştırın.",
+    safety_number_unavailable: "Güvenlik numarası şu anda kullanılamıyor. Daha sonra yeniden deneyin.",
+    safety_number_copy: "Numarayı kopyala",
+    safety_number_mark_verified: "Doğrulandı olarak işaretle",
+    safety_number_clear: "Doğrulamayı kaldır",
+    safety_number_save_failed: "Doğrulama kaydedilmedi. Yeniden deneyin.",
     couldnt_load: "Yüklenemedi.",
     try_again_action: "Tekrar dene",
     merge_primary_label: "Birincil",
@@ -2379,6 +2393,10 @@ export const tr = {
     last_sync_tooltip: "Bu hesabın en son ne zaman eşitlendiği",
     not_synced_tooltip: "Bu hesap henüz eşitlenmedi.",
     remove_account_tooltip: "Hesabı kaldır",
+    show_reply_buttons: "Yanıt düğmelerini göster",
+    show_reply_buttons_description: "Her iletinin altında Yanıtla ve İlet düğmelerini gösterir. İleti menüsünden veya klavye kısayollarıyla yanıtlamaya devam edebilirsiniz.",
+    show_inbox_footer: "Posta listesi alt bilgisini göster",
+    show_inbox_footer_description: "Posta listenizin altında depolama kullanımını, yasal bağlantıları ve son cihaz etkinliğini gösterir.",
     show_side_panel: "Yan paneli göster",
     sync_now_tooltip: "Şimdi eşitle",
     purge_locked_folder_on_delete: "Korumalı klasör içeriğini yok et",
@@ -5714,7 +5732,7 @@ export const tr = {
       "Henüz ek takma ad yok. Gizliliğinizi korumak için bir tane oluşturun.",
     no_domains_yet: "Henüz özel alan adı yok",
     add_first_domain: "Başlamak için ilk özel alan adınızı ekleyin",
-    continue_setup: "Kuruluma Devam Et",
+    continue_setup: "Kuruluma devam et",
     verified_count: "{{count}}/5 doğrulandı",
     domain_receives_mail_send_pending:
       "Posta alıyor. Bu alan adından göndermek için kurulumu tamamlayın.",
@@ -6379,6 +6397,10 @@ export const tr = {
       "Göndereni veya içeriği olmayan {{count}} ileti atlandı",
     import_invalid_skipped_one:
       "Göndereni veya içeriği olmayan {{count}} ileti atlandı",
+    import_too_large_skipped:
+      "{{count}} e-posta {{limit}} MB sınırını aştığı için içe aktarılmadı",
+    import_too_large_skipped_one:
+      "{{count}} e-posta {{limit}} MB sınırını aştığı için içe aktarılmadı",
     import_folder_hint:
       "Bazı e-postaları bulamıyor musunuz? Spam ve Gönderilmiş klasörlerini kontrol edin - içe aktarılan e-postalar orada sıralanmış olabilir.",
     n_failed_count: "{{count}} başarısız",
@@ -8716,7 +8738,7 @@ export const tr = {
     two_factor_auth_disabled: "İki faktörlü doğrulama devre dışı bırakıldı",
     feature_tracker_protection: "İzleme koruması",
     domain_pending_hint:
-      "DNS kayıtlarınızı yapılandırmak ve alan adınızı doğrulamak için Kuruluma Devam Et'e tıklayın.",
+      "DNS kayıtlarınızı yapılandırmak ve alan adınızı doğrulamak için Kuruluma devam et'e tıklayın.",
     failed_to_load_allowlist: "İzin listeniz yüklenemedi. Tekrar deneyin.",
     failed_to_load_blocklist: "Engelleme listeniz yüklenemedi. Tekrar deneyin.",
     show_signature_separator: "İmza ayırıcı",
@@ -9572,8 +9594,14 @@ export const tr = {
       "Bu gönderenin şifreleme kimliği son mesajlaşmanızdan bu yana değişti. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
     sender_identity_downgraded:
       "Bu gönderenin mesajları artık kuantum sonrası korumaya sahip değil. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
+    recipient_identity_downgraded:
+      "{{email}} adresine giden mesajlar artık kuantum sonrası korumaya sahip değil. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
     sender_identity_unreadable:
       "Bu gönderenin kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden bu ileti doğrulanamıyor. İletilerini yeniden doğrulamak için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    sender_identity_unverified:
+      "Bu iletinin bu göndericiden geldiği doğrulanamıyor. Beklemiyorsanız bunu kişiyle başka bir yoldan teyit edin.",
+    sender_identity_mismatch:
+      "Bu ileti, bu göndericinin yayımladığı anahtarla eşleşmeyen bir anahtarla şifrelendi. Anahtarı kişiyle başka bir yoldan teyit edene kadar iletiye güvenmeyin.",
     recipient_identity_changed:
       "{{email}} için şifreleme anahtarı değişti. Bunu beklemiyorsan, hassas bilgi göndermeden önce bu değişikliği kişiyle başka bir yoldan doğrula.",
     message_password_requirements:
@@ -10790,6 +10818,8 @@ export const tr = {
     address_n: "Adres {{n}}",
     address_must_begin_end_alphanumeric:
       "E-posta adresi bir harf veya rakamla başlamalı ve bitmelidir.",
+    addresses_step_check_failed:
+      "Güvenlik denetimi tamamlanmadı. Tekrar deneyin veya bu adımı atlayın.",
     custom_domain_step_title: "Adresinizi özel bir alan adıyla kişiselleştirin",
     custom_domain_step_desc:
       "Size ait bir alan adındaki adresten e-posta gönderin ve alın.",
@@ -11628,7 +11658,7 @@ export const tr = {
     no_data_in_csv:
       "Bu CSV dosyasında hiç satır yok. Farklı bir dosya deneyin.",
     email_skipped_size:
-      "{{number}} numaralı e-posta 50 MB sınırını aştığı için atlandı. İçe aktarmanın geri kalanı devam ediyor.",
+      "{{number}} numaralı e-posta {{limit}} MB sınırını aştığı için atlandı. İçe aktarmanın geri kalanı devam ediyor.",
     failed_parse_email:
       "{{number}} numaralı e-posta okunamadı: {{error}}. İçe aktarmanın geri kalanı devam ediyor.",
     failed_parse_pst:
@@ -12958,6 +12988,8 @@ export const tr = {
     force_dark_mode_emails: "e-postalarda koyu modu zorla, koyu e-postalar, e-posta renklerini ters çevir, koyu mod",
     sidebar_width: "kenar çubuğu genişliği, kenar çubuğu boyutu, panel genişliği",
     minimize_sidebar: "kenar çubuğunu küçült, kenar çubuğunu daralt, kenar çubuğunu gizle",
+    show_reply_buttons: "yanıtla düğmesi, ilet düğmesi, yanıtla gizle, daha az kalabalık",
+    show_inbox_footer: "alt bilgi, depolama çubuğu, alt bilgiyi gizle, alt çubuk",
     show_side_panel: "yan paneli göster, yan panel, kişiler çubuğu, yan paneli kapat",
     sidebar_layout: "kenar çubuğu düzeni, kenar çubuğunu yeniden sırala, klasörleri gizle, etiketleri gizle, takma adları gizle, sol panel",
     default_reply: "varsayılan yanıt, tümünü yanıtla, gönderene yanıt ver",

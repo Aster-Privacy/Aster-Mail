@@ -762,6 +762,21 @@ export function BehaviorSection({
           />
         </SettingsGroup>
 
+        <SettingsGroup title={t("settings.show_reply_buttons")}>
+          <SettingsRow
+            description={t("settings.show_reply_buttons_description")}
+            label={t("settings.show_reply_buttons")}
+            trailing={
+              <Switch
+                checked={preferences.show_reply_buttons !== false}
+                onCheckedChange={(v) =>
+                  update_preference("show_reply_buttons", v, true)
+                }
+              />
+            }
+          />
+        </SettingsGroup>
+
         <SettingsGroup title={t("settings.reactions_enabled")}>
           <SettingsRow
             label={t("settings.reactions_enabled")}

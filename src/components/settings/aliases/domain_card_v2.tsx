@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
   GlobeAltIcon,
   ChevronDownIcon,
@@ -39,7 +39,6 @@ import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
 import {
   get_grace_days_remaining,
-  get_status_color,
   get_status_label,
   update_domain,
   rotate_dkim,
@@ -61,6 +60,20 @@ interface DomainCardV2Props {
   on_delete: (id: string) => void;
   on_domains_changed: () => void;
   deleting: boolean;
+}
+
+function get_status_text_class(status: string): string {
+  switch (status) {
+    case "pending":
+    case "verifying":
+    case "dns_pending":
+      return "text-amber-700 dark:text-amber-400";
+    case "suspended":
+    case "failed":
+      return "text-red-600 dark:text-red-400";
+    default:
+      return "text-txt-secondary";
+  }
 }
 
 function VerificationIcon({ verified }: { verified: boolean }) {
@@ -252,133 +265,158 @@ export function DomainCardV2({
     set_show_dns(true);
   };
 
+  const show_setup_action = !is_shared && domain.status !== "active";
+  const show_verify_action =
+    !is_shared && domain.status === "active" && core_pending;
+  const has_action = show_setup_action || show_verify_action;
+
+  const meta_items: {
+    key: string;
+    label: string;
+    class_name: string;
+    style?: CSSProperties;
+  }[] = [];
+
+  if (is_shared) {
+    meta_items.push({
+      key: "shared",
+      label: domain.shared_from
+        ? t("settings.domain_shared_by", { owner: domain.shared_from })
+        : t("settings.domain_shared_label"),
+      class_name: "font-medium text-txt-secondary",
+    });
+  }
+  if (domain.status !== "active") {
+    meta_items.push({
+      key: "status",
+      label: get_status_label(domain.status, t),
+      class_name: `font-semibold ${get_status_text_class(domain.status)}`,
+    });
+    meta_items.push({
+      key: "count",
+      label: t("settings.verified_count", { count: verification_count }),
+      class_name: "text-txt-muted",
+    });
+  }
+  if (domain.downgrade_grace_expires_at) {
+    meta_items.push({
+      key: "grace",
+      label: t("settings.domain_grace_days", {
+        days: String(
+          get_grace_days_remaining(domain.downgrade_grace_expires_at),
+        ),
+      }),
+      class_name: "font-semibold",
+      style: { color: "var(--color-warning)" },
+    });
+  }
+
   return (
-    <Island className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="flex items-center gap-3 flex-1 min-w-[min(100%,16rem)]">
-          <Button
-            aria-expanded={expanded}
-            aria-label={domain.domain_name}
-            className="h-6 w-6 flex-shrink-0"
-            size="icon"
-            variant="ghost"
-            onClick={() => set_expanded(!expanded)}
-          >
-            {expanded ? (
-              <ChevronDownIcon className="w-4 h-4 text-txt-muted" />
-            ) : (
-              <ChevronRightIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
-            )}
-          </Button>
+    <Island className="@container overflow-hidden">
+      <div
+        className={`grid grid-cols-[1.5rem_1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 p-4 ${has_action ? "@lg:grid-cols-[1.5rem_1.25rem_minmax(0,1fr)_auto_auto]" : ""}`}
+      >
+        <Button
+          aria-expanded={expanded}
+          aria-label={domain.domain_name}
+          className="h-6 w-6"
+          size="icon"
+          variant="ghost"
+          onClick={() => set_expanded(!expanded)}
+        >
+          {expanded ? (
+            <ChevronDownIcon className="w-4 h-4 text-txt-muted" />
+          ) : (
+            <ChevronRightIcon className="w-4 h-4 text-txt-muted rtl:-scale-x-100" />
+          )}
+        </Button>
 
-          <GlobeAltIcon className="w-5 h-5 flex-shrink-0 text-txt-muted" />
+        <GlobeAltIcon className="w-5 h-5 text-txt-muted" />
 
-          <div className="min-w-0">
-            <p className="text-sm font-medium truncate text-txt-primary">
-              {domain.domain_name}
-            </p>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
-              {is_shared && (
+        <div className="min-w-0">
+          <p className="text-sm font-medium truncate text-txt-primary">
+            {domain.domain_name}
+          </p>
+          {meta_items.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5 text-xs">
+              {meta_items.map((item, index) => (
                 <span
-                  className="inline-flex shrink-0 items-center gap-1 rounded-[14px] border px-2 py-0.5 text-[12px] font-medium text-txt-secondary"
-                  style={{
-                    borderColor:
-                      "color-mix(in srgb, var(--text-primary) 14%, transparent)",
-                  }}
+                  key={item.key}
+                  className="inline-flex items-center gap-x-1.5"
                 >
-                  {domain.shared_from
-                    ? t("settings.domain_shared_by", {
-                        owner: domain.shared_from,
-                      })
-                    : t("settings.domain_shared_label")}
-                </span>
-              )}
-              {domain.status !== "active" && (
-                <>
+                  {index > 0 && (
+                    <span aria-hidden="true" className="text-txt-muted">
+                      ·
+                    </span>
+                  )}
                   <span
-                    className={`whitespace-nowrap text-xs px-2 py-0.5 rounded-full ${get_status_color(domain.status)}`}
+                    className={`whitespace-nowrap ${item.class_name}`}
+                    style={item.style}
                   >
-                    {get_status_label(domain.status, t)}
+                    {item.label}
                   </span>
-                  <span className="whitespace-nowrap text-xs text-txt-muted">
-                    {t("settings.verified_count", {
-                      count: verification_count,
-                    })}
-                  </span>
-                </>
-              )}
-              {domain.downgrade_grace_expires_at && (
-                <span
-                  className="inline-flex items-center gap-1 text-[12px] font-semibold"
-                  style={{ color: "var(--color-warning)" }}
-                >
-                  {t("settings.domain_grace_days", {
-                    days: String(
-                      get_grace_days_remaining(
-                        domain.downgrade_grace_expires_at,
-                      ),
-                    ),
-                  })}
                 </span>
-              )}
+              ))}
             </div>
-            {domain.status !== "active" &&
-              domain_receives_mail(domain.status) && (
-                <p className="text-xs mt-0.5 text-txt-muted">
-                  {t("settings.domain_receives_mail_send_pending")}
-                </p>
-              )}
-            {domain.downgrade_grace_expires_at && (
-              <p className="text-xs mt-0.5 text-amber-600 dark:text-amber-400">
-                {t("settings.domain_grace_upgrade_hint")}
+          )}
+          {domain.status !== "active" &&
+            domain_receives_mail(domain.status) && (
+              <p className="text-xs mt-0.5 text-txt-muted">
+                {t("settings.domain_receives_mail_send_pending")}
               </p>
             )}
+          {domain.downgrade_grace_expires_at && (
+            <p className="text-xs mt-0.5 text-amber-700 dark:text-amber-400">
+              {t("settings.domain_grace_upgrade_hint")}
+            </p>
+          )}
+        </div>
+
+        {has_action && (
+          <div className="col-start-3 col-span-2 row-start-2 mt-2.5 flex @lg:col-start-4 @lg:col-span-1 @lg:row-start-1 @lg:mt-0">
+            {show_setup_action ? (
+              <Button
+                className="shrink-0 whitespace-nowrap"
+                size="md"
+                variant="secondary"
+                onClick={() => on_setup(domain)}
+              >
+                {t("settings.continue_setup")}
+                <ArrowRightIcon className="w-4 h-4 rtl:-scale-x-100" />
+              </Button>
+            ) : (
+              <Button
+                className="shrink-0 whitespace-nowrap"
+                disabled={verifying}
+                size="md"
+                variant="secondary"
+                onClick={handle_verify}
+              >
+                <ArrowPathIcon
+                  className={`w-4 h-4 ${verifying ? "animate-spin" : ""}`}
+                />
+                {t("settings.verify_all_records")}
+              </Button>
+            )}
           </div>
-        </div>
+        )}
 
-        <div className="ms-auto flex items-center gap-2">
-          {!is_shared && domain.status !== "active" && (
-            <Button
-              size="md"
-              variant="primary"
-              onClick={() => on_setup(domain)}
-            >
-              <ArrowRightIcon className="w-3.5 h-3.5 rtl:-scale-x-100" />
-              {t("settings.continue_setup")}
-            </Button>
-          )}
-
-          {!is_shared && domain.status === "active" && core_pending && (
-            <Button
-              disabled={verifying}
-              size="md"
-              variant="primary"
-              onClick={handle_verify}
-            >
-              <ArrowPathIcon
-                className={`w-3.5 h-3.5 ${verifying ? "animate-spin" : ""}`}
-              />
-              {t("settings.verify_all_records")}
-            </Button>
-          )}
-
-          {!is_shared && (
-            <Button
-              aria-label={t("common.delete")}
-              className="text-red-500 hover:text-red-500 hover:bg-red-500/10"
-              disabled={deleting}
-              size="icon"
-              variant="ghost"
-              onClick={() => on_delete(domain.id)}
-            >
-              {deleting ? (
-                <Spinner size="md" />
-              ) : (
-                <TrashIcon className="w-4 h-4" />
-              )}
-            </Button>
-          )}
-        </div>
+        {!is_shared && (
+          <Button
+            aria-label={t("common.delete")}
+            className={`row-start-1 col-start-4 text-red-500 hover:text-red-500 hover:bg-red-500/10 ${has_action ? "@lg:col-start-5" : ""}`}
+            disabled={deleting}
+            size="icon"
+            variant="ghost"
+            onClick={() => on_delete(domain.id)}
+          >
+            {deleting ? (
+              <Spinner size="md" />
+            ) : (
+              <TrashIcon className="w-4 h-4" />
+            )}
+          </Button>
+        )}
       </div>
 
       {expanded && (

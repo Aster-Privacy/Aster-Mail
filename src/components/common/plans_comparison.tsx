@@ -630,9 +630,7 @@ function FeatureCheck({ included }: { included: boolean }) {
     );
   }
 
-  return (
-    <XMarkIcon className="w-5 h-5 mx-auto text-txt-muted" strokeWidth={2} />
-  );
+  return <XMarkIcon className="w-5 h-5 mx-auto text-txt-muted" />;
 }
 
 function FeatureValue({ value }: { value: string | boolean }) {

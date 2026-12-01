@@ -48,7 +48,7 @@ export function CardBrandMarks({
         <img
           key={brand.id}
           alt={brand.label}
-          className="pointer-events-none h-5 w-auto sm:h-6 shrink-0 select-none rounded-[4px]"
+          className="pointer-events-none h-5 w-auto sm:h-6 shrink-0 select-none rounded-sm"
           decoding="async"
           draggable={false}
           height={24}

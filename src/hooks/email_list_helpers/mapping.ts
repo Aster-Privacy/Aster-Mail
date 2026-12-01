@@ -83,6 +83,8 @@ export function summarize_list_body(
         `${item_id}:${resolved_text.length}:${resolved_html.length}`,
         resolved_text,
         resolved_html,
+
+        envelope.subject ?? "",
       );
 
   return { preview, is_undecryptable };

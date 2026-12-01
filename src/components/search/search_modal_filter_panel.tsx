@@ -355,7 +355,7 @@ function Section({
   return (
     <div className="space-y-1.5">
       <p className="px-1 text-[11px] font-semibold text-txt-muted">{title}</p>
-      <div className="rounded-[var(--aster-radius-control,16px)] overflow-hidden bg-surf-primary">
+      <div className="rounded-[var(--aster-radius-control)] overflow-hidden bg-surf-primary">
         {children}
       </div>
     </div>

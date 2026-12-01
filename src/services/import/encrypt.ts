@@ -38,8 +38,6 @@ export interface ImportEnvelope {
   date: string;
   body_html: string | null;
   body_text: string | null;
-  html_body: string | null;
-  text_body: string | null;
   attachment_count: number;
   source: string;
   imported_at: string;
@@ -138,8 +136,6 @@ export async function encrypt_imported_email(
     date: date_iso,
     body_html: email.html_body,
     body_text: email.text_body,
-    html_body: email.html_body,
-    text_body: email.text_body,
     attachment_count: email.attachments.length,
     source,
     imported_at: new Date().toISOString(),

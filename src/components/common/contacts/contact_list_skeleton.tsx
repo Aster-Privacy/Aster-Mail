@@ -55,7 +55,7 @@ export function ContactListSkeleton({
           <div className="flex-1 min-w-0">
             <div className="text-[14px] font-medium">
               <Skeleton
-                className="inline-block align-middle h-[10px] max-w-full rounded-[4px]"
+                className="inline-block align-middle h-[10px] max-w-full rounded-sm"
                 style={{
                   width: NAME_WIDTHS_PX[i % NAME_WIDTHS_PX.length],
                 }}
@@ -64,7 +64,7 @@ export function ContactListSkeleton({
             {!is_compact && (
               <div className="text-[12px]">
                 <Skeleton
-                  className="inline-block align-middle h-[8px] max-w-full rounded-[4px]"
+                  className="inline-block align-middle h-[8px] max-w-full rounded-sm"
                   style={{
                     width: EMAIL_WIDTHS_PX[i % EMAIL_WIDTHS_PX.length],
                   }}

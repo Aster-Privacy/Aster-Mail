@@ -880,7 +880,7 @@ export function RuleEditorModal({
         <div>
           <div className="flex items-center gap-1 mb-3">
             <button
-              className={`px-3 py-1 text-xs font-semibold rounded-[var(--aster-radius-item,8px)] cursor-pointer transition-colors ${
+              className={`px-3 py-1 text-xs font-semibold rounded-[var(--aster-radius-item)] cursor-pointer transition-colors ${
                 tab === "visual"
                   ? "bg-[var(--aster-field-hover)] text-txt-primary"
                   : "text-txt-muted hover:text-txt-primary"
@@ -909,7 +909,7 @@ export function RuleEditorModal({
               {t("mail_rules.tab_visual")}
             </button>
             <button
-              className={`px-3 py-1 text-xs font-semibold rounded-[var(--aster-radius-item,8px)] cursor-pointer transition-colors ${
+              className={`px-3 py-1 text-xs font-semibold rounded-[var(--aster-radius-item)] cursor-pointer transition-colors ${
                 tab === "expression"
                   ? "bg-[var(--aster-field-hover)] text-txt-primary"
                   : "text-txt-muted hover:text-txt-primary"

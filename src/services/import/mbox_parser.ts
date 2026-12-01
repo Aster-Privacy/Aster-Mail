@@ -20,7 +20,7 @@
 //
 import type { ParsedEmail, ParseResult, ParseProgressCallback } from "./types";
 
-import { MAX_FILE_SIZE, MAX_SINGLE_EMAIL_SIZE } from "./types";
+import { MAX_FILE_SIZE, MAX_SINGLE_EMAIL_SIZE, size_limit_mb } from "./types";
 import { parse_eml } from "./eml_parser";
 import {
   split_header_body,
@@ -242,7 +242,7 @@ export async function parse_mbox_file(
             "{{size}}",
             format_decimal(file.size / 1024 / 1024, 1),
           )
-          .replace("{{limit}}", "500"),
+          .replace("{{limit}}", size_limit_mb(MAX_FILE_SIZE)),
       ],
       warnings: [],
     };
@@ -276,10 +276,9 @@ export async function parse_mbox_file(
 
     if (raw_email.length > MAX_SINGLE_EMAIL_SIZE) {
       warnings.push(
-        get_active_translations().errors.email_skipped_size.replace(
-          "{{number}}",
-          String(count),
-        ),
+        get_active_translations()
+          .errors.email_skipped_size.replace("{{number}}", String(count))
+          .replace("{{limit}}", size_limit_mb(MAX_SINGLE_EMAIL_SIZE)),
       );
       continue;
     }

@@ -159,21 +159,27 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
   }, [theme_preference]);
 
-  const toggle_theme = useCallback(() => {
-    set_theme_preference_state((prev) => {
-      const current = resolve_theme(prev);
+  const apply_preference = useCallback((pref: ThemePreference) => {
+    const resolved = resolve_theme(pref);
 
-      return current === "light" ? "dark" : "light";
-    });
-  }, []);
-
-  const set_theme = useCallback((new_theme: Theme) => {
-    set_theme_preference_state(new_theme);
-  }, []);
-
-  const set_theme_preference = useCallback((pref: ThemePreference) => {
+    set_theme_is_dark(resolved === "dark");
+    set_theme_state(resolved);
     set_theme_preference_state(pref);
   }, []);
+
+  const toggle_theme = useCallback(() => {
+    apply_preference(theme === "light" ? "dark" : "light");
+  }, [apply_preference, theme]);
+
+  const set_theme = useCallback(
+    (new_theme: Theme) => apply_preference(new_theme),
+    [apply_preference],
+  );
+
+  const set_theme_preference = useCallback(
+    (pref: ThemePreference) => apply_preference(pref),
+    [apply_preference],
+  );
 
   const value = useMemo(
     () => ({

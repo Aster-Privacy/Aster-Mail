@@ -442,7 +442,7 @@ export function ArchiveNewslettersModal({
           </h2>
           <button
             aria-label={t("common.close")}
-            className="p-1.5 rounded-[14px] transition-colors hover:bg-[var(--aster-hover)]"
+            className="p-1.5 rounded-xl transition-colors hover:bg-[var(--aster-hover)]"
             style={{ color: "var(--text-muted)" }}
             onClick={on_close}
           >

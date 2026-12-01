@@ -285,7 +285,7 @@ export function SecureViewAttachments({
           return (
             <li
               key={item.index}
-              className="flex items-center gap-3 rounded-[12px] bg-surf-tertiary px-3 py-2"
+              className="flex items-center gap-3 rounded-lg bg-surf-tertiary px-3 py-2"
               data-testid="secure-attachment"
             >
               <Icon

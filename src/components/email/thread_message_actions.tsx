@@ -117,6 +117,8 @@ export function ThreadMessageActions({
     : "";
   const show_react_button =
     can_react || (restriction !== "disabled" && restriction !== "own_message");
+  const show_reply_buttons = preferences.show_reply_buttons !== false;
+  const show_action_row = show_reply_buttons || show_react_button;
 
   useEffect(() => {
     if (!can_react) return;
@@ -299,87 +301,89 @@ export function ThreadMessageActions({
           </AnimatePresence>
         </div>
       )}
-      <div className="thread_message_actions flex items-center gap-2 px-4 pb-4 select-none">
-        {on_reply && (
-          <PillButton
-            className={`flex-1 min-w-0 max-w-[200px] !rounded-full ${is_system_email(message) ? "opacity-50 pointer-events-none" : ""}`}
-            leading={
-              <ArrowUturnLeftIcon className="w-4 h-4 rtl:-scale-x-100" />
-            }
-            size="md"
-            variant="filled"
-            onClick={() => on_reply(message)}
-          >
-            <span className="truncate">{t("mail.reply")}</span>
-          </PillButton>
-        )}
-        {show_reply_all && (
-          <PillButton
-            className={`flex-1 min-w-0 max-w-[200px] !rounded-full ${is_system_email(message) ? "opacity-50 pointer-events-none" : ""}`}
-            leading={
-              <ArrowUturnLeftIcon className="w-4 h-4 rtl:-scale-x-100" />
-            }
-            size="md"
-            variant="tonal"
-            onClick={() => on_reply_all(message)}
-          >
-            <span className="truncate">{t("mail.reply_all")}</span>
-          </PillButton>
-        )}
-        {on_forward && (
-          <PillButton
-            className="flex-1 min-w-0 max-w-[200px] !rounded-full"
-            leading={
-              <ArrowUturnRightIcon className="w-4 h-4 rtl:-scale-x-100" />
-            }
-            size="md"
-            variant="tonal"
-            onClick={() => on_forward(message)}
-          >
-            <span className="truncate">{t("mail.forward")}</span>
-          </PillButton>
-        )}
-        {show_react_button &&
-          (can_react ? (
-            <Popover open={is_picker_open} onOpenChange={set_is_picker_open}>
-              <PopoverTrigger asChild>
+      {show_action_row && (
+        <div className="thread_message_actions flex items-center gap-2 px-4 pb-4 select-none">
+          {show_reply_buttons && on_reply && (
+            <PillButton
+              className={`flex-1 min-w-0 max-w-[200px] !rounded-full ${is_system_email(message) ? "opacity-50 pointer-events-none" : ""}`}
+              leading={
+                <ArrowUturnLeftIcon className="w-4 h-4 rtl:-scale-x-100" />
+              }
+              size="md"
+              variant="filled"
+              onClick={() => on_reply(message)}
+            >
+              <span className="truncate">{t("mail.reply")}</span>
+            </PillButton>
+          )}
+          {show_reply_buttons && show_reply_all && (
+            <PillButton
+              className={`flex-1 min-w-0 max-w-[200px] !rounded-full ${is_system_email(message) ? "opacity-50 pointer-events-none" : ""}`}
+              leading={
+                <ArrowUturnLeftIcon className="w-4 h-4 rtl:-scale-x-100" />
+              }
+              size="md"
+              variant="tonal"
+              onClick={() => on_reply_all(message)}
+            >
+              <span className="truncate">{t("mail.reply_all")}</span>
+            </PillButton>
+          )}
+          {show_reply_buttons && on_forward && (
+            <PillButton
+              className="flex-1 min-w-0 max-w-[200px] !rounded-full"
+              leading={
+                <ArrowUturnRightIcon className="w-4 h-4 rtl:-scale-x-100" />
+              }
+              size="md"
+              variant="tonal"
+              onClick={() => on_forward(message)}
+            >
+              <span className="truncate">{t("mail.forward")}</span>
+            </PillButton>
+          )}
+          {show_react_button &&
+            (can_react ? (
+              <Popover open={is_picker_open} onOpenChange={set_is_picker_open}>
+                <PopoverTrigger asChild>
+                  <button
+                    ref={picker_anchor_ref}
+                    aria-label={t("mail.react")}
+                    className="aster_pill aster_pill_tonal h-10 w-10 flex-shrink-0 !rounded-full !px-0"
+                    title={t("mail.react")}
+                    type="button"
+                    onFocus={preload_emoji_picker}
+                    onPointerEnter={preload_emoji_picker}
+                  >
+                    <FaceSmileIcon className="w-5 h-5" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  className="w-auto border-none bg-transparent p-0 shadow-none"
+                >
+                  <LazyEmojiPicker
+                    anchor_ref={picker_anchor_ref}
+                    on_dismiss={() => set_is_picker_open(false)}
+                    on_select={handle_reaction_select}
+                  />
+                </PopoverContent>
+              </Popover>
+            ) : (
+              <Tooltip tip={restriction_message}>
                 <button
-                  ref={picker_anchor_ref}
-                  aria-label={t("mail.react")}
-                  className="aster_pill aster_pill_tonal h-10 w-10 flex-shrink-0 !rounded-full !px-0"
-                  title={t("mail.react")}
+                  aria-disabled="true"
+                  aria-label={restriction_message}
+                  className="aster_pill aster_pill_tonal h-10 w-10 flex-shrink-0 !rounded-full !px-0 opacity-50 cursor-not-allowed"
                   type="button"
-                  onFocus={preload_emoji_picker}
-                  onPointerEnter={preload_emoji_picker}
+                  onClick={() => show_toast(restriction_message, "error")}
                 >
                   <FaceSmileIcon className="w-5 h-5" />
                 </button>
-              </PopoverTrigger>
-              <PopoverContent
-                align="start"
-                className="w-auto border-none bg-transparent p-0 shadow-none"
-              >
-                <LazyEmojiPicker
-                  anchor_ref={picker_anchor_ref}
-                  on_dismiss={() => set_is_picker_open(false)}
-                  on_select={handle_reaction_select}
-                />
-              </PopoverContent>
-            </Popover>
-          ) : (
-            <Tooltip tip={restriction_message}>
-              <button
-                aria-disabled="true"
-                aria-label={restriction_message}
-                className="aster_pill aster_pill_tonal h-10 w-10 flex-shrink-0 !rounded-full !px-0 opacity-50 cursor-not-allowed"
-                type="button"
-                onClick={() => show_toast(restriction_message, "error")}
-              >
-                <FaceSmileIcon className="w-5 h-5" />
-              </button>
-            </Tooltip>
-          ))}
-      </div>
+              </Tooltip>
+            ))}
+        </div>
+      )}
     </>
   );
 }

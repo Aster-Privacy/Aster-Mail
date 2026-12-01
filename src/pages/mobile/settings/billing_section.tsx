@@ -245,7 +245,7 @@ export function BillingSection({
                     <div className="px-4 py-3">
                       <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-[var(--mobile-bg-card-hover)] mb-3">
                         <button
-                          className={`flex-1 rounded-[14px] py-2 text-[13px] font-medium transition-colors ${
+                          className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${
                             plan_type === "individual"
                               ? "bg-[var(--mobile-bg-card)] text-[var(--text-primary)] shadow-sm"
                               : "text-[var(--text-muted)]"
@@ -256,7 +256,7 @@ export function BillingSection({
                           {t("settings.plan_type_individual")}
                         </button>
                         <button
-                          className={`flex-1 rounded-[14px] py-2 text-[13px] font-medium transition-colors ${
+                          className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${
                             plan_type === "family"
                               ? "bg-[var(--mobile-bg-card)] text-[var(--text-primary)] shadow-sm"
                               : "text-[var(--text-muted)]"
@@ -270,7 +270,7 @@ export function BillingSection({
 
                       <div className="flex items-center justify-center gap-1 p-1 rounded-xl bg-[var(--mobile-bg-card-hover)] mb-4">
                         <button
-                          className={`flex-1 rounded-[14px] py-2 text-[13px] font-medium transition-colors ${
+                          className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${
                             billing_period === "monthly"
                               ? "bg-[var(--mobile-bg-card)] text-[var(--text-primary)] shadow-sm"
                               : "text-[var(--text-muted)]"
@@ -281,7 +281,7 @@ export function BillingSection({
                           {t("settings.billing_monthly")}
                         </button>
                         <button
-                          className={`flex-1 rounded-[14px] py-2 text-[13px] font-medium transition-colors ${
+                          className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${
                             billing_period === "yearly"
                               ? "bg-[var(--mobile-bg-card)] text-[var(--text-primary)] shadow-sm"
                               : "text-[var(--text-muted)]"
