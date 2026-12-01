@@ -33,6 +33,7 @@ const h = vi.hoisted(() => ({
   flagged: [] as string[],
   identity: null as Record<string, unknown> | null,
   signed_pq_seen: false,
+  pq_seen: false,
 }));
 
 vi.mock("../api/keys", () => ({
@@ -50,7 +51,7 @@ vi.mock("./ratchet_identity_pin", async (import_original) => ({
   read_peer_downgrade_floor: vi.fn(async () => ({
     x3dh_version: 0,
     bound_at: {},
-    pq_seen: h.signed_pq_seen,
+    pq_seen: h.pq_seen || h.signed_pq_seen,
     pq_signed_seen: h.signed_pq_seen,
   })),
   flag_recipient_untrusted: vi.fn(async (pin_id: string) => {
@@ -116,6 +117,26 @@ describe("recipient_post_quantum_status", () => {
     h.flagged = [];
     h.identity = null;
     h.signed_pq_seen = false;
+    h.pq_seen = false;
+  });
+
+  it("reports downgraded when a peer that used a post-quantum key publishes a bundle without one", async () => {
+    h.verification = { verdict: "legacy", format: "hash", strict: false };
+    h.bundle = { kem_identity_key: "kem", signed_prekey: "spk", signed_prekey_signature: "sig" };
+    h.pq_seen = true;
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("downgraded");
+  });
+
+  it("reports unsupported for a peer that never used a post-quantum key", async () => {
+    h.verification = { verdict: "legacy", format: "hash", strict: false };
+    h.bundle = { kem_identity_key: "kem", signed_prekey: "spk", signed_prekey_signature: "sig" };
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("unsupported");
   });
 
   it("reports supported for a verified bundle whose signature covers the post-quantum key", async () => {

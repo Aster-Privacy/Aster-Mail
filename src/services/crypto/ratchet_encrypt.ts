@@ -1121,7 +1121,9 @@ export async function recipient_post_quantum_status(
 
   if (floor === "unreadable") throw await pin_read_failure(peer);
 
-  return floor.pq_signed_seen ? "downgraded" : "unsupported";
+  const dropped_pq = !bundle.pq_kem_public_key && floor.pq_seen;
+
+  return floor.pq_signed_seen || dropped_pq ? "downgraded" : "unsupported";
 }
 
 export async function recipient_supports_post_quantum(
