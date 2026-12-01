@@ -11834,6 +11834,7 @@ export const fr = {
     domain_invalid_chars:
       "Ce domaine contient des caractères non autorisés. Vérifiez l'orthographe et réessayez.",
     domain_invalid_format: "Saisissez un domaine valide.",
+    domain_www_prefix: "Saisissez votre domaine sans www.",
     domain_invalid_label:
       "Une partie de ce domaine est trop longue ou trop courte. Vérifiez le domaine et réessayez.",
     domain_reserved:

@@ -10482,6 +10482,7 @@ export interface ErrorTranslations {
   domain_empty: string;
   domain_too_long: string;
   domain_invalid_format: string;
+  domain_www_prefix: string;
   domain_invalid_label: string;
   domain_invalid_chars: string;
   address_empty: string;

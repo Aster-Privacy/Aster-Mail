@@ -11513,6 +11513,7 @@ export const hi = {
     domain_reserved:
       "आप यहां astermail.org या aster.cx इस्तेमाल नहीं कर सकते। अपना कोई दूसरा डोमेन इस्तेमाल करें।",
     domain_invalid_format: "मान्य डोमेन दर्ज करें।",
+    domain_www_prefix: "अपना डोमेन www के बिना दर्ज करें।",
     domain_invalid_label:
       "इस डोमेन का एक हिस्सा बहुत लंबा या बहुत छोटा है। डोमेन जांचें और फिर से कोशिश करें।",
     domain_invalid_chars:

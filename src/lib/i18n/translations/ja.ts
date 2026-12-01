@@ -11476,6 +11476,7 @@ export const ja = {
     domain_reserved:
       "ここでは astermail.org と aster.cx は使用できません。お持ちの別のドメインを使用してください。",
     domain_invalid_format: "有効なドメインを入力してください。",
+    domain_www_prefix: "wwwなしでドメインを入力してください。",
     domain_invalid_label:
       "このドメインの一部が長すぎるか短すぎます。ドメインを確認して、もう一度お試しください。",
     domain_invalid_chars:

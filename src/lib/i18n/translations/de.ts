@@ -11832,6 +11832,7 @@ export const de = {
     domain_invalid_chars:
       "Diese Domain enthält unzulässige Zeichen. Prüfen Sie die Schreibweise und versuchen Sie es erneut.",
     domain_invalid_format: "Geben Sie eine gültige Domain ein.",
+    domain_www_prefix: "Geben Sie Ihre Domain ohne www ein.",
     domain_invalid_label:
       "Ein Teil dieser Domain ist zu lang oder zu kurz. Prüfen Sie die Domain und versuchen Sie es erneut.",
     domain_reserved:

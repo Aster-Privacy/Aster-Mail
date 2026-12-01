@@ -11636,6 +11636,7 @@ export const tr = {
     domain_reserved:
       "astermail.org veya aster.cx alan adlarını burada kullanamazsınız. Sahip olduğunuz başka bir alan adını kullanın.",
     domain_invalid_format: "Geçerli bir alan adı girin.",
+    domain_www_prefix: "Alan adınızı www olmadan girin.",
     domain_invalid_label:
       "Bu alan adının bir bölümü çok uzun veya çok kısa. Alan adını kontrol edin ve tekrar deneyin.",
     domain_invalid_chars:

@@ -11751,6 +11751,7 @@ export const nl = {
     domain_reserved:
       "Je kunt astermail.org of aster.cx hier niet gebruiken. Gebruik een ander domein dat je bezit.",
     domain_invalid_format: "Voer een geldig domein in.",
+    domain_www_prefix: "Voer je domein in zonder www.",
     domain_invalid_label:
       "Een deel van dit domein is te lang of te kort. Controleer het domein en probeer het opnieuw.",
     domain_invalid_chars:

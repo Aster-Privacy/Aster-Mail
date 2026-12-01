@@ -11264,6 +11264,7 @@ export const ko = {
     domain_reserved:
       "astermail.org와 aster.cx는 여기에 사용할 수 없습니다. 소유한 다른 도메인을 사용하세요.",
     domain_invalid_format: "유효한 도메인을 입력하세요.",
+    domain_www_prefix: "www 없이 도메인을 입력하세요.",
     domain_invalid_label:
       "이 도메인의 한 부분이 너무 길거나 짧습니다. 도메인을 확인하고 다시 시도하세요.",
     domain_invalid_chars:
