@@ -8766,6 +8766,7 @@ export const hi = {
     alias_delivery_log_reason_alias_rule: "नियम ने हटा दिया",
     alias_delivery_log_reason_alias_disabled: "एलियास बंद था",
     alias_delivery_log_reason_unknown: "ब्लॉक किया गया",
+    alias_delivery_log_from: "{{sender}} से",
     alias_delivery_title: "डिलीवरी",
     alias_delivery_folder: "यहां पहुंचाएं",
     alias_delivery_folder_desc:

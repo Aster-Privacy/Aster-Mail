@@ -2969,6 +2969,7 @@ export const zh_CN = {
     alias_delivery_log_reason_alias_rule: "被规则丢弃",
     alias_delivery_log_reason_alias_disabled: "别名已停用",
     alias_delivery_log_reason_unknown: "已屏蔽",
+    alias_delivery_log_from: "来自 {{sender}}",
     alias_delivery_title: "投递",
     alias_delivery_folder: "投递到",
     alias_delivery_folder_desc:

@@ -8677,6 +8677,7 @@ export const en: Translations = {
     alias_delivery_log_reason_alias_rule: "Dropped by rule",
     alias_delivery_log_reason_alias_disabled: "Alias was disabled",
     alias_delivery_log_reason_unknown: "Blocked",
+    alias_delivery_log_from: "From {{sender}}",
     alias_delivery_title: "Delivery",
     alias_delivery_folder: "Deliver to",
     alias_delivery_folder_desc:

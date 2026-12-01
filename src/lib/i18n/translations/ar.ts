@@ -3336,6 +3336,7 @@ export const ar = {
     alias_delivery_log_reason_alias_rule: "أُسقِط بواسطة قاعدة",
     alias_delivery_log_reason_alias_disabled: "كان الاسم المستعار معطّلًا",
     alias_delivery_log_reason_unknown: "محظور",
+    alias_delivery_log_from: "من {{sender}}",
     alias_delivery_title: "التسليم",
     alias_delivery_folder: "تسليم إلى",
     alias_delivery_folder_desc:

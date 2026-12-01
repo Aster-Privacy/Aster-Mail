@@ -3293,6 +3293,7 @@ export const fr = {
     alias_delivery_log_reason_alias_rule: "Rejeté par une règle",
     alias_delivery_log_reason_alias_disabled: "L'alias était désactivé",
     alias_delivery_log_reason_unknown: "Bloqué",
+    alias_delivery_log_from: "De {{sender}}",
     alias_delivery_title: "Distribution",
     alias_delivery_folder: "Remettre dans",
     alias_delivery_folder_desc:

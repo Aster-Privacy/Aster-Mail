@@ -3274,6 +3274,7 @@ export const es = {
     alias_delivery_log_reason_alias_rule: "Descartado por una regla",
     alias_delivery_log_reason_alias_disabled: "El alias estaba desactivado",
     alias_delivery_log_reason_unknown: "Bloqueado",
+    alias_delivery_log_from: "De {{sender}}",
     alias_delivery_title: "Entrega",
     alias_delivery_folder: "Entregar en",
     alias_delivery_folder_desc:

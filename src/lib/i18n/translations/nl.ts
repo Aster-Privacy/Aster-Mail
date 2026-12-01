@@ -3203,6 +3203,7 @@ export const nl = {
     alias_delivery_log_reason_alias_rule: "Verwijderd door regel",
     alias_delivery_log_reason_alias_disabled: "Alias was uitgeschakeld",
     alias_delivery_log_reason_unknown: "Geblokkeerd",
+    alias_delivery_log_from: "Van {{sender}}",
     alias_delivery_title: "Bezorging",
     alias_delivery_folder: "Bezorgen in",
     alias_delivery_folder_desc:

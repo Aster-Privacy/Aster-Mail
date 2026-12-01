@@ -3224,6 +3224,7 @@ export const tr = {
     alias_delivery_log_reason_alias_rule: "Kural tarafından düşürüldü",
     alias_delivery_log_reason_alias_disabled: "Rumuz devre dışıydı",
     alias_delivery_log_reason_unknown: "Engellendi",
+    alias_delivery_log_from: "{{sender}} adresinden",
     alias_delivery_title: "Teslimat",
     alias_delivery_folder: "Teslim edilecek yer",
     alias_delivery_folder_desc:

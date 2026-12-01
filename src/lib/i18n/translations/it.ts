@@ -3281,6 +3281,7 @@ export const it = {
     alias_delivery_log_reason_alias_rule: "Scartata da una regola",
     alias_delivery_log_reason_alias_disabled: "L'alias era disabilitato",
     alias_delivery_log_reason_unknown: "Bloccata",
+    alias_delivery_log_from: "Da {{sender}}",
     alias_delivery_title: "Consegna",
     alias_delivery_folder: "Recapita in",
     alias_delivery_folder_desc:

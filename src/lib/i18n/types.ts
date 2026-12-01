@@ -8436,6 +8436,7 @@ export interface SettingsTranslations {
   alias_delivery_log_reason_alias_rule: string;
   alias_delivery_log_reason_alias_disabled: string;
   alias_delivery_log_reason_unknown: string;
+  alias_delivery_log_from: string;
   alias_delivery_title: string;
   alias_delivery_folder: string;
   alias_delivery_folder_desc: string;

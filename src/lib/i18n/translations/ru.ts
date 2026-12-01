@@ -3400,6 +3400,7 @@ export const ru = {
     alias_delivery_log_reason_alias_rule: "Отклонено правилом",
     alias_delivery_log_reason_alias_disabled: "Псевдоним был отключён",
     alias_delivery_log_reason_unknown: "Заблокировано",
+    alias_delivery_log_from: "От {{sender}}",
     alias_delivery_title: "Доставка",
     alias_delivery_folder: "Доставлять в",
     alias_delivery_folder_desc:

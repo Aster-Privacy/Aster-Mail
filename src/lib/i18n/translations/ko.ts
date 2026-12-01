@@ -3147,6 +3147,7 @@ export const ko = {
     alias_delivery_log_reason_alias_rule: "규칙에 의해 삭제됨",
     alias_delivery_log_reason_alias_disabled: "별칭이 사용 중지됨",
     alias_delivery_log_reason_unknown: "차단됨",
+    alias_delivery_log_from: "{{sender}}에서",
     alias_delivery_title: "전달",
     alias_delivery_folder: "받을 위치",
     alias_delivery_folder_desc:
