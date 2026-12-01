@@ -37,6 +37,7 @@ import {
   is_allowed_font_family,
   encode_link_url,
   get_selection_anchor,
+  selection_font_family,
 } from "@/hooks/editor_utils";
 import {
   is_inline_toggle_command,
@@ -280,7 +281,7 @@ export function use_editor_format(
           : null;
 
         font_size = computed ? computed.fontSize : "";
-        font_family = computed ? computed.fontFamily : "";
+        font_family = selection_font_family(editor, range);
       } catch (caught) {
         ignore_error("hooks/use_editor_format:use_editor_format", caught);
       }
