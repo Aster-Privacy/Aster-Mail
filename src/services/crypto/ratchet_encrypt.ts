@@ -57,6 +57,7 @@ import {
   read_peer_downgrade_floor,
   is_recipient_bundle_accepted,
   is_recipient_flagged_untrusted,
+  lookup_identity_pin_record,
   trust_recipient_keys,
   type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
@@ -332,6 +333,15 @@ async function settle_own_bundle(
   return refresh_own_identity_pins(pin_id, bundle, verification).catch(
     () => verification,
   );
+}
+
+async function refuse_missing_entry_for_pinned_peer(
+  pin_id: string,
+): Promise<void> {
+  const pin = await lookup_identity_pin_record(pin_id);
+
+  if (pin === "unreadable") throw new RecipientPinUnreadableError(pin_id);
+  if (pin !== null) throw new KeyPinUnavailableError(pin_id);
 }
 
 function is_bundle_untrusted(verification: BundleVerification): boolean {
@@ -708,6 +718,10 @@ async function encrypt_for_ratchet_recipient_unlocked(
       bundle = resolved_bundle?.entry ?? null;
 
       if (!resolved_bundle || !bundle) {
+        await refuse_missing_entry_for_pinned_peer(
+          (recipient_email ?? recipient_username).toLowerCase(),
+        );
+
         return null;
       }
 

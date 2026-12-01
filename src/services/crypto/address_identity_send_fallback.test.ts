@@ -146,6 +146,8 @@ import {
   sign_address_entry,
 } from "@/services/crypto/address_identity_entry";
 import { derive_address_sender_identity } from "@/services/crypto/address_sender_identity";
+import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
+import { KeyPinUnavailableError } from "@/services/crypto/ratchet_types";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 
 const SHOP_EMAIL = "shop@astermail.org";
@@ -354,6 +356,60 @@ describe("self-copy from an alias", () => {
           url.includes("/ratchet/prekey-bundle/"),
       ),
     ).toEqual([]);
+  });
+});
+
+describe("sending to a peer with no directory entry", () => {
+  const PEER_EMAIL = "peer@astermail.org";
+  let vault: EncryptedVault;
+  let peer_vault: EncryptedVault;
+
+  beforeEach(async () => {
+    reset_state();
+    vault = make_vault((await generate_ratchet_keys())!);
+    peer_vault = make_vault((await generate_ratchet_keys())!);
+    h.vault = vault;
+  });
+
+  function send() {
+    const identity = derive_address_sender_identity(
+      vault.ratchet_identity_key,
+      SHOP_EMAIL,
+    )!;
+
+    return encrypt_for_ratchet_recipient(
+      SHOP_EMAIL,
+      PEER_EMAIL,
+      "peer",
+      "hello",
+      vault,
+      identity,
+    );
+  }
+
+  it("falls back for a peer never seen before", async () => {
+    expect(await send()).toBeNull();
+  });
+
+  it("refuses for a pinned peer", async () => {
+    await check_and_pin_identity(
+      PEER_EMAIL,
+      peer_vault.ratchet_identity_public!,
+    );
+
+    await expect(send()).rejects.toBeInstanceOf(KeyPinUnavailableError);
+  });
+
+  it("refuses for an address-rooted peer", async () => {
+    await check_and_pin_identity(
+      PEER_EMAIL,
+      peer_vault.ratchet_identity_public!,
+      false,
+      false,
+      true,
+    );
+
+    await expect(send()).rejects.toBeInstanceOf(KeyPinUnavailableError);
   });
 });
 
