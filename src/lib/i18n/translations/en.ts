@@ -11467,6 +11467,7 @@ export const en: Translations = {
     domain_reserved:
       "You can't use astermail.org or aster.cx here. Use another domain you own.",
     domain_invalid_format: "Enter a valid domain.",
+    domain_www_prefix: "Enter your domain without www.",
     domain_invalid_label:
       "One part of this domain is too long or too short. Check the domain and try again.",
     domain_invalid_chars:

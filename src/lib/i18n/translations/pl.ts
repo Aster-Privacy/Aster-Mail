@@ -12001,6 +12001,7 @@ export const pl = {
     domain_reserved:
       "Nie możesz tu użyć astermail.org ani aster.cx. Użyj innej domeny, którą posiadasz.",
     domain_invalid_format: "Wpisz prawidłową domenę.",
+    domain_www_prefix: "Wpisz swoją domenę bez www.",
     domain_invalid_label:
       "Jedna część tej domeny jest za długa lub za krótka. Sprawdź domenę i spróbuj ponownie.",
     domain_invalid_chars:

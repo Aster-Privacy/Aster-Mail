@@ -11540,6 +11540,7 @@ export const ar = {
     domain_reserved:
       "لا يمكنك استخدام astermail.org أو aster.cx هنا. استخدم نطاقًا آخر تملكه.",
     domain_invalid_format: "أدخل نطاقًا صالحًا.",
+    domain_www_prefix: "أدخل نطاقك بدون www.",
     domain_invalid_label:
       "أحد أجزاء هذا النطاق طويل جدًا أو قصير جدًا. تحقق من النطاق وحاول مجددًا.",
     domain_invalid_chars:

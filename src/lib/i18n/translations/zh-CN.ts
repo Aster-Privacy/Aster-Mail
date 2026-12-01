@@ -10510,6 +10510,7 @@ export const zh_CN = {
     domain_reserved:
       "此处不能使用 astermail.org 或 aster.cx。请使用您拥有的其他域名。",
     domain_invalid_format: "请输入有效的域名。",
+    domain_www_prefix: "请输入不带 www 的域名。",
     domain_invalid_label: "此域名的某一段太长或太短。请检查域名后重试。",
     domain_invalid_chars: "此域名包含不允许的字符。请检查拼写后重试。",
     address_empty: "请输入地址中 @ 前面的部分。",
