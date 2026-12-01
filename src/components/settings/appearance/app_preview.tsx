@@ -21,7 +21,6 @@
 import { type ReactNode } from "react";
 import { SelectionMark } from "@aster/ui";
 
-import { AVATAR_COLORS } from "@/lib/avatar_color";
 import { cn } from "@/lib/utils";
 
 export const SCENE_WIDTH = 1280;
@@ -54,6 +53,13 @@ const DIVIDER = "var(--border-secondary)";
 const OUTLINE = "var(--border-primary)";
 const STORAGE_TRACK = "var(--storage-track)";
 const SCRIM = "var(--modal-overlay)";
+const AVATAR_FILLS = [
+  "color-mix(in srgb, var(--text-primary) 16%, var(--bg-primary))",
+  "color-mix(in srgb, var(--text-primary) 24%, var(--bg-primary))",
+  "color-mix(in srgb, var(--text-primary) 11%, var(--bg-primary))",
+];
+const ACCOUNT_FILL = "color-mix(in srgb, var(--accent-color) 32%, var(--bg-primary))";
+const MARKER_FILL = "color-mix(in srgb, var(--text-secondary) 55%, var(--bg-primary))";
 
 type Tone = "strong" | "normal" | "faint" | "accent" | "on_accent";
 
@@ -236,7 +242,7 @@ function TopBar({ width }: { width: number }) {
         cx={width - 34}
         cy={28}
         r={18}
-        style={{ fill: AVATAR_COLORS[7] }}
+        style={{ fill: ACCOUNT_FILL }}
       />
     </g>
   );
@@ -252,13 +258,13 @@ const NAV_ITEMS = [
 ];
 
 const FOLDER_ITEMS = [
-  { label: 38, color: AVATAR_COLORS[3] },
-  { label: 58, color: AVATAR_COLORS[2] },
+  { label: 38, color: MARKER_FILL },
+  { label: 58, color: MARKER_FILL },
 ];
 
 const LABEL_ITEMS = [
-  { label: 44, color: AVATAR_COLORS[6] },
-  { label: 52, color: AVATAR_COLORS[5] },
+  { label: 44, color: MARKER_FILL },
+  { label: 52, color: MARKER_FILL },
 ];
 
 function Sidebar({ height }: { height: number }) {
@@ -570,7 +576,7 @@ export function InboxList({ x, y, w, h, active_row }: InboxListProps) {
               cx={x + ROW_PAD + AVATAR_SIZE / 2}
               cy={center}
               r={AVATAR_SIZE / 2}
-              style={{ fill: AVATAR_COLORS[(index * 5 + 2) % AVATAR_COLORS.length] }}
+              style={{ fill: AVATAR_FILLS[index % AVATAR_FILLS.length] }}
             />
             <TextBar
               tone={row.unread ? "strong" : "normal"}
@@ -680,7 +686,7 @@ export function MessagePane({
         cx={body_x + 18}
         cy={y + 128}
         r={18}
-        style={{ fill: AVATAR_COLORS[2] }}
+        style={{ fill: AVATAR_FILLS[1] }}
       />
       <TextBar tone="strong" w={104} x={body_x + 48} y={y + 114} />
       <TextBar h={8} tone="faint" w={156} x={body_x + 48} y={y + 132} />
@@ -793,7 +799,7 @@ export function ComposeBody({ x, y, w, h }: Rect) {
         cx={x + pad + 41}
         cy={y + header + 20}
         r={7}
-        style={{ fill: AVATAR_COLORS[0] }}
+        style={{ fill: AVATAR_FILLS[1] }}
       />
       <TextBar h={7} tone="normal" w={92} x={x + pad + 54} y={y + header + 17} />
       <HorizontalRule w={w - pad * 2} x={x + pad} y={y + header + field} />
