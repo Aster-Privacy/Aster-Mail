@@ -25,6 +25,7 @@ const h = vi.hoisted(() => ({
   delete_mock: vi.fn(),
   refuse_writes: false,
   refuse_reads: false,
+  undecryptable: new Set<string>(),
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -46,9 +47,11 @@ vi.mock("./storage_write_key", () => ({
 vi.mock("./encrypted_storage", () => ({
   encrypted_get: async (key: string) => {
     if (h.refuse_reads) throw new Error("storage unreadable");
+    if (h.undecryptable.has(key)) return null;
 
     return h.storage.get(key) ?? null;
   },
+  encrypted_has: async (key: string) => h.storage.has(key),
   encrypted_set: async (key: string, value: unknown) => {
     if (h.refuse_writes) throw new Error("storage full");
     h.storage.set(key, JSON.parse(JSON.stringify(value)));
@@ -78,6 +81,7 @@ describe("one-time pq prekey consumption", () => {
     h.delete_mock.mockResolvedValue({ data: { deleted: true } });
     h.refuse_writes = false;
     h.refuse_reads = false;
+    h.undecryptable.clear();
   });
 
   it("accepts a key nobody has used, or the same opening message again", () => {
@@ -142,6 +146,16 @@ describe("one-time pq prekey consumption", () => {
 
     expect(await pq_prekey_consumer(606)).toBe("eph-a");
     expect(await pq_prekey_consumer(707)).toBe("eph-b");
+  });
+
+  it("keeps a stored log it cannot decrypt instead of overwriting it", async () => {
+    h.storage.set("pq_prekey_consumed_u1", [["818", "eph-a"]]);
+    h.undecryptable.add("pq_prekey_consumed_u1");
+
+    await expect(consume_pq_prekey(819, "eph-b")).rejects.toThrow(
+      /could not be read/,
+    );
+    expect(h.storage.get("pq_prekey_consumed_u1")).toEqual([["818", "eph-a"]]);
   });
 
   it("records the use, drops the local secret and deletes it on the server", async () => {

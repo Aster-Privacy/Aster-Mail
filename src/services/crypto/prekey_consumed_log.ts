@@ -17,7 +17,11 @@
 //
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-import { encrypted_get, encrypted_set } from "./encrypted_storage";
+import {
+  encrypted_get,
+  encrypted_has,
+  encrypted_set,
+} from "./encrypted_storage";
 import { has_vault_in_memory } from "./memory_key_store";
 import { load_storage_write_key_bytes } from "./storage_write_key";
 
@@ -154,6 +158,11 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
         scope,
         await get_storage_key(),
       );
+
+      if (stored === null && (await encrypted_has(scope))) {
+        throw new PrekeyConsumedLogUnreadableError();
+      }
+
       const record = union_consumed(stored, memory.get(scope) ?? []);
 
       memory.set(scope, record);
