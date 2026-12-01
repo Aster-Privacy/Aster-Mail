@@ -20,6 +20,20 @@
 //
 export const pt = {
   common: {
+    safety_number_compare: "Comparar números de segurança",
+    safety_number_section_title: "Encriptação",
+    safety_number: "Número de segurança",
+    safety_number_not_verified: "Não verificado",
+    safety_number_verified: "Verificado",
+    safety_number_status_changed: "Alterado",
+    safety_number_changed: "O número de segurança mudou",
+    safety_number_description: "Para garantir que só {{name}} consegue ler o seu correio encriptado, compare estes números com os que aparecem no dispositivo de {{name}}, pessoalmente ou numa chamada.",
+    safety_number_changed_description: "A chave da conta de {{name}} mudou. O seu correio continua encriptado. Para garantir que mais ninguém tem as chaves de {{name}}, compare novamente os números de segurança.",
+    safety_number_unavailable: "O número de segurança não está disponível de momento. Tente novamente mais tarde.",
+    safety_number_copy: "Copiar número",
+    safety_number_mark_verified: "Marcar como verificado",
+    safety_number_clear: "Remover verificação",
+    safety_number_save_failed: "A verificação não foi guardada. Tente novamente.",
     couldnt_load: "Não foi possível carregar.",
     try_again_action: "Tentar novamente",
     merge_primary_label: "Principal",
@@ -2436,6 +2450,10 @@ export const pt = {
     last_sync_tooltip: "Quando esta conta foi sincronizada pela última vez",
     not_synced_tooltip: "Esta conta ainda não foi sincronizada.",
     remove_account_tooltip: "Remover conta",
+    show_reply_buttons: "Mostrar botões de resposta",
+    show_reply_buttons_description: "Mostra os botões Responder e Reencaminhar abaixo de cada mensagem. Continua a poder responder a partir do menu da mensagem ou com atalhos de teclado.",
+    show_inbox_footer: "Mostrar rodapé da lista de e-mails",
+    show_inbox_footer_description: "Mostra a utilização do armazenamento, as ligações legais e a atividade recente dos dispositivos abaixo da lista de e-mails.",
     show_side_panel: "Mostrar o painel lateral",
     sync_now_tooltip: "Sincronizar agora",
     purge_locked_folder_on_delete: "Destruir conteúdo de pastas protegidas",
@@ -6522,6 +6540,10 @@ export const pt = {
       "{{count}} mensagens sem remetente ou conteúdo ignoradas",
     import_invalid_skipped_one:
       "{{count}} mensagem sem remetente ou conteúdo ignorada",
+    import_too_large_skipped:
+      "{{count}} e-mails excedem o limite de {{limit}} MB e não foram importados",
+    import_too_large_skipped_one:
+      "{{count}} e-mail excede o limite de {{limit}} MB e não foi importado",
     import_folder_hint:
       "Não encontra alguns e-mails? Verifique as pastas Spam e Enviados - os e-mails importados podem ser organizados nelas com base no conteúdo.",
     n_failed_count: "{{count}} com falha",
@@ -9759,8 +9781,14 @@ export const pt = {
       "A identidade de encriptação deste remetente mudou desde a última troca de mensagens. Se não esperava isto, confirme com essa pessoa por outro meio.",
     sender_identity_downgraded:
       "As mensagens deste remetente já não contam com proteção pós-quântica. Se não esperava isto, confirme com essa pessoa por outro meio.",
+    recipient_identity_downgraded:
+      "As mensagens para {{email}} já não contam com proteção pós-quântica. Se não esperava isto, confirme com essa pessoa por outro meio.",
     sender_identity_unreadable:
       "A chave de encriptação guardada deste remetente não pode ser lida neste dispositivo, por isso esta mensagem não pode ser verificada. Para voltar a verificar as mensagens dessa pessoa, confirme a chave com ela por outro meio e escolha Confiar na nova chave.",
+    sender_identity_unverified:
+      "Não é possível verificar que esta mensagem veio deste remetente. Se não estava à espera dela, confirme-a com essa pessoa por outro meio.",
+    sender_identity_mismatch:
+      "Esta mensagem foi encriptada com uma chave que não corresponde à chave publicada por este remetente. Não confie nela até confirmar a chave com essa pessoa por outro meio.",
     recipient_identity_changed:
       "A chave de encriptação de {{email}} mudou. Se não esperava isto, confirme a alteração com essa pessoa por outro meio antes de enviar informações confidenciais.",
     message_password_requirements:
@@ -11004,6 +11032,8 @@ export const pt = {
     address_n: "Endereço {{n}}",
     address_must_begin_end_alphanumeric:
       "O endereço de e-mail deve começar e terminar com uma letra ou um número.",
+    addresses_step_check_failed:
+      "A verificação de segurança não foi concluída. Tente novamente ou ignore este passo.",
     custom_domain_step_title:
       "Personalize o seu endereço com um domínio próprio",
     custom_domain_step_desc:
@@ -11774,7 +11804,7 @@ export const pt = {
     domain_too_long:
       "Este domínio é demasiado longo. Utilize um mais curto.",
     email_skipped_size:
-      "O e-mail {{number}} foi ignorado porque excede o limite de 50 MB. O resto da importação continua.",
+      "O e-mail {{number}} foi ignorado porque excede o limite de {{limit}} MB. O resto da importação continua.",
     emails_skipped_invalid:
       "Ignorámos {{count}} e-mails que não tinham remetente ou corpo. Os restantes foram importados.",
     encryption_keys_not_loaded:
@@ -13218,6 +13248,8 @@ export const pt = {
     force_dark_mode_emails: "emails em modo escuro, forçar modo escuro, inverter email, modo escuro nos emails",
     sidebar_width: "largura da barra lateral, tamanho da barra lateral, largura do painel",
     minimize_sidebar: "minimizar barra lateral, recolher barra lateral, ocultar barra lateral",
+    show_reply_buttons: "botão responder, botão reencaminhar, ocultar responder, menos confusão",
+    show_inbox_footer: "rodapé, barra de armazenamento, ocultar rodapé, barra inferior",
     show_side_panel: "painel lateral, barra de contactos, mostrar painel lateral, desativar painel lateral",
     sidebar_layout: "esquema da barra lateral, reordenar barra lateral, ocultar pastas, ocultar etiquetas, ocultar aliases, ordem da barra lateral, painel esquerdo",
     default_reply: "resposta predefinida, responder a todos, responder ao remetente",

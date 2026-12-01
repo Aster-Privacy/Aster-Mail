@@ -94,7 +94,9 @@ export function ContactFormBasic({
         </div>
       </div>
       {errors.first_name && (
-        <p className="text-[11px] text-[var(--color-danger)]">{errors.first_name}</p>
+        <p className="text-[11px] text-[var(--color-danger)]">
+          {errors.first_name}
+        </p>
       )}
 
       <ContactFormSection
@@ -116,7 +118,7 @@ export function ContactFormBasic({
             />
             {form_data.emails.length > 1 && (
               <button
-                className="p-2 rounded-[14px] transition-colors hover:bg-[var(--aster-hover)]"
+                className="p-2 rounded-xl transition-colors hover:bg-[var(--aster-hover)]"
                 type="button"
                 onClick={() => on_remove_email(index)}
               >
@@ -127,7 +129,9 @@ export function ContactFormBasic({
         ))}
       </div>
       {errors.emails && (
-        <p className="text-[11px] text-[var(--color-danger)]">{errors.emails}</p>
+        <p className="text-[11px] text-[var(--color-danger)]">
+          {errors.emails}
+        </p>
       )}
       {form_data.emails.length < max_emails && (
         <button

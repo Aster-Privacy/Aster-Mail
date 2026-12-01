@@ -21,7 +21,7 @@
 import type { ParsedEmail, ParseResult } from "./types";
 import type { MultipartOptions } from "./mime_utils";
 
-import { MAX_SINGLE_EMAIL_SIZE } from "./types";
+import { MAX_SINGLE_EMAIL_SIZE, size_limit_mb } from "./types";
 import {
   split_header_body,
   parse_headers,
@@ -145,7 +145,7 @@ export async function parse_eml_file(file: File): Promise<ParseResult> {
             "{{size}}",
             format_decimal(file.size / 1024 / 1024, 1),
           )
-          .replace("{{limit}}", "50"),
+          .replace("{{limit}}", size_limit_mb(MAX_SINGLE_EMAIL_SIZE)),
       ],
       warnings: [],
     };

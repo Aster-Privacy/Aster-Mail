@@ -86,7 +86,7 @@ export function DkimShortKeyAction({
 
   return (
     <div
-      className="mt-2 p-3 rounded-[var(--aster-radius-field,10px)] border border-edge-secondary"
+      className="mt-2 p-3 rounded-[var(--aster-radius-field)] border border-edge-secondary"
       role="group"
     >
       <p className="text-xs text-txt-secondary">

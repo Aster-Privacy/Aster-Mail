@@ -69,10 +69,10 @@ const SURFACE_STYLE = {
 };
 
 const ROW_CLASS =
-  "group flex min-h-9 w-full items-center gap-2.5 rounded-[var(--aster-radius-item,8px)] px-2.5 py-2 text-start text-[13px] leading-5 text-txt-primary outline-none transition-colors hover:bg-[var(--aster-floating-hover,var(--aster-hover))] focus-visible:bg-[var(--aster-floating-hover,var(--aster-hover))] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]";
+  "group flex min-h-9 w-full items-center gap-2.5 rounded-[var(--aster-radius-item)] px-2.5 py-2 text-start text-[13px] leading-5 text-txt-primary outline-none transition-colors hover:bg-[var(--aster-floating-hover,var(--aster-hover))] focus-visible:bg-[var(--aster-floating-hover,var(--aster-hover))] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]";
 
 const FOOTER_CLASS =
-  "rounded-[var(--aster-radius-item,8px)] px-2.5 py-1.5 text-start text-xs leading-4 text-txt-muted outline-none transition-colors hover:bg-[var(--aster-floating-hover,var(--aster-hover))] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]";
+  "rounded-[var(--aster-radius-item)] px-2.5 py-1.5 text-start text-xs leading-4 text-txt-muted outline-none transition-colors hover:bg-[var(--aster-floating-hover,var(--aster-hover))] hover:text-txt-primary focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]";
 
 const CHEVRON_CLASS =
   "h-3.5 w-3.5 flex-shrink-0 text-txt-muted opacity-60 transition-opacity group-hover:opacity-100 rtl:rotate-180";
@@ -124,7 +124,7 @@ export function TutorialList({
         onClick={on_toggle}
       >
         {is_open ? (
-          <XMarkIcon aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
+          <XMarkIcon aria-hidden="true" className="h-5 w-5" />
         ) : (
           <BookOpenIcon
             aria-hidden="true"
@@ -154,7 +154,7 @@ export function TutorialList({
             key="panel"
             animate={{ opacity: 1, y: 0, scale: 1 }}
             aria-label={labels.heading}
-            className="pointer-events-auto max-h-[calc(100dvh-10rem)] w-full origin-bottom-right overflow-y-auto rounded-[var(--aster-radius-floating,16px)] p-1.5 md:w-[300px] rtl:origin-bottom-left"
+            className="pointer-events-auto max-h-[calc(100dvh-10rem)] w-full origin-bottom-right overflow-y-auto rounded-[var(--aster-radius-floating)] p-1.5 md:w-[300px] rtl:origin-bottom-left"
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             id={panel_id}
             initial={{ opacity: 0, y: 6, scale: 0.98 }}
@@ -196,7 +196,7 @@ export function TutorialList({
                   >
                     <span
                       aria-hidden="true"
-                      className={`flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[6px] border-[1.5px] transition-colors ${
+                      className={`flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-sm border-[1.5px] transition-colors ${
                         task.done
                           ? "border-[var(--accent-color)] bg-[var(--accent-color)]"
                           : "border-[color-mix(in_srgb,var(--text-primary)_40%,transparent)] group-hover:border-[color-mix(in_srgb,var(--text-primary)_62%,transparent)]"

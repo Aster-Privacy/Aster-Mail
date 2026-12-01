@@ -413,7 +413,7 @@ export function InboxHeader({
             <Tooltip tip={t("common.refresh")}>
               <Button
                 aria-label={t("common.refresh")}
-                className="hidden md:flex h-9 w-9 rounded-[10px] hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                className="hidden md:flex h-9 w-9 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                 size="icon"
                 variant="ghost"
                 onClick={handle_refresh}
@@ -435,7 +435,7 @@ export function InboxHeader({
                     {view_title}
                   </span>
                   {!!display_count && display_count > 0 && (
-                    <span className="text-base leading-tight font-extrabold text-[var(--accent-color)] tabular-nums flex-shrink-0">
+                    <span className="text-base leading-tight font-bold text-[var(--accent-color)] tabular-nums flex-shrink-0">
                       {display_count.toLocaleString(app_locale())}
                     </span>
                   )}
@@ -479,7 +479,7 @@ export function InboxHeader({
 
         {has_selection && (
           <div className="flex items-center gap-0.5 min-w-0 flex-shrink">
-            <span className="text-base leading-tight font-extrabold text-[var(--accent-color)] tabular-nums px-1.5 flex-shrink-0">
+            <span className="text-base leading-tight font-bold text-[var(--accent-color)] tabular-nums px-1.5 flex-shrink-0">
               {display_selected_label}
             </span>
             <span
@@ -493,7 +493,7 @@ export function InboxHeader({
               {(is_trash_view || is_spam_view) && on_restore && (
                 <Tooltip tip={t("mail.restore")}>
                   <button
-                    className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                    className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                     onClick={on_restore}
                   >
                     <ArrowUturnLeftIcon className="w-5 h-5 rtl:-scale-x-100" />
@@ -507,7 +507,7 @@ export function InboxHeader({
                 (is_archive_view ? (
                   <Tooltip tip={t("mail.move_to_inbox")}>
                     <button
-                      className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                      className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                       onClick={on_unarchive}
                     >
                       <InboxIcon className="w-5 h-5" />
@@ -516,7 +516,7 @@ export function InboxHeader({
                 ) : (
                   <Tooltip tip={t("mail.archive_action")}>
                     <button
-                      className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                      className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                       onClick={on_archive}
                     >
                       <ArchiveBoxArrowDownIcon className="w-5 h-5" />
@@ -532,7 +532,7 @@ export function InboxHeader({
                 }
               >
                 <button
-                  className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                  className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                   onClick={on_delete}
                 >
                   <TrashIcon className="w-5 h-5" />
@@ -542,7 +542,7 @@ export function InboxHeader({
               {!hide_mail_actions && (
                 <Tooltip tip={t("mail.mark_as_read")}>
                   <button
-                    className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                    className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                     onClick={on_mark_read}
                   >
                     <MarkReadIcon className="w-5 h-5" />
@@ -553,7 +553,7 @@ export function InboxHeader({
               {advanced_toolbar && !hide_mail_actions && on_toggle_star && (
                 <Tooltip tip={t("common.star_selected")}>
                   <button
-                    className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                    className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                     onClick={on_toggle_star}
                   >
                     <StarIcon className="w-5 h-5" />
@@ -567,7 +567,7 @@ export function InboxHeader({
                     <DropdownMenuTrigger asChild>
                       <button
                         aria-label={t("common.snooze_until")}
-                        className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                        className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                       >
                         <ClockIcon className="w-5 h-5" />
                       </button>
@@ -628,7 +628,7 @@ export function InboxHeader({
                 on_spam && (
                   <Tooltip tip={t("mail.report_spam")}>
                     <button
-                      className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                      className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                       onClick={on_spam}
                     >
                       <ReportSpamIcon className="w-5 h-5" />
@@ -646,7 +646,7 @@ export function InboxHeader({
                       <DropdownMenuTrigger asChild>
                         <button
                           aria-label={t("common.add_to_folders")}
-                          className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                          className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                         >
                           <FolderIcon className="w-5 h-5" />
                         </button>
@@ -701,7 +701,7 @@ export function InboxHeader({
                       <DropdownMenuTrigger asChild>
                         <button
                           aria-label={t("common.labels")}
-                          className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                          className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                         >
                           <TagIcon className="w-5 h-5" />
                         </button>
@@ -748,7 +748,7 @@ export function InboxHeader({
                     <DropdownMenuTrigger asChild>
                       <button
                         aria-label={t("common.more")}
-                        className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                        className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                       >
                         <EllipsisHorizontalIcon className="w-5 h-5" />
                       </button>
@@ -1027,7 +1027,7 @@ export function InboxHeader({
                 })}
               </span>
               <button
-                className="flex-shrink-0 text-sm font-medium text-[var(--accent-color)] rounded-[8px] px-2 py-1 hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-colors"
+                className="flex-shrink-0 text-sm font-medium text-[var(--accent-color)] rounded-md px-2 py-1 hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-colors"
                 onClick={on_activate_select_all_mode}
               >
                 {select_all_banner === "offer"
@@ -1052,7 +1052,7 @@ export function InboxHeader({
                     })}
               </span>
               <button
-                className="flex-shrink-0 text-sm font-medium text-[var(--accent-color)] rounded-[8px] px-2 py-1 hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-colors"
+                className="flex-shrink-0 text-sm font-medium text-[var(--accent-color)] rounded-md px-2 py-1 hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-colors"
                 onClick={on_clear_selection}
               >
                 {t("mail.clear_selection")}

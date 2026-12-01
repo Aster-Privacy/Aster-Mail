@@ -86,7 +86,7 @@ export function BottomPagination({
   return (
     <div className="flex items-center justify-center gap-1 py-3 border-t border-edge-primary">
       <button
-        className="flex items-center justify-center w-8 h-8 rounded-[8px] text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] disabled:opacity-30 disabled:cursor-default transition-colors"
+        className="flex items-center justify-center w-8 h-8 rounded-md text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] disabled:opacity-30 disabled:cursor-default transition-colors"
         aria-label={t("common.previous")}
         disabled={current_page === 0}
         type="button"
@@ -119,7 +119,7 @@ export function BottomPagination({
           ) : (
             <button
               key={`e-${idx}`}
-              className="flex items-center justify-center w-8 h-8 rounded-[8px] text-sm text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] transition-colors"
+              className="flex items-center justify-center w-8 h-8 rounded-md text-sm text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] transition-colors"
               type="button"
               onClick={() => set_editing_idx(idx)}
             >
@@ -141,7 +141,7 @@ export function BottomPagination({
         ),
       )}
       <button
-        className="flex items-center justify-center w-8 h-8 rounded-[8px] text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] disabled:opacity-30 disabled:cursor-default transition-colors"
+        className="flex items-center justify-center w-8 h-8 rounded-md text-txt-muted hover:text-txt-primary hover:bg-[var(--aster-hover)] disabled:opacity-30 disabled:cursor-default transition-colors"
         aria-label={t("common.next")}
         disabled={current_page >= total_pages - 1}
         type="button"

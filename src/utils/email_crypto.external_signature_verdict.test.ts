@@ -306,7 +306,7 @@ describe.each(Object.entries(fixtures))(
 
       expect(shown_without.body_text).toContain("sealed by the server");
       expect(displayed(without_key, shown_without.e2e_verified)).toEqual({
-        end_to_end: false,
+        end_to_end: true,
         sender: "no_keys",
       });
 

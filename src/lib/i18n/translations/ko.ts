@@ -20,6 +20,20 @@
 //
 export const ko = {
   common: {
+    safety_number_compare: "안전 번호 비교",
+    safety_number_section_title: "암호화",
+    safety_number: "안전 번호",
+    safety_number_not_verified: "확인되지 않음",
+    safety_number_verified: "확인됨",
+    safety_number_status_changed: "변경됨",
+    safety_number_changed: "안전 번호가 변경됨",
+    safety_number_description: "{{name}}님만 암호화된 메일을 읽을 수 있는지 확인하려면 직접 만나거나 통화하면서 이 숫자를 {{name}}님의 기기에 표시된 숫자와 비교하세요.",
+    safety_number_changed_description: "{{name}}님의 계정 키가 변경되었습니다. 메일은 계속 암호화됩니다. 다른 사람이 {{name}}님의 키를 갖고 있지 않은지 확인하려면 안전 번호를 다시 비교하세요.",
+    safety_number_unavailable: "지금은 안전 번호를 사용할 수 없습니다. 나중에 다시 시도하세요.",
+    safety_number_copy: "번호 복사",
+    safety_number_mark_verified: "확인됨으로 표시",
+    safety_number_clear: "확인 해제",
+    safety_number_save_failed: "확인 상태가 저장되지 않았습니다. 다시 시도하세요.",
     couldnt_load: "불러오지 못했습니다.",
     try_again_action: "다시 시도",
     merge_primary_label: "기본",
@@ -2379,6 +2393,10 @@ export const ko = {
     purge_confirm_message_one:
       "{{email}}에서 가져온 메일 {{count}}개를 영구 삭제합니다. 이 작업은 되돌릴 수 없습니다.",
     remove_account_tooltip: "계정 제거",
+    show_reply_buttons: "답장 버튼 표시",
+    show_reply_buttons_description: "각 메시지 아래에 답장 및 전달 버튼을 표시합니다. 메시지 메뉴나 키보드 단축키로도 답장할 수 있습니다.",
+    show_inbox_footer: "메일 목록 바닥글 표시",
+    show_inbox_footer_description: "메일 목록 아래에 저장 공간 사용량, 법적 링크, 최근 기기 활동을 표시합니다.",
     show_side_panel: "사이드 패널 표시",
     sign_out_everywhere_success_one:
       "다른 세션 {{count}}개에서 로그아웃했습니다",
@@ -6362,6 +6380,8 @@ export const ko = {
     import_trash_skipped_one: "이전 휴지통의 이메일 {{count}}개를 건너뛰었습니다",
     import_drafts_chats_skipped: "임시 보관 메일 및 채팅 {{count}}개 건너뜀",
     import_invalid_skipped: "보낸 사람이나 내용이 없는 메일 {{count}}개 건너뜀",
+    import_too_large_skipped:
+      "{{count}}개의 메일이 {{limit}} MB 제한을 초과하여 가져오지 못했습니다",
     import_folder_hint:
       "일부 이메일을 찾을 수 없나요? 스팸 및 보낸 편지함 폴더를 확인하세요 - 가져온 이메일이 그곳에 정렬되어 있을 수 있습니다.",
     n_failed_count: "{{count}}개 실패",
@@ -9266,8 +9286,14 @@ export const ko = {
       "이 발신자의 암호화 ID가 마지막으로 메시지를 주고받은 이후 변경되었습니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
     sender_identity_downgraded:
       "이 발신자의 메시지에 더 이상 양자 내성 보호가 적용되지 않습니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
+    recipient_identity_downgraded:
+      "{{email}}에게 보내는 메시지에 더 이상 양자 내성 보호가 적용되지 않습니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
     sender_identity_unreadable:
       "이 기기에서 이 발신자의 저장된 암호화 키를 읽을 수 없어 이 메시지를 확인할 수 없습니다. 메시지를 다시 확인하려면 다른 방법으로 상대방에게 키를 확인한 다음 새 키 신뢰를 선택하세요.",
+    sender_identity_unverified:
+      "이 메시지가 이 발신자에게서 왔는지 확인할 수 없습니다. 예상하지 못한 메시지라면 다른 방법으로 상대방에게 확인하세요.",
+    sender_identity_mismatch:
+      "이 메시지는 이 발신자가 게시한 키와 일치하지 않는 키로 암호화되었습니다. 다른 방법으로 상대방의 키를 확인하기 전까지 이 메시지를 신뢰하지 마세요.",
     recipient_identity_changed:
       "{{email}}의 암호화 키가 변경되었습니다. 예상하지 못한 변경이라면 민감한 정보를 보내기 전에 다른 방법으로 상대방에게 확인하세요.",
     message_password_requirements:
@@ -10453,6 +10479,8 @@ export const ko = {
     address_n: "주소 {{n}}",
     address_must_begin_end_alphanumeric:
       "이메일 주소는 문자 또는 숫자로 시작하고 끝나야 합니다.",
+    addresses_step_check_failed:
+      "보안 확인을 완료하지 못했습니다. 다시 시도하거나 이 단계를 건너뛰세요.",
     custom_domain_step_title: "사용자 지정 도메인으로 주소 개인화",
     custom_domain_step_desc: "내 소유 도메인의 주소로 메일을 주고받으세요.",
     custom_domain_own: "이미 소유한 도메인 설정",
@@ -11252,7 +11280,7 @@ export const ko = {
     no_emails_in_pst: "이 PST 파일에 읽을 수 있는 이메일이 없습니다. 다른 내보내기 파일을 사용해 보세요.",
     no_data_in_csv: "이 CSV 파일에 행이 없습니다. 다른 파일을 사용해 보세요.",
     email_skipped_size:
-      "이메일 {{number}}번이 50 MB 제한을 초과하여 건너뜠습니다. 나머지 가져오기는 계속됩니다.",
+      "이메일 {{number}}번이 {{limit}} MB 제한을 초과하여 건너뜠습니다. 나머지 가져오기는 계속됩니다.",
     failed_parse_email:
       "이메일 {{number}}번을 읽을 수 없었습니다: {{error}}. 나머지 가져오기는 계속됩니다.",
     failed_parse_pst:
@@ -12594,6 +12622,8 @@ export const ko = {
     force_dark_mode_emails: "이메일에 다크 모드 강제 적용, 어두운 이메일, 이메일 색상 반전, 이메일 다크 모드",
     sidebar_width: "사이드바 너비, 사이드바 크기, 패널 너비",
     minimize_sidebar: "사이드바 최소화, 사이드바 접기, 사이드바 숨기기",
+    show_reply_buttons: "답장 버튼, 전달 버튼, 답장 숨기기, 깔끔하게",
+    show_inbox_footer: "바닥글, 저장 공간 막대, 바닥글 숨기기, 하단 막대",
     show_side_panel: "측면 패널 표시, 연락처 패널, 측면 패널, 측면 패널 끄기",
     sidebar_layout: "사이드바 레이아웃, 사이드바 순서 변경, 폴더 숨기기, 라벨 숨기기, 별칭 숨기기, 왼쪽 패널",
     default_reply: "기본 답장, 전체 답장, 발신자에게 답장",

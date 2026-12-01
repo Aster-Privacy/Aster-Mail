@@ -29,7 +29,7 @@ export function TopBarLogo({ is_rail_header }: TopBarLogoProps) {
         alt=""
         className={`h-9 w-9 object-contain ${is_rail_header ? "" : "hidden"}`}
         data-logo="rail"
-        decoding="async"
+        decoding="sync"
         draggable={false}
         src="/mail_logo.png"
       />
@@ -37,7 +37,7 @@ export function TopBarLogo({ is_rail_header }: TopBarLogoProps) {
         alt=""
         className={`h-6 w-auto max-w-full object-contain object-left ${is_rail_header ? "hidden" : "dark:hidden"}`}
         data-logo="wordmark_light"
-        decoding="async"
+        decoding="sync"
         draggable={false}
         src="/aster_mail_logo_light.png"
       />
@@ -45,7 +45,7 @@ export function TopBarLogo({ is_rail_header }: TopBarLogoProps) {
         alt=""
         className={`h-6 w-auto max-w-full object-contain object-left hidden ${is_rail_header ? "" : "dark:block"}`}
         data-logo="wordmark_dark"
-        decoding="async"
+        decoding="sync"
         draggable={false}
         src="/aster_mail_logo_dark.png"
       />

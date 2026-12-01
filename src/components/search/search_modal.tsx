@@ -536,7 +536,7 @@ export function SearchModal({
     <motion.div
       ref={dropdown_ref}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-[var(--aster-radius-floating,16px)] overflow-hidden flex flex-col bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+      className="rounded-[var(--aster-radius-floating)] overflow-hidden flex flex-col bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
       exit={{ opacity: 0, y: -4 }}
       initial={reduce_motion ? false : { opacity: 0, y: -4 }}
       style={desktop_style ?? fallback_style}

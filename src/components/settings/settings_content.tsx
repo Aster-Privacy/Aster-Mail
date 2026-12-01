@@ -230,7 +230,7 @@ function SettingsContentInner(props: SettingsContentProps) {
         ref={(el) => {
           nav_item_refs.current[item.id] = el;
         }}
-        className={`w-full flex items-center gap-2.5 px-2.5 h-[34px] rounded-[10px] text-[13px] transition-colors duration-150 relative z-[1] font-medium ${is_selected ? "" : "hover:bg-[var(--aster-hover)]"}`}
+        className={`w-full flex items-center gap-2.5 px-2.5 h-[34px] rounded-lg text-[13px] transition-colors duration-150 relative z-[1] font-medium ${is_selected ? "" : "hover:bg-[var(--aster-hover)]"}`}
         style={{
           color: is_selected ? "var(--text-primary)" : "var(--text-secondary)",
         }}
@@ -447,7 +447,7 @@ function SettingsContentInner(props: SettingsContentProps) {
                       return (
                         <button
                           key={hit.entry.id}
-                          className={`w-full flex items-center gap-2.5 px-3 py-2 text-start rounded-[10px] transition-colors duration-100 cursor-pointer ${is_active ? "bg-surf-hover" : ""}`}
+                          className={`w-full flex items-center gap-2.5 px-3 py-2 text-start rounded-lg transition-colors duration-100 cursor-pointer ${is_active ? "bg-surf-hover" : ""}`}
                           type="button"
                           onClick={() => open_search_result(hit)}
                           onMouseMove={() => set_active_result_index(idx)}
@@ -504,7 +504,7 @@ function SettingsContentInner(props: SettingsContentProps) {
         {!is_popup && (
           <div className="px-2.5 pt-2 pb-3">
             <Button
-              className="w-full !rounded-[14px] gap-2"
+              className="w-full !rounded-xl gap-2"
               variant="depth"
               onClick={on_close}
             >
@@ -518,7 +518,7 @@ function SettingsContentInner(props: SettingsContentProps) {
         >
           <div ref={nav_container_ref} className="relative">
             <div
-              className="pointer-events-none absolute start-0 w-full rounded-[10px]"
+              className="pointer-events-none absolute start-0 w-full rounded-lg"
               style={{
                 top: indicator_style.top,
                 height: indicator_style.height,

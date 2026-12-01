@@ -82,7 +82,7 @@ function ThumbSplit() {
         ))}
       </span>
       <span
-        className="flex-1 rounded-[3px]"
+        className="flex-1 rounded-sm"
         style={{
           border:
             "1px solid color-mix(in srgb, var(--text-primary) 22%, transparent)",
@@ -107,7 +107,7 @@ function ThumbPaneBottom() {
         />
       </span>
       <span
-        className="flex-1 rounded-[3px]"
+        className="flex-1 rounded-sm"
         style={{
           border:
             "1px solid color-mix(in srgb, var(--text-primary) 22%, transparent)",
@@ -259,7 +259,7 @@ function QuickSection({
               <button
                 key={option.value}
                 aria-checked={is_selected}
-                className="quick_settings_row flex w-full items-center gap-3 rounded-[8px] px-1 py-[5px] text-start"
+                className="quick_settings_row flex w-full items-center gap-3 rounded-md px-1 py-[5px] text-start"
                 role="radio"
                 tabIndex={
                   is_selected || (selected_index < 0 && index === 0) ? 0 : -1
@@ -280,7 +280,7 @@ function QuickSection({
                 </span>
                 {option.thumbnail && (
                   <span
-                    className="block h-[40px] w-[72px] flex-shrink-0 overflow-hidden rounded-[4px] transition-shadow duration-150"
+                    className="block h-[40px] w-[72px] flex-shrink-0 overflow-hidden rounded-sm transition-shadow duration-150"
                     style={{
                       backgroundColor:
                         "color-mix(in srgb, var(--text-primary) 5%, var(--bg-primary))",
@@ -313,7 +313,7 @@ function QuickToggle({
   on_change: (next: boolean) => void;
 }) {
   return (
-    <div className="quick_settings_row flex min-h-[38px] items-center rounded-[8px] px-1">
+    <div className="quick_settings_row flex min-h-[38px] items-center rounded-md px-1">
       <Switch
         checked={checked}
         label_title={label}
@@ -348,7 +348,7 @@ function QuickCategoriesToggle() {
   };
 
   return (
-    <div className="quick_settings_row flex min-h-[38px] items-center rounded-[8px] px-1">
+    <div className="quick_settings_row flex min-h-[38px] items-center rounded-md px-1">
       <div className="aster_switch_labeled">
         <span className="flex min-w-0 flex-1 items-center gap-1.5 self-stretch">
           <label

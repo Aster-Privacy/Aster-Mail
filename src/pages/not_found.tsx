@@ -30,7 +30,7 @@ export default function NotFoundPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6 text-center bg-surf-secondary">
       <div
-        className="text-7xl font-extrabold tracking-tighter mb-3 select-none"
+        className="text-7xl font-bold tracking-tighter mb-3 select-none"
         style={{ color: "var(--accent-color, #3b82f6)" }}
       >
         404

@@ -541,7 +541,7 @@ function MobileSettingsPage() {
                 <>
                   <div className="px-4 pt-3 pb-1">
                     <button
-                      className="flex w-full items-center gap-3.5 rounded-[16px] bg-[var(--mobile-bg-card)] px-4 py-3.5 text-start active:opacity-80"
+                      className="flex w-full items-center gap-3.5 rounded-xl bg-[var(--mobile-bg-card)] px-4 py-3.5 text-start active:opacity-80"
                       type="button"
                       onClick={() => open_section("account")}
                     >
@@ -593,7 +593,7 @@ function MobileSettingsPage() {
                         />
                       </div>
                       <button
-                        className="mt-2.5 w-full rounded-[14px] py-2 text-[13px] font-semibold text-white"
+                        className="mt-2.5 w-full rounded-xl py-2 text-[13px] font-semibold text-white"
                         style={{
                           background:
                             "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",

@@ -604,7 +604,7 @@ function SnoozePicker({
       {options.map((o) => (
         <button
           key={o.key}
-          className="w-full flex items-center px-2.5 py-1.5 rounded-[var(--aster-radius-item,8px)] text-[12.5px] hover:bg-[var(--aster-floating-hover,var(--bg-hover))] text-start transition-colors"
+          className="w-full flex items-center px-2.5 py-1.5 rounded-[var(--aster-radius-item)] text-[12.5px] hover:bg-[var(--aster-floating-hover,var(--bg-hover))] text-start transition-colors"
           type="button"
           onClick={() => on_commit({ type: "snooze", until_iso8601: o.iso() })}
         >

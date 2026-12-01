@@ -21,6 +21,20 @@
 
 export const it = {
   common: {
+    safety_number_compare: "Confronta i numeri di sicurezza",
+    safety_number_section_title: "Crittografia",
+    safety_number: "Numero di sicurezza",
+    safety_number_not_verified: "Non verificato",
+    safety_number_verified: "Verificato",
+    safety_number_status_changed: "Cambiato",
+    safety_number_changed: "Il numero di sicurezza è cambiato",
+    safety_number_description: "Per assicurarti che solo {{name}} possa leggere la tua posta crittografata, confronta questi numeri con quelli sul dispositivo di {{name}}, di persona o durante una chiamata.",
+    safety_number_changed_description: "La chiave dell’account di {{name}} è cambiata. La tua posta è ancora crittografata. Per assicurarti che nessun altro abbia le chiavi di {{name}}, confronta di nuovo i numeri di sicurezza.",
+    safety_number_unavailable: "Il numero di sicurezza non è disponibile al momento. Riprova più tardi.",
+    safety_number_copy: "Copia numero",
+    safety_number_mark_verified: "Segna come verificato",
+    safety_number_clear: "Rimuovi verifica",
+    safety_number_save_failed: "La verifica non è stata salvata. Riprova.",
     couldnt_load: "Impossibile caricare.",
     try_again_action: "Riprova",
     merge_primary_label: "Principale",
@@ -2416,6 +2430,10 @@ export const it = {
     gmail_wizard_step_4_title: "Inserisci il tuo indirizzo email",
     not_synced_tooltip: "Questo account non si è ancora sincronizzato.",
     remove_account_tooltip: "Rimuovi account",
+    show_reply_buttons: "Mostra pulsanti di risposta",
+    show_reply_buttons_description: "Mostra i pulsanti Rispondi e Inoltra sotto ogni messaggio. Puoi comunque rispondere dal menu del messaggio o con le scorciatoie da tastiera.",
+    show_inbox_footer: "Mostra piè di pagina dell’elenco email",
+    show_inbox_footer_description: "Mostra spazio utilizzato, link legali e attività recente dei dispositivi sotto l’elenco delle email.",
     show_side_panel: "Mostra il pannello laterale",
     sync_now_tooltip: "Sincronizza ora",
     purge_locked_folder_on_delete:
@@ -7840,6 +7858,10 @@ export const it = {
       "{{count}} messaggi senza mittente né contenuto saltati",
     import_invalid_skipped_one:
       "{{count}} messaggio senza mittente né contenuto saltato",
+    import_too_large_skipped:
+      "{{count}} email superano il limite di {{limit}} MB e non sono state importate",
+    import_too_large_skipped_one:
+      "{{count}} email supera il limite di {{limit}} MB e non è stata importata",
     import_folder_hint:
       "Non riesci a trovare alcune email? Controlla le cartelle Spam e Inviati - le email importate potrebbero essere ordinate lì.",
     n_failed_count: "{{count}} non riusciti",
@@ -9713,8 +9735,14 @@ export const it = {
       "L'identità di crittografia di questo mittente è cambiata dall'ultimo scambio di messaggi. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
     sender_identity_downgraded:
       "I messaggi di questo mittente non sono più protetti dalla crittografia post-quantistica. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
+    recipient_identity_downgraded:
+      "I messaggi per {{email}} non sono più protetti dalla crittografia post-quantistica. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
     sender_identity_unreadable:
       "La chiave di crittografia salvata di questo mittente non può essere letta su questo dispositivo, quindi questo messaggio non può essere verificato. Per verificare di nuovo i suoi messaggi, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
+    sender_identity_unverified:
+      "Non è possibile verificare che questo messaggio provenga da questo mittente. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
+    sender_identity_mismatch:
+      "Questo messaggio è stato crittografato con una chiave che non corrisponde a quella pubblicata da questo mittente. Non fidarti finché non hai confermato la sua chiave con questa persona in un altro modo.",
     recipient_identity_changed:
       "La chiave di crittografia di {{email}} è cambiata. Se non te lo aspettavi, conferma la modifica con questa persona in un altro modo prima di inviare informazioni riservate.",
     message_password_requirements:
@@ -10956,6 +10984,8 @@ export const it = {
     address_n: "Indirizzo {{n}}",
     address_must_begin_end_alphanumeric:
       "L'indirizzo email deve iniziare e finire con una lettera o un numero.",
+    addresses_step_check_failed:
+      "Il controllo di sicurezza non è stato completato. Riprova o salta questo passaggio.",
     custom_domain_step_title:
       "Personalizza il tuo indirizzo con un dominio personalizzato",
     custom_domain_step_desc:
@@ -11716,7 +11746,7 @@ export const it = {
       "Non puoi usare astermail.org o aster.cx qui. Usa un altro dominio di tua proprietà.",
     domain_too_long: "Questo dominio è troppo lungo. Usane uno più corto.",
     email_skipped_size:
-      "L'email {{number}} è stata saltata perché supera il limite di 50 MB. Il resto dell'importazione continua.",
+      "L'email {{number}} è stata saltata perché supera il limite di {{limit}} MB. Il resto dell'importazione continua.",
     emails_skipped_invalid:
       "Abbiamo saltato {{count}} email che non avevano mittente o corpo. Le altre sono state importate.",
     encryption_keys_not_loaded:
@@ -13171,6 +13201,8 @@ export const it = {
     force_dark_mode_emails: "email in modalità scura, forza tema scuro, inverti email, modalità scura email",
     sidebar_width: "larghezza barra laterale, dimensione barra laterale, larghezza pannello",
     minimize_sidebar: "riduci barra laterale, comprimi barra laterale, nascondi barra laterale",
+    show_reply_buttons: "pulsante rispondi, pulsante inoltra, nascondi rispondi, meno ingombro",
+    show_inbox_footer: "piè di pagina, barra spazio, nascondi piè di pagina, barra inferiore",
     show_side_panel: "pannello laterale, barra contatti, mostra pannello laterale, disattiva pannello laterale",
     sidebar_layout: "layout barra laterale, riordina barra laterale, nascondi cartelle, nascondi etichette, nascondi alias, ordine barra laterale, pannello sinistro",
     default_reply: "risposta predefinita, rispondi a tutti, rispondi al mittente",

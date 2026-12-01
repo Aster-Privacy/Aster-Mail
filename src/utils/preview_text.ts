@@ -23,6 +23,7 @@ import {
   html_to_preview_text,
   preview_body_source,
   replace_matched_ranges,
+  spaced_text_content,
 } from "@/lib/html_text";
 import { repair_comment_markup } from "@/lib/html_sanitizer_utils";
 import { with_inert_html } from "@/lib/inert_html";
@@ -275,7 +276,7 @@ function collect_leading_hidden_text(
     if (child.nodeType !== 1) continue;
 
     const element = child as Element;
-    const text = strip_preview_filler(element.textContent ?? "");
+    const text = strip_preview_filler(spaced_text_content(element));
 
     if (!text) continue;
 
@@ -379,19 +380,44 @@ export function extract_preheader_text(html: string): string {
   return text;
 }
 
+function strip_leading_subject(preview: string, subject: string): string {
+  const normalized_subject = strip_preview_filler(subject);
+
+  if (normalized_subject.length < 4) return preview;
+
+  const lowered_subject = normalized_subject.toLowerCase();
+  let remainder = preview;
+
+  while (remainder.toLowerCase().startsWith(lowered_subject)) {
+    const next = remainder
+      .slice(normalized_subject.length)
+      .replace(/^[\s\-–:|]+/, "");
+
+    if (!next) return preview;
+
+    remainder = next;
+  }
+
+  return remainder;
+}
+
 export function build_body_preview(
   body_text: string,
   body_html: string,
+  subject = "",
 ): string {
   const preheader = extract_preheader_text(body_html);
-
-  if (preheader) return build_list_preview(preheader);
-
-  return build_list_preview(
+  const source =
+    preheader ||
     html_to_preview_text(
       preview_body_source(strip_plain_quote_markers(body_text), body_html),
       PREVIEW_SOURCE_CHAR_CAP,
-    ),
+    );
+
+  return build_list_preview(
+    subject
+      ? strip_leading_subject(strip_preview_filler(source), subject)
+      : source,
   );
 }
 
@@ -403,14 +429,15 @@ export function build_body_preview_cached(
   cache_key: string,
   body_text: string,
   body_html: string,
+  subject = "",
 ): string {
-  if (!cache_key) return build_body_preview(body_text, body_html);
+  if (!cache_key) return build_body_preview(body_text, body_html, subject);
 
   const cached = preview_memo.get(cache_key);
 
   if (cached !== undefined) return cached;
 
-  const preview = build_body_preview(body_text, body_html);
+  const preview = build_body_preview(body_text, body_html, subject);
 
   if (preview_memo.size >= PREVIEW_MEMO_LIMIT) {
     const oldest = preview_memo.keys().next();

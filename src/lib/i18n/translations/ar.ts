@@ -20,6 +20,20 @@
 //
 export const ar = {
   common: {
+    safety_number_compare: "مقارنة أرقام الأمان",
+    safety_number_section_title: "التشفير",
+    safety_number: "رقم الأمان",
+    safety_number_not_verified: "لم يتم التحقق",
+    safety_number_verified: "تم التحقق",
+    safety_number_status_changed: "تغيّر",
+    safety_number_changed: "تغيّر رقم الأمان",
+    safety_number_description: "للتأكد من أن {{name}} وحده يمكنه قراءة بريدك المشفّر، قارن هذه الأرقام بالأرقام الظاهرة على جهاز {{name}}، وجهًا لوجه أو خلال مكالمة.",
+    safety_number_changed_description: "تغيّر مفتاح حساب {{name}}. لا يزال بريدك مشفّرًا. للتأكد من أن لا أحد غيره يملك مفاتيح {{name}}، قارن أرقام الأمان مرة أخرى.",
+    safety_number_unavailable: "رقم الأمان غير متاح الآن. حاول مرة أخرى لاحقًا.",
+    safety_number_copy: "نسخ الرقم",
+    safety_number_mark_verified: "وضع علامة تم التحقق",
+    safety_number_clear: "إزالة التحقق",
+    safety_number_save_failed: "لم يتم حفظ التحقق. حاول مرة أخرى.",
     couldnt_load: "تعذّر التحميل.",
     try_again_action: "إعادة المحاولة",
     merge_primary_label: "أساسية",
@@ -2517,6 +2531,10 @@ export const ar = {
     gmail_wizard_title: "اربط صندوق بريدك",
     not_synced_tooltip: "لم تتم مزامنة هذا الحساب بعد.",
     remove_account_tooltip: "إزالة الحساب",
+    show_reply_buttons: "إظهار أزرار الرد",
+    show_reply_buttons_description: "يعرض زري الرد وإعادة التوجيه أسفل كل رسالة. لا يزال بإمكانك الرد من قائمة الرسالة أو باستخدام اختصارات لوحة المفاتيح.",
+    show_inbox_footer: "إظهار تذييل قائمة البريد",
+    show_inbox_footer_description: "يعرض استخدام التخزين والروابط القانونية ونشاط الأجهزة الأخير أسفل قائمة البريد.",
     show_side_panel: "إظهار اللوحة الجانبية",
     purge_locked_folder_on_delete: "إتلاف محتوى المجلدات المحمية",
     purge_locked_folder_on_delete_description:
@@ -6478,6 +6496,10 @@ export const ar = {
     import_drafts_chats_skipped_one: "تم تخطي {{count}} مسودة أو محادثة",
     import_invalid_skipped: "تم تخطي {{count}} من الرسائل بلا مرسل أو محتوى",
     import_invalid_skipped_one: "تم تخطي {{count}} رسالة بلا مرسل أو محتوى",
+    import_too_large_skipped:
+      "لم يتم استيراد {{count}} من الرسائل لأنها تتجاوز حد {{limit}} ميغابايت",
+    import_too_large_skipped_one:
+      "لم يتم استيراد {{count}} رسالة لأنها تتجاوز حد {{limit}} ميغابايت",
     import_folder_hint:
       "لا تجد بعض الرسائل؟ تحقق من مجلدي البريد العشوائي والمرسل - قد تكون الرسائل المستوردة مرتبة هناك.",
     n_failed_count: "{{count}} فشل",
@@ -9504,8 +9526,14 @@ export const ar = {
       "تغيّرت هوية التشفير لهذا المرسل منذ آخر تبادل للرسائل بينكما. إذا لم تكن تتوقع ذلك، فتأكد من الأمر معه بطريقة أخرى.",
     sender_identity_downgraded:
       "لم تعد رسائل هذا المرسل محمية بتشفير ما بعد الكم. إذا لم تكن تتوقع ذلك، فتأكد من الأمر معه بطريقة أخرى.",
+    recipient_identity_downgraded:
+      "لم تعد الرسائل المرسلة إلى {{email}} محمية بتشفير ما بعد الكم. إذا لم تكن تتوقع ذلك، فتأكد من الأمر معه بطريقة أخرى.",
     sender_identity_unreadable:
       "تعذرت قراءة مفتاح التشفير المحفوظ لهذا المرسل على هذا الجهاز، لذلك لا يمكن التحقق من هذه الرسالة. للتحقق من رسائله مجددًا، أكّد المفتاح معه بطريقة أخرى، ثم اختر الوثوق بالمفتاح الجديد.",
+    sender_identity_unverified:
+      "لا يمكن التحقق من أن هذه الرسالة واردة من هذا المرسل. إذا لم تكن تتوقعها، فتأكد منها مع الشخص بطريقة أخرى.",
+    sender_identity_mismatch:
+      "تم تشفير هذه الرسالة بمفتاح لا يطابق المفتاح الذي نشره هذا المرسل. لا تثق بها حتى تتأكد من مفتاحه مع الشخص بطريقة أخرى.",
     recipient_identity_changed:
       "تغيّر مفتاح التشفير الخاص بـ {{email}}. إذا لم تكن تتوقع ذلك، فتأكد من التغيير معه بطريقة أخرى قبل إرسال أي معلومات حساسة.",
     message_password_requirements:
@@ -10719,6 +10747,8 @@ export const ar = {
     address_n: "العنوان {{n}}",
     address_must_begin_end_alphanumeric:
       "يجب أن يبدأ عنوان البريد الإلكتروني وينتهي بحرف أو رقم.",
+    addresses_step_check_failed:
+      "لم يكتمل التحقق الأمني. حاول مرة أخرى أو تخطَّ هذه الخطوة.",
     custom_domain_step_title: "خصّص عنوانك بنطاق مخصص",
     custom_domain_step_desc: "أرسل واستقبل البريد من عنوان على نطاق تملكه.",
     custom_domain_own: "إعداد نطاق تملكه بالفعل",
@@ -11519,7 +11549,7 @@ export const ar = {
       "ملف PST هذا لا يحتوي على رسائل قابلة للقراءة. جرّب تصديرًا مختلفًا.",
     no_data_in_csv: "ملف CSV هذا لا يحتوي على صفوف. جرّب ملفًا مختلفًا.",
     email_skipped_size:
-      "تم تخطي الرسالة {{number}} لأنها تتجاوز حد 50 ميغابايت. استيرادك لا يزال مستمرًا.",
+      "تم تخطي الرسالة {{number}} لأنها تتجاوز حد {{limit}} ميغابايت. استيرادك لا يزال مستمرًا.",
     failed_parse_email:
       "تعذّرت قراءة الرسالة {{number}}: {{error}}. استيرادك لا يزال مستمرًا.",
     failed_parse_pst:
@@ -12854,6 +12884,8 @@ export const ar = {
     force_dark_mode_emails: "فرض الوضع الداكن للبريد, رسائل داكنة, عكس ألوان البريد, الوضع الداكن",
     sidebar_width: "عرض الشريط الجانبي, حجم الشريط الجانبي, عرض اللوحة",
     minimize_sidebar: "تصغير الشريط الجانبي, طي الشريط الجانبي, إخفاء الشريط الجانبي",
+    show_reply_buttons: "زر الرد, زر إعادة التوجيه, إخفاء الرد, ازدحام أقل",
+    show_inbox_footer: "تذييل, شريط التخزين, إخفاء التذييل, الشريط السفلي",
     show_side_panel: "إظهار اللوحة الجانبية, اللوحة الجانبية, شريط جهات الاتصال, تعطيل اللوحة الجانبية",
     sidebar_layout: "تخطيط الشريط الجانبي, إعادة ترتيب الشريط الجانبي, إخفاء المجلدات, إخفاء التصنيفات, إخفاء الأسماء المستعارة, اللوحة اليسرى",
     default_reply: "الرد الافتراضي, الرد على الكل, الرد على المرسل",

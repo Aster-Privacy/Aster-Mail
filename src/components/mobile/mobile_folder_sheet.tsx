@@ -75,7 +75,7 @@ export function MobileFolderSheet({
             {options.map(({ folder, depth }) => (
               <button
                 key={folder.folder_token}
-                className="flex w-full items-center gap-3 rounded-[16px] px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
                 style={{ paddingInlineStart: 12 + folder_option_indent(depth) }}
                 type="button"
                 onClick={() => {

@@ -89,6 +89,20 @@ export function truncate_preview(preview: string, max_cap?: number): string {
   return truncate_with_ellipsis(preview, char_budget);
 }
 
+export function render_aligned_digits(text: string): ReactNode[] {
+  return text
+    .split(/(\d)/)
+    .map((part, index) =>
+      /^\d$/.test(part) ? (
+        <span key={index} className="inline-block w-[1ch] text-center">
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    );
+}
+
 export function format_mobile_timestamp(timestamp: string): string {
   if (timestamp.includes("/") || timestamp.includes("-")) {
     const parts = timestamp.split(/[/\-]/);
@@ -131,7 +145,7 @@ export function StarToggleButton({
     <button
       ref={star_ref}
       aria-label={label}
-      className="p-1.5 rounded-[14px] hover:bg-black/10 dark:hover:bg-white/10"
+      className="p-1.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10"
       title={label}
       type="button"
       onClick={handle_click}
@@ -157,7 +171,7 @@ export function RowActionButton({
   return (
     <button
       aria-label={label}
-      className="p-1.5 rounded-[14px] hover:bg-black/10 dark:hover:bg-white/10"
+      className="p-1.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10"
       title={label}
       type="button"
       onClick={on_click}

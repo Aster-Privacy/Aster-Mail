@@ -22,6 +22,20 @@ import type { Translations } from "../types";
 
 export const en: Translations = {
   common: {
+    safety_number_compare: "Compare safety numbers",
+    safety_number_section_title: "Encryption",
+    safety_number: "Safety number",
+    safety_number_not_verified: "Not verified",
+    safety_number_verified: "Verified",
+    safety_number_status_changed: "Changed",
+    safety_number_changed: "Safety number changed",
+    safety_number_description: "To make sure only {{name}} can read your encrypted mail, compare these numbers with the ones on {{name}}’s device, in person or on a call.",
+    safety_number_changed_description: "{{name}}’s account key changed. Your mail is still encrypted. To make sure no one else holds {{name}}’s keys, compare safety numbers again.",
+    safety_number_unavailable: "The safety number isn’t available right now. Try again later.",
+    safety_number_copy: "Copy number",
+    safety_number_mark_verified: "Mark as verified",
+    safety_number_clear: "Remove verification",
+    safety_number_save_failed: "The verification wasn’t saved. Try again.",
     couldnt_load: "Couldn't load.",
     try_again_action: "Try again",
     merge_primary_label: "Primary",
@@ -7863,6 +7877,10 @@ export const en: Translations = {
       "{{count}} messages with no sender or content skipped",
     import_invalid_skipped_one:
       "{{count}} message with no sender or content skipped",
+    import_too_large_skipped:
+      "{{count}} emails are over the {{limit}} MB limit and weren't imported",
+    import_too_large_skipped_one:
+      "{{count}} email is over the {{limit}} MB limit and wasn't imported",
     import_folder_hint:
       "Can't find some emails? Check your Spam and Sent folders - imported emails may be sorted there based on their content.",
     n_failed_count: "{{count}} failed",
@@ -9377,6 +9395,10 @@ export const en: Translations = {
     protocol_tooltip_pop3:
       "Aster brings in new mail from this account’s inbox only. Changes such as deletions aren’t mirrored either way.",
     remove_account_tooltip: "Remove account",
+    show_reply_buttons: "Show reply buttons",
+    show_reply_buttons_description: "Show Reply and Forward buttons below each message. You can still reply from the message menu or with keyboard shortcuts.",
+    show_inbox_footer: "Show mail list footer",
+    show_inbox_footer_description: "Show storage use, legal links, and recent device activity below your mail list.",
     show_side_panel: "Show side panel",
     show_side_panel_description:
       "Keep contacts and other tools in a panel beside your mail.",
@@ -9423,8 +9445,14 @@ export const en: Translations = {
       "This sender's encryption identity changed since you last exchanged messages. If you did not expect that, confirm it with them another way.",
     sender_identity_downgraded:
       "This sender's messages no longer carry post-quantum protection. If you did not expect that, confirm it with them another way.",
+    recipient_identity_downgraded:
+      "Messages to {{email}} no longer have post-quantum protection. If you did not expect that, confirm it with them another way.",
     sender_identity_unreadable:
       "The saved encryption key for this sender can't be read on this device, so this message can't be verified. To verify their messages again, confirm their key with them another way, then choose Trust new key.",
+    sender_identity_unverified:
+      "This message can't be verified as coming from this sender. If you did not expect it, confirm it with them another way.",
+    sender_identity_mismatch:
+      "This message was encrypted with a key that doesn't match the key this sender published. Don't trust it until you confirm their key with them another way.",
     recipient_identity_changed:
       "The encryption key for {{email}} changed. If you did not expect that, confirm the change with them another way before you send anything sensitive.",
     message_password_requirements:
@@ -10764,6 +10792,8 @@ export const en: Translations = {
     address_n: "Address {{n}}",
     address_must_begin_end_alphanumeric:
       "Email address must begin and end with a letter or number.",
+    addresses_step_check_failed:
+      "The security check didn't finish. Try again, or skip this step.",
     custom_domain_step_title: "Personalize your address with a custom domain",
     custom_domain_step_desc:
       "Send and receive mail from an address on a domain that is yours.",
@@ -11449,7 +11479,7 @@ export const en: Translations = {
       "This PST file has no readable emails. Try a different export.",
     no_data_in_csv: "This CSV file has no rows. Try a different file.",
     email_skipped_size:
-      "Email {{number}} was skipped because it is over the 50 MB limit. The rest of your import is continuing.",
+      "Email {{number}} was skipped because it is over the {{limit}} MB limit. The rest of your import is continuing.",
     failed_parse_email:
       "Email {{number}} could not be read: {{error}}. The rest of your import is continuing.",
     failed_parse_pst:
@@ -12811,6 +12841,8 @@ export const en: Translations = {
     force_dark_mode_emails: "dark emails, invert email, dark mode email",
     sidebar_width: "sidebar size, panel width",
     minimize_sidebar: "collapse sidebar, hide sidebar",
+    show_reply_buttons: "reply button, forward button, hide reply, hide forward, less clutter",
+    show_inbox_footer: "footer, storage bar, hide footer, bottom bar, less clutter",
     show_side_panel: "contacts rail, side panel, disable side panel",
     sidebar_layout: "reorder sidebar, hide folders, hide labels, hide aliases, hide sidebar items, sidebar order, left panel",
     default_reply: "reply all, reply to sender",

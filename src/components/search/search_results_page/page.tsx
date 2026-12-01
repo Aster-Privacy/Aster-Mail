@@ -914,7 +914,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
               <Tooltip tip={t("common.back")}>
                 <button
                   aria-label={t("common.back")}
-                  className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)] flex-shrink-0"
+                  className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)] flex-shrink-0"
                   type="button"
                   onClick={on_close}
                 >

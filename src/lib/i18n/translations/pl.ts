@@ -20,6 +20,20 @@
 //
 export const pl = {
   common: {
+    safety_number_compare: "Porównaj numery bezpieczeństwa",
+    safety_number_section_title: "Szyfrowanie",
+    safety_number: "Numer bezpieczeństwa",
+    safety_number_not_verified: "Niezweryfikowany",
+    safety_number_verified: "Zweryfikowany",
+    safety_number_status_changed: "Zmieniony",
+    safety_number_changed: "Numer bezpieczeństwa się zmienił",
+    safety_number_description: "Aby mieć pewność, że tylko {{name}} może czytać Twoją zaszyfrowaną pocztę, porównaj te cyfry z cyframi na urządzeniu {{name}}, osobiście lub podczas rozmowy.",
+    safety_number_changed_description: "Klucz konta {{name}} się zmienił. Twoja poczta nadal jest zaszyfrowana. Aby mieć pewność, że nikt inny nie ma kluczy {{name}}, ponownie porównaj numery bezpieczeństwa.",
+    safety_number_unavailable: "Numer bezpieczeństwa jest teraz niedostępny. Spróbuj ponownie później.",
+    safety_number_copy: "Kopiuj numer",
+    safety_number_mark_verified: "Oznacz jako zweryfikowany",
+    safety_number_clear: "Usuń weryfikację",
+    safety_number_save_failed: "Weryfikacja nie została zapisana. Spróbuj ponownie.",
     couldnt_load: "Nie udało się wczytać.",
     try_again_action: "Spróbuj ponownie",
     merge_primary_label: "Główny",
@@ -2562,6 +2576,10 @@ export const pl = {
     gmail_wizard_step_4_title: "Wpisz adres e-mail",
     gmail_wizard_title: "Połącz swoją skrzynkę",
     remove_account_tooltip: "Usuń konto",
+    show_reply_buttons: "Pokaż przyciski odpowiedzi",
+    show_reply_buttons_description: "Pokazuje przyciski Odpowiedz i Przekaż pod każdą wiadomością. Nadal możesz odpowiadać z menu wiadomości lub za pomocą skrótów klawiszowych.",
+    show_inbox_footer: "Pokaż stopkę listy wiadomości",
+    show_inbox_footer_description: "Pokazuje użycie miejsca, linki prawne i ostatnią aktywność urządzeń pod listą wiadomości.",
     show_side_panel: "Pokaż panel boczny",
     sync_now_tooltip: "Synchronizuj teraz",
     purge_locked_folder_on_delete: "Usuwanie zawartości chronionych folderów",
@@ -6617,6 +6635,12 @@ export const pl = {
       "Pominięto {{count}} wiadomość bez nadawcy lub treści",
     import_invalid_skipped_few:
       "Pominięto {{count}} wiadomości bez nadawcy lub treści",
+    import_too_large_skipped:
+      "Pominięto {{count}} wiadomości większych niż limit {{limit}} MB",
+    import_too_large_skipped_one:
+      "Pominięto {{count}} wiadomość większą niż limit {{limit}} MB",
+    import_too_large_skipped_few:
+      "Pominięto {{count}} wiadomości większe niż limit {{limit}} MB",
     import_folder_hint:
       "Nie możesz znaleźć niektórych e-maili? Sprawdź foldery Spam i Wysłane - zaimportowane e-maile mogą być tam posortowane.",
     n_failed_count: "{{count}} niepowodzeń",
@@ -9901,8 +9925,14 @@ export const pl = {
       "Tożsamość szyfrowania tego nadawcy zmieniła się od czasu ostatniej wymiany wiadomości. Jeśli tego nie oczekujesz, potwierdź to z tą osobą w inny sposób.",
     sender_identity_downgraded:
       "Wiadomości tego nadawcy nie mają już ochrony postkwantowej. Jeśli tego nie oczekujesz, potwierdź to z tą osobą w inny sposób.",
+    recipient_identity_downgraded:
+      "Wiadomości do {{email}} nie mają już ochrony postkwantowej. Jeśli tego nie oczekujesz, potwierdź to z tą osobą w inny sposób.",
     sender_identity_unreadable:
       "Zapisanego klucza szyfrowania tego nadawcy nie można odczytać na tym urządzeniu, więc tej wiadomości nie można zweryfikować. Aby ponownie weryfikować wiadomości od tej osoby, potwierdź z nią klucz w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
+    sender_identity_unverified:
+      "Nie można zweryfikować, że ta wiadomość pochodzi od tego nadawcy. Jeśli się jej nie spodziewałeś, potwierdź ją z tą osobą w inny sposób.",
+    sender_identity_mismatch:
+      "Ta wiadomość została zaszyfrowana kluczem, który nie pasuje do klucza opublikowanego przez tego nadawcę. Nie ufaj jej, dopóki nie potwierdzisz klucza z tą osobą w inny sposób.",
     recipient_identity_changed:
       "Klucz szyfrowania dla {{email}} zmienił się. Jeśli tego nie oczekujesz, potwierdź zmianę z tą osobą w inny sposób, zanim wyślesz poufne informacje.",
     message_password_requirements:
@@ -11139,6 +11169,8 @@ export const pl = {
     address_n: "Adres {{n}}",
     address_must_begin_end_alphanumeric:
       "Adres e-mail musi zaczynać się i kończyć literą lub cyfrą.",
+    addresses_step_check_failed:
+      "Weryfikacja bezpieczeństwa nie została ukończona. Spróbuj ponownie lub pomiń ten krok.",
     custom_domain_step_title: "Spersonalizuj swój adres własną domeną",
     custom_domain_step_desc:
       "Wysyłaj i odbieraj pocztę z adresu w domenie, która należy do Ciebie.",
@@ -11981,7 +12013,7 @@ export const pl = {
     no_data_in_csv:
       "Ten plik CSV nie zawiera żadnych wierszy. Użyj innego pliku.",
     email_skipped_size:
-      "Wiadomość {{number}} została pominięta, ponieważ przekracza limit 50 MB. Import pozostałych jest kontynuowany.",
+      "Wiadomość {{number}} została pominięta, ponieważ przekracza limit {{limit}} MB. Import pozostałych jest kontynuowany.",
     failed_parse_email:
       "Wiadomość {{number}} nie mogła zostać odczytana: {{error}}. Import pozostałych jest kontynuowany.",
     failed_parse_pst:
@@ -13341,6 +13373,8 @@ export const pl = {
     force_dark_mode_emails: "ciemne e-maile, odwróć kolory e-maila, tryb ciemny w e-mailach",
     sidebar_width: "rozmiar paska bocznego, szerokość panelu, szerokość paska bocznego",
     minimize_sidebar: "zwiń pasek boczny, ukryj pasek boczny, minimalizuj pasek",
+    show_reply_buttons: "przycisk odpowiedz, przycisk przekaż, ukryj odpowiedz, mniej bałaganu",
+    show_inbox_footer: "stopka, pasek miejsca, ukryj stopkę, dolny pasek",
     show_side_panel: "pasek kontaktów, panel boczny, wyłącz panel boczny",
     sidebar_layout: "zmień kolejność paska bocznego, ukryj foldery, ukryj etykiety, ukryj aliasy, ukryj elementy paska, kolejność paska bocznego, lewy panel",
     default_reply: "odpowiedz wszystkim, odpowiedz nadawcy, domyślna odpowiedź",

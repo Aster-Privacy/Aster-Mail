@@ -70,7 +70,7 @@ function ProtocolCard({
   return (
     <button
       aria-checked={is_active}
-      className={`flex items-start gap-3 rounded-[var(--aster-radius-field,10px)] px-3.5 py-3 text-start transition-[background-color,box-shadow] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/50 ${
+      className={`flex items-start gap-3 rounded-[var(--aster-radius-field)] px-3.5 py-3 text-start transition-[background-color,box-shadow] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/50 ${
         is_active
           ? "bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] shadow-[inset_0_0_0_1.5px_var(--accent-color)]"
           : "bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)]"

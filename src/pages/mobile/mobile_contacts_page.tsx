@@ -119,7 +119,7 @@ function MobileContactsPage({
               </div>
               <div className="mt-5 flex gap-3">
                 <button
-                  className="flex-1 rounded-[14px] py-2.5 text-[15px] font-medium text-[var(--text-primary)] bg-[var(--bg-tertiary)] active:opacity-80"
+                  className="flex-1 rounded-xl py-2.5 text-[15px] font-medium text-[var(--text-primary)] bg-[var(--bg-tertiary)] active:opacity-80"
                   disabled={s.is_mass_deleting}
                   type="button"
                   onClick={s.cancel_delete_confirm}
@@ -127,7 +127,7 @@ function MobileContactsPage({
                   {s.t("common.cancel")}
                 </button>
                 <button
-                  className="flex-1 rounded-[14px] py-2.5 text-[15px] font-semibold text-white active:brightness-90"
+                  className="flex-1 rounded-xl py-2.5 text-[15px] font-semibold text-white active:brightness-90"
                   disabled={s.is_mass_deleting}
                   style={{
                     background:
@@ -215,14 +215,14 @@ function MobileContactsPage({
               </div>
               <div className="mt-5 flex gap-3">
                 <button
-                  className="flex-1 rounded-[14px] py-2.5 text-[15px] font-medium text-[var(--text-primary)] bg-[var(--bg-tertiary)] active:opacity-80"
+                  className="flex-1 rounded-xl py-2.5 text-[15px] font-medium text-[var(--text-primary)] bg-[var(--bg-tertiary)] active:opacity-80"
                   type="button"
                   onClick={() => s.set_show_sync_confirm(false)}
                 >
                   {s.t("common.cancel")}
                 </button>
                 <button
-                  className="flex-1 rounded-[14px] py-2.5 text-[15px] font-semibold text-white active:brightness-90"
+                  className="flex-1 rounded-xl py-2.5 text-[15px] font-semibold text-white active:brightness-90"
                   style={{
                     background:
                       "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
