@@ -51,6 +51,10 @@ import {
   sent_copy_encryption_scope,
   type SentEncryptionScope,
 } from "@/services/crypto/sent_encryption_evidence";
+import {
+  pgp_body_end_to_end,
+  type MailOrigin,
+} from "@/services/crypto/internal_sender_authentication";
 
 export interface ProcessedEnvelope {
   body_text: string;
@@ -107,6 +111,7 @@ export async function process_envelope_body(
   message_id?: string,
   dkim_result?: string,
   created_at?: string,
+  origin?: MailOrigin,
 ): Promise<ProcessedEnvelope> {
   try {
     return await resolve_envelope_body(
@@ -115,6 +120,7 @@ export async function process_envelope_body(
       message_id,
       dkim_result,
       created_at,
+      origin,
     );
   } catch (caught) {
     ignore_error(
@@ -132,6 +138,7 @@ async function resolve_envelope_body(
   message_id?: string,
   dkim_result?: string,
   created_at?: string,
+  origin?: MailOrigin,
 ): Promise<ProcessedEnvelope> {
   let resolved_html = envelope.body_html || envelope.html_body || undefined;
 
@@ -203,7 +210,7 @@ async function resolve_envelope_body(
 
   const verification = sent_scope_fields(
     envelope,
-    ratchet_end_to_end || pgp.decrypted,
+    ratchet_end_to_end || pgp_body_end_to_end(pgp, origin),
     ratchet_verified || pgp.verified === true,
   );
 

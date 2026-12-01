@@ -125,4 +125,19 @@ describe("displayed_sender_verification", () => {
       }),
     ).toBeUndefined();
   });
+
+  it.each([undefined, "unknown", "unsigned"] as const)(
+    "reports unsigned Aster mail without a verified body when the status is %s",
+    (status) => {
+      expect(
+        displayed_sender_verification({
+          is_received: true,
+          is_external: false,
+          e2e_verified: false,
+          sender_verification: status,
+        }),
+      ).toBe("unsigned");
+    },
+  );
 });
+
