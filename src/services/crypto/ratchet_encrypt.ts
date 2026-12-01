@@ -47,7 +47,7 @@ import {
 import {
   resolve_recipient_bundle,
   resolve_recipient_identity,
-  type DirectoryTrust,
+  type DirectoryVerdict,
   type ResolvedDirectoryEntry,
 } from "./address_identity_directory";
 import {
@@ -57,8 +57,6 @@ import {
   read_peer_downgrade_floor,
   is_recipient_bundle_accepted,
   is_recipient_flagged_untrusted,
-  is_identity_confirmed_by_user,
-  lookup_identity_pin_record,
   trust_recipient_keys,
   type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
@@ -150,31 +148,23 @@ type BundleVerification = Awaited<
   self_bound?: boolean;
 };
 
-async function address_entry_owner_pin(
-  pin_id: string,
-  bundle: PrekeyBundle,
-  trust: DirectoryTrust,
-): Promise<OwnerKeyPinStatus> {
+function address_entry_owner_pin({
+  trust,
+  owner_pin,
+}: DirectoryVerdict): OwnerKeyPinStatus {
   if (trust === "replaced") return "changed";
-  if (trust === "endorsed") return "ok";
 
-  const pin = await lookup_identity_pin_record(pin_id).catch(() => null);
-
-  if (pin && pin !== "unreadable" && pin.verified === true) return "ok";
-
-  return (await is_identity_confirmed_by_user(pin_id, bundle.kem_identity_key))
-    ? "ok"
-    : "first";
+  return owner_pin ?? (trust === "endorsed" ? "ok" : "first");
 }
 
 async function verify_address_entry_bundle(
   bundle: PrekeyBundle,
   pin_id: string,
-  trust: DirectoryTrust,
+  directory: DirectoryVerdict,
 ): Promise<BundleVerification> {
   const flagged_untrusted = await is_recipient_flagged_untrusted(pin_id);
 
-  if (trust === "invalid") {
+  if (directory.trust === "invalid") {
     return {
       verdict: "tampered",
       format: "v2",
@@ -186,12 +176,12 @@ async function verify_address_entry_bundle(
     };
   }
 
-  const owner_pin = await address_entry_owner_pin(pin_id, bundle, trust);
+  const owner_pin = address_entry_owner_pin(directory);
 
   return {
     verdict: "verified",
     format: "v2",
-    strict: trust !== "entry" || owner_pin === "ok",
+    strict: directory.trust !== "entry" || directory.owner_pin !== undefined,
     owner_pin,
     flagged_untrusted,
     accepted_by_user: false,
@@ -204,15 +194,17 @@ async function verify_recipient_bundle(
   bundle: PrekeyBundle,
   recipient_username: string,
   recipient_email: string,
-  trust: DirectoryTrust = "account",
+  directory: DirectoryVerdict = { trust: "account" },
 ): Promise<BundleVerification> {
+  const { trust } = directory;
+
   if (trust !== "account" && trust !== "downgraded") {
     strip_account_binding(bundle);
 
     return verify_address_entry_bundle(
       bundle,
       (recipient_email ?? recipient_username).toLowerCase(),
-      trust,
+      directory,
     );
   }
 
@@ -277,7 +269,7 @@ export async function is_identity_bound_by_current_bundle(
       bundle,
       username,
       peer,
-      resolved.trust,
+      resolved,
     );
 
     return (
@@ -372,14 +364,14 @@ async function is_pq_identity_signed_by_owner(
   published: PrekeyBundle,
   recipient_username: string,
   recipient_email: string,
-  trust: DirectoryTrust = "account",
+  directory?: DirectoryVerdict,
 ): Promise<boolean> {
   try {
     const verification = await verify_recipient_bundle(
       published,
       recipient_username,
       recipient_email,
-      trust,
+      directory,
     );
 
     return (
@@ -661,7 +653,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
               advertised,
               recipient_username,
               recipient_email,
-              identity?.trust ?? resolved_bundle?.trust,
+              identity ?? resolved_bundle ?? undefined,
             );
           }
 
@@ -672,7 +664,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
                 advertised,
                 recipient_username,
                 recipient_email,
-                identity?.trust ?? resolved_bundle?.trust,
+                identity ?? resolved_bundle ?? undefined,
               ));
           }
         }
@@ -738,7 +730,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
           bundle,
           recipient_username,
           recipient_email,
-          resolved_bundle.trust,
+          resolved_bundle,
         ),
         vault,
       );
@@ -793,6 +785,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
         signs_pq,
         bundle_verification.signed_at ?? null,
         resolved_bundle.trust === "endorsed",
+        bundle,
       );
 
       if (identity_pin_status === "drift") {
@@ -1017,7 +1010,7 @@ async function session_post_quantum_status(
     identity,
     recipient_username,
     recipient_email,
-    resolved.trust,
+    resolved,
   ))
     ? "signed"
     : "unsigned";
@@ -1063,7 +1056,7 @@ export async function recipient_post_quantum_status(
       bundle,
       recipient_username,
       recipient_email,
-      resolved.trust,
+      resolved,
     ),
     get_vault_from_memory(),
   );

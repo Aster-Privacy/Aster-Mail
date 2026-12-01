@@ -351,7 +351,7 @@ function length_prefixed(parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
-function entry_digest(
+export function entry_digest(
   label: string,
   form: string,
   keys: {

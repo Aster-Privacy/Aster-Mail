@@ -104,6 +104,11 @@ export interface RecipientBundleBinding {
   pq_kem_public_key?: string | null;
 }
 
+type BundleKeys = Pick<
+  RecipientBundleBinding,
+  "signed_prekey" | "pq_kem_public_key"
+>;
+
 export type IdentityPinStatus =
   | "first"
   | "ok"
@@ -124,6 +129,7 @@ interface StoredIdentityPin {
   missing_accepted_at?: number;
   address_rooted?: boolean;
   signed_at?: number;
+  keys_digest?: string;
 }
 
 export interface IdentityPinRecord {
@@ -463,6 +469,11 @@ function merge_identity_pins(
       Boolean(left.address_rooted) || Boolean(right.address_rooted),
     ),
     ...signed_at_field(left.signed_at, right.signed_at ?? null),
+    ...keys_digest_field(
+      left,
+      right.keys_digest ?? null,
+      right.signed_at ?? null,
+    ),
     ...(left.missing_accepted_at && right.missing_accepted_at
       ? {
           missing_accepted_at: Math.max(
@@ -541,6 +552,32 @@ function signed_at_field(
   return latest > 0 ? { signed_at: latest } : {};
 }
 
+function keys_digest_field(
+  previous: { keys_digest?: string; signed_at?: number } | null,
+  keys_digest: string | null,
+  signed_at: number | null,
+): { keys_digest?: string } {
+  const latest =
+    keys_digest !== null && (signed_at ?? 0) >= (previous?.signed_at ?? 0)
+      ? keys_digest
+      : (previous?.keys_digest ?? keys_digest);
+
+  return latest ? { keys_digest: latest } : {};
+}
+
+function is_rolled_back_bundle(
+  existing: StoredIdentityPin,
+  keys_digest: string | null,
+  signed_at: number | null,
+): boolean {
+  return (
+    keys_digest !== null &&
+    existing.keys_digest !== undefined &&
+    existing.keys_digest !== keys_digest &&
+    is_signed_before_pin(existing.signed_at, signed_at)
+  );
+}
+
 function is_signed_before_pin(
   previous: number | undefined,
   signed_at: number | null,
@@ -563,6 +600,7 @@ async function pin_identity_in_lock(
   signs_pq: boolean,
   signed_at: number | null,
   endorsed: boolean,
+  keys_digest: string | null,
 ): Promise<IdentityPinStatus> {
   let read = await load_identity_pin(slot);
 
@@ -576,6 +614,7 @@ async function pin_identity_in_lock(
       x3dh_seen: highest_x3dh_seen(null, advertised_x3dh),
       ...rooted_field(address_rooted),
       ...signed_at_field(undefined, signed_at),
+      ...keys_digest_field(null, keys_digest, signed_at),
     } satisfies StoredIdentityPin);
 
     if (created) return "first";
@@ -596,23 +635,6 @@ async function pin_identity_in_lock(
     if (!verified && !endorsed) return "drift";
     if (is_signed_before_pin(existing.signed_at, signed_at)) return "drift";
 
-    if (endorsed) {
-      await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
-        fingerprint,
-        verified,
-        pinned_at: Date.now(),
-        pq_seen,
-        ...signed_pq_field(pq_signed_seen),
-        x3dh_seen,
-        ...bound_at_field(existing.x3dh_bound_at),
-        ...(existing.rotated ? { rotated: true } : {}),
-        ...rooted_field(rooted),
-        ...signed_at_field(existing.signed_at, signed_at),
-      } satisfies StoredIdentityPin);
-
-      return "ok";
-    }
-
     await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
       verified,
@@ -621,9 +643,10 @@ async function pin_identity_in_lock(
       ...signed_pq_field(pq_signed_seen),
       x3dh_seen,
       ...bound_at_field(existing.x3dh_bound_at),
-      rotated: true,
+      ...(existing.rotated || !endorsed ? { rotated: true } : {}),
       ...rooted_field(rooted),
       ...signed_at_field(existing.signed_at, signed_at),
+      ...keys_digest_field(null, keys_digest, signed_at),
     } satisfies StoredIdentityPin);
     await write_contact_entry(IDENTITY_CHANGE_PREFIX, slot, {
       previous_fingerprint: existing.fingerprint,
@@ -636,8 +659,13 @@ async function pin_identity_in_lock(
     return "rotated";
   }
 
+  if (is_rolled_back_bundle(existing, keys_digest, signed_at)) return "drift";
+
+  const latest_keys = keys_digest_field(existing, keys_digest, signed_at);
+
   if (
     (verified && !existing.verified) ||
+    latest_keys.keys_digest !== existing.keys_digest ||
     pq_seen !== Boolean(existing.pq_seen) ||
     pq_signed_seen !== Boolean(existing.pq_signed_seen) ||
     x3dh_seen !== highest_x3dh_seen(existing.x3dh_seen, null) ||
@@ -653,6 +681,7 @@ async function pin_identity_in_lock(
       x3dh_seen,
       ...rooted_field(rooted),
       ...signed_at_field(existing.signed_at, signed_at),
+      ...latest_keys,
     } satisfies StoredIdentityPin);
   }
 
@@ -669,6 +698,7 @@ export async function check_and_pin_identity(
   signs_pq: boolean = false,
   signed_at: number | null = null,
   endorsed: boolean = false,
+  bundle_keys: BundleKeys | null = null,
 ): Promise<IdentityPinStatus> {
   try {
     if (!pin_id || !kem_identity_key) {
@@ -676,6 +706,13 @@ export async function check_and_pin_identity(
     }
 
     const fingerprint = await compute_hash(base64_to_array(kem_identity_key));
+    const keys_digest = bundle_keys
+      ? await compute_hash(
+          new TextEncoder().encode(
+            `${bundle_keys.signed_prekey}|${bundle_keys.pq_kem_public_key ?? ""}`,
+          ),
+        )
+      : null;
     const slot = await open_pins(pin_id);
 
     if (!slot) return "unknown";
@@ -692,6 +729,7 @@ export async function check_and_pin_identity(
         signs_pq,
         signed_at,
         endorsed,
+        keys_digest,
       ),
     );
   } catch {
@@ -702,16 +740,16 @@ export async function check_and_pin_identity(
 export async function adopt_endorsed_identity_in_lock(
   slot: ContactSlot,
   identity_key: string,
-): Promise<boolean> {
+): Promise<"ok" | "rotated" | null> {
   const read = await load_identity_pin(slot);
 
-  if (read.state === "absent") return true;
-  if (read.state !== "found" || read.conflict) return false;
+  if (read.state === "absent") return "ok";
+  if (read.state !== "found" || read.conflict) return null;
 
   const fingerprint = await compute_hash(base64_to_array(identity_key));
   const existing = read.value;
 
-  if (existing.rotated && existing.fingerprint !== fingerprint) return false;
+  if (existing.rotated && existing.fingerprint !== fingerprint) return null;
 
   await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
     fingerprint,
@@ -725,9 +763,16 @@ export async function adopt_endorsed_identity_in_lock(
     ...rooted_field(true),
     ...signed_at_field(existing.signed_at, null),
   } satisfies StoredIdentityPin);
-  await delete_contact_entry(IDENTITY_CHANGE_PREFIX, slot);
 
-  return true;
+  if (existing.fingerprint === fingerprint) return "ok";
+
+  await write_contact_entry(IDENTITY_CHANGE_PREFIX, slot, {
+    previous_fingerprint: existing.fingerprint,
+    fingerprint,
+    changed_at: Date.now(),
+  } satisfies IdentityChangeRecord);
+
+  return "rotated";
 }
 
 export async function flag_recipient_untrusted(pin_id: string): Promise<void> {

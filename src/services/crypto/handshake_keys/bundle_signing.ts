@@ -126,7 +126,7 @@ export function account_bound_signature_input(
   };
 }
 
-async function owner_signing_key(vault: EncryptedVault): Promise<string> {
+export async function owner_signing_key(vault: EncryptedVault): Promise<string> {
   return (await select_published_signing_key(vault)) ?? vault.identity_key;
 }
 

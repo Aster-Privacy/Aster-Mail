@@ -30,12 +30,16 @@ import {
   type AddressEntryKeys,
 } from "./address_identity_entry";
 import { ensure_address_lane_keys } from "./address_lane_keys";
+import {
+  sign_entry_owner,
+  verify_entry_owner,
+} from "./address_entry_owner_binding";
 import { normalize_identity_address } from "./address_sender_identity";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import { is_address_identity_mode_enabled } from "./crypto_enforcement_policy";
 import {
   lookup_identity_pin_record,
-  lookup_owner_key_pin,
+  type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
 import {
   fetch_prekey_bundle,
@@ -61,12 +65,18 @@ export type DirectoryTrust =
 
 export interface DirectoryEntry extends AddressEntryKeys {
   address_scoped?: boolean | null;
+  owner_signature?: string | null;
 }
 
-export interface ResolvedDirectoryEntry<T extends DirectoryEntry> {
+export interface DirectoryVerdict {
+  trust: DirectoryTrust;
+  owner_pin?: OwnerKeyPinStatus;
+}
+
+export interface ResolvedDirectoryEntry<T extends DirectoryEntry>
+  extends DirectoryVerdict {
   entry: T;
   scoped: boolean;
-  trust: DirectoryTrust;
 }
 
 export type AddressEntryState = "active" | "inactive" | "failed";
@@ -139,6 +149,7 @@ async function upload_address_entry(
       signed_prekey: entry.signed_prekey,
       signed_prekey_signature: entry.signed_prekey_signature,
       pq_kem_public_key: entry.pq_kem_public_key ?? null,
+      owner_signature: await sign_entry_owner(vault, entry),
     },
   );
 
@@ -406,9 +417,10 @@ async function is_address_rooted(pin_id: string): Promise<boolean> {
 
 async function classify_scoped_entry(
   pin_id: string,
+  username: string,
   entry: DirectoryEntry,
   session_identity: string | undefined,
-): Promise<DirectoryTrust | "unreadable"> {
+): Promise<DirectoryVerdict | "unreadable"> {
   const pin = await lookup_identity_pin_record(pin_id);
 
   if (pin === "unreadable") return "unreadable";
@@ -416,35 +428,45 @@ async function classify_scoped_entry(
   const verification = verify_address_entry(pin_id, entry);
 
   if (!verification.valid) {
-    return pin?.address_rooted ? "invalid" : "account";
+    return { trust: pin?.address_rooted ? "invalid" : "account" };
   }
+
+  const owner_pin = await verify_entry_owner(pin_id, username, entry);
+  const bound = owner_pin === "ok" || owner_pin === "first";
+  const verdict = (trust: DirectoryTrust): DirectoryVerdict =>
+    bound ? { trust, owner_pin } : { trust };
 
   if (pin === null) {
     if (session_identity) {
-      return session_identity === entry.kem_identity_key ? "entry" : "account";
+      return verdict(
+        session_identity === entry.kem_identity_key ? "entry" : "account",
+      );
     }
 
-    const owner_pin = await lookup_owner_key_pin(pin_id);
-
-    return owner_pin === null ? "entry" : "account";
+    return verdict(bound ? "entry" : "account");
   }
 
+  if (owner_pin === "changed") return { trust: "replaced" };
+
   if (pin.fingerprint === (await fingerprint_of(entry.kem_identity_key))) {
-    return "entry";
+    return verdict("entry");
   }
 
   if (is_address_identity_mode_enabled()) {
     for (const endorser of verification.endorsers) {
       if ((await fingerprint_of(endorser)) === pin.fingerprint) {
-        return "endorsed";
+        return verdict("endorsed");
       }
     }
   }
 
-  return pin.address_rooted ? "replaced" : "account";
+  if (bound) return verdict("entry");
+
+  return { trust: pin.address_rooted ? "replaced" : "account" };
 }
 
 async function resolve_directory_entry<T extends DirectoryEntry>(
+  username: string,
   email: string | undefined,
   fetch_entry: (address_scope: boolean) => Promise<T | null>,
   session_identity?: string,
@@ -469,15 +491,20 @@ async function resolve_directory_entry<T extends DirectoryEntry>(
     };
   }
 
-  let trust: DirectoryTrust | "unreadable";
+  let verdict: DirectoryVerdict | "unreadable";
 
   try {
-    trust = await classify_scoped_entry(pin_id, first, session_identity);
+    verdict = await classify_scoped_entry(
+      pin_id,
+      username,
+      first,
+      session_identity,
+    );
   } catch {
-    trust = "unreadable";
+    verdict = "unreadable";
   }
 
-  if (trust === "account" || trust === "unreadable") {
+  if (verdict === "unreadable" || verdict.trust === "account") {
     const account = await fetch_entry(false);
 
     if (!account || account.address_scoped === true) return null;
@@ -485,7 +512,7 @@ async function resolve_directory_entry<T extends DirectoryEntry>(
     return { entry: account, scoped: false, trust: "account" };
   }
 
-  return { entry: first, scoped: true, trust };
+  return { entry: first, scoped: true, ...verdict };
 }
 
 export function resolve_recipient_identity(
@@ -494,6 +521,7 @@ export function resolve_recipient_identity(
   session_identity?: string,
 ) {
   return resolve_directory_entry(
+    username,
     email,
     (address_scope) => fetch_ratchet_identity(username, email, address_scope),
     session_identity,
@@ -506,6 +534,7 @@ export function resolve_recipient_bundle(
   session_identity?: string,
 ): Promise<ResolvedDirectoryEntry<PrekeyBundle> | null> {
   return resolve_directory_entry(
+    username,
     email,
     (address_scope) => fetch_prekey_bundle(username, email, address_scope),
     session_identity,
