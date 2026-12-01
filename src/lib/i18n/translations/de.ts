@@ -6352,6 +6352,10 @@ export const de = {
       "{{count}} Nachrichten ohne Absender oder Inhalt übersprungen",
     import_invalid_skipped_one:
       "{{count}} Nachricht ohne Absender oder Inhalt übersprungen",
+    import_too_large_skipped:
+      "{{count}} E-Mails überschreiten das {{limit}}-MB-Limit und wurden nicht importiert",
+    import_too_large_skipped_one:
+      "{{count}} E-Mail überschreitet das {{limit}}-MB-Limit und wurde nicht importiert",
     import_folder_hint:
       "E-Mails nicht gefunden? Prüfen Sie die Spam- und Gesendet-Ordner - importierte E-Mails können dort einsortiert sein.",
     n_failed_count: "{{count}} fehlgeschlagen",
@@ -11038,6 +11042,8 @@ export const de = {
     address_n: "Adresse {{n}}",
     address_must_begin_end_alphanumeric:
       "Die E-Mail-Adresse muss mit einem Buchstaben oder einer Zahl beginnen und enden.",
+    addresses_step_check_failed:
+      "Die Sicherheitsprüfung wurde nicht abgeschlossen. Versuche es erneut oder überspringe diesen Schritt.",
     custom_domain_step_title:
       "Personalisieren Sie Ihre Adresse mit einer eigenen Domain",
     custom_domain_step_desc:
@@ -11822,7 +11828,7 @@ export const de = {
       "astermail.org und aster.cx können hier nicht verwendet werden. Verwenden Sie eine andere Domain, die Ihnen gehört.",
     domain_too_long: "Diese Domain ist zu lang. Verwenden Sie eine kürzere.",
     email_skipped_size:
-      "E-Mail {{number}} wurde übersprungen, da sie das 50-MB-Limit überschreitet. Ihr Import wird fortgesetzt.",
+      "E-Mail {{number}} wurde übersprungen, da sie das {{limit}}-MB-Limit überschreitet. Ihr Import wird fortgesetzt.",
     emails_skipped_invalid:
       "Wir haben {{count}} E-Mails übersprungen, die keinen Absender oder Inhalt hatten. Der Rest wurde importiert.",
     encryption_keys_not_loaded:

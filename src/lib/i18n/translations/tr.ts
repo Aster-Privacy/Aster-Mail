@@ -5732,7 +5732,7 @@ export const tr = {
       "Henüz ek takma ad yok. Gizliliğinizi korumak için bir tane oluşturun.",
     no_domains_yet: "Henüz özel alan adı yok",
     add_first_domain: "Başlamak için ilk özel alan adınızı ekleyin",
-    continue_setup: "Kuruluma Devam Et",
+    continue_setup: "Kuruluma devam et",
     verified_count: "{{count}}/5 doğrulandı",
     domain_receives_mail_send_pending:
       "Posta alıyor. Bu alan adından göndermek için kurulumu tamamlayın.",
@@ -6397,6 +6397,10 @@ export const tr = {
       "Göndereni veya içeriği olmayan {{count}} ileti atlandı",
     import_invalid_skipped_one:
       "Göndereni veya içeriği olmayan {{count}} ileti atlandı",
+    import_too_large_skipped:
+      "{{count}} e-posta {{limit}} MB sınırını aştığı için içe aktarılmadı",
+    import_too_large_skipped_one:
+      "{{count}} e-posta {{limit}} MB sınırını aştığı için içe aktarılmadı",
     import_folder_hint:
       "Bazı e-postaları bulamıyor musunuz? Spam ve Gönderilmiş klasörlerini kontrol edin - içe aktarılan e-postalar orada sıralanmış olabilir.",
     n_failed_count: "{{count}} başarısız",
@@ -8734,7 +8738,7 @@ export const tr = {
     two_factor_auth_disabled: "İki faktörlü doğrulama devre dışı bırakıldı",
     feature_tracker_protection: "İzleme koruması",
     domain_pending_hint:
-      "DNS kayıtlarınızı yapılandırmak ve alan adınızı doğrulamak için Kuruluma Devam Et'e tıklayın.",
+      "DNS kayıtlarınızı yapılandırmak ve alan adınızı doğrulamak için Kuruluma devam et'e tıklayın.",
     failed_to_load_allowlist: "İzin listeniz yüklenemedi. Tekrar deneyin.",
     failed_to_load_blocklist: "Engelleme listeniz yüklenemedi. Tekrar deneyin.",
     show_signature_separator: "İmza ayırıcı",
@@ -10814,6 +10818,8 @@ export const tr = {
     address_n: "Adres {{n}}",
     address_must_begin_end_alphanumeric:
       "E-posta adresi bir harf veya rakamla başlamalı ve bitmelidir.",
+    addresses_step_check_failed:
+      "Güvenlik denetimi tamamlanmadı. Tekrar deneyin veya bu adımı atlayın.",
     custom_domain_step_title: "Adresinizi özel bir alan adıyla kişiselleştirin",
     custom_domain_step_desc:
       "Size ait bir alan adındaki adresten e-posta gönderin ve alın.",
@@ -11652,7 +11658,7 @@ export const tr = {
     no_data_in_csv:
       "Bu CSV dosyasında hiç satır yok. Farklı bir dosya deneyin.",
     email_skipped_size:
-      "{{number}} numaralı e-posta 50 MB sınırını aştığı için atlandı. İçe aktarmanın geri kalanı devam ediyor.",
+      "{{number}} numaralı e-posta {{limit}} MB sınırını aştığı için atlandı. İçe aktarmanın geri kalanı devam ediyor.",
     failed_parse_email:
       "{{number}} numaralı e-posta okunamadı: {{error}}. İçe aktarmanın geri kalanı devam ediyor.",
     failed_parse_pst:

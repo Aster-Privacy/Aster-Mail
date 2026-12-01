@@ -5832,6 +5832,8 @@ export const zh_CN = {
     import_trash_skipped_one: "已跳过旧废纸篓中的 {{count}} 封邮件",
     import_drafts_chats_skipped: "已跳过 {{count}} 封草稿和聊天记录",
     import_invalid_skipped: "已跳过 {{count}} 封缺少发件人或内容的邮件",
+    import_too_large_skipped:
+      "{{count}} 封邮件超过 {{limit}} MB 的限制，未能导入",
     import_folder_hint:
       "找不到某些邮件？请检查垃圾邮件和已发送文件夹 - 导入的邮件可能已根据内容排序到那里。",
     n_failed_count: "失败 {{count}}",
@@ -9760,6 +9762,7 @@ export const zh_CN = {
       "为工作、订阅或购物添加额外地址。所有邮件都会进入同一个收件箱。",
     address_n: "地址 {{n}}",
     address_must_begin_end_alphanumeric: "邮箱地址必须以字母或数字开头和结尾。",
+    addresses_step_check_failed: "安全检查未完成。请重试，或跳过此步骤。",
     custom_domain_step_title: "使用自定义域名个性化您的地址",
     custom_domain_step_desc: "使用属于您自己的域名地址收发邮件。",
     custom_domain_own: "设置您已拥有的域名",
@@ -10510,7 +10513,7 @@ export const zh_CN = {
     no_emails_in_pst: "此 PST 文件中没有可读取的邮件。请换一个导出文件。",
     no_data_in_csv: "此 CSV 文件中没有任何数据行。请换一个文件。",
     email_skipped_size:
-      "第 {{number}} 封邮件已跳过，因为它超过了 50 MB 的限制。其余导入正在继续。",
+      "第 {{number}} 封邮件已跳过，因为它超过了 {{limit}} MB 的限制。其余导入正在继续。",
     failed_parse_email:
       "第 {{number}} 封邮件无法读取：{{error}}。其余导入正在继续。",
     failed_parse_pst:

@@ -73,6 +73,7 @@ import {
   sanitize_sidebar_section_order,
 } from "@/lib/sidebar_layout";
 import { locale_date_format, locale_time_format } from "@/utils/date_format";
+import { sanitize_kept_senders } from "@/utils/kept_unsubscribe_senders";
 import {
   is_week_start_preference,
   type WeekStartPreference,
@@ -298,6 +299,7 @@ export interface UserPreferences {
   translate_languages: string[];
   translate_never_languages: string[];
   muted_folder_tokens: string[];
+  kept_unsubscribe_senders: string[];
   muted_notification_categories: string[];
   inbox_page_size: number;
   iconic_sounds_enabled: boolean;
@@ -1040,6 +1042,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   translate_languages: [],
   translate_never_languages: [],
   muted_folder_tokens: [],
+  kept_unsubscribe_senders: [],
   muted_notification_categories: [],
   inbox_page_size: DEFAULT_INBOX_PAGE_SIZE,
   iconic_sounds_enabled: false,
@@ -1238,6 +1241,9 @@ export function build_merged_preferences(
   )
     ? merged.translate_never_languages.filter((c) => typeof c === "string")
     : [];
+  merged.kept_unsubscribe_senders = sanitize_kept_senders(
+    merged.kept_unsubscribe_senders,
+  );
   merged.muted_folder_tokens = Array.isArray(merged.muted_folder_tokens)
     ? merged.muted_folder_tokens.filter((c) => typeof c === "string")
     : [];

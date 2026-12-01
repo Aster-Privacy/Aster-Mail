@@ -861,6 +861,7 @@ export function AccountSection() {
                 aria-label={t("settings.display_name")}
                 className="w-[220px] text-[13px] font-medium"
                 maxLength={MAX_DISPLAY_NAME_LENGTH}
+                placeholder={t("common.add_display_name_placeholder")}
                 value={name}
                 onBlur={save_name}
                 onChange={(e) => set_name(e.target.value)}

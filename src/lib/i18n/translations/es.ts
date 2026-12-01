@@ -6496,6 +6496,10 @@ export const es = {
       "{{count}} mensajes sin remitente ni contenido omitidos",
     import_invalid_skipped_one:
       "{{count}} mensaje sin remitente ni contenido omitido",
+    import_too_large_skipped:
+      "{{count}} correos superan el límite de {{limit}} MB y no se importaron",
+    import_too_large_skipped_one:
+      "{{count}} correo supera el límite de {{limit}} MB y no se importó",
     import_folder_hint:
       "¿No encuentras algunos correos? Revisa las carpetas de Spam y Enviados - los correos importados pueden estar ordenados allí.",
     n_failed_count: "{{count}} fallidos",
@@ -10944,6 +10948,8 @@ export const es = {
     address_n: "Dirección {{n}}",
     address_must_begin_end_alphanumeric:
       "La dirección de correo debe empezar y terminar con una letra o un número.",
+    addresses_step_check_failed:
+      "La comprobación de seguridad no se completó. Inténtalo de nuevo u omite este paso.",
     custom_domain_step_title: "Personaliza tu dirección con un dominio propio",
     custom_domain_step_desc:
       "Envía y recibe correo desde una dirección en un dominio que te pertenece.",
@@ -11693,7 +11699,7 @@ export const es = {
       "No puedes usar astermail.org ni aster.cx aquí. Usa otro dominio que te pertenezca.",
     domain_too_long: "Este dominio es demasiado largo. Usa uno más corto.",
     email_skipped_size:
-      "El correo {{number}} fue omitido porque supera el límite de 50 MB. El resto de la importación continúa.",
+      "El correo {{number}} fue omitido porque supera el límite de {{limit}} MB. El resto de la importación continúa.",
     emails_skipped_invalid: "{{count}} correo(s) omitido(s) - inválido(s)",
     encryption_keys_not_loaded:
       "Tus claves privadas están bloqueadas en este dispositivo. Introduce tu contraseña para desbloquearlas. Tus claves en el servidor no han cambiado.",

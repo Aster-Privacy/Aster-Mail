@@ -7158,6 +7158,8 @@ export interface SettingsTranslations {
   import_drafts_chats_skipped_one?: string;
   import_invalid_skipped: string;
   import_invalid_skipped_one?: string;
+  import_too_large_skipped: string;
+  import_too_large_skipped_one?: string;
   import_folder_hint: string;
   n_failed_count: string;
   import_folders_skipped: string;
@@ -10086,6 +10088,7 @@ export interface AuthTranslations {
   addresses_step_desc: string;
   address_n: string;
   address_must_begin_end_alphanumeric: string;
+  addresses_step_check_failed: string;
   custom_domain_step_title: string;
   custom_domain_step_desc: string;
   custom_domain_own: string;

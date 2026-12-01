@@ -479,7 +479,7 @@ export function CreateAliasModal({
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Select
                     value={alias_format}
                     onValueChange={(v) =>
@@ -517,7 +517,7 @@ export function CreateAliasModal({
                     autoFocus
                     autoCapitalize="none"
                     autoCorrect="off"
-                    className="w-auto flex-1 min-w-0"
+                    className="order-first w-full min-w-0 sm:order-none sm:w-auto sm:flex-1"
                     id="alias-address"
                     placeholder={t("settings.alias_local_part_placeholder")}
                     spellCheck={false}
@@ -546,7 +546,7 @@ export function CreateAliasModal({
                     }}
                   />
                   <Select value={domain} onValueChange={handle_domain_change}>
-                    <SelectTrigger className="h-10 w-auto shrink-0 text-sm px-3">
+                    <SelectTrigger className="h-10 w-auto min-w-0 max-w-full flex-1 text-sm px-3 sm:flex-none sm:shrink-0">
                       <span className="text-txt-muted me-0.5">@</span>
                       <span className="truncate">{domain}</span>
                     </SelectTrigger>

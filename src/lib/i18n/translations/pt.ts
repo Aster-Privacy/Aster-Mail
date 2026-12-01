@@ -6540,6 +6540,10 @@ export const pt = {
       "{{count}} mensagens sem remetente ou conteúdo ignoradas",
     import_invalid_skipped_one:
       "{{count}} mensagem sem remetente ou conteúdo ignorada",
+    import_too_large_skipped:
+      "{{count}} e-mails excedem o limite de {{limit}} MB e não foram importados",
+    import_too_large_skipped_one:
+      "{{count}} e-mail excede o limite de {{limit}} MB e não foi importado",
     import_folder_hint:
       "Não encontra alguns e-mails? Verifique as pastas Spam e Enviados - os e-mails importados podem ser organizados nelas com base no conteúdo.",
     n_failed_count: "{{count}} com falha",
@@ -11028,6 +11032,8 @@ export const pt = {
     address_n: "Endereço {{n}}",
     address_must_begin_end_alphanumeric:
       "O endereço de e-mail deve começar e terminar com uma letra ou um número.",
+    addresses_step_check_failed:
+      "A verificação de segurança não foi concluída. Tente novamente ou ignore este passo.",
     custom_domain_step_title:
       "Personalize o seu endereço com um domínio próprio",
     custom_domain_step_desc:
@@ -11798,7 +11804,7 @@ export const pt = {
     domain_too_long:
       "Este domínio é demasiado longo. Utilize um mais curto.",
     email_skipped_size:
-      "O e-mail {{number}} foi ignorado porque excede o limite de 50 MB. O resto da importação continua.",
+      "O e-mail {{number}} foi ignorado porque excede o limite de {{limit}} MB. O resto da importação continua.",
     emails_skipped_invalid:
       "Ignorámos {{count}} e-mails que não tinham remetente ou corpo. Os restantes foram importados.",
     encryption_keys_not_loaded:
