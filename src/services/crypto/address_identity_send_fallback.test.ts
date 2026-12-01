@@ -41,6 +41,19 @@ const h = vi.hoisted(() => ({
   upload_status: 200,
   lookup_status: 200,
   gets: [] as string[],
+  classification_down: false,
+}));
+
+vi.mock("@/services/recipient_classification", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/recipient_classification")
+  >()),
+  get_cached_recipient_classification: () => null,
+  classify_recipients: async (emails: readonly string[]) => {
+    if (h.classification_down) throw new Error("lookup unavailable");
+
+    return new Map(emails.map((email) => [email, "internal"] as const));
+  },
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -147,7 +160,10 @@ import {
 } from "@/services/crypto/address_identity_entry";
 import { derive_address_sender_identity } from "@/services/crypto/address_sender_identity";
 import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
-import { KeyPinUnavailableError } from "@/services/crypto/ratchet_types";
+import {
+  KeyPinUnavailableError,
+  RecipientPinUnreadableError,
+} from "@/services/crypto/ratchet_types";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 
 const SHOP_EMAIL = "shop@astermail.org";
@@ -398,6 +414,28 @@ describe("sending to a peer with no directory entry", () => {
     );
 
     await expect(send()).rejects.toBeInstanceOf(KeyPinUnavailableError);
+  });
+
+  it("asks for a retry when the peer's domain cannot be checked", async () => {
+    h.classification_down = true;
+
+    const identity = derive_address_sender_identity(
+      vault.ratchet_identity_key,
+      SHOP_EMAIL,
+    )!;
+    const failure = await encrypt_for_ratchet_recipient(
+      SHOP_EMAIL,
+      "peer@custom.example",
+      "peer",
+      "hello",
+      vault,
+      identity,
+    ).catch((err: unknown) => err);
+
+    h.classification_down = false;
+
+    expect(failure).toBeInstanceOf(KeyPinUnavailableError);
+    expect(failure).not.toBeInstanceOf(RecipientPinUnreadableError);
   });
 
   it("refuses for an address-rooted peer", async () => {

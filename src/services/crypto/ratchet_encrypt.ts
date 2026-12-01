@@ -57,7 +57,7 @@ import {
   read_peer_downgrade_floor,
   is_recipient_bundle_accepted,
   is_recipient_flagged_untrusted,
-  lookup_identity_pin_record,
+  identity_pin_presence,
   trust_recipient_keys,
   type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
@@ -338,10 +338,20 @@ async function settle_own_bundle(
 async function refuse_missing_entry_for_pinned_peer(
   pin_id: string,
 ): Promise<void> {
-  const pin = await lookup_identity_pin_record(pin_id);
+  const presence = await identity_pin_presence(pin_id);
 
-  if (pin === "unreadable") throw new RecipientPinUnreadableError(pin_id);
-  if (pin !== null) throw new KeyPinUnavailableError(pin_id);
+  if (presence === "absent") return;
+  if (presence === "unreadable") throw new RecipientPinUnreadableError(pin_id);
+
+  throw new KeyPinUnavailableError(pin_id);
+}
+
+async function pin_read_failure(
+  pin_id: string,
+): Promise<KeyPinUnavailableError> {
+  return (await identity_pin_presence(pin_id)) === "unreadable"
+    ? new RecipientPinUnreadableError(pin_id)
+    : new KeyPinUnavailableError(pin_id);
 }
 
 function is_bundle_untrusted(verification: BundleVerification): boolean {
@@ -767,7 +777,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       const floor = await read_peer_downgrade_floor(bundle_peer);
 
       if (floor === "unreadable") {
-        throw new RecipientPinUnreadableError(bundle_peer);
+        throw await pin_read_failure(bundle_peer);
       }
 
       const pq_downgraded =
@@ -824,7 +834,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       const pinned_floor = await read_peer_downgrade_floor(bundle_peer);
 
       if (pinned_floor === "unreadable") {
-        throw new RecipientPinUnreadableError(bundle_peer);
+        throw await pin_read_failure(bundle_peer);
       }
 
       const remembered_version = pinned_floor.x3dh_version;
@@ -1109,7 +1119,7 @@ export async function recipient_post_quantum_status(
 
   const floor = await read_peer_downgrade_floor(peer);
 
-  if (floor === "unreadable") throw new RecipientPinUnreadableError(peer);
+  if (floor === "unreadable") throw await pin_read_failure(peer);
 
   return floor.pq_signed_seen ? "downgraded" : "unsupported";
 }

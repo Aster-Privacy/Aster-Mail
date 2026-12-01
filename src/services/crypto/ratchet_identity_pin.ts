@@ -219,6 +219,12 @@ function bound_at_field(
 
 export type IdentityPinLookup = IdentityPinRecord | "unreadable" | null;
 
+export type IdentityPinPresence =
+  | "absent"
+  | "present"
+  | "unreadable"
+  | "unavailable";
+
 export interface IdentityChangeRecord {
   previous_fingerprint: string;
   fingerprint: string;
@@ -1499,6 +1505,25 @@ export async function lookup_identity_pin_record(
       address_rooted: read.value.address_rooted === true,
       verified: read.value.verified === true && !read.conflict,
     };
+  } catch {
+    return "unreadable";
+  }
+}
+
+export async function identity_pin_presence(
+  pin_id: string,
+): Promise<IdentityPinPresence> {
+  const slot = pin_id ? await open_pins(pin_id).catch(() => null) : null;
+
+  if (!slot) return "unavailable";
+
+  try {
+    const read = await load_identity_pin(slot);
+
+    if (read.state === "found") return "present";
+    if (read.state === "absent") return "absent";
+
+    return read.state === "unreadable" ? "unreadable" : "unavailable";
   } catch {
     return "unreadable";
   }
