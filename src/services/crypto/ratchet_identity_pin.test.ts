@@ -334,6 +334,41 @@ describe("owner key pin", () => {
     expect(await check_owner_key_pin("alice", owner_b, KEY_A)).toBe("first");
   });
 
+  it("pins the owner key once an endorsed key change replaces a legacy identity pin", async () => {
+    await check_and_pin_identity("alice", KEY_A);
+
+    expect(await check_owner_key_pin("alice", owner_a, KEY_B)).toBe("unknown");
+    expect(await get_pinned_owner_key_fingerprint("alice")).toBeNull();
+
+    expect(
+      await check_and_pin_identity(
+        "alice",
+        KEY_B,
+        false,
+        false,
+        true,
+        null,
+        false,
+        null,
+        true,
+      ),
+    ).toBe("rotated");
+
+    expect(await check_owner_key_pin("alice", owner_a, KEY_B)).toBe("first");
+    expect(await check_owner_key_pin("alice", owner_b, KEY_B)).toBe("changed");
+  });
+
+  it("pins the owner key when the user accepts a legacy peer's new key", async () => {
+    await check_and_pin_identity("alice", KEY_A);
+
+    expect(await check_owner_key_pin("alice", owner_a, KEY_B)).toBe("unknown");
+
+    await trust_recipient_keys("alice", KEY_B, owner_a, null, false, true);
+
+    expect(await get_pinned_owner_key_fingerprint("alice")).not.toBeNull();
+    expect(await check_owner_key_pin("alice", owner_b, KEY_B)).toBe("changed");
+  });
+
   it("pins the owner key for a peer with no identity pin", async () => {
     expect(await check_owner_key_pin("alice", owner_a, KEY_B)).toBe("first");
     expect(await check_owner_key_pin("alice", owner_a, KEY_A)).toBe("ok");
