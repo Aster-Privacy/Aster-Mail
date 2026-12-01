@@ -5732,7 +5732,7 @@ export const tr = {
       "Henüz ek takma ad yok. Gizliliğinizi korumak için bir tane oluşturun.",
     no_domains_yet: "Henüz özel alan adı yok",
     add_first_domain: "Başlamak için ilk özel alan adınızı ekleyin",
-    continue_setup: "Kuruluma Devam Et",
+    continue_setup: "Kuruluma devam et",
     verified_count: "{{count}}/5 doğrulandı",
     domain_receives_mail_send_pending:
       "Posta alıyor. Bu alan adından göndermek için kurulumu tamamlayın.",
@@ -8738,7 +8738,7 @@ export const tr = {
     two_factor_auth_disabled: "İki faktörlü doğrulama devre dışı bırakıldı",
     feature_tracker_protection: "İzleme koruması",
     domain_pending_hint:
-      "DNS kayıtlarınızı yapılandırmak ve alan adınızı doğrulamak için Kuruluma Devam Et'e tıklayın.",
+      "DNS kayıtlarınızı yapılandırmak ve alan adınızı doğrulamak için Kuruluma devam et'e tıklayın.",
     failed_to_load_allowlist: "İzin listeniz yüklenemedi. Tekrar deneyin.",
     failed_to_load_blocklist: "Engelleme listeniz yüklenemedi. Tekrar deneyin.",
     show_signature_separator: "İmza ayırıcı",
