@@ -25,6 +25,10 @@ import {
   type PostQuantumCoverage,
 } from "./send_queue_encryption";
 import { recipient_not_on_aster_message } from "./send_queue_types";
+import {
+  issue_post_quantum_grant,
+  type PostQuantumGrant,
+} from "./crypto/post_quantum_grant";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 
@@ -35,7 +39,7 @@ export type PostQuantumPromptHandler = (
 
 export interface PostQuantumConsent {
   proceed: boolean;
-  allow_non_post_quantum: boolean;
+  post_quantum_grant?: PostQuantumGrant;
   blocked_by?: PostQuantumConsentBlock;
   message?: string;
 }
@@ -75,10 +79,7 @@ export async function request_post_quantum_send_confirmation(
   return prompt_handler(recipients, downgraded);
 }
 
-const BLOCKED: PostQuantumConsent = {
-  proceed: false,
-  allow_non_post_quantum: false,
-};
+const BLOCKED: PostQuantumConsent = { proceed: false };
 
 function coverage_block(
   coverage: PostQuantumCoverage,
@@ -125,6 +126,7 @@ export async function ensure_post_quantum_consent(
 ): Promise<PostQuantumConsent> {
   let missing: string[];
   let downgraded: string[];
+  let identities: Record<string, string>;
 
   try {
     const initial = await check_post_quantum_status(recipients, sender_email);
@@ -134,12 +136,13 @@ export async function ensure_post_quantum_consent(
 
     missing = coverage.missing;
     downgraded = coverage.downgraded;
+    identities = coverage.identities ?? {};
   } catch {
     return { ...BLOCKED, blocked_by: "errors.key_trust_check_failed" };
   }
 
   if (missing.length === 0) {
-    return { proceed: true, allow_non_post_quantum: false };
+    return { proceed: true };
   }
 
   const unregistered = await find_unregistered_aster_addresses(missing);
@@ -157,5 +160,10 @@ export async function ensure_post_quantum_consent(
     downgraded,
   );
 
-  return { proceed: allowed, allow_non_post_quantum: allowed };
+  if (!allowed) return BLOCKED;
+
+  return {
+    proceed: true,
+    post_quantum_grant: issue_post_quantum_grant(missing, identities),
+  };
 }

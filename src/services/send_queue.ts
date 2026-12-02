@@ -245,7 +245,7 @@ class SendQueue {
       in_reply_to: email.in_reply_to,
       force_pgp: email.force_pgp,
       pgp_recipients: email.pgp_recipients,
-      allow_non_post_quantum: email.allow_non_post_quantum,
+      post_quantum_grant: email.post_quantum_grant,
       scheduled_time,
       timeout_id,
       callbacks: {
@@ -602,7 +602,7 @@ async function prepare_email_with_plans(
     bundled_body_for_recipient,
     { to: email.to, cc: email.cc, bcc: email.bcc },
     sender_email,
-    email.allow_non_post_quantum === true,
+    email.post_quantum_grant,
   );
 
   const internal_copy_is_encrypted = is_encrypted || !!internal_encrypted_body;

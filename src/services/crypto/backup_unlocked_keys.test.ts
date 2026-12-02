@@ -24,6 +24,7 @@ import { describe, expect, it } from "vitest";
 import * as openpgp from "openpgp";
 
 import {
+  MAX_UNLOCKED_KEYS,
   build_backup_vault,
   read_unlocked_keys,
   relock_with_unlocked_keys,
@@ -63,6 +64,26 @@ async function fingerprint_of(armored: string): Promise<string> {
 }
 
 describe("build_backup_vault", () => {
+  it("covers every stored key and each legacy key, not only the first few", async () => {
+    const current = await make_key("current@example.com", "old-password");
+    const previous = await Promise.all(
+      Array.from({ length: 20 }, (_, index) =>
+        make_key(`previous-${index}@example.com`, "old-password"),
+      ),
+    );
+    const legacy = await make_key("legacy@example.com", "old-password");
+    const backup = await build_backup_vault(
+      {
+        ...vault_with(current, previous),
+        legacy_identity_keys: [legacy, "not-a-pgp-key"],
+      },
+      "old-password",
+    );
+
+    expect(read_unlocked_keys(backup).size).toBe(22);
+    expect(read_unlocked_keys(backup).has(legacy)).toBe(true);
+  }, 60000);
+
   it("adds an unlocked copy of every key the password opens", async () => {
     const current = await make_key("current@example.com", "old-password");
     const previous = await make_key("previous@example.com", "old-password");
@@ -167,12 +188,12 @@ describe("read_unlocked_keys", () => {
     const vault: BackupVault = {
       ...vault_with("identity"),
       unlocked_keys: Array.from(
-        { length: 40 },
+        { length: MAX_UNLOCKED_KEYS + 5 },
         (_, index): [string, string] => [`locked-${index}`, `open-${index}`],
       ),
     };
 
-    expect(read_unlocked_keys(vault).size).toBe(16);
+    expect(read_unlocked_keys(vault).size).toBe(MAX_UNLOCKED_KEYS);
   });
 });
 

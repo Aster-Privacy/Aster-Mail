@@ -21,6 +21,7 @@
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
 
 const h = vi.hoisted(() => ({
   primary: "me@astermail.org" as string | null,
@@ -84,6 +85,8 @@ vi.mock("@/services/api/keys", () => ({
 
 vi.mock("@/services/send_queue_recipients", () => ({
   assert_owner_key_trusted: vi.fn(async () => {}),
+  assert_pgp_fallback_allowed: vi.fn(async () => {}),
+  identity_pin_before_send: vi.fn(async () => "absent"),
   owner_key_pinned_before_send: vi.fn(async () => true),
   resolve_own_username_for_key_lookup: vi.fn(async () => "me"),
   resolve_username_for_key_lookup: vi.fn(async () => "peer"),
@@ -121,7 +124,7 @@ describe("classic encryption for another Aster address", () => {
       "body",
       ["peer@astermail.org"],
       "me@astermail.org",
-      true,
+      issue_post_quantum_grant(["peer@astermail.org"], {}),
     );
 
     expect(result.encrypted_body).toBe("ciphertext");
@@ -135,7 +138,7 @@ describe("classic encryption for another Aster address", () => {
       "body",
       ["peer@astermail.org"],
       "shop@astermail.org",
-      true,
+      issue_post_quantum_grant(["peer@astermail.org"], {}),
     );
 
     expect(h.encrypt_calls).toEqual([{ keys: ["PEER_KEY"], signed: false }]);
@@ -146,7 +149,7 @@ describe("classic encryption for another Aster address", () => {
       "body",
       ["peer@astermail.org"],
       "me@my-domain.example",
-      true,
+      issue_post_quantum_grant(["peer@astermail.org"], {}),
     );
 
     expect(h.encrypt_calls).toEqual([{ keys: ["PEER_KEY"], signed: false }]);
@@ -159,7 +162,7 @@ describe("classic encryption for another Aster address", () => {
       "body",
       ["peer@astermail.org"],
       "me@astermail.org",
-      true,
+      issue_post_quantum_grant(["peer@astermail.org"], {}),
     );
 
     expect(h.encrypt_calls).toEqual([
@@ -174,7 +177,7 @@ describe("classic encryption for another Aster address", () => {
       "body",
       ["peer@astermail.org"],
       "firstlast+news@astermail.org",
-      true,
+      issue_post_quantum_grant(["peer@astermail.org"], {}),
     );
 
     expect(h.encrypt_calls).toEqual([

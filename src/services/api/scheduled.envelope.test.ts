@@ -275,7 +275,7 @@ describe("scheduled envelope", () => {
         bcc: ["hidden@astermail.org"],
       },
       "me@astermail.org",
-      false,
+      undefined,
     );
   });
 

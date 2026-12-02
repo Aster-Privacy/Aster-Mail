@@ -871,6 +871,7 @@ export function use_email_viewer({
         item.id,
         item.dkim_result,
         item.created_at,
+        item,
       );
 
       if (is_pending_decrypt_body(body_text)) return;

@@ -45,6 +45,7 @@ declare global {
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const { ProfileNotesBox } = await import("./profile_notes_box");
+const { clear_profile_note_cache } = await import("./use_profile_note");
 
 let container: HTMLDivElement;
 let root: Root;
@@ -71,6 +72,7 @@ function type_note(value: string): void {
 
 describe("ProfileNotesBox", () => {
   beforeEach(() => {
+    clear_profile_note_cache();
     vi.useFakeTimers();
     hoisted.get_profile_note.mockResolvedValue({ data: null });
     hoisted.save_profile_note.mockResolvedValue({ data: { success: true } });

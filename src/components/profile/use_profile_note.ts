@@ -31,6 +31,16 @@ import {
 } from "@/services/api/profile_notes";
 import { use_auth } from "@/contexts/auth_context";
 
+const note_cache = new Map<string, string>();
+
+export function clear_profile_note_cache(): void {
+  note_cache.clear();
+}
+
+function note_cache_key(email: string): string {
+  return email.toLowerCase().trim();
+}
+
 interface UseProfileNoteOptions {
   focus_ref?: RefObject<HTMLTextAreaElement>;
 }
@@ -70,6 +80,8 @@ export function use_profile_note(
 
     if (trimmed === pending.original.trim()) return;
     if (note_exceeds_limit(trimmed)) return;
+
+    note_cache.set(note_cache_key(pending.email), trimmed);
 
     const request =
       trimmed === ""
@@ -131,6 +143,7 @@ export function use_profile_note(
           set_save_status("error");
         } else {
           set_original_note(trimmed);
+          note_cache.set(note_cache_key(target_email), trimmed);
           set_save_status("saved");
           clear_timeouts();
           saved_timeout_ref.current = setTimeout(() => {
@@ -195,6 +208,10 @@ export function use_profile_note(
   }, [note, original_note, save_note]);
 
   useEffect(() => {
+    if (!has_keys) note_cache.clear();
+  }, [has_keys]);
+
+  useEffect(() => {
     is_mounted_ref.current = true;
 
     return () => {
@@ -216,11 +233,20 @@ export function use_profile_note(
 
       clear_timeouts();
       save_version_ref.current++;
-      set_is_loading(true);
       set_load_failed(false);
-      set_note("");
-      set_original_note("");
       set_save_status("idle");
+
+      const cached = note_cache.get(note_cache_key(email));
+
+      if (cached !== undefined) {
+        set_note(cached);
+        set_original_note(cached);
+        set_is_loading(false);
+      } else {
+        set_is_loading(true);
+        set_note("");
+        set_original_note("");
+      }
 
       try {
         const response = await get_profile_note(email);
@@ -228,21 +254,33 @@ export function use_profile_note(
         if (cancelled) return;
 
         if (response.error) {
-          set_load_failed(true);
-          set_is_loading(false);
+          if (cached === undefined) {
+            set_load_failed(true);
+            set_is_loading(false);
+          }
 
           return;
         }
 
         const content = response.data?.content ?? "";
 
-        set_note(content);
-        set_original_note(content);
+        note_cache.set(note_cache_key(email), content);
+        if (cached === undefined || content !== cached) {
+          if (
+            cached === undefined ||
+            (!pending_save_ref.current && !debounce_timeout_ref.current)
+          ) {
+            set_note(content);
+            set_original_note(content);
+          }
+        }
       } catch (error) {
         if (import.meta.env.DEV) console.error(error);
         if (cancelled) return;
-        set_load_failed(true);
-        set_is_loading(false);
+        if (cached === undefined) {
+          set_load_failed(true);
+          set_is_loading(false);
+        }
 
         return;
       }

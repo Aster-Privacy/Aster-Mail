@@ -612,7 +612,7 @@ async function process_send_email(
     scheduled_time: Date.now(),
     timeout_id: 0,
     callbacks: { on_complete: () => {}, on_cancel: () => {} },
-    allow_non_post_quantum: false,
+    post_quantum_grant: undefined,
   });
 }
 
@@ -687,7 +687,7 @@ async function send_mixed_after_gates(
   let queue_error: string | null = null;
 
   const result = await queue_email_to_server(
-    { ...email, encryption_options, allow_non_post_quantum: false },
+    { ...email, encryption_options, post_quantum_grant: undefined },
     OFFLINE_MIXED_SEND_DELAY_SECONDS,
     {
       on_error: (message) => {

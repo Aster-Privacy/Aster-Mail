@@ -33,7 +33,6 @@ import {
   MASTER_KEY_VAULT_FORMAT,
 } from "@/services/crypto/memory_key_store";
 import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
-import { MAX_LEGACY_IDENTITY_KEYS } from "@/services/crypto/identity_key_materials";
 import { get_current_account } from "@/services/account_manager";
 import { ignore_error } from "@/lib/ignore_error";
 import { identity_addresses_for } from "@/utils/address_dots";
@@ -175,16 +174,114 @@ export async function add_addresses_to_identity_key(
     passphrase,
   });
 
+  return with_legacy_identity_key(vault, protected_key.armor());
+}
+
+const RENEWAL_MARGIN_MS = 7 * 24 * 60 * 60 * 1000;
+
+export async function identity_key_needs_renewal(
+  key: Key,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const expires_at = await key.getExpirationTime();
+
+  if (
+    expires_at instanceof Date &&
+    expires_at.getTime() - now.getTime() < RENEWAL_MARGIN_MS
+  ) {
+    return true;
+  }
+
+  try {
+    await key.getEncryptionKey(undefined, now);
+
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+export async function renew_identity_key_expiry(
+  vault: EncryptedVault,
+  passphrase: string,
+): Promise<EncryptedVault | null> {
+  const openpgp = await load_openpgp();
+
+  try {
+    const private_key = await openpgp.readPrivateKey({
+      armoredKey: vault.identity_key,
+    });
+
+    if (!(await identity_key_needs_renewal(private_key))) return null;
+
+    const user_ids = existing_user_ids(private_key);
+
+    if (user_ids.length === 0) return null;
+
+    const unlocked = private_key.isDecrypted()
+      ? private_key
+      : await openpgp.decryptKey({ privateKey: private_key, passphrase });
+
+    const renewed = await openpgp.reformatKey({
+      privateKey: unlocked,
+      userIDs: user_ids,
+      keyExpirationTime: 0,
+      format: "object",
+    });
+
+    if (
+      renewed.privateKey.getFingerprint() !== private_key.getFingerprint() ||
+      (await identity_key_needs_renewal(renewed.privateKey))
+    ) {
+      return null;
+    }
+
+    const protected_key = await openpgp.encryptKey({
+      privateKey: renewed.privateKey,
+      passphrase,
+    });
+
+    return with_legacy_identity_key(vault, protected_key.armor());
+  } catch (caught) {
+    ignore_error("services/pgp_uid_service:renew_identity_key_expiry", caught);
+
+    return null;
+  }
+}
+
+function with_legacy_identity_key(
+  vault: EncryptedVault,
+  identity_key: string,
+): EncryptedVault {
   return {
     ...vault,
-    identity_key: protected_key.armor(),
+    identity_key,
     legacy_identity_keys: [
       vault.identity_key,
       ...(vault.legacy_identity_keys ?? []).filter(
         (armored) => armored && armored !== vault.identity_key,
       ),
-    ].slice(0, MAX_LEGACY_IDENTITY_KEYS),
+    ],
   };
+}
+
+export async function republish_renewed_identity_key(): Promise<boolean> {
+  if ((await run_identity_republish(renew_identity_key_expiry, true)) === "failed") {
+    return false;
+  }
+
+  const identity_key = get_vault_from_memory()?.identity_key;
+
+  if (!identity_key) return false;
+
+  try {
+    const openpgp = await load_openpgp();
+    const key = await openpgp.readPrivateKey({ armoredKey: identity_key });
+
+    return !(await identity_key_needs_renewal(key));
+  } catch {
+    return false;
+  }
 }
 
 let uid_update_in_flight: {
@@ -297,7 +394,11 @@ async function shared_identity_republish(
 
   if (uid_update_in_flight?.key === key) return uid_update_in_flight.run;
 
-  const run = run_identity_republish(addresses, placement, always_republish);
+  const run = run_identity_republish(
+    (vault, passphrase) =>
+      add_addresses_to_identity_key(vault, passphrase, addresses, placement),
+    always_republish,
+  );
 
   uid_update_in_flight = { key, run };
 
@@ -309,8 +410,10 @@ async function shared_identity_republish(
 }
 
 async function run_identity_republish(
-  addresses: IdentityAddress[],
-  placement: "first" | "last",
+  transform: (
+    vault: EncryptedVault,
+    passphrase: string,
+  ) => Promise<EncryptedVault | null>,
   always_republish: boolean,
 ): Promise<IdentityAddressResult> {
   try {
@@ -337,12 +440,7 @@ async function run_identity_republish(
         return "failed";
       }
 
-      const next_vault = await add_addresses_to_identity_key(
-        current_vault,
-        passphrase,
-        addresses,
-        placement,
-      );
+      const next_vault = await transform(current_vault, passphrase);
 
       if (!next_vault && !always_republish) return "unchanged";
 

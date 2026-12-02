@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
+  LANE_KEY_PIN_PREFIX,
   LANE_SEEN_PREFIX,
   LANE_SENDER_PIN_PREFIX,
 } from "./storage_key_names";
@@ -72,19 +73,20 @@ function settled<T>(read: ContactRead<T>): T | null | "unreadable" {
   return "unreadable";
 }
 
-export async function lookup_lane_sender_pin(
-  sender_email: string,
+async function lookup_pin(
+  prefix: string,
+  email: string,
 ): Promise<LaneSenderPin> {
-  if (!sender_email) return "unreadable";
+  if (!email) return "unreadable";
 
   try {
-    const slot = await open_contact(sender_email.trim().toLowerCase());
+    const slot = await open_contact(email.trim().toLowerCase());
 
     if (!slot) return "unreadable";
 
     const read = settled(
       await read_contact_entry<unknown>(
-        LANE_SENDER_PIN_PREFIX,
+        prefix,
         slot,
         () => true,
         merge_pins,
@@ -99,18 +101,18 @@ export async function lookup_lane_sender_pin(
   }
 }
 
-export async function pin_lane_sender(sender_email: string): Promise<void> {
-  if (!sender_email) return;
+async function write_pin(prefix: string, email: string): Promise<void> {
+  if (!email) return;
 
   try {
-    const slot = await open_contact(sender_email.trim().toLowerCase());
+    const slot = await open_contact(email.trim().toLowerCase());
 
     if (!slot) return;
 
     await with_contact_lock(slot, async () => {
       const read = settled(
         await read_contact_entry<unknown>(
-          LANE_SENDER_PIN_PREFIX,
+          prefix,
           slot,
           () => true,
           merge_pins,
@@ -119,13 +121,33 @@ export async function pin_lane_sender(sender_email: string): Promise<void> {
 
       if (read === "unreadable" || normalize_pin(read)) return;
 
-      await write_contact_entry(LANE_SENDER_PIN_PREFIX, slot, {
+      await write_contact_entry(prefix, slot, {
         pinned_at: Date.now(),
       } satisfies StoredLaneSenderPin);
     });
   } catch {
     return;
   }
+}
+
+export function lookup_lane_sender_pin(
+  sender_email: string,
+): Promise<LaneSenderPin> {
+  return lookup_pin(LANE_SENDER_PIN_PREFIX, sender_email);
+}
+
+export function pin_lane_sender(sender_email: string): Promise<void> {
+  return write_pin(LANE_SENDER_PIN_PREFIX, sender_email);
+}
+
+export function lookup_lane_key_pin(
+  recipient_email: string,
+): Promise<LaneSenderPin> {
+  return lookup_pin(LANE_KEY_PIN_PREFIX, recipient_email);
+}
+
+export function pin_lane_key(recipient_email: string): Promise<void> {
+  return write_pin(LANE_KEY_PIN_PREFIX, recipient_email);
 }
 
 export async function claim_lane_nonce(

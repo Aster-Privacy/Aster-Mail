@@ -223,7 +223,7 @@ async function execute_send_with_plans(
     bundled_body_for_recipient,
     { to: email.to, cc: email.cc, bcc: email.bcc },
     sender_email,
-    email.allow_non_post_quantum === true,
+    email.post_quantum_grant,
   );
 
   const internal_copy_is_encrypted = is_encrypted || !!internal_encrypted_body;

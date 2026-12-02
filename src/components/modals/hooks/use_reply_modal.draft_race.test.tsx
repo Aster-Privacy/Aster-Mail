@@ -216,7 +216,7 @@ vi.mock("@/lib/forward_css_inliner", () => ({
 vi.mock("@/services/scheduled_send_gate", () => ({
   check_scheduled_send: vi.fn(async () => ({
     proceed: true,
-    allow_non_post_quantum: false,
+    post_quantum_grant: undefined,
   })),
 }));
 
@@ -1307,7 +1307,7 @@ describe("reply modal drafts around a send", () => {
       expect.objectContaining({ from: { name: "", email: sender.email } }),
       expect.objectContaining({
         sender_email: sender.email,
-        allow_non_post_quantum: false,
+        post_quantum_grant: undefined,
       }),
     );
   });
@@ -1341,7 +1341,7 @@ describe("reply modal drafts around a send", () => {
       expect.objectContaining({
         sender_alias_hash: "hash-1",
         sender_email: sender.email,
-        allow_non_post_quantum: false,
+        post_quantum_grant: undefined,
       }),
     );
   });

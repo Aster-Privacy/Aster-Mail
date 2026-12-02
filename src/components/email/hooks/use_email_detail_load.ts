@@ -1017,6 +1017,7 @@ export function use_email_detail_load() {
           response.data.id,
           response.data.dkim_result,
           response.data.created_at,
+          response.data,
         );
 
         start_attachment_prefetch();

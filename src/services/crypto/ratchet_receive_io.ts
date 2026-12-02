@@ -88,10 +88,17 @@ async function discard_used_pq_one_time_prekey(
       array_to_base64(base64_to_array(data.ephemeral_key)),
     );
   } catch (caught) {
+    warn_consumed_log_unsaved("post-quantum");
     ignore_error(
       "services/crypto/ratchet_decrypt:discard_used_pq_one_time_prekey",
       caught,
     );
+  }
+}
+
+function warn_consumed_log_unsaved(kind: "classical" | "post-quantum"): void {
+  if (import.meta.env.DEV) {
+    console.warn(`one-time prekey use could not be saved (${kind})`);
   }
 }
 
@@ -108,10 +115,14 @@ export async function discard_used_one_time_prekey(
   }
 
   try {
-    const { delete_ec_one_time_secret } = await import("./ec_prekey_store");
+    const { consume_ec_prekey } = await import("./ec_prekey_consumed");
 
-    await delete_ec_one_time_secret(data.opk_id);
+    await consume_ec_prekey(
+      data.opk_id,
+      array_to_base64(base64_to_array(data.ephemeral_key)),
+    );
   } catch (caught) {
+    warn_consumed_log_unsaved("classical");
     ignore_error(
       "services/crypto/ratchet_decrypt:discard_used_one_time_prekey",
       caught,

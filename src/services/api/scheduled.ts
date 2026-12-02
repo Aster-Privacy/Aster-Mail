@@ -60,6 +60,7 @@ import {
 } from "@/services/crypto/scheduled_untagged_snapshot";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { get_active_translations } from "@/lib/i18n/translations";
+import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 
 export interface ScheduledEnvelopeSender {
   name: string;
@@ -155,7 +156,7 @@ export interface ScheduledSendOptions {
   sender_alias_hash?: string;
   sender_email: string;
   sender_display_name?: string;
-  allow_non_post_quantum?: boolean;
+  post_quantum_grant?: PostQuantumGrant;
 }
 
 export class ScheduledEncryptionError extends Error {
@@ -325,7 +326,7 @@ async function build_sealed_delivery(
       bcc: content.bcc_recipients,
     },
     options.sender_email,
-    options.allow_non_post_quantum === true,
+    options.post_quantum_grant,
   );
   const internal_encrypted_body = sealed.is_encrypted
     ? sealed.encrypted_body
