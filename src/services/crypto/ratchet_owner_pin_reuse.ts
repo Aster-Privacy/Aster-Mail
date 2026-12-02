@@ -26,6 +26,22 @@ import {
 } from "./ratchet_identity_pin";
 import { RecipientKeyUntrustedError } from "./ratchet_types";
 
+export async function commit_verified_owner_pin(
+  pin_id: string,
+  owner_public_key: string | null | undefined,
+  identity_key: string,
+  recipient_email: string,
+): Promise<void> {
+  const status = owner_public_key
+    ? await check_owner_key_pin(pin_id, owner_public_key, identity_key)
+    : "unknown";
+
+  if (status !== "changed") return;
+
+  await flag_recipient_untrusted(pin_id);
+  throw new RecipientKeyUntrustedError(recipient_email);
+}
+
 export async function commit_owner_pin_on_reuse(
   directory: DirectoryVerdict | null,
   recipient_username: string,
@@ -34,17 +50,15 @@ export async function commit_owner_pin_on_reuse(
 ): Promise<void> {
   if (directory?.trust !== "account") return;
 
-  const pin_id = (recipient_email ?? recipient_username).toLowerCase();
   const { data } = await get_recipient_public_key(
     recipient_username,
     recipient_email,
   );
-  const status = data?.public_key
-    ? await check_owner_key_pin(pin_id, data.public_key, identity_key)
-    : "unknown";
 
-  if (status !== "changed") return;
-
-  await flag_recipient_untrusted(pin_id);
-  throw new RecipientKeyUntrustedError(recipient_email);
+  await commit_verified_owner_pin(
+    (recipient_email ?? recipient_username).toLowerCase(),
+    data?.public_key,
+    identity_key,
+    recipient_email,
+  );
 }

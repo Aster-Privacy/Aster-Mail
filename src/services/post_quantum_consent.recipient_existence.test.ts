@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
 
 const h = vi.hoisted(() => ({
   requests: [] as string[],
@@ -131,7 +132,7 @@ describe("post-quantum prompt only for real Aster accounts", () => {
 
     expect(prompt).not.toHaveBeenCalled();
     expect(consent.proceed).toBe(false);
-    expect(consent.allow_non_post_quantum).toBe(false);
+    expect(consent.post_quantum_grant).toBeUndefined();
     expect(consent.blocked_by).toBe("errors.recipient_not_on_aster");
     expect(consent.message).toBe(not_on_aster(UNKNOWN));
     expect(h.requests).toContain(
@@ -143,7 +144,10 @@ describe("post-quantum prompt only for real Aster accounts", () => {
     const consent = await ensure_post_quantum_consent([REAL], SENDER);
 
     expect(prompt).toHaveBeenCalledWith([REAL], []);
-    expect(consent).toEqual({ proceed: true, allow_non_post_quantum: true });
+    expect(consent).toEqual({
+      proceed: true,
+      post_quantum_grant: expect.objectContaining({ recipients: [REAL] }),
+    });
   });
 
   it("does not look up or prompt for a real account with post-quantum keys", async () => {
@@ -152,7 +156,7 @@ describe("post-quantum prompt only for real Aster accounts", () => {
     const consent = await ensure_post_quantum_consent([REAL], SENDER);
 
     expect(prompt).not.toHaveBeenCalled();
-    expect(consent).toEqual({ proceed: true, allow_non_post_quantum: false });
+    expect(consent).toEqual({ proceed: true, post_quantum_grant: undefined });
     expect(h.requests).toEqual([]);
   });
 
@@ -160,7 +164,7 @@ describe("post-quantum prompt only for real Aster accounts", () => {
     const consent = await ensure_post_quantum_consent([OUTSIDE], SENDER);
 
     expect(prompt).not.toHaveBeenCalled();
-    expect(consent).toEqual({ proceed: true, allow_non_post_quantum: false });
+    expect(consent).toEqual({ proceed: true, post_quantum_grant: undefined });
   });
 
   it("sends an outside address through the outside path", async () => {
@@ -208,7 +212,12 @@ describe("post-quantum prompt only for real Aster accounts", () => {
   });
 
   it("names the missing address when the classic fallback finds no account", async () => {
-    const error = await encrypt_for_recipients("body", [UNKNOWN], SENDER, true)
+    const error = await encrypt_for_recipients(
+      "body",
+      [UNKNOWN],
+      SENDER,
+      issue_post_quantum_grant([UNKNOWN], {}),
+    )
       .then(() => null)
       .catch((err: Error) => err);
 

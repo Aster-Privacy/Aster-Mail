@@ -97,6 +97,7 @@ vi.mock("./ratchet_prekey_bundle", () => ({
 }));
 
 import { recipient_post_quantum_status } from "./ratchet_encrypt";
+import { check_owner_key_pin } from "./ratchet_identity_pin";
 
 const pq_key = btoa(String.fromCharCode(...new Uint8Array(1184).fill(7)));
 
@@ -253,6 +254,18 @@ describe("recipient_post_quantum_status", () => {
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
     ).resolves.toBe("unsupported");
+  });
+
+  it("reads the owner key pin without writing it during a status check", async () => {
+    vi.mocked(check_owner_key_pin).mockClear();
+    h.owner_pin = "first";
+
+    await recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b");
+
+    expect(vi.mocked(check_owner_key_pin)).toHaveBeenCalled();
+    for (const call of vi.mocked(check_owner_key_pin).mock.calls) {
+      expect(call[3]).toBe(false);
+    }
   });
 
   it("reports untrusted when the owner key differs from the pinned one", async () => {

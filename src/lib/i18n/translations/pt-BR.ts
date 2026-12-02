@@ -11733,6 +11733,8 @@ export const pt_br = {
       "A senha da mensagem é fraca demais, então a mensagem não foi enviada. Use pelo menos 12 caracteres e inclua um número, um símbolo ou letras maiúsculas e minúsculas.",
     recipient_key_untrusted:
       "A chave de criptografia de um destinatário mudou, então a mensagem não foi enviada. Para enviá-la, confirme a mudança com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    sent_copy_keys_missing:
+      "Sua conta não tem chaves de criptografia publicadas, então a cópia desta mensagem em Enviados pode não abrir nos seus outros dispositivos.",
     recipient_lane_key_refused:
       "A chave de criptografia publicada de um destinatário não passou na verificação, então a mensagem não foi enviada. Enviar de novo não vai funcionar até que ele abra o Aster e publique novas chaves. Seu rascunho está salvo.",
     recipient_key_unreadable:

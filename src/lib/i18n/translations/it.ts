@@ -11737,6 +11737,8 @@ export const it = {
       "La password del messaggio è troppo debole, quindi il messaggio non è stato inviato. Usa almeno 12 caratteri e includi un numero, un simbolo oppure lettere maiuscole e minuscole.",
     recipient_key_untrusted:
       "La chiave di crittografia di un destinatario è cambiata, quindi il messaggio non è stato inviato. Per inviarlo, conferma la modifica con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
+    sent_copy_keys_missing:
+      "Il tuo account non ha chiavi di crittografia pubblicate, quindi la copia di questo messaggio in Inviati potrebbe non aprirsi sugli altri dispositivi.",
     recipient_lane_key_refused:
       "La chiave di crittografia pubblicata da un destinatario non ha superato la verifica, quindi il messaggio non è stato inviato. Il nuovo invio non funzionerà finché non apre Aster e pubblica nuove chiavi. La bozza è salvata.",
     recipient_key_unreadable:

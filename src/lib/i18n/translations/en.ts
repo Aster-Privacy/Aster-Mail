@@ -11406,6 +11406,8 @@ export const en: Translations = {
       "The message password is too weak, so the message wasn't sent. Use at least 12 characters, and include a number, a symbol, or both uppercase and lowercase letters.",
     recipient_key_untrusted:
       "A recipient's encryption key changed, so the message wasn't sent. To send it, confirm the change with them another way, then choose Trust new key.",
+    sent_copy_keys_missing:
+      "Your account has no published encryption keys, so the copy of this message in Sent might not open on your other devices.",
     recipient_lane_key_refused:
       "A recipient's published encryption key didn't pass verification, so the message wasn't sent. Sending again won't work until they open Aster and publish new keys. Your draft is saved.",
     recipient_key_unreadable:

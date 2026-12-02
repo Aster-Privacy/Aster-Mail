@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
 
 const h = vi.hoisted(() => ({
   presence: "absent" as "present" | "absent" | "unreadable" | "unavailable",
@@ -103,7 +104,12 @@ import { en } from "@/lib/i18n/translations/en";
 const PEER = "friend@astermail.org";
 
 function send(): Promise<unknown> {
-  return encrypt_for_recipients("body", [PEER], "hello@astermail.org", true);
+  return encrypt_for_recipients(
+    "body",
+    [PEER],
+    "hello@astermail.org",
+    issue_post_quantum_grant([PEER], {}),
+  );
 }
 
 describe("the legacy key fallback for a peer the sender already knows", () => {

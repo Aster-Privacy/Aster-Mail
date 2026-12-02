@@ -24,10 +24,13 @@ import {
   set_post_quantum_prompt_handler,
 } from "./post_quantum_consent";
 import { encrypt_for_recipients } from "./send_queue_body_encryption";
-import { clear_post_quantum_consent } from "./crypto/post_quantum_consent_binding";
+import {
+  issue_post_quantum_grant,
+  revoke_post_quantum_grants,
+} from "./crypto/post_quantum_grant";
 
 const h = vi.hoisted(() => ({
-  shown_identity: "kem-shown",
+  shown_identity: "kem-shown" as string | null,
   session_identity: "kem-shown",
   prompts: 0,
 }));
@@ -80,7 +83,6 @@ vi.mock("./crypto/ratchet_state_store", () => ({
 
 vi.mock("./crypto/ratchet_manager", async () => {
   const types = await import("./crypto/ratchet_types");
-  const binding = await import("./crypto/post_quantum_consent_binding");
 
   return {
     KeyPinUnavailableError: types.KeyPinUnavailableError,
@@ -97,10 +99,14 @@ vi.mock("./crypto/ratchet_manager", async () => {
     recipient_post_quantum_status: async (
       _sender: string,
       recipient: string,
+      _username: string,
+      observed?: Record<string, string>,
     ) => {
       if (recipient === "me@astermail.org") return "supported";
 
-      binding.note_evaluated_identity(recipient, h.shown_identity);
+      if (observed && h.shown_identity) {
+        observed[recipient.toLowerCase()] = h.shown_identity;
+      }
 
       return "unsupported";
     },
@@ -138,19 +144,19 @@ const FRIEND = "friend@astermail.org";
 async function consent_then_send() {
   const consent = await ensure_post_quantum_consent([FRIEND], "me@astermail.org");
 
-  expect(consent.allow_non_post_quantum).toBe(true);
+  expect(consent.proceed).toBe(true);
 
   return encrypt_for_recipients(
     "body",
     [FRIEND],
     "me@astermail.org",
-    consent.allow_non_post_quantum,
+    consent.post_quantum_grant,
   );
 }
 
 describe("consent to send without post-quantum protection", () => {
   beforeEach(() => {
-    clear_post_quantum_consent();
+    revoke_post_quantum_grants();
     h.shown_identity = "kem-shown";
     h.session_identity = "kem-shown";
     h.prompts = 0;
@@ -172,5 +178,84 @@ describe("consent to send without post-quantum protection", () => {
     h.session_identity = "kem-swapped";
 
     await expect(consent_then_send()).rejects.toThrow();
+  });
+
+  it("refuses a recipient whose identity the prompt never bound", async () => {
+    h.shown_identity = null;
+
+    await expect(consent_then_send()).rejects.toThrow();
+  });
+
+  it("does not let one send's consent cover another send", async () => {
+    await ensure_post_quantum_consent([FRIEND], "me@astermail.org");
+
+    await expect(
+      encrypt_for_recipients("body", [FRIEND], "me@astermail.org"),
+    ).rejects.toThrow();
+  });
+
+  it("refuses a granted recipient that has no bound identity", async () => {
+    await expect(
+      encrypt_for_recipients(
+        "body",
+        [FRIEND],
+        "me@astermail.org",
+        issue_post_quantum_grant([FRIEND], {}),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("does not let a grant issued for other recipients cover this one", async () => {
+    await expect(
+      encrypt_for_recipients(
+        "body",
+        [FRIEND],
+        "me@astermail.org",
+        issue_post_quantum_grant([FRIEND], { [FRIEND]: "kem-shown" }),
+      ),
+    ).resolves.toMatchObject({ is_encrypted: true });
+
+    await expect(
+      encrypt_for_recipients(
+        "body",
+        [FRIEND],
+        "me@astermail.org",
+        issue_post_quantum_grant(["other@astermail.org"], {
+          "other@astermail.org": "kem-other",
+        }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("drops consent when the account changes", async () => {
+    const consent = await ensure_post_quantum_consent(
+      [FRIEND],
+      "me@astermail.org",
+    );
+
+    revoke_post_quantum_grants();
+
+    await expect(
+      encrypt_for_recipients(
+        "body",
+        [FRIEND],
+        "me@astermail.org",
+        consent.post_quantum_grant,
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("records nothing when the prompt is declined", async () => {
+    set_post_quantum_prompt_handler(async () => false);
+
+    const declined = await ensure_post_quantum_consent(
+      [FRIEND],
+      "me@astermail.org",
+    );
+
+    expect(declined).toEqual({ proceed: false });
+    await expect(
+      encrypt_for_recipients("body", [FRIEND], "me@astermail.org"),
+    ).rejects.toThrow();
   });
 });

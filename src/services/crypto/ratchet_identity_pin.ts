@@ -686,7 +686,8 @@ async function pin_owner_key_in_lock(
   slot: ContactSlot,
   pin_id: string,
   armored_public_key: string,
-  identity_key?: string,
+  identity_key: string | undefined,
+  commit: boolean,
 ): Promise<OwnerKeyPinStatus> {
   let read: ContactRead<StoredOwnerKeyPin>;
 
@@ -713,7 +714,7 @@ async function pin_owner_key_in_lock(
   if (existing) {
     if (existing.fingerprint !== fingerprint) return "changed";
 
-    if (slot.contact.kind === "hosted" && existing.hosted !== true) {
+    if (commit && slot.contact.kind === "hosted" && existing.hosted !== true) {
       await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
         ...existing,
         hosted: true,
@@ -729,6 +730,8 @@ async function pin_owner_key_in_lock(
   ) {
     return "unknown";
   }
+
+  if (!commit) return "first";
 
   let created: boolean;
 
@@ -759,6 +762,7 @@ export async function check_owner_key_pin(
   pin_id: string,
   armored_public_key: string,
   identity_key?: string,
+  commit = true,
 ): Promise<OwnerKeyPinStatus> {
   if (!pin_id || !armored_public_key) return "unknown";
 
@@ -775,7 +779,13 @@ export async function check_owner_key_pin(
   const opened = slot;
 
   return with_contact_lock(opened, () =>
-    pin_owner_key_in_lock(opened, pin_id, armored_public_key, identity_key),
+    pin_owner_key_in_lock(
+      opened,
+      pin_id,
+      armored_public_key,
+      identity_key,
+      commit,
+    ),
   );
 }
 

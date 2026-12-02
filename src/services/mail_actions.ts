@@ -414,7 +414,7 @@ export async function send_reply(
     const result = await queue_email_to_server(
       {
         to: recipients,
-        allow_non_post_quantum: consent.allow_non_post_quantum,
+        post_quantum_grant: consent.post_quantum_grant,
         cc,
         bcc,
         subject,
@@ -461,7 +461,7 @@ export async function send_reply(
       to: recipients,
       cc,
       bcc,
-      allow_non_post_quantum: consent.allow_non_post_quantum,
+      post_quantum_grant: consent.post_quantum_grant,
       subject,
       envelope_subject: base_subject,
       body: params.message,
@@ -623,7 +623,7 @@ export async function send_forward(
     const result = await queue_email_to_server(
       {
         to: params.recipients,
-        allow_non_post_quantum: consent.allow_non_post_quantum,
+        post_quantum_grant: consent.post_quantum_grant,
         cc: params.cc_recipients,
         bcc: params.bcc_recipients,
         subject,
@@ -666,7 +666,7 @@ export async function send_forward(
   const queued_id = queue_email(
     {
       to: params.recipients,
-      allow_non_post_quantum: consent.allow_non_post_quantum,
+      post_quantum_grant: consent.post_quantum_grant,
       cc: params.cc_recipients,
       bcc: params.bcc_recipients,
       subject,

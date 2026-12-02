@@ -78,6 +78,13 @@ export class RecipientPinUnreadableError extends KeyPinUnavailableError {
   }
 }
 
+export class PublishedEntryMissingError extends KeyPinUnavailableError {
+  constructor(pin_id: string) {
+    super(pin_id);
+    this.name = "PublishedEntryMissingError";
+  }
+}
+
 export interface RatchetEnvelope {
   type: "double_ratchet_v1" | "double_ratchet_v2";
   sender_identity_key: string;

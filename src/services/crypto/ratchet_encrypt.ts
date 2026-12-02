@@ -32,6 +32,11 @@ import { DoubleRatchet, type BootstrapData } from "./double_ratchet";
 import { type EncryptedVault } from "./key_manager";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import {
+  is_bundle_untrusted,
+  settle_own_bundle,
+  type BundleVerification,
+} from "./ratchet_own_bundle";
+import {
   is_signed_ratchet_keys_required,
   is_strict_recipient_bundle_enforced,
 } from "./crypto_enforcement_policy";
@@ -58,7 +63,6 @@ import {
   is_recipient_bundle_accepted,
   is_recipient_flagged_untrusted,
   identity_pin_presence,
-  trust_recipient_keys,
   type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
 import { get_vault_from_memory } from "./memory_key_store";
@@ -79,6 +83,7 @@ import { sync_ratchet_to_server } from "./ratchet_sync";
 import {
   KeyPinUnavailableError,
   LaneKeyRecordRefusedError,
+  PublishedEntryMissingError,
   RecipientPinUnreadableError,
   RecipientKeyUntrustedError,
   RecoveryLaneUnavailableError,
@@ -108,8 +113,10 @@ import {
 } from "./handshake_keys/send_binding";
 
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
-import { commit_owner_pin_on_reuse } from "./ratchet_owner_pin_reuse";
-import { note_evaluated_identity } from "./post_quantum_consent_binding";
+import {
+  commit_owner_pin_on_reuse,
+  commit_verified_owner_pin,
+} from "./ratchet_owner_pin_reuse";
 import {
   RatchetLookupUnavailableError,
   null_unless_unavailable,
@@ -145,16 +152,6 @@ export async function encrypt_for_ratchet_recipient(
     ),
   );
 }
-
-type BundleVerification = Awaited<
-  ReturnType<typeof verify_ratchet_prekey_bundle_detailed>
-> & {
-  owner_pin: OwnerKeyPinStatus;
-  flagged_untrusted: boolean;
-  accepted_by_user: boolean;
-  owner_public_key: string | null;
-  self_bound?: boolean;
-};
 
 function address_entry_owner_pin({
   trust,
@@ -227,6 +224,7 @@ async function verify_recipient_bundle(
         pin_id,
         owner_public_key,
         bundle.kem_identity_key,
+        false,
       )
     : "unknown";
   const flagged_untrusted = await is_recipient_flagged_untrusted(pin_id);
@@ -294,54 +292,6 @@ export async function is_identity_bound_by_current_bundle(
   }
 }
 
-function is_own_published_bundle(
-  bundle: PrekeyBundle,
-  vault: EncryptedVault,
-): boolean {
-  return (
-    Boolean(vault.ratchet_identity_public) &&
-    Boolean(vault.ratchet_signed_prekey_public) &&
-    bundle.kem_identity_key === vault.ratchet_identity_public &&
-    bundle.signed_prekey === vault.ratchet_signed_prekey_public &&
-    (bundle.pq_kem_public_key ?? null) ===
-      (vault.ratchet_pq_identity_public ?? null)
-  );
-}
-
-async function refresh_own_identity_pins(
-  pin_id: string,
-  bundle: PrekeyBundle,
-  verification: BundleVerification,
-): Promise<BundleVerification> {
-  await trust_recipient_keys(
-    pin_id,
-    bundle.kem_identity_key,
-    verification.owner_public_key,
-    bundle,
-  );
-
-  return {
-    ...verification,
-    owner_pin: verification.owner_public_key ? "ok" : verification.owner_pin,
-    flagged_untrusted: false,
-    accepted_by_user: verification.verdict === "tampered",
-  };
-}
-
-async function settle_own_bundle(
-  pin_id: string,
-  bundle: PrekeyBundle,
-  verification: BundleVerification,
-  vault: EncryptedVault | null,
-): Promise<BundleVerification> {
-  if (!vault || !is_own_published_bundle(bundle, vault)) return verification;
-  if (!is_bundle_untrusted(verification)) return verification;
-
-  return refresh_own_identity_pins(pin_id, bundle, verification).catch(
-    () => verification,
-  );
-}
-
 async function refuse_missing_entry_for_pinned_peer(
   pin_id: string,
 ): Promise<void> {
@@ -350,7 +300,7 @@ async function refuse_missing_entry_for_pinned_peer(
   if (presence === "absent") return;
   if (presence === "unreadable") throw new RecipientPinUnreadableError(pin_id);
 
-  throw new KeyPinUnavailableError(pin_id);
+  throw new PublishedEntryMissingError(pin_id);
 }
 
 async function pin_read_failure(
@@ -359,14 +309,6 @@ async function pin_read_failure(
   return (await identity_pin_presence(pin_id)) === "unreadable"
     ? new RecipientPinUnreadableError(pin_id)
     : new KeyPinUnavailableError(pin_id);
-}
-
-function is_bundle_untrusted(verification: BundleVerification): boolean {
-  return (
-    (verification.verdict === "tampered" && !verification.accepted_by_user) ||
-    verification.owner_pin === "changed" ||
-    verification.flagged_untrusted
-  );
 }
 
 function is_bundle_verification_rejected(
@@ -845,6 +787,15 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw new KeyPinUnavailableError(bundle_peer);
       }
 
+      if (bundle_verification.verdict === "verified") {
+        await commit_verified_owner_pin(
+          bundle_peer,
+          bundle_verification.owner_public_key,
+          bundle.kem_identity_key,
+          recipient_email,
+        );
+      }
+
       let started: StartedSenderSession;
 
       const pinned_floor = await read_peer_downgrade_floor(bundle_peer);
@@ -1067,7 +1018,13 @@ export async function recipient_post_quantum_status(
   sender_email: string,
   recipient_email: string,
   recipient_username: string,
+  observed_identities?: Record<string, string>,
 ): Promise<PostQuantumRecipientStatus> {
+  const note_identity = (identity_key: string | undefined): void => {
+    if (observed_identities && identity_key) {
+      observed_identities[recipient_email.toLowerCase()] = identity_key;
+    }
+  };
   const conversation_id = await derive_conversation_id(
     sender_email,
     recipient_email,
@@ -1084,7 +1041,7 @@ export async function recipient_post_quantum_status(
     );
 
     if (session_status !== "renewing") {
-      note_evaluated_identity(recipient_email, bootstrap.recipient_identity_key);
+      note_identity(bootstrap.recipient_identity_key);
 
       return session_status === "signed" ? "supported" : "unsupported";
     }
@@ -1098,7 +1055,7 @@ export async function recipient_post_quantum_status(
 
   if (!resolved || !bundle) return "unsupported";
 
-  note_evaluated_identity(recipient_email, bundle.kem_identity_key);
+  note_identity(bundle.kem_identity_key);
 
   const verification = await settle_own_bundle(
     (recipient_email ?? recipient_username).toLowerCase(),
@@ -1110,6 +1067,7 @@ export async function recipient_post_quantum_status(
       resolved,
     ),
     get_vault_from_memory(),
+    false,
   );
 
   if (is_bundle_untrusted(verification)) {

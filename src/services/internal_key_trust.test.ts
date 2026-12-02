@@ -151,7 +151,7 @@ describe("ensure_post_quantum_consent", () => {
 
     await expect(
       ensure_post_quantum_consent(["bob@astermail.org"], "me@astermail.org"),
-    ).resolves.toEqual({ proceed: true, allow_non_post_quantum: false });
+    ).resolves.toEqual({ proceed: true, post_quantum_grant: undefined });
     expect(h.prompts).toHaveLength(1);
     expect(h.prompts[0]).toEqual([
       expect.objectContaining({
@@ -197,7 +197,7 @@ describe("ensure_post_quantum_consent", () => {
 
     await expect(
       ensure_post_quantum_consent(["bob@astermail.org"], "me@astermail.org"),
-    ).resolves.toEqual({ proceed: false, allow_non_post_quantum: false });
+    ).resolves.toEqual({ proceed: false, post_quantum_grant: undefined });
     expect(h.trusted).toEqual([]);
   });
 
@@ -209,7 +209,7 @@ describe("ensure_post_quantum_consent", () => {
       ensure_post_quantum_consent(["bob@astermail.org"], "me@astermail.org"),
     ).resolves.toEqual({
       proceed: false,
-      allow_non_post_quantum: false,
+      post_quantum_grant: undefined,
       blocked_by: "errors.recipient_key_untrusted",
     });
   });
@@ -224,7 +224,7 @@ describe("ensure_post_quantum_consent", () => {
 
     expect(consent).toEqual({
       proceed: false,
-      allow_non_post_quantum: false,
+      post_quantum_grant: undefined,
       blocked_by: "errors.recipient_key_untrusted",
     });
     expect(h.prompts).toHaveLength(1);
@@ -238,7 +238,7 @@ describe("ensure_post_quantum_consent", () => {
       ensure_post_quantum_consent(["bob@astermail.org"], "me@astermail.org"),
     ).resolves.toEqual({
       proceed: false,
-      allow_non_post_quantum: false,
+      post_quantum_grant: undefined,
       blocked_by: "errors.key_trust_check_failed",
     });
   });
@@ -254,7 +254,12 @@ describe("ensure_post_quantum_consent", () => {
       "me@astermail.org",
     );
 
-    expect(consent).toEqual({ proceed: true, allow_non_post_quantum: true });
+    expect(consent).toEqual({
+      proceed: true,
+      post_quantum_grant: expect.objectContaining({
+        recipients: ["bob@astermail.org"],
+      }),
+    });
     expect(h.pq_prompts).toEqual([["bob@astermail.org"]]);
   });
 });

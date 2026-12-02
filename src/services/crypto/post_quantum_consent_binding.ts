@@ -20,32 +20,7 @@
 //
 import { derive_conversation_id } from "./ratchet_conversation";
 import { load_ratchet_state } from "./ratchet_state_store";
-
-const evaluated = new Map<string, string>();
-const granted = new Map<string, string>();
-
-export function note_evaluated_identity(
-  peer: string,
-  identity_key: string | undefined,
-): void {
-  if (identity_key) evaluated.set(peer.toLowerCase(), identity_key);
-  else evaluated.delete(peer.toLowerCase());
-}
-
-export function grant_post_quantum_consent(recipients: string[]): void {
-  for (const recipient of recipients) {
-    const peer = recipient.toLowerCase();
-    const identity_key = evaluated.get(peer);
-
-    if (identity_key) granted.set(peer, identity_key);
-    else granted.delete(peer);
-  }
-}
-
-export function clear_post_quantum_consent(): void {
-  evaluated.clear();
-  granted.clear();
-}
+import { is_grant_current, type PostQuantumGrant } from "./post_quantum_grant";
 
 async function session_identity(
   sender: string,
@@ -65,14 +40,16 @@ async function session_identity(
 export async function find_consent_mismatches(
   sender: string,
   recipients: string[],
+  grant: PostQuantumGrant | undefined,
 ): Promise<string[]> {
+  if (!is_grant_current(grant)) return [...recipients];
+
   const mismatched: string[] = [];
 
   for (const recipient of recipients) {
-    const expected = granted.get(recipient.toLowerCase());
+    const expected = grant.identities[recipient.toLowerCase()];
 
-    if (!expected) continue;
-    if ((await session_identity(sender, recipient)) !== expected) {
+    if (!expected || (await session_identity(sender, recipient)) !== expected) {
       mismatched.push(recipient);
     }
   }

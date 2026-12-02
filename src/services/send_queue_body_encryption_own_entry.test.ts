@@ -22,8 +22,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { encrypt_for_recipients } from "./send_queue_body_encryption";
 
 const h = vi.hoisted(() => ({
-  own_failure: "missing" as "missing" | "unreadable",
+  own_failure: "missing" as "missing" | "unreadable" | "unavailable",
   encrypted_for: [] as string[],
+  toasts: [] as { message: string; kind: string }[],
+}));
+
+vi.mock("@/components/toast/simple_toast", () => ({
+  show_toast: (message: string, kind: string) => {
+    h.toasts.push({ message, kind });
+  },
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -80,7 +87,11 @@ vi.mock("./crypto/ratchet_manager", async () => {
       recipient: string,
     ) => {
       if (recipient === "me@astermail.org") {
-        throw h.own_failure === "missing"
+        if (h.own_failure === "missing") {
+          throw new types.PublishedEntryMissingError(recipient);
+        }
+
+        throw h.own_failure === "unavailable"
           ? new types.KeyPinUnavailableError(recipient)
           : new types.RecipientPinUnreadableError(recipient);
       }
@@ -115,6 +126,7 @@ describe("encrypt_for_recipients when the sender's own entry is missing", () => 
   beforeEach(() => {
     h.own_failure = "missing";
     h.encrypted_for = [];
+    h.toasts = [];
   });
 
   it("sends to the recipients without the sender's ratchet copy", async () => {
@@ -129,6 +141,21 @@ describe("encrypt_for_recipients when the sender's own entry is missing", () => 
       encrypted_body: JSON.stringify(["friend@astermail.org"]),
       is_encrypted: true,
     });
+    expect(h.toasts).toHaveLength(1);
+    expect(h.toasts[0].kind).toBe("warning");
+  });
+
+  it("blocks the send when the pin store fails for the sender's own copy", async () => {
+    h.own_failure = "unavailable";
+
+    await expect(
+      encrypt_for_recipients(
+        "body",
+        ["friend@astermail.org"],
+        "me@astermail.org",
+      ),
+    ).rejects.toThrow();
+    expect(h.toasts).toEqual([]);
   });
 
   it("still refuses when the sender's own pin cannot be read", async () => {
