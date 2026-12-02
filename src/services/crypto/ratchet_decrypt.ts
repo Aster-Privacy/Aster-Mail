@@ -1590,8 +1590,7 @@ async function decrypt_ratchet_for_recipient(
 
   const conversation_id = await derive_conversation_id(our_email, sender_email);
 
-  const is_first_chain_bootstrap =
-    !!data.ephemeral_key && data.header.previous_chain_length === 0;
+  const is_first_chain_bootstrap = !!data.ephemeral_key;
 
   const message: EncryptedMessage = {
     header: data.header,

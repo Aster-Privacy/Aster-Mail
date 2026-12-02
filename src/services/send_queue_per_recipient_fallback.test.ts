@@ -91,7 +91,16 @@ vi.mock("./crypto/ratchet_manager", async () => {
     RecipientKeyUntrustedError: types.RecipientKeyUntrustedError,
     RecoveryLaneUnavailableError: class extends Error {},
     build_ratchet_envelope: (_identity: string, results: object) =>
-      `envelope:${Object.keys(results).sort().join(",")}`,
+      JSON.stringify({
+        type: "double_ratchet_v2",
+        sender_identity_key: "identity",
+        recipients: Object.fromEntries(
+          Object.keys(results).sort().map((address) => [
+            address,
+            { ciphertext: "c", nonce: "n", header: {} },
+          ]),
+        ),
+      }),
     encrypt_for_ratchet_recipient: async (
       _sender: string,
       recipient: string,
@@ -138,9 +147,9 @@ describe("a group send where one recipient has no ratchet keys", () => {
       issue_post_quantum_grant([LEGACY], {}),
     );
 
-    expect(result.encrypted_body).toBe(
-      "envelope:me@astermail.org,ready@astermail.org",
-    );
+    expect(
+      Object.keys(JSON.parse(result.encrypted_body).recipients).sort(),
+    ).toEqual(["me@astermail.org", "ready@astermail.org"]);
     expect(h.pgp_calls).toEqual([["legacy-pgp-key", "account-public-key"]]);
     expect(result.recipient_bodies).toEqual({
       [LEGACY]: "pgp:legacy-pgp-key,account-public-key",
