@@ -162,8 +162,10 @@ async function install_under_lock(
   const {
     get_vault_from_memory,
     get_passphrase_from_memory,
+    get_vault_owner_id,
     MASTER_KEY_VAULT_FORMAT,
   } = await import("@/services/crypto/memory_key_store");
+  const owner_user_id = get_vault_owner_id();
 
   const freshness = await sync_vault_with_server();
 
@@ -214,7 +216,7 @@ async function install_under_lock(
     await import("@/services/labels/ensure_defaults");
   const { ignore_error } = await import("@/lib/ignore_error");
 
-  await upload_prekey_bundle(new_vault).catch((caught) =>
+  await upload_prekey_bundle(new_vault, owner_user_id).catch((caught) =>
     ignore_error(
       "services/crypto/install_missing_identity_key:prekeys",
       caught,

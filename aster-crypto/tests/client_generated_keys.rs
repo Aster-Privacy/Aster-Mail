@@ -176,7 +176,10 @@ fn every_client_generated_key_has_a_bound_encryption_subkey() {
     for (client, armored) in CLIENT_GENERATED_KEYS {
         let key = import_public_key(armored).unwrap();
         assert!(key.has_encryption_key(), "{client} key should be capable");
-        assert!(key.has_valid_encryption_key(), "{client} key should be valid");
+        assert!(
+            key.has_valid_encryption_key(),
+            "{client} key should be valid"
+        );
         assert!(
             encrypt_message(b"body", &[&key]).is_ok(),
             "{client} key should encrypt"
@@ -188,8 +191,14 @@ fn every_client_generated_key_has_a_bound_encryption_subkey() {
 fn a_subkey_without_a_binding_signature_is_never_selected() {
     for (client, armored) in CLIENT_GENERATED_KEYS {
         let key = import_public_key(&without_subkey_bindings(armored)).unwrap();
-        assert!(!key.has_encryption_key(), "{client} unbound subkey selected");
-        assert!(!key.has_valid_encryption_key(), "{client} unbound subkey valid");
+        assert!(
+            !key.has_encryption_key(),
+            "{client} unbound subkey selected"
+        );
+        assert!(
+            !key.has_valid_encryption_key(),
+            "{client} unbound subkey valid"
+        );
         assert!(
             encrypt_message(b"body", &[&key]).is_err(),
             "{client} unbound subkey used for encryption"

@@ -286,6 +286,7 @@ export const pt = {
       "Este é o e-mail utilizado para recuperar a sua conta",
     recovery_email_modal_description:
       "Este e-mail será utilizado para recuperar a sua conta caso perca o acesso.",
+    recovery_email_readable_notice: "Para enviar mensagens de verificação e de reposição da palavra-passe para este endereço, o Aster Mail guarda uma cópia legível dele no servidor.",
     enter_recovery_email: "Introduza o e-mail de recuperação",
     enter_valid_email: "Introduza um e-mail válido",
     failed_to_save:
@@ -1935,6 +1936,10 @@ export const pt = {
     recovery_email_label: "E-mail de recuperação",
     recovery_email_removed: "E-mail de recuperação removido",
     recovery_email_hidden: "Guardado nesta conta",
+    recovery_email_delivery_description: "Para receber mensagens de reposição da palavra-passe e da conta neste endereço, o Aster Mail precisa de guardar uma cópia legível no servidor.",
+    recovery_email_delivery_allow: "Permitir e-mail de recuperação",
+    recovery_email_delivery_allowed: "O e-mail de recuperação está ativado para este endereço.",
+    recovery_email_delivery_failed: "Não foi possível ativar o e-mail de recuperação. Tente novamente.",
     recovery_pdf_account: "Conta:",
     recovery_pdf_code_used_once:
       "Cada código de recuperação só pode ser usado UMA VEZ",
@@ -2287,10 +2292,10 @@ export const pt = {
     contact_count: "{{count}} contactos",
     tray_show: "Mostrar o Aster Mail",
     tray_quit: "Sair",
-    tray_troubleshooting: "Se a janela ficar em branco",
-    tray_compat_on: "Reiniciar em modo de compatibilidade",
-    tray_compat_off: "Reiniciar com aceleração de hardware",
-    tray_display_reset: "Repor a cache de apresentação e reiniciar",
+    tray_troubleshooting: "Problemas de apresentação (janela em branco ou preta)",
+    tray_compat_on: "Usar o modo de compatibilidade e reiniciar (fica ativo)",
+    tray_compat_off: "Usar aceleração de hardware e reiniciar (predefinição)",
+    tray_display_reset: "Limpar a cache de apresentação e reiniciar",
     push_new_message: "Tem uma nova mensagem",
     new_reaction_body: "Tem uma nova reação",
     too_many_recipients_in_field:
@@ -2545,6 +2550,8 @@ export const pt = {
       "Guarde os novos códigos antes de fechar. São apresentados apenas uma vez.",
     recovery_codes_saved_checkbox:
       "Guardei os meus códigos de recuperação num local seguro.",
+    recovery_codes_backup_ahead:
+      "Não foi possível guardar os seus códigos de recuperação porque este dispositivo tem uma cópia de recuperação mais recente do que a do servidor. Contacte o suporte.",
     recovery_codes_save_failed:
       "Não foi possível guardar os seus códigos de recuperação no servidor. Tente novamente.",
     recovery_codes_required_save_desc:
@@ -3312,6 +3319,7 @@ export const pt = {
     alias_delivery_log_reason_alias_rule: "Descartado por regra",
     alias_delivery_log_reason_alias_disabled: "O alias estava desativado",
     alias_delivery_log_reason_unknown: "Bloqueado",
+    alias_delivery_log_from: "De {{sender}}",
     alias_delivery_title: "Entrega",
     alias_delivery_folder: "Entregar em",
     alias_delivery_folder_desc:
@@ -4717,6 +4725,14 @@ export const pt = {
     hide_dock_on_close: "Ocultar da Dock ao fechar a janela",
     hide_dock_on_close_description:
       "Quando fecha a janela, o Aster Mail sai da Dock e do seletor de apps e continua a funcionar na barra de menus. Para o abrir de novo, clique no respetivo ícone na barra de menus.",
+    download_location: "Localização das transferências",
+    download_location_description: "Escolha a pasta onde são guardados os ficheiros que transfere.",
+    download_location_change: "Alterar",
+    download_location_reset: "Repor",
+    download_location_changed: "As transferências são agora guardadas na pasta que escolheu.",
+    download_location_reset_done: "As transferências são agora guardadas na sua pasta Transferências.",
+    download_location_unwritable: "Não pode guardar transferências nesta pasta. Escolha outra pasta.",
+    download_location_unavailable: "Esta pasta não está disponível, por isso as transferências são guardadas na pasta Transferências até voltar a estar.",
     time_format: "Formato de hora",
     time_format_description: "Escolher como a hora é apresentada",
     twelve_hours: "12 horas",
@@ -6547,6 +6563,11 @@ export const pt = {
     import_folder_hint:
       "Não encontra alguns e-mails? Verifique as pastas Spam e Enviados - os e-mails importados podem ser organizados nelas com base no conteúdo.",
     n_failed_count: "{{count}} com falha",
+    import_failure_read_failed: "{{count}} não puderam ser lidos do ficheiro",
+    import_failure_prepare_failed: "{{count}} não puderam ser preparados para importação",
+    import_failure_server_rejected: "{{count}} não foram aceites pelo servidor",
+    import_failure_upload_failed: "{{count}} não puderam ser enviados. Verifique a sua ligação.",
+    import_retry_failed: "Tentar novamente os que falharam",
     import_folders_skipped:
       "Não foi possível criar {{count}} pasta, então as mensagens dela estão na sua caixa de entrada.",
     import_folders_skipped_one:
@@ -9997,6 +10018,8 @@ export const pt = {
     unsubscribe: "Cancelar subscrição",
     copy_code: "Copiar código",
     copy_code_value: "Copiar código {{code}}",
+    code_card_title: "O seu código",
+    code_card_caption: "O Aster encontrou este código no seu dispositivo.",
     copy_subject: "Copiar assunto",
     code_copied: "Código copiado",
     subject_copied: "Assunto copiado",
@@ -10928,7 +10951,10 @@ export const pt = {
     fetching_auth_data: "A obter dados de autenticação...",
     verifying_credentials: "A verificar credenciais...",
     sign_in_enhanced_unavailable: "O Aster Mail não conseguiu utilizar a proteção de início de sessão melhorada nesta conta, pelo que ainda não iniciou sessão. Se alterou a palavra-passe noutro dispositivo, inicie sessão novamente para continuar com a proteção padrão.",
+    sign_in_older_method_requested: "O servidor pediu a este dispositivo que utilize o método de início de sessão anterior para a sua conta, por isso ainda não iniciou sessão. Isto só deveria acontecer se tivesse alterado a palavra-passe noutro dispositivo. Se a alterou, inicie sessão novamente para continuar. Se não a alterou, não inicie sessão neste dispositivo e contacte o suporte.",
     sign_in_standard_protection: "A proteção de início de sessão avançada não está disponível de momento, por isso iniciou sessão com a proteção padrão.",
+    sign_in_enhanced_required: "O Aster Mail não conseguiu usar a proteção de início de sessão reforçada, por isso não iniciou sessão. Este dispositivo só inicia sessão nesta conta com proteção reforçada. Tente novamente dentro de alguns minutos.",
+    checkout_link_expired: "Esta ligação de início de sessão expirou. Inicie sessão com o seu nome de utilizador e palavra-passe.",
     decrypting_vault: "A desencriptar o seu cofre de chaves...",
     getting_user_info: "A obter informações do utilizador...",
     checkout_confirm_title: "Concluir o início de sessão",
@@ -11363,8 +11389,6 @@ export const pt = {
       "E-mail moderno, encriptado para si e ilegível para todos os outros.",
     browser_login_desc:
       "Abra o Aster Mail no seu navegador, aceda a Definições e introduza este código para associar o seu telemóvel.",
-    account_flagged_notice:
-      "O nosso sistema de segurança automático impôs limites temporários à sua conta, e algumas funcionalidades podem estar indisponíveis. O resto da sua conta funciona normalmente. Se considerar que se trata de um erro, contacte hello@astermail.org.",
     email_copied: "E-mail copiado",
     device_code_copy: "Copiar código",
     device_code_expired: "Este código expirou.",
@@ -11776,6 +11800,10 @@ export const pt = {
       "A palavra-passe da mensagem é demasiado fraca, por isso a mensagem não foi enviada. Utilize pelo menos 12 caracteres e inclua um número, um símbolo ou letras maiúsculas e minúsculas.",
     recipient_key_untrusted:
       "A chave de encriptação de um destinatário mudou, por isso a mensagem não foi enviada. Para a enviar, confirme a alteração com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    sent_copy_keys_missing:
+      "A sua conta não tem chaves de encriptação publicadas, por isso a cópia desta mensagem em Enviados pode não abrir nos seus outros dispositivos.",
+    recipient_lane_key_refused:
+      "A chave de encriptação publicada de um destinatário não passou na verificação, por isso a mensagem não foi enviada. Enviar novamente não funcionará até que abra o Aster e publique novas chaves. O seu rascunho está guardado.",
     recipient_key_unreadable:
       "A chave de encriptação guardada de um destinatário não pode ser lida neste dispositivo, por isso a mensagem não foi enviada. Para a enviar, confirme a chave com essa pessoa por outro meio e escolha Confiar na nova chave.",
     key_trust_check_failed:
@@ -11797,6 +11825,7 @@ export const pt = {
     domain_invalid_chars:
       "Este domínio contém caracteres não permitidos. Verifique a ortografia e tente novamente.",
     domain_invalid_format: "Introduza um domínio válido.",
+    domain_www_prefix: "Introduza o seu domínio sem www.",
     domain_invalid_label:
       "Uma parte deste domínio é demasiado longa ou demasiado curta. Verifique o domínio e tente novamente.",
     domain_reserved:
@@ -13361,6 +13390,7 @@ export const pt = {
     start_minimized: "iniciar minimizado, minimizado, em segundo plano, oculto ao iniciar, área de notificação",
     close_to_tray: "área de notificação, tabuleiro do sistema, segundo plano, continuar em execução, fechar janela",
     hide_dock_on_close: "Dock, barra de menus, alternador de aplicações, ocultar aplicação",
+    download_location: "transferência, transferências, download, pasta, localização, guardar em, caminho, anexos",
     sidebar_mail_items: "itens de correio, barra lateral, caixas de correio, pastas, mostrar pastas, ocultar pastas",
     sidebar_show_all_folders: "pastas, mostrar todas as pastas, mais pastas, expandir pastas, barra lateral",
     quick_preview_text: "texto de pré-visualização, pré-visualização, excerto, pré-visualização da mensagem, linhas de pré-visualização",

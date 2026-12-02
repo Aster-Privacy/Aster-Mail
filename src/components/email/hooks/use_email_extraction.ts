@@ -46,6 +46,7 @@ function no_extracted_details(): EmailExtractionResult {
     has_shipping_details: false,
     purchase: null,
     shipping: null,
+    verification_code: null,
     extracted_at: Date.now(),
   };
 }

@@ -25,7 +25,6 @@ import type { EmailInboxProps } from "@/components/email/inbox/inbox_types";
 import type { MemberRetentionPolicy } from "@/services/api/family_org";
 
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
 
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -33,6 +32,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { resolve_effective_page_size } from "@/lib/inbox_page_size";
 import { use_email_list } from "@/hooks/use_email_list";
+import { use_hash_preserving_search_params } from "@/hooks/use_hash_preserving_search_params";
 import { use_drafts_list } from "@/hooks/use_drafts_list";
 import { use_scheduled_emails } from "@/hooks/use_scheduled_emails";
 import { use_snoozed_emails } from "@/hooks/use_snoozed_emails";
@@ -92,7 +92,7 @@ export function use_inbox_view_state(props: EmailInboxProps) {
   const { current_view, on_reply, on_forward, on_draft_click } = props;
 
   const { t } = use_i18n();
-  const [search_params, set_search_params] = useSearchParams();
+  const [search_params, set_search_params] = use_hash_preserving_search_params();
   const { user } = use_auth();
   const { preferences, update_preference, save_now } = use_preferences();
   const { stats: mail_stats, has_initialized: mail_stats_ready } =

@@ -301,6 +301,7 @@ export const es = {
       "Este es el correo usado para recuperar tu cuenta",
     recovery_email_modal_description:
       "Este correo se usará para recuperar tu cuenta si pierdes acceso.",
+    recovery_email_readable_notice: "Para enviar mensajes de verificación y de restablecimiento de contraseña a esta dirección, Aster Mail guarda una copia legible de ella en el servidor.",
     enter_recovery_email: "Ingresa el correo de recuperación",
     enter_valid_email: "Ingresa un correo válido",
     failed_to_save:
@@ -1976,6 +1977,10 @@ export const es = {
     profile: "Perfil",
     recovery_email_removed: "Correo de recuperación eliminado",
     recovery_email_hidden: "Guardado en esta cuenta",
+    recovery_email_delivery_description: "Para recibir mensajes de restablecimiento de contraseña y de la cuenta en esta dirección, Aster Mail necesita guardar una copia legible en el servidor.",
+    recovery_email_delivery_allow: "Permitir correo de recuperación",
+    recovery_email_delivery_allowed: "El correo de recuperación está activado para esta dirección.",
+    recovery_email_delivery_failed: "No se pudo activar el correo de recuperación. Vuelve a intentarlo.",
     recovery_pdf_account: "Cuenta",
     recovery_pdf_code_used_once: "Cada código solo puede usarse una vez.",
     recovery_pdf_footer: "Aster Mail - Correo cifrado de extremo a extremo",
@@ -2269,10 +2274,10 @@ export const es = {
     contact_count: "{{count}} contactos",
     tray_show: "Mostrar Aster Mail",
     tray_quit: "Salir",
-    tray_troubleshooting: "Si la ventana aparece en blanco",
-    tray_compat_on: "Reiniciar en modo de compatibilidad",
-    tray_compat_off: "Reiniciar con aceleración por hardware",
-    tray_display_reset: "Restablecer la caché de pantalla y reiniciar",
+    tray_troubleshooting: "Problemas de pantalla (ventana en blanco o negra)",
+    tray_compat_on: "Usar el modo de compatibilidad y reiniciar (se mantiene)",
+    tray_compat_off: "Usar aceleración por hardware y reiniciar (predeterminado)",
+    tray_display_reset: "Borrar la caché de pantalla y reiniciar",
     push_new_message: "Tienes un mensaje nuevo",
     new_reaction_body: "Tienes una reacción nueva",
     too_many_recipients_in_field:
@@ -2511,6 +2516,8 @@ export const es = {
       "Guarda los nuevos códigos antes de cerrar. Solo se muestran una vez.",
     recovery_codes_saved_checkbox:
       "He guardado mis códigos de recuperación en un lugar seguro.",
+    recovery_codes_backup_ahead:
+      "No se pudieron guardar tus códigos de recuperación porque este dispositivo tiene una copia de recuperación más reciente que la del servidor. Ponte en contacto con el soporte.",
     recovery_codes_save_failed:
       "No se pudieron guardar tus códigos de recuperación en el servidor. Inténtalo de nuevo.",
     recovery_codes_required_save_desc:
@@ -3274,6 +3281,7 @@ export const es = {
     alias_delivery_log_reason_alias_rule: "Descartado por una regla",
     alias_delivery_log_reason_alias_disabled: "El alias estaba desactivado",
     alias_delivery_log_reason_unknown: "Bloqueado",
+    alias_delivery_log_from: "De {{sender}}",
     alias_delivery_title: "Entrega",
     alias_delivery_folder: "Entregar en",
     alias_delivery_folder_desc:
@@ -4678,6 +4686,14 @@ export const es = {
     hide_dock_on_close: "Ocultar del Dock al cerrar la ventana",
     hide_dock_on_close_description:
       "Al cerrar la ventana, Aster Mail sale del Dock y del selector de apps y sigue funcionando en la barra de menús. Para volver a abrirlo, haz clic en su icono de la barra de menús.",
+    download_location: "Ubicación de descargas",
+    download_location_description: "Elige la carpeta donde se guardan los archivos que descargas.",
+    download_location_change: "Cambiar",
+    download_location_reset: "Restablecer",
+    download_location_changed: "Las descargas ahora se guardan en la carpeta que elegiste.",
+    download_location_reset_done: "Las descargas ahora se guardan en tu carpeta Descargas.",
+    download_location_unwritable: "No puedes guardar descargas en esta carpeta. Elige otra carpeta.",
+    download_location_unavailable: "Esta carpeta no está disponible, así que las descargas se guardan en tu carpeta Descargas hasta que vuelva a estarlo.",
     time_format: "Formato de hora",
     time_format_description: "Elige cómo se muestra la hora",
     twelve_hours: "12 horas",
@@ -6503,6 +6519,11 @@ export const es = {
     import_folder_hint:
       "¿No encuentras algunos correos? Revisa las carpetas de Spam y Enviados - los correos importados pueden estar ordenados allí.",
     n_failed_count: "{{count}} fallidos",
+    import_failure_read_failed: "{{count}} no se pudieron leer del archivo",
+    import_failure_prepare_failed: "{{count}} no se pudieron preparar para importar",
+    import_failure_server_rejected: "{{count}} no fueron aceptados por el servidor",
+    import_failure_upload_failed: "{{count}} no se pudieron subir. Revisa tu conexión.",
+    import_retry_failed: "Reintentar los fallidos",
     import_folders_skipped:
       "No se pudo crear {{count}} carpeta, así que sus mensajes están en tu bandeja de entrada.",
     import_folders_skipped_one:
@@ -9912,6 +9933,8 @@ export const es = {
     unsubscribe: "Cancelar suscripción",
     copy_code: "Copiar código",
     copy_code_value: "Copiar código {{code}}",
+    code_card_title: "Tu código",
+    code_card_caption: "Aster encontró este código en tu dispositivo.",
     copy_subject: "Copiar asunto",
     code_copied: "Código copiado",
     subject_copied: "Asunto copiado",
@@ -10844,7 +10867,10 @@ export const es = {
     fetching_auth_data: "Obteniendo datos de autenticación...",
     verifying_credentials: "Verificando credenciales...",
     sign_in_enhanced_unavailable: "Aster Mail no pudo usar la protección de inicio de sesión mejorada para esta cuenta, así que aún no has iniciado sesión. Si cambiaste tu contraseña en otro dispositivo, vuelve a iniciar sesión para continuar con la protección estándar.",
+    sign_in_older_method_requested: "El servidor pidió a este dispositivo que use el método de inicio de sesión anterior para tu cuenta, así que aún no has iniciado sesión. Esto no debería ocurrir a menos que hayas cambiado tu contraseña en otro dispositivo. Si la cambiaste, vuelve a iniciar sesión para continuar. Si no la cambiaste, no inicies sesión en este dispositivo y contacta con el soporte.",
     sign_in_standard_protection: "La protección de inicio de sesión mejorada no está disponible en este momento, así que iniciaste sesión con la protección estándar.",
+    sign_in_enhanced_required: "Aster Mail no pudo usar la protección de inicio de sesión mejorada, así que no has iniciado sesión. Este dispositivo solo inicia sesión en esta cuenta con protección mejorada. Vuelve a intentarlo en unos minutos.",
+    checkout_link_expired: "Este enlace de inicio de sesión ha caducado. Inicia sesión con tu nombre de usuario y contraseña.",
     decrypting_vault: "Descifrando tu bóveda de claves...",
     getting_user_info: "Obteniendo información del usuario...",
     checkout_confirm_title: "Termina de iniciar sesión",
@@ -11267,8 +11293,6 @@ export const es = {
     log_in: "Iniciar sesión",
     welcome_subtitle:
       "Correo moderno, cifrado para ti e ilegible para todos los demás.",
-    account_flagged_notice:
-      "Nuestro sistema de seguridad automático ha limitado tu cuenta por ahora, y algunas funciones pueden no estar disponibles. El resto de tu cuenta funciona con normalidad. Si crees que es un error, escribe a hello@astermail.org.",
     backup_email_placeholder: "Correo de respaldo",
     close_this_tab: "Cerrar esta pestaña",
     device_code_copy: "Copiar código",
@@ -11672,6 +11696,10 @@ export const es = {
       "La contraseña del mensaje es demasiado débil, así que el mensaje no se envió. Usa al menos 12 caracteres e incluye un número, un símbolo o letras mayúsculas y minúsculas.",
     recipient_key_untrusted:
       "La clave de cifrado de un destinatario cambió, así que el mensaje no se envió. Para enviarlo, confirma el cambio con esa persona por otro medio y elige Confiar en la nueva clave.",
+    sent_copy_keys_missing:
+      "Tu cuenta no tiene claves de cifrado publicadas, por lo que es posible que la copia de este mensaje en Enviados no se abra en tus otros dispositivos.",
+    recipient_lane_key_refused:
+      "La clave de cifrado publicada de un destinatario no superó la verificación, así que el mensaje no se envió. Volver a enviarlo no funcionará hasta que abra Aster y publique claves nuevas. Tu borrador está guardado.",
     recipient_key_unreadable:
       "La clave de cifrado guardada de un destinatario no se puede leer en este dispositivo, así que el mensaje no se envió. Para enviarlo, confirma la clave con esa persona por otro medio y elige Confiar en la nueva clave.",
     key_trust_check_failed:
@@ -11693,6 +11721,7 @@ export const es = {
     domain_invalid_chars:
       "Este dominio contiene caracteres no permitidos. Comprueba la ortografía e inténtalo de nuevo.",
     domain_invalid_format: "Introduce un dominio válido.",
+    domain_www_prefix: "Introduce tu dominio sin www.",
     domain_invalid_label:
       "Una parte de este dominio es demasiado larga o demasiado corta. Comprueba el dominio e inténtalo de nuevo.",
     domain_reserved:
@@ -13252,6 +13281,7 @@ export const es = {
     start_minimized: "Iniciar minimizado, minimizado, en segundo plano, oculto al iniciar, bandeja",
     close_to_tray: "Seguir ejecutándose al cerrar la ventana, bandeja, bandeja del sistema, segundo plano, seguir ejecutando, cerrar",
     hide_dock_on_close: "Ocultar del Dock al cerrar la ventana, Dock, barra de menús, selector de apps, ocultar app",
+    download_location: "descarga, descargas, carpeta, ubicación, guardar en, ruta de descarga, adjuntos",
     sidebar_mail_items: "Elementos de correo, barra lateral, buzones, carpetas, mostrar carpetas, ocultar carpetas",
     sidebar_show_all_folders: "carpetas, mostrar todas las carpetas, más carpetas, expandir carpetas, barra lateral",
     quick_preview_text: "Texto de vista previa, vista previa, fragmento, vista previa del mensaje, líneas de vista previa",

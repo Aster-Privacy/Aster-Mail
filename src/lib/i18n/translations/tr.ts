@@ -288,6 +288,7 @@ export const tr = {
       "Bu, hesabınızı kurtarmak için kullanılan e-posta adresidir",
     recovery_email_modal_description:
       "Erişiminizi kaybederseniz hesabınızı kurtarmak için bu e-posta kullanılacaktır.",
+    recovery_email_readable_notice: "Bu adrese doğrulama ve şifre sıfırlama iletileri göndermek için Aster Mail, adresin okunabilir bir kopyasını sunucuda tutar.",
     enter_recovery_email: "Kurtarma e-postasını girin",
     enter_valid_email: "Geçerli bir e-posta girin",
     failed_to_save:
@@ -1795,6 +1796,10 @@ export const tr = {
       "Güvenlik anahtarıyla ilgili bir sorun oluştu. Yeniden deneyin.",
     recovery_email_removed: "Kurtarma e-postası kaldırıldı",
     recovery_email_hidden: "Bu hesapta kayıtlı",
+    recovery_email_delivery_description: "Parola sıfırlama ve hesap iletilerini bu adrese almak için Aster Mail'in sunucuda bu adresin okunabilir bir kopyasını tutması gerekir.",
+    recovery_email_delivery_allow: "Kurtarma postasına izin ver",
+    recovery_email_delivery_allowed: "Bu adres için kurtarma postası açık.",
+    recovery_email_delivery_failed: "Kurtarma postası açılamadı. Yeniden deneyin.",
     failed_save_profile_color: "Renk seçiminiz kaydedilmedi. Tekrar deneyin.",
     image_load_failed:
       "Bu görsel yüklenmedi. Sayfayı yenilemeyi deneyin.",
@@ -2237,10 +2242,10 @@ export const tr = {
     contact_count: "{{count}} kişi",
     tray_show: "Aster Mail'i göster",
     tray_quit: "Çık",
-    tray_troubleshooting: "Pencere boşsa",
-    tray_compat_on: "Uyumluluk modunda yeniden başlat",
-    tray_compat_off: "Donanım hızlandırmayla yeniden başlat",
-    tray_display_reset: "Ekran önbelleğini sıfırla ve yeniden başlat",
+    tray_troubleshooting: "Görüntü sorunları (boş veya siyah pencere)",
+    tray_compat_on: "Uyumluluk modunu kullan ve yeniden başlat (açık kalır)",
+    tray_compat_off: "Donanım hızlandırmayı kullan ve yeniden başlat (varsayılan)",
+    tray_display_reset: "Ekran önbelleğini temizle ve yeniden başlat",
     push_new_message: "Yeni bir mesajınız var",
     new_reaction_body: "Yeni bir tepkiniz var",
     too_many_recipients_in_field:
@@ -2484,6 +2489,8 @@ export const tr = {
       "Kapatmadan önce yeni kodları kaydedin. Yalnızca bir kez gösterilir.",
     recovery_codes_saved_checkbox:
       "Kurtarma kodlarımı güvenli bir yere kaydettim.",
+    recovery_codes_backup_ahead:
+      "Bu cihazda sunucudakinden daha yeni bir kurtarma yedeği olduğu için kurtarma kodlarınız kaydedilemedi. Yardım için destek ekibiyle iletişime geçin.",
     recovery_codes_save_failed:
       "Kurtarma kodlarınız sunucuya kaydedilemedi. Yeniden deneyin.",
     recovery_codes_required_save_desc:
@@ -3224,6 +3231,7 @@ export const tr = {
     alias_delivery_log_reason_alias_rule: "Kural tarafından düşürüldü",
     alias_delivery_log_reason_alias_disabled: "Rumuz devre dışıydı",
     alias_delivery_log_reason_unknown: "Engellendi",
+    alias_delivery_log_from: "{{sender}} adresinden",
     alias_delivery_title: "Teslimat",
     alias_delivery_folder: "Teslim edilecek yer",
     alias_delivery_folder_desc:
@@ -4602,6 +4610,14 @@ export const tr = {
     hide_dock_on_close: "Pencereyi kapattığında Dock’tan gizle",
     hide_dock_on_close_description:
       "Pencereyi kapattığında Aster Mail, Dock’tan ve uygulama değiştiriciden çıkar ve menü çubuğunda çalışmaya devam eder. Yeniden açmak için menü çubuğundaki simgesini tıkla.",
+    download_location: "İndirme konumu",
+    download_location_description: "İndirdiğiniz dosyaların kaydedileceği klasörü seçin.",
+    download_location_change: "Değiştir",
+    download_location_reset: "Sıfırla",
+    download_location_changed: "İndirmeler artık seçtiğiniz klasöre kaydediliyor.",
+    download_location_reset_done: "İndirmeler artık İndirilenler klasörünüze kaydediliyor.",
+    download_location_unwritable: "İndirmeleri bu klasöre kaydedemezsiniz. Farklı bir klasör seçin.",
+    download_location_unavailable: "Bu klasör kullanılamıyor. Tekrar kullanılabilir olana kadar indirmeler İndirilenler klasörünüze kaydediliyor.",
     time_format: "Saat formatı",
     time_format_description: "Saatin nasıl görüntüleneceğini seçin",
     twelve_hours: "12 saat",
@@ -6404,6 +6420,11 @@ export const tr = {
     import_folder_hint:
       "Bazı e-postaları bulamıyor musunuz? Spam ve Gönderilmiş klasörlerini kontrol edin - içe aktarılan e-postalar orada sıralanmış olabilir.",
     n_failed_count: "{{count}} başarısız",
+    import_failure_read_failed: "{{count}} öğe dosyadan okunamadı",
+    import_failure_prepare_failed: "{{count}} öğe içe aktarma için hazırlanamadı",
+    import_failure_server_rejected: "{{count}} öğe sunucu tarafından kabul edilmedi",
+    import_failure_upload_failed: "{{count}} öğe yüklenemedi. Bağlantınızı kontrol edin.",
+    import_retry_failed: "Başarısız olanları yeniden dene",
     import_folders_skipped:
       "{{count}} klasör oluşturulamadı, bu yüzden iletileri gelen kutunuzda.",
     import_folders_skipped_one:
@@ -9805,6 +9826,8 @@ export const tr = {
     unsubscribe: "Aboneliği iptal et",
     copy_code: "Kodu kopyala",
     copy_code_value: "{{code}} kodunu kopyala",
+    code_card_title: "Kodunuz",
+    code_card_caption: "Aster bu kodu cihazınızda buldu.",
     copy_subject: "Konuyu kopyala",
     code_copied: "Kod kopyalandı",
     subject_copied: "Konu kopyalandı",
@@ -10718,7 +10741,10 @@ export const tr = {
     fetching_auth_data: "Kimlik doğrulama verileri alınıyor...",
     verifying_credentials: "Kimlik bilgileri doğrulanıyor...",
     sign_in_enhanced_unavailable: "Aster Mail bu hesap için gelişmiş oturum açma korumasını kullanamadı, bu nedenle henüz oturum açmadınız. Parolanızı başka bir cihazda değiştirdiyseniz standart korumayla devam etmek için yeniden oturum açın.",
+    sign_in_older_method_requested: "Sunucu bu cihazdan hesabınız için eski oturum açma yöntemini kullanmasını istedi, bu nedenle henüz oturum açmadınız. Şifrenizi başka bir cihazda değiştirmediyseniz bu durum yaşanmamalıdır. Değiştirdiyseniz devam etmek için tekrar oturum açın. Değiştirmediyseniz bu cihazda oturum açmayın ve destek ekibiyle iletişime geçin.",
     sign_in_standard_protection: "Gelişmiş oturum açma koruması şu anda kullanılamıyor, bu yüzden standart korumayla oturum açtınız.",
+    sign_in_enhanced_required: "Aster Mail gelişmiş oturum açma korumasını kullanamadı, bu nedenle oturum açmadınız. Bu cihaz bu hesapta yalnızca gelişmiş korumayla oturum açar. Birkaç dakika sonra yeniden deneyin.",
+    checkout_link_expired: "Bu oturum açma bağlantısının süresi doldu. Kullanıcı adınız ve parolanızla oturum açın.",
     decrypting_vault: "Anahtar kasanız çözülüyor...",
     getting_user_info: "Kullanıcı bilgileri alınıyor...",
     checkout_confirm_title: "Oturum açmayı tamamlayın",
@@ -11230,8 +11256,6 @@ export const tr = {
     use_another_method: "Başka bir doğrulama yöntemi kullanın",
     webauthn_not_supported:
       "Bu tarayıcı güvenlik anahtarlarını desteklemiyor. Farklı bir tarayıcı deneyin veya şifrenizle oturum açın.",
-    account_flagged_notice:
-      "Otomatik güvenlik sistemimiz hesabınıza şimdilik kısıtlamalar uyguladı ve birkaç özellik kullanılamayabilir. Hesabınızın geri kalanı normal çalışıyor. Bunun bir hata olduğunu düşünüyorsanız hello@astermail.org ile iletişime geçin.",
     username_in_use: "Bu kullanıcı adı zaten alınmış. Başka bir ad deneyin.",
     password_breach_warning:
       "Bu şifre bir veri ihlalinde ortaya çıktı. Başka bir şifre kullanmanız önerilir.",
@@ -11566,6 +11590,10 @@ export const tr = {
       "İleti parolası çok zayıf, bu yüzden ileti gönderilmedi. En az 12 karakter kullanın ve bir rakam, bir sembol ya da büyük ve küçük harfler ekleyin.",
     recipient_key_untrusted:
       "Bir alıcının şifreleme anahtarı değişti, bu yüzden ileti gönderilmedi. Göndermek için değişikliği bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    sent_copy_keys_missing:
+      "Hesabınızın yayımlanmış şifreleme anahtarı yok. Bu nedenle Gönderilenler'deki bu iletinin kopyası diğer cihazlarınızda açılmayabilir.",
+    recipient_lane_key_refused:
+      "Bir alıcının yayımladığı şifreleme anahtarı doğrulamayı geçemedi, bu yüzden ileti gönderilmedi. Alıcı Aster'ı açıp yeni anahtarlar yayımlayana kadar yeniden göndermek işe yaramaz. Taslağınız kaydedildi.",
     recipient_key_unreadable:
       "Bir alıcının kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden ileti gönderilmedi. Göndermek için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     key_trust_check_failed:
@@ -11626,6 +11654,7 @@ export const tr = {
     domain_reserved:
       "astermail.org veya aster.cx alan adlarını burada kullanamazsınız. Sahip olduğunuz başka bir alan adını kullanın.",
     domain_invalid_format: "Geçerli bir alan adı girin.",
+    domain_www_prefix: "Alan adınızı www olmadan girin.",
     domain_invalid_label:
       "Bu alan adının bir bölümü çok uzun veya çok kısa. Alan adını kontrol edin ve tekrar deneyin.",
     domain_invalid_chars:
@@ -13101,6 +13130,7 @@ export const tr = {
     start_minimized: "küçültülmüş başlat, küçültülmüş, arka plan, başlangıçta gizli, sistem tepsisi",
     close_to_tray: "pencere kapanınca çalışmaya devam et, sistem tepsisi, tepsi, arka plan, kapat",
     hide_dock_on_close: "Dock'tan gizle, Dock, menü çubuğu, uygulama değiştirici, uygulamayı gizle",
+    download_location: "indirme, indirmeler, klasör, kayıt konumu, kaydet, indirme yolu, ekler",
     sidebar_mail_items: "posta öğeleri, kenar çubuğu, posta kutuları, klasörler, klasörleri göster, klasörleri gizle",
     sidebar_show_all_folders: "klasörler, tüm klasörleri göster, daha fazla klasör, klasörleri genişlet, kenar çubuğu",
     quick_preview_text: "önizleme metni, önizleme, özet, ileti önizlemesi, önizleme satırları",

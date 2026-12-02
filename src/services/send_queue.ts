@@ -244,7 +244,7 @@ class SendQueue {
       in_reply_to: email.in_reply_to,
       force_pgp: email.force_pgp,
       pgp_recipients: email.pgp_recipients,
-      allow_non_post_quantum: email.allow_non_post_quantum,
+      post_quantum_grant: email.post_quantum_grant,
       scheduled_time,
       timeout_id,
       callbacks: {
@@ -269,11 +269,11 @@ class SendQueue {
     return cancelled;
   }
 
-  async send_now(id: string): Promise<void> {
+  async send_now(id: string): Promise<boolean> {
     const current_email = this.find_and_remove(id);
 
     if (!current_email) {
-      return;
+      return false;
     }
 
     window.clearTimeout(current_email.timeout_id);
@@ -300,6 +300,8 @@ class SendQueue {
         );
       }
     });
+
+    return true;
   }
 
   get_queued(): QueuedEmailInternal | null {
@@ -407,8 +409,8 @@ export function cancel_send(id: string): QueuedEmail | null {
   };
 }
 
-export async function send_now(id: string): Promise<void> {
-  await send_queue.send_now(id);
+export async function send_now(id: string): Promise<boolean> {
+  return send_queue.send_now(id);
 }
 
 export function get_queued_email(): QueuedEmail | null {
@@ -599,7 +601,7 @@ async function prepare_email_with_plans(
     bundled_body_for_recipient,
     { to: email.to, cc: email.cc, bcc: email.bcc },
     sender_email,
-    email.allow_non_post_quantum === true,
+    email.post_quantum_grant,
   );
 
   const internal_copy_is_encrypted = is_encrypted || !!internal_encrypted_body;

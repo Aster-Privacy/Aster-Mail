@@ -175,7 +175,7 @@ vi.mock("@/lib/forward_css_inliner", () => ({
 vi.mock("@/services/scheduled_send_gate", () => ({
   check_scheduled_send: vi.fn(async () => ({
     proceed: true,
-    allow_non_post_quantum: false,
+    post_quantum_grant: undefined,
   })),
 }));
 

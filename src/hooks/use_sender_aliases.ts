@@ -556,7 +556,8 @@ export function use_sender_aliases(
 
   useEffect(() => {
     return on_keys_ready(() => {
-      if (!cache_populated) load_aliases();
+      if (cache_populated) publish_own_address_entries();
+      else load_aliases();
     });
   }, [load_aliases]);
 

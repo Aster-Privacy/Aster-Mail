@@ -257,6 +257,7 @@ export function remember_measured_height(
 }
 
 export const CONTENT_READY_FALLBACK_MS = 1500;
+export const MAX_FRAME_RESTORES = 3;
 
 export const SETTLE_REMEASURE_DELAYS_MS = [250, 700, 1400];
 

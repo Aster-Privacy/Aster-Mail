@@ -319,7 +319,10 @@ export function parse_headers(headers_raw: string): Record<string, string> {
       return;
     }
 
-    headers[key] = decode_header(reinterpret_as_utf8(current_value));
+    const reinterpreted = reinterpret_as_utf8(current_value);
+
+    headers[key] = decode_header(reinterpreted);
+    if (key === "x-gmail-labels") headers[`${key}-raw`] = reinterpreted;
   };
 
   for (const line of lines) {

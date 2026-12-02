@@ -46,6 +46,7 @@ export interface RecoveryEmailData {
   verified: boolean;
   exists: boolean;
   step_up_required: boolean;
+  needs_server_copy?: boolean;
 }
 
 export const EMPTY_RECOVERY_EMAIL: RecoveryEmailData = {
@@ -625,6 +626,11 @@ export async function get_recovery_email(
       verified: verified ?? false,
       exists,
       step_up_required,
+      needs_server_copy:
+        !read_with_retired_key &&
+        is_readable_recovery_email(email) &&
+        Boolean(verified) &&
+        !has_server_enc,
     };
 
     if (!decrypt_failed) {
@@ -633,29 +639,41 @@ export async function get_recovery_email(
 
     if (read_with_retired_key) {
       schedule_retired_key_reseal(vault);
-    } else if (
-      is_readable_recovery_email(email) &&
-      recovery_data.verified &&
-      !has_server_enc
-    ) {
-      hash_recovery_email(email)
-        .then((email_hash) =>
-          api_client.post("/core/v1/recovery/email/server-enc", {
-            plaintext_email: email,
-            email_hash,
-          }),
-        )
-        .catch((caught) =>
-          ignore_error(
-            "services/api/recovery_email:get_recovery_email",
-            caught,
-          ),
-        );
     }
 
     return { data: recovery_data };
   } catch {
     return { data: EMPTY_RECOVERY_EMAIL };
+  }
+}
+
+export async function allow_recovery_email_delivery(
+  data: RecoveryEmailData,
+): Promise<boolean> {
+  const email = data.email;
+
+  if (!data.needs_server_copy || !is_readable_recovery_email(email)) {
+    return false;
+  }
+
+  try {
+    const email_hash = await hash_recovery_email(email);
+    const response = await api_client.post(
+      "/core/v1/recovery/email/server-enc",
+      { plaintext_email: email, email_hash },
+    );
+
+    if (response.error) {
+      return false;
+    }
+
+    set_cached_recovery_data({ ...data, needs_server_copy: false });
+
+    return true;
+  } catch (caught) {
+    ignore_error("services/api/recovery_email:allow_delivery", caught);
+
+    return false;
   }
 }
 

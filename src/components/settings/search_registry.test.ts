@@ -117,9 +117,10 @@ describe("settings search registry", () => {
       has_devices: false,
     };
 
-    for (const tab of ["developer", "updates", "family", "trusted_devices"]) {
+    for (const tab of ["developer", "updates", "family"]) {
       expect(is_settings_tab_available(tab, none)).toBe(false);
     }
+    expect(is_settings_tab_available("trusted_devices", none)).toBe(true);
     expect(is_settings_tab_available("blocked", none)).toBe(true);
     expect(is_settings_tab_available(undefined, none)).toBe(true);
     expect(

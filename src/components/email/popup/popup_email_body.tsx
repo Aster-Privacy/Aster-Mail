@@ -35,6 +35,7 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import { Button } from "@aster/ui";
 
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
+import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { invite_attachment_hints } from "@/services/calendar/invite_detect";
@@ -62,6 +63,7 @@ interface ExtractionResult {
   has_shipping_details: boolean;
   purchase: ExtractedPurchaseDetails | null;
   shipping: ExtractedShippingDetails | null;
+  verification_code?: string | null;
 }
 
 interface PopupEmailBodyProps {
@@ -297,6 +299,17 @@ export function PopupEmailBody({
       {is_offline_copy && <OfflineCopyNotice />}
       <div className="flex-1 overflow-y-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-4 pb-6">
         <div className="w-full min-w-0">
+          <VerificationCodeCard
+            body_html={email.html_content}
+            body_text={email.body}
+            className="mb-4 sm:mb-6"
+            code={extraction_result?.verification_code}
+            email_id={email.id}
+            is_spam={!!is_spam}
+            sender_email={email.sender_email}
+            sender_name={email.sender}
+          />
+
           {extraction_result?.has_purchase_details &&
             extraction_result.purchase && (
               <PurchaseDetailsBanner

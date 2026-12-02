@@ -18,6 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  move_destination_message,
+  resolve_destination_folder_token,
+} from "@/hooks/email_actions/move_destination";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
@@ -161,6 +165,7 @@ export function EmailPopupViewer({
       folder_move_in_flight.current = true;
 
       let failed = false;
+      let destination_token: string | null = target_folder_token;
 
       try {
         const cleared = await bulk_update_metadata_by_ids([email_id], {
@@ -179,6 +184,12 @@ export function EmailPopupViewer({
               );
 
           failed = results.some((result) => !!result.error);
+
+          if (!failed && !target_folder_token) {
+            destination_token = await resolve_destination_folder_token([
+              email_id,
+            ]);
+          }
         }
       } catch {
         failed = true;
@@ -213,9 +224,14 @@ export function EmailPopupViewer({
       emit_mail_changed();
       invalidate_mail_stats();
       show_action_toast({
-        message: target_folder_token
-          ? viewer.t("common.moved_to_folder", { folder: folder_name })
-          : viewer.t("common.moved_to_inbox_toast"),
+        message: move_destination_message(
+          viewer.t,
+          destination_token,
+          (token) =>
+            token === target_folder_token
+              ? folder_name
+              : folder_options.find((folder) => folder.id === token)?.name,
+        ),
         action_type: "restore",
         email_ids: [email_id],
       });
