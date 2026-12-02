@@ -20,7 +20,11 @@
 //
 import type { Attachment } from "@/components/compose/compose_shared";
 
-import { encrypt_for_recipients } from "./send_queue_body_encryption";
+import {
+  encrypt_for_recipients,
+  seal_body_for_self,
+} from "./send_queue_body_encryption";
+import { canonical_address_form } from "./crypto/address_identity_entry";
 import { fetch_internal_public_keys } from "./send_queue_recipients";
 import { is_internal_recipient } from "./recipient_classification";
 import {
@@ -75,7 +79,44 @@ export function hidden_internal_bcc(
   );
 }
 
-function shared_targets(recipients: PrivateBccRecipients): string[] {
+export async function own_address_forms(
+  sender_email: string,
+): Promise<Set<string>> {
+  const forms = new Set<string>();
+  const sender_form = canonical_address_form(sender_email);
+
+  if (sender_form) forms.add(sender_form);
+
+  const { get_current_account } = await import("@/services/account_manager");
+  const account = await get_current_account().catch(() => null);
+  const primary_form = canonical_address_form(account?.user?.email ?? "");
+
+  if (primary_form) forms.add(primary_form);
+
+  return forms;
+}
+
+export function own_internal_recipients(
+  recipients: PrivateBccRecipients,
+  own_forms: Set<string>,
+): string[] {
+  const all = [
+    ...recipients.to,
+    ...(recipients.cc ?? []),
+    ...(recipients.bcc ?? []),
+  ];
+
+  return unique_lower(all).filter((r) => {
+    const form = canonical_address_form(r);
+
+    return is_internal_recipient(r) && form !== "" && own_forms.has(form);
+  });
+}
+
+function shared_targets(
+  recipients: PrivateBccRecipients,
+  own_forms: Set<string> = new Set(),
+): string[] {
   const hidden = new Set(
     hidden_internal_bcc(recipients).map((r) => r.toLowerCase()),
   );
@@ -84,7 +125,11 @@ function shared_targets(recipients: PrivateBccRecipients): string[] {
     ...recipients.to,
     ...(recipients.cc ?? []),
     ...(recipients.bcc ?? []),
-  ].filter((r) => !hidden.has(r.trim().toLowerCase()));
+  ].filter(
+    (r) =>
+      !hidden.has(r.trim().toLowerCase()) &&
+      !own_forms.has(canonical_address_form(r)),
+  );
 }
 
 export async function encrypt_with_private_bcc(
@@ -100,7 +145,10 @@ export async function encrypt_with_private_bcc(
     ...(recipients.bcc ?? []),
   ];
 
-  if (hidden.length === 0) {
+  const own_forms = await own_address_forms(sender_email);
+  const own_recipients = own_internal_recipients(recipients, own_forms);
+
+  if (hidden.length === 0 && own_recipients.length === 0) {
     return encrypt_for_recipients(
       body,
       all,
@@ -109,20 +157,35 @@ export async function encrypt_with_private_bcc(
     );
   }
 
-  const targets = shared_targets(recipients);
+  const own_lower = new Set(own_recipients.map((r) => r.toLowerCase()));
+  const targets = shared_targets(recipients, own_forms);
   const has_external = targets.some((r) => !is_internal_recipient(r));
   const shared_internal = targets.filter(is_internal_recipient);
 
-  const shared = await encrypt_for_recipients(
-    body,
-    shared_internal.length > 0 ? shared_internal : [sender_email],
-    sender_email,
-    allow_non_post_quantum,
-  );
+  const shared =
+    shared_internal.length === 0 && own_recipients.length > 0
+      ? {
+          encrypted_body: await seal_body_for_self(body, sender_email),
+          is_encrypted: true,
+        }
+      : await encrypt_for_recipients(
+          body,
+          shared_internal.length > 0 ? shared_internal : [sender_email],
+          sender_email,
+          allow_non_post_quantum,
+        );
 
   const recipient_bodies: Record<string, string> = {};
 
-  for (const recipient of hidden) {
+  for (const recipient of unique_lower([...hidden, ...own_recipients])) {
+    if (own_lower.has(recipient.toLowerCase())) {
+      recipient_bodies[recipient] = await seal_body_for_self(
+        body,
+        sender_email,
+      );
+      continue;
+    }
+
     const own = await encrypt_for_recipients(
       body,
       [recipient],

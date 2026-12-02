@@ -584,3 +584,36 @@ export async function encrypt_for_recipients(
     );
   }
 }
+
+export async function seal_body_for_self(
+  body: string,
+  sender_email: string,
+): Promise<string> {
+  const failure = () =>
+    create_error(
+      "encryption_failed",
+      get_active_translations().errors.failed_encrypt_envelope,
+    );
+
+  const vault = get_vault_from_memory();
+  const own_public_key = await derive_own_public_key();
+
+  if (!vault || !own_public_key) throw failure();
+
+  await load_openpgp();
+
+  try {
+    const passphrase = get_passphrase_from_memory();
+    const signs_with_account_key = await sender_uses_account_key(sender_email);
+    const signing_key =
+      signs_with_account_key && vault.identity_key && passphrase
+        ? [vault.identity_key, ...(vault.previous_keys ?? [])].map(
+            (armored_secret_key) => ({ armored_secret_key, passphrase }),
+          )
+        : undefined;
+
+    return await encrypt_message_multi(body, [own_public_key], signing_key);
+  } catch {
+    throw failure();
+  }
+}
