@@ -172,7 +172,7 @@ describe("post-quantum prompt only for real Aster accounts", () => {
       "body",
       [OUTSIDE],
       SENDER,
-      false,
+      undefined,
     );
 
     expect(result).toEqual({ encrypted_body: "body", is_encrypted: false });

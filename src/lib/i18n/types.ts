@@ -10455,6 +10455,8 @@ export interface ErrorTranslations {
   message_password_too_weak: string;
   recipient_key_untrusted: string;
   recipient_key_unreadable: string;
+  sent_copy_keys_missing: string;
+  recipient_lane_key_refused: string;
   key_trust_check_failed: string;
   recipient_classification_unavailable: string;
   failed_send_external: string;
