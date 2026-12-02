@@ -1,0 +1,289 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  ratchet_calls: [] as string[][],
+  self_calls: [] as string[],
+  account_id: "acct-1" as string | null,
+  aliases: [] as string[],
+  domains: [] as { id: string; domain_name: string; status: string; catch_all_enabled: boolean }[],
+  domain_locals: [] as string[],
+}));
+
+vi.mock("@/services/api/aliases", () => ({
+  list_all_aliases: vi.fn(async () => ({ aliases: h.aliases, error: null })),
+  decrypt_aliases: vi.fn(async (list: string[]) =>
+    list.map((full_address) => ({ full_address })),
+  ),
+}));
+
+vi.mock("@/services/api/domains", () => ({
+  list_domains: vi.fn(async () => ({ data: { domains: h.domains } })),
+  list_domain_addresses: vi.fn(async () => ({
+    data: { addresses: h.domain_locals },
+  })),
+  decrypt_domain_addresses: vi.fn(async (list: string[]) =>
+    list.map((local_part) => ({ local_part })),
+  ),
+}));
+
+vi.mock("@/services/account_manager", () => ({
+  get_current_account_id: vi.fn(async () => h.account_id),
+  get_current_account: vi.fn(async () => ({
+    user: { id: "user-1", email: "windy@astermail.org", username: "windy" },
+  })),
+}));
+
+vi.mock("./send_queue_body_encryption", () => ({
+  encrypt_for_recipients: vi.fn(async (_body: string, recipients: string[]) => {
+    h.ratchet_calls.push(recipients);
+
+    return {
+      encrypted_body: `ratchet:${recipients.join(",")}`,
+      is_encrypted: true,
+    };
+  }),
+  seal_body_for_self: vi.fn(async (_body: string, sender: string) => {
+    h.self_calls.push(sender);
+
+    return "-----BEGIN PGP MESSAGE-----\nself\n-----END PGP MESSAGE-----";
+  }),
+}));
+
+import {
+  encrypt_with_private_bcc,
+  own_address_forms,
+  learn_own_addresses,
+  own_internal_recipients,
+} from "./send_private_bcc";
+import {
+  forget_own_addresses,
+  read_self_addresses,
+} from "./own_address_registry";
+
+const ME = "windy@astermail.org";
+const PGP_PREFIX = "-----BEGIN PGP MESSAGE-----";
+
+describe("self-send sealing", () => {
+  beforeEach(() => {
+    h.ratchet_calls = [];
+    h.self_calls = [];
+    h.account_id = "acct-1";
+    h.aliases = [];
+    h.domains = [];
+    h.domain_locals = [];
+    forget_own_addresses();
+  });
+
+  it("seals a send to your own address without a ratchet copy", async () => {
+    const result = await encrypt_with_private_bcc("hi", { to: [ME] }, ME);
+
+    expect([...new Set(h.self_calls)]).toEqual([ME]);
+    expect(result.recipient_bodies?.[ME]?.startsWith(PGP_PREFIX)).toBe(true);
+    expect(h.ratchet_calls.flat()).not.toContain(ME);
+  });
+
+  it("keeps the ratchet for others and seals only the self copy", async () => {
+    const other = "friend@astermail.org";
+    const result = await encrypt_with_private_bcc(
+      "hi",
+      { to: [other, ME] },
+      ME,
+    );
+
+    expect(h.ratchet_calls).toEqual([[other]]);
+    expect(result.encrypted_body).toBe(`ratchet:${other}`);
+    expect(Object.keys(result.recipient_bodies ?? {})).toEqual([ME]);
+  });
+
+  it("treats case, dot and plus-tag variants of your address as self", async () => {
+    const variants = [
+      "Windy@AsterMail.org",
+      "w.indy@astermail.org",
+      "windy+news@astermail.org",
+    ];
+
+    for (const variant of variants) {
+      h.ratchet_calls = [];
+      const result = await encrypt_with_private_bcc(
+        "hi",
+        { to: [variant] },
+        ME,
+      );
+
+      expect(Object.keys(result.recipient_bodies ?? {})).toEqual([variant]);
+      expect(h.ratchet_calls.flat()).not.toContain(variant);
+    }
+  });
+
+  it("never treats look-alike or other users' addresses as self", async () => {
+    const lookalikes = [
+      "windy@astermail.org.evil.com",
+      "windy@aster.cx",
+      "windyy@astermail.org",
+      "windy@astermai1.org",
+      "wind@astermail.org",
+    ];
+
+    for (const lookalike of lookalikes) {
+      h.ratchet_calls = [];
+      h.self_calls = [];
+      await encrypt_with_private_bcc("hi", { to: [lookalike] }, ME);
+
+      expect(h.self_calls).toEqual([]);
+      expect(h.ratchet_calls.flat()).toContain(lookalike);
+    }
+  });
+
+  it("keeps another user's alias on the ratchet path", async () => {
+    const alias = "windy.other@realiased.me";
+    const forms = await own_address_forms(ME);
+
+    expect(own_internal_recipients({ to: [alias] }, forms)).toEqual([]);
+
+    await encrypt_with_private_bcc("hi", { to: [alias, ME] }, ME);
+
+    expect(h.ratchet_calls.flat()).toContain(alias);
+    expect(h.ratchet_calls.flat()).not.toContain(ME);
+  });
+
+  it("does not seal for self when you are not a recipient", async () => {
+    const other = "friend@astermail.org";
+    const result = await encrypt_with_private_bcc("hi", { to: [other] }, ME);
+
+    expect(h.self_calls).toEqual([]);
+    expect(result.recipient_bodies).toBeUndefined();
+    expect(h.ratchet_calls).toEqual([[other]]);
+  });
+
+  it("does not downgrade a hidden recipient in a mixed send", async () => {
+    const hidden = "secret@astermail.org";
+    const result = await encrypt_with_private_bcc(
+      "hi",
+      { to: [ME], bcc: [hidden] },
+      ME,
+    );
+
+    expect(h.ratchet_calls.flat()).toContain(hidden);
+    expect(result.recipient_bodies?.[hidden]).toBe(`ratchet:${hidden}`);
+    expect(result.recipient_bodies?.[ME]?.startsWith(PGP_PREFIX)).toBe(true);
+  });
+
+  it("seals a server-reported own alias as self once it is verified", async () => {
+    const alias = "windy.other@realiased.me";
+    h.aliases = [alias];
+
+    await encrypt_with_private_bcc("hi", { to: [alias, ME] }, ME);
+    expect(h.ratchet_calls.flat()).toContain(alias);
+
+    h.ratchet_calls = [];
+    expect(await learn_own_addresses([alias], ME)).toBe(1);
+    expect(await learn_own_addresses([alias], ME)).toBe(0);
+
+    const result = await encrypt_with_private_bcc(
+      "hi",
+      { to: [alias, ME] },
+      ME,
+    );
+
+    expect(h.ratchet_calls.flat()).not.toContain(alias);
+    expect(result.recipient_bodies?.[alias]?.startsWith(PGP_PREFIX)).toBe(true);
+  });
+
+  it("refuses to learn a contact a hostile server names as own", async () => {
+    const contact = "friend@astermail.org";
+
+    expect(await learn_own_addresses([contact], ME)).toBe(0);
+
+    const result = await encrypt_with_private_bcc("hi", { to: [contact] }, ME);
+
+    expect(h.self_calls).toEqual([]);
+    expect(h.ratchet_calls.flat()).toContain(contact);
+    expect(result.recipient_bodies?.[contact]).toBeUndefined();
+  });
+
+  it("learns an address on an active own custom domain only", async () => {
+    h.domains = [
+      {
+        id: "d1",
+        domain_name: "mine.example",
+        status: "active",
+        catch_all_enabled: false,
+      },
+    ];
+    h.domain_locals = ["me"];
+
+    expect(await learn_own_addresses(["me@mine.example"], ME)).toBe(1);
+    expect(await learn_own_addresses(["other@mine.example"], ME)).toBe(0);
+    expect(await learn_own_addresses(["me@theirs.example"], ME)).toBe(0);
+  });
+
+  it("keeps learned addresses separate per account", async () => {
+    const alias = "windy.other@realiased.me";
+    h.aliases = [alias];
+
+    await learn_own_addresses([alias], ME);
+    await encrypt_with_private_bcc("hi", { to: [alias] }, ME);
+    expect(h.self_calls.length).toBeGreaterThan(0);
+
+    h.account_id = "acct-2";
+    h.self_calls = [];
+    h.ratchet_calls = [];
+    await encrypt_with_private_bcc("hi", { to: [alias] }, ME);
+
+    expect(h.self_calls).toEqual([]);
+    expect(h.ratchet_calls.flat()).toContain(alias);
+  });
+
+  it("forgets learned addresses on logout or switch", async () => {
+    const alias = "windy.other@realiased.me";
+    h.aliases = [alias];
+
+    await learn_own_addresses([alias], ME);
+    forget_own_addresses();
+    h.self_calls = [];
+    await encrypt_with_private_bcc("hi", { to: [alias] }, ME);
+
+    expect(h.self_calls).toEqual([]);
+  });
+
+  it("reads the structured address list and ignores junk", () => {
+    expect(
+      read_self_addresses({
+        self_addresses: ["a@astermail.org", 5, "bad", "b@aster.cx <x>"],
+      }),
+    ).toEqual(["a@astermail.org"]);
+    expect(read_self_addresses(undefined)).toEqual([]);
+    expect(read_self_addresses({ self_addresses: "a@b.c" })).toEqual([]);
+  });
+
+  it("keeps an external copy when an own-form address is not internal", async () => {
+    const sender = "windy@custom.example";
+    const result = await encrypt_with_private_bcc(
+      "hi",
+      { to: [sender], bcc: ["secret@astermail.org"] },
+      sender,
+    );
+
+    expect(result.is_encrypted).toBe(false);
+    expect(result.internal_encrypted_body).toBeDefined();
+  });
+});

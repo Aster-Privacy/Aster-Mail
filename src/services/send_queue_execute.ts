@@ -38,7 +38,11 @@ import { check_send_readiness_internal } from "./send_queue_body_encryption";
 import {
   encrypt_attachments_with_private_bcc,
   encrypt_with_private_bcc,
+  learn_own_addresses,
+  SELF_COPY_REQUIRED_CODE,
+  SelfCopyRequiredError,
 } from "./send_private_bcc";
+import { read_self_addresses } from "./own_address_registry";
 import { create_sent_envelope } from "./send_queue_envelope";
 import { build_sent_encryption_evidence } from "./crypto/sent_encryption_evidence";
 import { encrypt_with_ephemeral_key } from "./send_queue_ephemeral";
@@ -113,7 +117,24 @@ export async function execute_send(
   const attachment_plans: SealedAttachmentPlan[] = [];
 
   try {
-    return await execute_send_with_plans(email, attachment_plans);
+    try {
+      return await execute_send_with_plans(email, attachment_plans);
+    } catch (caught) {
+      if (
+        caught instanceof SelfCopyRequiredError &&
+        (await learn_own_addresses(
+          caught.addresses,
+          email.sender_email || (await resolve_current_user())?.email || "",
+        )) > 0
+      ) {
+        for (const plan of attachment_plans.splice(0)) {
+          wipe_sealed_attachment_plan(plan);
+        }
+
+        return await execute_send_with_plans(email, attachment_plans);
+      }
+      throw caught;
+    }
   } finally {
     for (const plan of attachment_plans) {
       wipe_sealed_attachment_plan(plan);
@@ -301,6 +322,7 @@ async function execute_send_with_plans(
       internal_copy_is_encrypted,
       client_copies !== undefined,
       attachment_plan?.session_keys,
+      sender_email,
     );
   }
 
@@ -344,6 +366,10 @@ async function execute_send_with_plans(
   const result = await send_simple_email(request);
 
   if (!result.data?.success) {
+    if (result.server_code === SELF_COPY_REQUIRED_CODE) {
+      throw new SelfCopyRequiredError(read_self_addresses(result.details));
+    }
+
     const refusal = describe_send_refusal(result);
 
     if (refusal) {

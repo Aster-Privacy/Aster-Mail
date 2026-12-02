@@ -52,6 +52,8 @@ vi.mock("@/services/crypto/account_data_writer", () => ({
 }));
 vi.mock("@/services/send_private_bcc", () => ({
   encrypt_with_private_bcc: vi.fn(),
+  learn_own_addresses: vi.fn(async () => 0),
+  SELF_COPY_REQUIRED_CODE: "SELF_COPY_REQUIRED",
 }));
 vi.mock("@/utils/email_crypto", () => ({
   build_subject_bundle: (subject: string, body: string) =>

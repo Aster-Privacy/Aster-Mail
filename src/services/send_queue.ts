@@ -71,6 +71,7 @@ import { is_internal_email } from "./api/keys";
 import {
   encrypt_attachments_with_private_bcc,
   encrypt_with_private_bcc,
+  learn_own_addresses,
 } from "./send_private_bcc";
 import {
   plan_sealed_attachments,
@@ -686,6 +687,7 @@ async function prepare_email_with_plans(
       internal_copy_is_encrypted,
       client_copies !== undefined,
       attachment_plan?.session_keys,
+      sender_email,
     );
   }
 
@@ -788,7 +790,26 @@ export async function queue_email_to_server(
 
     prepared.request.delay_seconds = delay_seconds;
 
+    const delay = delay_seconds;
     const options: QueueEmailOptions = {
+      rebuild_after_self_copy: async (addresses) => {
+        const learned = await learn_own_addresses(
+          addresses,
+          email.sender_email || "",
+        );
+
+        if (learned === 0) return null;
+
+        const rebuilt = await prepare_email_for_server_queue({
+          ...email,
+          body: prepare_outgoing_html(email.body),
+        });
+
+        if (!rebuilt) return null;
+        rebuilt.request.delay_seconds = delay;
+
+        return rebuilt.request;
+      },
       on_sent: (sent_id?: string) => {
         invalidate_mail_stats();
         callbacks.on_sent?.(sent_id);

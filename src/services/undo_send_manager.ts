@@ -24,6 +24,7 @@ import {
   type QueuedEmailStatus,
 } from "./api/undo_send";
 import { describe_send_refusal } from "./send_refusal";
+import { read_self_addresses } from "./own_address_registry";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 
@@ -46,7 +47,12 @@ export interface QueueEmailOptions {
   on_sent?: (sent_id?: string) => void;
   on_cancelled?: () => void;
   on_error?: (error: string) => void;
+  rebuild_after_self_copy?: (
+    addresses: string[],
+  ) => Promise<QueueEmailRequest | null>;
 }
+
+const SELF_COPY_REQUIRED = "SELF_COPY_REQUIRED";
 
 type PendingSendListener = (sends: PendingSend[]) => void;
 
@@ -79,8 +85,21 @@ class UndoSendManager {
   async queue_email(
     request: QueueEmailRequest,
     options: QueueEmailOptions = {},
+    retried: boolean = false,
   ): Promise<PendingSend | null> {
     const response = await undo_send_api.queue_email(request);
+
+    if (
+      !retried &&
+      response.server_code === SELF_COPY_REQUIRED &&
+      options.rebuild_after_self_copy
+    ) {
+      const rebuilt = await options.rebuild_after_self_copy(
+        read_self_addresses(response.details),
+      );
+
+      if (rebuilt) return this.queue_email(rebuilt, options, true);
+    }
 
     if (response.error || !response.data) {
       if (options.on_error) {
