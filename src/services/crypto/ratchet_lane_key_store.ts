@@ -39,6 +39,23 @@ const LANE_KEY_API = "/crypto/v1/ratchet/lane-key";
 const RECIPIENT_CACHE_MS = 10 * 60 * 1000;
 const OWN_REFRESH_MS = 60 * 1000;
 
+export class LaneKeyLookupUnavailableError extends Error {
+  constructor() {
+    super("lane key lookup unavailable");
+    this.name = "LaneKeyLookupUnavailableError";
+  }
+}
+
+function is_expired_record(record: string, identity_public: string): boolean {
+  const parsed = parse_lane_key_record(record);
+
+  return (
+    !!parsed &&
+    parsed.key.identity_public === identity_public &&
+    parsed.key.not_after <= now_seconds()
+  );
+}
+
 interface OwnLaneKeyRow {
   record: string;
   sealed_private: string;
@@ -103,7 +120,7 @@ export async function fetch_recipient_lane_key(
         identity_public,
         now_seconds(),
       );
-      settled = key !== null;
+      settled = key !== null || is_expired_record(response.data.record, identity_public);
     } else {
       settled = response.status === 404 || response.code === "NOT_FOUND";
     }
@@ -111,9 +128,9 @@ export async function fetch_recipient_lane_key(
     key = null;
   }
 
-  if (settled) {
-    recipient_cache.set(identity_public, { key, fetched_at: Date.now() });
-  }
+  if (!settled) throw new LaneKeyLookupUnavailableError();
+
+  recipient_cache.set(identity_public, { key, fetched_at: Date.now() });
 
   return key;
 }

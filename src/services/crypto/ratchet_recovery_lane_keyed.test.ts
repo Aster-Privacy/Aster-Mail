@@ -390,12 +390,31 @@ describe("sending picks the lane format from the recipient", () => {
         inputs.transcript,
       );
 
-    expect((await send())?.v).toBe(RECOVERY_LANE_VERSION);
+    await expect(send()).rejects.toThrow();
 
     server.recipient_unavailable = false;
     server.recipient_record = expected.record;
 
     expect((await send())?.v).toBe(2);
+  });
+
+  it("refuses to fall back when the published record does not verify", async () => {
+    vi.useFakeTimers({ now: NOW * 1000, toFake: ["Date"] });
+    const tampered = base64_to_array(expected.record);
+
+    tampered[tampered.length - 1] ^= 0xff;
+    server.recipient_record = array_to_base64(tampered);
+
+    await expect(
+      seal_lane_with_heal(
+        inputs.plaintext,
+        inputs.conversation_id,
+        sender,
+        RECIPIENT_EMAIL,
+        { identity_public: inputs.recipient_identity_public },
+        inputs.transcript,
+      ),
+    ).rejects.toThrow();
   });
 
   it("keeps the current lane format when no lane key is published", async () => {
