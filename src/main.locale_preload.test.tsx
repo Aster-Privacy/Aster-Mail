@@ -32,21 +32,25 @@ vi.mock("react-dom/client", () => ({
   },
 }));
 
-vi.mock("@/lib/i18n/translations", async (import_original) => {
-  const actual =
-    await import_original<typeof import("@/lib/i18n/translations")>();
+function mock_translations() {
+  vi.doMock("@/lib/i18n/translations", async (import_original) => {
+    const actual =
+      await import_original<typeof import("@/lib/i18n/translations")>();
 
-  return {
-    ...actual,
-    get_translations_async: (
-      code: Parameters<typeof actual.get_translations_async>[0],
-    ) => {
-      events.push(`load:${code}`);
+    await actual.get_translations_async("en");
 
-      return actual.get_translations_async(code);
-    },
-  };
-});
+    return {
+      ...actual,
+      get_translations_async: (
+        code: Parameters<typeof actual.get_translations_async>[0],
+      ) => {
+        events.push(`load:${code}`);
+
+        return actual.get_translations_async(code);
+      },
+    };
+  });
+}
 
 vi.mock("@/App", () => ({ default: () => null }));
 vi.mock("@/mobile_app", () => {
@@ -128,6 +132,7 @@ async function flush_imports() {
 
 beforeEach(() => {
   vi.resetModules();
+  mock_translations();
   watch_page_chunks();
   events.length = 0;
   localStorage.clear();
@@ -149,6 +154,18 @@ describe("startup locale preload", { timeout: 120_000 }, () => {
     await boot_with(null, "de-DE", "/settings");
 
     expect(events).toEqual(["load:de", "render"]);
+  });
+
+  it("preloads Indonesian before the first render", async () => {
+    await boot_with("id", "en-US", "/settings");
+
+    expect(events).toEqual(["load:id", "render"]);
+  });
+
+  it("detects and preloads Indonesian from the browser locale", async () => {
+    await boot_with(null, "id-ID", "/settings");
+
+    expect(events).toEqual(["load:id", "render"]);
   });
 
   it("requests no locale for English once its strings are in memory", async () => {

@@ -37,6 +37,7 @@ const LOCALES = [
   "pl",
   "tr",
   "hi",
+  "id",
 ];
 
 async function error_keys(code: string): Promise<string[]> {

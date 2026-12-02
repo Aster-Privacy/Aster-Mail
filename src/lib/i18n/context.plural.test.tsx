@@ -30,6 +30,7 @@ import { en } from "./translations/en";
 import { es } from "./translations/es";
 import { fr } from "./translations/fr";
 import { de } from "./translations/de";
+import { id } from "./translations/id";
 import { it as it_locale } from "./translations/it";
 import { pt } from "./translations/pt";
 import { pt_br } from "./translations/pt-BR";
@@ -70,6 +71,7 @@ const locales: Array<[LanguageCode, Record<string, unknown>]> = [
   ["es", es],
   ["fr", fr],
   ["de", de],
+  ["id", id as unknown as Record<string, unknown>],
   ["it", it_locale],
   ["pt", pt],
   ["pt-BR", pt_br],

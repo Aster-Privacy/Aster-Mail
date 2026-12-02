@@ -206,7 +206,7 @@ describe("MessageDetailsModal authentication", () => {
   it("never names a check in the summary unless its pill passed", () => {
     const values = ["pass", "fail", "none", "softfail", undefined];
 
-    expect(LOCALES).toHaveLength(16);
+    expect(LOCALES).toHaveLength(17);
     for (const spf of values) {
       for (const dkim of values) {
         for (const dmarc of values) {

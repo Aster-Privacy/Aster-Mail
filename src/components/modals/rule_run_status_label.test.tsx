@@ -42,7 +42,7 @@ const { alias_run_status_label } =
 
 type TranslateFn = ReturnType<typeof use_i18n>["t"];
 
-const languages: LanguageCode[] = ["en", "pt", "pt-BR", "es", "it"];
+const languages: LanguageCode[] = ["en", "pt", "pt-BR", "es", "it", "id"];
 const translators: Partial<Record<LanguageCode, TranslateFn>> = {};
 
 let container: HTMLDivElement;
@@ -126,7 +126,7 @@ afterAll(() => {
   container.remove();
 });
 
-describe("stopped apply-to-existing runs", () => {
+describe("apply-to-existing runs", () => {
   it("uses the singular for a single updated message", () => {
     expect(rule_run_status_label(rule_run(1), t_for("pt"))).toBe(
       "Parado: 1 atualizado",
@@ -143,6 +143,20 @@ describe("stopped apply-to-existing runs", () => {
     expect(rule_run_status_label(rule_run(1), t_for("en"))).toBe(
       "Stopped: 1 updated",
     );
+    expect(rule_run_status_label(rule_run(1), t_for("id"))).toBe(
+      "Dihentikan setelah memperbarui 1 pesan",
+    );
+  });
+
+  it("describes completed runs with explicit message counts", () => {
+    const completed = {
+      ...rule_run(2, 1),
+      status: "completed" as const,
+    };
+
+    expect(rule_run_status_label(completed, t_for("id"))).toBe(
+      "Selesai: 10 pesan diperiksa, 2 pesan diperbarui. Aturan ini melewati 1 pesan terenkripsi karena hanya perangkat Anda yang dapat membacanya.",
+    );
   });
 
   it("keeps the plural for zero and for several messages", () => {
@@ -158,6 +172,9 @@ describe("stopped apply-to-existing runs", () => {
     expect(rule_run_status_label(rule_run(3), t_for("it"))).toBe(
       "Interrotto: 3 aggiornati",
     );
+    expect(rule_run_status_label(rule_run(3), t_for("id"))).toBe(
+      "Dihentikan setelah memperbarui 3 pesan",
+    );
   });
 
   it("does not pair one updated message with a plural when some were encrypted", () => {
@@ -169,6 +186,9 @@ describe("stopped apply-to-existing runs", () => {
     );
     expect(rule_run_status_label(rule_run(1, 2), t_for("pt-BR"))).toBe(
       "Parado. Atualizados: 1. Esta regra ignorou 2 mensagens criptografadas porque só o seu dispositivo consegue lê-las.",
+    );
+    expect(rule_run_status_label(rule_run(1, 2), t_for("id"))).toBe(
+      "Dihentikan setelah memperbarui 1 pesan. Aturan ini melewati 2 pesan terenkripsi karena hanya perangkat Anda yang dapat membacanya.",
     );
 
     for (const language of ["es", "it"] as LanguageCode[]) {
@@ -188,8 +208,14 @@ describe("stopped apply-to-existing runs", () => {
     expect(alias_run_status_label(alias_run(1), t_for("it"))).toBe(
       "Interrotto: 1 aggiornato",
     );
+    expect(alias_run_status_label(alias_run(1), t_for("id"))).toBe(
+      "Dihentikan setelah memperbarui 1 pesan",
+    );
     expect(alias_run_status_label(alias_run(4), t_for("pt"))).toBe(
       "Parado: 4 atualizados",
+    );
+    expect(alias_run_status_label(alias_run(4), t_for("id"))).toBe(
+      "Dihentikan setelah memperbarui 4 pesan",
     );
   });
 });

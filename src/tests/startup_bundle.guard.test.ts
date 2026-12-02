@@ -236,6 +236,12 @@ describe("startup bundle", () => {
     expect(reached("main.tsx", HEAVY_MODULES)).toEqual([]);
   });
 
+  it("keeps the English dictionary out of the Indonesian locale chunk", () => {
+    expect(
+      reached("lib/i18n/translations/id.ts", ["lib/i18n/translations/en.ts"]),
+    ).toEqual([]);
+  });
+
   it.each([
     "contexts/preferences_context/use_preferences_core.ts",
     "contexts/auth/auth_helpers.ts",

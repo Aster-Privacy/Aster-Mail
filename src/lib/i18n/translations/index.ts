@@ -38,6 +38,7 @@ const SUPPORTED_LOCALE_CODES = new Set<LanguageCode>([
   "pl",
   "tr",
   "hi",
+  "id",
 ]);
 
 const EMPTY_NAMESPACE = new Proxy(
@@ -86,6 +87,8 @@ async function load_table(code: LanguageCode): Promise<unknown> {
       return (await import("./tr")).tr;
     case "hi":
       return (await import("./hi")).hi;
+    case "id":
+      return (await import("./id")).id;
     default:
       return null;
   }

@@ -30,7 +30,7 @@ import { LOW_RECOVERY_CODES } from "@/hooks/use_recovery_status";
 
 type TranslateFn = ReturnType<typeof use_i18n>["t"];
 
-const languages: LanguageCode[] = ["pt", "pt-BR", "es", "it", "ru", "pl", "hi"];
+const languages: LanguageCode[] = ["pt", "pt-BR", "es", "it", "ru", "pl", "hi", "id"];
 const translators: Partial<Record<LanguageCode, TranslateFn>> = {};
 
 let container: HTMLDivElement;
@@ -104,6 +104,9 @@ describe("low recovery codes reminder", () => {
     expect(body("ru", 1)).toContain("у вас остался 1.");
     expect(body("pl", 1)).toContain("a został Ci 1.");
     expect(body("hi", 1)).toContain("आपके पास 1 बचा है।");
+    expect(body("id", 1)).toBe(
+      "Setiap kode hanya dapat digunakan sekali, dan Anda memiliki 1 kode tersisa. Dapatkan kode baru agar Anda tidak kehilangan akses.",
+    );
   });
 
   it("keeps the plural for two and three codes", () => {
@@ -115,5 +118,8 @@ describe("low recovery codes reminder", () => {
     expect(body("pl", 2)).toContain("a zostały Ci 2.");
     expect(body("pl", 3)).toContain("a zostały Ci 3.");
     expect(body("hi", 2)).toContain("आपके पास 2 बचे हैं।");
+    expect(body("id", 2)).toBe(
+      "Setiap kode hanya dapat digunakan sekali, dan Anda memiliki 2 kode tersisa. Dapatkan kode baru agar Anda tidak kehilangan akses.",
+    );
   });
 });
