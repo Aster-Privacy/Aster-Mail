@@ -108,6 +108,11 @@ import {
 
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
 import { commit_owner_pin_on_reuse } from "./ratchet_owner_pin_reuse";
+import { note_evaluated_identity } from "./post_quantum_consent_binding";
+import {
+  RatchetLookupUnavailableError,
+  null_unless_unavailable,
+} from "./ratchet_lookup_outcome";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 
@@ -986,6 +991,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       err instanceof RecoveryLaneUnavailableError ||
       err instanceof RecipientKeyUntrustedError ||
       err instanceof KeyPinUnavailableError ||
+      err instanceof RatchetLookupUnavailableError ||
       is_crypto_module_load_error(err)
     ) {
       throw err;
@@ -1018,7 +1024,7 @@ async function session_post_quantum_status(
     recipient_username,
     recipient_email,
     bootstrap.recipient_identity_key,
-  ).catch(() => null);
+  ).catch(null_unless_unavailable);
 
   if (!resolved) return "unsigned";
 
@@ -1075,6 +1081,8 @@ export async function recipient_post_quantum_status(
     );
 
     if (session_status !== "renewing") {
+      note_evaluated_identity(recipient_email, bootstrap.recipient_identity_key);
+
       return session_status === "signed" ? "supported" : "unsupported";
     }
   }
@@ -1086,6 +1094,8 @@ export async function recipient_post_quantum_status(
   const bundle = resolved?.entry ?? null;
 
   if (!resolved || !bundle) return "unsupported";
+
+  note_evaluated_identity(recipient_email, bundle.kem_identity_key);
 
   const verification = await settle_own_bundle(
     (recipient_email ?? recipient_username).toLowerCase(),

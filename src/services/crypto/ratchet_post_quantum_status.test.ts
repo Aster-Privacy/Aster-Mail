@@ -34,6 +34,7 @@ const h = vi.hoisted(() => ({
   identity: null as Record<string, unknown> | null,
   signed_pq_seen: false,
   pq_seen: false,
+  identity_down: false,
 }));
 
 vi.mock("../api/keys", () => ({
@@ -82,7 +83,17 @@ vi.mock("./ratchet_state_store", () => ({
 vi.mock("./ratchet_prekey_bundle", () => ({
   detect_identity_pin_drift: vi.fn(),
   fetch_prekey_bundle: vi.fn(async () => h.bundle),
-  fetch_ratchet_identity: vi.fn(async () => h.identity),
+  fetch_ratchet_identity: vi.fn(async () => {
+    if (h.identity_down) {
+      const { RatchetLookupUnavailableError } = await import(
+        "./ratchet_lookup_outcome"
+      );
+
+      throw new RatchetLookupUnavailableError();
+    }
+
+    return h.identity;
+  }),
 }));
 
 import { recipient_post_quantum_status } from "./ratchet_encrypt";
@@ -118,6 +129,16 @@ describe("recipient_post_quantum_status", () => {
     h.identity = null;
     h.signed_pq_seen = false;
     h.pq_seen = false;
+    h.identity_down = false;
+  });
+
+  it("does not report an existing session as lacking post-quantum when the identity lookup fails", async () => {
+    h.bootstrap = signed_session();
+    h.identity_down = true;
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).rejects.toThrow("ratchet key lookup unavailable");
   });
 
   it("reports downgraded when a peer that used a post-quantum key publishes a bundle without one", async () => {

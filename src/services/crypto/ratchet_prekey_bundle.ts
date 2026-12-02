@@ -39,6 +39,7 @@ import {
   on_keys_ready,
 } from "./memory_key_store";
 import { lookup_pinned_identity } from "./ratchet_identity_pin";
+import { settled_lookup_miss } from "./ratchet_lookup_outcome";
 import { type PrekeyBundle } from "./x3dh";
 import { type PublishedIdentityEntry } from "./sender_key_retirement";
 
@@ -149,9 +150,7 @@ export async function fetch_ratchet_identity(
 
   note_ratchet_lookup(path, response.status);
 
-  if (response.error || !response.data) {
-    return null;
-  }
+  if (response.error || !response.data) return settled_lookup_miss(response);
 
   return response.data;
 }
@@ -200,9 +199,7 @@ export async function fetch_prekey_bundle(
 
   note_ratchet_lookup(path, response.status);
 
-  if (response.error || !response.data) {
-    return null;
-  }
+  if (response.error || !response.data) return settled_lookup_miss(response);
 
   return response.data;
 }

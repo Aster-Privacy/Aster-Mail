@@ -25,6 +25,7 @@ import {
   type PostQuantumCoverage,
 } from "./send_queue_encryption";
 import { recipient_not_on_aster_message } from "./send_queue_types";
+import { grant_post_quantum_consent } from "./crypto/post_quantum_consent_binding";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 
@@ -156,6 +157,8 @@ export async function ensure_post_quantum_consent(
     missing,
     downgraded,
   );
+
+  if (allowed) grant_post_quantum_consent(missing);
 
   return { proceed: allowed, allow_non_post_quantum: allowed };
 }

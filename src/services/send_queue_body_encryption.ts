@@ -62,6 +62,8 @@ import {
   resolve_username_for_key_lookup,
 } from "./send_queue_recipients";
 import { is_internal_recipient } from "./recipient_classification";
+import { RatchetLookupUnavailableError } from "./crypto/ratchet_lookup_outcome";
+import { find_consent_mismatches } from "./crypto/post_quantum_consent_binding";
 import {
   find_unregistered_aster_addresses,
   missing_recipient_key_error,
@@ -102,7 +104,10 @@ function map_ratchet_error(err: unknown): unknown {
     );
   }
 
-  if (err instanceof KeyPinUnavailableError) {
+  if (
+    err instanceof KeyPinUnavailableError ||
+    err instanceof RatchetLookupUnavailableError
+  ) {
     return create_error(
       "encryption_failed",
       get_active_translations().errors.key_trust_check_failed,
@@ -503,15 +508,14 @@ export async function encrypt_for_recipients(
     }
 
     if (all_ratchet_ok && Object.keys(ratchet_results).length > 0) {
-      if (!allow_non_post_quantum) {
-        const non_pq = Object.entries(ratchet_results)
-          .filter(([, data]) => !is_post_quantum_recipient_data(data))
-          .map(([recipient]) => recipient);
+      const non_pq = Object.entries(ratchet_results)
+        .filter(([, data]) => !is_post_quantum_recipient_data(data))
+        .map(([recipient]) => recipient);
+      const refused = allow_non_post_quantum
+        ? await find_consent_mismatches(ratchet_sender, non_pq)
+        : non_pq;
 
-        if (non_pq.length > 0) {
-          throw post_quantum_error(non_pq);
-        }
-      }
+      if (refused.length > 0) throw post_quantum_error(refused);
 
       const envelope = build_ratchet_envelope(
         sender_identity.identity_public,
