@@ -2,9 +2,9 @@
 
 This directory holds the changes that `patch-package` applies to dependencies after `npm install`. Each patch is listed here with what it changes and why, so that you can review it without reading minified code.
 
-## `openpgp+6.3.2.patch`
+## `openpgp+6.3.3.patch`
 
-OpenPGP.js publishes its browser build as one minified line, so the patch file replaces that whole line and looks much larger than it is. The patch changes one function, `isSupported`, in the class that wraps the native AES-CBC implementation. Nothing else in the library differs from the published `openpgp@6.3.2` package.
+OpenPGP.js publishes its browser build as one minified line, so the patch file replaces that whole line and looks much larger than it is. The patch changes one function, `isSupported`, in the class that wraps the native AES-CBC implementation. Nothing else in the library differs from the published `openpgp@6.3.3` package.
 
 ### What it changes
 
@@ -50,7 +50,7 @@ To confirm that the patch contains this change and nothing else, compare the two
 
 ```sh
 node -e '
-const lines = require("fs").readFileSync("patches/openpgp+6.3.2.patch", "utf8").split("\n");
+const lines = require("fs").readFileSync("patches/openpgp+6.3.3.patch", "utf8").split("\n");
 const before = lines.find((line) => line.startsWith("-") && !line.startsWith("---")).slice(1);
 const after = lines.find((line) => line.startsWith("+") && !line.startsWith("+++")).slice(1);
 let start = 0;
@@ -62,7 +62,7 @@ console.log("after: ", after.slice(start, after.length - end));
 '
 ```
 
-To check the starting point as well, download `openpgp@6.3.2` from the npm registry and confirm that `dist/openpgp.min.mjs` matches the line that the patch removes.
+To check the starting point as well, download `openpgp@6.3.3` from the npm registry and confirm that `dist/openpgp.min.mjs` matches the line that the patch removes.
 
 ### Updating OpenPGP.js
 
