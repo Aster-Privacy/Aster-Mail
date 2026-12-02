@@ -26,7 +26,6 @@ import { unlock_private_key } from "./key_manager_pgp_unlocked_cache";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
 export const MAX_PREVIOUS_KEYS = 128;
-export const MAX_LEGACY_IDENTITY_KEYS = 32;
 
 export class PreviousKeysFullError extends Error {
   constructor() {
@@ -73,7 +72,7 @@ export function vault_identity_key_materials(
   ]);
 }
 
-async function key_identity(armored: string): Promise<string> {
+export async function key_identity(armored: string): Promise<string> {
   const openpgp = await load_openpgp();
 
   try {
@@ -127,10 +126,7 @@ export async function retained_identity_key_materials(
     added.push(previous_key);
   }
 
-  return unique_non_empty([...added, ...existing]).slice(
-    0,
-    MAX_LEGACY_IDENTITY_KEYS,
-  );
+  return unique_non_empty([...added, ...existing]);
 }
 
 export interface RecoveredIdentityKeys {
@@ -210,7 +206,7 @@ export async function merge_identity_keys_with(
   const legacy_identity_keys = unique_non_empty([
     ...(vault.legacy_identity_keys ?? []),
     ...old_materials,
-  ]).slice(0, MAX_LEGACY_IDENTITY_KEYS);
+  ]);
 
   return { previous_keys, legacy_identity_keys, absorbed };
 }
@@ -389,7 +385,7 @@ export async function repair_vault_pgp_keys_with(
   const legacy_identity_keys = unique_non_empty([
     ...stored_legacy,
     ...replaced,
-  ]).slice(0, Math.max(MAX_LEGACY_IDENTITY_KEYS, stored_legacy.length));
+  ]);
 
   return {
     identity_key,

@@ -145,6 +145,14 @@ describe("renew_identity_key_expiry", () => {
     expect(after.isDecrypted()).toBe(false);
     expect(next!.legacy_identity_keys).toEqual([armored, "older-armor"]);
 
+    const long_legacy = Array.from({ length: 40 }, (_, i) => `older-${i}`);
+    const renewed_long = await renew_identity_key_expiry(
+      { ...vault_for(armored), legacy_identity_keys: long_legacy },
+      PASSPHRASE,
+    );
+
+    expect(renewed_long!.legacy_identity_keys).toEqual([armored, ...long_legacy]);
+
     const sealed = await openpgp.encrypt({
       message: await openpgp.createMessage({ text: "after renewal" }),
       encryptionKeys: after.toPublic(),

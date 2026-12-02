@@ -28,7 +28,6 @@ import {
   generate_signed_prekey,
 } from "./key_manager_pgp";
 import {
-  MAX_LEGACY_IDENTITY_KEYS,
   repair_vault_pgp_keys,
   repair_vault_pgp_keys_with,
   vault_identity_key_materials,
@@ -107,10 +106,7 @@ beforeAll(async () => {
 
 describe("repair_vault_pgp_keys", () => {
   it("keeps every stored legacy key when the repair relocks other keys", async () => {
-    const legacy = Array.from(
-      { length: MAX_LEGACY_IDENTITY_KEYS },
-      (_, index) => `legacy-${index}`,
-    );
+    const legacy = Array.from({ length: 40 }, (_, index) => `legacy-${index}`);
     const repair = await repair_vault_pgp_keys_with(
       vault_with({
         identity_key: "identity-old",
@@ -129,6 +125,7 @@ describe("repair_vault_pgp_keys", () => {
     expect(repair.repaired).toBe(3);
     expect(repair.previous_keys).toContain("previous-old-relocked");
     expect(repair.legacy_identity_keys).toEqual(expect.arrayContaining(legacy));
+    expect(repair.legacy_identity_keys.length).toBeGreaterThan(legacy.length);
   });
 
   it("relocks keys still on the previous password so the current one opens them", async () => {

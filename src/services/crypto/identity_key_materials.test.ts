@@ -28,7 +28,6 @@ import {
   generate_signed_prekey,
 } from "./key_manager_pgp";
 import {
-  MAX_LEGACY_IDENTITY_KEYS,
   MAX_PREVIOUS_KEYS,
   merge_recovered_identity_keys,
   reprotect_vault_keys_for_password_change,
@@ -343,18 +342,16 @@ describe("password change key bookkeeping", () => {
     ]);
   }, 60000);
 
-  it("caps retained materials", async () => {
+  it("keeps every retained material however long the list is", async () => {
     const vault = base_vault();
+    const legacy = Array.from({ length: 40 }, (_, i) => `not a key ${i}`);
 
-    vault.legacy_identity_keys = Array.from(
-      { length: MAX_LEGACY_IDENTITY_KEYS + 5 },
-      (_, i) => `not a key ${i}`,
-    );
+    vault.legacy_identity_keys = legacy;
 
     const retained = await retained_identity_key_materials(vault);
 
-    expect(retained).toHaveLength(MAX_LEGACY_IDENTITY_KEYS);
     expect(retained[0]).toBe(identity.secret_key);
+    expect(retained.slice(1)).toEqual(legacy);
   }, 60000);
 
   it("lists materials in order without duplicates or blanks", () => {
@@ -493,11 +490,8 @@ describe("recovering identity keys from an archived key set", () => {
     expect(result.absorbed).toEqual([true]);
   }, 60000);
 
-  it("caps legacy material without dropping what the vault already held", async () => {
-    const held = Array.from(
-      { length: MAX_LEGACY_IDENTITY_KEYS },
-      (_, index) => `held-material-${index}`,
-    );
+  it("keeps every held and recovered legacy material", async () => {
+    const held = Array.from({ length: 40 }, (_, index) => `held-material-${index}`);
 
     const result = await merge_recovered_identity_keys(
       { ...reset_vault(), legacy_identity_keys: held },
@@ -506,6 +500,7 @@ describe("recovering identity keys from an archived key set", () => {
       PASS_2,
     );
 
-    expect(result.legacy_identity_keys).toEqual(held);
+    expect(result.legacy_identity_keys.slice(0, held.length)).toEqual(held);
+    expect(result.legacy_identity_keys.length).toBeGreaterThan(held.length);
   }, 60000);
 });
