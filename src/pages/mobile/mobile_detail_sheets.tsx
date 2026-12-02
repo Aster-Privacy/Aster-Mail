@@ -30,8 +30,6 @@ import {
   TrashIcon,
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
-  EnvelopeIcon,
-  EnvelopeOpenIcon,
   PrinterIcon,
   CodeBracketIcon,
   ClipboardDocumentIcon,
@@ -55,6 +53,7 @@ import {
   MAX_TOOLBAR_ACTIONS,
 } from "./mobile_detail_toolbar";
 
+import { ReadToggleIcon } from "@/components/email/read_state_icons";
 import {
   NotSpamIcon,
   ReportSpamIcon,
@@ -146,6 +145,8 @@ export function MobileActionMenuSheet({
   on_message_details,
   on_block,
   on_report_phishing,
+  can_report = true,
+  is_phishing_reported = false,
   on_customize_toolbar,
   is_starred,
   is_pinned,
@@ -181,6 +182,8 @@ export function MobileActionMenuSheet({
   on_message_details: () => void;
   on_block: () => void;
   on_report_phishing: () => void;
+  can_report?: boolean;
+  is_phishing_reported?: boolean;
   on_customize_toolbar: () => void;
   is_starred: boolean;
   is_pinned: boolean;
@@ -227,7 +230,7 @@ export function MobileActionMenuSheet({
 
         <div className="space-y-0.5">
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_reply}
           >
@@ -241,7 +244,7 @@ export function MobileActionMenuSheet({
               (menu_message.cc_recipients?.length ?? 0) >=
               2 && (
               <button
-                className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
                 type="button"
                 onClick={on_reply_all}
               >
@@ -252,7 +255,7 @@ export function MobileActionMenuSheet({
               </button>
             )}
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_forward}
           >
@@ -265,7 +268,7 @@ export function MobileActionMenuSheet({
           <div className="my-1 h-px bg-[var(--border-primary)]" />
 
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_toggle_star}
           >
@@ -279,7 +282,7 @@ export function MobileActionMenuSheet({
             </span>
           </button>
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_toggle_pin}
           >
@@ -292,15 +295,14 @@ export function MobileActionMenuSheet({
             </span>
           </button>
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_toggle_read}
           >
-            {menu_message?.is_read ? (
-              <EnvelopeIcon className="h-5 w-5 text-[var(--text-muted)]" />
-            ) : (
-              <EnvelopeOpenIcon className="h-5 w-5 text-[var(--text-muted)]" />
-            )}
+            <ReadToggleIcon
+              className="h-5 w-5 text-[var(--text-muted)]"
+              is_read={menu_message?.is_read}
+            />
             <span className="text-[14px] text-[var(--text-primary)]">
               {menu_message?.is_read
                 ? t("mail.mark_unread")
@@ -311,7 +313,7 @@ export function MobileActionMenuSheet({
           <div className="my-1 h-px bg-[var(--border-primary)]" />
 
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_snooze}
           >
@@ -322,7 +324,7 @@ export function MobileActionMenuSheet({
           </button>
           {on_move_to_category && (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_move_to_category}
             >
@@ -333,7 +335,7 @@ export function MobileActionMenuSheet({
             </button>
           )}
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_archive}
           >
@@ -348,7 +350,7 @@ export function MobileActionMenuSheet({
           </button>
           {is_spam ? (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_not_spam}
             >
@@ -359,7 +361,7 @@ export function MobileActionMenuSheet({
             </button>
           ) : (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_spam}
             >
@@ -370,7 +372,7 @@ export function MobileActionMenuSheet({
             </button>
           )}
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_trash}
           >
@@ -386,7 +388,7 @@ export function MobileActionMenuSheet({
 
           {menu_source === "message" && (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_toggle_dark_mode}
             >
@@ -404,7 +406,7 @@ export function MobileActionMenuSheet({
           )}
           {menu_source === "toolbar" && (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_toggle_all_dark_mode}
             >
@@ -421,7 +423,7 @@ export function MobileActionMenuSheet({
             </button>
           )}
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_print}
           >
@@ -432,7 +434,7 @@ export function MobileActionMenuSheet({
           </button>
           {plain_view?.available && on_toggle_plain_view && (
             <button
-              className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={on_toggle_plain_view}
             >
@@ -445,7 +447,7 @@ export function MobileActionMenuSheet({
             </button>
           )}
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_view_source}
           >
@@ -455,7 +457,7 @@ export function MobileActionMenuSheet({
             </span>
           </button>
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_copy_id}
           >
@@ -465,7 +467,7 @@ export function MobileActionMenuSheet({
             </span>
           </button>
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_message_details}
           >
@@ -475,34 +477,41 @@ export function MobileActionMenuSheet({
             </span>
           </button>
 
+          {can_report && (
+            <>
+              <button
+                className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+                type="button"
+                onClick={on_block}
+              >
+                <HandRaisedIcon className="h-5 w-5 text-[var(--color-danger,#ef4444)]" />
+                <span className="text-[14px] text-[var(--color-danger,#ef4444)]">
+                  {t("mail.block_sender")}
+                </span>
+              </button>
+
+              <div className="my-1 h-px bg-[var(--border-primary)]" />
+
+              <button
+                className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)] disabled:opacity-50"
+                disabled={is_phishing_reported}
+                type="button"
+                onClick={on_report_phishing}
+              >
+                <ReportSpamIcon className="h-5 w-5 text-amber-500" />
+                <span className="text-[14px] text-amber-500">
+                  {is_phishing_reported
+                    ? t("common.reported_as_phishing")
+                    : t("common.report_phishing")}
+                </span>
+              </button>
+
+              <div className="my-1 h-px bg-[var(--border-primary)]" />
+            </>
+          )}
+
           <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
-            type="button"
-            onClick={on_block}
-          >
-            <HandRaisedIcon className="h-5 w-5 text-[var(--color-danger,#ef4444)]" />
-            <span className="text-[14px] text-[var(--color-danger,#ef4444)]">
-              {t("mail.block_sender")}
-            </span>
-          </button>
-
-          <div className="my-1 h-px bg-[var(--border-primary)]" />
-
-          <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
-            type="button"
-            onClick={on_report_phishing}
-          >
-            <ReportSpamIcon className="h-5 w-5 text-amber-500" />
-            <span className="text-[14px] text-amber-500">
-              {t("common.report_phishing")}
-            </span>
-          </button>
-
-          <div className="my-1 h-px bg-[var(--border-primary)]" />
-
-          <button
-            className="flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"
             onClick={on_customize_toolbar}
           >
@@ -609,7 +618,7 @@ export function MobileSnoozeSheet({
           ].map((opt) => (
             <button
               key={opt.label}
-              className="flex w-full items-center gap-3 rounded-[16px] px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
               onClick={() => on_snooze(opt.date)}
             >
@@ -688,7 +697,7 @@ export function MobileToolbarCustomizerSheet({
                   return (
                     <button
                       key={id}
-                      className={`flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 active:bg-[var(--bg-tertiary)] ${
+                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 active:bg-[var(--bg-tertiary)] ${
                         at_limit ? "opacity-40" : ""
                       }`}
                       disabled={at_limit}
@@ -979,7 +988,10 @@ export function MobileMessageDetailsSheet({
                 is_external={message.is_external}
                 is_received={message.item_type === "received"}
                 label={
-                  shows_end_to_end(message)
+                  shows_end_to_end({
+                    ...message,
+                    is_received: message.item_type === "received",
+                  })
                     ? t("mail.zero_access_encrypted")
                     : t("common.protected_in_transit")
                 }

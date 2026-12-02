@@ -24,19 +24,38 @@ import type { LanguageCode } from "@/lib/i18n/types";
 import type { SkinTone } from "@/config/emoji/skin_tones";
 
 import { api_client } from "./client";
+import {
+  get_tab_account_id,
+  read_tab_account_binding,
+  tab_shares_session_cookies,
+} from "@/lib/tab_account";
 
 import { HASH_ALG } from "@/services/crypto/constants";
-import { with_identity_key } from "@/services/crypto/identity_key_required";
+import {
+  is_usable_identity_key,
+  with_identity_key,
+} from "@/services/crypto/identity_key_required";
 import {
   account_data_write_key,
   retry_after_account_key_load,
 } from "@/services/crypto/account_data_writer";
 import { decrypt_account_context_with_fallback } from "@/services/crypto/legacy_keks";
+import {
+  floor_retired_bytes,
+  floor_retired_preferences,
+  is_plain_object,
+  type ProtectionBaseline,
+} from "@/services/crypto/retired_protection_floor";
 import { array_to_base64, base64_to_array } from "@/services/crypto/envelope";
 import {
   DEFAULT_ENABLED_CATEGORIES,
   sanitize_custom_categories,
 } from "@/data/category_catalog";
+import {
+  type LearnedCategorySender,
+  reconcile_learned_senders,
+  sanitize_learned_senders,
+} from "@/services/learned_category_senders";
 import {
   DEFAULT_INBOX_PAGE_SIZE,
   clamp_inbox_page_size,
@@ -54,6 +73,7 @@ import {
   sanitize_sidebar_section_order,
 } from "@/lib/sidebar_layout";
 import { locale_date_format, locale_time_format } from "@/utils/date_format";
+import { sanitize_kept_senders } from "@/utils/kept_unsubscribe_senders";
 import {
   is_week_start_preference,
   type WeekStartPreference,
@@ -79,6 +99,7 @@ export interface UserPreferences {
   density: string;
   mail_list_density: string;
   show_profile_pictures: boolean;
+  hide_sender_logos: boolean;
   show_email_preview: boolean;
   default_send_mode: string;
   undo_send_period: string;
@@ -126,8 +147,10 @@ export interface UserPreferences {
   email_view_mode: "popup" | "split" | "fullpage";
   settings_view_mode: "fullpage" | "popup";
   close_popup_on_outside_click: boolean;
+  open_popup_maximized: boolean;
   keyboard_shortcuts_enabled: boolean;
   confirm_before_delete: boolean;
+  confirm_before_permanent_delete: boolean;
   confirm_before_archive: boolean;
   confirm_before_spam: boolean;
   confirm_before_quick_actions: boolean;
@@ -146,6 +169,7 @@ export interface UserPreferences {
   show_tracking_protection: boolean;
   skip_draft_delete_confirmation: boolean;
   split_pane_width: number;
+  split_pane_ratio: number;
   split_pane_height: number;
   contacts_pane_width: number;
   session_timeout_enabled: boolean;
@@ -195,6 +219,7 @@ export interface UserPreferences {
   high_contrast: boolean;
   reduce_transparency: boolean;
   link_underlines: boolean;
+  hide_scrollbars: boolean;
   dyslexia_font: boolean;
   text_spacing: boolean;
   color_vision_mode:
@@ -204,6 +229,7 @@ export interface UserPreferences {
     | "tritanopia"
     | "achromatopsia";
   external_link_warning_dismissed: boolean;
+  unsubscribe_confirm_dismissed: boolean;
   notification_banner_dismissed: boolean;
   account_security_banner_dismissed: boolean;
   special_offer_seen: boolean;
@@ -226,6 +252,9 @@ export interface UserPreferences {
   sidebar_folders_collapsed: boolean;
   sidebar_labels_collapsed: boolean;
   sidebar_aliases_collapsed: boolean;
+  sidebar_folders_show_all: boolean;
+  sidebar_labels_show_all: boolean;
+  sidebar_aliases_show_all: boolean;
   sidebar_minimized: boolean;
   sidebar_width: number;
   sidebar_section_order: string[];
@@ -239,6 +268,8 @@ export interface UserPreferences {
   inbox_categories_enabled: boolean;
   enabled_categories: string[];
   custom_categories: CustomCategoryRule[];
+  learn_from_category_moves: boolean;
+  learned_category_senders: LearnedCategorySender[];
   show_message_size: boolean;
   show_alias_indicators: boolean;
   show_badges_in_signature: boolean;
@@ -261,12 +292,15 @@ export interface UserPreferences {
   thread_count_position: "left" | "right";
   compose_window_mode: "default" | "fullscreen" | "minimized";
   reactions_enabled: boolean;
+  show_reply_buttons: boolean;
+  show_inbox_footer: boolean;
   purge_locked_folder_on_delete: boolean;
   family_setup_wizard_dismissed: boolean;
   translate_incoming: "off" | "ask" | "always";
   translate_languages: string[];
   translate_never_languages: string[];
   muted_folder_tokens: string[];
+  kept_unsubscribe_senders: string[];
   muted_notification_categories: string[];
   inbox_page_size: number;
   iconic_sounds_enabled: boolean;
@@ -398,22 +432,37 @@ async function decrypt_preferences(
   nonce: string,
   vault: EncryptedVault,
 ): Promise<UserPreferences> {
-  const key = await derive_preferences_key(vault);
+  const key = is_usable_identity_key(vault.identity_key)
+    ? await derive_preferences_key(vault)
+    : null;
   const encrypted_data = Uint8Array.from(atob(encrypted), (c) =>
     c.charCodeAt(0),
   );
   const nonce_data = Uint8Array.from(atob(nonce), (c) => c.charCodeAt(0));
 
+  const opening = { retired: false };
   const decrypted = await retry_after_account_key_load(() =>
     decrypt_account_context_with_fallback(
       "astermail-preferences-v1",
       key,
       encrypted_data,
       nonce_data,
+      () => {
+        opening.retired = true;
+      },
     ),
   );
+  const parsed = JSON.parse(new TextDecoder().decode(decrypted));
 
-  return JSON.parse(new TextDecoder().decode(decrypted));
+  if (opening.retired && is_plain_object(parsed)) {
+    floor_retired_preferences(parsed, retired_preferences_baseline());
+  }
+
+  return parsed;
+}
+
+export function retired_preferences_baseline(): ProtectionBaseline {
+  return get_cached_preferences() ?? DEFAULT_PREFERENCES;
 }
 
 export type PreferencesConversionResult =
@@ -500,18 +549,34 @@ export async function convert_preferences_to_account_key(
   if (already_converted) return "already_converted";
 
   let plaintext: Uint8Array;
+  const opening = { retired: false };
 
   try {
     plaintext = new Uint8Array(
       await decrypt_account_context_with_fallback(
         "astermail-preferences-v1",
-        await derive_preferences_key(vault),
+        is_usable_identity_key(vault.identity_key)
+          ? await derive_preferences_key(vault)
+          : null,
         ciphertext,
         stored_nonce,
+        () => {
+          opening.retired = true;
+        },
       ),
     );
   } catch {
     return "failed";
+  }
+
+  if (opening.retired) {
+    const floored = floor_retired_bytes(plaintext, (opened) =>
+      floor_retired_preferences(opened, retired_preferences_baseline()),
+    );
+
+    plaintext.fill(0);
+    if (!floored) return "failed";
+    plaintext = floored;
   }
 
   try {
@@ -560,8 +625,29 @@ export async function convert_preferences_to_account_key(
 }
 
 const PREFS_CACHE_KEY = "aster_preferences_cache";
+const UNCACHED_PREFERENCE_KEYS: readonly string[] = [
+  "learned_category_senders",
+];
 const TEXT_SIZE_CACHE_KEY = "aster_text_size";
 const MIGRATION_FLAGS_KEY = "aster_pref_migrations_done";
+
+export function forget_account_preferences_cache(account_id: string): void {
+  try {
+    localStorage.removeItem(`${PREFS_CACHE_KEY}:${account_id}`);
+    localStorage.removeItem(`${TEXT_SIZE_CACHE_KEY}:${account_id}`);
+  } catch (caught) {
+    ignore_error(
+      "services/api/preferences:forget_account_preferences_cache",
+      caught,
+    );
+  }
+}
+
+function tab_scoped_key(base: string): string {
+  const id = get_tab_account_id() ?? read_tab_account_binding()?.id ?? null;
+
+  return id ? `${base}:${id}` : base;
+}
 
 type MigrationFlag =
   | "migration_haptic_v1_done"
@@ -628,20 +714,43 @@ function write_local_migration_flag(flag: MigrationFlag): void {
   }
 }
 
+function strip_uncached_fields(
+  prefs: Partial<UserPreferences> | Record<string, unknown>,
+): Record<string, unknown> {
+  const copy: Record<string, unknown> = { ...prefs };
+
+  for (const key of UNCACHED_PREFERENCE_KEYS) delete copy[key];
+
+  return copy;
+}
+
+export function without_learned_base(prefs: UserPreferences): UserPreferences {
+  const copy = { ...prefs } as Partial<UserPreferences>;
+
+  delete copy.learned_category_senders;
+
+  return copy as UserPreferences;
+}
+
 export function cache_preferences_locally(prefs: UserPreferences): void {
   if (device_traces_erased()) return;
 
   apply_loaded_error_report_preference(prefs.send_error_reports);
 
   try {
-    localStorage.setItem(PREFS_CACHE_KEY, JSON.stringify(prefs));
-    localStorage.setItem(
-      TEXT_SIZE_CACHE_KEY,
-      JSON.stringify({
-        font_size_scale: prefs.font_size_scale,
-        compact_mode: prefs.compact_mode === true,
-      }),
-    );
+    const prefs_json = JSON.stringify(strip_uncached_fields(prefs));
+    const text_size_json = JSON.stringify({
+      font_size_scale: prefs.font_size_scale,
+      compact_mode: prefs.compact_mode === true,
+    });
+    const scoped_prefs_key = tab_scoped_key(PREFS_CACHE_KEY);
+
+    localStorage.setItem(scoped_prefs_key, prefs_json);
+    localStorage.setItem(tab_scoped_key(TEXT_SIZE_CACHE_KEY), text_size_json);
+    if (scoped_prefs_key !== PREFS_CACHE_KEY && tab_shares_session_cookies()) {
+      localStorage.setItem(PREFS_CACHE_KEY, prefs_json);
+      localStorage.setItem(TEXT_SIZE_CACHE_KEY, text_size_json);
+    }
   } catch (caught) {
     ignore_error("services/api/preferences:cache_preferences_locally", caught);
   }
@@ -652,7 +761,7 @@ export function get_cached_text_size(): {
   compact_mode?: boolean;
 } | null {
   try {
-    const cached = localStorage.getItem(TEXT_SIZE_CACHE_KEY);
+    const cached = localStorage.getItem(tab_scoped_key(TEXT_SIZE_CACHE_KEY));
 
     if (cached) {
       const parsed = JSON.parse(cached) as Record<string, unknown>;
@@ -674,6 +783,7 @@ export function clear_preferences_cache(): void {
 
   try {
     localStorage.removeItem(PREFS_CACHE_KEY);
+    localStorage.removeItem(tab_scoped_key(PREFS_CACHE_KEY));
   } catch (caught) {
     ignore_error("services/api/preferences:clear_preferences_cache", caught);
   }
@@ -681,10 +791,21 @@ export function clear_preferences_cache(): void {
 
 export function get_cached_preferences(): UserPreferences | null {
   try {
-    const cached = localStorage.getItem(PREFS_CACHE_KEY);
+    const cached = localStorage.getItem(tab_scoped_key(PREFS_CACHE_KEY));
 
     if (cached) {
       const parsed = JSON.parse(cached) as Record<string, unknown>;
+
+      if (UNCACHED_PREFERENCE_KEYS.some((key) => key in parsed)) {
+        const stripped = strip_uncached_fields(parsed);
+
+        localStorage.setItem(
+          tab_scoped_key(PREFS_CACHE_KEY),
+          JSON.stringify(stripped),
+        );
+
+        return build_merged_preferences(stripped, null);
+      }
 
       return build_merged_preferences(parsed, null);
     }
@@ -697,7 +818,10 @@ export function get_cached_preferences(): UserPreferences | null {
 
 const SIDEBAR_CACHE_KEY = "aster_sidebar_state";
 
-export function get_cached_sidebar_state(key: string): boolean {
+export function get_cached_sidebar_state(
+  key: string,
+  fallback = false,
+): boolean {
   try {
     const cached = localStorage.getItem(SIDEBAR_CACHE_KEY);
 
@@ -710,7 +834,7 @@ export function get_cached_sidebar_state(key: string): boolean {
     ignore_error("services/api/preferences:get_cached_sidebar_state", caught);
   }
 
-  return false;
+  return fallback;
 }
 
 export function cache_sidebar_state(key: string, value: boolean): void {
@@ -755,6 +879,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   density: "Comfortable",
   mail_list_density: "compact",
   show_profile_pictures: true,
+  hide_sender_logos: false,
   show_email_preview: true,
   default_send_mode: "Send",
   undo_send_period: "10 seconds",
@@ -786,7 +911,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   warn_external_recipients: true,
   auto_discover_keys: false,
   require_encryption: false,
-  obscure_subject_when_encrypted: true,
+  obscure_subject_when_encrypted: false,
   obscure_subject_user_set: false,
   show_encryption_indicators: true,
   publish_to_wkd: false,
@@ -798,8 +923,10 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   email_view_mode: "split",
   settings_view_mode: "fullpage",
   close_popup_on_outside_click: false,
+  open_popup_maximized: false,
   keyboard_shortcuts_enabled: true,
   confirm_before_delete: false,
+  confirm_before_permanent_delete: true,
   confirm_before_archive: false,
   confirm_before_spam: false,
   confirm_before_quick_actions: true,
@@ -816,6 +943,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   show_tracking_protection: true,
   skip_draft_delete_confirmation: false,
   split_pane_width: 0,
+  split_pane_ratio: 0,
   split_pane_height: 0,
   contacts_pane_width: 400,
   session_timeout_enabled: false,
@@ -840,10 +968,12 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   high_contrast: false,
   reduce_transparency: false,
   link_underlines: false,
+  hide_scrollbars: false,
   dyslexia_font: false,
   text_spacing: false,
   color_vision_mode: "none",
   external_link_warning_dismissed: false,
+  unsubscribe_confirm_dismissed: false,
   notification_banner_dismissed: false,
   account_security_banner_dismissed: false,
   special_offer_seen: false,
@@ -865,7 +995,10 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   sidebar_more_collapsed: false,
   sidebar_folders_collapsed: false,
   sidebar_labels_collapsed: false,
-  sidebar_aliases_collapsed: false,
+  sidebar_aliases_collapsed: true,
+  sidebar_folders_show_all: false,
+  sidebar_labels_show_all: false,
+  sidebar_aliases_show_all: false,
   sidebar_minimized: false,
   sidebar_width: 256,
   sidebar_section_order: [...DEFAULT_SIDEBAR_SECTION_ORDER],
@@ -879,6 +1012,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   inbox_categories_enabled: true,
   enabled_categories: [...DEFAULT_ENABLED_CATEGORIES],
   custom_categories: [],
+  learn_from_category_moves: true,
+  learned_category_senders: [],
   show_message_size: false,
   show_alias_indicators: true,
   show_badges_in_signature: true,
@@ -898,15 +1033,18 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   show_side_panel: true,
   strip_exif_on_compose: true,
   send_error_reports: true,
-  thread_count_position: "left",
+  thread_count_position: "right",
   compose_window_mode: "default",
   reactions_enabled: true,
+  show_reply_buttons: true,
+  show_inbox_footer: true,
   purge_locked_folder_on_delete: false,
   family_setup_wizard_dismissed: false,
   translate_incoming: "off",
   translate_languages: [],
   translate_never_languages: [],
   muted_folder_tokens: [],
+  kept_unsubscribe_senders: [],
   muted_notification_categories: [],
   inbox_page_size: DEFAULT_INBOX_PAGE_SIZE,
   iconic_sounds_enabled: false,
@@ -916,11 +1054,21 @@ type GetPreferencesViaHttpResult =
   | UserPreferences
   | "not_found"
   | "decrypt_failed"
+  | "unchanged"
   | null;
+
+export function preferences_blob_marker(
+  encrypted: string,
+  nonce: string,
+): string {
+  return `${nonce}:${encrypted.length}:${encrypted}`;
+}
 
 async function get_preferences_via_http(
   vault: EncryptedVault,
   skip_cache = false,
+  unchanged_marker?: string | null,
+  on_marker?: (marker: string) => void,
 ): Promise<GetPreferencesViaHttpResult> {
   let response;
 
@@ -943,6 +1091,17 @@ async function get_preferences_via_http(
     return "not_found";
   }
 
+  const marker = preferences_blob_marker(
+    encrypted_preferences,
+    preferences_nonce,
+  );
+
+  if (unchanged_marker && unchanged_marker === marker) {
+    return "unchanged";
+  }
+
+  on_marker?.(marker);
+
   try {
     return await decrypt_preferences(
       encrypted_preferences,
@@ -957,7 +1116,7 @@ async function get_preferences_via_http(
 async function save_preferences_via_http(
   preferences: UserPreferences,
   vault: EncryptedVault,
-): Promise<boolean> {
+): Promise<string | null> {
   const { encrypted, nonce } = await encrypt_preferences(preferences, vault);
 
   const response = await api_client.put<SavePreferencesApiResponse>(
@@ -968,7 +1127,9 @@ async function save_preferences_via_http(
     },
   );
 
-  return !response.error && response.data?.success === true;
+  if (response.error || response.data?.success !== true) return null;
+
+  return preferences_blob_marker(encrypted, nonce);
 }
 
 const LEGACY_OLDEST_FIRST = "oldest";
@@ -980,6 +1141,7 @@ const SWIPE_ACTION_IDS = [
   "snooze",
   "star",
   "spam",
+  "move_to_folder",
   "none",
 ];
 const LEGACY_SWIPE_ACTIONS: Record<string, string> = {
@@ -988,6 +1150,7 @@ const LEGACY_SWIPE_ACTIONS: Record<string, string> = {
   mark_unread: "toggle_read",
   read: "toggle_read",
   unread: "toggle_read",
+  move: "move_to_folder",
 };
 
 function normalize_swipe_action(raw: unknown, fallback: string): string {
@@ -1053,6 +1216,14 @@ export function build_merged_preferences(
   merged.custom_categories = sanitize_custom_categories(
     merged.custom_categories,
   );
+  merged.learned_category_senders = sanitize_learned_senders(
+    merged.learned_category_senders,
+  );
+  merged.learn_from_category_moves =
+    typeof merged.learn_from_category_moves === "boolean"
+      ? merged.learn_from_category_moves
+      : true;
+  merged.hide_scrollbars = merged.hide_scrollbars === true;
   merged.enabled_categories = Array.isArray(merged.enabled_categories)
     ? merged.enabled_categories.filter((c) => typeof c === "string")
     : [...DEFAULT_ENABLED_CATEGORIES];
@@ -1072,6 +1243,9 @@ export function build_merged_preferences(
   )
     ? merged.translate_never_languages.filter((c) => typeof c === "string")
     : [];
+  merged.kept_unsubscribe_senders = sanitize_kept_senders(
+    merged.kept_unsubscribe_senders,
+  );
   merged.muted_folder_tokens = Array.isArray(merged.muted_folder_tokens)
     ? merged.muted_folder_tokens.filter((c) => typeof c === "string")
     : [];
@@ -1093,6 +1267,9 @@ export function build_merged_preferences(
     merged.sidebar_hidden_items,
   );
   merged.iconic_sounds_enabled = merged.iconic_sounds_enabled === true;
+  merged.sidebar_folders_show_all = merged.sidebar_folders_show_all === true;
+  merged.sidebar_labels_show_all = merged.sidebar_labels_show_all === true;
+  merged.sidebar_aliases_show_all = merged.sidebar_aliases_show_all === true;
 
   if (
     merged.inbox_sort_order !== "newest_first" &&
@@ -1141,32 +1318,60 @@ export function build_merged_preferences(
   );
 
   if (merged.obscure_subject_user_set !== true) {
-    merged.obscure_subject_when_encrypted = true;
+    merged.obscure_subject_when_encrypted = false;
   }
 
   return merged;
 }
 
-export async function get_preferences(
-  vault: EncryptedVault | null,
-  skip_cache = false,
-): Promise<{
+export interface GetPreferencesResult {
   data: UserPreferences;
   loaded_from_server: boolean;
   server_blob_unusable?: boolean;
   preferences_locked?: boolean;
-}> {
+  unchanged?: boolean;
+  blob_marker?: string | null;
+}
+
+export async function get_preferences(
+  vault: EncryptedVault | null,
+  skip_cache = false,
+  unchanged_marker?: string | null,
+): Promise<GetPreferencesResult> {
   if (!vault) {
     return { data: DEFAULT_PREFERENCES, loaded_from_server: false };
   }
 
   try {
-    let result = await get_preferences_via_http(vault, skip_cache);
+    let blob_marker: string | null = null;
+    const record_marker = (marker: string) => {
+      blob_marker = marker;
+    };
+    let result = await get_preferences_via_http(
+      vault,
+      skip_cache,
+      unchanged_marker,
+      record_marker,
+    );
+
+    if (result === "unchanged") {
+      return {
+        data: DEFAULT_PREFERENCES,
+        loaded_from_server: true,
+        unchanged: true,
+        blob_marker: unchanged_marker ?? null,
+      };
+    }
 
     if (result === "not_found") {
-      const confirmation = await get_preferences_via_http(vault, true);
+      const confirmation = await get_preferences_via_http(
+        vault,
+        true,
+        null,
+        record_marker,
+      );
 
-      if (confirmation === null) {
+      if (confirmation === null || confirmation === "unchanged") {
         return { data: DEFAULT_PREFERENCES, loaded_from_server: false };
       }
 
@@ -1324,20 +1529,23 @@ export async function get_preferences(
     }
 
     if (needs_migration_save) {
-      const ok = await save_preferences_via_http(merged, vault).catch(
-        () => false,
-      );
+      const saved_marker = await save_preferences_via_http(
+        merged,
+        vault,
+      ).catch(() => null);
 
-      if (ok && legacy_skin_tone) clear_legacy_skin_tone();
+      if (saved_marker && legacy_skin_tone) clear_legacy_skin_tone();
 
-      if (!ok) {
+      blob_marker = saved_marker;
+
+      if (!saved_marker) {
         save_preferences_via_http(merged, vault).catch((caught) =>
           ignore_error("services/api/preferences:get_preferences", caught),
         );
       }
     }
 
-    return { data: merged, loaded_from_server: true };
+    return { data: merged, loaded_from_server: true, blob_marker };
   } catch {
     return { data: DEFAULT_PREFERENCES, loaded_from_server: false };
   }
@@ -1346,11 +1554,11 @@ export async function get_preferences(
 export async function save_preferences(
   preferences: UserPreferences,
   vault: EncryptedVault,
-): Promise<{ data: { success: boolean } }> {
+): Promise<{ data: { success: boolean; blob_marker?: string | null } }> {
   try {
-    const success = await save_preferences_via_http(preferences, vault);
+    const blob_marker = await save_preferences_via_http(preferences, vault);
 
-    return { data: { success } };
+    return { data: { success: blob_marker !== null, blob_marker } };
   } catch {
     return { data: { success: false } };
   }
@@ -1400,6 +1608,18 @@ export function reconcile_preferences(
         key
       ] as unknown;
     }
+  }
+
+  if (
+    base.learned_category_senders !== undefined ||
+    current.learned_category_senders !== undefined ||
+    server.learned_category_senders !== undefined
+  ) {
+    reconciled.learned_category_senders = reconcile_learned_senders(
+      base.learned_category_senders,
+      current.learned_category_senders,
+      server.learned_category_senders,
+    );
   }
 
   return reconciled;

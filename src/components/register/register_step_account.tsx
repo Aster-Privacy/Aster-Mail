@@ -128,7 +128,7 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
           <DropdownMenuTrigger asChild>
             <button
               aria-label={reg.t("auth.switch_domain")}
-              className="absolute end-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-[var(--aster-radius-item,8px)] px-1.5 py-1 text-sm text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary notranslate"
+              className="absolute end-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-[var(--aster-radius-item)] px-1.5 py-1 text-sm text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary notranslate"
               tabIndex={-1}
               translate="no"
               type="button"

@@ -109,9 +109,12 @@ interface EncryptionSettingsFormProps {
     immediate?: boolean,
   ) => void;
   handle_wkd_toggle: () => Promise<void>;
+  wkd_description: string;
   handle_auto_discover_keys_toggle: () => Promise<void>;
   handle_encrypt_emails_toggle: () => Promise<void>;
   handle_require_encryption_toggle: () => Promise<void>;
+  alias_pgp_enabled: boolean;
+  handle_alias_pgp_toggle: () => Promise<void>;
   keyserver_urls: string[];
   keyserver_input: string;
   set_keyserver_input: (v: string) => void;
@@ -132,9 +135,12 @@ export function EncryptionSettingsForm({
   preferences,
   update_preference,
   handle_wkd_toggle,
+  wkd_description,
   handle_auto_discover_keys_toggle,
   handle_encrypt_emails_toggle,
   handle_require_encryption_toggle,
+  alias_pgp_enabled,
+  handle_alias_pgp_toggle,
   keyserver_urls,
   keyserver_input,
   set_keyserver_input,
@@ -269,7 +275,7 @@ export function EncryptionSettingsForm({
           title={t("settings.show_encryption_indicators_title")}
         />
         <ToggleSetting
-          description={t("settings.publish_keys_wkd_description")}
+          description={wkd_description}
           enabled={preferences.publish_to_wkd}
           info={{
             title: t("settings.info_wkd_title"),
@@ -277,6 +283,12 @@ export function EncryptionSettingsForm({
           }}
           on_toggle={handle_wkd_toggle}
           title={t("settings.publish_keys_wkd_title")}
+        />
+        <ToggleSetting
+          description={t("settings.alias_pgp_description")}
+          enabled={alias_pgp_enabled}
+          on_toggle={handle_alias_pgp_toggle}
+          title={t("settings.alias_pgp_title")}
         />
       </IslandSection>
 

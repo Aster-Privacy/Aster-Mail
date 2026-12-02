@@ -51,6 +51,13 @@ const MAGIC_AUTH: &[u8; 8] = b"ASTERAU\x01";
 const MAGIC_REFRESH: &[u8; 8] = b"ASTERRT\x01";
 const MAGIC_PL: &[u8; 8] = b"ASTERPL\x01";
 const MAGIC_LS: &[u8; 8] = b"ASTERLS\x01";
+#[cfg(windows)]
+const MAGIC_DP: &[u8; 8] = b"ASTERDP\x01";
+#[cfg(windows)]
+const DPAPI_ENTROPY: &[u8] = b"com.astermail.mail/device-wrap-v1";
+const WRAP_SEALED_MAGICS: [&[u8; 8]; 6] =
+    [MAGIC_ID, MAGIC_PP, MAGIC_AUTH, MAGIC_REFRESH, MAGIC_PL, MAGIC_LS];
+const PROTECTED_WRAP_KEY_FILE_NAME: &str = "device_wrap.dpapi";
 const LOCAL_SECRET_MAX_BYTES: usize = 4096;
 const PIN_LOCKED_ERROR: &str = "passphrase_pin_locked";
 const KEYCHAIN_UNAVAILABLE_ERROR: &str = "keychain_unavailable";
@@ -204,22 +211,51 @@ fn aead_open(wrap_key: &[u8; 32], magic: &[u8; 8], data: &[u8]) -> Result<Vec<u8
         .map_err(|e| format!("aead open: {:?}", e))
 }
 
-fn keyring_wrap_key_load() -> Result<Option<[u8; 32]>, String> {
-    let entry = Entry::new(KEYRING_SERVICE, KEYRING_WRAP_USER)
-        .map_err(|e| format!("keyring init: {}", e))?;
+type WrapKey = Zeroizing<[u8; 32]>;
+
+fn wrap_key_from_bytes(bytes: &[u8], wrong_size: &str) -> Result<WrapKey, String> {
+    if bytes.len() != 32 {
+        return Err(wrong_size.to_string());
+    }
+    let mut key = Zeroizing::new([0u8; 32]);
+    key.copy_from_slice(bytes);
+    Ok(key)
+}
+
+enum KeyringRead {
+    Found(WrapKey),
+    Missing,
+    Refused(String),
+    Failed(String),
+}
+
+fn keyring_wrap_key_read() -> KeyringRead {
+    let entry = match Entry::new(KEYRING_SERVICE, KEYRING_WRAP_USER) {
+        Ok(entry) => entry,
+        Err(e) => return KeyringRead::Failed(format!("keyring init: {}", e)),
+    };
     match entry.get_password() {
         Ok(encoded) => {
-            let bytes = URL_SAFE_NO_PAD
-                .decode(encoded.as_bytes())
-                .map_err(|e| e.to_string())?;
-            let key: [u8; 32] = bytes
-                .as_slice()
-                .try_into()
-                .map_err(|_| "wrap key wrong size".to_string())?;
-            Ok(Some(key))
+            let encoded = Zeroizing::new(encoded);
+            let Ok(bytes) = URL_SAFE_NO_PAD.decode(encoded.as_bytes()).map(Zeroizing::new) else {
+                return KeyringRead::Failed("wrap key is not valid base64".to_string());
+            };
+            match wrap_key_from_bytes(&bytes, "wrap key wrong size") {
+                Ok(key) => KeyringRead::Found(key),
+                Err(e) => KeyringRead::Failed(e),
+            }
         }
-        Err(keyring::Error::NoEntry) => Ok(None),
-        Err(e) => Err(format!("keyring get wrap: {}", e)),
+        Err(e) => classify_keyring_read_error(e),
+    }
+}
+
+fn classify_keyring_read_error(error: keyring::Error) -> KeyringRead {
+    match error {
+        keyring::Error::NoEntry => KeyringRead::Missing,
+        e @ keyring::Error::NoStorageAccess(_) => {
+            KeyringRead::Refused(format!("keyring get wrap: {}", e))
+        }
+        e => KeyringRead::Failed(format!("keyring get wrap: {}", e)),
     }
 }
 
@@ -231,7 +267,7 @@ fn keyring_wrap_key_store(key: &[u8; 32]) -> Result<(), String> {
         .map_err(|e| format!("keyring set wrap: {}", e))
 }
 
-fn wrap_key_file_load() -> Result<Option<[u8; 32]>, String> {
+fn wrap_key_file_load() -> Result<Option<WrapKey>, String> {
     let path = wrap_key_file_path()?;
 
     if !path.exists() {
@@ -239,11 +275,7 @@ fn wrap_key_file_load() -> Result<Option<[u8; 32]>, String> {
     }
 
     let data = Zeroizing::new(std::fs::read(&path).map_err(|e| e.to_string())?);
-    let key: [u8; 32] = data
-        .as_slice()
-        .try_into()
-        .map_err(|_| "wrap key file wrong size".to_string())?;
-    Ok(Some(key))
+    wrap_key_from_bytes(&data, "wrap key file wrong size").map(Some)
 }
 
 fn wrap_key_file_delete() {
@@ -252,42 +284,337 @@ fn wrap_key_file_delete() {
     }
 }
 
-fn wrap_key_file_adopt() -> Option<[u8; 32]> {
-    let path = wrap_key_file_path().ok()?;
+fn file_is_sealed_with_wrap_key(path: &std::path::Path) -> bool {
+    use std::io::Read;
 
+    let mut header = [0u8; 8];
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return false;
+    };
+    if file.read_exact(&mut header).is_err() {
+        return false;
+    }
+    WRAP_SEALED_MAGICS.iter().any(|magic| **magic == header)
+}
+
+fn directory_holds_sealed_state(dir: &std::path::Path) -> bool {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return dir.exists();
+    };
+    entries
+        .flatten()
+        .any(|entry| entry.path().is_file() && file_is_sealed_with_wrap_key(&entry.path()))
+}
+
+fn protected_wrap_key_file_path() -> Result<std::path::PathBuf, String> {
+    let legacy = wrap_key_file_path()?;
+    Ok(legacy.with_file_name(PROTECTED_WRAP_KEY_FILE_NAME))
+}
+
+#[cfg(windows)]
+fn dpapi_blob(data: &[u8]) -> Result<windows::Win32::Security::Cryptography::CRYPT_INTEGER_BLOB, String> {
+    let len = u32::try_from(data.len()).map_err(|_| "data protection input too large".to_string())?;
+    Ok(windows::Win32::Security::Cryptography::CRYPT_INTEGER_BLOB {
+        cbData: len,
+        pbData: data.as_ptr() as *mut u8,
+    })
+}
+
+#[cfg(windows)]
+fn dpapi_take_output(
+    out: windows::Win32::Security::Cryptography::CRYPT_INTEGER_BLOB,
+) -> Zeroizing<Vec<u8>> {
+    use windows::Win32::Foundation::{LocalFree, HLOCAL};
+
+    if out.pbData.is_null() {
+        return Zeroizing::new(Vec::new());
+    }
+    let bytes = unsafe { std::slice::from_raw_parts_mut(out.pbData, out.cbData as usize) };
+    let copy = Zeroizing::new(bytes.to_vec());
+
+    bytes.zeroize();
+    unsafe {
+        LocalFree(Some(HLOCAL(out.pbData as *mut core::ffi::c_void)));
+    }
+    copy
+}
+
+#[cfg(windows)]
+fn dpapi_protect(plaintext: &[u8]) -> Result<Vec<u8>, String> {
+    use windows::Win32::Security::Cryptography::{
+        CryptProtectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
+    };
+
+    let input = dpapi_blob(plaintext)?;
+    let entropy = dpapi_blob(DPAPI_ENTROPY)?;
+    let mut out = CRYPT_INTEGER_BLOB::default();
+
+    unsafe {
+        CryptProtectData(
+            &input,
+            windows::core::PCWSTR::null(),
+            Some(&entropy),
+            None,
+            None,
+            CRYPTPROTECT_UI_FORBIDDEN,
+            &mut out,
+        )
+    }
+    .map_err(|e| format!("Windows data protection could not seal the key: {}", e))?;
+
+    Ok(dpapi_take_output(out).to_vec())
+}
+
+#[cfg(windows)]
+fn dpapi_unprotect(sealed: &[u8]) -> Result<Zeroizing<Vec<u8>>, String> {
+    use windows::Win32::Security::Cryptography::{
+        CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
+    };
+
+    let input = dpapi_blob(sealed)?;
+    let entropy = dpapi_blob(DPAPI_ENTROPY)?;
+    let mut out = CRYPT_INTEGER_BLOB::default();
+
+    unsafe {
+        CryptUnprotectData(
+            &input,
+            None,
+            Some(&entropy),
+            None,
+            None,
+            CRYPTPROTECT_UI_FORBIDDEN,
+            &mut out,
+        )
+    }
+    .map_err(|e| format!("Windows data protection could not open the key: {}", e))?;
+
+    Ok(dpapi_take_output(out))
+}
+
+#[cfg(windows)]
+fn protected_wrap_key_store_at(path: &std::path::Path, key: &[u8; 32]) -> Result<(), String> {
+    let sealed = dpapi_protect(key)?;
+    let mut blob = Vec::with_capacity(MAGIC_DP.len() + sealed.len());
+
+    blob.extend_from_slice(MAGIC_DP);
+    blob.extend_from_slice(&sealed);
+    atomic_write(path, &blob)
+}
+
+#[cfg(windows)]
+fn protected_wrap_key_load_at(path: &std::path::Path) -> Result<Option<WrapKey>, String> {
     if !path.exists() {
-        return None;
+        return Ok(None);
+    }
+    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+
+    if data.len() <= MAGIC_DP.len() || &data[..MAGIC_DP.len()] != MAGIC_DP {
+        return Err("the protected wrap key file is damaged".to_string());
+    }
+    let plaintext = dpapi_unprotect(&data[MAGIC_DP.len()..])?;
+
+    wrap_key_from_bytes(&plaintext, "protected wrap key wrong size").map(Some)
+}
+
+trait WrapKeyStores {
+    fn keyring_load(&self) -> KeyringRead;
+    fn keyring_store(&self, key: &[u8; 32]) -> Result<(), String>;
+    fn protected_supported(&self) -> bool;
+    fn protected_load(&self) -> Result<Option<WrapKey>, String>;
+    fn protected_store(&self, key: &[u8; 32]) -> Result<(), String>;
+    fn legacy_load(&self) -> Option<WrapKey>;
+    fn legacy_retire(&self);
+    fn legacy_restrict(&self);
+    fn sealed_state_present(&self) -> bool;
+}
+
+struct SystemWrapKeyStores;
+
+impl WrapKeyStores for SystemWrapKeyStores {
+    fn keyring_load(&self) -> KeyringRead {
+        keyring_wrap_key_read()
     }
 
-    let key = wrap_key_file_load().ok().flatten()?;
+    fn keyring_store(&self, key: &[u8; 32]) -> Result<(), String> {
+        keyring_wrap_key_store(key)
+    }
 
-    match keyring_wrap_key_store(&key) {
+    fn protected_supported(&self) -> bool {
+        cfg!(windows)
+    }
+
+    #[cfg(windows)]
+    fn protected_load(&self) -> Result<Option<WrapKey>, String> {
+        protected_wrap_key_load_at(&protected_wrap_key_file_path()?)
+    }
+
+    #[cfg(not(windows))]
+    fn protected_load(&self) -> Result<Option<WrapKey>, String> {
+        Ok(None)
+    }
+
+    #[cfg(windows)]
+    fn protected_store(&self, key: &[u8; 32]) -> Result<(), String> {
+        protected_wrap_key_store_at(&protected_wrap_key_file_path()?, key)
+    }
+
+    #[cfg(not(windows))]
+    fn protected_store(&self, _key: &[u8; 32]) -> Result<(), String> {
+        Err("no protected key file on this platform".to_string())
+    }
+
+    fn legacy_load(&self) -> Option<WrapKey> {
+        wrap_key_file_load().ok().flatten()
+    }
+
+    fn legacy_retire(&self) {
+        wrap_key_file_delete();
+    }
+
+    fn legacy_restrict(&self) {
+        if let Ok(path) = wrap_key_file_path() {
+            restrict_legacy_file(&path);
+        }
+    }
+
+    fn sealed_state_present(&self) -> bool {
+        match identity_file_path() {
+            Ok(path) => path.parent().map(directory_holds_sealed_state).unwrap_or(true),
+            Err(_) => true,
+        }
+    }
+}
+
+fn persist_new_wrap_key<S: WrapKeyStores>(stores: &S, key: &[u8; 32]) -> Result<(), String> {
+    let keyring_error = match stores.keyring_store(key) {
+        Ok(()) => return Ok(()),
+        Err(e) => e,
+    };
+
+    if !stores.protected_supported() {
+        return Err(keyring_error);
+    }
+    match stores.protected_store(key) {
         Ok(()) => {
-            secure_delete_file(&path);
+            tracing::warn!(
+                "device wrap key is protected by Windows data protection because Credential Manager refused it: {}",
+                keyring_error
+            );
+            Ok(())
+        }
+        Err(e) => Err(format!("{}; {}", keyring_error, e)),
+    }
+}
+
+fn stored_copy_confirmed<S: WrapKeyStores>(stores: &S, key: &[u8; 32]) -> bool {
+    if let KeyringRead::Found(stored) = stores.keyring_load() {
+        if stored[..] == key[..] {
+            return true;
+        }
+    }
+
+    matches!(stores.protected_load(), Ok(Some(stored)) if stored[..] == key[..])
+}
+
+fn retire_legacy_copy_of<S: WrapKeyStores>(stores: &S, key: &[u8; 32]) {
+    match stores.legacy_load() {
+        Some(file_key) if file_key[..] == key[..] => stores.legacy_retire(),
+        Some(_) => {
+            tracing::warn!(
+                "device wrap key file differs from the stored copy and was left in place"
+            );
+            stores.legacy_restrict();
+        }
+        None => {}
+    }
+}
+
+fn adopt_legacy_wrap_key<S: WrapKeyStores>(stores: &S) -> Option<WrapKey> {
+    let key = stores.legacy_load()?;
+
+    match persist_new_wrap_key(stores, &key) {
+        Ok(()) if stored_copy_confirmed(stores, &key) => stores.legacy_retire(),
+        Ok(()) => {
+            tracing::warn!(
+                "device wrap key remains on disk because the stored copy could not be confirmed"
+            );
+            stores.legacy_restrict();
         }
         Err(e) => {
             tracing::warn!(
                 "device wrap key remains on disk because the system keychain is unavailable: {}",
                 e
             );
-            restrict_legacy_file(&path);
+            stores.legacy_restrict();
         }
     }
 
     Some(key)
 }
 
-fn wrap_key_load() -> Result<Option<[u8; 32]>, String> {
-    match keyring_wrap_key_load() {
-        Ok(Some(key)) => Ok(Some(key)),
-        Ok(None) => Ok(wrap_key_file_adopt()),
-        Err(e) => match wrap_key_file_adopt() {
-            Some(key) => Ok(Some(key)),
-            None => Err(keychain_unavailable_error(&e)),
-        },
+fn find_wrap_key<S: WrapKeyStores>(stores: &S) -> Result<(Option<WrapKey>, KeyringRead), String> {
+    let read = match stores.keyring_load() {
+        KeyringRead::Found(key) => {
+            retire_legacy_copy_of(stores, &key);
+            return Ok((Some(key), KeyringRead::Missing));
+        }
+        other => other,
+    };
+
+    if let Some(key) = stores
+        .protected_load()
+        .map_err(|e| protected_key_unreadable_error(&e))?
+    {
+        retire_legacy_copy_of(stores, &key);
+        return Ok((Some(key), read));
+    }
+
+    Ok((adopt_legacy_wrap_key(stores), read))
+}
+
+fn select_wrap_key<S: WrapKeyStores>(stores: &S) -> Result<Option<WrapKey>, String> {
+    match find_wrap_key(stores)? {
+        (Some(key), _) => Ok(Some(key)),
+        (None, KeyringRead::Refused(e) | KeyringRead::Failed(e)) => {
+            Err(keychain_unavailable_error(&e))
+        }
+        (None, _) => Ok(None),
     }
 }
 
+fn select_or_create_wrap_key<S: WrapKeyStores>(stores: &S) -> Result<WrapKey, String> {
+    match find_wrap_key(stores)? {
+        (Some(key), _) => return Ok(key),
+        (None, KeyringRead::Refused(e))
+            if !stores.protected_supported() || stores.sealed_state_present() =>
+        {
+            return Err(keychain_unavailable_error(&e));
+        }
+        (None, KeyringRead::Failed(e)) => return Err(keychain_unavailable_error(&e)),
+        (None, _) => {}
+    }
+
+    let mut key = Zeroizing::new([0u8; 32]);
+    OsRng.fill_bytes(&mut key[..]);
+
+    persist_new_wrap_key(stores, &key).map_err(|e| keychain_store_failed_error(&e))?;
+
+    Ok(key)
+}
+
+fn wrap_key_load() -> Result<Option<WrapKey>, String> {
+    select_wrap_key(&SystemWrapKeyStores)
+}
+
+#[cfg(windows)]
+fn keychain_unavailable_error(cause: &str) -> String {
+    format!(
+        "{}: Windows Credential Manager could not be read in this session, so this device's keys cannot be unlocked: {}. Your existing keys were left untouched. Sign in to Windows with the account that set up Aster Mail, in a normal desktop session, and try again. If this keeps happening, ask your administrator whether a policy blocks Credential Manager.",
+        KEYCHAIN_UNAVAILABLE_ERROR, cause
+    )
+}
+
+#[cfg(not(windows))]
 fn keychain_unavailable_error(cause: &str) -> String {
     format!(
         "{}: the system keychain could not be read, so this device's keys cannot be unlocked: {}. Your existing keys were left untouched. Unlock the system keychain and try again.",
@@ -295,34 +622,37 @@ fn keychain_unavailable_error(cause: &str) -> String {
     )
 }
 
-fn wrap_key_load_or_create() -> Result<[u8; 32], String> {
-    match keyring_wrap_key_load() {
-        Ok(Some(key)) => return Ok(key),
-        Ok(None) => {
-            if let Some(key) = wrap_key_file_adopt() {
-                return Ok(key);
-            }
-        }
-        Err(e) => {
-            if let Some(key) = wrap_key_file_adopt() {
-                return Ok(key);
-            }
-            return Err(keychain_unavailable_error(&e));
-        }
-    }
+#[cfg(windows)]
+fn protected_key_unreadable_error(cause: &str) -> String {
+    format!(
+        "{}: Windows data protection could not unlock this device's keys: {}. Your existing keys were left untouched. Sign in to Windows with the account that set up Aster Mail and try again. If an administrator reset your Windows password, sign out of Aster Mail on this device and sign in again.",
+        KEYCHAIN_UNAVAILABLE_ERROR, cause
+    )
+}
 
-    let mut key = [0u8; 32];
-    OsRng.fill_bytes(&mut key);
+#[cfg(not(windows))]
+fn protected_key_unreadable_error(cause: &str) -> String {
+    keychain_unavailable_error(cause)
+}
 
-    if let Err(e) = keyring_wrap_key_store(&key) {
-        key.zeroize();
-        return Err(format!(
-            "{}: secure key storage is unavailable, so Aster Mail cannot protect this device's keys: {}. Turn on your system keychain (Credential Manager on Windows, Keychain on macOS, or a Secret Service provider such as GNOME Keyring or KeePassXC on Linux), then try again.",
-            KEYCHAIN_STORE_FAILED_ERROR, e
-        ));
-    }
+#[cfg(windows)]
+fn keychain_store_failed_error(cause: &str) -> String {
+    format!(
+        "{}: Windows refused to store this device's keys, so Aster Mail cannot protect them: {}. Both Credential Manager and Windows data protection failed. Sign in to Windows with your own account in a normal desktop session, not over a remote shell or as another user, then try again.",
+        KEYCHAIN_STORE_FAILED_ERROR, cause
+    )
+}
 
-    Ok(key)
+#[cfg(not(windows))]
+fn keychain_store_failed_error(cause: &str) -> String {
+    format!(
+        "{}: secure key storage is unavailable, so Aster Mail cannot protect this device's keys: {}. Turn on your system keychain (Keychain on macOS, or a Secret Service provider such as GNOME Keyring or KeePassXC on Linux), then try again.",
+        KEYCHAIN_STORE_FAILED_ERROR, cause
+    )
+}
+
+fn wrap_key_load_or_create() -> Result<WrapKey, String> {
+    select_or_create_wrap_key(&SystemWrapKeyStores)
 }
 
 fn keyring_delete(user: &str) -> Result<(), String> {
@@ -339,6 +669,9 @@ fn keyring_delete(user: &str) -> Result<(), String> {
 
 fn wrap_key_delete() -> Result<(), String> {
     wrap_key_file_delete();
+    if let Ok(path) = protected_wrap_key_file_path() {
+        secure_delete_file(&path);
+    }
     keyring_delete(KEYRING_WRAP_USER)
 }
 
@@ -455,28 +788,80 @@ fn zeroize_refresh_map(map: &mut HashMap<String, String>) {
     }
 }
 
-fn refresh_store_load(wrap_key: &[u8; 32]) -> Result<HashMap<String, String>, String> {
-    let path = auth_file_path(REFRESH_FILE_NAME)?;
-
+fn refresh_store_load_at(
+    path: &std::path::Path,
+    wrap_key: &[u8; 32],
+) -> Result<HashMap<String, String>, String> {
     if !path.exists() {
         return Ok(HashMap::new());
     }
-    let blob = std::fs::read(&path).map_err(|e| e.to_string())?;
+    let blob = std::fs::read(path).map_err(|e| e.to_string())?;
 
     refresh_map_open(wrap_key, &blob)
 }
 
-fn refresh_store_save(wrap_key: &[u8; 32], map: &HashMap<String, String>) -> Result<(), String> {
-    let path = auth_file_path(REFRESH_FILE_NAME)?;
-
+fn refresh_store_save_at(
+    path: &std::path::Path,
+    wrap_key: &[u8; 32],
+    map: &HashMap<String, String>,
+) -> Result<(), String> {
     if map.is_empty() {
-        secure_delete_file(&path);
+        if !secure_delete_file(path) {
+            return Err("stored session file could not be removed".to_string());
+        }
 
         return Ok(());
     }
     let blob = refresh_map_seal(wrap_key, map)?;
 
-    atomic_write(&path, &blob)
+    atomic_write(path, &blob)
+}
+
+fn refresh_store_put(
+    path: &std::path::Path,
+    wrap_key: &[u8; 32],
+    account_id: String,
+    value: String,
+) -> Result<(), String> {
+    let mut map = refresh_store_load_at(path, wrap_key)?;
+
+    if let Some(mut previous) = map.insert(account_id, value) {
+        previous.zeroize();
+    }
+    let result = refresh_store_save_at(path, wrap_key, &map);
+
+    zeroize_refresh_map(&mut map);
+    result
+}
+
+fn refresh_store_read(
+    path: &std::path::Path,
+    wrap_key: &[u8; 32],
+    account_id: &str,
+) -> Result<Option<String>, String> {
+    let mut map = refresh_store_load_at(path, wrap_key)?;
+    let value = map.remove(account_id);
+
+    zeroize_refresh_map(&mut map);
+    Ok(value)
+}
+
+fn refresh_store_drop(
+    path: &std::path::Path,
+    wrap_key: &[u8; 32],
+    account_id: &str,
+) -> Result<(), String> {
+    let mut map = refresh_store_load_at(path, wrap_key)?;
+    let result = match map.remove(account_id) {
+        Some(mut removed) => {
+            removed.zeroize();
+            refresh_store_save_at(path, wrap_key, &map)
+        }
+        None => Ok(()),
+    };
+
+    zeroize_refresh_map(&mut map);
+    result
 }
 
 const MAX_SECURE_OVERWRITE_BYTES: u64 = 1024 * 1024;
@@ -898,11 +1283,34 @@ fn clean_machine_name(raw: &str) -> Option<String> {
 }
 
 #[tauri::command]
-pub fn device_set_id(device_id: String) -> Result<(), String> {
+pub fn device_set_id(window: tauri::WebviewWindow, device_id: String) -> Result<(), String> {
+    require_primary_webview(&window)?;
     let parsed = Uuid::parse_str(&device_id).map_err(|e| e.to_string())?;
     let mut stored = load_stored()?.ok_or_else(|| "no device identity".to_string())?;
+
+    if let Some(previous) = stored.device_id.filter(|previous| *previous != parsed) {
+        let legacy = passphrase_file_path()?;
+
+        if let Some(dir) = legacy.parent() {
+            let _ = scope_legacy_passphrase_to(dir, previous);
+        }
+    }
     stored.device_id = Some(parsed);
     save_stored(&stored)
+}
+
+fn scope_legacy_passphrase_to(dir: &std::path::Path, owner: Uuid) -> Result<(), String> {
+    let legacy = dir.join("device_passphrase.bin");
+
+    if !legacy.exists() {
+        return Ok(());
+    }
+    let scoped = dir.join(passphrase_file_name_for(owner));
+
+    if scoped.exists() {
+        return Ok(());
+    }
+    std::fs::rename(&legacy, &scoped).map_err(|e| e.to_string())
 }
 
 const DEVICE_LOGIN_NONCE_LEN: usize = 32;
@@ -915,7 +1323,6 @@ fn challenge_signing_input(nonce: &[u8], signature_version: Option<u8>) -> Resul
 
     match signature_version {
         None => super::challenge::device_challenge_message(nonce),
-        Some(1) => Ok(nonce.to_vec()),
         Some(2) => Ok([DEVICE_LOGIN_SIGNATURE_CONTEXT, nonce].concat()),
         Some(_) => Err("unsupported challenge version".to_string()),
     }
@@ -1051,14 +1458,13 @@ pub fn device_unseal_vault_envelope(
     window: tauri::WebviewWindow,
     envelope_b64: String,
     device_id: Option<String>,
-) -> Result<String, String> {
+) -> Result<(), String> {
     require_primary_webview(&window)?;
     let target_device = resolve_passphrase_device(device_id)?;
     let data = b64url_decode(&envelope_b64)?;
     let id = get_or_create_device_identity()?;
     let plaintext = open_device_envelope(&data, &id)?;
 
-    let encoded = b64url(&plaintext);
     let path = match target_device {
         Some(id) => passphrase_file_path_for(id)?,
         None => passphrase_file_path()?,
@@ -1067,7 +1473,7 @@ pub fn device_unseal_vault_envelope(
     let blob = aead_seal(&wrap_key, MAGIC_PP, &plaintext)?;
     atomic_write(&path, &blob)?;
 
-    Ok(encoded)
+    Ok(())
 }
 
 fn reseal_legacy_passphrase(path: &std::path::Path, raw: &[u8]) {
@@ -1132,7 +1538,7 @@ fn pin_restore_passphrase_file(
 }
 
 fn read_passphrase_file(path: &std::path::Path) -> Result<Option<String>, String> {
-    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    let data = Zeroizing::new(std::fs::read(path).map_err(|e| e.to_string())?);
 
     if is_pin_sealed_blob(&data) {
         return Err(PIN_LOCKED_ERROR.to_string());
@@ -1153,10 +1559,13 @@ fn read_passphrase_file(path: &std::path::Path) -> Result<Option<String>, String
         }
     }
 
-    let s = std::str::from_utf8(&data).map_err(|e| e.to_string())?.to_string();
-    let raw = Zeroizing::new(b64url_decode(&s)?);
+    let text = std::str::from_utf8(&data)
+        .map_err(|_| "stored passphrase is not valid text".to_string())?;
+    let raw = Zeroizing::new(
+        b64url_decode(text).map_err(|_| "stored passphrase is not valid base64".to_string())?,
+    );
     reseal_legacy_passphrase(path, &raw);
-    Ok(Some(s))
+    Ok(Some(text.to_string()))
 }
 
 fn locate_passphrase_file(
@@ -1221,7 +1630,7 @@ pub fn device_pin_seal_stored_passphrase(
     };
     let wrap_key = wrap_key_load_or_create().ok();
 
-    pin_seal_passphrase_file(&path, wrap_key.as_ref(), record.as_bytes())
+    pin_seal_passphrase_file(&path, wrap_key.as_deref(), record.as_bytes())
 }
 
 #[tauri::command]
@@ -1263,7 +1672,7 @@ pub fn device_seal_local_secret(
 ) -> Result<String, String> {
     require_primary_webview(&window)?;
     let value = Zeroizing::new(b64url_decode(&value_b64)?);
-    let wrap_key = Zeroizing::new(wrap_key_load_or_create()?);
+    let wrap_key = wrap_key_load_or_create()?;
 
     Ok(b64url(&seal_local_secret(&wrap_key, &value)?))
 }
@@ -1275,10 +1684,8 @@ pub fn device_open_local_secret(
 ) -> Result<Option<String>, String> {
     require_primary_webview(&window)?;
     let sealed = b64url_decode(&sealed_b64)?;
-    let Some(wrap_key) = wrap_key_load()? else {
-        return Ok(None);
-    };
-    let wrap_key = Zeroizing::new(wrap_key);
+    let wrap_key = wrap_key_load()?
+        .ok_or_else(|| "stored sessions could not be unlocked".to_string())?;
     let value = Zeroizing::new(open_local_secret(&wrap_key, &sealed)?);
 
     Ok(Some(b64url(&value)))
@@ -1331,16 +1738,14 @@ pub fn device_refresh_token_set(
     }
 
     let _guard = REFRESH_STORE_LOCK.lock().map_err(|e| e.to_string())?;
-    let wrap_key = Zeroizing::new(wrap_key_load_or_create()?);
-    let mut map = refresh_store_load(&wrap_key).unwrap_or_default();
+    let path = auth_file_path(REFRESH_FILE_NAME)?;
+    let wrap_key = if path.exists() {
+        wrap_key_load()?.ok_or_else(|| "stored sessions could not be unlocked".to_string())?
+    } else {
+        wrap_key_load_or_create()?
+    };
 
-    if let Some(mut previous) = map.insert(account_id, value) {
-        previous.zeroize();
-    }
-    let result = refresh_store_save(&wrap_key, &map);
-
-    zeroize_refresh_map(&mut map);
-    result
+    refresh_store_put(&path, &wrap_key, account_id, value)
 }
 
 #[tauri::command]
@@ -1355,19 +1760,15 @@ pub fn device_refresh_token_get(
     }
 
     let _guard = REFRESH_STORE_LOCK.lock().map_err(|e| e.to_string())?;
+    let path = auth_file_path(REFRESH_FILE_NAME)?;
 
-    if !auth_file_path(REFRESH_FILE_NAME)?.exists() {
+    if !path.exists() {
         return Ok(None);
     }
-    let wrap_key = match wrap_key_load()? {
-        Some(key) => Zeroizing::new(key),
-        None => return Ok(None),
-    };
-    let mut map = refresh_store_load(&wrap_key)?;
-    let value = map.remove(&account_id);
+    let wrap_key = wrap_key_load()?
+        .ok_or_else(|| "stored sessions could not be unlocked".to_string())?;
 
-    zeroize_refresh_map(&mut map);
-    Ok(value)
+    refresh_store_read(&path, &wrap_key, &account_id)
 }
 
 #[tauri::command]
@@ -1387,28 +1788,10 @@ pub fn device_refresh_token_remove(
     if !path.exists() {
         return Ok(());
     }
-    let wrap_key = match wrap_key_load()? {
-        Some(key) => Zeroizing::new(key),
-        None => return Ok(()),
-    };
-    let mut map = match refresh_store_load(&wrap_key) {
-        Ok(map) => map,
-        Err(_) => {
-            secure_delete_file(&path);
+    let wrap_key = wrap_key_load()?
+        .ok_or_else(|| "stored sessions could not be unlocked".to_string())?;
 
-            return Ok(());
-        }
-    };
-    let result = match map.remove(&account_id) {
-        Some(mut removed) => {
-            removed.zeroize();
-            refresh_store_save(&wrap_key, &map)
-        }
-        None => Ok(()),
-    };
-
-    zeroize_refresh_map(&mut map);
-    result
+    refresh_store_drop(&path, &wrap_key, &account_id)
 }
 
 #[tauri::command]
@@ -1763,9 +2146,191 @@ pub fn crypto_hmac_sign(
     Ok(mac.finalize().into_bytes().to_vec())
 }
 
+const GUARD_SEAL_VERSION: u8 = 0x01;
+const GUARD_SEAL_EPH_LEN: usize = 32;
+const GUARD_SEAL_MLKEM_CT_LEN: usize = 1088;
+const GUARD_SEAL_NONCE_LEN: usize = 12;
+const GUARD_SEAL_TAG_LEN: usize = 16;
+const GUARD_SEAL_HEADER_LEN: usize =
+    1 + GUARD_SEAL_EPH_LEN + GUARD_SEAL_MLKEM_CT_LEN + GUARD_SEAL_NONCE_LEN;
+const GUARD_SEAL_SALT: &[u8] = b"aster-guard-context-v1";
+
+fn guard_seal_key(
+    x25519_shared: &[u8],
+    mlkem_shared: &[u8],
+    eph: &[u8],
+    mlkem_ct: &[u8],
+    aad: &[u8],
+) -> Result<Zeroizing<[u8; 32]>, String> {
+    let mut ikm = Zeroizing::new(Vec::with_capacity(64));
+    ikm.extend_from_slice(x25519_shared);
+    ikm.extend_from_slice(mlkem_shared);
+    let mut info = Vec::with_capacity(eph.len() + mlkem_ct.len() + aad.len());
+    info.extend_from_slice(eph);
+    info.extend_from_slice(mlkem_ct);
+    info.extend_from_slice(aad);
+    let mut key = Zeroizing::new([0u8; 32]);
+    Hkdf::<Sha256>::new(Some(GUARD_SEAL_SALT), ikm.as_slice())
+        .expand(&info, key.as_mut_slice())
+        .map_err(|_| "guard seal key".to_string())?;
+    Ok(key)
+}
+
+fn open_guard_seal(
+    data: &[u8],
+    aad: &[u8],
+    id: &DeviceIdentity,
+) -> Result<Zeroizing<Vec<u8>>, String> {
+    use aes_gcm::{aead::{Aead, Payload}, Aes256Gcm, KeyInit as _, Nonce};
+    if data.len() < GUARD_SEAL_HEADER_LEN + GUARD_SEAL_TAG_LEN {
+        return Err("guard seal too short".to_string());
+    }
+    if data[0] != GUARD_SEAL_VERSION {
+        return Err("guard seal version".to_string());
+    }
+    let eph_end = 1 + GUARD_SEAL_EPH_LEN;
+    let ct_end = eph_end + GUARD_SEAL_MLKEM_CT_LEN;
+    let eph_bytes: [u8; GUARD_SEAL_EPH_LEN] =
+        data[1..eph_end].try_into().map_err(|_| "guard seal".to_string())?;
+    let mlkem_ct_bytes = &data[eph_end..ct_end];
+    let nonce_bytes = &data[ct_end..GUARD_SEAL_HEADER_LEN];
+    let ciphertext = &data[GUARD_SEAL_HEADER_LEN..];
+
+    let ct: Ciphertext<MlKem768> =
+        Array::try_from(mlkem_ct_bytes).map_err(|_| "guard seal".to_string())?;
+    let mut ss_pq = id
+        .mlkem_decaps_key
+        .decapsulate(&ct)
+        .map_err(|_| "guard seal".to_string())?;
+    let ss_cl = id
+        .x25519_static_secret
+        .diffie_hellman(&XPublicKey::from(eph_bytes));
+    let key = guard_seal_key(
+        ss_cl.as_bytes(),
+        ss_pq.as_slice(),
+        &eph_bytes,
+        mlkem_ct_bytes,
+        aad,
+    );
+    ss_pq.zeroize();
+    drop(ss_cl);
+    let key = key?;
+
+    let cipher = Aes256Gcm::new_from_slice(key.as_slice()).map_err(|_| "guard seal".to_string())?;
+    let nonce = Nonce::try_from(nonce_bytes).map_err(|_| "guard seal".to_string())?;
+    cipher
+        .decrypt(&nonce, Payload { msg: ciphertext, aad })
+        .map(Zeroizing::new)
+        .map_err(|_| "guard seal open failed".to_string())
+}
+
+const GUARD_CODE_SECRET_DOMAIN: &[u8] = b"aster-guard-code-secret-v1";
+
+fn guard_seal_aad_allowed(aad: &[u8]) -> bool {
+    aad.len() == GUARD_SEAL_SALT.len() + 32 && aad.starts_with(GUARD_SEAL_SALT)
+        || aad.len() == GUARD_CODE_SECRET_DOMAIN.len() + 16
+            && aad.starts_with(GUARD_CODE_SECRET_DOMAIN)
+}
+
+#[tauri::command]
+pub fn device_open_guard_seal(
+    window: tauri::WebviewWindow,
+    sealed_b64: String,
+    aad_b64: String,
+) -> Result<String, String> {
+    require_primary_webview(&window)?;
+    let data = b64url_decode(&sealed_b64).map_err(|_| "guard seal".to_string())?;
+    let aad = b64url_decode(&aad_b64).map_err(|_| "guard seal".to_string())?;
+    if !guard_seal_aad_allowed(&aad) {
+        return Err("guard seal".to_string());
+    }
+    let id = get_or_create_device_identity()?;
+    let plaintext = open_guard_seal(&data, &aad, &id)?;
+    Ok(b64url(&plaintext))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn guard_seal_aad_only_accepts_guard_shapes() {
+        let mut context = GUARD_SEAL_SALT.to_vec();
+        context.extend_from_slice(&[1u8; 32]);
+        assert!(guard_seal_aad_allowed(&context));
+        let mut code = GUARD_CODE_SECRET_DOMAIN.to_vec();
+        code.extend_from_slice(&[2u8; 16]);
+        assert!(guard_seal_aad_allowed(&code));
+        assert!(!guard_seal_aad_allowed(&context[..context.len() - 1]));
+        assert!(!guard_seal_aad_allowed(&code[..code.len() - 1]));
+        assert!(!guard_seal_aad_allowed(b""));
+        let mut other = b"aster-device-envelope-v1".to_vec();
+        other.extend_from_slice(&[3u8; 16]);
+        assert!(!guard_seal_aad_allowed(&other));
+        let mut wrong_len_code = GUARD_CODE_SECRET_DOMAIN.to_vec();
+        wrong_len_code.extend_from_slice(&[2u8; 32]);
+        assert!(!guard_seal_aad_allowed(&wrong_len_code));
+    }
+
+    fn guard_test_identity() -> DeviceIdentity {
+        let (dk, ek): (MlKemDecapKey, MlKemEncapKey) = MlKem768::generate(&mut OsRng);
+        let x25519_static_secret = StaticSecret::random_from_rng(&mut UnwrapErr(SysRng));
+        DeviceIdentity {
+            device_id: None,
+            ed25519_signing_key: SigningKey::from_bytes(&[7u8; 32]),
+            mlkem_decaps_key: dk,
+            mlkem_encaps_key_bytes: ek.as_bytes().to_vec(),
+            x25519_public_bytes: *XPublicKey::from(&x25519_static_secret).as_bytes(),
+            x25519_static_secret,
+        }
+    }
+
+    fn guard_test_seal(id: &DeviceIdentity, plaintext: &[u8], aad: &[u8]) -> Vec<u8> {
+        use aes_gcm::{aead::{Aead, Payload}, Aes256Gcm, KeyInit as _, Nonce};
+        use ml_kem::kem::Encapsulate;
+        let encoded =
+            ml_kem::Encoded::<MlKemEncapKey>::try_from(id.mlkem_encaps_key_bytes.as_slice()).unwrap();
+        let ek = MlKemEncapKey::from_bytes(&encoded);
+        let (ct, ss_pq) = ek.encapsulate(&mut OsRng).unwrap();
+        let eph_secret = StaticSecret::random_from_rng(&mut UnwrapErr(SysRng));
+        let eph = *XPublicKey::from(&eph_secret).as_bytes();
+        let ss_cl = eph_secret.diffie_hellman(&XPublicKey::from(id.x25519_public_bytes));
+        let key = guard_seal_key(ss_cl.as_bytes(), ss_pq.as_slice(), &eph, ct.as_slice(), aad).unwrap();
+        let nonce_bytes = [9u8; GUARD_SEAL_NONCE_LEN];
+        let cipher = Aes256Gcm::new_from_slice(key.as_slice()).unwrap();
+        let sealed = cipher
+            .encrypt(&Nonce::try_from(&nonce_bytes[..]).unwrap(), Payload { msg: plaintext, aad })
+            .unwrap();
+        let mut out = vec![GUARD_SEAL_VERSION];
+        out.extend_from_slice(&eph);
+        out.extend_from_slice(ct.as_slice());
+        out.extend_from_slice(&nonce_bytes);
+        out.extend_from_slice(&sealed);
+        out
+    }
+
+    #[test]
+    fn guard_seal_open_round_trip() {
+        let id = guard_test_identity();
+        let aad = b"aster-guard-code-secret-v1-test".to_vec();
+        let sealed = guard_test_seal(&id, b"guard code secret", &aad);
+        let opened = open_guard_seal(&sealed, &aad, &id).unwrap();
+        assert_eq!(opened.as_slice(), b"guard code secret");
+    }
+
+    #[test]
+    fn guard_seal_rejects_tampering() {
+        let id = guard_test_identity();
+        let aad = b"aad".to_vec();
+        let sealed = guard_test_seal(&id, b"secret", &aad);
+        assert!(open_guard_seal(&sealed, b"other", &id).is_err());
+        let mut wrong_version = sealed.clone();
+        wrong_version[0] = 0x02;
+        assert!(open_guard_seal(&wrong_version, &aad, &id).is_err());
+        assert!(open_guard_seal(&sealed[..GUARD_SEAL_HEADER_LEN], &aad, &id).is_err());
+        let other = guard_test_identity();
+        assert!(open_guard_seal(&sealed, &aad, &other).is_err());
+    }
 
     fn envelope_vector() -> HashMap<String, String> {
         include_str!("../../../src/lib/crypto/device_envelope_vector.txt")
@@ -2471,6 +3036,83 @@ mod tests {
     }
 
     #[test]
+    fn refresh_store_keeps_other_accounts_when_one_is_added() {
+        let path = scratch_path("refresh_keep_others");
+        let key = fresh_key();
+
+        refresh_store_put(&path, &key, "account-a".to_string(), "refresh-a".to_string()).unwrap();
+        refresh_store_put(&path, &key, "account-b".to_string(), "refresh-b".to_string()).unwrap();
+        refresh_store_put(&path, &key, "account-c".to_string(), "refresh-c".to_string()).unwrap();
+
+        assert_eq!(refresh_store_read(&path, &key, "account-a").unwrap().as_deref(), Some("refresh-a"));
+        assert_eq!(refresh_store_read(&path, &key, "account-b").unwrap().as_deref(), Some("refresh-b"));
+        assert_eq!(refresh_store_read(&path, &key, "account-c").unwrap().as_deref(), Some("refresh-c"));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn refresh_store_write_never_replaces_a_file_it_cannot_open() {
+        let path = scratch_path("refresh_unreadable_put");
+        let key = fresh_key();
+
+        refresh_store_put(&path, &key, "account-a".to_string(), "refresh-a".to_string()).unwrap();
+        let before = std::fs::read(&path).unwrap();
+
+        assert!(refresh_store_put(&path, &fresh_key(), "account-b".to_string(), "refresh-b".to_string()).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        assert_eq!(refresh_store_read(&path, &key, "account-a").unwrap().as_deref(), Some("refresh-a"));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn refresh_store_remove_never_deletes_a_file_it_cannot_open() {
+        let path = scratch_path("refresh_unreadable_drop");
+        let key = fresh_key();
+
+        refresh_store_put(&path, &key, "account-a".to_string(), "refresh-a".to_string()).unwrap();
+        refresh_store_put(&path, &key, "account-b".to_string(), "refresh-b".to_string()).unwrap();
+
+        assert!(refresh_store_drop(&path, &fresh_key(), "account-a").is_err());
+        assert!(path.exists());
+        assert_eq!(refresh_store_read(&path, &key, "account-b").unwrap().as_deref(), Some("refresh-b"));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn legacy_passphrase_stays_with_its_account_when_another_pairs() {
+        let dir = std::env::temp_dir().join(format!("aster_legacy_pp_{}", Uuid::new_v4().as_simple()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let owner = Uuid::new_v4();
+
+        std::fs::write(dir.join("device_passphrase.bin"), b"first").unwrap();
+        scope_legacy_passphrase_to(&dir, owner).unwrap();
+
+        assert!(!dir.join("device_passphrase.bin").exists());
+        assert_eq!(std::fs::read(dir.join(passphrase_file_name_for(owner))).unwrap(), b"first");
+
+        std::fs::write(dir.join("device_passphrase.bin"), b"stale").unwrap();
+        scope_legacy_passphrase_to(&dir, owner).unwrap();
+
+        assert_eq!(std::fs::read(dir.join(passphrase_file_name_for(owner))).unwrap(), b"first");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn refresh_store_remove_affects_only_that_account() {
+        let path = scratch_path("refresh_drop_one");
+        let key = fresh_key();
+
+        refresh_store_put(&path, &key, "account-a".to_string(), "refresh-a".to_string()).unwrap();
+        refresh_store_put(&path, &key, "account-b".to_string(), "refresh-b".to_string()).unwrap();
+        refresh_store_drop(&path, &key, "account-a").unwrap();
+
+        assert_eq!(refresh_store_read(&path, &key, "account-a").unwrap(), None);
+        assert_eq!(refresh_store_read(&path, &key, "account-b").unwrap().as_deref(), Some("refresh-b"));
+        refresh_store_drop(&path, &key, "account-b").unwrap();
+        assert!(!path.exists());
+    }
+
+    #[test]
     fn refresh_file_is_distinct_from_the_other_device_files() {
         let refresh = auth_file_path(REFRESH_FILE_NAME).unwrap();
         let access = auth_file_path(auth_slot_ids(AUTH_SLOT_ACCESS).unwrap().1).unwrap();
@@ -2559,9 +3201,11 @@ mod challenge_signing_tests {
     }
 
     #[test]
-    fn keeps_the_older_server_format() {
+    fn never_signs_the_bare_nonce() {
         let nonce = fresh_nonce();
-        assert_eq!(challenge_signing_input(&nonce, Some(1)).unwrap(), nonce.to_vec());
+        assert!(challenge_signing_input(&nonce, Some(1)).is_err());
+        assert_ne!(challenge_signing_input(&nonce, None).unwrap(), nonce.to_vec());
+        assert_ne!(challenge_signing_input(&nonce, Some(2)).unwrap(), nonce.to_vec());
     }
 
     #[test]
@@ -2570,6 +3214,24 @@ mod challenge_signing_tests {
         assert_eq!(
             challenge_signing_input(&nonce, None).unwrap(),
             super::super::challenge::device_challenge_message(&nonce).unwrap()
+        );
+    }
+
+    #[test]
+    fn signs_the_bytes_the_server_verifies_without_a_version() {
+        let nonce = fresh_nonce();
+        assert_eq!(
+            challenge_signing_input(&nonce, None).unwrap(),
+            [b"aster-device-challenge-v1".as_slice(), nonce.as_slice()].concat()
+        );
+    }
+
+    #[test]
+    fn signs_the_bytes_the_server_verifies_for_version_two() {
+        let nonce = fresh_nonce();
+        assert_eq!(
+            challenge_signing_input(&nonce, Some(2)).unwrap(),
+            [b"astermail-device-login-v2\0".as_slice(), nonce.as_slice()].concat()
         );
     }
 
@@ -2616,5 +3278,542 @@ mod file_restriction_tests {
             .join("none.bin");
 
         assert!(set_file_permissions_restrictive(&missing).is_err());
+    }
+}
+
+#[cfg(test)]
+mod wrap_key_handling_tests {
+    use super::*;
+    use std::any::TypeId;
+
+    fn loaded_type<T: 'static>(_: fn() -> Result<Option<T>, String>) -> TypeId {
+        TypeId::of::<T>()
+    }
+
+    fn adopted_type<T: 'static>(_: fn() -> Option<T>) -> TypeId {
+        TypeId::of::<T>()
+    }
+
+    fn created_type<T: 'static>(_: fn() -> Result<T, String>) -> TypeId {
+        TypeId::of::<T>()
+    }
+
+    fn command_output_type<A, B, C, T: 'static>(_: fn(A, B, C) -> Result<T, String>) -> TypeId {
+        TypeId::of::<T>()
+    }
+
+    fn scratch_file(name: &str, contents: &[u8]) -> std::path::PathBuf {
+        let path = std::env::temp_dir().join(format!(
+            "aster_wrap_key_handling_{}_{}",
+            std::process::id(),
+            name
+        ));
+        std::fs::write(&path, contents).unwrap();
+        path
+    }
+
+    #[test]
+    fn every_wrap_key_loader_returns_a_key_cleared_on_drop() {
+        let cleared = TypeId::of::<Zeroizing<[u8; 32]>>();
+
+        assert_eq!(
+            adopted_type(|| match keyring_wrap_key_read() {
+                KeyringRead::Found(key) => Some(key),
+                _ => None,
+            }),
+            cleared,
+            "keyring_wrap_key_read"
+        );
+        assert_eq!(
+            loaded_type(|| SystemWrapKeyStores.protected_load()),
+            cleared,
+            "protected_load"
+        );
+        assert_eq!(loaded_type(wrap_key_file_load), cleared, "wrap_key_file_load");
+        assert_eq!(loaded_type(wrap_key_load), cleared, "wrap_key_load");
+        assert_eq!(
+            adopted_type(|| adopt_legacy_wrap_key(&SystemWrapKeyStores)),
+            cleared,
+            "adopt_legacy_wrap_key"
+        );
+        assert_eq!(created_type(wrap_key_load_or_create), cleared, "wrap_key_load_or_create");
+    }
+
+    #[test]
+    fn unsealing_a_vault_envelope_returns_nothing_to_the_page() {
+        assert_eq!(
+            command_output_type(device_unseal_vault_envelope),
+            TypeId::of::<()>()
+        );
+    }
+
+    #[test]
+    fn a_malformed_legacy_passphrase_reports_no_decoder_detail() {
+        let path = scratch_file("bad_base64", b"abc!secret");
+        let result = read_passphrase_file(&path);
+        let _ = std::fs::remove_file(&path);
+
+        assert_eq!(result.unwrap_err(), "stored passphrase is not valid base64");
+    }
+
+    #[test]
+    fn a_non_text_legacy_passphrase_reports_no_decoder_detail() {
+        let path = scratch_file("bad_text", &[0x61, 0xff, 0xfe, 0x62]);
+        let result = read_passphrase_file(&path);
+        let _ = std::fs::remove_file(&path);
+
+        assert_eq!(result.unwrap_err(), "stored passphrase is not valid text");
+    }
+}
+
+#[cfg(test)]
+mod wrap_key_bytes_tests {
+    use super::*;
+
+    #[test]
+    fn copies_a_full_length_key() {
+        let key = wrap_key_from_bytes(&[7u8; 32], "wrong size").unwrap();
+
+        assert_eq!(*key, [7u8; 32]);
+    }
+
+    #[test]
+    fn refuses_a_key_of_the_wrong_length() {
+        assert_eq!(
+            wrap_key_from_bytes(&[7u8; 31], "wrong size").unwrap_err(),
+            "wrong size"
+        );
+        assert_eq!(
+            wrap_key_from_bytes(&[7u8; 33], "wrong size").unwrap_err(),
+            "wrong size"
+        );
+    }
+}
+
+#[cfg(test)]
+mod wrap_key_fallback_tests {
+    use super::*;
+    use std::cell::{Cell, RefCell};
+
+    const REFUSED: &str = "keyring get wrap: Windows ERROR_NO_SUCH_LOGON_SESSION";
+    const STORE_REFUSED: &str = "keyring set wrap: Windows ERROR_NO_SUCH_LOGON_SESSION";
+
+    #[derive(Clone, Copy, PartialEq)]
+    enum KeyringMode {
+        Working,
+        WriteRefused,
+        Refused,
+        Broken,
+        WriteLost,
+    }
+
+    enum ProtectedMode {
+        Memory,
+        Unsupported,
+        Failing,
+        Unreadable,
+        #[cfg(windows)]
+        Dpapi(std::path::PathBuf),
+    }
+
+    struct FakeStores {
+        keyring_mode: KeyringMode,
+        keyring: RefCell<Option<[u8; 32]>>,
+        protected_mode: ProtectedMode,
+        protected: RefCell<Option<[u8; 32]>>,
+        legacy: RefCell<Option<[u8; 32]>>,
+        legacy_restricted: Cell<bool>,
+        sealed_state: bool,
+    }
+
+    impl FakeStores {
+        fn new(keyring_mode: KeyringMode, protected_mode: ProtectedMode) -> Self {
+            Self {
+                keyring_mode,
+                keyring: RefCell::new(None),
+                protected_mode,
+                protected: RefCell::new(None),
+                legacy: RefCell::new(None),
+                legacy_restricted: Cell::new(false),
+                sealed_state: false,
+            }
+        }
+    }
+
+    impl WrapKeyStores for FakeStores {
+        fn keyring_load(&self) -> KeyringRead {
+            match self.keyring_mode {
+                KeyringMode::Working | KeyringMode::WriteRefused | KeyringMode::WriteLost => {
+                    match *self.keyring.borrow() {
+                        Some(key) => KeyringRead::Found(Zeroizing::new(key)),
+                        None => KeyringRead::Missing,
+                    }
+                }
+                KeyringMode::Refused => KeyringRead::Refused(REFUSED.to_string()),
+                KeyringMode::Broken => KeyringRead::Failed(
+                    "keyring get wrap: Platform secure storage failure".to_string(),
+                ),
+            }
+        }
+
+        fn keyring_store(&self, key: &[u8; 32]) -> Result<(), String> {
+            match self.keyring_mode {
+                KeyringMode::Working => {
+                    *self.keyring.borrow_mut() = Some(*key);
+                    Ok(())
+                }
+                KeyringMode::WriteLost => Ok(()),
+                _ => Err(STORE_REFUSED.to_string()),
+            }
+        }
+
+        fn protected_supported(&self) -> bool {
+            !matches!(self.protected_mode, ProtectedMode::Unsupported)
+        }
+
+        fn protected_load(&self) -> Result<Option<WrapKey>, String> {
+            match &self.protected_mode {
+                ProtectedMode::Memory => Ok(self.protected.borrow().map(Zeroizing::new)),
+                ProtectedMode::Unsupported | ProtectedMode::Failing => Ok(None),
+                ProtectedMode::Unreadable => {
+                    Err("the protected wrap key file is damaged".to_string())
+                }
+                #[cfg(windows)]
+                ProtectedMode::Dpapi(path) => protected_wrap_key_load_at(path),
+            }
+        }
+
+        fn protected_store(&self, key: &[u8; 32]) -> Result<(), String> {
+            match &self.protected_mode {
+                ProtectedMode::Memory => {
+                    *self.protected.borrow_mut() = Some(*key);
+                    Ok(())
+                }
+                ProtectedMode::Unsupported => {
+                    Err("no protected key file on this platform".to_string())
+                }
+                ProtectedMode::Failing | ProtectedMode::Unreadable => {
+                    Err("Windows data protection could not seal the key: access denied".to_string())
+                }
+                #[cfg(windows)]
+                ProtectedMode::Dpapi(path) => protected_wrap_key_store_at(path, key),
+            }
+        }
+
+        fn legacy_load(&self) -> Option<WrapKey> {
+            self.legacy.borrow().map(Zeroizing::new)
+        }
+
+        fn legacy_retire(&self) {
+            *self.legacy.borrow_mut() = None;
+        }
+
+        fn legacy_restrict(&self) {
+            self.legacy_restricted.set(true);
+        }
+
+        fn sealed_state_present(&self) -> bool {
+            self.sealed_state
+        }
+    }
+
+    #[test]
+    fn a_working_keyring_keeps_the_key_and_skips_the_protected_file() {
+        let stores = FakeStores::new(KeyringMode::Working, ProtectedMode::Memory);
+        let created = select_or_create_wrap_key(&stores).unwrap();
+
+        assert_eq!(*stores.keyring.borrow(), Some(*created));
+        assert!(stores.protected.borrow().is_none());
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), *created);
+    }
+
+    #[test]
+    fn a_refused_keyring_write_falls_back_to_the_protected_file() {
+        let stores = FakeStores::new(KeyringMode::WriteRefused, ProtectedMode::Memory);
+        let created = select_or_create_wrap_key(&stores).unwrap();
+
+        assert!(stores.keyring.borrow().is_none());
+        assert_eq!(*stores.protected.borrow(), Some(*created));
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), *created);
+        assert_eq!(*select_or_create_wrap_key(&stores).unwrap(), *created);
+    }
+
+    #[test]
+    fn a_refused_keyring_read_on_a_fresh_device_creates_a_protected_key() {
+        let stores = FakeStores::new(KeyringMode::Refused, ProtectedMode::Memory);
+        let created = select_or_create_wrap_key(&stores).unwrap();
+
+        assert_eq!(*stores.protected.borrow(), Some(*created));
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), *created);
+    }
+
+    #[test]
+    fn a_refused_keyring_read_never_replaces_a_key_that_sealed_files_need() {
+        let mut stores = FakeStores::new(KeyringMode::Refused, ProtectedMode::Memory);
+        stores.sealed_state = true;
+        let err = select_or_create_wrap_key(&stores).unwrap_err();
+
+        assert!(err.starts_with(KEYCHAIN_UNAVAILABLE_ERROR), "{err}");
+        assert!(err.contains("ERROR_NO_SUCH_LOGON_SESSION"), "{err}");
+        assert!(stores.protected.borrow().is_none());
+    }
+
+    #[test]
+    fn a_broken_keyring_read_never_creates_a_key() {
+        let stores = FakeStores::new(KeyringMode::Broken, ProtectedMode::Memory);
+        let err = select_or_create_wrap_key(&stores).unwrap_err();
+
+        assert!(err.starts_with(KEYCHAIN_UNAVAILABLE_ERROR), "{err}");
+        assert!(stores.protected.borrow().is_none());
+    }
+
+    #[test]
+    fn both_stores_failing_reports_store_failed_with_both_causes() {
+        let stores = FakeStores::new(KeyringMode::WriteRefused, ProtectedMode::Failing);
+        let err = select_or_create_wrap_key(&stores).unwrap_err();
+
+        assert!(err.starts_with(KEYCHAIN_STORE_FAILED_ERROR), "{err}");
+        assert!(err.contains("ERROR_NO_SUCH_LOGON_SESSION"), "{err}");
+        assert!(err.contains("Windows data protection could not seal the key"), "{err}");
+    }
+
+    #[test]
+    fn platforms_without_a_protected_file_keep_the_keyring_only_behavior() {
+        let stores = FakeStores::new(KeyringMode::WriteRefused, ProtectedMode::Unsupported);
+        let err = select_or_create_wrap_key(&stores).unwrap_err();
+
+        assert!(err.starts_with(KEYCHAIN_STORE_FAILED_ERROR), "{err}");
+        assert!(stores.protected.borrow().is_none());
+
+        let refused = FakeStores::new(KeyringMode::Refused, ProtectedMode::Unsupported);
+        let err = select_or_create_wrap_key(&refused).unwrap_err();
+
+        assert!(err.starts_with(KEYCHAIN_UNAVAILABLE_ERROR), "{err}");
+    }
+
+    #[test]
+    fn the_keyring_key_wins_over_the_protected_file() {
+        let stores = FakeStores::new(KeyringMode::Working, ProtectedMode::Memory);
+        *stores.keyring.borrow_mut() = Some([1u8; 32]);
+        *stores.protected.borrow_mut() = Some([2u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [1u8; 32]);
+    }
+
+    #[test]
+    fn the_protected_file_wins_over_the_legacy_file() {
+        let stores = FakeStores::new(KeyringMode::Refused, ProtectedMode::Memory);
+        *stores.protected.borrow_mut() = Some([2u8; 32]);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [2u8; 32]);
+        assert_eq!(*stores.legacy.borrow(), Some([3u8; 32]));
+    }
+
+    #[test]
+    fn an_unreadable_protected_file_is_never_overwritten() {
+        let stores = FakeStores::new(KeyringMode::Working, ProtectedMode::Unreadable);
+        let err = select_or_create_wrap_key(&stores).unwrap_err();
+
+        assert!(err.starts_with(KEYCHAIN_UNAVAILABLE_ERROR), "{err}");
+        assert!(stores.keyring.borrow().is_none());
+        assert!(select_wrap_key(&stores).is_err());
+    }
+
+    #[test]
+    fn a_legacy_key_moves_into_the_protected_file_when_the_keyring_refuses() {
+        let stores = FakeStores::new(KeyringMode::Refused, ProtectedMode::Memory);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [3u8; 32]);
+        assert_eq!(*stores.protected.borrow(), Some([3u8; 32]));
+        assert!(stores.legacy.borrow().is_none());
+        assert!(!stores.legacy_restricted.get());
+    }
+
+    #[test]
+    fn a_legacy_key_stays_restricted_when_no_store_accepts_it() {
+        let stores = FakeStores::new(KeyringMode::Refused, ProtectedMode::Failing);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_or_create_wrap_key(&stores).unwrap(), [3u8; 32]);
+        assert_eq!(*stores.legacy.borrow(), Some([3u8; 32]));
+        assert!(stores.legacy_restricted.get());
+    }
+
+    #[test]
+    fn a_legacy_key_moves_into_the_keyring_once_the_copy_reads_back() {
+        let stores = FakeStores::new(KeyringMode::Working, ProtectedMode::Unsupported);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [3u8; 32]);
+        assert_eq!(*stores.keyring.borrow(), Some([3u8; 32]));
+        assert!(stores.legacy.borrow().is_none());
+        assert!(!stores.legacy_restricted.get());
+    }
+
+    #[test]
+    fn a_legacy_key_stays_when_the_keyring_write_cannot_be_read_back() {
+        let stores = FakeStores::new(KeyringMode::WriteLost, ProtectedMode::Unsupported);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [3u8; 32]);
+        assert_eq!(*stores.legacy.borrow(), Some([3u8; 32]));
+        assert!(stores.legacy_restricted.get());
+        assert_eq!(*select_or_create_wrap_key(&stores).unwrap(), [3u8; 32]);
+        assert_eq!(*stores.legacy.borrow(), Some([3u8; 32]));
+    }
+
+    #[test]
+    fn a_leftover_legacy_file_is_removed_when_the_keyring_holds_the_same_key() {
+        let stores = FakeStores::new(KeyringMode::Working, ProtectedMode::Memory);
+        *stores.keyring.borrow_mut() = Some([3u8; 32]);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [3u8; 32]);
+        assert!(stores.legacy.borrow().is_none());
+    }
+
+    #[test]
+    fn a_leftover_legacy_file_with_another_key_is_kept_and_restricted() {
+        let stores = FakeStores::new(KeyringMode::Working, ProtectedMode::Memory);
+        *stores.keyring.borrow_mut() = Some([1u8; 32]);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [1u8; 32]);
+        assert_eq!(*stores.legacy.borrow(), Some([3u8; 32]));
+        assert!(stores.legacy_restricted.get());
+    }
+
+    #[test]
+    fn a_leftover_legacy_file_is_removed_when_the_protected_file_holds_the_same_key() {
+        let stores = FakeStores::new(KeyringMode::Refused, ProtectedMode::Memory);
+        *stores.protected.borrow_mut() = Some([3u8; 32]);
+        *stores.legacy.borrow_mut() = Some([3u8; 32]);
+
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), [3u8; 32]);
+        assert!(stores.legacy.borrow().is_none());
+    }
+
+    #[test]
+    fn loading_with_no_key_anywhere_depends_on_whether_the_keyring_answered() {
+        let readable = FakeStores::new(KeyringMode::Working, ProtectedMode::Memory);
+        assert!(select_wrap_key(&readable).unwrap().is_none());
+
+        let refused = FakeStores::new(KeyringMode::Refused, ProtectedMode::Memory);
+        let err = select_wrap_key(&refused).unwrap_err();
+        assert!(err.starts_with(KEYCHAIN_UNAVAILABLE_ERROR), "{err}");
+    }
+
+    #[test]
+    fn keyring_errors_are_classified_by_kind() {
+        assert!(matches!(
+            classify_keyring_read_error(keyring::Error::NoEntry),
+            KeyringRead::Missing
+        ));
+        assert!(matches!(
+            classify_keyring_read_error(keyring::Error::NoStorageAccess(Box::new(
+                std::io::Error::other("Windows ERROR_NO_SUCH_LOGON_SESSION")
+            ))),
+            KeyringRead::Refused(_)
+        ));
+        assert!(matches!(
+            classify_keyring_read_error(keyring::Error::PlatformFailure(Box::new(
+                std::io::Error::other("Windows ERROR_ACCESS_DENIED")
+            ))),
+            KeyringRead::Failed(_)
+        ));
+    }
+
+    #[test]
+    fn only_wrap_sealed_files_count_as_sealed_state() {
+        let dir = std::env::temp_dir().join(format!("aster_sealed_state_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+
+        std::fs::write(dir.join("settings.json"), b"{}").unwrap();
+        assert!(!directory_holds_sealed_state(&dir));
+
+        let mut sealed = MAGIC_REFRESH.to_vec();
+        sealed.extend_from_slice(&[0u8; 48]);
+        std::fs::write(dir.join(REFRESH_FILE_NAME), &sealed).unwrap();
+        assert!(directory_holds_sealed_state(&dir));
+
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_protected_file_has_its_own_name() {
+        let protected = protected_wrap_key_file_path().unwrap();
+
+        assert_ne!(protected, wrap_key_file_path().unwrap());
+        assert_ne!(protected, identity_file_path().unwrap());
+        assert_eq!(protected.parent(), wrap_key_file_path().unwrap().parent());
+    }
+
+    #[cfg(windows)]
+    fn dpapi_scratch_path(name: &str) -> std::path::PathBuf {
+        std::env::temp_dir().join(format!("aster_dpapi_test_{}_{}", std::process::id(), name))
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_dpapi_round_trips_and_hides_the_key() {
+        let key = [0x5au8; 32];
+        let sealed = dpapi_protect(&key).unwrap();
+
+        assert!(sealed.len() > key.len());
+        assert!(!sealed.windows(key.len()).any(|w| w == key));
+        assert_eq!(&dpapi_unprotect(&sealed).unwrap()[..], &key[..]);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_dpapi_refuses_a_tampered_blob() {
+        let mut sealed = dpapi_protect(&[0x11u8; 32]).unwrap();
+        let last = sealed.len() - 1;
+        sealed[last] ^= 0xff;
+
+        assert!(dpapi_unprotect(&sealed).is_err());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_forced_no_storage_access_uses_the_real_dpapi_file() {
+        let path = dpapi_scratch_path("forced_refusal.dpapi");
+        let _ = std::fs::remove_file(&path);
+
+        let first_run = FakeStores::new(KeyringMode::Refused, ProtectedMode::Dpapi(path.clone()));
+        let created = select_or_create_wrap_key(&first_run).unwrap();
+        let on_disk = std::fs::read(&path).unwrap();
+
+        assert_eq!(&on_disk[..MAGIC_DP.len()], MAGIC_DP);
+        assert!(!on_disk.windows(32).any(|w| w == &created[..]));
+        assert!(first_run.keyring.borrow().is_none());
+
+        let next_run = FakeStores::new(KeyringMode::Refused, ProtectedMode::Dpapi(path.clone()));
+        assert_eq!(*select_wrap_key(&next_run).unwrap().unwrap(), *created);
+        assert_eq!(*select_or_create_wrap_key(&next_run).unwrap(), *created);
+
+        let sealed = aead_seal(&created, MAGIC_REFRESH, b"refresh token").unwrap();
+        let reopened = select_wrap_key(&next_run).unwrap().unwrap();
+        assert_eq!(aead_open(&reopened, MAGIC_REFRESH, &sealed).unwrap(), b"refresh token");
+
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_a_damaged_dpapi_file_is_reported_and_kept() {
+        let path = dpapi_scratch_path("damaged.dpapi");
+        std::fs::write(&path, b"not a protected key").unwrap();
+
+        let stores = FakeStores::new(KeyringMode::Refused, ProtectedMode::Dpapi(path.clone()));
+        let err = select_or_create_wrap_key(&stores).unwrap_err();
+
+        assert!(err.starts_with(KEYCHAIN_UNAVAILABLE_ERROR), "{err}");
+        assert_eq!(std::fs::read(&path).unwrap(), b"not a protected key");
+
+        std::fs::remove_file(&path).unwrap();
     }
 }

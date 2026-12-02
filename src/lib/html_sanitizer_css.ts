@@ -24,7 +24,12 @@ import {
   COMPOSE_ALLOWED_CSS_PROPERTIES,
   COMPOSE_ALLOWED_DISPLAY_VALUES,
   COMPOSE_ALLOWED_VERTICAL_ALIGN_VALUES,
+  ascii_ci_at,
+  index_of_ascii_ci,
+  replace_up_to_last,
+  skip_js_whitespace,
 } from "./html_sanitizer_constants";
+import { is_js_whitespace, trim_end_index } from "./linear_trim";
 import {
   is_remote_url_value,
   normalize_url_value,
@@ -97,7 +102,11 @@ function decode_css_hex(hex: string): string {
   return String.fromCodePoint(cp);
 }
 
-function decode_css_escapes(css: string): string {
+function keep_quote_escaped(char: string, keep_quotes: boolean): string {
+  return keep_quotes && (char === '"' || char === "'") ? "\\" + char : char;
+}
+
+function decode_css_escapes(css: string, keep_quotes = false): string {
   let result = "";
   let index = 0;
 
@@ -121,7 +130,7 @@ function decode_css_escapes(css: string): string {
       }
       const decoded = decode_css_hex(hex[0]);
 
-      if (decoded !== "\\") result += decoded;
+      if (decoded !== "\\") result += keep_quote_escaped(decoded, keep_quotes);
       continue;
     }
 
@@ -131,7 +140,7 @@ function decode_css_escapes(css: string): string {
     if (next === undefined || next === "\\" || /[\n\r\f]/.test(next)) {
       continue;
     }
-    result += next;
+    result += keep_quote_escaped(next, keep_quotes);
   }
 
   return result;
@@ -183,6 +192,7 @@ export function escape_style_terminator(css: string): string {
 
 export interface StripCssUrlOptions {
   image_proxy_url?: string;
+  drop_url?: (url: string) => boolean;
 }
 
 const SAFE_CSS_IMAGE_SOURCE = /^(?:cid:|data:image\/)/i;
@@ -483,6 +493,14 @@ export function strip_css_urls(
           : "none";
       }
 
+      if (
+        options.drop_url &&
+        is_remote_url_value(trimmed) &&
+        options.drop_url(normalize_url_value(inner))
+      ) {
+        return "none";
+      }
+
       if (options.image_proxy_url && is_remote_url_value(trimmed)) {
         const proxied = build_proxy_url(
           options.image_proxy_url,
@@ -672,17 +690,38 @@ function proxy_font_face_urls(css: string, image_proxy_url: string): string {
   });
 }
 
-export function proxy_css_urls(css: string, image_proxy_url: string): string {
+export function proxy_css_urls(
+  css: string,
+  image_proxy_url: string,
+  drop_url?: (url: string) => boolean,
+): string {
   let result = "";
   let cursor = 0;
 
   for (const [start, end] of find_font_face_ranges(css)) {
-    result += strip_css_urls(css.slice(cursor, start), { image_proxy_url });
+    result += strip_css_urls(css.slice(cursor, start), {
+      image_proxy_url,
+      drop_url,
+    });
     result += proxy_font_face_urls(css.slice(start, end), image_proxy_url);
     cursor = end;
   }
 
-  return result + strip_css_urls(css.slice(cursor), { image_proxy_url });
+  return (
+    result + strip_css_urls(css.slice(cursor), { image_proxy_url, drop_url })
+  );
+}
+
+export function strip_matching_css_urls(
+  css: string,
+  drop_url: (url: string) => boolean,
+): string {
+  return walk_css_urls(strip_css_comments(decode_css_escapes(css)), {
+    url: (whole, inner) =>
+      is_remote_url_value(inner) && drop_url(normalize_url_value(inner))
+        ? "none"
+        : whole,
+  });
 }
 
 export function block_remote_fonts(css: string): string {
@@ -706,9 +745,406 @@ export function block_remote_fonts(css: string): string {
   return result;
 }
 
-export function sanitize_style(style: string, sandbox_mode: boolean): string {
+const CSS_BLOCK_OPENERS: Record<string, string> = {
+  "(": ")",
+  "[": "]",
+  "{": "}",
+};
+
+function split_css_declarations(css: string): string[] {
+  const declarations: string[] = [];
+  const closers: string[] = [];
+  let quote: string | null = null;
+  let start = 0;
+
+  for (let i = 0; i < css.length; i++) {
+    const char = css[i];
+
+    if (quote) {
+      if (char === "\\") i++;
+      else if (char === quote || char === "\n") quote = null;
+      continue;
+    }
+
+    if (char === "\\") i++;
+    else if (char === '"' || char === "'") quote = char;
+    else if (CSS_BLOCK_OPENERS[char]) closers.push(CSS_BLOCK_OPENERS[char]);
+    else if (char === closers[closers.length - 1]) closers.pop();
+    else if (char === ";" && closers.length === 0) {
+      declarations.push(css.slice(start, i));
+      start = i + 1;
+    }
+  }
+  declarations.push(css.slice(start));
+
+  return declarations;
+}
+
+const IN_FLOW_POSITIONS = new Set(["static", "relative"]);
+
+const CONTAINED_POSITIONS = new Set(["static", "relative", "absolute"]);
+
+const OUT_OF_PAGE_POSITIONS = new Set(["absolute", "fixed"]);
+
+const OUT_OF_FLOW_PROPERTY =
+  /^(?:-[a-z]+-)?(?:z-index|transform|translate|rotate|scale|offset(?:-[a-z]+)?)$/;
+
+const OFFSET_PROPERTY =
+  /^(?:-[a-z]+-)?(?:top|right|bottom|left|inset(?:-[a-z]+)*|margin(?:-[a-z]+)*)$/;
+
+const BOX_OFFSET_PROPERTY = /^(?:top|right|bottom|left|inset(?:-[a-z]+)*)$/;
+
+const NEGATIVE_LENGTH = /(^|[\s,])-[\d.][^\s,!]*/g;
+
+const NEGATIVE_DIMENSION = /(?:^|[\s,(])-(\d*\.?\d+)([a-z%]*)/gi;
+
+const OFF_PAGE_DISTANCE_PX = 500;
+
+const UNIT_TO_PX: Record<string, number> = {
+  "": 1,
+  px: 1,
+  pt: 4 / 3,
+  pc: 16,
+  em: 16,
+  rem: 16,
+  ex: 8,
+  ch: 8,
+  in: 96,
+  cm: 96 / 2.54,
+  mm: 96 / 25.4,
+  "%": 6,
+  vw: 6,
+  vh: 6,
+  vmin: 6,
+  vmax: 6,
+};
+
+const IMPORTANT_KEYWORD = "important";
+
+export function important_suffix_start(value: string): number {
+  const keyword_end = trim_end_index(value, is_js_whitespace);
+  const keyword_start = keyword_end - IMPORTANT_KEYWORD.length;
+
+  if (!ascii_ci_at(value, keyword_start, IMPORTANT_KEYWORD)) return -1;
+
+  const bang = trim_end_index(value, is_js_whitespace, keyword_start) - 1;
+
+  if (bang < 0 || value.charCodeAt(bang) !== 0x21) return -1;
+
+  return trim_end_index(value, is_js_whitespace, bang);
+}
+
+export function has_important_suffix(value: string): boolean {
+  return important_suffix_start(value) !== -1;
+}
+
+export function strip_important_suffix(value: string): string {
+  const start = important_suffix_start(value);
+
+  return start === -1 ? value : value.slice(0, start);
+}
+
+function empty_content_token_end(value: string, index: number): number {
+  if (ascii_ci_at(value, index, "none")) return index + 4;
+
+  const quote = value.charCodeAt(index);
+
+  if (quote !== 0x22 && quote !== 0x27) return index;
+
+  const close = skip_js_whitespace(value, index + 1);
+
+  return value.charCodeAt(close) === quote ? close + 1 : index;
+}
+
+export function is_empty_content_value(value: string): boolean {
+  const token_start = skip_js_whitespace(value, 0);
+  let position = skip_js_whitespace(
+    value,
+    empty_content_token_end(value, token_start),
+  );
+
+  if (position === value.length) return true;
+
+  if (value.charCodeAt(position) !== 0x21) return false;
+
+  position = skip_js_whitespace(value, position + 1);
+
+  if (!ascii_ci_at(value, position, IMPORTANT_KEYWORD)) return false;
+
+  return (
+    skip_js_whitespace(value, position + IMPORTANT_KEYWORD.length) ===
+    value.length
+  );
+}
+
+const CSS_EXPRESSION_CALL = /expression\s*\([^)]*\)/gi;
+
+export function strip_css_expressions(css: string): string {
+  return replace_up_to_last(css, ")", CSS_EXPRESSION_CALL, "");
+}
+
+function remote_url_prefix_end(css: string, start: number): number {
+  let position = skip_js_whitespace(css, start + 4);
+  const quote = css.charCodeAt(position);
+
+  if (quote === 0x22 || quote === 0x27) position += 1;
+
+  if (ascii_ci_at(css, position, "https:")) {
+    position += 6;
+  } else if (ascii_ci_at(css, position, "http:")) {
+    position += 5;
+  }
+
+  return css.startsWith("//", position) ? position + 2 : -1;
+}
+
+export function strip_remote_url_calls(css: string): string {
+  let result = "";
+  let copied = 0;
+  let from = 0;
+  let close = -1;
+  let close_space_start = -1;
+
+  for (;;) {
+    const start = index_of_ascii_ci(css, "url(", from);
+
+    if (start === -1) break;
+
+    const body_start = remote_url_prefix_end(css, start);
+
+    if (body_start === -1) {
+      from = start + 1;
+      continue;
+    }
+
+    if (close < body_start) {
+      close = css.indexOf(")", body_start);
+
+      if (close === -1) break;
+
+      close_space_start = trim_end_index(css, is_js_whitespace, close);
+    }
+
+    const quote = skip_js_whitespace(css, start + 4);
+    const quote_code = css.charCodeAt(quote);
+    const quoted = quote_code === 0x22 || quote_code === 0x27;
+
+    if (
+      quoted &&
+      (close_space_start - 1 < body_start ||
+        css.charCodeAt(close_space_start - 1) !== quote_code)
+    ) {
+      from = start + 1;
+      continue;
+    }
+
+    result += `${css.slice(copied, start)}url()`;
+    copied = close + 1;
+    from = close + 1;
+  }
+
+  return copied === 0 ? css : result + css.slice(copied);
+}
+
+const IMAGE_SET_CALL = /(?:-webkit-)?image-set\s*\([^)]*\)/gi;
+const CROSS_FADE_CALL = /cross-fade\s*\([^)]*\)/gi;
+const IMPORT_RULE = /@import[^;]*;/gi;
+
+export function strip_remote_css_fetches(html: string): string {
+  const without_urls = strip_remote_url_calls(html);
+  const without_image_sets = replace_up_to_last(
+    without_urls,
+    ")",
+    IMAGE_SET_CALL,
+    "none",
+  );
+  const without_cross_fades = replace_up_to_last(
+    without_image_sets,
+    ")",
+    CROSS_FADE_CALL,
+    "none",
+  );
+
+  return replace_up_to_last(without_cross_fades, ";", IMPORT_RULE, "");
+}
+
+const MOZ_DOCUMENT_PREFIX = "-moz-document";
+
+function next_semicolon_or_brace(css: string, from: number): number {
+  for (let index = from; index < css.length; index += 1) {
+    const code = css.charCodeAt(index);
+
+    if (code === 0x3b || code === 0x7b) return index;
+  }
+
+  return -1;
+}
+
+export function strip_moz_document_rules(css: string): string {
+  let result = "";
+  let copied = 0;
+  let from = 0;
+
+  for (;;) {
+    const start = index_of_ascii_ci(css, MOZ_DOCUMENT_PREFIX, from);
+
+    if (start === -1) break;
+
+    const stop = next_semicolon_or_brace(
+      css,
+      start + MOZ_DOCUMENT_PREFIX.length,
+    );
+
+    if (stop === -1) break;
+
+    if (css.charCodeAt(stop) === 0x3b) {
+      from = stop + 1;
+      continue;
+    }
+
+    const close = css.indexOf("}", stop + 1);
+
+    if (close === -1) break;
+
+    result += css.slice(copied, start);
+    copied = close + 1;
+    from = close + 1;
+  }
+
+  return copied === 0 ? css : result + css.slice(copied);
+}
+
+const CSS_URL_CALL = /url\s*\(/i;
+
+interface CssDeclaration {
+  property: string;
+  value: string;
+}
+
+function parse_declaration(declaration: string): CssDeclaration | null {
+  const colon_index = declaration.indexOf(":");
+
+  if (colon_index === -1) return null;
+
+  return {
+    property: declaration.slice(0, colon_index).trim().toLowerCase(),
+    value: declaration.slice(colon_index + 1),
+  };
+}
+
+function position_keyword(value: string): string {
+  return strip_important_suffix(value).trim().toLowerCase();
+}
+
+function reaches_off_page(value: string): boolean {
+  for (const match of value.matchAll(NEGATIVE_DIMENSION)) {
+    const scale = UNIT_TO_PX[match[2].toLowerCase()];
+
+    if (
+      scale !== undefined &&
+      parseFloat(match[1]) * scale >= OFF_PAGE_DISTANCE_PX
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function is_moved_off_page(css: string): boolean {
+  let positioned_out = false;
+  let negative_offset = false;
+
+  for (const declaration of split_css_declarations(css)) {
+    const parsed = parse_declaration(declaration);
+
+    if (!parsed) continue;
+
+    if (parsed.property === "position") {
+      positioned_out = OUT_OF_PAGE_POSITIONS.has(
+        position_keyword(parsed.value),
+      );
+    } else if (
+      BOX_OFFSET_PROPERTY.test(parsed.property) &&
+      reaches_off_page(parsed.value)
+    ) {
+      negative_offset = true;
+    }
+  }
+
+  return positioned_out && negative_offset;
+}
+
+function keep_declaration_in_flow(
+  declaration: string,
+  contained_layout: boolean,
+): string | null {
+  const parsed = parse_declaration(declaration);
+
+  if (!parsed) return declaration;
+
+  const { property, value } = parsed;
+
+  if (property === "content") {
+    return is_empty_content_value(value) ? declaration : "content: none";
+  }
+
+  if (property === "cursor") {
+    return CSS_URL_CALL.test(value) ? "cursor: default" : declaration;
+  }
+
+  if (property === "position") {
+    const allowed = contained_layout ? CONTAINED_POSITIONS : IN_FLOW_POSITIONS;
+
+    return allowed.has(position_keyword(value))
+      ? declaration
+      : "position: relative";
+  }
+
+  if (contained_layout) return declaration;
+
+  if (OUT_OF_FLOW_PROPERTY.test(property)) return null;
+
+  if (OFFSET_PROPERTY.test(property)) {
+    if (value.includes("(")) return null;
+
+    const clamped = value.replace(
+      NEGATIVE_LENGTH,
+      (_match, lead: string) => `${lead}0`,
+    );
+
+    return `${declaration.slice(0, declaration.indexOf(":"))}:${clamped}`;
+  }
+
+  return declaration;
+}
+
+function keep_declarations_in_flow(
+  css: string,
+  contained_layout: boolean,
+): string {
+  return split_css_declarations(css)
+    .map((declaration) =>
+      keep_declaration_in_flow(declaration, contained_layout),
+    )
+    .filter((declaration): declaration is string => declaration !== null)
+    .join(";");
+}
+
+function strip_declaration_urls(css: string): string {
+  return split_css_declarations(css)
+    .map((declaration) => strip_css_urls(declaration))
+    .filter((declaration) => split_css_declarations(declaration).length === 1)
+    .join(";");
+}
+
+export function sanitize_style(
+  style: string,
+  sandbox_mode: boolean,
+  contained_layout = false,
+): string {
   const decoded = strip_css_comments(
-    decode_css_escapes(decode_css_entities(style)),
+    decode_css_escapes(decode_css_entities(style), !sandbox_mode),
   );
 
   for (const pattern of DANGEROUS_CSS_PATTERNS) {
@@ -719,9 +1155,13 @@ export function sanitize_style(style: string, sandbox_mode: boolean): string {
 
   let result = decoded;
 
-  result = result.replace(/expression\s*\([^)]*\)/gi, "");
+  result = strip_css_expressions(result);
   result = result.replace(/javascript\s*:[^;]*/gi, "");
   result = result.replace(/vbscript\s*:[^;]*/gi, "");
+
+  if (!sandbox_mode && is_moved_off_page(result)) {
+    return "display: none";
+  }
 
   result = result.replace(
     /position\s*:\s*(fixed|sticky)/gi,
@@ -729,20 +1169,10 @@ export function sanitize_style(style: string, sandbox_mode: boolean): string {
   );
 
   if (!sandbox_mode) {
-    result = strip_css_urls(result);
-    result = result.replace(
-      /position\s*:\s*(absolute|fixed|sticky)/gi,
-      "position: relative",
-    );
-    result = result.replace(
-      /cursor\s*:[^;]*url\s*\([^)]*\)[^;]*/gi,
-      "cursor: default",
-    );
-    result = result.replace(
-      /content\s*:\s*(?!["']?\s*["']?\s*;|["']?\s*["']?\s*$|none\s*;|none\s*$|""\s*;|""\s*$|''\s*;|''\s*$)[^;]*/gi,
-      "content: none",
-    );
+    result = strip_declaration_urls(result);
+    result = keep_declarations_in_flow(result, contained_layout);
     result = cap_css_dimension(result);
+    result = keep_declarations_in_flow(result, contained_layout);
   }
 
   return result;
@@ -870,17 +1300,19 @@ export function strip_dark_mode_media(css: string): string {
 const BLOCKED_CSS_RULE_PASS_LIMIT = 8;
 
 function strip_blocked_css_rules(css: string): string {
-  return css
-    .replace(/@import[^;]*;?/gi, "")
-    .replace(/@charset[^;]*;?/gi, "")
-    .replace(/expression\s*\([^)]*\)/gi, "")
-    .replace(/javascript\s*:[^;]*/gi, "")
-    .replace(/vbscript\s*:[^;]*/gi, "")
-    .replace(/-moz-binding\s*:[^;]*/gi, "")
-    .replace(/behavior\s*:[^;]*/gi, "")
-    .replace(/@namespace[^;]*;?/gi, "")
-    .replace(/@document[^;]*;?/gi, "")
-    .replace(/-moz-document[^;{]*\{[^}]*\}/gi, "");
+  return strip_moz_document_rules(
+    strip_css_expressions(
+      css
+        .replace(/@import[^;]*;?/gi, "")
+        .replace(/@charset[^;]*;?/gi, ""),
+    )
+      .replace(/javascript\s*:[^;]*/gi, "")
+      .replace(/vbscript\s*:[^;]*/gi, "")
+      .replace(/-moz-binding\s*:[^;]*/gi, "")
+      .replace(/behavior\s*:[^;]*/gi, "")
+      .replace(/@namespace[^;]*;?/gi, "")
+      .replace(/@document[^;]*;?/gi, ""),
+  );
 }
 
 export function sanitize_css_block(css: string, _sandbox_mode = false): string {

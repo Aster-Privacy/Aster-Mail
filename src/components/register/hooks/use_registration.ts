@@ -70,11 +70,15 @@ import {
   clear_recovery_key,
 } from "@/services/crypto/recovery_key";
 import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
+import { backup_key_fingerprints_of } from "@/services/crypto/recovery_backup_coverage";
 import { array_to_base64 } from "@/services/crypto/key_manager_core";
 import { MASTER_KEY_VAULT_FORMAT } from "@/services/crypto/memory_key_store";
 import { register_user } from "@/services/api/auth";
+import { auto_claim_matching_addresses } from "@/services/api/aliases/matching_claim";
+import { clear_twin_address_cache } from "@/components/settings/aliases/use_twin_address";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
 import { keep_publishing_until_confirmed } from "@/services/crypto/prekey_bundle_confirmation";
+import { capture_publish_owner } from "@/services/crypto/publish_owner";
 import {
   is_crypto_module_load_error,
   preload_openpgp,
@@ -110,6 +114,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { open_external } from "@/utils/open_link";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { get_safe_next_path } from "@/pages/sign_in_helpers";
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
 export class RatchetKeyGenerationError extends Error {
   constructor() {
@@ -165,6 +170,8 @@ export async function publish_registration_prekey_bundle(
     return false;
   }
 
+  const owner_user_id = capture_publish_owner();
+
   for (let attempt = 0; attempt <= retry_delays_ms.length; attempt++) {
     if (attempt > 0) {
       await new Promise((resolve) =>
@@ -172,7 +179,7 @@ export async function publish_registration_prekey_bundle(
       );
     }
     try {
-      if (await upload_prekey_bundle(vault)) return true;
+      if (await upload_prekey_bundle(vault, owner_user_id)) return true;
     } catch {
       continue;
     }
@@ -826,9 +833,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
     "recovery_email"
   > | null>(null);
   const pending_vault_data_ref = useRef<EncryptedVault | null>(null);
-  const post_create_sign_in_ref = useRef<(() => Promise<boolean>) | null>(
-    null,
-  );
+  const post_create_sign_in_ref = useRef<(() => Promise<boolean>) | null>(null);
   const retrying_sign_in_ref = useRef(false);
   const prekey_publish_ref = useRef<Promise<boolean> | null>(null);
 
@@ -1007,6 +1012,9 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
       clear_recovery_key(recovery_key);
 
+      const backup_key_fingerprints =
+        await backup_key_fingerprints_of(vault_data);
+
       set_generation_status(t("auth.preparing_pgp_key"));
       await yield_to_ui();
       const pgp_key_data = await prepare_pgp_key_data(
@@ -1038,6 +1046,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
         vault_backup_nonce: vault_backup.nonce,
         recovery_key_salt: vault_backup.salt,
         recovery_shares,
+        ...(backup_key_fingerprints.length ? { backup_key_fingerprints } : {}),
         pgp_key: pgp_key_data,
         captcha_token: captcha_token || undefined,
         client_platform: import.meta.env.DEV ? "desktop" : undefined,
@@ -1247,6 +1256,12 @@ export function use_registration(options?: RegistrationClaimOptions) {
   const finalize_registration = async (target_path?: string) => {
     await persist_registration_state();
 
+    void auto_claim_matching_addresses(`${username}@${email_domain}`).then(
+      (results) => {
+        if (results.length > 0) clear_twin_address_cache();
+      },
+    );
+
     const destination =
       invite_return_path_ref.current ?? target_path ?? finish_path_ref.current;
 
@@ -1297,7 +1312,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
   };
 
   const show_sample_notification = () => {
-    if ("__TAURI_INTERNALS__" in window) return;
+    if (has_tauri_runtime()) return;
     try {
       const sample = new Notification(t("auth.notifications_turned_on"), {
         body: t("auth.notifications_sample_body"),

@@ -224,6 +224,49 @@ describe("calendar sync engine", () => {
     await load;
   });
 
+  it("resolves a cache-only load before the delta pull finishes", async () => {
+    await store.apply_page(ACCOUNT, {
+      events: [cached_event("evt-1", "Cached standup")],
+      meta: {
+        events_cursor: {
+          server_time: new Date().toISOString(),
+          cursor_id: null,
+        },
+        calendars_cursor: {
+          server_time: new Date().toISOString(),
+          cursor_id: null,
+        },
+      },
+    });
+
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+
+    get.mockImplementation(async () => {
+      await gate;
+
+      return empty_calendars();
+    });
+
+    let full_done = false;
+    const full = calendar_sync_engine.ensure_loaded().then(() => {
+      full_done = true;
+    });
+
+    await calendar_sync_engine.ensure_loaded({ wait_for_pull: false });
+
+    expect(
+      calendar_sync_engine.get_events().map((event) => event.title),
+    ).toEqual(["Cached standup"]);
+    expect(full_done).toBe(false);
+
+    release();
+    await full;
+    expect(full_done).toBe(true);
+  });
+
   it("decrypts rows that arrived before the vault once keys are ready", async () => {
     key_store.vault_present = false;
     await store.apply_page(ACCOUNT, {
@@ -1025,5 +1068,52 @@ describe("calendar sync engine revision ledger", () => {
 
     expect(JSON.parse(first.encrypted_blob).rev_at).toBe(future + 1);
     expect(JSON.parse(second.encrypted_blob).rev_at).toBe(future + 2);
+  });
+});
+
+describe("calendar sync engine failure status", () => {
+  it("reports the status of a pull the server refused", async () => {
+    get.mockImplementation(async () => ({
+      data: null,
+      error: "Not found",
+      status: 404,
+    }));
+
+    await calendar_sync_engine.ensure_loaded();
+
+    expect(await calendar_sync_engine.pull_delta()).toBe(false);
+    expect(calendar_sync_engine.last_failure_status()).toBe(404);
+  });
+
+  it("clears the status once a pull succeeds", async () => {
+    get.mockImplementationOnce(async () => ({
+      data: null,
+      error: "Not found",
+      status: 404,
+    }));
+    get.mockImplementation(async (url: string) =>
+      url.includes("/events")
+        ? ok({
+            events: [],
+            total: 0,
+            server_time: "2026-10-09T12:00:00.000Z",
+            has_more: false,
+          })
+        : empty_calendars(),
+    );
+
+    await calendar_sync_engine.ensure_loaded();
+
+    expect(await calendar_sync_engine.pull_delta()).toBe(true);
+    expect(calendar_sync_engine.last_failure_status()).toBeNull();
+  });
+
+  it("reports no status when the device is offline", async () => {
+    get.mockImplementation(async () => empty_calendars());
+    await calendar_sync_engine.ensure_loaded();
+    set_online(false);
+
+    expect(await calendar_sync_engine.pull_delta()).toBe(false);
+    expect(calendar_sync_engine.last_failure_status()).toBeNull();
   });
 });

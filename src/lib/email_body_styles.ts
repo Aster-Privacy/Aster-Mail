@@ -22,6 +22,7 @@ import type { PlaceholderPaint } from "@/lib/blocked_image_placeholder";
 
 import { accent_foreground_for } from "@/lib/resolved_accent";
 import { derive_link_ink, derive_visited_ink } from "@/lib/email_ink";
+import { build_text_symbol_font_face_css } from "@/lib/text_symbol_font";
 import {
   LINK_BUTTON_ATTRIBUTE,
   LINK_VISITED_VAR,
@@ -86,7 +87,9 @@ export function build_email_font_face_css(
   font-weight: ${weight};
   font-display: ${display};
   src: url('${src}') format('woff2');
-}`;
+}
+
+${build_text_symbol_font_face_css("Google Sans Flex", weight)}`;
   }).join("\n\n");
 }
 
@@ -230,23 +233,33 @@ details.aster-forwarded-collapse > .aster-forwarded-content {
 }
 
 .aster-quote-toggle {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
   box-sizing: border-box;
-  width: max-content;
-  height: 24px;
-  min-width: 40px;
-  margin: 8px 0;
-  padding: 10px 12px;
+  width: 28px;
+  height: 16px;
+  margin: 8px 0 6px;
+  padding: 0;
   list-style: none;
   border: 0;
-  border-radius: 12px;
+  border-radius: 8px;
   background: rgba(128, 128, 128, 0.12);
   color: rgba(80, 80, 80, 0.9);
   cursor: pointer;
   font-size: 0;
   line-height: 0;
-  vertical-align: middle;
   user-select: none;
+  transition:
+    background-color 0.12s ease,
+    transform 0.08s ease;
+}
+
+.aster-quote-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
 }
 
 .aster-quote-toggle::-webkit-details-marker {
@@ -258,21 +271,23 @@ details.aster-forwarded-collapse > .aster-forwarded-content {
 }
 
 .aster-quote-toggle-dots {
-  display: block;
-  margin: 0 auto;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow:
-    -6.5px 0 0 currentColor,
-    6.5px 0 0 currentColor;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, currentColor 1.4px, transparent 1.9px) calc(50% - 6px) 50% / 6px 6px no-repeat,
+    radial-gradient(circle, currentColor 1.4px, transparent 1.9px) 50% 50% / 6px 6px no-repeat,
+    radial-gradient(circle, currentColor 1.4px, transparent 1.9px) calc(50% + 6px) 50% / 6px 6px no-repeat;
 }
 
 .aster-quote-toggle:hover,
 .aster-quote-toggle.aster-quote-expanded,
 details[open] > .aster-quote-toggle {
   background: rgba(128, 128, 128, 0.2);
+}
+
+.aster-quote-toggle:active {
+  background: rgba(128, 128, 128, 0.28);
+  transform: scale(0.94);
 }
 
 .aster-quoted-content {
@@ -284,7 +299,7 @@ details[open] > .aster-quote-toggle {
 
 .aster-quoted-content .aster_quote,
 .aster-quoted-content .gmail_quote,
-.aster-quoted-content .protonmail_quote,
+.aster-quoted-content .protonmail_quote:not(blockquote),
 .aster-quoted-content .yahoo_quoted,
 .aster-quoted-content .moz-cite-prefix,
 .aster-forwarded-content .aster_quote,
@@ -293,6 +308,10 @@ details[open] > .aster-quote-toggle {
   display: block;
   margin: 0;
   padding: 0;
+}
+
+.aster-quoted-content blockquote.protonmail_quote {
+  display: block;
 }
 
 .aster-quoted-content .aster_quote_attr,
@@ -383,7 +402,7 @@ const IMAGE_BACKGROUND_EXCLUDE =
 
 const BRAND_BACKGROUND_EXCLUDE = `:not([${BRAND_BACKGROUND_MARK}])`;
 
-const FORCED_NEUTRALIZE_EXCLUDE = `${IMAGE_BACKGROUND_EXCLUDE}${BRAND_BACKGROUND_EXCLUDE}`;
+const FORCED_NEUTRALIZE_EXCLUDE = `${IMAGE_BACKGROUND_EXCLUDE}${BRAND_BACKGROUND_EXCLUDE}:not(.aster-quote-toggle)`;
 
 export function build_auto_dark_mode_css(
   text_color = DARK_INHERITED_INK,
@@ -441,15 +460,6 @@ blockquote blockquote {
 
 blockquote blockquote blockquote {
   border-left-color: color-mix(in srgb, ${rail_color} 55%, #4b5563) !important;
-}
-
-.aster-quote-toggle {
-  background: rgba(180, 180, 180, 0.15) !important;
-  color: rgba(210, 210, 210, 0.9) !important;
-}
-
-.aster-quote-toggle:hover {
-  background: rgba(180, 180, 180, 0.25) !important;
 }
 
 .aster-quoted-content {

@@ -190,10 +190,14 @@ export function use_folder_tag_actions({
       }
 
       show_action_toast({
-        message: target_folder_token
+        message: result.destination_folder_token
           ? t("common.conversations_moved_to_folder", {
               count: result.moved.length,
-              folder: folder_name,
+              folder:
+                folders_lookup.get(result.destination_folder_token)?.name ||
+                (result.destination_folder_token === target_folder_token
+                  ? folder_name
+                  : t("common.folder_fallback")),
             })
           : t("common.moved_to_inbox_toast"),
         action_type: "restore",

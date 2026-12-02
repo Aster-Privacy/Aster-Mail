@@ -72,9 +72,9 @@ vi.mock("@/hooks/mark_conversation_read", () => ({
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
-vi.mock("@/components/toast/action_toast", () => ({
-  show_action_toast: vi.fn(),
-}));
+const show_action_toast = vi.hoisted(() => vi.fn());
+
+vi.mock("@/components/toast/action_toast", () => ({ show_action_toast }));
 
 const { use_email_viewer_actions } =
   await import("@/components/email/email_viewer_actions");
@@ -154,10 +154,13 @@ describe("report phishing", () => {
     report_phishing_message.mockClear();
     report_not_phishing_message.mockClear();
     report_spam_sender.mockClear();
+    show_action_toast.mockClear();
+    vi.useFakeTimers();
     thread = [phishing_message];
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     act(() => root.unmount());
   });
 
@@ -165,6 +168,10 @@ describe("report phishing", () => {
     render();
     await act(async () => {
       await latest.handle_per_message_report_phishing(phishing_message);
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(7000);
     });
 
     expect(report_spam_sender).toHaveBeenCalledWith("alerts@spoof.example");
@@ -181,6 +188,28 @@ describe("report phishing", () => {
       await latest.handle_per_message_report_phishing(phishing_message);
     });
 
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(7000);
+    });
+
+    expect(report_phishing_message).not.toHaveBeenCalled();
+  });
+
+  it("skips the domain report when the report is undone", async () => {
+    render();
+    await act(async () => {
+      await latest.handle_per_message_report_phishing(phishing_message);
+    });
+
+    const { on_undo } = show_action_toast.mock.calls[0][0] as {
+      on_undo: () => Promise<unknown>;
+    };
+
+    await act(async () => {
+      await on_undo();
+      await vi.advanceTimersByTimeAsync(7000);
+    });
+
     expect(report_phishing_message).not.toHaveBeenCalled();
   });
 
@@ -188,6 +217,7 @@ describe("report phishing", () => {
     render();
     await act(async () => {
       await latest.handle_per_message_not_spam(phishing_message);
+      await vi.advanceTimersByTimeAsync(7000);
     });
 
     expect(report_not_phishing_message).toHaveBeenCalledWith(phishing_message);

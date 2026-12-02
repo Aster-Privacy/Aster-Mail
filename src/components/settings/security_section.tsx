@@ -18,10 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { peek_totp_required } from "@/services/api/step_up_cache";
 import type { ApiResponse } from "@/services/api/client";
 import type { HardwareKeysListResponse } from "@/services/api/webauthn";
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Badge,
   Button,
@@ -37,6 +39,7 @@ import {
   CodeBracketIcon,
   CpuChipIcon,
   BugAntIcon,
+  ComputerDesktopIcon,
 } from "@heroicons/react/24/outline";
 
 import { TotpDisableModal } from "./totp_disable_modal";
@@ -58,15 +61,24 @@ import {
 import { BasicsSection } from "@/components/settings/security/basics_section";
 import { VanguardSection } from "@/components/settings/security/vanguard_section";
 import { SessionSection } from "@/components/settings/security/session_section";
+import { SavedImagesRows } from "@/components/settings/security/saved_images_rows";
 import { TrustedDevicesSection } from "@/components/settings/security/trusted_devices_section";
 import { AccountRecoverySection } from "@/components/settings/security/account_recovery_section";
+import { use_recovery_section_preload } from "@/components/settings/security/recovery_section_cache";
+import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
+import { security_section_ready } from "@/components/settings/security/security_ready";
+import { GuardSection } from "@/components/guard/guard_section";
+import { request_guard_setup } from "@/services/guard/guard_setup_request";
 import { AccountProtectionScore } from "@/components/settings/security/account_protection_score";
 import { use_security } from "@/components/settings/hooks/use_security";
 import { use_recovery_status } from "@/hooks/use_recovery_status";
+import { use_guard_status } from "@/hooks/use_guard_status";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 import {
-  SECURITY_CRITERION_IDS,
+  guard_criterion_met,
+  guard_protection_state,
+  security_criterion_ids,
   SECURITY_CRITERION_TARGETS,
 } from "@/lib/security_criteria";
 import { open_settings_target, SETTINGS_ANCHORS } from "@/lib/settings_links";
@@ -101,7 +113,13 @@ export function SecuritySection({
 }: SecuritySectionProps) {
   const security = use_security();
   const recovery = use_recovery_status(true);
+  const recovery_section_settled = use_recovery_section_preload();
+  const guard_status = use_guard_status(true);
+  const guard_enabled = guard_criterion_met(
+    guard_protection_state(guard_status.status),
+  );
   const { t } = use_i18n();
+  const navigate = useNavigate();
   const { preferences, update_preference, update_preferences } =
     use_preferences();
   const lockdown_active = use_lockdown_active();
@@ -136,7 +154,7 @@ export function SecuritySection({
     "passkey_list",
   );
   const passkey_registered = (passkey_data?.data?.keys?.length ?? 0) > 0;
-  const passkey_loaded = !passkey_is_loading;
+  const passkey_loaded = !passkey_is_loading || !!passkey_data?.data?.keys;
 
   const confirm_disable_copy = {
     forward_secrecy: {
@@ -190,6 +208,20 @@ export function SecuritySection({
     }
   };
 
+  const is_ready = security_section_ready({
+    totp_settled: security.totp_status !== null || security.totp_status_failed,
+    login_alerts_settled:
+      security.login_alerts_loaded || security.login_alerts_failed,
+    recovery_settled: recovery.is_loaded || recovery.has_failed,
+    recovery_section_settled,
+    passkeys_settled: passkey_loaded || !!passkey_error,
+    guard_settled: !guard_status.loading,
+  });
+
+  if (!is_ready) {
+    return <SettingsSkeleton />;
+  }
+
   return (
     <IslandSections>
       {passkey_error && (
@@ -202,8 +234,12 @@ export function SecuritySection({
             lockdown_active || blocks_tracking_pixels(preferences)
           }
           login_alerts_enabled={security.login_alerts_enabled}
-          on_criterion_click={SECURITY_CRITERION_IDS.map(
-            (id) => () => open_settings_target(SECURITY_CRITERION_TARGETS[id]),
+          guard_enabled={guard_enabled}
+          on_criterion_click={security_criterion_ids({ guard_enabled }).map(
+            (id) => () => {
+              open_settings_target(SECURITY_CRITERION_TARGETS[id]);
+              if (id === "guard_enabled") request_guard_setup();
+            },
           )}
           passkey_registered={passkey_registered}
           recovery_codes_saved={recovery.has_codes}
@@ -254,6 +290,10 @@ export function SecuritySection({
             show_current_password: security.show_current_password,
             show_new_password: security.show_new_password,
             show_password_section: security.show_password_section,
+            totp_enabled:
+              security.totp_status?.enabled ?? peek_totp_required() === true,
+            totp_code: security.password_totp_code,
+            set_totp_code: security.set_password_totp_code,
           }}
           show_inline_totp_setup={show_inline_totp_setup}
           totp_backup_codes_remaining={
@@ -268,6 +308,8 @@ export function SecuritySection({
         <PasskeySection />
       </div>
 
+      <GuardSection />
+
       <div id={SETTINGS_ANCHORS.sessions}>
         <SessionSection
           logout_others_loading={security.logout_others_loading}
@@ -279,6 +321,17 @@ export function SecuritySection({
           sessions_loading={security.sessions_loading}
         />
       </div>
+
+      <IslandSection
+        icon={<ComputerDesktopIcon />}
+        title={t("auth.link_device_title")}
+      >
+        <IslandRow
+          description={t("auth.link_device_enter_code")}
+          label={t("auth.link_device_title")}
+          on_press={() => navigate("/link-device")}
+        />
+      </IslandSection>
 
       <div id={SETTINGS_ANCHORS.trusted_devices}>
         <TrustedDevicesSection />
@@ -315,6 +368,16 @@ export function SecuritySection({
             !security.preferences.external_link_warning_dismissed,
             true,
           )
+        }
+        on_unsubscribe_confirm_toggle={() =>
+          security.update_preference(
+            "unsubscribe_confirm_dismissed",
+            !security.preferences.unsubscribe_confirm_dismissed,
+            true,
+          )
+        }
+        unsubscribe_confirm_dismissed={
+          security.preferences.unsubscribe_confirm_dismissed
         }
       />
 
@@ -523,6 +586,12 @@ export function SecuritySection({
               !preferences.block_remote_css,
               true,
             )
+          }
+        />
+
+        <SavedImagesRows
+          images_load_automatically={
+            !remote_content_locked && remote_content.image_mode === "always"
           }
         />
 

@@ -31,7 +31,15 @@ import { array_to_base64, base64_to_array } from "./base64";
 import { DoubleRatchet, type BootstrapData } from "./double_ratchet";
 import { type EncryptedVault } from "./key_manager";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
-import { is_strict_recipient_bundle_enforced } from "./crypto_enforcement_policy";
+import {
+  is_bundle_untrusted,
+  settle_own_bundle,
+  type BundleVerification,
+} from "./ratchet_own_bundle";
+import {
+  is_signed_ratchet_keys_required,
+  is_strict_recipient_bundle_enforced,
+} from "./crypto_enforcement_policy";
 import {
   record_bundle_verification,
   record_peer_identity_event,
@@ -44,18 +52,17 @@ import {
 import {
   resolve_recipient_bundle,
   resolve_recipient_identity,
-  type DirectoryTrust,
+  type DirectoryVerdict,
   type ResolvedDirectoryEntry,
 } from "./address_identity_directory";
 import {
   check_and_pin_identity,
   check_owner_key_pin,
   flag_recipient_untrusted,
-  has_peer_advertised_pq,
-  remembered_peer_x3dh_version,
+  read_peer_downgrade_floor,
   is_recipient_bundle_accepted,
   is_recipient_flagged_untrusted,
-  trust_recipient_keys,
+  identity_pin_presence,
   type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
 import { get_vault_from_memory } from "./memory_key_store";
@@ -63,22 +70,24 @@ import { detect_identity_pin_drift } from "./ratchet_prekey_bundle";
 import {
   can_seal_recovery_lane,
   recovery_lane_is_post_quantum,
-  seal_recovery_lane,
+  recovery_lane_transcript,
   type RecoveryLaneData,
   type RecoveryLaneRecipientKeys,
 } from "./ratchet_recovery_lane";
 import {
-  merge_discards_local_epoch,
-  merge_ratchet_states,
-} from "./ratchet_state_merge";
+  adopt_server_state_before_send,
+  seal_lane_with_heal,
+} from "./ratchet_send_io";
 import {
   archive_ratchet_state,
   load_ratchet_state,
   save_ratchet_state,
 } from "./ratchet_state_store";
-import { load_ratchet_for_merge, sync_ratchet_to_server } from "./ratchet_sync";
+import { sync_ratchet_to_server } from "./ratchet_sync";
 import {
   KeyPinUnavailableError,
+  LaneKeyRecordRefusedError,
+  PublishedEntryMissingError,
   RecipientPinUnreadableError,
   RecipientKeyUntrustedError,
   RecoveryLaneUnavailableError,
@@ -87,48 +96,37 @@ import {
 import {
   bundle_has_signed_pq_identity,
   bundle_is_downgraded,
-  bundle_supports_pq,
+  minimum_x3dh_version,
   perform_x3dh_sender,
-  PQ_IDENTITY_KEY_ID,
   restrict_bundle_to_signed_pq_key,
+  signed_bundle_x3dh_floor,
+  PQ_IDENTITY_KEY_ID,
   X3DH_VERSION_LEGACY,
   X3DH_VERSION_ONE_TIME_BOUND,
+  type HandshakeBinding,
   type PrekeyBundle,
 } from "./x3dh";
+import {
+  account_binding_verdict,
+  account_handshake_binding,
+  bound_initiator_fields,
+  bound_recipient_fields,
+  note_handshake_downgrade,
+  same_published_bundle,
+  strip_account_binding,
+} from "./handshake_keys/send_binding";
 
+import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
+import {
+  commit_owner_pin_on_reuse,
+  commit_verified_owner_pin,
+} from "./ratchet_owner_pin_reuse";
+import {
+  RatchetLookupUnavailableError,
+  null_unless_unavailable,
+} from "./ratchet_lookup_outcome";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
-
-async function adopt_server_state_before_send(
-  conversation_id: string,
-  ratchet: DoubleRatchet,
-): Promise<void> {
-  try {
-    const sync_key = await get_sync_encryption_key();
-
-    if (!sync_key) {
-      return;
-    }
-
-    const server = await load_ratchet_for_merge(conversation_id, sync_key);
-
-    if (!server) {
-      return;
-    }
-
-    const local = await ratchet.serialize();
-
-    if (merge_discards_local_epoch(local, server.state, server.versioned)) {
-      await archive_ratchet_state(local);
-    }
-
-    ratchet.adopt_state(
-      merge_ratchet_states(local, server.state, server.versioned),
-    );
-  } catch {
-    return;
-  }
-}
 
 export async function encrypt_for_ratchet_recipient(
   sender_email: string,
@@ -159,23 +157,23 @@ export async function encrypt_for_ratchet_recipient(
   );
 }
 
-type BundleVerification = Awaited<
-  ReturnType<typeof verify_ratchet_prekey_bundle_detailed>
-> & {
-  owner_pin: OwnerKeyPinStatus;
-  flagged_untrusted: boolean;
-  accepted_by_user: boolean;
-  owner_public_key: string | null;
-};
+function address_entry_owner_pin({
+  trust,
+  owner_pin,
+}: DirectoryVerdict): OwnerKeyPinStatus {
+  if (trust === "replaced") return "changed";
+
+  return owner_pin ?? (trust === "endorsed" ? "ok" : "first");
+}
 
 async function verify_address_entry_bundle(
   bundle: PrekeyBundle,
   pin_id: string,
-  trust: DirectoryTrust,
+  directory: DirectoryVerdict,
 ): Promise<BundleVerification> {
   const flagged_untrusted = await is_recipient_flagged_untrusted(pin_id);
 
-  if (trust === "invalid") {
+  if (directory.trust === "invalid") {
     return {
       verdict: "tampered",
       format: "v2",
@@ -187,14 +185,17 @@ async function verify_address_entry_bundle(
     };
   }
 
+  const owner_pin = address_entry_owner_pin(directory);
+
   return {
     verdict: "verified",
     format: "v2",
-    strict: true,
-    owner_pin: trust === "replaced" ? "changed" : "ok",
+    strict: directory.trust !== "entry" || directory.owner_pin !== undefined,
+    owner_pin,
     flagged_untrusted,
     accepted_by_user: false,
     owner_public_key: null,
+    self_bound: true,
   };
 }
 
@@ -202,13 +203,17 @@ async function verify_recipient_bundle(
   bundle: PrekeyBundle,
   recipient_username: string,
   recipient_email: string,
-  trust: DirectoryTrust = "account",
+  directory: DirectoryVerdict = { trust: "account" },
 ): Promise<BundleVerification> {
+  const { trust } = directory;
+
   if (trust !== "account" && trust !== "downgraded") {
+    strip_account_binding(bundle);
+
     return verify_address_entry_bundle(
       bundle,
       (recipient_email ?? recipient_username).toLowerCase(),
-      trust,
+      directory,
     );
   }
 
@@ -219,7 +224,12 @@ async function verify_recipient_bundle(
   const owner_public_key = owner_key.data?.public_key ?? null;
   const pin_id = (recipient_email ?? recipient_username).toLowerCase();
   const owner_pin = owner_public_key
-    ? await check_owner_key_pin(pin_id, owner_public_key)
+    ? await check_owner_key_pin(
+        pin_id,
+        owner_public_key,
+        bundle.kem_identity_key,
+        false,
+      )
     : "unknown";
   const flagged_untrusted = await is_recipient_flagged_untrusted(pin_id);
 
@@ -230,6 +240,14 @@ async function verify_recipient_bundle(
     owner_public_key,
     bundle.pq_kem_public_key ?? null,
   );
+
+  if (
+    trust === "downgraded" ||
+    verification.verdict !== "verified" ||
+    (await account_binding_verdict(bundle, owner_public_key)) !== "verified"
+  ) {
+    strip_account_binding(bundle);
+  }
 
   const accepted_by_user =
     verification.verdict === "tampered" &&
@@ -265,11 +283,12 @@ export async function is_identity_bound_by_current_bundle(
       bundle,
       username,
       peer,
-      resolved.trust,
+      resolved,
     );
 
     return (
       verification.verdict === "verified" &&
+      verification.strict &&
       (verification.owner_pin === "ok" || verification.owner_pin === "first")
     );
   } catch {
@@ -277,60 +296,23 @@ export async function is_identity_bound_by_current_bundle(
   }
 }
 
-function is_own_published_bundle(
-  bundle: PrekeyBundle,
-  vault: EncryptedVault,
-): boolean {
-  return (
-    Boolean(vault.ratchet_identity_public) &&
-    Boolean(vault.ratchet_signed_prekey_public) &&
-    bundle.kem_identity_key === vault.ratchet_identity_public &&
-    bundle.signed_prekey === vault.ratchet_signed_prekey_public &&
-    (bundle.pq_kem_public_key ?? null) ===
-      (vault.ratchet_pq_identity_public ?? null)
-  );
-}
-
-async function refresh_own_identity_pins(
+async function refuse_missing_entry_for_pinned_peer(
   pin_id: string,
-  bundle: PrekeyBundle,
-  verification: BundleVerification,
-): Promise<BundleVerification> {
-  await trust_recipient_keys(
-    pin_id,
-    bundle.kem_identity_key,
-    verification.owner_public_key,
-    bundle,
-  );
+): Promise<void> {
+  const presence = await identity_pin_presence(pin_id);
 
-  return {
-    ...verification,
-    owner_pin: verification.owner_public_key ? "ok" : verification.owner_pin,
-    flagged_untrusted: false,
-    accepted_by_user: verification.verdict === "tampered",
-  };
+  if (presence === "absent") return;
+  if (presence === "unreadable") throw new RecipientPinUnreadableError(pin_id);
+
+  throw new PublishedEntryMissingError(pin_id);
 }
 
-async function settle_own_bundle(
+async function pin_read_failure(
   pin_id: string,
-  bundle: PrekeyBundle,
-  verification: BundleVerification,
-  vault: EncryptedVault | null,
-): Promise<BundleVerification> {
-  if (!vault || !is_own_published_bundle(bundle, vault)) return verification;
-  if (!is_bundle_untrusted(verification)) return verification;
-
-  return refresh_own_identity_pins(pin_id, bundle, verification).catch(
-    () => verification,
-  );
-}
-
-function is_bundle_untrusted(verification: BundleVerification): boolean {
-  return (
-    (verification.verdict === "tampered" && !verification.accepted_by_user) ||
-    verification.owner_pin === "changed" ||
-    verification.flagged_untrusted
-  );
+): Promise<KeyPinUnavailableError> {
+  return (await identity_pin_presence(pin_id)) === "unreadable"
+    ? new RecipientPinUnreadableError(pin_id)
+    : new KeyPinUnavailableError(pin_id);
 }
 
 function is_bundle_verification_rejected(
@@ -340,28 +322,33 @@ function is_bundle_verification_rejected(
     is_bundle_untrusted(verification) ||
     verification.verdict === "tampered" ||
     (is_strict_recipient_bundle_enforced() &&
-      verification.verdict !== "verified")
+      verification.verdict !== "verified") ||
+    (is_signed_ratchet_keys_required() &&
+      !signature_covers_pq_identity(verification))
   );
 }
 
 function signature_covers_pq_identity(
   verification: BundleVerification,
 ): boolean {
-  return verification.verdict === "verified" && verification.strict;
+  return (
+    verification.verdict === "verified" &&
+    (verification.strict || verification.self_bound === true)
+  );
 }
 
 async function is_pq_identity_signed_by_owner(
   published: PrekeyBundle,
   recipient_username: string,
   recipient_email: string,
-  trust: DirectoryTrust = "account",
+  directory?: DirectoryVerdict,
 ): Promise<boolean> {
   try {
     const verification = await verify_recipient_bundle(
       published,
       recipient_username,
       recipient_email,
-      trust,
+      directory,
     );
 
     return (
@@ -376,11 +363,19 @@ async function is_pq_identity_signed_by_owner(
   }
 }
 
-function session_uses_unsigned_pq_prekey(
+function session_lacks_signed_pq_key(
   bootstrap: BootstrapData | null,
 ): boolean {
   return (
-    !!bootstrap?.pq_ciphertext && bootstrap.pq_key_id !== PQ_IDENTITY_KEY_ID
+    !!bootstrap &&
+    (!bootstrap.pq_ciphertext || bootstrap.pq_key_id !== PQ_IDENTITY_KEY_ID)
+  );
+}
+
+function session_below_minimum_x3dh(bootstrap: BootstrapData | null): boolean {
+  return (
+    !!bootstrap &&
+    (bootstrap.x3dh_version ?? X3DH_VERSION_LEGACY) < minimum_x3dh_version()
   );
 }
 
@@ -421,6 +416,7 @@ interface StartedSenderSession {
   x3dh_version?: number;
   one_time_prekey_id?: number;
   signed_prekey_id?: string;
+  one_time_prekey_withheld: boolean;
 }
 
 async function start_sender_session(
@@ -428,14 +424,19 @@ async function start_sender_session(
   sender_identity: SenderIdentity,
   bundle: PrekeyBundle,
   remembered_x3dh_version: number | null = null,
+  pq_identity_signed: boolean | null = null,
+  binding: HandshakeBinding | null = null,
 ): Promise<StartedSenderSession> {
   const sender_identity_jwk: JsonWebKey = JSON.parse(
     sender_identity.identity_jwk,
   );
   const x3dh_result = await perform_x3dh_sender(
     sender_identity_jwk,
-    bundle,
+    pq_identity_signed === null
+      ? bundle
+      : restrict_bundle_to_signed_pq_key(bundle, pq_identity_signed),
     remembered_x3dh_version,
+    binding,
   );
 
   try {
@@ -443,6 +444,8 @@ async function start_sender_session(
       x3dh_result.shared_secret,
       base64_to_array(bundle.signed_prekey),
       conversation_id,
+      bundle.kem_identity_key,
+      x3dh_result.session_binding,
     );
     const ephemeral_key = array_to_base64(x3dh_result.ephemeral_public_key);
     const pq_ciphertext =
@@ -463,13 +466,14 @@ async function start_sender_session(
       recipient_identity_key: bundle.kem_identity_key,
       recipient_pq_identity_key: bundle.pq_kem_public_key ?? undefined,
       x3dh_version,
+      ...bound_initiator_fields(x3dh_result.session_binding, binding),
     };
 
     let one_time_prekey_id: number | undefined;
     let signed_prekey_id: string | undefined;
 
     if (
-      x3dh_result.x3dh_version === X3DH_VERSION_ONE_TIME_BOUND &&
+      x3dh_result.x3dh_version >= X3DH_VERSION_ONE_TIME_BOUND &&
       x3dh_result.one_time_prekey_id !== undefined
     ) {
       one_time_prekey_id = x3dh_result.one_time_prekey_id;
@@ -491,10 +495,45 @@ async function start_sender_session(
       x3dh_version,
       one_time_prekey_id,
       signed_prekey_id,
+      one_time_prekey_withheld: x3dh_result.one_time_prekey_withheld === true,
     };
   } finally {
     x3dh_result.shared_secret.fill(0);
   }
+}
+
+async function start_session_with_fresh_bundle(
+  conversation_id: string,
+  sender_identity: SenderIdentity,
+  bundle: PrekeyBundle,
+  covers_pq: boolean,
+  remembered_version: number | null,
+  bundle_peer: string,
+  refetch: () => Promise<{ entry: PrekeyBundle } | null>,
+  binding: HandshakeBinding | null,
+): Promise<{ started: StartedSenderSession; bundle: PrekeyBundle }> {
+  const outcome = await start_with_fresh_bundle_once(
+    bundle,
+    (candidate) =>
+      start_sender_session(
+        conversation_id,
+        sender_identity,
+        restrict_bundle_to_signed_pq_key(candidate, covers_pq),
+        signed_bundle_x3dh_floor(candidate, covers_pq, remembered_version),
+        null,
+        binding,
+      ),
+    async () => (await refetch())?.entry ?? null,
+    same_published_bundle,
+    (candidate) => candidate.one_time_prekey_withheld,
+    (candidate) => Boolean(candidate.ec_one_time_prekey),
+  );
+
+  if (outcome.withheld) {
+    record_peer_identity_event(bundle_peer, "downgraded");
+  }
+
+  return { started: outcome.started, bundle: outcome.bundle };
 }
 
 async function encrypt_for_ratchet_recipient_unlocked(
@@ -512,7 +551,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
       return null;
     }
 
-    let ratchet = await load_ratchet_state(conversation_id);
+    const stored_ratchet = await load_ratchet_state(conversation_id);
+    let ratchet = stored_ratchet;
 
     if (
       ratchet &&
@@ -584,14 +624,34 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
           if (
             !recipient_changed &&
-            session_uses_unsigned_pq_prekey(bootstrap) &&
+            session_lacks_signed_pq_key(bootstrap) &&
             advertised.pq_kem_public_key
           ) {
             recipient_changed = await is_pq_identity_signed_by_owner(
               advertised,
               recipient_username,
               recipient_email,
-              identity?.trust ?? resolved_bundle?.trust,
+              identity ?? resolved_bundle ?? undefined,
+            );
+          }
+
+          if (!recipient_changed && is_signed_ratchet_keys_required()) {
+            recipient_changed =
+              session_below_minimum_x3dh(bootstrap) ||
+              !(await is_pq_identity_signed_by_owner(
+                advertised,
+                recipient_username,
+                recipient_email,
+                identity ?? resolved_bundle ?? undefined,
+              ));
+          }
+
+          if (!recipient_changed) {
+            await commit_owner_pin_on_reuse(
+              identity ?? resolved_bundle,
+              recipient_username,
+              recipient_email,
+              advertised.kem_identity_key,
             );
           }
         }
@@ -609,6 +669,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
         conversation_id,
         sender_identity,
         local_bundle,
+        null,
+        true,
       );
 
       ratchet = started.ratchet;
@@ -629,6 +691,10 @@ async function encrypt_for_ratchet_recipient_unlocked(
       bundle = resolved_bundle?.entry ?? null;
 
       if (!resolved_bundle || !bundle) {
+        await refuse_missing_entry_for_pinned_peer(
+          (recipient_email ?? recipient_username).toLowerCase(),
+        );
+
         return null;
       }
 
@@ -655,7 +721,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
           bundle,
           recipient_username,
           recipient_email,
-          resolved_bundle.trust,
+          resolved_bundle,
         ),
         vault,
       );
@@ -663,14 +729,24 @@ async function encrypt_for_ratchet_recipient_unlocked(
       record_bundle_verification(bundle_peer, bundle_verification);
 
       const advertises_pq = Boolean(bundle.pq_kem_public_key);
-      const pq_downgraded =
-        bundle_is_downgraded(bundle) ||
-        (!advertises_pq && (await has_peer_advertised_pq(bundle_peer)));
+      const covers_pq = signature_covers_pq_identity(bundle_verification);
+      const signs_pq = bundle_has_signed_pq_identity(bundle, covers_pq);
 
       if (is_bundle_untrusted(bundle_verification)) {
         await flag_recipient_untrusted(bundle_peer);
         throw new RecipientKeyUntrustedError(recipient_email);
       }
+
+      const floor = await read_peer_downgrade_floor(bundle_peer);
+
+      if (floor === "unreadable") {
+        throw await pin_read_failure(bundle_peer);
+      }
+
+      const pq_downgraded =
+        bundle_is_downgraded(bundle) ||
+        (!advertises_pq && floor.pq_seen) ||
+        (!signs_pq && floor.pq_signed_seen);
 
       const bundle_rejected =
         pq_downgraded || is_bundle_verification_rejected(bundle_verification);
@@ -693,12 +769,14 @@ async function encrypt_for_ratchet_recipient_unlocked(
       const identity_pin_status = await check_and_pin_identity(
         bundle_peer,
         bundle.kem_identity_key,
-        bundle_verification.verdict === "verified" &&
-          (bundle_verification.owner_pin === "ok" ||
-            bundle_verification.owner_pin === "first"),
+        covers_pq && bundle_verification.owner_pin === "ok",
         advertises_pq,
         resolved_bundle.scoped,
-        bundle.x3dh_max_version,
+        covers_pq ? bundle.x3dh_max_version : null,
+        signs_pq,
+        bundle_verification.signed_at ?? null,
+        resolved_bundle.trust === "endorsed",
+        bundle,
       );
 
       if (identity_pin_status === "drift") {
@@ -714,15 +792,42 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw new KeyPinUnavailableError(bundle_peer);
       }
 
-      const started = await start_sender_session(
+      if (bundle_verification.verdict === "verified") {
+        await commit_verified_owner_pin(
+          bundle_peer,
+          bundle_verification.owner_public_key,
+          bundle.kem_identity_key,
+          recipient_email,
+        );
+      }
+
+      let started: StartedSenderSession;
+
+      const pinned_floor = await read_peer_downgrade_floor(bundle_peer);
+
+      if (pinned_floor === "unreadable") {
+        throw await pin_read_failure(bundle_peer);
+      }
+
+      const remembered_version = pinned_floor.x3dh_version;
+
+      const outcome = await start_session_with_fresh_bundle(
         conversation_id,
         sender_identity,
-        restrict_bundle_to_signed_pq_key(
+        bundle,
+        covers_pq,
+        remembered_version,
+        bundle_peer,
+        () => resolve_recipient_bundle(recipient_username, recipient_email),
+        await account_handshake_binding(
           bundle,
-          signature_covers_pq_identity(bundle_verification),
+          bundle_verification.owner_public_key,
+          vault,
         ),
-        await remembered_peer_x3dh_version(bundle_peer),
       );
+
+      started = outcome.started;
+      bundle = outcome.bundle;
 
       ratchet = started.ratchet;
       ephemeral_key_base64 = started.ephemeral_key;
@@ -772,22 +877,32 @@ async function encrypt_for_ratchet_recipient_unlocked(
     const { message: encrypted, message_key } =
       await ratchet.encrypt_returning_message_key(body);
 
-    let recovery: RecoveryLaneData;
+    if (stored_ratchet && stored_ratchet !== ratchet) {
+      await stored_ratchet
+        .serialize()
+        .then(archive_ratchet_state)
+        .catch(() => undefined);
+    }
+
+    await save_ratchet_state(ratchet);
+
+    let recovery: RecoveryLaneData | undefined;
 
     try {
-      recovery = await seal_recovery_lane(
+      recovery = await seal_lane_with_heal(
         array_to_base64(message_key),
         conversation_id,
-        sender_identity.identity_public,
+        sender_identity,
+        recipient_email,
         recovery_keys,
+        recovery_lane_transcript(encrypted, Date.now()),
       );
-    } catch {
+    } catch (err) {
+      if (err instanceof LaneKeyRecordRefusedError) throw err;
       throw new RecoveryLaneUnavailableError(recipient_email);
     } finally {
       zero_uint8_array(message_key);
     }
-
-    await save_ratchet_state(ratchet);
 
     const sync_key_send = await get_sync_encryption_key();
 
@@ -804,7 +919,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       header: encrypted.header,
       ciphertext: encrypted.ciphertext,
       nonce: encrypted.nonce,
-      recovery,
+      ...(recovery ? { recovery } : {}),
     };
 
     if (pq_ciphertext_base64 && pq_key_id_value !== undefined) {
@@ -816,8 +931,16 @@ async function encrypt_for_ratchet_recipient_unlocked(
       recipient_data.x3dh_v = x3dh_version_value;
     }
 
+    Object.assign(
+      recipient_data,
+      bound_recipient_fields(
+        x3dh_version_value,
+        ratchet.get_bootstrap()?.initiator_fingerprint,
+      ),
+    );
+
     if (
-      x3dh_version_value === X3DH_VERSION_ONE_TIME_BOUND &&
+      (x3dh_version_value ?? 0) >= X3DH_VERSION_ONE_TIME_BOUND &&
       one_time_prekey_id_value !== undefined
     ) {
       recipient_data.opk_id = one_time_prekey_id_value;
@@ -831,8 +954,10 @@ async function encrypt_for_ratchet_recipient_unlocked(
   } catch (err) {
     if (
       err instanceof RecoveryLaneUnavailableError ||
+      err instanceof LaneKeyRecordRefusedError ||
       err instanceof RecipientKeyUntrustedError ||
       err instanceof KeyPinUnavailableError ||
+      err instanceof RatchetLookupUnavailableError ||
       is_crypto_module_load_error(err)
     ) {
       throw err;
@@ -841,6 +966,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
     if (import.meta.env.DEV) {
       console.warn("ratchet encrypt failed; routing via PGP fallback", err);
     }
+
+    note_handshake_downgrade(
+      err,
+      (recipient_email ?? recipient_username).toLowerCase(),
+    );
 
     return null;
   }
@@ -860,7 +990,7 @@ async function session_post_quantum_status(
     recipient_username,
     recipient_email,
     bootstrap.recipient_identity_key,
-  ).catch(() => null);
+  ).catch(null_unless_unavailable);
 
   if (!resolved) return "unsigned";
 
@@ -872,7 +1002,7 @@ async function session_post_quantum_status(
       bootstrap,
       identity.pq_kem_public_key,
     ) ||
-    (session_uses_unsigned_pq_prekey(bootstrap) &&
+    (session_lacks_signed_pq_key(bootstrap) &&
       !!identity.pq_kem_public_key)
   ) {
     return "renewing";
@@ -890,7 +1020,7 @@ async function session_post_quantum_status(
     identity,
     recipient_username,
     recipient_email,
-    resolved.trust,
+    resolved,
   ))
     ? "signed"
     : "unsigned";
@@ -900,7 +1030,13 @@ export async function recipient_post_quantum_status(
   sender_email: string,
   recipient_email: string,
   recipient_username: string,
+  observed_identities?: Record<string, string>,
 ): Promise<PostQuantumRecipientStatus> {
+  const note_identity = (identity_key: string | undefined): void => {
+    if (observed_identities && identity_key) {
+      observed_identities[recipient_email.toLowerCase()] = identity_key;
+    }
+  };
   const conversation_id = await derive_conversation_id(
     sender_email,
     recipient_email,
@@ -917,6 +1053,8 @@ export async function recipient_post_quantum_status(
     );
 
     if (session_status !== "renewing") {
+      note_identity(bootstrap.recipient_identity_key);
+
       return session_status === "signed" ? "supported" : "unsupported";
     }
   }
@@ -929,6 +1067,8 @@ export async function recipient_post_quantum_status(
 
   if (!resolved || !bundle) return "unsupported";
 
+  note_identity(bundle.kem_identity_key);
+
   const verification = await settle_own_bundle(
     (recipient_email ?? recipient_username).toLowerCase(),
     bundle,
@@ -936,9 +1076,10 @@ export async function recipient_post_quantum_status(
       bundle,
       recipient_username,
       recipient_email,
-      resolved.trust,
+      resolved,
     ),
     get_vault_from_memory(),
+    false,
   );
 
   if (is_bundle_untrusted(verification)) {
@@ -949,17 +1090,33 @@ export async function recipient_post_quantum_status(
     return "untrusted";
   }
 
-  if (bundle_supports_pq(bundle)) {
-    return !is_bundle_verification_rejected(verification) &&
-      bundle_has_signed_pq_identity(
-        bundle,
-        signature_covers_pq_identity(verification),
-      )
-      ? "supported"
-      : "unsupported";
+  const covers_pq = signature_covers_pq_identity(verification);
+
+  if (
+    !is_bundle_verification_rejected(verification) &&
+    bundle_has_signed_pq_identity(bundle, covers_pq)
+  ) {
+    return "supported";
   }
 
-  return bundle_is_downgraded(bundle) ? "downgraded" : "unsupported";
+  const vouched =
+    verification.verdict === "verified" || verification.verdict === "legacy";
+
+  if (!vouched) return "unsupported";
+
+  const peer = (recipient_email ?? recipient_username).toLowerCase();
+  const signs_pq = bundle_has_signed_pq_identity(bundle, covers_pq);
+
+  if (bundle_is_downgraded(bundle)) return "downgraded";
+  if (signs_pq) return "unsupported";
+
+  const floor = await read_peer_downgrade_floor(peer);
+
+  if (floor === "unreadable") throw await pin_read_failure(peer);
+
+  const dropped_pq = !bundle.pq_kem_public_key && floor.pq_seen;
+
+  return floor.pq_signed_seen || dropped_pq ? "downgraded" : "unsupported";
 }
 
 export async function recipient_supports_post_quantum(

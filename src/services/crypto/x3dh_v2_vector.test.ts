@@ -29,6 +29,7 @@ vi.mock("./pq_prekey_store", async () => {
   const keypair = ml_kem768.keygen(seed);
 
   return {
+    refuse_used_pq_prekey: vi.fn(async () => false),
     save_pq_secret: vi.fn(async () => undefined),
     load_pq_secret: vi.fn(async () => new Uint8Array(keypair.secretKey)),
     delete_pq_secret: vi.fn(async () => undefined),
@@ -178,6 +179,20 @@ describe("x3dh cross client vectors", () => {
     expect(await receive(X3DH_VERSION_TRANSCRIPT_BOUND, false, false)).toBe(
       EXPECTED_CLASSICAL_V2,
     );
+  });
+
+  it("refuses a transcript bound start when its own identity key has no public half", async () => {
+    await expect(
+      perform_x3dh_receiver(
+        { ...RECEIVER_IDENTITY_JWK, x: "AAAA" },
+        RECEIVER_SIGNED_PREKEY_JWK,
+        sender_identity_raw,
+        sender_ephemeral_raw,
+        null,
+        null,
+        X3DH_VERSION_TRANSCRIPT_BOUND,
+      ),
+    ).rejects.toThrow(/Missing public keys for the transcript bound/);
   });
 
   it("derives the legacy post-quantum secret", async () => {

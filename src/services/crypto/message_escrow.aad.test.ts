@@ -29,10 +29,28 @@ const cached_bindings = new Map<string, unknown>();
 const cached_unconfirmed = new Map<string, boolean>();
 const foreign_keys = new Set<string>();
 
+const vault_state: {
+  data_kek_random: boolean;
+  server_known_kek_ids: string[] | undefined;
+} = { data_kek_random: true, server_known_kek_ids: undefined };
+
 vi.mock("./memory_key_store", () => ({
   get_derived_encryption_key: () => new Uint8Array(MASTER),
   get_vault_from_memory: () => ({
     data_kek: Buffer.from(MASTER).toString("base64"),
+    data_kek_random: vault_state.data_kek_random,
+    server_known_kek_ids: vault_state.server_known_kek_ids,
+  }),
+}));
+
+const escrow_switch = vi.hoisted(() => ({
+  bound_only: true,
+  server_durable: false,
+}));
+
+vi.mock("@/services/api/account_key", () => ({
+  get_account_key_capabilities: async () => ({
+    bound_escrow_writes: escrow_switch.bound_only,
   }),
 }));
 
@@ -61,7 +79,9 @@ vi.mock("@/services/api/client", () => ({
     post: async (_url: string, body: Record<string, string>) => {
       posted.push(body);
 
-      return { data: {} };
+      return {
+        data: escrow_switch.server_durable ? { durable: body.durable } : {},
+      };
     },
     get: async (url: string) => {
       if (url.endsWith("/plaintexts")) {
@@ -86,8 +106,10 @@ import {
   upload_to_escrow,
 } from "./message_escrow";
 import { array_to_base64, base64_to_array } from "./base64";
+import { server_known_kek_id } from "./server_known_keys";
 import {
   clear_ratchet_verification_status,
+  is_downgraded_plaintext,
   is_unconfirmed_sender_plaintext,
 } from "./ratchet_verification_status";
 
@@ -162,6 +184,73 @@ describe("escrow entries are bound to their message", () => {
     foreign_keys.clear();
     clear_escrow_miss_cache();
     clear_ratchet_verification_status();
+    vault_state.data_kek_random = true;
+    vault_state.server_known_kek_ids = undefined;
+    escrow_switch.bound_only = true;
+  });
+
+  it("never verifies a bound entry under a storage key the server can derive", async () => {
+    escrow_switch.bound_only = false;
+
+    try {
+      await upload_to_escrow(KEY, "real body", ALICE);
+    } finally {
+      escrow_switch.bound_only = true;
+    }
+    serve_posted();
+    vault_state.server_known_kek_ids = [server_known_kek_id(MASTER)];
+
+    expect(await fetch_verified_from_escrow(KEY, ALICE)).toBeNull();
+    expect(await fetch_from_escrow(KEY, ALICE)).toEqual({
+      plaintext: "real body",
+      verified: false,
+      unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
+    });
+    expect(cached_flags.get(KEY)).toBe(true);
+  });
+
+  it("never verifies a bound entry under a password-derived storage key", async () => {
+    escrow_switch.bound_only = false;
+
+    try {
+      await upload_to_escrow(KEY, "real body", ALICE);
+    } finally {
+      escrow_switch.bound_only = true;
+    }
+    serve_posted();
+    vault_state.data_kek_random = false;
+
+    expect(await fetch_verified_from_escrow(KEY, ALICE)).toBeNull();
+    expect((await fetch_from_escrow(KEY, ALICE))?.verified).toBe(false);
+  });
+
+  it("writes no bound entry while the storage key is server-derivable", async () => {
+    vault_state.server_known_kek_ids = [server_known_kek_id(MASTER)];
+    await upload_to_escrow(KEY, "real body", ALICE);
+
+    expect(posted).toEqual([]);
+
+    escrow_switch.bound_only = false;
+
+    try {
+      await upload_to_escrow(KEY, "real body", ALICE);
+    } finally {
+      escrow_switch.bound_only = true;
+    }
+
+    expect(posted.map((entry) => entry.message_id)).toEqual([KEY]);
+  });
+
+  it("caches nothing from a full sync while the storage key is server-derivable", async () => {
+    await upload_to_escrow("mail-a:BA==:1", "body of a", ALICE);
+    serve_posted();
+    vault_state.server_known_kek_ids = [server_known_kek_id(MASTER)];
+
+    await sync_escrow_to_cache();
+
+    expect(cached.has("mail-a:BA==:1")).toBe(false);
   });
 
   it("carries an unconfirmed sender key to the other devices", async () => {
@@ -172,9 +261,42 @@ describe("escrow entries are bound to their message", () => {
       plaintext: "first contact body",
       verified: true,
       unconfirmed_sender: true,
+      downgraded: false,
+      account_unbound: true,
     });
     expect(cached_unconfirmed.get(KEY)).toBe(true);
     expect(is_unconfirmed_sender_plaintext("first contact body")).toBe(true);
+  });
+
+  it("carries a downgraded mark to the other devices", async () => {
+    await upload_to_escrow(KEY, "older start body", ALICE, false, true);
+    serve_posted();
+
+    expect(await fetch_from_escrow(KEY, ALICE)).toEqual({
+      plaintext: "older start body",
+      verified: true,
+      unconfirmed_sender: true,
+      downgraded: true,
+      account_unbound: true,
+    });
+    expect(cached_unconfirmed.get(KEY)).toBe(true);
+    expect(is_downgraded_plaintext("older start body")).toBe(true);
+    expect(is_unconfirmed_sender_plaintext("older start body")).toBe(true);
+  });
+
+  it("keeps the downgraded mark during a full sync", async () => {
+    await upload_to_escrow(
+      "mail-m:BA==:1",
+      "older synced body",
+      ALICE,
+      false,
+      true,
+    );
+    serve_posted();
+
+    await sync_escrow_to_cache();
+
+    expect(cached_unconfirmed.get("mail-m:BA==:1")).toBe(true);
   });
 
   it("keeps the unconfirmed mark when upgrading from the escrow", async () => {
@@ -202,8 +324,143 @@ describe("escrow entries are bound to their message", () => {
       plaintext: "known body",
       verified: true,
       unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
     });
     expect(is_unconfirmed_sender_plaintext("known body")).toBe(false);
+  });
+
+  it("carries the account binding state and send time to the other devices", async () => {
+    await upload_to_escrow(KEY, "older body", ALICE, false, false, {
+      account_unbound: true,
+      sent_at: 1234.7,
+    });
+    serve_posted();
+
+    expect(await fetch_from_escrow(KEY, ALICE)).toEqual({
+      plaintext: "older body",
+      verified: true,
+      unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
+      sent_at: 1234,
+    });
+  });
+
+  it("carries the server send time seen at the first opening to the other devices", async () => {
+    await upload_to_escrow(KEY, "older body", ALICE, false, false, {
+      account_unbound: true,
+      sent_at: 6000,
+      server_sent_at: 2000,
+    });
+    serve_posted();
+
+    expect(await fetch_from_escrow(KEY, ALICE)).toEqual({
+      plaintext: "older body",
+      verified: true,
+      unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
+      sent_at: 6000,
+      server_sent_at: 2000,
+    });
+  });
+
+  it("keeps an account bound opening clean on the other devices", async () => {
+    await upload_to_escrow(KEY, "bound body", ALICE, false, false, {
+      account_bound: true,
+      sent_at: 1234,
+    });
+    serve_posted();
+
+    expect(await fetch_from_escrow(KEY, ALICE)).toEqual({
+      plaintext: "bound body",
+      verified: true,
+      unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: false,
+      sent_at: 1234,
+    });
+  });
+
+  it("seals the account bound mark inside the authenticated header", async () => {
+    await upload_to_escrow(KEY, "bound body", ALICE, false, false, {
+      account_bound: true,
+    });
+
+    const [bound] = posted;
+
+    expect(JSON.stringify(bound)).not.toContain('"b"');
+    expect(
+      new TextDecoder().decode(
+        await crypto.subtle.decrypt(
+          {
+            name: "AES-GCM",
+            iv: base64_to_array(bound.plaintext_nonce),
+            additionalData: escrow_aad_v3(KEY),
+          },
+          await escrow_key(),
+          base64_to_array(bound.encrypted_plaintext),
+        ),
+      ),
+    ).toBe(
+      `${JSON.stringify({ s: "alice@astermail.org", c: "conv-a", b: 1 })}
+bound body`,
+    );
+  });
+
+  it("lets the unbound mark win over the account bound mark", async () => {
+    const sealed = await seal(
+      KEY,
+      `${JSON.stringify({ s: "alice@astermail.org", c: "conv-a", a: 1, b: 1 })}
+both body`,
+      escrow_aad_v3(KEY),
+    );
+
+    served.set(bound_escrow_key(KEY), {
+      ...sealed,
+      message_id: bound_escrow_key(KEY),
+    });
+
+    expect((await fetch_from_escrow(KEY, ALICE))?.account_unbound).toBe(true);
+  });
+
+  it("ignores an account bound mark that is not exactly one", async () => {
+    const sealed = await seal(
+      KEY,
+      `${JSON.stringify({ s: "alice@astermail.org", c: "conv-a", b: true })}
+odd body`,
+      escrow_aad_v3(KEY),
+    );
+
+    served.set(bound_escrow_key(KEY), {
+      ...sealed,
+      message_id: bound_escrow_key(KEY),
+    });
+
+    expect((await fetch_from_escrow(KEY, ALICE))?.account_unbound).toBe(true);
+  });
+
+  it("ignores an unreadable send time in a bound entry", async () => {
+    const sealed = await seal(
+      KEY,
+      `${JSON.stringify({ s: "alice@astermail.org", c: "conv-a", a: 1, t: "soon" })}
+odd body`,
+      escrow_aad_v3(KEY),
+    );
+
+    served.set(bound_escrow_key(KEY), {
+      ...sealed,
+      message_id: bound_escrow_key(KEY),
+    });
+
+    expect(await fetch_from_escrow(KEY, ALICE)).toEqual({
+      plaintext: "odd body",
+      verified: true,
+      unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
+    });
   });
 
   it("keeps a bound entry without a flag confirmed", async () => {
@@ -222,6 +479,8 @@ describe("escrow entries are bound to their message", () => {
       plaintext: "legacy body",
       verified: true,
       unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
     });
     expect(is_unconfirmed_sender_plaintext("legacy body")).toBe(false);
   });
@@ -236,13 +495,41 @@ describe("escrow entries are bound to their message", () => {
     expect(cached.has(KEY)).toBe(false);
   });
 
-  it("writes a sender-bound entry and a v2 entry for the mobile apps", async () => {
-    await upload_to_escrow(KEY, "real body", ALICE);
+  it("keeps writing the unbound entry until the server retires it", async () => {
+    escrow_switch.bound_only = false;
+
+    try {
+      await upload_to_escrow(KEY, "real body", ALICE);
+    } finally {
+      escrow_switch.bound_only = true;
+    }
 
     expect(posted.map((entry) => entry.message_id)).toEqual([
       bound_escrow_key(KEY),
       KEY,
     ]);
+  });
+
+  it("writes only a sender-bound entry", async () => {
+    await upload_to_escrow(KEY, "real body", ALICE);
+
+    expect(posted.map((entry) => entry.message_id)).toEqual([
+      bound_escrow_key(KEY),
+    ]);
+  });
+
+  it("reads an entry another device wrote without a sender only as unverified", async () => {
+    served.set(KEY, await seal(KEY, "mobile body", escrow_aad_v2(KEY)));
+    served.set("mail-old:BA==:1", await seal("mail-old:BA==:1", "old body"));
+
+    expect((await fetch_from_escrow(KEY, ALICE))?.verified).toBe(false);
+    expect(cached_flags.get(KEY)).toBe(true);
+    expect((await fetch_from_escrow("mail-old:BA==:1", ALICE))?.verified).toBe(
+      false,
+    );
+    expect(cached_flags.get("mail-old:BA==:1")).toBe(true);
+    expect(await fetch_verified_from_escrow(KEY, ALICE)).toBeNull();
+    expect(posted).toHaveLength(0);
   });
 
   it("verifies a bound entry for the sender it was written for", async () => {
@@ -253,6 +540,8 @@ describe("escrow entries are bound to their message", () => {
       plaintext: "real body",
       verified: true,
       unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
     });
     expect(cached_bindings.get(KEY)).toEqual(ALICE);
     expect(cached_flags.get(KEY)).toBe(false);
@@ -296,6 +585,8 @@ describe("escrow entries are bound to their message", () => {
       plaintext: "mobile body",
       verified: false,
       unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
     });
     expect(cached_flags.get(KEY)).toBe(true);
     expect(cached_bindings.get(KEY)).toEqual(MALLORY);
@@ -308,7 +599,7 @@ describe("escrow entries are bound to their message", () => {
     expect(cached.has(KEY)).toBe(false);
   });
 
-  it("does not verify a v2 entry relabeled as a bound entry", async () => {
+  it("refuses a v2 entry relabeled as a bound entry", async () => {
     const v2 = await seal(KEY, "mobile body", escrow_aad_v2(KEY));
 
     served.set(bound_escrow_key(KEY), {
@@ -317,11 +608,8 @@ describe("escrow entries are bound to their message", () => {
     });
     served.set(KEY, v2);
 
-    expect(await fetch_from_escrow(KEY, ALICE)).toEqual({
-      plaintext: "mobile body",
-      verified: false,
-      unconfirmed_sender: false,
-    });
+    expect(await fetch_verified_from_escrow(KEY, ALICE)).toBeNull();
+    expect(await fetch_from_escrow(KEY, ALICE)).toBeNull();
   });
 
   it("does not verify a bound entry moved to another message", async () => {
@@ -382,16 +670,12 @@ describe("escrow entries are bound to their message", () => {
         key,
         base64_to_array(entry.encrypted_plaintext),
       );
-    const [v3, v2] = posted;
+    const [v3] = posted;
 
-    expect(new TextDecoder().decode(await open(v2, escrow_aad_v2(KEY)))).toBe(
-      "secret body",
-    );
     expect(new TextDecoder().decode(await open(v3, escrow_aad_v3(KEY)))).toBe(
       bound_body("alice@astermail.org", "conv-a", "secret body"),
     );
-    await expect(open(v2)).rejects.toThrow();
-    await expect(open(v2, escrow_aad_v2("mail-2:BA==:3"))).rejects.toThrow();
+    await expect(open(v3)).rejects.toThrow();
     await expect(open(v3, escrow_aad_v2(KEY))).rejects.toThrow();
     await expect(open(v3, escrow_aad_v3("mail-2:BA==:3"))).rejects.toThrow();
   });
@@ -403,6 +687,8 @@ describe("escrow entries are bound to their message", () => {
       plaintext: "old body",
       verified: false,
       unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
     });
   });
 
@@ -434,6 +720,8 @@ describe("escrow entries are bound to their message", () => {
       plaintext: "Hello from the escrow vector. Ünïcödé ✓",
       verified: false,
       unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
     });
   });
 
@@ -468,5 +756,44 @@ describe("escrow entries are bound to their message", () => {
 
     expect(cached.get("mail-a:BA==:1")).toBe("body of a");
     expect(cached.has("mail-b:BA==:1")).toBe(false);
+  });
+});
+
+describe("escrow reports whether the server keeps the copy", () => {
+  beforeEach(() => {
+    posted.length = 0;
+    clear_escrow_miss_cache();
+  });
+
+  it("asks for a durable copy and reports false when the server ignores it", async () => {
+    escrow_switch.server_durable = false;
+
+    expect(await upload_to_escrow(KEY, "real body", ALICE)).toBe(false);
+    expect(
+      posted.every(
+        (entry) => (entry as unknown as { durable: boolean }).durable,
+      ),
+    ).toBe(true);
+  });
+
+  it("reports true once the server confirms a durable copy", async () => {
+    escrow_switch.server_durable = true;
+
+    try {
+      expect(await upload_to_escrow(KEY, "real body", ALICE)).toBe(true);
+    } finally {
+      escrow_switch.server_durable = false;
+    }
+  });
+
+  it("reports false when nothing was written", async () => {
+    escrow_switch.server_durable = true;
+
+    try {
+      expect(await upload_to_escrow(KEY, "", ALICE)).toBe(false);
+      expect(posted).toHaveLength(0);
+    } finally {
+      escrow_switch.server_durable = false;
+    }
   });
 });

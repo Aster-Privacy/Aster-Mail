@@ -18,13 +18,18 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { Suspense } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, HashRouter } from "react-router-dom";
 
 import { evict_stale_favicons } from "@/lib/favicon_cache_db";
 import UnsupportedBrowserPage from "@/pages/unsupported_browser";
 import { Provider } from "@/provider";
+import { AccountChooser } from "@/components/auth/account_chooser";
+import {
+  is_account_choice_required,
+  subscribe_tab_account,
+} from "@/lib/tab_account";
 import { FullPageLoader } from "@/components/common/full_page_loader";
 import { ErrorBoundary } from "@/components/ui/error_boundary";
 import {
@@ -45,7 +50,13 @@ import {
 } from "@/lib/chunk_recovery";
 import { show_self_xss_warning } from "@/lib/security/console_warning";
 import { start_input_modality_tracking } from "@/lib/input_modality";
-import { install_global_error_reporting } from "@/services/error_reporter";
+import { start_press_feedback } from "@/lib/press_feedback";
+import { install_handoff_renewal_responder } from "@/contexts/auth/sibling_session_handoff";
+import {
+  install_global_error_reporting,
+  report_client_error,
+} from "@/services/error_reporter";
+import { install_dom_mutation_tolerance } from "@/lib/dom_mutation_tolerance";
 import { connection_store } from "@/services/routing/connection_store";
 import { apply_desktop_content_protection } from "@/native/desktop_content_protection";
 import { start_desktop_interface_zoom } from "@/native/desktop_interface_zoom";
@@ -59,6 +70,7 @@ import {
   use_mobile_experience,
 } from "@/hooks/use_mobile_experience";
 import { preload_initial_language } from "@/lib/i18n/context";
+import { start_multi_click_selection_guard } from "@/lib/multi_click_selection";
 import { preload_openpgp } from "@/services/crypto/openpgp_loader";
 import {
   app_pathname,
@@ -68,13 +80,16 @@ import "@/styles/fonts.css";
 import "@/styles/globals.css";
 import "@/styles/mobile.css";
 
+import { kept_across_updates } from "@/lib/app_update_caches";
 import { ignore_error } from "@/lib/ignore_error";
 import { safe_local_get } from "@/lib/safe_storage";
 import { predict_startup_route } from "@/lib/startup_route";
 import { watch_device_erase } from "@/lib/device_erase_latch";
 import { capture_support_return } from "@/lib/support_return";
 import { capture_link_commitment } from "@/lib/device_link_commitment";
+import { capture_handoff_grant } from "@/lib/session_handoff/session_handoff_capture";
 import { lazy_with_retry } from "@/utils/lazy_with_retry";
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
 const DesktopApp = lazy_with_retry(() => import("@/App"));
 const MobileApp = lazy_with_retry(() => import("@/mobile_app"));
@@ -94,9 +109,7 @@ function warm_signed_in_chunks(): void {
     ? () => import("@/pages/mobile/mobile_inbox")
     : () => import("@/pages/index");
 
-  load().catch((caught) =>
-    ignore_error("main:warm_signed_in_chunks", caught),
-  );
+  load().catch((caught) => ignore_error("main:warm_signed_in_chunks", caught));
   preload_openpgp();
 }
 
@@ -130,7 +143,18 @@ preload_initial_language();
 warm_startup_route_chunk();
 
 start_input_modality_tracking();
+start_press_feedback();
+start_multi_click_selection_guard();
+install_handoff_renewal_responder();
 install_global_error_reporting();
+install_dom_mutation_tolerance((kind) =>
+  report_client_error({
+    feature: "dom_tolerance",
+    error_code: kind,
+    severity: "warn",
+  }),
+);
+capture_handoff_grant();
 capture_support_return();
 capture_link_commitment(true);
 
@@ -180,8 +204,7 @@ watch_device_erase((signal) => {
 
 connection_store.initialize().catch((caught) => ignore_error("main", caught));
 
-const is_tauri_runtime =
-  typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+const is_tauri_runtime = has_tauri_runtime();
 
 if (is_tauri_runtime) {
   void import("@tauri-apps/api/core")
@@ -213,21 +236,21 @@ if (is_tauri_runtime && "serviceWorker" in navigator) {
   (async () => {
     try {
       const regs = await navigator.serviceWorker.getRegistrations();
-      let did_clear = false;
+      const had_worker = regs.length > 0;
 
-      if (regs.length > 0) {
+      if (had_worker) {
         await Promise.all(regs.map((r) => r.unregister()));
-        did_clear = true;
       }
       if (typeof caches !== "undefined") {
         const keys = await caches.keys();
 
-        if (keys.length > 0) {
-          await Promise.all(keys.map((k) => caches.delete(k)));
-          did_clear = true;
-        }
+        await Promise.all(
+          keys
+            .filter((k) => !kept_across_updates(k))
+            .map((k) => caches.delete(k)),
+        );
       }
-      if (did_clear && !sessionStorage.getItem("aster:sw-flushed")) {
+      if (had_worker && !sessionStorage.getItem("aster:sw-flushed")) {
         sessionStorage.setItem("aster:sw-flushed", "1");
         window.location.reload();
       }
@@ -414,8 +437,14 @@ const router_basename = resolve_account_basename();
 
 function RootShell(): JSX.Element {
   const use_mobile = use_mobile_experience();
+  const choice_required = useSyncExternalStore(
+    subscribe_tab_account,
+    is_account_choice_required,
+  );
 
   if (!browser_supported) return <UnsupportedBrowserPage />;
+
+  if (choice_required) return <AccountChooser />;
 
   if (use_mobile) {
     return (

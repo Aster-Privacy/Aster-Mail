@@ -367,7 +367,7 @@ export function SnoozeSimilarModal({
             />
             <motion.div
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+              className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
               exit={{ opacity: 0, scale: 0.96, y: 0 }}
               initial={
                 reduce_motion ? false : { opacity: 0, scale: 0.96, y: 0 }
@@ -378,15 +378,12 @@ export function SnoozeSimilarModal({
               }}
             >
               <div className="flex items-center justify-between px-6 py-5">
-                <div className="flex items-center gap-3">
-                  <ClockIcon className="w-5 h-5 text-txt-secondary" />
-                  <h2 className="text-[16px] font-semibold text-txt-primary">
-                    {t("mail.snooze_similar_emails")}
-                  </h2>
-                </div>
+                <h2 className="text-[16px] font-semibold text-txt-primary">
+                  {t("mail.snooze_similar_emails")}
+                </h2>
                 <button
                   aria-label={t("common.close")}
-                  className="p-1.5 rounded-[14px] transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
+                  className="p-1.5 rounded-xl transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
                   onClick={on_close}
                 >
                   <XMarkIcon className="w-4 h-4" />

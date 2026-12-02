@@ -27,6 +27,7 @@ import type {
 } from "@/components/email/hooks/popup_viewer_types";
 
 import type { MutableRefObject } from "react";
+import { quotable_source } from "@/lib/html_text";
 import { useCallback, useEffect, useRef } from "react";
 
 import { is_system_email, is_astermail_sender } from "@/lib/utils";
@@ -41,7 +42,6 @@ import {
 } from "@/services/crypto/mail_metadata";
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { show_action_toast } from "@/components/toast/action_toast";
-import { is_any_lockdown_active } from "@/services/lockdown_store";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
   MAIL_EVENTS,
@@ -55,18 +55,16 @@ import {
 } from "@/utils/print_email_loader";
 import { build_thread_print_data } from "@/utils/thread_print_data";
 import { preload_when_idle } from "@/utils/lazy_with_retry";
-import {
-  execute_unsubscribe,
-  get_manual_unsubscribe_url,
-} from "@/utils/unsubscribe_detector";
+import { execute_unsubscribe } from "@/utils/unsubscribe_detector";
+import { show_unsubscribe_toast } from "@/utils/unsubscribe_toast";
 import { persist_unsubscribe } from "@/hooks/use_unsubscribed_senders";
 import { adjust_stats_unread } from "@/hooks/use_mail_stats";
 import { conversation_has_unread_sibling } from "@/hooks/unread_read_delta";
-import { report_spam_sender, remove_spam_sender } from "@/services/api/mail";
+import { remove_spam_sender } from "@/services/api/mail";
 import {
-  report_not_phishing_message,
-  report_phishing_message,
-} from "@/lib/phishing_blocklist";
+  mark_message_not_spam,
+  report_phishing_with_undo,
+} from "@/components/email/viewer_shared/report_phishing";
 import {
   is_mail_item_in_trash,
   is_thread_message_in_trash,
@@ -82,7 +80,6 @@ import {
 } from "@/components/email/delivery_reply_address";
 import mail_logo_url from "@/assets/mail_logo.webp";
 import { ignore_error } from "@/lib/ignore_error";
-import { request_external_link } from "@/utils/external_link_request";
 import {
   app_locale,
   format_print_timestamp,
@@ -93,6 +90,7 @@ import {
   begin_read_change,
   is_read_ticket_current,
 } from "@/services/read_intent";
+import { report_spam_with_retract } from "@/components/email/viewer_shared/report_phishing";
 
 export interface PopupActionsDeps {
   email_id: string | null;
@@ -327,18 +325,6 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
           ),
         );
       }
-      if (deps.email && deps.mail_item) {
-        report_not_phishing_message({
-          ...deps.email,
-          item_type: deps.mail_item.item_type,
-          is_external: !!deps.mail_item.is_external,
-        }).catch((caught) =>
-          ignore_error(
-            "components/email/hooks/popup_viewer_actions:report_not_phishing",
-            caught,
-          ),
-        );
-      }
       emit_mail_items_removed({ ids: [deps.email_id] });
       reindex_ids([deps.email_id]);
       emit_mail_item_updated({ id: deps.email_id, is_spam: false });
@@ -381,14 +367,7 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
     if (result.success) {
       const sender = deps.email?.sender_email;
 
-      if (sender) {
-        report_spam_sender(sender).catch((caught) =>
-          ignore_error(
-            "components/email/hooks/popup_viewer_actions:use_popup_viewer_actions",
-            caught,
-          ),
-        );
-      }
+      const retract_report = sender ? report_spam_with_retract(sender) : null;
       emit_mail_items_removed({ ids: [deps.email_id] });
       emit_mail_item_updated({ id: deps.email_id, is_spam: true });
       show_action_toast({
@@ -413,14 +392,7 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
             is_spam: false,
             is_trashed: prev_is_trashed,
           });
-          if (sender) {
-            remove_spam_sender(sender).catch((caught) =>
-              ignore_error(
-                "components/email/hooks/popup_viewer_actions:use_popup_viewer_actions",
-                caught,
-              ),
-            );
-          }
+          void retract_report?.();
           window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
         },
       });
@@ -751,57 +723,30 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
           build_unsubscribe_delivery(deps.mail_item, deps.email),
         );
 
-        if (result === "api") {
-          show_action_toast({
-            message: deps.t("mail.successfully_unsubscribed"),
-            action_type: "not_spam",
-            email_ids: [],
-          });
-          if (deps.email) {
-            persist_unsubscribe(
-              deps.email.sender_email,
-              deps.email.sender || "",
-              {
-                unsubscribe_link: unsubscribe_info.unsubscribe_link,
-                list_unsubscribe_header:
-                  unsubscribe_info.list_unsubscribe_header,
-              },
-              "manual",
-            );
-          }
-        } else {
-          const url = get_manual_unsubscribe_url(unsubscribe_info);
-          const lockdown = is_any_lockdown_active();
+        const record = () => {
+          if (!deps.email) return;
+          persist_unsubscribe(
+            deps.email.sender_email,
+            deps.email.sender || "",
+            {
+              unsubscribe_link: unsubscribe_info.unsubscribe_link,
+              list_unsubscribe_header: unsubscribe_info.list_unsubscribe_header,
+            },
+          );
+        };
 
-          show_action_toast({
-            message: deps.t("mail.unsubscribe_manual_required"),
-            action_type: "not_spam",
-            email_ids: [],
-            duration_ms: 15000,
-            ...(!lockdown &&
-              url && {
-                action_label: deps.t("mail.open_unsubscribe_page"),
-                on_undo: async () => {
-                  if (!(await request_external_link(url))) return;
-                  if (!deps.email) return;
-                  persist_unsubscribe(
-                    deps.email.sender_email,
-                    deps.email.sender || "",
-                    {
-                      unsubscribe_link: unsubscribe_info.unsubscribe_link,
-                      list_unsubscribe_header:
-                        unsubscribe_info.list_unsubscribe_header,
-                    },
-                  );
-                },
-              }),
-          });
-        }
+        show_unsubscribe_toast({
+          outcome: result,
+          info: unsubscribe_info as never,
+          t: deps.t,
+          on_page_opened: record,
+        });
+        if (result === "api") record();
       } catch {
-        show_action_toast({
-          message: deps.t("mail.unsubscribe_failed"),
-          action_type: "not_spam",
-          email_ids: [],
+        show_unsubscribe_toast({
+          outcome: "error",
+          info: unsubscribe_info as never,
+          t: deps.t,
         });
       }
     },
@@ -854,7 +799,7 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
             }
           : {}),
         original_subject: msg.subject,
-        original_body: msg.body,
+        original_body: quotable_source(msg),
         original_timestamp: new Date(msg.timestamp).toLocaleString(
           app_locale(),
           { timeZone: get_display_time_zone() },
@@ -918,7 +863,7 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
         sender_email: msg.sender_email,
         sender_avatar: "",
         email_subject: msg.subject,
-        email_body: msg.body,
+        email_body: quotable_source(msg),
         email_timestamp: new Date(msg.timestamp).toLocaleString(app_locale(), {
           timeZone: get_display_time_zone(),
         }),
@@ -1051,35 +996,10 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
 
   const handle_per_message_report_phishing = useCallback(
     async (msg: DecryptedThreadMessage) => {
-      const result = await update_item_metadata(
-        msg.id,
-        {
-          encrypted_metadata: msg.encrypted_metadata,
-          metadata_nonce: msg.metadata_nonce,
-        },
-        { is_spam: true, is_trashed: false },
-      );
+      const outcome = await report_phishing_with_undo(msg, deps.t);
 
-      if (result.success) {
-        emit_mail_items_removed({ ids: [msg.id] });
-        if (msg.sender_email) {
-          report_spam_sender(msg.sender_email).catch((caught) =>
-            ignore_error(
-              "components/email/hooks/popup_viewer_actions:use_popup_viewer_actions",
-              caught,
-            ),
-          );
-        }
-        report_phishing_message(msg).catch((caught) =>
-          ignore_error(
-            "components/email/hooks/popup_viewer_actions:report_phishing",
-            caught,
-          ),
-        );
-        show_toast(deps.t("common.reported_as_phishing"), "success");
-        if (msg.id === deps.email_id) close_or_advance(deps.email_id);
-      } else {
-        show_toast(deps.t("common.failed_to_mark_as_spam"), "error");
+      if (outcome === "moved" && msg.id === deps.email_id) {
+        close_or_advance(deps.email_id);
       }
     },
     [close_or_advance, deps.email_id, deps.t],
@@ -1087,36 +1007,9 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
 
   const handle_per_message_not_spam = useCallback(
     async (msg: DecryptedThreadMessage) => {
-      const result = await update_item_metadata(
-        msg.id,
-        {
-          encrypted_metadata: msg.encrypted_metadata,
-          metadata_nonce: msg.metadata_nonce,
-        },
-        { is_spam: false },
-      );
+      const moved = await mark_message_not_spam(msg, deps.t);
 
-      if (result.success) {
-        reindex_ids([msg.id]);
-        if (msg.sender_email) {
-          remove_spam_sender(msg.sender_email).catch((caught) =>
-            ignore_error(
-              "components/email/hooks/popup_viewer_actions:use_popup_viewer_actions",
-              caught,
-            ),
-          );
-        }
-        report_not_phishing_message(msg).catch((caught) =>
-          ignore_error(
-            "components/email/hooks/popup_viewer_actions:report_not_phishing",
-            caught,
-          ),
-        );
-        show_toast(deps.t("common.marked_as_not_spam"), "success");
-        if (msg.id === deps.email_id) close_or_advance(deps.email_id);
-      } else {
-        show_toast(deps.t("common.failed_to_update"), "error");
-      }
+      if (moved && msg.id === deps.email_id) close_or_advance(deps.email_id);
     },
     [close_or_advance, deps.email_id, deps.t],
   );

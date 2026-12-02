@@ -27,8 +27,6 @@ import {
   ChevronDownIcon,
   ArchiveBoxArrowDownIcon,
   TrashIcon,
-  EnvelopeOpenIcon,
-  EnvelopeIcon,
   ArrowUturnLeftIcon,
   InboxIcon,
   ClockIcon,
@@ -40,9 +38,13 @@ import {
   AdjustmentsHorizontalIcon,
   ArrowPathIcon,
 } from "@heroicons/react/24/outline";
-import { Button, Checkbox, Tooltip } from "@aster/ui";
+import { Button, Tooltip } from "@aster/ui";
 import { Capacitor } from "@capacitor/core";
 
+import {
+  MarkReadIcon,
+  MarkUnreadIcon,
+} from "@/components/email/read_state_icons";
 import { ReportSpamIcon } from "@/components/email/spam_action_icons";
 import {
   DropdownMenu,
@@ -68,16 +70,12 @@ import {
   ToolbarModals,
   use_batch_actions,
 } from "@/components/inbox/header/header_toolbar";
-import { cn } from "@/lib/utils";
-import {
-  is_compact_density,
-  list_select_menu_offset_class,
-  list_select_slot_class,
-} from "@/lib/list_density";
+import { is_compact_density } from "@/lib/list_density";
 import { use_preferences } from "@/contexts/preferences_context";
 import { FilterDropdown } from "@/components/inbox/header/header_filters";
 import { HeaderPagination } from "@/components/inbox/header/header_pagination";
 import { resolve_select_all_banner } from "@/components/inbox/header/select_all_banner";
+import { SelectAllControl } from "@/components/inbox/header/select_all_control";
 import { DEFAULT_PAGE_SIZE } from "@/hooks/email_list_helpers";
 import { ignore_error } from "@/lib/ignore_error";
 import { app_locale } from "@/utils/date_format";
@@ -126,6 +124,7 @@ interface InboxHeaderProps {
   total_pages?: number;
   page_row_count?: number;
   on_page_change?: (page: number) => void;
+  on_jump_to_page?: (page: number) => void;
   is_trash_view?: boolean;
   on_empty_trash?: () => void;
   trash_count?: number;
@@ -173,6 +172,8 @@ interface InboxHeaderProps {
   on_clear_selection?: () => void;
   page_selected_count?: number;
   excluded_count?: number;
+  list_empty?: boolean;
+  select_all_disabled?: boolean;
 }
 
 export function InboxHeader({
@@ -198,6 +199,7 @@ export function InboxHeader({
   total_pages,
   page_row_count,
   on_page_change,
+  on_jump_to_page,
   is_trash_view = false,
   on_empty_trash,
   trash_count = 0,
@@ -244,6 +246,8 @@ export function InboxHeader({
   page_selected_count = 0,
   excluded_count = 0,
   total_messages = 0,
+  list_empty = false,
+  select_all_disabled,
 }: InboxHeaderProps) {
   const { t } = use_i18n();
   const { preferences } = use_preferences();
@@ -254,14 +258,6 @@ export function InboxHeader({
     preferences.compact_mode ?? false,
   );
   const show_profile_pictures = preferences.show_profile_pictures !== false;
-  const select_all_size_class = list_select_slot_class(
-    compact_rows,
-    show_profile_pictures,
-  );
-  const select_menu_offset_class = list_select_menu_offset_class(
-    compact_rows,
-    show_profile_pictures,
-  );
   const has_selection = all_selected || some_selected;
   const bulk_move_handlers: Partial<
     Record<SystemMoveTarget, (() => void) | undefined>
@@ -307,8 +303,7 @@ export function InboxHeader({
   };
   const scope_selected_count = Math.max(total_messages - excluded_count, 0);
   const page_count =
-    total_pages ??
-    (page_size > 0 ? Math.ceil(filtered_count / page_size) : 0);
+    total_pages ?? (page_size > 0 ? Math.ceil(filtered_count / page_size) : 0);
   const select_all_banner = resolve_select_all_banner({
     all_selected: has_selection && all_selected,
     select_all_mode,
@@ -321,9 +316,10 @@ export function InboxHeader({
   const display_selected_label =
     select_all_banner === "selected_unknown"
       ? t("mail.all")
-      : (select_all_mode ? scope_selected_count : selected_count).toLocaleString(
-          app_locale(),
-        );
+      : (select_all_mode
+          ? scope_selected_count
+          : selected_count
+        ).toLocaleString(app_locale());
   const hide_mail_actions = is_drafts_view || is_scheduled_view;
   const [advanced_toolbar, set_advanced_toolbar] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
@@ -394,115 +390,36 @@ export function InboxHeader({
     <>
       <div
         data-inbox-toolbar
-        className="flex select-none items-center justify-between gap-2 ps-3 pe-1 sm:ps-4 sm:pe-2 py-1 min-h-[44px] overflow-hidden"
+        className="@container/listbar flex select-none items-center justify-between gap-2 ps-3 pe-1 sm:ps-4 sm:pe-2 py-1 min-h-[44px] md:min-h-[52px] overflow-hidden"
       >
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink overflow-hidden">
           {leading_left_slot}
           {on_toggle_select_all && (
-            <div className="group flex items-center flex-shrink-0">
-              <Tooltip
-                tip={
-                  all_selected || some_selected
-                    ? t("common.deselect_all")
-                    : t("common.select_all")
-                }
-              >
-                <div
-                  className={cn(
-                    "flex flex-shrink-0 items-center justify-center cursor-pointer rounded-full",
-                    select_all_size_class,
-                  )}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => on_toggle_select_all()}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      on_toggle_select_all();
-                    }
-                  }}
-                >
-                  <Checkbox
-                    checked={all_selected}
-                    className="pointer-events-none"
-                    indeterminate={!all_selected && some_selected}
-                  />
-                </div>
-              </Tooltip>
-              {select_all_label && !has_selection && (
-                <span
-                  className="pe-2 text-[13px] hidden sm:inline"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  {select_all_label}
-                </span>
-              )}
-              {on_select_by_filter && !hide_mail_actions && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      aria-label={t("common.select_label")}
-                      className={cn(
-                        "h-9 w-5 flex flex-shrink-0 items-center justify-center focus:outline-none",
-                        select_menu_offset_class,
-                      )}
-                    >
-                      <ChevronDownIcon className="w-4 h-4 stroke-[1.75] text-[var(--icon-secondary)] transition-colors" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="start"
-                    className="w-40"
-                    sideOffset={4}
-                  >
-                    <DropdownMenuItem
-                      onClick={() => on_select_by_filter("all")}
-                    >
-                      {t("common.all_short")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => on_select_by_filter("none")}
-                    >
-                      {t("common.select_none")}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={() => on_select_by_filter("read")}
-                    >
-                      {t("common.select_read")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => on_select_by_filter("unread")}
-                    >
-                      {t("common.select_unread")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => on_select_by_filter("starred")}
-                    >
-                      {t("common.select_starred")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => on_select_by_filter("unstarred")}
-                    >
-                      {t("common.select_unstarred")}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </div>
+            <SelectAllControl
+              all_selected={all_selected}
+              compact={compact_rows}
+              disabled={!has_selection && (select_all_disabled ?? list_empty)}
+              label={select_all_label}
+              on_select_by_filter={
+                hide_mail_actions ? undefined : on_select_by_filter
+              }
+              on_toggle={on_toggle_select_all}
+              show_profile_pictures={show_profile_pictures}
+              some_selected={some_selected}
+            />
           )}
 
           {!hide_refresh && (
             <Tooltip tip={t("common.refresh")}>
               <Button
                 aria-label={t("common.refresh")}
-                className="hidden md:flex h-9 w-9 rounded-[10px] hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                className="hidden md:flex @max-[360px]/listbar:hidden! h-9 w-9 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                 size="icon"
                 variant="ghost"
                 onClick={handle_refresh}
               >
                 <ArrowPathIcon
-                  className={`w-[18px] h-[18px] ${is_refreshing ? "animate-spin" : ""}`}
+                  className={`w-5 h-5 ${is_refreshing ? "animate-spin" : ""}`}
                 />
               </Button>
             </Tooltip>
@@ -518,14 +435,14 @@ export function InboxHeader({
                     {view_title}
                   </span>
                   {!!display_count && display_count > 0 && (
-                    <span className="text-base leading-tight font-extrabold text-[var(--accent-color)] tabular-nums flex-shrink-0">
+                    <span className="text-base leading-tight font-bold text-[var(--accent-color)] tabular-nums flex-shrink-0">
                       {display_count.toLocaleString(app_locale())}
                     </span>
                   )}
                   <ChevronDownIcon className="w-4 h-4 text-[var(--icon-muted)] flex-shrink-0" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48">
+              <DropdownMenuContent align="start" className="min-w-48">
                 <DropdownMenuLabel>{t("mail.views")}</DropdownMenuLabel>
                 <DropdownMenuItem onClick={() => handle_view_change("inbox")}>
                   {t("mail.inbox")}
@@ -562,11 +479,11 @@ export function InboxHeader({
 
         {has_selection && (
           <div className="flex items-center gap-0.5 min-w-0 flex-shrink">
-            <span className="text-base leading-tight font-extrabold text-[var(--accent-color)] tabular-nums px-1.5 flex-shrink-0">
+            <span className="text-base leading-tight font-bold text-[var(--accent-color)] tabular-nums px-1.5 flex-shrink-0">
               {display_selected_label}
             </span>
             <span
-              className="text-base leading-tight flex-shrink-0 me-2 hidden sm:inline"
+              className="text-base leading-tight flex-shrink-0 me-2 hidden sm:inline @max-[360px]/listbar:hidden!"
               style={{ color: "var(--text-muted)" }}
             >
               {t("common.selected")}
@@ -576,10 +493,10 @@ export function InboxHeader({
               {(is_trash_view || is_spam_view) && on_restore && (
                 <Tooltip tip={t("mail.restore")}>
                   <button
-                    className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                    className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                     onClick={on_restore}
                   >
-                    <ArrowUturnLeftIcon className="w-[18px] h-[18px] rtl:-scale-x-100" />
+                    <ArrowUturnLeftIcon className="w-5 h-5 rtl:-scale-x-100" />
                   </button>
                 </Tooltip>
               )}
@@ -590,19 +507,19 @@ export function InboxHeader({
                 (is_archive_view ? (
                   <Tooltip tip={t("mail.move_to_inbox")}>
                     <button
-                      className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                      className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                       onClick={on_unarchive}
                     >
-                      <InboxIcon className="w-[18px] h-[18px]" />
+                      <InboxIcon className="w-5 h-5" />
                     </button>
                   </Tooltip>
                 ) : (
                   <Tooltip tip={t("mail.archive_action")}>
                     <button
-                      className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                      className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                       onClick={on_archive}
                     >
-                      <ArchiveBoxArrowDownIcon className="w-[18px] h-[18px]" />
+                      <ArchiveBoxArrowDownIcon className="w-5 h-5" />
                     </button>
                   </Tooltip>
                 ))}
@@ -615,20 +532,20 @@ export function InboxHeader({
                 }
               >
                 <button
-                  className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                  className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                   onClick={on_delete}
                 >
-                  <TrashIcon className="w-[18px] h-[18px]" />
+                  <TrashIcon className="w-5 h-5" />
                 </button>
               </Tooltip>
 
               {!hide_mail_actions && (
                 <Tooltip tip={t("mail.mark_as_read")}>
                   <button
-                    className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                    className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                     onClick={on_mark_read}
                   >
-                    <EnvelopeOpenIcon className="w-[18px] h-[18px]" />
+                    <MarkReadIcon className="w-5 h-5" />
                   </button>
                 </Tooltip>
               )}
@@ -636,10 +553,10 @@ export function InboxHeader({
               {advanced_toolbar && !hide_mail_actions && on_toggle_star && (
                 <Tooltip tip={t("common.star_selected")}>
                   <button
-                    className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                    className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                     onClick={on_toggle_star}
                   >
-                    <StarIcon className="w-[18px] h-[18px]" />
+                    <StarIcon className="w-5 h-5" />
                   </button>
                 </Tooltip>
               )}
@@ -650,9 +567,9 @@ export function InboxHeader({
                     <DropdownMenuTrigger asChild>
                       <button
                         aria-label={t("common.snooze_until")}
-                        className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                        className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                       >
-                        <ClockIcon className="w-[18px] h-[18px]" />
+                        <ClockIcon className="w-5 h-5" />
                       </button>
                     </DropdownMenuTrigger>
                   </Tooltip>
@@ -711,10 +628,10 @@ export function InboxHeader({
                 on_spam && (
                   <Tooltip tip={t("mail.report_spam")}>
                     <button
-                      className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                      className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                       onClick={on_spam}
                     >
-                      <ReportSpamIcon className="w-[18px] h-[18px]" />
+                      <ReportSpamIcon className="w-5 h-5" />
                     </button>
                   </Tooltip>
                 )}
@@ -729,9 +646,9 @@ export function InboxHeader({
                       <DropdownMenuTrigger asChild>
                         <button
                           aria-label={t("common.add_to_folders")}
-                          className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                          className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                         >
-                          <FolderIcon className="w-[18px] h-[18px]" />
+                          <FolderIcon className="w-5 h-5" />
                         </button>
                       </DropdownMenuTrigger>
                     </Tooltip>
@@ -784,9 +701,9 @@ export function InboxHeader({
                       <DropdownMenuTrigger asChild>
                         <button
                           aria-label={t("common.labels")}
-                          className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                          className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                         >
-                          <TagIcon className="w-[18px] h-[18px]" />
+                          <TagIcon className="w-5 h-5" />
                         </button>
                       </DropdownMenuTrigger>
                     </Tooltip>
@@ -831,9 +748,9 @@ export function InboxHeader({
                     <DropdownMenuTrigger asChild>
                       <button
                         aria-label={t("common.more")}
-                        className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                        className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                       >
-                        <EllipsisHorizontalIcon className="w-[18px] h-[18px]" />
+                        <EllipsisHorizontalIcon className="w-5 h-5" />
                       </button>
                     </DropdownMenuTrigger>
                   </Tooltip>
@@ -844,7 +761,7 @@ export function InboxHeader({
                   >
                     {on_mark_unread && !hide_mail_actions && (
                       <DropdownMenuItem onClick={on_mark_unread}>
-                        <EnvelopeIcon className="w-4 h-4 me-2" />
+                        <MarkUnreadIcon className="w-4 h-4 me-2" />
                         {t("mail.mark_as_unread")}
                       </DropdownMenuItem>
                     )}
@@ -869,7 +786,7 @@ export function InboxHeader({
                           <FolderIcon className="w-4 h-4 me-2" />
                           {t("mail.move_to")}
                         </DropdownMenuSubTrigger>
-                        <DropdownMenuSubContent className="w-48">
+                        <DropdownMenuSubContent className="min-w-48">
                           {bulk_move_targets.map((target) => (
                             <DropdownMenuItem
                               key={target}
@@ -1044,6 +961,7 @@ export function InboxHeader({
         <div className="flex-1 min-w-0" />
 
         <div className="flex items-center gap-0.5 flex-shrink-0">
+          <div className="flex items-center gap-0.5 @max-[360px]/listbar:hidden">
           <HeaderToolbar
             filter_slot={
               hide_filter ? undefined : (
@@ -1069,6 +987,7 @@ export function InboxHeader({
             spam_count={spam_count}
             trash_count={trash_count}
           />
+          </div>
 
           <HeaderPagination
             can_go_next={can_go_next}
@@ -1076,7 +995,9 @@ export function InboxHeader({
             current_email_index={current_email_index}
             current_page={current_page}
             filtered_count={filtered_count}
+            list_empty={list_empty}
             on_navigate_next={on_navigate_next}
+            on_jump_to_page={on_jump_to_page}
             on_navigate_prev={on_navigate_prev}
             on_page_change={on_page_change}
             page_row_count={page_row_count}
@@ -1085,7 +1006,7 @@ export function InboxHeader({
             total_pages={total_pages}
           />
 
-          <div className="md:hidden">
+          <div className="md:hidden @max-[360px]/listbar:block!">
             <MobileOverflowMenu
               active_filter={active_filter}
               handle_batch_action={handle_batch_action}
@@ -1108,7 +1029,7 @@ export function InboxHeader({
                 })}
               </span>
               <button
-                className="flex-shrink-0 text-xs font-medium text-[var(--accent-color)] rounded px-1.5 py-0.5 hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-colors"
+                className="flex-shrink-0 text-sm font-medium text-[var(--accent-color)] rounded-md px-2 py-1 hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-colors"
                 onClick={on_activate_select_all_mode}
               >
                 {select_all_banner === "offer"
@@ -1133,7 +1054,7 @@ export function InboxHeader({
                     })}
               </span>
               <button
-                className="flex-shrink-0 text-xs font-medium text-[var(--accent-color)] rounded px-1.5 py-0.5 hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-colors"
+                className="flex-shrink-0 text-sm font-medium text-[var(--accent-color)] rounded-md px-2 py-1 hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-colors"
                 onClick={on_clear_selection}
               >
                 {t("mail.clear_selection")}

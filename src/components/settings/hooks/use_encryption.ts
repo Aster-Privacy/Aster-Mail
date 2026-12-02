@@ -31,15 +31,18 @@ import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
+import { held_of } from "@/services/guard/held_outcome";
 import { api_client } from "@/services/api/client";
 import {
   ensure_pgp_key_published,
+  held_public_key_armored,
   type PgpPublishHealResult,
 } from "@/services/crypto/ensure_pgp_key_published";
 import { base64_to_array } from "@/services/crypto/key_manager";
 import { DEFAULT_KEYSERVERS } from "@/components/settings/encryption/encryption_settings_form";
 import { trigger_download } from "@/utils/download_blob";
 import { use_preferences } from "@/contexts/preferences_context";
+import { require_encryption_after_server_load } from "@/components/settings/hooks/require_encryption_floor";
 import {
   publish_key_to_wkd,
   unpublish_key_from_wkd,
@@ -64,6 +67,8 @@ import {
 const KEYSERVER_MAX_ADDRESSES = 10;
 const KEYSERVER_POLL_INTERVAL_MS = 60_000;
 const KEYSERVER_POLL_MIN_GAP_MS = 15_000;
+const WKD_SERVED_DOMAINS = ["astermail.org", "aster.cx"];
+const WKD_NOTE_MAX_ADDRESSES = 3;
 
 export interface KeyserverAddressRow {
   email: string;
@@ -76,6 +81,18 @@ interface KeyserverCandidate {
   email: string;
   name?: string;
   is_primary: boolean;
+}
+
+export function wkd_uncovered_addresses(
+  candidates: { email: string; is_primary: boolean }[],
+): string[] {
+  return candidates
+    .filter((candidate) => {
+      const domain = candidate.email.split("@").pop() ?? "";
+
+      return !candidate.is_primary || !WKD_SERVED_DOMAINS.includes(domain);
+    })
+    .map((candidate) => candidate.email);
 }
 
 export interface PgpKeyInfo {
@@ -110,6 +127,7 @@ export function use_encryption() {
   const [pgp_key, set_pgp_key] = useState<PgpKeyInfo | null>(null);
   const [pgp_key_load_failed, set_pgp_key_load_failed] = useState(false);
   const [keyserver_urls, set_keyserver_urls] = useState<string[]>([]);
+  const [alias_pgp_enabled, set_alias_pgp_enabled] = useState(true);
   const [keyservers_loaded, set_keyservers_loaded] = useState(false);
   const [keyserver_input, set_keyserver_input] = useState("");
   const [is_saving_keyservers, set_is_saving_keyservers] = useState(false);
@@ -211,6 +229,22 @@ export function use_encryption() {
   const keyserver_can_publish =
     keyserver_candidates.length <= 1 || keyserver_selected.length > 0;
 
+  const wkd_description = useMemo(() => {
+    const base = t("settings.publish_keys_wkd_description");
+    const uncovered = wkd_uncovered_addresses(keyserver_candidates);
+
+    if (uncovered.length === 0) return base;
+
+    const shown = uncovered.slice(0, WKD_NOTE_MAX_ADDRESSES);
+    const hidden_count = uncovered.length - shown.length;
+    const addresses =
+      hidden_count > 0
+        ? `${shown.join(", ")}, ${t("common.n_more", { count: hidden_count })}`
+        : shown.join(", ");
+
+    return `${base} ${t("settings.publish_keys_wkd_not_covered", { addresses })}`;
+  }, [keyserver_candidates, t]);
+
   const keyserver_awaiting =
     keyserver_state === "awaiting_verification" ||
     keyserver_addresses.some(
@@ -309,6 +343,7 @@ export function use_encryption() {
               require_encryption: boolean;
               ipfs_storage_enabled: boolean;
               keyserver_urls: string[];
+              alias_pgp_enabled?: boolean;
             }>("/settings/v1/encryption")
             .catch(() => ({ data: null, error: null })),
           get_keyserver_publication_status().catch(() => ({
@@ -364,17 +399,20 @@ export function use_encryption() {
             true,
           );
         }
-        if (
-          enc_response.data.require_encryption !==
-          preferences.require_encryption
-        ) {
+        const require_encryption_next = require_encryption_after_server_load(
+          preferences.require_encryption,
+          enc_response.data.require_encryption,
+        );
+
+        if (require_encryption_next !== preferences.require_encryption) {
           update_preference(
             "require_encryption",
-            enc_response.data.require_encryption,
+            require_encryption_next,
             true,
           );
         }
         set_keyserver_urls(enc_response.data.keyserver_urls ?? []);
+        set_alias_pgp_enabled(enc_response.data.alias_pgp_enabled !== false);
         const server_storage_format = enc_response.data.ipfs_storage_enabled
           ? "ipfs"
           : "aster";
@@ -416,7 +454,11 @@ export function use_encryption() {
     if (!pgp_key) return;
 
     try {
-      const blob = new Blob([pgp_key.public_key_armored], {
+      const armored = await held_public_key_armored(pgp_key.fingerprint);
+
+      if (!armored) throw new Error("key not held");
+
+      const blob = new Blob([armored], {
         type: "application/pgp-keys",
       });
 
@@ -494,6 +536,14 @@ export function use_encryption() {
         client_side_decryption?: boolean;
       }>("/crypto/v1/keys/pgp/export", body);
 
+      if (held_of(response)) {
+        set_show_export_prompt(false);
+        set_export_password("");
+        set_export_totp_code("");
+        set_export_error("");
+
+        return;
+      }
       if (response.error) {
         set_export_error(
           response.code === "UNAUTHORIZED"
@@ -596,7 +646,11 @@ export function use_encryption() {
     if (!pgp_key) return;
 
     try {
-      await copy_text_or_throw(pgp_key.public_key_armored);
+      const armored = await held_public_key_armored(pgp_key.fingerprint);
+
+      if (!armored) throw new Error("key not held");
+
+      await copy_text_or_throw(armored);
       show_toast(t("settings.copied_to_clipboard"), "success");
     } catch {
       show_toast(t("common.failed_to_copy"), "error");
@@ -635,6 +689,25 @@ export function use_encryption() {
       show_toast(t("settings.failed_save_setting"), "error");
     } else {
       clear_external_key_cache();
+    }
+  };
+
+  const handle_alias_pgp_toggle = async () => {
+    const new_value = !alias_pgp_enabled;
+
+    set_alias_pgp_enabled(new_value);
+    try {
+      const response = await api_client.put<{ success: boolean }>(
+        "/settings/v1/encryption",
+        { alias_pgp_enabled: new_value },
+      );
+
+      if (response.error || response.data?.success !== true) {
+        throw new Error("save failed");
+      }
+    } catch {
+      set_alias_pgp_enabled(!new_value);
+      show_toast(t("settings.failed_save_setting"), "error");
     }
   };
 
@@ -936,8 +1009,11 @@ export function use_encryption() {
     handle_export_secret_key,
     handle_copy_public_key,
     handle_wkd_toggle,
+    wkd_description,
     handle_keyserver_toggle,
     handle_auto_discover_keys_toggle,
+    alias_pgp_enabled,
+    handle_alias_pgp_toggle,
     handle_encrypt_emails_toggle,
     handle_require_encryption_toggle,
     handle_storage_format_change,

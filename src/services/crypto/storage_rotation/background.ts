@@ -29,6 +29,10 @@ import {
   mark_legacy_sweep_done,
   run_legacy_key_sweep,
 } from "./legacy_sweep";
+import {
+  STORAGE_KEY_PENDING_EVENT,
+  type StorageKeyPendingDetail,
+} from "./pending_event";
 import { local_progress_store } from "./reseal_io";
 import { needs_storage_reseal, run_storage_reseal } from "./run";
 import {
@@ -37,11 +41,22 @@ import {
   server_storage_key_matches,
   STORAGE_STEP_UNREADABLE,
   STORAGE_STEP_UNSUPPORTED,
+  VAULT_LOCK_WAIT_MS,
 } from "./vault_step";
 import { get_vault_from_memory } from "../memory_key_store";
-import { vault_passphrase } from "../vault_cas_write";
+import { fetch_storage_rekey_status } from "../storage_rekey_status";
+import { vault_passphrase, write_vault_merged } from "../vault_cas_write";
+import { with_vault_write_lock_bounded } from "../vault_write_lock";
 import { derive_password_storage_keys } from "../storage_write_key";
 import { zero_uint8_array } from "../secure_memory";
+import {
+  get_unswept_untrusted_raws,
+  merge_server_known_ids,
+} from "../server_known_keys";
+import {
+  legacy_kek_ids,
+  retire_swept_keks,
+} from "../retired_storage_keks";
 import {
   is_storage_key_held,
   mark_storage_key_verified,
@@ -55,10 +70,18 @@ import { ignore_error } from "@/lib/ignore_error";
 
 export const RESEAL_RETRY_DELAYS_MS = [60_000, 5 * 60_000, 15 * 60_000];
 export const VAULT_STEP_RETRY_DELAYS_MS = [2_000, 5_000, 15_000, 30_000, 60_000];
+export const STORAGE_KEY_PENDING_RETRY_DELAYS_MS = [
+  60_000,
+  5 * 60_000,
+  15 * 60_000,
+  30 * 60_000,
+];
 
 let step_in_flight: Promise<StorageVaultOutcome> | null = null;
 let step_timer: ReturnType<typeof setTimeout> | null = null;
 let step_attempt = 0;
+let pending_attempt = 0;
+let rotation_pending = false;
 let online_listener: (() => void) | null = null;
 
 function clear_step_timer(): void {
@@ -107,10 +130,52 @@ function kick_vault_step(): void {
   void run_vault_step(passphrase);
 }
 
+function schedule_pending_step(): void {
+  if (step_timer) return;
+
+  const delays = STORAGE_KEY_PENDING_RETRY_DELAYS_MS;
+  const delay = delays[Math.min(pending_attempt, delays.length - 1)];
+
+  pending_attempt += 1;
+  watch_online();
+  step_timer = setTimeout(() => {
+    step_timer = null;
+    kick_vault_step();
+  }, delay);
+}
+
 const STEP_RELEASES_GATE = new Set([
   STORAGE_STEP_UNSUPPORTED,
   STORAGE_STEP_UNREADABLE,
 ]);
+
+function announce_pending(pending: boolean): void {
+  if (typeof window === "undefined") return;
+
+  const detail: StorageKeyPendingDetail = { pending };
+
+  window.dispatchEvent(new CustomEvent(STORAGE_KEY_PENDING_EVENT, { detail }));
+}
+
+function set_rotation_pending(next: boolean): void {
+  if (rotation_pending === next) return;
+
+  rotation_pending = next;
+  if (!next) pending_attempt = 0;
+  announce_pending(next);
+}
+
+function memory_key_is_random(): boolean {
+  const vault = get_vault_from_memory();
+
+  return vault?.data_kek_random === true && !!vault.data_kek;
+}
+
+export function is_storage_key_rotation_pending(): boolean {
+  if (rotation_pending && memory_key_is_random()) set_rotation_pending(false);
+
+  return rotation_pending;
+}
 
 export function run_vault_step(
   passphrase: string,
@@ -131,12 +196,17 @@ export function run_vault_step(
 
       if (outcome.status !== "skipped") {
         mark_storage_key_verified(outcome.vault.data_kek ?? null);
+        set_rotation_pending(false);
       } else if (STEP_RELEASES_GATE.has(outcome.reason)) {
         mark_storage_key_verified(get_vault_from_memory()?.data_kek ?? null);
+        set_rotation_pending(!memory_key_is_random());
       }
 
       if (is_storage_key_held(get_vault_from_memory())) {
         schedule_vault_step();
+      } else if (is_storage_key_rotation_pending()) {
+        step_attempt = 0;
+        schedule_pending_step();
       } else {
         step_attempt = 0;
         unwatch_online();
@@ -149,7 +219,32 @@ export function run_vault_step(
   return step_in_flight;
 }
 
+export async function retry_storage_key_step(): Promise<boolean> {
+  const passphrase = vault_passphrase();
+
+  if (!passphrase) return is_storage_key_rotation_pending();
+
+  clear_step_timer();
+  await run_vault_step(passphrase);
+
+  const pending = is_storage_key_rotation_pending();
+
+  if (pending) announce_pending(true);
+
+  return pending;
+}
+
+export function stop_storage_key_retries(): void {
+  clear_step_timer();
+  unwatch_online();
+  step_attempt = 0;
+  pending_attempt = 0;
+  rotation_pending = false;
+}
+
 export function prepare_storage_key_gate(): void {
+  rotation_pending = false;
+  pending_attempt = 0;
   set_storage_key_runner(kick_vault_step);
 }
 
@@ -159,12 +254,57 @@ const reseal_api: ResealApi = {
   put: (path, body) => api_client.put(path, body),
 };
 
+async function server_holds_rekey(): Promise<boolean> {
+  const status = await fetch_storage_rekey_status(reseal_api);
+
+  return status !== null && !status.may_start;
+}
+
 let in_flight: Promise<ResealRunResult | null> | null = null;
 let retry_timer: ReturnType<typeof setTimeout> | null = null;
 
 function clear_retry(): void {
   if (retry_timer) clearTimeout(retry_timer);
   retry_timer = null;
+}
+
+async function record_swept_ids(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+
+  await with_vault_write_lock_bounded(async () => {
+    const vault = get_vault_from_memory();
+
+    if (!vault) return;
+
+    const swept = new Set(vault.server_known_swept_ids ?? []);
+
+    if (ids.every((id) => swept.has(id))) return;
+
+    await write_vault_merged({
+      next: {
+        ...vault,
+        server_known_swept_ids: merge_server_known_ids(
+          vault.server_known_swept_ids,
+          ids,
+        ),
+      },
+    });
+  }, VAULT_LOCK_WAIT_MS);
+}
+
+async function retire_swept_storage_keks(
+  swept_ids: string[],
+  data_kek: string,
+): Promise<void> {
+  await with_vault_write_lock_bounded(async () => {
+    const vault = get_vault_from_memory();
+
+    if (!vault || vault.data_kek !== data_kek) return;
+
+    const next = retire_swept_keks(vault, swept_ids);
+
+    if (next) await write_vault_merged({ next });
+  }, VAULT_LOCK_WAIT_MS);
 }
 
 async function run_once(passphrase: string): Promise<ResealRunResult | null> {
@@ -177,15 +317,30 @@ async function run_once(passphrase: string): Promise<ResealRunResult | null> {
   const data_kek = vault.data_kek;
 
   if (!data_kek) return null;
+  if (await server_holds_rekey()) return null;
 
-  return run_storage_reseal({
-    vault,
-    api: reseal_api,
-    store: local_progress_store(user_id),
-    finish: (expected) => mark_storage_rekey_done(passphrase, expected),
-    still_current: () => server_storage_key_matches(passphrase, data_kek),
-    is_cancelled: () => get_vault_from_memory()?.data_kek !== data_kek,
-  });
+  const untrusted = get_unswept_untrusted_raws(vault);
+  const untrusted_old_raws = untrusted.raws;
+
+  try {
+    const result = await run_storage_reseal({
+      vault,
+      api: reseal_api,
+      store: local_progress_store(user_id),
+      finish: (expected) => mark_storage_rekey_done(passphrase, expected),
+      still_current: () => server_storage_key_matches(passphrase, data_kek),
+      is_cancelled: () => get_vault_from_memory()?.data_kek !== data_kek,
+      key_options: { untrusted_old_raws },
+    });
+
+    if (result.status === "done" && result.held_rows === 0) {
+      await record_swept_ids(untrusted.ids);
+    }
+
+    return result;
+  } finally {
+    untrusted_old_raws.forEach(zero_uint8_array);
+  }
 }
 
 function schedule_retry(passphrase: string, attempt: number): void {
@@ -259,10 +414,22 @@ async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
   }
   if (needs_storage_reseal(vault)) return null;
 
-  const marker = await legacy_sweep_marker(vault);
+  const untrusted = get_unswept_untrusted_raws(vault);
+  const untrusted_old_raws = untrusted.raws;
+  const marker = await legacy_sweep_marker(vault, untrusted.ids);
 
-  if (legacy_sweep_done(user_id, marker)) return null;
+  if (legacy_sweep_done(user_id, marker)) {
+    untrusted_old_raws.forEach(zero_uint8_array);
 
+    return null;
+  }
+  if (await server_holds_rekey()) {
+    untrusted_old_raws.forEach(zero_uint8_array);
+
+    return null;
+  }
+
+  const swept_kek_ids = legacy_kek_ids(vault);
   const password_keys = await derive_password_storage_keys(vault, passphrase);
 
   try {
@@ -272,16 +439,23 @@ async function sweep_once(passphrase: string): Promise<ResealRunResult | null> {
       store: legacy_sweep_progress_store(user_id, marker),
       still_current: () => server_storage_key_matches(passphrase, data_kek),
       is_cancelled: () => get_vault_from_memory()?.data_kek !== data_kek,
-      key_options: { extra_old_raws: password_keys },
+      key_options: { extra_old_raws: password_keys, untrusted_old_raws },
     });
 
+    if (result.status === "done" && result.held_rows === 0) {
+      await record_swept_ids(untrusted.ids);
+    }
     if (result.status === "done" || result.status === "not_needed") {
       mark_legacy_sweep_done(user_id, marker);
+    }
+    if (result.status === "done") {
+      await retire_swept_storage_keks(swept_kek_ids, data_kek);
     }
 
     return result;
   } finally {
     password_keys.forEach(zero_uint8_array);
+    untrusted_old_raws.forEach(zero_uint8_array);
   }
 }
 

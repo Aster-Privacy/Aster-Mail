@@ -21,7 +21,7 @@
 import type { ParsedEmail, ParseProgressCallback } from "./types";
 import type { MultipartOptions } from "./mime_utils";
 
-import { MAX_SINGLE_EMAIL_SIZE } from "./types";
+import { MAX_SINGLE_EMAIL_SIZE, size_limit_mb } from "./types";
 import { parse_eml, read_eml_text } from "./eml_parser";
 import {
   iterate_mbox_segments,
@@ -184,10 +184,9 @@ async function scan_mbox_file(
 
     if (raw_email.length > MAX_SINGLE_EMAIL_SIZE) {
       warnings.push(
-        translations.errors.email_skipped_size.replace(
-          "{{number}}",
-          String(ordinal + 1),
-        ),
+        translations.errors.email_skipped_size
+          .replace("{{number}}", String(ordinal + 1))
+          .replace("{{limit}}", size_limit_mb(MAX_SINGLE_EMAIL_SIZE)),
       );
       continue;
     }

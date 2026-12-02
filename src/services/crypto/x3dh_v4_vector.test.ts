@@ -33,6 +33,7 @@ vi.mock("./pq_prekey_store", async () => {
   const keypair = ml_kem768.keygen(seed);
 
   return {
+    refuse_used_pq_prekey: vi.fn(async () => false),
     save_pq_secret: vi.fn(async () => undefined),
     load_pq_secret: vi.fn(async () => new Uint8Array(keypair.secretKey)),
     delete_pq_secret: vi.fn(async () => undefined),
@@ -52,7 +53,7 @@ vi.mock("./ec_prekey_store", () => ({
 }));
 
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
-import { p256 } from "@noble/curves/nist";
+import { p256 } from "@noble/curves/nist.js";
 import { hkdf } from "@noble/hashes/hkdf";
 import { sha256 } from "@noble/hashes/sha2";
 
@@ -200,13 +201,7 @@ function reference_secret(info: string, with_pq: boolean): string {
   ]);
 
   return to_hex(
-    hkdf(
-      sha256,
-      input,
-      new Uint8Array(32),
-      new TextEncoder().encode(info),
-      32,
-    ),
+    hkdf(sha256, input, new Uint8Array(32), new TextEncoder().encode(info), 32),
   );
 }
 
@@ -238,7 +233,7 @@ async function receive(
 describe("x3dh one-time bound vectors", () => {
   it("keeps the write ceiling below the one-time bound version", () => {
     expect(X3DH_VERSION_MAX).toBe(X3DH_VERSION_KEY_BOUND);
-    expect(X3DH_READ_VERSION_MAX).toBe(X3DH_VERSION_ONE_TIME_BOUND);
+    expect(X3DH_READ_VERSION_MAX).toBe(X3DH_VERSION_ONE_TIME_BOUND + 1);
     expect(X3DH_VERSION_ONE_TIME_BOUND).toBe(4);
   });
 
@@ -308,7 +303,12 @@ describe("x3dh one-time bound vectors", () => {
 
   it("derives the one-time bound identity lane secret", async () => {
     expect(
-      await receive(X3DH_VERSION_ONE_TIME_BOUND, true, true, ONE_TIME_PREKEY_ID),
+      await receive(
+        X3DH_VERSION_ONE_TIME_BOUND,
+        true,
+        true,
+        ONE_TIME_PREKEY_ID,
+      ),
     ).toBe(EXPECTED_PQ_IDENTITY_V4);
   });
 

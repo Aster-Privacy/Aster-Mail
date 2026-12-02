@@ -22,6 +22,7 @@ import type { ShortcutActionId } from "@/constants/keyboard_shortcuts";
 
 import { useCallback, useEffect, useRef } from "react";
 
+import { is_list_selection_context } from "@/lib/multi_click_selection";
 import { has_open_overlay_layer } from "@/lib/overlay_layer_stack";
 
 export type KeyboardShortcutHandler = () => void;
@@ -80,6 +81,13 @@ function is_in_menu(): boolean {
       '[role="menu"], [role="menubar"], [data-radix-menu-content]',
     ),
   );
+}
+
+const DISMISSABLE_LAYER_SELECTOR =
+  '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper]';
+
+function has_open_dismissable_layer(): boolean {
+  return document.querySelector(DISMISSABLE_LAYER_SELECTOR) !== null;
 }
 
 function is_typing(): boolean {
@@ -288,6 +296,7 @@ export function use_keyboard_shortcuts(
     if (is_in_menu()) return;
 
     if (has_cmd && key === "a" && !has_shift) {
+      if (e.defaultPrevented) return;
       if (is_typing()) return;
 
       const region = get_select_all_region();
@@ -309,6 +318,7 @@ export function use_keyboard_shortcuts(
       e.stopPropagation();
 
       if (e.repeat) return;
+      if (has_viewed_email && !is_list_selection_context()) return;
 
       window.dispatchEvent(new CustomEvent("astermail:keyboard-select-all"));
 
@@ -397,6 +407,12 @@ export function use_keyboard_shortcuts(
 
     const has_email = has_focused_email || has_viewed_email;
 
+    if (key === "l" && has_shift && !has_cmd) {
+      handle(h.on_lock_folders);
+
+      return;
+    }
+
     if (!has_email) return;
 
     if (key === "e" && !has_cmd && !has_shift) {
@@ -478,15 +494,41 @@ export function use_keyboard_shortcuts(
     }
   }, []);
 
+  const handle_escape = useCallback((e: KeyboardEvent) => {
+    if (e.key !== "Escape" || e.defaultPrevented || e.repeat) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+    const {
+      is_any_modal_open: is_modal_prop_open,
+      has_viewed_email,
+      enabled,
+      disable_on_touch,
+    } = state_ref.current;
+
+    if (!enabled || !has_viewed_email) return;
+    if (disable_on_touch && is_touch_device()) return;
+    if (is_modal_prop_open || has_open_overlay_layer()) return;
+    if (is_in_menu() || is_typing() || has_open_dismissable_layer()) return;
+
+    const handler = handlers_ref.current.on_close_viewer;
+
+    if (!handler) return;
+
+    e.preventDefault();
+    handler();
+  }, []);
+
   useEffect(() => {
     document.addEventListener("keydown", handle_keydown, { capture: true });
+    window.addEventListener("keydown", handle_escape);
 
     return () => {
       document.removeEventListener("keydown", handle_keydown, {
         capture: true,
       });
+      window.removeEventListener("keydown", handle_escape);
     };
-  }, [handle_keydown]);
+  }, [handle_keydown, handle_escape]);
 }
 
 export { is_typing, is_touch_device, get_active_element };

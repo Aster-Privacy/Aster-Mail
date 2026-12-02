@@ -33,10 +33,13 @@ import {
 } from "react";
 
 import {
+  get_message_sender_identity,
   get_peer_identity_event,
+  subscribe_message_sender_identity,
   subscribe_peer_identity_events,
 } from "@/services/crypto/ratchet_verification_status";
-import { trust_recipient_identity } from "@/services/crypto/recipient_identity_check";
+import { confirm_internal_key_trust } from "@/services/key_trust_consent";
+import { show_toast } from "@/components/toast/simple_toast";
 import { should_retry_cid, cid_retry_delay_ms } from "@/lib/cid_retry";
 import { resolve_content_blocking } from "@/components/email/resolve_content_blocking";
 import {
@@ -54,6 +57,7 @@ import { UnsubscribeBanner } from "@/components/email/unsubscribe_banner";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
+import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 import { SendFailureBanner } from "@/components/email/banners/send_failure_banner";
 import { extract_email_details } from "@/services/extraction/extractor";
 import { ExternalContentBanner } from "@/components/email/external_content_banner";
@@ -76,7 +80,7 @@ import {
   readable_text_with_fallback,
   renderable_html_part,
 } from "@/lib/message_markup";
-import { is_system_email } from "@/lib/utils";
+import { is_aster_trusted_sender, is_system_email } from "@/lib/utils";
 import { get_image_proxy_url } from "@/lib/image_proxy";
 import {
   is_lockdown_enabled,
@@ -89,6 +93,7 @@ import {
   is_ratchet_envelope,
   is_password_protected_body,
 } from "@/utils/email_crypto";
+import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { PgpPasswordProtectedMessage } from "@/components/email/pgp_password_prompt";
 import { EmailTag } from "@/components/ui/email_tag";
 import { use_latched_by_id } from "@/hooks/use_latched_by_id";
@@ -117,6 +122,11 @@ export function EmailViewerContent({
   const peer_identity_event = useSyncExternalStore(
     subscribe_peer_identity_events,
     () => get_peer_identity_event(email.sender.email),
+    () => null,
+  );
+  const message_sender_identity = useSyncExternalStore(
+    subscribe_message_sender_identity,
+    () => get_message_sender_identity(email.id),
     () => null,
   );
   const { preferences } = use_preferences();
@@ -523,6 +533,7 @@ export function EmailViewerContent({
 
   const is_ratchet_undecryptable =
     email.body === RATCHET_UNDECRYPTABLE_SENTINEL ||
+    is_pending_decrypt_body(email.body) ||
     email.body === PGP_UNDECRYPTABLE_SENTINEL ||
     is_ratchet_envelope(email.body) ||
     is_ratchet_envelope(email.html_content) ||
@@ -559,6 +570,15 @@ export function EmailViewerContent({
         className="mx-6 mt-4"
         send_error={email.send_error}
         send_status={email.send_status}
+      />
+      <VerificationCodeCard
+        body_html={email.html_content}
+        body_text={email.body}
+        className="mx-6 mt-4"
+        code={extraction.verification_code}
+        email_id={email.id}
+        sender_email={email.sender.email}
+        sender_name={email.sender.name ?? undefined}
       />
       {unsubscribe_info.has_unsubscribe && !is_system && (
         <UnsubscribeBanner
@@ -604,6 +624,7 @@ export function EmailViewerContent({
             use_domain_logo
             email={email.sender.email}
             name={email.sender.name}
+            sender_authenticated={is_aster_trusted_sender(email)}
             size="lg"
           />
           <div className="flex-1">
@@ -653,8 +674,10 @@ export function EmailViewerContent({
                   data-testid="sender-identity-trust"
                   type="button"
                   onClick={() => {
-                    trust_recipient_identity(email.sender.email).catch(
-                      () => undefined,
+                    confirm_internal_key_trust([], [email.sender.email]).catch(
+                      () => {
+                        show_toast(t("mail.trust_new_key_failed"), "error");
+                      },
                     );
                   }}
                 >
@@ -663,6 +686,22 @@ export function EmailViewerContent({
               )}
             </p>
           )}
+          {!peer_identity_event &&
+            !is_system &&
+            (message_sender_identity === "unverified" ||
+              message_sender_identity === "mismatch") && (
+              <p
+                className="mb-3 text-xs text-txt-tertiary"
+                data-testid="message-sender-identity-notice"
+                role="status"
+              >
+                {t(
+                  message_sender_identity === "mismatch"
+                    ? "mail.sender_identity_mismatch"
+                    : "mail.sender_identity_unverified",
+                )}
+              </p>
+            )}
           {show_banner && (
             <ExternalContentBanner
               blocked_content={sanitize_result.external_content}

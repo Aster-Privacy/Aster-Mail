@@ -45,11 +45,13 @@ export interface ThreadMessageItem {
   item_type: string;
   encrypted_envelope: string;
   envelope_nonce: string;
+  payload_unavailable?: boolean;
   encrypted_metadata?: string;
   metadata_nonce?: string;
   metadata_version?: number;
   is_external?: boolean;
   system_origin?: boolean;
+  has_recipient_key?: boolean;
   send_status?: string;
   send_error?: string;
   message_ts: string;
@@ -258,9 +260,14 @@ function sender_domain(normalized_email: string): string {
   return at >= 0 ? normalized_email.slice(at + 1) : "";
 }
 
+export interface SpamReportReceipt {
+  sender_entry_id?: string | null;
+  feedback_id?: string | null;
+}
+
 export async function report_spam_sender(
   sender_email: string,
-): Promise<ApiResponse<{ success: boolean }>> {
+): Promise<ApiResponse<{ success: boolean } & SpamReportReceipt>> {
   const normalized = sender_email.trim().toLowerCase();
   const sender_hash = await sha256_hex(normalized);
   const domain = sender_domain(normalized);
@@ -281,13 +288,37 @@ export async function remove_spam_sender(
   const normalized = sender_email.trim().toLowerCase();
   const sender_hash = await sha256_hex(normalized);
   const domain = sender_domain(normalized);
-  let query = `sender_hash=${encodeURIComponent(sender_hash)}`;
+  const body: { sender_hash: string; sender_domain_hash?: string } = {
+    sender_hash,
+  };
 
   if (domain) {
-    query += `&sender_domain_hash=${encodeURIComponent(await sha256_hex(domain))}`;
+    body.sender_domain_hash = await sha256_hex(domain);
+  }
+
+  const response = await api_client.post<{ success: boolean }>(
+    "/mail/v1/spam_senders/remove",
+    body,
+  );
+
+  if (response.status !== 404 && response.status !== 405) return response;
+
+  let query = `sender_hash=${encodeURIComponent(sender_hash)}`;
+
+  if (body.sender_domain_hash) {
+    query += `&sender_domain_hash=${encodeURIComponent(body.sender_domain_hash)}`;
   }
 
   return api_client.delete(`/mail/v1/spam_senders?${query}`);
+}
+
+export async function retract_spam_report(
+  receipt: SpamReportReceipt,
+): Promise<ApiResponse<{ success: boolean }>> {
+  return api_client.post("/mail/v1/spam_senders/retract", {
+    sender_entry_id: receipt.sender_entry_id ?? null,
+    feedback_id: receipt.feedback_id ?? null,
+  });
 }
 
 export interface SenderAliasBackfillItem {

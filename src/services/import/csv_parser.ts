@@ -25,7 +25,7 @@ import type {
   CsvRow,
 } from "./types";
 
-import { MAX_FILE_SIZE } from "./types";
+import { MAX_FILE_SIZE, size_limit_mb } from "./types";
 import { secure_hex } from "./mime_utils";
 
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -276,7 +276,7 @@ export async function parse_csv_file(
             "{{size}}",
             format_decimal(file.size / 1024 / 1024, 1),
           )
-          .replace("{{limit}}", "500"),
+          .replace("{{limit}}", size_limit_mb(MAX_FILE_SIZE)),
       ],
       warnings: [],
     };

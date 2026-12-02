@@ -30,12 +30,23 @@ import {
 } from "@/components/compose/compose_shell_mode";
 import { CloseIcon } from "@/components/common/icons";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
+import { ReplyFromMismatchModal } from "@/components/modals/reply_from_mismatch_modal";
 import { SchedulePicker } from "@/components/compose/schedule_picker";
 import { ExpirationPicker } from "@/components/compose/expiration_picker";
 import { TemplatePicker } from "@/components/compose/template_picker";
 import { SignaturePicker } from "@/components/compose/signature_picker";
 import { SenderSelector } from "@/components/compose/sender_selector";
 import { use_draggable_modal } from "@/hooks/use_draggable_modal";
+import {
+  begin_drag_selection_guard,
+  capture_drag_pointer,
+  hold_drag_selection_guard_until_release,
+  is_drag_handle_target,
+  prevent_drag_text_selection,
+} from "@/lib/drag_selection_lock";
+import { use_shake_feedback } from "@/components/compose/use_shake_feedback";
+import { PriorityTag } from "@/components/compose/compose_toolbar/priority_picker";
+import { COMPOSE_ICON_BUTTON_CLASS } from "@/components/compose/compose_toolbar/shared";
 import { use_should_reduce_motion } from "@/provider";
 import {
   ErrorBoundary,
@@ -54,6 +65,7 @@ import {
   ComposeToolbar,
   type EditDraftData,
 } from "@/components/compose/compose_shared";
+import { use_mail_drop_attach } from "@/components/compose/use_forward_as_attachment";
 
 interface ComposeWindowProps {
   instance_id: string;
@@ -65,6 +77,8 @@ interface ComposeWindowProps {
   initial_to?: string;
   initial_ghost_mode?: boolean;
   initial_from_alias?: string | null;
+  initial_attachments?: File[];
+  initial_subject?: string;
 }
 
 const RESIZE_MIN_WIDTH = 420;
@@ -80,9 +94,12 @@ export function ComposeWindow({
   initial_to,
   initial_ghost_mode,
   initial_from_alias,
+  initial_attachments,
+  initial_subject,
 }: ComposeWindowProps) {
   const reduce_motion = use_should_reduce_motion();
   const { t } = use_i18n();
+  const attach_dropped_mail = use_mail_drop_attach();
   const { preferences } = use_preferences();
   const [is_expanded, set_is_expanded] = useState(
     () => (preferences.compose_window_mode ?? "default") === "fullscreen",
@@ -122,9 +139,14 @@ export function ComposeWindow({
   }, []);
 
   const handle_resize_start = useCallback(
-    (e: React.MouseEvent) => {
+    (e: React.PointerEvent) => {
+      if (e.button !== 0) return;
       e.preventDefault();
       e.stopPropagation();
+      resize_cleanup_ref.current?.();
+      capture_drag_pointer(e);
+
+      const release_guard = begin_drag_selection_guard();
 
       const start_x = e.clientX;
       const start_y = e.clientY;
@@ -147,7 +169,7 @@ export function ComposeWindow({
         pending = null;
       };
 
-      const handle_move = (ev: MouseEvent) => {
+      const handle_move = (ev: PointerEvent) => {
         const dx = ev.clientX - start_x;
         const dy = ev.clientY - start_y;
         const max_width = window.innerWidth - 48;
@@ -170,8 +192,11 @@ export function ComposeWindow({
       const detach = () => {
         if (frame !== 0) window.cancelAnimationFrame(frame);
         frame = 0;
-        window.removeEventListener("mousemove", handle_move);
-        window.removeEventListener("mouseup", handle_up);
+        window.removeEventListener("pointermove", handle_move);
+        window.removeEventListener("pointerup", handle_up);
+        window.removeEventListener("pointercancel", handle_up);
+        window.removeEventListener("blur", handle_up);
+        release_guard();
         resize_cleanup_ref.current = null;
       };
 
@@ -181,8 +206,10 @@ export function ComposeWindow({
         detach();
       }
 
-      window.addEventListener("mousemove", handle_move);
-      window.addEventListener("mouseup", handle_up);
+      window.addEventListener("pointermove", handle_move);
+      window.addEventListener("pointerup", handle_up);
+      window.addEventListener("pointercancel", handle_up);
+      window.addEventListener("blur", handle_up);
       resize_cleanup_ref.current = detach;
     },
     [effective_width, effective_height, has_been_moved, position],
@@ -193,6 +220,8 @@ export function ComposeWindow({
     edit_draft,
     on_draft_cleared,
     initial_to,
+    initial_attachments,
+    initial_subject,
     selected_alias: initial_from_alias,
     session_storage_key: compose_instance_storage_key(instance_id),
     enable_offline_queue: true,
@@ -205,6 +234,8 @@ export function ComposeWindow({
     compose.ghost_mode.toggle_ghost_mode();
   }, [initial_ghost_mode]);
 
+  const start_shake_watch = use_shake_feedback();
+
   const handle_header_click = useCallback(() => {
     if (did_drag()) {
       return;
@@ -212,15 +243,20 @@ export function ComposeWindow({
     on_toggle_minimize();
   }, [did_drag, on_toggle_minimize]);
 
-  const handle_header_mouse_down = useCallback(
-    (e: React.MouseEvent) => {
+  const handle_header_pointer_down = useCallback(
+    (e: React.PointerEvent) => {
       if (is_minimized) {
+        if (e.button !== 0 || !is_drag_handle_target(e.target)) return;
+        e.preventDefault();
+        hold_drag_selection_guard_until_release();
+
         return;
       }
       resize_anchor_right_ref.current = null;
       handle_drag_start(e);
+      start_shake_watch(e);
     },
-    [is_minimized, handle_drag_start],
+    [is_minimized, handle_drag_start, start_shake_watch],
   );
 
   useEffect(() => {
@@ -307,12 +343,12 @@ export function ComposeWindow({
       <div
         className={`flex flex-col shadow-[var(--aster-floating-shadow)] overflow-hidden bg-[var(--aster-dialog-bg,var(--modal-bg))] ${
           shell_mode === "minimized"
-            ? "rounded-t-[var(--aster-radius-floating,16px)]"
+            ? "rounded-t-[var(--aster-radius-floating)]"
             : shell_mode === "expanded"
-              ? "fixed inset-4 z-50 rounded-[var(--aster-radius-floating,16px)]"
+              ? "fixed inset-4 z-50 rounded-[var(--aster-radius-floating)]"
               : has_been_moved || resize_state
-                ? "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-[var(--aster-radius-floating,16px)]"
-                : "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-t-[var(--aster-radius-floating,16px)]"
+                ? "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-[var(--aster-radius-floating)]"
+                : "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-t-[var(--aster-radius-floating)]"
         } ${(has_been_moved || resize_state) && shell_mode === "docked" ? "sm:!fixed sm:!z-50" : ""}`}
         style={{
           ...(shell_mode === "minimized"
@@ -359,23 +395,37 @@ export function ComposeWindow({
 
           if (files.length > 0) {
             compose.handle_files_drop(files);
+          } else {
+            attach_dropped_mail(e.dataTransfer, compose.handle_files_drop);
           }
         }}
       >
         <ErrorBoundary fallback={<ComposeErrorFallback />}>
           <div
-            className={`flex items-center justify-between px-4 py-3 border-b border-[var(--aster-floating-divider)] select-none flex-shrink-0 ${
+            className={`flex items-center justify-between gap-2 ps-4 pe-2 py-2 border-b border-[var(--aster-floating-divider)] select-none touch-none flex-shrink-0 ${
               is_minimized ? "cursor-pointer" : "cursor-move"
             }`}
+            data-press-skip
+            draggable={false}
             role="presentation"
             onClick={handle_header_click}
-            onMouseDown={handle_header_mouse_down}
+            onMouseDown={prevent_drag_text_selection}
+            onPointerDown={handle_header_pointer_down}
           >
-            <h2 className="text-sm font-medium truncate flex-1 me-2 text-txt-primary">
-              {window_title}
-            </h2>
             <div
-              className="flex items-center gap-1"
+              className="flex min-w-0 flex-1 items-center gap-2"
+              data-testid="compose_header_title"
+            >
+              <h2
+                className="min-w-0 truncate text-sm font-medium text-txt-primary select-none"
+                draggable={false}
+              >
+                {window_title}
+              </h2>
+              <PriorityTag compose={compose_with_pickers} />
+            </div>
+            <div
+              className="flex flex-shrink-0 items-center gap-0.5"
               role="presentation"
               onClick={(e) => e.stopPropagation()}
             >
@@ -385,7 +435,8 @@ export function ComposeWindow({
                     ? t("mail.expand_compose")
                     : t("mail.minimize_compose")
                 }
-                className="transition-colors duration-150 p-1.5 w-7 h-7 flex items-center justify-center rounded hover_bg text-txt-muted"
+                className={COMPOSE_ICON_BUTTON_CLASS}
+                type="button"
                 onClick={on_toggle_minimize}
               >
                 <svg
@@ -404,7 +455,8 @@ export function ComposeWindow({
                     ? t("mail.exit_fullscreen")
                     : t("mail.enter_fullscreen")
                 }
-                className="transition-colors duration-150 p-1.5 w-7 h-7 flex items-center justify-center rounded hover_bg text-txt-muted"
+                className={COMPOSE_ICON_BUTTON_CLASS}
+                type="button"
                 onClick={() => set_is_expanded(!is_expanded)}
               >
                 {is_expanded ? (
@@ -439,7 +491,8 @@ export function ComposeWindow({
               </button>
               <button
                 aria-label={t("mail.close_compose")}
-                className="transition-colors duration-150 p-1.5 w-7 h-7 flex items-center justify-center rounded hover_bg text-txt-muted"
+                className={COMPOSE_ICON_BUTTON_CLASS}
+                type="button"
                 onClick={compose.handle_close}
               >
                 <CloseIcon className="w-4 h-4" />
@@ -449,10 +502,11 @@ export function ComposeWindow({
 
           {!is_minimized && (
             <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-              <div className="pt-3 relative z-20">
+              <div className="relative z-20">
                 <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]">
                   <button
-                    className="text-sm flex-shrink-0 text-txt-tertiary"
+                    className="text-sm flex-shrink-0 text-txt-tertiary select-none"
+                    draggable={false}
                     type="button"
                     onClick={(e) =>
                       e.currentTarget.parentElement
@@ -472,6 +526,7 @@ export function ComposeWindow({
                     is_creating_ghost={compose.ghost_mode.is_creating}
                     on_create_ghost={compose.ghost_mode.toggle_ghost_mode}
                     on_select={compose.set_selected_sender}
+                    on_select_typed={compose.select_typed_sender}
                     on_set_ghost_expiry={
                       compose.ghost_mode.set_ghost_expiry_days
                     }
@@ -483,7 +538,7 @@ export function ComposeWindow({
                 </div>
               </div>
 
-              <div className="pb-2 min-h-0 overflow-y-auto">
+              <div className="min-h-0 overflow-y-auto">
                 <ComposeFormFields
                   auto_focus_to={
                     !edit_draft && compose.recipients.to.length === 0
@@ -505,6 +560,7 @@ export function ComposeWindow({
           {!is_minimized && (
             <ComposeToolbar
               show_expiration
+              show_priority_tag={false}
               compose={compose_with_pickers}
               extra_toolbar_items={
                 <SignaturePicker
@@ -552,14 +608,18 @@ export function ComposeWindow({
             title={t("common.unsaved_changes_title")}
             variant="danger"
           />
+
+          <ReplyFromMismatchModal {...compose.reply_from_mismatch} />
         </ErrorBoundary>
         {shell_mode === "docked" && (
           <div
             aria-label={t("mail.resize_compose")}
             className="hidden sm:block absolute bottom-0 start-0 w-4 h-4 cursor-nesw-resize z-10 touch-none"
             role="button"
+            draggable={false}
             tabIndex={-1}
-            onMouseDown={handle_resize_start}
+            onMouseDown={prevent_drag_text_selection}
+            onPointerDown={handle_resize_start}
           />
         )}
       </div>

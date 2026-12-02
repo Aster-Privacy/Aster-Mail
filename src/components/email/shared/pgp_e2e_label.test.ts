@@ -89,7 +89,7 @@ describe("end-to-end flag for inbound PGP mail", () => {
     vault_state.passphrase = PASSPHRASE;
   });
 
-  it("marks a body decrypted with our key as end-to-end", async () => {
+  it("marks an unsigned body decrypted with our key as end-to-end", async () => {
     const key = await make_key("recipient@aster.cx");
 
     vault_state.vault = { identity_key: key.privateKey, previous_keys: [] };

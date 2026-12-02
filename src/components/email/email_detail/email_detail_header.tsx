@@ -35,6 +35,7 @@ import {
 import { Button, IslandIconButton, Tooltip } from "@aster/ui";
 
 import { ReportSpamIcon } from "@/components/email/spam_action_icons";
+import { leave_email_detail } from "@/components/email/email_detail/use_email_detail_shortcuts";
 import { MobileMenuButton } from "@/components/layout/sidebar";
 import {
   DropdownMenu,
@@ -69,6 +70,8 @@ interface EmailDetailHeaderProps {
   is_popup?: boolean;
   handle_view_source?: () => void;
   handle_report_spam?: () => void;
+  handle_report_phishing?: () => void;
+  is_phishing_reported?: boolean;
 }
 
 export function EmailDetailHeader({
@@ -93,9 +96,11 @@ export function EmailDetailHeader({
   is_popup = false,
   handle_view_source,
   handle_report_spam,
+  handle_report_phishing,
+  is_phishing_reported = false,
 }: EmailDetailHeaderProps) {
   return (
-    <div className="flex items-center gap-1 px-2 sm:px-3 py-2 border-b flex-shrink-0 border-edge-secondary">
+    <div className="flex items-center gap-1 px-2 sm:px-3 lg:px-5 py-2 border-b flex-shrink-0 border-edge-secondary">
       {!is_popup && (
         <div className="md:hidden me-1">
           <MobileMenuButton on_click={toggle_mobile_sidebar} />
@@ -103,7 +108,7 @@ export function EmailDetailHeader({
       )}
       {is_popup ? (
         <button
-          className="flex items-center gap-1.5 h-9 px-3 rounded-[14px] text-txt-secondary hover:bg-[var(--aster-hover)] transition-colors cursor-pointer border-none bg-transparent"
+          className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-txt-secondary hover:bg-[var(--aster-hover)] transition-colors cursor-pointer border-none bg-transparent"
           onClick={() => window.close()}
         >
           <XMarkIcon className="w-5 h-5 flex-shrink-0" />
@@ -111,18 +116,8 @@ export function EmailDetailHeader({
         </button>
       ) : (
         <button
-          className="flex items-center gap-1.5 h-9 px-3 rounded-[14px] text-txt-secondary hover:bg-[var(--aster-hover)] transition-colors cursor-pointer border-none bg-transparent"
-          onClick={() => {
-            const history_index = (
-              window.history.state as { idx?: number } | null
-            )?.idx;
-
-            if (typeof history_index === "number" && history_index > 0) {
-              navigate(-1);
-            } else {
-              navigate("/");
-            }
-          }}
+          className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-txt-secondary hover:bg-[var(--aster-hover)] transition-colors cursor-pointer border-none bg-transparent"
+          onClick={() => leave_email_detail(navigate, false)}
         >
           <ArrowLeftIcon className="w-5 h-5 flex-shrink-0 rtl:-scale-x-100" />
           <span className="text-sm font-medium">{t("common.back")}</span>
@@ -242,6 +237,19 @@ export function EmailDetailHeader({
               <DropdownMenuItem onClick={handle_report_spam}>
                 <ReportSpamIcon className="w-4 h-4 me-2" />
                 {t("mail.report_spam")}
+              </DropdownMenuItem>
+            )}
+            {handle_report_phishing && (
+              <DropdownMenuItem
+                disabled={is_phishing_reported}
+                onClick={handle_report_phishing}
+              >
+                <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
+                <span className="text-amber-500">
+                  {is_phishing_reported
+                    ? t("common.reported_as_phishing")
+                    : t("common.report_phishing")}
+                </span>
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />

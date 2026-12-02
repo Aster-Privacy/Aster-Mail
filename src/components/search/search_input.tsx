@@ -74,7 +74,7 @@ export function SearchInputBar({
       <div className="flex items-center gap-3">
         <button
           aria-label={t("common.close")}
-          className="search_icon_tile sm:hidden -ms-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px]"
+          className="search_icon_tile sm:hidden -ms-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg"
           onClick={on_close}
         >
           <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -109,7 +109,7 @@ export function SearchInputBar({
         {query && (
           <button
             aria-label={t("common.clear")}
-            className="search_icon_tile flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px]"
+            className="search_icon_tile flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg"
             onClick={on_clear_query}
           >
             <svg
@@ -124,7 +124,7 @@ export function SearchInputBar({
         {!on_search_submit && (
           <button
             aria-pressed={show_filters}
-            className={`search_icon_tile flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px]${show_filters ? " search_icon_tile_active" : ""}`}
+            className={`search_icon_tile flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg${show_filters ? " search_icon_tile_active" : ""}`}
             title={t("mail.toggle_filters")}
             onClick={on_toggle_filters}
           >
@@ -135,7 +135,7 @@ export function SearchInputBar({
         )}
         {!on_search_submit && query && has_results && (
           <button
-            className="search_icon_tile flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px]"
+            className="search_icon_tile flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg"
             title={t("mail.save_search")}
             onClick={on_show_save_dialog}
           >
@@ -148,7 +148,8 @@ export function SearchInputBar({
           <div className="relative">
             <button
               aria-expanded={show_clear_menu}
-              className={`search_icon_tile flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px]${show_clear_menu ? " search_icon_tile_active" : ""}`}
+              aria-haspopup="menu"
+              className={`search_icon_tile flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg${show_clear_menu ? " search_icon_tile_active" : ""}`}
               title={t("mail.clear_search_data")}
               onClick={on_toggle_clear_menu}
             >

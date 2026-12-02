@@ -46,11 +46,14 @@ import {
 
 import { AdvancedFilterModal } from "@/components/search/advanced_filter_modal";
 import { SearchContentBanner } from "@/components/search/search_content_banner";
-import { SearchResultSkeleton } from "@/components/search/search_results_list";
+import {
+  SEARCH_PREVIEW_ROW_LAYOUT,
+  SearchPreviewSkeleton,
+} from "@/components/search/search_results_list";
 import { CorrectionNotice } from "@/components/search/correction_notice";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { use_search_sender_trust } from "@/hooks/use_sender_trust";
-import { is_system_email } from "@/lib/utils";
+import { cn, is_aster_trusted_sender } from "@/lib/utils";
 import {
   format_date,
   format_date_short,
@@ -67,9 +70,15 @@ import { is_page_search_route, set_page_search } from "@/hooks/use_page_search";
 import { use_i18n } from "@/lib/i18n/context";
 import { has_open_overlay_layer } from "@/lib/overlay_layer_stack";
 import { use_preferences } from "@/contexts/preferences_context";
+import { use_folders } from "@/hooks/use_folders";
+import { use_tags } from "@/hooks/use_tags";
 import {
+  build_label_name_to_tokens,
   meets_min_search_length,
   scope_search_query,
+  scope_search_query_to_list,
+  search_list_scope_for_path,
+  search_list_scope_name,
   search_placeholder_label_key,
   search_view_for_path,
 } from "@/utils/search_query";
@@ -114,6 +123,25 @@ export function SearchBar({
   const location = useLocation();
   const scope_view = search_view_for_path(location.pathname);
   const scope_label_key = search_placeholder_label_key(scope_view);
+  const { state: folders_state } = use_folders();
+  const { state: tags_state } = use_tags();
+  const list_scope = useMemo(
+    () => search_list_scope_for_path(location.pathname),
+    [location.pathname],
+  );
+  const list_scope_name = useMemo(
+    () =>
+      search_list_scope_name(
+        list_scope,
+        folders_state.folders,
+        tags_state.tags,
+      ),
+    [list_scope, folders_state.folders, tags_state.tags],
+  );
+  const label_name_to_tokens = useMemo(
+    () => build_label_name_to_tokens(folders_state.folders, tags_state.tags),
+    [folders_state.folders, tags_state.tags],
+  );
   const is_page_filter = is_page_search_route(location.pathname);
   const page_filter_placeholder = `${t("mail.search_in")} ${
     location.pathname === "/contacts"
@@ -160,8 +188,14 @@ export function SearchBar({
   const is_view_scoped = !is_page_filter && !search_context;
   const scope_query = useCallback(
     (raw: string) =>
-      is_view_scoped ? scope_search_query(raw, scope_view) : raw.trim(),
-    [is_view_scoped, scope_view],
+      is_view_scoped
+        ? scope_search_query_to_list(
+            scope_search_query(raw, scope_view),
+            list_scope,
+            list_scope_name,
+          )
+        : raw.trim(),
+    [is_view_scoped, scope_view, list_scope, list_scope_name],
   );
 
   const close = useCallback(() => {
@@ -395,6 +429,7 @@ export function SearchBar({
     const timer = setTimeout(() => {
       void search(preview_search_query, {
         search_body: content_search_enabled,
+        label_name_to_tokens,
       });
     }, PREVIEW_DEBOUNCE_MS);
 
@@ -534,9 +569,11 @@ export function SearchBar({
             placeholder={
               is_page_filter
                 ? page_filter_placeholder
-                : scope_label_key
-                  ? `${t("mail.search_in")} ${t(scope_label_key)}`
-                  : t("common.search")
+                : list_scope_name
+                  ? `${t("mail.search_in")} ${list_scope_name}`
+                  : scope_label_key
+                    ? `${t("mail.search_in")} ${t(scope_label_key)}`
+                    : t("common.search")
             }
             role={is_page_filter ? undefined : "combobox"}
             type="text"
@@ -669,9 +706,9 @@ export function SearchBar({
               is_preview_loading &&
               preview_results.length === 0 && (
                 <div className="px-1.5 pb-2">
-                  <SearchResultSkeleton />
-                  <SearchResultSkeleton />
-                  <SearchResultSkeleton />
+                  <SearchPreviewSkeleton />
+                  <SearchPreviewSkeleton />
+                  <SearchPreviewSkeleton />
                 </div>
               )}
 
@@ -712,7 +749,7 @@ export function SearchBar({
                   </div>
                   <div className="search_divider_t p-1.5">
                     <button
-                      className="search_list_row w-full flex items-center gap-3 px-2.5 py-2 rounded-[var(--aster-radius-item,8px)] text-start text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      className="search_list_row w-full flex items-center gap-3 px-2.5 py-2 rounded-[var(--aster-radius-item)] text-start text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       type="button"
                       onClick={() => submit_full(preview_query)}
                     >
@@ -806,7 +843,10 @@ const PreviewRow = memo(function PreviewRow({
 
   return (
     <button
-      className="search_list_row w-full flex items-center gap-3 px-2.5 py-2 rounded-[var(--aster-radius-item,8px)] text-start"
+      className={cn(
+        "search_list_row rounded-[var(--aster-radius-item)] text-start",
+        SEARCH_PREVIEW_ROW_LAYOUT,
+      )}
       type="button"
       onClick={on_click}
     >
@@ -815,7 +855,7 @@ const PreviewRow = memo(function PreviewRow({
         image_url={marks_hidden ? undefined : result.avatar_url}
         name={participants}
         plain={marks_hidden}
-        sender_authenticated={!marks_hidden && is_system_email(result)}
+        sender_authenticated={!marks_hidden && is_aster_trusted_sender(result)}
         size="sm"
         use_domain_logo={
           preferences.show_profile_pictures !== false && !result.is_spam

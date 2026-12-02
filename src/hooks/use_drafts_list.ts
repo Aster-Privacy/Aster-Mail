@@ -30,7 +30,7 @@ import {
 import { invalidate_mail_stats, adjust_stats_drafts } from "./use_mail_stats";
 
 import {
-  list_drafts_with_content,
+  list_all_drafts_with_content,
   delete_draft,
   type DraftWithContent,
   type DraftAttachmentData,
@@ -42,8 +42,7 @@ import {
   format_email_list_timestamp,
   type FormatOptions,
 } from "@/utils/date_format";
-import { strip_html_tags } from "@/lib/html_sanitizer";
-import { build_list_preview } from "@/utils/preview_text";
+import { build_plain_preview } from "@/utils/preview_text";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { ignore_error } from "@/lib/ignore_error";
@@ -52,8 +51,7 @@ import {
   queued_send_draft_ids,
 } from "@/services/queued_send_drafts";
 
-const DRAFT_FETCH_LIMIT = 50;
-const FETCH_TIMEOUT_MS = 15_000;
+const FETCH_TIMEOUT_MS = 60_000;
 const UNDO_WINDOW_MS = 6_000;
 
 const PENDING_DELETES_KEY = "aster_draft_pending_deletes";
@@ -169,7 +167,7 @@ function transform_draft(
       : draft.content.subject || no_subject_text,
     preview: draft.is_undecryptable
       ? ""
-      : build_list_preview(strip_html_tags(draft.content.message)),
+      : build_plain_preview(draft.content.message),
     timestamp: format_email_list_timestamp(
       new Date(draft.updated_at),
       format_options,
@@ -204,6 +202,48 @@ function transform_draft(
   };
 }
 
+export function transform_draft_isolated(
+  draft: DraftWithContent,
+  format_options: FormatOptions,
+  no_recipients_text: string,
+  no_subject_text: string,
+  draft_category_text: string,
+  undecryptable_text: string,
+): DraftListItem {
+  try {
+    return transform_draft(
+      draft,
+      format_options,
+      no_recipients_text,
+      no_subject_text,
+      draft_category_text,
+      undecryptable_text,
+    );
+  } catch {
+    const fallback_timestamp = new Date(0).toISOString();
+
+    return transform_draft(
+      {
+        ...draft,
+        is_undecryptable: true,
+        updated_at: fallback_timestamp,
+        content: {
+          to_recipients: [],
+          cc_recipients: [],
+          bcc_recipients: [],
+          subject: "",
+          message: "",
+        },
+      },
+      format_options,
+      no_recipients_text,
+      no_subject_text,
+      draft_category_text,
+      undecryptable_text,
+    );
+  }
+}
+
 async function fetch_drafts_from_api(
   signal: AbortSignal,
   format_options: FormatOptions,
@@ -216,12 +256,12 @@ async function fetch_drafts_from_api(
 
   if (!vault) return null;
 
-  const response = await list_drafts_with_content(DRAFT_FETCH_LIMIT, vault);
+  const response = await list_all_drafts_with_content(vault);
 
   if (signal.aborted || !response.data) return null;
 
   const drafts = response.data.drafts.map((draft) =>
-    transform_draft(
+    transform_draft_isolated(
       draft,
       format_options,
       no_recipients_text,
@@ -705,7 +745,7 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
             subject: detail.subject || t("mail.no_subject"),
             draft_subject: detail.subject || "",
             is_undecryptable: false,
-            preview: build_list_preview(strip_html_tags(detail.message)),
+            preview: build_plain_preview(detail.message),
             timestamp: format_email_list_timestamp(new Date(), format_options),
             to_recipients: detail.to_recipients,
             cc_recipients: detail.cc_recipients,
@@ -768,6 +808,31 @@ export function use_drafts_list(is_active: boolean): UseDraftsListReturn {
       document.removeEventListener("visibilitychange", handle_visibility);
     };
   }, [is_active, has_keys, refresh, update_draft_in_list]);
+
+  const prefetch_wanted =
+    !is_active &&
+    !auth_loading &&
+    has_keys &&
+    is_authenticated &&
+    !preferences.low_network_mode;
+
+  useEffect(() => {
+    if (!prefetch_wanted || has_loaded_ref.current) return;
+
+    const run = () => {
+      if (!has_loaded_ref.current && get_vault_from_memory()) fetch_drafts();
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(run, { timeout: 6000 });
+
+      return () => window.cancelIdleCallback(handle);
+    }
+
+    const timer = window.setTimeout(run, 3000);
+
+    return () => window.clearTimeout(timer);
+  }, [prefetch_wanted, fetch_drafts]);
 
   const visible_drafts = useMemo(
     () =>

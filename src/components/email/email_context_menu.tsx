@@ -30,8 +30,6 @@ import {
 import {
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
-  EnvelopeIcon,
-  EnvelopeOpenIcon,
   FolderPlusIcon,
   TagIcon,
   ArchiveBoxIcon,
@@ -45,8 +43,13 @@ import {
   Squares2X2Icon,
   MagnifyingGlassIcon,
   ArrowTopRightOnSquareIcon,
+  PaperClipIcon,
 } from "@heroicons/react/24/outline";
 
+import {
+  MarkReadIcon,
+  MarkUnreadIcon,
+} from "@/components/email/read_state_icons";
 import {
   NotSpamIcon,
   ReportSpamIcon,
@@ -54,6 +57,7 @@ import {
 import { PinIcon } from "@/components/common/icons";
 import { category_icon } from "@/data/category_icons";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_forward_as_attachment } from "@/components/compose/use_forward_as_attachment";
 import {
   get_active_tab_options,
   get_version as get_category_index_version,
@@ -83,6 +87,7 @@ import {
   system_move_targets,
   type SystemMoveTarget,
 } from "@/lib/system_move_targets";
+import { can_report_phishing } from "@/components/email/viewer_shared/report_phishing";
 
 interface FolderOption {
   id: string;
@@ -134,6 +139,7 @@ export interface EmailContextMenuContentProps {
   on_move_to_inbox?: () => void;
   on_restore?: () => void;
   on_mark_not_spam?: () => void;
+  on_report_phishing?: () => void;
   on_category_change?: (category: EmailCategory) => void;
   categories_enabled?: boolean;
   disabled?: boolean;
@@ -178,11 +184,13 @@ function EmailContextMenuContentInner({
   on_move_to_inbox,
   on_restore,
   on_mark_not_spam,
+  on_report_phishing,
   on_category_change,
   categories_enabled = false,
   disabled = false,
 }: EmailContextMenuContentProps): React.ReactElement {
   const { t } = use_i18n();
+  const forward_mail_as_attachment = use_forward_as_attachment();
   const [loading_action, set_loading_action] = useState<string | null>(null);
 
   useSyncExternalStore(subscribe_category_index, get_category_index_version);
@@ -319,7 +327,7 @@ function EmailContextMenuContentInner({
   };
 
   return (
-    <ContextMenuContent className="w-56">
+    <ContextMenuContent className="min-w-56">
       {selection && (
         <>
           <ContextMenuLabel className="text-xs font-medium text-txt-muted">
@@ -386,6 +394,20 @@ function EmailContextMenuContentInner({
         </ContextMenuItem>
       )}
 
+      {!is_selection && on_forward && !is_drafts && !is_scheduled && (
+        <ContextMenuItem
+          disabled={loading_action === "forward_as_attachment"}
+          onClick={() =>
+            handle_action("forward_as_attachment", () =>
+              forward_mail_as_attachment([email.id]),
+            )
+          }
+        >
+          <PaperClipIcon className="me-2 h-4 w-4" />
+          {t("mail.forward_as_attachment")}
+        </ContextMenuItem>
+      )}
+
       {!is_selection &&
         (on_reply || on_forward) &&
         !is_sent &&
@@ -399,12 +421,12 @@ function EmailContextMenuContentInner({
         >
           {email.is_read ? (
             <>
-              <EnvelopeIcon className="me-2 h-4 w-4" />
+              <MarkUnreadIcon className="me-2 h-4 w-4" />
               {t("mail.mark_as_unread")}
             </>
           ) : (
             <>
-              <EnvelopeOpenIcon className="me-2 h-4 w-4" />
+              <MarkReadIcon className="me-2 h-4 w-4" />
               {t("mail.mark_as_read")}
             </>
           )}
@@ -416,7 +438,7 @@ function EmailContextMenuContentInner({
           disabled={loading_action === "mark_read"}
           onClick={() => handle_action("mark_read", on_mark_read)}
         >
-          <EnvelopeOpenIcon className="me-2 h-4 w-4" />
+          <MarkReadIcon className="me-2 h-4 w-4" />
           {t("mail.mark_as_read")}
         </ContextMenuItem>
       )}
@@ -426,7 +448,7 @@ function EmailContextMenuContentInner({
           disabled={loading_action === "mark_unread"}
           onClick={() => handle_action("mark_unread", on_mark_unread)}
         >
-          <EnvelopeIcon className="me-2 h-4 w-4" />
+          <MarkUnreadIcon className="me-2 h-4 w-4" />
           {t("mail.mark_as_unread")}
         </ContextMenuItem>
       )}
@@ -470,7 +492,7 @@ function EmailContextMenuContentInner({
               <ClockIcon className="me-2 h-4 w-4" />
               {t("mail.snooze")}
             </ContextMenuSubTrigger>
-            <ContextMenuSubContent className="w-48">
+            <ContextMenuSubContent className="min-w-48">
               <ContextMenuItem
                 onClick={() => {
                   handle_action("snooze", async () => {
@@ -724,6 +746,22 @@ function EmailContextMenuContentInner({
           >
             <ReportSpamIcon className="me-2 h-4 w-4" />
             {t("mail.report_spam")}
+          </ContextMenuItem>
+        )}
+
+      {!is_drafts &&
+        !is_scheduled &&
+        !is_sent &&
+        (is_selection || can_report_phishing(email.item_type)) &&
+        on_report_phishing && (
+          <ContextMenuItem
+            disabled={loading_action === "report_phishing"}
+            onClick={() => handle_action("report_phishing", on_report_phishing)}
+          >
+            <ReportSpamIcon className="me-2 h-4 w-4 text-amber-500" />
+            <span className="text-amber-500">
+              {t("common.report_phishing")}
+            </span>
           </ContextMenuItem>
         )}
 

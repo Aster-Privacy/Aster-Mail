@@ -25,14 +25,13 @@ import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { useMemo } from "react";
 
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
+import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { TrackingProtectionShield } from "@/components/email/tracking_protection_shield";
-import {
-  get_cached_iframe_height,
-  CONTENT_READY_FALLBACK_MS,
-} from "@/components/email/sandboxed_email_renderer";
+import { CONTENT_READY_FALLBACK_MS } from "@/components/email/sandboxed_email_renderer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
 import { use_i18n } from "@/lib/i18n/context";
+import { OfflineCopyNotice } from "@/components/email/failed_open_pending_replies";
 import { type DraftWithContent } from "@/services/api/multi_drafts";
 import { is_system_email } from "@/lib/utils";
 import {
@@ -55,19 +54,19 @@ import {
   get_external_content_mode,
 } from "@/components/email/viewer_shared";
 import { use_spam_confirm } from "@/components/email/use_spam_confirm";
+import { use_block_sender_confirm } from "@/components/email/use_block_sender_confirm";
 import {
-  execute_unsubscribe,
-  get_manual_unsubscribe_url,
-} from "@/utils/unsubscribe_detector";
+  reportable_message,
+  use_phishing_reported,
+} from "@/components/email/viewer_shared/report_phishing";
+import { execute_unsubscribe } from "@/utils/unsubscribe_detector";
+import { show_unsubscribe_toast } from "@/utils/unsubscribe_toast";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
 import { get_label_hints } from "@/stores/label_hints_store";
-import { show_action_toast } from "@/components/toast/action_toast";
 import {
   persist_unsubscribe,
   use_unsubscribed_senders,
 } from "@/hooks/use_unsubscribed_senders";
-import { is_any_lockdown_active } from "@/services/lockdown_store";
-import { request_external_link } from "@/utils/external_link_request";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 
 export type FullReplyData = ReplyData;
@@ -134,6 +133,8 @@ export function FullEmailViewer({
   const { is_unsubscribed, mark_unsubscribed } = use_unsubscribed_senders();
   const { get_tag_by_token } = use_tags();
   const { request_spam, spam_confirm_dialog } = use_spam_confirm();
+  const { request_block_sender, block_sender_dialog } =
+    use_block_sender_confirm();
   const viewer = use_email_viewer({
     email_id,
     local_email,
@@ -145,6 +146,13 @@ export function FullEmailViewer({
     use_refresh_listener: !local_email,
     grouped_email_ids,
   });
+  const phishing_target = reportable_message(
+    viewer.thread_messages,
+    email_id,
+    viewer.current_user_email,
+  );
+  const phishing_target_reported = use_phishing_reported(phishing_target?.id);
+
   use_viewer_keyboard_actions({
     enabled: handles_keyboard_actions,
     handles_unlisted: handles_unlisted_keyboard_actions,
@@ -237,24 +245,15 @@ export function FullEmailViewer({
     t,
   ]);
 
-  const [content_ready, set_content_ready] = useState(
-    () => !!get_cached_iframe_height(email_id),
-  );
+  const [content_ready, set_content_ready] = useState(false);
   const content_ready_email_ref = useRef(email_id);
 
   if (content_ready_email_ref.current !== email_id) {
     content_ready_email_ref.current = email_id;
-    const cached_now = !!get_cached_iframe_height(email_id);
-
-    if (cached_now !== content_ready) set_content_ready(cached_now);
+    if (content_ready) set_content_ready(false);
   }
 
   useEffect(() => {
-    const already_cached = !!get_cached_iframe_height(email_id);
-
-    set_content_ready(already_cached);
-    if (already_cached) return;
-
     const mark_ready = () => set_content_ready(true);
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
@@ -345,52 +344,29 @@ export function FullEmailViewer({
         build_unsubscribe_delivery(viewer.mail_item, email),
       );
 
-      if (result === "api") {
-        show_action_toast({
-          message: t("mail.successfully_unsubscribed"),
-          action_type: "not_spam",
-          email_ids: [],
+      const record = () =>
+        persist_unsubscribe(email.sender_email, email.sender || "", {
+          unsubscribe_link: info.unsubscribe_link,
+          list_unsubscribe_header: info.list_unsubscribe_header,
         });
+
+      show_unsubscribe_toast({
+        outcome: result,
+        info,
+        t,
+        on_page_opened: record,
+      });
+
+      if (result === "api") {
         mark_unsubscribed(email.sender_email);
-        persist_unsubscribe(
-          email.sender_email,
-          email.sender || "",
-          {
-            unsubscribe_link: info.unsubscribe_link,
-            list_unsubscribe_header: info.list_unsubscribe_header,
-          },
-          "manual",
-        );
+        record();
 
         return "success";
       }
-      show_action_toast({
-        message: t("mail.unsubscribe_manual_required"),
-        action_type: "not_spam",
-        email_ids: [],
-        duration_ms: 15000,
-        ...(!is_any_lockdown_active() && {
-          action_label: t("mail.open_unsubscribe_page"),
-          on_undo: async () => {
-            const url = get_manual_unsubscribe_url(info);
-
-            if (!url) return;
-            if (!(await request_external_link(url))) return;
-            persist_unsubscribe(email.sender_email, email.sender || "", {
-              unsubscribe_link: info.unsubscribe_link,
-              list_unsubscribe_header: info.list_unsubscribe_header,
-            });
-          },
-        }),
-      });
 
       return "manual";
     } catch {
-      show_action_toast({
-        message: t("mail.unsubscribe_failed"),
-        action_type: "not_spam",
-        email_ids: [],
-      });
+      show_unsubscribe_toast({ outcome: "error", info, t });
 
       return "manual";
     }
@@ -444,6 +420,8 @@ export function FullEmailViewer({
           show_back_button
           decrypt_failed={viewer.decrypt_failed}
           message_created_at={viewer.decrypt_failed_created_at}
+          payload_unavailable={viewer.payload_unavailable}
+          email_id={email_id}
           error={viewer.error}
           on_dismiss={on_back}
           on_retry={viewer.retry_load}
@@ -461,7 +439,7 @@ export function FullEmailViewer({
     !viewer.error;
 
   const viewer_content = (
-    <div className="flex flex-col h-full bg-surf-primary">
+    <div className="flex flex-col h-full bg-surf-primary" data-reading-pane="">
       <div className="flex items-center gap-1 px-2 sm:px-3 py-2 border-b border-edge-primary flex-shrink-0">
         <button
           className="flex items-center gap-1.5 px-2 py-1.5 me-1 rounded-[var(--aster-radius-control)] text-sm font-medium transition-all hover:bg-surf-hover text-txt-secondary"
@@ -501,6 +479,19 @@ export function FullEmailViewer({
               on_navigate_next={on_navigate_next}
               on_navigate_prev={on_navigate_prev}
               on_not_spam={viewer.handle_not_spam}
+              on_report_phishing={
+                phishing_target
+                  ? () =>
+                      request_spam(
+                        () =>
+                          viewer.handle_per_message_report_phishing(
+                            phishing_target,
+                          ),
+                        phishing_target.is_spam === true,
+                      )
+                  : undefined
+              }
+              is_phishing_reported={phishing_target_reported}
               on_pin_toggle={viewer.handle_pin_toggle}
               on_print={viewer.handle_print}
               on_read_toggle={viewer.handle_read_toggle}
@@ -528,6 +519,7 @@ export function FullEmailViewer({
           </div>
         )}
       </div>
+      {viewer.is_offline_copy && <OfflineCopyNotice />}
 
       <div className="relative flex-1 min-h-0">
         {show_content_skeleton && <EmailOpenSkeleton />}
@@ -536,7 +528,7 @@ export function FullEmailViewer({
           style={{ scrollbarGutter: "stable" }}
         >
           {email && (
-            <div className="w-full py-4 sm:py-5">
+            <div className="w-full max-w-[760px] mx-auto py-4 sm:py-5">
               <div className="px-4 sm:px-5 flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-3">
                 <h1 className="text-[22px] sm:text-2xl font-bold leading-[1.3] text-txt-primary break-words">
                   <span
@@ -555,6 +547,10 @@ export function FullEmailViewer({
                       sender_verification={email.sender_verification}
                       size={22}
                     />
+                    <SafetyNumberNotice
+                      email={email.sender_email}
+                      name={email.sender}
+                    />
                     {external_content_state.report && (
                       <TrackingProtectionShield
                         report={external_content_state.report}
@@ -566,7 +562,7 @@ export function FullEmailViewer({
                 </h1>
                 {viewer.mail_item?.is_spam === true && (
                   <EmailTag
-                    className="flex-shrink-0"
+                    className="flex-shrink-0 select-none"
                     label={t("mail.spam_label")}
                     variant="spam"
                   />
@@ -574,7 +570,7 @@ export function FullEmailViewer({
                 {label_chips.map((chip) => (
                   <EmailTag
                     key={chip.token}
-                    className="flex-shrink-0"
+                    className="flex-shrink-0 select-none"
                     custom_color={chip.color}
                     icon={(chip.icon as TagIconName) || "folder"}
                     label={chip.name}
@@ -614,9 +610,11 @@ export function FullEmailViewer({
                 on_print={viewer.handle_per_message_print}
                 on_reply={viewer.handle_per_message_reply}
                 on_reply_all={viewer.handle_per_message_reply_all}
+                on_block_sender={request_block_sender}
                 on_report_phishing={(msg) =>
-                  request_spam(() =>
-                    viewer.handle_per_message_report_phishing(msg),
+                  request_spam(
+                    () => viewer.handle_per_message_report_phishing(msg),
+                    msg.is_spam === true,
                   )
                 }
                 on_thread_draft_deleted={viewer.handle_thread_draft_deleted}
@@ -647,6 +645,7 @@ export function FullEmailViewer({
         </div>
       </div>
       {spam_confirm_dialog}
+      {block_sender_dialog}
       {viewer.permanent_delete_dialog}
     </div>
   );

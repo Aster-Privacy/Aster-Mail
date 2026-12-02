@@ -37,6 +37,8 @@ export interface OwnMailMutationEcho {
 
 let mutations: OwnMailMutation[] = [];
 let tracked_ids = 0;
+let bulk_holds = 0;
+let bulk_hold_deferred = false;
 
 function now_ms(): number {
   return Date.now();
@@ -158,4 +160,30 @@ export function claim_own_mail_mutation_echo(
 export function clear_own_mail_mutations(): void {
   mutations = [];
   tracked_ids = 0;
+  bulk_holds = 0;
+  bulk_hold_deferred = false;
+}
+
+export function begin_bulk_mutation_hold(): () => boolean {
+  bulk_holds += 1;
+
+  let released = false;
+
+  return () => {
+    if (released) return false;
+    released = true;
+    bulk_holds = Math.max(0, bulk_holds - 1);
+
+    if (bulk_holds > 0 || !bulk_hold_deferred) return false;
+    bulk_hold_deferred = false;
+
+    return true;
+  };
+}
+
+export function defer_during_bulk_mutation(): boolean {
+  if (bulk_holds === 0) return false;
+  bulk_hold_deferred = true;
+
+  return true;
 }

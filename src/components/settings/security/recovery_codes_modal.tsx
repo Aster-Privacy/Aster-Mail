@@ -50,7 +50,8 @@ import {
   generate_recovery_codes,
   RECOVERY_CODE_SET_SIZE,
 } from "@/services/crypto/key_manager_pgp";
-import { encrypt_vault } from "@/services/crypto/key_manager_pgp_vault";
+import { prepare_vault_write } from "@/services/crypto/key_manager_pgp_vault";
+import { vault_write_iterations } from "@/services/crypto/vault_level2";
 import {
   is_vault_conflict,
   MAX_VAULT_CONFLICT_RETRIES,
@@ -63,6 +64,12 @@ import {
 } from "@/services/crypto/memory_key_store";
 import { store_encrypted_vault } from "@/contexts/auth/session_passphrase";
 import { has_outdated_recovery_codes } from "@/services/crypto/recovery_code_refresh";
+import { is_rolled_back_vault } from "@/services/crypto/vault_generation";
+import {
+  TOTP_CODE_LENGTH,
+  normalize_totp_input,
+  step_up_error_key,
+} from "./recovery_codes_step_up";
 import {
   generate_recovery_key,
   encrypt_vault_backup,
@@ -72,6 +79,17 @@ import {
   matches_stored_code,
 } from "@/services/crypto/recovery_key";
 import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
+import {
+  current_recovery_backup_binding,
+  current_share_set_context,
+  is_recovery_backup_outdated,
+  is_recovery_backup_too_far,
+  refused_backup_generation,
+} from "@/services/crypto/recovery_backup_refresh";
+import {
+  is_backup_ahead,
+  raise_recovery_backup_floor,
+} from "@/services/crypto/recovery_backup_floor";
 import {
   save_recovery_backup,
   verify_codes_step_up,
@@ -85,6 +103,9 @@ import {
   derive_current_account_proof,
   read_kdf_version,
 } from "@/services/crypto/login_proof";
+import { step_up_key_assertion_if_enrolled } from "@/services/api/webauthn";
+import { STEP_UP_REQUIRED_CODE } from "@/services/api/step_up";
+import { user_facing_error } from "@/utils/user_facing_error";
 
 interface SaltResponse {
   salt: string;
@@ -100,6 +121,7 @@ interface DisplayCode {
 export type RecoveryCodesModalMode = "show" | "regenerate";
 
 const DEFER_AFTER_REJECTED_ATTEMPTS = 3;
+const MAX_BACKUP_REFUSAL_RETRIES = 1;
 
 function is_same_code_set(
   stored: readonly string[] | null | undefined,
@@ -209,13 +231,42 @@ export function RecoveryCodesModal({
       salt,
       read_kdf_version(salt_response.data.kdf_version),
     );
+    let hardware_key_assertion;
+
+    try {
+      hardware_key_assertion = await step_up_key_assertion_if_enrolled(
+        salt_response.data.totp_required,
+      );
+    } catch (caught) {
+      set_error(user_facing_error(caught, t("common.step_up_error")));
+
+      return null;
+    }
+
     const step_up = await verify_codes_step_up(
       hash,
-      totp_required && totp_code.trim() ? totp_code.trim() : undefined,
+      totp_required && totp_code ? totp_code : undefined,
+      hardware_key_assertion,
     );
 
     if (step_up.error || !step_up.data?.step_up_token) {
-      set_error(step_up.error || t("settings.incorrect_password_error"));
+      const error_key = step_up_error_key(step_up);
+
+      if (step_up.server_code === "TOTP_REQUIRED") {
+        set_totp_required(true);
+        set_totp_code("");
+      }
+      if (
+        step_up.server_code === "INVALID_TWO_FACTOR_CODE" ||
+        step_up.server_code === "TOTP_CODE_REPLAYED"
+      ) {
+        set_totp_code("");
+      }
+      set_error(
+        error_key
+          ? t(error_key)
+          : step_up.error || t("settings.incorrect_password_error"),
+      );
       rejected_attempts_ref.current += 1;
 
       if (rejected_attempts_ref.current >= DEFER_AFTER_REJECTED_ATTEMPTS) {
@@ -283,6 +334,9 @@ export function RecoveryCodesModal({
     new_codes: string[],
     recovery_key: Uint8Array,
   ) => {
+    let refused_generation: number | null = null;
+    let backup_refusals = 0;
+
     for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
       const latest = await read_latest_vault(passphrase);
 
@@ -290,6 +344,13 @@ export function RecoveryCodesModal({
         return {
           status: "failed" as const,
           failed: t("settings.failed_verify_password"),
+        };
+      }
+
+      if (user?.id && is_rolled_back_vault(user.id, latest.vault)) {
+        return {
+          status: "failed" as const,
+          failed: t("errors.vault_rolled_back"),
         };
       }
 
@@ -305,37 +366,104 @@ export function RecoveryCodesModal({
         };
       }
 
-      const updated_vault = { ...latest.vault, recovery_codes: new_codes };
+      const context = await current_share_set_context();
+      const binding = await current_recovery_backup_binding(
+        latest.vault,
+        context.server_generation,
+        refused_generation ?? 0,
+      );
+
+      if (is_backup_ahead(binding, refused_generation)) {
+        return {
+          status: "failed" as const,
+          failed: t("settings.recovery_codes_backup_ahead"),
+        };
+      }
+
+      const updated_vault = {
+        ...latest.vault,
+        recovery_codes: new_codes,
+        ...(binding
+          ? {
+              recovery_backup_generation: binding.generation,
+              recovery_backup_v2: true,
+            }
+          : {}),
+      };
       const new_backup = await encrypt_vault_backup(
         await build_backup_vault(updated_vault, passphrase),
         recovery_key,
+        binding,
       );
       const new_shares = await generate_all_recovery_shares(
         new_codes,
         recovery_key,
+        context.share_options,
       );
-      const { encrypted_vault, vault_nonce } = await encrypt_vault(
+      const vault_write = await prepare_vault_write(
         updated_vault,
         passphrase,
+        vault_write_iterations(latest.encrypted_vault),
+      );
+      const {
+        response: save_response,
+        sealed: { encrypted_vault, vault_nonce },
+      } = await vault_write.write((sealed, kdf_field) =>
+        save_recovery_backup(
+          new_backup.encrypted_data,
+          new_backup.nonce,
+          new_backup.salt,
+          new_shares,
+          {
+            step_up_token,
+            encrypted_vault: sealed.encrypted_vault,
+            vault_nonce: sealed.vault_nonce,
+            vault_format: updated_vault.vault_format,
+            ...(latest.vault_sha256
+              ? { expected_vault_sha256: latest.vault_sha256 }
+              : {}),
+            ...kdf_field,
+          },
+        ),
       );
 
-      const save_response = await save_recovery_backup(
-        new_backup.encrypted_data,
-        new_backup.nonce,
-        new_backup.salt,
-        new_shares,
-        {
-          step_up_token,
-          encrypted_vault,
-          vault_nonce,
-          vault_format: updated_vault.vault_format,
-          ...(latest.vault_sha256
-            ? { expected_vault_sha256: latest.vault_sha256 }
-            : {}),
-        },
-      );
+      if (is_recovery_backup_outdated(save_response)) {
+        if (backup_refusals >= MAX_BACKUP_REFUSAL_RETRIES) {
+          const out_of_reach =
+            is_recovery_backup_too_far(save_response) &&
+            is_backup_ahead(
+              binding,
+              refused_backup_generation(
+                save_response,
+                binding?.generation ?? 0,
+              ),
+            );
+
+          return {
+            status: "failed" as const,
+            failed: t(
+              out_of_reach
+                ? "settings.recovery_codes_backup_ahead"
+                : "settings.recovery_codes_save_failed",
+            ),
+          };
+        }
+        backup_refusals += 1;
+        refused_generation = refused_backup_generation(
+          save_response,
+          binding?.generation ?? 0,
+        );
+        continue;
+      }
 
       if (is_vault_conflict(save_response)) continue;
+
+      if (
+        save_response.status === 403 &&
+        save_response.server_code === STEP_UP_REQUIRED_CODE
+      ) {
+        return { status: "step_up_required" as const };
+      }
 
       if (save_response.error || !save_response.data?.success) {
         return {
@@ -343,6 +471,10 @@ export function RecoveryCodesModal({
           failed:
             save_response.error || t("settings.recovery_codes_save_failed"),
         };
+      }
+
+      if (binding) {
+        raise_recovery_backup_floor(binding.user_id, binding.generation);
       }
 
       return {
@@ -417,6 +549,12 @@ export function RecoveryCodesModal({
         return;
       }
 
+      if (saved.status === "step_up_required") {
+        set_step("verify");
+
+        return;
+      }
+
       if (saved.status === "failed") {
         set_error(saved.failed);
         set_can_defer(true);
@@ -458,7 +596,7 @@ export function RecoveryCodesModal({
       return;
     }
 
-    if (totp_required && !totp_code.trim()) {
+    if (totp_required && totp_code.length !== TOTP_CODE_LENGTH) {
       set_error(t("settings.please_enter_2fa_code"));
 
       return;
@@ -636,16 +774,13 @@ export function RecoveryCodesModal({
                     disabled={is_working}
                     id="codes-totp-code"
                     inputMode="numeric"
-                    maxLength={6}
                     placeholder="000000"
                     status={error ? "error" : "default"}
                     type="text"
                     value={totp_code}
                     onChange={(e) => {
                       set_totp_code(
-                        apply_input_transform(e.target, (v) =>
-                          v.replace(/\D/g, "").slice(0, 6),
-                        ),
+                        apply_input_transform(e.target, normalize_totp_input),
                       );
                       if (error) set_error("");
                     }}

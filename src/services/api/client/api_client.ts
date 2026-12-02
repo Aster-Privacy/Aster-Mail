@@ -20,11 +20,16 @@
 //
 import { Capacitor } from "@capacitor/core";
 
+import { account_index_routing_enabled } from "@/lib/account_index_url";
+import { tab_shares_session_cookies } from "@/lib/tab_account";
+
 import {
   get_csrf_token_from_cookie,
   set_csrf_token,
   clear_csrf_cache,
+  csrf_cookie_went_missing,
   is_state_changing_method,
+  wait_for_csrf_token,
 } from "../csrf";
 import { request_cache } from "../request_cache";
 import { token_subject } from "./token_subject";
@@ -53,6 +58,7 @@ import {
   PROACTIVE_REFRESH_THRESHOLD_MINUTES,
   PendingTokenWrite,
   REFRESH_INTERVAL_MINUTES,
+  REFRESH_TOKEN_REVOKED_SERVER_CODE,
   RequestConfig,
   SessionReestablishResult,
   TAURI_AUTH_SLOT_ACCESS,
@@ -67,10 +73,12 @@ import {
   CLIENT_UPGRADE_REQUIRED_EVENT,
   CLIENT_VAULT_LEVEL,
   VAULT_LEVEL_HEADER,
+  GUARD_HEADER,
   get_error_code_from_status,
   is_auth_endpoint,
   is_identity_establishing_endpoint,
   is_session_check_endpoint,
+  waits_for_session_refresh,
   is_offline_tombstoned,
   is_pending_deletion_error,
   is_tauri_env,
@@ -82,17 +90,32 @@ import {
 } from "./helpers";
 import { should_show_server_message } from "./server_message";
 import {
+  dispatch_guard_held,
+  guard_error_response,
+  guard_held_from_success,
+} from "./guard_response";
+import {
   MAX_PREEMPTIONS_PER_REQUEST,
   track_background_request,
   wait_for_foreground_idle,
   type BackgroundRequest,
 } from "./request_priority";
+import {
+  rate_limit_retry_jitter_ms,
+  should_retry_rate_limited,
+} from "./rate_limit_policy";
+import {
+  pause_background_requests,
+  wait_for_background_window,
+} from "./request_governor";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 import { extend_passphrase_timeout } from "@/services/crypto/memory_key_store";
 import { record_vault_iterations_from_response } from "@/services/crypto/vault_level2";
 import { get_device_id } from "@/services/device_id";
 import { ignore_error } from "@/lib/ignore_error";
+import { note_server_date } from "@/lib/server_clock";
+import { note_transient_failure } from "@/services/crypto/decrypt_readiness";
 import {
   routed_fetch,
   get_effective_base_url,
@@ -106,13 +129,19 @@ import {
   report_client_error,
 } from "@/services/error_reporter";
 
+const ALIAS_SENDING_DISABLED_SERVER_CODE = "ALIAS_SENDING_DISABLED";
+
 const RATE_LIMIT_DEFAULT_HOLD_MS = 2000;
 const RATE_LIMIT_MAX_HOLD_MS = 15_000;
-const RATE_LIMIT_RETRY_MAX_HOLD_MS = 5000;
 const REFRESH_MIN_GAP_MS = 5000;
+const CSRF_WAIT_MAX_MS = 3000;
 const REFRESH_LOCK_WAIT_MS = 20_000;
 const OUTGOING_CHECKPOINT_TIMEOUT_MS = 6000;
+const REQUEST_HOLD_MAX_WAIT_MS = 20_000;
+const REQUEST_HOLD_TIMED_OUT = Symbol("request_hold_timed_out");
 const REFRESH_LOCK_PREFIX = "aster-session-refresh";
+const REFRESH_RECOVERY_ATTEMPTS = 3;
+const REFRESH_RECOVERY_BACKOFF_MS = 1000;
 
 interface TimedResponse {
   response: Response;
@@ -123,6 +152,48 @@ interface TimedResponse {
 function is_abort_error(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
 }
+
+const TRANSIENT_RESPONSE_CODES = new Set(["NETWORK_ERROR", "TIMEOUT_ERROR"]);
+const TRANSIENT_RESPONSE_STATUSES = new Set([401, 403, 408, 425, 429]);
+
+function is_transient_response(result: {
+  error?: unknown;
+  code?: unknown;
+  status?: unknown;
+}): boolean {
+  if (!result.error) return false;
+  if (
+    typeof result.code === "string" &&
+    TRANSIENT_RESPONSE_CODES.has(result.code)
+  ) {
+    return true;
+  }
+
+  return (
+    typeof result.status === "number" &&
+    (TRANSIENT_RESPONSE_STATUSES.has(result.status) || result.status >= 500)
+  );
+}
+
+const RECOVERY_RETRY_STATUSES = new Set([408, 425, 429]);
+
+function is_transient_recovery_failure(result: {
+  code?: unknown;
+  status?: unknown;
+}): boolean {
+  if (
+    typeof result.code === "string" &&
+    TRANSIENT_RESPONSE_CODES.has(result.code)
+  ) {
+    return true;
+  }
+
+  if (typeof result.status !== "number" || result.status === 0) return true;
+
+  return RECOVERY_RETRY_STATUSES.has(result.status) || result.status >= 500;
+}
+
+const EXPECTED_USER_HEADER = "X-Aster-Expected-User";
 
 export class ApiClient {
   private refresh_timeout: number | null = null;
@@ -141,6 +212,7 @@ export class ApiClient {
   private _cached_user_info: CachedUserInfo | null = null;
   private last_refresh_timestamp: number = 0;
   private last_refresh_attempt_at: number = 0;
+  private last_completed_refresh_at: number = 0;
   private refresh_failures: number = 0;
   private refresh_retry_at: number = 0;
   private session_expired_dispatched: boolean = false;
@@ -350,9 +422,7 @@ export class ApiClient {
 
   private async persist_native_csrf(token: string): Promise<void> {
     try {
-      const { native_token_set } = await import(
-        "@/native/secure_token_store"
-      );
+      const { native_token_set } = await import("@/native/secure_token_store");
 
       await native_token_set(NATIVE_CSRF_KEY, token);
     } catch (caught) {
@@ -362,9 +432,7 @@ export class ApiClient {
 
   private async load_native_csrf(): Promise<string | null> {
     try {
-      const { native_token_get } = await import(
-        "@/native/secure_token_store"
-      );
+      const { native_token_get } = await import("@/native/secure_token_store");
 
       return await native_token_get(NATIVE_CSRF_KEY);
     } catch {
@@ -374,9 +442,8 @@ export class ApiClient {
 
   private async clear_native_csrf(): Promise<void> {
     try {
-      const { native_token_remove } = await import(
-        "@/native/secure_token_store"
-      );
+      const { native_token_remove } =
+        await import("@/native/secure_token_store");
 
       await native_token_remove(NATIVE_CSRF_KEY);
     } catch (caught) {
@@ -397,6 +464,28 @@ export class ApiClient {
       return false;
     }
 
+    for (
+      let attempt = 0;
+      attempt < REFRESH_RECOVERY_ATTEMPTS;
+      attempt += 1
+    ) {
+      if (attempt > 0) {
+        await this.delay(REFRESH_RECOVERY_BACKOFF_MS * attempt);
+      }
+
+      const outcome = await this.attempt_refresh_cookie_recovery();
+
+      if (outcome !== "transient") {
+        return outcome === "recovered";
+      }
+    }
+
+    return false;
+  }
+
+  private async attempt_refresh_cookie_recovery(): Promise<
+    "recovered" | "denied" | "transient"
+  > {
     try {
       const body: { refresh_token?: string; expected_user_id?: string } = {};
 
@@ -417,12 +506,13 @@ export class ApiClient {
       }>("/core/v1/auth/refresh", body, { skip_session_refresh: true });
 
       if (!response.data?.csrf_token) {
-        return false;
+        return is_transient_recovery_failure(response) ? "transient" : "denied";
       }
 
       clear_csrf_cache();
       this.set_csrf(response.data.csrf_token);
       this.last_refresh_timestamp = Date.now();
+      this.last_completed_refresh_at = this.last_refresh_timestamp;
 
       if (response.data.access_token) {
         this.set_dev_token(
@@ -431,9 +521,9 @@ export class ApiClient {
         );
       }
 
-      return true;
+      return "recovered";
     } catch {
-      return false;
+      return "transient";
     }
   }
 
@@ -540,6 +630,26 @@ export class ApiClient {
     return settled.finally(() => {
       if (this.request_hold === hold) this.request_hold = null;
     });
+  }
+
+  private async wait_for_request_hold(
+    settled: Promise<boolean | null>,
+  ): Promise<boolean | null | typeof REQUEST_HOLD_TIMED_OUT> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    try {
+      return await Promise.race([
+        settled,
+        new Promise<typeof REQUEST_HOLD_TIMED_OUT>((resolve) => {
+          timer = setTimeout(
+            () => resolve(REQUEST_HOLD_TIMED_OUT),
+            REQUEST_HOLD_MAX_WAIT_MS,
+          );
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   private release_request_hold(): void {
@@ -703,6 +813,12 @@ export class ApiClient {
   }
 
   async load_tokens_for_account(account_id: string): Promise<boolean> {
+    return (await this.load_account_token_state(account_id)) === "loaded";
+  }
+
+  private async load_account_token_state(
+    account_id: string,
+  ): Promise<"loaded" | "missing" | "unavailable"> {
     try {
       const { get_account_tokens } = await import("@/services/account_manager");
       const tokens = await get_account_tokens(account_id);
@@ -728,20 +844,27 @@ export class ApiClient {
           sessionStorage.setItem(DEV_TOKEN_KEY, tokens.access_token);
         }
 
-        return true;
+        return "loaded";
       }
 
       if (tokens.refresh_token) {
-        return true;
+        return "loaded";
       }
     } catch (caught) {
       ignore_error(
         "services/api/client/api_client:load_tokens_for_account",
         caught,
       );
+
+      if (
+        caught instanceof Error &&
+        caught.name === "DesktopRefreshStoreUnavailableError"
+      ) {
+        return "unavailable";
+      }
     }
 
-    return false;
+    return "missing";
   }
 
   clear_in_memory_token(): void {
@@ -850,8 +973,9 @@ export class ApiClient {
       await this.refresh_promise.catch(() => undefined);
     }
 
-    const refreshed_at = this.last_refresh_timestamp;
-    let is_fresh = Date.now() - refreshed_at < REFRESH_MIN_GAP_MS;
+    const refreshed_at = this.last_completed_refresh_at;
+    let is_fresh =
+      refreshed_at > 0 && Date.now() - refreshed_at < REFRESH_MIN_GAP_MS;
 
     if (!is_fresh) {
       const gap_left_ms =
@@ -867,7 +991,7 @@ export class ApiClient {
         ignore_error("services/api/client/api_client:recover_session", caught);
       }
 
-      is_fresh = this.last_refresh_timestamp !== refreshed_at;
+      is_fresh = this.last_completed_refresh_at !== refreshed_at;
     }
 
     return (
@@ -938,6 +1062,7 @@ export class ApiClient {
   ): Promise<void> {
     this.is_authenticated_flag = true;
     this.last_refresh_timestamp = Date.now();
+    this.last_completed_refresh_at = this.last_refresh_timestamp;
     this.reset_refresh_backoff();
     clear_csrf_cache();
     this.set_csrf(data.csrf_token);
@@ -1014,6 +1139,15 @@ export class ApiClient {
           return;
         }
 
+        if (
+          response.server_code === REFRESH_TOKEN_REVOKED_SERVER_CODE &&
+          !this.account_add_in_progress
+        ) {
+          this.end_session_after_revoked_refresh();
+
+          return;
+        }
+
         if (this.is_transient_error_code(response.code)) {
           if (attempt < max_retries - 1) {
             await this.delay(retry_delay_base * (attempt + 1));
@@ -1085,6 +1219,20 @@ export class ApiClient {
         this.note_refresh_failure();
       }
     }
+  }
+
+  private end_session_after_revoked_refresh(): void {
+    this.is_authenticated_flag = false;
+    request_cache.clear();
+    this._cached_user_info = null;
+    if (this.refresh_timeout) {
+      clearTimeout(this.refresh_timeout);
+      this.refresh_timeout = null;
+    }
+    if (this.intentional_logout) return;
+    if (this.session_expired_dispatched) return;
+    this.session_expired_dispatched = true;
+    window.dispatchEvent(new Event("astermail:session-ended"));
   }
 
   private dispatch_session_expired(force: boolean = false): void {
@@ -1341,6 +1489,26 @@ export class ApiClient {
     return this.dev_access_token;
   }
 
+  session_transport(): {
+    credentials: RequestCredentials;
+    headers: Record<string, string>;
+  } {
+    const headers: Record<string, string> = {};
+
+    if (this.dev_access_token) {
+      headers["Authorization"] = `Bearer ${this.dev_access_token}`;
+    }
+
+    if (this.expected_user_id && account_index_routing_enabled()) {
+      headers[EXPECTED_USER_HEADER] = this.expected_user_id;
+    }
+
+    return {
+      credentials: tab_shares_session_cookies() ? "include" : "omit",
+      headers,
+    };
+  }
+
   get_active_refresh_token(): string | null {
     return this.active_refresh_token;
   }
@@ -1377,9 +1545,13 @@ export class ApiClient {
   async reestablish_session_for_account(
     account_id: string,
   ): Promise<SessionReestablishResult> {
-    const loaded = await this.load_tokens_for_account(account_id);
+    const token_state = await this.load_account_token_state(account_id);
 
-    if (!loaded) {
+    if (token_state === "unavailable") {
+      return "unavailable";
+    }
+
+    if (token_state !== "loaded") {
       return "expired";
     }
 
@@ -1555,6 +1727,7 @@ export class ApiClient {
 
       this.has_ever_authenticated = true;
       this.last_refresh_timestamp = Date.now();
+      this.last_completed_refresh_at = this.last_refresh_timestamp;
 
       if (!cookies_reissued) {
         cookies_reissued = await reissue_cookies();
@@ -1642,7 +1815,6 @@ export class ApiClient {
       try {
         const response = await this.get<CachedUserInfo>("/core/v1/auth/me", {
           skip_cache: true,
-          skip_dedup: true,
         });
 
         if (response.data?.user_id) {
@@ -1681,6 +1853,8 @@ export class ApiClient {
   }
 
   async clear_session_cookies(): Promise<boolean> {
+    if (!tab_shares_session_cookies()) return true;
+
     await this.await_outgoing_session_checkpoint();
 
     try {
@@ -1807,6 +1981,18 @@ export class ApiClient {
     }
   }
 
+  private csrf_cookie_needs_renewal(
+    endpoint: string,
+    skip_session_refresh: boolean,
+  ): boolean {
+    if (skip_session_refresh || !this.is_authenticated_flag) return false;
+    if (this.dev_access_token) return false;
+    if (Capacitor.isNativePlatform() || is_tauri_env()) return false;
+    if (is_auth_endpoint(endpoint)) return false;
+
+    return csrf_cookie_went_missing();
+  }
+
   private async ensure_csrf_token(
     endpoint: string,
     skip_session_refresh: boolean,
@@ -1839,6 +2025,17 @@ export class ApiClient {
     endpoint: string,
     config: RequestConfig = {},
   ): Promise<ApiResponse<T>> {
+    const result = await this.send_request<T>(endpoint, config);
+
+    if (is_transient_response(result)) note_transient_failure();
+
+    return result;
+  }
+
+  private async send_request<T>(
+    endpoint: string,
+    config: RequestConfig = {},
+  ): Promise<ApiResponse<T>> {
     if (
       is_app_network_locked() &&
       !is_endpoint_allowed_while_locked(endpoint)
@@ -1851,15 +2048,22 @@ export class ApiClient {
 
     const hold = this.request_hold;
 
-    if (
-      hold &&
-      !is_session_check_endpoint(endpoint) &&
-      !(await hold.settled)
-    ) {
-      return {
-        error: this.get_generic_error_message("UNAUTHORIZED"),
-        code: "UNAUTHORIZED",
-      };
+    if (hold && !is_session_check_endpoint(endpoint)) {
+      const hold_result = await this.wait_for_request_hold(hold.settled);
+
+      if (hold_result === REQUEST_HOLD_TIMED_OUT) {
+        return {
+          error: this.get_generic_error_message("TIMEOUT_ERROR"),
+          code: "TIMEOUT_ERROR",
+        };
+      }
+
+      if (!hold_result) {
+        return {
+          error: this.get_generic_error_message("UNAUTHORIZED"),
+          code: "UNAUTHORIZED",
+        };
+      }
     }
 
     await this.refresh_before_logout(
@@ -1878,6 +2082,7 @@ export class ApiClient {
       timeout = get_effective_timeout(DEFAULT_TIMEOUT),
       retry = get_effective_retry_count(DEFAULT_RETRY_COUNT),
       retry_delay = get_effective_retry_delay(DEFAULT_RETRY_DELAY),
+      retry_on_timeout = true,
       cache_ttl: _cache_ttl,
       skip_cache: _skip_cache,
       skip_session_refresh = false,
@@ -1891,6 +2096,7 @@ export class ApiClient {
       "Content-Type": "application/json",
       "X-Aster-Client": CLIENT_PLATFORM_HEADER,
       [VAULT_LEVEL_HEADER]: CLIENT_VAULT_LEVEL,
+      [GUARD_HEADER]: "1",
       ...((options.headers as Record<string, string>) || {}),
     };
 
@@ -1912,30 +2118,51 @@ export class ApiClient {
       headers["Authorization"] = `Bearer ${this.dev_access_token}`;
     }
 
+    if (this.expected_user_id && account_index_routing_enabled()) {
+      headers[EXPECTED_USER_HEADER] = this.expected_user_id;
+    }
+
+    const request_credentials: RequestCredentials =
+      tab_shares_session_cookies() ? "include" : "omit";
+    let renewed_before_send = false;
+
     const method = options.method || "GET";
 
     options.body = with_declared_platform(endpoint, options.body);
 
-    if (is_state_changing_method(method)) {
-      if (
-        this.refresh_promise &&
-        !skip_session_refresh &&
-        !endpoint.includes("/auth/refresh") &&
-        !endpoint.includes("/auth/login") &&
-        !endpoint.includes("/auth/register") &&
-        !endpoint.includes("/auth/logout") &&
-        !endpoint.includes("/auth/clear-session")
-      ) {
-        await this.refresh_promise.catch(() => undefined);
-      }
+    if (
+      this.refresh_promise &&
+      waits_for_session_refresh(endpoint, skip_session_refresh)
+    ) {
+      await this.refresh_promise.catch(() => undefined);
+    }
 
+    if (is_state_changing_method(method)) {
       let csrf_token = get_csrf_token_from_cookie();
+
+      if (
+        csrf_token &&
+        this.csrf_cookie_needs_renewal(endpoint, skip_session_refresh)
+      ) {
+        renewed_before_send = true;
+        await this.recover_session();
+        csrf_token = get_csrf_token_from_cookie();
+      }
 
       if (!csrf_token) {
         csrf_token = await this.ensure_csrf_token(
           endpoint,
           skip_session_refresh,
         );
+      }
+
+      if (
+        !csrf_token &&
+        this.is_authenticated_flag &&
+        !this.dev_access_token &&
+        waits_for_session_refresh(endpoint, skip_session_refresh)
+      ) {
+        csrf_token = await wait_for_csrf_token(CSRF_WAIT_MAX_MS);
       }
 
       if (csrf_token) {
@@ -1948,10 +2175,10 @@ export class ApiClient {
       error: this.get_generic_error_message("UNKNOWN_ERROR"),
       code: "UNKNOWN_ERROR",
     };
-    let has_attempted_refresh = false;
+    let has_attempted_refresh = renewed_before_send;
     let has_attempted_cookie_resync = false;
 
-    let rate_limit_retried = false;
+    let rate_limit_retries = 0;
     let preemptions = 0;
 
     const replay_safe = !is_state_changing_method(method);
@@ -1973,6 +2200,7 @@ export class ApiClient {
         await this.wait_for_rate_limit_window();
 
         if (request_priority === "background") {
+          await wait_for_background_window();
           await wait_for_foreground_idle();
           background = track_background_request();
         }
@@ -1980,11 +2208,17 @@ export class ApiClient {
         const started_at = Date.now();
         const timed = await this.request_with_timeout(
           url,
-          { ...options, headers, credentials: "include" },
+          { ...options, headers, credentials: request_credentials },
           timeout,
           background?.controller,
         );
         const { response, read_text } = timed;
+
+        note_server_date(
+          response.headers?.get?.("date"),
+          started_at,
+          Date.now(),
+        );
 
         release_deadline = timed.release;
 
@@ -2005,6 +2239,21 @@ export class ApiClient {
           }
 
           const error_code = get_error_code_from_status(response.status);
+
+          const guard_result = guard_error_response<T>(
+            endpoint,
+            response.status,
+            error_data,
+            this.get_generic_error_message(error_code),
+            response.status === 429
+              ? parse_retry_after_header(
+                  response.headers.get("retry-after"),
+                  Date.now(),
+                )
+              : undefined,
+          );
+
+          if (guard_result) return guard_result;
 
           if (
             response.status === 403 &&
@@ -2031,11 +2280,7 @@ export class ApiClient {
             if (!has_attempted_refresh) {
               has_attempted_refresh = true;
               clear_csrf_cache();
-              try {
-                await this.refresh_session({ after_unauthorized: true });
-              } catch (e) {
-                if (import.meta.env.DEV) console.error(e);
-              }
+              await this.recover_session();
               if (this.is_authenticated_flag) {
                 if (this.dev_access_token) {
                   headers["Authorization"] = `Bearer ${this.dev_access_token}`;
@@ -2163,7 +2408,11 @@ export class ApiClient {
           ) {
             const on_auth_endpoint = is_auth_endpoint(endpoint);
 
-            if (!skip_upgrade_prompt && !on_auth_endpoint) {
+            if (
+              !skip_upgrade_prompt &&
+              !on_auth_endpoint &&
+              is_state_changing_method(method)
+            ) {
               window.dispatchEvent(
                 new CustomEvent("aster:plan-limit-hit", {
                   detail: {
@@ -2229,7 +2478,8 @@ export class ApiClient {
             response.status === 426 &&
             error_data.code === CLIENT_UPGRADE_REQUIRED
           ) {
-            const message = get_active_translations().errors.client_upgrade_required;
+            const message =
+              get_active_translations().errors.client_upgrade_required;
 
             window.dispatchEvent(
               new CustomEvent(CLIENT_UPGRADE_REQUIRED_EVENT, {
@@ -2325,12 +2575,17 @@ export class ApiClient {
               error_data.resets_at,
             );
 
+            pause_background_requests(hold_ms);
+
             if (
-              !rate_limit_retried &&
-              !is_state_changing_method(method) &&
-              hold_ms <= RATE_LIMIT_RETRY_MAX_HOLD_MS
+              should_retry_rate_limited({
+                method,
+                retries_so_far: rate_limit_retries,
+                hold_ms,
+              })
             ) {
-              rate_limit_retried = true;
+              rate_limit_retries += 1;
+              await this.delay(rate_limit_retry_jitter_ms());
               attempt--;
               continue;
             }
@@ -2339,16 +2594,22 @@ export class ApiClient {
           const generic_rate_limit =
             error_code === "RATE_LIMIT_EXCEEDED" && !error_data.resets_at;
 
-          const sanitized_error = generic_rate_limit
-            ? this.get_generic_error_message("RATE_LIMIT_EXCEEDED")
-            : import.meta.env.DEV
-              ? error_data.error ||
-                `Request failed with status ${response.status}`
-              : response.status < 500 &&
-                  error_data.error &&
-                  should_show_server_message(error_data.code, error_data.error)
-                ? error_data.error
-                : this.get_generic_error_message(error_code);
+          const sanitized_error =
+            error_data.code === ALIAS_SENDING_DISABLED_SERVER_CODE
+              ? get_active_translations().errors.alias_sending_disabled
+              : generic_rate_limit
+                ? this.get_generic_error_message("RATE_LIMIT_EXCEEDED")
+                : import.meta.env.DEV
+                  ? error_data.error ||
+                    `Request failed with status ${response.status}`
+                  : response.status < 500 &&
+                      error_data.error &&
+                      should_show_server_message(
+                        error_data.code,
+                        error_data.error,
+                      )
+                    ? error_data.error
+                    : this.get_generic_error_message(error_code);
 
           last_error = {
             error: sanitized_error,
@@ -2372,8 +2633,10 @@ export class ApiClient {
 
           if (
             response.status === 403 &&
+            error_data.code !== "CSRF_INVALID" &&
             error_data.code !== "ACCOUNT_LOCKED" &&
             error_data.code !== "SENDER_NOT_AUTHORIZED" &&
+            error_data.code !== ALIAS_SENDING_DISABLED_SERVER_CODE &&
             error_data.code !== "APP_LOCK_PROOF_INVALID" &&
             is_state_changing_method(method) &&
             attempt === 0 &&
@@ -2479,6 +2742,14 @@ export class ApiClient {
         write_last_auth_ms(Date.now());
         background?.settle(Date.now() - started_at);
 
+        const held = guard_held_from_success(response.status, data);
+
+        if (held) {
+          dispatch_guard_held(held);
+
+          return { data: undefined, held, status: response.status };
+        }
+
         return { data };
       } catch (error) {
         if (yield_to_foreground()) {
@@ -2502,7 +2773,13 @@ export class ApiClient {
 
         background?.stalled();
 
-        if (attempt < retry && replay_safe) {
+        const timed_out = last_error.code === "TIMEOUT_ERROR";
+
+        if (
+          attempt < retry &&
+          replay_safe &&
+          (retry_on_timeout || !timed_out)
+        ) {
           await this.delay(retry_delay * (attempt + 1));
           continue;
         }

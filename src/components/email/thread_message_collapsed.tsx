@@ -27,10 +27,13 @@ import type {
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
 import { Tooltip } from "@aster/ui";
 
-import { is_system_email, trust_source_for_display } from "@/lib/utils";
+import { trust_source_for_display, is_aster_trusted_sender } from "@/lib/utils";
+import { has_text_selection_within } from "@/lib/text_selection";
 import { EmailTag } from "@/components/ui/email_tag";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { MessageDetailsModal } from "@/components/email/message_details_modal";
+import { GhostMaskIcon } from "@/components/icons/alias_icons";
+import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 
 export function render_collapsed_thread_message(
   props: ThreadMessageBlockProps,
@@ -54,16 +57,20 @@ export function render_collapsed_thread_message(
     show_sender_email,
     sender_trust,
     name,
+    alias_delivery,
   } = state;
   const marks_hidden = sender_trust?.show_identity_marks === false;
 
   return (
     <div
+      key="collapsed"
       className="group flex cursor-pointer select-none items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--aster-island-hover)] focus-visible:bg-[var(--aster-island-hover)]"
+      data-ripple
       role="button"
       tabIndex={0}
       onClick={(e) => {
         e.stopPropagation();
+        if (has_text_selection_within(e.currentTarget)) return;
         on_toggle();
       }}
       onKeyDown={(e) => {
@@ -82,20 +89,25 @@ export function render_collapsed_thread_message(
         plain={marks_hidden}
         sender_authenticated={
           !marks_hidden &&
-          is_system_email(trust_source_for_display(message, show_sender_email))
+          is_aster_trusted_sender(
+            trust_source_for_display(message, show_sender_email),
+          )
         }
         size="md"
       />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="min-w-0 truncate text-sm font-semibold text-txt-primary">
+          <span
+            data-selectable
+            className="min-w-0 truncate text-sm font-semibold text-txt-primary"
+          >
             {name}
           </span>
           {is_ghost_sender && (
             <Tooltip tip={t("common.ghost_mode_tooltip")}>
               <EmailTag
                 className="flex-shrink-0"
-                icon="eye-slash"
+                icon={<GhostMaskIcon className="w-full h-full" />}
                 label={t("common.ghost_label")}
                 muted={is_read}
                 size="sm"
@@ -103,6 +115,7 @@ export function render_collapsed_thread_message(
               />
             </Tooltip>
           )}
+          {alias_delivery && <AliasDeliveryTag delivery={alias_delivery} />}
           <span className="ms-auto flex flex-shrink-0 items-center gap-1.5 ps-2">
             {is_starred && (
               <StarIconSolid

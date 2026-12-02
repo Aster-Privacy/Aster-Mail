@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { OutgoingPriority } from "@/services/mail_priority";
 import {
   queue_email,
   queue_email_to_server,
@@ -84,6 +85,7 @@ export interface ReplyParams {
   attachments?: import("@/components/compose/compose_shared").Attachment[];
   require_encryption?: boolean;
   is_plain_text?: boolean;
+  priority?: OutgoingPriority;
   lock_scope?: RecipientLockScope | null;
 }
 
@@ -103,6 +105,7 @@ export interface ForwardParams {
   forward_original_mail_id?: string;
   require_encryption?: boolean;
   is_plain_text?: boolean;
+  priority?: OutgoingPriority;
   lock_scope?: RecipientLockScope | null;
 }
 
@@ -118,6 +121,7 @@ export interface MailActionCallbacks {
   on_complete: (sent_id?: string) => void;
   on_cancel: () => void;
   on_error?: (error: string) => void;
+  on_dispatch?: (thread_token: string | undefined) => void;
 }
 
 function build_reply_subject(original_subject: string): string {
@@ -204,7 +208,7 @@ function reply_encryption_options(
     auto_discover_keys: use_pgp || require_encryption,
     encrypt_emails: use_pgp,
     require_encryption,
-    obscure_subject: preferences?.obscure_subject_when_encrypted !== false,
+    obscure_subject: preferences?.obscure_subject_when_encrypted === true,
   };
 }
 
@@ -370,7 +374,8 @@ export async function send_reply(
 
   if (!consent.proceed) {
     if (consent.blocked_by) {
-      const message = describe_consent_block(consent.blocked_by);
+      const message =
+        consent.message ?? describe_consent_block(consent.blocked_by);
 
       callbacks.on_error?.(message);
 
@@ -396,6 +401,8 @@ export async function send_reply(
     return { success: false, error: message };
   }
 
+  callbacks.on_dispatch?.(thread_token);
+
   const reply_queue_seconds = server_queue_seconds(
     [...recipients, ...(cc ?? []), ...(bcc ?? [])],
     delay_seconds,
@@ -407,7 +414,7 @@ export async function send_reply(
     const result = await queue_email_to_server(
       {
         to: recipients,
-        allow_non_post_quantum: consent.allow_non_post_quantum,
+        post_quantum_grant: consent.post_quantum_grant,
         cc,
         bcc,
         subject,
@@ -425,6 +432,7 @@ export async function send_reply(
         ),
         pgp_recipients,
         is_plain_text: params.is_plain_text,
+        priority: params.priority,
       },
       reply_queue_seconds,
       {
@@ -453,7 +461,7 @@ export async function send_reply(
       to: recipients,
       cc,
       bcc,
-      allow_non_post_quantum: consent.allow_non_post_quantum,
+      post_quantum_grant: consent.post_quantum_grant,
       subject,
       envelope_subject: base_subject,
       body: params.message,
@@ -467,6 +475,7 @@ export async function send_reply(
       encryption_options: reply_encryption_options(params.require_encryption),
       pgp_recipients,
       is_plain_text: params.is_plain_text,
+      priority: params.priority,
       on_complete: callbacks.on_complete,
       on_cancel: callbacks.on_cancel,
       on_error: callbacks.on_error,
@@ -572,7 +581,8 @@ export async function send_forward(
 
   if (!consent.proceed) {
     if (consent.blocked_by) {
-      const message = describe_consent_block(consent.blocked_by);
+      const message =
+        consent.message ?? describe_consent_block(consent.blocked_by);
 
       callbacks.on_error?.(message);
 
@@ -613,7 +623,7 @@ export async function send_forward(
     const result = await queue_email_to_server(
       {
         to: params.recipients,
-        allow_non_post_quantum: consent.allow_non_post_quantum,
+        post_quantum_grant: consent.post_quantum_grant,
         cc: params.cc_recipients,
         bcc: params.bcc_recipients,
         subject,
@@ -630,6 +640,7 @@ export async function send_forward(
         ),
         pgp_recipients,
         is_plain_text: params.is_plain_text,
+        priority: params.priority,
       },
       forward_queue_seconds,
       {
@@ -655,7 +666,7 @@ export async function send_forward(
   const queued_id = queue_email(
     {
       to: params.recipients,
-      allow_non_post_quantum: consent.allow_non_post_quantum,
+      post_quantum_grant: consent.post_quantum_grant,
       cc: params.cc_recipients,
       bcc: params.bcc_recipients,
       subject,
@@ -670,6 +681,7 @@ export async function send_forward(
       encryption_options: reply_encryption_options(params.require_encryption),
       pgp_recipients,
       is_plain_text: params.is_plain_text,
+      priority: params.priority,
       on_complete: callbacks.on_complete,
       on_cancel: callbacks.on_cancel,
       on_error: callbacks.on_error,
@@ -704,10 +716,14 @@ export async function cancel_mail_action(
   }
 }
 
-export function send_mail_now(queued_id: string): void {
-  send_now(queued_id).catch(() => {
-    send_server_queued_immediately(queued_id).catch((caught) =>
-      ignore_error("services/mail_actions:send_mail_now", caught),
-    );
-  });
+export async function send_mail_now(queued_id: string): Promise<void> {
+  const sent_locally = await send_now(queued_id).catch(() => false);
+
+  if (sent_locally) {
+    return;
+  }
+
+  await send_server_queued_immediately(queued_id).catch((caught) =>
+    ignore_error("services/mail_actions:send_mail_now", caught),
+  );
 }

@@ -29,7 +29,12 @@ import { Divider, ToolbarButton, use_frozen_selection } from "./shared";
 
 import { use_i18n } from "@/lib/i18n/context";
 
-export function FormatTools({ compose }: { compose: ComposeToolbarState }) {
+export type FormatToolsState = Pick<
+  ComposeToolbarState,
+  "editor" | "is_mac" | "active_formats" | "exec_format_command"
+>;
+
+export function FormatTools({ compose }: { compose: FormatToolsState }) {
   const { t } = use_i18n();
   const editor = compose.editor;
   const mod = compose.is_mac ? "⌘" : "Ctrl";
@@ -104,6 +109,9 @@ export function FormatTools({ compose }: { compose: ComposeToolbarState }) {
             apply_with_frozen_selection(() =>
               editor.set_background_color(color),
             )
+          }
+          on_bg_color_remove={() =>
+            apply_with_frozen_selection(() => editor.remove_background_color())
           }
           on_font_color_change={(color) =>
             apply_with_frozen_selection(() => editor.set_font_color(color))

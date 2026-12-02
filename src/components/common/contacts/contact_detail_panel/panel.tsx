@@ -241,8 +241,7 @@ export function ContactDetailPanel({
 
   const handle_save = async () => {
     const date_entries = draft.date_entries.filter((d) => d.value.trim());
-    const related_people =
-      normalize_related_people(draft.related_people) ?? [];
+    const related_people = normalize_related_people(draft.related_people) ?? [];
     const social_networks =
       normalize_social_networks(draft.social_networks) ?? [];
     const websites = draft.websites.filter((w) => w.value.trim());
@@ -403,21 +402,27 @@ export function ContactDetailPanel({
                   profile_color={banner}
                   size_px={92}
                 />
-                <button
-                  aria-label={t("common.upload")}
-                  className="aster_scrim absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100"
-                  onClick={() => file_input_ref.current?.click()}
-                >
-                  <CameraIcon className="w-7 h-7 text-white" />
-                </button>
-                {draft.avatar_url && (
+                <Tooltip tip={t("common.change_photo")}>
                   <button
-                    aria-label={t("common.delete")}
-                    className="contact_photo_remove absolute -bottom-1 -end-1 flex h-7 w-7 items-center justify-center rounded-full ring-2 ring-surf-primary"
-                    onClick={handle_avatar_clear}
+                    aria-label={t("common.change_photo")}
+                    className="aster_scrim absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                    type="button"
+                    onClick={() => file_input_ref.current?.click()}
                   >
-                    <TrashIcon className="w-3.5 h-3.5" />
+                    <CameraIcon className="w-7 h-7 text-white" />
                   </button>
+                </Tooltip>
+                {draft.avatar_url && (
+                  <Tooltip tip={t("common.remove_photo")}>
+                    <button
+                      aria-label={t("common.remove_photo")}
+                      className="contact_photo_remove absolute -bottom-1 -end-1 flex h-7 w-7 items-center justify-center rounded-full ring-2 ring-surf-primary"
+                      type="button"
+                      onClick={handle_avatar_clear}
+                    >
+                      <TrashIcon className="w-3.5 h-3.5" />
+                    </button>
+                  </Tooltip>
                 )}
                 <input
                   ref={file_input_ref}
@@ -477,7 +482,7 @@ export function ContactDetailPanel({
                   </button>
                 </DropdownMenuTrigger>
               </Tooltip>
-              <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuContent align="start" className="min-w-56">
                 <DropdownMenuItem
                   aria-checked={show_history}
                   role="menuitemcheckbox"
@@ -515,7 +520,7 @@ export function ContactDetailPanel({
                       <ArrowUpOnSquareIcon className="w-4 h-4" />
                       {t("common.share_contact")}
                     </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent className="w-56">
+                    <DropdownMenuSubContent className="min-w-56">
                       {on_share_via_email && (
                         <DropdownMenuItem onSelect={handle_share_via_email}>
                           <EnvelopeIcon className="w-4 h-4" />
@@ -981,11 +986,15 @@ export function ContactDetailPanel({
                 />
               </div>
               <div>
-                <FieldLabel icon={UsersIcon}>{t("common.relations")}</FieldLabel>
+                <FieldLabel icon={UsersIcon}>
+                  {t("common.relations")}
+                </FieldLabel>
                 <RelationList
                   disabled={!is_editing}
                   entries={draft.related_people}
-                  on_change={(next) => update_list("related_people", () => next)}
+                  on_change={(next) =>
+                    update_list("related_people", () => next)
+                  }
                   t={t}
                 />
               </div>

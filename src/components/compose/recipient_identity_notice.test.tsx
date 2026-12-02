@@ -23,10 +23,14 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 const h = vi.hoisted(() => ({
+  downgraded: new Set<string>(),
   changed: new Set<string>(),
   untrusted: new Set<string>(),
   trusted: [] as string[],
   acknowledged: [] as string[],
+  reviewed: [] as string[][],
+  refuse_review: false,
+  toasts: [] as string[],
   listeners: [] as Array<() => void>,
 }));
 
@@ -60,6 +64,27 @@ vi.mock("@/services/crypto/recipient_identity_check", () => ({
   }),
 }));
 
+vi.mock("@/services/key_trust_consent", () => ({
+  confirm_internal_key_trust: vi.fn(async (untrusted: string[]) => {
+    h.reviewed.push(untrusted);
+
+    if (h.refuse_review) throw new Error("changed");
+
+    for (const email of untrusted) {
+      h.trusted.push(email);
+      h.untrusted.delete(email);
+    }
+
+    return "trusted";
+  }),
+}));
+
+vi.mock("@/components/toast/simple_toast", () => ({
+  show_toast: vi.fn((message: string) => {
+    h.toasts.push(message);
+  }),
+}));
+
 vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   acknowledge_identity_change: vi.fn(async (email: string) => {
     h.acknowledged.push(email);
@@ -67,6 +92,11 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_verification_status", () => ({
+  get_peer_identity_event: (peer: string) =>
+    h.downgraded.has(peer) ? { event: "downgraded" } : null,
+  dismiss_peer_identity_event: (peer: string) => {
+    h.downgraded.delete(peer);
+  },
   subscribe_peer_identity_events: (listener: () => void) => {
     h.listeners.push(listener);
 
@@ -97,10 +127,14 @@ async function render(recipients: string[]) {
 }
 
 beforeEach(() => {
+  h.downgraded = new Set();
   h.changed = new Set();
   h.untrusted = new Set();
   h.trusted = [];
   h.acknowledged = [];
+  h.reviewed = [];
+  h.refuse_review = false;
+  h.toasts = [];
   h.listeners = [];
   vi.mocked(get_recipient_identity_status).mockClear();
 });
@@ -197,8 +231,66 @@ describe("RecipientIdentityNotice", () => {
         ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
+    expect(h.reviewed).toEqual([["alice@astermail.org"]]);
     expect(h.trusted).toEqual(["alice@astermail.org"]);
     expect(h.acknowledged).toEqual([]);
     expect(container.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it("keeps the warning and says why when the reviewed key no longer matches", async () => {
+    h.untrusted.add("alice@astermail.org");
+    h.refuse_review = true;
+
+    const { container } = await render(["alice@astermail.org"]);
+
+    await act(async () => {
+      container
+        .querySelector("button")
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    expect(h.reviewed).toEqual([["alice@astermail.org"]]);
+    expect(h.trusted).toEqual([]);
+    expect(h.toasts).toEqual(["mail.trust_new_key_failed"]);
+    expect(container.querySelector('[role="alert"]')).not.toBeNull();
+  });
+});
+
+describe("RecipientIdentityNotice post-quantum downgrade", () => {
+  it("shows a notice for a recipient whose post-quantum key was dropped", async () => {
+    h.downgraded.add("dana@astermail.org");
+
+    const { container } = await render(["dana@astermail.org"]);
+
+    expect(container.textContent).toContain(
+      "mail.recipient_identity_downgraded:dana@astermail.org",
+    );
+  });
+
+  it("shows nothing for a recipient with no downgrade", async () => {
+    const { container } = await render(["erin@astermail.org"]);
+
+    expect(container.textContent).not.toContain(
+      "mail.recipient_identity_downgraded",
+    );
+  });
+
+  it("clears the downgrade event when dismissed", async () => {
+    h.downgraded.add("dana@astermail.org");
+
+    const { container } = await render(["dana@astermail.org"]);
+    const button = [...container.querySelectorAll("button")].find(
+      (entry) => entry.textContent === "common.dismiss",
+    );
+
+    await act(async () => {
+      button?.click();
+    });
+
+    expect(h.downgraded.has("dana@astermail.org")).toBe(false);
+    expect(h.acknowledged).toEqual([]);
+    expect(container.textContent).not.toContain(
+      "mail.recipient_identity_downgraded",
+    );
   });
 });

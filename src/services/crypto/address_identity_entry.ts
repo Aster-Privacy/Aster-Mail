@@ -20,7 +20,7 @@
 //
 import type { EncryptedVault } from "./key_manager";
 
-import { p256 } from "@noble/curves/nist";
+import { p256 } from "@noble/curves/nist.js";
 import { hkdf } from "@noble/hashes/hkdf";
 import { sha256 } from "@noble/hashes/sha256";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
@@ -70,17 +70,29 @@ export function clear_address_key_set_cache(): void {
   key_set_cache.clear();
 }
 
+const DOT_INSENSITIVE_DOMAINS = new Set([
+  "astermail.org",
+  "aster.cx",
+  "astermail.me",
+  "astermail.net",
+  "realiased.me",
+]);
+
 export function canonical_address_form(address: string): string {
   const normalized = normalize_identity_address(address);
   const at = normalized.lastIndexOf("@");
 
   if (at <= 0 || at === normalized.length - 1) return "";
 
-  const local = normalized.slice(0, at).split("+")[0].replace(/\./g, "");
+  const domain = normalized.slice(at + 1);
+  const base = normalized.slice(0, at).split("+")[0];
+  const local = DOT_INSENSITIVE_DOMAINS.has(domain)
+    ? base.replace(/\./g, "")
+    : base;
 
   if (!local) return "";
 
-  return `${local}@${normalized.slice(at + 1)}`;
+  return `${local}@${domain}`;
 }
 
 export function address_entry_forms(address: string): string[] {
@@ -90,6 +102,20 @@ export function address_entry_forms(address: string): string[] {
   if (!canonical) return [];
 
   return normalized === canonical ? [normalized] : [normalized, canonical];
+}
+
+function receiver_address_forms(address: string): string[] {
+  const forms = address_entry_forms(address);
+
+  if (forms.length === 0) return forms;
+
+  const last = forms[forms.length - 1];
+  const at = last.lastIndexOf("@");
+  const dotless = `${last.slice(0, at).replace(/\./g, "")}${last.slice(at)}`;
+
+  return forms.includes(dotless) || at <= 0 || dotless.startsWith("@")
+    ? forms
+    : [...forms, dotless];
 }
 
 export function is_primary_address(
@@ -103,7 +129,7 @@ export function is_primary_address(
   return canonical_address_form(address ?? "") === primary_form;
 }
 
-function account_key_set(vault: EncryptedVault): RatchetKeySet | null {
+export function account_key_set(vault: EncryptedVault): RatchetKeySet | null {
   if (
     !vault.ratchet_identity_key ||
     !vault.ratchet_identity_public ||
@@ -216,7 +242,7 @@ export function address_receiver_key_sets(
   vault: EncryptedVault,
   address: string,
 ): RatchetKeySet[] {
-  const forms = address_entry_forms(address);
+  const forms = receiver_address_forms(address);
 
   if (forms.length === 0) return [];
 
@@ -325,7 +351,7 @@ function length_prefixed(parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
-function entry_digest(
+export function entry_digest(
   label: string,
   form: string,
   keys: {
@@ -357,7 +383,7 @@ function sign_digest(digest: Uint8Array, identity_jwk: string): Uint8Array {
 
     scalar = base64url_decode(jwk.d ?? "");
 
-    return p256.sign(digest, scalar, { lowS: true }).toCompactRawBytes();
+    return p256.sign(digest, scalar, { lowS: true, prehash: false });
   } finally {
     scalar?.fill(0);
   }
@@ -373,7 +399,7 @@ function verify_digest(
       signature,
       digest,
       public_key,
-      { lowS: false },
+      { lowS: true, prehash: false },
     );
   } catch {
     return false;

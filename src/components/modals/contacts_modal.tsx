@@ -63,7 +63,7 @@ export function ContactsModal({
       <div
         aria-label={modal.t("common.contacts")}
         aria-modal="true"
-        className="relative w-full max-w-[580px] overflow-hidden rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+        className="relative w-full max-w-[580px] overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
         role="dialog"
         onClick={(e) => e.stopPropagation()}
       >

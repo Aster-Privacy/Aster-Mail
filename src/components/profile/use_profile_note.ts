@@ -31,14 +31,23 @@ import {
 } from "@/services/api/profile_notes";
 import { use_auth } from "@/contexts/auth_context";
 
+const note_cache = new Map<string, string>();
+
+export function clear_profile_note_cache(): void {
+  note_cache.clear();
+}
+
+function note_cache_key(email: string): string {
+  return email.toLowerCase().trim();
+}
+
 interface UseProfileNoteOptions {
-  missing_note_is_failure?: boolean;
   focus_ref?: RefObject<HTMLTextAreaElement>;
 }
 
 export function use_profile_note(
   email: string,
-  { missing_note_is_failure = false, focus_ref }: UseProfileNoteOptions = {},
+  { focus_ref }: UseProfileNoteOptions = {},
 ) {
   const { has_keys } = use_auth();
   const [note, set_note] = useState("");
@@ -47,6 +56,7 @@ export function use_profile_note(
     useState<ProfileNoteSaveStatus>("idle");
   const [original_note, set_original_note] = useState("");
   const [load_failed, set_load_failed] = useState(false);
+  const [load_attempt, set_load_attempt] = useState(0);
 
   const debounce_timeout_ref = useRef<NodeJS.Timeout | null>(null);
   const saved_timeout_ref = useRef<NodeJS.Timeout | null>(null);
@@ -70,6 +80,8 @@ export function use_profile_note(
 
     if (trimmed === pending.original.trim()) return;
     if (note_exceeds_limit(trimmed)) return;
+
+    note_cache.set(note_cache_key(pending.email), trimmed);
 
     const request =
       trimmed === ""
@@ -131,6 +143,7 @@ export function use_profile_note(
           set_save_status("error");
         } else {
           set_original_note(trimmed);
+          note_cache.set(note_cache_key(target_email), trimmed);
           set_save_status("saved");
           clear_timeouts();
           saved_timeout_ref.current = setTimeout(() => {
@@ -195,6 +208,10 @@ export function use_profile_note(
   }, [note, original_note, save_note]);
 
   useEffect(() => {
+    if (!has_keys) note_cache.clear();
+  }, [has_keys]);
+
+  useEffect(() => {
     is_mounted_ref.current = true;
 
     return () => {
@@ -216,37 +233,56 @@ export function use_profile_note(
 
       clear_timeouts();
       save_version_ref.current++;
-      set_is_loading(true);
-      set_note("");
-      set_original_note("");
+      set_load_failed(false);
       set_save_status("idle");
+
+      const cached = note_cache.get(note_cache_key(email));
+
+      if (cached !== undefined) {
+        set_note(cached);
+        set_original_note(cached);
+        set_is_loading(false);
+      } else {
+        set_is_loading(true);
+        set_note("");
+        set_original_note("");
+      }
 
       try {
         const response = await get_profile_note(email);
 
         if (cancelled) return;
 
-        if (missing_note_is_failure) {
-          if (response.data) {
-            set_note(response.data.content);
-            set_original_note(response.data.content);
-            set_load_failed(false);
-          } else {
+        if (response.error) {
+          if (cached === undefined) {
             set_load_failed(true);
+            set_is_loading(false);
           }
-        } else if (response.error) {
-          set_load_failed(true);
-        } else {
-          if (response.data) {
-            set_note(response.data.content);
-            set_original_note(response.data.content);
+
+          return;
+        }
+
+        const content = response.data?.content ?? "";
+
+        note_cache.set(note_cache_key(email), content);
+        if (cached === undefined || content !== cached) {
+          if (
+            cached === undefined ||
+            (!pending_save_ref.current && !debounce_timeout_ref.current)
+          ) {
+            set_note(content);
+            set_original_note(content);
           }
-          set_load_failed(false);
         }
       } catch (error) {
         if (import.meta.env.DEV) console.error(error);
         if (cancelled) return;
-        set_load_failed(true);
+        if (cached === undefined) {
+          set_load_failed(true);
+          set_is_loading(false);
+        }
+
+        return;
       }
 
       set_is_loading(false);
@@ -272,9 +308,19 @@ export function use_profile_note(
     has_keys,
     clear_timeouts,
     flush_pending_save,
-    missing_note_is_failure,
     focus_ref,
+    load_attempt,
   ]);
+
+  const retry_load = useCallback(() => {
+    set_load_attempt((attempt) => attempt + 1);
+  }, []);
+
+  const retry_save = useCallback(() => {
+    clear_timeouts();
+    pending_save_ref.current = null;
+    save_note(note, current_email_ref.current);
+  }, [clear_timeouts, note, save_note]);
 
   const is_available = has_keys && !!email && email.trim().length > 0;
 
@@ -286,5 +332,7 @@ export function use_profile_note(
     save_status,
     handle_change,
     handle_blur,
+    retry_load,
+    retry_save,
   };
 }

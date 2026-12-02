@@ -18,6 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  build_ratchet_prekey_canonical,
+  classify_signed_text,
+  signed_format_for,
+  type RatchetPrekeyAccountKeys,
+  type SignedFormat,
+} from "./handshake_keys/prekey_signed_text";
 import { array_to_base64, base64_to_array } from "./key_manager_core";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
@@ -27,6 +34,20 @@ export async function verify_prekey_signature(
   signature: string,
   identity_public_key: string,
 ): Promise<boolean> {
+  return (
+    (await verify_prekey_signature_time(
+      prekey_public,
+      signature,
+      identity_public_key,
+    )) !== null
+  );
+}
+
+async function verify_prekey_signature_time(
+  prekey_public: string,
+  signature: string,
+  identity_public_key: string,
+): Promise<number | null> {
   const openpgp = await load_openpgp();
 
   try {
@@ -43,26 +64,31 @@ export async function verify_prekey_signature(
     });
 
     if (verification.signatures.length === 0) {
-      return false;
+      return null;
     }
 
-    for (const signature of verification.signatures) {
+    let signed_at = 0;
+
+    for (const entry of verification.signatures) {
       try {
-        if ((await signature.verified) !== true) return false;
+        if ((await entry.verified) !== true) return null;
+
+        const packet = (await entry.signature).packets[0];
+        const created = packet?.created?.getTime() ?? 0;
+
+        signed_at = Math.max(signed_at, created);
       } catch {
-        return false;
+        return null;
       }
     }
 
-    const extracted_text = signed_message.getText();
-
-    if (extracted_text !== prekey_public) {
-      return false;
+    if (signed_message.getText() !== prekey_public) {
+      return null;
     }
 
-    return true;
+    return signed_at;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -98,24 +124,7 @@ export async function verify_key_binding(
   };
 }
 
-const RATCHET_PREKEY_SIG_PREFIX = "aster-ratchet-prekey-v1:";
-const RATCHET_PREKEY_SIG_PREFIX_V2 = "aster-ratchet-prekey-v2:";
 const PGP_CLEARTEXT_HEADER = "-----BEGIN PGP SIGNED MESSAGE-----";
-
-function build_ratchet_prekey_canonical(
-  kem_identity_key: string,
-  signed_prekey: string,
-): string {
-  return `${RATCHET_PREKEY_SIG_PREFIX}${kem_identity_key}.${signed_prekey}`;
-}
-
-function build_ratchet_prekey_canonical_v2(
-  kem_identity_key: string,
-  signed_prekey: string,
-  pq_identity_key: string,
-): string {
-  return `${RATCHET_PREKEY_SIG_PREFIX_V2}${kem_identity_key}.${signed_prekey}.${pq_identity_key}`;
-}
 
 /*
  * Produce a real OpenPGP cleartext signature binding the ratchet identity key
@@ -130,6 +139,25 @@ export async function sign_ratchet_prekey_bundle(
   kem_identity_key: string,
   signed_prekey: string,
   pq_identity_key?: string | null,
+  account?: RatchetPrekeyAccountKeys | null,
+): Promise<string> {
+  return sign_cleartext(
+    identity_secret_key,
+    passphrase,
+    build_ratchet_prekey_canonical(
+      signed_format_for(pq_identity_key, account),
+      kem_identity_key,
+      signed_prekey,
+      pq_identity_key,
+      account,
+    ),
+  );
+}
+
+export async function sign_cleartext(
+  identity_secret_key: string,
+  passphrase: string,
+  text: string,
 ): Promise<string> {
   const openpgp = await load_openpgp();
 
@@ -139,14 +167,6 @@ export async function sign_ratchet_prekey_bundle(
     }),
     passphrase,
   });
-
-  const text = pq_identity_key
-    ? build_ratchet_prekey_canonical_v2(
-        kem_identity_key,
-        signed_prekey,
-        pq_identity_key,
-      )
-    : build_ratchet_prekey_canonical(kem_identity_key, signed_prekey);
   const message = await openpgp.createCleartextMessage({ text });
   const signed = await openpgp.sign({
     message,
@@ -165,22 +185,13 @@ export type RatchetPrekeyVerdict =
   | "legacy"
   | "unknown";
 
-export type RatchetPrekeySignatureFormat = "v2" | "v1" | "hash" | "unreadable";
+export type RatchetPrekeySignatureFormat = SignedFormat | "hash" | "unreadable";
 
 export interface RatchetPrekeyVerification {
   verdict: RatchetPrekeyVerdict;
   format: RatchetPrekeySignatureFormat;
   strict: boolean;
-}
-
-function classify_signed_text(
-  signed_text: string,
-): Exclude<RatchetPrekeySignatureFormat, "hash"> {
-  if (signed_text.startsWith(RATCHET_PREKEY_SIG_PREFIX_V2)) return "v2";
-
-  if (signed_text.startsWith(RATCHET_PREKEY_SIG_PREFIX)) return "v1";
-
-  return "unreadable";
+  signed_at?: number | null;
 }
 
 export async function read_ratchet_prekey_signature_format(
@@ -217,6 +228,7 @@ export async function verify_ratchet_prekey_bundle_detailed(
   signed_prekey: string,
   owner_pgp_public_key: string | null,
   pq_identity_key?: string | null,
+  account?: RatchetPrekeyAccountKeys | null,
 ): Promise<RatchetPrekeyVerification> {
   let armored: string;
 
@@ -246,7 +258,7 @@ export async function verify_ratchet_prekey_bundle_detailed(
 
   const format = classify_signed_text(signed_text);
 
-  if (format === "unreadable") {
+  if (format === "unreadable" || (format === "v3") !== Boolean(account)) {
     return { verdict: "tampered", format, strict: false };
   }
 
@@ -254,19 +266,18 @@ export async function verify_ratchet_prekey_bundle_detailed(
     return { verdict: "unknown", format, strict: false };
   }
 
-  const expected_text =
-    format === "v2"
-      ? build_ratchet_prekey_canonical_v2(
-          kem_identity_key,
-          signed_prekey,
-          pq_identity_key ?? "",
-        )
-      : build_ratchet_prekey_canonical(kem_identity_key, signed_prekey);
+  const expected_text = build_ratchet_prekey_canonical(
+    format,
+    kem_identity_key,
+    signed_prekey,
+    pq_identity_key,
+    account,
+  );
 
-  let signature_valid = false;
+  let signed_at: number | null = null;
 
   try {
-    signature_valid = await verify_prekey_signature(
+    signed_at = await verify_prekey_signature_time(
       expected_text,
       armored,
       owner_pgp_public_key,
@@ -275,19 +286,20 @@ export async function verify_ratchet_prekey_bundle_detailed(
     return { verdict: "tampered", format, strict: false };
   }
 
-  if (!signature_valid) {
+  if (signed_at === null) {
     return { verdict: "tampered", format, strict: false };
   }
 
   const advertises_pq_identity_key = Boolean(pq_identity_key);
 
   const signature_covers_published_material =
-    format === "v2" || !advertises_pq_identity_key;
+    format !== "v1" || !advertises_pq_identity_key;
 
   return {
     verdict: "verified",
     format,
     strict: signature_covers_published_material,
+    signed_at: signed_at > 0 ? signed_at : null,
   };
 }
 

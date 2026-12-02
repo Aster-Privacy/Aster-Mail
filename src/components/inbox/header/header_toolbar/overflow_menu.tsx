@@ -61,11 +61,11 @@ export function MobileOverflowMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <IslandIconButton className="md:hidden" label={t("common.more")}>
+        <IslandIconButton className="md:hidden @max-[360px]/listbar:inline-flex!" label={t("common.more")}>
           <EllipsisVerticalIcon />
         </IslandIconButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuItem onClick={handle_refresh}>
           <ArrowPathIcon className="w-4 h-4 me-2" />
           {t("common.refresh")}

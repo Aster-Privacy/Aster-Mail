@@ -32,6 +32,16 @@ import { CARRIER_TRACKING_URLS, CARRIER_NAMES } from "./types";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 import { app_locale } from "@/utils/date_format";
+import { detect_verification_code_for_display } from "@/utils/verification_code";
+
+import {
+  MONEY_TOKEN,
+  REQUIRED_MONEY_TOKEN,
+  build_currency_context,
+  format_amount,
+  parse_amount,
+  type CurrencyContext,
+} from "./money";
 import {
   html_to_readable_plain_text,
   is_html_content,
@@ -42,6 +52,12 @@ import {
   without_quoted_lines,
   without_quoted_markup,
 } from "./own_content";
+
+import {
+  char_set_predicate,
+  is_js_whitespace,
+  trim_end_while,
+} from "@/lib/linear_trim";
 
 const BASIC_ENTITIES: Record<string, string> = {
   "&amp;": "&",
@@ -75,6 +91,24 @@ export function extraction_needs_markup_parse(
 
 const MAX_EXTRACTION_CHARS = 60_000;
 
+export function replace_tag_runs(value: string, replacement: string): string {
+  let result = "";
+  let copied = 0;
+  let open = value.indexOf("<");
+
+  while (open !== -1) {
+    const close = value.indexOf(">", open + 1);
+
+    if (close === -1) break;
+
+    result += value.slice(copied, open) + replacement;
+    copied = close + 1;
+    open = value.indexOf("<", copied);
+  }
+
+  return copied === 0 ? value : result + value.slice(copied);
+}
+
 function normalize_email_text(text: string, html?: string): string {
   const source = extraction_source(text, html);
 
@@ -102,7 +136,7 @@ function own_message_text(
 
   const is_html = is_html_content(source);
   const marker_text = is_html
-    ? source.replace(/<[^>]*>/g, "\n")
+    ? replace_tag_runs(source, "\n")
     : decode_basic_entities(source);
 
   if (is_forwarded_message(subject, marker_text)) {
@@ -144,50 +178,6 @@ function trim_trailing_punctuation(
   return value.slice(0, end);
 }
 
-const CURRENCY_SYMBOLS: Record<string, string> = {
-  $: "USD",
-  "€": "EUR",
-  "£": "GBP",
-  "¥": "JPY",
-  "₹": "INR",
-  C$: "CAD",
-  A$: "AUD",
-  R$: "BRL",
-};
-
-const CURRENCY_TO_SYMBOL: Record<string, string> = {
-  USD: "$",
-  EUR: "€",
-  GBP: "£",
-  JPY: "¥",
-  INR: "₹",
-  CAD: "C$",
-  AUD: "A$",
-  BRL: "R$",
-};
-
-function currency_symbol(currency: string): string {
-  return CURRENCY_TO_SYMBOL[currency] ?? currency;
-}
-
-function format_amount(value: number, currency: string): string {
-  const locale = app_locale();
-
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency,
-    }).format(value);
-  } catch {
-    const digits = value.toLocaleString(locale, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-
-    return `${currency_symbol(currency)}${digits}`;
-  }
-}
-
 function escape_regex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -219,13 +209,6 @@ const CONFIRMATION_NUMBER_PATTERN = labelled_id(
 
 const TRANSACTION_ID_PATTERN = labelled_id("transaction");
 
-const CURRENCY_TOKEN = "C\\$|A\\$|R\\$|[$€£¥₹]|USD|EUR|GBP|JPY|INR|CAD|AUD|CHF";
-
-const PLAIN_NUMBER_TOKEN = "[0-9][0-9,]*(?:\\.[0-9]{1,2})?(?![0-9])";
-
-const GROUPED_DECIMAL_COMMA_TOKEN =
-  "(?<![0-9][.\\u00a0\\u202f]?)[0-9]{1,3}(?:[.\\u00a0\\u202f][0-9]{3})+,[0-9]{1,2}(?![0-9])";
-
 function supports_regex(source: string): boolean {
   try {
     new RegExp(source);
@@ -236,22 +219,12 @@ function supports_regex(source: string): boolean {
   }
 }
 
-const NUMBER_TOKEN = supports_regex(GROUPED_DECIMAL_COMMA_TOKEN)
-  ? `${GROUPED_DECIMAL_COMMA_TOKEN}|${PLAIN_NUMBER_TOKEN}`
-  : PLAIN_NUMBER_TOKEN;
-
 const LOOKBEHIND_TOTAL_LABEL =
   "(?<!\\bnet\\s)(?<!\\bsub\\s)(?<!\\bitems?\\s)\\btotals?\\b";
 
 const TOTAL_LABEL = supports_regex(LOOKBEHIND_TOTAL_LABEL)
   ? LOOKBEHIND_TOTAL_LABEL
   : "\\btotals?\\b";
-
-const MONEY_TOKEN = `(?:(?:${CURRENCY_TOKEN})\\s*)?(?:${NUMBER_TOKEN})(?:\\s*(?:${CURRENCY_TOKEN}))?`;
-
-const AMOUNT_PATTERN = new RegExp(
-  `(${CURRENCY_TOKEN})?\\s*(${NUMBER_TOKEN})\\s*(${CURRENCY_TOKEN})?`,
-);
 
 const TAX_RATE = "(?:\\s*\\(?\\d{1,2}(?:[.,]\\d+)?\\s*%\\)?)?";
 
@@ -315,41 +288,12 @@ const CARRIER_NAME_MAP: Record<string, ShippingCarrier> = {
   lasership: "lasership",
 };
 
-function parse_number(value_str: string): number {
-  const digits = value_str.replace(/[\u00a0\u202f]/g, "").replace(/,+$/, "");
-  const decimal_comma = digits.match(/^([0-9.,]*),([0-9]{1,2})$/);
+const IDENTIFIER_TRAILING_PUNCTUATION = char_set_predicate(".,;:");
+const TEXT_URL_TRAILING_CHARACTERS = char_set_predicate("'\">]");
+const RECEIPT_URL_TRAILING_CHARACTERS = char_set_predicate("),.;'\"]");
 
-  if (decimal_comma) {
-    return parseFloat(
-      `${decimal_comma[1].replace(/[.,]/g, "")}.${decimal_comma[2]}`,
-    );
-  }
-
-  return parseFloat(digits.replace(/,/g, ""));
-}
-
-function parse_amount(
-  text: string,
-  fallback_currency = "USD",
-): ExtractedAmount | null {
-  const match = text.match(AMOUNT_PATTERN);
-
-  if (!match) return null;
-
-  const [, prefix_symbol, value_str, suffix_symbol] = match;
-  const symbol = (prefix_symbol || suffix_symbol || "").toUpperCase();
-  const currency = symbol
-    ? (CURRENCY_SYMBOLS[symbol] ?? symbol)
-    : fallback_currency;
-  const value = parse_number(value_str);
-
-  if (isNaN(value)) return null;
-
-  return {
-    value,
-    currency,
-    formatted: format_amount(value, currency),
-  };
+function is_domain_trailing_character(code: number): boolean {
+  return code === 0x3e || is_js_whitespace(code);
 }
 
 function clean_identifier(value: string | undefined): string | null {
@@ -357,7 +301,7 @@ function clean_identifier(value: string | undefined): string | null {
 
   if (!cleaned) return null;
 
-  const trimmed = cleaned.replace(/[.,;:]+$/, "");
+  const trimmed = trim_end_while(cleaned, IDENTIFIER_TRAILING_PUNCTUATION);
 
   if (!/[0-9]/.test(trimmed)) return null;
 
@@ -404,37 +348,10 @@ function reconcile_amounts(amounts: PurchaseAmounts): PurchaseAmounts {
   return amounts;
 }
 
-function detect_dominant_currency(text: string): string {
-  const matches = text.match(new RegExp(CURRENCY_TOKEN, "gi"));
-
-  if (!matches) return "USD";
-
-  const counts = new Map<string, number>();
-
-  for (const raw of matches) {
-    const symbol = raw.toUpperCase();
-    const currency = CURRENCY_SYMBOLS[symbol] ?? symbol;
-
-    counts.set(currency, (counts.get(currency) ?? 0) + 1);
-  }
-
-  let winner = "USD";
-  let best = 0;
-
-  for (const [currency, count] of counts) {
-    if (count > best) {
-      winner = currency;
-      best = count;
-    }
-  }
-
-  return winner;
-}
-
 function extract_amount_from_line(
   text: string,
   patterns: RegExp[],
-  fallback_currency = "USD",
+  context: CurrencyContext,
 ): ExtractedAmount | null {
   for (const pattern of patterns) {
     const match = text.match(pattern);
@@ -442,7 +359,7 @@ function extract_amount_from_line(
     if (match) {
       const amount_str = match[1] || match[0];
 
-      return parse_amount(amount_str, fallback_currency);
+      return parse_amount(amount_str, context, app_locale());
     }
   }
 
@@ -709,7 +626,7 @@ function extract_tracking_url(
       )
     : [];
   const text_urls = (body.match(/https?:\/\/[^\s<>"]+/gi) ?? []).map((url) =>
-    url.replace(/['">\]]+$/, ""),
+    trim_end_while(url, TEXT_URL_TRAILING_CHARACTERS),
   );
 
   for (const candidates of [link_urls, text_urls]) {
@@ -804,16 +721,28 @@ function collapse_whitespace_runs(text: string): string {
 
 function extract_items_from_body(
   raw_body: string,
-  fallback_currency = "USD",
+  context: CurrencyContext,
 ): ExtractedItem[] {
   const items: ExtractedItem[] = [];
   const body = collapse_whitespace_runs(raw_body);
 
   const item_patterns = [
-    /(?:^|\D)(\d+)\s*x\s+([^\n]{1,160}?)\s*[-–]\s*([\$€£¥₹]?\s*[\d,.]+)/gi,
-    /([^\n]{1,160}?)\s*\(Qty:\s*(\d+)\)\s*([\$€£¥₹]?\s*[\d,.]+)/gi,
-    /Item:\s*([^\n]{1,160}?)(?:\s*Qty:\s*(\d+))?\s*Price:\s*([\$€£¥₹]?\s*[\d,.]+)/gi,
-    /(?:^|\n)[ \t]*([^\n$€£¥₹]{2,160}?)\s+[×x]\s*(\d{1,3})\s+([\$€£¥₹]\s*[\d,.]+)[ \t]*(?=\n|$)/gi,
+    new RegExp(
+      `(?:^|\\D)(\\d+)\\s*x\\s+([^\\n]{1,160}?)\\s*[-–]\\s*(${MONEY_TOKEN})`,
+      "gi",
+    ),
+    new RegExp(
+      `([^\\n]{1,160}?)\\s*\\(Qty:\\s*(\\d+)\\)\\s*(${MONEY_TOKEN})`,
+      "gi",
+    ),
+    new RegExp(
+      `Item:\\s*([^\\n]{1,160}?)(?:\\s*Qty:\\s*(\\d+))?\\s*Price:\\s*(${MONEY_TOKEN})`,
+      "gi",
+    ),
+    new RegExp(
+      `(?:^|\\n)[ \\t]*([^\\n$€£¥₹]{2,160}?)\\s+[×x]\\s*(\\d{1,3})\\s+(${REQUIRED_MONEY_TOKEN})[ \\t]*(?=\\n|$)`,
+      "gi",
+    ),
   ];
 
   const summary_word =
@@ -832,7 +761,7 @@ function extract_items_from_body(
       const quantity = is_qty_first
         ? parseInt(qty_or_name, 10)
         : parseInt(name_or_qty ?? "", 10) || 1;
-      const unit_price = parse_amount(price_str, fallback_currency);
+      const unit_price = parse_amount(price_str, context, app_locale());
 
       if (
         item_name &&
@@ -851,6 +780,7 @@ function extract_items_from_body(
                 formatted: format_amount(
                   unit_price.value * quantity,
                   unit_price.currency,
+                  app_locale(),
                 ),
               }
             : null,
@@ -988,10 +918,10 @@ function email_domain(address: string): string | null {
   if (at < 0) return null;
 
   return (
-    address
-      .slice(at + 1)
-      .toLowerCase()
-      .replace(/[>\s]+$/, "") || null
+    trim_end_while(
+      address.slice(at + 1).toLowerCase(),
+      is_domain_trailing_character,
+    ) || null
   );
 }
 
@@ -1085,7 +1015,9 @@ function extract_receipt_url(
   }
 
   for (const match of body.matchAll(BARE_HTTPS_URL)) {
-    const url = safe_https_url(match[0].replace(/[),.;'"\]]+$/, ""));
+    const url = safe_https_url(
+      trim_end_while(match[0], RECEIPT_URL_TRAILING_CHARACTERS),
+    );
 
     if (url && is_trusted_receipt_url(url, sender_domains, null))
       return url.href;
@@ -1308,7 +1240,11 @@ export function extract_purchase_details(
     }
   }
 
-  const currency = detect_dominant_currency(combined);
+  const currency = build_currency_context(
+    combined,
+    forwarded?.from_email ?? from_email,
+    app_locale(),
+  );
 
   const total = extract_amount_from_line(
     combined,
@@ -1542,6 +1478,114 @@ export function extract_shipping_details(
   };
 }
 
+const RECEIPT_REFERENCE_KEYWORDS = ["receipt", "transaction", "confirmation"];
+const RECEIPT_REFERENCE_TOKENS = ["#", "no", "no.", "num", "number", "id"];
+
+function is_ascii_digit(code: number): boolean {
+  return code >= 0x30 && code <= 0x39;
+}
+
+function is_ascii_letter(code: number): boolean {
+  const lower = code | 0x20;
+
+  return lower >= 0x61 && lower <= 0x7a;
+}
+
+function is_ascii_word_code(code: number): boolean {
+  return is_ascii_letter(code) || is_ascii_digit(code) || code === 0x5f;
+}
+
+function is_reference_code(code: number): boolean {
+  return (
+    is_ascii_letter(code) ||
+    is_ascii_digit(code) ||
+    code === 0x2e ||
+    code === 0x2d
+  );
+}
+
+function ascii_ci_matches_at(text: string, at: number, word: string): boolean {
+  if (at + word.length > text.length) return false;
+
+  for (let offset = 0; offset < word.length; offset += 1) {
+    const expected = word.charCodeAt(offset);
+    const actual = text.charCodeAt(at + offset);
+
+    if (actual === expected) continue;
+    if (!is_ascii_letter(expected) || (actual | 0x20) !== expected) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function skip_js_whitespace(text: string, from: number): number {
+  let index = from;
+
+  while (index < text.length && is_js_whitespace(text.charCodeAt(index))) {
+    index += 1;
+  }
+
+  return index;
+}
+
+export function has_receipt_reference(text: string): boolean {
+  let run_has_digit: Uint8Array | null = null;
+
+  const build_run_has_digit = (): Uint8Array => {
+    const runs = new Uint8Array(text.length + 1);
+
+    for (let cursor = text.length - 1; cursor >= 0; cursor -= 1) {
+      const code = text.charCodeAt(cursor);
+
+      if (is_ascii_digit(code)) runs[cursor] = 1;
+      else if (is_reference_code(code)) runs[cursor] = runs[cursor + 1];
+    }
+
+    return runs;
+  };
+
+  const reference_at = (index: number): boolean => {
+    if (run_has_digit === null) run_has_digit = build_run_has_digit();
+
+    return run_has_digit[index] === 1;
+  };
+
+  const tail_matches = (from: number): boolean => {
+    const after_space = skip_js_whitespace(text, from);
+
+    if (reference_at(after_space)) return true;
+
+    const separator = text.charCodeAt(after_space);
+
+    if (separator !== 0x3a && separator !== 0x23) return false;
+
+    return reference_at(skip_js_whitespace(text, after_space + 1));
+  };
+
+  for (let start = 0; start < text.length; start += 1) {
+    if (start > 0 && is_ascii_word_code(text.charCodeAt(start - 1))) continue;
+
+    for (const keyword of RECEIPT_REFERENCE_KEYWORDS) {
+      if (!ascii_ci_matches_at(text, start, keyword)) continue;
+
+      const token_start = skip_js_whitespace(text, start + keyword.length);
+
+      for (const token of RECEIPT_REFERENCE_TOKENS) {
+        if (
+          ascii_ci_matches_at(text, token_start, token) &&
+          tail_matches(token_start + token.length)
+        ) {
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
+}
+
 export function is_purchase_email(subject: string, body: string): boolean {
   const combined = `${subject} ${body}`.toLowerCase();
 
@@ -1549,7 +1593,7 @@ export function is_purchase_email(subject: string, body: string): boolean {
     /\border\s*(?:#|no\.?|num(?:ber)?|id)(?:\s*[:#])?\s*[A-Za-z0-9]*[0-9]/i,
     /purchase\s+(?:confirmation|complete|receipt)/i,
     /thanks?\s+(?:you\s+)?for\s+(?:your\s+)?(?:[a-z]+\s+){0,2}(?:order|purchase|booking)/i,
-    /\b(?:receipt|transaction|confirmation)\s*(?:#|no\.?|num(?:ber)?|id)(?:\s*[:#])?\s*[A-Za-z0-9.-]*[0-9]/i,
+    { test: has_receipt_reference },
     /receipt\s+(?:for|from)/i,
     /payment\s+(?:receipt|confirmation|successful)/i,
     /transaction\s+(?:receipt|complete)/i,
@@ -1705,6 +1749,11 @@ export function extract_email_details(
           from_email,
         )
       : null,
+    verification_code: detect_verification_code_for_display(
+      clean_subject,
+      clean_text,
+      from_email,
+    ),
     extracted_at: Date.now(),
   };
 }

@@ -47,6 +47,7 @@ import { EmailInbox } from "@/components/email/email_inbox";
 import { SenderDetailHeader } from "@/components/subscriptions/sender_detail_header";
 import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_committed_view } from "@/hooks/use_committed_view";
 import { set_pending_settings_anchor } from "@/lib/settings_anchor";
 import { read_settings_navigation } from "@/lib/settings_links";
 import { QuickSettingsPanel } from "@/components/settings/quick_settings_panel";
@@ -54,14 +55,13 @@ import { use_quick_settings_toggle } from "@/components/settings/use_quick_setti
 import { Spinner } from "@/components/ui/spinner";
 import {
   lazy_on_demand,
+  lazy_preloadable,
   lazy_with_retry,
   preload_when_idle,
 } from "@/utils/lazy_with_retry";
 import { LazyLoadBoundary } from "@/components/ui/lazy_load_boundary";
-const load_settings_content = () =>
-  import("@/components/settings/settings_content");
-const SettingsContent = lazy_with_retry(() =>
-  load_settings_content().then((m) => ({
+const SettingsContent = lazy_preloadable(() =>
+  import("@/components/settings/settings_content").then((m) => ({
     default: m.SettingsContent,
   })),
 );
@@ -73,17 +73,17 @@ function SettingsFallback() {
     </div>
   );
 }
-const ContactsContent = lazy_with_retry(() =>
+const ContactsContent = lazy_preloadable(() =>
   import("@/components/common/contacts_content").then((m) => ({
     default: m.ContactsContent,
   })),
 );
-const SubscriptionsContent = lazy_with_retry(() =>
+const SubscriptionsContent = lazy_preloadable(() =>
   import("@/components/subscriptions/subscriptions_content").then((m) => ({
     default: m.SubscriptionsContent,
   })),
 );
-const SearchResultsPage = lazy_with_retry(() =>
+const SearchResultsPage = lazy_preloadable(() =>
   import("@/components/search/search_results_page").then((m) => ({
     default: m.SearchResultsPage,
   })),
@@ -153,6 +153,8 @@ import { ExternalAccountHealthBanner } from "@/components/common/external_accoun
 import { PaymentPastDueBanner } from "@/components/common/payment_past_due_banner";
 import { use_payment_past_due } from "@/hooks/use_payment_past_due";
 import { SurveyBanner } from "@/components/survey/survey_banner";
+import { FoundUsPrompt } from "@/components/survey/found_us_prompt";
+import { GuardRescueTopBanner } from "@/components/guard/guard_rescue_banner";
 import { ReviewPromptBanner } from "@/components/review/review_prompt_banner";
 import { OnboardingChecklist } from "@/components/onboarding/onboarding_checklist";
 import { RecoveryReminder } from "@/components/onboarding/recovery_reminder";
@@ -193,11 +195,13 @@ function RailAwareOnboardingChecklist({
 
 export default function IndexPage() {
   const state = use_index_page_state();
+  const committed_view = use_committed_view(state.current_view);
   const { t } = use_i18n();
   const payment_past_due = use_payment_past_due();
   const navigate = useNavigate();
   const { section } = useParams<{ section?: string }>();
   const [is_survey_visible, set_is_survey_visible] = useState(false);
+  const [is_found_us_visible, set_is_found_us_visible] = useState(false);
   const [checklist_complete, set_checklist_complete] = useState(false);
   const [checklist_visible, set_checklist_visible] = useState<boolean | null>(
     null,
@@ -326,7 +330,10 @@ export default function IndexPage() {
 
   useEffect(() => {
     const preload = () => {
-      void load_settings_content();
+      void SettingsContent.preload();
+      void SearchResultsPage.preload();
+      void ContactsContent.preload();
+      void SubscriptionsContent.preload();
     };
 
     if (typeof requestIdleCallback === "function") {
@@ -457,10 +464,15 @@ export default function IndexPage() {
           <NotificationBanner />
         )}
         {!state.is_settings_route && <ExternalAccountHealthBanner />}
+        <GuardRescueTopBanner />
         <SurveyBanner on_visibility_change={set_is_survey_visible} />
-        {!is_survey_visible && !payment_past_due.is_past_due && (
-          <ReviewPromptBanner />
-        )}
+        <FoundUsPrompt
+          is_suppressed={is_survey_visible || payment_past_due.is_past_due}
+          on_visibility_change={set_is_found_us_visible}
+        />
+        {!is_survey_visible &&
+          !is_found_us_visible &&
+          !payment_past_due.is_past_due && <ReviewPromptBanner />}
         <TopBar
           is_settings_view={state.is_settings_route && !settings_popup_mode}
           on_mobile_menu_toggle={handle_mobile_menu_toggle}
@@ -632,7 +644,7 @@ export default function IndexPage() {
                         can_go_next={state.can_go_next}
                         can_go_prev={state.can_go_prev}
                         current_email_index={state.current_email_index}
-                        current_view={state.current_view}
+                        current_view={committed_view}
                         focused_email_id={state.focused_email_id}
                         on_auto_advance={state.handle_auto_advance}
                         on_compose={state.open_compose}

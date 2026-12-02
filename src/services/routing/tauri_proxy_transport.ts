@@ -19,14 +19,34 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
+
 export function is_tauri_env(): boolean {
-  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+  return has_tauri_runtime();
 }
 
 interface ProxyResponse {
   status: number;
   body: string;
   headers: Record<string, string>;
+}
+
+type Base64Decoder = (value: string) => Uint8Array;
+
+export function decode_base64_body(value: string): Uint8Array {
+  const native = (Uint8Array as unknown as { fromBase64?: Base64Decoder })
+    .fromBase64;
+
+  if (typeof native === "function") return native.call(Uint8Array, value);
+
+  const binary = atob(value);
+  const decoded = new Uint8Array(binary.length);
+
+  for (let index = 0; index < binary.length; index += 1) {
+    decoded[index] = binary.charCodeAt(index);
+  }
+
+  return decoded;
 }
 
 export async function tauri_proxy_fetch(
@@ -65,17 +85,7 @@ export async function tauri_proxy_fetch(
   let bytes: Uint8Array;
 
   try {
-    if (result.body) {
-      const binary = atob(result.body);
-      const decoded = new Uint8Array(binary.length);
-
-      for (let index = 0; index < binary.length; index += 1) {
-        decoded[index] = binary.charCodeAt(index);
-      }
-      bytes = decoded;
-    } else {
-      bytes = new Uint8Array(0);
-    }
+    bytes = result.body ? decode_base64_body(result.body) : new Uint8Array(0);
   } catch {
     return new Response(null, { status: 500 });
   }

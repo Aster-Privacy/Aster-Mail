@@ -36,6 +36,7 @@ import { Button } from "@aster/ui";
 
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
+import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { ExpirationCountdown } from "@/components/email/expiration_countdown";
 import { UnsubscribeBanner } from "@/components/email/unsubscribe_banner";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
@@ -44,11 +45,18 @@ import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_c
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
 import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
+import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 import { ThreadMessagesList } from "@/components/email/thread_message_block";
 import { ThreadDraftBadge } from "@/components/email/thread_draft_badge";
+import { PriorityBadge } from "@/components/email/priority_badge";
+import { priority_from_headers } from "@/services/mail_priority";
 import { use_preferences } from "@/contexts/preferences_context";
 import { is_system_email } from "@/lib/utils";
 import { is_mail_item_in_trash } from "@/components/email/viewer_shared/trash_placement";
+import {
+  FailedOpenPendingReplies,
+  OfflineCopyNotice,
+} from "@/components/email/failed_open_pending_replies";
 
 interface EmailDetailBodyProps {
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -58,6 +66,8 @@ interface EmailDetailBodyProps {
   mail_item: MailItem | null;
   is_loading: boolean;
   error: string | null;
+  email_id?: string | null;
+  is_offline_copy?: boolean;
   thread_messages: DecryptedThreadMessage[];
   thread_truncated?: boolean;
   pending_thread_count?: number;
@@ -65,6 +75,7 @@ interface EmailDetailBodyProps {
   thread_draft: DraftWithContent | null;
   current_user_email: string;
   set_is_block_sender_modal_open: (open: boolean) => void;
+  on_block_message_sender?: (msg: DecryptedThreadMessage) => void;
   handle_per_message_archive: (msg: DecryptedThreadMessage) => void;
   handle_per_message_trash: (msg: DecryptedThreadMessage) => void;
   handle_per_message_print: (msg: DecryptedThreadMessage) => void;
@@ -85,6 +96,8 @@ export function EmailDetailBody({
   mail_item,
   is_loading,
   error,
+  email_id = null,
+  is_offline_copy = false,
   thread_messages,
   thread_truncated,
   pending_thread_count = 0,
@@ -92,6 +105,7 @@ export function EmailDetailBody({
   thread_draft,
   current_user_email,
   set_is_block_sender_modal_open,
+  on_block_message_sender,
   handle_per_message_archive,
   handle_per_message_trash,
   handle_per_message_print,
@@ -147,7 +161,7 @@ export function EmailDetailBody({
   );
 
   return (
-    <div className="flex-1 overflow-y-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-4 pb-20 sm:pb-6">
+    <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-20 sm:pb-6">
       {is_loading && !email ? (
         <div className="relative h-full min-h-[320px]">
           <EmailOpenSkeleton variant="detail" />
@@ -166,9 +180,15 @@ export function EmailDetailBody({
           <Button onClick={() => navigate(-1)}>
             {t("common.go_back" as TranslationKey)}
           </Button>
+          <FailedOpenPendingReplies email_id={email_id} thread_token={null} />
         </div>
       ) : email ? (
-        <div className="max-w-4xl mx-auto flex flex-col h-full">
+        <div className="w-full flex flex-col h-full">
+          {is_offline_copy && (
+            <div className="mb-4">
+              <OfflineCopyNotice />
+            </div>
+          )}
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 sm:mb-6 gap-2 sm:gap-0">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1 sm:mb-2">
@@ -189,6 +209,10 @@ export function EmailDetailBody({
                       is_received={mail_item?.item_type === "received"}
                       size={20}
                     />
+                    <SafetyNumberNotice
+                      email={email.sender_email}
+                      name={email.sender}
+                    />
                   </span>
                   {email.subject || t("mail.no_subject")}
                 </h1>
@@ -199,16 +223,19 @@ export function EmailDetailBody({
                   />
                 )}
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs sm:text-sm text-txt-muted">
-                  {email.timestamp}
-                </span>
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs sm:text-sm text-txt-muted">
+                <span>{email.timestamp}</span>
+                <PriorityBadge
+                  priority={priority_from_headers(email.raw_headers)}
+                />
                 {thread_messages.length > 1 && (
-                  <span className="text-xs text-txt-muted">
-                    ·{" "}
-                    {t("common.n_messages_count" as TranslationKey, {
-                      count: thread_messages.length,
-                    })}
+                  <span className="inline-flex items-center gap-x-1.5 whitespace-nowrap">
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {t("common.n_messages_count" as TranslationKey, {
+                        count: thread_messages.length,
+                      })}
+                    </span>
                   </span>
                 )}
               </div>
@@ -219,6 +246,17 @@ export function EmailDetailBody({
             className="mb-4 sm:mb-6"
             send_error={mail_item?.send_error}
             send_status={mail_item?.send_status}
+          />
+
+          <VerificationCodeCard
+            body_html={email.html_content}
+            body_text={email.body}
+            className="mb-4 sm:mb-6"
+            code={extraction?.verification_code}
+            email_id={email.id}
+            is_spam={!!mail_item?.is_spam}
+            sender_email={email.sender_email}
+            sender_name={email.sender}
           />
 
           {email.unsubscribe_info?.has_unsubscribe &&
@@ -345,7 +383,10 @@ export function EmailDetailBody({
                     ]
               }
               on_archive={handle_per_message_archive}
-              on_block_sender={() => set_is_block_sender_modal_open(true)}
+              on_block_sender={
+                on_block_message_sender ??
+                (() => set_is_block_sender_modal_open(true))
+              }
               on_close_inline_reply={handle_close_inline_reply}
               on_external_content_detected={on_external_content_detected}
               on_forward={handle_inline_forward}
@@ -386,7 +427,7 @@ export function EmailDetailBody({
                 {email.attachments.map((attachment, idx) => (
                   <button
                     key={idx}
-                    className="flex items-center gap-2 px-2 sm:px-3 py-2 border rounded-[14px] cursor-pointer hover:bg-surf-hover w-full sm:w-auto bg-surf-card border-edge-secondary"
+                    className="flex items-center gap-2 px-2 sm:px-3 py-2 border rounded-xl cursor-pointer hover:bg-surf-hover w-full sm:w-auto bg-surf-card border-edge-secondary"
                   >
                     <div className="w-6 h-6 sm:w-7 sm:h-7 bg-[var(--accent-color)] rounded flex items-center justify-center flex-shrink-0">
                       <DocumentTextIcon className="w-3 h-3 sm:w-4 sm:h-4 text-white" />

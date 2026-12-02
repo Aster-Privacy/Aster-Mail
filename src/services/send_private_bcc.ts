@@ -23,7 +23,11 @@ import type { Attachment } from "@/components/compose/compose_shared";
 import { encrypt_for_recipients } from "./send_queue_body_encryption";
 import { fetch_internal_public_keys } from "./send_queue_recipients";
 import { is_internal_recipient } from "./recipient_classification";
-import { create_error, type EncryptionResult } from "./send_queue_types";
+import {
+  create_error,
+  recipient_keys_unavailable_error,
+  type EncryptionResult,
+} from "./send_queue_types";
 import {
   encrypt_attachments_for_send,
   type EncryptedAttachmentForSend,
@@ -31,6 +35,7 @@ import {
 
 import { derive_own_public_key } from "@/utils/email_crypto";
 import { get_active_translations } from "@/lib/i18n/translations";
+import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 
 export interface PrivateBccEncryption extends EncryptionResult {
   recipient_bodies?: Record<string, string>;
@@ -87,7 +92,7 @@ export async function encrypt_with_private_bcc(
   body: string,
   recipients: PrivateBccRecipients,
   sender_email: string,
-  allow_non_post_quantum = false,
+  post_quantum_grant?: PostQuantumGrant,
 ): Promise<PrivateBccEncryption> {
   const hidden = hidden_internal_bcc(recipients);
   const all = [
@@ -97,12 +102,7 @@ export async function encrypt_with_private_bcc(
   ];
 
   if (hidden.length === 0) {
-    return encrypt_for_recipients(
-      body,
-      all,
-      sender_email,
-      allow_non_post_quantum,
-    );
+    return encrypt_for_recipients(body, all, sender_email, post_quantum_grant);
   }
 
   const targets = shared_targets(recipients);
@@ -113,17 +113,19 @@ export async function encrypt_with_private_bcc(
     body,
     shared_internal.length > 0 ? shared_internal : [sender_email],
     sender_email,
-    allow_non_post_quantum,
+    post_quantum_grant,
   );
 
-  const recipient_bodies: Record<string, string> = {};
+  const recipient_bodies: Record<string, string> = {
+    ...shared.recipient_bodies,
+  };
 
   for (const recipient of hidden) {
     const own = await encrypt_for_recipients(
       body,
       [recipient],
       sender_email,
-      allow_non_post_quantum,
+      post_quantum_grant,
     );
 
     if (!own.is_encrypted) {
@@ -178,10 +180,7 @@ export async function encrypt_attachments_with_private_bcc(
     }
 
     if (sealing_keys.length === 0) {
-      throw create_error(
-        "encryption_failed",
-        get_active_translations().errors.cannot_send_no_recipient_keys,
-      );
+      throw recipient_keys_unavailable_error(shared_internal);
     }
 
     const sealed_private_keys: Record<string, string[]> = {};
@@ -218,9 +217,8 @@ export async function encrypt_attachments_with_private_bcc(
     shared_keys.length === 0 &&
     (!split_outside_copy || shared_internal.length > 0)
   ) {
-    throw create_error(
-      "encryption_failed",
-      get_active_translations().errors.cannot_send_no_recipient_keys,
+    throw recipient_keys_unavailable_error(
+      shared_internal.length > 0 ? shared_internal : targets,
     );
   }
 

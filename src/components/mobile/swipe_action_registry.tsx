@@ -24,11 +24,12 @@ import type { TranslationKey } from "@/lib/i18n";
 import {
   ArchiveBoxIcon,
   TrashIcon,
-  EnvelopeOpenIcon,
   ClockIcon,
   StarIcon,
+  FolderArrowDownIcon,
 } from "@heroicons/react/24/outline";
 
+import { MarkReadIcon } from "@/components/email/read_state_icons";
 import { ReportSpamIcon } from "@/components/email/spam_action_icons";
 
 export type SwipeActionId =
@@ -38,11 +39,13 @@ export type SwipeActionId =
   | "snooze"
   | "star"
   | "spam"
+  | "move_to_folder"
   | "none";
 
 export interface SwipeActionDefinition {
   id: SwipeActionId;
   label_key: TranslationKey;
+  settings_label_key?: TranslationKey;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   color: string;
 }
@@ -63,7 +66,8 @@ const SWIPE_ACTION_REGISTRY: Record<string, SwipeActionDefinition> = {
   toggle_read: {
     id: "toggle_read",
     label_key: "mail.mark_read",
-    icon: EnvelopeOpenIcon,
+    settings_label_key: "settings.swipe_toggle_read",
+    icon: MarkReadIcon,
     color: "#6366f1",
   },
   snooze: {
@@ -84,6 +88,12 @@ const SWIPE_ACTION_REGISTRY: Record<string, SwipeActionDefinition> = {
     icon: ReportSpamIcon,
     color: "var(--color-danger)",
   },
+  move_to_folder: {
+    id: "move_to_folder",
+    label_key: "mail.move_to_folder",
+    icon: FolderArrowDownIcon,
+    color: "#0d9488",
+  },
 };
 
 export function get_swipe_action(id: string): SwipeActionDefinition | null {
@@ -99,5 +109,6 @@ export const SWIPE_ACTION_OPTIONS: SwipeActionId[] = [
   "snooze",
   "star",
   "spam",
+  "move_to_folder",
   "none",
 ];

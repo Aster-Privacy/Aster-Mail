@@ -57,12 +57,18 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   get_vault_from_memory: () =>
     h.vault && {
       data_kek: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
+      data_kek_random: true,
       ...(h.vault as object),
     },
   get_passphrase_from_memory: () => null,
   get_passphrase_bytes: () => null,
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
   has_vault_in_memory: () => h.vault !== null,
+}));
+
+vi.mock("@/services/account_manager", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/account_manager")>()),
+  get_current_account: vi.fn(async () => ({ user: { id: "user-render" } })),
 }));
 
 vi.mock("@/services/crypto/encrypted_storage", async () => ({
@@ -82,6 +88,9 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
   get_cached_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_sender_key: vi.fn(async () => null),
   set_cached_ratchet_plaintext: vi.fn(async () => {}),
+  read_cached_opening: vi.fn(async () => null),
+  mark_cached_downgraded: vi.fn(async () => {}),
+  is_cached_plaintext_foreign: vi.fn(async () => false),
 }));
 
 vi.mock("@/utils/unsubscribe_detector", () => ({
@@ -102,6 +111,9 @@ vi.mock("@/services/api/client", () => ({
 }));
 
 import { process_envelope_body } from "./build_email_from_envelope";
+
+import { trust_recipient_keys } from "@/services/crypto/ratchet_identity_pin";
+import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 import { reset_storage_name_state } from "@/services/crypto/storage_key_names";
@@ -136,6 +148,7 @@ function make_vault(keys: {
 
 async function build_real_internal_envelope(
   plaintext: string,
+  sender_confirmed: boolean = true,
 ): Promise<{ envelope_json: string; receiver_vault: EncryptedVault }> {
   const sender_keys = (await generate_ratchet_keys())!;
   const receiver_keys = (await generate_ratchet_keys())!;
@@ -173,6 +186,29 @@ async function build_real_internal_envelope(
 
   expect(envelope_json).toContain("double_ratchet_v2");
 
+  h.names.clear();
+  h.bundle = {
+    kem_identity_key: sender_keys.identity_public,
+    signed_prekey: sender_keys.signed_prekey_public,
+    signed_prekey_signature: "",
+    one_time_prekey: null,
+    pq_prekey: null,
+  };
+  reset_storage_name_state();
+  reset_contact_entry_state();
+
+  if (sender_confirmed) {
+    h.vault = receiver_vault;
+    await trust_recipient_keys(
+      SENDER,
+      sender_vault.ratchet_identity_public!,
+      null,
+      null,
+      false,
+      true,
+    );
+  }
+
   return { envelope_json, receiver_vault };
 }
 
@@ -193,15 +229,16 @@ describe("internal ratchet mail rendering", () => {
     h.vault = null;
     h.bundle = null;
     h.names.clear();
+    clear_sender_identity_authentication_cache();
     reset_storage_name_state();
     reset_contact_entry_state();
     h.continuity = "known";
   });
 
-  it("shows a first message from an unseen sender key as verified", async () => {
+  it("shows a first message from an unseen sender key as end to end encrypted with an unconfirmed sender", async () => {
     const secret = "A first message from a key this device has not seen.";
     const { envelope_json, receiver_vault } =
-      await build_real_internal_envelope(secret);
+      await build_real_internal_envelope(secret, false);
 
     h.vault = receiver_vault;
     h.continuity = "new";
@@ -214,6 +251,27 @@ describe("internal ratchet mail rendering", () => {
 
     expect(result.body_text).toBe(secret);
     expect(result.e2e_verified).toBe(true);
+    expect(result.e2e_sender_bound).toBe(false);
+    expect(result.e2e_details_sealed).toBeFalsy();
+  });
+
+  it("keeps a message from a changed sender key end to end encrypted without binding the sender", async () => {
+    const secret = "A message after the sender key changed.";
+    const { envelope_json, receiver_vault } =
+      await build_real_internal_envelope(secret, false);
+
+    h.vault = receiver_vault;
+    h.continuity = "changed";
+
+    const result = await process_envelope_body(
+      envelope_with(envelope_json),
+      RECIPIENT,
+      "msg-changed",
+    );
+
+    expect(result.body_text).toBe(secret);
+    expect(result.e2e_verified).toBe(true);
+    expect(result.e2e_sender_bound).toBe(false);
   });
 
   it("renders the decrypted plaintext, never the raw double_ratchet_v2 envelope (success path)", async () => {
@@ -240,6 +298,7 @@ describe("internal ratchet mail rendering", () => {
     // Nothing anywhere in the rendered output may leak the envelope JSON.
     expect(JSON.stringify(result)).not.toContain("double_ratchet_v2");
     expect(result.e2e_verified).toBe(true);
+    expect(result.e2e_sender_bound).toBe(true);
   });
 
   it("does not mark a plain server delivered body as end to end verified", async () => {
@@ -283,6 +342,7 @@ describe("internal ratchet mail rendering", () => {
 
     h.vault = receiver_vault;
     h.names.clear();
+    clear_sender_identity_authentication_cache();
     reset_storage_name_state();
     reset_contact_entry_state();
 
@@ -361,6 +421,7 @@ describe("server built recipient envelope", () => {
     h.vault = null;
     h.bundle = null;
     h.names.clear();
+    clear_sender_identity_authentication_cache();
     reset_storage_name_state();
     reset_contact_entry_state();
   });

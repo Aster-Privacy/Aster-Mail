@@ -33,6 +33,8 @@ import {
 } from "@/stores/ghost_alias_store";
 import { get_recipient_hint } from "@/stores/recipient_hint_store";
 import { get_mail_item } from "@/services/api/mail";
+import { is_offline_load_failure } from "@/components/email/hooks/offline_reopen";
+import { is_missing_mail_item } from "@/lib/stale_open_email";
 import {
   fetch_and_decrypt_thread_messages,
   fetch_and_decrypt_virtual_group,
@@ -57,6 +59,7 @@ import {
 } from "@/services/crypto/memory_key_store";
 import { use_folders } from "@/hooks/use_folders";
 import { is_folder_unlocked } from "@/hooks/use_protected_folder";
+import { use_close_when_folder_locked } from "@/hooks/use_folder_unlock_state";
 import {
   has_protected_folders,
   request_folder_unlock,
@@ -69,7 +72,10 @@ import {
   revert_user_opened_mail,
 } from "@/services/user_opened_mail";
 import { read_clears_conversation } from "@/hooks/unread_read_delta";
-import { mark_conversation_read } from "@/hooks/mark_conversation_read";
+import {
+  conversation_marked_unread,
+  mark_conversation_read,
+} from "@/hooks/mark_conversation_read";
 import { use_document_title } from "@/hooks/use_document_title";
 import { use_date_format } from "@/hooks/use_date_format";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -85,9 +91,11 @@ import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelop
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import {
   get_preload_in_flight,
+  is_preloaded_email_fresh,
   peek_preloaded_email,
   preload_email_detail,
 } from "@/components/email/hooks/preload_cache";
+import { request_cache } from "@/services/api/request_cache";
 import { use_email_detail_actions } from "@/components/email/hooks/email_detail_actions";
 import { prefetch_attachment_meta } from "@/services/attachment_meta_cache";
 import { prefetch_attachment_previews } from "@/services/attachment_preview_cache";
@@ -96,6 +104,11 @@ import {
   include_opened_message,
   keep_unchanged_messages,
 } from "@/components/email/thread_message_merge";
+import {
+  with_item_read_intent,
+  with_message_read,
+  with_read_intents,
+} from "@/components/email/hooks/detail_read_state";
 import { use_thread_decrypt_hold } from "@/hooks/use_thread_decrypt_hold";
 import {
   claim_auto_read,
@@ -138,6 +151,7 @@ export function use_email_detail_load() {
   >(null);
   const [is_loading, set_is_loading] = useState(true);
   const [error, set_error] = useState<string | null>(null);
+  const [offline_id, set_offline_id] = useState<string | null>(null);
   const [is_sender_dropdown_open, set_is_sender_dropdown_open] =
     useState(false);
   const [is_block_sender_modal_open, set_is_block_sender_modal_open] =
@@ -219,6 +233,15 @@ export function use_email_detail_load() {
     useState<DecryptedThreadMessage | null>(null);
   const [tracking_report, set_tracking_report] =
     useState<ExternalContentReport | null>(null);
+
+  use_close_when_folder_locked(mail_item, () => {
+    set_mail_item(null);
+    set_email(null);
+    set_thread_messages([]);
+    set_thread_draft(null);
+    set_error(t("common.email_in_locked_folder"));
+    set_is_loading(false);
+  });
 
   const handle_external_content_detected = useCallback(
     (report: ExternalContentReport) => {
@@ -306,6 +329,17 @@ export function use_email_detail_load() {
     },
     [navigate, is_popup_window],
   );
+  const leave_missing_email = useCallback(() => {
+    if (is_popup_window) {
+      window.close();
+
+      return;
+    }
+    navigate("/", { replace: true });
+  }, [navigate, is_popup_window]);
+  const leave_missing_email_ref = useRef(leave_missing_email);
+
+  leave_missing_email_ref.current = leave_missing_email;
 
   const current_email_index = useMemo(() => {
     if (!email_id || email_list.length === 0) return -1;
@@ -410,11 +444,54 @@ export function use_email_detail_load() {
     set_is_mobile_sidebar_open((prev) => !prev);
   }, []);
 
+  const [email_read_override, set_email_read_override] = useState<{
+    id: string;
+    is_read: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    set_email_read_override(null);
+  }, [email_id]);
+
+  useEffect(
+    () =>
+      on_mail_event(MAIL_EVENTS.MAIL_ITEM_UPDATED, (detail) => {
+        if (!detail || detail.is_read === undefined) return;
+        const next_read = detail.is_read;
+
+        set_thread_messages((prev) =>
+          with_message_read(prev, detail.id, next_read),
+        );
+        set_email_read_override({ id: detail.id, is_read: next_read });
+      }),
+    [],
+  );
+
+  const opened_read_intent = useCallback(
+    (id: string) => (get_read_intent(id) === true ? true : undefined),
+    [],
+  );
+
+  const read_thread_messages = useMemo(
+    () => with_read_intents(thread_messages, opened_read_intent),
+    [thread_messages, opened_read_intent],
+  );
+
+  const read_email = useMemo(() => {
+    if (email && email_read_override?.id === email.id) {
+      return email.is_read === email_read_override.is_read
+        ? email
+        : { ...email, is_read: email_read_override.is_read };
+    }
+
+    return with_item_read_intent(email, opened_read_intent);
+  }, [email, email_read_override, opened_read_intent]);
+
   const actions = use_email_detail_actions({
     email_id,
     mail_item,
-    email,
-    thread_messages,
+    email: read_email,
+    thread_messages: read_thread_messages,
     thread_ghost_email,
     is_archive_loading,
     is_trash_loading,
@@ -432,6 +509,8 @@ export function use_email_detail_load() {
     navigate: navigate_from_detail,
     t,
     preferences_default_reply_behavior: preferences.default_reply_behavior,
+    confirm_before_permanent_delete:
+      preferences.confirm_before_permanent_delete,
   });
 
   useEffect(() => {
@@ -445,6 +524,14 @@ export function use_email_detail_load() {
     if (!email || !email.is_read) return;
     if (!thread_messages.some((message) => !message.is_read)) return;
     if (swept_threads_ref.current.has(thread_token)) return;
+    if (
+      conversation_marked_unread(thread_token, [
+        mail_item.id,
+        ...thread_messages.map((message) => message.id),
+      ])
+    ) {
+      return;
+    }
 
     swept_threads_ref.current.add(thread_token);
     adjust_stats_unread(-1);
@@ -509,6 +596,7 @@ export function use_email_detail_load() {
       set_thread_draft(cached.thread_draft);
       set_current_user_email(cached.current_user_email);
       set_is_loading(false);
+      set_offline_id(is_offline_load_failure(null) ? email_id : null);
       has_loaded_once.current = true;
 
       const item = cached.mail_item;
@@ -597,8 +685,14 @@ export function use_email_detail_load() {
         }
       }
 
-      if (cached.is_stale || Date.now() - cached.time > 30_000) {
+      if (!is_preloaded_email_fresh(cached)) {
         const revalidate_id = email_id;
+
+        if (cached.mail_item.thread_token) {
+          request_cache.invalidate(
+            `messages/threads/${encodeURIComponent(cached.mail_item.thread_token)}/messages`,
+          );
+        }
 
         preload_email_detail(
           revalidate_id,
@@ -714,6 +808,15 @@ export function use_email_detail_load() {
       if (is_stale()) return;
 
       if (is_new_open) revert_user_opened_mail(email_id);
+
+      if (is_missing_mail_item(response)) {
+        set_is_loading(false);
+        leave_missing_email_ref.current();
+
+        return;
+      }
+
+      set_offline_id(is_offline_load_failure(response) ? email_id : null);
       set_error(response.error);
       set_is_loading(false);
 
@@ -721,6 +824,7 @@ export function use_email_detail_load() {
     }
 
     if (response.data) {
+      set_offline_id(null);
       if (response.data.folders && response.data.folders.length > 0) {
         for (const mail_folder of response.data.folders) {
           const folder = folders_state.folders.find(
@@ -889,9 +993,13 @@ export function use_email_detail_load() {
             )
           : null;
 
-      const attachment_meta_ready = prefetch_attachment_meta([email_id]);
+      let attachment_meta_ready: Promise<void> = Promise.resolve();
+      const start_attachment_prefetch = (): void => {
+        attachment_meta_ready = prefetch_attachment_meta([email_id]);
+        void prefetch_attachment_previews(email_id);
+      };
 
-      void prefetch_attachment_previews(email_id);
+      if (!envelope) start_attachment_prefetch();
 
       if (envelope) {
         const {
@@ -902,12 +1010,17 @@ export function use_email_detail_load() {
           e2e_sender_bound,
           e2e_details_sealed,
           sent_encryption_scope,
+          decrypted_content_tag,
         } = await process_envelope_body(
-            envelope,
-            user?.email,
-            response.data.id,
-            response.data.dkim_result,
-          );
+          envelope,
+          user?.email,
+          response.data.id,
+          response.data.dkim_result,
+          response.data.created_at,
+          response.data,
+        );
+
+        start_attachment_prefetch();
 
         const decrypted: import("@/components/email/hooks/email_detail_types").DecryptedEmail =
           {
@@ -967,6 +1080,7 @@ export function use_email_detail_load() {
           sent_encryption_scope,
           e2e_sender_bound,
           e2e_details_sealed,
+          decrypted_content_tag,
         );
 
         if (should_load_thread) {
@@ -1146,6 +1260,18 @@ export function use_email_detail_load() {
     if (load_seq_ref.current === my_seq) set_pending_thread_count(0);
   }, [load_email, t]);
 
+  useEffect(() => {
+    if (!email_id || offline_id !== email_id) return;
+
+    const handle_online = () => {
+      void fetch_email();
+    };
+
+    window.addEventListener("online", handle_online);
+
+    return () => window.removeEventListener("online", handle_online);
+  }, [email_id, offline_id, fetch_email]);
+
   return {
     t,
     email_id,
@@ -1156,9 +1282,10 @@ export function use_email_detail_load() {
     update_preference,
     save_now,
     mail_item,
-    email,
+    email: read_email,
     is_loading,
     error,
+    is_offline_copy: !!email_id && offline_id === email_id && !error && !!email,
     is_sender_dropdown_open,
     set_is_sender_dropdown_open,
     is_block_sender_modal_open,
@@ -1182,7 +1309,7 @@ export function use_email_detail_load() {
     is_archive_loading,
     is_trash_loading,
     is_mobile_sidebar_open,
-    thread_messages,
+    thread_messages: read_thread_messages,
     set_thread_messages,
     thread_truncated,
     set_thread_truncated,

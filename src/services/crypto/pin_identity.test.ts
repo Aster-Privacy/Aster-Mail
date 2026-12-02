@@ -291,6 +291,12 @@ describe("canonical pin id", () => {
 });
 
 describe("identity pin across address variants", () => {
+  it("refuses to vouch for an empty identity or contact", async () => {
+    expect(await check_and_pin_identity(PLAIN, "")).toBe("unknown");
+    expect(await check_and_pin_identity("", KEY_A)).toBe("unknown");
+    expect(names_under(IDENTITY_PIN_PREFIX)).toEqual([]);
+  });
+
   it("resolves a dotted and tagged variant to the existing pin", async () => {
     expect(await check_and_pin_identity(PLAIN, KEY_A)).toBe("first");
     expect(await check_and_pin_identity(VARIANT, KEY_A)).toBe("ok");
@@ -754,6 +760,17 @@ describe("owner key pin across address variants", () => {
   beforeAll(async () => {
     owner_a = await make_public_key();
     owner_b = await make_public_key();
+  });
+
+  it("leaves no owner pin behind when only reading", async () => {
+    expect(await check_owner_key_pin(PLAIN, owner_a, undefined, false)).toBe(
+      "first",
+    );
+    expect(await lookup_owner_key_pin(PLAIN)).toBeNull();
+    expect(await check_owner_key_pin(PLAIN, owner_a)).toBe("first");
+    expect(await check_owner_key_pin(PLAIN, owner_b, undefined, false)).toBe(
+      "changed",
+    );
   });
 
   it("resolves a variant to the existing owner pin", async () => {

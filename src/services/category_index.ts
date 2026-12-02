@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { EmailCategory } from "@/types/email";
+import type { DecryptedEnvelope, EmailCategory } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { PreviousCategoryState } from "@/services/crypto/mail_metadata_core";
 
@@ -48,9 +48,15 @@ import {
   classify,
   CATEGORY_TABS,
   CLASSIFIER_VERSION,
-  is_locked_to_primary,
   set_active_custom_categories,
+  set_active_learned_senders,
 } from "@/services/mail_categorizer";
+import {
+  is_learning_blocked,
+  is_primary_locked_sender,
+  type LearnGateSource,
+} from "@/services/learned_sender_gate";
+import { subscribe_learned_senders } from "@/services/learned_category_senders";
 import {
   BUILTIN_CATEGORY_IDS,
   builtin_category_def,
@@ -60,6 +66,7 @@ import {
   type CustomCategoryRule,
 } from "@/data/category_catalog";
 import { decrypt_envelope } from "@/hooks/email_list_helpers";
+import { is_ratchet_body_text } from "@/services/crypto/ratchet_types";
 import {
   emit_mail_item_updated,
   on_mail_event,
@@ -71,7 +78,9 @@ import {
   MAX_PREVIEW_SUBJECT_CHARS,
   type CategoryPreview,
 } from "@/lib/category_preview_text";
-import { yield_to_browser } from "@/lib/scheduling";
+import { create_time_slicer, yield_to_browser } from "@/lib/scheduling";
+import { create_background_slicer } from "@/lib/background_yield";
+import { subscribe_page_resume } from "@/lib/page_resume";
 import { release_on_version_change } from "@/lib/idb_release";
 import { device_traces_erased } from "@/lib/device_erase_latch";
 import {
@@ -91,12 +100,18 @@ const DB_NAME = "astermail_category_index";
 const STORE_NAME = "indexes";
 const BUILD_FETCH_SIZE = 150;
 const BUILD_DECRYPT_CHUNK = 25;
+export const BUILD_DECRYPT_BATCH = 8;
 const BUILD_CAP = 50000;
 const MAX_ENTRIES = 60000;
 const CAP_TARGET = 50000;
 const PERSIST_DEBOUNCE_MS = 1500;
+const BUILD_PERSIST_INTERVAL_MS = 10_000;
 const NOTIFY_THROTTLE_MS = 350;
 const BUILD_NOTIFY_THROTTLE_MS = 2500;
+export const ASYNC_DERIVE_MIN_ENTRIES = 1_500;
+const DERIVE_STEP_MASK = 511;
+const SORT_RUN = 4_096;
+const MAX_DERIVE_RESTARTS = 3;
 const RESYNC_DEBOUNCE_MS = 4000;
 const RESYNC_MIN_INTERVAL_MS = 20000;
 const LEGACY_DELETE_SYNC_TOKEN_PREFIX = "aster_delete_sync_token_";
@@ -113,6 +128,8 @@ const FUTURE_NEW_SKEW_MS = 15 * 60 * 1000;
 // instead of deferring forever to a dead `build_in_progress` latch.
 const BUILD_STALE_MS = 90000;
 const BUILD_FETCH_DEADLINE_MS = 75000;
+const BUILD_RESUME_BASE_DELAY_MS = 5000;
+const BUILD_RESUME_MAX_DELAY_MS = 120000;
 const OPEN_DB_DEADLINE_MS = 10000;
 const MAX_NEW_HEADS = 3;
 
@@ -127,6 +144,9 @@ export interface CategoryIndexEntry {
   snoozed_until?: string;
   needs_reclassify?: boolean;
   source?: string;
+  sender_key?: string;
+  learned?: string;
+  system_locked?: boolean;
 }
 
 export interface CategoryCount {
@@ -151,9 +171,28 @@ interface PersistedMeta {
   chunk_count: number;
   built_at_ms: number;
   fully_built: boolean;
+  build_capped?: boolean;
   classifier_version?: number;
   entry_schema?: number;
   seen_ts?: Record<string, number>;
+  build_checkpoint?: BuildCheckpoint;
+}
+
+interface BuildCheckpoint {
+  cursor: string;
+  processed: number;
+}
+
+function parse_build_checkpoint(value: unknown): BuildCheckpoint | null {
+  if (!value || typeof value !== "object") return null;
+  const { cursor, processed } = value as Record<string, unknown>;
+
+  if (typeof cursor !== "string" || cursor.length === 0) return null;
+  if (typeof processed !== "number" || !Number.isFinite(processed)) {
+    return null;
+  }
+
+  return { cursor, processed: Math.max(0, Math.floor(processed)) };
 }
 
 const PERSIST_CHUNK_COUNT = 32;
@@ -181,6 +220,10 @@ function chunk_record_key(account_key: string, index: number): string {
 }
 
 function preview_record_key(account_key: string): string {
+  return `${account_key}:previews_v2`;
+}
+
+function legacy_preview_record_key(account_key: string): string {
   return `${account_key}:previews`;
 }
 
@@ -198,6 +241,7 @@ let active_account_id: string | null = null;
 let index_generation = 0;
 let entries_map: Map<string, CategoryIndexEntry> = new Map();
 let fully_built = false;
+let serving_previous_build = false;
 let session_reconciled = false;
 let last_build_ms = 0;
 let seen_ts: Record<string, number> = {};
@@ -208,6 +252,11 @@ let build_progress_ms = 0;
 let build_processed = 0;
 let build_token = 0;
 let build_owner_token = 0;
+let build_resume: BuildResumePoint | null = null;
+let build_resume_timer: ReturnType<typeof setTimeout> | null = null;
+let build_resume_failures = 0;
+let build_checkpoint: BuildCheckpoint | null = null;
+let resync_skip_throttle = false;
 let arrival_baseline_token = -1;
 let version = 0;
 let sort_order: "asc" | "desc" = "desc";
@@ -240,6 +289,44 @@ let custom_categories: CustomCategoryRule[] = [];
 let custom_categories_hash = hash_text("[]");
 let built_custom_categories_key: string | null = null;
 let full_builds_completed = 0;
+
+interface BuildResumePoint {
+  cursor: string;
+  processed: number;
+  seen: Set<string>;
+  prebuild_ids: Set<string>;
+  generation: number;
+}
+
+function cancel_build_resume(): void {
+  if (build_resume_timer) {
+    clearTimeout(build_resume_timer);
+    build_resume_timer = null;
+  }
+  build_resume = null;
+}
+
+function reset_build_resume(): void {
+  cancel_build_resume();
+  build_resume_failures = 0;
+}
+
+function schedule_build_resume(point: BuildResumePoint): void {
+  build_resume = point;
+  if (build_resume_timer) clearTimeout(build_resume_timer);
+
+  const delay = Math.min(
+    BUILD_RESUME_BASE_DELAY_MS * 2 ** build_resume_failures,
+    BUILD_RESUME_MAX_DELAY_MS,
+  );
+
+  build_resume_failures += 1;
+  build_resume_timer = setTimeout(() => {
+    build_resume_timer = null;
+    if (fully_built || !build_resume) return;
+    void build_index();
+  }, delay);
+}
 
 export function set_active_tabs(tabs: string[]): void {
   const next = tabs.includes("primary") ? tabs : ["primary", ...tabs];
@@ -473,14 +560,12 @@ function notify(): void {
 
     return;
   }
-  listeners.forEach((listener) => {
-    try {
-      listener();
-    } catch {
-      return;
-    }
-  });
-  publish_inbox_unread();
+  if (should_derive_async()) {
+    schedule_async_derive();
+
+    return;
+  }
+  emit_index_change();
 }
 
 function notify_soon(immediate = false): void {
@@ -514,6 +599,17 @@ export function flush_pending_notify(): void {
 const MAX_PERSIST_RETRIES = 3;
 
 function schedule_persist(): void {
+  if (build_in_progress) {
+    if (persist_timer) return;
+
+    persist_timer = setTimeout(() => {
+      persist_timer = null;
+      void persist_now();
+    }, BUILD_PERSIST_INTERVAL_MS);
+
+    return;
+  }
+
   if (persist_timer) {
     clearTimeout(persist_timer);
   }
@@ -552,11 +648,19 @@ async function persist_now(): Promise<void> {
         slot_by_chunk.set(chunk_index, slot),
       );
 
+      const slicer = create_time_slicer();
+      let step = 0;
+
       for (const entry of entries_map.values()) {
+        if ((++step & DERIVE_STEP_MASK) === 0 && slicer.should_yield()) {
+          await slicer.yield();
+        }
         const slot = slot_by_chunk.get(chunk_of(entry.id));
 
         if (slot !== undefined) chunk_entries[slot].push(entry);
       }
+
+      if (loaded_for_account !== account_key) return;
     }
 
     const meta: PersistedMeta = {
@@ -564,9 +668,11 @@ async function persist_now(): Promise<void> {
       chunk_count: PERSIST_CHUNK_COUNT,
       built_at_ms: last_build_ms,
       fully_built,
+      build_capped,
       classifier_version: CLASSIFIER_VERSION,
       entry_schema: ENTRY_SCHEMA_VERSION,
       seen_ts,
+      ...(build_checkpoint && !fully_built ? { build_checkpoint } : {}),
     };
     const encrypted_meta = await secure_encrypt(JSON.stringify(meta));
     const writing_previews = previews_dirty;
@@ -784,6 +890,7 @@ async function load_from_disk(
       !chunks_incomplete &&
       typeof payload.entry_schema === "number" &&
       COMPATIBLE_ENTRY_SCHEMAS.has(payload.entry_schema);
+    build_capped = payload.build_capped === true && !chunks_incomplete;
 
     if (chunks_incomplete) {
       mark_all_dirty();
@@ -791,6 +898,9 @@ async function load_from_disk(
 
     last_build_ms =
       typeof payload.built_at_ms === "number" ? payload.built_at_ms : 0;
+    build_checkpoint = fully_built
+      ? null
+      : parse_build_checkpoint(payload.build_checkpoint);
     seen_ts = clean_seen_map(payload.seen_ts);
   } catch {
     return;
@@ -828,7 +938,9 @@ async function ensure_loaded(): Promise<boolean> {
       entries_map = new Map();
       dirty_chunks.clear();
       fully_built = false;
+      serving_previous_build = false;
       last_build_ms = 0;
+      build_checkpoint = null;
 
       // Stamps recorded before hydration (the boot-time mark_category_seen)
       // must survive the disk load, or already-viewed tabs flash "new" again.
@@ -855,6 +967,7 @@ async function ensure_loaded(): Promise<boolean> {
       loaded_for_account = account_id;
       schedule_persist();
       notify();
+      refresh_learned_entries();
 
       return true;
     } finally {
@@ -881,6 +994,15 @@ function apply_upsert(
     if (!existing && is_recently_removed(raw.id)) continue;
 
     let entry = raw;
+
+    if (existing?.sender_key && entry.sender_key === undefined) {
+      entry = {
+        ...entry,
+        sender_key: existing.sender_key,
+        learned: existing.learned,
+      };
+    }
+
     const intended =
       get_read_intent(raw.id, fetched_at, raw.is_read) ??
       (scope_read_applies(raw.message_ts, fetched_at) ? true : undefined);
@@ -889,7 +1011,13 @@ function apply_upsert(
       entry = { ...entry, is_read: intended };
     }
 
-    const pinned_category = pinned_category_for(raw.id);
+    if (!entry.system_locked && existing?.system_locked) {
+      entry = { ...entry, system_locked: true };
+    }
+
+    const pinned_category = entry.system_locked
+      ? null
+      : pinned_category_for(raw.id);
 
     if (pinned_category && entry.category !== pinned_category) {
       entry = {
@@ -898,6 +1026,13 @@ function apply_upsert(
         category_pinned: true,
         source: undefined,
       };
+    }
+
+    if (
+      entry.system_locked &&
+      (entry.category !== "primary" || entry.category_pinned)
+    ) {
+      entry = { ...entry, category: "primary", category_pinned: false };
     }
 
     if (
@@ -911,7 +1046,10 @@ function apply_upsert(
       (existing.snoozed_until ?? "") !== (entry.snoozed_until ?? "") ||
       (existing.needs_reclassify ?? false) !==
         (entry.needs_reclassify ?? false) ||
-      existing.source !== entry.source
+      existing.source !== entry.source ||
+      existing.sender_key !== entry.sender_key ||
+      existing.learned !== entry.learned ||
+      (existing.system_locked ?? false) !== (entry.system_locked ?? false)
     ) {
       entries_map.set(entry.id, entry);
       mark_dirty(entry.id);
@@ -924,19 +1062,130 @@ function apply_upsert(
 
 // Bounds memory over a long session: keep only the most recent CAP_TARGET
 // entries once the map grows past MAX_ENTRIES (tabs care about recent mail).
+function nth_largest(values: Float64Array, rank: number): number {
+  const scratch = values.slice();
+  const target = scratch.length - rank;
+  let low = 0;
+  let high = scratch.length - 1;
+
+  while (low < high) {
+    const pivot = scratch[(low + high) >>> 1];
+    let left = low;
+    let right = high;
+
+    while (left <= right) {
+      while (scratch[left] < pivot) left += 1;
+      while (scratch[right] > pivot) right -= 1;
+      if (left <= right) {
+        const swap = scratch[left];
+
+        scratch[left] = scratch[right];
+        scratch[right] = swap;
+        left += 1;
+        right -= 1;
+      }
+    }
+    if (target <= right) {
+      high = right;
+    } else if (target >= left) {
+      low = left;
+    } else {
+      break;
+    }
+  }
+
+  return scratch[target];
+}
+
+let cap_task: Promise<void> | null = null;
+
 function enforce_cap(): void {
-  // Never reshape entries_map while a full build is iterating/pruning against it.
   if (build_in_progress) return;
   if (entries_map.size <= MAX_ENTRIES) return;
+  if (cap_task) return;
 
-  const newest = Array.from(entries_map.values())
-    .sort((a, b) => safe_ts(b.message_ts) - safe_ts(a.message_ts))
-    .slice(0, CAP_TARGET);
+  cap_task = run_enforce_cap()
+    .catch(() => undefined)
+    .finally(() => {
+      cap_task = null;
+    });
+}
 
-  entries_map = new Map(newest.map((e) => [e.id, e]));
+async function run_enforce_cap(): Promise<void> {
+  const source = entries_map;
+  const generation = index_generation;
+  const slicer = create_time_slicer();
+  const is_stale = () =>
+    entries_map !== source ||
+    index_generation !== generation ||
+    build_in_progress;
+
+  await yield_to_browser();
+  if (is_stale() || source.size <= MAX_ENTRIES) return;
+
+  const stamps = new Float64Array(source.size);
+  let fill = 0;
+
+  for (const entry of source.values()) {
+    if (fill >= stamps.length) break;
+    stamps[fill++] = safe_ts(entry.message_ts);
+    if ((fill & DERIVE_STEP_MASK) === 0 && slicer.should_yield()) {
+      await slicer.yield();
+      if (is_stale()) return;
+    }
+  }
+
+  if (fill <= CAP_TARGET) return;
+
+  const filled = fill === stamps.length ? stamps : stamps.slice(0, fill);
+  const cutoff = nth_largest(filled, CAP_TARGET);
+  let above = 0;
+
+  for (let i = 0; i < filled.length; i += 1) {
+    if (filled[i] > cutoff) above += 1;
+  }
+
+  if (slicer.should_yield()) {
+    await slicer.yield();
+    if (is_stale()) return;
+  }
+
+  let ties_left = CAP_TARGET - above;
+  let step = 0;
+  let removed = 0;
+
+  for (const [id, entry] of source) {
+    const ts = safe_ts(entry.message_ts);
+
+    if (ts < cutoff) {
+      source.delete(id);
+      removed += 1;
+    } else if (ts === cutoff) {
+      if (ties_left > 0) {
+        ties_left -= 1;
+      } else {
+        source.delete(id);
+        removed += 1;
+      }
+    }
+    step += 1;
+    if ((step & DERIVE_STEP_MASK) === 0 && slicer.should_yield()) {
+      await slicer.yield();
+      if (is_stale()) {
+        if (entries_map === source && removed > 0) notify_soon();
+
+        return;
+      }
+    }
+  }
+
+  if (removed === 0 || entries_map !== source) return;
+
   build_capped = true;
   fully_built = false;
   mark_all_dirty();
+  schedule_persist();
+  notify_soon();
 }
 
 export function get_index_generation(): number {
@@ -1009,6 +1258,15 @@ function remember_entry_preview(id: string, preview: CategoryPreview): void {
   ) {
     return;
   }
+
+  preview_version += 1;
+  previews_dirty = true;
+  schedule_persist();
+  notify_soon(!build_in_progress);
+}
+
+function forget_entry_preview(id: string): void {
+  if (!entry_previews.delete(id)) return;
 
   preview_version += 1;
   previews_dirty = true;
@@ -1165,6 +1423,7 @@ export function remove_thread_entries(thread_token: string): string[] {
   }
 
   if (removed.length > 0) {
+    if (should_derive_async()) drop_ids_from_derived(new Set(removed));
     schedule_persist();
     notify();
   }
@@ -1227,19 +1486,55 @@ export function remove_ids_absent_from_server(ids: string[]): void {
   }
 }
 
+function drop_ids_from_derived(removed: ReadonlySet<string>): void {
+  if (!derived || removed.size === 0) return;
+
+  const current = derived;
+  const counts: CategoryCounts = {};
+  const pages = new Map<EmailCategory, string[]>();
+  const unread_reps = new Set(current.unread_reps);
+
+  for (const [tab, bucket] of Object.entries(current.counts)) {
+    counts[tab as EmailCategory] = bucket ? { ...bucket } : bucket;
+  }
+
+  for (const [tab, list] of current.pages) {
+    const kept = list.filter((id) => !removed.has(id));
+    const bucket = counts[tab];
+
+    if (bucket && kept.length !== list.length) {
+      let unread_removed = 0;
+
+      for (const id of list) {
+        if (removed.has(id) && unread_reps.has(id)) unread_removed += 1;
+      }
+      bucket.total = Math.max(0, bucket.total - (list.length - kept.length));
+      bucket.unread = Math.max(0, bucket.unread - unread_removed);
+    }
+    pages.set(tab, kept);
+  }
+
+  for (const id of removed) unread_reps.delete(id);
+
+  derived = { ...current, counts, pages, unread_reps };
+}
+
 export function remove_ids(ids: string[]): void {
   let changed = false;
+  const removed = new Set<string>();
 
   if (ids.length > 0) note_removed_ids(ids);
 
   for (const id of ids) {
     if (entries_map.delete(id)) {
       mark_dirty(id);
+      removed.add(id);
       changed = true;
     }
   }
 
   if (changed) {
+    if (should_derive_async()) drop_ids_from_derived(removed);
     schedule_persist();
     notify();
   }
@@ -1294,7 +1589,53 @@ function arm_wake_timer(deadline_ms: number): void {
   }, delay);
 }
 
-function compute_derived(): DerivedData {
+function* sliced_sort<T>(
+  list: T[],
+  compare: (a: T, b: T) => number,
+): Generator<void, T[], void> {
+  if (list.length <= SORT_RUN) return list.sort(compare);
+
+  let runs: T[][] = [];
+
+  for (let start = 0; start < list.length; start += SORT_RUN) {
+    runs.push(list.slice(start, start + SORT_RUN).sort(compare));
+    yield;
+  }
+
+  while (runs.length > 1) {
+    const merged: T[][] = [];
+
+    for (let pair = 0; pair < runs.length; pair += 2) {
+      const left = runs[pair];
+      const right = runs[pair + 1];
+
+      if (!right) {
+        merged.push(left);
+        continue;
+      }
+
+      const out: T[] = new Array(left.length + right.length);
+      let x = 0;
+      let y = 0;
+      let k = 0;
+
+      while (x < left.length && y < right.length) {
+        out[k++] = compare(right[y], left[x]) < 0 ? right[y++] : left[x++];
+        if ((k & DERIVE_STEP_MASK) === 0) yield;
+      }
+      while (x < left.length) out[k++] = left[x++];
+      while (y < right.length) out[k++] = right[y++];
+      merged.push(out);
+    }
+    runs = merged;
+  }
+
+  return runs[0];
+}
+
+function* derive_steps(): Generator<void, DerivedData, void> {
+  const derive_version = version;
+  let step = 0;
   const best = new Map<
     string,
     {
@@ -1303,12 +1644,14 @@ function compute_derived(): DerivedData {
       any_unread: boolean;
       pinned_category?: EmailCategory;
       pinned_ts: number;
+      system_locked: boolean;
     }
   >();
   const derive_wall = now_ms();
   let earliest_wake = 0;
 
   for (const entry of entries_map.values()) {
+    if ((++step & DERIVE_STEP_MASK) === 0) yield;
     if (suppressed_ids.has(entry.id)) continue;
     if (entry.snoozed_until) {
       const wake = safe_ts(entry.snoozed_until);
@@ -1333,12 +1676,15 @@ function compute_derived(): DerivedData {
         any_unread: !entry.is_read,
         pinned_category: entry.category_pinned ? entry.category : undefined,
         pinned_ts: entry.category_pinned ? ts : 0,
+        system_locked: entry.system_locked === true,
       });
 
       continue;
     }
 
     current.any_unread = current.any_unread || !entry.is_read;
+    current.system_locked =
+      current.system_locked || entry.system_locked === true;
     if (entry.category_pinned && ts >= current.pinned_ts) {
       current.pinned_category = entry.category;
       current.pinned_ts = ts;
@@ -1366,7 +1712,10 @@ function compute_derived(): DerivedData {
   }
 
   for (const [key, rep] of best) {
-    const tab = fold_category(rep.pinned_category ?? rep.entry.category);
+    if ((++step & DERIVE_STEP_MASK) === 0) yield;
+    const tab = rep.system_locked
+      ? "primary"
+      : fold_category(rep.pinned_category ?? rep.entry.category);
     const bucket = counts[tab];
     const list = grouped.get(tab);
 
@@ -1400,15 +1749,22 @@ function compute_derived(): DerivedData {
 
   const pages = new Map<EmailCategory, string[]>();
 
-  for (const [tab, list] of grouped) {
-    list.sort((a, b) => {
-      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+  const page_order = (
+    a: { ts: number; pinned: boolean },
+    b: { ts: number; pinned: boolean },
+  ) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
 
-      return sort_order === "asc" ? a.ts - b.ts : b.ts - a.ts;
-    });
+    return sort_order === "asc" ? a.ts - b.ts : b.ts - a.ts;
+  };
+
+  for (const [tab, list] of grouped) {
+    const sorted = yield* sliced_sort(list, page_order);
+
+    yield;
     pages.set(
       tab,
-      list.map((item) => item.id),
+      sorted.map((item) => item.id),
     );
   }
 
@@ -1422,15 +1778,16 @@ function compute_derived(): DerivedData {
   const new_head_ids = new Map<EmailCategory, string[]>();
 
   for (const [tab, list] of new_items) {
-    list.sort((a, b) => b.ts - a.ts);
+    const sorted = yield* sliced_sort(list, (a, b) => b.ts - a.ts);
+
     new_head_ids.set(
       tab,
-      list.slice(0, MAX_NEW_HEADS).map((item) => item.id),
+      sorted.slice(0, MAX_NEW_HEADS).map((item) => item.id),
     );
   }
 
   return {
-    version,
+    version: derive_version,
     counts,
     pages,
     unread_reps,
@@ -1440,12 +1797,112 @@ function compute_derived(): DerivedData {
   };
 }
 
+function compute_derived(): DerivedData {
+  const steps = derive_steps();
+
+  for (;;) {
+    const next = steps.next();
+
+    if (next.done) return next.value;
+  }
+}
+
+async function compute_derived_sliced(): Promise<DerivedData> {
+  const slicer = create_time_slicer();
+  const steps = derive_steps();
+
+  for (;;) {
+    const next = steps.next();
+
+    if (next.done) return next.value;
+    if (slicer.should_yield()) await slicer.yield();
+  }
+}
+
+let derive_task: Promise<void> | null = null;
+let derive_rerun = false;
+
+function should_derive_async(): boolean {
+  return entries_map.size >= ASYNC_DERIVE_MIN_ENTRIES;
+}
+
+function emit_index_change(): void {
+  listeners.forEach((listener) => {
+    try {
+      listener();
+    } catch {
+      return;
+    }
+  });
+  publish_inbox_unread();
+}
+
+async function run_async_derive(): Promise<void> {
+  await yield_to_browser();
+
+  for (let attempt = 0; ; attempt += 1) {
+    if (derived && derived.version === version) break;
+
+    const target = version;
+    const source = entries_map;
+    const result = await compute_derived_sliced();
+
+    if (entries_map !== source) continue;
+    if (version !== target) {
+      if (attempt < MAX_DERIVE_RESTARTS) continue;
+      derived = { ...result, version: target };
+      derive_rerun = true;
+      break;
+    }
+
+    version += 1;
+    derived = { ...result, version };
+    break;
+  }
+
+  emit_index_change();
+}
+
+function schedule_async_derive(): void {
+  if (derive_task) {
+    derive_rerun = true;
+
+    return;
+  }
+
+  derive_task = run_async_derive()
+    .catch(() => undefined)
+    .finally(() => {
+      derive_task = null;
+      if (!derive_rerun) return;
+      derive_rerun = false;
+      if (derived && derived.version !== version) schedule_async_derive();
+    });
+}
+
 function ensure_derived(): DerivedData {
+  if (!derived || derived.version !== version) {
+    if (derived && should_derive_async()) {
+      schedule_async_derive();
+
+      return derived;
+    }
+    derived = compute_derived();
+  }
+
+  return derived;
+}
+
+function ensure_fresh_derived(): DerivedData {
   if (!derived || derived.version !== version) {
     derived = compute_derived();
   }
 
   return derived;
+}
+
+export async function wait_for_derived(): Promise<void> {
+  while (derive_task || cap_task) await (derive_task ?? cap_task);
 }
 
 export function get_counts(): CategoryCounts {
@@ -1456,17 +1913,27 @@ export function is_index_reconciled(): boolean {
   return loaded_for_account !== null && session_reconciled;
 }
 
-export function get_inbox_unread_total(): number | null {
+function inbox_unread_total(current: () => DerivedData): number | null {
   if (!is_index_reconciled()) return null;
   if (!fully_built || build_in_progress || build_capped) return null;
 
   let total = 0;
 
-  for (const bucket of Object.values(ensure_derived().counts)) {
+  for (const bucket of Object.values(current().counts)) {
     total += bucket?.unread ?? 0;
   }
 
   return total;
+}
+
+export function get_inbox_unread_total(): number | null {
+  return inbox_unread_total(ensure_derived);
+}
+
+async function settled_inbox_unread_total(): Promise<number | null> {
+  await wait_for_derived();
+
+  return inbox_unread_total(ensure_fresh_derived);
 }
 
 let published_unread_total: number | null = null;
@@ -1502,6 +1969,11 @@ function should_hold_published_unread(total: number | null): boolean {
 }
 
 function publish_inbox_unread(): void {
+  if (derived && derived.version !== version && should_derive_async()) {
+    schedule_async_derive();
+
+    return;
+  }
   const indexed_total = get_inbox_unread_total();
   const total =
     indexed_total === null
@@ -1560,7 +2032,7 @@ export function mark_category_seen(category: EmailCategory): void {
 
   if ((seen_ts[category] ?? 0) >= stamp) return;
   seen_ts[category] = stamp;
-  derived = null;
+  version += 1;
   schedule_persist();
   notify_soon();
 }
@@ -1612,7 +2084,7 @@ export function mark_categories_seen(
   }
 
   if (!changed) return;
-  derived = null;
+  version += 1;
   schedule_persist();
   notify_soon();
 }
@@ -1677,7 +2149,7 @@ export function get_category_action_ids(
   rep_ids: string[];
   all_ids: string[];
 } {
-  const page_ids = ensure_derived().pages.get(category) ?? [];
+  const page_ids = ensure_fresh_derived().pages.get(category) ?? [];
   const excluded = new Set(excluded_ids);
   const rep_ids =
     excluded.size === 0 ? page_ids : page_ids.filter((id) => !excluded.has(id));
@@ -1864,6 +2336,10 @@ export function are_counts_partial(): boolean {
   return build_in_progress && last_build_ms === 0;
 }
 
+export function is_serving_previous_build(): boolean {
+  return serving_previous_build && entries_map.size > 0;
+}
+
 export function is_index_settled(): boolean {
   if (!fully_built || build_in_progress) return false;
 
@@ -2000,6 +2476,7 @@ interface DecodedItem {
   key: string;
   custom_categories: CustomCategoryRule[];
   entry: CategoryIndexEntry;
+  sealed_body: boolean;
 }
 
 const decoded_items = new Map<string, DecodedItem>();
@@ -2022,6 +2499,7 @@ function remember_decoded_item(
   item: MailItem,
   entry: CategoryIndexEntry,
   rules: CustomCategoryRule[],
+  sealed_body: boolean,
 ): void {
   decoded_items.delete(item.id);
   decoded_items.set(item.id, {
@@ -2029,6 +2507,7 @@ function remember_decoded_item(
     key: decoded_item_key(item),
     custom_categories: rules,
     entry,
+    sealed_body,
   });
 
   while (decoded_items.size > MAX_DECODED_ITEMS) {
@@ -2066,13 +2545,16 @@ function reuse_decoded_item(item: MailItem): CategoryIndexEntry | null {
   const existing = entries_map.get(item.id);
   const preview = entry_previews.get(item.id);
 
-  if (!decoded || !existing || !preview) return null;
+  if (!decoded || !existing) return null;
+  if (!preview && !decoded.sealed_body) return null;
   if (existing.needs_reclassify) return null;
   if (decoded.custom_categories !== custom_categories) return null;
   if (decoded.envelope !== item.encrypted_envelope) return null;
   if (decoded.key !== decoded_item_key(item)) return null;
+  if (learned_is_stale(existing)) return null;
 
-  remember_entry_preview(item.id, preview);
+  if (decoded.sealed_body) forget_entry_preview(item.id);
+  else if (preview) remember_entry_preview(item.id, preview);
 
   return refresh_item_fields(decoded.entry, item);
 }
@@ -2118,6 +2600,138 @@ function item_source(item: MailItem, rules_hash: string): string {
   );
 }
 
+let learned_by_key = new Map<string, string>();
+let learned_by_email = new Map<string, string>();
+let learned_known = false;
+
+function learned_sender_key(email: string): string {
+  return hash_text(email.trim().toLowerCase());
+}
+
+function learned_gate_source(
+  envelope: DecryptedEnvelope,
+  item: MailItem,
+): LearnGateSource {
+  return {
+    ...item,
+    sender_verification: envelope.sender_verification,
+  };
+}
+
+function learned_senders_for(
+  envelope: DecryptedEnvelope,
+  item: MailItem,
+): ReadonlyMap<string, string> {
+  if (learned_known) return learned_by_email;
+
+  const email = (envelope.from?.email || "").trim().toLowerCase();
+  const existing = entries_map.get(item.id);
+
+  if (
+    !email ||
+    !existing?.learned ||
+    existing.sender_key !== learned_sender_key(email)
+  ) {
+    return new Map();
+  }
+
+  return new Map([[email, existing.learned]]);
+}
+
+function learned_fields_for(
+  envelope: DecryptedEnvelope,
+  item: MailItem,
+  learned_senders: ReadonlyMap<string, string>,
+): Pick<CategoryIndexEntry, "sender_key" | "learned"> {
+  const email = (envelope.from?.email || "").trim().toLowerCase();
+
+  if (!email) return {};
+  if (is_learning_blocked(email, learned_gate_source(envelope, item))) {
+    return {};
+  }
+
+  const learned = learned_senders.get(email);
+
+  return learned
+    ? { sender_key: learned_sender_key(email), learned }
+    : { sender_key: learned_sender_key(email) };
+}
+
+function learned_is_stale(entry: CategoryIndexEntry): boolean {
+  if (!learned_known) return false;
+  if (!entry.sender_key || entry.category_pinned) return false;
+
+  return entry.learned !== learned_by_key.get(entry.sender_key);
+}
+
+export function reset_learned_index_state(): void {
+  forget_learned_senders();
+}
+
+export function is_learned_index_known(): boolean {
+  return learned_known;
+}
+
+function refresh_learned_entries(): void {
+  if (!learned_known) return;
+
+  const stale: string[] = [];
+
+  for (const entry of entries_map.values()) {
+    if (entry.needs_reclassify) continue;
+    if (learned_is_stale(entry)) stale.push(entry.id);
+  }
+
+  if (stale.length === 0) return;
+
+  for (const id of stale) decoded_items.delete(id);
+
+  reindex_ids(stale);
+}
+
+export function set_learned_senders(
+  list: readonly { sender: string; category: string }[],
+): void {
+  const by_email = new Map<string, string>();
+  const by_key = new Map<string, string>();
+
+  for (const entry of list) {
+    const email = entry.sender.trim().toLowerCase();
+
+    if (!email || by_email.has(email)) continue;
+    by_email.set(email, entry.category);
+    by_key.set(learned_sender_key(email), entry.category);
+  }
+
+  const unchanged =
+    learned_known &&
+    by_key.size === learned_by_key.size &&
+    Array.from(by_key).every(
+      ([key, category]) => learned_by_key.get(key) === category,
+    );
+
+  learned_known = true;
+  set_active_learned_senders(by_email);
+  learned_by_email = by_email;
+  learned_by_key = by_key;
+
+  if (unchanged) return;
+
+  refresh_learned_entries();
+}
+
+function forget_learned_senders(): void {
+  learned_by_key = new Map();
+  learned_by_email = new Map();
+  learned_known = false;
+  set_active_learned_senders(learned_by_email);
+}
+
+subscribe_learned_senders((list) => {
+  if (list) set_learned_senders(list);
+  else if (learned_known) forget_learned_senders();
+});
+
 function reuse_indexed_entry(
   item: MailItem,
   source: string,
@@ -2126,6 +2740,7 @@ function reuse_indexed_entry(
 
   if (!existing || existing.needs_reclassify) return null;
   if (existing.source !== source) return null;
+  if (learned_is_stale(existing)) return null;
 
   return refresh_item_fields(existing, item);
 }
@@ -2153,7 +2768,9 @@ async function item_to_entry(
   const has_metadata = !!(item.encrypted_metadata && item.metadata_nonce);
 
   const [envelope, metadata] = await Promise.all([
-    decrypt_envelope(item.encrypted_envelope, item.envelope_nonce, item.id),
+    item.payload_unavailable === true
+      ? Promise.resolve(null)
+      : decrypt_envelope(item.encrypted_envelope, item.envelope_nonce, item.id),
     has_metadata
       ? decrypt_mail_metadata(
           item.encrypted_metadata!,
@@ -2167,8 +2784,25 @@ async function item_to_entry(
     item.snoozed_until && safe_ts(item.snoozed_until) > now_ms()
       ? item.snoozed_until
       : undefined;
+  const known_entry = envelope ? undefined : entries_map.get(item.id);
+  const system_locked = envelope
+    ? is_primary_locked_sender(envelope.from?.email || "", {
+        ...item,
+        sender_verification: envelope.sender_verification,
+      })
+    : known_entry?.system_locked === true;
 
-  if (envelope) {
+  const sealed_body = is_ratchet_body_text(envelope?.body_text);
+  const learned_senders = envelope
+    ? learned_senders_for(envelope, item)
+    : learned_by_email;
+  const learned_fields = envelope
+    ? learned_fields_for(envelope, item, learned_senders)
+    : {};
+
+  if (envelope && sealed_body) {
+    forget_entry_preview(item.id);
+  } else if (envelope) {
     remember_entry_preview(
       item.id,
       build_category_preview(
@@ -2186,26 +2820,31 @@ async function item_to_entry(
       thread_token: item.thread_token,
       message_ts: item.message_ts || item.created_at,
       is_read: item.is_read ?? metadata?.is_read ?? false,
-      category: envelope
-        ? classify(envelope, metadata, {
-            custom_categories: rules,
-            rule_category: item.rule_category,
-            trust: item,
-          })
-        : (item.rule_category ?? "primary"),
+      category: system_locked
+        ? "primary"
+        : envelope
+          ? classify(envelope, metadata, {
+              custom_categories: rules,
+              rule_category: item.rule_category,
+              trust: item,
+              learned_senders,
+            })
+          : (known_entry?.category ?? item.rule_category ?? "primary"),
       ...(envelope ? {} : { needs_reclassify: true }),
-      category_pinned:
-        !!envelope &&
-        metadata?.category_pinned === true &&
-        !!metadata?.category &&
-        !is_locked_to_primary(envelope, item),
+      category_pinned: system_locked
+        ? false
+        : envelope
+          ? metadata?.category_pinned === true && !!metadata?.category
+          : known_entry?.category_pinned === true,
+      ...(system_locked ? { system_locked: true } : {}),
       is_pinned: item.is_pinned ?? metadata?.is_pinned ?? false,
       ...(snoozed_until ? { snoozed_until } : {}),
       ...(envelope ? { source } : {}),
+      ...learned_fields,
     },
   };
 
-  if (envelope) remember_decoded_item(item, result.entry, rules);
+  if (envelope) remember_decoded_item(item, result.entry, rules, sealed_body);
 
   return result;
 }
@@ -2270,6 +2909,17 @@ export async function build_index(options?: {
   }
   if (fully_built && !options?.force) return;
 
+  const resume =
+    !options?.force && build_resume?.generation === index_generation
+      ? build_resume
+      : null;
+  const disk_resume =
+    !resume && !options?.force && build_checkpoint ? build_checkpoint : null;
+
+  if (options?.force) build_checkpoint = null;
+
+  cancel_build_resume();
+
   const token = build_token;
 
   build_owner_token = token;
@@ -2282,12 +2932,17 @@ export async function build_index(options?: {
     fetch_change_sync_token(),
   ]).catch(() => [null, null] as const);
 
+  const build_slicer = create_background_slicer();
+
   try {
-    let cursor: string | undefined;
-    let processed = 0;
+    let cursor: string | undefined = resume?.cursor ?? disk_resume?.cursor;
+    let processed = resume?.processed ?? disk_resume?.processed ?? 0;
     let reached_end = false;
-    const seen = new Set<string>();
-    const prebuild_ids = new Set(entries_map.keys());
+    let fetch_failed = false;
+    const seen = resume?.seen ?? new Set<string>();
+    const prebuild_ids =
+      resume?.prebuild_ids ??
+      (disk_resume ? new Set<string>() : new Set(entries_map.keys()));
 
     for (;;) {
       if (options?.signal?.aborted || token !== build_token) return;
@@ -2307,8 +2962,11 @@ export async function build_index(options?: {
         BUILD_FETCH_DEADLINE_MS,
       );
 
-      if (!response?.data) break;
       if (token !== build_token) return;
+      if (!response?.data) {
+        fetch_failed = true;
+        break;
+      }
 
       const { items, has_more, next_cursor } = response.data;
 
@@ -2316,8 +2974,13 @@ export async function build_index(options?: {
         seen.add(it.id);
       }
 
-      for (let start = 0; start < items.length; start += BUILD_DECRYPT_CHUNK) {
-        const chunk = items.slice(start, start + BUILD_DECRYPT_CHUNK);
+      for (let start = 0; start < items.length; start += BUILD_DECRYPT_BATCH) {
+        if (start > 0 && build_slicer.should_yield()) {
+          await build_slicer.yield();
+          if (options?.signal?.aborted || token !== build_token) return;
+        }
+
+        const chunk = items.slice(start, start + BUILD_DECRYPT_BATCH);
         const { upserts, removals } = await entries_from_items(
           chunk,
           "indexed",
@@ -2339,15 +3002,16 @@ export async function build_index(options?: {
 
         build_progress_ms = now_ms();
         build_processed =
-          processed + Math.min(start + BUILD_DECRYPT_CHUNK, items.length);
-
-        if (start + BUILD_DECRYPT_CHUNK < items.length) {
-          await yield_to_browser();
-        }
+          processed + Math.min(start + BUILD_DECRYPT_BATCH, items.length);
       }
 
       processed += items.length;
       cursor = next_cursor;
+
+      if (has_more && next_cursor) {
+        build_checkpoint = { cursor: next_cursor, processed };
+        schedule_persist();
+      }
 
       if (!has_more) {
         reached_end = true;
@@ -2358,10 +3022,21 @@ export async function build_index(options?: {
 
       if (processed >= BUILD_CAP) break;
 
-      await yield_to_browser();
+      await build_slicer.yield();
     }
 
     if (token !== build_token) return;
+
+    if (
+      fetch_failed &&
+      disk_resume &&
+      processed === disk_resume.processed &&
+      cursor === disk_resume.cursor
+    ) {
+      build_checkpoint = null;
+      cursor = undefined;
+      processed = 0;
+    }
 
     if (reached_end) {
       for (const [id, entry] of Array.from(entries_map.entries())) {
@@ -2376,7 +3051,20 @@ export async function build_index(options?: {
     }
 
     fully_built = reached_end || processed >= BUILD_CAP;
+    if (fully_built) serving_previous_build = false;
     build_capped = !reached_end && processed >= BUILD_CAP;
+    if (fully_built) {
+      build_checkpoint = null;
+      reset_build_resume();
+    } else if (fetch_failed && !options?.signal?.aborted) {
+      schedule_build_resume({
+        cursor: cursor ?? "",
+        processed,
+        seen,
+        prebuild_ids,
+        generation: index_generation,
+      });
+    }
     if (fully_built) arrival_baseline_token = token;
     last_build_ms = now_ms();
     session_reconciled = true;
@@ -2452,6 +3140,7 @@ async function run_sync_recent(
 
   try {
     const fetched_at = now_ms();
+    const indexed_before_fetch = new Set(entries_map.keys());
     const response = await with_deadline(
       list_mail_items({
         item_type: "received",
@@ -2477,12 +3166,19 @@ async function run_sync_recent(
     const items = response.data.items;
 
     let index_newest_ts = 0;
+    const slicer = create_time_slicer();
+    let step = 0;
 
     for (const entry of entries_map.values()) {
+      if ((++step & DERIVE_STEP_MASK) === 0 && slicer.should_yield()) {
+        await slicer.yield();
+      }
       const ts = safe_ts(entry.message_ts);
 
       if (ts > index_newest_ts) index_newest_ts = ts;
     }
+
+    if (token !== build_token) return;
 
     const index_had_entries = entries_map.size > 0;
     const page_was_full = items.length >= BUILD_DECRYPT_CHUNK;
@@ -2542,6 +3238,8 @@ async function run_sync_recent(
     // it stays O(page) even on huge mailboxes. Skip when the page is empty or
     // when decryption failed for all returned items - mass decrypt failure means
     // we cannot reliably distinguish "removed" from "failed to decrypt".
+    const inbox_fits_page = response.data.has_more === false;
+
     if (items.length > 0 && upserts.length + removals.length > 0) {
       const returned = new Set(items.map((i) => i.id));
       let window_start = Infinity;
@@ -2563,9 +3261,20 @@ async function run_sync_recent(
         const prune_wall = now_ms();
 
         for (const [id, entry] of entries_map) {
+          if ((++step & DERIVE_STEP_MASK) === 0 && slicer.should_yield()) {
+            await slicer.yield();
+            if (token !== build_token) break;
+          }
           const ts = safe_ts(entry.message_ts);
+          const in_page_window = ts > window_start && ts <= window_end;
+          const left_inbox_before_fetch =
+            indexed_before_fetch.has(id) &&
+            (ts > window_end || inbox_fits_page);
 
-          if (ts > window_start && ts <= window_end && !returned.has(id)) {
+          if (
+            (in_page_window || left_inbox_before_fetch) &&
+            !returned.has(id)
+          ) {
             if (
               entry.snoozed_until &&
               safe_ts(entry.snoozed_until) > prune_wall
@@ -2605,6 +3314,7 @@ async function run_sync_recent(
       now_ms() - last_gap_rebuild_ms > GAP_REBUILD_MIN_INTERVAL_MS
     ) {
       last_gap_rebuild_ms = now_ms();
+      serving_previous_build = true;
       fully_built = false;
       void build_index({ force: true });
 
@@ -2621,6 +3331,7 @@ async function run_sync_recent(
       now_ms() - last_gap_rebuild_ms > GAP_REBUILD_MIN_INTERVAL_MS
     ) {
       last_gap_rebuild_ms = now_ms();
+      serving_previous_build = true;
       fully_built = false;
       void build_index({ force: true });
 
@@ -2636,10 +3347,15 @@ async function run_sync_recent(
   }
 }
 
-function indexed_thread_count(): number {
+async function indexed_thread_count(): Promise<number> {
   const tokens = new Set<string>();
+  const slicer = create_time_slicer();
+  let step = 0;
 
   for (const entry of entries_map.values()) {
+    if ((++step & DERIVE_STEP_MASK) === 0 && slicer.should_yield()) {
+      await slicer.yield();
+    }
     tokens.add(entry.thread_token || entry.id);
   }
 
@@ -2663,13 +3379,16 @@ async function rebuild_if_index_lags_server(): Promise<void> {
 
   if (server_inbox <= 0) return;
 
-  const missing = server_inbox - indexed_thread_count();
+  const missing = server_inbox - (await indexed_thread_count());
+
+  if (!fully_built || build_capped || build_in_progress) return;
 
   if (missing < DRIFT_MIN_MISSING_THREADS) return;
   if (missing < server_inbox * DRIFT_MIN_MISSING_FRACTION) return;
 
   last_gap_rebuild_ms = now_ms();
   drift_rebuilds += 1;
+  serving_previous_build = true;
   fully_built = false;
   void build_index({ force: true });
 }
@@ -2850,7 +3569,11 @@ function schedule_resync(): void {
 
   resync_timer = setTimeout(() => {
     resync_timer = null;
-    const since_last = now_ms() - last_build_ms;
+    const since_last = resync_skip_throttle
+      ? Number.POSITIVE_INFINITY
+      : now_ms() - last_build_ms;
+
+    resync_skip_throttle = false;
 
     if (since_last < RESYNC_MIN_INTERVAL_MS) {
       resync_timer = setTimeout(() => {
@@ -3147,7 +3870,9 @@ export async function verify_unread_against_server(): Promise<void> {
 
     if (generation !== index_generation || server_unread === null) return;
 
-    const indexed = get_inbox_unread_total();
+    const indexed = await settled_inbox_unread_total();
+
+    if (generation !== index_generation) return;
 
     if (indexed === null) return;
     if (indexed === server_unread) {
@@ -3181,7 +3906,7 @@ export async function verify_unread_against_server(): Promise<void> {
     if (generation !== index_generation) return;
     flush_pending_notify();
 
-    const rechecked = get_inbox_unread_total();
+    const rechecked = await settled_inbox_unread_total();
 
     if (rechecked !== null && rechecked < server_unread) {
       await pull_server_unread_items(generation);
@@ -3189,7 +3914,9 @@ export async function verify_unread_against_server(): Promise<void> {
       flush_pending_notify();
     }
 
-    const settled = get_inbox_unread_total();
+    const settled = await settled_inbox_unread_total();
+
+    if (generation !== index_generation) return;
 
     if (settled === null || settled === server_unread) {
       settled_unread_drift = null;
@@ -3213,8 +3940,8 @@ export async function verify_unread_against_server(): Promise<void> {
   }
 }
 
-function note_server_unread(server_unread: number): void {
-  const indexed = get_inbox_unread_total();
+async function note_server_unread(server_unread: number): Promise<void> {
+  const indexed = await settled_inbox_unread_total();
 
   if (indexed === null) return;
   if (indexed === server_unread) {
@@ -3280,6 +4007,7 @@ export function clear_category_index_memory(): void {
 
   build_token += 1;
   index_generation += 1;
+  reset_build_resume();
   clear_entry_previews();
   build_in_progress = false;
   build_capped = false;
@@ -3294,9 +4022,11 @@ export function clear_category_index_memory(): void {
   derived = null;
   seen_ts = {};
   fully_built = false;
+  serving_previous_build = false;
   session_reconciled = false;
   built_custom_categories_key = null;
   last_build_ms = 0;
+  build_checkpoint = null;
   last_gap_rebuild_ms = 0;
   reset_unread_verify();
   drift_rebuilds = 0;
@@ -3372,13 +4102,13 @@ export function start_event_listeners(): void {
   });
 
   on_mail_event(MAIL_EVENTS.INBOX_UNREAD_DRIFT, (detail) => {
-    note_server_unread(detail.server_unread);
+    void note_server_unread(detail.server_unread);
   });
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "visible") return;
+  subscribe_page_resume((info) => {
+    if (!info.reasons.has("visible") && !info.reasons.has("pageshow")) return;
 
-    last_build_ms = 0;
+    resync_skip_throttle = true;
 
     // Returning to a backgrounded tab: a build that stalled while the tab was
     // frozen may never settle on some platforms, so supersede it rather than
@@ -3661,10 +4391,13 @@ export function thread_category_of(
   let newest_ts = -1;
   let pinned: EmailCategory | undefined;
   let pinned_ts = -1;
+  let system_locked = false;
 
   for (const entry of entries) {
     if (entry.snoozed_until && safe_ts(entry.snoozed_until) > wall) continue;
     const ts = safe_ts(entry.message_ts);
+
+    if (entry.system_locked) system_locked = true;
 
     if (ts > newest_ts) {
       newest = entry;
@@ -3677,6 +4410,7 @@ export function thread_category_of(
   }
 
   if (!newest) return null;
+  if (system_locked) return "primary";
 
   return fold_category(pinned ?? newest.category);
 }
@@ -3699,6 +4433,7 @@ export function pinned_category_entry(
   category: EmailCategory,
 ): CategoryIndexEntry {
   const existing = entries_map.get(target.id);
+  const system_locked = existing?.system_locked === true;
 
   return {
     ...(existing ?? {}),
@@ -3707,8 +4442,8 @@ export function pinned_category_entry(
     message_ts:
       existing?.message_ts || target.raw_timestamp || target.timestamp || "",
     is_read: existing?.is_read ?? target.is_read ?? true,
-    category,
-    category_pinned: true,
+    category: system_locked ? "primary" : category,
+    category_pinned: !system_locked,
     needs_reclassify: undefined,
     source: undefined,
   };
@@ -3825,6 +4560,7 @@ export async function clear_category_index(): Promise<void> {
 
   build_token += 1;
   index_generation += 1;
+  reset_build_resume();
   clear_entry_previews();
   entries_map = new Map();
   clear_all_read_intents();
@@ -3834,11 +4570,13 @@ export async function clear_category_index(): Promise<void> {
   sibling_verify_at.clear();
   dirty_chunks.clear();
   fully_built = false;
+  serving_previous_build = false;
   session_reconciled = false;
   built_custom_categories_key = null;
   build_capped = false;
   resync_failures = 0;
   last_build_ms = 0;
+  build_checkpoint = null;
   last_gap_rebuild_ms = 0;
   reset_unread_verify();
   drift_rebuilds = 0;
@@ -3883,6 +4621,7 @@ export async function delete_category_index_for_account(
 
       store.delete(account_id);
       store.delete(preview_record_key(account_id));
+      store.delete(legacy_preview_record_key(account_id));
       for (let i = 0; i < PERSIST_CHUNK_COUNT; i++) {
         store.delete(chunk_record_key(account_id, i));
       }

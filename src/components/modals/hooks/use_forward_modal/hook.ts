@@ -30,6 +30,10 @@ import {
 } from "react";
 
 import {
+  outgoing_priority,
+  type MailPriority,
+} from "@/services/mail_priority";
+import {
   UseForwardModalProps,
   apply_inline_image_substitutions,
   strip_unresolved_cid_images,
@@ -99,6 +103,7 @@ import {
 import { use_preferred_sender_ready } from "@/hooks/use_preferred_sender_ready";
 import { resolve_from_sender } from "@/components/compose/resolve_from_sender";
 import { sender_is_pending } from "@/components/compose/sender_pending";
+import { use_send_when_sender_ready } from "@/components/compose/use_send_when_sender_ready";
 import {
   type Attachment,
   type DraftStatus,
@@ -167,6 +172,7 @@ import {
   with_caret_block,
 } from "@/lib/signature_html";
 import { with_compose_default_block } from "@/lib/compose_defaults";
+import { read_file_bytes } from "@/lib/read_file_bytes";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import {
   find_locked_expiry_feature,
@@ -268,6 +274,7 @@ export function use_forward_modal({
   const [is_plain_text_mode, set_is_plain_text_mode] = useState(
     preferences.compose_mode === "plain_text",
   );
+  const [priority, set_priority] = useState<MailPriority>("normal");
   const is_plain_text_ref = useRef(is_plain_text_mode);
   const default_plain_text_ref = useRef(false);
 
@@ -498,6 +505,7 @@ export function use_forward_modal({
       set_is_forward_visible(false);
       is_plain_text_ref.current = default_plain_text_ref.current;
       set_is_plain_text_mode(default_plain_text_ref.current);
+      set_priority("normal");
       is_sending_ref.current = false;
       send_lock_started_at_ref.current = 0;
       content_initialized_ref.current = false;
@@ -717,32 +725,34 @@ export function use_forward_modal({
     };
   }, [is_open, original_mail_id, effective_mail_id]);
 
+  const sender_resolution_ready =
+    !sender_loading && (preferred_sender_ready || !!preferred_sender_id);
+
+  const resolved_sender = resolve_from_sender({
+    options: sender_options,
+    thread_addresses: get_forward_from_candidates(effective_mail_id),
+    prefer_external: is_external,
+    preferred_sender_id,
+  });
+  const resolved_sender_option = resolved_sender?.option ?? null;
+
+  const expected_sender_email = sender_resolution_ready
+    ? (resolved_sender_option?.email ?? null)
+    : null;
+
   useEffect(() => {
-    if (sender_loading) return;
+    if (!sender_resolution_ready) return;
     if (sender_manually_selected_ref.current) return;
     if (ghost_mode.is_ghost_enabled) return;
-    if (!preferred_sender_ready && !preferred_sender_id) return;
+    if (!resolved_sender_option) return;
+    if (resolved_sender_option.id === selected_sender?.id) return;
 
-    const resolved = resolve_from_sender({
-      options: sender_options,
-      thread_addresses: get_forward_from_candidates(effective_mail_id),
-      prefer_external: is_external,
-      preferred_sender_id,
-    });
-
-    if (!resolved) return;
-    if (resolved.option.id === selected_sender?.id) return;
-
-    set_selected_sender_state(resolved.option);
+    set_selected_sender_state(resolved_sender_option);
   }, [
-    is_external,
-    sender_options,
-    sender_loading,
+    sender_resolution_ready,
+    resolved_sender_option,
     selected_sender,
-    preferred_sender_id,
-    preferred_sender_ready,
     ghost_mode.is_ghost_enabled,
-    effective_mail_id,
   ]);
 
   useEffect(() => {
@@ -812,8 +822,24 @@ export function use_forward_modal({
         chosen_by_user:
           sender_manually_selected_ref.current || ghost_mode.is_ghost_enabled,
         selected_email: selected_sender?.email,
+        thread_bound: true,
+        resolution_ready: sender_resolution_ready,
+        expected_email: expected_sender_email,
       }),
-    [sender_loading, ghost_mode.is_ghost_enabled, selected_sender?.email],
+    [
+      sender_loading,
+      ghost_mode.is_ghost_enabled,
+      selected_sender?.email,
+      sender_resolution_ready,
+      expected_sender_email,
+    ],
+  );
+
+  const forward_send_ref = useRef<() => void>(() => {});
+  const forward_scheduled_ref = useRef<() => void>(() => {});
+  const { wait_for_sender } = use_send_when_sender_ready(
+    is_sender_pending,
+    is_open,
   );
 
   const handle_forward = useCallback(async () => {
@@ -869,7 +895,14 @@ export function use_forward_modal({
     }
 
     if (is_sender_pending()) {
+      wait_for_sender(() => forward_send_ref.current());
       show_toast(t("common.loading"), "info");
+
+      return;
+    }
+
+    if (selected_sender?.sending_disabled) {
+      show_toast(t("errors.alias_sending_disabled"), "error");
 
       return;
     }
@@ -1056,10 +1089,11 @@ export function use_forward_modal({
         forward_original_mail_id: fwd_server_source_id,
         require_encryption: preferences.require_encryption === true,
         is_plain_text: is_plain_text_mode,
+        priority: outgoing_priority(priority),
         lock_scope,
       },
       {
-        on_complete: () => {
+        on_complete: (sent_id?: string) => {
           is_sending_ref.current = false;
           send_lock_started_at_ref.current = 0;
           set_is_sending(false);
@@ -1071,7 +1105,11 @@ export function use_forward_modal({
             emit_email_sent();
           }, 100);
           record_review_prompt_action();
-          show_email_sent_toast(t("common.email_sent"), delay_seconds > 0);
+          show_email_sent_toast(
+            t("common.email_sent"),
+            delay_seconds > 0,
+            sent_id,
+          );
         },
         on_cancel: () => {
           is_sending_ref.current = false;
@@ -1180,6 +1218,7 @@ export function use_forward_modal({
     forward_message,
     outgoing_forward_message,
     is_plain_text_mode,
+    priority,
     preferences.undo_send_period,
     preferences.undo_send_enabled,
     preferences.undo_send_seconds,
@@ -1197,7 +1236,10 @@ export function use_forward_modal({
     vault,
     attachment_session,
     is_sender_pending,
+    wait_for_sender,
   ]);
+
+  forward_send_ref.current = handle_forward;
 
   const schedule_gate_pending_ref = useRef(false);
 
@@ -1223,7 +1265,14 @@ export function use_forward_modal({
     }
 
     if (is_sender_pending()) {
+      wait_for_sender(() => forward_scheduled_ref.current());
       show_toast(t("common.loading"), "info");
+
+      return;
+    }
+
+    if (selected_sender?.sending_disabled) {
+      show_toast(t("errors.alias_sending_disabled"), "error");
 
       return;
     }
@@ -1294,7 +1343,9 @@ export function use_forward_modal({
 
     if (!scheduled_gate.proceed) {
       if (scheduled_gate.blocked_by) {
-        set_error_message(t(scheduled_gate.blocked_by));
+        set_error_message(
+          scheduled_gate.message ?? t(scheduled_gate.blocked_by),
+        );
       }
 
       return;
@@ -1364,7 +1415,7 @@ export function use_forward_modal({
         sender_display_name: scheduled_alias
           ? scheduled_alias.display_name || undefined
           : user.display_name || undefined,
-        allow_non_post_quantum: scheduled_gate.allow_non_post_quantum,
+        post_quantum_grant: scheduled_gate.post_quantum_grant,
       });
 
       if (response.error) {
@@ -1419,7 +1470,10 @@ export function use_forward_modal({
     original_mail_id,
     attachment_session,
     is_sender_pending,
+    wait_for_sender,
   ]);
+
+  forward_scheduled_ref.current = handle_scheduled_send;
 
   const get_total_attachments_size = useCallback(() => {
     return attachments.reduce((total, att) => total + att.size_bytes, 0);
@@ -1485,7 +1539,7 @@ export function use_forward_modal({
           const name = unique_attachment_name(file.name, taken_names);
 
           try {
-            const raw = await file.arrayBuffer();
+            const raw = await read_file_bytes(file);
             const data = await apply_metadata_strip(
               raw,
               mime_type,
@@ -1595,7 +1649,7 @@ export function use_forward_modal({
           const name = unique_attachment_name(file.name, taken_names);
 
           try {
-            const raw = await file.arrayBuffer();
+            const raw = await read_file_bytes(file);
             const data = await apply_metadata_strip(
               raw,
               mime_type,
@@ -1667,6 +1721,8 @@ export function use_forward_modal({
 
   return {
     lock_scope,
+    priority,
+    set_priority,
     t,
     reduce_motion,
     user,

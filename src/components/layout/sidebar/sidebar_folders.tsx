@@ -30,7 +30,11 @@ import {
   useCallback,
   useSyncExternalStore,
 } from "react";
-import { BarsArrowDownIcon, PlusIcon } from "@heroicons/react/24/outline";
+import {
+  BarsArrowDownIcon,
+  FolderIcon,
+  LockClosedIcon,
+} from "@heroicons/react/24/outline";
 import {
   SidebarEmptyText,
   SidebarFolderRowView,
@@ -56,8 +60,20 @@ import {
 import { NavSectionSkeleton } from "@/components/common/nav_section_skeleton";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { FolderContextMenu } from "@/components/folders/folder_context_menu";
-import { is_folder_unlocked } from "@/hooks/use_protected_folder";
+import {
+  is_folder_unlocked,
+  lock_all_folders,
+  lock_folder_by_id,
+} from "@/hooks/use_protected_folder";
+import {
+  use_folder_unlock_version,
+  use_unlocked_folder_count,
+} from "@/hooks/use_folder_unlock_state";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
+import {
+  use_loading_deadline,
+  use_retry_on_recovery,
+} from "@/hooks/use_load_recovery";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -68,6 +84,7 @@ import {
 } from "@/services/expanded_folders_store";
 import { app_locale } from "@/utils/date_format";
 import { new_tab_handlers } from "@/components/layout/sidebar/new_tab_target";
+import { get_rail_section_action } from "@/components/layout/sidebar/rail_section_action";
 
 export interface FolderModalData {
   folder_id: string;
@@ -122,6 +139,7 @@ interface SidebarFoldersProps {
   sort_folders_a_z?: () => Promise<boolean>;
   load_failed?: boolean;
   on_retry?: () => void;
+  on_reveal_section?: () => void;
 }
 
 export const SidebarFolders = memo(function SidebarFolders({
@@ -151,9 +169,14 @@ export const SidebarFolders = memo(function SidebarFolders({
   sort_folders_a_z,
   load_failed = false,
   on_retry,
+  on_reveal_section,
 }: SidebarFoldersProps) {
   const { t } = use_i18n();
   const skeleton_visible = use_delayed_flag(is_loading);
+  const load_stalled = use_loading_deadline(is_loading);
+  const show_failure = (load_failed || load_stalled) && Boolean(on_retry);
+
+  use_retry_on_recovery(show_failure, on_retry);
   const is_pinned = variant === "pinned";
 
   const [drag_over_token, set_drag_over_token] = useState<string | null>(null);
@@ -174,15 +197,18 @@ export const SidebarFolders = memo(function SidebarFolders({
     return () => window.removeEventListener("dragend", handle_drag_end);
   }, []);
 
-  const [, set_lock_version] = useState(0);
-
-  useEffect(() => {
-    const handler = () => set_lock_version((v) => v + 1);
-
-    window.addEventListener("astermail:folder-locked", handler);
-
-    return () => window.removeEventListener("astermail:folder-locked", handler);
-  }, []);
+  use_folder_unlock_version();
+  const unlocked_folder_count = use_unlocked_folder_count();
+  const handle_lock_all = () => {
+    if (lock_all_folders() > 0) {
+      show_toast(t("common.folders_locked_notice"), "success");
+    }
+  };
+  const handle_lock_now = (folder_id: string) => {
+    if (lock_folder_by_id(folder_id)) {
+      show_toast(t("common.folder_locked_notice"), "success");
+    }
+  };
 
   const { preferences } = use_preferences();
   const muted_folder_tokens = useMemo(
@@ -252,6 +278,49 @@ export const SidebarFolders = memo(function SidebarFolders({
     set_expanded_folders(account_id, next);
   };
 
+  const open_folder = (folder: DecryptedFolder) =>
+    handle_nav_click(() => {
+      if (folder.is_password_protected) {
+        if (!folder.password_set) {
+          set_password_modal_folder({
+            folder_id: folder.id,
+            folder_name: folder.name,
+            folder_token: folder.folder_token,
+            mode: "setup",
+          });
+
+          return;
+        }
+        if (!is_folder_unlocked(folder.id)) {
+          set_password_modal_folder({
+            folder_id: folder.id,
+            folder_name: folder.name,
+            folder_token: folder.folder_token,
+            mode: "unlock",
+          });
+
+          return;
+        }
+      }
+      set_selected_item(`folder-${folder.folder_token}`);
+      navigate(`/folder/${encodeURIComponent(folder.folder_token)}`);
+    });
+
+  const rail_action = get_rail_section_action(tree.length, is_loading);
+  const handle_rail_click = () => {
+    if (rail_action === "create") {
+      set_is_create_folder_open(true);
+
+      return;
+    }
+    if (rail_action === "open" && tree[0]) {
+      open_folder(tree[0].folder);
+
+      return;
+    }
+    on_reveal_section?.();
+  };
+
   return (
     <>
       {!is_pinned && (
@@ -265,13 +334,25 @@ export const SidebarFolders = memo(function SidebarFolders({
               {handle_sort_a_to_z && can_sort_a_to_z && (
                 <button
                   aria-label={t("common.sort_a_to_z")}
-                  className="p-1 rounded-[var(--aster-radius-item)] hover:bg-[var(--aster-hover)] text-icon-muted"
+                  className="p-1 text-icon-muted"
                   data-rail-tip={t("common.sort_a_to_z")}
                   data-testid="folders-sort-a-to-z"
                   type="button"
                   onClick={() => void handle_sort_a_to_z()}
                 >
                   <BarsArrowDownIcon aria-hidden="true" className="w-4 h-4" />
+                </button>
+              )}
+              {unlocked_folder_count > 0 && (
+                <button
+                  aria-label={t("common.lock_all_folders")}
+                  className="p-1 text-icon-muted"
+                  data-rail-tip={t("common.lock_all_folders")}
+                  data-testid="folders-lock-all"
+                  type="button"
+                  onClick={handle_lock_all}
+                >
+                  <LockClosedIcon aria-hidden="true" className="w-4 h-4" />
                 </button>
               )}
               <SidebarSectionAddButton
@@ -287,9 +368,13 @@ export const SidebarFolders = memo(function SidebarFolders({
 
       {is_collapsed && !is_pinned && (
         <SidebarRailSectionButton
-          icon={PlusIcon}
-          label={t("common.create_folder")}
-          on_click={() => set_is_create_folder_open(true)}
+          icon={FolderIcon}
+          label={
+            rail_action === "create"
+              ? t("common.create_folder")
+              : t("common.folders")
+          }
+          on_click={handle_rail_click}
         />
       )}
 
@@ -343,10 +428,11 @@ export const SidebarFolders = memo(function SidebarFolders({
               folder.unread_count ??
               0;
             const guides = tree_guides.get(folder.folder_token);
+            const is_session_unlocked =
+              folder.password_set && is_folder_unlocked(folder.id);
             const is_locked_closed =
               folder.is_locked ||
-              (folder.is_password_protected &&
-                (!folder.password_set || !is_folder_unlocked(folder.id)));
+              (folder.is_password_protected && !is_session_unlocked);
 
             return (
               <FolderContextMenu
@@ -359,6 +445,7 @@ export const SidebarFolders = memo(function SidebarFolders({
                 can_sort_a_to_z={can_sort_a_to_z}
                 folder_color={folder_color}
                 folder_token={folder.folder_token}
+                is_unlocked={is_session_unlocked}
                 on_collapse_all={
                   hasChildren && !is_collapsed
                     ? () => set_subtree_expanded(node, false)
@@ -381,6 +468,7 @@ export const SidebarFolders = memo(function SidebarFolders({
                 on_lock={() =>
                   handle_folder_lock(folder_data, folder.password_set)
                 }
+                on_lock_now={() => handle_lock_now(folder.id)}
                 on_move={() => handle_folder_modal(folder_data, "move")}
                 on_move_down={
                   reorder_folders ? () => handle_sibling_reorder(1) : undefined
@@ -395,6 +483,14 @@ export const SidebarFolders = memo(function SidebarFolders({
                     : undefined
                 }
                 on_rename={() => handle_folder_modal(folder_data, "rename")}
+                on_unlock={() =>
+                  set_password_modal_folder({
+                    folder_id: folder.id,
+                    folder_name: folder.name,
+                    folder_token: folder.folder_token,
+                    mode: "unlock",
+                  })
+                }
                 password_set={folder.password_set}
               >
                 <div
@@ -427,36 +523,7 @@ export const SidebarFolders = memo(function SidebarFolders({
                         ? t("common.notifications_muted")
                         : undefined
                     }
-                    on_click={() =>
-                      handle_nav_click(() => {
-                        if (folder.is_password_protected) {
-                          if (!folder.password_set) {
-                            set_password_modal_folder({
-                              folder_id: folder.id,
-                              folder_name: folder.name,
-                              folder_token: folder.folder_token,
-                              mode: "setup",
-                            });
-
-                            return;
-                          }
-                          if (!is_folder_unlocked(folder.id)) {
-                            set_password_modal_folder({
-                              folder_id: folder.id,
-                              folder_name: folder.name,
-                              folder_token: folder.folder_token,
-                              mode: "unlock",
-                            });
-
-                            return;
-                          }
-                        }
-                        set_selected_item(folder_item_id);
-                        navigate(
-                          `/folder/${encodeURIComponent(folder.folder_token)}`,
-                        );
-                      })
-                    }
+                    on_click={() => open_folder(folder)}
                     on_toggle_expanded={() =>
                       toggle_expanded(folder.folder_token)
                     }
@@ -536,10 +603,10 @@ export const SidebarFolders = memo(function SidebarFolders({
           !is_collapsed &&
           !section_collapsed &&
           !is_pinned &&
-          (skeleton_visible ? (
+          (skeleton_visible && !load_stalled ? (
             <NavSectionSkeleton rows={3} />
-          ) : load_failed && on_retry ? (
-            <LoadFailedNotice on_retry={on_retry} />
+          ) : show_failure && on_retry ? (
+            <LoadFailedNotice compact on_retry={on_retry} />
           ) : (
             <SidebarEmptyText>{t("common.no_folders_yet")}</SidebarEmptyText>
           ))}

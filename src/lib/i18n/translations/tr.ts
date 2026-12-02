@@ -20,6 +20,22 @@
 //
 export const tr = {
   common: {
+    safety_number_compare: "Güvenlik numaralarını karşılaştır",
+    safety_number_section_title: "Şifreleme",
+    safety_number: "Güvenlik numarası",
+    safety_number_not_verified: "Doğrulanmadı",
+    safety_number_verified: "Doğrulandı",
+    safety_number_status_changed: "Değişti",
+    safety_number_changed: "Güvenlik numarası değişti",
+    safety_number_description: "Şifreli e-postalarınızı yalnızca {{name}} kişisinin okuyabildiğinden emin olmak için bu rakamları yüz yüze veya bir arama sırasında {{name}} kişisinin cihazındaki rakamlarla karşılaştırın.",
+    safety_number_changed_description: "{{name}} kişisinin hesap anahtarı değişti. E-postalarınız hâlâ şifreli. {{name}} kişisinin anahtarlarının başka kimsede olmadığından emin olmak için güvenlik numaralarını yeniden karşılaştırın.",
+    safety_number_unavailable: "Güvenlik numarası şu anda kullanılamıyor. Daha sonra yeniden deneyin.",
+    safety_number_copy: "Numarayı kopyala",
+    safety_number_mark_verified: "Doğrulandı olarak işaretle",
+    safety_number_clear: "Doğrulamayı kaldır",
+    safety_number_save_failed: "Doğrulama kaydedilmedi. Yeniden deneyin.",
+    couldnt_load: "Yüklenemedi.",
+    try_again_action: "Tekrar dene",
     merge_primary_label: "Birincil",
     merge_make_primary: "Birincil yap",
     merge_primary_description:
@@ -127,6 +143,19 @@ export const tr = {
       "Klasör silindi. İçindeki posta hesabınızda kalır.",
     delete_folder_password_required: "Hesap parolanızı girin.",
     delete_folder_totp_required: "İki adımlı doğrulama kodunuzu girin.",
+    mail_key_upgrade_title: "Kayıtlı e-postalarınız güncelleniyor",
+    mail_key_upgrade_running:
+      "Aster Mail, kayıtlı iletilerinizi mevcut anahtarlarınızla yeniden şifreliyor. İşlem bitene kadar bu pencereyi açık tutun.",
+    mail_key_upgrade_progress: "{count} ileti kontrol edildi",
+    mail_key_upgrade_progress_one: "{count} ileti kontrol edildi",
+    mail_key_upgrade_failed:
+      "Aster Mail kayıtlı iletilerinizin güncellenmesini tamamlayamadı. E-postalarınız değişmedi. Bağlantınızı kontrol edip yeniden deneyin.",
+    mail_key_upgrade_retry: "Yeniden dene",
+    mail_key_upgrade_done_title: "Kayıtlı postalar güncellendi",
+    mail_key_upgrade_skipped: "{count} ileti henüz güncellenemedi.",
+    mail_key_upgrade_skipped_one: "{count} ileti henüz güncellenemedi.",
+    mail_key_upgrade_unreadable: "Kayıtlı postalarınız güncel. Aster Mail {count} eski iletiyi anahtarlarınızla açamadı, bu nedenle bunlar olduğu gibi kalıyor.",
+    mail_key_upgrade_unreadable_one: "Kayıtlı postalarınız güncel. Aster Mail {count} eski iletiyi anahtarlarınızla açamadı, bu nedenle bu ileti olduğu gibi kalıyor.",
     delete_folder_verification_failed:
       "Parolanızı ve kodunuzu kontrol edip yeniden deneyin.",
     qr_code: "QR kodu",
@@ -141,6 +170,7 @@ export const tr = {
     profile_picture_upload_hint: "JPEG, PNG veya WebP, en fazla 5 MB",
     profile_picture_gallery_failed:
       "Galeri yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+    profile_picture_categories: "Galeri kategorileri",
     profile_picture_cat_all: "Tümü",
     profile_picture_cat_space: "Uzay",
     profile_picture_cat_night_sky: "Gece gökyüzü",
@@ -187,7 +217,7 @@ export const tr = {
     unsupported_image_type:
       "Bu dosya türü desteklenmiyor. Görseli PNG, JPEG, WebP veya GIF olarak kaydedin ve tekrar deneyin.",
     csv_too_large:
-      "Bu CSV 10.000'den fazla satır içeriyor. Daha küçük dosyalara bölüp her birini içe aktarmak tamamına yeter.",
+      "Bu CSV 10.000'den fazla satır içeriyor. Tamamını içe aktarmak için dosyayı daha küçük dosyalara bölün ve her birini ayrı ayrı içe aktarın.",
     export: "Dışa aktar",
     import: "İçe aktar",
     select_all: "Tümünü seç",
@@ -218,9 +248,10 @@ export const tr = {
     app_name_calendar: "Takvim",
     app_current_tip: "{{app}} (Geçerli)",
     app_description_mail: "Uçtan uca şifreli e-posta",
+    app_you_are_here: "Buradasınız",
     app_description_calendar: "Uçtan uca şifreli takvim",
     aster_account: "Aster hesabım",
-    workspace_title: "{{name}} Çalışma Alanı | Aster Mail",
+    workspace_title: "{{name}} çalışma alanı | Aster Mail",
     create_folder: "Klasör oluştur",
     create_label: "Etiket oluştur",
     more_folders: "{{count}} klasör daha",
@@ -238,7 +269,7 @@ export const tr = {
     restore_defaults_description:
       "Tüm tercihleri varsayılan değerlerine geri yükle",
     reset_confirm_message:
-      "Tüm ayarları sıfırlamak istediğinizden emin misiniz? Bu, tüm tercihlerinizi varsayılan değerlerine geri yükleyecektir.",
+      "Tüm ayarlar sıfırlansın mı? Bu işlem tüm tercihlerinizi varsayılan değerlerine döndürür.",
     all_settings_reset: "Tüm ayarlar varsayılanlara sıfırlandı",
     delete_account: "Hesabı sil",
     erase_all_data: "Tüm içeriğinizi ve verilerinizi kalıcı olarak sil",
@@ -248,7 +279,7 @@ export const tr = {
       "Bu kadar ay boyunca kullanılmayan ücretsiz hesaplar kalıcı olarak silinir. Uyarılar Aster gelen kutunuza ve kurtarma e-postanıza gönderilir.",
     inactivity_window_info_title: "Etkinlik dışı ilkesi nasıl çalışır",
     inactivity_window_info_description:
-      "If your account has no activity for the duration you set, it will be permanently deleted. Activity includes signing in from any client - web, desktop, mobile, or the bridge. You will receive warning emails after {{first}}, {{second}}, and {{final}} of inactivity.",
+      "Hesabınızda belirlediğiniz süre boyunca hiçbir etkinlik olmazsa hesabınız tüm verilerinizle birlikte kalıcı olarak silinir. Etkinlik, herhangi bir istemciden oturum açmayı kapsar: web, masaüstü, mobil veya Bridge. {{first}}, {{second}} ve {{final}} süren hareketsizliğin ardından hem Aster gelen kutunuza hem de kurtarma e-posta adresinize uyarı e-postaları gönderilir. Ücretli aboneler bu politikanın dışındadır.",
     inactivity_window_step_up_description:
       "Güvenliğiniz için etkinlik dışı süreyi değiştirmek üzere parolanızı doğrulayın.",
     inactivity_window_months: "{{n}} ay",
@@ -258,23 +289,24 @@ export const tr = {
       "Bu, hesabınızı kurtarmak için kullanılan e-posta adresidir",
     recovery_email_modal_description:
       "Erişiminizi kaybederseniz hesabınızı kurtarmak için bu e-posta kullanılacaktır.",
+    recovery_email_readable_notice: "Bu adrese doğrulama ve şifre sıfırlama iletileri göndermek için Aster Mail, adresin okunabilir bir kopyasını sunucuda tutar.",
     enter_recovery_email: "Kurtarma e-postasını girin",
     enter_valid_email: "Geçerli bir e-posta girin",
     failed_to_save:
-      "Değişiklikleriniz kaydedilmedi. Bağlantınızı kontrol edip tekrar denemek çoğunlukla bunu çözer. Önceki sürüm hâlâ orada.",
+      "Değişiklikleriniz kaydedilmedi. Bağlantınızı kontrol edip tekrar deneyin. Önceki sürüm hâlâ duruyor.",
     verification_sent:
       "Doğrulama e-postası {{email}} adresine gönderildi. Gelen kutunuzu kontrol edin ve doğrulamak için bağlantıya tıklayın.",
     verification_email_sent: "Doğrulama e-postası gönderildi",
     failed_verification_email:
-      "Doğrulama e-postasını şu anda gönderemedik. Birkaç saniye sonra tekrar denemek çoğunlukla bunu çözer. Hesabınız olduğu gibi.",
+      "Doğrulama e-postası gönderilemedi. Birazdan tekrar deneyin. Hesabınızda bir değişiklik olmadı.",
     profile_picture_updated: "Profil fotoğrafı güncellendi",
     failed_save_profile_picture:
       "Yeni profil resminiz kaydedilmedi. Tekrar deneyin. Eski resim hâlâ görünüyor.",
     failed_upload_image: "Tekrar deneyin.",
     valid_image_error:
-      "Bu dosya desteklenen bir görsel değil. JPEG, PNG ya da WebP işe yarar.",
+      "Bu dosya desteklenen bir görsel değil. JPEG, PNG veya WebP dosyası kullanın.",
     image_size_error:
-      "Bu görsel 5 MB sınırının üzerinde. Daha küçük ya da sıkıştırılmış bir sürüm sığar.",
+      "Bu görsel 5 MB sınırının üzerinde. Daha küçük veya sıkıştırılmış bir görsel kullanın.",
     recovery_conflict:
       "Bu adres zaten en fazla 20 Aster hesabını koruyor. Farklı bir adres kullanın.",
     copied_to_clipboard: "Panoya kopyalandı",
@@ -303,6 +335,11 @@ export const tr = {
     notifications_muted: "Bildirimler sessize alındı",
     remove_lock: "Kilidi kaldır",
     lock: "Kilitle",
+    folder_password_settings: "Parola ayarları",
+    lock_all_folders: "Tüm korumalı klasörleri kilitle",
+    lock_all_folders_description: "Şu anda kilidi açık olan tüm korumalı klasörleri kilitler",
+    folder_locked_notice: "Klasör kilitlendi",
+    folders_locked_notice: "Korumalı klasörler kilitlendi",
     change_color: "Rengi değiştir",
     change_icon: "Simgeyi değiştir",
     more_information: "Daha fazla bilgi",
@@ -315,7 +352,7 @@ export const tr = {
     lock_folder: "Klasörü kilitle",
     extra_protection_layer: "Ek koruma katmanı",
     lock_folder_description:
-      "Verileriniz zaten şifreli. Bu klasörü kilitlemek ek bir şifreleme katmanı ekler ve içeriğe erişmek için ek doğrulama ister.",
+      "Verileriniz zaten şifreli. Bu klasörü kilitlemek ek bir şifreleme katmanı ekler, bu nedenle klasörü açmak için ek doğrulama gerekir.",
     unlock_folder_description:
       "Bu işlem klasörün kilidini açar ve ek koruma katmanını kaldırır. Verileriniz standart şifrelemeyle şifreli kalır.",
     lock_extra_security:
@@ -352,50 +389,50 @@ export const tr = {
     change_folder_color: "Klasör rengini değiştir",
     select_a_color: "Bir renk seçin",
     delete_folder_warning:
-      "Bu klasör kaldırılır ve geri alamazsınız. İçindeki e-postalar hesabınızda kalır, yalnızca artık bu klasör altında dosyalanmazlar.",
+      "Bu işlem klasörü siler ve geri alınamaz. İçindeki e-postalar hesabınızda kalır ancak artık bu klasörde dosyalanmaz.",
     delete_folder_subfolders: " Alt klasörler en üst düzeye taşınacak.",
     delete_folder_confirm: "Şu klasörü silmek istediğinizden emin misiniz",
     collapse_all: "Tümünü daralt",
     expand_all: "Tümünü genişlet",
     unsubscribed_successfully: "Abonelikten başarıyla çıkıldı",
     unsubscribe_error_manual:
-      "Sizin için abonelikten çıkamadık. Bağlantıyı Aç sizi göndericinin sitesine götürür, abonelikten kendiniz çıkabilirsiniz.",
+      "Sizin için abonelikten çıkılamadı. Göndericinin sitesinde abonelikten çıkmak için Bağlantıyı aç'ı seçin.",
     one_click_unsubscribe_available: "Tek tıkla abonelikten çıkma mevcut",
     email_unsubscribe_available: "E-posta ile abonelikten çıkma mevcut",
     unsubscribe_link_available: "Abonelikten çıkma bağlantısı mevcut",
     folder_name_too_long:
-      "Klasör adları {{max}} karakterle sınırlıdır. Daha kısa bir ad kaydedilebilir.",
+      "Klasör adları {{max}} karakterle sınırlıdır. Daha kısa bir ad kullanın.",
     folder_already_exists:
-      "Bu adda bir klasörünüz zaten var. Başka bir ad işe yarar.",
+      "Bu adda bir klasörünüz zaten var. Başka bir ad seçin.",
     label_name_too_long:
-      "Etiket adları {{max}} karakterle sınırlıdır. Daha kısa bir ad kaydedilebilir.",
+      "Etiket adları {{max}} karakterle sınırlıdır. Daha kısa bir ad kullanın.",
     label_already_exists:
-      "Bu adda bir etiketiniz zaten var. Başka bir ad işe yarar.",
+      "Bu adda bir etiketiniz zaten var. Başka bir ad seçin.",
     saved_at_time: "{{ time }} tarihinde kaydedildi",
     saved_on_date: "{{ date }} tarihinde kaydedildi",
     now: "Şimdi",
-    new_message: "Yeni Mesaj",
+    new_message: "Yeni mesaj",
     expand: "Genişlet",
     collapse: "Daralt",
     minimize: "Küçült",
     fullscreen: "Tam ekran",
     exit_fullscreen: "Tam ekrandan çık",
-    delete_draft: "Taslağı Sil",
-    remove_formatting: "Biçimlendirmeyi Kaldır",
+    delete_draft: "Taslağı sil",
+    remove_formatting: "Biçimlendirmeyi kaldır",
     remove_formatting_warning:
-      "Düz metne geçmek bu taslaktaki tüm biçimlendirmeyi kaldırır ve yazma penceresi onu geri getiremez. Diğer taslaklarınız etkilenmez.",
+      "Düz metne geçmek bu taslaktaki tüm biçimlendirmeyi kaldırır ve geri yükleyemezsiniz. Diğer taslaklarınız etkilenmez.",
     seconds: "saniye",
     password_protected: "Parola korumalı",
     open_menu: "Menüyü aç",
     collapse_sidebar: "Kenar çubuğunu daralt",
     expand_sidebar: "Kenar çubuğunu genişlet",
     close_menu: "Menüyü kapat",
-    keyboard_shortcuts: "Klavye Kısayolları",
+    keyboard_shortcuts: "Klavye kısayolları",
     skip_to_content: "Ana içeriğe geç",
     main_navigation: "Ana gezinme",
     enable_shortcuts: "Kısayolları etkinleştir",
     shortcuts_disabled_message:
-      "Klavye kısayolları şu anda devre dışı. Kısayolları kullanmak için Ayarlar > Erişilebilirlik bölümünden etkinleştirin.",
+      "Klavye kısayolları kapalı. Kullanmak için Ayarlar > Erişilebilirlik bölümünden açın.",
     navigation: "Gezinme",
     actions: "Eylemler",
     global: "Genel",
@@ -422,6 +459,8 @@ export const tr = {
     birthday_year_optional: "Yıl (isteğe bağlı)",
     notes: "Notlar",
     hide_notes: "Notları gizle",
+    sender_note_load_failed: "Not yüklenemedi.",
+    sender_note_save_failed: "Not kaydedilemedi.",
     favorite: "Favori",
     favorited: "Favorilere eklendi",
     added_to_favorites: "Favorilere eklendi",
@@ -432,8 +471,8 @@ export const tr = {
     has_company: "Şirketi var",
     recently_added: "Son eklenenler",
     sort: "Sırala",
-    delete_contact: "Kişiyi Sil",
-    delete_selected_contacts: "Seçili Kişileri Sil",
+    delete_contact: "Kişiyi sil",
+    delete_selected_contacts: "Seçili kişileri sil",
     search_contacts: "Kişilerde ara...",
     later_today: "Bugün daha sonra",
     tomorrow: "Yarın",
@@ -454,17 +493,17 @@ export const tr = {
     compose_new_email: "Yeni e-posta yaz",
     refresh_inbox: "Gelen kutusunu yenile",
     inbox_refreshed: "Gelen kutusu yenilendi",
-    upgrade_plan: "Planı Yükselt",
-    alias_limit_reached: "Takma Ad Sınırına Ulaşıldı",
-    delete_alias: "Takma Adı Sil",
-    delete_domain: "Alan Adını Sil",
-    delete_address: "Adresi Sil",
+    upgrade_plan: "Planı yükselt",
+    alias_limit_reached: "Takma ad sınırına ulaşıldı",
+    delete_alias: "Takma adı sil",
+    delete_domain: "Alan adını sil",
+    delete_address: "Adresi sil",
     copy_address: "Adresi kopyala",
     copy_value: "Değeri kopyala",
     enter_password_prompt: "Parolayı girin",
     two_fa_code_placeholder: "6 haneli 2FA kodu",
-    export_private_key: "Özel Anahtarı Dışa Aktar",
-    regenerate_recovery_codes: "Kurtarma Kodlarını Yeniden Oluştur",
+    export_private_key: "Özel anahtarı dışa aktar",
+    regenerate_recovery_codes: "Kurtarma kodlarını yeniden oluştur",
     search_index: "Arama dizini",
     deleting: "Siliniyor...",
     search_forwarding_rules: "Yönlendirme kurallarında ara...",
@@ -499,7 +538,7 @@ export const tr = {
     last_name: "Soyad",
     email: "E-posta",
     job_title: "Ünvan",
-    postal_code: "Posta Kodu",
+    postal_code: "Posta kodu",
     website: "Web Sitesi",
     first_name_placeholder: "Ahmet",
     last_name_placeholder: "Yılmaz",
@@ -589,7 +628,7 @@ export const tr = {
     country_placeholder: "Türkiye",
     website_placeholder: "https://ornek.com",
     delete_contact_confirmation:
-      "{{name}} kişisini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "{{name}} silinsin mi? Bu işlem geri alınamaz.",
     delete_contacts_confirmation:
       "{{count}} kişiyi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
     add_new_field_type: "Yeni alan türü ekle",
@@ -604,9 +643,9 @@ export const tr = {
     go_back: "Geri dön",
     continue_anyway: "Yine de devam et",
     set_as_default: "Varsayılan olarak ayarla",
-    billing_alert_body: "Ödemeniz alınamadı. Erişim yakında kısıtlanacak.",
+    billing_alert_body: "Ödemeniz alınamadı. Erişiminiz yakında kısıtlanacak.",
     billing_alert_body_days:
-      "Ödemeniz alınamadı. Erişim {{days}} gün içinde kısıtlanacak.",
+      "Ödemeniz alınamadı. Erişiminiz {{days}} gün içinde kısıtlanacak.",
     billing_alert_action: "Öde",
     dismiss: "Kapat",
     web_sandbox_off_title: "Web içeriği sistem korumalı alanı olmadan çalışıyor",
@@ -614,6 +653,9 @@ export const tr = {
       "Bu bilgisayarda Aster Mail, bubblewrap korumalı alanını başlatamıyor, bu nedenle web içeriği korumalı alan olmadan çalışıyor. Yeniden açmak için bubblewrap paketini yükleyin, ayrıcalıksız kullanıcı ad alanlarına izin verin ve Aster Mail uygulamasını yeniden başlatın.",
     load_content: "Yükle",
     open_link: "Bağlantıyı aç",
+    zoom_in: "Yakınlaştır",
+    zoom_out: "Uzaklaştır",
+    zoom_to_fit: "Pencereye sığdır",
     no_icon: "Simge yok",
     icon_group_essentials: "Temel",
     icon_group_mail: "Posta",
@@ -720,8 +762,8 @@ export const tr = {
     no_commands_found: "Komut bulunamadı",
     type_command_or_search: "Komut yazın veya arayın...",
     failed_to_load_emails:
-      "Gelen kutunuz yüklenmedi. Yenilemek için aşağı çekmek ya da bir kez daha denemek çoğunlukla bunu çözer. Sunucudaki postanız güvende.",
-    no_emails_match_criteria: "Bu kritere uyan e-posta yok",
+      "Gelen kutunuz yüklenmedi. Yenilemek için aşağı çekin veya tekrar deneyin. Sunucudaki postanız güvende.",
+    no_emails_match_criteria: "Bu ölçütlere uyan e-posta yok",
     failed_to_update_emails:
       "Bu değişiklikler kaydedilmedi. Tekrar deneyin. E-postaların kendisi değişmedi.",
     failed_to_archive_emails:
@@ -730,21 +772,21 @@ export const tr = {
       "Gelen kutusuna taşıma tamamlanmadı. Tekrar deneyin. E-postalar hâlâ arşivde.",
     keyboard_shortcut_label: "Klavye kısayolu: {shortcut}",
     something_went_wrong_try_again:
-      "Bu işe yaramadı. Birkaç saniye sonra yeniden deneyin.",
+      "Bir sorun oluştu. Birazdan tekrar deneyin.",
     something_went_wrong: "Bir hata oluştu.",
     unexpected_error_refresh:
-      "Bir sorun oluştu, devam etmek için sayfayı yenileyin.",
+      "Bir sorun oluştu. Devam etmek için sayfayı yenileyin.",
     unsupported_browser: "Tarayıcı desteklenmiyor.",
-    unsupported_browser_detail: "Lütfen farklı bir tarayıcı deneyin.",
+    unsupported_browser_detail: "Farklı bir tarayıcı deneyin.",
     try_again: "Tekrar dene",
     view_status: "Durumu görüntüle",
     error_details: "Hata ayrıntıları",
-    unable_to_display_email: "Bu e-postayı şu anda gösteremiyoruz.",
+    unable_to_display_email: "Bu e-posta şu anda gösterilemiyor.",
     email_render_error:
-      "Bu e-posta bu cihazda görüntülenemedi. Yeniden açın veya ham kaynağı görüntüleyin. Gelen kutunuz etkilenmedi.",
+      "Bu e-posta bu cihazda görüntülenemedi. Yeniden açmayı deneyin veya ham kaynağı görüntüleyin. Gelen kutunuz etkilenmedi.",
     unable_to_load_composer: "Yazma penceresi yüklenmedi.",
     composer_load_error:
-      "Yazma penceresi yüklenmedi. Bu pencereyi kapatıp tekrar açmak çoğunlukla bunu çözer. Taslağınız saklı.",
+      "Yazma penceresi yüklenmedi. Bu pencereyi kapatıp yeniden açın. Taslağınız kaydedildi.",
     enter_field_value: "{{field}} girin...",
     no_matching_labels: "Eşleşen etiket yok",
     and: "ve",
@@ -761,7 +803,7 @@ export const tr = {
     creating: "Oluşturuluyor...",
     adding: "Ekleniyor...",
     checking: "Kontrol ediliyor...",
-    host_name: "Sunucu Adı",
+    host_name: "Sunucu adı",
     dns_required: "Zorunlu",
     dns_recommended: "Onerilen",
     dns_caveat_mx_replaces_existing:
@@ -785,7 +827,7 @@ export const tr = {
     dns_propagation_note: "DNS değişikliklerinin yayılması 48 saati bulabilir",
     post: "Gönder",
     link_copied: "Bağlantı panoya kopyalandı",
-    invite_sent: "Davet gönderildi!",
+    invite_sent: "Davet gönderildi",
     email_sent: "E-posta gönderildi.",
     undo_send_already_sent: "Geri alınamadı. Zaten gönderildi.",
     undo_send_failed: "Geri alınamadı. Tekrar deneyin.",
@@ -852,7 +894,7 @@ export const tr = {
     months_ago_long: "{{count}} ay önce",
     active: "Aktif",
     paused: "Duraklatıldı",
-    unnamed_contact: "Adsız Kişi",
+    unnamed_contact: "Adsız kişi",
     unnamed: "Adsız",
     same_email: "Aynı e-posta",
     same_phone: "Aynı telefon",
@@ -873,7 +915,7 @@ export const tr = {
       "Bu kişide yaptığınız değişiklikler kaydedilmedi. Tekrar deneyin. Önceki sürüm hâlâ duruyor.",
     failed_to_delete_contacts: "Bu kişiler kaldırılmadı. Tekrar deneyin.",
     failed_to_update_favorites: "Favorileriniz güncellenmedi. Tekrar deneyin.",
-    failed_to_read_file: "Bu dosya okunamadı. Farklı biri işe yarar.",
+    failed_to_read_file: "Bu dosya okunamadı. Farklı bir dosya deneyin.",
     import_failed:
       "İçe aktarma tamamlanmadı. Tekrar deneyin. Mevcut verileriniz değişmedi.",
     scan_failed: "Tekrar deneyin.",
@@ -888,28 +930,28 @@ export const tr = {
     never_synced: "Hiç senkronize edilmedi",
     last_sync_successful: "Son senkronizasyon başarılı",
     last_sync_failed:
-      "Son eşitleme tamamlanmadı, otomatik olarak yeniden deneyeceğiz.",
+      "Son eşitleme tamamlanmadı. Aster otomatik olarak yeniden dener.",
     failed_to_forward:
       "Yönlendirme gönderilmedi. Tekrar deneyin. Taslağınız kaydedildi.",
     failed_to_schedule:
       "Zamanlama kaydedilmedi. Tekrar deneyin. Taslağınız güvende.",
     sync_failed:
-      "Eşitleme tamamlanmadı, otomatik olarak yeniden deneyeceğiz. Her iki taraftaki postanız güvende.",
+      "Eşitleme tamamlanmadı. Aster otomatik olarak yeniden dener. Her iki taraftaki postanız güvende.",
     clearing: "Temizleniyor...",
     clear: "Temizle",
     clear_all: "Tümünü temizle",
     loading_more: "Daha fazla yükleniyor...",
     verify: "Doğrula",
-    add_domain: "Alan Adı Ekle",
+    add_domain: "Alan adı ekle",
     removed_from_folder: "{{folder}} klasöründen kaldırıldı",
     moved_to_folder: "{{folder}} klasörüne taşındı",
     removed_label: "{{label}} etiketi kaldırıldı",
     added_label: "{{label}} etiketi eklendi",
     spam_emails_permanently_deleted:
       "{{count}} spam e-posta kalıcı olarak silindi",
-    trash_emptied: "Çöp kutusu başarıyla boşaltıldı",
+    trash_emptied: "Çöp kutusu boşaltıldı",
     spam_empty_failed:
-      "İstenmeyen posta boşaltılamadı. Birazdan yapılacak yeni bir deneme genellikle işe yarar. Hiçbir şey silinmedi.",
+      "İstenmeyen posta klasörü boşaltılamadı. Birazdan tekrar deneyin. Hiçbir şey kaldırılmadı.",
     conversations_marked_as_spam_bulk:
       "{{count}} görüşme spam olarak işaretlendi",
     conversations_restored_bulk: "{{count}} görüşme geri yüklendi",
@@ -930,17 +972,17 @@ export const tr = {
     already_in_folder: "Zaten {{folder}} klasöründe",
     cannot_move_from_view: "Bu görünümden ileti taşıyamazsınız.",
     already_has_label: "Zaten {{label}} etiketli",
-    contact_details: "Kişi Ayrıntıları",
+    contact_details: "Kişi ayrıntıları",
     history: "Geçmiş",
     all_mail: "Tüm postalar",
-    import_contacts: "Kişileri İçe Aktar",
+    import_contacts: "Kişileri içe aktar",
     import_contacts_short: "İçe aktar",
     import_choose_file_desc:
       "Kişileri içe aktarmak için bir dosya seçin. Desteklenen formatlar: vCard (.vcf) ve CSV.",
     click_to_select_file: "Dosya seçmek için tıklayın",
     or_drag_and_drop: "veya sürükleyip bırakın",
     map_csv_columns: "CSV sütunlarını kişi alanlarıyla eşleştirin:",
-    import_complete: "İçe Aktarma Tamamlandı",
+    import_complete: "İçe aktarma tamamlandı",
     contacts_imported_desc: "Kişileriniz içe aktarıldı",
     importing: "İçe aktarılıyor...",
     imported: "İçe aktarıldı",
@@ -998,14 +1040,14 @@ export const tr = {
       "Bu ileti gönderilmeyi beklerken bir alıcının şifreleme anahtarı değişti, bu yüzden ileti gönderilmedi.",
     failed_to_merge_contacts:
       "Birleştirme tamamlanmadı. Tekrar deneyin. Özgün kişileriniz değişmedi.",
-    enter_valid_emails: "Lütfen geçerli e-posta adresleri girin",
+    enter_valid_emails: "Geçerli e-posta adresleri girin",
     enter_contact_details: "Kişi bilgilerini girin",
-    select_valid_image: "Lütfen bir JPEG, PNG, WebP veya GIF görsel seçin",
+    select_valid_image: "Bir JPEG, PNG, WebP veya GIF görsel seçin",
     image_too_large:
-      "Bu görsel 10 MB sınırının üzerinde. Daha küçük ya da sıkıştırılmış bir sürüm sığar.",
+      "Bu görsel 10 MB sınırının üzerinde. Daha küçük veya sıkıştırılmış bir görsel kullanın.",
     failed_to_upload_photo: "Tekrar deneyin.",
     contact_photo: "Kişi fotoğrafı",
-    failed_to_delete_account: "Hesap silinemedi. Lütfen tekrar deneyin.",
+    failed_to_delete_account: "Hesabınız silinemedi. Tekrar deneyin.",
     no_emails_older_than_30_days: "30 günden eski e-posta yok",
     no_newsletters_found: "Arşivlenecek bülten bulunamadı",
     newsletters_archived: "{{count}} bülten arşivlendi",
@@ -1052,13 +1094,13 @@ export const tr = {
     failed_to_update_rule:
       "Bu kural kaydedilmedi. Tekrar deneyin. Önceki sürüm hâlâ etkin.",
     failed_to_send_verification:
-      "Doğrulama e-postasını gönderemedik. Birkaç saniye sonra tekrar denemek çoğunlukla bunu çözer.",
+      "Doğrulama e-postası gönderilemedi. Birazdan tekrar deneyin.",
     failed_to_load_email:
-      "Bu e-posta yüklenmedi. Bir yenileme çoğunlukla bunu çözer. E-posta sunucuda güvende.",
+      "Bu e-posta yüklenmedi. Sayfayı yenilemeyi deneyin. E-posta sunucuda güvende.",
     failed_to_decrypt_email:
-      "Bu e-postayı bu cihazda açamadık. Bir yenileme çoğunlukla bunu çözer ve sorun sürerse çıkış yapıp tekrar giriş yapmak yedek yoldur.",
+      "Bu e-posta bu cihazda açılamadı. Sayfayı yenileyin. Sorun devam ederse oturumu kapatıp yeniden oturum açın.",
     failed_to_disable_2fa:
-      "İki faktörlü kimlik doğrulama açık kaldı. Tekrar deneyin. Hesabınız hâlâ korunuyor.",
+      "İki faktörlü kimlik doğrulama kapatılamadı. Tekrar deneyin. Hesabınız hâlâ korunuyor.",
     removed_from_contacts: "Kişilerden kaldırıldı",
     added_to_contacts: "Kişilere eklendi",
     senders_emails_count: "{{senders}} ({{emails}})",
@@ -1074,76 +1116,81 @@ export const tr = {
     session_expired_login:
       "Oturumunuz sona erdi. Devam etmek için tekrar giriş yapın. Verileriniz ve taslaklarınız sunucuda kayıtlı.",
     session_expired_refresh:
-      "Oturumunuz sona erdi. Sayfayı yenilemek tekrar giriş yapmanıza olanak verir. Verileriniz güvende.",
+      "Oturumunuz sona erdi. Yeniden giriş yapmak için sayfayı yenileyin. Verileriniz güvende.",
     email_in_locked_folder:
       "Bu e-posta kilitlediğiniz bir klasörde. Açmak için klasörün kilidini açın.",
     no_vault_available:
-      "Özel anahtarlarınız bu cihazda yüklü değil. Tekrar giriş yapmak onların kilidini açar. Sunucudaki anahtarlarınız olduğu gibi.",
+      "Özel anahtarlarınız bu cihazda yüklü değil. Kilidini açmak için yeniden giriş yapın. Sunucudaki anahtarlarınıza dokunulmadı.",
     offline_action_queued:
-      "Şu anda çevrimdışısınız. Bu sıraya alındı ve siz yeniden bağlanır bağlanmaz tamamlanacak.",
+      "Çevrimdışısınız. Bu işlem sıraya alındı ve yeniden bağlandığınızda tamamlanır.",
     failed_to_update: "Tekrar deneyin.",
     failed_to_fetch_tags: "Tekrar deneyin.",
     failed_to_fetch_folders: "Tekrar deneyin.",
     failed_to_unlock_folder:
-      "Bu klasörün kilidini açamadık. Parolanızı kontrol edin ve tekrar deneyin. Klasör içeriği güvende.",
+      "Bu klasörün kilidi açılamadı. Parolanızı kontrol edip tekrar deneyin. Klasör içeriği güvende.",
     incorrect_password:
       "Parola yanlış. Tekrar deneyin. Hesabınız kilitlenmedi.",
     folder_no_password_protection:
       "Bu klasörün şu anda bir parolası yok, dolayısıyla değiştirilecek bir şey de yok.",
     password_already_set:
-      "Bu klasörün zaten bir parolası var. Güncellemek için Parolayı Değiştir'i kullanın.",
+      "Bu klasörün zaten bir parolası var. Güncellemek için Parolayı değiştir'i kullanın.",
     folder_must_be_unlocked:
-      "Klasörün kilidini önce açmak bu ayarın değişmesine olanak verir.",
+      "Bu ayarı değiştirmek için önce klasörün kilidini açın.",
     cannot_remove_vault_password:
       "Vault klasörünüzün her zaman kendi parolasına ihtiyacı vardır ve bu koruma kaldırılamaz.",
     failed_to_load_snoozed_emails:
       "Ertelenen e-postalarınız yüklenmedi. Tekrar deneyin. Sunucuda güvendeler.",
-    unexpected_error: "Bir şey beklendiği gibi çalışmadı. Tekrar deneyin.",
+    unexpected_error: "Bir sorun oluştu. Tekrar deneyin.",
     failed_to_load_drafts:
       "Taslaklarınız yüklenmedi. Tekrar deneyin. Kayıtlı taslaklarınız güvende.",
     failed_to_load_scheduled_emails:
-      "Zamanlanmış e-postalarınız yüklenmedi. Tekrar deneyin. Planlandığı gibi gönderilecekler.",
+      "Zamanlanmış e-postalarınız yüklenmedi. Tekrar deneyin. Gönderim planları değişmedi.",
     value_too_long:
-      "Bu değer uzunluk sınırının üzerinde. Daha kısa bir sürüm işe yarar.",
+      "Bu değer uzunluk sınırının üzerinde. Daha kısa bir değer kullanın.",
     please_enter_valid_domain:
-      "Bu geçerli bir alan adı değil. example.com gibi bir biçim işe yarar.",
+      "Bu geçerli bir alan adı değil. example.com gibi bir alan adı girin.",
     please_enter_valid_email:
-      "Bu geçerli bir e-posta gibi görünmüyor. name@example.com gibi bir adres işe yarar.",
+      "Bu geçerli bir e-posta adresi değil. name@example.com gibi bir adres girin.",
     email_local_part_too_long:
-      "@ işaretinden önceki kısım fazla uzun. Daha kısa bir sürüm işe yarar.",
+      "@ işaretinden önceki kısım fazla uzun. Daha kısa bir adres kullanın.",
     forwarding_rule_updated: "Yönlendirme kuralı güncellendi",
     forwarding_rule_created: "Yönlendirme kuralı oluşturuldu",
     email_sent_via_external: "E-posta harici hesap üzerinden gönderildi.",
-    encryption_keys_rotated: "Şifreleme anahtarları başarıyla döndürüldü",
-    failed_to_retrieve_key: "Sunucudan mevcut anahtar alınamadı",
+    encryption_keys_rotated: "Şifreleme anahtarları döndürüldü",
+    failed_to_retrieve_key: "Mevcut anahtarınız sunucudan alınamadı. Tekrar deneyin.",
     sending: "Gönderiliyor...",
     in_one_minute: "1 dk içinde",
     marketing: "Pazarlama",
     operation: "İşlem",
     folder_label: "Klasör",
     please_enter_valid_url:
-      "Bu geçerli bir web adresi değil. https://example.com gibi tam bir bağlantı işe yarar.",
-    csv_file_empty: "Bu CSV'nin içinde satır yok. Başka bir dosya işe yarar.",
+      "Bu geçerli bir web adresi değil. https://example.com gibi tam bir bağlantı girin.",
+    csv_file_empty: "Bu CSV'de satır yok. Farklı bir dosya deneyin.",
     label_name_cannot_be_empty:
-      "Bu etiketin kaydedilebilmesi için bir ada ihtiyacı var.",
+      "Bu etiket için bir ad girin.",
     folder_name_cannot_be_empty:
-      "Bu klasörün kaydedilebilmesi için bir ada ihtiyacı var.",
-    please_enter_password: "Devam etmek için parolanıza ihtiyaç var.",
+      "Bu klasör için bir ad girin.",
+    please_enter_password: "Devam etmek için parolanızı girin.",
     rotation_failed:
       "Anahtar yenileme tamamlanmadı. Parolanızı kontrol edin ve tekrar deneyin. Eski anahtarlarınız çalışmaya devam ediyor ve verileriniz güvende.",
     delete_account_error:
-      "Hesabınızı şu anda silemedik. Kısa bir süre sonra tekrar deneyin. Sorun devam ederse hello@astermail.org ile iletişime geçin.",
+      "Hesabınız silinemedi. Birazdan tekrar deneyin. Sorun devam ederse hello@astermail.org ile iletişime geçin.",
     encryption_vault_not_available:
       "Özel anahtarlarınız bu cihazda kilitli. Kilidi açmak için yeniden giriş yapın. Sunucudaki anahtarlarınız değişmedi.",
     email_data_missing:
-      "Bu e-postanın içeriğini yükleyemedik. Gelen kutunuzdan tekrar açmak onu geri getirir. Gelen kutunuz olduğu gibi.",
+      "Bu e-postanın içeriği yüklenemedi. Gelen kutunuzdan yeniden açın. Gelen kutunuzda bir değişiklik olmadı.",
+    message_temporarily_unavailable:
+      "Bu ileti geçici olarak kullanılamıyor. Birazdan tekrar deneyin.",
+    attachment_temporarily_unavailable:
+      "Bu ek geçici olarak kullanılamıyor. Birazdan tekrar deneyin.",
+    unavailable_try_again: "Tekrar dene",
     later: "Daha Sonra",
     welcome_to_aster: "Aster Mail'e Hoş Geldiniz",
     purchase_thank_you:
       "Satın aldığınız için teşekkürler. Aboneliğiniz artık aktif.",
-    view_billing_settings: "Fatura ayarlarını görüntüle",
+    view_billing_settings: "Faturalandırma ayarlarını görüntüle",
     welcome_description:
-      "Bu tur yaklaşık bir dakika sürer. İlk günü kolaylaştıran dört şeyi anlatır.",
+      "Bu tur yaklaşık bir dakika sürer ve başlamanıza yardımcı olan dört özelliği tanıtır.",
     organize_with_folders: "Klasörlerle düzenleyin",
     organize_folders_description:
       "Bir mesajı klasöre sürükleyerek yerleştirin ya da birkaçını seçip birlikte taşıyın. Klasör eklemek için Klasörler yanındaki + işaretine tıklayın.",
@@ -1155,17 +1202,17 @@ export const tr = {
     skip_tour: "Turu atla",
     get_started: "Başla",
     step: "Adım",
-    protected_in_transit: "Aktarımda Korumalı",
+    protected_in_transit: "Aktarımda korumalı",
     encryption_available: "Şifreleme kullanılabilir",
     encryption_available_desc:
-      "Bu alıcı kullanılabilir bir şifreleme anahtarı yayımlıyor. Bu iletiyi uçtan uca şifrelemek için kilide tıklayın.",
+      "Bu alıcının, herkese açık bir anahtar sunucusunda Aster'ın doğrulayamadığı bir anahtarı var. Bu iletiyi uçtan uca şifrelemek için kilide tıklayın.",
     click_to_encrypt: "Bu iletiyi uçtan uca şifrelemek için tıklayın",
     click_to_disable_encryption:
       "Şifrelendi - bu ileti için kapatmak üzere tıklayın",
     encryption_status_unknown: "Şifreleme durumu kullanılamıyor",
     encryption_status_unknown_desc:
-      "Bu alıcının anahtarlarını denetleyemedik. Yeni bir deneme, bu iletinin uçtan uca şifrelenip şifrelenemeyeceğini gösterir.",
-    end_to_end_encrypted_label: "Uçtan Uca Şifreli",
+      "Bu alıcının anahtarları denetlenemedi. Bu iletinin uçtan uca şifrelenip şifrelenemeyeceğini görmek için tekrar deneyin.",
+    end_to_end_encrypted_label: "Uçtan uca şifreli",
     encrypted_in_transit_stored:
       "Aktarımda şifreli ve şifreli olarak depolanır.",
     only_you_and_sender: "Yalnızca siz ve gönderen bunu okuyabilir.",
@@ -1180,14 +1227,16 @@ export const tr = {
     failed_to_send_external_email:
       "Bu e-posta bağlı harici hesabınız üzerinden gönderilmedi. Tekrar deneyin. Taslağınız kaydedildi.",
     external_account_token_missing:
-      "Bağladığınız dış hesabın, üzerinden gönderim yapılmadan önce yeniden bağlanması gerekiyor. Ayarlar, Bağlı Hesaplar bölümünde duruyor.",
+      "Bağladığınız dış hesap üzerinden gönderim yapabilmeniz için hesabın yeniden bağlanması gerekiyor. Yeniden bağlamak için Ayarlar > Bağlı hesaplar bölümüne gidin.",
     failed_to_send_via_external:
-      "Bağlı harici hesabınız üzerinden gönderim yapılamadı. Tekrar deneyin. Taslağınız kaydedildi.",
+      "Bağlı dış hesabınız üzerinden gönderilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
     offline_change_failed:
       "Çevrimdışıyken yaptığınız bir değişiklik kaydedilemedi.",
+    storage_key_update_pending:
+      "Aster Mail, kayıtlı verilerinizi koruyan anahtarı güncellemeyi tamamlayamadı. Değişiklikleriniz kaydedilmeye devam ediyor ve Aster Mail arka planda denemeyi sürdürüyor.",
     offline_send_failed: "Çevrimdışıyken yazdığınız bir e-posta gönderilemedi.",
     offline_email_queued:
-      "Şu anda çevrimdışısınız. Bu e-posta yeniden bağlanır bağlanmaz gönderilir.",
+      "Çevrimdışısınız. Bu e-posta yeniden bağlandığınızda gönderilir.",
     failed_to_queue_offline:
       "Bu e-posta daha sonra gönderilmek üzere sıraya alınamadı. Tekrar deneyin. Taslağınız kaydedildi.",
     password_needs_outside_recipients_only:
@@ -1195,19 +1244,19 @@ export const tr = {
     failed_to_schedule_email:
       "Zamanlama kaydedilmedi. Tekrar deneyin. Taslağınız kaydedildi.",
     failed_to_restore_draft:
-      "Bu taslağı geri getiremedik. Tekrar açmak çoğunlukla bunu çözer. Diğer taslaklarınız etkilenmedi.",
+      "Bu taslak geri yüklenemedi. Yeniden açmayı deneyin. Diğer taslaklarınız etkilenmedi.",
     failed_to_undo_spam:
-      "Bunu geri alamadık. Manuel olarak geri taşımak yedek yoldur.",
+      "Bu işlem geri alınamadı. Öğeyi elle geri taşıyın.",
     conversation_moved_to_trash_toast: "Görüşme çöp kutusuna taşındı",
     failed_to_undo_trash:
-      "Bunu geri alamadık. Manuel olarak geri taşımak yedek yoldur.",
+      "Bu işlem geri alınamadı. Öğeyi elle geri taşıyın.",
     message_archived: "Mesaj arşivlendi",
     message_moved_to_trash: "Mesaj çöp kutusuna taşındı",
     message_marked_as_spam: "Mesaj spam olarak işaretlendi",
     undo_failed: "Tekrar deneyin.",
     expired: "Süresi doldu",
     expires_in: "Kalan süre: ",
-    report_phishing: "Spam bildir",
+    report_phishing: "Kimlik avı bildir",
     suspicious: "Şüpheli",
     dangerous: "Tehlikeli",
     click_to_edit: "Düzenlemek için tıklayın",
@@ -1219,6 +1268,24 @@ export const tr = {
     font_size_label: "Yazı tipi boyutu",
     font_family_label: "Yazı tipi",
     font_family_default: "Varsayılan yazı tipi",
+    font_family_monospace: "Eş aralıklı",
+    table_insert: "Tablo ekle",
+    table_options: "Tablo seçenekleri",
+    table_rows: "Satırlar",
+    table_columns: "Sütunlar",
+    table_show_borders: "Kenarlıkları göster",
+    table_insert_row_above: "Üste satır ekle",
+    table_insert_row_below: "Alta satır ekle",
+    table_insert_column_before: "Önüne sütun ekle",
+    table_insert_column_after: "Arkasına sütun ekle",
+    table_delete_row: "Satırı sil",
+    table_delete_column: "Sütunu sil",
+    table_delete: "Tabloyu sil",
+    table_add_row: "Satır ekle",
+    table_remove_row: "Satır çıkar",
+    table_add_column: "Sütun ekle",
+    table_remove_column: "Sütun çıkar",
+    table_insert_confirm: "Ekle",
     enter_url_display_text: "Bir URL ve isteğe bağlı görüntüleme metni girin",
     emoji: "Emoji",
     recipients: "Alıcılar",
@@ -1291,13 +1358,40 @@ export const tr = {
     search_labels: "Etiketlerde ara",
     enter_label_name: "Etiket adını girin",
     leaving_aster_mail: "Aster Mail'den Ayrılıyorsunuz",
+    link_dialog_title: "Bu bağlantı açılsın mı?",
+    unsubscribe_dialog_title: "Abonelikten çıkma sayfası açılsın mı?",
+    unsubscribe_dialog_body:
+      "Bu sayfa gönderene aittir. Sayfayı açtığınızda gönderen adresinizin etkin olduğunu öğrenir ve sayfa sizi abonelikten çıkarmadan önce onay isteyebilir.",
+    unsubscribe_dialog_open: "Sayfayı aç",
+    link_dialog_body: "Bu bağlantı, Aster Mail dışında bir web sayfası açar.",
+    link_dialog_lockdown_title: "Kilitleme modunda bağlantılar açılmaz",
+    link_dialog_lockdown_body:
+      "Kilitleme modu, sitenin IP adresinizi görmemesi için bağlantıları kapalı tutar. Bunun yerine adresi kopyalayabilirsiniz.",
+    link_dialog_mail_title: "E-posta uygulamanız açılsın mı?",
+    link_dialog_mail_body:
+      "Bu bağlantı, cihazınızın e-posta uygulamasında bu adrese yeni bir ileti oluşturur.",
+    link_dialog_blocked_title: "Bu bağlantı açılamıyor",
+    link_dialog_blocked_body:
+      "Aster Mail bu tür bağlantıları açmaz, çünkü kod çalıştırabilir veya nereye gittiklerini gizleyebilirler.",
+    link_dialog_show_full: "Tam adresi göster",
+    link_dialog_copy: "Bağlantıyı kopyala",
+    link_dialog_warnings_label: "Açmadan önce kontrol edin",
+    link_dialog_warning_http:
+      "Bu web sayfası güvenli bağlantı kullanmıyor, bu nedenle ağdaki başkaları gönderdiklerinizi görebilir veya değiştirebilir.",
+    link_dialog_warning_lookalike:
+      "Bu adres {{host}} olarak da görünebilir. Farklı alfabelerden harfleri karıştırdığı için başka bir web sitesine benzeyebilir.",
+    link_dialog_warning_mismatch:
+      "Bağlantı metni {{shown}} gösteriyor, ancak bağlantı {{site}} adresini açıyor.",
+    link_dialog_warning_ip:
+      "Bu bağlantı web sitesi adı yerine sayısal bir adres kullanıyor, bu nedenle sayfayı kimin yönettiğini anlamak daha zor.",
+    link_dialog_full_address: "Tam adres",
     unlock_aster_mail: "Aster Mail Kilidini Aç",
     aster_mail_locked: "Aster Mail kilitli",
-    merge_contacts: "Kişileri Birleştir",
-    contact_sync: "Kişi Senkronizasyonu",
-    sync_confirm_title: "Kişileri Senkronize Et",
+    merge_contacts: "Kişileri birleştir",
+    contact_sync: "Kişi senkronizasyonu",
+    sync_confirm_title: "Kişileri senkronize et",
     sync_confirm_message:
-      "Mobil kişilerinizi Aster ile senkronize etmek istediğinizden emin misiniz? Cihazınızdaki yeni kişiler içe aktarılacaktır.",
+      "Mobil kişileriniz Aster ile senkronize edilsin mi? Cihazınızdaki yeni kişiler içe aktarılır.",
     sync_button: "Senkronize Et",
     server_url: "Sunucu URL",
     from_label: "Kimden:",
@@ -1311,7 +1405,7 @@ export const tr = {
     received: "Alındı",
     remove_from_contacts: "Kişilerden kaldır",
     messages_from_sender: "Bu gönderenden gelen mesajlar",
-    app_lock: "Uygulama Kilidi",
+    app_lock: "Uygulama kilidi",
     app_locked: "Aster Mail kilitli",
     wrong_pin: "Yanlış PIN",
     app_lock_locked_out: "Çok fazla yanlış deneme",
@@ -1327,15 +1421,15 @@ export const tr = {
     duress_confirm_title: "Emin misiniz?",
     duress_confirm_subtitle: "Yerel verileri sil",
     duress_confirm_desc:
-      "Bu işlem bu cihazdaki yerel olarak saklanan tüm postaları, anahtarları ve oturum verilerini siler ve oturumunuzu kapatır.",
+      "Bu işlem bu cihazda saklanan tüm postaları, anahtarları ve oturum verilerini siler ve oturumunuzu kapatır.",
     duress_confirm_detail:
       "Hesabınız ve şifreli verileriniz Aster sunucularında güvende kalır. Dilediğiniz zaman yeniden oturum açabilirsiniz.",
     duress_confirm_proceed: "Yerel verileri sil",
-    push_notifications: "Anlık Bildirimler",
+    push_notifications: "Anlık bildirimler",
     enabled: "Etkin",
-    haptic_feedback: "Dokunsal Geri Bildirim",
-    offline_queue: "Çevrimdışı Kuyruğu",
-    pending_actions: "Bekleyen İşlemler",
+    haptic_feedback: "Dokunsal geri bildirim",
+    offline_queue: "Çevrimdışı kuyruğu",
+    pending_actions: "Bekleyen işlemler",
     create_new_label: "Yeni etiket oluştur",
     subtotal: "Ara toplam",
     shipping: "Kargo",
@@ -1365,7 +1459,7 @@ export const tr = {
     tracking_pixels_count_one: "{{count}} izleme pikseli",
     me: "ben",
     notification_banner_message:
-      "Yeni e-postalardan haberdar olmak için masaüstü bildirimlerini etkinleştirin",
+      "Yeni e-postalar için uyarı almak üzere masaüstü bildirimlerini açın",
     notification_banner_allow: "İzin Ver",
     subscriptions: "Abonelikler",
     unsubscribed_count: "Abonelikten çıkılanlar ({{count}})",
@@ -1373,18 +1467,18 @@ export const tr = {
     no_unsubscribed_senders: "Aboneliksiz gönderen yok",
     total: "Toplam",
     learn_more: "Daha fazla bilgi",
-    buy_more_storage: "Daha Fazla Depolama Satın Al",
+    buy_more_storage: "Daha fazla depolama satın al",
     save_failed:
-      "Değişiklikleriniz kaydedilmedi. Bağlantınızı kontrol edip tekrar denemek çoğunlukla bunu çözer. Önceki sürüm hâlâ orada.",
+      "Değişiklikleriniz kaydedilmedi. Bağlantınızı kontrol edip tekrar deneyin. Önceki sürüm hâlâ duruyor.",
     block: "Engelle",
     state_province: "Eyalet / İl",
     files_end_to_end_encrypted: "Bu dosyalar uçtan uca şifrelidir.",
     duplicate_send_blocked:
       "Bu ileti az önce gönderildi. Yeniden göndermeden önce Gönderilenler klasörünü kontrol edin.",
     empty_body_error:
-      "Bunun gönderilebilmesi için bir konu ya da bir miktar mesaj metnine ihtiyaç var.",
+      "Göndermeden önce bir konu veya mesaj metni ekleyin.",
     subject_too_long:
-      "Konunuz 998 karakter sınırının üzerinde. Daha kısa bir sürüm gönderilebilir.",
+      "Konunuz 998 karakter sınırının üzerinde. Daha kısa bir konu kullanın.",
     notification_banner_no_thanks: "Hayır, teşekkürler",
     locked_data_banner_message: "Eski şifreli verilerinizin bir kısmı kilitli.",
     locked_data_banner_action: "Verileri kurtar",
@@ -1440,16 +1534,16 @@ export const tr = {
     failed_label: "Başarısız",
     scheduled_label: "Zamanlanmış",
     error_label: "Hata",
-    message_source: "Mesaj Kaynağı",
+    message_source: "Mesaj kaynağı",
     message_not_found: "Mesaj bulunamadı",
     reply_label: "Yanıtla",
     forward_label: "İlet",
-    carbon_copy: "Karbon Kopya",
-    blind_carbon_copy: "Gizli Karbon Kopya",
+    carbon_copy: "Karbon kopya",
+    blind_carbon_copy: "Gizli karbon kopya",
     terms_of_service: "Hizmet Şartları",
     privacy_policy: "Gizlilik Politikası",
     invite_encrypted_email:
-      "Arkadaşlarınızı şifreli e-posta deneyimine davet edin",
+      "Arkadaşlarınızı şifreli e-postayı denemeye davet edin",
     password_set: "Parola ayarlandı",
     sending_as: "Gönderen",
     auto_expire_after: "Otomatik sona erme süresi",
@@ -1464,8 +1558,8 @@ export const tr = {
     developer_mode_disabled: "Geliştirici modu devre dışı bırakıldı",
     taps_to_developer_mode: "Geliştirici moduna {{count}} dokunuş",
     service_workers_unregistered: "Service worker kayıtları kaldırıldı",
-    disable_developer_mode: "Geliştirici Modunu Devre Dışı Bırak",
-    storage_keys: "Depolama Anahtarları",
+    disable_developer_mode: "Geliştirici modunu devre dışı bırak",
+    storage_keys: "Depolama anahtarları",
     no_contacts_found_device: "Cihazda kişi bulunamadı",
     no_new_contacts_imported: "Yeni kişi içe aktarılmadı",
     sender_blocked: "Gönderen engellendi",
@@ -1473,9 +1567,9 @@ export const tr = {
     linkedin: "LinkedIn",
     twitter_x: "Twitter / X",
     github: "GitHub",
-    social_links: "Sosyal Bağlantılar",
+    social_links: "Sosyal bağlantılar",
     attachments_label: "Ekler",
-    custom_fields_label: "Özel Alanlar",
+    custom_fields_label: "Özel alanlar",
     contact_1: "Kişi 1",
     contact_2: "Kişi 2",
     phone_colon: "Telefon:",
@@ -1484,13 +1578,13 @@ export const tr = {
     color_label: "Renk",
     icon_optional: "Simge (isteğe bağlı)",
     label_preview: "Etiket önizleme",
-    verify_setup: "Kurulumu Doğrula",
+    verify_setup: "Kurulumu doğrula",
     share_aster_mail_label: "Aster Mail'i Paylaş",
     more_actions: "Daha fazla işlem",
     compose_email_label: "E-posta yaz",
     open_menu_label: "Menüyü aç",
-    edit_contact: "Kişiyi Düzenle",
-    new_contact: "Yeni Kişi",
+    edit_contact: "Kişiyi düzenle",
+    new_contact: "Yeni kişi",
     at_least_one_name_required: "En az bir ad gereklidir",
     at_least_one_email_required: "En az bir e-posta gereklidir",
     empty: "Boş",
@@ -1517,15 +1611,15 @@ export const tr = {
     legal_agree_prefix: "Hesap oluşturarak şunları kabul etmiş olursunuz:",
     and_word: "ve",
     external_link_warning:
-      "Aster'den ayrılıp dış bir siteye geçmek üzeresiniz. Hedefe güveniyorsanız bu bağlantıyı açmanızda bir sakınca yoktur.",
+      "Aster'den ayrılıp dış bir siteye geçmek üzeresiniz. Bu bağlantıyı yalnızca hedefe güveniyorsanız açın.",
     dont_show_warning_again: "Bu uyarıyı bir daha gösterme",
     unknown_label: "Bilinmiyor",
     n_hours: "{{ count }} saat",
     one_day: "1 gün",
     vault_locked: "Kasa kilitli",
     unlock_vault_to_view: "Kişileri görüntülemek için kasanızı açın",
-    delete_contact_confirm: "Bu kişiyi kalıcı olarak sil. Bu geri alınamaz.",
-    delete_contacts_confirm: "Bu kişileri kalıcı olarak sil. Bu geri alınamaz.",
+    delete_contact_confirm: "Bu kişi kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
+    delete_contacts_confirm: "Bu kişi kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
     this_contact: "bu kişi",
     all_done: "Tamamlandı",
     continue_label: "Devam et",
@@ -1533,15 +1627,15 @@ export const tr = {
     copy_invite_link: "Davet bağlantısını kopyala",
     share_on_social: "Sosyal ağda paylaş",
     check_out_aster_mail:
-      "E-postalarınızı yönetmenin daha iyi yolu: Aster Mail",
+      "E-postanızı yönetmenin daha iyi bir yolu olan Aster Mail'e göz atın.",
     n_lines: "{{ count }} satır",
     n_lines_one: "{{ count }} satır",
     hide_details: "Ayrıntıları gizle",
     show_details: "Ayrıntıları göster",
     not_phishing: "Kimlik avı değil",
-    auth_fail_banner_title: "Göndereni doğrulayamadık.",
+    auth_fail_banner_title: "Gönderen doğrulanamadı.",
     auth_fail_banner_body:
-      "Bu e-postanın gerçekten gösterilen adresten geldiğini doğrulayamadık ve sahte olabilir. Bağlantıları ya da ekleri açmadan önce göndereni başka bir kanaldan doğrulamak daha güvenli yoldur. Hesabınız etkilenmedi.",
+      "Aster bu e-postanın gösterilen adresten geldiğini doğrulayamadı ve e-posta sahte olabilir. Bağlantıları veya ekleri açmadan önce göndereni başka bir kanaldan doğrulayın. Hesabınız etkilenmedi.",
     shipment_update: "Kargo güncellemesi",
     track_package: "Kargoyu takip et",
     tracking_number: "Takip numarası",
@@ -1587,7 +1681,7 @@ export const tr = {
     suspended_limited_access:
       "Bu hesap askıya alınmışken itiraz başlatabilir, verilerinizi indirebilir veya oturumu kapatabilirsiniz.",
     settings_disabled_suspended:
-      "Hesabınız askıdayken ayarlar kapalıdır. İtiraz etmek veya ayrıntı almak için hello@astermail.org adresine yazın.",
+      "Hesabınız askıdayken ayarlar kapalıdır. İtiraz etmek veya daha fazla ayrıntı almak için hello@astermail.org ile iletişime geçin.",
     new_email_body: "Yeni bir e-postanız var",
     new_emails_body_one: "{{count}} yeni e-postanız var",
     new_emails_body: "{{count}} yeni e-postanız var",
@@ -1599,6 +1693,9 @@ export const tr = {
     sender_group_custom_domains: "Özel etki alanları",
     sender_group_external: "Harici hesaplar",
     sender_group_ghost: "Hayalet",
+    sender_search_or_type: "Arayın veya yeni bir adres yazın",
+    sender_group_new_address: "Yeni adres",
+    sender_invalid_typed_address: "{{domain}} üzerinde geçerli bir adres girin",
     sender_type_alias: "Takma ad",
     sender_type_domain: "Etki alanı",
     sender_type_external: "Harici",
@@ -1611,7 +1708,7 @@ export const tr = {
     export_filtered_count: "Filtrelenenleri dışa aktar ({{ count }})",
     no_contacts_yet: "Henüz kişi yok",
     add_contacts_quick_email_hint:
-      "Sık yazıştığınız kişilere hızlıca e-posta göndermek için kişi ekleyin",
+      "Sık yazıştığınız kişilere e-posta göndermek için kişi ekleyin",
     no_contacts_match: "“{{ query }}” ile eşleşen kişi yok",
     contact_count_one: "{{count}} kişi",
     contact_count_other: "{{count}} kişi",
@@ -1648,17 +1745,20 @@ export const tr = {
     select_an_icon: "Bir simge seçin",
     delete_label: "Etiketi sil",
     label_permanently_deleted_warning:
-      "Bu etiket, taşıdığı her e-postadan kaldırılır ve bunu geri alamazsınız. E-postaların kendileri hesabınızda kalır.",
+      "Bu işlem etiketi, onu taşıyan her e-postadan kaldırır ve geri alınamaz. E-postaların kendileri hesabınızda kalır.",
     confirm_delete_label: "Şu etiketi silmek istediğinizden emin misiniz",
     add_another_email_count: "Başka bir e-posta ekle ({{current}}/{{max}})",
     n_messages_count: "{{count}} mesaj",
-    unable_to_decrypt: "Bu mesajı açamadık",
+    unable_to_decrypt: "Bu mesaj açılamadı",
     decrypt_session_expired_message:
-      "Bu mesajı bu cihazda açamadık. Bu çoğunlukla oturumun sona ermesinden kaynaklanır. Mesajınız ve sunucudaki anahtarlarınız olduğu gibi duruyor.",
+      "Bu mesaj bu cihazda açılamadı. Bu durum çoğunlukla oturumunuz sona erdiğinde yaşanır. Mesajınız ve sunucudaki anahtarlarınız değişmedi.",
     decrypt_try_sign_out:
-      "Çıkış yapıp tekrar giriş yapmak anahtarlarınızı yeniden yükler. Mesaj hâlâ açılmazsa, hello@astermail.org yardımcı olabilir.",
+      "Anahtarlarınızı yeniden yüklemek için oturumu kapatıp yeniden oturum açın. Mesaj hâlâ açılmazsa hello@astermail.org ile iletişime geçin.",
     files_protected_in_transit:
       "Bu dosyalar aktarım sırasında korunmuş ve şifrelenmiştir.",
+    files_outside_encrypted_label: "Şifreli mesajın dışında",
+    files_outside_encrypted:
+      "Bu dosyalar şifreli mesajın parçası değil. Yalnızca gönderene güveniyorsanız açın.",
     allow_sender: "İzin listesine ekle",
     remove_from_allowlist_action: "İzin listesinden kaldır",
     failed_to_allow_sender:
@@ -1674,16 +1774,42 @@ export const tr = {
     remove_recovery_email: "Kurtarma e-postasını kaldır",
     step_up_description:
       "Güvenliğiniz için devam etmek üzere şifrenizi onaylayın.",
-    step_up_error: "Şifre veya doğrulama kodu yanlış. Lütfen tekrar deneyin.",
+    step_up_error: "Parola veya doğrulama kodu yanlış. Tekrar deneyin.",
+    step_up_key_needs_browser:
+      "Masaüstü uygulaması güvenlik anahtarlarını veya geçiş anahtarlarını kullanamaz. Bu değişikliği yapmak için Aster'ı tarayıcınızda açın.",
     step_up_security_key_hint:
       "Şifrenizi girdikten sonra güvenlik anahtarınızla doğrulama yapmanız istenecek.",
+    security_key_add_step_up_hint:
+      "Şifrenizi girdikten sonra hesabınızda zaten kayıtlı olan bir güvenlik anahtarıyla doğrulama yapın. Yeni anahtarı bir sonraki adımda eklersiniz.",
+    security_key_add_ready:
+      "Eklemek istediğiniz güvenlik anahtarını bağlayın, ardından Devam et seçeneğini belirleyin.",
+    security_key_confirmation_expired:
+      "Onayınızın süresi doldu. Devam etmek için şifrenizi yeniden onaylayın.",
+    security_key_error_canceled:
+      "Güvenlik anahtarı isteği iptal edildi. Hazır olduğunuzda yeniden deneyin.",
+    security_key_error_timed_out:
+      "Güvenlik anahtarı isteği zaman aşımına uğradı. Yeniden deneyin ve tarayıcınız istediğinde anahtarınıza dokunun.",
+    security_key_error_already_registered:
+      "Bu güvenlik anahtarı hesabınızda zaten kayıtlı. Başka bir anahtar kullanın.",
+    security_key_error_not_supported:
+      "Güvenlik anahtarları bu tarayıcıda veya bu sayfada kullanılamıyor. Başka bir tarayıcı deneyin.",
+    security_key_error_needs_pin:
+      "Bu güvenlik anahtarı isteği tamamlayamıyor. Anahtarın PIN'i yoksa bir PIN ayarlayın ve yeniden deneyin.",
+    security_key_error_not_recognized:
+      "Aster, hesabınızda zaten kayıtlı olan bir güvenlik anahtarını doğrulayamadı. Yeni anahtarı değil, daha önce eklediğiniz bir anahtarı bağlayın ve yeniden deneyin.",
+    security_key_error_failed:
+      "Güvenlik anahtarıyla ilgili bir sorun oluştu. Yeniden deneyin.",
     recovery_email_removed: "Kurtarma e-postası kaldırıldı",
     recovery_email_hidden: "Bu hesapta kayıtlı",
+    recovery_email_delivery_description: "Parola sıfırlama ve hesap iletilerini bu adrese almak için Aster Mail'in sunucuda bu adresin okunabilir bir kopyasını tutması gerekir.",
+    recovery_email_delivery_allow: "Kurtarma postasına izin ver",
+    recovery_email_delivery_allowed: "Bu adres için kurtarma postası açık.",
+    recovery_email_delivery_failed: "Kurtarma postası açılamadı. Yeniden deneyin.",
     failed_save_profile_color: "Renk seçiminiz kaydedilmedi. Tekrar deneyin.",
     image_load_failed:
-      "Bu görsel yüklenmedi. Sayfayı yenilemek genellikle sorunu çözer.",
+      "Bu görsel yüklenmedi. Sayfayı yenilemeyi deneyin.",
     image_processing_failed:
-      "Bu görsel hazırlanamadı. Farklı bir dosya kullanmak işe yarayacaktır.",
+      "Bu görsel hazırlanamadı. Farklı bir dosya deneyin.",
     alias_avatar_updated: "Takma ad avatarı güncellendi",
     alias_avatar_removed: "Takma ad avatarı kaldırıldı",
     failed_update_alias_avatar:
@@ -1698,7 +1824,7 @@ export const tr = {
     alias_note_updated: "Not güncellendi",
     alias_websites_updated: "Web siteleri güncellendi",
     failed_update_alias_websites:
-      "Web siteleri kaydedilemedi. Lütfen tekrar deneyin.",
+      "Web siteleri kaydedilemedi. Tekrar deneyin.",
     alias_website_invalid:
       "Bu geçerli bir web adresine benzemiyor. example.com gibi bir şey deneyin.",
     alias_websites_limit_reached:
@@ -1713,16 +1839,16 @@ export const tr = {
       "Bu not uzunluk sınırını aşıyor. Daha kısa bir not kullanın.",
     add_alias_note_placeholder: "Not ekle",
     edit_alias_note: "Notu düzenle",
-    change_alias_avatar: "Avatarı değiştir",
-    remove_alias_avatar: "Avatarı kaldır",
+    change_alias_avatar: "Profil resmini değiştir",
+    remove_alias_avatar: "Profil resmini kaldır",
     alias_avatars_locked:
-      "Özel avatarlar ücretli planlarda mevcuttur. Yükseltme yaparak etkinleştirebilirsiniz.",
+      "Özel avatarlar ücretli planlarda kullanılabilir. Etkinleştirmek için planınızı yükseltin.",
     not_now: "Şimdi değil",
     scanning_mailbox: "Posta kutusu taranıyor...",
     marking_as_read_count:
       "{{total}} e-postadan {{completed}} tanesi okundu olarak işaretleniyor...",
     trash_empty_failed:
-      "Çöp kutusu boşaltılamadı. Kısa süre sonra tekrar denemek genellikle yeterli olur. Hiçbir şey kaldırılmadı.",
+      "Çöp kutusu boşaltılamadı. Birazdan tekrar deneyin. Hiçbir şey kaldırılmadı.",
     conversations_starred_bulk: "{{count}} konuşma yıldızlandı",
     conversations_unstarred_bulk: "{{count}} konuşmanın yıldızı kaldırıldı",
     conversations_moved_to_inbox_bulk:
@@ -1748,7 +1874,7 @@ export const tr = {
     star_selected: "Yıldızla",
     all_short: "Tümü",
     search_failed_try_again:
-      "Arama tamamlanamadı. Kısa süre sonra tekrar denemek genellikle yeterli olur.",
+      "Arama tamamlanamadı. Birazdan tekrar deneyin.",
     search_load_failed_try_again:
       "Arama için e-postalarınız yüklenemedi. Tekrar deneyin. Postanız güvende.",
     failed_to_set_folder_password:
@@ -1756,7 +1882,7 @@ export const tr = {
     failed_to_change_folder_password:
       "Klasör parolası değişmedi. Tekrar deneyin. Eski parola hâlâ geçerli.",
     failed_to_remove_folder_password:
-      "Klasör parolası kaldırılamadı. Tekrar deneyin. Klasör önceki gibi kilitli kalıyor.",
+      "Klasör parolası kaldırılamadı. Tekrar deneyin. Klasör kilitli kalıyor.",
     wkd_encrypted_description:
       "Alıcının yayımladığı genel anahtarla şifrelendi.",
     sender_verified: "Gönderen doğrulandı",
@@ -1764,14 +1890,14 @@ export const tr = {
       "Bu mesajdaki imza, gönderenin yayımladığı anahtarla eşleşiyor.",
     sender_invalid: "Gönderen imzası eşleşmedi",
     sender_invalid_desc:
-      "Bu mesaj imzalı, ancak imza gönderenin yayımladığı kimlikle eşleşmiyor. Mesaj değiştirilmiş veya başkası tarafından gönderilmiş olabilir. Herhangi bir şey yapmadan önce başka bir kanaldan doğrulama yapmanız daha güvenli olur.",
+      "Bu mesaj imzalı, ancak imza gönderenin yayımladığı kimlikle eşleşmiyor. Mesaj değiştirilmiş veya başkası tarafından gönderilmiş olabilir. Önemli bir konuda işlem yapmadan önce başka bir kanaldan doğrulayın.",
     sender_invalid_short: "İmza eşleşmiyor",
-    sender_no_keys: "Bu gönderenin kimliğini doğrulayamadık",
+    sender_no_keys: "Bu gönderenin kimliği denetlenemedi",
     sender_no_keys_desc:
-      "Bu gönderenin kimliğini bulamadık ve mesajın gerçekten ondan geldiğini doğrulayamıyoruz. Hassas içerikler için dikkatli olun.",
+      "Bu gönderenin kimliği bulunamadı, bu nedenle Aster mesajın gerçekten ondan geldiğini doğrulayamıyor. İçindeki hassas bilgilere dikkatli yaklaşın.",
     sender_unsigned: "Gönderen bu e-postayı imzalamadı",
     sender_unsigned_desc:
-      "Bu mesaj imzasız, bu nedenle mesajın bu göndericiden geldiğini onaylayamıyoruz. İçindeki hassas bilgilere dikkatli yaklaşın.",
+      "Bu mesaj imzalı değil, bu nedenle Aster mesajın bu göndericiden geldiğini doğrulayamıyor. İçindeki hassas bilgilere dikkatli yaklaşın.",
     action_undone: "İşlem geri alındı",
     device_revoked:
       "Bu cihaz hesabınızdan kaldırıldı ve oturumunuz kapatıldı. Bu işlem size ait değilse, astermail.org/security adresinden hemen şifrenizi değiştirin.",
@@ -1782,7 +1908,7 @@ export const tr = {
       "Hesabınız silinmek üzere zamanlandı. Hesabınızı korumak ve postanıza yeniden erişmek için silme işlemini iptal edin.",
     pending_deletion_sign_out: "Oturumu kapat",
     pending_deletion_error: "Hesabınız geri yüklenemedi. Tekrar deneyin.",
-    pending_deletion_keep: "Hesabımı Koru",
+    pending_deletion_keep: "Hesabımı koru",
     pending_deletion_cancelling: "İptal ediliyor...",
     family_2fa_title: "İki faktörlü kimlik doğrulama gerekli",
     family_2fa_body:
@@ -1793,30 +1919,30 @@ export const tr = {
     unpin_preferred_sender: "Tercih edilen göndereni kaldır",
     n_more_recipients: "+{{count}} daha fazla",
     file_exceeds_max_size:
-      '"{{name}}" {{size}} tek dosya sınırını aşıyor. Daha küçük bir sürüm veya paylaşılan bir bağlantı kullanın.',
+      "\"{{name}}\" {{size}} tek dosya sınırını aşıyor. Daha küçük bir dosya kullanın veya bunun yerine bir bağlantı paylaşın.",
     file_exceeds_max_size_upgradable:
       '"{{name}}" planınızdaki {{size}} tek dosya sınırını aşıyor. Yükseltme bu sınırı {{max_size}} değerine çıkarır.',
     adding_file_would_exceed_limit:
       '"{{name}}" eklemek eklerinizi {{size}} sınırının üzerine çıkaracak. Önce bir dosyayı kaldırın veya ayrı bir e-postayla gönderin.',
     file_already_attached:
-      '"{{name}}" bu e-postaya zaten eklendi. Tekrar eklemenize gerek yok.',
+      "\"{{name}}\" bu e-postaya zaten eklendi.",
     metadata_not_removed:
       "{{names}} dosyasındaki gizli meta veriler kaldırılamadı. Dosya değiştirilmeden eklendi.",
     failed_to_read_named_file:
       '"{{name}}" okunamadı. Farklı bir dosya deneyin.',
     unknown_error:
-      "Bir şey beklendiği gibi çalışmadı. Tekrar deneyin. Nedeni belirlenemedi.",
+      "Bir sorun oluştu. Tekrar deneyin.",
     unsaved_changes_title: "Değişiklikler atılsın mı?",
     unsaved_changes_body:
-      "Girdiğin bilgiler kaydedilmedi. Bu formu şimdi kapatırsan bilgiler silinir.",
+      "Girdiğiniz bilgiler kaydedilmedi. Bu formu şimdi kapatırsanız bu bilgileri kaybedersiniz.",
     unknown_sender: "Bilinmeyen",
-    unknown_merchant: "Bilinmeyen Satıcı",
+    unknown_merchant: "Bilinmeyen satıcı",
     uncategorized: "Kategorisiz",
     draft_category: "Taslak",
     scheduled_category: "Zamanlanmış",
     account_suspended: "Hesabınız askıya alındı.",
     account_limit_reached:
-      "Bu ağ için hesap sınırına ulaştınız. Hatalı görünüyorsa hello@astermail.org size yardımcı olabilir.",
+      "Bu ağ için hesap sınırına ulaştınız. Bu bir hata gibi görünüyorsa hello@astermail.org ile iletişime geçin.",
     health_check_failed: "Tanılama tamamlanmadı. Tekrar deneyin.",
     print_from: "Kimden:",
     print_to: "Kime:",
@@ -1825,9 +1951,9 @@ export const tr = {
     print_date: "Tarih:",
     print_no_subject: "(Konu yok)",
     print_email_title: "E-posta",
-    save_recovery_codes_title: "Aster Mail Kurtarma Kodları",
-    save_recovery_codes_dialog: "Kurtarma Kodlarını Kaydet",
-    recovery_pdf_title: "Aster Mail Kurtarma Kodları",
+    save_recovery_codes_title: "Aster Mail kurtarma kodları",
+    save_recovery_codes_dialog: "Kurtarma kodlarını kaydet",
+    recovery_pdf_title: "Aster Mail kurtarma kodları",
     recovery_pdf_keep_safe: "BU BELGEYİ GÜVENLİ VE SAKLI TUTUN",
     recovery_pdf_account: "Hesap:",
     recovery_pdf_generated: "Oluşturulma tarihi:",
@@ -1840,10 +1966,10 @@ export const tr = {
       "Dijital ortamda SAKLAMAYIN veya kimseyle paylaşmayın",
     recovery_pdf_unrecoverable:
       "Bu kodlar olmadan, şifrenizi unuttuğunuzda kimse hesabınıza erişmenize yardımcı olamaz ve şifrelenmiş postalarınız kalıcı olarak kaybolur.",
-    recovery_pdf_your_codes: "Kurtarma Kodlarınız",
+    recovery_pdf_your_codes: "Kurtarma kodlarınız",
     recovery_pdf_used: "Kullanılmış",
-    recovery_pdf_footer: "Aster Mail - Uçtan Uca Şifreli E-posta",
-    recovery_text_title: "ASTERMAIL KURTARMA KODLARI",
+    recovery_pdf_footer: "Aster Mail - Uçtan uca şifreli e-posta",
+    recovery_text_title: "ASTER MAIL KURTARMA KODLARI",
     recovery_text_keep_safe: "BU DOSYAYI GÜVENLİ VE SAKLI TUTUN",
     recovery_text_store_secure: "Bu dosyayı güvenli bir yerde saklayın",
     recovery_text_no_share: "Kimseyle paylaşmayın",
@@ -1853,12 +1979,12 @@ export const tr = {
     recovery_text_mark_used: "Kodları kullanıldı olarak işaretleyin:",
     recovery_text_code_used_on:
       "Kod {{ number }} kullanım tarihi: ____________",
-    custom_fields: "Özel Alanlar",
+    custom_fields: "Özel alanlar",
     click_to_add_value: "Değer eklemek için tıklayın...",
     no_custom_fields_yet: "Henüz özel alan tanımlanmadı",
     and_n_more: "Ve {{count}} daha fazla...",
-    import_one_contact: "1 Kişiyi İçe Aktar",
-    import_n_contacts: "{{count}} Kişiyi İçe Aktar",
+    import_one_contact: "1 kişiyi içe aktar",
+    import_n_contacts: "{{count}} kişiyi içe aktar",
     one_email: "1 e-posta",
     use_biometry_to_unlock: "Kilidi açmak için {{name}} kullanın",
     unlock_with_biometry: "{{name}} ile kilidi aç",
@@ -1876,7 +2002,7 @@ export const tr = {
     folder_fallback: "klasör",
     label_fallback: "etiket",
     permission_denied:
-      "Bunu yapmaya erişiminiz yok. Hatalı görünüyorsa yöneticiniz yardımcı olabilir.",
+      "Bunu yapma izniniz yok. Bu bir hata gibi görünüyorsa yöneticinizle iletişime geçin.",
     n_contacts_imported: "{{ count }} kişi içe aktarıldı",
     n_contacts_imported_one: "{{ count }} kişi içe aktarıldı",
     yourname_placeholder: "adınız",
@@ -1888,7 +2014,7 @@ export const tr = {
     auth_fail_tooltip_spf:
       "Bunu gönderen sunucu, Kimden satırındaki alan adı için onaylı bir gönderici değil.",
     auth_fail_tooltip_dkim:
-      "Gönderenin imzası eksik veya eşleşmiyor; mesajın iletim sırasında değiştirilmediğini doğrulayamıyoruz.",
+      "Gönderenin imzası eksik veya eşleşmiyor, bu nedenle Aster mesajın iletim sırasında değiştirilmediğini doğrulayamıyor.",
     auth_fail_tooltip_dmarc:
       "Bu alan adının kendi politikası, bu tür mesajların reddedilmesini söylüyor.",
     label_system_inbox: "Gelen Kutusu",
@@ -1924,9 +2050,9 @@ export const tr = {
     recovery_codes_low_reminder_body:
       "Her kod bir kez çalışır ve {{count}} kodunuz kaldı. Hesabınızdan kilitlenmemek için yeni kod alın.",
     recovery_codes_low_reminder_action: "Yeni kod al",
-    recovery_codes_refresh_title: "Kurtarma kodlarınızı değiştirin",
+    recovery_codes_refresh_title: "Yeni kurtarma kodları alın",
     recovery_codes_refresh_body:
-      "Kayıtlı kurtarma kodlarınız daha eski ve daha kısa bir biçim kullanıyor. Yeni kod alın ve kaydedin. Bunu yaptığınızda eski kodlarınız çalışmaz.",
+      "Kurtarma kodlarınız güncel değil. Yeni kodlar alın ve güvenli bir yere kaydedin. Yeni kodları aldığınızda eski kodlar artık çalışmaz.",
     recovery_phrase_migrate_title: "Kurtarma kodlarına geçin",
     recovery_phrase_migrate_body:
       "Kurtarma ifadeleri kaldırılıyor. Hesabınızı hâlâ kurtarabilmek için şimdi kurtarma kodu alın.",
@@ -1982,7 +2108,7 @@ export const tr = {
     post_quantum_unavailable_message:
       "{{recipients}} henüz kuantum sonrası anahtar yayımlamadı, bu yüzden bu ileti yalnızca standart uçtan uca şifreleme kullanabilir. Kuantum sonrası korumayı geri açmak için Aster’ı açmasını veya uygulamasını güncellemesini isteyin.",
     too_many_attachments:
-      "Bir e-posta {{count}} ek taşıyabilir. Kalanları ayrı bir e-postayla gönderin.",
+      "Bir e-postada en fazla {{count}} ek olabilir. Kalanları ayrı bir e-postayla gönderin.",
     more_folders_one: "{{count}} klasör daha",
     more_folders_other: "{{count}} klasör daha",
     more_labels_one: "{{count}} etiket daha",
@@ -2094,9 +2220,9 @@ export const tr = {
     taps_to_developer_mode_one: "Geliştirici moduna {{count}} dokunuş kaldı",
     taps_to_developer_mode_other: "Geliştirici moduna {{count}} dokunuş kaldı",
     delete_contacts_confirmation_one:
-      "{{count}} kişiyi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "{{count}} kişi silinsin mi? Bu işlem geri alınamaz.",
     delete_contacts_confirmation_other:
-      "{{count}} kişiyi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "{{count}} kişi silinsin mi? Bu işlem geri alınamaz.",
     sender_count_one: "{{count}} gönderen",
     sender_count_other: "{{count}} gönderen",
     email_count_one: "{{count}} e-posta",
@@ -2121,16 +2247,16 @@ export const tr = {
     contact_count: "{{count}} kişi",
     tray_show: "Aster Mail'i göster",
     tray_quit: "Çık",
-    tray_troubleshooting: "Pencere boşsa",
-    tray_compat_on: "Uyumluluk modunda yeniden başlat",
-    tray_compat_off: "Donanım hızlandırmayla yeniden başlat",
-    tray_display_reset: "Ekran önbelleğini sıfırla ve yeniden başlat",
+    tray_troubleshooting: "Görüntü sorunları (boş veya siyah pencere)",
+    tray_compat_on: "Uyumluluk modunu kullan ve yeniden başlat (açık kalır)",
+    tray_compat_off: "Donanım hızlandırmayı kullan ve yeniden başlat (varsayılan)",
+    tray_display_reset: "Ekran önbelleğini temizle ve yeniden başlat",
     push_new_message: "Yeni bir mesajınız var",
     new_reaction_body: "Yeni bir tepkiniz var",
     too_many_recipients_in_field:
-      "Kime, Bilgi ve Gizli alanlarının her biri en fazla {{max}} adres alır. Bir kısmını ikinci bir iletiye taşıdığınızda bu ileti gönderilir.",
+      "Kime, Bilgi ve Gizli alanlarının her birinde en fazla {{max}} adres olabilir. Bu iletiyi göndermek için bazı adresleri ikinci bir iletiye taşıyın.",
     too_many_recipients_in_message:
-      "Bir ileti Kime, Bilgi ve Gizli alanlarında toplam en fazla {{max}} adrese ulaşır. Listeyi daha küçük iletilere bölerek gönderebilirsiniz.",
+      "Bir iletide Kime, Bilgi ve Gizli alanlarında toplam en fazla {{max}} adres olabilir. Listeyi daha küçük iletilere bölün.",
     credit_balance_changed:
       "Ödeme ekranı açıkken kredi bakiyeniz değişti. Ödemeyi kapatıp yeniden başlattığınızda şu anki bakiyeniz uygulanır.",
     add_birthdays: "Doğum günü ekle",
@@ -2138,7 +2264,7 @@ export const tr = {
       "Bir kişiye doğum günü ekleyin, Aster tarihten önce size hatırlatsın.",
     checking_for_keys: "Anahtarlar aranıyor",
     contact_encryption_info:
-      "Bir kişi açık anahtar yayınladığında Aster, ona gönderdiğiniz iletileri otomatik olarak şifreler.",
+      "Bir kişi doğrulanmış bir açık anahtar yayınladığında Aster, ona gönderdiğiniz iletileri otomatik olarak şifreler.",
     contacts_in_trash_notice:
       "Çöp kutusundaki kişiler 30 gün sonra kalıcı olarak silinir.",
     delete_group_confirmation:
@@ -2176,16 +2302,17 @@ export const tr = {
     zip_archive: "ZIP arşivi",
   },
   settings: {
+    referral_load_failed: "Davet ayrıntıların yüklenemedi.",
     sandbox_off_by_setting_notice:
       "Bir ortam değişkeni kapattığı için bu pencere korumalı alan olmadan çalışıyor.",
     sandbox_off_notice:
       "Bu pencere korumalı alan olmadan çalışıyor. Korumalı alanı açmak için bubblewrap yükleyin ve Aster Mail uygulamasını yeniden başlatın.",
     bill_thanks_title: "Aster’ı desteklediğiniz için teşekkürler",
     bill_thanks_body:
-      "Desteğiniz bizim için her şey demek. Küçük bir ekibin Aster’ı her gün özenle geliştirmeye devam etmesini sağlıyor.",
+      "Desteğiniz, küçük bir ekibin Aster'ı geliştirmeye devam etmesine yardımcı oluyor.",
     bill_thanks_free_title: "Aster'ı kullandığınız için teşekkürler",
     bill_thanks_free_body:
-      "Küçük bir ekip Aster'ı özenle geliştiriyor ve postasını ona emanet eden herkes bizi ayakta tutuyor. Daha fazla depolama, takma ad veya özel alan adı gerektiğinde istediğiniz zaman yükseltin.",
+      "Küçük bir ekip Aster'ı özenle geliştiriyor. Daha fazla depolama, takma ad veya özel alan adına ihtiyaç duyduğunuzda istediğiniz zaman yükseltin.",
     bill_attachments: "Ekler",
     bill_dedicated_support: "Özel destek",
     bill_early_access: "Yeni özelliklere erken erişim",
@@ -2276,6 +2403,10 @@ export const tr = {
     last_sync_tooltip: "Bu hesabın en son ne zaman eşitlendiği",
     not_synced_tooltip: "Bu hesap henüz eşitlenmedi.",
     remove_account_tooltip: "Hesabı kaldır",
+    show_reply_buttons: "Yanıt düğmelerini göster",
+    show_reply_buttons_description: "Her iletinin altında Yanıtla ve İlet düğmelerini gösterir. İleti menüsünden veya klavye kısayollarıyla yanıtlamaya devam edebilirsiniz.",
+    show_inbox_footer: "Posta listesi alt bilgisini göster",
+    show_inbox_footer_description: "Posta listenizin altında depolama kullanımını, yasal bağlantıları ve son cihaz etkinliğini gösterir.",
     show_side_panel: "Yan paneli göster",
     sync_now_tooltip: "Şimdi eşitle",
     purge_locked_folder_on_delete: "Korumalı klasör içeriğini yok et",
@@ -2298,12 +2429,15 @@ export const tr = {
     sender_pictures: "Gönderen resimleri",
     sender_pictures_description:
       "Gelen kutunuzdaki her iletinin yanında gönderenin fotoğrafını veya baş harflerini gösterir.",
+    sender_logos: "Şirket logoları",
+    sender_logos_description:
+      "Size e-posta gönderen şirketlerin logolarını gösterir. Aster Mail her logoyu gönderenin alan adını kullanarak kendi sunucusu üzerinden alır.",
     fam_welcome_step1_title: "Aile planınıza hoş geldiniz",
     fam_welcome_step1_desc:
-      "Ailenizdeki herkes kendi özel, şifreli gelen kutusuna sahip olur - sizinkinden tamamen ayrı.",
+      "Ailenizdeki herkes sizinkinden ayrı, kendine ait özel ve şifreli bir gelen kutusuna sahip olur.",
     fam_welcome_step1_point1: "Her üye kendi @astermail.org adresini alır",
     fam_welcome_step1_point2:
-      "Tam gizlilik - üyeler birbirlerinin e-postalarını göremez",
+      "Üyeler birbirlerinin e-postalarını göremez",
     fam_welcome_step1_point3: "Aster hesapları arasında kuantum sonrası şifreleme",
     fam_welcome_step2_title: "Tek depolama havuzu, kontrol sizde",
     fam_welcome_step2_desc:
@@ -2315,7 +2449,7 @@ export const tr = {
       "Üyeler yalnızca kendi kullanımını görür - başka hiçbir şeyi değil",
     fam_welcome_step3_title: "Tüm aile için güvenlik",
     fam_welcome_step3_desc:
-      "Her üye için geçerli politikalar belirleyin - 2FA zorunlu kılın, oturumları sınırlayın, erişimi kontrol edin.",
+      "Her üye için geçerli politikalar belirleyin: 2FA'yı zorunlu kılın, oturumları sınırlayın ve erişimi kontrol edin.",
     fam_welcome_step3_point1:
       "Tüm üyeler için iki faktörlü kimlik doğrulamayı zorunlu kılın",
     fam_welcome_step3_point2:
@@ -2330,7 +2464,7 @@ export const tr = {
       "Parolanızı unutursanız hesabınıza geri dönmenizi ve şifreli verilerinizin kilidini açmanızı sağlayan yöntemler.",
     recovery_status_protected: "Tam geri yükleme korunuyor",
     recovery_status_protected_desc:
-      "Bir veri kurtarma yönteminiz var. Parolanızı unutsanız bile şifreli postalarınız kaybolmaz.",
+      "Bir veri kurtarma yönteminiz var. Parolanızı unutursanız şifreli postalarınızı kaybetmezsiniz.",
     recovery_status_at_risk: "Risk altında: çevrimdışı kurtarma yöntemi yok",
     recovery_status_at_risk_desc:
       "Kurtarma kodlarınız yoksa, parolanızı unutmanız şifreli postalarınızı kalıcı olarak kilitler.",
@@ -2360,6 +2494,8 @@ export const tr = {
       "Kapatmadan önce yeni kodları kaydedin. Yalnızca bir kez gösterilir.",
     recovery_codes_saved_checkbox:
       "Kurtarma kodlarımı güvenli bir yere kaydettim.",
+    recovery_codes_backup_ahead:
+      "Bu cihazda sunucudakinden daha yeni bir kurtarma yedeği olduğu için kurtarma kodlarınız kaydedilemedi. Yardım için destek ekibiyle iletişime geçin.",
     recovery_codes_save_failed:
       "Kurtarma kodlarınız sunucuya kaydedilemedi. Yeniden deneyin.",
     recovery_codes_required_save_desc:
@@ -2400,14 +2536,14 @@ export const tr = {
     smtp_token_address_label: "Gönderen adres",
     smtp_token_address_hint:
       "Bu jetonla gönderilen e-postalar bu adresten geliyormuş gibi görünür.",
-    smtp_token_create_failed: "Jeton oluşturulamadı. Lütfen tekrar deneyin.",
+    smtp_token_create_failed: "Jeton oluşturulamadı. Tekrar deneyin.",
     smtp_token_error_forbidden:
       "SMTP jetonları ücretli bir plan gerektirir veya jeton sınırınıza ulaştınız. Devam etmek için yükseltin ya da mevcut bir jetonu iptal edin.",
     smtp_token_error_conflict:
       "Bu adres için zaten etkin bir jeton var. Yenisini oluşturmak için önce onu iptal edin.",
     smtp_token_ready_title: "Jeton oluşturuldu",
     smtp_token_ready_description:
-      "Bu ayarları şimdi e-posta istemcinize veya uygulamanıza kopyalayın. Parola yalnızca bir kez gösterilir ve tekrar görüntülenemez.",
+      "Bu ayarları şimdi e-posta istemcinize veya uygulamanıza kopyalayın. Parola yalnızca bir kez gösterilir ve daha sonra yeniden görüntülenemez.",
     smtp_token_host: "Sunucu",
     smtp_token_port: "Bağlantı noktası",
     smtp_token_security: "Güvenlik",
@@ -2416,12 +2552,27 @@ export const tr = {
     smtp_token_copy_all: "Tümünü kopyala",
     smtp_token_last_used: "Son kullanım",
     smtp_token_never_used: "Hiç",
+    smtp_token_details_title: "Kurulum ayrıntıları",
+    smtp_token_details_description:
+      "E-posta istemcinizi veya uygulamanızı bağlamak için bu ayarları kullanın.",
+    smtp_token_password_hidden: "Gizli",
+    smtp_token_password_hidden_note:
+      "Parola yalnızca bir kez, belirteci oluşturduğunuzda görünür ve yeniden gösterilemez. Parola artık sizde yoksa bu belirteci iptal edip yeni bir belirteç oluşturun.",
+    smtp_token_rename_title: "Belirteci yeniden adlandır",
+    smtp_token_rename_description:
+      "Yeniden adlandırmak parolayı veya uygulamalarınızdaki ayarları değiştirmez.",
+    smtp_token_renamed_toast: "Belirteç yeniden adlandırıldı",
+    smtp_token_rename_failed:
+      "Belirteç yeniden adlandırılamadı. Yeniden deneyin.",
+    smtp_token_rename_unavailable:
+      "Yeniden adlandırma henüz kullanılamıyor. Daha sonra yeniden deneyin.",
+    smtp_token_rename_invalid: "En fazla 64 karakterlik bir ad girin.",
     smtp_token_revoke_title: "Jeton iptal edilsin mi?",
     smtp_token_revoke_message:
       "Bu işlem {{ name }} jetonunu kalıcı olarak iptal eder. Bunu kullanan herhangi bir uygulama artık e-posta gönderemez.",
     smtp_token_revoked_toast: "SMTP jetonu iptal edildi",
     smtp_token_revoke_failed_toast:
-      "SMTP jetonu iptal edilemedi. Lütfen tekrar deneyin.",
+      "SMTP jetonu iptal edilemedi. Tekrar deneyin.",
     smtp_token_not_e2e_title:
       "SMTP jetonlarıyla gönderilen mesajlar uçtan uca şifreli değildir",
     smtp_token_not_e2e_body:
@@ -2431,7 +2582,7 @@ export const tr = {
     fam_org_sec_saved: "Güvenlik ayarları güncellendi",
     fam_org_sec_unsaved: "Kaydedilmemiş değişiklikleriniz var",
     fam_org_sec_discard: "Sil",
-    fam_org_sec_apply: "Değişiklikleri Uygula",
+    fam_org_sec_apply: "Değişiklikleri uygula",
     fam_org_sec_confirm_title: "Güvenlik ayarları uygulanacak mı?",
     fam_org_sec_confirm_desc: "Bu değişiklikler tüm üyelere hemen uygulanacak.",
     fam_org_sec_confirm_on: "Açık",
@@ -2447,8 +2598,8 @@ export const tr = {
     fam_org_invite_summary:
       "Bu üye {{member}} alır. {{pool}} aile havuzunuzdan diğerleri için {{free}} kalacak.",
     fam_org_invite_summary_over:
-      "{{member}}, aile havuzunuzun kapasitesini aşıyor. Yalnızca {{avail}} kullanılabilir - daha küçük bir değer seçin.",
-    fam_org_action_failed: "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+      "{{member}}, aile havuzunuzun kapasitesini aşıyor. Yalnızca {{avail}} kullanılabilir, bu nedenle daha küçük bir değer seçin.",
+    fam_org_action_failed: "Bir sorun oluştu. Tekrar deneyin.",
     fam_org_invite_exists:
       "Bu e-posta adresi için zaten bekleyen bir davet var.",
     plan_desc_ghost_aliases:
@@ -2533,9 +2684,9 @@ export const tr = {
     duress_pin_invalid_credentials: "Parola veya doğrulama kodu yanlış",
     duress_pin_how_it_works: "Zorlama PIN’i nasıl çalışır",
     duress_pin_how_it_works_body:
-      "Bu PIN’i kilit ekranında girerseniz Aster Mail bu cihazda saklanan tüm verileri anında siler ve oturumunuzu kapatır. Hesabınız silinmez: şifreli postalarınız ve verileriniz Aster sunucularında kalır ve yeniden oturum açtığınızda geri gelir.",
+      "Bu PIN'i kilit ekranında girerseniz Aster Mail bu cihazda yerel olarak saklanan tüm verileri anında siler ve oturumunuzu kapatır. Hesabınız silinmez. Şifreli postalarınız ve verileriniz Aster sunucularında kalır ve yeniden oturum açarak bunları geri yükleyebilirsiniz.",
     duress_pin_confirm_setup: "Zorlama PIN’ini ayarla",
-    inbox_categories: "Gelen Kutusu Kategorileri",
+    inbox_categories: "Gelen kutusu kategorileri",
     inbox_categories_short: "Gelen kutunuzu sekmelere ayırın",
     inbox_categories_description:
       "Gelen kutunuzu İndirimler, Sosyal ve Bildirimler gibi sekmelere ayırır. Sıralama, cihazınızda gizli olarak yapılır - kategoriler hiçbir zaman sunucuya gönderilmez.",
@@ -2566,11 +2717,18 @@ export const tr = {
       "Bir kategorinin bildirimlerini susturmak için onu açın. Sessize alınan kategoriler posta almaya devam eder ve gelen kutunuzda görünür.",
     muted_categories_empty:
       "Hangi kategorileri sessize alacağınızı seçmek için gelen kutusu kategorilerini açın.",
-    custom_categories_title: "Özel Kategoriler",
+    learn_from_moves: "Taşımalarınızdan öğren",
+    learn_from_moves_description: "Bir e-postayı bir kategoriye taşıdığınızda, o göndericiden gelecek e-postaların da oraya gitmesini seçebilirsiniz. Seçimleriniz şifreli kalır ve hiçbir zaman bizimle paylaşılmaz.",
+    forget_learned_senders: "Öğrenilen göndericileri unut ({{count}})",
+    forget_learned_senders_one: "Öğrenilen göndericileri unut ({{count}})",
+    forget_learned_senders_title: "Öğrenilen göndericiler unutulsun mu?",
+    forget_learned_senders_description: "Bu göndericilerden gelen e-postalar yeniden otomatik olarak sıralanır. Kendiniz taşıdığınız e-postalar bıraktığınız yerde kalır.",
+    forget_learned_senders_confirm: "Unut",
+    custom_categories_title: "Özel kategoriler",
     custom_categories_tutorial:
       "Kendi kategorinizi oluşturun. E-postaları gönderen alan adına veya konu anahtar kelimesine göre eşleştirin.",
     custom_category_locked_badge: "Kilitli",
-    add_category: "Kategori Ekle",
+    add_category: "Kategori ekle",
     no_custom_categories: "Henüz özel kategori yok.",
     category_name_required: "Bu kategori için bir ad girin.",
     category_rule_required:
@@ -2585,13 +2743,13 @@ export const tr = {
     category_collapse: "Daralt",
     delete_category_title: "Kategori silinsin mi?",
     delete_category_description:
-      "“{{name}}” kategorisini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "Bu işlem “{{name}}” kategorisini kalıcı olarak siler ve geri alınamaz.",
     custom_categories_locked:
-      "Özel kategoriler mevcut planınızda kullanılamıyor.",
+      "E-postaları kendi oluşturduğunuz kategorilere ayırın.",
     custom_categories_limit_reached:
       "Planınızın özel kategori sınırına ulaştınız. Daha fazlası için yükseltin.",
-    edit_custom_category: "Kategoriyi Düzenle",
-    new_custom_category: "Yeni Kategori",
+    edit_custom_category: "Kategoriyi düzenle",
+    new_custom_category: "Yeni kategori",
     category_name: "Ad",
     category_name_placeholder: "örn. Bültenler",
     category_icon: "Simge",
@@ -2615,30 +2773,30 @@ export const tr = {
     category_match_keywords_help:
       "Virgülle ayrılmış kelimeler. Herhangi biri konu satırında görünürse, e-posta bu kategoriye girer.",
     category_tutorial_text:
-      "İpucu: gönderenin alan adı VEYA konu, anahtar kelimelerinizden birini içeriyorsa özel kategori eşleşir. Özel kategoriler yerleşik olanlardan önce kontrol edilir, bu yüzden her zaman önceliklidir.",
-    html_content_section_title: "HTML İçeriği",
-    html_rendering_mode_label: "HTML Görüntülemeyi Engelle",
+      "İpucu: gönderenin alan adı veya konu, anahtar kelimelerinizden birini içerdiğinde özel kategori eşleşir. Özel kategoriler yerleşik olanlardan önce kontrol edilir, bu yüzden her zaman önceliklidir.",
+    html_content_section_title: "HTML içeriği",
+    html_rendering_mode_label: "HTML görüntülemeyi engelle",
     html_rendering_mode_description:
       "Takibi, düzen sahteciliğini ve görsel kimlik avını önlemek için gelen e-postaları düz metin olarak gösterin",
-    prefer_plain_text_label: "Düz Metni Tercih Et",
+    prefer_plain_text_label: "Düz metni tercih et",
     prefer_plain_text_description:
       "Gönderen bir düz metin sürümü eklediğinde HTML sürümü yerine o açılır. Bu sürümü olmayan e-postalar normal şekilde görüntülenir.",
     plain_text_compose_label: "Düz metinle yaz",
     plain_text_compose_description:
       "Yeni iletiler, yanıtlar ve iletmeler düz metin olarak başlar. Her iletiyi araç çubuğundan yine de değiştirebilirsiniz.",
-    family_plan_title: "Aile Planı",
+    family_plan_title: "Aile planı",
     family_plan_subtitle:
       "Aile grubu üyelerinizi ve depolama alanınızı yönetin",
     family_members: "Üyeler",
-    family_storage_pool: "Depolama Havuzu",
+    family_storage_pool: "Depolama havuzu",
     family_storage_allocated: "{{total}} alanın {{used}} kadarı ayrıldı",
-    family_invite_member: "Üye Davet Et",
-    family_invite_link: "Davet Bağlantısını Kopyala",
-    family_invite_by_email: "E-postayla Davet Et",
+    family_invite_member: "Üye davet et",
+    family_invite_link: "Davet bağlantısını kopyala",
+    family_invite_by_email: "E-postayla davet et",
     family_invite_email_placeholder: "uye@ornek.com",
     family_invite_storage: "Bu üye için depolama alanı",
-    family_invite_send: "Davet Gönder",
-    family_invite_copy_link: "Bağlantıyı Kopyala",
+    family_invite_send: "Davet gönder",
+    family_invite_copy_link: "Bağlantıyı kopyala",
     family_invite_sent: "Davet gönderildi",
     family_invite_link_copied: "Davet bağlantısı kopyalandı",
     family_invite_expires: "Son geçerlilik: {{date}}",
@@ -2653,27 +2811,27 @@ export const tr = {
     family_member_member: "Üye",
     family_member_grace: "Ek süre",
     family_member_storage: "{{limit}} alanın {{used}} kadarı kullanıldı",
-    family_remove_member: "Üyeyi Kaldır",
+    family_remove_member: "Üyeyi kaldır",
     family_remove_confirm_title: "{{name}} kaldırılsın mı?",
     family_remove_confirm_body:
       "{{name}}, planı Ücretsiz'e dönmeden önce 30 günlük erişime sahip olacak. Postaları ve verileri kendilerinde kalır.",
-    family_remove_confirm_action: "Üyeyi Kaldır",
-    family_transfer_admin: "Yöneticiyi Devret",
+    family_remove_confirm_action: "Üyeyi kaldır",
+    family_transfer_admin: "Yöneticiliği devret",
     family_transfer_confirm_title:
       "Yöneticilik {{name}} kişisine devredilsin mi?",
     family_transfer_confirm_body:
-      "{{name}} grup sahibi olacak ve faturalandırmayı yönetecek. Siz normal bir üye olacaksınız.",
-    family_transfer_confirm_action: "Yöneticiyi Devret",
-    family_leave: "Aile Planından Ayrıl",
+      "{{name}} grup sahibi olur ve faturalandırmayı yönetir. Siz normal bir üye olursunuz.",
+    family_transfer_confirm_action: "Yöneticiliği devret",
+    family_leave: "Aile planından ayrıl",
     family_leave_confirm_title: "Aile planından ayrılınsın mı?",
     family_leave_confirm_body:
       "Planınız Ücretsiz'e dönmeden önce 30 günlük erişime sahip olacaksınız. Postalarınız ve verileriniz sizde kalır.",
     family_leave_confirm_action: "Ayrıl",
-    family_join_title: "Aster Mail'de Aile Planına Katıl",
+    family_join_title: "Aster Mail'de bir aile planına katıl",
     family_join_body:
       "Gizli, şifreli bir e-posta aile planına katılmaya davet edildiniz.",
-    family_join_create_account: "Hesap Oluştur ve Katıl",
-    family_join_login: "Giriş Yap ve Katıl",
+    family_join_create_account: "Hesap oluştur ve katıl",
+    family_join_login: "Oturum aç ve katıl",
     family_join_invalid:
       "Bu davet bağlantısının süresi dolmuş veya artık geçerli değil.",
     invite_title_named: "{{ name }} sizi Aster Mail'e davet etti",
@@ -2703,10 +2861,10 @@ export const tr = {
     family_join_benefit_no_tracking: "Reklam yok, takip yok",
     family_join_2fa_title: "Güvenlik gereksinimi",
     family_join_2fa_body:
-      "Bu aile iki faktörlü kimlik doğrulama gerektirir. Katıldıktan sonra 2FA'yı etkinleştirmeniz gerekecek.",
+      "Bu aile iki faktörlü kimlik doğrulama gerektirir. Katıldıktan sonra 2FA'yı etkinleştirmeniz gerekir.",
     family_join_accept: "Kabul et ve katıl",
     family_join_joining: "Katılıyor...",
-    family_join_success_title: "Aramıza katıldınız!",
+    family_join_success_title: "Aile planına hoş geldiniz",
     family_join_success_body:
       "{{ size }} depolama alanına sahip aile planına katıldınız.",
     family_join_redirecting: "Gelen kutunuza yönlendiriliyor...",
@@ -2715,13 +2873,13 @@ export const tr = {
     family_join_failed:
       "Sizi bu aileye ekleyemedik. Davetin süresi dolmuş veya zaten kullanılmış olabilir.",
     family_join_sign_in_cta: "Aster'e giriş yap",
-    family_join_terms_prefix: "Katılarak şunları kabul edersiniz",
+    family_join_terms_prefix: "Katılarak şunları kabul etmiş olursunuz:",
     family_join_terms_link: "Hizmet Şartları",
     family_join_terms_and: "ve",
     family_join_privacy_link: "Gizlilik Politikası",
     family_plan_grace:
       "Bu plan ek süre içinde ve {{date}} tarihinde sona erecek.",
-    family_storage_edit: "Depolamayı Düzenle",
+    family_storage_edit: "Depolamayı düzenle",
     family_storage_save: "Kaydet",
     family_seats_used: "{{max}} koltuğun {{used}} kadarı kullanıldı",
     plan_type_individual: "Bireysel",
@@ -2763,18 +2921,18 @@ export const tr = {
     family_groups_deleted: "Grup silindi",
     family_groups_member_added: "Üye eklendi",
     family_groups_member_removed: "Üye kaldırıldı",
-    family_groups_load_failed: "Gruplar yüklenemedi",
-    family_groups_create_failed: "Grup oluşturulamadı",
-    family_groups_delete_failed: "Grup silinemedi",
+    family_groups_load_failed: "Gruplar yüklenemedi. Tekrar deneyin.",
+    family_groups_create_failed: "Grup oluşturulamadı. Tekrar deneyin.",
+    family_groups_delete_failed: "Grup silinemedi. Tekrar deneyin.",
     family_activity_events: "{{count}} etkinlik",
     family_activity_events_plural: "{{count}} etkinlik",
     family_activity_all_events: "Tüm etkinlikler",
     family_activity_empty: "Henüz etkinlik yok.",
     family_activity_load_more: "Daha fazla yükle",
-    family_activity_load_failed: "Etkinlik yüklenemedi",
+    family_activity_load_failed: "Etkinlik yüklenemedi. Tekrar deneyin.",
     family_filters_subtitle:
       "Filtreler tüm aile üyelerinin gelen kutularına uygulanır.",
-    family_filters_new: "Yeni Filtre",
+    family_filters_new: "Yeni filtre",
     family_filters_name_placeholder: "Filtre adı",
     family_filters_value_placeholder:
       "Değer (alan adı, e-posta, anahtar kelime)",
@@ -2786,20 +2944,20 @@ export const tr = {
     family_filters_action_block: "Engelle",
     family_filters_action_archive: "Arşivle",
     family_filters_action_mark_read: "Okundu olarak işaretle",
-    family_filters_create: "Filtre Oluştur",
+    family_filters_create: "Filtre oluştur",
     family_filters_empty: "Henüz kurumsal filtre yok.",
     family_filters_created: "Filtre oluşturuldu",
     family_filters_deleted: "Filtre silindi",
-    family_filters_load_failed: "Filtreler yüklenemedi",
-    family_filters_create_failed: "Filtre oluşturulamadı",
+    family_filters_load_failed: "Filtreler yüklenemedi. Tekrar deneyin.",
+    family_filters_create_failed: "Filtre oluşturulamadı. Tekrar deneyin.",
     family_domains_subtitle:
       "Aile üyelerinin üzerlerinde rumuz oluşturabilmesi için özel alan adlarını paylaşın.",
     family_domains_empty:
-      "Özel alan adı bulunamadı. Üyeler, Rumuzlar ve Alan Adları ayarlarından alan adı ekleyebilir.",
+      "Özel alan adı bulunamadı. Üyeler, Takma adlar ve alan adları ayarlarından alan adı ekleyebilir.",
     family_domains_share: "Paylaş",
     family_domains_shared: "Alan adı paylaşıldı",
-    family_domains_share_failed: "Alan adı paylaşılamadı",
-    family_domains_load_failed: "Alan adları yüklenemedi",
+    family_domains_share_failed: "Alan adı paylaşılamadı. Tekrar deneyin.",
+    family_domains_load_failed: "Alan adları yüklenemedi. Tekrar deneyin.",
     family_domains_select_member: "Üye seçin...",
     family_security_require_2fa: "İki faktörlü kimlik doğrulamayı zorunlu kıl",
     family_security_require_2fa_hint:
@@ -2819,11 +2977,11 @@ export const tr = {
     family_security_session_timeout: "Otomatik oturum kapatma süresi",
     family_security_session_timeout_hint:
       "Üyeleri N saat hareketsizlikten sonra oturumdan çıkarın.",
-    family_security_save: "Güvenlik Politikasını Kaydet",
+    family_security_save: "Güvenlik politikasını kaydet",
     family_security_saved: "Güvenlik politikası kaydedildi",
-    family_security_save_failed: "Güvenlik politikası kaydedilemedi",
-    family_security_load_failed: "Güvenlik ayarları yüklenemedi",
-    family_security_compliance: "Üye Uyumluluğu",
+    family_security_save_failed: "Güvenlik politikası kaydedilemedi. Tekrar deneyin.",
+    family_security_load_failed: "Güvenlik ayarları yüklenemedi. Tekrar deneyin.",
+    family_security_compliance: "Üye uyumluluğu",
     family_security_warning_2fa:
       "{{count}} üye iki adımlı doğrulamayı etkinleştirmedi",
     family_security_warning_2fa_plural: "{{count}} üye 2FA'yı etkinleştirmedi",
@@ -2841,10 +2999,10 @@ export const tr = {
     family_retention_enforce: "Tüm üyelere uygula",
     family_retention_enforce_hint:
       "Bu politikaları bu ailedeki her hesaba uygulayın",
-    family_retention_save: "Saklama Politikasını Kaydet",
+    family_retention_save: "Saklama politikasını kaydet",
     family_retention_saved: "Saklama politikası kaydedildi",
-    family_retention_save_failed: "Saklama politikası kaydedilemedi",
-    family_retention_load_failed: "Saklama ayarları yüklenemedi",
+    family_retention_save_failed: "Saklama politikası kaydedilemedi. Tekrar deneyin.",
+    family_retention_load_failed: "Saklama ayarları yüklenemedi. Tekrar deneyin.",
     family_per_member: "Üye başına",
     family_seat_upgrade_msg:
       "{{count}} koltuğun tamamı kullanıldı. En fazla 6 üye için Aile planına yükseltin.",
@@ -2855,8 +3013,8 @@ export const tr = {
     family_storage_updated: "Depolama güncellendi",
     family_plan_billing_notice:
       "{{plan_name}} planındasınız. Üyeleri, depolamayı ve ayarları Aile sekmesinden yönetin.",
-    go_to_family_settings: "Aile Ayarlarına Git",
-    category_advanced_aliases: "Gelişmiş Rumuzlar",
+    go_to_family_settings: "Aile ayarlarına git",
+    category_advanced_aliases: "Gelişmiş takma adlar",
     feature_extra_alias_domains: "Ek takma ad alan adları",
     feature_alias_sender_pinning: "Gönderen sabitleme",
     feature_per_alias_rules: "Rumuz başına kurallar (engelleme ve filtreleme)",
@@ -2879,9 +3037,9 @@ export const tr = {
     create_alias_note_placeholder: "Bunu yalnızca siz görebilirsiniz",
     alias_availability_on_save:
       "Kullanılabilirlik, kaydettiğinizde kontrol edilir.",
-    alias_decrypt_failed_title: "Bu rumuzun şifresi çözülemedi",
+    alias_decrypt_failed_title: "Bu takma adın şifresi çözülemedi",
     alias_decrypt_failed_hint:
-      "Ayrıntıları bu cihazda kullanılamıyor. Tekrar giriş yapmak veya anahtarlarınızı geri yüklemek genellikle bu sorunu çözer.",
+      "Ayrıntıları bu cihazda kullanılamıyor. Bunu düzeltmek için yeniden giriş yapın veya anahtarlarınızı geri yükleyin.",
     alias_orphaned_title: "Bu rumuz posta almaya devam ediyor",
     alias_orphaned_hint:
       "Etiketi önceki parolanızla şifrelendiği için bu cihaz etiketi okuyamıyor. Adresi hatırlıyorsanız etiketi geri getirebilirsiniz. Bu adrese gönderilen postalar gelmeye devam eder ve tam adresi gelen her iletinin başlığında görebilirsiniz.",
@@ -2892,11 +3050,11 @@ export const tr = {
     alias_restore_confirm: "Geri getir",
     alias_restore_mismatch:
       "Bu adres takma adla eşleşmiyor. Gelen bir iletinin başlığını kontrol edin.",
-    alias_restore_failed: "Tekrar deneyin.",
+    alias_restore_failed: "Takma ad geri yüklenemedi. Tekrar deneyin.",
     recently_deleted_load_failed:
       "Yakın zamanda silinen takma adlarınız yüklenemedi. Tekrar deneyin.",
     ghost_aliases_info:
-      "Hayalet rumuzlar geçicidir ve otomatik olarak süresi dolar. Bunları tek seferlik kayıtlar veya kalıcı bir adres istemediğiniz her yer için kullanın. Kendiliğinden kaybolurlar - temizliğe gerek yoktur.",
+      "Hayalet takma adlar geçicidir ve süreleri otomatik olarak dolar, bu nedenle onları temizlemeniz gerekmez. Bunları tek seferlik kayıtlar için veya kalıcı bir adres istemediğiniz her yerde kullanın.",
     recently_deleted_aliases_title: "Son silinenler",
     recently_deleted_aliases_description:
       "Sildiğiniz bir rumuzu geri yükleyin. Silinen rumuzlar sınırlı bir süre saklanır.",
@@ -2904,31 +3062,31 @@ export const tr = {
     alias_deleted_at: "Silindi: {{ date }}",
     restore_alias_action: "Geri yükle",
     alias_restored: "Rumuz geri yüklendi",
-    failed_restore_alias: "Tekrar deneyin.",
+    failed_restore_alias: "Bu takma ad geri yüklenemedi. Tekrar deneyin.",
     recently_deleted_empty_trash: "Çöp kutusunu boşalt",
     delete_alias_permanently_action: "Kalıcı olarak sil",
     purge_alias_confirm_title: "Rumuz kalıcı olarak silinsin mi?",
     purge_alias_confirm_message:
       "{{ address }} kalıcı olarak silinsin mi? Bu işlem geri alınamaz. Adres hesabınıza ayrılmış olarak kalır, böylece başka hiç kimse onu asla talep edemez.",
     alias_purged: "Rumuz kalıcı olarak silindi",
-    failed_purge_alias: "Bu rumuz silinemedi. Lütfen tekrar deneyin.",
+    failed_purge_alias: "Bu takma ad silinemedi. Tekrar deneyin.",
     empty_trash_confirm_title: "Son silinenler boşaltılsın mı?",
     empty_trash_confirm_message:
       "Son silinenlerdeki {{ count }} rumuzun tamamı kalıcı olarak silinsin mi? Bu işlem geri alınamaz. Adresler hesabınıza ayrılmış olarak kalır, böylece başka hiç kimse onları talep edemez.",
     empty_trash_confirm_message_one:
       "Son silinenlerdeki {{ count }} rumuz kalıcı olarak silinsin mi? Bu işlem geri alınamaz. Adres hesabınıza ayrılmış olarak kalır, böylece başka hiç kimse onu talep edemez.",
     trash_emptied: "Son silinenler boşaltıldı",
-    failed_empty_trash: "Son silinenler boşaltılamadı. Lütfen tekrar deneyin.",
+    failed_empty_trash: "Son silinenler boşaltılamadı. Tekrar deneyin.",
     recently_deleted_directories_title: "Son silinenler",
     recently_deleted_directories_description:
       "Sildiğiniz bir dizini geri yükleyin. Silinen dizinler geri yüklenene kadar yeni posta almaz.",
     directory_restored: "Dizin geri yüklendi",
-    failed_restore_directory: "Bu dizin geri yüklenmedi. Tekrar deneyin.",
+    failed_restore_directory: "Bu dizin geri yüklenemedi. Tekrar deneyin.",
     purge_directory_confirm_title: "Dizin kalıcı olarak silinsin mi?",
     purge_directory_confirm_message:
       "{{ key }}@{{ domain }} kalıcı olarak silinsin mi? Bu işlem geri alınamaz. Dizin hesabınıza ayrılmış kalır, böylece başka hiç kimse onu alamaz.",
     directory_purged: "Dizin kalıcı olarak silindi",
-    failed_purge_directory: "Bu dizin silinmedi. Lütfen tekrar deneyin.",
+    failed_purge_directory: "Bu dizin silinemedi. Tekrar deneyin.",
     empty_directory_trash_confirm_message:
       "Son silinenlerdeki {{ count }} dizinin tümü kalıcı olarak silinsin mi? Bu işlem geri alınamaz. Dizinler hesabınıza ayrılmış kalır, böylece başka hiç kimse onları alamaz.",
     empty_directory_trash_confirm_message_one:
@@ -2972,14 +3130,14 @@ export const tr = {
     alias_field_websites_label: "Web siteleri",
     alias_sender_pinning_title: "Gönderen sabitleme",
     alias_sender_pinning_info:
-      "Bu rumuza kimin posta gönderebileceğine karar verin. Kapalı, herkesin geçebileceği anlamına gelir. İlk gönderene kilitle seçeneği, size ilk e-posta gönderen kişiye kilitler - tek seferlik kayıtlar için kullanışlıdır. İzin listesi, yalnızca eklediğiniz kişilerin size ulaşabileceği anlamına gelir.",
+      "Bu takma ada kimin posta gönderebileceğini seçin. Kapalı seçeneğinde herkes size ulaşabilir. İlk gönderene kilitle, yalnızca bu takma ada ilk e-postayı gönderen kişiden posta kabul eder; bu, tek seferlik kayıtlar için uygundur. İzin listesi yalnızca eklediğiniz kişilerden posta kabul eder.",
     alias_sender_pinning_description:
       "Bu rumuza hangi gönderenlerin ulaşabileceğini kontrol edin.",
     alias_sender_pin_mode_off: "Kapalı",
     alias_sender_pin_mode_off_hint: "Herkesten posta kabul et.",
     alias_sender_pin_mode_lock_first: "İlk gönderene kilitle",
     alias_sender_pin_mode_lock_first_hint:
-      "Bu rumuza posta gönderen yalnızca ilk gönderen, sonrasında kabul edilir.",
+      "İlk gönderen bu takma ada e-posta gönderdikten sonra yalnızca o gönderen kabul edilir.",
     alias_sender_pin_mode_allowlist: "İzin listesi",
     alias_sender_pin_mode_allowlist_hint:
       "Yalnızca aşağıya eklediğiniz gönderenler kabul edilir.",
@@ -3009,19 +3167,19 @@ export const tr = {
     alias_sender_unknown: "Sabitlenmiş gönderen",
     alias_sender_added: "Gönderen eklendi",
     alias_sender_removed: "Gönderen kaldırıldı",
-    alias_sender_add_failed: "Bu gönderen eklenmedi. Tekrar deneyin.",
+    alias_sender_add_failed: "Bu gönderen eklenemedi. Tekrar deneyin.",
     alias_sender_invalid: "Geçerli bir e-posta adresi girin.",
     alias_pin_mode_updated: "Gönderen sabitleme güncellendi",
-    alias_toggle_failed: "Rumuz güncellenemedi. Lütfen tekrar deneyin.",
+    alias_toggle_failed: "Takma ad güncellenemedi. Tekrar deneyin.",
     alias_enabled_toast: "Rumuz etkinleştirildi",
     alias_disabled_toast: "Rumuz devre dışı bırakıldı",
-    alias_delete_failed: "Rumuz silinemedi. Lütfen tekrar deneyin.",
-    domain_address_delete_failed: "Adres silinemedi. Lütfen tekrar deneyin.",
-    domain_delete_failed: "Alan adı silinemedi. Lütfen tekrar deneyin.",
-    aliases_load_failed: "Rumuzlarınız yüklenemedi. Lütfen tekrar deneyin.",
+    alias_delete_failed: "Takma ad silinemedi. Tekrar deneyin.",
+    domain_address_delete_failed: "Adres silinemedi. Tekrar deneyin.",
+    domain_delete_failed: "Alan adı silinemedi. Tekrar deneyin.",
+    aliases_load_failed: "Takma adlarınız yüklenemedi. Tekrar deneyin.",
     alias_rules_title: "Kurallar",
     alias_rules_info:
-      "Postaları gelen kutunuza ulaşmadan önce otomatik olarak işleyin. Bir göndereni kime göre engelleyin, postaları çöpe taşıyın veya bir etiketle işaretleyin - tümü, kimin gönderdiğine veya konu satırının ne dediğine göre.",
+      "Kurallar, postaları gelen kutunuza ulaşmadan önce işler. Bir kural, gönderene veya konuya göre bir iletiyi engelleyebilir, çöp kutusuna taşıyabilir ya da bir etiket uygulayabilir.",
     alias_rules_description:
       "Koşullarınızla eşleşen gelen postalarda eylemler çalıştırın.",
     alias_rules_empty: "Henüz kural yok.",
@@ -3030,7 +3188,7 @@ export const tr = {
     alias_rule_added: "Kural eklendi",
     alias_rule_removed: "Kural kaldırıldı",
     alias_rule_updated: "Kural güncellendi",
-    alias_rule_save_failed: "Bu kural kaydedilmedi. Tekrar deneyin.",
+    alias_rule_save_failed: "Bu kural kaydedilemedi. Tekrar deneyin.",
     alias_rule_when: "Eğer",
     alias_rule_then: "İse",
     alias_rule_add_condition: "Koşul ekle",
@@ -3057,7 +3215,7 @@ export const tr = {
     alias_rule_needs_action: "En az bir eylem seçin.",
     alias_contacts_title: "Ters kişiler",
     alias_contacts_info:
-      "Birine bu rumuzdan e-posta göndermek istiyorsanız buraya ekleyin. Sizi gönderen olarak rumuzunuzla görürler, böylece gerçek adresiniz gizli kalır. Geri kalanlara dokunmadan tek tek kişileri engelleyebilirsiniz.",
+      "Birine bu takma addan e-posta göndermek için onu buraya ekleyin. Sizi gönderen olarak takma adınızla görürler, böylece gerçek adresiniz gizli kalır. Diğerlerini etkilemeden tek tek kişileri engelleyebilirsiniz.",
     alias_contacts_description:
       "Gönderenleri kişi başına bir ters rumuzun arkasında izleyin ve onları tek tek engelleyin.",
     alias_contacts_empty: "Henüz kişi yok.",
@@ -3066,44 +3224,42 @@ export const tr = {
     alias_contact_unknown: "Kişi",
     alias_contact_added: "Kişi eklendi",
     alias_contact_removed: "Kişi kaldırıldı",
-    alias_contact_add_failed: "Bu kişi eklenmedi. Tekrar deneyin.",
+    alias_contact_add_failed: "Bu kişi eklenemedi. Tekrar deneyin.",
     alias_contact_block: "Engelle",
     alias_contact_unblock: "Engeli kaldır",
     alias_contact_blocked: "Engellendi",
     alias_delivery_log_title: "Engellenen posta günlüğü",
     alias_delivery_log_info:
-      "Gelen kutunuza ulaşmadan önce engellenen e-postalar. Günlük 30 gün saklanır.",
+      "Gelen kutunuza ulaşmadan önce engellenen e-postalar. Kayıtlar 30 gün saklanır.",
     alias_delivery_log_empty: "Son 30 günde engellenen e-posta yok.",
     alias_delivery_log_reason_sender_pin: "Gönderen filtresiyle engellendi",
     alias_delivery_log_reason_alias_rule: "Kural tarafından düşürüldü",
     alias_delivery_log_reason_alias_disabled: "Rumuz devre dışıydı",
     alias_delivery_log_reason_unknown: "Engellendi",
+    alias_delivery_log_from: "{{sender}} adresinden",
     alias_delivery_title: "Teslimat",
     alias_delivery_folder: "Teslim edilecek yer",
     alias_delivery_folder_desc:
       "Bu takma ada gönderilen postalar seçtiğiniz klasöre gider. Varsayılan klasör Gelen Kutusu'dur.",
     alias_delivery_folder_info:
-      "Posta, kural gerekmeden seçtiğin klasöre doğrudan düşer. Eşleşen bir kural yine de önceliklidir.",
-    alias_delivery_folder_error: "Tekrar deneyin.",
+      "Bu takma ada gönderilen postalar, kural gerekmeden seçtiğiniz klasöre gider. Bir posta kuralı iletiyle eşleşirse kuralın klasörü önceliklidir.",
+    alias_delivery_folder_error: "Bu ayar kaydedilemedi. Tekrar deneyin.",
     alias_delivery_folder_missing: "Silinmiş klasör",
     alias_delivery_label: "Etiket",
     alias_delivery_label_desc:
       "Bu takma ada gelen her iletiye bir etiket uygula.",
     alias_delivery_label_info:
-      "Bu takma ada gelen postalar kural gerekmeden otomatik etiketlenir. Etiket, iletinin düştüğü klasörden bağımsız uygulanır.",
+      "Bu takma ada gelen postalar kural gerekmeden otomatik olarak etiketlenir. Etiket, ileti hangi klasöre düşerse düşsün uygulanır.",
     alias_delivery_label_none: "Etiket yok",
     alias_delivery_label_missing: "Silinmiş etiket",
-    alias_apply_existing: "Mevcut postaya uygula",
+    alias_apply_existing: "Mevcut postada çalıştır",
     alias_apply_existing_desc:
       "Bu takma adın daha önce aldığı postaları seçtiğiniz klasöre ve etikete taşıyın.",
-    alias_apply_existing_info:
-      "Bu işlem, yukarıdaki teslim klasörünü ve etiketi hesabınızda zaten bulunan postalara uygular. Arka planda çalışır ve posta kurallarınız yeniden çalıştırılmaz.",
-    alias_apply_existing_action: "Şimdi uygula",
     alias_apply_existing_cancel: "Durdur",
     alias_apply_existing_started:
       "Teslim ayarlarınız mevcut postalara uygulanıyor. İşlem arka planda çalışır.",
-    alias_apply_existing_failed: "Bu ayarlar uygulanmaya başlanamadı.",
-    alias_apply_existing_cancel_failed: "Bu işlem durdurulamadı.",
+    alias_apply_existing_failed: "Bu ayarlar uygulanmaya başlanamadı. Tekrar deneyin.",
+    alias_apply_existing_cancel_failed: "Bu işlem durdurulamadı. Tekrar deneyin.",
     alias_apply_existing_queued: "Sırada...",
     alias_apply_existing_progress:
       "Uygulanıyor: {{scanned}} tarandı, {{applied}} güncellendi",
@@ -3113,10 +3269,16 @@ export const tr = {
       "Tamamlandı: {{scanned}} tarandı, {{applied}} güncellendi",
     alias_apply_existing_canceled: "Durduruldu: {{applied}} güncellendi",
     alias_apply_existing_error:
-      "Mevcut postaya uygulama başarısız oldu. Yeniden deneyin.",
+      "Bu ayarlar mevcut postalara uygulanamadı. Tekrar deneyin.",
     alias_apply_existing_unavailable:
       "Hesabınızda zaten bulunan postalar Spam klasörüne taşınamaz.",
-    alias_delivery_label_error: "Tekrar deneyin.",
+    alias_apply_existing_confirm_folder_label:
+      "Bu takma adın daha önce aldığı postalar {{folder}} klasörüne taşınır ve {{label}} etiketini alır. Çöp kutusu ve spam klasöründeki postalar olduğu yerde kalır.",
+    alias_apply_existing_confirm_folder:
+      "Bu takma adın daha önce aldığı postalar {{folder}} klasörüne taşınır. Çöp kutusu ve spam klasöründeki postalar olduğu yerde kalır.",
+    alias_apply_existing_confirm_label:
+      "Bu takma adın daha önce aldığı postalar {{label}} etiketini alır. Çöp kutusu ve spam klasöründeki postalar olduğu yerde kalır.",
+    alias_delivery_label_error: "Bu ayar kaydedilemedi. Tekrar deneyin.",
     alias_delivery_rule_note:
       '"{{ rule }}" kuralı bu takma adın postasını zaten {{ target }} klasörüne taşıyor.',
     alias_delivery_rule_conflict:
@@ -3135,7 +3297,7 @@ export const tr = {
     alias_relay_mode_relay_hint:
       "Postayı kontrol ettiğiniz harici bir adrese yönlendirin.",
     alias_relay_not_private_warning:
-      "Harici bir adrese aktarma uçtan uca gizli DEĞİLDİR. Hedef sağlayıcı yönlendirilen postayı okuyabilir.",
+      "Harici bir adrese aktarma uçtan uca gizli değildir. Hedef sağlayıcı yönlendirilen postayı okuyabilir.",
     alias_relay_destinations_title: "Şuraya yönlendir",
     alias_relay_destination_empty: "Henüz hedef yok.",
     alias_relay_destination_unknown: "Hedef",
@@ -3143,7 +3305,7 @@ export const tr = {
     alias_relay_destination_add: "Hedef ekle",
     alias_relay_destination_added: "Hedef eklendi",
     alias_relay_destination_removed: "Hedef kaldırıldı",
-    alias_relay_destination_add_failed: "Bu hedef eklenmedi. Tekrar deneyin.",
+    alias_relay_destination_add_failed: "Bu hedef eklenemedi. Tekrar deneyin.",
     alias_relay_pgp_key: "PGP genel anahtarı (isteğe bağlı)",
     alias_relay_pgp_key_placeholder: "-----BEGIN PGP PUBLIC KEY BLOCK-----",
     alias_relay_strip_trackers: "Takipçileri kaldır",
@@ -3151,7 +3313,7 @@ export const tr = {
     alias_relay_mode_updated: "Teslimat modu güncellendi",
     alias_directories_title: "Dizinler",
     alias_directories_info:
-      "Bir anahtar kelime seçin; herhangibirsey.anahtarkelime@astermail.org adresine gelen postalar anında yeni bir rumuz oluşturur - uygulamaya gerek yok. Her seferinde yeni bir adres düşünmeden bir şeylere kaydolmak için harika.",
+      "Bir anahtar kelime seçin; herhangibirsey.anahtarkelime@astermail.org adresine gönderilen postalar, uygulamayı açmanıza gerek kalmadan otomatik olarak yeni bir takma ad oluşturur. Her seferinde yeni bir adres uydurmadan hizmetlere kaydolmak için bunu kullanın.",
     alias_directories_description:
       "anything.<key>@astermail.org adresine gelen postalar sizin için otomatik olarak bir rumuz oluşturur.",
     alias_directories_empty: "Henüz dizin yok.",
@@ -3174,14 +3336,14 @@ export const tr = {
       "{{total}} takma addan {{count}} tanesi silinmedi. Bir takma adı oluşturduktan 30 gün sonra silebilirsiniz.",
     alias_bulk_delete_partial_failed_one:
       "{{total}} takma addan {{count}} tanesi silinmedi. Bir takma adı oluşturduktan 30 gün sonra silebilirsiniz.",
-    alias_directory_create_failed: "Bu dizin oluşturulmadı. Tekrar deneyin.",
+    alias_directory_create_failed: "Bu dizin oluşturulamadı. Tekrar deneyin.",
     alias_directory_auto_create: "Rumuzları otomatik oluştur",
     alias_directory_pattern_hint:
       "Yeni bir rumuz oluşturmak için anything.{{ key }}@{{ domain }} adresine gönderin.",
     alias_directory_color: "Renk",
     alias_directory_updated: "Dizin güncellendi",
     alias_feature_locked_directories:
-      "Rumuz dizinlerini kullanmak için planınızı yükseltin.",
+      "Bir dizindeki her adres, ilk e-postasını aldığında bir takma ad olur.",
     alias_feature_locked_rules:
       "Rumuz kurallarını kullanmak için planınızı yükseltin.",
     alias_feature_locked_relay:
@@ -3212,6 +3374,16 @@ export const tr = {
     alias_tab_domains: "Alan Adları",
     alias_tab_directories: "Dizinler",
     alias_tab_ghost: "Hayalet Rumuzlar",
+    alias_tab_sending: "Gönderme",
+    sending_blocks_title: "Gönderme",
+    sending_blocks_description: "Hangi adreslerin posta gönderebileceğini seçin. Bir adres için göndermeyi kapattığınızda, adres posta almaya devam eder.",
+    sending_blocks_search_placeholder: "Adreslerde ara",
+    sending_blocks_empty: "Henüz takma adınız veya alan adı adresiniz yok.",
+    sending_blocks_sending_allowed: "Gönderime izin var",
+    sending_blocks_toggle_label: "{{ email }} adresinden göndermeye izin ver",
+    sending_blocks_update_failed: "Bu adres için gönderme güncellenemedi. Tekrar deneyin.",
+    sending_blocks_primary_label: "Birincil adres",
+    sending_blocks_all_disabled: "Gönderme tüm adresler için kapalı, bu yüzden posta gönderemezsiniz. Posta göndermek için en az bir adres için göndermeyi açın.",
     alias_tab_preferences: "Tercihler",
     alias_search_placeholder: "Rumuzlarda ara...",
     alias_filter_all: "Tümü",
@@ -3279,8 +3451,8 @@ export const tr = {
       "{{count}} ghost takma ad çözülemedi ve dahil edilmedi.",
     alias_export_undecryptable_ghost_one:
       "{{count}} ghost takma ad çözülemedi ve dahil edilmedi.",
-    alias_export_load_failed: "Dizinler veya ghost takma adlar yüklenemedi.",
-    alias_export_failed: "Dışa aktarma başarısız. Hiçbir şey indirilmedi.",
+    alias_export_load_failed: "Dizinler veya hayalet takma adlar yüklenemedi.",
+    alias_export_failed: "Takma adlarınız dışa aktarılamadı. Hiçbir şey indirilmedi.",
     alias_import_csv: "Rumuzları İçe Aktar",
     alias_import_progress: "{{total}} rumuzdan {{current}} içe aktarılıyor...",
     alias_import_done: "{{count}} rumuz içe aktarıldı.",
@@ -3337,7 +3509,7 @@ export const tr = {
     alias_pref_unsubscribe_block_contact: "Göndereni engelle",
     alias_pref_disabled_response: "Engellenen postaya yanıt",
     alias_pref_disabled_response_desc:
-      "Postaları sessizce düşürüldüğünde gönderenin gördüğü şey.",
+      "Engellediğiniz bir gönderen size e-posta gönderdiğinde veya biri devre dışı bir rumuza ya da adrese yazdığında ne olacağı.",
     alias_pref_disabled_ignore: "Sessizce yok say",
     alias_pref_disabled_reject: "Reddet (geri döndür)",
     alias_pref_delete_action: "Bir rumuz silinirken",
@@ -3352,7 +3524,7 @@ export const tr = {
     alias_pref_unsubscribe_action_info:
       "İletilen bir e-postada abonelikten çık düğmesine tıkladığınızda ne olacağı.",
     alias_pref_disabled_response_info:
-      "Gönderen devre dışı bir rumuza veya engellenen bir kişiye yazdığında ne gördüğü.",
+      "Yok saymayı seçerseniz gönderene hiçbir şey bildirilmez. Engellenen bir göndericinin postası, Spam'e taşınmak gibi engelleme ayarınıza göre işlenir ve devre dışı bir rumuza ya da adrese gelen posta silinir. Reddetmeyi seçerseniz posta reddedilir ve gönderen, postanın teslim edilmediğine dair bir bildirim alır.",
     alias_pref_delete_action_info:
       "Çöpe taşımak silinen rumuzları 30 gün boyunca kurtarılabilir tutar. Hemen sil onları kalıcı olarak kaldırır.",
     alias_pref_delete_trash: "Çöpe taşı",
@@ -3369,15 +3541,18 @@ export const tr = {
     alias_transfer_recipient_label: "Alıcı e-postası",
     alias_transfer_recipient_placeholder: "kullanici@astermail.org",
     alias_transfer_confirm: "Devret",
-    alias_transfer_success: "Rumuz başarıyla devredildi.",
+    alias_transfer_success: "Rumuz devredildi.",
     low_network_mode_section_title: "Performans",
     low_network_mode_label: "Düşük Ağ Modu",
     low_network_mode_description:
-      "Profil fotoğraflarını, favicon'ları, harici görselleri ve e-posta ön yüklemesini atlar. Tüm e-postalar düz metin olarak gösterilir. Yavaş veya sınırlı bağlantılarda kullanışlıdır.",
+      "Profil fotoğraflarını, favicon'ları, harici görselleri ve e-posta ön yüklemesini atlar ve tüm e-postaları düz metin olarak gösterir. Yavaş veya sınırlı bağlantılarda kullanışlıdır.",
     low_network_mode_active_banner: "Düşük Ağ Modu etkin",
+    info_saved_images_title: "Kaydedilen görseller nedir?",
+    info_saved_images_description:
+      "Bir iletiyi açtığınızda Aster, görsellerinin şifreli bir kopyasını bu cihazda saklar; böylece iletiyi yeniden açmak gönderene bağlanmaz. Temizlemek bu cihazda yer açar ve hiçbir e-postayı silmez. Görseller, onları içeren bir iletiyi bir sonraki açışınızda yeniden indirilir.",
     info_low_network_mode_title: "Düşük Ağ Modu ne işe yarar?",
     info_low_network_mode_description:
-      "Aster'i yavaş veya sınırlı bağlantılarda kullanılabilir tutmak için gerekli olmayan tüm ağ isteklerini engeller. Profil fotoğraflarını, gönderen logolarını, alan adı favicon'larını, e-postalardaki harici görselleri, e-posta ön yüklemesini, özel yazı tiplerini, ek önizlemelerini ve bildirim seslerini devre dışı bırakır. Tüm e-postalar düz metin olarak görüntülenir. E-posta dizileri 4 mesajla sınırlandırılır. 2G veya Veri Tasarrufu bağlantılarında otomatik olarak etkinleşir. Ayrıca URL'de ?low_bandwidth=1 ile de etkinleştirebilirsiniz.",
+      "Aster'i yavaş veya sınırlı bağlantılarda kullanılabilir tutmak için gerekli olmayan tüm ağ isteklerini engeller. Profil fotoğraflarını, gönderen logolarını, alan adı favicon'larını, e-postalardaki harici görselleri, e-posta ön yüklemesini, özel yazı tiplerini, ek önizlemelerini ve bildirim seslerini kapatır. Tüm e-postalar düz metin olarak gösterilir ve e-posta dizileri 4 mesajla sınırlandırılır. Bu mod, 2G veya Veri Tasarrufu bağlantılarında otomatik olarak açılır. URL'ye ?low_bandwidth=1 ekleyerek de açabilirsiniz.",
     fam_org_tab_overview: "Genel Bakış",
     fam_org_tab_members: "Üyeler",
     fam_org_tab_groups: "Gruplar",
@@ -3385,14 +3560,14 @@ export const tr = {
     fam_org_tab_filters: "Filtreler",
     fam_org_tab_domains: "Alan Adları",
     fam_org_tab_security: "Güvenlik",
-    fam_org_tab_retention: "Veri Saklama",
+    fam_org_tab_retention: "Veri saklama",
     fam_org_groups_name_placeholder: "Grup adı",
     fam_org_groups_prefix_placeholder: "Ön ek",
     fam_org_groups_domain_placeholder: "Alan adı seç",
     fam_org_groups_create: "Oluştur",
     fam_org_groups_info_title: "Kuruluş grupları",
     fam_org_groups_info_desc:
-      "Bir grup, birkaç üyeyi tek bir paylaşılan adres altında bir araya getirir. Grubun adresine gönderilen e-postalar gruptaki her üyeye iletilir - family@ veya parents@ gibi paylaşılan gelen kutuları için kullanışlıdır. E-posta ön eki isteğe bağlıdır.",
+      "Bir grup, birkaç üyeyi tek bir paylaşılan adres altında bir araya getirir. Grubun adresine gönderilen e-postalar gruptaki her üyeye iletilir. Bu, family@ veya parents@ gibi paylaşılan gelen kutuları için uygundur. E-posta ön eki isteğe bağlıdır.",
     fam_org_groups_prefix_hint:
       "Grup e-posta adresi atamak için bir ön ek yazın",
     fam_org_groups_address_preview: "Grup adresi: ",
@@ -3416,8 +3591,8 @@ export const tr = {
     fam_org_groups_add_member: "Üye ekle",
     fam_org_groups_delete_title: "Grup silinsin mi?",
     fam_org_groups_delete_body:
-      "Bu işlem bu grubu kalıcı olarak siler ve tüm üyelerini çıkarır. Bu işlem geri alınamaz.",
-    fam_org_groups_delete_confirm: "Grubu Sil",
+      "Bu işlem grubu kalıcı olarak siler ve tüm üyelerini çıkarır. Bu işlem geri alınamaz.",
+    fam_org_groups_delete_confirm: "Grubu sil",
     fam_org_groups_created: "Grup oluşturuldu",
     fam_org_groups_deleted: "Grup silindi",
     fam_org_groups_member_added: "Üye eklendi",
@@ -3610,12 +3785,12 @@ export const tr = {
       "Üyeleri N saat hareketsizlikten sonra oturumdan çıkar.",
     fam_org_sec_auto_signout_info_title: "Şu süre sonra otomatik oturum kapat",
     fam_org_sec_auto_signout_info_desc:
-      "Üyeleri bu kadar saat hareketsiz kaldıktan sonra otomatik olarak oturumdan çıkarır ve tekrar giriş yapmalarını gerektirir. Hiç zaman aşımına uğramaması için boş bırakın.",
+      "Üyelerin oturumunu bu kadar saat etkinlik olmadığında otomatik olarak kapatır, böylece yeniden oturum açmaları gerekir. Hiç zaman aşımı olmaması için boş bırakın.",
     fam_org_sec_never: "Asla",
     fam_org_sec_hours: "saat",
     fam_org_sec_saving: "Kaydediliyor...",
     fam_org_sec_loading: "Yükleniyor...",
-    fam_org_sec_compliance: "Üye Uyumluluğu",
+    fam_org_sec_compliance: "Üye uyumluluğu",
     fam_org_sec_2fa_badge: "2FA",
     fam_org_sec_no_2fa_badge: "2FA Yok",
     fam_org_sec_imap_badge: "IMAP",
@@ -3625,14 +3800,14 @@ export const tr = {
     fam_org_sec_last_seen: "son görülme {{time}}",
     fam_org_sec_never_signed_in: "Hiç oturum açmadı",
     fam_org_sec_load_failed: "Güvenlik ayarları yüklenemedi",
-    fam_org_sec_save_failed: "Kaydedilemedi",
+    fam_org_sec_save_failed: "Değişiklikler kaydedilemedi",
     fam_org_ret_intro:
       'Eski mesajları otomatik silmek için sınırlar belirleyin. Değişiklikler otomatik olarak kaydedilir. Süresiz saklamak için boş bırakın. "Tüm üyelerde zorunlu kıl" açıkken tüm üyelere uygulanır.',
     fam_org_ret_loading: "Yükleniyor...",
     fam_org_ret_trash: "Çöp",
     fam_org_ret_trash_hint: "Çöpteki postayı otomatik sil",
     fam_org_ret_trash_info:
-      "Çöpteki bu kadar günden eski mesajlar kalıcı olarak silinir.",
+      "Mesajlar, Çöp Kutusu'na taşındıktan bu kadar gün sonra kalıcı olarak silinir.",
     fam_org_ret_spam: "Önemsiz",
     fam_org_ret_spam_hint: "Spam'i otomatik sil (varsayılan 30 gün)",
     fam_org_ret_spam_info:
@@ -3651,7 +3826,7 @@ export const tr = {
     fam_org_ret_enforce_info_title: "Tüm üyelerde zorunlu kıl",
     fam_org_ret_enforce_info_desc:
       "Açık olduğunda, bu saklama sınırları her üye hesabına uygulanır ve üyeler bunları değiştiremez. Kapalı olduğunda, sınırlar yalnızca kendi hesabınıza uygulanır.",
-    fam_org_ret_enforce_on_desc: "Tüm üyelerde zorunlu - geçersiz kılamazlar",
+    fam_org_ret_enforce_on_desc: "Tüm üyelere zorunlu olarak uygulanır. Üyeler bunu geçersiz kılamaz.",
     fam_org_ret_enforce_off_desc:
       "Etkinleştirildiğinde, bu sınırlar tüm üye hesaplarına uygulanır. Üyeler geçersiz kılamaz.",
     fam_org_ret_saving: "Kaydediliyor...",
@@ -3661,7 +3836,7 @@ export const tr = {
     fam_org_ret_confirm_cancel: "İptal",
     fam_org_ret_confirm_action: "Tüm üyelerde zorunlu kıl",
     fam_org_ret_load_failed: "Saklama ayarları yüklenemedi",
-    fam_org_ret_save_failed: "Kaydedilemedi",
+    fam_org_ret_save_failed: "Değişiklikler kaydedilemedi",
     controlled_by_family_admin: "Aile yöneticisi tarafından kontrol ediliyor",
     fam_consent_title: "Üye onayı gerekli",
     fam_consent_body:
@@ -3707,13 +3882,13 @@ export const tr = {
     fam_org_time_today: "bugün",
     fam_org_time_one_day_ago: "1 gün önce",
     fam_org_grace_banner:
-      "Aile planınızın süresi {{date}} tarihinde doluyor - erişimi sürdürmek için yenileyin",
+      "Aile planınızın süresi {{date}} tarihinde doluyor. Erişimi sürdürmek için planı yenileyin.",
     fam_org_grace_banner_expired:
-      "Aile planınızın süresi {{date}} tarihinde doldu - erişimi geri kazanmak için yenileyin",
+      "Aile planınızın süresi {{date}} tarihinde doldu. Erişimi geri kazanmak için planı yenileyin.",
     fam_org_grace_banner_soon:
-      "Aile planınızın süresi yakında doluyor - erişimi sürdürmek için yenileyin",
+      "Aile planınızın süresi yakında doluyor. Erişimi sürdürmek için planı yenileyin.",
     fam_org_cancelled_banner:
-      "Aile planınız iptal edildi - üyeler erişimini kaybedecek",
+      "Aile planınız iptal edildi. Üyeler erişimini kaybedecek.",
     fam_org_manage_billing: "Faturalandırmayı yönet",
     fam_org_heading: "Aile",
     fam_org_status_active: "Etkin",
@@ -3829,7 +4004,7 @@ export const tr = {
     fam_org_wizard_back: "Geri",
     fam_org_wizard_skip: "Şimdilik atla",
     fam_org_wizard_send_invite: "Davet gönder",
-    fam_org_wizard_done_title_sent: "Davet gönderildi - planınızı keşfedin",
+    fam_org_wizard_done_title_sent: "Davet gönderildi. Planınızı keşfedin.",
     fam_org_wizard_done_title: "Aile planınızı keşfedin",
     fam_org_wizard_done_desc_sent:
       "{{email}} adresine davet gönderildi. Kabul etmek için 7 günleri var.",
@@ -3855,7 +4030,7 @@ export const tr = {
     fam_org_wizard_grid_activity_desc:
       "Her yönetim işlemini görün: davetler, çıkarmalar, politika değişiklikleri",
     fam_org_wizard_done: "Bitti",
-    fam_org_plan_upgraded: "Plan başarıyla yükseltildi",
+    fam_org_plan_upgraded: "Plan yükseltildi",
     fam_org_invalid_email: "Geçerli bir e-posta adresi girin",
     fam_org_invalid_storage: "En az 1 GB depolama alanı girin",
     fam_org_invite_revoked_toast: "Davet iptal edildi",
@@ -3899,7 +4074,7 @@ export const tr = {
     color_theme_fuchsia: "Fuşya",
     custom_theme_title: "Özel tema",
     custom_theme_description:
-      "Tek bir renkten kendi renk paletinizi oluşturun, cihazınızda güvenli şekilde oluşturulur",
+      "Cihazınızda saklanan kendi renk paletinizi oluşturun",
     custom_theme_colors_title: "Tema renkleri",
     custom_theme_color_label: "Temel renk",
     language_format_title: "Dil ve biçim",
@@ -3917,29 +4092,29 @@ export const tr = {
     custom_theme_reset_all: "Tümünü otomatiğe sıfırla",
     font_choice_title: "Yazı tipi",
     font_choice_description: "Uygulama genelinde kullanılan yazı tipini seçin",
-    font_option_default: "Aster Varsayılan",
+    font_option_default: "Aster varsayılanı",
     font_option_system: "Sistem arayüzü",
     email_font_choice_title: "E-posta yazı tipi",
     email_font_choice_description: "E-postaları okurken kullanılan yazı tipi",
     email_font_option_match_app: "Uygulamayla aynı",
-    email_address: "E-posta Adresi",
+    email_address: "E-posta adresi",
     email_address_description: "Birincil e-posta adresiniz",
-    display_name: "Görünen Ad",
+    display_name: "Görünen ad",
     display_name_description: "Alıcılara gösterilen ad",
     signature: "İmza",
     signature_description: "E-posta imza ayarları",
     signature_disabled: "Devre dışı",
     signature_enabled: "Etkin",
     signature_custom: "Özel",
-    custom_signature: "Özel İmza",
-    time_zone: "Saat Dilimi",
+    custom_signature: "Özel imza",
+    time_zone: "Saat dilimi",
     time_zone_description:
       "Tüm cihazlarınızda e-posta saatlerini göstermek için kullanılan saat dilimi",
     time_zone_auto: "Otomatik (cihaz saat dilimi)",
     time_zone_search_placeholder: "Şehir veya bölge ara",
     time_zone_no_results: "Eşleşen saat dilimi yok",
     time_zone_show_all: "Tüm saat dilimlerini göster",
-    date_format: "Tarih Formatı",
+    date_format: "Tarih biçimi",
     date_format_description: "Tarihlerin nasıl görüntüleneceği",
     week_starts_on: "Haftanın ilk günü",
     week_starts_on_description:
@@ -3948,21 +4123,21 @@ export const tr = {
     density_description: "Öğeler arasındaki boşluğu ayarlayın",
     density_comfortable: "Rahat",
     density_compact: "Sıkışık",
-    auto_save_drafts: "Taslakları Otomatik Kaydet",
+    auto_save_drafts: "Taslakları otomatik kaydet",
     auto_save_drafts_description: "Oluştururken taslakları otomatik kaydet",
-    desktop_notifications: "Masaüstü Bildirimleri",
+    desktop_notifications: "Masaüstü bildirimleri",
     desktop_notifications_description: "Yeni e-postalar için bildirim al",
-    email_notifications: "E-posta Bildirimleri",
+    email_notifications: "E-posta bildirimleri",
     email_notifications_description: "E-posta özetleri al",
     sound: "Ses",
     sound_description: "Yeni e-postalar için ses çal",
-    two_factor_auth: "İki Faktörlü Kimlik Doğrulama",
+    two_factor_auth: "İki faktörlü kimlik doğrulama",
     two_factor_auth_description: "Ekstra bir güvenlik katmanı ekleyin",
-    encryption_keys: "Şifreleme Anahtarları",
+    encryption_keys: "Şifreleme anahtarları",
     encryption_keys_description:
       "Şifreleme anahtarlarınız bellekte güvenli bir şekilde saklanmaktadır",
-    end_to_end_encryption: "Uçtan Uca Şifreleme",
-    always_on: "Her Zaman Açık",
+    end_to_end_encryption: "Uçtan uca şifreleme",
+    always_on: "Her zaman açık",
     your_encryption_key: "OpenPGP anahtarınız",
     key_fingerprint: "Doğrulama kodu",
     external_key_title: "Kendi OpenPGP anahtarınız",
@@ -4053,7 +4228,6 @@ export const tr = {
     external_key_revocation_confirm_message: "Bu dosya içe aktardığınız anahtarı iptal eder. Kaydettiğinizde Aster Mail anahtarı yayınlamayı bırakır ve kimse bu anahtarla size yeni e-postaları şifreleyemez. Daha önce aldığınız e-postaları okumaya devam edebilirsiniz.",
     external_key_revocation_confirm: "İptali kaydet",
     external_key_loading: "Anahtar ayarlarınız yükleniyor",
-    external_key_search_keywords: "anahtar içe aktar, kendi anahtarım, gpg, openpgp, wkd",
     external_key_expired_short: "Süresi doldu",
     info_fingerprint_title: "Bu kod ne işe yarar?",
     info_fingerprint_description:
@@ -4062,9 +4236,9 @@ export const tr = {
     copy_public_key: "Genel anahtarı kopyala",
     view_public_key: "Genel anahtarı görüntüle",
     failed_download_codes:
-      "Kurtarma kodları indirilemedi. Lütfen tekrar deneyin.",
-    export_keys: "Anahtarları ve Kurtarma Kodlarını Dışa Aktar",
-    recovery_codes: "Kurtarma Kodları",
+      "Kurtarma kodları indirilemedi. Tekrar deneyin.",
+    export_keys: "Anahtarları ve kurtarma kodlarını dışa aktar",
+    recovery_codes: "Kurtarma kodları",
     changes_saved_automatically: "Değişiklikler otomatik olarak kaydedilir",
     reset: "Sıfırla",
     behavior: "Davranış",
@@ -4080,7 +4254,7 @@ export const tr = {
     updates_check_failed:
       "Güncellemeler denetlenemedi. Birazdan yeniden deneyin.",
     updates_install_failed:
-      "Güncelleme yüklenmedi. Yeniden deneyin veya en son sürümü astermail.org/download adresinden indirin.",
+      "Güncelleme yüklenemedi. Tekrar deneyin veya en son sürümü astermail.org/download adresinden indirin.",
     updates_available: "Güncelleme mevcut: {{version}}",
     updates_current_version: "Geçerli sürüm: {{version}}",
     updates_install_and_restart: "Yükle ve yeniden başlat",
@@ -4114,44 +4288,49 @@ export const tr = {
     updates_whats_new: "Yenilikler",
     billing: "Faturalandırma",
     billing_description: "Aboneliğinizi ve ödeme yöntemlerinizi yönetin",
-    undo_send: "Göndermeyi Geri Al",
+    undo_send: "Göndermeyi geri al",
     undo_send_description:
-      "Geri alma özelliği için e-posta gönderim gecikmesini yapılandırın",
+      "Gönderimi geri alabilmeniz için e-posta gönderilmeden önce bir gecikme ayarlayın",
     blocked: "Engellenenler",
     blocked_description: "Engellenen gönderenleri yönetin",
     accessibility: "Erişilebilirlik",
     encryption: "Şifreleme",
-    aliases_and_domains: "Takma Adlar ve Alan Adları",
+    aliases_and_domains: "Takma adlar ve alan adları",
     ghost_aliases: "Hayalet takma adlar",
     snooze: "Ertele",
-    mail_management: "E-posta Yönetimi",
+    mail_management: "E-posta yönetimi",
     change_appearance: "Aster'in görünümünü değiştirin",
-    security_settings: "Güvenlik Ayarları",
-    login_alerts_sessions_title: "Giriş Uyarıları ve Oturumlar",
+    security_settings: "Güvenlik ayarları",
+    login_alerts_sessions_title: "Oturum açma uyarıları ve oturumlar",
     manage_security_description:
       "Hesap güvenliğinizi ve kimlik doğrulama tercihlerinizi yönetin",
-    session_timeout: "Oturum Zaman Aşımı",
+    session_timeout: "Oturum zaman aşımı",
     session_timeout_disabled: "Oturum zaman aşımı devre dışı",
-    timeout_duration: "Zaman Aşımı Süresi",
+    timeout_duration: "Zaman aşımı süresi",
     timeout_logout_description:
-      "Bu süre boyunca etkinlik olmazsa oturumunuz kapatılacak. Tekrar giriş yapmanız gerekecek.",
-    login_alerts: "Giriş Uyarıları",
+      "Bu süre boyunca etkinlik olmazsa oturumunuz kapatılır ve yeniden oturum açmanız gerekir.",
+    login_alerts: "Oturum açma uyarıları",
     login_alerts_description: "Hesabınıza yeni girişlerde bildirim alın",
-    recent_sign_ins: "Son Girişler",
+    recent_sign_ins: "Son oturum açmalar",
     no_sign_in_history: "Henüz giriş geçmişi yok",
-    external_link_warnings: "Harici Bağlantı Uyarıları",
+    external_link_warnings: "Harici bağlantı uyarıları",
+    unsubscribe_confirm: "Abonelikten çıkma onayı",
+    unsubscribe_confirm_enabled:
+      "Bir gönderenin abonelikten çıkma sayfasını açmadan önce onay iste",
+    unsubscribe_confirm_disabled:
+      "Abonelikten çıkma sayfaları onay olmadan açılır",
     external_link_warning_enabled:
       "E-postalardaki harici bağlantıları açmadan önce uyarı göster",
     external_link_warning_disabled: "Bağlantılar onay olmadan doğrudan açılır",
-    ipfs_attachment_storage: "IPFS Ek Depolama",
+    ipfs_attachment_storage: "IPFS ek depolama",
     ipfs_enabled_description: "Ekler, Aster'in özel IPFS deposunda saklanır",
     ipfs_disabled_description: "Ekleri Aster'in özel IPFS deposunda saklayın",
-    forward_secrecy: "İleri Gizlilik",
+    forward_secrecy: "İleri gizlilik",
     forward_secrecy_disable_title: "İleri gizliliği kapatmak istiyor musunuz?",
     forward_secrecy_disable_message:
       "Yeni iletiler döngüsel anahtarları kullanmayı bırakır, bu yüzden daha sonra sızan bir anahtar postanızın daha fazlasını açabilir. Bu özelliği istediğiniz zaman yeniden açabilirsiniz.",
     login_alerts_disable_title:
-      "Oturum açma uyarılarını kapatmak istiyor musunuz?",
+      "Oturum açma uyarıları kapatılsın mı?",
     login_alerts_disable_message:
       "Hesabınızda yeni bir cihaz oturum açtığında artık e-posta almazsınız.",
     turn_off_action: "Kapat",
@@ -4175,12 +4354,12 @@ export const tr = {
     rotate_keys_description:
       "Şifreleme anahtarlarınızı elle döndürün. Eski e-postalar okunabilir kalacaktır.",
     password: "Parola",
-    change_password: "Parolayı Değiştir",
+    change_password: "Parolayı değiştir",
     change_password_description: "Hesap parolanızı değiştirin",
     password_last_updated: "Son güncelleme {{date}}.",
-    current_password: "Mevcut Parola",
-    new_password: "Yeni Parola",
-    confirm_new_password: "Yeni Parolayı Onayla",
+    current_password: "Mevcut parola",
+    new_password: "Yeni parola",
+    confirm_new_password: "Yeni parolayı onayla",
     enter_current_password: "Mevcut parolayı girin",
     enter_new_password: "Yeni parolayı girin",
     confirm_new_password_placeholder: "Yeni parolayı onaylayın",
@@ -4188,18 +4367,18 @@ export const tr = {
     password_min_length: "Parola en az 8 karakter olmalıdır",
     password_max_length: "Parola 128 karakterden az olmalıdır",
     user_not_found: "Kullanıcı bulunamadı",
-    session_expired_sign_in: "Oturum süresi doldu. Lütfen tekrar giriş yapın.",
+    session_expired_sign_in: "Oturumunuzun süresi doldu. Yeniden oturum açın.",
     current_password_incorrect: "Mevcut parola yanlış",
-    failed_change_password: "Parola değiştirilemedi",
+    failed_change_password: "Parolanız değiştirilemedi. Tekrar deneyin.",
     plan_badge_star: "Star",
     plan_badge_nova: "Nova",
     plan_badge_supernova: "Supernova",
     plan_badge_aria: "{{plan}} abonesi",
     plan_badge_thanks: "{{plan}} abonesi olduğunuz için teşekkür ederiz.",
     alias_reencrypt_failed:
-      "Takma adlarınızdan biri güvenli bir şekilde yeniden şifrelenemedi. Parolanız değiştirilmedi. Lütfen destek ekibiyle iletişime geçin veya etkilenen takma adı kaldırıp tekrar deneyin.",
+      "Takma adlarınızdan biri güvenli bir şekilde yeniden şifrelenemedi, bu nedenle parolanız değişmedi. Etkilenen takma adı kaldırıp tekrar deneyin veya destek ekibiyle iletişime geçin.",
     contact_reencrypt_failed:
-      "Kişilerinizden biri güvenli bir şekilde yeniden şifrelenemedi. Parolanız değiştirilmedi. Lütfen destek ekibiyle iletişime geçin veya etkilenen kişiyi kaldırıp tekrar deneyin.",
+      "Kişilerinizden biri güvenli bir şekilde yeniden şifrelenemedi, bu nedenle parolanız değişmedi. Etkilenen kişiyi kaldırıp tekrar deneyin veya destek ekibiyle iletişime geçin.",
     password_change_client_upgrade_required:
       "Aster Mail uygulamasının bu sürümü parolanızı değiştiremiyor. En son sürüme güncelleyin, sonra tekrar deneyin.",
     password_change_reencryption_incomplete:
@@ -4210,24 +4389,24 @@ export const tr = {
       "Bu değişiklik eski iletilerinizin ihtiyaç duyduğu şifreleme anahtarlarını kaldıracağı için Aster Mail parolanızı değiştirmedi. Tekrar denemek için oturumu kapatın, yeniden oturum açın ve parolanızı değiştirin.",
     password_change_vault_changed:
       "Siz şifrenizi değiştirirken şifreleme anahtarlarınız başka bir cihazda değişti, bu yüzden Aster Mail şifrenizi değiştirmedi. Yeniden deneyin.",
+    password_change_code_hint:
+      "İsteğe bağlı. Onaylı bir Guard cihazında, kimlik doğrulama uygulamanızdan bir kod değişikliği bekletmeden hemen uygular.",
     password_change_vault_out_of_date:
       "Parolanız başka bir cihazda değiştirildi, bu nedenle bu oturum güncel değil. Parolanızı değiştirmek için oturumu kapatın ve mevcut parolanızla yeniden oturum açın.",
-    update_password: "Parolayı Güncelle",
+    update_password: "Parolayı güncelle",
     updating: "Güncelleniyor...",
     password_change_encrypted_data_warning:
       "Etiketleriniz, imzalarınız ve şablonlarınız parola değişikliğinde yeniden şifrelenir. Bu işlem sırasında bağlantı kesilirse o veriler kurtarılamaz.",
-    password_changed_items_unreadable:
-      "Parolan değiştirildi. Anahtarları kullanılamadığı için {{count}} şifreli öğe önceki şifrelemesini korudu. Posta teslimi bundan etkilenmez. Bunları geri yüklemek için destek ekibine başvur.",
     password_change_background_reencrypt_failed:
       "Parolan değişti ancak gönderilen postalarının ve ayarlarının bir bölümü yeniden şifrelenmedi. Postaların veya ayarların okunamaz görünüyorsa destek ekibine ulaş.",
     previous_password: "Önceki parola",
     password_change_sent_mail_locked:
       "Parolanız değişti. {{count}} gönderilmiş e-posta önceki bir parolayla şifrelenmişti ve güncellenmedi. Kilidini açmak için gelen kutunuzun üst kısmındaki bantta Verileri kurtar seçeneğini seçin.",
     password_changed_signing_out:
-      "Parola başarıyla değiştirildi. Çıkış yapılıyor...",
+      "Parola değiştirildi. Oturumunuz kapatılıyor...",
     password_changed_success: "Parola değiştirildi",
-    session_security: "Oturum Güvenliği",
-    browsers_and_devices: "Tarayıcılar ve Cihazlar",
+    session_security: "Oturum güvenliği",
+    browsers_and_devices: "Tarayıcılar ve cihazlar",
     session_privacy_description:
       "Gizliliğiniz için oturum ayrıntılarını veya cihaz bilgilerini takip etmiyoruz",
     sign_out_everywhere: "Diğer tüm oturumlardan çık",
@@ -4235,9 +4414,9 @@ export const tr = {
     sign_out_description:
       "Bu, diğer tüm cihaz ve tarayıcılardaki oturumlarınızı sonlandıracak",
     sign_out_everywhere_confirm:
-      "Her yerden çıkış yapmak istediğinizden emin misiniz? Bu, diğer tüm aktif oturumları sonlandıracak.",
+      "Diğer tüm cihazlarda oturum kapatılsın mı? Bu işlem diğer tüm etkin oturumları sonlandırır.",
     sign_out_everywhere_success: "Diğer {{count}} oturumdan çıkış yapıldı",
-    failed_sign_out: "Diğer oturumlardan çıkış yapılamadı",
+    failed_sign_out: "Diğer oturumlar kapatılamadı. Tekrar deneyin.",
     active_now: "Şu anda aktif",
     minutes_ago: "{{count}} dakika önce",
     minutes_ago_one: "{{count}} dakika önce",
@@ -4250,11 +4429,11 @@ export const tr = {
     sign_out: "Çıkış yap",
     sign_out_all_other: "Diğer tüm oturumlardan çık",
     sign_out_session_confirm:
-      "Bu oturumdan çıkış yapmak istediğinizden emin misiniz?",
+      "Bu oturum kapatılsın mı?",
     no_active_sessions: "Aktif oturum bulunamadı",
-    failed_load_sessions: "Oturumlar yüklenemedi",
+    failed_load_sessions: "Oturumlar yüklenemedi. Tekrar deneyin.",
     failed_load_security_status:
-      "Güvenlik ayarlarınız yüklenmedi. Yeniden deneyin.",
+      "Güvenlik ayarlarınız yüklenemedi. Tekrar deneyin.",
     load_more_sessions: "{{count}} oturum daha yükle",
     load_more_sessions_one: "{{count}} oturum daha yükle",
     two_fa_enabled: "Etkin ({{count}} yedek kod kaldı)",
@@ -4299,7 +4478,7 @@ export const tr = {
     new_email_description: "Yeni bir e-posta aldığınızda",
     replies: "Yanıtlar",
     replies_description: "Birisi e-postanızı yanıtladığında",
-    toast_position: "Bildirim Konumu",
+    toast_position: "Bildirim konumu",
     toast_position_description:
       "Bildirim açılır pencerelerinin ekranda nerede görüneceği",
     toast_position_top: "Üst",
@@ -4317,14 +4496,14 @@ export const tr = {
     send_test_notification: "Test bildirimi gönder",
     test_notification_blocked:
       "Test etmek için masaüstü bildirimlerini etkinleştir.",
-    quiet_hours: "Sessiz Saatler",
+    quiet_hours: "Sessiz saatler",
     enable_quiet_hours: "Sessiz saatleri etkinleştir",
     mute_notifications_description:
       "Belirlenen saatlerde bildirimleri sessize al",
     from: "Başlangıç",
     to: "Bitiş",
-    behavior_shortcuts: "Davranış ve Kısayollar",
-    mark_as_read: "Okundu Olarak İşaretle",
+    behavior_shortcuts: "Davranış ve kısayollar",
+    mark_as_read: "Okundu olarak işaretle",
     mark_as_read_description: "E-postalar ne zaman okundu olarak işaretlensin",
     emails_per_page: "Sayfa başına e-posta",
     emails_per_page_description:
@@ -4347,7 +4526,7 @@ export const tr = {
     right_side: "Sağ taraf",
     bottom: "Alt",
     hidden_click_to_open: "Gizli (açmak için tıklayın)",
-    default_reply: "Varsayılan Yanıt",
+    default_reply: "Varsayılan yanıt",
     default_reply_description: "E-postalara yanıt verirken varsayılan eylem",
     reply_to_sender: "Gönderene yanıtla",
     reply_to_all: "Tümüne yanıtla",
@@ -4385,24 +4564,24 @@ export const tr = {
     translation_packs_unavailable:
       "Bu tarayıcı dil paketlerini saklayamıyor, bu yüzden Aster her çeviride paketleri yeniden indirir.",
 
-    block_external_content: "Harici İçeriği Engelle",
+    block_external_content: "Harici içeriği engelle",
     block_external_content_description:
       "Siz yüklemeyi seçene kadar harici içeriği engelle",
-    blocking_mode: "Engelleme Modu",
+    blocking_mode: "Engelleme modu",
     blocking_mode_description: "Hangi harici içeriğin engelleneceğini seçin",
     trackers_only: "Yalnızca izleyiciler",
     images_only: "Yalnızca görseller",
     images_and_trackers: "Görseller ve izleyiciler",
-    enable_undo_send: "Göndermeyi Geri Almayı Etkinleştir",
+    enable_undo_send: "Göndermeyi geri almayı etkinleştir",
     undo_send_delay_description:
       "Gerektiğinde geri alabilmeniz için e-posta gönderimini geciktirin",
-    cancellation_period: "İptal Süresi",
+    cancellation_period: "İptal süresi",
     cancellation_period_description:
       "Gönderilmiş bir e-postayı iptal etmek için zaman penceresi ({{min}}-{{max}} saniye)",
-    protected_folders: "Korumalı Klasörler",
+    protected_folders: "Korumalı klasörler",
     protected_folders_description:
       "Parola korumalı klasörlerin nasıl davranacağını yapılandırın",
-    folder_lock_mode: "Klasör Kilitleme Modu",
+    folder_lock_mode: "Klasör kilitleme modu",
     folder_lock_mode_description:
       "Korumalı klasörlerin ne zaman kilitlenmesi gerektiğini seçin",
     lock_mode_session: "Oturum boyunca kilitsiz",
@@ -4413,17 +4592,20 @@ export const tr = {
       "E-posta gönderdiğiniz adresleri otomatik olarak kişilere ekle",
     confirmations: "Onaylar",
     confirm_actions_description: "Bu eylemlerden önce onay iste",
-    confirm_delete: "Silmeyi Onayla",
+    confirm_delete: "Silmeyi onayla",
     confirm_delete_description:
+      "E-postaları çöp kutusuna taşımadan önce onayla",
+    confirm_permanent_delete: "Kalıcı silmeyi onayla",
+    confirm_permanent_delete_description:
       "E-postaları kalıcı olarak silmeden önce onayla",
-    confirm_archive: "Arşivlemeyi Onayla",
+    confirm_archive: "Arşivlemeyi onayla",
     confirm_archive_description: "E-postaları arşivlemeden önce onayla",
-    confirm_spam: "Spam'i Onayla",
+    confirm_spam: "Spam'i onayla",
     confirm_spam_description:
       "E-postaları spam olarak işaretlemeden önce onayla",
     advanced: "Gelişmiş",
     advanced_description: "İleri düzey kullanıcılar için ayarlar",
-    developer_mode: "Geliştirici Modu",
+    developer_mode: "Geliştirici modu",
     developer_mode_description:
       "Yapı bilgisi, kripto durumu ve hata ayıklama araçlarıyla Geliştirici sekmesini göster",
     launch_at_login: "Oturum açtığında Aster Mail'i aç",
@@ -4438,6 +4620,14 @@ export const tr = {
     hide_dock_on_close: "Pencereyi kapattığında Dock’tan gizle",
     hide_dock_on_close_description:
       "Pencereyi kapattığında Aster Mail, Dock’tan ve uygulama değiştiriciden çıkar ve menü çubuğunda çalışmaya devam eder. Yeniden açmak için menü çubuğundaki simgesini tıkla.",
+    download_location: "İndirme konumu",
+    download_location_description: "İndirdiğiniz dosyaların kaydedileceği klasörü seçin.",
+    download_location_change: "Değiştir",
+    download_location_reset: "Sıfırla",
+    download_location_changed: "İndirmeler artık seçtiğiniz klasöre kaydediliyor.",
+    download_location_reset_done: "İndirmeler artık İndirilenler klasörünüze kaydediliyor.",
+    download_location_unwritable: "İndirmeleri bu klasöre kaydedemezsiniz. Farklı bir klasör seçin.",
+    download_location_unavailable: "Bu klasör kullanılamıyor. Tekrar kullanılabilir olana kadar indirmeler İndirilenler klasörünüze kaydediliyor.",
     time_format: "Saat formatı",
     time_format_description: "Saatin nasıl görüntüleneceğini seçin",
     twelve_hours: "12 saat",
@@ -4451,6 +4641,9 @@ export const tr = {
     close_popup_on_outside_click: "Dışarı tıklayarak açılır pencereyi kapat",
     close_popup_on_outside_click_description:
       "E-postalar açılır pencerede açıldığında, pencerenin dışında herhangi bir yere tıklamak onu kapatır",
+    open_popup_maximized: "Açılır pencereyi tam ekran aç",
+    open_popup_maximized_description:
+      "E-postalar açılır pencerede açıldığında, pencere tüm ekranı kaplar",
     split_view: "Bölünmüş görünüm",
     split_view_description: "E-posta listesini ve önizlemeyi yan yana gösterir",
     full_page: "Tam sayfa",
@@ -4494,36 +4687,36 @@ export const tr = {
     reply_prefix_subject: "Konuya Yt: ekle",
     reply_prefix_subject_description:
       "Yanıtladığınızda özgün konunun önüne Yt: ekler.",
-    build_info: "Yapı Bilgisi",
+    build_info: "Yapı bilgisi",
     release: "Sürüm",
     build: "Yapı",
     environment: "Ortam",
     platform: "Platform",
-    crypto_status: "Kriptografik Durum",
+    crypto_status: "Kriptografik durum",
     vault: "Kasa",
     loaded: "Yüklendi",
     not_loaded: "Yüklenmedi",
     passphrase: "Parola",
     cached: "Önbellekte",
     not_cached: "Önbellekte değil",
-    key_age: "Anahtar Yaşı",
+    key_age: "Anahtar yaşı",
     wkd: "WKD",
     published: "Yayınlandı",
     not_published: "Yayınlanmadı",
     keyserver: "Anahtar sunucusu",
-    session_account: "Oturum ve Hesap",
+    session_account: "Oturum ve hesap",
     user_id: "Kullanıcı Kimliği",
-    session_duration: "Oturum Süresi",
-    user_agent: "Kullanıcı Aracısı",
-    email_statistics: "E-posta İstatistikleri",
-    total_emails: "Toplam E-posta",
+    session_duration: "Oturum süresi",
+    user_agent: "Kullanıcı aracısı",
+    email_statistics: "E-posta istatistikleri",
+    total_emails: "Toplam e-posta",
     archived: "Arşivlendi",
-    custom_folders: "Özel Klasörler",
+    custom_folders: "Özel klasörler",
     storage: "Depolama",
     performance: "Performans",
-    page_load: "Sayfa Yüklemesi",
-    dom_ready: "DOM Hazır",
-    js_heap: "JS Yığını",
+    page_load: "Sayfa yüklemesi",
+    dom_ready: "DOM hazır",
+    js_heap: "JS yığını",
     screen: "Ekran",
     viewport: "Görüntü Alanı",
     network: "Ağ",
@@ -4537,11 +4730,11 @@ export const tr = {
     session_storage: "SessionStorage",
     indexed_db: "IndexedDB",
     actions: "Eylemler",
-    export_debug_report: "Hata Ayıklama Raporunu Dışa Aktar",
-    refresh_crypto_status: "Kriptografik Durumu Yenile",
-    force_reload: "Zorla Yeniden Yükle",
-    unregister_service_workers: "Service Worker Kaydını Kaldır",
-    clear_cache_reload: "Tüm Önbelleği Temizle ve Yeniden Yükle",
+    export_debug_report: "Hata ayıklama raporunu dışa aktar",
+    refresh_crypto_status: "Kriptografik durumu yenile",
+    force_reload: "Zorla yeniden yükle",
+    unregister_service_workers: "Service Worker kaydını kaldır",
+    clear_cache_reload: "Tüm önbelleği temizle ve yeniden yükle",
     clear_cache_confirm_message:
       "Bu işlem bu cihazdaki önbellek verilerini siler ve Aster Mail'i yeniden yükler. Yeniden oturum açman gerekebilir.",
     iconic_sounds: "Iconic Sounds",
@@ -4550,12 +4743,12 @@ export const tr = {
     notification_sound: "Bildirim sesi",
     current_plan: "Mevcut Plan",
     free: "Ücretsiz",
-    available_plans: "Mevcut Planlar",
+    available_plans: "Mevcut planlar",
     current: "Mevcut",
-    manage_payment: "Ödemeyi Yönet",
+    manage_payment: "Ödemeyi yönet",
     reactivate: "Yeniden Etkinleştir",
-    cancel_plan: "Planı İptal Et",
-    billing_history: "Faturalandırma Geçmişi",
+    cancel_plan: "Planı iptal et",
+    billing_history: "Faturalandırma geçmişi",
     billing_status_active: "Etkin",
     billing_status_renews: "{{date}} tarihinde yenilenir",
     billing_status_pauses: "{{date}} tarihinde duraklatılır",
@@ -4581,16 +4774,16 @@ export const tr = {
     billing_addon_ending: "Sona eriyor",
     billing_addon_ends: "{{date}} tarihinde sona erer",
     billing_add_storage_summary: "{{size}} depolama ekle",
-    billing_storage_status_ok: "Her şey yolunda",
+    billing_storage_status_ok: "Bol miktarda alan var",
     billing_storage_status_near: "Neredeyse dolu",
     billing_storage_status_full: "İşlem gerekli",
     billing_upgrade_note: "İstediğiniz zaman iptal edin. Postanız sizde kalır.",
     billing_thanks_title: "Aster'ı desteklediğiniz için teşekkürler",
     billing_thanks_body:
-      "Desteğiniz bizim için her şey demek. Küçük bir ekibin Aster'ı her gün özenle geliştirmeye devam etmesini sağlıyor.",
+      "Desteğiniz, küçük bir ekibin Aster'ı geliştirmeye devam etmesine yardımcı oluyor.",
     billing_thanks_free_title: "Aster'ı kullandığınız için teşekkürler",
     billing_thanks_free_body:
-      "Küçük bir ekip Aster'ı özenle geliştiriyor ve postasını ona emanet eden herkes bizi ayakta tutuyor. Daha fazla depolama, takma ad veya özel alan adına ihtiyaç duyduğunuzda planınızı yükseltin.",
+      "Küçük bir ekip Aster'ı özenle geliştiriyor. Daha fazla depolama, takma ad veya özel alan adına ihtiyaç duyduğunuzda istediğiniz zaman yükseltin.",
     billing_addons_subtitle: "Daha fazla alan, aynı plan",
     billing_support_subtitle: "Ekibe mesaj gönderin",
     billing_upsell_title: "{{name}} ile daha fazlasını alın",
@@ -4662,10 +4855,10 @@ export const tr = {
       "{{chain}} ağında {{currency}} fazla ödeme kredisi",
     storage_limit_exceeded: "Depolama alanınız doldu.",
     storage_limit_description:
-      "Yer açana kadar yeni postalar duraklatıldı. Bir miktar e-postayı temizlemek ya da planınızı yükseltmek akışı geri getirir. Mevcut postalarınız güvende.",
-    cancel_subscription: "Aboneliği İptal Et",
+      "Yer açana kadar yeni postalar duraklatıldı. Yeniden posta almak için bazı e-postaları silin veya planınızı yükseltin. Mevcut postalarınız güvende.",
+    cancel_subscription: "Aboneliği iptal et",
     cancel_subscription_description:
-      "Aboneliğiniz mevcut faturalandırma döneminin sonuna kadar aktif kalacaktır. Bundan sonra ücretsiz plana geçirileceksiniz.",
+      "Aboneliğiniz mevcut faturalandırma döneminin sonuna kadar etkin kalır. Ardından hesabınız ücretsiz plana geçer.",
     keep_plan: "Planı koru",
     cancelling: "İptal ediliyor...",
     continue_to_checkout: "Ödemeye Devam Et",
@@ -4700,17 +4893,17 @@ export const tr = {
     checkout_card_declined:
       "Bankanız kartı reddetti. Başka bir kart kullanın veya bankanızla iletişime geçin.",
     checkout_collection_failed:
-      "Ödeme tahsil edilemedi. Ayarlar, Faturalandırma bölümünden ödeme yönteminizi güncelleyin ve yeniden deneyin.",
+      "Ödeme tahsil edilemedi. Ayarlar, Faturalandırma bölümünden ödeme yönteminizi güncelleyin ve tekrar deneyin.",
     plan_not_available:
-      "Bu plan şu anda satın alınamıyor. Başka bir plan ya da daha sonra tekrar bakmak işe yarar.",
+      "Bu plan şu anda satın alınamıyor. Başka bir plan seçin veya daha sonra tekrar bakın.",
     failed_checkout:
-      "Ödeme sayfası şu anda açılamadı. Tekrar deneyin. Faturalandırmanız değişmedi.",
+      "Ödeme sayfası açılamadı. Tekrar deneyin. Faturalandırmanız değişmedi.",
     failed_billing_portal:
       "Faturalandırma portalı açılamadı. Tekrar deneyin. Planınız değişmedi.",
     subscription_cancelled:
-      "Abonelik faturalandırma döneminin sonunda iptal edilecek",
+      "Abonelik iptal edildi. Faturalandırma döneminin sonuna kadar etkin kalır.",
     failed_cancel_subscription:
-      "İptal işlemi tamamlanmadı. Tekrar deneyin. Planınız hâlâ etkin.",
+      "Aboneliğiniz iptal edilemedi. Tekrar deneyin. Planınız hâlâ etkin.",
     subscription_reactivated: "Abonelik yeniden etkinleştirildi",
     failed_reactivate: "Planınız yeniden etkinleştirilemedi. Tekrar deneyin.",
     daily: "Günlük",
@@ -4718,7 +4911,7 @@ export const tr = {
     biweekly: "İki Haftada Bir",
     monthly: "Aylık",
     unlimited: "Sınırsız",
-    test_notification: "Test Bildirimi",
+    test_notification: "Test bildirimi",
     test_notification_body: "Bu, Aster Mail'den bir test bildirimidir",
     five_minutes: "5 dakika",
     fifteen_minutes: "15 dakika",
@@ -4739,7 +4932,7 @@ export const tr = {
     downgrade: "Düşür",
     upgrade_to: "{{name}} planına yükselt",
     get_plan: "{{name}} al",
-    save_percent: "%{{percent}} TASARRUF",
+    save_percent: "%{{percent}} tasarruf",
     downgrade_to: "{{name}} planına düşür",
     payment: "Ödeme",
     cancels: "İptal tarihi",
@@ -4748,6 +4941,8 @@ export const tr = {
     feedback_placeholder: "Fikrinizi veya bulduğunuz sorunu açıklayın",
     feedback_not_encrypted:
       "Geri bildirim uçtan uca şifrelenmez, bu nedenle parola, kurtarma kodu veya başka özel bilgi eklemeyin.",
+    feedback_support_notice:
+      "Bu form geri bildirim, fikir ve hata bildirimleri içindir. Sorularınız veya hesabınızla ilgili yardım için bunun yerine {{ email }} adresinden destek ekibine e-posta gönderin.",
     feedback_intro:
       "Bir fikir paylaşın, hata bildirin veya Aster ekibine ne düşündüğünüzü söyleyin. Geri bildirim bir destek talebi oluşturmaz. Yardım veya yanıt almak için destekle iletişime geçin.",
     support_intro:
@@ -4768,18 +4963,18 @@ export const tr = {
     too_many_requests:
       "Bunu çok hızlı yapıyorsunuz. Biraz bekleyip tekrar deneyin.",
     please_log_in_feedback:
-      "Oturum açmak geri bildirim göndermenize olanak verir.",
-    failed_send_feedback: "Tekrar deneyin.",
+      "Geri bildirim göndermek için oturum açın.",
+    failed_send_feedback: "Geri bildiriminiz gönderilemedi. Tekrar deneyin.",
     other_ways_to_reach: "Destekle iletişime geç",
     reset_to_defaults: "Varsayılanlara sıfırla",
     section_reset: "Bölüm varsayılanlara sıfırlandı",
     reset_all_confirm: "Tüm ayarlar varsayılanlara sıfırlansın mı?",
     reset_section_confirm: "Bu bölüm sıfırlansın mı?",
     reset_all_type_confirm:
-      "Bu, tüm tercihlerinizi sıfırlayacak. Onaylamak için SIFIRLA yazın.",
+      "Bu işlem tüm tercihlerinizi sıfırlar. Onaylamak için SIFIRLA yazın.",
     type_to_confirm: "Onaylamak için {{text}} yazın.",
-    confirm_reset: "Sıfırlamayı Onayla",
-    delete_account_title: "Hesabı Sil",
+    confirm_reset: "Sıfırlamayı onayla",
+    delete_account_title: "Hesabı sil",
     delete_account_permanent: "Bu işlem kalıcıdır ve geri alınamaz",
     delete_account_description:
       "Tüm e-postalarınız, klasörleriniz, kişileriniz ve şifreleme anahtarlarınız kalıcı olarak silinecektir. Bu hesapla ilişkili hiçbir veriyi kurtaramazsınız.",
@@ -4791,16 +4986,16 @@ export const tr = {
       "Parola yanlış. Tekrar deneyin. Hesabınız değişmedi.",
     deleting_account: "Hesap siliniyor...",
     failed_delete_account:
-      "Hesabınızı silemedik. Parolanızı kontrol edin ve tekrar deneyin. Hesabınız değişmedi.",
+      "Hesabınız silinemedi. Parolanızı kontrol edip tekrar deneyin. Hesabınız değişmedi.",
     error_deleting_account:
-      "Hesabınızı şu anda silemedik. Kısa bir süre sonra tekrar deneyin. Sorun devam ederse hello@astermail.org ile iletişime geçin.",
+      "Hesabınız silinemedi. Kısa bir süre sonra tekrar deneyin. Sorun devam ederse hello@astermail.org ile iletişime geçin.",
     "connection.title": "Bağlantı",
     "connection.description": "Aster hizmetlerine nasıl bağlanacağınızı seçin",
     "connection.title_info":
       "Aster sunucularına birden fazla yol destekler. Seçtiğiniz yol, IP adresinizi kimin görebileceğini ve isteklerin bize nasıl ulaştığını değiştirir. Mesajlarınız her durumda uçtan uca şifreli kalır.",
     "connection.direct": "Doğrudan",
     "connection.direct_description":
-      "Cihazınız doğrudan Aster sunucularına bağlanır. En hızlı yol ve en düşük gecikme, ancak IP adresiniz Aster tarafından görülebilir.",
+      "Cihazınız doğrudan Aster sunucularına bağlanır. Bu en hızlı seçenektir, ancak Aster IP adresinizi görebilir.",
     "connection.tor": "Tor",
     "connection.tor_description": "Trafiği Tor ağı üzerinden yönlendir",
     "connection.tor_snowflake": "Snowflake ile Tor",
@@ -4812,31 +5007,31 @@ export const tr = {
     "connection.status_connected": "Bağlı",
     "connection.status_connecting": "Bağlanıyor...",
     "connection.status_error":
-      "Bağlantıyı kaybettik ve kendi başımıza yeniden deniyoruz.",
+      "Bağlantı kesildi. Otomatik olarak yeniden deneniyor.",
     "connection.status_disconnected": "Bağlantı kesildi",
     "connection.tor_unavailable_fallback":
       "Tor, Aster Mail'de kullanılamıyor, bu nedenle artık doğrudan bağlanıyorsunuz. Tor'u kullanmak için Aster Mail'i Tor Browser'da açın.",
     "connection.tor_blocked":
-      "Tor kapalı ve trafiğinizin sızmaması için bu isteği engelledik. Tor'u açmak onun geçmesine olanak verir.",
+      "Tor kapalı olduğundan Aster, trafiğinizin sızmaması için bu isteği engelledi. İsteğin geçmesine izin vermek için Tor'u açın.",
     "connection.tor_blocked_connecting":
-      "Tor hâlâ bağlanıyor ve trafiğinizin sızmaması için bu isteği engelledik. Tor'un tamamlanması için bir an, ardından tekrar denemek işe yarar.",
+      "Tor hâlâ bağlanıyor, bu yüzden Aster trafiğinizin sızmaması için bu isteği engelledi. Tor'un bağlanmasını bekleyip tekrar deneyin.",
     "connection.requires_native_app":
       "Masaüstü ve mobil uygulamalarda kullanılabilir",
     "connection.requires_desktop_app": "Masaüstü uygulamasında kullanılabilir",
     "connection.coming_soon": "Yakında",
     "connection.tor_warning":
       "Tüm trafik Tor ağı üzerinden yönlendirilecek. Daha yavaş performans bekleniyor.",
-    domain_ownership_verification: "Alan Adı Sahiplik Doğrulaması",
-    txt_record: "TXT Kaydı",
-    mail_routing: "E-posta Yönlendirme",
-    mx_record: "MX Kaydı",
+    domain_ownership_verification: "Alan adı sahiplik doğrulaması",
+    txt_record: "TXT kaydı",
+    mail_routing: "E-posta yönlendirme",
+    mx_record: "MX kaydı",
     sender_policy_framework: "Gönderen Politika Çerçevesi",
-    spf_record: "SPF Kaydı (TXT)",
-    email_signing: "E-posta İmzalama",
-    dkim_record: "DKIM Kaydı (TXT)",
-    email_authentication_policy: "E-posta Kimlik Doğrulama Politikası",
-    dmarc_record: "DMARC Kaydı (TXT)",
-    tls_reporting: "TLS Raporlama",
+    spf_record: "SPF kaydı (TXT)",
+    email_signing: "E-posta imzalama",
+    dkim_record: "DKIM kaydı (TXT)",
+    email_authentication_policy: "E-posta kimlik doğrulama politikası",
+    dmarc_record: "DMARC kaydı (TXT)",
+    tls_reporting: "TLS raporlama",
     tlsrpt_record: "TLS-RPT kaydi",
     tlsrpt_description:
       "Istege bagli ama onerilir. Alici sunucular, alan adiniza sifreli teslimat basarisiz oldugunda size gunluk bir ozet gonderir; boylece sorunlari kullanicilarinizdan once fark edersiniz.",
@@ -4851,7 +5046,7 @@ export const tr = {
     outlook_import_description: "PST, MBOX veya EML dosyaları",
     protonmail_import: "ProtonMail",
     protonmail_import_description: "MBOX veya EML dışa aktarımı",
-    any_email_import: "Herhangi Bir E-posta",
+    any_email_import: "Herhangi bir e-posta",
     any_email_import_description: "MBOX, EML, CSV, PST dosyaları",
     search_history: "Arama geçmişi",
     folders_limit: "Klasörler",
@@ -4874,13 +5069,13 @@ export const tr = {
     test_incoming_connection: "Gelen posta bağlantısını test et",
     test_smtp_connection: "SMTP bağlantısını test et",
     show_sync_error_details: "Eşitleme hata ayrıntılarını göster",
-    disable_two_factor_auth: "İki Faktörlü Kimlik Doğrulamayı Devre Dışı Bırak",
+    disable_two_factor_auth: "İki faktörlü kimlik doğrulamayı devre dışı bırak",
     disable_2fa_description:
       "İki adımlı doğrulamayı kapatmak için doğrulayıcı kodunuzu ve parolanızı girin. Hesabınız daha az korunur.",
     authenticator_code: "Kimlik doğrulayıcı kodu",
     disabling: "Devre dışı bırakılıyor...",
     disable_2fa: "2FA'yı devre dışı bırak",
-    setup_two_factor_auth: "İki Faktörlü Kimlik Doğrulamayı Kur",
+    setup_two_factor_auth: "İki faktörlü kimlik doğrulamayı kur",
     view_guide: "Kılavuzu görüntüle",
     two_factor_guide_title: "İki faktörlü kimlik doğrulama nasıl çalışır",
     two_factor_guide_step_app:
@@ -4891,32 +5086,32 @@ export const tr = {
       "Kurulumu tamamlamak için uygulamanın oluşturduğu 6 haneli kodu aşağıya girin.",
     verify_2fa_setup:
       "Kurulumu doğrulamak için kimlik doğrulama uygulamanızdaki 6 haneli kodu girin",
-    two_factor_auth_enabled: "İki Faktörlü Kimlik Doğrulama Etkinleştirildi",
+    two_factor_auth_enabled: "İki faktörlü kimlik doğrulama etkinleştirildi",
     backup_code_security_note:
       "Her yedek kod yalnızca bir kez kullanılabilir. Güvenli bir yerde saklayın.",
     delete_alias_confirmation:
-      "Bu takma adı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
-    alias_too_new_title: "Bu takma ad silinemeyecek kadar yeni",
+      "Bu takma ad silinsin mi? Bu işlem geri alınamaz.",
+    alias_too_new_title: "Bu takma ad henüz silinemez",
     alias_too_new_message:
-      "Yeni takma adlar silinebilmesinden önce 30 gün boyunca aktif kalır. Bu, {{date}} tarihinden itibaren kaldırılabilir. Rumuzları anında silmek için Supernova'ya geçin.",
+      "Yeni takma adlar 30 gün boyunca etkin kalır. Bu takma adı {{date}} tarihinden itibaren silebilir veya takma adları hemen silmek için Supernova'ya yükseltebilirsiniz.",
     ghost_alias_too_new_title:
-      "Bu ghost takma ad süresini doldurmaya henüz çok yeni",
+      "Bu hayalet takma adın süresi henüz doldurulamaz",
     ghost_alias_too_new_message:
-      "Yeni ghost takma adlar süresi dolmadan önce 30 gün boyunca aktif kalır. Bu, {{date}} tarihinden itibaren süresi doldurulabilir. Ghost takma adları anında sonlandırmak için Supernova'ya geçin.",
+      "Yeni hayalet takma adlar 30 gün boyunca etkin kalır. Bu takma adın süresini {{date}} tarihinden itibaren doldurabilir veya hayalet takma adların süresini hemen doldurmak için Supernova'ya yükseltebilirsiniz.",
     delete_signature_confirmation:
-      "Bu imzayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "Bu imza silinsin mi? Bu işlem geri alınamaz.",
     delete_domain_confirmation:
-      "Bu alan adını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "Bu alan adı silinsin mi? Bu işlem geri alınamaz.",
     delete_address_confirmation:
-      "Bu adresi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "Bu adres silinsin mi? Bu işlem geri alınamaz.",
     colorblind_protanopia: "Protanopi",
     enable_undo_send_label: "Göndermeyi geri almayı etkinleştir",
     cancellation_period_label: "İptal süresi (saniye)",
-    delete_your_account: "Hesabınızı Silin",
+    delete_your_account: "Hesabınızı silin",
     auto_discover_keys_title: "Alıcı anahtarlarını otomatik bul",
     encrypt_by_default_title: "Varsayılan olarak şifrele",
     encrypt_by_default_description:
-      "Alıcı anahtarı mevcut olduğunda otomatik olarak şifrele",
+      "Alıcı doğrulanmış bir anahtar yayınladığında otomatik şifrele",
     require_encryption_title: "Şifreleme zorunlu kıl",
     require_encryption_description:
       "Bilinen anahtarları olan alıcılara şifrelenmemiş gönderimi engelle",
@@ -4924,26 +5119,31 @@ export const tr = {
     show_encryption_indicators_description:
       "Şifreli mesajlarda kilit simgelerini göster",
     publish_keys_wkd_title: "Anahtarları WKD'ye yayınla",
+    alias_pgp_title: "Takma adlarla PGP kullan",
+    alias_pgp_description:
+      "Bu seçenek kapalıyken, bir takma addan gönderdiğiniz e-postalar onu hesabınıza bağlayan bir PGP imzası veya anahtar bilgisi içermez.",
     publish_keys_wkd_description:
-      "Anahtarlarınızı Web Key Directory aracılığıyla keşfedilebilir yapın",
+      "Birincil adresinizin anahtarını Web Key Directory aracılığıyla keşfedilebilir yapın.",
+    publish_keys_wkd_not_covered:
+      "WKD, takma adların veya özel alan adı adreslerinin anahtarlarını yayımlamaz. Kapsam dışı: {{addresses}}",
     publish_to_keyservers_title: "Anahtar sunucularına yayınla",
     publish_to_keyservers_description:
       "Anahtarlarınızı genel anahtar sunucularında bulunabilir yapın",
-    info_forward_secrecy_title: "İletim Gizliliği Nedir?",
+    info_forward_secrecy_title: "İletim gizliliği nedir?",
     info_forward_secrecy_description:
       "Şifreleme anahtarlarınız bir plana göre otomatik olarak döndürülür. Bu, sızan tek bir anahtarın açabileceği yeni e-posta miktarını sınırlar. E-postalarınızın tüm cihazlarınızda okunabilir kalması için hesabınız önceki anahtarlarınızı ve mesajlarınızın kopyalarını parolanızla korunmuş olarak saklar. Bu nedenle parolanızı ele geçiren biri geçmiş e-postalarınızı yine de okuyabilir.",
     info_key_rotation_interval_title: "Anahtar Döndürme Aralığı",
     info_key_rotation_interval_description:
-      "Şifreleme anahtarınızın ne sıklıkla değiştirildiği. Daha sık daha güvenli demektir ama biraz ek yük getirir. Çoğu için bir hafta iyi bir varsayılandır.",
+      "Şifreleme anahtarınızın ne sıklıkla yenilendiği. Daha sık yenilemek daha güvenlidir, ancak biraz daha fazla ek yük getirir. Çoğu kişi için bir hafta uygundur.",
     info_key_history_limit_title: "Anahtar Geçmişi Sınırı",
     info_key_history_limit_description:
-      "Aster'ın eski e-postaları çözebilmek için sakladığı eski anahtar sayısı. Çok düşük ayarlanırsa eski mesajlar okunamaz hale gelebilir.",
+      "Eski e-postaların şifresini çözmeye devam edebilmeniz için Aster'ın sakladığı eski anahtar sayısı. Çok düşük ayarlarsanız son yenilemeden önceki mesajlar okunamaz hale gelebilir.",
     info_wkd_title: "WKD Nedir?",
     info_wkd_description:
       "Thunderbird veya Proton gibi e-posta uygulamalarının genel anahtarınızı otomatik bulmasını sağlayan bir standart. Kişiler manuel anahtar değişimi yapmadan şifreli mail gönderebilir.",
-    info_keyservers_title: "Anahtar Sunucuları Nedir?",
+    info_keyservers_title: "Anahtar sunucuları nedir?",
     info_keyservers_description:
-      "PGP anahtarlarının e-posta ile aranabildiği genel dizinler. Dikkat: çoğu anahtar sunucusunda yayınlanan anahtarlar tamamen silinemez.",
+      "PGP anahtarlarının e-posta adresiyle aranabildiği herkese açık dizinler. Burada yayınlamak, herkesin anahtarınızı bulmasını sağlar. Çoğu anahtar sunucusu, yayınlanan bir anahtarı tamamen kaldırmanıza izin vermez.",
     keyserver_urls_title: "Anahtar sunucu URL'leri",
     keyserver_urls_description:
       "Varsayılan sunucuların (keys.openpgp.org) ötesinde aranacak ve yayımlanacak ek anahtar sunucuları",
@@ -4963,79 +5163,79 @@ export const tr = {
       "Anahtarınız yüklendi. Gelen kutunuzda keys.openpgp.org onay e-postasını bulun ve yayımlamayı tamamlamak için bağlantıya tıklayın.",
     keyserver_failed_hint:
       "Anahtar sunucusu anahtarınızı reddetti. Yeniden yayımlamayı deneyin.",
-    keyserver_publish_btn: "Anahtar Yayınla",
-    keyserver_republish_btn: "Yeniden yayınla",
+    keyserver_publish_btn: "Anahtarı yayınla",
+    keyserver_republish_btn: "Anahtarı yeniden yayınla",
     keyserver_permanent_warning:
       "Yayınlanan anahtarlar çoğu sunucudan tamamen silinemez.",
     keyserver_addresses_title: "Yayımlanacak adresler",
     keyserver_addresses_hint:
       "Genel anahtarınızla birlikte listelenecek adresleri seçin. Seçilen adreslerin aynı anahtarı paylaştığını herkes görebilir. Anahtar sunucusu her adrese bir onay e-postası gönderir.",
     keyserver_key_update_failed:
-      "Seçilen adresler anahtarınıza eklenmedi. Tekrar deneyin.",
-    keyserver_add_custom_label: "Özel Sunucu Ekle",
-    info_require_encryption_title: "Şifreleme Zorunlu",
+      "Seçilen adresler anahtarınıza eklenemedi. Tekrar deneyin.",
+    keyserver_add_custom_label: "Özel anahtar sunucusu ekle",
+    info_require_encryption_title: "Şifreleme zorunlu",
     info_require_encryption_description:
       "Yalnızca uçtan uca şifrelenebilen e-postaları gönderir. Alıcının PGP anahtarı yoksa mesaj gönderilmez.",
-    info_storage_format_title: "Depolama Formatı",
+    info_storage_format_title: "Depolama formatı hakkında",
     info_storage_format_description:
       "Aster Server, şifreli e-postalarınızı Aster'in standart depolamasında tutar. Özel IPFS ise bunları yine Aster sunucularında çalışan, içerik adresli bir depoda tutar. Her iki durumda da şifrelerini yalnızca anahtarlarınız çözebilir.",
-    info_block_fonts_title: "Uzak Yazı Tipleri Neden Engellenmeli?",
+    info_block_fonts_title: "Uzak yazı tipleri neden engellenmeli?",
     info_block_fonts_description:
       "E-postalar dış sunuculardan yazı tipi yükleyebilir. Gönderenin sunucusu IP adresinizi ve mesajı ne zaman açtığınızı görür; izleme pikseli gibi çalışır.",
-    info_block_css_title: "Uzak Stil Sayfaları Neden Engellenmeli?",
+    info_block_css_title: "Uzak stil sayfaları neden engellenmeli?",
     info_block_css_description:
       "E-postalardaki CSS dosyaları gizli izleyici gibi çalışır. Yüklendiğinde gönderenin sunucusuna IP'nizi, açma zamanınızı ve cihazınızı iletir.",
-    info_strip_exif_title: "Görüntü Meta Verisi Nedir?",
+    info_strip_exif_title: "Görüntü meta verisi nedir?",
     info_strip_exif_description:
-      "Telefon ve kameralarla çekilen fotoğraflar GPS koordinatları, cihaz modeli, zaman damgası ve objektif bilgisi gibi gizli veriler içerir. Aster bunları göndermeden önce siler, böylece alıcılar yalnızca pikselleri görür.",
-    info_spy_pixels_title: "Casus Pikseller Nedir?",
+      "Telefon ve kameralarla çekilen fotoğraflar GPS koordinatları, cihaz modeli, zaman damgası ve objektif bilgisi gibi gizli veriler içerir. Bir resim gönderdiğinizde bu veriler de resimle birlikte gider. Aster bunları yüklemeden önce kaldırır, böylece alıcılar yalnızca pikselleri görür.",
+    info_spy_pixels_title: "Casus pikseller nedir?",
     info_spy_pixels_description:
       "E-postalardaki görünmez 1x1 görüntüler. Yüklendiğinde gönderen IP'nizi, açma zamanınızı ve cihaz türünüzü görür. Aster bunları yüklenmeden önce kaldırır.",
-    info_folder_lock_mode_title: "Klasör Kilitleme Modu",
+    info_folder_lock_mode_title: "Klasör kilitleme modu",
     info_folder_lock_mode_description:
       "Oturum, klasörü uygulama kapatıldığında kilitler. Ayrılışta başka bir yere gittiğinizde hemen kilitler ve her dönüşünüzde şifre ister.",
-    info_block_remote_images_title: "Uzak Resimler Neden Engellenmeli?",
+    info_block_remote_images_title: "Uzak resimler neden engellenmeli?",
     info_block_remote_images_description:
       "Bir e-posta dış sunuculardan resim yüklediğinde, gönderen IP adresinizi ve ne zaman açtığınızı görebilir. Engellemek bu bilgiyi korur.",
-    info_remote_image_loading_title: "Resim Yükleme Seçenekleri",
+    info_remote_image_loading_title: "Resim yükleme seçenekleri",
     info_remote_image_loading_description:
       "Asla: her zaman engelle. Sor: her seferinde bildirim göster. Her zaman: sormadan yükle. Resim engelleme ayarınızdaki istisnaları yönetir.",
-    info_tracking_protection_title: "İzleme Koruması",
+    info_tracking_protection_title: "İzleme koruması",
     info_tracking_protection_description:
-      "E-postaların açıldığında dışarıya bağlanmasını engeller. Göndericiler, kimler ve ne zaman açtıklarını kayıt altına almak için piksel, yazı tipi ve CSS kullanır.",
-    info_block_tracking_links_title: "İzleme Bağlantıları Nedir?",
+      "Açtığınız e-postaların göndericiye bilgi iletmesini engeller. Göndericiler, e-postalarını kimin ve ne zaman açtığını kaydetmek için izleme pikselleri, yazı tipleri ve CSS kullanır.",
+    info_block_tracking_links_title: "İzleme bağlantıları nedir?",
     info_block_tracking_links_description:
       "Pazarlama e-postaları bağlantılarına utm_source, fbclid ve gclid gibi gizli etiketler ekler. Bu etiketler gönderene hangi kampanyadan geldiğinizi söyler ve bağlantıya tıkladığınızı doğrular. Aster bunları iletideki her bağlantıdan kaldırır; bağlantı yine aynı sayfayı açar ama geri bilgi göndermez.",
-    info_two_factor_auth_title: "İki Faktörlü Kimlik Doğrulama",
+    info_two_factor_auth_title: "İki faktörlü kimlik doğrulama",
     info_two_factor_auth_description:
       "Girişe ikinci bir güvenlik katmanı ekler. Şifrenizden sonra kimlik doğrulama uygulamanızdan 6 haneli kod girersiniz.",
-    info_session_timeout_title: "Oturum Zaman Aşımı",
+    info_session_timeout_title: "Oturum zaman aşımı",
     info_session_timeout_description:
       "Belirli bir süre hareketsiz kalındığında sizi otomatik çıkış yapar. Paylaşılan bilgisayarlarda veya uzaklaştığınızda koruma için kullanışlıdır.",
     info_login_alerts_title: "Giriş Uyarıları",
     info_login_alerts_description:
-      "Hesabınıza yeni bir cihaz veya konumdan giriş yapıldığında e-posta gönderir. Yetkisiz erişimi erken fark etmek için iyidir.",
+      "Hesabınıza yeni bir cihaz veya konumdan giriş yapıldığında size e-posta gönderir. Bu, yetkisiz erişimi erken fark etmenize yardımcı olur.",
     info_external_link_warnings_title: "Harici Bağlantı Uyarıları",
     info_external_link_warnings_description:
       "Aster dışına çıkan bir bağlantıya tıklamadan önce uyarı gösterir. Tıklamadan önce kimlik avı girişimlerini fark etmenize yardımcı olur.",
     info_auto_discover_keys_title: "Anahtarları Otomatik Keşfet",
     info_auto_discover_keys_description:
-      "Kişilerinizin şifreleme anahtarlarını otomatik alır ve manuel kurulum gerektirmeden şifreli mail göndermenizi sağlar.",
+      "Bir ileti yazarken alıcılarınızın açık anahtarlarını WKD, DANE, Autocrypt ve herkese açık anahtar sunucularında arar.",
     info_encrypt_by_default_title: "Varsayılan Olarak Şifrele",
     info_encrypt_by_default_description:
-      "Alıcının genel anahtarı mevcut olduğunda giden e-postaları otomatik şifreler. Her mesaj için şifrelemeyi ayrıca açmanıza gerek kalmaz.",
+      "Alıcının anahtarı WKD veya DANE ile kendi alan adından ya da Autocrypt'ten geldiğinde giden e-postaları otomatik şifreler. Aster, yalnızca herkese açık bir anahtar sunucusunda bulunan bir anahtarı doğrulayamaz. Böyle bir anahtarı kullanmak için iletideki kilide tıklayın.",
     info_show_encryption_indicators_title: "Şifreleme Göstergeleri",
     info_show_encryption_indicators_description:
-      "E-postalarda bir kilit simgesi göstererek mesajın şifreli, imzalı veya hiçbiri olduğunu belirtir.",
+      "E-postalarda bir kilit simgesi göstererek mesajın şifreli, imzalı ya da hiçbiri olduğunu belirtir; böylece neyin korunduğunu bir bakışta görebilirsiniz.",
     info_force_dark_mode_title: "E-postalarda Koyu Mod",
     info_force_dark_mode_description:
       "Aster koyu temadayken e-posta stillerini koyu arka plan ve açık metinle kullanmak üzere yeniden yazar. Parlak beyaz e-postalar gözlerinizi yoruyorsa kullanışlıdır.",
     info_undo_send_title: "Gönderimi Geri Al",
     info_undo_send_description:
-      "Gönder'e bastıktan sonra e-postayı iptal etmek için kısa bir süre tanır. Sayaç bitene kadar hiçbir şey gönderilmez.",
+      "Gönderdikten sonra e-postayı iptal etmeniz için kısa bir süre tanır. Sayaç bitene kadar hiçbir şey gönderilmez.",
     info_spam_sensitivity_title: "Spam Hassasiyeti",
     info_spam_sensitivity_description:
-      "Yüksek daha fazla spam yakalar ama gerçek e-postaları işaretleyebilir. Düşük daha fazla geçirir. Orta çoğu için doğru dengedir.",
+      "Yüksek daha fazla spam yakalar ancak zaman zaman gerçek e-postaları da işaretleyebilir. Düşük, daha az hatalı işaretlemeyle daha fazlasını geçirir. Orta, çoğu kişi için iyi çalışır.",
     info_conversation_grouping_title: "Konuşma Gruplandırma",
     info_conversation_grouping_description:
       "Aynı konuya sahip e-postaları tek bir konuşmaya gruplar. Tek tek mesajlar arasında kaydırmadan konuşmayı takip etmeyi kolaylaştırır.",
@@ -5065,7 +5265,7 @@ export const tr = {
     compact_mode: "Sıkışık Mod",
     compact_mode_description: "Daha az boşlukla daha fazla içerik göster",
     enable_shortcuts_description:
-      "Uygulama genelinde klavye kısayollarını etkinleştir",
+      "Uygulama genelinde klavye kısayollarını kullan",
     font_size_small: "Küçük",
     font_size_default: "Varsayılan",
     font_size_large: "Büyük",
@@ -5120,7 +5320,7 @@ export const tr = {
     address_change_unavailable: "{{email}} kullanılamaz",
     address_change_same_as_current: "Bu zaten sizin adresiniz",
     address_change_check_failed:
-      "Aster Mail bu adresi kontrol edemedi. Birazdan yeniden deneyin.",
+      "Bu adres kontrol edilemedi. Birazdan yeniden deneyin.",
     address_change_review_title: "Değişikliği gözden geçirin",
     address_change_from: "Şimdi",
     address_change_to: "Sonra",
@@ -5134,7 +5334,7 @@ export const tr = {
     address_change_type_to_confirm: "Onaylamak için {{email}} yazın",
     address_change_password_title: "Siz olduğunuzu doğrulayın",
     address_change_password_body: "Devam etmek için parolanızı girin.",
-    address_change_code_resent: "Aster Mail yeni bir kod gönderdi.",
+    address_change_code_resent: "Yeni kod gönderildi.",
     address_change_code_title: "Onay kodunu girin",
     address_change_code_body:
       "{{email}} adresinde 6 haneli bir kod var. Kod 15 dakika içinde geçerliliğini yitirir.",
@@ -5145,7 +5345,7 @@ export const tr = {
     address_change_done_partial:
       "Adresiniz değişti ama şifreleme anahtarınız güncellenmeyi tamamlamadı. O zamana kadar yeni adresiniz anahtarınızda yer almaz.",
     address_change_updating_key: "Şifreleme anahtarınız güncelleniyor",
-    address_change_failed: "Adres değişikliği tamamlanmadı. Yeniden deneyin.",
+    address_change_failed: "Adresiniz değiştirilemedi. Yeniden deneyin.",
     address_change_code_too_many:
       "Çok fazla hatalı kod girildi. Yeni bir kod almak için değişikliği yeniden başlat.",
     address_change_code_expired:
@@ -5168,7 +5368,7 @@ export const tr = {
     address_change_resend_too_soon:
       "Yeni bir kod istemeden önce biraz bekleyin.",
     address_change_send_failed:
-      "Aster Mail kodu gönderemedi. Birkaç dakika sonra yeniden dene.",
+      "Kod gönderilemedi. Birkaç dakika sonra yeniden deneyin.",
     address_change_invalid_address:
       "Bu adres geçerli değil. Başka bir adres seç.",
     address_change_locked_account_kind:
@@ -5178,7 +5378,7 @@ export const tr = {
     address_change_locked_unavailable:
       "Adres değiştirme şu anda kullanılamıyor.",
     address_change_eligibility_failed:
-      "Aster Mail adresinizi değiştirip değiştiremeyeceğinizi denetleyemedi.",
+      "Adresinizi değiştirip değiştiremeyeceğiniz denetlenemedi.",
     address_change_domain_label: "Alan adı",
     primary_address_set: "Birincil adres güncellendi",
     primary_address_reset: "Varsayılan adresine sıfırla",
@@ -5196,21 +5396,21 @@ export const tr = {
       "Bu takma adı yeniden etkinleştirmek için yükseltin",
     invalid_address: "Geçerli bir e-posta adresi girin.",
     alias_already_taken:
-      "Bu takma ad zaten kullanılıyor. Farklı bir tane işe yarar.",
+      "Bu takma ad zaten kullanılıyor. Farklı bir tane deneyin.",
     alias_create_failed:
-      "Bu takma ad kaydedilmedi. Tekrar deneyin. Diğer takma adlarınız değişmedi.",
-    alias_generate_failed: "Şu anda takma ad oluşturulamadı. Tekrar deneyin.",
+      "Bu takma ad oluşturulamadı. Tekrar deneyin. Diğer takma adlarınız değişmedi.",
+    alias_generate_failed: "Takma ad oluşturulamadı. Tekrar deneyin.",
     alias_invalid:
-      "Bu takma ad geçerli değil. İzin verilen karakterler harfler, rakamlar, noktalar, alt çizgiler ve tirelerdir.",
+      "Bu takma ad geçerli değil. Yalnızca harf, rakam, nokta, alt çizgi ve kısa çizgi kullanın.",
     domain_not_available:
-      "Bu alan adı şu anda kullanılamıyor. Başka biri işe yarar.",
-    failed_create_address: "Tekrar deneyin.",
+      "Bu alan adı şu anda kullanılamıyor. Farklı bir tane deneyin.",
+    failed_create_address: "Bu adres kaydedilemedi. Tekrar deneyin.",
     domain_limit_reached: "Alan Adı Sınırına Ulaşıldı",
     add_custom_domain: "Özel Alan Adı Ekle",
     domain_name_label: "Alan Adı",
     invalid_domain: "Geçerli bir alan adı girin.",
     failed_add_domain:
-      "Bu alan adı eklenmedi. Tekrar deneyin. Diğer alan adlarınız değişmedi.",
+      "Bu alan adı eklenemedi. Tekrar deneyin. Diğer alan adlarınız değişmedi.",
     configure_dns_for: "{{domain}} için DNS yapılandırması",
     dns_instruction_login:
       "Alan adı kayıt firmanıza veya DNS sağlayıcınıza giriş yapın",
@@ -5243,67 +5443,76 @@ export const tr = {
     security_auto: "Otomatik",
     security_implicit: "Örtük",
     security_none: "Yok",
-    email_required: "Burada bir e-posta adresine ihtiyaç var.",
+    email_required: "Bir e-posta adresi girin.",
     valid_email_required:
-      "Bu geçerli bir e-posta gibi görünmüyor. name@example.com gibi bir adres işe yarar.",
-    incoming_server_required: "Burada gelen posta sunucusuna ihtiyaç var.",
+      "name@example.com gibi geçerli bir e-posta adresi girin.",
+    incoming_server_required: "Gelen posta sunucusunu girin.",
     private_address_error:
-      "Bu, yerel veya özel bir adres değil, herkese açık bir posta sunucusu olmalı. Sağlayıcınızın verdiği genel ana bilgisayar adını kullanın.",
-    username_required: "Bu hesap için bir kullanıcı adına ihtiyaç var.",
-    password_required: "Bu hesap için bir parolaya ihtiyaç var.",
+      "Yerel veya özel bir adres değil, herkese açık bir posta sunucusu girin. Sağlayıcınızın verdiği genel ana bilgisayar adını kullanın.",
+    username_required: "Bu hesap için bir kullanıcı adı girin.",
+    password_required: "Bu hesap için bir parola girin.",
     connection_timeout_error:
       "5 ile 120 saniye arasında bir zaman aşımı süresi girin.",
     fill_server_first:
       "Bağlantıyı test etmek için önce sunucuyu, kullanıcı adını ve parolayı girin.",
     fill_smtp_first:
-      "Test edilebilmesi için önce giden sunucu ayrıntılarına ihtiyaç var.",
+      "Giden sunucuyu test etmek için önce ayrıntılarını girin.",
     fill_connection_first:
-      "Test edilebilmesi için önce bağlantı ayrıntılarına ihtiyaç var.",
+      "Bağlantıyı test etmek için önce bağlantı ayrıntılarını girin.",
     connection_test_failed:
-      "Bağlantı testi geçmedi. Aşağıdaki sunucu, bağlantı noktası ve parola, kontrol edilecek bölümlerdir. Kayıtlı bağlantınız olduğu gibi.",
-    account_updated: "Hesap başarıyla güncellendi",
-    account_added: "Hesap başarıyla eklendi",
+      "Bağlantı testi başarısız oldu. Aşağıdaki sunucuyu, bağlantı noktasını ve parolayı kontrol edin. Kayıtlı bağlantınız değişmedi.",
+    account_updated: "Hesap güncellendi",
+    account_added: "Hesap eklendi",
     account_settings_not_saved:
       "Hesap kaydedildi ancak eşitleme ve gelişmiş ayarları kaydedilmedi",
     failed_update_account:
-      "Bu hesap güncellenmedi. Tekrar deneyin. Önceki ayarlar hâlâ geçerli.",
-    failed_add_account: "Tekrar deneyin.",
+      "Bu hesap güncellenemedi. Tekrar deneyin. Önceki ayarlarınız hâlâ geçerli.",
+    failed_add_account: "Bu hesap eklenemedi. Tekrar deneyin.",
     switch_failed: "Hesaplar arasında geçiş yapılamadı. Tekrar deneyin.",
-    unexpected_error: "Bir şey beklendiği gibi çalışmadı. Tekrar deneyin.",
+    unexpected_error: "Bir sorun oluştu. Tekrar deneyin.",
     failed_sync:
-      "Eşitleme tamamlanmadı, otomatik olarak yeniden deneyeceğiz. Her iki taraftaki postanız güvende.",
+      "Eşitleme tamamlanmadı. Aster Mail otomatik olarak yeniden dener ve her iki taraftaki postanız güvende.",
     failed_delete_emails_external:
-      "Bu e-postalar bağlı hesabınızdan kaldırılmadı. Tekrar deneyin.",
+      "Bu e-postalar bağlı hesabınızdan kaldırılamadı. Tekrar deneyin.",
     failed_fetch_folders_external:
-      "Bağlı hesabınızdaki klasörler yüklenmedi. Tekrar deneyin.",
+      "Bağlı hesabınızdaki klasörler yüklenemedi. Tekrar deneyin.",
     external_sign_in_rejected:
       "Posta sunucusu bu kullanıcı adını ve parolayı kabul etmedi. Bilgileri yeniden kontrol edin. Sağlayıcınız uygulama parolası istiyorsa bunun yerine onu girin.",
+    external_mailbox_access_off:
+      "E-posta sağlayıcınız oturum açmayı kabul etti ancak posta kutusunu açmadı. Bu hesabı kullanmak için e-posta hesabınızın ayarlarında IMAP erişimini açın ve tekrar deneyin.",
     external_server_unreachable:
       "Aster Mail bu posta sunucusuna bağlanamadı. Sunucu adını, bağlantı noktasını ve güvenlik ayarını kontrol edip yeniden deneyin.",
     external_reconnect_required:
       "Sağlayıcınız bu hesap için kayıtlı oturum açma bilgilerini artık kabul etmiyor. Hesabı kullanmaya devam etmek için yeniden bağlayın.",
     external_message_rejected:
       "Bu hesabın posta sunucusu bu iletiyi göndermeyi reddetti.",
+    external_send_reconnect_required: "Bu hesaptan göndermek için hesabı yeniden bağlayın ve Aster Mail'in e-posta göndermesine izin verin.",
+    external_provider_not_ready: "Sağlayıcınız oturum açmayı kabul etti ancak posta kutusunu Aster Mail için henüz açmadı. Birkaç dakika bekleyin, ardından tekrar deneyin.",
+    oauth_folder_picker_title: "Eşitlenecek klasörleri seçin",
+    oauth_folder_picker_description: "Aster Mail yalnızca seçtiğiniz klasörlerdeki e-postaları kopyalar. Gelen Kutusu zaten seçili.",
+    oauth_folder_picker_load_failed: "Bu hesabın klasörleri yüklenemedi.",
+    oauth_folder_picker_none_selected: "En az bir klasör seçin.",
+    oauth_folder_picker_start: "Eşitlemeyi başlat",
     show_password_toggle: "Parolayı göster",
     hide_password_toggle: "Parolayı gizle",
     hide_smtp_password: "SMTP parolasını gizle",
     show_smtp_password: "SMTP parolasını göster",
-    please_enter_password: "Devam etmek için parolanıza ihtiyaç var.",
+    please_enter_password: "Devam etmek için parolanızı girin.",
     please_enter_2fa_code:
-      "Kimlik doğrulayıcı uygulamanızdaki güncel koda burada ihtiyaç var.",
+      "Kimlik doğrulayıcı uygulamanızdaki güncel kodu girin.",
     invalid_2fa_code:
-      "Bu kod örtüşmedi. Kimlik doğrulayıcı uygulamanızdaki güncel kod işe yarar.",
+      "Bu kod eşleşmiyor. Kimlik doğrulayıcı uygulamanızdaki güncel kodu girin.",
     incorrect_password_error:
       "Parola yanlış. Tekrar deneyin. Hesabınız kilitlenmedi.",
     failed_retrieve_auth: "Giriş bilgileriniz yüklenemedi. Tekrar deneyin.",
     failed_verify_password: "Parola yanlış. Tekrar deneyin.",
     failed_export_private_key:
-      "Anahtarınız şu anda dışa aktarılamadı. Tekrar deneyin. Anahtarınız değişmedi.",
+      "Anahtarınız dışa aktarılamadı. Tekrar deneyin. Anahtarınız değişmedi.",
     type_regenerate: "regenerate yazın",
     client_side_encryption: "İstemci Tarafı Şifreleme",
     client_side_encryption_description:
       "Tüm şifreleme, veriler cihazınızdan ayrılmadan önce tarayıcınızda gerçekleşir",
-    zero_knowledge_storage: "Sıfır Bilgi Depolama",
+    zero_knowledge_storage: "Sıfır Erişimli Depolama",
     zero_knowledge_storage_description:
       "Saklanan verilerinizi okuyamayız. Anahtarları yalnızca siz tutarsınız.",
     email_content_attachments: "E-posta içeriği ve ekler",
@@ -5311,23 +5520,23 @@ export const tr = {
     drafts_signatures: "Taslaklar ve imzalar",
     contact_information_label: "Kişi bilgileri",
     auto_discover_keys_description:
-      "Oluştururken WKD ve anahtar sunucularını otomatik ara",
+      "Yazarken alıcı anahtarlarını WKD, DANE ve anahtar sunucularında ara",
     key_published_wkd: "Anahtar WKD'ye yayınlandı",
     key_removed_wkd: "Anahtar WKD'den kaldırıldı",
     failed_publish_wkd:
-      "Genel anahtarınız genel dizinde yayımlanmadı. Tekrar deneyin. Anahtarlarınız değişmedi.",
+      "Genel anahtarınız genel dizinde yayımlanamadı. Tekrar deneyin. Anahtarlarınız değişmedi.",
     failed_remove_wkd:
-      "Anahtarınız genel dizinden kaldırılmadı. Tekrar deneyin.",
+      "Anahtarınız genel dizinden kaldırılamadı. Tekrar deneyin.",
     key_published_keyserver: "Anahtar sunucuya yayınlandı",
     keyserver_publish_unconfirmed:
       "Yayınlama isteği gönderildi ancak durum doğrulanamadı.",
     failed_publish_keyserver:
-      "Genel anahtarınız anahtar sunucusunda yayımlanmadı. Tekrar deneyin.",
+      "Genel anahtarınız anahtar sunucusunda yayımlanamadı. Tekrar deneyin.",
     mailto_unregister_manual:
       "Aster Mail'in mailto bağlantılarını açmasını durdurmak için işleyiciyi tarayıcı ayarlarınızdan kaldırın.",
-    failed_save_setting: "Ayar kaydedilemedi. Lütfen tekrar deneyin.",
+    failed_save_setting: "Bu ayar kaydedilemedi. Tekrar deneyin.",
     keys_cannot_remove_keyservers:
-      "Bir anahtar genel anahtar sunucusuna gönderildikten sonra geri çekilemez. Yayımlamadan önce iyice düşünmeye değer.",
+      "Bir anahtar genel anahtar sunucusuna gönderildikten sonra kaldırılamaz. Yayımlamadan önce bunu dikkatlice değerlendirin.",
     copied_to_clipboard: "Panoya kopyalandı",
     category_storage_limits: "Depolama ve Sınırlar",
     category_email_features: "E-posta Özellikleri",
@@ -5436,25 +5645,25 @@ export const tr = {
     enter_password_to_confirm: "Onaylamak için parolanızı girin",
     password_min_8: "En az 8 karakter kullanın.",
     passwords_do_not_match_folder:
-      "İki parola örtüşmüyor. Tekrar girmek çoğunlukla bunu çözer.",
+      "Parolalar eşleşmiyor. Yeniden girin.",
     choose_stronger_password:
-      "Bu parola tahmin edilmesi kolay. Daha uzun ya da daha çeşitli bir parola daha sağlam durur.",
-    enter_password_required: "Devam etmek için parolanıza ihtiyaç var.",
-    enter_current_password_required: "Lütfen mevcut parolanızı girin",
+      "Bu parola zayıf. Daha uzun veya daha çeşitli bir parola kullanın.",
+    enter_password_required: "Devam etmek için parolanızı girin.",
+    enter_current_password_required: "Mevcut parolanızı girin.",
     new_password_min_8: "En az 8 karakter kullanın.",
     new_passwords_do_not_match:
-      "İki parola örtüşmüyor. Tekrar girmek çoğunlukla bunu çözer.",
+      "Parolalar eşleşmiyor. Yeniden girin.",
     choose_stronger_new_password:
-      "Bu parola tahmin edilmesi kolay. Daha uzun ya da daha çeşitli bir parola daha sağlam durur.",
-    enter_password_confirm_required: "Devam etmek için parolanıza ihtiyaç var.",
+      "Bu parola zayıf. Daha uzun veya daha çeşitli bir parola kullanın.",
+    enter_password_confirm_required: "Devam etmek için parolanızı girin.",
     no_password_recovery_title: "Bu parola kurtarılamaz.",
     no_password_recovery_desc:
-      "Bu parolayı unutursanız, bu klasörü kimse sizin için kurtaramaz. Onu kaybetmeyeceğiniz bir yere kaydetmek önemli.",
+      "Bu parolayı unutursanız bu klasörü kimse sizin için kurtaramaz. Parolayı güvenli bir yerde saklayın.",
     folder_protected_desc:
       "Bu klasör korumalıdır. İçeriğine erişmek için parolanızı girin.",
     remove_protection_warning_title: "Bu klasörün parolasını kaldır",
     remove_protection_warning_desc:
-      "Bundan sonra hesabınıza giriş yapan herkes bu klasörü ayrı bir parola olmadan okuyabilir. Bu kapatıldığında hesabınızın kendisinin iyi korunduğundan emin olmak daha çok önem kazanır.",
+      "Bundan sonra hesabınıza giriş yapan herkes bu klasörü ayrı bir parola olmadan okuyabilir. Hesabınızın da iyi korunduğundan emin olun.",
     password_strength_label: "Parola gücü",
     all_emails_conversations: "Tüm e-postalar ve görüşmeler",
     drafts_templates: "Taslaklar ve şablonlar",
@@ -5482,7 +5691,7 @@ export const tr = {
     vision_description: "Gelişmiş görünürlük ve kontrast ayarları",
     color_vision_description:
       "Renk görüşü eksiklikleri için arayüzü uyarlamak üzere renk filtreleri uygulayın",
-    reading_description: "Daha kolay okuma için yazı tipi ve aralığı ayarlayın",
+    reading_description: "Okunabilirliği artırmak için yazı tipini ve aralığı ayarlayın",
     motion_layout_description:
       "Animasyonları ve arayüz yoğunluğunu kontrol edin",
     keyboard_shortcuts_description:
@@ -5505,11 +5714,11 @@ export const tr = {
     codes_remaining_count: "{{total}} üzerinden {{remaining}} kaldı",
     codes_used_count: "{{used}} kullanıldı",
     running_low_warning:
-      "Kurtarma kodlarınız azalıyor. Yeni bir set oluşturup güvenli bir yere saklamak sizi korunaklı tutar.",
+      "Kurtarma kodlarınız azalıyor. Yeni bir set oluşturun ve güvenli bir yerde saklayın.",
     download_pdf: "PDF İndir",
     regenerate_codes_label: "Kodları Yeniden Oluştur",
     regenerate_codes_warning:
-      "Mevcut kurtarma kodlarınız, yenilerini oluşturduğunuz anda çalışmayı bırakır. Yeni seti bu pencereyi kapatmadan önce güvenli bir yere kaydetmek korunaklı kalmanızın yoludur. Yazın",
+      "Mevcut kurtarma kodlarınız, yenilerini oluşturduğunuz anda çalışmayı bırakır. Bu pencereyi kapatmadan önce yeni seti güvenli bir yere kaydedin. Yazın",
     end_to_end_encrypted: "Uçtan Uca Şifreli",
     all_data_protected:
       "Tüm verileriniz sıfır erişimli şifrelemeyle korunmaktadır",
@@ -5531,14 +5740,9 @@ export const tr = {
       "Bu takma addan yanıt verdiğinizde gönderen adı olarak gösterilir.",
     aliases_description:
       "Ana gelen kutunuza yönlendiren alternatif e-posta adresleri oluşturun. Gizliliğinizi korumak veya gelen postaları düzenlemek için kullanın.",
-    twin_address_title: "Eşleşen adresiniz",
-    twin_address_reserved_description:
-      "{{ address }} hesabınız için ayrıldı, bu yüzden başka kimse kaydedemez. Bu adresten gönderip almak istediğinizde takma ad olarak oluşturun.",
-    twin_address_available_description:
-      "{{ address }}, diğer Aster alan adındaki eşleşen adrestir. Bu adresten gönderip almak için takma ad olarak oluşturun.",
-    twin_address_title_multiple: "Eşleşen adresleriniz",
-    twin_address_multiple_description:
-      "{{ local_part }}, {{ count }} Aster alan adında hesabınız için ayrılmıştır, bu yüzden başka kimse kaydedemez. Bu adresten gönderip almak istediğinizde takma ad olarak oluşturun.",
+    twin_address_reserved: "Size ayrıldı",
+    twin_address_available: "Kullanımınıza açık",
+    twin_address_reserved_multiple: "{{ count }} alan adında size ayrıldı",
     twin_address_create: "Takma ad oluştur",
     twin_address_dismiss: "Kapat",
     custom_domain_addresses_note:
@@ -5546,15 +5750,15 @@ export const tr = {
     alias_taken_try_different:
       "Bu takma ad zaten alınmış. Farklı bir ad deneyin.",
     upgrade_plan_more_aliases:
-      "Daha fazla takma ad oluşturmak ve ek özellikler açmak için planınızı yükseltin.",
+      "Daha fazla takma ad oluşturmak ve daha fazla özellik edinmek için planınızı yükseltin.",
     upgrade_plan_more_domains:
-      "Daha fazla alan adı eklemek ve ek özellikler açmak için planınızı yükseltin.",
+      "Daha fazla alan adı eklemek ve daha fazla özellik edinmek için planınızı yükseltin.",
     custom_domains_not_available: "Özel alan adları kullanılamıyor",
     no_aliases_yet:
       "Henüz ek takma ad yok. Gizliliğinizi korumak için bir tane oluşturun.",
     no_domains_yet: "Henüz özel alan adı yok",
     add_first_domain: "Başlamak için ilk özel alan adınızı ekleyin",
-    continue_setup: "Kuruluma Devam Et",
+    continue_setup: "Kuruluma devam et",
     verified_count: "{{count}}/5 doğrulandı",
     domain_receives_mail_send_pending:
       "Posta alıyor. Bu alan adından göndermek için kurulumu tamamlayın.",
@@ -5577,7 +5781,7 @@ export const tr = {
     special_offer_unavailable:
       "Bu teklif artık geçerli değil. Normal fiyatla yükseltme yapmaya devam edebilirsiniz.",
     special_offer_checkout_error:
-      "Ödeme başlatılırken bir sorun oluştu. Tekrar deneyin.",
+      "Ödeme başlatılamadı. Tekrar deneyin.",
     special_offer_was_price: "Önceki fiyat: aylık {{price}}",
     special_offer_original_price: "Normal fiyat: {{price}}",
     special_offer_cta: "%{{percent}} indirimi alın",
@@ -5633,13 +5837,13 @@ export const tr = {
     no_matching_domains: "Aramanızla eşleşen alan adı yok.",
     domains_send_receive_description:
       "E-posta göndermek ve almak için kendi alan adınızı ekleyin. Doğrulamayı tamamlamak için alan adınızın DNS ayarlarına erişmeniz gerekecek.",
-    verification_failed_retry: "Doğrulama başarısız. Lütfen tekrar deneyin.",
+    verification_failed_retry: "Doğrulama başarısız. Tekrar deneyin.",
     dns_propagation_close_note:
       "DNS değişikliklerinin yayılması 48 saati bulabilir. Bu sihirbazı kapatıp daha sonra doğrulayabilirsiniz.",
     configure_dns_description:
       "Alan adınızı kurmak için her adımı izleyin. Aster kayıtları doğrudan DNS üzerinden doğrular.",
     domain_input_description:
-      "Alan adınızı girin. Ekledikten sonra DNS kurulumu için yönlendirileceksiniz.",
+      "Alan adınızı girin. Ekledikten sonra Aster, DNS kurulumunda size yol gösterir.",
     domain_limit_all_used:
       "Mevcut planınızdaki tüm {{count}} alan adını kullandınız.",
     domain_without_www_note: "Alan adınızı www veya https:// olmadan girin",
@@ -5774,6 +5978,72 @@ export const tr = {
     bimi_step_of: "Adım {current} / {total}",
     bimi_step_publish: "Yayımla",
     bimi_title: "Marka logosu",
+    mta_sts_title: "MTA-STS",
+    mta_sts_set_up: "Kur",
+    mta_sts_state_locked: "Ücretli planlar",
+    mta_sts_state_retiring: "Kapatılıyor",
+    mta_sts_state_pending_dns: "DNS bekleniyor",
+    mta_sts_state_pending_certificate: "Sertifika veriliyor",
+    mta_sts_state_live: "Etkin",
+    mta_sts_state_attention: "İlgilenmeniz gerekiyor",
+    mta_sts_row_off: "Bu alan adına gönderilen e-postalar için şifreli bağlantı zorunlu olsun.",
+    mta_sts_row_locked: "Barındırılan MTA-STS; Nova, Supernova, Duo ve Family planlarında kullanılabilir.",
+    mta_sts_row_retiring: "İlkeniz kapatılıyor. Gönderenler, önbellekteki kopyalarının süresi dolduğunda şifreleme istemeyi bırakır.",
+    mta_sts_row_pending_dns: "MTA-STS ayarlarında gösterilen DNS kayıtlarını ekleyin.",
+    mta_sts_row_pending_dns_managed: "Aster, DNS kayıtlarını sizin için ekliyor. Bu işlem birkaç dakika sürebilir.",
+    mta_sts_row_pending_certificate: "DNS kayıtlarınız hazır. Aster bir sertifika veriyor.",
+    mta_sts_row_live: "Gönderenler ilkenizi bulup kullanabilir.",
+    mta_sts_row_attention: "Bir şey değişti. İncelemek için MTA-STS ayarlarını açın.",
+    mta_sts_row_inactive: "MTA-STS'yi kurmak için önce bu alan adını doğrulayın.",
+    mta_sts_attention_plan: "Planınız barındırılan MTA-STS içermiyor. İlkenizi korumak için planınızı yükseltin.",
+    mta_sts_attention_domain: "Bu alan adı doğrulanmadığı için Aster ilkenizi sunmuyor. Yeniden sunmak için alan adını doğrulayın.",
+    mta_sts_attention_certificate: "Aster, ilke ana makineniz için sertifika veremedi. CNAME kaydının gösterilen değerle eşleştiğinden emin olun ve tekrar kontrol edin.",
+    mta_sts_attention_records: "Bir veya daha fazla DNS kaydı eksik ya da eşleşmiyor. Kayıtları gösterilen değerlere göre güncelleyin.",
+    mta_sts_record_policy_host: "İlke ana makinesi",
+    mta_sts_record_policy_id: "İlke kimliği",
+    mta_sts_record_tls_reporting: "TLS raporlama",
+    mta_sts_record_optional: "İsteğe bağlı",
+    mta_sts_status_ok: "Bulundu",
+    mta_sts_status_missing: "Henüz bulunamadı",
+    mta_sts_status_wrong: "Eşleşmiyor",
+    mta_sts_status_stale: "Eski kimlik",
+    mta_sts_status_multiple: "Birden fazla kayıt",
+    mta_sts_error_throttled: "Çok hızlı değişiklik yapıyorsunuz. Birkaç dakika bekleyip tekrar deneyin.",
+    mta_sts_error_registrar: "Aster, kayıt şirketinizdeki DNS kayıtlarını güncelleyemedi. Daha sonra tekrar deneyin.",
+    mta_sts_error_record_conflict: "Bu alan adının zaten başka bir MTA-STS kaydı var. Kaydı kaldırıp tekrar deneyin.",
+    mta_sts_error_domain_in_use: "Bu alan adı için MTA-STS başka bir hesapta zaten kurulu.",
+    mta_sts_error_capacity: "Aster şu anda yeni MTA-STS ilkeleri kuramıyor. Daha sonra tekrar deneyin.",
+    mta_sts_error_not_verified: "MTA-STS'yi açmadan önce bu alan adını doğrulayın.",
+    mta_sts_error_unsupported: "Bu alan adı barındırılan MTA-STS'yi kullanamaz.",
+    mta_sts_error_not_enabled: "Bu alan adı için MTA-STS açık değil.",
+    mta_sts_locked_description: "Barındırılan MTA-STS, diğer e-posta sunucularına alan adınıza yalnızca şifreli bağlantılar üzerinden e-posta teslim etmelerini bildirir. Nova, Supernova, Duo ve Family planlarında kullanılabilir.",
+    mta_sts_intro: "MTA-STS, diğer e-posta sunucularına alan adınıza yalnızca şifreli ve doğrulanmış bağlantılar üzerinden e-posta teslim etmelerini bildirir. Aster, ilke dosyasını ve sertifikasını sizin için barındırır.",
+    mta_sts_mode_label: "Mod",
+    mta_sts_mode_testing: "Test",
+    mta_sts_mode_testing_description: "Gönderenler bağlantı sorunlarını bildirir ancak güvenli bağlantı kurulamazsa e-postayı yine de teslim eder. Bu modla başlayın.",
+    mta_sts_mode_enforce: "Zorunlu",
+    mta_sts_mode_enforce_description: "Gönderenler güvenli bağlantı kuramazsa e-postayı teslim etmez.",
+    mta_sts_turn_on: "Aç",
+    mta_sts_turning_on: "Açılıyor",
+    mta_sts_save_mode: "Modu kaydet",
+    mta_sts_records_title: "DNS kayıtları",
+    mta_sts_records_description: "Bu kayıtları DNS sağlayıcınıza ekleyin. Aster bunları otomatik olarak kontrol eder.",
+    mta_sts_records_managed: "Bu alan adının DNS'ini Aster yönetir ve bu kayıtları sizin için ekler.",
+    mta_sts_tls_reporting_description: "TLS raporlama kaydı isteğe bağlıdır. Gönderenlerden bağlantı sorunlarını Aster'a bildirmelerini ister.",
+    mta_sts_certificate_pending: "Aster, ilke ana makineniz için bir sertifika veriyor. Bu genellikle birkaç dakika sürer.",
+    mta_sts_live_message: "İlkeniz {url} adresinde etkin.",
+    mta_sts_policy_preview: "İlke dosyası",
+    mta_sts_retiring_message: "MTA-STS kapatılıyor. Gönderenler {date} tarihine kadar none modunda bir ilke alır, ardından Aster ilkeyi sunmayı bırakır. MTA-STS'yi korumak için yeniden açın.",
+    mta_sts_turn_off: "MTA-STS'yi kapat",
+    mta_sts_turn_off_description: "Gönderenler, önbellekteki ilkenin süresi dolduğunda şifreli bağlantı istemeyi bırakır.",
+    mta_sts_turn_off_title: "MTA-STS kapatılsın mı?",
+    mta_sts_turn_off_body: "Aster, gönderenlerin önbellekteki kopyayı güncellemesi için 8 gün boyunca none modunda bir ilke sunar ve ardından sunmayı bırakır. Bundan sonra DNS kayıtlarını kaldırabilirsiniz.",
+    mta_sts_turn_off_confirm: "Kapat",
+    mta_sts_check_again: "Tekrar kontrol et",
+    mta_sts_checking: "Kontrol ediliyor",
+    mta_sts_last_checked: "Son kontrol: {date}",
+    mta_sts_plan_feature: "Barındırılan MTA-STS",
+    mta_sts_plan_feature_description: "Aster, özel alan adlarınız için bir MTA-STS ilkesi barındırır; böylece gönderenler size e-postayı yalnızca şifreli bağlantılar üzerinden teslim eder.",
     bimi_turn_off: "Kapat",
     bimi_turn_off_body:
       "Logonuzun barındırılması hemen durur ve gelen kutuları bunun yerine varsayılan bir simge gösterir.",
@@ -5788,7 +6058,7 @@ export const tr = {
     catch_all_description:
       "Bu alan adındaki herhangi bir adrese gönderilen e-postaları al",
     set_host_root:
-      "Sunucuyu @ olarak ayarlayın (alan adınızı girmeyin; sağlayıcınız otomatik olarak ekler)",
+      "Sunucuyu @ olarak ayarlayın. Sağlayıcınız alan adınızı otomatik olarak eklediği için alan adınızı girmeyin.",
     use_exact_host:
       "Aşağıda gösterilen tam sunucu/adı kullanın (seçici ön ekini içerir)",
     verification_description:
@@ -5804,39 +6074,39 @@ export const tr = {
     verification_help:
       'Çoğu kayıt firmasında DNS veya Bölge Düzenleyici bölümü bulunur. "Kayıt Ekle" veya "DNS Yönet" seçeneklerini arayın. Kayıt türü olarak TXT seçin.',
     mx_help:
-      "MX kayıtları, diğer posta sunucularına alan adınız için e-postanın nereye teslim edileceğini bildirir. Öncelik numarası sunucuların denenme sırasını belirler (düşük = önce).",
+      "MX kayıtları, diğer posta sunucularına alan adınız için e-postanın nereye teslim edileceğini bildirir. Öncelik numarası, sunucuların hangi sırayla deneneceğini belirler; düşük numaralar önce denenir.",
     spf_help:
       "SPF kayıtları, alan adınız için hangi posta sunucularının e-posta göndermeye yetkili olduğunu belirten TXT kayıtlarıdır. Alan adı başına yalnızca bir SPF kaydı bulunmalıdır.",
     dkim_help:
       "DKIM, Ed25519 kriptografik imzalar kullanır. Aster üzerinden gönderilen her e-posta özel bir anahtarla imzalanır ve alıcı sunucular DNS'nizdeki bu genel anahtarı kullanarak imzayı doğrular.",
     dmarc_help:
       'DMARC, kimliği doğrulanmamış e-postaların nasıl işleneceği konusunda size kontrol sağlamak için SPF ve DKIM üzerine kuruludur. "quarantine" politikası, alıcılara şüpheli e-postaları spam olarak işaretlemelerini söyler.',
-    host_required: "{{label}} sunucusu gerekli",
+    host_required: "{{label}} sunucusunu girin.",
     host_invalid_characters:
-      "{{label}} sunucusu kullanamadığımız karakterler içeriyor. Yalnızca mail.example.com gibi ana bilgisayar adı işe yarar.",
+      "{{label}} sunucu adı geçersiz karakterler içeriyor. Yalnızca mail.example.com gibi ana bilgisayar adını girin.",
     host_private_address:
-      "Bunun yerel ya da özel bir adres değil, kamuya açık bir posta sunucusu olması gerekiyor. Sağlayıcınızın size verdiği genel ana bilgisayar adı işe yarar.",
+      "Yerel veya özel bir adres değil, herkese açık bir posta sunucusu girin. Sağlayıcınızın verdiği genel ana bilgisayar adını kullanın.",
     incoming_server_invalid:
       "Bu geçerli bir sunucu adresi değil. Yalnızca imap.example.com gibi ana bilgisayar adını girin.",
     incoming_port_error:
       "1 ile 65535 arasında bir bağlantı noktası numarası girin.",
     incoming_mail_server: "Gelen posta sunucusu",
     smtp_server: "SMTP sunucusu",
-    smtp_server_required: "SMTP sunucu adresi gerekli",
+    smtp_server_required: "SMTP sunucu adresini girin.",
     smtp_server_invalid:
-      "Bu geçerli bir giden sunucu değil. Yalnızca smtp.example.com gibi ana bilgisayar adı işe yarar.",
+      "Bu geçerli bir giden sunucu değil. Yalnızca smtp.example.com gibi ana bilgisayar adını girin.",
     smtp_private_address_error:
-      "Bu, yerel veya özel bir adres değil, herkese açık bir posta sunucusu olmalı. Sağlayıcınızın verdiği genel ana bilgisayar adını kullanın.",
+      "Yerel veya özel bir adres değil, herkese açık bir posta sunucusu girin. Sağlayıcınızın verdiği genel ana bilgisayar adını kullanın.",
     smtp_port_error:
       "1 ile 65535 arasında bir bağlantı noktası numarası girin.",
-    smtp_username_required: "SMTP kullanıcı adı gerekli",
-    smtp_password_required: "SMTP parolası gerekli",
-    label_color_invalid: "Bu renk seçilemez. Paletten bir renk seçin.",
+    smtp_username_required: "SMTP kullanıcı adını girin.",
+    smtp_password_required: "SMTP parolasını girin.",
+    label_color_invalid: "Bu renk kullanılamıyor. Paletten bir renk seçin.",
     smtp_test_failed:
-      "Giden sunucu testi geçmedi. Aşağıdaki sunucu, bağlantı noktası ve parola, kontrol edilecek bölümlerdir.",
+      "Giden sunucu testi başarısız oldu. Aşağıdaki sunucuyu, bağlantı noktasını ve parolayı kontrol edin.",
     deleted_emails_count: "{{count}} e-posta silindi",
     edit_external_account_description:
-      "Harici hesap ayarlarınızı güncelleyin. Güncellemek için kimlik bilgilerini tekrar girin.",
+      "Harici hesap ayarlarınızı güncelleyin. Kimlik bilgilerinizi değiştirmek için bunları yeniden girin.",
     add_external_account_description:
       "E-postaları içe aktarmak için harici bir POP3 veya IMAP hesabı bağlayın.",
     account_info: "Hesap Bilgisi",
@@ -5877,10 +6147,10 @@ export const tr = {
     syncing_progress: "Senkronize ediliyor ({{processed}}/{{total}})",
     fetching_emails: "E-postalar getiriliyor...",
     sync_failed:
-      "Eşitleme tamamlanmadı, otomatik olarak yeniden deneyeceğiz. Her iki taraftaki postanız güvende.",
+      "Eşitleme tamamlanmadı. Aster Mail otomatik olarak yeniden dener ve her iki taraftaki postanız güvende.",
     not_synced: "Senkronize edilmedi",
     sync_failed_detail:
-      "{{time}} tarihindeki son eşitleme tamamlanmadı. Bir kez daha denemek ya da hesap parolanıza bir göz atmak çoğunlukla bunu çözer.",
+      "{{time}} tarihindeki son eşitleme tamamlanmadı. Tekrar deneyin veya hesap parolanızı kontrol edin.",
     external_accounts: "Harici Hesaplar",
     external_accounts_description:
       "E-postaları diğer sağlayıcılardan içe aktarmak ve göndermek için harici e-posta hesaplarını bağlayın.",
@@ -5953,7 +6223,148 @@ export const tr = {
     unreadable_entries_notice:
       "Bazı girişler bu cihazda okunamıyor, bu yüzden burada gösterilmiyor.",
     external_accounts_limit_reached:
-      "En fazla 5 hesap bağlayabilirsin. Başka bir hesap eklemek için önce birini kaldır.",
+      "En fazla {{count}} hesap bağlayabilirsin. Başka bir hesap eklemek için önce birini kaldır.",
+    ext_v2_smtp_verify_failed: "SMTP sunucusu oturum açmayı reddetti. Sunucuyu, bağlantı noktasını, kullanıcı adını ve parolayı kontrol edip tekrar deneyin.",
+    ext_v2_send_only_credentials_invalid: "Bazı gönderim bilgileri geçerli değil. Her alanı kontrol edip tekrar deneyin.",
+    ext_v2_mode_invalid: "Bu hesap türü desteklenmiyor.",
+    ext_v2_mode_unavailable: "Bu hesap türü hesabınız için kullanılamıyor.",
+    ext_v2_from_not_verified: "Bu hesaptan yalnızca doğrulanmış adresiyle gönderim yapabilirsiniz.",
+    ext_v2_account_paused_send: "Bu hesap duraklatıldı, bu nedenle ondan gönderim yapamazsınız. Devam ettirmek için planınızı yükseltin veya başka bir hesabı kaldırın.",
+    ext_v2_account_changed: "Siz düzenlerken bu hesap değişti. Sayfayı yenileyip tekrar deneyin.",
+    ext_v2_test_throttled: "Çok fazla bağlantı testi yapıldı. Birkaç dakika bekleyip tekrar deneyin.",
+    ext_v2_send_only_limit_reached: "Planınızın yalnızca gönderim hesabı sınırına ulaştınız.",
+    ext_v2_sync_limit_reached: "Planınızın eşitlenen hesap sınırına ulaştınız.",
+    ext_v2_protocol_tooltip_smtp: "Hesabın SMTP sunucusu üzerinden gönderir",
+    ext_v2_send_only_badge: "Yalnızca gönderim",
+    ext_v2_send_only_tooltip: "Aster Mail bu adresten gönderim yapar ancak postalarını almaz.",
+    ext_v2_plan_paused_badge: "Duraklatıldı",
+    ext_v2_plan_paused_tooltip: "Bu hesap planınızın sınırını aşıyor, bu nedenle duraklatıldı. Devam ettirmek için planınızı yükseltin.",
+    ext_v2_sync_limit_footer: "Eşitlenen hesap sınırına ulaştınız. Yalnızca gönderim hesapları eklemeye devam edebilirsiniz.",
+    ext_v2_send_only_limit_footer: "Yalnızca gönderim hesabı sınırına ulaştınız. Eşitlenen hesaplar eklemeye devam edebilirsiniz.",
+    ext_v2_mode_chooser_title: "Hesap ekle",
+    ext_v2_mode_chooser_description: "Aster Mail'in bu hesapla nasıl çalışacağını seçin.",
+    ext_v2_mode_sync_title: "Postaları eşitle",
+    ext_v2_mode_sync_description: "Aster Mail hesaptaki postaları alır ve hesaptan gönderim yapabilir.",
+    ext_v2_mode_send_only_title: "Yalnızca gönderim",
+    ext_v2_mode_send_only_description: "Adresin SMTP sunucusu üzerinden gönderim yapın. Aster Mail bu hesabın postalarını hiçbir zaman almaz.",
+    ext_v2_upgrade_badge: "Yükselt",
+    ext_v2_send_only_add_title: "Yalnızca gönderim hesabı ekle",
+    ext_v2_send_only_edit_title: "Yalnızca gönderim hesabını düzenle",
+    ext_v2_send_only_description: "E-posta sağlayıcınızın SMTP bilgilerini girin. Aster Mail parolanızı şifreler ve bu hesaptan hiçbir zaman posta almaz.",
+    ext_v2_from_address: "Gönderen adresi",
+    ext_v2_from_name: "Görünen ad",
+    ext_v2_send_only_verify_note: "Kaydettiğinizde Aster Mail bu bilgileri doğrulamak için SMTP sunucusunda oturum açar.",
+    ext_v2_send_only_verifying: "Doğrulanıyor...",
+    ext_v2_field_host_invalid: "Geçerli bir SMTP sunucu adı girin.",
+    ext_v2_field_port_invalid: "465, 587 veya 2525 numaralı bağlantı noktasını kullanın.",
+    ext_v2_field_username_invalid: "Geçerli bir kullanıcı adı girin.",
+    ext_v2_field_password_invalid: "Geçerli bir parola girin.",
+    ext_v2_field_from_address_invalid: "Geçerli bir e-posta adresi girin.",
+    ext_v2_field_from_name_invalid: "Görünen ad tek satıra sığmalı ve en fazla 128 karakter olmalıdır.",
+    ext_v2_usage_send_only_accounts: "Yalnızca Gönderim Hesapları",
+    ext_v2_oauth_limit_reason: "Planınızın dış hesap sınırına ulaştınız.",
+    ext_v2_upgrade_send_only_note: "Daha fazla yalnızca gönderim hesabı eklemek için planınızı yükseltin.",
+    ext_v2_plan_free_import: "1, yalnızca içe aktarma",
+    ext_v2_plan_tip_external_accounts: "Diğer e-posta hesaplarınızdaki postaları IMAP veya POP3 ile Aster Mail'e getirin. Free planda Aster Mail tek bir hesabın postalarını tek yönlü içe aktarır.",
+    ext_v2_plan_f_send_only_accounts: "Yalnızca gönderim hesapları",
+    ext_v2_plan_tip_send_only_accounts: "Başka bir adresten o adresin SMTP sunucusu üzerinden gönderim yapın. Aster Mail bu hesaplardan hiçbir zaman posta almaz.",
+    ext_v2_plan_f_two_way_sync: "Çift yönlü eşitleme",
+    ext_v2_plan_tip_two_way_sync: "Aster Mail'de bir postayı okuduğunuzda, yıldızladığınızda, taşıdığınızda veya sildiğinizde aynı değişiklik diğer hesapta da yapılır.",
+    ext_v2_plan_f_instant_sync: "Anında eşitleme",
+    ext_v2_plan_tip_instant_sync: "Diğer hesaplarınıza gelen yeni postalar bir zamanlamaya göre değil, teslim edildiği anda gelir.",
+    ext_v2_plan_f_source_cleanup: "Kaynaktan silme",
+    ext_v2_plan_tip_source_cleanup: "Postalar Aster Mail'de güvende olduktan sonra eski kopyalar diğer hesaptan kaldırılır.",
+    ext_v2_plan_f_catch_all_send: "Herhangi bir tümünü yakala adresinden gönderim",
+    ext_v2_plan_tip_catch_all_send: "Tümünü yakala özelliği açık olan özel bir alan adındaki herhangi bir adresten gönderin ve yanıtlayın.",
+    ext_v2_plan_f_custom_domain_primary: "Birincil adres olarak özel alan adı",
+    ext_v2_plan_tip_custom_domain_primary: "Kendi alan adınızdaki bir adresi hesabınızın birincil adresi yapın.",
+    ext_v2_plan_feat_external_accounts: "Çift yönlü eşitlemeli {{value}} dış hesap",
+    ext_v2_plan_desc_external_accounts: "Çift yönlü eşitleme, anında teslim ve kaynaktaki eski postaların temizlenmesi",
+    ext_v2_plan_synced_accounts_suffix: "dış hesap (çift yönlü eşitleme)",
+    ext_v2_rule_field_source: "Şu yolla alındı",
+    ext_v2_rule_source_aster: "Aster adresi",
+    ext_v2_notify_sources_title: "Kaynaklar",
+    ext_v2_notify_sources_description: "Yeni postalar için hangi kaynakların bildirim göndereceğini seçin.",
+    ext_v2_notify_source_all: "Tüm yeni postalar",
+    ext_v2_notify_source_none: "Hiçbiri",
+    ext_v2_notify_source_save_failed: "Bildirim ayarınız kaydedilmedi. Yeniden deneyin.",
+    ext_v2_source_removed: "Kaldırılan kaynak",
+    ext_v2_source_device: "Cihazdan içe aktarma",
+    ext_v2_source_forwarding: "Yönlendirilen posta",
+    ext_v2_protocol_tooltip_oauth: "Sağlayıcınızla oturum açılarak bağlandı. Aster Mail parolanızı hiçbir zaman görmez.",
+    ext_v2_all_limits_footer: "Eşitlenen ve yalnızca gönderim hesapları sınırına ulaştınız. Başka bir hesap eklemek için birini kaldırın veya planınızı yükseltin.",
+    ext_v2_usage_synced_accounts: "Eşitlenen Hesaplar",
+    ext_v2_usage_over_limit_note: "Planınızın sınırını aşan hesaplar duraklatıldı. Devam ettirmek için planınızı yükseltin veya bir hesabı kaldırın.",
+    ext_v2_label_description: "Aster Mail bu hesaptan gelen postalara bu etiketi ekler.",
+    ext_v2_folders_inbox_note: "Gelen kutusu her zaman eşitlenir. Eşitlemek istediğiniz diğer klasörleri seçin.",
+    ext_v2_tls_description: "Sunucuyla bağlantıyı şifreleyin.",
+    ext_v2_smtp_same_description: "Giden sunucuya gelen posta kullanıcı adı ve parolasıyla oturum açın.",
+    ext_v2_folders_selected: "{{selected}} / {{total}} seçildi",
+    ext_v2_sync_frequency_description: "Aster Mail'in bu hesapta yeni postaları ne sıklıkla denetlediği.",
+    ext_v2_advanced_description: "Şifreleme yöntemi ve bağlantı zaman aşımı.",
+    ext_v2_tls_method_description: "Sunucuyla bağlantının nasıl şifrelendiği.",
+    ext_v2_timeout_description: "Bağlantı başarısız olmadan önce sunucunun beklendiği saniye.",
+    ext_v2_two_way_needs_imap: "Çift yönlü eşitleme yalnızca IMAP hesaplarıyla ve oturum açılarak bağlanan hesaplarla çalışır.",
+    ext_v2_two_way_unverified: "Çift yönlü eşitlemeyi açmak için önce bu hesaba bağlantıyı test edin.",
+    ext_v2_two_way_needs_folders: "Çift yönlü eşitlemeyi açmak için önce eşitlenecek klasörleri seçin.",
+    ext_v2_cleanup_needs_two_way: "Sunucudaki postaları temizlemek için önce çift yönlü eşitlemeyi açın.",
+    ext_v2_two_way_title: "Çift yönlü eşitleme",
+    ext_v2_two_way_label: "Değişiklikleri bu hesaba geri gönder",
+    ext_v2_two_way_description: "Aster'de postaları okuduğunuzda, işaretlediğinizde, taşıdığınızda veya sildiğinizde aynı değişiklik {{email}} hesabında da yapılır.",
+    ext_v2_two_way_on: "Çift yönlü eşitleme açık.",
+    ext_v2_two_way_off: "Çift yönlü eşitleme kapalı.",
+    ext_v2_two_way_confirm_title: "İki yönlü eşitleme açılsın mı?",
+    ext_v2_two_way_confirm_message: "Aster'da postaları okuduğunuzda, işaretlediğinizde, taşıdığınızda veya sildiğinizde aynı değişiklik {{email}} hesabında da olur. Aster'da sildiğiniz iletiler {{email}} hesabında da Çöp Kutusu'na taşınır.",
+    ext_v2_two_way_confirm_action: "Aç",
+    ext_v2_two_way_matching: "Aster mevcut postaları {{email}} ile eşleştiriyor. Şu ana kadar {{count}} ileti eşleştirildi.",
+    ext_v2_two_way_pending: "{{count}} değişiklik eşitlenmeyi bekliyor.",
+    ext_v2_two_way_failing: "{{count}} değişiklik {{email}} hesabına ulaşmadı. Aster otomatik olarak yeniden dener.",
+    ext_v2_two_way_up_to_date: "Tüm değişiklikler eşitlendi.",
+    ext_v2_two_way_paused_no_trash: "Aster, {{email}} hesabında Çöp Kutusu klasörü bulamadığı için çift yönlü eşitleme duraklatıldı.",
+    ext_v2_cleanup_title: "Sunucu temizliği",
+    ext_v2_cleanup_description: "Aster eski postaları depoladıktan sonra bunları {{email}} hesabındaki Çöp Kutusu'na taşır. İşaretli postalar yerinde kalır.",
+    ext_v2_cleanup_label: "Postaları şu süreden sonra Çöp Kutusu'na taşı",
+    ext_v2_cleanup_never: "Hiçbir zaman",
+    ext_v2_cleanup_days: "{{count}} gün",
+    ext_v2_cleanup_review_title: "İlk temizliği gözden geçirin",
+    ext_v2_cleanup_review_description: "Aster herhangi bir şeyi taşımadan önce ilk temizliğin neleri kapsadığını kontrol edin.",
+    ext_v2_cleanup_preview: "Gözden geçir",
+    ext_v2_cleanup_summary_count: "{{count}} ileti {{email}} hesabındaki Çöp Kutusu'na taşınacak.",
+    ext_v2_cleanup_summary_none: "Henüz taşınacak kadar eski ileti yok. İletiler yeterince eskidiğinde temizlik çalışır.",
+    ext_v2_cleanup_summary_oldest: "En eski ileti: {{date}}",
+    ext_v2_cleanup_summary_folders: "Klasörler: {{folders}}",
+    ext_v2_cleanup_skipped_flagged: "{{count}} işaretli ileti yerinde kalır.",
+    ext_v2_cleanup_skipped_no_id: "Aster güvenilir şekilde eşleştiremediği için {{count}} ileti yerinde kalır.",
+    ext_v2_cleanup_confirm: "Temizliği aç",
+    ext_v2_cleanup_active: "{{count}} günden eski postalar, Aster depoladıktan sonra {{email}} hesabındaki Çöp Kutusu'na taşınır.",
+    ext_v2_cleanup_confirmed: "Sunucu temizliği açık.",
+    ext_v2_cleanup_saved: "Temizlik ayarı kaydedildi.",
+    ext_v2_cleanup_paused_plan: "Planınız bunu içermediği için temizlik duraklatıldı.",
+    ext_v2_cleanup_paused_no_trash: "Aster, {{email}} hesabında Çöp Kutusu klasörü bulamadığı için temizlik duraklatıldı.",
+    ext_v2_cleanup_history: "Temizlik geçmişi",
+    ext_v2_cleanup_history_empty: "Henüz temizlik yapılmadı.",
+    ext_v2_cleanup_run_moved: "{{eligible}} iletiden {{moved}} tanesi taşındı",
+    ext_v2_cleanup_run_skipped: "{{count}} atlandı",
+    ext_v2_cleanup_run_in_progress: "Devam ediyor",
+    ext_v2_forwarding_title: "Yönlendirme adresi",
+    ext_v2_forwarding_description: "{{email}} hesabının parolasını paylaşmadan bu hesaptan posta alın. Bu adrese gönderilen postalara {{label}} etiketi eklenir.",
+    ext_v2_forwarding_step_copy: "Yukarıdaki adresi kopyalayın.",
+    ext_v2_forwarding_step_add: "{{email}} ayarlarında postaları bu adrese yönlendirin.",
+    ext_v2_forwarding_step_confirm: "{{email}} bir onay iletisi gönderirse ileti Aster'e {{label}} etiketiyle gelir.",
+    ext_v2_forwarding_create: "Adres oluştur",
+    ext_v2_forwarding_created: "Yönlendirme adresi oluşturuldu.",
+    ext_v2_forwarding_last_received: "Son alınan ileti: {{date}}",
+    ext_v2_forwarding_never_received: "Henüz posta alınmadı",
+    ext_v2_forwarding_hidden: "Bu adres bu cihazda gösterilemiyor. Yeni bir adres almak için adresi değiştirin.",
+    ext_v2_forwarding_replace: "Değiştir",
+    ext_v2_forwarding_replace_title: "Yönlendirme adresi değiştirilsin mi?",
+    ext_v2_forwarding_replace_message: "Aster yeni bir adres oluşturur ve eski adrese gelen postaları kabul etmeyi bırakır. Ardından {{email}} hesabındaki yönlendirme ayarını güncelleyin.",
+    ext_v2_forwarding_replaced: "Yönlendirme adresi değiştirildi.",
+    ext_v2_forwarding_remove: "Kaldır",
+    ext_v2_forwarding_remove_title: "Yönlendirme adresi kaldırılsın mı?",
+    ext_v2_forwarding_remove_message: "Aster bu adrese gelen postaları kabul etmeyi bırakır. Daha önce aldığınız postalar Aster'de kalır.",
+    ext_v2_forwarding_removed: "Yönlendirme adresi kaldırıldı.",
+    ext_v2_forwarding_limit: "Planınızın yönlendirme adresi sınırına ulaştınız.",
     no_allowed_senders: "İzin verilen gönderen yok",
     add_senders_allowlist_hint:
       "E-postaların her zaman gelen kutunuza ulaşmasını sağlamak için gönderen veya alan adı ekleyin",
@@ -5980,6 +6391,12 @@ export const tr = {
     import_attachments_filled: "Daha önce içe aktarılan {{count}} iletiye ekler eklendi",
     import_attachments_filled_one: "Daha önce içe aktarılan {{count}} iletiye ekler eklendi",
     import_attachment_daily_limit: "İçe aktarılan ekler için bugünkü sınıra ulaştınız, bu nedenle bazı iletiler ekleri olmadan geldi. Ekleri eklemek için aynı dosyayı yarın yeniden içe aktarın.",
+    import_review_attachments_free: "{{count}} iletide ek var. Ücretsiz planda bu iletiler ekleri olmadan gelir. Ekleri korumak için içe aktarmadan önce planınızı yükseltin.",
+    import_review_attachments_free_one: "{{count}} iletide ek var. Ücretsiz planda bu ileti ekleri olmadan gelir. Ekleri korumak için içe aktarmadan önce planınızı yükseltin.",
+    import_attachments_skipped_free: "Ücretsiz planda dosyadan içe aktarma ekleri içermediği için {{count}} ileti ekleri olmadan geldi. Ekleri eklemek için planınızı yükseltin ve aynı dosyaları yeniden içe aktarın. İletileriniz yinelenmez.",
+    import_attachments_skipped_free_one: "Ücretsiz planda dosyadan içe aktarma ekleri içermediği için {{count}} ileti ekleri olmadan geldi. Ekleri eklemek için planınızı yükseltin ve aynı dosyaları yeniden içe aktarın. İletileriniz yinelenmez.",
+    import_attachments_skipped_retry: "{{count}} ileti ekleri olmadan geldi. Ekleri eklemek için aynı dosyaları daha sonra yeniden içe aktarın. İletileriniz yinelenmez.",
+    import_attachments_skipped_retry_one: "{{count}} ileti ekleri olmadan geldi. Ekleri eklemek için aynı dosyaları daha sonra yeniden içe aktarın. İletileriniz yinelenmez.",
     import_review_ready: "{{count}} e-posta içe aktarılmaya hazır.",
     import_review_ready_one: "{{count}} e-posta içe aktarılmaya hazır.",
     import_review_trash_found: "Bunlardan {{count}} tanesi eski hesabınızda Çöp Kutusu'ndaydı. Nereye taşınacaklarını seçin.",
@@ -6006,9 +6423,18 @@ export const tr = {
       "Göndereni veya içeriği olmayan {{count}} ileti atlandı",
     import_invalid_skipped_one:
       "Göndereni veya içeriği olmayan {{count}} ileti atlandı",
+    import_too_large_skipped:
+      "{{count}} e-posta {{limit}} MB sınırını aştığı için içe aktarılmadı",
+    import_too_large_skipped_one:
+      "{{count}} e-posta {{limit}} MB sınırını aştığı için içe aktarılmadı",
     import_folder_hint:
       "Bazı e-postaları bulamıyor musunuz? Spam ve Gönderilmiş klasörlerini kontrol edin - içe aktarılan e-postalar orada sıralanmış olabilir.",
     n_failed_count: "{{count}} başarısız",
+    import_failure_read_failed: "{{count}} öğe dosyadan okunamadı",
+    import_failure_prepare_failed: "{{count}} öğe içe aktarma için hazırlanamadı",
+    import_failure_server_rejected: "{{count}} öğe sunucu tarafından kabul edilmedi",
+    import_failure_upload_failed: "{{count}} öğe yüklenemedi. Bağlantınızı kontrol edin.",
+    import_retry_failed: "Başarısız olanları yeniden dene",
     import_folders_skipped:
       "{{count}} klasör oluşturulamadı, bu yüzden iletileri gelen kutunuzda.",
     import_folders_skipped_one:
@@ -6024,12 +6450,12 @@ export const tr = {
     import_labels_skipped_one:
       "{{count}} etiket oluşturulamadı, bu yüzden iletileri bu etiketler olmadan içe aktarılır.",
     storage_quota_reached:
-      "Depolama alanınız dolu. Planınızı yükseltmek ya da bir miktar e-postayı kaldırmak daha fazla içe aktarım için yer açar.",
+      "Depolama alanınız dolu. Daha fazla içe aktarım için yer açmak üzere planınızı yükseltin veya bazı e-postaları silin.",
     no_emails_in_file:
       "Seçilen dosyalarda e-posta bulunamadı. Her dosyanın desteklenen bir biçimde olduğundan emin olun (MBOX, EML, CSV veya PST).",
     import_failed:
       "İçe aktarma tamamlanmadı. Tekrar deneyin. Mevcut verileriniz değişmedi.",
-    failed_to_parse_file: "Bu dosya okunamadı. Farklı biri işe yarar.",
+    failed_to_parse_file: "Bu dosya okunamadı. Farklı bir dosya deneyin.",
     plan_storage_value: "{{value}} depolama",
     plan_aliases_count: "{{count}} takma ad",
     plan_domains_count: "{{count}} alan adı",
@@ -6037,7 +6463,7 @@ export const tr = {
     keeps_copy: "Kopya saklar",
     vacation_reply_title: "Tatil Otomatik Yanıtı",
     vacation_reply_description:
-      "Uzaktayken gelen e-postalar için otomatik yanıt ayarlayın. Yalnızca gönderici/alıcı meta verilerini kullanır, e-posta içeriğine erişmez.",
+      "Uzaktayken gelen e-postalar için otomatik yanıt ayarlayın. Yalnızca gönderici ve alıcı meta verilerini kullanır, e-posta içeriğine erişmez.",
     vacation_reply_subject: "Konu",
     vacation_reply_body: "Mesaj",
     vacation_reply_start_date: "Başlangıç tarihi",
@@ -6055,8 +6481,8 @@ export const tr = {
     vacation_reply_empty: "Otomatik yanıt yapılandırılmadı",
     vacation_reply_saved: "Otomatik yanıt kaydedildi",
     vacation_reply_deleted: "Otomatik yanıt silindi",
-    vacation_reply_toggled_on: "Otomatik yanıt etkinleştirildi",
-    vacation_reply_toggled_off: "Otomatik yanıt devre dışı bırakıldı",
+    vacation_reply_toggled_on: "Tatil yanıtı açıldı",
+    vacation_reply_toggled_off: "Tatil yanıtı kapatıldı",
     blocked_senders_title: "Engellenen Göndericiler",
     blocked_senders_description:
       "Engellenen göndericilerden gelen e-postalar gelen kutunuzdan otomatik olarak filtrelenir.",
@@ -6066,7 +6492,7 @@ export const tr = {
     blocked_senders_count: "{{count}} engellenen gönderen",
     blocked_date: "Engellenme tarihi: {{date}}",
     snooze_description:
-      "İstenmeyen abonelikleri uyku moduna alın. Ertelenen göndericiler gelen kutunuzdan otomatik olarak filtrelenir.",
+      "İstenmeyen abonelikleri erteleyin. Aster, ertelenen göndericileri gelen kutunuzdan otomatik olarak filtreler.",
     active_count: "Aktif ({{count}})",
     snoozed_count: "Ertelenen ({{count}})",
     snooze_count: "Ertele ({{count}})",
@@ -6074,7 +6500,25 @@ export const tr = {
     scanning_progress: "Taranıyor ({{processed}}/{{total}})",
     no_snoozed_senders: "Ertelenen gönderen yok",
     no_subscriptions_detected: "Abonelik algılanmadı",
-    snoozed_appear_here: "Ertelediğiniz göndericiler burada görünecek",
+    delete_selected_subscriptions: "Sil ({{count}})",
+    delete_subscriptions_title: "{{count}} abonelik silinsin mi?",
+    delete_subscriptions_title_one: "{{count}} abonelik silinsin mi?",
+    delete_subscriptions_body: "Silinen girişleri geri yükleyemezsiniz. Bir gönderen size tekrar e-posta gönderirse bu listede yeniden görünür.",
+    bulk_unsubscribe_pages_note: "Web sitesi kullanan göndericiler ardından listelenir, böylece onları tek tek tamamlayabilirsiniz.",
+    bulk_unsubscribe_position: "{{current}} / {{total}}",
+    bulk_unsubscribe_pages_title: "Her web sitesinde tamamlayın",
+    bulk_unsubscribe_pages_body: "Bu göndericiler otomatik istekleri kabul etmiyor. Sayfayı açın, orada abonelikten çıkın ve ardından tamamlandı olarak işaretleyin.",
+    bulk_unsubscribe_mark_done: "Tamamlandı olarak işaretle",
+    bulk_unsubscribe_summary_title: "Abonelikten çıkma sonuçları",
+    bulk_unsubscribe_summary_automatic: "Otomatik olarak çıkıldı",
+    bulk_unsubscribe_summary_website: "Web sitesinde çıkıldı",
+    bulk_unsubscribe_summary_skipped: "Atlandı",
+    bulk_unsubscribe_summary_failed: "Çıkılamadı",
+    bulk_unsubscribe_summary_note: "Atladığınız veya çıkılamayan göndericiler Etkin listenizde kalır.",
+    subscriptions_deleted: "{{count}} abonelik silindi",
+    subscriptions_deleted_one: "{{count}} abonelik silindi",
+    delete_subscriptions_failed: "Seçilen abonelikler silinemedi. Tekrar deneyin.",
+    snoozed_appear_here: "Ertelediğiniz göndericiler burada görünür",
     scan_inbox_description:
       "Bültenleri ve pazarlama e-postalarını algılamak için 'Gelen Kutusunu Tara' düğmesine tıklayın",
     emails_count: "{{count}} e-posta",
@@ -6089,9 +6533,9 @@ export const tr = {
     signature_off: "Kapalı",
     signature_auto: "Otomatik",
     signature_manual: "Elle",
-    signature_off_description: "E-postalarınıza imza eklenmeyecek.",
+    signature_off_description: "E-postalarınıza imza eklenmez.",
     signature_auto_description:
-      "Varsayılan imzanız otomatik olarak yeni e-postalara eklenecek.",
+      "Varsayılan imzanız yeni e-postalara otomatik olarak eklenir.",
     signature_manual_description:
       "E-posta yazarken elle imza ekleyebilirsiniz.",
     your_signatures: "İmzalarınız ({{count}})",
@@ -6129,10 +6573,10 @@ export const tr = {
     signature_alias: "Şuna uygula",
     signature_alias_default: "Tüm takma adlar (varsayılan)",
     signature_alias_in_use:
-      "Başka bir imza bu takma adı zaten kullanıyor. Farklı bir tane işe yarar.",
+      "Başka bir imza bu takma adı zaten kullanıyor. Farklı bir takma ad seçin.",
     signature_placement_inherit: "Genel ayarı kullan",
     signature_alias_conflict_error:
-      "Başka bir imza bu takma adı zaten kullanıyor. Burada farklı bir takma ad işe yarar.",
+      "Başka bir imza bu takma adı zaten kullanıyor. Farklı bir takma ad seçin.",
     email_templates_title: "E-posta Şablonları",
     email_templates_description:
       "Yeniden kullanılabilir e-posta şablonları oluşturun ve yönetin. Tüm şablonlar uçtan uca şifrelidir.",
@@ -6146,7 +6590,7 @@ export const tr = {
     template_content_placeholder:
       "Merhaba [İsim],\n\nBir toplantı planlamak istiyorum...\n\nSaygılarımla",
     placeholders_hint:
-      "Kullanırken özelleştirmek için [İsim], [Tarih] gibi yer tutucular kullanın.",
+      "Her e-postayı özelleştirmek için [İsim] ve [Tarih] gibi yer tutucular kullanın.",
     update_template: "Şablonu Güncelle",
     create_template: "Şablon Oluştur",
     no_templates_yet: "Henüz şablon yok",
@@ -6159,7 +6603,7 @@ export const tr = {
     auto_delete_spam_after: "Spam'i şu süre sonra otomatik sil:",
     auto_delete_trash_after: "Çöp kutusunu şu süre sonra otomatik sil:",
     auto_delete_trash_description:
-      "Bu süreden eski Çöp Kutusu e-postaları kalıcı olarak silinir.",
+      "E-postalar, Çöp Kutusu'na taşındıktan bu süre sonra kalıcı olarak silinir.",
     spam_delete_hint: "Bu süreden eski spam e-postalar kalıcı olarak silinecek",
     save_changes: "Değişiklikleri Kaydet",
     spam_low: "Düşük",
@@ -6204,8 +6648,8 @@ export const tr = {
     export_settings: "Ayarları Dışa Aktar",
     import_settings_button: "Ayarları İçe Aktar",
     invalid_settings_format:
-      "Bu dosya beklenen ayar biçimine uymuyor. Farklı bir dışa aktarım işe yarar. Mevcut ayarlarınız olduğu gibi.",
-    settings_imported: "Ayarlar başarıyla içe aktarıldı",
+      "Bu dosya beklenen ayar biçimine uymuyor. Farklı bir dışa aktarım dosyası deneyin. Mevcut ayarlarınız değişmedi.",
+    settings_imported: "Ayarlar içe aktarıldı",
     rule_name_optional: "Kural Adı (isteğe bağlı)",
     rule_name_placeholder: "örn., İş e-postaları, Bülten yedekleme...",
     conditions: "Koşullar",
@@ -6237,7 +6681,7 @@ export const tr = {
     tls_information: "TLS Bilgisi",
     run_health_check: "Sağlık Kontrolü Yap",
     connection_failed:
-      "Bağlanamadık. Ayarlarınıza bir kez daha bakmak, ardından tekrar denemek çoğunlukla bunu çözer.",
+      "Bağlanılamadı. Ayarlarınızı kontrol edip tekrar deneyin.",
     removed_forwarding_rule: '"{{ name }}" yönlendirme kuralı kaldırıldı',
     removed_forwarding_rules_count: "{{ count }} yönlendirme kuralı kaldırıldı",
     removed_forwarding_rules_count_one:
@@ -6255,6 +6699,7 @@ export const tr = {
     swipe_left: "Sola kaydır",
     swipe_right: "Sağa kaydır",
     swipe_none: "Yok",
+    swipe_toggle_read: "Okundu veya okunmadı olarak işaretle",
     swipe_actions_description:
       "E-postalarda sola veya sağa kaydırdığınızda ne olacağını seçin.",
     badges_title: "Rozetler",
@@ -6269,15 +6714,15 @@ export const tr = {
     encryption_banner_you: "Siz",
     encryption_banner_recipient: "Alıcı",
     storage_format_title: "Depolama formatı",
-    storage_format_aster_server: "Aster Sunucusu",
+    storage_format_aster_server: "Aster sunucusu",
     storage_format_decentralized_ipfs: "Özel IPFS",
     storage_format_ipfs_confirm_title: "IPFS depolamaya geç",
     choose_notification_events:
       "Hangi etkinliklerin bildirim tetikleyeceğini seçin",
     quiet_hours_schedule: "Zamanlama",
-    conversation_grouping: "Görüşme Gruplaması",
-    conversation_grouping_confirm_title: "Emin misiniz?",
-    show_message_size: "Mesaj Boyutunu Göster",
+    conversation_grouping: "Görüşme gruplaması",
+    conversation_grouping_confirm_title: "Görüşme gruplaması kapatılsın mı?",
+    show_message_size: "Mesaj boyutunu göster",
     relative_dates: "Göreli tarihler",
     relative_dates_description:
       "Son iletilerde tarih yerine Bugün ve Dün gösterilir",
@@ -6296,48 +6741,48 @@ export const tr = {
     info_compose_from_selected_alias_title: "Seçili takma addan yaz",
     info_compose_from_selected_alias_description:
       "Bu ayar açıkken, kenar çubuğunda bir takma ad açıkken başlattığınız yeni ileti o takma addan gönderilir. Yanıtlar, iletmeler ve taslaklar kendi gönderenini korur; Kimden adresini göndermeden önce yine de değiştirebilirsiniz.",
-    show_alias_indicators: "Takma Ad Göstergelerini Göster",
+    show_alias_indicators: "Takma ad göstergelerini göster",
     show_alias_indicators_description:
       "Takma adlarınızdan birine gelen mesajları işaretler",
     auto_save_recipients: "Son alıcıları otomatik kaydet",
     disable_recent_recipients_title: "Son alıcılar devre dışı bırakılsın mı?",
-    disable_and_clear: "Devre Dışı Bırak ve Verileri Temizle",
-    default_email_app: "Varsayılan E-posta Uygulaması",
-    manage_plan: "Planı Yönet",
+    disable_and_clear: "Devre dışı bırak ve verileri temizle",
+    default_email_app: "Varsayılan e-posta uygulaması",
+    manage_plan: "Planı yönet",
     manage_plan_description: "Aboneliğinizde değişiklik yapın",
-    change_plan: "Plan Değiştir",
+    change_plan: "Planı değiştir",
     change_plan_description:
       "Faturalandırma portalı üzerinden aboneliğinizi yükseltin veya düşürün",
     cancel_plan_warning:
       "Faturalandırma döneminizin sonuna kadar premium özelliklerinizi kullanmaya devam edersiniz, ardından planınız Ücretsiz'e geçer. E-postalarınız, kişileriniz ve ayarlarınız sizinle kalır.",
-    checkout_welcome: "Aster'e hoş geldiniz! Aboneliğiniz aktif.",
+    checkout_welcome: "Aster'e hoş geldiniz. Aboneliğiniz etkin.",
     grace_period_remaining:
       "Planınız Ücretsiz'e geçmeden önce ödeme yöntemini güncellemek için {{days}} gününüz var.",
-    update_payment_method: "Ödeme Yöntemini Güncelle",
+    update_payment_method: "Ödeme yöntemini güncelle",
     currency: "Para Birimi",
     select_currency: "Para birimi seçin",
-    switch_to_yearly: "Yıllığa Geç",
-    switch_to_monthly: "Aylığa Geç",
-    switch_billing_confirm: "Faturalandırma Döngüsünü Değiştir",
-    billing_switched: "Faturalandırma döngüsü başarıyla değiştirildi",
+    switch_to_yearly: "Yıllığa geç",
+    switch_to_monthly: "Aylığa geç",
+    switch_billing_confirm: "Faturalandırma döngüsünü değiştir",
+    billing_switched: "Faturalandırma döngüsü değiştirildi",
     failed_switch_billing:
-      "Faturalandırma döneminiz değişmedi. Tekrar deneyin. Mevcut döneminiz hâlâ geçerli.",
+      "Faturalandırma döngünüz değiştirilemedi. Tekrar deneyin. Mevcut döngünüz hâlâ geçerli.",
     current_billing_interval: "{{interval}} faturalandırılır",
     switching_billing: "Değiştiriliyor...",
-    billing_banner_title: "Aster ile Daha Fazlasını Açın",
-    billing_banner_cta: "Seçenekleri Keşfet",
-    storage_addons: "Ek Depolama",
+    billing_banner_title: "Aster ile daha fazlasını elde edin",
+    billing_banner_cta: "Seçenekleri keşfet",
+    storage_addons: "Ek depolama",
     per_month_short: "/ay",
-    add_storage: "Depolama Ekle",
+    add_storage: "Depolama ekle",
     popular: "Popüler",
-    best_value: "En İyi Değer",
-    purchase_addon: "Eklenti Satın Al",
-    addon_purchased: "Depolama eklentisi başarıyla satın alındı.",
+    best_value: "En iyi değer",
+    purchase_addon: "Eklenti satın al",
+    addon_purchased: "Depolama eklentisi satın alındı.",
     cancel_addon: "İptal Et",
-    addon_cancelled: "Depolama eklentisi başarıyla iptal edildi.",
-    active_addons: "Aktif Eklentileriniz",
+    addon_cancelled: "Depolama eklentisi iptal edildi.",
+    active_addons: "Etkin eklentileriniz",
     no_active_addons: "Aktif depolama eklentisi yok.",
-    confirm_cancel_addon: "Depolama Eklentisini İptal Et",
+    confirm_cancel_addon: "Depolama eklentisini iptal et",
     addon_purchase_failed:
       "Eklenti satın alma işlemi başlatılamadı. Tekrar deneyin. Faturalandırmanız değişmedi.",
     addon_cancel_failed:
@@ -6363,11 +6808,11 @@ export const tr = {
     subscribe: "Abone Ol",
     free_plan_includes: "3 takma ad · 1 özel alan adı",
     upgrade_for_more:
-      "Daha fazla depolama, takma ad ve özellik açmak için yükseltin",
+      "Daha fazla depolama, takma ad ve özellik için yükseltin",
     free_upgrade_title: "{{plan}} ile daha fazlasını yapın",
     free_upgrade_price_note: "Planlar ayda {{price}} fiyatından başlar.",
-    upgrade_for_more_short: "Daha fazlası için açın",
-    plans_coming_soon: "Plan abonelikleri yakında geliyor. Takipte kalın!",
+    upgrade_for_more_short: "Daha fazlası için yükseltin",
+    plans_coming_soon: "Plan abonelikleri yakında geliyor.",
     plan_f_storage: "{{value}} şifreli depolama",
     plan_f_attachments: "{{value}} eke kadar",
     plan_f_aliases: "{{value}} e-posta takma adı",
@@ -6394,9 +6839,9 @@ export const tr = {
     plan_tip_reverse_alias:
       "Gerçek adresini göstermeden her e-postayı yanıtla.",
     plan_tip_alias_directory:
-      "herhangibirsey.anahtar@astermail.org adresine gelen e-posta anında yeni bir takma ad oluşturur.",
+      "herhangibirsey.anahtar@astermail.org adresine gönderilen e-posta otomatik olarak yeni bir takma ad oluşturur.",
     plan_tip_instant_alias_delete:
-      "Takma adları sil ve hayalet takma adları hemen sonlandır: Supernova'da 30 günlük silme beklemesi yok.",
+      "Takma adları hemen silin ve hayalet takma adların süresini hemen sona erdirin. Supernova'da 30 günlük bekleme yoktur.",
     plan_tip_zero_knowledge:
       "Zorlansak bile saklanan postalarınızı okuyamayız. Anahtarlarınız saklanmadan önce parolanızla şifrelenir, bu yüzden onları asla şifresiz görmeyiz.",
     plan_tip_tracker_protection:
@@ -6451,10 +6896,10 @@ export const tr = {
     plan_f_quiet_hours: "Sessiz saatler",
     storage_approaching_title: "Depolama alanı doluyor.",
     storage_approaching_description:
-      "Depolama alanınızın %75'inden fazlasını kullandınız. Alanınız dolmadan önce bazı eski e-postaları silin veya planınızı yükseltin.",
+      "Depolama alanınızın %75'inden fazlasını kullandınız. Alanınızın dolmaması için bazı eski e-postaları silin veya planınızı yükseltin.",
     storage_warning_title: "Depolama alanınız azalıyor.",
     storage_warning_description:
-      "Depolama alanınızın %90'ından fazlasını kullandınız. Yeni postaları almaya devam etmek için bazı e-postaları silin veya planınızı yükseltin.",
+      "Depolama alanınızın %90'ından fazlasını kullandınız. Posta almaya devam etmek için bazı e-postaları silin veya planınızı yükseltin.",
     storage_overview_description:
       "Alanınızı neyin kullandığını görün ve ihtiyacınız olmayanları temizleyin.",
     storage_promo_title: "Ek depolamada tasarruf edin",
@@ -6468,6 +6913,11 @@ export const tr = {
       "Daha fazla depolama satın almak için önce bir seçenek belirleyin.",
     storage_promo_cta: "Eklentileri gör",
     storage_used_of_total: "{{total}} alanın {{used}} kadarı kullanıldı",
+    inbox_footer_legal: "Yasal",
+    inbox_footer_terms: "Koşullar",
+    inbox_footer_privacy: "Gizlilik",
+    inbox_footer_other_device_activity: "Başka bir cihazdaki son etkinlik: {{time}}",
+    inbox_footer_only_this_device: "Yalnızca bu cihazda oturum açık",
     storage_nudge_almost_title: "Depolama alanı neredeyse dolu",
     storage_nudge_critical_title: "Depolama alanınız bitmek üzere",
     storage_nudge_full_title: "Depolama alanınız dolu",
@@ -6502,36 +6952,36 @@ export const tr = {
       "Bu işlem {{count}} öğeyi kalıcı olarak siler ve {{size}} boşaltır. Geri alınamaz.",
     storage_locked_title: "Depolama alanınız doldu.",
     storage_locked_description:
-      "Yer açana kadar yeni postalar duraklatıldı. Bir miktar e-postayı temizlemek ya da planınızı yükseltmek akışı geri getirir. Mevcut postalarınız güvende.",
+      "Yer açana kadar yeni postalar duraklatıldı. Yeniden posta almak için bazı e-postaları silin veya planınızı yükseltin. Mevcut postalarınız güvende.",
     storage_locked_bounce_warning:
-      "Yer açılmazsa gelen postalar {{days}} gün içinde geri çevrilecek. Postaları almaya devam etmek için bazı e-postaları silin veya planınızı yükseltin.",
+      "Yer açmazsanız gelen postalar {{days}} gün içinde geri çevrilecek. Posta almaya devam etmek için bazı e-postaları silin veya planınızı yükseltin.",
     storage_full:
       "Depolama alanınız dolu. Yer açmak için planınızı yükseltin ya da bir miktar e-postayı kaldırın.",
     plan_limit_reached:
       "Mevcut planınızın sınırına ulaştınız. Planınızı yükseltin veya yer açmak için bazı öğeleri kaldırın.",
-    upgrade_to_unlock: "Daha fazlasını açmak için yükseltin",
-    usage_overview: "Kullanım Genel Bakışı",
+    upgrade_to_unlock: "Daha fazlası için yükseltin",
+    usage_overview: "Kullanıma genel bakış",
     usage_overview_description:
       "Plan özelliklerindeki güncel kullanımınızı takip edin.",
-    usage_aliases: "E-posta Takma Adları",
-    usage_domains: "Özel Alan Adları",
-    usage_templates: "E-posta Şablonları",
+    usage_aliases: "E-posta takma adları",
+    usage_domains: "Özel alan adları",
+    usage_templates: "E-posta şablonları",
     usage_signatures: "İmzalar",
     usage_ghost_aliases: "Bu ayki hayalet takma adlar",
     usage_storage: "Depolama",
     usage_linked_accounts: "Oturum açılmış hesaplar",
     upgrade_linked_accounts_note:
-      "Tüm hesaplarınız güvende. Bu, bu cihazın aynı anda oturumu açık tuttuğu hesap sayısıdır.",
+      "Hesaplarınız etkilenmez. Bu sınır, bu cihazın aynı anda oturumu açık tutabileceği hesap sayısıdır.",
     upgrade_linked_accounts_link:
       "Birden fazla hesabın nasıl çalıştığını okuyun",
     usage_of: "{{current}} / {{limit}}",
     usage_unlimited: "Sınırsız",
     usage_at_limit: "Sınırda",
     usage_loading: "Kullanım verileri yükleniyor...",
-    promo_code: "Promosyon Kodu",
+    promo_code: "Promosyon kodu",
     promo_code_placeholder: "Promosyon kodunu girin",
     apply_promo: "Uygula",
-    promo_applied: "Promosyon kodu başarıyla uygulandı!",
+    promo_applied: "Promosyon kodu uygulandı",
     promo_invalid:
       "Bu promosyon kodu geçerli değil. Kodu kontrol edin ve tekrar deneyin.",
     promo_expired: "Bu promosyon kodu artık aktif değil.",
@@ -6541,7 +6991,7 @@ export const tr = {
     promo_validating: "Doğrulanıyor...",
     promo_applying: "Uygulanıyor...",
     promo_apply: "Uygula",
-    checkout_title: "Satın Alma İşlemini Tamamlayın",
+    checkout_title: "Satın alma işlemini tamamlayın",
     checkout_term_title: "Abonelik süresi",
     checkout_term_save: "{{amount}} tasarruf edin",
     checkout_term_per_month: "{{amount}}/ay",
@@ -6561,30 +7011,32 @@ export const tr = {
       "Aboneliğiniz siz iptal edene kadar {amount} tutarında otomatik olarak yenilenir. Sonraki ücretlendirmeyi önlemek için yenileme tarihinden önce Ayarlar'dan iptal edin.",
     autorenew_notice_short:
       "Kartla ödeme yaptığınızda paketiniz otomatik olarak yenilenir. Sonraki ücretlendirmeyi önlemek için yenileme tarihinden önce Ayarlar'dan iptal edin.",
-    payment_complete: "Ödeme Tamamlandı",
-    payment_success: "Ödeme başarılı!",
+    payment_complete: "Ödeme tamamlandı",
+    payment_success: "Ödeme başarılı",
     payment_failed:
-      "Ödeme yönteminizden tahsilat yapamadık. Tekrar deneyin veya Ayarlar > Faturalandırma bölümünden ödeme yönteminizi güncelleyin.",
+      "Ödeme yönteminizden tahsilat yapılamadı. Tekrar deneyin veya Ayarlar > Faturalandırma bölümünden ödeme yönteminizi güncelleyin.",
     payment_activation_pending:
       "Ödemen alındı ancak planın henüz etkin değil. Birazdan sayfayı yenile. Planın hâlâ etkin değilse destek ekibine ulaş.",
-    payment_details: "Ödeme Detayları",
+    payment_details: "Ödeme ayrıntıları",
     processing_payment: "Ödeme işleniyor...",
-    subscribe_now: "Şimdi Abone Ol",
+    subscribe_now: "Şimdi abone ol",
     stripe_secure_notice:
       "Stripe tarafından güvence altına alınmıştır. Ödeme bilgileriniz şifrelenir.",
     preparing_checkout: "Ödeme hazırlanıyor...",
     stripe_not_configured: "Ödeme sistemi yapılandırılmamış.",
-    try_again: "Tekrar Dene",
+    try_again: "Tekrar dene",
     view_all_features: "Tüm özellikleri görüntüle",
     plan_everything_in: "{{plan}} planındaki her şey, ayrıca",
     compare_features_show: "Özellikleri plana göre karşılaştır",
     compare_features_hide: "Karşılaştırmayı gizle",
+    plan_compare_included: "Dahil",
+    plan_compare_not_included: "Dahil değil",
     compare_plans: "Tüm planları karşılaştır",
     feature: "Özellik",
-    manage_payment_methods: "Ödeme Yöntemlerini Yönet",
-    payment_methods_title: "Ödeme Yöntemleri",
+    manage_payment_methods: "Ödeme yöntemlerini yönet",
+    payment_methods_title: "Ödeme yöntemleri",
     payment_methods_description: "Kayıtlı ödeme yöntemlerinizi yönetin",
-    add_payment_method: "Ödeme Yöntemi Ekle",
+    add_payment_method: "Ödeme yöntemi ekle",
     default_card: "Varsayılan",
     card_expires: "Son kullanma",
     adding_card: "Ekleniyor...",
@@ -6599,7 +7051,7 @@ export const tr = {
     payment_still_due:
       "Kartınız kaydedildi ancak ödenmemiş tutarınız ödenmedi. Planınızı korumak için başka bir kart deneyin.",
     no_payment_methods: "Kayıtlı ödeme yöntemi yok",
-    save_card: "Kartı Kaydet",
+    save_card: "Kartı kaydet",
     cancel_reason_title: "Gitmeden önce",
     cancel_reason_description:
       "İptal etmeye ne karar verdirdi? İsteğe bağlıdır ve gelişmemize yardımcı olur.",
@@ -6635,7 +7087,7 @@ export const tr = {
     cancel_impact_description_nodate: "Mevcut faturalama döneminiz bittiğinde:",
     cancel_impact_loading: "Hesabınızda nelerin değişeceği kontrol ediliyor...",
     cancel_impact_unavailable:
-      "Ayrıntıları şu anda yükleyemedik. Yine de devam edebilirsiniz.",
+      "Ayrıntılar yüklenemedi. Yine de iptal edebilirsiniz.",
     cancel_impact_storage:
       "Depolama {{current}} değerinden {{after}} değerine düşer.",
     cancel_impact_storage_over:
@@ -6747,22 +7199,22 @@ export const tr = {
     cancel_final_description_nodate:
       "{{plan}} planınız mevcut faturalama döneminin sonunda iptal edilecek. O zamana kadar tam erişiminiz sürer.",
     cancel_final_confirm: "Planımı iptal et",
-    cancel_confirm_title: "Aboneliği İptal Et",
+    cancel_confirm_title: "Aboneliği iptal et",
     cancel_enter_password: "İptal işlemini onaylamak için parolanızı girin:",
     cancel_password_placeholder: "Parolanızı girin",
-    cancel_confirm_button: "Aboneliği İptal Et",
+    cancel_confirm_button: "Aboneliği iptal et",
     cancel_password_required: "Parolanız iptali onaylamak için.",
     credits: "Krediler",
-    credit_balance: "Kredi Bakiyesi",
+    credit_balance: "Kredi bakiyesi",
     use_credits_for_renewals: "Yenilemeler için kredi kullan",
     credits_toggle_updated: "Kredi ayarları güncellendi",
     credits_toggle_failed:
-      "Bu ayar kaydedilmedi. Tekrar deneyin. Önceki değer hâlâ geçerli.",
-    credits_earn_first: "Bunu etkinleştirmek için lütfen kredi kazanın",
-    recent_transactions: "Son İşlemler",
-    view_all_transactions: "Tümünü Gör",
+      "Bu ayar kaydedilemedi. Tekrar deneyin. Önceki değer hâlâ geçerli.",
+    credits_earn_first: "Bunu açmak için kredi kazanın",
+    recent_transactions: "Son işlemler",
+    view_all_transactions: "Tümünü gör",
     no_credits_yet:
-      "Henüz kredi yok. Tavsiye veya hediye kartlarıyla kredi kazanın!",
+      "Henüz kredi yok. Tavsiyeler veya hediye kartlarıyla kredi kazanın.",
     credit_type_referral_reward: "Tavsiye",
     credit_type_referral_commission: "Komisyon",
     credit_type_admin_grant: "Bonus",
@@ -6864,7 +7316,7 @@ export const tr = {
     plan_tip_allowlist:
       "Bir filtre engelleyecek olsa bile belirlediğiniz gönderenlerin geçmesine izin verin.",
     plan_tip_contact_sync:
-      "Kişilerinizi macOS ve iOS'taki Kişiler uygulamasıyla, Android'deki DAVx5 ile veya herhangi bir CardDAV istemcisiyle eşitleyin. Cihazınızdaki Aster Bridge yardımcı uygulamasıyla çalışır.",
+      "Kişilerinizi macOS ve iOS'taki Kişiler uygulamasıyla, Android'deki DAVx5 ile veya herhangi bir CardDAV istemcisiyle eşitleyin. Cihazınızda Aster Bridge yardımcı uygulaması gerekir.",
     plan_tip_custom_categories:
       "Kendi gelen kutusu sekmelerinizi oluşturun ve her birine neyin geleceğine karar verin.",
     plan_tip_email_export:
@@ -6892,7 +7344,7 @@ export const tr = {
     top_up_credits_description:
       "Hesabınıza kredi ekleyin. Krediler plan yenilemelerinde otomatik olarak kullanılır.",
     credit_packages_loading: "Paketler yükleniyor...",
-    credit_packages_failed: "Kredi paketleri yüklenmedi.",
+    credit_packages_failed: "Kredi paketleri yüklenemedi.",
     credit_package_bonus: "+{{ bonus }} bonus",
     credit_package_total: "Toplam {{ total }}",
     buy_credits: "Kredi satın al",
@@ -6903,18 +7355,18 @@ export const tr = {
     credit_pay_crypto: "Kripto",
     credits_added_to_account: "Krediler hesabınıza eklendi.",
     in_credits: "kredi",
-    credit_transactions: "Kredi İşlemleri",
-    referral_program: "Tavsiye Programı",
+    credit_transactions: "Kredi işlemleri",
+    referral_program: "Tavsiye programı",
     your_referral_link: "Tavsiye bağlantınız",
-    copy_link: "Bağlantıyı Kopyala",
+    copy_link: "Bağlantıyı kopyala",
     link_copied: "Bağlantı panoya kopyalandı",
-    total_referrals: "Toplam Tavsiyeler",
+    total_referrals: "Toplam tavsiye",
     pending_referrals: "Bekleyen",
     completed_referrals: "Tamamlanan",
-    credits_earned: "Kazanılan Krediler",
+    credits_earned: "Kazanılan krediler",
     referral_not_eligible: "Tavsiyeler şu anda kullanılamıyor.",
     referral_loading: "Tavsiye bilgileri yükleniyor...",
-    referral_history: "Tavsiye Geçmişi",
+    referral_history: "Tavsiye geçmişi",
     no_referrals_yet: "Henüz davet yok. Başlamak için bağlantınızı paylaşın.",
     referral_status_pending: "Bekleyen",
     referral_status_completed: "Tamamlanan",
@@ -6924,29 +7376,29 @@ export const tr = {
       "Abone kaldıkları sürece tavsiyelerinizin yaptığı her ödemenin %{{ percent }}'ini kazanırsınız.",
     referral_max_credits: "Maksimum kazanç: yılda {{ value }}",
     referral_gauge_earned_label: "Kazanılan",
-    total_earned: "Toplam Kazanılan",
-    affiliate_program: "Bağlı Kuruluş Programı",
-    affiliate_status_title: "Ortak Statüsü",
+    total_earned: "Toplam kazanılan",
+    affiliate_program: "Bağlı kuruluş programı",
+    affiliate_status_title: "Ortaklık durumu",
     affiliate_status_description:
       "Aster Mail Ortaklık Programına kayıtlısınız ve davet ettiğiniz abonelerin abone kaldıkları sürece yaptıkları her ödemeden %{{ percent }} komisyon kazanırsınız.",
-    affiliate_commission_rate: "Komisyon Oranı",
-    affiliate_total_earned: "Toplam Kazanç",
-    affiliate_amount_owed: "Ödenecek Tutar",
+    affiliate_commission_rate: "Komisyon oranı",
+    affiliate_total_earned: "Toplam kazanç",
+    affiliate_amount_owed: "Ödenecek tutar",
     affiliate_paid_out: "Ödendi",
-    affiliate_brand_badge: "Marka İş Ortağı",
-    affiliate_your_link_label: "Ortaklık Bağlantınız",
+    affiliate_brand_badge: "Marka iş ortağı",
+    affiliate_your_link_label: "Ortaklık bağlantınız",
     affiliate_lifetime_cap: "Aylık kazanç sınırı: {{ value }}",
     affiliate_cap_resets_in: "{{ days }} gün içinde sıfırlanır",
-    affiliate_info_hint_cap_title: "Aylık Kazanç Sınırı",
+    affiliate_info_hint_cap_title: "Aylık kazanç sınırı",
     affiliate_info_hint_cap:
       "Ortaklık komisyonları takvim ayı başına {{ value }} ile sınırlıdır. Sınıra ulaştığınızda, bir sonraki ayın başında otomatik olarak sıfırlanana kadar ({{ days }} gün içinde) başka komisyon birikmez.",
-    affiliate_info_hint_paid_out_title: "Ödenen Tutar",
+    affiliate_info_hint_paid_out_title: "Ödenen tutar",
     affiliate_info_hint_paid_out:
       "Tamamlanmış tüm ödeme taleplerinde size şimdiye kadar ödenmiş olan toplam komisyon. Bu rakam her ay sıfırlanmaz.",
-    affiliate_info_hint_owed_title: "Bakiye Borcu",
+    affiliate_info_hint_owed_title: "Ödenecek tutar",
     affiliate_info_hint_owed:
       "Mevcut ödenmemiş komisyon bakiyeniz. Bu, bir sonraki ödemeniz olarak talep edebileceğiniz tutardır ve siz talep edene kadar birikmeye devam eder.",
-    affiliate_info_title: "Program Koşulları",
+    affiliate_info_title: "Program koşulları",
     affiliate_info_step_commission:
       "Komisyon, geçerli vergi ve ücretler öncesinde abonenin ödediği tutar üzerinden %{{ percent }} oranında hesaplanır. Bu komisyon tekrarlıdır: yalnızca ilk ödemede değil, davet ettiğiniz abone abone kaldığı sürece yaptığı her yenileme ödemesinde de komisyon kazanırsınız.",
     affiliate_info_step_cap:
@@ -6965,18 +7417,18 @@ export const tr = {
       "Bu koşullar kayıt tarihinizden itibaren geçerlidir ve zaman zaman güncellenebilir. Komisyon oranınızı, aylık limitinizi veya ödeme koşullarınızı etkileyen önemli bir değişiklik yaparsak, yürürlüğe girmeden önce size doğrudan (uygulama içinden veya e-posta yoluyla) bildirimde bulunuruz. Bu bildirimden sonra programa katılmaya devam etmeniz, değişikliğin kabul edildiği anlamına gelir.",
     affiliate_payout_processing_note:
       "Ödemeler manuel olarak incelenir ve genellikle 3-5 iş günü içinde işleme alınır.",
-    affiliate_payout_email_subject: "Ortaklık Ödeme Talebi",
+    affiliate_payout_email_subject: "Ortaklık ödeme talebi",
     affiliate_payout_instructions:
       "Ödemenizi aşağıdan talep edin. Sizin için hello@astermail.org adresine önceden doldurulmuş bir e-posta açacağız.",
-    affiliate_copy_template: "Ödeme Talep Et",
+    affiliate_copy_template: "Ödeme talep et",
     affiliate_template_copied: "Ödeme talebi oluşturuldu",
     affiliate_payout_email_body:
       "Merhaba,\n\nOrtaklık ödememi talep etmek istiyorum.\n\nTalep Kimliği: {{ request_id }}\nKomisyon oranı: %{{ commission_percent }}\nToplam kazanç: {{ total_earned }}\nZaten ödenen: {{ total_paid_out }}\nÖdenecek tutar: {{ outstanding }}\n\nSonraki adımları bana bildirin lütfen.\n\nTeşekkürler",
     affiliate_nothing_owed:
       "Şu anda talep edebileceğiniz bekleyen bir ödeme yok.",
     affiliate_payout_request_failed:
-      "Ödeme talebi oluşturulamadı. Lütfen tekrar deneyin.",
-    affiliate_email_link_button: "E-posta Bağlantısı",
+      "Ödeme talebi oluşturulamadı. Tekrar deneyin.",
+    affiliate_email_link_button: "Bağlantıyı e-postayla gönder",
     affiliate_payout_amount_label: "Talep edilecek tutar",
     affiliate_payout_amount_max: "Maks.",
     affiliate_payout_amount_invalid:
@@ -6986,30 +7438,30 @@ export const tr = {
     affiliate_learn_more_irs_confirm_title: "Aster Mail'den ayrılınsın mı?",
     affiliate_learn_more_irs_confirm:
       "Yeni bir sekmede IRS web sitesine (irs.gov) gideceksiniz.",
-    affiliate_payout_history_title: "Ödeme Geçmişi",
+    affiliate_payout_history_title: "Ödeme geçmişi",
     affiliate_payout_history_empty: "Henüz ödeme talebi yok.",
     affiliate_payout_status_pending: "Beklemede",
     affiliate_payout_status_accepted: "Ödendi",
     affiliate_payout_status_rejected: "Reddedildi",
     affiliate_payout_requested_on: "{{ date }} tarihinde talep edildi",
-    billing_address: "Fatura Adresi",
-    company_name: "Şirket Adı",
-    vat_number: "KDV Numarası",
-    address_line1: "Adres Satırı 1",
-    address_line2: "Adres Satırı 2",
+    billing_address: "Fatura adresi",
+    company_name: "Şirket adı",
+    vat_number: "KDV numarası",
+    address_line1: "Adres satırı 1",
+    address_line2: "Adres satırı 2",
     city: "Şehir",
     state_province: "Eyalet / İl",
-    postal_code: "Posta Kodu",
+    postal_code: "Posta kodu",
     country: "Ülke",
-    save_address: "Adresi Kaydet",
+    save_address: "Adresi kaydet",
     address_saved: "Fatura adresi kaydedildi",
     address_save_failed:
-      "Fatura adresiniz kaydedilmedi. Tekrar deneyin. Önceki adres hâlâ kayıtlı.",
+      "Fatura adresiniz kaydedilemedi. Tekrar deneyin. Önceki adresiniz hâlâ kayıtlı.",
     saving: "Kaydediliyor...",
     redeem: "Kullan",
     redeeming: "Kullanılıyor...",
-    data_export: "Verilerinizi Dışa Aktarın",
-    request_export: "Dışa Aktarma İste",
+    data_export: "Verilerinizi dışa aktarın",
+    request_export: "Dışa aktarma iste",
     requesting_export: "İsteniyor...",
     export_requested:
       "Dışa aktarma istendi. Hazır olduğunda bir e-posta alacaksınız.",
@@ -7018,19 +7470,19 @@ export const tr = {
     download_export: "İndir",
     export_failed:
       "Dışa aktarma başlatılamadı. Tekrar deneyin. Postanız değişmedi.",
-    biennial: "2 Yıllık",
+    biennial: "2 yıllık",
     all_star_features: "Star'daki her şey, artı:",
     all_nova_features: "Nova'daki her şey, artı:",
     yahoo_import: "Yahoo Mail",
     yahoo_import_description: "MBOX veya EML dışa aktarımı",
     icloud_import: "iCloud Mail",
     icloud_import_description: "MBOX veya EML dışa aktarımı",
-    manual_import: "Manuel İçe Aktarma",
+    manual_import: "Manuel içe aktarma",
     manual_import_description: "MBOX, EML veya PST dosyaları yükleyin",
     mbox_import: "MBOX",
     eml_import: "EML",
-    delete_signature_title: "İmzayı Sil",
-    delete_template_title: "Şablonu Sil",
+    delete_signature_title: "İmzayı sil",
+    delete_template_title: "Şablonu sil",
     password_label: "Parola",
     two_factor_code_label: "İki faktörlü kod",
     type_delete_to_confirm: "Onaylamak için {word} yazın",
@@ -7047,6 +7499,14 @@ export const tr = {
     vacation_reply_setup: "Tatil Yanıtı Oluştur",
     show_badges_in_signature: "Rozetleri e-postalarda göster",
     import_how_it_works: "Nasıl Çalışır",
+    regroup_conversations_title: "Yazışmalar",
+    regroup_conversations_label: "İçe aktarılan yazışmaları yeniden grupla",
+    regroup_conversations_description:
+      "İçe aktarılan e-postalardaki yanıtlar ayrı iletiler olarak görünüyorsa Aster e-postalarınızı yeniden denetler ve her yanıtı kendi yazışmasıyla gruplar.",
+    regroup_conversations_button: "Yeniden grupla",
+    regroup_conversations_done: "Yazışmalarınız güncel.",
+    regroup_conversations_failed:
+      "Yazışmalarınız yeniden gruplanamadı. Biraz sonra yeniden deneyin.",
     import_oauth_title: "Hesap bağlayın",
     import_labels_title: "Birden fazla etiketi olan iletiler",
     import_labels_description:
@@ -7066,25 +7526,25 @@ export const tr = {
     connected_accounts_sync_now: "Şimdi Senkronize Et",
     connected_accounts_disconnect: "Bağlantıyı Kes",
     connected_accounts_error:
-      "Bağlı bu hesap eşitlemede sorun yaşıyor, otomatik olarak yeniden deneyeceğiz.",
+      "Bu bağlı hesap eşitlemede sorun yaşıyor. Aster Mail otomatik olarak yeniden dener.",
     connected_accounts_app_password_needed:
       "Oturum açılamadı. Bu hesap normal parolanızı değil, bir uygulama parolası ister.",
     connected_accounts_password_reauth_needed:
       "Oturum açılamadı. Parolayı güncellemek için hesabı düzenleyin.",
     connected_accounts_reauth_needed:
-      "Yeniden yetkilendirme gerekiyor. Düzeltmek için Yeniden bağlan’a tıklayın.",
+      "Eşitlemeye devam etmek için Yeniden bağlan'a tıklayıp tekrar giriş yapın.",
     connected_accounts_reconnect: "Yeniden bağlan",
     connected_accounts_enabled: "Etkin",
     connected_accounts_disabled: "Devre Dışı",
-    oauth_import_success: "{{ provider }} hesabı başarıyla bağlandı",
+    oauth_import_success: "{{ provider }} hesabı bağlandı",
     oauth_import_error:
-      "Hesabınızı bağlama işe yaramadı: {{reason}}. Bir kez daha denemek ya da farklı bir sağlayıcı işe yarar.",
+      "Hesabınız bağlanamadı: {{reason}}. Tekrar deneyin veya farklı bir sağlayıcı seçin.",
     oauth_import_loading: "{{ provider }} hesabına bağlanılıyor...",
     feature_locked:
-      "Bu, {{plan}} planının bir parçasıdır. Yükseltmek onu açar.",
+      "Bu özellik {{plan}} planına dahildir. Açmak için planınızı yükseltin.",
     available_on_plan: "{{plan}} ve üzeri planlarda kullanılabilir",
     carddav_locked: "CardDAV uyumlu hizmetlerden kişileri içe aktarın",
-    contact_merge_locked: "Yinelenen kişileri akıllıca birleştirin",
+    contact_merge_locked: "Yinelenen kişileri birleştirin",
     encrypted_export_locked:
       "Verilerinizi uçtan uca şifreleme ile dışa aktarın",
     mail_section: "E-posta",
@@ -7109,7 +7569,7 @@ export const tr = {
     rotate_encryption_keys: "Şifreleme anahtarlarını döndür",
     key_rotation_required: "Anahtar döndürme gerekli",
     forward_secrecy_protection: "İleri gizlilik koruması",
-    keys_rotated_successfully: "Anahtarlar başarıyla döndürüldü",
+    keys_rotated_successfully: "Anahtarlar döndürüldü",
     encryption_keys_updated: "Şifreleme anahtarlarınız güncellendi",
     current_key_age: "Mevcut anahtar yaşı",
     rotate_keys_description_manual:
@@ -7149,15 +7609,15 @@ export const tr = {
     block_sender_popup_description:
       "Bu gönderenden gelen e-postalar gelen kutunuzdan otomatik olarak filtrelenecek.",
     cancel_confirm_description:
-      "Aboneliğinizi iptal etmek istediğinizden emin misiniz? Planınız mevcut faturalandırma döneminin sonuna kadar aktif kalacaktır.",
+      "Aboneliğiniz iptal edilsin mi? Planınız mevcut faturalandırma döneminin sonuna kadar etkin kalır.",
     cancel_password_error:
-      "Planınızı iptal edemedik. Parolanızı kontrol edin ve tekrar deneyin. Planınız ve faturalandırmanız değişmedi.",
+      "Planınız iptal edilemedi. Parolanızı kontrol edip tekrar deneyin. Planınız ve faturalandırmanız değişmedi.",
     catch_all_locked:
       "Tümünü yakala, alan adınızdaki herhangi bir adrese gönderilen e-postaları alır",
     confirm_cancel_addon_description:
-      "Bu depolama eklentisini iptal etmek istediğinizden emin misiniz? Ek depolama alanınız mevcut faturalandırma döneminin sonuna kadar kullanılabilir kalacaktır.",
+      "Bu depolama eklentisi iptal edilsin mi? Ek depolama alanınız mevcut faturalandırma döneminin sonuna kadar kullanılabilir kalır.",
     conversation_grouping_confirm_description:
-      "Görüşme gruplamasını kapatmak, yanıtları birlikte gruplamak yerine her e-postayı gelen kutunuzda ayrı bir öğe olarak gösterecektir. Bu, e-posta dizilerini takip etmeyi zorlaştırabilir.",
+      "Her e-posta, yanıtlarıyla gruplanmak yerine gelen kutunuzda ayrı bir öğe olarak görünür. Bu, e-posta dizilerini takip etmeyi zorlaştırabilir.",
     conversation_grouping_description:
       "Aynı görüşmedeki e-postaları birlikte grupla",
     credits_description:
@@ -7173,11 +7633,11 @@ export const tr = {
     default_email_app_change_in_settings:
       "E-posta bağlantılarının Aster Mail’de açılmasını durdurmak için açılan sistem ayarları penceresinde başka bir e-posta uygulaması seç.",
     delete_signature_message:
-      "Bu imzayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "Bu imza silinsin mi? Bu işlem geri alınamaz.",
     delete_template_message:
-      "Bu şablonu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "Bu şablon silinsin mi? Bu işlem geri alınamaz.",
     disable_recent_recipients_description:
-      "Bu, kaydedilmiş tüm son alıcı verilerini kalıcı olarak silecektir. Bu işlem geri alınamaz.",
+      "Bu işlem kaydedilmiş tüm son alıcıları kalıcı olarak siler ve geri alınamaz.",
     domain_promo_subtitle:
       "Kendi kişiselleştirilmiş adresinizle e-posta gönderip almak için alan adınızı bağlayın",
     domain_purchase_banner_title: "Kendi e-posta alan adınızı edinin",
@@ -7199,7 +7659,7 @@ export const tr = {
     domain_purchase_pay_with: "Ödeme yöntemi",
     domain_purchase_pay_card: "Kart",
     domain_purchase_buy: "{{price}} karşılığında satın al",
-    domain_purchase_error: "Satın alma başarısız oldu. Lütfen tekrar deneyin.",
+    domain_purchase_error: "Satın alma tamamlanamadı. Tekrar deneyin.",
     domain_purchase_error_taken:
       "Bu alan adı az önce alındı. Lütfen başka bir tane seçin.",
     domain_purchase_error_limit:
@@ -7220,38 +7680,38 @@ export const tr = {
       "Bu alan adı biz kaydedemeden kullanılamaz hale geldi. Ödemeniz iade edildi.",
     domain_purchase_try_instead: "Bunun yerine şunları deneyin",
     domain_purchase_empty_subtitle:
-      "Bir kelime, bir ad ya da tam bir alan adı girin. Sattığımız tüm uzantıları kontrol edip boş olanları gösteriyoruz.",
+      "Bir kelime, bir ad ya da tam bir alan adı girin. Sattığımız tüm uzantıları kontrol edip kullanılabilir olanları gösteriyoruz.",
     domain_purchase_empty_included:
       "Her alan adı sizin için yapılan DNS kurulumu, sınırsız adres ve kayıt kuruluşu izin verdiğinde WHOIS gizliliği içerir.",
     domain_purchase_terms_inline:
       "Alan adları NameSilo üzerinden kaydedilir. Satın alarak {{aster}}, {{registrar}} ve {{icann}} belgelerini kabul edersiniz. Alan adı oluşturulduktan sonra kayıt kesinleşir.",
-    domain_purchase_empty_title: "Başlamak için bir şeyler yazın",
+    domain_purchase_empty_title: "Aramaya başlamak için bir ad girin",
     domain_purchase_search_failed:
-      "Arama tamamlanamadı. Lütfen tekrar deneyin.",
+      "Arama tamamlanamadı. Tekrar deneyin.",
     domain_purchase_search_rate_limited:
       "Çok fazla arama yapıldı. Bir dakika sonra tekrar deneyin.",
     domain_purchase_retry: "Tekrar dene",
     domain_purchase_step_choose: "Bir ad seçin",
     domain_purchase_step_checkout: "Ödeme",
     domain_purchase_step_activate: "Yayına alma",
-    domain_purchase_intro_title: "E-posta alan adınızı bulalım",
+    domain_purchase_intro_title: "E-posta alan adınızı bulun",
     domain_purchase_intro_sub:
-      "İki kısa soruyu yanıtlayın, size neyin uygun olduğunu gösterelim.",
+      "Hangi alan adlarının kullanılabilir olduğunu görmek için iki soruyu yanıtlayın.",
     domain_purchase_intro_name_q:
       "Hangi adı istiyorsunuz? İşletmeniz, projeniz ya da sadece siz.",
     domain_purchase_intro_name_ph:
       "Bir ad yazın, örneğin limankahvesi veya alexcarter",
     domain_purchase_intro_tld_q: "Favori bir uzantınız var mı?",
-    domain_purchase_intro_cta: "Neler uygun, göster",
-    domain_purchase_intro_skip: "Atla, kendim arayacağım",
+    domain_purchase_intro_cta: "Kullanılabilir alan adlarını göster",
+    domain_purchase_intro_skip: "Atla ve ara",
     domain_purchase_intro_replay: "Rehberli başlangıcı tekrar göster",
     domain_purchase_intro_examples: "Veya bir örnekle başlayın",
     domain_purchase_intro_tld_title: "Şimdi bir uzantı seçin",
     domain_purchase_intro_tld_sub:
-      "Uzantı, adresinizin fiyatını ve karakterini değiştirir. Emin değilseniz Tümü seçili kalsın, size uyan her şeyi gösterelim.",
-    domain_purchase_results_for: "{{name}} için bulduklarımız",
+      "Uzantı, adresinizin fiyatını ve karakterini değiştirir. Emin değilseniz size uyan her şeyi görmek için Tümü seçili kalsın.",
+    domain_purchase_results_for: "{{name}} için sonuçlar",
     domain_purchase_results_for_sub:
-      "Size uygun olanı seçin. Ödeme yalnızca bir dakika sürer ve yeni adresiniz işlemi bitirdiğiniz anda posta almaya hazır olur.",
+      "Bir alan adı seçin. Ödeme yaklaşık bir dakika sürer ve yeni adresiniz işlemi bitirir bitirmez posta alabilir.",
     domain_purchase_change_name: "Adı değiştir",
     domain_purchase_purchased_desc:
       "Aster üzerinden satın aldığınız alan adları burada görünür ve otomatik olarak özel alan adı gibi çalışır. Bir ad seçin, ödeyin ve hemen kullanmaya başlayın.",
@@ -7445,7 +7905,7 @@ export const tr = {
     domain_purchase_purchased_info:
       "Bunlar Aster üzerinden satın aldığınız alan adlarıdır. Onları sizin için kayıt kuruluşu izin verdiğinde WHOIS gizliliğiyle kaydeder, tüm posta DNS kayıtlarını otomatik olarak kurarız ve üzerlerinde hemen adres oluşturabilirsiniz. Her alan adı yalnızca sizin onayınızla yenilenir. Bir alan adını daha sonra başka bir kayıt şirketine taşımak isterseniz, taşıma işlemini destek ekibimiz yürütür. ICANN yeni kayıtları ilk 60 gün boyunca kilitler.",
     domain_purchase_dont_have:
-      "Alan adınız yok mu? Satın almak için buraya tıklayın.",
+      "Alan adınız yok mu? Buradan satın alın.",
     domain_purchase_sort_price: "En düşük fiyat",
     domain_purchase_leave_title: "Aster Mail'den ayrılıyor musunuz?",
     domain_purchase_leave_message:
@@ -7458,10 +7918,10 @@ export const tr = {
     domain_purchase_awaiting_note:
       "Ödemenizi henüz almadık. Siparişinizi tamamlamak için ödemeyi bitirin veya bu pencereyi kapatıp daha sonra Satın alınan alan adları bölümünden ödeyin.",
     domain_purchase_done_warmup:
-      "Not: Alan adınızın DNS'inin internete yayılması bir saati bulabilir ve büyük e-posta sağlayıcıları yepyeni alan adlarına başlangıçta temkinli yaklaşır. Alan adınız geçmiş oluşturdukça teslimat oranı iyileşir.",
+      "Alan adınızın DNS'inin internete yayılması bir saati bulabilir ve büyük e-posta sağlayıcıları yeni alan adlarına başlangıçta temkinli yaklaşır. Alan adınız geçmiş oluşturdukça teslimat oranı iyileşir.",
     domain_purchase_create_first_address: "İlk adresinizi oluşturun",
     domain_purchase_progress_note:
-      "Alan adınızı kaydedip posta kutularınızı kurarken lütfen bekleyin. Bu genellikle yaklaşık bir dakika sürer.",
+      "Aster alan adınızı kaydediyor ve posta kutularınızı kuruyor. Bu genellikle yaklaşık bir dakika sürer.",
     domain_purchase_complete_cta: "Satın almayı tamamla",
     domain_purchase_open_checkout: "Ödemeyi yeniden aç",
     domain_purchase_cancel_payment_title: "Bu ödeme iptal edilsin mi?",
@@ -7471,7 +7931,7 @@ export const tr = {
     domain_purchase_cancel_payment_keep: "Ödemeyi koru",
     domain_purchase_purchased_lapsed: "Süresi doldu - yeniden al",
     domain_purchase_error_paused:
-      "Alan adı satın alma işlemleri birkaç dakikalığına duraklatıldı. Lütfen kısa süre sonra tekrar deneyin.",
+      "Alan adı satın alma işlemleri birkaç dakikalığına duraklatıldı. Kısa süre sonra tekrar deneyin.",
     domain_purchase_error_not_allowed:
       "Bu alan adı şu anda hesabınızda kullanılamıyor. Farklı bir ad deneyin veya destek ekibine yazın.",
     domain_purchase_order_expired:
@@ -7495,7 +7955,7 @@ export const tr = {
       "Aster postalarınızı şifreli olarak saklar, bu yüzden onları okuyamayız. Aster kullanıcıları arasındaki postalar da gönderilmeden önce cihazınızda şifrelenir.",
     folder_lock_locked: "Hassas klasörleri ek bir parolayla koruyun",
     free_plan_description:
-      "Ücretsiz plandasınız. Daha fazla depolama, takma ad ve özellik için aşağıdaki ücretli planları keşfedin.",
+      "Ücretli planlar daha fazla depolama alanı, daha fazla takma ad ve özel alan adları sunar.",
     free_plan_banner_title: "Ücretsiz plandasınız",
     import_manual_step_1:
       "E-postalarınızı mevcut sağlayıcınızdan MBOX, EML veya PST dosyaları olarak dışa aktarın",
@@ -7512,18 +7972,17 @@ export const tr = {
     no_encryption_key_description:
       "Şifreleme anahtarınız otomatik olarak oluşturulacaktır",
     payment_failed_warning:
-      "Ödeme yönteminizden son tahsilat geçmedi. Ayarlar, Faturalandırma'dan güncellemek planınızı çalışır durumda tutar. E-postanız etkilenmez.",
+      "Ödeme yönteminizden son tahsilat yapılamadı. Planınızı korumak için Ayarlar, Faturalandırma bölümünden güncelleyin. E-postanız etkilenmez.",
     prices_in_usd_note:
       "Fiyatlar USD olarak gösterilmektedir. Son tutar ödeme sırasında belirlenir.",
     prices_converted_note:
       "Fiyatlar ABD dolarından çevrilir ve yaklaşıktır. Dönüşüm ücreti dahil kesin tutarı ödeme adımında görürsünüz.",
-    quiet_hours_locked:
-      "Odaklanmak için belirli saatlerde bildirimleri sessize alın",
+    quiet_hours_locked: "Seçtiğiniz saatlerde bildirimleri sessize alın.",
     quiet_hours_schedule_description:
       "Sessiz saatlerin başlangıç ve bitiş zamanlarını ayarlayın",
     receipt_tracking_locked:
       "Makbuz e-postalarından satın alma ayrıntılarını otomatik çıkarın",
-    referral_not_eligible_description: "Lütfen daha sonra tekrar deneyin.",
+    referral_not_eligible_description: "Daha sonra tekrar deneyin.",
     referral_program_description:
       "Bir arkadaşınızı Aster Mail'e davet edin. Arkadaşınız hesabını kullanmaya başlayınca ikiniz de {{ amount }} ek depolama alanı kazanırsınız.",
     show_badges_in_signature_description:
@@ -7544,27 +8003,27 @@ export const tr = {
     bill_addon_summary: "{size} ek depolama",
     bill_addon_pick_size: "Ne kadar ekleyeceğinizi seçin",
     storage_addons_description:
-      "Daha fazla alana mı ihtiyacınız var? Hesabınız için ek şifreli depolama satın alın.",
+      "Daha fazla alan için hesabınıza şifreli depolama ekleyin.",
     storage_format_description:
       "Şifreli dosyalarınızın ve statik içeriğinizin nerede saklanacağını seçin.",
     storage_format_ipfs_confirm_description:
       "Uçtan uca şifreli IPFS'ye geçmek istediğinizden emin misiniz?",
     storage_purchase_coming_soon:
-      "Depolama eklentileri yakında geliyor. Takipte kalın!",
+      "Depolama eklentileri yakında geliyor.",
     subscription_manager_locked:
       "Bülten aboneliklerini yönetin ve toplu abonelik iptali yapın",
     switch_billing_description:
-      "Faturalandırma döngünüz hemen değiştirilecek. Bir sonraki faturanıza orantılı bir kredi veya ücret uygulanacaktır.",
+      "Faturalandırma döngünüz hemen değişir. Bir sonraki faturanıza orantılı bir kredi veya ücret uygulanır.",
     switch_billing_savings:
       "Yıllık faturalandırmaya geçmek yılda {{amount}} tasarruf sağlar.",
-    plan_change_confirm_title: "Plan degisikligini onayla",
+    plan_change_confirm_title: "Plan değişikliğini onayla",
     plan_change_confirm_description:
       "{{plan}} planina gec. Mevcut planinizdaki kalan sure yeni plana aktarilir.",
     plan_change_credit: "Mevcut plandan kredi",
     plan_change_due_today: "Bugun odenecek",
     plan_change_preview_failed:
-      "Fiyat dokumu yuklenemedi. Lutfen tekrar deneyin.",
-    plan_change_confirm_button: "Onayla ve ode",
+      "Fiyat dökümü yüklenemedi. Tekrar deneyin.",
+    plan_change_confirm_button: "Onayla ve öde",
     plan_change_confirming: "Isleniyor...",
     promo_error_invalid:
       "Bu promosyon kodu geçerli değil. Kodu kontrol edip tekrar deneyin.",
@@ -7601,7 +8060,7 @@ export const tr = {
       "Kredi bakiyenizi plan ve eklenti yenilemelerinize otomatik uygulayın. Bakiyeniz tam tutarı karşılamazsa, kalan tutar ödeme yönteminizden tahsil edilir.",
     vacation_reply_locked:
       "Tatil yanıtları, uzaktayken otomatik yanıt göndermenizi sağlar",
-    trusted_devices: "Güvenilen Cihazlar",
+    trusted_devices: "Güvenilen cihazlar",
     trusted_devices_description:
       "Hesabınızla eşlediğiniz masaüstü ve mobil uygulamalar. Bir cihazın erişimini iptal etmek o cihazda oturumu kapatır ve yerel kasa anahtarını siler.",
     trusted_devices_empty: "Henüz eşleştirilmiş cihaz yok.",
@@ -7702,7 +8161,7 @@ export const tr = {
     bridge_support_x: "X'te takip edin",
     bridge_support_github: "GitHub",
     bridge_support_reddit: "Reddit",
-    desktop_bridge_title: "Masaüstü Posta İstemcisi",
+    desktop_bridge_title: "Masaüstü posta istemcisi",
     desktop_bridge_description_short: "Bilgisayarınız için Aster Bridge'i indirin.",
     desktop_bridge_description:
       "Thunderbird, Apple Mail, Outlook veya herhangi bir IMAP/JMAP istemcisiyle Aster'i kullanın. Aster Bridge bilgisayarınızda çalışır, e-postalarınızın şifresini orada çözer ve bunları e-posta istemcinize iletir.",
@@ -7716,7 +8175,7 @@ export const tr = {
     desktop_bridge_upgrade_description:
       "Apple Mail, Thunderbird veya Outlook'u Aster Bridge ile Aster'e bağlayın. Star ve üzeri planlarda kullanılabilir.",
     desktop_bridge_upgrade_cta: "Star'a yükseltin",
-    security_keys: "Güvenlik Anahtarları",
+    security_keys: "Güvenlik anahtarları",
     security_keys_description:
       "Oturum açmak için donanım güvenlik anahtarları veya şifre anahtarları kullanın",
     add_security_key: "Güvenlik anahtarı ekle",
@@ -7726,7 +8185,7 @@ export const tr = {
     passkeys_desktop_note:
       "Geçiş anahtarlarını app.astermail.org adresindeki Aster web uygulamasında ekleyebilirsiniz. Burada mevcut anahtarları görüntüleyip kaldırabilirsiniz.",
     passkeys_open_in_browser: "Tarayıcıda aç",
-    app_lock_pin: "PIN Kilidi",
+    app_lock_pin: "PIN ile uygulama kilidi",
     app_lock_pin_description:
       "Aster Mail'i bu tarayıcıda göstermeden önce PIN ister. Postanızı bu cihazı kullanan diğer kişilerden gizler, ancak burada depolanan verileri şifrelemez.",
     app_lock_choose_digits: "PIN uzunluğunu seçin",
@@ -7743,32 +8202,32 @@ export const tr = {
       "Kilidi devre dışı bırakmak için PIN'inizi girin",
     app_lock_enter_to_change: "Devam etmek için mevcut PIN'inizi girin",
     app_lock_wrong_pin: "Yanlış PIN",
-    app_lock_locked_out_for: "Çok fazla deneme - {{s}}s içinde tekrar deneyin",
+    app_lock_locked_out_for: "Çok fazla deneme yapıldı. {{s}} sn içinde tekrar deneyin.",
     vanguard_title: "Aster Vanguard",
     vanguard_description:
-      "Gazeteciler, aktivistler ve yüksek risk taşıyan hesaplar için gelişmiş koruma. Yalnızca Nova+.",
+      "Gazeteciler, aktivistler ve yüksek risk taşıyan hesaplar için gelişmiş koruma.",
     vanguard_info:
-      "Aster Vanguard, gazeteciler, avukatlar ve yüksek riskli kullanıcılar için gelişmiş güvenlik özelliklerini etkinleştirir. PIN kilit, gelişmiş oturum kontrolleri ve daha fazlasını içerir.",
-    vanguard_active: "Vanguard Aktif",
+      "Aster Vanguard; gazeteciler, aktivistler, avukatlar ve daha yüksek risk altındaki herkes için ek koruma sağlar. PIN uygulama kilidi ve kilitleme modunu içerir.",
+    vanguard_active: "Vanguard etkin",
     vanguard_learn_more: "Daha fazla bilgi",
     vanguard_enable: "Vanguard'ı Etkinleştir",
     vanguard_disable: "Vanguard'ı Devre Dışı Bırak",
     vanguard_requires_nova: "Nova planı veya üstü gereklidir",
     vanguard_upgrade_cta: "Nova'ya Yükselt",
     vanguard_what_you_get: "Neler elde edersiniz:",
-    vanguard_feature_app_lock: "PIN Uygulama Kilidi",
+    vanguard_feature_app_lock: "PIN ile uygulama kilidi",
     vanguard_feature_app_lock_desc:
       "Uzaklaştığınızda uygulamayı PIN ile kilitleyin",
     vanguard_feature_enhanced_monitoring: "Gelişmiş güvenlik izleme",
     vanguard_feature_enhanced_monitoring_desc: "Hesabınız için ek korumalar",
     vanguard_confirm_disable_title: "Aster Vanguard Devre Dışı Bırakılsın mı?",
     vanguard_confirm_disable_desc:
-      "Bu, PIN uygulama kilidi dahil tüm Vanguard özelliklerini devre dışı bırakacak. İstediğiniz zaman yeniden etkinleştirebilirsiniz.",
+      "PIN uygulama kilidiniz kaldırılır ve diğer Vanguard korumaları kapanır. Vanguard’ı istediğiniz zaman yeniden açabilirsiniz.",
     vanguard_enabled_toast: "Aster Vanguard etkinleştirildi",
     vanguard_disabled_toast: "Aster Vanguard devre dışı bırakıldı",
     lockdown_title: "Kilitleme modu",
     lockdown_description:
-      "Tüm dış içeriği engeller, bildirim önizlemelerini kaldırır, anlık eşitlemeyi kapatır ve bağlantıları açmadan önce onay ister. Etkinken atlanamaz.",
+      "Harici içeriği engeller, bildirim önizlemelerini gizler, gerçek zamanlı eşitlemeyi duraklatır ve bağlantıların açılmasını önler. Bağlantıları yine de kopyalayabilirsiniz.",
     lockdown_active: "Kilitleme modu etkin",
     lockdown_enable: "Kilitleme modunu aç",
     lockdown_disable: "Kilitleme modunu kapat",
@@ -7776,17 +8235,17 @@ export const tr = {
     lockdown_disabled_toast: "Kilitleme modu kapatıldı",
     lockdown_confirm_disable_title: "Kilitleme modu kapatılsın mı?",
     lockdown_confirm_disable_desc:
-      "Bu işlem dış içeriğe, bağlantı takibine ve bildirim önizlemelerine yeniden izin verir. Dilediğiniz zaman tekrar açabilirsiniz.",
+      "Harici içerik, bağlantılar ve bildirim önizlemeleri yeniden çalışır. Kilitleme modunu istediğiniz zaman yeniden açabilirsiniz.",
     lockdown_notification_generic: "Yeni ileti",
     lockdown_content_blocked_note: "Kilitleme modu etkin",
     lockdown_link_warning_title: "Dış bağlantı açılıyor",
     lockdown_link_warning_body: "Bu işlem IP adresinizi şuna açar:",
     lockdown_info:
-      "Lockdown Mode closes every in-session data leak vector. External images, fonts, and CSS are blocked with no bypass.",
+      "Kilitleme modu, okuduğunuz e-postaların diğer sunuculara bağlanmasını önler. Harici görseller, yazı tipleri ve stiller yüklenmez, bildirimler içerik göstermez ve gerçek zamanlı eşitleme duraklatılır. Bağlantılar açılmaz ama onları kopyalayabilirsiniz.",
     lockdown_badge: "Kilitleme",
     lockdown_must_disable_first:
-      "Vanguard’ı kapatmadan önce kilitleme modunu kapatın.",
-    security_key_registered: "Güvenlik anahtarı başarıyla kaydedildi",
+      "Vanguard’ı kapatmak için önce kilitleme modunu kapatın.",
+    security_key_registered: "Güvenlik anahtarı kaydedildi",
     security_key_removed: "Güvenlik anahtarı kaldırıldı",
     name_your_key: "Güvenlik anahtarınıza ad verin",
     key_name_placeholder: "örn. YubiKey 5, MacBook Touch ID",
@@ -7795,7 +8254,7 @@ export const tr = {
     never_used: "Hiç kullanılmadı",
     remove_key: "Anahtarı kaldır",
     confirm_remove_key:
-      "Bu güvenlik anahtarını kaldırmak istediğinizden emin misiniz?",
+      "Bu güvenlik anahtarı kaldırılsın mı?",
     storage_format_ipfs_hint:
       "Özel IPFS, şifreli dosyalarınızı içerik özetine göre Aster'in kendi sunucularında saklar. Herkese açık IPFS ağına bağlı değildir ve dosyalarınızın şifresini yalnızca anahtarlarınız çözebilir.",
     trusted_2fa_title: "Güvenilen 2FA cihazları",
@@ -7812,37 +8271,46 @@ export const tr = {
     trusted_2fa_revoked_all_toast: "Tüm güvenilen cihazlar iptal edildi",
     trusted_2fa_last_used: "Son kullanım {{when}}",
     trusted_2fa_expires: "Süre sonu {{when}}",
-    reading_and_conversations: "Okuma ve Konuşmalar",
-    composing_and_replies: "Yazma ve Yanıtlar",
-    conversation_order: "Konuşma Sırası",
+    reading_and_conversations: "Okuma ve konuşmalar",
+    composing_and_replies: "Yazma ve yanıtlar",
+    conversation_order: "Konuşma sırası",
     conversation_order_description:
       "Bir konuşma iş parçacığındaki mesajların sırası",
     oldest_first: "En eski önce",
     newest_first: "En yeni önce",
     images_section_title: "Görseller",
-    block_remote_images_label: "Uzak Görselleri Engelle",
+    block_remote_images_label: "Uzak görselleri engelle",
     block_remote_images_description:
       "E-postaların harici sunucularda barındırılan görselleri yüklemesini engelle",
-    remote_image_loading: "Uzak Görsel Yükleme",
+    remote_image_loading: "Uzak görsel yükleme",
     remote_image_loading_description:
       "E-postalarda uzak görsellerin ne zaman yükleneceğini kontrol et",
     remote_images_always: "Her zaman yükle",
     remote_images_ask: "Yüklemeden önce sor",
     remote_images_never: "Hiçbir zaman yükleme",
-    tracking_protection_title: "İzleme Koruması",
-    tracking_protection_enabled: "İzleme Korumasını Etkinleştir",
+    image_cache_label: "Yüklenen görselleri bu cihazda sakla",
+    image_cache_description: "Yüklediğiniz görselleri bu cihazda şifreli olarak saklar, böylece bir iletiyi yeniden açmak gönderene hiçbir şey göndermez.",
+    image_prefetch_label: "Posta geldiğinde görselleri yükle",
+    image_prefetch_description: "Yeni posta bu cihaza ulaşır ulaşmaz görselleri Aster üzerinden getirir, böylece gönderenler iletiyi ne zaman açtığınızı bilemez.",
+    image_prefetch_unavailable: "Uzak görseller otomatik yüklendiğinde ve kayıtlı görseller açık olduğunda kullanılabilir.",
+    image_cache_clear_label: "Kayıtlı görseller",
+    image_cache_clear_description: "Bu cihazda kayıtlı tüm görselleri kaldırır.",
+    image_cache_clear_button: "Temizle",
+    image_cache_cleared: "Kayıtlı görseller temizlendi",
+    tracking_protection_title: "İzleme koruması",
+    tracking_protection_enabled: "İzleme korumasını etkinleştir",
     tracking_protection_enabled_description:
       "Gizliliğinizi korumak için e-postalara gömülü izleme öğelerini engelle",
-    block_spy_pixels: "Gözetleme Piksellerini Engelle",
+    block_spy_pixels: "Gözetleme piksellerini engelle",
     block_spy_pixels_description:
       "Bir e-posta açtığınızda göndericilere haber veren görünmez izleme piksellerini engeller",
-    block_tracking_links: "İzleme Bağlantılarını Temizle",
+    block_tracking_links: "İzleme bağlantılarını temizle",
     block_tracking_links_description:
       "E-postalardaki bağlantılardan izleme parametrelerini kaldır",
-    block_remote_fonts_label: "Uzak Yazı Tiplerini Engelle",
+    block_remote_fonts_label: "Uzak yazı tiplerini engelle",
     block_remote_fonts_description:
       "E-postaların harici sunuculardan yazı tipi yüklemesini engelle",
-    block_remote_css_label: "Uzak CSS'yi Engelle",
+    block_remote_css_label: "Uzak CSS'yi engelle",
     block_remote_css_description:
       "E-postaların harici sunuculardan stil sayfası yüklemesini engelle",
     strip_exif_on_compose_label: "Görüntü meta verilerini kaldır",
@@ -7866,7 +8334,7 @@ export const tr = {
     account_protection_hint_strong: "Hesabınız iyi korunuyor.",
     account_security_percent_title: "Hesap güvenliğiniz %{{percent}}",
     account_security_review_subtitle:
-      "Lütfen hesap güvenlik ayarlarınızı düzenli olarak gözden geçirin ve şifrenizi güncelleyin.",
+      "Hesap güvenlik ayarlarınızı düzenli olarak gözden geçirin ve parolanızı güncelleyin.",
     account_security_dismiss: "Kapat",
     account_security_review_cta: "Güvenliği incele",
     account_security_dont_show_again: "Bir daha gösterme",
@@ -7884,7 +8352,7 @@ export const tr = {
     criterion_two_factor: "İki faktörlü kimlik doğrulama",
     criterion_recovery_email: "Doğrulanmış kurtarma e-postası",
     criterion_auto_lock: "Otomatik kilitleme",
-    criterion_login_alerts: "Giriş uyarıları",
+    criterion_login_alerts: "Oturum açma uyarıları",
     criterion_forward_secrecy: "İleri gizlilik",
     action_recommended: "İşlem önerilir",
     two_step_verification_enabled_description:
@@ -7900,7 +8368,7 @@ export const tr = {
     password_weak_recommendation:
       "Şifreniz daha güçlü olabilir. Daha uzun ve benzersiz bir şifreye geçmeyi düşünün.",
     login_alerts_off_recommendation:
-      "Hesabınıza yeni bir cihazdan giriş yapıldığında bildirim almak için giriş uyarılarını açın.",
+      "Hesabınızda yeni bir cihazdan oturum açıldığında bildirim almak için oturum açma uyarılarını açın.",
     or_pay_with_card: "Veya kartla öde",
     cardholder_name_placeholder: "Ad Soyad",
     billing_postal_placeholder: "12345",
@@ -7950,7 +8418,7 @@ export const tr = {
     crypto_modal_price: "{{amount}}",
     crypto_modal_confirm: "Ödemeye devam et",
     crypto_price_unavailable:
-      "Bu plan için kripto fiyatı mevcut değil. Lütfen destek ekibiyle iletişime geçin.",
+      "Bu plan için kripto fiyatı mevcut değil. Destek ekibiyle iletişime geçin.",
     crypto_charged_in_usd: "USD olarak tahsil edilir.",
     crypto_native_continue: "Devam",
     crypto_native_choose_method: "Nasıl ödeyeceğinizi seçin",
@@ -7966,7 +8434,7 @@ export const tr = {
     crypto_native_too_many_open:
       "Çok fazla tamamlanmamış kripto faturanız var. Önce birini tamamlayın veya iptal edin.",
     crypto_native_daily_limit:
-      "Bugün çok fazla kripto faturası oluşturdunuz. Lütfen daha sonra tekrar deneyin.",
+      "Bugün çok fazla kripto faturası oluşturdunuz. Daha sonra tekrar deneyin.",
     crypto_native_invoice_title: "{{coin}} ile öde",
     crypto_native_awaiting_body:
       "Aşağıdaki adrese tam tutarı gönderin. Bu sayfa otomatik olarak güncellenecek.",
@@ -7999,18 +8467,18 @@ export const tr = {
       "{{expected}} {{coin}} tutarının {{received}} kadarını aldık. Bu faturayı tamamlamak için kalan {{remaining}} {{coin}} tutarını aynı adrese gönderin.",
     crypto_native_manual_review: "İnceleniyor",
     crypto_native_manual_review_body:
-      "Ödemeniz kısa bir manuel kontrol gerektiriyor. Hesabınıza kısa süre içinde yansıtacağız.",
+      "Ödemeniz manuel bir kontrol gerektiriyor. Ödemeyi kısa süre içinde hesabınıza yansıtacağız.",
     crypto_native_transaction: "İşlem",
     crypto_native_refund_notice:
       "Ödenmesi gereken tutardan fazlasını gönderirseniz fazla kısım ABD doları olarak Aster hesap bakiyenize eklenir.",
     crypto_native_cancel_invoice: "Bu faturayı iptal et",
-    crypto_native_cancel_failed: "Bu fatura iptal edilemedi.",
+    crypto_native_cancel_failed: "Bu fatura iptal edilemedi. Tekrar deneyin.",
     crypto_native_cancel_has_payment:
       "Bu fatura için zaten bir ödeme alındı, bu nedenle artık iptal edilemez.",
-    crypto_native_paid_title: "Her şey hazır",
-    crypto_native_paid_body: "Planınız artık etkin. Teşekkürler!",
+    crypto_native_paid_title: "Ödeme tamamlandı",
+    crypto_native_paid_body: "Planınız artık etkin. Teşekkür ederiz.",
     crypto_native_paid_body_addon:
-      "Depolama eklentiniz artık etkin. Teşekkürler!",
+      "Depolama eklentiniz artık etkin. Teşekkür ederiz.",
     crypto_native_go_to_inbox: "Gelen kutusuna git",
     crypto_native_view_billing: "Faturalandırmaya dön",
     crypto_native_invoice_cancelled: "Fatura iptal edildi",
@@ -8026,7 +8494,7 @@ export const tr = {
       "Ödemenizi henüz görmedik ama izlemeye devam ediyoruz.",
     crypto_native_check_updated: "Ödeme durumu güncellendi: {{status}}",
     crypto_native_check_failed:
-      "Ağa ulaşamadık. Ödemeniz bundan etkilenmez. Birazdan tekrar deneyin.",
+      "Ağa ulaşılamadı. Ödemeniz bundan etkilenmez. Birazdan tekrar deneyin.",
     crypto_native_last_checked: "Son kontrol {{time}}",
     crypto_native_copy_amount: "Tutarı kopyala",
     crypto_native_copy_address: "Adresi kopyala",
@@ -8046,7 +8514,7 @@ export const tr = {
     crypto_native_not_found: "Bu faturayı bulamadık",
     crypto_native_unavailable: "Ödeme yüklenemedi",
     crypto_native_unavailable_body:
-      "Sunucuya ulaşamadık. Bağlantınızı kontrol edip tekrar deneyin. Ödemeniz etkilenmedi.",
+      "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin. Ödemeniz etkilenmedi.",
     crypto_native_pending_banner: "Devam eden bir kripto ödemeniz var",
     crypto_native_pending_banner_action: "Ödemeye devam et",
     crypto_native_pending_banner_multi:
@@ -8065,7 +8533,7 @@ export const tr = {
     crypto_native_paying_with_label: "Ödeme yöntemi",
     crypto_native_cancel_confirm_title: "Bu fatura iptal edilsin mi?",
     crypto_native_cancel_confirm_body:
-      "Ödeme adresi artık izlenmeyecek. İptalden sonra bu adrese fon göndermeyin. İstediğiniz zaman yeni bir ödeme başlatabilirsiniz.",
+      "Ödeme adresi artık izlenmez. İptal ettikten sonra bu adrese fon göndermeyin. İstediğiniz zaman yeni bir ödeme başlatabilirsiniz.",
     crypto_native_hint_awaiting:
       "İşleminiz için ağı otomatik olarak kontrol ediyoruz.",
     crypto_native_hint_detected:
@@ -8116,13 +8584,52 @@ export const tr = {
     f_tracker_protection_long: "İzleyici ve uzak görsel engelleme",
     f_auto_forward: "Otomatik yönlendirme ve tatil yanıtı",
     f_folder_lock: "Klasör kilitleme",
-    usage_filters: "Özel Filtreler",
-    usage_custom_categories: "Özel Kategoriler",
-    upgrade_modal_title: "Devam etmek için yükseltin",
+    usage_filters: "Özel filtreler",
+    usage_custom_categories: "Özel kategoriler",
+    upgrade_modal_title: "Plan sınırınıza ulaştınız",
+    plan_picker_limit_subtitle: "{{plan}} planında {{resource}} sınırına ulaştınız.",
+    plan_picker_generic_subtitle: "Planınızın bir sınırına ulaştınız.",
+    plan_picker_storage_subtitle: "Yer açana veya yükseltene kadar yeni postalar duraklatıldı.",
+    plan_picker_family_link: "Aile planlarını gör",
+    plan_picker_individual_link: "Bireysel planları gör",
+    plan_required_for_aliases: "Daha fazla e-posta takma adı için {{plan}} planı gerekli",
+    plan_required_for_domains: "Daha fazla özel alan adı için {{plan}} planı gerekli",
+    plan_required_for_templates: "Daha fazla e-posta şablonu için {{plan}} planı gerekli",
+    plan_required_for_signatures: "Daha fazla imza için {{plan}} planı gerekli",
+    plan_required_for_filters: "Daha fazla özel filtre için {{plan}} planı gerekli",
+    plan_required_for_categories: "Özel kategoriler için {{plan}} planı gerekli",
+    plan_required_for_linked_accounts: "Daha fazla oturum açılmış hesap için {{plan}} planı gerekli",
+    plan_required_for_synced_accounts: "Daha fazla eşitlenen hesap için {{plan}} planı gerekli",
+    plan_required_for_send_only_accounts: "Daha fazla yalnızca gönderim hesabı için {{plan}} planı gerekli",
+    plan_required_for_folders: "Daha fazla klasör için {{plan}} planı gerekli",
+    plan_required_for_storage: "Daha fazla depolama alanı için {{plan}} planı gerekli",
+    plan_required_for_advanced_aliases: "Gelişmiş takma ad ayarları için {{plan}} planı gerekli",
+    plan_required_for_alias_photos: "Takma ad fotoğrafları için {{plan}} planı gerekli",
+    plan_required_for_alias_rules: "Takma ad kuralları için {{plan}} planı gerekli",
+    plan_required_for_external_relay: "Harici aktarma için {{plan}} planı gerekli",
+    plan_required_for_auto_delete: "Spam ve çöp kutusunun otomatik temizlenmesi için {{plan}} planı gerekli",
+    plan_required_for_auto_forwarding: "Otomatik iletme için {{plan}} planı gerekli",
+    plan_required_for_catch_all: "Tümünü yakala adresleri için {{plan}} planı gerekli",
+    plan_required_for_priority_support: "Öncelikli destek için {{plan}} planı gerekli",
+    plan_required_for_quiet_hours: "Sessiz saatler için {{plan}} planı gerekli",
+    plan_required_for_remove_branding: "Aster markasını kaldırmak için {{plan}} planı gerekli",
+    plan_required_for_vacation_reply: "Tatil yanıtları için {{plan}} planı gerekli",
+    plan_required_for_directories: "Takma ad dizinleri için {{plan}} planı gerekli",
+    plan_required_for_contact_merge: "Yinelenen kişileri birleştirmek için {{plan}} planı gerekli",
+    plan_required_for_key_rotation: "Özel anahtar döndürme için {{plan}} planı gerekli",
+    plan_required_for_encrypted_export: "Şifreli dışa aktarma için {{plan}} planı gerekli",
+    plan_required_for_mta_sts: "MTA-STS barındırma için {{plan}} planı gerekli",
+    plan_required_for_locked_folders: "Parola korumalı klasörler için {{plan}} planı gerekli",
+    plan_required_for_dedicated_support: "Özel destek için {{plan}} planı gerekli",
+    plan_required_for_early_access: "Erken erişim için {{plan}} planı gerekli",
+    plan_required_for_receipt_tracking: "Makbuz ve kargo takibi için {{plan}} planı gerekli",
+    plan_required_for_primary_renames: "Birincil adresinizi değiştirmek için {{plan}} planı gerekli",
+    plan_required_for_sender_pinning: "Gönderen sabitleme için {{plan}} planı gerekli",
+    plan_required_for_reverse_contacts: "Daha fazla ters kişi için {{plan}} planı gerekli",
     upgrade_modal_description_specific:
-      "{{plan}} planındaki {{resource}} sınırına ulaştınız. Daha fazlasını açmak ve posta kutunuzu aktif tutmak için yükseltin.",
+      "{{plan}} planındaki {{resource}} sınırına ulaştınız. Daha fazlası için yükseltin.",
     upgrade_modal_description_generic:
-      "Mevcut planınızdaki bir sınıra ulaştınız. Daha fazlasını açmak ve posta kutunuzu aktif tutmak için yükseltin.",
+      "Mevcut planınızdaki bir sınıra ulaştınız. Daha fazlası için yükseltin.",
     upgrade_generic_resource: "Plan sınırı",
     upgrade_perk_storage: "Yıllarca posta için daha fazla depolama",
     upgrade_perk_aliases: "Daha fazla takma ad ve özel alan adı",
@@ -8133,7 +8640,7 @@ export const tr = {
     upgrade_buy_storage: "Depolama satın al",
     upgrade_inline_card_title: "Plan sınırınıza ulaştınız",
     upgrade_inline_card_description:
-      "Daha fazlası için yükseltin veya yer açmak için öğeleri kaldırın.",
+      "Yer açmak için planınızı yükseltin veya bazı öğeleri kaldırın.",
     promo_then_reverts:
       "{{months}} ay sonra {{price}}{{interval}} olarak geri döner",
     promo_once_reverts:
@@ -8170,7 +8677,7 @@ export const tr = {
     checkout_method_crypto: "Kripto",
     crypto_pay_now: "Kripto ile öde",
     crypto_select_term:
-      "Bir dönem seçin. USDC olarak tek seferlik ücretlendirilirsiniz ve dönem sonuna kadar planınız aktif olur. Otomatik yenilenmez.",
+      "Bir dönem seçin. USDC olarak tek seferlik ücretlendirilirsiniz ve planınız dönem sonuna kadar etkin kalır. Otomatik olarak yenilenmez.",
     cashapp_redirect_notice:
       "Bu ödemeyi onaylamak için Cash App'e yönlendirileceksiniz. Onayladıktan sonra işlemi tamamlamak için buraya dönün.",
     checkout_card_number: "Kart numarası",
@@ -8192,42 +8699,48 @@ export const tr = {
     credit_type_crypto_overpayment_reversal: "Fazla ödeme iadesi",
     credit_type_prepaid_switch_residual: "Plan değişikliği",
     credit_type_prepaid_switch_residual_reversal: "Plan değişikliği iptali",
-    academic_discount_title: "Öğrenci ve Gazeteci İndirimi",
+    academic_discount_title: "Öğrenci ve gazeteci indirimi",
     academic_discount_description:
       "Doğrulanmış öğrenciler ve gazeteciler için bireysel planlarda %30 indirim.",
     academic_intro:
       "Akademik e-posta adresinizi doğrulayarak Star, Nova ve Supernova planlarında geçerli kişisel %30 indirim kodunuzu alın.",
     academic_email_placeholder: "siz@universite.edu",
-    academic_send_verification: "Doğrulama Gönder",
+    academic_send_verification: "Doğrulama gönder",
     academic_sending: "Gönderiliyor...",
     academic_verification_sent:
       "Doğrulama e-postası gönderildi. Akademik gelen kutunuzu kontrol edin.",
     academic_pending_title: "Doğrulama bekleniyor",
     academic_pending_description:
       "Akademik e-postanıza bir doğrulama bağlantısı gönderdik. Bağlantı 24 saat içinde geçersiz olur.",
-    academic_resend: "E-postayı Yeniden Gönder",
+    academic_resend: "E-postayı yeniden gönder",
     academic_resend_cooldown: "{{ seconds }} sn sonra yeniden gönder",
     academic_code_ready_title: "İndirim kodunuz",
     academic_use_at_checkout:
-      "Kod ödeme sırasında otomatik uygulanır veya elle girebilirsiniz.",
+      "Kod ödeme sırasında otomatik olarak uygulanır. Kodu elle de girebilirsiniz.",
     academic_terms:
       "Bireysel planlarda 12 ay boyunca %30 indirim. 90 gün içinde kullanın.",
     academic_verified_toast:
       "Akademik e-posta doğrulandı. İndirim kodunuz hazır.",
     academic_failed_toast:
-      "Doğrulama başarısız. Bağlantının süresi dolmuş olabilir - yenisini isteyin.",
+      "E-postanız doğrulanamadı. Bağlantının süresi dolmuş olabilir. Yeni bir bağlantı isteyin.",
     academic_invalid_email:
-      "Lütfen akademik bir e-posta adresi kullanın (örn. .edu veya .edu.tr). Üniversiteniz başka bir alan adı kullanıyorsa destek ile iletişime geçin.",
+      "Akademik bir e-posta adresi kullanın, örneğin .edu veya .ac.uk ile biten bir adres. Üniversiteniz başka bir alan adı kullanıyorsa destek ekibiyle iletişime geçin.",
     academic_email_in_use:
       "Bu akademik e-posta zaten bir indirim için kullanılıyor.",
     academic_request_failed:
-      "Doğrulama e-postası gönderilemedi. Lütfen tekrar deneyin.",
+      "Doğrulama e-postası gönderilemedi. Tekrar deneyin.",
     academic_copy_failed: "Kod kopyalanamadı.",
-    academic_captcha_required: "Lütfen captcha doğrulamasını tamamlayın.",
+    academic_captcha_required: "Captcha doğrulamasını tamamlayın.",
+    academic_captcha_unavailable:
+      "Aster Mail şu anda isteğinizi doğrulayamıyor. Daha sonra tekrar deneyin veya indirimi web üzerinden isteyin.",
+    academic_too_many_attempts:
+      "Çok fazla doğrulama isteği gönderdiniz. Daha sonra tekrar deneyin.",
+    academic_no_pending_request:
+      "Doğrulama isteğiniz artık beklemede değil. Akademik e-posta adresinizi tekrar girin.",
     academic_journalist_hint:
       "Gazeteci misiniz? Kodunuzu almak için basın kartınızla destek ekibine ulaşın.",
-    refer_a_friend: "Arkadaşını Davet Et",
-    referral_how_it_works: "Nasıl Çalışır",
+    refer_a_friend: "Arkadaşını davet et",
+    referral_how_it_works: "Nasıl çalışır",
     referral_step_share:
       "Davet bağlantınızı arkadaşlarınızla, ailenizle veya iş arkadaşlarınızla paylaşın.",
     referral_step_signup: "Bağlantınızla hesap oluşturup kullanmaya başlarlar.",
@@ -8251,14 +8764,14 @@ export const tr = {
     referral_email_subject: "Aster Mail'i denemelisiniz",
     referral_email_body:
       "Merhaba,\n\nbir süredir Aster Mail kullanıyorum ve gerçekten memnunum. Postan yalnızca sende bulunan anahtarlarla şifrelenmiş olarak saklanıyor, yani servisi işletenler posta kutunu okuyamıyor.\n\nDenemek istersen davet bağlantım şu:\n\n{{ referral_link }}\n\nSen kullanmaya başlayınca ikimiz de {{ amount }} ek depolama alanı kazanıyoruz, yani sen de kazançlı çıkıyorsun.\n\nSevgiler",
-    referral_no_contacts: "Kişi bulunamadı. Önce kişi ekleyin!",
+    referral_no_contacts: "Kişi bulunamadı. Önce kişi ekleyin.",
     referral_loading_contacts: "Kişiler yükleniyor...",
     two_factor_auth_disabled: "İki faktörlü doğrulama devre dışı bırakıldı",
     feature_tracker_protection: "İzleme koruması",
     domain_pending_hint:
-      "DNS kayıtlarınızı yapılandırmak ve alan adınızı doğrulamak için Kuruluma Devam Et'e tıklayın.",
-    failed_to_load_allowlist: "Tekrar deneyin.",
-    failed_to_load_blocklist: "Tekrar deneyin.",
+      "DNS kayıtlarınızı yapılandırmak ve alan adınızı doğrulamak için Kuruluma devam et'e tıklayın.",
+    failed_to_load_allowlist: "İzin listeniz yüklenemedi. Tekrar deneyin.",
+    failed_to_load_blocklist: "Engelleme listeniz yüklenemedi. Tekrar deneyin.",
     show_signature_separator: "İmza ayırıcı",
     show_signature_separator_description:
       "Giden e-postalarda imzanın üstüne '--' ayırıcı satır ekle.",
@@ -8267,7 +8780,7 @@ export const tr = {
       "Giden e-postaların alt kısmında 'Aster Mail ile güvende' ifadesini gösterin.",
     show_aster_branding_free_note:
       "Filigranı kaldırmak için ücretli bir plana yükseltin.",
-    spam_filter_enabled: "Spam Filtrelemeyi Etkinleştir",
+    spam_filter_enabled: "Spam Filtrelemeyi Aç",
     spam_filter_enabled_description:
       "Spam'i otomatik olarak algıla ve spam klasörüne filtrele. Spam'i manuel yönetmeyi tercih ediyorsanız kapatın.",
     spam_settings_load_failed:
@@ -8286,14 +8799,14 @@ export const tr = {
     sync_checking_new: "Yeni e-postalar denetleniyor…",
     sync_result_imported: "{{ count }} yeni e-posta içe aktarıldı",
     sync_result_imported_one: "{{ count }} yeni e-posta içe aktarıldı",
-    sync_result_up_to_date: "Zaten güncel - yeni e-posta yok",
+    sync_result_up_to_date: "Güncel. Yeni e-posta yok.",
     sync_stopped: "Senkronizasyon durduruldu",
     purging_progress:
       "İçe aktarılan e-postalar siliniyor… {{ total }} e-postadan {{ current }}",
     purging_simple: "İçe aktarılan e-postalar siliniyor…",
     disconnect_title: "Hesabın Bağlantısını Kes",
     disconnect_confirm:
-      "Bu hesabın bağlantısını kesmek istediğinizden emin misiniz? Bu hesaptan senkronize edilen tüm e-postalar, silmeyi seçmediğiniz sürece gelen kutunuzda kalacak.",
+      "Bu hesabın bağlantısı kesilsin mi? Bu hesaptan senkronize edilen e-postalar, silmeyi seçmediğiniz sürece gelen kutunuzda kalır.",
     disconnect_button: "Bağlantıyı Kes",
     disconnect_delete_messages_label: "İçe aktarılan mesajları da sil",
     disconnect_delete_messages_label_count:
@@ -8307,7 +8820,7 @@ export const tr = {
       "Hesap bağlantısı kesildi, {{ count }} e-posta silindi",
     stop_sync_title: "Senkronizasyon durdurulsun mu?",
     stop_sync_description:
-      "Senkronizasyonu durdurmak istediğinizden emin misiniz? İçe aktarılmış e-postalar kalacak.",
+      "Senkronizasyon durdurulsun mu? Önceden içe aktarılmış e-postalar posta kutunuzda kalır.",
     connect_modal_title: "{{ provider }} uygulamasını Aster ile bağlayın",
     connect_modal_description:
       "Postanızı Aster'a aktarmak için {{ provider }} hesabınızda oturum açın. Aster sunucuları mesajlarınızı {{ provider }} üzerinden indirir ve kaydetmeden önce şifreler.",
@@ -8324,21 +8837,21 @@ export const tr = {
     oauth_reason_missing_code:
       "Sağlayıcı tarafında giriş tamamlanmadı. Tekrar deneyin.",
     oauth_reason_missing_state:
-      "Bağlantı isteği beklediğimizle eşleşmedi. Yeniden başlayıp tekrar deneyin.",
+      "Bağlantı isteği doğrulanamadı. Baştan başlayıp tekrar deneyin.",
     oauth_reason_internal_error:
-      "Sunucu bir sorunla karşılaştı. Kısa süre sonra tekrar denemek genellikle yeterli olur.",
+      "Sunucuda bir sorun oluştu. Birazdan tekrar deneyin.",
     oauth_reason_invalid_state:
       "Bağlantı oturumu artık geçerli değil. Tekrar bağlanmak için baştan başlayın.",
     oauth_reason_expired_state:
       "Bağlantı linkinin süresi doldu. Tekrar bağlanmak için baştan başlayın.",
     oauth_reason_invalid_provider:
-      "Bu sağlayıcıyı tanımıyoruz. Listeden desteklenen birini seçin.",
+      "Bu sağlayıcı tanınmıyor. Listeden desteklenen bir sağlayıcı seçin.",
     oauth_reason_provider_not_configured:
-      "Bu sağlayıcı henüz Aster'de ayarlanmamış. Gerekirse hello@astermail.org yardımcı olabilir.",
+      "Bu sağlayıcı henüz Aster'de ayarlanmamış. Yardım için hello@astermail.org ile iletişime geçin.",
     oauth_reason_token_exchange_failed:
       "Bağlantı tamamlanmadı. Tekrar deneyin. Diğer hesaplarınız değişmedi.",
     oauth_reason_encryption_error:
-      "Bağlantıyı güvenli hale getiremedik. Tekrar deneyin. Sorun devam ederse hello@astermail.org ile iletişime geçin.",
+      "Bağlantı güvenli hale getirilemedi. Tekrar deneyin. Sorun devam ederse hello@astermail.org ile iletişime geçin.",
     oauth_reason_account_creation_failed:
       "Bağlı hesabınızın kurulumu tamamlanamadı. Tekrar deneyin.",
     oauth_reason_email_not_found:
@@ -8347,11 +8860,11 @@ export const tr = {
     oauth_reason_wrong_account:
       "Bağlantı farklı bir Aster Mail hesabından başlatıldı. O hesapla oturum açıp tekrar deneyin.",
     oauth_reason_unknown:
-      "Bir şey beklendiği gibi çalışmadı. Tekrar deneyin. Nedeni belirlenemedi.",
+      "Bir sorun oluştu. Tekrar deneyin.",
     oauth_setting_up_folders: "Klasörler ayarlanıyor...",
-    oauth_folders_ready: "Klasörler başarıyla senkronize edildi",
+    oauth_folders_ready: "Klasörler senkronize edildi",
     oauth_folders_error:
-      "Klasörlerinizin kurulumu tamamlanmadı. Tekrar deneyin.",
+      "Klasörlerinizin kurulumu tamamlanamadı. Tekrar deneyin.",
     oauth_folders_partial:
       "{{count}} klasör kurulmayı tamamlayamadı; geri kalanlar kullanıma hazır.",
     oauth_folders_partial_one:
@@ -8361,21 +8874,21 @@ export const tr = {
     import_stage_cancel: "İptal",
     instructions_for_provider: "{{ provider }} için talimatlar",
     record_not_detected:
-      "Bu DNS kaydını henüz bulamadık. Değişiklikler birkaç dakika içinde yayılabilir; kısa süre sonra kontrol etmek genellikle yeterli olur.",
+      "Bu DNS kaydı henüz bulunamadı. Değişikliklerin yayılması birkaç dakika sürebilir, bu nedenle kısa süre sonra yeniden kontrol edin.",
     error_tip_txt:
       "TXT kaydının tam olarak yukarıda gösterilen değeri içermesi gerekiyor. DNS değişikliklerinin yayılması birkaç dakika sürebilir.",
     error_tip_mx:
       "MX kaydının öncelik 10 ile yukarıda gösterilen posta sunucusuna işaret etmesi gerekiyor.",
     error_tip_spf:
-      "Zaten bir SPF kaydı varsa, yukarıdakiyle birleştirmeniz gerekiyor. İki SPF kaydı birbirini iptal eder.",
+      "Zaten bir SPF kaydı varsa onu yukarıdakiyle birleştirin. İki SPF kaydı birbirini geçersiz kılar.",
     error_tip_dkim:
-      "İmzalama kaydı uzundur. Değerin tamamını kesmeden yapıştırmak dikkat edilmesi gereken noktadır.",
+      "İmzalama kaydı uzundur. Değerin tamamını kesmeden yapıştırdığınızdan emin olun.",
     error_tip_dmarc:
       "Bazı DNS sağlayıcıları alan adınızı kendi başlarına ekler. Yalnızca _dmarc, _dmarc.alanınız.com değil, doğru olandır.",
     verify_all_records: "Tüm Kayıtları Doğrula",
     need_help_link: "Yardıma mı ihtiyacınız var?",
-    catch_all_enabled_toast: "Tümünü yakala etkinleştirildi",
-    catch_all_disabled: "Tümünü yakala devre dışı",
+    catch_all_enabled_toast: "Tümünü yakala açıldı",
+    catch_all_disabled: "Tümünü yakala kapatıldı",
     rotate_dkim_key: "DKIM Anahtarını Döndür",
     rotate_dkim_description:
       "Yeni bir DKIM imzalama anahtarı oluşturun. Bu, kayıt kuruluşunuzda yayımlamanız gereken yeni bir ana bilgisayar adında yeni bir DNS kaydı oluşturur.",
@@ -8396,9 +8909,9 @@ export const tr = {
       "Döndürme seçiciyi değiştirir, bu nedenle aşağıdaki ana bilgisayar adı eski DKIM kaydınızdan farklıdır. Bu ana bilgisayarda yeni bir TXT kaydı oluşturun. Eski kaydı düzenlemeyin. Doğrulama başarılı olana kadar eski kaydı yerinde bırakın; ardından kaldırabilirsiniz.",
     view_dns_records: "DNS Kayıtlarını Görüntüle",
     delete_domain_warning:
-      "Bu alan adındaki her adres, siz kaldırır kaldırmaz posta almayı durduracak ve bu işlem geri alınamaz.",
+      "Bu alan adındaki her adres, siz kaldırır kaldırmaz posta almayı durdurur. Bu işlemi geri alamazsınız.",
     delete_domain_cooldown:
-      "Sildikten sonra bu alan adı 30 gün boyunca tekrar eklenemez.",
+      "Bu alan adını sildikten sonra 30 gün boyunca tekrar ekleyemezsiniz.",
     provider_cf_login: "Cloudflare yönetim paneline giriş yapın",
     provider_cf_select_domain:
       "Alan adınızı seçin, ardından DNS > Kayıtlar'a gidin",
@@ -8473,18 +8986,18 @@ export const tr = {
     ghost_alias_expire_now: "Süresini bitir",
     ghost_alias_expire_confirm_title: "Bu hayalet takma ad sona ersin mi?",
     ghost_alias_expire_confirm_message_named:
-      "{{address}} adresinin süresini doldurmak istediğinizden emin misiniz? Geri alamazsınız. Ek süre {{date}} tarihine kadar devam eder.",
+      "{{address}} adresinin süresi dolduktan sonra onu kurtaramazsınız. Ek süre {{date}} tarihine kadar devam eder.",
     delete_aliases_confirmation_count:
-      "{{count}} takma adı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "{{count}} takma ad silinsin mi? Bu işlem geri alınamaz.",
     delete_alias_confirmation_named:
-      "{{address}} adresini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "{{address}} silinsin mi? Bu işlem geri alınamaz.",
     delete_address_confirmation_named:
-      "{{address}} adresini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "{{address}} silinsin mi? Bu işlem geri alınamaz.",
     alias_directory_delete_title: "Dizini sil",
     alias_directory_delete_message:
-      "{{address}} dizinini silmek istediğinizden emin misiniz? Bu kalıptaki yeni adreslere gelen postalar artık ulaşmaz. Daha önce oluşturulan takma adlar çalışmaya devam eder.",
+      "{{address}} dizini silinsin mi? Bu kalıptaki yeni adreslere gelen postalar artık ulaşmaz. Bu dizinin daha önce oluşturduğu takma adlar çalışmaya devam eder.",
     ghost_alias_expire_confirm_message:
-      "Bu takma adı sona erdirmek istediğinizden emin misiniz? Geri alamazsınız. Ek süre {{date}} tarihine kadar devam edecek.",
+      "Bu takma adın süresi dolduktan sonra onu kurtaramazsınız. Ek süre {{date}} tarihine kadar devam eder.",
     ghost_alias_max_extension_toast:
       "Bu hayalet takma ad zaten 90 günlük azami ömrüne ulaştı ve daha fazla uzatılamaz.",
     ghost_alias_expired_grace: "Süresi doldu (tolerans süresi)",
@@ -8496,7 +9009,7 @@ export const tr = {
     vacation_reply_tab_label: "Tatil Yanıtı",
     per_two_years: "/2 yıl",
     password_breach_warning:
-      "Bu şifre bilinen bir veri ihlalinde görüldü. Farklı bir şifre hesabınızı daha güvende tutar.",
+      "Bu şifre bilinen bir veri ihlalinde görüldü. Hesabınızı güvende tutmak için farklı bir şifre seçin.",
     browser_on_os: "{{ browser }} - {{ os }}",
     n_skipped: "{{ count }} atlandı",
     sync_5_min: "5 dk",
@@ -8541,7 +9054,7 @@ export const tr = {
     import_status_cancelled: "İptal edildi",
     import_delete_confirm_title: "Bu içe aktarma silinsin mi?",
     import_delete_confirm_description:
-      "Bu işlem, bu içe aktarmadan gelen tüm e-postaları siler. Daha sonra atlamadan yeniden içe aktarabilirsiniz. Bu işlem geri alınamaz.",
+      "Bu işlem, bu içe aktarma işinin getirdiği tüm e-postaları siler. Bunları daha sonra hiçbiri atlanmadan yeniden içe aktarabilirsiniz. Bu işlem geri alınamaz.",
     import_source_gmail: "Gmail",
     import_source_outlook: "Outlook",
     import_source_mbox: "MBOX",
@@ -8560,31 +9073,31 @@ export const tr = {
     export_start_button: "Dışa aktarmayı başlat",
     export_step_reauth_title: "Parolanızı onaylayın",
     export_reauth_prompt:
-      "Bu dışa aktarmayı yetkilendirmek için hesap parolanızı yeniden girin.",
+      "Verilerinizi dışa aktarmak için hesap parolanızı girin.",
     export_reauth_submit: "Yetkilendir",
-    export_reauth_failed: "Parola eşleşmedi.",
+    export_reauth_failed: "Parola yanlış. Tekrar deneyin.",
     export_step_verify_title: "Kimliğinizi doğrulayın",
     export_verify_description:
-      "Bu dışa aktarmayı hazırlamadan önce hesap parolanızı onaylayın.",
+      "Dışa aktarmayı hazırlamak için hesap parolanızı onaylayın.",
     export_verify_submit: "Doğrula",
     export_security_section_title: "Doğrulama gerekli",
     export_security_password_row_title: "Hesap şifresi ve 2FA",
     export_security_password_row_body:
       "Her dışa aktarmadan önce şifrenizi ve 2FA açıksa kimlik doğrulayıcı kodunuzu onaylarsınız.",
-    export_security_vault_row_title: "Şifreleme kasası parolası",
+    export_security_vault_row_title: "Bu cihazda parola denetimi",
     export_security_vault_row_body:
-      "Yerel kasa parolanız, posta dışa aktarma için çözülmeden önce bu cihazı onaylar.",
+      "Aster Mail, postanızın şifresini dışa aktarma için çözmeden önce parolanızı bu cihazda denetler.",
     export_security_vault_row_help:
-      "Bu, bu cihazın yerel kasa parolasıdır, hesap parolanız değildir. Yalnızca bu cihazdaki şifreleme anahtarlarınızın kilidini açar.",
+      "Bu denetim yalnızca bu cihazda yapılır. Oturum açarken kullandığınız parolayı kullanır. Bu parola, buradaki şifreleme anahtarlarınızın kilidini de açar.",
     export_security_required_badge: "Gerekli",
-    export_warning_title: "Dikkat",
+    export_warning_title: "Devam etmeden önce",
     export_warning_body:
-      "Dışa aktarılan dosya mesajlarınızı şifresiz biçimde içerecek. Bulut senkronizasyonu (OneDrive, iCloud, Dropbox) dahil bu bilgisayardaki dosyaları okuyan her şey onu okuyabilir. Senkronize edilmeyen bir yere kaydedin.",
+      "Dışa aktarılan dosya mesajlarınızı şifresiz biçimde içerir. Bulut senkronizasyonu (OneDrive, iCloud, Dropbox) dahil bu bilgisayardaki dosyaları okuyan her şey onu okuyabilir. Dosyayı senkronize edilmeyen bir konuma kaydedin.",
     export_warning_confirm: "Anlıyorum, devam et",
     export_step_scope_title: "Ne dışa aktarılacak",
     export_scope_mail_title: "Posta",
     export_scope_mail_body:
-      "Tüm mesajlarınız ve ekleriniz standart mbox veya .eml biçiminde.",
+      "Tüm mesajlarınız ve ekleriniz standart MBOX veya .eml biçiminde.",
     export_scope_mail_help:
       "MBOX tüm mesajları tek bir dosyada birleştirir; .EML her mesajı ayrı ayrı kaydeder. Her iki format da çoğu masaüstü e-posta istemcisiyle çalışır.",
     export_scope_contacts_title: "Kişiler",
@@ -8614,7 +9127,7 @@ export const tr = {
     export_destination_pick_file: "Dosya konumunu seçin",
     export_destination_pick_folder: "Klasör seçin",
     export_destination_fallback_notice:
-      "Tarayıcınız doğrudan diske kaydetmeyi desteklemiyor. Dışa aktarma tamamlandığında tek bir dosya olarak indirilecek.",
+      "Tarayıcınız doğrudan diske kaydedemediği için dışa aktarma tamamlandığında tek bir dosya olarak indirilir.",
     export_destination_chosen: "Kaydediliyor: {{ location }}",
     export_step_progress_title: "Dışa aktarılıyor",
     export_progress_messages: "{{ total }} mesajdan {{ processed }} tanesi",
@@ -8651,7 +9164,7 @@ export const tr = {
     export_error_write_partial:
       "Dışa aktarma erken durdu. Dosyan şu ana kadar dışa aktarılan iletileri içeriyor.",
     export_error_write_fatal:
-      "Seçilen hedefe yazılamadı. Dışa aktarma durduruldu.",
+      "Seçilen hedefe yazılamadığı için dışa aktarma durduruldu.",
     export_error_no_vault:
       "Şifreleme kasanız kilitli. Dışa aktarmak için yeniden oturum açın.",
     export_error_no_messages_match: "Seçiminizle eşleşen mesaj yok.",
@@ -8661,6 +9174,9 @@ export const tr = {
     theme_sync_across_devices: "Temayı cihazlar arasında eşitle",
     theme_sync_across_devices_description:
       "Bu cihazda farklı bir tema kullanmak için kapatın.",
+    hide_scrollbars: "Kaydırma çubuklarını gizle",
+    hide_scrollbars_description:
+      "Tüm cihazlarınızda kaydırma çubuklarını gizler. Listelerde ve iletilerde kaydırmaya devam edebilirsiniz.",
     product_updates: "Ürün güncellemeleri",
     product_updates_description:
       "Aster önemli bir güncelleme yayımladığında ileti alın",
@@ -8682,7 +9198,7 @@ export const tr = {
     send_read_receipts_description:
       "Gönderenler mesajlarını ne zaman açtığınızı görür.",
     alias_captcha_required:
-      "Takma adres oluşturmak için captcha’yı tamamlayın.",
+      "Takma ad oluşturmak için captcha'yı tamamlayın.",
     obscure_subject_title: "Şifreli postada konuyu gizle",
     obscure_subject_description:
       "İleti şifreliyken görünen konuyu üç noktayla değiştirir ve gerçek konuyu şifreli bölümde taşır",
@@ -8697,7 +9213,7 @@ export const tr = {
     billed_annually: "yıllık faturalandırılır",
     save_annually_hint: "Yıllık planla %20 tasarruf edin",
     billing_checkout_cancelled:
-      "Ödeme iptal edildi. Hesabınız güvende ve hiçbir tutar tahsil edilmedi. İstediğiniz zaman Ayarlar’dan yeniden deneyebilirsiniz.",
+      "Ödeme iptal edildi. Hiçbir tutar tahsil edilmedi. İstediğiniz zaman Ayarlar'dan yeniden deneyebilirsiniz.",
     upgrade_resume_title: "Yükseltmenizi tamamlayın",
     upgrade_resume_description:
       "Ödemeyi tamamlamadan çıktınız. Kaldığınız yerden devam edin.",
@@ -8706,7 +9222,7 @@ export const tr = {
     referral_discount_redeemed: "Kullanıldı",
     referral_discount_expired: "Süresi doldu",
     referral_discount_auto_apply:
-      "Ödeme sırasında otomatik uygulanır, girmenize gerek yok.",
+      "Ödeme sırasında otomatik olarak uygulanır. Girmenize gerek yok.",
     referral_discount_expires: "{{ date }} tarihinde sona erer",
     invite_storage_line:
       "İkiniz de {{ amount }} ek depolama alanı kazanırsınız",
@@ -8760,7 +9276,7 @@ export const tr = {
     referral_claim_already: "Bu hesapta zaten bir davet var.",
     referral_claim_self: "Kendi davet kodunuzu kullanamazsınız.",
     domain_purchase_not_released:
-      "Alan adı satın alma henüz kullanılamıyor. Yaklaşan bir güncellemede geliyor.",
+      "Alan adı satın alma henüz kullanılamıyor. Gelecekteki bir güncellemeyle gelecek.",
     domain_step_ownership_title: "Bu alan adının sizin olduğunu kanıtlayın",
     domain_step_mx_title: "Alan adınızda e-posta alın",
     domain_step_spf_title:
@@ -8780,7 +9296,7 @@ export const tr = {
       "Bu alan adına gönderilen postalar Aster’a ulaşmıyor. Aşağıdaki maddeyi düzeltin, teslimat birkaç dakika içinde sürer.",
     domain_health_unknown_title: "DNS kayıtlarınız okunamadı",
     domain_health_unknown_body:
-      "Bu genellikle kayıtların yeni değiştiğini ve henüz yayılmadığını gösterir. Denetlemeye devam edeceğiz.",
+      "Bu genellikle kayıtların yakın zamanda değiştiğini ve henüz yayılmadığını gösterir. Aster denetlemeye devam ediyor.",
     domain_health_recheck: "Şimdi denetle",
     domain_health_checking: "Denetleniyor",
     domain_health_last_checked: "Son denetim: {{when}}",
@@ -8863,7 +9379,7 @@ export const tr = {
     fam_kids_username_ph: "kullanıcı adı",
     fam_kids_info_title: "Ayrılmış çocuk adresleri",
     fam_kids_info_desc:
-      "Adres çocuğunuz için tutulur ve başkalarına kapatılır. Çocuğunuz (ya da siz) kurulumu daha sonra özel bir parolayla tamamlar; böylece ailenize otomatik katılan gerçek bir sıfır erişimli hesap oluşur.",
+      "Adres çocuğunuz için tutulur ve başkalarının kullanımına kapatılır. Kurulumu daha sonra çocuğunuz veya siz özel bir parolayla tamamlarsınız. Böylece ailenize otomatik olarak katılan gerçek bir sıfır erişimli hesap oluşur.",
     fam_kids_nickname_label: "Takma ad (isteğe bağlı)",
     fam_kids_nickname_ph: "örneğin, Ali",
     fam_kids_storage_label: "Bu adres için depolama",
@@ -8882,7 +9398,7 @@ export const tr = {
     fam_kids_cancel: "İptal",
     fam_kids_created: "Adres ayrıldı · bağlantı kopyalandı",
     fam_kids_address_reserved: "Adres ayrıldı",
-    fam_kids_create_failed: "Bu adres ayrılamadı",
+    fam_kids_create_failed: "Bu adres ayrılamadı. Tekrar deneyin.",
     fam_kids_copy_link: "Kurulum bağlantısını kopyala",
     fam_kids_link_copied: "Kurulum bağlantısı kopyalandı",
     fam_kids_regenerate: "Bağlantıyı yeniden oluştur",
@@ -8895,7 +9411,7 @@ export const tr = {
     fam_kids_status_reserved: "Ayrıldı",
     fam_kids_status_claimed: "Etkin",
     fam_kids_claimed_active: "Hesap kuruldu ve ailenize katıldı",
-    fam_kids_load_failed: "Ayırmalar yüklenemedi",
+    fam_kids_load_failed: "Ayırmalar yüklenemedi. Tekrar deneyin.",
     fam_kids_claim_setup_for: "{{address}} kuruluyor",
     fam_kids_claim_intro:
       "Bu aile adresinin kurulumunu bitirmek için bir parola seçin.",
@@ -8977,9 +9493,9 @@ export const tr = {
     export_complete_skipped_attachments_other:
       "{{count}} ekin şifresi çözülemedi ve bu arşive eklenmedi.",
     fam_consent_body_one:
-      "Bu değişiklik tüm aile üyelerinin verilerini etkiler. {{count}} üyeye onay isteği gönderilir. Değişiklik yalnızca tüm üyeler kabul ettiğinde geçerli olur.",
+      "Bu değişiklik tüm aile üyelerinin verilerini etkiler. Aster, {{count}} üyeye onay isteği gönderir. Değişiklik yalnızca tüm üyeler kabul ettikten sonra geçerli olur.",
     fam_consent_body_other:
-      "Bu değişiklik tüm aile üyelerinin verilerini etkiler. {{count}} üyeye onay isteği gönderilir. Değişiklik yalnızca tüm üyeler kabul ettiğinde geçerli olur.",
+      "Bu değişiklik tüm aile üyelerinin verilerini etkiler. Aster, {{count}} üyeye onay isteği gönderir. Değişiklik yalnızca tüm üyeler kabul ettikten sonra geçerli olur.",
     purge_confirm_message_one:
       "Bu işlem {{email}} adresinden içe aktarılan {{count}} e-postayı kalıcı olarak siler. Bu işlem geri alınamaz.",
     purge_confirm_message_other:
@@ -9057,17 +9573,20 @@ export const tr = {
     protocol_tooltip_pop3:
       "Aster yalnızca bu hesabın gelen kutusundaki yeni postaları getirir. Silme gibi değişiklikler iki yönde de yansıtılmaz.",
     show_side_panel_description:
-      "Kişilerinizi ve diğer hızlı araçları iletilerinizin yanındaki bir panelde tutun.",
+      "Kişilerinizi ve diğer araçları iletilerinizin yanındaki bir panelde tutun.",
     sidebar_layout: "Kenar çubuğu düzeni",
     sidebar_layout_description: "Kenar çubuğu bölümlerinin sırasını ve hangilerinin görüneceğini seçin.",
     reset_sidebar_layout: "Düzeni sıfırla",
     sidebar_mail_section_description: "Gelen Kutusu her zaman kenar çubuğunda görünür.",
     sidebar_mail_items: "Posta öğeleri",
     sidebar_mail_items_description: "Posta bölümünde hangi posta kutularının görüneceğini seçin.",
+    sidebar_show_all_folders: "Tüm klasörleri göster",
+    sidebar_show_all_folders_description: "Kenar çubuğunda yalnızca ilk beşi değil, tüm klasörleri gösterir.",
     sidebar_move_section_up: "{{name}} öğesini yukarı taşı",
     sidebar_move_section_down: "{{name}} öğesini aşağı taşı",
   },
   mail: {
+    resize_reading_pane: "Okuma bölmesini yeniden boyutlandır",
     image_size_prompt_title: "Bu iletideki görsellerin boyutu küçültülsün mü?",
     image_size_prompt_description:
       "Daha küçük görseller daha hızlı gönderilir ve diğer e-posta sağlayıcılarının boyut sınırları içinde kalır. Orijinal boyut tüm ayrıntıları korur.",
@@ -9075,6 +9594,14 @@ export const tr = {
     image_size_original: "Orijinal Boyutu Koru",
     link_menu_open: "Bağlantıyı Aç",
     link_menu_copy: "Bağlantıyı Kopyala",
+    image_viewer_title: "Görüntü",
+    image_menu_view: "Görüntüyü aç",
+    image_menu_copy_link: "Bağlantı adresini kopyala",
+    image_menu_copy: "Görüntüyü kopyala",
+    image_menu_save: "Görüntüyü kaydet",
+    image_copied: "Görüntü panoya kopyalandı",
+    image_copy_failed: "Görüntü kopyalanamadı. Tekrar deneyin.",
+    image_save_failed: "Görüntü kaydedilemedi. Tekrar deneyin.",
     alias_view_sent: "Gönderilen postaları görüntüle",
     alias_direction_label: "Posta yönü",
     alias_direction_all: "Tümü",
@@ -9098,8 +9625,14 @@ export const tr = {
       "Bu gönderenin şifreleme kimliği son mesajlaşmanızdan bu yana değişti. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
     sender_identity_downgraded:
       "Bu gönderenin mesajları artık kuantum sonrası korumaya sahip değil. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
+    recipient_identity_downgraded:
+      "{{email}} adresine giden mesajlar artık kuantum sonrası korumaya sahip değil. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
     sender_identity_unreadable:
       "Bu gönderenin kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden bu ileti doğrulanamıyor. İletilerini yeniden doğrulamak için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    sender_identity_unverified:
+      "Bu iletinin bu göndericiden geldiği doğrulanamıyor. Beklemiyorsanız bunu kişiyle başka bir yoldan teyit edin.",
+    sender_identity_mismatch:
+      "Bu ileti, bu göndericinin yayımladığı anahtarla eşleşmeyen bir anahtarla şifrelendi. Anahtarı kişiyle başka bir yoldan teyit edene kadar iletiye güvenmeyin.",
     recipient_identity_changed:
       "{{email}} için şifreleme anahtarı değişti. Bunu beklemiyorsan, hassas bilgi göndermeden önce bu değişikliği kişiyle başka bir yoldan doğrula.",
     message_password_requirements:
@@ -9107,6 +9640,8 @@ export const tr = {
     recipient_identity_untrusted:
       "{{email}} için şifreleme anahtarı değişti ve yeni anahtar doğrulanamıyor. Bu adrese göndermek için değişikliği bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     trust_new_key: "Yeni anahtara güven",
+    trust_new_key_failed:
+      "Şifreleme anahtarı değişti veya denetlenemedi, bu yüzden güvenilir olarak işaretlenmedi. Geçerli anahtarı incelemek için yeniden deneyin.",
     load_all_thread_messages: "Tüm mesajları yükle",
     move_to_category: "Kategoriye taşı",
     menu_applies_to_selection: "{count} seçili öğeye uygulanır",
@@ -9116,7 +9651,6 @@ export const tr = {
     drop_to_move_here: "Taşımak için buraya bırakın",
     tab_new_count: "yeni",
     tab_unread_count: "{{count}} okunmamış",
-    tab_counting_unread: "Okunmayan iletiler sayılıyor",
     category_empty_primary_title: "Gelen Kutusu'nda hiçbir şey yok",
     category_empty_primary_desc:
       "Kişisel mesajlarınız ve sohbetleriniz burada görünecek.",
@@ -9153,7 +9687,7 @@ export const tr = {
       "Bu kategorinin kurallarıyla eşleşen e-postalar burada görünecek.",
     block_sender_on_alias: "Göndereni rumuzda engelle",
     block_sender_on_alias_success: "{{sender}}, {{alias}} üzerinde engellendi",
-    block_sender_on_alias_failed: "Gönderen engellenemedi. Tekrar deneyin.",
+    block_sender_on_alias_failed: "Bu gönderen engellenemedi. Tekrar deneyin.",
     block_sender_on_alias_tooltip:
       "Bu gönderenin {{alias}} adresine ulaşmasını engelle",
     encrypted_message_unavailable:
@@ -9241,6 +9775,9 @@ export const tr = {
     expand_compose: "Yazma penceresini genişlet",
     minimize_compose: "Yazma penceresini küçült",
     resize_compose: "Yazma penceresini yeniden boyutlandır",
+    resize_image: "Görseli yeniden boyutlandır",
+    image_width_pixels: "Piksel cinsinden görsel genişliği",
+    delete_image: "Görseli sil",
     close_compose: "Yazma penceresini kapat",
     enter_fullscreen: "Tam ekrana geç",
     exit_fullscreen: "Tam ekrandan çık",
@@ -9267,8 +9804,12 @@ export const tr = {
     mark_all_read: "Tümünü okundu olarak işaretle",
     empty_trash: "Çöp kutusunu boşalt",
     empty_spam: "Spam'i boşalt",
-    report_phishing: "Spam bildir",
+    report_phishing: "Kimlik avı bildir",
     not_spam: "Spam değil",
+    pending_send_failed: "Bu ileti gönderilemedi.",
+    pending_send_offline:
+      "Bağlantı bekleniyor. Tekrar çevrimiçi olduğunuzda bu ileti gönderilecek.",
+    offline_saved_copy: "Çevrimdışısınız. Bu, bu cihazda kayıtlı kopyadır.",
     send_failed_title: "Bu ileti teslim edilmedi.",
     send_failed_help: "Adresi kontrol edin, sonra iletiyi yeniden gönderin.",
     spam_reasons_title: "Bu ileti spam klasörüne taşındı",
@@ -9295,6 +9836,8 @@ export const tr = {
     unsubscribe: "Aboneliği iptal et",
     copy_code: "Kodu kopyala",
     copy_code_value: "{{code}} kodunu kopyala",
+    code_card_title: "Kodunuz",
+    code_card_caption: "Aster bu kodu cihazınızda buldu.",
     copy_subject: "Konuyu kopyala",
     code_copied: "Kod kopyalandı",
     subject_copied: "Konu kopyalandı",
@@ -9363,7 +9906,7 @@ export const tr = {
       "Seçilen iletiler Çöp Kutusu'na taşınır ve oradan geri yükleyebilirsiniz.",
     delete_messages_title: "Mesajları Sil",
     delete_messages_confirmation:
-      "Seçilen mesajlar kalıcı olarak kaldırılır ve geri alamazsınız.",
+      "Bu işlem seçilen mesajları kalıcı olarak siler. Bu işlem geri alınamaz.",
     confirm_bulk_action_scope_description_one:
       "Bu işlem {{scope}} içindeki e-postayı etkiler.",
     confirm_bulk_action_count_description_one: "Bu işlem 1 e-postayı etkiler.",
@@ -9376,21 +9919,22 @@ export const tr = {
     bulk_action_index_capped:
       "Bu sekmede tek seferde güncellenemeyecek kadar çok konuşma var. Konuşmaları seçip yeniden deneyin.",
     archive_messages_confirmation:
-      "Seçili mesajları arşivlemek istediğinizden emin misiniz?",
+      "Seçili mesajlar arşivlensin mi?",
     spam_email_sender_message:
       "Bu ileti, bu görünümdeki aynı göndericiye ait diğer iletilerle birlikte İstenmeyen klasörüne taşınır. Bu göndericiden gelen yeni iletiler de İstenmeyen klasörüne gider.",
-    mark_spam_title: "Spam Olarak İşaretle?",
+    mark_spam_title: "Spam olarak işaretlensin mi?",
     mark_spam_confirmation:
-      "Seçili mesajları spam olarak işaretlemek istediğinizden emin misiniz?",
+      "Seçili mesajlar spam olarak işaretlensin mi?",
     archive_email_title: "E-posta Arşivlensin mi?",
     delete_email_confirmation:
-      "Bu e-posta kalıcı olarak kaldırılır ve geri alamazsınız.",
+      "Bu işlem e-postayı kalıcı olarak siler. Bu işlem geri alınamaz.",
     empty_trash_confirmation:
-      "Çöp kutusundaki her şey kalıcı olarak kaldırılır ve geri alamazsınız.",
+      "Bu işlem çöp kutusundaki her şeyi kalıcı olarak siler. Bu işlem geri alınamaz.",
     empty_tag_subtitle: "Bu etiketle etiketlenen e-postalar burada görünecek",
     self_destructs_in: "{{time}} içinde kendini imha eder",
+    expires_in_time: "{{time}} içinde sona erer",
     cancel_scheduled_confirmation:
-      "Bu zamanlanmış e-postayı iptal et. Gönderilmez ve bunu geri alamazsınız, ancak taslağınız saklı.",
+      "Bu işlem zamanlanmış e-postayı iptal eder. Bunu geri alamazsınız ancak taslağınız kaydedilir.",
     shipping_label_created: "Etiket Oluşturuldu",
     shipping_shipped: "Gönderildi",
     shipping_in_transit: "Yolda",
@@ -9426,14 +9970,15 @@ export const tr = {
     self_destruct: "Kendini imha",
     self_destruct_after: "Şu süre sonra kendini imha et:",
     search_history: "Arama geçmişi",
-    search_error: "Tekrar deneyin.",
+    search_error: "Arama tamamlanamadı. Tekrar deneyin.",
     delete_draft_confirmation:
-      "Bu taslak ve kaydedilmemiş değişiklikler kalıcı olarak kaldırılır.",
+      "Bu işlem taslağı ve kaydedilmemiş değişiklikleri kalıcı olarak siler.",
     plain_text_warning:
-      "Düz metne geçmek bu taslaktaki tüm biçimlendirmeyi kaldırır ve yazma penceresi onu geri getiremez. Diğer taslaklarınız etkilenmez.",
+      "Düz metne geçmek bu taslaktaki tüm biçimlendirmeyi kaldırır ve bunu geri yükleyemezsiniz. Diğer taslaklarınız etkilenmez.",
     remove_formatting: "Biçimlendirmeyi kaldır",
     font_color: "Yazı rengi",
     highlight_color: "Vurgu rengi",
+    remove_highlight: "Vurguyu kaldır",
     write_message_placeholder: "Mesaj yazın",
     enter_password_placeholder: "Parolayı girin...",
     folder: "Klasör",
@@ -9451,7 +9996,7 @@ export const tr = {
       "Önemli e-postaları hızlıca bulmak için yıldızlayın",
     empty_archive_title: "Arşivde bir şey yok",
     empty_spam_title: "Spam yok",
-    empty_spam_subtitle: "Şüpheli e-postalar burada yakalanacak",
+    empty_spam_subtitle: "Spam olarak işaretlenen iletiler burada görünür",
     empty_trash_title: "Çöp kutusu boş",
     empty_folder_title: "Bu klasör boş",
     empty_folder_subtitle: "E-postaları düzenlemek için buraya taşıyın",
@@ -9575,33 +10120,35 @@ export const tr = {
     indexing: "Dizinleniyor",
     active_filters: "Aktif filtreler:",
     quick_filters: "Hızlı filtreler:",
-    larger_than_search: "5MB'den büyük",
+    larger_than_search: "5 MB'den büyük",
     navigate: "Git",
     load_more_results: "Daha fazla sonuç yükle ({{remaining}} kalan)",
     contacts: "Kişiler",
     scheduled_for: "Zamanlanma tarihi:",
+    scheduled_send_failed_sending_disabled:
+      "Bu zamanlanmış ileti gönderilmedi çünkü gönderen adresi için gönderme kapalı. Göndermek için Ayarlar'da bu adres için göndermeyi açın ve iletiyi yeniden zamanlayın.",
     scheduled_send_failed:
       "Bu ileti gönderilemedi. Yeniden denemek için yeni bir gönderim zamanı seçin.",
     spam_email_message: "Bu e-posta Spam klasörünüze taşınacak.",
     delete_permanently_question: "Kalıcı Olarak Silinsin mi?",
     empty_spam_folder_question: "Spam klasörü boşaltılsın mı?",
     empty_spam_description:
-      "Spam klasöründeki {{count}} mesajın tümü kalıcı olarak kaldırılır ve geri alamazsınız.",
+      "Bu işlem Spam klasöründeki {{count}} mesajın tümünü kalıcı olarak siler. Bu işlem geri alınamaz.",
     empty_spam_description_one:
-      "Spam klasöründeki {{count}} mesaj kalıcı olarak kaldırılır ve geri alamazsınız.",
+      "Bu işlem Spam klasöründeki {{count}} mesajı kalıcı olarak siler. Bu işlem geri alınamaz.",
     empty_trash_question: "Çöp kutusu boşaltılsın mı?",
     empty_trash_description:
-      "Çöp kutusundaki {{count}} mesajın tümü kalıcı olarak kaldırılır ve geri alamazsınız.",
+      "Bu işlem çöp kutusundaki {{count}} mesajın tümünü kalıcı olarak siler. Bu işlem geri alınamaz.",
     empty_trash_description_one:
-      "Çöp kutusundaki {{count}} mesaj kalıcı olarak kaldırılır ve geri alamazsınız.",
-    folder_not_found_title: "Bu klasörü bulamadık.",
+      "Bu işlem çöp kutusundaki {{count}} mesajı kalıcı olarak siler. Bu işlem geri alınamaz.",
+    folder_not_found_title: "Bu klasör bulunamadı",
     folder_not_found_subtitle:
-      "Bu klasör kaldırılmış ya da hiç var olmamış olabilir. Kenar çubuğundan başka biri işe yarar.",
-    tag_not_found_title: "Bu etiketi bulamadık.",
+      "Bu klasör silinmiş ya da hiç var olmamış olabilir. Kenar çubuğundan başka bir klasör seçin.",
+    tag_not_found_title: "Bu etiket bulunamadı",
     tag_not_found_subtitle:
-      "Bu etiket kaldırılmış ya da hiç var olmamış olabilir. Kenar çubuğundan başka biri işe yarar.",
+      "Bu etiket silinmiş ya da hiç var olmamış olabilir. Kenar çubuğundan başka bir etiket seçin.",
     folder_locked_title: "Bu klasör kilitli.",
-    enter_password_to_access: 'Parolanız "{{folder}}" klasörünü açar.',
+    enter_password_to_access: "\"{{folder}}\" klasörünü açmak için parolanızı girin.",
     shortcut_next_email: "Sonraki e-posta",
     shortcut_previous_email: "Önceki e-posta",
     shortcut_open_email: "E-postayı aç",
@@ -9627,12 +10174,14 @@ export const tr = {
       "Alıcıların e-postayı görüntülemek için bu parolaya ihtiyacı olacak",
     no_password: "Parola yok",
     replying_to: "{{name}} kişisine yanıt veriliyor",
-    reply_sent_successfully: "Yanıt başarıyla gönderildi",
-    successfully_unsubscribed: "Abonelik başarıyla iptal edildi",
-    unsubscribe_failed:
-      "Abonelikten çıkma tamamlanmadı. E-postadaki bağlantı sizi göndericinin sitesine götürür, abonelikten kendiniz çıkabilirsiniz.",
-    unsubscribe_manual_required:
-      "Bu gönderici otomatik abonelikten çıkmayı desteklemiyor. E-postadaki bağlantı bunu kendiniz yapmanıza olanak verir.",
+    reply_sent_successfully: "Yanıt gönderildi",
+    successfully_unsubscribed: "Abonelik iptal edildi",
+    unsubscribe_failed: "Abonelik iptal edilemedi. Daha sonra tekrar deneyin.",
+    unsubscribe_on_website: "Bu gönderenin aboneliğini web sitesinden iptal edin.",
+    unsubscribe_not_confirmed: "Gönderen onaylamadı. Aboneliği web sitesinden iptal edin.",
+    unsubscribe_use_email_link: "E-postadaki abonelik iptal bağlantısını kullanın.",
+    unsubscribe_some_need_website: "Bazı gönderenlerin aboneliğini web sitelerinden iptal etmeniz gerekir.",
+    open_page: "Sayfayı aç",
     stop_receiving_from: "E-posta almayı durdurun:",
     send_email: "E-posta Gönder",
     order_number: "Sipariş #{{id}}",
@@ -9771,10 +10320,15 @@ export const tr = {
     spam_label: "Önemsiz",
     attachment_chips_more: "+{{count}} daha",
     page_of_total: "Sayfa {{current}} / {{total}}",
+    page_jump_newest: "En yeni",
+    page_jump_oldest: "En eski",
+    page_jump_go_to: "Sayfaya git",
+    page_jump_input: "Sayfa numarası",
+    page_jump_invalid: "1 ile {{total}} arasında bir sayfa girin",
     total_pages_label: "{{count}} sayfa",
     total_pages_label_one: "{{count}} sayfa",
     loading_preview: "Önizleme yükleniyor…",
-    preview_failed: "Önizleme yüklenmedi. E-postayı açmak onu gösterir.",
+    preview_failed: "Önizleme yüklenemedi. Görmek için e-postayı açın.",
     pdf_preview_failed: "Bu PDF burada gösterilemiyor. Açmak için indirin.",
     pdf_password_title: "Bu PDF parola korumalı",
     pdf_password_description:
@@ -9791,19 +10345,32 @@ export const tr = {
     blocking: "Engelleniyor...",
     block: "Engelle",
     unsubscribe_title: "Aboneliği İptal Et",
+    unsubscribe_from_sender_title: "{{name}} aboneliğinden çıkılsın mı?",
+    unsubscribe_from_list_title: "Bu listeden çıkılsın mı?",
+    unsubscribe_one_click_body: "Aster Mail abonelikten çıkma isteğini sizin için gönderir.",
+    unsubscribe_mailto_body: "Aster Mail abonelikten çıkma e-postasını sizin için gönderir.",
+    unsubscribe_link_body: "Bu gönderici abonelikten çıkma isteklerini kendi web sitesinde işler.",
+    unsubscribe_senders_title: "{{count}} göndericinin aboneliğinden çıkılsın mı?",
+    unsubscribe_senders_title_one: "{{count}} göndericinin aboneliğinden çıkılsın mı?",
+    unsubscribe_bulk_body: "Aster Mail, kabul eden her göndericiye abonelikten çıkma isteği gönderir.",
     manual_unsubscribe_link: "Manuel abonelik iptal bağlantısı:",
-    empty_snoozed_title: "Şu anda uyuyan bir şey yok",
-    empty_snoozed_subtitle: "Ertelenen e-postalar burada uyanacak",
+    empty_snoozed_title: "Ertelenmiş ileti yok",
+    empty_snoozed_subtitle: "Ertelenen iletiler gelen kutusuna dönene kadar burada görünür",
+    empty_scheduled_title: "Planlanmış e-posta yok",
+    empty_scheduled_subtitle: "Daha sonra gönderilmek üzere planladığınız e-postalar burada görünür",
+    empty_alias_title: "Bu takma ad için henüz e-posta yok",
+    empty_alias_subtitle: "Bu takma ada gelen veya bu takma addan gönderilen e-postalar burada görünür",
+    list_load_failed_title: "E-postalarınız yüklenmedi",
     block_sender_confirm_message:
       "{{email}} engellensin mi? Bu gönderenden artık e-posta almayacaksınız.",
     block_sender_spam_warning:
-      "Bundan sonra bu gönderenden gelen yeni e-postalar doğrudan spam'e gider. Engelleme listenizde daha sonra engeli kaldırma seçeneği var.",
+      "Bu gönderenden gelen yeni e-postalar Spam klasörüne gider. Engeli daha sonra engelleme listenizden kaldırabilirsiniz.",
     max_composers_warning:
-      "Aynı anda en fazla üç yazma penceresi açık olabilir. Birini kapatmak yeni birinin başlamasına olanak verir. Taslaklarınız saklı.",
+      "Aynı anda en fazla üç yazma penceresi açık tutabilirsiniz. Yeni bir tane başlatmak için birini kapatın. Taslaklarınız kaydedildi.",
     self_destruct_tooltip:
       "Bu e-posta zamanlayıcı sona erdikten sonra kalıcı olarak silinecek",
     unsubscribe_confirm_message:
-      "Bu posta listesinden aboneliğinizi iptal etmek istediğinizden emin misiniz?",
+      "Bu posta listesinden aboneliğiniz iptal edilsin mi?",
     all_on_page_selected: "Bu sayfadaki {{count}} konuşmanın tamamı seçildi.",
     all_on_page_selected_one: "Bu sayfadaki {{count}} konuşma seçildi.",
     select_all_in_folder:
@@ -9818,11 +10385,26 @@ export const tr = {
     reply_from_mismatch_message:
       "Bu e-posta {{ received }} adresinde alındı, ancak yanıtınız {{ selected }} adresinden gönderilecek. Farklı bir adresten yanıtlamak bu adresi gönderene açığa çıkarabilir ve yanıt reddedilebilir.",
     reply_from_mismatch_use_received: "Alınan adresi kullan",
+    sending_disabled_badge: "Gönderim devre dışı",
+    shake_feedback_prompt: "Bir şey çalışmıyor mu? Bize bildirin.",
+    shake_feedback_send: "Geri bildirim gönder",
+    shake_feedback_dismiss: "Hayır, teşekkürler",
+    reply_from_mismatch_banner: "Bu e-posta {{ received }} adresine geldi, ancak yanıtınız {{ selected }} adresinden gönderilecek.",
+    reply_from_mismatch_banner_switch: "{{ received }} adresinden gönder",
     reply_from_mismatch_send_anyway: "Yine de gönder",
     reply_from_unknown_title: "Gönderen adresini kontrol edin",
     reply_from_unknown_message:
       "Aster bu e-postanın hangi adresinize geldiğini belirleyemiyor. Yanıtınız {{ selected }} adresinden gönderilecek. Farklı bir adresten göndermek için iptal edin ve önce o adresi seçin.",
     forward_subject_prefix: "İlt:",
+    forward_as_attachment: "Ek olarak ilet",
+    forward_as_attachment_failed: "Bu e-posta eklenemedi. Tekrar deneyin.",
+    priority: "Öncelik",
+    priority_high: "Yüksek",
+    priority_normal: "Normal",
+    priority_low: "Düşük",
+    high_priority: "Yüksek öncelik",
+    low_priority: "Düşük öncelik",
+    field_not_editable: "Bu alanı düzenleyemezsiniz",
     reply_quote_header: "{{ date }} tarihinde {{ name }} yazdı:",
     download_file_named: "{{ filename }} dosyasını indir",
     to_recipients_prefix: "{{ recipients }} kişisine",
@@ -9832,6 +10414,10 @@ export const tr = {
     forwarded_by_label: "Yönlendiren",
     new_reaction: "Yeni tepki",
     load_external_content: "Harici içerik yükle",
+    external_content_hidden: "Harici içerik gizlendi",
+    show_external_content: "İçeriği göster",
+    trackers_blocked_count: "Engellenen izleyiciler: {{count}}",
+    trackers_stay_blocked: "İçerik gösterildiğinde izleyiciler engelli kalır.",
     image_loading_settings: "Görsel ayarları",
     image: "görsel",
     images: "görseller",
@@ -9841,13 +10427,13 @@ export const tr = {
     fonts: "yazı tipleri",
     stylesheet: "stil sayfası",
     trash_auto_delete_notice:
-      "Çöp kutusundaki öğeler {{ days }} gün sonra otomatik olarak silinecek.",
+      "İletiler, Çöp Kutusu'na taşındıktan {{ days }} gün sonra silinir.",
     spam_auto_delete_notice:
-      "Spam klasöründeki öğeler {{ days }} gün sonra otomatik olarak silinecek.",
+      "Önemsiz klasöründeki iletiler {{ days }} gün sonra silinir.",
     trash_auto_delete_notice_family:
-      "Çöp kutusundaki öğeler {{ days }} gün sonra otomatik olarak silinecektir (aile yöneticisi tarafından ayarlanmıştır).",
+      "İletiler, aile yöneticisinin ayarına göre Çöp Kutusu'na taşındıktan {{ days }} gün sonra silinir.",
     spam_auto_delete_notice_family:
-      "Spam'deki öğeler {{ days }} gün sonra otomatik olarak silinecektir (aile yöneticisi tarafından ayarlanmıştır).",
+      "Önemsiz klasöründeki iletiler, aile yöneticisinin ayarına göre {{ days }} gün sonra silinir.",
     insert_link_title: "Bağlantı Ekle",
     add_link_to_selection: '"{{text}}" için bağlantı ekle',
     url_label: "URL",
@@ -9857,6 +10443,9 @@ export const tr = {
     search_scope_all: "Tüm Postalar",
     search_from_placeholder: "ad@ornek.com",
     search_to_placeholder: "ad@ornek.com",
+    search_subject_placeholder: "Konudaki kelimeler",
+    search_has_words_placeholder: "İletinin herhangi bir yerindeki kelimeler",
+    search_does_not_have_placeholder: "Hariç tutulacak kelimeler",
     search_has_words: "Şu kelimeleri içeriyor",
     search_section_message: "Mesaj",
     search_section_filters: "Filtreler",
@@ -9906,6 +10495,11 @@ export const tr = {
     search_index_resume: "Devam et",
     search_searching_title: "E-postalarınızda aranıyor",
     search_index_preparing: "Özel dizininiz hazırlanıyor",
+    search_index_eta_under_minute: "Bir dakikadan az kaldı",
+    search_index_eta_minutes: "Yaklaşık {{value}} dakika kaldı",
+    search_index_eta_minutes_one: "Yaklaşık {{value}} dakika kaldı",
+    search_index_eta_hours: "Yaklaşık {{value}} saat kaldı",
+    search_index_eta_hours_one: "Yaklaşık {{value}} saat kaldı",
     search_index_live_hint: "Eşleşmeler bulunur bulunmaz görünür.",
     search_searching_more: "Daha fazla e-postada aranıyor",
     search_index_why_label: "Aramanın neden bir dizine ihtiyacı var",
@@ -9985,13 +10579,15 @@ export const tr = {
     spy_pixels_blocked: "Gözetleme pikselleri engellendi",
     links_cleaned: "Bağlantılar temizlendi",
     email_is_clean:
-      "Bu e-posta temiz görünüyor - izleme öğesi tespit edilmedi.",
+      "Bu e-postada izleme öğesi tespit edilmedi.",
     param_removed_from_n_links:
       "{{param}} parametresi {{count}} bağlantıdan kaldırıldı",
     n_blocked: "{{count}} engellendi",
     official_sender: "Resmi Aster adresi",
     official_sender_desc:
       "Bu mesaj resmi bir Aster adresinden gönderildi. Aster parolanızı veya kurtarma ifadenizi asla e-posta ile istemez.",
+    system_sender_no_replies:
+      "Bu adres otomatik mesajlar gönderir ve yanıt alamaz.",
     message_details: "Mesaj ayrıntıları",
     message_headers: "Mesaj başlıkları",
     message_id_label: "Mesaj Kimliği:",
@@ -10063,7 +10659,7 @@ export const tr = {
     translation_unsupported_info_body_list:
       "Çeviri tamamen cihazınızda çalışır, bu yüzden yalnızca Aster’ın sunduğu dil paketleriyle çalışır. {{language}} için henüz paket yok. Şu anda kullanılabilir: {{languages}}. Sunucuya hiçbir şey gönderilmedi.",
     translation_unavailable_info_body:
-      "Cihazdaki çevirmen bu iletiyi tamamlayamadı. Bu genellikle dil paketinin hâlâ indiriliyor olduğu, iletinin birkaç dili karıştırdığı ya da çoğunlukla adlardan, sayılardan ve bağlantılardan oluştuğu anlamına gelir. Sunucuya hiçbir şey gönderilmedi.",
+      "Cihazdaki çevirmen bu iletiyi tamamlayamadı. Bu durum, dil paketi hâlâ indiriliyorsa, ileti birkaç dili karıştırıyorsa ya da çoğunlukla adlardan, sayılardan ve bağlantılardan oluşuyorsa ortaya çıkabilir. Sunucuya hiçbir şey gönderilmedi.",
     more_folders_count_one: "+{{count}} klasör daha",
     more_folders_count_other: "+{{count}} klasör daha",
     more_messages_count: "{{count}} ileti daha",
@@ -10090,11 +10686,25 @@ export const tr = {
       "Bu gönderenden gelen yeni iletiler artık {{category}} kategorisine gelir.",
     sender_rule_offer:
       "{{sender}} kişisinden gelen iletileri sık sık {{category}} kategorisine taşıyorsunuz. Bu otomatik yapılsın mı?",
+    category_future_prompt_one: "{{category}} kategorisine taşındı. {{sender}} göndericisinden gelecek iletiler için de bunu yapmak ister misiniz?",
+    category_future_prompt_many: "{{category}} kategorisine taşındı. Bu {{count}} göndericiden gelecek iletiler için de bunu yapmak ister misiniz?",
+    category_future_done_one: "{{sender}} göndericisinden gelecek iletiler {{category}} kategorisine gidecek.",
+    category_future_done_many: "Bu {{count}} göndericiden gelecek iletiler {{category}} kategorisine gidecek.",
   },
   auth: {
+    account_chooser_title: "Bir hesap seçin",
+    account_chooser_body: "Bu adres, bu cihazda oturum açılmış hiçbir hesapla eşleşmiyor. Devam etmek için bir hesap seçin.",
+    account_chooser_empty: "Bu cihazda oturum açılmış hesap yok.",
+    continue_with_app: "{{app}} ile devam et",
+    sibling_waiting: "Açılan pencerede oturum açmayı onaylayın.",
+    sibling_popup_blocked: "Onay penceresi engellendi. Bu site için açılır pencerelere izin verin ve tekrar deneyin.",
+    sibling_failed: "{{app}} ile oturum açma tamamlanmadı. Tekrar deneyin veya parolanızla oturum açın.",
+    handoff_approve_title: "{{app}} uygulamasında oturum açılsın mı?",
+    handoff_approve_body: "{{app}}, {{email}} olarak oturum açmak istiyor. Yalnızca bu oturum açmayı siz başlattıysanız devam edin.",
+    handoff_approve_done: "Bu pencereyi kapatabilirsiniz.",
+    handoff_approve_signed_out: "Burada oturum açmadınız. Bu pencereyi kapatın ve parolanızla oturum açın.",
     passkey_verification: "Passkey ile Doğrula",
-    use_passkey_or_key:
-      "Windows Hello, Face ID veya güvenlik anahtarınızı kullanın",
+    use_passkey_or_key: "Bu cihazdaki, parola yöneticinizdeki veya güvenlik anahtarınızdaki geçiş anahtarını kullanın",
     use_passkey_instead: "Bunun yerine passkey kullan",
     sign_in: "Giriş Yap",
     sign_out: "Çıkış yap",
@@ -10140,6 +10750,11 @@ export const tr = {
     authenticating: "Kimlik doğrulanıyor...",
     fetching_auth_data: "Kimlik doğrulama verileri alınıyor...",
     verifying_credentials: "Kimlik bilgileri doğrulanıyor...",
+    sign_in_enhanced_unavailable: "Aster Mail bu hesap için gelişmiş oturum açma korumasını kullanamadı, bu nedenle henüz oturum açmadınız. Parolanızı başka bir cihazda değiştirdiyseniz standart korumayla devam etmek için yeniden oturum açın.",
+    sign_in_older_method_requested: "Sunucu bu cihazdan hesabınız için eski oturum açma yöntemini kullanmasını istedi, bu nedenle henüz oturum açmadınız. Şifrenizi başka bir cihazda değiştirmediyseniz bu durum yaşanmamalıdır. Değiştirdiyseniz devam etmek için tekrar oturum açın. Değiştirmediyseniz bu cihazda oturum açmayın ve destek ekibiyle iletişime geçin.",
+    sign_in_standard_protection: "Gelişmiş oturum açma koruması şu anda kullanılamıyor, bu yüzden standart korumayla oturum açtınız.",
+    sign_in_enhanced_required: "Aster Mail gelişmiş oturum açma korumasını kullanamadı, bu nedenle oturum açmadınız. Bu cihaz bu hesapta yalnızca gelişmiş korumayla oturum açar. Birkaç dakika sonra yeniden deneyin.",
+    checkout_link_expired: "Bu oturum açma bağlantısının süresi doldu. Kullanıcı adınız ve parolanızla oturum açın.",
     decrypting_vault: "Anahtar kasanız çözülüyor...",
     getting_user_info: "Kullanıcı bilgileri alınıyor...",
     checkout_confirm_title: "Oturum açmayı tamamlayın",
@@ -10155,7 +10770,7 @@ export const tr = {
     two_fa_code_already_used:
       "Bu kod az önce kullanıldı. Kimlik doğrulayıcı uygulamanız yeni bir kod gösterene kadar bekleyip tekrar deneyin.",
     too_many_2fa_attempts:
-      "Çok fazla 2FA denemesi. Lütfen birkaç dakika bekleyip tekrar deneyin.",
+      "Çok fazla 2FA denemesi. Birkaç dakika bekleyip tekrar deneyin.",
     sign_in_session_expired:
       "Oturum açma süreniz doldu. Geri dönüp tekrar giriş yapın.",
     backup_codes_remaining_after_login: "{{count}} yedek kod kaldı",
@@ -10192,10 +10807,10 @@ export const tr = {
     setting_up_account: "Hesabınız kuruluyor",
     save_recovery_codes: "Kurtarma kodlarınızı kaydedin",
     store_codes_safely:
-      "Bu kodları güvenli bir yerde saklayın. Parolanızı unutursanız hesabınızı kurtarmanın TEK yolu bunlardır.",
+      "Bu kodları güvenli bir yerde saklayın. Parolanızı unutursanız hesabınızı kurtarmanın tek yolu bunlardır.",
     download_key: "Anahtarı İndir",
     download_as_text: "Metin Olarak İndir",
-    recovery_download_failed: "İndirme başarısız oldu. Lütfen tekrar deneyin.",
+    recovery_download_failed: "Dosya indirilemedi. Tekrar deneyin.",
     add_backup_email: "Yedek e-posta ekle",
     skip_for_now: "Şimdilik atla",
     create_your_account: "Hesabınızı oluşturun",
@@ -10239,6 +10854,8 @@ export const tr = {
     address_n: "Adres {{n}}",
     address_must_begin_end_alphanumeric:
       "E-posta adresi bir harf veya rakamla başlamalı ve bitmelidir.",
+    addresses_step_check_failed:
+      "Güvenlik denetimi tamamlanmadı. Tekrar deneyin veya bu adımı atlayın.",
     custom_domain_step_title: "Adresinizi özel bir alan adıyla kişiselleştirin",
     custom_domain_step_desc:
       "Size ait bir alan adındaki adresten e-posta gönderin ve alın.",
@@ -10262,7 +10879,7 @@ export const tr = {
     password_req_lowercase: "Bir küçük harf",
     password_req_number: "Bir rakam",
     password_max_length_register: "128 karakterden az kullanın.",
-    password_invalid_chars: "Standart klavye karakterleri izin verilen settir.",
+    password_invalid_chars: "Yalnızca standart klavye karakterleri kullanın.",
     password_error_length: "Parolan için en az 8 karakter kullan.",
     complete_captcha_first: "Devam etmek için güvenlik denetimini tamamla.",
     password_error_uppercase: "En az bir büyük harf ekleyin.",
@@ -10274,21 +10891,21 @@ export const tr = {
     passwords_match: "Parolalar eşleşiyor",
     download_codes_pdf: "PDF olarak indir",
     passwords_do_not_match_register:
-      "İki parola örtüşmüyor. Tekrar girmek çoğunlukla bunu çözer.",
+      "Parolalar eşleşmiyor. Yeniden girin.",
     registration_failed:
-      "Kayıt tamamlanmadı. Baştan başlayıp tekrar denemek çoğunlukla bunu çözer. Hesap oluşturulmadı.",
+      "Kayıt tamamlanmadı ve hesap oluşturulmadı. Baştan başlayıp tekrar deneyin.",
     recovery_codes_copied: "Kurtarma kodları kopyalandı",
     recovery_code_copied: "Kurtarma kodu kopyalandı",
     click_eye_reveal: "Kodları görmek için önce göz simgesine tıklayın",
     continue_without_download: "İndirmeden devam et",
     please_enter_recovery_email:
-      "Kurtarma e-postası, parolanızı unutursanız hesaba geri dönmenizin yoludur.",
+      "Bir kurtarma e-postası girin. Parolanızı unutursanız hesabınıza yeniden erişmek için bunu kullanabilirsiniz.",
     please_enter_valid_email:
-      "Bu geçerli bir e-posta gibi görünmüyor. name@example.com gibi bir adres işe yarar.",
+      "name@example.com gibi geçerli bir e-posta adresi girin.",
     recovery_email_conflict:
       "Bu adres zaten en fazla 20 Aster hesabını koruyor. Farklı bir adres kullanın.",
     failed_save_recovery_email:
-      "Kurtarma e-postanız kaydedilmedi. Tekrar deneyin. Mevcut kurtarma ayarlarınız değişmedi.",
+      "Kurtarma e-postanız kaydedilemedi. Tekrar deneyin. Mevcut kurtarma ayarlarınız değişmedi.",
     recovery_phrase_title: "Kurtarma ifadenizi kaydedin",
     recovery_phrase_desc:
       "Parolanızı unutursanız hesabınızı ve tüm şifreli postalarınızı eksiksiz geri yüklemenin tek yolu bu 12 kelimedir. Kelimeleri sırasıyla yazın ve güvenli, çevrimdışı bir yerde saklayın.",
@@ -10336,9 +10953,9 @@ export const tr = {
     password_fair: "Orta",
     password_good: "İyi",
     password_strong: "Güçlü",
-    please_enter_email_address: "Burada e-postanıza ihtiyaç var.",
+    please_enter_email_address: "E-posta adresinizi girin.",
     please_enter_recovery_code:
-      "Burada kurtarma kodlarınızdan birine ihtiyaç var.",
+      "Kurtarma kodlarınızdan birini girin.",
     invalid_recovery_code:
       "Bu kod bu hesapla eşleşmiyor. Kayıtlı listenizle karşılaştırıp yeniden girin. Boşluklar ve büyük harfler önemli değildir.",
     recovery_locked_out:
@@ -10349,13 +10966,13 @@ export const tr = {
     confirm_password_placeholder: "Parolayı onaylayın",
     email_address_placeholder: "E-posta adresi",
     recovery_failed:
-      "Kurtarma tamamlanmadı. Baştan başlamak çoğunlukla bunu çözer. Hesabınız olduğu gibi.",
+      "Hesabınızın kurtarılması tamamlanamadı. Baştan başlayıp tekrar deneyin. Hesabınız değişmedi.",
     add_special_characters: "Özel karakterler ekleyin (!@#$%)",
     recovery_codes_start_with_aster:
       "Kurtarma kodları ASTER-XXXX-XXXX-XXXX-XXXX biçimindedir. Kodu kontrol edip yeniden girin.",
     verifying_recovery_code: "Kurtarma kodu doğrulanıyor...",
     recovery_session_expired:
-      "Bu kurtarma oturumu sona erdi. Kurtarma akışını tekrar başlatmak onu sürdürür. Hesabınız olduğu gibi.",
+      "Bu kurtarma oturumu sona erdi. Kurtarmayı yeniden başlatın. Hesabınız değişmedi.",
     recovering_account_data: "Hesap verileri kurtarılıyor...",
     generating_new_encryption_keys:
       "Yeni şifreleme anahtarları oluşturuluyor...",
@@ -10380,6 +10997,8 @@ export const tr = {
       "Şifreleme anahtarlarınızın aynı kalması ve e-postalarınızın okunabilir kalması için mevcut şifrenizi girin. Bilmiyorsanız bunun yerine bir kurtarma kodu kullanın.",
     reset_current_password_required:
       "Mevcut şifrenizi girin veya bunun yerine bir kurtarma kodu kullanın.",
+    reset_legacy_login_salt:
+      "Önceki e-postalarınızı mevcut şifrenizle korumak için bu sıfırlama bağlantısını daha önce Aster ile kullandığınız bir cihazda açın. Bunu yapamıyorsanız bunun yerine bir kurtarma kodu kullanın.",
     reset_lost_everything:
       "Şifremi ve kurtarma kodlarımı kaybettim",
     reset_remember_password:
@@ -10398,7 +11017,7 @@ export const tr = {
     reset_new_codes_desc:
       "Bu kodları güvenli bir yere kaydedin. Eski kodlarınızı da saklayın, çünkü bunlardan biri oturum açtıktan sonra önceki postalarınızın kilidini açabilir.",
     reset_invalid_or_expired:
-      "Bu sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yenisini isteyin.",
+      "Bu sıfırlama bağlantısı geçersiz veya süresi dolmuş. Yenisini isteyin.",
     request_new_reset_link: "Yeni sıfırlama bağlantısı iste",
     set_new_password: "Yeni parola belirle",
     resetting_password: "Parola sıfırlanıyor...",
@@ -10408,10 +11027,10 @@ export const tr = {
     create_new_password: "Yeni parola oluşturun",
     choose_strong_password: "Hesabınız için güçlü bir parola seçin",
     recovering_your_account: "Hesabınız kurtarılıyor",
-    please_dont_close: "Hesabınızı kurtarırken lütfen bu pencereyi kapatmayın.",
+    please_dont_close: "Aster hesabınızı kurtarırken bu pencereyi açık tutun.",
     save_new_recovery_codes: "Yeni kurtarma kodlarınızı kaydedin",
     old_codes_invalidated:
-      "Eski kurtarma kodlarınız artık çalışmıyor. Bu yeni seti pencereyi kapatmadan önce güvenli bir yere kaydetmek sizi korunaklı tutar.",
+      "Eski kurtarma kodlarınız artık çalışmıyor. Bu pencereyi kapatmadan önce yeni seti güvenli bir yere kaydedin.",
     n_recovery_codes: "{{count}} kurtarma kodu",
     import_mail_step_title: "Postanızı yanınızda getirin",
     import_mail_step_desc:
@@ -10512,13 +11131,13 @@ export const tr = {
     recovery_email_required_notice:
       "Spam'i önlemek için yedek e-posta gereklidir.",
     abuse_flagged_message:
-      "Güvenlik sistemimiz, bu ağdan gelen yeni kayıtları şimdilik durdurdu. Bu bir hata gibi görünüyorsa, hello@astermail.org yardımcı olabilir.",
+      "Güvenlik sistemimiz, bu ağdan gelen yeni kayıtları şimdilik durdurdu. Bunun bir hata olduğunu düşünüyorsanız hello@astermail.org ile iletişime geçin.",
     abuse_blocked_device:
       "Bu cihazla zaten en fazla sayıda Aster hesabı oluşturuldu. Bunun bir hata olduğunu düşünüyorsanız referans kodunuzla birlikte hello@astermail.org adresine yazın.",
     abuse_blocked_network:
-      "Güvenlik sistemimiz bu ağdan yeni kayıtları şimdilik durdurdu. Daha sonra yeniden deneyin, başka bir ağa geçin veya VPN'inizi kapatın. Bunun bir hata olduğunu düşünüyorsanız hello@astermail.org yardımcı olabilir.",
+      "Güvenlik sistemimiz bu ağdan yeni kayıtları şimdilik durdurdu. Daha sonra yeniden deneyin, başka bir ağa geçin veya VPN'inizi kapatın. Bunun bir hata olduğunu düşünüyorsanız hello@astermail.org ile iletişime geçin.",
     abuse_blocked_proof:
-      "Tarayıcınız güvenlik kontrolünü tamamlamadı. Uygulamayı güncelleyin veya sayfayı yenileyin, ardından yeniden deneyin. Sorun sürerse hello@astermail.org yardımcı olabilir.",
+      "Tarayıcınız güvenlik kontrolünü tamamlamadı. Uygulamayı güncelleyin veya sayfayı yenileyin, ardından yeniden deneyin. Sorun sürerse hello@astermail.org ile iletişime geçin.",
     abuse_blocked_risk:
       "Güvenlik sistemimiz bu kaydı doğrulayamadı. İncelenmesi için referans kodunuzla birlikte hello@astermail.org adresine yazın.",
     abuse_block_reference: "Referans: {{reference}}",
@@ -10533,7 +11152,7 @@ export const tr = {
       "Hesabınız hazır ancak henüz oturum açmadınız. Kurtarma kodlarınızı kaydedin, ardından oturum açmak için devam edin.",
     contact_support: "destek ile iletişime geçin",
     recovery_email_verified: "Kurtarma e-postası doğrulandı",
-    verification_failed: "Doğrulama tamamlanmadı.",
+    verification_failed: "E-postanız doğrulanamadı.",
     go_to_inbox: "Gelen kutusuna git",
     end_to_end_encrypted: "Uçtan Uca Şifreli",
     browser_login_title: "Tarayıcı ile giriş yap",
@@ -10546,13 +11165,13 @@ export const tr = {
     welcome_subtitle:
       "Modern e-posta: sizin için şifreli, herkes için okunamaz.",
     recovery_email_verified_desc:
-      "Kurtarma e-postanız başarıyla doğrulandı ve hesabınıza bağlandı.",
+      "Kurtarma e-postanız doğrulandı ve hesabınıza bağlandı.",
     verification_failed_desc:
-      "Bu bağlantının süresi dolmuş ya da artık örtüşmüyor. Hesap ayarlarınızdan yeni bir doğrulama e-postası işe yarar.",
+      "Bu bağlantının süresi dolmuş ya da artık geçerli değil. Hesap ayarlarınızdan yeni bir doğrulama e-postası gönderin.",
     email_copied: "E-posta kopyalandı",
     pair_device_cancel: "İptal",
     pair_device_failed:
-      "Eşleştirme tamamlanamadı. Masaüstü uygulamanızdan yeniden başlamak genellikle sorunu çözer. Hesabınız değişmedi.",
+      "Eşleştirme tamamlanamadı. Masaüstü uygulamanızdan yeniden başlayın. Hesabınız değişmedi.",
     device_code_title: "Bu cihazı bağla",
     device_code_instruction:
       "Hesabınızı bağlamak için app.astermail.org/link-device adresine bu kodu girin.",
@@ -10575,6 +11194,9 @@ export const tr = {
     link_device_confirming: "Cihaz bağlanıyor...",
     link_device_cancel: "İptal",
     link_device_desktop: "Yeni cihaz",
+    link_device_extension: "Tarayıcı uzantısı",
+    link_device_extension_grant_notice:
+      "Bağlama işlemi, {{device}} üzerindeki Aster Companion'a {{email}} hesabının adreslerine ve takma adlarına erişim verir; böylece bunları sitelere girebilir ve yeni takma adlar oluşturabilir.",
     device_fingerprint: "Cihaz parmak izi",
     device_fingerprint_copy: "Cihaz parmak izini kopyala",
     link_device_grant_notice:
@@ -10616,9 +11238,9 @@ export const tr = {
     link_device_invalid_code:
       "Bağlantı kodu 8 karakter uzunluğundadır. Kodu kontrol edin ve tekrar deneyin.",
     link_device_expired_code:
-      "Bu kodun süresi doldu veya eşleşmedi. Geçerli kod, bağladığınız uygulamada gösteriliyor.",
+      "Bu kodun süresi doldu veya eşleşmedi. Bağladığınız uygulamadaki geçerli kodu kullanın.",
     link_device_failed:
-      "Bağlantı tamamlanamadı. Yeniden başlamak genellikle yeterli olur. Hesabınız değişmedi.",
+      "Cihaz bağlanamadı. Baştan başlayıp tekrar deneyin. Hesabınız değişmedi.",
     link_keys_locked_title: "Anahtarlığınız kilitli",
     link_keys_locked_description:
       "Aster Mail bu cihazın anahtarlarını sistem anahtarlığınızda saklar ve anahtarlığı açamıyor. Anahtarlığınızın kilidini açın ve tekrar deneyin.",
@@ -10638,14 +11260,12 @@ export const tr = {
     link_code_failed_description:
       "Aster Mail şu anda bu cihaz için kod oluşturamıyor. Tekrar deneyin. Sorun devam ederse aşağıdaki referansla destek ekibine başvurun.",
     link_device_try_again:
-      "Bu çalışmadı. Yeniden başlamak genellikle yeterli olur.",
+      "Bu işe yaramadı. Baştan başlayıp tekrar deneyin.",
     trust_this_device_30_days: "Bu cihaza 30 gün güven",
     passkey_sign_in: "Geçiş anahtarıyla oturum aç",
     use_another_method: "Başka bir doğrulama yöntemi kullanın",
     webauthn_not_supported:
-      "Bu tarayıcı güvenlik anahtarlarını desteklemiyor. Farklı bir tarayıcı veya şifrenizle oturum açmak işe yarayacaktır.",
-    account_flagged_notice:
-      "Otomatik güvenlik sistemimiz hesabınıza şimdilik kısıtlamalar uyguladı ve birkaç özellik kullanılamayabilir. Hesabınızın geri kalanı normal çalışıyor. Hatalı görünüyorsa hello@astermail.org yardımcı olabilir.",
+      "Bu tarayıcı güvenlik anahtarlarını desteklemiyor. Farklı bir tarayıcı deneyin veya şifrenizle oturum açın.",
     username_in_use: "Bu kullanıcı adı zaten alınmış. Başka bir ad deneyin.",
     password_breach_warning:
       "Bu şifre bir veri ihlalinde ortaya çıktı. Başka bir şifre kullanmanız önerilir.",
@@ -10706,13 +11326,15 @@ export const tr = {
       "Bridge cihazı bağlamak için Star veya üstü bir plan gerekir. Devam etmek için planınızı yükseltin.",
     link_device_upgrade_title: "Bu cihazı bağlamak için planınızı yükseltin",
     link_device_upgrade_description:
-      "Masaüstü Bridge’i hesabınıza bağlamak için Star veya üstü bir plan gerekir. Aşağıdan bir plan seçin, cihazınız ödemeden hemen sonra bağlanır.",
+      "Masaüstü Bridge’i hesabınıza bağlamak için Star veya üstü bir plan gerekir. Aşağıdan bir plan seçin, cihazınız ödemeden sonra bağlanır.",
     link_device_already_linked:
       "Bu cihaz başka bir hesaba bağlı. Önce oradan bağlantısını kaldırıp tekrar deneyin.",
     link_device_rate_limited:
       "Çok fazla deneme yapıldı. Yaklaşık bir dakika bekleyip tekrar deneyin.",
     link_device_account_suspended:
       "Bu hesap askıya alındı, bu yüzden şu anda yeni cihaz bağlanamıyor. Çözmek için destek ekibiyle iletişime geçin.",
+    link_device_step_up_canceled:
+      "Kimlik doğrulamasını kapattınız, bu yüzden cihaz henüz bağlanmadı. Bağlamak için Cihazı bağla seçeneğini yeniden seçin.",
     plan_academic_discount_note:
       "E-postanız doğrulandığında %30 indiriminiz ödeme sırasında otomatik uygulanır.",
     plan_referral_discount_note:
@@ -10721,7 +11343,7 @@ export const tr = {
       "%{{percent}} davet indiriminiz aşağıda uygulanmış durumda.",
     academic_verified_title: "Doğrulandınız",
     academic_verified_body:
-      "%30 öğrenci indiriminiz onaylandı. Planlarınıza yönlendiriliyorsunuz...",
+      "%30 öğrenci indiriminiz onaylandı. Planlarınız açılıyor...",
     academic_verified_continue: "Planınızı seçin",
     academic_offer_sending_title: "Doğrulama bağlantınız gönderiliyor",
     academic_offer_sending_body:
@@ -10730,14 +11352,14 @@ export const tr = {
     offer_welcome_badge_journalist: "%30 gazeteci indirimi",
     offer_welcome_headline: "%30 indiriminizi alın",
     offer_welcome_subline_student:
-      "Ücretsiz hesabınızı oluşturun, ardından öğrenci e-postanızı doğrulayarak 12 ay boyunca tüm ücretli planlarda %30 indirim kazanın.",
+      "Ücretsiz hesabınızı oluşturun, ardından öğrenci e-postanızı doğrulayarak 12 ay boyunca tüm ücretli planlarda %30 indirim edinin.",
     offer_welcome_subline_journalist:
-      "Ücretsiz hesabınızı oluşturun, ardından basın kimliğinizi doğrulayarak 12 ay boyunca tüm ücretli planlarda %30 indirim kazanın.",
+      "Ücretsiz hesabınızı oluşturun, ardından basın kimliğinizi doğrulayarak 12 ay boyunca tüm ücretli planlarda %30 indirim edinin.",
   },
   passkeys: {
     passkey_setup_cancelled: "Passkey kurulumu iptal edildi.",
     security_key_not_found:
-      "Kimlik doğrulama iptal edildi veya cihaz doğrulayıcısı kullanılamıyor.",
+      "Kimlik doğrulama iptal edildi veya bu cihazda kullanılabilir bir doğrulayıcı yok.",
     no_platform_authenticator:
       "Bu cihazda Windows Hello ayarlanmamış. PIN, parmak izi veya yüz tanıma eklemek için Windows Ayarları > Hesaplar > Oturum açma seçenekleri bölümüne gidin.",
     saved_to_password_manager:
@@ -10784,15 +11406,14 @@ export const tr = {
     rename_saved: "Ad güncellendi",
   },
   errors: {
+    alias_sending_disabled: "Bu takma addan gönderim kapalı. Bu adresten göndermek için önce gönderimi açın.",
     auth_salt_collision:
       "Sunucu güvenli olmayan bir değer gönderdiği için oturum açma durduruldu ve hiçbir şeyin kilidi açılmadı. Yeniden denemeden önce destek ile iletişime geç.",
     legacy_login_salt_new_device:
       "Hesabınızın güvenlik güncellemesini tamamlamak için daha önce Aster ile kullandığınız bir cihazda oturum açın. Bunu yapamıyorsanız parolanızı kurtarma anahtarınızla sıfırlayın.",
-    legacy_login_salt_sign_in_again:
-      "Hesabınızın güvenlik güncellemesini tamamlamak için oturumu kapatıp yeniden açın.",
     upload_too_large:
       "Yükleme çok büyük. Devam etmek için bir dosyayı kaldırın veya küçültün, sonra yeniden deneyin.",
-    failed_remove_reaction: "Tepki kaldırılamadı. Lütfen tekrar deneyin.",
+    failed_remove_reaction: "Tepki kaldırılamadı. Tekrar deneyin.",
     cannot_react_own_message: "Kendi mesajınıza tepki veremezsiniz.",
     cannot_react_draft: "Taslak veya zamanlanmış mesaja tepki veremezsiniz.",
     cannot_react_spam_or_trash:
@@ -10813,18 +11434,18 @@ export const tr = {
     reactions_disabled: "Tepkiler ayarlarınızda kapalı.",
     pending_email_verification:
       "Bu hesabı etkinleştirmek için e-postanızı kontrol edin ve doğrulama bağlantısına tıklayın.",
-    generic: "Tekrar deneyin.",
+    generic: "Bir sorun oluştu. Tekrar deneyin.",
     network:
-      "Sunucuya ulaşamadık. Bağlantınızı kontrol edip tekrar denemek çoğunlukla bunu çözer.",
+      "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
     unauthorized:
-      "Bunu yapma erişiminiz yok. Yanlış görünüyorsa, yöneticiniz yardımcı olabilir.",
-    not_found: "Bunu bulamadık. Taşınmış ya da kaldırılmış olabilir.",
-    validation: "Vurgulanan alanlara bir kez daha bakmak gerekiyor.",
+      "Bunu yapma izniniz yok. Bunun bir hata olduğunu düşünüyorsanız yöneticinizle iletişime geçin.",
+    not_found: "Bu öğe bulunamadı. Taşınmış veya kaldırılmış olabilir.",
+    validation: "Vurgulanan alanları kontrol edip tekrar deneyin.",
     server:
-      "Sunucu bizim tarafımızda bir pürüze takıldı. Birkaç saniye sonra tekrar denemek çoğunlukla bunu çözer. Bakıyoruz.",
+      "Bizim tarafımızda bir sorun oluştu. Birazdan tekrar deneyin.",
     timeout:
-      "İstek tamamlanmak için fazla uzun sürdü. Bağlantınızı kontrol edip tekrar denemek çoğunlukla bunu çözer.",
-    rate_limit: "Çok hızlı ilerliyorsunuz. Biraz bekleyip tekrar deneyin.",
+      "İstek zaman aşımına uğradı. Bağlantınızı kontrol edip tekrar deneyin.",
+    rate_limit: "Bu işlemi çok sık yapıyorsunuz. Biraz bekleyip tekrar deneyin.",
     invalid_credentials:
       "E-posta veya parola hatalı. Tekrar deneyin veya astermail.org/reset adresinden parolanızı sıfırlayın.",
     session_expired:
@@ -10833,59 +11454,59 @@ export const tr = {
     sign_in_domain_unsupported:
       "Kaydolurken kullandığınız astermail.org ya da aster.cx adresiyle oturum açın. Kendi alan adınızdaki adresler de aynı hesaba ulaşır.",
     invalid_username: "3 ile 40 karakter arasında bir kullanıcı adı girin.",
-    enter_password: "Devam etmek için parolanıza ihtiyaç var.",
+    enter_password: "Devam etmek için parolanızı girin.",
     password_too_long:
-      "Bu parola uzunluk sınırının üzerinde. Daha kısa biri işe yarar.",
+      "Bu parola çok uzun. Daha kısa bir parola kullanın.",
     account_not_found:
-      "Bu ada sahip bir hesap bulamadık. Yazımı kontrol edin veya astermail.org/reset adresinden parolanızı sıfırlayın.",
-    login_failed: "Giriş tamamlanmadı. Tekrar deneyin. Hesabınız kilitlenmedi.",
+      "Bu ada sahip bir hesap bulunamadı. Yazımı kontrol edin veya astermail.org/reset adresinden parolanızı sıfırlayın.",
+    login_failed: "Oturumunuz açılamadı. Tekrar deneyin. Hesabınız kilitlenmedi.",
     decrypt_failed:
-      "Bu parola, bu cihazdaki anahtarlarınızı açmadı. Tekrar denemek genellikle yeterli olur ve astermail.org/reset adresinden bir kurtarma kodu yedek yoldur. Sunucudaki verileriniz olduğu gibi duruyor.",
+      "Bu parola, bu cihazdaki anahtarlarınızın kilidini açmadı. Tekrar deneyin. Sorun sürerse astermail.org/reset adresinde bir kurtarma kodu kullanın. Sunucudaki verileriniz değişmedi.",
     send_limit_reached:
       "Günlük gönderim sınırınıza ulaştınız. {{time}} sonra yeniden deneyin. Taslağınız kaydedildi.",
     ip_blocked:
       "Çok fazla başarısız giriş denemesi. {{time}} bekleyin ve tekrar deneyin. Hesabınız kilitlenmedi.",
-    an_error_occurred: "Tekrar deneyin.",
+    an_error_occurred: "Bir sorun oluştu. Tekrar deneyin.",
     failed_to_block_sender: "Bu gönderen engellenemedi. Tekrar deneyin.",
     failed_to_snooze:
-      "Bu e-posta ertelenmedi. Tekrar deneyin. Hâlâ gelen kutunuzda.",
-    ghost_alias_not_found: "Bu konuşmaya bağlı ghost adresi bulamadık.",
+      "Bu e-posta ertelenemedi. Tekrar deneyin. E-posta hâlâ gelen kutunuzda.",
+    ghost_alias_not_found: "Bu ileti dizisine ait hayalet takma ad bulunamadı.",
     failed_to_resolve_ghost_alias:
-      "Bu ileti dizisinin ghost adresi yüklenmedi. Tekrar deneyin.",
+      "Bu ileti dizisine ait hayalet takma ad yüklenemedi. Tekrar deneyin.",
     ghost_alias_rate_limit:
-      "Bu ayki tüm ghost takma adlarınızı kullandınız. Daha fazlası için planınızı yükseltin veya gelecek ayki sıfırlamayı bekleyin.",
+      "Bu ayki tüm hayalet takma adlarınızı kullandınız. Daha fazlasını almak için planınızı yükseltin veya aylık sıfırlamayı bekleyin.",
     ghost_alias_already_exists: "Bu ghost takma ad hesabınızda zaten var.",
     failed_to_create_ghost_alias:
-      "Bu ghost takma ad kaydedilmedi. Tekrar deneyin. Diğer takma adlarınız değişmedi.",
+      "Bu hayalet takma ad kaydedilemedi. Tekrar deneyin. Diğer takma adlarınız değişmedi.",
     ghost_expiry_extend_only:
-      "Bir hayalet adresin süresini yalnızca uzatabilirsiniz, kısaltamazsınız.",
+      "Bir hayalet takma adın süresini yalnızca uzatabilirsiniz, kısaltamazsınız.",
     ghost_expiry_update_failed:
-      "Sona erme süresi güncellenmedi. Yeniden deneyin.",
-    failed_to_activate_ghost_mode: "Tekrar deneyin.",
+      "Sona erme süresi güncellenemedi. Tekrar deneyin.",
+    failed_to_activate_ghost_mode: "Ghost Mode açılamadı. Tekrar deneyin.",
     wrong_vault_password:
       "Bu parola, bu cihazdaki anahtarlarınızın kilidini açmadı. Tekrar deneyin. Başarısız olmaya devam ederse astermail.org/reset adresinden bir kurtarma kodu kullanın. Sunucudaki verileriniz değişmedi.",
     vault_tampered:
-      "Bu cihazdaki şifrelenmiş veriler beklediğimizle eşleşmiyor, bu da kurcalamaya işaret edebilir. Gözden geçirmek için Ayarlar, ardından Güvenlik bölümünü ziyaret edin ve uyarı tekrarlarsa hello@astermail.org ile iletişime geçin. Sunucudaki verileriniz olduğu gibi.",
+      "Bu cihazdaki şifrelenmiş veriler Aster'in beklediğiyle eşleşmiyor. Bu durum, verilere müdahale edildiğine işaret edebilir. İncelemek için Ayarlar > Güvenlik bölümüne gidin. Uyarı tekrar görünürse hello@astermail.org ile iletişime geçin. Sunucudaki verileriniz değişmedi.",
     vault_version_drift:
-      "Şifrelenmiş depolama alanınız Aster'in daha eski bir sürümünden ve şu anda yükseltiyoruz. Verileriniz güvende ve bu yalnızca bir kez gerçekleşir.",
+      "Aster, şifrelenmiş depolama alanınızı eski bir sürümden yükseltiyor. Verileriniz güvende ve bu işlem yalnızca bir kez yapılır.",
     vault_missing_key:
-      "Bu depolamayı okumak için gereken cihaz anahtarını bulamadık. Oturumu kapatıp yeniden açmak bu cihazı yeniden bağlar. Sunucudaki verileriniz olduğu gibi.",
+      "Bu depolama alanını okumak için gereken cihaz anahtarı bulunamadı. Bu cihazı yeniden bağlamak için oturumu kapatıp yeniden açın. Sunucudaki verileriniz değişmedi.",
     wrong_folder_password:
       "Klasör parolası yanlış. Tekrar deneyin. Klasör kilitli kalıyor.",
     wrong_external_account_password:
-      "Bu dış hesap parolası eşleşmedi. Ayarlar'da kontrol edip bir kez daha denemek genellikle yeterli olur. Kayıtlı bağlantınız olduğu gibi.",
+      "Harici hesabınızın parolası eşleşmedi. Parolayı Ayarlar'da kontrol edip tekrar deneyin. Kayıtlı bağlantınız değişmedi.",
     decrypt_wrong_key:
-      "Bu e-postayı bu cihazda okumak için doğru anahtara sahip değiliz. Oturumu kapatıp yeniden açmak genellikle yeterli olur. E-postanız sunucuda güvende.",
+      "Bu cihazda bu e-postayı okumak için doğru anahtar yok. Oturumu kapatıp yeniden açın. E-postanız sunucuda güvende.",
     decrypt_corrupt_ciphertext:
-      "Bu e-posta sunucuda bulunuyor ancak iletim sırasında bozulmuş görünüyor. Yenileyip bir kez daha denemek genellikle yeterli olur ve sürekli başarısız olursa hello@astermail.org yardımcı olabilir.",
+      "Bu e-posta sunucuda bulunuyor ancak indirilirken bozuldu. Sayfayı yenileyip tekrar deneyin. Sorun sürerse hello@astermail.org ile iletişime geçin.",
     decrypt_sender_error:
-      "Gönderen bu e-postayı okuyamadığımız bir şekilde şifrelemiş. Göndericiden tekrar göndermesini isteyin. Diğer e-postalarınız etkilenmez.",
+      "Gönderen bu e-postayı Aster'in okuyamadığı bir biçimde şifrelemiş. Göndericiden e-postayı tekrar göndermesini isteyin. Diğer e-postalarınız etkilenmez.",
     metadata_undecryptable_change:
       "Bu cihaz bu mesajın ayrıntılarını açamıyor, bu yüzden değişikliğiniz kaydedilmiyor. Anahtarlarınızı yeniden yüklemek için oturumu kapatıp yeniden açın. Sunucudaki mesajınız değişmeden duruyor.",
     no_unsubscribe_method:
-      "Bu gönderici bir abonelikten çıkma başlığı eklememiş. E-postanın içindeki bağlantı veya istenmeyen olarak işaretlemek aynı sonucu verir.",
+      "Bu gönderici bir abonelikten çıkma başlığı eklememiş. Abonelikten çıkmak için e-postadaki bağlantıyı kullanın veya e-postayı spam olarak işaretleyin.",
     invalid_unsubscribe_address:
-      "Bu göndericinin abonelikten çıkma adresi hatalı görünüyor. E-postanın içindeki bağlantı, göndericinin sitesinde abonelikten çıkmanıza olanak tanır.",
+      "Bu göndericinin abonelikten çıkma adresi geçerli değil. Abonelikten çıkmak için e-postadaki bağlantıyı kullanın.",
     tor_unsupported_platform:
       "Tor, Aster Mail'de kullanılamıyor. Tor'u kullanmak için Aster Mail'i Tor Browser'da açın.",
     tor_native_only:
@@ -10899,51 +11520,51 @@ export const tr = {
     device_challenge_mismatch:
       "Bu cihazın kimlik denetimi eşleşmedi, bu da kurcalamaya işaret edebilir. Masaüstü uygulamanızdan yeniden eşleştirin ve uyarı tekrarlarsa hello@astermail.org ile iletişime geçin.",
     metadata_migration_stalled:
-      "Birkaç denemeden sonra yerel depolamanızı yükseltmeyi tamamlayamadık. Bağlantınızı kontrol edip Aster'i yeniden açmak genellikle yeterli olur. Sunucudaki postanız güvende.",
+      "Birkaç denemeden sonra yerel depolama alanınızın yükseltilmesi tamamlanamadı. Bağlantınızı kontrol edip Aster'i yeniden açın. Sunucudaki postanız güvende.",
     failed_to_queue_email:
-      "Bu e-posta daha sonra gönderilmek üzere kaydedilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
+      "Bu e-posta gönderim için sıraya alınamadı. Tekrar deneyin. Taslağınız kaydedildi.",
     failed_to_send_queued:
-      "Bu e-posta gönderilmedi. Tekrar deneyin. Taslağınız kaydedildi.",
+      "Bu e-posta gönderilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
     failed_to_send_external_queued:
-      "Bu e-posta bağlı harici hesabınız üzerinden gönderilmedi. Tekrar deneyin. Taslağınız kaydedildi.",
+      "Bu e-posta bağlı harici hesabınız üzerinden gönderilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
     authentication_failed:
-      "Giriş tamamlanmadı. Tekrar deneyin. Hesabınız kilitlenmedi.",
+      "Oturumunuz açılamadı. Tekrar deneyin. Hesabınız kilitlenmedi.",
     failed_to_snooze_email:
-      "Bu e-posta ertelenmedi. Tekrar deneyin. Hâlâ gelen kutunuzda.",
-    failed_to_snooze_emails: "Tekrar deneyin.",
+      "Bu e-posta ertelenemedi. Tekrar deneyin. E-posta hâlâ gelen kutunuzda.",
+    failed_to_snooze_emails: "Bu e-postalar ertelenemedi. Tekrar deneyin.",
     failed_to_unsnooze_email:
-      "Bu e-posta gelen kutunuza geri dönmedi. Tekrar deneyin.",
+      "Bu e-posta gelen kutunuza geri taşınamadı. Tekrar deneyin.",
     failed_to_list_snoozed:
-      "Ertelenen e-postalarınız yüklenmedi. Tekrar deneyin. Sunucuda güvendeler.",
+      "Ertelenen e-postalarınız yüklenemedi. Tekrar deneyin. E-postalarınız sunucuda güvende.",
     auth_required: "Devam etmek için giriş yapın.",
     no_permission:
-      "Bunu yapmaya erişiminiz yok. Hatalı görünüyorsa yöneticiniz yardımcı olabilir.",
+      "Bunu yapma izniniz yok. Bunun bir hata olduğunu düşünüyorsanız yöneticinizle iletişime geçin.",
     invalid_request:
-      "Bu isteği işleyemedik. Sayfayı yenileyin ve tekrar deneyin.",
+      "Bu istek işlenemedi. Sayfayı yenileyip tekrar deneyin.",
     conflict:
-      "Başka biri veya başka bir şey önce değiştirdi. Yenilemek en güncel sürümü gösterir.",
-    rate_limited: "Çok hızlı ilerliyorsunuz. Biraz bekleyip tekrar deneyin.",
+      "Bu öğe önce başka bir yerde değiştirildi. En güncel sürümü görmek için sayfayı yenileyin.",
+    rate_limited: "Bu işlemi çok sık yapıyorsunuz. Biraz bekleyip tekrar deneyin.",
     internal_error:
-      "Sunucu bizim tarafımızda bir sorunla karşılaştı. Kısa süre sonra tekrar denemek genellikle yeterli olur. İnceliyoruz.",
+      "Bizim tarafımızda bir sorun oluştu. Birazdan tekrar deneyin.",
     connection_failed:
-      "Sunucuya ulaşamadık. Bağlantınızı kontrol edip tekrar deneyin.",
+      "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
     request_timeout:
-      "İstek tamamlanmak için çok uzun sürdü. Bağlantınızı kontrol edip tekrar deneyin.",
-    unexpected_error: "Bir şey beklendiği gibi çalışmadı. Tekrar deneyin.",
+      "İstek zaman aşımına uğradı. Bağlantınızı kontrol edip tekrar deneyin.",
+    unexpected_error: "Bir sorun oluştu. Tekrar deneyin.",
     encryption_keys_not_loaded:
-      "Özel anahtarlarınız bu cihazda kilitli. Şifreniz onları açacaktır. Sunucudaki anahtarlarınız değişmedi.",
+      "Özel anahtarlarınız bu cihazda kilitli. Kilidi açmak için parolanızı girin. Sunucudaki anahtarlarınız değişmedi.",
     session_expired_reenter:
-      "Oturumunuz sona erdi. Şifreniz kaldığınız yerden devam etmenizi sağlar. Çalışmanız kaydedildi.",
+      "Oturumunuz sona erdi. Devam etmek için parolanızı girin. Çalışmanız kaydedildi.",
     encryption_keys_unavailable:
-      "Özel anahtarlarınız bu cihazda kilitli. Şifreniz onları açacaktır. Sunucudaki anahtarlarınız değişmedi.",
+      "Özel anahtarlarınız bu cihazda kilitli. Kilidi açmak için parolanızı girin. Sunucudaki anahtarlarınız değişmedi.",
     crypto_module_unavailable:
-      "Şifreleme bu cihazda yüklenemedi. Sayfayı yeniden yüklemek genellikle sorunu çözer. Tekrarlanırsa bağlantınızı kontrol edin.",
+      "Şifreleme bu cihazda yüklenemedi. Sayfayı yeniden yükleyin. Sorun sürerse bağlantınızı kontrol edin.",
     ratchet_key_generation_failed:
       "Şifreleme anahtarları bu cihazda oluşturulamadı, bu yüzden hesabınız oluşturulmadı. Tekrar deneyin ve tekrarlanırsa sayfayı yeniden yükleyin.",
     session_expired_send:
-      "Bu e-posta gönderilmeden önce oturumunuz sona erdi. Yeniden oturum açmak onu gönderir. Taslağınız kaydedildi.",
+      "Bu e-posta gönderilmeden önce oturumunuz sona erdi. Göndermek için yeniden oturum açın. Taslağınız kaydedildi.",
     failed_encrypt_envelope:
-      "Bu e-posta gönderim için güvenli hale getirilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
+      "Bu e-posta gönderim için güvenli hâle getirilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
     pgp_attachments_too_large:
       "Ekler, alıcının PGP anahtarıyla şifrelenemeyecek kadar büyük. Bu e-postayı göndermek için eklerin toplam boyutunu {{size}} altında tutun. Taslağınız kaydedildi.",
     failed_pgp_encrypt:
@@ -10954,27 +11575,35 @@ export const tr = {
       "Günlük gönderim sınırınıza ulaştınız. {{time}} sonra tekrar deneyin. Taslağınız kaydedildi.",
     that_provider: "bu sağlayıcının",
     too_many_recipients:
-      "Bu iletide tek bir iletinin ulaşabileceğinden daha fazla alıcı var. Hesabınız bir seferde {{max}} alıcıya gönderebilir ve bu sınır ilk haftanız boyunca yükselir. Daha küçük gruplar halinde göndermek işe yarar. Taslağınız kaydedildi.",
+      "Bu iletide çok fazla alıcı var. Hesabınız bir seferde {{max}} alıcıya gönderebilir ve bu sınır ilk haftanız boyunca artar. İletiyi daha küçük gruplar hâlinde gönderin. Taslağınız kaydedildi.",
     recipient_concentration:
-      "{{domain}} adreslerine bir saat içinde izin verdiğimiz kadar gönderim yaptınız. Tek bir sağlayıcıya bir anda bu kadar çok göndermek posta sunucularımızın engellenmesine yol açar. {{time}} sonra yapılacak bir deneme işe yarar. Taslağınız kaydedildi.",
+      "{{domain}} adreslerine gönderim için saatlik sınıra ulaştınız. Tek bir sağlayıcıya aynı anda bu kadar çok ileti göndermek posta sunucularımızın engellenmesine yol açar. {{time}} sonra tekrar deneyin. Taslağınız kaydedildi.",
     attachments_too_large:
-      "Bu ekler toplamda {{size}} sınırını aşıyor. Bu, planınızda bir e-postanın taşıyabileceği en fazla boyuttur. Bir dosyayı kaldırmak veya küçültmek göndermenizi sağlar. Taslağınız kaydedildi.",
+      "Bu eklerin toplam boyutu, planınızda tek bir ileti için sınır olan {{size}} değerini aşıyor. Göndermek için bir dosyayı kaldırın veya küçültün. Taslağınız kaydedildi.",
     too_many_attachments:
-      "Bu e-postada {{max}} sınırından fazla ek var. Bu, bir e-postanın taşıyabileceği en fazla sayıdır. Birkaçını kaldırmak göndermenizi sağlar. Taslağınız kaydedildi.",
+      "Bu iletide, tek bir ileti için sınır olan {{max}} adetten fazla ek var. Göndermek için bazı ekleri kaldırın. Taslağınız kaydedildi.",
     failed_send_email:
-      "Bu e-posta gönderilmedi. Tekrar deneyin. Taslağınız kaydedildi.",
+      "Bu e-posta gönderilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
     cannot_send_no_keys:
-      "Zorunlu şifreleme açık ve {{recipients}} için bir anahtarımız yok. Onlardan anahtar paylaşmalarını isteyin veya Ayarlar'dan zorunlu şifrelemeyi kapatın. Taslağınız kaydedildi.",
+      "Zorunlu şifreleme açık ve Aster'de {{recipients}} için bir anahtar yok. Göndermek için alıcılardan bir anahtar paylaşmalarını isteyin veya Ayarlar'da zorunlu şifrelemeyi kapatın. Taslağınız kaydedildi.",
     sender_address_refused:
       "Aster bu iletiyi Kimden alanındaki adresten gönderemedi. Göndermek için başka bir adres seçin. Taslağınız kaydedildi.",
     cannot_send_no_recipient_keys:
-      "Zorunlu şifreleme açık ve hiçbir alıcınızın kayıtlı anahtarı yok. Onlardan anahtar paylaşmalarını isteyin veya Ayarlar'dan zorunlu şifrelemeyi kapatın. Taslağınız kaydedildi.",
+      "Zorunlu şifreleme açık ve alıcılarınızın hiçbirinin kayıtlı anahtarı yok. Göndermek için alıcılardan bir anahtar paylaşmalarını isteyin veya Ayarlar'da zorunlu şifrelemeyi kapatın. Taslağınız kaydedildi.",
+    recipient_keys_unavailable:
+      "{{recipients}} için kullanılabilir bir şifreleme anahtarı yok. Adresin doğru olduğunu kontrol edip tekrar deneyin. Taslağınız kaydedildi.",
+    recipient_not_on_aster:
+      "Hiçbir Aster Mail hesabı {{recipients}} adresini kullanmıyor. Yazımı kontrol edip tekrar deneyin. Taslağınız kaydedildi.",
     cannot_send_no_recovery_key:
       "Aster bu iletiyi henüz gönderemiyor çünkü alıcının hesabında onu okumak için gereken anahtarlar yok. Ondan Aster'ı herhangi bir cihazda açmasını veya uygulamasını güncellemesini isteyin, sonra yeniden deneyin. Taslağınız kaydedildi.",
     message_password_too_weak:
       "İleti parolası çok zayıf, bu yüzden ileti gönderilmedi. En az 12 karakter kullanın ve bir rakam, bir sembol ya da büyük ve küçük harfler ekleyin.",
     recipient_key_untrusted:
       "Bir alıcının şifreleme anahtarı değişti, bu yüzden ileti gönderilmedi. Göndermek için değişikliği bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    sent_copy_keys_missing:
+      "Hesabınızın yayımlanmış şifreleme anahtarı yok. Bu nedenle Gönderilenler'deki bu iletinin kopyası diğer cihazlarınızda açılmayabilir.",
+    recipient_lane_key_refused:
+      "Bir alıcının yayımladığı şifreleme anahtarı doğrulamayı geçemedi, bu yüzden ileti gönderilmedi. Alıcı Aster'ı açıp yeni anahtarlar yayımlayana kadar yeniden göndermek işe yaramaz. Taslağınız kaydedildi.",
     recipient_key_unreadable:
       "Bir alıcının kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden ileti gönderilmedi. Göndermek için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     key_trust_check_failed:
@@ -10982,94 +11611,101 @@ export const tr = {
     recipient_classification_unavailable:
       "{{recipients}} için teslim yöntemi doğrulanamadı. Bağlantınızı denetleyip yeniden deneyin.",
     failed_send_external:
-      "Bu e-posta bağlı harici hesabınız üzerinden gönderilmedi. Tekrar deneyin. Taslağınız kaydedildi.",
+      "Bu e-posta bağlı harici hesabınız üzerinden gönderilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
     failed_queue_email:
-      "Bu e-posta daha sonra gönderilmek üzere kaydedilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
+      "Bu e-posta gönderim için sıraya alınamadı. Tekrar deneyin. Taslağınız kaydedildi.",
     no_active_account:
       "Bu cihazda giriş yapılmış bir hesap bulunamadı. Devam etmek için giriş yapın.",
     failed_queue_reply:
-      "Bu yanıt daha sonra gönderilmek üzere kaydedilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
-    no_recipients: "Göndermeden önce en az bir alıcı gerekiyor.",
+      "Bu yanıt gönderim için sıraya alınamadı. Tekrar deneyin. Taslağınız kaydedildi.",
+    no_recipients: "Göndermeden önce en az bir alıcı ekleyin.",
     failed_queue_forward:
-      "Bu yönlendirme daha sonra gönderilmek üzere kaydedilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
+      "Bu iletme gönderim için sıraya alınamadı. Tekrar deneyin. Taslağınız kaydedildi.",
     failed_send:
-      "Bu e-posta gönderilmedi. Tekrar deneyin. Taslağınız kaydedildi.",
+      "Bu e-posta gönderilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
     send_unconfirmed:
       "Aster bu e-postanın gönderildiğini doğrulayamadı. Tekrar denemeden önce Gönderilmiş klasörünü kontrol edin. Taslağınız kaydedildi.",
+    scheduled_unverifiable:
+      "Bu planlanmış e-posta doğrulanamıyor, bu yüzden yalnızca iptal edebilirsiniz.",
     scheduled_may_have_sent:
       "Bu zamanlanmış e-posta zaten gönderilmiş olabileceği için iptal edilmedi. Gönderilmiş klasörünü kontrol edin.",
     incorrect_password:
       "Parola yanlış. Tekrar deneyin. Hesabınız kilitlenmedi.",
     no_keys_available:
-      "Özel anahtarlarınız bu cihazda kilitli. Şifreniz onları açacaktır. Sunucudaki anahtarlarınız değişmedi.",
+      "Özel anahtarlarınız bu cihazda kilitli. Kilidi açmak için parolanızı girin. Sunucudaki anahtarlarınız değişmedi.",
     session_expired_login:
       "Oturumunuz sona erdi. Devam etmek için tekrar giriş yapın. Verileriniz ve taslaklarınız sunucuda kayıtlı.",
     session_identity_mismatch:
-      "Bu cihazda başka bir hesapla oturum açılmıştı, hesapları ayrı tutmak için oturumunuzu kapattık. Yeniden giriş yapmanız yeterli. Verileriniz olduğu gibi duruyor.",
+      "Bu cihazda başka bir hesapla oturum açılmıştı, bu nedenle Aster hesapları ayrı tutmak için oturumunuzu kapattı. Yeniden oturum açın. Verileriniz değişmedi.",
+    vault_rolled_back:
+      "Bu cihazda, sunucunun gönderdiğinden daha yeni bir şifreleme anahtarı kopyası var, bu yüzden Aster Mail eski kopyayı kullanmadı. Tekrar oturum açın. Bu sorun devam ederse destek ekibiyle iletişime geçin.",
     key_material_unavailable:
-      "Özel anahtarlarınız bu cihazda kilitli. Şifreniz onları açacaktır. Sunucudaki anahtarlarınız değişmedi.",
+      "Özel anahtarlarınız bu cihazda kilitli. Kilidi açmak için parolanızı girin. Sunucudaki anahtarlarınız değişmedi.",
     storage_compromised:
-      "Bu cihazdaki şifrelenmiş veriler beklediğimizle eşleşmiyor; bu durum müdahaleye işaret edebilir. Çıkış yapıp yeniden giriş yapmak genellikle sorunu giderir. Uyarı tekrarlanırsa hemen hello@astermail.org ile iletişime geçin. Sunucudaki verileriniz değişmedi.",
+      "Bu cihazdaki şifrelenmiş veriler Aster'in beklediğiyle eşleşmiyor. Bu durum, verilere müdahale edildiğine işaret edebilir. Oturumu kapatıp yeniden açın. Uyarı tekrar görünürse hemen hello@astermail.org ile iletişime geçin. Sunucudaki verileriniz değişmedi.",
     registration_failed:
-      "Kayıt tamamlanamadı. Yeniden başlayıp tekrar denemek genellikle yeterli olur. Hesap oluşturulmadı.",
+      "Kayıt tamamlanmadı ve hesap oluşturulmadı. Baştan başlayıp tekrar deneyin.",
     registration_cancelled: "Kayıt iptal edildi",
-    authentication_failed_webauthn:
-      "Güvenlik anahtarıyla giriş tamamlanmadı veya iptal edildi. Tekrar deneyin.",
+    authentication_failed_webauthn: "Geçiş anahtarınızla oturum açılamadı. Tekrar deneyin veya başka bir doğrulama yöntemi kullanın.",
+    passkey_sign_in_not_found: "Geçiş anahtarıyla oturum açma iptal edildi veya bu hesap için geçiş anahtarı bulunamadı. Tekrar deneyin veya başka bir doğrulama yöntemi kullanın.",
+    passkey_sign_in_timed_out: "Geçiş anahtarıyla oturum açma zaman aşımına uğradı. Tekrar deneyin ve cihazınız sorduğunda onaylayın.",
+    passkey_sign_in_not_supported: "Bu tarayıcı bu sayfada geçiş anahtarlarını kullanamıyor. Başka bir tarayıcı deneyin veya başka bir doğrulama yöntemi kullanın.",
     authentication_cancelled: "Kimlik doğrulama iptal edildi",
-    alias_empty: "Burada bir takma ad adı gerekiyor.",
+    alias_empty: "Bir takma ad girin.",
     alias_too_short: "En az 3 karakter kullanın.",
     alias_too_long: "En fazla 64 karakter kullanın.",
-    alias_consecutive_dots: "Takma adda art arda nokta kullanılamaz.",
+    alias_consecutive_dots: "Takma ad art arda iki nokta içeremez.",
     alias_numeric_only: "Takma ad yalnızca rakamlardan oluşamaz.",
     alias_not_available: "Bu takma ad alınmış. Farklı birini deneyin.",
     alias_invalid_chars:
-      "İzin verilen karakterler: harfler, rakamlar, noktalar, alt çizgiler ve tireler.",
-    domain_empty: "Burada bir alan adı gerekiyor.",
+      "Yalnızca harf, rakam, nokta, alt çizgi ve tire kullanın.",
+    domain_empty: "Bir alan adı girin.",
     domain_too_long: "Bu alan adı çok uzun. Daha kısa birini kullanın.",
     domain_reserved:
-      "astermail.org ve aster.cx burada kullanılamaz. Sahip olduğunuz başka bir alan adını deneyin.",
+      "astermail.org veya aster.cx alan adlarını burada kullanamazsınız. Sahip olduğunuz başka bir alan adını kullanın.",
     domain_invalid_format: "Geçerli bir alan adı girin.",
+    domain_www_prefix: "Alan adınızı www olmadan girin.",
     domain_invalid_label:
       "Bu alan adının bir bölümü çok uzun veya çok kısa. Alan adını kontrol edin ve tekrar deneyin.",
     domain_invalid_chars:
       "Bu alan adı izin verilmeyen karakterler içeriyor. Yazımı kontrol edin ve tekrar deneyin.",
-    address_empty: "@'dan önceki adres kısmı burada gerekiyor.",
+    address_empty: "Adresin @ işaretinden önceki kısmını girin.",
     address_too_short: "En az bir karakter girin.",
     address_too_long: "En fazla 64 karakter kullanın.",
     address_invalid_chars:
-      "İzin verilen karakterler: harfler, rakamlar, noktalar, alt çizgiler ve tireler.",
-    address_consecutive_dots: "Adreste art arda nokta kullanılamaz.",
+      "Yalnızca harf, rakam, nokta, alt çizgi ve tire kullanın.",
+    address_consecutive_dots: "Adres art arda iki nokta içeremez.",
     address_numeric_only: "Adres yalnızca rakamlardan oluşamaz.",
     max_accounts:
-      "Aynı anda en fazla {{max}} hesap açık olabilir. Birini kaldırmak diğeri için yer açar.",
+      "Aynı anda en fazla {{max}} hesapta oturum açabilirsiniz. Başka bir hesap eklemek için birini kaldırın.",
     account_already_added:
       "Bu hesap zaten bu cihazda oturum açmış. Hesap menüsünden ona geçin.",
     client_upgrade_required:
       "Hesabınızı kullanmaya devam etmek için Aster Mail'i en son sürüme güncelleyin.",
     failed_encrypt_draft:
-      "Bu taslak bu cihaza güvenli şekilde kaydedilemedi. Tekrar deneyin. Yazdığınız metin hâlâ düzenleyicide.",
+      "Bu taslak bu cihaza güvenli şekilde kaydedilemedi. Tekrar deneyin. Metniniz hâlâ düzenleyicide.",
     failed_decrypt_draft:
-      "Bu taslak bu cihazda açılamadı. Çıkış yapıp yeniden giriş yaptıktan sonra tekrar denemek genellikle yeterli olur.",
+      "Bu taslak bu cihazda açılamadı. Oturumu kapatıp yeniden açın, ardından tekrar deneyin.",
     version_conflict:
-      "Başka biri veya başka bir şey önce değiştirdi. Yenilemek en güncel sürümü gösterir.",
+      "Bu öğe önce başka bir yerde değiştirildi. En güncel sürümü görmek için sayfayı yenileyin.",
     file_too_large:
-      "Bu dosya {{size}} MB boyutundadır ve {{limit}} MB sınırının üzerindedir. Daha küçük bir dosya kullanın.",
+      "Bu dosya {{size}} MB boyutunda ve {{limit}} MB sınırını aşıyor. Daha küçük bir dosya deneyin.",
     no_emails_in_mbox:
-      "Bu MBOX dosyasında okunabilir e-posta yok. Farklı bir dışa aktarma kullanın.",
+      "Bu MBOX dosyasında okunabilir e-posta yok. Farklı bir dışa aktarma dosyası deneyin.",
     no_emails_in_pst:
-      "Bu PST dosyasında okunabilir e-posta yok. Farklı bir dışa aktarma kullanın.",
+      "Bu PST dosyasında okunabilir e-posta yok. Farklı bir dışa aktarma dosyası deneyin.",
     no_data_in_csv:
-      "Bu CSV dosyasında hiç satır yok. Farklı bir dosya kullanın.",
+      "Bu CSV dosyasında hiç satır yok. Farklı bir dosya deneyin.",
     email_skipped_size:
-      "{{number}} numaralı e-posta 50 MB sınırını aştığı için atlandı. İçe aktarmanın geri kalanı devam ediyor.",
+      "{{number}} numaralı e-posta {{limit}} MB sınırını aştığı için atlandı. İçe aktarmanın geri kalanı devam ediyor.",
     failed_parse_email:
       "{{number}} numaralı e-posta okunamadı: {{error}}. İçe aktarmanın geri kalanı devam ediyor.",
     failed_parse_pst:
-      "Bu PST dosyasındaki bir mesaj okunamadı: {{error}}. Bunun için geçici çözüm Outlook'tan MBOX olarak dışa aktarmaktır.",
+      "Bu PST dosyasındaki bir ileti okunamadı: {{error}}. Bunun yerine Outlook'tan MBOX olarak dışa aktarın.",
     pst_conversion_required:
-      "Aster PST dosyalarını doğrudan okuyamıyor. E-postalarınızı Outlook'tan MBOX veya ayrı EML dosyaları olarak dışa aktarmak içe aktarmayı çalıştırır.",
+      "Aster, PST dosyalarını doğrudan okuyamaz. İçe aktarmak için e-postalarınızı Outlook'tan MBOX veya ayrı EML dosyaları olarak dışa aktarın.",
     failed_parse_pst_file:
-      "Bu PST dosyası okunamadı: {{error}}. E-posta istemcinizden MBOX olarak dışa aktarmak genellikle yeterli olur.",
+      "Bu PST dosyası okunamadı: {{error}}. E-posta istemcinizden MBOX olarak dışa aktarıp tekrar deneyin.",
     no_valid_emails_csv:
       "Bu CSV dosyasında kullanılabilir e-posta bulunamadı. Dosyada from, to, subject, body ve date gibi sütunlar olmalı. Başlıkları kontrol edin ve tekrar deneyin.",
     failed_parse_csv:
@@ -11083,14 +11719,14 @@ export const tr = {
     unrecognized_format:
       "Aster {{name}} dosyasını okuyamıyor. Desteklenen biçimler MBOX, EML, CSV ve PST. Dosyayı bunlardan biri olarak kaydedip tekrar deneyin.",
     unknown_error:
-      "Bir şey beklendiği gibi çalışmadı. Tekrar deneyin. Nedeni belirlenemedi.",
+      "Bir sorun oluştu. Tekrar deneyin.",
     health_check_failed: "Tanılama tamamlanmadı. Tekrar deneyin.",
-    unexpected_health_check_error: "Tekrar deneyin.",
+    unexpected_health_check_error: "Tanılama sırasında bir hata oluştu. Tekrar deneyin.",
     all_emails_rejected:
       "Bu dosyadaki {{count}} e-postanın tamamı, her birinde gönderen veya içerik eksik olduğu için atlandı ve hiçbir şey içe aktarılmadı. Kaynak dışa aktarma dosyasını kontrol edin ve tekrar deneyin.",
     post_quantum_unavailable:
       "Aster, Aster hesapları arasındaki iletileri kuantum sonrası şifrelemeyle korur ve {{recipients}} henüz kuantum sonrası anahtar yayımlamadı. Aster’ı açmasını veya uygulamasını güncellemesini isteyip tekrar deneyin. Taslağınız kaydedildi.",
-    load_failed: "Yüklenemedi. Tekrar deneyin.",
+    load_failed: "Bu içerik yüklenemedi. Tekrar deneyin.",
     data_integrity_failed:
       "Bu veriler bütünlük denetiminden geçemediği için yüklenmedi.",
     note_too_large: "Bu not çok uzun. Kısaltıp tekrar deneyin.",
@@ -11140,8 +11776,8 @@ export const tr = {
     upgrade_title: "Klasörleri otomatik temizleme ücretli bir özelliktir",
     upgrade_body:
       "Klasörleri otomatik temizlemek için Star veya üstüne yükseltin.",
-    save_failed: "Otomatik temizleme kuralı kaydedilemedi.",
-    load_failed: "Otomatik temizleme kuralları yüklenemedi.",
+    save_failed: "Otomatik temizleme kuralı kaydedilemedi. Tekrar deneyin.",
+    load_failed: "Otomatik temizleme kuralları yüklenemedi. Tekrar deneyin.",
     deleted_toast: "Otomatik temizleme kuralı kaldırıldı.",
     saved_toast: "Otomatik temizleme kuralı kaydedildi.",
   },
@@ -11156,12 +11792,13 @@ export const tr = {
       "Buraya from.address, subject veya has_attachment gibi bir alan adı girin.",
     expr_unknown_field:
       '"{{value}}" kullanabileceğiniz bir alan değil. from.address, subject, body, has_attachment, spam_score veya date_received deneyin.',
+    expr_too_many_sources: "Bu kural en fazla {{value}} kaynak içerebilir.",
     expr_expected_operator:
       "Buraya is, contains, ends_with veya greater_than gibi bir operatör girin.",
     expr_expected_string: 'Değeri tırnak içinde girin, örneğin "example.com".',
     expr_expected_number: "Buraya bir sayı girin.",
     expr_invalid_number: "Bu sayı geçerli değil.",
-    expr_expected_is: '"is" sözcüğü buraya gelir.',
+    expr_expected_is: "Burada \"is\" sözcüğü bekleniyordu.",
     expr_expected_bool_value: "Buraya true veya false girin.",
     expr_expected_bool_value_got:
       'Buraya true veya false girin, "{{value}}" değil.',
@@ -11200,7 +11837,7 @@ export const tr = {
       "Plan posta kuralı sınırınıza ulaştınız. Daha fazlası için yükseltin.",
     rule_limit_reached: "Posta kuralı sınırına ulaşıldı",
     rule_limit_body:
-      "Plan posta kuralı sınırınıza ulaştınız. Daha fazlası için yükseltin.",
+      "Planınızın posta kuralı sınırına ulaştınız. Daha fazla eklemek için planınızı yükseltin.",
     edit_rule: "Kuralı düzenle",
     create_rule: "Kural oluştur",
     save_rule: "Kuralı kaydet",
@@ -11216,9 +11853,9 @@ export const tr = {
     apply_to_existing: "Mevcut postaya şimdi uygula",
     apply_to_existing_started:
       "Bu kural mevcut postanıza uygulanıyor. İşlem arka planda çalışır.",
-    apply_to_existing_failed: "Bu kural uygulanmaya başlanamadı.",
+    apply_to_existing_failed: "Bu kuralın uygulanması başlatılamadı. Tekrar deneyin.",
     apply_to_existing_cancel: "Uygulamayı durdur",
-    apply_to_existing_cancel_failed: "Bu çalıştırma durdurulamadı.",
+    apply_to_existing_cancel_failed: "Bu çalıştırma durdurulamadı. Tekrar deneyin.",
     apply_to_existing_queued: "Kuyrukta...",
     apply_to_existing_progress:
       "Uygulanıyor: {{scanned}} tarandı, {{applied}} güncellendi",
@@ -11271,7 +11908,7 @@ export const tr = {
     action_apply_label: "Etiket uygula",
     action_apply_labels: "Etiketler uygula",
     alias_delivery_conflict:
-      "{{ alias }} takma adı {{ alias_target }} klasörüne teslim ediyor, bu yüzden {{ rule_target }} klasörüne gönderen bu kural üstün gelir.",
+      "{{ alias }} takma adı {{ alias_target }} hedefine teslim ediyor, ancak bu kural e-postayı {{ rule_target }} hedefine gönderiyor ve öncelik kuraldadır.",
     alias_label_conflict:
       "{{ alias }} takma adı postasını {{ alias_target }} ile etiketliyor, bu kural ayrıca {{ rule_target }} ekler.",
     action_mark_as: "İşaretle",
@@ -11326,11 +11963,11 @@ export const tr = {
       "Bu regex kalıbı kaydedilemeyecek kadar karmaşık. Daha az tekrar veya seçenek kullanıp yeniden deneyin.",
     regex_invalid_reason:
       "Bu regex kalıbı geçerli değil: {{reason}}",
-    regex_too_long: "Bu regex çok uzun. Kırpılmış bir sürüm çalışır.",
+    regex_too_long: "Bu regex çok uzun. Kısaltıp tekrar deneyin.",
     last_condition_required:
-      "Bu kural kaydedilebilmesi için en az bir koşul gerekiyor.",
+      "Bu kuralı kaydetmeden önce en az bir koşul ekleyin.",
     last_action_required:
-      "Bu kural kaydedilebilmesi için en az bir eylem gerekiyor.",
+      "Bu kuralı kaydetmeden önce en az bir eylem ekleyin.",
     read: "Okunmuş",
     unread: "Okunmamış",
     none: "Hiçbiri",
@@ -11347,12 +11984,12 @@ export const tr = {
     pick_folder: "Klasör seçin",
     pick_labels: "Etiket seçin",
     load_failed:
-      "Kurallarınız yüklenmedi. Tekrar deneyin. Kayıtlı kurallarınız güvende.",
+      "Kurallarınız yüklenemedi. Tekrar deneyin. Kayıtlı kurallarınız güvende.",
     save_failed:
-      "Bu kural kaydedilmedi. Tekrar deneyin. Önceki sürüm hâlâ etkin.",
+      "Bu kural kaydedilemedi. Tekrar deneyin. Önceki sürüm hâlâ etkin.",
     reorder_failed:
-      "Yeni sıralama kaydedilmedi. Tekrar deneyin. Kurallarınız önceki sırayla çalışmaya devam ediyor.",
-    rule_delete_failed: "Bu kural silinmedi. Tekrar deneyin. Kural hâlâ etkin.",
+      "Yeni sıralama kaydedilemedi. Tekrar deneyin. Kurallarınız önceki sırayla çalışmaya devam ediyor.",
+    rule_delete_failed: "Bu kural silinemedi. Tekrar deneyin. Kural hâlâ etkin.",
     snooze_needs_future: "Gelecekte bir tarih ve saat seçin.",
     match_case: "Büyük/küçük harf eşleştir",
     header_name_placeholder: "Başlık adı",
@@ -11385,18 +12022,18 @@ export const tr = {
     more_actions: "Daha fazla eylem",
     coming_soon: "Yakında",
     untitled_rule_name: "Adsız kural",
-    hint_name_required: "Bu kural için burada bir ad gerekiyor.",
+    hint_name_required: "Bu kural için bir ad girin.",
     hint_conditions_required:
-      "Bu kural kaydedilebilmesi için en az bir koşul gerekiyor.",
+      "Bu kuralı kaydetmeden önce en az bir koşul ekleyin.",
     hint_actions_required:
-      "Bu kural kaydedilebilmesi için en az bir eylem gerekiyor.",
+      "Bu kuralı kaydetmeden önce en az bir eylem ekleyin.",
     hint_condition_incomplete:
-      "Bu kural kaydedilebilmesi için her koşulun doldurulması gerekiyor.",
-    hint_forward_required: "İletilecek e-posta adresi burada gerekiyor.",
-    hint_snooze_required: "Bir erteleme tarihi gerekiyor.",
-    hint_categorize_required: "Bir kategori gerekiyor.",
-    hint_move_to_required: "Burada taşınacak klasör gerekli.",
-    hint_labels_required: "Burada en az bir etiket gerekli.",
+      "Bu kuralı kaydetmeden önce tüm koşulları tamamlayın.",
+    hint_forward_required: "İletilecek e-posta adresini girin.",
+    hint_snooze_required: "Bir erteleme tarihi seçin.",
+    hint_categorize_required: "Bir kategori seçin.",
+    hint_move_to_required: "Taşınacak klasörü seçin.",
+    hint_labels_required: "En az bir etiket seçin.",
     remove_action: "Eylemi kaldır",
     field_section_recipient: "Alıcı / Gönderici",
     field_section_content: "İçerik",
@@ -11413,7 +12050,7 @@ export const tr = {
     expression_parse_error:
       "Bu ifade geçerli değil. Söz dizimini kontrol edin ve tekrar deneyin.",
     cannot_render_visual:
-      "Bu kuralda görsel editörün gösteremeyeceği iç içe koşullar var. İfade görünümünde düzenlenebilir.",
+      "Bu kuralda görsel düzenleyicinin gösteremediği iç içe koşullar var. Düzenlemek için İfade görünümünü kullanın.",
     templates_button: "Şablonlar",
     templates_title: "Kural şablonları",
     templates_subtitle:
@@ -11446,7 +12083,7 @@ export const tr = {
       "Bir iletide 10 MB’tan büyük bir ek olduğunda, iletiyi seçtiğiniz klasöre taşıyın. Kaydetmeden önce klasörü seçin.",
     tpl_no_reply_name: "Otomatik postaları düzenle",
     tpl_no_reply_desc:
-      "Bir ileti otomatik olarak oluşturulduğunda (Auto-Submitted başlığı taşır, örneğin no-reply gönderenler), Bildirimler altına yerleştirin.",
+      "Bir ileti otomatik olarak oluşturulduğunda (no-reply gönderenlerden gelen postalar gibi Auto-Submitted başlığı taşıdığında), iletiyi Bildirimler altına yerleştirin.",
     tpl_receipts_name: "Makbuzları arşivle",
     tpl_receipts_desc:
       "Konu makbuz, fatura veya sipariş onayı içeriyorsa gelen kutusunu atlayıp iletiyi Bildirimler altına yerleştirin.",
@@ -11468,7 +12105,7 @@ export const tr = {
     show_on_profile: "Profilde göster",
     show_in_signature: "İmzada göster",
     empty_state: "Henüz rozet bulmadınız.",
-    claim_failed: "Tekrar deneyin.",
+    claim_failed: "Bu rozet kaydedilemedi. Tekrar deneyin.",
     not_earned: "Henüz kazanılmadı",
     show_on_profile_description:
       "Aktif rozetinizi diğer Aster kullanıcılarına gösterin.",
@@ -11477,6 +12114,12 @@ export const tr = {
     granted_at: "{date} tarihinde kazanıldı",
   },
   secure_view: {
+    preview: "Önizle",
+    preview_attachment: "{{name}} dosyasını önizle",
+    download_attachment: "{{name}} dosyasını indir",
+    text_preview_truncated: "Bu önizleme ilk 1 MB'ı gösterir. Tamamını görmek için dosyayı indirin.",
+    media_unsupported: "Tarayıcınız bu dosyayı oynatamıyor. Açmak için indirin.",
+    expires_on: "{{date}} tarihinde sona erer",
     powered_by_prefix: "Şu aracılığıyla güvenli bir şekilde gönderildi:",
     title: "Güvenli mesaj",
     from: "Gönderen",
@@ -11486,8 +12129,8 @@ export const tr = {
     password_label: "Parola",
     view_button: "Mesajı görüntüle",
     unlocking: "Kilit açılıyor...",
-    wrong_password: "Parola yanlış. Lütfen tekrar deneyin.",
-    locked: "Çok fazla deneme. Lütfen daha sonra tekrar deneyin.",
+    wrong_password: "Parola yanlış. Tekrar deneyin.",
+    locked: "Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.",
     decrypt_failed: "Bu mesajın şifresi çözülemedi.",
     loading: "Yükleniyor...",
     not_found: "Bu güvenli mesaj bulunamadı.",
@@ -11499,20 +12142,20 @@ export const tr = {
     reply_button: "Yanıtı gönder",
     reply_sending: "Gönderiliyor...",
     reply_sent: "Yanıtınız gönderildi.",
-    reply_failed: "Yanıtınız gönderilemedi. Lütfen tekrar deneyin.",
+    reply_failed: "Yanıtınız gönderilemedi. Tekrar deneyin.",
     reply_limit_reached: "Bu mesaj yanıt sınırına ulaştı.",
     delete_button: "Mesajı sil",
     delete_confirm_prompt: "Bu mesaj silinsin mi? Bu işlem geri alınamaz.",
     delete_confirm_yes: "Sil",
     delete_confirm_no: "İptal",
-    delete_failed: "Bu mesaj silinemedi. Lütfen tekrar deneyin.",
+    delete_failed: "Bu mesaj silinemedi. Tekrar deneyin.",
   },
   compose: {},
   shared_mailboxes: {
     tab_label: "Ortak Posta Kutuları",
     create: "Oluştur",
     created: "Ortak posta kutusu oluşturuldu",
-    create_failed: "Ortak posta kutusu oluşturulamadı",
+    create_failed: "Ortak posta kutusu oluşturulamadı. Tekrar deneyin.",
     create_hint:
       "{{count}}/{{max}} ortak posta kutusu. Erişimi olan herkes aynı adresten okur ve gönderir.",
     limit_reached:
@@ -11520,7 +12163,7 @@ export const tr = {
     address_placeholder: "aile",
     empty_title: "Henüz ortak posta kutusu yok",
     empty_desc:
-      "aile@astermail.org gibi tüm ailenizin okuyup kullanabileceği bir adres oluşturun - ek şifre gerekmez.",
+      "aile@astermail.org gibi, ailenizdeki herkesin ek bir parola gerekmeden okuyup gönderim yapabileceği bir adres oluşturun.",
     frozen: "Donduruldu",
     rotation_needed: "Erişimi güncelle",
     rotation_explainer:
@@ -11528,13 +12171,13 @@ export const tr = {
     rotate: "Anahtarları yenile",
     rotated: "Kutu anahtarları yenilendi",
     rotate_conflict:
-      "Yenileme sırasında üye listesi değişti. Liste güncellendi - tekrar deneyin.",
+      "Siz anahtarları yenilerken üye listesi değişti. Aster listeyi yeniledi. Anahtarları yenilemeyi tekrar deneyin.",
     revoke_rotation_pending:
-      "Erişim kaldırıldı ancak anahtarlar yenilenemedi. Erişimi güncelle'ye dokunun - o zamana kadar üye erişimini korur.",
+      "Erişim kaldırıldı ancak anahtarlar yenilenemedi. İşlemi tamamlamak için Erişimi güncelle'ye dokunun. Siz bunu yapana kadar üye erişimini korur.",
     created_grant_pending:
-      "Posta kutusu oluşturuldu ancak erişiminiz ayarlanamadı. Kutu satırını açın ve kendinize erişim verin.",
+      "Posta kutusu oluşturuldu ancak Aster erişiminizi ayarlayamadı. Kullanmak için posta kutusu satırını açın ve kendinize erişim verin.",
     load_failed_retry:
-      "Ortak posta kutuları yüklenemedi. Yeniden denemek için dokunun.",
+      "Ortak posta kutuları yüklenemedi. Tekrar denemek için dokunun.",
     open: "Aç",
     grant_added: "Erişim verildi",
     grant_revoked: "Erişim kaldırıldı",
@@ -11549,6 +12192,44 @@ export const tr = {
       "{{address}} silinsin mi? Adres artık posta almayacak ve yeniden kaydedilemeyecek.",
     delete_confirm_title: "Ortak posta kutusunu sil",
     access_unavailable: "Bu ortak posta kutusu artık kullanılamıyor",
+    member_key_untrusted:
+      "Bir üyenin şifreleme anahtarı değişti veya doğrulanamadı, bu nedenle erişimi güncellenmedi. Devam etmek için yeni anahtarı bu kişiyle başka bir yoldan doğrulayın, onunla bir konuşmada Yeni anahtara güven seçeneğini belirleyin ve yeniden deneyin.",
+    unknown_member_access:
+      "Aile planınızın etkin üyesi olmayan biri bu posta kutusuna erişebiliyor, bu nedenle anahtarları yenilenmedi. Aster destek ekibiyle iletişime geçin.",
+  },
+  found_us: {
+    banner_message: "Aster Mail'i ilk nereden duydunuz? Tek bir soru ve yanıtlamak isteğe bağlı.",
+    banner_answer: "Yanıtla",
+    banner_dismiss: "Kapat",
+    remind_later: "Haftaya hatırlat",
+    dont_ask: "Bir daha sorma",
+    modal_title: "Aster Mail'i ilk nereden duydunuz?",
+    modal_subtitle: "En uygun olanı seçin. Sizi buraya neyin getirdiğini bilmek, küçük bir ekibin gizliliğe önem veren daha çok kişiye ulaşmasına yardımcı olur.",
+    source_reddit: "Reddit",
+    source_youtube: "Bir YouTube videosu veya içerik üreticisi",
+    source_friend: "Bir arkadaş, aile üyesi veya iş arkadaşı",
+    source_invite_link: "Birinin size gönderdiği davet bağlantısı",
+    source_search_engine: "Web araması",
+    source_comparison_site: "E-posta hizmetlerini karşılaştıran bir site",
+    source_privacy_directory: "Bir gizlilik rehberi veya dizini",
+    source_article: "Bir makale, blog veya bülten",
+    source_app_store: "Google Play, App Store veya F-Droid",
+    source_github: "GitHub",
+    source_social_media: "Mastodon, Bluesky, X veya başka bir sosyal uygulama",
+    source_short_video: "TikTok veya Instagram'da kısa bir video",
+    source_forum: "Bir forum, Discord sunucusu veya grup sohbeti",
+    source_ai_assistant: "Bir yapay zeka asistanı veya sohbet botu",
+    source_other: "Başka bir yer",
+    other_label: "Aster Mail'i nereden duydunuz?",
+    other_placeholder: "Örneğin bir podcast",
+    char_count: "{{used}}/{{max}}",
+    pick_one_error: "Yanıtınızı göndermek için bir seçenek belirleyin veya Atla'yı seçin.",
+    other_required_error: "Nereden duyduğunuzu yazın veya başka bir seçenek belirleyin.",
+    privacy_note: "Yanıtınız hesabınızla veya adresinizle bağlantısı olmadan ayrı olarak kaydedilir, bu yüzden size kadar izlenemez.",
+    skip: "Atla",
+    send: "Gönder",
+    thanks: "Bizimle paylaştığınız için teşekkürler.",
+    send_failed: "Yanıtınız gönderilemedi. Birazdan tekrar deneyin.",
   },
   review_prompt: {
     banner_message:
@@ -11559,7 +12240,7 @@ export const tr = {
   },
   survey: {
     banner_message:
-      "Aster'ı şekillendirmeye yardım edin: tek seferlik, yaklaşık bir dakikalık anket. Yanıtlarınız gizli kalır ve asla paylaşılmaz.",
+      "Aster'ı geliştirmemize yardımcı olmak için tek seferlik bir ankete katılın. Anket yaklaşık bir dakika sürer, yanıtlarınız gizli kalır ve asla paylaşılmaz.",
     banner_take: "Ankete katıl",
     banner_dismiss: "Kapat",
     remind_tomorrow: "Yarın hatırlat",
@@ -11608,11 +12289,11 @@ export const tr = {
     other_placeholder: "Bize daha fazla anlatın",
     open_placeholder: "Cevabınız",
     optional_label: "isteğe bağlı",
-    required_error: "Lütfen bu soruyu yanıtlayın",
+    required_error: "Bu soruyu yanıtlayın.",
     submit: "Gönder",
-    submit_failed: "Anket gönderilemedi. Lütfen tekrar deneyin.",
+    submit_failed: "Anket gönderilemedi. Tekrar deneyin.",
     submitted_thanks:
-      "Teşekkürler! Geri bildiriminiz Aster Mail'i herkes için daha iyi yapıyor. Her yanıtı okuyoruz.",
+      "Teşekkürler. Geri bildiriminiz Aster Mail'i geliştirmemize yardımcı oluyor ve her yanıtı okuyoruz.",
   },
   calendar: {
     beta_waitlist_title: "Aster Calendar",
@@ -11620,6 +12301,30 @@ export const tr = {
     panel_open_calendar: "Takvimi aç",
     panel_load_failed: "Takviminiz yüklenemedi.",
     panel_try_again: "Tekrar dene",
+    panel_signed_out: "Takviminizi görmek için oturum açın.",
+    panel_keys_loading: "Hesabınızın kilidi açıldığında takviminiz görünür.",
+    panel_locked: "Takviminizi görmek için Aster Mail kilidini açın.",
+    panel_no_calendars:
+      "Henüz takviminiz yok. Takvim oluşturmak için Aster Calendar'ı açın.",
+    panel_unavailable: "Aster Calendar şu anda kullanılamıyor.",
+    panel_refresh_failed:
+      "Takviminiz yenilenemedi. Kaydedilmiş etkinlikleri görüyorsunuz.",
+    panel_up_next: "Sıradaki",
+    panel_up_next_now: "Şimdi",
+    panel_up_next_in_minutes: "{count} dk sonra",
+    panel_up_next_empty: "Önümüzdeki 7 gün içinde etkinlik yok",
+    panel_no_events: "Etkinlik yok",
+    panel_previous_month: "Önceki ay",
+    panel_next_month: "Sonraki ay",
+    panel_open_event: "Takvimde aç",
+    panel_previous_day: "Önceki gün",
+    panel_next_day: "Sonraki gün",
+    panel_show_month: "Ayı göster",
+    panel_hide_month: "Ayı gizle",
+    panel_empty_day: "Planlanmış bir şey yok. Etkinlik eklemek için bir saate tıklayın.",
+    panel_save_failed: "Etkinlik kaydedilemedi. Tekrar deneyin.",
+    panel_show_less: "Daha az göster",
+    panel_timeline_hint: "Gün zaman çizelgesi. Etkinlik eklemek için bir saate tıklayın veya sürükleyin.",
     beta_waitlist_start: "Betanın 1 Kasım'da başlaması bekleniyor.",
     beta_waitlist_features_title: "Neler dahil",
     beta_waitlist_info_title: "Takvim beta sürümü hakkında",
@@ -11898,5 +12603,700 @@ export const tr = {
     vacation_reply: "Tatil yanıtı",
     vanguard: "Vanguard",
     vision: "Görme",
+  },
+  guard: {
+    step_up_title: "Siz olduğunuzu doğrulayın",
+    step_up_description: "Guard ayarlarını değiştirmek için parolanızı girin.",
+    step_up_confirm: "Devam",
+    step_up_use_passkey: "Bunun yerine geçiş anahtarı kullan",
+    sign_in_waiting_title: "Bu oturum açmayı onaylayın",
+    sign_in_waiting_description: "Aster Mail'i zaten oturum açılmış bir cihazda açın ve bu isteği onaylayın.",
+    sign_in_number_label: "Numaranız",
+    sign_in_match_number: "Diğer cihazınız sorduğunda, onaylamak için bu numarayı girin.",
+    sign_in_starting: "İstek başlatılıyor…",
+    sign_in_completing: "Oturum açma isteğiniz onaylandı ve Aster oturumunuzu açıyor…",
+    sign_in_paused: "Çok fazla deneme yapıldığı için bu istek duraklatıldı. Birazdan devam edecek.",
+    sign_in_denied: "Bu oturum açma diğer cihazınızda reddedildi.",
+    sign_in_expired: "Cihazlarınıza yeni bir istek göndermek için tekrar oturum açın.",
+    sign_in_error: "Aster bu isteği tamamlayamadı. Tekrar denemek için yeniden oturum açın.",
+    sign_in_denied_title: "Oturum açma reddedildi",
+    sign_in_expired_title: "İsteğin süresi doldu",
+    sign_in_error_title: "Oturum açma tamamlanamadı",
+    sign_in_use_code: "Bunun yerine Guard kodu kullan",
+    sign_in_code_label: "Guard kodu",
+    sign_in_code_hint: "5 karakterlik kodu görmek için diğer cihazınızda Ayarlar > Guard bölümünü açın.",
+    sign_in_code_submit: "Devam",
+    sign_in_code_wrong: "Bu kod çalışmadı. Diğer cihazınızı kontrol edip tekrar deneyin.",
+    sign_in_use_rescue: "Kurtarma kodunuzu kullanın",
+    sign_in_rescue_label: "Kurtarma kodu",
+    sign_in_rescue_hint: "Guard'ı kurarken kaydettiğiniz kurtarma kodunu girin. Hesabınız 72 saatlik bir beklemeden sonra açılır ve cihazlarınız bunu durdurabilir.",
+    sign_in_rescue_submit: "Kurtarmayı başlat",
+    sign_in_rescue_invalid: "Bu kurtarma kodu çalışmadı. Kontrol edip tekrar deneyin.",
+    sign_in_rescue_not_allowed: "Bu oturum açmadan kurtarma başlatılamaz. Geri dönün, parolanızla oturum açın ve tekrar deneyin.",
+    sign_in_rescue_paused: "Çok fazla deneme yapıldı. 15 dakika bekleyin, ardından kurtarma kodunuzu yeniden girin.",
+    sign_in_rescue_in_progress: "Bu hesap için zaten bir kurtarma işlemi sürüyor. Ne zaman biteceğini görmek için e-postanızı kontrol edin.",
+    sign_in_rescue_failed: "Kurtarma başlatılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    sign_in_rescue_only: "Cihazlarınızın hiçbiri bu oturum açmayı onaylayamıyor. Yeniden erişmek için kurtarma kodunuzu girin.",
+    sign_in_no_method: "Hiçbir cihaz bu oturum açmayı onaylayamıyor ve hesabınızda kurtarma kodu yok. Yeniden erişmek için parolanızı kurtarma anahtarınızla sıfırlayın.",
+    sign_in_on_hold: "Birkaç istek yanıtsız kaldığı için bu hesapta oturum açma duraklatıldı. Yaklaşık bir saat sonra tekrar deneyin.",
+    sign_in_rescue_started: "Kurtarma başladı. {{date}} tarihinden sonra oturum açabilirsiniz. O zamana kadar oturum açılmış cihazlarınızdan herhangi biri bunu durdurabilir.",
+    sign_in_back: "Oturum açmaya dön",
+    link_device_needs_approver: "Bu hesapta Guard açık, bu nedenle yeni cihazları Guard kurulu bir cihazın onaylaması gerekir. Aster'ı Guard ile kurduğunuz bir cihazda açıp tekrar deneyin.",
+    link_device_keys_changed: "Bağlama sırasında cihaz anahtarları değişti. Yeni bir kodla baştan başlayın.",
+    mail_app_activates_at: "Hesabınız bu cihazı onayladı. Cihaz {{date}} tarihinde etkinleşir ve o zaman oturum açar. Aster'ı açık tutun.",
+    mail_app_activation_title: "Bu cihazın etkinleşmesi bekleniyor",
+    approve_title: "Oturum açan siz misiniz?",
+    approve_description: "Yeni bir cihaz hesabınızda oturum açmaya çalışıyor. Yalnızca bu oturum açmayı siz başlattıysanız onaylayın.",
+    approve_device_label: "Cihaz",
+    approve_location_label: "Konum",
+    approve_time_label: "Zaman",
+    approve_device: "{{os}} üzerinde {{browser}}",
+    approve_unknown_device: "Bilinmeyen cihaz",
+    approve_device_named: "Adı: “{{name}}”",
+    approve_number_label: "Yeni cihazda gösterilen numarayı girin",
+    approve_confirm: "Onayla",
+    approve_deny: "Reddet",
+    approve_wrong_number: "Bu numara eşleşmiyor. Yeni cihazı kontrol edip tekrar deneyin.",
+    approve_request_ended: "Bu oturum açma isteği sona erdi. Oturum açmak için yeni cihazda yeniden başlayın.",
+    approve_number_rejected: "Bu numara eşleşmiyor, bu yüzden Guard bu oturum açmayı reddetti. Oturum açmak için yeni cihazda yeniden başlayın.",
+    approve_unlock_first: "Onaylamak için önce bu cihazda Aster'ın kilidini açın.",
+    approve_keys_changed: "Yeni cihazın anahtarları değişti, bu nedenle Aster onu onaylayamaz. O cihazda yeni bir oturum açma başlatın.",
+    approve_error: "Aster yanıtınızı gönderemedi. Tekrar deneyin.",
+    approve_approved: "Yeni cihaz onaylandı",
+    approve_denied: "Oturum açma reddedildi",
+    push_sign_in: "Yeni bir cihaz hesabınızda oturum açmak istiyor. İncelemek için Aster Mail'i açın.",
+    push_activity: "Hesabınızda yeni Aster Guard etkinliği var. İncelemek için Aster Mail'i açın.",
+    push_ended: "Hesabınızdaki bir oturum açma isteği sona erdi.",
+    switch_account_title: "Başka bir hesap için oturum açma isteği",
+    switch_account_message: "{{email}} için bekleyen bir oturum açma isteği var. İncelemek için o hesaba geçin.",
+    switch_account_confirm: "Hesap değiştir",
+    link_device_step_up_failed: "Aster Guard bu onay için kimliğinizi doğrulayamadı. Tekrar deneyin.",
+    code_title: "Guard kodu",
+    code_description: "Yeni bir cihaz Guard kodu isterse bu kodu o cihaza yazın. Kod her 30 saniyede bir değişir.",
+    code_copy: "Kopyala",
+    code_copied: "Guard kodu kopyalandı",
+    code_unavailable: "Bu cihazda Guard kodu yok. Burada bir kod göstermek için bu cihazı zaten Aster Guard bulunan bir cihazdan onaylayın.",
+    code_seconds_left: "{{seconds}} sn içinde değişir",
+    setup_step_counter: "Adım {{step}} / 3",
+    setup_choose_title: "Korumalarınızı seçin",
+    setup_choose_description: "Aster Guard, önemli hesap değişiklikleri uygulanmadan önce güvendiğiniz bir cihaza danışır. Bu ayarları daha sonra değiştirebilirsiniz.",
+    setup_new_device_approval: "Yeni cihazları onayla",
+    setup_new_device_approval_description: "Yeni bir cihaz, yalnızca zaten kullandığınız bir cihazdan onayladıktan sonra oturum açabilir.",
+    setup_approve_mail_apps: "Posta uygulamalarını onayla",
+    setup_approve_mail_apps_description: "Yeni Bridge bağlantıları ve SMTP belirteçleri yalnızca siz onayladıktan sonra çalışır.",
+    setup_hold_changes: "Hassas değişiklikleri beklet",
+    setup_hold_changes_description: "Hassas değişiklikler uygulanmadan önce bekler, böylece yapmadığınız bir değişikliği iptal etmek için zamanınız olur.",
+    setup_scope_forwarding: "Yönlendirme ve posta kuralları",
+    setup_scope_recovery_password: "Kurtarma seçenekleri ve parola",
+    setup_scope_security_export: "Güvenlik ayarları ve veri dışa aktarımları",
+    setup_recovery_wait: "Hesap kurtarmaya bekleme süresi ekle",
+    setup_recovery_wait_description: "Hesap kurtarma 72 saat bekler ve onaylı cihazlarınız bunu durdurabilir.",
+    setup_rescue_title: "Kurtarma kodunuzu kaydedin",
+    setup_rescue_description: "Onaylı cihazlarınızın tümünü kaybederseniz, 72 saatlik bir beklemeden sonra Aster Guard'ı kapatmak için bu kodu kullanabilirsiniz. Aster bu kodu tekrar gösteremeyeceği için güvenli bir yerde saklayın.",
+    setup_rescue_copied: "Kurtarma kodu kopyalandı",
+    setup_rescue_file_heading: "Aster Guard kurtarma kodu",
+    setup_rescue_saved: "Kurtarma kodumu güvenli bir yere kaydettim",
+    setup_rescue_confirm_label: "Onaylamak için kurtarma kodunuzun son grubunu girin",
+    setup_confirm_title: "Aster Guard'ı aç",
+    setup_confirm_description: "Bitirmek için kimliğinizi doğrulayın. Bu cihaz ilk onaylı cihazınız olur.",
+    setup_confirm_button: "Aç",
+    setup_already_on: "Aster Guard bu hesapta zaten açık.",
+    setup_error: "Aster Guard açılamadı. Tekrar deneyin.",
+    setup_wrong_credentials: "Parola veya kod yanlış. Tekrar deneyin.",
+    setup_code_used: "Bu kod zaten kullanıldı. Yeni bir kod bekleyin ve tekrar deneyin.",
+    setup_locked: "Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar deneyin.",
+    setup_done_title: "Aster Guard açık",
+    setup_done_description: "Yeni bir cihazda oturum açtığınızda onu buradan onaylayın veya aşağıdaki Guard kodunu girin.",
+    section_title: "Aster Guard",
+    section_description: "Yeni cihazları onaylayın ve hassas değişiklikleri güvendiğiniz bir cihazdan bekletin.",
+    section_set_up: "Kur",
+    section_off: "Kapalı",
+    section_on: "Açık",
+    switches_error: "Aster, Guard ayarlarını değiştiremedi. Tekrar deneyin.",
+    switches_joined: "Bu tarayıcı artık oturum açmaları onaylayabilir.",
+    switches_paused_until: "Tekrarlanan reddedilmiş istekler nedeniyle onay istemleri {{time}} saatine kadar duraklatıldı.",
+    switches_recovery_wait_pending: "Kurtarma beklemesi, bekleme süresi sona erdikten sonra hesap kurtarmayı korumaya başlar.",
+    switches_no_rescue_code: "Hesabınızın kurtarma kodu yok. Kod olmadan, onaylayan cihazlarınızın tümünü kaybederseniz hesabınıza geri giremezsiniz.",
+    rescue_row_title: "Kurtarma kodu",
+    rescue_row_body: "Kodunuzu kaybettiyseniz veya başka birinin gördüğünü düşünüyorsanız yeni bir kod oluşturun.",
+    rescue_rotate_button: "Yeni kod oluştur",
+    rescue_rotate_title: "Yeni kurtarma kodu oluştur",
+    rescue_rotate_description: "Yeni kodunuz geçerli olduğunda eski kodunuz çalışmaz. Aster yeni kodu tekrar gösteremeyeceği için kodu güvenli bir yerde saklayın.",
+    rescue_rotate_confirm: "Bu kodu kullan",
+    rescue_rotate_applied: "Yeni kurtarma kodunuz etkin.",
+    rescue_rotate_held: "Yeni kurtarma kodunuz {{time}} itibarıyla geçerli olur.",
+    rescue_rotate_error: "Yeni kurtarma kodu oluşturulamadı. Tekrar deneyin.",
+    switches_not_an_approver: "Bu tarayıcı oturum açmaları onaylayamaz veya Guard'ı değiştiremez. Burada değişiklik yapmak için onu onaylayan cihaz olarak ekleyin.",
+    switches_locked_reason: "Bunu yalnızca onaylayan bir cihaz değiştirebilir.",
+    section_info_title: "Aster Guard hakkında",
+    section_info_description: "Aster Guard her yeni oturum açmayı güvendiğiniz bir cihaza onaylatır ve riskli değişiklikleri durdurabilmeniz için bekletir. Bu ayarları yalnızca oturum açmaları onaylayan bir cihaz değiştirebilir. Anahtarlar soluksa bu tarayıcı henüz onaylayan bir cihaz değildir, bu yüzden onu güvendiğiniz bir cihazdan ekleyin.",
+    switches_add_this_browser: "Bu tarayıcıyı ekle",
+    switches_join_waiting: "Oturum açmaları zaten onaylayan bir cihazda bu numarayı girin:",
+    switches_join_failed: "Bu tarayıcı eklenmedi. Tekrar deneyin.",
+    switches_turning_off_at: "{{time}} saatinde kapanıyor",
+    devices_title: "Onaylayan cihazlar",
+    devices_this_device: "Bu cihaz",
+    devices_added_at: "Eklenme: {{time}}",
+    devices_remove: "Kaldır",
+    devices_remove_title: "Bu cihaz kaldırılsın mı?",
+    devices_remove_this_device: "Bu cihaz oturum açmaları onaylamayı bırakır ve artık Guard ayarlarını değiştiremez.",
+    devices_remove_held: "Bu cihaz {{time}} saatinde kaldırılacak.",
+    devices_remove_error: "Aster cihazı kaldıramadı. Tekrar deneyin.",
+    devices_removed: "Cihaz kaldırıldı",
+    held_title: "Onay bekleniyor",
+    held_applies_at: "{{time}} tarihinde uygulanır ({{left}})",
+    held_skip: "Şimdi onayla",
+    held_cancelled: "Değişiklik iptal edildi.",
+    held_skipped: "Değişiklik uygulandı.",
+    held_error: "Aster bu değişikliği güncelleyemedi. Tekrar deneyin.",
+    held_already_ended: "Bu değişiklik zaten sona erdi, bu yüzden iptal edilecek bir şey yoktu.",
+    held_stale: "Hesabınız istekten sonra değiştiği için Aster bu değişikliği uygulayamadı.",
+    held_toast: "{{time}} tarihine kadar bekletiliyor",
+    held_toast_confirm: "Hemen uygulamak için bu değişikliği bu cihazdan onaylayın. Aksi halde {{time}} tarihinde uygulanır.",
+    held_view: "Görüntüle",
+    held_kind_forwarding_change: "Yönlendirme değişikliği",
+    held_kind_mail_rule_change: "Posta kuralı değişikliği",
+    held_kind_mail_app_activation: "Yeni posta uygulaması",
+    held_kind_guard_device_remove: "Onaylayan cihazın kaldırılması",
+    held_kind_recovery_email_change: "Kurtarma e-postası değişikliği",
+    held_kind_recovery_phone_change: "Kurtarma telefonu değişikliği",
+    held_kind_password_change: "Parola değişikliği",
+    held_kind_second_factor_off: "İki faktörlü kimlik doğrulama kapatıldı",
+    held_kind_data_export: "Veri dışa aktarımı",
+    held_kind_pgp_export: "PGP anahtarı dışa aktarımı",
+    held_kind_guard_switches_off: "Guard koruması kapatıldı",
+    held_kind_account_recovery: "Hesap kurtarma",
+    held_kind_rescue: "Guard kurtarması",
+    held_kind_rescue_code_rotation: "Yeni kurtarma kodu",
+    held_kind_unknown: "Hesap değişikliği",
+    not_me: "Bu ben değildim",
+    panic_title: "Hesabınızı güvenceye alın",
+    panic_description: "Guard, bu cihazdan önce onaylanmamış tüm oturumları ve cihazları kapatır, daha yeni onaylayan cihazları kaldırır, bekletilen değişiklikleri iptal eder ve oturum açma istemlerini bir saat duraklatır.",
+    panic_confirm: "Hesabı güvenceye al",
+    panic_done_title: "Hesabınız güvende",
+    panic_done_info_title: "Ne oldu",
+    panic_done_info_description: "Aster Guard'a hesabınızı başka birinin kullanıyor olabileceğini bildirdiniz. Onu dışarıda bırakmak için Guard, bu cihazdan önce onaylanmamış her oturumu kapattı, sonradan eklenen onaylayıcıları kaldırdı ve bekleyen her değişikliği iptal etti. E-postanız, kişileriniz ve ayarlarınız olduğu gibi kalır. Şimdi parolanızı değiştirin, çünkü içeri giren kişi onu biliyor olabilir.",
+    panic_done_description: "Guard hesabınızı güvenceye aldı ve yaptığı değişiklikler aşağıda.",
+    panic_signed_out_sessions: "Kapatılan oturumlar: {{count}}",
+    panic_removed_devices: "Kaldırılan cihazlar: {{count}}",
+    panic_cancelled_changes: "İptal edilen değişiklikler: {{count}}",
+    panic_change_password: "Parolayı değiştir",
+    panic_password_later: "Parolanızı değiştirmek için en az 7 gündür onaylayan cihaz olan bir cihaz kullanın.",
+    panic_error: "Aster hesabınızı güvenceye alamadı. Tekrar deneyin.",
+    panic_needs_approver: "Bunu kullanmak için Aster Mail'i onaylayan cihazlarınızdan birinde açın.",
+    recovery_held_title: "Kurtarma bekletiliyor",
+    recovery_held_body: "Guard, hesap kurtarmayı 72 saat bekletir. Onaylayan bir cihaz durdurmadığı sürece yeni parolanız {{time}} tarihinde geçerli olur.",
+    rescue_waiting_title: "Kurtarma sürüyor",
+    rescue_applied_title: "Kurtarma tamamlandı",
+    rescue_applied_body: "Aster Guard kapalı. Parolanızla oturum açın, ardından hesabınızı korumak için Guard'ı yeniden kurun.",
+    rescue_sign_in: "Oturum aç",
+    rescue_stopped_title: "Kurtarma durduruldu",
+    rescue_stopped_body: "Hesabınızda oturumu açık olan bir cihaz bu kurtarmayı durdurdu, bu yüzden Aster Guard açık kalıyor.",
+    veto_title: "Bir kurtarmayı durdurun",
+    veto_working: "Kurtarma durduruluyor…",
+    veto_done_title: "Kurtarma durduruldu",
+    veto_done_body: "Kurtarma durduruldu ve Aster Guard açık kalıyor. Hesabınızı güvende tutmak için parolanızı değiştirin.",
+    veto_invalid: "Bu bağlantının süresi doldu veya zaten kullanıldı.",
+    veto_error: "Kurtarma durdurulamadı. Tekrar deneyin veya durdurmak için onaylı bir cihazda oturum açın.",
+    veto_sign_in: "Oturum açmaya git",
+    veto_prompt: "Aster Guard'ı kapatmayı veya hesabınızı kurtarmayı istemediyseniz isteği şimdi durdurun. Aster Guard açık kalır.",
+    veto_confirm: "İsteği durdur",
+    rescue_banner: "Biri Aster Guard'ı kapatan bir kurtarma başlattı.",
+    rescue_banner_stop: "Kurtarmayı durdur",
+    rescue_banner_stopped: "Kurtarmayı durdurdunuz ve Aster Guard açık kalıyor. Bunu siz başlatmadıysanız şifrenizi hemen değiştirin.",
+    rescue_banner_error: "Kurtarma durdurulamadı. Tekrar deneyin.",
+    criterion_guard: "Aster Guard ile yeni cihaz onayı",
+    criterion_guard_turning_off: "Kapanıyor",
+    approve_request_label: "Oturum açma isteği ayrıntıları",
+    approve_expires_in: "{{time}} içinde sona eriyor",
+    approve_expired_chip: "Süresi doldu",
+    approve_approved_body: "Yeni cihaz artık oturum açmayı tamamlayabilir.",
+    approve_denied_body: "Yeni cihaz oturum açamaz. Oturum açmaya çalışan siz değilseniz hesabınızı korumak için şifrenizi değiştirin.",
+    approve_unknown_location: "Bilinmeyen konum",
+    held_empty_title: "Bekletilen değişiklik yok",
+    held_empty_body: "Guard hassas bir değişikliği beklettiğinde burada görünür ve iptal edebilirsiniz.",
+    held_count: "Bekletilen: {{count}}",
+    held_status_chip: "Bekletiliyor",
+    held_urgent_chip: "Dikkat gerekiyor",
+    held_urgent_body: "Bunu siz başlatmadıysanız şimdi iptal edin ve hesabınızı güvenceye alın.",
+    held_progress_label: "Bekleme süresi",
+    setup_hold_scopes_title: "Bekletilecek değişiklikler",
+    sign_in_waiting_chip: "Onay bekleniyor",
+    panic_will_sign_out: "Daha yeni veya onaysız her oturumu kapatır",
+    panic_will_remove_devices: "Bu cihazdan sonra eklenen onaylayıcıları kaldırır",
+    panic_will_cancel_changes: "Bekleyen her değişikliği iptal eder",
+    section_protections_count: "{{total}} korumadan {{on}} tanesi açık",
+    section_on_description: "Onaylı cihazlarınız oturum açmaları ve hassas değişiklikleri korur.",
+    intro_title: "Aster Guard",
+    intro_lead: "Aster Guard ile her yeni oturum açmayı kendi cihazlarınız onaylar, riskli değişiklikler ise durdurabilmeniz için bekletilir.",
+    intro_approve_title: "Yeni oturum açmaları onaylayın",
+    intro_approve_body: "Yeni cihazdaki numarayı güvendiğiniz bir telefona yazın.",
+    intro_hold_title: "Riskli değişiklikleri bekletin",
+    intro_hold_body: "Parola, kurtarma ve yönlendirme değişiklikleri güvendiğiniz bir cihazdan onaylayana kadar bekler, böylece onları durdurabilirsiniz.",
+    intro_rescue_title: "Bir kurtarma kodu saklayın",
+    intro_rescue_body: "Tüm cihazlarınızı kaybederseniz kurtarma kodunuz hesabınıza geri dönmenizi sağlar ve Aster'da hiç kimse Guard'ı sizin yerinize kapatamaz.",
+    intro_note: "Aster Guard her planda ücretsizdir ve kurulumu yaklaşık bir dakika sürer.",
+    intro_start: "Aster Guard'ı kur",
+    intro_not_now: "Şimdi değil",
+    section_header_on: "Aster Guard açık",
+    section_header_off: "Aster Guard kapalı",
+    section_header_on_description: "Yeni oturum açmalar cihazlarınızdan birinin onayını gerektirir.",
+    section_more_devices: "+{{count}}",
+    section_protections_title: "Korumalar",
+    section_off_description: "Aster Guard kapalı. Yeni cihazları güvendiğiniz bir cihazdan onaylamak için ayarlayın.",
+    setup_scope_forwarding_description: "Yeni yönlendirme adresleri ve posta kuralı değişiklikleri uygulanmadan önce bekler.",
+    setup_scope_recovery_password_description: "Parola değişiklikleri ve yeni kurtarma e-postaları veya telefon numaraları uygulanmadan önce bekler.",
+    setup_scope_security_export_description: "İki faktörlü kimlik doğrulamayı kapatma ve verilerinizi veya anahtarlarınızı dışa aktarma uygulanmadan önce bekler.",
+    panic_sessions_label: "oturum kapatıldı",
+    panic_sessions_label_one: "oturum kapatıldı",
+    panic_sessions_label_other: "oturum kapatıldı",
+    panic_devices_label: "cihaz kaldırıldı",
+    panic_devices_label_one: "cihaz kaldırıldı",
+    panic_devices_label_other: "cihaz kaldırıldı",
+    panic_changes_label: "değişiklik iptal edildi",
+    panic_changes_label_one: "değişiklik iptal edildi",
+    panic_changes_label_other: "değişiklik iptal edildi",
+    error_paused: "Aster Guard, çok fazla denemeden sonra bu isteği duraklattı. {{time}} itibarıyla tekrar deneyebilirsiniz.",
+    error_paused_soon: "Aster Guard, çok fazla denemeden sonra bu isteği duraklattı. Birazdan tekrar deneyin.",
+    error_too_many: "Bu hesapta şu anda çok fazla oturum açma isteği var. {{time}} itibarıyla tekrar deneyebilirsiniz.",
+    error_too_many_soon: "Bu hesapta şu anda çok fazla istek var. Biraz bekleyip tekrar deneyin.",
+    error_request_gone: "Bu isteğin süresi doldu veya başka bir cihazda zaten yanıtlandı.",
+    error_device_required: "Bunu yalnızca onaylı bir cihaz yapabilir. Aster Guard için onayladığınız bir cihazı kullanın.",
+    error_not_allowed: "Bu cihaz bunu yapamaz. Başka bir onaylı cihaz kullanın.",
+    error_disabled: "Bu hesapta Aster Guard kapalı, bu nedenle onaylanacak bir şey yok.",
+    error_request_conflict: "Başka bir cihaz bu isteği aynı anda değiştirdi. Sayfayı yenileyip tekrar deneyin.",
+    error_last_device: "Bu, Aster Guard için onaylı tek cihaz olduğundan onu kaldıramaz veya oturumunu kapatamazsınız. Önce başka bir cihazı onaylayın ya da Aster Guard'ı kapatın.",
+    error_backup_device_required: "Aster Guard'ı açmak için önce telefonunuz veya başka bir bilgisayar gibi ikinci bir cihazda Aster'da oturum açın.",
+    setup_needs_backup_device: "Aster Guard'ı kurmak için önce telefonunuz veya başka bir bilgisayar gibi ikinci bir cihazda Aster'da oturum açın. Kurulumdan sonra o cihazı Aster Guard'a ekleyin; böylece bu cihazı kaybetseniz bile oturum açma isteklerini onaylayabilirsiniz.",
+    error_device_pending: "Bu cihaz {{time}} itibarıyla istekleri onaylayabilir.",
+    error_device_pending_soon: "Bu cihaz henüz onaylanmadı. Birkaç dakika içinde istekleri onaylayabilir.",
+    error_held: "Aster Guard, hesabınızı korumak için bu değişikliği bekletiyor. İptal etmezseniz {{time}} itibarıyla geçerli olur.",
+    error_held_soon: "Aster Guard, hesabınızı korumak için bu değişikliği bekletiyor. İptal etmezseniz yakında geçerli olur.",
+    error_upgrade: "Aster Mail'in bu sürümü güncel değil. Uygulamayı güncelleyip tekrar deneyin.",
+    error_action_invalid: "Aster Guard bu cihazın imzasını doğrulayamadı. Sayfayı yeniden yükleyip tekrar deneyin.",
+    error_step_up: "Devam etmek için kimliğinizi tekrar doğrulayın.",
+    step_up_password_wrong: "Parola yanlış.",
+    step_up_password_wrong_held: "Parola yanlış. Bir parola değişikliği beklemedeyken yeni parolanızı değil, mevcut parolanızı girin.",
+    step_up_code_wrong: "Doğrulama kodu yanlış. Doğrulama uygulamanızdaki güncel kodu girin.",
+    step_up_code_required: "Doğrulama uygulamanızdaki 6 haneli kodu girin.",
+    step_up_key_failed: "Güvenlik anahtarınız doğrulanamadı. Tekrar deneyin.",
+    step_up_attempts_left: "Hesabınız 15 dakika kilitlenmeden önce {{count}} deneme hakkınız kaldı.",
+    step_up_attempts_left_one: "Hesabınız 15 dakika kilitlenmeden önce 1 deneme hakkınız kaldı.",
+    step_up_attempts_left_other: "Hesabınız 15 dakika kilitlenmeden önce {{count}} deneme hakkınız kaldı.",
+    step_up_locked: "Çok fazla yanlış deneme yapıldığı için hesabınız kilitlendi. {{time}} saatinde tekrar deneyebilirsiniz.",
+    step_up_locked_soon: "Çok fazla yanlış deneme. Biraz bekleyin, sonra tekrar deneyin.",
+    step_up_description_password_held: "Bir parola değişikliği beklemede. Siz olduğunuzu doğrulamak için yeni parolanızı değil, mevcut parolanızı girin. Bir doğrulama uygulaması kullanıyorsanız onun kodunu da girin.",
+    error_device_keys: "Bu cihazın Aster Guard anahtarları geçerli değil. Bu cihazı Aster Guard'dan kaldırıp yeniden ekleyin.",
+    error_device_unknown: "Aster Guard bu cihazı tanımıyor. Aster Guard ayarlarından cihazı yeniden ekleyin.",
+    error_veto_invalid: "Bu kurtarma zaten tamamlandığı veya durdurulduğu için artık durdurulamaz.",
+    error_offline: "Çevrimdışısınız. Bağlantınızı kontrol edip tekrar deneyin.",
+    sign_in_where_to_approve: "İstek, telefonunuz gibi onaylı cihazlarınızdaki Aster Mail'de görünür. Onaylamak için orada Aster Mail'i açın.",
+    sign_in_paused_until: "Çok fazla deneme yapıldığı için bu istek {{time}} saatine kadar duraklatıldı.",
+    sign_in_again: "Tekrar oturum açın",
+    sign_in_on_hold_title: "Oturum açma duraklatıldı",
+    sign_in_on_hold_until: "Birkaç istek yanıtsız kaldığı için bu hesapta oturum açma duraklatıldı. {{time}} itibarıyla tekrar deneyebilirsiniz.",
+    switches_join_denied: "Diğer cihazınız bu tarayıcıyı ekleme isteğini reddetti.",
+    switches_join_expired: "Bu tarayıcıyı ekleme isteğinin süresi doldu. Tekrar deneyin ve isteği diğer cihazınızda onaylayın.",
+    setup_who_for: "Aster Guard yüksek riskli hesaplar içindir. Kurulumdan sonra her yeni oturum açma, onayladığınız bir cihazdan onay gerektirir ve Aster Guard'ı kapatmak 24 saat sürer.",
+    setup_only_device_warning: "Bu tarayıcı onaylı tek cihazınız olur. Ona erişiminizi kaybederseniz oturum açmak için kurtarma kodunuza ihtiyacınız olur.",
+    setup_carry_device_tip: "Kurulumdan sonra her zaman yanınızda taşıdığınız bir cihazı, örneğin telefonunuzu onaylayın.",
+    intro_hold_timing_body: "Parola ve güvenlik değişiklikleri 24 saat, yönlendirme ve posta kuralları 1 saat, kurtarma değişiklikleri ise 72 saat bekler; böylece bunları durdurabilirsiniz.",
+    setup_progress_keys: "Adım 1/3: Bu cihaz için anahtarlar oluşturuluyor",
+    setup_progress_server: "Adım 2/3: Hesabınız için Aster Guard açılıyor",
+    setup_progress_device: "Adım 3/3: Bu cihaz onaylı olarak kaydediliyor",
+    setup_retry: "Tekrar dene",
+  },
+  settings_keywords: {
+    theme_dark: "koyu mod, karanlık mod, gece modu, tema",
+    theme_light: "açık mod, aydınlık tema, tema",
+    theme_system: "sistem teması, otomatik tema, cihaza uy",
+    theme_sync_across_devices: "tema senkronizasyonu, cihaz başına tema, cihaz teması, ayrı tema",
+    hide_scrollbars: "kaydırma çubukları, kaydırma çubuklarını gizle, kaydırma",
+    custom_theme_colors_title: "tema renkleri, renk teması, mor, yeşil, pembe, turuncu, mavi, siyah, koyu, vurgu rengi",
+    custom_theme_title: "özel tema, özel renk, renk paleti, premium tema, starplan",
+    font_choice_title: "yazı tipi, font, yazı tipi ailesi, font değiştir",
+    email_font_choice_title: "e-posta yazı tipi, eş aralıklı, mono, mesaj yazı tipi, okuma fontu",
+    density: "yoğunluk, düzen yoğunluğu, sıkışık, rahat",
+    settings_search_language: "dil, yerel ayar, bölge",
+    date_format: "tarih biçimi, gg/aa/yyyy, aa/gg/yyyy, tarih stili",
+    time_format: "saat biçimi, 12 saat, 24 saat, saat",
+    time_zone: "saat dilimi, utc, bölge, yerel saat",
+    alias_display_name_label: "adı değiştir, kullanıcı adı, profil fotoğrafı, avatar, resim, fotoğraf değiştir",
+    common_recovery_email_label: "kurtarma e-postası, yedek e-posta, e-posta sıfırlama, şifremi unuttum",
+    session_timeout: "oturum zaman aşımı, otomatik çıkış, hareketsizlik zaman aşımı, otomatik oturum kapatma",
+    common_delete_account: "hesabı sil, hesabı kapat, hesabı kaldır",
+    font_size: "metin boyutu, yazı boyutu, büyük yazı, yakınlaştır",
+    reduce_motion: "hareketi azalt, animasyonlar, geçişler",
+    high_contrast: "yüksek kontrast, kontrast, görünürlük, erişilebilirlik",
+    common_change_password_label: "şifre değiştir, parola değiştir, şifre sıfırla, şifre güncelle",
+    criterion_two_factor: "2FA, iki faktörlü doğrulama, iki adımlı doğrulama, doğrulama uygulaması, otp, totp, google authenticator",
+    settings_search_passkeys: "geçiş anahtarları, passkey, FIDO, webauthn, biyometrik, parmak izi, yüz tanıma, güvenlik anahtarı, YubiKey, USB anahtar, anahtarı yeniden adlandır",
+    backup_codes: "yedek kodlar, kurtarma kodları, tek kullanımlık kodlar",
+    settings_search_account_recovery: "hesap kurtarma, hesabı geri yükle, şifremi unuttum, kurtarma yöntemleri",
+    feature_recovery_codes: "kurtarma kodları, kodları yeniden oluştur, yedek kodlar, kurtarma ifadesi",
+    settings_search_active_sessions: "aktif oturumlar, tüm cihazlardan çıkış, her yerden çıkış yap, giriş geçmişi",
+    link_device: "cihaz ekle, cihaz eşle, başka cihazda oturum aç, cihaz kodu",
+    account_security_review_cta: "güvenliği gözden geçir, güvenlik kontrolü, hesap koruması, koruma puanı",
+    export_public_key_label: "genel anahtarı dışa aktar, açık anahtarı indir, genel anahtarı paylaş, anahtar algoritması, rsa, curve25519",
+    export_private_key_label: "özel anahtarı dışa aktar, özel anahtarı indir, özel anahtar yedeği, anahtar içe aktar, anahtarı geri yükle",
+    rotate_keys_now: "anahtarları yenile, şifreleme anahtarı rotasyonu, yeni anahtar, anahtarı yeniden oluştur",
+    feature_recovery_codes_encryption: "kurtarma kodları, kodları yeniden oluştur, yedek kodlar",
+    storage_format_title: "depolama biçimi, ipfs, merkezi olmayan",
+    obscure_subject_title: "konuyu gizle, şifreli konu, korumalı başlıklar, şifreli posta",
+    trusted_devices: "güvenilir cihazlar, hatırlanan cihazlar, cihaz listesi",
+    trusted_devices_revoke: "iptal et, cihazı kaldır, cihazı iptal et, güveni kaldır",
+    sign_out_all_other: "diğer tüm oturumlardan çıkış, diğer cihazlardan çıkış yap, her yerden çıkış",
+    create_alias: "takma ad oluştur, yeni takma ad, takma ad ekle, alias, gizli e-posta",
+    settings_search_custom_domain: "özel alan adı, alan adı ekle, alan adı kurulumu, domain",
+    domain_purchase_banner_cta: "alan adı satın al, alan adı kaydet, alan adı ara, yeni alan adı",
+    verify_all_records: "tüm kayıtları doğrula, alan adı doğrulama, domain doğrula, DNS kurulumu",
+    settings_search_dns_records: "DNS kayıtları, mx kaydı, DKIM, SPF, dmarc",
+    common_delete_alias: "takma adı sil, takma adı kaldır, takma adı devre dışı bırak",
+    current_plan: "mevcut plan, abonelik, paket, seviye",
+    manage_plan: "planı yönet, planı yükselt, yükselt, plan değiştir, pro, star, supernova",
+    cancel_subscription: "aboneliği iptal et, iptal, planı düşür",
+    settings_search_payment_method: "ödeme yöntemi, kredi kartı, kart ekle, kartı güncelle",
+    billing_history: "fatura geçmişi, faturalar, makbuzlar, geçmiş ödemeler",
+    settings_search_storage_add_on: "depolama eklentisi, depolama satın al, ek depolama, daha fazla alan",
+    your_referral_link: "davet bağlantısı, referans kodu, davet kodu, kodu paylaş",
+    copy_link: "bağlantıyı kopyala, arkadaş davet et, tavsiye et, paylaş",
+    gmail_import: "Gmail'den içe aktar, Google içe aktarma, Gmail taşı, Gmail",
+    outlook_import: "Outlook'tan içe aktar, Microsoft içe aktarma, Outlook taşı, Outlook",
+    manual_import: "manuel içe aktarma, IMAP içe aktarma, pop3 içe aktarma, postaları taşı, mbox, eml, proton",
+    bridge_app_name: "Aster Bridge, Bridge indir, yükleyici, masaüstü Bridge, thunderbird, apple mail",
+    bridge_cli_name: "komut satırı, cli, terminal, sunucu, ssh, arayüzsüz, aster-bridge",
+    smtp_tokens: "SMTP ayarları, SMTP sunucusu, SMTP portu, giden posta, IMAP ayarları, IMAP sunucusu, gelen posta, pop3, jmap",
+    settings_search_connect_apple_mail: "Apple Mail bağla, Apple Mail kurulumu, Mac posta",
+    common_push_notifications: "anlık bildirimler, bildirimleri aç, bildirimleri kapat",
+    desktop_notifications: "masaüstü bildirimleri, tarayıcı bildirimleri, sistem uyarıları",
+    ext_v2_notify_sources_title: "bildirim kaynakları, harici hesaplar, bağlı hesaplar, hesap bildirimleri",
+    notification_sound: "bildirim sesi, yeni posta sesi, ses, zil sesi, sessize al",
+    iconic_sounds: "ses efektleri, ses, gönderme sesi, göndermeyi geri al, Aster sesleri",
+    badge_count_setting: "okunmamış rozeti, rozet sayısı, uygulama simgesi rozeti, okunmamış sayısı",
+    toast_position: "bildirim konumu, açılır pencere konumu, sağ üst, sağ alt, sol üst, sol alt",
+    add_signature: "imza ekle, yeni imza, imza oluştur",
+    signature_mode: "imza modu, imzayı düzenle, html imza, zengin metin, düz metin imza, otomatik, manuel",
+    create_template: "şablon oluştur, yeni şablon, şablon ekle",
+    email_templates_title: "e-posta şablonları, şablonları yönet, şablonu düzenle, şablonu sil",
+    settings_search_reading_pane: "okuma bölmesi, önizleme bölmesi, bölünmüş görünüm",
+    settings_view_mode: "ayarlar görünümü, ayarlar açılır penceresi, tam ekran ayarlar, ayarlar penceresi, ayarları aç",
+    feature_undo_send: "göndermeyi geri al, gönderimi iptal et, e-postayı geri çek",
+    family_filters_action_mark_read: "okundu olarak işaretle, okundu, okunmadı",
+    auto_advance: "arşivledikten veya sildikten sonra, sonraki e-posta, sonrakini aç, otomatik ilerle",
+    swipe_actions: "kaydırma eylemleri, kaydırma hareketi, kaydır",
+    alias_pref_unsubscribe_block_contact: "göndereni engelle, engel listesi, göndereni yasakla",
+    settings_search_allowlist: "izin listesi, beyaz liste, güvenli gönderenler, güvenilir gönderenler",
+    mail_rules_create_rule: "kural oluştur, kural ekle, yeni filtre, filtre oluştur, filtreler, e-posta filtresi, postaları düzenle",
+    settings_search_auto_label: "otomatik etiket, otomatik etiketleme, e-postayı etiketle",
+    settings_search_auto_archive: "otomatik arşiv, otomatik arşivleme",
+    mail_move_to_folder: "klasöre taşı, klasör, düzenle",
+    smtp_token_generate: "token oluştur, SMTP token, SMTP şifresi, uygulama şifresi, token iptal et, token sil",
+    your_feedback: "geri bildirim gönder, geri bildiriminiz, hata bildir, hata raporu, özellik isteği, özellik öner",
+    other_ways_to_reach: "destekle iletişime geç, yardım al, destek talebi, bize ulaşın",
+    developer_mode: "geliştirici modu, dev modu, hata ayıklama modu",
+    network: "ağ, istek günlükleri, api günlükleri, bağlantı",
+    updates_check_now: "güncellemeleri kontrol et, şimdi güncelle, yeni sürüm",
+    settings_search_auto_update: "otomatik güncelleme, otomatik güncellemeler, kendiliğinden güncelle",
+    updates_release_notes: "sürüm notları, değişiklik günlüğü, yenilikler",
+    family_invite_member: "üye davet et, aile üyesi davet et, üye ekle",
+    fam_org_tab_members: "üyeler, aile üyeleri, aile üyelerini yönet",
+    fam_kids_tab: "çocuklar, çocuk hesapları, çocuk hesabı",
+    email_view_mode: "e-posta görünüm modu, açılır pencere, bölünmüş görünüm, tam sayfa, e-postayı aç, okuma düzeni",
+    close_popup_on_outside_click: "dışarı tıklayınca kapat, açılır pencere, dışarı tıkla, açılır pencereyi kapat",
+    open_popup_maximized: "açılır pencere, tam ekran, büyüt",
+    compose_window_mode: "yazma penceresi modu, yüzen pencere, tam ekran yazma, küçültülmüş yazma, yazma düzeni",
+    reduce_transparency: "şeffaflığı azalt, şeffaflık, bulanıklık, opak",
+    underline_links: "bağlantıların altını çiz, bağlantılar, altı çizili",
+    dyslexia_friendly_font: "disleksi dostu yazı tipi, disleksi, opendyslexic, okunaklı yazı tipi",
+    text_spacing: "metin aralığı, harf aralığı, satır yüksekliği, aralık",
+    compact_mode: "kompakt mod, yoğunluk, aralık, daha fazla içerik",
+    common_enable_shortcuts: "kısayolları etkinleştir, klavye kısayolları, kısayol tuşları, klavye ile gezinme, ekran okuyucu, erişilebilirlik",
+    common_keyboard_shortcuts: "klavye kısayolları, kısayol listesi, tüm kısayolları gör",
+    low_network_mode_label: "düşük ağ modu, yavaş bağlantı, veri tasarrufu, performans, düz metin, bant genişliği, çevrimdışı",
+    primary_address_label: "birincil adres, e-posta adresi, ana adres",
+    change_address: "adresi değiştir, yeniden adlandır, yeni adres, e-postayı değiştir",
+    common_inactivity_window: "hareketsizlik süresi, otomatik çıkış, oturum zaman aşımı, hareketsizlik",
+    common_reset_all_settings: "tüm ayarları sıfırla, varsayılanlar, varsayılanlara dön, fabrika ayarları",
+    settings_search_quiet_hours: "sessiz saatler, rahatsız etmeyin, dnd, sessiz, zamanlama, bildirimleri sustur",
+    toast_duration: "bildirim süresi, açılır pencere süresi, ne kadar süre",
+    new_emails: "yeni e-postalar, yeni posta bildirimi, gelen posta uyarısı",
+    replies: "yanıtlar, yanıt bildirimleri",
+    send_test_notification: "test bildirimi gönder, deneme bildirimi, bildirimi dene",
+    muted_categories: "sessize alınan kategoriler, kategoriyi sustur, fırsatlar, bültenler, sosyal, satın almalar, finans, seyahat, alışveriş, promosyonlar, güncellemeler",
+    translate_incoming: "gelen postayı çevir, çeviri, çevir, dil, bergamot",
+    translate_my_languages: "okuduğunuz diller, bilinen diller, çevirme",
+    translate_never_languages: "asla çevirme, çeviriyi atla, dili hariç tut",
+    translation_packs: "indirilen dil paketleri, dil paketi, indir, depolama, çevrimdışı, modelleri kaldır",
+    conversation_grouping: "konuşma gruplama, ileti dizisi, dizi görünümü, e-postaları grupla, konuşma görünümü",
+    conversation_order: "konuşma sırası, önce en eski, önce en yeni, dizi sırası",
+    thread_count_position: "dizi sayısı rozeti konumu, dizi sayısı, rozet konumu",
+    reading_pane_position: "okuma bölmesi konumu, önizleme bölmesi, sağ taraf, alt, gizli",
+    force_dark_mode_emails: "e-postalarda koyu modu zorla, koyu e-postalar, e-posta renklerini ters çevir, koyu mod",
+    sidebar_width: "kenar çubuğu genişliği, kenar çubuğu boyutu, panel genişliği",
+    minimize_sidebar: "kenar çubuğunu küçült, kenar çubuğunu daralt, kenar çubuğunu gizle",
+    show_reply_buttons: "yanıtla düğmesi, ilet düğmesi, yanıtla gizle, daha az kalabalık",
+    show_inbox_footer: "alt bilgi, depolama çubuğu, alt bilgiyi gizle, alt çubuk",
+    show_side_panel: "yan paneli göster, yan panel, kişiler çubuğu, yan paneli kapat",
+    sidebar_layout: "kenar çubuğu düzeni, kenar çubuğunu yeniden sırala, klasörleri gizle, etiketleri gizle, takma adları gizle, sol panel",
+    default_reply: "varsayılan yanıt, tümünü yanıtla, gönderene yanıt ver",
+    auto_save_recipients_to_contacts: "alıcıları kişilere otomatik kaydet, kişileri otomatik kaydet, son alıcılar, adres defteri",
+    reactions_enabled: "tepkiler, emoji tepkileri, beğeni",
+    emoji_skin_tone: "emoji ten rengi, emoji, ten rengi, tepkiler, el, renk",
+    purge_locked_folder_on_delete: "korumalı klasör içeriğini temizle, klasörü temizle, postaları yok et, kalıcı olarak sil",
+    protected_folders: "korumalı klasörler, klasör şifresi, klasörü kilitle, kilidi aç",
+    folder_lock_mode: "klasör kilit modu, çıkınca kilitle, oturum boyunca açık",
+    cancellation_period: "iptal süresi, geri alma gecikmesi, saniye, gönderme gecikmesi, zamanlanmış gönderim",
+    confirm_delete: "silmeyi onayla, silmeden önce sor",
+    confirm_permanent_delete: "kalıcı silmeyi onayla, kalıcı olarak silmeden önce sor",
+    confirm_archive: "arşivlemeyi onayla, arşivlemeden önce sor",
+    confirm_spam: "spam onayı, spam olarak işaretlemeden önce sor",
+    spam_filter_enabled: "spam filtresini etkinleştir, spam filtresi, gereksiz posta filtresi, gereksiz posta, spam hassasiyeti, düşük orta yüksek",
+    tracking_protection_enabled: "izleme korumasını etkinleştir, izleyici engelleme, gizlilik koruması",
+    block_spy_pixels: "casus pikselleri engelle, izleme pikseli, casus piksel, açılma takibi",
+    block_tracking_links: "izleme bağlantılarını temizle, utm, bağlantı takibi, parametreleri kaldır",
+    remote_image_loading: "uzak görsel yükleme, uzak görselleri engelle, görselleri yükle, harici görseller, yüklemeden önce sor",
+    block_remote_fonts_label: "uzak yazı tiplerini engelle, harici yazı tipleri, web yazı tipleri",
+    block_remote_css_label: "uzak CSS'i engelle, harici stil sayfaları, uzak stiller",
+    image_cache_label: "görsel önbelleği, kayıtlı görseller, görselleri sakla",
+    image_prefetch_label: "görselleri önceden yükle, gelince görselleri yükle, açılma takibi",
+    image_cache_clear_label: "kayıtlı görselleri temizle, görsel önbelleğini sil",
+    strip_exif_on_compose_label: "görsel meta verilerini kaldır, exif, meta veri temizleme, görsel gizliliği",
+    send_error_reports_label: "hata raporları gönder, telemetri, tanılama, çökme raporları",
+    prefer_plain_text_label: "düz metni tercih et, düz metin sürümü, metin alternatifi, multipart",
+    html_rendering_mode_label: "HTML görüntülemeyi engelle, yalnızca düz metin, html kapat",
+    settings_search_app_lock: "uygulama kilidi, PIN kilidi, uygulamayı kilitle, PIN kodu",
+    settings_search_duress_pin: "baskı PIN'i, panik PIN, sahte PIN, zorlama",
+    plan_feat_vanguard: "Aster Vanguard, Vanguard, gelişmiş koruma, kilitleme, kilitleme modu",
+    info_login_alerts_title: "giriş uyarıları, yeni giriş bildirimi, oturum açma uyarıları",
+    external_link_warnings: "harici bağlantı uyarıları, bağlantı uyarısı, şüpheli bağlantılar, bağlantıları onayla",
+    unsubscribe_confirm: "abonelikten çık, abonelikten çıkmayı onayla, e-posta listeleri",
+    settings_search_vacation_reply: "tatil yanıtı, otomatik yanıt, ofis dışında, ofis dışı mesajı, otomatik yanıtlayıcı",
+    auto_forward_tab_label: "otomatik yönlendirme, yönlendirme, e-posta yönlendirme, tüm postaları yönlendir, postayı yönlendir",
+    settings_search_external_accounts: "harici hesaplar, bağlı hesaplar, Gmail senkronizasyonu, posta getir, diğer posta kutusu",
+    export_title: "e-postaları dışa aktar, postaları indir, e-posta yedeği, mbox, eml, kişileri dışa aktar, abonelikten çık, bültenler",
+    folder_retention_add: "otomatik temizlik ekle, klasör otomatik temizliği, saklama, otomatik sil, eski e-postaları sil, şundan eski",
+    inbox_categories: "gelen kutusu kategorileri, sekmeler, kategori sekmeleri, gelen kutusunu sırala, birincil, fırsatlar, bültenler, sosyal, alışveriş, seyahat",
+    learn_from_category_moves: "öğren, öğrenilen göndericiler, kategoriyi hatırla, otomatik sırala, gönderici kategorisi, unut, öğrenilen göndericileri temizle, öğrenilen kategorileri sıfırla",
+    custom_categories_title: "özel kategoriler, kategori ekle, yeni kategori, özel sekme",
+    settings_search_ghost_aliases: "hayalet takma adlar, hayalet mod, geçici e-posta, süreli takma ad, anonim adres, gizli e-posta, tek kullanımlık e-posta",
+    ghost_aliases_compose_cta: "hayalet modla yaz, hayalet yazma, anonim gönder",
+    settings_search_directories: "dizinler, dizin anahtarı, takma adları otomatik oluştur, joker takma ad, tümünü yakala dizini",
+    catch_all_label: "tümünü yakala, catch-all, joker adres, herhangi bir adres",
+    settings_search_credits: "krediler, kredi bakiyesi, bakiye yükle, davet kredileri, işlemler, yenileme için kredi kullan",
+    settings_search_build_info: "derleme bilgisi, sürüm, yayın, derleme numarası, ortam, platform",
+    crypto_status: "kriptografik durum, kasa, parmak izi, anahtar yaşı, WKD, anahtar sunucusu, kdf",
+    email_statistics: "e-posta istatistikleri, toplam e-posta, kullanılan depolama, okunmamış sayısı",
+    service_worker: "Service Worker, önbellek, pwa, çevrimdışı",
+    vision: "görme, görünürlük, kontrast, az görme",
+    reading: "okuma, okunabilirlik, metin, okuma rahatlığı",
+    motion_layout: "hareket ve düzen, animasyon, hareket, düzen, yoğunluk",
+    low_network_mode_section_title: "performans, hız, yavaş, hızlı, veri",
+    display_name: "görünen ad, ad, tam ad, adınız, gönderen adı, profil",
+    badges_show_on_profile: "profilde göster, rozet, profil",
+    badges_show_in_signature: "imzada göster, rozet, imza",
+    badges_active_badge: "etkin rozet, rozet, ödül, rozet seç",
+    common_recovery_email: "kurtarma e-posta adresi, kurtarma e-postası, yedek e-posta, şifremi unuttum",
+    auth_display_name_optional: "görünen ad, ad, tam ad, adınız, gönderen adı, profil",
+    auth_profile_color: "profil rengi, avatar rengi, baş harf rengi",
+    alias_delivery_folder: "teslim yeri, klasör, hedef, takma ad postasını yönlendir",
+    alias_delivery_label: "etiket, takma ad etiketi",
+    alias_apply_existing: "mevcut postalara uygula, mevcut posta, eski postaları sırala, eski iletiler",
+    alias_note_label: "not, açıklama, yorum, hatırlatma",
+    common_websites: "web siteleri, siteler, kayıtlar, kullanılan alan adları",
+    alias_sent_mail_label: "gönderilen posta, takma addan gönderilen, giden",
+    alias_rules_title: "kurallar, takma ad kuralları, filtreler, takma ad filtresi",
+    alias_sender_pin_mode_label: "mod, göndereni sabitle, izin verilen gönderenler, göndereni kilitle",
+    alias_pref_section: "tercihler, takma ad tercihleri, takma ad varsayılanları, takma ad seçenekleri",
+    alias_pref_default_domain: "varsayılan alan adı, takma ad alan adı, yeni takma ad alan adı",
+    alias_pref_sender_format: "gönderen görünüm biçimi, gönderen biçimi, gönderen adı, yönlendirilen gönderen",
+    alias_pref_readable_reverse: "ters takma ad, yanıt takma adı, gönderen adresi",
+    alias_pref_unsubscribe_action: "abonelikten çık düğmesi eylemi, abonelikten çık, abonelik iptal düğmesi, bülten",
+    alias_pref_disabled_response: "engellenen postaya yanıt, geri dönen posta, reddet, engellenen posta, devre dışı takma ad",
+    alias_pref_delete_action: "takma ad silinirken, takma adı sil, takma adı kaldır, takma ad çöp kutusu",
+    sending_blocks_title: "takma ad gönderimi, takma addan gönder, gönderimi kapat, gönderimi engelle, yalnızca alma",
+    email_aliases: "e-posta takma adları, takma ad, alias, alternatif adres, gizli e-posta, yönlendirme adresi",
+    alias_directories_title: "dizinler, dizin, otomatik oluştur, joker, tümünü yakala takma adı",
+    allowlist_title: "izin listesi, beyaz liste, güvenli gönderenler, güvenilir gönderenler, asla spam değil",
+    interface_zoom: "arayüz boyutu, yakınlaştırma, ölçek, arayüz ölçeği, daha büyük, daha küçük",
+    theme: "tema, koyu mod, açık mod, gece modu, renk şeması, görünüm",
+    language_format_title: "dil ve biçim, dil, bölge, tarih biçimi, saat biçimi",
+    language: "dil, arayüz dili, çeviri, bölge, yerel ayar",
+    week_starts_on: "haftanın ilk günü, hafta başlangıcı, pazartesi, pazar, cumartesi, takvim",
+    auto_forward_title: "otomatik yönlendirme, yönlendirme, e-posta yönlendir, postayı yönlendir",
+    reading_and_conversations: "okuma ve konuşmalar, okuma, konuşmalar, ileti dizileri, gelen kutusu görünümü",
+    mark_as_read: "okundu olarak işaretle, okunma durumu, okunmadı, okundu bilgisi, gecikme",
+    emails_per_page: "sayfa başına e-posta, sayfa boyutu, sayfa başına, sayfalama, liste uzunluğu",
+    relative_dates: "göreli tarihler, bugün, dün, zaman damgası, tarih, saat",
+    show_alias_indicators: "takma ad göstergelerini göster, takma ad, gösterge, rozet, teslim edilen adres",
+    sender_pictures: "gönderen resimleri, avatar, resim, fotoğraf, baş harfler, gönderen görseli, profil",
+    sender_logos: "şirket logoları, şirket, logo, favicon, marka, marka simgesi, işletme simgesi",
+    translation: "çeviri, çevir, dil, yabancı dil",
+    navigation_panel: "gezinme paneli, kenar çubuğu, gezinme, sol panel, klasörler",
+    composing_and_replies: "yazma ve yanıtlar, ileti yaz, yaz, yanıtla, yanıtlar",
+    compose_from_selected_alias: "seçili takma addan yaz, takma ad, gönderen, yeni ileti",
+    undo_send: "göndermeyi geri al, gönderimi iptal et, e-postayı geri çek, gönderme gecikmesi",
+    enable_undo_send: "göndermeyi geri almayı etkinleştir, gönderimi iptal et, e-postayı geri çek, gönderme gecikmesi",
+    confirmations: "onaylar, onayla, önce sor, emin misiniz",
+    spam_filtering_title: "spam filtreleme, spam, gereksiz posta, filtre, spam filtresi",
+    spam_sensitivity: "spam hassasiyeti, spam seviyesi, agresif, düşük, orta, yüksek",
+    auto_delete_spam_after: "spamı otomatik sil, spam sil, spam klasörünü boşalt, spam saklama süresi",
+    mail_trash: "çöp kutusu, çöp, silinmiş öğeler, silinenler",
+    auto_delete_trash_after: "çöp kutusunu otomatik boşalt, çöp kutusunu boşalt, çöpü sil, çöp saklama süresi",
+    advanced: "gelişmiş, gelişmiş ayarlar, masaüstü uygulaması, başlangıç",
+    default_email_app: "varsayılan e-posta uygulaması, mailto, varsayılan posta uygulaması, varsayılan istemci",
+    launch_at_login: "oturum açınca başlat, başlangıç, otomatik başlat, açılışta çalıştır",
+    start_minimized: "küçültülmüş başlat, küçültülmüş, arka plan, başlangıçta gizli, sistem tepsisi",
+    close_to_tray: "pencere kapanınca çalışmaya devam et, sistem tepsisi, tepsi, arka plan, kapat",
+    hide_dock_on_close: "Dock'tan gizle, Dock, menü çubuğu, uygulama değiştirici, uygulamayı gizle",
+    download_location: "indirme, indirmeler, klasör, kayıt konumu, kaydet, indirme yolu, ekler",
+    sidebar_mail_items: "posta öğeleri, kenar çubuğu, posta kutuları, klasörler, klasörleri göster, klasörleri gizle",
+    sidebar_show_all_folders: "klasörler, tüm klasörleri göster, daha fazla klasör, klasörleri genişlet, kenar çubuğu",
+    quick_preview_text: "önizleme metni, önizleme, özet, ileti önizlemesi, önizleme satırları",
+    signature: "imza, kapanış, alt bilgi",
+    haptic_feedback_title: "dokunsal geri bildirim, titreşim, titret, geri bildirim",
+    haptic_feedback_label: "önemli işlemlerde titret, dokunsal, titreşim, titret",
+    customize_toolbar: "araç çubuğunu özelleştir, araç çubuğu, eylemler, düğmeler, hızlı eylemler",
+    academic_discount_title: "öğrenci ve gazeteci indirimi, öğrenci, gazeteci, eğitim, akademik, indirim, okul, üniversite",
+    change_plan: "planı değiştir, yükselt, düşür, plan değiştir, abonelik",
+    billing_payment_method: "ödeme yöntemi, kredi kartı, kart, ödeme, kartı güncelle, paypal",
+    switch_to_yearly: "yıllığa geç, yıllık, fatura dönemi, tasarruf et",
+    switch_to_monthly: "aylığa geç, aylık, fatura dönemi, aylık faturalandırma",
+    cancel_plan: "planı iptal et, iptal, aboneliği iptal et, düşür, ödemeyi durdur",
+    use_credits_for_renewals: "yenilemeler için kredi kullan, krediler, yenile, yenileme, kredi bakiyesi",
+    recent_transactions: "son işlemler, işlemler, geçmiş, kredi geçmişi, ödemeler",
+    credits: "krediler, kredi bakiyesi, bakiye yükle, bakiye",
+    billing_renewals_heading: "yenilemeler, yenileme, otomatik yenileme, sonraki ödeme",
+    billing_plan_heading: "plan, abonelik, mevcut plan, paket",
+    fam_org_manage_billing: "faturalandırmayı yönet, aile faturası, aile ödemesi, aile planı",
+    family_leave: "aile planından ayrıl, aileden ayrıl, aileden çık, beni kaldır",
+    fam_org_add_member: "üye ekle, davet et, aile üyesi, koltuk",
+    family_members: "üyeler, aile üyeleri, kişiler, koltuklar",
+    fam_org_filters_new: "yeni filtre, aile filtresi, kuruluş filtresi",
+    fam_org_sec_require_2fa: "iki faktörlü doğrulamayı zorunlu kıl, 2FA zorunlu, iki faktörü zorla, aile güvenliği",
+    fam_org_sec_grace: "yeni üyeler için ek süre, ek süre, yeni üyeler, kurulum süresi",
+    fam_org_sec_max_sessions: "üye başına en fazla aktif oturum, oturum sınırı, en fazla oturum, üye başına cihaz",
+    fam_org_sec_auto_signout: "şu süreden sonra otomatik çıkış, otomatik çıkış, oturum zaman aşımı, hareketsizlik",
+    referral_program: "davet programı, referans, tavsiye et, arkadaşları davet et, kodu paylaş",
+    add_storage: "depolama ekle, depolama satın al, ek depolama, daha fazla alan, depolama eklentisi",
+    storage: "depolama, alan, kota, disk, kullanım",
+    available_plans: "mevcut planlar, planlar, fiyatlandırma, yükselt, paketler",
+    compare_plans: "tüm planları karşılaştır, planları karşılaştır, fiyatlandırma, plan özellikleri, yükselt",
+    common_contact_support: "destekle iletişime geç, destek, yardım, iletişim, fatura sorusu",
+    blocked_senders_title: "engellenen gönderenler, engelle, engel listesi, kara liste, engellenen adresler",
+    bridge_installations: "bağlı kurulumlar, Bridge cihazları, kurulumlar, eşleştirilmiş, Bridge iptal et",
+    bridge_support_title: "yardım mı lazım, Bridge yardımı, kurulum yardımı, sorun giderme",
+    categories_title: "kategoriler, sekmeler, gelen kutusu sekmeleri, sıralama",
+    default_sender_group: "gönderme, gönderen adresi, gönderen",
+    compose_defaults_title: "varsayılan biçimlendirme, biçimlendirme, varsayılan biçim, yazma stili",
+    plain_text_compose_label: "düz metinle yaz, düz metin, zengin metin, html, biçim",
+    compose_default_font_size: "varsayılan yazı boyutu, yazı tipi boyutu, metin boyutu, yazma",
+    compose_default_font_color: "varsayılan metin rengi, yazı rengi, metin rengi, yazma",
+    reply_defaults_title: "yanıtlar, yanıtla, alıntılama",
+    reply_include_quoted: "alıntılanan metni ekle, alıntı, alıntılanan metin, orijinal ileti, yanıt",
+    reply_prefix_subject: "konuya Re ekle, re, konu öneki, yanıt konusu",
+    default_sender_title: "varsayılan gönderen, gönderen adresi, farklı gönder, takma ad, kimlik",
+    build_info: "derleme bilgisi, sürüm, derleme, yayın, derleme numarası",
+    session_account: "oturum ve hesap, oturum, hesap kimliği, hata ayıklama oturumu",
+    performance: "performans, bellek, hız, ölçümler",
+    actions: "eylemler, geliştirici eylemleri, önbelleği temizle, sıfırla, hata ayıklama",
+    alias_tab_domains: "alan adları, özel alan adı, kendi alan adın, domain",
+    domain_purchase_purchased_label: "satın alınan alan adları, alınan alan adları, kayıtlı alan adları",
+    encryption_behavior: "şifreleme davranışı, şifreleme, PGP, OpenPGP, uçtan uca şifreleme",
+    auto_discover_keys_title: "alıcı anahtarlarını otomatik bul, WKD, dane, anahtar sunucusu, anahtar arama, alıcı anahtarları",
+    encrypt_by_default_title: "varsayılan olarak şifrele, her zaman şifrele, PGP, otomatik şifrele",
+    require_encryption_title: "şifrelemeyi zorunlu kıl, şifrelemeyi zorla, şifresizi engelle, PGP zorla",
+    show_encryption_indicators_title: "şifreleme göstergelerini göster, kilit simgesi, şifreli rozeti, gösterge",
+    publish_keys_wkd_title: "anahtarları WKD'de yayınla, WKD, web anahtar dizini, anahtarı yayınla, genel anahtar",
+    alias_pgp_title: "takma ad, PGP, imza, imzalama, ortak anahtar, anahtar paylaşımı",
+    publish_to_keyservers_title: "anahtar sunucularında yayınla, anahtar sunucusu, keys.openpgp.org, anahtarı yayınla",
+    keyserver_addresses_title: "yayınlanacak adresler, anahtar sunucusu, adresleri yayınla, genel anahtar adresleri",
+    key_fingerprint: "doğrulama kodu, parmak izi, anahtar kimliği",
+    external_key_algorithm: "algoritma, rsa, ecc, curve25519",
+    external_key_expiry: "son kullanma, sona erme, bitiş tarihi, anahtar geçerliliği",
+    external_key_title: "kendi OpenPGP anahtarınız, PGP, OpenPGP, gpg, anahtar içe aktar, harici anahtar, özel anahtar",
+    external_key_your_key: "içe aktarılan anahtar, PGP anahtarı, kendi anahtarım",
+    external_key_publish_label: "harici gönderenler için yayınla, anahtarı yayınla, harici gönderenler, WKD, genel anahtar",
+    external_key_stop_publishing: "yayınlamayı durdur, anahtarı yayından kaldır, anahtarı gizle",
+    encryption_keys: "şifreleme anahtarları, anahtarlar, PGP anahtarları, anahtar çifti",
+    your_encryption_key: "OpenPGP anahtarı, PGP anahtarı, genel anahtar, parmak izi",
+    current_key_status: "mevcut anahtar durumu, anahtar durumu, anahtar yaşı, mevcut anahtar",
+    export_step_scope_title: "neyi dışa aktarmalı, dışa aktarma kapsamı, veri seç",
+    export_scope_settings_title: "ayarlar ve kurallar, ayarları dışa aktar, kuralları dışa aktar, ayar yedeği",
+    export_security_section_title: "doğrulama gerekli, doğrulama, kimliği onayla, dışa aktarma güvenliği",
+    export_security_password_row_title: "hesap şifresi ve 2FA, şifre, 2FA, dışa aktarmayı doğrula",
+    support_email_label: "e-posta desteği, destek e-postası, iletişim, yardım, destek adresi",
+    support_help_label: "yardım merkezi, sss, rehberler, belgeler, bilgi bankası",
+    support_status_label: "hizmet durumu, durum, kesinti, erişim sorunu, çalışma süresi",
+    support_security_label: "güvenlik sorunu bildir, güvenlik raporu, güvenlik açığı, hata ödülü, sorumlu açıklama",
+    folder_retention_title: "klasör otomatik temizliği, saklama, otomatik sil, klasörü temizle, eski e-postaları sil",
+    mail_rules_templates_button: "şablonlar, kural şablonları, hazır kurallar, örnekler",
+    ghost_aliases_title: "hayalet takma adlar, hayalet mod, geçici e-posta, tek kullanımlık e-posta",
+    import_emails_title: "e-postaları içe aktar, içe aktar, taşı, postaları aktar",
+    connected_accounts_title: "bağlı hesaplar, bağlantılı hesaplar, harici posta kutusu",
+    recent_imports: "son içe aktarmalar, içe aktarma geçmişi, geçmiş aktarımlar, içe aktarma durumu",
+    import_how_it_works: "nasıl çalışır, içe aktarma yardımı, içe aktarma nasıl çalışır",
+    regroup_conversations_title: "yeniden grupla, konuşmalar, ileti dizileri, yanıtları grupla",
+    regroup_conversations_label: "yeniden grupla, konuşmaları birleştir, içe aktarılan e-posta",
+    mail_rules_title: "posta kuralları, filtreler, kurallar, düzenle, otomasyon",
+    notifications: "bildirimler, uyarılar, bildir",
+    desktop: "masaüstü, masaüstü bildirimleri, tarayıcı bildirimleri, sistem uyarıları",
+    push: "anlık, anlık bildirimler, mobil bildirimler, telefon uyarıları",
+    events: "olaylar, bildirim olayları, neyin bildirileceği",
+    product_updates: "ürün güncellemeleri, haberler, duyurular, sürüm notları",
+    special_offers: "özel teklifler, teklifler, fırsatlar, indirimler, promosyonlar, pazarlama",
+    quiet_hours: "sessiz saatler, rahatsız etmeyin, dnd, sessiz, zamanlama, bildirimleri sustur",
+    enable_quiet_hours: "sessiz saatleri etkinleştir, rahatsız etmeyin, dnd, sessiz, sustur",
+    channels: "kanallar, bildirim kanalları, anlık, masaüstü",
+    sound_new_notifications: "yeni bildirimlerde ses çal, ses, zil sesi, bildirim sesi",
+    referral_your_discount: "indiriminiz, indirim, davet indirimi, tasarruf",
+    affiliate_program: "ortaklık programı, satış ortaklığı, ortak, komisyon, kazan",
+    referral_claim_title: "davet edildiniz mi, davet kodu, daveti talep et, kodu kullan",
+    send_referral_to_contacts: "tüm kişilere e-posta gönder, kişileri davet et, daveti paylaş",
+    referral_how_it_works: "davetler nasıl çalışır, davet yardımı, nasıl çalışır",
+    referral_rewards: "ödüller, bonus, ücretsiz depolama, kazan",
+    referral_history: "davet geçmişi, davet edilen arkadaşlar, geçmiş davetler",
+    account_recovery_title: "hesap kurtarma, kurtarma, hesabı geri yükle, şifremi unuttum, kurtarma yöntemleri",
+    recovery_codes_show: "kodları göster, kurtarma kodları, yedek kodlar",
+    common_recover_data_title: "verileri kurtar, kilitli veriler, eski postaların kilidini aç",
+    app_lock_pin: "PIN uygulama kilidi, PIN, uygulama kilidi, uygulamayı kilitle, PIN kodu, parola",
+    basics_section_title: "temel ayarlar, şifre, hesap güvenliği",
+    duress_pin: "baskı PIN'i, panik PIN, sahte PIN, zorlama",
+    security_keys: "güvenlik anahtarları, YubiKey, FIDO, webauthn, geçiş anahtarı, donanım anahtarı",
+    password: "şifre, parola, şifre değiştir, şifre sıfırla, parola ifadesi",
+    change_password: "şifre değiştir, şifre, parola, şifre sıfırla, parola ifadesi",
+    browsers_and_devices: "tarayıcılar ve cihazlar, oturumlar, cihazlar, tarayıcılar, oturum açık, çıkış yap",
+    trusted_2fa_title: "güvenilir 2FA cihazları, güvenilir cihazlar, cihazı hatırla, 2FA atla",
+    authenticator_app: "2FA doğrulayıcı, 2FA, iki faktörlü, otp, totp, doğrulama uygulaması, mfa",
+    two_factor_auth: "iki faktörlü doğrulama, 2FA, iki adımlı doğrulama, otp, totp, doğrulayıcı, mfa",
+    login_alerts_sessions_title: "giriş uyarıları ve oturumlar, giriş uyarıları, oturumlar, oturum açma uyarıları",
+    login_alerts: "giriş uyarıları, yeni oturum açma, oturum açma bildirimi",
+    session_security: "oturum güvenliği, oturum zaman aşımı, oturumlar",
+    recent_sign_ins: "son oturum açmalar, oturum açma geçmişi, giriş geçmişi, son girişler",
+    forward_secrecy: "ileri gizlilik, ratchet, anahtar rotasyonu, pfs",
+    encryption: "şifreleme, PGP, OpenPGP, anahtarlar, uçtan uca şifreleme",
+    tracking_protection_title: "izleme koruması, izleyici, izleme, casus piksel, gizlilik",
+    images_section_title: "görseller, uzak görseller, resimler, görselleri yükle",
+    block_remote_images_label: "uzak görselleri engelle, uzak görseller, görselleri yükle, harici görseller, görselleri engelle",
+    html_content_section_title: "HTML içeriği, html, zengin içerik, stiller, yazı tipleri",
+    error_reports_title: "hata raporları, çökme raporları, telemetri, tanılama",
+    vanguard_title: "Aster Vanguard, Vanguard, kilitleme modu, gelişmiş koruma",
+    email_signature_title: "e-posta imzası, imza, kapanış, alt bilgi",
+    show_badges_in_signature: "e-postalarda rozetleri göster, rozet, imza rozeti",
+    signature_placement: "imza konumu, alıntının üstünde, alıntının altında, yerleşim",
+    show_signature_separator: "imza ayırıcı, ayırıcı, tireler, imza çizgisi",
+    show_aster_branding: "Aster Mail filigranı, filigran, marka, Aster ile gönderildi, alt bilgi",
+    sound: "ses, ses efekti, zil sesi, ses düzeyi",
+    storage_breakdown_title: "depolamanızı ne kullanıyor, depolama kullanımı, alanı ne kaplıyor, döküm",
+    storage_capacity_title: "kapasite, kota, depolama sınırı, alan",
+    desktop_bridge_upgrade_title: "favori posta istemcinizi kullanın, Bridge, posta istemcisi, IMAP, SMTP, masaüstü istemci",
+    desktop_bridge_title: "masaüstü posta istemcisi, Bridge, posta istemcisi, IMAP, SMTP",
+    updates: "güncellemeler, yeni sürüm, uygulamayı güncelle",
+    updates_auto_label: "güncellemeleri otomatik kontrol et, otomatik güncelleme, otomatik güncellemeler",
+    vacation_reply_title: "tatil yanıtı, otomatik yanıt, ofis dışında, ofis dışı mesajı, otomatik yanıtlayıcı, tatil",
+    build: "derleme, sürüm, derleme numarası, yayın",
+    auth_privacy_policy: "gizlilik politikası, veri politikası, yasal",
+    auth_terms_of_service: "hizmet şartları, şartlar, kullanım koşulları, yasal",
+    mail_view_keyboard_shortcuts: "tüm klavye kısayollarını gör, klavye kısayolları, kısayol tuşları",
+    trusted_devices_revoke_all: "tümünü iptal et, cihazları kaldır, tüm güveni kaldır",
   },
 };

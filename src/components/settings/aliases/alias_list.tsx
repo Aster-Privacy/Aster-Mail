@@ -23,7 +23,6 @@ import type { DecryptedDomainAddress } from "@/services/api/domains";
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import {
-  AtSymbolIcon,
   ExclamationTriangleIcon,
   InformationCircleIcon,
   TrashIcon,
@@ -51,7 +50,6 @@ import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
-import { UpgradeInlineCard } from "@/components/upgrade/upgrade_inline_card";
 import {
   AliasItem,
   DomainAddressItem,
@@ -79,6 +77,7 @@ import {
   sort_alias_entries,
   store_alias_sort_mode,
 } from "@/components/settings/aliases/alias_sort";
+import { AliasAtIcon } from "@/components/icons/alias_icons";
 
 type FilterMode = "all" | "enabled" | "disabled" | "hidden";
 
@@ -353,7 +352,8 @@ export function AliasList({
         (a) =>
           `${a.local_part}@${a.domain_name}`.toLowerCase().includes(query) ||
           (a.display_name ?? "").toLowerCase().includes(query) ||
-          (a.note ?? "").toLowerCase().includes(query),
+          (a.note ?? "").toLowerCase().includes(query) ||
+          (a.websites ?? []).some((url) => url.toLowerCase().includes(query)),
       );
     }
     if (filter_mode === "enabled") {
@@ -657,12 +657,8 @@ export function AliasList({
   if (aliases.length === 0 && domain_addresses.length === 0) {
     return (
       <div className="space-y-2">
-        <UpgradeInlineCard
-          limit_key="max_email_aliases"
-          resource_label="aliases"
-        />
         <IslandEmpty
-          icon={<AtSymbolIcon className="w-6 h-6" />}
+          icon={<AliasAtIcon className="w-6 h-6" />}
           title={t("settings.no_aliases_yet")}
         />
         <RecentlyDeletedAliasesSection
@@ -678,12 +674,6 @@ export function AliasList({
 
   return (
     <>
-      <UpgradeInlineCard
-        className="mb-2"
-        limit_key="max_email_aliases"
-        resource_label="aliases"
-      />
-
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <div className="relative min-w-0 flex-1 basis-48">
           <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted pointer-events-none" />
@@ -805,10 +795,9 @@ export function AliasList({
               {t("settings.alias_bulk_disable")}
             </Button>
             <Button
-              className="text-[var(--color-danger)] hover:text-[var(--color-danger)]"
               disabled={selected_ids.size === 0}
               size="sm"
-              variant="outline"
+              variant="depth_destructive"
               onClick={() => set_show_bulk_delete_confirm(true)}
             >
               <TrashIcon className="w-3.5 h-3.5" />

@@ -37,11 +37,16 @@ import {
   is_allowed_font_family,
   encode_link_url,
   get_selection_anchor,
+  selection_font_family,
 } from "@/hooks/editor_utils";
 import {
   is_inline_toggle_command,
   toggle_inline_format,
 } from "@/hooks/editor_inline_toggle";
+import {
+  clear_highlights_for_remove_format,
+  remove_highlight_in_range,
+} from "@/hooks/editor_highlight";
 
 const ZERO_WIDTH_SPACE = "\u200B";
 
@@ -279,7 +284,7 @@ export function use_editor_format(
           : null;
 
         font_size = computed ? computed.fontSize : "";
-        font_family = computed ? computed.fontFamily : "";
+        font_family = selection_font_family(editor, range);
       } catch (caught) {
         ignore_error("hooks/use_editor_format:use_editor_format", caught);
       }
@@ -519,10 +524,45 @@ export function use_editor_format(
     [exec_format],
   );
 
+  const strip_selected_highlights = useCallback(() => {
+    const editor = editor_ref.current;
+
+    if (!editor || is_plain_text_mode) return;
+
+    const current = window.getSelection();
+
+    if (
+      !current ||
+      current.rangeCount === 0 ||
+      !editor.contains(current.anchorNode)
+    ) {
+      restore_selection();
+    }
+
+    const selection = window.getSelection();
+    const range =
+      selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+
+    if (
+      !selection ||
+      !range ||
+      range.collapsed ||
+      !editor.contains(range.commonAncestorContainer)
+    ) {
+      return;
+    }
+
+    const next = clear_highlights_for_remove_format(editor, range);
+
+    selection.removeAllRanges();
+    selection.addRange(next);
+  }, [editor_ref, is_plain_text_mode, restore_selection]);
+
   const remove_formatting = useCallback(() => {
+    strip_selected_highlights();
     exec_format("removeFormat");
     exec_format("unlink");
-  }, [exec_format]);
+  }, [strip_selected_highlights, exec_format]);
 
   const insert_link = useCallback(
     (url: string, text?: string) => {
@@ -611,6 +651,46 @@ export function use_editor_format(
     [editor_ref, restore_selection, handle_input, save_selection],
   );
 
+  const insert_nodes_at_selection = useCallback(
+    (nodes: Node[]): void => {
+      const editor = editor_ref.current;
+      const selection = window.getSelection();
+
+      if (!editor || !selection) return;
+
+      const range =
+        selection.rangeCount > 0 &&
+        editor.contains(selection.getRangeAt(0).commonAncestorContainer)
+          ? selection.getRangeAt(0)
+          : document.createRange();
+
+      if (!editor.contains(range.commonAncestorContainer)) {
+        range.selectNodeContents(editor);
+        range.collapse(false);
+      }
+
+      range.deleteContents();
+
+      const fragment = document.createDocumentFragment();
+
+      for (const node of nodes) fragment.appendChild(node);
+
+      const last_node = fragment.lastChild;
+
+      range.insertNode(fragment);
+
+      if (last_node) {
+        const caret = document.createRange();
+
+        caret.setStartAfter(last_node);
+        caret.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(caret);
+      }
+    },
+    [editor_ref],
+  );
+
   const insert_text = useCallback(
     (text: string) => {
       const editor = editor_ref.current;
@@ -618,10 +698,20 @@ export function use_editor_format(
       if (!editor) return;
 
       editor.focus();
-      document.execCommand("insertText", false, text);
+
+      if (!document.execCommand("insertText", false, text)) {
+        const nodes: Node[] = [];
+
+        text.split("\n").forEach((line, index) => {
+          if (index > 0) nodes.push(document.createElement("br"));
+          if (line) nodes.push(document.createTextNode(line));
+        });
+        insert_nodes_at_selection(nodes);
+      }
+
       handle_input();
     },
-    [editor_ref, handle_input],
+    [editor_ref, handle_input, insert_nodes_at_selection],
   );
 
   const insert_html = useCallback(
@@ -631,7 +721,14 @@ export function use_editor_format(
       if (!editor || is_plain_text_mode) return;
 
       restore_selection();
-      document.execCommand("insertHTML", false, html);
+
+      if (!document.execCommand("insertHTML", false, html)) {
+        const holder = document.createElement("template");
+
+        holder.innerHTML = html;
+        insert_nodes_at_selection(Array.from(holder.content.childNodes));
+      }
+
       handle_input();
       requestAnimationFrame(() => {
         save_selection();
@@ -642,6 +739,7 @@ export function use_editor_format(
       editor_ref,
       is_plain_text_mode,
       restore_selection,
+      insert_nodes_at_selection,
       handle_input,
       save_selection,
       check_active_formats,
@@ -723,6 +821,44 @@ export function use_editor_format(
     },
     [apply_inline_color],
   );
+
+  const remove_background_color = useCallback(() => {
+    const editor = editor_ref.current;
+
+    if (!editor || is_plain_text_mode) return;
+
+    restore_selection();
+
+    const selection = window.getSelection();
+    const range =
+      selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+
+    if (
+      !selection ||
+      !range ||
+      !editor.contains(range.commonAncestorContainer)
+    ) {
+      return;
+    }
+
+    const next = remove_highlight_in_range(editor, range);
+
+    selection.removeAllRanges();
+    selection.addRange(next);
+
+    handle_input();
+    requestAnimationFrame(() => {
+      save_selection();
+      check_active_formats();
+    });
+  }, [
+    editor_ref,
+    is_plain_text_mode,
+    restore_selection,
+    handle_input,
+    save_selection,
+    check_active_formats,
+  ]);
 
   const set_font_family = useCallback(
     (family: string) => {
@@ -828,6 +964,7 @@ export function use_editor_format(
     insert_html,
     set_font_color,
     set_background_color,
+    remove_background_color,
     set_font_size,
     set_font_family,
   };

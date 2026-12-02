@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useEffect } from "react";
-import { Badge, IslandRow, Skeleton, UpgradeBtn } from "@aster/ui";
+import { Badge, IslandRow, Skeleton } from "@aster/ui";
 
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
 import { Button } from "@/components/ui/button";
@@ -42,7 +42,7 @@ import { AppLockSection } from "@/components/settings/security/app_lock_section"
 import {
   is_vanguard_enabled,
   set_vanguard_enabled,
-  init_vanguard_from_server,
+  load_vanguard_state,
 } from "@/services/vanguard_store";
 import {
   is_lockdown_enabled,
@@ -51,13 +51,14 @@ import {
 } from "@/services/lockdown_store";
 import { clear_session_unlock } from "@/services/app_lock_store";
 import { remove_app_lock } from "@/services/app_lock_unlock";
-import { prompt_upgrade } from "@/components/settings/aliases/feature_lock";
+import { PlanUpgradeButton } from "@/components/common/plan_locked";
 import {
   enable_vanguard,
   disable_vanguard,
   get_vanguard_status,
 } from "@/services/api/vanguard";
 import { enable_lockdown, disable_lockdown } from "@/services/api/lockdown";
+import { peek_totp_required } from "@/services/api/step_up_cache";
 import { fetch_step_up_requirements } from "@/services/api/step_up";
 import { ignore_error } from "@/lib/ignore_error";
 import { derive_current_account_proof } from "@/services/crypto/login_proof";
@@ -79,7 +80,9 @@ function LockdownSection({ account_id }: { account_id: string }) {
   const [show_disable_modal, set_show_disable_modal] = useState(false);
   const [password, set_password] = useState("");
   const [totp_code, set_totp_code] = useState("");
-  const [totp_required, set_totp_required] = useState(false);
+  const [totp_required, set_totp_required] = useState(
+    () => peek_totp_required() === true,
+  );
   const [totp_loading, set_totp_loading] = useState(false);
   const [creds_error, set_creds_error] = useState<string | null>(null);
   const [disabling, set_disabling] = useState(false);
@@ -119,6 +122,7 @@ function LockdownSection({ account_id }: { account_id: string }) {
         })
         .finally(() => set_enabling(false));
     } else {
+      set_totp_required(peek_totp_required() === true);
       set_totp_loading(true);
       fetch_step_up_requirements()
         .then((requirements) => set_totp_required(requirements.totp_required))
@@ -307,7 +311,7 @@ export function VanguardSection() {
   const auth = use_auth_safe();
   const account_id = auth?.current_account_id ?? "";
 
-  const is_nova_plus = [
+  const plan_allows_vanguard = [
     "nova",
     "supernova",
     "duo",
@@ -316,7 +320,13 @@ export function VanguardSection() {
     "family_full",
   ].includes(limits?.plan_code ?? "");
 
-  const [enabled, set_enabled] = useState(false);
+  const [enabled, set_enabled] = useState(() =>
+    account_id ? is_vanguard_enabled(account_id) : false,
+  );
+  const [server_eligible, set_server_eligible] = useState<boolean | null>(
+    null,
+  );
+  const is_nova_plus = server_eligible ?? (plan_allows_vanguard || enabled);
   const [show_disable_confirm, set_show_disable_confirm] = useState(false);
   const [is_disabling, set_is_disabling] = useState(false);
 
@@ -326,10 +336,12 @@ export function VanguardSection() {
     let cancelled = false;
 
     set_enabled(is_vanguard_enabled(account_id));
-    init_vanguard_from_server(account_id).then((server_enabled) => {
+    set_server_eligible(null);
+    load_vanguard_state(account_id).then((state) => {
       if (cancelled) return;
 
-      set_enabled(server_enabled);
+      set_enabled(state.enabled);
+      set_server_eligible(state.eligible);
     });
 
     return () => {
@@ -338,8 +350,8 @@ export function VanguardSection() {
   }, [account_id]);
 
   useEffect(() => {
-    if (is_loading || !limits || !limits.plan_code) return;
-    if (!is_nova_plus && enabled && account_id) {
+    if (server_eligible !== false) return;
+    if (enabled && account_id) {
       disable_vanguard().then((res) => {
         if (res.error) return;
 
@@ -350,7 +362,7 @@ export function VanguardSection() {
         set_enabled(false);
       });
     }
-  }, [is_loading, limits, is_nova_plus, enabled, account_id]);
+  }, [server_eligible, enabled, account_id]);
 
   const handle_toggle = (checked: boolean) => {
     if (checked) {
@@ -365,6 +377,8 @@ export function VanguardSection() {
           show_toast(t("settings.vanguard_enabled_toast"), "success");
         }
       });
+    } else if (is_lockdown_enabled(account_id)) {
+      show_toast(t("settings.lockdown_must_disable_first"), "error");
     } else {
       set_show_disable_confirm(true);
     }
@@ -406,7 +420,7 @@ export function VanguardSection() {
     set_is_disabling(false);
   };
 
-  if (is_loading) {
+  if (is_loading && !limits) {
     return <Skeleton className="h-14 rounded-[inherit]" />;
   }
 
@@ -441,18 +455,10 @@ export function VanguardSection() {
           label={vanguard_label}
           layout="stacked"
           trailing={
-            <UpgradeBtn
-              size="sm"
-              onClick={() =>
-                prompt_upgrade(
-                  t("settings.feature_requires_upgrade"),
-                  undefined,
-                  "nova",
-                )
-              }
-            >
-              {t("settings.vanguard_upgrade_cta")}
-            </UpgradeBtn>
+            <PlanUpgradeButton
+              feature="nova"
+              message={t("settings.feature_requires_upgrade")}
+            />
           }
         />
       )}

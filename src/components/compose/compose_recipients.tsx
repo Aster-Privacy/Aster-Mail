@@ -32,6 +32,10 @@ import {
 } from "react";
 
 import { CloseIcon, LockIcon } from "@/components/common/icons";
+import {
+  COMPOSE_ROW_ICON_BUTTON_CLASS,
+  COMPOSE_TEXT_BUTTON_CLASS,
+} from "@/components/compose/compose_toolbar/shared";
 import { EmailAutocomplete } from "@/components/common/email_autocomplete";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { cn, get_email_username } from "@/lib/utils";
@@ -39,13 +43,14 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { discover_external_keys_batch } from "@/services/api/keys";
-import { will_encrypt_opportunistically } from "@/services/opportunistic_key_trust";
+import { opportunistic_lock_status } from "@/services/opportunistic_key_trust";
 import {
   classify_recipients,
   is_internal_recipient,
   normalize_recipient_address,
   use_recipient_classification,
 } from "@/services/recipient_classification";
+import { is_unregistered_aster_address } from "@/services/recipient_existence";
 import { is_valid_email } from "@/components/compose/compose_shared";
 import {
   forget_field_lock_statuses,
@@ -133,7 +138,7 @@ export function RecipientBadge({
   return (
     <div
       className={cn(
-        "flex min-w-0 max-w-full items-center gap-1.5 bg-surf-tertiary rounded-full px-2 py-1 border border-transparent",
+        "flex min-w-0 max-w-full items-center gap-1.5 bg-surf-tertiary rounded-full px-2 py-1 border border-transparent select-none",
         class_name,
       )}
     >
@@ -423,6 +428,18 @@ export function RecipientField({
 
           return next;
         });
+        void is_unregistered_aster_address(email).then((unregistered) => {
+          if (!unregistered || generation !== generation_ref.current) return;
+          set_encryption_map((prev) => {
+            if (!prev.has(email)) return prev;
+
+            const next = new Map(prev);
+
+            next.delete(email);
+
+            return next;
+          });
+        });
       } else {
         const retries = retry_count_ref.current.get(email) || 0;
 
@@ -471,31 +488,23 @@ export function RecipientField({
 
     const run_discovery = (pending: string[]) => {
       discover_external_keys_batch(pending)
-        .then((result) => {
+        .then(async (result) => {
           if (generation !== generation_ref.current) return;
 
           const key_map = new Map<string, EncryptionStatus>();
 
           if (result.data) {
             for (const info of result.data) {
-              const key_present = info.found && info.public_key !== null;
-              const expired =
-                info.expires_at !== null &&
-                Date.parse(info.expires_at) <= Date.now();
-              const status: EncryptionStatus = will_encrypt_opportunistically(
+              const status: EncryptionStatus = await opportunistic_lock_status(
                 info,
                 encrypt_by_default_ref.current,
-              )
-                ? "encrypted"
-                : key_present && expired
-                  ? "key_invalid"
-                  : key_present
-                    ? "available"
-                    : "transit";
+              ).catch(() => "unknown" as const);
 
               key_map.set(info.email.toLowerCase(), status);
             }
           }
+
+          if (generation !== generation_ref.current) return;
 
           const resolved_statuses = new Map<string, EncryptionStatus>();
           const retry_delays: number[] = [];
@@ -860,11 +869,12 @@ export function RecipientField({
         </div>
       </div>
       {show_cc_bcc_buttons && (
-        <div className="flex items-center gap-1 flex-shrink-0 py-1">
+        <div className="flex items-center gap-1 flex-shrink-0">
           {!show_cc && (
             <button
-              className="text-xs px-2.5 py-1 rounded-full transition-colors hover_bg text-txt-tertiary"
+              className={COMPOSE_TEXT_BUTTON_CLASS}
               title={t("common.carbon_copy")}
+              type="button"
               onClick={on_show_cc}
             >
               {t("mail.cc")}
@@ -872,8 +882,9 @@ export function RecipientField({
           )}
           {!show_bcc && (
             <button
-              className="text-xs px-2.5 py-1 rounded-full transition-colors hover_bg text-txt-tertiary"
+              className={COMPOSE_TEXT_BUTTON_CLASS}
               title={t("common.blind_carbon_copy")}
+              type="button"
               onClick={on_show_bcc}
             >
               {t("mail.bcc")}
@@ -884,10 +895,11 @@ export function RecipientField({
       {on_close && (
         <button
           aria-label={t("common.close")}
-          className="h-8 flex items-center px-1 rounded transition-colors flex-shrink-0 hover_bg text-txt-muted"
+          className={COMPOSE_ROW_ICON_BUTTON_CLASS}
+          type="button"
           onClick={on_close}
         >
-          <CloseIcon className="w-3.5 h-3.5" />
+          <CloseIcon className="w-4 h-4" />
         </button>
       )}
     </div>

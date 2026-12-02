@@ -20,11 +20,9 @@
 //
 import type { ThreadMessageBlockProps } from "./use_thread_message_block";
 
+import { quotable_source } from "@/lib/html_text";
 import {
-  AtSymbolIcon,
   StarIcon,
-  EyeIcon,
-  EyeSlashIcon,
   EllipsisVerticalIcon,
   ChevronDownIcon,
   ArchiveBoxIcon,
@@ -42,6 +40,7 @@ import {
   InformationCircleIcon,
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
+  PaperClipIcon,
 } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
 import { IslandDivider, IslandIconButton, Tooltip } from "@aster/ui";
@@ -49,12 +48,17 @@ import { IslandDivider, IslandIconButton, Tooltip } from "@aster/ui";
 import { render_collapsed_thread_message } from "./thread_message_collapsed";
 import { use_thread_message_block } from "./use_thread_message_block";
 
+import { ReadToggleIcon } from "@/components/email/read_state_icons";
+import {
+  phishing_menu_state,
+  use_phishing_reported,
+} from "@/components/email/viewer_shared/report_phishing";
 import {
   NotSpamIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
 import { copy_text_or_throw } from "@/utils/copy_text";
-import { is_system_email, trust_source_for_display } from "@/lib/utils";
+import { trust_source_for_display, is_aster_trusted_sender } from "@/lib/utils";
 import { EmailTag } from "@/components/ui/email_tag";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
@@ -73,6 +77,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { OfficialBadge } from "@/components/email/official_badge";
+import { PriorityBadge } from "@/components/email/priority_badge";
+import { priority_from_headers } from "@/services/mail_priority";
 import { VerifiedSenderBadge } from "@/components/email/verified_sender_badge";
 import { EmailAuthIndicator } from "@/components/email/email_auth_indicator";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
@@ -88,16 +94,31 @@ import { get_cached_iframe_height } from "@/components/email/sandboxed_email_ren
 import { UNMEASURED_PLACEHOLDER_HEIGHT } from "@/components/email/sandboxed_email_renderer/helpers";
 import { SpamReasonsBanner } from "@/components/email/banners/spam_reasons_banner";
 import { TranslationBanner } from "@/components/email/banners/translation_banner";
+import { PendingSendStatus } from "@/components/email/pending_send_status";
 import { ThreadMessageActions } from "@/components/email/thread_message_actions";
+import {
+  MessageNoticeRow,
+  blocked_tracker_count,
+  external_content_action,
+  type UnsubscribeNoticeState,
+} from "@/components/email/message_notice_row";
 import { MessageDetailsModal } from "@/components/email/message_details_modal";
 import { MessageDetailCard } from "@/components/email/message_detail_card";
 import { SenderProfileTrigger } from "@/components/profile/sender_profile_trigger";
 import { PgpPasswordProtectedMessage } from "@/components/email/pgp_password_prompt";
+import {
+  emit_mail_soft_refresh,
+  emit_refresh_requested,
+} from "@/hooks/mail_events";
 import { request_external_link } from "@/utils/external_link_request";
 import { folder_option_indent } from "@/hooks/use_folders/tree";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 import { SETTINGS_ANCHORS, open_settings_target } from "@/lib/settings_links";
 import { ForwardedViaLine } from "@/components/email/shared/forwarded_via_line";
+import { use_forward_as_attachment } from "@/components/compose/use_forward_as_attachment";
+import { has_text_selection_within } from "@/lib/text_selection";
+import { GhostMaskIcon } from "@/components/icons/alias_icons";
+import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 
 export function ThreadMessageBlock(
   props: ThreadMessageBlockProps,
@@ -108,6 +129,7 @@ export function ThreadMessageBlock(
     is_expanded,
     is_single_message = false,
     is_last_in_thread = false,
+    is_last_displayed = true,
     on_toggle,
     is_starred = false,
     is_read = true,
@@ -145,6 +167,14 @@ export function ThreadMessageBlock(
     island_ref,
   } = props;
   const state = use_thread_message_block(props);
+  const phishing_reported = use_phishing_reported(message.id);
+  const phishing_menu = phishing_menu_state({
+    item_type: message.item_type,
+    is_own_message,
+    in_spam: !!on_not_spam,
+    is_reported: phishing_reported,
+  });
+  const forward_mail_as_attachment = use_forward_as_attachment();
   const {
     t,
     auth,
@@ -176,6 +206,7 @@ export function ThreadMessageBlock(
     load_remote_content,
     sanitized_content,
     is_sanitize_pending,
+    is_decrypt_pending,
     effective_html,
     inline_refs,
     show_as_text,
@@ -249,7 +280,9 @@ export function ThreadMessageBlock(
           on_close={on_close}
           on_draft_saved={on_draft_saved}
           on_set_inline_mode={on_set_inline_mode}
-          original_body={is_ratchet_undecryptable ? "" : message.body || ""}
+          original_body={
+            is_ratchet_undecryptable ? "" : quotable_source(message)
+          }
           original_cc={original_cc_emails}
           original_email_id={message.id}
           original_rfc_message_id={inline_reply_references}
@@ -275,6 +308,24 @@ export function ThreadMessageBlock(
     );
   };
 
+  const external_action =
+    !lockdown_active && on_load_external_content
+      ? external_content_action(
+          sanitized_content.report?.blocked_items,
+          image_grant_allowed,
+        )
+      : null;
+  const tracker_count = blocked_tracker_count(
+    sanitized_content.report?.blocked_items,
+  );
+  const unsubscribe_notice_state: UnsubscribeNoticeState | null =
+    unsub_state === "manual"
+      ? unsubscribe_url && !lockdown_active
+        ? "manual"
+        : null
+      : (unsub_state === "idle" || unsub_state === "loading") && on_unsubscribe
+        ? unsub_state
+        : null;
   const marks_hidden = sender_trust?.show_identity_marks === false;
   const shown_address = sender_trust ? sender_trust.address : show_sender_email;
   const auth_summary = summarize_email_authentication(message);
@@ -300,9 +351,10 @@ export function ThreadMessageBlock(
   }
 
   return wrap_in_island(
-    <div className="overflow-hidden">
+    <div key="expanded" className="overflow-hidden">
       <div
         className={`group flex items-start gap-3 ps-4 pe-2 pt-3 pb-2 ${can_collapse ? "cursor-pointer select-none" : ""}`}
+        data-ripple={can_collapse ? "" : undefined}
         role={can_collapse ? "button" : undefined}
         tabIndex={can_collapse ? 0 : undefined}
         onClick={
@@ -310,6 +362,7 @@ export function ThreadMessageBlock(
             ? (e) => {
                 e.stopPropagation();
                 if (!e.currentTarget.contains(e.target as Node)) return;
+                if (has_text_selection_within(e.currentTarget)) return;
                 on_toggle();
               }
             : undefined
@@ -330,18 +383,19 @@ export function ThreadMessageBlock(
         {is_own_message ? (
           <ProfileAvatar
             use_domain_logo
-            className="flex-shrink-0 mt-0.5"
+            className="flex-shrink-0 mt-0.5 select-none"
             email={message.sender_email}
             name={message.sender_name}
-            sender_authenticated={is_system_email(message)}
+            sender_authenticated={is_aster_trusted_sender(message)}
             size="md"
           />
         ) : (
           <SenderProfileTrigger
-            className="flex-shrink-0 mt-0.5 rounded-full hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            className="flex-shrink-0 mt-0.5 select-none rounded-full hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             email={message.sender_email}
             name={sender_trust ? sender_trust.name : message.sender_name}
             plain={marks_hidden}
+            sender_authenticated={is_aster_trusted_sender(message)}
           >
             <ProfileAvatar
               use_domain_logo
@@ -350,7 +404,7 @@ export function ThreadMessageBlock(
               plain={marks_hidden}
               sender_authenticated={
                 !marks_hidden &&
-                is_system_email(
+                is_aster_trusted_sender(
                   trust_source_for_display(message, show_sender_email),
                 )
               }
@@ -361,7 +415,10 @@ export function ThreadMessageBlock(
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
             {is_own_message ? (
-              <span className="text-sm font-semibold truncate text-txt-primary max-w-full">
+              <span
+                data-selectable
+                className="text-sm font-semibold truncate text-txt-primary max-w-full"
+              >
                 {name}
               </span>
             ) : (
@@ -370,6 +427,8 @@ export function ThreadMessageBlock(
                 email={message.sender_email}
                 name={sender_trust ? sender_trust.name : message.sender_name}
                 plain={marks_hidden}
+                selectable
+                sender_authenticated={is_aster_trusted_sender(message)}
               >
                 {name}
               </SenderProfileTrigger>
@@ -396,6 +455,7 @@ export function ThreadMessageBlock(
             )}
             {shown_address && shown_address !== name && (
               <span
+                data-selectable
                 className={`text-xs text-txt-muted truncate max-w-full ${sender_trust ? "" : "hidden sm:inline"}`}
               >
                 &lt;<bdi>{shown_address}</bdi>&gt;
@@ -405,7 +465,7 @@ export function ThreadMessageBlock(
               <Tooltip tip={t("common.ghost_mode_tooltip")}>
                 <EmailTag
                   className="flex-shrink-0"
-                  icon="eye-slash"
+                  icon={<GhostMaskIcon className="w-full h-full" />}
                   label={t("common.ghost_label")}
                   muted={is_read}
                   size="sm"
@@ -413,121 +473,6 @@ export function ThreadMessageBlock(
                 />
               </Tooltip>
             )}
-            {on_unsubscribe && unsub_state === "idle" && (
-              <button
-                className="flex-shrink-0 text-xs font-medium text-brand rounded px-1.5 py-0.5 hover:bg-brand/10 transition-colors"
-                onClick={async (e) => {
-                  e.stopPropagation();
-                  set_unsub_state("loading");
-                  const result = await on_unsubscribe();
-
-                  set_unsub_state(result === "success" ? "done" : "manual");
-                }}
-              >
-                {t("mail.unsubscribe")}
-              </button>
-            )}
-            {unsub_state === "manual" &&
-              unsubscribe_url &&
-              !lockdown_active && (
-                <button
-                  className="flex-shrink-0 text-xs font-medium text-brand rounded px-1.5 py-0.5 hover:bg-brand/10 transition-colors"
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    if (!(await request_external_link(unsubscribe_url))) return;
-                    set_unsub_state("done");
-                    on_manual_unsubscribed?.();
-                  }}
-                >
-                  {t("mail.open_unsubscribe_page")}
-                </button>
-              )}
-            {!lockdown_active &&
-              sanitized_content.report &&
-              sanitized_content.report.blocked_count > 0 &&
-              on_load_external_content &&
-              (() => {
-                const report = sanitized_content.report!;
-                const image_count = report.blocked_items.filter(
-                  (i) => i.type === "image",
-                ).length;
-                const tracker_count = report.blocked_items.filter(
-                  (i) => i.type === "tracking_pixel",
-                ).length;
-                const font_count = report.blocked_items.filter(
-                  (i) => i.type === "font",
-                ).length;
-                const css_count = report.blocked_items.filter(
-                  (i) => i.type === "css",
-                ).length;
-                const btn_class =
-                  "flex-shrink-0 text-xs font-medium text-brand rounded px-1.5 py-0.5 hover:bg-brand/10 transition-colors";
-
-                return (
-                  <>
-                    {!image_grant_allowed &&
-                      image_count + tracker_count > 0 && (
-                        <button
-                          className={btn_class}
-                          data-testid="image-loading-settings"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            open_settings_target({
-                              section: "security",
-                              anchor: SETTINGS_ANCHORS.images,
-                            });
-                          }}
-                        >
-                          {t("mail.image_loading_settings")}
-                        </button>
-                      )}
-                    {image_grant_allowed && image_count > 0 && (
-                      <button
-                        className={btn_class}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          on_load_external_content(message.id, ["image"]);
-                        }}
-                      >
-                        {`${t("mail.load_external_content")} (${image_count} ${image_count === 1 ? t("mail.image") : t("mail.images")})`}
-                      </button>
-                    )}
-                    {image_grant_allowed && tracker_count > 0 && (
-                      <button
-                        className={btn_class}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          on_load_external_content(message.id, ["tracking_pixel"]);
-                        }}
-                      >
-                        {`${t("mail.load_external_content")} (${tracker_count} ${tracker_count === 1 ? t("mail.tracker") : t("mail.trackers")})`}
-                      </button>
-                    )}
-                    {(font_count > 0 || css_count > 0) && (
-                      <button
-                        className={btn_class}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          on_load_external_content(message.id, ["font", "css"]);
-                        }}
-                      >
-                        {(() => {
-                          const parts: string[] = [];
-
-                          if (font_count > 0)
-                            parts.push(
-                              `${font_count} ${font_count === 1 ? t("mail.font") : t("mail.fonts")}`,
-                            );
-                          if (css_count > 0)
-                            parts.push(`${css_count} ${t("mail.stylesheet")}`);
-
-                          return `${t("mail.load_external_content")} (${parts.join(", ")})`;
-                        })()}
-                      </button>
-                    )}
-                  </>
-                );
-              })()}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <Popover>
@@ -569,7 +514,7 @@ export function ThreadMessageBlock(
                   plain_avatar={marks_hidden}
                   sender_authenticated={
                     !marks_hidden &&
-                    is_system_email(
+                    is_aster_trusted_sender(
                       trust_source_for_display(message, show_sender_email),
                     )
                   }
@@ -581,20 +526,7 @@ export function ThreadMessageBlock(
               </PopoverContent>
             </Popover>
             {alias_delivery && (
-              <Tooltip
-                tip={t("mail.received_via_alias", {
-                  address: alias_delivery.address,
-                })}
-              >
-                <span
-                  aria-label={t("mail.received_via_alias", {
-                    address: alias_delivery.address,
-                  })}
-                  className="flex-shrink-0 inline-flex items-center text-txt-muted"
-                >
-                  <AtSymbolIcon className="h-3.5 w-3.5" />
-                </span>
-              </Tooltip>
+              <AliasDeliveryTag delivery={alias_delivery} />
             )}
           </div>
           {!is_own_message && <ForwardedViaLine sender={message} />}
@@ -605,7 +537,11 @@ export function ThreadMessageBlock(
           )}
         </div>
 
-        <div className="flex flex-shrink-0 items-center gap-0.5 -mt-1.5 -me-2">
+        <div className="flex flex-shrink-0 items-center gap-0.5 -mt-1.5 -me-2 select-none">
+          <PriorityBadge
+            class_name="me-1"
+            priority={priority_from_headers(message.raw_headers)}
+          />
           <span className="pe-1.5 text-xs leading-none text-txt-muted whitespace-nowrap">
             {format_email_detail(new Date(message.timestamp))}
           </span>
@@ -623,17 +559,6 @@ export function ThreadMessageBlock(
               <StarIcon />
             )}
           </IslandIconButton>
-          {on_reply && !is_system && (
-            <IslandIconButton
-              label={t("mail.reply")}
-              onClick={(e) => {
-                e.stopPropagation();
-                on_reply(message);
-              }}
-            >
-              <ArrowUturnLeftIcon className="rtl:-scale-x-100" />
-            </IslandIconButton>
-          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <IslandIconButton
@@ -645,9 +570,20 @@ export function ThreadMessageBlock(
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className="w-52"
+              className="min-w-52"
               collisionPadding={12}
             >
+              {on_reply && !is_system && (
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    on_reply(message);
+                  }}
+                >
+                  <ArrowUturnLeftIcon className="w-4 h-4 me-2 rtl:-scale-x-100" />
+                  {t("mail.reply")}
+                </DropdownMenuItem>
+              )}
               {on_reply_all && !is_system && (
                 <DropdownMenuItem
                   onClick={(e) => {
@@ -670,7 +606,20 @@ export function ThreadMessageBlock(
                   {t("mail.forward")}
                 </DropdownMenuItem>
               )}
-              {(on_reply_all && !is_system) || on_forward ? (
+              {on_forward && (
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void forward_mail_as_attachment([message.id]);
+                  }}
+                >
+                  <PaperClipIcon className="w-4 h-4 me-2" />
+                  {t("mail.forward_as_attachment")}
+                </DropdownMenuItem>
+              )}
+              {(on_reply && !is_system) ||
+              (on_reply_all && !is_system) ||
+              on_forward ? (
                 <DropdownMenuSeparator />
               ) : null}
               {message.item_type !== "sent" && (
@@ -680,11 +629,10 @@ export function ThreadMessageBlock(
                     on_toggle_read?.();
                   }}
                 >
-                  {is_read ? (
-                    <EyeSlashIcon className="w-4 h-4 me-2" />
-                  ) : (
-                    <EyeIcon className="w-4 h-4 me-2" />
-                  )}
+                  <ReadToggleIcon
+                    className="w-4 h-4 me-2"
+                    is_read={is_read}
+                  />
                   {is_read ? t("mail.mark_unread") : t("mail.mark_read")}
                 </DropdownMenuItem>
               )}
@@ -810,7 +758,7 @@ export function ThreadMessageBlock(
                 <CodeBracketIcon className="w-4 h-4 me-2" />
                 {viewing_source ? t("mail.hide_source") : t("mail.view_source")}
               </DropdownMenuItem>
-              {on_not_spam ? (
+              {on_not_spam && phishing_menu.show_not_spam && (
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.stopPropagation();
@@ -820,19 +768,24 @@ export function ThreadMessageBlock(
                   <NotSpamIcon className="w-4 h-4 me-2" />
                   {t("mail.not_spam")}
                 </DropdownMenuItem>
-              ) : on_report_phishing ? (
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    on_report_phishing(message);
-                  }}
-                >
-                  <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
-                  <span className="text-amber-500">
-                    {t("common.report_phishing")}
-                  </span>
-                </DropdownMenuItem>
-              ) : null}
+              )}
+              {on_report_phishing &&
+                phishing_menu.report_phishing !== "hidden" && (
+                  <DropdownMenuItem
+                    disabled={phishing_menu.report_phishing === "reported"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      on_report_phishing(message);
+                    }}
+                  >
+                    <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
+                    <span className="text-amber-500">
+                      {phishing_menu.report_phishing === "reported"
+                        ? t("common.reported_as_phishing")
+                        : t("common.report_phishing")}
+                    </span>
+                  </DropdownMenuItem>
+                )}
               {on_block_sender && !is_own_message && (
                 <DropdownMenuItem
                   onClick={(e) => {
@@ -931,6 +884,37 @@ export function ThreadMessageBlock(
 
       <SenderTrustBanner trust={sender_trust} />
 
+      <MessageNoticeRow
+        external_action={external_action}
+        tracker_count={tracker_count}
+        on_load_external_content={(types) =>
+          on_load_external_content?.(message.id, types)
+        }
+        on_open_image_settings={() =>
+          open_settings_target({
+            section: "security",
+            anchor: SETTINGS_ANCHORS.images,
+          })
+        }
+        on_open_unsubscribe_page={async () => {
+          if (!unsubscribe_url) return;
+          if (
+            !(await request_external_link(unsubscribe_url, null, "unsubscribe"))
+          )
+            return;
+          set_unsub_state("done");
+          on_manual_unsubscribed?.();
+        }}
+        on_unsubscribe={async () => {
+          if (!on_unsubscribe) return;
+          set_unsub_state("loading");
+          const result = await on_unsubscribe();
+
+          set_unsub_state(result === "success" ? "done" : "manual");
+        }}
+        unsubscribe_state={unsubscribe_notice_state}
+      />
+
       {message.item_type === "received" &&
         on_not_spam &&
         message.is_spam === true &&
@@ -942,11 +926,18 @@ export function ThreadMessageBlock(
         )}
 
       <div
-        className={`${is_plain_text || show_as_text ? "ps-[52px] pb-4" : "pb-0"} pt-1`}
+        className={`${is_plain_text || show_as_text ? "ps-[52px] pb-4" : "pb-3"} pt-1`}
       >
+        {message.is_sending === true && (
+          <div
+            className={`min-w-0 ${is_plain_text || show_as_text ? "ps-4 pe-4" : "ps-[68px] pe-4"}`}
+          >
+            <PendingSendStatus message_id={message.id} />
+          </div>
+        )}
         {!is_ratchet_undecryptable && (
           <div
-            className={`min-w-0 ${is_plain_text || show_as_text ? "pe-4" : "ps-[52px] pe-4"}`}
+            className={`min-w-0 ${is_plain_text || show_as_text ? "ps-4 pe-4" : "ps-[68px] pe-4"}`}
           >
             <TranslationBanner
               download_bytes={translation.download_bytes}
@@ -960,17 +951,34 @@ export function ThreadMessageBlock(
             />
           </div>
         )}
-        {password_protected ? (
+        {message.payload_unavailable ? (
+          <div className="mx-4 mb-3 rounded-3xl bg-surf-primary px-4 py-3">
+            <p className="text-sm text-txt-muted">
+              {t("common.message_temporarily_unavailable")}
+            </p>
+            <button
+              className="mt-3 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                emit_refresh_requested();
+                emit_mail_soft_refresh();
+              }}
+            >
+              {t("common.unavailable_try_again")}
+            </button>
+          </div>
+        ) : password_protected ? (
           <PgpPasswordProtectedMessage
             body={message.body}
             className="px-4 py-3"
             on_decrypted={set_password_unlocked_body}
           />
         ) : is_ratchet_undecryptable ? (
-          <p className="mx-4 mb-3 rounded-[20px] bg-surf-primary px-4 py-3 text-sm italic text-txt-muted">
+          <p className="mx-4 mb-3 rounded-3xl bg-surf-primary px-4 py-3 text-sm italic text-txt-muted">
             {t("mail.encrypted_message_unavailable")}
           </p>
-        ) : is_sanitize_pending && !show_as_text ? (
+        ) : (is_sanitize_pending && !show_as_text) || is_decrypt_pending ? (
           <div
             aria-hidden="true"
             style={{
@@ -1006,12 +1014,14 @@ export function ThreadMessageBlock(
           onClick={(e) => e.stopPropagation()}
         >
           <AttachmentList
+            decrypted_content_tag={message.decrypted_content_tag}
             e2e_verified={!!message.e2e_verified}
             has_recipient_key={message.has_recipient_key}
             hint_attachment_count={message.attachments?.length ?? 0}
             inline_refs={inline_refs}
             is_external={message.is_external}
             is_local={message.is_sending === true}
+            is_received={message.item_type === "received"}
             mail_item_id={message.id}
             sent_encryption_scope={message.sent_encryption_scope}
           />
@@ -1020,7 +1030,7 @@ export function ThreadMessageBlock(
 
       {!show_inline_reply && (
         <div
-          className={`${is_single_message || is_last_in_thread ? "sticky bottom-0 z-10" : ""} bg-[var(--aster-island-fill)]`}
+          className={`${is_single_message || (is_last_in_thread && is_last_displayed) ? "sticky bottom-0 z-10" : ""} bg-[var(--aster-island-fill)] pt-2 empty:hidden`}
           onClick={(e) => e.stopPropagation()}
         >
           <ThreadMessageActions

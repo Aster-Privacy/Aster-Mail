@@ -139,6 +139,13 @@ function get_features(
       supernova: unlimited,
     },
     {
+      name: t("settings.mta_sts_plan_feature"),
+      free: false,
+      star: false,
+      nova: true,
+      supernova: true,
+    },
+    {
       name: t("settings.feature_scheduled_sending"),
       free: true,
       star: true,
@@ -623,9 +630,7 @@ function FeatureCheck({ included }: { included: boolean }) {
     );
   }
 
-  return (
-    <XMarkIcon className="w-5 h-5 mx-auto text-txt-muted" strokeWidth={2} />
-  );
+  return <XMarkIcon className="w-5 h-5 mx-auto text-txt-muted" />;
 }
 
 function FeatureValue({ value }: { value: string | boolean }) {

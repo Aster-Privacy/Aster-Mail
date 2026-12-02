@@ -28,12 +28,14 @@ import {
 import { CloseIcon } from "@/components/common/icons";
 import { ComposeAttachments } from "@/components/compose/compose_attachments";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
+import { ReplyFromMismatchModal } from "@/components/modals/reply_from_mismatch_modal";
 import { SchedulePicker } from "@/components/compose/schedule_picker";
 import { ExpirationPicker } from "@/components/compose/expiration_picker";
 import { TemplatePicker } from "@/components/compose/template_picker";
 import { SignaturePicker } from "@/components/compose/signature_picker";
 import { SenderSelector } from "@/components/compose/sender_selector";
 import { use_draggable_modal } from "@/hooks/use_draggable_modal";
+import { prevent_drag_text_selection } from "@/lib/drag_selection_lock";
 import { MODAL_SIZES } from "@/constants/modal";
 import { use_should_reduce_motion } from "@/provider";
 import {
@@ -51,6 +53,7 @@ import {
   ComposeToolbar,
   type EditDraftData,
 } from "@/components/compose/compose_shared";
+import { use_mail_drop_attach } from "@/components/compose/use_forward_as_attachment";
 
 interface ComposeModalProps {
   is_open: boolean;
@@ -70,6 +73,7 @@ export function ComposeModal({
   initial_attachments,
 }: ComposeModalProps) {
   const { t } = use_i18n();
+  const attach_dropped_mail = use_mail_drop_attach();
   const reduce_motion = use_should_reduce_motion();
   const [is_minimized, set_is_minimized] = useState(false);
   const [is_expanded, set_is_expanded] = useState(false);
@@ -133,10 +137,10 @@ export function ComposeModal({
             animate={{ opacity: 1, y: 0 }}
             className={`fixed z-50 flex flex-col shadow-[var(--aster-floating-shadow)] bg-[var(--aster-dialog-bg,var(--modal-bg))] ${
               compose_shell_mode(is_minimized, is_expanded) === "minimized"
-                ? "sm:w-[320px] sm:h-auto sm:rounded-t-[var(--aster-radius-floating,16px)]"
+                ? "sm:w-[320px] sm:h-auto sm:rounded-t-[var(--aster-radius-floating)]"
                 : compose_shell_mode(is_minimized, is_expanded) === "expanded"
-                  ? "inset-0 sm:inset-4 sm:w-auto sm:h-auto sm:rounded-[var(--aster-radius-floating,16px)]"
-                  : "inset-0 sm:inset-auto sm:bottom-auto sm:start-auto sm:end-auto sm:h-[600px] sm:w-[700px] sm:max-w-[90vw] sm:max-h-[85vh] sm:rounded-[var(--aster-radius-floating,16px)]"
+                  ? "inset-0 sm:inset-4 sm:w-auto sm:h-auto sm:rounded-[var(--aster-radius-floating)]"
+                  : "inset-0 sm:inset-auto sm:bottom-auto sm:start-auto sm:end-auto sm:h-[600px] sm:w-[700px] sm:max-w-[90vw] sm:max-h-[85vh] sm:rounded-[var(--aster-radius-floating)]"
             }`}
             exit={{ opacity: 0, y: is_mobile ? 100 : 0 }}
             initial={
@@ -166,22 +170,30 @@ export function ComposeModal({
 
               if (files.length > 0) {
                 compose.handle_files_drop(files);
+              } else {
+                attach_dropped_mail(e.dataTransfer, compose.handle_files_drop);
               }
             }}
           >
             <ErrorBoundary fallback={<ComposeErrorFallback />}>
               <div
-                className="flex items-center justify-between px-4 py-2 sm:py-3 border-b border-[var(--aster-floating-divider)] sm:cursor-move select-none"
+                className="flex items-center justify-between px-4 py-2 sm:py-3 border-b border-[var(--aster-floating-divider)] sm:cursor-move select-none sm:touch-none"
+                draggable={false}
                 role="presentation"
-                onMouseDown={handle_drag_start}
+                onMouseDown={prevent_drag_text_selection}
+                onPointerDown={handle_drag_start}
               >
-                <h2 className="text-sm font-medium text-txt-primary">
+                <h2
+                  className="text-sm font-medium text-txt-primary select-none"
+                  draggable={false}
+                >
                   {edit_draft ? t("mail.edit_draft") : t("common.new_message")}
                 </h2>
                 <div
                   className="flex items-center gap-1"
                   role="presentation"
                   onMouseDown={(e) => e.stopPropagation()}
+                  onPointerDown={(e) => e.stopPropagation()}
                 >
                   <button
                     className="hidden sm:flex transition-colors duration-150 p-1.5 w-7 h-7 items-center justify-center rounded hover_bg text-txt-muted"
@@ -248,7 +260,10 @@ export function ComposeModal({
                 <div className="flex-1 flex flex-col min-h-0">
                   <div className="pt-3 relative z-20">
                     <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]">
-                      <span className="text-sm flex-shrink-0 text-txt-tertiary">
+                      <span
+                        className="text-sm flex-shrink-0 text-txt-tertiary select-none"
+                        draggable={false}
+                      >
                         {t("mail.from")}
                       </span>
                       <SenderSelector
@@ -259,6 +274,7 @@ export function ComposeModal({
                         is_creating_ghost={compose.ghost_mode.is_creating}
                         on_create_ghost={compose.ghost_mode.toggle_ghost_mode}
                         on_select={compose.set_selected_sender}
+                        on_select_typed={compose.select_typed_sender}
                         on_set_ghost_expiry={
                           compose.ghost_mode.set_ghost_expiry_days
                         }
@@ -373,6 +389,8 @@ export function ComposeModal({
                 title={t("common.unsaved_changes_title")}
                 variant="danger"
               />
+
+              <ReplyFromMismatchModal {...compose.reply_from_mismatch} />
             </ErrorBoundary>
           </motion.div>
         </>

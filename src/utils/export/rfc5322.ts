@@ -40,6 +40,7 @@ import {
 import { safe_boundary_for } from "./boundary";
 
 import { repair_comment_markup } from "@/lib/html_sanitizer_utils";
+import { drop_blanks_before_newlines } from "@/lib/whitespace_runs";
 
 export interface ExportAttachment {
   filename: string;
@@ -99,8 +100,7 @@ function html_to_text_fallback(html: string): string {
     .forEach((el) => el.after("\n"));
   const text = doc.body.textContent ?? "";
 
-  return text
-    .replace(/[ \t]+\n/g, "\n")
+  return drop_blanks_before_newlines(text)
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
@@ -218,7 +218,7 @@ async function* emit_attachment_part(
   att: ExportAttachment,
 ): AsyncGenerator<Uint8Array> {
   const cid_header = att.content_id
-    ? `Content-ID: <${att.content_id}>\r\n`
+    ? `Content-ID: <${att.content_id.replace(/[\r\n]/g, "")}>\r\n`
     : "";
   const disposition = att.is_inline ? "inline" : "attachment";
 

@@ -94,6 +94,7 @@ import {
   begin_read_change,
   is_read_ticket_current,
 } from "@/services/read_intent";
+import { report_spam_with_retract } from "@/components/email/viewer_shared/report_phishing";
 
 const EMIT_UPDATED_MAX = 200;
 
@@ -184,6 +185,7 @@ interface UseInboxToolbarActionsOptions {
   tags_lookup: Map<string, { name: string; color?: string; icon?: string }>;
   preferences: {
     confirm_before_delete: boolean;
+    confirm_before_permanent_delete?: boolean;
     confirm_before_spam: boolean;
     confirm_before_archive: boolean;
     conversation_grouping?: boolean;
@@ -397,14 +399,8 @@ export function use_inbox_toolbar_actions({
           reindex_ids(uncovered_thread_ids);
         }
       }
-      if (sender && !is_outgoing) {
-        report_spam_sender(sender).catch((caught) =>
-          ignore_error(
-            "components/email/inbox/use_inbox_toolbar_actions:use_inbox_toolbar_actions",
-            caught,
-          ),
-        );
-      }
+      const retract_report =
+        sender && !is_outgoing ? report_spam_with_retract(sender) : null;
       show_action_toast({
         message:
           same_sender_emails.length > 0
@@ -427,14 +423,7 @@ export function use_inbox_toolbar_actions({
           reindex_ids(
             Array.from(new Set([...combined_ids, ...removed_thread_ids])),
           );
-          if (sender) {
-            remove_spam_sender(sender).catch((caught) =>
-              ignore_error(
-                "components/email/inbox/use_inbox_toolbar_actions:use_inbox_toolbar_actions",
-                caught,
-              ),
-            );
-          }
+          void retract_report?.();
           window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
         },
       });
@@ -1174,6 +1163,8 @@ export function use_inbox_toolbar_actions({
     handle_empty_trash: delete_actions.handle_empty_trash,
     confirm_empty_trash: delete_actions.confirm_empty_trash,
     cancel_empty_trash: delete_actions.cancel_empty_trash,
+    dont_ask_empty_trash: delete_actions.dont_ask_empty_trash,
+    set_dont_ask_empty_trash: delete_actions.set_dont_ask_empty_trash,
     handle_toolbar_mark_read,
     handle_toolbar_mark_unread,
     handle_toolbar_toggle_star,

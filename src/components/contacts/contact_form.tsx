@@ -331,7 +331,7 @@ export function ContactForm({
         ref={dialog_ref}
         aria-labelledby="contact_form_title"
         aria-modal="true"
-        className="relative w-full max-w-lg rounded-[var(--aster-radius-floating,16px)] overflow-hidden bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+        className="relative w-full max-w-lg rounded-[var(--aster-radius-floating)] overflow-hidden bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
         role="dialog"
         tabIndex={-1}
       >
@@ -415,7 +415,7 @@ export function ContactForm({
           </div>
           <button
             aria-label={t("common.close")}
-            className="p-2 -me-2 -mt-2 rounded-[14px] transition-colors hover:bg-[var(--aster-hover)]"
+            className="p-2 -me-2 -mt-2 rounded-xl transition-colors hover:bg-[var(--aster-hover)]"
             type="button"
             onClick={handle_close}
           >

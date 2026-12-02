@@ -63,6 +63,7 @@ import { get_badge_visual } from "@/components/ui/badge_registry";
 import { set_my_badge_prefs } from "@/stores/my_badge_prefs_store";
 import { ignore_error } from "@/lib/ignore_error";
 import {
+  allow_recovery_email_delivery,
   get_recovery_email,
   save_recovery_email,
   INVALID_RECOVERY_EMAIL_CODE,
@@ -77,12 +78,14 @@ import { MAX_DISPLAY_NAME_LENGTH } from "@/services/sanitize";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { use_primary_identity } from "@/lib/primary_identity";
 import { format_date } from "@/utils/date_format";
+import { is_reauth_required } from "@/services/api/step_up";
 import { ChangePrimaryAddressModal } from "@/components/settings/change_primary_address_modal";
 import {
   load_primary_address_eligibility,
   primary_address_eligibility_failed,
   type PrimaryAddressEligibility,
 } from "@/services/api/primary_address";
+import { is_email_shape } from "@/lib/email_shape";
 
 function mask_email(email: string): string {
   const [local, domain] = email.split("@");
@@ -119,7 +122,7 @@ function RecoveryModal({
   const handle_save = async () => {
     const trimmed_email = email.trim();
 
-    if (!trimmed_email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed_email)) {
+    if (!trimmed_email || !is_email_shape(trimmed_email)) {
       set_error(t("common.enter_valid_email"));
 
       return;
@@ -156,6 +159,9 @@ function RecoveryModal({
           }
         />
         {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
+        <p className="mt-3 text-xs text-txt-muted">
+          {t("common.recovery_email_readable_notice")}
+        </p>
       </ModalBody>
       <ModalFooter>
         <Button variant="ghost" onClick={on_close}>
@@ -202,6 +208,7 @@ export function AccountSection({
   const [recovery, set_recovery] =
     useState<RecoveryEmailData>(EMPTY_RECOVERY_EMAIL);
   const [recovery_load_failed, set_recovery_load_failed] = useState(false);
+  const [allowing_delivery, set_allowing_delivery] = useState(false);
   const [show_recovery_modal, set_show_recovery_modal] = useState(false);
   const [resending, set_resending] = useState(false);
   const [show_step_up, set_show_step_up] = useState(false);
@@ -388,7 +395,8 @@ export function AccountSection({
 
     const r = await save_recovery_email(normalized, vault);
 
-    if (r.code === "STEP_UP_REQUIRED" || r.code === "TOTP_REQUIRED") {
+    if (r.held) return;
+    if (is_reauth_required(r.server_code)) {
       request_recovery_step_up(normalized);
 
       return;
@@ -420,6 +428,11 @@ export function AccountSection({
         credentials,
       );
 
+      if (r.held) {
+        set_show_step_up(false);
+
+        return;
+      }
       if (r.code === "CONFLICT") {
         throw new Error(r.error || t("common.recovery_conflict"));
       }
@@ -440,6 +453,12 @@ export function AccountSection({
     } else {
       const r = await remove_recovery_email(credentials);
 
+      if (r.held) {
+        set_show_step_up(false);
+
+        return;
+      }
+
       if (r.error || !r.data?.success) {
         throw new Error(r.error || t("common.step_up_error"));
       }
@@ -447,6 +466,21 @@ export function AccountSection({
       set_recovery(EMPTY_RECOVERY_EMAIL);
       set_show_step_up(false);
       show_toast(t("common.recovery_email_removed"), "success");
+    }
+  };
+
+  const handle_allow_delivery = async () => {
+    if (allowing_delivery) return;
+    set_allowing_delivery(true);
+    try {
+      if (await allow_recovery_email_delivery(recovery)) {
+        set_recovery({ ...recovery, needs_server_copy: false });
+        show_toast(t("common.recovery_email_delivery_allowed"), "success");
+      } else {
+        show_toast(t("common.recovery_email_delivery_failed"), "error");
+      }
+    } finally {
+      set_allowing_delivery(false);
     }
   };
 
@@ -734,6 +768,14 @@ export function AccountSection({
               set_show_recovery_modal(true);
             }}
           />
+          {recovery.needs_server_copy && (
+            <SettingsRow
+              description={t("common.recovery_email_delivery_description")}
+              label={t("common.recovery_email_delivery_allow")}
+              on_press={() => void handle_allow_delivery()}
+              trailing={allowing_delivery ? <Spinner size="xs" /> : undefined}
+            />
+          )}
           {recovery.exists && !recovery.verified && (
             <SettingsRow
               label={t("common.resend")}

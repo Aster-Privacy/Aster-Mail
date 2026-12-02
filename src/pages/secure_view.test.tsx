@@ -53,7 +53,8 @@ vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => h.i18n,
 }));
 
-vi.mock("@/services/crypto/secure_message_crypto", () => ({
+vi.mock("@/services/crypto/secure_message_crypto", async (original) => ({
+  ...(await original<typeof import("@/services/crypto/secure_message_crypto")>()),
   derive_auth_proof: h.derive_auth_proof,
   decrypt_secure_message: h.decrypt_secure_message,
 }));
@@ -69,6 +70,10 @@ vi.mock("@/lib/html_sanitizer", () => ({
 
 vi.mock("@/lib/secure_view_inline_images", () => ({
   inline_secure_view_images: (html: string) => html,
+}));
+
+vi.mock("@/components/email/pdf_preview_modal", () => ({
+  PdfPreviewModal: () => null,
 }));
 
 declare global {
@@ -265,6 +270,7 @@ describe("secure view page actions", () => {
       TYPED_SECRET,
       "c2FsdHNhbHRzYWx0c2FsdA",
       expect.anything(),
+      1,
     );
     expect(container.textContent).toContain("Quarterly numbers");
 
@@ -283,6 +289,31 @@ describe("secure view page actions", () => {
     expect(serialized_requests()).not.toContain(SERVER_FIELD);
     expect(h.derive_secure_view_key).not.toHaveBeenCalled();
     expect(container.querySelector("textarea")).toBeNull();
+  });
+
+  it("sends no proof when a server presents an end-to-end encrypted view as a password view with weak settings", async () => {
+    route_requests(
+      legacy_view({
+        password_kdf: {
+          ...PASSWORD_KDF,
+          memory_kib: 64,
+          iterations: 1,
+          parallelism: 1,
+        },
+      }),
+      LEGACY_CONTENT,
+    );
+
+    await render_page();
+    await unlock();
+
+    expect(h.derive_secure_view_key).not.toHaveBeenCalled();
+    expect(h.derive_auth_proof).not.toHaveBeenCalled();
+    expect(
+      fetch_mock.mock.calls.some(([url]) => String(url).endsWith("/verify")),
+    ).toBe(false);
+    expect(serialized_requests()).not.toContain(TYPED_SECRET);
+    expect(container.textContent).not.toContain("Quarterly numbers");
   });
 
   it("sends nothing when an end-to-end encrypted view arrives without a salt", async () => {
@@ -385,6 +416,47 @@ describe("secure view page actions", () => {
     expect(serialized_requests()).not.toContain(TYPED_SECRET);
     expect(serialized_requests()).not.toContain(SERVER_FIELD);
     expect(container.textContent).not.toContain("Quarterly numbers");
+  });
+
+  it("lists decrypted attachments with previews only for safe files", async () => {
+    h.decrypt_secure_message.mockResolvedValue({
+      subject: "Quarterly numbers",
+      body: "<p>Revenue is up.</p>",
+      attachments: [
+        {
+          filename: "chart.png",
+          content_type: "image/png",
+          size_bytes: 8,
+          data: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        },
+        {
+          filename: "logo.png",
+          content_type: "image/png",
+          size_bytes: 12,
+          data: new TextEncoder().encode("<svg></svg>"),
+        },
+      ],
+    });
+    route_requests(metadata({}), {
+      is_zero_knowledge: true,
+      kdf_salt: "c2FsdHNhbHRzYWx0c2FsdA",
+      encrypted_subject: { ciphertext: "a", nonce: "b" },
+      encrypted_body: { ciphertext: "c", nonce: "d" },
+    });
+
+    await render_page();
+    await unlock();
+
+    const rows = container.querySelectorAll('[data-testid="secure-attachment"]');
+
+    expect(rows).toHaveLength(2);
+    expect(
+      rows[0].querySelector('[data-testid="secure-attachment-preview"]'),
+    ).not.toBeNull();
+    expect(
+      rows[1].querySelector('[data-testid="secure-attachment-preview"]'),
+    ).toBeNull();
+    expect(container.querySelectorAll("iframe")).toHaveLength(1);
   });
 
   it("keeps a server-encrypted view closed after a wrong entry", async () => {

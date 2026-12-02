@@ -21,6 +21,8 @@
 import type { DecryptedThreadMessage } from "@/types/thread";
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
+import { quotable_source } from "@/lib/html_text";
+import { clean_quoted_history_html } from "@/lib/quoted_history_clean";
 import {
   useState,
   useCallback,
@@ -40,7 +42,10 @@ import { use_email_dark_mode } from "@/components/email/use_email_dark_mode";
 import { use_email_detail } from "@/components/email/hooks/use_email_detail";
 import { use_sender_aliases } from "@/hooks/use_sender_aliases";
 import { build_reply_recipient_for_message } from "@/components/email/build_reply_recipient";
-import { resolve_received_reply_from } from "@/components/email/delivery_reply_address";
+import {
+  build_forward_from_candidates,
+  resolve_received_reply_from,
+} from "@/components/email/delivery_reply_address";
 import { use_email_actions } from "@/hooks/use_email_actions";
 import { remove_email_from_view_cache } from "@/hooks/use_email_list";
 import { use_date_format } from "@/hooks/use_date_format";
@@ -61,6 +66,7 @@ import { update_item_metadata } from "@/services/crypto/mail_metadata";
 import { emit_mail_item_updated } from "@/hooks/mail_events";
 import { get_read_intent } from "@/services/read_intent";
 import { current_opened_mail_scope } from "@/services/user_opened_mail";
+import { resolve_menu_message } from "@/pages/mobile/menu_read_state";
 import { preload_email_detail } from "@/components/email/hooks/use_email_detail";
 import { haptic_impact } from "@/native/haptic_feedback";
 import { block_sender } from "@/services/api/blocked_senders";
@@ -588,6 +594,11 @@ export function use_mobile_mail_detail() {
     });
   }, [expanded_ids, message_ids_key, pending_thread_count]);
 
+  const live_menu_message = useMemo(
+    () => resolve_menu_message(menu_message, display_messages, read_ids),
+    [menu_message, display_messages, read_ids],
+  );
+
   const first_unread_id = useMemo(() => {
     const unread = display_messages.find(
       (m) => !m.is_read && !read_ids.has(m.id),
@@ -863,7 +874,7 @@ export function use_mobile_mail_detail() {
   const dispatch_compose = useCallback(
     (msg: DecryptedThreadMessage, mode: "reply" | "reply_all" | "forward") => {
       const subject = msg.subject || "";
-      const body = msg.body || "";
+      const body = quotable_source(msg);
       const escape_html = (text: string): string =>
         text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       const quote_header =
@@ -878,7 +889,7 @@ export function use_mobile_mail_detail() {
       const include_quoted =
         mode === "forward" || reply_includes_quoted_by_default();
       const quoted = include_quoted
-        ? `<br><br><div class="aster_quote"><div class="aster_quote_attr">${quote_header}</div><blockquote class="aster_quote_body" style="margin:0 0 0 0.8ex;border-left:1px solid #ccc;padding-left:1ex">${sanitize_outgoing_html(inline_email_css(strip_aster_footers_html(body)))}</blockquote></div>`
+        ? `<br><br><div class="aster_quote"><div class="aster_quote_attr">${quote_header}</div><blockquote class="aster_quote_body" style="margin:0 0 0 0.8ex;border-left:1px solid #ccc;padding-left:1ex">${sanitize_outgoing_html(inline_email_css(strip_aster_footers_html(mode === "forward" ? body : clean_quoted_history_html(body))))}</blockquote></div>`
         : "";
       const rfc_message_id = resolve_reply_references(
         msg,
@@ -903,6 +914,19 @@ export function use_mobile_mail_detail() {
               },
               own_addresses,
             );
+      const routing_token =
+        msg.routing_token ??
+        (msg.id === detail.mail_item?.id
+          ? detail.mail_item?.routing_token
+          : undefined);
+      const thread_addresses = build_forward_from_candidates({
+        is_own_message: msg.item_type === "sent",
+        sender_email: msg.sender_email,
+        routing_token,
+        raw_headers: msg.raw_headers,
+        to_emails: (msg.to_recipients ?? []).map((r) => r.email),
+        cc_emails: (msg.cc_recipients ?? []).map((r) => r.email),
+      });
 
       if (mode === "forward") {
         window.dispatchEvent(
@@ -919,6 +943,7 @@ export function use_mobile_mail_detail() {
               forward_from_id: msg.id,
               thread_token,
               from_email,
+              thread_addresses,
             },
           }),
         );
@@ -972,6 +997,7 @@ export function use_mobile_mail_detail() {
               rfc_message_id,
               thread_token,
               from_email,
+              thread_addresses,
             },
           }),
         );
@@ -1040,7 +1066,10 @@ export function use_mobile_mail_detail() {
     if (menu_message) {
       const target = menu_message;
 
-      request_spam(() => detail.handle_per_message_report_phishing(target));
+      request_spam(
+        () => detail.handle_per_message_report_phishing(target),
+        target.is_spam === true,
+      );
     }
     set_menu_message(null);
   }, [detail, menu_message, request_spam]);
@@ -1158,12 +1187,7 @@ export function use_mobile_mail_detail() {
 
   const handle_load_external_content = useCallback(
     (message_id: string) => {
-      grant_remote_content(message_id, [
-        "image",
-        "font",
-        "css",
-        "tracking_pixel",
-      ]);
+      grant_remote_content(message_id, ["image", "font", "css"]);
     },
     [grant_remote_content],
   );
@@ -1357,6 +1381,7 @@ export function use_mobile_mail_detail() {
     opened_message_ref,
     scroll_ref,
     display_messages,
+    live_menu_message,
     pending_thread_count,
     pending_row_count,
     first_unread_id,

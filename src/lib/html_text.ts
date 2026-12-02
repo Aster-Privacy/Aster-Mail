@@ -22,6 +22,8 @@ import { split_autolinks } from "./autolink";
 import { is_transparent_color_value } from "./html_sanitizer_css";
 import { looks_format_flowed, unflow_format_flowed } from "./format_flowed";
 import { repair_comment_markup } from "./html_sanitizer_utils";
+import { with_inert_html } from "./inert_html";
+import { is_js_whitespace, trim_start_index } from "./linear_trim";
 import {
   LITERAL_TEXT_CLASS,
   looks_like_patch,
@@ -255,6 +257,52 @@ export function strip_quoted_sections(content: string): string {
   return strip_html_tags(own_content).trim() ? own_content : content;
 }
 
+export function trailing_background_value(declaration: string): string | null {
+  let tail_start = 0;
+
+  for (let index = declaration.length - 1; index >= 0; index -= 1) {
+    const code = declaration.charCodeAt(index);
+
+    if (code === 59 || code === 34 || code === 39) {
+      tail_start = index + 1;
+      break;
+    }
+  }
+
+  const lower = ascii_lower(declaration);
+
+  for (
+    let index = lower.indexOf("background", tail_start);
+    index !== -1;
+    index = lower.indexOf("background", index + 1)
+  ) {
+    const name_end = index + "background".length;
+    let colon = -1;
+
+    if (lower.startsWith("-color", name_end)) {
+      const after = trim_start_index(
+        declaration,
+        is_js_whitespace,
+        name_end + "-color".length,
+      );
+
+      if (declaration.charCodeAt(after) === 58) colon = after;
+    }
+
+    if (colon === -1) {
+      const after = trim_start_index(declaration, is_js_whitespace, name_end);
+
+      if (declaration.charCodeAt(after) === 58) colon = after;
+    }
+
+    if (colon === -1) continue;
+
+    return colon + 1 < declaration.length ? declaration.slice(colon + 1) : null;
+  }
+
+  return null;
+}
+
 function has_designed_background_style(content: string): boolean {
   const declarations = content.match(
     /style\s*=\s*["'][^"']*background(?:-color)?\s*:\s*[^;"']+/gi,
@@ -263,10 +311,7 @@ function has_designed_background_style(content: string): boolean {
   if (!declarations) return false;
 
   return declarations.some((declaration) => {
-    const value_match = declaration.match(
-      /background(?:-color)?\s*:\s*([^;"']+)$/i,
-    );
-    const value = value_match ? value_match[1].trim() : "";
+    const value = (trailing_background_value(declaration) ?? "").trim();
 
     return value.length > 0 && !is_transparent_color_value(value);
   });
@@ -549,39 +594,560 @@ export function strip_html_tags_bounded(
   return strip_html_tags(html);
 }
 
+const CDATA_OPEN = "<![CDATA[";
+
+const CDATA_CLOSE = "]]>";
+
+export function strip_cdata_sections(html: string): string {
+  let start = html.indexOf(CDATA_OPEN);
+
+  if (start === -1) return html;
+
+  let result = "";
+  let cursor = 0;
+
+  while (start !== -1) {
+    const end = html.indexOf(CDATA_CLOSE, start + CDATA_OPEN.length);
+
+    if (end === -1) break;
+
+    result += html.slice(cursor, start);
+    cursor = end + CDATA_CLOSE.length;
+    start = html.indexOf(CDATA_OPEN, cursor);
+  }
+
+  return result + html.slice(cursor);
+}
+
+export function ascii_lower(value: string): string {
+  return value.replace(/[A-Z]+/g, (run) => run.toLowerCase());
+}
+
+export function is_ascii_word_code(code: number): boolean {
+  return (
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 90) ||
+    (code >= 97 && code <= 122) ||
+    code === 95
+  );
+}
+
+export function next_char_table(
+  value: string,
+  predicate: (code: number) => boolean,
+): Int32Array {
+  const table = new Int32Array(value.length + 1);
+  let next = -1;
+
+  table[value.length] = -1;
+
+  for (let index = value.length - 1; index >= 0; index -= 1) {
+    if (predicate(value.charCodeAt(index))) next = index;
+    table[index] = next;
+  }
+
+  return table;
+}
+
+export function next_hit_table(
+  length: number,
+  is_hit: (index: number) => boolean,
+): Int32Array {
+  const table = new Int32Array(length + 1);
+  let next = -1;
+
+  table[length] = -1;
+
+  for (let index = length - 1; index >= 0; index -= 1) {
+    if (is_hit(index)) next = index;
+    table[index] = next;
+  }
+
+  return table;
+}
+
+export function next_needle_table(haystack: string, needle: string): Int32Array {
+  const table = new Int32Array(haystack.length + 1).fill(-1);
+  let filled = 0;
+
+  for (
+    let found = haystack.indexOf(needle);
+    found !== -1;
+    found = haystack.indexOf(needle, found + 1)
+  ) {
+    table.fill(found, filled, found + 1);
+    filled = found + 1;
+  }
+
+  return table;
+}
+
+export function table_lookup(table: Int32Array, index: number): number {
+  return index < table.length ? table[index] : -1;
+}
+
+export interface PairedElementMatch {
+  start: number;
+  content_start: number;
+  content_end: number;
+  end: number;
+  name_index: number;
+}
+
+export interface PairedElementOptions {
+  word_boundary: boolean;
+  open_tag: boolean;
+}
+
+export function find_paired_elements(
+  html: string,
+  names: readonly string[],
+  options: PairedElementOptions,
+): PairedElementMatch[] {
+  const matches: PairedElementMatch[] = [];
+  const lower = ascii_lower(html);
+  let index = lower.indexOf("<");
+
+  if (index === -1) return matches;
+
+  const next_gt = options.open_tag
+    ? next_char_table(html, (code) => code === 62)
+    : null;
+  const closers = names.map((name) => next_needle_table(lower, `</${name}>`));
+
+  while (index !== -1) {
+    let found: PairedElementMatch | null = null;
+
+    for (let name_index = 0; name_index < names.length; name_index += 1) {
+      const name = names[name_index];
+
+      if (!lower.startsWith(name, index + 1)) continue;
+
+      const name_end = index + 1 + name.length;
+
+      if (
+        options.word_boundary &&
+        name_end < html.length &&
+        is_ascii_word_code(html.charCodeAt(name_end))
+      ) {
+        continue;
+      }
+
+      let content_start = name_end;
+
+      if (next_gt) {
+        const gt = table_lookup(next_gt, name_end);
+
+        if (gt === -1) continue;
+
+        content_start = gt + 1;
+      }
+
+      const close = table_lookup(closers[name_index], content_start);
+
+      if (close === -1) continue;
+
+      found = {
+        start: index,
+        content_start,
+        content_end: close,
+        end: close + name.length + 3,
+        name_index,
+      };
+      break;
+    }
+
+    if (found) {
+      matches.push(found);
+      index = lower.indexOf("<", found.end);
+    } else {
+      index = lower.indexOf("<", index + 1);
+    }
+  }
+
+  return matches;
+}
+
+export function replace_matched_ranges<T extends { start: number; end: number }>(
+  value: string,
+  matches: readonly T[],
+  replacer: (match: T) => string,
+): string {
+  if (matches.length === 0) return value;
+
+  let result = "";
+  let cursor = 0;
+
+  for (const match of matches) {
+    result += value.slice(cursor, match.start) + replacer(match);
+    cursor = match.end;
+  }
+
+  return result + value.slice(cursor);
+}
+
+const BLOCK_BOUNDARY_SELECTOR =
+  "p, div, li, ul, ol, dl, dt, dd, table, thead, tbody, tfoot, tr, td, th, h1, h2, h3, h4, h5, h6, section, article, header, footer, nav, aside, main, blockquote, pre, center, form, hr, button";
+
+function space_block_boundaries(doc: Document, root: ParentNode): void {
+  root.querySelectorAll("br, hr").forEach((el) => {
+    el.replaceWith(doc.createTextNode(" "));
+  });
+
+  root.querySelectorAll(BLOCK_BOUNDARY_SELECTOR).forEach((el) => {
+    el.prepend(doc.createTextNode(" "));
+    el.append(doc.createTextNode(" "));
+  });
+}
+
+export function spaced_text_content(element: Element): string {
+  const clone = element.cloneNode(true) as Element;
+
+  space_block_boundaries(element.ownerDocument, clone);
+
+  return clone.textContent ?? "";
+}
+
 export function strip_html_tags(html: string): string {
   if (!html || typeof html !== "string") return "";
 
   if (typeof DOMParser === "undefined") return "";
 
-  let doc: Document;
+  let text: string;
 
   try {
-    doc = new DOMParser().parseFromString(
-      repair_comment_markup(html),
-      "text/html",
+    text = with_inert_html(
+      repair_comment_markup(strip_cdata_sections(html)),
+      (doc) => {
+        doc
+          .querySelectorAll(
+            "script, style, head, title, noscript, template, iframe, object, embed, xml",
+          )
+          .forEach((el) => el.remove());
+
+        space_block_boundaries(doc, doc);
+
+        return doc.body?.textContent || "";
+      },
     );
   } catch {
     return "";
   }
 
-  doc
-    .querySelectorAll(
-      "script, style, head, noscript, template, iframe, object, embed",
-    )
-    .forEach((el) => el.remove());
-
-  doc.querySelectorAll("br").forEach((el) => {
-    el.replaceWith(doc.createTextNode(" "));
-  });
-
-  doc
-    .querySelectorAll("p, div, li, td, tr, h1, h2, h3, h4, h5, h6")
-    .forEach((el) => {
-      el.append(doc.createTextNode(" "));
-    });
-
-  const text = doc.body?.textContent || "";
-
   return unwrap_markdown_links(text).replace(/\s+/g, " ").trim();
+}
+
+export function quotable_source(message: {
+  body?: string;
+  html_content?: string;
+}): string {
+  return message.html_content || message.body || "";
+}
+
+const CSS_AT_RULE_NAMES = new Set([
+  "charset",
+  "container",
+  "counter-style",
+  "document",
+  "font-face",
+  "font-feature-values",
+  "import",
+  "keyframes",
+  "layer",
+  "media",
+  "namespace",
+  "page",
+  "property",
+  "supports",
+  "viewport",
+]);
+
+const CSS_STATEMENT_AT_RULE_NAMES = new Set([
+  "charset",
+  "import",
+  "layer",
+  "namespace",
+]);
+
+const CSS_AT_RULE_NAME_PATTERN = /@(?:-[a-z]+-)?([a-z][a-z-]*)/iy;
+
+const CSS_SELECTOR_TOKEN_PATTERN =
+  /^([a-z][a-z0-9]*|\*)?((?:[.#][\w-]+|\[[^\]]*\]|::?[a-z-]+(?:\([^)]*\))?)*)$/i;
+
+const CSS_TYPE_SELECTORS = new Set([
+  "*",
+  "a",
+  "abbr",
+  "address",
+  "article",
+  "aside",
+  "b",
+  "big",
+  "blockquote",
+  "body",
+  "br",
+  "button",
+  "caption",
+  "center",
+  "cite",
+  "code",
+  "col",
+  "colgroup",
+  "dd",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "figcaption",
+  "figure",
+  "font",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hr",
+  "html",
+  "i",
+  "iframe",
+  "img",
+  "input",
+  "label",
+  "li",
+  "main",
+  "mark",
+  "nav",
+  "ol",
+  "p",
+  "picture",
+  "pre",
+  "s",
+  "section",
+  "small",
+  "span",
+  "strike",
+  "strong",
+  "sub",
+  "sup",
+  "svg",
+  "table",
+  "tbody",
+  "td",
+  "tfoot",
+  "th",
+  "thead",
+  "tr",
+  "u",
+  "ul",
+  "video",
+]);
+
+function is_css_selector_token(token: string): boolean {
+  const match = CSS_SELECTOR_TOKEN_PATTERN.exec(token);
+
+  if (!match) return false;
+
+  const type_selector = match[1]?.toLowerCase();
+  const qualifiers = match[2] ?? "";
+
+  if (!type_selector) return qualifiers.length > 0;
+
+  return CSS_TYPE_SELECTORS.has(type_selector);
+}
+
+const CSS_DECLARATION_PATTERN = /^(-{0,2}[a-z][a-z0-9_-]*)\s*:[^;{}]*$/i;
+
+const CSS_SINGLE_WORD_PROPERTIES = new Set([
+  "background",
+  "border",
+  "bottom",
+  "clear",
+  "clip",
+  "color",
+  "content",
+  "cursor",
+  "direction",
+  "display",
+  "filter",
+  "flex",
+  "float",
+  "font",
+  "gap",
+  "grid",
+  "height",
+  "left",
+  "margin",
+  "opacity",
+  "outline",
+  "overflow",
+  "padding",
+  "position",
+  "right",
+  "src",
+  "top",
+  "transform",
+  "transition",
+  "visibility",
+  "width",
+  "zoom",
+]);
+
+const CSS_LEADING_NOISE_PATTERN = /\s+|<!--|--!?>|\/\*[\s\S]*?\*\//y;
+
+const CSS_SELECTOR_LIMIT = 512;
+
+const CSS_BLOCK_LIMIT = 8192;
+
+const CSS_SCAN_LIMIT = 131072;
+
+function is_css_selector(selector: string): boolean {
+  const trimmed = selector.trim();
+
+  if (!trimmed) return false;
+
+  return trimmed.split(",").every((part) => {
+    const tokens = part
+      .trim()
+      .split(/\s*[>+~]\s*|\s+/)
+      .filter(Boolean);
+
+    return (
+      tokens.length > 0 &&
+      tokens.every(is_css_selector_token)
+    );
+  });
+}
+
+function is_css_declaration_block(block: string): boolean {
+  const declarations = block
+    .split(";")
+    .map((declaration) => declaration.trim())
+    .filter(Boolean);
+
+  return (
+    declarations.length > 0 &&
+    declarations.every((declaration) => {
+      const match = CSS_DECLARATION_PATTERN.exec(declaration);
+
+      if (!match) return false;
+
+      const property = match[1].toLowerCase();
+
+      return property.includes("-") || CSS_SINGLE_WORD_PROPERTIES.has(property);
+    })
+  );
+}
+
+function skip_css_at_rule(text: string, start: number): number {
+  CSS_AT_RULE_NAME_PATTERN.lastIndex = start;
+  const name = CSS_AT_RULE_NAME_PATTERN.exec(text);
+
+  if (!name) return -1;
+
+  const rule_name = name[1].toLowerCase();
+
+  if (!CSS_AT_RULE_NAMES.has(rule_name)) return -1;
+
+  const semicolon = text.indexOf(";", start);
+  const open = text.indexOf("{", start);
+
+  if (semicolon !== -1 && (open === -1 || semicolon < open)) {
+    if (!CSS_STATEMENT_AT_RULE_NAMES.has(rule_name)) return -1;
+
+    return semicolon - start <= CSS_SELECTOR_LIMIT ? semicolon + 1 : -1;
+  }
+
+  if (open === -1 || open - start > CSS_SELECTOR_LIMIT) return -1;
+
+  const limit = Math.min(text.length, start + CSS_SCAN_LIMIT);
+  let depth = 0;
+
+  for (let index = open; index < limit; index += 1) {
+    if (text[index] === "{") depth += 1;
+    else if (text[index] === "}") {
+      depth -= 1;
+
+      if (depth === 0) return index + 1;
+    }
+  }
+
+  return -1;
+}
+
+function skip_css_rule(
+  text: string,
+  start: number,
+  allow_empty_block: boolean,
+): number {
+  const open = text.indexOf("{", start);
+
+  if (open === -1 || open - start > CSS_SELECTOR_LIMIT) return -1;
+
+  const close = text.indexOf("}", open + 1);
+
+  if (close === -1 || close - open > CSS_BLOCK_LIMIT) return -1;
+
+  const block = text.slice(open + 1, close);
+
+  if (block.includes("{")) return -1;
+  if (!is_css_selector(text.slice(start, open))) return -1;
+
+  if (!block.trim()) return allow_empty_block ? close + 1 : -1;
+
+  return is_css_declaration_block(block) ? close + 1 : -1;
+}
+
+export function strip_leading_css_rules(text: string): string {
+  if (!text || typeof text !== "string") return "";
+
+  let cursor = 0;
+  let kept_from = 0;
+
+  while (cursor < text.length && cursor < CSS_SCAN_LIMIT) {
+    CSS_LEADING_NOISE_PATTERN.lastIndex = cursor;
+
+    if (CSS_LEADING_NOISE_PATTERN.exec(text)) {
+      cursor = CSS_LEADING_NOISE_PATTERN.lastIndex;
+
+      if (kept_from > 0) kept_from = cursor;
+
+      continue;
+    }
+
+    const end =
+      text[cursor] === "@"
+        ? skip_css_at_rule(text, cursor)
+        : skip_css_rule(text, cursor, kept_from > 0);
+
+    if (end === -1) break;
+
+    cursor = end;
+    kept_from = end;
+  }
+
+  return kept_from === 0 ? text : text.slice(kept_from).trimStart();
+}
+
+export function has_leading_css_rules(text: string): boolean {
+  return !!text && strip_leading_css_rules(text) !== text;
+}
+
+export function preview_body_source(
+  body_text: string | undefined,
+  body_html: string | undefined,
+): string {
+  const text = body_text ?? "";
+  const html = body_html ?? "";
+
+  if (text && html && has_leading_css_rules(text)) return html;
+
+  return text || html;
+}
+
+export function html_to_preview_text(source: string, min_chars: number): string {
+  return strip_leading_css_rules(strip_html_tags_bounded(source, min_chars));
 }

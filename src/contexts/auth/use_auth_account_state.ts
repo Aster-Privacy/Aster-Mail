@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { start_startup_list_prefetch } from "@/services/startup_list_prefetch";
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 import type { AuthState } from "./auth_types";
 
@@ -36,9 +37,11 @@ import {
 import {
   decrypt_vault_with_lock,
   ensure_level2_storage,
+  record_password_strength_from_input,
 } from "./vault_decryption";
 import {
   obtain_sibling_session,
+  should_attempt_boot_handoff,
   type SiblingSessionLogin,
 } from "./sibling_session_handoff";
 import { purge_all_local_data } from "./purge_local_data";
@@ -50,14 +53,19 @@ import {
 } from "./auth_helpers";
 import { clear_signed_out_account_caches } from "./signed_out_account_caches";
 import { build_restore_sign_in_path } from "./restore_sign_in_path";
+import { finish_pending_sign_out } from "./pending_sign_out";
+import { restore_from_server_vault } from "./stale_local_vault_restore";
+import {
+  begin_session_confirmation,
+  end_session_confirmation,
+  session_confirmed_for,
+} from "./session_confirmation";
 
 import { ensure_ratchet_keys } from "@/services/crypto/ensure_ratchet_keys";
-import {
-  remember_saved_login_accounts,
-  seed_session_login_salt,
-} from "@/services/crypto/login_proof";
+import { check_recovery_backup_coverage } from "@/services/crypto/recovery_backup_refresh";
 import {
   init_desktop_device_auth,
+  device_id_verified_for,
   forget_device_account,
 } from "@/native/desktop_device_auth";
 import { api_client } from "@/services/api/client";
@@ -85,6 +93,7 @@ import {
   update_account_user,
   update_account_tokens,
   update_account_device_id,
+  device_id_claimed_by_other_account,
   get_account_kind,
 } from "@/services/account_manager";
 import {
@@ -111,7 +120,11 @@ import { connection_store } from "@/services/routing/connection_store";
 import { load_preferred_sender_from_server } from "@/lib/preferred_sender";
 import { show_toast } from "@/components/toast/simple_toast";
 import { hard_redirect } from "@/lib/hard_redirect";
-import { app_pathname } from "@/lib/account_index_url";
+import {
+  account_index_routing_enabled,
+  app_pathname,
+} from "@/lib/account_index_url";
+import { is_account_choice_required } from "@/lib/tab_account";
 import {
   clear_app_lock_config,
   clear_session_unlock,
@@ -123,7 +136,14 @@ import { delete_user_device_snapshots } from "@/services/crypto/device_recovery_
 import { use_i18n } from "@/lib/i18n/context";
 import { ignore_error } from "@/lib/ignore_error";
 import { remember_current_user } from "@/services/current_identity";
-import { flush_pending_login_enrollment } from "@/services/crypto/login_proof";
+import {
+  flush_pending_login_enrollment,
+  seed_login_salt_record_from_session,
+} from "@/services/crypto/login_proof";
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import { VaultRolledBackError } from "@/services/crypto/vault_generation";
+
+import { refuse_rolled_back_vault_with_notice } from "./rolled_back_vault_notice";
 
 export function use_auth_account_state() {
   const { t } = use_i18n();
@@ -163,6 +183,7 @@ export function use_auth_account_state() {
         encrypted_vault?: string,
         vault_nonce?: string,
         remember_on_device?: boolean,
+        vault_recovered_write_count?: number,
       ) => Promise<void>)
     | null
   >(null);
@@ -237,6 +258,7 @@ export function use_auth_account_state() {
 
       if (
         signed_in_elsewhere &&
+        !account_index_routing_enabled() &&
         get_stored_encrypted_vault(signed_in_elsewhere.id)
       ) {
         const passphrase = await get_session_passphrase(
@@ -375,20 +397,30 @@ export function use_auth_account_state() {
   useEffect(() => {
     const init = async () => {
       try {
+        await finish_pending_sign_out().catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:init", caught),
+        );
         const data = await initialize_accounts();
 
-        void remember_saved_login_accounts();
         const current = await get_current_account();
 
+        if (
+          should_attempt_boot_handoff(current !== null) &&
+          !is_account_choice_required() &&
+          (await try_sibling_handoff())
+        ) {
+          return;
+        }
+
         if (!current) {
-          if (await try_sibling_handoff()) return;
+          const tab_scoped = account_index_routing_enabled();
 
           api_client.set_authenticated(false);
           set_state((prev) => ({
             ...prev,
             is_loading: false,
             accounts: data.accounts,
-            current_account_id: data.current_account_id,
+            current_account_id: tab_scoped ? null : data.current_account_id,
           }));
 
           return;
@@ -397,19 +429,23 @@ export function use_auth_account_state() {
         await api_client.load_tokens_for_account(current.id);
         api_client.set_expected_user_id(current.user.id);
 
-        if ("__TAURI_INTERNALS__" in window) {
+        if (has_tauri_runtime()) {
           await init_desktop_device_auth(current.device_id ?? null);
 
-          if (!current.device_id) {
-            const { invoke } = await import("@tauri-apps/api/core");
-            const pubkeys = await invoke<{ device_id: string | null }>(
-              "device_get_pubkeys",
-            ).catch(() => null);
+          const verified_device_id = current.device_id
+            ? null
+            : device_id_verified_for(current.id);
 
-            if (pubkeys?.device_id) {
+          if (verified_device_id) {
+            if (
+              !(await device_id_claimed_by_other_account(
+                current.id,
+                verified_device_id,
+              ))
+            ) {
               await update_account_device_id(
                 current.id,
-                pubkeys.device_id,
+                verified_device_id,
               ).catch((caught) =>
                 ignore_error(
                   "contexts/auth/use_auth_account_state:init",
@@ -423,6 +459,13 @@ export function use_auth_account_state() {
         const pin_locked_at_start = is_session_passphrase_pin_locked(
           current.id,
         );
+
+        let refused_rolled_back_vault = false;
+        const note_rolled_back_vault = (caught: unknown) => {
+          if (caught instanceof VaultRolledBackError) {
+            refused_rolled_back_vault = true;
+          }
+        };
 
         const restore_session_keys = async (): Promise<boolean> => {
           if (has_vault_in_memory_for(current.user.id)) return true;
@@ -459,15 +502,41 @@ export function use_auth_account_state() {
               current.user.id,
             );
 
+            if (vault !== null) {
+              await seed_login_salt_record_from_session().catch((caught) =>
+                ignore_error(
+                  "contexts/auth/use_auth_account_state:init",
+                  caught,
+                ),
+              );
+            }
+
             return vault !== null;
           } catch (caught) {
+            note_rolled_back_vault(caught);
             ignore_error("contexts/auth/use_auth_account_state:init", caught);
 
             return false;
           }
         };
-        const session_keys_restore = restore_session_keys();
         const verdict = verify_auth_status().catch(() => false);
+
+        begin_session_confirmation(current.user.id, verdict);
+        const session_keys_restore = restore_session_keys();
+
+        if (!pin_locked_at_start) {
+          void verdict.then((is_valid) => {
+            if (!is_valid) return;
+            if (api_client.get_expected_user_id() !== current.user.id) return;
+
+            start_startup_list_prefetch(
+              current.user.id,
+              has_tauri_runtime()
+                ? window.location.hash.slice(1).split("?")[0] || "/"
+                : app_pathname(),
+            );
+          });
+        }
 
         const reject_session = async () => {
           stop_session_timeout();
@@ -497,7 +566,7 @@ export function use_auth_account_state() {
             current_account_id: current.id,
           });
 
-          const uses_hash = "__TAURI_INTERNALS__" in window;
+          const uses_hash = has_tauri_runtime();
           const path = uses_hash
             ? window.location.hash.slice(1).split("?")[0] || "/"
             : app_pathname();
@@ -527,9 +596,13 @@ export function use_auth_account_state() {
             username: cached_info.username ?? current.user.username,
             email: cached_info.email ?? current.user.email,
             display_name:
-              cached_info.display_name || current.user.display_name || undefined,
+              cached_info.display_name ||
+              current.user.display_name ||
+              undefined,
             profile_color:
-              cached_info.profile_color || current.user.profile_color || undefined,
+              cached_info.profile_color ||
+              current.user.profile_color ||
+              undefined,
             profile_picture:
               cached_info.profile_picture ||
               current.user.profile_picture ||
@@ -558,9 +631,6 @@ export function use_auth_account_state() {
             safe_log_error(e);
           });
           backfill_user_profile(user);
-          seed_session_login_salt(user.id, user.email).catch((caught) =>
-            ignore_error("contexts/auth/use_auth_account_state:init", caught),
-          );
           ensure_default_labels(get_vault_from_memory(), t).catch(
             console.error,
           );
@@ -608,11 +678,7 @@ export function use_auth_account_state() {
 
         let has_keys = await session_keys_restore;
 
-        if (
-          !has_keys &&
-          !pin_locked_at_start &&
-          "__TAURI_INTERNALS__" in window
-        ) {
+        if (!has_keys && !pin_locked_at_start && has_tauri_runtime()) {
           try {
             const { invoke } = await import("@tauri-apps/api/core");
             const raw_b64 = await invoke<string | null>(
@@ -650,6 +716,7 @@ export function use_auth_account_state() {
                     );
                   }
                 } catch (caught) {
+                  note_rolled_back_vault(caught);
                   ignore_error(
                     "contexts/auth/use_auth_account_state:init",
                     caught,
@@ -664,6 +731,19 @@ export function use_auth_account_state() {
 
         if (
           !has_keys &&
+          refused_rolled_back_vault &&
+          (await session_confirmed_for(current.user.id)) &&
+          (await restore_from_server_vault(current.id, current.user.id))
+        ) {
+          has_keys = true;
+          refused_rolled_back_vault = false;
+          await seed_login_salt_record_from_session().catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:init", caught),
+          );
+        }
+
+        if (
+          !has_keys &&
           !pin_locked_at_start &&
           (await get_account_kind(current.id)) !== "shared" &&
           (await try_sibling_handoff(current.user.id))
@@ -672,6 +752,10 @@ export function use_auth_account_state() {
         }
 
         if (!has_keys) {
+          if (refused_rolled_back_vault) {
+            show_toast(t("errors.vault_rolled_back"), "error");
+          }
+
           sync_client.disconnect();
           api_client.set_authenticated(false);
 
@@ -679,10 +763,7 @@ export function use_auth_account_state() {
 
           if (current_kind === "shared") {
             await clear_shared_mailbox_session(current.id).catch((caught) =>
-              ignore_error(
-                "contexts/auth/use_auth_account_state:init",
-                caught,
-              ),
+              ignore_error("contexts/auth/use_auth_account_state:init", caught),
             );
             const remaining = await get_all_accounts();
             const fallback = remaining.find((a) => a.kind !== "shared");
@@ -721,11 +802,11 @@ export function use_auth_account_state() {
             is_authenticated: false,
             has_keys: false,
             accounts: data.accounts,
-            current_account_id: data.current_account_id,
+            current_account_id: current.id,
           });
 
           const local = current.user.email.split("@")[0] ?? "";
-          const uses_hash = "__TAURI_INTERNALS__" in window;
+          const uses_hash = has_tauri_runtime();
           const path = uses_hash
             ? window.location.hash.slice(1).split("?")[0] || "/"
             : app_pathname();
@@ -751,7 +832,7 @@ export function use_auth_account_state() {
           is_authenticated: true,
           has_keys: true,
           accounts: data.accounts,
-          current_account_id: data.current_account_id,
+          current_account_id: current.id,
         });
 
         if (verdict_pending) {
@@ -913,6 +994,7 @@ export function use_auth_account_state() {
       encrypted_vault?: string,
       vault_nonce?: string,
       remember_on_device: boolean = true,
+      vault_recovered_write_count?: number,
     ) => {
       const previous_owner_id = get_last_vault_owner_id();
 
@@ -924,9 +1006,17 @@ export function use_auth_account_state() {
         }
       }
 
+      end_session_confirmation();
+      refuse_rolled_back_vault_with_notice(
+        user.id,
+        vault,
+        () => show_toast(t("errors.vault_rolled_back"), "error"),
+        vault_recovered_write_count,
+      );
       await store_vault_in_memory(vault, passphrase, user.id);
       api_client.set_expected_user_id(user.id);
       ensure_level2_storage(user.id);
+      record_password_strength_from_input(passphrase);
 
       try {
         await Promise.race([
@@ -977,9 +1067,12 @@ export function use_auth_account_state() {
       check_and_run_recovery_reencryption(vault, passphrase).catch((caught) =>
         ignore_error("contexts/auth/use_auth_account_state:init", caught),
       );
-      ensure_ratchet_keys().catch((caught) =>
-        ignore_error("contexts/auth/use_auth_account_state:init", caught),
-      );
+      ensure_ratchet_keys()
+        .catch(() => false)
+        .then(() => check_recovery_backup_coverage())
+        .catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:init", caught),
+        );
       ensure_pgp_key_published().catch((caught) =>
         ignore_error("contexts/auth/use_auth_account_state:init", caught),
       );
@@ -1049,10 +1142,19 @@ export function use_auth_account_state() {
       encrypted_vault?: string,
       vault_nonce?: string,
       remember_on_device: boolean = true,
+      vault_recovered_write_count?: number,
     ) => {
+      end_session_confirmation();
+      refuse_rolled_back_vault_with_notice(
+        user.id,
+        vault,
+        () => show_toast(t("errors.vault_rolled_back"), "error"),
+        vault_recovered_write_count,
+      );
       await store_vault_in_memory(vault, passphrase, user.id);
       api_client.set_expected_user_id(user.id);
       ensure_level2_storage(user.id);
+      record_password_strength_from_input(passphrase);
 
       try {
         await Promise.race([
@@ -1126,9 +1228,15 @@ export function use_auth_account_state() {
         check_and_run_recovery_reencryption(vault, passphrase).catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
         );
-        ensure_ratchet_keys().catch((caught) =>
-          ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
-        );
+        ensure_ratchet_keys()
+          .catch(() => false)
+          .then(() => check_recovery_backup_coverage())
+          .catch((caught) =>
+            ignore_error(
+              "contexts/auth/use_auth_account_state:accounts",
+              caught,
+            ),
+          );
         ensure_pgp_key_published().catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:accounts", caught),
         );
@@ -1185,7 +1293,7 @@ export function use_auth_account_state() {
     async (account_id: string) => {
       const is_current = account_id === state.current_account_id;
 
-      if ("__TAURI_INTERNALS__" in window) {
+      if (has_tauri_runtime()) {
         const stored = (await get_all_accounts()).find(
           (a) => a.id === account_id,
         );

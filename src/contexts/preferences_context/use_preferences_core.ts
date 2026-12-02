@@ -45,6 +45,7 @@ import {
   prepare_preferences_payload,
   preferences_equal,
   reconcile_preferences,
+  without_learned_base,
   DEFAULT_PREFERENCES,
   type UserPreferences,
 } from "@/services/api/preferences";
@@ -121,6 +122,16 @@ export function use_preferences_core() {
       ),
       sidebar_aliases_collapsed: get_cached_sidebar_state(
         "sidebar_aliases_collapsed",
+        true,
+      ),
+      sidebar_folders_show_all: get_cached_sidebar_state(
+        "sidebar_folders_show_all",
+      ),
+      sidebar_labels_show_all: get_cached_sidebar_state(
+        "sidebar_labels_show_all",
+      ),
+      sidebar_aliases_show_all: get_cached_sidebar_state(
+        "sidebar_aliases_show_all",
       ),
     };
   });
@@ -176,6 +187,7 @@ export function use_preferences_core() {
   const has_loaded_ref = useRef(false);
   const fallback_base_ref = useRef<UserPreferences | null>(null);
   const server_base_ref = useRef<UserPreferences | null>(null);
+  const applied_blob_marker_ref = useRef<string | null>(null);
 
   const debounce_timer = useRef<number | null>(null);
   const saved_indicator_timer = useRef<number | null>(null);
@@ -219,7 +231,9 @@ export function use_preferences_core() {
       }
 
       let to_save = prefs;
-      const base = fallback_base_ref.current ?? server_base_ref.current;
+      const base = fallback_base_ref.current
+        ? without_learned_base(fallback_base_ref.current)
+        : server_base_ref.current;
 
       if (base) {
         let fresh = null;
@@ -249,6 +263,7 @@ export function use_preferences_core() {
         }
 
         server_base_ref.current = to_save;
+        applied_blob_marker_ref.current = result.data.blob_marker ?? null;
         push_muted_folders(to_save);
 
         if (!latest_prefs_ref.current || latest_prefs_ref.current === prefs) {
@@ -386,7 +401,11 @@ export function use_preferences_core() {
       const identity = v.identity_key;
 
       prepare_preferences_payload(prefs, v).then((payload) => {
-        if (latest_prefs_ref.current === prefs && has_loaded_ref.current) {
+        if (
+          latest_prefs_ref.current === prefs &&
+          has_loaded_ref.current &&
+          !fallback_base_ref.current
+        ) {
           beacon_payload_ref.current = payload
             ? { encrypted: payload.encrypted, nonce: payload.nonce, identity }
             : null;
@@ -429,7 +448,11 @@ export function use_preferences_core() {
       const identity = v.identity_key;
 
       prepare_preferences_payload(updated, v).then((payload) => {
-        if (latest_prefs_ref.current === updated && has_loaded_ref.current) {
+        if (
+          latest_prefs_ref.current === updated &&
+          has_loaded_ref.current &&
+          !fallback_base_ref.current
+        ) {
           beacon_payload_ref.current = payload
             ? { encrypted: payload.encrypted, nonce: payload.nonce, identity }
             : null;
@@ -678,6 +701,7 @@ export function use_preferences_core() {
         prefs.reduce_transparency ?? false,
       );
       root.classList.toggle("link-underlines", prefs.link_underlines ?? false);
+      root.classList.toggle("hide-scrollbars", prefs.hide_scrollbars === true);
       root.classList.toggle("dyslexia-font", prefs.dyslexia_font ?? false);
       root.classList.toggle("text-spacing", prefs.text_spacing ?? false);
     },
@@ -704,6 +728,7 @@ export function use_preferences_core() {
     has_loaded_ref,
     fallback_base_ref,
     server_base_ref,
+    applied_blob_marker_ref,
     debounce_timer,
     saved_indicator_timer,
     save_retry_timer,

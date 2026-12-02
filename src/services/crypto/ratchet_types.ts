@@ -27,6 +27,7 @@ export interface RatchetRecipientData {
     previous_chain_length: number;
     message_number: number;
     v?: number;
+    sb?: string;
   };
   ciphertext: string;
   nonce: string;
@@ -35,6 +36,7 @@ export interface RatchetRecipientData {
   x3dh_v?: number;
   opk_id?: number;
   spk_id?: string;
+  ifp?: string;
   recovery?: RecoveryLaneData;
 }
 
@@ -42,6 +44,13 @@ export class RecoveryLaneUnavailableError extends Error {
   constructor(recipient_email: string) {
     super(`recovery lane unavailable for ${recipient_email}`);
     this.name = "RecoveryLaneUnavailableError";
+  }
+}
+
+export class LaneKeyRecordRefusedError extends Error {
+  constructor(identity_public: string) {
+    super(`lane key record refused for ${identity_public}`);
+    this.name = "LaneKeyRecordRefusedError";
   }
 }
 
@@ -66,6 +75,13 @@ export class RecipientPinUnreadableError extends KeyPinUnavailableError {
   constructor(pin_id: string) {
     super(pin_id);
     this.name = "RecipientPinUnreadableError";
+  }
+}
+
+export class PublishedEntryMissingError extends KeyPinUnavailableError {
+  constructor(pin_id: string) {
+    super(pin_id);
+    this.name = "PublishedEntryMissingError";
   }
 }
 
@@ -106,6 +122,15 @@ export function parse_ratchet_envelope(body: string): RatchetEnvelope | null {
   } catch {
     return null;
   }
+}
+
+export function is_ratchet_body_text(body: string | null | undefined): boolean {
+  if (!body) return false;
+
+  return (
+    parse_ratchet_envelope(body) !== null ||
+    body.includes('"type":"double_ratchet')
+  );
 }
 
 export function is_post_quantum_recipient_data(

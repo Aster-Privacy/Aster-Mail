@@ -19,18 +19,26 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { array_to_base64, base64_to_array } from "./base64";
-import { load_storage_write_key_bytes } from "./storage_write_key";
+import {
+  load_storage_write_key_bytes,
+  load_verifying_storage_key_bytes,
+} from "./storage_write_key";
 import { decrypt_with_legacy_derived_keys } from "./legacy_keks";
+import { stored_unbound_policy } from "./aes_gcm_aad_fallback";
 import {
   is_cached_plaintext_foreign,
   set_cached_ratchet_plaintext,
   type PlaintextBinding,
 } from "./ratchet_plaintext_cache";
-import { mark_unconfirmed_sender_plaintext } from "./ratchet_verification_status";
+import {
+  mark_downgraded_plaintext,
+  mark_unconfirmed_sender_plaintext,
+} from "./ratchet_verification_status";
 
 import { ignore_error } from "@/lib/ignore_error";
 import { api_client } from "@/services/api/client";
 import { HASH_ALG } from "@/services/crypto/constants";
+import { note_transient_failure } from "@/services/crypto/decrypt_readiness";
 
 const API_BASE = "/crypto/v1/ratchet";
 const MAX_ESCROW_PLAINTEXT_BYTES = 100 * 1024;
@@ -147,7 +155,7 @@ interface EscrowEntry {
   plaintext_nonce: string;
 }
 
-async function derive_escrow_key_from_base(
+export async function derive_escrow_key_from_base(
   key_material: CryptoKey,
 ): Promise<CryptoKey> {
   return crypto.subtle.deriveKey(
@@ -176,16 +184,24 @@ async function derive_escrow_key(master_key: Uint8Array): Promise<CryptoKey> {
   return derive_escrow_key_from_base(key_material);
 }
 
-async function get_escrow_key(): Promise<CryptoKey | null> {
-  const master_key = await load_storage_write_key_bytes();
-
+async function escrow_key_from(
+  master_key: Uint8Array | null,
+): Promise<CryptoKey | null> {
   if (!master_key) return null;
 
-  const key = await derive_escrow_key(master_key);
+  try {
+    return await derive_escrow_key(master_key);
+  } finally {
+    master_key.fill(0);
+  }
+}
 
-  master_key.fill(0);
+export async function get_escrow_key(): Promise<CryptoKey | null> {
+  return escrow_key_from(await load_storage_write_key_bytes());
+}
 
-  return key;
+async function get_verifying_escrow_key(): Promise<CryptoKey | null> {
+  return escrow_key_from(await load_verifying_storage_key_bytes());
 }
 
 const ESCROW_AAD_V2_PREFIX = "aster.escrow.v2\0";
@@ -224,7 +240,10 @@ async function decrypt_escrow_payload(
 
   if (bound) return bound;
 
-  const unbound = await open_escrow(escrow_key, ciphertext, nonce);
+  const accepts_unbound = stored_unbound_policy() === "accept_unbound";
+  const unbound = accepts_unbound
+    ? await open_escrow(escrow_key, ciphertext, nonce)
+    : null;
 
   if (unbound) return unbound;
 
@@ -236,6 +255,8 @@ async function decrypt_escrow_payload(
   );
 
   if (legacy_bound) return legacy_bound;
+
+  if (!accepts_unbound) throw new Error("escrow entry did not decrypt");
 
   const recovered = await decrypt_with_legacy_derived_keys(
     derive_escrow_key_from_base,
@@ -264,12 +285,33 @@ interface BoundEscrowPayload {
   conversation_id: string;
   plaintext: string;
   unconfirmed_sender: boolean;
+  downgraded: boolean;
+  account_unbound: boolean;
+  sent_at?: number;
+  server_sent_at?: number;
 }
 
 export interface EscrowedPlaintext {
   plaintext: string;
   verified: boolean;
   unconfirmed_sender: boolean;
+  downgraded: boolean;
+  account_unbound: boolean;
+  sent_at?: number;
+  server_sent_at?: number;
+}
+
+export interface EscrowOpening {
+  account_unbound?: boolean;
+  account_bound?: boolean;
+  sent_at?: number;
+  server_sent_at?: number;
+}
+
+function escrow_sent_at(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? Math.floor(value)
+    : undefined;
 }
 
 function normalize_sender(sender: string): string {
@@ -280,11 +322,21 @@ function encode_bound_payload(
   binding: PlaintextBinding,
   plaintext: string,
   unconfirmed_sender: boolean,
+  downgraded: boolean,
+  opening: EscrowOpening,
 ): Uint8Array {
+  const sent_at = escrow_sent_at(opening.sent_at);
+  const server_sent_at =
+    sent_at !== undefined ? escrow_sent_at(opening.server_sent_at) : undefined;
   const header = JSON.stringify({
     s: normalize_sender(binding.sender),
     c: binding.conversation_id,
-    ...(unconfirmed_sender ? { u: 1 } : {}),
+    ...(unconfirmed_sender || downgraded ? { u: 1 } : {}),
+    ...(downgraded ? { m: 1 } : {}),
+    ...(opening.account_unbound === true ? { a: 1 } : {}),
+    ...(opening.account_bound === true ? { b: 1 } : {}),
+    ...(sent_at !== undefined ? { t: sent_at } : {}),
+    ...(server_sent_at !== undefined ? { r: server_sent_at } : {}),
   });
 
   return new TextEncoder().encode(`${header}\n${plaintext}`);
@@ -301,6 +353,11 @@ function decode_bound_payload(bytes: ArrayBuffer): BoundEscrowPayload | null {
       s?: unknown;
       c?: unknown;
       u?: unknown;
+      m?: unknown;
+      a?: unknown;
+      b?: unknown;
+      t?: unknown;
+      r?: unknown;
     };
 
     if (typeof header.s !== "string" || typeof header.c !== "string") {
@@ -311,7 +368,14 @@ function decode_bound_payload(bytes: ArrayBuffer): BoundEscrowPayload | null {
       sender: header.s,
       conversation_id: header.c,
       plaintext: text.slice(split + 1),
-      unconfirmed_sender: header.u === 1,
+      unconfirmed_sender: header.u === 1 || header.m === 1,
+      downgraded: header.m === 1,
+      account_unbound: header.a === 1 || header.b !== 1,
+      sent_at: escrow_sent_at(header.t),
+      server_sent_at:
+        escrow_sent_at(header.t) !== undefined
+          ? escrow_sent_at(header.r)
+          : undefined,
     };
   } catch {
     return null;
@@ -333,7 +397,7 @@ async function post_escrow_entry(
   row_key: string,
   payload: Uint8Array,
   additional_data: Uint8Array,
-): Promise<void> {
+): Promise<boolean> {
   const nonce = crypto.getRandomValues(new Uint8Array(12));
 
   const ciphertext = await crypto.subtle.encrypt(
@@ -342,14 +406,20 @@ async function post_escrow_entry(
     payload,
   );
 
-  await api_client.post(`${API_BASE}/plaintext`, {
-    message_id: row_key,
-    encrypted_plaintext: array_to_base64(new Uint8Array(ciphertext)),
-    plaintext_nonce: array_to_base64(nonce),
-  });
+  const response = await api_client.post<{ durable?: boolean }>(
+    `${API_BASE}/plaintext`,
+    {
+      message_id: row_key,
+      encrypted_plaintext: array_to_base64(new Uint8Array(ciphertext)),
+      plaintext_nonce: array_to_base64(nonce),
+      durable: true,
+    },
+  );
 
   escrow_misses.delete(row_key);
   flush_escrow_misses();
+
+  return !response?.error && response?.data?.durable === true;
 }
 
 export async function upload_to_escrow(
@@ -357,34 +427,65 @@ export async function upload_to_escrow(
   plaintext: string,
   binding: PlaintextBinding,
   unconfirmed_sender = false,
-): Promise<void> {
-  if (!dedupe_key || !plaintext) return;
+  downgraded = false,
+  opening: EscrowOpening = {},
+): Promise<boolean> {
+  if (!dedupe_key || !plaintext) return false;
 
-  const plaintext_bytes = new TextEncoder().encode(plaintext);
-
-  if (plaintext_bytes.length > MAX_ESCROW_PLAINTEXT_BYTES) return;
+  if (new TextEncoder().encode(plaintext).length > MAX_ESCROW_PLAINTEXT_BYTES) {
+    return false;
+  }
 
   const escrow_key = await get_escrow_key();
 
-  if (!escrow_key) return;
+  if (!escrow_key) return false;
 
-  await post_escrow_entry(
-    escrow_key,
-    bound_escrow_key(dedupe_key),
-    encode_bound_payload(binding, plaintext, unconfirmed_sender),
-    escrow_aad_v3(dedupe_key),
-  );
+  const verifying_key = await get_verifying_escrow_key();
+  const bound_durable = verifying_key
+    ? await post_escrow_entry(
+        verifying_key,
+        bound_escrow_key(dedupe_key),
+        encode_bound_payload(
+          binding,
+          plaintext,
+          unconfirmed_sender,
+          downgraded,
+          opening,
+        ),
+        escrow_aad_v3(dedupe_key),
+      )
+    : null;
 
-  await post_escrow_entry(
+  if (await unbound_escrow_writes_retired()) return bound_durable === true;
+
+  const unbound_durable = await post_escrow_entry(
     escrow_key,
     dedupe_key,
-    plaintext_bytes,
+    new TextEncoder().encode(plaintext),
     escrow_aad_v2(dedupe_key),
   );
+
+  return unbound_durable && bound_durable !== false;
 }
 
-async function get_escrow_row(row_key: string): Promise<EscrowEntry | null> {
-  if (has_recent_escrow_miss(row_key)) return null;
+async function unbound_escrow_writes_retired(): Promise<boolean> {
+  try {
+    const { get_account_key_capabilities } =
+      await import("@/services/api/account_key");
+
+    return (await get_account_key_capabilities()).bound_escrow_writes === true;
+  } catch {
+    return false;
+  }
+}
+
+type EscrowRowLookup =
+  | { state: "absent" }
+  | { state: "unavailable" }
+  | { state: "found"; row: EscrowEntry };
+
+async function lookup_escrow_row(row_key: string): Promise<EscrowRowLookup> {
+  if (has_recent_escrow_miss(row_key)) return { state: "absent" };
 
   const response = await api_client.get<EscrowEntry>(
     `${API_BASE}/plaintext/${encodeURIComponent(row_key)}`,
@@ -393,15 +494,21 @@ async function get_escrow_row(row_key: string): Promise<EscrowEntry | null> {
   if (response.code === "NOT_FOUND") {
     record_escrow_miss(row_key);
 
-    return null;
+    return { state: "absent" };
   }
 
-  if (response.error || !response.data) return null;
+  if (response.error || !response.data) return { state: "unavailable" };
 
   escrow_misses.delete(row_key);
   flush_escrow_misses();
 
-  return response.data;
+  return { state: "found", row: response.data };
+}
+
+async function get_escrow_row(row_key: string): Promise<EscrowEntry | null> {
+  const lookup = await lookup_escrow_row(row_key);
+
+  return lookup.state === "found" ? lookup.row : null;
 }
 
 async function open_bound_row(
@@ -413,14 +520,12 @@ async function open_bound_row(
     const ciphertext = base64_to_array(row.encrypted_plaintext);
     const nonce = base64_to_array(row.plaintext_nonce);
     const additional_data = escrow_aad_v3(dedupe_key);
-    const opened =
-      (await open_escrow(escrow_key, ciphertext, nonce, additional_data)) ??
-      (await decrypt_with_legacy_derived_keys(
-        derive_escrow_key_from_base,
-        ciphertext,
-        nonce,
-        additional_data,
-      ));
+    const opened = await open_escrow(
+      escrow_key,
+      ciphertext,
+      nonce,
+      additional_data,
+    );
 
     return opened ? decode_bound_payload(opened) : null;
   } catch {
@@ -428,15 +533,35 @@ async function open_bound_row(
   }
 }
 
+export class EscrowUnavailableError extends Error {
+  constructor() {
+    super("escrow lookup unavailable");
+    this.name = "EscrowUnavailableError";
+    note_transient_failure();
+  }
+}
+
+type BoundEscrowLookup =
+  | { state: "absent" }
+  | { state: "unavailable" }
+  | { state: "refused" }
+  | { state: "opened"; payload: BoundEscrowPayload };
+
 async function lookup_bound_escrow(
   escrow_key: CryptoKey,
   dedupe_key: string,
-): Promise<BoundEscrowPayload | null> {
-  const row = await get_escrow_row(bound_escrow_key(dedupe_key));
+): Promise<BoundEscrowLookup> {
+  const row_key = bound_escrow_key(dedupe_key);
+  const first = await lookup_escrow_row(row_key);
+  const lookup =
+    first.state === "unavailable" ? await lookup_escrow_row(row_key) : first;
 
-  if (!row) return null;
+  if (lookup.state === "absent") return { state: "absent" };
+  if (lookup.state === "unavailable") return { state: "unavailable" };
 
-  return open_bound_row(escrow_key, row, dedupe_key);
+  const payload = await open_bound_row(escrow_key, lookup.row, dedupe_key);
+
+  return payload ? { state: "opened", payload } : { state: "refused" };
 }
 
 async function claimed_by_other_sender(
@@ -455,12 +580,23 @@ async function adopt_bound_payload(
     mark_unconfirmed_sender_plaintext(bound.plaintext, dedupe_key);
   }
 
+  if (bound.downgraded) {
+    mark_downgraded_plaintext(bound.plaintext, dedupe_key);
+  }
+
   await set_cached_ratchet_plaintext(
     dedupe_key,
     bound.plaintext,
     false,
     binding,
     bound.unconfirmed_sender,
+    undefined,
+    {
+      downgraded: bound.downgraded,
+      account_unbound: bound.account_unbound,
+      sent_at: bound.sent_at,
+      server_sent_at: bound.server_sent_at,
+    },
   );
 }
 
@@ -472,13 +608,18 @@ export async function fetch_verified_from_escrow(
 
   if (await claimed_by_other_sender(dedupe_key, binding)) return null;
 
-  const escrow_key = await get_escrow_key();
+  const verifying_key = await get_verifying_escrow_key();
 
-  if (!escrow_key) return null;
+  if (!verifying_key) return null;
 
-  const bound = await lookup_bound_escrow(escrow_key, dedupe_key);
+  const lookup = await lookup_bound_escrow(verifying_key, dedupe_key);
 
-  if (!bound || !payload_matches_binding(bound, binding)) return null;
+  if (lookup.state === "unavailable") throw new EscrowUnavailableError();
+  if (lookup.state !== "opened") return null;
+
+  const bound = lookup.payload;
+
+  if (!payload_matches_binding(bound, binding)) return null;
 
   await adopt_bound_payload(dedupe_key, bound, binding);
 
@@ -497,9 +638,17 @@ export async function fetch_from_escrow(
 
   if (!escrow_key) return null;
 
-  const bound = await lookup_bound_escrow(escrow_key, dedupe_key);
+  const verifying_key = await get_verifying_escrow_key();
+  const lookup: BoundEscrowLookup = verifying_key
+    ? await lookup_bound_escrow(verifying_key, dedupe_key)
+    : { state: "absent" };
 
-  if (bound) {
+  if (lookup.state === "unavailable") throw new EscrowUnavailableError();
+  if (lookup.state === "refused") return null;
+
+  if (lookup.state === "opened") {
+    const bound = lookup.payload;
+
     if (!payload_matches_binding(bound, binding)) return null;
 
     await adopt_bound_payload(dedupe_key, bound, binding);
@@ -508,6 +657,10 @@ export async function fetch_from_escrow(
       plaintext: bound.plaintext,
       verified: true,
       unconfirmed_sender: bound.unconfirmed_sender,
+      downgraded: bound.downgraded,
+      account_unbound: bound.account_unbound,
+      sent_at: bound.sent_at,
+      server_sent_at: bound.server_sent_at,
     };
   }
 
@@ -527,14 +680,20 @@ export async function fetch_from_escrow(
 
     await set_cached_ratchet_plaintext(dedupe_key, plaintext, true, binding);
 
-    return { plaintext, verified: false, unconfirmed_sender: false };
+    return {
+      plaintext,
+      verified: false,
+      unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
+    };
   } catch {
     return null;
   }
 }
 
 export async function sync_escrow_to_cache(): Promise<void> {
-  const escrow_key = await get_escrow_key();
+  const escrow_key = await get_verifying_escrow_key();
 
   if (!escrow_key) return;
 
@@ -561,6 +720,13 @@ export async function sync_escrow_to_cache(): Promise<void> {
       false,
       { sender: payload.sender, conversation_id: payload.conversation_id },
       payload.unconfirmed_sender,
+      undefined,
+      {
+        downgraded: payload.downgraded,
+        account_unbound: payload.account_unbound,
+        sent_at: payload.sent_at,
+        server_sent_at: payload.server_sent_at,
+      },
     );
   }
 }

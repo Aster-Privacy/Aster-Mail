@@ -25,8 +25,22 @@ import { unlock_private_key } from "./key_manager_pgp_unlocked_cache";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
-export const MAX_PREVIOUS_KEYS = 32;
-export const MAX_LEGACY_IDENTITY_KEYS = 32;
+export const MAX_PREVIOUS_KEYS = 128;
+
+export class PreviousKeysFullError extends Error {
+  constructor() {
+    super(
+      "Your account already stores the maximum number of decryption keys, so no key was changed.",
+    );
+    this.name = "PreviousKeysFullError";
+  }
+}
+
+export function ensure_previous_keys_fit<T>(keys: T[]): T[] {
+  if (keys.length > MAX_PREVIOUS_KEYS) throw new PreviousKeysFullError();
+
+  return keys;
+}
 
 type IdentityKeySource = Pick<
   EncryptedVault,
@@ -58,7 +72,7 @@ export function vault_identity_key_materials(
   ]);
 }
 
-async function key_identity(armored: string): Promise<string> {
+export async function key_identity(armored: string): Promise<string> {
   const openpgp = await load_openpgp();
 
   try {
@@ -112,10 +126,7 @@ export async function retained_identity_key_materials(
     added.push(previous_key);
   }
 
-  return unique_non_empty([...added, ...existing]).slice(
-    0,
-    MAX_LEGACY_IDENTITY_KEYS,
-  );
+  return unique_non_empty([...added, ...existing]);
 }
 
 export interface RecoveredIdentityKeys {
@@ -168,12 +179,10 @@ export async function merge_identity_keys_with(
     identity_recovered.push(identity_ok);
   }
 
-  const previous_keys = (
-    await unique_by_fingerprint([
-      ...(vault.previous_keys ?? []),
-      ...recovered_per_vault.flat(),
-    ])
-  ).slice(0, MAX_PREVIOUS_KEYS);
+  const previous_keys = await unique_by_fingerprint([
+    ...(vault.previous_keys ?? []),
+    ...recovered_per_vault.flat(),
+  ]);
 
   const kept = new Set<string>();
 
@@ -197,9 +206,18 @@ export async function merge_identity_keys_with(
   const legacy_identity_keys = unique_non_empty([
     ...(vault.legacy_identity_keys ?? []),
     ...old_materials,
-  ]).slice(0, MAX_LEGACY_IDENTITY_KEYS);
+  ]);
 
   return { previous_keys, legacy_identity_keys, absorbed };
+}
+
+export function is_armored_private_key(
+  value: string | null | undefined,
+): value is string {
+  return (
+    typeof value === "string" &&
+    value.trimStart().startsWith("-----BEGIN PGP PRIVATE KEY BLOCK-----")
+  );
 }
 
 export async function reprotect_vault_keys_for_password_change(
@@ -209,15 +227,22 @@ export async function reprotect_vault_keys_for_password_change(
 ): Promise<void> {
   const retained = await retained_identity_key_materials(vault);
 
-  const reprotected_identity_key = await reprotect_pgp_key(
-    vault.identity_key,
-    current_password,
-    new_password,
-  );
+  const reprotected_identity_key = is_armored_private_key(vault.identity_key)
+    ? await reprotect_pgp_key(
+        vault.identity_key,
+        current_password,
+        new_password,
+      )
+    : vault.identity_key;
 
   const reprotected_previous: string[] = [];
 
   for (const previous_key of vault.previous_keys ?? []) {
+    if (!is_armored_private_key(previous_key)) {
+      reprotected_previous.push(previous_key);
+      continue;
+    }
+
     try {
       reprotected_previous.push(
         await reprotect_pgp_key(previous_key, current_password, new_password),
@@ -227,7 +252,9 @@ export async function reprotect_vault_keys_for_password_change(
     }
   }
 
-  const signed_prekey_private = vault.signed_prekey_private
+  const signed_prekey_private = is_armored_private_key(
+    vault.signed_prekey_private,
+  )
     ? await reprotect_pgp_key(
         vault.signed_prekey_private,
         current_password,
@@ -241,7 +268,7 @@ export async function reprotect_vault_keys_for_password_change(
   ]);
 
   vault.identity_key = reprotected_identity_key;
-  vault.previous_keys = previous_keys.slice(0, MAX_PREVIOUS_KEYS);
+  vault.previous_keys = previous_keys;
   vault.signed_prekey_private = signed_prekey_private;
   vault.legacy_identity_keys = retained;
 }
@@ -348,18 +375,17 @@ export async function repair_vault_pgp_keys_with(
     };
   }
 
-  const previous_keys = (
-    await unique_by_fingerprint([
-      ...repaired_previous.filter((key) => usable_materials.has(key)),
-      ...recovered_legacy,
-      ...repaired_previous.filter((key) => !usable_materials.has(key)),
-    ])
-  ).slice(0, MAX_PREVIOUS_KEYS);
+  const previous_keys = await unique_by_fingerprint([
+    ...repaired_previous.filter((key) => usable_materials.has(key)),
+    ...recovered_legacy,
+    ...repaired_previous.filter((key) => !usable_materials.has(key)),
+  ]);
 
+  const stored_legacy = unique_non_empty(vault.legacy_identity_keys ?? []);
   const legacy_identity_keys = unique_non_empty([
+    ...stored_legacy,
     ...replaced,
-    ...(vault.legacy_identity_keys ?? []),
-  ]).slice(0, MAX_LEGACY_IDENTITY_KEYS);
+  ]);
 
   return {
     identity_key,

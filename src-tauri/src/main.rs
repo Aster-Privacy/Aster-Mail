@@ -20,6 +20,7 @@
 //
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod address_race;
 mod badge;
 mod badges_data;
 mod boot_guard;
@@ -30,6 +31,9 @@ mod default_mail_linux;
 mod default_mail_store;
 mod device;
 mod downloads;
+mod download_folder;
+#[cfg(all(unix, not(target_os = "macos")))]
+mod download_origin;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod external_link;
 #[cfg(all(unix, not(target_os = "macos")))]
@@ -41,8 +45,11 @@ mod launch_at_login;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod linux_rendering;
 mod mail_notification;
+mod package_managed;
 mod translation_assets;
 mod window_fit;
+#[cfg(all(unix, not(target_os = "macos")))]
+mod window_repaint;
 
 use std::sync::Mutex;
 #[cfg(not(target_os = "macos"))]
@@ -56,6 +63,9 @@ use tauri::{
 use tauri_plugin_window_state::{AppHandleExt, StateFlags};
 
 const LINK_ACTIVATED_EVENT: &str = "aster://link-activated";
+
+pub(crate) const RELOAD_WITHOUT_OPEN_EMAIL_JS: &str =
+    "history.replaceState(history.state, '', location.pathname + location.search); location.reload();";
 
 const APP_NAVIGATION_HOSTS: &[&str] = &[
     "tauri.localhost",
@@ -170,10 +180,18 @@ fn mark_download_quarantined(path: &std::path::Path) {
     downloads::mark_from_internet(path);
 }
 
-#[cfg(not(any(target_os = "macos", windows)))]
-fn mark_download_quarantined(_path: &std::path::Path) {}
+#[cfg(all(unix, not(target_os = "macos")))]
+fn mark_download_quarantined(path: &std::path::Path) {
+    download_origin::mark_download(path);
+}
 
 fn resolve_download_destination(app: &tauri::AppHandle, destination: &mut std::path::PathBuf) {
+    if let Some(folder) = download_folder::active_folder() {
+        let suggested = download_folder::suggested_name(destination);
+        *destination = unique_download_path(&folder, &suggested);
+        return;
+    }
+
     if destination.is_absolute() {
         return;
     }
@@ -363,10 +381,17 @@ fn restore_dock_presence(app: &tauri::AppHandle) {
 fn show_main_window(app: &tauri::AppHandle) {
     #[cfg(target_os = "macos")]
     restore_dock_presence(app);
+    boot_guard::reload_on_first_show_after_hidden_start(app);
     if let Some(window) = app.get_webview_window("main") {
+        #[cfg(all(unix, not(target_os = "macos")))]
+        let was_away = !window.is_visible().unwrap_or(true) || window.is_minimized().unwrap_or(false);
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
+        #[cfg(all(unix, not(target_os = "macos")))]
+        if was_away {
+            window_repaint::repaint_after_show(app);
+        }
     }
 }
 
@@ -375,6 +400,45 @@ fn set_tray_tooltip(state: State<TrayState>, tooltip: String) {
     let Ok(guard) = state.0.lock() else { return };
     if let Some(tray) = guard.as_ref() {
         let _ = tray.set_tooltip(Some(&tooltip));
+    }
+}
+
+#[cfg(windows)]
+fn watch_webview_processes(window: &tauri::WebviewWindow) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        COREWEBVIEW2_PROCESS_FAILED_KIND, COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED,
+        COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED,
+        COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE,
+    };
+    use webview2_com::ProcessFailedEventHandler;
+
+    let app = window.app_handle().clone();
+    let result = window.with_webview(move |webview| unsafe {
+        let Ok(core) = webview.controller().CoreWebView2() else {
+            boot_guard::log_line("could not watch webview processes");
+            return;
+        };
+        let handler = ProcessFailedEventHandler::create(Box::new(move |_, args| {
+            let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
+            if let Some(args) = args {
+                let _ = args.ProcessFailedKind(&mut kind);
+            }
+            if kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED {
+                boot_guard::handle_webview_process_failure(&app, true);
+            } else if kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED
+                || kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE
+            {
+                boot_guard::handle_webview_process_failure(&app, false);
+            }
+            Ok(())
+        }));
+        let mut token = 0i64;
+        if core.add_ProcessFailed(&handler, &mut token).is_err() {
+            boot_guard::log_line("could not watch webview processes");
+        }
+    });
+    if let Err(error) = result {
+        boot_guard::log_line(&format!("could not watch webview processes: {error}"));
     }
 }
 
@@ -561,13 +625,19 @@ static WEBKIT_KEYCHAIN_RESET_DONE: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
 #[cfg(target_os = "macos")]
-fn clear_stale_webkit_keychain() {
-    use std::process::Command;
+const KEYCHAIN_TOOL: &str = "/usr/bin/security";
 
+#[cfg(target_os = "macos")]
+fn keychain_delete_command() -> std::process::Command {
+    let mut command = std::process::Command::new(KEYCHAIN_TOOL);
+    command.args(["delete-generic-password", "-s", "com.astermail.mail", "-l", "Aster Mail Desktop web mail web crypto master key"]);
+    command
+}
+
+#[cfg(target_os = "macos")]
+fn clear_stale_webkit_keychain() {
     for _ in 0..5 {
-        let result = Command::new("security")
-            .args(["delete-generic-password", "-s", "com.astermail.mail", "-l", "Aster Mail Desktop web mail web crypto master key"])
-            .output();
+        let result = keychain_delete_command().output();
         match result {
             Ok(output) if output.status.success() => continue,
             _ => break,
@@ -624,6 +694,10 @@ fn tray_available(app: &tauri::AppHandle) -> bool {
     available
 }
 
+fn boot_guard_state(app: &tauri::App) -> State<'_, boot_guard::BootState> {
+    app.state()
+}
+
 fn main() {
     boot_guard::prepare();
 
@@ -661,7 +735,7 @@ fn main() {
                     mail_notification::queue_open(app, open, was_visible);
                 }
                 if !was_visible {
-                    let _ = window.eval("window.location.reload()");
+                    boot_guard::reload_main_webview(app, "opened from another launch");
                 }
                 show_main_window(app);
             }
@@ -669,6 +743,7 @@ fn main() {
 
     #[cfg(all(unix, not(target_os = "macos")))]
     let builder = builder.plugin(flatpak::init());
+    let builder = builder.plugin(package_managed::init());
 
     builder
         .plugin(tauri_plugin_deep_link::init())
@@ -712,6 +787,9 @@ fn main() {
             open_external_url,
             downloads::open_download,
             downloads::reveal_download,
+            download_folder::download_folder_status,
+            download_folder::choose_download_folder,
+            download_folder::reset_download_folder,
             default_mail::take_pending_mailto,
             mail_notification::show_mail_notification,
             mail_notification::clear_mail_notifications,
@@ -724,6 +802,7 @@ fn main() {
             device::crypto::device_set_id,
             device::crypto::device_sign_challenge,
             device::crypto::device_unseal_vault_envelope,
+            device::crypto::device_open_guard_seal,
             device::crypto::device_get_stored_passphrase,
             device::crypto::device_pin_seal_stored_passphrase,
             device::crypto::device_pin_restore_stored_passphrase,
@@ -755,6 +834,8 @@ fn main() {
             launch_at_login::set_start_minimized,
         ])
         .setup(|app| {
+            boot_guard::log_line("startup: setup started");
+
             #[cfg(target_os = "macos")]
             app.manage(DockPresenceState::default());
 
@@ -783,10 +864,123 @@ fn main() {
             default_mail::refresh_registration(app.handle());
             launch_at_login::refresh_registration();
 
+
             let start_hidden = launch_at_login::should_start_hidden(
                 launch_at_login::launched_at_login(std::env::args_os()),
                 launch_at_login::start_minimized(),
             );
+
+            let tray_icon = tauri::image::Image::from_bytes(TRAY_ICON)?;
+
+            let show =
+                MenuItem::with_id(app, "show", "Show Aster Mail", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+            #[cfg(not(target_os = "macos"))]
+            let compat_on = MenuItem::with_id(
+                app,
+                "compat_on",
+                "Use compatibility mode and restart (stays on)",
+                !boot_guard::compat_mode_active(),
+                None::<&str>,
+            )?;
+            #[cfg(not(target_os = "macos"))]
+            let compat_off = MenuItem::with_id(
+                app,
+                "compat_off",
+                "Use hardware acceleration and restart (default)",
+                boot_guard::compat_mode_active(),
+                None::<&str>,
+            )?;
+            #[cfg(not(target_os = "macos"))]
+            let display_reset = MenuItem::with_id(
+                app,
+                "display_reset",
+                "Clear display cache and restart",
+                true,
+                None::<&str>,
+            )?;
+            #[cfg(not(target_os = "macos"))]
+            let troubleshooting = Submenu::with_items(
+                app,
+                "Display problems (blank or black window)",
+                true,
+                &[&compat_on, &compat_off, &display_reset],
+            )?;
+            #[cfg(not(target_os = "macos"))]
+            let menu = Menu::with_items(app, &[&show, &troubleshooting, &quit])?;
+            #[cfg(target_os = "macos")]
+            let menu = Menu::with_items(app, &[&show, &quit])?;
+
+            let tray_result = TrayIconBuilder::with_id("aster-mail")
+                .icon(tray_icon)
+                .icon_as_template(true)
+                .menu(&menu)
+                .tooltip("Aster Mail")
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "show" => show_main_window(app),
+                    "compat_on" => {
+                        boot_guard::enable_compat_mode();
+                        app.restart();
+                    }
+                    "compat_off" => {
+                        boot_guard::disable_compat_mode();
+                        app.restart();
+                    }
+                    "display_reset" => {
+                        boot_guard::request_display_reset();
+                        app.restart();
+                    }
+                    "quit" => {
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        show_main_window(tray.app_handle());
+                    }
+                })
+                .build(app);
+
+            let tray_ready = tray_result.is_ok();
+            match tray_result {
+                Ok(tray) => {
+                    let state: State<TrayState> = app.state();
+                    if let Ok(mut guard) = state.0.lock() {
+                        *guard = Some(tray);
+                    };
+                }
+                Err(error) => {
+                    tracing::warn!(%error, "tray icon is unavailable");
+                    boot_guard::log_line(&format!("tray icon is unavailable: {error}"));
+                }
+            }
+
+            let menu_state: State<TrayMenuState> = app.state();
+            if let Ok(mut guard) = menu_state.0.lock() {
+                *guard = Some(TrayMenuItems {
+                    show,
+                    quit,
+                    #[cfg(not(target_os = "macos"))]
+                    troubleshooting,
+                    #[cfg(not(target_os = "macos"))]
+                    compat_on,
+                    #[cfg(not(target_os = "macos"))]
+                    compat_off,
+                    #[cfg(not(target_os = "macos"))]
+                    display_reset,
+                });
+            }
+
+            boot_guard_state(app).enter_stage(boot_guard::SetupStage::TrayReady);
+            boot_guard::spawn_watchdog(app.handle().clone());
+
+            let start_hidden = start_hidden && tray_ready;
 
             let window_config = app
                 .config()
@@ -804,7 +998,7 @@ fn main() {
                 std::sync::Mutex<std::collections::HashMap<String, std::path::PathBuf>>,
             > = Default::default();
 
-            let main_window = tauri::WebviewWindowBuilder::from_config(app, &window_config)?
+            let window_builder = tauri::WebviewWindowBuilder::from_config(app, &window_config)?
                 .on_navigation(move |url| {
                     if is_app_navigation(url) {
                         return true;
@@ -853,12 +1047,25 @@ fn main() {
 
                     true
                 })
-                .visible(window_config.visible && !start_hidden)
-                .build()?;
+                .visible(window_config.visible && !start_hidden);
+
+            boot_guard_state(app).enter_stage(boot_guard::SetupStage::CreatingWindow);
+            let main_window = match window_builder.build() {
+                Ok(window) => window,
+                Err(error) => {
+                    boot_guard::show_fatal_webview_error(&error.to_string());
+                    std::process::exit(1);
+                }
+            };
+            boot_guard_state(app).enter_stage(boot_guard::SetupStage::WindowCreated);
 
             if start_hidden {
+                boot_guard_state(app).mark_started_hidden();
                 let _ = main_window.hide();
             }
+
+            #[cfg(windows)]
+            watch_webview_processes(&main_window);
 
             window_fit::fit_to_work_area(
                 &main_window,
@@ -875,120 +1082,16 @@ fn main() {
                 }
             }
 
-            let tray_icon = tauri::image::Image::from_bytes(TRAY_ICON)?;
-
-            let show =
-                MenuItem::with_id(app, "show", "Show Aster Mail", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-            #[cfg(not(target_os = "macos"))]
-            let compat_on = MenuItem::with_id(
-                app,
-                "compat_on",
-                "Restart in compatibility mode",
-                !boot_guard::compat_mode_active(),
-                None::<&str>,
-            )?;
-            #[cfg(not(target_os = "macos"))]
-            let compat_off = MenuItem::with_id(
-                app,
-                "compat_off",
-                "Restart with hardware acceleration",
-                boot_guard::compat_mode_active(),
-                None::<&str>,
-            )?;
-            #[cfg(not(target_os = "macos"))]
-            let display_reset = MenuItem::with_id(
-                app,
-                "display_reset",
-                "Reset display cache and restart",
-                true,
-                None::<&str>,
-            )?;
-            #[cfg(not(target_os = "macos"))]
-            let troubleshooting = Submenu::with_items(
-                app,
-                "If the window is blank",
-                true,
-                &[&compat_on, &compat_off, &display_reset],
-            )?;
-            #[cfg(not(target_os = "macos"))]
-            let menu = Menu::with_items(app, &[&show, &troubleshooting, &quit])?;
-            #[cfg(target_os = "macos")]
-            let menu = Menu::with_items(app, &[&show, &quit])?;
-
-            let tray_result = TrayIconBuilder::with_id("aster-mail")
-                .icon(tray_icon)
-                .icon_as_template(true)
-                .menu(&menu)
-                .tooltip("Aster Mail")
-                .on_menu_event(|app, event| match event.id.as_ref() {
-                    "show" => show_main_window(app),
-                    "compat_on" => {
-                        boot_guard::enable_compat_mode();
-                        app.restart();
-                    }
-                    "compat_off" => {
-                        boot_guard::disable_compat_mode();
-                        app.restart();
-                    }
-                    "display_reset" => {
-                        boot_guard::request_display_reset();
-                        app.restart();
-                    }
-                    "quit" => {
-                        app.exit(0);
-                    }
-                    _ => {}
-                })
-                .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click {
-                        button: MouseButton::Left,
-                        button_state: MouseButtonState::Up,
-                        ..
-                    } = event
-                    {
-                        show_main_window(tray.app_handle());
-                    }
-                })
-                .build(app);
-
-            match tray_result {
-                Ok(tray) => {
-                    let state: State<TrayState> = app.state();
-                    if let Ok(mut guard) = state.0.lock() {
-                        *guard = Some(tray);
-                    };
-                }
-                Err(error) => {
-                    tracing::warn!(%error, "tray icon is unavailable");
-                    boot_guard::log_line(&format!("tray icon is unavailable: {error}"));
-                    if start_hidden {
-                        show_main_window(app.handle());
-                    }
-                }
-            }
-
-            let menu_state: State<TrayMenuState> = app.state();
-            if let Ok(mut guard) = menu_state.0.lock() {
-                *guard = Some(TrayMenuItems {
-                    show,
-                    quit,
-                    #[cfg(not(target_os = "macos"))]
-                    troubleshooting,
-                    #[cfg(not(target_os = "macos"))]
-                    compat_on,
-                    #[cfg(not(target_os = "macos"))]
-                    compat_off,
-                    #[cfg(not(target_os = "macos"))]
-                    display_reset,
-                });
-            }
-
-            boot_guard::spawn_watchdog(app.handle().clone());
+            boot_guard_state(app).enter_stage(boot_guard::SetupStage::Finished);
 
             Ok(())
         })
         .on_window_event(|window, event| {
+            if let WindowEvent::Focused(true) = event {
+                if window.is_visible().unwrap_or(false) {
+                    boot_guard::reload_on_first_show_after_hidden_start(window.app_handle());
+                }
+            }
             if let WindowEvent::Focused(false) = event {
                 let _ = window.app_handle().save_window_state(window_state_flags());
             }
@@ -1313,5 +1416,18 @@ mod navigation_tests {
             let parsed = Url::parse(url).expect("valid url");
             assert!(is_app_navigation_for_build(&parsed, false), "{url}");
         }
+    }
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod keychain_tool_tests {
+    use super::keychain_delete_command;
+
+    #[test]
+    fn keychain_tool_runs_from_the_system_path() {
+        let command = keychain_delete_command();
+
+        assert_eq!(command.get_program(), std::ffi::OsStr::new("/usr/bin/security"));
+        assert!(std::path::Path::new(command.get_program()).is_absolute());
     }
 }

@@ -43,7 +43,10 @@ import { MobileDrawer } from "@/components/mobile/mobile_drawer";
 import { MobileFab } from "@/components/mobile/mobile_fab";
 import { SimpleToast } from "@/components/toast/simple_toast";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
+import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
+import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
+import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
 import { ActionToast } from "@/components/toast/action_toast";
 import { UndoSendContainer } from "@/components/toast/undo_send_container";
 import { ProfilePictureDialog } from "@/components/profile/profile_picture_dialog";
@@ -54,6 +57,7 @@ import {
   UpgradeModalHost,
 } from "@/components/upgrade/upgrade_modal_hosts";
 import { EmailNotificationManager } from "@/components/email/email_notification_manager";
+import { RemoteImagePrefetcher } from "@/components/email/remote_image_prefetcher";
 import { UndoSendPreviewModal } from "@/components/toast/undo_send_preview_modal";
 import { Family2faDialog } from "@/components/common/family_2fa_dialog";
 import { BillingAlertBanner } from "@/components/common/billing_alert_banner";
@@ -131,6 +135,9 @@ import("@/pages/mobile/mobile_welcome").catch((caught) =>
 const ForgotPasswordPage = lazy_with_retry(
   () => import("@/pages/mobile/mobile_forgot_password"),
 );
+const GuardVetoPage = lazy_with_retry(
+  () => import("@/pages/guard/guard_veto_page"),
+);
 const PublicCancelPage = lazy_with_retry(
   () => import("@/pages/public_cancel"),
 );
@@ -180,7 +187,13 @@ function MobileLoader() {
   );
 }
 
-function MobileProtectedRoute({ children }: { children: React.ReactNode }) {
+function MobileProtectedRoute({
+  children,
+  returns_after_sign_in = false,
+}: {
+  children: React.ReactNode;
+  returns_after_sign_in?: boolean;
+}) {
   const { is_authenticated, is_loading, is_completing_registration } =
     use_auth();
   const location = useLocation();
@@ -191,6 +204,12 @@ function MobileProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (!is_authenticated && !is_completing_registration) {
+    if (returns_after_sign_in) {
+      const next = encodeURIComponent(`${location.pathname}${location.search}`);
+
+      return <Navigate replace to={`/sign-in?next=${next}`} />;
+    }
+
     return <Navigate replace state={{ from: location }} to="/welcome" />;
   }
 
@@ -208,6 +227,7 @@ const AUTH_PREFIXES = [
   "/register",
   "/signup",
   "/forgot-password",
+  "/guard/veto",
   "/cancel",
   "/reset-password",
   "/verify-recovery-email",
@@ -368,6 +388,7 @@ function MobileApp() {
           forward_from_id?: string;
           thread_token?: string;
           from_email?: string;
+          thread_addresses?: string[];
         }>
       ).detail;
 
@@ -385,6 +406,7 @@ function MobileApp() {
         subject: data.subject,
         message: data.message,
         from_email: data.from_email,
+        thread_addresses: data.thread_addresses,
         updated_at: new Date().toISOString(),
       };
       set_is_compose_open(true);
@@ -835,6 +857,7 @@ function MobileApp() {
               <Route element={<InvitePage />} path="/invite/:code" />
               <Route element={<RegisterPage />} path="/signup" />
               <Route element={<ForgotPasswordPage />} path="/forgot-password" />
+              <Route element={<GuardVetoPage />} path="/guard/veto" />
               {PUBLIC_CANCEL_ENABLED && (
                 <Route element={<PublicCancelPage />} path="/cancel" />
               )}
@@ -857,7 +880,7 @@ function MobileApp() {
               />
               <Route
                 element={
-                  <MobileProtectedRoute>
+                  <MobileProtectedRoute returns_after_sign_in>
                     <LinkDevicePage />
                   </MobileProtectedRoute>
                 }
@@ -922,7 +945,12 @@ function MobileApp() {
         <UndoSendPreviewModal />
         <UnsubscribeConfirmationModal />
         <KeyTrustChangePrompt />
+        <ErrorBoundary fallback={null}>
+          <GuardApprovalHost show_rescue_banner />
+          <TotpRequirementWarmup />
+        </ErrorBoundary>
         <PostQuantumSendPrompt />
+        <CreationTokenPrompt />
         <ErrorBoundary fallback={null}>
           <UpgradeModalHost />
           <AliasCapUpsellModalHost />
@@ -933,6 +961,7 @@ function MobileApp() {
           <OfferModalHost />
         </ErrorBoundary>
         <EmailNotificationManager />
+        <RemoteImagePrefetcher />
       </div>
     </AppLock>
   );

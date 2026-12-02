@@ -18,11 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MailPriority } from "@/services/mail_priority";
 import type { TranslationKey } from "@/lib/i18n";
 import type { UseEditorReturn } from "@/hooks/use_editor";
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Tooltip } from "@aster/ui";
 import { PencilIcon } from "@heroicons/react/24/outline";
 
@@ -33,11 +34,13 @@ import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration
 import { defer_compose_images } from "@/lib/compose_deferred_images";
 import { QuotedHtmlPreview } from "@/components/compose/quoted_html_preview";
 import { CloseIcon } from "@/components/common/icons";
+import { ImageResizeOverlay } from "@/components/compose/image_resize_overlay";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import {
   ReplyFromMismatchModal,
   type ReplyFromMismatchState,
 } from "@/components/modals/reply_from_mismatch_modal";
+import { ReplyFromMismatchBanner } from "@/components/modals/reply/reply_from_mismatch_banner";
 import { ExpirationPicker } from "@/components/compose/expiration_picker";
 import { SchedulePicker } from "@/components/compose/schedule_picker";
 import { TemplatePicker } from "@/components/compose/template_picker";
@@ -98,6 +101,8 @@ interface ReplyBodyProps {
   handle_delete_draft: () => void;
   is_plain_text_mode: boolean;
   toggle_plain_text_mode: () => void;
+  priority?: MailPriority;
+  set_priority?: (priority: MailPriority) => void;
   handle_template_select: (content: string) => void;
   is_mac: boolean;
   from_mismatch?: ReplyFromMismatchState;
@@ -151,12 +156,15 @@ export function ReplyBody({
   handle_delete_draft,
   is_plain_text_mode,
   toggle_plain_text_mode,
+  priority,
+  set_priority,
   handle_template_select,
   is_mac,
   from_mismatch,
 }: ReplyBodyProps) {
   use_compose_readable_color(message_editor_ref);
   use_compose_image_hydration(message_editor_ref);
+  const editor_scroll_ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = message_editor_ref.current;
@@ -172,8 +180,23 @@ export function ReplyBody({
     <>
       {!is_minimized && (
         <div className="flex-1 flex flex-col min-h-0">
+          {from_mismatch && (
+            <ReplyFromMismatchBanner
+              can_use_received={from_mismatch.can_use_received}
+              on_dismiss={from_mismatch.on_banner_dismiss ?? (() => {})}
+              on_use_received={
+                from_mismatch.on_banner_use_received ?? (() => {})
+              }
+              received={from_mismatch.received}
+              selected={from_mismatch.selected}
+              visible={!!from_mismatch.banner_visible}
+            />
+          )}
           <div className="flex-1 px-4 pt-2 pb-2 overflow-hidden flex flex-col min-h-0">
-            <div className="flex-1 overflow-auto">
+            <div
+              ref={editor_scroll_ref}
+              className="relative flex-1 overflow-auto"
+            >
               <div
                 ref={message_editor_ref}
                 contentEditable
@@ -206,12 +229,23 @@ export function ReplyBody({
                 }}
                 onPaste={editor.handle_paste}
               />
+              <ImageResizeOverlay
+                container_ref={editor_scroll_ref}
+                editor={editor}
+              />
             </div>
             <style>{`
               [contenteditable=true]:empty:before {
                 content: attr(data-placeholder);
                 color: var(--text-muted);
                 pointer-events: none;
+              }
+              [data-compose-editor] img {
+                cursor: pointer;
+              }
+              [data-compose-editor] img:hover {
+                outline: 2px solid color-mix(in srgb, var(--accent-color, #3b82f6) 50%, transparent);
+                outline-offset: 2px;
               }
             `}</style>
           </div>
@@ -316,7 +350,7 @@ export function ReplyBody({
 
       {!is_minimized && error_message && (
         <div
-          className="mx-3 mb-2 p-3 rounded-[12px] flex items-center gap-2 flex-shrink-0"
+          className="mx-3 mb-2 p-3 rounded-lg flex items-center gap-2 flex-shrink-0"
           style={{
             backgroundColor: "#dc2626",
           }}
@@ -425,6 +459,8 @@ export function ReplyBody({
             editor,
             is_plain_text_mode,
             toggle_plain_text_mode,
+            priority,
+            set_priority,
           }}
           extra_toolbar_items={
             <SignaturePicker

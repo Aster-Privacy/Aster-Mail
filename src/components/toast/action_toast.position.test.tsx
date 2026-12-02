@@ -44,9 +44,12 @@ vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({ preferences: { toast_position } }),
 }));
 
-const { ActionToast, show_action_toast, hide_action_toast } = await import(
-  "./action_toast"
-);
+const {
+  ActionToast,
+  show_action_toast,
+  hide_action_toast,
+  undo_action_toast_by_key,
+} = await import("./action_toast");
 
 let root: Root | null = null;
 let host: HTMLDivElement | null = null;
@@ -91,20 +94,29 @@ describe("action toast position", () => {
     expect(element.style.bottom).toBe("24px");
   });
 
-  it("follows the notification position preference", () => {
-    toast_position = "top-right";
+  it("follows a top position preference and stays centered", () => {
+    toast_position = "top";
     const element = mount();
 
-    expect(element.className).toContain("right-4");
-    expect(element.className).not.toContain("inset-x-0");
+    expect(element.className).toContain("inset-x-0");
     expect(element.style.bottom).toBe("");
   });
 
-  it("honors an explicit position override", () => {
+  it("centers a saved corner preference", () => {
+    toast_position = "top-right";
+    const element = mount();
+
+    expect(element.className).toContain("inset-x-0");
+    expect(element.className).not.toContain("right-4");
+    expect(element.style.bottom).toBe("");
+  });
+
+  it("centers an explicit corner override", () => {
     toast_position = "top-right";
     const element = mount("bottom-left");
 
-    expect(element.className).toContain("left-4");
+    expect(element.className).toContain("inset-x-0");
+    expect(element.className).not.toContain("left-4");
     expect(element.style.bottom).toBe("24px");
   });
 });
@@ -146,5 +158,39 @@ describe("action toast dismiss control", () => {
     expect(
       element.querySelector('[aria-label="common.dismiss"]'),
     ).not.toBeNull();
+  });
+
+  it("closes a resumable toast when its dismiss control is pressed", async () => {
+    const on_undo = vi.fn(async () => {});
+
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() => {
+      root?.render(<ActionToast />);
+    });
+    act(() => {
+      show_action_toast({
+        message: "common.email_sent",
+        action_type: "archive",
+        email_ids: [],
+        duration_ms: 60000,
+        resume_key: "undo_send:dismiss_test",
+        on_undo,
+      });
+    });
+
+    const dismiss = host.querySelector<HTMLButtonElement>(
+      '[aria-label="common.dismiss"]',
+    );
+
+    expect(dismiss).not.toBeNull();
+    act(() => {
+      dismiss?.click();
+    });
+    expect(await undo_action_toast_by_key("undo_send:dismiss_test")).toBe(
+      false,
+    );
+    expect(on_undo).not.toHaveBeenCalled();
   });
 });

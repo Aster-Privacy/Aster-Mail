@@ -20,12 +20,15 @@
 //
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
+import { quotable_source } from "@/lib/html_text";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { ArrowsPointingOutIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { OfflineCopyNotice } from "@/components/email/failed_open_pending_replies";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
+import { SafetyNumberNotice } from "@/components/common/safety_number/safety_number_notice";
 import { TrackingProtectionShield } from "@/components/email/tracking_protection_shield";
 import {
   EmailTag,
@@ -34,10 +37,7 @@ import {
 } from "@/components/ui/email_tag";
 import { use_tags } from "@/hooks/use_tags";
 import { use_remote_content_grants } from "@/hooks/use_remote_content_grants";
-import {
-  get_cached_iframe_height,
-  CONTENT_READY_FALLBACK_MS,
-} from "@/components/email/sandboxed_email_renderer";
+import { CONTENT_READY_FALLBACK_MS } from "@/components/email/sandboxed_email_renderer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -56,21 +56,21 @@ import {
   get_external_content_mode,
 } from "@/components/email/viewer_shared";
 import { use_spam_confirm } from "@/components/email/use_spam_confirm";
+import { use_block_sender_confirm } from "@/components/email/use_block_sender_confirm";
+import {
+  reportable_message,
+  use_phishing_reported,
+} from "@/components/email/viewer_shared/report_phishing";
 import { set_forward_mail_id } from "@/services/forward_store";
 import { remember_forward_from_message } from "@/components/email/delivery_reply_address";
 import { get_label_hints } from "@/stores/label_hints_store";
-import {
-  execute_unsubscribe,
-  get_manual_unsubscribe_url,
-} from "@/utils/unsubscribe_detector";
+import { execute_unsubscribe } from "@/utils/unsubscribe_detector";
+import { show_unsubscribe_toast } from "@/utils/unsubscribe_toast";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
-import { show_action_toast } from "@/components/toast/action_toast";
 import {
   persist_unsubscribe,
   use_unsubscribed_senders,
 } from "@/hooks/use_unsubscribed_senders";
-import { is_any_lockdown_active } from "@/services/lockdown_store";
-import { request_external_link } from "@/utils/external_link_request";
 
 export type SplitReplyData = ReplyData;
 export type SplitForwardData = ForwardData;
@@ -139,6 +139,8 @@ export function SplitEmailViewer({
   const { is_unsubscribed, mark_unsubscribed } = use_unsubscribed_senders();
   const { get_tag_by_token } = use_tags();
   const { request_spam, spam_confirm_dialog } = use_spam_confirm();
+  const { request_block_sender, block_sender_dialog } =
+    use_block_sender_confirm();
   const viewer = use_email_viewer({
     email_id,
     local_email,
@@ -149,6 +151,13 @@ export function SplitEmailViewer({
     use_refresh_listener: !local_email,
     grouped_email_ids,
   });
+  const phishing_target = reportable_message(
+    viewer.thread_messages,
+    email_id,
+    viewer.current_user_email,
+  );
+  const phishing_target_reported = use_phishing_reported(phishing_target?.id);
+
   use_viewer_keyboard_actions({
     enabled: handles_keyboard_actions,
     handles_unlisted: handles_unlisted_keyboard_actions,
@@ -241,24 +250,15 @@ export function SplitEmailViewer({
     t,
   ]);
 
-  const [content_ready, set_content_ready] = useState(
-    () => !!get_cached_iframe_height(email_id),
-  );
+  const [content_ready, set_content_ready] = useState(false);
   const content_ready_email_ref = useRef(email_id);
 
   if (content_ready_email_ref.current !== email_id) {
     content_ready_email_ref.current = email_id;
-    const cached_now = !!get_cached_iframe_height(email_id);
-
-    if (cached_now !== content_ready) set_content_ready(cached_now);
+    if (content_ready) set_content_ready(false);
   }
 
   useEffect(() => {
-    const already_cached = !!get_cached_iframe_height(email_id);
-
-    set_content_ready(already_cached);
-    if (already_cached) return;
-
     const mark_ready = () => set_content_ready(true);
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
@@ -349,52 +349,29 @@ export function SplitEmailViewer({
         build_unsubscribe_delivery(viewer.mail_item, email),
       );
 
-      if (result === "api") {
-        show_action_toast({
-          message: t("mail.successfully_unsubscribed"),
-          action_type: "not_spam",
-          email_ids: [],
+      const record = () =>
+        persist_unsubscribe(email.sender_email, email.sender || "", {
+          unsubscribe_link: info.unsubscribe_link,
+          list_unsubscribe_header: info.list_unsubscribe_header,
         });
+
+      show_unsubscribe_toast({
+        outcome: result,
+        info,
+        t,
+        on_page_opened: record,
+      });
+
+      if (result === "api") {
         mark_unsubscribed(email.sender_email);
-        persist_unsubscribe(
-          email.sender_email,
-          email.sender || "",
-          {
-            unsubscribe_link: info.unsubscribe_link,
-            list_unsubscribe_header: info.list_unsubscribe_header,
-          },
-          "manual",
-        );
+        record();
 
         return "success";
       }
-      show_action_toast({
-        message: t("mail.unsubscribe_manual_required"),
-        action_type: "not_spam",
-        email_ids: [],
-        duration_ms: 15000,
-        ...(!is_any_lockdown_active() && {
-          action_label: t("mail.open_unsubscribe_page"),
-          on_undo: async () => {
-            const url = get_manual_unsubscribe_url(info);
-
-            if (!url) return;
-            if (!(await request_external_link(url))) return;
-            persist_unsubscribe(email.sender_email, email.sender || "", {
-              unsubscribe_link: info.unsubscribe_link,
-              list_unsubscribe_header: info.list_unsubscribe_header,
-            });
-          },
-        }),
-      });
 
       return "manual";
     } catch {
-      show_action_toast({
-        message: t("mail.unsubscribe_failed"),
-        action_type: "not_spam",
-        email_ids: [],
-      });
+      show_unsubscribe_toast({ outcome: "error", info, t });
 
       return "manual";
     }
@@ -414,20 +391,6 @@ export function SplitEmailViewer({
       }
     }
   }, [email_id, viewer.email?.thread_token]);
-
-  const handle_toolbar_reply = useCallback(() => {
-    if (viewer.thread_messages.length === 0) {
-      viewer.handle_reply();
-
-      return;
-    }
-
-    window.dispatchEvent(
-      new CustomEvent("astermail:keyboard-reply", {
-        detail: { reply_all: false },
-      }),
-    );
-  }, [viewer]);
 
   useEffect(() => {
     const handle_keyboard_forward = () => {
@@ -453,7 +416,7 @@ export function SplitEmailViewer({
           sender_email: last_msg.sender_email,
           sender_avatar: "",
           email_subject: last_msg.subject,
-          email_body: last_msg.body,
+          email_body: quotable_source(last_msg),
           email_timestamp: new Date(last_msg.timestamp).toLocaleString(
             app_locale(),
             { timeZone: get_display_time_zone() },
@@ -493,7 +456,7 @@ export function SplitEmailViewer({
           </span>
           <button
             aria-label={t("common.close")}
-            className="p-1.5 rounded-[14px] transition-colors text-txt-muted"
+            className="p-1.5 rounded-xl transition-colors text-txt-muted"
             onClick={on_close}
           >
             <XMarkIcon className="w-5 h-5" />
@@ -502,6 +465,8 @@ export function SplitEmailViewer({
         <ViewerErrorState
           decrypt_failed={viewer.decrypt_failed}
           message_created_at={viewer.decrypt_failed_created_at}
+          payload_unavailable={viewer.payload_unavailable}
+          email_id={email_id}
           error={viewer.error}
           on_dismiss={on_close}
           on_retry={viewer.retry_load}
@@ -520,8 +485,8 @@ export function SplitEmailViewer({
     !viewer.error;
 
   const viewer_content = (
-    <div className="flex flex-col h-full bg-surf-primary">
-      <div className="flex items-center gap-1 px-2 @md:px-3 py-2 border-b border-edge-primary flex-shrink-0">
+    <div className="flex flex-col h-full bg-surf-primary" data-reading-pane="">
+      <div className="flex items-center gap-1 px-2 @md:px-3 min-h-[52px] border-b border-edge-primary flex-shrink-0">
         {email ? (
           <ViewerToolbarActions
             show_nav
@@ -535,7 +500,7 @@ export function SplitEmailViewer({
             email={email}
             folders={folders}
             hide_class="hidden @lg:flex"
-            icon_size="w-[18px] h-[18px]"
+            icon_size="w-5 h-5"
             is_archive_loading={viewer.is_archive_loading}
             is_archived={email.is_archived === true}
             is_pin_loading={viewer.is_pin_loading}
@@ -553,14 +518,25 @@ export function SplitEmailViewer({
             }
             on_folder_toggle={on_folder_toggle}
             on_move_out_of_bin={on_move_out_of_bin}
-            on_forward={on_forward ? viewer.handle_forward : undefined}
             on_navigate_next={on_navigate_next}
             on_navigate_prev={on_navigate_prev}
             on_not_spam={viewer.handle_not_spam}
+            on_report_phishing={
+              phishing_target
+                ? () =>
+                    request_spam(
+                      () =>
+                        viewer.handle_per_message_report_phishing(
+                          phishing_target,
+                        ),
+                      phishing_target.is_spam === true,
+                    )
+                : undefined
+            }
+            is_phishing_reported={phishing_target_reported}
             on_pin_toggle={viewer.handle_pin_toggle}
             on_print={viewer.handle_print}
             on_read_toggle={viewer.handle_read_toggle}
-            on_reply={on_reply ? handle_toolbar_reply : undefined}
             on_snooze={on_snooze}
             on_spam={
               viewer.mail_item?.item_type === "sent"
@@ -607,6 +583,7 @@ export function SplitEmailViewer({
           <XMarkIcon className="w-5 h-5" />
         </button>
       </div>
+      {viewer.is_offline_copy && <OfflineCopyNotice />}
 
       <div className="relative flex-1 min-h-0">
         {show_content_skeleton && <EmailOpenSkeleton variant="split" />}
@@ -615,7 +592,7 @@ export function SplitEmailViewer({
           style={{ scrollbarGutter: "stable" }}
         >
           {email && (
-            <div className="w-full py-2 @md:py-3">
+            <div className="w-full max-w-[760px] mx-auto py-2 @md:py-3">
               <div className="px-3 @md:px-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-3">
                 <h1 className="text-lg @md:text-xl @2xl:text-2xl font-bold leading-[1.3] text-txt-primary break-words">
                   <span
@@ -634,6 +611,10 @@ export function SplitEmailViewer({
                       sender_verification={email.sender_verification}
                       size={18}
                     />
+                    <SafetyNumberNotice
+                      email={email.sender_email}
+                      name={email.sender}
+                    />
                     {external_content_state.report && (
                       <TrackingProtectionShield
                         report={external_content_state.report}
@@ -645,7 +626,7 @@ export function SplitEmailViewer({
                 </h1>
                 {viewer.mail_item?.is_spam === true && (
                   <EmailTag
-                    className="flex-shrink-0"
+                    className="flex-shrink-0 select-none"
                     label={t("mail.spam_label")}
                     variant="spam"
                   />
@@ -653,7 +634,7 @@ export function SplitEmailViewer({
                 {label_chips.map((chip) => (
                   <EmailTag
                     key={chip.token}
-                    className="flex-shrink-0"
+                    className="flex-shrink-0 select-none"
                     custom_color={chip.color}
                     icon={(chip.icon as TagIconName) || "folder"}
                     label={chip.name}
@@ -692,9 +673,11 @@ export function SplitEmailViewer({
                 on_print={viewer.handle_per_message_print}
                 on_reply={viewer.handle_per_message_reply}
                 on_reply_all={viewer.handle_per_message_reply_all}
+                on_block_sender={request_block_sender}
                 on_report_phishing={(msg) =>
-                  request_spam(() =>
-                    viewer.handle_per_message_report_phishing(msg),
+                  request_spam(
+                    () => viewer.handle_per_message_report_phishing(msg),
+                    msg.is_spam === true,
                   )
                 }
                 on_thread_draft_deleted={viewer.handle_thread_draft_deleted}
@@ -724,6 +707,7 @@ export function SplitEmailViewer({
         </div>
       </div>
       {spam_confirm_dialog}
+      {block_sender_dialog}
       {viewer.permanent_delete_dialog}
     </div>
   );

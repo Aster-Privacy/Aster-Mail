@@ -113,8 +113,16 @@ export function AppearanceSection() {
     use_preferences();
   const { t, set_language } = use_i18n();
   const [show_more_themes, set_show_more_themes] = useState(false);
-  const { limits, load_failed: plan_load_failed } = use_plan_limits();
-  const is_paid_plan = limits ? limits.plan_code !== "free" : plan_load_failed;
+  const {
+    limits,
+    plan_code,
+    load_failed: plan_load_failed,
+  } = use_plan_limits();
+  const is_paid_plan = limits
+    ? limits.plan_code !== "free"
+    : plan_code
+      ? plan_code !== "free"
+      : plan_load_failed;
   const effective_theme_fields = get_effective_theme_fields(preferences);
   const theme_sync_enabled = is_theme_sync_enabled(preferences);
   const reading_pane_hidden = preferences.reading_pane_position === "hidden";
@@ -195,9 +203,6 @@ export function AppearanceSection() {
   };
 
   const is_default_color = effective_theme_fields.color_theme === "default";
-  const mockup_theme: "light" | "dark" | "themed" = is_default_color
-    ? theme
-    : "themed";
 
   const handle_custom_color_change = (hex: string, immediate: boolean) => {
     if (!is_valid_hex_color(hex)) return;
@@ -323,36 +328,26 @@ export function AppearanceSection() {
         icon={<PaintBrushIcon />}
         title={t("settings.theme")}
       >
-        <div
-          className={
-            show_more_themes
-              ? "flex gap-4 flex-wrap"
-              : "grid grid-cols-2 sm:grid-cols-4 gap-4"
-          }
-        >
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           <ThemeCard
-            full_width={!show_more_themes}
             is_selected={theme_preference === "system" && is_default_color}
             label={t("settings.theme_system")}
             mode="system"
             on_select={() => handle_theme_select("system")}
           />
           <ThemeCard
-            full_width={!show_more_themes}
             is_selected={theme_preference === "light" && is_default_color}
             label={t("settings.theme_light")}
             mode="light"
             on_select={() => handle_theme_select("light")}
           />
           <ThemeCard
-            full_width={!show_more_themes}
             is_selected={theme_preference === "dark" && is_default_color}
             label={t("settings.theme_dark")}
             mode="dark"
             on_select={() => handle_theme_select("dark")}
           />
           <ThemeCard
-            full_width={!show_more_themes}
             is_selected={effective_theme_fields.color_theme === "aster-blue"}
             label={t("settings.color_theme_aster_blue")}
             mode="aster-blue"
@@ -488,6 +483,12 @@ export function AppearanceSection() {
             description={t("settings.theme_sync_across_devices_description")}
             label={t("settings.theme_sync_across_devices")}
             on_change={handle_theme_sync_change}
+          />
+          <SettingToggleRow
+            checked={preferences.hide_scrollbars === true}
+            description={t("settings.hide_scrollbars_description")}
+            label={t("settings.hide_scrollbars")}
+            on_change={(v) => update_preference("hide_scrollbars", v, true)}
           />
         </Island>
       </IslandSection>
@@ -745,7 +746,7 @@ export function AppearanceSection() {
         icon={<ViewColumnsIcon />}
         title={t("settings.email_view_mode")}
       >
-        <div className="flex gap-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
           <ViewModeCard
             is_selected={opens_in_popup}
             label={t("settings.popup")}
@@ -753,7 +754,6 @@ export function AppearanceSection() {
             on_select={() =>
               update_preference("email_view_mode", "popup", true)
             }
-            theme={mockup_theme}
           />
           <ViewModeCard
             is_selected={
@@ -762,7 +762,6 @@ export function AppearanceSection() {
             label={t("settings.split_view")}
             mode="split"
             on_select={select_split_view}
-            theme={mockup_theme}
           />
           <ViewModeCard
             is_selected={preferences.email_view_mode === "fullpage"}
@@ -771,7 +770,6 @@ export function AppearanceSection() {
             on_select={() =>
               update_preference("email_view_mode", "fullpage", true)
             }
-            theme={mockup_theme}
           />
         </div>
 
@@ -782,6 +780,14 @@ export function AppearanceSection() {
             label={t("settings.close_popup_on_outside_click")}
             on_change={(checked) =>
               update_preference("close_popup_on_outside_click", checked, true)
+            }
+          />
+          <SettingToggleRow
+            checked={preferences.open_popup_maximized === true}
+            description={t("settings.open_popup_maximized_description")}
+            label={t("settings.open_popup_maximized")}
+            on_change={(checked) =>
+              update_preference("open_popup_maximized", checked, true)
             }
           />
           <SettingRow
@@ -816,7 +822,7 @@ export function AppearanceSection() {
         icon={<PencilSquareIcon />}
         title={t("settings.compose_window_mode")}
       >
-        <div className="flex gap-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
           <ComposeModeCard
             is_selected={
               (preferences.compose_window_mode ?? "default") === "default"
@@ -826,7 +832,6 @@ export function AppearanceSection() {
             on_select={() =>
               update_preference("compose_window_mode", "default", true)
             }
-            theme={mockup_theme}
           />
           <ComposeModeCard
             is_selected={
@@ -837,7 +842,6 @@ export function AppearanceSection() {
             on_select={() =>
               update_preference("compose_window_mode", "fullscreen", true)
             }
-            theme={mockup_theme}
           />
           <ComposeModeCard
             is_selected={
@@ -848,7 +852,6 @@ export function AppearanceSection() {
             on_select={() =>
               update_preference("compose_window_mode", "minimized", true)
             }
-            theme={mockup_theme}
           />
         </div>
       </IslandSection>

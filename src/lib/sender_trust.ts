@@ -18,6 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  collapse_spaces_around_at,
+  find_name_address_candidates,
+} from "@/lib/address_scans";
+import { char_set_predicate, trim_edges_while } from "@/lib/linear_trim";
 import trust_data from "@/lib/sender_trust_data.json";
 import { UTS39_CONFUSABLES } from "@/lib/sender_trust_confusables";
 
@@ -52,6 +57,7 @@ export interface SenderTrustInput {
   sender_verified?: boolean | null;
   sender_verified_domain?: string | null;
   is_internal?: boolean;
+  internal_route?: boolean;
   own_addresses?: string[];
   contacts?: SenderTrustContact[];
 }
@@ -775,7 +781,7 @@ export function domain_for_display(ascii_domain: string): string {
     .join(".");
 }
 
-function domain_unicode(ascii_domain: string): string {
+export function domain_unicode(ascii_domain: string): string {
   return ascii_domain.split(".").map(label_to_unicode).join(".");
 }
 
@@ -1107,19 +1113,15 @@ function tighten_address(candidate: string): string {
 }
 
 function find_addresses_in_name(name: string): ParsedAddress[] {
-  const folded = clean_text(name.normalize("NFKC"), false).replace(
-    / *@ */g,
-    "@",
+  const folded = collapse_spaces_around_at(
+    clean_text(name.normalize("NFKC"), false),
   );
-  const pattern = /[^\s<>()\[\]"',;:]+@[^\s<>()\[\]"',;:@]+/g;
   const found: ParsedAddress[] = [];
-  let match = pattern.exec(folded);
 
-  while (match !== null) {
-    const parsed = parse_address(tighten_address(match[0]));
+  for (const candidate of find_name_address_candidates(folded)) {
+    const parsed = parse_address(tighten_address(candidate));
 
     if (parsed) found.push(parsed);
-    match = pattern.exec(folded);
   }
 
   return found;
@@ -1134,8 +1136,12 @@ function is_domain_label_char(code: number): boolean {
   );
 }
 
+const is_dot_or_dash = char_set_predicate(".-");
+const is_header_blank = char_set_predicate(" \t\r\n");
+const is_quote_or_dot = char_set_predicate("'.");
+
 function domain_shaped(run: string): string | null {
-  const trimmed = run.replace(/^[.-]+|[.-]+$/g, "");
+  const trimmed = trim_edges_while(run, is_dot_or_dash);
   const labels = trimmed.split(".");
 
   if (labels.length < 2 || labels.some((label) => label === "")) return null;
@@ -1561,7 +1567,7 @@ function personal_context_of(input: SenderTrustInput): PersonalContext {
 function status_of(raw: string | null | undefined): string {
   const value =
     typeof raw === "string"
-      ? raw.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, "").toLowerCase()
+      ? trim_edges_while(raw, is_header_blank).toLowerCase()
       : "";
 
   if (!value || value === "missing") return "missing";
@@ -1637,6 +1643,7 @@ function find_warning(
   parsed: ParsedAddress,
   auth_state: SenderAuthState,
   personal: PersonalContext,
+  internal_route = false,
 ): SenderWarning | null {
   const trusted_auth =
     auth_state === "internal" || auth_state === "authenticated";
@@ -1747,7 +1754,8 @@ function find_warning(
     home &&
     (reads_as_lookalike(home, claim) || home.solo || claim.has_home_generic)
   ) {
-    const trusted = is_official_home_address(parsed) && trusted_auth;
+    const trusted =
+      is_official_home_address(parsed) && (trusted_auth || internal_route);
 
     return trusted
       ? null
@@ -1843,7 +1851,7 @@ function embedded_reply_to(
   if (is_parsed && cleaned.indexOf("@", first + 1) < 0) return null;
 
   for (const token of cleaned.split(REPLY_TO_DELIMITERS)) {
-    const piece = token.replace(/^['.]+|['.]+$/g, "");
+    const piece = trim_edges_while(token, is_quote_or_dot);
 
     if (!piece.includes("@")) continue;
 
@@ -1940,13 +1948,25 @@ export function evaluate_sender_trust(input: SenderTrustInput): SenderTrust {
   const whole_name = name_is_address
     ? ""
     : capped_display_name(input.name, MAX_NAME_LENGTH + MAX_ADDRESS_LENGTH);
-  let warning = find_warning(base_name, parsed, auth_state, personal);
+  let warning = find_warning(
+    base_name,
+    parsed,
+    auth_state,
+    personal,
+    input.internal_route === true,
+  );
   const checked = [base_name];
 
   for (const other of [whole_name, enclosed_plain(whole_name)]) {
     if (warning !== null || checked.includes(other)) continue;
     checked.push(other);
-    warning = find_warning(other, parsed, auth_state, personal);
+    warning = find_warning(
+      other,
+      parsed,
+      auth_state,
+      personal,
+      input.internal_route === true,
+    );
   }
   const hide_name =
     warning !== null &&

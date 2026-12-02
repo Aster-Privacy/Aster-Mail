@@ -22,18 +22,28 @@ import type { TranslationKey } from "@/lib/i18n/types";
 
 import { ignore_error } from "@/lib/ignore_error";
 import { ENVELOPE_VERSIONS } from "@/lib/crypto/device_envelope";
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
 export type DeviceAuthErrorCode =
   "challenge_failed" | "login_failed" | "code_generation_failed";
 
+export const GUARD_DEVICE_REQUIRED = "GUARD_DEVICE_REQUIRED";
+export const GUARD_DEVICE_PENDING = "GUARD_DEVICE_PENDING";
+
 export class DeviceAuthError extends Error {
   code: DeviceAuthErrorCode;
   status: number | undefined;
+  server_code: string | undefined;
   i18n_key: TranslationKey;
-  constructor(code: DeviceAuthErrorCode, status?: number) {
+  constructor(
+    code: DeviceAuthErrorCode,
+    status?: number,
+    server_code?: string,
+  ) {
     super(code);
     this.code = code;
     this.status = status;
+    this.server_code = server_code;
     this.i18n_key =
       code === "challenge_failed"
         ? "errors.device_challenge_mismatch"
@@ -49,6 +59,7 @@ export interface DevicePubkeys {
   mlkem_pk: string;
   x25519_pk: string;
   machine_name: string;
+  action_pk?: string | null;
 }
 
 export interface DeviceCodeResult {
@@ -57,13 +68,14 @@ export interface DeviceCodeResult {
 }
 
 export interface DeviceCodeStatus {
-  status: "pending" | "confirmed" | "expired";
+  status: "pending" | "confirmed" | "expired" | "activation_pending";
   device_id?: string;
   sealed_envelope?: string;
+  activates_at?: string;
 }
 
 export function is_tauri(): boolean {
-  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+  return has_tauri_runtime();
 }
 
 async function invoke<T>(
@@ -76,6 +88,16 @@ async function invoke<T>(
 }
 
 export const PASSPHRASE_PIN_LOCKED = "passphrase_pin_locked";
+const DEVICE_ACCOUNT_MISMATCH = "device_account_mismatch";
+
+let verified_device_login: { account_id: string; device_id: string } | null =
+  null;
+
+export function device_id_verified_for(account_id: string): string | null {
+  return verified_device_login?.account_id === account_id
+    ? verified_device_login.device_id
+    : null;
+}
 
 function is_pin_locked_error(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
@@ -136,7 +158,7 @@ export async function device_login(
   });
 
   if (result.error || !result.data) {
-    throw new DeviceAuthError("login_failed", result.status);
+    throw new DeviceAuthError("login_failed", result.status, result.server_code);
   }
 
   return result.data;
@@ -145,6 +167,7 @@ export async function device_login(
 async function silent_device_login(
   device_id: string,
   notify = true,
+  expected_account_id: string | null = null,
 ): Promise<void> {
   const challenge = await device_challenge(device_id);
   const signature = await invoke<string>("device_sign_challenge", {
@@ -156,7 +179,16 @@ async function silent_device_login(
     access_token?: string;
     csrf_token?: string;
     refresh_token?: string;
+    user_id?: unknown;
   };
+
+  if (expected_account_id && resp.user_id !== expected_account_id) {
+    throw new Error(DEVICE_ACCOUNT_MISMATCH);
+  }
+  verified_device_login =
+    typeof resp.user_id === "string" && resp.user_id
+      ? { account_id: resp.user_id, device_id }
+      : null;
 
   if (resp.access_token) {
     const { api_client } = await import("@/services/api/client");
@@ -168,10 +200,14 @@ async function silent_device_login(
     api_client.set_authenticated(true);
   }
 
+  locked_device_login = null;
   const raw_b64 = await invoke<string | null>("device_get_stored_passphrase", {
     deviceId: device_id,
   }).catch((caught: unknown) => {
-    if (is_pin_locked_error(caught)) throw new Error(PASSPHRASE_PIN_LOCKED);
+    if (is_pin_locked_error(caught)) {
+      locked_device_login = { login_response, device_id };
+      throw new Error(PASSPHRASE_PIN_LOCKED);
+    }
     throw caught;
   });
 
@@ -191,30 +227,57 @@ async function silent_device_login(
 }
 
 export type DeviceReloginOutcome =
-  "signed_in" | "rejected" | "unavailable" | "locked";
+  "signed_in" | "rejected" | "unavailable" | "locked" | "guard_pending";
+
+function guard_login_code(error: unknown): string | undefined {
+  return error instanceof DeviceAuthError && error.code === "login_failed"
+    ? error.server_code
+    : undefined;
+}
 
 export function is_device_pairing_rejected(error: unknown): boolean {
   if (error instanceof DeviceAuthError) {
-    return error.code === "login_failed" && error.status === 401;
+    return (
+      error.code === "login_failed" &&
+      (error.status === 401 || error.server_code === GUARD_DEVICE_REQUIRED)
+    );
   }
 
   return error instanceof Error && error.message === "passphrase_null";
 }
 
-export async function attempt_device_relogin(
-  device_id: string,
-): Promise<DeviceReloginOutcome> {
+type ReloginStep = DeviceReloginOutcome | "guard_required";
+
+async function relogin_step(device_id: string): Promise<ReloginStep> {
   if (!is_tauri()) return "unavailable";
 
   try {
-    await silent_device_login(device_id);
+    await silent_device_login(
+      device_id,
+      true,
+      await current_account_id_or_null(),
+    );
 
     return "signed_in";
   } catch (caught) {
     if (is_pin_locked_error(caught)) return "locked";
+    if (guard_login_code(caught) === GUARD_DEVICE_PENDING) {
+      return "guard_pending";
+    }
+    if (guard_login_code(caught) === GUARD_DEVICE_REQUIRED) {
+      return "guard_required";
+    }
 
     return is_device_pairing_rejected(caught) ? "rejected" : "unavailable";
   }
+}
+
+export async function attempt_device_relogin(
+  device_id: string,
+): Promise<DeviceReloginOutcome> {
+  const step = await relogin_step(device_id);
+
+  return step === "guard_required" ? "rejected" : step;
 }
 
 const RELOGIN_ATTEMPTS = 3;
@@ -233,9 +296,16 @@ export async function relogin_with_retries(
 
   for (let attempt = 0; attempt < RELOGIN_ATTEMPTS; attempt++) {
     if (is_cancelled()) return "unavailable";
-    const outcome = await attempt_device_relogin(device_id);
+    const outcome = await relogin_step(device_id);
 
-    if (outcome === "signed_in" || outcome === "locked") return outcome;
+    if (
+      outcome === "signed_in" ||
+      outcome === "locked" ||
+      outcome === "guard_pending"
+    ) {
+      return outcome;
+    }
+    if (outcome === "guard_required") return "rejected";
     rejections = outcome === "rejected" ? rejections + 1 : 0;
     if (rejections >= REJECTIONS_BEFORE_FORGET) return "rejected";
     if (attempt < RELOGIN_ATTEMPTS - 1 && !is_cancelled()) {
@@ -306,6 +376,7 @@ export async function request_device_code(
       x25519_pk: pubkeys.x25519_pk,
       machine_name: pubkeys.machine_name,
       envelope_versions: ENVELOPE_VERSIONS,
+      ...(pubkeys.action_pk ? { action_pk: pubkeys.action_pk } : {}),
     },
   );
 
@@ -370,7 +441,7 @@ export async function complete_device_pairing(
 
   try {
     await invoke("device_set_id", { deviceId: device_id });
-    await invoke<string>("device_unseal_vault_envelope", {
+    await invoke<void>("device_unseal_vault_envelope", {
       envelopeB64: sealed_envelope,
       deviceId: device_id,
     });
@@ -420,14 +491,118 @@ export function consume_pending_device_login(): PendingDeviceLogin | null {
   return data;
 }
 
+interface LockedDeviceLogin {
+  login_response: unknown;
+  device_id: string;
+}
+
+let locked_device_login: LockedDeviceLogin | null = null;
+
+export interface AppUnlockSource {
+  is_locked: (account_id: string) => boolean;
+  wait_for_unlock: (account_id: string) => Promise<boolean>;
+  read_passphrase: (account_id: string) => Promise<string | null>;
+}
+
+async function load_app_unlock_source(): Promise<AppUnlockSource> {
+  const session = await import("@/contexts/auth/session_passphrase");
+  const wrap = await import("@/services/app_lock_wrap");
+
+  return {
+    is_locked: session.is_session_passphrase_pin_locked,
+    wait_for_unlock: wrap.wait_for_app_unlock,
+    read_passphrase: session.get_session_passphrase,
+  };
+}
+
+export function locked_device_login_account_id(): string | null {
+  const response = locked_device_login?.login_response;
+
+  if (!response || typeof response !== "object") return null;
+  const user_id = (response as { user_id?: unknown }).user_id;
+
+  return typeof user_id === "string" && user_id ? user_id : null;
+}
+
+export async function resume_device_login_after_unlock(
+  account_id: string | null | undefined,
+  source?: AppUnlockSource,
+  on_unlock_needed?: (account_id: string) => void,
+): Promise<PendingDeviceLogin | null> {
+  const locked = locked_device_login;
+
+  locked_device_login = null;
+  if (!locked || !account_id) return null;
+
+  const unlock = source ?? (await load_app_unlock_source());
+
+  if (unlock.is_locked(account_id)) {
+    on_unlock_needed?.(account_id);
+    if (!(await unlock.wait_for_unlock(account_id))) return null;
+  }
+
+  const passphrase = await unlock.read_passphrase(account_id).catch(() => null);
+
+  if (!passphrase) return null;
+
+  return {
+    login_response: locked.login_response,
+    passphrase,
+    device_id: locked.device_id,
+  };
+}
+
 let desktop_device_auth_run: Promise<void> | null = null;
+
+export async function resolve_current_account_device_id(
+  account_device_id: string | null | undefined,
+  last_paired_device_id: string | null | undefined,
+): Promise<string | null> {
+  if (account_device_id) return account_device_id;
+  if (!last_paired_device_id) return null;
+
+  try {
+    const {
+      get_all_accounts,
+      get_current_account_id,
+      device_id_claimed_by_other_account,
+    } = await import("@/services/account_manager");
+    const current_id = await get_current_account_id();
+    const others = (await get_all_accounts()).filter(
+      (account) => account.id !== current_id,
+    );
+
+    if (others.length > 0) return null;
+    const claimed = await device_id_claimed_by_other_account(
+      current_id,
+      last_paired_device_id,
+    );
+
+    return claimed ? null : last_paired_device_id;
+  } catch (caught) {
+    ignore_error("native/desktop_device_auth:resolve_device_id", caught);
+
+    return null;
+  }
+}
+
+async function current_account_id_or_null(): Promise<string | null> {
+  const { get_current_account_id } = await import(
+    "@/services/account_manager"
+  );
+
+  return get_current_account_id();
+}
 
 async function run_desktop_device_auth(
   account_device_id?: string | null,
 ): Promise<void> {
   try {
     const pubkeys = await invoke<DevicePubkeys>("device_get_pubkeys");
-    const device_id = account_device_id || pubkeys.device_id;
+    const device_id = await resolve_current_account_device_id(
+      account_device_id,
+      pubkeys.device_id,
+    );
 
     if (!device_id) {
       window.dispatchEvent(
@@ -439,7 +614,9 @@ async function run_desktop_device_auth(
       return;
     }
 
-    await silent_device_login(device_id);
+    const expected_account_id = await current_account_id_or_null();
+
+    await silent_device_login(device_id, true, expected_account_id);
   } catch (caught) {
     ignore_error("native/desktop_device_auth:init", caught);
   }
@@ -458,12 +635,12 @@ export function init_desktop_device_auth(
 export async function read_device_passphrase(
   device_id: string | null | undefined,
 ): Promise<string | null> {
-  if (!is_tauri()) return null;
+  if (!is_tauri() || !device_id) return null;
 
   try {
     const raw_b64 = await invoke<string | null>(
       "device_get_stored_passphrase",
-      { deviceId: device_id ?? null },
+      { deviceId: device_id },
     );
 
     if (!raw_b64) return null;
@@ -527,23 +704,21 @@ export async function forget_device_account(
   if (!is_tauri()) return;
   desktop_device_auth_run = null;
   pending_device_login = null;
+  locked_device_login = null;
 
-  let target = device_id ?? null;
-
-  if (!target) {
-    const pubkeys = await invoke<DevicePubkeys>("device_get_pubkeys");
-
-    target = pubkeys.device_id;
+  if (!device_id) return;
+  if (verified_device_login?.device_id === device_id) {
+    verified_device_login = null;
   }
-  if (!target) return;
 
-  await invoke("device_forget_account", { deviceId: target });
+  await invoke("device_forget_account", { deviceId: device_id });
 }
 
 async function reset_device_auth(command: string): Promise<void> {
   if (!is_tauri()) return;
   desktop_device_auth_run = null;
   pending_device_login = null;
+  locked_device_login = null;
   await invoke(command);
 }
 
@@ -597,6 +772,7 @@ export async function erase_device_pairing(): Promise<void> {
   if (!is_tauri()) return;
   desktop_device_auth_run = null;
   pending_device_login = null;
+  locked_device_login = null;
   expiry_relogins = [];
 
   let failure: unknown = null;

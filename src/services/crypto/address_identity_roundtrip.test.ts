@@ -39,6 +39,18 @@ const h = vi.hoisted(() => ({
   routes: new Map<string, unknown>(),
   uploads: [] as Array<Record<string, unknown>>,
   upload_status: 200,
+  owner_pin: null as "ok" | "first" | "changed" | null,
+}));
+
+vi.mock("@/services/crypto/address_entry_owner_binding", () => ({
+  sign_entry_owner: vi.fn(async () => null),
+  verify_entry_owner: vi.fn(
+    async (
+      _pin_id: string,
+      _username: string,
+      entry: { owner_signature?: string | null },
+    ) => (entry.owner_signature ? h.owner_pin : null),
+  ),
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -69,6 +81,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  on_vault_cleared: () => () => undefined,
   get_vault_from_memory: () =>
     h.vault && {
       data_kek: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
@@ -147,6 +160,7 @@ import {
   authenticate_sender_identity,
   clear_sender_identity_authentication_cache,
 } from "@/services/crypto/sender_identity_authentication";
+import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
 
 const PRIMARY_EMAIL = "pat@astermail.org";
 const SHOP_EMAIL = "shop@astermail.org";
@@ -197,8 +211,9 @@ function account_bundle(vault: EncryptedVault) {
   };
 }
 
-function scoped_bundle(entry: SignedAddressEntry) {
+function scoped_bundle(entry: SignedAddressEntry, bound: boolean) {
   return {
+    owner_signature: bound ? "b3duZXI=" : null,
     kem_identity_key: entry.kem_identity_key,
     signed_prekey: entry.signed_prekey,
     signed_prekey_signature: entry.signed_prekey_signature,
@@ -219,13 +234,14 @@ function serve_account(email: string, vault: EncryptedVault): void {
 function serve_entry(
   email: string,
   vault: EncryptedVault,
+  bound = false,
 ): SignedAddressEntry {
   const entry = sign_address_entry(vault, email);
 
   expect(entry).not.toBeNull();
 
   for (const kind of ["prekey-bundle", "identity"]) {
-    h.routes.set(lookup(kind, email, true), scoped_bundle(entry!));
+    h.routes.set(lookup(kind, email, true), scoped_bundle(entry!, bound));
   }
 
   h.routes.set(history_lookup(email), {
@@ -338,6 +354,7 @@ describe("per-address key directory entries", () => {
     h.routes.clear();
     h.uploads.length = 0;
     h.upload_status = 200;
+    h.owner_pin = null;
     sender_store.clear();
     reader_store.clear();
     reset_vault_refresh_state();
@@ -402,6 +419,16 @@ describe("per-address key directory entries", () => {
   });
 
   it("verifies a message from an alias against the alias entry", async () => {
+    vi.stubEnv("VITE_ADDRESS_IDENTITY_MODE", "1");
+
+    try {
+      await verify_alias_message();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  async function verify_alias_message(): Promise<void> {
     const alias_identity = derive_address_sender_identity(
       sender_vault.ratchet_identity_key,
       SHOP_EMAIL,
@@ -414,6 +441,7 @@ describe("per-address key directory entries", () => {
         authenticate_sender_identity(
           SHOP_EMAIL,
           alias_identity.identity_public,
+          Date.now(),
         ),
       ),
     ).not.toBe("verified");
@@ -445,10 +473,11 @@ describe("per-address key directory entries", () => {
         authenticate_sender_identity(
           SHOP_EMAIL,
           alias_identity.identity_public,
+          Date.now(),
         ),
       ),
     ).toBe("verified");
-  });
+  }
 
   it("keeps a conversation that started before the address had an entry", async () => {
     const opener = await send(
@@ -486,6 +515,50 @@ describe("per-address key directory entries", () => {
     ).toBe("next");
   });
 
+  it("trusts a rotated entry through an endorsement only in address identity mode", async () => {
+    const original_keys = (await generate_ratchet_keys())!;
+    const original = make_vault(original_keys);
+    const first_entry = serve_entry(HELP_EMAIL, original);
+
+    await as_party(sender_store, () =>
+      check_and_pin_identity(
+        HELP_EMAIL,
+        first_entry.kem_identity_key,
+        false,
+        false,
+        true,
+      ),
+    );
+
+    const rotated = {
+      ...make_vault((await generate_ratchet_keys())!),
+      ratchet_previous_keys: [
+        {
+          ratchet_identity_key: original_keys.identity_jwk,
+          ratchet_identity_public: original_keys.identity_public,
+          ratchet_signed_prekey: original_keys.signed_prekey_jwk,
+          ratchet_signed_prekey_public: original_keys.signed_prekey_public,
+        },
+      ],
+    } as unknown as EncryptedVault;
+    const rotated_entry = serve_entry(HELP_EMAIL, rotated);
+
+    expect(verify_address_entry(HELP_EMAIL, rotated_entry).endorsers).toHaveLength(1);
+
+    const resolve = () =>
+      as_party(sender_store, () => resolve_recipient_bundle("help", HELP_EMAIL));
+
+    expect((await resolve())?.trust).toBe("replaced");
+
+    vi.stubEnv("VITE_ADDRESS_IDENTITY_MODE", "1");
+
+    try {
+      expect((await resolve())?.trust).toBe("endorsed");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("opens an old-format envelope and one sealed to the address entry", async () => {
     const legacy = await send(
       sender_vault,
@@ -499,7 +572,9 @@ describe("per-address key directory entries", () => {
       sender_vault.ratchet_identity_public,
     );
 
-    const entry = serve_entry(HELP_EMAIL, reader_vault);
+    const entry = serve_entry(HELP_EMAIL, reader_vault, true);
+
+    h.owner_pin = "first";
 
     expect(
       await read(reader_vault, HELP_EMAIL, PRIMARY_EMAIL, legacy, "o-1"),
@@ -524,5 +599,64 @@ describe("per-address key directory entries", () => {
     expect(
       await read(reader_vault, HELP_EMAIL, NEWCOMER_EMAIL, scoped, "o-2"),
     ).toBe("sealed to the address entry");
+  });
+
+  async function resolve_help() {
+    return as_party(sender_store, () =>
+      resolve_recipient_bundle("help", HELP_EMAIL),
+    );
+  }
+
+  it("uses the account key for an entry the owner never signed", async () => {
+    serve_entry(HELP_EMAIL, reader_vault);
+
+    const resolved = await resolve_help();
+
+    expect(resolved?.scoped).toBe(false);
+    expect(resolved?.trust).toBe("account");
+    expect(resolved?.entry.kem_identity_key).toBe(
+      reader_vault.ratchet_identity_public,
+    );
+  });
+
+  it("uses the account key when the owner binding does not verify", async () => {
+    serve_entry(HELP_EMAIL, reader_vault, true);
+
+    const resolved = await resolve_help();
+
+    expect(resolved?.scoped).toBe(false);
+    expect(resolved?.entry.kem_identity_key).toBe(
+      reader_vault.ratchet_identity_public,
+    );
+  });
+
+  it("uses an entry bound to the owner key on first contact", async () => {
+    const entry = serve_entry(HELP_EMAIL, reader_vault, true);
+
+    h.owner_pin = "first";
+
+    const resolved = await resolve_help();
+
+    expect(resolved?.scoped).toBe(true);
+    expect(resolved?.trust).toBe("entry");
+    expect(resolved?.owner_pin).toBe("first");
+    expect(resolved?.entry.kem_identity_key).toBe(entry.kem_identity_key);
+  });
+
+  it("refuses a bound entry once the owner key changed", async () => {
+    const entry = serve_entry(HELP_EMAIL, reader_vault, true);
+
+    await as_party(sender_store, () =>
+      check_and_pin_identity(
+        HELP_EMAIL,
+        entry.kem_identity_key,
+        false,
+        false,
+        true,
+      ),
+    );
+    h.owner_pin = "changed";
+
+    expect((await resolve_help())?.trust).toBe("replaced");
   });
 });

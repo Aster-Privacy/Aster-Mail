@@ -21,7 +21,8 @@
 export const MAIL_WEB_ORIGIN = "https://app.astermail.org";
 export const CALENDAR_WEB_ORIGIN = "https://calendar.astermail.org";
 export const SESSION_BRIDGE_PATH = "/session_bridge.html";
-export const SESSION_HANDOFF_PROTOCOL = "aster-session-handoff-1";
+export const SESSION_APPROVAL_HASH_PREFIX = "#approve=";
+export const SESSION_HANDOFF_PROTOCOL = "aster-session-handoff-2";
 
 const SIBLING_ORIGINS: ReadonlyMap<string, string> = new Map([
   [MAIL_WEB_ORIGIN, CALENDAR_WEB_ORIGIN],
@@ -31,6 +32,7 @@ const SIBLING_ORIGINS: ReadonlyMap<string, string> = new Map([
 const USER_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BASE64_PATTERN = /^[A-Za-z0-9+/_-]+={0,2}$/;
+const GRANT_ID_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 const MAX_PASSPHRASE_LENGTH = 4096;
 const MAX_ENCRYPTED_VAULT_LENGTH = 16 * 1024 * 1024;
@@ -55,10 +57,13 @@ export interface HandoffSession {
   passphrase: string;
   encrypted_vault: string;
   vault_nonce: string;
+  access_token?: string;
 }
 
 export type HandoffPortRequest =
-  { type: "probe" } | { type: "request"; user_id: string };
+  | { type: "probe"; grant: string; wait: boolean }
+  | { type: "request"; grant: string; user_id: string }
+  | { type: "renew"; user_id: string; access_token: string };
 
 export type HandoffBridgeReply =
   | { type: "probe_result"; available: boolean }
@@ -73,6 +78,10 @@ export function is_handoff_user_id(value: unknown): value is string {
   return typeof value === "string" && USER_ID_PATTERN.test(value);
 }
 
+export function is_handoff_grant_id(value: unknown): value is string {
+  return typeof value === "string" && GRANT_ID_PATTERN.test(value);
+}
+
 function is_plain_record(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return false;
@@ -81,6 +90,17 @@ function is_plain_record(value: unknown): value is Record<string, unknown> {
   const proto = Object.getPrototypeOf(value);
 
   return proto === Object.prototype || proto === null;
+}
+
+const MAX_ACCESS_TOKEN_LENGTH = 4096;
+const ACCESS_TOKEN_PATTERN = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+
+export function is_access_token(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= MAX_ACCESS_TOKEN_LENGTH &&
+    ACCESS_TOKEN_PATTERN.test(value)
+  );
 }
 
 function has_only_keys(
@@ -130,16 +150,35 @@ export function parse_handoff_port_request(
 ): HandoffPortRequest | null {
   if (!is_protocol_message(value)) return null;
 
-  if (value.type === "probe" && has_only_keys(value, ["protocol", "type"])) {
-    return { type: "probe" };
+  if (
+    value.type === "renew" &&
+    has_only_keys(value, ["protocol", "type", "user_id", "access_token"]) &&
+    is_handoff_user_id(value.user_id) &&
+    is_access_token(value.access_token)
+  ) {
+    return {
+      type: "renew",
+      user_id: value.user_id,
+      access_token: value.access_token,
+    };
+  }
+
+  if (!is_handoff_grant_id(value.grant)) return null;
+
+  if (
+    value.type === "probe" &&
+    has_only_keys(value, ["protocol", "type", "grant", "wait"]) &&
+    (value.wait === undefined || typeof value.wait === "boolean")
+  ) {
+    return { type: "probe", grant: value.grant, wait: value.wait === true };
   }
 
   if (
     value.type === "request" &&
-    has_only_keys(value, ["protocol", "type", "user_id"]) &&
+    has_only_keys(value, ["protocol", "type", "grant", "user_id"]) &&
     is_handoff_user_id(value.user_id)
   ) {
-    return { type: "request", user_id: value.user_id };
+    return { type: "request", grant: value.grant, user_id: value.user_id };
   }
 
   return null;
@@ -189,6 +228,7 @@ export function parse_handoff_session(value: unknown): HandoffSession | null {
       "passphrase",
       "encrypted_vault",
       "vault_nonce",
+      "access_token",
     ])
   ) {
     return null;
@@ -205,12 +245,22 @@ export function parse_handoff_session(value: unknown): HandoffSession | null {
   if (!bounded_string(value.vault_nonce, MAX_VAULT_NONCE_LENGTH)) return null;
   if (!BASE64_PATTERN.test(value.vault_nonce)) return null;
 
-  return {
+  const session: HandoffSession = {
     user,
     passphrase: value.passphrase,
     encrypted_vault: value.encrypted_vault,
     vault_nonce: value.vault_nonce,
   };
+
+  if (value.access_token !== undefined) {
+    if (!bounded_string(value.access_token, MAX_ACCESS_TOKEN_LENGTH)) {
+      return null;
+    }
+    if (!ACCESS_TOKEN_PATTERN.test(value.access_token)) return null;
+    session.access_token = value.access_token;
+  }
+
+  return session;
 }
 
 export function parse_handoff_bridge_reply(

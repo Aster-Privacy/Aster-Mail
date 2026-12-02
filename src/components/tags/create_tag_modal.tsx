@@ -68,9 +68,8 @@ export function CreateTagModal({
   const reduce_motion = use_should_reduce_motion();
   const { create_new_tag, state: tags_state } = use_tags();
   const [tag_name, set_tag_name] = useState("");
-  const [selected_color, set_selected_color] = useState<string>(
-    DEFAULT_PICKER_COLOR,
-  );
+  const [selected_color, set_selected_color] =
+    useState<string>(DEFAULT_PICKER_COLOR);
   const [selected_icon, set_selected_icon] = useState<TagIconName | undefined>(
     undefined,
   );
@@ -176,7 +175,7 @@ export function CreateTagModal({
           <motion.div
             ref={dialog_ref}
             animate={{ opacity: 1, scale: 1 }}
-            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
             exit={{ opacity: 0, scale: 0.96 }}
             initial={reduce_motion ? false : { opacity: 0, scale: 0.96 }}
             tabIndex={-1}
@@ -184,12 +183,9 @@ export function CreateTagModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 pt-6 pb-4">
-              <div className="flex items-center gap-3 mb-5">
-                <TagIcon className="w-5 h-5 text-txt-secondary" />
-                <h2 className="text-[16px] font-semibold text-txt-primary">
-                  {t("common.create_label")}
-                </h2>
-              </div>
+              <h2 className="mb-5 text-[16px] font-semibold text-txt-primary">
+                {t("common.create_label")}
+              </h2>
 
               <div className="space-y-4">
                 <div>

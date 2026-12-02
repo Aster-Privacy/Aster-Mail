@@ -25,7 +25,6 @@ import type { EmailInboxProps } from "@/components/email/inbox/inbox_types";
 import type { MemberRetentionPolicy } from "@/services/api/family_org";
 
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
 
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -33,6 +32,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { resolve_effective_page_size } from "@/lib/inbox_page_size";
 import { use_email_list } from "@/hooks/use_email_list";
+import { use_hash_preserving_search_params } from "@/hooks/use_hash_preserving_search_params";
 import { use_drafts_list } from "@/hooks/use_drafts_list";
 import { use_scheduled_emails } from "@/hooks/use_scheduled_emails";
 import { use_snoozed_emails } from "@/hooks/use_snoozed_emails";
@@ -57,16 +57,20 @@ import { use_snooze } from "@/hooks/use_snooze";
 import { use_mail_stats } from "@/hooks/use_mail_stats";
 import {
   MAIL_EVENTS,
-  mail_event_bus,
   on_mail_event,
   emit_mail_item_updated,
+  emit_mail_changed,
 } from "@/hooks/mail_events";
 import { REFRESH_STATE_MS } from "@/constants/timings";
 import {
+  invalidate_mail_cache,
   patch_all_view_caches,
   remove_ids_from_all_view_caches,
 } from "@/hooks/email_list_cache";
-import { thread_imported_emails } from "@/services/import/repair_threads";
+import {
+  cancel_thread_repair,
+  schedule_thread_repair,
+} from "@/services/import/repair_threads";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_context_menu_actions } from "@/components/email/inbox/inbox_context_menu_handler";
 import { use_open_reply_compose } from "@/components/email/inbox/use_open_reply_compose";
@@ -75,6 +79,7 @@ import { get_member_retention_policy } from "@/services/api/family_org";
 import { use_inbox_toolbar_actions } from "@/components/email/inbox/use_inbox_toolbar_actions";
 import { prewarm_search_index } from "@/hooks/use_search";
 import { ignore_error } from "@/lib/ignore_error";
+import { use_folder_unlock_version } from "@/hooks/use_folder_unlock_state";
 
 export type {
   ReplyData,
@@ -87,10 +92,11 @@ export function use_inbox_view_state(props: EmailInboxProps) {
   const { current_view, on_reply, on_forward, on_draft_click } = props;
 
   const { t } = use_i18n();
-  const [search_params, set_search_params] = useSearchParams();
+  const [search_params, set_search_params] = use_hash_preserving_search_params();
   const { user } = use_auth();
   const { preferences, update_preference, save_now } = use_preferences();
-  const { stats: mail_stats } = use_mail_stats();
+  const { stats: mail_stats, has_initialized: mail_stats_ready } =
+    use_mail_stats();
   const {
     state: folders_state,
     unread_counts: folder_unread_counts,
@@ -137,6 +143,7 @@ export function use_inbox_view_state(props: EmailInboxProps) {
   const is_snoozed_view = current_view === "snoozed";
   const is_archive_view = current_view === "archive";
   const [folder_unlock_key, set_folder_unlock_key] = useState(0);
+  const folder_unlock_version = use_folder_unlock_version();
   const [spam_retention_days, set_spam_retention_days] = useState<
     number | null
   >(null);
@@ -271,7 +278,7 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     }
 
     return null;
-  }, [current_folder, folder_unlock_key]);
+  }, [current_folder, folder_unlock_key, folder_unlock_version]);
 
   const page_category_ref = useRef(categories.active_category);
   const category_page =
@@ -426,13 +433,16 @@ export function use_inbox_view_state(props: EmailInboxProps) {
   }, []);
 
   useEffect(() => {
-    const unsub = mail_event_bus.subscribe(MAIL_EVENTS.MAIL_CHANGED, () => {
-      thread_imported_emails().catch((e) => {
-        if (import.meta.env.DEV) console.error(e);
-      });
-    });
+    const handle_linked = () => {
+      invalidate_mail_cache();
+      emit_mail_changed();
+    };
 
-    return unsub;
+    schedule_thread_repair(handle_linked);
+
+    return () => {
+      cancel_thread_repair();
+    };
   }, []);
 
   useEffect(() => {
@@ -716,6 +726,8 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     tags_lookup,
     preferences: {
       confirm_before_delete: preferences.confirm_before_delete,
+      confirm_before_permanent_delete:
+        preferences.confirm_before_permanent_delete,
       confirm_before_spam: preferences.confirm_before_spam,
       confirm_before_archive: preferences.confirm_before_archive,
       conversation_grouping: preferences.conversation_grouping,
@@ -745,6 +757,8 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     remove_tag_from_email,
     preferences: {
       confirm_before_delete: preferences.confirm_before_delete,
+      confirm_before_permanent_delete:
+        preferences.confirm_before_permanent_delete,
       confirm_before_spam: preferences.confirm_before_spam,
       confirm_before_archive: preferences.confirm_before_archive,
       conversation_grouping: preferences.conversation_grouping,
@@ -767,6 +781,7 @@ export function use_inbox_view_state(props: EmailInboxProps) {
     preferences,
     update_preference,
     mail_stats,
+    mail_stats_ready,
     folders_state,
     folder_unread_counts,
     tags_state,

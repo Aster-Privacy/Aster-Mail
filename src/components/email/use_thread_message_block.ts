@@ -57,8 +57,8 @@ import {
   is_html_content,
   has_rich_html,
   plain_text_to_html,
-  strip_html_tags_bounded,
 } from "@/lib/html_sanitizer";
+import { html_to_preview_text } from "@/lib/html_text";
 import {
   html_has_renderable_content,
   readable_text_with_fallback,
@@ -84,6 +84,7 @@ import {
   is_ratchet_envelope,
   is_password_protected_body,
 } from "@/utils/email_crypto";
+import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import {
   is_lockdown_enabled,
   LOCKDOWN_CHANGED_EVENT,
@@ -133,11 +134,13 @@ const PENDING_CONTENT: SanitizedContent = {
 
 export interface ThreadMessageBlockProps {
   message: DecryptedThreadMessage;
+  related_message_ids?: readonly string[];
   is_own_message: boolean;
   is_expanded: boolean;
   is_reply?: boolean;
   is_single_message?: boolean;
   is_last_in_thread?: boolean;
+  is_last_displayed?: boolean;
   on_toggle: () => void;
   is_starred?: boolean;
   is_read?: boolean;
@@ -203,7 +206,11 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     on_external_content_detected,
     preloaded_sanitized: preloaded_sanitized_prop,
     loaded_content_types: granted_content_types,
+    related_message_ids,
   } = props;
+  const related_ids_key = (related_message_ids ?? [])
+    .filter((id) => id !== message.id)
+    .join(",");
 
   const { t } = use_i18n();
   const { preferences } = use_preferences();
@@ -226,6 +233,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
   >(null);
   const password_protected =
     is_password_protected_body(message.body) && password_unlocked_body === null;
+  const is_decrypt_pending = is_pending_decrypt_body(message.body);
 
   useEffect(() => {
     set_password_unlocked_body(null);
@@ -259,6 +267,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     if (password_protected) {
       return t("mail.pgp_password_protected_title");
     }
+    if (is_decrypt_pending) return "";
 
     if (
       clean_body === RATCHET_UNDECRYPTABLE_SENTINEL ||
@@ -269,7 +278,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     return guard_body_step(
       "components/email/use_thread_message_block:collapsed_preview",
       () => {
-        const plain = strip_html_tags_bounded(
+        const plain = html_to_preview_text(
           extract_preview_html(clean_body),
           600,
         )
@@ -280,7 +289,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
       },
       () => "",
     );
-  }, [clean_body, password_protected, t]);
+  }, [clean_body, is_decrypt_pending, password_protected, t]);
 
   const [lockdown_active, set_lockdown_active] = useState(() =>
     is_lockdown_enabled(account_id),
@@ -365,11 +374,13 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
   const has_plaintext_body =
     !password_protected &&
     !!message.body &&
+    !is_decrypt_pending &&
     message.body !== RATCHET_UNDECRYPTABLE_SENTINEL &&
     message.body !== PGP_UNDECRYPTABLE_SENTINEL &&
     !is_ratchet_envelope(message.body);
   const is_ratchet_undecryptable =
     !has_plaintext_body &&
+    !is_decrypt_pending &&
     (message.body === RATCHET_UNDECRYPTABLE_SENTINEL ||
       message.body === PGP_UNDECRYPTABLE_SENTINEL ||
       is_ratchet_envelope(message.body) ||
@@ -690,16 +701,16 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     return null;
   }, [sanitize_job, deferred_content, message.id]);
 
-  const is_sanitize_pending = ready_content === null;
+  const is_sanitize_pending = ready_content === null || is_decrypt_pending;
 
   useEffect(() => {
-    if (!is_sanitize_pending || !sanitize_job.run) return;
+    if (!is_sanitize_pending || is_decrypt_pending || !sanitize_job.run) return;
     const run = sanitize_job.run;
 
     return run_after_next_paint(() => {
       set_deferred_content({ job: sanitize_job, content: run() });
     });
-  }, [is_sanitize_pending, sanitize_job]);
+  }, [is_decrypt_pending, is_sanitize_pending, sanitize_job]);
 
   if (ready_content && is_body_visible) {
     shown_message_ref.current = {
@@ -792,7 +803,12 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
       return;
     }
 
-    resolve_cid_references(sanitized_content.html, message.id)
+    resolve_cid_references(
+      sanitized_content.html,
+      message.id,
+      "blob",
+      related_ids_key ? related_ids_key.split(",") : [],
+    )
       .then((result) => {
         if (cancelled) {
           revoke_cid_blob_urls(result.blob_urls);
@@ -822,6 +838,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     is_expanded,
     preferences.low_network_mode,
     attachment_keys_version,
+    related_ids_key,
   ]);
 
   useEffect(() => {
@@ -847,7 +864,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
 
     return guard_body_step(
       "components/email/use_thread_message_block:inline_refs",
-      () => extract_body_inline_refs(sanitized_content.html),
+      () => extract_body_inline_refs(sanitized_content.html, is_own_message),
       () => undefined,
     );
   }, [
@@ -856,6 +873,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     message.is_sending,
     preferences.low_network_mode,
     sanitized_content.html,
+    is_own_message,
   ]);
 
   const plain_text_html = useMemo(() => {
@@ -925,6 +943,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     load_remote_content,
     sanitized_content,
     is_sanitize_pending,
+    is_decrypt_pending,
     effective_html,
     show_as_text,
     plain_view,

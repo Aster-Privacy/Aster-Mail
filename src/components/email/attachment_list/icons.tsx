@@ -23,7 +23,7 @@ import type {} from "@/lib/i18n/types";
 
 export function AttachmentCardSkeleton() {
   return (
-    <div className="message_attachment_card w-[200px] rounded-[14px] overflow-hidden animate-pulse">
+    <div className="message_attachment_card w-[200px] rounded-xl overflow-hidden animate-pulse">
       <div
         className="w-full h-[128px]"
         style={{ backgroundColor: "var(--aster-skeleton-fill)" }}
@@ -163,7 +163,7 @@ export function FileTypeIcon({
 
   return (
     <div
-      className="w-[68px] h-[68px] rounded-[18px] flex items-center justify-center"
+      className="w-[68px] h-[68px] rounded-xl flex items-center justify-center"
       style={{ backgroundColor: color }}
     >
       <svg

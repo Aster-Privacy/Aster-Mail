@@ -19,6 +19,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
+  HANDOFF_GRANT_WAIT_MS,
+  check_grant,
+  take_grant,
+  type GrantStorage,
+} from "@/lib/session_handoff/session_handoff_grant";
+import {
   build_handoff_message,
   is_handoff_user_id,
   parse_handoff_port_request,
@@ -36,24 +42,113 @@ const SESSION_TIMEOUT_CONFIG_KEY = "astermail_session_timeout_config";
 const SESSION_TIMEOUT_MIGRATED_KEY = "astermail_session_timeout_migrated_v2";
 const LAST_ACTIVITY_KEY_PREFIX = "astermail_last_activity_";
 const APP_LOCK_KEY_PREFIX = "aster:app_lock:";
+const SHARED_ACCOUNT_MARKER_PREFIX = "astermail_shared_grant_epoch_";
 const MIN_TIMEOUT_MINUTES = 5;
 const DEFAULT_TIMEOUT_MINUTES = 30;
+const GRANT_POLL_MS = 500;
+const EXPECTED_USER_HEADER = "X-Aster-Expected-User";
+const ISSUED_TOKEN_KEY_PREFIX = "aster:session_handoff_issued:";
+export const ISSUED_TOKEN_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
-export interface BridgeStorage {
-  get(key: string): string | null;
-  keys(): string[];
+async function token_digest(access_token: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(access_token),
+  );
+
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
 }
+
+interface IssuedTokenRecord {
+  digest: string;
+  audience: string;
+  issued_at: number;
+}
+
+const MAX_ISSUED_TOKENS = 4;
+
+function read_issued_tokens(
+  deps: BridgeDeps,
+  user_id: string,
+): IssuedTokenRecord[] {
+  const raw = deps.storage.get(ISSUED_TOKEN_KEY_PREFIX + user_id);
+
+  if (!raw) return [];
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed.filter(
+      (record): record is IssuedTokenRecord =>
+        typeof record === "object" &&
+        record !== null &&
+        typeof record.digest === "string" &&
+        typeof record.audience === "string" &&
+        typeof record.issued_at === "number" &&
+        deps.now() - record.issued_at <= ISSUED_TOKEN_MAX_AGE_MS,
+    );
+  } catch {
+    return [];
+  }
+}
+
+async function record_issued_token(
+  deps: BridgeDeps,
+  audience: string,
+  user_id: string,
+  access_token: string,
+  replaced_token?: string,
+): Promise<void> {
+  const replaced = replaced_token ? await token_digest(replaced_token) : null;
+  const kept = read_issued_tokens(deps, user_id).filter(
+    (record) => record.digest !== replaced,
+  );
+
+  kept.push({
+    digest: await token_digest(access_token),
+    audience,
+    issued_at: deps.now(),
+  });
+  deps.storage.set(
+    ISSUED_TOKEN_KEY_PREFIX + user_id,
+    JSON.stringify(kept.slice(-MAX_ISSUED_TOKENS)),
+  );
+}
+
+export async function holds_issued_token(
+  deps: BridgeDeps,
+  audience: string,
+  user_id: string,
+  access_token: string,
+): Promise<boolean> {
+  const digest = await token_digest(access_token);
+
+  return read_issued_tokens(deps, user_id).some(
+    (record) => record.audience === audience && record.digest === digest,
+  );
+}
+
+export type BridgeStorage = GrantStorage;
 
 export interface BridgeDeps {
   storage: BridgeStorage;
   now(): number;
+  sleep(ms: number): Promise<void>;
   load_session_key(): Promise<CryptoKey | null>;
-  fetch_current_user(): Promise<unknown>;
+  fetch_current_user(
+    expected_user_id: string,
+    access_token: string | null,
+  ): Promise<unknown>;
   decrypt(
     key: CryptoKey,
     ciphertext: Uint8Array,
     iv: Uint8Array,
   ): Promise<ArrayBuffer>;
+  request_renewal?(user_id: string, audience: string): Promise<string | null>;
 }
 
 function decode_base64(value: string): Uint8Array | null {
@@ -146,24 +241,37 @@ export function read_local_session(
   if (!encrypted_passphrase || !passphrase_iv) return null;
   if (!encrypted_vault || !vault_nonce) return null;
   if (has_app_lock(storage, user_id)) return null;
+  if (storage.get(SHARED_ACCOUNT_MARKER_PREFIX + user_id) !== null) return null;
   if (is_session_timed_out(storage, user_id, now)) return null;
 
   return { encrypted_passphrase, passphrase_iv, encrypted_vault, vault_nonce };
 }
 
-export function list_local_session_user_ids(storage: BridgeStorage): string[] {
-  return storage
-    .keys()
-    .filter(
-      (key) =>
-        key.startsWith(SESSION_PASSPHRASE_KEY_PREFIX) &&
-        !key.startsWith(SESSION_PASSPHRASE_IV_KEY_PREFIX),
-    )
-    .map((key) => key.slice(SESSION_PASSPHRASE_KEY_PREFIX.length))
-    .filter(is_handoff_user_id);
+export function me_request_init(
+  expected_user_id: string | null,
+  access_token: string | null,
+  signal?: AbortSignal,
+): RequestInit {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-Aster-Client": "web",
+    "X-Aster-Vault-Level": "2",
+  };
+
+  if (expected_user_id) headers[EXPECTED_USER_HEADER] = expected_user_id;
+  if (access_token) headers.Authorization = `Bearer ${access_token}`;
+
+  return {
+    method: "GET",
+    credentials: access_token ? "omit" : "same-origin",
+    cache: "no-store",
+    redirect: "error",
+    headers,
+    signal,
+  };
 }
 
-function user_from_me_response(value: unknown): HandoffUser | null {
+export function user_from_me_response(value: unknown): HandoffUser | null {
   if (typeof value !== "object" || value === null) return null;
 
   const me = value as Record<string, unknown>;
@@ -200,13 +308,11 @@ async function decrypt_passphrase(
   }
 }
 
-export async function handle_probe(deps: BridgeDeps): Promise<boolean> {
-  const now = deps.now();
-  const candidates = list_local_session_user_ids(deps.storage).filter(
-    (id) => read_local_session(deps.storage, id, now) !== null,
-  );
-
-  if (candidates.length === 0) return false;
+async function has_usable_session(
+  deps: BridgeDeps,
+  user_id: string,
+): Promise<boolean> {
+  if (!read_local_session(deps.storage, user_id, deps.now())) return false;
 
   try {
     return (await deps.load_session_key()) !== null;
@@ -215,10 +321,37 @@ export async function handle_probe(deps: BridgeDeps): Promise<boolean> {
   }
 }
 
+export async function handle_probe(
+  deps: BridgeDeps,
+  grant_id: string,
+  audience: string,
+  wait: boolean,
+): Promise<boolean> {
+  const deadline = deps.now() + (wait ? HANDOFF_GRANT_WAIT_MS : 0);
+
+  for (;;) {
+    const status = check_grant(deps.storage, grant_id, audience, deps.now());
+
+    if (status.state === "approved") {
+      return has_usable_session(deps, status.user_id);
+    }
+    if (status.state === "denied" || deps.now() >= deadline) return false;
+
+    await deps.sleep(GRANT_POLL_MS);
+  }
+}
+
 export async function handle_request(
   deps: BridgeDeps,
+  grant_id: string,
+  audience: string,
   user_id: string,
+  replaced_token?: string,
 ): Promise<HandoffSession | null> {
+  const grant = take_grant(deps.storage, grant_id, audience, user_id, deps.now());
+
+  if (!grant) return null;
+
   const local = read_local_session(deps.storage, user_id, deps.now());
 
   if (!local) return null;
@@ -226,7 +359,7 @@ export async function handle_request(
   let me: unknown;
 
   try {
-    me = await deps.fetch_current_user();
+    me = await deps.fetch_current_user(user_id, grant.access_token);
   } catch {
     return null;
   }
@@ -245,16 +378,30 @@ export async function handle_request(
 
   if (!passphrase) return null;
 
-  return {
+  const session: HandoffSession = {
     user,
     passphrase,
     encrypted_vault: local.encrypted_vault,
     vault_nonce: local.vault_nonce,
   };
+
+  if (grant.access_token) {
+    session.access_token = grant.access_token;
+    await record_issued_token(
+      deps,
+      audience,
+      user_id,
+      grant.access_token,
+      replaced_token,
+    );
+  }
+
+  return session;
 }
 
 export async function answer_port_message(
   deps: BridgeDeps,
+  audience: string,
   data: unknown,
 ): Promise<HandoffBridgeReply | null> {
   const request = parse_handoff_port_request(data);
@@ -262,10 +409,57 @@ export async function answer_port_message(
   if (!request) return null;
 
   if (request.type === "probe") {
-    return { type: "probe_result", available: await handle_probe(deps) };
+    const available = await handle_probe(
+      deps,
+      request.grant,
+      audience,
+      request.wait,
+    );
+
+    return { type: "probe_result", available };
   }
 
-  const session = await handle_request(deps, request.user_id);
+  if (request.type === "renew") {
+    if (
+      !(await holds_issued_token(
+        deps,
+        audience,
+        request.user_id,
+        request.access_token,
+      ))
+    ) {
+      return { type: "unavailable" };
+    }
+
+    let grant: string | null = null;
+
+    try {
+      grant = (await deps.request_renewal?.(request.user_id, audience)) ?? null;
+    } catch {
+      grant = null;
+    }
+
+    if (!grant) return { type: "unavailable" };
+
+    const renewed = await handle_request(
+      deps,
+      grant,
+      audience,
+      request.user_id,
+      request.access_token,
+    );
+
+    return renewed && renewed.access_token
+      ? { type: "session", session: renewed }
+      : { type: "unavailable" };
+  }
+
+  const session = await handle_request(
+    deps,
+    request.grant,
+    audience,
+    request.user_id,
+  );
 
   return session ? { type: "session", session } : { type: "unavailable" };
 }

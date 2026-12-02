@@ -81,6 +81,7 @@ vi.mock("@/services/api/keys", async (import_original) => {
 
 vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   check_owner_key_pin: vi.fn(async () => "ok"),
+  lookup_owner_key_pin: vi.fn(async () => ({ fingerprint: "pinned", conflict: false })),
   is_recipient_flagged_untrusted: vi.fn(async () => false),
   flag_recipient_untrusted: vi.fn(async () => undefined),
 }));
@@ -104,6 +105,9 @@ vi.mock("@/services/api/attachments", () => ({
     data: { attachments: h.listed_attachments },
   })),
   update_attachment_meta: vi.fn(async () => ({ data: { status: "updated" } })),
+  list_imported_password_meta: async () => ({
+    data: { attachments: [], next_cursor: null },
+  }),
 }));
 
 vi.mock("@/services/crypto/mail_metadata", () => ({
@@ -767,6 +771,7 @@ describe("execute_external_send", () => {
     ).toBe("External body");
     expect(request.encrypted_envelope).toBeTruthy();
     expect(request.acknowledge_server_readable).toBe(true);
+    expect(request.primary_only_signing).toBe(true);
     expect(request.thread_token).toBeTruthy();
   });
 
@@ -1107,6 +1112,7 @@ describe("reencrypt_all_sent_mail", () => {
       rewritten: 0,
       unreadable: 0,
       failed: 0,
+      locked_attachments: 0,
     });
   });
 
@@ -1164,6 +1170,7 @@ describe("reencrypt_all_sent_mail", () => {
       rewritten: 0,
       unreadable: 1,
       failed: 0,
+      locked_attachments: 0,
     });
     expect(vi.mocked(update_mail_item)).not.toHaveBeenCalled();
   });
@@ -1235,6 +1242,7 @@ describe("reencrypt_all_sent_mail", () => {
       rewritten: 1,
       unreadable: 0,
       failed: 0,
+      locked_attachments: 0,
     });
   });
 });

@@ -19,11 +19,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { DecryptedEnvelope } from "@/types/email";
-import type { PrivateKey } from "openpgp";
+import type { verifiable_decrypted_message } from "@/services/crypto/key_manager_pgp";
 
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
 import { vault_identity_key_materials } from "@/services/crypto/identity_key_materials";
+import { note_if_transient_error } from "@/services/crypto/decrypt_readiness";
 import { register_envelope_attachment_keys } from "@/services/crypto/inbound_attachment_keys";
 import { with_cached_envelope_key } from "@/services/crypto/envelope_key_cache";
 import { array_to_base64 } from "@/services/crypto/base64";
@@ -35,7 +36,6 @@ import {
   wait_for_keys_ready,
 } from "@/services/crypto/memory_key_store";
 import {
-  decrypt_message_verifiable_with_any_key,
   import_ke_public_key,
   import_ke_private_key,
   compute_agreement_bits,
@@ -53,30 +53,36 @@ import {
   base64_to_array,
   normalize_parsed_envelope,
 } from "@/services/crypto/envelope";
-import { decrypt_legacy_ios_envelope } from "@/services/crypto/legacy_ios_envelope";
+import { decrypt_legacy_ios_mail_envelope } from "@/services/crypto/legacy_ios_envelope";
+import { unbound_gcm } from "@/services/format_retirement/policies";
 import {
   drop_sender_verification,
   resolve_inline_pgp_sender_keys,
   settle_sender_verification,
+  verify_with_sender_key_history,
 } from "@/services/crypto/sender_verification";
 import { derive_public_keys_from_private } from "@/services/crypto/key_manager_pgp_messages";
 import {
   drop_sent_encryption_evidence,
   has_sent_encryption_evidence,
+  is_legacy_unverified,
+  settle_legacy_unverified,
 } from "@/services/crypto/sent_encryption_evidence";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
-import { decrypt_envelope_v2_with_vault } from "@/services/crypto/envelope_v2";
+import {
+  is_stored_envelope_sentinel,
+  open_stored_envelope,
+} from "@/services/crypto/stored_envelope_read";
 import {
   is_crypto_module_load_error,
   load_openpgp,
 } from "@/services/crypto/openpgp_loader";
 import { ignore_error } from "@/lib/ignore_error";
-import {
-  get_external_decryption_keys,
-  settle_external_pgp_key_load,
-} from "@/services/crypto/external_pgp_key";
+import { settle_external_pgp_key_load } from "@/services/crypto/external_pgp_key";
+import { decrypt_pgp_verifiable_parallel } from "@/workers/pgp_decrypt_pool";
 
 import { get_current_account } from "@/services/account_manager";
+import { is_internal_email } from "@/services/api/keys";
 
 const INBOUND_ECIES_MARKER = 0x02;
 const INBOUND_ECIES_COMPRESSED_MARKER = 0x03;
@@ -238,9 +244,7 @@ function inbound_gcm_params(
   header_len: number,
   owner: Uint8Array | null,
 ): AesGcmParams {
-  if (!is_inbound_bound_marker(enc_bytes[0])) {
-    return { name: "AES-GCM", iv: nonce_bytes };
-  }
+  if (!is_inbound_bound_marker(enc_bytes[0])) return unbound_gcm(nonce_bytes);
   if (!owner || owner.length !== INBOUND_BOUND_OWNER_LEN) {
     throw new Error("bound inbound envelope needs its owner");
   }
@@ -545,6 +549,22 @@ function collect_envelope_identity_keys(vault: EncryptedVault): string[] {
   return vault_identity_key_materials(vault);
 }
 
+const PLAINTEXT_TRUST_CLAIMS = [
+  "sender_verified",
+  "sender_verified_domain",
+  "sender_aligned",
+] as const;
+
+function drop_plaintext_trust_claims<Envelope>(envelope: Envelope): Envelope {
+  if (envelope && typeof envelope === "object") {
+    for (const claim of PLAINTEXT_TRUST_CLAIMS) {
+      delete (envelope as Record<string, unknown>)[claim];
+    }
+  }
+
+  return envelope;
+}
+
 export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
   encrypted_envelope: string,
   envelope_nonce: string,
@@ -560,8 +580,10 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       const text = new TextDecoder().decode(encrypted_bytes);
 
       if (!text.startsWith("-----BEGIN PGP")) {
-        const parsed_obj = drop_sender_verification(
-          drop_sent_encryption_evidence(JSON.parse(text)),
+        const parsed_obj = drop_plaintext_trust_claims(
+          drop_sender_verification(
+            drop_sent_encryption_evidence(JSON.parse(text)),
+          ),
         );
 
         register_envelope_attachment_keys(mail_item_id, parsed_obj, {
@@ -584,14 +606,25 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
         const passphrase = pass;
         const decrypt_pgp_envelope = async (
           envelope_keys: string[],
-          external_keys: PrivateKey[] = [],
+          use_external_keys = false,
         ): Promise<T> => {
-          const first_pass = await decrypt_message_verifiable_with_any_key(
+          const first_pass = await decrypt_pgp_verifiable_parallel(
             text,
             envelope_keys,
             passphrase,
-            external_keys,
+            use_external_keys,
           );
+
+          try {
+            return await settle_pgp_envelope(first_pass, envelope_keys);
+          } finally {
+            first_pass.release();
+          }
+        };
+        const settle_pgp_envelope = async (
+          first_pass: verifiable_decrypted_message,
+          envelope_keys: string[],
+        ): Promise<T> => {
           const parsed = normalize_parsed_envelope(
             drop_sender_verification(JSON.parse(first_pass.plaintext)),
           ) as T & { from?: { email?: string }; sender_verification?: string };
@@ -602,12 +635,17 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
             );
 
             if (sender_keys.length > 0) {
-              const verified_pass = await first_pass.verify(sender_keys);
+              const sender_email = parsed.from.email;
+              const verification = await verify_with_sender_key_history(
+                sender_email,
+                sender_keys,
+                async (keys) => (await first_pass.verify(keys)).verification,
+              );
 
               parsed.sender_verification = await settle_sender_verification(
-                parsed.from.email,
+                sender_email,
                 sender_keys,
-                verified_pass.verification,
+                verification,
                 async () => {
                   const own_keys =
                     await derive_public_keys_from_private(envelope_keys);
@@ -622,10 +660,10 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
             } else {
               parsed.sender_verification = "no_keys";
             }
-          } else {
-            parsed.sender_verification = first_pass.has_signature
-              ? "no_keys"
-              : "unsigned";
+          } else if (first_pass.has_signature) {
+            parsed.sender_verification = "no_keys";
+          } else if (is_internal_email(parsed?.from?.email ?? "")) {
+            parsed.sender_verification = "unsigned";
           }
 
           if (has_sent_encryption_evidence(parsed)) {
@@ -639,6 +677,11 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
             if (!self_signed) drop_sent_encryption_evidence(parsed);
           }
 
+          if (is_legacy_unverified(parsed)) {
+            parsed.sender_verification = "unsigned";
+            drop_sent_encryption_evidence(parsed);
+          }
+
           register_envelope_attachment_keys(mail_item_id, parsed);
 
           return parsed as T;
@@ -650,10 +693,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
         await settle_external_pgp_key_load();
 
         try {
-          return await decrypt_pgp_envelope(
-            envelope_keys,
-            get_external_decryption_keys(),
-          );
+          return await decrypt_pgp_envelope(envelope_keys, true);
         } catch (pgp_error) {
           const refreshed = await fetch_refreshed_vault();
 
@@ -679,6 +719,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       return null;
     } catch (error) {
       if (is_crypto_module_load_error(error)) throw error;
+      note_if_transient_error(error);
 
       if (import.meta.env.DEV) console.error(error);
 
@@ -690,11 +731,15 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
     await wait_for_keys_ready();
   }
 
-  if (nonce_bytes.length === 1 && nonce_bytes[0] === 2) {
-    return drop_sender_verification(
-      await decrypt_envelope_v2_with_vault<T>(
-        encrypted_envelope,
-        get_vault_from_memory(),
+  if (is_stored_envelope_sentinel(nonce_bytes)) {
+    return settle_legacy_unverified(
+      drop_sender_verification(
+        await open_stored_envelope<T>(
+          encrypted_envelope,
+          nonce_bytes,
+          get_vault_from_memory(),
+          mail_item_id,
+        ),
       ),
     );
   }
@@ -712,7 +757,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
 
       zero_uint8_array(passphrase_bytes);
 
-      return drop_sender_verification(result);
+      return settle_legacy_unverified(drop_sender_verification(result));
     }
 
     zero_uint8_array(passphrase_bytes);
@@ -797,8 +842,10 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
     }
 
     const finalize_envelope = (plaintext: ArrayBuffer): T => {
-      const parsed = drop_sender_verification(
-        JSON.parse(new TextDecoder().decode(plaintext)),
+      const parsed = settle_legacy_unverified(
+        drop_sender_verification(
+          JSON.parse(new TextDecoder().decode(plaintext)),
+        ),
       );
 
       register_envelope_attachment_keys(mail_item_id, parsed);
@@ -852,7 +899,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       }
     }
 
-    const legacy_plaintext = await decrypt_legacy_ios_envelope(
+    const legacy_plaintext = await decrypt_legacy_ios_mail_envelope(
       enc_bytes,
       nonce_bytes,
     );
@@ -867,6 +914,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
   } catch (error) {
     if (import.meta.env.DEV) console.error(error);
     zero_uint8_array(passphrase_bytes);
+    note_if_transient_error(error);
 
     return null;
   }

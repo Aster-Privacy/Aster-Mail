@@ -18,12 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MailPriority } from "@/services/mail_priority";
 import type { DecryptedContact } from "@/types/contacts";
 import type { DecryptedRecentRecipient } from "@/types/recent_recipients";
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 import type { Badge } from "@/services/api/user";
 import type { UseEditorReturn } from "@/hooks/use_editor";
 import type { RecipientLockScope } from "@/services/recipient_lock_state";
+import type { ReplyFromMismatchState } from "@/components/modals/reply_from_mismatch_modal";
 
 import {
   useState,
@@ -50,6 +52,7 @@ import {
 } from "@/lib/preferred_sender";
 import { use_preferred_sender_ready } from "@/hooks/use_preferred_sender_ready";
 import { resolve_from_sender } from "@/components/compose/resolve_from_sender";
+import { reply_from_guard_state } from "@/components/compose/reply_from_guard";
 import { sender_is_pending } from "@/components/compose/sender_pending";
 import { compose_selected_alias } from "@/components/compose/selected_alias";
 import {
@@ -91,10 +94,11 @@ import {
   SIGNATURE_GAP_BLOCK,
   insert_signature_node,
 } from "@/lib/signature_html";
+import { extract_cid_references } from "@/lib/cid_resolver";
 import {
-  extract_cid_references,
-  resolve_cid_references,
-} from "@/lib/cid_resolver";
+  cap_scoped_quote_images,
+  embed_quoted_cid_images,
+} from "@/lib/quoted_inline_images";
 import { load_forward_attachments } from "@/services/forward_attachments";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
@@ -120,6 +124,10 @@ import { use_compose_send } from "@/components/compose/use_compose_send";
 import { use_compose_drafts } from "@/components/compose/use_compose_drafts";
 import { use_compose_editor } from "@/components/compose/use_compose_editor";
 import { take_pending_send_stash } from "@/components/compose/pending_send_stash";
+import {
+  remove_own_aster_footer,
+  strip_own_aster_footer_html,
+} from "@/lib/aster_footer_strip";
 import { ignore_error } from "@/lib/ignore_error";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import {
@@ -135,6 +143,7 @@ export interface UseComposeOptions {
   initial_to?: string;
   selected_alias?: string | null;
   initial_attachments?: File[];
+  initial_subject?: string;
   session_storage_key: string;
   init_trigger?: unknown;
   load_contacts_trigger?: unknown;
@@ -167,6 +176,7 @@ export interface UseComposeReturn {
   aliases_loading: boolean;
   selected_sender: SenderOption | null;
   set_selected_sender: (val: SenderOption | null) => void;
+  select_typed_sender: (val: SenderOption) => void;
   preferred_sender_id: string | null;
   set_preferred_sender: (id: string | null) => void;
   ghost_mode: UseGhostModeReturn;
@@ -175,6 +185,8 @@ export interface UseComposeReturn {
   is_mac: boolean;
   is_plain_text_mode: boolean;
   toggle_plain_text_mode: () => void;
+  priority: MailPriority;
+  set_priority: (priority: MailPriority) => void;
   show_plain_text_confirm: boolean;
   confirm_plain_text_mode: () => void;
   cancel_plain_text_confirm: () => void;
@@ -184,6 +196,7 @@ export interface UseComposeReturn {
   set_expires_at: (val: Date | null) => void;
   expiry_password: string | null;
   set_expiry_password: (val: string | null) => void;
+  reply_from_mismatch: ReplyFromMismatchState;
 
   attachments_scroll_ref: React.RefObject<HTMLDivElement>;
   file_input_ref: React.RefObject<HTMLInputElement>;
@@ -236,18 +249,16 @@ function inject_html_with_inline_images(
   apply: (resolved_html: string) => void,
 ): void {
   if (!source_mail_id || extract_cid_references(html).length === 0) {
-    apply(html);
+    apply(cap_scoped_quote_images(html));
 
     return;
   }
 
-  resolve_cid_references(html, source_mail_id, "data")
-    .then((result) => {
-      if (is_active()) apply(result.html);
-    })
-    .catch(() => {
-      if (is_active()) apply(html);
-    });
+  void embed_quoted_cid_images(html, source_mail_id, false, true).then(
+    (resolved_html) => {
+      if (is_active()) apply(resolved_html);
+    },
+  );
 }
 
 export function use_compose({
@@ -257,6 +268,7 @@ export function use_compose({
   initial_to,
   selected_alias,
   initial_attachments,
+  initial_subject,
   session_storage_key,
   init_trigger,
   load_contacts_trigger,
@@ -311,6 +323,7 @@ export function use_compose({
     useState<VisibilityState>(INITIAL_VISIBILITY);
 
   const [subject, set_subject] = useState("");
+  const [priority, set_priority] = useState<MailPriority>("normal");
   const [message, set_message] = useState("");
 
   const [show_delete_confirm, set_show_delete_confirm] = useState(false);
@@ -368,8 +381,14 @@ export function use_compose({
     DecryptedRecentRecipient[]
   >([]);
 
+  const [typed_sender_email, set_typed_sender_email] = useState<string | null>(
+    null,
+  );
+  const thread_addresses = edit_draft?.thread_addresses;
   const { sender_options, loading: aliases_loading } = use_sender_aliases([
     edit_draft?.from_email,
+    typed_sender_email,
+    ...(thread_addresses ?? []),
   ]);
   const [selected_sender, set_selected_sender_state] =
     useState<SenderOption | null>(null);
@@ -380,6 +399,13 @@ export function use_compose({
     sender_manually_selected_ref.current = value !== null;
     set_selected_sender_state(value);
   }, []);
+  const select_typed_sender = useCallback(
+    (value: SenderOption) => {
+      set_typed_sender_email(value.email);
+      set_selected_sender(value);
+    },
+    [set_selected_sender],
+  );
   const [preferred_sender_id, set_preferred_sender_id_state] = useState<
     string | null
   >(() => get_preferred_sender_id());
@@ -470,6 +496,54 @@ export function use_compose({
   const outgoing_message = editor_hook.is_plain_text_mode
     ? escape_html(message).replace(/\n/g, "<br>")
     : message;
+  const branding_off = preferences.show_aster_branding === false;
+  const plain_footer_label = `${t("common.secured_by_aster_mail")} Aster Mail`;
+  const send_message = useMemo(
+    () =>
+      branding_off
+        ? strip_own_aster_footer_html(
+            outgoing_message,
+            editor_hook.is_plain_text_mode ? plain_footer_label : null,
+          )
+        : outgoing_message,
+    [
+      branding_off,
+      outgoing_message,
+      editor_hook.is_plain_text_mode,
+      plain_footer_label,
+    ],
+  );
+
+  const auto_inserted_bodies_ref = useRef<string[]>([]);
+  const auto_body_session_ref = useRef(false);
+  const current_auto_body_ref = useRef<() => string>(() => "");
+
+  current_auto_body_ref.current = () => {
+    const sender_signature = signature_for_sender(
+      selected_sender,
+      resolve_signature,
+      default_signature,
+    );
+    const signature_html =
+      preferences.signature_mode === "auto" && sender_signature
+        ? get_formatted_signature(sender_signature)
+        : "";
+    const badge_html = active_badge ? build_badge_html([active_badge]) : "";
+
+    return (
+      signature_html +
+      badge_html +
+      get_aster_footer(t, preferences.show_aster_branding)
+    );
+  };
+
+  const get_auto_inserted_bodies = useCallback(
+    (): string[] =>
+      auto_body_session_ref.current
+        ? [...auto_inserted_bodies_ref.current, current_auto_body_ref.current()]
+        : [],
+    [],
+  );
 
   const draft_hook = use_compose_drafts({
     recipients,
@@ -489,6 +563,7 @@ export function use_compose({
     has_pending_attachment_reads: attachment_hook.has_pending_attachment_reads,
     flush_input: flush_editor_input_now,
     take_pending_message,
+    get_auto_inserted_bodies,
   });
 
   const classified_recipients = useMemo(
@@ -519,20 +594,26 @@ export function use_compose({
           sender_manually_selected_ref.current || ghost_mode.is_ghost_enabled,
         draft_from: edit_draft?.from_email,
         selected_email: selected_sender?.email,
+        thread_bound: (thread_addresses?.length ?? 0) > 0,
+        resolution_ready: preferred_sender_ready || !!preferred_sender_id,
       }),
     [
+      thread_addresses,
       aliases_loading,
       ghost_mode.is_ghost_enabled,
       edit_draft?.from_email,
       selected_sender?.email,
+      preferred_sender_ready,
+      preferred_sender_id,
     ],
   );
 
   const send_hook = use_compose_send({
     recipients,
     subject,
-    message: outgoing_message,
+    message: send_message,
     is_plain_text: editor_hook.is_plain_text_mode,
+    priority,
     attachments: attachment_hook.attachments,
     has_pending_attachment_reads: attachment_hook.has_pending_attachment_reads,
     is_loading_forward_attachments,
@@ -577,6 +658,7 @@ export function use_compose({
     const resolved = resolve_from_sender({
       options: sender_options,
       draft_from: edit_draft?.from_email,
+      thread_addresses,
       preferred_sender_id,
       selected_alias: effective_selected_alias,
     });
@@ -587,6 +669,7 @@ export function use_compose({
       chosen_by_user: false,
       draft_from: edit_draft?.from_email,
       selected_email: resolved.option.email,
+      thread_bound: (thread_addresses?.length ?? 0) > 0,
     });
     if (resolved.option.id === selected_sender?.id) return;
 
@@ -731,28 +814,96 @@ export function use_compose({
 
   send_hook_ref.current = send_hook;
 
-  const handle_send = useCallback(async () => {
-    flush_editor_input_now();
+  const [reply_from_prompt, set_reply_from_prompt] = useState<
+    "send" | "schedule" | null
+  >(null);
+  const pending_send_ack_ref = useRef(false);
+  const reply_from_guard = reply_from_guard_state({
+    draft_type: edit_draft?.draft_type,
+    thread_addresses,
+    sender_options,
+    selected_email: selected_sender?.email,
+    sender_chosen:
+      sender_manually_selected_ref.current || ghost_mode.is_ghost_enabled,
+  });
+  const reply_from_guard_ref = useRef(reply_from_guard);
 
-    if (flush_pending_recipients("send")) return;
+  reply_from_guard_ref.current = reply_from_guard;
 
-    await send_hook_ref.current.handle_send();
-  }, [flush_editor_input_now, flush_pending_recipients]);
+  const needs_reply_from_prompt = useCallback(
+    (kind: "send" | "schedule", acknowledged: boolean): boolean => {
+      if (acknowledged) return false;
+      if (is_sender_pending()) return false;
+      if (!reply_from_guard_ref.current.needs_confirm) return false;
+      set_reply_from_prompt(kind);
 
-  const handle_scheduled_send = useCallback(async () => {
-    flush_editor_input_now();
+      return true;
+    },
+    [is_sender_pending],
+  );
 
-    if (flush_pending_recipients("schedule")) return;
+  const run_send = useCallback(
+    async (kind: "send" | "schedule", acknowledged: boolean) => {
+      flush_editor_input_now();
+      pending_send_ack_ref.current = acknowledged;
 
-    await send_hook_ref.current.handle_scheduled_send();
-  }, [flush_editor_input_now, flush_pending_recipients]);
+      if (flush_pending_recipients(kind)) return;
+      if (needs_reply_from_prompt(kind, acknowledged)) return;
+
+      if (kind === "schedule") {
+        await send_hook_ref.current.handle_scheduled_send();
+
+        return;
+      }
+      await send_hook_ref.current.handle_send();
+    },
+    [flush_editor_input_now, flush_pending_recipients, needs_reply_from_prompt],
+  );
+
+  const handle_send = useCallback(() => run_send("send", false), [run_send]);
+
+  const handle_scheduled_send = useCallback(
+    () => run_send("schedule", false),
+    [run_send],
+  );
+
+  const reply_from_mismatch: ReplyFromMismatchState = {
+    open: reply_from_prompt !== null,
+    received: reply_from_guard.received ?? "",
+    selected: selected_sender?.email ?? "",
+    can_use_received: !!reply_from_guard.received_option,
+    on_cancel: () => {
+      set_reply_from_prompt(null);
+    },
+    on_send_anyway: () => {
+      const kind = reply_from_prompt;
+
+      set_reply_from_prompt(null);
+      if (kind) void run_send(kind, true);
+    },
+    on_use_received: () => {
+      const option = reply_from_guard.received_option;
+
+      set_reply_from_prompt(null);
+      if (!option) return;
+      if (option.sending_disabled) {
+        show_toast(t("errors.alias_sending_disabled"), "error");
+
+        return;
+      }
+      set_selected_sender(option);
+    },
+  };
 
   useEffect(() => {
     if (!pending_send_mode) return;
 
     const mode = pending_send_mode;
+    const acknowledged = pending_send_ack_ref.current;
 
+    pending_send_ack_ref.current = false;
     set_pending_send_mode(null);
+    if (needs_reply_from_prompt(mode, acknowledged)) return;
     if (mode === "schedule") {
       void send_hook.handle_scheduled_send();
 
@@ -761,6 +912,7 @@ export function use_compose({
     void send_hook.handle_send();
   }, [
     pending_send_mode,
+    needs_reply_from_prompt,
     send_hook.handle_send,
     send_hook.handle_scheduled_send,
   ]);
@@ -831,6 +983,8 @@ export function use_compose({
 
     is_sending_ref.current = false;
     draft_hook.user_modified_ref.current = false;
+    auto_inserted_bodies_ref.current = [];
+    auto_body_session_ref.current = false;
     reset_form();
     draft_hook.set_draft_status("idle");
     set_inputs(INITIAL_INPUTS);
@@ -1034,6 +1188,10 @@ export function use_compose({
         }
       }
 
+      if (initial_subject) {
+        set_subject(initial_subject);
+      }
+
       if (initial_attachments && initial_attachments.length > 0) {
         files_drop_ref.current?.(initial_attachments);
       }
@@ -1105,7 +1263,14 @@ export function use_compose({
     if (is_fresh_reply_forward && edit_draft) {
       content = caret_block + signature_block + edit_draft.message;
     } else {
-      content = caret_block + signature_block + footer_html;
+      const spaced_footer =
+        caret_block && !signature_block
+          ? footer_html.replace(/^<br><br>/, "<br>")
+          : footer_html;
+
+      content = caret_block + signature_block + spaced_footer;
+      auto_inserted_bodies_ref.current = [content];
+      auto_body_session_ref.current = true;
     }
 
     const sanitized_result = sanitize_html(
@@ -1156,6 +1321,17 @@ export function use_compose({
     selected_sender,
     t,
   ]);
+
+  useLayoutEffect(() => {
+    if (!branding_off) return;
+    if (!content_initialized_ref.current) return;
+    if (is_plain_text_ref.current) return;
+    const editor = message_textarea_ref.current;
+
+    if (!editor || !remove_own_aster_footer(editor)) return;
+
+    set_message(read_compose_editor_html(editor.innerHTML));
+  }, [branding_off, message]);
 
   const last_signature_id_ref = useRef<string | null>(null);
 
@@ -1338,6 +1514,7 @@ export function use_compose({
   );
 
   return {
+    select_typed_sender,
     recipients,
     inputs,
     visibility,
@@ -1369,6 +1546,8 @@ export function use_compose({
     is_mac: editor_hook.editor.is_mac,
     is_plain_text_mode: editor_hook.is_plain_text_mode,
     toggle_plain_text_mode: editor_hook.toggle_plain_text_mode,
+    priority,
+    set_priority,
     show_plain_text_confirm: editor_hook.show_plain_text_confirm,
     confirm_plain_text_mode: editor_hook.confirm_plain_text_mode,
     cancel_plain_text_confirm: editor_hook.cancel_plain_text_confirm,
@@ -1378,6 +1557,7 @@ export function use_compose({
     set_expires_at,
     expiry_password,
     set_expiry_password,
+    reply_from_mismatch,
 
     attachments_scroll_ref:
       attachment_hook.attachments_scroll_ref as React.RefObject<HTMLDivElement>,

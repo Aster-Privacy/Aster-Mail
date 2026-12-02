@@ -70,7 +70,7 @@ export function FilterDropdown({
       <Tooltip tip={t("mail.filter")}>
         <DropdownMenuTrigger asChild>
           <Button
-            className="hidden md:flex h-9 w-9 rounded-[10px]"
+            className="hidden md:flex h-9 w-9 rounded-xl"
             data-active={
               active_filter !== "all" ||
               (alias_direction !== undefined && alias_direction !== "all")
@@ -78,11 +78,11 @@ export function FilterDropdown({
             size="icon"
             variant="ghost"
           >
-            <FunnelIcon className="w-[18px] h-[18px]" />
+            <FunnelIcon className="w-5 h-5" />
           </Button>
         </DropdownMenuTrigger>
       </Tooltip>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="min-w-56">
         {alias_direction && (
           <AliasDirectionMenuItems direction={alias_direction} />
         )}
@@ -136,7 +136,9 @@ export function FilterDropdown({
           {t("mail.oldest_first")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>{t("settings_search.reading_pane")}</DropdownMenuLabel>
+        <DropdownMenuLabel>
+          {t("settings_search.reading_pane")}
+        </DropdownMenuLabel>
         {READING_PANE_POSITIONS.map((position) => (
           <DropdownMenuItem
             key={position}

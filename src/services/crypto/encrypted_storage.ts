@@ -83,6 +83,41 @@ async function open_database(): Promise<IDBDatabase> {
   return db_promise;
 }
 
+function drop_stale_connection(): void {
+  const stale = db_instance;
+
+  db_instance = null;
+  db_promise = null;
+
+  try {
+    stale?.close();
+  } catch {
+    return;
+  }
+}
+
+function is_stale_connection_error(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { name?: string }).name === "InvalidStateError"
+  );
+}
+
+async function with_connection<T>(
+  task: (db: IDBDatabase) => Promise<T>,
+): Promise<T> {
+  try {
+    return await task(await open_database());
+  } catch (error) {
+    if (!is_stale_connection_error(error)) throw error;
+
+    drop_stale_connection();
+
+    return task(await open_database());
+  }
+}
+
 async function derive_storage_key_from_hkdf_key(
   key_material: CryptoKey,
   purpose: string,
@@ -113,13 +148,6 @@ async function decrypt_entry_with_legacy_storage_keys(
     ciphertext,
     iv,
   );
-}
-
-async function derive_storage_key_from_crypto_key(
-  _master_key: CryptoKey,
-  purpose: string,
-): Promise<CryptoKey> {
-  return derive_current_storage_key(purpose);
 }
 
 async function derive_current_storage_key(
@@ -161,13 +189,9 @@ async function derive_current_storage_key(
 async function seal_entry(
   key: string,
   value: unknown,
-  encryption_key: CryptoKey,
   timestamp: number = Date.now(),
 ): Promise<EncryptedEntry> {
-  const storage_key = await derive_storage_key_from_crypto_key(
-    encryption_key,
-    key,
-  );
+  const storage_key = await derive_current_storage_key(key);
 
   const encoder = new TextEncoder();
   const plaintext = encoder.encode(JSON.stringify(value));
@@ -198,18 +222,19 @@ async function seal_with_storage_key(
   };
 }
 
-async function read_raw_entry(key: string): Promise<EncryptedEntry | null> {
-  const db = await open_database();
+function read_raw_entry(key: string): Promise<EncryptedEntry | null> {
+  return with_connection(
+    (db) =>
+      new Promise<EncryptedEntry | null>((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readonly");
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.get(key);
 
-  return new Promise<EncryptedEntry | null>((resolve, reject) => {
-    const transaction = db.transaction(STORE_NAME, "readonly");
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.get(key);
-
-    request.onsuccess = () => resolve(request.result || null);
-    request.onerror = () =>
-      reject(new Error("Failed to retrieve encrypted data"));
-  });
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () =>
+          reject(new Error("Failed to retrieve encrypted data"));
+      }),
+  );
 }
 
 async function decrypt_entry_buffer(
@@ -242,7 +267,6 @@ async function decrypt_entry_buffer(
 async function open_entry<T>(
   key: string,
   entry: EncryptedEntry,
-  decryption_key: CryptoKey,
 ): Promise<T | null> {
   if (entry.version > CURRENT_VERSION) {
     throw new Error(
@@ -250,10 +274,7 @@ async function open_entry<T>(
     );
   }
 
-  const storage_key = await derive_storage_key_from_crypto_key(
-    decryption_key,
-    key,
-  );
+  const storage_key = await derive_current_storage_key(key);
 
   try {
     const decrypted_buffer = await decrypt_entry_buffer(
@@ -281,32 +302,27 @@ async function open_entry<T>(
 export async function encrypted_set(
   key: string,
   value: unknown,
-  encryption_key: CryptoKey,
+  _storage_key: CryptoKey,
 ): Promise<void> {
-  const db = await open_database();
-  const entry = await seal_entry(key, value, encryption_key);
+  const entry = await seal_entry(key, value);
 
-  return put_entry(db, key, entry);
+  return with_connection((db) => put_entry(db, key, entry));
 }
 
 export async function encrypted_set_plaintext(
   key: string,
   plaintext: Uint8Array,
-  encryption_key: CryptoKey,
+  _storage_key: CryptoKey,
 ): Promise<void> {
   try {
-    const db = await open_database();
-    const storage_key = await derive_storage_key_from_crypto_key(
-      encryption_key,
-      key,
-    );
+    const storage_key = await derive_current_storage_key(key);
     const entry = await seal_with_storage_key(
       storage_key,
       plaintext,
       Date.now(),
     );
 
-    return put_entry(db, key, entry);
+    return await with_connection((db) => put_entry(db, key, entry));
   } finally {
     zero_uint8_array(plaintext);
   }
@@ -329,7 +345,7 @@ function put_entry(
 
 export async function encrypted_get<T>(
   key: string,
-  decryption_key: CryptoKey,
+  _storage_key: CryptoKey,
 ): Promise<T | null> {
   const db_entry = await read_raw_entry(key);
 
@@ -337,7 +353,7 @@ export async function encrypted_get<T>(
     return null;
   }
 
-  return open_entry<T>(key, db_entry, decryption_key);
+  return open_entry<T>(key, db_entry);
 }
 
 export async function encrypted_has(key: string): Promise<boolean> {
@@ -365,7 +381,7 @@ type MoveStep = EncryptedMoveOutcome | "changed";
 export async function encrypted_move(
   from_key: string,
   to_key: string,
-  encryption_key: CryptoKey,
+  _storage_key: CryptoKey,
 ): Promise<EncryptedMoveOutcome> {
   if (from_key === to_key) return "kept_existing";
 
@@ -376,16 +392,11 @@ export async function encrypted_move(
 
     if (!source) return "missing";
 
-    const value = await open_entry<unknown>(from_key, source, encryption_key);
+    const value = await open_entry<unknown>(from_key, source);
 
     if (value === null) return "unreadable";
 
-    const sealed = await seal_entry(
-      to_key,
-      value,
-      encryption_key,
-      source.timestamp,
-    );
+    const sealed = await seal_entry(to_key, value, source.timestamp);
 
     const step = await new Promise<MoveStep>((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, "readwrite");
@@ -441,10 +452,10 @@ export async function encrypted_move(
 export async function encrypted_set_if_absent(
   key: string,
   value: unknown,
-  encryption_key: CryptoKey,
+  _storage_key: CryptoKey,
 ): Promise<boolean> {
   const db = await open_database();
-  const entry = await seal_entry(key, value, encryption_key);
+  const entry = await seal_entry(key, value);
 
   return new Promise<boolean>((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, "readwrite");

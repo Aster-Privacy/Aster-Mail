@@ -25,9 +25,15 @@ import type {
 } from "@/types/email";
 import type { CustomCategoryRule } from "@/data/category_catalog";
 import type { SenderTrustSource } from "@/lib/utils";
+import type { LearnGateSource } from "@/services/learned_sender_gate";
 
 import { get_sender_domain } from "@/utils/unsubscribe_detector";
-import { is_official_sender } from "@/lib/utils";
+import {
+  has_failed_authentication,
+  is_aster_domain_sender,
+  is_learning_blocked,
+  is_primary_locked_sender,
+} from "@/services/learned_sender_gate";
 import {
   ASTER_DOMAIN_SUFFIXES,
   PERSONAL_MAILBOX_DOMAINS,
@@ -59,7 +65,7 @@ import {
   DEFAULT_ENABLED_CATEGORIES,
 } from "@/data/category_catalog";
 
-export const CLASSIFIER_VERSION = 7;
+export const CLASSIFIER_VERSION = 11;
 
 export const CATEGORY_TABS: readonly EmailCategory[] = [
   "primary",
@@ -169,6 +175,8 @@ function build_header_lookup(
 }
 
 const LIST_SUBJECT_TAG = /^\s*\[[^\]]{1,40}\]/;
+const REPLY_SUBJECT_PREFIX =
+  /^\s*(?:re|aw|sv|vs|ref|res|resp|fw|fwd|tr|enc|wg|follow[\s-]?up)\s*:/i;
 
 function matches_any(text: string, patterns: readonly RegExp[]): boolean {
   for (const pattern of patterns) {
@@ -231,18 +239,59 @@ function match_custom_category(
   return null;
 }
 
+export type { LearnGateSource };
+export {
+  has_failed_authentication,
+  is_aster_domain_sender,
+  is_learning_blocked,
+};
+
 export interface ClassifyOptions {
   custom_categories?: readonly CustomCategoryRule[] | null;
   rule_category?: string | null;
-  trust?: SenderTrustSource | null;
+  trust?: LearnGateSource | null;
+  learned_senders?: ReadonlyMap<string, string> | null;
 }
 
 let active_custom_categories: readonly CustomCategoryRule[] = [];
+let active_learned_senders: ReadonlyMap<string, string> = new Map();
 
 export function set_active_custom_categories(
   rules: readonly CustomCategoryRule[],
 ): void {
   active_custom_categories = rules;
+}
+
+export function set_active_learned_senders(
+  learned: ReadonlyMap<string, string>,
+): void {
+  active_learned_senders = learned;
+}
+
+export function get_active_learned_senders(): ReadonlyMap<string, string> {
+  return active_learned_senders;
+}
+
+export function learned_category_for(
+  envelope: DecryptedEnvelope,
+  learned?: ReadonlyMap<string, string> | null,
+  trust?: LearnGateSource | null,
+): string | undefined {
+  const email = (envelope.from?.email || "").trim().toLowerCase();
+
+  if (!email) return undefined;
+
+  const category = (learned ?? active_learned_senders).get(email);
+
+  if (!category) return undefined;
+
+  const gate: LearnGateSource = {
+    ...(trust ?? {}),
+    sender_verification:
+      envelope.sender_verification ?? trust?.sender_verification,
+  };
+
+  return is_learning_blocked(email, gate) ? undefined : category;
 }
 
 function resolve_rule_category(
@@ -263,16 +312,10 @@ export function is_locked_to_primary(
   envelope: DecryptedEnvelope,
   trust?: SenderTrustSource | null,
 ): boolean {
-  const email = envelope.from?.email || "";
-
-  return (
-    domain_in_set(get_sender_domain(email), ASTER_SET) &&
-    is_official_sender({
-      ...(trust ?? {}),
-      sender_email: email,
-      sender_verification: envelope.sender_verification,
-    })
-  );
+  return is_primary_locked_sender(envelope.from?.email || "", {
+    ...(trust ?? {}),
+    sender_verification: envelope.sender_verification,
+  });
 }
 
 export function classify(
@@ -304,6 +347,14 @@ export function classify(
   const localpart = get_localpart(email);
   const subject = (envelope.subject || "").slice(0, MAX_SUBJECT);
   const headers = build_header_lookup(envelope.raw_headers);
+  const from_learned = resolve_rule_category(
+    learned_category_for(envelope, options?.learned_senders, options?.trust),
+    rules,
+  );
+
+  if (from_learned) {
+    return is_account_access_mail(subject, headers) ? "primary" : from_learned;
+  }
   const precedence = (headers.get("precedence") || "").toLowerCase();
 
   // Collect the domains that actually authenticated / sent this message so a
@@ -405,9 +456,24 @@ export function classify(
     DISCUSSION_LOCALPARTS_SET.has(localpart) ||
     (headers.has("list-id") && LIST_SUBJECT_TAG.test(subject));
 
-  if (in_any(NEWSLETTER_SET)) {
-    // A dedicated publishing platform is the sender. Even its promotional
-    // issues are still the publication the user signed up for.
+  const bulk_marked =
+    list_shaped ||
+    !!envelope.list_unsubscribe_post ||
+    precedence === "bulk" ||
+    precedence === "list" ||
+    headers.has("feedback-id") ||
+    headers.has("x-csa-complaints");
+  const personal_reply =
+    !bulk_marked &&
+    !machine_sent &&
+    !in_any(MARKETING_SET) &&
+    (headers.has("in-reply-to") ||
+      headers.has("references") ||
+      REPLY_SUBJECT_PREFIX.test(subject));
+
+  if (personal_reply) return "primary";
+
+  if (in_any(NEWSLETTER_SET) && bulk_marked) {
     return "newsletters";
   }
 

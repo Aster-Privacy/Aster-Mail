@@ -45,6 +45,8 @@ import { use_mobile_mail_detail } from "./use_mobile_mail_detail";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
 import { MobileHeader } from "@/components/mobile/mobile_header";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
+import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
+import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { safe_sender_name } from "@/lib/sender_trust_store";
@@ -60,6 +62,11 @@ import {
 import { use_category_tab_options } from "@/components/email/inbox/category_move_menu";
 import { MobileCategorySheet } from "@/components/mobile/mobile_category_sheet";
 import { displayed_category } from "@/services/effective_category";
+import {
+  can_report_phishing,
+  use_phishing_reported,
+} from "@/components/email/viewer_shared/report_phishing";
+import { same_address_ignoring_dots } from "@/utils/address_dots";
 
 function open_image_loading_settings() {
   open_settings_target({ section: "behavior" });
@@ -128,6 +135,7 @@ function MobileMailDetail() {
     opened_message_ref,
     scroll_ref,
     display_messages,
+    live_menu_message,
     pending_thread_count,
     pending_row_count,
     first_unread_id,
@@ -177,6 +185,28 @@ function MobileMailDetail() {
     can_move_to_category(detail.mail_item)
       ? detail.mail_item
       : null;
+  const menu_is_reportable =
+    !!live_menu_message &&
+    can_report_phishing(
+      live_menu_message.item_type,
+      same_address_ignoring_dots(
+        live_menu_message.sender_email,
+        detail.current_user_email ?? "",
+      ),
+    );
+  const menu_is_reported = use_phishing_reported(live_menu_message?.id);
+  const code_extraction = use_email_extraction(
+    detail.email
+      ? {
+          email_id: detail.email.id,
+          subject: detail.email.subject ?? "",
+          body_text: detail.email.body ?? "",
+          body_html: detail.email.html_content,
+          from_email: detail.email.sender_email ?? "",
+          from_name: detail.email.sender ?? "",
+        }
+      : null,
+  );
 
   if (detail.error) {
     return (
@@ -253,6 +283,7 @@ function MobileMailDetail() {
       key={detail.email_id}
       animate={{ opacity: 1, x: 0 }}
       className="flex h-full flex-col"
+      data-reading-pane=""
       initial={reduce_motion ? false : { opacity: 0, x: entrance_x }}
       transition={
         reduce_motion
@@ -305,6 +336,17 @@ function MobileMailDetail() {
               : t("mail.messages_label")}
           </p>
         </div>
+
+        <VerificationCodeCard
+          body_html={email.html_content}
+          body_text={email.body}
+          className="mx-3 mt-1 mb-3"
+          code={code_extraction?.verification_code}
+          email_id={email.id}
+          is_spam={!!detail.mail_item?.is_spam}
+          sender_email={email.sender_email}
+          sender_name={email.sender}
+        />
 
         {email.unsubscribe_info?.has_unsubscribe && (
           <MobileUnsubscribeBanner
@@ -443,7 +485,7 @@ function MobileMailDetail() {
         is_pinned={pinned}
         is_spam={!!detail.mail_item?.is_spam}
         is_starred={starred}
-        menu_message={menu_message}
+        menu_message={live_menu_message}
         menu_source={menu_source}
         on_archive={is_archived ? handle_archive : handle_menu_archive}
         on_block={() => {
@@ -488,6 +530,8 @@ function MobileMailDetail() {
         on_print={handle_print}
         on_reply={handle_menu_reply}
         on_reply_all={handle_menu_reply_all}
+        can_report={menu_is_reportable}
+        is_phishing_reported={menu_is_reported}
         on_report_phishing={handle_report_phishing}
         on_snooze={() => {
           set_snooze_target_id(menu_message?.id || null);
@@ -503,8 +547,11 @@ function MobileMailDetail() {
         on_toggle_pin={handle_toggle_pin}
         on_toggle_plain_view={handle_toggle_plain_view}
         on_toggle_read={() => {
-          if (menu_message) {
-            detail.handle_toggle_message_read(menu_message.id);
+          if (live_menu_message) {
+            detail.handle_toggle_message_read(
+              live_menu_message.id,
+              !live_menu_message.is_read,
+            );
           }
           set_menu_message(null);
         }}
@@ -536,7 +583,15 @@ function MobileMailDetail() {
         on_select={(category) => {
           if (!category_item) return;
           void move_items_to_category(
-            [mail_item_move_item(category_item, detail.email?.sender_email)],
+            [
+              mail_item_move_item(
+                category_item,
+                detail.email?.sender_email,
+                display_messages.find(
+                  (message) => message.id === category_item.id,
+                )?.sender_verification,
+              ),
+            ],
             category,
             { t: detail.t, custom_categories: preferences.custom_categories },
           );

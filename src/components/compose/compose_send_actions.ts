@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { OutgoingPriority } from "@/services/mail_priority";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type {
   Attachment,
@@ -74,6 +75,7 @@ import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
+import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 
 export interface SendActionContext {
   undo_send_enabled: boolean;
@@ -342,7 +344,7 @@ function track_queued_reply(
   echo_reply_in_thread(ctx, reply_id, email_data);
 }
 
-function settle_queued_reply(reply_id: string) {
+function settle_queued_reply(reply_id: string, sent_id?: string) {
   settle_pending_thread_reply(reply_id);
 
   const echo = reply_echoes.get(reply_id);
@@ -353,6 +355,7 @@ function settle_queued_reply(reply_id: string) {
     thread_token: echo.thread_token,
     original_email_id: echo.original_email_id,
     optimistic_id: reply_id,
+    sent_id,
   });
 }
 
@@ -405,8 +408,9 @@ export async function execute_internal_send(
     sender_email?: string;
     expires_at?: string;
     attachments?: Attachment[];
-    allow_non_post_quantum?: boolean;
+    post_quantum_grant?: PostQuantumGrant;
     is_plain_text?: boolean;
+    priority?: OutgoingPriority;
     thread_id?: string;
   },
 ): Promise<boolean> {
@@ -416,8 +420,8 @@ export async function execute_internal_send(
   let handed_off = false;
   let reply_id: string | null = null;
   let server_queue_id: string | null = null;
-  const settle_reply = () => {
-    if (reply_id) settle_queued_reply(reply_id);
+  const settle_reply = (sent_id?: string) => {
+    if (reply_id) settle_queued_reply(reply_id, sent_id);
   };
   const drop_reply = () => {
     if (reply_id) drop_queued_reply(reply_id);
@@ -430,8 +434,8 @@ export async function execute_internal_send(
       },
       delay_seconds,
       {
-        on_sent: () => {
-          settle_reply();
+        on_sent: (sent_id?: string) => {
+          settle_reply(sent_id);
           release_queued_draft(ctx, server_queue_id, true);
           ctx.set_queued_email_id(null);
           clear_stash(ctx);
@@ -440,7 +444,11 @@ export async function execute_internal_send(
           log_activities_for_sent(ctx, email_data);
           ctx.on_close();
           record_review_prompt_action();
-          show_email_sent_toast(ctx.t("common.email_sent"), delay_seconds > 0);
+          show_email_sent_toast(
+            ctx.t("common.email_sent"),
+            delay_seconds > 0,
+            sent_id,
+          );
         },
         on_cancelled: () => {
           drop_reply();
@@ -490,15 +498,15 @@ export async function execute_internal_send(
     const email_id = queue_email(
       {
         ...email_data,
-        on_complete: () => {
-          settle_reply();
+        on_complete: (sent_id?: string) => {
+          settle_reply(sent_id);
           release_queued_draft(ctx, null, true);
           ctx.set_queued_email_id(null);
           clear_stash(ctx);
           dispatch_email_sent();
           log_activities_for_sent(ctx, email_data);
           record_review_prompt_action();
-          show_email_sent_toast(ctx.t("common.email_sent"), false);
+          show_email_sent_toast(ctx.t("common.email_sent"), false, sent_id);
         },
         on_cancel: () => {
           drop_reply();
@@ -540,7 +548,8 @@ export async function execute_mixed_send(
     sender_email?: string;
     expires_at?: string;
     attachments?: Attachment[];
-    allow_non_post_quantum?: boolean;
+    post_quantum_grant?: PostQuantumGrant;
+    priority?: OutgoingPriority;
     thread_id?: string;
     pgp_recipients?: string[];
   },
@@ -559,8 +568,8 @@ export async function execute_mixed_send(
   let handed_off = false;
   let reply_id: string | null = null;
   let server_queue_id: string | null = null;
-  const settle_reply = () => {
-    if (reply_id) settle_queued_reply(reply_id);
+  const settle_reply = (sent_id?: string) => {
+    if (reply_id) settle_queued_reply(reply_id, sent_id);
   };
   const drop_reply = () => {
     if (reply_id) drop_queued_reply(reply_id);
@@ -580,8 +589,8 @@ export async function execute_mixed_send(
     },
     queue_delay_seconds,
     {
-      on_sent: () => {
-        settle_reply();
+      on_sent: (sent_id?: string) => {
+        settle_reply(sent_id);
         release_queued_draft(ctx, server_queue_id, true);
         ctx.set_queued_email_id(null);
         clear_stash(ctx);
@@ -590,7 +599,11 @@ export async function execute_mixed_send(
         log_activities_for_sent(ctx, email_data);
         ctx.on_close();
         record_review_prompt_action();
-        show_email_sent_toast(ctx.t("common.email_sent"), delay_seconds > 0);
+        show_email_sent_toast(
+          ctx.t("common.email_sent"),
+          delay_seconds > 0,
+          sent_id,
+        );
       },
       on_cancelled: () => {
         drop_reply();
@@ -654,6 +667,7 @@ export async function execute_external_email_send(
     secure_external?: boolean;
     attachments?: Attachment[];
     is_plain_text?: boolean;
+    priority?: OutgoingPriority;
     thread_id?: string;
     pgp_recipients?: string[];
   },
@@ -671,8 +685,8 @@ export async function execute_external_email_send(
   let handed_off = false;
   let reply_id: string | null = null;
   let server_queue_id: string | null = null;
-  const settle_reply = () => {
-    if (reply_id) settle_queued_reply(reply_id);
+  const settle_reply = (sent_id?: string) => {
+    if (reply_id) settle_queued_reply(reply_id, sent_id);
   };
   const drop_reply = () => {
     if (reply_id) drop_queued_reply(reply_id);
@@ -698,8 +712,8 @@ export async function execute_external_email_send(
       external_email_data,
       delay_seconds,
       {
-        on_sent: () => {
-          settle_reply();
+        on_sent: (sent_id?: string) => {
+          settle_reply(sent_id);
           release_queued_draft(ctx, server_queue_id, true);
           ctx.set_queued_email_id(null);
           clear_stash(ctx);
@@ -707,6 +721,8 @@ export async function execute_external_email_send(
           dispatch_email_sent();
           log_activities_for_sent(ctx, email_data);
           ctx.on_close();
+          record_review_prompt_action();
+          show_email_sent_toast(ctx.t("common.email_sent"), true, sent_id);
         },
         on_cancelled: () => {
           drop_reply();
@@ -764,9 +780,9 @@ export async function execute_external_email_send(
     const timeout_id = window.setTimeout(async () => {
       if (!undo_send_manager.begin_tab_timer_send(email_id)) return;
       try {
-        await execute_external_send(external_email_data, true);
+        const sent_id = await execute_external_send(external_email_data, true);
 
-        settle_reply();
+        settle_reply(sent_id);
         await ctx.confirm_draft_deleted?.();
         undo_send_manager.remove(email_id);
         ctx.set_queued_email_id(null);
@@ -775,7 +791,7 @@ export async function execute_external_email_send(
         log_activities_for_sent(ctx, email_data);
         ctx.on_close();
         record_review_prompt_action();
-        show_email_sent_toast(ctx.t("common.email_sent"), true);
+        show_email_sent_toast(ctx.t("common.email_sent"), true, sent_id);
       } catch (err) {
         drop_reply();
         undo_send_manager.remove(email_id);
@@ -809,14 +825,20 @@ export async function execute_external_email_send(
       on_send_immediately: async () => {
         window.clearTimeout(timeout_id);
         try {
-          await execute_external_send(external_email_data, true);
-          settle_reply();
+          const sent_id = await execute_external_send(
+            external_email_data,
+            true,
+          );
+
+          settle_reply(sent_id);
           await ctx.confirm_draft_deleted?.();
           ctx.set_queued_email_id(null);
           clear_stash(ctx);
           dispatch_email_sent();
           log_activities_for_sent(ctx, email_data);
           ctx.on_close();
+          record_review_prompt_action();
+          show_email_sent_toast(ctx.t("common.email_sent"), true, sent_id);
         } catch (err) {
           drop_reply();
           ctx.set_queued_email_id(null);
@@ -853,15 +875,15 @@ export async function execute_external_email_send(
     }
 
     try {
-      await execute_external_send(external_email_data, true);
+      const sent_id = await execute_external_send(external_email_data, true);
 
       dismiss_toast(sending_toast_id);
-      settle_reply();
+      settle_reply(sent_id);
       await ctx.confirm_draft_deleted?.();
       dispatch_email_sent();
       log_activities_for_sent(ctx, email_data);
       record_review_prompt_action();
-      show_email_sent_toast(ctx.t("common.email_sent"), false);
+      show_email_sent_toast(ctx.t("common.email_sent"), false, sent_id);
     } catch (err) {
       drop_reply();
       dismiss_toast(sending_toast_id);

@@ -29,7 +29,11 @@ import type {
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { Capacitor } from "@capacitor/core";
 
-import { drop_removed_after } from "@/services/removed_items";
+import {
+  drop_removed_after,
+  forget_removed_ids,
+  note_removed_ids,
+} from "@/services/removed_items";
 import { apply_flag_intents } from "@/services/read_intent";
 import {
   merge_silent_refresh_emails,
@@ -52,17 +56,24 @@ import {
   remove_email_from_view_cache,
   mark_view_stale,
 } from "./email_list_cache";
-import { MIN_SKELETON_MS } from "./email_list_types";
+import { MIN_SKELETON_MS, is_settled_empty_list } from "./email_list_types";
 import { use_email_list_actions } from "./use_email_list_actions";
 import { use_email_list_bulk } from "./use_email_list_bulk";
 import { use_email_list_events } from "./use_email_list_events";
 import { get_open_reader_ids } from "./open_reader_registry";
+import {
+  PREFETCH_VIEWS,
+  prefetch_views_when_idle,
+  set_view_prefetch_context,
+} from "./view_prefetch";
 
 import { resolve_effective_page_size } from "@/lib/inbox_page_size";
+import { within_deadline } from "@/lib/deadline";
 import {
   has_passphrase_in_memory,
   on_keys_ready,
 } from "@/services/crypto/memory_key_store";
+import { on_pending_decrypt_retry } from "@/services/crypto/decrypt_readiness";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { clear_preload_cache } from "@/components/email/hooks/preload_cache_store";
@@ -95,10 +106,80 @@ function settle_fetched_rows(
   return apply_flag_intents(drop_removed_after(rows, fetched_at), fetched_at);
 }
 
-function overlay_cached_state(cached: EmailListState): EmailListState {
-  const emails = apply_flag_intents(cached.emails);
+const PAGE_CACHE_TTL_MS = 20_000;
+const PREFETCHED_PAGE_TTL_MS = 90_000;
+const PAGE_PREFETCH_DELAY_MS = 150;
 
-  return emails === cached.emails ? cached : { ...cached, emails };
+export function page_cache_fresh(
+  entry: { time: number; prefetched?: boolean },
+  now: number,
+): boolean {
+  const ttl = entry.prefetched ? PREFETCHED_PAGE_TTL_MS : PAGE_CACHE_TTL_MS;
+
+  return now - entry.time < ttl;
+}
+
+export async function prefetch_list_page(args: {
+  signal: AbortSignal;
+  offset: number;
+  carried_total: number;
+  load: () => Promise<{
+    emails: InboxEmail[];
+    total?: number;
+    has_more: boolean;
+    raw_consumed: number;
+  } | null>;
+}): Promise<{
+  state: EmailListState;
+  raw_consumed: number;
+  fetched_at: number;
+} | null> {
+  await new Promise((resolve) => setTimeout(resolve, PAGE_PREFETCH_DELAY_MS));
+
+  if (args.signal.aborted) return null;
+
+  const started_at = Date.now();
+  const result = await args.load().catch(() => null);
+
+  if (!result || args.signal.aborted) return null;
+
+  return {
+    raw_consumed: result.raw_consumed,
+    fetched_at: started_at,
+    state: {
+      emails: settle_fetched_rows(result.emails, started_at),
+      is_loading: false,
+      is_loading_more: false,
+      total_messages: resolve_list_total(
+        result.total,
+        0,
+        args.offset,
+        args.carried_total,
+      ),
+      has_more: result.has_more,
+      has_initial_load: true,
+      has_load_error: false,
+    },
+  };
+}
+
+export function overlay_cached_state(cached: {
+  state: EmailListState;
+  time: number;
+}): EmailListState {
+  const { state } = cached;
+  const kept = drop_removed_after(state.emails, cached.time);
+  const emails = apply_flag_intents(kept);
+
+  if (emails === state.emails) return state;
+
+  const dropped = state.emails.length - kept.length;
+
+  return {
+    ...state,
+    emails,
+    total_messages: Math.max(0, state.total_messages - dropped),
+  };
 }
 export {
   invalidate_mail_cache,
@@ -109,6 +190,15 @@ export {
 
 const LOADING_SAFETY_MS = 10_000;
 const LOAD_RETRY_DELAY_MS = 1_500;
+export const LIST_LOAD_DEADLINE_MS = 45_000;
+const SILENT_FETCH_STALE_MS = 30_000;
+
+interface SilentFetchFlight {
+  key: string;
+  page: number;
+  started_at: number;
+  trailing: boolean;
+}
 
 export function derive_page_from_list_length(
   list_length: number,
@@ -209,7 +299,7 @@ export function use_email_list(
         cached.conversation_grouping ===
         (preferences.conversation_grouping ?? true);
 
-      const restored = overlay_cached_state(cached.state);
+      const restored = overlay_cached_state(cached);
 
       return grouping_matches ? restored : { ...restored, is_loading: true };
     }
@@ -229,10 +319,21 @@ export function use_email_list(
   const windowed_page_ref = useRef(false);
   const page_limit_ref = useRef(page_size);
   const page_cache_ref = useRef<
-    Map<number, { state: EmailListState; time: number }>
+    Map<number, { state: EmailListState; time: number; prefetched?: boolean }>
   >(new Map());
+  const prefetch_abort_ref = useRef<AbortController | null>(null);
+  const clear_page_cache = useCallback((): void => {
+    prefetch_abort_ref.current?.abort();
+    prefetch_abort_ref.current = null;
+    page_cache_ref.current.clear();
+  }, []);
+
+  useEffect(() => {
+    return () => prefetch_abort_ref.current?.abort();
+  }, []);
   const page_offset_ref = useRef<Map<number, number>>(new Map());
   const drift_accounted_ref = useRef(0);
+  const failed_page_ref = useRef<{ view: string; page: number } | null>(null);
 
   if (page_ref.current === -1) {
     page_ref.current = derive_page_from_list_length(
@@ -247,7 +348,7 @@ export function use_email_list(
 
     if (!filter_only_change) set_render_plain_view(current_view);
     drift_accounted_ref.current = 0;
-    page_cache_ref.current.clear();
+    clear_page_cache();
     page_offset_ref.current.clear();
     const cached = filter_only_change ? undefined : get_view_cache(list_key);
 
@@ -256,7 +357,7 @@ export function use_email_list(
         cached.conversation_grouping ===
         (preferences.conversation_grouping ?? true);
 
-      const restored = overlay_cached_state(cached.state);
+      const restored = overlay_cached_state(cached);
 
       set_state(
         grouping_matches ? restored : { ...restored, is_loading: true },
@@ -306,7 +407,6 @@ export function use_email_list(
     page: number;
     time: number;
   } | null>(null);
-  const PAGE_CACHE_TTL_MS = 20_000;
   const committed_view_ref = useRef(list_key);
 
   committed_view_ref.current = list_key;
@@ -381,8 +481,9 @@ export function use_email_list(
 
       const cached_page = page_cache_ref.current.get(page);
 
-      if (!force && cached_page && now - cached_page.time < PAGE_CACHE_TTL_MS) {
+      if (!force && cached_page && page_cache_fresh(cached_page, now)) {
         last_fetch_ref.current = { view: list_key, page, time: now };
+        failed_page_ref.current = null;
         page_ref.current = page;
         windowed_page_ref.current = true;
         page_limit_ref.current = limit;
@@ -420,9 +521,30 @@ export function use_email_list(
       }
 
       abort_ref.current?.abort();
+      prefetch_abort_ref.current?.abort();
       abort_ref.current = new AbortController();
       const { signal } = abort_ref.current;
       const start = Date.now();
+      const settle_failed_load = () => {
+        if (committed_view_ref.current !== fetch_view) return;
+
+        const shows_other_page = !silent && page_ref.current !== page;
+
+        if (shows_other_page) {
+          page_ref.current = page;
+          windowed_page_ref.current = true;
+          page_limit_ref.current = limit;
+          state_view_ref.current = list_key;
+          failed_page_ref.current = { view: list_key, page };
+        }
+        set_state((prev) => ({
+          ...prev,
+          ...(shows_other_page ? { emails: [] } : {}),
+          is_loading: false,
+          has_initial_load: true,
+          has_load_error: shows_other_page || prev.emails.length === 0,
+        }));
+      };
 
       if (!silent) set_state((prev) => ({ ...prev, is_loading: true }));
       fetch_in_flight_ref.current = true;
@@ -474,7 +596,12 @@ export function use_email_list(
             { is_read: is_read_param },
           );
 
-        let result = await load_page().catch(() => null);
+        const load_page_in_time = () =>
+          within_deadline(load_page(), LIST_LOAD_DEADLINE_MS).catch(
+            () => null,
+          );
+
+        let result = await load_page_in_time();
 
         if (
           !result &&
@@ -484,7 +611,7 @@ export function use_email_list(
           await new Promise((r) => setTimeout(r, LOAD_RETRY_DELAY_MS));
 
           if (!signal.aborted && committed_view_ref.current === fetch_view) {
-            result = await load_page();
+            result = await load_page_in_time();
           }
         }
 
@@ -504,14 +631,7 @@ export function use_email_list(
         }
 
         if (!result) {
-          if (committed_view_ref.current === fetch_view) {
-            set_state((prev) => ({
-              ...prev,
-              is_loading: false,
-              has_initial_load: true,
-              has_load_error: prev.emails.length === 0,
-            }));
-          }
+          settle_failed_load();
 
           return;
         }
@@ -538,6 +658,7 @@ export function use_email_list(
           keeps_left_rows || kept_only_ids ? read_filter : "all";
 
         last_fetch_ref.current = { view: list_key, page, time: now };
+        failed_page_ref.current = null;
         page_ref.current = page;
         windowed_page_ref.current = true;
         page_limit_ref.current = limit;
@@ -608,15 +729,65 @@ export function use_email_list(
             ignore_error("hooks/use_email_list:use_email_list", caught),
           );
         }
-      } catch {
-        if (!signal.aborted && committed_view_ref.current === fetch_view) {
-          set_state((prev) => ({
-            ...prev,
-            is_loading: false,
-            has_initial_load: true,
-            has_load_error: prev.emails.length === 0,
-          }));
+
+        if (
+          !Capacitor.isNativePlatform() &&
+          result.has_more &&
+          result.emails.length > 0
+        ) {
+          const next_page = page + 1;
+          const next_offset = offset + result.raw_consumed;
+          const known = page_cache_ref.current.get(next_page);
+
+          if (!known || !page_cache_fresh(known, Date.now())) {
+            const controller = new AbortController();
+
+            prefetch_abort_ref.current?.abort();
+            prefetch_abort_ref.current = controller;
+            const carried_total =
+              page_cache_ref.current.get(page)?.state.total_messages ?? 0;
+
+            void prefetch_list_page({
+              signal: controller.signal,
+              offset: next_offset,
+              carried_total,
+              load: () =>
+                fetch_mail_from_api(
+                  current_view,
+                  controller.signal,
+                  format_options,
+                  user?.email || "",
+                  limit,
+                  undefined,
+                  next_offset,
+                  preferences.conversation_grouping ?? true,
+                  preferences.inbox_sort_order ?? "newest_first",
+                  undefined,
+                  { is_read: is_read_param },
+                ),
+            }).then((prefetched) => {
+              if (
+                !prefetched ||
+                controller.signal.aborted ||
+                committed_view_ref.current !== fetch_view
+              ) {
+                return;
+              }
+
+              page_offset_ref.current.set(
+                next_page + 1,
+                next_offset + prefetched.raw_consumed,
+              );
+              page_cache_ref.current.set(next_page, {
+                state: prefetched.state,
+                time: prefetched.fetched_at,
+                prefetched: true,
+              });
+            });
+          }
         }
+      } catch {
+        if (!signal.aborted) settle_failed_load();
       } finally {
         if (abort_ref.current?.signal === signal) {
           fetch_in_flight_ref.current = false;
@@ -639,20 +810,43 @@ export function use_email_list(
   const is_page_cached = useCallback((page: number): boolean => {
     const cached = page_cache_ref.current.get(page);
 
-    return !!cached && Date.now() - cached.time < PAGE_CACHE_TTL_MS;
+    return !!cached && page_cache_fresh(cached, Date.now());
   }, []);
 
   fetch_page_ref.current = fetch_page;
 
   const silent_seq_ref = useRef(0);
+  const silent_inflight_ref = useRef<SilentFetchFlight | null>(null);
 
   const silent_fetch = useCallback(async (): Promise<void> => {
     if (!is_mail_view) return;
     if (!has_passphrase_in_memory()) return;
 
+    const inflight = silent_inflight_ref.current;
+
+    if (
+      inflight &&
+      inflight.key === list_key &&
+      inflight.page === page_ref.current &&
+      Date.now() - inflight.started_at < SILENT_FETCH_STALE_MS
+    ) {
+      inflight.trailing = true;
+
+      return;
+    }
+
+    const flight: SilentFetchFlight = {
+      key: list_key,
+      page: page_ref.current,
+      started_at: Date.now(),
+      trailing: false,
+    };
+
+    silent_inflight_ref.current = flight;
+
     const my_silent_seq = ++silent_seq_ref.current;
 
-    page_cache_ref.current.clear();
+    clear_page_cache();
 
     const start = Date.now();
     const controller = new AbortController();
@@ -695,6 +889,7 @@ export function use_email_list(
         page: active_page,
         time: Date.now(),
       };
+      failed_page_ref.current = null;
       page_ref.current = active_page;
       state_view_ref.current = list_key;
       unverified_snapshot_view_ref.current = null;
@@ -746,6 +941,11 @@ export function use_email_list(
       });
     } catch (caught) {
       ignore_error("hooks/use_email_list:use_email_list", caught);
+    } finally {
+      if (silent_inflight_ref.current === flight) {
+        silent_inflight_ref.current = null;
+        if (flight.trailing) void silent_fetch_ref.current?.();
+      }
     }
   }, [
     current_view,
@@ -865,20 +1065,29 @@ export function use_email_list(
   const has_emails_ref = useRef(false);
 
   has_emails_ref.current = state.emails.length > 0;
+  const settled_empty_ref = useRef(false);
+
+  settled_empty_ref.current = is_settled_empty_list(state);
   const loaded_emails_ref = useRef<InboxEmail[]>([]);
 
   loaded_emails_ref.current = state.emails;
 
   const refresh = useCallback(() => {
     const keep_visible = has_emails_ref.current;
+    const keep_settled_empty = !keep_visible && settled_empty_ref.current;
+    const failed = failed_page_ref.current;
+    const retry_page =
+      failed && failed.view === committed_view_ref.current ? failed.page : 0;
 
     last_fetch_ref.current = null;
     windowed_page_ref.current = false;
-    page_cache_ref.current.clear();
+    clear_page_cache();
     page_offset_ref.current.clear();
     request_cache.invalidate("GET:/mail/v1/messages");
     set_state((prev) => {
       if (keep_visible && prev.emails.length > 0)
+        return { ...prev, is_loading_more: false };
+      if (keep_settled_empty && is_settled_empty_list(prev))
         return { ...prev, is_loading_more: false };
 
       return {
@@ -890,9 +1099,9 @@ export function use_email_list(
         has_initial_load: false,
       };
     });
-    fetch_page_ref.current?.(0, page_size, {
+    fetch_page_ref.current?.(retry_page, page_size, {
       force: true,
-      silent: keep_visible,
+      silent: keep_visible || keep_settled_empty,
     });
   }, [page_size]);
 
@@ -965,6 +1174,47 @@ export function use_email_list(
     preferences.conversation_grouping,
   ]);
 
+  const prefetch_owner = is_authenticated && has_keys ? (user?.id ?? "") : "";
+  const prefetch_enabled =
+    prefetch_owner !== "" && !preferences.low_network_mode;
+
+  useEffect(() => {
+    if (!prefetch_enabled) {
+      set_view_prefetch_context(null);
+
+      return;
+    }
+
+    set_view_prefetch_context({
+      owner: prefetch_owner,
+      user_email: user?.email || "",
+      format_options,
+      conversation_grouping: preferences.conversation_grouping ?? true,
+      sort_order: preferences.inbox_sort_order ?? "newest_first",
+      page_size,
+    });
+  }, [
+    prefetch_enabled,
+    prefetch_owner,
+    user?.email,
+    format_options,
+    preferences.conversation_grouping,
+    preferences.inbox_sort_order,
+    page_size,
+  ]);
+
+  useEffect(() => () => set_view_prefetch_context(null), []);
+
+  const list_settled =
+    !is_mail_view ||
+    (state.has_initial_load && !state.is_loading && !state.has_load_error);
+
+  useEffect(() => {
+    if (!prefetch_enabled || !list_settled) return;
+
+    return prefetch_views_when_idle(PREFETCH_VIEWS, current_view);
+  }, [prefetch_enabled, list_settled, current_view, prefetch_owner]);
+
   useEffect(() => {
     if (auth_loading || !is_mail_view) return;
 
@@ -1012,7 +1262,7 @@ export function use_email_list(
           cached.conversation_grouping ===
           (preferences.conversation_grouping ?? true);
 
-        const restored = overlay_cached_state(cached.state);
+        const restored = overlay_cached_state(cached);
 
         state_view_ref.current = list_key;
         set_state(
@@ -1293,9 +1543,22 @@ export function use_email_list(
     });
   }, [has_keys, is_mail_view, page_size]);
 
+  useEffect(() => {
+    if (!is_mail_view) return;
+
+    return on_pending_decrypt_retry((ids) => {
+      const has_pending_row = loaded_emails_ref.current.some((email) =>
+        ids.has(email.id),
+      );
+
+      if (!has_pending_row) return;
+      fetch_page_ref.current?.(0, page_size, { force: true });
+    });
+  }, [is_mail_view, page_size]);
+
   const update_email = useCallback(
     (id: string, updates: Partial<InboxEmail>): void => {
-      page_cache_ref.current.clear();
+      clear_page_cache();
       set_state((prev) => ({
         ...prev,
         emails: prev.emails.map((e) =>
@@ -1307,7 +1570,8 @@ export function use_email_list(
   );
 
   const remove_email = useCallback((id: string): void => {
-    page_cache_ref.current.clear();
+    note_removed_ids([id]);
+    clear_page_cache();
     const removed_rows = loaded_emails_ref.current.filter((e) => e.id === id);
     const absorbed = Math.min(
       count_left_read_filter(removed_rows, read_filter_ref.current),
@@ -1329,7 +1593,8 @@ export function use_email_list(
   const remove_emails = useCallback((ids: string[]): void => {
     const id_set = new Set(ids);
 
-    page_cache_ref.current.clear();
+    note_removed_ids(ids);
+    clear_page_cache();
     const removed_rows = loaded_emails_ref.current.filter((e) =>
       id_set.has(e.id),
     );
@@ -1360,7 +1625,8 @@ export function use_email_list(
 
   const restore_emails = useCallback((entries: RestoredEmailEntry[]): void => {
     if (entries.length === 0) return;
-    page_cache_ref.current.clear();
+    forget_removed_ids(entries.map((entry) => entry.email.id));
+    clear_page_cache();
     set_state((prev) => {
       const emails = insert_emails_at(prev.emails, entries);
 

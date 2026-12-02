@@ -46,6 +46,7 @@ import {
   DEFAULT_PREFERENCES,
 } from "@/services/api/preferences";
 import { get_csrf_token_from_cookie } from "@/services/api/csrf";
+import { api_client } from "@/services/api/client";
 import { request_cache } from "@/services/api/request_cache";
 import { get_effective_base_url } from "@/services/routing/routing_provider";
 import { connection_store } from "@/services/routing/connection_store";
@@ -66,6 +67,7 @@ import {
   request_notification_permission,
 } from "@/services/notification_service";
 import { set_low_network_mode } from "@/services/low_network_state";
+import { set_sender_logos_enabled } from "@/services/sender_logos_state";
 import { set_iconic_sounds_enabled } from "@/services/iconic_sounds";
 import {
   set_reply_include_quoted,
@@ -91,9 +93,17 @@ import {
 } from "@/services/api/client/helpers";
 import { set_badge_count_enabled } from "@/native/badge_preference";
 import {
+  configure_learned_senders,
+  sanitize_learned_senders,
+} from "@/services/learned_category_senders";
+import {
   get_vault_from_memory,
   on_vault_cleared,
 } from "@/services/crypto/memory_key_store";
+import {
+  should_skip_interval_tick,
+  subscribe_page_resume,
+} from "@/lib/page_resume";
 
 export function use_preferences_provider() {
   const {
@@ -116,6 +126,7 @@ export function use_preferences_provider() {
     has_loaded_ref,
     fallback_base_ref,
     server_base_ref,
+    applied_blob_marker_ref,
     debounce_timer,
     saved_indicator_timer,
     save_retry_timer,
@@ -140,10 +151,15 @@ export function use_preferences_provider() {
 
       if (!v) return;
 
-      let response = await get_preferences(v);
+      let response = await get_preferences(
+        v,
+        false,
+        background ? applied_blob_marker_ref.current : null,
+      );
       let attempt = 0;
 
       if (background && !response.loaded_from_server) return;
+      if (response.unchanged) return;
 
       while (!response.loaded_from_server && attempt < 6) {
         attempt += 1;
@@ -227,15 +243,23 @@ export function use_preferences_provider() {
           pending_keys_ref.current,
         );
 
+        if (vault_ref.current?.identity_key === v.identity_key) {
+          applied_blob_marker_ref.current = response.blob_marker ?? null;
+        }
+
         cache_preferences_locally(applied);
 
-        if (!preferences_equal(applied, preferences_ref.current)) {
+        const changed = !preferences_equal(applied, preferences_ref.current);
+
+        if (changed) {
           preferences_ref.current = applied;
           set_preferences(applied);
         }
 
-        set_low_network_mode(applied.low_network_mode);
-        apply_visual_preferences(applied);
+        if (changed || !background) {
+          set_low_network_mode(applied.low_network_mode);
+          apply_visual_preferences(applied);
+        }
       } else {
         const cached = get_cached_preferences();
 
@@ -307,6 +331,7 @@ export function use_preferences_provider() {
     has_loaded_ref.current = false;
     fallback_base_ref.current = null;
     server_base_ref.current = null;
+    applied_blob_marker_ref.current = null;
     synced_muted_folders_ref.current = null;
 
     (async () => {
@@ -393,6 +418,7 @@ export function use_preferences_provider() {
             pending_keys_ref.current,
           );
 
+          applied_blob_marker_ref.current = response.blob_marker ?? null;
           cache_preferences_locally(applied);
           preferences_ref.current = applied;
           set_preferences(applied);
@@ -421,6 +447,18 @@ export function use_preferences_provider() {
           cache_sidebar_state(
             "sidebar_aliases_collapsed",
             applied.sidebar_aliases_collapsed,
+          );
+          cache_sidebar_state(
+            "sidebar_folders_show_all",
+            applied.sidebar_folders_show_all,
+          );
+          cache_sidebar_state(
+            "sidebar_labels_show_all",
+            applied.sidebar_labels_show_all,
+          );
+          cache_sidebar_state(
+            "sidebar_aliases_show_all",
+            applied.sidebar_aliases_show_all,
           );
           apply_visual_preferences(applied);
 
@@ -453,6 +491,31 @@ export function use_preferences_provider() {
     };
   }, [vault_identity, is_completing_registration]);
 
+  const learned_senders_key = JSON.stringify(
+    preferences.learned_category_senders ?? [],
+  );
+  const learning_enabled = preferences.learn_from_category_moves !== false;
+
+  useEffect(() => {
+    const list = has_loaded_from_server
+      ? sanitize_learned_senders(JSON.parse(learned_senders_key))
+      : [];
+
+    configure_learned_senders({
+      loaded: has_loaded_from_server,
+      enabled: learning_enabled,
+      list,
+      persist: has_loaded_from_server
+        ? (next) => update_preference("learned_category_senders", next)
+        : null,
+    });
+  }, [
+    learned_senders_key,
+    learning_enabled,
+    has_loaded_from_server,
+    update_preference,
+  ]);
+
   useEffect(() => {
     set_display_time_zone(preferences.time_zone);
   }, [preferences.time_zone]);
@@ -460,6 +523,10 @@ export function use_preferences_provider() {
   useEffect(() => {
     set_badge_count_enabled(preferences.badge_count !== false);
   }, [preferences.badge_count]);
+
+  useEffect(() => {
+    set_sender_logos_enabled(preferences.hide_sender_logos !== true);
+  }, [preferences.hide_sender_logos]);
 
   useEffect(() => {
     set_iconic_sounds_enabled(preferences.iconic_sounds_enabled === true);
@@ -607,6 +674,13 @@ export function use_preferences_provider() {
 
   useEffect(() => {
     document.documentElement.classList.toggle(
+      "hide-scrollbars",
+      preferences.hide_scrollbars === true,
+    );
+  }, [preferences.hide_scrollbars]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle(
       "dyslexia-font",
       preferences.dyslexia_font,
     );
@@ -747,6 +821,7 @@ export function use_preferences_provider() {
     };
 
     const poll_from_other_devices = () => {
+      if (should_skip_interval_tick()) return;
       if (
         sync_client.is_connected() &&
         Date.now() - last_refresh_ms < CROSS_DEVICE_REFRESH_LIVE_POLL_MS
@@ -762,17 +837,14 @@ export function use_preferences_provider() {
       CROSS_DEVICE_REFRESH_POLL_MS,
     );
 
-    window.addEventListener("focus", refresh_from_other_devices);
-    document.addEventListener("visibilitychange", refresh_from_other_devices);
+    const unsubscribe_resume = subscribe_page_resume(
+      refresh_from_other_devices,
+    );
 
     return () => {
       cancelled = true;
       window.clearInterval(poll_id);
-      window.removeEventListener("focus", refresh_from_other_devices);
-      document.removeEventListener(
-        "visibilitychange",
-        refresh_from_other_devices,
-      );
+      unsubscribe_resume();
     };
   }, [vault_identity, is_completing_registration, reload_preferences]);
 
@@ -780,6 +852,12 @@ export function use_preferences_provider() {
     const flush_via_beacon = () => {
       if (device_traces_erased()) return;
       if (!latest_prefs_ref.current || !beacon_payload_ref.current) return;
+
+      if (fallback_base_ref.current) {
+        beacon_payload_ref.current = null;
+
+        return;
+      }
 
       if (!has_loaded_ref.current) {
         beacon_payload_ref.current = null;
@@ -828,7 +906,9 @@ export function use_preferences_provider() {
       }
 
       const csrf = get_csrf_token_from_cookie();
+      const transport = api_client.session_transport();
       const headers: Record<string, string> = {
+        ...transport.headers,
         "Content-Type": "application/json",
         [VAULT_LEVEL_HEADER]: CLIENT_VAULT_LEVEL,
       };
@@ -841,7 +921,7 @@ export function use_preferences_provider() {
       fetch(url, {
         method: "PUT",
         headers,
-        credentials: "include",
+        credentials: transport.credentials,
         keepalive: true,
         body: JSON.stringify({
           encrypted_preferences: beacon_payload_ref.current.encrypted,

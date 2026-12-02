@@ -19,15 +19,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useRef, useEffect } from "react";
-import {
-  ExclamationTriangleIcon,
-  EyeIcon,
-  EyeSlashIcon,
-} from "@heroicons/react/24/outline";
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
 import { Button } from "@/components/ui/button";
 import { show_toast } from "@/components/toast/simple_toast";
+import { held_of } from "@/services/guard/held_outcome";
 import {
   Modal,
   ModalHeader,
@@ -133,6 +130,11 @@ export function TotpDisableModal({
         password_hash,
       });
 
+      if (held_of(response)) {
+        on_close();
+
+        return;
+      }
       if (response.error) {
         const kind = classify_totp_error(response);
 
@@ -175,10 +177,7 @@ export function TotpDisableModal({
       size="md"
     >
       <ModalHeader>
-        <div className="flex items-center gap-3">
-          <ExclamationTriangleIcon className="w-5 h-5 text-red-500 flex-shrink-0" />
-          <ModalTitle>{t("settings.disable_two_factor_auth")}</ModalTitle>
-        </div>
+        <ModalTitle>{t("settings.disable_two_factor_auth")}</ModalTitle>
         <ModalDescription>
           {t("settings.disable_2fa_description")}
         </ModalDescription>

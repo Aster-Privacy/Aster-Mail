@@ -29,7 +29,6 @@ import {
 } from "./crypto/envelope";
 import { zero_uint8_array } from "./crypto/secure_memory";
 import {
-  ENVELOPE_V2_NONCE,
   encrypt_envelope_v2,
   envelope_sha256_hex,
   envelope_v2_write_key,
@@ -37,16 +36,19 @@ import {
 } from "./crypto/envelope_v2";
 import { is_level2_admitted } from "./crypto/vault_level2";
 import { get_vault_from_memory } from "./crypto/memory_key_store";
+import { stored_envelope_write_binding } from "./crypto/stored_envelope_write";
 import {
   is_attachment_meta_v2_nonce,
   seal_attachment_meta_v2,
 } from "./crypto/attachment_meta_v2";
+import { reseal_imported_attachments } from "./imported_attachment_meta";
 
 export interface SentMailResealSummary {
   checked: number;
   rewritten: number;
   unreadable: number;
   failed: number;
+  locked_attachments: number;
 }
 
 export interface SentMailResealOptions {
@@ -78,10 +80,14 @@ async function rekey_to_envelope_v2(
 
   if (!SHA256_HEX_PATTERN.test(expected_envelope_sha256)) return false;
 
-  const { encrypted } = await encrypt_envelope_v2(decrypted, kek);
+  const { encrypted, nonce } = await encrypt_envelope_v2(
+    decrypted,
+    kek,
+    stored_envelope_write_binding(item_id),
+  );
   const response = await update_mail_item(item_id, {
     encrypted_envelope: encrypted,
-    envelope_nonce: ENVELOPE_V2_NONCE,
+    envelope_nonce: nonce,
     expected_envelope_sha256,
   });
 
@@ -314,6 +320,7 @@ export async function reencrypt_all_sent_mail(
     rewritten: 0,
     unreadable: 0,
     failed: 0,
+    locked_attachments: 0,
   };
 
   const item_types: ("sent" | "draft")[] = kek ? ["sent", "draft"] : ["sent"];
@@ -335,7 +342,10 @@ export async function reencrypt_all_sent_mail(
 
           if (outcome === "rewritten") summary.rewritten += 1;
           else if (outcome === "unreadable") summary.unreadable += 1;
-          else if (outcome === "failed") summary.failed += 1;
+          else if (outcome === "failed") {
+        summary.failed += 1;
+        summary.locked_attachments += 1;
+      }
 
           options.on_progress?.({ ...summary });
         }
@@ -345,6 +355,17 @@ export async function reencrypt_all_sent_mail(
         if (!cursor) break;
       }
     }
+
+    await reseal_imported_attachments(old_bytes, new_bytes, kek, (outcome) => {
+      if (outcome === "rewritten") summary.rewritten += 1;
+      else if (outcome === "unreadable") summary.locked_attachments += 1;
+      else if (outcome === "failed") {
+        summary.failed += 1;
+        summary.locked_attachments += 1;
+      }
+
+      options.on_progress?.({ ...summary });
+    });
   } finally {
     zero_uint8_array(old_bytes);
     zero_uint8_array(new_bytes);
@@ -359,4 +380,8 @@ export function announce_sent_mail_resealed(
 ): void {
   if (!summary || summary.rewritten <= 0) return;
   emit_refresh_requested();
+}
+
+export function locked_after_reseal(summary: SentMailResealSummary): number {
+  return summary.unreadable + summary.locked_attachments;
 }

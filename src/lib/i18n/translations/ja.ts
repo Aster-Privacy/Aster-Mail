@@ -20,6 +20,22 @@
 //
 export const ja = {
   common: {
+    safety_number_compare: "安全番号を比べる",
+    safety_number_section_title: "暗号化",
+    safety_number: "安全番号",
+    safety_number_not_verified: "未確認",
+    safety_number_verified: "確認済み",
+    safety_number_status_changed: "変更あり",
+    safety_number_changed: "安全番号が変更されました",
+    safety_number_description: "暗号化されたメールを {{name}} だけが読めることを確認するには、対面または通話で、{{name}} のデバイスに表示される数字とこの数字を比べてください。",
+    safety_number_changed_description: "{{name}} のアカウントキーが変更されました。メールは引き続き暗号化されています。{{name}} の鍵をほかの誰も持っていないことを確認するには、安全番号をもう一度比べてください。",
+    safety_number_unavailable: "現在、安全番号を表示できません。しばらくしてからもう一度お試しください。",
+    safety_number_copy: "番号をコピー",
+    safety_number_mark_verified: "確認済みにする",
+    safety_number_clear: "確認を解除",
+    safety_number_save_failed: "確認を保存できませんでした。もう一度お試しください。",
+    couldnt_load: "読み込めませんでした。",
+    try_again_action: "再試行",
     merge_primary_label: "メイン",
     merge_make_primary: "メインにする",
     merge_primary_description:
@@ -179,6 +195,16 @@ export const ja = {
     delete_folder_password_required:
       "アカウントのパスワードを入力してください。",
     delete_folder_totp_required: "2ファクタ認証コードを入力してください。",
+    mail_key_upgrade_title: "保存済みのメールを更新しています",
+    mail_key_upgrade_running:
+      "Aster Mail は保存済みのメッセージを現在の鍵で再暗号化しています。完了するまでこのウィンドウを開いたままにしてください。",
+    mail_key_upgrade_progress: "{count} 件のメッセージを確認しました",
+    mail_key_upgrade_failed:
+      "Aster Mail は保存済みのメッセージの更新を完了できませんでした。メールは変更されていません。接続を確認してから、もう一度お試しください。",
+    mail_key_upgrade_retry: "再試行",
+    mail_key_upgrade_done_title: "保存済みメールを更新しました",
+    mail_key_upgrade_skipped: "{count} 件のメッセージをまだ更新できていません。",
+    mail_key_upgrade_unreadable: "保存済みメールは最新です。Aster Mail はお使いの鍵で {count} 件の古いメッセージを開けなかったため、それらは元のままです。",
     delete_folder_verification_failed:
       "パスワードとコードを確認して、もう一度お試しください。",
     qr_code: "QRコード",
@@ -193,6 +219,7 @@ export const ja = {
     profile_picture_upload_hint: "JPEG、PNG、WebP、5 MBまで",
     profile_picture_gallery_failed:
       "ギャラリーを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    profile_picture_categories: "ギャラリーのカテゴリ",
     profile_picture_cat_all: "すべて",
     profile_picture_cat_space: "宇宙",
     profile_picture_cat_night_sky: "夜空",
@@ -239,7 +266,7 @@ export const ja = {
     unsupported_image_type:
       "このファイル形式には対応していません。画像を PNG、JPEG、WebP、または GIF として保存してから、もう一度お試しください。",
     csv_too_large:
-      "この CSV は 10,000 行を超えています。より小さなファイルに分割してそれぞれをインポートすることで、すべて取り込めます。",
+      "この CSV は 10,000 行を超えています。すべてインポートするには、より小さなファイルに分割してそれぞれをインポートしてください。",
     export: "エクスポート",
     import: "インポート",
     select_all: "すべて選択",
@@ -270,6 +297,7 @@ export const ja = {
     app_name_calendar: "カレンダー",
     app_current_tip: "{{app}}(現在)",
     app_description_mail: "エンドツーエンド暗号化メール",
+    app_you_are_here: "表示中",
     app_description_calendar: "エンドツーエンド暗号化カレンダー",
     aster_account: "マイ Aster アカウント",
     workspace_title: "{{name}}のワークスペース | Aster Mail",
@@ -289,7 +317,7 @@ export const ja = {
     reset_all_settings: "すべての設定をリセット",
     restore_defaults_description: "すべての設定をデフォルト値に戻します",
     reset_confirm_message:
-      "すべての設定をリセットしてもよろしいですか？すべての設定がデフォルト値に戻ります。",
+      "すべての設定をリセットしますか？すべての設定がデフォルト値に戻ります。",
     all_settings_reset: "すべての設定がデフォルトにリセットされました",
     delete_account: "アカウントを削除",
     erase_all_data: "すべてのコンテンツとデータを完全に消去します",
@@ -299,7 +327,7 @@ export const ja = {
       "この月数のあいだ使われなかった無料アカウントは完全に削除されます。警告は Aster の受信トレイと復旧用メールアドレスに送られます。",
     inactivity_window_info_title: "未使用ポリシーの仕組み",
     inactivity_window_info_description:
-      "If your account has no activity for the duration you set, it will be permanently deleted. Activity includes signing in from any client - web, desktop, mobile, or the bridge. You will receive warning emails after {{first}}, {{second}}, and {{final}} of inactivity.",
+      "設定した期間アカウントにアクティビティがない場合、アカウントはすべてのデータとともに完全に削除されます。アクティビティには、ウェブ、デスクトップ、モバイル、Bridge のいずれかのクライアントからのサインインが含まれます。非アクティブな状態が {{first}}、{{second}}、{{final}} 続いた時点で、Aster の受信箱と復旧用メールアドレスの両方に警告メールが送信されます。有料プランの加入者はこのポリシーの対象外です。",
     inactivity_window_step_up_description:
       "安全のため、未使用期間を変更するにはパスワードを確認してください。",
     inactivity_window_months: "{{n}} か月",
@@ -309,23 +337,24 @@ export const ja = {
       "アカウントの復旧に使用されるメールアドレスです",
     recovery_email_modal_description:
       "アクセスできなくなった場合にアカウントを復旧するために使用されます。",
+    recovery_email_readable_notice: "このアドレスに確認メッセージとパスワードのリセットメッセージを送信するため、Aster Mail はサーバー上にこのアドレスの読み取り可能なコピーを保持します。",
     enter_recovery_email: "復旧用メールアドレスを入力",
     enter_valid_email: "有効なメールアドレスを入力してください",
     failed_to_save:
-      "変更が保存されませんでした。接続を確認してからもう一度試すと、解決することが多いです。以前の状態はそのまま残っています。",
+      "変更が保存されませんでした。接続を確認して、もう一度お試しください。以前の状態はそのまま残っています。",
     verification_sent:
       "{{email}}に確認メールを送信しました。受信トレイを確認し、リンクをクリックして認証してください。",
     verification_email_sent: "確認メールを送信しました",
     failed_verification_email:
-      "現時点では認証メールを送れませんでした。しばらくしてからもう一度試すと、解決することが多いです。アカウントには変更ありません。",
+      "認証メールを送信できませんでした。しばらくしてからもう一度お試しください。アカウントに変更はありません。",
     profile_picture_updated: "プロフィール画像を更新しました",
     failed_save_profile_picture:
       "新しいプロフィール画像を保存できませんでした。もう一度お試しください。以前の画像が引き続き表示されます。",
     failed_upload_image: "もう一度お試しください。",
     valid_image_error:
-      "このファイルは対応している画像ではありません。JPEG、PNG、WebP が使えます。",
+      "このファイルは対応している画像ではありません。JPEG、PNG、WebP のいずれかのファイルを使用してください。",
     image_size_error:
-      "この画像は 5 MB の上限を超えています。より小さなもの、または圧縮した版でしたら添付できます。",
+      "この画像は 5 MB の上限を超えています。より小さい画像か、圧縮した画像を使用してください。",
     recovery_conflict:
       "このアドレスはすでに上限の20件のAsterアカウントで使われています。別のアドレスを使ってください。",
     copied_to_clipboard: "クリップボードにコピーしました",
@@ -354,6 +383,11 @@ export const ja = {
     notifications_muted: "通知はミュート中",
     remove_lock: "ロックを解除",
     lock: "ロック",
+    folder_password_settings: "パスワード設定",
+    lock_all_folders: "保護されたフォルダをすべてロック",
+    lock_all_folders_description: "現在ロック解除されている保護フォルダをすべてロックします",
+    folder_locked_notice: "フォルダをロックしました",
+    folders_locked_notice: "保護されたフォルダをロックしました",
     change_color: "色を変更",
     delete_folder: "フォルダを削除",
     edit_reschedule: "編集と再スケジュール",
@@ -364,7 +398,7 @@ export const ja = {
     lock_folder: "フォルダをロック",
     extra_protection_layer: "追加の保護レイヤー",
     lock_folder_description:
-      "データはすでに暗号化されています。このフォルダをロックすると暗号化レイヤーが追加され、内容にアクセスするには追加の認証が必要になります。",
+      "データはすでに暗号化されています。このフォルダをロックすると暗号化がもう一層追加され、開くには追加の認証が必要になります。",
     unlock_folder_description:
       "このフォルダのロックを解除し、追加の保護レイヤーを削除します。データは標準の暗号化のまま保持されます。",
     lock_extra_security:
@@ -402,25 +436,25 @@ export const ja = {
     change_folder_color: "フォルダの色を変更",
     select_a_color: "色を選択",
     delete_folder_warning:
-      "このフォルダは削除され、元に戻せません。中のメールはアカウントに残りますが、このフォルダには紐付かなくなります。",
+      "フォルダを削除します。この操作は元に戻せません。中のメールはアカウントに残りますが、このフォルダには分類されなくなります。",
     delete_folder_subfolders: " サブフォルダはトップレベルに移動されます。",
     delete_folder_confirm: "このフォルダを削除してもよろしいですか",
     collapse_all: "すべて折りたたむ",
     expand_all: "すべて展開",
     unsubscribed_successfully: "配信停止しました",
     unsubscribe_error_manual:
-      "自動での購読解除はできませんでした。リンクを開くと送信者のサイトに移動して、ご自身で購読解除できます。",
+      "自動で購読解除できませんでした。送信者のサイトで購読解除するには、「リンクを開く」を選択してください。",
     one_click_unsubscribe_available: "ワンクリック配信停止が利用可能",
     email_unsubscribe_available: "メールでの配信停止が利用可能",
     unsubscribe_link_available: "配信停止リンクが利用可能",
     folder_name_too_long:
-      "フォルダ名は {{max}} 文字までです。短い名前にすると保存できます。",
+      "フォルダ名は {{max}} 文字までです。短い名前を使用してください。",
     folder_already_exists:
-      "同じ名前のフォルダがすでにあります。別の名前にすると保存できます。",
+      "同じ名前のフォルダがすでにあります。別の名前を選択してください。",
     label_name_too_long:
-      "ラベル名は {{max}} 文字までです。短い名前にすると保存できます。",
+      "ラベル名は {{max}} 文字までです。短い名前を使用してください。",
     label_already_exists:
-      "同じ名前のラベルがすでにあります。別の名前にすると保存できます。",
+      "同じ名前のラベルがすでにあります。別の名前を選択してください。",
     saved_at_time: "{{ time }} に保存",
     saved_on_date: "{{ date }} に保存",
     now: "今",
@@ -433,7 +467,7 @@ export const ja = {
     delete_draft: "下書きを削除",
     remove_formatting: "書式を削除",
     remove_formatting_warning:
-      "プレーンテキストに切り替えると、この下書きの書式設定がすべて削除され、コンポーザーでは元に戻せません。他の下書きには影響ありません。",
+      "プレーンテキストに切り替えると、この下書きの書式がすべて削除され、元に戻せません。他の下書きには影響ありません。",
     seconds: "秒",
     password_protected: "パスワード保護",
     open_menu: "メニューを開く",
@@ -445,7 +479,7 @@ export const ja = {
     main_navigation: "メインナビゲーション",
     enable_shortcuts: "ショートカットを有効にする",
     shortcuts_disabled_message:
-      "キーボードショートカットは現在無効です。設定 > アクセシビリティでショートカットを有効にしてください。",
+      "キーボードショートカットはオフになっています。使用するには、設定 > アクセシビリティでオンにしてください。",
     navigation: "ナビゲーション",
     actions: "アクション",
     global: "グローバル",
@@ -472,6 +506,8 @@ export const ja = {
     birthday_year_optional: "年（任意）",
     notes: "メモ",
     hide_notes: "メモを非表示",
+    sender_note_load_failed: "メモを読み込めませんでした。",
+    sender_note_save_failed: "メモを保存できませんでした。",
     favorite: "お気に入り",
     favorited: "お気に入り済み",
     added_to_favorites: "お気に入りに追加しました",
@@ -639,7 +675,7 @@ export const ja = {
     country_placeholder: "日本",
     website_placeholder: "https://example.com",
     delete_contact_confirmation:
-      "{{name}}を削除してもよろしいですか？この操作は元に戻せません。",
+      "{{name}}を削除しますか？この操作は元に戻せません。",
     delete_contacts_confirmation:
       "{{count}}件の連絡先を削除してもよろしいですか？この操作は元に戻せません。",
     add_new_field_type: "新しいフィールドタイプを追加",
@@ -665,6 +701,9 @@ export const ja = {
       "このコンピュータでは Aster Mail が bubblewrap サンドボックスを起動できないため、Web コンテンツはサンドボックスなしで実行されています。再度有効にするには、bubblewrap パッケージをインストールし、非特権ユーザー名前空間を許可してから Aster Mail を再起動してください。",
     load_content: "読み込む",
     open_link: "リンクを開く",
+    zoom_in: "拡大",
+    zoom_out: "縮小",
+    zoom_to_fit: "ウインドウに合わせる",
     no_icon: "アイコンなし",
     icon_group_essentials: "基本",
     icon_group_mail: "メール",
@@ -770,7 +809,7 @@ export const ja = {
     no_commands_found: "コマンドが見つかりません",
     type_command_or_search: "コマンドまたは検索語を入力...",
     failed_to_load_emails:
-      "受信箱が読み込まれませんでした。引き下げての更新か、もう一度試すと、解決することが多いです。サーバー上のメールは安全です。",
+      "受信箱を読み込めませんでした。引き下げて更新するか、もう一度お試しください。サーバー上のメールは安全です。",
     no_emails_match_criteria: "条件に一致するメールがありません",
     failed_to_update_emails:
       "変更を保存できませんでした。もう一度お試しください。メール自体は変更されていません。",
@@ -780,10 +819,10 @@ export const ja = {
       "受信トレイへの移動を完了できませんでした。もう一度お試しください。メールはアーカイブに残っています。",
     keyboard_shortcut_label: "キーボードショートカット: {shortcut}",
     something_went_wrong_try_again:
-      "うまくいきませんでした。しばらくしてからもう一度試すと、解決することが多いです。",
+      "問題が発生しました。しばらくしてからもう一度お試しください。",
     something_went_wrong: "エラーが発生しました。",
     unexpected_error_refresh:
-      "問題が発生したため、ページを再読み込みして続行してください。",
+      "問題が発生しました。続行するにはページを再読み込みしてください。",
     unsupported_browser: "対応していないブラウザです。",
     unsupported_browser_detail: "別のブラウザをお試しください。",
     try_again: "もう一度試す",
@@ -791,10 +830,10 @@ export const ja = {
     error_details: "エラーの詳細",
     unable_to_display_email: "このメールは現在表示できません。",
     email_render_error:
-      "このデバイスでこのメールをレンダリングできませんでした。もう一度開くか、生のソースを表示すると、解決することが多いです。受信箱には影響ありません。",
+      "このデバイスでこのメールを表示できませんでした。もう一度開くか、生のソースを表示してください。受信箱には影響ありません。",
     unable_to_load_composer: "コンポーザーが読み込まれませんでした。",
     composer_load_error:
-      "コンポーザーが読み込まれませんでした。このウィンドウを閉じてもう一度開くと、解決することが多いです。下書きは保存されています。",
+      "コンポーザーを読み込めませんでした。このウィンドウを閉じて、もう一度開いてください。下書きは保存されています。",
     enter_field_value: "{{field}}を入力...",
     no_matching_labels: "一致するラベルがありません",
     and: "と",
@@ -836,7 +875,7 @@ export const ja = {
       "DNSの変更が反映されるまで最大48時間かかる場合があります",
     post: "投稿",
     link_copied: "リンクをクリップボードにコピーしました",
-    invite_sent: "招待を送信しました！",
+    invite_sent: "招待を送信しました",
     email_sent: "メールを送信しました。",
     undo_send_already_sent: "元に戻せませんでした。送信済みです。",
     undo_send_failed: "元に戻せませんでした。もう一度お試しください。",
@@ -924,7 +963,7 @@ export const ja = {
     failed_to_delete_contacts: "もう一度お試しください。",
     failed_to_update_favorites: "もう一度お試しください。",
     failed_to_read_file:
-      "このファイルは読み取れませんでした。別のファイルでしたら使えます。",
+      "このファイルを読み取れませんでした。別のファイルをお試しください。",
     import_failed:
       "インポートを完了できませんでした。もう一度お試しください。既存のデータは変更されていません。",
     scan_failed: "もう一度お試しください。",
@@ -938,13 +977,13 @@ export const ja = {
       "変更を保存できませんでした。もう一度お試しください。以前の値が残っています。",
     never_synced: "同期したことがありません",
     last_sync_successful: "前回の同期に成功しました",
-    last_sync_failed: "前回の同期は完了せず、自動的に再試行されます。",
+    last_sync_failed: "前回の同期が完了しませんでした。Aster が自動的に再試行します。",
     failed_to_forward:
       "転送を送信できませんでした。もう一度お試しください。下書きは保存されています。",
     failed_to_schedule:
       "予約を保存できませんでした。もう一度お試しください。下書きは安全です。",
     sync_failed:
-      "同期は完了せず、自動的に再試行されます。両側のメールは安全です。",
+      "同期が完了しませんでした。Aster が自動的に再試行します。両側のメールは安全です。",
     clearing: "クリア中...",
     clear: "クリア",
     clear_all: "すべてクリア",
@@ -957,7 +996,7 @@ export const ja = {
     added_label: "ラベル{{label}}を追加しました",
     spam_emails_permanently_deleted:
       "{{count}}件のスパムメールを完全に削除しました",
-    trash_emptied: "ゴミ箱を正常に空にしました",
+    trash_emptied: "ゴミ箱を空にしました",
     spam_empty_failed:
       "迷惑メールを空にできませんでした。少ししてからもう一度お試しください。削除されたものはありません。",
     conversations_marked_as_spam_bulk:
@@ -1049,11 +1088,11 @@ export const ja = {
     enter_contact_details: "連絡先の詳細を入力",
     select_valid_image: "JPEG、PNG、WebP、またはGIF画像を選択してください",
     image_too_large:
-      "この画像は 10 MB の上限を超えています。より小さなもの、または圧縮した版でしたら添付できます。",
+      "この画像は 10 MB の上限を超えています。より小さい画像か、圧縮した画像を使用してください。",
     failed_to_upload_photo: "もう一度お試しください。",
     contact_photo: "連絡先の写真",
     failed_to_delete_account:
-      "アカウントの削除に失敗しました。もう一度お試しください。",
+      "アカウントを削除できませんでした。もう一度お試しください。",
     no_emails_older_than_30_days: "30日以上前のメールはありません",
     no_newsletters_found: "アーカイブするニュースレターが見つかりません",
     newsletters_archived: "{{count}}件のニュースレターをアーカイブしました",
@@ -1071,7 +1110,7 @@ export const ja = {
     error_copied_to_clipboard: "エラーをクリップボードにコピーしました",
     failed_to_update_contact:
       "連絡先の変更を保存できませんでした。もう一度お試しください。以前のバージョンが残っています。",
-    failed_to_block_sender: "もう一度お試しください。",
+    failed_to_block_sender: "この送信者をブロックできませんでした。もう一度お試しください。",
     failed_to_rename_folder:
       "このフォルダーの名前を変更できませんでした。もう一度お試しください。フォルダーとメールは変更されていません。",
     failed_to_change_folder_color: "もう一度お試しください。",
@@ -1098,13 +1137,13 @@ export const ja = {
     failed_to_update_rule:
       "このルールを保存できませんでした。もう一度お試しください。以前のバージョンが引き続き有効です。",
     failed_to_send_verification:
-      "認証メールを送れませんでした。しばらくしてからもう一度試すと、解決することが多いです。",
+      "認証メールを送信できませんでした。しばらくしてからもう一度お試しください。",
     failed_to_load_email:
-      "このメールは読み込まれませんでした。更新すると解決することが多いです。サーバー上のメールは安全です。",
+      "このメールを読み込めませんでした。ページを更新してください。メールはサーバー上で安全に保管されています。",
     failed_to_decrypt_email:
-      "このデバイスでこのメールを開けませんでした。更新すると解決することが多く、繰り返し失敗する場合はサインアウトしてから再度サインインするのが回避策です。",
+      "このデバイスでこのメールを開けませんでした。ページを更新してください。それでも失敗する場合は、サインアウトしてから再度サインインしてください。",
     failed_to_disable_2fa:
-      "2 段階認証はオンのままです。もう一度お試しください。アカウントは引き続き保護されています。",
+      "2 段階認証をオフにできませんでした。もう一度お試しください。アカウントは引き続き保護されています。",
     removed_from_contacts: "連絡先から削除しました",
     added_to_contacts: "連絡先に追加しました",
     senders_emails_count: "{{senders}} ({{emails}})",
@@ -1120,13 +1159,13 @@ export const ja = {
     session_expired_login:
       "セッションが終了しました。続行するには、もう一度サインインしてください。データと下書きはサーバーに保存されています。",
     session_expired_refresh:
-      "セッションが終了しました。ページを更新するとサインインし直せます。データは安全です。",
+      "セッションが終了しました。再度サインインするには、ページを更新してください。データは安全です。",
     email_in_locked_folder:
-      "このメールは、ロック中のフォルダ内にあります。フォルダのロックを解除すると開けます。",
+      "このメールはロックしたフォルダ内にあります。開くには、フォルダのロックを解除してください。",
     no_vault_available:
-      "このデバイスに秘密鍵が読み込まれていません。再度サインインするとロックが解除されます。サーバー上の鍵には変更ありません。",
+      "このデバイスに秘密鍵が読み込まれていません。ロックを解除するには、再度サインインしてください。サーバー上の鍵には変更ありません。",
     offline_action_queued:
-      "現在オフラインです。接続が戻り次第、この操作はキューから実行されます。",
+      "オフラインです。この操作はキューに追加され、再接続すると完了します。",
     failed_to_update: "もう一度お試しください。",
     failed_to_fetch_tags: "もう一度お試しください。",
     failed_to_fetch_folders: "もう一度お試しください。",
@@ -1137,59 +1176,64 @@ export const ja = {
     folder_no_password_protection:
       "このフォルダには現在パスワードが設定されておらず、変更するものがありません。",
     password_already_set:
-      "このフォルダにはすでにパスワードが設定されています。更新するときはパスワード変更を使います。",
+      "このフォルダにはすでにパスワードが設定されています。更新するには、「パスワードを変更」を使用してください。",
     folder_must_be_unlocked:
-      "先にフォルダのロックを解除すると、この設定を変更できます。",
+      "この設定を変更するには、先にフォルダのロックを解除してください。",
     cannot_remove_vault_password:
       "Vault フォルダには常に専用のパスワードが必要で、この保護は解除できません。",
     failed_to_load_snoozed_emails:
       "スヌーズ中のメールを読み込めませんでした。もう一度お試しください。メールはサーバー上で安全に保管されています。",
-    unexpected_error: "もう一度お試しください。",
+    unexpected_error: "問題が発生しました。もう一度お試しください。",
     failed_to_load_drafts:
       "下書きを読み込めませんでした。もう一度お試しください。保存済みの下書きは安全です。",
     failed_to_load_scheduled_emails:
-      "予約済みのメールを読み込めませんでした。もう一度お試しください。予定どおりに送信されます。",
-    value_too_long: "この値は長さの上限を超えています。短くすると使えます。",
+      "予約済みのメールを読み込めませんでした。もう一度お試しください。送信予定は変わっていません。",
+    value_too_long: "この値は長さの上限を超えています。短い値を入力してください。",
     please_enter_valid_domain:
-      "有効なドメインではありません。example.com のような形式でしたら使えます。",
+      "有効なドメインではありません。example.com のような形式で入力してください。",
     please_enter_valid_email:
-      "有効なメールアドレスのようには見えません。name@example.com のような形式でしたら使えます。",
+      "有効なメールアドレスではありません。name@example.com のような形式で入力してください。",
     email_local_part_too_long:
-      "@ より前の部分が長すぎます。短くすると使えます。",
+      "@ より前の部分が長すぎます。短いアドレスを使用してください。",
     forwarding_rule_updated: "転送ルールを更新しました",
     forwarding_rule_created: "転送ルールを作成しました",
     email_sent_via_external: "外部アカウント経由でメールを送信しました。",
-    encryption_keys_rotated: "暗号化キーのローテーションに成功しました",
-    failed_to_retrieve_key: "サーバーから現在のキーの取得に失敗しました",
+    encryption_keys_rotated: "暗号化キーをローテーションしました",
+    failed_to_retrieve_key: "サーバーから現在のキーを取得できませんでした。もう一度お試しください。",
     sending: "送信中...",
     in_one_minute: "1分後",
     marketing: "マーケティング",
     operation: "運用",
     folder_label: "フォルダ",
     please_enter_valid_url:
-      "これは有効なウェブアドレスではありません。https://example.com のような完全なリンクでしたら使えます。",
+      "有効なウェブアドレスではありません。https://example.com のような完全なリンクを入力してください。",
     csv_file_empty:
-      "この CSV には行がありません。別のファイルでしたら使えます。",
+      "この CSV には行がありません。別のファイルをお試しください。",
     label_name_cannot_be_empty:
-      "保存する前に、このラベルに名前を付ける必要があります。",
+      "このラベルの名前を入力してください。",
     folder_name_cannot_be_empty:
-      "保存する前に、このフォルダに名前を付ける必要があります。",
-    please_enter_password: "続行するにはパスワードが必要です。",
+      "このフォルダの名前を入力してください。",
+    please_enter_password: "続行するにはパスワードを入力してください。",
     rotation_failed:
       "鍵の更新が完了しませんでした。パスワードを確認して、もう一度お試しください。以前の鍵は引き続き使え、データは安全です。",
     delete_account_error:
-      "現在アカウントを削除できません。しばらくしてからもう一度お試しください。問題が続く場合は、hello@astermail.org までご連絡ください。",
+      "アカウントを削除できませんでした。しばらくしてからもう一度お試しください。問題が続く場合は、hello@astermail.org までご連絡ください。",
     encryption_vault_not_available:
-      "このデバイスでは秘密鍵がロックされています。再度サインインするとロックが解除されます。サーバー上の鍵には変更ありません。",
+      "このデバイスでは秘密鍵がロックされています。ロックを解除するには、再度サインインしてください。サーバー上の鍵には変更ありません。",
     email_data_missing:
-      "このメールの内容を読み込めませんでした。受信箱から再度開き直すと戻ってきます。受信箱には変更ありません。",
+      "このメールの内容を読み込めませんでした。受信箱からもう一度開いてください。受信箱には変更ありません。",
+    message_temporarily_unavailable:
+      "このメッセージは一時的に利用できません。しばらくしてからもう一度お試しください。",
+    attachment_temporarily_unavailable:
+      "この添付ファイルは一時的に利用できません。しばらくしてからもう一度お試しください。",
+    unavailable_try_again: "もう一度試す",
     later: "後で",
     welcome_to_aster: "Aster Mailへようこそ",
     purchase_thank_you:
       "ご購入ありがとうございます。サブスクリプションが有効になりました。",
     view_billing_settings: "請求設定を表示",
     welcome_description:
-      "このツアーは約1分です。最初の日に役立つ4つのポイントを紹介します。",
+      "このツアーは約1分で、使い始めに役立つ4つの機能を紹介します。",
     organize_with_folders: "フォルダで整理する",
     organize_folders_description:
       "メールをフォルダにドラッグして整理できます。複数選択してまとめて移動することもできます。フォルダを追加するには、フォルダの横の + をクリックします。",
@@ -1204,13 +1248,13 @@ export const ja = {
     protected_in_transit: "転送中は保護されています",
     encryption_available: "暗号化が利用できます",
     encryption_available_desc:
-      "この受信者は使用可能な暗号鍵を公開しています。鍵アイコンをクリックすると、このメッセージをエンドツーエンドで暗号化します。",
+      "この受信者には、Aster が検証できない公開鍵サーバー上の鍵があります。このメッセージをエンドツーエンドで暗号化するには、鍵アイコンをクリックしてください。",
     click_to_encrypt: "クリックしてこのメッセージをエンドツーエンドで暗号化",
     click_to_disable_encryption:
       "暗号化済み - クリックするとこのメッセージでは無効になります",
     encryption_status_unknown: "暗号化の状態を確認できません",
     encryption_status_unknown_desc:
-      "この受信者の鍵を確認できませんでした。もう一度試すと、このメッセージをエンドツーエンドで暗号化できるかどうかがわかります。",
+      "この受信者の鍵を確認できませんでした。もう一度お試しいただくと、このメッセージをエンドツーエンドで暗号化できるかどうかを確認できます。",
     end_to_end_encrypted_label: "エンドツーエンド暗号化",
     encrypted_in_transit_stored: "転送中も保管中も暗号化されています。",
     only_you_and_sender: "あなたと送信者だけがこのメールを読めます。",
@@ -1225,13 +1269,15 @@ export const ja = {
     failed_to_send_external_email:
       "リンクした外部アカウントからこのメールを送信できませんでした。もう一度お試しください。下書きは保存されています。",
     external_account_token_missing:
-      "送信に使うには、連携している外部アカウントの再接続が必要です。設定の連携アカウントから行えます。",
+      "送信に使うには、連携している外部アカウントの再接続が必要です。再接続するには、設定 > 連携アカウントに移動してください。",
     failed_to_send_via_external:
-      "リンクした外部アカウントからの送信がうまくいきませんでした。もう一度お試しください。下書きは保存されています。",
+      "リンクした外部アカウントから送信できませんでした。もう一度お試しください。下書きは保存されています。",
     offline_change_failed: "オフライン中に行った変更を保存できませんでした。",
+    storage_key_update_pending:
+      "Aster Mail は保存済みデータを保護するキーの更新を完了できませんでした。変更は引き続き保存され、Aster Mail はバックグラウンドで再試行を続けます。",
     offline_send_failed: "オフライン中に作成したメールを送信できませんでした。",
     offline_email_queued:
-      "現在オフラインです。このメールは接続が戻り次第、送信されます。",
+      "オフラインです。このメールは再接続すると送信されます。",
     failed_to_queue_offline:
       "このメールを後で送信するためのキューに追加できませんでした。もう一度お試しください。下書きは保存されています。",
     password_needs_outside_recipients_only:
@@ -1239,19 +1285,19 @@ export const ja = {
     failed_to_schedule_email:
       "予約を保存できませんでした。もう一度お試しください。下書きは保存されています。",
     failed_to_restore_draft:
-      "この下書きを復元できませんでした。もう一度開くと、解決することが多いです。他の下書きには影響ありません。",
+      "この下書きを復元できませんでした。もう一度開いてお試しください。他の下書きには影響ありません。",
     failed_to_undo_spam:
-      "取り消すことができませんでした。手動で戻すのが回避策です。",
+      "取り消せませんでした。手動で元に戻してください。",
     conversation_moved_to_trash_toast: "会話をゴミ箱に移動しました",
     failed_to_undo_trash:
-      "取り消すことができませんでした。手動で戻すのが回避策です。",
+      "取り消せませんでした。手動で元に戻してください。",
     message_archived: "メッセージをアーカイブしました",
     message_moved_to_trash: "メッセージをゴミ箱に移動しました",
     message_marked_as_spam: "メッセージをスパムとしてマークしました",
     undo_failed: "もう一度お試しください。",
     expired: "期限切れ",
     expires_in: "有効期限：",
-    report_phishing: "スパムを報告",
+    report_phishing: "フィッシングを報告",
     suspicious: "不審",
     dangerous: "危険",
     click_to_edit: "クリックして編集",
@@ -1263,6 +1309,24 @@ export const ja = {
     font_size_label: "フォントサイズ",
     font_family_label: "フォント",
     font_family_default: "既定のフォント",
+    font_family_monospace: "等幅",
+    table_insert: "表を挿入",
+    table_options: "表のオプション",
+    table_rows: "行",
+    table_columns: "列",
+    table_show_borders: "罫線を表示",
+    table_insert_row_above: "上に行を挿入",
+    table_insert_row_below: "下に行を挿入",
+    table_insert_column_before: "前に列を挿入",
+    table_insert_column_after: "後に列を挿入",
+    table_delete_row: "行を削除",
+    table_delete_column: "列を削除",
+    table_delete: "表を削除",
+    table_add_row: "行を追加",
+    table_remove_row: "行を減らす",
+    table_add_column: "列を追加",
+    table_remove_column: "列を減らす",
+    table_insert_confirm: "挿入",
     enter_url_display_text: "URLと任意の表示テキストを入力",
     emoji: "絵文字",
     recipients: "宛先",
@@ -1291,7 +1355,7 @@ export const ja = {
     read: "既読",
     or_conjunction: "または",
     press_label: "押す",
-    anywhere_to_open_shortcuts: "任意の場所でこのモーダルを開きます",
+    anywhere_to_open_shortcuts: "任意の場所でこのウィンドウを開きます",
     showing_shortcuts_for: "ショートカットの表示対象",
     emoji_smileys: "スマイリー",
     emoji_gestures: "ジェスチャー",
@@ -1328,6 +1392,32 @@ export const ja = {
     search_labels: "ラベルを検索",
     enter_label_name: "ラベル名を入力",
     leaving_aster_mail: "Aster Mailを離れます",
+    link_dialog_title: "このリンクを開きますか？",
+    unsubscribe_dialog_title: "配信停止ページを開きますか？",
+    unsubscribe_dialog_body:
+      "このページは送信者が運営しています。開くと、あなたのアドレスが有効であることが送信者に伝わります。配信停止の前に確認を求められる場合があります。",
+    unsubscribe_dialog_open: "ページを開く",
+    link_dialog_body: "このリンクは Aster Mail の外部にある Web ページを開きます。",
+    link_dialog_lockdown_title: "ロックダウンモードではリンクは開きません",
+    link_dialog_lockdown_body:
+      "ロックダウンモードでは、サイトに IP アドレスが知られないようにリンクを開きません。代わりにアドレスをコピーできます。",
+    link_dialog_mail_title: "メールアプリを開きますか？",
+    link_dialog_mail_body: "このリンクは、デバイスのメールアプリでこのアドレス宛ての新規メッセージを作成します。",
+    link_dialog_blocked_title: "このリンクは開けません",
+    link_dialog_blocked_body:
+      "この種類のリンクはコードを実行したり行き先を隠したりできるため、Aster Mail では開きません。",
+    link_dialog_show_full: "完全なアドレスを表示",
+    link_dialog_copy: "リンクをコピー",
+    link_dialog_warnings_label: "開く前に確認してください",
+    link_dialog_warning_http:
+      "この Web ページは安全な接続を使用していないため、同じネットワーク上の他の人が送信内容を見たり変更したりできます。",
+    link_dialog_warning_lookalike:
+      "このアドレスは {{host}} と表示されることもあります。異なる文字体系の文字が混在しているため、別の Web サイトのように見える場合があります。",
+    link_dialog_warning_mismatch:
+      "リンクのテキストには {{shown}} と表示されていますが、実際には {{site}} が開きます。",
+    link_dialog_warning_ip:
+      "このリンクは Web サイト名ではなく数字のアドレスを使用しているため、ページの運営者がわかりにくくなっています。",
+    link_dialog_full_address: "完全なアドレス",
     unlock_aster_mail: "Aster Mailのロックを解除",
     aster_mail_locked: "Aster Mailはロックされています",
     merge_contacts: "連絡先を結合",
@@ -1401,7 +1491,7 @@ export const ja = {
     tracking_pixels_count: "{{count}}個のトラッキングピクセル",
     me: "自分",
     notification_banner_message:
-      "デスクトップ通知を有効にして新着メールの情報を受け取りましょう",
+      "新着メールの通知を受け取るには、デスクトップ通知をオンにしてください",
     notification_banner_allow: "許可する",
     subscriptions: "購読管理",
     unsubscribed_count: "購読解除済み（{{count}}）",
@@ -1411,18 +1501,21 @@ export const ja = {
     learn_more: "詳しく見る",
     buy_more_storage: "ストレージを追加購入",
     save_failed:
-      "変更が保存されませんでした。接続を確認してからもう一度試すと、解決することが多いです。以前の状態はそのまま残っています。",
+      "変更が保存されませんでした。接続を確認して、もう一度お試しください。以前の状態はそのまま残っています。",
     block: "ブロック",
     state_province: "都道府県",
     files_end_to_end_encrypted:
       "これらのファイルはエンドツーエンドで暗号化されています。",
     files_protected_in_transit:
       "これらのファイルは転送中に保護・暗号化されていました。",
+    files_outside_encrypted_label: "暗号化されたメッセージ外",
+    files_outside_encrypted:
+      "これらのファイルは暗号化されたメッセージに含まれていません。送信者を信頼できる場合にのみ開いてください。",
     duplicate_send_blocked:
       "このメッセージは送信されたばかりです。もう一度送信する前に、送信済みフォルダを確認してください。",
-    empty_body_error: "送信する前に、件名か本文のテキストが必要です。",
+    empty_body_error: "送信する前に、件名か本文を入力してください。",
     subject_too_long:
-      "件名が 998 文字の上限を超えています。短くすると送信できます。",
+      "件名が 998 文字の上限を超えています。短い件名にしてください。",
     notification_banner_no_thanks: "いいえ、結構です",
     locked_data_banner_message:
       "以前の暗号化データの一部がロックされています。",
@@ -1488,7 +1581,7 @@ export const ja = {
     blind_carbon_copy: "BCC",
     terms_of_service: "利用規約",
     privacy_policy: "プライバシーポリシー",
-    invite_encrypted_email: "友達を暗号化メールに招待しましょう",
+    invite_encrypted_email: "友達を招待して暗号化メールを試してもらいましょう",
     password_set: "パスワードが設定されました",
     sending_as: "送信元",
     auto_expire_after: "自動有効期限",
@@ -1558,7 +1651,7 @@ export const ja = {
       "アカウントを作成すると、次に同意したものとみなされます:",
     and_word: "と",
     external_link_warning:
-      "Aster の外部サイトに移動しようとしています。リンク先を信頼している場合は、このまま開いて問題ありません。",
+      "Aster から外部サイトに移動しようとしています。リンク先を信頼できる場合にのみ、このリンクを開いてください。",
     dont_show_warning_again: "この警告を今後表示しない",
     unknown_label: "不明",
     n_hours: "{{ count }} 時間",
@@ -1566,8 +1659,8 @@ export const ja = {
     vault_locked: "ボルトがロックされています",
     unlock_vault_to_view:
       "連絡先を表示するにはボルトのロックを解除してください",
-    delete_contact_confirm: "この連絡先を完全に削除します。元に戻せません。",
-    delete_contacts_confirm: "この連絡先を完全に削除します。元に戻せません。",
+    delete_contact_confirm: "この連絡先を完全に削除しますか？この操作は元に戻せません。",
+    delete_contacts_confirm: "この連絡先を完全に削除しますか？この操作は元に戻せません。",
     this_contact: "この連絡先",
     all_done: "すべて完了",
     continue_label: "続行",
@@ -1575,14 +1668,14 @@ export const ja = {
     copy_invite_link: "招待リンクをコピー",
     share_on_social: "ソーシャルで共有",
     check_out_aster_mail:
-      "Aster Mail をぜひお試しください。メールをもっと快適に管理できます！",
+      "Aster Mail をぜひお試しください。メールをもっと快適に管理できます。",
     n_lines: "{{ count }} 行",
     hide_details: "詳細を非表示",
     show_details: "詳細を表示",
     not_phishing: "フィッシングではない",
     auth_fail_banner_title: "送信者を確認できませんでした。",
     auth_fail_banner_body:
-      "このメールが表示されているアドレスから本当に届いたものか確認できず、偽装されている可能性があります。リンクや添付ファイルを開く前に、別の手段で送信者を確認するのが安全です。アカウントには影響ありません。",
+      "Aster はこのメールが表示されているアドレスから届いたものか確認できず、偽装されている可能性があります。リンクや添付ファイルを開く前に、別の手段で送信者を確認してください。アカウントには影響ありません。",
     shipment_update: "配送状況の更新",
     track_package: "荷物を追跡",
     tracking_number: "追跡番号",
@@ -1627,7 +1720,7 @@ export const ja = {
     suspended_limited_access:
       "このアカウントが停止されている間は、異議申し立て、データのダウンロード、サインアウトのみ行えます。",
     settings_disabled_suspended:
-      "アカウントが停止されている間、設定は無効になっています。異議申し立てや詳細については hello@astermail.org がお力になれます。",
+      "アカウントが停止されている間、設定は無効になっています。異議申し立てや詳細については、hello@astermail.org までご連絡ください。",
     new_email_body: "新しいメールが届いています",
     new_emails_body_one: "{{count}}件の新しいメールがあります",
     new_emails_body: "{{count}}件の新しいメールがあります",
@@ -1639,6 +1732,9 @@ export const ja = {
     sender_group_custom_domains: "カスタムドメイン",
     sender_group_external: "外部アカウント",
     sender_group_ghost: "ゴースト",
+    sender_search_or_type: "検索するか、新しいアドレスを入力",
+    sender_group_new_address: "新しいアドレス",
+    sender_invalid_typed_address: "{{domain}} の有効なアドレスを入力してください",
     sender_type_alias: "エイリアス",
     sender_type_domain: "ドメイン",
     sender_type_external: "外部",
@@ -1651,7 +1747,7 @@ export const ja = {
     export_filtered_count: "絞り込みをエクスポート ({{ count }})",
     no_contacts_yet: "連絡先はまだありません",
     add_contacts_quick_email_hint:
-      "よくメールする相手をすぐに送信できるように連絡先を追加しましょう",
+      "よくやり取りする相手にメールを送れるよう、連絡先を追加しましょう",
     no_contacts_match: '"{{ query }}" に一致する連絡先はありません',
     contact_count_one: "{{ count }} 件の連絡先",
     contact_count_other: "{{count}} 件の連絡先",
@@ -1693,7 +1789,7 @@ export const ja = {
     select_an_icon: "アイコンを選択",
     delete_label: "ラベルを削除",
     label_permanently_deleted_warning:
-      "このラベルは、付けられているすべてのメールから削除され、元に戻せません。メール自体はアカウントに残ります。",
+      "このラベルが付いているすべてのメールからラベルを削除します。この操作は元に戻せません。メール自体はアカウントに残ります。",
     confirm_delete_label: "このラベルを削除してもよろしいですか",
     add_another_email_count: "別のメールを追加 ({{current}}/{{max}})",
     n_messages_count: "{{count}} 件のメッセージ",
@@ -1701,7 +1797,7 @@ export const ja = {
     decrypt_session_expired_message:
       "このデバイスでこのメッセージを開けませんでした。多くの場合、セッションが終了したことが原因です。サーバー上のメッセージと鍵には変更ありません。",
     decrypt_try_sign_out:
-      "サインアウトしてから再度サインインすると、鍵が再読み込みされます。それでも開けない場合は、hello@astermail.org がお力になれます。",
+      "鍵を再読み込みするには、サインアウトしてから再度サインインしてください。それでも開けない場合は、hello@astermail.org までご連絡ください。",
     allow_sender: "許可リストに追加",
     remove_from_allowlist_action: "許可リストから削除",
     failed_to_allow_sender:
@@ -1721,10 +1817,36 @@ export const ja = {
       "セキュリティのため、続行するにはパスワードを確認してください。",
     step_up_error:
       "パスワードまたは確認コードが正しくありません。もう一度お試しください。",
+    step_up_key_needs_browser:
+      "デスクトップアプリではセキュリティキーやパスキーを使用できません。この変更を行うには、ブラウザで Aster を開いてください。",
     step_up_security_key_hint:
       "パスワードを入力すると、セキュリティキーによる確認を求められます。",
+    security_key_add_step_up_hint:
+      "パスワードを入力したら、すでにアカウントに登録されているセキュリティキーで確認します。新しいキーは次の手順で追加します。",
+    security_key_add_ready:
+      "追加するセキュリティキーを接続してから、「続行」を選択します。",
+    security_key_confirmation_expired:
+      "確認の有効期限が切れました。続けるには、もう一度パスワードを確認してください。",
+    security_key_error_canceled:
+      "セキュリティキーのリクエストがキャンセルされました。準備ができたら、もう一度お試しください。",
+    security_key_error_timed_out:
+      "セキュリティキーのリクエストがタイムアウトしました。もう一度試し、ブラウザに求められたらキーにタッチしてください。",
+    security_key_error_already_registered:
+      "このセキュリティキーはすでにアカウントに登録されています。別のキーを使用してください。",
+    security_key_error_not_supported:
+      "このブラウザまたはこのページではセキュリティキーを使用できません。別のブラウザをお試しください。",
+    security_key_error_needs_pin:
+      "このセキュリティキーではリクエストを完了できません。キーにPINが設定されていない場合は、PINを設定してからもう一度お試しください。",
+    security_key_error_not_recognized:
+      "アカウントに登録済みのセキュリティキーを確認できませんでした。新しいキーではなく、すでに追加したキーを接続して、もう一度お試しください。",
+    security_key_error_failed:
+      "セキュリティキーで問題が発生しました。もう一度お試しください。",
     recovery_email_removed: "復旧用メールアドレスを削除しました",
     recovery_email_hidden: "このアカウントに保存済み",
+    recovery_email_delivery_description: "このアドレスでパスワードのリセットやアカウントに関するメッセージを受け取るには、Aster Mail がサーバー上に読み取り可能なコピーを保持する必要があります。",
+    recovery_email_delivery_allow: "復元用メールを許可",
+    recovery_email_delivery_allowed: "このアドレスの復元用メールはオンです。",
+    recovery_email_delivery_failed: "復元用メールをオンにできませんでした。もう一度お試しください。",
     failed_save_profile_color: "もう一度お試しください。",
     alias_avatar_updated: "エイリアスのアバターを更新しました",
     alias_avatar_removed: "エイリアスのアバターを削除しました",
@@ -1732,7 +1854,7 @@ export const ja = {
     alias_display_name_updated: "表示名を更新しました",
     failed_update_alias_display_name: "もう一度お試しください。",
     display_name_too_long:
-      "この表示名は長さの上限を超えています。短くすると使えます。",
+      "この表示名は長さの上限を超えています。短い名前を使用してください。",
     add_display_name_placeholder: "表示名を追加",
     edit_display_name: "表示名を編集",
     alias_note_updated: "メモを更新しました",
@@ -1750,17 +1872,17 @@ export const ja = {
     remove_alias_website: "ウェブサイトを削除",
     failed_update_alias_note: "もう一度お試しください。",
     alias_note_too_long:
-      "このメモは長さの上限を超えています。短くすると使えます。",
+      "このメモは長さの上限を超えています。短いメモにしてください。",
     add_alias_note_placeholder: "メモを追加",
     edit_alias_note: "メモを編集",
-    change_alias_avatar: "アバターを変更",
-    remove_alias_avatar: "アバターを削除",
+    change_alias_avatar: "プロフィール写真を変更",
+    remove_alias_avatar: "プロフィール写真を削除",
     alias_avatars_locked:
-      "カスタムアバターは有料プランの機能です。アップグレードすると利用できます。",
+      "カスタムアバターは有料プランで利用できます。有効にするにはアップグレードしてください。",
     image_load_failed:
-      "この画像は読み込まれませんでした。更新すると解決することが多いです。",
+      "この画像を読み込めませんでした。ページを更新してください。",
     image_processing_failed:
-      "この画像を準備できませんでした。別のファイルでしたら使えます。",
+      "この画像を準備できませんでした。別のファイルをお試しください。",
     change_icon: "アイコンを変更",
     scanning_mailbox: "メールボックスをスキャン中...",
     marking_as_read_count: "{{completed}}/{{total}}件を既読にしています...",
@@ -1769,12 +1891,12 @@ export const ja = {
     account_suspended: "アカウントが停止されています。",
     action_undone: "操作を取り消しました",
     adding_file_would_exceed_limit:
-      '"{{name}}" を追加すると添付ファイルが {{size}} の上限を超えます。別のファイルを削除するか、別のメールで送信してください。',
+      "\"{{name}}\" を追加すると添付ファイルが {{size}} の上限を超えます。先にファイルを削除するか、別のメールで送信してください。",
     advanced_toolbar: "詳細",
     all_short: "すべて",
     and_n_more: "他{{count}}件...",
     auth_fail_tooltip_dkim:
-      "送信者の署名が見つからないか一致しません。配送中にメッセージが改ざんされていないか確認できません。",
+      "送信者の署名が見つからないか一致しないため、Aster は配送中にメッセージが改ざんされていないか確認できません。",
     auth_fail_tooltip_dmarc:
       "このドメイン自身のポリシーにより、このようなメッセージは拒否するよう指示されています。",
     auth_fail_tooltip_intro:
@@ -1806,17 +1928,17 @@ export const ja = {
     failed_to_change_folder_password:
       "フォルダーのパスワードを変更できませんでした。もう一度お試しください。以前のパスワードが引き続き使えます。",
     failed_to_read_named_file:
-      '"{{name}}" を読み取れませんでした。別のファイルでしたら使えます。',
+      "\"{{name}}\" を読み取れませんでした。別のファイルをお試しください。",
     failed_to_remove_folder_password:
-      "フォルダーのパスワードを削除できませんでした。もう一度お試しください。フォルダーは以前どおりロックされています。",
+      "フォルダーのパスワードを削除できませんでした。もう一度お試しください。フォルダーはロックされたままです。",
     failed_to_set_folder_password:
       "フォルダーのパスワードを保存できませんでした。もう一度お試しください。フォルダーの内容は変更されていません。",
     file_already_attached:
-      '"{{name}}" はすでにこのメールに添付されています。再度添付する必要はありません。',
+      "\"{{name}}\" はすでにこのメールに添付されています。",
     metadata_not_removed:
       "{{names}} から隠しメタデータを削除できませんでした。ファイルはそのまま添付されました。",
     file_exceeds_max_size:
-      '"{{name}}" は {{size}} の上限を超えています。より小さいバージョン、または共有リンクでしたら送れます。',
+      "\"{{name}}\" は 1 ファイルあたりの上限 {{size}} を超えています。より小さいファイルを使用するか、代わりにリンクを共有してください。",
     file_exceeds_max_size_upgradable:
       '"{{name}}" は現在のプランの上限 {{size}} を超えています。プランをアップグレードすると {{max_size}} まで送れます。',
     folder_fallback: "フォルダ",
@@ -1859,9 +1981,9 @@ export const ja = {
     recovery_codes_low_reminder_body:
       "各コードは一度だけ使えます。残りは {{count}} 個です。ロックアウトされないよう新しいコードを取得してください。",
     recovery_codes_low_reminder_action: "新しいコードを取得",
-    recovery_codes_refresh_title: "リカバリーコードを交換してください",
+    recovery_codes_refresh_title: "新しいリカバリーコードを取得してください",
     recovery_codes_refresh_body:
-      "保存済みのリカバリーコードは、以前の短い形式です。新しいコードを取得して保存してください。取得すると、古いコードは使えなくなります。",
+      "現在のリカバリーコードは古くなっています。新しいコードを取得して、安全な場所に保存してください。新しいコードを取得すると、古いコードは使えなくなります。",
     recovery_phrase_migrate_title: "リカバリーコードに切り替え",
     recovery_phrase_migrate_body:
       "リカバリーフレーズは廃止されます。今のうちにリカバリーコードを取得して、アカウントを復旧できるようにしてください。",
@@ -1892,7 +2014,7 @@ export const ja = {
     pending_deletion_keep: "アカウントを保持する",
     pending_deletion_title: "アカウントの削除が予定されています",
     permission_denied:
-      "その操作にはアクセス権がありません。心当たりがない場合は管理者にご相談ください。",
+      "その操作を行う権限がありません。心当たりがない場合は管理者にお問い合わせください。",
     pin_preferred_sender: "優先送信者としてピン留め",
     print_bcc: "Bcc：",
     print_cc: "Cc：",
@@ -1920,7 +2042,7 @@ export const ja = {
     recovery_text_mark_used: "使用済みにする：",
     recovery_text_no_share: "他人に共有しないでください",
     recovery_text_store_secure: "このファイルを安全な場所に保管してください",
-    recovery_text_title: "ASTERMAIL リカバリーコード",
+    recovery_text_title: "ASTER MAIL リカバリーコード",
     recovery_text_unrecoverable:
       "これらのコードがないと、パスワードを忘れた場合にアカウントに戻ることができません。",
     recovery_text_your_codes: "リカバリーコード：",
@@ -1928,7 +2050,7 @@ export const ja = {
     save_recovery_codes_title: "Aster Mail リカバリーコード",
     scheduled_category: "予約済み",
     search_failed_try_again:
-      "検索が完了しませんでした。しばらくしてからもう一度試すと、解決することが多いです。",
+      "検索が完了しませんでした。しばらくしてからもう一度お試しください。",
     search_load_failed_try_again:
       "検索用にメールを読み込めませんでした。もう一度お試しください。メールは安全です。",
     select_label: "選択",
@@ -1939,14 +2061,14 @@ export const ja = {
     select_unstarred: "スターなし",
     sender_invalid: "送信者の署名が一致しませんでした",
     sender_invalid_desc:
-      "このメッセージは署名されていますが、送信者が公開している署名と一致しません。改ざんされたか別の人が送った可能性があります。重要な内容に対応する前に、別の手段で確認するのが安全です。",
+      "このメッセージは署名されていますが、その署名は送信者が公開している ID と一致しません。改ざんされたか、別の人が送信した可能性があります。重要な内容に対応する前に、別の手段で確認してください。",
     sender_invalid_short: "署名が一致しません",
     sender_no_keys: "この送信者の本人確認ができませんでした",
     sender_no_keys_desc:
-      "この送信者の本人確認情報を取得できなかったため、メッセージが本当にその人から来たものか確認できません。機密性の高い内容は慎重に扱うのが安全です。",
+      "この送信者の本人確認情報を取得できなかったため、Aster はメッセージがその人から届いたものか確認できません。機密性の高い内容には注意してください。",
     sender_unsigned: "送信者はこのメールに署名していません",
     sender_unsigned_desc:
-      "このメッセージは署名されていないため、この送信者から本当に届いたものか確認できません。機密性の高い内容は慎重に扱うのが安全です。",
+      "このメッセージは署名されていないため、Aster はこの送信者から届いたものか確認できません。機密性の高い内容には注意してください。",
     sender_verified: "送信者を確認しました",
     sender_verified_desc:
       "このメッセージの署名が送信者の公開鍵と一致しています。",
@@ -1960,14 +2082,14 @@ export const ja = {
     time_seconds_short: "秒",
     to_recipient: "宛先",
     trash_empty_failed:
-      "ゴミ箱を空にできませんでした。しばらくしてからもう一度試すと、解決することが多いです。何も削除されていません。",
+      "ゴミ箱を空にできませんでした。しばらくしてからもう一度お試しください。何も削除されていません。",
     uncategorized: "未分類",
     unknown_error:
-      "想定どおりに動作しませんでした。もう一度お試しください。原因を特定できませんでした。",
+      "問題が発生しました。もう一度お試しください。",
     unknown_merchant: "不明な販売者",
     unsaved_changes_title: "変更を破棄しますか？",
     unsaved_changes_body:
-      "入力した内容は保存されていません。ここでフォームを閉じると削除されます。",
+      "入力した内容は保存されていません。ここでフォームを閉じると、内容は失われます。",
     unknown_sender: "不明",
     unlock_with_biometry: "{{name}}でロック解除",
     unpin_preferred_sender: "優先送信者のピン留めを解除",
@@ -2096,16 +2218,16 @@ export const ja = {
     contact_count: "{{count}} 件の連絡先",
     tray_show: "Aster Mail を表示",
     tray_quit: "終了",
-    tray_troubleshooting: "ウインドウが白いままのとき",
-    tray_compat_on: "互換モードで再起動",
-    tray_compat_off: "ハードウェアアクセラレーションで再起動",
-    tray_display_reset: "表示キャッシュをリセットして再起動",
+    tray_troubleshooting: "表示の問題 (ウインドウが白または黒のとき)",
+    tray_compat_on: "互換モードを使って再起動 (設定は保持されます)",
+    tray_compat_off: "ハードウェアアクセラレーションを使って再起動 (既定)",
+    tray_display_reset: "表示キャッシュを消去して再起動",
     push_new_message: "新着メッセージがあります",
     new_reaction_body: "新しいリアクションがあります",
     too_many_recipients_in_field:
-      "宛先、Cc、Bcc の各欄に入るのは最大 {{max}} 件です。一部を 2 通目に移すと、このメールを送信できます。",
+      "宛先、Cc、Bcc の各欄には最大 {{max}} 件のアドレスを入力できます。このメールを送信するには、一部のアドレスを 2 通目のメールに移してください。",
     too_many_recipients_in_message:
-      "1 通のメールが届くのは、宛先、Cc、Bcc を合わせて最大 {{max}} 件です。宛先を分けて複数のメールにすると送信できます。",
+      "1 通のメールには、宛先、Cc、Bcc を合わせて最大 {{max}} 件のアドレスを入力できます。宛先を分けて複数のメールにしてください。",
     credit_balance_changed:
       "お支払い画面を開いている間にクレジット残高が変わりました。お支払いを閉じてやり直すと、現在の残高を適用できます。",
     add_birthdays: "誕生日を追加",
@@ -2115,7 +2237,7 @@ export const ja = {
     checking_for_keys: "鍵を確認しています",
     compose_to_selection: "選択した連絡先に作成",
     contact_encryption_info:
-      "連絡先が公開鍵を公開すると、Aster はその相手へのメールを自動的に暗号化します。",
+      "連絡先が検証済みの公開鍵を公開している場合、Aster はその連絡先へのメールを自動で暗号化します。",
     contacts_merged: "連絡先を統合しました",
     delete_group_confirmation:
       "「{{name}}」を削除すると、グループだけが削除されます。連絡先はアドレス帳に残ります。",
@@ -2162,16 +2284,17 @@ export const ja = {
     zip_archive: "ZIP アーカイブ",
   },
   settings: {
+    referral_load_failed: "招待の詳細を読み込めませんでした。",
     sandbox_off_by_setting_notice:
       "環境変数によって無効にされているため、このウインドウはサンドボックスなしで動作しています。",
     sandbox_off_notice:
       "このウインドウはサンドボックスなしで動作しています。サンドボックスを有効にするには、bubblewrap をインストールしてから Aster Mail を再起動してください。",
     bill_thanks_title: "Aster をご支援いただきありがとうございます",
     bill_thanks_body:
-      "あなたのご支援は私たちにとってかけがえのないものです。小さなチームが毎日、心を込めて Aster を作り続けられるのはそのおかげです。",
+      "皆さまのご支援により、小さなチームが Aster を作り続けることができます。",
     bill_thanks_free_title: "Aster をご利用いただきありがとうございます",
     bill_thanks_free_body:
-      "小さなチームが Aster を丁寧に作っています。メールを託してくださる一人ひとりが私たちの支えです。ストレージ、エイリアス、カスタムドメインがもっと必要になったら、いつでもアップグレードできます。",
+      "小さなチームが Aster を丁寧に作っています。ストレージ、エイリアス、カスタムドメインがもっと必要になったら、いつでもアップグレードできます。",
     bill_attachments: "添付ファイル",
     bill_dedicated_support: "専任サポート",
     bill_early_access: "新機能への早期アクセス",
@@ -2256,7 +2379,7 @@ export const ja = {
       "{{count}} 件のメッセージを復号できなかったため、このアーカイブには含まれていません。",
     external_account_count_one: "{{count}} 件の外部アカウント",
     fam_consent_body_one:
-      "この変更はすべての家族メンバーのデータに影響します。{{count}} 人のメンバーに同意リクエストが送信されます。全員が同意すると変更が適用されます。",
+      "この変更はすべての家族メンバーのデータに影響します。Aster が {{count}} 人のメンバーに同意リクエストを送信します。全員が同意した後に変更が適用されます。",
     fam_org_2fa_banner_one:
       "{{count}} 人のメンバーが二要素認証を有効にしていません",
     fam_org_activity_events_one: "{{count}} 件のイベント",
@@ -2288,6 +2411,10 @@ export const ja = {
     purge_confirm_message_one:
       "{{email}} からインポートした {{count}} 件のメールを完全に削除します。この操作は取り消せません。",
     remove_account_tooltip: "アカウントを削除",
+    show_reply_buttons: "返信ボタンを表示",
+    show_reply_buttons_description: "各メッセージの下に「返信」と「転送」ボタンを表示します。メッセージメニューやキーボードショートカットからも返信できます。",
+    show_inbox_footer: "メール一覧のフッターを表示",
+    show_inbox_footer_description: "メール一覧の下にストレージ使用量、法的リンク、最近のデバイスのアクティビティを表示します。",
     show_side_panel: "サイドパネルを表示",
     sign_out_everywhere_success_one:
       "他の {{count}} 件のセッションからサインアウトしました",
@@ -2312,13 +2439,16 @@ export const ja = {
     sender_pictures: "送信者の画像",
     sender_pictures_description:
       "受信トレイの各メッセージの横に送信者の写真またはイニシャルを表示します。",
+    sender_logos: "企業のロゴ",
+    sender_logos_description:
+      "メールを送ってくる企業のロゴを表示します。Aster Mail は送信者のドメインを使い、自社サーバー経由で各ロゴを取得します。",
     fam_welcome_step1_title: "ファミリープランへようこそ",
     fam_welcome_step1_desc:
-      "家族一人ひとりが、あなたのものとは完全に分離された、プライベートで暗号化された受信トレイを持てます。",
+      "家族一人ひとりが、あなたのものとは別の、プライベートで暗号化された受信トレイを持てます。",
     fam_welcome_step1_point1:
       "各メンバーが自分専用の @astermail.org アドレスを取得",
     fam_welcome_step1_point2:
-      "完全なプライバシー - メンバー同士のメールは見えません",
+      "メンバー同士のメールは見えません",
     fam_welcome_step1_point3: "Aster アカウント間の耐量子暗号化",
     fam_welcome_step2_title: "1つのストレージプールを自由に管理",
     fam_welcome_step2_desc:
@@ -2328,7 +2458,7 @@ export const ja = {
     fam_welcome_step2_point3: "メンバーに見えるのは自分の使用量だけ",
     fam_welcome_step3_title: "家族全員のセキュリティ",
     fam_welcome_step3_desc:
-      "全メンバーに適用されるポリシーを設定 - 2FAの強制、セッション制限、アクセス管理。",
+      "全メンバーに適用されるポリシーを設定できます。2FA の強制、セッションの制限、アクセスの管理が可能です。",
     fam_welcome_step3_point1: "全メンバーに2要素認証を必須化",
     fam_welcome_step3_point2:
       "セッションタイムアウトとデバイス数の上限を一括設定",
@@ -2372,6 +2502,8 @@ export const ja = {
       "閉じる前に新しいコードを保存してください。表示されるのは一度だけです。",
     recovery_codes_saved_checkbox:
       "リカバリーコードを安全な場所に保存しました。",
+    recovery_codes_backup_ahead:
+      "このデバイスにはサーバーより新しいリカバリーバックアップがあるため、リカバリーコードを保存できませんでした。サポートにお問い合わせください。",
     recovery_codes_save_failed:
       "リカバリーコードをサーバーに保存できませんでした。もう一度お試しください。",
     recovery_codes_required_save_desc:
@@ -2429,6 +2561,17 @@ export const ja = {
     smtp_token_copy_all: "すべてコピー",
     smtp_token_last_used: "最終使用",
     smtp_token_never_used: "なし",
+    smtp_token_details_title: "設定の詳細",
+    smtp_token_details_description: "この設定を使って、メールクライアントやアプリを接続します。",
+    smtp_token_password_hidden: "非表示",
+    smtp_token_password_hidden_note:
+      "パスワードはトークンの生成時に一度だけ表示され、再表示はできません。パスワードが手元にない場合は、このトークンを取り消して新しいトークンを生成してください。",
+    smtp_token_rename_title: "トークンの名前を変更",
+    smtp_token_rename_description: "名前を変更しても、パスワードやアプリ側の設定は変わりません。",
+    smtp_token_renamed_toast: "トークンの名前を変更しました",
+    smtp_token_rename_failed: "トークンの名前を変更できませんでした。もう一度お試しください。",
+    smtp_token_rename_unavailable: "名前の変更はまだ利用できません。しばらくしてからもう一度お試しください。",
+    smtp_token_rename_invalid: "64文字以内の名前を入力してください。",
     smtp_token_revoke_title: "トークンを取り消しますか？",
     smtp_token_revoke_message:
       "これにより {{ name }} が完全に取り消されます。このトークンを使用しているアプリは、以後メールを送信できなくなります。",
@@ -2579,6 +2722,13 @@ export const ja = {
       "カテゴリをオンにすると、その通知をミュートします。ミュートしたカテゴリもメールを受信し、受信トレイに表示されます。",
     muted_categories_empty:
       "ミュートするカテゴリを選ぶには、受信トレイのカテゴリをオンにします。",
+    learn_from_moves: "移動から学習",
+    learn_from_moves_description: "メールをカテゴリに移動したときに、その送信者からの今後のメールも同じカテゴリに振り分けるかどうかを選べます。選択内容は暗号化されたままで、Aster と共有されることはありません。",
+    forget_learned_senders: "学習した送信者を消去（{{count}}）",
+    forget_learned_senders_one: "学習した送信者を消去（{{count}}）",
+    forget_learned_senders_title: "学習した送信者を消去しますか？",
+    forget_learned_senders_description: "これらの送信者からのメールは再び自動で振り分けられます。自分で移動したメールはそのままです。",
+    forget_learned_senders_confirm: "消去",
     custom_categories_title: "カスタムカテゴリ",
     custom_categories_tutorial:
       "自分だけのカテゴリを作りましょう。送信者のドメインや件名のキーワードでメールを振り分けます。",
@@ -2598,9 +2748,8 @@ export const ja = {
     category_collapse: "折りたたむ",
     delete_category_title: "カテゴリを削除しますか?",
     delete_category_description:
-      "「{{name}}」を削除してもよろしいですか?この操作は元に戻せません。",
-    custom_categories_locked:
-      "カスタムカテゴリは現在のプランでは利用できません。",
+      "「{{name}}」を完全に削除します。この操作は元に戻せません。",
+    custom_categories_locked: "作成したカテゴリにメールを振り分けます。",
     custom_categories_limit_reached:
       "プランのカスタムカテゴリの上限に達しました。アップグレードするとさらに追加できます。",
     edit_custom_category: "カテゴリを編集",
@@ -2685,7 +2834,7 @@ export const ja = {
     family_join_body:
       "プライベートで暗号化されたメールのファミリープランに招待されました。",
     family_join_create_account: "アカウントを作成して参加",
-    family_join_login: "ログインして参加",
+    family_join_login: "サインインして参加",
     family_join_invalid: "この招待リンクは期限切れか、無効になっています。",
     invite_title_named: "{{ name }} さんが Aster Mail に招待しました",
     invite_title_generic: "Aster Mail に招待されました",
@@ -2718,7 +2867,7 @@ export const ja = {
       "このファミリーでは二要素認証が必要です。参加後に2FAを有効にする必要があります。",
     family_join_accept: "承認して参加",
     family_join_joining: "参加しています...",
-    family_join_success_title: "参加完了！",
+    family_join_success_title: "ファミリープランへようこそ",
     family_join_success_body:
       "ストレージ {{ size }} のファミリープランに参加しました。",
     family_join_redirecting: "受信トレイにリダイレクトしています...",
@@ -2774,15 +2923,15 @@ export const ja = {
     family_groups_deleted: "グループを削除しました",
     family_groups_member_added: "メンバーを追加しました",
     family_groups_member_removed: "メンバーを削除しました",
-    family_groups_load_failed: "グループの読み込みに失敗しました",
-    family_groups_create_failed: "グループの作成に失敗しました",
-    family_groups_delete_failed: "グループの削除に失敗しました",
+    family_groups_load_failed: "グループを読み込めませんでした。もう一度お試しください。",
+    family_groups_create_failed: "グループを作成できませんでした。もう一度お試しください。",
+    family_groups_delete_failed: "グループを削除できませんでした。もう一度お試しください。",
     family_activity_events: "{{count}} 件のイベント",
     family_activity_events_plural: "{{count}}件のイベント",
     family_activity_all_events: "すべてのイベント",
     family_activity_empty: "アクティビティはまだありません。",
     family_activity_load_more: "さらに読み込む",
-    family_activity_load_failed: "アクティビティの読み込みに失敗しました",
+    family_activity_load_failed: "アクティビティを読み込めませんでした。もう一度お試しください。",
     family_filters_subtitle:
       "フィルターはすべてのファミリーメンバーの受信トレイに適用されます。",
     family_filters_new: "新しいフィルター",
@@ -2801,16 +2950,16 @@ export const ja = {
     family_filters_empty: "組織フィルターはまだありません。",
     family_filters_created: "フィルターを作成しました",
     family_filters_deleted: "フィルターを削除しました",
-    family_filters_load_failed: "フィルターの読み込みに失敗しました",
-    family_filters_create_failed: "フィルターの作成に失敗しました",
+    family_filters_load_failed: "フィルターを読み込めませんでした。もう一度お試しください。",
+    family_filters_create_failed: "フィルターを作成できませんでした。もう一度お試しください。",
     family_domains_subtitle:
       "カスタムドメインを共有すると、ファミリーメンバーがそのドメインでエイリアスを作成できます。",
     family_domains_empty:
       "カスタムドメインが見つかりません。メンバーは「エイリアスとドメイン」設定でドメインを追加できます。",
     family_domains_share: "共有",
     family_domains_shared: "ドメインを共有しました",
-    family_domains_share_failed: "ドメインの共有に失敗しました",
-    family_domains_load_failed: "ドメインの読み込みに失敗しました",
+    family_domains_share_failed: "ドメインを共有できませんでした。もう一度お試しください。",
+    family_domains_load_failed: "ドメインを読み込めませんでした。もう一度お試しください。",
     family_domains_select_member: "メンバーを選択...",
     family_security_require_2fa: "2FAを必須にする",
     family_security_require_2fa_hint:
@@ -2831,8 +2980,8 @@ export const ja = {
       "操作のない状態がN時間続いたメンバーをサインアウトします。",
     family_security_save: "セキュリティポリシーを保存",
     family_security_saved: "セキュリティポリシーを保存しました",
-    family_security_save_failed: "セキュリティポリシーの保存に失敗しました",
-    family_security_load_failed: "セキュリティ設定の読み込みに失敗しました",
+    family_security_save_failed: "セキュリティポリシーを保存できませんでした。もう一度お試しください。",
+    family_security_load_failed: "セキュリティ設定を読み込めませんでした。もう一度お試しください。",
     family_security_compliance: "メンバーのコンプライアンス",
     family_security_warning_2fa:
       "{{count}} 人のメンバーが二要素認証を有効にしていません",
@@ -2853,8 +3002,8 @@ export const ja = {
       "これらのポリシーをこのファミリー内のすべてのアカウントに適用します",
     family_retention_save: "保存ポリシーを保存",
     family_retention_saved: "保存ポリシーを保存しました",
-    family_retention_save_failed: "保存ポリシーの保存に失敗しました",
-    family_retention_load_failed: "保存期間設定の読み込みに失敗しました",
+    family_retention_save_failed: "保存ポリシーを保存できませんでした。もう一度お試しください。",
+    family_retention_load_failed: "保存期間設定を読み込めませんでした。もう一度お試しください。",
     family_per_member: "メンバーごと",
     family_seat_upgrade_msg:
       "{{count}}席すべてを使用しています。最大6人まで利用できるファミリープランにアップグレードしてください。",
@@ -2890,7 +3039,7 @@ export const ja = {
     alias_availability_on_save: "利用可能かどうかは保存時に確認されます。",
     alias_decrypt_failed_title: "このエイリアスを復号できませんでした",
     alias_decrypt_failed_hint:
-      "このデバイスでは詳細を利用できません。再度サインインするか、キーを復元すると通常は解決します。",
+      "このデバイスでは詳細を利用できません。解決するには、再度サインインするか、キーを復元してください。",
     alias_orphaned_title: "このエイリアスは引き続きメールを受信します",
     alias_orphaned_hint:
       "ラベルは以前のパスワードで暗号化されているため、この端末では読み取れません。アドレスを覚えていれば、ラベルを復元できます。このアドレス宛てのメールは引き続き届き、届いたメッセージのヘッダーで完全なアドレスを確認できます。",
@@ -2901,11 +3050,11 @@ export const ja = {
     alias_restore_confirm: "復元",
     alias_restore_mismatch:
       "このアドレスはエイリアスと一致しません。届いたメッセージのヘッダーを確認してください。",
-    alias_restore_failed: "もう一度お試しください。",
+    alias_restore_failed: "エイリアスを復元できませんでした。もう一度お試しください。",
     recently_deleted_load_failed:
       "最近削除したエイリアスを読み込めませんでした。もう一度お試しください。",
     ghost_aliases_info:
-      "ゴーストエイリアスは一時的で、自動的に期限切れになります。1回限りの登録や、恒久的なアドレスを使いたくない場面でご利用ください。クリーンアップは不要で、自然に消えます。",
+      "ゴーストエイリアスは一時的なもので、自動的に期限切れになるため、整理する必要はありません。1回限りの登録や、恒久的なアドレスを使いたくない場面でご利用ください。",
     recently_deleted_aliases_title: "最近削除した項目",
     recently_deleted_aliases_description:
       "削除したエイリアスを復元します。削除したエイリアスは一定期間保持されます。",
@@ -2913,7 +3062,7 @@ export const ja = {
     alias_deleted_at: "削除日 {{ date }}",
     restore_alias_action: "復元",
     alias_restored: "エイリアスを復元しました",
-    failed_restore_alias: "もう一度お試しください。",
+    failed_restore_alias: "このエイリアスを復元できませんでした。もう一度お試しください。",
     recently_deleted_empty_trash: "ゴミ箱を空にする",
     delete_alias_permanently_action: "完全に削除",
     purge_alias_confirm_title: "エイリアスを完全に削除しますか？",
@@ -2921,7 +3070,7 @@ export const ja = {
       "{{ address }} を完全に削除しますか？この操作は取り消せません。アドレスはあなたのアカウントに予約されたままになるため、他の誰も取得することはできません。",
     alias_purged: "エイリアスを完全に削除しました",
     failed_purge_alias:
-      "このエイリアスは削除されませんでした。もう一度お試しください。",
+      "このエイリアスを削除できませんでした。もう一度お試しください。",
     empty_trash_confirm_title: "最近削除した項目を空にしますか？",
     empty_trash_confirm_message:
       "最近削除した項目にある {{ count }} 件のエイリアスをすべて完全に削除しますか？この操作は取り消せません。アドレスはあなたのアカウントに予約されたままになるため、他の誰も取得することはできません。",
@@ -2932,7 +3081,7 @@ export const ja = {
     recently_deleted_directories_description:
       "削除したディレクトリを復元できます。削除されたディレクトリは復元されるまで新しいメールを受信しません。",
     directory_restored: "ディレクトリを復元しました",
-    failed_restore_directory: "もう一度お試しください。",
+    failed_restore_directory: "このディレクトリを復元できませんでした。もう一度お試しください。",
     purge_directory_confirm_title: "ディレクトリを完全に削除しますか？",
     purge_directory_confirm_message:
       "{{ key }}@{{ domain }} を完全に削除しますか？この操作は取り消せません。ディレクトリはアカウントに予約されたままになるため、他の人が取得することはできません。",
@@ -2980,14 +3129,14 @@ export const ja = {
     alias_field_websites_label: "ウェブサイト",
     alias_sender_pinning_title: "送信者の固定",
     alias_sender_pinning_info:
-      "このエイリアスにメールを送れる相手を指定します。オフの場合は誰でも送信できます。最初の送信者に固定すると、最初にメールを送ってきた相手だけに限定され、1回限りの登録に便利です。許可リストでは、追加した相手だけが到達できます。",
+      "このエイリアスにメールを送れる相手を選択します。「オフ」では誰でも送信できます。「最初の送信者に固定」では、このエイリアスに最初にメールを送った相手からのメールのみを受け取るため、1回限りの登録に適しています。「許可リスト」では、追加した相手からのメールのみを受け取ります。",
     alias_sender_pinning_description:
       "このエイリアスに到達できる送信者を管理します。",
     alias_sender_pin_mode_off: "オフ",
     alias_sender_pin_mode_off_hint: "誰からのメールも受け取ります。",
     alias_sender_pin_mode_lock_first: "最初の送信者に固定",
     alias_sender_pin_mode_lock_first_hint:
-      "このエイリアスに最初にメールを送った送信者のみ、以降受け取ります。",
+      "このエイリアスに最初の送信者がメールを送った後は、その送信者からのメールのみを受け取ります。",
     alias_sender_pin_mode_allowlist: "許可リスト",
     alias_sender_pin_mode_allowlist_hint:
       "以下に追加した送信者のみ受け取ります。",
@@ -3031,7 +3180,7 @@ export const ja = {
       "エイリアスを読み込めませんでした。もう一度お試しください。",
     alias_rules_title: "ルール",
     alias_rules_info:
-      "メールが受信トレイに届く前に自動的に処理します。送信者からのメールをブロックしたり、ゴミ箱に移動したり、ラベルを付けたりできます。すべて送信者や件名に基づいて行われます。",
+      "ルールは、メールが受信トレイに届く前に処理します。送信者や件名に基づいて、メッセージをブロックしたり、ゴミ箱に移動したり、ラベルを付けたりできます。",
     alias_rules_description:
       "条件に一致する受信メールに対してアクションを実行します。",
     alias_rules_empty: "ルールはまだありません。",
@@ -3068,7 +3217,7 @@ export const ja = {
     alias_rule_needs_action: "アクションを少なくとも1つ選択してください。",
     alias_contacts_title: "リバース連絡先",
     alias_contacts_info:
-      "このエイリアスから相手にメールを送りたい場合は、ここに追加してください。相手にはあなたのエイリアスが送信者として表示され、実際のアドレスは非公開のまま保たれます。他に影響を与えずに個別の連絡先をブロックできます。",
+      "このエイリアスから相手にメールを送るには、ここに追加してください。相手にはあなたのエイリアスが送信者として表示されるため、実際のアドレスは非公開のまま保たれます。他の連絡先に影響を与えずに、個別の連絡先をブロックできます。",
     alias_contacts_description:
       "連絡先ごとのリバースエイリアスの背後にいる送信者を追跡し、個別にブロックできます。",
     alias_contacts_empty: "連絡先はまだありません。",
@@ -3084,38 +3233,36 @@ export const ja = {
     alias_contact_blocked: "ブロック済み",
     alias_delivery_log_title: "ブロックしたメールのログ",
     alias_delivery_log_info:
-      "受信トレイに届く前にブロックされたメールです。ログは30日間保持されます。",
+      "受信トレイに届く前にブロックされたメールです。記録は30日間保持されます。",
     alias_delivery_log_empty: "過去30日間にブロックされたメールはありません。",
     alias_delivery_log_reason_sender_pin: "送信者フィルターによりブロック",
     alias_delivery_log_reason_alias_rule: "ルールにより破棄",
     alias_delivery_log_reason_alias_disabled: "エイリアスが無効でした",
     alias_delivery_log_reason_unknown: "ブロック済み",
+    alias_delivery_log_from: "{{sender}} から",
     alias_delivery_title: "配信",
     alias_delivery_folder: "配送先",
     alias_delivery_folder_desc:
       "このエイリアス宛てのメールは、選んだフォルダーに届きます。既定は受信トレイです。",
     alias_delivery_folder_info:
-      "ルールなしで選んだフォルダーに直接届きます。一致するルールがある場合はルールが優先されます。",
-    alias_delivery_folder_error: "もう一度お試しください。",
+      "このエイリアス宛のメールは、ルールなしで選択したフォルダーに届きます。メッセージに一致するメールルールがある場合は、ルールのフォルダーが優先されます。",
+    alias_delivery_folder_error: "この設定を保存できませんでした。もう一度お試しください。",
     alias_delivery_folder_missing: "削除されたフォルダー",
     alias_delivery_label: "ラベル",
     alias_delivery_label_desc:
       "このエイリアス宛のすべてのメールにラベルを付けます。",
     alias_delivery_label_info:
-      "このエイリアス宛のメールにはルールなしで自動的にラベルが付きます。ラベルは配信先フォルダーとは別に適用されます。",
+      "このエイリアス宛のメールには、ルールなしで自動的にラベルが付きます。ラベルはメッセージの配信先に関係なく適用されます。",
     alias_delivery_label_none: "ラベルなし",
     alias_delivery_label_missing: "削除されたラベル",
-    alias_apply_existing: "既存のメールに適用",
+    alias_apply_existing: "既存のメールに実行",
     alias_apply_existing_desc:
       "このエイリアスがすでに受信したメールを、選択したフォルダとラベルに整理します。",
-    alias_apply_existing_info:
-      "上で選択した配信先フォルダとラベルを、アカウント内にあるメールに適用します。処理はバックグラウンドで実行され、メールルールは再実行されません。",
-    alias_apply_existing_action: "今すぐ適用",
     alias_apply_existing_cancel: "停止",
     alias_apply_existing_started:
       "配信設定を既存のメールに適用しています。処理はバックグラウンドで実行されます。",
-    alias_apply_existing_failed: "この設定の適用を開始できませんでした。",
-    alias_apply_existing_cancel_failed: "この処理を停止できませんでした。",
+    alias_apply_existing_failed: "この設定の適用を開始できませんでした。もう一度お試しください。",
+    alias_apply_existing_cancel_failed: "この処理を停止できませんでした。もう一度お試しください。",
     alias_apply_existing_queued: "待機中...",
     alias_apply_existing_progress:
       "適用中: {{scanned}} 件をスキャン、{{applied}} 件を更新",
@@ -3125,10 +3272,16 @@ export const ja = {
       "完了: {{scanned}} 件をスキャン、{{applied}} 件を更新",
     alias_apply_existing_canceled: "停止しました: {{applied}} 件を更新",
     alias_apply_existing_error:
-      "既存のメールへの適用に失敗しました。もう一度お試しください。",
+      "既存のメールにこの設定を適用できませんでした。もう一度お試しください。",
     alias_apply_existing_unavailable:
       "アカウント内にあるメールは迷惑メールに移動できません。",
-    alias_delivery_label_error: "もう一度お試しください。",
+    alias_apply_existing_confirm_folder_label:
+      "このエイリアスがすでに受信したメールは {{folder}} に移動し、ラベル「{{label}}」が付きます。ゴミ箱と迷惑メールにあるメールはそのままです。",
+    alias_apply_existing_confirm_folder:
+      "このエイリアスがすでに受信したメールは {{folder}} に移動します。ゴミ箱と迷惑メールにあるメールはそのままです。",
+    alias_apply_existing_confirm_label:
+      "このエイリアスがすでに受信したメールにラベル「{{label}}」が付きます。ゴミ箱と迷惑メールにあるメールはそのままです。",
+    alias_delivery_label_error: "この設定を保存できませんでした。もう一度お試しください。",
     alias_delivery_rule_note:
       "ルール「{{ rule }}」は、このエイリアスのメールをすでに {{ target }} に移動しています。",
     alias_delivery_rule_conflict:
@@ -3146,7 +3299,7 @@ export const ja = {
     alias_relay_mode_relay_hint:
       "あなたが管理する外部アドレスにメールを転送します。",
     alias_relay_not_private_warning:
-      "外部アドレスへのリレーはE2Eではプライベートではありません。転送先のプロバイダーは転送されたメールを読むことができます。",
+      "外部アドレスへのリレーは、エンドツーエンドでプライベートではありません。転送先のプロバイダーは転送されたメールを読むことができます。",
     alias_relay_destinations_title: "転送先",
     alias_relay_destination_empty: "転送先はまだありません。",
     alias_relay_destination_unknown: "転送先",
@@ -3163,7 +3316,7 @@ export const ja = {
     alias_relay_mode_updated: "配信モードを更新しました",
     alias_directories_title: "ディレクトリ",
     alias_directories_info:
-      "キーワードを選ぶと、anything.キーワード@astermail.org 宛のメールがその場で新しいエイリアスを自動作成します。アプリは不要です。毎回新しいアドレスを考えずにサービスへ登録するのに最適です。",
+      "キーワードを選ぶと、anything.キーワード@astermail.org 宛のメールで、アプリを開かなくても新しいエイリアスが自動的に作成されます。毎回新しいアドレスを考えずにサービスへ登録できます。",
     alias_directories_description:
       "anything.<key>@astermail.org 宛のメールが自動的にエイリアスを作成します。",
     alias_directories_empty: "ディレクトリはまだありません。",
@@ -3189,8 +3342,7 @@ export const ja = {
       "anything.{{ key }}@{{ domain }} 宛に送信すると新しいエイリアスが作成されます。",
     alias_directory_color: "色",
     alias_directory_updated: "ディレクトリを更新しました",
-    alias_feature_locked_directories:
-      "エイリアスディレクトリを使用するにはプランをアップグレードしてください。",
+    alias_feature_locked_directories: "ディレクトリ内のアドレスは、最初にメールを受信した時点でエイリアスになります。",
     alias_feature_locked_rules:
       "エイリアスルールを使用するにはプランをアップグレードしてください。",
     alias_feature_locked_relay:
@@ -3222,6 +3374,16 @@ export const ja = {
     alias_tab_domains: "ドメイン",
     alias_tab_directories: "ディレクトリ",
     alias_tab_ghost: "ゴーストエイリアス",
+    alias_tab_sending: "送信",
+    sending_blocks_title: "送信",
+    sending_blocks_description: "メールを送信できるアドレスを選択します。アドレスの送信をオフにしても、メールは引き続き受信できます。",
+    sending_blocks_search_placeholder: "アドレスを検索",
+    sending_blocks_empty: "エイリアスやドメインアドレスはまだありません。",
+    sending_blocks_sending_allowed: "送信可能",
+    sending_blocks_toggle_label: "{{ email }} からの送信を許可",
+    sending_blocks_update_failed: "このアドレスの送信設定を更新できませんでした。もう一度お試しください。",
+    sending_blocks_primary_label: "メインアドレス",
+    sending_blocks_all_disabled: "すべてのアドレスで送信がオフになっているため、メールを送信できません。メールを送信するには、少なくとも 1 つのアドレスで送信をオンにしてください。",
     alias_tab_preferences: "設定",
     alias_search_placeholder: "エイリアスを検索...",
     alias_filter_all: "すべて",
@@ -3288,7 +3450,7 @@ export const ja = {
     alias_export_load_failed:
       "ディレクトリまたはゴーストエイリアスを読み込めませんでした。",
     alias_export_failed:
-      "エクスポートに失敗しました。何もダウンロードされていません。",
+      "エイリアスをエクスポートできませんでした。何もダウンロードされていません。",
     alias_import_csv: "エイリアスをインポート",
     alias_import_progress: "{{total}}件中{{current}}件をインポート中...",
     alias_import_done: "{{count}}件のエイリアスをインポートしました。",
@@ -3343,7 +3505,7 @@ export const ja = {
     alias_pref_unsubscribe_block_contact: "送信者をブロック",
     alias_pref_disabled_response: "ブロックしたメールへの応答",
     alias_pref_disabled_response_desc:
-      "メールが無言で破棄された際に送信者に表示される内容です。",
+      "ブロックした送信者からメールが届いたときや、無効にしたエイリアスやアドレスにメールが送られたときの動作です。",
     alias_pref_disabled_ignore: "無言で無視",
     alias_pref_disabled_reject: "拒否（バウンス）",
     alias_pref_delete_action: "エイリアスを削除するとき",
@@ -3358,7 +3520,7 @@ export const ja = {
     alias_pref_unsubscribe_action_info:
       "転送メールで配信停止ボタンを押したときの動作。",
     alias_pref_disabled_response_info:
-      "無効なエイリアスやブロックした連絡先に送信者がメールしたときに表示される内容。",
+      "無視を選ぶと、送信者には何も通知されません。ブロックした送信者のメールは、迷惑メールへの移動など、ブロック設定に従って処理されます。無効にしたエイリアスやアドレス宛てのメールは破棄されます。拒否を選ぶと、メールは受け取りを拒否され、送信者には配信できなかったことが通知されます。",
     alias_pref_delete_action_info:
       "ゴミ箱に移動すると、削除したエイリアスは30日間復元できます。すぐに削除すると完全に削除されます。",
     alias_pref_delete_trash: "ゴミ箱に移動",
@@ -3375,15 +3537,18 @@ export const ja = {
     alias_transfer_recipient_label: "受取人のメールアドレス",
     alias_transfer_recipient_placeholder: "user@astermail.org",
     alias_transfer_confirm: "移譲",
-    alias_transfer_success: "エイリアスを正常に移譲しました。",
+    alias_transfer_success: "エイリアスを移譲しました。",
     low_network_mode_section_title: "パフォーマンス",
     low_network_mode_label: "低ネットワークモード",
     low_network_mode_description:
       "プロフィール写真、ファビコン、外部画像、メールの先読みをスキップします。すべてのメールはプレーンテキストで表示されます。低速または従量制の接続で便利です。",
     low_network_mode_active_banner: "低ネットワークモードが有効です",
+    info_saved_images_title: "保存された画像とは",
+    info_saved_images_description:
+      "メッセージを開くと、Aster はその画像を暗号化してこのデバイスに保存します。そのため、もう一度開いても送信者に接続しません。消去するとこのデバイスの空き容量が増えますが、メールは削除されません。画像を含むメッセージを次に開いたときに、画像が再度ダウンロードされます。",
     info_low_network_mode_title: "低ネットワークモードでは何が行われますか？",
     info_low_network_mode_description:
-      "低速または従量制の接続でもAsterを使えるよう、不要なネットワークリクエストをすべてブロックします。プロフィール写真、送信者のロゴ、ドメインのファビコン、メール内の外部画像、メールの先読み、カスタムフォント、添付ファイルのプレビュー、通知音を無効にします。すべてのメールはプレーンテキストで表示されます。メールのスレッドは4件までに制限されます。2GやSave-Data接続では自動的に有効になります。URLに ?low_bandwidth=1 を付けて有効にすることもできます。",
+      "低速または従量制の接続でもAsterを使えるよう、不要なネットワークリクエストをすべてブロックします。プロフィール写真、送信者のロゴ、ドメインのファビコン、メール内の外部画像、メールの先読み、カスタムフォント、添付ファイルのプレビュー、通知音をオフにします。すべてのメールはプレーンテキストで表示され、メールのスレッドは4件までに制限されます。2GやSave-Data接続では、低ネットワークモードが自動的にオンになります。URLに ?low_bandwidth=1 を付けてオンにすることもできます。",
     fam_org_tab_overview: "概要",
     fam_org_tab_members: "メンバー",
     fam_org_tab_groups: "グループ",
@@ -3429,12 +3594,12 @@ export const ja = {
     fam_org_groups_deleted: "グループを削除しました",
     fam_org_groups_member_added: "メンバーを追加しました",
     fam_org_groups_member_removed: "メンバーを削除しました",
-    fam_org_groups_load_failed: "グループの読み込みに失敗しました",
-    fam_org_groups_members_load_failed: "メンバーの読み込みに失敗しました",
-    fam_org_groups_create_failed: "グループの作成に失敗しました",
-    fam_org_groups_delete_failed: "グループの削除に失敗しました",
-    fam_org_groups_remove_failed: "メンバーの削除に失敗しました",
-    fam_org_groups_add_failed: "メンバーの追加に失敗しました",
+    fam_org_groups_load_failed: "グループを読み込めませんでした",
+    fam_org_groups_members_load_failed: "メンバーを読み込めませんでした",
+    fam_org_groups_create_failed: "グループを作成できませんでした",
+    fam_org_groups_delete_failed: "グループを削除できませんでした",
+    fam_org_groups_remove_failed: "メンバーを削除できませんでした",
+    fam_org_groups_add_failed: "メンバーを追加できませんでした",
     fam_org_groups_search_placeholder: "メンバーを検索...",
     fam_org_groups_no_available: "追加できるメンバーがいません",
     fam_org_event_member_joined: "メンバーが参加しました",
@@ -3499,7 +3664,7 @@ export const ja = {
     fam_org_activity_cat_storage_changes: "ストレージの変更",
     fam_org_activity_cat_invite_activity: "招待のアクティビティ",
     fam_org_activity_load_more: "さらに読み込む",
-    fam_org_activity_load_failed: "アクティビティの読み込みに失敗しました",
+    fam_org_activity_load_failed: "アクティビティを読み込めませんでした",
     fam_org_filter_field_from: "送信者",
     fam_org_filter_field_to: "受信者",
     fam_org_filter_field_domain: "ドメイン",
@@ -3551,10 +3716,10 @@ export const ja = {
       "フィルターを作成して、すべてのメンバーの受信トレイにルールを適用しましょう。",
     fam_org_filters_created: "フィルターを作成しました",
     fam_org_filters_deleted: "フィルターを削除しました",
-    fam_org_filters_load_failed: "フィルターの読み込みに失敗しました",
-    fam_org_filters_create_failed: "フィルターの作成に失敗しました",
-    fam_org_filters_update_failed: "フィルターの更新に失敗しました",
-    fam_org_filters_delete_failed: "フィルターの削除に失敗しました",
+    fam_org_filters_load_failed: "フィルターを読み込めませんでした",
+    fam_org_filters_create_failed: "フィルターを作成できませんでした",
+    fam_org_filters_update_failed: "フィルターを更新できませんでした",
+    fam_org_filters_delete_failed: "フィルターを削除できませんでした",
     fam_org_domains_subtitle:
       "カスタムドメインを共有して、家族メンバーがそのドメインでエイリアスを作成できるようにします。",
     fam_org_domains_loading: "読み込み中...",
@@ -3576,9 +3741,9 @@ export const ja = {
     fam_org_domains_revoke: "取り消し",
     fam_org_domains_shared: "ドメインを共有しました",
     fam_org_domains_revoked: "ドメインの共有を取り消しました",
-    fam_org_domains_share_failed: "ドメインの共有に失敗しました",
-    fam_org_domains_revoke_failed: "ドメイン共有の取り消しに失敗しました",
-    fam_org_domains_load_failed: "ドメインの読み込みに失敗しました",
+    fam_org_domains_share_failed: "ドメインを共有できませんでした",
+    fam_org_domains_revoke_failed: "ドメインの共有を取り消せませんでした",
+    fam_org_domains_load_failed: "ドメインを読み込めませんでした",
     fam_org_2fa_banner:
       "{{count}} 人のメンバーが二要素認証を有効にしていません",
     fam_org_2fa_banner_plural:
@@ -3590,7 +3755,7 @@ export const ja = {
       "{{count}} 人のメンバーにリマインダーを送信しました",
     fam_org_2fa_reminder_rate_limited:
       "リマインダーは最近すでに送信されています。次回は24時間後に送信できます。",
-    fam_org_2fa_reminder_failed: "リマインダーの送信に失敗しました",
+    fam_org_2fa_reminder_failed: "リマインダーを送信できませんでした",
     fam_org_2fa_dismiss: "閉じる",
     fam_org_2fa_summary:
       "{{total}} 人中 {{withCount}} 人のメンバーが 2FA を有効にしています",
@@ -3621,7 +3786,7 @@ export const ja = {
       "N 時間操作がない場合にメンバーをサインアウトします。",
     fam_org_sec_auto_signout_info_title: "自動サインアウトまでの時間",
     fam_org_sec_auto_signout_info_desc:
-      "操作がないまま指定した時間が経過すると、メンバーを自動的にサインアウトし、再ログインを求めます。タイムアウトしないようにするには空欄にします。",
+      "操作がないまま指定した時間が経過すると、メンバーを自動的にサインアウトし、再度サインインするよう求めます。タイムアウトしないようにするには空欄にします。",
     fam_org_sec_never: "なし",
     fam_org_sec_hours: "時間",
     fam_org_sec_saving: "保存中...",
@@ -3635,15 +3800,15 @@ export const ja = {
     fam_org_sec_no_sessions: "アクティブなセッションはありません",
     fam_org_sec_last_seen: "最終アクセス {{time}}",
     fam_org_sec_never_signed_in: "サインインしたことがありません",
-    fam_org_sec_load_failed: "セキュリティ設定の読み込みに失敗しました",
-    fam_org_sec_save_failed: "保存に失敗しました",
+    fam_org_sec_load_failed: "セキュリティ設定を読み込めませんでした",
+    fam_org_sec_save_failed: "変更を保存できませんでした",
     fam_org_ret_intro:
       "古いメッセージを自動削除する制限を設定します。変更は自動的に保存されます。無期限に保持するには空欄にします。「すべてのメンバーに強制」がオンの場合、すべてのメンバーに適用されます。",
     fam_org_ret_loading: "読み込み中...",
     fam_org_ret_trash: "ゴミ箱",
     fam_org_ret_trash_hint: "ゴミ箱のメールを自動削除",
     fam_org_ret_trash_info:
-      "ゴミ箱内の指定した日数より古いメッセージは完全に削除されます。",
+      "メッセージはゴミ箱に移動してから指定した日数が過ぎると完全に削除されます。",
     fam_org_ret_spam: "スパム",
     fam_org_ret_spam_hint: "スパムを自動削除（デフォルト30日）",
     fam_org_ret_spam_info:
@@ -3663,7 +3828,7 @@ export const ja = {
     fam_org_ret_enforce_info_desc:
       "オンにすると、これらの保持制限がすべてのメンバーアカウントに適用され、メンバーは変更できません。オフの場合、制限は自分のアカウントにのみ適用されます。",
     fam_org_ret_enforce_on_desc:
-      "すべてのメンバーに強制されています - メンバーは上書きできません",
+      "すべてのメンバーに強制されています。メンバーは上書きできません。",
     fam_org_ret_enforce_off_desc:
       "有効にすると、これらの制限はすべてのメンバーアカウントに適用されます。メンバーは上書きできません。",
     fam_org_ret_saving: "保存中...",
@@ -3672,8 +3837,8 @@ export const ja = {
       "これらの保持制限は、この家族のすべてのアカウントに適用されます。メンバーは上書きできず、設定した制限より古いメールは各アカウントから完全に削除されます。すでに削除されたメッセージについては元に戻せません。",
     fam_org_ret_confirm_cancel: "キャンセル",
     fam_org_ret_confirm_action: "すべてのメンバーに強制",
-    fam_org_ret_load_failed: "保持設定の読み込みに失敗しました",
-    fam_org_ret_save_failed: "保存に失敗しました",
+    fam_org_ret_load_failed: "保持設定を読み込めませんでした",
+    fam_org_ret_save_failed: "変更を保存できませんでした",
     controlled_by_family_admin: "ファミリー管理者が管理しています",
     fam_consent_title: "メンバーの同意が必要",
     fam_consent_body:
@@ -3681,7 +3846,7 @@ export const ja = {
     fam_consent_cancel: "キャンセル",
     fam_consent_send: "同意リクエストを送信",
     fam_consent_sent_toast: "すべてのメンバーに同意リクエストを送信しました",
-    fam_consent_send_failed: "同意リクエストの送信に失敗しました",
+    fam_consent_send_failed: "同意リクエストを送信できませんでした",
     fam_consent_member_title: "管理者の同意リクエスト",
     fam_consent_member_from: "{{name}}からのリクエスト",
     fam_consent_member_accept: "承認",
@@ -3836,7 +4001,7 @@ export const ja = {
     fam_org_wizard_skip: "今はスキップ",
     fam_org_wizard_send_invite: "招待を送信",
     fam_org_wizard_done_title_sent:
-      "招待を送信しました - プランを確認しましょう",
+      "招待を送信しました。プランを確認しましょう。",
     fam_org_wizard_done_title: "ファミリープランを確認しましょう",
     fam_org_wizard_done_desc_sent:
       "{{email}} に招待を送信しました。受諾期限は7日間です。",
@@ -3862,7 +4027,7 @@ export const ja = {
     fam_org_wizard_grid_activity_desc:
       "招待、削除、ポリシー変更など、すべての管理操作を確認",
     fam_org_wizard_done: "完了",
-    fam_org_plan_upgraded: "プランのアップグレードが完了しました",
+    fam_org_plan_upgraded: "プランをアップグレードしました",
     fam_org_invalid_email: "有効なメールアドレスを入力してください",
     fam_org_invalid_storage: "1 GB 以上のストレージ容量を入力してください",
     fam_org_invite_revoked_toast: "招待を取り消しました",
@@ -3907,7 +4072,7 @@ export const ja = {
     color_theme_fuchsia: "フクシア",
     custom_theme_title: "カスタムテーマ",
     custom_theme_description:
-      "1つの色から自分だけのカラーパレットを作成できます。生成はすべて端末上で安全に行われます",
+      "自分だけのカラーパレットを作成できます。パレットは端末上に保存されます",
     custom_theme_colors_title: "テーマカラー",
     custom_theme_color_label: "ベースカラー",
     language_format_title: "言語と表示形式",
@@ -4060,7 +4225,6 @@ export const ja = {
     external_key_revocation_confirm_message: "このファイルは読み込んだキーを失効させます。保存すると Aster Mail はキーの公開を停止し、ほかのユーザーはこのキーで新しいメールを暗号化して送れなくなります。受信済みのメールは引き続き読めます。",
     external_key_revocation_confirm: "失効を保存",
     external_key_loading: "キーの設定を読み込んでいます",
-    external_key_search_keywords: "キーを読み込む, 独自のキー, gpg, openpgp, wkd",
     external_key_expired_short: "期限切れ",
     info_fingerprint_title: "このコードは何ですか?",
     info_fingerprint_description:
@@ -4085,7 +4249,7 @@ export const ja = {
     updates_checking: "アップデートを確認しています...",
     updates_up_to_date: "最新バージョンです",
     updates_check_failed:
-      "更新の確認に失敗しました。しばらくしてからもう一度お試しください。",
+      "アップデートを確認できませんでした。しばらくしてからもう一度お試しください。",
     updates_install_failed:
       "アップデートをインストールできませんでした。もう一度お試しいただくか、astermail.org/download から最新版をダウンロードしてください。",
     updates_available: "アップデートがあります: {{version}}",
@@ -4121,7 +4285,7 @@ export const ja = {
     billing: "請求",
     billing_description: "サブスクリプションと支払い方法の管理",
     undo_send: "送信取り消し",
-    undo_send_description: "送信取り消し機能のためのメール送信遅延を設定します",
+    undo_send_description: "メールが送信されるまでの待機時間を設定して、送信を取り消せるようにします",
     blocked: "ブロック済み",
     blocked_description: "ブロックした送信者の管理",
     accessibility: "アクセシビリティ",
@@ -4132,19 +4296,24 @@ export const ja = {
     mail_management: "メール管理",
     change_appearance: "Asterの外観を変更",
     security_settings: "セキュリティ設定",
-    login_alerts_sessions_title: "ログインアラートとセッション",
+    login_alerts_sessions_title: "サインインアラートとセッション",
     manage_security_description:
       "アカウントのセキュリティと認証の設定を管理します",
     session_timeout: "セッションタイムアウト",
     session_timeout_disabled: "セッションタイムアウトは無効です",
     timeout_duration: "タイムアウト時間",
     timeout_logout_description:
-      "この時間操作がないとログアウトされます。再度サインインする必要があります。",
-    login_alerts: "ログインアラート",
+      "この時間操作がないとサインアウトされ、再度サインインする必要があります。",
+    login_alerts: "サインインアラート",
     login_alerts_description: "新しいサインインの通知を受け取ります",
     recent_sign_ins: "最近のサインイン",
     no_sign_in_history: "サインイン履歴はまだありません",
     external_link_warnings: "外部リンクの警告",
+    unsubscribe_confirm: "配信停止の確認",
+    unsubscribe_confirm_enabled:
+      "送信者の配信停止ページを開く前に確認する",
+    unsubscribe_confirm_disabled:
+      "配信停止ページを確認なしで開きます",
     external_link_warning_enabled:
       "メール内の外部リンクを開く前に警告を表示します",
     external_link_warning_disabled: "リンクは確認なしで直接開きます",
@@ -4157,7 +4326,7 @@ export const ja = {
     forward_secrecy_disable_title: "前方秘匿性をオフにしますか？",
     forward_secrecy_disable_message:
       "新しいメッセージでローテーション鍵が使われなくなるため、後から漏えいした鍵でより多くのメールが復号される可能性があります。いつでもオンに戻せます。",
-    login_alerts_disable_title: "ログイン通知をオフにしますか？",
+    login_alerts_disable_title: "サインインアラートをオフにしますか？",
     login_alerts_disable_message:
       "新しいデバイスがアカウントにサインインしたときのメールが届かなくなります。",
     turn_off_action: "オフにする",
@@ -4198,16 +4367,16 @@ export const ja = {
     session_expired_sign_in:
       "セッションが期限切れです。再度サインインしてください。",
     current_password_incorrect: "現在のパスワードが正しくありません",
-    failed_change_password: "パスワードの変更に失敗しました",
+    failed_change_password: "パスワードを変更できませんでした。もう一度お試しください。",
     plan_badge_star: "Star",
     plan_badge_nova: "Nova",
     plan_badge_supernova: "Supernova",
     plan_badge_aria: "{{plan}} 加入者",
     plan_badge_thanks: "{{plan}} をご利用いただきありがとうございます。",
     alias_reencrypt_failed:
-      "エイリアスの一つを安全に再暗号化できませんでした。パスワードは変更されていません。サポートまでお問い合わせいただくか、該当のエイリアスを削除してから再度お試しください。",
+      "エイリアスの一つを安全に再暗号化できなかったため、パスワードは変更されていません。該当のエイリアスを削除してから再度お試しいただくか、サポートまでお問い合わせください。",
     contact_reencrypt_failed:
-      "連絡先の一つを安全に再暗号化できませんでした。パスワードは変更されていません。サポートまでお問い合わせいただくか、該当の連絡先を削除してから再度お試しください。",
+      "連絡先の一つを安全に再暗号化できなかったため、パスワードは変更されていません。該当の連絡先を削除してから再度お試しいただくか、サポートまでお問い合わせください。",
     password_change_client_upgrade_required:
       "このバージョンの Aster Mail ではパスワードを変更できません。最新バージョンに更新してから、もう一度お試しください。",
     password_change_reencryption_incomplete:
@@ -4218,21 +4387,21 @@ export const ja = {
       "変更すると以前のメッセージに必要な暗号鍵が削除されるため、Aster Mail はパスワードを変更しませんでした。もう一度試すには、サインアウトしてから再度サインインし、パスワードを変更してください。",
     password_change_vault_changed:
       "パスワードの変更中に別のデバイスで暗号鍵が変更されたため、Aster Mail はパスワードを変更しませんでした。もう一度お試しください。",
+    password_change_code_hint:
+      "任意。承認済みの Guard デバイスでは、認証アプリのコードを入力すると、保留せずにすぐ変更が適用されます。",
     password_change_vault_out_of_date:
       "パスワードが別のデバイスで変更されたため、このセッションは最新ではありません。パスワードを変更するには、サインアウトしてから現在のパスワードで再度サインインしてください。",
     update_password: "パスワードを更新",
     updating: "更新中...",
     password_change_encrypted_data_warning:
       "パスワード変更時にラベル、署名、テンプレートが再暗号化されます。この処理中に接続が切れると、そのデータは復元できません。",
-    password_changed_items_unreadable:
-      "パスワードを変更しました。鍵が利用できなかったため、{{count}} 件の暗号化された項目は以前の暗号化のままです。メールの配信には影響しません。復元するには、サポートにお問い合わせください。",
     password_change_background_reencrypt_failed:
       "パスワードは変更されましたが、送信済みメールと設定の一部の再暗号化が完了していません。メールや設定が読めない場合はサポートにご連絡ください。",
     previous_password: "以前のパスワード",
     password_change_sent_mail_locked:
       "パスワードが変更されました。{{count}} 件の送信済みメールは以前のパスワードで暗号化されており、更新されませんでした。ロックを解除するには、受信トレイ上部のバナーで「データを復元」を選択してください。",
     password_changed_signing_out:
-      "パスワードが正常に変更されました。サインアウトしています...",
+      "パスワードを変更しました。サインアウトしています...",
     password_changed_success: "パスワードを変更しました",
     session_security: "セッションセキュリティ",
     browsers_and_devices: "ブラウザとデバイス",
@@ -4243,10 +4412,10 @@ export const ja = {
     sign_out_description:
       "他のすべてのデバイスとブラウザからサインアウトされます",
     sign_out_everywhere_confirm:
-      "すべての場所からサインアウトしてもよろしいですか？他のすべてのアクティブなセッションが終了します。",
+      "他のすべての場所からサインアウトしますか？他のすべてのアクティブなセッションが終了します。",
     sign_out_everywhere_success:
       "他の{{count}}件のセッションからサインアウトしました",
-    failed_sign_out: "他のセッションのサインアウトに失敗しました",
+    failed_sign_out: "他のセッションからサインアウトできませんでした。もう一度お試しください。",
     active_now: "現在アクティブ",
     minutes_ago: "{{count}}分前",
     hours_ago: "{{count}}時間前",
@@ -4256,9 +4425,9 @@ export const ja = {
     sign_out: "サインアウト",
     sign_out_all_other: "他のすべてのセッションからサインアウト",
     sign_out_session_confirm:
-      "このセッションからサインアウトしてもよろしいですか？",
+      "このセッションからサインアウトしますか？",
     no_active_sessions: "アクティブなセッションが見つかりません",
-    failed_load_sessions: "セッションの読み込みに失敗しました",
+    failed_load_sessions: "セッションを読み込めませんでした。もう一度お試しください。",
     failed_load_security_status:
       "セキュリティ設定を読み込めませんでした。もう一度お試しください。",
     load_more_sessions: "さらに{{count}}件のセッションを表示",
@@ -4413,7 +4582,9 @@ export const ja = {
     confirmations: "確認",
     confirm_actions_description: "これらの操作の前に確認を求めます",
     confirm_delete: "削除の確認",
-    confirm_delete_description: "メールを完全に削除する前に確認します",
+    confirm_delete_description: "メールをゴミ箱に移動する前に確認します",
+    confirm_permanent_delete: "完全削除の確認",
+    confirm_permanent_delete_description: "メールを完全に削除する前に確認します",
     confirm_archive: "アーカイブの確認",
     confirm_archive_description: "メールをアーカイブする前に確認します",
     confirm_spam: "スパムの確認",
@@ -4435,6 +4606,14 @@ export const ja = {
     hide_dock_on_close: "ウィンドウを閉じたときに Dock から隠す",
     hide_dock_on_close_description:
       "ウィンドウを閉じると、Aster Mail は Dock と App スイッチャーから消え、メニューバーで動作し続けます。再び開くには、メニューバーのアイコンをクリックします。",
+    download_location: "ダウンロード先",
+    download_location_description: "ダウンロードしたファイルを保存するフォルダを選択します。",
+    download_location_change: "変更",
+    download_location_reset: "リセット",
+    download_location_changed: "ダウンロードは選択したフォルダに保存されるようになりました。",
+    download_location_reset_done: "ダウンロードは「ダウンロード」フォルダに保存されるようになりました。",
+    download_location_unwritable: "このフォルダにはダウンロードを保存できません。別のフォルダを選択してください。",
+    download_location_unavailable: "このフォルダを利用できないため、利用できるようになるまでダウンロードは「ダウンロード」フォルダに保存されます。",
     time_format: "時刻形式",
     time_format_description: "時刻の表示方法を選択します",
     twelve_hours: "12時間制",
@@ -4446,6 +4625,9 @@ export const ja = {
     close_popup_on_outside_click: "外側をクリックしてポップアップを閉じる",
     close_popup_on_outside_click_description:
       "メールをポップアップで開いているとき、ポップアップの外側をクリックすると閉じます",
+    open_popup_maximized: "ポップアップを全画面で開く",
+    open_popup_maximized_description:
+      "メールをポップアップで開くとき、ポップアップが画面全体に表示されます",
     split_view: "分割表示",
     split_view_description: "メールリストとプレビューを並べて表示します",
     full_page: "全画面",
@@ -4497,7 +4679,7 @@ export const ja = {
     vault: "保管庫",
     loaded: "読み込み済み",
     not_loaded: "未読み込み",
-    passphrase: "パスフレーズ",
+    passphrase: "パスワード",
     cached: "キャッシュ済み",
     not_cached: "未キャッシュ",
     key_age: "キーの経過時間",
@@ -4578,16 +4760,16 @@ export const ja = {
     billing_addon_ending: "終了予定",
     billing_addon_ends: "{{date}} に終了",
     billing_add_storage_summary: "{{size}} の容量を追加",
-    billing_storage_status_ok: "問題ありません",
+    billing_storage_status_ok: "十分な空き容量があります",
     billing_storage_status_near: "ほぼ満杯",
     billing_storage_status_full: "対応が必要",
     billing_upgrade_note: "いつでも解約できます。メールはあなたのものです。",
     billing_thanks_title: "Aster をご支援いただきありがとうございます",
     billing_thanks_body:
-      "皆さまのご支援がすべてです。小さなチームが毎日丁寧に Aster を作り続けられるのは、そのおかげです。",
+      "皆さまのご支援により、小さなチームが Aster を作り続けることができます。",
     billing_thanks_free_title: "Aster をご利用いただきありがとうございます",
     billing_thanks_free_body:
-      "小さなチームが丁寧に Aster を作っており、メールを託してくださる一人ひとりが私たちの支えです。容量やエイリアス、独自ドメインが必要になったら、いつでもアップグレードできます。",
+      "小さなチームが丁寧に Aster を作っています。容量やエイリアス、独自ドメインが必要になったら、いつでもアップグレードできます。",
     billing_addons_subtitle: "容量を追加、プランはそのまま",
     billing_support_subtitle: "チームにメッセージを送る",
     billing_upsell_title: "{{name}} でさらに便利に",
@@ -4657,10 +4839,10 @@ export const ja = {
       "{{chain}} 上の {{currency}} 過払いクレジット",
     storage_limit_exceeded: "ストレージが満杯です。",
     storage_limit_description:
-      "空き容量ができるまで、新着メールは一時停止します。メールを削除するか、プランをアップグレードすると、再び受信できるようになります。既存のメールは安全です。",
+      "空き容量ができるまで、新着メールの受信は一時停止されます。再び受信するには、メールを削除するか、プランをアップグレードしてください。既存のメールは安全です。",
     cancel_subscription: "サブスクリプションをキャンセル",
     cancel_subscription_description:
-      "サブスクリプションは現在の請求期間の終了まで有効です。その後、無料プランに移行します。",
+      "サブスクリプションは現在の請求期間の終了まで有効です。その後、アカウントは無料プランに移行します。",
     keep_plan: "プランを維持",
     cancelling: "キャンセル中...",
     continue_to_checkout: "お支払いに進む",
@@ -4697,19 +4879,19 @@ export const ja = {
     checkout_collection_failed:
       "支払いを受け取れませんでした。設定の請求でお支払い方法を更新してから、もう一度お試しください。",
     plan_not_available:
-      "このプランは現在ご購入いただけません。別のプランか、後ほどの再確認でしたらご利用いただけます。",
+      "このプランは現在ご購入いただけません。別のプランを選択するか、後ほど改めてご確認ください。",
     failed_checkout:
-      "現在チェックアウトを開けませんでした。もう一度お試しください。請求内容は変更されていません。",
+      "チェックアウトを開けませんでした。もう一度お試しください。請求内容は変更されていません。",
     failed_billing_portal:
       "請求ポータルを開けませんでした。もう一度お試しください。プランは変更されていません。",
     subscription_cancelled:
-      "サブスクリプションは請求期間の終了時にキャンセルされます",
+      "サブスクリプションをキャンセルしました。請求期間の終了までは引き続き有効です。",
     failed_cancel_subscription:
-      "解約を完了できませんでした。もう一度お試しください。プランは引き続き有効です。",
+      "サブスクリプションを解約できませんでした。もう一度お試しください。プランは引き続き有効です。",
     subscription_reactivated: "サブスクリプションを再有効化しました",
-    failed_reactivate: "もう一度お試しください。",
+    failed_reactivate: "プランを再開できませんでした。もう一度お試しください。",
     payment_failed_warning:
-      "前回のお支払い方法への請求が通りませんでした。設定の請求から更新すると、プランを継続できます。メールには影響ありません。",
+      "前回のお支払い方法への請求が通りませんでした。プランを継続するには、設定の請求からお支払い方法を更新してください。メールには影響ありません。",
     prices_in_usd_note:
       "表示価格は米ドルです。最終金額はチェックアウト時に決定されます。",
     prices_converted_note:
@@ -4734,7 +4916,7 @@ export const ja = {
     auto_lock_after: "{{duration}}の非アクティブ後に自動ロック",
     hours: "{{count}}時間",
     days: "{{count}}日",
-    failed_get_auth_data: "もう一度お試しください。",
+    failed_get_auth_data: "サインイン情報を読み込めませんでした。もう一度お試しください。",
     downgrade: "ダウングレード",
     upgrade_to: "{{name}}にアップグレード",
     get_plan: "{{name}} を選ぶ",
@@ -4747,6 +4929,8 @@ export const ja = {
     feedback_placeholder: "アイデアや見つけた問題を説明してください",
     feedback_not_encrypted:
       "フィードバックはエンドツーエンドで暗号化されません。パスワード、復元コード、その他の個人情報は含めないでください。",
+    feedback_support_notice:
+      "このフォームは、フィードバック、アイデア、バグの報告用です。ご質問やアカウントに関するサポートについては、サポートチーム（{{ email }}）までメールでお問い合わせください。",
     feedback_intro:
       "アイデアの共有、バグの報告、Aster チームへのご意見をお送りください。フィードバックではサポートへの問い合わせは作成されません。サポートや返信が必要な場合は、サポートにお問い合わせください。",
     support_intro:
@@ -4765,8 +4949,8 @@ export const ja = {
     feedback_category_bug: "バグ",
     too_many_requests:
       "操作が速すぎます。少し待ってからもう一度お試しください。",
-    please_log_in_feedback: "サインインするとフィードバックを送信できます。",
-    failed_send_feedback: "もう一度お試しください。",
+    please_log_in_feedback: "フィードバックを送信するには、サインインしてください。",
+    failed_send_feedback: "フィードバックを送信できませんでした。もう一度お試しください。",
     other_ways_to_reach: "サポートに問い合わせる",
     reset_to_defaults: "デフォルトに戻す",
     section_reset: "セクションをデフォルトにリセットしました",
@@ -4790,14 +4974,14 @@ export const ja = {
     failed_delete_account:
       "アカウントを削除できませんでした。パスワードを確認して、もう一度お試しください。アカウントに変更はありません。",
     error_deleting_account:
-      "現在アカウントを削除できません。しばらくしてからもう一度お試しください。問題が続く場合は、hello@astermail.org までご連絡ください。",
+      "アカウントを削除できませんでした。しばらくしてからもう一度お試しください。問題が続く場合は、hello@astermail.org までご連絡ください。",
     "connection.title": "接続",
     "connection.description": "Asterサービスへの接続方法を選択します",
     "connection.title_info":
       "Aster はサーバーへの複数のルートをサポートします。選択したルートによって、あなたの IP アドレスを誰が見られるか、リクエストがどのように届くかが変わります。メッセージはいずれの場合もエンドツーエンドで暗号化されたままです。",
     "connection.direct": "直接",
     "connection.direct_description":
-      "お使いのデバイスが Aster のサーバーに直接接続します。最も速く遅延も最小ですが、IP アドレスは Aster から見えます。",
+      "お使いのデバイスが Aster のサーバーに直接接続します。最も高速な方法ですが、Aster から IP アドレスが見えます。",
     "connection.tor": "Tor",
     "connection.tor_description":
       "Torネットワーク経由でトラフィックをルーティングします",
@@ -4814,9 +4998,9 @@ export const ja = {
     "connection.tor_unavailable_fallback":
       "Aster Mail では Tor を利用できないため、現在は直接接続しています。Tor を使うには、Tor Browser で Aster Mail を開いてください。",
     "connection.tor_blocked":
-      "Tor が無効になっており、トラフィックの漏洩を防ぐためこのリクエストをブロックしました。Tor を有効にすると通ります。",
+      "Tor が無効なので、トラフィックの漏洩を防ぐため Aster がこのリクエストをブロックしました。許可するには、Tor を有効にしてください。",
     "connection.tor_blocked_connecting":
-      "Tor がまだ接続中で、トラフィックの漏洩を防ぐためこのリクエストをブロックしました。Tor の接続が完了してからもう一度試すと、解決することが多いです。",
+      "Tor がまだ接続中なので、トラフィックの漏洩を防ぐため Aster がこのリクエストをブロックしました。Tor の接続が完了してから、もう一度お試しください。",
     "connection.requires_native_app":
       "デスクトップおよびモバイルアプリで利用可能",
     "connection.requires_desktop_app": "デスクトップアプリで利用可能",
@@ -4890,28 +5074,27 @@ export const ja = {
     backup_code_security_note:
       "各バックアップコードは一度しか使用できません。安全に保管してください。",
     delete_alias_confirmation:
-      "このエイリアスを削除してもよろしいですか？この操作は元に戻せません。",
-    alias_too_new_title: "このエイリアスは新しすぎて削除できません。",
+      "このエイリアスを削除しますか？この操作は元に戻せません。",
+    alias_too_new_title: "このエイリアスはまだ削除できません",
     alias_too_new_message:
-      "新しいエイリアスは、削除できるようになるまで作成後 30 日間そのまま残ります。このエイリアスは {{date}} から削除できるようになります。Supernova にアップグレードすると、エイリアスをすぐに削除できます。",
+      "新しいエイリアスは作成後 30 日間有効なままになります。このエイリアスは {{date}} から削除できます。すぐに削除するには、Supernova にアップグレードしてください。",
     ghost_alias_too_new_title:
-      "このゴーストエイリアスは新しすぎて期限切れにできません。",
+      "このゴーストエイリアスはまだ期限切れにできません",
     ghost_alias_too_new_message:
-      "新しいゴーストエイリアスは、期限切れにできるようになるまで作成後 30 日間そのまま残ります。このエイリアスは {{date}} から期限切れにできるようになります。Supernova にアップグレードすると、ゴーストエイリアスをすぐに期限切れにできます。",
+      "新しいゴーストエイリアスは作成後 30 日間有効なままになります。このエイリアスは {{date}} から期限切れにできます。すぐに期限切れにするには、Supernova にアップグレードしてください。",
     delete_signature_confirmation:
-      "この署名を削除してもよろしいですか？この操作は元に戻せません。",
+      "この署名を削除しますか？この操作は元に戻せません。",
     delete_domain_confirmation:
-      "このドメインを削除してもよろしいですか？この操作は元に戻せません。",
+      "このドメインを削除しますか？この操作は元に戻せません。",
     delete_address_confirmation:
-      "このアドレスを削除してもよろしいですか？この操作は元に戻せません。",
+      "このアドレスを削除しますか？この操作は元に戻せません。",
     colorblind_protanopia: "第一色覚異常",
     enable_undo_send_label: "送信取り消しを有効にする",
     cancellation_period_label: "キャンセル期間（秒）",
     delete_your_account: "アカウントを削除する",
     auto_discover_keys_title: "受信者のキーを自動検出",
     encrypt_by_default_title: "デフォルトで暗号化",
-    encrypt_by_default_description:
-      "受信者のキーが利用可能な場合に自動的に暗号化します",
+    encrypt_by_default_description: "受信者が検証済みの鍵を公開している場合に自動で暗号化します",
     require_encryption_title: "暗号化を必須にする",
     require_encryption_description:
       "既知のキーを持つ受信者への非暗号化送信を防止します",
@@ -4919,7 +5102,13 @@ export const ja = {
     show_encryption_indicators_description:
       "暗号化されたメッセージにロックアイコンを表示します",
     publish_keys_wkd_title: "WKDにキーを公開",
-    publish_keys_wkd_description: "Web Key Directoryでキーを検出可能にします",
+    alias_pgp_title: "エイリアスでPGPを使用",
+    alias_pgp_description:
+      "オフにすると、エイリアスから送信するメールには、アカウントとの関連を示すPGP署名や鍵の情報が含まれません。",
+    publish_keys_wkd_description:
+      "プライマリアドレスのキーをWeb Key Directoryで検出可能にします。",
+    publish_keys_wkd_not_covered:
+      "WKDは、エイリアスやカスタムドメインのアドレスのキーを公開しません。対象外: {{addresses}}",
     publish_to_keyservers_title: "キーサーバーに公開",
     publish_to_keyservers_description:
       "公開キーサーバーでキーを検索可能にします",
@@ -4928,7 +5117,7 @@ export const ja = {
       "暗号化鍵はスケジュールに従って自動的にローテーションされるため、1つの鍵が漏えいしても解読される新しいメールの範囲は限られます。すべてのデバイスでメールを読めるようにするため、アカウントには以前の鍵とメッセージのコピーがパスワードで保護された状態で保存されます。そのため、パスワードを入手した人は過去のメールを読むことができます。",
     info_key_rotation_interval_title: "鍵ローテーション間隔",
     info_key_rotation_interval_description:
-      "暗号化鍵が交換される頻度です。頻繁なほど安全ですが、オーバーヘッドが少し増えます。1週間はほとんどの人に適したデフォルトです。",
+      "暗号化鍵をローテーションする頻度です。頻度を上げるほど安全ですが、オーバーヘッドが少し増えます。ほとんどの方には1週間が適しています。",
     info_key_history_limit_title: "鍵履歴の上限",
     info_key_history_limit_description:
       "古いメールを復号できるようにAsterが保持する古い鍵の数。低すぎると古いメッセージが読めなくなる場合があります。",
@@ -4937,7 +5126,7 @@ export const ja = {
       "ThunderbirdやProtonなどのメールアプリが自動的に公開鍵を見つけられるようにする標準です。手動での鍵交換なしに暗号化メールを受信できます。",
     info_keyservers_title: "鍵サーバーとは？",
     info_keyservers_description:
-      "PGP鍵をメールアドレスで検索できる公開ディレクトリです。注意：ほとんどの鍵サーバーでは公開後に鍵を完全に削除できません。",
+      "PGP鍵をメールアドレスで検索できる公開ディレクトリです。ここに公開すると、誰でもあなたの鍵を見つけられます。ほとんどの鍵サーバーでは、公開後に鍵を完全に削除できません。",
     keyserver_urls_title: "鍵サーバーURL",
     keyserver_urls_description:
       "デフォルト (keys.openpgp.org) に加えて検索・公開する追加の鍵サーバー",
@@ -4981,7 +5170,7 @@ export const ja = {
       "メール内のCSSファイルは隠しトラッカーとして機能します。読み込むと送信者のサーバーにIP、開封時刻、デバイスが伝わります。",
     info_strip_exif_title: "画像メタデータとは？",
     info_strip_exif_description:
-      "スマートフォンやカメラで撮影した写真には、GPS座標・デバイスモデル・タイムスタンプ・レンズ情報などの隠しデータが含まれています。Asterは送信前にこれらを削除し、受信者がピクセルのみを見られるようにします。",
+      "スマートフォンやカメラで撮影した写真には、GPS座標、デバイスモデル、タイムスタンプ、レンズ情報などの隠しデータが埋め込まれています。画像を送信すると、このデータも一緒に送られます。Asterはアップロード前にこれらを削除するため、受信者にはピクセルだけが届きます。",
     info_spy_pixels_title: "スパイピクセルとは？",
     info_spy_pixels_description:
       "メールに隠された1x1の不可視画像です。読み込まれると送信者はIPアドレス、開封時刻、デバイスタイプを確認できます。Asterは読み込まれる前に削除します。",
@@ -4996,7 +5185,7 @@ export const ja = {
       "しない：常にブロック。確認：毎回プロンプトを表示。常に：確認なしで読み込む。画像ブロック設定の例外を管理します。",
     info_tracking_protection_title: "トラッキング保護",
     info_tracking_protection_description:
-      "メールを開いたときに外部への接続を防ぎます。送信者はピクセル、フォント、CSSを使って誰がいつ開封したかを記録します。",
+      "メールを開いたときに、送信者へ情報が送られるのを防ぎます。送信者はトラッキングピクセル、フォント、CSSを使って、誰がいつメールを開いたかを記録します。",
     info_block_tracking_links_title: "トラッキングリンクとは？",
     info_block_tracking_links_description:
       "宣伝メールはリンクに utm_source、fbclid、gclid などの隠しタグを付けます。これらは、どのキャンペーンから来たかを送信者に伝え、クリックしたことを知らせます。Aster はメール内のすべてのリンクからこれらを取り除くため、リンクは同じページを開きつつ送信者には何も伝えません。",
@@ -5006,21 +5195,21 @@ export const ja = {
     info_session_timeout_title: "セッションタイムアウト",
     info_session_timeout_description:
       "一定時間操作がないと自動的にログアウトします。共有PCや離席時の保護に役立ちます。",
-    info_login_alerts_title: "ログインアラート",
+    info_login_alerts_title: "サインインアラート",
     info_login_alerts_description:
-      "新しいデバイスや場所からアカウントにログインされた際にメールで通知します。不正アクセスの早期発見に役立ちます。",
+      "新しいデバイスや場所からアカウントにサインインされた際にメールで通知します。不正アクセスの早期発見に役立ちます。",
     info_external_link_warnings_title: "外部リンクの警告",
     info_external_link_warnings_description:
       "Aster外部のリンクを開く前に警告を表示します。クリック前にフィッシングの試みを特定するのに役立ちます。",
     info_auto_discover_keys_title: "鍵の自動検出",
     info_auto_discover_keys_description:
-      "連絡先の暗号化鍵を自動取得し、手動設定なしで暗号化メールを送れるようにします。",
+      "メッセージの作成中に、WKD、DANE、Autocrypt、公開鍵サーバーで受信者の公開鍵を検索します。",
     info_encrypt_by_default_title: "デフォルトで暗号化",
     info_encrypt_by_default_description:
-      "受信者の公開鍵が利用可能な場合、送信メールを自動暗号化します。メッセージごとに暗号化を切り替える必要がありません。",
+      "受信者の鍵が WKD または DANE を通じて本人のドメインから、または Autocrypt から取得された場合、送信メールを自動で暗号化します。公開鍵サーバーにしかない鍵は Aster では検証できません。その鍵を使うには、メッセージの鍵アイコンをクリックしてください。",
     info_show_encryption_indicators_title: "暗号化インジケーター",
     info_show_encryption_indicators_description:
-      "メールに鍵アイコンを表示し、メッセージが暗号化済み・署名済み・またはどちらでもないかを示します。",
+      "メールに鍵アイコンを表示し、メッセージが暗号化済み、署名済み、またはどちらでもないかを示すため、保護されている内容をひと目で確認できます。",
     info_force_dark_mode_title: "メールのダークモード強制",
     info_force_dark_mode_description:
       "Aster がダークテーマのとき、メールのスタイルを暗い背景と明るいテキストに書き換えます。明るい白いメールが目に辛い場合に便利です。",
@@ -5029,7 +5218,7 @@ export const ja = {
       "送信後に短い間キャンセルできる時間を提供します。タイマーが終わるまで実際には送信されません。",
     info_spam_sensitivity_title: "スパム感度",
     info_spam_sensitivity_description:
-      "高は多くのスパムをキャッチしますが、正常なメールを誤検知する場合があります。低はより多く通します。中は多くの方に適したバランスです。",
+      "高はより多くのスパムを検出しますが、正常なメールを誤って判定する場合があります。低はより多くのメールを通過させ、誤検知が少なくなります。中はほとんどの方に適しています。",
     info_conversation_grouping_title: "会話のグループ化",
     info_conversation_grouping_description:
       "同じ件名のメールを1つのスレッドにまとめます。個別のメッセージをスクロールせずに会話を追いやすくなります。",
@@ -5058,7 +5247,7 @@ export const ja = {
     compact_mode: "コンパクトモード",
     compact_mode_description: "間隔を狭くしてより多くのコンテンツを表示します",
     enable_shortcuts_description:
-      "アプリ全体でキーボードショートカットを有効にします",
+      "アプリ全体でキーボードショートカットを使用します",
     font_size_small: "小",
     font_size_default: "デフォルト",
     font_size_large: "大",
@@ -5112,7 +5301,7 @@ export const ja = {
     address_change_unavailable: "{{email}} は利用できません",
     address_change_same_as_current: "すでにお使いのアドレスです",
     address_change_check_failed:
-      "Aster Mail はこのアドレスを確認できませんでした。しばらくしてからもう一度お試しください。",
+      "このアドレスを確認できませんでした。しばらくしてからもう一度お試しください。",
     address_change_review_title: "変更内容を確認する",
     address_change_from: "現在",
     address_change_to: "変更後",
@@ -5126,7 +5315,7 @@ export const ja = {
     address_change_type_to_confirm: "確認のため {{email}} と入力してください",
     address_change_password_title: "本人確認",
     address_change_password_body: "続けるには、パスワードを入力してください。",
-    address_change_code_resent: "Aster Mail が新しいコードを送信しました。",
+    address_change_code_resent: "新しいコードを送信しました。",
     address_change_code_title: "確認コードを入力",
     address_change_code_body:
       "{{email}} に届いた 6 桁のコードを確認してください。15 分で期限が切れます。",
@@ -5138,7 +5327,7 @@ export const ja = {
       "アドレスは変更されましたが、暗号化キーの更新が完了していません。完了するまで、新しいアドレスはキーに含まれません。",
     address_change_updating_key: "暗号鍵を更新しています",
     address_change_failed:
-      "アドレスの変更が完了しませんでした。もう一度お試しください。",
+      "アドレスを変更できませんでした。もう一度お試しください。",
     address_change_code_too_many:
       "誤ったコードの入力が多すぎます。新しいコードを受け取るには、変更を最初からやり直してください。",
     address_change_code_expired:
@@ -5159,7 +5348,7 @@ export const ja = {
     address_change_resend_too_soon:
       "次のコードをリクエストする前に少しお待ちください。",
     address_change_send_failed:
-      "Aster Mail はコードを送信できませんでした。数分後にもう一度お試しください。",
+      "コードを送信できませんでした。数分後にもう一度お試しください。",
     address_change_invalid_address:
       "このアドレスは使用できません。別のアドレスを選んでください。",
     address_change_locked_account_kind:
@@ -5168,7 +5357,7 @@ export const ja = {
       "独自ドメインのアドレスはここでは変更できません。",
     address_change_locked_unavailable: "アドレスの変更は現在利用できません。",
     address_change_eligibility_failed:
-      "Aster Mail はアドレスを変更できるかどうかを確認できませんでした。",
+      "アドレスを変更できるかどうかを確認できませんでした。",
     address_change_domain_label: "ドメイン",
     primary_address_set: "プライマリアドレスを更新しました",
     primary_address_reset: "既定のアドレスに戻す",
@@ -5188,16 +5377,16 @@ export const ja = {
       "このエイリアスを再有効化するにはアップグレードしてください",
     invalid_address: "有効なメールアドレスを入力してください。",
     alias_already_taken:
-      "このエイリアスはすでに使われています。別のものでしたら使えます。",
+      "このエイリアスはすでに使われています。別のエイリアスをお試しください。",
     alias_create_failed:
-      "このエイリアスを保存できませんでした。もう一度お試しください。ほかのエイリアスは変更されていません。",
+      "このエイリアスを作成できませんでした。もう一度お試しください。ほかのエイリアスは変更されていません。",
     alias_generate_failed:
-      "現在エイリアスを生成できませんでした。もう一度お試しください。",
+      "エイリアスを生成できませんでした。もう一度お試しください。",
     alias_invalid:
-      "このエイリアスは有効ではありません。使用できるのは英数字、ドット、アンダースコア、ハイフンです。",
+      "このエイリアスは無効です。英数字、ドット、アンダースコア、ハイフンのみを使用してください。",
     domain_not_available:
-      "このドメインは現在ご利用いただけません。別のものでしたら使えます。",
-    failed_create_address: "もう一度お試しください。",
+      "このドメインは現在ご利用いただけません。別のドメインをお試しください。",
+    failed_create_address: "このアドレスを保存できませんでした。もう一度お試しください。",
     domain_limit_reached: "ドメインの上限に達しました",
     add_custom_domain: "カスタムドメインを追加",
     domain_name_label: "ドメイン名",
@@ -5206,7 +5395,7 @@ export const ja = {
       "このドメインを追加できませんでした。もう一度お試しください。ほかのドメインは変更されていません。",
     configure_dns_for: "{{domain}}のDNSを設定",
     dns_instruction_login:
-      "ドメインレジストラまたはDNSプロバイダーにログインしてください",
+      "ドメインレジストラまたはDNSプロバイダーにサインインしてください",
     dns_instruction_navigate: "ドメインのDNS管理に移動してください",
     dns_instruction_add_txt:
       "以下に表示されるホストと値で新しいTXTレコードを追加してください",
@@ -5234,72 +5423,80 @@ export const ja = {
     security_auto: "自動",
     security_implicit: "暗黙的",
     security_none: "なし",
-    email_required: "メールアドレスが必要です。",
+    email_required: "メールアドレスを入力してください。",
     valid_email_required:
-      "有効なメールアドレスのようには見えません。name@example.com のような形式でしたら使えます。",
-    incoming_server_required: "受信メールサーバーが必要です。",
+      "有効なメールアドレスを入力してください（例: name@example.com）。",
+    incoming_server_required: "受信メールサーバーを入力してください。",
     private_address_error:
-      "ここには、ローカルやプライベートのアドレスではなく、公開されているメールサーバーを指定する必要があります。プロバイダから提供された公開ホスト名でしたら使えます。",
-    username_required: "このアカウントにはユーザー名が必要です。",
-    password_required: "このアカウントにはパスワードが必要です。",
+      "ローカルやプライベートのアドレスではなく、公開されているメールサーバーを入力してください。プロバイダーから提供された公開ホスト名を使用してください。",
+    username_required: "このアカウントのユーザー名を入力してください。",
+    password_required: "このアカウントのパスワードを入力してください。",
     connection_timeout_error: "5 〜 120 秒のタイムアウトを入力してください。",
     fill_server_first:
-      "接続をテストするには、先にサーバー、ユーザー名、パスワードが必要です。",
-    fill_smtp_first: "テストするには、先に送信サーバーの情報が必要です。",
-    fill_connection_first: "テストするには、先に接続情報が必要です。",
+      "接続をテストするには、先にサーバー、ユーザー名、パスワードを入力してください。",
+    fill_smtp_first: "送信サーバーをテストするには、先にその情報を入力してください。",
+    fill_connection_first: "接続をテストするには、先に接続情報を入力してください。",
     connection_test_failed:
-      "接続テストが通りませんでした。下のサーバー、ポート、パスワードが確認のポイントです。保存済みの接続には変更ありません。",
-    account_updated: "アカウントを正常に更新しました",
-    account_added: "アカウントを正常に追加しました",
+      "接続テストに失敗しました。下のサーバー、ポート、パスワードを確認してください。保存済みの接続は変更されていません。",
+    account_updated: "アカウントを更新しました",
+    account_added: "アカウントを追加しました",
     account_settings_not_saved:
       "アカウントは保存されましたが、同期設定と詳細設定は保存されませんでした",
     failed_update_account:
       "このアカウントを更新できませんでした。もう一度お試しください。以前の設定が引き続き有効です。",
-    failed_add_account: "もう一度お試しください。",
-    switch_failed: "もう一度お試しください。",
-    unexpected_error: "もう一度お試しください。",
+    failed_add_account: "このアカウントを追加できませんでした。もう一度お試しください。",
+    switch_failed: "アカウントを切り替えられませんでした。もう一度お試しください。",
+    unexpected_error: "問題が発生しました。もう一度お試しください。",
     failed_sync:
-      "同期は完了せず、自動的に再試行されます。両側のメールは安全です。",
+      "同期が完了しませんでした。Aster Mail が自動的に再試行します。両側のメールは安全です。",
     failed_delete_emails_external:
       "リンクしたアカウントからこれらのメールを削除できませんでした。もう一度お試しください。",
     failed_fetch_folders_external:
       "リンクしたアカウントのフォルダーを読み込めませんでした。もう一度お試しください。",
     external_sign_in_rejected:
       "メールサーバーがこのユーザー名とパスワードを受け付けませんでした。もう一度確認してください。プロバイダでアプリパスワードが必要な場合は、そちらを入力してください。",
+    external_mailbox_access_off:
+      "メールプロバイダはサインインを受け付けましたが、メールボックスを開きませんでした。このアカウントを使用するには、メールアカウントの設定で IMAP アクセスをオンにしてから、もう一度お試しください。",
     external_server_unreachable:
       "Aster Mail はこのメールサーバーに接続できませんでした。サーバー名、ポート、セキュリティ設定を確認してから、もう一度お試しください。",
     external_reconnect_required:
       "このアカウントに保存されたサインイン情報は、プロバイダで受け付けられなくなりました。引き続き使用するには、アカウントを再接続してください。",
     external_message_rejected:
       "このアカウントのメールサーバーがこのメッセージの送信を拒否しました。",
+    external_send_reconnect_required: "このアカウントから送信するには、アカウントを再接続して Aster Mail にメールの送信を許可してください。",
+    external_provider_not_ready: "プロバイダはサインインを受け付けましたが、Aster Mail 用のメールボックスはまだ開かれていません。数分待ってから、もう一度お試しください。",
+    oauth_folder_picker_title: "同期するフォルダを選択",
+    oauth_folder_picker_description: "Aster Mail は選択したフォルダのメールのみをコピーします。受信トレイは選択済みです。",
+    oauth_folder_picker_load_failed: "このアカウントのフォルダを読み込めませんでした。",
+    oauth_folder_picker_none_selected: "フォルダを 1 つ以上選択してください。",
+    oauth_folder_picker_start: "同期を開始",
     show_password_toggle: "パスワードを表示",
     hide_password_toggle: "パスワードを非表示",
     hide_smtp_password: "SMTPパスワードを非表示",
     show_smtp_password: "SMTPパスワードを表示",
-    please_enter_password: "続行するにはパスワードが必要です。",
-    please_enter_2fa_code: "ここには認証アプリの現在のコードが必要です。",
+    please_enter_password: "続行するにはパスワードを入力してください。",
+    please_enter_2fa_code: "認証アプリに表示されている現在のコードを入力してください。",
     invalid_2fa_code:
-      "そのコードは一致しませんでした。認証アプリの現在のコードでしたら通ります。",
+      "そのコードは一致しません。認証アプリに表示されている現在のコードを入力してください。",
     incorrect_password_error:
       "パスワードが正しくありません。もう一度お試しください。アカウントはロックされていません。",
-    failed_retrieve_auth: "もう一度お試しください。",
+    failed_retrieve_auth: "サインイン情報を読み込めませんでした。もう一度お試しください。",
     failed_verify_password:
       "パスワードが正しくありません。もう一度お試しください。",
     failed_export_private_key:
-      "現在鍵をエクスポートできませんでした。もう一度お試しください。鍵は変更されていません。",
+      "鍵をエクスポートできませんでした。もう一度お試しください。鍵は変更されていません。",
     type_regenerate: "regenerateと入力",
     client_side_encryption: "クライアントサイド暗号化",
     client_side_encryption_description:
       "すべての暗号化はデータがデバイスから送信される前にブラウザ内で行われます",
-    zero_knowledge_storage: "ゼロ知識ストレージ",
+    zero_knowledge_storage: "ゼロアクセスストレージ",
     zero_knowledge_storage_description:
       "私たちは保存されたあなたのデータを読むことができません。キーを持っているのはあなただけです。",
     email_content_attachments: "メール本文と添付ファイル",
     folder_names_structure: "フォルダ名と構造",
     drafts_signatures: "下書きと署名",
     contact_information_label: "連絡先情報",
-    auto_discover_keys_description:
-      "メール作成時にWKDとキーサーバーを自動的に検索します",
+    auto_discover_keys_description: "作成中に WKD、DANE、鍵サーバーで受信者の鍵を検索します",
     key_published_wkd: "WKDにキーを公開しました",
     key_removed_wkd: "WKDからキーを削除しました",
     failed_publish_wkd:
@@ -5313,9 +5510,9 @@ export const ja = {
       "公開鍵を鍵サーバーに公開できませんでした。もう一度お試しください。",
     mailto_unregister_manual:
       "Aster Mail で mailto リンクを開かないようにするには、ブラウザの設定でハンドラを削除します。",
-    failed_save_setting: "設定を保存できませんでした。もう一度お試しください。",
+    failed_save_setting: "この設定を保存できませんでした。もう一度お試しください。",
     keys_cannot_remove_keyservers:
-      "鍵を公開鍵サーバーに公開すると、後から取り下げることはできません。公開する前に、よく検討する価値があります。",
+      "公開鍵サーバーに鍵を公開すると、後から削除することはできません。公開する前に慎重にご検討ください。",
     copied_to_clipboard: "クリップボードにコピーしました",
     category_storage_limits: "ストレージと制限",
     category_email_features: "メール機能",
@@ -5346,7 +5543,7 @@ export const ja = {
     feature_recovery_codes: "リカバリーコード",
     feature_password_folders: "パスワード保護フォルダ",
     feature_session_management: "セッション管理",
-    feature_login_notifications: "ログイン通知",
+    feature_login_notifications: "サインイン通知",
     feature_encrypted_exports: "暗号化エクスポート",
     feature_hardware_key: "ハードウェアキーサポート",
     feature_no_ads: "広告なし",
@@ -5424,25 +5621,25 @@ export const ja = {
     enter_password_to_confirm: "確認のためパスワードを入力",
     password_min_8: "8 文字以上で入力してください。",
     passwords_do_not_match_folder:
-      "2 つのパスワードが一致しません。再入力すると解決することが多いです。",
+      "パスワードが一致しません。もう一度入力してください。",
     choose_stronger_password:
-      "このパスワードは推測されやすいものです。より長く、または変化のあるものにすると安全に保てます。",
-    enter_password_required: "続行するにはパスワードが必要です。",
-    enter_current_password_required: "現在のパスワードを入力してください",
+      "このパスワードは強度が不十分です。より長く、変化に富んだパスワードを使用してください。",
+    enter_password_required: "続行するにはパスワードを入力してください。",
+    enter_current_password_required: "現在のパスワードを入力してください。",
     new_password_min_8: "8 文字以上で入力してください。",
     new_passwords_do_not_match:
-      "2 つのパスワードが一致しません。再入力すると解決することが多いです。",
+      "パスワードが一致しません。もう一度入力してください。",
     choose_stronger_new_password:
-      "このパスワードは推測されやすいです。より長く、より多様な文字を使ったパスワードのほうが安全です。",
-    enter_password_confirm_required: "続行するにはパスワードが必要です。",
+      "このパスワードは強度が不十分です。より長く、変化に富んだパスワードを使用してください。",
+    enter_password_confirm_required: "続行するにはパスワードを入力してください。",
     no_password_recovery_title: "このパスワードは復元できません。",
     no_password_recovery_desc:
-      "このパスワードを忘れた場合、このフォルダを誰も復元することはできません。なくさない場所に保存しておくことが大切です。",
+      "このパスワードを忘れた場合、誰もこのフォルダを復元できません。安全な場所に保管してください。",
     folder_protected_desc:
       "このフォルダは保護されています。コンテンツにアクセスするにはパスワードを入力してください。",
     remove_protection_warning_title: "このフォルダのパスワードを解除します。",
     remove_protection_warning_desc:
-      "解除後は、アカウントにサインインしている人なら誰でも、別途パスワードを入力せずにこのフォルダを読めるようになります。解除すると、アカウント自体をしっかり守っておくことの重要度が上がります。",
+      "解除後は、アカウントにサインインしている人なら誰でも、別途パスワードを入力せずにこのフォルダを読めるようになります。アカウント自体がしっかり保護されていることを確認してください。",
     password_strength_label: "パスワード強度",
     all_emails_conversations: "すべてのメールと会話",
     drafts_templates: "下書きとテンプレート",
@@ -5493,11 +5690,11 @@ export const ja = {
     codes_remaining_count: "残り{{remaining}}/{{total}}",
     codes_used_count: "{{used}}個使用済み",
     running_low_warning:
-      "リカバリーコードの残りが少なくなっています。新しいセットを生成して安全な場所に保存しておくと安心です。",
+      "リカバリーコードの残りが少なくなっています。新しいセットを生成して、安全な場所に保管してください。",
     download_pdf: "PDFをダウンロード",
     regenerate_codes_label: "コードを再生成",
     regenerate_codes_warning:
-      "新しいコードを生成すると、現在のリカバリーコードはすぐに使えなくなります。このウィンドウを閉じる前に、新しいセットを安全な場所に保存しておくと安心です。",
+      "新しいコードを生成すると、現在のリカバリーコードはすぐに使えなくなります。このウィンドウを閉じる前に、新しいセットを安全な場所に保存してください。",
     end_to_end_encrypted: "エンドツーエンド暗号化",
     all_data_protected: "すべてのデータはゼロアクセス暗号化で保護されています",
     pgp_compatible: "PGP互換",
@@ -5517,14 +5714,9 @@ export const ja = {
       "このエイリアスから返信する際に送信者名として表示されます。",
     aliases_description:
       "メインの受信トレイに転送される別のメールアドレスを作成します。プライバシーの保護や受信メールの整理に使用できます。",
-    twin_address_title: "対応するアドレス",
-    twin_address_reserved_description:
-      "{{ address }} はあなたのアカウント用に予約されているため、他の人は登録できません。このアドレスで送受信したくなったら、エイリアスとして作成してください。",
-    twin_address_available_description:
-      "{{ address }} はもう一方の Aster ドメインで対応するアドレスです。このアドレスで送受信するには、エイリアスとして作成してください。",
-    twin_address_title_multiple: "対応するアドレス",
-    twin_address_multiple_description:
-      "{{ local_part }} は {{ count }} 個の Aster ドメインであなたのアカウント用に予約されているため、他の人は登録できません。このアドレスで送受信したくなったら、エイリアスとして作成してください。",
+    twin_address_reserved: "あなた用に予約済み",
+    twin_address_available: "利用可能",
+    twin_address_reserved_multiple: "{{ count }} 個のドメインで予約済み",
     twin_address_create: "エイリアスを作成",
     twin_address_dismiss: "閉じる",
     custom_domain_addresses_note:
@@ -5532,9 +5724,9 @@ export const ja = {
     alias_taken_try_different:
       "このエイリアスは既に使用されています。別の名前を試してください。",
     upgrade_plan_more_aliases:
-      "プランをアップグレードして、より多くのエイリアスと追加機能をアンロックしましょう。",
+      "プランをアップグレードすると、より多くのエイリアスを作成でき、さらに多くの機能を利用できます。",
     upgrade_plan_more_domains:
-      "プランをアップグレードして、より多くのドメインと追加機能をアンロックしましょう。",
+      "プランをアップグレードすると、より多くのドメインを追加でき、さらに多くの機能を利用できます。",
     custom_domains_not_available: "カスタムドメインは利用できません",
     no_aliases_yet:
       "追加のエイリアスはまだありません。プライバシーを保護するために作成しましょう。",
@@ -5627,7 +5819,7 @@ export const ja = {
     configure_dns_description:
       "各ステップに従ってドメインを設定してください。AsterはDNS経由でレコードを直接確認します。",
     domain_input_description:
-      "ドメイン名を入力してください。追加後にDNSセットアップのガイドが表示されます。",
+      "ドメイン名を入力してください。追加後、Aster がDNSセットアップを案内します。",
     domain_limit_all_used:
       "現在のプランの{{count}}個のドメインをすべて使用しました。",
     domain_without_www_note: "wwwやhttps://なしでドメインを入力してください",
@@ -5765,6 +5957,72 @@ export const ja = {
     bimi_step_of: "ステップ {current}/{total}",
     bimi_step_publish: "公開",
     bimi_title: "ブランドロゴ",
+    mta_sts_title: "MTA-STS",
+    mta_sts_set_up: "設定",
+    mta_sts_state_locked: "有料プラン",
+    mta_sts_state_retiring: "無効化中",
+    mta_sts_state_pending_dns: "DNS を待機中",
+    mta_sts_state_pending_certificate: "証明書を発行中",
+    mta_sts_state_live: "有効",
+    mta_sts_state_attention: "要確認",
+    mta_sts_row_off: "このドメイン宛てのメールに暗号化接続を必須にします。",
+    mta_sts_row_locked: "ホスト型 MTA-STS は Nova、Supernova、Duo、Family で利用できます。",
+    mta_sts_row_retiring: "ポリシーを無効にしています。送信者のキャッシュの有効期限が切れると、暗号化は必須ではなくなります。",
+    mta_sts_row_pending_dns: "MTA-STS の設定に表示されている DNS レコードを追加してください。",
+    mta_sts_row_pending_dns_managed: "Aster が DNS レコードを追加しています。数分かかる場合があります。",
+    mta_sts_row_pending_certificate: "DNS レコードは設定済みです。Aster が証明書を発行しています。",
+    mta_sts_row_live: "送信者はポリシーを見つけて利用できます。",
+    mta_sts_row_attention: "変更がありました。MTA-STS の設定を開いて確認してください。",
+    mta_sts_row_inactive: "MTA-STS を設定するには、まずこのドメインを認証してください。",
+    mta_sts_attention_plan: "ご利用のプランにはホスト型 MTA-STS が含まれていません。ポリシーを維持するには、プランをアップグレードしてください。",
+    mta_sts_attention_domain: "このドメインは認証されていないため、Aster はポリシーを配信していません。再度配信するには、ドメインを認証してください。",
+    mta_sts_attention_certificate: "Aster はポリシーホストの証明書を発行できませんでした。CNAME レコードが表示された値と一致していることを確認してから、もう一度確認してください。",
+    mta_sts_attention_records: "1 つ以上の DNS レコードが見つからないか、一致していません。表示された値に合わせて更新してください。",
+    mta_sts_record_policy_host: "ポリシーホスト",
+    mta_sts_record_policy_id: "ポリシー ID",
+    mta_sts_record_tls_reporting: "TLS レポート",
+    mta_sts_record_optional: "任意",
+    mta_sts_status_ok: "検出済み",
+    mta_sts_status_missing: "未検出",
+    mta_sts_status_wrong: "不一致",
+    mta_sts_status_stale: "古い ID",
+    mta_sts_status_multiple: "複数のレコード",
+    mta_sts_error_throttled: "変更の頻度が高すぎます。数分待ってから、もう一度お試しください。",
+    mta_sts_error_registrar: "Aster はレジストラの DNS レコードを更新できませんでした。しばらくしてから、もう一度お試しください。",
+    mta_sts_error_record_conflict: "このドメインには別の MTA-STS レコードがすでにあります。削除してから、もう一度お試しください。",
+    mta_sts_error_domain_in_use: "このドメインの MTA-STS は別のアカウントですでに設定されています。",
+    mta_sts_error_capacity: "現在、Aster は新しい MTA-STS ポリシーを設定できません。しばらくしてから、もう一度お試しください。",
+    mta_sts_error_not_verified: "MTA-STS を有効にする前に、このドメインを認証してください。",
+    mta_sts_error_unsupported: "このドメインではホスト型 MTA-STS を利用できません。",
+    mta_sts_error_not_enabled: "このドメインでは MTA-STS が有効になっていません。",
+    mta_sts_locked_description: "ホスト型 MTA-STS は、ほかのメールサーバーに対し、暗号化された接続でのみお使いのドメインへメールを配信するよう伝えます。Nova、Supernova、Duo、Family で利用できます。",
+    mta_sts_intro: "MTA-STS は、ほかのメールサーバーに対し、暗号化され検証された接続でのみお使いのドメインへメールを配信するよう伝えます。ポリシーファイルとその証明書は Aster がホストします。",
+    mta_sts_mode_label: "モード",
+    mta_sts_mode_testing: "テスト",
+    mta_sts_mode_testing_description: "送信者は接続の問題を報告しますが、安全な接続に失敗してもメールを配信します。まずこのモードから始めてください。",
+    mta_sts_mode_enforce: "強制",
+    mta_sts_mode_enforce_description: "送信者は安全に接続できない場合、メールを配信しません。",
+    mta_sts_turn_on: "有効にする",
+    mta_sts_turning_on: "有効にしています",
+    mta_sts_save_mode: "モードを保存",
+    mta_sts_records_title: "DNS レコード",
+    mta_sts_records_description: "これらのレコードを DNS プロバイダで追加してください。Aster が自動的に確認します。",
+    mta_sts_records_managed: "このドメインの DNS は Aster が管理しており、これらのレコードを自動的に追加します。",
+    mta_sts_tls_reporting_description: "TLS レポートのレコードは任意です。接続の問題を Aster に報告するよう送信者に依頼します。",
+    mta_sts_certificate_pending: "Aster がポリシーホストの証明書を発行しています。通常は数分で完了します。",
+    mta_sts_live_message: "ポリシーは {url} で公開されています。",
+    mta_sts_policy_preview: "ポリシーファイル",
+    mta_sts_retiring_message: "MTA-STS を無効にしています。{date} までは送信者にモード none のポリシーが配信され、その後 Aster は配信を停止します。MTA-STS を維持するには、もう一度有効にしてください。",
+    mta_sts_turn_off: "MTA-STS を無効にする",
+    mta_sts_turn_off_description: "送信者のキャッシュ済みポリシーの有効期限が切れると、暗号化接続は必須ではなくなります。",
+    mta_sts_turn_off_title: "MTA-STS を無効にしますか？",
+    mta_sts_turn_off_body: "送信者がキャッシュを更新できるよう、Aster はモード none のポリシーを 8 日間配信してから配信を停止します。その後、DNS レコードを削除できます。",
+    mta_sts_turn_off_confirm: "無効にする",
+    mta_sts_check_again: "もう一度確認",
+    mta_sts_checking: "確認中",
+    mta_sts_last_checked: "最終確認: {date}",
+    mta_sts_plan_feature: "ホスト型 MTA-STS",
+    mta_sts_plan_feature_description: "Aster がカスタムドメインの MTA-STS ポリシーをホストするため、送信者は暗号化された接続でのみメールを配信します。",
     bimi_turn_off: "オフにする",
     bimi_turn_off_body:
       "ロゴのホスティングはすぐに停止し、受信トレイには代わりにデフォルトのアイコンが表示されます。",
@@ -5779,7 +6037,7 @@ export const ja = {
     catch_all_description:
       "このドメインの任意のアドレスに送信されたメールを受信します",
     set_host_root:
-      "ホストを@に設定してください（ドメイン名は入力しないでください。プロバイダーが自動的に追加します）",
+      "ホストを@に設定してください。ドメイン名はプロバイダーが自動的に追加するため、入力しないでください。",
     use_exact_host:
       "以下に表示される正確なホスト/名前を使用してください（セレクタープレフィックスを含む）",
     verification_description:
@@ -5795,38 +6053,38 @@ export const ja = {
     verification_help:
       "ほとんどのレジストラにはDNSまたはゾーンエディターセクションがあります。「レコードの追加」や「DNSの管理」などのオプションを探してください。レコードタイプとしてTXTを選択してください。",
     mx_help:
-      "MXレコードは他のメールサーバーにドメインのメールの配送先を指定します。優先度の数値はサーバーが試される順序を決定します（低い = 最初）。",
+      "MXレコードは、ドメイン宛てのメールの配送先を他のメールサーバーに伝えます。優先度の数値はサーバーが試される順序を決め、数値が小さいものから順に試されます。",
     spf_help:
       "SPFレコードはドメインのメール送信が許可されているメールサーバーを指定するTXTレコードです。ドメインごとにSPFレコードは1つだけ存在する必要があります。",
     dkim_help:
       "DKIMはEd25519暗号署名を使用します。Asterを通じて送信される各メールは秘密鍵で署名され、受信サーバーはDNS内のこの公開鍵を使用して署名を確認します。",
     dmarc_help:
       "DMARCはSPFとDKIMを基にして、認証されていないメールの処理方法を制御します。「quarantine」ポリシーは受信者に疑わしいメールをスパムとしてフラグするよう指示します。",
-    host_required: "{{label}}のホストは必須です",
+    host_required: "{{label}}のホストを入力してください。",
     host_invalid_characters:
-      "{{label}} サーバーに使用できない文字が含まれています。mail.example.com のようにホスト名だけでしたら使えます。",
+      "{{label}} サーバー名に無効な文字が含まれています。mail.example.com のようにホスト名のみを入力してください。",
     host_private_address:
-      "ローカルやプライベートのアドレスではなく、公開されているメールサーバーを指定してください。プロバイダから提供された公開ホスト名を使用できます。",
+      "ローカルやプライベートのアドレスではなく、公開されているメールサーバーを入力してください。プロバイダーから提供された公開ホスト名を使用してください。",
     incoming_server_invalid:
-      "有効なサーバーアドレスではありません。imap.example.com のようにホスト名だけでしたら使えます。",
+      "有効なサーバーアドレスではありません。imap.example.com のようにホスト名のみを入力してください。",
     incoming_port_error: "1 〜 65535 のポート番号を入力してください。",
     incoming_mail_server: "受信メールサーバー",
     smtp_server: "SMTPサーバー",
-    smtp_server_required: "SMTPサーバーのホストは必須です",
+    smtp_server_required: "SMTPサーバーのホストを入力してください。",
     smtp_server_invalid:
-      "有効な送信サーバーではありません。smtp.example.com のようにホスト名だけでしたら使えます。",
+      "有効な送信サーバーではありません。smtp.example.com のようにホスト名のみを入力してください。",
     smtp_private_address_error:
-      "ローカルやプライベートのアドレスではなく、公開されているメールサーバーを指定してください。プロバイダから提供された公開ホスト名を使用できます。",
+      "ローカルやプライベートのアドレスではなく、公開されているメールサーバーを入力してください。プロバイダーから提供された公開ホスト名を使用してください。",
     smtp_port_error: "1 〜 65535 のポート番号を入力してください。",
-    smtp_username_required: "SMTPユーザー名は必須です",
-    smtp_password_required: "SMTPパスワードは必須です",
+    smtp_username_required: "SMTPユーザー名を入力してください。",
+    smtp_password_required: "SMTPパスワードを入力してください。",
     label_color_invalid:
-      "この色は有効な選択肢ではありません。パレットの中の色でしたら使えます。",
+      "この色は使用できません。パレットから選択してください。",
     smtp_test_failed:
-      "送信サーバーのテストが通りませんでした。下のサーバー、ポート、パスワードが確認のポイントです。",
+      "送信サーバーのテストに失敗しました。下のサーバー、ポート、パスワードを確認してください。",
     deleted_emails_count: "{{count}}件のメールを削除しました",
     edit_external_account_description:
-      "外部アカウントの設定を更新します。認証情報を更新するには再入力してください。",
+      "外部アカウントの設定を更新します。認証情報を変更するには、もう一度入力してください。",
     add_external_account_description:
       "外部のPOP3またはIMAPアカウントを接続してメールをインポートします。",
     account_info: "アカウント情報",
@@ -5866,10 +6124,10 @@ export const ja = {
     syncing_progress: "同期中（{{processed}}/{{total}}）",
     fetching_emails: "メールを取得中...",
     sync_failed:
-      "同期は完了せず、自動的に再試行されます。両側のメールは安全です。",
+      "同期が完了しませんでした。Aster Mail が自動的に再試行します。両側のメールは安全です。",
     not_synced: "未同期",
     sync_failed_detail:
-      "{{time}} の前回の同期は完了しませんでした。もう一度試すか、アカウントのパスワードを確認すると、解決することが多いです。",
+      "{{time}} の前回の同期は完了しませんでした。もう一度お試しいただくか、アカウントのパスワードを確認してください。",
     external_accounts: "外部アカウント",
     external_accounts_description:
       "外部のメールアカウントを接続して、他のプロバイダーからメールをインポートして送信できます。",
@@ -5945,7 +6203,148 @@ export const ja = {
     unreadable_entries_notice:
       "一部の項目はこのデバイスで読み取れないため、ここには表示されません。",
     external_accounts_limit_reached:
-      "接続できるアカウントは最大 5 つです。別のアカウントを追加するには、まず 1 つ削除してください。",
+      "接続できるアカウントは最大 {{count}} つです。別のアカウントを追加するには、まず 1 つ削除してください。",
+    ext_v2_smtp_verify_failed: "SMTP サーバーがサインインを拒否しました。サーバー、ポート、ユーザー名、パスワードを確認して、もう一度お試しください。",
+    ext_v2_send_only_credentials_invalid: "送信設定の一部が無効です。各項目を確認して、もう一度お試しください。",
+    ext_v2_mode_invalid: "このアカウントの種類はサポートされていません。",
+    ext_v2_mode_unavailable: "このアカウントの種類はご利用のアカウントでは使用できません。",
+    ext_v2_from_not_verified: "このアカウントからは、確認済みのアドレスでのみ送信できます。",
+    ext_v2_account_paused_send: "このアカウントは一時停止中のため、送信できません。再開するには、プランをアップグレードするか、別のアカウントを削除してください。",
+    ext_v2_account_changed: "編集中にこのアカウントが変更されました。ページを再読み込みして、もう一度お試しください。",
+    ext_v2_test_throttled: "接続テストの回数が多すぎます。数分待ってから、もう一度お試しください。",
+    ext_v2_send_only_limit_reached: "ご利用のプランの送信専用アカウントの上限に達しました。",
+    ext_v2_sync_limit_reached: "ご利用のプランの同期アカウントの上限に達しました。",
+    ext_v2_protocol_tooltip_smtp: "アカウントの SMTP サーバー経由で送信します",
+    ext_v2_send_only_badge: "送信専用",
+    ext_v2_send_only_tooltip: "Aster Mail はこのアドレスから送信しますが、メールは取得しません。",
+    ext_v2_plan_paused_badge: "一時停止中",
+    ext_v2_plan_paused_tooltip: "このアカウントはプランの上限を超えているため、一時停止されています。再開するには、プランをアップグレードしてください。",
+    ext_v2_sync_limit_footer: "同期アカウントの上限に達しました。送信専用アカウントは引き続き追加できます。",
+    ext_v2_send_only_limit_footer: "送信専用アカウントの上限に達しました。同期アカウントは引き続き追加できます。",
+    ext_v2_mode_chooser_title: "アカウントを追加",
+    ext_v2_mode_chooser_description: "Aster Mail でこのアカウントをどのように使うか選択してください。",
+    ext_v2_mode_sync_title: "メールを同期",
+    ext_v2_mode_sync_description: "Aster Mail がアカウントからメールを取得し、そのアカウントから送信することもできます。",
+    ext_v2_mode_send_only_title: "送信専用",
+    ext_v2_mode_send_only_description: "アドレスの SMTP サーバー経由で送信します。Aster Mail がメールを取得することはありません。",
+    ext_v2_upgrade_badge: "アップグレード",
+    ext_v2_send_only_add_title: "送信専用アカウントを追加",
+    ext_v2_send_only_edit_title: "送信専用アカウントを編集",
+    ext_v2_send_only_description: "メールプロバイダの SMTP 情報を入力してください。Aster Mail はパスワードを暗号化し、このアカウントからメールを取得することはありません。",
+    ext_v2_from_address: "差出人アドレス",
+    ext_v2_from_name: "表示名",
+    ext_v2_send_only_verify_note: "保存すると、Aster Mail は SMTP サーバーにサインインしてこの情報を確認します。",
+    ext_v2_send_only_verifying: "確認中...",
+    ext_v2_field_host_invalid: "有効な SMTP サーバー名を入力してください。",
+    ext_v2_field_port_invalid: "ポート 465、587、または 2525 を使用してください。",
+    ext_v2_field_username_invalid: "有効なユーザー名を入力してください。",
+    ext_v2_field_password_invalid: "有効なパスワードを入力してください。",
+    ext_v2_field_from_address_invalid: "有効なメールアドレスを入力してください。",
+    ext_v2_field_from_name_invalid: "表示名は 1 行で、128 文字以内にしてください。",
+    ext_v2_usage_send_only_accounts: "送信専用アカウント",
+    ext_v2_oauth_limit_reason: "ご利用のプランの外部アカウントの上限に達しました。",
+    ext_v2_upgrade_send_only_note: "プランをアップグレードすると、送信専用アカウントをさらに追加できます。",
+    ext_v2_plan_free_import: "1、一方向の取り込み",
+    ext_v2_plan_tip_external_accounts: "IMAP または POP3 で、ほかのメールアカウントのメールを Aster Mail に取り込みます。Free プランでは、1 つのアカウントのメールを一方向で取り込みます。",
+    ext_v2_plan_f_send_only_accounts: "送信専用アカウント",
+    ext_v2_plan_tip_send_only_accounts: "別のアドレスから、その SMTP サーバー経由で送信します。Aster Mail がこれらのアカウントのメールを取得することはありません。",
+    ext_v2_plan_f_two_way_sync: "双方向同期",
+    ext_v2_plan_tip_two_way_sync: "Aster Mail でメールを既読にしたり、スターを付けたり、移動や削除をしたりすると、同じ変更がもう一方のアカウントにも反映されます。",
+    ext_v2_plan_f_instant_sync: "即時同期",
+    ext_v2_plan_tip_instant_sync: "ほかのアカウントの新着メールは、スケジュールを待たずに配信と同時に届きます。",
+    ext_v2_plan_f_source_cleanup: "元のアカウントから削除",
+    ext_v2_plan_tip_source_cleanup: "メールが Aster Mail に安全に保存されたら、もう一方のアカウントから古いコピーを削除します。",
+    ext_v2_plan_f_catch_all_send: "任意のキャッチオールアドレスから送信",
+    ext_v2_plan_tip_catch_all_send: "キャッチオールを有効にしたカスタムドメインの任意のアドレスから送信や返信ができます。",
+    ext_v2_plan_f_custom_domain_primary: "カスタムドメインをメインアドレスに",
+    ext_v2_plan_tip_custom_domain_primary: "独自ドメインのアドレスをアカウントのメインアドレスにできます。",
+    ext_v2_plan_feat_external_accounts: "双方向同期の外部アカウント {{value}} 件",
+    ext_v2_plan_desc_external_accounts: "双方向同期、即時配信、元のアカウントの古いメールの整理",
+    ext_v2_plan_synced_accounts_suffix: "外部アカウント (双方向同期)",
+    ext_v2_rule_field_source: "受信経路",
+    ext_v2_rule_source_aster: "Aster のアドレス",
+    ext_v2_notify_sources_title: "受信元",
+    ext_v2_notify_sources_description: "新着メールを通知する受信元を選択します。",
+    ext_v2_notify_source_all: "すべての新着メール",
+    ext_v2_notify_source_none: "なし",
+    ext_v2_notify_source_save_failed: "通知設定を保存できませんでした。もう一度お試しください。",
+    ext_v2_source_removed: "削除された受信元",
+    ext_v2_source_device: "デバイスからの読み込み",
+    ext_v2_source_forwarding: "転送されたメール",
+    ext_v2_protocol_tooltip_oauth: "プロバイダにサインインして接続されています。Aster Mail がパスワードを見ることはありません。",
+    ext_v2_all_limits_footer: "同期アカウントと送信専用アカウントの上限に達しました。追加するには、アカウントを削除するかプランをアップグレードしてください。",
+    ext_v2_usage_synced_accounts: "同期アカウント",
+    ext_v2_usage_over_limit_note: "プランの上限を超えたアカウントは一時停止されています。再開するには、プランをアップグレードするかアカウントを削除してください。",
+    ext_v2_label_description: "Aster Mail はこのアカウントのメールにこのラベルを付けます。",
+    ext_v2_folders_inbox_note: "受信トレイは常に同期されます。同期したいほかのフォルダを選択してください。",
+    ext_v2_tls_description: "サーバーへの接続を暗号化します。",
+    ext_v2_smtp_same_description: "受信メールのユーザー名とパスワードで送信サーバーにサインインします。",
+    ext_v2_folders_selected: "{{total}} 件中 {{selected}} 件を選択",
+    ext_v2_sync_frequency_description: "Aster Mail がこのアカウントの新着メールを確認する頻度です。",
+    ext_v2_advanced_description: "暗号化方式と接続タイムアウト。",
+    ext_v2_tls_method_description: "サーバーへの接続の暗号化方式です。",
+    ext_v2_timeout_description: "接続が失敗するまでサーバーを待つ秒数です。",
+    ext_v2_two_way_needs_imap: "双方向同期は、IMAP アカウントとサインインで接続したアカウントでのみ利用できます。",
+    ext_v2_two_way_unverified: "双方向同期をオンにするには、まずこのアカウントへの接続をテストしてください。",
+    ext_v2_two_way_needs_folders: "双方向同期をオンにするには、まず同期するフォルダを選択してください。",
+    ext_v2_cleanup_needs_two_way: "サーバー上のメールを整理するには、まず双方向同期をオンにしてください。",
+    ext_v2_two_way_title: "双方向同期",
+    ext_v2_two_way_label: "変更をこのアカウントに反映する",
+    ext_v2_two_way_description: "Aster でメールを既読にしたり、フラグを付けたり、移動や削除をしたりすると、同じ変更が {{email}} にも反映されます。",
+    ext_v2_two_way_on: "双方向同期はオンです。",
+    ext_v2_two_way_off: "双方向同期はオフです。",
+    ext_v2_two_way_confirm_title: "双方向同期をオンにしますか？",
+    ext_v2_two_way_confirm_message: "Aster でメールを既読にする、フラグを付ける、移動する、または削除すると、同じ変更が {{email}} にも反映されます。Aster で削除したメッセージは {{email}} でもゴミ箱に移動します。",
+    ext_v2_two_way_confirm_action: "オンにする",
+    ext_v2_two_way_matching: "Aster は既存のメールを {{email}} と照合しています。これまでに {{count}} 件のメッセージを照合しました。",
+    ext_v2_two_way_pending: "{{count}} 件の変更が同期待ちです。",
+    ext_v2_two_way_failing: "{{count}} 件の変更が {{email}} に反映されませんでした。Aster が自動的に再試行します。",
+    ext_v2_two_way_up_to_date: "すべての変更が同期済みです。",
+    ext_v2_two_way_paused_no_trash: "Aster が {{email}} のゴミ箱フォルダを見つけられないため、双方向同期は一時停止しています。",
+    ext_v2_cleanup_title: "サーバーのクリーンアップ",
+    ext_v2_cleanup_description: "Aster が保存した後、{{email}} の古いメールをゴミ箱に移動します。フラグ付きのメールはそのまま残ります。",
+    ext_v2_cleanup_label: "メールをゴミ箱に移動するまでの期間",
+    ext_v2_cleanup_never: "しない",
+    ext_v2_cleanup_days: "{{count}} 日後",
+    ext_v2_cleanup_review_title: "最初のクリーンアップを確認",
+    ext_v2_cleanup_review_description: "Aster が何かを移動する前に、最初のクリーンアップの対象を確認してください。",
+    ext_v2_cleanup_preview: "確認",
+    ext_v2_cleanup_summary_count: "{{count}} 件のメッセージが {{email}} のゴミ箱に移動されます。",
+    ext_v2_cleanup_summary_none: "移動の対象になるほど古いメッセージはまだありません。対象になるとクリーンアップが実行されます。",
+    ext_v2_cleanup_summary_oldest: "最も古いメッセージ：{{date}}",
+    ext_v2_cleanup_summary_folders: "フォルダ：{{folders}}",
+    ext_v2_cleanup_skipped_flagged: "フラグ付きの {{count}} 件のメッセージはそのまま残ります。",
+    ext_v2_cleanup_skipped_no_id: "Aster が確実に照合できないため、{{count}} 件のメッセージはそのまま残ります。",
+    ext_v2_cleanup_confirm: "クリーンアップをオンにする",
+    ext_v2_cleanup_active: "{{count}} 日より古いメールは、Aster が保存した後に {{email}} のゴミ箱に移動されます。",
+    ext_v2_cleanup_confirmed: "サーバーのクリーンアップはオンです。",
+    ext_v2_cleanup_saved: "クリーンアップの設定を保存しました。",
+    ext_v2_cleanup_paused_plan: "ご利用のプランに含まれていないため、クリーンアップは一時停止しています。",
+    ext_v2_cleanup_paused_no_trash: "Aster が {{email}} のゴミ箱フォルダを見つけられないため、クリーンアップは一時停止しています。",
+    ext_v2_cleanup_history: "クリーンアップ履歴",
+    ext_v2_cleanup_history_empty: "まだクリーンアップは実行されていません。",
+    ext_v2_cleanup_run_moved: "{{eligible}} 件中 {{moved}} 件のメッセージを移動しました",
+    ext_v2_cleanup_run_skipped: "{{count}} 件スキップ",
+    ext_v2_cleanup_run_in_progress: "実行中",
+    ext_v2_forwarding_title: "転送用アドレス",
+    ext_v2_forwarding_description: "{{email}} のパスワードを共有せずにメールを受信できます。このアドレスに送信されたメールには {{label}} ラベルが付きます。",
+    ext_v2_forwarding_step_copy: "上のアドレスをコピーします。",
+    ext_v2_forwarding_step_add: "{{email}} の設定で、このアドレスにメールを転送するように設定します。",
+    ext_v2_forwarding_step_confirm: "{{email}} から確認メッセージが送信された場合、{{label}} ラベルが付いて Aster に届きます。",
+    ext_v2_forwarding_create: "アドレスを作成",
+    ext_v2_forwarding_created: "転送用アドレスを作成しました。",
+    ext_v2_forwarding_last_received: "最後の受信：{{date}}",
+    ext_v2_forwarding_never_received: "まだメールを受信していません",
+    ext_v2_forwarding_hidden: "このアドレスはこのデバイスでは表示できません。新しいアドレスを取得するには、置き換えてください。",
+    ext_v2_forwarding_replace: "置き換える",
+    ext_v2_forwarding_replace_title: "転送用アドレスを置き換えますか？",
+    ext_v2_forwarding_replace_message: "Aster は新しいアドレスを作成し、古いアドレスでのメールの受け付けを停止します。その後、{{email}} の転送設定を更新してください。",
+    ext_v2_forwarding_replaced: "転送用アドレスを置き換えました。",
+    ext_v2_forwarding_remove: "削除",
+    ext_v2_forwarding_remove_title: "転送用アドレスを削除しますか？",
+    ext_v2_forwarding_remove_message: "Aster はこのアドレスでのメールの受け付けを停止します。受信済みのメールは Aster に残ります。",
+    ext_v2_forwarding_removed: "転送用アドレスを削除しました。",
+    ext_v2_forwarding_limit: "ご利用のプランの転送用アドレスの上限に達しました。",
     no_allowed_senders: "許可した送信者はいません",
     add_senders_allowlist_hint:
       "送信者やドメインを追加して、メールが常に受信トレイに届くようにします",
@@ -5969,6 +6368,9 @@ export const ja = {
     duplicates_skipped: "{{count}}件の重複をスキップしました",
     import_attachments_filled: "以前にインポートした {{count}} 件のメッセージに添付ファイルを追加しました",
     import_attachment_daily_limit: "本日のインポート添付ファイルの上限に達したため、一部のメッセージは添付ファイルなしでインポートされました。追加するには、明日同じファイルをもう一度インポートしてください。",
+    import_review_attachments_free: "{{count}} 件のメッセージに添付ファイルがあります。無料プランでは、これらのメッセージは添付ファイルなしで取り込まれます。添付ファイルも取り込むには、インポートする前にアップグレードしてください。",
+    import_attachments_skipped_free: "無料プランのファイルインポートには添付ファイルが含まれないため、{{count}} 件のメッセージは添付ファイルなしで取り込まれました。添付ファイルを追加するには、アップグレードしてから同じファイルをもう一度インポートしてください。メッセージが重複することはありません。",
+    import_attachments_skipped_retry: "{{count}} 件のメッセージは添付ファイルなしで取り込まれました。添付ファイルを追加するには、後で同じファイルをもう一度インポートしてください。メッセージが重複することはありません。",
     import_review_ready: "{{count}} 件のメールをインポートできます。",
     import_review_ready_one: "{{count}} 件のメールをインポートできます。",
     import_review_trash_found: "そのうち {{count}} 件は以前のアカウントのゴミ箱にありました。移動先を選択してください。",
@@ -5993,9 +6395,16 @@ export const ja = {
       "{{count}}件の下書きとチャットをスキップしました",
     import_invalid_skipped:
       "差出人または内容のない{{count}}件のメッセージをスキップしました",
+    import_too_large_skipped:
+      "{{count}} 件のメールは {{limit}} MB の上限を超えているため、インポートされませんでした",
     import_folder_hint:
       "メールが見つかりませんか？スパムと送信済みフォルダを確認してください。インポートされたメールがそこに分類されている場合があります。",
     n_failed_count: "{{count}} 件失敗",
+    import_failure_read_failed: "ファイルから読み取れなかった項目: {{count}}",
+    import_failure_prepare_failed: "インポートの準備ができなかった項目: {{count}}",
+    import_failure_server_rejected: "サーバーが受け付けなかった項目: {{count}}",
+    import_failure_upload_failed: "アップロードできなかった項目: {{count}}。接続を確認してください。",
+    import_retry_failed: "失敗した項目を再試行",
     import_folders_skipped:
       "{{count}} 件のフォルダを作成できなかったため、その中のメールは受信トレイに入っています。",
     import_folders_skipped_other:
@@ -6006,13 +6415,13 @@ export const ja = {
     import_labels_skipped:
       "{{count}} 件のラベルを作成できなかったため、該当するメールはラベルなしでインポートされます。",
     storage_quota_reached:
-      "ストレージが満杯です。プランをアップグレードするか、メールを削除すると、追加のインポート用に空きを作れます。",
+      "ストレージが満杯です。追加のインポート用に空きを作るには、プランをアップグレードするか、メールを削除してください。",
     no_emails_in_file:
       "選択したファイルにメールが見つかりませんでした。各ファイルがサポートされている形式 (MBOX、EML、CSV、PST) であることを確認してください。",
     import_failed:
       "インポートを完了できませんでした。もう一度お試しください。既存のデータは変更されていません。",
     failed_to_parse_file:
-      "このファイルは読み取れませんでした。別のファイルでしたら使えます。",
+      "このファイルを読み取れませんでした。別のファイルをお試しください。",
     plan_storage_value: "{{value}}のストレージ",
     plan_aliases_count: "{{count}}個のエイリアス",
     plan_domains_count: "{{count}}個のドメイン",
@@ -6020,7 +6429,7 @@ export const ja = {
     keeps_copy: "コピーを保持",
     vacation_reply_title: "不在時自動返信",
     vacation_reply_description:
-      "不在時に受信メールへの自動返信を設定します。送信者/受信者のメタデータのみを使用し、メール内容にはアクセスしません。",
+      "不在時に受信メールへの自動返信を設定します。送信者と受信者のメタデータのみを使用し、メール内容にはアクセスしません。",
     vacation_reply_subject: "件名",
     vacation_reply_body: "メッセージ",
     vacation_reply_start_date: "開始日",
@@ -6038,8 +6447,8 @@ export const ja = {
     vacation_reply_empty: "自動返信が設定されていません",
     vacation_reply_saved: "自動返信を保存しました",
     vacation_reply_deleted: "自動返信を削除しました",
-    vacation_reply_toggled_on: "自動返信を有効にしました",
-    vacation_reply_toggled_off: "自動返信を無効にしました",
+    vacation_reply_toggled_on: "自動返信をオンにしました",
+    vacation_reply_toggled_off: "自動返信をオフにしました",
     blocked_senders_title: "ブロックした送信者",
     blocked_senders_description:
       "ブロックした送信者からのメールは自動的に受信トレイからフィルタリングされます。",
@@ -6051,7 +6460,7 @@ export const ja = {
     blocked_senders_count: "{{count}}人のブロックした送信者",
     blocked_date: "ブロック日 {{date}}",
     snooze_description:
-      "不要な購読をスリープ状態にします。スヌーズした送信者は自動的に受信トレイからフィルタリングされます。",
+      "不要な購読をスヌーズします。スヌーズした送信者は、Aster が自動的に受信トレイから除外します。",
     active_count: "アクティブ（{{count}}）",
     snoozed_count: "スヌーズ中（{{count}}）",
     snooze_count: "スヌーズ（{{count}}）",
@@ -6059,9 +6468,25 @@ export const ja = {
     scanning_progress: "スキャン中（{{processed}}/{{total}}）",
     no_snoozed_senders: "スヌーズした送信者はいません",
     no_subscriptions_detected: "購読は検出されませんでした",
+    delete_selected_subscriptions: "削除 ({{count}})",
+    delete_subscriptions_title: "{{count}} 件の購読を削除しますか?",
+    delete_subscriptions_body: "削除した項目は復元できません。送信者から再びメールが届くと、このリストに再び表示されます。",
+    bulk_unsubscribe_pages_note: "ウェブサイトを使う送信者は次に一覧表示されるので、1 件ずつ完了できます。",
+    bulk_unsubscribe_position: "{{current}} / {{total}}",
+    bulk_unsubscribe_pages_title: "各ウェブサイトで完了する",
+    bulk_unsubscribe_pages_body: "これらの送信者は自動リクエストを受け付けていません。ページを開いて配信を停止し、完了としてマークしてください。",
+    bulk_unsubscribe_mark_done: "完了としてマーク",
+    bulk_unsubscribe_summary_title: "配信停止の結果",
+    bulk_unsubscribe_summary_automatic: "自動で配信停止",
+    bulk_unsubscribe_summary_website: "ウェブサイトで配信停止",
+    bulk_unsubscribe_summary_skipped: "スキップ",
+    bulk_unsubscribe_summary_failed: "配信停止できませんでした",
+    bulk_unsubscribe_summary_note: "スキップした送信者と配信停止できなかった送信者は、アクティブの一覧に残ります。",
+    subscriptions_deleted: "{{count}} 件の購読を削除しました",
+    delete_subscriptions_failed: "選択した購読を削除できませんでした。もう一度お試しください。",
     snoozed_appear_here: "スヌーズした送信者はここに表示されます",
     scan_inbox_description:
-      "「受信トレイをスキャン」をクリックしてニュースレターやマーケティングメールを検出します",
+      "ニュースレターやマーケティングメールを検出するには、「受信トレイをスキャン」をクリックしてください",
     emails_count: "{{count}}通のメール",
     newsletter: "ニュースレター",
     social: "ソーシャル",
@@ -6077,7 +6502,7 @@ export const ja = {
     signature_off_description: "メールに署名は追加されません。",
     signature_auto_description:
       "デフォルトの署名が新しいメールに自動的に追加されます。",
-    signature_manual_description: "メール作成時に手動で署名を挿入できます。",
+    signature_manual_description: "メールを作成するときに、手動で署名を挿入できます。",
     your_signatures: "あなたの署名（{{count}}）",
     add_signature: "署名を追加",
     signature_name: "署名の名前",
@@ -6094,7 +6519,7 @@ export const ja = {
     signature_image_invalid:
       "追加できるのは PNG、JPEG、GIF、WebP の画像のみです。",
     signature_image_failed:
-      "この画像は追加できませんでした。別のファイルをお試しください。",
+      "この画像を追加できませんでした。別のファイルをお試しください。",
     signature_divider_limit:
       "署名に追加できる区切り線は最大 {{count}} 本です。",
     plain_text_hint: "プレーンテキストのみ。改行で書式設定してください。",
@@ -6113,10 +6538,10 @@ export const ja = {
     signature_alias: "適用先",
     signature_alias_default: "すべてのエイリアス（デフォルト）",
     signature_alias_in_use:
-      "このエイリアスはすでに別の署名で使われています。別のものでしたら使えます。",
+      "このエイリアスはすでに別の署名で使われています。別のエイリアスを選択してください。",
     signature_placement_inherit: "グローバル設定を使用",
     signature_alias_conflict_error:
-      "このエイリアスはすでに別の署名で使われています。ここで別のエイリアスを選ぶと使えます。",
+      "このエイリアスはすでに別の署名で使われています。別のエイリアスを選択してください。",
     email_templates_title: "メールテンプレート",
     email_templates_description:
       "再利用可能なメールテンプレートを作成・管理します。すべてのテンプレートはエンドツーエンドで暗号化されます。",
@@ -6130,7 +6555,7 @@ export const ja = {
     template_content_placeholder:
       "[名前]様\n\n会議の日程を調整したいのですが...\n\nよろしくお願いいたします",
     placeholders_hint:
-      "使用時にカスタマイズするために[名前]、[日付]などのプレースホルダーを使用できます。",
+      "[名前]や[日付]などのプレースホルダーを使用して、メールごとに内容をカスタマイズできます。",
     update_template: "テンプレートを更新",
     create_template: "テンプレートを作成",
     no_templates_yet: "テンプレートはまだありません",
@@ -6142,7 +6567,7 @@ export const ja = {
     auto_delete_spam_after: "スパムの自動削除期間",
     auto_delete_trash_after: "ゴミ箱の自動削除期間",
     auto_delete_trash_description:
-      "この期間より古いゴミ箱のメールは完全に削除されます。",
+      "メールはゴミ箱に移動してからこの期間が過ぎると完全に削除されます。",
     spam_delete_hint: "この期間を過ぎたスパムメールは完全に削除されます",
     save_changes: "変更を保存",
     spam_low: "低",
@@ -6172,7 +6597,7 @@ export const ja = {
     status_in_progress: "進行中",
     status_completed: "完了",
     status_failed: "失敗",
-    status_cancelled: "キャンセル",
+    status_cancelled: "キャンセル済み",
     status_interrupted: "中断",
     import_interrupted_hint:
       "残りを追加するには、同じファイルをもう一度インポートしてください。メールボックスにすでにあるメッセージは Aster Mail がスキップします。",
@@ -6187,8 +6612,8 @@ export const ja = {
     export_settings: "設定をエクスポート",
     import_settings_button: "設定をインポート",
     invalid_settings_format:
-      "このファイルは想定している設定の形式と一致しません。別のエクスポートでしたら使えます。現在の設定には変更ありません。",
-    settings_imported: "設定を正常にインポートしました",
+      "このファイルは想定している設定の形式と一致しません。別のエクスポートファイルをお試しください。現在の設定は変更されていません。",
+    settings_imported: "設定をインポートしました",
     rule_name_optional: "ルール名（任意）",
     rule_name_placeholder: "例：仕事のメール、ニュースレターのバックアップ...",
     conditions: "条件",
@@ -6221,7 +6646,7 @@ export const ja = {
     tls_information: "TLS情報",
     run_health_check: "ヘルスチェックを実行",
     connection_failed:
-      "接続できませんでした。設定をもう一度確認してから試すと、解決することが多いです。",
+      "接続できませんでした。設定を確認して、もう一度お試しください。",
     removed_forwarding_rule: "転送ルール「{{ name }}」を削除しました",
     removed_forwarding_rules_count: "{{ count }}件の転送ルールを削除しました",
     customize_toolbar: "ツールバーをカスタマイズ",
@@ -6236,6 +6661,7 @@ export const ja = {
     swipe_left: "左にスワイプ",
     swipe_right: "右にスワイプ",
     swipe_none: "なし",
+    swipe_toggle_read: "既読または未読にする",
     swipe_actions_description:
       "メールを左右にスワイプしたときの動作を選択します。",
     badges_title: "バッジ",
@@ -6264,9 +6690,9 @@ export const ja = {
     quiet_hours_schedule_description: "おやすみ時間の開始と終了を設定します",
     conversation_grouping: "会話のグループ化",
     conversation_grouping_description: "同じ会話のメールをまとめて表示します",
-    conversation_grouping_confirm_title: "本当によろしいですか？",
+    conversation_grouping_confirm_title: "会話のグループ化をオフにしますか？",
     conversation_grouping_confirm_description:
-      "会話のグループ化をオフにすると、返信をまとめる代わりに各メールが個別のアイテムとして受信トレイに表示されます。メールのスレッドを追跡しにくくなる場合があります。",
+      "各メールが返信とまとめられず、受信トレイに個別のアイテムとして表示されます。スレッドを追いにくくなる場合があります。",
     show_message_size: "メッセージサイズを表示",
     relative_dates: "相対的な日付",
     relative_dates_description:
@@ -6312,7 +6738,7 @@ export const ja = {
     change_plan_description:
       "請求ポータルからサブスクリプションのアップグレードまたはダウングレードを行えます",
     checkout_welcome:
-      "Aster へようこそ！サブスクリプションが有効になりました。",
+      "Aster へようこそ。サブスクリプションが有効になりました。",
     grace_period_remaining:
       "プランが無料に戻るまで、お支払い方法を更新できる残り日数は {{days}} 日です。",
     update_payment_method: "お支払い方法を更新",
@@ -6391,9 +6817,9 @@ export const ja = {
     bill_addon_summary: "追加ストレージ {size}",
     bill_addon_pick_size: "追加する容量を選択してください",
     storage_addons_description:
-      "もっとスペースが必要ですか？アカウントに追加の暗号化ストレージを購入できます。",
+      "容量を増やすには、アカウントに暗号化ストレージを追加してください。",
     storage_purchase_coming_soon:
-      "ストレージアドオンは近日公開予定です。お楽しみに！",
+      "ストレージアドオンは近日公開予定です。",
     per_month_short: "/月",
     add_storage: "ストレージを追加",
     popular: "人気",
@@ -6406,7 +6832,7 @@ export const ja = {
     no_active_addons: "有効なストレージアドオンはありません。",
     confirm_cancel_addon: "ストレージアドオンをキャンセル",
     confirm_cancel_addon_description:
-      "このストレージアドオンをキャンセルしてもよろしいですか？追加ストレージは現在の請求期間の終了まで利用できます。",
+      "このストレージアドオンをキャンセルしますか？追加ストレージは現在の請求期間の終了まで利用できます。",
     addon_purchase_failed:
       "アドオンの購入を開始できませんでした。もう一度お試しください。請求内容は変更されていません。",
     addon_cancel_failed:
@@ -6432,14 +6858,13 @@ export const ja = {
     subscribe: "登録する",
     free_plan_includes: "エイリアス3つ · カスタムドメイン1つ",
     upgrade_for_more:
-      "アップグレードしてストレージ、エイリアス、機能を増やしましょう",
+      "アップグレードすると、ストレージ、エイリアス、機能が増えます",
     free_upgrade_title: "{{plan}} でもっと使える",
     free_upgrade_price_note: "プランは月額 {{price}} から。",
-    upgrade_for_more_short: "アップグレードで解放",
+    upgrade_for_more_short: "アップグレードで機能を拡張",
     plans_coming_soon:
-      "プランのサブスクリプションは近日公開予定です。お楽しみに！",
-    free_plan_description:
-      "現在は無料プランをご利用中です。以下の有料プランで、より多くのストレージ、エイリアス、機能をご利用いただけます。",
+      "プランのサブスクリプションは近日公開予定です。",
+    free_plan_description: "有料プランでは、ストレージとエイリアスが増え、カスタムドメインも使えます。",
     free_plan_banner_title: "無料プランをご利用中です",
     plan_f_storage: "{{value}}の暗号化ストレージ",
     plan_f_attachments: "最大{{value}}の添付ファイル",
@@ -6523,10 +6948,10 @@ export const ja = {
     plan_f_quiet_hours: "おやすみモード",
     storage_approaching_title: "ストレージが残り少なくなっています。",
     storage_approaching_description:
-      "ストレージの 75 % 以上を使用しています。古いメールを整理するか、プランをアップグレードすると、容量切れになる前に余裕を持てます。",
+      "ストレージの 75 % 以上を使用しています。容量不足を避けるには、古いメールを削除するか、プランをアップグレードしてください。",
     storage_warning_title: "ストレージの残量が少なくなっています。",
     storage_warning_description:
-      "ストレージの 90 % 以上を使用しています。メールを整理するか、プランをアップグレードすると、新着メールを引き続き受け取れます。",
+      "ストレージの 90 % 以上を使用しています。メールを引き続き受信するには、メールを削除するか、プランをアップグレードしてください。",
     storage_overview_description:
       "何が容量を使っているかを確認して、不要なものを削除できます。",
     storage_promo_title: "追加ストレージがお得です",
@@ -6539,6 +6964,11 @@ export const ja = {
       "ストレージを追加するには、最初にオプションを選択します。",
     storage_promo_cta: "アドオンを見る",
     storage_used_of_total: "{{total}} 中 {{used}} を使用",
+    inbox_footer_legal: "法的情報",
+    inbox_footer_terms: "利用規約",
+    inbox_footer_privacy: "プライバシー",
+    inbox_footer_other_device_activity: "別のデバイスでの最終アクティビティ: {{time}}",
+    inbox_footer_only_this_device: "サインインしているのはこのデバイスのみです",
     storage_nudge_almost_title: "ストレージの空き容量がわずかです",
     storage_nudge_critical_title: "ストレージがほぼいっぱいです",
     storage_nudge_full_title: "ストレージがいっぱいです",
@@ -6572,14 +7002,14 @@ export const ja = {
       "{{count}} 件を完全に削除して {{size}} を解放します。この操作は取り消せません。",
     storage_locked_title: "ストレージが満杯です。",
     storage_locked_description:
-      "空き容量ができるまで、新着メールは一時停止します。メールを削除するか、プランをアップグレードすると、再び受信できるようになります。既存のメールは安全です。",
+      "空き容量ができるまで、新着メールの受信は一時停止されます。再び受信するには、メールを削除するか、プランをアップグレードしてください。既存のメールは安全です。",
     storage_locked_bounce_warning:
-      "空き容量ができなければ、{{days}} 日後に新着メールは差し戻されます。メールを整理するか、まもなくアップグレードすると、引き続き受け取れます。",
+      "空き容量を確保しないと、{{days}} 日後に受信メールは差し戻されます。メールを引き続き受信するには、メールを削除するか、プランをアップグレードしてください。",
     storage_full:
       "ストレージが満杯です。空きを作るには、プランをアップグレードするか、メールを削除してください。",
     plan_limit_reached:
       "現在のプランの上限に達しました。プランをアップグレードするか、一部の項目を削除して空きを作ってください。",
-    upgrade_to_unlock: "アップグレードして解放",
+    upgrade_to_unlock: "アップグレードで機能を拡張",
     usage_overview: "使用状況の概要",
     usage_overview_description: "プラン機能の現在の使用状況を確認できます。",
     usage_aliases: "メールエイリアス",
@@ -6590,7 +7020,7 @@ export const ja = {
     usage_storage: "ストレージ",
     usage_linked_accounts: "サインイン中のアカウント",
     upgrade_linked_accounts_note:
-      "お使いのアカウントはすべて安全です。これは、このデバイスが同時にサインインした状態で保持できるアカウントの数です。",
+      "お使いのアカウントには影響ありません。この上限は、このデバイスで同時にサインインした状態を保てるアカウントの数です。",
     upgrade_linked_accounts_link: "複数アカウントの仕組みを見る",
     usage_of: "{{current}} / {{limit}}",
     usage_unlimited: "無制限",
@@ -6599,7 +7029,7 @@ export const ja = {
     promo_code: "プロモーションコード",
     promo_code_placeholder: "プロモーションコードを入力",
     apply_promo: "適用",
-    promo_applied: "プロモーションコードが適用されました！",
+    promo_applied: "プロモーションコードを適用しました",
     promo_invalid:
       "このプロモコードは有効ではありません。コードを確認して、もう一度お試しください。",
     promo_expired: "このプロモコードはすでに有効期限が切れています。",
@@ -6632,7 +7062,7 @@ export const ja = {
     autorenew_notice_short:
       "カードでお支払いの場合、プランは自動更新されます。次回の請求を止めるには、更新日より前に「設定」で解約してください。",
     payment_complete: "お支払い完了",
-    payment_success: "お支払いが完了しました！",
+    payment_success: "お支払いが完了しました",
     payment_failed:
       "お支払い方法に請求できませんでした。もう一度試すか、設定 > 請求でお支払い方法を更新してください。",
     payment_activation_pending:
@@ -6649,6 +7079,8 @@ export const ja = {
     plan_everything_in: "{{plan}}のすべての機能に加えて",
     compare_features_show: "プランごとに機能を比較",
     compare_features_hide: "比較を非表示",
+    plan_compare_included: "含まれる",
+    plan_compare_not_included: "含まれない",
     compare_plans: "すべてのプランを比較",
     feature: "機能",
     manage_payment_methods: "お支払い方法を管理",
@@ -6703,7 +7135,7 @@ export const ja = {
     cancel_impact_description_nodate: "現在の請求期間が終了すると:",
     cancel_impact_loading: "アカウントへの影響を確認しています...",
     cancel_impact_unavailable:
-      "現在、詳細を読み込めませんでした。このまま続行できます。",
+      "詳細を読み込めませんでした。このままキャンセルできます。",
     cancel_impact_storage:
       "ストレージが {{current}} から {{after}} に減ります。",
     cancel_impact_storage_over:
@@ -6811,7 +7243,7 @@ export const ja = {
     cancel_password_required:
       "キャンセルの意思を確認するためにパスワードが必要です。",
     cancel_confirm_description:
-      "サブスクリプションをキャンセルしてもよろしいですか？プランは現在の請求期間の終了まで有効です。",
+      "サブスクリプションをキャンセルしますか？プランは現在の請求期間の終了まで有効です。",
     cancel_password_error:
       "プランをキャンセルできませんでした。パスワードを確認して、もう一度お試しください。プランと請求に変更はありません。",
     credits: "クレジット",
@@ -6825,11 +7257,11 @@ export const ja = {
     credits_toggle_failed:
       "この設定を保存できませんでした。もう一度お試しください。以前の値が引き続き有効です。",
     credits_earn_first:
-      "この機能を有効にするにはまずクレジットを獲得してください",
+      "この機能をオンにするには、クレジットを獲得してください",
     recent_transactions: "最近の取引",
     view_all_transactions: "すべて表示",
     no_credits_yet:
-      "まだクレジットがありません。紹介やギフトカードでクレジットを獲得しましょう！",
+      "まだクレジットがありません。紹介やギフトカードでクレジットを獲得できます。",
     credit_type_referral_reward: "紹介報酬",
     credit_type_referral_commission: "紹介コミッション",
     credit_type_admin_grant: "ボーナス",
@@ -6853,7 +7285,7 @@ export const ja = {
     checkout_card_details: "カード情報",
     checkout_full_features_title: "{{plan}} の機能",
     checkout_leave_warning:
-      "支払いの手続き中です。ここで離れると完了しません。",
+      "支払いの手続き中です。ここで離れると、支払いは完了しません。",
     checkout_pay_amount: "{{amount}} を支払う",
     checkout_review_title: "確認して支払う",
     checkout_what_you_get: "含まれるもの",
@@ -6927,7 +7359,7 @@ export const ja = {
       "エイリアスを自分の別の Aster アカウントに移動できます。",
     plan_tip_allowlist: "フィルタで止まる差出人でも、指定すれば受信できます。",
     plan_tip_contact_sync:
-      "macOS と iOS の連絡先、Android の DAVx5、その他の CardDAV クライアントと連絡先を同期できます。デバイス上で動作する Aster Bridge アプリを利用します。",
+      "macOS と iOS の連絡先、Android の DAVx5、その他の CardDAV クライアントと連絡先を同期できます。デバイスに Aster Bridge アプリが必要です。",
     plan_tip_custom_categories:
       "独自の受信トレイタブを作り、どのメールを振り分けるか決められます。",
     plan_tip_email_export:
@@ -7100,10 +7532,10 @@ export const ja = {
     eml_import: "EML",
     delete_signature_title: "署名を削除",
     delete_signature_message:
-      "この署名を削除してもよろしいですか？この操作は元に戻せません。",
+      "この署名を削除しますか？この操作は元に戻せません。",
     delete_template_title: "テンプレートを削除",
     delete_template_message:
-      "このテンプレートを削除してもよろしいですか？この操作は元に戻せません。",
+      "このテンプレートを削除しますか？この操作は元に戻せません。",
     password_label: "パスワード",
     two_factor_code_label: "二要素認証コード",
     type_delete_to_confirm: "確認するには{word}と入力してください",
@@ -7134,7 +7566,7 @@ export const ja = {
     domain_purchase_pay_with: "支払い方法",
     domain_purchase_pay_card: "カード",
     domain_purchase_buy: "{{price}}で購入",
-    domain_purchase_error: "購入に失敗しました。もう一度お試しください。",
+    domain_purchase_error: "購入を完了できませんでした。もう一度お試しください。",
     domain_purchase_error_taken:
       "このドメインはたった今取得されました。別のドメインを選んでください。",
     domain_purchase_error_limit:
@@ -7155,38 +7587,38 @@ export const ja = {
       "登録前にこのドメインが取得されてしまいました。お支払いは返金されました。",
     domain_purchase_try_instead: "代わりにこちらはいかがですか",
     domain_purchase_empty_subtitle:
-      "単語、名前、またはドメイン全体を入力してください。販売しているすべての末尾を調べて、空いているものを表示します。",
+      "単語、名前、またはドメイン全体を入力してください。販売しているすべての末尾を調べて、利用可能なものを表示します。",
     domain_purchase_empty_included:
       "すべてのドメインに設定済みの DNS と無制限のアドレスが付き、レジストリが許可する場合は WHOIS 保護も付きます。",
     domain_purchase_terms_inline:
       "ドメインは NameSilo を通じて登録されます。ご購入により、{{aster}}、{{registrar}}、および{{icann}}に同意したものとみなされます。ドメインの作成後、登録は取り消せません。",
-    domain_purchase_empty_title: "何か入力して始めましょう",
+    domain_purchase_empty_title: "名前を入力して検索を開始",
     domain_purchase_search_failed:
-      "検索できませんでした。もう一度お試しください。",
+      "検索を完了できませんでした。もう一度お試しください。",
     domain_purchase_search_rate_limited:
       "検索回数が多すぎます。1分後にもう一度お試しください。",
     domain_purchase_retry: "再試行",
     domain_purchase_step_choose: "名前を選ぶ",
     domain_purchase_step_checkout: "支払い",
     domain_purchase_step_activate: "利用開始",
-    domain_purchase_intro_title: "あなたのメールドメインを見つけましょう",
+    domain_purchase_intro_title: "メールドメインを探す",
     domain_purchase_intro_sub:
-      "2つの簡単な質問に答えるだけで、利用可能なドメインを表示します。",
+      "2つの質問に答えると、利用可能なドメインが表示されます。",
     domain_purchase_intro_name_q:
       "どんな名前にしますか？ビジネス名、プロジェクト名、あなたの名前でも。",
     domain_purchase_intro_name_ph:
       "harborcoffee や alexcarter のように名前を入力してください",
     domain_purchase_intro_tld_q: "お好みの末尾はありますか？",
     domain_purchase_intro_cta: "利用可能なドメインを表示",
-    domain_purchase_intro_skip: "スキップして自分で検索",
+    domain_purchase_intro_skip: "スキップして検索",
     domain_purchase_intro_replay: "ガイド付きスタートを再表示",
     domain_purchase_intro_examples: "または例から始める",
     domain_purchase_intro_tld_title: "次に末尾を選びましょう",
     domain_purchase_intro_tld_sub:
-      "末尾によって価格とアドレスの印象が変わります。迷ったら「すべて」のままにしておけば、条件に合うものをすべて表示します。",
+      "末尾によって価格とアドレスの印象が変わります。迷ったら「すべて」のままにすると、条件に合うものをすべて確認できます。",
     domain_purchase_results_for: "{{name}} の検索結果",
     domain_purchase_results_for_sub:
-      "気に入ったものを選んでください。購入は1分ほどで完了し、新しいアドレスはすぐにメールを受信できるようになります。",
+      "ドメインを選択してください。購入は1分ほどで完了し、完了するとすぐに新しいアドレスでメールを受信できます。",
     domain_purchase_change_name: "名前を変更",
     domain_purchase_purchased_desc:
       "Asterで購入したドメインはここに表示され、自動的にカスタムドメインとして機能します。名前を選んで支払えば、すぐに使い始められます。",
@@ -7360,7 +7792,7 @@ export const ja = {
     domain_purchase_purchased_info:
       "ここには、Asterを通じて購入したドメインが表示されます。レジストリが許可する場合はWHOISプライバシー付きで登録し、メール用DNSをすべて自動設定するので、すぐにアドレスを作成できます。更新はお客様の承認がある場合のみ行われます。後で他のレジストラへ移管したい場合は、サポートチームが移管を承ります。ICANNの規定により、新規登録は最初の60日間は移管できません。",
     domain_purchase_dont_have:
-      "ドメインをお持ちでない場合は、こちらをクリックして購入できます。",
+      "ドメインをお持ちでない場合は、こちらで購入できます。",
     domain_purchase_sort_price: "価格が安い順",
     domain_purchase_leave_title: "Aster Mailを離れますか？",
     domain_purchase_leave_message:
@@ -7373,10 +7805,10 @@ export const ja = {
     domain_purchase_awaiting_note:
       "お支払いはまだ確認できていません。チェックアウトを完了して注文を確定するか、このウィンドウを閉じて後で「購入したドメイン」からお支払いください。",
     domain_purchase_done_warmup:
-      "ご注意: ドメインのDNSがインターネット全体に反映されるまで最大1時間かかることがあり、大手メールプロバイダーは新しいドメインを最初は慎重に扱います。ドメインの実績が増えるにつれて到達率は向上します。",
+      "ドメインのDNSがインターネット全体に反映されるまで最大1時間かかることがあり、大手メールプロバイダーは新しいドメインを最初は慎重に扱います。ドメインの実績が増えるにつれて到達率は向上します。",
     domain_purchase_create_first_address: "最初のアドレスを作成",
     domain_purchase_progress_note:
-      "ドメインの登録とメールボックスの設定を行っています。通常は1分ほどで完了します。",
+      "Aster がドメインを登録し、メールボックスを設定しています。通常は1分ほどで完了します。",
     domain_purchase_complete_cta: "購入を完了",
     domain_purchase_open_checkout: "決済ページを再度開く",
     domain_purchase_cancel_payment_title: "この支払いをキャンセルしますか？",
@@ -7412,6 +7844,13 @@ export const ja = {
     show_badges_in_signature_description:
       "送信メールの署名エリアにバッジを表示します。",
     import_how_it_works: "使い方",
+    regroup_conversations_title: "スレッド",
+    regroup_conversations_label: "インポートしたスレッドをまとめ直す",
+    regroup_conversations_description:
+      "インポートしたメールの返信が別々のメッセージとして表示される場合、Aster がメールを再確認し、各返信を元のスレッドにまとめます。",
+    regroup_conversations_button: "まとめ直す",
+    regroup_conversations_done: "スレッドは最新の状態です。",
+    regroup_conversations_failed: "スレッドをまとめ直せませんでした。しばらくしてからもう一度お試しください。",
     import_oauth_title: "アカウントを接続",
     import_oauth_description:
       "アカウントを接続すると、アーカイブ済みのメール、送信済みのメール、ラベルを含むすべてのメールをインポートできます。Gmail はアプリパスワードで、Outlook はアカウントへのログインで接続します。メールボックスが大きい場合は、完了まで数日かかることがあります。",
@@ -7439,22 +7878,22 @@ export const ja = {
     connected_accounts_sync_now: "今すぐ同期",
     connected_accounts_disconnect: "切断",
     connected_accounts_error:
-      "この連携アカウントは同期に問題が発生しており、自動的に再試行されます。",
+      "この連携アカウントの同期に問題が発生しています。Aster Mail が自動的に再試行します。",
     connected_accounts_app_password_needed:
       "サインインできませんでした。このアカウントには通常のパスワードではなくアプリパスワードが必要です。",
     connected_accounts_password_reauth_needed:
       "サインインできませんでした。アカウントを編集してパスワードを更新してください。",
     connected_accounts_reauth_needed:
-      "再認証が必要です。「再接続」を選ぶと解決します。",
+      "同期を続けるには、「再接続」をクリックしてもう一度サインインしてください。",
     connected_accounts_reconnect: "再接続",
     connected_accounts_enabled: "有効",
     connected_accounts_disabled: "無効",
     oauth_import_success: "{{ provider }}アカウントを接続しました",
     oauth_import_error:
-      "アカウントの接続がうまくいきませんでした: {{reason}}。もう一度試すか、別のプロバイダでしたら使えます。",
+      "アカウントを接続できませんでした: {{reason}}。もう一度お試しいただくか、別のプロバイダーを選択してください。",
     oauth_import_loading: "{{ provider }}に接続中...",
     feature_locked:
-      "これは {{plan}} プランの一部です。アップグレードすると利用できるようになります。",
+      "これは {{plan}} プランの機能です。利用するにはアップグレードしてください。",
     available_on_plan: "{{plan}}以上でご利用いただけます",
     vacation_reply_locked:
       "不在時自動返信を設定して、外出中に自動返信を送信できます",
@@ -7463,13 +7902,13 @@ export const ja = {
     auto_forward_locked: "受信メールを自動的に別のアドレスに転送します",
     subscription_manager_locked:
       "ニュースレターの購読を管理し、一括で購読解除できます",
-    quiet_hours_locked: "特定の時間帯の通知をミュートして集中できます",
+    quiet_hours_locked: "選んだ時間帯の通知をミュートします。",
     folder_lock_locked: "機密フォルダを追加のパスワードで保護します",
     key_rotation_locked:
       "暗号化キーの自動ローテーション間隔をカスタマイズできます",
     receipt_tracking_locked: "レシートメールから購入情報を自動的に抽出します",
     carddav_locked: "CardDAV対応サービスから連絡先をインポート",
-    contact_merge_locked: "重複する連絡先をインテリジェントに結合",
+    contact_merge_locked: "重複する連絡先を結合",
     encrypted_export_locked: "エンドツーエンド暗号化でデータをエクスポート",
     mail_section: "メール",
     about: "アプリについて",
@@ -7493,7 +7932,7 @@ export const ja = {
     rotate_encryption_keys: "暗号化鍵をローテーション",
     key_rotation_required: "鍵のローテーションが必要です",
     forward_secrecy_protection: "前方秘匿性の保護",
-    keys_rotated_successfully: "鍵を正常にローテーションしました",
+    keys_rotated_successfully: "鍵をローテーションしました",
     encryption_keys_updated: "暗号化鍵が更新されました",
     current_key_age: "現在の鍵の経過日数",
     rotate_keys_description_manual:
@@ -7569,7 +8008,7 @@ export const ja = {
     criterion_two_factor: "二段階認証",
     criterion_recovery_email: "確認済みの回復メール",
     criterion_auto_lock: "自動ロック",
-    criterion_login_alerts: "ログインアラート",
+    criterion_login_alerts: "サインインアラート",
     criterion_forward_secrecy: "前方秘匿性",
     action_recommended: "対応をおすすめします",
     two_step_verification_enabled_description:
@@ -7585,7 +8024,7 @@ export const ja = {
     password_weak_recommendation:
       "パスワードをより強力にすることをおすすめします。より長く一意なパスワードへの変更をご検討ください。",
     login_alerts_off_recommendation:
-      "新しいデバイスでアカウントにサインインした際に通知を受け取るには、ログインアラートをオンにしてください。",
+      "新しいデバイスでアカウントにサインインした際に通知を受け取るには、サインインアラートをオンにしてください。",
     block_remote_fonts_description:
       "外部サーバーからのフォントの読み込みをブロックします",
     block_remote_fonts_label: "リモートフォントをブロック",
@@ -7607,8 +8046,8 @@ export const ja = {
     cardholder_name_placeholder: "フルネーム",
     cashapp_redirect_notice:
       "この支払いを承認するためにCash Appにリダイレクトされます。承認後、こちらに戻って完了させてください。",
-    catch_all_disabled: "キャッチオール無効",
-    catch_all_enabled_toast: "キャッチオールを有効にしました",
+    catch_all_disabled: "キャッチオールをオフにしました",
+    catch_all_enabled_toast: "キャッチオールをオンにしました",
     checkout_billing_email: "請求用メールアドレス",
     checkout_billing_postal: "郵便番号",
     checkout_card_cvc: "CVC",
@@ -7623,7 +8062,7 @@ export const ja = {
     checkout_method_wallet: "Apple / Google Pay",
     checkout_pay_now: "今すぐ支払う",
     composing_and_replies: "作成と返信",
-    confirm_remove_key: "このセキュリティキーを削除してもよろしいですか？",
+    confirm_remove_key: "このセキュリティキーを削除しますか？",
     connect_modal_description:
       "{{ provider }} にサインインして、メールを Aster にインポートします。Aster のサーバーが {{ provider }} からメッセージをダウンロードし、保存する前に暗号化します。",
     connect_modal_privacy_note:
@@ -7721,13 +8160,13 @@ export const ja = {
     crypto_native_refund_notice:
       "支払額を超えて送金した場合、超過分は米ドルで Aster アカウントの残高に加算されます。",
     crypto_native_cancel_invoice: "この請求をキャンセル",
-    crypto_native_cancel_failed: "この請求をキャンセルできませんでした。",
+    crypto_native_cancel_failed: "この請求をキャンセルできませんでした。もう一度お試しください。",
     crypto_native_cancel_has_payment:
       "この請求はすでに入金を受け取っているため、キャンセルできません。",
-    crypto_native_paid_title: "完了しました",
-    crypto_native_paid_body: "プランが有効になりました。ありがとうございます！",
+    crypto_native_paid_title: "お支払いが完了しました",
+    crypto_native_paid_body: "プランが有効になりました。ありがとうございます。",
     crypto_native_paid_body_addon:
-      "ストレージアドオンが有効になりました。ありがとうございます！",
+      "ストレージアドオンが有効になりました。ありがとうございます。",
     crypto_native_go_to_inbox: "受信トレイへ",
     crypto_native_view_billing: "請求に戻る",
     crypto_native_invoice_cancelled: "請求をキャンセルしました",
@@ -7854,7 +8293,7 @@ export const ja = {
     crypto_pay_now: "仮想通貨で支払う",
     crypto_renew_link: "仮想通貨で更新",
     crypto_select_term:
-      "期間を選択してください。USDCで一括払いとなり、期間終了まで有効です。自動更新なし。",
+      "期間を選択してください。USDCで一括払いとなり、プランは期間の終了まで有効です。自動更新はされません。",
     crypto_success_toast:
       "仮想通貨でのお支払いを受け付けました。プランが有効になりました。",
     crypto_term_12mo: "1年",
@@ -7863,7 +8302,7 @@ export const ja = {
     crypto_term_3mo: "3ヶ月",
     crypto_term_6mo: "6ヶ月",
     custom_domains_suffix: "カスタムドメイン",
-    delete_domain_cooldown: "削除後、このドメインは30日間再追加できません。",
+    delete_domain_cooldown: "このドメインを削除すると、30日間は再追加できません。",
     delete_domain_warning:
       "このドメインの全アドレスは削除直後からメールを受信できなくなります。この操作は元に戻せません。",
     desktop_bridge_description_short: "お使いのコンピュータ用のAster Bridgeをダウンロードしてください。",
@@ -7990,7 +8429,7 @@ export const ja = {
     dev_unsupported: "非対応",
     disconnect_button: "切断",
     disconnect_confirm:
-      "このアカウントを切断してもよろしいですか？このアカウントから同期済みのメールは、削除を選択しない限り受信トレイに残ります。",
+      "このアカウントを切断しますか？このアカウントから同期済みのメールは、削除を選択しない限り受信トレイに残ります。",
     disconnect_delete_messages_label: "インポートしたメッセージも削除する",
     disconnect_delete_messages_label_count:
       "インポートした{{ count }}件のメールも削除する",
@@ -8006,7 +8445,7 @@ export const ja = {
       "ローテーションによりセレクターが変わるため、以下のホスト名は古いDKIMレコードと異なります。このホストに新しいTXTレコードを作成してください。古いレコードは編集しないでください。確認が成功するまで古いレコードを残してから、その後削除できます。",
     dkim_rotated_warning_title: "新しいDNSレコードとして追加してください",
     domain_pending_hint:
-      "「セットアップを続行」をクリックしてDNSレコードを設定し、ドメインを確認してください。",
+      "DNSレコードを設定してドメインを確認するには、「セットアップを続行」をクリックしてください。",
     domain_placeholder: "example.com",
     downgrade_scheduled:
       "現在の請求期間終了時にダウングレードが予定されています",
@@ -8014,13 +8453,13 @@ export const ja = {
     email_label: "メール：",
     encrypted_storage_suffix: "暗号化ストレージ",
     error_tip_dkim:
-      "署名レコードは長いです。値全体が切れずに貼り付けられているか確認してください。",
+      "署名レコードは長いため、値全体を途中で切らずに貼り付けてください。",
     error_tip_dmarc:
       "一部のDNSプロバイダーはドメインを自動追加します。_dmarc.yourdomain.comではなく、ホストとして_dmarcのみを使用してください。",
     error_tip_mx:
       "MXレコードには優先度10が必要で、上記のメールサーバーを指定する必要があります。",
     error_tip_spf:
-      "すでにSPFレコードがある場合は、上記のものと統合してください。2つのSPFレコードは互いにキャンセルし合います。",
+      "すでにSPFレコードがある場合は、上記のものと統合してください。SPFレコードが2つあると、互いに打ち消し合います。",
     error_tip_txt:
       "TXTレコードには上記の正確な値が必要です。DNS変更が反映されるまで数分かかることがあります。",
     external_accounts_tab: "外部アカウント",
@@ -8031,26 +8470,26 @@ export const ja = {
     f_zero_knowledge: "ゼロアクセスアーキテクチャ",
     failed_create_import_job:
       "インポートを開始できませんでした。もう一度お試しください。既存のメールは安全です。",
-    failed_to_load_allowlist: "もう一度お試しください。",
-    failed_to_load_blocklist: "もう一度お試しください。",
+    failed_to_load_allowlist: "許可リストを読み込めませんでした。もう一度お試しください。",
+    failed_to_load_blocklist: "ブロックリストを読み込めませんでした。もう一度お試しください。",
     feature_tracker_protection: "トラッカー保護",
     ghost_alias_active: "アクティブ",
     ghost_alias_expire_now: "期限切れにする",
     ghost_alias_expire_confirm_title:
       "このゴーストエイリアスを失効させますか？",
     ghost_alias_expire_confirm_message_named:
-      "{{address}} を失効させてもよろしいですか？元に戻すことはできません。猶予期間は{{date}}まで続きます。",
+      "{{address}} は期限切れになると復元できません。猶予期間は{{date}}までです。",
     delete_aliases_confirmation_count:
-      "{{count}} 件のエイリアスを削除してもよろしいですか？この操作は元に戻せません。",
+      "{{count}} 件のエイリアスを削除しますか？この操作は元に戻せません。",
     delete_alias_confirmation_named:
-      "{{address}} を削除してもよろしいですか？この操作は元に戻せません。",
+      "{{address}} を削除しますか？この操作は元に戻せません。",
     delete_address_confirmation_named:
-      "{{address}} を削除してもよろしいですか？この操作は元に戻せません。",
+      "{{address}} を削除しますか？この操作は元に戻せません。",
     alias_directory_delete_title: "ディレクトリを削除",
     alias_directory_delete_message:
-      "ディレクトリ {{address}} を削除してもよろしいですか？このパターンの新しいアドレス宛のメールは届かなくなります。すでに作成されたエイリアスは引き続き使えます。",
+      "ディレクトリ {{address}} を削除しますか？このパターンの新しいアドレス宛のメールは届かなくなります。このディレクトリですでに作成されたエイリアスは引き続き使えます。",
     ghost_alias_expire_confirm_message:
-      "本当にこのエイリアスを失効させますか？元に戻すことはできません。猶予期間は{{date}}まで続きます。",
+      "このエイリアスは期限切れになると復元できません。猶予期間は{{date}}までです。",
     ghost_alias_max_extension_toast:
       "このゴーストエイリアスは最大有効期間の90日に達しているため、これ以上延長できません。",
     ghost_alias_expired_grace: "期限切れ（猶予期間中）",
@@ -8066,7 +8505,7 @@ export const ja = {
     ghost_aliases_title: "ゴーストエイリアス",
     images_section_title: "画像",
     import_delete_confirm_description:
-      "このインポートジョブで取り込まれたすべてのメールを完全に削除します。この操作は元に戻せません。",
+      "このジョブでインポートしたすべてのメールを削除します。後で再度インポートでき、その際にスキップされるメールはありません。この操作は元に戻せません。",
     import_delete_confirm_title: "インポートしたメールを削除",
     import_folder_prep_status:
       "フォルダーを準備しています... ({{done}}/{{total}})",
@@ -8135,12 +8574,12 @@ export const ja = {
     app_lock_enter_to_disable: "ロックを解除するPINを入力してください",
     app_lock_enter_to_change: "続行するには現在のPINを入力してください",
     app_lock_wrong_pin: "PINが正しくありません",
-    app_lock_locked_out_for: "試行回数超過 - {{s}}秒後に再試行",
+    app_lock_locked_out_for: "試行回数が多すぎます。{{s}}秒後にもう一度お試しください。",
     vanguard_title: "Aster Vanguard",
     vanguard_description:
-      "ジャーナリスト、活動家、リスクの高いアカウントのための高度な保護機能です。Nova+ 限定。",
+      "ジャーナリスト、活動家、リスクの高いアカウントのための高度な保護機能です。",
     vanguard_info:
-      "Aster Vanguardは、ジャーナリスト、弁護士、高リスクなユーザー向けの高度なセキュリティ機能を有効にします。PINアプリロック、強化されたセッション制御などが含まれます。",
+      "Aster Vanguard は、ジャーナリスト、活動家、弁護士など、リスクの高い方のための追加の保護機能です。PINアプロックとロックダウンモードが含まれます。",
     vanguard_active: "Vanguard 有効",
     vanguard_learn_more: "詳細を見る",
     vanguard_enable: "Vanguardを有効にする",
@@ -8148,18 +8587,18 @@ export const ja = {
     vanguard_requires_nova: "Novaプラン以上が必要",
     vanguard_upgrade_cta: "Novaにアップグレード",
     vanguard_what_you_get: "利用できる機能:",
-    vanguard_feature_app_lock: "PINアプロック",
+    vanguard_feature_app_lock: "PINアプリロック",
     vanguard_feature_app_lock_desc: "離席時にPINでアプリをロック",
     vanguard_feature_enhanced_monitoring: "強化されたセキュリティ監視",
     vanguard_feature_enhanced_monitoring_desc: "アカウントへの追加保護",
     vanguard_confirm_disable_title: "Aster Vanguardを無効にしますか？",
     vanguard_confirm_disable_desc:
-      "PINアプロックを含むすべてのVanguard機能が無効になります。いつでも再度有効にできます。",
+      "PINアプロックが削除され、その他の Vanguard の保護機能もオフになります。Vanguard はいつでも再びオンにできます。",
     vanguard_enabled_toast: "Aster Vanguardが有効になりました",
     vanguard_disabled_toast: "Aster Vanguardが無効になりました",
     lockdown_title: "ロックダウンモード",
     lockdown_description:
-      "外部コンテンツをすべてブロックし、通知のプレビューを消し、リアルタイム同期を停止し、リンクを開く前に確認を求めます。有効な間は迂回できません。",
+      "外部コンテンツをブロックし、通知のプレビューを非表示にし、リアルタイム同期を一時停止して、リンクを開かないようにします。リンクのコピーは引き続きできます。",
     lockdown_active: "ロックダウンモード有効",
     lockdown_enable: "ロックダウンモードをオンにする",
     lockdown_disable: "ロックダウンモードをオフにする",
@@ -8167,25 +8606,24 @@ export const ja = {
     lockdown_disabled_toast: "ロックダウンモードをオフにしました",
     lockdown_confirm_disable_title: "ロックダウンモードをオフにしますか。",
     lockdown_confirm_disable_desc:
-      "外部コンテンツ、リンクの追跡、通知のプレビューが再び有効になります。いつでもオンに戻せます。",
+      "外部コンテンツ、リンク、通知のプレビューが再び使えるようになります。ロックダウンモードはいつでも再びオンにできます。",
     lockdown_notification_generic: "新着メッセージ",
     lockdown_content_blocked_note: "ロックダウンモード有効",
     lockdown_link_warning_title: "外部リンクを開こうとしています",
     lockdown_link_warning_body: "次の相手にあなたの IP アドレスが伝わります:",
     lockdown_info:
-      "Lockdown Mode closes every in-session data leak vector. External images, fonts, and CSS are blocked with no bypass.",
+      "ロックダウンモードでは、読んでいるメールが他のサーバーに接続しないようにします。外部の画像、フォント、スタイルは読み込まれず、通知にメッセージの内容は表示されず、リアルタイム同期は一時停止します。リンクは開きませんが、コピーはできます。",
     lockdown_badge: "ロックダウン",
-    lockdown_must_disable_first:
-      "Vanguard をオフにする前に、ロックダウンモードをオフにしてください。",
+    lockdown_must_disable_first: "Vanguard をオフにするには、先にロックダウンモードをオフにしてください。",
     oauth_folders_error:
       "フォルダーの設定を完了できませんでした。もう一度お試しください。",
     oauth_folders_partial:
       "{{count}}件のフォルダの設定が完了しませんでした。残りは使用できます。",
-    oauth_folders_ready: "フォルダの同期に成功しました",
+    oauth_folders_ready: "フォルダを同期しました",
     oauth_reason_account_creation_failed:
       "リンクしたアカウントの設定を完了できませんでした。もう一度お試しください。",
     oauth_reason_email_not_found:
-      "プロバイダからメールアドレスを取得できませんでした。もう一度お試しください。解決しない場合は手動の IMAP 設定をご利用ください。",
+      "プロバイダからメールアドレスを取得できませんでした。もう一度お試しください。それでも失敗する場合は、手動の IMAP 設定をご利用ください。",
     oauth_reason_session_expired:
       "サインインのセッションが期限切れになりました。もう一度お試しください。",
     oauth_reason_wrong_account:
@@ -8195,28 +8633,28 @@ export const ja = {
     oauth_reason_expired_state:
       "接続リンクの有効期限が切れました。最初からやり直して、もう一度接続してください。",
     oauth_reason_internal_error:
-      "サーバーで問題が発生しました。しばらくしてからもう一度試すと、解決することが多いです。",
+      "サーバーで問題が発生しました。しばらくしてからもう一度お試しください。",
     oauth_reason_invalid_provider:
-      "このプロバイダーは認識されません。リストからサポートされているものを使用してください。",
+      "このプロバイダーは認識されません。リストからサポートされているプロバイダーを選択してください。",
     oauth_reason_invalid_state:
       "接続セッションが無効になりました。最初からやり直して、もう一度接続してください。",
     oauth_reason_missing_code:
       "プロバイダ側でサインインが完了しませんでした。もう一度お試しください。",
     oauth_reason_missing_state:
-      "接続リクエストが期待と一致しませんでした。最初からやり直してもう一度試すと、解決することが多いです。",
+      "接続リクエストを確認できませんでした。最初からやり直して、もう一度お試しください。",
     oauth_reason_provider_denied:
       "相手のプロバイダーが接続を受け付けませんでした。もう一度接続するか、そのプロバイダーでアカウントを確認してください。",
     oauth_reason_provider_not_configured:
-      "このプロバイダーはAsterにまだ設定されていません。必要な場合は hello@astermail.org がお力になれます。",
+      "このプロバイダーはAsterにまだ設定されていません。サポートが必要な場合は、hello@astermail.org までご連絡ください。",
     oauth_reason_token_exchange_failed:
       "接続を完了できませんでした。もう一度お試しください。ほかのアカウントは変更されていません。",
     oauth_reason_unknown:
-      "想定どおりに動作しませんでした。もう一度お試しください。原因を特定できませんでした。",
+      "問題が発生しました。もう一度お試しください。",
     oauth_setting_up_folders: "フォルダを設定中...",
     oldest_first: "古い順",
     or_pay_with_card: "またはカードで支払う",
     password_breach_warning:
-      "このパスワードは既知のデータ侵害で見つかっています。別のパスワードにするとアカウントをより安全に保てます。",
+      "このパスワードは既知のデータ侵害で見つかっています。アカウントを安全に保つため、別のパスワードを選択してください。",
     finish_plan_setup_title: "{{plan}} プランの設定を完了",
     finish_plan_setup_message:
       "お支払いの前にチェックアウトを閉じました。完了するまで、アカウントは無料プランのままです。",
@@ -8250,7 +8688,7 @@ export const ja = {
       "「レコードを追加」をクリックし、TXTを選択して以下の値を貼り付けてください",
     provider_cf_add_txt_record:
       "「レコードを追加」をクリックし、TXTを選択して以下の値を貼り付けてください",
-    provider_cf_login: "Cloudflareダッシュボードにログイン",
+    provider_cf_login: "Cloudflareダッシュボードにサインイン",
     provider_cf_save: "「保存」をクリック",
     provider_cf_select_domain: "ドメインを選択し、DNS > レコードに移動",
     provider_gd_add_mx:
@@ -8259,7 +8697,7 @@ export const ja = {
       "「追加」をクリックし、TXTを選択して以下の値を入力してください",
     provider_gd_add_txt:
       "「追加」をクリックし、TXTを選択して以下の値を入力してください",
-    provider_gd_login: "GoDaddyアカウントにログイン",
+    provider_gd_login: "GoDaddyアカウントにサインイン",
     provider_gd_manage_dns: "マイプロダクト > ドメイン > DNS > 管理に移動",
     provider_gd_save: "「保存」をクリック",
     provider_nc_add_mx:
@@ -8269,11 +8707,11 @@ export const ja = {
     provider_nc_add_txt:
       "「新しいレコードを追加」をクリックし、TXTを選択して以下の値を入力してください",
     provider_nc_advanced_dns: "ドメインリスト > ドメイン > Advanced DNSに移動",
-    provider_nc_login: "Namecheapアカウントにログイン",
+    provider_nc_login: "Namecheapアカウントにサインイン",
     provider_nc_save: "「すべての変更を保存」をクリック",
     reading_and_conversations: "閲覧と会話",
     record_not_detected:
-      "このDNSレコードはまだ見つかりません。変更が反映されるまで数分かかることがあるので、しばらくしてから確認すると解決することが多いです。",
+      "このDNSレコードはまだ見つかりません。変更が反映されるまで数分かかることがあるため、しばらくしてからもう一度確認してください。",
     academic_discount_title: "学生・ジャーナリスト割引",
     academic_discount_description:
       "認証済みの学生・ジャーナリストは個人プランが30%オフ。",
@@ -8296,14 +8734,19 @@ export const ja = {
     academic_verified_toast:
       "学術メールを認証しました。割引コードの準備ができました。",
     academic_failed_toast:
-      "認証に失敗しました。リンクの期限切れの可能性があります。新しいリンクをリクエストしてください。",
+      "メールアドレスを認証できませんでした。リンクの有効期限が切れている可能性があります。新しいリンクをリクエストしてください。",
     academic_invalid_email:
-      "学術メールアドレス（例: .edu、.ac.jp）を使用してください。別のドメインの場合はサポートにご連絡ください。",
+      "学術機関のメールアドレス（.edu や .ac.uk で終わるアドレスなど）を使用してください。大学が別のドメインを使用している場合は、サポートにお問い合わせください。",
     academic_email_in_use: "この学術メールは既に割引に使用されています。",
     academic_request_failed:
       "認証メールを送信できませんでした。もう一度お試しください。",
     academic_copy_failed: "コードをコピーできませんでした。",
     academic_captcha_required: "キャプチャ認証を完了してください。",
+    academic_captcha_unavailable:
+      "Aster Mail は現在リクエストを確認できません。しばらくしてからもう一度お試しいただくか、Web から割引をリクエストしてください。",
+    academic_too_many_attempts: "確認リクエストの送信回数が多すぎます。しばらくしてからもう一度お試しください。",
+    academic_no_pending_request:
+      "確認リクエストは保留中ではなくなりました。学術機関のメールアドレスをもう一度入力してください。",
     academic_journalist_hint:
       "ジャーナリストの方は、記者証を添えてサポートまでご連絡ください。",
     refer_a_friend: "友達を紹介",
@@ -8313,7 +8756,7 @@ export const ja = {
     referral_how_it_works: "仕組み",
     referral_loading_contacts: "連絡先を読み込み中...",
     referral_no_contacts:
-      "連絡先が見つかりません。まず連絡先を追加してください！",
+      "連絡先が見つかりません。先に連絡先を追加してください。",
     referral_rewards: "報酬",
     referral_step_earn:
       "お二人ともストレージが {{ amount }} 追加されます（最大 {{ max }}）。",
@@ -8327,6 +8770,15 @@ export const ja = {
     remote_images_always: "常に読み込む",
     remote_images_ask: "読み込む前に確認",
     remote_images_never: "読み込まない",
+    image_cache_label: "読み込んだ画像をこのデバイスに保存",
+    image_cache_description: "読み込んだ画像をこのデバイスに暗号化して保存するため、メッセージを再度開いても送信者には何も送信されません。",
+    image_prefetch_label: "メールの受信時に画像を読み込む",
+    image_prefetch_description: "新しいメールがこのデバイスに届くとすぐに Aster 経由で画像を取得するため、送信者はメールを開いたタイミングを知ることができません。",
+    image_prefetch_unavailable: "リモート画像を自動で読み込み、画像の保存がオンのときに利用できます。",
+    image_cache_clear_label: "保存した画像",
+    image_cache_clear_description: "このデバイスに保存したすべての画像を削除します。",
+    image_cache_clear_button: "消去",
+    image_cache_cleared: "保存した画像を消去しました",
     remove_key: "キーを削除",
     rotate_dkim_description:
       "新しいDKIM署名キーを生成します。レジストラに公開する必要がある新しいホスト名のDNSレコードが作成されます。",
@@ -8341,11 +8793,11 @@ export const ja = {
       "Aster Mailが{{domain}}の新しいDKIMキーを作成し、すぐにそのキーでメールに署名します。DNSプロバイダで新しいTXTレコードを追加してください。公開されるまで、送信したメールのDKIMチェックが失敗する場合があります。",
     dkim_rotated_auto_published:
       "DKIMキーをローテーションしました。Aster MailがDNSレコードを更新しました。",
-    security_key_registered: "セキュリティキーが正常に登録されました",
+    security_key_registered: "セキュリティキーを登録しました",
     security_key_removed: "セキュリティキーを削除しました",
     security_keys: "セキュリティキー",
     security_keys_description:
-      "ログインにハードウェアセキュリティキーまたはパスキーを使用します",
+      "サインインにハードウェアセキュリティキーまたはパスキーを使用します",
     select_color: "色{{name}}を選択",
     send_referral_to_contacts: "すべての連絡先にメールを送る",
     show_signature_separator: "署名セパレーター",
@@ -8359,7 +8811,7 @@ export const ja = {
     sidebar_width: "サイドバーの幅",
     sidebar_width_description: "ナビゲーションサイドバーの幅を調整します。",
     smtp_host_placeholder: "smtp.example.com",
-    spam_filter_enabled: "スパムフィルタリングを有効にする",
+    spam_filter_enabled: "スパムフィルタリングをオンにする",
     spam_filter_enabled_description:
       "スパムを自動的に検出してスパムフォルダに振り分けます。手動で管理する場合はオフにしてください。",
     spam_settings_load_failed:
@@ -8374,7 +8826,7 @@ export const ja = {
     status_suspended: "停止中",
     status_verifying: "確認中",
     stop_sync_description:
-      "同期を停止してもよろしいですか？インポート済みのメールは残ります。",
+      "同期を停止しますか？インポート済みのメールはメールボックスに残ります。",
     stop_sync_title: "同期を停止しますか？",
     storage_format_ipfs_hint:
       "プライベートIPFSは、暗号化されたファイルをコンテンツのハッシュに基づいてAster自身のサーバーに保存します。公開IPFSネットワークには接続されておらず、ファイルを復号できるのはあなたの鍵だけです。",
@@ -8391,7 +8843,7 @@ export const ja = {
     sync_progress_preparing: "インポートを準備中...",
     sync_checking_new: "新着メールを確認中…",
     sync_result_imported: "{{ count }}件の新着メールをインポートしました",
-    sync_result_up_to_date: "最新の状態です - 新着メールはありません",
+    sync_result_up_to_date: "最新の状態です。新着メールはありません。",
     sync_stopped: "同期を停止しました",
     purging_progress:
       "インポートしたメールを削除中… {{ total }}件中{{ current }}件",
@@ -8426,7 +8878,7 @@ export const ja = {
     trusted_devices_revoke: "取り消す",
     trusted_devices_revoke_all: "すべて取り消す",
     trusted_devices_revoke_all_confirm:
-      "すべてのデバイスを取り消してもよろしいですか？",
+      "すべてのデバイスを取り消しますか？",
     trusted_devices_revoked_all_toast: "すべてのデバイスを取り消しました",
     trusted_devices_revoke_confirm: "{{ name }}を取り消しますか？",
     two_factor_auth_disabled: "二要素認証を無効にしました",
@@ -8434,13 +8886,52 @@ export const ja = {
     upgrade_buy_storage: "ストレージを購入",
     upgrade_generic_resource: "プランの上限",
     upgrade_inline_card_description:
-      "アップグレードして追加するか、空きを作るために削除してください。",
+      "空きを作るには、プランをアップグレードするか、一部の項目を削除してください。",
     upgrade_inline_card_title: "プランの上限に達しました",
     upgrade_modal_description_generic:
-      "現在のプランの上限に達しました。アップグレードしてより多くをアンロックし、受信トレイを効率的に管理しましょう。",
+      "現在のプランの上限に達しました。アップグレードすると上限が増えます。",
     upgrade_modal_description_specific:
-      "{{plan}}プランの{{resource}}の上限に達しました。アップグレードしてより多くをアンロックし、受信トレイを効率的に管理しましょう。",
-    upgrade_modal_title: "続行するにはアップグレード",
+      "{{plan}}プランの{{resource}}の上限に達しました。アップグレードすると上限が増えます。",
+    upgrade_modal_title: "プランの上限に達しました",
+    plan_picker_limit_subtitle: "{{plan}} の {{resource}} の上限に達しました。",
+    plan_picker_generic_subtitle: "プランの上限に達しました。",
+    plan_picker_storage_subtitle: "空き容量を確保するかアップグレードするまで、新着メールは一時停止されます。",
+    plan_picker_family_link: "ファミリープランを見る",
+    plan_picker_individual_link: "個人プランを見る",
+    plan_required_for_aliases: "メールエイリアスを増やすには{{plan}}プランが必要です",
+    plan_required_for_domains: "カスタムドメインを増やすには{{plan}}プランが必要です",
+    plan_required_for_templates: "メールテンプレートを増やすには{{plan}}プランが必要です",
+    plan_required_for_signatures: "署名を増やすには{{plan}}プランが必要です",
+    plan_required_for_filters: "カスタムフィルタを増やすには{{plan}}プランが必要です",
+    plan_required_for_categories: "カスタムカテゴリに{{plan}}プランが必要です",
+    plan_required_for_linked_accounts: "サインインできるアカウントを増やすには{{plan}}プランが必要です",
+    plan_required_for_synced_accounts: "同期アカウントを増やすには{{plan}}プランが必要です",
+    plan_required_for_send_only_accounts: "送信専用アカウントを増やすには{{plan}}プランが必要です",
+    plan_required_for_folders: "フォルダを増やすには{{plan}}プランが必要です",
+    plan_required_for_storage: "ストレージを増やすには{{plan}}プランが必要です",
+    plan_required_for_advanced_aliases: "エイリアスの詳細設定に{{plan}}プランが必要です",
+    plan_required_for_alias_photos: "エイリアスの写真に{{plan}}プランが必要です",
+    plan_required_for_alias_rules: "エイリアスのルールに{{plan}}プランが必要です",
+    plan_required_for_external_relay: "外部リレーに{{plan}}プランが必要です",
+    plan_required_for_auto_delete: "迷惑メールとゴミ箱の自動削除に{{plan}}プランが必要です",
+    plan_required_for_auto_forwarding: "自動転送に{{plan}}プランが必要です",
+    plan_required_for_catch_all: "キャッチオールアドレスに{{plan}}プランが必要です",
+    plan_required_for_priority_support: "優先サポートに{{plan}}プランが必要です",
+    plan_required_for_quiet_hours: "おやすみ時間に{{plan}}プランが必要です",
+    plan_required_for_remove_branding: "Aster のブランド表示の削除に{{plan}}プランが必要です",
+    plan_required_for_vacation_reply: "休暇中の自動返信に{{plan}}プランが必要です",
+    plan_required_for_directories: "エイリアスディレクトリに{{plan}}プランが必要です",
+    plan_required_for_contact_merge: "重複した連絡先の統合に{{plan}}プランが必要です",
+    plan_required_for_key_rotation: "カスタム鍵ローテーションに{{plan}}プランが必要です",
+    plan_required_for_encrypted_export: "暗号化エクスポートに{{plan}}プランが必要です",
+    plan_required_for_mta_sts: "MTA-STS ホスティングに{{plan}}プランが必要です",
+    plan_required_for_locked_folders: "パスワード保護フォルダに{{plan}}プランが必要です",
+    plan_required_for_dedicated_support: "専任サポートに{{plan}}プランが必要です",
+    plan_required_for_early_access: "早期アクセスに{{plan}}プランが必要です",
+    plan_required_for_receipt_tracking: "領収書と配送の追跡に{{plan}}プランが必要です",
+    plan_required_for_primary_renames: "メインアドレスの変更に{{plan}}プランが必要です",
+    plan_required_for_sender_pinning: "差出人の固定に{{plan}}プランが必要です",
+    plan_required_for_reverse_contacts: "リバース連絡先を増やすには{{plan}}プランが必要です",
     upgrade_perk_aliases: "より多くのエイリアスとカスタムドメイン",
     upgrade_perk_domains: "高度なフィルター、署名、テンプレート",
     upgrade_perk_features: "不在時返信、予約送信など",
@@ -8462,26 +8953,24 @@ export const ja = {
     export_description:
       "メールボックスを標準MBOXファイルまたは個別の.EMLメッセージのフォルダとしてダウンロードします。",
     export_start_button: "エクスポートを開始",
-    export_step_reauth_title: "パスフレーズを確認",
-    export_reauth_prompt:
-      "このエクスポートを承認するためにアカウントのパスフレーズを再入力してください。",
+    export_step_reauth_title: "パスワードを確認",
+    export_reauth_prompt: "データをエクスポートするには、アカウントのパスワードを入力してください。",
     export_reauth_submit: "承認",
-    export_reauth_failed: "パスフレーズが一致しませんでした。",
+    export_reauth_failed: "パスワードが正しくありません。もう一度お試しください。",
     export_step_verify_title: "本人確認",
-    export_verify_description:
-      "このエクスポートを準備する前に、アカウントのパスワードを確認してください。",
+    export_verify_description: "エクスポートを準備するには、アカウントのパスワードを確認してください。",
     export_verify_submit: "確認",
     export_security_section_title: "確認が必要です",
     export_security_password_row_title: "アカウントのパスワードと2FA",
     export_security_password_row_body:
       "エクスポートのたびにパスワードを確認し、2FAが有効な場合は認証コードも確認します。",
-    export_security_vault_row_title: "暗号化保管庫のパスフレーズ",
+    export_security_vault_row_title: "このデバイスでのパスワード確認",
     export_security_vault_row_body:
-      "ローカルの保管庫パスフレーズは、メールをエクスポート用に復号する前にこのデバイスを確認します。",
+      "Aster Mail は、エクスポート用にメールを復号する前に、このデバイス上でパスワードを確認します。",
     export_security_vault_row_help:
-      "これはこの端末のローカルボールトのパスフレーズであり、アカウントのパスワードではありません。この端末上でのみ暗号化キーのロックを解除します。",
+      "この確認はこのデバイス上でのみ行われます。サインインに使うパスワードと同じもので、このデバイスの暗号化キーのロック解除にも使われます。",
     export_security_required_badge: "必須",
-    export_warning_title: "ご注意ください",
+    export_warning_title: "続行する前に",
     export_warning_body:
       "エクスポートされたファイルにはメッセージが暗号化されていない形式で含まれます。クラウド同期（OneDrive、iCloud、Dropbox）を含め、このコンピューター上のファイルを読み取るものはすべてそれを読める可能性があります。同期されていない場所に保存してください。",
     export_warning_confirm: "理解しました、続行します",
@@ -8518,7 +9007,7 @@ export const ja = {
     export_destination_pick_file: "ファイルの保存場所を選択",
     export_destination_pick_folder: "フォルダを選択",
     export_destination_fallback_notice:
-      "お使いのブラウザはディスクへの直接保存に対応していません。完了時にエクスポートが単一ファイルとしてダウンロードされます。",
+      "お使いのブラウザはディスクへの直接保存に対応していないため、完了時にエクスポートが単一ファイルとしてダウンロードされます。",
     export_destination_chosen: "保存先：{{ location }}",
     export_step_progress_title: "エクスポート中",
     export_progress_messages: "{{ total }}件中{{ processed }}件のメッセージ",
@@ -8557,7 +9046,7 @@ export const ja = {
     export_error_write_partial:
       "エクスポートが途中で停止しました。ファイルには、ここまでにエクスポートしたメッセージが含まれています。",
     export_error_write_fatal:
-      "選択した保存先に書き込めませんでした。エクスポートを停止しました。",
+      "選択した保存先に書き込めなかったため、エクスポートを停止しました。",
     export_error_no_vault:
       "暗号化保管庫がロックされています。エクスポートするには再度サインインしてください。",
     export_error_no_messages_match: "選択に一致するメッセージがありません。",
@@ -8567,6 +9056,9 @@ export const ja = {
     theme_sync_across_devices: "デバイス間でテーマを同期",
     theme_sync_across_devices_description:
       "オフにすると、この端末だけ別のテーマを使えます。",
+    hide_scrollbars: "スクロールバーを非表示",
+    hide_scrollbars_description:
+      "すべてのデバイスでスクロールバーを非表示にします。リストやメッセージは引き続きスクロールできます。",
     product_updates: "製品のお知らせ",
     product_updates_description:
       "Aster が注目の機能を公開したときにお知らせが届きます",
@@ -8603,7 +9095,7 @@ export const ja = {
     billed_annually: "年額請求",
     save_annually_hint: "年額プランなら 20% お得",
     billing_checkout_cancelled:
-      "購入手続きをキャンセルしました。アカウントはそのままで、請求は発生していません。設定からいつでもやり直せます。",
+      "購入手続きをキャンセルしました。請求は発生していません。設定からいつでもやり直せます。",
     upgrade_resume_title: "アップグレードの完了",
     upgrade_resume_description:
       "お支払いが完了する前にチェックアウトを終了しました。続きから再開できます。",
@@ -8685,7 +9177,7 @@ export const ja = {
       "このドメイン宛てのメールが Aster に届いていません。下の項目を修正すると、数分で配信が再開します。",
     domain_health_unknown_title: "DNS を読み取れませんでした",
     domain_health_unknown_body:
-      "通常はレコードを変更した直後で、まだ反映されていないためです。引き続き確認します。",
+      "通常はレコードが最近変更され、まだ反映されていないためです。Aster が引き続き確認します。",
     domain_health_recheck: "今すぐ確認",
     domain_health_checking: "確認中",
     domain_health_last_checked: "最終確認: {{when}}",
@@ -8766,7 +9258,7 @@ export const ja = {
     fam_kids_username_ph: "お子さまのユーザー名",
     fam_kids_info_title: "予約済みの子ども用アドレス",
     fam_kids_info_desc:
-      "アドレスはお子さま用に確保され、他の人は登録できません。あとでお子さま (またはご自身) が非公開のパスワードで設定を完了すると、ファミリーに自動参加する本物のゼロアクセスアカウントが作成されます。",
+      "アドレスはお子さま用に確保され、他の人は登録できません。あとでお子さままたはご自身が非公開のパスワードで設定を完了すると、本物のゼロアクセスアカウントが作成され、ファミリーに自動的に参加します。",
     fam_kids_nickname_label: "ニックネーム (任意)",
     fam_kids_nickname_ph: "例: たろう",
     fam_kids_storage_label: "このアドレスのストレージ",
@@ -8785,7 +9277,7 @@ export const ja = {
     fam_kids_cancel: "キャンセル",
     fam_kids_created: "アドレスを予約しました · リンクをコピーしました",
     fam_kids_address_reserved: "アドレスを予約しました",
-    fam_kids_create_failed: "そのアドレスを予約できませんでした",
+    fam_kids_create_failed: "そのアドレスを予約できませんでした。もう一度お試しください。",
     fam_kids_copy_link: "設定リンクをコピー",
     fam_kids_link_copied: "設定リンクをコピーしました",
     fam_kids_regenerate: "リンクを再生成",
@@ -8798,7 +9290,7 @@ export const ja = {
     fam_kids_status_reserved: "予約済み",
     fam_kids_status_claimed: "有効",
     fam_kids_claimed_active: "アカウントを設定し、ファミリーに参加しました",
-    fam_kids_load_failed: "予約を読み込めませんでした",
+    fam_kids_load_failed: "予約を読み込めませんでした。もう一度お試しください。",
     fam_kids_claim_setup_for: "{{address}} を設定しています",
     fam_kids_claim_intro:
       "パスワードを設定して、このファミリーアドレスの設定を完了してください。",
@@ -8869,7 +9361,7 @@ export const ja = {
     export_complete_skipped_attachments_other:
       "{{count}} 件の添付ファイルを復号できなかったため、このアーカイブには含まれていません。",
     fam_consent_body_other:
-      "この変更はすべての家族メンバーのデータに影響します。{{count}} 人のメンバーに同意リクエストが送信されます。全員が同意すると変更が適用されます。",
+      "この変更はすべての家族メンバーのデータに影響します。Aster が {{count}} 人のメンバーに同意リクエストを送信します。全員が同意した後に変更が適用されます。",
     purge_confirm_message_other:
       "{{email}} からインポートした {{count}} 件のメールを完全に削除します。この操作は取り消せません。",
     alias_export_summary_other: "{{files}} に {{count}} 件のエントリ。",
@@ -8941,10 +9433,13 @@ export const ja = {
     sidebar_mail_section_description: "受信トレイは常にサイドバーに表示されます。",
     sidebar_mail_items: "メールの項目",
     sidebar_mail_items_description: "「メール」セクションに表示するメールボックスを選択します。",
+    sidebar_show_all_folders: "すべてのフォルダを表示",
+    sidebar_show_all_folders_description: "サイドバーに最初の5件だけでなく、すべてのフォルダを表示します。",
     sidebar_move_section_up: "{{name}}を上に移動",
     sidebar_move_section_down: "{{name}}を下に移動",
   },
   mail: {
+    resize_reading_pane: "閲覧ウィンドウのサイズを変更",
     image_size_prompt_title: "このメッセージの画像サイズを縮小しますか？",
     image_size_prompt_description:
       "小さい画像はより速く送信でき、他のメールプロバイダのサイズ制限内に収まります。元のサイズではすべての細部が保たれます。",
@@ -8952,6 +9447,14 @@ export const ja = {
     image_size_original: "元のサイズを保持",
     link_menu_open: "リンクを開く",
     link_menu_copy: "リンクをコピー",
+    image_viewer_title: "画像",
+    image_menu_view: "画像を表示",
+    image_menu_copy_link: "リンクのアドレスをコピー",
+    image_menu_copy: "画像をコピー",
+    image_menu_save: "画像を保存",
+    image_copied: "画像をクリップボードにコピーしました",
+    image_copy_failed: "画像をコピーできませんでした。もう一度お試しください。",
+    image_save_failed: "画像を保存できませんでした。もう一度お試しください。",
     alias_view_sent: "送信済みメールを表示",
     alias_direction_label: "メールの方向",
     alias_direction_all: "すべて",
@@ -8971,8 +9474,14 @@ export const ja = {
       "この送信者の暗号化 ID は、前回メッセージをやり取りしたときから変更されています。心当たりがない場合は、別の方法で本人に確認してください。",
     sender_identity_downgraded:
       "この送信者のメッセージは耐量子暗号で保護されなくなりました。心当たりがない場合は、別の方法で本人に確認してください。",
+    recipient_identity_downgraded:
+      "{{email}} 宛てのメッセージは耐量子暗号で保護されなくなりました。心当たりがない場合は、別の方法で本人に確認してください。",
     sender_identity_unreadable:
       "このデバイスでこの送信者の保存済み暗号鍵を読み取れないため、このメッセージを検証できません。再び検証できるようにするには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
+    sender_identity_unverified:
+      "このメッセージがこの送信者から送られたことを検証できません。心当たりがない場合は、別の方法で相手に確認してください。",
+    sender_identity_mismatch:
+      "このメッセージは、この送信者が公開している鍵と一致しない鍵で暗号化されています。別の方法で相手に鍵を確認するまで、このメッセージを信頼しないでください。",
     recipient_identity_changed:
       "{{email}} の暗号鍵が変更されました。心当たりがない場合は、機密情報を送信する前に別の方法で本人に確認してください。",
     message_password_requirements:
@@ -8980,6 +9489,8 @@ export const ja = {
     recipient_identity_untrusted:
       "{{email}} の暗号鍵が変更され、新しい鍵を確認できません。このアドレスに送信するには、別の方法で相手に変更を確認してから、「新しい鍵を信頼」を選択してください。",
     trust_new_key: "新しい鍵を信頼",
+    trust_new_key_failed:
+      "暗号化キーが変更されたか確認できなかったため、信頼されませんでした。現在のキーを確認するには、もう一度お試しください。",
     load_all_thread_messages: "すべてのメッセージを読み込む",
     move_to_category: "カテゴリに移動",
     menu_applies_to_selection: "選択した {count} 件に適用",
@@ -8988,7 +9499,6 @@ export const ja = {
     drop_to_move_here: "ここにドロップして移動",
     tab_new_count: "新着",
     tab_unread_count: "未読 {{count}} 件",
-    tab_counting_unread: "未読メールを集計中",
     category_empty_primary_title: "受信トレイには何もありません",
     category_empty_primary_desc:
       "個人的なメッセージや会話がここに表示されます。",
@@ -9024,7 +9534,7 @@ export const ja = {
     block_sender_on_alias: "エイリアスで送信者をブロック",
     block_sender_on_alias_success: "{{alias}}で{{sender}}をブロックしました",
     block_sender_on_alias_failed:
-      "送信者をブロックできませんでした。もう一度お試しください。",
+      "この送信者をブロックできませんでした。もう一度お試しください。",
     block_sender_on_alias_tooltip:
       "この送信者が{{alias}}に届かないようにブロックします",
     encrypted_message_unavailable:
@@ -9111,6 +9621,9 @@ export const ja = {
     expand_compose: "作成ウィンドウを展開",
     minimize_compose: "作成ウィンドウを最小化",
     resize_compose: "作成ウィンドウのサイズを変更",
+    resize_image: "画像のサイズを変更",
+    image_width_pixels: "画像の幅（ピクセル）",
+    delete_image: "画像を削除",
     close_compose: "作成ウィンドウを閉じる",
     enter_fullscreen: "全画面表示にする",
     exit_fullscreen: "全画面表示を終了",
@@ -9137,8 +9650,11 @@ export const ja = {
     mark_all_read: "すべて既読にする",
     empty_trash: "ゴミ箱を空にする",
     empty_spam: "スパムを空にする",
-    report_phishing: "スパムを報告",
+    report_phishing: "フィッシングを報告",
     not_spam: "スパムではない",
+    pending_send_failed: "このメッセージを送信できませんでした。",
+    pending_send_offline: "接続を待っています。オンラインに戻るとこのメッセージが送信されます。",
+    offline_saved_copy: "オフラインです。これはこのデバイスに保存されているコピーです。",
     send_failed_title: "このメッセージは配信されませんでした。",
     send_failed_help:
       "アドレスを確認してから、メッセージをもう一度送信してください。",
@@ -9164,13 +9680,15 @@ export const ja = {
     spam_reason_sender_marked_spam: "この送信者をスパムとしてマークしました",
     block_sender: "送信者をブロック",
     block_sender_spam_warning:
-      "今後、この送信者からの新しいメールは直接迷惑メールに振り分けられます。ブロックリストからいつでも解除できます。",
+      "この送信者からの新しいメールは迷惑メールに振り分けられます。後でブロックリストから解除できます。",
     block_sender_confirm_message:
       "{{email}}をブロックしますか？この送信者からのメールは届かなくなります。",
     unblock_sender: "送信者のブロックを解除",
     unsubscribe: "購読解除",
     copy_code: "コードをコピー",
     copy_code_value: "コード {{code}} をコピー",
+    code_card_title: "コード",
+    code_card_caption: "Aster がこのコードをお使いのデバイス上で検出しました。",
     copy_subject: "件名をコピー",
     code_copied: "コードをコピーしました",
     subject_copied: "件名をコピーしました",
@@ -9239,7 +9757,7 @@ export const ja = {
       "選択したメッセージはゴミ箱に移動し、そこから復元できます。",
     delete_messages_title: "メッセージを削除",
     delete_messages_confirmation:
-      "選択したメッセージは完全に削除され、元に戻せません。",
+      "選択したメッセージを完全に削除します。この操作は元に戻せません。",
     confirm_bulk_action_scope_description_one:
       "{{scope}} 内の 1 件のメールが対象になります。",
     confirm_bulk_action_count_description_one: "1 件のメールが対象になります。",
@@ -9253,20 +9771,21 @@ export const ja = {
     bulk_action_index_capped:
       "このタブには一度に更新できないほど多くのスレッドがあります。スレッドを選択してやり直してください。",
     archive_messages_confirmation:
-      "選択したメッセージをアーカイブしてもよろしいですか？",
+      "選択したメッセージをアーカイブしますか？",
     spam_email_sender_message:
       "このメッセージは、この表示にある同じ送信者からの他のメッセージとともに迷惑メールに移動します。この送信者からの新しいメッセージも迷惑メールに振り分けられます。",
     mark_spam_title: "スパムとしてマークしますか？",
     mark_spam_confirmation:
-      "選択したメッセージをスパムとしてマークしてもよろしいですか？",
+      "選択したメッセージをスパムとしてマークしますか？",
     archive_email_title: "メールをアーカイブしますか？",
-    delete_email_confirmation: "このメールは完全に削除され、元に戻せません。",
+    delete_email_confirmation: "このメールを完全に削除します。この操作は元に戻せません。",
     empty_trash_confirmation:
-      "ゴミ箱の中身はすべて完全に削除され、元に戻せません。",
+      "ゴミ箱内のすべてのアイテムを完全に削除します。この操作は元に戻せません。",
     empty_tag_subtitle: "このタグのラベルが付いたメールはここに表示されます",
     self_destructs_in: "{{time}}後に自動削除",
+    expires_in_time: "あと {{time}} で期限切れ",
     cancel_scheduled_confirmation:
-      "この予約送信メールを取り消します。送信されず、元に戻せませんが、下書きは保存されます。",
+      "この予約送信メールを取り消します。この操作は元に戻せませんが、下書きは保存されます。",
     shipping_label_created: "ラベル作成済み",
     shipping_shipped: "発送済み",
     shipping_in_transit: "輸送中",
@@ -9304,13 +9823,14 @@ export const ja = {
     self_destruct_tooltip:
       "このメールはタイマーの期限が切れると完全に削除されます",
     search_history: "検索履歴",
-    search_error: "もう一度お試しください。",
-    delete_draft_confirmation: "この下書きと未保存の変更は完全に削除されます。",
+    search_error: "検索を完了できませんでした。もう一度お試しください。",
+    delete_draft_confirmation: "この下書きと未保存の変更を完全に削除します。",
     plain_text_warning:
-      "プレーンテキストに切り替えると、この下書きの書式設定がすべて削除され、コンポーザーでは元に戻せません。他の下書きには影響ありません。",
+      "プレーンテキストに切り替えると、この下書きの書式設定がすべて削除され、元に戻せません。他の下書きには影響ありません。",
     remove_formatting: "書式を削除",
     font_color: "文字色",
     highlight_color: "ハイライト色",
+    remove_highlight: "ハイライトを解除",
     write_message_placeholder: "メッセージを入力",
     enter_password_placeholder: "パスワードを入力...",
     folder: "フォルダ",
@@ -9327,7 +9847,7 @@ export const ja = {
     empty_starred_subtitle: "重要なメールにスターを付けてすぐに見つけましょう",
     empty_archive_title: "アーカイブはありません",
     empty_spam_title: "スパムはありません",
-    empty_spam_subtitle: "不審なメールはここに捕捉されます",
+    empty_spam_subtitle: "迷惑メールとしてマークされたメールがここに表示されます",
     empty_trash_title: "ゴミ箱は空です",
     empty_folder_title: "このフォルダは空です",
     empty_folder_subtitle: "メールをここに移動して整理しましょう",
@@ -9392,8 +9912,8 @@ export const ja = {
     open_settings: "設定を開く",
     configure_preferences: "設定をカスタマイズ",
     view_keyboard_shortcuts: "すべてのキーボードショートカットを表示",
-    log_out_label: "ログアウト",
-    log_out_account: "アカウントからログアウト",
+    log_out_label: "サインアウト",
+    log_out_account: "アカウントからサインアウト",
     category_navigation: "ナビゲーション",
     category_mail: "メール",
     category_view: "表示",
@@ -9451,30 +9971,32 @@ export const ja = {
     indexing: "インデックス作成中",
     active_filters: "アクティブなフィルター：",
     quick_filters: "クイックフィルター：",
-    larger_than_search: "5MBより大きい",
+    larger_than_search: "5 MBより大きい",
     navigate: "移動",
     load_more_results: "さらに結果を読み込む（残り{{remaining}}件）",
     contacts: "連絡先",
     scheduled_for: "予約日時",
+    scheduled_send_failed_sending_disabled:
+      "差出人アドレスの送信がオフになっているため、この予約メッセージは送信されませんでした。送信するには、設定でそのアドレスの送信をオンにしてから、もう一度予約してください。",
     scheduled_send_failed:
       "このメッセージを送信できませんでした。新しい送信時刻を選んでもう一度お試しください。",
     spam_email_message: "このメールはスパムフォルダに移動されます。",
     delete_permanently_question: "完全に削除しますか？",
     empty_spam_folder_question: "スパムフォルダを空にしますか？",
     empty_spam_description:
-      "迷惑メールフォルダ内の {{count}} 件のメッセージはすべて完全に削除され、元に戻せません。",
+      "迷惑メールフォルダ内の {{count}} 件のメッセージをすべて完全に削除します。この操作は元に戻せません。",
     empty_trash_question: "ゴミ箱を空にしますか？",
     empty_trash_description:
-      "ゴミ箱内の {{count}} 件のメッセージはすべて完全に削除され、元に戻せません。",
-    folder_not_found_title: "このフォルダが見つかりませんでした。",
+      "ゴミ箱内の {{count}} 件のメッセージをすべて完全に削除します。この操作は元に戻せません。",
+    folder_not_found_title: "このフォルダが見つかりませんでした",
     folder_not_found_subtitle:
-      "このフォルダは削除されたか、存在しない可能性があります。サイドバーから別のフォルダを開くと使えます。",
-    tag_not_found_title: "このラベルが見つかりませんでした。",
+      "このフォルダは削除されたか、存在しない可能性があります。サイドバーから別のフォルダを選択してください。",
+    tag_not_found_title: "このラベルが見つかりませんでした",
     tag_not_found_subtitle:
-      "このラベルは削除されたか、存在しない可能性があります。サイドバーから別のラベルを開くと使えます。",
+      "このラベルは削除されたか、存在しない可能性があります。サイドバーから別のラベルを選択してください。",
     folder_locked_title: "このフォルダはロックされています。",
     enter_password_to_access:
-      "パスワードを入力すると「{{folder}}」を開けます。",
+      "「{{folder}}」を開くには、パスワードを入力してください。",
     shortcut_next_email: "次のメール",
     shortcut_previous_email: "前のメール",
     shortcut_open_email: "メールを開く",
@@ -9499,12 +10021,14 @@ export const ja = {
       "受信者がメールを表示するには、このパスワードが必要です",
     no_password: "パスワードなし",
     replying_to: "{{name}}に返信中",
-    reply_sent_successfully: "返信を正常に送信しました",
-    successfully_unsubscribed: "購読を正常に解除しました",
-    unsubscribe_failed:
-      "購読解除が完了しませんでした。メール内のリンクから送信者のサイトに移動して、ご自身で購読解除できます。",
-    unsubscribe_manual_required:
-      "この送信者は自動での購読解除に対応していません。メール内のリンクから、ご自身で購読解除できます。",
+    reply_sent_successfully: "返信を送信しました",
+    successfully_unsubscribed: "購読を解除しました",
+    unsubscribe_failed: "購読を解除できませんでした。後でもう一度お試しください。",
+    unsubscribe_on_website: "この送信者の購読は、送信者のウェブサイトで解除してください。",
+    unsubscribe_not_confirmed: "送信者から確認が得られませんでした。送信者のウェブサイトで購読を解除してください。",
+    unsubscribe_use_email_link: "メール内の購読解除リンクを使用してください。",
+    unsubscribe_some_need_website: "一部の送信者は、送信者のウェブサイトで購読を解除する必要があります。",
+    open_page: "ページを開く",
     stop_receiving_from: "メールの受信を停止：",
     send_email: "メールを送信",
     order_number: "注文番号 #{{id}}",
@@ -9640,10 +10164,15 @@ export const ja = {
     spam_label: "スパム",
     attachment_chips_more: "+{{count}}件",
     page_of_total: "{{total}}ページ中{{current}}ページ",
+    page_jump_newest: "最新",
+    page_jump_oldest: "最古",
+    page_jump_go_to: "ページへ移動",
+    page_jump_input: "ページ番号",
+    page_jump_invalid: "1から{{total}}までのページを入力してください",
     total_pages_label: "{{count}}ページ",
     loading_preview: "プレビューを読み込み中…",
     preview_failed:
-      "プレビューが読み込まれませんでした。メールを開くと内容が表示されます。",
+      "プレビューを読み込めませんでした。表示するには、メールを開いてください。",
     pdf_preview_failed:
       "このPDFはここに表示できません。開くにはダウンロードしてください。",
     pdf_password_title: "このPDFはパスワードで保護されています",
@@ -9661,13 +10190,25 @@ export const ja = {
     blocking: "ブロック中...",
     block: "ブロック",
     unsubscribe_title: "登録解除",
+    unsubscribe_from_sender_title: "{{name}} の配信を停止しますか?",
+    unsubscribe_from_list_title: "このリストの配信を停止しますか?",
+    unsubscribe_one_click_body: "Aster Mail が配信停止のリクエストを代わりに送信します。",
+    unsubscribe_mailto_body: "Aster Mail が配信停止のメールを代わりに送信します。",
+    unsubscribe_link_body: "この送信者は自社のウェブサイトで配信停止を受け付けています。",
+    unsubscribe_senders_title: "{{count}} 件の送信者の配信を停止しますか?",
+    unsubscribe_bulk_body: "Aster Mail は、受け付けている各送信者に配信停止のリクエストを送信します。",
     unsubscribe_confirm_message:
-      "このメーリングリストの購読を解除してもよろしいですか？",
+      "このメーリングリストの購読を解除しますか？",
     manual_unsubscribe_link: "手動登録解除リンク：",
     max_composers_warning:
-      "コンポーザーは同時に 3 つまで開けます。1 つ閉じると新しく開けます。下書きは保存されています。",
+      "作成ウィンドウは同時に 3 つまで開けます。新しく開くには、1 つ閉じてください。下書きは保存されています。",
     empty_snoozed_title: "スヌーズ中のメールはありません",
     empty_snoozed_subtitle: "スヌーズしたメールはここに表示されます",
+    empty_scheduled_title: "予約送信はありません",
+    empty_scheduled_subtitle: "後で送信するよう予約したメールがここに表示されます",
+    empty_alias_title: "このエイリアスのメールはまだありません",
+    empty_alias_subtitle: "このエイリアス宛て、またはこのエイリアスから送信したメールがここに表示されます",
+    list_load_failed_title: "メールを読み込めませんでした",
     all_on_page_selected:
       "このページの {{ count }} 件の会話がすべて選択されています。",
     select_all_in_folder: "「{{ folder }}」の {{ count }} 件の会話をすべて選択",
@@ -9679,11 +10220,26 @@ export const ja = {
     reply_from_mismatch_message:
       "このメールは {{ received }} で受信しましたが、返信は {{ selected }} から送信されます。別のアドレスから返信すると、そのアドレスが送信者に知られたり、返信が拒否されたりする可能性があります。",
     reply_from_mismatch_use_received: "受信アドレスを使用",
+    sending_disabled_badge: "送信無効",
+    shake_feedback_prompt: "うまく動かない点がありますか？お知らせください。",
+    shake_feedback_send: "フィードバックを送信",
+    shake_feedback_dismiss: "今はしない",
+    reply_from_mismatch_banner: "このメールは {{ received }} で受信しましたが、返信は {{ selected }} から送信されます。",
+    reply_from_mismatch_banner_switch: "{{ received }} から送信",
     reply_from_mismatch_send_anyway: "そのまま送信",
     reply_from_unknown_title: "差出人アドレスを確認してください",
     reply_from_unknown_message:
       "このメールをどのアドレスで受信したかを Aster は特定できません。返信は {{ selected }} から送信されます。別のアドレスから送信するには、キャンセルして先にアドレスを選択してください。",
     forward_subject_prefix: "Fwd:",
+    forward_as_attachment: "添付ファイルとして転送",
+    forward_as_attachment_failed: "このメールを添付できませんでした。もう一度お試しください。",
+    priority: "優先度",
+    priority_high: "高",
+    priority_normal: "標準",
+    priority_low: "低",
+    high_priority: "優先度: 高",
+    low_priority: "優先度: 低",
+    field_not_editable: "このフィールドは編集できません",
     reply_quote_header: "{{ date }}、{{ name }} は次のように書きました：",
     download_file_named: "{{ filename }} をダウンロード",
     to_recipients_prefix: "{{ recipients }} 宛て",
@@ -9693,19 +10249,23 @@ export const ja = {
     forwarded_by_label: "転送元",
     new_reaction: "新しいリアクション",
     trash_auto_delete_notice:
-      "ゴミ箱のアイテムは {{ days }} 日後に自動的に削除されます。",
+      "メッセージはゴミ箱に移動してから {{ days }} 日後に削除されます。",
     spam_auto_delete_notice:
-      "スパムのアイテムは {{ days }} 日後に自動的に削除されます。",
+      "スパムのメッセージは {{ days }} 日後に削除されます。",
     trash_auto_delete_notice_family:
-      "ゴミ箱内のアイテムは {{ days }} 日後に自動的に削除されます（ファミリー管理者が設定）。",
+      "メッセージは、ファミリー管理者の設定により、ゴミ箱に移動してから {{ days }} 日後に削除されます。",
     spam_auto_delete_notice_family:
-      "スパム内のアイテムは {{ days }} 日後に自動的に削除されます（ファミリー管理者が設定）。",
+      "スパムのメッセージは、ファミリー管理者の設定により {{ days }} 日後に削除されます。",
     insert_link_title: "リンクを挿入",
     add_link_to_selection: "「{{text}}」にリンクを追加",
     url_label: "URL",
     link_text_optional: "リンクテキスト（任意）",
     advanced_search: "詳細",
     load_external_content: "外部コンテンツを読み込む",
+    external_content_hidden: "外部コンテンツは非表示です",
+    show_external_content: "コンテンツを表示",
+    trackers_blocked_count: "ブロックしたトラッカー: {{count}}",
+    trackers_stay_blocked: "コンテンツを表示してもトラッカーはブロックされたままです。",
     image_loading_settings: "画像の設定",
     image: "画像",
     images: "画像",
@@ -9718,13 +10278,15 @@ export const ja = {
     spy_pixels_blocked: "スパイピクセルをブロック",
     links_cleaned: "リンクを消去",
     email_is_clean:
-      "このメールはクリーンなようです。トラッキング要素は検出されませんでした。",
+      "このメールではトラッキング要素は検出されませんでした。",
     param_removed_from_n_links:
       "{{count}} 件のリンクから {{param}} を削除しました",
     n_blocked: "{{count}} 件ブロック",
     official_sender: "Aster公式アドレス",
     official_sender_desc:
       "このメッセージはAsterの公式アドレスから送信されています。Asterがメールでパスワードやリカバリーフレーズを尋ねることはありません。",
+    system_sender_no_replies:
+      "このアドレスは自動送信専用のため、返信を受け取れません。",
     message_details: "メッセージの詳細",
     message_headers: "メッセージヘッダー",
     message_id_label: "メッセージ ID：",
@@ -9786,6 +10348,9 @@ export const ja = {
     search_scope_all: "すべてのメール",
     search_from_placeholder: "name@example.com",
     search_to_placeholder: "name@example.com",
+    search_subject_placeholder: "件名に含まれる語句",
+    search_has_words_placeholder: "メッセージ内の語句",
+    search_does_not_have_placeholder: "除外する語句",
     search_has_words: "含む言葉",
     search_section_message: "メール",
     search_section_filters: "フィルタ",
@@ -9835,6 +10400,9 @@ export const ja = {
     search_index_resume: "再開",
     search_searching_title: "メールを検索中",
     search_index_preparing: "プライベートインデックスを準備しています",
+    search_index_eta_under_minute: "残り1分未満",
+    search_index_eta_minutes: "残り約{{value}}分",
+    search_index_eta_hours: "残り約{{value}}時間",
     search_index_live_hint: "一致するメールは見つかり次第表示されます。",
     search_searching_more: "ほかのメールを検索中",
     search_index_why_label: "検索にインデックスが必要な理由",
@@ -9922,7 +10490,7 @@ export const ja = {
     translation_unsupported_info_body_list:
       "翻訳はすべて端末内で行われるため、Aster が同梱している言語パックでのみ動作します。{{language}} のパックはまだありません。現在利用できるのは {{languages}} です。サーバーには何も送信されていません。",
     translation_unavailable_info_body:
-      "端末内の翻訳エンジンがこのメールを処理しきれませんでした。多くの場合、言語パックのダウンロード中か、複数の言語が混在しているか、名前・数字・リンクが大半を占めています。サーバーには何も送信されていません。",
+      "端末内の翻訳エンジンがこのメールを処理しきれませんでした。これは、言語パックのダウンロード中である場合や、複数の言語が混在している場合、名前・数字・リンクが大半を占めている場合に起こることがあります。サーバーには何も送信されていません。",
     more_folders_count_other: "他 {{count}} 件のフォルダ",
     more_messages_count: "他 {{count}} 件のメッセージ",
     more_messages_count_one: "他 {{count}} 件のメッセージ",
@@ -9954,14 +10522,28 @@ export const ja = {
     sender_rule_name: "{{sender}} を {{category}} に",
     sender_rule_offer:
       "{{sender}} からのメールを {{category}} によく移動しています。今後は自動的に振り分けますか。",
+    category_future_prompt_one: "{{category}} に移動しました。{{sender}} からの今後のメッセージにも適用しますか？",
+    category_future_prompt_many: "{{category}} に移動しました。これら {{count}} 件の送信者からの今後のメッセージにも適用しますか？",
+    category_future_done_one: "{{sender}} からの今後のメッセージは {{category}} に振り分けられます。",
+    category_future_done_many: "これら {{count}} 件の送信者からの今後のメッセージは {{category}} に振り分けられます。",
   },
   auth: {
+    account_chooser_title: "アカウントを選択",
+    account_chooser_body: "このアドレスは、このデバイスでサインインしているどのアカウントとも一致しません。続行するアカウントを選択してください。",
+    account_chooser_empty: "このデバイスでサインインしているアカウントはありません。",
+    continue_with_app: "{{app}} で続行",
+    sibling_waiting: "開いたウィンドウでサインインを確認してください。",
+    sibling_popup_blocked: "確認ウィンドウがブロックされました。このサイトのポップアップを許可してから、もう一度お試しください。",
+    sibling_failed: "{{app}} でのサインインが完了しませんでした。もう一度試すか、パスワードでサインインしてください。",
+    handoff_approve_title: "{{app}} にサインインしますか?",
+    handoff_approve_body: "{{app}} が {{email}} としてのサインインを求めています。このサインインをご自身で開始した場合のみ続行してください。",
+    handoff_approve_done: "このウィンドウは閉じてかまいません。",
+    handoff_approve_signed_out: "ここではサインインしていません。このウィンドウを閉じて、パスワードでサインインしてください。",
     passkey_verification: "パスキーで認証",
-    use_passkey_or_key:
-      "Windows Hello、Face ID、またはセキュリティキーを使用します",
+    use_passkey_or_key: "このデバイス、パスワードマネージャー、またはセキュリティキーにあるパスキーを使用します",
     use_passkey_instead: "代わりにパスキーを使用",
     sign_in: "サインイン",
-    sign_out: "ログアウト",
+    sign_out: "サインアウト",
     sign_up: "サインアップ",
     your_accounts: "アカウント",
     greeting: "こんにちは、{{name}} さん",
@@ -10005,6 +10587,11 @@ export const ja = {
     authenticating: "認証中...",
     fetching_auth_data: "認証データを取得中...",
     verifying_credentials: "認証情報を確認中...",
+    sign_in_enhanced_unavailable: "Aster Mail はこのアカウントで強化されたサインイン保護を使用できなかったため、まだサインインしていません。別のデバイスでパスワードを変更した場合は、もう一度サインインすると標準の保護で続行できます。",
+    sign_in_older_method_requested: "サーバーがこのデバイスに、アカウントで以前のサインイン方法を使うよう求めたため、まだサインインしていません。別のデバイスでパスワードを変更した場合を除き、これは起こらないはずです。パスワードを変更した場合は、もう一度サインインして続行してください。変更していない場合は、このデバイスでサインインせず、サポートにお問い合わせください。",
+    sign_in_standard_protection: "強化されたサインイン保護は現在利用できないため、標準の保護でサインインしました。",
+    sign_in_enhanced_required: "Aster Mail は強化されたサインイン保護を使用できなかったため、サインインしていません。このデバイスは、このアカウントに強化された保護でのみサインインします。数分後にもう一度お試しください。",
+    checkout_link_expired: "このサインインリンクは有効期限が切れています。ユーザー名とパスワードでサインインしてください。",
     decrypting_vault: "キー保管庫を復号中...",
     getting_user_info: "ユーザー情報を取得中...",
     checkout_confirm_title: "サインインを完了",
@@ -10020,7 +10607,7 @@ export const ja = {
     two_fa_code_already_used:
       "このコードは使用済みです。認証アプリに新しいコードが表示されるのを待ってから、もう一度お試しください。",
     too_many_2fa_attempts:
-      "2FA の試行回数が多すぎます。数分待ってから再試行してください。",
+      "2FA の試行回数が多すぎます。数分待ってから、もう一度お試しください。",
     sign_in_session_expired:
       "サインインセッションの有効期限が切れました。戻って再度サインインしてください。",
     backup_codes_remaining_after_login:
@@ -10060,7 +10647,7 @@ export const ja = {
     download_key: "キーをダウンロード",
     download_as_text: "テキストとしてダウンロード",
     recovery_download_failed:
-      "ダウンロードに失敗しました。もう一度お試しください。",
+      "ファイルをダウンロードできませんでした。もう一度お試しください。",
     add_backup_email: "バックアップメールを追加",
     skip_for_now: "今はスキップ",
     create_your_account: "アカウントを作成",
@@ -10104,6 +10691,8 @@ export const ja = {
     address_n: "アドレス {{n}}",
     address_must_begin_end_alphanumeric:
       "メールアドレスは英字または数字で始まり、英字または数字で終わる必要があります。",
+    addresses_step_check_failed:
+      "セキュリティチェックを完了できませんでした。もう一度お試しいただくか、この手順をスキップしてください。",
     custom_domain_step_title: "カスタムドメインでアドレスをパーソナライズ",
     custom_domain_step_desc:
       "自分のドメインのアドレスでメールを送受信できます。",
@@ -10125,7 +10714,7 @@ export const ja = {
     password_req_lowercase: "小文字1文字",
     password_req_number: "数字1文字",
     password_max_length_register: "128 文字未満で入力してください。",
-    password_invalid_chars: "使用できるのは標準的なキーボード文字です。",
+    password_invalid_chars: "標準的なキーボード文字のみを使用してください。",
     password_error_length: "パスワードは 8 文字以上にしてください。",
     complete_captcha_first:
       "続行するにはセキュリティチェックを完了してください。",
@@ -10138,17 +10727,17 @@ export const ja = {
     passwords_match: "パスワードが一致しています",
     download_codes_pdf: "PDF としてダウンロード",
     passwords_do_not_match_register:
-      "2 つのパスワードが一致しません。再入力すると解決することが多いです。",
+      "パスワードが一致しません。もう一度入力してください。",
     registration_failed:
-      "サインアップが完了しませんでした。やり直してもう一度試すと、解決することが多いです。アカウントは作成されていません。",
+      "サインアップが完了せず、アカウントは作成されていません。最初からやり直して、もう一度お試しください。",
     recovery_codes_copied: "リカバリーコードをコピーしました",
     recovery_code_copied: "リカバリーコードをコピーしました",
     click_eye_reveal: "まず目のアイコンをクリックしてコードを表示してください",
     continue_without_download: "ダウンロードせずに続行",
     please_enter_recovery_email:
-      "リカバリーメールは、パスワードを忘れたときに戻ってくるための手段です。",
+      "リカバリーメールを入力してください。パスワードを忘れた場合に、アカウントへのアクセスを回復するために使用できます。",
     please_enter_valid_email:
-      "有効なメールアドレスのようには見えません。name@example.com のような形式でしたら使えます。",
+      "有効なメールアドレスを入力してください（例: name@example.com）。",
     recovery_email_conflict:
       "このアドレスはすでに上限の20件のAsterアカウントで使われています。別のアドレスを使ってください。",
     failed_save_recovery_email:
@@ -10201,8 +10790,8 @@ export const ja = {
     password_fair: "普通",
     password_good: "良い",
     password_strong: "強い",
-    please_enter_email_address: "ここにはメールアドレスが必要です。",
-    please_enter_recovery_code: "ここにはリカバリーコードが必要です。",
+    please_enter_email_address: "メールアドレスを入力してください。",
+    please_enter_recovery_code: "リカバリーコードを 1 つ入力してください。",
     invalid_recovery_code:
       "そのコードはこのアカウントと一致しません。保存した一覧と照らし合わせて、もう一度入力してください。スペースや大文字・小文字は区別されません。",
     recovery_locked_out:
@@ -10213,13 +10802,13 @@ export const ja = {
     confirm_password_placeholder: "パスワードの確認",
     email_address_placeholder: "メールアドレス",
     recovery_failed:
-      "リカバリーが完了しませんでした。やり直すと通ることが多いです。アカウントには変更ありません。",
+      "アカウントを復旧できませんでした。最初からやり直して、もう一度お試しください。アカウントは変更されていません。",
     add_special_characters: "特殊文字を追加してください（!@#$%）",
     recovery_codes_start_with_aster:
       "リカバリーコードは ASTER-XXXX-XXXX-XXXX-XXXX の形式です。コードを確認して、もう一度入力してください。",
     verifying_recovery_code: "リカバリーコードを確認中...",
     recovery_session_expired:
-      "このリカバリーセッションは終了しました。リカバリーの最初からやり直すと続けられます。アカウントには変更ありません。",
+      "このリカバリーセッションは終了しました。もう一度リカバリーを開始してください。アカウントは変更されていません。",
     recovering_account_data: "アカウントデータを復旧中...",
     generating_new_encryption_keys: "新しい暗号化キーを生成中...",
     creating_new_recovery_codes: "新しいリカバリーコードを作成中...",
@@ -10245,6 +10834,8 @@ export const ja = {
       "現在のパスワードを入力すると、暗号鍵はそのまま保持され、メールも引き続き読めます。わからない場合は、代わりに復元コードを使用してください。",
     reset_current_password_required:
       "現在のパスワードを入力するか、代わりに復元コードを使用してください。",
+    reset_legacy_login_salt:
+      "現在のパスワードで以前のメールを保持するには、以前に Aster を使用したデバイスでこのリセットリンクを開いてください。それができない場合は、代わりに復元コードを使用してください。",
     reset_lost_everything:
       "パスワードと復元コードを紛失しました",
     reset_remember_password:
@@ -10274,10 +10865,10 @@ export const ja = {
     choose_strong_password: "アカウントの強力なパスワードを選択してください",
     recovering_your_account: "アカウントを復旧中",
     please_dont_close:
-      "アカウントの復旧中はこのウィンドウを閉じないでください。",
+      "Aster がアカウントを復旧している間は、このウィンドウを閉じないでください。",
     save_new_recovery_codes: "新しいリカバリーコードを保存してください",
     old_codes_invalidated:
-      "以前のリカバリーコードは使えなくなりました。このウィンドウを閉じる前に、新しいセットを安全な場所に保存しておくと安心です。",
+      "以前のリカバリーコードは使えなくなりました。このウィンドウを閉じる前に、新しいセットを安全な場所に保存してください。",
     n_recovery_codes: "{{count}}個のリカバリーコード",
     recovery_code_already_used:
       "このコードはすでに使用されています。各コードは1回だけ使えるため、保存したリストから別のコードを入力してください。",
@@ -10377,13 +10968,13 @@ export const ja = {
     recovery_email_required_notice:
       "スパム防止のため復旧用メールアドレスが必要です。",
     abuse_flagged_message:
-      "セキュリティシステムにより、現在このネットワークからの新規登録は停止されています。心当たりがない場合は、hello@astermail.org がお力になれます。",
+      "セキュリティシステムにより、現在このネットワークからの新規登録は停止されています。誤りだと思われる場合は、hello@astermail.org までご連絡ください。",
     abuse_blocked_device:
       "この端末では、作成できる Aster アカウントの上限に達しています。心当たりがない場合は、参照番号を添えて hello@astermail.org にお問い合わせください。",
     abuse_blocked_network:
-      "セキュリティシステムにより、現在このネットワークからの新規登録は一時停止されています。時間をおいてもう一度お試しいただくか、別のネットワークに切り替えるか、VPN をオフにしてください。心当たりがない場合は、hello@astermail.org がお力になれます。",
+      "セキュリティシステムにより、現在このネットワークからの新規登録は一時停止されています。時間をおいてもう一度お試しいただくか、別のネットワークに切り替えるか、VPN をオフにしてください。誤りだと思われる場合は、hello@astermail.org までご連絡ください。",
     abuse_blocked_proof:
-      "ブラウザがセキュリティチェックを完了できませんでした。アプリを更新するかページを再読み込みしてから、もう一度お試しください。繰り返し発生する場合は、hello@astermail.org がお力になれます。",
+      "ブラウザがセキュリティチェックを完了できませんでした。アプリを更新するかページを再読み込みしてから、もう一度お試しください。繰り返し発生する場合は、hello@astermail.org までご連絡ください。",
     abuse_blocked_risk:
       "セキュリティシステムでこの登録を確認できませんでした。確認をご希望の場合は、参照番号を添えて hello@astermail.org にお問い合わせください。",
     abuse_block_reference: "参照番号: {{reference}}",
@@ -10398,25 +10989,25 @@ export const ja = {
     contact_support: "サポートに連絡",
     recovery_email_verified: "復旧用メールアドレスが確認されました",
     recovery_email_verified_desc:
-      "復旧用メールアドレスが正常に確認され、アカウントにリンクされました。",
-    verification_failed: "認証が完了しませんでした。",
+      "復旧用メールアドレスが確認され、アカウントにリンクされました。",
+    verification_failed: "メールアドレスを確認できませんでした。",
     verification_failed_desc:
-      "このリンクは有効期限が切れたか、一致しなくなっています。アカウント設定から新しい認証メールを送ると使えます。",
+      "このリンクは有効期限が切れたか、無効になっています。アカウント設定から新しい確認メールを送信してください。",
     go_to_inbox: "受信トレイへ",
     end_to_end_encrypted: "エンドツーエンド暗号化",
-    browser_login_title: "ブラウザでログイン",
+    browser_login_title: "ブラウザでサインイン",
     browser_login_desc:
       "ブラウザで Aster Mail を開いて設定を表示し、このコードを入力してスマートフォンを連携してください。",
     browser_login_expires_in: "有効期限: ",
     browser_login_generate_new: "新しいコードを生成",
     browser_login_sign_in_password: "代わりにパスワードでサインイン",
-    log_in: "ログイン",
+    log_in: "サインイン",
     welcome_subtitle:
       "あなたのために暗号化され、他の誰にも読めない、現代のメール。",
     email_copied: "メールをコピーしました",
     pair_device_cancel: "キャンセル",
     pair_device_failed:
-      "ペアリングが完了しませんでした。デスクトップアプリから最初からやり直すと解決することが多いです。アカウントに変更はありません。",
+      "ペアリングを完了できませんでした。デスクトップアプリから最初からやり直してください。アカウントは変更されていません。",
     device_code_title: "このデバイスをリンク",
     device_code_instruction:
       "app.astermail.org/link-device でこのコードを入力してアカウントをリンクしてください。",
@@ -10438,6 +11029,9 @@ export const ja = {
     link_device_confirming: "デバイスをリンク中...",
     link_device_cancel: "キャンセル",
     link_device_desktop: "新しいデバイス",
+    link_device_extension: "ブラウザ拡張機能",
+    link_device_extension_grant_notice:
+      "リンクすると、{{device}} の Aster Companion が {{email}} のアドレスとエイリアスにアクセスできるようになり、ウェブサイトへの入力や新しいエイリアスの作成ができます。",
     device_fingerprint: "デバイスのフィンガープリント",
     device_fingerprint_copy: "デバイスのフィンガープリントをコピー",
     link_device_grant_notice:
@@ -10480,9 +11074,9 @@ export const ja = {
     link_device_invalid_code:
       "リンクコードは 8 文字です。コードを確認して、もう一度お試しください。",
     link_device_expired_code:
-      "このコードは期限切れか一致しませんでした。リンクするアプリに現在のコードが表示されています。",
+      "このコードは期限切れか、一致しませんでした。リンクするアプリに表示されている現在のコードを使用してください。",
     link_device_failed:
-      "リンクが完了しませんでした。最初からやり直すと解決することが多いです。アカウントに変更はありません。",
+      "デバイスをリンクできませんでした。最初からやり直して、もう一度お試しください。アカウントは変更されていません。",
     link_keys_locked_title: "キーリングがロックされています",
     link_keys_locked_description:
       "Aster Mail はこのデバイスの鍵をシステムのキーリングに保存していますが、キーリングを開けません。キーリングのロックを解除してから、もう一度お試しください。",
@@ -10501,14 +11095,12 @@ export const ja = {
     link_code_failed_description:
       "Aster Mail は現在このデバイスのコードを作成できません。もう一度お試しください。繰り返し発生する場合は、下の参照コードを添えてサポートにお問い合わせください。",
     link_device_try_again:
-      "うまくいきませんでした。最初からやり直すと解決することが多いです。",
+      "うまくいきませんでした。最初からやり直して、もう一度お試しください。",
     trust_this_device_30_days: "このデバイスを 30 日間信頼する",
     passkey_sign_in: "パスキーでサインイン",
     use_another_method: "別の確認方法を使用",
     webauthn_not_supported:
-      "このブラウザはセキュリティキーに対応していません。別のブラウザ、またはパスワードでのサインインをお試しください。",
-    account_flagged_notice:
-      "自動セキュリティシステムにより、現在アカウントに一部制限が設けられており、一部の機能が利用できない場合があります。その他の機能は通常通り使用できます。心当たりがない場合は hello@astermail.org がお力になれます。",
+      "このブラウザはセキュリティキーに対応していません。別のブラウザをお試しいただくか、パスワードでサインインしてください。",
     username_in_use:
       "このユーザー名はすでに使用されています。別のものをお試しください。",
     password_breach_warning:
@@ -10568,13 +11160,15 @@ export const ja = {
     link_device_upgrade_title:
       "このデバイスを連携するにはアップグレードが必要です",
     link_device_upgrade_description:
-      "デスクトップ版 Bridge をアカウントに接続するには Star 以上のプランが必要です。下からプランを選ぶと、お支払い後すぐにデバイスが連携されます。",
+      "デスクトップ版 Bridge をアカウントに接続するには Star 以上のプランが必要です。下からプランを選択すると、お支払い後にデバイスが連携されます。",
     link_device_already_linked:
       "このデバイスは別のアカウントに連携済みです。先にそちらで連携を解除してから、もう一度お試しください。",
     link_device_rate_limited:
       "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
     link_device_account_suspended:
       "このアカウントは停止中のため、現在は新しいデバイスを連携できません。サポートにお問い合わせください。",
+    link_device_step_up_canceled:
+      "本人確認を閉じたため、デバイスはまだリンクされていません。リンクするには、もう一度「デバイスをリンク」を選択してください。",
     plan_academic_discount_note:
       "メールアドレスの確認が済むと、お支払い時に 30% の割引が自動で適用されます。",
     plan_referral_discount_note: "紹介割引はお支払い時に自動で適用されます。",
@@ -10582,7 +11176,7 @@ export const ja = {
       "{{percent}}% の紹介割引は下に適用済みです。",
     academic_verified_title: "確認が完了しました",
     academic_verified_body:
-      "30% の学割が確定しました。プラン画面に移動します...",
+      "30% の学割が確定しました。プラン画面を開いています...",
     academic_verified_continue: "プランを選ぶ",
     academic_offer_sending_title: "確認リンクを送信しています",
     academic_offer_sending_body:
@@ -10598,7 +11192,7 @@ export const ja = {
   passkeys: {
     passkey_setup_cancelled: "パスキーの設定をキャンセルしました。",
     security_key_not_found:
-      "認証がキャンセルされたか、デバイスの認証機能が利用できません。",
+      "認証がキャンセルされたか、このデバイスで利用できる認証機能がありません。",
     no_platform_authenticator:
       "このデバイスでは Windows Hello が設定されていません。Windowsの設定 > アカウント > サインインオプション に移動して、PIN、指紋認証、または顔認証を追加してください。",
     saved_to_password_manager:
@@ -10645,12 +11239,11 @@ export const ja = {
     rename_saved: "名前を更新しました",
   },
   errors: {
+    alias_sending_disabled: "このエイリアスからの送信はオフになっています。このエイリアスから送信するには、先に送信をオンにしてください。",
     auth_salt_collision:
       "サーバーが安全でない値を送信したため、サインインを中止しました。何もロック解除されていません。再試行する前にサポートに問い合わせてください。",
     legacy_login_salt_new_device:
       "アカウントのセキュリティ更新を完了するには、以前 Aster を使用したデバイスでサインインしてください。それができない場合は、リカバリーキーでパスワードをリセットしてください。",
-    legacy_login_salt_sign_in_again:
-      "アカウントのセキュリティ更新を完了するには、サインアウトしてからもう一度サインインしてください。",
     upload_too_large:
       "アップロードするデータが大きすぎます。続けるには、ファイルを削除するか小さくしてからやり直してください。",
     failed_remove_reaction:
@@ -10673,22 +11266,22 @@ export const ja = {
       "このメッセージには、リアクションの送信先となる送信者がいません。",
     cannot_react_require_encryption:
       "「暗号化を必須にする」がオンの間は、Aster 以外のユーザーからのメッセージにリアクションできません。",
-    failed_send_reaction: "もう一度お試しください。",
+    failed_send_reaction: "リアクションを送信できませんでした。もう一度お試しください。",
     reactions_disabled: "設定でリアクションが無効になっています。",
     pending_email_verification:
       "メールを確認し、認証リンクをクリックしてこのアカウントを有効化してください。",
-    generic: "もう一度お試しください。",
+    generic: "問題が発生しました。もう一度お試しください。",
     network:
-      "サーバーに接続できませんでした。接続を確認してからもう一度試すと、解決することが多いです。",
+      "サーバーに接続できませんでした。接続を確認して、もう一度お試しください。",
     unauthorized:
-      "この操作を行う権限がありません。心当たりがない場合は、管理者にご相談ください。",
+      "この操作を行う権限がありません。誤りだと思われる場合は、管理者にお問い合わせください。",
     not_found: "見つかりませんでした。移動または削除された可能性があります。",
-    validation: "ハイライトされた項目をもう一度ご確認ください。",
+    validation: "ハイライトされた項目を確認して、もう一度お試しください。",
     server:
-      "サーバー側で問題が発生しました。しばらくしてからもう一度試すと、解決することが多いです。原因を調査しています。",
+      "サーバー側で問題が発生しました。しばらくしてからもう一度お試しください。",
     timeout:
-      "リクエストの完了に時間がかかりすぎました。接続を確認してからもう一度試すと、解決することが多いです。",
-    rate_limit: "操作が早すぎます。少し待ってからもう一度お試しください。",
+      "リクエストがタイムアウトしました。接続を確認して、もう一度お試しください。",
+    rate_limit: "操作の回数が多すぎます。少し待ってからもう一度お試しください。",
     invalid_credentials:
       "メールアドレスまたはパスワードが正しくありません。もう一度試すか、astermail.org/reset でパスワードをリセットしてください。",
     session_expired:
@@ -10697,35 +11290,35 @@ export const ja = {
     sign_in_domain_unsupported:
       "登録時の astermail.org または aster.cx のアドレスでサインインしてください。独自ドメインのアドレスも同じアカウントに届きます。",
     invalid_username: "3 〜 40 文字のユーザー名を入力してください。",
-    enter_password: "続行するにはパスワードが必要です。",
+    enter_password: "続行するには、パスワードを入力してください。",
     password_too_long:
-      "このパスワードは長さの上限を超えています。短いものでしたら使えます。",
+      "このパスワードは長すぎます。短いパスワードを使用してください。",
     account_not_found:
       "その名前のアカウントは見つかりませんでした。スペルを確認するか、astermail.org/reset でパスワードをリセットしてください。",
     login_failed:
       "サインインを完了できませんでした。もう一度お試しください。アカウントはロックされていません。",
     decrypt_failed:
-      "そのパスワードでは、このデバイスで鍵を解除できませんでした。もう一度試すと開くことが多く、繰り返し失敗する場合は astermail.org/reset のリカバリーコードがバックアップになります。サーバー上のデータには変更ありません。",
+      "そのパスワードでは、このデバイスで鍵を解除できませんでした。もう一度お試しください。繰り返し失敗する場合は、astermail.org/reset でリカバリーコードを使用してください。サーバー上のデータは変更されていません。",
     send_limit_reached:
-      "1 日の送信上限に達しています。{{time}} 後にもう一度試すと送信できます。下書きは保存されています。",
+      "1 日の送信上限に達しました。{{time}} 後にもう一度お試しください。下書きは保存されています。",
     ip_blocked:
       "サインインの失敗回数が多すぎます。{{time}} 待ってから、もう一度お試しください。アカウントはロックされていません。",
-    an_error_occurred: "もう一度お試しください。",
-    failed_to_block_sender: "もう一度お試しください。",
+    an_error_occurred: "問題が発生しました。もう一度お試しください。",
+    failed_to_block_sender: "この送信者をブロックできませんでした。もう一度お試しください。",
     failed_to_snooze:
       "このメールをスヌーズできませんでした。もう一度お試しください。メールは受信トレイに残っています。",
     ghost_alias_not_found:
-      "このスレッドに紐付くゴーストアドレスが見つかりませんでした。",
+      "このスレッドのゴーストエイリアスが見つかりませんでした。",
     failed_to_resolve_ghost_alias:
-      "このスレッドのゴーストアドレスを読み込めませんでした。もう一度お試しください。",
+      "このスレッドのゴーストエイリアスを読み込めませんでした。もう一度お試しください。",
     ghost_alias_rate_limit:
-      "今月分のゴーストエイリアスをすべて使い切りました。プランをアップグレードするか、来月のリセットを待つと追加で使えるようになります。",
+      "今月分のゴーストエイリアスをすべて使い切りました。追加するには、プランをアップグレードするか、毎月のリセットをお待ちください。",
     ghost_alias_already_exists:
       "このゴーストエイリアスはすでにアカウントに登録されています。",
     failed_to_create_ghost_alias:
       "このゴーストエイリアスを保存できませんでした。もう一度お試しください。ほかのエイリアスは変更されていません。",
     ghost_expiry_extend_only:
-      "ゴーストアドレスは延長のみでき、短縮はできません。",
+      "ゴーストエイリアスの有効期限は延長のみでき、短縮はできません。",
     ghost_expiry_update_failed:
       "有効期限を更新できませんでした。もう一度お試しください。",
     failed_to_activate_ghost_mode:
@@ -10733,27 +11326,27 @@ export const ja = {
     wrong_vault_password:
       "そのパスワードではこのデバイスの鍵を解除できませんでした。もう一度お試しください。それでも失敗する場合は、astermail.org/reset でリカバリーコードを使用してください。サーバー上のデータに変更はありません。",
     vault_tampered:
-      "このデバイスの暗号化データが想定と一致しません。改ざんの可能性があります。設定からセキュリティを開いて確認でき、警告が再び表示される場合は hello@astermail.org までご連絡いただけます。サーバー上のデータには影響ありません。",
+      "このデバイスの暗号化データが Aster の想定と一致しません。改ざんの可能性があります。確認するには、「設定」>「セキュリティ」に移動してください。警告が再び表示される場合は、hello@astermail.org にご連絡ください。サーバー上のデータは変更されていません。",
     vault_version_drift:
-      "暗号化ストレージが以前のバージョンの Aster のものでしたので、現在アップグレードしています。データは安全で、この処理は一度のみです。",
+      "Aster が暗号化ストレージを以前のバージョンからアップグレードしています。データは安全で、この処理は一度だけ行われます。",
     vault_missing_key:
-      "このストレージの読み取りに必要なデバイス鍵が見つかりませんでした。サインアウトして再度サインインすることでこのデバイスを再連携できます。サーバー上のデータには影響ありません。",
+      "このストレージの読み取りに必要なデバイス鍵が見つかりませんでした。このデバイスを再度リンクするには、サインアウトして再度サインインしてください。サーバー上のデータは変更されていません。",
     wrong_folder_password:
       "フォルダーのパスワードが正しくありません。もう一度お試しください。フォルダーはロックされたままです。",
     wrong_external_account_password:
-      "その外部アカウントのパスワードは一致しませんでした。設定で確認してからもう一度試すと通ることが多いです。保存された接続情報に変更はありません。",
+      "外部アカウントのパスワードが一致しませんでした。設定で確認してから、もう一度お試しください。保存された接続情報は変更されていません。",
     decrypt_wrong_key:
-      "このデバイスにはこのメールを読むための正しい鍵がありません。サインアウトして再度サインインすると解決することが多いです。サーバー上のメールは安全です。",
+      "このデバイスにはこのメールを読むための正しい鍵がありません。サインアウトして再度サインインしてください。サーバー上のメールは安全です。",
     decrypt_corrupt_ciphertext:
-      "このメールはサーバー上にありますが、通信経路で破損しているようです。更新してもう一度試すと通ることが多く、解決しない場合は hello@astermail.org にお問い合わせいただけます。",
+      "このメールはサーバー上にありますが、ダウンロード中に破損しました。更新して、もう一度お試しください。繰り返し失敗する場合は、hello@astermail.org にお問い合わせください。",
     decrypt_sender_error:
-      "送信者はこのメールを当方で読めない方式で暗号化しています。送信者に再送を依頼してください。他のメールには影響ありません。",
+      "送信者はこのメールを Aster で読み取れない形式で暗号化しています。送信者に再送を依頼してください。他のメールには影響ありません。",
     metadata_undecryptable_change:
       "このデバイスではこのメッセージの詳細を開けないため、変更は保存されません。鍵を再読み込みするには、サインアウトして再度サインインしてください。サーバー上のメッセージは変わりません。",
     no_unsubscribe_method:
-      "この送信者は配信停止ヘッダーを含めていませんでした。メール本文内のリンクを使うか、迷惑メールとして扱うことで同じ結果を得られます。",
+      "この送信者は配信停止ヘッダーを含めていません。配信停止するには、メール内のリンクを使用するか、迷惑メールとしてマークしてください。",
     invalid_unsubscribe_address:
-      "この送信者の配信停止アドレスは形式に問題があるようです。メール本文内のリンクから、送信者のサイト上で配信停止することができます。",
+      "この送信者の配信停止アドレスは無効です。配信停止するには、メール内のリンクを使用してください。",
     tor_unsupported_platform:
       "Aster Mail では Tor を利用できません。Tor を使うには、Tor Browser で Aster Mail を開いてください。",
     tor_native_only:
@@ -10767,9 +11360,9 @@ export const ja = {
     device_challenge_mismatch:
       "このデバイスのアイデンティティ確認が一致しませんでした。改ざんの可能性があります。デスクトップアプリから再ペアリングいただけます。警告が再び表示される場合は hello@astermail.org までご連絡いただけます。",
     metadata_migration_stalled:
-      "何度か試みましたが、ローカルストレージのアップグレードを完了できませんでした。接続を確認して Aster を開き直すと解決することが多いです。サーバー上のメールは安全です。",
+      "何度か試みましたが、ローカルストレージのアップグレードを完了できませんでした。接続を確認して、Aster を開き直してください。サーバー上のメールは安全です。",
     failed_to_queue_email:
-      "このメールを後で送信するために保存できませんでした。もう一度お試しください。下書きは保存されています。",
+      "このメールを送信キューに追加できませんでした。もう一度お試しください。下書きは保存されています。",
     failed_to_send_queued:
       "このメールを送信できませんでした。もう一度お試しください。下書きは保存されています。",
     failed_to_send_external_queued:
@@ -10778,37 +11371,37 @@ export const ja = {
       "サインインを完了できませんでした。もう一度お試しください。アカウントはロックされていません。",
     failed_to_snooze_email:
       "このメールをスヌーズできませんでした。もう一度お試しください。メールは受信トレイに残っています。",
-    failed_to_snooze_emails: "もう一度お試しください。",
+    failed_to_snooze_emails: "これらのメールをスヌーズできませんでした。もう一度お試しください。",
     failed_to_unsnooze_email:
       "このメールを受信トレイに戻せませんでした。もう一度お試しください。",
     failed_to_list_snoozed:
       "スヌーズ中のメールを読み込めませんでした。もう一度お試しください。メールはサーバー上で安全に保管されています。",
     auth_required: "続行するには、サインインしてください。",
     no_permission:
-      "その操作を行う権限がありません。心当たりがない場合は、管理者にご相談ください。",
+      "その操作を行う権限がありません。誤りだと思われる場合は、管理者にお問い合わせください。",
     invalid_request:
       "そのリクエストを処理できませんでした。ページを更新して、もう一度お試しください。",
-    conflict: "他の何かが先に変更しました。更新すると最新版が表示されます。",
-    rate_limited: "操作が早すぎます。少し待ってからもう一度お試しください。",
+    conflict: "別の場所で先に変更されました。最新版を表示するには、更新してください。",
+    rate_limited: "操作の回数が多すぎます。少し待ってからもう一度お試しください。",
     internal_error:
-      "サーバー側で問題が発生しました。しばらくしてからもう一度試すと、解決することが多いです。原因を調査しています。",
+      "サーバー側で問題が発生しました。しばらくしてからもう一度お試しください。",
     connection_failed:
-      "サーバーに接続できませんでした。接続を確認してからもう一度試すと、解決することが多いです。",
+      "サーバーに接続できませんでした。接続を確認して、もう一度お試しください。",
     request_timeout:
-      "リクエストの完了に時間がかかりすぎました。接続を確認してからもう一度試すと、解決することが多いです。",
-    unexpected_error: "もう一度お試しください。",
+      "リクエストがタイムアウトしました。接続を確認して、もう一度お試しください。",
+    unexpected_error: "問題が発生しました。もう一度お試しください。",
     encryption_keys_not_loaded:
-      "このデバイスで秘密鍵がロックされています。パスワードで解除できます。サーバー上の鍵には影響ありません。",
+      "このデバイスで秘密鍵がロックされています。解除するには、パスワードを入力してください。サーバー上の鍵は変更されていません。",
     session_expired_reenter:
-      "セッションが終了しました。パスワードを入力すると再開できます。作業内容は保存されています。",
+      "セッションが終了しました。続行するには、パスワードを入力してください。作業内容は保存されています。",
     encryption_keys_unavailable:
-      "このデバイスで秘密鍵がロックされています。パスワードで解除できます。サーバー上の鍵には影響ありません。",
+      "このデバイスで秘密鍵がロックされています。解除するには、パスワードを入力してください。サーバー上の鍵は変更されていません。",
     crypto_module_unavailable:
-      "このデバイスで暗号化を読み込めませんでした。ページを再読み込みすると通常は解決します。繰り返し発生する場合は、接続を確認してください。",
+      "このデバイスで暗号化を読み込めませんでした。ページを再読み込みしてください。繰り返し発生する場合は、接続を確認してください。",
     ratchet_key_generation_failed:
       "このデバイスで暗号鍵を作成できなかったため、アカウントは作成されませんでした。もう一度お試しください。繰り返し発生する場合は、ページを再読み込みしてください。",
     session_expired_send:
-      "メールを送信する前にセッションが終了しました。再度サインインすると送信できます。下書きは保存されています。",
+      "メールを送信する前にセッションが終了しました。送信するには、もう一度サインインしてください。下書きは保存されています。",
     failed_encrypt_envelope:
       "送信のためにこのメールを保護できませんでした。もう一度お試しください。下書きは保存されています。",
     pgp_attachments_too_large:
@@ -10818,30 +11411,38 @@ export const ja = {
     no_authenticated_account:
       "このデバイスにサインイン済みのアカウントが見つかりませんでした。続行するには、サインインしてください。",
     daily_limit_reached:
-      "1 日の送信上限に達しています。{{time}} 後にもう一度試すと送信できます。下書きは保存されています。",
+      "1 日の送信上限に達しました。{{time}} 後にもう一度お試しください。下書きは保存されています。",
     that_provider: "このプロバイダ",
     too_many_recipients:
-      "このメッセージの宛先は、1通で送れる数を超えています。お使いのアカウントは一度に{{max}}件まで送信でき、この上限は最初の1週間で上がります。小分けにして送信すれば届きます。下書きは保存されています。",
+      "このメッセージの宛先が多すぎます。お使いのアカウントは一度に{{max}}件まで送信でき、この上限は最初の1週間で上がります。小分けにして送信してください。下書きは保存されています。",
     recipient_concentration:
-      "{{domain}}宛てに、1時間あたりに許可している上限まで送信しました。単一のプロバイダに一度に大量に送ると、メールサーバーがブロックされます。{{time}}後に再度お試しください。下書きは保存されています。",
+      "{{domain}}宛ての1時間あたりの送信上限に達しました。単一のプロバイダに一度に大量のメッセージを送ると、メールサーバーがブロックされます。{{time}}後にもう一度お試しください。下書きは保存されています。",
     attachments_too_large:
-      "添付ファイルの合計が {{size}} を超えています。これはご利用のプランで1通のメールに添付できる上限です。ファイルを削除するか小さくすると送信できます。下書きは保存されています。",
+      "添付ファイルの合計が {{size}} を超えています。これはご利用のプランで1通のメッセージに添付できる上限です。送信するには、ファイルを削除するか小さくしてください。下書きは保存されています。",
     too_many_attachments:
-      "このメールの添付ファイルが {{max}} 件を超えています。これは1通のメールに添付できる上限です。いくつか削除すると送信できます。下書きは保存されています。",
+      "このメッセージの添付ファイルが {{max}} 件を超えています。これは1通のメッセージに添付できる上限です。送信するには、添付ファイルをいくつか削除してください。下書きは保存されています。",
     failed_send_email:
       "このメールを送信できませんでした。もう一度お試しください。下書きは保存されています。",
     cannot_send_no_keys:
-      "必須の暗号化が有効になっていますが、{{recipients}} の鍵が見つかりません。鍵を共有してもらうか、設定で必須暗号化をオフにすると送信できます。下書きは保存されています。",
+      "必須の暗号化がオンになっていますが、Aster には {{recipients}} の鍵がありません。送信するには、鍵を共有してもらうか、設定で必須の暗号化をオフにしてください。下書きは保存されています。",
     sender_address_refused:
       "Asterは「差出人」欄のアドレスからこのメッセージを送信できませんでした。送信するには、別のアドレスを選択してください。下書きは保存されています。",
     cannot_send_no_recipient_keys:
-      "必須の暗号化が有効になっていますが、受信者の鍵がありません。鍵を共有してもらうか、設定で必須暗号化をオフにすると送信できます。下書きは保存されています。",
+      "必須の暗号化がオンになっていますが、どの受信者の鍵も登録されていません。送信するには、鍵を共有してもらうか、設定で必須の暗号化をオフにしてください。下書きは保存されています。",
+    recipient_keys_unavailable:
+      "{{recipients}} の暗号化キーが見つかりません。アドレスが正しいことを確認してから、もう一度お試しください。下書きは保存されています。",
+    recipient_not_on_aster:
+      "{{recipients}} を使用している Aster Mail アカウントはありません。スペルを確認してから、もう一度お試しください。下書きは保存されています。",
     cannot_send_no_recovery_key:
       "受信者のアカウントに読み取り用の鍵がないため、Aster はこのメッセージをまだ送信できません。いずれかの端末で Aster を開くかアプリを更新して鍵を更新してもらい、もう一度お試しください。下書きは保存されています。",
     message_password_too_weak:
       "メッセージのパスワードが弱すぎるため、メッセージは送信されませんでした。12 文字以上で、数字、記号、または大文字と小文字の両方を含めてください。",
     recipient_key_untrusted:
       "受信者の暗号鍵が変更されたため、メッセージは送信されませんでした。送信するには、別の方法で相手に変更を確認してから、「新しい鍵を信頼」を選択してください。",
+    sent_copy_keys_missing:
+      "アカウントの暗号化キーが公開されていないため、送信済みにあるこのメッセージのコピーは他のデバイスで開けない場合があります。",
+    recipient_lane_key_refused:
+      "受信者が公開している暗号鍵が検証に失敗したため、メッセージは送信されませんでした。相手が Aster を開いて新しい鍵を公開するまで、再送信はできません。下書きは保存されています。",
     recipient_key_unreadable:
       "このデバイスで受信者の保存済み暗号鍵を読み取れないため、メッセージは送信されませんでした。送信するには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
     key_trust_check_failed:
@@ -10851,65 +11452,72 @@ export const ja = {
     failed_send_external:
       "リンクした外部アカウントからこのメールを送信できませんでした。もう一度お試しください。下書きは保存されています。",
     failed_queue_email:
-      "このメールを後で送信するために保存できませんでした。もう一度お試しください。下書きは保存されています。",
+      "このメールを送信キューに追加できませんでした。もう一度お試しください。下書きは保存されています。",
     no_active_account:
       "このデバイスにサインイン済みのアカウントが見つかりませんでした。続行するには、サインインしてください。",
     failed_queue_reply:
-      "この返信を後で送信するために保存できませんでした。もう一度お試しください。下書きは保存されています。",
-    no_recipients: "送信する前に、少なくとも 1 件の宛先が必要です。",
+      "この返信を送信キューに追加できませんでした。もう一度お試しください。下書きは保存されています。",
+    no_recipients: "送信する前に、宛先を 1 件以上追加してください。",
     failed_queue_forward:
-      "この転送を後で送信するために保存できませんでした。もう一度お試しください。下書きは保存されています。",
+      "この転送を送信キューに追加できませんでした。もう一度お試しください。下書きは保存されています。",
     failed_send:
       "このメールを送信できませんでした。もう一度お試しください。下書きは保存されています。",
     send_unconfirmed:
       "Aster はこのメールの送信を確認できませんでした。もう一度送信する前に送信済みを確認してください。下書きは保存されています。",
+    scheduled_unverifiable:
+      "この予約メールは検証できないため、キャンセルのみ可能です。",
     scheduled_may_have_sent:
       "この予約メールは既に送信された可能性があるため、キャンセルされませんでした。送信済みを確認してください。",
     incorrect_password:
       "パスワードが正しくありません。もう一度お試しください。アカウントはロックされていません。",
     no_keys_available:
-      "このデバイスで秘密鍵がロックされています。パスワードで解除できます。サーバー上の鍵には影響ありません。",
+      "このデバイスで秘密鍵がロックされています。解除するには、パスワードを入力してください。サーバー上の鍵は変更されていません。",
     session_expired_login:
       "セッションが終了しました。続行するには、もう一度サインインしてください。データと下書きはサーバーに保存されています。",
     session_identity_mismatch:
-      "このデバイスは別のアカウントでサインインしていたため、アカウントを分離するためにサインアウトしました。もう一度サインインするだけで大丈夫です。データはそのままです。",
+      "このデバイスは別のアカウントでサインインしていたため、アカウントを分けるために Aster がサインアウトしました。もう一度サインインしてください。データは変更されていません。",
+    vault_rolled_back:
+      "このデバイスには、サーバーから送られたものより新しい暗号化キーのコピーがあるため、Aster Mail は古いコピーを使用しませんでした。もう一度サインインしてください。この問題が続く場合は、サポートにお問い合わせください。",
     key_material_unavailable:
-      "このデバイスで秘密鍵がロックされています。パスワードで解除できます。サーバー上の鍵には影響ありません。",
+      "このデバイスで秘密鍵がロックされています。解除するには、パスワードを入力してください。サーバー上の鍵は変更されていません。",
     storage_compromised:
-      "このデバイスの暗号化データが想定と一致しません。改ざんの可能性があります。サインアウトして再度サインインすると解決することが多いです。警告が再び表示される場合は、すぐに hello@astermail.org にご連絡ください。サーバー上のデータには影響ありません。",
+      "このデバイスの暗号化データが Aster の想定と一致しません。改ざんの可能性があります。サインアウトして再度サインインしてください。警告が再び表示される場合は、すぐに hello@astermail.org にご連絡ください。サーバー上のデータは変更されていません。",
     registration_failed:
-      "サインアップが完了しませんでした。やり直してもう一度試すと、解決することが多いです。アカウントは作成されていません。",
-    registration_cancelled: "登録がキャンセルされました",
-    authentication_failed_webauthn:
-      "セキュリティキーでのサインインが完了しなかったか、キャンセルされました。もう一度お試しください。",
+      "サインアップが完了せず、アカウントは作成されていません。最初からやり直して、もう一度お試しください。",
+    registration_cancelled: "サインアップがキャンセルされました",
+    authentication_failed_webauthn: "パスキーでサインインできませんでした。もう一度お試しいただくか、別の確認方法を使用してください。",
+    passkey_sign_in_not_found: "パスキーでのサインインがキャンセルされたか、このアカウントのパスキーが見つかりませんでした。もう一度お試しいただくか、別の確認方法を使用してください。",
+    passkey_sign_in_timed_out: "パスキーでのサインインがタイムアウトしました。もう一度お試しいただき、デバイスで求められたら確認してください。",
+    passkey_sign_in_not_supported: "このブラウザでは、このページでパスキーを使用できません。別のブラウザを試すか、別の確認方法を使用してください。",
     authentication_cancelled: "認証がキャンセルされました",
-    alias_empty: "ここにはエイリアス名が必要です。",
+    alias_empty: "エイリアス名を入力してください。",
     alias_too_short: "3 文字以上で入力してください。",
     alias_too_long: "64 文字以下で入力してください。",
     alias_consecutive_dots: "エイリアスに連続したドットは使用できません。",
     alias_numeric_only: "エイリアス名は数字のみにできません。",
     alias_not_available:
-      "このエイリアスは使用できません。別のものをお試しください。",
+      "このエイリアスは既に使用されています。別のものをお試しください。",
     alias_invalid_chars:
-      "使用できるのは英字、数字、ドット、アンダースコア、ハイフンです。",
-    domain_empty: "ここにはドメイン名が必要です。",
-    domain_too_long: "このドメインは長すぎます。短いものでしたら使えます。",
+      "英字、数字、ドット、アンダースコア、ハイフンのみを使用してください。",
+    domain_empty: "ドメイン名を入力してください。",
+    domain_too_long: "このドメインは長すぎます。短いドメインを使用してください。",
     domain_reserved:
-      "ここでは astermail.org と aster.cx は使用できません。お持ちの別のドメインをお試しください。",
+      "ここでは astermail.org と aster.cx は使用できません。お持ちの別のドメインを使用してください。",
     domain_invalid_format: "有効なドメインを入力してください。",
+    domain_www_prefix: "wwwなしでドメインを入力してください。",
     domain_invalid_label:
       "このドメインの一部が長すぎるか短すぎます。ドメインを確認して、もう一度お試しください。",
     domain_invalid_chars:
       "このドメインには使用できない文字が含まれています。スペルを確認して、もう一度お試しください。",
-    address_empty: "@ の前のアドレスが必要です。",
+    address_empty: "アドレスの @ より前の部分を入力してください。",
     address_too_short: "1 文字以上入力してください。",
     address_too_long: "64 文字以下で入力してください。",
     address_invalid_chars:
-      "使用できるのは英字、数字、ドット、アンダースコア、ハイフンです。",
+      "英字、数字、ドット、アンダースコア、ハイフンのみを使用してください。",
     address_consecutive_dots: "アドレスに連続したドットは使用できません。",
     address_numeric_only: "アドレスは数字のみにできません。",
     max_accounts:
-      "同時に {{max}} 個までのアカウントを使用できます。1 つ削除すると別のアカウントを追加できます。",
+      "同時にサインインできるアカウントは {{max}} 個までです。別のアカウントを追加するには、1 つ削除してください。",
     account_already_added:
       "このアカウントはすでにこのデバイスでサインインしています。アカウントメニューから切り替えてください。",
     client_upgrade_required:
@@ -10917,11 +11525,11 @@ export const ja = {
     failed_encrypt_draft:
       "このデバイスに下書きを安全に保存できませんでした。もう一度お試しください。入力した本文は作成画面に残っています。",
     failed_decrypt_draft:
-      "この下書きをこのデバイスで開けませんでした。サインアウトして再度サインインしてからもう一度試すと、解決することが多いです。",
+      "この下書きをこのデバイスで開けませんでした。サインアウトして再度サインインしてから、もう一度お試しください。",
     version_conflict:
-      "他の何かが先に変更しました。更新すると最新版が表示されます。",
+      "別の場所で先に変更されました。最新版を表示するには、更新してください。",
     file_too_large:
-      "このファイルは {{size}} MB で、{{limit}} MB の上限を超えています。小さいものでしたら使えます。",
+      "このファイルは {{size}} MB で、{{limit}} MB の上限を超えています。小さいファイルをお試しください。",
     no_emails_in_mbox:
       "この MBOX ファイルには読み取れるメールがありません。別のエクスポートをお試しください。",
     no_emails_in_pst:
@@ -10929,15 +11537,15 @@ export const ja = {
     no_data_in_csv:
       "この CSV にはデータ行がありません。別のファイルをお試しください。",
     email_skipped_size:
-      "メール {{number}} は 50 MB の上限を超えているためスキップされました。インポートの残りは続行しています。",
+      "メール {{number}} は {{limit}} MB の上限を超えているためスキップされました。インポートの残りは続行しています。",
     failed_parse_email:
       "メール {{number}} を読み取れませんでした：{{error}}。インポートの残りは続行しています。",
     failed_parse_pst:
-      "この PST ファイル内のメッセージを読み取れませんでした：{{error}}。代わりに Outlook から MBOX としてエクスポートすると解決できます。",
+      "この PST ファイル内のメッセージを読み取れませんでした：{{error}}。代わりに Outlook から MBOX としてエクスポートしてください。",
     pst_conversion_required:
-      "Aster は PST ファイルを直接読み取れません。Outlook からメールを MBOX または個別の EML ファイルとしてエクスポートするとインポートできます。",
+      "Aster は PST ファイルを直接読み取れません。インポートするには、Outlook からメールを MBOX または個別の EML ファイルとしてエクスポートしてください。",
     failed_parse_pst_file:
-      "この PST ファイルを読み取れませんでした：{{error}}。メールクライアントから MBOX としてエクスポートすると解決することが多いです。",
+      "この PST ファイルを読み取れませんでした：{{error}}。メールクライアントから MBOX としてエクスポートして、もう一度お試しください。",
     no_valid_emails_csv:
       "この CSV に使用できるメールが見つかりませんでした。ファイルには from、to、subject、body、date などの列が必要です。ヘッダーを確認して、もう一度お試しください。",
     failed_parse_csv:
@@ -10951,9 +11559,9 @@ export const ja = {
     unrecognized_format:
       "Aster は {{name}} を読み込めません。対応形式は MBOX、EML、CSV、PST です。いずれかの形式で保存してからもう一度お試しください。",
     unknown_error:
-      "想定どおりに動作しませんでした。もう一度お試しください。原因を特定できませんでした。",
+      "問題が発生しました。もう一度お試しください。",
     health_check_failed: "もう一度お試しください。",
-    unexpected_health_check_error: "もう一度お試しください。",
+    unexpected_health_check_error: "診断中にエラーが発生しました。もう一度お試しください。",
     all_emails_rejected:
       "このファイルの {{count}} 件のメールは、いずれも送信者または本文がなかったためすべてスキップされ、何もインポートされませんでした。元のエクスポートを確認して、もう一度お試しください。",
     post_quantum_unavailable:
@@ -11006,8 +11614,8 @@ export const ja = {
     upgrade_title: "フォルダの自動整理は有料機能です",
     upgrade_body:
       "Star 以上にアップグレードすると、フォルダを自動で整理できます。",
-    save_failed: "自動整理のルールを保存できませんでした。",
-    load_failed: "自動整理のルールを読み込めませんでした。",
+    save_failed: "自動整理のルールを保存できませんでした。もう一度お試しください。",
+    load_failed: "自動整理のルールを読み込めませんでした。もう一度お試しください。",
     deleted_toast: "自動整理のルールを削除しました。",
     saved_toast: "自動整理のルールを保存しました。",
   },
@@ -11022,13 +11630,15 @@ export const ja = {
       "ここには from.address、subject、has_attachment などのフィールド名を入力してください。",
     expr_unknown_field:
       "「{{value}}」は使用できるフィールドではありません。from.address、subject、body、has_attachment、spam_score、date_received をお試しください。",
+    expr_too_many_sources:
+      "このルールに含められるソースは最大 {{value}} 件です。",
     expr_expected_operator:
       "ここには is、contains、ends_with、greater_than などの演算子を入力してください。",
     expr_expected_string:
       '引用符で囲んだ値を入力してください。例: "example.com"',
     expr_expected_number: "ここには数値を入力してください。",
     expr_invalid_number: "その数値は有効ではありません。",
-    expr_expected_is: "「is」という語がここに入ります。",
+    expr_expected_is: "ここには「is」という語が必要です。",
     expr_expected_bool_value: "ここには true または false を入力してください。",
     expr_expected_bool_value_got:
       "「{{value}}」ではなく、true または false を入力してください。",
@@ -11083,9 +11693,9 @@ export const ja = {
     apply_to_existing: "既存のメールに今すぐ適用",
     apply_to_existing_started:
       "このルールを既存のメールに適用しています。処理はバックグラウンドで実行されます。",
-    apply_to_existing_failed: "このルールの適用を開始できませんでした。",
+    apply_to_existing_failed: "このルールの適用を開始できませんでした。もう一度お試しください。",
     apply_to_existing_cancel: "適用を停止",
-    apply_to_existing_cancel_failed: "この実行を停止できませんでした。",
+    apply_to_existing_cancel_failed: "この実行を停止できませんでした。もう一度お試しください。",
     apply_to_existing_queued: "待機中...",
     apply_to_existing_progress:
       "適用中: {{scanned}} 件確認、{{applied}} 件更新",
@@ -11137,7 +11747,7 @@ export const ja = {
     action_apply_label: "ラベルを適用",
     action_apply_labels: "ラベルを適用",
     alias_delivery_conflict:
-      "エイリアス {{ alias }} は {{ alias_target }} に配信しますが、{{ rule_target }} へ送るこのルールが優先されます。",
+      "エイリアス {{ alias }} は {{ alias_target }} に配信されますが、このルールは {{ rule_target }} に送るため、ルールが優先されます。",
     alias_label_conflict:
       "エイリアス {{ alias }} はメールに {{ alias_target }} を付けます。このルールはさらに {{ rule_target }} を付けます。",
     action_mark_as: "マーク",
@@ -11192,11 +11802,11 @@ export const ja = {
       "この正規表現は複雑すぎるため保存できません。繰り返しや選択肢を減らして、もう一度お試しください。",
     regex_invalid_reason:
       "この正規表現は無効です: {{reason}}",
-    regex_too_long: "この正規表現は長すぎます。短くすると使えます。",
+    regex_too_long: "この正規表現は長すぎます。短くして、もう一度お試しください。",
     last_condition_required:
-      "このルールを保存するには少なくとも 1 つの条件が必要です。",
+      "このルールを保存する前に、条件を 1 つ以上追加してください。",
     last_action_required:
-      "このルールを保存するには少なくとも 1 つのアクションが必要です。",
+      "このルールを保存する前に、アクションを 1 つ以上追加してください。",
     read: "既読",
     unread: "未読",
     none: "なし",
@@ -11256,18 +11866,18 @@ export const ja = {
     more_actions: "その他のアクション",
     coming_soon: "近日公開",
     untitled_rule_name: "無題のルール",
-    hint_name_required: "このルールの名前が必要です。",
+    hint_name_required: "このルールの名前を入力してください。",
     hint_conditions_required:
-      "このルールを保存するには少なくとも 1 つの条件が必要です。",
+      "このルールを保存する前に、条件を 1 つ以上追加してください。",
     hint_actions_required:
-      "このルールを保存するには少なくとも 1 つのアクションが必要です。",
+      "このルールを保存する前に、アクションを 1 つ以上追加してください。",
     hint_condition_incomplete:
       "このルールを保存する前にすべての条件を入力してください。",
-    hint_forward_required: "転送先のメールアドレスが必要です。",
-    hint_snooze_required: "スヌーズ日時が必要です。",
-    hint_categorize_required: "カテゴリが必要です。",
-    hint_move_to_required: "移動先のフォルダーを指定してください。",
-    hint_labels_required: "ラベルを 1 つ以上指定してください。",
+    hint_forward_required: "転送先のメールアドレスを入力してください。",
+    hint_snooze_required: "スヌーズ日時を選択してください。",
+    hint_categorize_required: "カテゴリを選択してください。",
+    hint_move_to_required: "移動先のフォルダーを選択してください。",
+    hint_labels_required: "ラベルを 1 つ以上選択してください。",
     remove_action: "アクションを削除",
     field_section_recipient: "受信者 / 送信者",
     field_section_content: "コンテンツ",
@@ -11284,7 +11894,7 @@ export const ja = {
     expression_parse_error:
       "この式は有効ではありません。構文を確認して、もう一度お試しください。",
     cannot_render_visual:
-      "このルールにはビジュアルエディターで表示できないネストした条件があります。式ビューで編集できます。",
+      "このルールにはビジュアルエディターで表示できないネストした条件があります。編集するには、式ビューを使用してください。",
     templates_button: "テンプレート",
     templates_title: "ルールのテンプレート",
     templates_subtitle:
@@ -11345,9 +11955,15 @@ export const ja = {
       "送信メールの署名にアクティブなバッジを含めます。",
     granted_at: "{date} に獲得",
     empty_state: "まだバッジを見つけていません。",
-    claim_failed: "もう一度お試しください。",
+    claim_failed: "このバッジを保存できませんでした。もう一度お試しください。",
   },
   secure_view: {
+    preview: "プレビュー",
+    preview_attachment: "{{name}} をプレビュー",
+    download_attachment: "{{name}} をダウンロード",
+    text_preview_truncated: "このプレビューには最初の 1 MB が表示されます。すべてを見るにはファイルをダウンロードしてください。",
+    media_unsupported: "このブラウザではこのファイルを再生できません。ダウンロードして開いてください。",
+    expires_on: "{{date}} に期限切れ",
     powered_by_prefix: "安全に送信",
     title: "セキュアメッセージ",
     from: "差出人",
@@ -11387,7 +12003,7 @@ export const ja = {
     tab_label: "共有メールボックス",
     create: "作成",
     created: "共有メールボックスを作成しました",
-    create_failed: "共有メールボックスを作成できませんでした",
+    create_failed: "共有メールボックスを作成できませんでした。もう一度お試しください。",
     create_hint:
       "共有メールボックス {{count}}/{{max}}。アクセス権のある全員が同じアドレスで送受信できます。",
     limit_reached:
@@ -11403,13 +12019,13 @@ export const ja = {
     rotate: "鍵を更新",
     rotated: "メールボックスの鍵を更新しました",
     rotate_conflict:
-      "更新中にメンバー一覧が変更されました。最新の状態に更新しましたので、もう一度お試しください。",
+      "鍵の更新中にメンバー一覧が変更されました。Aster が一覧を更新しました。もう一度鍵を更新してください。",
     revoke_rotation_pending:
-      "アクセスを削除しましたが、鍵を更新できませんでした。「アクセスを更新」をタップしてください。それまでメンバーはアクセスを保持します。",
+      "アクセスを削除しましたが、鍵を更新できませんでした。完了するには、「アクセスを更新」をタップしてください。それまでメンバーはアクセスを保持します。",
     created_grant_pending:
-      "メールボックスを作成しましたが、あなたのアクセス設定に失敗しました。メールボックスの行を開いて自分にアクセスを付与してください。",
+      "メールボックスを作成しましたが、Aster はあなたのアクセスを設定できませんでした。使用するには、メールボックスの行を開いて自分にアクセスを付与してください。",
     load_failed_retry:
-      "共有メールボックスを読み込めませんでした。タップして再試行してください。",
+      "共有メールボックスを読み込めませんでした。タップしてもう一度お試しください。",
     open: "開く",
     grant_added: "アクセスを許可しました",
     grant_revoked: "アクセスを削除しました",
@@ -11424,6 +12040,44 @@ export const ja = {
       "{{address}} を削除しますか？このアドレスはメールを受信できなくなり、再登録もできません。",
     delete_confirm_title: "共有メールボックスの削除",
     access_unavailable: "この共有メールボックスは利用できなくなりました",
+    member_key_untrusted:
+      "メンバーの暗号化キーが変更されたか確認できなかったため、アクセスは更新されませんでした。続行するには、別の方法でそのメンバーと新しい鍵を確認し、そのメンバーとの会話で「新しい鍵を信頼」を選んでから、もう一度お試しください。",
+    unknown_member_access:
+      "ファミリープランの有効なメンバーではない人がこのメールボックスにアクセスできるため、鍵は更新されませんでした。Aster サポートにお問い合わせください。",
+  },
+  found_us: {
+    banner_message: "Aster Mail を最初に知ったきっかけは何ですか？質問は 1 つだけで、回答は任意です。",
+    banner_answer: "回答する",
+    banner_dismiss: "閉じる",
+    remind_later: "来週もう一度表示",
+    dont_ask: "今後表示しない",
+    modal_title: "Aster Mail を最初に知ったきっかけは何ですか？",
+    modal_subtitle: "いちばん近いものを選んでください。きっかけを教えていただくと、小さなチームがプライバシーを大切にする人たちにより広く届けられるようになります。",
+    source_reddit: "Reddit",
+    source_youtube: "YouTube の動画やクリエイター",
+    source_friend: "友人、家族、同僚",
+    source_invite_link: "誰かから届いた招待リンク",
+    source_search_engine: "Web 検索",
+    source_comparison_site: "メールサービスを比較するサイト",
+    source_privacy_directory: "プライバシーに関するガイドやディレクトリ",
+    source_article: "記事、ブログ、ニュースレター",
+    source_app_store: "Google Play、App Store、F-Droid",
+    source_github: "GitHub",
+    source_social_media: "Mastodon、Bluesky、X などの SNS",
+    source_short_video: "TikTok や Instagram の短い動画",
+    source_forum: "フォーラム、Discord サーバー、グループチャット",
+    source_ai_assistant: "AI アシスタントやチャットボット",
+    source_other: "その他",
+    other_label: "Aster Mail をどこで知りましたか？",
+    other_placeholder: "例：ポッドキャスト",
+    char_count: "{{used}}/{{max}}",
+    pick_one_error: "回答を送信するには選択肢を選ぶか、スキップを選択してください。",
+    other_required_error: "どこで知ったかを入力するか、別の選択肢を選んでください。",
+    privacy_note: "回答はアカウントやアドレスとは切り離して保存されるため、あなたと結び付けられることはありません。",
+    skip: "スキップ",
+    send: "送信",
+    thanks: "教えていただきありがとうございます。",
+    send_failed: "回答を送信できませんでした。しばらくしてからもう一度お試しください。",
   },
   review_prompt: {
     banner_message:
@@ -11434,7 +12088,7 @@ export const ja = {
   },
   survey: {
     banner_message:
-      "Aster の改善にご協力ください。一度きり、約1分のアンケートです。回答は非公開で、共有されることはありません。",
+      "1 回限りのアンケートで Aster の改善にご協力ください。所要時間は約1分で、回答は非公開のまま、共有されることはありません。",
     banner_take: "アンケートに回答",
     banner_dismiss: "閉じる",
     remind_tomorrow: "明日リマインド",
@@ -11488,7 +12142,7 @@ export const ja = {
     submit: "送信",
     submit_failed: "アンケートを送信できませんでした。もう一度お試しください。",
     submitted_thanks:
-      "ありがとうございます!あなたのフィードバックが Aster Mail をみんなにとってより良いものにします。すべての回答に目を通しています。",
+      "ありがとうございます。いただいたフィードバックは Aster Mail の改善に役立てています。すべての回答に目を通しています。",
   },
   calendar: {
     beta_waitlist_title: "Aster Calendar",
@@ -11496,6 +12150,28 @@ export const ja = {
     panel_open_calendar: "カレンダーを開く",
     panel_load_failed: "カレンダーを読み込めませんでした。",
     panel_try_again: "再試行",
+    panel_signed_out: "カレンダーを表示するには、サインインしてください。",
+    panel_keys_loading: "アカウントのロック解除が完了すると、カレンダーが表示されます。",
+    panel_locked: "カレンダーを表示するには、Aster Mail のロックを解除してください。",
+    panel_no_calendars: "まだカレンダーがありません。作成するには、Aster Calendar を開いてください。",
+    panel_unavailable: "Aster Calendar は現在利用できません。",
+    panel_refresh_failed: "カレンダーを更新できませんでした。保存済みの予定を表示しています。",
+    panel_up_next: "次の予定",
+    panel_up_next_now: "進行中",
+    panel_up_next_in_minutes: "{count} 分後",
+    panel_up_next_empty: "今後 7 日間に予定はありません",
+    panel_no_events: "予定はありません",
+    panel_previous_month: "前の月",
+    panel_next_month: "次の月",
+    panel_open_event: "カレンダーで開く",
+    panel_previous_day: "前日",
+    panel_next_day: "翌日",
+    panel_show_month: "月を表示",
+    panel_hide_month: "月を非表示",
+    panel_empty_day: "予定はありません。予定を追加するには、時間をクリックします。",
+    panel_save_failed: "予定を保存できませんでした。もう一度お試しください。",
+    panel_show_less: "表示を減らす",
+    panel_timeline_hint: "1 日のタイムライン。予定を追加するには、時間をクリックするかドラッグします。",
     beta_waitlist_start: "ベータ版は11月1日に開始される予定です。",
     beta_waitlist_features_title: "含まれる機能",
     beta_waitlist_info_title: "カレンダーベータについて",
@@ -11776,5 +12452,700 @@ export const ja = {
     vacation_reply: "不在時の自動返信",
     vanguard: "Vanguard",
     vision: "視覚",
+  },
+  guard: {
+    step_up_title: "本人確認",
+    step_up_description: "Guard の設定を変更するには、パスワードを入力してください。",
+    step_up_confirm: "続ける",
+    step_up_use_passkey: "代わりにパスキーを使用",
+    sign_in_waiting_title: "このサインインを承認",
+    sign_in_waiting_description: "すでにサインインしているデバイスで Aster Mail を開き、このリクエストを承認してください。",
+    sign_in_number_label: "あなたの番号",
+    sign_in_match_number: "もう一方のデバイスで求められたら、この番号を入力して承認してください。",
+    sign_in_starting: "リクエストを開始しています…",
+    sign_in_completing: "サインインが承認されたので、Aster がサインインを進めています…",
+    sign_in_paused: "試行回数が多すぎるため、このリクエストは一時停止しています。まもなく再開します。",
+    sign_in_denied: "このサインインはもう一方のデバイスで拒否されました。",
+    sign_in_expired: "もう一度サインインすると、デバイスに新しいリクエストが送信されます。",
+    sign_in_error: "Aster はこのリクエストを完了できませんでした。やり直すには、もう一度サインインしてください。",
+    sign_in_denied_title: "サインインが拒否されました",
+    sign_in_expired_title: "リクエストの期限が切れました",
+    sign_in_error_title: "サインインを完了できませんでした",
+    sign_in_use_code: "代わりに Guard コードを使用",
+    sign_in_code_label: "Guard コード",
+    sign_in_code_hint: "もう一方のデバイスで「設定」>「Guard」を開くと、5 文字のコードが表示されます。",
+    sign_in_code_submit: "続ける",
+    sign_in_code_wrong: "このコードは使用できませんでした。もう一方のデバイスを確認して、もう一度お試しください。",
+    sign_in_use_rescue: "レスキューコードを使用",
+    sign_in_rescue_label: "レスキューコード",
+    sign_in_rescue_hint: "Guard の設定時に保存したレスキューコードを入力してください。72 時間の待機後にアカウントが開き、お使いのデバイスで停止することもできます。",
+    sign_in_rescue_submit: "レスキューを開始",
+    sign_in_rescue_invalid: "このレスキューコードは使用できませんでした。確認して、もう一度お試しください。",
+    sign_in_rescue_not_allowed: "このサインインからはレスキューを開始できません。前の画面に戻り、パスワードでサインインしてから、もう一度お試しください。",
+    sign_in_rescue_paused: "試行回数が多すぎます。15分待ってから、レスキューコードをもう一度入力してください。",
+    sign_in_rescue_in_progress: "このアカウントではすでにレスキューが進行中です。完了時期はメールで確認できます。",
+    sign_in_rescue_failed: "レスキューを開始できませんでした。接続を確認して、もう一度お試しください。",
+    sign_in_rescue_only: "このサインインを承認できるデバイスがありません。アカウントに戻るには、レスキューコードを入力してください。",
+    sign_in_no_method: "このサインインを承認できるデバイスがなく、アカウントにレスキューコードもありません。アカウントに戻るには、復旧キーでパスワードをリセットしてください。",
+    sign_in_on_hold: "複数のリクエストに応答がなかったため、このアカウントのサインインは一時停止されています。約1時間後にもう一度お試しください。",
+    sign_in_rescue_started: "レスキューを開始しました。{{date}} 以降にサインインできます。それまでは、サインイン済みのどのデバイスからでも停止できます。",
+    sign_in_back: "サインインに戻る",
+    link_device_needs_approver: "このアカウントでは Guard がオンになっているため、新しいデバイスは Guard を設定したデバイスで承認する必要があります。Guard を設定したデバイスで Aster を開き、もう一度お試しください。",
+    link_device_keys_changed: "リンク中にデバイスの鍵が変更されました。新しいコードでやり直してください。",
+    mail_app_activates_at: "アカウントがこのデバイスを承認しました。{{date}} に有効になり、その時点でサインインします。Aster を開いたままにしてください。",
+    mail_app_activation_title: "このデバイスが有効になるのを待っています",
+    approve_title: "サインインしようとしているのはあなたですか？",
+    approve_description: "新しいデバイスがあなたのアカウントにサインインしようとしています。このサインインを開始したのがあなたの場合にのみ承認してください。",
+    approve_device_label: "デバイス",
+    approve_location_label: "場所",
+    approve_time_label: "時刻",
+    approve_device: "{{os}} の {{browser}}",
+    approve_unknown_device: "不明なデバイス",
+    approve_device_named: "名前:「{{name}}」",
+    approve_number_label: "新しいデバイスに表示されている番号を入力",
+    approve_confirm: "承認",
+    approve_deny: "拒否",
+    approve_wrong_number: "番号が一致しません。新しいデバイスを確認して、もう一度お試しください。",
+    approve_request_ended: "このサインインリクエストは終了しました。サインインするには、新しいデバイスでやり直してください。",
+    approve_number_rejected: "番号が一致しないため、Guard はこのサインインを拒否しました。サインインするには、新しいデバイスでやり直してください。",
+    approve_unlock_first: "承認するには、まずこのデバイスで Aster のロックを解除してください。",
+    approve_keys_changed: "新しいデバイスの鍵が変更されたため、Aster は承認できません。そのデバイスで新しいサインインを開始してください。",
+    approve_error: "Aster は応答を送信できませんでした。もう一度お試しください。",
+    approve_approved: "新しいデバイスを承認しました",
+    approve_denied: "サインインを拒否しました",
+    push_sign_in: "新しいデバイスがあなたのアカウントへのサインインを求めています。Aster Mail を開いて確認してください。",
+    push_activity: "アカウントに新しい Aster Guard のアクティビティがあります。Aster Mail を開いて確認してください。",
+    push_ended: "アカウントへのサインインリクエストが終了しました。",
+    switch_account_title: "別のアカウントへのサインインリクエスト",
+    switch_account_message: "{{email}} へのサインインリクエストが待機中です。確認するにはそのアカウントに切り替えてください。",
+    switch_account_confirm: "アカウントを切り替える",
+    link_device_step_up_failed: "Aster Guard はこの承認のための本人確認ができませんでした。もう一度お試しください。",
+    code_title: "Guard コード",
+    code_description: "新しいデバイスで Guard コードを求められたら、そのデバイスにこのコードを入力してください。コードは 30 秒ごとに変わります。",
+    code_copy: "コピー",
+    code_copied: "Guard コードをコピーしました",
+    code_unavailable: "このデバイスには Guard コードがありません。ここに表示するには、すでに Aster Guard があるデバイスからこのデバイスを承認してください。",
+    code_seconds_left: "{{seconds}} 秒後に変更",
+    setup_step_counter: "ステップ {{step}}/3",
+    setup_choose_title: "保護機能を選択",
+    setup_choose_description: "Aster Guard は、重要なアカウント変更が反映される前に、信頼できるデバイスで確認を求めます。これらの設定は後で変更できます。",
+    setup_new_device_approval: "新しいデバイスを承認",
+    setup_new_device_approval_description: "新しいデバイスは、すでに使用しているデバイスで承認した後にのみサインインできます。",
+    setup_approve_mail_apps: "メールアプリを承認",
+    setup_approve_mail_apps_description: "新しい Bridge 接続と SMTP トークンは、承認した後にのみ使用できます。",
+    setup_hold_changes: "重要な変更を保留",
+    setup_hold_changes_description: "重要な変更は反映されるまで待機するため、自分が行っていない変更を取り消す時間があります。",
+    setup_scope_forwarding: "転送とメールルール",
+    setup_scope_recovery_password: "復旧オプションとパスワード",
+    setup_scope_security_export: "セキュリティ設定とデータのエクスポート",
+    setup_recovery_wait: "アカウント復旧に待機時間を追加",
+    setup_recovery_wait_description: "アカウント復旧は 72 時間待機し、承認済みのデバイスで停止できます。",
+    setup_rescue_title: "レスキューコードを保存",
+    setup_rescue_description: "承認済みのデバイスをすべて失った場合、このコードを使うと 72 時間の待機後に Aster Guard をオフにできます。Aster で再表示することはできないため、安全な場所に保管してください。",
+    setup_rescue_copied: "レスキューコードをコピーしました",
+    setup_rescue_file_heading: "Aster Guard レスキューコード",
+    setup_rescue_saved: "レスキューコードを安全な場所に保存しました",
+    setup_rescue_confirm_label: "確認のため、レスキューコードの最後のグループを入力してください",
+    setup_confirm_title: "Aster Guard をオンにする",
+    setup_confirm_description: "完了するには、本人確認を行ってください。このデバイスが最初の承認済みデバイスになります。",
+    setup_confirm_button: "オンにする",
+    setup_already_on: "このアカウントでは Aster Guard がすでにオンになっています。",
+    setup_error: "Aster Guard をオンにできませんでした。もう一度お試しください。",
+    setup_wrong_credentials: "パスワードまたはコードが正しくありません。もう一度お試しください。",
+    setup_code_used: "このコードはすでに使用されています。新しいコードが表示されるまで待ってから、もう一度お試しください。",
+    setup_locked: "試行回数が多すぎます。数分待ってから、もう一度お試しください。",
+    setup_done_title: "Aster Guard がオンになりました",
+    setup_done_description: "新しいデバイスでサインインするときは、ここで承認するか、下の Guard コードを入力してください。",
+    section_title: "Aster Guard",
+    section_description: "信頼できるデバイスから、新しいデバイスを承認し、重要な変更を保留します。",
+    section_set_up: "設定",
+    section_off: "オフ",
+    section_on: "オン",
+    switches_error: "Aster は Guard の設定を変更できませんでした。もう一度お試しください。",
+    switches_joined: "このブラウザでサインインを承認できるようになりました。",
+    switches_paused_until: "拒否されたリクエストが繰り返されたため、承認の確認は {{time}} まで一時停止しています。",
+    switches_recovery_wait_pending: "待機期間が終了すると、復旧の待機時間がアカウント復旧の保護を開始します。",
+    switches_no_rescue_code: "アカウントにレスキューコードがありません。コードがないと、承認用のデバイスをすべて失った場合にアカウントに戻れなくなります。",
+    rescue_row_title: "レスキューコード",
+    rescue_row_body: "コードを紛失した場合や、他の人に見られた可能性がある場合は、新しいコードを作成してください。",
+    rescue_rotate_button: "新しいコードを作成",
+    rescue_rotate_title: "新しいレスキューコードを作成",
+    rescue_rotate_description: "新しいコードが有効になると、古いコードは使えなくなります。Aster では再表示できないため、新しいコードは安全な場所に保管してください。",
+    rescue_rotate_confirm: "このコードを使用",
+    rescue_rotate_applied: "新しいレスキューコードが有効になりました。",
+    rescue_rotate_held: "新しいレスキューコードは {{time}} に有効になります。",
+    rescue_rotate_error: "新しいレスキューコードを作成できませんでした。もう一度お試しください。",
+    switches_not_an_approver: "このブラウザではサインインの承認や Guard の変更ができません。ここで変更するには、承認用デバイスとして追加してください。",
+    switches_locked_reason: "これを変更できるのは承認デバイスだけです。",
+    section_info_title: "Aster Guard について",
+    section_info_description: "Aster Guard は、新しいサインインをすべて信頼済みのデバイスで承認し、危険な変更は取り消せるように保留します。これらの設定は、サインインを承認するデバイスからのみ変更できます。スイッチが淡色表示の場合、このブラウザはまだ承認デバイスではありません。信頼済みのデバイスから追加してください。",
+    switches_add_this_browser: "このブラウザを追加",
+    switches_join_waiting: "すでにサインインを承認できるデバイスで、次の番号を入力してください：",
+    switches_join_failed: "このブラウザは追加されませんでした。もう一度お試しください。",
+    switches_turning_off_at: "{{time}} にオフになります",
+    devices_title: "承認用デバイス",
+    devices_this_device: "このデバイス",
+    devices_added_at: "{{time}} に追加",
+    devices_remove: "削除",
+    devices_remove_title: "このデバイスを削除しますか？",
+    devices_remove_this_device: "このデバイスはサインインの承認を停止し、Guard の設定も変更できなくなります。",
+    devices_remove_held: "このデバイスは {{time}} に削除されます。",
+    devices_remove_error: "Aster はデバイスを削除できませんでした。もう一度お試しください。",
+    devices_removed: "デバイスを削除しました",
+    held_title: "確認待ち",
+    held_applies_at: "{{time}} に反映（{{left}}）",
+    held_skip: "今すぐ確認",
+    held_cancelled: "変更を取り消しました。",
+    held_skipped: "変更を適用しました。",
+    held_error: "Aster はこの変更を更新できませんでした。もう一度お試しください。",
+    held_already_ended: "この変更はすでに終了しているため、取り消すものはありませんでした。",
+    held_stale: "リクエスト後にアカウントが変更されたため、Aster はこの変更を適用できませんでした。",
+    held_toast: "{{time}} まで保留中",
+    held_toast_confirm: "この端末でこの変更を確認すると、すぐに適用されます。確認しない場合は {{time}} に適用されます。",
+    held_view: "表示",
+    held_kind_forwarding_change: "転送の変更",
+    held_kind_mail_rule_change: "メールルールの変更",
+    held_kind_mail_app_activation: "新しいメールアプリ",
+    held_kind_guard_device_remove: "承認用デバイスの削除",
+    held_kind_recovery_email_change: "復旧用メールアドレスの変更",
+    held_kind_recovery_phone_change: "復旧用電話番号の変更",
+    held_kind_password_change: "パスワードの変更",
+    held_kind_second_factor_off: "2 要素認証がオフ",
+    held_kind_data_export: "データのエクスポート",
+    held_kind_pgp_export: "PGP 鍵のエクスポート",
+    held_kind_guard_switches_off: "Guard の保護がオフ",
+    held_kind_account_recovery: "アカウント復旧",
+    held_kind_rescue: "Guard レスキュー",
+    held_kind_rescue_code_rotation: "新しいレスキューコード",
+    held_kind_unknown: "アカウントの変更",
+    not_me: "自分ではありません",
+    panic_title: "アカウントを保護",
+    panic_description: "Guard は、このデバイスより前に承認されていないすべてのセッションとデバイスをサインアウトし、新しい承認用デバイスを削除し、保留中の変更を取り消して、サインインの確認を 1 時間停止します。",
+    panic_confirm: "アカウントを保護",
+    panic_done_title: "アカウントは保護されました",
+    panic_done_info_title: "何が起きたか",
+    panic_done_info_description: "別の人がアカウントを使っている可能性があると Aster Guard に伝えました。その人を締め出すため、Guard はこのデバイスより前に承認されていないセッションをすべてサインアウトし、後から追加された承認デバイスを削除し、保留中の変更をすべてキャンセルしました。メール、連絡先、設定はそのままです。侵入した人がパスワードを知っている可能性があるため、次にパスワードを変更してください。",
+    panic_done_description: "Guard がアカウントを保護しました。変更された内容は次のとおりです。",
+    panic_signed_out_sessions: "サインアウトしたセッション：{{count}}",
+    panic_removed_devices: "削除したデバイス：{{count}}",
+    panic_cancelled_changes: "取り消した変更：{{count}}",
+    panic_change_password: "パスワードを変更",
+    panic_password_later: "パスワードを変更するには、7 日以上承認用デバイスとして使われているデバイスを使用してください。",
+    panic_error: "Aster はアカウントを保護できませんでした。もう一度お試しください。",
+    panic_needs_approver: "これを使うには、承認用デバイスのいずれかで Aster Mail を開いてください。",
+    recovery_held_title: "復旧は保留中です",
+    recovery_held_body: "Guard はアカウント復旧を 72 時間保留します。承認用デバイスが停止しない限り、新しいパスワードは {{time}} に有効になります。",
+    rescue_waiting_title: "レスキュー進行中",
+    rescue_applied_title: "レスキュー完了",
+    rescue_applied_body: "Aster Guard はオフになりました。パスワードでサインインし、アカウントを保護するために Guard をもう一度設定してください。",
+    rescue_sign_in: "サインイン",
+    rescue_stopped_title: "レスキューは停止されました",
+    rescue_stopped_body: "アカウントにサインインしているデバイスがこのレスキューを停止したため、Aster Guard はオンのままです。",
+    veto_title: "レスキューを停止",
+    veto_working: "レスキューを停止しています…",
+    veto_done_title: "レスキューは停止されました",
+    veto_done_body: "レスキューは停止され、Aster Guard はオンのままです。アカウントを安全に保つため、パスワードを変更してください。",
+    veto_invalid: "このリンクは期限切れか、すでに使用されています。",
+    veto_error: "レスキューを停止できませんでした。もう一度お試しいただくか、承認済みのデバイスでサインインして停止してください。",
+    veto_sign_in: "サインインへ",
+    veto_prompt: "Aster Guard をオフにする、またはアカウントを復旧する操作に心当たりがない場合は、今すぐリクエストを停止してください。Aster Guard はオンのままです。",
+    veto_confirm: "リクエストを停止",
+    rescue_banner: "Aster Guard をオフにするレスキューが開始されました。",
+    rescue_banner_stop: "レスキューを停止",
+    rescue_banner_stopped: "レスキューを停止しました。Aster Guard はオンのままです。あなたが開始したものでない場合は、すぐにパスワードを変更してください。",
+    rescue_banner_error: "レスキューを停止できませんでした。もう一度お試しください。",
+    criterion_guard: "Aster Guard による新しいデバイスの承認",
+    criterion_guard_turning_off: "オフに切り替え中",
+    approve_request_label: "サインインリクエストの詳細",
+    approve_expires_in: "残り {{time}}",
+    approve_expired_chip: "期限切れ",
+    approve_approved_body: "新しいデバイスでサインインを完了できます。",
+    approve_denied_body: "新しいデバイスはサインインできません。サインインしようとしたのがあなたでない場合は、アカウントを守るためにパスワードを変更してください。",
+    approve_unknown_location: "不明な場所",
+    held_empty_title: "保留中の変更はありません",
+    held_empty_body: "Guard が重要な変更を保留すると、ここに表示され、取り消すことができます。",
+    held_count: "保留中：{{count}}",
+    held_status_chip: "保留中",
+    held_urgent_chip: "要確認",
+    held_urgent_body: "心当たりがない場合は、今すぐ取り消してアカウントを保護してください。",
+    held_progress_label: "待機期間",
+    setup_hold_scopes_title: "保留する変更",
+    sign_in_waiting_chip: "承認を待っています",
+    panic_will_sign_out: "新しいセッションと未承認のセッションをすべてサインアウト",
+    panic_will_remove_devices: "このデバイスより後に追加された承認デバイスを削除",
+    panic_will_cancel_changes: "保留中の変更をすべてキャンセル",
+    section_protections_count: "{{total}} 件中 {{on}} 件の保護がオン",
+    section_on_description: "承認済みのデバイスがサインインと重要な変更を保護します。",
+    intro_title: "Aster Guard",
+    intro_lead: "Aster Guard では、新しいサインインはすべてご自身のデバイスで承認され、危険な変更は取り消せるように一定時間保留されます。",
+    intro_approve_title: "新しいサインインを承認",
+    intro_approve_body: "新しいデバイスに表示された数字を、信頼できるスマートフォンで入力します。",
+    intro_hold_title: "リスクのある変更を保留",
+    intro_hold_body: "パスワード、復旧、転送の変更は、信頼できる端末で確認するまで保留されるので、止めることができます。",
+    intro_rescue_title: "レスキューコードを保管",
+    intro_rescue_body: "すべてのデバイスを失っても、レスキューコードを使えばアカウントに戻れます。Aster の担当者が代わりに Guard をオフにすることはできません。",
+    intro_note: "Aster Guard はすべてのプランで無料で使え、設定は 1 分ほどで終わります。",
+    intro_start: "Aster Guard を設定",
+    intro_not_now: "後で",
+    section_header_on: "Aster Guard はオンです",
+    section_header_off: "Aster Guard はオフです",
+    section_header_on_description: "新しいサインインには、いずれかのデバイスでの承認が必要です。",
+    section_more_devices: "+{{count}}",
+    section_protections_title: "保護機能",
+    section_off_description: "Aster Guard はオフです。設定すると、信頼できるデバイスから新しいデバイスを承認できます。",
+    setup_scope_forwarding_description: "新しい転送先アドレスとメールルールの変更は、待機期間の後に適用されます。",
+    setup_scope_recovery_password_description: "パスワードの変更と新しい復旧用メールアドレスや電話番号は、待機期間の後に適用されます。",
+    setup_scope_security_export_description: "2 要素認証のオフとデータや鍵のエクスポートは、待機期間の後に適用されます。",
+    panic_sessions_label: "件のセッションをサインアウト",
+    panic_sessions_label_one: "件のセッションをサインアウト",
+    panic_sessions_label_other: "件のセッションをサインアウト",
+    panic_devices_label: "台のデバイスを削除",
+    panic_devices_label_one: "台のデバイスを削除",
+    panic_devices_label_other: "台のデバイスを削除",
+    panic_changes_label: "件の変更を取り消し",
+    panic_changes_label_one: "件の変更を取り消し",
+    panic_changes_label_other: "件の変更を取り消し",
+    error_paused: "試行回数が多すぎるため、Aster Guard はこのリクエストを一時停止しました。{{time}} に再試行できます。",
+    error_paused_soon: "試行回数が多すぎるため、Aster Guard はこのリクエストを一時停止しました。しばらくしてからもう一度お試しください。",
+    error_too_many: "現在、このアカウントへのサインインリクエストが多すぎます。{{time}} に再試行できます。",
+    error_too_many_soon: "現在、このアカウントへのリクエストが多すぎます。しばらく待ってから、もう一度お試しください。",
+    error_request_gone: "このリクエストは期限切れか、別のデバイスですでに応答済みです。",
+    error_device_required: "この操作は承認済みデバイスでのみ行えます。Aster Guard で承認したデバイスを使用してください。",
+    error_not_allowed: "このデバイスではその操作を行えません。別の承認済みデバイスを使用してください。",
+    error_disabled: "このアカウントでは Aster Guard がオフになっているため、承認するものはありません。",
+    error_request_conflict: "別のデバイスが同時にこのリクエストを変更しました。ページを更新して、もう一度お試しください。",
+    error_last_device: "これは Aster Guard で唯一の承認済みデバイスのため、削除やサインアウトはできません。先に別のデバイスを承認するか、Aster Guard をオフにしてください。",
+    error_backup_device_required: "Aster Guard をオンにするには、まずスマートフォンや別のコンピュータなど、2 台目のデバイスで Aster にサインインしてください。",
+    setup_needs_backup_device: "Aster Guard を設定するには、まずスマートフォンや別のコンピュータなど、2 台目のデバイスで Aster にサインインしてください。設定後にそのデバイスを Aster Guard に追加すると、このデバイスをなくしてもサインインを承認できます。",
+    error_device_pending: "このデバイスは {{time}} からリクエストを承認できます。",
+    error_device_pending_soon: "このデバイスはまだ承認されていません。数分後にリクエストを承認できるようになります。",
+    error_held: "アカウントを保護するため、Aster Guard はこの変更を保留しています。キャンセルしない限り、{{time}} に適用されます。",
+    error_held_soon: "アカウントを保護するため、Aster Guard はこの変更を保留しています。キャンセルしない限り、まもなく適用されます。",
+    error_upgrade: "このバージョンの Aster Mail は古くなっています。アプリをアップデートしてから、もう一度お試しください。",
+    error_action_invalid: "Aster Guard はこのデバイスの署名を確認できませんでした。ページを再読み込みして、もう一度お試しください。",
+    error_step_up: "続行するには、もう一度本人確認を行ってください。",
+    step_up_password_wrong: "パスワードが正しくありません。",
+    step_up_password_wrong_held: "パスワードが正しくありません。パスワードの変更が保留中の間は、新しいパスワードではなく現在のパスワードを入力してください。",
+    step_up_code_wrong: "認証コードが正しくありません。認証アプリに表示されている現在のコードを入力してください。",
+    step_up_code_required: "認証アプリに表示されている6桁のコードを入力してください。",
+    step_up_key_failed: "セキュリティキーを確認できませんでした。もう一度お試しください。",
+    step_up_attempts_left: "アカウントが15分間ロックされるまで、あと{{count}}回試せます。",
+    step_up_attempts_left_one: "アカウントが15分間ロックされるまで、あと1回試せます。",
+    step_up_attempts_left_other: "アカウントが15分間ロックされるまで、あと{{count}}回試せます。",
+    step_up_locked: "誤った試行が多すぎるため、アカウントはロックされています。{{time}}に再度お試しください。",
+    step_up_locked_soon: "誤った試行が多すぎます。しばらく待ってから、もう一度お試しください。",
+    step_up_description_password_held: "パスワードの変更が保留中です。本人確認のため、新しいパスワードではなく現在のパスワードを入力してください。認証アプリを使用している場合は、そのコードも入力してください。",
+    error_device_keys: "このデバイスの Aster Guard キーが無効です。このデバイスを Aster Guard から削除してから、もう一度追加してください。",
+    error_device_unknown: "Aster Guard はこのデバイスを認識できません。Aster Guard の設定で、もう一度追加してください。",
+    error_veto_invalid: "このレスキューはすでに完了したか停止されたため、停止できません。",
+    error_offline: "オフラインです。接続を確認して、もう一度お試しください。",
+    sign_in_where_to_approve: "リクエストは、スマートフォンなどの承認済みデバイスの Aster Mail に表示されます。そこで Aster Mail を開いて承認してください。",
+    sign_in_paused_until: "試行回数が多すぎるため、このリクエストは {{time}} まで一時停止されています。",
+    sign_in_again: "もう一度サインイン",
+    sign_in_on_hold_title: "サインインは一時停止中です",
+    sign_in_on_hold_until: "複数のリクエストに応答がなかったため、このアカウントのサインインは一時停止されています。{{time}} に再試行できます。",
+    switches_join_denied: "もう一方のデバイスで、このブラウザを追加するリクエストが拒否されました。",
+    switches_join_expired: "このブラウザを追加するリクエストの期限が切れました。もう一度試して、もう一方のデバイスで承認してください。",
+    setup_who_for: "Aster Guard はリスクの高いアカウント向けです。設定後は、新しいサインインのたびに承認済みデバイスでの承認が必要になり、Aster Guard をオフにするには 24 時間かかります。",
+    setup_only_device_warning: "このブラウザが唯一の承認済みデバイスになります。このブラウザにアクセスできなくなった場合、サインインにはレスキューコードが必要です。",
+    setup_carry_device_tip: "設定後に、スマートフォンなど、いつも持ち歩いているデバイスを承認してください。",
+    intro_hold_timing_body: "パスワードとセキュリティの変更は 24 時間、転送とメールルールは 1 時間、復旧の変更は 72 時間待機するため、その間に停止できます。",
+    setup_progress_keys: "ステップ 1/3: このデバイスのキーを作成しています",
+    setup_progress_server: "ステップ 2/3: アカウントの Aster Guard をオンにしています",
+    setup_progress_device: "ステップ 3/3: このデバイスを承認済みとして保存しています",
+    setup_retry: "再試行",
+  },
+  settings_keywords: {
+    theme_dark: "ダーク, ダークモード, ナイトモード, 黒背景, テーマ",
+    theme_light: "ライト, ライトモード, 白背景, テーマ",
+    theme_system: "システム, システムテーマ, 自動テーマ, 端末に合わせる",
+    theme_sync_across_devices: "テーマの同期, デバイス間で同期, デバイスごとのテーマ, 端末別テーマ, 個別テーマ",
+    hide_scrollbars: "スクロールバー, スクロールバーを非表示, スクロール",
+    custom_theme_colors_title: "テーマカラー, 配色, 紫, 緑, ローズ, オレンジ, ティール, インディゴ, 青, ピンク, 黒, oled, アクセントカラー",
+    custom_theme_title: "カスタムテーマ, カスタムカラー, パレット, ベースカラー, プレミアムテーマ, starplan",
+    font_choice_title: "フォント, フォント切り替え, 書体, フォントファミリー, starplan",
+    email_font_choice_title: "メールのフォント, 等幅フォント, 本文フォント, 閲覧用フォント, courier",
+    density: "表示密度, レイアウト密度, コンパクト, 標準, ゆったり",
+    settings_search_language: "言語, ロケール, 地域, 表示言語",
+    date_format: "日付形式, 日付の表示, 年月日, dd/mm/yyyy, mm/dd/yyyy",
+    time_format: "時刻形式, 12時間表示, 24時間表示, 時計",
+    time_zone: "タイムゾーン, 時間帯, utc, 地域, 現地時間",
+    alias_display_name_label: "表示名, 名前の変更, ユーザー名, プロフィール写真, アバター, アイコン変更",
+    common_recovery_email_label: "復旧用メール, 予備のメールアドレス, リセット用メール, パスワードを忘れた",
+    session_timeout: "セッションタイムアウト, 自動ログアウト, 無操作タイムアウト, 自動サインアウト",
+    common_delete_account: "アカウント削除, 退会, アカウント解約, アカウントを閉じる",
+    font_size: "文字サイズ, フォントサイズ, 文字を大きく, 拡大, ズーム",
+    reduce_motion: "視差効果を減らす, アニメーション, トランジション, 動きを減らす",
+    high_contrast: "ハイコントラスト, コントラスト, 見やすさ, アクセシビリティ",
+    common_change_password_label: "パスワード変更, パスワードのリセット, パスワード更新",
+    criterion_two_factor: "2段階認証, 二要素認証, 2FA, TOTP, 認証アプリ, ワンタイムパスワード, google authenticator",
+    settings_search_passkeys: "パスキー, FIDO, webauthn, 生体認証, Face ID, Touch ID, 指紋, ハードウェアセキュリティキー, YubiKey, セキュリティキー, USBキー, パスキー名の変更",
+    backup_codes: "バックアップコード, リカバリーコード, ワンタイムコード",
+    settings_search_account_recovery: "アカウント復旧, アカウントの回復, パスワードを忘れた, 復旧方法",
+    feature_recovery_codes: "リカバリーコード, コードの再生成, バックアップコード, リカバリーフレーズ, ワンタイムコード",
+    settings_search_active_sessions: "アクティブなセッション, すべてのデバイスからログアウト, 全端末サインアウト, ログイン履歴",
+    link_device: "デバイスを追加, デバイスをペアリング, 別のデバイスでサインイン, デバイスコード",
+    account_security_review_cta: "セキュリティを確認, セキュリティ診断, 保護スコア, アカウント保護",
+    export_public_key_label: "公開鍵のエクスポート, 公開鍵のダウンロード, 公開鍵の共有, 鍵のアルゴリズム, ecc, curve25519, rsa",
+    export_private_key_label: "秘密鍵のエクスポート, 秘密鍵のダウンロード, 秘密鍵のバックアップ, 鍵のインポート, 鍵のアップロード, 鍵の復元",
+    rotate_keys_now: "今すぐ鍵をローテーション, 暗号鍵の更新, 鍵のローテーション, 新しい鍵, 鍵の再生成",
+    feature_recovery_codes_encryption: "リカバリーコード, コードの再生成, バックアップコード",
+    storage_format_title: "保存形式, ストレージ形式, ipfs, 分散型",
+    obscure_subject_title: "件名を隠す, 暗号化された件名, 保護ヘッダー, 暗号化メールの件名非表示",
+    trusted_devices: "信頼済みデバイス, 信頼できるデバイス, 記憶されたデバイス, デバイス一覧",
+    trusted_devices_revoke: "取り消し, デバイスの取り消し, デバイスを削除, 信頼を解除",
+    sign_out_all_other: "他のすべてのセッションからサインアウト, 他のデバイスからログアウト, すべてサインアウト",
+    create_alias: "エイリアスを作成, 新しいエイリアス, エイリアス追加, 捨てアド, マスクメール",
+    settings_search_custom_domain: "カスタムドメイン, 独自ドメイン, ドメイン追加, ドメイン設定",
+    domain_purchase_banner_cta: "ドメインを購入, ドメイン登録, ドメイン検索, 新しいドメイン",
+    verify_all_records: "すべてのレコードを確認, ドメイン認証, ドメインの確認, DNS設定",
+    settings_search_dns_records: "DNSレコード, MXレコード, DKIM, SPF, DMARC",
+    common_delete_alias: "エイリアスを削除, エイリアスの削除, エイリアスを無効化",
+    current_plan: "現在のプラン, プラン, サブスクリプション, 契約内容",
+    manage_plan: "プランの管理, プランのアップグレード, アップグレード, プラン変更, pro, star, supernova",
+    cancel_subscription: "サブスクリプションの解約, 解約, キャンセル, ダウングレード",
+    settings_search_payment_method: "支払い方法, クレジットカード, カードを追加, カード情報の更新",
+    billing_history: "請求履歴, 請求書, 領収書, 支払い履歴",
+    settings_search_storage_add_on: "ストレージ追加オプション, ストレージ購入, 容量追加, 追加容量",
+    your_referral_link: "紹介リンク, 紹介コード, 招待コード, コードを共有",
+    copy_link: "リンクをコピー, 友達を招待, 紹介, 共有",
+    gmail_import: "Gmail, Gmailからインポート, Googleからインポート, Gmailから移行",
+    outlook_import: "Outlook, Outlookからインポート, Microsoftからインポート, Outlookから移行",
+    manual_import: "手動インポート, IMAPからインポート, POP3インポート, メール移行, mbox, eml, Proton, ProtonMail",
+    bridge_app_name: "Aster Bridge, Bridgeのダウンロード, インストーラー, デスクトップBridge, Thunderbird, Apple Mail, Macのメール",
+    bridge_cli_name: "コマンドライン, CLI, ターミナル, ヘッドレス, SSH, サーバー, aster-bridge",
+    smtp_tokens: "SMTP設定, SMTPサーバー, SMTPポート, 送信メール, IMAP設定, IMAPサーバー, 受信メール, POP3, JMAP",
+    settings_search_connect_apple_mail: "Apple Mailに接続, Apple Mailの設定, Macのメール",
+    common_push_notifications: "プッシュ通知, 通知をオン, 通知をオフ",
+    desktop_notifications: "デスクトップ通知, ブラウザ通知, システム通知",
+    ext_v2_notify_sources_title: "通知元, 外部アカウント, 接続済みアカウント, アカウント通知",
+    notification_sound: "通知音, 新着メールの音, サウンド, 音を鳴らす, ミュート",
+    iconic_sounds: "おなじみのサウンド, 効果音, 通知音, 送信音, 送信取り消し, Asterサウンド",
+    badge_count_setting: "未読バッジ, バッジの数, アプリアイコンのバッジ, 未読数",
+    toast_position: "通知の位置, ポップアップの位置, トーストの位置, 右上, 右下, 左上, 左下",
+    add_signature: "署名を追加, 新しい署名, 署名を作成",
+    signature_mode: "署名モード, 署名の編集, HTML署名, リッチテキスト, テキスト署名, 自動, 手動",
+    create_template: "テンプレートを作成, 新しいテンプレート, テンプレート追加",
+    email_templates_title: "メールテンプレート, 定型文, テンプレートの管理, テンプレートの編集, テンプレートの削除",
+    settings_search_reading_pane: "閲覧ウィンドウ, プレビューウィンドウ, 分割表示",
+    settings_view_mode: "設定の表示, 設定ポップアップ, 設定を全画面表示, 設定ウィンドウ, 設定を開く",
+    feature_undo_send: "送信取り消し, 送信の取り消し, メールの取り消し",
+    family_filters_action_mark_read: "既読にする, 既読, 未読",
+    auto_advance: "アーカイブまたは削除の後, 自動で次へ, 次のメール, 次を開く, 自動で開く",
+    swipe_actions: "スワイプ操作, スワイプジェスチャー, 左スワイプ, 右スワイプ",
+    alias_pref_unsubscribe_block_contact: "送信者をブロック, ブロックリスト, 受信拒否, 迷惑な送信者",
+    settings_search_allowlist: "許可リスト, ホワイトリスト, 安全な送信者, 信頼できる送信者",
+    mail_rules_create_rule: "ルールを作成, ルール追加, 新しいフィルタ, フィルタ作成, フィルタ, メールフィルタ, メールの整理, 振り分け",
+    settings_search_auto_label: "自動ラベル, 自動ラベル付け, メールにタグ付け",
+    settings_search_auto_archive: "自動アーカイブ, 自動でアーカイブ",
+    mail_move_to_folder: "フォルダに移動, 移動, フォルダ, 整理",
+    smtp_token_generate: "トークンを生成, SMTPトークン, SMTPパスワード, アプリパスワード, トークン作成, トークンの取り消し, トークン削除",
+    your_feedback: "フィードバックを送信, ご意見, バグ報告, 不具合の報告, 機能リクエスト, 機能の提案",
+    other_ways_to_reach: "サポートに連絡, ヘルプ, お問い合わせ, サポートチケット",
+    developer_mode: "開発者モード, デバッグモード, 開発モード",
+    network: "ネットワーク, リクエストログ, APIログ, 接続状況",
+    updates_check_now: "アップデートを確認, 今すぐ更新, 新しいバージョン",
+    settings_search_auto_update: "自動アップデート, 自動更新, 自動的に更新",
+    updates_release_notes: "リリースノート, 更新履歴, 新機能, 変更点",
+    family_invite_member: "メンバーを招待, 家族を招待, メンバー追加",
+    fam_org_tab_members: "メンバー, 家族メンバー, メンバーの管理",
+    fam_kids_tab: "子ども, 子どものアカウント, キッズアカウント, 子供用アカウント",
+    email_view_mode: "メールの表示モード, ポップアップ, 分割表示, 全画面, メールを開く, 閲覧レイアウト",
+    close_popup_on_outside_click: "外側をクリックしてポップアップを閉じる, ポップアップ, 外側クリック, 閉じる",
+    open_popup_maximized: "ポップアップ, 全画面, 最大化",
+    compose_window_mode: "作成ウィンドウのモード, フローティング, 全画面で作成, 最小化, 作成レイアウト",
+    reduce_transparency: "透明度を下げる, 透明度, ぼかし, 不透明",
+    underline_links: "リンクに下線, リンク, 下線, アンダーライン",
+    dyslexia_friendly_font: "ディスレクシア対応フォント, ディスレクシア, 読字障害, OpenDyslexic, 読みやすいフォント",
+    text_spacing: "文字間隔, 字間, 行の高さ, 行間, 間隔",
+    compact_mode: "コンパクトモード, 表示密度, 間隔, より多く表示",
+    common_enable_shortcuts: "ショートカットを有効化, キーボードショートカット, ホットキー, キー割り当て, キーボード操作, スクリーンリーダー, アクセシビリティ",
+    common_keyboard_shortcuts: "キーボードショートカット, ショートカット一覧, ホットキー一覧, すべてのショートカットを表示",
+    low_network_mode_label: "低速回線モード, ネットワーク, パフォーマンス, 低速接続, 従量制, データセーバー, テキストのみ, 帯域幅, オフライン",
+    primary_address_label: "メインアドレス, メールアドレス, 主アドレス",
+    change_address: "アドレスの変更, 名前変更, 新しいアドレス, メールアドレス変更",
+    common_inactivity_window: "無操作時間, 自動ログアウト, セッションタイムアウト, 非アクティブ",
+    common_reset_all_settings: "すべての設定をリセット, 初期設定, デフォルトに戻す, 初期化",
+    settings_search_quiet_hours: "通知停止時間, おやすみモード, 通知オフ, 消音, スケジュール, ミュート時間",
+    toast_duration: "通知の表示時間, ポップアップの表示時間, トーストの表示時間, 表示する長さ",
+    new_emails: "新着メール, 新着メールの通知, 受信通知",
+    replies: "返信, 返信の通知",
+    send_test_notification: "テスト通知を送信, テスト通知, 通知を試す",
+    muted_categories: "ミュートしたカテゴリ, カテゴリをミュート, お得情報, ニュースレター, ソーシャル, 通知, 購入, ディスカッション, 金融, 旅行, ショッピング, プロモーション, 更新",
+    translate_incoming: "受信メールを翻訳, 翻訳, 自動翻訳, 言語, bergamot",
+    translate_my_languages: "読める言語, 理解できる言語, 翻訳しない",
+    translate_never_languages: "翻訳しない言語, 翻訳をスキップ, 言語を除外",
+    translation_packs: "ダウンロード済みの言語パック, 言語パック, ダウンロード, ストレージ, オフライン, モデルを削除",
+    conversation_grouping: "スレッド表示, 会話表示, スレッド, メールをまとめる, スレッドごとにグループ化",
+    conversation_order: "会話の並び順, 古い順, 新しい順, スレッドの順序",
+    thread_count_position: "スレッド件数バッジの位置, スレッド件数, バッジの位置",
+    reading_pane_position: "閲覧ウィンドウの位置, プレビューウィンドウ, 右側, 下, 非表示",
+    force_dark_mode_emails: "メールを強制的にダークモード, ダークメール, メールの色を反転, メールのダークモード",
+    sidebar_width: "サイドバーの幅, サイドバーのサイズ, パネルの幅",
+    minimize_sidebar: "サイドバーを最小化, サイドバーを折りたたむ, サイドバーを隠す",
+    show_reply_buttons: "返信ボタン, 転送ボタン, 返信を非表示, すっきり",
+    show_inbox_footer: "フッター, ストレージバー, フッターを非表示, 下部バー",
+    show_side_panel: "サイドパネルを表示, 連絡先パネル, サイドパネル, サイドパネルをオフ",
+    sidebar_layout: "サイドバーのレイアウト, サイドバーの並べ替え, フォルダを非表示, ラベルを非表示, エイリアスを非表示, 左パネル",
+    default_reply: "デフォルトの返信, 全員に返信, 送信者に返信",
+    auto_save_recipients_to_contacts: "最近の宛先を連絡先に自動保存, 連絡先の自動保存, 最近の宛先, アドレス帳",
+    reactions_enabled: "リアクション, 絵文字リアクション, emoji, いいね",
+    emoji_skin_tone: "絵文字の肌の色, emoji, 肌の色, リアクション, 手, 色",
+    purge_locked_folder_on_delete: "保護フォルダの内容を完全消去, フォルダを消去, メールを破棄, 保護フォルダを削除, 完全削除",
+    protected_folders: "保護フォルダ, フォルダのパスワード, フォルダをロック, フォルダロックモード, ロック解除",
+    folder_lock_mode: "フォルダロックモード, 離れたらロック, セッション中はロック解除",
+    cancellation_period: "取り消し可能時間, 送信取り消しの猶予, 取り消し時間, 秒, 送信の遅延, 遅延送信, 予約送信",
+    confirm_delete: "削除の確認, 削除前に確認, 削除する前に確認",
+    confirm_permanent_delete: "完全に削除の確認, 完全に削除する前に確認",
+    confirm_archive: "アーカイブの確認, アーカイブ前に確認",
+    confirm_spam: "迷惑メールの確認, 迷惑メール報告前に確認",
+    spam_filter_enabled: "迷惑メールフィルタを有効化, 迷惑メールフィルタ, スパムフィルタ, 迷惑メール, スパム設定, フィルタの感度, 低 中 高",
+    tracking_protection_enabled: "トラッキング防止を有効化, トラッカーをブロック, プライバシー保護, 追跡防止",
+    block_spy_pixels: "スパイピクセルをブロック, トラッキングピクセル, スパイピクセル, 1x1ピクセル, 開封確認",
+    block_tracking_links: "トラッキングリンクを除去, utm, リンク追跡, パラメータを削除",
+    remote_image_loading: "外部画像の読み込み, 外部画像をブロック, 画像を読み込む, リモート画像, 読み込み前に確認",
+    block_remote_fonts_label: "外部フォントをブロック, 外部フォント, Webフォント",
+    block_remote_css_label: "外部CSSをブロック, 外部スタイルシート, リモートスタイル",
+    image_cache_label: "画像キャッシュ, 保存された画像, 画像を保持",
+    image_prefetch_label: "画像の事前読み込み, 受信時に画像を読み込む, 開封トラッキング",
+    image_cache_clear_label: "保存された画像を消去, 画像キャッシュを削除",
+    strip_exif_on_compose_label: "画像のメタデータを削除, EXIF, メタデータ除去, 画像のプライバシー, 位置情報",
+    send_error_reports_label: "エラーレポートを送信, テレメトリ, 診断, クラッシュレポート",
+    prefer_plain_text_label: "テキスト形式を優先, プレーンテキスト版, テキスト代替, multipart",
+    html_rendering_mode_label: "HTML表示をブロック, テキストのみ, HTMLを無効化",
+    settings_search_app_lock: "アプリロック, PINロック, アプリをロック, PINコード",
+    settings_search_duress_pin: "強要時PIN, パニックPIN, 偽PIN, 脅迫",
+    plan_feat_vanguard: "Aster Vanguard, Vanguard, 高度な保護, ロックダウン, ロックダウンモード",
+    info_login_alerts_title: "ログイン通知, 新しいログインの通知, サインイン通知",
+    external_link_warnings: "外部リンクの警告, リンクの警告, 不審なリンク, リンクの確認",
+    unsubscribe_confirm: "配信停止, 配信停止の確認, メーリングリスト",
+    settings_search_vacation_reply: "不在時の自動返信, 自動返信, 不在通知, 休暇, 留守",
+    auto_forward_tab_label: "自動転送, 転送, メール転送, メールを転送, すべてのメールを転送, リダイレクト",
+    settings_search_external_accounts: "外部アカウント, 連携アカウント, Gmail同期, メールの取得, 他のメールボックス",
+    export_title: "メールをエクスポート, メールのダウンロード, メールのバックアップ, mbox, eml, 連絡先のエクスポート, 購読管理, 配信停止, ニュースレター, メーリングリスト",
+    folder_retention_add: "自動クリーンアップを追加, フォルダの自動整理, 保存期間, 自動削除, 古いメールを削除, 期限切れ",
+    inbox_categories: "受信トレイのカテゴリ, タブ, カテゴリタブ, 受信トレイの分類, メイン, お得情報, ニュースレター, ソーシャル, 通知, 購入, 金融, 旅行, ショッピング, プロモーション",
+    learn_from_category_moves: "学習, 学習した送信者, カテゴリを記憶, 自動振り分け, 送信者カテゴリ, 消去, 学習した送信者をクリア, 学習したカテゴリをリセット",
+    custom_categories_title: "カスタムカテゴリ, カテゴリを追加, 新しいカテゴリ, カスタムタブ",
+    settings_search_ghost_aliases: "ゴーストエイリアス, ゴーストモード, 期限付きエイリアス, 使い捨てメール, 捨てアド, 匿名アドレス, メールアドレスを隠す, 匿名メール",
+    ghost_aliases_compose_cta: "ゴーストモードで作成, ゴースト作成, 匿名で送信",
+    settings_search_directories: "ディレクトリ, ディレクトリキー, エイリアスの自動作成, ワイルドカードエイリアス, キャッチオール",
+    catch_all_label: "キャッチオール, キャッチオールアドレス, ワイルドカード, 任意のアドレス",
+    settings_search_credits: "クレジット, クレジット残高, チャージ, 紹介クレジット, 取引履歴, 更新にクレジットを使用",
+    settings_search_build_info: "ビルド情報, バージョン, リリース, ビルド番号, 環境, プラットフォーム",
+    crypto_status: "暗号化の状態, 保管庫, フィンガープリント, 鍵の経過期間, WKD, 鍵サーバー, KDF",
+    email_statistics: "メールの統計, メール総数, 使用容量, 未読数",
+    service_worker: "Service Worker, SW, キャッシュ, PWA, オフライン",
+    vision: "視覚, 見やすさ, コントラスト, 視力, ロービジョン",
+    reading: "読みやすさ, 読書, テキスト, 読み心地",
+    motion_layout: "動きとレイアウト, アニメーション, モーション, レイアウト, 表示密度",
+    low_network_mode_section_title: "パフォーマンス, 速度, 遅い, 速い, データ通信",
+    display_name: "表示名, 名前, フルネーム, あなたの名前, 送信者名, プロフィール",
+    badges_show_on_profile: "プロフィールに表示, バッジ, プロフィール, 称号",
+    badges_show_in_signature: "署名に表示, バッジ, 署名, 称号",
+    badges_active_badge: "使用中のバッジ, バッジ, 称号, 実績, バッジを選択",
+    common_recovery_email: "復旧用メールアドレス, 復旧用メール, 予備のメールアドレス, リセット用メール, パスワードを忘れた",
+    auth_display_name_optional: "表示名, 名前, フルネーム, あなたの名前, 送信者名, プロフィール",
+    auth_profile_color: "プロフィールの色, アバターの色, イニシャルの色",
+    alias_delivery_folder: "配信先, フォルダ, 振り分け先, エイリアス宛メールの振り分け",
+    alias_delivery_label: "ラベル, タグ, エイリアスのラベル",
+    alias_apply_existing: "既存のメールに適用, 既存のメール, 過去のメールを整理, 古いメッセージに適用",
+    alias_note_label: "メモ, 備考, コメント, 説明",
+    common_websites: "ウェブサイト, サイト, 登録したサイト, 使用ドメイン",
+    alias_sent_mail_label: "送信済みメール, エイリアスから送信, 送信",
+    alias_rules_title: "ルール, エイリアスのルール, フィルタ, エイリアスのフィルタ",
+    alias_sender_pin_mode_label: "モード, 送信者を固定, 送信者の固定, 許可する送信者, 送信者をロック",
+    alias_pref_section: "環境設定, エイリアスの設定, エイリアスのデフォルト, エイリアスのオプション",
+    alias_pref_default_domain: "デフォルトのドメイン, エイリアスのドメイン, 新しいエイリアスのドメイン",
+    alias_pref_sender_format: "送信者の表示形式, 送信者の形式, 差出人名, 転送された送信者, 表示形式",
+    alias_pref_readable_reverse: "リバースエイリアスに送信者を含める, リバースエイリアス, 返信用エイリアス, 送信者アドレス",
+    alias_pref_unsubscribe_action: "配信停止ボタンの動作, 配信停止, 購読解除ボタン, ニュースレター",
+    alias_pref_disabled_response: "ブロックしたメールへの応答, バウンス, 受信拒否, ブロックしたメール, 無効なエイリアス",
+    alias_pref_delete_action: "エイリアスを削除するとき, エイリアスを削除, エイリアスの削除, エイリアスのゴミ箱",
+    sending_blocks_title: "エイリアスの送信, エイリアスから送信, 送信を無効化, 送信をブロック, 受信のみ",
+    email_aliases: "メールエイリアス, エイリアス, 別名アドレス, マスクメール, 転送用アドレス",
+    alias_directories_title: "ディレクトリ, 自動作成, ワイルドカード, キャッチオールエイリアス",
+    allowlist_title: "許可リスト, ホワイトリスト, 安全な送信者, 信頼できる送信者, 迷惑メールにしない",
+    interface_zoom: "インターフェイスのサイズ, ズーム, 拡大縮小, UIサイズ, 表示倍率, 大きく, 小さく",
+    theme: "テーマ, ダークモード, ライトモード, ナイトモード, 配色, 外観",
+    language_format_title: "言語と形式, 言語, ロケール, 地域, 日付形式, 時刻形式",
+    language: "言語, ロケール, 翻訳, 表示言語, 地域",
+    week_starts_on: "週の始まり, 週の開始日, 月曜日, 日曜日, 土曜日, カレンダー",
+    auto_forward_title: "自動転送, 転送, メールを転送, リダイレクト",
+    reading_and_conversations: "閲覧と会話, 閲覧, 会話, スレッド, 受信トレイの表示",
+    mark_as_read: "既読にする, 既読状態, 未読, 既読, 開封確認, 遅延",
+    emails_per_page: "1ページあたりのメール数, 表示件数, ページあたり, ページ送り, 一覧の長さ",
+    relative_dates: "相対日付, 今日, 昨日, タイムスタンプ, 日付, 時刻",
+    show_alias_indicators: "エイリアスの表示, エイリアス, インジケーター, バッジ, 配信先",
+    sender_pictures: "送信者の画像, アバター, 写真, アイコン, イニシャル, プロフィール",
+    sender_logos: "企業ロゴ, 会社, ロゴ, ファビコン, ブランド, ブランドアイコン",
+    translation: "翻訳, 翻訳する, 言語, 外国語",
+    navigation_panel: "ナビゲーションパネル, サイドバー, ナビゲーション, 左パネル, フォルダ",
+    composing_and_replies: "作成と返信, メール作成, 書く, 返信",
+    compose_from_selected_alias: "選択したエイリアスから作成, エイリアス, 差出人, 送信者, 新規メッセージ",
+    undo_send: "送信取り消し, メールの取り消し, 遅延送信, 送信をキャンセル",
+    enable_undo_send: "送信取り消しを有効化, メールの取り消し, 遅延送信, 送信をキャンセル",
+    confirmations: "確認, 実行前に確認, 確認ダイアログ, よろしいですか",
+    spam_filtering_title: "迷惑メールフィルタ, 迷惑メール, スパム, フィルタ",
+    spam_sensitivity: "迷惑メールの感度, スパムレベル, 厳しさ, 低, 中, 高",
+    auto_delete_spam_after: "迷惑メールの自動削除, 迷惑メールを削除, 迷惑メールを空にする, 迷惑メールの保存期間",
+    mail_trash: "ゴミ箱, 削除済みアイテム, 削除したメール",
+    auto_delete_trash_after: "ゴミ箱の自動削除, ゴミ箱を空にする, ゴミ箱を削除, ゴミ箱の保存期間",
+    advanced: "詳細設定, 高度な設定, デスクトップアプリ, 起動",
+    default_email_app: "既定のメールアプリ, mailto, デフォルトのメールアプリ, 既定のクライアント",
+    launch_at_login: "サインイン時にAster Mailを開く, 起動時, 自動起動, スタートアップ, ログイン時に開く",
+    start_minimized: "最小化して起動, 最小化, バックグラウンド, 起動時に非表示, トレイ",
+    close_to_tray: "ウィンドウを閉じても実行を続ける, トレイ, システムトレイ, バックグラウンド, 常駐",
+    hide_dock_on_close: "ウィンドウを閉じたらDockから隠す, Dock, メニューバー, アプリスイッチャー, アプリを隠す",
+    download_location: "ダウンロード, フォルダ, 保存先, 保存場所, ダウンロードパス, 添付ファイル, download, folder",
+    sidebar_mail_items: "メール項目, サイドバー, メールボックス, フォルダ, フォルダを表示, フォルダを非表示",
+    sidebar_show_all_folders: "フォルダ, すべてのフォルダを表示, その他のフォルダ, フォルダを展開, サイドバー",
+    quick_preview_text: "プレビューテキスト, プレビュー, 本文の抜粋, メッセージのプレビュー, プレビュー行数",
+    signature: "署名, 結びの言葉, フッター",
+    haptic_feedback_title: "触覚フィードバック, 振動, バイブレーション, ハプティクス",
+    haptic_feedback_label: "重要な操作で振動, 触覚フィードバック, 振動, バイブレーション",
+    customize_toolbar: "ツールバーのカスタマイズ, ツールバー, 操作, ボタン, クイック操作",
+    academic_discount_title: "学生とジャーナリスト割引, 学割, 学生, ジャーナリスト, 教育, 割引, 学校",
+    change_plan: "プランの変更, アップグレード, ダウングレード, プラン切り替え, サブスクリプション",
+    billing_payment_method: "支払い方法, クレジットカード, カード, 支払い, カード情報の更新, PayPal",
+    switch_to_yearly: "年払いに切り替え, 年間プラン, 年額, 請求間隔, 節約",
+    switch_to_monthly: "月払いに切り替え, 月額, 月間プラン, 請求間隔",
+    cancel_plan: "プランを解約, 解約, サブスクリプションの解約, ダウングレード, 支払いを停止",
+    use_credits_for_renewals: "更新にクレジットを使用, クレジット, 更新, 契約更新, クレジット残高",
+    recent_transactions: "最近の取引, 取引, 履歴, クレジット履歴, 支払い",
+    credits: "クレジット, クレジット残高, チャージ, 残高",
+    billing_renewals_heading: "更新, 契約更新, 自動更新, 次回の支払い",
+    billing_plan_heading: "プラン, サブスクリプション, 現在のプラン, 契約内容",
+    fam_org_manage_billing: "請求の管理, 家族の請求, 家族の支払い, ファミリープラン",
+    family_leave: "ファミリープランから脱退, 家族から抜ける, ファミリーを退出, 自分を削除",
+    fam_org_add_member: "メンバーを追加, 招待, 家族メンバー, 利用枠",
+    family_members: "メンバー, 家族メンバー, 利用者, 利用枠",
+    fam_org_filters_new: "新しいフィルタ, 家族向けフィルタ, 組織のフィルタ",
+    fam_org_sec_require_2fa: "2段階認証を必須にする, 2FAを必須化, 二要素認証の強制, 家族のセキュリティ",
+    fam_org_sec_grace: "新メンバーの猶予期間, 猶予期間, 新しいメンバー, 設定期間",
+    fam_org_sec_max_sessions: "メンバーごとの最大セッション数, セッション制限, 最大セッション数, メンバーごとのデバイス数",
+    fam_org_sec_auto_signout: "自動サインアウトまでの時間, 自動ログアウト, セッションタイムアウト, 無操作",
+    referral_program: "紹介プログラム, 紹介, 友達を招待, コードを共有",
+    add_storage: "ストレージを追加, ストレージ購入, 容量追加, 追加容量, ストレージ追加オプション",
+    storage: "ストレージ, 容量, 空き容量, クォータ, 使用量",
+    available_plans: "利用可能なプラン, プラン, 料金, アップグレード, 料金プラン",
+    compare_plans: "すべてのプランを比較, プランの比較, 料金, プランの機能, アップグレード",
+    common_contact_support: "サポートに連絡, サポート, ヘルプ, お問い合わせ, 請求に関する質問",
+    blocked_senders_title: "ブロックした送信者, ブロック, ブロックリスト, ブラックリスト, 受信拒否, ブロックしたアドレス",
+    bridge_installations: "接続済みのインストール, Bridgeデバイス, インストール, ペアリング済み, Bridgeの取り消し",
+    bridge_support_title: "お困りですか, Bridgeのヘルプ, 設定のヘルプ, トラブルシューティング",
+    categories_title: "カテゴリ, タブ, 受信トレイのタブ, 分類",
+    default_sender_group: "送信, 差出人アドレス, 送信者",
+    compose_defaults_title: "デフォルトの書式, 書式, 作成スタイル",
+    plain_text_compose_label: "テキスト形式で作成, プレーンテキスト, リッチテキスト, HTML, 形式, 作成",
+    compose_default_font_size: "デフォルトの文字サイズ, フォントサイズ, 文字サイズ, 作成, デフォルトのフォント",
+    compose_default_font_color: "デフォルトの文字色, フォントの色, 文字色, 作成, デフォルトの色",
+    reply_defaults_title: "返信, 返信の設定, 引用",
+    reply_include_quoted: "引用テキストを含める, 引用, 引用テキスト, 元のメッセージ, 返信",
+    reply_prefix_subject: "件名にRe:を付ける, Re, 件名の接頭辞, 返信の件名",
+    default_sender_title: "デフォルトの差出人, 差出人アドレス, 送信者として送信, エイリアス, ID",
+    build_info: "ビルド情報, バージョン, ビルド, リリース, ビルド番号",
+    session_account: "セッションとアカウント, セッション, アカウントID, デバッグセッション",
+    performance: "パフォーマンス, メモリ, 速度, 指標",
+    actions: "操作, 開発者向け操作, キャッシュを消去, リセット, デバッグ",
+    alias_tab_domains: "ドメイン, カスタムドメイン, 独自ドメイン",
+    domain_purchase_purchased_label: "購入したドメイン, 購入済みドメイン, 登録済みドメイン",
+    encryption_behavior: "暗号化の動作, 暗号化, PGP, OpenPGP, エンドツーエンド暗号化",
+    auto_discover_keys_title: "宛先の鍵を自動検出, WKD, DANE, 鍵サーバー, 鍵の検索, 宛先の鍵",
+    encrypt_by_default_title: "デフォルトで暗号化, 常に暗号化, PGP, 自動で暗号化",
+    require_encryption_title: "暗号化を必須にする, 暗号化必須, 暗号化されていないメールをブロック, PGPを強制",
+    show_encryption_indicators_title: "暗号化インジケーターを表示, 鍵アイコン, 暗号化バッジ, インジケーター",
+    publish_keys_wkd_title: "鍵をWKDで公開, WKD, Web鍵ディレクトリ, 鍵を公開, 公開鍵",
+    alias_pgp_title: "エイリアス, PGP, 署名, 公開鍵, 鍵の共有",
+    publish_to_keyservers_title: "鍵サーバーに公開, 鍵サーバー, keys.openpgp.org, 鍵を公開",
+    keyserver_addresses_title: "公開するアドレス, 鍵サーバー, アドレスを公開, 公開鍵のアドレス",
+    key_fingerprint: "確認コード, フィンガープリント, 鍵の指紋, 鍵ID",
+    external_key_algorithm: "アルゴリズム, 暗号アルゴリズム, RSA, ECC, curve25519",
+    external_key_expiry: "有効期限, 期限切れ, 失効, 鍵の有効期間",
+    external_key_title: "自分のOpenPGP鍵, PGP, OpenPGP, GPG, 鍵のインポート, 自分の鍵, 外部の鍵, 秘密鍵",
+    external_key_your_key: "インポートした鍵, インポート済みの鍵, PGP鍵, 自分の鍵",
+    external_key_publish_label: "外部の送信者向けに公開, 鍵を公開, 外部の送信者, WKD, 公開鍵",
+    external_key_stop_publishing: "公開を停止, 鍵の公開を停止, 鍵を非公開",
+    encryption_keys: "暗号鍵, 鍵, PGP鍵, 鍵ペア",
+    your_encryption_key: "OpenPGP鍵, PGP鍵, OpenPGP, 公開鍵, フィンガープリント",
+    current_key_status: "現在の鍵の状態, 鍵のステータス, 鍵の経過期間, 現在の鍵",
+    export_step_scope_title: "エクスポートする内容, エクスポート範囲, データを選択",
+    export_scope_settings_title: "設定とルール, 設定のエクスポート, ルールのエクスポート, 設定のバックアップ",
+    export_security_section_title: "確認が必要, 本人確認, 認証, エクスポートのセキュリティ",
+    export_security_password_row_title: "アカウントのパスワードと2FA, パスワード, 2FA, エクスポートの確認",
+    support_email_label: "メールサポート, サポートのメールアドレス, お問い合わせ, ヘルプ",
+    support_help_label: "ヘルプセンター, よくある質問, FAQ, ガイド, ドキュメント, ナレッジベース",
+    support_status_label: "サービスの状態, ステータス, 障害, 停止, 稼働状況",
+    support_security_label: "セキュリティの問題を報告, セキュリティ報告, 脆弱性, バグバウンティ, 責任ある開示",
+    folder_retention_title: "フォルダの自動クリーンアップ, 保存期間, 自動削除, フォルダの整理, 古いメールを削除",
+    mail_rules_templates_button: "テンプレート, ルールのテンプレート, プリセットルール, 例",
+    ghost_aliases_title: "ゴーストエイリアス, ゴーストモード, 使い捨てメール, 捨てアド",
+    import_emails_title: "メールをインポート, インポート, 移行, メールの引っ越し, メールを移す",
+    connected_accounts_title: "接続済みアカウント, 連携アカウント, リンクされたアカウント, 外部メールボックス",
+    recent_imports: "最近のインポート, インポート履歴, 過去のインポート, インポートの状況",
+    import_how_it_works: "仕組み, インポートのヘルプ, インポートの方法",
+    regroup_conversations_title: "再グループ化, スレッド, 会話, 返信をまとめる",
+    regroup_conversations_label: "再グループ化, 会話を結合, スレッドを修正, インポートしたメール",
+    mail_rules_title: "メールルール, フィルタ, ルール, 振り分け, 整理, 自動化",
+    notifications: "通知, アラート, お知らせ",
+    desktop: "デスクトップ, デスクトップ通知, ブラウザ通知, システム通知",
+    push: "プッシュ, プッシュ通知, モバイル通知, スマホの通知",
+    events: "イベント, 通知イベント, 通知する内容",
+    product_updates: "製品アップデート, ニュース, お知らせ, リリースノート, 製品情報",
+    special_offers: "特別オファー, キャンペーン, お得情報, 割引, プロモーション, マーケティング",
+    quiet_hours: "通知停止時間, おやすみモード, 通知オフ, 消音, スケジュール, ミュート時間",
+    enable_quiet_hours: "通知停止時間を有効化, おやすみモード, 通知オフ, ミュート",
+    channels: "チャネル, 通知チャネル, プッシュ, デスクトップ",
+    sound_new_notifications: "新しい通知でサウンドを再生, サウンド, 通知音, 音声",
+    referral_your_discount: "あなたの割引, 割引, 紹介割引, 節約",
+    affiliate_program: "アフィリエイトプログラム, アフィリエイト, パートナー, 報酬, 収益",
+    referral_claim_title: "招待されましたか, 招待コード, 紹介特典を受け取る, コードを引き換え",
+    send_referral_to_contacts: "すべての連絡先にメール, 連絡先にメール, 連絡先を招待, 紹介を共有",
+    referral_how_it_works: "仕組み, 紹介の仕組み, 紹介のヘルプ",
+    referral_rewards: "特典, 報酬, ボーナス, 無料ストレージ, 獲得",
+    referral_history: "紹介履歴, 招待した友達, 過去の紹介",
+    account_recovery_title: "アカウント復旧, 復旧, アカウントの回復, パスワードを忘れた, 復旧方法",
+    recovery_codes_show: "コードを表示, リカバリーコード, バックアップコード",
+    common_recover_data_title: "データを復元, データの回復, ロックされたデータ, 古いメールのロック解除",
+    app_lock_pin: "PINアプリロック, PIN, アプリロック, アプリをロック, PINコード, パスコード",
+    basics_section_title: "基本, 基本設定, パスワード, アカウントのセキュリティ",
+    duress_pin: "強要時PIN, パニックPIN, 偽PIN, 脅迫, 強要",
+    security_keys: "セキュリティキー, YubiKey, FIDO, webauthn, パスキー, ハードウェアキー",
+    password: "パスワード, パスワード変更, パスワードのリセット, パスフレーズ",
+    change_password: "パスワード変更, パスワード, パスワードのリセット, パスフレーズ",
+    browsers_and_devices: "ブラウザとデバイス, セッション, デバイス, ブラウザ, サインイン中, サインアウト",
+    trusted_2fa_title: "信頼済みの2FAデバイス, 信頼済みデバイス, デバイスを記憶, 2FAをスキップ",
+    authenticator_app: "2FA認証アプリ, 2FA, 2段階認証, OTP, TOTP, 認証アプリ, 多要素認証",
+    two_factor_auth: "2段階認証, 二要素認証, 2FA, OTP, TOTP, 認証アプリ, 多要素認証",
+    login_alerts_sessions_title: "ログイン通知とセッション, ログイン通知, セッション, サインイン通知",
+    login_alerts: "ログイン通知, 新しいサインイン, サインインの通知",
+    session_security: "セッションのセキュリティ, セッションタイムアウト, セッション",
+    recent_sign_ins: "最近のサインイン, サインイン履歴, ログイン履歴",
+    forward_secrecy: "前方秘匿性, フォワードシークレシー, ラチェット, 鍵のローテーション, PFS",
+    encryption: "暗号化, PGP, OpenPGP, 鍵, エンドツーエンド暗号化",
+    tracking_protection_title: "トラッキング防止, トラッカー, 追跡, スパイピクセル, プライバシー",
+    images_section_title: "画像, 外部画像, 写真, 画像を読み込む",
+    block_remote_images_label: "外部画像をブロック, リモート画像, 画像を読み込む, 外部画像, 画像をブロック",
+    html_content_section_title: "HTMLコンテンツ, HTML, リッチコンテンツ, スタイル, フォント",
+    error_reports_title: "エラーレポート, クラッシュレポート, テレメトリ, 診断",
+    vanguard_title: "Aster Vanguard, Vanguard, ロックダウン, 高度な保護",
+    email_signature_title: "メール署名, 署名, 結びの言葉, フッター",
+    show_badges_in_signature: "メールにバッジを表示, バッジ, 署名のバッジ, 称号",
+    signature_placement: "署名の位置, 引用の上, 引用の下, 配置",
+    show_signature_separator: "署名の区切り線, 区切り線, ダッシュ, 署名線",
+    show_aster_branding: "Aster Mailの透かし, 透かし, ブランド表示, Asterから送信, フッター",
+    sound: "サウンド, 音, 音声, 通知音, 音量",
+    storage_breakdown_title: "ストレージの使用内訳, ストレージ使用量, 容量を使っているもの, 内訳",
+    storage_capacity_title: "容量, クォータ, ストレージの上限, 空き容量",
+    desktop_bridge_upgrade_title: "お気に入りのメールクライアントを使用, Bridge, メールクライアント, IMAP, SMTP, デスクトップクライアント",
+    desktop_bridge_title: "デスクトップメールクライアント, Bridge, メールクライアント, IMAP, SMTP, メールソフト",
+    updates: "アップデート, 更新, 新しいバージョン, アプリの更新",
+    updates_auto_label: "アップデートを自動で確認, 自動アップデート, 自動更新",
+    vacation_reply_title: "不在時の自動返信, 自動返信, 不在通知, 休暇, 留守",
+    build: "ビルド, バージョン, ビルド番号, リリース",
+    auth_privacy_policy: "プライバシーポリシー, 個人情報保護方針, データポリシー, 法的情報",
+    auth_terms_of_service: "利用規約, 規約, サービス規約, 法的情報",
+    mail_view_keyboard_shortcuts: "すべてのキーボードショートカットを表示, キーボードショートカット, ホットキー, キー割り当て",
+    trusted_devices_revoke_all: "すべて取り消し, デバイスをすべて削除, すべての信頼を解除",
   },
 };

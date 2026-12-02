@@ -111,7 +111,7 @@ function VacationDatePicker({
         <Popover open={is_open} onOpenChange={set_is_open}>
           <PopoverTrigger asChild>
             <button
-              className="w-full flex items-center gap-2 rounded-[14px] border px-3 py-2 text-sm text-start transition-colors"
+              className="w-full flex items-center gap-2 rounded-xl border px-3 py-2 text-sm text-start transition-colors"
               style={{
                 backgroundColor: "var(--bg-primary)",
                 borderColor: "var(--border-primary)",
@@ -525,10 +525,9 @@ export function VacationReplySection() {
             <div>
               {vacation && (
                 <Button
-                  className="text-red-500 hover:text-red-600 hover:bg-red-500/10"
                   disabled={is_deleting}
                   is_loading={is_deleting}
-                  variant="ghost"
+                  variant="depth_destructive"
                   onClick={() => set_confirm_delete_open(true)}
                 >
                   {t("settings.vacation_reply_delete")}

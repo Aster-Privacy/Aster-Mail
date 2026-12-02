@@ -61,12 +61,12 @@ import {
   AttachmentKeyUnavailableError,
 } from "@/services/crypto/attachment_crypto";
 import { get_cached_attachment_meta } from "@/services/attachment_meta_cache";
-import { shows_end_to_end as shows_end_to_end_badge } from "@/services/crypto/sent_encryption_evidence";
+import { stored_attachment_encryption } from "./encryption_state";
 import {
-  has_sealed_attachment_manifest,
   is_attachment_row_listed,
   listed_attachment_rows,
 } from "@/services/crypto/inbound_attachment_keys";
+import { without_pgp_mime_placeholders } from "@/lib/pgp_mime_placeholders";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import {
   fetch_attachment_bytes,
@@ -86,12 +86,24 @@ import { without_body_inline_images } from "@/lib/cid_resolver";
 import { UNDO_SEND_PREVIEW_ID } from "@/components/email/email_viewer_types";
 import { get_pending_send_attachments } from "@/services/pending_send_attachments";
 import {
-  get_decrypted_mime_attachments,
+  get_shown_decrypted_mime_attachments,
   mime_attachment_bytes,
   subscribe_decrypted_mime_attachments,
 } from "@/services/decrypted_mime_attachments";
 
+const UNAVAILABLE_TOAST_MS = 8000;
+
+class AttachmentTemporarilyUnavailableError extends Error {
+  constructor() {
+    super("attachment_temporarily_unavailable");
+    this.name = "AttachmentTemporarilyUnavailableError";
+  }
+}
+
 function attachment_error_key(error: unknown): TranslationKey {
+  if (error instanceof AttachmentTemporarilyUnavailableError) {
+    return "common.attachment_temporarily_unavailable";
+  }
   if (error instanceof AttachmentIntegrityError) {
     return "common.attachment_content_mismatch";
   }
@@ -103,11 +115,12 @@ function attachment_error_key(error: unknown): TranslationKey {
 
 function use_decrypted_mime_files(
   mail_item_id: string,
+  content_tag: string | undefined,
   inline_refs: AttachmentListProps["inline_refs"],
 ): PendingSendAttachment[] {
   const parts = useSyncExternalStore(
     subscribe_decrypted_mime_attachments,
-    () => get_decrypted_mime_attachments(mail_item_id),
+    () => get_shown_decrypted_mime_attachments(mail_item_id, content_tag),
   );
 
   return useMemo(
@@ -129,6 +142,7 @@ export function AttachmentList(
   const { mail_item_id } = props;
   const decrypted_files = use_decrypted_mime_files(
     mail_item_id,
+    props.decrypted_content_tag,
     props.inline_refs,
   );
   const kept_ref = useRef<{
@@ -168,26 +182,30 @@ function ServerAttachmentList({
   mail_item_id,
   is_external = false,
   has_recipient_key = false,
+  is_received = false,
   e2e_verified = false,
   sent_encryption_scope,
   is_local = false,
   hint_attachment_count = 0,
   inline_refs,
+  decrypted_content_tag,
 }: AttachmentListProps): React.ReactElement | null {
   const { t } = use_i18n();
 
   use_attachment_keys_version(mail_item_id);
-  const files_e2e_verified =
-    e2e_verified &&
-    (is_external ||
-      sent_encryption_scope !== undefined ||
-      has_sealed_attachment_manifest(mail_item_id));
-  const shows_end_to_end = shows_end_to_end_badge({
+  const {
+    files_e2e_verified,
+    files_outside_encrypted,
+    label: files_label,
+  } = stored_attachment_encryption({
+    mail_item_id,
     is_external,
     has_recipient_key,
-    e2e_verified: files_e2e_verified,
+    is_received,
+    e2e_verified,
     sent_encryption_scope,
   });
+  const shows_end_to_end = files_label === "end_to_end";
   const { preferences } = use_preferences();
   const reduce_motion = use_should_reduce_motion();
   const [attachments, set_attachments] = useState<DecryptedAttachmentInfo[]>(
@@ -301,6 +319,8 @@ function ServerAttachmentList({
       try {
         const pdf_mod = await import("@/lib/pdf_utils");
 
+        if (!pdf_mod.can_render_pdf_thumbnails()) return;
+
         render_pdf_thumbnail = pdf_mod.render_pdf_thumbnail;
         is_pdf_password_error = pdf_mod.is_pdf_password_error;
       } catch {
@@ -391,6 +411,10 @@ function ServerAttachmentList({
       }
 
       const response = await get_attachment(att.id, att.mail_item_id);
+
+      if (response.status === 503) {
+        throw new AttachmentTemporarilyUnavailableError();
+      }
 
       if (!response.data?.encrypted_data) {
         throw new Error("attachment_bytes_unavailable");
@@ -682,6 +706,28 @@ function ServerAttachmentList({
     user_expanded,
   ]);
 
+  const handle_click_ref = useRef<
+    ((att: DecryptedAttachmentInfo) => void) | null
+  >(null);
+
+  const show_attachment_error = useCallback(
+    (error: unknown, on_retry: () => void) => {
+      if (error instanceof AttachmentTemporarilyUnavailableError) {
+        show_toast(
+          t("common.attachment_temporarily_unavailable"),
+          "error",
+          UNAVAILABLE_TOAST_MS,
+          { label: t("common.unavailable_try_again"), on_click: on_retry },
+        );
+
+        return;
+      }
+
+      show_toast(t(attachment_error_key(error)), "error");
+    },
+    [t],
+  );
+
   const handle_download = useCallback(
     async (att: DecryptedAttachmentInfo, e?: React.MouseEvent) => {
       if (e) {
@@ -710,12 +756,14 @@ function ServerAttachmentList({
         download_decrypted_attachment(data, meta.filename, meta.content_type);
       } catch (error) {
         if (import.meta.env.DEV) console.error(error);
-        show_toast(t(attachment_error_key(error)), "error");
+        show_attachment_error(error, () => {
+          void handle_download(att);
+        });
       } finally {
         set_downloading(null);
       }
     },
-    [t, ensure_attachment_bytes],
+    [show_attachment_error, ensure_attachment_bytes],
   );
 
   const handle_click = useCallback(
@@ -767,7 +815,7 @@ function ServerAttachmentList({
             });
           })
           .catch((error) => {
-            show_toast(t(attachment_error_key(error)), "error");
+            show_attachment_error(error, () => handle_click_ref.current?.(att));
           });
       } else if (is_previewable_pdf(att.content_type)) {
         ensure_attachment_bytes(att)
@@ -780,19 +828,26 @@ function ServerAttachmentList({
             });
           })
           .catch((error) => {
-            show_toast(t(attachment_error_key(error)), "error");
+            show_attachment_error(error, () => handle_click_ref.current?.(att));
           });
       } else {
         handle_download(att);
       }
     },
-    [handle_download, ensure_attachment_bytes, t],
+    [handle_download, ensure_attachment_bytes, show_attachment_error],
   );
 
-  const shown_attachments = useMemo(
-    () => without_body_inline_images(attachments, inline_refs),
-    [attachments, inline_refs],
-  );
+  useEffect(() => {
+    handle_click_ref.current = handle_click;
+  }, [handle_click]);
+
+  const shown_attachments = useMemo(() => {
+    const listed = decrypted_content_tag
+      ? without_pgp_mime_placeholders(attachments)
+      : attachments;
+
+    return without_body_inline_images(listed, inline_refs);
+  }, [attachments, inline_refs, decrypted_content_tag]);
 
   const previewable_images = shown_attachments.filter(
     (a) => is_previewable_image(a.content_type) && a.preview_url,
@@ -934,18 +989,33 @@ function ServerAttachmentList({
           <span
             className="message_attachments_encryption inline-flex"
             data-encrypted={shows_end_to_end}
+            data-outside-encrypted={files_outside_encrypted}
           >
             <EncryptionInfoDropdown
               context="attachments"
+              description_key={
+                files_outside_encrypted
+                  ? "common.files_outside_encrypted"
+                  : undefined
+              }
               e2e_verified={files_e2e_verified}
+              heading_key={
+                files_outside_encrypted
+                  ? "common.files_outside_encrypted_label"
+                  : undefined
+              }
               sent_encryption_scope={sent_encryption_scope}
+              show_cipher={!files_outside_encrypted}
               has_pq_protection={false}
               has_recipient_key={has_recipient_key}
               is_external={is_external}
+              is_received={is_received}
               label={
-                shows_end_to_end
-                  ? t("common.end_to_end_encrypted_label")
-                  : t("common.protected_in_transit")
+                files_outside_encrypted
+                  ? t("common.files_outside_encrypted_label")
+                  : shows_end_to_end
+                    ? t("common.end_to_end_encrypted_label")
+                    : t("common.protected_in_transit")
               }
               size={13}
             />

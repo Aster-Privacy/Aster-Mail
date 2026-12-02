@@ -21,7 +21,7 @@
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 import type { MobileComposePageProps } from "./mobile_compose_helpers";
 
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   XMarkIcon,
@@ -51,6 +51,7 @@ import { use_mobile_compose_images } from "./use_mobile_compose_images";
 
 import { is_valid_email } from "@/components/compose/compose_shared";
 import { ComposeTotalSizeRow } from "@/components/compose/compose_attachments";
+import { ImageResizeOverlay } from "@/components/compose/image_resize_overlay";
 import { split_recipient_list } from "@/utils/recipient_list";
 import { format_datetime_hint } from "@/utils/date_format";
 import { use_compose } from "@/components/compose/use_compose";
@@ -59,6 +60,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_preferences } from "@/contexts/preferences_context";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
+import { ReplyFromMismatchModal } from "@/components/modals/reply_from_mismatch_modal";
 import { MobileHeader } from "@/components/mobile/mobile_header";
 import { ButtonSpinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
@@ -77,11 +79,12 @@ import {
   haptic_send_success,
   haptic_error,
 } from "@/native/haptic_feedback";
+import { find_angle_content, has_angle_content } from "@/lib/email_shape";
 
 function extract_recipient_address(text: string): string {
-  const angle_match = text.match(/<([^>]+)>/);
+  const angle_match = find_angle_content(text);
 
-  return (angle_match ? angle_match[1] : text).trim();
+  return (angle_match ?? text).trim();
 }
 
 function MobileComposePage({
@@ -117,6 +120,7 @@ function MobileComposePage({
 
   use_compose_readable_color(compose.message_textarea_ref);
   use_compose_image_hydration(compose.message_textarea_ref);
+  const editor_container_ref = useRef<HTMLDivElement>(null);
 
   const cc_bcc_visible =
     show_cc_bcc ||
@@ -252,7 +256,7 @@ function MobileComposePage({
       on_paste: (e: React.ClipboardEvent<HTMLInputElement>) => {
         const pasted = e.clipboardData.getData("text/plain");
 
-        if (!/[,;\n\t]/.test(pasted) && !/<[^>]+>/.test(pasted)) return;
+        if (!/[,;\n\t]/.test(pasted) && !has_angle_content(pasted)) return;
 
         e.preventDefault();
         compose.update_input(field, commit_recipients(field, pasted));
@@ -557,7 +561,7 @@ function MobileComposePage({
           </div>
         )}
 
-        <div className="flex-1 px-4 py-3">
+        <div ref={editor_container_ref} className="relative flex-1 px-4 py-3">
           <div
             ref={compose.message_textarea_ref}
             contentEditable
@@ -567,6 +571,10 @@ function MobileComposePage({
             role="textbox"
             onInput={compose.handle_editor_input}
             onPaste={handle_paste_with_images}
+          />
+          <ImageResizeOverlay
+            container_ref={editor_container_ref}
+            editor={compose.editor}
           />
         </div>
 
@@ -785,6 +793,8 @@ function MobileComposePage({
         title={t("common.unsaved_changes_title")}
         variant="danger"
       />
+
+      <ReplyFromMismatchModal {...compose.reply_from_mismatch} />
     </motion.div>
   );
 }

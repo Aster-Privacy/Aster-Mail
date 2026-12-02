@@ -19,6 +19,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail } from "@/types/email";
+import {
+  move_destination_message,
+  resolve_destination_folder_token,
+} from "@/hooks/email_actions/move_destination";
 import type { BinSource } from "@/hooks/email_actions/move_out_of_bin";
 import type {
   ContextMenuActions,
@@ -211,9 +215,11 @@ export function build_context_menu_actions(
     }
 
     show_action_toast({
-      message: target_folder_token
-        ? t("common.moved_to_folder", { folder: folder_name })
-        : t("common.moved_to_inbox_toast"),
+      message: move_destination_message(
+        t,
+        result.destination_folder_token,
+        (token) => folders_lookup.get(token)?.name,
+      ),
       action_type: "restore",
       email_ids: all_ids,
       on_undo: async () => {
@@ -658,8 +664,14 @@ export function build_context_menu_actions(
         emit_mail_item_updated({ id: eid, is_archived: false });
       }
       invalidate_mail_stats();
+      const destination_token = await resolve_destination_folder_token(all_ids);
+
       show_action_toast({
-        message: t("common.moved_to_inbox_toast"),
+        message: move_destination_message(
+          t,
+          destination_token,
+          (token) => folders_lookup.get(token)?.name,
+        ),
         action_type: "restore",
         email_ids: all_ids,
         on_undo: async () => {
@@ -688,12 +700,15 @@ export function build_context_menu_actions(
   };
 
   const handle_delete_action = (email: InboxEmail) => {
-    if (
-      preferences.confirm_before_delete ||
-      (current_view !== "drafts" &&
-        current_view !== "scheduled" &&
-        is_list_email_in_trash(email, current_view))
-    ) {
+    const is_permanent =
+      current_view !== "drafts" &&
+      current_view !== "scheduled" &&
+      is_list_email_in_trash(email, current_view);
+    const needs_confirm = is_permanent
+      ? preferences.confirm_before_permanent_delete !== false
+      : preferences.confirm_before_delete;
+
+    if (needs_confirm) {
       set_pending_delete_email(email);
       set_show_single_delete_confirm(true);
     } else {

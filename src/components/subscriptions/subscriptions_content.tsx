@@ -22,10 +22,16 @@ import type { CachedSubscription } from "@/services/subscription_cache";
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import { MagnifyingGlassIcon, Bars3Icon } from "@heroicons/react/24/outline";
+import {
+  MagnifyingGlassIcon,
+  NewspaperIcon,
+  Bars3Icon,
+  TrashIcon,
+} from "@heroicons/react/24/outline";
 import { ShieldCheckIcon } from "@heroicons/react/24/solid";
-import { Badge, Checkbox, IslandEmpty, PillButton } from "@aster/ui";
+import { Badge, Checkbox, PillButton } from "@aster/ui";
 
+import { ListEmptyState } from "@/components/common/list_empty_state";
 import { use_shift_key_ref } from "@/lib/use_shift_range_select";
 import { SettingsTabBar } from "@/components/settings/settings_tab_bar";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
@@ -38,6 +44,17 @@ import { use_page_search } from "@/hooks/use_page_search";
 import { use_external_link } from "@/contexts/external_link_context";
 import { calendar_day_diff } from "@/utils/date_format";
 import { get_manual_unsubscribe_url } from "@/utils/unsubscribe_detector";
+import { ConfirmationModal } from "@/components/modals/confirmation_modal";
+import {
+  BulkUnsubscribeDialog,
+  is_automatic_unsubscribe,
+  manual_page_url,
+} from "@/components/subscriptions/bulk_unsubscribe_dialog";
+import {
+  reduce_subscription_selection,
+  subscription_bar_actions,
+  type SubscriptionBarAction,
+} from "@/components/subscriptions/subscription_selection";
 import {
   get_category_badge_color,
   get_category_label,
@@ -78,7 +95,9 @@ export function SubscriptionsContent({
     is_loading,
     unsubscribe,
     bulk_unsubscribe,
+    mark_unsubscribed,
     reactivate,
+    delete_senders,
   } = use_subscriptions();
   const scan_in_flight = use_subscription_scan_in_flight();
 
@@ -90,6 +109,12 @@ export function SubscriptionsContent({
   const [failed_unsub_ids, set_failed_unsub_ids] = useState<Set<string>>(
     new Set(),
   );
+  const [pending_delete, set_pending_delete] = useState<string[]>([]);
+  const [is_deleting, set_is_deleting] = useState(false);
+  const [unsubscribe_flow, set_unsubscribe_flow] = useState<{
+    senders: CachedSubscription[];
+    start_phase: "confirm" | "pages";
+  } | null>(null);
 
   const active_subscriptions = useMemo(
     () => subscriptions.filter((s) => s.status === "active"),
@@ -105,16 +130,18 @@ export function SubscriptionsContent({
     set_selected_ids((prev) => {
       if (prev.size === 0) return prev;
 
-      const still_active = new Set(
-        active_subscriptions.map((s) => s.sender_email),
-      );
+      const tab_list =
+        active_tab === "active"
+          ? active_subscriptions
+          : unsubscribed_subscriptions;
+      const still_listed = new Set(tab_list.map((s) => s.sender_email));
       const next = new Set(
-        Array.from(prev).filter((email) => still_active.has(email)),
+        Array.from(prev).filter((email) => still_listed.has(email)),
       );
 
       return next.size === prev.size ? prev : next;
     });
-  }, [active_subscriptions]);
+  }, [active_tab, active_subscriptions, unsubscribed_subscriptions]);
 
   const current_list = useMemo(() => {
     const base =
@@ -224,30 +251,123 @@ export function SubscriptionsContent({
     }
   }, [visible_selected_count, current_list]);
 
-  const handle_bulk_unsubscribe = useCallback(async () => {
-    const emails = Array.from(selected_ids);
+  const handle_bulk_unsubscribe = useCallback(
+    (emails: string[]) => {
+      const wanted = new Set(emails);
+      const senders = active_subscriptions.filter((s) =>
+        wanted.has(s.sender_email),
+      );
 
-    const failed = await bulk_unsubscribe(emails);
+      if (senders.length === 0) return;
+      set_unsubscribe_flow({ senders, start_phase: "confirm" });
+    },
+    [active_subscriptions],
+  );
 
-    if (!failed) return;
+  const handle_unsubscribe_flow_close = useCallback(
+    (remaining: string[]) => {
+      const flow = unsubscribe_flow;
 
-    set_selected_ids(new Set(failed));
+      set_unsubscribe_flow(null);
+      if (!flow) return;
 
-    if (failed.length > 0) {
-      set_failed_unsub_ids((prev) => new Set([...prev, ...failed]));
+      const by_email = new Map(flow.senders.map((s) => [s.sender_email, s]));
+      const with_page = remaining.filter((email) => {
+        const sub = by_email.get(email);
+
+        return sub ? Boolean(manual_page_url(sub)) : false;
+      });
+
+      if (with_page.length > 0) {
+        set_failed_unsub_ids((prev) => new Set([...prev, ...with_page]));
+      }
+      if (flow.start_phase === "confirm") {
+        set_selected_ids(new Set(remaining));
+      }
+    },
+    [unsubscribe_flow],
+  );
+
+  const handle_bar_action = useCallback(
+    (action: SubscriptionBarAction) => {
+      const result = reduce_subscription_selection(
+        selected_ids,
+        current_list.map((s) => s.sender_email),
+        action,
+      );
+
+      set_selected_ids(result.selected);
+
+      if (result.unsubscribe_request.length > 0) {
+        handle_bulk_unsubscribe(result.unsubscribe_request);
+      }
+
+      if (result.reactivate_request.length > 0) {
+        void (async () => {
+          for (const email of result.reactivate_request) {
+            await reactivate(email);
+          }
+        })();
+      }
+
+      if (result.delete_request.length > 0) {
+        set_pending_delete(result.delete_request);
+      }
+    },
+    [selected_ids, current_list, handle_bulk_unsubscribe, reactivate],
+  );
+
+  const handle_request_delete = useCallback(
+    (e: React.MouseEvent, sender_email: string) => {
+      e.stopPropagation();
+      set_pending_delete([sender_email]);
+    },
+    [],
+  );
+
+  const handle_confirm_delete = useCallback(async () => {
+    const emails = pending_delete;
+
+    if (emails.length === 0) return;
+
+    set_is_deleting(true);
+
+    const deleted = await delete_senders(emails);
+
+    set_is_deleting(false);
+    set_pending_delete([]);
+
+    if (deleted) {
+      const removed = new Set(emails);
+
+      set_selected_ids(
+        (prev) =>
+          new Set(Array.from(prev).filter((email) => !removed.has(email))),
+      );
     }
-  }, [selected_ids, bulk_unsubscribe]);
+  }, [pending_delete, delete_senders]);
+
+  const bar_selected_count = visible_selected_count;
 
   const handle_unsubscribe = useCallback(
     async (e: React.MouseEvent, sender_email: string) => {
       e.stopPropagation();
+      const sub = active_subscriptions.find(
+        (s) => s.sender_email === sender_email,
+      );
+
+      if (sub && !is_automatic_unsubscribe(sub) && manual_page_url(sub)) {
+        set_unsubscribe_flow({ senders: [sub], start_phase: "pages" });
+
+        return;
+      }
       const result = await unsubscribe(sender_email);
 
       if (result === "failed" || result === "manual") {
         set_failed_unsub_ids((prev) => new Set([...prev, sender_email]));
       }
     },
-    [unsubscribe],
+    [unsubscribe, active_subscriptions],
   );
 
   const handle_open_unsubscribe_page = useCallback(
@@ -256,7 +376,7 @@ export function SubscriptionsContent({
       const link = get_manual_unsubscribe_url(sub);
 
       if (link) {
-        handle_external_link(link);
+        handle_external_link(link, undefined, null, null, "unsubscribe");
       }
     },
     [handle_external_link],
@@ -314,9 +434,12 @@ export function SubscriptionsContent({
       {is_loading || (scan_in_flight && subscriptions.length === 0) ? (
         <SubscriptionsListSkeleton />
       ) : current_list.length === 0 ? (
-        <div className="flex-1 overflow-y-auto px-4 pb-4 pt-1">
-          <IslandEmpty
-            icon={<MagnifyingGlassIcon />}
+        <div className="flex-1 overflow-y-auto">
+          <ListEmptyState
+            description={
+              search_query ? t("settings.try_different_search") : undefined
+            }
+            icon={search_query ? MagnifyingGlassIcon : NewspaperIcon}
             title={
               search_query
                 ? t("common.no_results")
@@ -328,23 +451,27 @@ export function SubscriptionsContent({
         </div>
       ) : (
         <div className="aster_scrollbar_thin flex-1 overflow-y-auto px-4 pb-4 pt-1">
-          {active_tab === "active" && current_list.length > 0 && (
-            <div className="flex items-center gap-3 px-4 pb-2 pt-1">
+          {current_list.length > 0 && (
+            <div className="mb-1 flex min-h-10 w-full items-stretch rounded-lg hover:bg-black/[0.02] dark:hover:bg-white/[0.02]">
               <Checkbox
                 checked={
                   visible_selected_count > 0 &&
                   visible_selected_count === current_list.length
                 }
-                className="flex-shrink-0"
+                className="flex-shrink-0 ps-4 pe-3"
+                id="subscriptions-select-all"
                 indeterminate={
                   visible_selected_count > 0 &&
                   visible_selected_count < current_list.length
                 }
                 onCheckedChange={handle_toggle_select_all}
               />
-              <span className="text-xs text-txt-muted">
+              <label
+                className="flex flex-1 cursor-pointer select-none items-center pe-4 text-xs text-txt-muted"
+                htmlFor="subscriptions-select-all"
+              >
                 {t("common.select_all")}
-              </span>
+              </label>
             </div>
           )}
           <div className="aster_island aster_island_divided">
@@ -357,6 +484,7 @@ export function SubscriptionsContent({
                 on_click={handle_sender_click}
                 on_open_unsubscribe_page={handle_open_unsubscribe_page}
                 on_reactivate={handle_reactivate}
+                on_request_delete={handle_request_delete}
                 on_toggle_select={handle_toggle_select}
                 on_unsubscribe={handle_unsubscribe}
                 subscription={sub}
@@ -367,21 +495,66 @@ export function SubscriptionsContent({
         </div>
       )}
 
-      {selected_ids.size > 0 && active_tab === "active" && (
+      {bar_selected_count > 0 && (
         <div className="flex-shrink-0 px-4 pb-4 pt-2">
-          <div className="aster_island aster_island_pad_sm flex items-center justify-between gap-3 ps-4">
+          <div className="aster_island aster_island_pad_sm flex flex-wrap items-center justify-between gap-3 ps-4">
             <span className="text-sm text-txt-secondary">
-              {selected_ids.size} {t("common.selected")}
+              {bar_selected_count} {t("common.selected")}
             </span>
-            <PillButton
-              size="sm"
-              variant="danger"
-              onClick={handle_bulk_unsubscribe}
-            >
-              {t("mail.unsubscribe")} ({selected_ids.size})
-            </PillButton>
+            <div className="flex flex-wrap items-center gap-2">
+              {subscription_bar_actions(active_tab).map((action) => (
+                <PillButton
+                  key={action}
+                  size="sm"
+                  variant={
+                    action === "deselect"
+                      ? "outline"
+                      : action === "reactivate"
+                        ? "tonal"
+                        : "danger"
+                  }
+                  onClick={() => handle_bar_action(action)}
+                >
+                  {action === "deselect"
+                    ? t("common.deselect_all")
+                    : action === "reactivate"
+                      ? `${t("settings.reactivate")} (${bar_selected_count})`
+                      : action === "unsubscribe"
+                        ? `${t("mail.unsubscribe")} (${bar_selected_count})`
+                        : t("settings.delete_selected_subscriptions", {
+                            count: bar_selected_count,
+                          })}
+                </PillButton>
+              ))}
+            </div>
           </div>
         </div>
+      )}
+
+      <ConfirmationModal
+        cancel_text={t("common.cancel")}
+        confirm_text={t("common.delete")}
+        is_loading={is_deleting}
+        is_open={pending_delete.length > 0}
+        message={t("settings.delete_subscriptions_body")}
+        title={t("settings.delete_subscriptions_title", {
+          count: pending_delete.length,
+        })}
+        variant="danger"
+        on_cancel={() => {
+          if (!is_deleting) set_pending_delete([]);
+        }}
+        on_confirm={handle_confirm_delete}
+      />
+
+      {unsubscribe_flow && (
+        <BulkUnsubscribeDialog
+          mark_unsubscribed={mark_unsubscribed}
+          on_close={handle_unsubscribe_flow_close}
+          run_bulk={bulk_unsubscribe}
+          senders={unsubscribe_flow.senders}
+          start_phase={unsubscribe_flow.start_phase}
+        />
       )}
     </div>
   );
@@ -393,7 +566,7 @@ function SubscriptionsListSkeleton() {
       <div className="aster_island aster_island_divided">
         {Array.from({ length: 10 }).map((_, index) => (
           <div key={index} className="aster_island_row">
-            <Skeleton className="h-4 w-4 rounded-[4px] flex-shrink-0" />
+            <Skeleton className="h-4 w-4 rounded-sm flex-shrink-0" />
             <Skeleton className="h-8 w-8 rounded-full flex-shrink-0" />
             <div className="flex-1 min-w-0 flex flex-col gap-1.5">
               <Skeleton className="h-3.5 w-full max-w-[180px]" />
@@ -421,6 +594,7 @@ interface SubscriptionRowProps {
     sub: CachedSubscription,
   ) => void;
   on_reactivate: (e: React.MouseEvent, sender_email: string) => void;
+  on_request_delete: (e: React.MouseEvent, sender_email: string) => void;
 }
 
 function SubscriptionRow({
@@ -434,6 +608,7 @@ function SubscriptionRow({
   on_unsubscribe,
   on_open_unsubscribe_page,
   on_reactivate,
+  on_request_delete,
 }: SubscriptionRowProps) {
   const { t } = use_i18n();
   const shown_name =
@@ -452,14 +627,17 @@ function SubscriptionRow({
       }}
       onClick={is_clickable ? () => on_click(sub) : undefined}
     >
-      {active_tab === "active" && (
-        <div className="flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-          <Checkbox
-            checked={is_selected}
-            onCheckedChange={() => on_toggle_select(sub.sender_email)}
-          />
-        </div>
-      )}
+      <div
+        className="-my-2 -ms-2 flex flex-shrink-0 items-stretch self-stretch"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <Checkbox
+          aria-label={shown_name}
+          checked={is_selected}
+          className="p-2"
+          onCheckedChange={() => on_toggle_select(sub.sender_email)}
+        />
+      </div>
 
       <ProfileAvatar
         use_domain_logo
@@ -533,6 +711,15 @@ function SubscriptionRow({
           {t("settings.reactivate")}
         </PillButton>
       )}
+      <button
+        aria-label={t("common.delete")}
+        className="flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 transition-colors hover:bg-[var(--aster-hover)] text-txt-muted"
+        title={t("common.delete")}
+        type="button"
+        onClick={(e) => on_request_delete(e, sub.sender_email)}
+      >
+        <TrashIcon className="w-4 h-4" />
+      </button>
     </div>
   );
 }

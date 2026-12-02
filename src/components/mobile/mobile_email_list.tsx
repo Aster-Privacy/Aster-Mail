@@ -46,6 +46,7 @@ import {
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { use_settled_empty_state } from "@/components/email/inbox/use_settled_empty_state";
+import { use_removal_emptied } from "@/components/email/inbox/use_removal_emptied";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
 import { Spinner } from "@/components/ui/spinner";
 import { MobileEmailRow } from "@/components/mobile/mobile_email_row";
@@ -53,6 +54,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { FilterEmptyState } from "@/components/email/inbox/filter_empty_state";
 import { haptic_impact } from "@/native/haptic_feedback";
 import { use_platform } from "@/hooks/use_platform";
+import { should_prefetch_on_scroll } from "@/lib/scroll_prefetch";
 import {
   average_measured_height,
   compute_mobile_list_window,
@@ -84,6 +86,7 @@ interface MobileEmailListProps {
   on_snooze?: (email: InboxEmail) => void;
   on_toggle_read?: (email: InboxEmail) => void;
   on_mark_spam?: (email: InboxEmail) => void;
+  on_move_to_folder?: (email: InboxEmail) => void;
   swipe_left_action?: string;
   swipe_right_action?: string;
   selection_mode?: boolean;
@@ -212,6 +215,7 @@ export const MobileEmailList = memo(function MobileEmailList({
   on_snooze,
   on_toggle_read,
   on_mark_spam,
+  on_move_to_folder,
   swipe_left_action,
   swipe_right_action,
   selection_mode = false,
@@ -282,14 +286,23 @@ export const MobileEmailList = memo(function MobileEmailList({
 
   const all_emails_empty =
     emails.length === 0 && (!pinned_emails || pinned_emails.length === 0);
+  const emptied_by_removal = use_removal_emptied({
+    view_key: current_view,
+    row_count: all_emails_empty ? 0 : 1,
+  });
   const empty_state_visible = use_settled_empty_state({
     view_key: current_view,
     is_empty: all_emails_empty,
     is_settled:
-      has_initial_load && !is_loading && !is_loading_more && !is_refreshing,
+      has_initial_load &&
+      !is_loading &&
+      !is_loading_more &&
+      !is_refreshing &&
+      !(emptied_by_removal && has_more),
+    immediate: emptied_by_removal,
   });
   const skeleton_visible = use_delayed_flag(
-    all_emails_empty && !empty_state_visible,
+    all_emails_empty && !empty_state_visible && !emptied_by_removal,
   );
 
   useEffect(() => {
@@ -371,14 +384,14 @@ export const MobileEmailList = memo(function MobileEmailList({
 
     const handle_scroll = () => {
       if (has_more && !is_loading_more) {
-        const { scrollTop, scrollHeight, clientHeight } = el;
-
-        if (scrollTop > 0) {
-          const scrolled_ratio = (scrollTop + clientHeight) / scrollHeight;
-
-          if (scrolled_ratio > 0.8) {
-            on_load_more();
-          }
+        if (
+          should_prefetch_on_scroll({
+            scroll_top: el.scrollTop,
+            scroll_height: el.scrollHeight,
+            client_height: el.clientHeight,
+          })
+        ) {
+          on_load_more();
         }
       }
       set_show_jump_to_top(el.scrollTop > 800);
@@ -617,7 +630,7 @@ export const MobileEmailList = memo(function MobileEmailList({
 
     return (
       <div className="relative flex flex-1 flex-col items-center justify-center gap-3 px-8">
-        <EmptyIcon className={`h-12 w-12 ${icon_color}`} strokeWidth={1} />
+        <EmptyIcon className={`h-12 w-12 ${icon_color}`} strokeWidth={1.25} />
         <div className="text-center">
           <p className="text-[15px] font-medium text-[var(--text-primary)]">
             {empty_text.title}
@@ -669,6 +682,7 @@ export const MobileEmailList = memo(function MobileEmailList({
                 on_delete={on_delete}
                 on_long_press={on_long_press}
                 on_mark_spam={on_mark_spam}
+                on_move_to_folder={on_move_to_folder}
                 on_press={on_email_press}
                 on_snooze={on_snooze}
                 on_toggle_read={on_toggle_read}
@@ -697,6 +711,7 @@ export const MobileEmailList = memo(function MobileEmailList({
                   on_delete={on_delete}
                   on_long_press={on_long_press}
                   on_mark_spam={on_mark_spam}
+                  on_move_to_folder={on_move_to_folder}
                   on_press={on_email_press}
                   on_snooze={on_snooze}
                   on_toggle_read={on_toggle_read}

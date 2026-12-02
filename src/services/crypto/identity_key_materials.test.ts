@@ -28,7 +28,6 @@ import {
   generate_signed_prekey,
 } from "./key_manager_pgp";
 import {
-  MAX_LEGACY_IDENTITY_KEYS,
   MAX_PREVIOUS_KEYS,
   merge_recovered_identity_keys,
   reprotect_vault_keys_for_password_change,
@@ -216,6 +215,19 @@ describe("password change keeps identity-scoped data readable", () => {
 });
 
 describe("password change key bookkeeping", () => {
+  it("changes the password of a vault that holds more keys than the cap", async () => {
+    const held = Array.from(
+      { length: MAX_PREVIOUS_KEYS + 2 },
+      (_, index) => `held-key-${index}`,
+    );
+    const vault = base_vault(held);
+
+    await reprotect_vault_keys_for_password_change(vault, PASS_1, PASS_2);
+
+    expect(await unlocks(vault.identity_key, PASS_2)).toBe(true);
+    for (const key of held) expect(vault.previous_keys).toContain(key);
+  }, 60000);
+
   it("re-locks the identity, previous keys, and prekey under the new password only", async () => {
     const vault = base_vault([recovered_identity.secret_key]);
 
@@ -230,6 +242,47 @@ describe("password change key bookkeeping", () => {
     expect(await fingerprint(vault.identity_key)).toBe(
       await fingerprint(identity.secret_key),
     );
+  }, 60000);
+
+  it("keeps a raw base64 prekey from a mobile vault and relocks the identity", async () => {
+    const raw_prekey = btoa(
+      String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))),
+    );
+    const vault = { ...base_vault(), signed_prekey_private: raw_prekey };
+
+    await reprotect_vault_keys_for_password_change(vault, PASS_1, PASS_2);
+
+    expect(vault.signed_prekey_private).toBe(raw_prekey);
+    expect(await unlocks(vault.identity_key, PASS_2)).toBe(true);
+    expect(await unlocks(vault.identity_key, PASS_1)).toBe(false);
+  }, 60000);
+
+  it("changes the password on a mobile vault with no PGP identity", async () => {
+    const raw_prekey = btoa(
+      String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))),
+    );
+    const raw_identity = btoa(
+      String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))),
+    );
+    const vault = {
+      ...base_vault([raw_identity]),
+      identity_key: undefined as unknown as string,
+      signed_prekey_private: raw_prekey,
+    };
+
+    await reprotect_vault_keys_for_password_change(vault, PASS_1, PASS_2);
+
+    expect(vault.identity_key).toBeUndefined();
+    expect(vault.signed_prekey_private).toBe(raw_prekey);
+    expect(vault.previous_keys).toEqual([raw_identity]);
+  }, 60000);
+
+  it("still rejects an armored key the current password does not open", async () => {
+    const vault = base_vault();
+
+    await expect(
+      reprotect_vault_keys_for_password_change(vault, PASS_3, PASS_2),
+    ).rejects.toThrow();
   }, 60000);
 
   it("keeps one copy of each key in previous_keys across repeated changes", async () => {
@@ -289,18 +342,16 @@ describe("password change key bookkeeping", () => {
     ]);
   }, 60000);
 
-  it("caps retained materials", async () => {
+  it("keeps every retained material however long the list is", async () => {
     const vault = base_vault();
+    const legacy = Array.from({ length: 40 }, (_, i) => `not a key ${i}`);
 
-    vault.legacy_identity_keys = Array.from(
-      { length: MAX_LEGACY_IDENTITY_KEYS + 5 },
-      (_, i) => `not a key ${i}`,
-    );
+    vault.legacy_identity_keys = legacy;
 
     const retained = await retained_identity_key_materials(vault);
 
-    expect(retained).toHaveLength(MAX_LEGACY_IDENTITY_KEYS);
     expect(retained[0]).toBe(identity.secret_key);
+    expect(retained.slice(1)).toEqual(legacy);
   }, 60000);
 
   it("lists materials in order without duplicates or blanks", () => {
@@ -391,7 +442,7 @@ describe("recovering identity keys from an archived key set", () => {
     expect(result.legacy_identity_keys).toContain(identity.secret_key);
   }, 60000);
 
-  it("never evicts a key the vault already holds", async () => {
+  it("keeps every held and recovered key when the vault is already full", async () => {
     const held = Array.from(
       { length: MAX_PREVIOUS_KEYS },
       (_, index) => `held-key-${index}`,
@@ -404,8 +455,9 @@ describe("recovering identity keys from an archived key set", () => {
       PASS_2,
     );
 
-    expect(result.previous_keys).toEqual(held);
-    expect(result.absorbed).toEqual([false]);
+    expect(result.previous_keys.slice(0, MAX_PREVIOUS_KEYS)).toEqual(held);
+    expect(result.previous_keys.length).toBeGreaterThan(MAX_PREVIOUS_KEYS);
+    expect(result.absorbed).toEqual([true]);
   }, 60000);
 
   it("reports the set as not absorbed when the password does not open its key", async () => {
@@ -438,11 +490,8 @@ describe("recovering identity keys from an archived key set", () => {
     expect(result.absorbed).toEqual([true]);
   }, 60000);
 
-  it("caps legacy material without dropping what the vault already held", async () => {
-    const held = Array.from(
-      { length: MAX_LEGACY_IDENTITY_KEYS },
-      (_, index) => `held-material-${index}`,
-    );
+  it("keeps every held and recovered legacy material", async () => {
+    const held = Array.from({ length: 40 }, (_, index) => `held-material-${index}`);
 
     const result = await merge_recovered_identity_keys(
       { ...reset_vault(), legacy_identity_keys: held },
@@ -451,6 +500,7 @@ describe("recovering identity keys from an archived key set", () => {
       PASS_2,
     );
 
-    expect(result.legacy_identity_keys).toEqual(held);
+    expect(result.legacy_identity_keys.slice(0, held.length)).toEqual(held);
+    expect(result.legacy_identity_keys.length).toBeGreaterThan(held.length);
   }, 60000);
 });

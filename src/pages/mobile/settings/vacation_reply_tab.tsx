@@ -317,7 +317,7 @@ export function VacationReplyTab() {
 
           <div className="flex gap-2">
             <button
-              className="flex-1 rounded-[16px] py-3 text-[14px] font-semibold text-white disabled:opacity-50"
+              className="flex-1 rounded-xl py-3 text-[14px] font-semibold text-white disabled:opacity-50"
               disabled={
                 is_saving_vacation ||
                 !vacation_subject.trim() ||
@@ -337,7 +337,7 @@ export function VacationReplyTab() {
             </button>
             {vacation && (
               <button
-                className="rounded-[16px] px-4 py-3 text-[14px] font-medium text-[var(--mobile-danger)] bg-[var(--mobile-bg-card)]"
+                className="rounded-xl px-4 py-3 text-[14px] font-medium text-[var(--mobile-danger)] bg-[var(--mobile-bg-card)]"
                 type="button"
                 onClick={() => set_confirm_delete_vacation(true)}
               >

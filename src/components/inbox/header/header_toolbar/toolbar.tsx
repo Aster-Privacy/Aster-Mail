@@ -73,7 +73,7 @@ export function HeaderToolbar({
     <>
       {is_trash_view && on_empty_trash && trash_count > 0 && (
         <Button
-          className="hidden md:flex h-8 px-3 gap-1.5 text-xs font-medium text-red-700 dark:text-red-400 hover:bg-red-500/10"
+          className="hidden md:flex h-9 px-3 gap-1.5 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-500/10"
           size="md"
           variant="ghost"
           onClick={on_empty_trash}
@@ -84,7 +84,7 @@ export function HeaderToolbar({
 
       {is_spam_view && on_empty_spam && spam_count > 0 && (
         <Button
-          className="hidden md:flex h-8 px-3 gap-1.5 text-xs font-medium text-red-700 dark:text-red-400 hover:bg-red-500/10"
+          className="hidden md:flex h-9 px-3 gap-1.5 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-500/10"
           size="md"
           variant="ghost"
           onClick={on_empty_spam}
@@ -98,13 +98,13 @@ export function HeaderToolbar({
       {!hide_refresh && (
         <Tooltip tip={t("common.refresh")}>
           <Button
-            className="hidden md:flex h-9 w-9 rounded-[10px] text-[var(--icon-secondary)] hover:text-[var(--icon-active)] hover:bg-[var(--bg-hover)]"
+            className="hidden md:flex h-9 w-9 rounded-xl text-[var(--icon-secondary)] hover:text-[var(--icon-active)] hover:bg-[var(--bg-hover)]"
             size="icon"
             variant="ghost"
             onClick={handle_refresh}
           >
             <ArrowPathIcon
-              className={`w-[18px] h-[18px] ${is_refreshing ? "animate-spin" : ""}`}
+              className={`w-5 h-5 ${is_refreshing ? "animate-spin" : ""}`}
             />
           </Button>
         </Tooltip>
@@ -117,15 +117,15 @@ export function HeaderToolbar({
           <Tooltip tip={t("mail.quick_actions")}>
             <DropdownMenuTrigger asChild>
               <Button
-                className="hidden md:flex h-9 w-9 rounded-[10px] text-[var(--icon-secondary)] hover:text-[var(--icon-active)] hover:bg-[var(--bg-hover)]"
+                className="hidden md:flex h-9 w-9 rounded-xl text-[var(--icon-secondary)] hover:text-[var(--icon-active)] hover:bg-[var(--bg-hover)]"
                 size="icon"
                 variant="ghost"
               >
-                <BoltIcon className="w-[18px] h-[18px]" />
+                <BoltIcon className="w-5 h-5" />
               </Button>
             </DropdownMenuTrigger>
           </Tooltip>
-          <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuContent align="end" className="min-w-56">
             <DropdownMenuLabel>{t("mail.quick_actions")}</DropdownMenuLabel>
             <DropdownMenuItem
               onClick={() => handle_batch_action("mark_all_read")}

@@ -20,7 +20,7 @@
 //
 import type { AccountDataConversionStatus } from "./api/account_key";
 
-import { list_attachments } from "./api/attachments";
+import { list_attachments, type AttachmentMetaItem } from "./api/attachments";
 import { list_encrypted_mail_items } from "./api/mail";
 import {
   convert_attachment_meta,
@@ -32,6 +32,10 @@ import {
 } from "./api/account_key";
 import { convert_preferences_to_account_key } from "./api/preferences";
 import {
+  envelope_carries_attachment_key,
+  imported_password_meta_rows,
+} from "./imported_attachment_meta";
+import {
   base64_to_array,
   decrypt_envelope_plaintext_with_bytes,
 } from "./crypto/envelope";
@@ -39,7 +43,10 @@ import {
   is_attachment_meta_v2_nonce,
   open_attachment_meta_kek_text,
 } from "./crypto/attachment_meta_v2";
-import { decrypt_message_with_any_key } from "./crypto/key_manager";
+import {
+  decrypt_message_verified_with_any_key,
+  derive_public_keys_from_private,
+} from "./crypto/key_manager_pgp_messages";
 import { load_openpgp } from "./crypto/openpgp_loader";
 import {
   get_passphrase_bytes,
@@ -48,6 +55,7 @@ import {
 } from "./crypto/memory_key_store";
 import { zero_uint8_array } from "./crypto/secure_memory";
 import { seal_sent_plaintext } from "./crypto/sent_copy_seal";
+import { open_vouched_login_salted_envelope } from "./crypto/vouched_login_salt_envelope";
 import { write_locked_sent_mail } from "./locked_sent_mail_store";
 
 import { ignore_error } from "@/lib/ignore_error";
@@ -212,6 +220,21 @@ async function open_legacy_envelope(
     if (plaintext !== null) return plaintext;
   }
 
+  const vault = get_vault_from_memory();
+
+  for (const passphrase_bytes of [
+    keys.passphrase_bytes,
+    ...(keys.fallback_passphrase_bytes ?? []),
+  ]) {
+    const plaintext = await open_vouched_login_salted_envelope(
+      encrypted_b64,
+      passphrase_bytes,
+      vault,
+    );
+
+    if (plaintext !== null) return plaintext;
+  }
+
   return null;
 }
 
@@ -290,18 +313,27 @@ async function open_attachment_meta(
   if (text.startsWith(PGP_MESSAGE_HEADER)) {
     await load_openpgp();
 
+    const own_keys = [keys.identity_key, ...keys.previous_keys];
+
     try {
-      return await decrypt_message_with_any_key(
+      const own_public_keys = await derive_public_keys_from_private(own_keys);
+
+      if (own_public_keys.length === 0) return null;
+
+      const opened = await decrypt_message_verified_with_any_key(
         text,
-        [keys.identity_key, ...keys.previous_keys],
+        own_keys,
         keys.passphrase,
+        own_public_keys,
       );
+
+      return opened.verification === "verified" ? opened.plaintext : null;
     } catch {
       return null;
     }
   }
 
-  if (text && is_attachment_meta_text(text)) return text;
+  if (text && is_attachment_meta_text(text)) return null;
 
   const legacy = await open_legacy_envelope(encrypted_meta, keys);
 
@@ -492,7 +524,57 @@ async function convert_sent_mail(
     if (!page.has_more || !cursor || items.length === 0) break;
   }
 
+  if (converted_attachments < status.remaining_attachments) {
+    const imported = await convert_imported_attachments(
+      keys,
+      summary,
+      deadline,
+    );
+
+    await report();
+
+    if (!imported) return { summary, complete: false };
+  }
+
   return { summary, complete: true };
+}
+
+async function convert_imported_row(
+  row: AttachmentMetaItem,
+  keys: ConversionKeys,
+): Promise<ItemOutcome> {
+  const outcome = await convert_attachment_row(row, keys);
+
+  if (outcome !== "unreadable") return outcome;
+
+  return (await envelope_carries_attachment_key(row)) ? "skipped" : outcome;
+}
+
+async function convert_imported_attachments(
+  keys: ConversionKeys,
+  summary: ConversionSummary,
+  deadline?: ConversionDeadline,
+): Promise<boolean> {
+  try {
+    for await (const row of imported_password_meta_rows()) {
+      if (
+        !keys_still_current(keys) ||
+        (deadline && deadline.now() >= deadline.at)
+      ) {
+        return false;
+      }
+
+      tally(summary, await convert_imported_row(row, keys));
+
+      await yield_to_ui();
+    }
+  } catch (caught) {
+    ignore_error("services/account_data_conversion:imported", caught);
+
+    return false;
+  }
+
+  return true;
 }
 
 function capture_keys(): ConversionKeys | null {

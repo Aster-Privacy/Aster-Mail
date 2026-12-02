@@ -38,12 +38,17 @@ import {
   derive_pq_identity_from_seed,
 } from "./ratchet_manager";
 import { upload_prekey_bundle_result } from "./ratchet_prekey_bundle";
+import { capture_publish_owner } from "./publish_owner";
+import { ensure_lane_key_current } from "./ratchet_lane_key_store";
 import {
   carry_displaced_ratchet_keys,
   retain_replaced_ratchet_keys,
   vault_holds_ratchet_keys,
 } from "./ratchet_key_continuity";
-import { clear_all_ratchet_states } from "./ratchet_state_store";
+import {
+  clear_all_ratchet_states,
+  prune_ratchet_archives,
+} from "./ratchet_state_store";
 import { report_envelope_capability_if_due } from "./envelope_capability";
 import { with_vault_write_lock } from "./vault_write_lock";
 import {
@@ -53,6 +58,10 @@ import {
 import { recover_ratchet_keys_from_history_locked } from "./vault_key_recovery";
 import { open_vault_for_write, write_vault_merged } from "./vault_cas_write";
 import { published_bundle_needs_resigning } from "./published_signing_key";
+import {
+  accept_recovered_vault,
+  is_rolled_back_vault,
+} from "./vault_generation";
 
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -145,6 +154,9 @@ export async function push_vault_to_server(
 }
 
 let in_flight: Promise<boolean> | null = null;
+let archives_pruned_at = 0;
+
+const ARCHIVE_PRUNE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 async function report_capability(): Promise<void> {
   try {
@@ -152,6 +164,23 @@ async function report_capability(): Promise<void> {
     const user_id = account?.user?.id;
 
     if (!user_id) return;
+
+    const lane_vault = get_vault_from_memory();
+
+    if (
+      lane_vault?.ratchet_identity_key &&
+      lane_vault.ratchet_identity_public
+    ) {
+      await ensure_lane_key_current(
+        lane_vault.ratchet_identity_key,
+        lane_vault.ratchet_identity_public,
+      ).catch(() => false);
+    }
+
+    if (Date.now() - archives_pruned_at >= ARCHIVE_PRUNE_INTERVAL_MS) {
+      archives_pruned_at = Date.now();
+      await prune_ratchet_archives().catch(() => undefined);
+    }
 
     const result = await report_envelope_capability_if_due(user_id);
 
@@ -180,6 +209,18 @@ export async function ensure_ratchet_keys(): Promise<boolean> {
   in_flight = run().finally(() => {
     in_flight = null;
     void report_capability();
+  });
+
+  return in_flight;
+}
+
+export async function rotate_shared_ratchet_identity(): Promise<boolean> {
+  if (in_flight) await in_flight.catch(() => false);
+
+  in_flight = with_vault_write_lock(() =>
+    run_locked_with_vault(get_vault_from_memory(), true, true),
+  ).finally(() => {
+    in_flight = null;
   });
 
   return in_flight;
@@ -388,6 +429,7 @@ interface ServerVaultView {
   encrypted_vault?: string;
   vault_nonce?: string;
   vault_format?: number;
+  vault_recovered_write_count?: number;
 }
 
 export type VaultFreshness =
@@ -396,7 +438,12 @@ export type VaultFreshness =
   | { status: "unverified" };
 
 type ServerVaultFetch =
-  | { kind: "ok"; encrypted_vault: string; vault_nonce: string }
+  | {
+      kind: "ok";
+      encrypted_vault: string;
+      vault_nonce: string;
+      vault_recovered_write_count?: number;
+    }
   | { kind: "missing" }
   | { kind: "error" };
 
@@ -422,6 +469,7 @@ async function fetch_server_vault(): Promise<ServerVaultFetch> {
       kind: "ok",
       encrypted_vault: response.data.encrypted_vault,
       vault_nonce: response.data.vault_nonce,
+      vault_recovered_write_count: response.data.vault_recovered_write_count,
     };
   } catch {
     return { kind: "error" };
@@ -470,20 +518,33 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
 
   if (!passphrase) return { status: "unverified" };
 
-  let adopted: EncryptedVault;
+  let server_copy: EncryptedVault;
 
   try {
-    adopted = carry_displaced_ratchet_keys(
-      await decrypt_vault(
-        server_vault.encrypted_vault,
-        server_vault.vault_nonce,
-        passphrase,
-      ),
-      get_vault_from_memory(),
+    server_copy = await decrypt_vault(
+      server_vault.encrypted_vault,
+      server_vault.vault_nonce,
+      passphrase,
     );
   } catch {
     return { status: "unverified" };
   }
+
+  if (
+    !accept_recovered_vault(
+      user_id,
+      server_copy,
+      server_vault.vault_recovered_write_count,
+    ) &&
+    is_rolled_back_vault(user_id, server_copy)
+  ) {
+    return { status: "unverified" };
+  }
+
+  const adopted = carry_displaced_ratchet_keys(
+    server_copy,
+    get_vault_from_memory(),
+  );
 
   await store_vault_in_memory(adopted, passphrase, user_id);
 
@@ -572,17 +633,19 @@ export function publish_vaulted_prekey_bundle(
 async function upload_prekey_bundle_with_retry(
   vault: EncryptedVault,
 ): Promise<boolean> {
+  const owner_user_id = capture_publish_owner();
+
   try {
     if (!(await server_vault_holds_publish_keys(vault))) return false;
 
-    const first = await upload_prekey_bundle_result(vault);
+    const first = await upload_prekey_bundle_result(vault, owner_user_id);
 
     if (first.ok) return true;
 
     if (first.error_message?.includes(IDENTITY_CONTINUITY_MARKER)) {
       if (!(await refresh_vault_write_stamp())) return false;
 
-      const second = await upload_prekey_bundle_result(vault);
+      const second = await upload_prekey_bundle_result(vault, owner_user_id);
 
       if (second.ok) return true;
 
@@ -596,10 +659,10 @@ async function upload_prekey_bundle_with_retry(
 
       if (!(await server_vault_holds_publish_keys(recovered))) return false;
 
-      return (await upload_prekey_bundle_result(recovered)).ok;
+      return (await upload_prekey_bundle_result(recovered, owner_user_id)).ok;
     }
 
-    return (await upload_prekey_bundle_result(vault)).ok;
+    return (await upload_prekey_bundle_result(vault, owner_user_id)).ok;
   } catch {
     return false;
   }
@@ -616,6 +679,7 @@ async function run_locked(): Promise<boolean> {
 async function run_locked_with_vault(
   initial_vault: EncryptedVault | null,
   allow_adoption: boolean,
+  must_rotate: boolean = false,
 ): Promise<boolean> {
   try {
     const vault = initial_vault;
@@ -639,9 +703,10 @@ async function run_locked_with_vault(
       !!vault.ratchet_pq_identity_seed;
 
     const need_forced_regen =
-      !localStorage.getItem(FORCED_REGEN_KEY) &&
-      !vault.ratchet_regen_v4_done &&
-      !is_compact_p256_private_jwk(vault.ratchet_identity_key);
+      must_rotate ||
+      (!localStorage.getItem(FORCED_REGEN_KEY) &&
+        !vault.ratchet_regen_v4_done &&
+        !is_compact_p256_private_jwk(vault.ratchet_identity_key));
 
     if (
       vault.ratchet_regen_v4_done &&
@@ -672,7 +737,7 @@ async function run_locked_with_vault(
 
         if (freshness.status === "adopted") {
           return allow_adoption
-            ? run_locked_with_vault(freshness.vault, false)
+            ? run_locked_with_vault(freshness.vault, false, must_rotate)
             : true;
         }
 
@@ -705,7 +770,7 @@ async function run_locked_with_vault(
 
     if (freshness.status === "adopted") {
       return allow_adoption
-        ? run_locked_with_vault(freshness.vault, false)
+        ? run_locked_with_vault(freshness.vault, false, must_rotate)
         : false;
     }
 

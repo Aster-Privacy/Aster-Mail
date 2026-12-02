@@ -139,6 +139,28 @@ describe("strip_preview_filler", () => {
     expect(strip_preview_filler("Apple Event")).toBe("Apple Event");
   });
 
+  it("keeps the joiner inside an emoji sequence", () => {
+    expect(strip_preview_filler("\u{1f468}‍\u{1f4bb} Dev update")).toBe(
+      "\u{1f468}‍\u{1f4bb} Dev update",
+    );
+    expect(strip_preview_filler("\u{1f3f3}️‍\u{1f308}")).toBe(
+      "\u{1f3f3}️‍\u{1f308}",
+    );
+  });
+
+  it("keeps a non-joiner between two letters", () => {
+    expect(strip_preview_filler("می‌خوام")).toBe(
+      "می‌خوام",
+    );
+  });
+
+  it("drops joiners that pad the edges of a word", () => {
+    expect(strip_preview_filler("Sale‌ ‌ ‍")).toBe(
+      "Sale",
+    );
+    expect(strip_preview_filler("‌".repeat(40))).toBe("");
+  });
+
   it("removes interlinear annotation markers", () => {
     expect(strip_preview_filler("a￹b￺c￻d")).toBe("abcd");
   });
@@ -306,5 +328,41 @@ describe("clip_with_ellipsis", () => {
 
     expect(result).toBe("ab\u{1f600}…");
     expect(result).not.toContain("�");
+  });
+});
+
+describe("build_body_preview spacing", () => {
+  it("separates headings, paragraphs and buttons inside a hidden preheader", () => {
+    const html =
+      '<div style="display:none"><h1>Sign in to Claude</h1><p>Click the button below to finish signing in. This link expires in 10 minutes.</p><table><tr><td><a href="https://x.test">Sign in</a></td></tr></table><p>If you did not request this email, ignore it.</p></div><p>Body</p>';
+
+    expect(build_body_preview("", html)).toBe(
+      "Sign in to Claude Click the button below to finish signing in. This link expires in 10 minutes. Sign in If you did not request this email, ignore it.",
+    );
+  });
+
+  it("separates block elements in a plain html body", () => {
+    expect(
+      build_body_preview(
+        "",
+        "<div>Thanks for trying</div><section><span>Pro</span></section><ul><li>One</li><li>Two</li></ul>",
+      ),
+    ).toBe("Thanks for trying Pro One Two");
+  });
+
+  it("drops a leading repeat of the subject", () => {
+    expect(
+      build_body_preview(
+        "",
+        '<div style="display:none">Your 7 days of free Pro start now<p>Thanks for trying Claude Pro!</p></div>',
+        "Your 7 days of free Pro start now",
+      ),
+    ).toBe("Thanks for trying Claude Pro!");
+  });
+
+  it("keeps the preview when it only repeats the subject", () => {
+    expect(
+      build_body_preview("Hello there friend", "", "Hello there friend"),
+    ).toBe("Hello there friend");
   });
 });

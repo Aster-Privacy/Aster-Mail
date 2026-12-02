@@ -18,19 +18,36 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useRef, useEffect, useState, useCallback, useMemo } from "react";
+import type { ImageViewerRequest } from "@/lib/email_image_viewer";
+
+import {
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useCallback,
+  useMemo,
+} from "react";
+import { AnimatePresence } from "framer-motion";
 
 import * as dom_cleanup from "./dom_cleanup";
 import { build_measurement_controls } from "./measurement_controls";
 import { attach_iframe_interactions } from "./iframe_interactions";
 import { has_designed_background } from "./designed_background";
 import {
+  has_centered_card_layout,
+  has_style_block_background,
+  has_table_layout_attribute,
+} from "./layout_probe";
+import {
   BODY_PADDING,
   CONTENT_READY_FALLBACK_MS,
+  MAX_FRAME_RESTORES,
   SETTLE_REMEASURE_DELAYS_MS,
   SKELETON_DELAY_MEASURED_MS,
   SKELETON_DELAY_MS,
   UNMEASURED_PLACEHOLDER_HEIGHT,
+  dispatch_iframe_ready,
   get_cached_iframe_height,
   link_hover_ink_for,
   link_ink_for,
@@ -99,10 +116,12 @@ import {
   normalize_font_size_scale,
 } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
+import { EmailImageViewer } from "@/components/email/email_image_viewer_modal";
 import { connection_store } from "@/services/routing/connection_store";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
 import { reveal_on_fonts_ready } from "@/components/email/reveal_on_fonts_ready";
 import { ignore_error } from "@/lib/ignore_error";
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
 export interface SandboxedEmailRendererProps {
   sanitized_html: string;
@@ -143,11 +162,15 @@ export function SandboxedEmailRenderer({
   const email_zoom = (
     normalize_font_size_scale(preferences.font_size_scale) / FONT_SIZE_DEFAULT
   ).toFixed(3);
-  const [zoomed_image, set_zoomed_image] = useState<string | null>(null);
-  const zoom_fn_ref = useRef<((src: string | null) => void) | null>(null);
+  const [image_viewer, set_image_viewer] = useState<ImageViewerRequest | null>(
+    null,
+  );
+  const viewer_fn_ref = useRef<((request: ImageViewerRequest) => void) | null>(
+    null,
+  );
   const base_zoom_ref = useRef(1);
 
-  zoom_fn_ref.current = set_zoomed_image;
+  viewer_fn_ref.current = set_image_viewer;
   base_zoom_ref.current = parseFloat(email_zoom) || 1;
   const cached_height = email_id
     ? get_cached_iframe_height(email_id)
@@ -165,6 +188,8 @@ export function SandboxedEmailRenderer({
   const prev_html_ref = useRef(sanitized_html);
   const iframe_ref = useRef<HTMLIFrameElement | null>(null);
   const doc_nonce_ref = useRef(0);
+  const [frame_revision, set_frame_revision] = useState(0);
+  const frame_restores_ref = useRef(0);
   const observer_ref = useRef<ResizeObserver | null>(null);
   const mutation_observer_ref = useRef<MutationObserver | null>(null);
   const raf_ref = useRef<number>(0);
@@ -204,7 +229,7 @@ export function SandboxedEmailRenderer({
     prev_email_id_ref.current = email_id;
     if (internal_cid_html !== null) set_internal_cid_html(null);
     stable_cid_html_ref.current = null;
-    if (zoomed_image !== null) set_zoomed_image(null);
+    if (image_viewer !== null) set_image_viewer(null);
   }
 
   useEffect(() => {
@@ -330,18 +355,14 @@ export function SandboxedEmailRenderer({
       layout_probe,
       body_background,
     );
-    const has_style_block =
-      /<style\b[^>]*>(?:(?!<\/style\b)[\s\S])*?background/i.test(layout_probe);
-    const has_centered_card =
-      /max-width\s*:\s*[3456789]\d{2}px[^;}"']*;[^"']*margin\s*:[^;}"']*auto/i.test(
-        layout_probe,
-      );
+    const has_style_block = has_style_block_background(layout_probe);
+    const has_centered_card = has_centered_card_layout(layout_probe);
     const has_newsletter_layout =
       (has_table_layout &&
         (/style\s*=\s*["'][^"']*width\s*:\s*[456789]\d{2}px/i.test(
           layout_probe,
         ) ||
-          /<table[^>]*(?:width|bgcolor|background)\s*=/i.test(layout_probe) ||
+          has_table_layout_attribute(layout_probe) ||
           (layout_probe.match(/<table\b/gi)?.length ?? 0) > 2)) ||
       has_designed_bg ||
       has_style_block ||
@@ -477,21 +498,26 @@ a:focus-visible {
 }`;
 
   const quote_toggle_dark = force_dark_mode || auto_dark_active;
-  const quote_toggle_ink = quote_toggle_dark
-    ? "rgba(255, 255, 255, 0.78)"
-    : "rgba(60, 64, 67, 0.92)";
-  const quote_toggle_bg = quote_toggle_dark
-    ? "rgba(255, 255, 255, 0.08)"
-    : "rgba(60, 64, 67, 0.07)";
-  const quote_toggle_hover_bg = quote_toggle_dark
-    ? "rgba(255, 255, 255, 0.14)"
-    : "rgba(60, 64, 67, 0.12)";
-  const quote_toggle_css = `.aster-quote-toggle { display: block !important; box-sizing: border-box !important; width: max-content !important; height: 24px !important; min-width: 40px !important; margin: 8px 0 !important; padding: 10px 12px !important; list-style: none !important; font-size: 0 !important; line-height: 0 !important; background: ${quote_toggle_bg} !important; border: 0 !important; border-radius: 12px !important; color: ${quote_toggle_ink} !important; cursor: pointer !important; vertical-align: middle !important; transition: background-color 0.16s ease !important; }
+  const quote_toggle_surface = quote_toggle_dark
+    ? body_ink_surface
+    : (normalize_hex(body_background) ?? body_ink_surface);
+  const quote_toggle_tone =
+    relative_luminance(quote_toggle_surface) < 0.2
+      ? "255, 255, 255"
+      : "32, 33, 36";
+  const quote_toggle_ink = `rgba(${quote_toggle_tone}, 0.86)`;
+  const quote_toggle_bg = `rgba(${quote_toggle_tone}, 0.12)`;
+  const quote_toggle_hover_bg = `rgba(${quote_toggle_tone}, 0.22)`;
+  const quote_toggle_active_bg = `rgba(${quote_toggle_tone}, 0.3)`;
+  const quote_toggle_css = `.aster-quote-toggle { display: flex !important; align-items: center !important; justify-content: center !important; position: relative !important; box-sizing: border-box !important; width: 28px !important; height: 16px !important; margin: 8px 0 6px !important; padding: 0 !important; list-style: none !important; font-size: 0 !important; line-height: 0 !important; background: ${quote_toggle_bg} !important; border: 0 !important; border-radius: 8px !important; color: ${quote_toggle_ink} !important; cursor: pointer !important; transition: background-color 0.12s ease, transform 0.08s ease !important; }
+.aster-quote-toggle::after { content: "" !important; position: absolute !important; inset: -6px -4px !important; }
+.aster-quote-toggle:active { background: ${quote_toggle_active_bg} !important; transform: scale(0.94) !important; }
 .aster-quote-toggle::-webkit-details-marker { display: none !important; }
 .aster-quote-toggle::marker { content: "" !important; }
 .aster-quote-toggle:hover, .aster-quote-toggle.aster-quote-expanded, details[open] > .aster-quote-toggle { background: ${quote_toggle_hover_bg} !important; }
+.aster-quote-toggle:focus { outline: none !important; }
 .aster-quote-toggle:focus-visible { outline: 2px solid ${link_ink} !important; outline-offset: 1px !important; }
-.aster-quote-toggle-dots { display: block !important; margin: 0 auto !important; width: 4px !important; height: 4px !important; border-radius: 50% !important; background: currentColor !important; box-shadow: -6.5px 0 0 currentColor, 6.5px 0 0 currentColor !important; }
+.aster-quote-toggle-dots { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; margin: 0 !important; border-radius: 0 !important; background: radial-gradient(circle, currentColor 1.4px, transparent 1.9px) calc(50% - 6px) 50% / 6px 6px no-repeat, radial-gradient(circle, currentColor 1.4px, transparent 1.9px) 50% 50% / 6px 6px no-repeat, radial-gradient(circle, currentColor 1.4px, transparent 1.9px) calc(50% + 6px) 50% / 6px 6px no-repeat !important; box-shadow: none !important; transform: none !important; }
 .aster-quoted-content { border-left-color: ${quote_rail_ink} !important; }`;
 
   const plain_dark_css = auto_dark_active
@@ -526,9 +552,15 @@ a:focus-visible {
     quote_toggle_dark,
   );
 
+  const document_scheme: "dark" | "light" =
+    !force_light_scheme && (force_dark_mode || auto_dark_active)
+      ? "dark"
+      : "light";
+  const light_scheme_canvas =
+    !html_bg || html_bg === "transparent" ? "#ffffff" : html_bg;
   const html_el_style = force_light_scheme
-    ? ` style="background-color:${html_bg}"`
-    : force_dark_mode || auto_dark_active
+    ? ` style="background-color:${light_scheme_canvas}"`
+    : document_scheme === "dark"
       ? ` style="color-scheme:dark !important"`
       : "";
 
@@ -548,7 +580,7 @@ a:focus-visible {
       return `http://${host}`;
     }
 
-    return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window
+    return has_tauri_runtime()
       ? "https://app.astermail.org"
       : window.location.origin;
   })();
@@ -590,8 +622,9 @@ ${email_font_override_css ? `<style>${email_font_override_css}</style>` : ""}
 ${dark_mode_css ? `<style>${dark_mode_css}</style>` : ""}
 ${forced_canvas_css ? `<style>${forced_canvas_css}</style>` : ""}
 ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
+${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: none !important; } html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }</style>` : ""}
 <style>${link_hover_css}</style>
-<style>img:not([data-blocked='true']) { cursor: zoom-in !important; } a img { cursor: pointer !important; } img[data-blocked='true'] { cursor: default !important; pointer-events: none !important; } a img[data-blocked='true'] { cursor: pointer !important; pointer-events: auto !important; }</style>
+<style>a img { cursor: pointer !important; } img[data-aster-viewable]:not([data-blocked='true']) { cursor: zoom-in !important; } img[data-blocked='true'] { cursor: default !important; pointer-events: none !important; } a img[data-blocked='true'] { cursor: pointer !important; pointer-events: auto !important; }</style>
 </head>
 <body style="${is_html_email ? html_body_style : plain_body_style}">${strip_unresolved_cid_references(display_html)}${email_font_override_css ? `<style>${email_font_override_css}</style>` : ""}</body>
 </html>`;
@@ -700,13 +733,20 @@ ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
 
     collapse_forwarded_content(iframe.contentDocument);
     collapse_quoted_replies(iframe.contentDocument);
+    dom_cleanup.convert_plain_quotes(iframe.contentDocument);
     dom_cleanup.reveal_orphaned_hidden_quotes(iframe.contentDocument);
     dom_cleanup.reveal_fully_hidden_content(iframe.contentDocument);
     if (!preserve_formatting) {
       collapse_empty_block_runs(iframe.contentDocument);
-      if (is_plain_text || !has_rich_layout) {
+      if (
+        is_plain_text ||
+        !has_rich_layout ||
+        dom_cleanup.has_aster_compose_markup(iframe.contentDocument)
+      ) {
         trim_trailing_empty_blocks(iframe.contentDocument);
       }
+    } else if (dom_cleanup.has_aster_compose_markup(iframe.contentDocument)) {
+      trim_trailing_empty_blocks(iframe.contentDocument);
     }
 
     try {
@@ -749,7 +789,6 @@ ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
       email_id,
       base_zoom_ref,
       document_ready_cleanup_ref,
-      has_fired_ready_ref,
       mutation_observer_ref,
       observer_ref,
       raf_ref,
@@ -808,7 +847,7 @@ ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
       iframe.contentDocument,
       iframe.contentDocument.body,
       update_height_if_deferred,
-      zoom_fn_ref,
+      viewer_fn_ref,
     );
   }, [
     collapse_forwarded_content,
@@ -861,26 +900,8 @@ ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
     };
   }, []);
 
-  useEffect(() => {
-    if (!zoomed_image) return;
-    const handle_key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        set_zoomed_image(null);
-      }
-    };
-
-    window.addEventListener("keydown", handle_key, true);
-
-    return () => window.removeEventListener("keydown", handle_key, true);
-  }, [zoomed_image]);
-
   const effective_bg = is_html_email ? html_bg : plain_bg;
-  const frame_bg =
-    force_light_scheme && (!effective_bg || effective_bg === "transparent")
-      ? "#ffffff"
-      : effective_bg;
+  const frame_bg = force_light_scheme ? light_scheme_canvas : effective_bg;
   const skeleton_canvas = normalize_hex(effective_bg);
   const skeleton_canvas_ink = skeleton_canvas
     ? relative_luminance(skeleton_canvas) > 0.4
@@ -941,6 +962,40 @@ ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
   }, [srcdoc_html, doc_nonce, handle_load]);
 
   useEffect(() => {
+    frame_restores_ref.current = 0;
+  }, [srcdoc_html]);
+
+  const is_settling_ref = useRef(true);
+
+  useEffect(() => {
+    const restore_if_blank = () => {
+      if (document.visibilityState !== "visible") return;
+      if (is_settling_ref.current) return;
+      if (frame_restores_ref.current >= MAX_FRAME_RESTORES) return;
+      const iframe = iframe_ref.current;
+
+      if (!iframe) return;
+      const body = iframe.contentDocument?.body;
+
+      if (body && body.childNodes.length > 0) return;
+      frame_restores_ref.current += 1;
+      set_frame_revision((revision) => revision + 1);
+    };
+
+    const handle_page_show = (event: PageTransitionEvent) => {
+      if (event.persisted) restore_if_blank();
+    };
+
+    document.addEventListener("visibilitychange", restore_if_blank);
+    window.addEventListener("pageshow", handle_page_show);
+
+    return () => {
+      document.removeEventListener("visibilitychange", restore_if_blank);
+      window.removeEventListener("pageshow", handle_page_show);
+    };
+  }, []);
+
+  useEffect(() => {
     if (contrast_ready) return;
 
     const timer = setTimeout(
@@ -952,6 +1007,14 @@ ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
   }, [contrast_ready, srcdoc_html]);
 
   const is_settling = !height_ready || !contrast_ready || !content_revealed;
+
+  is_settling_ref.current = is_settling;
+
+  useLayoutEffect(() => {
+    if (is_settling || !email_id || has_fired_ready_ref.current) return;
+    has_fired_ready_ref.current = true;
+    dispatch_iframe_ready(email_id);
+  }, [is_settling, email_id, srcdoc_html]);
 
   useEffect(() => {
     if (content_revealed) return;
@@ -986,67 +1049,15 @@ ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
 
   return (
     <>
-      {zoomed_image && (
-        <div
-          aria-label={t("common.close")}
-          role="button"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            backgroundColor: "rgba(0,0,0,0.88)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "zoom-out",
-          }}
-          tabIndex={0}
-          onClick={() => set_zoomed_image(null)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") set_zoomed_image(null);
-          }}
-        >
-          <button
-            aria-label={t("common.close")}
-            style={{
-              position: "absolute",
-              top: 16,
-              right: 16,
-              background: "rgba(255,255,255,0.12)",
-              border: "none",
-              borderRadius: "50%",
-              width: 36,
-              height: 36,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              color: "#fff",
-              fontSize: 20,
-              lineHeight: 1,
-            }}
-            onClick={() => set_zoomed_image(null)}
-          >
-            &#x2715;
-          </button>
-          <div
-            style={{ cursor: "default" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              alt=""
-              src={zoomed_image}
-              style={{
-                maxWidth: "90vw",
-                maxHeight: "90vh",
-                objectFit: "contain",
-                borderRadius: 4,
-                display: "block",
-              }}
-            />
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {image_viewer && image_viewer.items[image_viewer.index] && (
+          <EmailImageViewer
+            request={image_viewer}
+            t={t}
+            on_change={set_image_viewer}
+          />
+        )}
+      </AnimatePresence>
       <div
         className={`email-frame-container ${frame_bg && frame_bg !== "transparent" ? "email-frame-canvas" : ""} ${class_name || ""}`}
         style={{
@@ -1103,9 +1114,11 @@ ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
           </div>
         )}
         <iframe
+          key={frame_revision}
           ref={(el) => {
             iframe_ref.current = el;
           }}
+          data-message-frame=""
           referrerPolicy="no-referrer"
           sandbox="allow-same-origin allow-popups"
           srcDoc={srcdoc_html}
@@ -1120,7 +1133,10 @@ ${link_underline_css ? `<style>${link_underline_css}</style>` : ""}
             display: "block",
             opacity: is_settling ? 0 : 1,
             backgroundColor: frame_bg,
+            colorScheme: document_scheme,
             touchAction: "pan-y",
+            userSelect: "none",
+            WebkitUserSelect: "none",
           }}
           title={t("mail.email_content")}
           onLoad={handle_load}

@@ -18,7 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { EmailCategory, InboxEmail } from "@/types/email";
+import type {
+  EmailCategory,
+  InboxEmail,
+  SenderVerificationStatus,
+} from "@/types/email";
 import type { MailItem } from "@/services/api/mail";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type {
@@ -44,14 +48,25 @@ import {
   show_bulk_result_toast,
 } from "@/hooks/bulk_action_result";
 import { show_toast } from "@/components/toast/simple_toast";
+import { show_action_toast } from "@/components/toast/action_toast";
 import {
   category_display_name,
   type CustomCategoryRule,
 } from "@/data/category_catalog";
 import { maybe_offer_sender_rule } from "@/components/email/inbox/category_sender_rule";
+import {
+  future_done_message,
+  future_prompt_message,
+} from "@/components/email/inbox/category_future_prompt";
+import {
+  pending_learned_senders,
+  record_category_move,
+} from "@/services/learned_category_senders";
 import { ignore_error } from "@/lib/ignore_error";
+import { is_primary_locked_sender } from "@/services/learned_sender_gate";
 
 const MAX_OWN_WRITES = 500;
+const PROMPT_TOAST_MS = 8000;
 
 type Translate = (
   key: TranslationKey,
@@ -66,6 +81,12 @@ export type CategoryMoveUpdateEmail = (
 export interface CategoryMoveItem extends CategoryMoveTarget {
   mail_category?: EmailCategory;
   sender_email?: string;
+  sender_verification?: SenderVerificationStatus;
+  is_external?: boolean;
+  system_origin?: boolean;
+  spf_result?: string | null;
+  dkim_result?: string | null;
+  dmarc_result?: string | null;
 }
 
 export interface CategoryMoveOptions {
@@ -144,8 +165,15 @@ export function can_move_to_category(
 export function mail_item_move_item(
   mail_item: MailItem,
   sender_email?: string,
+  sender_verification?: SenderVerificationStatus,
 ): CategoryMoveItem {
   return {
+    is_external: mail_item.is_external,
+    system_origin: mail_item.system_origin,
+    sender_verification,
+    spf_result: mail_item.spf_result,
+    dkim_result: mail_item.dkim_result,
+    dmarc_result: mail_item.dmarc_result,
     id: mail_item.id,
     thread_token: mail_item.thread_token,
     encrypted_metadata: mail_item.encrypted_metadata,
@@ -207,6 +235,17 @@ function enqueue(run: () => Promise<void>): Promise<void> {
 }
 
 
+function is_locked_move(
+  item: CategoryMoveItem,
+  entry: CategoryIndexEntry | undefined,
+  thread: readonly CategoryIndexEntry[] | null | undefined,
+): boolean {
+  if (entry?.system_locked) return true;
+  if (thread?.some((member) => member.system_locked)) return true;
+
+  return is_primary_locked_sender(item.sender_email || "", item);
+}
+
 function plan_row_moves(
   items: readonly CategoryMoveItem[],
   category: EmailCategory,
@@ -235,6 +274,8 @@ function plan_row_moves(
 
     const thread =
       grouping && item.thread_token ? threads.get(item.thread_token) : null;
+
+    if (is_locked_move(item, heads.get(item.id), thread)) continue;
     const shown =
       (thread ? thread_category_of(thread) : null) ??
       effective_category(item);
@@ -487,26 +528,32 @@ export function move_items_to_category(
 
   apply_rows_locally(rows, category, update_email);
 
+  const category_label = category_display_name(category, custom_categories, t);
   const row_ids = rows.map((row) => row.item.id);
-
-  show_bulk_result_toast({
-    result: bulk_action_result(row_ids, []),
+  const prompt = future_prompt_message(
+    pending_learned_senders(
+      rows.map((row) => row.item),
+      category,
+    ),
+    category_label,
     t,
-    success_message: t("mail.moved_to_category"),
-    error_message: t("common.something_went_wrong"),
-    action_type: "folder",
-    email_ids: row_ids,
-    on_undo: () => {
-      const live = rows.filter((row) => !row.undone);
+  );
+  let undo_learned: (() => void) | null = null;
+  let accepted = false;
+  let moved: RowMove[] = [];
 
-      for (const row of live) row.undone = true;
-      restore_rows_locally(live, update_email);
+  const on_undo = (): Promise<void> => {
+    const live = rows.filter((row) => !row.undone);
 
-      return enqueue(() => undo_rows(live, category, options));
-    },
-  });
+    for (const row of live) row.undone = true;
+    restore_rows_locally(live, update_email);
+    undo_learned?.();
+    undo_learned = null;
 
-  return enqueue(async () => {
+    return enqueue(() => undo_rows(live, category, options));
+  };
+
+  const written = enqueue(async () => {
     const { failed_ids, undecryptable } = await write_rows(
       rows,
       category,
@@ -527,17 +574,53 @@ export function move_items_to_category(
       );
     }
 
-    const moved = rows.filter(
-      (row) => !failed_ids.has(row.item.id) && !row.undone,
-    );
-
+    moved = rows.filter((row) => !failed_ids.has(row.item.id) && !row.undone);
     if (moved.length > 0) {
       maybe_offer_sender_rule(
         moved.map((row) => row.item),
         category,
-        category_display_name(category, custom_categories, t),
+        category_label,
         t,
       );
     }
   });
+
+  const accept = (): void => {
+    if (accepted) return;
+    accepted = true;
+    void written.then(() => {
+      const kept = moved
+        .filter((row) => !row.undone)
+        .map((row) => row.item);
+      const senders = pending_learned_senders(kept, category);
+
+      undo_learned = record_category_move(kept, category);
+      if (!undo_learned) return;
+      show_action_toast({
+        message: future_done_message(senders, category_label, t),
+        action_type: "folder",
+        email_ids: row_ids,
+        on_undo,
+        sound: "none",
+      });
+    });
+  };
+
+  show_bulk_result_toast({
+    result: bulk_action_result(row_ids, []),
+    t,
+    success_message: prompt ?? t("mail.moved_to_category"),
+    error_message: t("common.something_went_wrong"),
+    action_type: "folder",
+    email_ids: row_ids,
+    on_undo,
+    ...(prompt
+      ? {
+          actions: [{ label: t("common.yes"), on_press: accept }],
+          duration_ms: PROMPT_TOAST_MS,
+        }
+      : {}),
+  });
+
+  return written;
 }

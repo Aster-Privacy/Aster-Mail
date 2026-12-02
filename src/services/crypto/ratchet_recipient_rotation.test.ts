@@ -26,6 +26,9 @@ const h = vi.hoisted(() => ({
   vault: null as unknown,
   bundle: null as unknown,
   store: new Map<string, unknown>(),
+  owner_status: "ok" as "ok" | "changed",
+  owner_checks: [] as Array<string | undefined>,
+  lookup_status: undefined as number | undefined,
   bundle_verification: {
     verdict: "verified" as "verified" | "legacy",
     format: "v2" as "v1" | "v2",
@@ -51,7 +54,11 @@ vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/ratchet_identity_pin")
   >()),
-  check_owner_key_pin: async () => "ok" as const,
+  check_owner_key_pin: async (_: string, __: string, identity?: string) => {
+    h.owner_checks.push(identity);
+
+    return h.owner_status;
+  },
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -92,11 +99,15 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
-    get: vi.fn(async (url: string) =>
-      url.includes("prekey-bundle")
+    get: vi.fn(async (url: string) => {
+      if (h.lookup_status && url.includes("/ratchet/")) {
+        return { error: "unavailable", status: h.lookup_status };
+      }
+
+      return url.includes("prekey-bundle")
         ? { data: h.bundle }
-        : { code: "NOT_FOUND" },
-    ),
+        : { code: "NOT_FOUND" };
+    }),
     put: vi.fn(async () => ({ data: { state_version: 1 } })),
     post: vi.fn(async () => ({ data: { state_version: 1 } })),
     delete: vi.fn(async () => ({})),
@@ -110,6 +121,11 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
+import { RatchetLookupUnavailableError } from "@/services/crypto/ratchet_lookup_outcome";
+import {
+  list_ratchet_conversations,
+  load_archived_ratchet_states,
+} from "@/services/crypto/ratchet_state_store";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -182,6 +198,9 @@ describe("recipient identity pinning (server cannot silently swap ratchet keys)"
     h.vault = null;
     h.bundle = null;
     h.store.clear();
+    h.owner_status = "ok";
+    h.owner_checks = [];
+    h.lookup_status = undefined;
     h.bundle_verification = {
       verdict: "verified",
       format: "v2",
@@ -209,6 +228,72 @@ describe("recipient identity pinning (server cannot silently swap ratchet keys)"
     expect(second.data.header.message_number).toBe(1);
     expect(await receive(first.envelope, recipient)).toBe("first message");
     expect(await receive(second.envelope, recipient)).toBe("second message");
+  });
+
+  it("commits the owner pin for the session identity when it reuses a session", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for({
+      identity_jwk: recipient.ratchet_identity_key!,
+      identity_public: recipient.ratchet_identity_public!,
+      signed_prekey_jwk: recipient.ratchet_signed_prekey!,
+      signed_prekey_public: recipient.ratchet_signed_prekey_public!,
+    } as Keys);
+
+    await send("first message", sender_vault);
+    h.owner_checks = [];
+
+    const second = await send("second message", sender_vault);
+
+    expect(second.data.header.message_number).toBe(1);
+    expect(h.owner_checks).toEqual([recipient.ratchet_identity_public]);
+  });
+
+  it("refuses to reuse a session once the owner key changed", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for({
+      identity_jwk: recipient.ratchet_identity_key!,
+      identity_public: recipient.ratchet_identity_public!,
+      signed_prekey_jwk: recipient.ratchet_signed_prekey!,
+      signed_prekey_public: recipient.ratchet_signed_prekey_public!,
+    } as Keys);
+
+    await send("first message", sender_vault);
+    h.owner_status = "changed";
+
+    await expect(try_send("second message", sender_vault)).rejects.toThrow();
+  });
+
+  it("keeps a first send retryable when the bundle lookup fails", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.lookup_status = 503;
+
+    await expect(try_send("first message", sender_vault)).rejects.toBeInstanceOf(
+      RatchetLookupUnavailableError,
+    );
+  });
+
+  it("keeps a reused session retryable when the identity lookup times out", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for({
+      identity_jwk: recipient.ratchet_identity_key!,
+      identity_public: recipient.ratchet_identity_public!,
+      signed_prekey_jwk: recipient.ratchet_signed_prekey!,
+      signed_prekey_public: recipient.ratchet_signed_prekey_public!,
+    } as Keys);
+
+    await send("first message", sender_vault);
+    h.lookup_status = 504;
+
+    await expect(
+      try_send("second message", sender_vault),
+    ).rejects.toBeInstanceOf(RatchetLookupUnavailableError);
   });
 
   it("re-bootstraps onto a rotated recipient identity and re-pins it", async () => {
@@ -299,5 +384,41 @@ describe("recipient identity pinning (server cannot silently swap ratchet keys)"
     );
 
     expect(await receive(rotated_envelope, gen2)).toBe("after rotation");
+  });
+
+  it("keeps the replaced session after re-bootstrapping onto a rotated identity", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const gen1 = make_vault((await generate_ratchet_keys())!);
+    const gen2 = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for({
+      identity_jwk: gen1.ratchet_identity_key!,
+      identity_public: gen1.ratchet_identity_public!,
+      signed_prekey_jwk: gen1.ratchet_signed_prekey!,
+      signed_prekey_public: gen1.ratchet_signed_prekey_public!,
+    } as Keys);
+
+    await send("before rotation", sender_vault);
+
+    const [conversation_id] = await list_ratchet_conversations();
+
+    expect(await load_archived_ratchet_states(conversation_id)).toHaveLength(0);
+
+    h.bundle = bundle_for({
+      identity_jwk: gen2.ratchet_identity_key!,
+      identity_public: gen2.ratchet_identity_public!,
+      signed_prekey_jwk: gen2.ratchet_signed_prekey!,
+      signed_prekey_public: gen2.ratchet_signed_prekey_public!,
+    } as Keys);
+
+    const after = await send("after rotation", sender_vault);
+
+    expect(after.data.header.message_number).toBe(0);
+
+    const archived = await load_archived_ratchet_states(conversation_id);
+
+    expect(
+      archived.map((state) => state.get_bootstrap()?.recipient_identity_key),
+    ).toEqual([gen1.ratchet_identity_public]);
   });
 });

@@ -38,8 +38,6 @@ import {
   EllipsisHorizontalIcon,
   EnvelopeIcon,
   ExclamationTriangleIcon,
-  LockClosedIcon,
-  LockOpenIcon,
   PencilIcon,
   PlusIcon,
   PrinterIcon,
@@ -49,13 +47,11 @@ import {
   UsersIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import {
-  CheckIcon,
-  StarIcon as StarSolidIcon,
-} from "@heroicons/react/24/solid";
-import { PillButton, Spinner, Tooltip } from "@aster/ui";
+import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
+import { Checkbox, PillButton, Spinner, Tooltip } from "@aster/ui";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -191,35 +187,48 @@ function ContactKeyLine({
 }) {
   if (is_loading) {
     return (
-      <span className="mt-1 block text-[11px] text-txt-muted">
-        {t("common.checking_for_keys")}
+      <span
+        aria-busy="true"
+        aria-label={t("common.checking_for_keys")}
+        className="contact_key_line_loading mt-0.5 block"
+        role="status"
+      >
+        <span className="flex h-4 items-center">
+          <Skeleton className="h-2.5 w-40 max-w-full" />
+        </span>
+        <span className="flex h-4 items-center">
+          <Skeleton className="h-2.5 w-24 max-w-full" />
+        </span>
       </span>
     );
   }
 
   if (!key_info) {
     return (
-      <span className="mt-1 flex items-center gap-1.5">
-        <LockOpenIcon className="h-3 w-3 flex-shrink-0 text-txt-muted" />
-        <span className="text-[11px] text-txt-muted">
-          {t("common.no_published_key")}
-        </span>
+      <span className="mt-0.5 block truncate text-[11px] leading-4 text-txt-muted">
+        {t("common.no_published_key")}
       </span>
     );
   }
 
+  const fingerprint = format_fingerprint(key_info.fingerprint);
+  const source = t("settings.pgp_key_discovered_via", {
+    source: t(get_key_source_label_key(key_info.source)),
+  });
+
   return (
-    <span className="mt-1 flex items-start gap-1.5">
-      <LockClosedIcon className="mt-0.5 h-3 w-3 flex-shrink-0 text-[var(--color-success)]" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-mono text-[11px] text-txt-secondary">
-          {format_fingerprint(key_info.fingerprint)}
-        </span>
-        <span className="block text-[11px] text-txt-muted">
-          {t("settings.pgp_key_discovered_via", {
-            source: t(get_key_source_label_key(key_info.source)),
-          })}
-        </span>
+    <span className="mt-0.5 block min-w-0">
+      <span
+        className="block truncate font-mono text-[11px] leading-4 text-txt-secondary"
+        title={fingerprint}
+      >
+        {fingerprint}
+      </span>
+      <span
+        className="block truncate text-[11px] leading-4 text-txt-muted"
+        title={source}
+      >
+        {source}
       </span>
     </span>
   );
@@ -282,9 +291,9 @@ export function QuickContactsPanel({
   const [is_import_open, set_is_import_open] = useState(false);
   const [detail_id, set_detail_id] = useState<string | null>(null);
   const [detail_keys, set_detail_keys] = useState<
-    Record<string, ExternalKeyInfo>
+    Record<string, ExternalKeyInfo | null>
   >({});
-  const [is_keys_loading, set_is_keys_loading] = useState(false);
+  const key_cache_ref = useRef(new Map<string, ExternalKeyInfo | null>());
   const {
     groups,
     is_loading: is_groups_loading,
@@ -512,46 +521,69 @@ export function QuickContactsPanel({
     set_detail_id(null);
   }, []);
 
+  const detail_emails_key = detail_contact
+    ? detail_contact.emails.map((email) => email.toLowerCase()).join("\n")
+    : "";
+
   useEffect(() => {
-    if (!detail_contact || detail_contact.emails.length === 0) {
+    const emails = detail_emails_key ? detail_emails_key.split("\n") : [];
+
+    if (emails.length === 0) {
       set_detail_keys({});
-      set_is_keys_loading(false);
 
       return;
     }
 
     let cancelled = false;
+    const cache = key_cache_ref.current;
+    const initial: Record<string, ExternalKeyInfo | null> = {};
 
-    set_detail_keys({});
-    set_is_keys_loading(true);
+    for (const email of emails) {
+      if (cache.has(email)) initial[email] = cache.get(email) ?? null;
+    }
 
-    void discover_contact_keys_batch(detail_contact.emails).then(
+    set_detail_keys(initial);
+
+    void discover_contact_keys_batch(emails).then(
       (response) => {
         if (cancelled) return;
 
-        const next: Record<string, ExternalKeyInfo> = {};
+        const found = new Map<string, ExternalKeyInfo>();
 
         for (const key_info of response.data ?? []) {
           if (has_pgp_key(key_info)) {
-            next[key_info.email.toLowerCase()] = key_info;
+            found.set(key_info.email.toLowerCase(), key_info);
           }
         }
 
+        const next: Record<string, ExternalKeyInfo | null> = {};
+
+        for (const email of emails) {
+          const key_info = found.get(email) ?? null;
+
+          if (!response.error) cache.set(email, key_info);
+          next[email] = response.error ? (cache.get(email) ?? null) : key_info;
+        }
+
         set_detail_keys(next);
-        set_is_keys_loading(false);
       },
       () => {
         if (cancelled) return;
 
-        set_detail_keys({});
-        set_is_keys_loading(false);
+        const next: Record<string, ExternalKeyInfo | null> = {};
+
+        for (const email of emails) {
+          next[email] = cache.get(email) ?? null;
+        }
+
+        set_detail_keys(next);
       },
     );
 
     return () => {
       cancelled = true;
     };
-  }, [detail_contact]);
+  }, [detail_emails_key]);
 
   const open_new = useCallback(() => {
     set_editor_contact(null);
@@ -906,7 +938,10 @@ export function QuickContactsPanel({
                 <ArrowLeftIcon className="h-4 w-4" />
               </Button>
             </Tooltip>
-            <h2 className="flex-1 truncate text-[15px] font-medium text-txt-primary">
+            <h2
+              className="min-w-0 flex-1 truncate text-[15px] font-medium text-txt-primary"
+              title={display_name(detail_contact)}
+            >
               {display_name(detail_contact)}
             </h2>
             <Tooltip position="bottom" tip={t("common.edit_contact")}>
@@ -963,17 +998,18 @@ export function QuickContactsPanel({
               open={is_group_picker_open}
               onOpenChange={set_is_group_picker_open}
             >
-              <DropdownMenuTrigger asChild>
-                <Button
-                  aria-label={t("common.add_to_group")}
-                  className="h-8 w-8 flex-shrink-0 text-txt-secondary"
-                  size="icon"
-                  title={t("common.add_to_group")}
-                  variant="ghost"
-                >
-                  <UserGroupIcon className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
+              <Tooltip position="bottom" tip={t("common.add_to_group")}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    aria-label={t("common.add_to_group")}
+                    className="h-8 w-8 flex-shrink-0 text-txt-secondary"
+                    size="icon"
+                    variant="ghost"
+                  >
+                    <UserGroupIcon className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+              </Tooltip>
               <DropdownMenuContent align="end" className="max-h-64 w-56">
                 {groups.length === 0 ? (
                   <DropdownMenuLabel className="font-normal text-txt-muted">
@@ -1012,18 +1048,19 @@ export function QuickContactsPanel({
               open={is_bulk_menu_open}
               onOpenChange={set_is_bulk_menu_open}
             >
-              <DropdownMenuTrigger asChild>
-                <Button
-                  aria-label={t("common.more_actions")}
-                  className="h-8 w-8 flex-shrink-0 text-txt-secondary"
-                  size="icon"
-                  title={t("common.more_actions")}
-                  variant="ghost"
-                >
-                  <EllipsisHorizontalIcon className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <Tooltip position="bottom" tip={t("common.more_actions")}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    aria-label={t("common.more_actions")}
+                    className="h-8 w-8 flex-shrink-0 text-txt-secondary"
+                    size="icon"
+                    variant="ghost"
+                  >
+                    <EllipsisHorizontalIcon className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+              </Tooltip>
+              <DropdownMenuContent align="end" className="min-w-56">
                 <DropdownMenuItem
                   disabled={selection_count < 2}
                   onSelect={() => set_merge_targets(selected_contacts)}
@@ -1064,14 +1101,16 @@ export function QuickContactsPanel({
                 onChange={(e) => set_query(e.target.value)}
               />
               {query.length > 0 && (
-                <button
-                  aria-label={t("common.clear")}
-                  className="quick_contacts_search_clear flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full"
-                  type="button"
-                  onClick={() => set_query("")}
-                >
-                  <XMarkIcon className="h-3.5 w-3.5" />
-                </button>
+                <Tooltip position="bottom" tip={t("common.clear")}>
+                  <button
+                    aria-label={t("common.clear")}
+                    className="quick_contacts_search_clear flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full"
+                    type="button"
+                    onClick={() => set_query("")}
+                  >
+                    <XMarkIcon className="h-3.5 w-3.5" />
+                  </button>
+                </Tooltip>
               )}
             </div>
             <span className="contact_encryption_info flex h-7 w-7 flex-shrink-0 items-center justify-center">
@@ -1187,15 +1226,12 @@ export function QuickContactsPanel({
                         : select_all_visible
                     }
                   >
-                    <span
-                      aria-hidden
-                      className="quick_contacts_select_box flex h-[18px] w-[18px] items-center justify-center rounded-[5px]"
-                      data-checked={all_visible_selected}
-                    >
-                      {all_visible_selected && (
-                        <CheckIcon className="h-3 w-3" strokeWidth={3} />
-                      )}
-                    </span>
+                    <Checkbox
+                      aria-hidden="true"
+                      checked={all_visible_selected}
+                      className="pointer-events-none"
+                      tabIndex={-1}
+                    />
                   </button>
                 </Tooltip>
               </span>
@@ -1204,7 +1240,7 @@ export function QuickContactsPanel({
         )}
 
         {!detail_contact && active_group && (
-          <div className="aster_island aster_island_tone_accent mx-3 mb-2 flex flex-shrink-0 items-center gap-2 px-3 py-2 text-[12.5px]">
+          <div className="quick_contacts_notice mx-3 mb-2 flex flex-shrink-0 items-center gap-2 px-3 py-2 text-[12.5px]">
             <ContactGroupGlyph
               color={active_group.color}
               icon={active_group.icon}
@@ -1224,7 +1260,7 @@ export function QuickContactsPanel({
           !is_groups_tab &&
           !is_selecting &&
           duplicate_count > 0 && (
-            <div className="aster_island aster_island_tone_accent mx-3 mb-2 flex flex-shrink-0 items-center gap-2 px-3 py-2 text-[12.5px]">
+            <div className="quick_contacts_notice mx-3 mb-2 flex flex-shrink-0 items-center gap-2 px-3 py-2 text-[12.5px]">
               <span className="min-w-0 flex-1 truncate">
                 {t("common.duplicates_found", { count: duplicate_count })}
               </span>
@@ -1271,8 +1307,11 @@ export function QuickContactsPanel({
                   profile_color={detail_contact.profile_color}
                   size_px={64}
                 />
-                <div className="mt-3 flex items-center gap-1.5">
-                  <p className="truncate text-[15px] font-medium text-txt-primary">
+                <div className="mt-3 flex min-w-0 max-w-full items-center gap-1.5">
+                  <p
+                    className="min-w-0 truncate text-[15px] font-medium text-txt-primary"
+                    title={display_name(detail_contact)}
+                  >
                     {display_name(detail_contact)}
                   </p>
                   {detail_contact.is_favorite && (
@@ -1283,7 +1322,7 @@ export function QuickContactsPanel({
                   )}
                 </div>
                 {(detail_contact.job_title || detail_contact.company) && (
-                  <p className="mt-0.5 text-[12.5px] text-txt-muted">
+                  <p className="mt-0.5 max-w-full break-words text-[12.5px] text-txt-muted">
                     {[detail_contact.job_title, detail_contact.company]
                       .filter(Boolean)
                       .join(" · ")}
@@ -1335,11 +1374,14 @@ export function QuickContactsPanel({
                           size_px={28}
                         />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13.5px] text-txt-primary">
+                          <span
+                            className="block truncate text-[13.5px] text-txt-primary"
+                            title={address}
+                          >
                             {address}
                           </span>
                           <ContactKeyLine
-                            is_loading={is_keys_loading}
+                            is_loading={!(address.toLowerCase() in detail_keys)}
                             key_info={
                               detail_keys[address.toLowerCase()] ?? null
                             }
@@ -1469,7 +1511,8 @@ export function QuickContactsPanel({
                     {section.contacts.map((contact) => (
                       <div
                         key={contact.id}
-                        className="quick_contacts_row aster_island_row aster_island_row_pressable group gap-2.5 pe-1.5 ps-2.5"
+                        data-ripple-row
+                        className="quick_contacts_row aster_island_row aster_island_row_pressable group relative gap-2.5 pe-1.5 ps-2.5"
                         data-selected={selected_ids.has(contact.id)}
                       >
                         <button
@@ -1479,13 +1522,18 @@ export function QuickContactsPanel({
                               : t("common.select_contact")
                           }
                           aria-pressed={selected_ids.has(contact.id)}
-                          className="quick_contacts_avatar_button relative flex h-[30px] w-[30px] flex-shrink-0 items-center justify-center rounded-full"
+                          className="quick_contacts_avatar_button relative z-[1] flex h-[30px] w-[30px] flex-shrink-0 items-center justify-center rounded-full"
                           type="button"
                           onClick={() => toggle_selected(contact.id)}
                         >
                           {selected_ids.has(contact.id) ? (
-                            <span className="quick_contacts_select_dot flex h-[30px] w-[30px] items-center justify-center rounded-full">
-                              <CheckIcon className="h-4 w-4" />
+                            <span className="quick_contacts_select_slot flex h-[30px] w-[30px] items-center justify-center">
+                              <Checkbox
+                                checked
+                                aria-hidden="true"
+                                className="pointer-events-none"
+                                tabIndex={-1}
+                              />
                             </span>
                           ) : (
                             <>
@@ -1500,13 +1548,19 @@ export function QuickContactsPanel({
                                 aria-hidden
                                 className="quick_contacts_avatar_hint absolute inset-0 flex items-center justify-center rounded-full"
                               >
-                                <CheckIcon className="h-4 w-4" />
+                                <Checkbox
+                                  aria-hidden="true"
+                                  checked={false}
+                                  className="pointer-events-none"
+                                  tabIndex={-1}
+                                />
                               </span>
                             </>
                           )}
                         </button>
                         <button
-                          className="quick_contacts_row_open flex min-w-0 flex-1 items-center gap-2.5 text-start"
+                          data-row-primary
+                          className="quick_contacts_row_open aster_row_stretch flex min-w-0 flex-1 items-center gap-2.5 text-start"
                           type="button"
                           onClick={() =>
                             is_selecting
@@ -1536,7 +1590,7 @@ export function QuickContactsPanel({
                               )}
                           </span>
                         </button>
-                        <span className="flex flex-shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                        <span className="relative z-[1] flex flex-shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
                           {contact.emails[0] && (
                             <>
                               <Tooltip

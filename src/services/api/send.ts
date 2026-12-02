@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { OutgoingPriority } from "@/services/mail_priority";
 import { api_client, type ApiResponse } from "./client";
 import { with_session_recovery } from "./session_recovery";
 
@@ -65,7 +66,9 @@ interface SimpleSendRequest {
   forward_original_mail_id?: string;
   in_reply_to?: string;
   plain_text?: boolean;
+  priority?: OutgoingPriority;
   external_pgp_bodies?: Record<string, string>;
+  primary_only_signing?: boolean;
   obscure_subject?: boolean;
 }
 
@@ -104,6 +107,7 @@ export interface SecureMessageFieldPayload {
 
 export interface SecureMessagePayload {
   kdf_salt: string;
+  kdf_version?: number;
   auth_proof: string;
   kem_ciphertext: string;
   encrypted_kem_seed: string;
@@ -140,8 +144,10 @@ interface ExternalSendRequest {
   signed_mime_signature?: string;
   signed_mime_micalg?: string;
   external_pgp_bodies?: Record<string, string>;
+  primary_only_signing?: boolean;
   in_reply_to?: string;
   plain_text?: boolean;
+  priority?: OutgoingPriority;
   obscure_subject?: boolean;
 }
 

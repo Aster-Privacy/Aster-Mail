@@ -80,6 +80,8 @@ import {
 import { is_composing } from "@/utils/ime";
 import { apply_input_transform } from "@/utils/input_transform";
 
+const ALIAS_AVAILABILITY_TIMEOUT_MS = 15_000;
+
 export function compute_alias_at_limit(
   max_aliases: number,
   total_count: number,
@@ -190,11 +192,21 @@ export function CreateAliasModal({
     }
 
     set_checking(true);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
     try {
-      const response = await check_alias_availability(lp, d);
+      const response = await Promise.race([
+        check_alias_availability(lp, d),
+        new Promise<null>((resolve) => {
+          timer = setTimeout(
+            () => resolve(null),
+            ALIAS_AVAILABILITY_TIMEOUT_MS,
+          );
+        }),
+      ]);
 
       if (request_id !== availability_request_ref.current) return;
-      if (response.data) {
+      if (response?.data) {
         set_is_available(response.data.available);
       } else {
         set_is_available(null);
@@ -204,6 +216,7 @@ export function CreateAliasModal({
       if (request_id !== availability_request_ref.current) return;
       set_is_available(null);
     } finally {
+      clearTimeout(timer);
       if (request_id === availability_request_ref.current) set_checking(false);
     }
   }, []);
@@ -466,14 +479,14 @@ export function CreateAliasModal({
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Select
                     value={alias_format}
                     onValueChange={(v) =>
                       set_alias_format(v as "words" | "uuid")
                     }
                   >
-                    <SelectTrigger className="h-10 w-24 shrink-0">
+                    <SelectTrigger className="h-10 w-auto shrink-0">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -504,7 +517,7 @@ export function CreateAliasModal({
                     autoFocus
                     autoCapitalize="none"
                     autoCorrect="off"
-                    className="w-auto flex-1 min-w-0"
+                    className="order-first w-full min-w-0 sm:order-none sm:w-auto sm:flex-1"
                     id="alias-address"
                     placeholder={t("settings.alias_local_part_placeholder")}
                     spellCheck={false}
@@ -533,7 +546,7 @@ export function CreateAliasModal({
                     }}
                   />
                   <Select value={domain} onValueChange={handle_domain_change}>
-                    <SelectTrigger className="h-10 w-auto shrink-0 text-sm px-3">
+                    <SelectTrigger className="h-10 w-auto min-w-0 max-w-full flex-1 text-sm px-3 sm:flex-none sm:shrink-0">
                       <span className="text-txt-muted me-0.5">@</span>
                       <span className="truncate">{domain}</span>
                     </SelectTrigger>
@@ -561,7 +574,7 @@ export function CreateAliasModal({
                                 {d}
                                 {!premium_domains_allowed && (
                                   <span
-                                    className="inline-flex shrink-0 items-center gap-1 rounded-[14px] border px-2 py-0.5 text-[12px] font-medium text-txt-secondary"
+                                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-0.5 text-[12px] font-medium text-txt-secondary"
                                     style={{
                                       borderColor:
                                         "color-mix(in srgb, var(--text-primary) 14%, transparent)",
@@ -663,7 +676,7 @@ export function CreateAliasModal({
                       {t("settings.create_alias_display_name_placeholder")}
                     </span>
                     <button
-                      className="inline-flex shrink-0 items-center gap-1 rounded-[14px] border px-2 py-0.5 text-[12px] font-medium text-txt-secondary transition-opacity hover:opacity-80"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-0.5 text-[12px] font-medium text-txt-secondary transition-opacity hover:opacity-80"
                       style={{
                         borderColor:
                           "color-mix(in srgb, var(--text-primary) 14%, transparent)",

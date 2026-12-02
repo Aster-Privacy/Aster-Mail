@@ -22,10 +22,7 @@ import type { KeyboardEvent } from "react";
 
 import { Checkbox } from "@aster/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ExclamationTriangleIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -431,7 +428,7 @@ export function FolderDeleteDialog({
             <>
               <p className="text-[14px] text-txt-secondary">{outcome_text}</p>
               <Button
-                className="mt-4 w-full rounded-[16px] py-3 text-[15px] font-medium"
+                className="mt-4 w-full rounded-xl py-3 text-[15px] font-medium"
                 type="button"
                 variant="depth"
                 onClick={on_close}
@@ -444,7 +441,7 @@ export function FolderDeleteDialog({
               {confirm_body}
               <div className="mt-4 flex gap-2">
                 <Button
-                  className="flex-1 rounded-[16px] py-3 text-[15px] font-medium"
+                  className="flex-1 rounded-xl py-3 text-[15px] font-medium"
                   disabled={is_loading}
                   type="button"
                   variant="outline"
@@ -453,7 +450,7 @@ export function FolderDeleteDialog({
                   {t("common.cancel")}
                 </Button>
                 <Button
-                  className="flex-1 rounded-[16px] py-3 text-[15px] font-medium"
+                  className="flex-1 rounded-xl py-3 text-[15px] font-medium"
                   disabled={confirm_disabled}
                   is_loading={is_loading}
                   type="button"
@@ -473,13 +470,10 @@ export function FolderDeleteDialog({
   return (
     <Modal is_open={is_open} on_close={handle_dismiss} size="md">
       <ModalHeader>
-        <div className="flex items-center gap-3">
-          <TrashIcon className="w-5 h-5 text-red-500 flex-shrink-0" />
-          <div className="min-w-0">
-            <ModalTitle>{t("common.delete_folder")}</ModalTitle>
-            <ModalDescription>{folder_name}</ModalDescription>
-          </div>
-        </div>
+        <ModalTitle>{t("common.delete_folder")}</ModalTitle>
+        <ModalDescription className="break-words">
+          {folder_name}
+        </ModalDescription>
       </ModalHeader>
 
       <ModalBody>

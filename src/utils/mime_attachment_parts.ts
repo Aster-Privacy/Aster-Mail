@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { drop_blanks_before_newline } from "@/lib/address_scans";
+
 export interface MimeAttachmentPart {
   filename: string;
   content_type: string;
@@ -41,7 +43,6 @@ const MAX_MIME_ATTACHMENTS = 100;
 
 const SKIPPED_LEAF_TYPES = new Set([
   "application/pgp-signature",
-  "application/pgp-keys",
   "application/pgp-encrypted",
   "application/pkcs7-signature",
   "application/x-pkcs7-signature",
@@ -270,7 +271,9 @@ export function decode_encoded_words(input: string): string {
 }
 
 function base64_decode(input: string): Uint8Array | null {
-  const cleaned = input.replace(/[^A-Za-z0-9+/]/g, "");
+  const stripped = input.replace(/[^A-Za-z0-9+/]/g, "");
+  const cleaned =
+    stripped.length % 4 === 1 ? stripped.slice(0, -1) : stripped;
 
   try {
     const binary = atob(cleaned + "===".slice(0, (4 - (cleaned.length % 4)) % 4));
@@ -288,7 +291,10 @@ function base64_decode(input: string): Uint8Array | null {
 
 function quoted_printable_decode(input: string): Uint8Array {
   const unfolded = input.replace(/=[ \t]*\r?\n/g, "");
-  const hard_breaks = unfolded.replace(/[ \t]+(?=\r?\n)/g, "").replace(/\r?\n/g, "\r\n");
+  const hard_breaks = drop_blanks_before_newline(unfolded, true).replace(
+    /\r?\n/g,
+    "\r\n",
+  );
 
   return decode_q_word(hard_breaks, false);
 }

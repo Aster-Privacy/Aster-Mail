@@ -26,7 +26,6 @@ import {
   ArrowLeftIcon,
   CheckCircleIcon,
   EllipsisVerticalIcon,
-  EnvelopeOpenIcon,
   ExclamationTriangleIcon,
   MagnifyingGlassIcon,
   StarIcon,
@@ -36,7 +35,8 @@ import { IslandIconButton, Tooltip } from "@aster/ui";
 
 import {
   MIN_LIST_WIDTH,
-  SearchResultSkeleton,
+  SEARCH_LOADING_DELAY_MS,
+  SEARCH_ROW_DIVIDER_CLASS,
   SearchResultsPageProps,
   SortOption,
   extract_snippet,
@@ -44,6 +44,10 @@ import {
 import { use_search_results_page } from "./use_search_results_page";
 import { search_row_key } from "./thread_grouping";
 
+import {
+  MarkReadIcon,
+  MarkUnreadIcon,
+} from "@/components/email/read_state_icons";
 import {
   SearchEmptyState,
   SearchIndexingRow,
@@ -54,7 +58,10 @@ import {
 import { emit_mail_items_removed } from "@/hooks/mail_events";
 import { build_sender_mail_query } from "@/utils/contact_mail_search";
 import { InboxHeader } from "@/components/inbox/inbox_header";
-import { InboxEmailListItem } from "@/components/email/inbox_email_list_item";
+import {
+  InboxEmailListItem,
+  MailRowSkeletonList,
+} from "@/components/email/inbox_email_list_item";
 import { EmailContextMenuContent } from "@/components/email/email_context_menu";
 import {
   can_move_to_category,
@@ -64,6 +71,7 @@ import {
   bin_source_of,
   move_out_of_bin,
 } from "@/hooks/email_actions/move_out_of_bin";
+import { move_destination_message } from "@/hooks/email_actions/move_destination";
 import { emit_mail_changed } from "@/hooks/email_action_types";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context_menu";
@@ -94,6 +102,8 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { use_open_reply_compose } from "@/components/email/inbox/use_open_reply_compose";
 import { use_auth } from "@/contexts/auth_context";
 import { use_folders } from "@/hooks/use_folders";
+import { use_delayed_flag } from "@/hooks/use_delayed_flag";
+import { cn } from "@/lib/utils";
 import { order_folders_as_tree } from "@/hooks/use_folders/tree";
 import { order_tags_as_tree } from "@/hooks/tag_tree";
 import { snooze_email } from "@/services/api/snooze";
@@ -103,6 +113,7 @@ import { bulk_add_tag, bulk_remove_tag } from "@/services/api/tags";
 import { open_email_in_new_window } from "@/utils/open_email_window";
 import { search_view_for_path, set_search_scope } from "@/utils/search_query";
 import { clear_filter_operators } from "@/utils/search_operators";
+import { report_phishing_for_emails } from "@/components/email/viewer_shared/report_phishing";
 
 export const SEARCH_NOTICE_DIVIDER =
   "border-b border-[var(--aster-island-divider,var(--aster-floating-divider,var(--border-secondary)))]";
@@ -153,6 +164,8 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
     handle_select_all_visible,
     handle_bulk_archive,
     handle_bulk_delete,
+    delete_emails,
+    search_delete_dialog,
     handle_bulk_mark_read,
     handle_bulk_mark_unread,
     handle_bulk_toggle_star,
@@ -180,10 +193,22 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
     handle_search_auto_advance,
     show_full_email_viewer,
   } = use_search_results_page(props);
+  const is_awaiting_first_results = is_loading && filtered_results.length === 0;
+  const show_loading_rows = use_delayed_flag(
+    is_awaiting_first_results,
+    SEARCH_LOADING_DELAY_MS,
+  );
+  const is_showing_stale_results = use_delayed_flag(
+    state.is_searching &&
+      state.results_query !== state.query &&
+      filtered_results.length > 0,
+    SEARCH_LOADING_DELAY_MS,
+    0,
+  );
   const index_status = use_search_index_status(
     state.index_pending,
     state.indexed_count,
-    is_loading && filtered_results.length === 0,
+    is_awaiting_first_results,
   );
   const is_split_view = !!split_email_id;
 
@@ -355,17 +380,14 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           return;
         }
 
-        const folder_name = target_folder_token
-          ? menu_folders.find((folder) => folder.id === target_folder_token)
-              ?.name || t("common.folder_fallback")
-          : "";
-
         emit_mail_changed();
         invalidate_mail_stats();
         show_toast(
-          target_folder_token
-            ? t("common.moved_to_folder", { folder: folder_name })
-            : t("common.moved_to_inbox_toast"),
+          move_destination_message(
+            t,
+            result.destination_folder_token,
+            (token) => menu_folders.find((folder) => folder.id === token)?.name,
+          ),
           "success",
         );
         perform_search(props.query);
@@ -439,9 +461,9 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           <EllipsisVerticalIcon />
         </IslandIconButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-56">
+      <DropdownMenuContent align="start" className="min-w-56">
         <DropdownMenuItem onClick={() => handle_select_by_filter("unread")}>
-          <EnvelopeOpenIcon className="w-4 h-4" />
+          <MarkUnreadIcon className="w-4 h-4" />
           {t("common.select_unread")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handle_select_by_filter("starred")}>
@@ -457,7 +479,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           disabled={selected_ids.size === 0}
           onClick={handle_bulk_mark_read}
         >
-          <EnvelopeOpenIcon className="w-4 h-4" />
+          <MarkReadIcon className="w-4 h-4" />
           {t("mail.mark_as_read")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -554,13 +576,13 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           status={index_status}
           testid="search-indexing-empty"
         />
-      ) : is_loading && filtered_results.length === 0 ? (
-        <div>
-          {is_slow && slow_notice}
-          {Array.from({ length: 10 }).map((_, i) => (
-            <SearchResultSkeleton key={i} />
-          ))}
-        </div>
+      ) : is_awaiting_first_results ? (
+        show_loading_rows && (
+          <div>
+            {is_slow && slow_notice}
+            <MailRowSkeletonList row_class_name={SEARCH_ROW_DIVIDER_CLASS} />
+          </div>
+        )
       ) : state.error && filtered_results.length === 0 ? (
         <SearchEmptyState
           actions={[
@@ -605,7 +627,19 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           }
         />
       ) : (
-        <>
+        <div
+          aria-busy={is_showing_stale_results || undefined}
+          className="contents"
+        >
+          {is_showing_stale_results && (
+            <div
+              aria-hidden="true"
+              className="h-0.5 w-full overflow-hidden"
+              data-testid="search-refresh-bar"
+            >
+              <div className="h-full w-2/5 rounded-full bg-brand animate-[sync_bar_indeterminate_1.5s_ease-in-out_infinite] motion-reduce:animate-none" />
+            </div>
+          )}
           {index_status.is_active && (
             <SearchIndexingRow
               className="border-b border-[var(--aster-island-divider,var(--aster-floating-divider,var(--border-secondary)))]"
@@ -633,7 +667,11 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
                   email,
                   preferences.conversation_grouping !== false,
                 )}
-                className="border-b border-[var(--aster-island-divider,var(--aster-floating-divider,var(--border-secondary)))]"
+                className={cn(
+                  SEARCH_ROW_DIVIDER_CLASS,
+                  "transition-opacity duration-150",
+                  is_showing_stale_results && "opacity-60",
+                )}
                 current_view="search"
                 density={resolve_list_density(preferences.mail_list_density)}
                 email={email as InboxEmail}
@@ -680,7 +718,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
                 : t("mail.end_of_results")}
             </div>
           )}
-        </>
+        </div>
       )}
     </>
   );
@@ -732,16 +770,26 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           on_delete={() =>
             menu_selection
               ? void handle_bulk_delete()
-              : void run_single(async (emails) => {
-                  if (await email_actions.bulk_delete(emails)) {
-                    apply_flag_patch(
-                      emails.map((e) => e.id),
-                      { is_trashed: true },
-                    );
-                  }
-                }, true)
+              : void run_single((emails) => delete_emails(emails), false)
           }
           on_find_from_sender={() => handle_find_from_sender(menu_email)}
+          on_report_phishing={
+            menu_selection
+              ? undefined
+              : () =>
+                  void report_phishing_for_emails(
+                    [menu_email],
+                    menu_email.is_spam === true,
+                    t,
+                  ).then((outcome) => {
+                    if (outcome === "moved") {
+                      apply_flag_patch([menu_email.id], {
+                        is_spam: true,
+                        is_trashed: false,
+                      });
+                    }
+                  })
+          }
           on_folder_toggle={
             menu_selection
               ? (folder_token: string) =>
@@ -855,11 +903,16 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
             hide_filter={true}
             hide_quick_actions={true}
             hide_view_switcher={true}
+            list_empty={
+              filtered_results.length === 0 &&
+              !is_awaiting_first_results &&
+              !index_status.is_active
+            }
             leading_left_slot={
               <Tooltip tip={t("common.back")}>
                 <button
                   aria-label={t("common.back")}
-                  className="h-9 w-9 rounded-[10px] flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)] flex-shrink-0"
+                  className="h-9 w-9 rounded-xl flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)] flex-shrink-0"
                   type="button"
                   onClick={on_close}
                 >
@@ -881,23 +934,23 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
             on_navigate_prev={
               is_split_view ? handle_search_navigate_prev : undefined
             }
+            on_jump_to_page={set_search_page}
             on_page_change={is_split_view ? undefined : set_search_page}
             on_quick_settings_click={on_quick_settings_click}
             on_search_result_click={on_result_click}
             on_search_submit={on_search_submit}
-            on_select_by_filter={
-              paged_results.length > 0 ? handle_select_by_filter : undefined
-            }
+            on_select_by_filter={handle_select_by_filter}
             on_settings_click={on_settings_click || (() => {})}
             on_spam={handle_bulk_spam}
-            on_tag_toggle={(tag_token) => void handle_bulk_tag_toggle(tag_token)}
-            on_toggle_select_all={
-              paged_results.length > 0 ? handle_select_all_visible : undefined
+            on_tag_toggle={(tag_token) =>
+              void handle_bulk_tag_toggle(tag_token)
             }
+            on_toggle_select_all={handle_select_all_visible}
             on_toggle_star={handle_bulk_toggle_star}
             overflow_menu_slot={overflow_menu}
             page_size={search_page_size}
             search_context={query}
+            select_all_disabled={paged_results.length === 0}
             selected_count={selected_ids.size}
             some_selected={selection_some_selected}
             tags={menu_tags.map((tag) => ({
@@ -1047,6 +1100,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           scope_view={scope_view}
         />
       )}
+      {search_delete_dialog}
     </div>
   );
 }

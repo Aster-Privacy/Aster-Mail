@@ -33,6 +33,7 @@ import {
 import { TagIcon } from "@heroicons/react/24/solid";
 import { Button, Tooltip } from "@aster/ui";
 
+import { with_shortcut_hint } from "@/constants/keyboard_shortcuts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,6 +45,7 @@ import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { SearchBar } from "@/components/search/search_bar";
 import { WorkspaceSwitcher } from "@/components/layout/workspace_switcher";
 import { AppSwitcher } from "@/components/layout/app_switcher";
+import { TopBarLogo } from "@/components/layout/top_bar_logo";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -222,10 +224,20 @@ function top_bar_base({
       set_is_tablet(width >= 768 && width < 1024);
     };
 
+    const handle_visibility = () => {
+      if (document.visibilityState === "visible") check_breakpoint();
+    };
+
     check_breakpoint();
     window.addEventListener("resize", check_breakpoint);
+    window.addEventListener("focus", check_breakpoint);
+    document.addEventListener("visibilitychange", handle_visibility);
 
-    return () => window.removeEventListener("resize", check_breakpoint);
+    return () => {
+      window.removeEventListener("resize", check_breakpoint);
+      window.removeEventListener("focus", check_breakpoint);
+      document.removeEventListener("visibilitychange", handle_visibility);
+    };
   }, []);
 
   const account_email = user?.email ?? "";
@@ -270,14 +282,14 @@ function top_bar_base({
 
   return (
     <header
-      className="flex items-center h-14 pe-2 sm:pe-3 flex-shrink-0 select-none"
+      className="flex items-center h-14 pe-2 flex-shrink-0 select-none"
       style={{ backgroundColor: "var(--bg-secondary)" }}
     >
       <div
         className={
           is_rail_header
             ? "flex items-center justify-center flex-shrink-0"
-            : "flex items-center gap-2 flex-shrink-0 px-2 sm:ps-[22px] sm:pe-3"
+            : "flex items-center justify-between gap-2 flex-shrink-0 px-2 sm:ps-[22px] sm:pe-2.5"
         }
         style={is_mobile ? undefined : { width: left_cluster_width }}
       >
@@ -292,43 +304,14 @@ function top_bar_base({
         <Tooltip delay={1200} tip={t("common.aster_mail")}>
           <button
             aria-label={t("common.aster_mail")}
-            className="hidden sm:flex items-center select-none overflow-hidden px-2 py-2 -mx-2 outline-none focus:outline-none"
+            className="hidden sm:flex min-w-0 items-center select-none overflow-hidden px-2 py-2 -mx-2 rounded-[var(--aster-radius-item)] outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+            data-no-press=""
             type="button"
             onClick={go_home}
           >
-            {is_rail_header ? (
-              <img
-                alt={t("common.aster_mail")}
-                className="h-9 w-9 object-contain"
-                decoding="async"
-                draggable={false}
-                src="/mail_logo.png"
-              />
-            ) : (
-              <>
-                <img
-                  alt={t("common.aster_mail")}
-                  className="h-6 w-auto max-w-full object-contain object-left dark:hidden"
-                  decoding="async"
-                  draggable={false}
-                  src="/aster_mail_logo_light.png"
-                />
-                <img
-                  alt={t("common.aster_mail")}
-                  className="h-6 w-auto max-w-full object-contain object-left hidden dark:block"
-                  decoding="async"
-                  draggable={false}
-                  src="/aster_mail_logo_dark.png"
-                />
-              </>
-            )}
+            <TopBarLogo is_rail_header={is_rail_header} />
           </button>
         </Tooltip>
-        {!is_rail_header && (
-          <div className="hidden sm:block">
-            <AppSwitcher on_open_current={go_home} />
-          </div>
-        )}
       </div>
 
       <div
@@ -349,18 +332,18 @@ function top_bar_base({
 
       <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0 ms-auto ps-2">
         <DropdownMenu>
-          <Tooltip tip={t("common.help")}>
+          <Tooltip tip={with_shortcut_hint(t("common.help"), "show_shortcuts")}>
             <DropdownMenuTrigger asChild>
               <button
                 aria-label={t("common.help")}
-                className="flex items-center justify-center w-9 h-9 rounded-full transition-colors text-[var(--text-primary)] hover:bg-[var(--bg-hover)] focus:outline-none"
+                className="flex items-center justify-center w-9 h-9 rounded-full transition-colors text-[var(--text-primary)] hover:bg-[var(--bg-hover)] aria-expanded:bg-[var(--bg-hover)] focus:outline-none"
                 type="button"
               >
                 <QuestionMarkCircleIcon className="w-5 h-5" />
               </button>
             </DropdownMenuTrigger>
           </Tooltip>
-          <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuContent align="end" className="min-w-56">
             <DropdownMenuItem onClick={() => open_external(HELP_CENTER_URL)}>
               <LifebuoyIcon className="w-4 h-4 me-2" />
               {t("settings.bridge_support_help")}
@@ -434,9 +417,13 @@ function top_bar_base({
           </Tooltip>
         )}
 
+        <div className="hidden sm:flex flex-shrink-0 items-center">
+          <AppSwitcher />
+        </div>
+
         <div
           ref={account_tip_anchor}
-          className={`relative ${is_free_plan ? "" : "ms-1.5"}`}
+          className="relative"
           onMouseEnter={open_account_tip}
           onMouseLeave={leave_account_tip}
           onPointerDownCapture={close_account_tip}
@@ -448,7 +435,7 @@ function top_bar_base({
             trigger={
               <button
                 aria-label={t("auth.your_accounts")}
-                className="account_avatar_button flex flex-shrink-0 items-center justify-center w-9 h-9 rounded-full p-0 leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0"
+                className="account_avatar_button flex flex-shrink-0 items-center justify-center w-9 h-9 rounded-full p-0 leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
                 type="button"
                 onClick={close_account_tip}
               >
@@ -463,7 +450,7 @@ function top_bar_base({
                     profile_color={
                       user?.profile_color || preferences.profile_color
                     }
-                    size="sm"
+                    size={is_paid_plan ? "xs" : "sm"}
                   />
                 </span>
               </button>

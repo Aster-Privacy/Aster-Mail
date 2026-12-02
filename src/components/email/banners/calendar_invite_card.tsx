@@ -144,7 +144,7 @@ const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]";
 
 const SECONDARY_BUTTON = cn(
-  "h-8 rounded-[var(--aster-radius-control,8px)] border border-edge-primary px-3 text-[13px] font-medium transition-colors duration-150 ease-out hover:bg-[var(--aster-island-hover,var(--aster-hover))] disabled:opacity-60",
+  "h-8 rounded-[var(--aster-radius-control)] border border-edge-primary px-3 text-[13px] font-medium transition-colors duration-150 ease-out hover:bg-[var(--aster-island-hover,var(--aster-hover))] disabled:opacity-60",
   FOCUS_RING,
 );
 
@@ -818,10 +818,17 @@ export function CalendarInviteCard({
       }
       await remember(next);
 
+      const calendar_missed = calendar_ok && !saved;
+
       if (is_current()) {
-        set_calendar_note(calendar_ok && !saved);
+        set_calendar_note(calendar_missed);
       }
-      show_toast(t("calendar.invite_card_reply_sent"), "success");
+      show_toast(
+        calendar_missed
+          ? t("calendar.invite_card_calendar_failed")
+          : t("calendar.invite_card_reply_sent"),
+        calendar_missed ? "error" : "success",
+      );
     } catch {
       roll_back();
       show_toast(t("calendar.invite_save_failed"), "error");
@@ -909,7 +916,7 @@ export function CalendarInviteCard({
         key={value}
         aria-pressed={active}
         className={cn(
-          "flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[var(--aster-radius-control,8px)] border px-3 text-[13px] font-medium transition-colors duration-150 ease-out disabled:cursor-default sm:h-8 sm:flex-none",
+          "flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[var(--aster-radius-control)] border px-3 text-[13px] font-medium transition-colors duration-150 ease-out disabled:cursor-default sm:h-8 sm:flex-none",
           FOCUS_RING,
           "focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--aster-island-fill,var(--bg-primary))]",
           active
@@ -939,7 +946,7 @@ export function CalendarInviteCard({
         <div
           aria-hidden="true"
           className={cn(
-            "flex h-12 w-11 flex-shrink-0 flex-col items-center justify-center overflow-hidden rounded-[10px] border border-edge-primary bg-[var(--bg-primary)]",
+            "flex h-12 w-11 flex-shrink-0 flex-col items-center justify-center overflow-hidden rounded-lg border border-edge-primary bg-[var(--bg-primary)]",
             is_canceled && "opacity-60",
           )}
         >
@@ -1026,7 +1033,7 @@ export function CalendarInviteCard({
                   />
                   <a
                     className={cn(
-                      "flex-shrink-0 rounded-[4px] font-medium text-[var(--accent-color)] hover:underline",
+                      "flex-shrink-0 rounded-sm font-medium text-[var(--accent-color)] hover:underline",
                       FOCUS_RING,
                     )}
                     data-testid="calendar-invite-join"
@@ -1128,7 +1135,7 @@ export function CalendarInviteCard({
             {calendar_ok && !event && own_response === null && (
               <button
                 className={cn(
-                  "h-8 self-start rounded-[var(--aster-radius-control,8px)] px-2 text-[13px] font-medium text-[var(--accent-color)] transition-colors duration-150 ease-out hover:underline disabled:opacity-60 sm:ml-auto sm:self-auto",
+                  "h-8 self-start rounded-[var(--aster-radius-control)] px-2 text-[13px] font-medium text-[var(--accent-color)] transition-colors duration-150 ease-out hover:underline disabled:opacity-60 sm:ml-auto sm:self-auto",
                   FOCUS_RING,
                 )}
                 disabled={is_busy}

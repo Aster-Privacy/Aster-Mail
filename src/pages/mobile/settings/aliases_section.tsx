@@ -26,7 +26,6 @@ import {
   MagnifyingGlassIcon,
   PlusIcon,
   ClipboardDocumentIcon,
-  AtSymbolIcon,
   IdentificationIcon,
   LinkIcon,
   TrashIcon,
@@ -46,13 +45,13 @@ import { use_i18n } from "@/lib/i18n/context";
 import { format_number } from "@/lib/utils";
 import { ButtonSpinner, Spinner } from "@/components/ui/spinner";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
+import { show_upgrade_plans } from "@/stores/upgrade_store";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_aliases } from "@/components/settings/hooks/use_aliases";
 import { BottomPagination } from "@/components/email/inbox/inbox_bottom_pagination";
 import { CreateAliasModal } from "@/components/settings/aliases/alias_form";
 import { prompt_alias_limit_upgrade } from "@/components/settings/aliases/feature_lock";
 import { AliasUsageMeter } from "@/components/settings/aliases/alias_usage_meter";
-import { UpgradeInlineCard } from "@/components/upgrade/upgrade_inline_card";
 import { RecentlyDeletedAliasesSection } from "@/components/settings/aliases/recently_deleted_aliases_section";
 import { DomainSetupWizard } from "@/components/settings/aliases_section";
 import { DomainPurchaseModal } from "@/components/settings/aliases/domain_purchase_modal";
@@ -62,6 +61,7 @@ import {
   get_status_color,
   get_status_label,
   list_domain_orders,
+  update_domain_address,
   type DnsRecord,
   type DnsRecordsResponse,
   type DomainOrder,
@@ -83,6 +83,7 @@ import {
   type AliasSortMode,
 } from "@/components/settings/aliases/alias_sort";
 import { format_relative_time } from "@/components/settings/aliases/alias_stats_format";
+import { AliasAtIcon } from "@/components/icons/alias_icons";
 
 const ALIASES_PER_PAGE = 50;
 
@@ -398,7 +399,7 @@ export function AliasesSection({
                 {t("settings.domain_purchase_banner_subtitle")}
               </p>
               <button
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[14px] text-[14px] font-semibold bg-white text-blue-900"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-[14px] font-semibold bg-white text-blue-900"
                 style={{
                   boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
                   WebkitTapHighlightColor: "transparent",
@@ -439,11 +440,6 @@ export function AliasesSection({
         </div>
 
         <div className="px-4">
-          <UpgradeInlineCard
-            className="mb-3"
-            limit_key="max_email_aliases"
-            resource_label="aliases"
-          />
           <motion.button
             className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[15px] font-semibold text-white disabled:opacity-50"
             style={{
@@ -541,7 +537,7 @@ export function AliasesSection({
           </div>
         ) : hook.aliases.length === 0 && hook.domain_addresses.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 px-8 pt-12">
-            <AtSymbolIcon className="h-16 w-16 text-[var(--mobile-text-muted)] opacity-40" />
+            <AliasAtIcon className="h-16 w-16 text-[var(--mobile-text-muted)] opacity-40" />
             <p className="text-center text-[14px] text-[var(--mobile-text-muted)]">
               {t("settings.no_aliases_yet")}
             </p>
@@ -679,6 +675,36 @@ export function AliasesSection({
                     <ClipboardDocumentIcon className="h-4 w-4 text-[var(--mobile-text-muted)]" />
                   </button>
                 </div>
+                <AliasNoteEditor
+                  alias_address={`${addr.local_part}@${addr.domain_name}`}
+                  note={addr.note}
+                  on_save={(note_value) =>
+                    update_domain_address(addr.domain_id, addr.id, {
+                      note: note_value,
+                    })
+                  }
+                  on_saved={(note_value) =>
+                    hook.handle_domain_address_note_saved(addr.id, note_value)
+                  }
+                  variant="mobile"
+                />
+                <AliasWebsitesEditor
+                  alias_address={`${addr.local_part}@${addr.domain_name}`}
+                  on_save={(websites_value) =>
+                    update_domain_address(addr.domain_id, addr.id, {
+                      websites:
+                        websites_value.length > 0 ? websites_value : null,
+                    })
+                  }
+                  on_saved={(websites_value) =>
+                    hook.handle_domain_address_websites_saved(
+                      addr.id,
+                      websites_value,
+                    )
+                  }
+                  variant="mobile"
+                  websites={addr.websites}
+                />
                 <div className="mt-2 flex items-center gap-3">
                   <span className="rounded bg-[var(--mobile-bg-card-hover)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
                     {addr.domain_name}
@@ -1222,7 +1248,8 @@ export function AliasesSection({
       />
 
       <ConfirmationModal
-        confirm_text={null}
+        cancel_text={t("common.close")}
+        confirm_text={t("common.upgrade")}
         is_open={hook.alias_too_new_info.is_open}
         message={t("settings.alias_too_new_message", {
           date: hook.alias_too_new_info.eligible_date ?? "",
@@ -1230,9 +1257,10 @@ export function AliasesSection({
         on_cancel={() =>
           hook.set_alias_too_new_info({ is_open: false, eligible_date: null })
         }
-        on_confirm={() =>
-          hook.set_alias_too_new_info({ is_open: false, eligible_date: null })
-        }
+        on_confirm={() => {
+          hook.set_alias_too_new_info({ is_open: false, eligible_date: null });
+          show_upgrade_plans();
+        }}
         title={t("settings.alias_too_new_title")}
         variant="info"
       />

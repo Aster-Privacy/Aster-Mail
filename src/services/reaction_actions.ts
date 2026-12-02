@@ -73,7 +73,11 @@ async function seal_reaction_body(
     return {
       ok: false,
       result: consent.blocked_by
-        ? { success: false, error: describe_consent_block(consent.blocked_by) }
+        ? {
+            success: false,
+            error:
+              consent.message ?? describe_consent_block(consent.blocked_by),
+          }
         : { success: false, cancelled: true },
     };
   }
@@ -82,7 +86,7 @@ async function seal_reaction_body(
     body,
     [recipient],
     sender_email,
-    consent.allow_non_post_quantum,
+    consent.post_quantum_grant,
   );
 
   if (!result.is_encrypted) {

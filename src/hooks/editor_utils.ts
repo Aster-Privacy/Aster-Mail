@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { ImageResizeHandle } from "@/lib/compose_image_size";
 
 export type HeadingLevel = "p" | "h1" | "h2" | "h3";
 export type TextAlignment = "left" | "center" | "right" | "justify";
@@ -47,14 +48,38 @@ export function font_size_label_from_px(px: string): FontSizeLabel | null {
 
 export const DEFAULT_FONT_FAMILY = "inherit";
 
-export const FONT_FAMILY_OPTIONS: { name: string; stack: string }[] = [
+export interface FontFamilyOption {
+  name: string;
+  stack: string;
+  label_key?: "common.font_family_monospace";
+}
+
+export const MONOSPACE_FONT_STACK =
+  "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace";
+
+export const FONT_FAMILY_OPTIONS: FontFamilyOption[] = [
   { name: "Arial", stack: "Arial, Helvetica, sans-serif" },
+  { name: "Helvetica", stack: "Helvetica, Arial, sans-serif" },
+  { name: "Verdana", stack: "Verdana, Geneva, sans-serif" },
+  { name: "Tahoma", stack: "Tahoma, Geneva, sans-serif" },
+  { name: "Trebuchet MS", stack: "'Trebuchet MS', Helvetica, sans-serif" },
   { name: "Georgia", stack: "Georgia, serif" },
   { name: "Times New Roman", stack: "'Times New Roman', Times, serif" },
-  { name: "Verdana", stack: "Verdana, Geneva, sans-serif" },
-  { name: "Trebuchet MS", stack: "'Trebuchet MS', Helvetica, sans-serif" },
-  { name: "Tahoma", stack: "Tahoma, Geneva, sans-serif" },
+  {
+    name: "Palatino",
+    stack: "'Palatino Linotype', Palatino, 'Book Antiqua', serif",
+  },
+  { name: "Garamond", stack: "Garamond, 'EB Garamond', Georgia, serif" },
+  {
+    name: "Monospace",
+    stack: MONOSPACE_FONT_STACK,
+    label_key: "common.font_family_monospace",
+  },
   { name: "Courier New", stack: "'Courier New', Courier, monospace" },
+  {
+    name: "Lucida Console",
+    stack: "'Lucida Console', Monaco, 'Courier New', monospace",
+  },
 ];
 
 export function is_allowed_font_family(family: string): boolean {
@@ -64,22 +89,105 @@ export function is_allowed_font_family(family: string): boolean {
   );
 }
 
+function primary_font_family(css: string): string {
+  return (
+    css
+      .split(",")[0]
+      ?.trim()
+      .replace(/^["']|["']$/g, "")
+      .toLowerCase() ?? ""
+  );
+}
+
 export function font_family_option_from_css(
   css: string,
-): { name: string; stack: string } | null {
-  const primary = css
-    .split(",")[0]
-    ?.trim()
-    .replace(/^["']|["']$/g, "")
-    .toLowerCase();
+): FontFamilyOption | null {
+  const primary = primary_font_family(css);
 
   if (!primary) return null;
 
   return (
     FONT_FAMILY_OPTIONS.find(
-      (option) => option.name.toLowerCase() === primary,
+      (option) =>
+        option.name.toLowerCase() === primary ||
+        primary_font_family(option.stack) === primary,
     ) ?? null
   );
+}
+
+function resolved_font_family(node: Node, root: HTMLElement): string {
+  let element: HTMLElement | null =
+    node.nodeType === Node.ELEMENT_NODE
+      ? (node as HTMLElement)
+      : node.parentElement;
+
+  while (element && element !== root.parentElement) {
+    const inline = element.style?.fontFamily;
+
+    if (inline && inline !== "inherit") return inline;
+
+    const face =
+      element.tagName === "FONT" ? element.getAttribute("face") : null;
+
+    if (face) return face;
+
+    if (element === root) break;
+
+    element = element.parentElement;
+  }
+
+  return root.isConnected ? window.getComputedStyle(root).fontFamily : "";
+}
+
+export function selection_font_family(
+  root: HTMLElement,
+  range: Range,
+): string {
+  if (range.collapsed) {
+    const container =
+      range.startContainer.nodeType === Node.ELEMENT_NODE
+        ? (range.startContainer.childNodes[range.startOffset] ??
+          range.startContainer)
+        : range.startContainer;
+
+    return resolved_font_family(container, root);
+  }
+
+  const walker = document.createTreeWalker(
+    range.commonAncestorContainer,
+    NodeFilter.SHOW_TEXT,
+  );
+  const families = new Set<string>();
+  let first = "";
+  let node = walker.nextNode();
+
+  if (!node && range.commonAncestorContainer.nodeType === Node.TEXT_NODE) {
+    node = range.commonAncestorContainer;
+  }
+
+  while (node) {
+    const text = node.textContent ?? "";
+    const start = node === range.startContainer ? range.startOffset : 0;
+    const end = node === range.endContainer ? range.endOffset : text.length;
+
+    if (
+      range.intersectsNode(node) &&
+      text.slice(start, end).replace(/\u200B/g, "").trim() !== ""
+    ) {
+      const family = resolved_font_family(node, root);
+
+      if (!first) first = family;
+      families.add(primary_font_family(family));
+    }
+
+    node = walker.nextNode();
+  }
+
+  if (families.size === 0) {
+    return resolved_font_family(range.startContainer, root);
+  }
+
+  return families.size === 1 ? first : "";
 }
 
 export function replace_font_element(
@@ -239,6 +347,10 @@ export function escaped_html_to_plain_text(html: string): string | null {
     .join("\n");
 }
 
+export function preserve_plain_spaces(escaped_line: string): string {
+  return escaped_line.replace(/^ /, "&nbsp;").replace(/ {2}/g, " &nbsp;");
+}
+
 export function plain_text_to_editor_html(text: string): string {
   return text
     .replace(/\r\n?/g, "\n")
@@ -246,7 +358,7 @@ export function plain_text_to_editor_html(text: string): string {
     .map((line) =>
       line === ""
         ? "<div><br></div>"
-        : `<div>${escape_html(line).replace(/ {2}/g, " &nbsp;")}</div>`,
+        : `<div>${preserve_plain_spaces(escape_html(line))}</div>`,
     )
     .join("");
 }
@@ -507,6 +619,7 @@ export interface UseEditorReturn {
   apply_signature: (html: string | null) => void;
   set_font_color: (color: string) => void;
   set_background_color: (color: string) => void;
+  remove_background_color: () => void;
   set_font_size: (size: FontSizeLabel) => void;
   set_font_family: (family: string) => void;
 
@@ -529,9 +642,8 @@ export interface UseEditorReturn {
   selected_image: ImageResizeState;
   deselect_image: () => void;
   start_image_resize: (
-    e: React.MouseEvent,
-    handle: string,
-    container_ref: React.RefObject<HTMLElement>,
+    e: React.PointerEvent,
+    handle: ImageResizeHandle,
   ) => void;
   delete_selected_image: () => void;
   set_image_width: (width: number) => void;

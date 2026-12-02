@@ -96,15 +96,18 @@ export function ConfirmModal({
           )}
         </div>
 
-        <AlertDialogFooter className="flex-row gap-3 px-6 pb-6 pt-2 sm:justify-end">
+        <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end">
           <AlertDialogCancel asChild>
-            <Button className="mt-0 max-sm:flex-1" variant="outline">
+            <Button
+              className="mt-0 whitespace-nowrap max-sm:flex-1"
+              variant="outline"
+            >
               {t("common.cancel")}
             </Button>
           </AlertDialogCancel>
           <AlertDialogAction asChild>
             <Button
-              className="max-sm:flex-1"
+              className="whitespace-nowrap max-sm:flex-1"
               variant={is_destructive ? "destructive" : "primary"}
               onClick={on_confirm}
             >
@@ -123,6 +126,8 @@ interface EmptyTrashModalProps {
   is_emptying: boolean;
   on_confirm: () => void;
   on_cancel: () => void;
+  dont_ask?: boolean;
+  on_dont_ask_change?: (value: boolean) => void;
 }
 
 export function EmptyTrashModal({
@@ -131,6 +136,8 @@ export function EmptyTrashModal({
   is_emptying,
   on_confirm,
   on_cancel,
+  dont_ask = false,
+  on_dont_ask_change,
 }: EmptyTrashModalProps): React.ReactElement {
   const { t } = use_i18n();
 
@@ -149,12 +156,30 @@ export function EmptyTrashModal({
               {t("mail.empty_trash_description", { count: trash_count })}
             </AlertDialogDescription>
           </AlertDialogHeader>
+
+          {on_dont_ask_change && (
+            <label
+              className="inline-flex items-center gap-2 cursor-pointer select-none mt-5"
+              htmlFor="dont-ask-empty-trash-checkbox"
+            >
+              <Checkbox
+                checked={dont_ask}
+                id="dont-ask-empty-trash-checkbox"
+                onCheckedChange={(checked) =>
+                  on_dont_ask_change(checked === true)
+                }
+              />
+              <span className="text-[13px] text-txt-muted">
+                {t("common.dont_ask_again")}
+              </span>
+            </label>
+          )}
         </div>
 
-        <AlertDialogFooter className="flex-row gap-3 px-6 pb-6 pt-2 sm:justify-end">
+        <AlertDialogFooter className="flex-row flex-wrap gap-3 px-6 pb-6 pt-2 sm:justify-end">
           <AlertDialogCancel asChild>
             <Button
-              className="mt-0 max-sm:flex-1"
+              className="mt-0 whitespace-nowrap max-sm:flex-1"
               disabled={is_emptying}
               variant="outline"
             >
@@ -163,7 +188,7 @@ export function EmptyTrashModal({
           </AlertDialogCancel>
           <AlertDialogAction asChild>
             <Button
-              className="max-sm:flex-1"
+              className="whitespace-nowrap max-sm:flex-1"
               disabled={is_emptying}
               is_loading={is_emptying}
               variant="destructive"

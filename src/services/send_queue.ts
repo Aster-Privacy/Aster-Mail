@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { priority_request_field } from "@/services/mail_priority";
 import type {
   EmailParams,
   QueueCallbacks,
@@ -85,6 +86,7 @@ import {
   type SendEmailPayload,
 } from "@/native/offline_queue";
 import { ignore_error } from "@/lib/ignore_error";
+import { prepare_outgoing_html } from "@/lib/outgoing_trailing_blanks";
 import { device_traces_erased } from "@/lib/device_erase_latch";
 import { emit_email_sent } from "@/hooks/mail_events";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
@@ -242,7 +244,7 @@ class SendQueue {
       in_reply_to: email.in_reply_to,
       force_pgp: email.force_pgp,
       pgp_recipients: email.pgp_recipients,
-      allow_non_post_quantum: email.allow_non_post_quantum,
+      post_quantum_grant: email.post_quantum_grant,
       scheduled_time,
       timeout_id,
       callbacks: {
@@ -267,11 +269,11 @@ class SendQueue {
     return cancelled;
   }
 
-  async send_now(id: string): Promise<void> {
+  async send_now(id: string): Promise<boolean> {
     const current_email = this.find_and_remove(id);
 
     if (!current_email) {
-      return;
+      return false;
     }
 
     window.clearTimeout(current_email.timeout_id);
@@ -298,6 +300,8 @@ class SendQueue {
         );
       }
     });
+
+    return true;
   }
 
   get_queued(): QueuedEmailInternal | null {
@@ -373,6 +377,7 @@ export function queue_email(
   return send_queue.queue(
     {
       ...email,
+      body: prepare_outgoing_html(email.body),
       on_error: wrapped_error_handler,
     },
     delay_ms,
@@ -404,8 +409,8 @@ export function cancel_send(id: string): QueuedEmail | null {
   };
 }
 
-export async function send_now(id: string): Promise<void> {
-  await send_queue.send_now(id);
+export async function send_now(id: string): Promise<boolean> {
+  return send_queue.send_now(id);
 }
 
 export function get_queued_email(): QueuedEmail | null {
@@ -596,7 +601,7 @@ async function prepare_email_with_plans(
     bundled_body_for_recipient,
     { to: email.to, cc: email.cc, bcc: email.bcc },
     sender_email,
-    email.allow_non_post_quantum === true,
+    email.post_quantum_grant,
   );
 
   const internal_copy_is_encrypted = is_encrypted || !!internal_encrypted_body;
@@ -644,6 +649,7 @@ async function prepare_email_with_plans(
     sender_alias_hash: email.sender_alias_hash,
     sender_display_name: email.sender_display_name,
     attachments: email.attachments,
+    priority: email.priority,
     scheduled_time: Date.now(),
     timeout_id: 0,
     callbacks: {
@@ -727,7 +733,9 @@ async function prepare_email_with_plans(
       : {}),
     client_send_id: resolve_client_send_id(email.client_send_id),
     ...(email.is_plain_text ? { plain_text: true } : {}),
+    ...priority_request_field(email.priority),
     ...(client_copies ? { external_pgp_bodies: client_copies } : {}),
+    primary_only_signing: true,
     obscure_subject,
   };
 
@@ -769,7 +777,10 @@ export async function queue_email_to_server(
   callbacks: ServerQueueCallbacks = {},
 ): Promise<ServerQueueResult | null> {
   try {
-    const prepared = await prepare_email_for_server_queue(email);
+    const prepared = await prepare_email_for_server_queue({
+      ...email,
+      body: prepare_outgoing_html(email.body),
+    });
 
     if (!prepared) {
       return null;

@@ -21,6 +21,7 @@
 import type { DecryptedThreadMessage } from "@/types/thread";
 import type { MailItemMetadata } from "@/types/email";
 import type { ThreadMessageItem } from "./api/mail_threads";
+import type { ThreadContentField } from "./thread_content_fields";
 
 import { on_vault_cleared } from "./crypto/memory_key_store";
 import {
@@ -28,6 +29,7 @@ import {
   register_sealed_attachment_manifest,
 } from "./crypto/inbound_attachment_keys";
 import { LOCKDOWN_CHANGED_EVENT } from "./lockdown_store";
+import { were_decrypted_mime_attachments_evicted } from "./decrypted_mime_attachments";
 
 const MAX_CONTENT_ENTRIES = 100;
 const MAX_CONTENT_CHARS = 8_000_000;
@@ -42,23 +44,7 @@ export const HIDDEN_PAGE_PURGE_MS = 180_000;
 
 export type ThreadMessageContent = Pick<
   DecryptedThreadMessage,
-  | "sender_name"
-  | "sender_email"
-  | "display_sender_name"
-  | "display_sender_email"
-  | "forwarding_service"
-  | "subject"
-  | "body"
-  | "html_content"
-  | "text_part"
-  | "e2e_verified"
-  | "e2e_sender_bound"
-  | "e2e_details_sealed"
-  | "sent_encryption_scope"
-  | "to_recipients"
-  | "cc_recipients"
-  | "bcc_recipients"
-  | "raw_headers"
+  ThreadContentField
 > & {
   sent_at?: string;
   attachment_keys?: unknown;
@@ -339,6 +325,10 @@ function admit_content(thread_token: string): ThreadState | null {
   return threads.get(thread_token) === state ? state : null;
 }
 
+export function ciphertext_fingerprint(value: string | undefined): string {
+  return fingerprint(value);
+}
+
 function fingerprint(value: string | undefined): string {
   const text = value ?? "";
   let h1 = 0xdeadbeef;
@@ -428,9 +418,12 @@ export async function decrypt_thread_content_cached(
   const key = content_key(msg, user_email);
   const hit = content_cache.get(msg.id, key, thread_token);
 
-  if (hit !== null) {
-    register_sealed_attachment_manifest(msg.id, hit.sealed_attachment_manifest);
+  if (
+    hit !== null &&
+    !were_decrypted_mime_attachments_evicted(msg.id, hit.decrypted_content_tag)
+  ) {
     register_envelope_attachment_keys(msg.id, hit);
+    register_sealed_attachment_manifest(msg.id, hit.sealed_attachment_manifest);
 
     return hit;
   }
@@ -490,12 +483,60 @@ export async function decrypt_thread_metadata_cached(
   return flags;
 }
 
+export interface CachedReaction {
+  emoji: string;
+  reactor_email: string;
+}
+
+const REACTION_CACHE_LIMIT = 256;
+const reaction_cache = new Map<string, CachedReaction>();
+
+export function reaction_cache_key(
+  mail_item_id: string,
+  user_email: string,
+  encrypted_envelope: string | undefined,
+  envelope_nonce: string | undefined,
+): string {
+  return [
+    mail_item_id,
+    user_email.toLowerCase(),
+    fingerprint(encrypted_envelope),
+    fingerprint(envelope_nonce),
+  ].join("|");
+}
+
+export function get_cached_reaction(key: string): CachedReaction | null {
+  const hit = reaction_cache.get(key);
+
+  if (!hit) return null;
+  reaction_cache.delete(key);
+  reaction_cache.set(key, hit);
+
+  return { ...hit };
+}
+
+export function remember_reaction(key: string, value: CachedReaction): void {
+  register_listeners();
+  if (content_suspended || page_hidden()) return;
+
+  reaction_cache.delete(key);
+  reaction_cache.set(key, { ...value });
+
+  while (reaction_cache.size > REACTION_CACHE_LIMIT) {
+    const oldest = reaction_cache.keys().next();
+
+    if (oldest.done) return;
+    reaction_cache.delete(oldest.value);
+  }
+}
+
 export function thread_decrypt_cache_size(): number {
   return content_cache.size;
 }
 
 export function clear_thread_decrypt_cache(): void {
   content_cache.clear();
+  reaction_cache.clear();
   metadata_cache.clear();
   generation += 1;
   closed_threads.clear();

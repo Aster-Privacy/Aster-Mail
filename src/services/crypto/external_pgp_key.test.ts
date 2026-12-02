@@ -39,6 +39,14 @@ const h = vi.hoisted(() => ({
   put_results: [] as unknown[],
   on_challenge: null as null | (() => void),
   on_put: null as null | (() => void),
+  verifying: true,
+}));
+
+vi.mock("@/services/crypto/storage_write_key", () => ({
+  load_verifying_storage_key_bytes: async () =>
+    h.verifying && h.vault?.data_kek
+      ? Uint8Array.from(atob(h.vault.data_kek), (c) => c.charCodeAt(0))
+      : null,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -98,6 +106,7 @@ import { reset_pgp_decrypt_pool } from "@/workers/pgp_decrypt_pool";
 import {
   clear_external_pgp_key,
   delete_external_key,
+  export_external_public_key,
   get_external_decryption_keys,
   get_external_key_state,
   get_external_signing_key,
@@ -147,6 +156,7 @@ beforeEach(() => {
   h.put_results = [];
   h.on_challenge = null;
   h.on_put = null;
+  h.verifying = true;
   vi.mocked(api_client.put).mockClear();
   vi.mocked(api_client.post).mockClear();
   vi.mocked(api_client.delete).mockClear();
@@ -187,6 +197,28 @@ async function server_record(
     ...overrides,
   };
 }
+
+describe("external key storage key", () => {
+  it("refuses to wrap the key without a verifying storage key", async () => {
+    const prepared = await prepare(first_armored);
+
+    h.verifying = false;
+
+    const result = await upload_external_key(prepared);
+
+    expect(result).toEqual({ ok: false, code: "MASTER_KEY_REQUIRED" });
+    expect(api_client.post).not.toHaveBeenCalled();
+    expect(api_client.put).not.toHaveBeenCalled();
+    expect(get_external_signing_key()).toBeNull();
+  });
+
+  it("wraps the key when the storage key verifies", async () => {
+    const result = await upload_external_key(await prepare(first_armored));
+
+    expect(result.ok).toBe(true);
+    expect(api_client.put).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("external key account switching", () => {
   it("does not adopt the key when the account changes before the upload", async () => {
@@ -395,6 +427,64 @@ describe("choosing the signing key", () => {
     expect(await resolve_external_signing_key()).toBeNull();
     expect(api_client.get).toHaveBeenCalledTimes(1);
     expect(get_external_key_state().record?.published).toBe(false);
+  });
+});
+
+describe("exporting the external public key", () => {
+  it("exports the public half of the unlocked key", async () => {
+    expect((await upload_external_key(await prepare(first_armored))).ok).toBe(
+      true,
+    );
+
+    const exported = await openpgp.readKey({
+      armoredKey: export_external_public_key()!,
+    });
+
+    expect(exported.isPrivate()).toBe(false);
+    expect(exported.getFingerprint().toLowerCase()).toBe(
+      await fingerprint_of(first_armored),
+    );
+  });
+
+  it("ignores a public key the server swapped into the record", async () => {
+    expect((await upload_external_key(await prepare(first_armored))).ok).toBe(
+      true,
+    );
+    await set_external_key_published(true);
+
+    const server_armored = (
+      await openpgp.readPrivateKey({ armoredKey: second_armored })
+    )
+      .toPublic()
+      .armor();
+
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 10 * 60 * 1000);
+    vi.mocked(api_client.get).mockResolvedValueOnce({
+      data: {
+        key: await server_record(first_armored, {
+          published: true,
+          public_key_armored: server_armored,
+        }),
+      },
+    } as never);
+    await resolve_external_signing_key();
+
+    expect(get_external_key_state().record?.public_key_armored).toBe(
+      server_armored,
+    );
+
+    const exported = await openpgp.readKey({
+      armoredKey: export_external_public_key()!,
+    });
+
+    expect(exported.getFingerprint().toLowerCase()).toBe(
+      await fingerprint_of(first_armored),
+    );
+    expect(export_external_public_key()).not.toBe(server_armored);
+  });
+
+  it("exports nothing when no key is unlocked", () => {
+    expect(export_external_public_key()).toBeNull();
   });
 });
 

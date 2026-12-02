@@ -127,7 +127,7 @@ export function EmailStep({
             }}
           >
             <div
-              className="absolute top-1 bottom-1 rounded-[8px] transition-all duration-200 ease-out"
+              className="absolute top-1 bottom-1 rounded-md transition-all duration-200 ease-out"
               style={{
                 background: "var(--bg-tertiary)",
                 width: "calc(50% - 4px)",
@@ -135,14 +135,14 @@ export function EmailStep({
               }}
             />
             <button
-              className={`relative flex-1 h-8 rounded-[8px] text-sm font-medium transition-colors duration-150 ${email_domain === "astermail.org" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
+              className={`relative flex-1 h-8 rounded-md text-sm font-medium transition-colors duration-150 ${email_domain === "astermail.org" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
               type="button"
               onClick={() => set_email_domain("astermail.org")}
             >
               @astermail.org
             </button>
             <button
-              className={`relative flex-1 h-8 rounded-[8px] text-sm font-medium transition-colors duration-150 ${email_domain === "aster.cx" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
+              className={`relative flex-1 h-8 rounded-md text-sm font-medium transition-colors duration-150 ${email_domain === "aster.cx" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
               type="button"
               onClick={() => set_email_domain("aster.cx")}
             >

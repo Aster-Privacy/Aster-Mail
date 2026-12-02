@@ -50,7 +50,10 @@ import { use_subscriptions } from "@/hooks/use_subscriptions";
 import { use_document_title } from "@/hooks/use_document_title";
 import { use_keyboard_shortcuts } from "@/hooks/use_keyboard_shortcuts";
 import { use_key_rotation } from "@/hooks/use_key_rotation";
-import { lock_all_folders } from "@/hooks/use_protected_folder";
+import {
+  lock_all_folders,
+  lock_folder_left_behind,
+} from "@/hooks/use_protected_folder";
 import {
   MAIL_EVENTS,
   emit_folders_changed,
@@ -92,9 +95,19 @@ import { subscribe_notification_opens } from "@/native/desktop_notification_brid
 import { open_message_in_view_mode } from "@/components/toast/toast_action_router";
 import { on_user_opened_mail } from "@/services/user_opened_mail";
 import {
+  email_id_from_hash,
+  resolve_welcome_auto_open,
+} from "@/lib/stale_open_email";
+import {
+  FORWARD_AS_ATTACHMENT_EVENT,
+  type ForwardAsAttachmentDetail,
+} from "@/services/forward_as_attachment";
+import {
   build_alias_view,
   parse_alias_direction,
 } from "@/hooks/email_list_helpers/alias_view";
+import { OAUTH_EXTERNAL_LIMIT_REASON } from "@/lib/external_account_modes";
+import { show_plan_limit_upgrade } from "@/stores/upgrade_store";
 
 export interface ForwardData {
   sender_name: string;
@@ -273,6 +286,11 @@ export function use_index_page_state() {
       }, 600);
 
       return;
+    } else if (
+      oauth_status === "error" &&
+      raw_reason === OAUTH_EXTERNAL_LIMIT_REASON
+    ) {
+      show_plan_limit_upgrade({ resource: "external accounts" });
     } else if (oauth_status === "error") {
       const reason_key_map: Record<string, string> = {
         provider_denied: "settings.oauth_reason_provider_denied",
@@ -610,18 +628,23 @@ export function use_index_page_state() {
 
     if (!should_open) return;
     if (location.hash.startsWith("#")) return;
-    if (Object.keys(email_subject_map).length === 0) return;
 
-    const welcome_entry = Object.entries(email_subject_map).find(
-      ([, subject]) => subject.toLowerCase().includes("welcome to aster"),
-    );
+    const welcome = resolve_welcome_auto_open(email_subject_map);
 
-    if (welcome_entry) {
-      has_auto_opened_welcome.current = true;
-      localStorage.removeItem("show_onboarding");
-      handle_navigate_to(welcome_entry[0]);
+    if (welcome.kind === "wait") return;
+
+    has_auto_opened_welcome.current = true;
+    localStorage.removeItem("show_onboarding");
+
+    if (welcome.kind !== "open") return;
+
+    set_preview_local_email(null);
+    if (use_popup_mode) {
+      set_popup_email_id(welcome.email_id);
+    } else {
+      set_split_email_id(welcome.email_id);
     }
-  }, [email_subject_map, handle_navigate_to, location.hash]);
+  }, [email_subject_map, location.hash, use_popup_mode]);
 
   const handle_email_click = useCallback(
     (id: string) => {
@@ -692,7 +715,7 @@ export function use_index_page_state() {
 
       return;
     }
-    const hash_id = location.hash.startsWith("#") ? location.hash.slice(1) : "";
+    const hash_id = email_id_from_hash(location.hash);
 
     if (!hash_id) return;
     const open_id = use_popup_mode
@@ -855,7 +878,7 @@ export function use_index_page_state() {
     if (!vault || !current_account_id) return;
     if (is_mobile) return;
 
-    const hash_id = location.hash.startsWith("#") ? location.hash.slice(1) : "";
+    const hash_id = email_id_from_hash(location.hash);
 
     if (!hash_id) return;
 
@@ -1035,6 +1058,8 @@ export function use_index_page_state() {
         emit_mail_soft_refresh();
       }
 
+      const partially_moved = result.failed_ids.length > 0;
+
       const left_inbox = current_view === "inbox" || current_view === "";
 
       if (is_inbox_like_view) {
@@ -1054,8 +1079,12 @@ export function use_index_page_state() {
       emit_mail_stats_stale();
 
       show_action_toast({
-        message:
-          moved_ids.length === 1
+        message: partially_moved
+          ? t("common.bulk_action_partially_applied", {
+              count: moved_ids.length,
+              total: email_ids.length,
+            })
+          : moved_ids.length === 1
             ? t("common.moved_to_folder", { folder: folder_name })
             : t("common.conversations_moved_to_folder", {
                 count: moved_ids.length,
@@ -1170,9 +1199,12 @@ export function use_index_page_state() {
   );
 
   useEffect(() => {
-    if (location.pathname !== "/compose") return;
-
     const to_param = search_params.get("to");
+    const is_compose_path = location.pathname === "/compose";
+
+    if (!is_compose_path && !(to_param && /^\s*mailto:/i.test(to_param))) {
+      return;
+    }
 
     if (!to_param) {
       open_compose_instance();
@@ -1181,7 +1213,7 @@ export function use_index_page_state() {
       return;
     }
 
-    const mailto_draft = /^mailto:/i.test(to_param)
+    const mailto_draft = /^\s*mailto:/i.test(to_param)
       ? parse_mailto_link(to_param)
       : null;
 
@@ -1190,7 +1222,7 @@ export function use_index_page_state() {
     } else {
       open_compose_instance(null, to_param);
     }
-    navigate("/", { replace: true });
+    navigate(is_compose_path ? "/" : location.pathname, { replace: true });
   }, [
     location.pathname,
     search_params,
@@ -1263,6 +1295,30 @@ export function use_index_page_state() {
     return () =>
       window.removeEventListener("astermail:undo-send", handle_undo_send);
   }, [is_mobile, open_compose_instance, t]);
+
+  useEffect(() => {
+    const handle_forward_as_attachment = (e: Event) => {
+      const detail = (e as CustomEvent<ForwardAsAttachmentDetail>).detail;
+
+      if (!detail?.files?.length) return;
+      close_settings();
+      open_compose_instance(null, undefined, undefined, {
+        initial_attachments: detail.files,
+        initial_subject: detail.subject,
+      });
+    };
+
+    window.addEventListener(
+      FORWARD_AS_ATTACHMENT_EVENT,
+      handle_forward_as_attachment,
+    );
+
+    return () =>
+      window.removeEventListener(
+        FORWARD_AS_ATTACHMENT_EVENT,
+        handle_forward_as_attachment,
+      );
+  }, [close_settings, open_compose_instance]);
 
   useEffect(() => {
     const handle_prefilled_compose = (e: Event) => {
@@ -1738,6 +1794,11 @@ export function use_index_page_state() {
       },
       on_command_palette: () => set_is_command_palette_open((open) => !open),
       on_show_shortcuts: () => set_is_shortcuts_open(true),
+      on_lock_folders: () => {
+        if (lock_all_folders() > 0) {
+          show_toast(t("common.folders_locked_notice"), "success");
+        }
+      },
     },
   });
 
@@ -1766,17 +1827,14 @@ export function use_index_page_state() {
   }, [current_view, location.state]);
 
   useEffect(() => {
-    const was_folder = previous_view.current.startsWith("folder-");
-    const is_folder = current_view.startsWith("folder-");
+    const left_view = previous_view.current;
 
     previous_view.current = current_view;
 
     if (
-      was_folder &&
-      !is_folder &&
-      preferences.protected_folder_lock_mode === "on_leave"
+      preferences.protected_folder_lock_mode === "on_leave" &&
+      lock_folder_left_behind(left_view, current_view)
     ) {
-      lock_all_folders();
       emit_folders_changed();
     }
   }, [current_view, preferences.protected_folder_lock_mode]);

@@ -21,7 +21,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { NoSymbolIcon } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
@@ -36,6 +35,11 @@ import { use_email_detail } from "@/components/email/hooks/use_email_detail";
 import { EmailDetailHeader } from "@/components/email/email_detail/email_detail_header";
 import { EmailDetailBody } from "@/components/email/email_detail/email_detail_body";
 import { use_spam_confirm } from "@/components/email/use_spam_confirm";
+import { use_block_sender_confirm } from "@/components/email/use_block_sender_confirm";
+import {
+  reportable_message,
+  use_phishing_reported,
+} from "@/components/email/viewer_shared/report_phishing";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { show_toast } from "@/components/toast/simple_toast";
 import { block_sender } from "@/services/api/blocked_senders";
@@ -45,10 +49,13 @@ import { read_settings_navigation } from "@/lib/settings_links";
 import { use_compose_host } from "@/components/toast/use_toast_action_hosts";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 import { is_mail_item_in_trash } from "@/components/email/viewer_shared/trash_placement";
+import { use_email_detail_shortcuts } from "@/components/email/email_detail/use_email_detail_shortcuts";
 
 export default function EmailDetailPage() {
   const reduce_motion = use_should_reduce_motion();
   const { request_spam, spam_confirm_dialog } = use_spam_confirm();
+  const { request_block_sender, block_sender_dialog } =
+    use_block_sender_confirm();
   const detail = use_email_detail();
 
   use_compose_host({
@@ -63,6 +70,36 @@ export default function EmailDetailPage() {
   const active_message =
     detail.thread_messages?.find((m) => m.id === detail.email_id) ??
     detail.thread_messages?.[detail.thread_messages.length - 1];
+  const phishing_target = reportable_message(
+    detail.thread_messages,
+    detail.email_id,
+    detail.current_user_email,
+  );
+  const phishing_target_reported = use_phishing_reported(phishing_target?.id);
+
+  use_email_detail_shortcuts({
+    enabled: detail.preferences.keyboard_shortcuts_enabled !== false,
+    has_email: !!detail.email,
+    is_any_modal_open:
+      detail.compose_instances.length > 0 ||
+      detail.is_reply_modal_open ||
+      detail.is_forward_modal_open ||
+      detail.is_archive_confirm_open ||
+      detail.is_trash_confirm_open ||
+      !!detail.pending_permanent_delete_id ||
+      detail.is_block_sender_modal_open ||
+      !!detail.view_source_message,
+    is_trashed: is_mail_item_in_trash(detail.mail_item),
+    is_popup,
+    confirm_before_archive: detail.preferences.confirm_before_archive,
+    confirm_before_delete: detail.preferences.confirm_before_delete,
+    navigate,
+    handle_archive: detail.handle_archive,
+    handle_trash: detail.handle_trash,
+    set_is_archive_confirm_open: detail.set_is_archive_confirm_open,
+    set_is_trash_confirm_open: detail.set_is_trash_confirm_open,
+    on_compose: () => detail.open_compose(),
+  });
 
   const handle_block_sender_confirm = async () => {
     detail.set_is_block_sender_modal_open(false);
@@ -121,7 +158,7 @@ export default function EmailDetailPage() {
           className={`flex-1 min-h-0 min-w-0 flex flex-col overflow-clip ${is_popup ? "" : "p-1 md:p-2"}`}
         >
           <div
-            className={`flex-1 w-full overflow-clip flex flex-col transition-colors duration-200 bg-[var(--bg-primary)] ${is_popup ? "" : "rounded-lg md:rounded-xl border border-[var(--border-primary)]"}`}
+            className={`flex-1 min-h-0 w-full overflow-clip flex flex-col transition-colors duration-200 bg-[var(--bg-primary)] ${is_popup ? "" : "rounded-lg md:rounded-xl border border-[var(--border-primary)]"}`}
           >
             <EmailDetailHeader
               can_go_newer={detail.can_go_newer}
@@ -142,7 +179,20 @@ export default function EmailDetailPage() {
                       )
                   : undefined
               }
+              handle_report_phishing={
+                phishing_target
+                  ? () =>
+                      request_spam(
+                        () =>
+                          detail.handle_per_message_report_phishing(
+                            phishing_target,
+                          ),
+                        phishing_target.is_spam === true,
+                      )
+                  : undefined
+              }
               handle_trash={detail.handle_trash}
+              is_phishing_reported={phishing_target_reported}
               handle_view_source={
                 active_message
                   ? () => detail.handle_per_message_view_source(active_message)
@@ -163,7 +213,9 @@ export default function EmailDetailPage() {
             <EmailDetailBody
               current_user_email={detail.current_user_email}
               email={detail.email}
+              email_id={detail.email_id}
               error={detail.error}
+              is_offline_copy={detail.is_offline_copy}
               handle_edit_thread_draft={detail.handle_edit_thread_draft}
               handle_per_message_archive={detail.handle_per_message_archive}
               handle_per_message_not_spam={
@@ -173,8 +225,9 @@ export default function EmailDetailPage() {
               }
               handle_per_message_print={detail.handle_per_message_print}
               handle_per_message_report_phishing={(msg) =>
-                request_spam(() =>
-                  detail.handle_per_message_report_phishing(msg),
+                request_spam(
+                  () => detail.handle_per_message_report_phishing(msg),
+                  msg.is_spam === true,
                 )
               }
               handle_per_message_trash={detail.handle_per_message_trash}
@@ -191,6 +244,7 @@ export default function EmailDetailPage() {
                 detail.handle_external_content_detected
               }
               pending_thread_count={detail.pending_thread_count}
+              on_block_message_sender={request_block_sender}
               set_is_block_sender_modal_open={
                 detail.set_is_block_sender_modal_open
               }
@@ -205,6 +259,7 @@ export default function EmailDetailPage() {
       </div>
 
       {spam_confirm_dialog}
+      {block_sender_dialog}
 
       <AnimatePresence>
         {detail.is_block_sender_modal_open && detail.email && (
@@ -230,19 +285,14 @@ export default function EmailDetailPage() {
             <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm z-50 px-4 sm:px-0">
               <motion.div
                 animate={{ opacity: 1, scale: 1 }}
-                className="rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] p-4 sm:p-6"
+                className="rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] p-4 sm:p-6"
                 exit={{ opacity: 0, scale: 0.95 }}
                 initial={reduce_motion ? false : { opacity: 0, scale: 0.95 }}
                 transition={{ duration: reduce_motion ? 0 : 0.15 }}
               >
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-                    <NoSymbolIcon className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
-                  </div>
-                  <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)]">
-                    {detail.t("mail.block_sender")}
-                  </h2>
-                </div>
+                <h2 className="mb-4 text-base sm:text-lg font-semibold text-[var(--text-primary)]">
+                  {detail.t("mail.block_sender")}
+                </h2>
 
                 <div className="flex items-center gap-2 sm:gap-3 mb-4 p-2 sm:p-3 rounded-lg bg-[var(--bg-secondary)]">
                   <ProfileAvatar
@@ -301,11 +351,19 @@ export default function EmailDetailPage() {
         variant="info"
       />
       <ConfirmationModal
+        show_dont_ask_again
         confirm_text={detail.t("mail.delete_permanently")}
         is_open={!!detail.pending_permanent_delete_id}
         message={detail.t("mail.delete_email_confirmation")}
         on_cancel={() => detail.set_pending_permanent_delete_id(null)}
         on_confirm={detail.confirm_permanent_delete}
+        on_dont_ask_again={async () => {
+          detail.update_preference(
+            "confirm_before_permanent_delete",
+            false,
+            true,
+          );
+        }}
         title={detail.t("mail.delete_permanently_question")}
         variant="danger"
       />

@@ -86,10 +86,10 @@ function ComposeWindowFallback({
       aria-label={t("common.loading")}
       className={`flex items-center justify-center shadow-[var(--aster-floating-shadow)] overflow-hidden bg-[var(--aster-dialog-bg,var(--modal-bg))] text-txt-muted ${
         shell_mode === "minimized"
-          ? "h-[53px] rounded-t-[var(--aster-radius-floating,16px)]"
+          ? "h-[53px] rounded-t-[var(--aster-radius-floating)]"
           : shell_mode === "expanded"
-            ? "fixed inset-4 z-50 rounded-[var(--aster-radius-floating,16px)]"
-            : "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-t-[var(--aster-radius-floating,16px)]"
+            ? "fixed inset-4 z-50 rounded-[var(--aster-radius-floating)]"
+            : "fixed inset-0 z-50 sm:relative sm:inset-auto sm:z-auto rounded-none sm:rounded-t-[var(--aster-radius-floating)]"
       }`}
       role="status"
       style={
@@ -139,7 +139,14 @@ export interface ComposeInstance {
   initial_to?: string;
   initial_ghost_mode?: boolean;
   initial_from_alias?: string | null;
+  initial_attachments?: File[];
+  initial_subject?: string;
   is_minimized: boolean;
+}
+
+export interface ComposeOpenExtras {
+  initial_attachments?: File[];
+  initial_subject?: string;
 }
 
 interface ComposeManagerProps {
@@ -170,6 +177,7 @@ export function use_compose_manager() {
       edit_draft?: EditDraftData | null,
       initial_to?: string,
       initial_ghost_mode?: boolean,
+      extras?: ComposeOpenExtras,
     ) => {
       const current = instances_ref.current;
       const draft_owner = edit_draft
@@ -214,6 +222,8 @@ export function use_compose_manager() {
           edit_draft,
           initial_to,
           initial_ghost_mode,
+          initial_attachments: extras?.initial_attachments,
+          initial_subject: extras?.initial_subject,
           initial_from_alias: edit_draft
             ? null
             : selected_alias_from_location(
@@ -376,8 +386,10 @@ export function ComposeManager({
                 >
                   <ComposeWindow
                     edit_draft={instance.edit_draft}
+                    initial_attachments={instance.initial_attachments}
                     initial_from_alias={instance.initial_from_alias}
                     initial_ghost_mode={instance.initial_ghost_mode}
+                    initial_subject={instance.initial_subject}
                     initial_to={instance.initial_to}
                     instance_id={instance.id}
                     is_minimized={instance.is_minimized}

@@ -18,6 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  move_destination_message,
+  resolve_destination_folder_token,
+} from "@/hooks/email_actions/move_destination";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
@@ -43,6 +47,11 @@ import {
 import { PopupEmailActions } from "@/components/email/popup/popup_email_actions";
 import { PopupEmailBody } from "@/components/email/popup/popup_email_body";
 import { use_spam_confirm } from "@/components/email/use_spam_confirm";
+import { use_block_sender_confirm } from "@/components/email/use_block_sender_confirm";
+import {
+  reportable_message,
+  use_phishing_reported,
+} from "@/components/email/viewer_shared/report_phishing";
 import { use_popup_outside_close } from "@/components/email/hooks/use_popup_outside_close";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 
@@ -61,6 +70,8 @@ export function EmailPopupViewer({
   const reduce_motion = use_should_reduce_motion();
   const { preferences } = use_preferences();
   const { request_spam, spam_confirm_dialog } = use_spam_confirm();
+  const { request_block_sender, block_sender_dialog } =
+    use_block_sender_confirm();
 
   const viewer = use_popup_viewer({
     email_id,
@@ -72,6 +83,12 @@ export function EmailPopupViewer({
     snoozed_until,
     grouped_email_ids,
   });
+  const phishing_target = reportable_message(
+    viewer.thread_messages,
+    email_id,
+    viewer.user?.email,
+  );
+  const phishing_target_reported = use_phishing_reported(phishing_target?.id);
 
   use_popup_outside_close({
     enabled:
@@ -148,6 +165,7 @@ export function EmailPopupViewer({
       folder_move_in_flight.current = true;
 
       let failed = false;
+      let destination_token: string | null = target_folder_token;
 
       try {
         const cleared = await bulk_update_metadata_by_ids([email_id], {
@@ -166,6 +184,12 @@ export function EmailPopupViewer({
               );
 
           failed = results.some((result) => !!result.error);
+
+          if (!failed && !target_folder_token) {
+            destination_token = await resolve_destination_folder_token([
+              email_id,
+            ]);
+          }
         }
       } catch {
         failed = true;
@@ -200,9 +224,14 @@ export function EmailPopupViewer({
       emit_mail_changed();
       invalidate_mail_stats();
       show_action_toast({
-        message: target_folder_token
-          ? viewer.t("common.moved_to_folder", { folder: folder_name })
-          : viewer.t("common.moved_to_inbox_toast"),
+        message: move_destination_message(
+          viewer.t,
+          destination_token,
+          (token) =>
+            token === target_folder_token
+              ? folder_name
+              : folder_options.find((folder) => folder.id === token)?.name,
+        ),
         action_type: "restore",
         email_ids: [email_id],
       });
@@ -321,6 +350,7 @@ export function EmailPopupViewer({
       ref={viewer.popup_ref}
       animate={{ opacity: 1 }}
       className="fixed z-50 flex flex-col shadow-[var(--aster-floating-shadow)] bg-modal-bg"
+      data-reading-pane=""
       exit={{ opacity: 0 }}
       initial={reduce_motion ? false : { opacity: 0 }}
       style={{
@@ -333,7 +363,7 @@ export function EmailPopupViewer({
           : viewer.is_dragging
             ? "grabbing"
             : "default",
-        borderRadius: "var(--aster-radius-floating, 16px)",
+        borderRadius: "var(--aster-radius-floating)",
         willChange: "opacity",
       }}
       transition={{ duration: reduce_motion ? 0 : 0.15, ease: "easeOut" }}
@@ -360,6 +390,17 @@ export function EmailPopupViewer({
         on_fullscreen={viewer.handle_fullscreen}
         on_move_out_of_bin={bin_flag ? () => move_out_of_bin(null) : undefined}
         on_not_spam={viewer.handle_not_spam}
+        on_report_phishing={
+          phishing_target
+            ? () =>
+                request_spam(
+                  () =>
+                    viewer.handle_per_message_report_phishing(phishing_target),
+                  phishing_target.is_spam === true,
+                )
+            : undefined
+        }
+        is_phishing_reported={phishing_target_reported}
         on_pin_toggle={viewer.handle_pin_toggle}
         on_print={viewer.handle_print}
         on_read_toggle={viewer.handle_read_toggle}
@@ -382,6 +423,7 @@ export function EmailPopupViewer({
         decrypt_failed={viewer.decrypt_failed}
         decrypt_failed_created_at={viewer.decrypt_failed_created_at}
         email={viewer.email}
+        email_id={email_id}
         error={viewer.error}
         existing_draft={memoized_draft}
         external_content_mode={viewer.external_content_mode}
@@ -389,6 +431,7 @@ export function EmailPopupViewer({
         extraction_result={viewer.extraction_result}
         format_email_popup={viewer.format_email_popup}
         is_fullscreen={viewer.is_fullscreen}
+        is_offline_copy={viewer.is_offline_copy}
         is_spam={viewer.mail_item?.is_spam === true}
         is_trashed={viewer.mail_item?.is_trashed === true}
         label_hints={label_hints}
@@ -410,11 +453,17 @@ export function EmailPopupViewer({
         on_per_message_print={viewer.handle_per_message_print}
         on_per_message_reply={viewer.handle_per_message_reply}
         on_per_message_reply_all={viewer.handle_per_message_reply_all}
+        on_per_message_block_sender={request_block_sender}
         on_per_message_report_phishing={(msg) =>
-          request_spam(() => viewer.handle_per_message_report_phishing(msg))
+          request_spam(
+            () => viewer.handle_per_message_report_phishing(msg),
+            msg.is_spam === true,
+          )
         }
         on_per_message_trash={viewer.handle_per_message_trash}
+        on_retry={viewer.retry_load}
         on_toggle_message_read={viewer.handle_toggle_message_read}
+        payload_unavailable={viewer.payload_unavailable}
         pending_thread_count={viewer.pending_thread_count}
         snoozed_until={snoozed_until}
         t={viewer.t}
@@ -423,6 +472,7 @@ export function EmailPopupViewer({
         timestamp_date={viewer.timestamp_date}
       />
       {spam_confirm_dialog}
+      {block_sender_dialog}
       {viewer.permanent_delete_dialog}
     </motion.div>
   );

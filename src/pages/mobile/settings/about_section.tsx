@@ -30,6 +30,7 @@ import {
   write_dev_mode_cache,
 } from "@/lib/dev_mode_cache";
 import { show_toast } from "@/components/toast/simple_toast";
+import { clear_local_storage_keeping_login_v3_pins } from "@/services/crypto/login_v3";
 import { open_external } from "@/utils/open_link";
 
 function DevInfoRow({ label, value }: { label: string; value: string }) {
@@ -66,9 +67,8 @@ export function AboutSection({
 
     const load = async () => {
       const { get_dev_mode } = await import("@/services/api/preferences");
-      const { get_vault_from_memory } = await import(
-        "@/services/crypto/memory_key_store"
-      );
+      const { get_vault_from_memory } =
+        await import("@/services/crypto/memory_key_store");
 
       if (cancelled) return;
 
@@ -99,9 +99,8 @@ export function AboutSection({
     if (tap_count_ref.current >= 5) {
       tap_count_ref.current = 0;
       const { save_dev_mode } = await import("@/services/api/preferences");
-      const { get_vault_from_memory } = await import(
-        "@/services/crypto/memory_key_store"
-      );
+      const { get_vault_from_memory } =
+        await import("@/services/crypto/memory_key_store");
       const vault = get_vault_from_memory();
 
       if (!vault) return;
@@ -142,9 +141,8 @@ export function AboutSection({
 
   const handle_disable_dev_mode = useCallback(async () => {
     const { save_dev_mode } = await import("@/services/api/preferences");
-    const { get_vault_from_memory } = await import(
-      "@/services/crypto/memory_key_store"
-    );
+    const { get_vault_from_memory } =
+      await import("@/services/crypto/memory_key_store");
     const vault = get_vault_from_memory();
 
     if (!vault) return;
@@ -230,7 +228,7 @@ export function AboutSection({
             </SettingsGroup>
             <div className="px-4 pt-3">
               <button
-                className="w-full rounded-[16px] bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-danger)]"
+                className="w-full rounded-xl bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-danger)]"
                 type="button"
                 onClick={handle_disable_dev_mode}
               >
@@ -239,7 +237,7 @@ export function AboutSection({
             </div>
             <div className="px-4 pt-2">
               <button
-                className="w-full rounded-[16px] bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-accent)]"
+                className="w-full rounded-xl bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-accent)]"
                 type="button"
                 onClick={() => window.location.reload()}
               >
@@ -248,7 +246,7 @@ export function AboutSection({
             </div>
             <div className="px-4 pt-2">
               <button
-                className="w-full rounded-[16px] bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-accent)]"
+                className="w-full rounded-xl bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-accent)]"
                 type="button"
                 onClick={async () => {
                   if ("serviceWorker" in navigator) {
@@ -268,10 +266,10 @@ export function AboutSection({
             </div>
             <div className="px-4 pt-2 pb-4">
               <button
-                className="w-full rounded-[16px] bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-danger)]"
+                className="w-full rounded-xl bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-danger)]"
                 type="button"
                 onClick={async () => {
-                  localStorage.clear();
+                  clear_local_storage_keeping_login_v3_pins();
                   sessionStorage.clear();
                   if ("caches" in window) {
                     const names = await caches.keys();

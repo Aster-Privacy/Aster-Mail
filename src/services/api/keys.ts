@@ -24,6 +24,8 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import { api_client, type ApiResponse } from "./client";
 import { GHOST_DOMAIN } from "./ghost_aliases";
 
+import { strip_plus_tag } from "@/utils/address_dots";
+
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
 
@@ -31,6 +33,7 @@ interface PublicKeyResponse {
   username: string;
   public_key: string;
   internal?: boolean;
+  previous_public_keys?: string[];
 }
 
 export interface ExternalKeyFingerprintChange {
@@ -202,15 +205,96 @@ function set_cached_key(email: string, key: ExternalKeyInfo): void {
   }
 }
 
+export const RECIPIENT_KEY_MISS_TTL_MS = 10 * 60 * 1000;
+const MAX_RECIPIENT_KEY_MISSES = 500;
+
+const recipient_key_misses = new Map<
+  string,
+  { response: ApiResponse<PublicKeyResponse>; timestamp: number }
+>();
+const recipient_key_in_flight = new Map<
+  string,
+  Promise<ApiResponse<PublicKeyResponse>>
+>();
+
+function is_outside_address(email?: string): email is string {
+  return !!email && email.includes("@") && !is_internal_email(email);
+}
+
+function recipient_key_miss(): ApiResponse<PublicKeyResponse> {
+  return { error: "User not found", code: "NOT_FOUND", status: 404 };
+}
+
+function is_recipient_key_miss(
+  response: ApiResponse<PublicKeyResponse>,
+): boolean {
+  return response.code === "NOT_FOUND" || response.status === 404;
+}
+
+async function fetch_recipient_public_key(
+  username: string,
+  email: string | undefined,
+  outside: boolean,
+): Promise<ApiResponse<PublicKeyResponse>> {
+  const query = new URLSearchParams();
+
+  if (email) query.set("email", email);
+  if (outside) query.set("missing", "empty");
+
+  const params = query.toString() ? `?${query.toString()}` : "";
+  const response = await api_client.get<PublicKeyResponse>(
+    `/crypto/v1/keys/public/${encodeURIComponent(username)}${params}`,
+  );
+
+  if (response.data && !response.error && !response.data.public_key) {
+    return recipient_key_miss();
+  }
+
+  return response;
+}
+
 export async function get_recipient_public_key(
   username: string,
   email?: string,
 ): Promise<ApiResponse<PublicKeyResponse>> {
-  const params = email ? `?email=${encodeURIComponent(email)}` : "";
+  const lookup_email = email
+    ? strip_plus_tag(email).toLowerCase()
+    : undefined;
+  const outside = is_outside_address(lookup_email);
+  const key = `${username.toLowerCase()}|${lookup_email ?? ""}`;
 
-  return api_client.get<PublicKeyResponse>(
-    `/crypto/v1/keys/public/${encodeURIComponent(username)}${params}`,
-  );
+  if (outside) {
+    const miss = recipient_key_misses.get(key);
+
+    if (miss && Date.now() - miss.timestamp <= RECIPIENT_KEY_MISS_TTL_MS) {
+      return miss.response;
+    }
+  }
+
+  const pending = recipient_key_in_flight.get(key);
+
+  if (pending) return pending;
+
+  const request = fetch_recipient_public_key(username, lookup_email, outside)
+    .then((response) => {
+      if (outside && is_recipient_key_miss(response)) {
+        recipient_key_misses.set(key, { response, timestamp: Date.now() });
+
+        if (recipient_key_misses.size > MAX_RECIPIENT_KEY_MISSES) {
+          drop_expired_entries(recipient_key_misses, RECIPIENT_KEY_MISS_TTL_MS);
+          trim_map_to_size(recipient_key_misses, MAX_RECIPIENT_KEY_MISSES);
+        }
+      }
+
+      return response;
+    })
+    .finally(() => {
+      recipient_key_in_flight.delete(key);
+    });
+
+  recipient_key_in_flight.set(key, request);
+
+  return request;
 }
 
 export async function discover_external_key(
@@ -247,6 +331,18 @@ export async function discover_external_key(
   return { error: response.error };
 }
 
+export const MAX_EXTERNAL_DISCOVERY_BATCH = 20;
+
+function chunk_emails(emails: string[], size: number): string[][] {
+  const chunks: string[][] = [];
+
+  for (let index = 0; index < emails.length; index += size) {
+    chunks.push(emails.slice(index, index + size));
+  }
+
+  return chunks;
+}
+
 export async function discover_external_keys_batch(
   emails: string[],
 ): Promise<ApiResponse<ExternalKeyInfo[]>> {
@@ -256,27 +352,46 @@ export async function discover_external_keys_batch(
 
   const results: ExternalKeyInfo[] = [];
   const emails_to_fetch: string[] = [];
+  const queued = new Set<string>();
 
   for (const email of emails) {
     const cached = get_cached_key(email);
 
     if (cached) {
       results.push(cached);
-    } else {
-      emails_to_fetch.push(email);
+      continue;
     }
+
+    const normalized = email.toLowerCase();
+
+    if (queued.has(normalized)) continue;
+
+    queued.add(normalized);
+    emails_to_fetch.push(email);
   }
 
   if (emails_to_fetch.length === 0) {
     return { data: results };
   }
 
-  const response = await api_client.post<DiscoverKeysResponse>(
-    "/crypto/v1/keys/external/discover/batch",
-    { emails: emails_to_fetch },
-  );
+  let failed = false;
+  let first_error: string | undefined;
 
-  if (response.data) {
+  for (const chunk of chunk_emails(
+    emails_to_fetch,
+    MAX_EXTERNAL_DISCOVERY_BATCH,
+  )) {
+    const response = await api_client.post<DiscoverKeysResponse>(
+      "/crypto/v1/keys/external/discover/batch",
+      { emails: chunk },
+    );
+
+    if (!response.data) {
+      failed = true;
+      first_error ??= response.error;
+      continue;
+    }
+
     for (const key_response of response.data.keys) {
       const key_info = await vet_discovered_key({
         email: key_response.email,
@@ -293,13 +408,15 @@ export async function discover_external_keys_batch(
 
       results.push(key_info);
     }
+  }
 
+  if (!failed) {
     return { data: results };
   }
 
   return {
     data: results.length > 0 ? results : undefined,
-    error: response.error,
+    error: first_error,
   };
 }
 
@@ -494,6 +611,7 @@ export function get_key_source_label_key(
 export function clear_external_key_cache(): void {
   external_key_cache.clear();
   aster_key_cache.clear();
+  recipient_key_misses.clear();
 }
 
 export async function acknowledge_external_key_fingerprint_change(
@@ -529,7 +647,7 @@ export function extract_username_from_email(email: string): string | null {
 
   if (parts.length !== 2) return null;
 
-  return parts[0];
+  return strip_plus_tag(email).toLowerCase().split("@")[0];
 }
 
 const INTERNAL_DOMAINS = [

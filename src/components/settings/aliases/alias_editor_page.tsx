@@ -24,7 +24,6 @@ import type { DecryptedDomainAddress } from "@/services/api/domains";
 import { useMemo } from "react";
 import {
   ArrowLeftIcon,
-  AtSymbolIcon,
   ChartBarIcon,
   IdentificationIcon,
   InboxArrowDownIcon,
@@ -37,7 +36,6 @@ import {
   Island,
   IslandSection,
   IslandSections,
-  IslandStack,
   SettingControlRow,
   Switch,
 } from "@aster/ui";
@@ -49,8 +47,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { update_alias } from "@/services/api/aliases";
+import { update_domain_address } from "@/services/api/domains";
 import { show_toast } from "@/components/toast/simple_toast";
-import { LockedFeatureCard } from "@/components/settings/aliases/feature_lock";
+import { PlanLockedPanel } from "@/components/common/plan_locked";
 import {
   FEATURE_MIN_PLAN,
   PLAN_TIERS,
@@ -65,6 +64,7 @@ import {
   StatsPanel,
   type AliasDeliveryState,
 } from "@/components/settings/aliases/alias_advanced_panel";
+import { AliasAtIcon } from "@/components/icons/alias_icons";
 
 interface EditorSection {
   key: string;
@@ -85,8 +85,16 @@ interface AliasEditorPageProps {
   on_note_saved?: (alias_id: string, note: string) => void;
   on_websites_saved?: (alias_id: string, websites: string[]) => void;
   on_delivery_saved?: (alias_id: string, value: AliasDeliveryState) => void;
+  on_domain_address_display_name_saved?: (
+    address_id: string,
+    name: string,
+  ) => void;
+  on_domain_address_note_saved?: (address_id: string, note: string) => void;
+  on_domain_address_websites_saved?: (
+    address_id: string,
+    websites: string[],
+  ) => void;
 }
-
 
 export function AliasEditorPage({
   alias,
@@ -98,6 +106,9 @@ export function AliasEditorPage({
   on_note_saved,
   on_websites_saved,
   on_delivery_saved,
+  on_domain_address_display_name_saved,
+  on_domain_address_note_saved,
+  on_domain_address_websites_saved,
 }: AliasEditorPageProps) {
   const { t, language } = use_i18n();
   const { is_feature_locked, is_loading } = use_plan_limits();
@@ -191,6 +202,50 @@ export function AliasEditorPage({
           />
         ),
       });
+    } else if (domain_address) {
+      entries.push({
+        key: "details",
+        icon: IdentificationIcon,
+        label: t("settings.alias_details_title"),
+        locked: false,
+        feature: "has_alias_avatars",
+        render: () => (
+          <AliasDetailsPanel
+            alias_address={heading}
+            display_name={domain_address.display_name}
+            is_locked={avatar_locked}
+            note={domain_address.note}
+            on_save_display_name={(name) =>
+              update_domain_address(domain_address.domain_id, domain_address.id, {
+                display_name: name,
+              })
+            }
+            on_save_note={(note_value) =>
+              update_domain_address(domain_address.domain_id, domain_address.id, {
+                note: note_value,
+              })
+            }
+            on_save_websites={(websites_value) =>
+              update_domain_address(domain_address.domain_id, domain_address.id, {
+                websites: websites_value.length > 0 ? websites_value : null,
+              })
+            }
+            on_saved_display_name={(name) =>
+              on_domain_address_display_name_saved?.(domain_address.id, name)
+            }
+            on_saved_note={(note_value) =>
+              on_domain_address_note_saved?.(domain_address.id, note_value)
+            }
+            on_saved_websites={(websites_value) =>
+              on_domain_address_websites_saved?.(
+                domain_address.id,
+                websites_value,
+              )
+            }
+            websites={domain_address.websites}
+          />
+        ),
+      });
     }
 
     entries.push({
@@ -264,7 +319,11 @@ export function AliasEditorPage({
     contacts_locked,
     domain_address,
     domain_address_id,
+    heading,
     on_delivery_saved,
+    on_domain_address_display_name_saved,
+    on_domain_address_note_saved,
+    on_domain_address_websites_saved,
     on_display_name_saved,
     on_note_saved,
     on_websites_saved,
@@ -321,7 +380,7 @@ export function AliasEditorPage({
               <ArrowLeftIcon className="h-[18px] w-[18px] rtl:-scale-x-100" />
             </button>
             <h3 className="min-w-0 text-base font-semibold text-txt-primary flex items-center gap-2">
-              <AtSymbolIcon className="w-[18px] h-[18px] text-txt-primary flex-shrink-0" />
+              <AliasAtIcon className="w-[18px] h-[18px] text-txt-primary flex-shrink-0" />
               <button
                 className="min-w-0 truncate rounded-none text-start transition-colors hover:text-txt-secondary"
                 title={t("common.copy_address")}
@@ -373,37 +432,12 @@ export function AliasEditorPage({
       ))}
 
       {locked_sections.length > 0 && (
-        <div className="relative min-h-[196px]">
-          <IslandSections
-            aria-hidden="true"
-            className="pointer-events-none select-none opacity-40 blur-[1px]"
-          >
-            {locked_sections.map((section) => (
-              <IslandSection
-                key={section.key}
-                bare
-                icon={<section.icon />}
-                title={section.label}
-              >
-                <fieldset disabled className="min-w-0 border-0 p-0 m-0">
-                  <IslandStack>{section.render()}</IslandStack>
-                </fieldset>
-              </IslandSection>
-            ))}
-          </IslandSections>
-
-          <div className="pointer-events-none absolute inset-0 flex items-start justify-center p-4">
-            <div className="sticky top-6">
-              <LockedFeatureCard
-                detail={locked_sections
-                  .map((section) => section.label)
-                  .join(" · ")}
-                feature={locked_feature}
-                message={t("settings.upgrade_to_unlock")}
-              />
-            </div>
-          </div>
-        </div>
+        <PlanLockedPanel
+          description={locked_sections
+            .map((section) => section.label)
+            .join(", ")}
+          feature={locked_feature}
+        />
       )}
     </IslandSections>
   );

@@ -19,10 +19,29 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { array_to_base64, base64_to_array } from "./base64";
+import {
+  encode_ratchet_header_ad,
+  type RatchetHeaderFields,
+} from "./handshake_encoding";
+import {
+  record_received_chain,
+  type ReceivedChain,
+} from "./ratchet_received_chains";
+import {
+  MAX_HEADER_COUNTER,
+  MAX_TOTAL_SKIPPED_KEYS,
+  is_header_counter,
+  is_valid_serialized_state,
+} from "./ratchet_state_shape";
+import {
+  failed_opening,
+  opening_attempt_key,
+  remember_failed_opening,
+} from "./ratchet_failed_openings";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { HASH_ALG } from "@/services/crypto/constants";
-import { decrypt_aes_gcm_bound_or_unbound } from "@/services/crypto/aes_gcm_aad_fallback";
+import { ratchet_unbound_policy } from "@/services/format_retirement/policies";
 
 const ECDH_ALGORITHM = "ECDH";
 const ECDH_CURVE = "P-256";
@@ -30,7 +49,6 @@ const ECDH_CURVE = "P-256";
 const KDF_INFO_ROOT = new TextEncoder().encode("Aster Mail_Root_KDF");
 const KDF_INFO_CHAIN = new TextEncoder().encode("Aster Mail_Chain_KDF");
 const MAX_SKIP = 1000;
-const MAX_TOTAL_SKIPPED_KEYS = 2000;
 
 interface RatchetKeyPair {
   public_key: Uint8Array;
@@ -54,6 +72,7 @@ export interface BootstrapData {
   x3dh_version?: number;
   one_time_prekey_id?: number;
   signed_prekey_id?: string;
+  initiator_fingerprint?: string;
 }
 
 export interface RatchetState {
@@ -70,6 +89,7 @@ export interface RatchetState {
   previous_chain_length: number;
   epoch?: number;
   skipped_message_keys: SkippedMessageKey[];
+  received_chains?: ReceivedChain[];
   version: number;
   dirty_since_sync: boolean;
   created_at: number;
@@ -77,6 +97,9 @@ export interface RatchetState {
   bootstrap?: BootstrapData;
   remote_identity_key?: string;
   header_bound?: boolean;
+  weak_bootstrap?: boolean;
+  account_unbound?: boolean;
+  session_binding?: string;
 }
 
 export interface SerializedState {
@@ -84,12 +107,7 @@ export interface SerializedState {
   conversation_id: string;
 }
 
-interface MessageHeader {
-  dh_public: string;
-  previous_chain_length: number;
-  message_number: number;
-  v?: number;
-}
+type MessageHeader = RatchetHeaderFields;
 
 interface EncryptedMessage {
   header: MessageHeader;
@@ -97,55 +115,92 @@ interface EncryptedMessage {
   nonce: string;
 }
 
-const RATCHET_HEADER_AD_PREFIX = new TextEncoder().encode(
-  "astermail-ratchet-header-v2",
-);
+function header_ad(
+  header: MessageHeader,
+  session_binding?: string,
+): Uint8Array | null {
+  if (
+    session_binding &&
+    ((header.v ?? 1) < 3 || header.sb !== session_binding)
+  ) {
+    throw new Error("Refusing a header outside the bound session");
+  }
 
-function serialize_header_for_ad(header: MessageHeader): Uint8Array {
-  const dh_public_bytes = base64_to_array(header.dh_public);
-  const meta = new Uint8Array(8);
-  const view = new DataView(meta.buffer);
-
-  view.setUint32(0, header.previous_chain_length >>> 0, false);
-  view.setUint32(4, header.message_number >>> 0, false);
-
-  const out = new Uint8Array(
-    RATCHET_HEADER_AD_PREFIX.length + 1 + dh_public_bytes.length + meta.length,
-  );
-  let offset = 0;
-
-  out.set(RATCHET_HEADER_AD_PREFIX, offset);
-  offset += RATCHET_HEADER_AD_PREFIX.length;
-  out[offset++] = (header.v ?? 1) & 0xff;
-  out.set(dh_public_bytes, offset);
-  offset += dh_public_bytes.length;
-  out.set(meta, offset);
-
-  return out;
+  return encode_ratchet_header_ad(header);
 }
 
-const MAX_HEADER_COUNTER = 0x7fffffff;
+const MAX_HEADER_VERSION = 0xff;
+const RAW_P256_PUBLIC_KEY_LEN = 65;
 
-function is_header_counter(value: unknown): value is number {
+function is_header_version(value: unknown): boolean {
   return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= 0 &&
-    value <= MAX_HEADER_COUNTER
+    value === undefined ||
+    (typeof value === "number" &&
+      Number.isInteger(value) &&
+      value >= 1 &&
+      value <= MAX_HEADER_VERSION)
   );
+}
+
+function is_canonical_dh_public(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+
+  try {
+    const bytes = base64_to_array(value);
+
+    return (
+      bytes.length === RAW_P256_PUBLIC_KEY_LEN &&
+      bytes[0] === 0x04 &&
+      array_to_base64(bytes) === value
+    );
+  } catch {
+    return false;
+  }
 }
 
 function assert_well_formed_header(header: MessageHeader): void {
-  const version: unknown = header.v;
-
   if (
-    typeof header.dh_public !== "string" ||
+    !is_canonical_dh_public(header.dh_public) ||
     !is_header_counter(header.message_number) ||
     !is_header_counter(header.previous_chain_length) ||
-    (version !== undefined && !is_header_counter(version))
+    !is_header_version(header.v)
   ) {
     throw new Error("Malformed ratchet header");
   }
+}
+
+export class SkipLimitError extends Error {
+  constructor() {
+    super("Too many skipped messages");
+    this.name = "SkipLimitError";
+  }
+}
+
+export function is_skip_limit_error(error: unknown): boolean {
+  return error instanceof SkipLimitError;
+}
+
+function header_skip_total(state: RatchetState, header: MessageHeader): number {
+  if (
+    state.dh_remote_public === null ||
+    header.dh_public !== state.dh_remote_public
+  ) {
+    const rest_of_chain = state.chain_key_recv
+      ? Math.max(0, header.previous_chain_length - state.recv_message_number)
+      : 0;
+
+    return rest_of_chain + header.message_number;
+  }
+
+  return Math.max(0, header.message_number - state.recv_message_number);
+}
+
+function bound_session_field(session_binding: Uint8Array | null | undefined): {
+  session_binding?: string;
+} {
+  return session_binding
+    ? { session_binding: array_to_base64(session_binding) }
+    : {};
 }
 
 function clone_state(state: RatchetState): RatchetState {
@@ -160,6 +215,7 @@ function clone_state(state: RatchetState): RatchetState {
     previous_chain_length: state.previous_chain_length,
     epoch: state.epoch ?? 0,
     skipped_message_keys: state.skipped_message_keys.map((k) => ({ ...k })),
+    received_chains: state.received_chains?.map((c) => ({ ...c })),
     version: state.version,
     dirty_since_sync: state.dirty_since_sync,
     created_at: state.created_at,
@@ -167,6 +223,9 @@ function clone_state(state: RatchetState): RatchetState {
     bootstrap: state.bootstrap ? { ...state.bootstrap } : undefined,
     remote_identity_key: state.remote_identity_key,
     header_bound: state.header_bound,
+    weak_bootstrap: state.weak_bootstrap,
+    account_unbound: state.account_unbound,
+    session_binding: state.session_binding,
   };
 }
 
@@ -243,7 +302,7 @@ async function import_secret_key(
     "jwk",
     jwk,
     { name: ECDH_ALGORITHM, namedCurve: ECDH_CURVE },
-    true,
+    false,
     ["deriveBits"],
   );
 }
@@ -332,12 +391,39 @@ async function encrypt_with_key(
   };
 }
 
+interface OpenedMessage {
+  plaintext: Uint8Array;
+  header_bound: boolean;
+}
+
+const GCM_NONCE_LEN = 12;
+const ENCODED_NONCE_MAX_LEN = 24;
+
+function decode_message_nonce(encoded: unknown): Uint8Array {
+  if (typeof encoded !== "string" || encoded.length > ENCODED_NONCE_MAX_LEN) {
+    throw new Error("Malformed ratchet nonce");
+  }
+
+  const nonce = base64_to_array(encoded);
+
+  if (nonce.length !== GCM_NONCE_LEN) {
+    throw new Error("Malformed ratchet nonce");
+  }
+
+  return nonce;
+}
+
 async function decrypt_with_key(
   ciphertext: Uint8Array,
   nonce: Uint8Array,
   message_key: Uint8Array,
   associated_data: Uint8Array | null,
-): Promise<Uint8Array> {
+  bound_session = false,
+): Promise<OpenedMessage> {
+  if (nonce.length !== GCM_NONCE_LEN) {
+    throw new Error("Malformed ratchet nonce");
+  }
+
   const key = await crypto.subtle.importKey(
     "raw",
     message_key,
@@ -346,21 +432,52 @@ async function decrypt_with_key(
     ["decrypt"],
   );
 
-  const plaintext = associated_data
-    ? await decrypt_aes_gcm_bound_or_unbound(
-        key,
-        nonce,
-        ciphertext,
-        associated_data,
-        "accept_unbound",
-      )
-    : await crypto.subtle.decrypt(
+  const unbound = bound_session ? "refuse_unbound" : ratchet_unbound_policy();
+
+  if (!associated_data) {
+    if (unbound === "refuse_unbound") {
+      throw new Error("Refusing an unbound ratchet message");
+    }
+
+    const plaintext = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: nonce },
+      key,
+      ciphertext,
+    );
+
+    return { plaintext: new Uint8Array(plaintext), header_bound: false };
+  }
+
+  try {
+    const plaintext = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: nonce, additionalData: associated_data },
+      key,
+      ciphertext,
+    );
+
+    return { plaintext: new Uint8Array(plaintext), header_bound: true };
+  } catch (bound_error) {
+    if (unbound === "refuse_unbound") throw bound_error;
+
+    try {
+      const plaintext = await crypto.subtle.decrypt(
         { name: "AES-GCM", iv: nonce },
         key,
         ciphertext,
       );
 
-  return new Uint8Array(plaintext);
+      return { plaintext: new Uint8Array(plaintext), header_bound: false };
+    } catch {
+      throw bound_error;
+    }
+  }
+}
+
+export class InvalidRatchetStateError extends Error {
+  constructor() {
+    super("Invalid ratchet state");
+    this.name = "InvalidRatchetStateError";
+  }
 }
 
 export class DoubleRatchet {
@@ -376,6 +493,8 @@ export class DoubleRatchet {
     shared_secret: Uint8Array,
     remote_public_key: Uint8Array,
     conversation_id: string,
+    remote_identity_key?: string,
+    session_binding?: Uint8Array | null,
   ): Promise<DoubleRatchet> {
     const dh_keypair = await generate_dh_keypair();
     const secret_key = await import_secret_key(
@@ -408,6 +527,8 @@ export class DoubleRatchet {
       dirty_since_sync: false,
       created_at: Date.now(),
       updated_at: Date.now(),
+      ...(remote_identity_key ? { remote_identity_key } : {}),
+      ...bound_session_field(session_binding),
     };
 
     return new DoubleRatchet(state, conversation_id);
@@ -418,6 +539,7 @@ export class DoubleRatchet {
     own_keypair: RatchetKeyPair,
     conversation_id: string,
     remote_identity_key?: string,
+    session_binding?: Uint8Array | null,
   ): Promise<DoubleRatchet> {
     const state: RatchetState = {
       dh_keypair: {
@@ -438,6 +560,7 @@ export class DoubleRatchet {
       created_at: Date.now(),
       updated_at: Date.now(),
       remote_identity_key,
+      ...bound_session_field(session_binding),
     };
 
     return new DoubleRatchet(state, conversation_id);
@@ -454,6 +577,10 @@ export class DoubleRatchet {
   async encrypt_returning_message_key(
     plaintext: string,
   ): Promise<{ message: EncryptedMessage; message_key: Uint8Array }> {
+    if (this.state.send_message_number >= MAX_HEADER_COUNTER) {
+      throw new Error("Cannot encrypt: sending chain is exhausted");
+    }
+
     const encoder = new TextEncoder();
     const plaintext_bytes = encoder.encode(plaintext);
 
@@ -468,10 +595,11 @@ export class DoubleRatchet {
       dh_public: this.state.dh_keypair.public_key,
       previous_chain_length: this.state.previous_chain_length,
       message_number: this.state.send_message_number,
-      v: 2,
+      v: this.state.session_binding ? 3 : 2,
+      ...(this.state.session_binding ? { sb: this.state.session_binding } : {}),
     };
 
-    const ad = serialize_header_for_ad(header);
+    const ad = header_ad(header);
 
     const { ciphertext, nonce } = await encrypt_with_key(
       plaintext_bytes,
@@ -502,19 +630,17 @@ export class DoubleRatchet {
   ): Promise<string> {
     assert_well_formed_header(message.header);
 
-    const ad =
-      (message.header.v ?? 1) >= 2
-        ? serialize_header_for_ad(message.header)
-        : null;
+    const ad = header_ad(message.header);
 
-    const plaintext_bytes = await decrypt_with_key(
+    const opened = await decrypt_with_key(
       base64_to_array(message.ciphertext),
-      base64_to_array(message.nonce),
+      decode_message_nonce(message.nonce),
       message_key,
       ad,
+      (message.header.v ?? 1) >= 3,
     );
 
-    return new TextDecoder().decode(plaintext_bytes);
+    return new TextDecoder().decode(opened.plaintext);
   }
 
   async decrypt(message: EncryptedMessage): Promise<string> {
@@ -526,18 +652,33 @@ export class DoubleRatchet {
       throw new Error("Refusing an unbound header on a bound session");
     }
 
-    const skipped_plaintext = await DoubleRatchet.try_skipped_message_keys_on(
+    if (message.header.message_number >= MAX_HEADER_COUNTER) {
+      throw new Error("Malformed ratchet header");
+    }
+
+    const nonce = decode_message_nonce(message.nonce);
+
+    const skipped = await DoubleRatchet.try_skipped_message_keys_on(
       this.state,
       message,
     );
 
-    if (skipped_plaintext !== null) {
+    if (skipped !== null) {
       this.state.dirty_since_sync = true;
       this.state.updated_at = Date.now();
-      if (header_bound) this.state.header_bound = true;
+      if (skipped.header_bound) this.state.header_bound = true;
 
-      return skipped_plaintext;
+      return new TextDecoder().decode(skipped.plaintext);
     }
+
+    if (header_skip_total(this.state, message.header) > MAX_SKIP) {
+      throw new SkipLimitError();
+    }
+
+    const attempt = opening_attempt_key(this.state, message);
+    const earlier_failure = failed_opening(attempt);
+
+    if (earlier_failure) throw earlier_failure;
 
     const work = clone_state(this.state);
     const header_dh_public = base64_to_array(message.header.dh_public);
@@ -566,25 +707,23 @@ export class DoubleRatchet {
     const { new_chain_key, message_key } = await kdf_chain_key(chain_key);
 
     const ciphertext = base64_to_array(message.ciphertext);
-    const nonce = base64_to_array(message.nonce);
 
-    const ad =
-      (message.header.v ?? 1) >= 2
-        ? serialize_header_for_ad(message.header)
-        : null;
+    const ad = header_ad(message.header, this.state.session_binding);
 
-    let plaintext_bytes: Uint8Array;
+    let opened: OpenedMessage;
 
     try {
-      plaintext_bytes = await decrypt_with_key(
+      opened = await decrypt_with_key(
         ciphertext,
         nonce,
         message_key,
         ad,
+        this.state.header_bound === true || (message.header.v ?? 1) >= 3,
       );
     } catch (error) {
       zero_uint8_array(chain_key);
       zero_uint8_array(message_key);
+      remember_failed_opening(attempt, error as Error);
       throw error;
     }
 
@@ -592,7 +731,7 @@ export class DoubleRatchet {
     work.recv_message_number++;
     work.dirty_since_sync = true;
     work.updated_at = Date.now();
-    if (header_bound) work.header_bound = true;
+    if (opened.header_bound) work.header_bound = true;
     this.state = work;
 
     zero_uint8_array(chain_key);
@@ -600,13 +739,13 @@ export class DoubleRatchet {
 
     const decoder = new TextDecoder();
 
-    return decoder.decode(plaintext_bytes);
+    return decoder.decode(opened.plaintext);
   }
 
   private static async try_skipped_message_keys_on(
     state: RatchetState,
     message: EncryptedMessage,
-  ): Promise<string | null> {
+  ): Promise<OpenedMessage | null> {
     const index = state.skipped_message_keys.findIndex(
       (k) =>
         k.dh_public === message.header.dh_public &&
@@ -618,23 +757,21 @@ export class DoubleRatchet {
     }
 
     const skipped = state.skipped_message_keys[index];
+    const nonce = decode_message_nonce(message.nonce);
     const message_key = base64_to_array(skipped.message_key);
     const ciphertext = base64_to_array(message.ciphertext);
-    const nonce = base64_to_array(message.nonce);
 
-    const ad =
-      (message.header.v ?? 1) >= 2
-        ? serialize_header_for_ad(message.header)
-        : null;
+    const ad = header_ad(message.header, state.session_binding);
 
-    let plaintext_bytes: Uint8Array;
+    let opened: OpenedMessage;
 
     try {
-      plaintext_bytes = await decrypt_with_key(
+      opened = await decrypt_with_key(
         ciphertext,
         nonce,
         message_key,
         ad,
+        state.header_bound === true || (message.header.v ?? 1) >= 3,
       );
     } catch {
       zero_uint8_array(message_key);
@@ -645,9 +782,7 @@ export class DoubleRatchet {
     state.skipped_message_keys.splice(index, 1);
     zero_uint8_array(message_key);
 
-    const decoder = new TextDecoder();
-
-    return decoder.decode(plaintext_bytes);
+    return opened;
   }
 
   private static async skip_message_keys_on(
@@ -659,7 +794,7 @@ export class DoubleRatchet {
     }
 
     if (until - state.recv_message_number > MAX_SKIP) {
-      throw new Error("Too many skipped messages");
+      throw new SkipLimitError();
     }
 
     let chain_key = base64_to_array(state.chain_key_recv);
@@ -687,6 +822,14 @@ export class DoubleRatchet {
     state: RatchetState,
     remote_public_key: Uint8Array,
   ): Promise<void> {
+    if (state.dh_remote_public !== null && state.chain_key_recv !== null) {
+      state.received_chains = record_received_chain(
+        state.received_chains,
+        state.dh_remote_public,
+        state.recv_message_number,
+      );
+    }
+
     state.previous_chain_length = state.send_message_number;
     state.epoch = (state.epoch ?? 0) + 1;
     state.send_message_number = 0;
@@ -754,6 +897,10 @@ export class DoubleRatchet {
     return this.conversation_id;
   }
 
+  get_created_at(): number {
+    return this.state.created_at;
+  }
+
   get_state_version(): number {
     return this.state.version;
   }
@@ -772,10 +919,38 @@ export class DoubleRatchet {
 
   set_bootstrap(bootstrap: BootstrapData): void {
     this.state.bootstrap = bootstrap;
+
+    if (!this.state.remote_identity_key && bootstrap.recipient_identity_key) {
+      this.state.remote_identity_key = bootstrap.recipient_identity_key;
+    }
   }
 
   get_remote_identity_key(): string | null {
     return this.state.remote_identity_key ?? null;
+  }
+
+  is_weak_bootstrap(): boolean {
+    return this.state.weak_bootstrap === true;
+  }
+
+  mark_weak_bootstrap(): void {
+    this.state.weak_bootstrap = true;
+    this.state.dirty_since_sync = true;
+  }
+
+  is_account_unbound(): boolean {
+    return this.state.account_unbound === true && !this.state.session_binding;
+  }
+
+  is_session_bound(): boolean {
+    return Boolean(this.state.session_binding);
+  }
+
+  set_account_unbound(account_unbound: boolean): void {
+    if ((this.state.account_unbound === true) === account_unbound) return;
+
+    this.state.account_unbound = account_unbound || undefined;
+    this.state.dirty_since_sync = true;
   }
 
   set_remote_identity_key(remote_identity_key: string): void {
@@ -785,7 +960,7 @@ export class DoubleRatchet {
 
   async serialize(): Promise<SerializedState> {
     return {
-      state: { ...this.state },
+      state: structuredClone(this.state),
       conversation_id: this.conversation_id,
     };
   }
@@ -798,7 +973,50 @@ export class DoubleRatchet {
     this.state = clone_state(data.state);
   }
 
+  async advance_send_chain_to(target: number): Promise<void> {
+    const start = this.state.send_message_number;
+
+    if (
+      !this.state.chain_key_send ||
+      !Number.isSafeInteger(target) ||
+      target <= start ||
+      target - start > MAX_SKIP ||
+      target > MAX_HEADER_COUNTER
+    ) {
+      return;
+    }
+
+    let chain_key = base64_to_array(this.state.chain_key_send);
+
+    for (let number = start; number < target; number++) {
+      const { new_chain_key, message_key } = await kdf_chain_key(chain_key);
+
+      zero_uint8_array(message_key);
+      zero_uint8_array(chain_key);
+      chain_key = new_chain_key;
+    }
+
+    this.state.chain_key_send = array_to_base64(chain_key);
+    this.state.send_message_number = target;
+    this.state.dirty_since_sync = true;
+    this.state.updated_at = Date.now();
+    zero_uint8_array(chain_key);
+  }
+
+  static try_deserialize(data: SerializedState): DoubleRatchet | null {
+    try {
+      return DoubleRatchet.deserialize(data);
+    } catch (error) {
+      if (error instanceof InvalidRatchetStateError) return null;
+      throw error;
+    }
+  }
+
   static deserialize(data: SerializedState): DoubleRatchet {
+    if (!is_valid_serialized_state(data)) {
+      throw new InvalidRatchetStateError();
+    }
+
     if (data.state.dirty_since_sync === undefined) {
       data.state.dirty_since_sync = true;
     }
@@ -811,4 +1029,4 @@ export async function generate_keypair(): Promise<RatchetKeyPair> {
   return generate_dh_keypair();
 }
 
-export type { RatchetKeyPair, EncryptedMessage };
+export type { RatchetKeyPair, EncryptedMessage, ReceivedChain };

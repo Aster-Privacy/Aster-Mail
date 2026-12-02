@@ -32,6 +32,9 @@ const h = vi.hoisted(() => ({
   accepted: false,
   flagged: [] as string[],
   identity: null as Record<string, unknown> | null,
+  signed_pq_seen: false,
+  pq_seen: false,
+  identity_down: false,
 }));
 
 vi.mock("../api/keys", () => ({
@@ -45,6 +48,13 @@ vi.mock("./ratchet_identity_pin", async (import_original) => ({
   check_owner_key_pin: vi.fn(async () => h.owner_pin),
   is_recipient_flagged_untrusted: vi.fn(async () => false),
   is_recipient_bundle_accepted: vi.fn(async () => h.accepted),
+  has_peer_signed_pq: vi.fn(async () => h.signed_pq_seen),
+  read_peer_downgrade_floor: vi.fn(async () => ({
+    x3dh_version: 0,
+    bound_at: {},
+    pq_seen: h.pq_seen || h.signed_pq_seen,
+    pq_signed_seen: h.signed_pq_seen,
+  })),
   flag_recipient_untrusted: vi.fn(async (pin_id: string) => {
     h.flagged.push(pin_id);
   }),
@@ -73,10 +83,21 @@ vi.mock("./ratchet_state_store", () => ({
 vi.mock("./ratchet_prekey_bundle", () => ({
   detect_identity_pin_drift: vi.fn(),
   fetch_prekey_bundle: vi.fn(async () => h.bundle),
-  fetch_ratchet_identity: vi.fn(async () => h.identity),
+  fetch_ratchet_identity: vi.fn(async () => {
+    if (h.identity_down) {
+      const { RatchetLookupUnavailableError } = await import(
+        "./ratchet_lookup_outcome"
+      );
+
+      throw new RatchetLookupUnavailableError();
+    }
+
+    return h.identity;
+  }),
 }));
 
 import { recipient_post_quantum_status } from "./ratchet_encrypt";
+import { check_owner_key_pin } from "./ratchet_identity_pin";
 
 const pq_key = btoa(String.fromCharCode(...new Uint8Array(1184).fill(7)));
 
@@ -107,6 +128,37 @@ describe("recipient_post_quantum_status", () => {
     h.bootstrap = null;
     h.flagged = [];
     h.identity = null;
+    h.signed_pq_seen = false;
+    h.pq_seen = false;
+    h.identity_down = false;
+  });
+
+  it("does not report an existing session as lacking post-quantum when the identity lookup fails", async () => {
+    h.bootstrap = signed_session();
+    h.identity_down = true;
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).rejects.toThrow("ratchet key lookup unavailable");
+  });
+
+  it("reports downgraded when a peer that used a post-quantum key publishes a bundle without one", async () => {
+    h.verification = { verdict: "legacy", format: "hash", strict: false };
+    h.bundle = { kem_identity_key: "kem", signed_prekey: "spk", signed_prekey_signature: "sig" };
+    h.pq_seen = true;
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("downgraded");
+  });
+
+  it("reports unsupported for a peer that never used a post-quantum key", async () => {
+    h.verification = { verdict: "legacy", format: "hash", strict: false };
+    h.bundle = { kem_identity_key: "kem", signed_prekey: "spk", signed_prekey_signature: "sig" };
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("unsupported");
   });
 
   it("reports supported for a verified bundle whose signature covers the post-quantum key", async () => {
@@ -115,12 +167,21 @@ describe("recipient_post_quantum_status", () => {
     ).resolves.toBe("supported");
   });
 
-  it("reports unsupported for a verified v1 bundle whose signature does not cover the post-quantum key", async () => {
+  it("reports unsupported, not downgraded, for a verified v1 bundle that carries an uncovered post-quantum key", async () => {
     h.verification = { verdict: "verified", format: "v1", strict: false };
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
     ).resolves.toBe("unsupported");
+  });
+
+  it("reports downgraded for a v1 bundle from a peer that previously signed its post-quantum key", async () => {
+    h.verification = { verdict: "verified", format: "v1", strict: false };
+    h.signed_pq_seen = true;
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("downgraded");
   });
 
   it("reports downgraded on first contact when the published post-quantum key is unusable", async () => {
@@ -160,12 +221,51 @@ describe("recipient_post_quantum_status", () => {
     ).resolves.toBe("unsupported");
   });
 
-  it("reports unsupported for a legacy hash-bound bundle", async () => {
+  it("reports unsupported for a legacy hash-bound bundle that carries post-quantum keys", async () => {
     h.verification = { verdict: "legacy", format: "hash", strict: false };
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
     ).resolves.toBe("unsupported");
+  });
+
+  it("reports unsupported for a legacy bundle whose only post-quantum key is a server-supplied one-time prekey", async () => {
+    h.verification = { verdict: "legacy", format: "hash", strict: false };
+    h.bundle = {
+      kem_identity_key: "kem",
+      signed_prekey: "spk",
+      signed_prekey_signature: "sig",
+      pq_prekey: { key_id: 77, public_key: pq_key },
+    };
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("unsupported");
+  });
+
+  it("reports unsupported for a legacy hash-bound bundle without post-quantum keys", async () => {
+    h.verification = { verdict: "legacy", format: "hash", strict: false };
+    h.bundle = {
+      kem_identity_key: "kem",
+      signed_prekey: "spk",
+      signed_prekey_signature: "sig",
+    };
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("unsupported");
+  });
+
+  it("reads the owner key pin without writing it during a status check", async () => {
+    vi.mocked(check_owner_key_pin).mockClear();
+    h.owner_pin = "first";
+
+    await recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b");
+
+    expect(vi.mocked(check_owner_key_pin)).toHaveBeenCalled();
+    for (const call of vi.mocked(check_owner_key_pin).mock.calls) {
+      expect(call[3]).toBe(false);
+    }
   });
 
   it("reports untrusted when the owner key differs from the pinned one", async () => {

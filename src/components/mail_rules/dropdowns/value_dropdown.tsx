@@ -151,7 +151,7 @@ export function ValueDropdown(props: ValueDropdownProps) {
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
-          className="z-[200] w-32"
+          className="z-[200] min-w-32"
           sideOffset={6}
         >
           <DropdownMenuItem
@@ -187,7 +187,7 @@ export function ValueDropdown(props: ValueDropdownProps) {
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
-          className="z-[200] w-40"
+          className="z-[200] min-w-40"
           sideOffset={6}
         >
           {AUTH_OPTIONS.map((v) => (
@@ -212,6 +212,7 @@ export function ValueDropdown(props: ValueDropdownProps) {
         className="z-[200] p-1.5"
         sideOffset={6}
         onCloseAutoFocus={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => e.stopPropagation()}
         onFocusOutside={(e) => {
           if (should_ignore_outside?.()) e.preventDefault();
         }}
@@ -456,7 +457,7 @@ function UnitDropdown({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
-        className="z-[200] w-32"
+        className="z-[200] min-w-32"
         sideOffset={6}
       >
         {(Object.keys(UNIT_MULTIPLIER) as SizeUnit[]).map((u) => (

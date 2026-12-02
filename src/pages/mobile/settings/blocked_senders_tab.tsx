@@ -33,6 +33,7 @@ import {
   unblock_sender_by_token,
   block_sender,
 } from "@/services/api/blocked_senders";
+import { is_email_shape } from "@/lib/email_shape";
 
 export function BlockedSendersTab() {
   const { t } = use_i18n();
@@ -112,9 +113,7 @@ export function BlockedSendersTab() {
         return;
       }
     } else {
-      const email_regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-      if (!email_regex.test(value)) {
+      if (!is_email_shape(value)) {
         show_toast(t("common.please_enter_valid_email"), "error");
 
         return;
@@ -149,7 +148,7 @@ export function BlockedSendersTab() {
           <div className="rounded-xl bg-[var(--mobile-bg-card)] p-4 space-y-3">
             <div className="flex gap-2">
               <button
-                className={`flex-1 rounded-[14px] py-2 text-[13px] font-medium transition-colors ${!is_domain ? "bg-[var(--mobile-accent)] text-white" : "bg-[var(--bg-tertiary)] text-[var(--mobile-text-secondary)]"}`}
+                className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${!is_domain ? "bg-[var(--mobile-accent)] text-white" : "bg-[var(--bg-tertiary)] text-[var(--mobile-text-secondary)]"}`}
                 type="button"
                 onClick={() => {
                   set_is_domain(false);
@@ -159,7 +158,7 @@ export function BlockedSendersTab() {
                 {t("settings.email_address")}
               </button>
               <button
-                className={`flex-1 rounded-[14px] py-2 text-[13px] font-medium transition-colors ${is_domain ? "bg-[var(--mobile-accent)] text-white" : "bg-[var(--bg-tertiary)] text-[var(--mobile-text-secondary)]"}`}
+                className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${is_domain ? "bg-[var(--mobile-accent)] text-white" : "bg-[var(--bg-tertiary)] text-[var(--mobile-text-secondary)]"}`}
                 type="button"
                 onClick={() => {
                   set_is_domain(true);
@@ -184,14 +183,14 @@ export function BlockedSendersTab() {
             />
             <div className="flex gap-2">
               <button
-                className="flex-1 rounded-[14px] bg-[var(--bg-tertiary)] py-2.5 text-[14px] font-medium text-[var(--mobile-text-secondary)]"
+                className="flex-1 rounded-xl bg-[var(--bg-tertiary)] py-2.5 text-[14px] font-medium text-[var(--mobile-text-secondary)]"
                 type="button"
                 onClick={close_add_form}
               >
                 {t("common.cancel")}
               </button>
               <button
-                className="flex flex-1 items-center justify-center rounded-[14px] bg-[var(--mobile-accent)] py-2.5 text-[14px] font-medium text-white disabled:opacity-50"
+                className="flex flex-1 items-center justify-center rounded-xl bg-[var(--mobile-accent)] py-2.5 text-[14px] font-medium text-white disabled:opacity-50"
                 disabled={is_adding || !new_email.trim()}
                 type="button"
                 onClick={handle_add}
@@ -203,7 +202,7 @@ export function BlockedSendersTab() {
           </div>
         ) : (
           <button
-            className="flex w-full items-center justify-center gap-2 rounded-[16px] bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-accent)]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-accent)]"
             type="button"
             onClick={() => set_show_add_form(true)}
           >

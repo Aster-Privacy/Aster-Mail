@@ -39,7 +39,13 @@ import {
   decrypt_vault,
   base64_to_array,
 } from "@/services/crypto/key_manager";
-import { login_user, get_user_salt, get_user_info } from "@/services/api/auth";
+import {
+  login_user,
+  get_user_salt,
+  get_user_info,
+  redeem_checkout_handoff,
+  CHECKOUT_HANDOFF_ERROR,
+} from "@/services/api/auth";
 import { resend_pending_verification } from "@/services/api/recovery_email";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
 import { type TurnstileWidgetRef } from "@/components/auth/turnstile_widget";
@@ -65,6 +71,7 @@ import { sign_in_with_hub_account } from "@/services/hub_linked_login";
 import { is_tauri } from "@/native/desktop_device_auth";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
+import { use_guard_sign_in_gate } from "@/components/guard/guard_sign_in_gate";
 import {
   is_crypto_module_load_error,
   preload_openpgp,
@@ -84,9 +91,20 @@ type device_login_detail = {
     email: string;
     encrypted_vault: string;
     vault_nonce: string;
+    vault_recovered_write_count?: number;
   };
   passphrase: string | null;
 };
+
+function scrub_checkout_secrets(): void {
+  const clean_url = new URL(window.location.href);
+
+  clean_url.searchParams.delete("ep");
+  clean_url.searchParams.delete("en");
+  clean_url.searchParams.delete("h");
+  clean_url.hash = "";
+  window.history.replaceState({}, "", clean_url.toString());
+}
 
 function scrub_checkout_params(): void {
   const clean_url = new URL(window.location.href);
@@ -94,6 +112,7 @@ function scrub_checkout_params(): void {
   clean_url.searchParams.delete("checkout");
   clean_url.searchParams.delete("ep");
   clean_url.searchParams.delete("en");
+  clean_url.searchParams.delete("h");
   clean_url.searchParams.delete("u");
   clean_url.searchParams.delete("plan");
   clean_url.searchParams.delete("billing");
@@ -158,8 +177,7 @@ export function use_sign_in_page() {
 
     return (
       params.get("checkout") === "success" &&
-      !!params.get("ep") &&
-      !!params.get("en") &&
+      (!!params.get("h") || (!!params.get("ep") && !!params.get("en"))) &&
       !!params.get("u") &&
       hash.includes("tk=")
     );
@@ -212,6 +230,8 @@ export function use_sign_in_page() {
             detail.passphrase,
             detail.login_response.encrypted_vault,
             detail.login_response.vault_nonce,
+            true,
+            detail.login_response.vault_recovered_write_count,
           );
 
           if (!add_result.success) {
@@ -224,6 +244,8 @@ export function use_sign_in_page() {
             detail.passphrase,
             detail.login_response.encrypted_vault,
             detail.login_response.vault_nonce,
+            true,
+            detail.login_response.vault_recovered_write_count,
           );
         }
         setTimeout(() => emit_auth_ready(), 50);
@@ -416,6 +438,7 @@ export function use_sign_in_page() {
 
     if (params.get("checkout") !== "success") return;
 
+    const handoff_code = params.get("h");
     const ep = params.get("ep");
     const en = params.get("en");
     const checkout_identity = params.get("u") || "";
@@ -436,13 +459,18 @@ export function use_sign_in_page() {
     const hash = window.location.hash;
     const tk_match = hash.match(/tk=([A-Za-z0-9_-]+)/);
 
-    if (!ep || !en || !tk_match || !checkout_username) {
+    if (
+      (!handoff_code && (!ep || !en)) ||
+      !tk_match ||
+      !checkout_username
+    ) {
       set_is_checkout_login(false);
 
       return;
     }
 
     checkout_started.current = true;
+    scrub_checkout_secrets();
 
     if (has_existing_session) {
       scrub_checkout_params();
@@ -467,8 +495,24 @@ export function use_sign_in_page() {
 
         let raw_password: string;
 
+        const sealed = handoff_code
+          ? await redeem_checkout_handoff(handoff_code)
+          : null;
+
         try {
-          raw_password = await decrypt_checkout_password(ep, en, tk_match[1]);
+          if (sealed) {
+            raw_password = await decrypt_checkout_password(
+              sealed.sealed_password,
+              sealed.nonce,
+              tk_match[1],
+            );
+          } else {
+            raw_password = await decrypt_checkout_password(
+              ep || "",
+              en || "",
+              tk_match[1],
+            );
+          }
         } catch (decrypt_err) {
           throw new Error(
             `Decryption failed: ${decrypt_err instanceof Error ? decrypt_err.message : "unknown"}`,
@@ -584,6 +628,7 @@ export function use_sign_in_page() {
           response.data.encrypted_vault,
           response.data.vault_nonce,
           false,
+          response.data.vault_recovered_write_count,
         );
 
         if (response.data.needs_prekey_replenishment) {
@@ -611,6 +656,11 @@ export function use_sign_in_page() {
         if (safety_key) {
           void api_client.clear_session_cookies();
           set_error(translate(safety_key));
+        } else if (
+          err instanceof Error &&
+          err.name === CHECKOUT_HANDOFF_ERROR
+        ) {
+          set_error(translate("auth.checkout_link_expired"));
         } else if (is_crypto_module_load_error(err)) {
           set_error(translate("errors.crypto_module_unavailable"));
         } else if (err instanceof Error && /decrypt/i.test(err.message)) {
@@ -658,8 +708,15 @@ export function use_sign_in_page() {
     "totp" | "webauthn" | "backup" | "choose"
   >("totp");
 
+  const guard_gate = use_guard_sign_in_gate();
+
   const handle_totp_success = useCallback(
-    async (totp_response: TotpVerifyResponse) => {
+    async (
+      totp_response: TotpVerifyResponse,
+      passphrase_override?: string | null,
+    ) => {
+      const effective_password = passphrase_override || password;
+
       set_is_loading(true);
       set_status(t("auth.decrypting_vault"));
 
@@ -670,10 +727,10 @@ export function use_sign_in_page() {
           vault = await decrypt_vault(
             totp_response.encrypted_vault,
             totp_response.vault_nonce,
-            password,
+            effective_password,
           );
         } catch (vault_err) {
-          if (password || is_crypto_module_load_error(vault_err)) {
+          if (effective_password || is_crypto_module_load_error(vault_err)) {
             throw vault_err;
           }
 
@@ -786,10 +843,11 @@ export function use_sign_in_page() {
             add_account(
               user_data,
               vault,
-              password,
+              effective_password,
               totp_response.encrypted_vault,
               totp_response.vault_nonce,
               remember_me,
+              totp_response.vault_recovered_write_count,
             ),
           );
 
@@ -810,10 +868,11 @@ export function use_sign_in_page() {
             login(
               user_data,
               vault,
-              password,
+              effective_password,
               totp_response.encrypted_vault,
               totp_response.vault_nonce,
               remember_me,
+              totp_response.vault_recovered_write_count,
             ),
           );
         }
@@ -894,6 +953,32 @@ export function use_sign_in_page() {
       active_2fa_method,
       remember_me,
     ],
+  );
+
+  const handle_guard_complete = useCallback(
+    async (data: Record<string, unknown>, passphrase: string | null) => {
+      guard_gate.clear_guard();
+      if (is_totp_required_response(data)) {
+        set_pending_login_token(data.pending_login_token);
+        const methods = data.available_methods || ["totp"];
+
+        set_available_2fa_methods(methods);
+        set_active_2fa_method(
+          methods.includes("webauthn") && is_webauthn_supported()
+            ? "webauthn"
+            : "totp",
+        );
+        set_totp_required(true);
+        set_is_loading(false);
+
+        return;
+      }
+      await handle_totp_success(
+        data as unknown as TotpVerifyResponse,
+        passphrase,
+      );
+    },
+    [guard_gate, handle_totp_success],
   );
 
   const reset_resend_cooldown = useCallback(() => {
@@ -1015,6 +1100,8 @@ export function use_sign_in_page() {
     active_2fa_method,
     set_active_2fa_method,
     handle_totp_success,
+    guard_gate,
+    handle_guard_complete,
     handle_resend_pending,
     hub_accounts,
     hub_signing_in_id,

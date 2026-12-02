@@ -24,7 +24,6 @@ import {
   EditorState,
   IMAGE_MAGIC_BYTES,
   SignatureMode,
-  escape_html,
   has_editor_content,
   initial_editor_state,
   validate_image_magic_bytes,
@@ -32,7 +31,6 @@ import {
 
 import { ignore_error } from "@/lib/ignore_error";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_should_reduce_motion } from "@/provider";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_signatures } from "@/contexts/signatures_context";
 import { use_editor } from "@/hooks/use_editor";
@@ -43,7 +41,10 @@ import {
   signature_image_budget,
   signature_image_html,
 } from "@/lib/signature_image";
-import { signature_from_editor_html } from "@/lib/signature_html";
+import {
+  plain_signature_to_html,
+  signature_from_editor_html,
+} from "@/lib/signature_html";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
   list_signatures,
@@ -63,7 +64,6 @@ import {
 
 export function use_signature_section() {
   const { t } = use_i18n();
-  const reduce_motion = use_should_reduce_motion();
   const { preferences, update_preference } = use_preferences();
   const { reload_signatures: reload_context_signatures } = use_signatures();
   const { sender_options } = use_sender_aliases();
@@ -71,7 +71,6 @@ export function use_signature_section() {
   const { limits } = use_plan_limits();
   const is_paid_plan = !!limits && limits.plan_code !== "free";
   const [signatures, set_signatures] = useState<DecryptedSignature[]>([]);
-  const [is_loading, set_is_loading] = useState(true);
   const [is_initial_load, set_is_initial_load] = useState(true);
   const [has_badges, set_has_badges] = useState(false);
 
@@ -106,8 +105,6 @@ export function use_signature_section() {
   const image_input_ref = useRef<HTMLInputElement>(null);
   const [confirm_discard_open, set_confirm_discard_open] = useState(false);
   const editor_baseline_ref = useRef<string>("");
-  const [show_link_dialog, set_show_link_dialog] = useState(false);
-  const [selected_text_for_link, set_selected_text_for_link] = useState("");
 
   const rich_editor = use_editor({
     editor_ref: editor_div_ref,
@@ -179,11 +176,6 @@ export function use_signature_section() {
     }
   }, [rich_editor, t]);
 
-  const handle_open_link_dialog = () => {
-    rich_editor.save_selection();
-    set_selected_text_for_link(window.getSelection()?.toString() || "");
-    set_show_link_dialog(true);
-  };
   const [local_mode, set_local_mode] = useState<SignatureMode>(
     (preferences.signature_mode as SignatureMode) || "auto",
   );
@@ -200,7 +192,6 @@ export function use_signature_section() {
   }, [preferences.signature_placement]);
 
   const load_signatures = useCallback(async () => {
-    set_is_loading(true);
     set_error(null);
 
     const response = await list_signatures();
@@ -215,7 +206,6 @@ export function use_signature_section() {
       );
     }
 
-    set_is_loading(false);
     set_is_initial_load(false);
   }, []);
 
@@ -273,7 +263,7 @@ export function use_signature_section() {
       if (editor_div_ref.current) {
         const html = signature.is_html
           ? signature.content
-          : escape_html(signature.content).replace(/\n/g, "<br>");
+          : plain_signature_to_html(signature.content);
 
         rich_editor.set_html(html);
       }
@@ -483,13 +473,11 @@ export function use_signature_section() {
 
   return {
     t,
-    reduce_motion,
     preferences,
     update_preference,
     sender_aliases,
     is_paid_plan,
     signatures,
-    is_loading,
     is_initial_load,
     has_badges,
     error,
@@ -503,15 +491,11 @@ export function use_signature_section() {
     set_confirm_delete_id,
     editor_div_ref,
     image_input_ref,
-    show_link_dialog,
-    set_show_link_dialog,
-    selected_text_for_link,
     rich_editor,
     name_invalid,
     content_invalid,
     handle_image_upload,
     handle_insert_horizontal_rule,
-    handle_open_link_dialog,
     local_mode,
     local_placement,
     handle_mode_change,

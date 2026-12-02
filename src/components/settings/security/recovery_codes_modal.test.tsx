@@ -29,20 +29,32 @@ import {
 
 import { api_client } from "@/services/api/client";
 import {
+  get_codes_status,
   save_recovery_backup,
   verify_codes_step_up,
 } from "@/services/api/recovery";
+import { step_up_key_assertion_if_enrolled } from "@/services/api/webauthn";
 import {
   get_vault_from_memory,
   store_vault_in_memory,
 } from "@/services/crypto/memory_key_store";
 import { read_latest_vault } from "@/services/crypto/vault_cas_write";
+import { reset_sync_format_readiness_cache } from "@/services/api/sync_format_readiness";
+import {
+  raise_recovery_backup_floor,
+  read_recovery_backup_floor,
+} from "@/services/crypto/recovery_backup_floor";
 import { store_encrypted_vault } from "@/contexts/auth/session_passphrase";
 import {
   hash_recovery_code,
   decrypt_recovery_key_with_code,
   decrypt_vault_backup,
+  derive_code_verifier,
 } from "@/services/crypto/recovery_key";
+import {
+  clear_pending_login_enrollment,
+  derive_sign_in_proof,
+} from "@/services/crypto/login_proof";
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
@@ -52,7 +64,16 @@ vi.mock("@/services/api/client", () => ({
   },
 }));
 
+vi.mock("@/services/account_manager", () => ({
+  get_current_account: async () => ({ user: { id: "user-1" } }),
+}));
+
+vi.mock("@/services/api/webauthn", () => ({
+  step_up_key_assertion_if_enrolled: vi.fn(),
+}));
+
 vi.mock("@/services/api/recovery", () => ({
+  get_codes_status: vi.fn(),
   save_recovery_backup: vi.fn(),
   verify_codes_step_up: vi.fn(),
 }));
@@ -84,6 +105,24 @@ vi.mock("@/services/crypto/key_manager_pgp_vault", async (import_original) => ({
     encrypted_vault: "encrypted-vault",
     vault_nonce: "vault-nonce",
   })),
+  prepare_vault_write: vi.fn(
+    async (_vault: unknown, _password: string, first: number) => ({
+      write: async (
+        send: (
+          sealed: { encrypted_vault: string; vault_nonce: string },
+          field: { vault_kdf_iterations?: number },
+        ) => Promise<unknown>,
+      ) => {
+        const sealed = {
+          encrypted_vault: "encrypted-vault",
+          vault_nonce: "vault-nonce",
+        };
+        const field = first === 600000 ? { vault_kdf_iterations: first } : {};
+
+        return { response: await send(sealed, field), sealed, iterations: first };
+      },
+    }),
+  ),
 }));
 
 vi.mock("@/contexts/auth/session_passphrase", () => ({
@@ -160,7 +199,9 @@ vi.mock("@aster/ui", async (import_original) => ({
 
 const mocked_get = vi.mocked(api_client.get);
 const mocked_save = vi.mocked(save_recovery_backup);
+const mocked_codes_status = vi.mocked(get_codes_status);
 const mocked_step_up = vi.mocked(verify_codes_step_up);
+const mocked_key_assertion = vi.mocked(step_up_key_assertion_if_enrolled);
 const mocked_vault = vi.mocked(get_vault_from_memory);
 const mocked_store_vault = vi.mocked(store_vault_in_memory);
 const on_close = vi.fn();
@@ -278,6 +319,12 @@ function find_button(label: string): HTMLButtonElement {
   return match;
 }
 
+async function wait_for_password_step() {
+  await wait_until(
+    () => container.querySelector("#codes-current-password") !== null,
+  );
+}
+
 async function submit_password(label: string, value = "correct horse") {
   const password_input = container.querySelector(
     "#codes-current-password",
@@ -299,8 +346,14 @@ describe("RecoveryCodesModal", () => {
     root = createRoot(container);
     mocked_get.mockReset();
     mocked_save.mockReset();
+    reset_sync_format_readiness_cache();
+    globalThis.localStorage?.clear();
+    mocked_codes_status
+      .mockReset()
+      .mockResolvedValue({ data: { verifier_salts: [null, null] } } as never);
     vi.mocked(read_latest_vault).mockClear();
     mocked_step_up.mockReset();
+    mocked_key_assertion.mockReset().mockResolvedValue(undefined);
     mocked_vault.mockReset();
     mocked_store_vault.mockClear();
     on_close.mockReset();
@@ -352,7 +405,11 @@ describe("RecoveryCodesModal", () => {
       () => container.querySelectorAll(".font-mono").length === 10,
     );
 
-    expect(mocked_step_up).toHaveBeenCalledWith(expect.any(String), undefined);
+    expect(mocked_step_up).toHaveBeenCalledWith(
+      expect.any(String),
+      undefined,
+      undefined,
+    );
 
     const [encrypted_backup, backup_nonce, backup_salt, shares, options] =
       mocked_save.mock.calls[0];
@@ -376,11 +433,17 @@ describe("RecoveryCodesModal", () => {
 
     const first_code = shown_codes[0];
     const first_hash = await hash_recovery_code(first_code);
+    const share_verifiers = await Promise.all(
+      shares.map((share) =>
+        derive_code_verifier(first_hash, share.verifier_salt as string),
+      ),
+    );
     const matching_share = shares.find(
-      (share) => share.code_hash === first_hash,
+      (share, index) => share.code_verifier === share_verifiers[index],
     );
 
     expect(matching_share).toBeTruthy();
+    expect(matching_share!.code_hash).toBe(first_hash);
 
     const recovery_key = await decrypt_recovery_key_with_code(
       {
@@ -428,9 +491,20 @@ describe("RecoveryCodesModal", () => {
     const first_shares = mocked_save.mock.calls[0][3];
     const second_shares = mocked_save.mock.calls[1][3];
 
-    expect(second_shares.map((share) => share.code_hash)).toEqual(
-      first_shares.map((share) => share.code_hash),
-    );
+    const shown = shown_codes();
+
+    for (const shares of [first_shares, second_shares]) {
+      expect(shares.map((share) => share.code_verifier)).toEqual(
+        await Promise.all(
+          shown.map(async (code, index) =>
+            derive_code_verifier(
+              await hash_recovery_code(code),
+              shares[index].verifier_salt as string,
+            ),
+          ),
+        ),
+      );
+    }
     expect(mocked_save.mock.calls[1][4]).toMatchObject({
       encrypted_vault: "encrypted-vault",
       expected_vault_sha256: "sha",
@@ -498,7 +572,53 @@ describe("RecoveryCodesModal", () => {
     });
     await wait_until(() => mocked_save.mock.calls.length === 1);
 
-    expect(mocked_step_up).toHaveBeenCalledWith(expect.any(String), "123456");
+    expect(mocked_step_up).toHaveBeenCalledWith(
+      expect.any(String),
+      "123456",
+      undefined,
+    );
+    expect(mocked_key_assertion).toHaveBeenCalledWith(true);
+  });
+
+  it("confirms with the security key when the account has no authenticator app", async () => {
+    vi.useRealTimers();
+    const assertion = {
+      raw_id: "key-id",
+      response: {
+        authenticator_data: "auth-data",
+        client_data_json: "client-data",
+        signature: "signature",
+      },
+      challenge_token: "challenge",
+    };
+
+    mocked_key_assertion.mockResolvedValue(assertion);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_save.mock.calls.length === 1);
+
+    expect(mocked_key_assertion).toHaveBeenCalledWith(false);
+    expect(mocked_step_up).toHaveBeenCalledWith(
+      expect.any(String),
+      undefined,
+      assertion,
+    );
+  });
+
+  it("stops before the step-up when the security key check fails", async () => {
+    vi.useRealTimers();
+    mocked_key_assertion.mockRejectedValue(new Error("cancelled"));
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_key_assertion.mock.calls.length === 1);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+
+    expect(mocked_step_up).not.toHaveBeenCalled();
+    expect(mocked_save).not.toHaveBeenCalled();
   });
 
   it("shows stored codes with used ones struck through", async () => {
@@ -591,6 +711,7 @@ describe("RecoveryCodesModal", () => {
     const codes = await open_required_codes();
 
     await confirm_codes_saved();
+    await wait_for_password_step();
 
     expect(mocked_save).not.toHaveBeenCalled();
     expect(has_button("common.cancel")).toBe(false);
@@ -607,17 +728,24 @@ describe("RecoveryCodesModal", () => {
     expect(options).toMatchObject({ step_up_token: "step-up-token" });
     expect(shares).toHaveLength(10);
 
-    const expected_hashes = await Promise.all(
-      codes.map((code) => hash_recovery_code(code)),
+    expect(shares.map((share) => share.code_hash)).toEqual(
+      await Promise.all(codes.map((code) => hash_recovery_code(code))),
     );
 
-    expect(shares.map((share) => share.code_hash).sort()).toEqual(
-      [...expected_hashes].sort(),
+    const expected_verifiers = await Promise.all(
+      codes.map(async (code, index) =>
+        derive_code_verifier(
+          await hash_recovery_code(code),
+          shares[index].verifier_salt as string,
+        ),
+      ),
     );
 
-    const matching_share = shares.find(
-      (share) => share.code_hash === expected_hashes[0],
+    expect(shares.map((share) => share.code_verifier)).toEqual(
+      expected_verifiers,
     );
+
+    const matching_share = shares[0];
     const recovery_key = await decrypt_recovery_key_with_code(
       {
         encrypted_key: matching_share!.encrypted_recovery_key,
@@ -646,6 +774,559 @@ describe("RecoveryCodesModal", () => {
     );
   });
 
+  it("asks for the password before replacing codes even when salted verifiers exist", async () => {
+    vi.useRealTimers();
+
+    const salt = btoa("0123456789abcdef");
+
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [salt, salt], backup_generation: 4 },
+    } as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+
+    expect(mocked_save).not.toHaveBeenCalled();
+
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(mocked_step_up).toHaveBeenCalledTimes(1);
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(mocked_save.mock.calls[0][4]).toMatchObject({
+      step_up_token: "step-up-token",
+    });
+    expect(mocked_save.mock.calls[0][4]).not.toHaveProperty(
+      "current_code_proof",
+    );
+  });
+
+  it("retries a refused backup at a strictly higher generation", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "outdated",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_OUTDATED",
+      } as never)
+      .mockResolvedValueOnce({ data: { success: true } } as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(read_recovery_backup_floor("user-1")).toBe(6);
+  });
+
+  it("keeps the rotation step-up through one backup refusal", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "outdated",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_OUTDATED",
+      } as never)
+      .mockResolvedValueOnce({ data: { success: true } } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(
+      () => container.querySelectorAll(".font-mono").length === 10,
+    );
+
+    expect(mocked_step_up).toHaveBeenCalledTimes(1);
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(mocked_save.mock.calls[0][4]).toMatchObject({
+      step_up_token: "step-up-token",
+    });
+    expect(mocked_save.mock.calls[1][4]).toMatchObject({
+      step_up_token: "step-up-token",
+    });
+    expect(mocked_save.mock.calls[1][3]).toHaveLength(10);
+    expect(container.querySelector("#codes-current-password")).toBeNull();
+    expect(mocked_store_vault).toHaveBeenCalledTimes(1);
+    expect(read_recovery_backup_floor("user-1")).toBe(6);
+  });
+
+  it("stops after a second backup refusal without retrying again", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "outdated",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_OUTDATED",
+      } as never)
+      .mockResolvedValueOnce({
+        error: "too far",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        body: {
+          code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+          backup_generation: 6,
+        },
+      } as never)
+      .mockResolvedValue({ data: { success: true } } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_save_failed",
+      ),
+    );
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+  });
+
+  it("says the backup is ahead when a second refusal reports a floor out of reach", async () => {
+    vi.useRealTimers();
+    raise_recovery_backup_floor("user-1", 3000);
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 2990 },
+    } as never);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "outdated",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_OUTDATED",
+        details: { backup_generation: 3005 },
+      } as never)
+      .mockResolvedValueOnce({
+        error: "too far",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        details: { backup_generation: 100 },
+      } as never)
+      .mockResolvedValue({ data: { success: true } } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_backup_ahead",
+      ),
+    );
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+    expect(read_recovery_backup_floor("user-1")).toBe(3000);
+    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+  });
+
+  it("shows a save error when a second refusal reports a floor within reach", async () => {
+    vi.useRealTimers();
+    raise_recovery_backup_floor("user-1", 3000);
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 2990 },
+    } as never);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "outdated",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_OUTDATED",
+        details: { backup_generation: 3005 },
+      } as never)
+      .mockResolvedValueOnce({
+        error: "too far",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        details: { backup_generation: 2990 },
+      } as never)
+      .mockResolvedValue({ data: { success: true } } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_save_failed",
+      ),
+    );
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(container.textContent ?? "").not.toContain(
+      "settings.recovery_codes_backup_ahead",
+    );
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+    expect(read_recovery_backup_floor("user-1")).toBe(3000);
+    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+  });
+
+  it("does not say the backup is ahead when the server floor is out of range", async () => {
+    vi.useRealTimers();
+    raise_recovery_backup_floor("user-1", 3000);
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 2990 },
+    } as never);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "outdated",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_OUTDATED",
+        details: { backup_generation: 3005 },
+      } as never)
+      .mockResolvedValueOnce({
+        error: "too far",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        details: { backup_generation: Number.MAX_SAFE_INTEGER },
+      } as never)
+      .mockResolvedValue({ data: { success: true } } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_save_failed",
+      ),
+    );
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(container.textContent ?? "").not.toContain(
+      "settings.recovery_codes_backup_ahead",
+    );
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+    expect(read_recovery_backup_floor("user-1")).toBe(3000);
+    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+  });
+
+  it("reads a too-far floor from details and says the backup is ahead", async () => {
+    vi.useRealTimers();
+    raise_recovery_backup_floor("user-1", 3000);
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 1500 },
+    } as never);
+    mocked_save.mockResolvedValue({
+      error: "too far",
+      status: 409,
+      server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+      details: { backup_generation: 1500 },
+    } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_backup_ahead",
+      ),
+    );
+
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(mocked_save.mock.calls[0][4]).not.toHaveProperty(
+      "previous_backup_generation",
+    );
+    expect(read_recovery_backup_floor("user-1")).toBe(3000);
+    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+  });
+
+  it("shows a save error when the server floor leaves no usable generation", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: {
+        verifier_salts: [null, null],
+        backup_generation: Number.MAX_SAFE_INTEGER - 1,
+      },
+    } as never);
+    mocked_save.mockResolvedValue({ data: { success: true } } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_save_failed",
+      ),
+    );
+
+    expect(mocked_save).not.toHaveBeenCalled();
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+    expect(
+      (container.querySelector("#codes-current-password") as HTMLInputElement)
+        .disabled,
+    ).toBe(false);
+    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+  });
+
+  it("rebases a refused backup on the floor the server reports", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "too far",
+        status: 409,
+        server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        body: {
+          code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+          backup_generation: 2000,
+        },
+      } as never)
+      .mockResolvedValueOnce({ data: { success: true } } as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(mocked_save.mock.calls[0][4]).not.toHaveProperty(
+      "previous_backup_generation",
+    );
+    expect(mocked_save.mock.calls[1][4]).not.toHaveProperty(
+      "previous_backup_generation",
+    );
+    expect(read_recovery_backup_floor("user-1")).toBe(2001);
+  });
+
+  it("stops when this device is far ahead of the server floor", async () => {
+    vi.useRealTimers();
+    raise_recovery_backup_floor("user-1", 3000);
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 1 },
+    } as never);
+    mocked_save.mockResolvedValue({
+      error: "too far",
+      status: 409,
+      server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+      body: {
+        code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+        backup_generation: 5,
+      },
+    } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_backup_ahead",
+      ),
+    );
+
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(read_recovery_backup_floor("user-1")).toBe(3000);
+    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+  });
+
+  it("stops when a step refusal carries no server floor", async () => {
+    vi.useRealTimers();
+    raise_recovery_backup_floor("user-1", 3000);
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 0 },
+    } as never);
+    mocked_save.mockResolvedValue({
+      error: "too far",
+      status: 409,
+      server_code: "RECOVERY_BACKUP_GENERATION_TOO_FAR",
+      body: { code: "RECOVERY_BACKUP_GENERATION_TOO_FAR" },
+    } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_backup_ahead",
+      ),
+    );
+
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(read_recovery_backup_floor("user-1")).toBe(3000);
+    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+  });
+
+  it("builds the new shares with the share options the server reports", async () => {
+    vi.useRealTimers();
+    const salt = btoa("verifier-salt-16");
+
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [salt, salt], code_hash_optional: true },
+    } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_save.mock.calls.length === 1);
+
+    const shares = mocked_save.mock.calls[0][3];
+
+    expect(shares).toHaveLength(10);
+
+    for (const share of shares) {
+      expect(share.code_hash).toBe("");
+      expect(share.verifier_salt).toBe(salt);
+    }
+  });
+
+  it("asks for the password again when the server needs a fresh step-up", async () => {
+    vi.useRealTimers();
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "step up",
+        status: 403,
+        server_code: "STEP_UP_REQUIRED",
+      } as never)
+      .mockResolvedValueOnce({ data: { success: true } } as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => mocked_save.mock.calls.length === 1);
+    await wait_for_password_step();
+
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+    expect(container.textContent ?? "").not.toContain("step up");
+    expect(has_button("common.not_now")).toBe(false);
+
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(mocked_step_up).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["a network error", { error: "network down" }],
+    ["a server error", { error: "server down", status: 500 }],
+    [
+      "a validation error",
+      { error: "bad input", status: 400, server_code: "INVALID_INPUT" },
+    ],
+    [
+      "a refusal that is not a step-up",
+      { error: "forbidden", status: 403, server_code: "FORBIDDEN" },
+    ],
+  ])("shows %s instead of asking for the password again", async (_, reply) => {
+    vi.useRealTimers();
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [btoa("0123456789abcdef"), null] },
+    } as never);
+    mocked_save.mockResolvedValue(reply as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => (container.textContent ?? "").includes(reply.error));
+
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(has_button("common.not_now")).toBe(true);
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+    expect(on_close).not.toHaveBeenCalled();
+  });
+
   it("changes nothing when a required replacement stops at the password", async () => {
     vi.useRealTimers();
     mocked_step_up.mockResolvedValue({
@@ -655,6 +1336,7 @@ describe("RecoveryCodesModal", () => {
     const codes = await open_required_codes();
 
     await confirm_codes_saved();
+    await wait_for_password_step();
     await submit_password(REQUIRED_ACTION, "wrong");
     await wait_until(() =>
       (container.textContent ?? "").includes(
@@ -676,6 +1358,7 @@ describe("RecoveryCodesModal", () => {
     expect(shown_codes()).toEqual(codes);
 
     await click("common.continue");
+    await wait_for_password_step();
     await submit_password(REQUIRED_ACTION, "wrong");
     await wait_until(() => mocked_step_up.mock.calls.length === 4);
     await click("common.not_now");
@@ -695,6 +1378,7 @@ describe("RecoveryCodesModal", () => {
     const codes = await open_required_codes();
 
     await confirm_codes_saved();
+    await wait_for_password_step();
     await submit_password(REQUIRED_ACTION);
     await wait_until(() => has_button("common.not_now"));
 
@@ -708,13 +1392,27 @@ describe("RecoveryCodesModal", () => {
     expect(shown_codes()).toEqual(codes);
 
     await click("common.continue");
+    await wait_for_password_step();
     await submit_password(REQUIRED_ACTION);
     await wait_until(() => on_close.mock.calls.length === 1);
 
     expect(mocked_save).toHaveBeenCalledTimes(2);
-    expect(
-      mocked_save.mock.calls[1][3].map((share) => share.code_hash),
-    ).toEqual(mocked_save.mock.calls[0][3].map((share) => share.code_hash));
+    for (const call of mocked_save.mock.calls) {
+      const shares = call[3];
+
+      expect(
+        shares.map((share) => share.code_verifier),
+      ).toEqual(
+        await Promise.all(
+          codes.map(async (code, index) =>
+            derive_code_verifier(
+              await hash_recovery_code(code),
+              shares[index].verifier_salt as string,
+            ),
+          ),
+        ),
+      );
+    }
     expect(on_saved).toHaveBeenCalledTimes(1);
   });
 
@@ -731,6 +1429,7 @@ describe("RecoveryCodesModal", () => {
       encrypted_vault: "server-vault",
       vault_nonce: "server-nonce",
     } as never);
+    await wait_for_password_step();
     await submit_password(REQUIRED_ACTION);
     await wait_until(() => on_close.mock.calls.length === 1);
 
@@ -755,5 +1454,154 @@ describe("RecoveryCodesModal", () => {
     expect(container.textContent).not.toContain(
       "common.recovery_codes_refresh_title",
     );
+  });
+
+  const VECTOR_PASSWORD = "correct horse battery staple";
+  const VECTOR_SALT = "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw=";
+  const VECTOR_V1 = "XnL6tFV3TRwDPvUgnnpmj5DRZ1eIsfjyarnjpTeizpI=";
+  const VECTOR_V2 = "lt7cv+lGceHuBtBcJAY2A+isJA4gKnKKIDpxk0j9Skk=";
+
+  async function open_totp_step(salt = btoa("0123456789abcdef0123456789abcdef")) {
+    mocked_get.mockResolvedValue({
+      data: { salt, totp_required: true, kdf_version: 2 },
+    } as never);
+    render_modal();
+    await submit_password("settings.recovery_codes_regenerate", VECTOR_PASSWORD);
+    await wait_until(
+      () => container.querySelector("#codes-totp-code") !== null,
+    );
+
+    return container.querySelector("#codes-totp-code") as HTMLInputElement;
+  }
+
+  async function submit_totp(input: HTMLInputElement, value: string) {
+    set_input(input, value);
+    await act(async () => {
+      find_button("settings.recovery_codes_regenerate").click();
+    });
+  }
+
+  it("sends the same v2 proof that sign-in derives", async () => {
+    vi.useRealTimers();
+    mocked_get.mockResolvedValue({
+      data: { salt: VECTOR_SALT, totp_required: false, kdf_version: 2 },
+    } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate", VECTOR_PASSWORD);
+    await wait_until(() => mocked_step_up.mock.calls.length === 1);
+
+    const sign_in_proof = await derive_sign_in_proof(
+      VECTOR_PASSWORD,
+      Uint8Array.from(atob(VECTOR_SALT), (c) => c.charCodeAt(0)),
+      2,
+      "vector-user-hash",
+    );
+
+    clear_pending_login_enrollment();
+
+    expect(sign_in_proof).toBe(VECTOR_V2);
+    expect(mocked_step_up.mock.calls[0][0]).toBe(sign_in_proof);
+  });
+
+  it("sends the v1 proof when the account has no v2 hash", async () => {
+    vi.useRealTimers();
+    mocked_get.mockResolvedValue({
+      data: { salt: VECTOR_SALT, totp_required: false },
+    } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate", VECTOR_PASSWORD);
+    await wait_until(() => mocked_step_up.mock.calls.length === 1);
+
+    expect(mocked_step_up.mock.calls[0][0]).toBe(VECTOR_V1);
+  });
+
+  it("says the authenticator code was wrong, not the password", async () => {
+    vi.useRealTimers();
+    mocked_step_up.mockResolvedValue({
+      error: "Invalid verification code",
+      code: "VALIDATION_ERROR",
+      status: 400,
+      server_code: "INVALID_TWO_FACTOR_CODE",
+    } as never);
+    const totp_input = await open_totp_step();
+
+    await submit_totp(totp_input, "123456");
+    await wait_until(() =>
+      (container.textContent ?? "").includes("settings.invalid_2fa_code"),
+    );
+
+    expect(container.textContent).not.toContain(
+      "settings.incorrect_password_error",
+    );
+    expect(
+      (container.querySelector("#codes-totp-code") as HTMLInputElement).value,
+    ).toBe("");
+    expect(mocked_save).not.toHaveBeenCalled();
+  });
+
+  it("asks to wait for a new code when the code was already used", async () => {
+    vi.useRealTimers();
+    mocked_step_up.mockResolvedValue({
+      error: "That code was already used.",
+      code: "VALIDATION_ERROR",
+      status: 400,
+      server_code: "TOTP_CODE_REPLAYED",
+    } as never);
+    const totp_input = await open_totp_step();
+
+    await submit_totp(totp_input, "123456");
+    await wait_until(() =>
+      (container.textContent ?? "").includes("auth.two_fa_code_already_used"),
+    );
+
+    expect(mocked_save).not.toHaveBeenCalled();
+  });
+
+  it("still says the password was wrong when it was", async () => {
+    vi.useRealTimers();
+    mocked_step_up.mockResolvedValue({
+      error: "Invalid credentials",
+      code: "UNAUTHORIZED",
+      status: 401,
+      server_code: "INVALID_CREDENTIALS",
+    } as never);
+    const totp_input = await open_totp_step();
+
+    await submit_totp(totp_input, "123456");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.incorrect_password_error",
+      ),
+    );
+
+    expect(container.textContent).not.toContain("settings.invalid_2fa_code");
+  });
+
+  it("keeps all six digits of a pasted code with a space", async () => {
+    vi.useRealTimers();
+    const totp_input = await open_totp_step();
+
+    await submit_totp(totp_input, "123 456");
+    await wait_until(() => mocked_save.mock.calls.length === 1);
+
+    expect(mocked_step_up).toHaveBeenCalledWith(
+      expect.any(String),
+      "123456",
+      undefined,
+    );
+  });
+
+  it("does not send a code shorter than six digits", async () => {
+    vi.useRealTimers();
+    const totp_input = await open_totp_step();
+
+    await submit_totp(totp_input, "12345");
+    await wait_until(() =>
+      (container.textContent ?? "").includes("settings.please_enter_2fa_code"),
+    );
+
+    expect(mocked_step_up).not.toHaveBeenCalled();
   });
 });

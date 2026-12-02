@@ -21,11 +21,11 @@
 import type { InboxEmail } from "@/types/email";
 import type { AttachmentPreviewEntry } from "@/hooks/use_attachment_previews";
 import type { ListToggleOptions } from "@/lib/list_click_selection";
+import type { ReactNode } from "react";
 
 import { useRef } from "react";
 import { StarIcon } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
-import { Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { is_compact_density } from "@/lib/list_density";
@@ -33,8 +33,7 @@ import { truncate_with_ellipsis } from "@/utils/preview_text";
 import { type SelectionSnapshot } from "@/components/email/inbox/selection_snapshot";
 import { format_bytes } from "@/lib/utils";
 
-export interface InboxEmailListItemProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export interface InboxEmailListItemProps extends React.HTMLAttributes<HTMLDivElement> {
   email: InboxEmail;
   density: string;
   show_profile_pictures: boolean;
@@ -71,12 +70,37 @@ export function get_density_classes(
   return is_compact_density(density, compact_mode) ? "py-1.5" : "py-2";
 }
 
+export const MAIL_ROW_LAYOUT = {
+  row: "flex items-center gap-2 sm:gap-3 px-3 sm:px-4 w-full border-t border-edge-secondary",
+  select_slot: "relative flex-shrink-0 flex items-center justify-center",
+  content: "flex-1 min-w-0 flex items-center gap-3 sm:gap-6 overflow-hidden",
+  sender:
+    "flex items-center gap-1.5 min-w-0 sm:w-[200px] sm:shrink-0 sm:max-w-[45%] overflow-hidden pe-px",
+  subject: "flex-1 min-w-0 overflow-hidden flex items-center gap-1.5",
+  mobile_date: "text-xs tabular-nums whitespace-nowrap sm:hidden shrink-0",
+  meta: "hidden sm:flex items-center gap-2 flex-shrink-0 ms-auto",
+} as const;
+
 export const PREVIEW_CHAR_CAP = 140;
 
 export function truncate_preview(preview: string, max_cap?: number): string {
   const char_budget = Math.min(max_cap ?? PREVIEW_CHAR_CAP, PREVIEW_CHAR_CAP);
 
   return truncate_with_ellipsis(preview, char_budget);
+}
+
+export function render_aligned_digits(text: string): ReactNode[] {
+  return text
+    .split(/(\d)/)
+    .map((part, index) =>
+      /^\d$/.test(part) ? (
+        <span key={index} className="inline-block w-[1ch] text-center">
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    );
 }
 
 export function format_mobile_timestamp(timestamp: string): string {
@@ -115,20 +139,45 @@ export function StarToggleButton({
     }
   };
 
+  const label = email.is_starred ? t("mail.unstar") : t("mail.star");
+
   return (
-    <Tooltip tip={email.is_starred ? t("mail.unstar") : t("mail.star")}>
-      <button
-        ref={star_ref}
-        className="p-1.5 rounded-[14px] hover:bg-black/10 dark:hover:bg-white/10"
-        onClick={handle_click}
-      >
-        {email.is_starred ? (
-          <StarIconSolid className="w-4 h-4 text-amber-400" />
-        ) : (
-          <StarIcon className="w-4 h-4 text-txt-muted" />
-        )}
-      </button>
-    </Tooltip>
+    <button
+      ref={star_ref}
+      aria-label={label}
+      className="p-1.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10"
+      title={label}
+      type="button"
+      onClick={handle_click}
+    >
+      {email.is_starred ? (
+        <StarIconSolid className="w-4 h-4 text-amber-400" />
+      ) : (
+        <StarIcon className="w-4 h-4 text-txt-muted" />
+      )}
+    </button>
+  );
+}
+
+export function RowActionButton({
+  label,
+  on_click,
+  children,
+}: {
+  label: string;
+  on_click: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      aria-label={label}
+      className="p-1.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10"
+      title={label}
+      type="button"
+      onClick={on_click}
+    >
+      {children}
+    </button>
   );
 }
 

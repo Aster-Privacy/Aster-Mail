@@ -56,11 +56,12 @@ import {
   EnvelopeIcon,
 } from "@heroicons/react/24/outline";
 import { StarIcon as StarIconSolid } from "@heroicons/react/24/solid";
-import { Button, Checkbox, PillButton, Switch, Tooltip } from "@aster/ui";
+import { Button, Checkbox, Switch, Tooltip } from "@aster/ui";
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { ContactListSkeleton } from "@/components/common/contacts/contact_list_skeleton";
+import { ListEmptyState } from "@/components/common/list_empty_state";
 import {
   ContactGroupsPane,
   type ContactsLoadStatus,
@@ -91,6 +92,11 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { ContactAvatar } from "@/components/common/contacts/contact_avatar";
 import { cn, format_number } from "@/lib/utils";
+import {
+  BLANK_LIST_SKELETON_DELAY_MS,
+  SKELETON_MIN_VISIBLE_MS,
+  use_delayed_flag,
+} from "@/hooks/use_delayed_flag";
 
 interface ContactListProps {
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -235,6 +241,7 @@ export function ContactList({
   t,
   contacts,
   filtered_contacts,
+  focused_index,
   selected_contact,
   set_selected_contact,
   selected_ids,
@@ -290,6 +297,11 @@ export function ContactList({
   );
   const is_compact = view_mode === "compact";
   const avatar_px = is_compact ? 32 : 40;
+  const show_loading_skeleton = use_delayed_flag(
+    is_loading && contacts.length === 0,
+    BLANK_LIST_SKELETON_DELAY_MS,
+    SKELETON_MIN_VISIBLE_MS,
+  );
   const [search_params, set_search_params] = useSearchParams();
   const group_view_id = search_params.get(GROUP_VIEW_PARAM);
   const [tab, set_tab] = useState<ContactTab>(() =>
@@ -422,7 +434,10 @@ export function ContactList({
 
   return (
     <div className="@container/contact-list w-full min-w-0 md:w-1/2 md:flex-shrink-0 md:border-e md:border-edge-primary min-h-0 flex flex-col">
-      <div className="contact_list_title_row" data-testid="contact_list_title_row">
+      <div
+        className="contact_list_title_row"
+        data-testid="contact_list_title_row"
+      >
         <div className="md:hidden">
           <MobileMenuButton on_click={on_mobile_menu_toggle} />
         </div>
@@ -462,7 +477,7 @@ export function ContactList({
                 </button>
               </DropdownMenuTrigger>
             </Tooltip>
-            <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuContent align="end" className="min-w-52">
               {sort_options.map((option) => (
                 <DropdownMenuItem
                   key={option.key}
@@ -511,7 +526,7 @@ export function ContactList({
                 </button>
               </DropdownMenuTrigger>
             </Tooltip>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className="min-w-56">
               <DropdownMenuItem
                 disabled={duplicate_count === 0}
                 onClick={open_merge_review}
@@ -577,7 +592,7 @@ export function ContactList({
                 </Button>
               </DropdownMenuTrigger>
             </Tooltip>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className="min-w-56">
               <DropdownMenuItem
                 onClick={() => {
                   select_tab("contacts");
@@ -606,7 +621,7 @@ export function ContactList({
         </div>
       </div>
 
-      <div className="flex flex-shrink-0 px-3 pb-2">
+      <div className="flex flex-shrink-0 px-2 pb-2">
         <div className="contact_list_tabs" role="tablist">
           {tab_items.map((item) => (
             <button
@@ -689,7 +704,7 @@ export function ContactList({
       >
         {(show_birthday_card ||
           (tab === "contacts" && !has_selection && duplicate_count > 0)) && (
-          <div className="aster_island aster_island_divided contact_list_notices mx-4 mt-1 mb-1 flex-shrink-0">
+          <div className="aster_island aster_island_divided contact_list_notices mx-5 mt-1 mb-2 flex-shrink-0">
             {tab === "contacts" && !has_selection && duplicate_count > 0 && (
               <div className="aster_island_row contact_list_notice">
                 <span aria-hidden="true" className="contact_list_notice_icon">
@@ -744,9 +759,12 @@ export function ContactList({
             )}
           </div>
         )}
-        <div className="aster_island mx-4 mt-1 mb-1 flex flex-shrink-0 items-center gap-3 px-3.5 py-2">
+        <div
+          className="contact_list_setting_row"
+          hidden={is_loading && contacts.length === 0}
+        >
           <label
-            className="min-w-0 flex-1 cursor-pointer text-[12.5px] text-txt-secondary"
+            className="contact_list_setting_label"
             htmlFor={auto_save_switch_id}
           >
             {t("settings.auto_save_recipients_to_contacts")}
@@ -766,12 +784,7 @@ export function ContactList({
             className="contact_list_header"
             data-selecting={has_selection ? "true" : undefined}
           >
-            <span
-              className={cn(
-                "flex flex-shrink-0 items-center justify-center",
-                is_compact ? "w-8" : "w-10",
-              )}
-            >
+            <span className="contact_select_slot">
               <Checkbox
                 aria-label={
                   has_selection && selection_state.all_selected
@@ -784,9 +797,9 @@ export function ContactList({
                 onCheckedChange={on_toggle_select_all}
               />
             </span>
-            <label
+            <span
               className="contact_list_header_label"
-              htmlFor={select_all_id}
+              style={{ paddingInlineStart: avatar_px + 12 }}
             >
               {has_selection
                 ? t("common.selected_count", {
@@ -795,7 +808,7 @@ export function ContactList({
                 : t("common.contact_count", {
                     count: filtered_contacts.length,
                   })}
-            </label>
+            </span>
             {has_selection && (
               <div className="flex flex-shrink-0 items-center gap-0.5">
                 <Tooltip
@@ -859,7 +872,7 @@ export function ContactList({
                       </button>
                     </DropdownMenuTrigger>
                   </Tooltip>
-                  <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuContent align="end" className="min-w-48">
                     <DropdownMenuItem
                       onClick={() => on_export_contacts(true, "vcard")}
                     >
@@ -903,129 +916,129 @@ export function ContactList({
 
         <div
           ref={list_container_ref}
-          className="flex-1 overflow-y-auto px-2 py-2"
+          className="flex-1 overflow-y-auto pt-1 pb-2"
         >
-          {is_loading ? (
-            <div>
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-3 px-3 py-1.5 my-0.5"
-                >
-                  <Skeleton className="w-10 h-10 flex-shrink-0 rounded-full" />
-                  <div className="flex-1 min-w-0">
-                    <Skeleton className="h-[14px] w-32 mb-1.5 rounded-[6px]" />
-                    <Skeleton className="h-3 w-44 rounded-[6px]" />
-                  </div>
-                </div>
-              ))}
-            </div>
+          {is_loading && contacts.length === 0 ? (
+            show_loading_skeleton ? (
+              <ContactListSkeleton
+                avatar_px={avatar_px}
+                is_compact={is_compact}
+              />
+            ) : (
+              <div aria-busy="true" />
+            )
           ) : tab === "contacts" && contacts.length === 0 ? (
-            <div className="contact_empty_state">
-              <span className="contact_empty_state_glyph">
-                <UserPlusIcon strokeWidth={1.25} />
-              </span>
-              <p className="contact_empty_state_title">
-                {t("common.no_contacts")}
-              </p>
-              <p className="contact_empty_state_text">
-                {t("common.add_contacts_hint")}
-              </p>
-              <PillButton
-                className="contact_empty_state_action"
-                leading={<PlusIcon />}
-                size="sm"
-                variant="filled"
-                onClick={on_add_click}
-              >
-                {t("common.add_contact")}
-              </PillButton>
-            </div>
+            <ListEmptyState
+              actions={[
+                {
+                  label: t("common.add_contact"),
+                  on_click: on_add_click,
+                  icon: PlusIcon,
+                  primary: true,
+                },
+              ]}
+              description={t("common.add_contacts_hint")}
+              icon={UserPlusIcon}
+              title={t("common.no_contacts")}
+            />
           ) : visible_contacts.length === 0 ? (
-            <div className="contact_empty_state">
-              <span className="contact_empty_state_glyph">
-                {search_query.trim() ? (
-                  <MagnifyingGlassIcon strokeWidth={1.25} />
-                ) : tab === "frequent" ? (
-                  <SparklesIcon strokeWidth={1.25} />
-                ) : (
-                  <UserCircleIcon strokeWidth={1.25} />
-                )}
-              </span>
-              <p className="contact_empty_state_title">
-                {search_query.trim() || filter_by !== "all"
+            <ListEmptyState
+              actions={
+                filter_by !== "all"
+                  ? [
+                      {
+                        label: t("mail.filter_empty_clear"),
+                        on_click: () => set_filter_by("all"),
+                      },
+                    ]
+                  : []
+              }
+              description={
+                search_query.trim()
+                  ? t("settings.try_different_search")
+                  : filter_by !== "all"
+                    ? t("mail.search_filters_active")
+                    : tab === "frequent"
+                      ? t("common.frequent_contacts_hint")
+                      : tab === "other"
+                        ? t("common.other_contacts_hint")
+                        : t("settings.try_different_search")
+              }
+              icon={
+                search_query.trim()
+                  ? MagnifyingGlassIcon
+                  : tab === "frequent"
+                    ? SparklesIcon
+                    : UserCircleIcon
+              }
+              title={
+                search_query.trim() || filter_by !== "all"
                   ? t("common.no_results")
                   : tab === "frequent"
                     ? t("common.no_frequent_contacts")
                     : tab === "other"
                       ? t("common.no_other_contacts")
-                      : t("common.no_results")}
-              </p>
-              <p className="contact_empty_state_text">
-                {search_query.trim()
-                  ? t("settings.try_different_search")
-                  : filter_by !== "all"
-                    ? t("mail.search_filters_active")
-                    : tab === "frequent"
-                    ? t("common.frequent_contacts_hint")
-                    : tab === "other"
-                      ? t("common.other_contacts_hint")
-                      : t("settings.try_different_search")}
-              </p>
-              {filter_by !== "all" && (
-                <PillButton
-                  className="contact_empty_state_action"
-                  size="sm"
-                  variant="filled"
-                  onClick={() => set_filter_by("all")}
-                >
-                  {t("mail.filter_empty_clear")}
-                </PillButton>
-              )}
-            </div>
+                      : t("common.no_results")
+              }
+            />
           ) : (
             visible_contacts.map((contact) => {
               const name = `${contact.first_name} ${contact.last_name}`.trim();
               const primary_email = contact.emails[0];
               const is_active = selected_contact?.id === contact.id;
               const is_selected = selected_ids.has(contact.id);
+              const is_focused =
+                focused_index >= 0 &&
+                filtered_contacts[focused_index]?.id === contact.id;
               const member_groups = (contact.groups || [])
                 .map((group_id) => group_by_id.get(group_id))
                 .filter((group): group is NonNullable<typeof group> => !!group);
 
               return (
-                <button
+                <div
                   key={contact.id}
                   ref={(el) => {
-                    if (el)
-                      contact_refs.current?.set(
-                        contact.id,
-                        el as unknown as HTMLDivElement,
-                      );
+                    if (el) contact_refs.current?.set(contact.id, el);
                     else contact_refs.current?.delete(contact.id);
                   }}
+                  aria-current={is_active ? "true" : undefined}
                   className={cn(
-                    "contact_row group/contact w-full flex items-center gap-3 px-3 my-0.5 rounded-[var(--aster-radius-control)] text-start",
+                    "contact_row group/contact w-full flex items-center gap-3 px-5 text-start cursor-pointer",
                     is_compact ? "py-1" : "py-1.5",
                   )}
+                  data-active={is_active}
+                  data-focused={is_focused || undefined}
+                  data-selected={is_selected}
+                  role="button"
                   style={{
                     contentVisibility: "auto",
-                    containIntrinsicSize: `auto ${avatar_px + (is_compact ? 12 : 16)}px`,
+                    containIntrinsicSize: `auto ${avatar_px + (is_compact ? 10 : 14)}px`,
                   }}
-                  data-active={is_active}
-                  data-selected={is_selected}
-                  onClick={() =>
-                    set_selected_contact(is_active ? null : contact)
-                  }
+                  tabIndex={0}
+                  onClick={() => {
+                    if (has_selection) {
+                      on_toggle_select(contact.id);
+                      return;
+                    }
+                    set_selected_contact(is_active ? null : contact);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e["key"] === "Enter" || e["key"] === " ") {
+                      e.preventDefault();
+                      if (has_selection) {
+                        on_toggle_select(contact.id);
+                        return;
+                      }
+                      set_selected_contact(is_active ? null : contact);
+                    }
+                  }}
                 >
-                  <div
-                    aria-label={t("mail.select")}
-                    aria-pressed={is_selected}
-                    className={cn(
-                      "group/avatar aster_select_focus relative flex-shrink-0 cursor-pointer",
-                      is_compact ? "w-8 h-8" : "w-10 h-10",
-                    )}
-                    role="button"
+                  <span
+                    aria-checked={is_selected}
+                    aria-label={t("common.select_contact")}
+                    className="contact_select_slot contact_row_select aster_select_focus"
+                    role="checkbox"
                     tabIndex={0}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -1039,32 +1052,21 @@ export function ContactList({
                       }
                     }}
                   >
-                    <ContactAvatar
-                      avatar_url={contact.avatar_url}
-                      className={cn(
-                        "transition-opacity duration-150",
-                        is_selected
-                          ? "opacity-0"
-                          : "group-hover/avatar:opacity-0",
-                      )}
-                      email={primary_email}
-                      name={`${contact.first_name || ""} ${contact.last_name || ""}`.trim()}
-                      profile_color={contact.profile_color}
-                      size_px={avatar_px}
+                    <Checkbox
+                      aria-hidden="true"
+                      checked={is_selected}
+                      className="pointer-events-none"
+                      tabIndex={-1}
                     />
-                    <div
-                      className={cn(
-                        "quick_contacts_select_dot absolute inset-0 rounded-full flex items-center justify-center transition-opacity duration-150",
-                        is_selected
-                          ? "opacity-100"
-                          : "opacity-0 group-hover/avatar:opacity-100",
-                      )}
-                    >
-                      <CheckIcon
-                        className={is_compact ? "w-4 h-4" : "w-5 h-5"}
-                      />
-                    </div>
-                  </div>
+                  </span>
+                  <ContactAvatar
+                    avatar_url={contact.avatar_url}
+                    className="flex-shrink-0"
+                    email={primary_email}
+                    name={`${contact.first_name || ""} ${contact.last_name || ""}`.trim()}
+                    profile_color={contact.profile_color}
+                    size_px={avatar_px}
+                  />
                   <div className="flex-1 min-w-0">
                     {name ? (
                       <>
@@ -1107,7 +1109,7 @@ export function ContactList({
                       </div>
                     )}
                   </div>
-                </button>
+                </div>
               );
             })
           )}

@@ -140,6 +140,59 @@ describe("extract_mime_attachments", () => {
     );
   });
 
+  it("decodes a quoted-printable part with long blank runs in linear time", () => {
+    const blanks = " \t".repeat(40_000);
+    const raw = [
+      'Content-Type: multipart/mixed; boundary="t"',
+      "",
+      "--t",
+      "Content-Type: text/plain",
+      "",
+      "body",
+      "--t",
+      "Content-Type: text/plain; charset=utf-8",
+      'Content-Disposition: attachment; filename="blank.txt"',
+      "Content-Transfer-Encoding: quoted-printable",
+      "",
+      `a${blanks}b${blanks}`,
+      "c",
+      "--t--",
+      "",
+    ].join("\n");
+
+    const started = performance.now();
+    const parts = extract_mime_attachments(raw);
+    const elapsed = performance.now() - started;
+
+    expect(elapsed).toBeLessThan(1000);
+    expect(new TextDecoder().decode(parts[0]!.data)).toBe(`a${blanks}b\r\nc`);
+  });
+
+  it("keeps an attachment whose base64 body has one stray trailing character", () => {
+    const raw = [
+      "Content-Type: multipart/mixed; boundary=\"b2\"",
+      "",
+      "--b2",
+      "Content-Type: text/plain",
+      "",
+      "see attached",
+      "--b2",
+      "Content-Type: application/octet-stream",
+      "Content-Disposition: attachment; filename=\"data.bin\"",
+      "Content-Transfer-Encoding: base64",
+      "",
+      "AQIDA",
+      "--b2--",
+      "",
+    ].join("\n");
+
+    const parts = extract_mime_attachments(raw);
+
+    expect(parts).toHaveLength(1);
+    expect(parts[0]?.filename).toBe("data.bin");
+    expect(Array.from(parts[0]!.data)).toEqual([1, 2, 3]);
+  });
+
   it("decodes RFC 2231 and RFC 2047 filenames", () => {
     const raw = multipart("mixed", "names", [
       text_part("plain", "body"),
@@ -242,6 +295,35 @@ describe("extract_mime_attachments", () => {
     expect(extract_mime_attachments(signed).map((p) => p.filename)).toEqual([
       "kept.pdf",
     ]);
+  });
+
+  it("keeps a public key file the sender attached to a signed message", async () => {
+    const key_name = "publickey - dana@example.net - 0x27E4DF72.asc";
+    const key_bytes = new TextEncoder().encode(
+      "-----BEGIN PGP PUBLIC KEY BLOCK-----\r\n\r\nxjMEav2isBYJKwYBBAHaRw8BAQdA\r\n=Ndyi\r\n-----END PGP PUBLIC KEY BLOCK-----\r\n",
+    );
+    const signed = multipart(
+      "signed",
+      "sig",
+      [
+        multipart("mixed", "inner", [
+          text_part("html", "<div>My key is attached.</div>"),
+          file_part({
+            filename_header: `filename="${key_name}"; name="${key_name}"`,
+            content_type: `application/pgp-keys; filename="${key_name}"; name="${key_name}"`,
+            data: key_bytes,
+          }),
+        ]),
+        'Content-Type: application/pgp-signature; name="signature.asc"\r\nContent-Disposition: attachment; filename="signature.asc"\r\n\r\n-----BEGIN PGP SIGNATURE-----\r\nAAAA\r\n-----END PGP SIGNATURE-----',
+      ],
+      '; protocol="application/pgp-signature"; micalg=pgp-sha256',
+    );
+
+    const parts = extract_mime_attachments(signed);
+
+    expect(parts.map((p) => p.filename)).toEqual([key_name]);
+    expect(parts[0]?.content_type).toBe("application/pgp-keys");
+    expect(await sha256_hex(parts[0]!.data)).toBe(await sha256_hex(key_bytes));
   });
 });
 

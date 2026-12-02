@@ -25,6 +25,8 @@ import { MemoryRouter } from "react-router-dom";
 
 import { AppRail } from "./app_rail";
 
+import { RailTipLayer } from "@/components/layout/sidebar/rail_tip_layer";
+
 vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({ preferences: { show_side_panel: true } }),
 }));
@@ -46,14 +48,15 @@ vi.mock("@/components/layout/quick_security_panel", () => ({
 }));
 
 const calendar = vi.hoisted(() => ({
-  origin: "https://calendar.astermail.org" as string | null,
   open_externally: vi.fn(),
 }));
 
-vi.mock("@/components/layout/quick_calendar_panel", () => ({
-  get_calendar_panel_origin: () => calendar.origin,
+vi.mock("@/components/layout/open_calendar_externally", () => ({
   open_calendar_externally: calendar.open_externally,
-  QuickCalendarPanel: ({ is_open }: { is_open: boolean }) => (
+}));
+
+vi.mock("@/components/layout/desktop_calendar_panel", () => ({
+  DesktopCalendarPanel: ({ is_open }: { is_open: boolean }) => (
     <div data-open={is_open ? "1" : "0"} data-testid="calendar_panel" />
   ),
 }));
@@ -102,14 +105,18 @@ describe("app rail items", () => {
   };
 
   beforeEach(async () => {
-    calendar.origin = "https://calendar.astermail.org";
     calendar.open_externally.mockReset();
     localStorage.clear();
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
     await act(async () => {
-      root.render(<StatefulRail />);
+      root.render(
+        <>
+          <StatefulRail />
+          <RailTipLayer />
+        </>,
+      );
     });
   });
 
@@ -170,23 +177,115 @@ describe("app rail items", () => {
     expect(panel_state("security_panel")).toBe("0");
   });
 
-  it("shows the Contacts and Security Center app logos", () => {
-    const contacts_logo = rail_item("common.contacts")?.querySelector("img");
-    const security_logo = rail_item("common.security_center")?.querySelector(
-      "img",
-    );
+  it.each([
+    ["common.app_name_calendar", "rail"],
+    ["common.contacts", "contacts"],
+    ["common.security_center", "security"],
+  ])("draws %s with the bundled brand artwork", (label, marker) => {
+    const button = rail_item(label);
+    const icon = button?.querySelector("svg.app_rail_icon");
+    const href = icon?.querySelector("image")?.getAttribute("href");
 
-    expect(contacts_logo?.getAttribute("src")).toBe(
-      "/icons/contacts/contacts_rail_24.png",
+    expect(
+      icon?.getAttribute("data-app-rail-icon") ??
+        icon?.getAttribute("data-dated-calendar-icon"),
+    ).toBe(marker);
+    expect(href?.startsWith("data:image/png;base64,")).toBe(true);
+    expect(button?.querySelector("img")).toBeNull();
+    expect(button?.querySelector("svg[stroke]")).toBeNull();
+  });
+
+  it("never swaps the rail to outline icons when artwork reports an error", () => {
+    const rail = container.querySelector(".app_rail_column");
+    const before = rail?.innerHTML;
+
+    act(() => {
+      rail
+        ?.querySelectorAll("image")
+        .forEach((image) => image.dispatchEvent(new Event("error")));
+    });
+
+    expect(rail?.innerHTML).toBe(before);
+    expect(rail?.querySelectorAll("svg.app_rail_icon image")).toHaveLength(3);
+    expect(rail?.innerHTML).not.toContain("M6.75 3v2.25M17.25 3v2.25");
+    expect(rail?.innerHTML).not.toContain(
+      "M15 19.128a9.38 9.38 0 0 0 2.625.372",
     );
-    expect(contacts_logo?.getAttribute("srcset")).toContain(
-      "/icons/contacts/contacts_rail_48.png 2x",
-    );
-    expect(security_logo?.getAttribute("src")).toBe(
-      "/icons/security/security_rail_24.png",
-    );
-    expect(security_logo?.getAttribute("srcset")).toContain(
-      "/icons/security/security_rail_72.png 3x",
-    );
+  });
+
+  describe("tooltips", () => {
+    const tip = () => document.getElementById("aster_rail_tip");
+
+    const hover = async (label: string) => {
+      await act(async () => {
+        rail_item(label)?.dispatchEvent(
+          new PointerEvent("pointerover", { bubbles: true }),
+        );
+        vi.advanceTimersByTime(450);
+      });
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("shows each item's own label to the left of the rail", async () => {
+      const buttons = Array.from(
+        container.querySelectorAll<HTMLButtonElement>(
+          ".app_rail_column button[aria-expanded]",
+        ),
+      );
+
+      expect(buttons).toHaveLength(3);
+      for (const button of buttons) {
+        const label = button.getAttribute("aria-label") ?? "";
+
+        expect(button.getAttribute("data-rail-tip")).toBe(label);
+        await hover(label);
+        expect(tip()?.textContent).toBe(label);
+        expect(tip()?.getAttribute("data-tip-arrow")).toBe("left");
+        expect(button.getAttribute("aria-describedby")).toBe("aster_rail_tip");
+      }
+    });
+
+    it("follows the pointer between items in both directions", async () => {
+      const path = [
+        "common.security_center",
+        "common.contacts",
+        "common.app_name_calendar",
+        "common.contacts",
+        "common.security_center",
+      ];
+
+      for (const label of path) {
+        await hover(label);
+        expect(tip()?.textContent).toBe(label);
+        expect(
+          container.querySelectorAll('[aria-describedby="aster_rail_tip"]'),
+        ).toHaveLength(1);
+      }
+    });
+
+    it("drops the tip of an item once its panel is open", async () => {
+      await hover("common.contacts");
+      expect(tip()?.textContent).toBe("common.contacts");
+
+      await click("common.contacts");
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      expect(tip()).toBeNull();
+      expect(rail_item("common.contacts")?.hasAttribute("data-rail-tip")).toBe(
+        false,
+      );
+
+      await hover("common.security_center");
+      expect(tip()?.textContent).toBe("common.security_center");
+    });
   });
 });

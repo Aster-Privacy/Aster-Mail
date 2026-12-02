@@ -35,6 +35,7 @@ import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { bulk_update_metadata_by_ids } from "@/services/crypto/mail_metadata";
 import { set_thread_trashed } from "@/services/trash_state";
 import { ignore_error } from "@/lib/ignore_error";
+import { resolve_destination_folder_token } from "@/hooks/email_actions/move_destination";
 
 export type BinSource = "trash" | "spam";
 
@@ -49,6 +50,7 @@ export interface MoveOutOfBinResult {
   moved: InboxEmail[];
   failed: InboxEmail[];
   filing_failed: boolean;
+  destination_folder_token: string | null;
   undo: () => Promise<void>;
 }
 
@@ -195,6 +197,7 @@ export async function move_out_of_bin(
     .filter((e) => e.is_archived)
     .flatMap(expand_email_ids);
   let filing_failed = false;
+  let destination_folder_token: string | null = target_folder_token;
 
   if (moved.length > 0) {
     if (source === "spam") {
@@ -218,6 +221,11 @@ export async function move_out_of_bin(
         );
 
         if (!result.success) filing_failed = true;
+      }
+
+      if (!filing_failed) {
+        destination_folder_token =
+          await resolve_destination_folder_token(moved_ids);
       }
 
       if (archived_ids.length > 0) {
@@ -257,5 +265,5 @@ export async function move_out_of_bin(
     }
   };
 
-  return { moved, failed, filing_failed, undo };
+  return { moved, failed, filing_failed, destination_folder_token, undo };
 }

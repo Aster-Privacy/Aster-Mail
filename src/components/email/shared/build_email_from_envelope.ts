@@ -28,13 +28,16 @@ import {
   try_decrypt_ratchet_body,
   resolve_inbound_pgp_body,
   has_inbound_pgp_block,
+  pgp_body_source,
   try_extract_mime_body,
   extract_subject_bundle,
   unwrap_bundle_html,
   is_ratchet_envelope,
   is_password_protected_body,
+  is_ratchet_end_to_end_body,
   is_ratchet_verified_body,
 } from "@/utils/email_crypto";
+import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { detect_unsubscribe_info } from "@/utils/unsubscribe_detector";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { build_body_preview } from "@/utils/preview_text";
@@ -49,6 +52,10 @@ import {
   sent_copy_encryption_scope,
   type SentEncryptionScope,
 } from "@/services/crypto/sent_encryption_evidence";
+import {
+  pgp_body_end_to_end,
+  type MailOrigin,
+} from "@/services/crypto/internal_sender_authentication";
 
 export interface ProcessedEnvelope {
   body_text: string;
@@ -58,6 +65,7 @@ export interface ProcessedEnvelope {
   e2e_sender_bound: boolean;
   e2e_details_sealed?: boolean;
   sent_encryption_scope?: SentEncryptionScope;
+  decrypted_content_tag?: string;
 }
 
 function as_displayable(value: unknown): string | undefined {
@@ -103,6 +111,8 @@ export async function process_envelope_body(
   user_email?: string,
   message_id?: string,
   dkim_result?: string,
+  created_at?: string,
+  origin?: MailOrigin,
 ): Promise<ProcessedEnvelope> {
   try {
     return await resolve_envelope_body(
@@ -110,6 +120,8 @@ export async function process_envelope_body(
       user_email,
       message_id,
       dkim_result,
+      created_at,
+      origin,
     );
   } catch (caught) {
     ignore_error(
@@ -126,6 +138,8 @@ async function resolve_envelope_body(
   user_email?: string,
   message_id?: string,
   dkim_result?: string,
+  created_at?: string,
+  origin?: MailOrigin,
 ): Promise<ProcessedEnvelope> {
   let resolved_html = envelope.body_html || envelope.html_body || undefined;
 
@@ -144,12 +158,34 @@ async function resolve_envelope_body(
         user_email,
         envelope.from.email,
         message_id,
+        created_at,
       )
     : resolved_text;
 
-  const ratchet_verified = is_ratchet_verified_body(resolved_text, body_text);
+  if (is_pending_decrypt_body(body_text)) {
+    return {
+      body_text,
+      safe_html: undefined,
+      unsubscribe_info: undefined,
+      e2e_verified: false,
+      e2e_sender_bound: false,
+    };
+  }
+
+  const ratchet_verified = is_ratchet_verified_body(
+    resolved_text,
+    body_text,
+    message_id,
+  );
+
+  const ratchet_end_to_end = is_ratchet_end_to_end_body(
+    resolved_text,
+    body_text,
+    message_id,
+  );
 
   resolved_html = sealed_html_source(resolved_html, ratchet_verified);
+  body_text = pgp_body_source(body_text, resolved_html, resolved_text);
   const pre_pgp_text = body_text;
 
   const pgp = await resolve_inbound_pgp_body(
@@ -160,19 +196,23 @@ async function resolve_envelope_body(
 
   body_text = pgp.body;
 
+  if (pgp.decrypted && pgp.sender_verification) {
+    envelope.sender_verification = pgp.sender_verification;
+  }
+
   if (is_password_protected_body(body_text)) {
     return {
       body_text,
       safe_html: undefined,
       unsubscribe_info: undefined,
-      e2e_verified: ratchet_verified,
+      e2e_verified: ratchet_end_to_end,
       e2e_sender_bound: ratchet_verified,
     };
   }
 
   const verification = sent_scope_fields(
     envelope,
-    ratchet_verified || pgp.decrypted,
+    ratchet_end_to_end || pgp_body_end_to_end(pgp, origin),
     ratchet_verified || pgp.verified === true,
   );
 
@@ -249,6 +289,9 @@ async function resolve_envelope_body(
     unsubscribe_info: unsubscribe ?? undefined,
     ...verification,
     e2e_details_sealed,
+    ...(pgp.decrypted_content_tag
+      ? { decrypted_content_tag: pgp.decrypted_content_tag }
+      : {}),
   };
 }
 
@@ -291,6 +334,7 @@ export function build_single_thread_message(
   sent_encryption_scope?: SentEncryptionScope,
   e2e_sender_bound = false,
   e2e_details_sealed = false,
+  decrypted_content_tag?: string,
 ): DecryptedThreadMessage {
   const forwarding = resolve_forwarding_display(
     envelope.from,
@@ -325,6 +369,7 @@ export function build_single_thread_message(
     e2e_sender_bound,
     e2e_details_sealed,
     ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
+    ...(decrypted_content_tag ? { decrypted_content_tag } : {}),
     sender_verified_domain: item.sender_verified
       ? item.sender_verified_domain
       : undefined,

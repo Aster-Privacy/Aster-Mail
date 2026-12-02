@@ -26,6 +26,7 @@ import type {
 } from "@/components/email/hooks/email_detail_types";
 import type { TranslationKey } from "@/lib/i18n/types";
 
+import { quotable_source } from "@/lib/html_text";
 import { useCallback, useState } from "react";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
@@ -41,11 +42,10 @@ import {
   get_cached_alias_for_routing_token,
   get_cached_ghost_for_routing_token,
 } from "@/hooks/use_sender_aliases";
-import { report_spam_sender, remove_spam_sender } from "@/services/api/mail";
 import {
-  report_not_phishing_message,
-  report_phishing_message,
-} from "@/lib/phishing_blocklist";
+  mark_message_not_spam,
+  report_phishing_with_undo,
+} from "@/components/email/viewer_shared/report_phishing";
 import {
   update_item_metadata,
   bulk_update_metadata_by_ids,
@@ -80,7 +80,6 @@ import {
 import { reindex_ids } from "@/services/category_index";
 import { set_forward_mail_id } from "@/services/forward_store";
 import { remember_forward_from_message } from "@/components/email/delivery_reply_address";
-import { ignore_error } from "@/lib/ignore_error";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { resolve_reply_references } from "@/lib/reply_references";
 import {
@@ -112,6 +111,7 @@ export interface EmailDetailActionsDeps {
   navigate: (destination: string | number) => void;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   preferences_default_reply_behavior: string;
+  confirm_before_permanent_delete?: boolean;
 }
 
 export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
@@ -179,7 +179,7 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
         recipient_email: reply_email,
         ...quote_sender,
         original_subject: msg.subject,
-        original_body: msg.body,
+        original_body: quotable_source(msg),
         original_timestamp: new Date(msg.timestamp).toLocaleString(
           app_locale(),
           { timeZone: get_display_time_zone() },
@@ -316,13 +316,28 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
     deps.set_is_trash_loading(false);
   }, [pending_permanent_delete_id, run_permanent_delete]);
 
+  const request_permanent_delete = useCallback(
+    async (id: string) => {
+      if (deps.confirm_before_permanent_delete !== false) {
+        set_pending_permanent_delete_id(id);
+
+        return;
+      }
+
+      deps.set_is_trash_loading(true);
+      await run_permanent_delete(id);
+      deps.set_is_trash_loading(false);
+    },
+    [deps.confirm_before_permanent_delete, run_permanent_delete],
+  );
+
   const handle_trash = useCallback(async () => {
     if (!deps.email_id || deps.is_trash_loading || !deps.mail_item) return;
 
     deps.set_is_trash_confirm_open(false);
 
     if (is_mail_item_in_trash(deps.mail_item)) {
-      set_pending_permanent_delete_id(deps.email_id);
+      await request_permanent_delete(deps.email_id);
     } else {
       deps.set_is_trash_loading(true);
       const is_read =
@@ -385,6 +400,7 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
     deps.navigate,
     deps.mail_item,
     deps.t,
+    request_permanent_delete,
   ]);
 
   const handle_per_message_reply = useCallback(
@@ -461,7 +477,7 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
   const handle_per_message_trash = useCallback(
     async (msg: DecryptedThreadMessage) => {
       if (is_thread_message_in_trash(msg, deps.email_id, deps.mail_item)) {
-        set_pending_permanent_delete_id(msg.id);
+        await request_permanent_delete(msg.id);
       } else {
         const result = await update_item_metadata(
           msg.id,
@@ -502,7 +518,7 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
         }
       }
     },
-    [deps.email_id, deps.mail_item, deps.t],
+    [deps.email_id, deps.mail_item, deps.t, request_permanent_delete],
   );
 
   const handle_per_message_print = useCallback(
@@ -535,74 +551,24 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
 
   const handle_per_message_report_phishing = useCallback(
     async (msg: DecryptedThreadMessage) => {
-      const result = await update_item_metadata(
-        msg.id,
-        {
-          encrypted_metadata: msg.encrypted_metadata,
-          metadata_nonce: msg.metadata_nonce,
-        },
-        { is_spam: true, is_trashed: false },
-      );
+      const outcome = await report_phishing_with_undo(msg, deps.t);
 
-      if (result.success) {
-        if (msg.sender_email) {
-          report_spam_sender(msg.sender_email).catch((caught) =>
-            ignore_error(
-              "components/email/hooks/email_detail_actions:use_email_detail_actions",
-              caught,
-            ),
-          );
-        }
-        emit_mail_items_removed({ ids: [msg.id] });
-        report_phishing_message(msg).catch((caught) =>
-          ignore_error(
-            "components/email/hooks/email_detail_actions:report_phishing",
-            caught,
-          ),
-        );
-        show_toast(deps.t("common.reported_as_phishing"), "success");
+      if (outcome === "moved" && msg.id === deps.email_id) {
         deps.navigate(deps.get_next_email_destination());
-      } else {
-        show_toast(deps.t("common.failed_to_mark_as_spam"), "error");
       }
     },
-    [deps.navigate, deps.get_next_email_destination, deps.t],
+    [deps.navigate, deps.get_next_email_destination, deps.email_id, deps.t],
   );
 
   const handle_per_message_not_spam = useCallback(
     async (msg: DecryptedThreadMessage) => {
-      const result = await update_item_metadata(
-        msg.id,
-        {
-          encrypted_metadata: msg.encrypted_metadata,
-          metadata_nonce: msg.metadata_nonce,
-        },
-        { is_spam: false },
-      );
+      const moved = await mark_message_not_spam(msg, deps.t);
 
-      if (result.success) {
-        if (msg.sender_email) {
-          remove_spam_sender(msg.sender_email).catch((caught) =>
-            ignore_error(
-              "components/email/hooks/email_detail_actions:use_email_detail_actions",
-              caught,
-            ),
-          );
-        }
-        report_not_phishing_message(msg).catch((caught) =>
-          ignore_error(
-            "components/email/hooks/email_detail_actions:report_not_phishing",
-            caught,
-          ),
-        );
-        emit_mail_items_removed({ ids: [msg.id] });
-        show_toast(deps.t("common.marked_as_not_spam"), "success");
+      if (moved && msg.id === deps.email_id) {
         deps.navigate(deps.get_next_email_destination());
-      } else {
-        show_toast(deps.t("common.failed_to_update"), "error");
       }
     },
-    [deps.navigate, deps.get_next_email_destination, deps.t],
+    [deps.navigate, deps.get_next_email_destination, deps.email_id, deps.t],
   );
 
   const handle_toggle_message_read = useCallback(

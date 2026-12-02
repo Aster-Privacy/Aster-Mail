@@ -22,22 +22,13 @@ import type { InboxEmail } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n";
 import type { MobileActionSheetItem } from "@aster/ui";
 
-import {
-  memo,
-  useRef,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { memo, useRef, useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
-  AtSymbolIcon,
   PaperClipIcon,
   StarIcon as StarOutlineIcon,
   CheckIcon,
-  EnvelopeIcon,
   InboxIcon,
   ClipboardDocumentIcon,
   DocumentDuplicateIcon,
@@ -46,8 +37,8 @@ import {
   FaceSmileIcon,
   StarIcon as StarSolidIcon,
 } from "@heroicons/react/24/solid";
-import { Tooltip } from "@aster/ui";
 
+import { MarkUnreadIcon } from "@/components/email/read_state_icons";
 import {
   SwipeActions,
   type SwipeAction,
@@ -55,7 +46,7 @@ import {
 import { get_swipe_action } from "@/components/mobile/swipe_action_registry";
 import { MobileActionSheet } from "@/components/mobile/mobile_action_sheet";
 import { copy_with_toast } from "@/utils/copy_with_toast";
-import { detect_verification_code } from "@/utils/verification_code";
+import { detect_verification_code_for_display } from "@/utils/verification_code";
 import {
   PGP_UNDECRYPTABLE_SENTINEL,
   RATCHET_UNDECRYPTABLE_SENTINEL,
@@ -67,7 +58,8 @@ import {
   press_control,
   use_press_prefetch,
 } from "@/components/email/hooks/use_press_prefetch";
-import { is_system_email, trust_source_for_display } from "@/lib/utils";
+import { trust_source_for_display, is_aster_trusted_sender } from "@/lib/utils";
+import { use_should_reduce_motion } from "@/provider";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
   trusted_sender_name,
@@ -81,6 +73,7 @@ import {
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { list_select_slot_class } from "@/lib/list_density";
+import { custom_forward_via_domain } from "@/utils/forwarding_alias";
 import { strip_preview_filler } from "@/utils/preview_text";
 import { use_date_format } from "@/hooks/use_date_format";
 import {
@@ -91,6 +84,7 @@ import {
 import { haptic_long_press, haptic_impact } from "@/native/haptic_feedback";
 import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
+import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 
 interface MobileEmailRowProps {
   email: InboxEmail;
@@ -102,6 +96,7 @@ interface MobileEmailRowProps {
   on_snooze?: (email: InboxEmail) => void;
   on_toggle_read?: (email: InboxEmail) => void;
   on_mark_spam?: (email: InboxEmail) => void;
+  on_move_to_folder?: (email: InboxEmail) => void;
   swipe_left_action?: string;
   swipe_right_action?: string;
   selection_mode?: boolean;
@@ -122,6 +117,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
     on_snooze,
     on_toggle_read,
     on_mark_spam,
+    on_move_to_folder,
     swipe_left_action = "archive",
     swipe_right_action = "toggle_read",
     selection_mode = false,
@@ -138,6 +134,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
   const long_press_fired = useRef(false);
 
   const touch_start_pos = useRef<{ x: number; y: number } | null>(null);
+  const reduce_motion = use_should_reduce_motion();
   const [is_subject_sheet_open, set_is_subject_sheet_open] = useState(false);
   const [has_subject_sheet, set_has_subject_sheet] = useState(false);
 
@@ -198,7 +195,11 @@ export const MobileEmailRow = memo(function MobileEmailRow(
         ? email.preview
         : null;
     const code = can_copy_code
-      ? detect_verification_code(email.subject, readable_preview)
+      ? detect_verification_code_for_display(
+          email.subject,
+          readable_preview,
+          email.sender_email,
+        )
       : null;
     const items: MobileActionSheetItem[] = [];
 
@@ -237,6 +238,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
     email.phishing_level,
     email.preview,
     email.subject,
+    email.sender_email,
     show_preview,
     t,
   ]);
@@ -338,6 +340,9 @@ export const MobileEmailRow = memo(function MobileEmailRow(
       snooze: on_snooze ? () => on_snooze(email) : undefined,
       star: on_toggle_star ? () => on_toggle_star(email) : undefined,
       spam: on_mark_spam ? () => on_mark_spam(email) : undefined,
+      move_to_folder: on_move_to_folder
+        ? () => on_move_to_folder(email)
+        : undefined,
     }),
     [
       email,
@@ -347,6 +352,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
       on_snooze,
       on_toggle_star,
       on_mark_spam,
+      on_move_to_folder,
     ],
   );
 
@@ -370,7 +376,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
       const Icon = is_unarchive
         ? InboxIcon
         : is_mark_unread
-          ? EnvelopeIcon
+          ? MarkUnreadIcon
           : definition.icon;
       const label_key: TranslationKey = is_unarchive
         ? "mail.move_to_inbox"
@@ -435,6 +441,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
     show_sender_name,
     t("common.unknown_sender"),
   );
+  const via_domain = outgoing_names ? null : custom_forward_via_domain(email);
   const display_name_label = resolve_list_display_name({
     outgoing_names,
     thread_participant_names: undefined,
@@ -457,6 +464,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
         is_selected ? "bg-[var(--accent-color,#3b82f6)]/8" : ""
       }`}
       data-email-id={email.id}
+      data-ripple
       role="button"
       tabIndex={0}
       onClick={handle_click}
@@ -483,7 +491,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             plain={marks_hidden}
             sender_authenticated={
               !marks_hidden &&
-              is_system_email(
+              is_aster_trusted_sender(
                 trust_source_for_display(email, show_sender_email),
               )
             }
@@ -494,8 +502,12 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             <motion.div
               animate={{ scale: 1, opacity: 1 }}
               className="absolute inset-0 flex items-center justify-center rounded-full bg-[var(--accent-color,#3b82f6)]"
-              initial={{ scale: 0, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 500, damping: 25 }}
+              initial={reduce_motion ? false : { scale: 0, opacity: 0 }}
+              transition={
+                reduce_motion
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 500, damping: 25 }
+              }
             >
               <CheckIcon className="h-5 w-5 text-white" strokeWidth={2.5} />
             </motion.div>
@@ -507,8 +519,12 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             <motion.div
               animate={{ scale: 1, opacity: 1 }}
               className="absolute inset-0 flex items-center justify-center rounded-full bg-[var(--accent-color,#3b82f6)]"
-              initial={{ scale: 0, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 500, damping: 25 }}
+              initial={reduce_motion ? false : { scale: 0, opacity: 0 }}
+              transition={
+                reduce_motion
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 500, damping: 25 }
+              }
             >
               <CheckIcon className="h-3 w-3 text-white" strokeWidth={2.5} />
             </motion.div>
@@ -532,6 +548,15 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             {display_name_label}
           </span>
 
+          {via_domain && (
+            <span
+              className="shrink-0 text-[13px] leading-tight text-[var(--text-muted)]"
+              dir="auto"
+            >
+              {t("mail.forwarded_via", { address: via_domain })}
+            </span>
+          )}
+
           {!sender_trust?.warning && !marks_hidden && (
             <OfficialBadge
               address_only={!!outgoing_names}
@@ -545,25 +570,15 @@ export const MobileEmailRow = memo(function MobileEmailRow(
           )}
 
           {alias_delivery && (
-            <Tooltip
-              tip={t("mail.received_via_alias", {
-                address: alias_delivery.address,
-              })}
-            >
-              <span
-                aria-label={t("mail.received_via_alias", {
-                  address: alias_delivery.address,
-                })}
-                className="shrink-0 inline-flex items-center text-[var(--text-muted)]"
-              >
-                <AtSymbolIcon className="h-3.5 w-3.5" />
-              </span>
-            </Tooltip>
+            <AliasDeliveryTag
+              className="max-w-[7rem]"
+              delivery={alias_delivery}
+            />
           )}
 
           {email.item_type === "sent" && current_view !== "sent" && (
             <span
-              className="shrink-0 rounded-[5px] bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] text-[var(--text-muted)]"
+              className="shrink-0 rounded-sm bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] text-[var(--text-muted)]"
               data-testid="mobile-row-sent-tag"
             >
               {t("mail.sent_label")}
@@ -571,7 +586,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
           )}
 
           {thread_count > 1 && (
-            <span className="shrink-0 rounded-[5px] bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] tabular-nums text-[var(--text-muted)]">
+            <span className="shrink-0 rounded-sm bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-1.5 text-[11px] tabular-nums text-[var(--text-muted)]">
               {thread_count}
             </span>
           )}

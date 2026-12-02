@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { PgpKeyData } from "@/services/crypto/key_manager_core";
+
 import { api_client, type ApiResponse } from "@/services/api/client";
 
 export interface SharedMailboxGrantInfo {
@@ -34,6 +36,7 @@ export interface MyGrant {
   encrypted_vault: string;
   vault_nonce: string;
   vault_updated_at: string;
+  vault_kdf_iterations?: number;
   granted_by: string;
   granted_by_username: string;
   granted_by_email_domain: string;
@@ -49,6 +52,7 @@ export interface SharedMailboxInfo {
   status: string;
   credential_epoch: number;
   rotation_required: boolean;
+  key_published: boolean;
   allocated_storage_bytes: number;
   storage_used_bytes: number;
   created_at: string;
@@ -80,6 +84,7 @@ export interface CreateSharedMailboxParams {
   vault_format: number;
   wrapped_grant: string;
   allocated_storage_bytes: number;
+  pgp_key?: PgpKeyData;
 }
 
 export interface RotateSharedMailboxParams {
@@ -90,6 +95,7 @@ export interface RotateSharedMailboxParams {
   encrypted_vault: string;
   vault_nonce: string;
   vault_format: number;
+  vault_kdf_iterations?: number;
   expected_vault_updated_at: string;
   grants: { member_user_id: string; wrapped_grant: string }[];
 }
@@ -108,6 +114,16 @@ export function create_shared_mailbox(
   return api_client.post<SharedMailboxInfo>(
     "/payments/v1/family/shared-mailboxes",
     params,
+  );
+}
+
+export function publish_shared_mailbox_key(
+  mailbox_id: string,
+  pgp_key: PgpKeyData,
+): Promise<ApiResponse<{ key_published: boolean }>> {
+  return api_client.post<{ key_published: boolean }>(
+    `/payments/v1/family/shared-mailboxes/${mailbox_id}/key`,
+    pgp_key,
   );
 }
 

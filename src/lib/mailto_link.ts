@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_plain_address, whitespace_or_chars } from "@/lib/address_scans";
+
 export interface MailtoDraft {
   to: string[];
   cc: string[];
@@ -31,7 +33,7 @@ const MAX_LINK_LENGTH = 16384;
 const MAX_RECIPIENTS_PER_FIELD = 100;
 const MAX_SUBJECT_LENGTH = 998;
 const MAX_BODY_LENGTH = 100000;
-const ADDRESS_PATTERN = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
+const is_address_excluded = whitespace_or_chars('@<>(),;:"');
 const BRACKETED_ADDRESS_PATTERN = /<([^<>]+)>\s*$/;
 
 function decode_component(value: string): string {
@@ -50,7 +52,7 @@ function extract_address(raw: string): string | null {
   const bracketed = trimmed.match(BRACKETED_ADDRESS_PATTERN);
   const candidate = (bracketed ? bracketed[1] : trimmed).trim();
 
-  return ADDRESS_PATTERN.test(candidate) ? candidate : null;
+  return is_plain_address(candidate, is_address_excluded) ? candidate : null;
 }
 
 function append_addresses(target: string[], encoded_list: string): void {
@@ -145,4 +147,42 @@ export function parse_mailto_link(raw_link: string): MailtoDraft | null {
   draft.body = body_parts.join("\n").slice(0, MAX_BODY_LENGTH);
 
   return draft;
+}
+
+export function is_mailto_link(raw_link: string): boolean {
+  return (
+    raw_link.trim().slice(0, MAILTO_PREFIX.length).toLowerCase() ===
+    MAILTO_PREFIX
+  );
+}
+
+const SAFE_MAILTO_FIELDS = new Set(["to", "cc", "subject", "body"]);
+
+export function keep_safe_mailto_fields(raw_link: string): string {
+  const link = raw_link.trim();
+  const fragment_index = link.indexOf("#");
+  const without_fragment =
+    fragment_index === -1 ? link : link.slice(0, fragment_index);
+  const query_index = without_fragment.indexOf("?");
+
+  if (query_index === -1) return without_fragment;
+
+  const kept_pairs = without_fragment
+    .slice(query_index + 1)
+    .split(/[&;]/)
+    .filter((pair) => {
+      if (!pair) return false;
+
+      const separator_index = pair.indexOf("=");
+      const name = decode_component(
+        separator_index === -1 ? pair : pair.slice(0, separator_index),
+      )
+        .trim()
+        .toLowerCase();
+
+      return SAFE_MAILTO_FIELDS.has(name);
+    });
+  const path = without_fragment.slice(0, query_index);
+
+  return kept_pairs.length ? `${path}?${kept_pairs.join("&")}` : path;
 }

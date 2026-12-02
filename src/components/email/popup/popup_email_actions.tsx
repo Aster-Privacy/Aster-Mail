@@ -32,14 +32,16 @@ import {
   InboxIcon,
   TrashIcon,
   ArrowTopRightOnSquareIcon,
-  EnvelopeIcon,
-  EnvelopeOpenIcon,
   EllipsisHorizontalIcon,
   PrinterIcon,
   FolderIcon,
 } from "@heroicons/react/24/outline";
 import { Button, Tooltip } from "@aster/ui";
 
+import {
+  MarkReadIcon,
+  MarkUnreadIcon,
+} from "@/components/email/read_state_icons";
 import {
   NotSpamIcon,
   ReportSpamIcon,
@@ -77,6 +79,8 @@ interface PopupEmailActionsProps {
   applied_folder_tokens?: string[];
   on_unarchive?: () => void;
   on_not_spam?: () => void;
+  on_report_phishing?: () => void;
+  is_phishing_reported?: boolean;
   on_folder_toggle?: (folder_id: string) => void | Promise<void>;
   on_move_out_of_bin?: () => void | Promise<void>;
   on_close: () => void;
@@ -111,6 +115,8 @@ export function PopupEmailActions({
   applied_folder_tokens = [],
   on_unarchive,
   on_not_spam,
+  on_report_phishing,
+  is_phishing_reported = false,
   on_folder_toggle,
   on_move_out_of_bin,
   on_close,
@@ -285,16 +291,16 @@ export function PopupEmailActions({
             <EllipsisHorizontalIcon className="w-[18px] h-[18px]" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuContent align="end" className="min-w-48">
           <DropdownMenuItem onClick={on_read_toggle}>
             {is_read ? (
               <>
-                <EnvelopeIcon className="w-4 h-4 me-2" />
+                <MarkUnreadIcon className="w-4 h-4 me-2" />
                 {t("mail.mark_as_unread")}
               </>
             ) : (
               <>
-                <EnvelopeOpenIcon className="w-4 h-4 me-2" />
+                <MarkReadIcon className="w-4 h-4 me-2" />
                 {t("mail.mark_as_read")}
               </>
             )}
@@ -335,6 +341,19 @@ export function PopupEmailActions({
               {t("mail.report_spam")}
             </DropdownMenuItem>
           ) : null}
+          {on_report_phishing && (
+            <DropdownMenuItem
+              disabled={is_phishing_reported}
+              onClick={on_report_phishing}
+            >
+              <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
+              <span className="text-amber-500">
+                {is_phishing_reported
+                  ? t("common.reported_as_phishing")
+                  : t("common.report_phishing")}
+              </span>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem disabled={is_trash_loading} onClick={on_trash}>
             <TrashIcon className="w-4 h-4 me-2" />
             {trash_label}

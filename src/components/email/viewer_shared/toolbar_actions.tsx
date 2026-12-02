@@ -29,11 +29,8 @@ import React from "react";
 import {
   XMarkIcon,
   NoSymbolIcon,
-  CheckCircleIcon,
   ArchiveBoxIcon,
   TrashIcon,
-  EnvelopeIcon,
-  EnvelopeOpenIcon,
   EllipsisHorizontalIcon,
   PrinterIcon,
   FolderIcon,
@@ -45,11 +42,14 @@ import {
   ClockIcon,
   AdjustmentsHorizontalIcon,
   CheckIcon,
-  ArrowUturnLeftIcon,
-  ArrowUturnRightIcon,
 } from "@heroicons/react/24/outline";
 import { Button, Tooltip } from "@aster/ui";
 
+import {
+  MarkReadIcon,
+  MarkUnreadIcon,
+  ReadToggleIcon,
+} from "@/components/email/read_state_icons";
 import {
   NotSpamIcon,
   ReportSpamIcon,
@@ -108,6 +108,8 @@ export interface ViewerToolbarActionsProps {
   on_read_toggle: () => void;
   on_spam?: () => void;
   on_not_spam?: () => void;
+  on_report_phishing?: () => void;
+  is_phishing_reported?: boolean;
   is_spam?: boolean;
   on_print: () => void;
   on_unsubscribe: () => void;
@@ -132,8 +134,6 @@ export interface ViewerToolbarActionsProps {
   show_nav?: boolean;
   show_pin?: boolean;
   show_read_toggle?: boolean;
-  on_reply?: () => void;
-  on_forward?: () => void;
 }
 
 export function ViewerToolbarActions({
@@ -156,6 +156,8 @@ export function ViewerToolbarActions({
   on_read_toggle,
   on_spam,
   on_not_spam,
+  on_report_phishing,
+  is_phishing_reported = false,
   is_spam,
   on_print,
   on_unsubscribe,
@@ -174,8 +176,6 @@ export function ViewerToolbarActions({
   show_nav = false,
   show_pin = true,
   show_read_toggle,
-  on_reply,
-  on_forward,
   can_go_prev,
   can_go_next,
   on_navigate_prev,
@@ -406,36 +406,6 @@ export function ViewerToolbarActions({
 
   return (
     <>
-      {on_reply && (
-        <Tooltip tip={t("mail.reply")}>
-          <Button
-            aria-label={t("mail.reply")}
-            className={btn_base}
-            size="icon"
-            style={muted_style}
-            variant="ghost"
-            onClick={on_reply}
-          >
-            <ArrowUturnLeftIcon className={icon_size} />
-          </Button>
-        </Tooltip>
-      )}
-
-      {on_forward && (
-        <Tooltip tip={t("mail.forward")}>
-          <Button
-            aria-label={t("mail.forward")}
-            className={btn_base}
-            size="icon"
-            style={muted_style}
-            variant="ghost"
-            onClick={on_forward}
-          >
-            <ArrowUturnRightIcon className={icon_size} />
-          </Button>
-        </Tooltip>
-      )}
-
       {show_pin && (
         <Tooltip tip={is_pinned ? t("mail.unpin") : t("mail.pin_to_top")}>
           <Button
@@ -544,11 +514,7 @@ export function ViewerToolbarActions({
             variant="ghost"
             onClick={on_read_toggle}
           >
-            {is_read ? (
-              <EnvelopeIcon className={icon_size} />
-            ) : (
-              <EnvelopeOpenIcon className={icon_size} />
-            )}
+            <ReadToggleIcon className={icon_size} is_read={is_read} />
           </Button>
         </Tooltip>
       )}
@@ -617,16 +583,16 @@ export function ViewerToolbarActions({
             <EllipsisHorizontalIcon className={icon_size} />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align={dropdown_align} className="w-48">
+        <DropdownMenuContent align={dropdown_align} className="min-w-48">
           <DropdownMenuItem onClick={on_read_toggle}>
             {is_read ? (
               <>
-                <EnvelopeIcon className="w-4 h-4 me-2" />
+                <MarkUnreadIcon className="w-4 h-4 me-2" />
                 {t("mail.mark_as_unread")}
               </>
             ) : (
               <>
-                <EnvelopeOpenIcon className="w-4 h-4 me-2" />
+                <MarkReadIcon className="w-4 h-4 me-2" />
                 {t("mail.mark_as_read")}
               </>
             )}
@@ -650,6 +616,19 @@ export function ViewerToolbarActions({
               {t("mail.report_spam")}
             </DropdownMenuItem>
           ) : null}
+          {on_report_phishing && (
+            <DropdownMenuItem
+              disabled={is_phishing_reported}
+              onClick={on_report_phishing}
+            >
+              <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
+              <span className="text-amber-500">
+                {is_phishing_reported
+                  ? t("common.reported_as_phishing")
+                  : t("common.report_phishing")}
+              </span>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem disabled={is_trash_loading} onClick={on_trash}>
             <TrashIcon className="w-4 h-4 me-2" />
             {is_trashed_item
@@ -671,7 +650,13 @@ export function ViewerToolbarActions({
             <CategoryMoveDropdownSub
               on_select={(category) => {
                 void move_items_to_category(
-                  [mail_item_move_item(mail_item, email?.sender_email)],
+                  [
+                    mail_item_move_item(
+                      mail_item,
+                      email?.sender_email,
+                      email?.sender_verification,
+                    ),
+                  ],
                   category,
                   { t, custom_categories: preferences.custom_categories },
                 );
@@ -688,7 +673,7 @@ export function ViewerToolbarActions({
             <DropdownMenuItem
               onClick={() => thread_list_ref.current?.mark_all_read()}
             >
-              <CheckCircleIcon className="w-4 h-4 me-2" />
+              <MarkReadIcon className="w-4 h-4 me-2" />
               {t("mail.mark_all_read")}
             </DropdownMenuItem>
           )}

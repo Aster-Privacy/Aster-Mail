@@ -43,15 +43,18 @@ import {
 } from "@/services/thread_service";
 import {
   try_decrypt_ratchet_body,
-  try_decrypt_pgp_body,
+  resolve_inbound_pgp_body,
+  pgp_body_source,
   has_inbound_pgp_block,
   try_extract_mime_body,
   extract_subject_bundle,
   unwrap_bundle_html,
   is_ratchet_envelope,
   is_password_protected_body,
+  is_ratchet_end_to_end_body,
   is_ratchet_verified_body,
 } from "@/utils/email_crypto";
+import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import {
   get_vault_from_memory,
   wait_for_keys_ready,
@@ -71,6 +74,7 @@ import {
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { sent_copy_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
+import { pgp_body_end_to_end } from "@/services/crypto/internal_sender_authentication";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import {
   sanitize_html,
@@ -80,6 +84,7 @@ import {
   plain_text_to_html,
 } from "@/lib/html_sanitizer";
 import { get_image_proxy_url } from "@/lib/image_proxy";
+import { strip_remote_css_fetches } from "@/lib/html_sanitizer_css";
 import { should_defer_proxied_images } from "@/lib/image_proxy_grant";
 import { defer_proxied_images } from "@/lib/deferred_proxy_images";
 import { contain_untrusted_html } from "@/lib/untrusted_sources";
@@ -95,6 +100,7 @@ import { MAIL_EVENTS } from "@/hooks/mail_events";
 import { ignore_error } from "@/lib/ignore_error";
 import { get_active_translations } from "@/lib/i18n/translations";
 import {
+  earlier_thread_message_ids,
   extract_cid_references,
   resolve_cid_references,
   revoke_cid_blob_urls,
@@ -102,7 +108,7 @@ import {
 import { prefetch_attachment_meta } from "@/services/attachment_meta_cache";
 import { prefetch_attachment_previews } from "@/services/attachment_preview_cache";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
-import { clip_code_points } from "@/utils/preview_text";
+import { build_body_preview, clip_code_points } from "@/utils/preview_text";
 import { move_leading_footer_to_end } from "@/components/email/message_body_parts";
 import {
   has_readable_body,
@@ -266,6 +272,7 @@ if (typeof window !== "undefined") {
         preload_cache.set(key, {
           ...cached,
           thread_draft: null,
+          thread_signature: undefined,
           thread_messages: already_has
             ? cached.thread_messages
             : [...cached.thread_messages, optimistic_msg],
@@ -285,6 +292,7 @@ if (typeof window !== "undefined") {
       if (cached.mail_item.thread_token === detail.thread_token) {
         preload_cache.set(key, {
           ...cached,
+          thread_signature: undefined,
           thread_messages: cached.thread_messages.filter(
             (m) => m.id !== detail.optimistic_id,
           ),
@@ -356,6 +364,7 @@ if (typeof window !== "undefined") {
           metadata_nonce: detail.metadata_nonce,
         }),
       },
+      thread_signature: undefined,
       thread_messages: cached.thread_messages.map((message) =>
         message.id === detail.id
           ? {
@@ -404,20 +413,6 @@ function presanitize(
 }
 
 let measure_container: HTMLDivElement | null = null;
-
-// The height pre-measurement renders sanitized email markup into a top-origin
-// shadow DOM (not the script-disabled iframe used for display). Remote CSS
-// fetches there would beacon from the trusted origin even while the visible
-// render blocks them, so strip remote url()/@import for measurement only.
-// Background images and @import fonts do not affect block height, so the
-// measured height is unchanged.
-function strip_remote_css_fetches(html: string): string {
-  return html
-    .replace(/url\(\s*(['"]?)(?:https?:)?\/\/[^)]*\1\s*\)/gi, "url()")
-    .replace(/(?:-webkit-)?image-set\s*\([^)]*\)/gi, "none")
-    .replace(/cross-fade\s*\([^)]*\)/gi, "none")
-    .replace(/@import[^;]*;/gi, "");
-}
 
 function premeasure_height(
   email_id: string,
@@ -497,6 +492,7 @@ export async function preload_email_detail(
   if (preload_in_flight.has(target_id)) return preload_in_flight.get(target_id);
   const started_generation = get_preload_generation();
   const started_account_epoch = get_preload_account_epoch();
+  const started_at = Date.now();
 
   let task: Promise<void> | undefined;
 
@@ -529,8 +525,6 @@ export async function preload_email_detail(
 
       if (!envelope) return;
 
-      const attachment_meta_ready = prefetch_attachment_meta([target_id]);
-
       let resolved_html = envelope.body_html ?? envelope.html_body ?? undefined;
 
       if (resolved_html && /^content-type\s*:/im.test(resolved_html)) {
@@ -548,19 +542,35 @@ export async function preload_email_detail(
             user_email,
             envelope.from.email,
             item.id,
+            item.created_at,
           )
         : resolved_text;
 
+      if (is_pending_decrypt_body(body_text)) return;
+
       const sent_encryption_scope = sent_copy_encryption_scope(envelope);
-      const ratchet_sealed = is_ratchet_verified_body(resolved_text, body_text);
-      const e2e_verified =
-        ratchet_sealed || sent_encryption_scope !== undefined;
-      const e2e_sender_bound = e2e_verified;
+      const ratchet_sealed = is_ratchet_verified_body(
+        resolved_text,
+        body_text,
+        item.id,
+      );
 
       resolved_html = sealed_html_source(resolved_html, ratchet_sealed);
+      body_text = pgp_body_source(body_text, resolved_html, resolved_text);
       const pre_pgp_text = body_text;
+      const pgp = await resolve_inbound_pgp_body(
+        body_text,
+        envelope.from?.email,
+        item.id,
+      );
 
-      body_text = await try_decrypt_pgp_body(body_text, item.id);
+      body_text = pgp.body;
+      const e2e_sender_bound =
+        ratchet_sealed || sent_encryption_scope !== undefined || pgp.verified;
+      const e2e_verified =
+        pgp_body_end_to_end(pgp, item) ||
+        e2e_sender_bound ||
+        is_ratchet_end_to_end_body(resolved_text, pre_pgp_text, item.id);
 
       const password_protected = is_password_protected_body(body_text);
       const pre_mime_text = body_text;
@@ -582,6 +592,7 @@ export async function preload_email_detail(
       }
 
       settle_sealed_fields(envelope, subject_bundle, ratchet_sealed, item.id);
+      const attachment_meta_ready = prefetch_attachment_meta([target_id]);
       const e2e_details_sealed = has_sealed_details(
         subject_bundle,
         ratchet_sealed,
@@ -656,13 +667,7 @@ export async function preload_email_detail(
         preview: password_protected
           ? ""
           : clip_code_points(
-              body_text ||
-                (safe_html
-                  ? safe_html
-                      .replace(/<[^>]*>/g, " ")
-                      .replace(/\s+/g, " ")
-                      .trim()
-                  : ""),
+              build_body_preview(body_text, safe_html ?? ""),
               200,
             ),
         timestamp: new Date(envelope.sent_at || item.created_at).toLocaleString(
@@ -671,7 +676,9 @@ export async function preload_email_detail(
         ),
         is_read: item.is_read ?? decrypted_metadata?.is_read ?? false,
         is_starred: decrypted_metadata?.is_starred ?? false,
-        has_attachment: decrypted_metadata?.has_attachments ?? false,
+        has_attachment:
+          (decrypted_metadata?.has_attachments ?? false) ||
+          (pgp.decrypted_attachments?.length ?? 0) > 0,
         thread_count: 1,
         body: body_text,
         html_content: safe_html,
@@ -727,11 +734,15 @@ export async function preload_email_detail(
         spf_result: item.spf_result,
         dkim_result: item.dkim_result,
         dmarc_result: item.dmarc_result,
+        ...(pgp.decrypted_content_tag
+          ? { decrypted_content_tag: pgp.decrypted_content_tag }
+          : {}),
       };
 
       await resolve_reaction_emojis([single_message], user_email);
 
       let thread_messages: DecryptedThreadMessage[] = [single_message];
+      let thread_signature: string | undefined;
 
       if (conversation_grouping !== false && item.thread_token) {
         const thread_result = await fetch_and_decrypt_thread_messages(
@@ -744,6 +755,7 @@ export async function preload_email_detail(
           thread_result.messages,
           single_message,
         );
+        thread_signature = thread_result.signature;
       }
 
       let thread_draft: DraftWithContent | null = null;
@@ -807,7 +819,12 @@ export async function preload_email_detail(
           if (!sanitized) return;
           if (extract_cid_references(sanitized.html).length === 0) return;
           try {
-            const result = await resolve_cid_references(sanitized.html, msg.id);
+            const result = await resolve_cid_references(
+              sanitized.html,
+              msg.id,
+              "blob",
+              earlier_thread_message_ids(thread_messages, msg.id),
+            );
 
             if (result.unresolved > 0) {
               revoke_cid_blob_urls(result.blob_urls);
@@ -876,10 +893,21 @@ export async function preload_email_detail(
         return;
       }
 
+      if (
+        thread_messages.some((message) => is_pending_decrypt_body(message.body))
+      ) {
+        if (cid_resolved) revoke_cid_blob_urls(cid_resolved.blob_urls);
+        for (const resolved of thread_cid_resolved.values())
+          revoke_cid_blob_urls(resolved.blob_urls);
+
+        return;
+      }
+
       preload_cache.set(target_id, {
         mail_item: item,
         email: decrypted,
         thread_messages,
+        ...(thread_signature ? { thread_signature } : {}),
         thread_draft,
         current_user_email: user_email || "",
         current_user_name,
@@ -887,7 +915,7 @@ export async function preload_email_detail(
         thread_sanitized,
         cid_resolved,
         thread_cid_resolved,
-        time: Date.now(),
+        time: started_at,
         is_stale: false,
         conversation_grouping: conversation_grouping !== false,
       });

@@ -31,7 +31,6 @@ import {
   ExclamationCircleIcon,
   LockClosedIcon,
   PencilSquareIcon,
-  SparklesIcon,
 } from "@heroicons/react/24/outline";
 import { Island, IslandRow, IslandSection, IslandSections } from "@aster/ui";
 
@@ -92,7 +91,9 @@ import {
 import { get_badge_visual } from "@/components/ui/badge_registry";
 import { set_my_badge_prefs } from "@/stores/my_badge_prefs_store";
 import { format_date } from "@/utils/date_format";
+import { is_reauth_required } from "@/services/api/step_up";
 import {
+  allow_recovery_email_delivery,
   get_recovery_email,
   save_recovery_email,
   INVALID_RECOVERY_EMAIL_CODE,
@@ -121,6 +122,7 @@ import { app_locale } from "@/utils/date_format";
 import { is_composing } from "@/utils/ime";
 import { MAX_DISPLAY_NAME_LENGTH } from "@/services/sanitize";
 import { user_facing_error } from "@/utils/user_facing_error";
+import { is_email_shape } from "@/lib/email_shape";
 
 function mask_email(email: string): string {
   const [local, domain] = email.split("@");
@@ -159,7 +161,7 @@ function RecoveryModal({
   const handle_save = async () => {
     const trimmed_email = email.trim();
 
-    if (!trimmed_email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed_email)) {
+    if (!trimmed_email || !is_email_shape(trimmed_email)) {
       set_error(t("common.enter_valid_email"));
 
       return;
@@ -196,6 +198,9 @@ function RecoveryModal({
           }
         />
         {error && <p className="text-sm text-red-500 mt-3">{error}</p>}
+        <p className="mt-3 text-xs text-txt-muted">
+          {t("common.recovery_email_readable_notice")}
+        </p>
       </ModalBody>
       <ModalFooter>
         <Button variant="ghost" onClick={on_close}>
@@ -211,33 +216,22 @@ function RecoveryModal({
 
 function FreePlanBanner() {
   const { t } = use_i18n();
-  const { limits } = use_plan_limits();
+  const { plan_code } = use_plan_limits();
 
-  if (is_onion_host() || !limits || limits.plan_code !== "free") return null;
+  if (is_onion_host() || plan_code !== "free") return null;
 
   return (
-    <Island padding="md" tone="accent">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-        <span className="hidden h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand text-[var(--accent-fg)] sm:flex">
-          <SparklesIcon className="h-5 w-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-semibold leading-5 text-txt-primary">
-            {t("settings.free_plan_banner_title")}
-          </p>
-          <p className="mt-0.5 text-[13px] leading-5 text-txt-secondary">
-            {t("settings.free_plan_description")}
-          </p>
-        </div>
-        <Button
-          className="flex-shrink-0"
-          size="md"
-          variant="depth"
-          onClick={() => show_upgrade_plans()}
-        >
-          {t("settings.upgrade_view_plans")}
-        </Button>
-      </div>
+    <Island padding="none" tone="accent">
+      <IslandRow
+        description={t("settings.free_plan_description")}
+        label={t("settings.free_plan_banner_title")}
+        layout="stacked"
+        trailing={
+          <Button size="sm" variant="depth" onClick={() => show_upgrade_plans()}>
+            {t("settings.upgrade_view_plans")}
+          </Button>
+        }
+      />
     </Island>
   );
 }
@@ -272,6 +266,7 @@ export function AccountSection() {
   const [show_modal, set_show_modal] = useState(false);
   const [pending, set_pending] = useState(false);
   const [resending, set_resending] = useState(false);
+  const [allowing_delivery, set_allowing_delivery] = useState(false);
   const [show_reset_confirm, set_show_reset_confirm] = useState(false);
   const [show_step_up, set_show_step_up] = useState(false);
   const [step_up_mode, set_step_up_mode] = useState<
@@ -524,7 +519,8 @@ export function AccountSection() {
 
     const r = await save_recovery_email(normalized, vault);
 
-    if (r.code === "STEP_UP_REQUIRED" || r.code === "TOTP_REQUIRED") {
+    if (r.held) return;
+    if (is_reauth_required(r.server_code)) {
       request_recovery_step_up(normalized);
 
       return;
@@ -581,6 +577,11 @@ export function AccountSection() {
         credentials,
       );
 
+      if (r.held) {
+        set_show_step_up(false);
+
+        return;
+      }
       if (r.code === "CONFLICT") {
         throw new Error(t("common.recovery_conflict"));
       }
@@ -602,6 +603,12 @@ export function AccountSection() {
     } else {
       const r = await remove_recovery_email(credentials);
 
+      if (r.held) {
+        set_show_step_up(false);
+
+        return;
+      }
+
       if (!r.data.success) {
         throw new Error(r.error || t("common.step_up_error"));
       }
@@ -610,6 +617,21 @@ export function AccountSection() {
       set_pending(false);
       set_show_step_up(false);
       show_toast(t("common.recovery_email_removed"), "success");
+    }
+  };
+
+  const handle_allow_delivery = async () => {
+    if (allowing_delivery) return;
+    set_allowing_delivery(true);
+    try {
+      if (await allow_recovery_email_delivery(recovery)) {
+        set_recovery({ ...recovery, needs_server_copy: false });
+        show_toast(t("common.recovery_email_delivery_allowed"), "success");
+      } else {
+        show_toast(t("common.recovery_email_delivery_failed"), "error");
+      }
+    } finally {
+      set_allowing_delivery(false);
     }
   };
 
@@ -655,10 +677,7 @@ export function AccountSection() {
           ),
         );
       }
-      show_toast(
-        t("common.failed_save_profile_color"),
-        "error",
-      );
+      show_toast(t("common.failed_save_profile_color"), "error");
     };
 
     color_saving_ref.current = true;
@@ -672,10 +691,7 @@ export function AccountSection() {
 
       if (response.error) await revert();
     } catch (caught) {
-      ignore_error(
-        "components/settings/account_section:update_color",
-        caught,
-      );
+      ignore_error("components/settings/account_section:update_color", caught);
       await revert();
     } finally {
       color_saving_ref.current = false;
@@ -865,6 +881,7 @@ export function AccountSection() {
                 aria-label={t("settings.display_name")}
                 className="w-[220px] text-[13px] font-medium"
                 maxLength={MAX_DISPLAY_NAME_LENGTH}
+                placeholder={t("common.add_display_name_placeholder")}
                 value={name}
                 onBlur={save_name}
                 onChange={(e) => set_name(e.target.value)}
@@ -969,6 +986,11 @@ export function AccountSection() {
           description={
             <>
               {t("common.recovery_email_description")}
+              {recovery.needs_server_copy && (
+                <span className="block mt-1 text-txt-tertiary">
+                  {t("common.recovery_email_delivery_description")}
+                </span>
+              )}
               {pending && recovery.email && !recovery.verified && (
                 <span className="block mt-1 text-txt-tertiary">
                   {t("common.verification_sent").replace(
@@ -1011,6 +1033,17 @@ export function AccountSection() {
               >
                 {recovery.exists ? t("common.update") : t("common.add")}
               </Button>
+              {recovery.needs_server_copy && (
+                <Button
+                  disabled={allowing_delivery}
+                  is_loading={allowing_delivery}
+                  size="md"
+                  variant="outline"
+                  onClick={() => void handle_allow_delivery()}
+                >
+                  {t("common.recovery_email_delivery_allow")}
+                </Button>
+              )}
               {recovery.exists && !recovery.verified && (
                 <Button
                   disabled={resending}

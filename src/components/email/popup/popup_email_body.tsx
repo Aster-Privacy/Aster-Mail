@@ -35,34 +35,35 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import { Button } from "@aster/ui";
 
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
+import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { invite_attachment_hints } from "@/services/calendar/invite_detect";
 import { ThreadMessagesList } from "@/components/email/thread_message_block";
 import { get_latest_expanded_id } from "@/services/thread_service";
 import { use_preferences } from "@/contexts/preferences_context";
+import {
+  FailedOpenPendingReplies,
+  OfflineCopyNotice,
+} from "@/components/email/failed_open_pending_replies";
 import { PopupEmailHeader } from "@/components/email/popup/popup_email_header";
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
 import { LockedMailNotice } from "@/components/email/viewer_shared/locked_mail_notice";
 import { is_system_email } from "@/lib/utils";
-import {
-  execute_unsubscribe,
-  get_manual_unsubscribe_url,
-} from "@/utils/unsubscribe_detector";
+import { execute_unsubscribe } from "@/utils/unsubscribe_detector";
+import { show_unsubscribe_toast } from "@/utils/unsubscribe_toast";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
-import { show_action_toast } from "@/components/toast/action_toast";
 import {
   persist_unsubscribe,
   use_unsubscribed_senders,
 } from "@/hooks/use_unsubscribed_senders";
-import { is_any_lockdown_active } from "@/services/lockdown_store";
-import { request_external_link } from "@/utils/external_link_request";
 
 interface ExtractionResult {
   has_purchase_details: boolean;
   has_shipping_details: boolean;
   purchase: ExtractedPurchaseDetails | null;
   shipping: ExtractedShippingDetails | null;
+  verification_code?: string | null;
 }
 
 interface PopupEmailBodyProps {
@@ -72,6 +73,8 @@ interface PopupEmailBodyProps {
   error: string | null;
   decrypt_failed?: boolean;
   decrypt_failed_created_at?: string | null;
+  payload_unavailable?: boolean;
+  on_retry?: () => void;
   is_fullscreen: boolean;
   thread_messages: DecryptedThreadMessage[];
   pending_thread_count?: number;
@@ -98,6 +101,7 @@ interface PopupEmailBodyProps {
   on_per_message_trash: (msg: DecryptedThreadMessage) => void;
   on_per_message_print: (msg: DecryptedThreadMessage) => void;
   on_per_message_report_phishing: (msg: DecryptedThreadMessage) => void;
+  on_per_message_block_sender?: (msg: DecryptedThreadMessage) => void;
   on_per_message_not_spam?: (msg: DecryptedThreadMessage) => void;
   is_spam?: boolean;
   is_trashed?: boolean;
@@ -114,6 +118,8 @@ interface PopupEmailBodyProps {
     content: DraftContent;
   } | null;
   thread_token?: string;
+  email_id?: string | null;
+  is_offline_copy?: boolean;
   label_hints?: {
     token: string;
     name: string;
@@ -130,6 +136,8 @@ export function PopupEmailBody({
   error,
   decrypt_failed = false,
   decrypt_failed_created_at = null,
+  payload_unavailable = false,
+  on_retry,
   is_fullscreen,
   thread_messages,
   pending_thread_count = 0,
@@ -153,6 +161,7 @@ export function PopupEmailBody({
   on_per_message_trash,
   on_per_message_print,
   on_per_message_report_phishing,
+  on_per_message_block_sender,
   on_per_message_not_spam,
   is_spam,
   is_trashed,
@@ -160,6 +169,8 @@ export function PopupEmailBody({
   on_draft_saved,
   existing_draft,
   thread_token,
+  email_id = null,
+  is_offline_copy = false,
   label_hints,
 }: PopupEmailBodyProps) {
   const { preferences } = use_preferences();
@@ -211,52 +222,29 @@ export function PopupEmailBody({
         build_unsubscribe_delivery(mail_item, email),
       );
 
-      if (result === "api") {
-        show_action_toast({
-          message: t("mail.successfully_unsubscribed"),
-          action_type: "not_spam",
-          email_ids: [],
+      const record = () =>
+        persist_unsubscribe(email.sender_email, email.sender || "", {
+          unsubscribe_link: info.unsubscribe_link,
+          list_unsubscribe_header: info.list_unsubscribe_header,
         });
+
+      show_unsubscribe_toast({
+        outcome: result,
+        info,
+        t,
+        on_page_opened: record,
+      });
+
+      if (result === "api") {
         mark_unsubscribed(email.sender_email);
-        persist_unsubscribe(
-          email.sender_email,
-          email.sender || "",
-          {
-            unsubscribe_link: info.unsubscribe_link,
-            list_unsubscribe_header: info.list_unsubscribe_header,
-          },
-          "manual",
-        );
+        record();
 
         return "success";
       }
-      show_action_toast({
-        message: t("mail.unsubscribe_manual_required"),
-        action_type: "not_spam",
-        email_ids: [],
-        duration_ms: 15000,
-        ...(!is_any_lockdown_active() && {
-          action_label: t("mail.open_unsubscribe_page"),
-          on_undo: async () => {
-            const url = get_manual_unsubscribe_url(info);
-
-            if (!url) return;
-            if (!(await request_external_link(url))) return;
-            persist_unsubscribe(email.sender_email, email.sender || "", {
-              unsubscribe_link: info.unsubscribe_link,
-              list_unsubscribe_header: info.list_unsubscribe_header,
-            });
-          },
-        }),
-      });
 
       return "manual";
     } catch {
-      show_action_toast({
-        message: t("mail.unsubscribe_failed"),
-        action_type: "not_spam",
-        email_ids: [],
-      });
+      show_unsubscribe_toast({ outcome: "error", info, t });
 
       return "manual";
     }
@@ -269,21 +257,30 @@ export function PopupEmailBody({
           <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
             <XMarkIcon className="w-6 h-6 text-red-500" />
           </div>
-          {decrypt_failed ? (
+          {decrypt_failed && !payload_unavailable ? (
             <LockedMailNotice
-              button_class_name="px-4 py-2 text-sm font-medium rounded-[14px] transition-colors bg-brand text-[var(--accent-fg,#ffffff)]"
+              button_class_name="px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-brand text-[var(--accent-fg,#ffffff)]"
               error={error}
               message_created_at={decrypt_failed_created_at}
               on_recovered={on_close}
-              secondary_button_class_name="px-4 py-2 text-sm font-medium rounded-[14px] transition-colors bg-surf-secondary text-txt-primary"
+              secondary_button_class_name="px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
               text_class_name="text-sm text-txt-secondary text-center max-w-sm"
             />
           ) : (
             <p className="text-sm text-txt-secondary text-center">{error}</p>
           )}
+          {payload_unavailable && on_retry && (
+            <Button size="md" variant="outline" onClick={on_retry}>
+              {t("common.unavailable_try_again")}
+            </Button>
+          )}
           <Button size="md" variant="outline" onClick={on_close}>
             {t("common.close")}
           </Button>
+          <FailedOpenPendingReplies
+            email_id={email_id}
+            thread_token={thread_token}
+          />
         </div>
       </div>
     );
@@ -298,104 +295,119 @@ export function PopupEmailBody({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-4 pb-6">
-      <div className="max-w-4xl mx-auto">
-        {extraction_result?.has_purchase_details &&
-          extraction_result.purchase && (
-            <PurchaseDetailsBanner
-              className="mb-4 sm:mb-6"
-              details={extraction_result.purchase}
-              email_id={email?.id}
-            />
-          )}
-
-        {extraction_result?.has_shipping_details &&
-          extraction_result.shipping && (
-            <ShippingDetailsBanner
-              className="mb-4 sm:mb-6"
-              details={extraction_result.shipping}
-              sender_email={email.sender_email}
-              sender_name={email.sender}
-            />
-          )}
-
-        <CalendarInviteCard
-          attachments={invite_attachments}
-          body={email.body}
-          className="mb-4 sm:mb-6"
-          email_id={email.id}
-          html_content={email.html_content}
-          sender_email={email.sender_email}
-        />
-
-        <PopupEmailHeader
-          email={email}
-          format_email_popup={format_email_popup}
-          is_fullscreen={is_fullscreen}
-          label_hints={label_hints}
-          mail_item={mail_item}
-          on_close={on_close}
-          on_compose={on_compose}
-          pending_thread_count={pending_thread_count}
-          snoozed_until={snoozed_until}
-          t={t}
-          thread_messages={thread_messages}
-          timestamp_date={timestamp_date}
-          tracking_report={external_content_state.report}
-        />
-
-        <div className="mt-4">
-          <ThreadMessagesList
-            hide_counter
-            bin_source={is_trashed ? "trash" : is_spam ? "spam" : undefined}
-            current_user_email={current_user_email}
-            default_expanded_id={get_latest_expanded_id(thread_messages)}
-            existing_draft={existing_draft}
-            external_content_mode={external_content_mode}
-            force_all_dark_mode={preferences.force_dark_mode_emails}
-            inline_mode={inline_mode}
-            inline_reply_is_external={is_external_thread}
-            inline_reply_msg={inline_reply_msg}
-            inline_reply_thread_token={thread_token}
-            main_email_id={email?.id}
-            messages={thread_messages}
-            on_archive={on_per_message_archive}
-            on_close_inline_reply={handle_close_inline_reply}
-            on_draft_saved={on_draft_saved}
-            on_external_content_detected={on_external_content_detected}
-            on_forward={handle_inline_forward}
-            on_load_external_content={on_load_external_content}
-            remote_content_grants={remote_content_grants}
-            on_manual_unsubscribed={() => {
-              if (!email) return;
-              persist_unsubscribe(email.sender_email, email.sender || "", {
-                unsubscribe_link: email.unsubscribe_info?.unsubscribe_link,
-                list_unsubscribe_header:
-                  email.unsubscribe_info?.list_unsubscribe_header,
-              });
-            }}
-            on_not_spam={is_spam ? on_per_message_not_spam : undefined}
-            on_print={on_per_message_print}
-            on_reply={handle_inline_reply}
-            on_reply_all={handle_inline_reply_all}
-            on_report_phishing={on_per_message_report_phishing}
-            on_set_inline_mode={set_inline_mode}
-            on_toggle_message_read={on_toggle_message_read}
-            on_trash={on_per_message_trash}
-            on_unsubscribe={
-              email.unsubscribe_info?.has_unsubscribe &&
-              !is_system_email(email) &&
-              !is_unsubscribed(email.sender_email)
-                ? handle_unsubscribe
-                : undefined
-            }
-            pending_earlier_count={pending_thread_count}
-            subject={email.subject}
-            thread_token={thread_token}
-            unsubscribe_url={email.unsubscribe_info?.unsubscribe_link}
+    <>
+      {is_offline_copy && <OfflineCopyNotice />}
+      <div className="flex-1 overflow-y-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-4 pb-6">
+        <div className="w-full min-w-0">
+          <VerificationCodeCard
+            body_html={email.html_content}
+            body_text={email.body}
+            className="mb-4 sm:mb-6"
+            code={extraction_result?.verification_code}
+            email_id={email.id}
+            is_spam={!!is_spam}
+            sender_email={email.sender_email}
+            sender_name={email.sender}
           />
+
+          {extraction_result?.has_purchase_details &&
+            extraction_result.purchase && (
+              <PurchaseDetailsBanner
+                className="mb-4 sm:mb-6"
+                details={extraction_result.purchase}
+                email_id={email?.id}
+              />
+            )}
+
+          {extraction_result?.has_shipping_details &&
+            extraction_result.shipping && (
+              <ShippingDetailsBanner
+                className="mb-4 sm:mb-6"
+                details={extraction_result.shipping}
+                sender_email={email.sender_email}
+                sender_name={email.sender}
+              />
+            )}
+
+          <CalendarInviteCard
+            attachments={invite_attachments}
+            body={email.body}
+            className="mb-4 sm:mb-6"
+            email_id={email.id}
+            html_content={email.html_content}
+            sender_email={email.sender_email}
+          />
+
+          <PopupEmailHeader
+            email={email}
+            format_email_popup={format_email_popup}
+            is_fullscreen={is_fullscreen}
+            label_hints={label_hints}
+            mail_item={mail_item}
+            on_close={on_close}
+            on_compose={on_compose}
+            pending_thread_count={pending_thread_count}
+            snoozed_until={snoozed_until}
+            t={t}
+            thread_messages={thread_messages}
+            timestamp_date={timestamp_date}
+            tracking_report={external_content_state.report}
+          />
+
+          <div className="mt-4">
+            <ThreadMessagesList
+              hide_counter
+              bin_source={is_trashed ? "trash" : is_spam ? "spam" : undefined}
+              current_user_email={current_user_email}
+              default_expanded_id={get_latest_expanded_id(thread_messages)}
+              existing_draft={existing_draft}
+              external_content_mode={external_content_mode}
+              force_all_dark_mode={preferences.force_dark_mode_emails}
+              inline_mode={inline_mode}
+              inline_reply_is_external={is_external_thread}
+              inline_reply_msg={inline_reply_msg}
+              inline_reply_thread_token={thread_token}
+              main_email_id={email?.id}
+              messages={thread_messages}
+              on_archive={on_per_message_archive}
+              on_close_inline_reply={handle_close_inline_reply}
+              on_draft_saved={on_draft_saved}
+              on_external_content_detected={on_external_content_detected}
+              on_forward={handle_inline_forward}
+              on_load_external_content={on_load_external_content}
+              remote_content_grants={remote_content_grants}
+              on_manual_unsubscribed={() => {
+                if (!email) return;
+                persist_unsubscribe(email.sender_email, email.sender || "", {
+                  unsubscribe_link: email.unsubscribe_info?.unsubscribe_link,
+                  list_unsubscribe_header:
+                    email.unsubscribe_info?.list_unsubscribe_header,
+                });
+              }}
+              on_not_spam={is_spam ? on_per_message_not_spam : undefined}
+              on_print={on_per_message_print}
+              on_reply={handle_inline_reply}
+              on_reply_all={handle_inline_reply_all}
+              on_block_sender={on_per_message_block_sender}
+              on_report_phishing={on_per_message_report_phishing}
+              on_set_inline_mode={set_inline_mode}
+              on_toggle_message_read={on_toggle_message_read}
+              on_trash={on_per_message_trash}
+              on_unsubscribe={
+                email.unsubscribe_info?.has_unsubscribe &&
+                !is_system_email(email) &&
+                !is_unsubscribed(email.sender_email)
+                  ? handle_unsubscribe
+                  : undefined
+              }
+              pending_earlier_count={pending_thread_count}
+              subject={email.subject}
+              thread_token={thread_token}
+              unsubscribe_url={email.unsubscribe_info?.unsubscribe_link}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

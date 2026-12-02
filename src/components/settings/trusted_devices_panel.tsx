@@ -20,7 +20,7 @@
 //
 import type { ApiResponse } from "@/services/api/client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ComputerDesktopIcon,
   EnvelopeIcon,
@@ -45,10 +45,19 @@ import {
   type Device,
   type ListDevicesResponse,
 } from "@/services/api/devices";
+import { SessionSection } from "@/components/settings/security/session_section";
+import {
+  list_sessions,
+  revoke_all_sessions,
+  revoke_session,
+  type Session,
+} from "@/services/api/sessions";
 import { dismiss_toast, show_toast } from "@/components/toast/simple_toast";
+import { guard_error_text_or_null } from "@/components/guard/guard_error_text";
 import { use_settings_panel_data } from "@/components/settings/hooks/use_settings_prefetch";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { ignore_error } from "@/lib/ignore_error";
+import { held_of } from "@/services/guard/held_outcome";
 import {
   clear_plan_cache,
   get_current_plan_code,
@@ -58,6 +67,15 @@ import {
   app_relative_dates,
   get_display_time_zone,
 } from "@/utils/date_format";
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import { get_provider_icon } from "@/components/settings/import_section/provider_icon";
+
+const BRIDGE_CLIENTS: { name: string; logo_src: string | null }[] = [
+  { name: "Thunderbird", logo_src: "/providers/thunderbird_logo.svg" },
+  { name: "Apple Mail", logo_src: "/providers/apple_mail_logo.png" },
+  { name: "Outlook", logo_src: "/providers/outlook_logo.svg" },
+  { name: "Generic IMAP", logo_src: null },
+];
 
 const BRIDGE_LAUNCH_TIMEOUT_MS = 2500;
 const BRIDGE_HINT_TOAST_MS = 10000;
@@ -143,8 +161,8 @@ function format_last_seen(t: Translate, value: string | null): string {
 
 export function TrustedDevicesPanel() {
   const { t } = use_i18n();
-  const { limits } = use_plan_limits();
-  const is_free_plan = !!limits && limits.plan_code === "free";
+  const { limits, plan_code } = use_plan_limits();
+  const is_free_plan = plan_code === "free";
   const {
     data: cached,
     error: load_error,
@@ -158,6 +176,50 @@ export function TrustedDevicesPanel() {
   const devices: Device[] = (cached?.data?.devices ?? []).filter(
     (d) => d.device_type !== "bridge",
   );
+
+  const [sessions, set_sessions] = useState<Session[]>([]);
+  const [sessions_loading, set_sessions_loading] = useState(true);
+  const [sessions_error, set_sessions_error] = useState<string | null>(null);
+  const [sign_out_others_loading, set_sign_out_others_loading] =
+    useState(false);
+
+  const load_sessions = useCallback(async () => {
+    const response = await list_sessions();
+
+    if (response.data) {
+      set_sessions(response.data.sessions);
+      set_sessions_error(null);
+    } else {
+      set_sessions_error(
+        response.error || t("settings.failed_load_sessions"),
+      );
+    }
+    set_sessions_loading(false);
+  }, [t]);
+
+  useEffect(() => {
+    void load_sessions();
+  }, [load_sessions]);
+
+  const handle_revoke_session = async (session_id: string) => {
+    const response = await revoke_session(session_id);
+
+    if (response.error) {
+      set_sessions_error(response.error);
+    }
+    await load_sessions();
+  };
+
+  const handle_revoke_all_sessions = async () => {
+    set_sign_out_others_loading(true);
+    const response = await revoke_all_sessions();
+
+    if (response.error) {
+      set_sessions_error(response.error);
+    }
+    await load_sessions();
+    set_sign_out_others_loading(false);
+  };
 
   const [revoking_id, set_revoking_id] = useState<string | null>(null);
   const [pending_revoke, set_pending_revoke] = useState<Device | null>(null);
@@ -192,8 +254,13 @@ export function TrustedDevicesPanel() {
     set_revoking_id(device.id);
     const response = await revoke_device(device.id);
 
-    if (response.error) {
-      show_toast(response.error, "error");
+    if (held_of(response)) {
+      await revalidate();
+    } else if (response.error) {
+      show_toast(
+        guard_error_text_or_null(t, response) ?? response.error,
+        "error",
+      );
     } else {
       await revalidate();
     }
@@ -207,11 +274,17 @@ export function TrustedDevicesPanel() {
       devices.map((device) => revoke_device(device.id)),
     );
 
-    const failed = responses.filter((r) => r.error);
+    const failed = responses.filter((r) => r.error && !held_of(r));
+    const any_held = responses.some((r) => held_of(r));
 
     if (failed.length > 0) {
-      show_toast(failed[0].error ?? t("common.something_went_wrong"), "error");
-    } else {
+      show_toast(
+        guard_error_text_or_null(t, failed[0]) ??
+          failed[0].error ??
+          t("common.something_went_wrong"),
+        "error",
+      );
+    } else if (!any_held) {
       show_toast(t("settings.trusted_devices_revoked_all_toast"), "success");
     }
     await revalidate();
@@ -236,9 +309,7 @@ export function TrustedDevicesPanel() {
       () => dismiss_toast(opening_toast_id),
       () => show_bridge_not_opened(opening_toast_id),
     );
-    const is_tauri =
-      typeof window !== "undefined" &&
-      ("__TAURI_INTERNALS__" in window || "__TAURI__" in window);
+    const is_tauri = has_tauri_runtime();
 
     if (is_tauri) {
       try {
@@ -280,15 +351,25 @@ export function TrustedDevicesPanel() {
           icon={<EnvelopeIcon />}
           title={t("settings.desktop_bridge_title")}
         >
-          {["Thunderbird", "Apple Mail", "Outlook", "Generic IMAP"].map(
-            (client) => (
-              <IslandRow
-                key={client}
-                label={t("settings.desktop_bridge_set_up", { client })}
-                on_press={() => handle_set_up(client)}
-              />
-            ),
-          )}
+          {BRIDGE_CLIENTS.map(({ name, logo_src }) => (
+            <IslandRow
+              key={name}
+              icon={
+                logo_src ? (
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="w-5 h-5 object-contain"
+                    src={logo_src}
+                  />
+                ) : (
+                  get_provider_icon("imap", "")
+                )
+              }
+              label={t("settings.desktop_bridge_set_up", { client: name })}
+              on_press={() => handle_set_up(name)}
+            />
+          ))}
         </IslandSection>
       )}
 
@@ -300,9 +381,9 @@ export function TrustedDevicesPanel() {
         trailing={
           devices.length > 1 ? (
             <Button
-              className="whitespace-nowrap flex-shrink-0 text-[var(--color-danger)] hover:text-[var(--color-danger)]"
+              className="whitespace-nowrap flex-shrink-0"
               disabled={is_revoking_all}
-              variant="outline"
+              variant="depth_destructive"
               onClick={() => set_pending_revoke_all(true)}
             >
               <TrashIcon className="w-3.5 h-3.5 me-1.5" />
@@ -359,8 +440,7 @@ export function TrustedDevicesPanel() {
                   <Button
                     className="flex-shrink-0"
                     disabled={revoking_id === device.id}
-                    style={{ color: "var(--color-danger)" }}
-                    variant="secondary"
+                    variant="depth_destructive"
                     onClick={() => set_pending_revoke(device)}
                   >
                     {t("settings.trusted_devices_revoke")}
@@ -372,6 +452,16 @@ export function TrustedDevicesPanel() {
           </Island>
         )}
       </IslandSection>
+
+      <SessionSection
+        logout_others_loading={sign_out_others_loading}
+        logout_others_result={null}
+        on_revoke_all_sessions={handle_revoke_all_sessions}
+        on_revoke_session={handle_revoke_session}
+        sessions={sessions}
+        sessions_error={sessions_error}
+        sessions_loading={sessions_loading}
+      />
 
       <ConfirmationModal
         cancel_text={t("auth.pair_device_cancel")}

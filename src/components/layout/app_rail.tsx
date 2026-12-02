@@ -18,20 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { AppRailView } from "@aster/ui";
 
-import { AccentIconFilter } from "@/components/icons/accent_icon_filter";
 import { AppRailIcon } from "@/components/icons/app_rail_icon";
-import { DatedCalendarImage } from "@/components/icons/dated_calendar_image";
 import { QuickContactsPanel } from "@/components/layout/quick_contacts_panel";
 import { QuickSecurityPanel } from "@/components/layout/quick_security_panel";
-import {
-  get_calendar_panel_origin,
-  open_calendar_externally,
-  QuickCalendarPanel,
-} from "@/components/layout/quick_calendar_panel";
+import { DesktopCalendarPanel } from "@/components/layout/desktop_calendar_panel";
 import { use_panel_transition } from "@/components/layout/use_panel_transition";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -79,7 +73,6 @@ function AppRailComponent({
   const is_settings_view = location.pathname.startsWith("/settings");
   const [is_hidden, set_is_hidden] = useState(read_hidden);
   const [is_swapping, set_is_swapping] = useState(false);
-  const calendar_origin = useMemo(get_calendar_panel_origin, []);
 
   const close_contacts = useCallback(() => {
     write_rail_contacts_open(false);
@@ -136,12 +129,6 @@ function AppRailComponent({
   }, [on_calendar_open_change]);
 
   const toggle_calendar = useCallback(() => {
-    if (!calendar_origin) {
-      open_calendar_externally();
-
-      return;
-    }
-
     const next = !is_calendar_open;
 
     set_is_swapping(next && (is_contacts_open || is_security_open));
@@ -153,7 +140,6 @@ function AppRailComponent({
       on_security_open_change(false);
     }
   }, [
-    calendar_origin,
     is_calendar_open,
     is_contacts_open,
     is_security_open,
@@ -214,71 +200,59 @@ function AppRailComponent({
   if (!preferences.show_side_panel) return null;
 
   return (
-    <>
-      <AccentIconFilter />
-      <AppRailView
-        is_hidden={is_hidden}
-        is_panel_visible={is_slot_visible}
-        is_settings_view={is_settings_view}
-        items={[
-          {
-            key: "calendar",
-            label: t("common.app_name_calendar"),
-            selected: is_calendar_open,
-            fallback_icon: (
-              <DatedCalendarImage
-                className="h-6 w-6 shrink-0 app_rail_tinted"
-                fallback={<AppRailIcon name="calendar" />}
-                kind="app"
-              />
-            ),
-            on_click: toggle_calendar,
-          },
-          {
-            key: "contacts",
-            label: t("common.contacts"),
-            selected: is_contacts_open,
-            fallback_icon: <AppRailIcon name="contacts" />,
-            on_click: toggle_contacts,
-          },
-          {
-            key: "security",
-            label: t("common.security_center"),
-            selected: is_security_open,
-            fallback_icon: <AppRailIcon name="security" />,
-            on_click: toggle_security,
-          },
-        ]}
-        labels={{
-          expand: t("common.expand_sidebar"),
-          collapse: t("common.collapse_sidebar"),
-        }}
-        panel={
-          <>
-            <QuickContactsPanel
-              is_open={is_contacts_open}
-              is_swapping={is_swapping}
-              on_close={close_contacts}
-              on_compose={on_compose}
-            />
-            <QuickSecurityPanel
-              is_open={is_security_open}
-              is_swapping={is_swapping}
-              on_close={close_security}
-            />
-            {calendar_origin && (
-              <QuickCalendarPanel
-                is_open={is_calendar_open}
-                is_swapping={is_swapping}
-                origin={calendar_origin}
-                on_close={close_calendar}
-              />
-            )}
-          </>
-        }
-        on_toggle_hidden={toggle_hidden}
-      />
-    </>
+    <AppRailView
+      is_hidden={is_hidden}
+      is_panel_visible={is_slot_visible}
+      is_settings_view={is_settings_view}
+      items={[
+        {
+          key: "calendar",
+          label: t("common.app_name_calendar"),
+          selected: is_calendar_open,
+          fallback_icon: <AppRailIcon name="calendar" />,
+          on_click: toggle_calendar,
+        },
+        {
+          key: "contacts",
+          label: t("common.contacts"),
+          selected: is_contacts_open,
+          fallback_icon: <AppRailIcon name="contacts" />,
+          on_click: toggle_contacts,
+        },
+        {
+          key: "security",
+          label: t("common.security_center"),
+          selected: is_security_open,
+          fallback_icon: <AppRailIcon name="security" />,
+          on_click: toggle_security,
+        },
+      ]}
+      labels={{
+        expand: t("common.expand_sidebar"),
+        collapse: t("common.collapse_sidebar"),
+      }}
+      panel={
+        <>
+          <QuickContactsPanel
+            is_open={is_contacts_open}
+            is_swapping={is_swapping}
+            on_close={close_contacts}
+            on_compose={on_compose}
+          />
+          <QuickSecurityPanel
+            is_open={is_security_open}
+            is_swapping={is_swapping}
+            on_close={close_security}
+          />
+          <DesktopCalendarPanel
+            is_open={is_calendar_open}
+            is_swapping={is_swapping}
+            on_close={close_calendar}
+          />
+        </>
+      }
+      on_toggle_hidden={toggle_hidden}
+    />
   );
 }
 

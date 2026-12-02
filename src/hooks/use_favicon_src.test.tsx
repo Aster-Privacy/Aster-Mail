@@ -41,7 +41,7 @@ vi.mock("@/services/lockdown_store", () => ({
 vi.mock("@/lib/favicon_url", () => ({
   get_favicon_url: (domain: string) => `/api/images/v1/favicon/${domain}`,
   is_valid_favicon_domain: () => true,
-  same_origin_favicon_domain: (url: string) =>
+  api_favicon_domain: (url: string) =>
     url.startsWith("/api/images/v1/favicon/")
       ? url.slice("/api/images/v1/favicon/".length)
       : null,
@@ -71,9 +71,17 @@ vi.mock("@/lib/icon_cache", () => ({
   }),
 }));
 
-const { use_favicon_src, store_favicon_if_api_url } =
-  await import("./use_favicon_src");
+const {
+  use_favicon_src,
+  store_favicon_if_api_url,
+  MAX_CONCURRENT_FAVICON_LOADS,
+  DEFAULT_FAVICON_RATE_LIMIT_MS,
+} = await import("./use_favicon_src");
 const { routed_fetch } = await import("@/services/routing/routing_provider");
+const { set_sender_logos_enabled } =
+  await import("@/services/sender_logos_state");
+
+set_sender_logos_enabled(true);
 const { mark_icon_failed } = await import("@/lib/icon_cache");
 
 declare global {
@@ -130,6 +138,32 @@ afterEach(() => {
 });
 
 describe("use_favicon_src", () => {
+  it("fetches nothing while company logos are off", async () => {
+    set_sender_logos_enabled(false);
+    vi.mocked(routed_fetch).mockClear();
+    try {
+      mount("off.example");
+      await settle();
+
+      expect(routed_fetch).not.toHaveBeenCalled();
+      expect(new Set(observed)).toEqual(new Set(["data:pending"]));
+    } finally {
+      set_sender_logos_enabled(true);
+    }
+  });
+
+  it("does not show a stored logo while company logos are off", async () => {
+    set_sender_logos_enabled(false);
+    try {
+      mount("warm.example");
+      await settle();
+
+      expect(observed).not.toContain("blob:warm");
+    } finally {
+      set_sender_logos_enabled(true);
+    }
+  });
+
   it("starts from the cached blob url when one is already live", () => {
     mount("warm.example");
 
@@ -183,7 +217,35 @@ describe("use_favicon_src", () => {
     await settle();
 
     expect(observed[observed.length - 1]).toBe("data:,");
-    expect(mark_icon_failed).toHaveBeenCalledWith("missing.example");
+    expect(mark_icon_failed).toHaveBeenCalledWith("missing.example", undefined);
+  });
+
+  it("uses the server retry time for a missing favicon", async () => {
+    const fetch_mock = vi.mocked(routed_fetch);
+
+    fetch_mock.mockReset();
+    fetch_mock.mockResolvedValue(
+      new Response(null, {
+        status: 404,
+        headers: { "cache-control": "private, max-age=900" },
+      }),
+    );
+    mount("slow.example");
+    await settle();
+
+    expect(mark_icon_failed).toHaveBeenCalledWith("slow.example", 900_000);
+  });
+
+  it("does not mark a rate limited favicon as failed", async () => {
+    const fetch_mock = vi.mocked(routed_fetch);
+
+    fetch_mock.mockReset();
+    vi.mocked(mark_icon_failed).mockClear();
+    fetch_mock.mockResolvedValue(new Response(null, { status: 429 }));
+    mount("busy.example");
+    await settle();
+
+    expect(mark_icon_failed).not.toHaveBeenCalled();
   });
 
   it("does not ask again for a favicon that is already known to be missing", async () => {
@@ -261,6 +323,90 @@ describe("use_favicon_src", () => {
     render("warm.example");
 
     expect(observed[observed.length - 1]).toBe("blob:warm");
+  });
+});
+
+describe("favicon load limits", () => {
+  function many_roots(domains: string[]): Root[] {
+    return domains.map((domain) => {
+      const host = document.createElement("div");
+
+      document.body.appendChild(host);
+      const extra = createRoot(host);
+
+      act(() => {
+        extra.render(createElement(Probe, { domain }));
+      });
+
+      return extra;
+    });
+  }
+
+  it("keeps only a few favicon requests in flight", async () => {
+    const fetch_mock = vi.mocked(routed_fetch);
+    const releases: Array<() => void> = [];
+
+    fetch_mock.mockReset();
+    fetch_mock.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          releases.push(() => resolve(new Response(null, { status: 404 })));
+        }),
+    );
+    observed = [];
+    const domains = Array.from({ length: 10 }, (_, i) => `queue${i}.example`);
+    const roots = many_roots(domains);
+
+    await settle();
+
+    expect(fetch_mock).toHaveBeenCalledTimes(MAX_CONCURRENT_FAVICON_LOADS);
+
+    while (releases.length > 0) {
+      releases.shift()!();
+      await settle();
+    }
+
+    expect(fetch_mock).toHaveBeenCalledTimes(domains.length);
+    act(() => roots.forEach((extra) => extra.unmount()));
+  });
+
+  it("waits out a rate limited favicon before asking again", async () => {
+    const fetch_mock = vi.mocked(routed_fetch);
+
+    fetch_mock.mockReset();
+    fetch_mock.mockResolvedValue(
+      new Response(null, { status: 429, headers: { "retry-after": "20" } }),
+    );
+    mount("limited.example");
+    await settle();
+    act(() => root!.unmount());
+    container?.remove();
+    mount("limited.example");
+    await settle();
+
+    expect(fetch_mock).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks again once the rate limit window has passed", async () => {
+    const fetch_mock = vi.mocked(routed_fetch);
+    const now = Date.now();
+    const spy = vi.spyOn(Date, "now").mockReturnValue(now);
+
+    try {
+      fetch_mock.mockReset();
+      fetch_mock.mockResolvedValue(new Response(null, { status: 429 }));
+      mount("window.example");
+      await settle();
+      act(() => root!.unmount());
+      container?.remove();
+      spy.mockReturnValue(now + DEFAULT_FAVICON_RATE_LIMIT_MS + 1);
+      mount("window.example");
+      await settle();
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(fetch_mock).toHaveBeenCalledTimes(2);
   });
 });
 

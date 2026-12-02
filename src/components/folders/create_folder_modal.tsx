@@ -18,13 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { DecryptedFolder } from "@/hooks/use_folders";
+
 import { useState, useMemo, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  FolderPlusIcon,
-  FolderIcon,
-  ChevronDownIcon,
-} from "@heroicons/react/24/outline";
+import { FolderIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -34,9 +32,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown_menu";
 import { Input } from "@/components/ui/input";
-import {
-  TAG_COLOR_PRESETS,
-} from "@/components/ui/email_tag";
+import { TAG_COLOR_PRESETS } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
 import { DEFAULT_PICKER_COLOR, fill_text_color } from "@/lib/color_wheel";
 import {
@@ -60,20 +56,21 @@ interface CreateFolderModalProps {
   is_open: boolean;
   on_close: () => void;
   initial_parent_token?: string;
+  on_created?: (folder: DecryptedFolder) => void;
 }
 
 export function CreateFolderModal({
   is_open,
   on_close,
   initial_parent_token,
+  on_created,
 }: CreateFolderModalProps) {
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
   const { create_new_folder, state: folders_state } = use_folders();
   const [folder_name, set_folder_name] = useState("");
-  const [selected_color, set_selected_color] = useState<string>(
-    DEFAULT_PICKER_COLOR,
-  );
+  const [selected_color, set_selected_color] =
+    useState<string>(DEFAULT_PICKER_COLOR);
   const [is_creating, set_is_creating] = useState(false);
   const [error, set_error] = useState("");
   const [selected_parent_token, set_selected_parent_token] = useState<
@@ -131,6 +128,7 @@ export function CreateFolderModal({
     set_is_creating(false);
 
     if (result.folder) {
+      on_created?.(result.folder);
       on_close();
       set_folder_name("");
       set_selected_color(DEFAULT_PICKER_COLOR);
@@ -180,7 +178,7 @@ export function CreateFolderModal({
           <motion.div
             ref={dialog_ref}
             animate={{ opacity: 1, scale: 1 }}
-            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating,16px)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
+            className="relative w-full max-w-md overflow-hidden rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)]"
             exit={{ opacity: 0, scale: 0.96 }}
             initial={reduce_motion ? false : { opacity: 0, scale: 0.96 }}
             tabIndex={-1}
@@ -188,14 +186,11 @@ export function CreateFolderModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 pt-6 pb-4">
-              <div className="flex items-center gap-3 mb-5">
-                <FolderPlusIcon className="w-5 h-5 text-txt-secondary" />
-                <h2 className="text-[16px] font-semibold text-txt-primary">
-                  {selected_parent_token
-                    ? t("common.create_subfolder")
-                    : t("common.create_folder")}
-                </h2>
-              </div>
+              <h2 className="mb-5 text-[16px] font-semibold text-txt-primary">
+                {selected_parent_token
+                  ? t("common.create_subfolder")
+                  : t("common.create_folder")}
+              </h2>
 
               <div className="space-y-4">
                 <div>

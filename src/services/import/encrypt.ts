@@ -38,8 +38,6 @@ export interface ImportEnvelope {
   date: string;
   body_html: string | null;
   body_text: string | null;
-  html_body: string | null;
-  text_body: string | null;
   attachment_count: number;
   source: string;
   imported_at: string;
@@ -89,6 +87,14 @@ async function compute_content_hash(
   return compute_import_dedupe_hash(identity_key, "content", canonical);
 }
 
+function import_sort_bucket(date: Date): string {
+  const bucket = new Date(date.getTime());
+
+  bucket.setUTCHours(12, 0, 0, 0);
+
+  return bucket.toISOString();
+}
+
 export async function encrypt_imported_email(
   email: ParsedEmail,
   vault: EncryptedVault,
@@ -130,8 +136,6 @@ export async function encrypt_imported_email(
     date: date_iso,
     body_html: email.html_body,
     body_text: email.text_body,
-    html_body: email.html_body,
-    text_body: email.text_body,
     attachment_count: email.attachments.length,
     source,
     imported_at: new Date().toISOString(),
@@ -151,7 +155,7 @@ export async function encrypt_imported_email(
     encrypted_envelope: sealed.encrypted,
     envelope_nonce: sealed.nonce,
     content_hash,
-    received_at: email.date.toISOString(),
+    received_at: import_sort_bucket(email.date),
   };
 }
 

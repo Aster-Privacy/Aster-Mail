@@ -30,18 +30,17 @@ import {
   retired_contexts_in,
   retired_kek_values_for,
 } from "./retired_identity_keks";
+import {
+  floor_retired_bytes,
+  floor_retired_dev_mode,
+  floor_retired_preferences,
+} from "./retired_protection_floor";
 import { write_vault_merged } from "./vault_cas_write";
 import { with_vault_write_lock_bounded } from "./vault_write_lock";
 
 import { api_client } from "@/services/api/client";
 import { get_current_account_id } from "@/services/account_manager";
-import {
-  calendar_write_key,
-  decrypt_calendar_payload,
-  encrypt_calendar_payload,
-  type CalendarBinding,
-} from "@/services/calendar/calendar_crypto";
-import { is_draft_busy } from "@/services/draft_activity";
+import { retired_preferences_baseline } from "@/services/api/preferences";
 import { ignore_error } from "@/lib/ignore_error";
 
 const LOCK_NAME = "aster-retired-key-rewrap";
@@ -115,6 +114,8 @@ interface Sealed {
 type PassHandler = (env: PassEnv) => Promise<PassResult>;
 
 type PlainShape = "text" | "json";
+
+type PlainAdjust = (plaintext: Uint8Array) => Uint8Array | null;
 
 const running = new Set<string>();
 const refused_reads = new Map<string, Set<AccountDataContext>>();
@@ -352,20 +353,27 @@ async function rewrap_field(
   encrypted: string | null | undefined,
   nonce: string | null | undefined,
   shape: PlainShape,
+  adjust?: PlainAdjust,
 ): Promise<"current" | "held" | "invalid" | Sealed> {
   const plaintext = await open_under(env.retired, encrypted, nonce);
 
   if (!plaintext) return "current";
 
+  let written: Uint8Array | null = null;
+
   try {
     if (!has_shape(plaintext, shape)) return "invalid";
+
+    written = adjust ? adjust(plaintext) : plaintext;
+    if (!written) return "invalid";
     if (!env.write) return "held";
 
-    return (await reseal(await env.target(), plaintext)) ?? "held";
+    return (await reseal(await env.target(), written)) ?? "held";
   } catch {
     return "held";
   } finally {
     plaintext.fill(0);
+    written?.fill(0);
   }
 }
 
@@ -375,12 +383,13 @@ async function rewrap_blob(
   nonce: string | null | undefined,
   save: (sealed: Sealed) => Promise<boolean>,
   unchanged?: () => Promise<boolean>,
+  adjust?: PlainAdjust,
 ): Promise<PassResult> {
   const result = empty_pass(true);
 
   result.checked = 1;
 
-  const sealed = await rewrap_field(env, encrypted, nonce, "json");
+  const sealed = await rewrap_field(env, encrypted, nonce, "json", adjust);
 
   if (sealed === "current") return result;
   if (sealed === "invalid") {
@@ -628,6 +637,11 @@ const rewrap_preferences: PassHandler = async (env) => {
 
       return !saved.error && saved.data?.success === true;
     },
+    undefined,
+    (plaintext) =>
+      floor_retired_bytes(plaintext, (opened) =>
+        floor_retired_preferences(opened, retired_preferences_baseline()),
+      ),
   );
 };
 
@@ -637,6 +651,7 @@ async function rewrap_setting(
   encrypted_name: string,
   nonce_name: string,
   carried: string[],
+  adjust?: PlainAdjust,
 ): Promise<PassResult> {
   const response = await api_client.get<RawRow>(path, { skip_cache: true });
 
@@ -675,6 +690,8 @@ async function rewrap_setting(
 
       return !saved.error && saved.data?.success === true;
     },
+    undefined,
+    adjust,
   );
 }
 
@@ -685,6 +702,7 @@ const rewrap_dev_mode: PassHandler = (env) =>
     "encrypted_dev_mode",
     "dev_mode_nonce",
     [],
+    (plaintext) => floor_retired_bytes(plaintext, floor_retired_dev_mode),
   );
 
 const rewrap_subscriptions: PassHandler = (env) =>
@@ -715,14 +733,6 @@ interface DraftPage {
   items: DraftRow[];
   next_cursor?: string;
   has_more: boolean;
-}
-
-async function content_hash(encrypted: string): Promise<string> {
-  return array_to_base64(
-    new Uint8Array(
-      await crypto.subtle.digest(HASH_ALG, new TextEncoder().encode(encrypted)),
-    ),
-  );
 }
 
 async function walk_drafts(
@@ -761,31 +771,31 @@ async function walk_drafts(
   return result;
 }
 
-const rewrap_drafts: PassHandler = (env) =>
-  walk_drafts((draft) =>
-    rewrap_blob(
-      env,
-      draft.encrypted_content,
-      draft.content_nonce,
-      async (sealed) => {
-        const saved = await api_client.put<{ success?: boolean }>(
-          `/mail/v1/drafts/${draft.id}`,
-          {
-            encrypted_content: sealed.encrypted,
-            content_nonce: sealed.nonce,
-            content_hash: await content_hash(sealed.encrypted),
-            version: draft.version,
-            size_bytes: sealed.encrypted.length,
-            has_attachments: draft.has_attachments === true,
-            attachment_count: draft.attachment_count ?? 0,
-          },
-        );
+async function park_retired_draft(
+  env: PassEnv,
+  draft: DraftRow,
+): Promise<PassResult> {
+  const result = empty_pass(true);
 
-        return !saved.error && saved.data?.success === true;
-      },
-      async () => !is_draft_busy(draft.id),
-    ),
+  result.checked = 1;
+
+  const opened = await open_under(
+    env.retired,
+    draft.encrypted_content,
+    draft.content_nonce,
   );
+
+  if (opened) {
+    opened.fill(0);
+    result.held = 1;
+    result.parked = 1;
+  }
+
+  return result;
+}
+
+const rewrap_drafts: PassHandler = (env) =>
+  walk_drafts((draft) => park_retired_draft(env, draft));
 
 interface ScheduledPage {
   items: { id: string }[];
@@ -861,58 +871,11 @@ async function remove_finished_scheduled(
   return !removed.error;
 }
 
-async function replace_scheduled(
-  env: PassEnv,
-  id: string,
-  row: ScheduledRow,
-  envelope: Uint8Array | null,
-  recipients: Uint8Array | null,
-): Promise<boolean> {
-  if (!row.envelope_nonce) return false;
-
-  const target = await env.target();
-  const next_envelope: Sealed | null = envelope
-    ? await reseal(target, envelope)
-    : row.encrypted_envelope
-      ? { encrypted: row.encrypted_envelope, nonce: row.envelope_nonce }
-      : null;
-  const next_recipients: Sealed | null = recipients
-    ? await reseal(target, recipients)
-    : row.encrypted_recipients && row.recipients_nonce
-      ? { encrypted: row.encrypted_recipients, nonce: row.recipients_nonce }
-      : null;
-
-  if (!next_envelope || !next_recipients) return false;
-  if (!(await env.active())) return false;
-
-  const saved = await api_client.patch<{ id?: string }>(
-    `${SCHEDULED_PATH}/${id}`,
-    {
-      envelope: {
-        encrypted_envelope: next_envelope.encrypted,
-        envelope_nonce: next_envelope.nonce,
-        encrypted_recipients: next_recipients.encrypted,
-        recipients_nonce: next_recipients.nonce,
-        expected_envelope_nonce: row.envelope_nonce,
-      },
-    },
-  );
-
-  if (saved.error || saved.data?.id !== id) return false;
-
-  const stored = await read_scheduled(id);
-
-  return (
-    stored?.envelope_nonce === next_envelope.nonce &&
-    stored.recipients_nonce === next_recipients.nonce
-  );
-}
-
 async function rewrap_scheduled_row(
   env: PassEnv,
   id: string,
   row: ScheduledRow,
-): Promise<"current" | "held" | "invalid" | "rewrapped"> {
+): Promise<"current" | "held" | "parked" | "rewrapped"> {
   const envelope = await open_under(
     env.retired,
     row.encrypted_envelope,
@@ -924,32 +887,25 @@ async function rewrap_scheduled_row(
     row.recipients_nonce,
   );
 
+  envelope?.fill(0);
+  recipients?.fill(0);
+
+  if (!envelope && !recipients) return "current";
+
+  const status = row.status ?? "";
+
+  if (!SCHEDULED_FINISHED.has(status)) {
+    return SCHEDULED_EDITABLE.has(status) ? "parked" : "held";
+  }
+
+  if (!env.write) return "held";
+
   try {
-    if (!envelope && !recipients) return "current";
-    if (!env.write) return "held";
-
-    const status = row.status ?? "";
-    let done = false;
-
-    if (SCHEDULED_FINISHED.has(status)) {
-      done = await remove_finished_scheduled(env, id, row);
-    } else if (SCHEDULED_EDITABLE.has(status)) {
-      if (
-        (envelope && !has_shape(envelope, "json")) ||
-        (recipients && !has_shape(recipients, "json"))
-      ) {
-        return "invalid";
-      }
-
-      done = await replace_scheduled(env, id, row, envelope, recipients);
-    }
-
-    return done ? "rewrapped" : "held";
+    return (await remove_finished_scheduled(env, id, row))
+      ? "rewrapped"
+      : "held";
   } catch {
     return "held";
-  } finally {
-    envelope?.fill(0);
-    recipients?.fill(0);
   }
 }
 
@@ -976,7 +932,7 @@ const rewrap_scheduled: PassHandler = async (env) => {
 
     if (outcome === "rewrapped") result.rewrapped++;
     if (outcome === "held") result.held++;
-    if (outcome === "invalid") {
+    if (outcome === "parked") {
       result.held++;
       result.parked++;
     }
@@ -1075,99 +1031,17 @@ async function open_calendar_blob(
   return open_with(key, iv, body, binding);
 }
 
-function calendar_binding(
-  row: CalendarBlobRow,
-  is_event: boolean,
-): CalendarBinding | null {
-  const id = typeof row.id === "string" && row.id ? row.id : null;
-
-  if (!id) return null;
-  if (!is_event) return { calendar_id: id };
-
-  const calendar_id =
-    typeof row.calendar_id === "string" && row.calendar_id
-      ? row.calendar_id
-      : null;
-
-  return calendar_id ? { calendar_id, event_id: id } : null;
-}
-
-function exact_json_object(bytes: Uint8Array): Record<string, unknown> | null {
-  const text = strict_text(bytes);
-
-  if (text === null) return null;
-
-  try {
-    const parsed: unknown = JSON.parse(text);
-
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return null;
-    }
-
-    return JSON.stringify(parsed) === text
-      ? (parsed as Record<string, unknown>)
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-async function rewrap_calendar_row(
+async function under_retired_calendar_key(
   env: PassEnv,
   row: CalendarBlobRow,
   is_event: boolean,
-): Promise<"current" | "held" | "invalid" | "rewrapped"> {
+): Promise<boolean> {
   const plaintext = await open_calendar_blob(env.retired, row, is_event);
 
-  if (!plaintext) return "current";
+  if (!plaintext) return false;
+  plaintext.fill(0);
 
-  try {
-    const binding = calendar_binding(row, is_event);
-    const payload = exact_json_object(plaintext);
-
-    if (!binding || !payload) return "invalid";
-
-    const version = finite_number(row.version);
-    const vault = get_vault_from_memory();
-
-    if (!env.write || version === null || !vault) return "held";
-
-    const key = await calendar_write_key(vault);
-
-    if (!key) return "held";
-
-    const record = await encrypt_calendar_payload(payload, vault, binding, key);
-    const reopened = await decrypt_calendar_payload<unknown>(
-      record,
-      vault,
-      binding,
-    );
-
-    if (
-      !reopened.bound ||
-      JSON.stringify(reopened.payload) !== JSON.stringify(payload)
-    ) {
-      return "held";
-    }
-    if (!(await env.active())) return "held";
-
-    const path = is_event ? CALENDAR_EVENTS_PATH : CALENDARS_PATH;
-    const id = binding.event_id ?? binding.calendar_id;
-    const saved = await api_client.put<unknown>(
-      `${path}/${encodeURIComponent(id)}`,
-      {
-        encrypted_blob: record.ciphertext,
-        blob_nonce: record.nonce,
-        expected_version: version,
-      },
-    );
-
-    return saved.error ? "held" : "rewrapped";
-  } catch {
-    return "held";
-  } finally {
-    plaintext.fill(0);
-  }
+  return true;
 }
 
 async function scan_calendar_rows(
@@ -1179,11 +1053,7 @@ async function scan_calendar_rows(
   for (const row of rows) {
     result.checked++;
 
-    const outcome = await rewrap_calendar_row(env, row, is_event);
-
-    if (outcome === "rewrapped") result.rewrapped++;
-    if (outcome === "held") result.held++;
-    if (outcome === "invalid") {
+    if (await under_retired_calendar_key(env, row, is_event)) {
       result.held++;
       result.parked++;
     }
@@ -1254,7 +1124,7 @@ async function scan_calendar_events(
   return false;
 }
 
-const rewrap_calendar: PassHandler = async (env) => {
+const scan_calendar: PassHandler = async (env) => {
   const result = empty_pass(false);
   const listed = await scan_calendar_list(env, result);
 
@@ -1278,10 +1148,9 @@ interface RecoveryEmailRow {
 const RECOVERY_EMAIL_PATH = "/core/v1/recovery/email";
 
 const scan_recovery_email: PassHandler = async (env) => {
-  const response = await api_client.get<RecoveryEmailRow>(
-    RECOVERY_EMAIL_PATH,
-    { skip_cache: true },
-  );
+  const response = await api_client.get<RecoveryEmailRow>(RECOVERY_EMAIL_PATH, {
+    skip_cache: true,
+  });
 
   if (response.error || !response.data) return empty_pass(false);
 
@@ -1326,7 +1195,7 @@ const HANDLERS: Partial<Record<AccountDataContext, PassHandler>> = {
   "astermail-onboarding-v1": rewrap_onboarding,
   "astermail-subscriptions-v1": rewrap_subscriptions,
   "astermail-recovery-email-v1": scan_recovery_email,
-  "astermail-calendar-v2": rewrap_calendar,
+  "astermail-calendar-v2": scan_calendar,
 };
 
 async function run_pass(

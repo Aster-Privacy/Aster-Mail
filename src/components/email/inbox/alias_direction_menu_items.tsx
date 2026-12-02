@@ -20,7 +20,6 @@
 //
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { useSearchParams } from "react-router-dom";
 import { CheckIcon } from "@heroicons/react/24/outline";
 
 import {
@@ -33,6 +32,7 @@ import {
   DEFAULT_ALIAS_DIRECTION,
   type AliasDirection,
 } from "@/hooks/email_list_helpers/alias_view";
+import { use_hash_preserving_search_params } from "@/hooks/use_hash_preserving_search_params";
 import { use_i18n } from "@/lib/i18n/context";
 
 const DIRECTION_LABEL_KEYS: Record<AliasDirection, TranslationKey> = {
@@ -47,7 +47,7 @@ export function AliasDirectionMenuItems({
   direction: AliasDirection;
 }) {
   const { t } = use_i18n();
-  const [search_params, set_search_params] = useSearchParams();
+  const [search_params, set_search_params] = use_hash_preserving_search_params();
 
   const select = (next: AliasDirection) => {
     if (next === direction) return;

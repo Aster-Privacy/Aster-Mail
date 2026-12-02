@@ -21,13 +21,21 @@
 
 import { type ParsedEmail } from "@/services/import/parser";
 import { type ImportSource } from "@/services/api/email_import";
-import { extract_email_address } from "@/services/import/mime_utils";
+import {
+  decode_header,
+  extract_email_address,
+} from "@/services/import/mime_utils";
+import {
+  has_reply_prefix,
+  normalize_subject as normalize_thread_subject,
+} from "@/services/threading/threading_rules";
 
 import {
   STORE_ROOT_SEGMENT,
   folder_path_key,
   normalize_folder_path,
 } from "./import_folders";
+import { LOCALIZED_SYSTEM_LABELS } from "./import_label_names";
 
 export interface ImportModalProps {
   is_open: boolean;
@@ -110,6 +118,12 @@ const ARCHIVE_LABELS = new Set([
 ]);
 const STARRED_LABELS = new Set(["starred", "flagged"]);
 
+function canonical_label_key(name: string): string {
+  const lower = name.trim().toLowerCase().normalize("NFC");
+
+  return LOCALIZED_SYSTEM_LABELS[lower] ?? lower;
+}
+
 function system_label_name(name: string): string {
   const segments = name
     .trim()
@@ -125,11 +139,13 @@ function system_label_name(name: string): string {
     start++;
   }
 
-  return segments.slice(start).join("/");
+  const joined = segments.slice(start).join("/");
+
+  return LOCALIZED_SYSTEM_LABELS[joined.normalize("NFC")] ?? joined;
 }
 
 export function is_ignored_label(name: string): boolean {
-  const lower = name.trim().toLowerCase();
+  const lower = canonical_label_key(name);
 
   if (lower === "important" || lower === "unread" || lower === "opened") {
     return true;
@@ -146,6 +162,7 @@ export function is_canonical_folder(name: string): boolean {
 }
 
 const LABEL_HEADER = "x-gmail-labels";
+const RAW_LABEL_HEADER = "x-gmail-labels-raw";
 const KEYWORD_HEADERS = ["x-keywords"];
 const KEYWORD_FLAGS = new Set(["nonjunk", "notjunk"]);
 
@@ -197,6 +214,14 @@ export function normalize_label_path(name: string): string {
 }
 
 export function source_labels(email: ParsedEmail): string[] {
+  const raw_encoded = email.raw_headers[RAW_LABEL_HEADER];
+
+  if (raw_encoded) {
+    return split_label_list(raw_encoded)
+      .map((label) => decode_header(label).trim())
+      .filter((label) => label.length > 0);
+  }
+
   const raw = email.raw_headers[LABEL_HEADER];
 
   if (raw) return split_label_list(raw);
@@ -228,6 +253,7 @@ export function keyword_labels(email: ParsedEmail): string[] {
 
 export interface ImportDisposition {
   skip: boolean;
+  in_inbox: boolean;
   sent: boolean;
   is_read?: boolean;
   is_starred: boolean;
@@ -244,6 +270,7 @@ export function classify_import_labels(
 ): ImportDisposition {
   const disposition: ImportDisposition = {
     skip: false,
+    in_inbox: false,
     sent: false,
     is_starred: false,
     is_archived: false,
@@ -256,7 +283,7 @@ export function classify_import_labels(
   let archived = false;
 
   for (const label of labels) {
-    const lower = label.trim().toLowerCase();
+    const lower = canonical_label_key(label);
     const name = system_label_name(label);
 
     if (lower === "unread") {
@@ -267,9 +294,11 @@ export function classify_import_labels(
       if (disposition.is_read === undefined) disposition.is_read = true;
       continue;
     }
-    if (is_ignored_label(label) || is_ignored_label(name)) continue;
-    if (name === "inbox") inbox = true;
-    else if (SENT_LABELS.has(name)) disposition.sent = true;
+    if (is_ignored_label(name)) continue;
+    if (name === "inbox") {
+      inbox = true;
+      disposition.in_inbox = true;
+    } else if (SENT_LABELS.has(name)) disposition.sent = true;
     else if (DRAFT_LABELS.has(name)) disposition.skip = true;
     else if (TRASH_LABELS.has(name)) disposition.is_trashed = true;
     else if (SPAM_LABELS.has(name)) disposition.is_spam = true;
@@ -310,16 +339,36 @@ function unique_tag_names(names: string[]): string[] {
   return out;
 }
 
+function route_header_labels(disposition: ImportDisposition): void {
+  const labels = disposition.custom_labels;
+
+  if (labels.length === 0) return;
+
+  const names = labels.map(normalize_label_path).filter(Boolean);
+  const own_folder =
+    !disposition.in_inbox && !disposition.sent && !disposition.is_spam;
+
+  if (own_folder && names.length > 0) {
+    disposition.custom_labels = [names[0]];
+    disposition.tag_names = [...disposition.tag_names, ...names.slice(1)];
+    disposition.is_archived = false;
+
+    return;
+  }
+
+  disposition.custom_labels = [];
+  disposition.tag_names = [...disposition.tag_names, ...names];
+}
+
 export function classify_import_email(email: ParsedEmail): ImportDisposition {
   const has_label_header = Boolean(email.raw_headers[LABEL_HEADER]);
-  const disposition = classify_import_labels(
-    source_labels(email),
-    has_label_header,
-  );
+  const disposition = classify_import_labels(source_labels(email));
   const keyword_tags = classify_import_labels(
     keyword_labels(email),
     true,
   ).tag_names;
+
+  if (has_label_header) route_header_labels(disposition);
 
   if (!has_label_header && email.source_folders) {
     const seen = new Set(disposition.custom_labels.map(folder_path_key));
@@ -468,10 +517,7 @@ export function folder_for_email(
 export const NO_SUBJECT_SENTINELS = new Set(["(no subject)", "no subject"]);
 
 export function normalize_subject(subject: string): string {
-  const normalized = subject
-    .replace(/^(\s*(re|fwd?|aw|sv|vs|ref|rif|r)\s*:\s*)+/i, "")
-    .trim()
-    .toLowerCase();
+  const normalized = normalize_thread_subject(subject);
 
   if (NO_SUBJECT_SENTINELS.has(normalized)) return "";
 
@@ -511,12 +557,6 @@ function has_thread_headers(email: ParsedEmail): boolean {
   return (
     header_message_ids(email.raw_headers["in-reply-to"]).length > 0 ||
     header_message_ids(email.raw_headers["references"]).length > 0
-  );
-}
-
-function has_reply_prefix(subject: string): boolean {
-  return /^\s*(re|aw|sv|antw|fw|fwd)\s*(\[\d+\]|\^\d+|\(\d+\))?\s*:/i.test(
-    subject,
   );
 }
 

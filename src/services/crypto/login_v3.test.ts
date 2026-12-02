@@ -26,10 +26,13 @@ import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 const h = vi.hoisted(() => ({
   post: vi.fn(),
   get: vi.fn(),
+  toast: vi.fn(),
 }));
 
+vi.mock("@/components/toast/simple_toast", () => ({ show_toast: h.toast }));
+
 vi.mock("@/services/api/client", () => ({
-  api_client: { post: h.post, get: h.get },
+  api_client: { post: h.post, get: h.get, set_authenticated: vi.fn() },
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -38,16 +41,27 @@ vi.mock("@/services/account_manager", () => ({
   get_current_account: vi.fn(async () => null),
 }));
 
+import { get_active_translations } from "@/lib/i18n/translations";
+import {
+  forget_standard_sign_in_consent,
+  LOGIN_V3_REQUIRED,
+  LOGIN_V3_UNAVAILABLE,
+  login_user,
+} from "@/services/api/auth";
 import { array_to_base64, base64_to_array } from "@/services/crypto/base64";
 import { derive_password_hash } from "@/services/crypto/key_manager_pgp_keygen";
 import {
   clear_pending_login_enrollment,
   derive_sign_in_proof,
   flush_pending_login_enrollment,
+  record_login_salt,
+  user_hash_pin_key,
 } from "@/services/crypto/login_proof";
 import {
   derive_login_v3_input,
   enroll_login_v3,
+  enroll_login_v3_after_password_change,
+  is_login_v3_pinned,
   set_pending_login_v3,
   sign_in_v3,
   take_pending_login_v3,
@@ -231,8 +245,10 @@ beforeAll(async () => {
 beforeEach(() => {
   localStorage.clear();
   clear_pending_login_enrollment();
+  forget_standard_sign_in_consent();
   h.post.mockReset();
   h.get.mockReset();
+  h.toast.mockReset();
   server.record = new Uint8Array(0);
   set_opaque_module_source(async () => CLIENT_MODULE);
 });
@@ -454,6 +470,126 @@ describe("pending sign-in", () => {
   });
 });
 
+describe("an account that signed in with its record", () => {
+  const salt = new Uint8Array(32).fill(3);
+
+  async function sign_in_once(password: string): Promise<void> {
+    serve();
+    await enroll_login_v3(await v1_proof_for(PASSWORD), "current-proof");
+    await sign_in_v3({ user_hash: "abc" }, await v1_proof_for(password));
+    h.post.mockClear();
+  }
+
+  it("derives the proof when the server moves the account off its record", async () => {
+    await sign_in_once(PASSWORD);
+
+    await expect(
+      derive_sign_in_proof(PASSWORD, salt, 2, "abc"),
+    ).resolves.toBeTypeOf("string");
+    expect(take_pending_login_v3("abc")).toBeNull();
+  });
+
+  it("does not send the proof when the record sign-in is unavailable", async () => {
+    await sign_in_once(PASSWORD);
+
+    const response = await login_user({
+      user_hash: "abc",
+      password_hash: "proof",
+    });
+
+    expect(response.data).toBeUndefined();
+    expect(response.server_code).toBe(LOGIN_V3_UNAVAILABLE);
+    expect(h.post).not.toHaveBeenCalled();
+    expect(is_login_v3_pinned("abc")).toBe(true);
+    expect(h.toast).not.toHaveBeenCalled();
+  });
+
+  it("signs in with the proof when the person tries again", async () => {
+    await sign_in_once(PASSWORD);
+
+    await login_user({ user_hash: "abc", password_hash: "proof" });
+    const response = await login_user({
+      user_hash: "abc",
+      password_hash: "proof",
+    });
+
+    expect(response.data).toBeDefined();
+    expect(paths()).toEqual(["/core/v1/auth/login"]);
+    expect(is_login_v3_pinned("abc")).toBe(false);
+    await vi.waitFor(() =>
+      expect(h.toast).toHaveBeenCalledWith(
+        get_active_translations().auth.sign_in_standard_protection,
+        "info",
+      ),
+    );
+  });
+
+  it("keeps the record pin when the proof sign-in fails", async () => {
+    await sign_in_once(PASSWORD);
+    serve({
+      "/core/v1/auth/login": () => ({
+        error: "Invalid credentials",
+        status: 401,
+      }),
+    });
+
+    await login_user({ user_hash: "abc", password_hash: "proof" });
+    const response = await login_user({
+      user_hash: "abc",
+      password_hash: "proof",
+    });
+
+    expect(paths()).toContain("/core/v1/auth/login");
+    expect(response.data).toBeUndefined();
+    expect(is_login_v3_pinned("abc")).toBe(true);
+  });
+
+  it("does not send the proof when the record start is unavailable", async () => {
+    await sign_in_once(PASSWORD);
+    serve({ [START]: () => ({ error: "unavailable", status: 503 }) });
+
+    await derive_sign_in_proof(PASSWORD, salt, 2, "abc", { login_v3: true });
+    const response = await login_user({
+      user_hash: "abc",
+      password_hash: "proof",
+    });
+
+    expect(response.server_code).toBe(LOGIN_V3_UNAVAILABLE);
+    expect(paths()).toContain(START);
+    expect(paths()).not.toContain("/core/v1/auth/login");
+    expect(is_login_v3_pinned("abc")).toBe(true);
+  });
+
+  it("pins the account again after the next record sign-in", async () => {
+    await sign_in_once(PASSWORD);
+    await login_user({ user_hash: "abc", password_hash: "proof" });
+    await login_user({ user_hash: "abc", password_hash: "proof" });
+    expect(is_login_v3_pinned("abc")).toBe(false);
+    await sign_in_once(PASSWORD);
+
+    expect(is_login_v3_pinned("abc")).toBe(true);
+  });
+
+  it("keeps the record sign-in for that account only", async () => {
+    await sign_in_once(PASSWORD);
+
+    await expect(
+      derive_sign_in_proof(PASSWORD, salt, 2, "other"),
+    ).resolves.toBeTypeOf("string");
+    await expect(
+      derive_sign_in_proof(PASSWORD, salt, 2, "abc", { login_v3: true }),
+    ).resolves.toBeTypeOf("string");
+  });
+
+  it("does not hold an account to the record after a failed sign-in", async () => {
+    await sign_in_once("wrong password");
+
+    await expect(
+      derive_sign_in_proof(PASSWORD, salt, 2, "abc"),
+    ).resolves.toBeTypeOf("string");
+  });
+});
+
 describe("enrollment after sign-in", () => {
   const salt = new Uint8Array(32).fill(3);
 
@@ -476,6 +612,31 @@ describe("enrollment after sign-in", () => {
     expect(
       (await sign_in_v3<{ user_id: string }>({ user_hash: "abc" }, hash))?.data,
     ).toEqual({ user_id: "user-1" });
+  });
+
+  it("holds the account to its record once enrollment finishes", async () => {
+    serve();
+
+    await derive_sign_in_proof(PASSWORD, salt, 2, "abc", {
+      login_v3_enroll: true,
+    });
+    expect(is_login_v3_pinned("abc")).toBe(false);
+
+    await flush_pending_login_enrollment("user-1");
+
+    expect(is_login_v3_pinned("abc")).toBe(true);
+    expect(is_login_v3_pinned("other")).toBe(false);
+  });
+
+  it("does not hold the account when enrollment fails", async () => {
+    serve({ [ENROLL_FINISH]: () => ({ error: "nope", status: 500 }) });
+
+    await derive_sign_in_proof(PASSWORD, salt, 2, "abc", {
+      login_v3_enroll: true,
+    });
+    await flush_pending_login_enrollment("user-1");
+
+    expect(is_login_v3_pinned("abc")).toBe(false);
   });
 
   it("does not enroll an account that already has a record", async () => {
@@ -504,6 +665,138 @@ describe("enrollment after sign-in", () => {
     });
 
     expect(await flush_pending_login_enrollment("user-1")).toBe(true);
+  });
+});
+
+describe("a pinned account whose salt this device knows", () => {
+  const salt = new Uint8Array(32).fill(3);
+
+  async function pin_with_known_salt(): Promise<void> {
+    serve();
+    await enroll_login_v3(await v1_proof_for(PASSWORD), "current-proof");
+    await sign_in_v3({ user_hash: "abc" }, await v1_proof_for(PASSWORD));
+    record_login_salt([user_hash_pin_key("abc")], salt);
+    h.post.mockClear();
+  }
+
+  it("tries the record sign-in even when the server does not offer it", async () => {
+    await pin_with_known_salt();
+
+    await derive_sign_in_proof(PASSWORD, salt, 2, "abc");
+    const response = await login_user({
+      user_hash: "abc",
+      password_hash: "proof",
+    });
+
+    expect(response.data).toEqual({ user_id: "user-1" });
+    expect(paths()).toEqual([START, FINISH]);
+  });
+
+  it("refuses the proof sign-in without offering a second attempt", async () => {
+    await pin_with_known_salt();
+    serve({ [START]: () => ({ error: "unavailable", status: 503 }) });
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await derive_sign_in_proof(PASSWORD, salt, 2, "abc");
+      const response = await login_user({
+        user_hash: "abc",
+        password_hash: "proof",
+      });
+
+      expect(response.data).toBeUndefined();
+      expect(response.server_code).toBe(LOGIN_V3_REQUIRED);
+      expect(response.error).toBe(
+        get_active_translations().auth.sign_in_enhanced_required,
+      );
+    }
+
+    expect(paths()).not.toContain("/core/v1/auth/login");
+    expect(is_login_v3_pinned("abc")).toBe(true);
+  });
+
+  it("refuses the proof sign-in when the record module cannot load", async () => {
+    await pin_with_known_salt();
+    set_opaque_module_source(async () => {
+      throw new Error("blocked");
+    });
+
+    await derive_sign_in_proof(PASSWORD, salt, 2, "abc");
+    const response = await login_user({
+      user_hash: "abc",
+      password_hash: "proof",
+    });
+
+    expect(response.server_code).toBe(LOGIN_V3_REQUIRED);
+    expect(paths()).not.toContain("/core/v1/auth/login");
+  });
+
+  it("keeps the second attempt after a password change elsewhere", async () => {
+    await pin_with_known_salt();
+    const changed_salt = new Uint8Array(32).fill(9);
+
+    await derive_sign_in_proof(PASSWORD, changed_salt, 2, "abc");
+    const first = await login_user({ user_hash: "abc", password_hash: "proof" });
+
+    expect(first.server_code).toBe(LOGIN_V3_UNAVAILABLE);
+    expect(first.error).toBe(
+      get_active_translations().auth.sign_in_older_method_requested,
+    );
+
+    const second = await login_user({
+      user_hash: "abc",
+      password_hash: "proof",
+    });
+
+    expect(second.data).toBeDefined();
+    expect(paths()).toEqual(["/core/v1/auth/login"]);
+  });
+});
+
+describe("enrollment after a password change", () => {
+  it("enrolls the new password for an account held to its record", async () => {
+    serve();
+    localStorage.setItem("astermail_login_v3_pin:abc", "1");
+
+    expect(
+      await enroll_login_v3_after_password_change(
+        "abc",
+        await v1_proof_for(PASSWORD),
+        "new-proof",
+      ),
+    ).toBe(true);
+    expect(paths()).toEqual([ENROLL_START, ENROLL_FINISH]);
+    expect(h.post).toHaveBeenCalledWith(
+      ENROLL_FINISH,
+      expect.objectContaining({ password_hash: "new-proof" }),
+    );
+    expect(is_login_v3_pinned("abc")).toBe(true);
+  });
+
+  it("releases the hold when the new enrollment fails", async () => {
+    serve({ [ENROLL_FINISH]: () => ({ error: "nope", status: 500 }) });
+    localStorage.setItem("astermail_login_v3_pin:abc", "1");
+
+    expect(
+      await enroll_login_v3_after_password_change(
+        "abc",
+        await v1_proof_for(PASSWORD),
+        "new-proof",
+      ),
+    ).toBe(false);
+    expect(is_login_v3_pinned("abc")).toBe(false);
+  });
+
+  it("does nothing for an account that is not held to a record", async () => {
+    serve();
+
+    expect(
+      await enroll_login_v3_after_password_change(
+        "abc",
+        await v1_proof_for(PASSWORD),
+        "new-proof",
+      ),
+    ).toBe(false);
+    expect(h.post).not.toHaveBeenCalled();
   });
 });
 

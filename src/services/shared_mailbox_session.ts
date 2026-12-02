@@ -37,12 +37,14 @@ import { get_user_salt, login_user } from "@/services/api/auth";
 import {
   list_shared_mailboxes,
   add_shared_mailbox_grant,
+  publish_shared_mailbox_key,
   type SharedMailboxInfo,
 } from "@/services/api/shared_mailboxes";
 import {
   open_grant,
   seal_grant,
   fetch_member_public_key,
+  build_mailbox_pgp_key_from_vault,
   get_grant_signing_keys,
   SHARED_MAILBOX_GRANT_VERSION,
   type OpenedGrant,
@@ -217,6 +219,10 @@ export async function sync_shared_mailbox_grants(): Promise<
           String(mailbox.my_grant.credential_epoch),
         );
 
+        if (response.data.viewer_is_owner && !mailbox.key_published) {
+          await publish_missing_mailbox_key(mailbox, payload.login_secret);
+        }
+
         if (
           response.data.viewer_is_owner &&
           is_self_grant &&
@@ -267,6 +273,31 @@ export async function sync_shared_mailbox_grants(): Promise<
   }
 
   return response.data.mailboxes;
+}
+
+async function publish_missing_mailbox_key(
+  mailbox: SharedMailboxInfo,
+  login_secret: string,
+): Promise<void> {
+  if (!mailbox.my_grant) return;
+
+  try {
+    const mailbox_vault = await decrypt_vault(
+      mailbox.my_grant.encrypted_vault,
+      mailbox.my_grant.vault_nonce,
+      login_secret,
+      undefined,
+      false,
+    );
+    const pgp_key = await build_mailbox_pgp_key_from_vault(
+      mailbox_vault,
+      login_secret,
+    );
+
+    await publish_shared_mailbox_key(mailbox.id, pgp_key);
+  } catch (error) {
+    console.warn("shared mailbox key publish failed", mailbox.id, error);
+  }
 }
 
 async function reseal_own_grant(

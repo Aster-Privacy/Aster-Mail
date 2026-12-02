@@ -19,9 +19,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { api_client } from "../api/client";
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import {
+  RATCHET_SYNC_VERSION_BOUND,
+  RECOVERY_BACKUP_VERSION_BOUND,
+} from "../api/sync_format_readiness";
 
 import { array_to_base64, base64_to_array } from "./base64";
 import { get_vault_from_memory } from "./memory_key_store";
+import { RECOVERY_LANE_CAPABILITY_VERSION } from "./ratchet_lane_key_store";
 import {
   derive_pq_identity_from_seed,
   resolve_pq_identity_secret,
@@ -30,9 +36,11 @@ import {
 export const ENVELOPE_CAPABILITY_MAX_MARKER = 4;
 export const ENVELOPE_CAPABILITY_X3DH_MAX_VERSION = 3;
 export const ENVELOPE_CAPABILITY_X3DH_ONE_TIME_VERSION = 4;
+export const ENVELOPE_CAPABILITY_X3DH_ACCOUNT_VERSION = 5;
 export const ENVELOPE_CAPABILITY_PGP_EXTERNAL_VERSION = 1;
 export const ENVELOPE_CAPABILITY_ADDRESS_IDENTITY_VERSION = 1;
 export const ENVELOPE_CAPABILITY_BOUND_VERSION = 1;
+export const ENVELOPE_CAPABILITY_STORED_KEY_VERSION = 1;
 export const ENVELOPE_CAPABILITY_REPORT_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 const ML_KEM_768_PUBLIC_KEY_LENGTH = 1184;
 
@@ -45,6 +53,7 @@ export interface EnvelopeCapabilityResult {
   pq_hybrid_enabled: boolean;
   identity_verified: boolean;
   pq_identity_attested: boolean;
+  stored_keys_ready?: boolean;
 }
 
 export interface EnvelopeCapabilityDeps {
@@ -62,11 +71,13 @@ export interface EnvelopeCapabilityDeps {
     pgp_external_version: number,
     address_identity_version: number,
     bound_envelope_version: number,
+    stored_key_version: number,
   ) => Promise<EnvelopeCapabilityResult | null>;
   platform: () => string;
   identity_fingerprint: () => Promise<string | null>;
   pq_identity_fingerprint: () => Promise<string | null>;
   one_time_prekeys_readable?: () => Promise<boolean>;
+  account_bound_published?: () => Promise<boolean>;
 }
 
 function browser_read(key: string): string | null {
@@ -98,11 +109,7 @@ function random_client_id(): string {
 }
 
 function current_platform(): string {
-  const tauri =
-    typeof window !== "undefined" &&
-    ("__TAURI_INTERNALS__" in window || "__TAURI__" in window);
-
-  return tauri ? "desktop" : "web";
+  return has_tauri_runtime() ? "desktop" : "web";
 }
 
 async function post_capability(
@@ -115,6 +122,7 @@ async function post_capability(
   pgp_external_version: number,
   address_identity_version: number,
   bound_envelope_version: number,
+  stored_key_version: number,
 ): Promise<EnvelopeCapabilityResult | null> {
   const response = await api_client.post<EnvelopeCapabilityResult>(
     "/crypto/v1/ratchet/envelope-capability",
@@ -128,6 +136,10 @@ async function post_capability(
       pgp_external_version,
       address_identity_version,
       bound_envelope_version,
+      stored_key_version,
+      ratchet_sync_version: RATCHET_SYNC_VERSION_BOUND,
+      recovery_backup_version: RECOVERY_BACKUP_VERSION_BOUND,
+      recovery_lane_version: RECOVERY_LANE_CAPABILITY_VERSION,
     },
   );
 
@@ -196,14 +208,24 @@ async function current_one_time_prekeys_readable(): Promise<boolean> {
 
 export async function resolve_reported_x3dh_version(
   one_time_prekeys_readable?: () => Promise<boolean>,
+  account_bound_published?: () => Promise<boolean>,
 ): Promise<number> {
   if (!one_time_prekeys_readable) return ENVELOPE_CAPABILITY_X3DH_MAX_VERSION;
 
   const readable = await one_time_prekeys_readable().catch(() => false);
 
-  return readable === true
-    ? ENVELOPE_CAPABILITY_X3DH_ONE_TIME_VERSION
-    : ENVELOPE_CAPABILITY_X3DH_MAX_VERSION;
+  if (readable !== true) return ENVELOPE_CAPABILITY_X3DH_MAX_VERSION;
+
+  return (await account_bound_published?.().catch(() => false)) === true
+    ? ENVELOPE_CAPABILITY_X3DH_ACCOUNT_VERSION
+    : ENVELOPE_CAPABILITY_X3DH_ONE_TIME_VERSION;
+}
+
+async function current_account_bound_published(): Promise<boolean> {
+  const { is_account_bound_published } =
+    await import("./handshake_keys/bundle_signing");
+
+  return is_account_bound_published();
 }
 
 const default_deps: EnvelopeCapabilityDeps = {
@@ -216,6 +238,7 @@ const default_deps: EnvelopeCapabilityDeps = {
   identity_fingerprint: current_identity_fingerprint,
   pq_identity_fingerprint: current_pq_identity_fingerprint,
   one_time_prekeys_readable: current_one_time_prekeys_readable,
+  account_bound_published: current_account_bound_published,
 };
 
 export async function report_envelope_capability_if_due(
@@ -243,6 +266,16 @@ export async function report_envelope_capability_if_due(
     ENVELOPE_CAPABILITY_ADDRESS_IDENTITY_VERSION,
   );
   const bound_marker = String(ENVELOPE_CAPABILITY_BOUND_VERSION);
+  const stored_key_marker = String(ENVELOPE_CAPABILITY_STORED_KEY_VERSION);
+  const lane_marker = String(RECOVERY_LANE_CAPABILITY_VERSION);
+  const reported_x3dh_version = await resolve_reported_x3dh_version(
+    deps.one_time_prekeys_readable,
+    deps.account_bound_published,
+  );
+  const x3dh_marker =
+    reported_x3dh_version >= ENVELOPE_CAPABILITY_X3DH_ACCOUNT_VERSION
+      ? String(reported_x3dh_version)
+      : "";
   const [
     last_at,
     last_fingerprint = "",
@@ -250,6 +283,9 @@ export async function report_envelope_capability_if_due(
     last_pgp_external = "",
     last_address_identity = "",
     last_bound = "",
+    last_stored_key = "",
+    last_lane = "",
+    last_x3dh = "",
   ] = (deps.read(LAST_REPORTED_PREFIX + user_id) ?? "").split("|");
   const last = Number(last_at);
   const elapsed = now - last;
@@ -261,6 +297,9 @@ export async function report_envelope_capability_if_due(
     pgp_external_marker === last_pgp_external &&
     address_identity_marker === last_address_identity &&
     bound_marker === last_bound &&
+    stored_key_marker === last_stored_key &&
+    lane_marker === last_lane &&
+    x3dh_marker === last_x3dh &&
     Number.isFinite(last) &&
     last > 0 &&
     elapsed >= 0 &&
@@ -276,10 +315,6 @@ export async function report_envelope_capability_if_due(
     write(CLIENT_ID_KEY, client_id);
   }
 
-  const reported_x3dh_version = await resolve_reported_x3dh_version(
-    deps.one_time_prekeys_readable,
-  );
-
   const result = await deps
     .post(
       client_id,
@@ -291,13 +326,14 @@ export async function report_envelope_capability_if_due(
       ENVELOPE_CAPABILITY_PGP_EXTERNAL_VERSION,
       ENVELOPE_CAPABILITY_ADDRESS_IDENTITY_VERSION,
       ENVELOPE_CAPABILITY_BOUND_VERSION,
+      ENVELOPE_CAPABILITY_STORED_KEY_VERSION,
     )
     .catch(() => null);
 
   if (result?.success) {
     write(
       LAST_REPORTED_PREFIX + user_id,
-      `${now}|${fingerprint}|${pq_fingerprint}|${pgp_external_marker}|${address_identity_marker}|${bound_marker}`,
+      `${now}|${fingerprint}|${pq_fingerprint}|${pgp_external_marker}|${address_identity_marker}|${bound_marker}|${stored_key_marker}|${lane_marker}${x3dh_marker ? `|${x3dh_marker}` : ""}`,
     );
   }
 

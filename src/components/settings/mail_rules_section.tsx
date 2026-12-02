@@ -76,7 +76,6 @@ import {
   type RuleTemplate,
 } from "@/components/mail_rules/rule_templates";
 import { show_toast } from "@/components/toast/simple_toast";
-import { use_register_search_items } from "@/components/settings/search_context";
 import {
   use_folder_retention,
   RetentionPolicyCard,
@@ -110,26 +109,6 @@ export function MailRulesSection() {
   );
   const [confirm_delete_policy, set_confirm_delete_policy] =
     React.useState<RetentionPolicy | null>(null);
-
-  use_register_search_items("mail_rules", [
-    {
-      label: t("mail_rules.templates_button"),
-      breadcrumb: t("mail_rules.title"),
-      keywords: ["template", "starter rule", "preset", "example rule"],
-    },
-    {
-      label: t("folder_retention.add"),
-      breadcrumb: `${t("mail_rules.title")} > ${t("folder_retention.title")}`,
-      keywords: [
-        "auto delete",
-        "auto-clean",
-        "retention",
-        "expire",
-        "clean folder",
-        "older than",
-      ],
-    },
-  ]);
 
   React.useEffect(() => {
     load_rules();
@@ -481,6 +460,7 @@ function RuleCard({
 
   return (
     <Island
+      data-ripple-row
       interactive
       className={`group relative cursor-pointer [&_*]:cursor-pointer ${
         is_drag_over ? "ring-2 ring-[var(--accent-color)]/40" : ""
@@ -499,7 +479,8 @@ function RuleCard({
     >
       <div className="flex items-start gap-3">
         <button
-          className="flex-1 text-start min-w-0 cursor-pointer"
+          data-row-primary
+          className="aster_row_stretch flex-1 text-start min-w-0 cursor-pointer"
           type="button"
         >
           <div className="flex items-center gap-1.5 mb-1.5">
@@ -524,7 +505,7 @@ function RuleCard({
           <div className="flex flex-wrap items-center gap-1.5">
             {nested_expression !== null && (
               <span
-                className="inline-flex items-center h-7 min-w-0 max-w-full px-2.5 rounded-[12px] bg-[var(--aster-field-bg)] text-txt-primary font-mono text-[12px]"
+                className="inline-flex items-center h-7 min-w-0 max-w-full px-2.5 rounded-lg bg-[var(--aster-field-bg)] text-txt-primary font-mono text-[12px]"
                 title={nested_expression}
               >
                 <span className="truncate">{nested_expression}</span>
@@ -560,7 +541,7 @@ function RuleCard({
             ))}
           </div>
         </button>
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="relative z-[1] flex items-center gap-1 flex-shrink-0">
           <span
             aria-label={t("mail_rules.drag_handle")}
             className="text-txt-muted cursor-grab transition-opacity opacity-0 group-hover:opacity-100"

@@ -50,7 +50,6 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_folders } from "@/hooks/use_folders";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { show_toast } from "@/components/toast/simple_toast";
-import { use_register_search_items } from "@/components/settings/search_context";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import {
@@ -259,6 +258,8 @@ export function RetentionPolicyCard({
 
   return (
     <Island
+      data-ripple-row
+      interactive
       className={`group relative transition-opacity ${
         policy.enabled ? "" : "opacity-60"
       }`}
@@ -266,7 +267,8 @@ export function RetentionPolicyCard({
     >
       <div className="flex flex-wrap items-center gap-3">
         <button
-          className="flex-1 text-start min-w-0 cursor-pointer"
+          data-row-primary
+          className="aster_row_stretch flex-1 text-start min-w-0 cursor-pointer"
           type="button"
           onClick={on_edit}
         >
@@ -286,14 +288,14 @@ export function RetentionPolicyCard({
           </div>
           <div className="text-xs text-txt-muted">{summary}</div>
         </button>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="relative z-[1] flex items-center gap-2 flex-shrink-0">
           <Switch
             aria-label={folder_name}
             checked={policy.enabled}
             size="lg"
             onCheckedChange={on_toggle}
           />
-          <Button variant="ghost" onClick={on_delete}>
+          <Button variant="depth_destructive" onClick={on_delete}>
             {t("folder_retention.remove")}
           </Button>
         </div>
@@ -344,20 +346,6 @@ export function FolderRetentionSection() {
   const r = use_folder_retention();
   const [confirm_delete_policy, set_confirm_delete_policy] =
     React.useState<RetentionPolicy | null>(null);
-
-  use_register_search_items("mail_rules", [
-    {
-      label: t("folder_retention.title"),
-      breadcrumb: `${t("mail_rules.title")} > ${t("folder_retention.title")}`,
-      keywords: [
-        "auto delete",
-        "retention",
-        "expire",
-        "clean folder",
-        "older than",
-      ],
-    },
-  ]);
 
   return (
     <div>

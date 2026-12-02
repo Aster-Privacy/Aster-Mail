@@ -23,6 +23,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const post_calls: { url: string; body: unknown }[] = [];
 const put_calls: { url: string; body: unknown }[] = [];
 let server_response: Record<string, unknown> = {};
+let put_stores_copy = false;
 
 vi.mock("./client", () => ({
   api_client: {
@@ -35,6 +36,19 @@ vi.mock("./client", () => ({
     put: vi.fn(async (url: string, body: unknown) => {
       put_calls.push({ url, body });
 
+      if (put_stores_copy) {
+        const { encrypted_email, email_nonce } = body as Record<
+          string,
+          unknown
+        >;
+
+        server_response = {
+          ...server_response,
+          encrypted_email,
+          email_nonce,
+        };
+      }
+
       return { data: { success: true }, error: undefined };
     }),
   },
@@ -45,6 +59,7 @@ vi.mock("@/services/crypto/key_manager", () => ({
 }));
 
 import {
+  allow_recovery_email_delivery,
   clear_recovery_email_cache,
   encrypt_recovery_email,
   get_recovery_email,
@@ -182,6 +197,8 @@ describe("recovery email read path", () => {
     post_calls.length = 0;
     put_calls.length = 0;
     server_response = {};
+    put_stores_copy = false;
+    localStorage.clear();
     clear_recovery_email_cache();
     clear_legacy_keks_from_memory();
     clear_account_key_derived_keks();
@@ -267,7 +284,7 @@ describe("recovery email read path", () => {
     expect(post_calls).toEqual([]);
   });
 
-  it("opens and syncs an address sealed under the current identity key", async () => {
+  it("opens an address sealed under the current identity key without sending it", async () => {
     const sealed = await encrypt_recovery_email("user@example.com", vault);
 
     offer({ encrypted_email: sealed.encrypted, email_nonce: sealed.nonce });
@@ -277,6 +294,18 @@ describe("recovery email read path", () => {
     await settle();
 
     expect(data.email).toBe("user@example.com");
+    expect(data.needs_server_copy).toBe(true);
+    expect(post_calls).toEqual([]);
+  });
+
+  it("sends the readable copy only when the account owner allows it", async () => {
+    const sealed = await encrypt_recovery_email("user@example.com", vault);
+
+    offer({ encrypted_email: sealed.encrypted, email_nonce: sealed.nonce });
+
+    const { data } = await get_recovery_email(vault);
+
+    expect(await allow_recovery_email_delivery(data)).toBe(true);
     expect(post_calls).toEqual([
       {
         url: "/core/v1/recovery/email/server-enc",
@@ -286,6 +315,29 @@ describe("recovery email read path", () => {
         },
       },
     ]);
+
+    const again = await get_recovery_email(vault);
+
+    expect(again.data.needs_server_copy).toBe(false);
+    expect(await allow_recovery_email_delivery(again.data)).toBe(false);
+    expect(post_calls).toHaveLength(1);
+  });
+
+  it("does not offer a readable copy the server already holds", async () => {
+    const sealed = await encrypt_recovery_email("user@example.com", vault);
+
+    server_response = {
+      encrypted_email: sealed.encrypted,
+      email_nonce: sealed.nonce,
+      verified: true,
+      has_server_enc: true,
+    };
+
+    const { data } = await get_recovery_email(vault);
+
+    expect(data.needs_server_copy).toBe(false);
+    expect(await allow_recovery_email_delivery(data)).toBe(false);
+    expect(post_calls).toEqual([]);
   });
 
   it("opens an address sealed under a retained identity key", async () => {
@@ -362,8 +414,8 @@ describe("recovery email read path", () => {
     );
     await settle();
     expect(put_calls).toEqual([]);
-    expect(post_calls.length).toBe(1);
-    post_calls.length = 0;
+    expect(post_calls).toEqual([]);
+    localStorage.clear();
     offer(await seal(retired.key, "retired@example.com"));
 
     const carried = await reencrypt_recovery_email(
@@ -490,6 +542,63 @@ describe("recovery email read path", () => {
     }
   });
 
+  it("stops opening the retired key after this device moved the address", async () => {
+    put_stores_copy = true;
+    const retired = await retired_context_key(RECOVERY_CONTEXT);
+    const holding = {
+      ...vault,
+      legacy_keks: [
+        { k: retired.encoded, added_at: "2026-01-01T00:00:00.000Z" },
+      ],
+    } as Vault;
+
+    offer(await seal(retired.key, "first@example.com"));
+    expect((await get_recovery_email(holding)).data.email).toBe(
+      "first@example.com",
+    );
+    await settle();
+    expect(put_calls.length).toBe(1);
+
+    clear_recovery_email_cache();
+    put_calls.length = 0;
+    offer(await seal(retired.key, "replayed@example.com"));
+
+    const { data } = await get_recovery_email(holding);
+
+    await settle();
+
+    expect(data.email).toBeNull();
+    expect(put_calls).toEqual([]);
+  });
+
+  it("stops opening the retired key after reading the current copy", async () => {
+    const retired = await retired_context_key(RECOVERY_CONTEXT);
+    const holding = {
+      ...vault,
+      legacy_keks: [
+        { k: retired.encoded, added_at: "2026-01-01T00:00:00.000Z" },
+      ],
+    } as Vault;
+    const sealed = await encrypt_recovery_email("user@example.com", holding);
+
+    offer({ encrypted_email: sealed.encrypted, email_nonce: sealed.nonce });
+    expect((await get_recovery_email(holding)).data.email).toBe(
+      "user@example.com",
+    );
+    await settle();
+
+    clear_recovery_email_cache();
+    put_calls.length = 0;
+    offer(await seal(retired.key, "replayed@example.com"));
+
+    const { data } = await get_recovery_email(holding);
+
+    await settle();
+
+    expect(data.email).toBeNull();
+    expect(put_calls).toEqual([]);
+  });
+
   it("stops opening the retired key once the vault no longer holds it", async () => {
     const retired = await retired_context_key(RECOVERY_CONTEXT);
     const other = await retired_context_key("astermail-draft-v1");
@@ -586,6 +695,8 @@ describe("recovery email write paths", () => {
     post_calls.length = 0;
     put_calls.length = 0;
     server_response = {};
+    put_stores_copy = false;
+    localStorage.clear();
     clear_recovery_email_cache();
     clear_legacy_keks_from_memory();
     clear_account_key_derived_keks();
@@ -646,6 +757,32 @@ describe("recovery email write paths", () => {
     expect(
       (put_calls[0].body as { plaintext_email: string }).plaintext_email,
     ).toBe("user@example.com");
+  });
+
+  it("passes the server reason through so the caller can ask for a password", async () => {
+    const { api_client } = await import("./client");
+
+    vi.mocked(api_client.put).mockResolvedValueOnce({
+      data: undefined,
+      error: "To make this change, confirm your password.",
+      code: "FORBIDDEN",
+      server_code: "STEP_UP_REQUIRED",
+    } as never);
+
+    const result = await save_recovery_email("user@example.com", vault);
+
+    expect(result.data.success).toBe(false);
+    expect(result.code).toBe("FORBIDDEN");
+    expect(result.server_code).toBe("STEP_UP_REQUIRED");
+
+    await save_recovery_email("user@example.com", vault, {
+      password_hash: "proof",
+    });
+
+    expect(
+      (put_calls[put_calls.length - 1].body as { password_hash?: string })
+        .password_hash,
+    ).toBe("proof");
   });
 
   it("keeps the strict check for saving", async () => {

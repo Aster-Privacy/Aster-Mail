@@ -30,6 +30,7 @@ import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
 import { show_toast } from "@/components/toast/simple_toast";
+import { held_of } from "@/services/guard/held_outcome";
 import {
   list_forwarding_rules,
   create_forwarding_rule,
@@ -204,7 +205,13 @@ export function AutoForwardTab() {
       try {
         const result = await toggle_forwarding_rule(rule.id, new_enabled);
 
-        if (result.error) {
+        if (held_of(result)) {
+          set_rules((prev) =>
+            prev.map((r) =>
+              r.id === rule.id ? { ...r, is_enabled: !new_enabled } : r,
+            ),
+          );
+        } else if (result.error) {
           set_rules((prev) =>
             prev.map((r) =>
               r.id === rule.id ? { ...r, is_enabled: !new_enabled } : r,
@@ -230,6 +237,9 @@ export function AutoForwardTab() {
       try {
         const result = await delete_forwarding_rule(rule.id);
 
+        if (held_of(result)) {
+          return;
+        }
         if (result.data?.success) {
           set_rules((prev) => prev.filter((r) => r.id !== rule.id));
           show_toast(
@@ -266,7 +276,10 @@ export function AutoForwardTab() {
             keep_copy,
           );
 
-          if (result.data) {
+          if (held_of(result)) {
+            set_show_rule_builder(false);
+            set_editing_rule(null);
+          } else if (result.data) {
             set_rules((prev) =>
               prev.map((r) => (r.id === editing_rule.id ? result.data! : r)),
             );
@@ -287,7 +300,10 @@ export function AutoForwardTab() {
             keep_copy,
           );
 
-          if (result.data) {
+          if (held_of(result)) {
+            set_show_rule_builder(false);
+            set_editing_rule(null);
+          } else if (result.data) {
             set_rules((prev) => [result.data!, ...prev]);
             notify_saved(result.data, true);
             set_show_rule_builder(false);
@@ -335,7 +351,7 @@ export function AutoForwardTab() {
     <>
       <div className="px-4 pt-3">
         <button
-          className="flex w-full items-center justify-center gap-2 rounded-[16px] py-3 text-[14px] font-semibold text-white"
+          className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-white"
           style={{
             background:
               "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
@@ -480,7 +496,7 @@ export function AutoForwardTab() {
               </div>
               <div className="px-4 py-2.5 border-t border-[var(--mobile-border)] flex gap-2">
                 <button
-                  className="flex-1 rounded-[14px] py-2 text-[13px] font-medium text-[var(--mobile-text-secondary)] bg-[var(--mobile-bg-card-hover)]"
+                  className="flex-1 rounded-xl py-2 text-[13px] font-medium text-[var(--mobile-text-secondary)] bg-[var(--mobile-bg-card-hover)]"
                   type="button"
                   onClick={() => {
                     set_editing_rule(rule);
@@ -490,14 +506,14 @@ export function AutoForwardTab() {
                   {t("common.edit")}
                 </button>
                 <button
-                  className="flex-1 rounded-[14px] py-2 text-[13px] font-medium text-[var(--mobile-text-secondary)] bg-[var(--mobile-bg-card-hover)]"
+                  className="flex-1 rounded-xl py-2 text-[13px] font-medium text-[var(--mobile-text-secondary)] bg-[var(--mobile-bg-card-hover)]"
                   type="button"
                   onClick={() => handle_toggle_rule(rule)}
                 >
                   {rule.is_enabled ? t("common.disable") : t("common.enable")}
                 </button>
                 <button
-                  className="rounded-[14px] px-3 py-2 text-[13px] font-medium text-[var(--mobile-danger)] bg-[var(--mobile-bg-card-hover)] disabled:opacity-50"
+                  className="rounded-xl px-3 py-2 text-[13px] font-medium text-[var(--mobile-danger)] bg-[var(--mobile-bg-card-hover)] disabled:opacity-50"
                   disabled={is_deleting_rule}
                   type="button"
                   onClick={() => set_confirm_delete_rule(rule)}
@@ -602,14 +618,14 @@ function MobilePendingDestination({
             address: destination.address,
           })}
           autoComplete="one-time-code"
-          className="w-28 min-w-0 rounded-[10px] px-2.5 py-1.5 text-[13px] bg-[var(--mobile-bg-card-hover)] text-[var(--mobile-text-primary)] outline-none"
+          className="w-28 min-w-0 rounded-lg px-2.5 py-1.5 text-[13px] bg-[var(--mobile-bg-card-hover)] text-[var(--mobile-text-primary)] outline-none"
           inputMode="numeric"
           placeholder={t("settings.forwarding_code_placeholder")}
           value={state.code}
           onChange={(e) => state.set_code(e.target.value)}
         />
         <button
-          className="rounded-[10px] px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
+          className="rounded-lg px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
           disabled={!state.can_confirm}
           style={{ backgroundColor: "var(--mobile-accent)" }}
           type="submit"

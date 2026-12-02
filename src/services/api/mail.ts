@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { MAIL_EVENTS } from "@/hooks/mail_events";
 import type { MailItemMetadata } from "@/types/email";
 
 import { api_client, type ApiResponse } from "./client";
@@ -27,6 +28,7 @@ import {
   send_in_chunks,
 } from "./chunked_request";
 import { begin_foreground_request } from "./client/request_priority";
+import { is_background_paused } from "./client/request_governor";
 import { with_folder_unlock } from "./folder_unlock_retry";
 
 import { ignore_error } from "@/lib/ignore_error";
@@ -44,6 +46,7 @@ import { ingest_unseen_reaction_flags } from "@/services/unseen_reactions";
 import { note_purged_mail } from "@/services/search/index_removals";
 import {
   note_own_mail_mutation,
+  begin_bulk_mutation_hold,
   settle_own_mail_mutation,
 } from "@/services/own_mail_mutations";
 import {
@@ -86,6 +89,7 @@ export interface MailItem {
   item_type: "received" | "sent" | "draft" | "scheduled" | "outbox";
   encrypted_envelope: string;
   envelope_nonce: string;
+  payload_unavailable?: boolean;
   ephemeral_key?: string;
   ephemeral_pq_key?: string;
   sender_sealed?: string;
@@ -305,11 +309,126 @@ export async function list_mail_items(
     return response;
   }
 
-  const query_params = new URLSearchParams();
+  const endpoint = build_mail_list_endpoint(params);
   const is_bulk_scan =
     params.limit !== undefined &&
     params.limit > MAX_INBOX_PAGE_SIZE &&
     params.offset === undefined;
+  const unlock_token =
+    params.folder_unlock_token ??
+    get_unlock_token_for_label(params.label_token) ??
+    undefined;
+
+  if (unlock_token && params.label_token) {
+    set_active_folder_token(params.label_token);
+  }
+
+  const prefetched = unlock_token ? null : take_prefetched_mail_list(endpoint);
+  const prefetched_response = prefetched ? await prefetched : null;
+  const response =
+    prefetched_response &&
+    !prefetched_response.error &&
+    prefetched_response.data
+      ? prefetched_response
+      : await api_client.get<MailItemsListResponse>(endpoint, {
+          retry: 2,
+          retry_on_timeout: false,
+          ...(is_bulk_scan ? { request_priority: "background" as const } : {}),
+          ...(unlock_token ? { folder_unlock_token: unlock_token } : {}),
+        });
+
+  if (response.data?.items) {
+    remember_items_folder_context(response.data.items, params.label_token);
+    ingest_unseen_reaction_flags(response.data.items);
+    if (unlock_token && params.label_token) {
+      note_locked_folder_listing(params.label_token, response.data.items);
+    }
+  }
+
+  return response;
+}
+
+export const MAIL_LIST_PREFETCH_TTL_MS = 15_000;
+
+interface PrefetchedMailList {
+  user_id: string;
+  started_at: number;
+  response: Promise<ApiResponse<MailItemsListResponse>>;
+}
+
+const prefetched_mail_lists = new Map<string, PrefetchedMailList>();
+
+function prefetch_key(user_id: string, endpoint: string): string {
+  return `${user_id}|${endpoint}`;
+}
+
+function drop_expired_prefetches(now: number): void {
+  for (const [key, entry] of prefetched_mail_lists) {
+    if (now - entry.started_at > MAIL_LIST_PREFETCH_TTL_MS) {
+      prefetched_mail_lists.delete(key);
+    }
+  }
+}
+
+export function prefetch_mail_list(
+  user_id: string,
+  params: ListMailItemsParams,
+): boolean {
+  if (!user_id || (params.ids && params.ids.length > 0)) return false;
+  if (get_unlock_token_for_label(params.label_token)) return false;
+
+  const now = Date.now();
+
+  drop_expired_prefetches(now);
+
+  const endpoint = build_mail_list_endpoint(params);
+  const key = prefetch_key(user_id, endpoint);
+
+  if (prefetched_mail_lists.has(key)) return true;
+
+  const response = api_client
+    .get<MailItemsListResponse>(endpoint, {
+      retry: 2,
+      retry_on_timeout: false,
+    })
+    .catch((caught: unknown): ApiResponse<MailItemsListResponse> => ({
+      error: caught instanceof Error ? caught.message : "prefetch failed",
+    }));
+
+  prefetched_mail_lists.set(key, { user_id, started_at: now, response });
+
+  return true;
+}
+
+export function take_prefetched_mail_list(
+  endpoint: string,
+): Promise<ApiResponse<MailItemsListResponse>> | null {
+  if (prefetched_mail_lists.size === 0) return null;
+
+  const user_id = api_client.get_expected_user_id();
+
+  if (!user_id) return null;
+
+  const now = Date.now();
+
+  drop_expired_prefetches(now);
+
+  const key = prefetch_key(user_id, endpoint);
+  const entry = prefetched_mail_lists.get(key);
+
+  if (!entry || entry.user_id !== user_id) return null;
+
+  prefetched_mail_lists.delete(key);
+
+  return entry.response;
+}
+
+export function clear_prefetched_mail_lists(): void {
+  prefetched_mail_lists.clear();
+}
+
+export function build_mail_list_endpoint(params: ListMailItemsParams): string {
+  const query_params = new URLSearchParams();
 
   if (params.limit) query_params.set("limit", params.limit.toString());
   if (params.offset !== undefined)
@@ -347,31 +466,8 @@ export async function list_mail_items(
   if (params.pinned_first) query_params.set("pinned_first", "true");
 
   const query_string = query_params.toString();
-  const endpoint = `/mail/v1/messages${query_string ? `?${query_string}` : ""}`;
-  const unlock_token =
-    params.folder_unlock_token ??
-    get_unlock_token_for_label(params.label_token) ??
-    undefined;
 
-  if (unlock_token && params.label_token) {
-    set_active_folder_token(params.label_token);
-  }
-
-  const response = await api_client.get<MailItemsListResponse>(endpoint, {
-    retry: 2,
-    ...(is_bulk_scan ? { request_priority: "background" as const } : {}),
-    ...(unlock_token ? { folder_unlock_token: unlock_token } : {}),
-  });
-
-  if (response.data?.items) {
-    remember_items_folder_context(response.data.items, params.label_token);
-    ingest_unseen_reaction_flags(response.data.items);
-    if (unlock_token && params.label_token) {
-      note_locked_folder_listing(params.label_token, response.data.items);
-    }
-  }
-
-  return response;
+  return `/mail/v1/messages${query_string ? `?${query_string}` : ""}`;
 }
 
 export async function list_locked_folder_page(
@@ -457,6 +553,8 @@ async function fetch_mail_item(
 }
 
 export function prefetch_mail_item(item_id: string): void {
+  if (is_background_paused()) return;
+
   fetch_mail_item(item_id).catch((caught) =>
     ignore_error("services/api/mail:prefetch_mail_item", caught),
   );
@@ -490,6 +588,22 @@ export async function reencrypt_mail_item_envelope(
 ): Promise<ApiResponse<{ success: boolean }>> {
   return api_client.put<{ success: boolean }>(
     `/mail/v1/messages/${item_id}/envelope-migrate`,
+    data,
+  );
+}
+
+export interface RewrapMailItemEnvelopeRequest {
+  encrypted_envelope: string;
+  envelope_nonce: string;
+  expected_envelope_sha256: string;
+}
+
+export async function rewrap_mail_item_envelope(
+  item_id: string,
+  data: RewrapMailItemEnvelopeRequest,
+): Promise<ApiResponse<{ success: boolean }>> {
+  return api_client.put<{ success: boolean }>(
+    `/mail/v1/messages/${item_id}/envelope-rewrap`,
     data,
   );
 }
@@ -1050,6 +1164,7 @@ export interface BatchedBulkResult {
 export interface BatchedBulkOptions {
   signal?: AbortSignal;
   on_progress?: (completed: number, total: number) => void;
+  hold_remote_refresh?: boolean;
 }
 
 async function run_batched_operation(
@@ -1060,21 +1175,32 @@ async function run_batched_operation(
 ): Promise<BatchedBulkResult> {
   const { process_batches, batch_retry_after_ms } =
     await import("@/services/batch_processor");
+  const release_hold = options?.hold_remote_refresh
+    ? begin_bulk_mutation_hold()
+    : null;
 
-  const result = await process_batches({
-    ids,
-    batch_size,
-    signal: options?.signal,
-    on_progress: options?.on_progress,
-    process_batch: async (batch) => {
-      const response = await api_call(batch);
+  let result: Awaited<ReturnType<typeof process_batches>>;
 
-      return {
-        ok: !response.error,
-        retry_after_ms: batch_retry_after_ms(response),
-      };
-    },
-  });
+  try {
+    result = await process_batches({
+      ids,
+      batch_size,
+      signal: options?.signal,
+      on_progress: options?.on_progress,
+      process_batch: async (batch) => {
+        const response = await api_call(batch);
+
+        return {
+          ok: !response.error,
+          retry_after_ms: batch_retry_after_ms(response),
+        };
+      },
+    });
+  } finally {
+    if (release_hold?.()) {
+      window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
+    }
+  }
 
   return {
     success: result.failed === 0 && !result.was_cancelled,
@@ -1111,7 +1237,7 @@ export async function batched_bulk_add_folder(
     ids,
     BATCH_LIMITS.LABELS,
     (batch) => bulk_add_folder(batch, folder_token, { include_thread }),
-    batch_options,
+    { ...batch_options, hold_remote_refresh: true },
   );
 }
 
@@ -1127,7 +1253,7 @@ export async function batched_bulk_remove_folder(
     ids,
     BATCH_LIMITS.LABELS,
     (batch) => bulk_remove_folder(batch, folder_token, { include_thread }),
-    batch_options,
+    { ...batch_options, hold_remote_refresh: true },
   );
 }
 
@@ -1170,4 +1296,5 @@ export {
   rethread_items,
   report_spam_sender,
   remove_spam_sender,
+  retract_spam_report,
 } from "./mail_threads";

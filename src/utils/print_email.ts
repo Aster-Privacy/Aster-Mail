@@ -36,6 +36,7 @@ import {
   type DeferredImageSession,
 } from "@/lib/deferred_proxy_images";
 import { get_image_proxy_url } from "@/lib/image_proxy";
+import { convert_plain_quote_html } from "@/lib/quoted_history_clean";
 import { should_defer_proxied_images } from "@/lib/image_proxy_grant";
 import { effective_remote_image_mode } from "@/lib/remote_content_policy";
 import { active_granted_types } from "@/lib/remote_content_grants";
@@ -282,7 +283,7 @@ const REMOTE_LOAD_ATTRIBUTES = ["src", "srcset", "background", "poster"];
 
 const REMOTE_URL_PATTERN = /^\s*(https?:|\/\/)/i;
 
-const REMOTE_STYLE_URL_PATTERN = /url\(\s*["']?\s*(https?:|\/\/)/i;
+export const REMOTE_STYLE_URL_PATTERN = /url\(\s*(?:["']\s*)?(https?:|\/\/)/i;
 
 export function print_granted_types(
   message_id: string | undefined,
@@ -337,6 +338,7 @@ export function format_body(
       external_content_mode: mode,
       image_proxy_url: lockdown ? undefined : get_image_proxy_url(),
       sandbox_mode: false,
+      contained_layout: true,
       lockdown_mode: lockdown,
       blocked_image_labels,
       content_blocking:
@@ -351,12 +353,14 @@ export function format_body(
     }).html;
     const printable = strip_style_blocks(sanitized);
 
-    if (mode === "always" || granted.size > 0) return printable;
+    if (mode === "always" || granted.size > 0) {
+      return convert_plain_quote_html(printable);
+    }
 
-    return strip_remote_loads(printable);
+    return convert_plain_quote_html(strip_remote_loads(printable));
   }
 
-  return plain_text_to_html(body);
+  return convert_plain_quote_html(plain_text_to_html(body));
 }
 
 const PRINT_ROOT_STYLES = `
@@ -370,6 +374,9 @@ const PRINT_ROOT_STYLES = `
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 `;
+
+export const PRINT_BODY_CONTAINMENT =
+  "position: relative; overflow: hidden; overflow: clip; isolation: isolate;";
 
 const PRINT_CONTENT_STYLES = `
   #aster-print-root .ap-header * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -403,6 +410,7 @@ const PRINT_CONTENT_STYLES = `
   #aster-print-root .ap-body {
     font-size: 14px;
     line-height: 1.6;
+    ${PRINT_BODY_CONTAINMENT}
   }
   #aster-print-root .ap-body p { margin-bottom: 1em; }
   #aster-print-root .ap-body img { max-width: 100%; height: auto; }

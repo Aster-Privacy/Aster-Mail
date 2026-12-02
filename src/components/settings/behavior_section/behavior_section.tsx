@@ -62,6 +62,7 @@ import {
   clamp_undo_seconds,
 } from "./shared";
 import { TranslationPacks } from "./translation_packs";
+import { DownloadFolderSetting } from "./download_folder_setting";
 import { SidebarLayoutSetting } from "./sidebar_layout_setting";
 import { apply_spam_settings_patch } from "./spam_settings_sync";
 
@@ -93,7 +94,6 @@ import {
 } from "@/components/ui/alert_dialog";
 import { cn } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
-import { use_register_search_items } from "@/components/settings/search_context";
 import { type LanguageCode } from "@/services/translation/engine_types";
 import { derive_accepted_languages } from "@/services/translation/accepted_languages";
 import { InfoPopover } from "@/components/ui/info_popover";
@@ -130,6 +130,16 @@ import {
   reading_pane_patch,
   type ReadingPanePosition,
 } from "@/lib/reading_pane";
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
+import {
+  DEFAULT_SPAM_SETTINGS,
+  behavior_section_ready,
+  peek_family_policy,
+  peek_spam_settings,
+  remember_family_policy,
+  remember_spam_settings,
+} from "@/components/settings/behavior_section/behavior_load_cache";
 
 export function BehaviorSection() {
   const { preferences, update_preference, update_preferences } =
@@ -137,76 +147,6 @@ export function BehaviorSection() {
   const { t, language } = use_i18n();
   const { is_feature_locked } = use_plan_limits();
   const { current_account_id } = use_auth();
-
-  use_register_search_items("behavior", [
-    {
-      label: t("settings.emails_per_page"),
-      breadcrumb: `${t("settings.behavior")} > ${t("settings.reading_and_conversations")}`,
-      keywords: [
-        "page size",
-        "per page",
-        "pagination",
-        "results",
-        "emails per page",
-      ],
-    },
-    {
-      label: t("settings.sender_pictures"),
-      breadcrumb: `${t("settings.behavior")} > ${t("settings.reading_and_conversations")}`,
-      keywords: ["avatar", "picture", "photo", "sender", "profile"],
-    },
-    {
-      label: t("settings.show_alias_indicators"),
-      breadcrumb: `${t("settings.behavior")} > ${t("settings.reading_and_conversations")}`,
-      keywords: ["alias", "indicator", "badge", "delivered to"],
-    },
-    {
-      label: t("settings.relative_dates"),
-      breadcrumb: `${t("settings.behavior")} > ${t("settings.reading_and_conversations")}`,
-      keywords: [
-        "relative",
-        "dates",
-        "today",
-        "yesterday",
-        "timestamp",
-        "date",
-        "time",
-      ],
-    },
-    {
-      label: t("settings.emoji_skin_tone"),
-      breadcrumb: `${t("settings.behavior")} > ${t("settings.reading_and_conversations")}`,
-      keywords: [
-        "emoji",
-        "skin",
-        "tone",
-        "reaction",
-        "reactions",
-        "hand",
-        "color",
-      ],
-    },
-    {
-      label: t("settings.compose_from_selected_alias"),
-      breadcrumb: `${t("settings.behavior")} > ${t("settings.composing_and_replies")}`,
-      keywords: ["alias", "from", "sender", "compose", "new message"],
-    },
-    {
-      label: t("settings.translate_incoming"),
-      breadcrumb: `${t("settings.behavior")} > ${t("settings.translation")}`,
-      keywords: ["translate", "translation", "language"],
-    },
-    {
-      label: t("settings.translate_my_languages"),
-      breadcrumb: `${t("settings.behavior")} > ${t("settings.translation")}`,
-      keywords: ["translate", "language"],
-    },
-    {
-      label: t("settings.translate_never_languages"),
-      breadcrumb: `${t("settings.behavior")} > ${t("settings.translation")}`,
-      keywords: ["translate", "language"],
-    },
-  ]);
 
   const navigator_languages =
     typeof navigator !== "undefined" ? (navigator.languages ?? []) : [];
@@ -272,18 +212,23 @@ export function BehaviorSection() {
       true,
     );
   }, [preferences.sidebar_width, update_preference]);
-  const [spam_settings, set_spam_settings] = useState<SpamSettings>({
-    spam_retention_days: 30,
-    spam_sensitivity: "medium",
-    spam_filter_enabled: true,
-    trash_retention_days: 30,
-  });
+  const [spam_settings, set_spam_settings] = useState<SpamSettings>(
+    () => peek_spam_settings() ?? DEFAULT_SPAM_SETTINGS,
+  );
+  const [spam_settled, set_spam_settled] = useState(
+    () => peek_spam_settings() !== null,
+  );
   const dev_mode_generation_ref = useRef(0);
   const spam_generation_ref = useRef(0);
-  const spam_loaded_ref = useRef(false);
+  const spam_loaded_ref = useRef(peek_spam_settings() !== null);
   const [spam_load_failed, set_spam_load_failed] = useState(false);
   const [family_policy, set_family_policy] =
-    useState<MemberRetentionPolicy | null>(null);
+    useState<MemberRetentionPolicy | null>(
+      () => peek_family_policy()?.value ?? null,
+    );
+  const [family_policy_settled, set_family_policy_settled] = useState(
+    () => peek_family_policy() !== null,
+  );
   const [show_grouping_dialog, set_show_grouping_dialog] = useState(false);
   const [pending_translate_mode, set_pending_translate_mode] = useState<
     "ask" | "always" | null
@@ -295,9 +240,8 @@ export function BehaviorSection() {
       return false;
     }
   });
-  const is_web =
-    !Capacitor.isNativePlatform() && !("__TAURI_INTERNALS__" in window);
-  const is_desktop_app = "__TAURI_INTERNALS__" in window;
+  const is_web = !Capacitor.isNativePlatform() && !has_tauri_runtime();
+  const is_desktop_app = has_tauri_runtime();
   const [close_to_tray, set_close_to_tray_state] = useState(() =>
     get_close_to_tray(),
   );
@@ -487,20 +431,31 @@ export function BehaviorSection() {
       set_dev_mode_enabled(result.data);
       write_dev_mode_cache(current_account_id, result.data);
     });
-    get_spam_settings().then((result) => {
-      if (spam_generation !== spam_generation_ref.current) return;
+    get_spam_settings()
+      .then((result) => {
+        if (spam_generation !== spam_generation_ref.current) return;
 
-      if (result.data) {
-        spam_loaded_ref.current = true;
-        set_spam_settings(result.data);
-        set_spam_load_failed(false);
+        if (result.data) {
+          spam_loaded_ref.current = true;
+          remember_spam_settings(result.data);
+          set_spam_settings(result.data);
+          set_spam_load_failed(false);
 
-        return;
-      }
-      set_spam_load_failed(true);
-    });
+          return;
+        }
+        set_spam_load_failed(true);
+      })
+      .catch(() => {
+        if (spam_generation !== spam_generation_ref.current) return;
+        set_spam_load_failed(true);
+      })
+      .finally(() => {
+        if (spam_generation !== spam_generation_ref.current) return;
+        set_spam_settled(true);
+      });
     get_member_retention_policy()
       .then((result) => {
+        remember_family_policy(result.data ?? null);
         if (result.data) {
           set_family_policy(result.data);
         }
@@ -510,8 +465,13 @@ export function BehaviorSection() {
           "components/settings/behavior_section/behavior_section:remove_never_language",
           caught,
         ),
-      );
+      )
+      .finally(() => set_family_policy_settled(true));
   }, [current_account_id]);
+
+  useEffect(() => {
+    if (spam_loaded_ref.current) remember_spam_settings(spam_settings);
+  }, [spam_settings]);
 
   const handle_dev_mode_toggle = async () => {
     const vault = get_vault_from_memory();
@@ -667,6 +627,10 @@ export function BehaviorSection() {
     }
   };
 
+  if (!behavior_section_ready({ spam_settled, family_policy_settled })) {
+    return <SettingsSkeleton />;
+  }
+
   return (
     <IslandSections>
       <SettingsSaveIndicatorInline />
@@ -771,7 +735,7 @@ export function BehaviorSection() {
             { value: "right", label: t("settings.thread_count_right") },
           ]}
           title={t("settings.thread_count_position")}
-          value={preferences.thread_count_position ?? "left"}
+          value={preferences.thread_count_position ?? "right"}
         />
 
         <SettingToggleRow
@@ -805,19 +769,6 @@ export function BehaviorSection() {
           ]}
           title={t("settings.conversation_order")}
           value={preferences.conversation_order ?? "asc"}
-        />
-
-        <SettingToggleRow
-          checked={preferences.show_message_size === true}
-          description={t("settings.show_message_size_description")}
-          label={t("settings.show_message_size")}
-          on_change={() =>
-            update_preference(
-              "show_message_size",
-              !preferences.show_message_size,
-              true,
-            )
-          }
         />
 
         <ToggleSetting
@@ -890,6 +841,23 @@ export function BehaviorSection() {
             )
           }
           title={t("settings.sender_pictures")}
+        />
+
+        <ToggleSetting
+          description={t("settings.sender_logos_description")}
+          enabled={preferences.hide_sender_logos !== true}
+          info={{
+            title: t("settings.sender_logos"),
+            description: t("settings.sender_logos_description"),
+          }}
+          on_toggle={() =>
+            update_preference(
+              "hide_sender_logos",
+              preferences.hide_sender_logos !== true,
+              true,
+            )
+          }
+          title={t("settings.sender_logos")}
         />
 
         <ToggleSetting
@@ -1140,6 +1108,19 @@ export function BehaviorSection() {
           title={t("settings.show_side_panel")}
         />
 
+        <ToggleSetting
+          description={t("settings.show_inbox_footer_description")}
+          enabled={preferences.show_inbox_footer !== false}
+          on_toggle={() =>
+            update_preference(
+              "show_inbox_footer",
+              preferences.show_inbox_footer === false,
+              true,
+            )
+          }
+          title={t("settings.show_inbox_footer")}
+        />
+
         <SidebarLayoutSetting />
       </IslandSection>
 
@@ -1196,6 +1177,19 @@ export function BehaviorSection() {
             );
           }}
           title={t("settings.auto_save_recipients_to_contacts")}
+        />
+
+        <ToggleSetting
+          description={t("settings.show_reply_buttons_description")}
+          enabled={preferences.show_reply_buttons !== false}
+          on_toggle={() =>
+            update_preference(
+              "show_reply_buttons",
+              preferences.show_reply_buttons === false,
+              true,
+            )
+          }
+          title={t("settings.show_reply_buttons")}
         />
 
         <ToggleSetting
@@ -1399,6 +1393,19 @@ export function BehaviorSection() {
         />
 
         <ToggleSetting
+          description={t("settings.confirm_permanent_delete_description")}
+          enabled={preferences.confirm_before_permanent_delete !== false}
+          on_toggle={() =>
+            update_preference(
+              "confirm_before_permanent_delete",
+              preferences.confirm_before_permanent_delete === false,
+              true,
+            )
+          }
+          title={t("settings.confirm_permanent_delete")}
+        />
+
+        <ToggleSetting
           description={t("settings.confirm_archive_description")}
           enabled={preferences.confirm_before_archive}
           on_toggle={() =>
@@ -1586,6 +1593,7 @@ export function BehaviorSection() {
             title={t("settings.hide_dock_on_close")}
           />
         )}
+        {is_desktop_app && <DownloadFolderSetting />}
         <ToggleSetting
           description={t("settings.developer_mode_description")}
           enabled={dev_mode_enabled}

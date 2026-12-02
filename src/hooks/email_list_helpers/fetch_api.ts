@@ -35,6 +35,7 @@ import { should_keep_email_in_view } from "./display";
 import { group_emails_by_thread, sort_emails_by_timestamp } from "./grouping";
 import { mail_to_email_safe, type ListBodySummary } from "./mapping";
 import {
+  build_list_page_params,
   resolve_view_list_params,
   DEFAULT_PAGE_SIZE,
   MAX_PAGE_TOP_UP_ROUNDS,
@@ -42,7 +43,8 @@ import {
   is_outgoing_view,
 } from "./views";
 
-import { classify, is_locked_to_primary } from "@/services/mail_categorizer";
+import { classify } from "@/services/mail_categorizer";
+import { is_primary_locked_sender } from "@/services/learned_sender_gate";
 import {
   list_mail_items,
   type ListMailItemsParams,
@@ -53,6 +55,7 @@ import { type ApiResponse } from "@/services/api/client";
 import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { type FormatOptions } from "@/utils/date_format";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
+import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { is_reaction_payload_body } from "@/lib/reaction_payload";
 import {
@@ -173,19 +176,14 @@ export async function fetch_mail_from_api(
     return { emails: [], total: 0, has_more: false, raw_consumed: 0 };
   }
 
-  const params: ListMailItemsParams = {
-    ...view_params,
+  const params = build_list_page_params(view, view_params, {
     limit,
-    order,
-    pinned_first: true,
-    ...(offset !== undefined ? { offset } : cursor ? { cursor } : {}),
-    ...(offset !== undefined ? { group_by_thread: should_group } : {}),
-    ...(should_group ? { thread_pages: true } : {}),
-    ...((offset !== undefined && offset > 0) || cursor
-      ? { skip_total: true }
-      : {}),
-    ...(options.is_read !== undefined ? { is_read: options.is_read } : {}),
-  };
+    cursor,
+    offset,
+    conversation_grouping,
+    sort_order,
+    is_read: options.is_read,
+  });
 
   const reused = new Map<string, ReusedListItem>();
   const reuse_envelopes =
@@ -235,17 +233,20 @@ export async function fetch_mail_from_api(
 
         const { envelope, metadata, body_summary } =
           await decrypt_list_item_cached(item, user_email, async () => {
-            let cacheable = true;
+            const payload_unavailable = item.payload_unavailable === true;
+            let cacheable = !payload_unavailable;
             const has_metadata = !!(
               item.encrypted_metadata && item.metadata_nonce
             );
 
             const [envelope, metadata] = await Promise.all([
-              decrypt_envelope(
-                item.encrypted_envelope,
-                item.envelope_nonce,
-                item.id,
-              ),
+              payload_unavailable
+                ? Promise.resolve(null)
+                : decrypt_envelope(
+                    item.encrypted_envelope,
+                    item.envelope_nonce,
+                    item.id,
+                  ),
               has_metadata
                 ? decrypt_mail_metadata(
                     item.encrypted_metadata!,
@@ -261,11 +262,17 @@ export async function fetch_mail_from_api(
                 user_email,
                 envelope.from?.email || "",
                 item.id,
+                item.created_at,
               );
 
               envelope.body_text = bundle.body;
               settle_bundle_subject(envelope, bundle);
-              if (bundle.pgp_undecrypted) cacheable = false;
+              if (
+                bundle.pgp_undecrypted ||
+                is_pending_decrypt_body(bundle.body)
+              ) {
+                cacheable = false;
+              }
             }
 
             return { envelope, metadata, cacheable };
@@ -340,6 +347,11 @@ export async function fetch_mail_from_api(
         )
         .flatMap(({ item, envelope, metadata }) => {
           try {
+            const system_locked = is_primary_locked_sender(
+              envelope!.from?.email || "",
+              { ...item, sender_verification: envelope!.sender_verification },
+            );
+
             return [
               {
                 id: item.id,
@@ -351,10 +363,11 @@ export async function fetch_mail_from_api(
                   trust: item,
                 }),
                 category_pinned:
+                  !system_locked &&
                   metadata?.category_pinned === true &&
-                  !!metadata?.category &&
-                  !is_locked_to_primary(envelope!, item),
+                  !!metadata?.category,
                 is_pinned: item.is_pinned ?? metadata?.is_pinned ?? false,
+                ...(system_locked ? { system_locked: true } : {}),
               },
             ];
           } catch {

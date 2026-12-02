@@ -19,13 +19,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { StepUpCredentials } from "./step_up";
+import type { StepUpHardwareKeyAssertion } from "./webauthn";
 
 import { api_client, ApiResponse } from "./client";
+import { default_guard_device_name } from "@/services/guard/guard_device_label";
 import { clear_csrf_cache } from "./csrf";
 import { is_totp_required_response } from "./totp";
+import { forget_totp_required } from "./step_up_cache";
 
-import { sign_in_v3, take_pending_login_v3 } from "@/services/crypto/login_v3";
 import { apply_sign_in_scope } from "@/lib/suspension_state";
+import { ignore_error } from "@/lib/ignore_error";
+import {
+  is_login_v3_pinned,
+  sign_in_v3,
+  take_pending_login_v3_entry,
+  unpin_login_v3,
+} from "@/services/crypto/login_v3";
 
 interface RecoveryShareData {
   code_hash: string;
@@ -69,6 +78,7 @@ interface RegisterRequest {
   vault_backup_nonce?: string;
   recovery_key_salt?: string;
   recovery_shares?: RecoveryShareData[];
+  backup_key_fingerprints?: string[];
   pgp_key?: ClientPgpKeyData;
   captcha_token?: string;
   referral_code?: string;
@@ -119,6 +129,7 @@ interface LoginResponse {
   csrf_token: string;
   encrypted_vault: string;
   vault_nonce: string;
+  vault_recovered_write_count?: number;
   access_token?: string;
   needs_prekey_replenishment?: boolean;
   is_suspended?: boolean;
@@ -188,6 +199,8 @@ interface ReEncryptedDomainAddress {
   display_name_nonce?: string;
   encrypted_note?: string;
   note_nonce?: string;
+  encrypted_websites?: string;
+  websites_nonce?: string;
 }
 
 interface RekeyRequest {
@@ -227,6 +240,8 @@ interface ChangePasswordRequest {
   vault_kdf_iterations?: number;
   keep_device_lock_id?: string;
   expected_vault_sha256?: string;
+  totp_code?: string;
+  hardware_key_assertion?: StepUpHardwareKeyAssertion;
 }
 
 interface ChangePasswordResponse {
@@ -277,6 +292,43 @@ export async function get_user_salt(
   return api_client.post<GetSaltResponse>("/core/v1/auth/salt", request);
 }
 
+export interface CheckoutHandoff {
+  sealed_password: string;
+  nonce: string;
+}
+
+export const CHECKOUT_HANDOFF_ERROR = "CheckoutHandoffError";
+
+export class CheckoutHandoffError extends Error {
+  constructor() {
+    super("checkout handoff unavailable");
+    this.name = CHECKOUT_HANDOFF_ERROR;
+  }
+}
+
+export async function redeem_checkout_handoff(
+  code: string,
+): Promise<CheckoutHandoff> {
+  const response = await api_client.post<CheckoutHandoff>(
+    "/core/v1/auth/checkout-handoff/redeem",
+    { code },
+  );
+
+  if (
+    response.error ||
+    !response.data ||
+    typeof response.data.sealed_password !== "string" ||
+    typeof response.data.nonce !== "string"
+  ) {
+    throw new CheckoutHandoffError();
+  }
+
+  return {
+    sealed_password: response.data.sealed_password,
+    nonce: response.data.nonce,
+  };
+}
+
 interface RetiredLoginSaltsResponse {
   retired_salts?: unknown;
 }
@@ -285,20 +337,139 @@ export async function get_retired_login_salts(): Promise<string[]> {
   const response = await api_client.get<RetiredLoginSaltsResponse>(
     "/core/v1/auth/me/login-salt",
   );
+  if (response.error) throw new Error(response.error);
+
   const salts = response.data?.retired_salts;
 
-  if (response.error || !Array.isArray(salts)) return [];
+  if (!Array.isArray(salts)) return [];
 
   return salts.filter((entry): entry is string => typeof entry === "string");
+}
+
+async function notify_standard_protection(): Promise<void> {
+  try {
+    const [{ show_toast }, { get_active_translations }] = await Promise.all([
+      import("@/components/toast/simple_toast"),
+      import("@/lib/i18n/translations"),
+    ]);
+
+    show_toast(
+      get_active_translations().auth.sign_in_standard_protection,
+      "info",
+    );
+  } catch (caught) {
+    ignore_error("services/api/auth:standard_protection_notice", caught);
+  }
+}
+
+const STANDARD_SIGN_IN_CONSENT_MS = 5 * 60 * 1000;
+export const LOGIN_V3_UNAVAILABLE = "LOGIN_V3_UNAVAILABLE";
+export const LOGIN_V3_REQUIRED = "LOGIN_V3_REQUIRED";
+
+let standard_sign_in_consent: { user_hash: string; until: number } | null =
+  null;
+
+function take_standard_sign_in_consent(user_hash: string): boolean {
+  const consent = standard_sign_in_consent;
+
+  standard_sign_in_consent = null;
+
+  return (
+    !!consent && consent.user_hash === user_hash && Date.now() < consent.until
+  );
+}
+
+export function forget_standard_sign_in_consent(): void {
+  standard_sign_in_consent = null;
+}
+
+async function enhanced_sign_in_unavailable<T>(
+  user_hash: string,
+  older_method_requested: boolean,
+): Promise<ApiResponse<T>> {
+  standard_sign_in_consent = {
+    user_hash,
+    until: Date.now() + STANDARD_SIGN_IN_CONSENT_MS,
+  };
+
+  let message = "";
+
+  try {
+    const { get_active_translations } = await import("@/lib/i18n/translations");
+
+    const auth_strings = get_active_translations().auth;
+
+    message = older_method_requested
+      ? auth_strings.sign_in_older_method_requested
+      : auth_strings.sign_in_enhanced_unavailable;
+  } catch (caught) {
+    ignore_error("services/api/auth:enhanced_unavailable_message", caught);
+  }
+
+  return {
+    error: message || LOGIN_V3_UNAVAILABLE,
+    code: "CONFLICT",
+    status: 409,
+    server_code: LOGIN_V3_UNAVAILABLE,
+  };
+}
+
+async function enhanced_sign_in_required<T>(): Promise<ApiResponse<T>> {
+  forget_standard_sign_in_consent();
+
+  let message = "";
+
+  try {
+    const { get_active_translations } = await import(
+      "@/lib/i18n/translations"
+    );
+
+    message = get_active_translations().auth.sign_in_enhanced_required;
+  } catch (caught) {
+    ignore_error("services/api/auth:enhanced_required_message", caught);
+  }
+
+  return {
+    error: message || LOGIN_V3_REQUIRED,
+    code: "CONFLICT",
+    status: 409,
+    server_code: LOGIN_V3_REQUIRED,
+  };
 }
 
 export async function login_user(
   request: LoginRequest,
 ): Promise<ApiResponse<LoginResponse>> {
-  const v1_proof = take_pending_login_v3(request.user_hash);
+  const pending_v3 = take_pending_login_v3_entry(request.user_hash);
+  const v1_proof = pending_v3?.v1_proof ?? null;
+  const v3_response = v1_proof
+    ? await sign_in_v3<LoginResponse>(request, v1_proof)
+    : null;
+
+  if (!v3_response && pending_v3?.required) {
+    return enhanced_sign_in_required<LoginResponse>();
+  }
+
+  const expects_enhanced =
+    !v3_response && (!!v1_proof || is_login_v3_pinned(request.user_hash));
+
+  if (expects_enhanced && !take_standard_sign_in_consent(request.user_hash)) {
+    return enhanced_sign_in_unavailable<LoginResponse>(
+      request.user_hash,
+      !v1_proof,
+    );
+  }
+
+  if (v3_response) forget_standard_sign_in_consent();
+
+  const left_pinned_method =
+    !v3_response && is_login_v3_pinned(request.user_hash);
   const response =
-    (v1_proof ? await sign_in_v3<LoginResponse>(request, v1_proof) : null) ??
-    (await api_client.post<LoginResponse>("/core/v1/auth/login", request));
+    v3_response ??
+    (await api_client.post<LoginResponse>("/core/v1/auth/login", {
+      ...request,
+      device_label: default_guard_device_name(),
+    }));
 
   if (response.data && !is_totp_required_response(response.data)) {
     clear_csrf_cache();
@@ -315,6 +486,11 @@ export async function login_user(
     apply_sign_in_scope(response.data);
   }
 
+  if (left_pinned_method && response.data && !response.error) {
+    unpin_login_v3(request.user_hash);
+    void notify_standard_protection();
+  }
+
   return response;
 }
 
@@ -325,6 +501,8 @@ export async function get_user_info(): Promise<ApiResponse<UserInfoResponse>> {
 }
 
 export async function logout_user(): Promise<void> {
+  forget_totp_required();
+  forget_standard_sign_in_consent();
   try {
     await api_client.post("/core/v1/auth/logout", {});
   } finally {

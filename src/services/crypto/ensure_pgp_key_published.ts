@@ -20,7 +20,10 @@
 //
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { api_client } from "@/services/api/client";
-import { republish_pgp_key } from "@/services/api/key_rotation";
+import {
+  get_identity_key_status,
+  republish_pgp_key,
+} from "@/services/api/key_rotation";
 import { prepare_pgp_key_data } from "@/services/crypto/key_manager";
 import { is_known_bad_key } from "@/services/crypto/pgp_key_policy";
 import { get_current_account } from "@/services/account_manager";
@@ -29,10 +32,47 @@ import {
   get_passphrase_from_memory,
   is_vault_owned_by,
 } from "@/services/crypto/memory_key_store";
+import {
+  adopt_refreshed_vault,
+  fetch_refreshed_vault,
+} from "@/services/crypto/vault_refresh";
 
 const PGP_PRIVATE_KEY_HEADER = "-----BEGIN PGP PRIVATE KEY";
 
 const attempted_account_ids = new Set<string>();
+
+function normalize_fingerprint(value: string): string {
+  return value.replace(/[^0-9a-f]/gi, "").toLowerCase();
+}
+
+export async function held_public_key_armored(
+  fingerprint: string,
+): Promise<string | null> {
+  const vault = get_vault_from_memory();
+  const wanted = normalize_fingerprint(fingerprint);
+
+  if (!vault || !wanted) return null;
+
+  const openpgp = await load_openpgp();
+  const candidates = [vault.identity_key, ...(vault.previous_keys ?? [])];
+
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string" || !candidate) continue;
+    try {
+      const private_key = await openpgp.readPrivateKey({
+        armoredKey: candidate,
+      });
+
+      if (normalize_fingerprint(private_key.getFingerprint()) === wanted) {
+        return private_key.toPublic().armor();
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return null;
+}
 
 export function reset_pgp_publish_attempt(): void {
   attempted_account_ids.clear();
@@ -79,10 +119,31 @@ export async function ensure_pgp_key_published(options?: {
 
   if (!existing) return "skipped";
   if (existing.data) {
+    const held_as = await published_key_holder(existing.data, vault);
+    const state = await identity_key_state(vault.identity_key);
+    const should_republish =
+      held_as === "not_held" ||
+      (held_as === "identity_key" &&
+        (!sealable_at_rest(existing.data) || state === "expired")) ||
+      (held_as === "previous_key" &&
+        (await server_identity_matches_vault(vault.identity_key)));
+    const curable =
+      state === "publishable" ||
+      state === "expired" ||
+      (state === "known_bad" && held_as === "identity_key");
+
     if (
-      !(await published_key_is_held(existing.data, vault)) &&
-      (await identity_key_state(vault.identity_key)) === "publishable" &&
-      (await republish_identity_key(vault.identity_key, passphrase))
+      should_republish &&
+      curable &&
+      (held_as !== "not_held" ||
+        (await local_vault_is_current(existing.data, vault))) &&
+      (await heal_identity_key(
+        state,
+        vault.identity_key,
+        passphrase,
+        account?.user?.email ?? null,
+        account?.user?.display_name ?? null,
+      ))
     ) {
       attempted_account_ids.add(account_id);
 
@@ -103,13 +164,13 @@ export async function ensure_pgp_key_published(options?: {
 
   if (state === "unreadable") return "failed";
 
-  const healed =
-    state === "publishable"
-      ? await republish_identity_key(vault.identity_key, passphrase)
-      : await rekey_unpublishable_identity_key(
-          account?.user?.email ?? null,
-          account?.user?.display_name ?? null,
-        );
+  const healed = await heal_identity_key(
+    state,
+    vault.identity_key,
+    passphrase,
+    account?.user?.email ?? null,
+    account?.user?.display_name ?? null,
+  );
 
   if (healed) {
     attempted_account_ids.add(account_id);
@@ -120,14 +181,22 @@ export async function ensure_pgp_key_published(options?: {
   return "failed";
 }
 
-async function published_key_is_held(
+function sealable_at_rest(published: unknown): boolean {
+  return (
+    (published as { sealable_at_rest?: unknown }).sealable_at_rest !== false
+  );
+}
+
+type PublishedKeyHolder = "identity_key" | "previous_key" | "not_held";
+
+async function published_key_holder(
   published: unknown,
   vault: { identity_key: string; previous_keys?: string[] },
-): Promise<boolean> {
+): Promise<PublishedKeyHolder> {
   const armored = (published as { public_key_armored?: unknown })
     .public_key_armored;
 
-  if (typeof armored !== "string" || !armored) return true;
+  if (typeof armored !== "string" || !armored) return "identity_key";
 
   const openpgp = await load_openpgp();
   let published_fingerprint: string;
@@ -137,25 +206,100 @@ async function published_key_is_held(
 
     published_fingerprint = public_key.getFingerprint();
   } catch {
-    return true;
+    return "identity_key";
   }
 
-  const candidates = [vault.identity_key, ...(vault.previous_keys ?? [])];
+  const identity_fingerprint = await private_key_fingerprint(
+    vault.identity_key,
+  );
 
-  for (const candidate of candidates) {
-    if (typeof candidate !== "string" || !candidate) continue;
-    try {
-      const private_key = await openpgp.readPrivateKey({
-        armoredKey: candidate,
-      });
+  if (identity_fingerprint === published_fingerprint) return "identity_key";
 
-      if (private_key.getFingerprint() === published_fingerprint) return true;
-    } catch {
-      continue;
+  for (const candidate of vault.previous_keys ?? []) {
+    if ((await private_key_fingerprint(candidate)) === published_fingerprint) {
+      return "previous_key";
     }
   }
 
-  return false;
+  return identity_fingerprint === null ? "identity_key" : "not_held";
+}
+
+async function private_key_fingerprint(
+  armored: unknown,
+): Promise<string | null> {
+  if (typeof armored !== "string" || !armored) return null;
+
+  const openpgp = await load_openpgp();
+
+  try {
+    const private_key = await openpgp.readPrivateKey({ armoredKey: armored });
+
+    return private_key.getFingerprint();
+  } catch {
+    return null;
+  }
+}
+
+function decode_server_identity_key(encoded: string): string | null {
+  try {
+    const binary = atob(encoded);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+async function server_identity_matches_vault(
+  armored_identity_key: string,
+): Promise<boolean> {
+  let encoded: string | null | undefined;
+
+  try {
+    encoded = (await get_identity_key_status()).data?.current_public_key;
+  } catch {
+    return false;
+  }
+
+  if (!encoded) return false;
+
+  const server_armored = decode_server_identity_key(encoded);
+
+  if (!server_armored) return false;
+
+  const vault_fingerprint = await private_key_fingerprint(armored_identity_key);
+
+  if (!vault_fingerprint) return false;
+
+  const openpgp = await load_openpgp();
+
+  try {
+    const server_key = await openpgp.readKey({ armoredKey: server_armored });
+
+    return server_key.getFingerprint() === vault_fingerprint;
+  } catch {
+    return false;
+  }
+}
+
+async function local_vault_is_current(
+  published: unknown,
+  vault: { identity_key: string },
+): Promise<boolean> {
+  const refreshed = await fetch_refreshed_vault().catch(() => null);
+
+  if (!refreshed) return false;
+
+  if (
+    (await published_key_holder(published, refreshed.vault)) !== "not_held"
+  ) {
+    await adopt_refreshed_vault(refreshed).catch(() => false);
+
+    return false;
+  }
+
+  return refreshed.vault.identity_key === vault.identity_key;
 }
 
 async function heal_published_key_addresses(
@@ -241,22 +385,51 @@ async function rekey_unpublishable_identity_key(
   return rekey_pgp_if_needed(user_email, user_name);
 }
 
-type IdentityKeyState = "publishable" | "known_bad" | "unreadable";
+async function heal_identity_key(
+  state: IdentityKeyState,
+  armored_identity_key: string,
+  passphrase: string,
+  user_email: string | null,
+  user_name: string | null,
+): Promise<boolean> {
+  if (state === "unreadable") return false;
+  if (state === "publishable") {
+    return republish_identity_key(armored_identity_key, passphrase);
+  }
+  if (state === "expired") {
+    const { republish_renewed_identity_key } =
+      await import("@/services/pgp_uid_service");
+
+    if (await republish_renewed_identity_key()) return true;
+  }
+
+  return rekey_unpublishable_identity_key(user_email, user_name);
+}
+
+type IdentityKeyState = "publishable" | "expired" | "known_bad" | "unreadable";
 
 async function identity_key_state(
   armored_identity_key: string,
 ): Promise<IdentityKeyState> {
   const openpgp = await load_openpgp();
+  let private_key: Awaited<ReturnType<typeof openpgp.readPrivateKey>>;
 
   try {
-    const private_key = await openpgp.readPrivateKey({
+    private_key = await openpgp.readPrivateKey({
       armoredKey: armored_identity_key,
     });
-
-    return is_known_bad_key(private_key) ? "known_bad" : "publishable";
   } catch {
     return "unreadable";
   }
+
+  if (is_known_bad_key(private_key)) return "known_bad";
+
+  const { identity_key_needs_renewal } =
+    await import("@/services/pgp_uid_service");
+
+  return (await identity_key_needs_renewal(private_key))
+    ? "expired"
+    : "publishable";
 }
 
 export async function republish_identity_key(
