@@ -1199,9 +1199,12 @@ export function use_index_page_state() {
   );
 
   useEffect(() => {
-    if (location.pathname !== "/compose") return;
-
     const to_param = search_params.get("to");
+    const is_compose_path = location.pathname === "/compose";
+
+    if (!is_compose_path && !(to_param && /^\s*mailto:/i.test(to_param))) {
+      return;
+    }
 
     if (!to_param) {
       open_compose_instance();
@@ -1210,7 +1213,7 @@ export function use_index_page_state() {
       return;
     }
 
-    const mailto_draft = /^mailto:/i.test(to_param)
+    const mailto_draft = /^\s*mailto:/i.test(to_param)
       ? parse_mailto_link(to_param)
       : null;
 
@@ -1219,7 +1222,7 @@ export function use_index_page_state() {
     } else {
       open_compose_instance(null, to_param);
     }
-    navigate("/", { replace: true });
+    navigate(is_compose_path ? "/" : location.pathname, { replace: true });
   }, [
     location.pathname,
     search_params,
