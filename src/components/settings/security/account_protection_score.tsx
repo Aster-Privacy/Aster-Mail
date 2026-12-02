@@ -140,7 +140,14 @@ export function AccountProtectionScore({
             <button
               className="px-3 py-1.5 rounded-[var(--aster-radius-control)] text-sm font-medium text-txt-primary bg-[var(--aster-field-bg)] hover:bg-[var(--aster-island-hover)] transition-colors"
               type="button"
-              onClick={() => set_dismissed(true)}
+              onClick={() => {
+                set_dismissed(true);
+                update_preference(
+                  "account_security_banner_dismissed",
+                  true,
+                  true,
+                );
+              }}
             >
               {t("settings.account_security_dismiss")}
             </button>
@@ -152,15 +159,6 @@ export function AccountProtectionScore({
               {t("settings.account_security_review_cta")}
             </button>
           </div>
-          <button
-            className="text-xs text-txt-muted hover:text-txt-primary transition-colors"
-            type="button"
-            onClick={() =>
-              update_preference("account_security_banner_dismissed", true, true)
-            }
-          >
-            {t("settings.account_security_dont_show_again")}
-          </button>
         </div>
       </div>
 

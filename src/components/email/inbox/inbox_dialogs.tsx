@@ -81,6 +81,8 @@ interface InboxDialogsProps {
   is_emptying_trash: boolean;
   cancel_empty_trash: () => void;
   confirm_empty_trash: () => Promise<void>;
+  dont_ask_empty_trash?: boolean;
+  set_dont_ask_empty_trash?: (value: boolean) => void;
   trash_count: number;
   custom_snooze_open: boolean;
   on_custom_snooze_close: () => void;
@@ -129,6 +131,8 @@ export function InboxDialogs({
   is_emptying_trash,
   cancel_empty_trash,
   confirm_empty_trash,
+  dont_ask_empty_trash,
+  set_dont_ask_empty_trash,
   trash_count,
   custom_snooze_open,
   on_custom_snooze_close,
@@ -286,7 +290,9 @@ export function InboxDialogs({
       <EmptyTrashModal
         is_emptying={is_emptying_trash}
         on_cancel={cancel_empty_trash}
+        dont_ask={dont_ask_empty_trash}
         on_confirm={confirm_empty_trash}
+        on_dont_ask_change={set_dont_ask_empty_trash}
         show={show_empty_trash_dialog}
         trash_count={trash_count}
       />
