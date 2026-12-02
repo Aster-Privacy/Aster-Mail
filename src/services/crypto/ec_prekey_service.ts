@@ -40,12 +40,15 @@ export const EC_PREKEY_RECHECK_MS = 6 * 60 * 60 * 1000;
 
 let replenishment_in_progress = false;
 let not_accepted_until = 0;
+let identity_rotation_attempted = false;
+let identity_status_seen = false;
 
 export interface EcPrekeyStatus {
   accepted?: boolean;
   available?: number;
   target?: number;
   max_upload?: number;
+  identity_must_rotate?: boolean;
 }
 
 interface EcPrekeyUpload {
@@ -138,6 +141,24 @@ async function discard_local_secrets(key_ids: number[]): Promise<void> {
   }
 }
 
+async function rotate_identity_once(
+  status: EcPrekeyStatus | null,
+): Promise<void> {
+  if (status) identity_status_seen = true;
+
+  if (status?.identity_must_rotate !== true || identity_rotation_attempted) {
+    return;
+  }
+
+  identity_rotation_attempted = true;
+
+  const { rotate_shared_ratchet_identity } = await import(
+    "./ensure_ratchet_keys"
+  );
+
+  await rotate_shared_ratchet_identity().catch(() => false);
+}
+
 async function fetch_status(): Promise<EcPrekeyStatus | null> {
   const response = await api_client.get<EcPrekeyStatus>(EC_PREKEY_STATUS_ROUTE);
 
@@ -156,9 +177,16 @@ export async function replenish_ec_one_time_prekeys(): Promise<number> {
   try {
     if (Date.now() < not_accepted_until) return 0;
 
-    if (!(await ec_one_time_storage_available())) return 0;
+    if (!(await ec_one_time_storage_available())) {
+      if (!identity_status_seen) await rotate_identity_once(await fetch_status());
+
+      return 0;
+    }
 
     const status = await fetch_status();
+
+    await rotate_identity_once(status);
+
     const wanted = planned_ec_prekey_upload_count(status);
 
     if (status?.accepted !== true) {
@@ -211,4 +239,6 @@ export async function replenish_ec_one_time_prekeys(): Promise<number> {
 export function reset_ec_prekey_replenishment_state(): void {
   replenishment_in_progress = false;
   not_accepted_until = 0;
+  identity_rotation_attempted = false;
+  identity_status_seen = false;
 }

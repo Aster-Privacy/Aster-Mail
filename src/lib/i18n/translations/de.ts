@@ -11825,6 +11825,10 @@ export const de = {
       "Das Nachrichtenpasswort ist zu schwach, daher wurde die Nachricht nicht gesendet. Verwenden Sie mindestens 12 Zeichen mit einer Zahl, einem Sonderzeichen oder Groß- und Kleinbuchstaben.",
     recipient_key_untrusted:
       "Der Verschlüsselungsschlüssel eines Empfängers hat sich geändert, daher wurde die Nachricht nicht gesendet. Bestätigen Sie die Änderung auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
+    sent_copy_keys_missing:
+      "Für dein Konto sind keine Verschlüsselungsschlüssel veröffentlicht. Daher lässt sich die Kopie dieser Nachricht in „Gesendet“ auf deinen anderen Geräten möglicherweise nicht öffnen.",
+    recipient_lane_key_refused:
+      "Der veröffentlichte Verschlüsselungsschlüssel eines Empfängers hat die Prüfung nicht bestanden, daher wurde die Nachricht nicht gesendet. Erneutes Senden funktioniert erst, wenn die Person Aster öffnet und neue Schlüssel veröffentlicht. Dein Entwurf ist gespeichert.",
     recipient_key_unreadable:
       "Der gespeicherte Verschlüsselungsschlüssel eines Empfängers kann auf diesem Gerät nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Bestätigen Sie den Schlüssel auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
     key_trust_check_failed:

@@ -11704,6 +11704,10 @@ export const nl = {
       "Het berichtwachtwoord is te zwak, dus het bericht is niet verstuurd. Gebruik minstens 12 tekens met een cijfer, een symbool of hoofdletters en kleine letters.",
     recipient_key_untrusted:
       "De versleutelingssleutel van een ontvanger is gewijzigd, dus het bericht is niet verstuurd. Bevestig de wijziging op een andere manier en kies daarna Nieuwe sleutel vertrouwen.",
+    sent_copy_keys_missing:
+      "Je account heeft geen gepubliceerde versleutelingssleutels, dus de kopie van dit bericht in Verzonden opent mogelijk niet op je andere apparaten.",
+    recipient_lane_key_refused:
+      "De gepubliceerde versleutelingssleutel van een ontvanger is niet door de controle gekomen, dus het bericht is niet verzonden. Opnieuw verzenden werkt pas als diegene Aster opent en nieuwe sleutels publiceert. Je concept is opgeslagen.",
     recipient_key_unreadable:
       "De opgeslagen versleutelingssleutel van een ontvanger kan op dit apparaat niet worden gelezen, dus het bericht is niet verstuurd. Bevestig de sleutel op een andere manier en kies daarna Nieuwe sleutel vertrouwen.",
     key_trust_check_failed:

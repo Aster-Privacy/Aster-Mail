@@ -23,6 +23,8 @@ import type { EncryptedVault } from "../key_manager_core";
 import { p256 } from "@noble/curves/nist.js";
 import { sha256 } from "@noble/hashes/sha256";
 
+import { HASH_ALG } from "@/services/crypto/constants";
+
 import { array_to_base64, base64_to_array } from "../base64";
 import {
   base64url_decode,
@@ -126,7 +128,7 @@ export function account_bound_signature_input(
   };
 }
 
-async function owner_signing_key(vault: EncryptedVault): Promise<string> {
+export async function owner_signing_key(vault: EncryptedVault): Promise<string> {
   return (await select_published_signing_key(vault)) ?? vault.identity_key;
 }
 
@@ -228,4 +230,16 @@ export async function own_owner_fingerprint(
   vault: EncryptedVault,
 ): Promise<Uint8Array> {
   return owner_fingerprint_bytes(await owner_signing_key(vault));
+}
+
+export async function legacy_prekey_signature(
+  identity_public: string,
+  signed_prekey_public: string,
+): Promise<string> {
+  const signature_input = new TextEncoder().encode(
+    identity_public + signed_prekey_public,
+  );
+  const signature_hash = await crypto.subtle.digest(HASH_ALG, signature_input);
+
+  return array_to_base64(new Uint8Array(signature_hash));
 }

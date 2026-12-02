@@ -19,7 +19,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { assert_vault_salt_not_auth_salt } from "./auth_salt_guard";
-import { MAX_LEGACY_IDENTITY_KEYS } from "./identity_key_materials";
 import {
   HASH_ALG,
   array_to_base64,
@@ -428,9 +427,7 @@ export function normalize_vault_fields(vault: EncryptedVault): EncryptedVault {
       : [];
 
     if (!retained.includes(mobile_identity)) {
-      raw.legacy_identity_keys = [...retained, mobile_identity].slice(
-        -MAX_LEGACY_IDENTITY_KEYS,
-      );
+      raw.legacy_identity_keys = [...retained, mobile_identity];
     }
   }
 

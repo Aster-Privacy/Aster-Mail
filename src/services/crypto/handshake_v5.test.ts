@@ -470,6 +470,22 @@ describe("handshake v5 conformance vectors", () => {
       ),
     ).rejects.toThrow(/account binding/);
   });
+
+  it("refuses a handshake version outside the supported range", async () => {
+    for (const version of [0, 6, 2.5, Number.NaN, -1]) {
+      await expect(
+        receive_handshake(
+          RECEIVER_IDENTITY_JWK,
+          RECEIVER_SIGNED_PREKEY_JWK,
+          from_base64(SENDER_IDENTITY_RAW_B64),
+          from_base64(SENDER_EPHEMERAL_RAW_B64),
+          null,
+          null,
+          version,
+        ),
+      ).rejects.toThrow(/Unsupported handshake version/);
+    }
+  });
 });
 
 describe("handshake v5 negotiation", () => {

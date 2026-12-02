@@ -53,18 +53,21 @@ interface CachedPlaintext {
   downgraded?: boolean;
   account_unbound?: boolean;
   sent_at?: number;
+  server_sent_at?: number;
 }
 
 export interface CachedOpening {
   downgraded?: boolean;
   account_unbound?: boolean;
   sent_at?: number;
+  server_sent_at?: number;
 }
 
 export interface CachedOpeningState {
   downgraded: boolean;
   account_unbound: boolean;
   sent_at: number | undefined;
+  server_sent_at: number | undefined;
 }
 
 function valid_sent_at(value: unknown): number | undefined {
@@ -75,11 +78,14 @@ function valid_sent_at(value: unknown): number | undefined {
 
 function opening_fields(opening: CachedOpening): CachedOpening {
   const sent_at = valid_sent_at(opening.sent_at);
+  const server_sent_at =
+    sent_at !== undefined ? valid_sent_at(opening.server_sent_at) : undefined;
 
   return {
     ...(opening.downgraded ? { downgraded: true } : {}),
     ...(opening.account_unbound ? { account_unbound: true } : {}),
     ...(sent_at !== undefined ? { sent_at } : {}),
+    ...(server_sent_at !== undefined ? { server_sent_at } : {}),
   };
 }
 
@@ -332,8 +338,15 @@ export async function set_cached_ratchet_plaintext(
             downgraded: opening.downgraded || existing.downgraded === true,
             account_unbound:
               opening.account_unbound || existing.account_unbound === true,
-            sent_at:
-              valid_sent_at(opening.sent_at) ?? valid_sent_at(existing.sent_at),
+            ...(valid_sent_at(existing.sent_at) !== undefined
+              ? {
+                  sent_at: existing.sent_at,
+                  server_sent_at: existing.server_sent_at,
+                }
+              : {
+                  sent_at: opening.sent_at,
+                  server_sent_at: opening.server_sent_at,
+                }),
           }
         : opening;
 
@@ -370,6 +383,10 @@ export async function read_cached_opening(
       downgraded: found.entry.downgraded === true,
       account_unbound: found.entry.account_unbound === true,
       sent_at: valid_sent_at(found.entry.sent_at),
+      server_sent_at:
+        valid_sent_at(found.entry.sent_at) !== undefined
+          ? valid_sent_at(found.entry.server_sent_at)
+          : undefined,
     };
   } catch {
     return null;

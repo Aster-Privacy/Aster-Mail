@@ -91,4 +91,47 @@ describe("build_pgp_rekey", () => {
 
     expect(data).toBe("inbound pgp");
   });
+
+  it("keeps the replaced key so mail sent to it still opens", async () => {
+    const old = await openpgp.generateKey({
+      userIDs: [{ email: "user@example.com" }],
+      passphrase: password,
+      format: "armored",
+    });
+    const old_mail = await openpgp.encrypt({
+      message: await openpgp.createMessage({ text: "older pgp" }),
+      encryptionKeys: await openpgp.readKey({ armoredKey: old.publicKey }),
+      format: "armored",
+    });
+
+    const { new_vault } = await build_pgp_rekey(
+      base_vault(old.privateKey),
+      password,
+      "user@example.com",
+      "User",
+    );
+    const held = [new_vault.identity_key, ...(new_vault.previous_keys ?? [])];
+    const opened: string[] = [];
+
+    for (const armored of held) {
+      try {
+        const key = await openpgp.decryptKey({
+          privateKey: await openpgp.readPrivateKey({ armoredKey: armored }),
+          passphrase: password,
+        });
+        const { data } = await openpgp.decrypt({
+          message: await openpgp.readMessage({
+            armoredMessage: old_mail as string,
+          }),
+          decryptionKeys: key,
+        });
+
+        opened.push(data as string);
+      } catch {
+        continue;
+      }
+    }
+
+    expect(opened).toEqual(["older pgp"]);
+  });
 });

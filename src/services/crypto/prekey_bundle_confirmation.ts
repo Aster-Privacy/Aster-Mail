@@ -108,7 +108,7 @@ export async function keep_publishing_until_confirmed(
         return true;
       }
 
-      if (state === "missing") await upload_prekey_bundle(vault);
+      if (state === "missing") await upload_prekey_bundle(vault, user_id);
     } catch {
       continue;
     }

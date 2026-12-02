@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
 
 const h = vi.hoisted(() => ({
   vault: {
@@ -55,6 +56,14 @@ vi.mock("@/services/crypto/ratchet_manager", async (importOriginal) => {
     ),
   };
 });
+
+vi.mock("@/services/crypto/ratchet_state_store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  load_ratchet_state: vi.fn(async () => ({
+    get_bootstrap: () => ({ recipient_identity_key: "peer-identity" }),
+    get_remote_identity_key: () => "peer-identity",
+  })),
+}));
 
 vi.mock("@/services/api/keys", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
@@ -149,7 +158,7 @@ describe("fail-closed post-quantum send gate", () => {
       "body",
       [recipient],
       sender,
-      true,
+      issue_post_quantum_grant([recipient], { [recipient]: "peer-identity" }),
     );
 
     expect(result.is_encrypted).toBe(true);

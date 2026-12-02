@@ -196,6 +196,7 @@ export async function adopt_refreshed_vault(
       await store_vault_in_memory(
         carry_displaced_ratchet_keys(refreshed.vault, current),
         passphrase,
+        refreshed.user_id,
       );
 
       try {

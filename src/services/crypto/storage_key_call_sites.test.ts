@@ -42,6 +42,7 @@ const ALLOWED_PASSPHRASE_KEY_SITES: Record<string, number> = {
   "pages/link_device.tsx": 1,
   "services/account_data_conversion.ts": 2,
   "services/app_lock_unlock.ts": 2,
+  "services/crypto/address_entry_owner_binding.ts": 1,
   "services/crypto/attachment_crypto.ts": 5,
   "services/crypto/device_recovery.ts": 2,
   "services/crypto/ensure_pgp_key_published.ts": 1,

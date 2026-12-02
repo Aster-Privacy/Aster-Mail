@@ -34,6 +34,7 @@ import { RecipientClassificationUnavailableError } from "./send_queue_types";
 
 import { exceeds_sealed_schedule_window } from "@/lib/schedule_window";
 import { is_future_instant } from "@/utils/schedule_targets";
+import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 
 export type ScheduledGateBlock =
   | "common.scheduled_requires_encryption"
@@ -44,7 +45,7 @@ export type ScheduledGateBlock =
   | PostQuantumConsentBlock;
 
 export type ScheduledGateResult =
-  | { proceed: true; allow_non_post_quantum: boolean }
+  | { proceed: true; post_quantum_grant?: PostQuantumGrant }
   | { proceed: false; blocked_by?: ScheduledGateBlock; message?: string };
 
 export async function check_scheduled_send(
@@ -102,7 +103,7 @@ export async function check_scheduled_send(
   }
 
   if (internal.length === 0) {
-    return { proceed: true, allow_non_post_quantum: false };
+    return { proceed: true, post_quantum_grant: undefined };
   }
 
   const consent = await ensure_post_quantum_consent(internal, sender_email);
@@ -121,6 +122,6 @@ export async function check_scheduled_send(
 
   return {
     proceed: true,
-    allow_non_post_quantum: consent.allow_non_post_quantum,
+    post_quantum_grant: consent.post_quantum_grant,
   };
 }
