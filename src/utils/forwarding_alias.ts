@@ -198,11 +198,11 @@ export function detect_forwarded_alias(
 
 export interface ForwardingAuthResults {
   dkim_result?: string;
-  dmarc_result?: string;
+  dmarc_result?: string | null;
   sender_aligned?: boolean | null;
 }
 
-function auth_status(raw: string | undefined): string {
+function auth_status(raw: string | null | undefined): string {
   const value = (raw ?? "").trim().toLowerCase();
 
   return value === "missing" ? "" : value;
@@ -259,6 +259,9 @@ function is_custom_forward_authenticated(
 ): boolean {
   if (!auth) return false;
   if (auth.sender_aligned === false) return false;
+  if (auth.dmarc_result === undefined || auth.dmarc_result === null) {
+    return auth.sender_aligned === true;
+  }
 
   return auth_status(auth.dmarc_result) === "pass";
 }

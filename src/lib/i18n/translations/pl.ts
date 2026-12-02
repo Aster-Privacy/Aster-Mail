@@ -256,6 +256,7 @@ export const pl = {
     app_name_calendar: "Kalendarz",
     app_current_tip: "{{app}} (Bieżąca)",
     app_description_mail: "Poczta szyfrowana end-to-end",
+    app_you_are_here: "Jesteś tutaj",
     app_description_calendar: "Kalendarz szyfrowany end-to-end",
     aster_account: "Moje konto Aster",
     workspace_title: "Obszar roboczy {{name}} | Aster Mail",
@@ -1388,6 +1389,10 @@ export const pl = {
     enter_label_name: "Wprowadź nazwę etykiety",
     leaving_aster_mail: "Opuszczanie Aster Mail",
     link_dialog_title: "Otworzyć ten link?",
+    unsubscribe_dialog_title: "Otworzyć stronę rezygnacji z subskrypcji?",
+    unsubscribe_dialog_body:
+      "Tę stronę prowadzi nadawca. Jej otwarcie informuje nadawcę, że Twój adres jest aktywny, a strona może poprosić o potwierdzenie przed wypisaniem.",
+    unsubscribe_dialog_open: "Otwórz stronę",
     link_dialog_body: "Ten link otwiera stronę internetową poza Aster Mail.",
     link_dialog_lockdown_title: "Linki nie otwierają się w trybie blokady",
     link_dialog_lockdown_body:
@@ -4535,6 +4540,11 @@ export const pl = {
     recent_sign_ins: "Ostatnie logowania",
     no_sign_in_history: "Brak historii logowania",
     external_link_warnings: "Ostrzeżenia o linkach zewnętrznych",
+    unsubscribe_confirm: "Potwierdzanie rezygnacji z subskrypcji",
+    unsubscribe_confirm_enabled:
+      "Pytaj przed otwarciem strony rezygnacji z subskrypcji nadawcy",
+    unsubscribe_confirm_disabled:
+      "Strony rezygnacji z subskrypcji otwierają się bez potwierdzenia",
     external_link_warning_enabled:
       "Pokaż ostrzeżenie przed otwarciem linków zewnętrznych w e-mailach",
     external_link_warning_disabled:
@@ -12684,7 +12694,14 @@ export const pl = {
     panel_previous_month: "Poprzedni miesiąc",
     panel_next_month: "Następny miesiąc",
     panel_open_event: "Otwórz w Kalendarzu",
-    panel_set_up: "Aby zobaczyć tutaj swoje wydarzenia, skonfiguruj Aster Calendar.",
+    panel_previous_day: "Poprzedni dzień",
+    panel_next_day: "Następny dzień",
+    panel_show_month: "Pokaż miesiąc",
+    panel_hide_month: "Ukryj miesiąc",
+    panel_empty_day: "Brak zaplanowanych wydarzeń. Aby dodać wydarzenie, kliknij godzinę.",
+    panel_save_failed: "Nie udało się zapisać wydarzenia. Spróbuj ponownie.",
+    panel_show_less: "Pokaż mniej",
+    panel_timeline_hint: "Oś czasu dnia. Aby dodać wydarzenie, kliknij godzinę lub przeciągnij.",
     beta_waitlist_start: "Beta ma się rozpocząć 1 listopada.",
     beta_waitlist_features_title: "Co zawiera",
     beta_waitlist_info_title: "Informacje o becie Kalendarza",
@@ -13437,6 +13454,7 @@ export const pl = {
     plan_feat_vanguard: "Vanguard, zaawansowana ochrona, blokada, tryb blokady",
     info_login_alerts_title: "powiadomienie o nowym logowaniu, alerty logowania, ostrzeżenia o logowaniu",
     external_link_warnings: "ostrzeżenie o linku, podejrzane linki, potwierdzaj linki, linki zewnętrzne",
+    unsubscribe_confirm: "wypisz się, potwierdź wypisanie, listy mailingowe",
     settings_search_vacation_reply: "automatyczna odpowiedź, poza biurem, nieobecność, wiadomość o nieobecności, autoresponder, urlop",
     auto_forward_tab_label: "przekazywanie, automatyczne przekazywanie, przekierowanie poczty, przekaż e-mail, przekazuj całą pocztę",
     settings_search_external_accounts: "połączone konta, synchronizacja gmaila, pobieranie poczty, inna skrzynka",

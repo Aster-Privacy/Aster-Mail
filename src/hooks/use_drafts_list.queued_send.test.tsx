@@ -29,7 +29,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const list_drafts_with_content = vi.fn();
 
 vi.mock("@/services/api/multi_drafts", () => ({
-  list_drafts_with_content: (...args: unknown[]) =>
+  list_all_drafts_with_content: (...args: unknown[]) =>
     list_drafts_with_content(...args),
   delete_draft: vi.fn(),
 }));
