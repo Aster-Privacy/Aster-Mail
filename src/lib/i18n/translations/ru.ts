@@ -246,6 +246,7 @@ export const ru = {
     app_name_calendar: "Календарь",
     app_current_tip: "{{app}} (Текущее)",
     app_description_mail: "Почта со сквозным шифрованием",
+    app_you_are_here: "Вы здесь",
     app_description_calendar: "Календарь со сквозным шифрованием",
     aster_account: "Мой аккаунт Aster",
     workspace_title: "Рабочая область {{name}} | Aster Mail",
@@ -1368,6 +1369,10 @@ export const ru = {
     enter_label_name: "Введите название метки",
     leaving_aster_mail: "Выход из Aster Mail",
     link_dialog_title: "Открыть ссылку?",
+    unsubscribe_dialog_title: "Открыть страницу отписки?",
+    unsubscribe_dialog_body:
+      "Эту страницу ведёт отправитель. Открыв её, вы сообщите отправителю, что ваш адрес активен, а страница может попросить подтверждение перед отпиской.",
+    unsubscribe_dialog_open: "Открыть страницу",
     link_dialog_body:
       "Эта ссылка открывает веб-страницу за пределами Aster Mail.",
     link_dialog_lockdown_title: "В режиме блокировки ссылки не открываются",
@@ -4494,6 +4499,11 @@ export const ru = {
     recent_sign_ins: "Последние входы",
     no_sign_in_history: "История входов пуста",
     external_link_warnings: "Предупреждения о внешних ссылках",
+    unsubscribe_confirm: "Подтверждение отписки",
+    unsubscribe_confirm_enabled:
+      "Спрашивать перед открытием страницы отписки отправителя",
+    unsubscribe_confirm_disabled:
+      "Страницы отписки открываются без подтверждения",
     external_link_warning_enabled:
       "Показывать предупреждение перед открытием внешних ссылок в письмах",
     external_link_warning_disabled:
@@ -12657,7 +12667,14 @@ export const ru = {
     panel_previous_month: "Предыдущий месяц",
     panel_next_month: "Следующий месяц",
     panel_open_event: "Открыть в Календаре",
-    panel_set_up: "Чтобы видеть здесь свои события, настройте Aster Calendar.",
+    panel_previous_day: "Предыдущий день",
+    panel_next_day: "Следующий день",
+    panel_show_month: "Показать месяц",
+    panel_hide_month: "Скрыть месяц",
+    panel_empty_day: "Ничего не запланировано. Чтобы добавить событие, нажмите на время.",
+    panel_save_failed: "Не удалось сохранить событие. Повторите попытку.",
+    panel_show_less: "Свернуть",
+    panel_timeline_hint: "Шкала дня. Чтобы добавить событие, нажмите на время или проведите по нему.",
     beta_waitlist_start: "Бета-версия, как ожидается, начнётся 1 ноября.",
     beta_waitlist_features_title: "Что входит",
     beta_waitlist_info_title: "О бета-версии Календаря",
@@ -13408,6 +13425,7 @@ export const ru = {
     plan_feat_vanguard: "Vanguard, расширенная защита, блокировка, режим блокировки",
     info_login_alerts_title: "уведомление о новом входе, оповещения о входе, предупреждение о входе",
     external_link_warnings: "предупреждение о ссылке, подозрительные ссылки, подтверждать ссылки, внешние ссылки",
+    unsubscribe_confirm: "отписаться, подтверждать отписку, рассылки",
     settings_search_vacation_reply: "автоответ, вне офиса, отсутствие, сообщение об отсутствии, автоответчик, отпуск",
     auto_forward_tab_label: "пересылка, автоматическая пересылка, пересылка почты, переслать письмо, пересылать всю почту, перенаправление почты",
     settings_search_external_accounts: "подключенные аккаунты, синхронизация gmail, сбор почты, другой почтовый ящик",
