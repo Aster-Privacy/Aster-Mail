@@ -68,6 +68,7 @@ import {
   is_fully_built,
   get_index_entry_count,
   get_active_tabs,
+  fold_to_active_tab,
   is_build_in_progress,
   is_build_stalled,
   is_index_capped,
@@ -422,6 +423,9 @@ export function use_category_inbox(
   const committed_category_ref = useRef(scope_key);
 
   committed_category_ref.current = scope_key;
+  const active_category_ref = useRef(active_category);
+
+  active_category_ref.current = active_category;
 
   const visible_rows_ref = useRef(state.emails);
 
@@ -1418,12 +1422,29 @@ export function use_category_inbox(
       }
       patch_row(row_store.current, id, updates);
 
-      set_state((prev) => ({
-        ...prev,
-        emails: prev.emails.map((e) =>
-          e.id === id ? { ...e, ...updates } : e,
-        ),
-      }));
+      const moved_out =
+        updates.mail_category !== undefined &&
+        fold_to_active_tab(updates.mail_category) !==
+          active_category_ref.current;
+
+      set_state((prev) => {
+        if (moved_out) {
+          if (!prev.emails.some((e) => e.id === id)) return prev;
+
+          return {
+            ...prev,
+            emails: prev.emails.filter((e) => e.id !== id),
+            total_messages: Math.max(0, prev.total_messages - 1),
+          };
+        }
+
+        return {
+          ...prev,
+          emails: prev.emails.map((e) =>
+            e.id === id ? { ...e, ...updates } : e,
+          ),
+        };
+      });
     },
     [],
   );
