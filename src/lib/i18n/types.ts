@@ -10118,7 +10118,6 @@ export interface AuthTranslations {
   recovery_email_required_gate_title: string;
   recovery_email_required_gate_desc: string;
   recovery_email_required_notice: string;
-  account_flagged_notice: string;
   username_min_length: string;
   username_max_length: string;
   username_alphanumeric: string;

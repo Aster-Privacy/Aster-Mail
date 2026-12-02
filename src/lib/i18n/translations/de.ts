@@ -11406,8 +11406,6 @@ export const de = {
     browser_login_desc:
       "Öffnen Sie Aster Mail in Ihrem Browser, gehen Sie zu den Einstellungen und geben Sie diesen Code ein, um Ihr Telefon zu verknüpfen.",
     browser_login_title: "Mit Browser anmelden",
-    account_flagged_notice:
-      "Unser automatisiertes Sicherheitssystem hat vorübergehend Einschränkungen für Ihr Konto gesetzt, und einige Funktionen sind möglicherweise nicht verfügbar. Der Rest Ihres Kontos funktioniert normal. Wenn Sie glauben, dass es sich um einen Fehler handelt, wenden Sie sich an hello@astermail.org.",
     backup_email_placeholder: "backup@email.com",
     close_this_tab: "Diesen Tab schließen",
     device_code_copy: "Code kopieren",
