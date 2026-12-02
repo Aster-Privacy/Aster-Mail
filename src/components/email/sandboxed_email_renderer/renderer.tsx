@@ -42,6 +42,7 @@ import {
 import {
   BODY_PADDING,
   CONTENT_READY_FALLBACK_MS,
+  MAX_FRAME_RESTORES,
   SETTLE_REMEASURE_DELAYS_MS,
   SKELETON_DELAY_MEASURED_MS,
   SKELETON_DELAY_MS,
@@ -187,6 +188,8 @@ export function SandboxedEmailRenderer({
   const prev_html_ref = useRef(sanitized_html);
   const iframe_ref = useRef<HTMLIFrameElement | null>(null);
   const doc_nonce_ref = useRef(0);
+  const [frame_revision, set_frame_revision] = useState(0);
+  const frame_restores_ref = useRef(0);
   const observer_ref = useRef<ResizeObserver | null>(null);
   const mutation_observer_ref = useRef<MutationObserver | null>(null);
   const raf_ref = useRef<number>(0);
@@ -959,6 +962,40 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
   }, [srcdoc_html, doc_nonce, handle_load]);
 
   useEffect(() => {
+    frame_restores_ref.current = 0;
+  }, [srcdoc_html]);
+
+  const is_settling_ref = useRef(true);
+
+  useEffect(() => {
+    const restore_if_blank = () => {
+      if (document.visibilityState !== "visible") return;
+      if (is_settling_ref.current) return;
+      if (frame_restores_ref.current >= MAX_FRAME_RESTORES) return;
+      const iframe = iframe_ref.current;
+
+      if (!iframe) return;
+      const body = iframe.contentDocument?.body;
+
+      if (body && body.childNodes.length > 0) return;
+      frame_restores_ref.current += 1;
+      set_frame_revision((revision) => revision + 1);
+    };
+
+    const handle_page_show = (event: PageTransitionEvent) => {
+      if (event.persisted) restore_if_blank();
+    };
+
+    document.addEventListener("visibilitychange", restore_if_blank);
+    window.addEventListener("pageshow", handle_page_show);
+
+    return () => {
+      document.removeEventListener("visibilitychange", restore_if_blank);
+      window.removeEventListener("pageshow", handle_page_show);
+    };
+  }, []);
+
+  useEffect(() => {
     if (contrast_ready) return;
 
     const timer = setTimeout(
@@ -970,6 +1007,8 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
   }, [contrast_ready, srcdoc_html]);
 
   const is_settling = !height_ready || !contrast_ready || !content_revealed;
+
+  is_settling_ref.current = is_settling;
 
   useLayoutEffect(() => {
     if (is_settling || !email_id || has_fired_ready_ref.current) return;
@@ -1075,6 +1114,7 @@ ${preferences.hide_scrollbars === true ? `<style>html, body { scrollbar-width: n
           </div>
         )}
         <iframe
+          key={frame_revision}
           ref={(el) => {
             iframe_ref.current = el;
           }}
