@@ -32,7 +32,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import {
   is_login_v3_pinned,
   sign_in_v3,
-  take_pending_login_v3,
+  take_pending_login_v3_entry,
   unpin_login_v3,
 } from "@/services/crypto/login_v3";
 
@@ -292,6 +292,43 @@ export async function get_user_salt(
   return api_client.post<GetSaltResponse>("/core/v1/auth/salt", request);
 }
 
+export interface CheckoutHandoff {
+  sealed_password: string;
+  nonce: string;
+}
+
+export const CHECKOUT_HANDOFF_ERROR = "CheckoutHandoffError";
+
+export class CheckoutHandoffError extends Error {
+  constructor() {
+    super("checkout handoff unavailable");
+    this.name = CHECKOUT_HANDOFF_ERROR;
+  }
+}
+
+export async function redeem_checkout_handoff(
+  code: string,
+): Promise<CheckoutHandoff> {
+  const response = await api_client.post<CheckoutHandoff>(
+    "/core/v1/auth/checkout-handoff/redeem",
+    { code },
+  );
+
+  if (
+    response.error ||
+    !response.data ||
+    typeof response.data.sealed_password !== "string" ||
+    typeof response.data.nonce !== "string"
+  ) {
+    throw new CheckoutHandoffError();
+  }
+
+  return {
+    sealed_password: response.data.sealed_password,
+    nonce: response.data.nonce,
+  };
+}
+
 interface RetiredLoginSaltsResponse {
   retired_salts?: unknown;
 }
@@ -327,6 +364,7 @@ async function notify_standard_protection(): Promise<void> {
 
 const STANDARD_SIGN_IN_CONSENT_MS = 5 * 60 * 1000;
 export const LOGIN_V3_UNAVAILABLE = "LOGIN_V3_UNAVAILABLE";
+export const LOGIN_V3_REQUIRED = "LOGIN_V3_REQUIRED";
 
 let standard_sign_in_consent: { user_hash: string; until: number } | null =
   null;
@@ -347,6 +385,7 @@ export function forget_standard_sign_in_consent(): void {
 
 async function enhanced_sign_in_unavailable<T>(
   user_hash: string,
+  older_method_requested: boolean,
 ): Promise<ApiResponse<T>> {
   standard_sign_in_consent = {
     user_hash,
@@ -358,7 +397,11 @@ async function enhanced_sign_in_unavailable<T>(
   try {
     const { get_active_translations } = await import("@/lib/i18n/translations");
 
-    message = get_active_translations().auth.sign_in_enhanced_unavailable;
+    const auth_strings = get_active_translations().auth;
+
+    message = older_method_requested
+      ? auth_strings.sign_in_older_method_requested
+      : auth_strings.sign_in_enhanced_unavailable;
   } catch (caught) {
     ignore_error("services/api/auth:enhanced_unavailable_message", caught);
   }
@@ -371,18 +414,50 @@ async function enhanced_sign_in_unavailable<T>(
   };
 }
 
+async function enhanced_sign_in_required<T>(): Promise<ApiResponse<T>> {
+  forget_standard_sign_in_consent();
+
+  let message = "";
+
+  try {
+    const { get_active_translations } = await import(
+      "@/lib/i18n/translations"
+    );
+
+    message = get_active_translations().auth.sign_in_enhanced_required;
+  } catch (caught) {
+    ignore_error("services/api/auth:enhanced_required_message", caught);
+  }
+
+  return {
+    error: message || LOGIN_V3_REQUIRED,
+    code: "CONFLICT",
+    status: 409,
+    server_code: LOGIN_V3_REQUIRED,
+  };
+}
+
 export async function login_user(
   request: LoginRequest,
 ): Promise<ApiResponse<LoginResponse>> {
-  const v1_proof = take_pending_login_v3(request.user_hash);
+  const pending_v3 = take_pending_login_v3_entry(request.user_hash);
+  const v1_proof = pending_v3?.v1_proof ?? null;
   const v3_response = v1_proof
     ? await sign_in_v3<LoginResponse>(request, v1_proof)
     : null;
+
+  if (!v3_response && pending_v3?.required) {
+    return enhanced_sign_in_required<LoginResponse>();
+  }
+
   const expects_enhanced =
     !v3_response && (!!v1_proof || is_login_v3_pinned(request.user_hash));
 
   if (expects_enhanced && !take_standard_sign_in_consent(request.user_hash)) {
-    return enhanced_sign_in_unavailable<LoginResponse>(request.user_hash);
+    return enhanced_sign_in_unavailable<LoginResponse>(
+      request.user_hash,
+      !v1_proof,
+    );
   }
 
   if (v3_response) forget_standard_sign_in_consent();

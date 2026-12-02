@@ -38,6 +38,17 @@ const h = vi.hoisted(() => ({
     }),
   ),
   decrypt_vault: vi.fn(async (): Promise<unknown> => ({})),
+  redeem_checkout_handoff: vi.fn(
+    async (
+      _code: string,
+    ): Promise<{ sealed_password: string; nonce: string }> => ({
+      sealed_password: "SEALED",
+      nonce: "NONCE",
+    }),
+  ),
+  decrypt_checkout_password: vi.fn(
+    async (_ep: string, _en: string, _tk: string) => "checkout password",
+  ),
 }));
 
 vi.mock("@/contexts/auth_context", () => ({
@@ -70,11 +81,13 @@ vi.mock("@/services/api/auth", () => ({
   login_user: h.login_user,
   get_user_salt: h.get_user_salt,
   get_user_info: vi.fn(async () => ({ data: null })),
+  redeem_checkout_handoff: h.redeem_checkout_handoff,
+  CHECKOUT_HANDOFF_ERROR: "CheckoutHandoffError",
 }));
 
 vi.mock("./sign_in_helpers", async (import_original) => ({
   ...((await import_original()) as Record<string, unknown>),
-  decrypt_checkout_password: vi.fn(async () => "checkout password"),
+  decrypt_checkout_password: h.decrypt_checkout_password,
 }));
 
 vi.mock("@/services/crypto/key_manager", () => ({
@@ -99,6 +112,9 @@ const { CryptoModuleLoadError } =
   await import("@/services/crypto/openpgp_loader");
 
 type hook_result = ReturnType<typeof use_sign_in_page>;
+
+const HANDOFF_URL =
+  "/sign-in?checkout=success&h=CODE&u=victim%40astermail.org&plan=star#tk=CCCC";
 
 const CHECKOUT_URL =
   "/sign-in?checkout=success&ep=AAAA&en=BBBB&u=victim%40astermail.org&plan=star#tk=CCCC";
@@ -139,6 +155,8 @@ describe("checkout sign-in link", () => {
     h.login.mockClear();
     h.clear_session_cookies.mockClear();
     h.login_user.mockClear();
+    h.redeem_checkout_handoff.mockClear();
+    h.decrypt_checkout_password.mockClear();
     window.history.replaceState({}, "", CHECKOUT_URL);
   });
 
@@ -226,5 +244,69 @@ describe("checkout sign-in link", () => {
     expect(h.clear_session_cookies).not.toHaveBeenCalled();
     expect(h.login_user).not.toHaveBeenCalled();
     expect(window.location.search).not.toContain("ep=");
+  });
+
+  it("redeems a single-use code instead of reading the password from the link", async () => {
+    window.history.replaceState({}, "", HANDOFF_URL);
+
+    await mount();
+    await flush();
+
+    expect(latest!.is_checkout_login).toBe(true);
+    expect(window.location.search).not.toContain("h=");
+    expect(window.location.hash).toBe("");
+    expect(h.redeem_checkout_handoff).not.toHaveBeenCalled();
+
+    await act(async () => {
+      latest!.confirm_checkout_login();
+    });
+    await flush();
+
+    expect(h.redeem_checkout_handoff).toHaveBeenCalledWith("CODE");
+    expect(h.decrypt_checkout_password).toHaveBeenCalledWith(
+      "SEALED",
+      "NONCE",
+      "CCCC",
+    );
+    expect(h.login_user).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for the password when the code was already used or expired", async () => {
+    window.history.replaceState({}, "", HANDOFF_URL);
+    h.redeem_checkout_handoff.mockImplementationOnce(async () => {
+      const error = new Error("expired");
+
+      error.name = "CheckoutHandoffError";
+      throw error;
+    });
+
+    await mount();
+    await flush();
+
+    await act(async () => {
+      latest!.confirm_checkout_login();
+    });
+    await flush();
+
+    expect(h.decrypt_checkout_password).not.toHaveBeenCalled();
+    expect(h.login_user).not.toHaveBeenCalled();
+    expect(latest!.error).toBe("auth.checkout_link_expired");
+  });
+
+  it("still accepts a link from an older checkout page", async () => {
+    await mount();
+    await flush();
+
+    await act(async () => {
+      latest!.confirm_checkout_login();
+    });
+    await flush();
+
+    expect(h.redeem_checkout_handoff).not.toHaveBeenCalled();
+    expect(h.decrypt_checkout_password).toHaveBeenCalledWith(
+      "AAAA",
+      "BBBB",
+      "CCCC",
+    );
   });
 });

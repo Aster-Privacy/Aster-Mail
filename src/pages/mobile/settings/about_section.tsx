@@ -30,6 +30,7 @@ import {
   write_dev_mode_cache,
 } from "@/lib/dev_mode_cache";
 import { show_toast } from "@/components/toast/simple_toast";
+import { clear_local_storage_keeping_login_v3_pins } from "@/services/crypto/login_v3";
 import { open_external } from "@/utils/open_link";
 
 function DevInfoRow({ label, value }: { label: string; value: string }) {
@@ -268,7 +269,7 @@ export function AboutSection({
                 className="w-full rounded-xl bg-[var(--mobile-bg-card)] py-3 text-[14px] font-medium text-[var(--mobile-danger)]"
                 type="button"
                 onClick={async () => {
-                  localStorage.clear();
+                  clear_local_storage_keeping_login_v3_pins();
                   sessionStorage.clear();
                   if ("caches" in window) {
                     const names = await caches.keys();

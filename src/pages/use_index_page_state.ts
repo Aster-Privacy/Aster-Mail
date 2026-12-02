@@ -1058,6 +1058,8 @@ export function use_index_page_state() {
         emit_mail_soft_refresh();
       }
 
+      const partially_moved = result.failed_ids.length > 0;
+
       const left_inbox = current_view === "inbox" || current_view === "";
 
       if (is_inbox_like_view) {
@@ -1077,8 +1079,12 @@ export function use_index_page_state() {
       emit_mail_stats_stale();
 
       show_action_toast({
-        message:
-          moved_ids.length === 1
+        message: partially_moved
+          ? t("common.bulk_action_partially_applied", {
+              count: moved_ids.length,
+              total: email_ids.length,
+            })
+          : moved_ids.length === 1
             ? t("common.moved_to_folder", { folder: folder_name })
             : t("common.conversations_moved_to_folder", {
                 count: moved_ids.length,
@@ -1193,9 +1199,12 @@ export function use_index_page_state() {
   );
 
   useEffect(() => {
-    if (location.pathname !== "/compose") return;
-
     const to_param = search_params.get("to");
+    const is_compose_path = location.pathname === "/compose";
+
+    if (!is_compose_path && !(to_param && /^\s*mailto:/i.test(to_param))) {
+      return;
+    }
 
     if (!to_param) {
       open_compose_instance();
@@ -1204,7 +1213,7 @@ export function use_index_page_state() {
       return;
     }
 
-    const mailto_draft = /^mailto:/i.test(to_param)
+    const mailto_draft = /^\s*mailto:/i.test(to_param)
       ? parse_mailto_link(to_param)
       : null;
 
@@ -1213,7 +1222,7 @@ export function use_index_page_state() {
     } else {
       open_compose_instance(null, to_param);
     }
-    navigate("/", { replace: true });
+    navigate(is_compose_path ? "/" : location.pathname, { replace: true });
   }, [
     location.pathname,
     search_params,

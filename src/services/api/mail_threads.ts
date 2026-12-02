@@ -288,10 +288,25 @@ export async function remove_spam_sender(
   const normalized = sender_email.trim().toLowerCase();
   const sender_hash = await sha256_hex(normalized);
   const domain = sender_domain(normalized);
-  let query = `sender_hash=${encodeURIComponent(sender_hash)}`;
+  const body: { sender_hash: string; sender_domain_hash?: string } = {
+    sender_hash,
+  };
 
   if (domain) {
-    query += `&sender_domain_hash=${encodeURIComponent(await sha256_hex(domain))}`;
+    body.sender_domain_hash = await sha256_hex(domain);
+  }
+
+  const response = await api_client.post<{ success: boolean }>(
+    "/mail/v1/spam_senders/remove",
+    body,
+  );
+
+  if (response.status !== 404 && response.status !== 405) return response;
+
+  let query = `sender_hash=${encodeURIComponent(sender_hash)}`;
+
+  if (body.sender_domain_hash) {
+    query += `&sender_domain_hash=${encodeURIComponent(body.sender_domain_hash)}`;
   }
 
   return api_client.delete(`/mail/v1/spam_senders?${query}`);

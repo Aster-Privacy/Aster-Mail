@@ -145,7 +145,6 @@ function SettingsContentInner(props: SettingsContentProps) {
       case "security":
         return (
           <SecurityGroupSection
-            has_devices={has_devices}
             on_account_deleted={handle_account_deleted}
             set_show_inline_totp_setup={set_show_inline_totp_setup}
             show_inline_totp_setup={show_inline_totp_setup}

@@ -210,6 +210,7 @@ async function listed_mailbox(): Promise<SharedMailboxInfo> {
     status: "active",
     credential_epoch: 1,
     rotation_required: true,
+    key_published: true,
     allocated_storage_bytes: 1024,
     storage_used_bytes: 0,
     created_at: "2026-11-01T00:00:00Z",

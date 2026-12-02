@@ -229,6 +229,10 @@ impl PublicKey {
         crate::key_selection::has_valid_encryption_subkey(&self.signed_public())
     }
 
+    pub fn has_own_encryption_key(&self) -> bool {
+        crate::key_selection::has_own_encryption_key(&self.signed_public())
+    }
+
     pub fn has_unsupported_encryption_algorithm(&self) -> bool {
         crate::key_selection::has_unsupported_encryption_subkey(&self.signed_public())
     }

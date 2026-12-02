@@ -53,6 +53,13 @@ const api_mock = vi.hoisted(() => {
     batched_bulk_remove_folder: vi.fn((ids: string[], _token: string) =>
       ok(ids),
     ),
+    get_mail_item_folders: vi.fn(
+      async (
+        _id: string,
+      ): Promise<{ data?: { labels: string[] }; error?: string }> => ({
+        data: { labels: [] },
+      }),
+    ),
     report_spam_sender: vi.fn(async (_sender: string) => ({})),
     remove_spam_sender: vi.fn(async (_sender: string) => ({})),
   };
@@ -424,6 +431,29 @@ describe("context menu folder moves", () => {
       { include_thread: false },
     );
     expect(archive_mock.batch_unarchive).not.toHaveBeenCalled();
+    expect(toast_mock.last?.message).toBe("common.moved_to_inbox_toast");
+  });
+
+  it("names the folder a rule filed the message into", async () => {
+    const email = make_email({ is_spam: true });
+    const menu = build_menu("spam", [email]);
+
+    api_mock.get_mail_item_folders.mockResolvedValueOnce({
+      data: { labels: ["work"] },
+    });
+
+    await menu.handle_move_to_inbox(email);
+
+    expect(api_mock.get_mail_item_folders).toHaveBeenCalledWith("m1");
+    expect(toast_mock.last?.message).toBe("common.moved_to_folder");
+  });
+
+  it("says inbox when the message has no folder after the move", async () => {
+    const email = make_email({ is_spam: true });
+    const menu = build_menu("spam", [email]);
+
+    await menu.handle_move_to_inbox(email);
+
     expect(toast_mock.last?.message).toBe("common.moved_to_inbox_toast");
   });
 

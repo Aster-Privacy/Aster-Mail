@@ -97,6 +97,7 @@ beforeEach(async () => {
       ]),
     },
     location: { origin: "https://app.astermail.org" },
+    navigator: { language: "en" },
   });
 
   vi.resetModules();
@@ -175,5 +176,50 @@ describe("service worker guard push", () => {
 
     expect(visible.postMessage).toHaveBeenCalledTimes(1);
     expect(show_notification).not.toHaveBeenCalled();
+  });
+});
+
+describe("service worker mail push", () => {
+  const ITEM_A = "11111111-2222-4333-8444-555555555555";
+  const ITEM_B = "66666666-7777-4888-9999-000000000000";
+
+  async function push_mail(item_id: string): Promise<void> {
+    const pending: Promise<unknown>[] = [];
+
+    listeners.get("push")!({
+      data: {
+        json: () => ({ type: "new_mail", item_id, url: `/email/${item_id}` }),
+        text: () => "",
+      },
+      waitUntil: (promise: Promise<unknown>) => pending.push(promise),
+    });
+    await Promise.all(pending);
+  }
+
+  it("notifies when the only window is in the background", async () => {
+    window_clients = [window_client("hidden")];
+    await push_mail(ITEM_A);
+
+    expect(show_notification).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays quiet for a focused, visible window", async () => {
+    const visible = window_client("visible", true);
+
+    window_clients = [visible];
+    await push_mail(ITEM_A);
+
+    expect(visible.postMessage).toHaveBeenCalledTimes(1);
+    expect(show_notification).not.toHaveBeenCalled();
+  });
+
+  it("gives each message its own tag so alerts do not replace each other", async () => {
+    await push_mail(ITEM_A);
+    await push_mail(ITEM_B);
+
+    const tags = show_notification.mock.calls.map((call) => call[1].tag);
+
+    expect(tags[0]).not.toEqual(tags[1]);
+    expect(show_notification.mock.calls[0][1].renotify).toBe(true);
   });
 });

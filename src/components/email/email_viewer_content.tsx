@@ -57,6 +57,7 @@ import { UnsubscribeBanner } from "@/components/email/unsubscribe_banner";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
+import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 import { SendFailureBanner } from "@/components/email/banners/send_failure_banner";
 import { extract_email_details } from "@/services/extraction/extractor";
 import { ExternalContentBanner } from "@/components/email/external_content_banner";
@@ -569,6 +570,15 @@ export function EmailViewerContent({
         className="mx-6 mt-4"
         send_error={email.send_error}
         send_status={email.send_status}
+      />
+      <VerificationCodeCard
+        body_html={email.html_content}
+        body_text={email.body}
+        className="mx-6 mt-4"
+        code={extraction.verification_code}
+        email_id={email.id}
+        sender_email={email.sender.email}
+        sender_name={email.sender.name ?? undefined}
       />
       {unsubscribe_info.has_unsubscribe && !is_system && (
         <UnsubscribeBanner

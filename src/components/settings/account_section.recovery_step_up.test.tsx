@@ -314,6 +314,20 @@ describe("AccountSection recovery email confirmation", () => {
     await wait_until(() => password_input() !== null);
   });
 
+  it("tells the user the server keeps a readable copy before they save", async () => {
+    await act(async () => {
+      root.render(<AccountSection />);
+    });
+
+    await wait_until(() => find_buttons("common.add").length > 0);
+    await click(find_buttons("common.add")[0]);
+    await wait_until(() => recovery_input() !== null);
+
+    expect(container.textContent).toContain(
+      "common.recovery_email_readable_notice",
+    );
+  });
+
   it("shows the server message for errors that do not need confirmation", async () => {
     save_mock.mockResolvedValueOnce({
       data: { success: false },

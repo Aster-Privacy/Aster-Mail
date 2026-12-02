@@ -108,6 +108,7 @@ import {
   record_current_account_login_salt,
   user_hash_pin_key,
 } from "@/services/crypto/login_proof";
+import { enroll_login_v3_after_password_change } from "@/services/crypto/login_v3";
 
 const ERROR_SOURCE =
   "components/settings/hooks/use_security/run_password_change";
@@ -406,8 +407,13 @@ export async function run_password_change(
     }
 
     void record_current_account_login_salt(new_salt);
+    void enroll_login_v3_after_password_change(
+      user_hash,
+      new_password_hash,
+      new_password_hash_v2,
+    );
     reset_vault_refresh_state();
-    await store_vault_in_memory(vault, new_password);
+    await store_vault_in_memory(vault, new_password, user_id);
     void refresh_recovery_backup(vault, new_password);
 
     return true;

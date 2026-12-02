@@ -109,7 +109,7 @@ export function MobileSettingsSearch({
       if (!section) return false;
       if (section === "developer") return dev_mode_enabled;
       if (section === "family") return is_family_plan;
-      if (section === "trusted_devices") return has_devices;
+      if (section === "trusted_devices") return true;
 
       return true;
     },

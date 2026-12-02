@@ -31,6 +31,7 @@ mod default_mail_linux;
 mod default_mail_store;
 mod device;
 mod downloads;
+mod download_folder;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod download_origin;
 #[cfg(all(unix, not(target_os = "macos")))]
@@ -47,6 +48,8 @@ mod mail_notification;
 mod package_managed;
 mod translation_assets;
 mod window_fit;
+#[cfg(all(unix, not(target_os = "macos")))]
+mod window_repaint;
 
 use std::sync::Mutex;
 #[cfg(not(target_os = "macos"))]
@@ -183,6 +186,12 @@ fn mark_download_quarantined(path: &std::path::Path) {
 }
 
 fn resolve_download_destination(app: &tauri::AppHandle, destination: &mut std::path::PathBuf) {
+    if let Some(folder) = download_folder::active_folder() {
+        let suggested = download_folder::suggested_name(destination);
+        *destination = unique_download_path(&folder, &suggested);
+        return;
+    }
+
     if destination.is_absolute() {
         return;
     }
@@ -374,9 +383,15 @@ fn show_main_window(app: &tauri::AppHandle) {
     restore_dock_presence(app);
     boot_guard::reload_on_first_show_after_hidden_start(app);
     if let Some(window) = app.get_webview_window("main") {
+        #[cfg(all(unix, not(target_os = "macos")))]
+        let was_away = !window.is_visible().unwrap_or(true) || window.is_minimized().unwrap_or(false);
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
+        #[cfg(all(unix, not(target_os = "macos")))]
+        if was_away {
+            window_repaint::repaint_after_show(app);
+        }
     }
 }
 
@@ -772,6 +787,9 @@ fn main() {
             open_external_url,
             downloads::open_download,
             downloads::reveal_download,
+            download_folder::download_folder_status,
+            download_folder::choose_download_folder,
+            download_folder::reset_download_folder,
             default_mail::take_pending_mailto,
             mail_notification::show_mail_notification,
             mail_notification::clear_mail_notifications,
@@ -861,7 +879,7 @@ fn main() {
             let compat_on = MenuItem::with_id(
                 app,
                 "compat_on",
-                "Restart in compatibility mode",
+                "Use compatibility mode and restart (stays on)",
                 !boot_guard::compat_mode_active(),
                 None::<&str>,
             )?;
@@ -869,7 +887,7 @@ fn main() {
             let compat_off = MenuItem::with_id(
                 app,
                 "compat_off",
-                "Restart with hardware acceleration",
+                "Use hardware acceleration and restart (default)",
                 boot_guard::compat_mode_active(),
                 None::<&str>,
             )?;
@@ -877,14 +895,14 @@ fn main() {
             let display_reset = MenuItem::with_id(
                 app,
                 "display_reset",
-                "Reset display cache and restart",
+                "Clear display cache and restart",
                 true,
                 None::<&str>,
             )?;
             #[cfg(not(target_os = "macos"))]
             let troubleshooting = Submenu::with_items(
                 app,
-                "If the window is blank",
+                "Display problems (blank or black window)",
                 true,
                 &[&compat_on, &compat_off, &display_reset],
             )?;

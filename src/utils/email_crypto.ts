@@ -510,6 +510,18 @@ export function is_quoted_inbound_pgp(text: string, html: string): boolean {
   return opened > closed;
 }
 
+export function pgp_body_source(
+  text: string,
+  html: string | undefined,
+  original_text: string,
+): string {
+  if (text !== original_text || !html) return text;
+  if (has_inbound_pgp_block(text) || !has_inbound_pgp_block(html)) return text;
+  if (is_quoted_inbound_pgp(original_text, html)) return text;
+
+  return html;
+}
+
 export interface PgpBlockSplit {
   block: string;
   rest: string;

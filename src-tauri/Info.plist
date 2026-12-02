@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Aster Mail saves the files you download to the folder you choose.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Aster Mail saves the files you download to the folder you choose.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Aster Mail saves the files you download to your Downloads folder.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>Aster Mail saves the files you download to the folder you choose.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>Aster Mail saves the files you download to the folder you choose.</string>
+</dict>
+</plist>

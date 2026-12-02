@@ -72,6 +72,7 @@ import {
   is_quoted_inbound_pgp,
   server_sent_at,
 } from "@/utils/email_crypto";
+import { pgp_body_end_to_end } from "@/services/crypto/internal_sender_authentication";
 import { filter_locked_mail_items } from "@/services/locked_folders";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { is_reaction_payload_body } from "@/lib/reaction_payload";
@@ -379,7 +380,7 @@ async function decode_thread_envelope(
     body_content = resolved.body;
     pgp_unresolved = !resolved.decrypted && !body_decrypted;
     body_decrypted = body_decrypted || resolved.decrypted;
-    e2e_verified = e2e_verified || resolved.decrypted;
+    e2e_verified = e2e_verified || pgp_body_end_to_end(resolved, msg);
     pgp_sender_bound = resolved.verified;
     if (resolved.decrypted) {
       pgp_sender_verification = resolved.sender_verification;
@@ -667,6 +668,9 @@ export async function fetch_and_decrypt_thread_messages(
       ...(content.sender_verification
         ? { sender_verification: content.sender_verification }
         : {}),
+      ...(content.decrypted_content_tag
+        ? { decrypted_content_tag: content.decrypted_content_tag }
+        : {}),
       ...(as_sent_encryption_scope(content.sent_encryption_scope)
         ? { sent_encryption_scope: content.sent_encryption_scope }
         : {}),
@@ -870,7 +874,7 @@ export async function fetch_and_decrypt_virtual_group(
 
       body_content = resolved.body;
       body_decrypted = body_decrypted || resolved.decrypted;
-      e2e_verified = e2e_verified || resolved.decrypted;
+      e2e_verified = e2e_verified || pgp_body_end_to_end(resolved, item);
       pgp_sender_bound = resolved.verified;
       if (resolved.decrypted) {
         pgp_sender_verification = resolved.sender_verification;

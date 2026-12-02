@@ -333,6 +333,7 @@ export const ko = {
     recovery_email_description: "이 이메일은 계정 복구에 사용됩니다",
     recovery_email_modal_description:
       "이 이메일은 계정에 접근할 수 없을 때 복구하는 데 사용됩니다.",
+    recovery_email_readable_notice: "이 주소로 인증 메시지와 비밀번호 재설정 메시지를 보내기 위해 Aster Mail은 서버에 이 주소의 읽을 수 있는 사본을 보관합니다.",
     enter_recovery_email: "복구 이메일 입력",
     enter_valid_email: "유효한 이메일을 입력하세요",
     failed_to_save:
@@ -1965,6 +1966,10 @@ export const ko = {
       "보안 키에 문제가 발생했습니다. 다시 시도하세요.",
     recovery_email_removed: "복구 이메일이 제거되었습니다",
     recovery_email_hidden: "이 계정에 저장됨",
+    recovery_email_delivery_description: "이 주소로 비밀번호 재설정 및 계정 메시지를 받으려면 Aster Mail이 서버에 이 주소의 읽을 수 있는 사본을 보관해야 합니다.",
+    recovery_email_delivery_allow: "복구 메일 허용",
+    recovery_email_delivery_allowed: "이 주소에 복구 메일이 켜져 있습니다.",
+    recovery_email_delivery_failed: "복구 메일을 켤 수 없습니다. 다시 시도하세요.",
     failed_save_profile_color:
       "색상 선택을 저장하지 못했습니다. 다시 시도하세요.",
     image_load_failed:
@@ -2197,10 +2202,10 @@ export const ko = {
     contact_count: "연락처 {{count}}개",
     tray_show: "Aster Mail 보기",
     tray_quit: "종료",
-    tray_troubleshooting: "창이 비어 있을 때",
-    tray_compat_on: "호환 모드로 다시 시작",
-    tray_compat_off: "하드웨어 가속으로 다시 시작",
-    tray_display_reset: "디스플레이 캐시를 재설정하고 다시 시작",
+    tray_troubleshooting: "화면 문제 (창이 비거나 검게 보일 때)",
+    tray_compat_on: "호환 모드로 다시 시작 (설정이 유지됩니다)",
+    tray_compat_off: "하드웨어 가속으로 다시 시작 (기본값)",
+    tray_display_reset: "디스플레이 캐시를 지우고 다시 시작",
     push_new_message: "새 메시지가 있습니다",
     new_reaction_body: "새 반응이 있습니다",
     too_many_recipients_in_field:
@@ -3147,6 +3152,7 @@ export const ko = {
     alias_delivery_log_reason_alias_rule: "규칙에 의해 삭제됨",
     alias_delivery_log_reason_alias_disabled: "별칭이 사용 중지됨",
     alias_delivery_log_reason_unknown: "차단됨",
+    alias_delivery_log_from: "{{sender}}에서",
     alias_delivery_title: "전달",
     alias_delivery_folder: "받을 위치",
     alias_delivery_folder_desc:
@@ -3963,6 +3969,8 @@ export const ko = {
     recovery_codes_saved_confirm:
       "닫기 전에 새 코드를 저장하세요. 한 번만 표시됩니다.",
     recovery_codes_saved_checkbox: "복구 코드를 안전한 곳에 저장했습니다.",
+    recovery_codes_backup_ahead:
+      "이 기기에 서버보다 최신 복구 백업이 있어 복구 코드를 저장하지 못했습니다. 지원팀에 문의하세요.",
     recovery_codes_save_failed:
       "복구 코드를 서버에 저장하지 못했습니다. 다시 시도하세요.",
     recovery_codes_required_save_desc:
@@ -4647,6 +4655,14 @@ export const ko = {
     hide_dock_on_close: "창을 닫으면 Dock에서 숨기기",
     hide_dock_on_close_description:
       "창을 닫으면 Aster Mail이 Dock과 앱 전환기에서 사라지고 메뉴 막대에서 계속 실행됩니다. 다시 열려면 메뉴 막대의 아이콘을 클릭하세요.",
+    download_location: "다운로드 위치",
+    download_location_description: "다운로드한 파일을 저장할 폴더를 선택합니다.",
+    download_location_change: "변경",
+    download_location_reset: "재설정",
+    download_location_changed: "이제 다운로드가 선택한 폴더에 저장됩니다.",
+    download_location_reset_done: "이제 다운로드가 다운로드 폴더에 저장됩니다.",
+    download_location_unwritable: "이 폴더에는 다운로드를 저장할 수 없습니다. 다른 폴더를 선택하세요.",
+    download_location_unavailable: "이 폴더를 사용할 수 없으므로 다시 사용할 수 있을 때까지 다운로드가 다운로드 폴더에 저장됩니다.",
     time_format: "시간 형식",
     time_format_description: "시간 표시 방식을 선택합니다",
     twelve_hours: "12시간",
@@ -6385,6 +6401,11 @@ export const ko = {
     import_folder_hint:
       "일부 이메일을 찾을 수 없나요? 스팸 및 보낸 편지함 폴더를 확인하세요 - 가져온 이메일이 그곳에 정렬되어 있을 수 있습니다.",
     n_failed_count: "{{count}}개 실패",
+    import_failure_read_failed: "파일에서 읽지 못한 항목: {{count}}",
+    import_failure_prepare_failed: "가져오기를 준비하지 못한 항목: {{count}}",
+    import_failure_server_rejected: "서버에서 받아들이지 않은 항목: {{count}}",
+    import_failure_upload_failed: "업로드하지 못한 항목: {{count}}. 연결을 확인하세요.",
+    import_retry_failed: "실패한 항목 다시 시도",
     import_folders_skipped:
       "폴더 {{count}}개를 만들지 못해 해당 메일은 받은 편지함에 있습니다.",
     import_folders_skipped_other:
@@ -9491,6 +9512,8 @@ export const ko = {
     unsubscribe: "구독 취소",
     copy_code: "코드 복사",
     copy_code_value: "코드 {{code}} 복사",
+    code_card_title: "코드",
+    code_card_caption: "Aster가 이 코드를 기기에서 찾았습니다.",
     copy_subject: "제목 복사",
     code_copied: "코드를 복사했습니다",
     subject_copied: "제목을 복사했습니다",
@@ -10383,7 +10406,10 @@ export const ko = {
     fetching_auth_data: "인증 데이터 가져오는 중...",
     verifying_credentials: "자격 증명 확인 중...",
     sign_in_enhanced_unavailable: "Aster Mail에서 이 계정에 강화된 로그인 보호를 사용할 수 없어 아직 로그인되지 않았습니다. 다른 기기에서 암호를 변경했다면 다시 로그인하여 표준 보호로 계속하세요.",
+    sign_in_older_method_requested: "서버가 이 기기에 계정의 이전 로그인 방법을 사용하도록 요청했기 때문에 아직 로그인되지 않았습니다. 다른 기기에서 비밀번호를 변경한 경우가 아니라면 이런 일은 일어나지 않아야 합니다. 비밀번호를 변경했다면 다시 로그인하여 계속하세요. 변경하지 않았다면 이 기기에서 로그인하지 말고 지원팀에 문의하세요.",
     sign_in_standard_protection: "강화된 로그인 보호를 지금 사용할 수 없어 표준 보호로 로그인했습니다.",
+    sign_in_enhanced_required: "Aster Mail에서 강화된 로그인 보호를 사용할 수 없어 로그인되지 않았습니다. 이 기기는 강화된 보호로만 이 계정에 로그인합니다. 몇 분 후에 다시 시도하세요.",
+    checkout_link_expired: "이 로그인 링크가 만료되었습니다. 사용자 이름과 비밀번호로 로그인하세요.",
     decrypting_vault: "키 금고 복호화 중...",
     getting_user_info: "사용자 정보 가져오는 중...",
     checkout_confirm_title: "로그인 완료",
@@ -10876,8 +10902,6 @@ export const ko = {
     use_another_method: "다른 방법 사용",
     webauthn_not_supported:
       "이 브라우저는 보안 키를 지원하지 않습니다. 다른 브라우저를 사용하거나 비밀번호로 로그인하세요.",
-    account_flagged_notice:
-      "자동 보안 시스템이 당분간 계정에 제한을 적용하여 일부 기능을 사용하지 못할 수 있습니다. 나머지 기능은 정상적으로 작동합니다. 잘못되었다고 생각되면 hello@astermail.org로 문의하세요.",
     username_in_use:
       "이 사용자 이름은 이미 사용 중입니다. 다른 이름을 선택하세요.",
     password_breach_warning:
@@ -11202,6 +11226,10 @@ export const ko = {
       "메시지 암호가 너무 약해 메시지를 보내지 않았습니다. 12자 이상을 사용하고 숫자, 기호 또는 대문자와 소문자를 모두 포함하세요.",
     recipient_key_untrusted:
       "수신자의 암호화 키가 변경되어 메시지를 보내지 않았습니다. 보내려면 다른 방법으로 상대방에게 변경 사항을 확인한 다음 새 키 신뢰를 선택하세요.",
+    sent_copy_keys_missing:
+      "계정에 게시된 암호화 키가 없어서 보낸편지함에 있는 이 메시지의 사본이 다른 기기에서 열리지 않을 수 있습니다.",
+    recipient_lane_key_refused:
+      "수신자가 게시한 암호화 키가 검증을 통과하지 못해 메시지를 보내지 않았습니다. 상대방이 Aster를 열어 새 키를 게시하기 전까지는 다시 보내도 전송되지 않습니다. 임시 저장본은 보관되어 있습니다.",
     recipient_key_unreadable:
       "이 기기에서 수신자의 저장된 암호화 키를 읽을 수 없어 메시지를 보내지 않았습니다. 보내려면 다른 방법으로 상대방에게 키를 확인한 다음 새 키 신뢰를 선택하세요.",
     key_trust_check_failed:
@@ -11254,6 +11282,7 @@ export const ko = {
     domain_reserved:
       "astermail.org와 aster.cx는 여기에 사용할 수 없습니다. 소유한 다른 도메인을 사용하세요.",
     domain_invalid_format: "유효한 도메인을 입력하세요.",
+    domain_www_prefix: "www 없이 도메인을 입력하세요.",
     domain_invalid_label:
       "이 도메인의 한 부분이 너무 길거나 짧습니다. 도메인을 확인하고 다시 시도하세요.",
     domain_invalid_chars:
@@ -12735,6 +12764,7 @@ export const ko = {
     start_minimized: "최소화 상태로 시작, 최소화, 백그라운드, 시작 시 숨김, 트레이",
     close_to_tray: "창을 닫아도 계속 실행, 트레이, 시스템 트레이, 백그라운드, 닫기",
     hide_dock_on_close: "창을 닫으면 Dock에서 숨기기, Dock, 메뉴 막대, 앱 전환기, 앱 숨기기",
+    download_location: "다운로드, 폴더, 저장 위치, 저장 경로, 다운로드 경로, 첨부파일, download, folder",
     sidebar_mail_items: "메일 항목, 사이드바, 메일함, 폴더, 폴더 표시, 폴더 숨기기",
     sidebar_show_all_folders: "폴더, 모든 폴더 표시, 더 많은 폴더, 폴더 펼치기, 사이드바",
     quick_preview_text: "미리보기 텍스트, 미리보기, 본문 요약, 메시지 미리보기, 미리보기 줄 수",

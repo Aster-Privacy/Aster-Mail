@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MailOrigin } from "@/services/crypto/internal_sender_authentication";
 import type { DecryptedEnvelope } from "@/types/email";
 
 import { is_html_content } from "@/lib/html_text";
@@ -75,6 +76,7 @@ export async function readable_export_envelope(
   resolve_our_email: () => Promise<string | undefined>,
   message_id: string,
   created_at?: string,
+  origin?: MailOrigin,
 ): Promise<DecryptedEnvelope | null> {
   if (!needs_inner_decryption(envelope)) return envelope;
 
@@ -98,6 +100,7 @@ export async function readable_export_envelope(
     message_id,
     undefined,
     created_at,
+    origin,
   );
 
   let text = processed.body_text ?? "";

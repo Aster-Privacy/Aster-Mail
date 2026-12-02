@@ -85,6 +85,10 @@ import {
   SHARED_MAILBOX_GRANT_VERSION,
 } from "@/services/crypto/shared_mailbox";
 import { decrypt_vault } from "@/services/crypto/key_manager_pgp";
+import {
+  get_all_accounts,
+  reload_accounts_from_storage,
+} from "@/services/account_manager";
 import { stored_vault_write_iterations } from "@/services/crypto/vault_level2";
 import {
   sync_shared_mailbox_grants,
@@ -592,6 +596,14 @@ export function SharedMailboxesTab({
       });
 
       if (!synced.some((m) => m.mailbox_user_id === mailbox.mailbox_user_id)) {
+        show_toast(t("shared_mailboxes.access_unavailable"), "error");
+
+        return;
+      }
+      await reload_accounts_from_storage();
+      const known_accounts = await get_all_accounts();
+
+      if (!known_accounts.some((a) => a.id === mailbox.mailbox_user_id)) {
         show_toast(t("shared_mailboxes.access_unavailable"), "error");
 
         return;

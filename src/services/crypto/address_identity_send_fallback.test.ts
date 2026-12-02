@@ -41,6 +41,19 @@ const h = vi.hoisted(() => ({
   upload_status: 200,
   lookup_status: 200,
   gets: [] as string[],
+  classification_down: false,
+}));
+
+vi.mock("@/services/recipient_classification", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/recipient_classification")
+  >()),
+  get_cached_recipient_classification: () => null,
+  classify_recipients: async (emails: readonly string[]) => {
+    if (h.classification_down) throw new Error("lookup unavailable");
+
+    return new Map(emails.map((email) => [email, "internal"] as const));
+  },
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -71,6 +84,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
+  on_vault_cleared: () => () => undefined,
   get_vault_from_memory: () =>
     h.vault && {
       data_kek: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
@@ -102,7 +116,7 @@ vi.mock("@/services/api/client", () => ({
     get: vi.fn(async (url: string) => {
       h.gets.push(url);
 
-      if (h.lookup_status !== 200) {
+      if (h.lookup_status !== 200 && !url.includes("/ratchet/lane-key")) {
         return { error: "unavailable", status: h.lookup_status };
       }
 
@@ -146,6 +160,11 @@ import {
   sign_address_entry,
 } from "@/services/crypto/address_identity_entry";
 import { derive_address_sender_identity } from "@/services/crypto/address_sender_identity";
+import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
+import {
+  KeyPinUnavailableError,
+  RecipientPinUnreadableError,
+} from "@/services/crypto/ratchet_types";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 
 const SHOP_EMAIL = "shop@astermail.org";
@@ -354,6 +373,82 @@ describe("self-copy from an alias", () => {
           url.includes("/ratchet/prekey-bundle/"),
       ),
     ).toEqual([]);
+  });
+});
+
+describe("sending to a peer with no directory entry", () => {
+  const PEER_EMAIL = "peer@astermail.org";
+  let vault: EncryptedVault;
+  let peer_vault: EncryptedVault;
+
+  beforeEach(async () => {
+    reset_state();
+    vault = make_vault((await generate_ratchet_keys())!);
+    peer_vault = make_vault((await generate_ratchet_keys())!);
+    h.vault = vault;
+  });
+
+  function send() {
+    const identity = derive_address_sender_identity(
+      vault.ratchet_identity_key,
+      SHOP_EMAIL,
+    )!;
+
+    return encrypt_for_ratchet_recipient(
+      SHOP_EMAIL,
+      PEER_EMAIL,
+      "peer",
+      "hello",
+      vault,
+      identity,
+    );
+  }
+
+  it("falls back for a peer never seen before", async () => {
+    expect(await send()).toBeNull();
+  });
+
+  it("refuses for a pinned peer", async () => {
+    await check_and_pin_identity(
+      PEER_EMAIL,
+      peer_vault.ratchet_identity_public!,
+    );
+
+    await expect(send()).rejects.toBeInstanceOf(KeyPinUnavailableError);
+  });
+
+  it("asks for a retry when the peer's domain cannot be checked", async () => {
+    h.classification_down = true;
+
+    const identity = derive_address_sender_identity(
+      vault.ratchet_identity_key,
+      SHOP_EMAIL,
+    )!;
+    const failure = await encrypt_for_ratchet_recipient(
+      SHOP_EMAIL,
+      "peer@custom.example",
+      "peer",
+      "hello",
+      vault,
+      identity,
+    ).catch((err: unknown) => err);
+
+    h.classification_down = false;
+
+    expect(failure).toBeInstanceOf(KeyPinUnavailableError);
+    expect(failure).not.toBeInstanceOf(RecipientPinUnreadableError);
+  });
+
+  it("refuses for an address-rooted peer", async () => {
+    await check_and_pin_identity(
+      PEER_EMAIL,
+      peer_vault.ratchet_identity_public!,
+      false,
+      false,
+      true,
+    );
+
+    await expect(send()).rejects.toBeInstanceOf(KeyPinUnavailableError);
   });
 });
 

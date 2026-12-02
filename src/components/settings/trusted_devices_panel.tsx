@@ -20,7 +20,7 @@
 //
 import type { ApiResponse } from "@/services/api/client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ComputerDesktopIcon,
   EnvelopeIcon,
@@ -45,6 +45,13 @@ import {
   type Device,
   type ListDevicesResponse,
 } from "@/services/api/devices";
+import { SessionSection } from "@/components/settings/security/session_section";
+import {
+  list_sessions,
+  revoke_all_sessions,
+  revoke_session,
+  type Session,
+} from "@/services/api/sessions";
 import { dismiss_toast, show_toast } from "@/components/toast/simple_toast";
 import { guard_error_text_or_null } from "@/components/guard/guard_error_text";
 import { use_settings_panel_data } from "@/components/settings/hooks/use_settings_prefetch";
@@ -169,6 +176,50 @@ export function TrustedDevicesPanel() {
   const devices: Device[] = (cached?.data?.devices ?? []).filter(
     (d) => d.device_type !== "bridge",
   );
+
+  const [sessions, set_sessions] = useState<Session[]>([]);
+  const [sessions_loading, set_sessions_loading] = useState(true);
+  const [sessions_error, set_sessions_error] = useState<string | null>(null);
+  const [sign_out_others_loading, set_sign_out_others_loading] =
+    useState(false);
+
+  const load_sessions = useCallback(async () => {
+    const response = await list_sessions();
+
+    if (response.data) {
+      set_sessions(response.data.sessions);
+      set_sessions_error(null);
+    } else {
+      set_sessions_error(
+        response.error || t("settings.failed_load_sessions"),
+      );
+    }
+    set_sessions_loading(false);
+  }, [t]);
+
+  useEffect(() => {
+    void load_sessions();
+  }, [load_sessions]);
+
+  const handle_revoke_session = async (session_id: string) => {
+    const response = await revoke_session(session_id);
+
+    if (response.error) {
+      set_sessions_error(response.error);
+    }
+    await load_sessions();
+  };
+
+  const handle_revoke_all_sessions = async () => {
+    set_sign_out_others_loading(true);
+    const response = await revoke_all_sessions();
+
+    if (response.error) {
+      set_sessions_error(response.error);
+    }
+    await load_sessions();
+    set_sign_out_others_loading(false);
+  };
 
   const [revoking_id, set_revoking_id] = useState<string | null>(null);
   const [pending_revoke, set_pending_revoke] = useState<Device | null>(null);
@@ -401,6 +452,16 @@ export function TrustedDevicesPanel() {
           </Island>
         )}
       </IslandSection>
+
+      <SessionSection
+        logout_others_loading={sign_out_others_loading}
+        logout_others_result={null}
+        on_revoke_all_sessions={handle_revoke_all_sessions}
+        on_revoke_session={handle_revoke_session}
+        sessions={sessions}
+        sessions_error={sessions_error}
+        sessions_loading={sessions_loading}
+      />
 
       <ConfirmationModal
         cancel_text={t("auth.pair_device_cancel")}
