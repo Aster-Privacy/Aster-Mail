@@ -64,6 +64,8 @@ vi.mock("@/services/api/mail", () => ({
   trash_thread: api_mock.trash_thread,
   permanent_delete_mail_item: vi.fn(),
   batched_bulk_permanent_delete: vi.fn(),
+  batched_bulk_add_folder: vi.fn(async () => ({ failed_ids: [] })),
+  batched_bulk_remove_folder: vi.fn(async () => ({ failed_ids: [] })),
   report_spam_sender: vi.fn(),
   remove_spam_sender: vi.fn(),
 }));
