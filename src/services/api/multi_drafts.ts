@@ -585,8 +585,13 @@ function calculate_draft_expiration(): string {
 function build_list_drafts_params(
   limit: number,
   draft_type?: DraftType,
+  cursor?: string,
 ): URLSearchParams {
   const params = new URLSearchParams({ limit: limit.toString() });
+
+  if (cursor) {
+    params.append("cursor", cursor);
+  }
 
   if (draft_type) {
     params.append("draft_type", draft_type);
@@ -656,6 +661,7 @@ export async function list_drafts_with_content(
   limit: number = 20,
   vault: EncryptedVault,
   draft_type?: DraftType,
+  cursor?: string,
 ): Promise<
   ApiResponse<{
     drafts: DraftWithContent[];
@@ -663,7 +669,7 @@ export async function list_drafts_with_content(
     has_more: boolean;
   }>
 > {
-  const params = build_list_drafts_params(limit, draft_type);
+  const params = build_list_drafts_params(limit, draft_type, cursor);
 
   const response = await api_client.get<ListDraftsApiResponse>(
     `/mail/v1/drafts?${params.toString()}`,
@@ -684,6 +690,55 @@ export async function list_drafts_with_content(
       has_more: response.data.has_more,
     },
   };
+}
+
+const DRAFT_PAGE_SIZE = 100;
+const DRAFT_MAX_PAGES = 100;
+
+export async function list_all_drafts_with_content(
+  vault: EncryptedVault,
+  draft_type?: DraftType,
+): Promise<
+  ApiResponse<{
+    drafts: DraftWithContent[];
+    has_more: boolean;
+  }>
+> {
+  const drafts: DraftWithContent[] = [];
+  const seen = new Set<string>();
+  let cursor: string | undefined;
+
+  for (let page = 0; page < DRAFT_MAX_PAGES; page++) {
+    const response = await list_drafts_with_content(
+      DRAFT_PAGE_SIZE,
+      vault,
+      draft_type,
+      cursor,
+    );
+
+    if (response.error || !response.data) {
+      if (drafts.length === 0) {
+        return create_error_response(response.error, response.code);
+      }
+
+      return { data: { drafts, has_more: true } };
+    }
+
+    for (const draft of response.data.drafts) {
+      if (seen.has(draft.id)) continue;
+      seen.add(draft.id);
+      drafts.push(draft);
+    }
+
+    if (!response.data.has_more || !response.data.next_cursor) {
+      return { data: { drafts, has_more: false } };
+    }
+
+    if (response.data.next_cursor === cursor) break;
+    cursor = response.data.next_cursor;
+  }
+
+  return { data: { drafts, has_more: true } };
 }
 
 export async function get_draft(
