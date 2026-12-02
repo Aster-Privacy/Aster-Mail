@@ -79,10 +79,51 @@ export function hidden_internal_bcc(
   );
 }
 
+export const SELF_COPY_REQUIRED_CODE = "SELF_COPY_REQUIRED";
+
+export class SelfCopyRequiredError extends Error {
+  addresses: string[];
+
+  constructor(addresses: string[]) {
+    super(SELF_COPY_REQUIRED_CODE);
+    this.addresses = addresses;
+  }
+}
+
+export function parse_self_copy_addresses(
+  message: string | undefined,
+): string[] {
+  return (message ?? "")
+    .split(/[\s,]+/)
+    .map((part) => part.trim())
+    .filter((part) => /^[^@\s]+@[^@\s]+$/.test(part));
+}
+
+const learned_own_forms = new Set<string>();
+
+export function remember_own_addresses(addresses: string[]): number {
+  let added = 0;
+
+  for (const address of addresses) {
+    const form = canonical_address_form(address);
+
+    if (form && !learned_own_forms.has(form)) {
+      learned_own_forms.add(form);
+      added += 1;
+    }
+  }
+
+  return added;
+}
+
+export function reset_learned_own_addresses(): void {
+  learned_own_forms.clear();
+}
+
 export async function own_address_forms(
   sender_email: string,
 ): Promise<Set<string>> {
-  const forms = new Set<string>();
+  const forms = new Set<string>(learned_own_forms);
   const sender_form = canonical_address_form(sender_email);
 
   if (sender_form) forms.add(sender_form);
@@ -128,7 +169,7 @@ function shared_targets(
   ].filter(
     (r) =>
       !hidden.has(r.trim().toLowerCase()) &&
-      !own_forms.has(canonical_address_form(r)),
+      !(is_internal_recipient(r) && own_forms.has(canonical_address_form(r))),
   );
 }
 

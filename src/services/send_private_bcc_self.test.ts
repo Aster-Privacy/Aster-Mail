@@ -50,6 +50,9 @@ import {
   encrypt_with_private_bcc,
   own_address_forms,
   own_internal_recipients,
+  parse_self_copy_addresses,
+  remember_own_addresses,
+  reset_learned_own_addresses,
 } from "./send_private_bcc";
 
 const ME = "windy@astermail.org";
@@ -59,6 +62,7 @@ describe("self-send sealing", () => {
   beforeEach(() => {
     h.ratchet_calls = [];
     h.self_calls = [];
+    reset_learned_own_addresses();
   });
 
   it("seals a send to your own address without a ratchet copy", async () => {
@@ -153,5 +157,44 @@ describe("self-send sealing", () => {
     expect(h.ratchet_calls.flat()).toContain(hidden);
     expect(result.recipient_bodies?.[hidden]).toBe(`ratchet:${hidden}`);
     expect(result.recipient_bodies?.[ME]?.startsWith(PGP_PREFIX)).toBe(true);
+  });
+
+  it("seals a server-reported own alias as self after it is learned", async () => {
+    const alias = "windy.other@realiased.me";
+
+    await encrypt_with_private_bcc("hi", { to: [alias, ME] }, ME);
+    expect(h.ratchet_calls.flat()).toContain(alias);
+
+    h.ratchet_calls = [];
+    expect(remember_own_addresses([alias])).toBe(1);
+    expect(remember_own_addresses([alias])).toBe(0);
+
+    const result = await encrypt_with_private_bcc(
+      "hi",
+      { to: [alias, ME] },
+      ME,
+    );
+
+    expect(h.ratchet_calls.flat()).not.toContain(alias);
+    expect(result.recipient_bodies?.[alias]?.startsWith(PGP_PREFIX)).toBe(true);
+  });
+
+  it("parses the addresses the server reports and ignores junk", () => {
+    expect(
+      parse_self_copy_addresses("a@astermail.org, b@aster.cx <script>"),
+    ).toEqual(["a@astermail.org", "b@aster.cx"]);
+    expect(parse_self_copy_addresses(undefined)).toEqual([]);
+  });
+
+  it("keeps an external copy when an own-form address is not internal", async () => {
+    const sender = "windy@custom.example";
+    const result = await encrypt_with_private_bcc(
+      "hi",
+      { to: [sender], bcc: ["secret@astermail.org"] },
+      sender,
+    );
+
+    expect(result.is_encrypted).toBe(false);
+    expect(result.internal_encrypted_body).toBeDefined();
   });
 });
