@@ -156,8 +156,8 @@ import {
   type OpeningStanding,
   account_bound_floor_key,
   is_unbound_handshake,
-  plausible_server_sent_at,
   opening_sets_floor,
+  judge_first_opening,
   judge_opening,
   is_own_sender_address,
 } from "./ratchet_opening_verdict";
@@ -336,6 +336,7 @@ interface RatchetSessionPlaintext {
   first_contact: boolean;
   key_standing?: SenderKeyStanding;
   session_bound?: boolean;
+  session_created_at?: number;
 }
 
 async function sender_continuity(
@@ -748,14 +749,15 @@ async function attempt_ratchet_decrypt(
       const unauthenticated = is_unauthenticated_plaintext(plaintext);
       const from_escrow = lane_plaintext && !unauthenticated;
       const opened_at = Date.now();
-      const server_sent_at = plausible_server_sent_at(sent_at, opened_at);
-      const standing = await judge_opening(
-        account_email,
-        sender_email,
-        decrypted.account_unbound,
-        opened_at,
-        server_sent_at,
-      );
+      const { standing, saved_sent_at: server_sent_at } =
+        await judge_first_opening(
+          account_email,
+          sender_email,
+          decrypted.account_unbound,
+          opened_at,
+          sent_at,
+          decrypted.session_created_at,
+        );
       const downgraded = standing === "downgraded";
       const unconfirmed_sender =
         standing !== "clean" ||
@@ -1733,6 +1735,7 @@ async function decrypt_ratchet_for_recipient(
         archived: true,
         weak_bootstrap: ratchet!.is_weak_bootstrap(),
         account_unbound: ratchet!.is_account_unbound(),
+        session_created_at: ratchet!.get_created_at(),
         first_contact,
         session_bound: ratchet!.is_session_bound(),
       };
@@ -1931,6 +1934,7 @@ async function decrypt_ratchet_for_recipient(
           archived: false,
           weak_bootstrap: peer_session.ratchet.is_weak_bootstrap(),
           account_unbound: peer_session.ratchet.is_account_unbound(),
+          session_created_at: peer_session.ratchet.get_created_at(),
           first_contact,
           session_bound: peer_session.ratchet.is_session_bound(),
         };
@@ -2069,6 +2073,7 @@ async function decrypt_ratchet_for_recipient(
         archived: false,
         weak_bootstrap: ratchet.is_weak_bootstrap(),
         account_unbound: ratchet.is_account_unbound(),
+        session_created_at: ratchet.get_created_at(),
         first_contact: false,
       };
     }
@@ -2079,6 +2084,7 @@ async function decrypt_ratchet_for_recipient(
       archived: false,
       weak_bootstrap: ratchet.is_weak_bootstrap(),
       account_unbound: ratchet.is_account_unbound(),
+      session_created_at: ratchet.get_created_at(),
       first_contact,
       key_standing,
       session_bound: ratchet.is_session_bound(),
@@ -2109,6 +2115,7 @@ async function decrypt_ratchet_for_recipient(
       archived: false,
       weak_bootstrap: ratchet.is_weak_bootstrap(),
       account_unbound: ratchet.is_account_unbound(),
+      session_created_at: ratchet.get_created_at(),
       first_contact: false,
     };
   }
@@ -2161,6 +2168,7 @@ async function decrypt_ratchet_for_recipient(
     archived: false,
     weak_bootstrap: ratchet.is_weak_bootstrap(),
     account_unbound: ratchet.is_account_unbound(),
+    session_created_at: ratchet.get_created_at(),
     first_contact,
     key_standing,
     session_bound: ratchet.is_session_bound(),

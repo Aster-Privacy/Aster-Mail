@@ -897,6 +897,10 @@ export class DoubleRatchet {
     return this.conversation_id;
   }
 
+  get_created_at(): number {
+    return this.state.created_at;
+  }
+
   get_state_version(): number {
     return this.state.version;
   }

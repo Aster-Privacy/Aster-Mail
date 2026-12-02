@@ -93,12 +93,12 @@ export function opening_sets_floor(
   return identity_status === "verified" && standing_confirms(key_standing ?? null);
 }
 
-export async function judge_opening(
+async function judge_opening_with(
   account_email: string,
   sender_email: string,
   account_unbound: boolean,
   opened_at: number | undefined,
-  server_sent_at: number | undefined,
+  backdated_sent_at: (bound_at: number, first_opened: number) => number | undefined,
 ): Promise<OpeningStanding> {
   if (!account_unbound) return "clean";
   if (is_own_sender_address(sender_email, account_email)) return "clean";
@@ -122,11 +122,62 @@ export async function judge_opening(
   if (first_opened === null) return "unknown";
   if (first_opened <= bound_at) return "clean";
 
-  const sent = plausible_server_sent_at(server_sent_at, first_opened);
+  const sent = backdated_sent_at(bound_at, first_opened);
 
   if (sent !== undefined && sent < bound_at) return "unknown";
 
   return "downgraded";
+}
+
+export async function judge_opening(
+  account_email: string,
+  sender_email: string,
+  account_unbound: boolean,
+  opened_at: number | undefined,
+  saved_sent_at: number | undefined,
+): Promise<OpeningStanding> {
+  return judge_opening_with(
+    account_email,
+    sender_email,
+    account_unbound,
+    opened_at,
+    (_bound_at, first_opened) =>
+      plausible_server_sent_at(saved_sent_at, first_opened),
+  );
+}
+
+export interface FirstOpening {
+  standing: OpeningStanding;
+  saved_sent_at: number | undefined;
+}
+
+export async function judge_first_opening(
+  account_email: string,
+  sender_email: string,
+  account_unbound: boolean,
+  opened_at: number,
+  server_sent_at: number | undefined,
+  session_created_at: number | undefined,
+): Promise<FirstOpening> {
+  let saved_sent_at: number | undefined;
+  const standing = await judge_opening_with(
+    account_email,
+    sender_email,
+    account_unbound,
+    opened_at,
+    (bound_at, first_opened) => {
+      const session_start = valid_opened_at(session_created_at);
+
+      saved_sent_at =
+        session_start !== null && session_start < bound_at
+          ? plausible_server_sent_at(server_sent_at, first_opened)
+          : undefined;
+
+      return saved_sent_at;
+    },
+  );
+
+  return { standing, saved_sent_at };
 }
 
 export function is_own_sender_address(

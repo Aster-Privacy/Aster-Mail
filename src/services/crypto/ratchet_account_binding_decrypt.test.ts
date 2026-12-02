@@ -909,7 +909,7 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(is_downgraded_plaintext(plaintext, "floor-4")).toBe(true);
   });
 
-  it("shows no downgrade for an old unbound message first opened after the floor", async () => {
+  it("marks a backdated message on a session made after the floor as downgraded", async () => {
     const { receiver_vault, sender_vault, envelope } =
       await pinned_first_message();
 
@@ -919,14 +919,13 @@ describe("decrypting an older start after an account bound opening", () => {
 
     expect(plaintext).toBe("first");
     expect(Date.now()).toBeGreaterThan(5000);
-    expect(is_downgraded_plaintext(plaintext, "floor-23")).toBe(false);
-    expect(get_peer_identity_event(SENDER)).toBeNull();
+    expect(is_downgraded_plaintext(plaintext, "floor-23")).toBe(true);
 
     clear_ratchet_verification_status();
 
     const again = await receive(envelope, receiver_vault, "floor-23", 2000);
 
-    expect(is_downgraded_plaintext(again, "floor-23")).toBe(false);
+    expect(is_downgraded_plaintext(again, "floor-23")).toBe(true);
   });
 
   it("falls back to the first opening when the server time is in the future", async () => {
@@ -945,7 +944,7 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(is_downgraded_plaintext(plaintext, "floor-24")).toBe(true);
   });
 
-  it("never judges a backdated server time on an opening after the floor clean", async () => {
+  it("never softens a backdated server time on a session made after the floor", async () => {
     const { receiver_vault, sender_vault, envelope } =
       await pinned_first_message();
 
@@ -953,7 +952,7 @@ describe("decrypting an older start after an account bound opening", () => {
 
     const plaintext = await receive(envelope, receiver_vault, "floor-25", 2000);
 
-    expect(is_downgraded_plaintext(plaintext, "floor-25")).toBe(false);
+    expect(is_downgraded_plaintext(plaintext, "floor-25")).toBe(true);
     expect(is_unconfirmed_sender_plaintext(plaintext, "floor-25")).toBe(true);
     expect(get_message_sender_identity("floor-25")).toBe("unverified");
   });
@@ -982,10 +981,24 @@ describe("decrypting an older start after an account bound opening", () => {
 
     await seed_floor(sender_vault, RECIPIENT, 5000);
     await receive(envelope, receiver_vault, "floor-27", 2000);
+
+    const [saved_key] = [...h.cache.keys()].filter((key) =>
+      key.startsWith("floor-27"),
+    );
+
+    h.cache.set(saved_key, {
+      plaintext: "first",
+      unconfirmed: true,
+      downgraded: false,
+      account_unbound: true,
+      sent_at: 6000,
+      server_sent_at: 2000,
+    });
     clear_ratchet_verification_status();
 
     const later = await receive(envelope, receiver_vault, "floor-27", 6000);
 
+    expect(later).toBe("first");
     expect(is_downgraded_plaintext(later, "floor-27")).toBe(false);
     expect(is_unconfirmed_sender_plaintext(later, "floor-27")).toBe(true);
   });
