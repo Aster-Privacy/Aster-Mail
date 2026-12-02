@@ -634,14 +634,7 @@ describe("custom domain forwards", () => {
   });
 
   it("rejects weak or missing DMARC", () => {
-    for (const dmarc of [
-      undefined,
-      "",
-      "none",
-      "fail",
-      "missing",
-      "temperror",
-    ]) {
+    for (const dmarc of ["", "none", "fail", "missing", "temperror"]) {
       expect(
         resolve_custom(custom_headers(), {
           dkim_result: "pass",
@@ -664,6 +657,26 @@ describe("custom domain forwards", () => {
         sender_aligned: false,
       }),
     ).toBeUndefined();
+  });
+
+  it("accepts an aligned sender when no DMARC result is supplied", () => {
+    for (const dmarc_result of [undefined, null]) {
+      expect(
+        resolve_custom(custom_headers(), { sender_aligned: true, dmarc_result })
+          ?.display_sender_email,
+      ).toBe("jane.doe@example.com");
+    }
+  });
+
+  it("rejects an unsupplied DMARC result without a proven alignment", () => {
+    for (const sender_aligned of [undefined, null, false]) {
+      expect(
+        resolve_custom(custom_headers(), {
+          dkim_result: "pass",
+          sender_aligned,
+        }),
+      ).toBeUndefined();
+    }
   });
 
   it("accepts unknown alignment when DMARC passes", () => {
@@ -950,6 +963,52 @@ describe("custom domain forwards in reply-to mode", () => {
           },
         ]),
         STRICT_AUTH,
+        REPLY_MODE_FROM,
+      ),
+    ).toBeUndefined();
+  });
+
+  it("resolves list rows that carry alignment but no DMARC result", () => {
+    const list_auth = { sender_aligned: true };
+    const result = resolve_custom(
+      reply_mode_headers(),
+      list_auth,
+      REPLY_MODE_FROM,
+    );
+
+    expect(result?.display_sender_email).toBe("jane.doe@example.com");
+    expect(result?.display_sender_name).toBe("Jane Doe");
+    expect(
+      resolve_custom(reply_mode_headers(), STRICT_AUTH, REPLY_MODE_FROM),
+    ).toEqual(result);
+  });
+
+  it("keeps rejecting spoofed list rows without a DMARC result", () => {
+    for (const auth of [
+      { sender_aligned: false },
+      { sender_aligned: null },
+      {},
+    ]) {
+      expect(
+        resolve_custom(reply_mode_headers(), auth, REPLY_MODE_FROM),
+      ).toBeUndefined();
+    }
+    expect(
+      resolve_custom(
+        reply_mode_headers([], "shop+ceo=bank.example@mail.custom.example"),
+        { sender_aligned: true },
+        REPLY_MODE_FROM,
+      ),
+    ).toBeUndefined();
+    expect(
+      resolve_custom(
+        reply_mode_headers([
+          {
+            name: "X-AnonAddy-Authentication-Results",
+            value: "mx.example.net; dmarc=fail (p=reject)",
+          },
+        ]),
+        { sender_aligned: true },
         REPLY_MODE_FROM,
       ),
     ).toBeUndefined();

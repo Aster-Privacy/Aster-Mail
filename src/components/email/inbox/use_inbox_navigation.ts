@@ -31,6 +31,8 @@ import { set_label_hints } from "@/stores/label_hints_store";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
 
+import { retry_open_draft } from "./draft_retry";
+
 interface ScheduledEmail {
   id: string;
   to_recipients: string[];
@@ -237,7 +239,15 @@ export function use_inbox_navigation({
         const draft = email as DraftListItem;
 
         if (draft.is_undecryptable) {
-          show_toast(t("common.unable_to_decrypt"), "error");
+          void retry_open_draft(draft.id).then((retried) => {
+            if (retried) {
+              on_draft_click(retried);
+
+              return;
+            }
+
+            show_toast(t("common.unable_to_decrypt"), "error");
+          });
 
           return;
         }

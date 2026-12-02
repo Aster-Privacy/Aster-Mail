@@ -30,7 +30,7 @@ import {
 import { invalidate_mail_stats, adjust_stats_drafts } from "./use_mail_stats";
 
 import {
-  list_drafts_with_content,
+  list_all_drafts_with_content,
   delete_draft,
   type DraftWithContent,
   type DraftAttachmentData,
@@ -51,8 +51,7 @@ import {
   queued_send_draft_ids,
 } from "@/services/queued_send_drafts";
 
-const DRAFT_FETCH_LIMIT = 50;
-const FETCH_TIMEOUT_MS = 15_000;
+const FETCH_TIMEOUT_MS = 60_000;
 const UNDO_WINDOW_MS = 6_000;
 
 const PENDING_DELETES_KEY = "aster_draft_pending_deletes";
@@ -203,6 +202,48 @@ function transform_draft(
   };
 }
 
+export function transform_draft_isolated(
+  draft: DraftWithContent,
+  format_options: FormatOptions,
+  no_recipients_text: string,
+  no_subject_text: string,
+  draft_category_text: string,
+  undecryptable_text: string,
+): DraftListItem {
+  try {
+    return transform_draft(
+      draft,
+      format_options,
+      no_recipients_text,
+      no_subject_text,
+      draft_category_text,
+      undecryptable_text,
+    );
+  } catch {
+    const fallback_timestamp = new Date(0).toISOString();
+
+    return transform_draft(
+      {
+        ...draft,
+        is_undecryptable: true,
+        updated_at: fallback_timestamp,
+        content: {
+          to_recipients: [],
+          cc_recipients: [],
+          bcc_recipients: [],
+          subject: "",
+          message: "",
+        },
+      },
+      format_options,
+      no_recipients_text,
+      no_subject_text,
+      draft_category_text,
+      undecryptable_text,
+    );
+  }
+}
+
 async function fetch_drafts_from_api(
   signal: AbortSignal,
   format_options: FormatOptions,
@@ -215,12 +256,12 @@ async function fetch_drafts_from_api(
 
   if (!vault) return null;
 
-  const response = await list_drafts_with_content(DRAFT_FETCH_LIMIT, vault);
+  const response = await list_all_drafts_with_content(vault);
 
   if (signal.aborted || !response.data) return null;
 
   const drafts = response.data.drafts.map((draft) =>
-    transform_draft(
+    transform_draft_isolated(
       draft,
       format_options,
       no_recipients_text,

@@ -231,6 +231,7 @@ export interface SettingsKeywordsTranslations {
   plan_feat_vanguard: string;
   info_login_alerts_title: string;
   external_link_warnings: string;
+  unsubscribe_confirm: string;
   settings_search_vacation_reply: string;
   auto_forward_tab_label: string;
   settings_search_external_accounts: string;
@@ -610,7 +611,14 @@ export interface CalendarTranslations {
   panel_previous_month: string;
   panel_next_month: string;
   panel_open_event: string;
-  panel_set_up: string;
+  panel_previous_day: string;
+  panel_next_day: string;
+  panel_show_month: string;
+  panel_hide_month: string;
+  panel_empty_day: string;
+  panel_save_failed: string;
+  panel_show_less: string;
+  panel_timeline_hint: string;
   beta_waitlist_start: string;
   beta_waitlist_features_title: string;
   beta_waitlist_info_title: string;
@@ -1276,6 +1284,7 @@ export interface CommonTranslations {
   app_name_calendar: string;
   app_current_tip: string;
   app_description_mail: string;
+  app_you_are_here: string;
   app_description_calendar: string;
   aster_account: string;
   workspace_title: string;
@@ -2479,6 +2488,9 @@ export interface CommonTranslations {
   enter_label_name: string;
   leaving_aster_mail: string;
   link_dialog_title: string;
+  unsubscribe_dialog_title: string;
+  unsubscribe_dialog_body: string;
+  unsubscribe_dialog_open: string;
   link_dialog_body: string;
   link_dialog_lockdown_title: string;
   link_dialog_lockdown_body: string;
@@ -3741,6 +3753,9 @@ export interface SettingsTranslations {
   recent_sign_ins: string;
   no_sign_in_history: string;
   external_link_warnings: string;
+  unsubscribe_confirm: string;
+  unsubscribe_confirm_enabled: string;
+  unsubscribe_confirm_disabled: string;
   external_link_warning_enabled: string;
   external_link_warning_disabled: string;
   ipfs_attachment_storage: string;

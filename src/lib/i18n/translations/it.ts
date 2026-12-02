@@ -249,6 +249,7 @@ export const it = {
     app_name_calendar: "Calendario",
     app_current_tip: "{{app}} (Attuale)",
     app_description_mail: "Email con crittografia end-to-end",
+    app_you_are_here: "Sei qui",
     app_description_calendar: "Calendario con crittografia end-to-end",
     aster_account: "Il mio account Aster",
     workspace_title: "Spazio di lavoro di {{name}} | Aster Mail",
@@ -1386,6 +1387,10 @@ export const it = {
     enter_label_name: "Inserisci nome etichetta",
     leaving_aster_mail: "Stai lasciando Aster Mail",
     link_dialog_title: "Aprire questo link?",
+    unsubscribe_dialog_title: "Aprire la pagina di annullamento dell’iscrizione?",
+    unsubscribe_dialog_body:
+      "Questa pagina è gestita dal mittente. Aprendola, il mittente saprà che il tuo indirizzo è attivo e la pagina potrebbe chiederti una conferma prima di annullare l’iscrizione.",
+    unsubscribe_dialog_open: "Apri pagina",
     link_dialog_body: "Questo link apre una pagina web esterna ad Aster Mail.",
     link_dialog_lockdown_title: "I link non si aprono in modalità isolamento",
     link_dialog_lockdown_body:
@@ -4402,6 +4407,11 @@ export const it = {
     recent_sign_ins: "Accessi recenti",
     no_sign_in_history: "Nessuna cronologia di accesso",
     external_link_warnings: "Avvisi link esterni",
+    unsubscribe_confirm: "Conferma annullamento iscrizione",
+    unsubscribe_confirm_enabled:
+      "Chiedi conferma prima di aprire la pagina di annullamento dell’iscrizione di un mittente",
+    unsubscribe_confirm_disabled:
+      "Le pagine di annullamento dell’iscrizione si aprono senza conferma",
     external_link_warning_enabled:
       "Mostra avviso prima di aprire link esterni nelle email",
     external_link_warning_disabled:
@@ -12518,7 +12528,14 @@ export const it = {
     panel_previous_month: "Mese precedente",
     panel_next_month: "Mese successivo",
     panel_open_event: "Apri in Calendario",
-    panel_set_up: "Per vedere qui i tuoi eventi, configura Aster Calendar.",
+    panel_previous_day: "Giorno precedente",
+    panel_next_day: "Giorno successivo",
+    panel_show_month: "Mostra mese",
+    panel_hide_month: "Nascondi mese",
+    panel_empty_day: "Nessun impegno. Per aggiungere un evento, fai clic su un orario.",
+    panel_save_failed: "Impossibile salvare l'evento. Riprova.",
+    panel_show_less: "Mostra meno",
+    panel_timeline_hint: "Cronologia del giorno. Per aggiungere un evento, fai clic su un orario o trascina.",
     beta_waitlist_start: "La beta dovrebbe iniziare il 1° novembre.",
     beta_waitlist_features_title: "Cosa include",
     beta_waitlist_info_title: "Informazioni sulla beta di Calendario",
@@ -13265,6 +13282,7 @@ export const it = {
     plan_feat_vanguard: "Aster Vanguard, Vanguard, protezione avanzata, blocco totale, modalità isolamento",
     info_login_alerts_title: "avvisi di accesso, notifica nuovo accesso, avvisi login",
     external_link_warnings: "avvisi link esterni, avviso link, link sospetti, conferma link",
+    unsubscribe_confirm: "annulla iscrizione, conferma annullamento iscrizione, mailing list",
     settings_search_vacation_reply: "risposta automatica, fuori ufficio, assenza, messaggio di assenza, risponditore automatico, ferie",
     auto_forward_tab_label: "inoltro automatico, inoltro, inoltra email, inoltra tutta la posta, reindirizza posta",
     settings_search_external_accounts: "account esterni, account collegati, sincronizzazione Gmail, recupera posta, altra casella",
