@@ -99,7 +99,10 @@ export async function assert_pgp_fallback_allowed(
   owner_pinned_before_send: boolean | undefined,
   identity_before_send: IdentityPinPresence | undefined,
 ): Promise<void> {
-  if (owner_pinned_before_send === true) return;
+  const owner_pinned =
+    owner_pinned_before_send ?? (await owner_key_pinned_before_send(recipient));
+
+  if (owner_pinned) return;
 
   const presence =
     identity_before_send ?? (await identity_pin_before_send(recipient));
