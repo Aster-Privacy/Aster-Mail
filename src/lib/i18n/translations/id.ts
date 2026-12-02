@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-// Indonesian locale. Product names, protocols, file formats, established loanwords, and example values retain their standard spelling where translation would be misleading.
 import type { Translations } from "../types";
 
 const with_id_keywords = (english: string, indonesian: string): string =>
@@ -7117,7 +7116,6 @@ export const id: Translations = {
       "Satu akun untuk semua layanan Aster. Gratis, aman, dan privat.",
     create_free_account: "Buat akun gratis",
     sign_in_existing: "Masuk ke akun yang sudah ada",
-    // Authentication and recovery flows, continued.
     your_new_aster_address: "Alamat Aster Mail baru Anda",
     profile_color: "Warna profil",
     secure_your_account: "Amankan akun Anda",
