@@ -28,6 +28,7 @@ import {
   try_decrypt_ratchet_body,
   resolve_inbound_pgp_body,
   has_inbound_pgp_block,
+  pgp_body_source,
   try_extract_mime_body,
   extract_subject_bundle,
   unwrap_bundle_html,
@@ -177,6 +178,7 @@ async function resolve_envelope_body(
   );
 
   resolved_html = sealed_html_source(resolved_html, ratchet_verified);
+  body_text = pgp_body_source(body_text, resolved_html, resolved_text);
   const pre_pgp_text = body_text;
 
   const pgp = await resolve_inbound_pgp_body(
