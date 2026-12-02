@@ -281,6 +281,7 @@ export const ar = {
       "هذا هو البريد الإلكتروني المستخدم لاسترداد حسابك",
     recovery_email_modal_description:
       "سيتم استخدام هذا البريد الإلكتروني لاسترداد حسابك إذا فقدت الوصول إليه.",
+    recovery_email_readable_notice: "لإرسال رسائل التحقق وإعادة تعيين كلمة المرور إلى هذا العنوان، يحتفظ Aster Mail بنسخة مقروءة منه على الخادم.",
     enter_recovery_email: "أدخل بريد الاسترداد",
     enter_valid_email: "أدخل بريدًا إلكترونيًا صالحًا",
     failed_to_save:
@@ -1915,6 +1916,10 @@ export const ar = {
     security_key_error_failed: "حدثت مشكلة في مفتاح الأمان. حاول مرة أخرى.",
     recovery_email_removed: "تمت إزالة بريد الاسترداد",
     recovery_email_hidden: "محفوظ في هذا الحساب",
+    recovery_email_delivery_description: "لتلقي رسائل إعادة تعيين كلمة المرور ورسائل الحساب على هذا العنوان، يحتاج Aster Mail إلى الاحتفاظ بنسخة مقروءة منه على الخادم.",
+    recovery_email_delivery_allow: "السماح ببريد الاسترداد",
+    recovery_email_delivery_allowed: "بريد الاسترداد مفعّل لهذا العنوان.",
+    recovery_email_delivery_failed: "تعذّر تفعيل بريد الاسترداد. أعد المحاولة.",
     failed_save_profile_color: "لم يُحفظ اختيار اللون. حاول مجددًا.",
     image_load_failed: "لم تُحمَّل هذه الصورة. جرّب تحديث الصفحة.",
     image_processing_failed: "تعذّر تجهيز هذه الصورة. جرّب ملفًا آخر.",
@@ -2370,10 +2375,10 @@ export const ar = {
     contact_count: "{{count}} جهات اتصال",
     tray_show: "إظهار Aster Mail",
     tray_quit: "إنهاء",
-    tray_troubleshooting: "إذا كانت النافذة فارغة",
-    tray_compat_on: "إعادة التشغيل في وضع التوافق",
-    tray_compat_off: "إعادة التشغيل مع تسريع الأجهزة",
-    tray_display_reset: "إعادة تعيين ذاكرة العرض المؤقتة وإعادة التشغيل",
+    tray_troubleshooting: "مشكلات العرض (نافذة فارغة أو سوداء)",
+    tray_compat_on: "استخدام وضع التوافق وإعادة التشغيل (يبقى مفعلا)",
+    tray_compat_off: "استخدام تسريع الأجهزة وإعادة التشغيل (الافتراضي)",
+    tray_display_reset: "مسح ذاكرة العرض المؤقتة وإعادة التشغيل",
     push_new_message: "لديك رسالة جديدة",
     new_reaction_body: "لديك تفاعل جديد",
     too_many_recipients_in_field:
@@ -2613,6 +2618,8 @@ export const ar = {
     recovery_codes_saved_confirm:
       "احفظ الرموز الجديدة قبل الإغلاق. تُعرض مرة واحدة فقط.",
     recovery_codes_saved_checkbox: "لقد حفظت رموز الاسترداد في مكان آمن.",
+    recovery_codes_backup_ahead:
+      "تعذر حفظ رموز الاسترداد لأن لدى هذا الجهاز نسخة احتياطية للاسترداد أحدث من تلك الموجودة على الخادم. تواصل مع الدعم للمساعدة.",
     recovery_codes_save_failed:
       "تعذر حفظ رموز الاسترداد على الخادم. حاول مرة أخرى.",
     recovery_codes_required_save_desc:
@@ -3336,6 +3343,7 @@ export const ar = {
     alias_delivery_log_reason_alias_rule: "أُسقِط بواسطة قاعدة",
     alias_delivery_log_reason_alias_disabled: "كان الاسم المستعار معطّلًا",
     alias_delivery_log_reason_unknown: "محظور",
+    alias_delivery_log_from: "من {{sender}}",
     alias_delivery_title: "التسليم",
     alias_delivery_folder: "تسليم إلى",
     alias_delivery_folder_desc:
@@ -4778,6 +4786,14 @@ export const ar = {
     hide_dock_on_close: "الإخفاء من Dock عند إغلاق النافذة",
     hide_dock_on_close_description:
       "عند إغلاق النافذة، يختفي Aster Mail من Dock ومن مبدّل التطبيقات ويستمر في العمل في شريط القائمة. لفتحه مرة أخرى، انقر على أيقونته في شريط القائمة.",
+    download_location: "موقع التنزيل",
+    download_location_description: "اختر المجلد الذي تُحفظ فيه الملفات التي تنزّلها.",
+    download_location_change: "تغيير",
+    download_location_reset: "إعادة تعيين",
+    download_location_changed: "تُحفظ التنزيلات الآن في المجلد الذي اخترته.",
+    download_location_reset_done: "تُحفظ التنزيلات الآن في مجلد التنزيلات.",
+    download_location_unwritable: "لا يمكنك حفظ التنزيلات في هذا المجلد. اختر مجلدًا آخر.",
+    download_location_unavailable: "هذا المجلد غير متاح، لذا تُحفظ التنزيلات في مجلد التنزيلات حتى يعود.",
     time_format: "تنسيق الوقت",
     time_format_description: "اختر كيفية عرض الوقت",
     twelve_hours: "12 ساعة",
@@ -6503,6 +6519,11 @@ export const ar = {
     import_folder_hint:
       "لا تجد بعض الرسائل؟ تحقق من مجلدي البريد العشوائي والمرسل - قد تكون الرسائل المستوردة مرتبة هناك.",
     n_failed_count: "{{count}} فشل",
+    import_failure_read_failed: "تعذرت قراءة {{count}} من الملف",
+    import_failure_prepare_failed: "تعذر تجهيز {{count}} للاستيراد",
+    import_failure_server_rejected: "لم يقبل الخادم {{count}}",
+    import_failure_upload_failed: "تعذر رفع {{count}}. تحقق من اتصالك.",
+    import_retry_failed: "إعادة محاولة العناصر الفاشلة",
     import_folders_skipped:
       "تعذر إنشاء {{count}} مجلد، لذلك توجد رسائله في صندوق الوارد.",
     import_folders_skipped_one:
@@ -9729,6 +9750,8 @@ export const ar = {
     unsubscribe: "إلغاء الاشتراك",
     copy_code: "نسخ الرمز",
     copy_code_value: "نسخ الرمز {{code}}",
+    code_card_title: "رمزك",
+    code_card_caption: "عثر Aster على هذا الرمز على جهازك.",
     copy_subject: "نسخ الموضوع",
     code_copied: "تم نسخ الرمز",
     subject_copied: "تم نسخ الموضوع",
@@ -10652,7 +10675,10 @@ export const ar = {
     fetching_auth_data: "جارٍ جلب بيانات المصادقة...",
     verifying_credentials: "جارٍ التحقق من بيانات الاعتماد...",
     sign_in_enhanced_unavailable: "تعذّر على Aster Mail استخدام الحماية المحسّنة لتسجيل الدخول لهذا الحساب، لذا لم يتم تسجيل دخولك بعد. إذا غيّرت كلمة المرور على جهاز آخر، فسجّل الدخول مرة أخرى للمتابعة بالحماية القياسية.",
+    sign_in_older_method_requested: "طلب الخادم من هذا الجهاز استخدام طريقة تسجيل الدخول الأقدم لحسابك، لذلك لم تسجّل الدخول بعد. يجب ألا يحدث هذا إلا إذا غيّرت كلمة المرور على جهاز آخر. إذا غيّرتها، فسجّل الدخول مرة أخرى للمتابعة. وإذا لم تغيّرها، فلا تسجّل الدخول على هذا الجهاز وتواصل مع الدعم.",
     sign_in_standard_protection: "الحماية المحسّنة لتسجيل الدخول غير متاحة حاليًا، لذلك سجّلت الدخول بالحماية القياسية.",
+    sign_in_enhanced_required: "تعذّر على Aster Mail استخدام الحماية المحسّنة لتسجيل الدخول، لذلك لم يتم تسجيل دخولك. لا يسجّل هذا الجهاز الدخول إلى هذا الحساب إلا بالحماية المحسّنة. أعد المحاولة بعد بضع دقائق.",
+    checkout_link_expired: "انتهت صلاحية رابط تسجيل الدخول هذا. سجّل الدخول باسم المستخدم وكلمة المرور.",
     decrypting_vault: "جارٍ فك تشفير خزنة المفاتيح...",
     getting_user_info: "جارٍ الحصول على معلومات المستخدم...",
     checkout_confirm_title: "إكمال تسجيل الدخول",
@@ -11150,8 +11176,6 @@ export const ar = {
     use_another_method: "استخدام طريقة تحقق أخرى",
     webauthn_not_supported:
       "هذا المتصفح لا يدعم مفاتيح الأمان. جرّب متصفحًا آخر، أو سجّل الدخول بكلمة المرور.",
-    account_flagged_notice:
-      "وضع نظام الأمان التلقائي لدينا قيودًا على حسابك مؤقتًا، وقد تكون بعض الميزات غير متاحة. بقية حسابك يعمل بشكل طبيعي. إذا كنت تعتقد أن هذا خطأ، فتواصل مع hello@astermail.org.",
     username_in_use: "اسم المستخدم هذا محجوز بالفعل. جرّب اسمًا آخر.",
     password_breach_warning:
       "ظهرت كلمة المرور هذه في خرق بيانات. يُفضل استخدام كلمة مرور مختلفة.",
@@ -11469,6 +11493,10 @@ export const ar = {
       "كلمة مرور الرسالة ضعيفة جدًا، لذلك لم تُرسل الرسالة. استخدم 12 حرفًا على الأقل، وأضف رقمًا أو رمزًا أو أحرفًا كبيرة وصغيرة.",
     recipient_key_untrusted:
       "تغير مفتاح تشفير أحد المستلمين، لذلك لم تُرسل الرسالة. لإرسالها، أكّد التغيير مع هذا الشخص بطريقة أخرى، ثم اختر الوثوق بالمفتاح الجديد.",
+    sent_copy_keys_missing:
+      "لا توجد مفاتيح تشفير منشورة لحسابك، لذلك قد لا تفتح نسخة هذه الرسالة في المرسلة على أجهزتك الأخرى.",
+    recipient_lane_key_refused:
+      "لم يجتز مفتاح التشفير المنشور لأحد المستلمين التحقق، لذلك لم تُرسل الرسالة. لن تنجح إعادة الإرسال حتى يفتح Aster وينشر مفاتيح جديدة. تم حفظ المسودة.",
     recipient_key_unreadable:
       "تعذرت قراءة مفتاح التشفير المحفوظ لأحد المستلمين على هذا الجهاز، لذلك لم تُرسل الرسالة. لإرسالها، أكّد المفتاح مع هذا الشخص بطريقة أخرى، ثم اختر الوثوق بالمفتاح الجديد.",
     key_trust_check_failed:
@@ -11520,6 +11548,7 @@ export const ar = {
     domain_reserved:
       "لا يمكنك استخدام astermail.org أو aster.cx هنا. استخدم نطاقًا آخر تملكه.",
     domain_invalid_format: "أدخل نطاقًا صالحًا.",
+    domain_www_prefix: "أدخل نطاقك بدون www.",
     domain_invalid_label:
       "أحد أجزاء هذا النطاق طويل جدًا أو قصير جدًا. تحقق من النطاق وحاول مجددًا.",
     domain_invalid_chars:
@@ -12997,6 +13026,7 @@ export const ar = {
     start_minimized: "البدء مصغرا, مصغر, في الخلفية, مخفي عند البدء, علبة النظام",
     close_to_tray: "الاستمرار في التشغيل عند الإغلاق, علبة النظام, في الخلفية, إغلاق إلى العلبة",
     hide_dock_on_close: "إخفاء من Dock, Dock, شريط القوائم, مبدل التطبيقات, إخفاء التطبيق",
+    download_location: "تنزيل, تنزيلات, مجلد, موقع الحفظ, حفظ في, مسار التنزيل, مرفقات",
     sidebar_mail_items: "عناصر البريد, الشريط الجانبي, صناديق البريد, المجلدات, إظهار المجلدات, إخفاء المجلدات",
     sidebar_show_all_folders: "المجلدات, إظهار كل المجلدات, مزيد من المجلدات, توسيع المجلدات, الشريط الجانبي",
     quick_preview_text: "نص المعاينة, معاينة, مقتطف, معاينة الرسالة, أسطر المعاينة",

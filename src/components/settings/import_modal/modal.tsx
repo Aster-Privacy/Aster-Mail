@@ -46,6 +46,12 @@ import {
   summarize_import_placement,
   tag_tokens_for_email,
 } from "./helpers";
+import {
+  IMPORT_FAILURE_CAUSES,
+  IMPORT_FAILURE_LABEL_KEYS,
+  type ImportFailureCause,
+  type ImportFailureReason,
+} from "./import_failures";
 import { find_import_tag, resolve_import_tags } from "./import_tags";
 import { find_import_folder, resolve_import_folders } from "./import_folders";
 
@@ -182,7 +188,15 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
     trash_count?: number;
     trash_mode?: ImportTrashMode;
     warnings?: string[];
+    failure_reasons?: ImportFailureReason[];
+    retry_count?: number;
   } | null>(null);
+  const last_import_ref = useRef<{
+    collection: ImportCollection;
+    source: ImportSource;
+    trash_mode: ImportTrashMode;
+  } | null>(null);
+  const retry_indices_ref = useRef<Set<number>>(new Set());
   const [pending_import, set_pending_import] = useState<{
     collection: ImportCollection;
     source: ImportSource;
@@ -268,8 +282,15 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
       collection: ImportCollection,
       source: ImportSource,
       chosen_trash_mode: ImportTrashMode = DEFAULT_IMPORT_TRASH_MODE,
+      only_indices: Set<number> | null = null,
     ) => {
       const emails = collection.summaries;
+
+      last_import_ref.current = {
+        collection,
+        source,
+        trash_mode: chosen_trash_mode,
+      };
 
       if (!vault) {
         set_error(t("common.encryption_vault_not_available"));
@@ -507,8 +528,11 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
         const linked_hashes = new Set<string>();
         const link_entries: LinkRoutingEntry[] = [];
+        const refile_candidates: { hash: string; email: ParsedEmail }[] = [];
 
         emails.forEach((email, index) => {
+          if (only_indices && !only_indices.has(index)) return;
+
           const hash = message_id_hashes.get(email.message_id);
 
           if (hash && existing_hashes.has(hash) && !linked_hashes.has(hash)) {
@@ -525,6 +549,16 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
             if (routing.routing_token || routing.sender_alias_hash) {
               link_entries.push({ message_id_hash: hash, ...routing });
+            }
+
+            const duplicate_disposition = classify_import_email(email);
+
+            if (
+              !duplicate_disposition.skip &&
+              !duplicate_disposition.is_trashed &&
+              duplicate_disposition.custom_labels.length > 0
+            ) {
+              refile_candidates.push({ hash, email });
             }
           }
 
@@ -587,35 +621,21 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
         let too_large_count = 0;
         let store_duplicate_count = 0;
         let invalid_count = 0;
+        const failures = new Map<number, ImportFailureCause>();
+        const failure_counts = new Map<ImportFailureCause, number>();
+        const note_failure = (
+          cause: ImportFailureCause,
+          index: number | null,
+          amount = 1,
+        ) => {
+          if (index !== null) failures.set(index, cause);
+          failure_counts.set(cause, (failure_counts.get(cause) ?? 0) + amount);
+        };
 
-        if (emails_to_import.length === 0) {
-          await update_active_job({
-            status: "completed",
-            processed_emails: 0,
-            skipped_emails:
-              duplicate_count +
-              drafts_skipped_count +
-              (chosen_trash_mode === "skip" ? trash_count : 0),
-            failed_emails: 0,
-          });
-
-          set_import_result({
-            imported: 0,
-            duplicates: duplicate_count,
-            drafts_skipped: drafts_skipped_count,
-            invalid: 0,
-            failed: 0,
-            trash_count,
-            trash_mode: chosen_trash_mode,
-          });
-          set_step("complete");
-
-          return;
-        }
-
-        // Create destination folders only for emails that will actually be
-        // imported, so a fully-duplicate re-import leaves no empty folders.
-        const source_folders = extract_source_folders(emails_to_import);
+        const source_folders = extract_source_folders([
+          ...emails_to_import,
+          ...refile_candidates.map((candidate) => candidate.email),
+        ]);
         let new_label_count = 0;
         let skipped_folder_count = 0;
 
@@ -662,6 +682,66 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
             folder_count: folder_token_map.size,
             new_labels: new_label_count,
           });
+        }
+
+        const refile_entries: LinkRoutingEntry[] = [];
+
+        for (const candidate of refile_candidates) {
+          const target = folder_for_email(candidate.email, folder_token_map);
+
+          if (target) {
+            refile_entries.push({
+              message_id_hash: candidate.hash,
+              folder_token: target,
+            });
+          }
+        }
+
+        for (
+          let i = 0;
+          i < refile_entries.length;
+          i += DUPLICATE_CHECK_BATCH_SIZE
+        ) {
+          try {
+            const refile_response = await link_imported_routing(
+              job_id!,
+              refile_entries.slice(i, i + DUPLICATE_CHECK_BATCH_SIZE),
+            );
+
+            if ((refile_response.data?.linked_count ?? 0) > 0) {
+              invalidate_mail_cache();
+            }
+          } catch (caught) {
+            ignore_error(
+              "components/settings/import_modal/modal:refile_duplicates",
+              caught,
+            );
+          }
+        }
+
+        if (emails_to_import.length === 0) {
+          await update_active_job({
+            status: "completed",
+            processed_emails: 0,
+            skipped_emails:
+              duplicate_count +
+              drafts_skipped_count +
+              (chosen_trash_mode === "skip" ? trash_count : 0),
+            failed_emails: 0,
+          });
+
+          set_import_result({
+            imported: 0,
+            duplicates: duplicate_count,
+            drafts_skipped: drafts_skipped_count,
+            invalid: 0,
+            failed: 0,
+            trash_count,
+            trash_mode: chosen_trash_mode,
+          });
+          set_step("complete");
+
+          return;
         }
 
         const source_tags = extract_source_tags(emails_to_import);
@@ -721,6 +801,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
         let attachments_filled = 0;
         let attachment_daily_limit = false;
         let encrypted_batch: EncryptedImportEmail[] = [];
+        let encrypted_batch_indices: number[] = [];
         let encrypted_batch_bytes = 0;
 
         const report_store_progress = () => {
@@ -735,8 +816,10 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
         const flush_batch = async () => {
           const batch = encrypted_batch;
+          const batch_indices = encrypted_batch_indices;
 
           encrypted_batch = [];
+          encrypted_batch_indices = [];
           encrypted_batch_bytes = 0;
           if (batch.length === 0) return;
 
@@ -764,6 +847,12 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
             failed_count += outcome.failed;
             too_large_count += outcome.too_large;
+            if (outcome.failed > 0) {
+              note_failure("server_rejected", null, outcome.failed);
+              for (const index of batch_indices) {
+                failures.set(index, "server_rejected");
+              }
+            }
 
             if (store_response.data.quota_exceeded) {
               quota_exceeded = true;
@@ -773,6 +862,10 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
             }
           } else {
             failed_count += batch.length;
+            note_failure("upload_failed", null, batch.length);
+            for (const index of batch_indices) {
+              failures.set(index, "upload_failed");
+            }
           }
 
           report_store_progress();
@@ -793,6 +886,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
             invalid_count++;
           } else if (!item.email || !hash) {
             failed_count++;
+            note_failure("read_failed", item.index);
           } else {
             try {
               const email = item.email;
@@ -900,11 +994,13 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                 }
 
                 encrypted_batch.push(encrypted);
+                encrypted_batch_indices.push(item.index);
                 encrypted_batch_bytes += email_bytes;
               }
             } catch (error) {
               if (import.meta.env.DEV) console.error(error);
               failed_count++;
+              note_failure("prepare_failed", item.index);
             }
           }
 
@@ -943,8 +1039,17 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
           ? 0
           : count_attachment_messages(emails);
 
+        retry_indices_ref.current = new Set(failures.keys());
+
         set_import_result({
           imported: imported_count,
+          failure_reasons: IMPORT_FAILURE_CAUSES.filter((cause) =>
+            failure_counts.has(cause),
+          ).map((cause) => ({
+            cause,
+            count: failure_counts.get(cause) ?? 0,
+          })),
+          retry_count: failures.size,
           duplicates: Math.max(0, total_duplicates - attachments_filled),
           attachments_filled,
           attachment_daily_limit,
@@ -1137,6 +1242,30 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
       release_unload_guard();
     }
   }, [pending_import, process_emails, trash_mode]);
+
+  const handle_retry_failed = useCallback(async () => {
+    const last = last_import_ref.current;
+    const indices = retry_indices_ref.current;
+
+    if (!last || indices.size === 0) return;
+
+    const release_unload_guard = hold_import_unload_guard();
+
+    cancel_ref.current = false;
+    set_is_cancelling(false);
+    set_import_result(null);
+
+    try {
+      await process_emails(
+        last.collection,
+        last.source,
+        last.trash_mode,
+        new Set(indices),
+      );
+    } finally {
+      release_unload_guard();
+    }
+  }, [process_emails]);
 
   const handle_back_from_review = useCallback(() => {
     set_pending_import(null);
@@ -1584,6 +1713,22 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                       count: import_result.failed,
                     })}
                   </p>
+                )}
+                {(import_result.failure_reasons ?? []).map((reason) => (
+                  <p key={reason.cause} className="text-xs text-txt-muted">
+                    {t(IMPORT_FAILURE_LABEL_KEYS[reason.cause], {
+                      count: reason.count,
+                    })}
+                  </p>
+                ))}
+                {(import_result.retry_count ?? 0) > 0 && (
+                  <button
+                    className="text-xs font-medium text-accent underline"
+                    type="button"
+                    onClick={handle_retry_failed}
+                  >
+                    {t("settings.import_retry_failed")}
+                  </button>
                 )}
                 {(import_result.folders_skipped ?? 0) > 0 && (
                   <p className="text-xs text-amber-500">

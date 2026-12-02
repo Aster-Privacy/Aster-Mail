@@ -38,6 +38,7 @@ import {
   dismiss_peer_identity_event,
   get_message_sender_identity,
   record_message_sender_identity,
+  record_peer_identity_event,
   type SenderIdentityStatus,
 } from "./ratchet_verification_status";
 import {
@@ -513,14 +514,17 @@ export async function accept_endorsed_sender_rotation(
           sender_identity_key,
           verification.endorsers,
         ))) {
-        return false;
+        return null;
       }
 
-      if (!persist) return true;
+      if (!persist) return "ok";
 
-      if (!(await adopt_endorsed_identity_in_lock(slot, sender_identity_key))) {
-        return false;
-      }
+      const adopted = await adopt_endorsed_identity_in_lock(
+        slot,
+        sender_identity_key,
+      );
+
+      if (!adopted) return null;
 
       const history = await read_sender_history(slot);
       const remembered = history.state === "found" ? history.value : [];
@@ -536,12 +540,16 @@ export async function accept_endorsed_sender_rotation(
         );
       }
 
-      return true;
+      return adopted;
     });
 
-    if (accepted && persist) dismiss_peer_identity_event(peer.address);
+    if (accepted === "rotated") {
+      record_peer_identity_event(peer.address, "rotated");
+    } else if (accepted && persist) {
+      dismiss_peer_identity_event(peer.address);
+    }
 
-    return accepted;
+    return accepted !== null;
   } catch {
     return false;
   }

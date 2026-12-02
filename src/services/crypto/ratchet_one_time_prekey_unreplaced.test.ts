@@ -164,6 +164,7 @@ import {
 } from "@/services/crypto/ratchet_manager";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 import { array_to_base64 } from "@/services/crypto/base64";
+import { clear_prekey_consumed_memory } from "@/services/crypto/prekey_consumed_log";
 
 const SENDER = "davidw@astermail.org";
 const RECIPIENT = "hello@astermail.org";
@@ -309,6 +310,8 @@ async function make_pair(offer?: OneTimeOffer) {
 
   return { receiver_vault, sender_vault };
 }
+
+beforeEach(() => clear_prekey_consumed_memory());
 
 describe("a fresh opening message that does not replace the stored session", () => {
   beforeEach(() => {

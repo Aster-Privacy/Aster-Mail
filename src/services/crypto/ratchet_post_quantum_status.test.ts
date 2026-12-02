@@ -33,6 +33,8 @@ const h = vi.hoisted(() => ({
   flagged: [] as string[],
   identity: null as Record<string, unknown> | null,
   signed_pq_seen: false,
+  pq_seen: false,
+  identity_down: false,
 }));
 
 vi.mock("../api/keys", () => ({
@@ -50,7 +52,7 @@ vi.mock("./ratchet_identity_pin", async (import_original) => ({
   read_peer_downgrade_floor: vi.fn(async () => ({
     x3dh_version: 0,
     bound_at: {},
-    pq_seen: h.signed_pq_seen,
+    pq_seen: h.pq_seen || h.signed_pq_seen,
     pq_signed_seen: h.signed_pq_seen,
   })),
   flag_recipient_untrusted: vi.fn(async (pin_id: string) => {
@@ -81,10 +83,21 @@ vi.mock("./ratchet_state_store", () => ({
 vi.mock("./ratchet_prekey_bundle", () => ({
   detect_identity_pin_drift: vi.fn(),
   fetch_prekey_bundle: vi.fn(async () => h.bundle),
-  fetch_ratchet_identity: vi.fn(async () => h.identity),
+  fetch_ratchet_identity: vi.fn(async () => {
+    if (h.identity_down) {
+      const { RatchetLookupUnavailableError } = await import(
+        "./ratchet_lookup_outcome"
+      );
+
+      throw new RatchetLookupUnavailableError();
+    }
+
+    return h.identity;
+  }),
 }));
 
 import { recipient_post_quantum_status } from "./ratchet_encrypt";
+import { check_owner_key_pin } from "./ratchet_identity_pin";
 
 const pq_key = btoa(String.fromCharCode(...new Uint8Array(1184).fill(7)));
 
@@ -116,6 +129,36 @@ describe("recipient_post_quantum_status", () => {
     h.flagged = [];
     h.identity = null;
     h.signed_pq_seen = false;
+    h.pq_seen = false;
+    h.identity_down = false;
+  });
+
+  it("does not report an existing session as lacking post-quantum when the identity lookup fails", async () => {
+    h.bootstrap = signed_session();
+    h.identity_down = true;
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).rejects.toThrow("ratchet key lookup unavailable");
+  });
+
+  it("reports downgraded when a peer that used a post-quantum key publishes a bundle without one", async () => {
+    h.verification = { verdict: "legacy", format: "hash", strict: false };
+    h.bundle = { kem_identity_key: "kem", signed_prekey: "spk", signed_prekey_signature: "sig" };
+    h.pq_seen = true;
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("downgraded");
+  });
+
+  it("reports unsupported for a peer that never used a post-quantum key", async () => {
+    h.verification = { verdict: "legacy", format: "hash", strict: false };
+    h.bundle = { kem_identity_key: "kem", signed_prekey: "spk", signed_prekey_signature: "sig" };
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("unsupported");
   });
 
   it("reports supported for a verified bundle whose signature covers the post-quantum key", async () => {
@@ -211,6 +254,18 @@ describe("recipient_post_quantum_status", () => {
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
     ).resolves.toBe("unsupported");
+  });
+
+  it("reads the owner key pin without writing it during a status check", async () => {
+    vi.mocked(check_owner_key_pin).mockClear();
+    h.owner_pin = "first";
+
+    await recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b");
+
+    expect(vi.mocked(check_owner_key_pin)).toHaveBeenCalled();
+    for (const call of vi.mocked(check_owner_key_pin).mock.calls) {
+      expect(call[3]).toBe(false);
+    }
   });
 
   it("reports untrusted when the owner key differs from the pinned one", async () => {

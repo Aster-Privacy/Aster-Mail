@@ -37,6 +37,7 @@ import { trigger_download } from "@/utils/download_blob";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { Spinner } from "@/components/ui/spinner";
 import { show_toast } from "@/components/toast/simple_toast";
+import { clear_local_storage_keeping_login_v3_pins } from "@/services/crypto/login_v3";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth } from "@/contexts/auth_context";
@@ -320,7 +321,7 @@ export function DeveloperSection() {
 
   const handle_clear_cache = async () => {
     set_confirm_clear_cache(false);
-    localStorage.clear();
+    clear_local_storage_keeping_login_v3_pins();
     sessionStorage.clear();
     if ("caches" in window) {
       const cache_names = await caches.keys();

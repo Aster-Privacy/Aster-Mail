@@ -41,6 +41,7 @@ const SUMMARY_HEADER_KEYS = [
   "in-reply-to",
   "references",
   "x-gmail-labels",
+  "x-gmail-labels-raw",
   "x-keywords",
 ];
 

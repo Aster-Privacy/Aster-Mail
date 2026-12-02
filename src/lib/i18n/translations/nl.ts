@@ -287,6 +287,7 @@ export const nl = {
       "Dit is het e-mailadres dat wordt gebruikt om je account te herstellen",
     recovery_email_modal_description:
       "Dit e-mailadres wordt gebruikt om je account te herstellen als je de toegang verliest.",
+    recovery_email_readable_notice: "Om verificatie- en wachtwoordherstelberichten naar dit adres te sturen, bewaart Aster Mail een leesbare kopie ervan op de server.",
     enter_recovery_email: "Voer herstel-e-mailadres in",
     enter_valid_email: "Voer een geldig e-mailadres in",
     failed_to_save:
@@ -1958,6 +1959,10 @@ export const nl = {
     profile: "Profiel",
     recovery_email_removed: "Herstele-mailadres verwijderd",
     recovery_email_hidden: "Opgeslagen in dit account",
+    recovery_email_delivery_description: "Om berichten over wachtwoordherstel en je account op dit adres te ontvangen, moet Aster Mail er een leesbare kopie van op de server bewaren.",
+    recovery_email_delivery_allow: "Herstelmail toestaan",
+    recovery_email_delivery_allowed: "Herstelmail staat aan voor dit adres.",
+    recovery_email_delivery_failed: "Herstelmail kon niet worden ingeschakeld. Probeer het opnieuw.",
     recovery_pdf_account: "Account:",
     recovery_pdf_code_used_once: "Elke code kan maar een keer worden gebruikt",
     recovery_pdf_footer: "Aster Mail - End-to-end versleutelde e-mail",
@@ -2255,10 +2260,10 @@ export const nl = {
     contact_count: "{{count}} contacten",
     tray_show: "Aster Mail tonen",
     tray_quit: "Stop",
-    tray_troubleshooting: "Als het venster leeg blijft",
-    tray_compat_on: "Opnieuw starten in compatibiliteitsmodus",
-    tray_compat_off: "Opnieuw starten met hardwareversnelling",
-    tray_display_reset: "Weergavecache herstellen en opnieuw starten",
+    tray_troubleshooting: "Weergaveproblemen (leeg of zwart venster)",
+    tray_compat_on: "Compatibiliteitsmodus gebruiken en opnieuw starten (blijft aan)",
+    tray_compat_off: "Hardwareversnelling gebruiken en opnieuw starten (standaard)",
+    tray_display_reset: "Weergavecache wissen en opnieuw starten",
     push_new_message: "Je hebt een nieuw bericht",
     new_reaction_body: "Je hebt een nieuwe reactie",
     too_many_recipients_in_field:
@@ -3203,6 +3208,7 @@ export const nl = {
     alias_delivery_log_reason_alias_rule: "Verwijderd door regel",
     alias_delivery_log_reason_alias_disabled: "Alias was uitgeschakeld",
     alias_delivery_log_reason_unknown: "Geblokkeerd",
+    alias_delivery_log_from: "Van {{sender}}",
     alias_delivery_title: "Bezorging",
     alias_delivery_folder: "Bezorgen in",
     alias_delivery_folder_desc:
@@ -4050,6 +4056,8 @@ export const nl = {
       "Sla de nieuwe codes op voordat je dit venster sluit. Ze worden maar één keer getoond.",
     recovery_codes_saved_checkbox:
       "Ik heb mijn herstelcodes op een veilige plek opgeslagen.",
+    recovery_codes_backup_ahead:
+      "Je herstelcodes konden niet worden opgeslagen, omdat dit apparaat een nieuwere herstelback-up heeft dan de server. Neem contact op met support.",
     recovery_codes_save_failed:
       "Je herstelcodes konden niet op de server worden opgeslagen. Probeer het opnieuw.",
     recovery_codes_required_save_desc:
@@ -4632,6 +4640,14 @@ export const nl = {
     hide_dock_on_close: "Verbergen uit het Dock als je het venster sluit",
     hide_dock_on_close_description:
       "Als je het venster sluit, verdwijnt Aster Mail uit het Dock en de appkiezer en blijft het actief in de menubalk. Klik op het symbool in de menubalk om het weer te openen.",
+    download_location: "Downloadlocatie",
+    download_location_description: "Kies de map waarin je gedownloade bestanden worden opgeslagen.",
+    download_location_change: "Wijzigen",
+    download_location_reset: "Herstellen",
+    download_location_changed: "Downloads worden nu opgeslagen in de map die je hebt gekozen.",
+    download_location_reset_done: "Downloads worden nu opgeslagen in je map Downloads.",
+    download_location_unwritable: "Je kunt geen downloads opslaan in deze map. Kies een andere map.",
+    download_location_unavailable: "Deze map is niet beschikbaar. Totdat hij terug is, worden downloads opgeslagen in je map Downloads.",
     time_format: "Tijdnotatie",
     time_format_description: "Kies hoe de tijd wordt weergegeven",
     twelve_hours: "12 uur",
@@ -6365,6 +6381,11 @@ export const nl = {
     import_folder_hint:
       "Sommige e-mails niet gevonden? Controleer de mappen Spam en Verzonden - geïmporteerde e-mails kunnen daar worden gesorteerd.",
     n_failed_count: "{{count}} mislukt",
+    import_failure_read_failed: "{{count}} konden niet uit het bestand worden gelezen",
+    import_failure_prepare_failed: "{{count}} konden niet worden voorbereid voor import",
+    import_failure_server_rejected: "{{count}} zijn niet door de server geaccepteerd",
+    import_failure_upload_failed: "{{count}} konden niet worden geüpload. Controleer je verbinding.",
+    import_retry_failed: "Mislukte opnieuw proberen",
     import_folders_skipped:
       "{{count}} map kon niet worden aangemaakt, dus de berichten daaruit staan in je postvak IN.",
     import_folders_skipped_one:
@@ -9890,6 +9911,8 @@ export const nl = {
     unsubscribe: "Uitschrijven",
     copy_code: "Code kopiëren",
     copy_code_value: "Code {{code}} kopiëren",
+    code_card_title: "Je code",
+    code_card_caption: "Aster heeft deze code op je apparaat gevonden.",
     copy_subject: "Onderwerp kopiëren",
     code_copied: "Code gekopieerd",
     subject_copied: "Onderwerp gekopieerd",
@@ -10811,7 +10834,10 @@ export const nl = {
     fetching_auth_data: "Authenticatiegegevens ophalen...",
     verifying_credentials: "Inloggegevens verifiëren...",
     sign_in_enhanced_unavailable: "Aster Mail kon de uitgebreide aanmeldbeveiliging voor dit account niet gebruiken, dus je bent nog niet aangemeld. Als je je wachtwoord op een ander apparaat hebt gewijzigd, meld je dan opnieuw aan om verder te gaan met standaardbeveiliging.",
+    sign_in_older_method_requested: "De server heeft dit apparaat gevraagd de oudere inlogmethode voor je account te gebruiken, dus je bent nog niet ingelogd. Dit hoort alleen te gebeuren als je je wachtwoord op een ander apparaat hebt gewijzigd. Als je het hebt gewijzigd, log je opnieuw in om door te gaan. Als je dat niet hebt gedaan, log dan niet in op dit apparaat en neem contact op met support.",
     sign_in_standard_protection: "Uitgebreide aanmeldbeveiliging is nu niet beschikbaar, dus je bent aangemeld met standaardbeveiliging.",
+    sign_in_enhanced_required: "Aster Mail kon de uitgebreide aanmeldbeveiliging niet gebruiken, dus je bent niet aangemeld. Dit apparaat meldt zich bij dit account alleen aan met uitgebreide beveiliging. Probeer het over een paar minuten opnieuw.",
+    checkout_link_expired: "Deze aanmeldlink is verlopen. Meld je aan met je gebruikersnaam en wachtwoord.",
     decrypting_vault: "Je sleutelkluis ontsleutelen...",
     getting_user_info: "Gebruikersinformatie ophalen...",
     checkout_confirm_title: "Aanmelden voltooien",
@@ -11334,8 +11360,6 @@ export const nl = {
     use_another_method: "Een andere verificatiemethode gebruiken",
     webauthn_not_supported:
       "Deze browser ondersteunt geen beveiligingssleutels. Probeer een andere browser of log in met je wachtwoord.",
-    account_flagged_notice:
-      "Ons geautomatiseerde beveiligingssysteem heeft tijdelijk beperkingen op je account geplaatst, en sommige functies zijn mogelijk niet beschikbaar. De rest van je account werkt normaal. Denk je dat dit een vergissing is, neem dan contact op met hello@astermail.org.",
     username_in_use:
       "Deze gebruikersnaam is al in gebruik. Probeer een andere.",
     password_breach_warning:
@@ -11680,6 +11704,10 @@ export const nl = {
       "Het berichtwachtwoord is te zwak, dus het bericht is niet verstuurd. Gebruik minstens 12 tekens met een cijfer, een symbool of hoofdletters en kleine letters.",
     recipient_key_untrusted:
       "De versleutelingssleutel van een ontvanger is gewijzigd, dus het bericht is niet verstuurd. Bevestig de wijziging op een andere manier en kies daarna Nieuwe sleutel vertrouwen.",
+    sent_copy_keys_missing:
+      "Je account heeft geen gepubliceerde versleutelingssleutels, dus de kopie van dit bericht in Verzonden opent mogelijk niet op je andere apparaten.",
+    recipient_lane_key_refused:
+      "De gepubliceerde versleutelingssleutel van een ontvanger is niet door de controle gekomen, dus het bericht is niet verzonden. Opnieuw verzenden werkt pas als diegene Aster opent en nieuwe sleutels publiceert. Je concept is opgeslagen.",
     recipient_key_unreadable:
       "De opgeslagen versleutelingssleutel van een ontvanger kan op dit apparaat niet worden gelezen, dus het bericht is niet verstuurd. Bevestig de sleutel op een andere manier en kies daarna Nieuwe sleutel vertrouwen.",
     key_trust_check_failed:
@@ -11741,6 +11769,7 @@ export const nl = {
     domain_reserved:
       "Je kunt astermail.org of aster.cx hier niet gebruiken. Gebruik een ander domein dat je bezit.",
     domain_invalid_format: "Voer een geldig domein in.",
+    domain_www_prefix: "Voer je domein in zonder www.",
     domain_invalid_label:
       "Een deel van dit domein is te lang of te kort. Controleer het domein en probeer het opnieuw.",
     domain_invalid_chars:
@@ -13236,6 +13265,7 @@ export const nl = {
     start_minimized: "geminimaliseerd, achtergrond, verborgen bij start, systeemvak",
     close_to_tray: "systeemvak, achtergrond, actief blijven, sluiten, op de achtergrond draaien",
     hide_dock_on_close: "dock, menubalk, app-wisselaar, app verbergen",
+    download_location: "download, downloads, map, opslaglocatie, opslaan in, downloadpad, bijlagen",
     sidebar_mail_items: "zijbalk, mailboxen, mappen, mappen tonen, mappen verbergen",
     sidebar_show_all_folders: "mappen, alle mappen tonen, meer mappen, mappen uitvouwen, zijbalk",
     quick_preview_text: "voorbeeld, fragment, berichtvoorbeeld, voorbeeldregels",

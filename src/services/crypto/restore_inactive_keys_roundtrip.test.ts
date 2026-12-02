@@ -51,6 +51,15 @@ vi.mock("../account_manager", () => ({
   }),
 }));
 
+vi.mock("../api/sync_format_readiness", async (import_original) => ({
+  ...(await import_original<typeof import("../api/sync_format_readiness")>()),
+  get_sync_format_readiness: async () => ({
+    ratchet_sync_bound: false,
+    recovery_backup_bound: false,
+    known: true,
+  }),
+}));
+
 vi.mock("./account_key_loader", () => ({
   load_account_keys_for_session: vi.fn().mockResolvedValue(0),
 }));

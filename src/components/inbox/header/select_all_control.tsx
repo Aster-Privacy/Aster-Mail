@@ -131,7 +131,7 @@ export function SelectAllControl({
             />
           </span>
           {show_label && (
-            <span className="hidden pe-2 text-[13px] text-[var(--text-muted)] sm:inline">
+            <span className="hidden pe-2 text-[13px] text-[var(--text-muted)] sm:inline @max-[330px]/listbar:hidden!">
               {label}
             </span>
           )}

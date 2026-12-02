@@ -79,8 +79,17 @@ import {
   matches_stored_code,
 } from "@/services/crypto/recovery_key";
 import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
-import { current_recovery_backup_binding } from "@/services/crypto/recovery_backup_refresh";
-import { raise_recovery_backup_floor } from "@/services/crypto/recovery_backup_floor";
+import {
+  current_recovery_backup_binding,
+  current_share_set_context,
+  is_recovery_backup_outdated,
+  is_recovery_backup_too_far,
+  refused_backup_generation,
+} from "@/services/crypto/recovery_backup_refresh";
+import {
+  is_backup_ahead,
+  raise_recovery_backup_floor,
+} from "@/services/crypto/recovery_backup_floor";
 import {
   save_recovery_backup,
   verify_codes_step_up,
@@ -95,6 +104,7 @@ import {
   read_kdf_version,
 } from "@/services/crypto/login_proof";
 import { step_up_key_assertion_if_enrolled } from "@/services/api/webauthn";
+import { STEP_UP_REQUIRED_CODE } from "@/services/api/step_up";
 import { user_facing_error } from "@/utils/user_facing_error";
 
 interface SaltResponse {
@@ -111,6 +121,7 @@ interface DisplayCode {
 export type RecoveryCodesModalMode = "show" | "regenerate";
 
 const DEFER_AFTER_REJECTED_ATTEMPTS = 3;
+const MAX_BACKUP_REFUSAL_RETRIES = 1;
 
 function is_same_code_set(
   stored: readonly string[] | null | undefined,
@@ -323,6 +334,9 @@ export function RecoveryCodesModal({
     new_codes: string[],
     recovery_key: Uint8Array,
   ) => {
+    let refused_generation: number | null = null;
+    let backup_refusals = 0;
+
     for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
       const latest = await read_latest_vault(passphrase);
 
@@ -352,11 +366,29 @@ export function RecoveryCodesModal({
         };
       }
 
-      const binding = await current_recovery_backup_binding(latest.vault);
+      const context = await current_share_set_context();
+      const binding = await current_recovery_backup_binding(
+        latest.vault,
+        context.server_generation,
+        refused_generation ?? 0,
+      );
+
+      if (is_backup_ahead(binding, refused_generation)) {
+        return {
+          status: "failed" as const,
+          failed: t("settings.recovery_codes_backup_ahead"),
+        };
+      }
+
       const updated_vault = {
         ...latest.vault,
         recovery_codes: new_codes,
-        ...(binding ? { recovery_backup_generation: binding.generation } : {}),
+        ...(binding
+          ? {
+              recovery_backup_generation: binding.generation,
+              recovery_backup_v2: true,
+            }
+          : {}),
       };
       const new_backup = await encrypt_vault_backup(
         await build_backup_vault(updated_vault, passphrase),
@@ -366,6 +398,7 @@ export function RecoveryCodesModal({
       const new_shares = await generate_all_recovery_shares(
         new_codes,
         recovery_key,
+        context.share_options,
       );
       const vault_write = await prepare_vault_write(
         updated_vault,
@@ -394,7 +427,43 @@ export function RecoveryCodesModal({
         ),
       );
 
+      if (is_recovery_backup_outdated(save_response)) {
+        if (backup_refusals >= MAX_BACKUP_REFUSAL_RETRIES) {
+          const out_of_reach =
+            is_recovery_backup_too_far(save_response) &&
+            is_backup_ahead(
+              binding,
+              refused_backup_generation(
+                save_response,
+                binding?.generation ?? 0,
+              ),
+            );
+
+          return {
+            status: "failed" as const,
+            failed: t(
+              out_of_reach
+                ? "settings.recovery_codes_backup_ahead"
+                : "settings.recovery_codes_save_failed",
+            ),
+          };
+        }
+        backup_refusals += 1;
+        refused_generation = refused_backup_generation(
+          save_response,
+          binding?.generation ?? 0,
+        );
+        continue;
+      }
+
       if (is_vault_conflict(save_response)) continue;
+
+      if (
+        save_response.status === 403 &&
+        save_response.server_code === STEP_UP_REQUIRED_CODE
+      ) {
+        return { status: "step_up_required" as const };
+      }
 
       if (save_response.error || !save_response.data?.success) {
         return {
@@ -476,6 +545,12 @@ export function RecoveryCodesModal({
         );
         on_saved();
         on_close();
+
+        return;
+      }
+
+      if (saved.status === "step_up_required") {
+        set_step("verify");
 
         return;
       }

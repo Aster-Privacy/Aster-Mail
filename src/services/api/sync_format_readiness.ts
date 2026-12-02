@@ -28,11 +28,13 @@ const READINESS_TTL_MS = 5 * 60 * 1000;
 export interface SyncFormatReadiness {
   ratchet_sync_bound: boolean;
   recovery_backup_bound: boolean;
+  known: boolean;
 }
 
-const NOT_READY: SyncFormatReadiness = {
+const UNKNOWN: SyncFormatReadiness = {
   ratchet_sync_bound: false,
   recovery_backup_bound: false,
+  known: false,
 };
 
 let readiness_cache: {
@@ -58,17 +60,30 @@ export async function get_sync_format_readiness(): Promise<SyncFormatReadiness> 
       recovery_backup_v2_ready?: unknown;
     }>("/crypto/v1/ratchet/sync-format-readiness", { cache_ttl: 0 });
 
-    if (response.error || !response.data) return NOT_READY;
+    if (response.status === 404) {
+      const legacy = {
+        ratchet_sync_bound: false,
+        recovery_backup_bound: false,
+        known: true,
+      };
+
+      readiness_cache = { readiness: legacy, fetched_at: Date.now() };
+
+      return legacy;
+    }
+
+    if (response.error || !response.data) return UNKNOWN;
 
     const readiness = {
       ratchet_sync_bound: response.data.ratchet_sync_v3_ready === true,
       recovery_backup_bound: response.data.recovery_backup_v2_ready === true,
+      known: true,
     };
 
     readiness_cache = { readiness, fetched_at: Date.now() };
 
     return readiness;
   } catch {
-    return NOT_READY;
+    return UNKNOWN;
   }
 }

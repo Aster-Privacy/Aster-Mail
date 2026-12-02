@@ -78,14 +78,14 @@ const PGP_BODY = [
   "-----END PGP MESSAGE-----",
 ].join("\n");
 
-function received(id: string) {
+function received(id: string, is_external = true) {
   return {
     id,
     item_type: "received",
     encrypted_envelope: "env",
     envelope_nonce: "nonce",
     created_at: "2026-11-20T09:00:00.000Z",
-    is_external: true,
+    is_external,
     is_trashed: false,
   };
 }
@@ -111,10 +111,10 @@ function opened(verified: boolean) {
   };
 }
 
-async function thread_message(verified: boolean) {
+async function thread_message(verified: boolean, is_external = true) {
   pgp_mocks.resolve_inbound_pgp_body.mockResolvedValue(opened(verified));
   api_mocks.get_thread_messages.mockResolvedValue({
-    data: { thread_token: "thread-1", messages: [received("t1")] },
+    data: { thread_token: "thread-1", messages: [received("t1", is_external)] },
   });
 
   const result = await fetch_and_decrypt_thread_messages(
@@ -125,10 +125,10 @@ async function thread_message(verified: boolean) {
   return result.messages[0];
 }
 
-async function group_message(verified: boolean) {
+async function group_message(verified: boolean, is_external = true) {
   pgp_mocks.resolve_inbound_pgp_body.mockResolvedValue(opened(verified));
   api_mocks.list_mail_items.mockResolvedValue({
-    data: { items: [received("g1")] },
+    data: { items: [received("g1", is_external)] },
   });
 
   const [message] = await fetch_and_decrypt_virtual_group(
@@ -167,5 +167,20 @@ describe("received PGP mail in a thread", () => {
     const verified = await group_message(true);
 
     expect(verified.e2e_verified).toBe(true);
+  });
+
+  it("needs a verified signature on mail from another Aster account", async () => {
+    const unverified = await thread_message(false, false);
+
+    expect(unverified.body).toContain("See you at noon.");
+    expect(unverified.e2e_verified).toBe(false);
+
+    clear_thread_decrypt_cache();
+    const verified = await thread_message(true, false);
+
+    expect(verified.e2e_verified).toBe(true);
+
+    expect((await group_message(false, false)).e2e_verified).toBe(false);
+    expect((await group_message(true, false)).e2e_verified).toBe(true);
   });
 });

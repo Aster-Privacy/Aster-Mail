@@ -25,6 +25,8 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 const h = vi.hoisted(() => ({
   list: vi.fn(),
   add_grant: vi.fn(),
+  publish_key: vi.fn(),
+  build_key: vi.fn(),
   open_grant: vi.fn(),
   seal_grant: vi.fn(),
   fetch_member_public_key: vi.fn(),
@@ -60,12 +62,14 @@ vi.mock("@/services/api/auth", () => ({
 vi.mock("@/services/api/shared_mailboxes", () => ({
   list_shared_mailboxes: h.list,
   add_shared_mailbox_grant: h.add_grant,
+  publish_shared_mailbox_key: h.publish_key,
 }));
 
 vi.mock("@/services/crypto/shared_mailbox", () => ({
   open_grant: h.open_grant,
   seal_grant: h.seal_grant,
   fetch_member_public_key: h.fetch_member_public_key,
+  build_mailbox_pgp_key_from_vault: h.build_key,
   get_grant_signing_keys: () => [],
   SHARED_MAILBOX_GRANT_VERSION: 1,
 }));
@@ -109,6 +113,7 @@ function mailbox(granted_by: string, granted_by_username: string) {
     status: "active",
     credential_epoch: 1,
     rotation_required: false,
+    key_published: true,
     allocated_storage_bytes: 0,
     storage_used_bytes: 0,
     created_at: "2026-11-04T00:00:00Z",
@@ -153,6 +158,28 @@ describe("sync_shared_mailbox_grants", () => {
     h.fetch_member_public_key.mockResolvedValue("SERVER-KEY");
     h.seal_grant.mockResolvedValue("RESEALED");
     h.add_grant.mockResolvedValue({ data: {} });
+    h.publish_key.mockResolvedValue({ data: { key_published: true } });
+    h.build_key.mockResolvedValue({ fingerprint: "FP" });
+  });
+
+  it("publishes the mailbox key when the owner syncs a mailbox without one", async () => {
+    const info = { ...mailbox("owner-1", "owner"), key_published: false };
+
+    serve(info, true);
+    grant_opens(true);
+
+    await sync_shared_mailbox_grants();
+
+    expect(h.publish_key).toHaveBeenCalledWith("mb-1", { fingerprint: "FP" });
+  });
+
+  it("does not republish a key that is already published", async () => {
+    serve(mailbox("owner-1", "owner"), true);
+    grant_opens(true);
+
+    await sync_shared_mailbox_grants();
+
+    expect(h.publish_key).not.toHaveBeenCalled();
   });
 
   it("checks a self grant against keys derived on this device", async () => {

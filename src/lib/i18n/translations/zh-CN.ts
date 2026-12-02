@@ -309,6 +309,7 @@ export const zh_CN = {
     recovery_email_description: "用于恢复账户的邮箱",
     recovery_email_modal_description:
       "如果您无法访问账户，将使用此邮箱进行恢复。",
+    recovery_email_readable_notice: "为了向此地址发送验证邮件和密码重置邮件，Aster Mail 会在服务器上保存该地址的可读副本。",
     enter_recovery_email: "输入恢复邮箱",
     enter_valid_email: "请输入有效的邮箱地址",
     failed_to_save:
@@ -1725,6 +1726,10 @@ export const zh_CN = {
     security_key_error_failed: "安全密钥出现问题。请重试。",
     recovery_email_removed: "恢复邮箱已移除",
     recovery_email_hidden: "已保存在此账户",
+    recovery_email_delivery_description: "要在此地址接收密码重置和帐户邮件，Aster Mail 需要在服务器上保存该地址的可读副本。",
+    recovery_email_delivery_allow: "允许恢复邮件",
+    recovery_email_delivery_allowed: "此地址的恢复邮件已开启。",
+    recovery_email_delivery_failed: "无法开启恢复邮件。请重试。",
     failed_save_profile_color: "您选择的颜色未能保存。请重试。",
     image_load_failed: "这张图片未能加载。请尝试刷新页面。",
     image_processing_failed: "无法处理这张图片。请尝试其他文件。",
@@ -2032,10 +2037,10 @@ export const zh_CN = {
     contact_count: "{{count}} 位联系人",
     tray_show: "显示 Aster Mail",
     tray_quit: "退出",
-    tray_troubleshooting: "如果窗口是空白的",
-    tray_compat_on: "以兼容模式重新启动",
-    tray_compat_off: "启用硬件加速并重新启动",
-    tray_display_reset: "重置显示缓存并重新启动",
+    tray_troubleshooting: "显示问题 (窗口空白或黑屏)",
+    tray_compat_on: "使用兼容模式并重新启动 (会保持开启)",
+    tray_compat_off: "使用硬件加速并重新启动 (默认)",
+    tray_display_reset: "清除显示缓存并重新启动",
     push_new_message: "您有一封新邮件",
     new_reaction_body: "您有一个新回应",
     too_many_recipients_in_field:
@@ -2305,6 +2310,8 @@ export const zh_CN = {
     recovery_method_not_set: "未设置",
     recovery_codes_saved_confirm: "关闭前请先保存新代码，它们只会显示这一次。",
     recovery_codes_saved_checkbox: "我已将恢复代码保存在安全的地方。",
+    recovery_codes_backup_ahead:
+      "由于此设备上的恢复备份比服务器上的更新，无法保存您的恢复代码。请联系支持团队获取帮助。",
     recovery_codes_save_failed: "无法将恢复代码保存到服务器，请重试。",
     recovery_codes_required_save_desc: "请将这些新代码保存在安全的地方。在您于下一步确认之前，当前代码仍然有效。",
     recovery_codes_required_verify_desc: "要开始使用新代码，请输入您的密码。之后，以前的代码将停止使用。",
@@ -2969,6 +2976,7 @@ export const zh_CN = {
     alias_delivery_log_reason_alias_rule: "被规则丢弃",
     alias_delivery_log_reason_alias_disabled: "别名已停用",
     alias_delivery_log_reason_unknown: "已屏蔽",
+    alias_delivery_log_from: "来自 {{sender}}",
     alias_delivery_title: "投递",
     alias_delivery_folder: "投递到",
     alias_delivery_folder_desc:
@@ -4228,6 +4236,14 @@ export const zh_CN = {
     hide_dock_on_close: "关闭窗口时从程序坞隐藏",
     hide_dock_on_close_description:
       "关闭窗口后，Aster Mail 会从程序坞和应用切换器中消失，并在菜单栏中继续运行。要再次打开，请点按菜单栏中的图标。",
+    download_location: "下载位置",
+    download_location_description: "选择用于保存下载文件的文件夹。",
+    download_location_change: "更改",
+    download_location_reset: "重置",
+    download_location_changed: "下载内容现在会保存到你选择的文件夹。",
+    download_location_reset_done: "下载内容现在会保存到“下载”文件夹。",
+    download_location_unwritable: "无法将下载内容保存到此文件夹。请选择其他文件夹。",
+    download_location_unavailable: "此文件夹不可用，因此在它恢复之前，下载内容会保存到“下载”文件夹。",
     time_format: "时间格式",
     time_format_description: "选择时间显示方式",
     twelve_hours: "12小时制",
@@ -5837,6 +5853,11 @@ export const zh_CN = {
     import_folder_hint:
       "找不到某些邮件？请检查垃圾邮件和已发送文件夹 - 导入的邮件可能已根据内容排序到那里。",
     n_failed_count: "失败 {{count}}",
+    import_failure_read_failed: "有 {{count}} 封无法从文件中读取",
+    import_failure_prepare_failed: "有 {{count}} 封无法准备导入",
+    import_failure_server_rejected: "服务器未接受 {{count}} 封",
+    import_failure_upload_failed: "有 {{count}} 封无法上传。请检查网络连接。",
+    import_retry_failed: "重试失败项",
     import_folders_skipped:
       "有 {{count}} 个文件夹无法创建，其中的邮件已放入收件箱。",
     import_folders_skipped_other:
@@ -8814,6 +8835,8 @@ export const zh_CN = {
     unsubscribe: "取消订阅",
     copy_code: "复制验证码",
     copy_code_value: "复制验证码 {{code}}",
+    code_card_title: "您的验证码",
+    code_card_caption: "Aster 在您的设备上找到了此验证码。",
     copy_subject: "复制主题",
     code_copied: "验证码已复制",
     subject_copied: "主题已复制",
@@ -9675,7 +9698,10 @@ export const zh_CN = {
     fetching_auth_data: "获取验证数据中...",
     verifying_credentials: "验证凭据中...",
     sign_in_enhanced_unavailable: "Aster Mail 无法为此帐户使用增强登录保护，因此你尚未登录。如果你在另一台设备上更改了密码，请重新登录以继续使用标准保护。",
+    sign_in_older_method_requested: "服务器要求此设备为你的账户使用旧版登录方式，因此你尚未登录。除非你在另一台设备上更改了密码，否则不应出现这种情况。如果你更改了密码，请重新登录以继续。如果没有更改，请不要在此设备上登录，并联系支持团队。",
     sign_in_standard_protection: "增强登录保护暂时不可用，因此你已使用标准保护登录。",
+    sign_in_enhanced_required: "Aster Mail 无法使用增强的登录保护，因此你尚未登录。此设备仅使用增强保护登录此帐户。请几分钟后重试。",
+    checkout_link_expired: "此登录链接已过期。请使用你的用户名和密码登录。",
     decrypting_vault: "解密密钥库中...",
     getting_user_info: "获取用户信息中...",
     checkout_confirm_title: "完成登录",
@@ -10141,8 +10167,6 @@ export const zh_CN = {
     use_another_method: "使用其他验证方式",
     webauthn_not_supported:
       "此浏览器不支持安全密钥。请换一个浏览器，或使用密码登录。",
-    account_flagged_notice:
-      "我们的自动安全系统暂时限制了您的账户，部分功能可能不可用。账户的其他功能可以正常使用。如果您认为这是误判，请联系 hello@astermail.org。",
     username_in_use: "此用户名已被占用。请换一个试试。",
     password_breach_warning: "此密码已在数据泄露中出现过，建议使用其他密码。",
     plan_selection_title: "选择您的套餐",
@@ -10436,6 +10460,10 @@ export const zh_CN = {
       "邮件密码太弱，因此未发送邮件。请使用至少 12 个字符，并包含数字、符号或大小写字母。",
     recipient_key_untrusted:
       "某位收件人的加密密钥已更改，因此未发送邮件。要发送，请通过其他方式与对方确认此更改，然后选择“信任新密钥”。",
+    sent_copy_keys_missing:
+      "你的账户没有已发布的加密密钥，因此“已发送”中此邮件的副本可能无法在你的其他设备上打开。",
+    recipient_lane_key_refused:
+      "某位收件人发布的加密密钥未通过验证，因此邮件未发送。在对方打开 Aster 并发布新密钥之前，重新发送不会成功。你的草稿已保存。",
     recipient_key_unreadable:
       "此设备无法读取某位收件人的已保存加密密钥，因此未发送邮件。要发送，请通过其他方式与对方确认密钥，然后选择“信任新密钥”。",
     key_trust_check_failed:
@@ -10490,6 +10518,7 @@ export const zh_CN = {
     domain_reserved:
       "此处不能使用 astermail.org 或 aster.cx。请使用您拥有的其他域名。",
     domain_invalid_format: "请输入有效的域名。",
+    domain_www_prefix: "请输入不带 www 的域名。",
     domain_invalid_label: "此域名的某一段太长或太短。请检查域名后重试。",
     domain_invalid_chars: "此域名包含不允许的字符。请检查拼写后重试。",
     address_empty: "请输入地址中 @ 前面的部分。",
@@ -11904,6 +11933,7 @@ export const zh_CN = {
     start_minimized: "启动时最小化, 最小化, 后台运行, 托盘",
     close_to_tray: "关闭窗口后继续运行, 托盘, 系统托盘, 后台运行, 关闭",
     hide_dock_on_close: "关闭窗口时从程序坞隐藏, 程序坞, 菜单栏, 应用切换器, 隐藏应用",
+    download_location: "下载, 文件夹, 保存位置, 保存到, 下载路径, 附件, download, folder",
     sidebar_mail_items: "邮件项目, 侧边栏, 邮箱, 文件夹, 显示文件夹, 隐藏文件夹",
     sidebar_show_all_folders: "文件夹, 显示所有文件夹, 更多文件夹, 展开文件夹, 侧边栏",
     quick_preview_text: "预览文本, 预览, 摘要, 邮件预览, 预览行数",
