@@ -107,6 +107,7 @@ import {
 } from "./handshake_keys/send_binding";
 
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
+import { commit_owner_pin_on_reuse } from "./ratchet_owner_pin_reuse";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 
@@ -690,6 +691,15 @@ async function encrypt_for_ratchet_recipient_unlocked(
                 recipient_email,
                 identity ?? resolved_bundle ?? undefined,
               ));
+          }
+
+          if (!recipient_changed) {
+            await commit_owner_pin_on_reuse(
+              identity ?? resolved_bundle,
+              recipient_username,
+              recipient_email,
+              advertised.kem_identity_key,
+            );
           }
         }
       }

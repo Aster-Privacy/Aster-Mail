@@ -26,6 +26,8 @@ const h = vi.hoisted(() => ({
   vault: null as unknown,
   bundle: null as unknown,
   store: new Map<string, unknown>(),
+  owner_status: "ok" as "ok" | "changed",
+  owner_checks: [] as Array<string | undefined>,
   bundle_verification: {
     verdict: "verified" as "verified" | "legacy",
     format: "v2" as "v1" | "v2",
@@ -51,7 +53,11 @@ vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/ratchet_identity_pin")
   >()),
-  check_owner_key_pin: async () => "ok" as const,
+  check_owner_key_pin: async (_: string, __: string, identity?: string) => {
+    h.owner_checks.push(identity);
+
+    return h.owner_status;
+  },
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -182,6 +188,8 @@ describe("recipient identity pinning (server cannot silently swap ratchet keys)"
     h.vault = null;
     h.bundle = null;
     h.store.clear();
+    h.owner_status = "ok";
+    h.owner_checks = [];
     h.bundle_verification = {
       verdict: "verified",
       format: "v2",
@@ -209,6 +217,43 @@ describe("recipient identity pinning (server cannot silently swap ratchet keys)"
     expect(second.data.header.message_number).toBe(1);
     expect(await receive(first.envelope, recipient)).toBe("first message");
     expect(await receive(second.envelope, recipient)).toBe("second message");
+  });
+
+  it("commits the owner pin for the session identity when it reuses a session", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for({
+      identity_jwk: recipient.ratchet_identity_key!,
+      identity_public: recipient.ratchet_identity_public!,
+      signed_prekey_jwk: recipient.ratchet_signed_prekey!,
+      signed_prekey_public: recipient.ratchet_signed_prekey_public!,
+    } as Keys);
+
+    await send("first message", sender_vault);
+    h.owner_checks = [];
+
+    const second = await send("second message", sender_vault);
+
+    expect(second.data.header.message_number).toBe(1);
+    expect(h.owner_checks).toEqual([recipient.ratchet_identity_public]);
+  });
+
+  it("refuses to reuse a session once the owner key changed", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const recipient = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for({
+      identity_jwk: recipient.ratchet_identity_key!,
+      identity_public: recipient.ratchet_identity_public!,
+      signed_prekey_jwk: recipient.ratchet_signed_prekey!,
+      signed_prekey_public: recipient.ratchet_signed_prekey_public!,
+    } as Keys);
+
+    await send("first message", sender_vault);
+    h.owner_status = "changed";
+
+    await expect(try_send("second message", sender_vault)).rejects.toThrow();
   });
 
   it("re-bootstraps onto a rotated recipient identity and re-pins it", async () => {
