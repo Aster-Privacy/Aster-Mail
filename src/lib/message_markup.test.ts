@@ -106,3 +106,36 @@ describe("readable_text_with_fallback", () => {
     expect(readable_text_with_fallback("<div><br></div>")).toBe("");
   });
 });
+
+describe("renderable_html_part with text hidden by color", () => {
+  const white_on_white = `<div style="background-color:#ffffff"><p style="color:#fff">You are invited to Room 4B</p></div>`;
+
+  it("yields to the text part when the text matches its background", () => {
+    expect(renderable_html_part(white_on_white, TEXT_PART)).toBeUndefined();
+  });
+
+  it("yields when a style sheet paints the text in the background color", () => {
+    const html = `<style>body{background:#ffffff}.t{color:#ffffff}</style><p class="t">You are invited</p>`;
+
+    expect(renderable_html_part(html, TEXT_PART)).toBeUndefined();
+  });
+
+  it("yields for transparent text", () => {
+    expect(
+      renderable_html_part(`<p style="color:transparent">Invited</p>`, TEXT_PART),
+    ).toBeUndefined();
+  });
+
+  it("keeps readable text and keeps the html when no text part exists", () => {
+    const readable = `<div style="background-color:#ffffff"><p style="color:#202124">Invited</p></div>`;
+
+    expect(renderable_html_part(readable, TEXT_PART)).toBe(readable);
+    expect(renderable_html_part(white_on_white, "")).toBe(white_on_white);
+  });
+
+  it("keeps a message with some readable text", () => {
+    const mixed = `<div style="background-color:#ffffff"><p style="color:#fff">Preview</p><p style="color:#000">Join your class</p></div>`;
+
+    expect(renderable_html_part(mixed, TEXT_PART)).toBe(mixed);
+  });
+});

@@ -26,6 +26,7 @@ import {
   strip_html_tags,
   strip_html_tags_bounded,
 } from "./html_text";
+import { html_text_is_camouflaged } from "./html_camouflage";
 
 const MEDIA_TAG_RE = /<(?:svg|video|canvas|picture|hr)\b/i;
 const PIXEL_SIZE_RE = /\b(?:width|height)\s*=\s*["']?[01]["']?(?=[\s/>])/i;
@@ -78,7 +79,12 @@ export function renderable_html_part(
 ): string | undefined {
   if (!html_content) return html_content;
   if (!body || !body.trim() || body === html_content) return html_content;
-  if (html_has_renderable_content(html_content)) return html_content;
+  if (
+    html_has_renderable_content(html_content) &&
+    !html_text_is_camouflaged(html_content)
+  ) {
+    return html_content;
+  }
 
   const body_has_content = is_html_content(body)
     ? html_has_renderable_content(body)
