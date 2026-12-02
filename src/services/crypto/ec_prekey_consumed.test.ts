@@ -44,6 +44,7 @@ vi.mock("./storage_write_key", () => ({
 
 vi.mock("./encrypted_storage", () => ({
   encrypted_get: async (key: string) => h.storage.get(key) ?? null,
+  encrypted_has: async (key: string) => h.storage.has(key),
   encrypted_set: async (key: string, value: unknown) => {
     h.storage.set(key, JSON.parse(JSON.stringify(value)));
   },
