@@ -668,6 +668,9 @@ export async function fetch_and_decrypt_thread_messages(
       ...(content.sender_verification
         ? { sender_verification: content.sender_verification }
         : {}),
+      ...(content.decrypted_content_tag
+        ? { decrypted_content_tag: content.decrypted_content_tag }
+        : {}),
       ...(as_sent_encryption_scope(content.sent_encryption_scope)
         ? { sent_encryption_scope: content.sent_encryption_scope }
         : {}),

@@ -716,10 +716,14 @@ export async function cancel_mail_action(
   }
 }
 
-export function send_mail_now(queued_id: string): void {
-  send_now(queued_id).catch(() => {
-    send_server_queued_immediately(queued_id).catch((caught) =>
-      ignore_error("services/mail_actions:send_mail_now", caught),
-    );
-  });
+export async function send_mail_now(queued_id: string): Promise<void> {
+  const sent_locally = await send_now(queued_id).catch(() => false);
+
+  if (sent_locally) {
+    return;
+  }
+
+  await send_server_queued_immediately(queued_id).catch((caught) =>
+    ignore_error("services/mail_actions:send_mail_now", caught),
+  );
 }

@@ -2433,9 +2433,9 @@ export const pl = {
     contact_count: "{{count}} kontakty",
     tray_show: "Pokaż Aster Mail",
     tray_quit: "Zakończ",
-    tray_troubleshooting: "Jeśli okno jest puste",
-    tray_compat_on: "Uruchom ponownie w trybie zgodności",
-    tray_compat_off: "Uruchom ponownie z akceleracją sprzętową",
+    tray_troubleshooting: "Problemy z wyświetlaniem (puste lub czarne okno)",
+    tray_compat_on: "Użyj trybu zgodności i uruchom ponownie (pozostaje włączony)",
+    tray_compat_off: "Użyj akceleracji sprzętowej i uruchom ponownie (domyślnie)",
     tray_display_reset: "Wyczyść pamięć podręczną obrazu i uruchom ponownie",
     push_new_message: "Masz nową wiadomość",
     new_reaction_body: "Masz nową reakcję",
@@ -3444,6 +3444,7 @@ export const pl = {
     alias_delivery_log_reason_alias_rule: "Odrzucone przez regułę",
     alias_delivery_log_reason_alias_disabled: "Alias był wyłączony",
     alias_delivery_log_reason_unknown: "Zablokowane",
+    alias_delivery_log_from: "Od {{sender}}",
     alias_delivery_title: "Dostarczanie",
     alias_delivery_folder: "Dostarczaj do",
     alias_delivery_folder_desc:
@@ -6659,6 +6660,11 @@ export const pl = {
     import_folder_hint:
       "Nie możesz znaleźć niektórych e-maili? Sprawdź foldery Spam i Wysłane - zaimportowane e-maile mogą być tam posortowane.",
     n_failed_count: "{{count}} niepowodzeń",
+    import_failure_read_failed: "Nie udało się odczytać z pliku: {{count}}",
+    import_failure_prepare_failed: "Nie udało się przygotować do importu: {{count}}",
+    import_failure_server_rejected: "Serwer nie przyjął: {{count}}",
+    import_failure_upload_failed: "Nie udało się przesłać: {{count}}. Sprawdź połączenie.",
+    import_retry_failed: "Ponów nieudane",
     import_folders_skipped:
       "Nie udało się utworzyć {{count}} folderu, więc jego wiadomości są w skrzynce odbiorczej.",
     import_folders_skipped_one:
@@ -10156,6 +10162,8 @@ export const pl = {
     unsubscribe: "Wypisz się",
     copy_code: "Kopiuj kod",
     copy_code_value: "Kopiuj kod {{code}}",
+    code_card_title: "Twój kod",
+    code_card_caption: "Aster znalazł ten kod na Twoim urządzeniu.",
     copy_subject: "Kopiuj temat",
     code_copied: "Skopiowano kod",
     subject_copied: "Skopiowano temat",
@@ -11597,8 +11605,6 @@ export const pl = {
     use_another_method: "Użyj innej metody weryfikacji",
     webauthn_not_supported:
       "Ta przeglądarka nie obsługuje kluczy bezpieczeństwa. Spróbuj z inną przeglądarką lub zaloguj się hasłem.",
-    account_flagged_notice:
-      "Nasz automatyczny system bezpieczeństwa tymczasowo ograniczył Twoje konto i niektóre funkcje mogą być niedostępne. Reszta konta działa normalnie. Jeśli uważasz, że to pomyłka, napisz na hello@astermail.org.",
     username_in_use: "Ta nazwa użytkownika jest już zajęta. Spróbuj innej.",
     password_breach_warning:
       "To hasło pojawiło się w wycieku danych. Rozważ użycie innego.",
@@ -12003,6 +12009,7 @@ export const pl = {
     domain_reserved:
       "Nie możesz tu użyć astermail.org ani aster.cx. Użyj innej domeny, którą posiadasz.",
     domain_invalid_format: "Wpisz prawidłową domenę.",
+    domain_www_prefix: "Wpisz swoją domenę bez www.",
     domain_invalid_label:
       "Jedna część tej domeny jest za długa lub za krótka. Sprawdź domenę i spróbuj ponownie.",
     domain_invalid_chars:

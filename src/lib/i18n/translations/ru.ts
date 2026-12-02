@@ -2394,10 +2394,10 @@ export const ru = {
     contact_count: "{{count}} контакта",
     tray_show: "Показать Aster Mail",
     tray_quit: "Выйти",
-    tray_troubleshooting: "Если окно пустое",
-    tray_compat_on: "Перезапустить в режиме совместимости",
-    tray_compat_off: "Перезапустить с аппаратным ускорением",
-    tray_display_reset: "Сбросить кеш отображения и перезапустить",
+    tray_troubleshooting: "Проблемы с отображением (пустое или чёрное окно)",
+    tray_compat_on: "Включить режим совместимости и перезапустить (остаётся включённым)",
+    tray_compat_off: "Включить аппаратное ускорение и перезапустить (по умолчанию)",
+    tray_display_reset: "Очистить кеш отображения и перезапустить",
     push_new_message: "У вас новое сообщение",
     new_reaction_body: "У вас новая реакция",
     too_many_recipients_in_field:
@@ -3407,6 +3407,7 @@ export const ru = {
     alias_delivery_log_reason_alias_rule: "Отклонено правилом",
     alias_delivery_log_reason_alias_disabled: "Псевдоним был отключён",
     alias_delivery_log_reason_unknown: "Заблокировано",
+    alias_delivery_log_from: "От {{sender}}",
     alias_delivery_title: "Доставка",
     alias_delivery_folder: "Доставлять в",
     alias_delivery_folder_desc:
@@ -6621,6 +6622,11 @@ export const ru = {
     import_folder_hint:
       "Не можете найти некоторые письма? Проверьте папки Спам и Отправленные - импортированные письма могут быть отсортированы туда.",
     n_failed_count: "{{count}} не удалось",
+    import_failure_read_failed: "Не удалось прочитать из файла: {{count}}",
+    import_failure_prepare_failed: "Не удалось подготовить к импорту: {{count}}",
+    import_failure_server_rejected: "Сервер не принял: {{count}}",
+    import_failure_upload_failed: "Не удалось загрузить: {{count}}. Проверьте подключение.",
+    import_retry_failed: "Повторить неудавшиеся",
     import_folders_skipped:
       "Не удалось создать {{count}} папку, поэтому письма из нее находятся во входящих.",
     import_folders_skipped_one:
@@ -10113,6 +10119,8 @@ export const ru = {
     unsubscribe: "Отписаться",
     copy_code: "Копировать код",
     copy_code_value: "Копировать код {{code}}",
+    code_card_title: "Ваш код",
+    code_card_caption: "Aster нашел этот код на вашем устройстве.",
     copy_subject: "Копировать тему",
     code_copied: "Код скопирован",
     subject_copied: "Тема скопирована",
@@ -11476,8 +11484,6 @@ export const ru = {
     log_in: "Войти",
     welcome_subtitle:
       "Современная почта, зашифрованная для вас и нечитаемая для остальных.",
-    account_flagged_notice:
-      "Наша автоматическая система безопасности временно ограничила возможности вашего аккаунта, и некоторые функции могут быть недоступны. Остальное работает в обычном режиме. Если вы считаете, что это ошибка, напишите на hello@astermail.org.",
     backup_email_placeholder: "backup@email.com",
     close_this_tab: "Закрыть эту вкладку",
     device_code_copy: "Скопировать код",
@@ -11908,6 +11914,7 @@ export const ru = {
     domain_invalid_chars:
       "Этот домен содержит недопустимые символы. Проверьте написание и попробуйте снова.",
     domain_invalid_format: "Введите действительный домен.",
+    domain_www_prefix: "Введите домен без www.",
     domain_invalid_label:
       "Одна из частей этого домена слишком длинная или слишком короткая. Проверьте домен и попробуйте снова.",
     domain_reserved:

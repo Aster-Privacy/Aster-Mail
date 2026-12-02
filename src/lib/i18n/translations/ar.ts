@@ -2375,10 +2375,10 @@ export const ar = {
     contact_count: "{{count}} جهات اتصال",
     tray_show: "إظهار Aster Mail",
     tray_quit: "إنهاء",
-    tray_troubleshooting: "إذا كانت النافذة فارغة",
-    tray_compat_on: "إعادة التشغيل في وضع التوافق",
-    tray_compat_off: "إعادة التشغيل مع تسريع الأجهزة",
-    tray_display_reset: "إعادة تعيين ذاكرة العرض المؤقتة وإعادة التشغيل",
+    tray_troubleshooting: "مشكلات العرض (نافذة فارغة أو سوداء)",
+    tray_compat_on: "استخدام وضع التوافق وإعادة التشغيل (يبقى مفعلا)",
+    tray_compat_off: "استخدام تسريع الأجهزة وإعادة التشغيل (الافتراضي)",
+    tray_display_reset: "مسح ذاكرة العرض المؤقتة وإعادة التشغيل",
     push_new_message: "لديك رسالة جديدة",
     new_reaction_body: "لديك تفاعل جديد",
     too_many_recipients_in_field:
@@ -3343,6 +3343,7 @@ export const ar = {
     alias_delivery_log_reason_alias_rule: "أُسقِط بواسطة قاعدة",
     alias_delivery_log_reason_alias_disabled: "كان الاسم المستعار معطّلًا",
     alias_delivery_log_reason_unknown: "محظور",
+    alias_delivery_log_from: "من {{sender}}",
     alias_delivery_title: "التسليم",
     alias_delivery_folder: "تسليم إلى",
     alias_delivery_folder_desc:
@@ -6518,6 +6519,11 @@ export const ar = {
     import_folder_hint:
       "لا تجد بعض الرسائل؟ تحقق من مجلدي البريد العشوائي والمرسل - قد تكون الرسائل المستوردة مرتبة هناك.",
     n_failed_count: "{{count}} فشل",
+    import_failure_read_failed: "تعذرت قراءة {{count}} من الملف",
+    import_failure_prepare_failed: "تعذر تجهيز {{count}} للاستيراد",
+    import_failure_server_rejected: "لم يقبل الخادم {{count}}",
+    import_failure_upload_failed: "تعذر رفع {{count}}. تحقق من اتصالك.",
+    import_retry_failed: "إعادة محاولة العناصر الفاشلة",
     import_folders_skipped:
       "تعذر إنشاء {{count}} مجلد، لذلك توجد رسائله في صندوق الوارد.",
     import_folders_skipped_one:
@@ -9744,6 +9750,8 @@ export const ar = {
     unsubscribe: "إلغاء الاشتراك",
     copy_code: "نسخ الرمز",
     copy_code_value: "نسخ الرمز {{code}}",
+    code_card_title: "رمزك",
+    code_card_caption: "عثر Aster على هذا الرمز على جهازك.",
     copy_subject: "نسخ الموضوع",
     code_copied: "تم نسخ الرمز",
     subject_copied: "تم نسخ الموضوع",
@@ -11168,8 +11176,6 @@ export const ar = {
     use_another_method: "استخدام طريقة تحقق أخرى",
     webauthn_not_supported:
       "هذا المتصفح لا يدعم مفاتيح الأمان. جرّب متصفحًا آخر، أو سجّل الدخول بكلمة المرور.",
-    account_flagged_notice:
-      "وضع نظام الأمان التلقائي لدينا قيودًا على حسابك مؤقتًا، وقد تكون بعض الميزات غير متاحة. بقية حسابك يعمل بشكل طبيعي. إذا كنت تعتقد أن هذا خطأ، فتواصل مع hello@astermail.org.",
     username_in_use: "اسم المستخدم هذا محجوز بالفعل. جرّب اسمًا آخر.",
     password_breach_warning:
       "ظهرت كلمة المرور هذه في خرق بيانات. يُفضل استخدام كلمة مرور مختلفة.",
@@ -11542,6 +11548,7 @@ export const ar = {
     domain_reserved:
       "لا يمكنك استخدام astermail.org أو aster.cx هنا. استخدم نطاقًا آخر تملكه.",
     domain_invalid_format: "أدخل نطاقًا صالحًا.",
+    domain_www_prefix: "أدخل نطاقك بدون www.",
     domain_invalid_label:
       "أحد أجزاء هذا النطاق طويل جدًا أو قصير جدًا. تحقق من النطاق وحاول مجددًا.",
     domain_invalid_chars:

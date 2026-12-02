@@ -2274,10 +2274,10 @@ export const es = {
     contact_count: "{{count}} contactos",
     tray_show: "Mostrar Aster Mail",
     tray_quit: "Salir",
-    tray_troubleshooting: "Si la ventana aparece en blanco",
-    tray_compat_on: "Reiniciar en modo de compatibilidad",
-    tray_compat_off: "Reiniciar con aceleración por hardware",
-    tray_display_reset: "Restablecer la caché de pantalla y reiniciar",
+    tray_troubleshooting: "Problemas de pantalla (ventana en blanco o negra)",
+    tray_compat_on: "Usar el modo de compatibilidad y reiniciar (se mantiene)",
+    tray_compat_off: "Usar aceleración por hardware y reiniciar (predeterminado)",
+    tray_display_reset: "Borrar la caché de pantalla y reiniciar",
     push_new_message: "Tienes un mensaje nuevo",
     new_reaction_body: "Tienes una reacción nueva",
     too_many_recipients_in_field:
@@ -3281,6 +3281,7 @@ export const es = {
     alias_delivery_log_reason_alias_rule: "Descartado por una regla",
     alias_delivery_log_reason_alias_disabled: "El alias estaba desactivado",
     alias_delivery_log_reason_unknown: "Bloqueado",
+    alias_delivery_log_from: "De {{sender}}",
     alias_delivery_title: "Entrega",
     alias_delivery_folder: "Entregar en",
     alias_delivery_folder_desc:
@@ -6518,6 +6519,11 @@ export const es = {
     import_folder_hint:
       "¿No encuentras algunos correos? Revisa las carpetas de Spam y Enviados - los correos importados pueden estar ordenados allí.",
     n_failed_count: "{{count}} fallidos",
+    import_failure_read_failed: "{{count}} no se pudieron leer del archivo",
+    import_failure_prepare_failed: "{{count}} no se pudieron preparar para importar",
+    import_failure_server_rejected: "{{count}} no fueron aceptados por el servidor",
+    import_failure_upload_failed: "{{count}} no se pudieron subir. Revisa tu conexión.",
+    import_retry_failed: "Reintentar los fallidos",
     import_folders_skipped:
       "No se pudo crear {{count}} carpeta, así que sus mensajes están en tu bandeja de entrada.",
     import_folders_skipped_one:
@@ -9927,6 +9933,8 @@ export const es = {
     unsubscribe: "Cancelar suscripción",
     copy_code: "Copiar código",
     copy_code_value: "Copiar código {{code}}",
+    code_card_title: "Tu código",
+    code_card_caption: "Aster encontró este código en tu dispositivo.",
     copy_subject: "Copiar asunto",
     code_copied: "Código copiado",
     subject_copied: "Asunto copiado",
@@ -11285,8 +11293,6 @@ export const es = {
     log_in: "Iniciar sesión",
     welcome_subtitle:
       "Correo moderno, cifrado para ti e ilegible para todos los demás.",
-    account_flagged_notice:
-      "Nuestro sistema de seguridad automático ha limitado tu cuenta por ahora, y algunas funciones pueden no estar disponibles. El resto de tu cuenta funciona con normalidad. Si crees que es un error, escribe a hello@astermail.org.",
     backup_email_placeholder: "Correo de respaldo",
     close_this_tab: "Cerrar esta pestaña",
     device_code_copy: "Copiar código",
@@ -11715,6 +11721,7 @@ export const es = {
     domain_invalid_chars:
       "Este dominio contiene caracteres no permitidos. Comprueba la ortografía e inténtalo de nuevo.",
     domain_invalid_format: "Introduce un dominio válido.",
+    domain_www_prefix: "Introduce tu dominio sin www.",
     domain_invalid_label:
       "Una parte de este dominio es demasiado larga o demasiado corta. Comprueba el dominio e inténtalo de nuevo.",
     domain_reserved:

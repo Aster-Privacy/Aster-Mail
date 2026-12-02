@@ -269,11 +269,11 @@ class SendQueue {
     return cancelled;
   }
 
-  async send_now(id: string): Promise<void> {
+  async send_now(id: string): Promise<boolean> {
     const current_email = this.find_and_remove(id);
 
     if (!current_email) {
-      return;
+      return false;
     }
 
     window.clearTimeout(current_email.timeout_id);
@@ -300,6 +300,8 @@ class SendQueue {
         );
       }
     });
+
+    return true;
   }
 
   get_queued(): QueuedEmailInternal | null {
@@ -407,8 +409,8 @@ export function cancel_send(id: string): QueuedEmail | null {
   };
 }
 
-export async function send_now(id: string): Promise<void> {
-  await send_queue.send_now(id);
+export async function send_now(id: string): Promise<boolean> {
+  return send_queue.send_now(id);
 }
 
 export function get_queued_email(): QueuedEmail | null {

@@ -2037,10 +2037,10 @@ export const zh_CN = {
     contact_count: "{{count}} 位联系人",
     tray_show: "显示 Aster Mail",
     tray_quit: "退出",
-    tray_troubleshooting: "如果窗口是空白的",
-    tray_compat_on: "以兼容模式重新启动",
-    tray_compat_off: "启用硬件加速并重新启动",
-    tray_display_reset: "重置显示缓存并重新启动",
+    tray_troubleshooting: "显示问题 (窗口空白或黑屏)",
+    tray_compat_on: "使用兼容模式并重新启动 (会保持开启)",
+    tray_compat_off: "使用硬件加速并重新启动 (默认)",
+    tray_display_reset: "清除显示缓存并重新启动",
     push_new_message: "您有一封新邮件",
     new_reaction_body: "您有一个新回应",
     too_many_recipients_in_field:
@@ -2976,6 +2976,7 @@ export const zh_CN = {
     alias_delivery_log_reason_alias_rule: "被规则丢弃",
     alias_delivery_log_reason_alias_disabled: "别名已停用",
     alias_delivery_log_reason_unknown: "已屏蔽",
+    alias_delivery_log_from: "来自 {{sender}}",
     alias_delivery_title: "投递",
     alias_delivery_folder: "投递到",
     alias_delivery_folder_desc:
@@ -5852,6 +5853,11 @@ export const zh_CN = {
     import_folder_hint:
       "找不到某些邮件？请检查垃圾邮件和已发送文件夹 - 导入的邮件可能已根据内容排序到那里。",
     n_failed_count: "失败 {{count}}",
+    import_failure_read_failed: "有 {{count}} 封无法从文件中读取",
+    import_failure_prepare_failed: "有 {{count}} 封无法准备导入",
+    import_failure_server_rejected: "服务器未接受 {{count}} 封",
+    import_failure_upload_failed: "有 {{count}} 封无法上传。请检查网络连接。",
+    import_retry_failed: "重试失败项",
     import_folders_skipped:
       "有 {{count}} 个文件夹无法创建，其中的邮件已放入收件箱。",
     import_folders_skipped_other:
@@ -8829,6 +8835,8 @@ export const zh_CN = {
     unsubscribe: "取消订阅",
     copy_code: "复制验证码",
     copy_code_value: "复制验证码 {{code}}",
+    code_card_title: "您的验证码",
+    code_card_caption: "Aster 在您的设备上找到了此验证码。",
     copy_subject: "复制主题",
     code_copied: "验证码已复制",
     subject_copied: "主题已复制",
@@ -10159,8 +10167,6 @@ export const zh_CN = {
     use_another_method: "使用其他验证方式",
     webauthn_not_supported:
       "此浏览器不支持安全密钥。请换一个浏览器，或使用密码登录。",
-    account_flagged_notice:
-      "我们的自动安全系统暂时限制了您的账户，部分功能可能不可用。账户的其他功能可以正常使用。如果您认为这是误判，请联系 hello@astermail.org。",
     username_in_use: "此用户名已被占用。请换一个试试。",
     password_breach_warning: "此密码已在数据泄露中出现过，建议使用其他密码。",
     plan_selection_title: "选择您的套餐",
@@ -10512,6 +10518,7 @@ export const zh_CN = {
     domain_reserved:
       "此处不能使用 astermail.org 或 aster.cx。请使用您拥有的其他域名。",
     domain_invalid_format: "请输入有效的域名。",
+    domain_www_prefix: "请输入不带 www 的域名。",
     domain_invalid_label: "此域名的某一段太长或太短。请检查域名后重试。",
     domain_invalid_chars: "此域名包含不允许的字符。请检查拼写后重试。",
     address_empty: "请输入地址中 @ 前面的部分。",

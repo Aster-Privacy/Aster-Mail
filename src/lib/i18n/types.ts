@@ -7177,6 +7177,11 @@ export interface SettingsTranslations {
   import_too_large_skipped_one?: string;
   import_folder_hint: string;
   n_failed_count: string;
+  import_failure_read_failed: string;
+  import_failure_prepare_failed: string;
+  import_failure_server_rejected: string;
+  import_failure_upload_failed: string;
+  import_retry_failed: string;
   import_folders_skipped: string;
   import_folders_skipped_one?: string;
   import_folders_skipped_other: string;
@@ -8451,6 +8456,7 @@ export interface SettingsTranslations {
   alias_delivery_log_reason_alias_rule: string;
   alias_delivery_log_reason_alias_disabled: string;
   alias_delivery_log_reason_unknown: string;
+  alias_delivery_log_from: string;
   alias_delivery_title: string;
   alias_delivery_folder: string;
   alias_delivery_folder_desc: string;
@@ -9129,6 +9135,8 @@ export interface MailTranslations {
   unsubscribe: string;
   copy_code: string;
   copy_code_value: string;
+  code_card_title: string;
+  code_card_caption: string;
   copy_subject: string;
   code_copied: string;
   subject_copied: string;
@@ -10116,7 +10124,6 @@ export interface AuthTranslations {
   recovery_email_required_gate_title: string;
   recovery_email_required_gate_desc: string;
   recovery_email_required_notice: string;
-  account_flagged_notice: string;
   username_min_length: string;
   username_max_length: string;
   username_alphanumeric: string;
@@ -10492,6 +10499,7 @@ export interface ErrorTranslations {
   domain_empty: string;
   domain_too_long: string;
   domain_invalid_format: string;
+  domain_www_prefix: string;
   domain_invalid_label: string;
   domain_invalid_chars: string;
   address_empty: string;

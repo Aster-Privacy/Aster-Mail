@@ -2134,10 +2134,10 @@ export const hi = {
     contact_count: "{{count}} संपर्क",
     tray_show: "Aster Mail दिखाएं",
     tray_quit: "बंद करें",
-    tray_troubleshooting: "अगर विंडो खाली है",
-    tray_compat_on: "कम्पैटिबिलिटी मोड में फिर से चालू करें",
-    tray_compat_off: "हार्डवेयर एक्सेलेरेशन के साथ फिर से चालू करें",
-    tray_display_reset: "डिस्प्ले कैश रीसेट करके फिर से चालू करें",
+    tray_troubleshooting: "डिस्प्ले की समस्याएं (खाली या काली विंडो)",
+    tray_compat_on: "कम्पैटिबिलिटी मोड इस्तेमाल करें और फिर से चालू करें (चालू रहता है)",
+    tray_compat_off: "हार्डवेयर एक्सेलेरेशन इस्तेमाल करें और फिर से चालू करें (डिफ़ॉल्ट)",
+    tray_display_reset: "डिस्प्ले कैश साफ़ करें और फिर से चालू करें",
     push_new_message: "आपके पास एक नया संदेश है",
     new_reaction_body: "आपके पास एक नई प्रतिक्रिया है",
     too_many_recipients_in_field:
@@ -7980,6 +7980,11 @@ export const hi = {
     import_folder_hint:
       "कुछ ईमेल नहीं मिल रहीं? अपने स्पैम और भेजे गए फ़ोल्डर देखें, इंपोर्ट की गई ईमेल उनकी सामग्री के आधार पर वहां जा सकती हैं।",
     n_failed_count: "{{count}} विफल",
+    import_failure_read_failed: "फ़ाइल से {{count}} पढ़े नहीं जा सके",
+    import_failure_prepare_failed: "{{count}} को आयात के लिए तैयार नहीं किया जा सका",
+    import_failure_server_rejected: "सर्वर ने {{count}} स्वीकार नहीं किए",
+    import_failure_upload_failed: "{{count}} अपलोड नहीं हो सके। अपना कनेक्शन जांचें।",
+    import_retry_failed: "विफल को फिर आज़माएं",
     import_folders_skipped:
       "{{count}} फ़ोल्डर नहीं बन सका, इसलिए उसके संदेश आपके इनबॉक्स में हैं।",
     import_folders_skipped_one:
@@ -8781,6 +8786,7 @@ export const hi = {
     alias_delivery_log_reason_alias_rule: "नियम ने हटा दिया",
     alias_delivery_log_reason_alias_disabled: "एलियास बंद था",
     alias_delivery_log_reason_unknown: "ब्लॉक किया गया",
+    alias_delivery_log_from: "{{sender}} से",
     alias_delivery_title: "डिलीवरी",
     alias_delivery_folder: "यहां पहुंचाएं",
     alias_delivery_folder_desc:
@@ -9771,6 +9777,8 @@ export const hi = {
     unsubscribe: "सदस्यता छोड़ें",
     copy_code: "कोड कॉपी करें",
     copy_code_value: "कोड {{code}} कॉपी करें",
+    code_card_title: "आपका कोड",
+    code_card_caption: "Aster ने यह कोड आपके डिवाइस पर ढूंढा।",
     copy_subject: "विषय कॉपी करें",
     code_copied: "कोड कॉपी हो गया",
     subject_copied: "विषय कॉपी हो गया",
@@ -10874,8 +10882,6 @@ export const hi = {
     recovery_email_required_gate_desc:
       "अतिरिक्त खाता बनाने के लिए रिकवरी ईमेल ज़रूरी है। इससे आपके सभी खातों की सुरक्षा में मदद मिलती है।",
     recovery_email_required_notice: "स्पैम रोकने के लिए रिकवरी ईमेल ज़रूरी है।",
-    account_flagged_notice:
-      "हमारे स्वचालित सुरक्षा सिस्टम ने फ़िलहाल आपके खाते पर कुछ सीमाएं लगाई हैं, और कुछ सुविधाएं उपलब्ध नहीं हो सकतीं। बाकी खाता सामान्य रूप से काम करता है। अगर आपको लगता है कि यह गलती है, तो hello@astermail.org से संपर्क करें।",
     username_min_length: "कम से कम 3 वर्ण इस्तेमाल करें।",
     username_max_length: "40 से कम वर्ण इस्तेमाल करें।",
     username_alphanumeric:
@@ -11525,6 +11531,7 @@ export const hi = {
     domain_reserved:
       "आप यहां astermail.org या aster.cx इस्तेमाल नहीं कर सकते। अपना कोई दूसरा डोमेन इस्तेमाल करें।",
     domain_invalid_format: "मान्य डोमेन दर्ज करें।",
+    domain_www_prefix: "अपना डोमेन www के बिना दर्ज करें।",
     domain_invalid_label:
       "इस डोमेन का एक हिस्सा बहुत लंबा या बहुत छोटा है। डोमेन जांचें और फिर से कोशिश करें।",
     domain_invalid_chars:

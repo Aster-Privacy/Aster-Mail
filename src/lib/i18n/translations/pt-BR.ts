@@ -2256,10 +2256,10 @@ export const pt_br = {
     contact_count: "{{count}} contatos",
     tray_show: "Mostrar o Aster Mail",
     tray_quit: "Sair",
-    tray_troubleshooting: "Se a janela ficar em branco",
-    tray_compat_on: "Reiniciar em modo de compatibilidade",
-    tray_compat_off: "Reiniciar com aceleração de hardware",
-    tray_display_reset: "Redefinir o cache de exibição e reiniciar",
+    tray_troubleshooting: "Problemas de exibição (janela em branco ou preta)",
+    tray_compat_on: "Usar o modo de compatibilidade e reiniciar (continua ativo)",
+    tray_compat_off: "Usar aceleração de hardware e reiniciar (padrão)",
+    tray_display_reset: "Limpar o cache de exibição e reiniciar",
     push_new_message: "Você tem uma nova mensagem",
     new_reaction_body: "Você tem uma nova reação",
     too_many_recipients_in_field:
@@ -3285,6 +3285,7 @@ export const pt_br = {
     alias_delivery_log_reason_alias_rule: "Descartado por regra",
     alias_delivery_log_reason_alias_disabled: "O alias estava desativado",
     alias_delivery_log_reason_unknown: "Bloqueado",
+    alias_delivery_log_from: "De {{sender}}",
     alias_delivery_title: "Entrega",
     alias_delivery_folder: "Entregar em",
     alias_delivery_folder_desc:
@@ -6447,6 +6448,11 @@ export const pt_br = {
     import_folder_hint:
       "Não encontra alguns e-mails? Verifique as pastas Spam e Enviados - os e-mails importados podem ser organizados nelas com base no conteúdo.",
     n_failed_count: "{{count}} com falha",
+    import_failure_read_failed: "{{count}} não puderam ser lidos do arquivo",
+    import_failure_prepare_failed: "{{count}} não puderam ser preparados para importação",
+    import_failure_server_rejected: "{{count}} não foram aceitos pelo servidor",
+    import_failure_upload_failed: "{{count}} não puderam ser enviados. Verifique sua conexão.",
+    import_retry_failed: "Tentar novamente os que falharam",
     import_folders_skipped:
       "Não foi possível criar {{count}} pasta, então as mensagens dela estão na sua caixa de entrada.",
     import_folders_skipped_one:
@@ -9961,6 +9967,8 @@ export const pt_br = {
     unsubscribe: "Cancelar inscrição",
     copy_code: "Copiar código",
     copy_code_value: "Copiar código {{code}}",
+    code_card_title: "Seu código",
+    code_card_caption: "O Aster encontrou este código no seu dispositivo.",
     copy_subject: "Copiar assunto",
     code_copied: "Código copiado",
     subject_copied: "Assunto copiado",
@@ -11248,8 +11256,6 @@ export const pt_br = {
       "E-mail moderno, criptografado para você e ilegível para todos os outros.",
     browser_login_desc:
       "Abra o Aster Mail no seu navegador, vá em Configurações e digite este código para vincular seu celular.",
-    account_flagged_notice:
-      "Nosso sistema de segurança automático colocou limites temporários na sua conta, e alguns recursos podem estar indisponíveis. O restante da sua conta funciona normalmente. Se você acha que isso é um engano, entre em contato com hello@astermail.org.",
     email_copied: "E-mail copiado",
     device_code_copy: "Copiar código",
     device_code_expired: "Este código expirou.",
@@ -11758,6 +11764,7 @@ export const pt_br = {
     domain_invalid_chars:
       "Este domínio contém caracteres não permitidos. Confira a escrita e tente novamente.",
     domain_invalid_format: "Insira um domínio válido.",
+    domain_www_prefix: "Insira seu domínio sem www.",
     domain_invalid_label:
       "Uma parte deste domínio é muito longa ou muito curta. Confira o domínio e tente novamente.",
     domain_reserved:

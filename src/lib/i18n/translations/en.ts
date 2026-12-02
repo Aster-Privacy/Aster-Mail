@@ -2137,10 +2137,10 @@ export const en: Translations = {
     contact_count: "{{count}} contacts",
     tray_show: "Show Aster Mail",
     tray_quit: "Quit",
-    tray_troubleshooting: "If the window is blank",
-    tray_compat_on: "Restart in compatibility mode",
-    tray_compat_off: "Restart with hardware acceleration",
-    tray_display_reset: "Reset display cache and restart",
+    tray_troubleshooting: "Display problems (blank or black window)",
+    tray_compat_on: "Use compatibility mode and restart (stays on)",
+    tray_compat_off: "Use hardware acceleration and restart (default)",
+    tray_display_reset: "Clear display cache and restart",
     push_new_message: "You have a new message",
     new_reaction_body: "You have a new reaction",
     too_many_recipients_in_field:
@@ -7899,6 +7899,11 @@ export const en: Translations = {
     import_folder_hint:
       "Can't find some emails? Check your Spam and Sent folders - imported emails may be sorted there based on their content.",
     n_failed_count: "{{count}} failed",
+    import_failure_read_failed: "{{count}} could not be read from the file",
+    import_failure_prepare_failed: "{{count}} could not be prepared for import",
+    import_failure_server_rejected: "{{count}} were not accepted by the server",
+    import_failure_upload_failed: "{{count}} could not be uploaded. Check your connection.",
+    import_retry_failed: "Retry failed",
     import_folders_skipped:
       "{{count}} folder couldn't be created, so its messages are in your inbox.",
     import_folders_skipped_one:
@@ -8692,6 +8697,7 @@ export const en: Translations = {
     alias_delivery_log_reason_alias_rule: "Dropped by rule",
     alias_delivery_log_reason_alias_disabled: "Alias was disabled",
     alias_delivery_log_reason_unknown: "Blocked",
+    alias_delivery_log_from: "From {{sender}}",
     alias_delivery_title: "Delivery",
     alias_delivery_folder: "Deliver to",
     alias_delivery_folder_desc:
@@ -9711,6 +9717,8 @@ export const en: Translations = {
     unsubscribe: "Unsubscribe",
     copy_code: "Copy code",
     copy_code_value: "Copy code {{code}}",
+    code_card_title: "Your code",
+    code_card_caption: "Aster found this code on your device.",
     copy_subject: "Copy subject",
     code_copied: "Code copied",
     subject_copied: "Subject copied",
@@ -10826,8 +10834,6 @@ export const en: Translations = {
       "A recovery email is required to create an additional account. This helps protect all your accounts.",
     recovery_email_required_notice:
       "Recovery email is required to prevent spam.",
-    account_flagged_notice:
-      "Our automated security system has placed limits on your account for now, and a few features may be unavailable. The rest of your account works normally. If you think this is a mistake, contact hello@astermail.org.",
     username_min_length: "Use at least 3 characters.",
     username_max_length: "Use fewer than 40 characters.",
     username_alphanumeric:
@@ -11469,6 +11475,7 @@ export const en: Translations = {
     domain_reserved:
       "You can't use astermail.org or aster.cx here. Use another domain you own.",
     domain_invalid_format: "Enter a valid domain.",
+    domain_www_prefix: "Enter your domain without www.",
     domain_invalid_label:
       "One part of this domain is too long or too short. Check the domain and try again.",
     domain_invalid_chars:

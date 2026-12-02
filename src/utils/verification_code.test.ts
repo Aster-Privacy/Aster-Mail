@@ -20,7 +20,10 @@
 //
 import { describe, it, expect } from "vitest";
 
-import { detect_verification_code } from "./verification_code";
+import {
+  detect_verification_code_for_display,
+  detect_verification_code,
+} from "./verification_code";
 import { VERIFICATION_CODE_CASES } from "./verification_code.corpus";
 import { build_body_preview } from "./preview_text";
 
@@ -106,6 +109,58 @@ describe("detect_verification_code inputs", () => {
         "Re: Sign-in request",
         "Use 481920 to finish signing in",
         "Sam <sam@example.com>",
+      ),
+    ).toBeNull();
+  });
+});
+
+describe("detect_verification_code_for_display", () => {
+  const personal_body =
+    "Hey, your code for the lockbox is 7390. Let me know when you arrive.";
+
+  it("skips a personal message whose subject is not about a code", () => {
+    expect(
+      detect_verification_code_for_display(
+        "Weekend plans",
+        personal_body,
+        "sam@example.com",
+      ),
+    ).toBeNull();
+    expect(
+      detect_verification_code_for_display(
+        null,
+        personal_body,
+        "Sam <sam@example.com>",
+      ),
+    ).toBeNull();
+  });
+
+  it("keeps the code from an automated sender", () => {
+    expect(
+      detect_verification_code_for_display(
+        "Welcome",
+        "Your verification code is 482913.",
+        "no-reply@service.example",
+      ),
+    ).toBe("482913");
+  });
+
+  it("keeps the code when the subject is about the code", () => {
+    expect(
+      detect_verification_code_for_display(
+        "Your sign-in code",
+        "Use 482913 to finish signing in.",
+        "hello@service.example",
+      ),
+    ).toBe("482913");
+  });
+
+  it("does not treat a promo code subject as intent", () => {
+    expect(
+      detect_verification_code_for_display(
+        "Your promo code inside",
+        "Your code is 4821.",
+        "hello@shop.example",
       ),
     ).toBeNull();
   });

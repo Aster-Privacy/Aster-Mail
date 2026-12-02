@@ -115,6 +115,81 @@ export function font_family_option_from_css(
   );
 }
 
+function resolved_font_family(node: Node, root: HTMLElement): string {
+  let element: HTMLElement | null =
+    node.nodeType === Node.ELEMENT_NODE
+      ? (node as HTMLElement)
+      : node.parentElement;
+
+  while (element && element !== root.parentElement) {
+    const inline = element.style?.fontFamily;
+
+    if (inline && inline !== "inherit") return inline;
+
+    const face =
+      element.tagName === "FONT" ? element.getAttribute("face") : null;
+
+    if (face) return face;
+
+    if (element === root) break;
+
+    element = element.parentElement;
+  }
+
+  return root.isConnected ? window.getComputedStyle(root).fontFamily : "";
+}
+
+export function selection_font_family(
+  root: HTMLElement,
+  range: Range,
+): string {
+  if (range.collapsed) {
+    const container =
+      range.startContainer.nodeType === Node.ELEMENT_NODE
+        ? (range.startContainer.childNodes[range.startOffset] ??
+          range.startContainer)
+        : range.startContainer;
+
+    return resolved_font_family(container, root);
+  }
+
+  const walker = document.createTreeWalker(
+    range.commonAncestorContainer,
+    NodeFilter.SHOW_TEXT,
+  );
+  const families = new Set<string>();
+  let first = "";
+  let node = walker.nextNode();
+
+  if (!node && range.commonAncestorContainer.nodeType === Node.TEXT_NODE) {
+    node = range.commonAncestorContainer;
+  }
+
+  while (node) {
+    const text = node.textContent ?? "";
+    const start = node === range.startContainer ? range.startOffset : 0;
+    const end = node === range.endContainer ? range.endOffset : text.length;
+
+    if (
+      range.intersectsNode(node) &&
+      text.slice(start, end).replace(/\u200B/g, "").trim() !== ""
+    ) {
+      const family = resolved_font_family(node, root);
+
+      if (!first) first = family;
+      families.add(primary_font_family(family));
+    }
+
+    node = walker.nextNode();
+  }
+
+  if (families.size === 0) {
+    return resolved_font_family(range.startContainer, root);
+  }
+
+  return families.size === 1 ? first : "";
+}
+
 export function replace_font_element(
   font: HTMLElement,
   px: string,

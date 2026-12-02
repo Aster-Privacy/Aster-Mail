@@ -2260,10 +2260,10 @@ export const nl = {
     contact_count: "{{count}} contacten",
     tray_show: "Aster Mail tonen",
     tray_quit: "Stop",
-    tray_troubleshooting: "Als het venster leeg blijft",
-    tray_compat_on: "Opnieuw starten in compatibiliteitsmodus",
-    tray_compat_off: "Opnieuw starten met hardwareversnelling",
-    tray_display_reset: "Weergavecache herstellen en opnieuw starten",
+    tray_troubleshooting: "Weergaveproblemen (leeg of zwart venster)",
+    tray_compat_on: "Compatibiliteitsmodus gebruiken en opnieuw starten (blijft aan)",
+    tray_compat_off: "Hardwareversnelling gebruiken en opnieuw starten (standaard)",
+    tray_display_reset: "Weergavecache wissen en opnieuw starten",
     push_new_message: "Je hebt een nieuw bericht",
     new_reaction_body: "Je hebt een nieuwe reactie",
     too_many_recipients_in_field:
@@ -3208,6 +3208,7 @@ export const nl = {
     alias_delivery_log_reason_alias_rule: "Verwijderd door regel",
     alias_delivery_log_reason_alias_disabled: "Alias was uitgeschakeld",
     alias_delivery_log_reason_unknown: "Geblokkeerd",
+    alias_delivery_log_from: "Van {{sender}}",
     alias_delivery_title: "Bezorging",
     alias_delivery_folder: "Bezorgen in",
     alias_delivery_folder_desc:
@@ -6380,6 +6381,11 @@ export const nl = {
     import_folder_hint:
       "Sommige e-mails niet gevonden? Controleer de mappen Spam en Verzonden - geïmporteerde e-mails kunnen daar worden gesorteerd.",
     n_failed_count: "{{count}} mislukt",
+    import_failure_read_failed: "{{count}} konden niet uit het bestand worden gelezen",
+    import_failure_prepare_failed: "{{count}} konden niet worden voorbereid voor import",
+    import_failure_server_rejected: "{{count}} zijn niet door de server geaccepteerd",
+    import_failure_upload_failed: "{{count}} konden niet worden geüpload. Controleer je verbinding.",
+    import_retry_failed: "Mislukte opnieuw proberen",
     import_folders_skipped:
       "{{count}} map kon niet worden aangemaakt, dus de berichten daaruit staan in je postvak IN.",
     import_folders_skipped_one:
@@ -9905,6 +9911,8 @@ export const nl = {
     unsubscribe: "Uitschrijven",
     copy_code: "Code kopiëren",
     copy_code_value: "Code {{code}} kopiëren",
+    code_card_title: "Je code",
+    code_card_caption: "Aster heeft deze code op je apparaat gevonden.",
     copy_subject: "Onderwerp kopiëren",
     code_copied: "Code gekopieerd",
     subject_copied: "Onderwerp gekopieerd",
@@ -11352,8 +11360,6 @@ export const nl = {
     use_another_method: "Een andere verificatiemethode gebruiken",
     webauthn_not_supported:
       "Deze browser ondersteunt geen beveiligingssleutels. Probeer een andere browser of log in met je wachtwoord.",
-    account_flagged_notice:
-      "Ons geautomatiseerde beveiligingssysteem heeft tijdelijk beperkingen op je account geplaatst, en sommige functies zijn mogelijk niet beschikbaar. De rest van je account werkt normaal. Denk je dat dit een vergissing is, neem dan contact op met hello@astermail.org.",
     username_in_use:
       "Deze gebruikersnaam is al in gebruik. Probeer een andere.",
     password_breach_warning:
@@ -11763,6 +11769,7 @@ export const nl = {
     domain_reserved:
       "Je kunt astermail.org of aster.cx hier niet gebruiken. Gebruik een ander domein dat je bezit.",
     domain_invalid_format: "Voer een geldig domein in.",
+    domain_www_prefix: "Voer je domein in zonder www.",
     domain_invalid_label:
       "Een deel van dit domein is te lang of te kort. Controleer het domein en probeer het opnieuw.",
     domain_invalid_chars:

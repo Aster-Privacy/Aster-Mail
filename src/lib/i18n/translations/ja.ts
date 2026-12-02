@@ -2213,10 +2213,10 @@ export const ja = {
     contact_count: "{{count}} 件の連絡先",
     tray_show: "Aster Mail を表示",
     tray_quit: "終了",
-    tray_troubleshooting: "ウインドウが白いままのとき",
-    tray_compat_on: "互換モードで再起動",
-    tray_compat_off: "ハードウェアアクセラレーションで再起動",
-    tray_display_reset: "表示キャッシュをリセットして再起動",
+    tray_troubleshooting: "表示の問題 (ウインドウが白または黒のとき)",
+    tray_compat_on: "互換モードを使って再起動 (設定は保持されます)",
+    tray_compat_off: "ハードウェアアクセラレーションを使って再起動 (既定)",
+    tray_display_reset: "表示キャッシュを消去して再起動",
     push_new_message: "新着メッセージがあります",
     new_reaction_body: "新しいリアクションがあります",
     too_many_recipients_in_field:
@@ -3234,6 +3234,7 @@ export const ja = {
     alias_delivery_log_reason_alias_rule: "ルールにより破棄",
     alias_delivery_log_reason_alias_disabled: "エイリアスが無効でした",
     alias_delivery_log_reason_unknown: "ブロック済み",
+    alias_delivery_log_from: "{{sender}} から",
     alias_delivery_title: "配信",
     alias_delivery_folder: "配送先",
     alias_delivery_folder_desc:
@@ -6389,6 +6390,11 @@ export const ja = {
     import_folder_hint:
       "メールが見つかりませんか？スパムと送信済みフォルダを確認してください。インポートされたメールがそこに分類されている場合があります。",
     n_failed_count: "{{count}} 件失敗",
+    import_failure_read_failed: "ファイルから読み取れなかった項目: {{count}}",
+    import_failure_prepare_failed: "インポートの準備ができなかった項目: {{count}}",
+    import_failure_server_rejected: "サーバーが受け付けなかった項目: {{count}}",
+    import_failure_upload_failed: "アップロードできなかった項目: {{count}}。接続を確認してください。",
+    import_retry_failed: "失敗した項目を再試行",
     import_folders_skipped:
       "{{count}} 件のフォルダを作成できなかったため、その中のメールは受信トレイに入っています。",
     import_folders_skipped_other:
@@ -9671,6 +9677,8 @@ export const ja = {
     unsubscribe: "購読解除",
     copy_code: "コードをコピー",
     copy_code_value: "コード {{code}} をコピー",
+    code_card_title: "コード",
+    code_card_caption: "Aster がこのコードをお使いのデバイス上で検出しました。",
     copy_subject: "件名をコピー",
     code_copied: "コードをコピーしました",
     subject_copied: "件名をコピーしました",
@@ -11083,8 +11091,6 @@ export const ja = {
     use_another_method: "別の確認方法を使用",
     webauthn_not_supported:
       "このブラウザはセキュリティキーに対応していません。別のブラウザをお試しいただくか、パスワードでサインインしてください。",
-    account_flagged_notice:
-      "自動セキュリティシステムにより、現在アカウントに一部制限が設けられており、一部の機能が利用できない場合があります。その他の機能は通常どおり使用できます。誤りだと思われる場合は、hello@astermail.org までご連絡ください。",
     username_in_use:
       "このユーザー名はすでに使用されています。別のものをお試しください。",
     password_breach_warning:
@@ -11488,6 +11494,7 @@ export const ja = {
     domain_reserved:
       "ここでは astermail.org と aster.cx は使用できません。お持ちの別のドメインを使用してください。",
     domain_invalid_format: "有効なドメインを入力してください。",
+    domain_www_prefix: "wwwなしでドメインを入力してください。",
     domain_invalid_label:
       "このドメインの一部が長すぎるか短すぎます。ドメインを確認して、もう一度お試しください。",
     domain_invalid_chars:

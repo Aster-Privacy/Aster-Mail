@@ -44,6 +44,7 @@ import {
 import {
   try_decrypt_ratchet_body,
   resolve_inbound_pgp_body,
+  pgp_body_source,
   has_inbound_pgp_block,
   try_extract_mime_body,
   extract_subject_bundle,
@@ -555,6 +556,7 @@ export async function preload_email_detail(
       );
 
       resolved_html = sealed_html_source(resolved_html, ratchet_sealed);
+      body_text = pgp_body_source(body_text, resolved_html, resolved_text);
       const pre_pgp_text = body_text;
       const pgp = await resolve_inbound_pgp_body(
         body_text,

@@ -2202,10 +2202,10 @@ export const ko = {
     contact_count: "연락처 {{count}}개",
     tray_show: "Aster Mail 보기",
     tray_quit: "종료",
-    tray_troubleshooting: "창이 비어 있을 때",
-    tray_compat_on: "호환 모드로 다시 시작",
-    tray_compat_off: "하드웨어 가속으로 다시 시작",
-    tray_display_reset: "디스플레이 캐시를 재설정하고 다시 시작",
+    tray_troubleshooting: "화면 문제 (창이 비거나 검게 보일 때)",
+    tray_compat_on: "호환 모드로 다시 시작 (설정이 유지됩니다)",
+    tray_compat_off: "하드웨어 가속으로 다시 시작 (기본값)",
+    tray_display_reset: "디스플레이 캐시를 지우고 다시 시작",
     push_new_message: "새 메시지가 있습니다",
     new_reaction_body: "새 반응이 있습니다",
     too_many_recipients_in_field:
@@ -3152,6 +3152,7 @@ export const ko = {
     alias_delivery_log_reason_alias_rule: "규칙에 의해 삭제됨",
     alias_delivery_log_reason_alias_disabled: "별칭이 사용 중지됨",
     alias_delivery_log_reason_unknown: "차단됨",
+    alias_delivery_log_from: "{{sender}}에서",
     alias_delivery_title: "전달",
     alias_delivery_folder: "받을 위치",
     alias_delivery_folder_desc:
@@ -6400,6 +6401,11 @@ export const ko = {
     import_folder_hint:
       "일부 이메일을 찾을 수 없나요? 스팸 및 보낸 편지함 폴더를 확인하세요 - 가져온 이메일이 그곳에 정렬되어 있을 수 있습니다.",
     n_failed_count: "{{count}}개 실패",
+    import_failure_read_failed: "파일에서 읽지 못한 항목: {{count}}",
+    import_failure_prepare_failed: "가져오기를 준비하지 못한 항목: {{count}}",
+    import_failure_server_rejected: "서버에서 받아들이지 않은 항목: {{count}}",
+    import_failure_upload_failed: "업로드하지 못한 항목: {{count}}. 연결을 확인하세요.",
+    import_retry_failed: "실패한 항목 다시 시도",
     import_folders_skipped:
       "폴더 {{count}}개를 만들지 못해 해당 메일은 받은 편지함에 있습니다.",
     import_folders_skipped_other:
@@ -9506,6 +9512,8 @@ export const ko = {
     unsubscribe: "구독 취소",
     copy_code: "코드 복사",
     copy_code_value: "코드 {{code}} 복사",
+    code_card_title: "코드",
+    code_card_caption: "Aster가 이 코드를 기기에서 찾았습니다.",
     copy_subject: "제목 복사",
     code_copied: "코드를 복사했습니다",
     subject_copied: "제목을 복사했습니다",
@@ -10894,8 +10902,6 @@ export const ko = {
     use_another_method: "다른 방법 사용",
     webauthn_not_supported:
       "이 브라우저는 보안 키를 지원하지 않습니다. 다른 브라우저를 사용하거나 비밀번호로 로그인하세요.",
-    account_flagged_notice:
-      "자동 보안 시스템이 당분간 계정에 제한을 적용하여 일부 기능을 사용하지 못할 수 있습니다. 나머지 기능은 정상적으로 작동합니다. 잘못되었다고 생각되면 hello@astermail.org로 문의하세요.",
     username_in_use:
       "이 사용자 이름은 이미 사용 중입니다. 다른 이름을 선택하세요.",
     password_breach_warning:
@@ -11276,6 +11282,7 @@ export const ko = {
     domain_reserved:
       "astermail.org와 aster.cx는 여기에 사용할 수 없습니다. 소유한 다른 도메인을 사용하세요.",
     domain_invalid_format: "유효한 도메인을 입력하세요.",
+    domain_www_prefix: "www 없이 도메인을 입력하세요.",
     domain_invalid_label:
       "이 도메인의 한 부분이 너무 길거나 짧습니다. 도메인을 확인하고 다시 시도하세요.",
     domain_invalid_chars:

@@ -2242,10 +2242,10 @@ export const tr = {
     contact_count: "{{count}} kişi",
     tray_show: "Aster Mail'i göster",
     tray_quit: "Çık",
-    tray_troubleshooting: "Pencere boşsa",
-    tray_compat_on: "Uyumluluk modunda yeniden başlat",
-    tray_compat_off: "Donanım hızlandırmayla yeniden başlat",
-    tray_display_reset: "Ekran önbelleğini sıfırla ve yeniden başlat",
+    tray_troubleshooting: "Görüntü sorunları (boş veya siyah pencere)",
+    tray_compat_on: "Uyumluluk modunu kullan ve yeniden başlat (açık kalır)",
+    tray_compat_off: "Donanım hızlandırmayı kullan ve yeniden başlat (varsayılan)",
+    tray_display_reset: "Ekran önbelleğini temizle ve yeniden başlat",
     push_new_message: "Yeni bir mesajınız var",
     new_reaction_body: "Yeni bir tepkiniz var",
     too_many_recipients_in_field:
@@ -3231,6 +3231,7 @@ export const tr = {
     alias_delivery_log_reason_alias_rule: "Kural tarafından düşürüldü",
     alias_delivery_log_reason_alias_disabled: "Rumuz devre dışıydı",
     alias_delivery_log_reason_unknown: "Engellendi",
+    alias_delivery_log_from: "{{sender}} adresinden",
     alias_delivery_title: "Teslimat",
     alias_delivery_folder: "Teslim edilecek yer",
     alias_delivery_folder_desc:
@@ -6419,6 +6420,11 @@ export const tr = {
     import_folder_hint:
       "Bazı e-postaları bulamıyor musunuz? Spam ve Gönderilmiş klasörlerini kontrol edin - içe aktarılan e-postalar orada sıralanmış olabilir.",
     n_failed_count: "{{count}} başarısız",
+    import_failure_read_failed: "{{count}} öğe dosyadan okunamadı",
+    import_failure_prepare_failed: "{{count}} öğe içe aktarma için hazırlanamadı",
+    import_failure_server_rejected: "{{count}} öğe sunucu tarafından kabul edilmedi",
+    import_failure_upload_failed: "{{count}} öğe yüklenemedi. Bağlantınızı kontrol edin.",
+    import_retry_failed: "Başarısız olanları yeniden dene",
     import_folders_skipped:
       "{{count}} klasör oluşturulamadı, bu yüzden iletileri gelen kutunuzda.",
     import_folders_skipped_one:
@@ -9820,6 +9826,8 @@ export const tr = {
     unsubscribe: "Aboneliği iptal et",
     copy_code: "Kodu kopyala",
     copy_code_value: "{{code}} kodunu kopyala",
+    code_card_title: "Kodunuz",
+    code_card_caption: "Aster bu kodu cihazınızda buldu.",
     copy_subject: "Konuyu kopyala",
     code_copied: "Kod kopyalandı",
     subject_copied: "Konu kopyalandı",
@@ -11248,8 +11256,6 @@ export const tr = {
     use_another_method: "Başka bir doğrulama yöntemi kullanın",
     webauthn_not_supported:
       "Bu tarayıcı güvenlik anahtarlarını desteklemiyor. Farklı bir tarayıcı deneyin veya şifrenizle oturum açın.",
-    account_flagged_notice:
-      "Otomatik güvenlik sistemimiz hesabınıza şimdilik kısıtlamalar uyguladı ve birkaç özellik kullanılamayabilir. Hesabınızın geri kalanı normal çalışıyor. Bunun bir hata olduğunu düşünüyorsanız hello@astermail.org ile iletişime geçin.",
     username_in_use: "Bu kullanıcı adı zaten alınmış. Başka bir ad deneyin.",
     password_breach_warning:
       "Bu şifre bir veri ihlalinde ortaya çıktı. Başka bir şifre kullanmanız önerilir.",
@@ -11648,6 +11654,7 @@ export const tr = {
     domain_reserved:
       "astermail.org veya aster.cx alan adlarını burada kullanamazsınız. Sahip olduğunuz başka bir alan adını kullanın.",
     domain_invalid_format: "Geçerli bir alan adı girin.",
+    domain_www_prefix: "Alan adınızı www olmadan girin.",
     domain_invalid_label:
       "Bu alan adının bir bölümü çok uzun veya çok kısa. Alan adını kontrol edin ve tekrar deneyin.",
     domain_invalid_chars:
