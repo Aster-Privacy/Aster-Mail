@@ -32,6 +32,7 @@ import {
   type AddressEntryKeys,
 } from "./crypto/address_identity_entry";
 import { ensure_ratchet_keys } from "./crypto/ensure_ratchet_keys";
+import type { IdentityPinPresence } from "./crypto/ratchet_identity_pin";
 import type { PrekeyBundle } from "./crypto/x3dh";
 import {
   encrypt_message_multi,
@@ -54,6 +55,8 @@ import {
 } from "./crypto/ratchet_manager";
 import {
   assert_owner_key_trusted,
+  assert_pgp_fallback_allowed,
+  identity_pin_before_send,
   owner_key_pinned_before_send,
   resolve_own_username_for_key_lookup,
   resolve_username_for_key_lookup,
@@ -388,6 +391,7 @@ export async function encrypt_for_recipients(
   }
 
   const pinned_before = new Map<string, boolean>();
+  const identity_before = new Map<string, IdentityPinPresence>();
 
   if (
     sender_email &&
@@ -398,6 +402,10 @@ export async function encrypt_for_recipients(
       pinned_before.set(
         recipient.toLowerCase(),
         await owner_key_pinned_before_send(recipient),
+      );
+      identity_before.set(
+        recipient.toLowerCase(),
+        await identity_pin_before_send(recipient),
       );
     }
 
@@ -550,6 +558,11 @@ export async function encrypt_for_recipients(
       throw missing_recipient_key_error(recipient, key_response);
     }
 
+    await assert_pgp_fallback_allowed(
+      recipient,
+      pinned_before.get(recipient.toLowerCase()),
+      identity_before.get(recipient.toLowerCase()),
+    );
     await assert_owner_key_trusted(
       recipient,
       key_response.data.public_key,
