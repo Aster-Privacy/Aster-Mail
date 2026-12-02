@@ -19,9 +19,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { TranslationKey } from "@/lib/i18n/types";
-import type { TagColorVariant, TagIconName } from "@aster/ui";
+import type { TagColorVariant, TagIconName, TagVariant } from "@aster/ui";
 
 import { TAG_ICON_GROUPS as ui_tag_icon_groups } from "@aster/ui";
+
+import { normalize_hex } from "@/lib/color_wheel";
 
 export {
   EmailTag,
@@ -29,7 +31,6 @@ export {
   tag_icon_map,
   TAG_COLOR_PRESETS,
   TAG_ICONS,
-  hex_to_variant,
 } from "@aster/ui";
 export type {
   EmailTagProps,
@@ -37,6 +38,10 @@ export type {
   TagColorVariant,
   TagVariant,
 } from "@aster/ui";
+
+export function hex_to_variant(hex: string | null | undefined): TagVariant {
+  return normalize_hex(hex) ? "custom" : "neutral";
+}
 
 export const TAG_ICON_GROUPS = ui_tag_icon_groups as {
   key: string;
