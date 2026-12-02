@@ -43,7 +43,13 @@ export type {
 } from "@aster/ui";
 
 export function hex_to_variant(hex: string | null | undefined): TagVariant {
-  return normalize_hex(hex) ? "custom" : "neutral";
+  const normalized = normalize_hex(hex);
+
+  if (!normalized) return "neutral";
+
+  const variant = ui_hex_to_variant(normalized);
+
+  return variant === "blue" ? "custom" : variant;
 }
 
 export const TAG_ICON_GROUPS = ui_tag_icon_groups as {
@@ -58,10 +64,4 @@ export function tag_color_label_key(variant: TagColorVariant): TranslationKey {
 
 export function tag_icon_label_key(icon: TagIconName): TranslationKey {
   return `common.tag_icon_${icon.replace(/-/g, "_")}` as TranslationKey;
-}
-
-export function hex_to_variant(hex: string): TagVariant {
-  const variant = ui_hex_to_variant(hex);
-
-  return variant === "blue" ? "custom" : variant;
 }

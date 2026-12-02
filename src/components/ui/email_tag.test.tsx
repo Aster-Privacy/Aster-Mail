@@ -25,10 +25,16 @@ import { createElement } from "react";
 import { EmailTag, hex_to_variant } from "./email_tag";
 
 describe("hex_to_variant", () => {
-  it("renders every stored hex literally, including the default blue", () => {
+  it("renders stored blue and non-preset colors literally", () => {
     expect(hex_to_variant("#3b82f6")).toBe("custom");
-    expect(hex_to_variant("#f97316")).toBe("custom");
+    expect(hex_to_variant("#123456")).toBe("custom");
     expect(hex_to_variant("#ABC")).toBe("custom");
+  });
+
+  it("keeps the other presets on their named variant", () => {
+    expect(hex_to_variant("#f97316")).toBe("orange");
+    expect(hex_to_variant("#EF4444")).toBe("red");
+    expect(hex_to_variant(" #ef4444 ")).toBe("red");
   });
 
   it("falls back to neutral without a usable color", () => {
