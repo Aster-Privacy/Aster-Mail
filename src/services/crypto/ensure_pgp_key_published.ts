@@ -32,6 +32,10 @@ import {
   get_passphrase_from_memory,
   is_vault_owned_by,
 } from "@/services/crypto/memory_key_store";
+import {
+  adopt_refreshed_vault,
+  fetch_refreshed_vault,
+} from "@/services/crypto/vault_refresh";
 
 const PGP_PRIVATE_KEY_HEADER = "-----BEGIN PGP PRIVATE KEY";
 
@@ -131,6 +135,8 @@ export async function ensure_pgp_key_published(options?: {
     if (
       should_republish &&
       curable &&
+      (held_as !== "not_held" ||
+        (await local_vault_is_current(existing.data, vault))) &&
       (await heal_identity_key(
         state,
         vault.identity_key,
@@ -275,6 +281,25 @@ async function server_identity_matches_vault(
   } catch {
     return false;
   }
+}
+
+async function local_vault_is_current(
+  published: unknown,
+  vault: { identity_key: string },
+): Promise<boolean> {
+  const refreshed = await fetch_refreshed_vault().catch(() => null);
+
+  if (!refreshed) return false;
+
+  if (
+    (await published_key_holder(published, refreshed.vault)) !== "not_held"
+  ) {
+    await adopt_refreshed_vault(refreshed).catch(() => false);
+
+    return false;
+  }
+
+  return refreshed.vault.identity_key === vault.identity_key;
 }
 
 async function heal_published_key_addresses(
