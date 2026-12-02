@@ -44,6 +44,13 @@ import {
   retract_spam_report,
 } from "@/services/api/mail";
 import { reindex_ids } from "@/services/category_index";
+import {
+  inbox_email_reportable,
+  report_not_phishing_message,
+  report_phishing_message,
+  type ReportableMessage,
+} from "@/lib/phishing_blocklist";
+import { ignore_error } from "@/lib/ignore_error";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 
 export type PhishingReportOutcome = "moved" | "kept" | "failed";
@@ -138,6 +145,24 @@ async function send_phishing_report(
   }
 }
 
+const VERDICT_DELAY_MS = 6000;
+
+function defer_domain_verdicts(
+  verdicts: Array<() => Promise<void>>,
+): () => void {
+  if (verdicts.length === 0) return () => {};
+
+  const timer = setTimeout(() => {
+    for (const send of verdicts) {
+      send().catch((caught) =>
+        ignore_error("viewer_shared/report_phishing:domain_verdict", caught),
+      );
+    }
+  }, VERDICT_DELAY_MS);
+
+  return () => clearTimeout(timer);
+}
+
 function unique_senders(senders: Array<string | undefined>): string[] {
   return Array.from(new Set(senders.filter((s): s is string => !!s)));
 }
@@ -147,6 +172,7 @@ interface ReportToastInput {
   senders: string[];
   t: Translate;
   restore_folder?: () => Promise<boolean>;
+  domain_reports?: ReportableMessage[];
 }
 
 function report_and_offer_undo({
@@ -154,8 +180,13 @@ function report_and_offer_undo({
   senders,
   t,
   restore_folder,
+  domain_reports = [],
 }: ReportToastInput): void {
   set_reported(ids, true);
+
+  const cancel_domain_reports = defer_domain_verdicts(
+    domain_reports.map((msg) => () => report_phishing_message(msg)),
+  );
 
   const reports = Promise.all(senders.map(send_phishing_report));
   let folder_restored = !restore_folder;
@@ -190,6 +221,7 @@ function report_and_offer_undo({
         report_retracted = true;
       }
 
+      cancel_domain_reports();
       set_reported(ids, false);
     },
   });
@@ -214,7 +246,12 @@ export async function report_phishing_with_undo(
   const senders = unique_senders([msg.sender_email]);
 
   if (msg.is_spam === true) {
-    report_and_offer_undo({ ids: [msg.id], senders, t });
+    report_and_offer_undo({
+      ids: [msg.id],
+      senders,
+      t,
+      domain_reports: [msg],
+    });
 
     return "kept";
   }
@@ -240,6 +277,7 @@ export async function report_phishing_with_undo(
     ids: [msg.id],
     senders,
     t,
+    domain_reports: [msg],
     restore_folder: async () => {
       const undo_result = await update_item_metadata(
         msg.id,
@@ -261,6 +299,19 @@ export async function report_phishing_with_undo(
   return "moved";
 }
 
+function one_per_sender(emails: InboxEmail[]): InboxEmail[] {
+  const seen = new Set<string>();
+
+  return emails.filter((email) => {
+    const sender = (email.sender_email || "").trim().toLowerCase();
+
+    if (!sender || seen.has(sender)) return false;
+    seen.add(sender);
+
+    return true;
+  });
+}
+
 function conversation_ids(email: InboxEmail): string[] {
   return email.grouped_email_ids && email.grouped_email_ids.length > 0
     ? Array.from(new Set([email.id, ...email.grouped_email_ids]))
@@ -278,9 +329,10 @@ export async function report_phishing_for_emails(
 
   const row_ids = targets.map((e) => e.id);
   const senders = unique_senders(targets.map((e) => e.sender_email));
+  const domain_reports = one_per_sender(targets).map(inbox_email_reportable);
 
   if (in_spam) {
-    report_and_offer_undo({ ids: row_ids, senders, t });
+    report_and_offer_undo({ ids: row_ids, senders, t, domain_reports });
 
     return "kept";
   }
@@ -305,6 +357,7 @@ export async function report_phishing_for_emails(
     ids: row_ids,
     senders,
     t,
+    domain_reports,
     restore_folder: async () => {
       const kept_ids = ids.filter((id) => !trashed_ids.has(id));
       const restores = await Promise.all([
@@ -356,6 +409,10 @@ export async function mark_message_not_spam(
   }
 
   if (msg.sender_email) remove_spam_sender(msg.sender_email).catch(() => null);
+  const cancel_not_phishing = defer_domain_verdicts([
+    () => report_not_phishing_message(msg),
+  ]);
+
   set_reported([msg.id], false);
   emit_mail_item_updated({ id: msg.id, is_spam: false });
   emit_mail_items_removed({ ids: [msg.id] });
@@ -387,6 +444,7 @@ export async function mark_message_not_spam(
         };
       }
       undone = true;
+      cancel_not_phishing();
       if (msg.sender_email) {
         report_spam_sender(msg.sender_email).catch(() => null);
       }
