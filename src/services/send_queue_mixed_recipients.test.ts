@@ -46,6 +46,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 
 vi.mock("@/services/account_manager", () => ({
   get_current_account: vi.fn(async () => h.account),
+  get_current_account_id: vi.fn(async () => "acct"),
 }));
 
 vi.mock("@/stores/ghost_alias_store", () => ({

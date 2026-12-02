@@ -22,9 +22,31 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   ratchet_calls: [] as string[][],
   self_calls: [] as string[],
+  account_id: "acct-1" as string | null,
+  aliases: [] as string[],
+  domains: [] as { id: string; domain_name: string; status: string; catch_all_enabled: boolean }[],
+  domain_locals: [] as string[],
+}));
+
+vi.mock("@/services/api/aliases", () => ({
+  list_all_aliases: vi.fn(async () => ({ aliases: h.aliases, error: null })),
+  decrypt_aliases: vi.fn(async (list: string[]) =>
+    list.map((full_address) => ({ full_address })),
+  ),
+}));
+
+vi.mock("@/services/api/domains", () => ({
+  list_domains: vi.fn(async () => ({ data: { domains: h.domains } })),
+  list_domain_addresses: vi.fn(async () => ({
+    data: { addresses: h.domain_locals },
+  })),
+  decrypt_domain_addresses: vi.fn(async (list: string[]) =>
+    list.map((local_part) => ({ local_part })),
+  ),
 }));
 
 vi.mock("@/services/account_manager", () => ({
+  get_current_account_id: vi.fn(async () => h.account_id),
   get_current_account: vi.fn(async () => ({
     user: { id: "user-1", email: "windy@astermail.org", username: "windy" },
   })),
@@ -49,11 +71,13 @@ vi.mock("./send_queue_body_encryption", () => ({
 import {
   encrypt_with_private_bcc,
   own_address_forms,
+  learn_own_addresses,
   own_internal_recipients,
-  parse_self_copy_addresses,
-  remember_own_addresses,
-  reset_learned_own_addresses,
 } from "./send_private_bcc";
+import {
+  forget_own_addresses,
+  read_self_addresses,
+} from "./own_address_registry";
 
 const ME = "windy@astermail.org";
 const PGP_PREFIX = "-----BEGIN PGP MESSAGE-----";
@@ -62,7 +86,11 @@ describe("self-send sealing", () => {
   beforeEach(() => {
     h.ratchet_calls = [];
     h.self_calls = [];
-    reset_learned_own_addresses();
+    h.account_id = "acct-1";
+    h.aliases = [];
+    h.domains = [];
+    h.domain_locals = [];
+    forget_own_addresses();
   });
 
   it("seals a send to your own address without a ratchet copy", async () => {
@@ -159,15 +187,16 @@ describe("self-send sealing", () => {
     expect(result.recipient_bodies?.[ME]?.startsWith(PGP_PREFIX)).toBe(true);
   });
 
-  it("seals a server-reported own alias as self after it is learned", async () => {
+  it("seals a server-reported own alias as self once it is verified", async () => {
     const alias = "windy.other@realiased.me";
+    h.aliases = [alias];
 
     await encrypt_with_private_bcc("hi", { to: [alias, ME] }, ME);
     expect(h.ratchet_calls.flat()).toContain(alias);
 
     h.ratchet_calls = [];
-    expect(remember_own_addresses([alias])).toBe(1);
-    expect(remember_own_addresses([alias])).toBe(0);
+    expect(await learn_own_addresses([alias], ME)).toBe(1);
+    expect(await learn_own_addresses([alias], ME)).toBe(0);
 
     const result = await encrypt_with_private_bcc(
       "hi",
@@ -179,11 +208,71 @@ describe("self-send sealing", () => {
     expect(result.recipient_bodies?.[alias]?.startsWith(PGP_PREFIX)).toBe(true);
   });
 
-  it("parses the addresses the server reports and ignores junk", () => {
+  it("refuses to learn a contact a hostile server names as own", async () => {
+    const contact = "friend@astermail.org";
+
+    expect(await learn_own_addresses([contact], ME)).toBe(0);
+
+    const result = await encrypt_with_private_bcc("hi", { to: [contact] }, ME);
+
+    expect(h.self_calls).toEqual([]);
+    expect(h.ratchet_calls.flat()).toContain(contact);
+    expect(result.recipient_bodies?.[contact]).toBeUndefined();
+  });
+
+  it("learns an address on an active own custom domain only", async () => {
+    h.domains = [
+      {
+        id: "d1",
+        domain_name: "mine.example",
+        status: "active",
+        catch_all_enabled: false,
+      },
+    ];
+    h.domain_locals = ["me"];
+
+    expect(await learn_own_addresses(["me@mine.example"], ME)).toBe(1);
+    expect(await learn_own_addresses(["other@mine.example"], ME)).toBe(0);
+    expect(await learn_own_addresses(["me@theirs.example"], ME)).toBe(0);
+  });
+
+  it("keeps learned addresses separate per account", async () => {
+    const alias = "windy.other@realiased.me";
+    h.aliases = [alias];
+
+    await learn_own_addresses([alias], ME);
+    await encrypt_with_private_bcc("hi", { to: [alias] }, ME);
+    expect(h.self_calls.length).toBeGreaterThan(0);
+
+    h.account_id = "acct-2";
+    h.self_calls = [];
+    h.ratchet_calls = [];
+    await encrypt_with_private_bcc("hi", { to: [alias] }, ME);
+
+    expect(h.self_calls).toEqual([]);
+    expect(h.ratchet_calls.flat()).toContain(alias);
+  });
+
+  it("forgets learned addresses on logout or switch", async () => {
+    const alias = "windy.other@realiased.me";
+    h.aliases = [alias];
+
+    await learn_own_addresses([alias], ME);
+    forget_own_addresses();
+    h.self_calls = [];
+    await encrypt_with_private_bcc("hi", { to: [alias] }, ME);
+
+    expect(h.self_calls).toEqual([]);
+  });
+
+  it("reads the structured address list and ignores junk", () => {
     expect(
-      parse_self_copy_addresses("a@astermail.org, b@aster.cx <script>"),
-    ).toEqual(["a@astermail.org", "b@aster.cx"]);
-    expect(parse_self_copy_addresses(undefined)).toEqual([]);
+      read_self_addresses({
+        self_addresses: ["a@astermail.org", 5, "bad", "b@aster.cx <x>"],
+      }),
+    ).toEqual(["a@astermail.org"]);
+    expect(read_self_addresses(undefined)).toEqual([]);
+    expect(read_self_addresses({ self_addresses: "a@b.c" })).toEqual([]);
   });
 
   it("keeps an external copy when an own-form address is not internal", async () => {

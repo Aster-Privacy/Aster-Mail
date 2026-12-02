@@ -28,7 +28,12 @@ import {
 
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import { account_data_write_key } from "@/services/crypto/account_data_writer";
-import { encrypt_with_private_bcc } from "@/services/send_private_bcc";
+import {
+  encrypt_with_private_bcc,
+  learn_own_addresses,
+  SELF_COPY_REQUIRED_CODE,
+} from "@/services/send_private_bcc";
+import { read_self_addresses } from "@/services/own_address_registry";
 import { plain_text_to_html } from "@/services/send_queue_recipients";
 import { describe_sender_refusal } from "@/services/send_refusal";
 import { is_internal_email } from "@/services/api/keys";
@@ -882,10 +887,25 @@ export async function create_scheduled_email(
     ...(sender_alias_hash ? { sender_alias_hash } : {}),
   };
 
-  const response = await api_client.post<CreateScheduledApiResponse>(
+  let response = await api_client.post<CreateScheduledApiResponse>(
     "/mail/v1/scheduled",
     request,
   );
+
+  if (
+    has_internal &&
+    response.server_code === SELF_COPY_REQUIRED_CODE &&
+    (await learn_own_addresses(
+      read_self_addresses(response.details),
+      options.sender_email,
+    )) > 0
+  ) {
+    request.delivery = await build_sealed_delivery(content, options);
+    response = await api_client.post<CreateScheduledApiResponse>(
+      "/mail/v1/scheduled",
+      request,
+    );
+  }
 
   if (response.error || !response.data) {
     return {

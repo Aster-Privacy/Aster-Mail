@@ -26,6 +26,10 @@ import {
 } from "./send_queue_body_encryption";
 import { canonical_address_form } from "./crypto/address_identity_entry";
 import { fetch_internal_public_keys } from "./send_queue_recipients";
+import {
+  learned_own_forms_for,
+  store_learned_own_forms,
+} from "./own_address_registry";
 import { is_internal_recipient } from "./recipient_classification";
 import {
   create_error,
@@ -90,40 +94,130 @@ export class SelfCopyRequiredError extends Error {
   }
 }
 
-export function parse_self_copy_addresses(
-  message: string | undefined,
-): string[] {
-  return (message ?? "")
-    .split(/[\s,]+/)
-    .map((part) => part.trim())
-    .filter((part) => /^[^@\s]+@[^@\s]+$/.test(part));
+async function current_account_id(): Promise<string | null> {
+  const { get_current_account_id } = await import("@/services/account_manager");
+
+  return get_current_account_id().catch(() => null);
 }
 
-const learned_own_forms = new Set<string>();
+async function own_alias_forms(): Promise<Set<string>> {
+  const forms = new Set<string>();
 
-export function remember_own_addresses(addresses: string[]): number {
-  let added = 0;
+  try {
+    const { list_all_aliases, decrypt_aliases } = await import(
+      "@/services/api/aliases"
+    );
+    const listed = await list_all_aliases();
 
-  for (const address of addresses) {
-    const form = canonical_address_form(address);
+    if (listed.error) return forms;
 
-    if (form && !learned_own_forms.has(form)) {
-      learned_own_forms.add(form);
-      added += 1;
+    for (const alias of await decrypt_aliases(listed.aliases)) {
+      const form = canonical_address_form(alias.full_address);
+
+      if (form) forms.add(form);
+    }
+  } catch {
+    return forms;
+  }
+
+  return forms;
+}
+
+async function own_domain_matches(candidates: string[]): Promise<Set<string>> {
+  const matched = new Set<string>();
+  const wanted = new Set(
+    candidates
+      .map((address) => address.trim().toLowerCase().split("@")[1] ?? "")
+      .filter(Boolean),
+  );
+
+  if (wanted.size === 0) return matched;
+
+  try {
+    const { list_domains, list_domain_addresses, decrypt_domain_addresses } =
+      await import("@/services/api/domains");
+    const listed = await list_domains();
+
+    for (const domain of listed.data?.domains ?? []) {
+      const name = domain.domain_name.toLowerCase();
+
+      if (!wanted.has(name) || domain.status !== "active") continue;
+
+      const own_forms = new Set<string>();
+      const response = await list_domain_addresses(domain.id);
+
+      for (const address of await decrypt_domain_addresses(
+        response.data?.addresses ?? [],
+      )) {
+        const form = canonical_address_form(`${address.local_part}@${name}`);
+
+        if (form) own_forms.add(form);
+      }
+
+      for (const candidate of candidates) {
+        const form = canonical_address_form(candidate);
+
+        if (
+          form.endsWith(`@${name}`) &&
+          (domain.catch_all_enabled || own_forms.has(form))
+        ) {
+          matched.add(form);
+        }
+      }
+    }
+  } catch {
+    return matched;
+  }
+
+  return matched;
+}
+
+export async function learn_own_addresses(
+  addresses: string[],
+  sender_email: string,
+): Promise<number> {
+  const account_id = await current_account_id();
+
+  if (!account_id) return 0;
+
+  const candidates = unique_lower(addresses).filter(
+    (address) => canonical_address_form(address) !== "",
+  );
+
+  if (candidates.length === 0) return 0;
+
+  const known = await own_address_forms(sender_email);
+  const unknown = candidates.filter(
+    (address) => !known.has(canonical_address_form(address)),
+  );
+  let verified: Set<string> = new Set();
+
+  if (unknown.length > 0) {
+    verified = await own_alias_forms();
+
+    const remaining = unknown.filter(
+      (address) => !verified.has(canonical_address_form(address)),
+    );
+
+    if (remaining.length > 0) {
+      for (const form of await own_domain_matches(remaining)) {
+        verified.add(form);
+      }
     }
   }
 
-  return added;
-}
+  const accepted = candidates
+    .map((address) => canonical_address_form(address))
+    .filter((form) => known.has(form) || verified.has(form));
 
-export function reset_learned_own_addresses(): void {
-  learned_own_forms.clear();
+  return store_learned_own_forms(account_id, accepted);
 }
 
 export async function own_address_forms(
   sender_email: string,
 ): Promise<Set<string>> {
-  const forms = new Set<string>(learned_own_forms);
+  const account_id = await current_account_id();
+  const forms = learned_own_forms_for(account_id);
   const sender_form = canonical_address_form(sender_email);
 
   if (sender_form) forms.add(sender_form);
@@ -264,20 +358,56 @@ export async function encrypt_with_private_bcc(
       };
 }
 
+async function recipient_keys_for_attachments(
+  addresses: string[],
+  own_forms: Set<string>,
+): Promise<string[]> {
+  const own: string[] = [];
+  const others: string[] = [];
+
+  for (const address of addresses) {
+    if (is_internal_recipient(address) && own_forms.has(canonical_address_form(address))) {
+      own.push(address);
+    } else {
+      others.push(address);
+    }
+  }
+
+  const keys: string[] = [];
+
+  if (own.length > 0) {
+    const own_key = await derive_own_public_key();
+
+    if (!own_key) throw recipient_keys_unavailable_error(own);
+    keys.push(own_key);
+  }
+
+  if (others.length > 0) {
+    keys.push(...(await fetch_internal_public_keys(others)));
+  }
+
+  return [...new Set(keys)];
+}
+
 export async function encrypt_attachments_with_private_bcc(
   attachments: Attachment[],
   recipients: PrivateBccRecipients,
   internal_copy_is_encrypted: boolean,
   seal_shared_meta: boolean = false,
   session_keys: Uint8Array[] | null = null,
+  sender_email: string = "",
 ): Promise<EncryptedAttachmentForSend[]> {
+  const own_forms = await own_address_forms(sender_email);
   const hidden = hidden_internal_bcc(recipients);
   const targets = shared_targets(recipients);
   const has_external = targets.some((r) => !is_internal_recipient(r));
   const shared_internal = unique_lower(targets.filter(is_internal_recipient));
 
   if (seal_shared_meta) {
-    let sealing_keys = await fetch_internal_public_keys(shared_internal);
+    let sealing_keys = await recipient_keys_for_attachments(
+      shared_internal,
+      own_forms,
+    );
 
     if (sealing_keys.length === 0) {
       const own_key = await derive_own_public_key();
@@ -292,9 +422,10 @@ export async function encrypt_attachments_with_private_bcc(
     const sealed_private_keys: Record<string, string[]> = {};
 
     for (const recipient of hidden) {
-      sealed_private_keys[recipient] = await fetch_internal_public_keys([
-        recipient,
-      ]);
+      sealed_private_keys[recipient] = await recipient_keys_for_attachments(
+        [recipient],
+        own_forms,
+      );
     }
 
     return encrypt_attachments_for_send(
@@ -308,8 +439,9 @@ export async function encrypt_attachments_with_private_bcc(
   }
 
   const split_outside_copy = internal_copy_is_encrypted && has_external;
-  let shared_keys = await fetch_internal_public_keys(
+  let shared_keys = await recipient_keys_for_attachments(
     split_outside_copy ? shared_internal : targets,
+    own_forms,
   );
 
   if (shared_keys.length === 0 && hidden.length > 0 && !split_outside_copy) {
@@ -331,7 +463,10 @@ export async function encrypt_attachments_with_private_bcc(
   const private_keys: Record<string, string[]> = {};
 
   for (const recipient of hidden) {
-    private_keys[recipient] = await fetch_internal_public_keys([recipient]);
+    private_keys[recipient] = await recipient_keys_for_attachments(
+      [recipient],
+      own_forms,
+    );
   }
 
   return encrypt_attachments_for_send(
