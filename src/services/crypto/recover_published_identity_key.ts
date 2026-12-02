@@ -267,7 +267,7 @@ async function adopt_under_lock(
   const { ensure_default_labels } =
     await import("@/services/labels/ensure_defaults");
 
-  await upload_prekey_bundle(new_vault).catch((caught) =>
+  await upload_prekey_bundle(new_vault, account_id).catch((caught) =>
     ignore_error(
       "services/crypto/recover_published_identity_key:prekeys",
       caught,

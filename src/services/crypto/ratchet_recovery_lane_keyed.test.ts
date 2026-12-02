@@ -31,6 +31,11 @@ const server = vi.hoisted(() => ({
   recipient_network_down: false,
 }));
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "owner-user",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("./ratchet_lane_sender_pin", () => ({
   lookup_lane_key_pin: async (email: string) => {
     if (server.lane_key_pin_unreadable) return "unreadable";

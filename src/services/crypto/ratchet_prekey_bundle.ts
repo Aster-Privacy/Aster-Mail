@@ -20,8 +20,8 @@
 //
 import { api_client } from "../api/client";
 
-import { array_to_base64 } from "./base64";
 import {
+  legacy_prekey_signature,
   note_account_bound_upload,
   sign_prekey_bundle_upload,
 } from "./handshake_keys/bundle_signing";
@@ -39,11 +39,11 @@ import {
   on_keys_ready,
 } from "./memory_key_store";
 import { lookup_pinned_identity } from "./ratchet_identity_pin";
+import { capture_publish_owner, publish_owner_is_current } from "./publish_owner";
 import { settled_lookup_miss } from "./ratchet_lookup_outcome";
 import { type PrekeyBundle } from "./x3dh";
 import { type PublishedIdentityEntry } from "./sender_key_retirement";
 
-import { HASH_ALG } from "@/services/crypto/constants";
 import { strip_plus_tag } from "@/utils/address_dots";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
@@ -266,18 +266,6 @@ function text_or_null(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-async function legacy_prekey_signature(
-  identity_public: string,
-  signed_prekey_public: string,
-): Promise<string> {
-  const signature_input = new TextEncoder().encode(
-    identity_public + signed_prekey_public,
-  );
-  const signature_hash = await crypto.subtle.digest(HASH_ALG, signature_input);
-
-  return array_to_base64(new Uint8Array(signature_hash));
-}
-
 export interface UploadPrekeyBundleResult {
   ok: boolean;
   code?: string;
@@ -286,8 +274,9 @@ export interface UploadPrekeyBundleResult {
 
 export async function upload_prekey_bundle(
   vault: EncryptedVault,
+  owner_user_id: string | null = capture_publish_owner(),
 ): Promise<boolean> {
-  return (await upload_prekey_bundle_result(vault)).ok;
+  return (await upload_prekey_bundle_result(vault, owner_user_id)).ok;
 }
 
 let deferred_publish_unsubscribe: (() => void) | null = null;
@@ -296,6 +285,7 @@ function schedule_deferred_publish(): void {
   if (deferred_publish_unsubscribe) return;
 
   let armed = false;
+  const owner_user_id = capture_publish_owner();
 
   const unsubscribe = on_keys_ready(() => {
     if (!armed || !get_passphrase_from_memory()) return;
@@ -305,13 +295,15 @@ function schedule_deferred_publish(): void {
 
     const vault = get_vault_from_memory();
 
-    if (!vault) return;
+    if (!vault || capture_publish_owner() !== owner_user_id) return;
 
     void import("./ensure_ratchet_keys")
       .then(({ server_vault_holds_publish_keys }) =>
         server_vault_holds_publish_keys(vault),
       )
-      .then((held) => (held ? upload_prekey_bundle_result(vault) : undefined))
+      .then((held) =>
+        held ? upload_prekey_bundle_result(vault, owner_user_id) : undefined,
+      )
       .catch(() => undefined);
   });
 
@@ -325,6 +317,7 @@ export function has_deferred_prekey_publish(): boolean {
 
 export async function upload_prekey_bundle_result(
   vault: EncryptedVault,
+  owner_user_id: string | null = capture_publish_owner(),
 ): Promise<UploadPrekeyBundleResult> {
   const identity_public = vault.ratchet_identity_public;
   const signed_prekey_public = vault.ratchet_signed_prekey_public;
@@ -359,6 +352,10 @@ export async function upload_prekey_bundle_result(
       identity_public,
       signed_prekey_public,
     );
+  }
+
+  if (!(await publish_owner_is_current(owner_user_id))) {
+    return { ok: false, code: "owner_changed" };
   }
 
   const response = await api_client.put("/crypto/v1/ratchet/prekey-bundle", {

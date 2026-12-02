@@ -34,6 +34,7 @@ import {
   get_vault_from_memory,
   get_passphrase_from_memory,
   store_vault_in_memory,
+  get_vault_owner_id,
   MASTER_KEY_VAULT_FORMAT,
 } from "@/services/crypto/memory_key_store";
 import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
@@ -162,6 +163,10 @@ export async function rekey_pgp_if_needed(
 
   if (!get_vault_from_memory() || !get_passphrase_from_memory()) return false;
 
+  const owner_user_id = get_vault_owner_id();
+
+  if (!owner_user_id) return false;
+
   rekey_in_progress = true;
 
   try {
@@ -189,14 +194,15 @@ export async function rekey_pgp_if_needed(
       );
 
       if (!result.success || !result.new_vault) return false;
+      if (get_vault_owner_id() !== owner_user_id) return false;
 
-      await store_vault_in_memory(result.new_vault, passphrase);
+      await store_vault_in_memory(result.new_vault, passphrase, owner_user_id);
 
       const { upload_prekey_bundle } = await import(
         "@/services/crypto/ratchet_manager"
       );
 
-      await upload_prekey_bundle(result.new_vault).catch((caught) =>
+      await upload_prekey_bundle(result.new_vault, owner_user_id).catch((caught) =>
         ignore_error("services/pgp_rekey_service:rekey_pgp_if_needed", caught),
       );
 

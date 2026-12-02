@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { on_vault_cleared } from "./memory_key_store";
+import { capture_publish_owner, publish_owner_is_current } from "./publish_owner";
 import { LaneKeyRecordRefusedError } from "./ratchet_types";
 import {
   LANE_KEY_LIFETIME_SECONDS,
@@ -251,6 +252,7 @@ export async function ensure_lane_key_current(
   identity_jwk: string,
   identity_public: string,
 ): Promise<boolean> {
+  const owner_user_id = capture_publish_owner();
   const now = now_seconds();
   const rows = await load_own_rows(identity_public, true);
   let newest = 0;
@@ -277,6 +279,8 @@ export async function ensure_lane_key_current(
       built.record,
       built.secret,
     );
+    if (!(await publish_owner_is_current(owner_user_id))) return false;
+
     const response = await api_client.put<{ success: boolean }>(LANE_KEY_API, {
       record: built.record,
       sealed_private,

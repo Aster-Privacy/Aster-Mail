@@ -38,6 +38,7 @@ import {
   derive_pq_identity_from_seed,
 } from "./ratchet_manager";
 import { upload_prekey_bundle_result } from "./ratchet_prekey_bundle";
+import { capture_publish_owner } from "./publish_owner";
 import { ensure_lane_key_current } from "./ratchet_lane_key_store";
 import {
   carry_displaced_ratchet_keys,
@@ -620,17 +621,19 @@ export function publish_vaulted_prekey_bundle(
 async function upload_prekey_bundle_with_retry(
   vault: EncryptedVault,
 ): Promise<boolean> {
+  const owner_user_id = capture_publish_owner();
+
   try {
     if (!(await server_vault_holds_publish_keys(vault))) return false;
 
-    const first = await upload_prekey_bundle_result(vault);
+    const first = await upload_prekey_bundle_result(vault, owner_user_id);
 
     if (first.ok) return true;
 
     if (first.error_message?.includes(IDENTITY_CONTINUITY_MARKER)) {
       if (!(await refresh_vault_write_stamp())) return false;
 
-      const second = await upload_prekey_bundle_result(vault);
+      const second = await upload_prekey_bundle_result(vault, owner_user_id);
 
       if (second.ok) return true;
 
@@ -644,10 +647,10 @@ async function upload_prekey_bundle_with_retry(
 
       if (!(await server_vault_holds_publish_keys(recovered))) return false;
 
-      return (await upload_prekey_bundle_result(recovered)).ok;
+      return (await upload_prekey_bundle_result(recovered, owner_user_id)).ok;
     }
 
-    return (await upload_prekey_bundle_result(vault)).ok;
+    return (await upload_prekey_bundle_result(vault, owner_user_id)).ok;
   } catch {
     return false;
   }
