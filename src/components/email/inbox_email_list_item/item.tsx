@@ -120,7 +120,7 @@ import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { resolve_mail_location } from "@/lib/system_move_targets";
-import { AliasAtIcon } from "@/components/icons/alias_icons";
+import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 
 export const InboxEmailListItem = memo(
   forwardRef<HTMLDivElement, InboxEmailListItemProps>(
@@ -767,6 +767,13 @@ export const InboxEmailListItem = memo(
                 />
               )}
 
+              {alias_delivery && (
+                <AliasDeliveryTag
+                  className={cn(email.is_read && "opacity-70")}
+                  delivery={alias_delivery}
+                />
+              )}
+
               {custom_domain_label && (
                 <EmailTag
                   show_icon
@@ -986,24 +993,6 @@ export const InboxEmailListItem = memo(
                 title={t("mail.new_reaction")}
               >
                 <FaceSmileIcon className="h-4 w-4" />
-              </span>
-            )}
-
-            {alias_delivery && (
-              <span
-                aria-label={t("mail.received_via_alias", {
-                  address: alias_delivery.address,
-                })}
-                className={cn(
-                  "flex-shrink-0 inline-flex items-center text-txt-muted",
-                  show_hover_actions && "group-hover:opacity-0",
-                )}
-                role="img"
-                title={t("mail.received_via_alias", {
-                  address: alias_delivery.address,
-                })}
-              >
-                <AliasAtIcon className="h-3.5 w-3.5" />
               </span>
             )}
 

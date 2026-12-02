@@ -37,7 +37,6 @@ import {
   FaceSmileIcon,
   StarIcon as StarSolidIcon,
 } from "@heroicons/react/24/solid";
-import { Tooltip } from "@aster/ui";
 
 import { MarkUnreadIcon } from "@/components/email/read_state_icons";
 import {
@@ -85,7 +84,7 @@ import {
 import { haptic_long_press, haptic_impact } from "@/native/haptic_feedback";
 import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
-import { AliasAtIcon } from "@/components/icons/alias_icons";
+import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 
 interface MobileEmailRowProps {
   email: InboxEmail;
@@ -571,20 +570,10 @@ export const MobileEmailRow = memo(function MobileEmailRow(
           )}
 
           {alias_delivery && (
-            <Tooltip
-              tip={t("mail.received_via_alias", {
-                address: alias_delivery.address,
-              })}
-            >
-              <span
-                aria-label={t("mail.received_via_alias", {
-                  address: alias_delivery.address,
-                })}
-                className="shrink-0 inline-flex items-center text-[var(--text-muted)]"
-              >
-                <AliasAtIcon className="h-3.5 w-3.5" />
-              </span>
-            </Tooltip>
+            <AliasDeliveryTag
+              className="max-w-[7rem]"
+              delivery={alias_delivery}
+            />
           )}
 
           {email.item_type === "sent" && current_view !== "sent" && (
