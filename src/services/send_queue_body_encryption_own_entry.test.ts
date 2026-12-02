@@ -81,7 +81,16 @@ vi.mock("./crypto/ratchet_manager", async () => {
     RecipientKeyUntrustedError: types.RecipientKeyUntrustedError,
     RecoveryLaneUnavailableError: class extends Error {},
     build_ratchet_envelope: (_identity: string, results: object) =>
-      JSON.stringify(Object.keys(results)),
+      JSON.stringify({
+        type: "double_ratchet_v2",
+        sender_identity_key: "identity",
+        recipients: Object.fromEntries(
+          Object.keys(results).map((address) => [
+            address,
+            { ciphertext: "c", nonce: "n", header: {} },
+          ]),
+        ),
+      }),
     encrypt_for_ratchet_recipient: async (
       _sender: string,
       recipient: string,
@@ -138,7 +147,7 @@ describe("encrypt_for_recipients when the sender's own entry is missing", () => 
 
     expect(h.encrypted_for).toEqual(["friend@astermail.org"]);
     expect(result).toEqual({
-      encrypted_body: JSON.stringify(["friend@astermail.org"]),
+      encrypted_body: expect.stringContaining("friend@astermail.org"),
       is_encrypted: true,
     });
     expect(h.toasts).toHaveLength(1);
