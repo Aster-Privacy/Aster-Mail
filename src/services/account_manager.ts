@@ -45,6 +45,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { clear_expanded_folders } from "@/services/expanded_folders_store";
 import { clear_expanded_tags } from "@/services/expanded_tags_store";
 import { forget_totp_required } from "@/services/api/step_up_cache";
+import { revoke_post_quantum_grants } from "@/services/crypto/post_quantum_grant";
 import {
   safe_local_get,
   safe_local_keys,
@@ -867,6 +868,7 @@ export async function switch_account(
   if (!account) return null;
 
   forget_totp_required();
+  revoke_post_quantum_grants();
   await clear_offline_email_cache();
   await clear_account_scoped_preferences_cache();
   await clear_account_scoped_contact_index();
@@ -931,6 +933,7 @@ export async function remove_account(
 
   const switched_to = outcome.switched_to;
 
+  revoke_post_quantum_grants();
   await clear_account_session_material(account_id);
   await clear_account_key_storage(account_id);
   clear_expanded_folders(account_id);
@@ -1111,6 +1114,7 @@ export async function update_account_user(
 
 export async function logout_all(): Promise<void> {
   forget_totp_required();
+  revoke_post_quantum_grants();
   cached_data = null;
   storage_initialized = false;
   safe_local_remove(ACCOUNTS_KEY);

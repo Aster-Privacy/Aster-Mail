@@ -86,7 +86,7 @@ async function seal_reaction_body(
     body,
     [recipient],
     sender_email,
-    consent.allow_non_post_quantum,
+    consent.post_quantum_grant,
   );
 
   if (!result.is_encrypted) {

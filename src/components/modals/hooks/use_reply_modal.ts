@@ -1247,7 +1247,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
         sender_display_name: scheduled_alias
           ? scheduled_alias.display_name || undefined
           : user.display_name || undefined,
-        allow_non_post_quantum: scheduled_gate.allow_non_post_quantum,
+        post_quantum_grant: scheduled_gate.post_quantum_grant,
       });
 
       if (response.error) {

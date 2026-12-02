@@ -34,14 +34,17 @@ import {
   get_vault_from_memory,
   get_passphrase_from_memory,
   store_vault_in_memory,
+  get_vault_owner_id,
   MASTER_KEY_VAULT_FORMAT,
 } from "@/services/crypto/memory_key_store";
 import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
 import { get_current_account } from "@/services/account_manager";
 import { ignore_error } from "@/lib/ignore_error";
-import { MAX_PREVIOUS_KEYS } from "@/services/crypto/identity_key_materials";
-
-const PREVIOUS_KEYS_LIMIT = MAX_PREVIOUS_KEYS;
+import {
+  MAX_PREVIOUS_KEYS,
+  PreviousKeysFullError,
+  ensure_previous_keys_fit,
+} from "@/services/crypto/identity_key_materials";
 
 let rekey_in_progress = false;
 
@@ -56,17 +59,22 @@ export async function build_pgp_rekey(
   user_email: string,
   user_name: string,
 ): Promise<RekeyBuild> {
+  const existing_previous = current_vault.previous_keys ?? [];
+
+  if (existing_previous.length >= MAX_PREVIOUS_KEYS) {
+    throw new PreviousKeysFullError();
+  }
+
   const new_keypair = await generate_identity_keypair(
     user_name,
     user_email,
     password,
   );
 
-  const existing_previous = current_vault.previous_keys ?? [];
-  const deduped = [
+  const deduped = ensure_previous_keys_fit([
     new_keypair.secret_key,
     ...existing_previous.filter((k) => k !== new_keypair.secret_key),
-  ].slice(0, PREVIOUS_KEYS_LIMIT);
+  ]);
 
   const new_vault: EncryptedVault = {
     ...current_vault,
@@ -155,6 +163,10 @@ export async function rekey_pgp_if_needed(
 
   if (!get_vault_from_memory() || !get_passphrase_from_memory()) return false;
 
+  const owner_user_id = get_vault_owner_id();
+
+  if (!owner_user_id) return false;
+
   rekey_in_progress = true;
 
   try {
@@ -182,14 +194,15 @@ export async function rekey_pgp_if_needed(
       );
 
       if (!result.success || !result.new_vault) return false;
+      if (get_vault_owner_id() !== owner_user_id) return false;
 
-      await store_vault_in_memory(result.new_vault, passphrase);
+      await store_vault_in_memory(result.new_vault, passphrase, owner_user_id);
 
       const { upload_prekey_bundle } = await import(
         "@/services/crypto/ratchet_manager"
       );
 
-      await upload_prekey_bundle(result.new_vault).catch((caught) =>
+      await upload_prekey_bundle(result.new_vault, owner_user_id).catch((caught) =>
         ignore_error("services/pgp_rekey_service:rekey_pgp_if_needed", caught),
       );
 

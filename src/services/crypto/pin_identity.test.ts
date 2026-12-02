@@ -762,6 +762,17 @@ describe("owner key pin across address variants", () => {
     owner_b = await make_public_key();
   });
 
+  it("leaves no owner pin behind when only reading", async () => {
+    expect(await check_owner_key_pin(PLAIN, owner_a, undefined, false)).toBe(
+      "first",
+    );
+    expect(await lookup_owner_key_pin(PLAIN)).toBeNull();
+    expect(await check_owner_key_pin(PLAIN, owner_a)).toBe("first");
+    expect(await check_owner_key_pin(PLAIN, owner_b, undefined, false)).toBe(
+      "changed",
+    );
+  });
+
   it("resolves a variant to the existing owner pin", async () => {
     expect(await check_owner_key_pin(PLAIN, owner_a)).toBe("first");
     expect(await check_owner_key_pin(VARIANT, owner_a)).toBe("ok");

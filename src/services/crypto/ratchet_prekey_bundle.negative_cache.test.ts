@@ -32,6 +32,9 @@ const {
   fetch_published_identity_history,
   fetch_ratchet_identity,
 } = await import("./ratchet_prekey_bundle");
+const { RatchetLookupUnavailableError } = await import(
+  "./ratchet_lookup_outcome"
+);
 
 function not_found() {
   return { error: "not found", code: "NOT_FOUND", status: 404 };
@@ -79,10 +82,36 @@ describe("ratchet lookup miss cache", () => {
   it("does not remember transient failures", async () => {
     get.mockResolvedValue({ error: "unavailable", status: 503 });
 
-    await fetch_ratchet_identity("someone");
-    await fetch_ratchet_identity("someone");
+    await expect(fetch_ratchet_identity("someone")).rejects.toBeInstanceOf(
+      RatchetLookupUnavailableError,
+    );
+    await expect(fetch_ratchet_identity("someone")).rejects.toBeInstanceOf(
+      RatchetLookupUnavailableError,
+    );
 
     expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a lookup that never settled instead of a missing bundle", async () => {
+    get.mockResolvedValue({ error: "offline", code: "NETWORK_ERROR" });
+
+    await expect(fetch_prekey_bundle("someone")).rejects.toBeInstanceOf(
+      RatchetLookupUnavailableError,
+    );
+
+    get.mockResolvedValue({ error: "slow", code: "TIMEOUT_ERROR", status: 0 });
+
+    await expect(fetch_ratchet_identity("other")).rejects.toBeInstanceOf(
+      RatchetLookupUnavailableError,
+    );
+  });
+
+  it("still reads a missing or refused bundle as absent", async () => {
+    get.mockResolvedValueOnce(not_found());
+    expect(await fetch_prekey_bundle("gone")).toBeNull();
+
+    get.mockResolvedValueOnce({ error: "denied", status: 403 });
+    expect(await fetch_ratchet_identity("denied")).toBeNull();
   });
 
   it("returns a published identity after a later success", async () => {

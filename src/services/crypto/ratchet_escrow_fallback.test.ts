@@ -78,6 +78,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   get_passphrase_bytes: () => null,
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
   has_vault_in_memory: () => h.vault !== null,
+  on_vault_cleared: () => () => {},
   store_vault_in_memory: vi.fn(async (vault: unknown) => {
     h.vault = vault;
   }),

@@ -181,6 +181,20 @@ describe("x3dh cross client vectors", () => {
     );
   });
 
+  it("refuses a transcript bound start when its own identity key has no public half", async () => {
+    await expect(
+      perform_x3dh_receiver(
+        { ...RECEIVER_IDENTITY_JWK, x: "AAAA" },
+        RECEIVER_SIGNED_PREKEY_JWK,
+        sender_identity_raw,
+        sender_ephemeral_raw,
+        null,
+        null,
+        X3DH_VERSION_TRANSCRIPT_BOUND,
+      ),
+    ).rejects.toThrow(/Missing public keys for the transcript bound/);
+  });
+
   it("derives the legacy post-quantum secret", async () => {
     expect(await receive(X3DH_VERSION_LEGACY, true, false)).toBe(
       EXPECTED_PQ_V1,

@@ -263,18 +263,22 @@ export async function get_profile_note(
 ): Promise<ApiResponse<DecryptedProfileNote | null>> {
   try {
     const email_tokens = await generate_email_lookup_tokens(email);
+    const responses = await Promise.all(
+      email_tokens.map((email_token) =>
+        api_client.get<ProfileNoteResponse | null>(
+          `/settings/v1/profile_notes?email_token=${encodeURIComponent(email_token)}`,
+        ),
+      ),
+    );
     let response: ApiResponse<ProfileNoteResponse | null> = { data: null };
 
-    for (const email_token of email_tokens) {
-      response = await api_client.get<ProfileNoteResponse | null>(
-        `/settings/v1/profile_notes?email_token=${encodeURIComponent(email_token)}`,
-      );
-
-      if (response.error) {
-        return { error: response.error };
+    for (const candidate of responses) {
+      if (candidate.error) {
+        return { error: candidate.error };
       }
 
-      if (response.data) {
+      if (candidate.data) {
+        response = candidate;
         break;
       }
     }

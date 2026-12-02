@@ -27,6 +27,7 @@ import type { RecipientKeyResult } from "@/utils/email_crypto";
 import type { PendingSend } from "./undo_send_manager";
 
 import { get_active_translations } from "@/lib/i18n/translations";
+import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 
 export type SendErrorType =
   | "vault_unavailable"
@@ -150,7 +151,7 @@ export interface EmailParams {
   in_reply_to?: string;
   force_pgp?: boolean;
   pgp_recipients?: string[];
-  allow_non_post_quantum?: boolean;
+  post_quantum_grant?: PostQuantumGrant;
   client_send_id?: string;
   is_plain_text?: boolean;
   priority?: OutgoingPriority;
@@ -196,6 +197,7 @@ export interface EncryptionResult {
   encrypted_body: string;
   is_encrypted: boolean;
   internal_encrypted_body?: string;
+  recipient_bodies?: Record<string, string>;
 }
 
 export interface EnvelopeData {

@@ -20,11 +20,12 @@
 //
 import type { EncryptedVault } from "./key_manager_core";
 
+import { is_armored_private_key } from "./identity_key_materials";
 import { lock_unlocked_pgp_key } from "./key_manager_pgp_keygen";
 import { unlock_private_key } from "./key_manager_pgp_unlocked_cache";
 import { load_openpgp } from "./openpgp_loader";
 
-const MAX_UNLOCKED_KEYS = 16;
+export const MAX_UNLOCKED_KEYS = 512;
 
 export type UnlockedKeyPair = [string, string];
 
@@ -42,7 +43,13 @@ export async function build_backup_vault(
 
   await load_openpgp();
 
-  for (const armored of [base.identity_key, ...(base.previous_keys ?? [])]) {
+  const legacy = (base.legacy_identity_keys ?? []).filter(is_armored_private_key);
+
+  for (const armored of [
+    base.identity_key,
+    ...(base.previous_keys ?? []),
+    ...legacy,
+  ]) {
     if (!armored || seen.has(armored)) continue;
     if (unlocked_keys.length >= MAX_UNLOCKED_KEYS) break;
     seen.add(armored);

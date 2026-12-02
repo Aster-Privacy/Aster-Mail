@@ -190,11 +190,8 @@ describe("nested labels named like system folders", () => {
       email_with({ "x-gmail-labels": "Inbox,Team/Chat" }),
     ];
 
-    expect(extract_source_folders(emails)).toEqual([]);
-    expect(extract_source_tags(emails)).toEqual([
-      "Clients/Archive",
-      "Team/Chat",
-    ]);
+    expect(extract_source_folders(emails)).toEqual(["Clients/Archive"]);
+    expect(extract_source_tags(emails)).toEqual(["Team/Chat"]);
   });
 });
 
@@ -347,13 +344,14 @@ describe("classify_import_email", () => {
     expect(d.is_archived).toBe(false);
   });
 
-  it("archives labeled mail that is not in the inbox", () => {
+  it("files labeled mail that is not in the inbox into its label folder", () => {
     const d = classify_import_email(
       email_with({ "x-gmail-labels": "Archived,Receipts" }),
     );
 
-    expect(d.is_archived).toBe(true);
-    expect(d.tag_names).toEqual(["Receipts"]);
+    expect(d.is_archived).toBe(false);
+    expect(d.custom_labels).toEqual(["Receipts"]);
+    expect(d.tag_names).toEqual([]);
   });
 
   it("excludes system and state labels", () => {
@@ -452,7 +450,7 @@ describe("label names and tokens", () => {
     const tokens = tag_tokens_for_email(email, tag_map);
 
     expect(tokens).toHaveLength(MAX_TAGS_PER_EMAIL);
-    expect(tokens[0]).toBe("tok-Label 0");
+    expect(tokens[0]).toBe("tok-Label 1");
   });
 });
 

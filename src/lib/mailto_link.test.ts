@@ -221,3 +221,17 @@ describe("is_mailto_link", () => {
     expect(is_mailto_link("https://example.com/mailto:")).toBe(false);
   });
 });
+
+describe("parse_mailto_link from a to parameter", () => {
+  it("reads a decoded link with subject, cc and body", () => {
+    const to_param = new URLSearchParams(
+      "to=mailto%3Aserviceclient%40lespac.com%3Fsubject%3DHi%26cc%3Dken%40example.com%26body%3DHello",
+    ).get("to");
+    const draft = parse_mailto_link(to_param ?? "");
+
+    expect(draft?.to).toEqual(["serviceclient@lespac.com"]);
+    expect(draft?.cc).toEqual(["ken@example.com"]);
+    expect(draft?.subject).toBe("Hi");
+    expect(draft?.body).toBe("Hello");
+  });
+});

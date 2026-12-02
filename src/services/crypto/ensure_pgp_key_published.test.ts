@@ -35,6 +35,7 @@ import {
 import { rekey_pgp_if_needed } from "@/services/pgp_rekey_service";
 import { install_missing_identity_key } from "@/services/crypto/install_missing_identity_key";
 import { recover_published_identity_key } from "@/services/crypto/recover_published_identity_key";
+import { republish_renewed_identity_key } from "@/services/pgp_uid_service";
 import {
   get_vault_from_memory,
   get_passphrase_from_memory,
@@ -80,6 +81,11 @@ vi.mock("@/services/crypto/recover_published_identity_key", () => ({
   recover_published_identity_key: vi.fn(async () => "unavailable"),
 }));
 
+vi.mock("@/services/pgp_uid_service", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  republish_renewed_identity_key: vi.fn(async () => true),
+}));
+
 const PASSPHRASE = "correct horse battery staple";
 
 async function generate_armored_private_key(): Promise<string> {
@@ -92,6 +98,26 @@ async function generate_armored_private_key(): Promise<string> {
   });
 
   return privateKey;
+}
+
+async function generate_armored_expired_key(): Promise<string> {
+  const { privateKey } = await openpgp.generateKey({
+    type: "ecc",
+    curve: "ed25519Legacy",
+    userIDs: [{ name: "test_user", email: "test_user@aster.cx" }],
+    passphrase: PASSPHRASE,
+    date: new Date(Date.now() - 400 * 24 * 60 * 60 * 1000),
+    keyExpirationTime: 30 * 24 * 60 * 60,
+    format: "armored",
+  });
+
+  return privateKey;
+}
+
+async function public_armored_of(armored: string): Promise<string> {
+  return (await openpgp.readPrivateKey({ armoredKey: armored }))
+    .toPublic()
+    .armor();
 }
 
 async function generate_armored_unpublishable_key(): Promise<string> {
@@ -113,6 +139,7 @@ describe("ensure_pgp_key_published", () => {
     vi.mocked(get_passphrase_from_memory).mockReturnValue(PASSPHRASE);
     vi.mocked(is_vault_owned_by).mockReturnValue(true);
     vi.mocked(rekey_pgp_if_needed).mockResolvedValue(true);
+    vi.mocked(republish_renewed_identity_key).mockResolvedValue(true);
     vi.mocked(get_identity_key_status).mockResolvedValue({
       data: {
         key_created_at: null,
@@ -141,6 +168,8 @@ describe("ensure_pgp_key_published", () => {
 
     expect(result).toBe("healed");
     expect(republish_pgp_key).toHaveBeenCalledTimes(1);
+    expect(republish_renewed_identity_key).not.toHaveBeenCalled();
+    expect(rekey_pgp_if_needed).not.toHaveBeenCalled();
 
     const payload = vi.mocked(republish_pgp_key).mock.calls[0][0] as Record<
       string,
@@ -168,6 +197,156 @@ describe("ensure_pgp_key_published", () => {
 
     expect(result).toBe("already_published");
     expect(republish_pgp_key).not.toHaveBeenCalled();
+  });
+
+  it("does not publish a second key when the server can seal to the current one", async () => {
+    const armored = await generate_armored_private_key();
+    const published_public = (
+      await openpgp.readPrivateKey({ armoredKey: armored })
+    )
+      .toPublic()
+      .armor();
+
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: armored,
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: {
+        fingerprint: "ABC",
+        public_key_armored: published_public,
+        sealable_at_rest: true,
+      },
+    });
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("already_published");
+    expect(republish_pgp_key).not.toHaveBeenCalled();
+    expect(install_missing_identity_key).not.toHaveBeenCalled();
+    expect(republish_renewed_identity_key).not.toHaveBeenCalled();
+    expect(rekey_pgp_if_needed).not.toHaveBeenCalled();
+  });
+
+  it("renews an expired identity key in place instead of generating a new one", async () => {
+    const armored = await generate_armored_expired_key();
+
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: armored,
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: {
+        fingerprint: "ABC",
+        public_key_armored: await public_armored_of(armored),
+        sealable_at_rest: false,
+      },
+    });
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("healed");
+    expect(republish_renewed_identity_key).toHaveBeenCalledTimes(1);
+    expect(rekey_pgp_if_needed).not.toHaveBeenCalled();
+    expect(republish_pgp_key).not.toHaveBeenCalled();
+  });
+
+  it("renews an expired identity key even when the server still reports it sealable", async () => {
+    const armored = await generate_armored_expired_key();
+
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: armored,
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: {
+        fingerprint: "ABC",
+        public_key_armored: await public_armored_of(armored),
+        sealable_at_rest: true,
+      },
+    });
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("healed");
+    expect(republish_renewed_identity_key).toHaveBeenCalledTimes(1);
+    expect(rekey_pgp_if_needed).not.toHaveBeenCalled();
+  });
+
+  it("generates a new key when an expired identity key cannot be renewed", async () => {
+    const armored = await generate_armored_expired_key();
+
+    vi.mocked(republish_renewed_identity_key).mockResolvedValue(false);
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: armored,
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: {
+        fingerprint: "ABC",
+        public_key_armored: await public_armored_of(armored),
+        sealable_at_rest: false,
+      },
+    });
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("healed");
+    expect(republish_renewed_identity_key).toHaveBeenCalledTimes(1);
+    expect(rekey_pgp_if_needed).toHaveBeenCalledTimes(1);
+  });
+
+  it("renews an expired identity key the server has no copy of", async () => {
+    const armored = await generate_armored_expired_key();
+
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: armored,
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      error: "PGP key not found",
+      code: "NOT_FOUND",
+    });
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("healed");
+    expect(republish_renewed_identity_key).toHaveBeenCalledTimes(1);
+    expect(republish_pgp_key).not.toHaveBeenCalled();
+  });
+
+  it("republishes the held key when the server cannot seal to its stored copy", async () => {
+    const armored = await generate_armored_private_key();
+    const published_public = (
+      await openpgp.readPrivateKey({ armoredKey: armored })
+    )
+      .toPublic()
+      .armor();
+
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: armored,
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: {
+        fingerprint: "ABC",
+        public_key_armored: published_public,
+        sealable_at_rest: false,
+      },
+    });
+    vi.mocked(republish_pgp_key).mockResolvedValue({
+      data: { fingerprint: "ABC", success: true },
+    });
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("healed");
+    expect(republish_pgp_key).toHaveBeenCalledTimes(1);
+
+    const payload = vi.mocked(republish_pgp_key).mock.calls[0][0] as Record<
+      string,
+      string
+    >;
+
+    expect(payload.encrypted_private_key.length).toBeGreaterThan(0);
+    expect(
+      (await openpgp.readKey({ armoredKey: payload.public_key_armored }))
+        .getFingerprint(),
+    ).toBe((await openpgp.readPrivateKey({ armoredKey: armored })).getFingerprint());
   });
 
   it("republishes the vault key when the published key is no longer held", async () => {

@@ -32,6 +32,7 @@ import {
   type AddressEntryKeys,
 } from "./crypto/address_identity_entry";
 import { ensure_ratchet_keys } from "./crypto/ensure_ratchet_keys";
+import type { IdentityPinPresence } from "./crypto/ratchet_identity_pin";
 import type { PrekeyBundle } from "./crypto/x3dh";
 import {
   encrypt_message_multi,
@@ -54,11 +55,23 @@ import {
 } from "./crypto/ratchet_manager";
 import {
   assert_owner_key_trusted,
+  assert_pgp_fallback_allowed,
+  identity_pin_before_send,
   owner_key_pinned_before_send,
   resolve_own_username_for_key_lookup,
   resolve_username_for_key_lookup,
 } from "./send_queue_recipients";
 import { is_internal_recipient } from "./recipient_classification";
+import { RatchetLookupUnavailableError } from "./crypto/ratchet_lookup_outcome";
+import {
+  LaneKeyRecordRefusedError,
+  PublishedEntryMissingError,
+} from "./crypto/ratchet_types";
+import { find_consent_mismatches } from "./crypto/post_quantum_consent_binding";
+import {
+  grant_covers,
+  type PostQuantumGrant,
+} from "./crypto/post_quantum_grant";
 import {
   find_unregistered_aster_addresses,
   missing_recipient_key_error,
@@ -80,6 +93,13 @@ import { get_active_translations } from "@/lib/i18n/translations";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 
 function map_ratchet_error(err: unknown): unknown {
+  if (err instanceof LaneKeyRecordRefusedError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_lane_key_refused,
+    );
+  }
+
   if (err instanceof RecoveryLaneUnavailableError) {
     return create_error(
       "encryption_failed",
@@ -101,7 +121,10 @@ function map_ratchet_error(err: unknown): unknown {
     );
   }
 
-  if (err instanceof KeyPinUnavailableError) {
+  if (
+    err instanceof KeyPinUnavailableError ||
+    err instanceof RatchetLookupUnavailableError
+  ) {
     return create_error(
       "encryption_failed",
       get_active_translations().errors.key_trust_check_failed,
@@ -152,6 +175,7 @@ export interface PostQuantumCoverage {
   downgraded: string[];
   untrusted: string[];
   unreadable: string[];
+  identities?: Record<string, string>;
 }
 
 export async function check_post_quantum_status(
@@ -163,6 +187,7 @@ export async function check_post_quantum_status(
     downgraded: [],
     untrusted: [],
     unreadable: [],
+    identities: {},
   };
 
   if (!sender_email) return coverage;
@@ -170,6 +195,8 @@ export async function check_post_quantum_status(
   const internal_recipients = recipients.filter(is_internal_recipient);
 
   if (internal_recipients.length === 0) return coverage;
+
+  const ratchet_sender = await resolve_ratchet_sender(sender_email);
 
   for (const recipient of internal_recipients) {
     const username = await resolve_username_for_key_lookup(recipient);
@@ -181,9 +208,10 @@ export async function check_post_quantum_status(
 
     try {
       const status = await recipient_post_quantum_status(
-        sender_email,
+        ratchet_sender,
         recipient,
         username,
+        coverage.identities,
       );
 
       if (status === "supported") continue;
@@ -338,6 +366,15 @@ export async function resolve_sender_identity(
   return derived;
 }
 
+async function warn_self_copy_skipped(): Promise<void> {
+  const { show_toast } = await import("@/components/toast/simple_toast");
+
+  show_toast(
+    get_active_translations().errors.sent_copy_keys_missing,
+    "warning",
+  );
+}
+
 function own_local_bundle(
   vault: EncryptedVault,
   sender_email: string,
@@ -354,7 +391,7 @@ export async function encrypt_for_recipients(
   body: string,
   recipients: string[],
   sender_email?: string,
-  allow_non_post_quantum = false,
+  post_quantum_grant?: PostQuantumGrant,
 ): Promise<EncryptionResult> {
   const internal_recipients = recipients.filter(is_internal_recipient);
 
@@ -383,6 +420,7 @@ export async function encrypt_for_recipients(
   }
 
   const pinned_before = new Map<string, boolean>();
+  const identity_before = new Map<string, IdentityPinPresence>();
 
   if (
     sender_email &&
@@ -393,6 +431,10 @@ export async function encrypt_for_recipients(
       pinned_before.set(
         recipient.toLowerCase(),
         await owner_key_pinned_before_send(recipient),
+      );
+      identity_before.set(
+        recipient.toLowerCase(),
+        await identity_pin_before_send(recipient),
       );
     }
 
@@ -406,7 +448,7 @@ export async function encrypt_for_recipients(
       string,
       Awaited<ReturnType<typeof encrypt_for_ratchet_recipient>>
     > = {};
-    let all_ratchet_ok = true;
+    const pgp_only: string[] = [];
     const own_address_identity =
       sender_identity.identity_public === vault.ratchet_identity_public
         ? undefined
@@ -422,8 +464,8 @@ export async function encrypt_for_recipients(
       const username = await resolve_username_for_key_lookup(recipient);
 
       if (!username) {
-        all_ratchet_ok = false;
-        break;
+        pgp_only.push(recipient);
+        continue;
       }
 
       let result: Awaited<ReturnType<typeof encrypt_for_ratchet_recipient>>;
@@ -448,12 +490,11 @@ export async function encrypt_for_recipients(
       if (result) {
         ratchet_results[recipient.toLowerCase()] = result;
       } else {
-        all_ratchet_ok = false;
-        break;
+        pgp_only.push(recipient);
       }
     }
 
-    if (all_ratchet_ok) {
+    if (Object.keys(ratchet_results).length > 0) {
       const sender_lower = ratchet_sender.toLowerCase();
 
       if (!internal_recipients.some((r) => r.toLowerCase() === sender_lower)) {
@@ -477,26 +518,48 @@ export async function encrypt_for_recipients(
               own_bundle,
             );
           } catch (err) {
-            throw map_ratchet_error(err);
+            if (!(err instanceof PublishedEntryMissingError)) {
+              throw map_ratchet_error(err);
+            }
+
+            self_result = null;
           }
 
           if (self_result) {
             ratchet_results[sender_lower] = self_result;
+          } else {
+            await warn_self_copy_skipped().catch(() => undefined);
           }
         }
       }
     }
 
-    if (all_ratchet_ok && Object.keys(ratchet_results).length > 0) {
-      if (!allow_non_post_quantum) {
-        const non_pq = Object.entries(ratchet_results)
-          .filter(([, data]) => !is_post_quantum_recipient_data(data))
-          .map(([recipient]) => recipient);
+    if (Object.keys(ratchet_results).length > 0) {
+      const recipient_bodies: Record<string, string> = {};
 
-        if (non_pq.length > 0) {
-          throw post_quantum_error(non_pq);
-        }
+      for (const recipient of pgp_only) {
+        recipient_bodies[recipient] = await seal_with_pgp(body, [recipient], {
+          sender_email,
+          vault,
+          pinned_before,
+          identity_before,
+          grant: post_quantum_grant,
+        });
       }
+
+      const non_pq = Object.entries(ratchet_results)
+        .filter(
+          ([recipient, data]) =>
+            recipient !== own_address && !is_post_quantum_recipient_data(data),
+        )
+        .map(([recipient]) => recipient);
+      const refused = await find_consent_mismatches(
+        ratchet_sender,
+        non_pq,
+        post_quantum_grant,
+      );
+
+      if (refused.length > 0) throw post_quantum_error(refused);
 
       const envelope = build_ratchet_envelope(
         sender_identity.identity_public,
@@ -506,7 +569,10 @@ export async function encrypt_for_recipients(
         >,
       );
 
-      const coverage = check_envelope_coverage(envelope, internal_recipients);
+      const envelope_recipients = internal_recipients.filter(
+        (recipient) => !pgp_only.includes(recipient),
+      );
+      const coverage = check_envelope_coverage(envelope, envelope_recipients);
 
       if (!coverage.covered) {
         note_undecryptable_signal("send_coverage_gap");
@@ -517,19 +583,54 @@ export async function encrypt_for_recipients(
         );
       }
 
-      return as_result(envelope);
+      return pgp_only.length > 0
+        ? { ...as_result(envelope), recipient_bodies }
+        : as_result(envelope);
     }
   }
 
-  if (!allow_non_post_quantum) {
-    const unregistered =
-      await find_unregistered_aster_addresses(internal_recipients);
+  return as_result(
+    await seal_with_pgp(body, internal_recipients, {
+      sender_email,
+      vault,
+      pinned_before,
+      identity_before,
+      grant: post_quantum_grant,
+    }),
+  );
+}
+
+interface PgpSealContext {
+  sender_email?: string;
+  vault: ReturnType<typeof get_vault_from_memory>;
+  pinned_before: Map<string, boolean>;
+  identity_before: Map<string, IdentityPinPresence>;
+  grant?: PostQuantumGrant;
+}
+
+async function seal_with_pgp(
+  body: string,
+  internal_recipients: string[],
+  {
+    sender_email,
+    vault,
+    pinned_before,
+    identity_before,
+    grant,
+  }: PgpSealContext,
+): Promise<string> {
+  const unconsented = internal_recipients.filter(
+    (recipient) => !grant_covers(grant, recipient),
+  );
+
+  if (unconsented.length > 0) {
+    const unregistered = await find_unregistered_aster_addresses(unconsented);
 
     if (unregistered.length > 0) {
       throw recipient_not_on_aster_error(unregistered);
     }
 
-    throw post_quantum_error(internal_recipients);
+    throw post_quantum_error(unconsented);
   }
 
   const public_keys: string[] = [];
@@ -554,6 +655,11 @@ export async function encrypt_for_recipients(
       throw missing_recipient_key_error(recipient, key_response);
     }
 
+    await assert_pgp_fallback_allowed(
+      recipient,
+      pinned_before.get(recipient.toLowerCase()),
+      identity_before.get(recipient.toLowerCase()),
+    );
     await assert_owner_key_trusted(
       recipient,
       key_response.data.public_key,
@@ -583,13 +689,7 @@ export async function encrypt_for_recipients(
 
     if (own_public_key) public_keys.push(own_public_key);
 
-    const encrypted = await encrypt_message_multi(
-      body,
-      public_keys,
-      signing_key,
-    );
-
-    return as_result(encrypted);
+    return await encrypt_message_multi(body, public_keys, signing_key);
   } catch {
     throw create_error(
       "encryption_failed",

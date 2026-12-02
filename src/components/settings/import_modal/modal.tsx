@@ -528,6 +528,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
         const linked_hashes = new Set<string>();
         const link_entries: LinkRoutingEntry[] = [];
+        const refile_candidates: { hash: string; email: ParsedEmail }[] = [];
 
         emails.forEach((email, index) => {
           if (only_indices && !only_indices.has(index)) return;
@@ -548,6 +549,16 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
             if (routing.routing_token || routing.sender_alias_hash) {
               link_entries.push({ message_id_hash: hash, ...routing });
+            }
+
+            const duplicate_disposition = classify_import_email(email);
+
+            if (
+              !duplicate_disposition.skip &&
+              !duplicate_disposition.is_trashed &&
+              duplicate_disposition.custom_labels.length > 0
+            ) {
+              refile_candidates.push({ hash, email });
             }
           }
 
@@ -621,34 +632,10 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
           failure_counts.set(cause, (failure_counts.get(cause) ?? 0) + amount);
         };
 
-        if (emails_to_import.length === 0) {
-          await update_active_job({
-            status: "completed",
-            processed_emails: 0,
-            skipped_emails:
-              duplicate_count +
-              drafts_skipped_count +
-              (chosen_trash_mode === "skip" ? trash_count : 0),
-            failed_emails: 0,
-          });
-
-          set_import_result({
-            imported: 0,
-            duplicates: duplicate_count,
-            drafts_skipped: drafts_skipped_count,
-            invalid: 0,
-            failed: 0,
-            trash_count,
-            trash_mode: chosen_trash_mode,
-          });
-          set_step("complete");
-
-          return;
-        }
-
-        // Create destination folders only for emails that will actually be
-        // imported, so a fully-duplicate re-import leaves no empty folders.
-        const source_folders = extract_source_folders(emails_to_import);
+        const source_folders = extract_source_folders([
+          ...emails_to_import,
+          ...refile_candidates.map((candidate) => candidate.email),
+        ]);
         let new_label_count = 0;
         let skipped_folder_count = 0;
 
@@ -695,6 +682,66 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
             folder_count: folder_token_map.size,
             new_labels: new_label_count,
           });
+        }
+
+        const refile_entries: LinkRoutingEntry[] = [];
+
+        for (const candidate of refile_candidates) {
+          const target = folder_for_email(candidate.email, folder_token_map);
+
+          if (target) {
+            refile_entries.push({
+              message_id_hash: candidate.hash,
+              folder_token: target,
+            });
+          }
+        }
+
+        for (
+          let i = 0;
+          i < refile_entries.length;
+          i += DUPLICATE_CHECK_BATCH_SIZE
+        ) {
+          try {
+            const refile_response = await link_imported_routing(
+              job_id!,
+              refile_entries.slice(i, i + DUPLICATE_CHECK_BATCH_SIZE),
+            );
+
+            if ((refile_response.data?.linked_count ?? 0) > 0) {
+              invalidate_mail_cache();
+            }
+          } catch (caught) {
+            ignore_error(
+              "components/settings/import_modal/modal:refile_duplicates",
+              caught,
+            );
+          }
+        }
+
+        if (emails_to_import.length === 0) {
+          await update_active_job({
+            status: "completed",
+            processed_emails: 0,
+            skipped_emails:
+              duplicate_count +
+              drafts_skipped_count +
+              (chosen_trash_mode === "skip" ? trash_count : 0),
+            failed_emails: 0,
+          });
+
+          set_import_result({
+            imported: 0,
+            duplicates: duplicate_count,
+            drafts_skipped: drafts_skipped_count,
+            invalid: 0,
+            failed: 0,
+            trash_count,
+            trash_mode: chosen_trash_mode,
+          });
+          set_step("complete");
+
+          return;
         }
 
         const source_tags = extract_source_tags(emails_to_import);
@@ -1668,10 +1715,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                   </p>
                 )}
                 {(import_result.failure_reasons ?? []).map((reason) => (
-                  <p
-                    key={reason.cause}
-                    className="text-xs text-txt-muted"
-                  >
+                  <p key={reason.cause} className="text-xs text-txt-muted">
                     {t(IMPORT_FAILURE_LABEL_KEYS[reason.cause], {
                       count: reason.count,
                     })}

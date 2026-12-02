@@ -75,6 +75,7 @@ import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
 } from "@/components/compose/expiry_plan_gate";
+import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 
 export interface SendActionContext {
   undo_send_enabled: boolean;
@@ -407,7 +408,7 @@ export async function execute_internal_send(
     sender_email?: string;
     expires_at?: string;
     attachments?: Attachment[];
-    allow_non_post_quantum?: boolean;
+    post_quantum_grant?: PostQuantumGrant;
     is_plain_text?: boolean;
     priority?: OutgoingPriority;
     thread_id?: string;
@@ -547,7 +548,7 @@ export async function execute_mixed_send(
     sender_email?: string;
     expires_at?: string;
     attachments?: Attachment[];
-    allow_non_post_quantum?: boolean;
+    post_quantum_grant?: PostQuantumGrant;
     priority?: OutgoingPriority;
     thread_id?: string;
     pgp_recipients?: string[];

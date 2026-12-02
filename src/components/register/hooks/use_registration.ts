@@ -78,6 +78,7 @@ import { auto_claim_matching_addresses } from "@/services/api/aliases/matching_c
 import { clear_twin_address_cache } from "@/components/settings/aliases/use_twin_address";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
 import { keep_publishing_until_confirmed } from "@/services/crypto/prekey_bundle_confirmation";
+import { capture_publish_owner } from "@/services/crypto/publish_owner";
 import {
   is_crypto_module_load_error,
   preload_openpgp,
@@ -169,6 +170,8 @@ export async function publish_registration_prekey_bundle(
     return false;
   }
 
+  const owner_user_id = capture_publish_owner();
+
   for (let attempt = 0; attempt <= retry_delays_ms.length; attempt++) {
     if (attempt > 0) {
       await new Promise((resolve) =>
@@ -176,7 +179,7 @@ export async function publish_registration_prekey_bundle(
       );
     }
     try {
-      if (await upload_prekey_bundle(vault)) return true;
+      if (await upload_prekey_bundle(vault, owner_user_id)) return true;
     } catch {
       continue;
     }

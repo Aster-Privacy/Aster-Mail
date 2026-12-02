@@ -361,7 +361,7 @@ describe("report_envelope_capability_if_due", () => {
     expect(helper.posts).toHaveLength(1);
     expect(
       helper.store.get(`astermail_envelope_capability_reported_${user_id}`),
-    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|1|1");
+    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|1|1|2");
 
     await report_envelope_capability_if_due(user_id, false, helper.deps);
 
@@ -389,7 +389,7 @@ describe("report_envelope_capability_if_due", () => {
     expect(helper.posts).toHaveLength(1);
     expect(
       helper.store.get(`astermail_envelope_capability_reported_${user_id}`),
-    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|1|1");
+    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|1|1|2");
 
     await report_envelope_capability_if_due(user_id, false, helper.deps);
 
