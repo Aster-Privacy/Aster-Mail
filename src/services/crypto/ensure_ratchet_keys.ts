@@ -214,6 +214,18 @@ export async function ensure_ratchet_keys(): Promise<boolean> {
   return in_flight;
 }
 
+export async function rotate_shared_ratchet_identity(): Promise<boolean> {
+  if (in_flight) await in_flight.catch(() => false);
+
+  in_flight = with_vault_write_lock(() =>
+    run_locked_with_vault(get_vault_from_memory(), true, true),
+  ).finally(() => {
+    in_flight = null;
+  });
+
+  return in_flight;
+}
+
 function base64url_to_bytes(b64url: string): Uint8Array {
   const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
   const padded = b64.padEnd(b64.length + ((4 - (b64.length % 4)) % 4), "=");
@@ -667,6 +679,7 @@ async function run_locked(): Promise<boolean> {
 async function run_locked_with_vault(
   initial_vault: EncryptedVault | null,
   allow_adoption: boolean,
+  must_rotate: boolean = false,
 ): Promise<boolean> {
   try {
     const vault = initial_vault;
@@ -690,9 +703,10 @@ async function run_locked_with_vault(
       !!vault.ratchet_pq_identity_seed;
 
     const need_forced_regen =
-      !localStorage.getItem(FORCED_REGEN_KEY) &&
-      !vault.ratchet_regen_v4_done &&
-      !is_compact_p256_private_jwk(vault.ratchet_identity_key);
+      must_rotate ||
+      (!localStorage.getItem(FORCED_REGEN_KEY) &&
+        !vault.ratchet_regen_v4_done &&
+        !is_compact_p256_private_jwk(vault.ratchet_identity_key));
 
     if (
       vault.ratchet_regen_v4_done &&
@@ -723,7 +737,7 @@ async function run_locked_with_vault(
 
         if (freshness.status === "adopted") {
           return allow_adoption
-            ? run_locked_with_vault(freshness.vault, false)
+            ? run_locked_with_vault(freshness.vault, false, must_rotate)
             : true;
         }
 
@@ -756,7 +770,7 @@ async function run_locked_with_vault(
 
     if (freshness.status === "adopted") {
       return allow_adoption
-        ? run_locked_with_vault(freshness.vault, false)
+        ? run_locked_with_vault(freshness.vault, false, must_rotate)
         : false;
     }
 
