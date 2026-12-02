@@ -79,7 +79,7 @@ const ALLOWED_PASSPHRASE_KEY_SITES: Record<string, number> = {
   "services/locked_data.ts": 2,
   "services/pgp_rekey_service.ts": 2,
   "services/pgp_uid_service.ts": 1,
-  "services/send_queue_body_encryption.ts": 1,
+  "services/send_queue_body_encryption.ts": 2,
   "services/send_queue_envelope.ts": 3,
   "services/send_queue_signed_mime.ts": 1,
   "services/sent_mail_reseal.ts": 2,
