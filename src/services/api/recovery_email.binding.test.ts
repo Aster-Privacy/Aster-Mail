@@ -59,6 +59,7 @@ vi.mock("@/services/crypto/key_manager", () => ({
 }));
 
 import {
+  allow_recovery_email_delivery,
   clear_recovery_email_cache,
   encrypt_recovery_email,
   get_recovery_email,
@@ -283,7 +284,7 @@ describe("recovery email read path", () => {
     expect(post_calls).toEqual([]);
   });
 
-  it("opens and syncs an address sealed under the current identity key", async () => {
+  it("opens an address sealed under the current identity key without sending it", async () => {
     const sealed = await encrypt_recovery_email("user@example.com", vault);
 
     offer({ encrypted_email: sealed.encrypted, email_nonce: sealed.nonce });
@@ -293,6 +294,18 @@ describe("recovery email read path", () => {
     await settle();
 
     expect(data.email).toBe("user@example.com");
+    expect(data.needs_server_copy).toBe(true);
+    expect(post_calls).toEqual([]);
+  });
+
+  it("sends the readable copy only when the account owner allows it", async () => {
+    const sealed = await encrypt_recovery_email("user@example.com", vault);
+
+    offer({ encrypted_email: sealed.encrypted, email_nonce: sealed.nonce });
+
+    const { data } = await get_recovery_email(vault);
+
+    expect(await allow_recovery_email_delivery(data)).toBe(true);
     expect(post_calls).toEqual([
       {
         url: "/core/v1/recovery/email/server-enc",
@@ -302,6 +315,29 @@ describe("recovery email read path", () => {
         },
       },
     ]);
+
+    const again = await get_recovery_email(vault);
+
+    expect(again.data.needs_server_copy).toBe(false);
+    expect(await allow_recovery_email_delivery(again.data)).toBe(false);
+    expect(post_calls).toHaveLength(1);
+  });
+
+  it("does not offer a readable copy the server already holds", async () => {
+    const sealed = await encrypt_recovery_email("user@example.com", vault);
+
+    server_response = {
+      encrypted_email: sealed.encrypted,
+      email_nonce: sealed.nonce,
+      verified: true,
+      has_server_enc: true,
+    };
+
+    const { data } = await get_recovery_email(vault);
+
+    expect(data.needs_server_copy).toBe(false);
+    expect(await allow_recovery_email_delivery(data)).toBe(false);
+    expect(post_calls).toEqual([]);
   });
 
   it("opens an address sealed under a retained identity key", async () => {
@@ -378,8 +414,7 @@ describe("recovery email read path", () => {
     );
     await settle();
     expect(put_calls).toEqual([]);
-    expect(post_calls.length).toBe(1);
-    post_calls.length = 0;
+    expect(post_calls).toEqual([]);
     localStorage.clear();
     offer(await seal(retired.key, "retired@example.com"));
 

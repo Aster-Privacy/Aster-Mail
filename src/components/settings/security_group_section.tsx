@@ -32,25 +32,20 @@ import { TrustedDevicesPanel } from "@/components/settings/trusted_devices_panel
 type SecurityTab = "security" | "trusted_devices" | "encryption";
 
 interface SecurityGroupSectionProps {
-  has_devices: boolean;
   show_inline_totp_setup: boolean;
   set_show_inline_totp_setup: Dispatch<SetStateAction<boolean>>;
   on_account_deleted: () => void;
 }
 
 export function SecurityGroupSection({
-  has_devices,
   show_inline_totp_setup,
   set_show_inline_totp_setup,
   on_account_deleted,
 }: SecurityGroupSectionProps) {
   const { t } = use_i18n();
   const tab_keys = useMemo<readonly SecurityTab[]>(
-    () =>
-      has_devices
-        ? ["security", "trusted_devices", "encryption"]
-        : ["security", "encryption"],
-    [has_devices],
+    () => ["security", "trusted_devices", "encryption"],
+    [],
   );
   const { active_tab, handle_tab_change, render_tab } = use_settings_tabs(
     tab_keys,
@@ -65,14 +60,10 @@ export function SecurityGroupSection({
         on_change={handle_tab_change}
         tabs={[
           { key: "security" as SecurityTab, label: t("settings.security") },
-          ...(has_devices
-            ? [
-                {
-                  key: "trusted_devices" as SecurityTab,
-                  label: t("settings.trusted_devices"),
-                },
-              ]
-            : []),
+          {
+            key: "trusted_devices" as SecurityTab,
+            label: t("settings.trusted_devices"),
+          },
           { key: "encryption" as SecurityTab, label: t("settings.encryption") },
         ]}
       />
@@ -85,7 +76,7 @@ export function SecurityGroupSection({
           show_inline_totp_setup={show_inline_totp_setup}
         />,
       )}
-      {has_devices && render_tab("trusted_devices", <TrustedDevicesPanel />)}
+      {render_tab("trusted_devices", <TrustedDevicesPanel />)}
       {render_tab("encryption", <EncryptionSection />)}
     </div>
   );

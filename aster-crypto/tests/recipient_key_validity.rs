@@ -6,16 +6,16 @@
 // This file is part of this project.
 //
 // This program is free software: you can redistribute it and/or modify
-// it under the terms of the AGPLv3 as published by
+// it under the terms of the GNU Affero General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// AGPLv3 for more details.
+// GNU Affero General Public License for more details.
 //
-// You should have received a copy of the AGPLv3
+// You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 use aster_crypto::{encrypt_message, import_public_key, PublicKey};
@@ -27,7 +27,9 @@ use pgp::composed::{
 use pgp::crypto::ecc_curve::ECCCurve;
 use pgp::crypto::hash::HashAlgorithm;
 use pgp::crypto::public_key::PublicKeyAlgorithm;
-use pgp::packet::{PublicSubkey, Signature, SignatureConfig, SignatureType, Subpacket, SubpacketData};
+use pgp::packet::{
+    PublicSubkey, Signature, SignatureConfig, SignatureType, Subpacket, SubpacketData,
+};
 use pgp::types::{KeyId, PublicKeyTrait, SecretKeyTrait};
 use rand::rngs::OsRng;
 
@@ -40,7 +42,10 @@ fn at(offset: Duration) -> DateTime<Utc> {
     (Utc::now() + offset).trunc_subsecs(0)
 }
 
-fn secret_with(primary_created: DateTime<Utc>, subkeys_created: &[DateTime<Utc>]) -> SignedSecretKey {
+fn secret_with(
+    primary_created: DateTime<Utc>,
+    subkeys_created: &[DateTime<Utc>],
+) -> SignedSecretKey {
     secret_with_type(
         primary_created,
         subkeys_created,
@@ -100,9 +105,11 @@ fn binding_config(
     config
         .hashed_subpackets
         .extend(extra.into_iter().map(Subpacket::regular));
-    config.hashed_subpackets.push(Subpacket::regular(SubpacketData::IssuerFingerprint(
-        signer.fingerprint(),
-    )));
+    config
+        .hashed_subpackets
+        .push(Subpacket::regular(SubpacketData::IssuerFingerprint(
+            signer.fingerprint(),
+        )));
     config.unhashed_subpackets = vec![Subpacket::regular(SubpacketData::Issuer(signer.key_id()))];
     config
 }
@@ -151,7 +158,10 @@ fn recipient_ids(ciphertext: &[u8]) -> Vec<KeyId> {
 
 fn assert_refused(public: &SignedPublicKey, case: &str) {
     let key = imported(public);
-    assert!(!key.has_valid_encryption_key(), "{case}: key reported as valid");
+    assert!(
+        !key.has_valid_encryption_key(),
+        "{case}: key reported as valid"
+    );
     assert!(
         encrypt_message(b"body", &[&key]).is_err(),
         "{case}: message was encrypted"
@@ -160,7 +170,10 @@ fn assert_refused(public: &SignedPublicKey, case: &str) {
 
 fn assert_encrypts_to(public: &SignedPublicKey, expected: &KeyId, case: &str) {
     let key = imported(public);
-    assert!(key.has_valid_encryption_key(), "{case}: key reported as invalid");
+    assert!(
+        key.has_valid_encryption_key(),
+        "{case}: key reported as invalid"
+    );
     let ciphertext = encrypt_message(b"body", &[&key]).unwrap();
     assert_eq!(recipient_ids(&ciphertext), vec![expected.clone()], "{case}");
 }
@@ -215,13 +228,19 @@ fn a_newer_binding_that_shortens_the_expiry_wins() {
             &secret,
             &sub,
             at(Duration::days(-9)),
-            vec![flags(ENCRYPT_FLAGS), SubpacketData::KeyExpirationTime(Duration::days(30))],
+            vec![
+                flags(ENCRYPT_FLAGS),
+                SubpacketData::KeyExpirationTime(Duration::days(30)),
+            ],
         ),
         binding(
             &secret,
             &sub,
             at(Duration::days(-1)),
-            vec![flags(ENCRYPT_FLAGS), SubpacketData::KeyExpirationTime(Duration::days(2))],
+            vec![
+                flags(ENCRYPT_FLAGS),
+                SubpacketData::KeyExpirationTime(Duration::days(2)),
+            ],
         ),
     ];
     assert_refused(&public, "shortened expiry");
@@ -237,9 +256,17 @@ fn a_newer_binding_that_removes_the_expiry_wins() {
             &secret,
             &sub,
             at(Duration::days(-9)),
-            vec![flags(ENCRYPT_FLAGS), SubpacketData::KeyExpirationTime(Duration::days(2))],
+            vec![
+                flags(ENCRYPT_FLAGS),
+                SubpacketData::KeyExpirationTime(Duration::days(2)),
+            ],
         ),
-        binding(&secret, &sub, at(Duration::days(-1)), vec![flags(ENCRYPT_FLAGS)]),
+        binding(
+            &secret,
+            &sub,
+            at(Duration::days(-1)),
+            vec![flags(ENCRYPT_FLAGS)],
+        ),
     ];
     let expected = sub.key_id();
     assert_encrypts_to(&public, &expected, "extended expiry");
@@ -251,8 +278,18 @@ fn a_newer_binding_without_encryption_flags_wins() {
     let mut public = public_of(&secret);
     let sub = public.public_subkeys[0].key.clone();
     public.public_subkeys[0].signatures = vec![
-        binding(&secret, &sub, at(Duration::days(-9)), vec![flags(ENCRYPT_FLAGS)]),
-        binding(&secret, &sub, at(Duration::days(-1)), vec![flags(SIGN_FLAGS)]),
+        binding(
+            &secret,
+            &sub,
+            at(Duration::days(-9)),
+            vec![flags(ENCRYPT_FLAGS)],
+        ),
+        binding(
+            &secret,
+            &sub,
+            at(Duration::days(-1)),
+            vec![flags(SIGN_FLAGS)],
+        ),
     ];
     assert_refused(&public, "flag downgrade");
 }
@@ -262,7 +299,8 @@ fn with_single_binding(subkey_type: KeyType, extra: Vec<SubpacketData>) -> Signe
     let secret = secret_with_type(created, &[created], subkey_type);
     let mut public = public_of(&secret);
     let sub = public.public_subkeys[0].key.clone();
-    public.public_subkeys[0].signatures = vec![binding(&secret, &sub, at(Duration::days(-1)), extra)];
+    public.public_subkeys[0].signatures =
+        vec![binding(&secret, &sub, at(Duration::days(-1)), extra)];
     public
 }
 
@@ -412,7 +450,10 @@ fn an_expired_subkey_is_never_used_as_a_fallback() {
         &secret,
         &sub,
         at(Duration::days(-9)),
-        vec![flags(ENCRYPT_FLAGS), SubpacketData::KeyExpirationTime(Duration::days(1))],
+        vec![
+            flags(ENCRYPT_FLAGS),
+            SubpacketData::KeyExpirationTime(Duration::days(1)),
+        ],
     )];
     assert_refused(&public, "expired subkey only");
 }
@@ -426,7 +467,10 @@ fn an_expired_binding_signature_is_not_trusted() {
         &secret,
         &sub,
         at(Duration::days(-9)),
-        vec![flags(ENCRYPT_FLAGS), SubpacketData::SignatureExpirationTime(Duration::days(1))],
+        vec![
+            flags(ENCRYPT_FLAGS),
+            SubpacketData::SignatureExpirationTime(Duration::days(1)),
+        ],
     )];
     assert_refused(&public, "expired binding signature");
 }
@@ -436,8 +480,12 @@ fn a_binding_signed_in_the_future_is_not_trusted() {
     let secret = new_secret();
     let mut public = public_of(&secret);
     let sub = public.public_subkeys[0].key.clone();
-    public.public_subkeys[0].signatures =
-        vec![binding(&secret, &sub, at(Duration::days(1)), vec![flags(ENCRYPT_FLAGS)])];
+    public.public_subkeys[0].signatures = vec![binding(
+        &secret,
+        &sub,
+        at(Duration::days(1)),
+        vec![flags(ENCRYPT_FLAGS)],
+    )];
     assert_refused(&public, "future binding");
 }
 
@@ -488,7 +536,12 @@ fn subkeys_created_together_are_picked_by_fingerprint_regardless_of_order() {
     let lowest = public
         .public_subkeys
         .iter()
-        .min_by(|a, b| a.key.fingerprint().as_bytes().cmp(b.key.fingerprint().as_bytes()))
+        .min_by(|a, b| {
+            a.key
+                .fingerprint()
+                .as_bytes()
+                .cmp(b.key.fingerprint().as_bytes())
+        })
         .unwrap()
         .key
         .key_id();

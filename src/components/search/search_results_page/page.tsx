@@ -71,6 +71,7 @@ import {
   bin_source_of,
   move_out_of_bin,
 } from "@/hooks/email_actions/move_out_of_bin";
+import { move_destination_message } from "@/hooks/email_actions/move_destination";
 import { emit_mail_changed } from "@/hooks/email_action_types";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context_menu";
@@ -379,17 +380,14 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           return;
         }
 
-        const folder_name = target_folder_token
-          ? menu_folders.find((folder) => folder.id === target_folder_token)
-              ?.name || t("common.folder_fallback")
-          : "";
-
         emit_mail_changed();
         invalidate_mail_stats();
         show_toast(
-          target_folder_token
-            ? t("common.moved_to_folder", { folder: folder_name })
-            : t("common.moved_to_inbox_toast"),
+          move_destination_message(
+            t,
+            result.destination_folder_token,
+            (token) => menu_folders.find((folder) => folder.id === token)?.name,
+          ),
           "success",
         );
         perform_search(props.query);

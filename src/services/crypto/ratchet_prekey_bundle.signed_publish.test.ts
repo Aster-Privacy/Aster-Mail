@@ -23,6 +23,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const put = vi.fn();
 const sign = vi.fn();
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "owner-user",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("../api/client", () => ({
   api_client: { get: vi.fn(), put: (...args: unknown[]) => put(...args) },
 }));

@@ -29,6 +29,7 @@ import {
   hash_email,
   derive_password_hash,
   generate_identity_keypair,
+  prepare_pgp_key_data,
   generate_signed_prekey,
   encrypt_vault,
 } from "@/services/crypto/key_manager";
@@ -50,6 +51,7 @@ import {
   collect_prior_storage_keys,
   install_random_storage_key,
 } from "@/services/crypto/storage_write_key";
+import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import {
   prepare_vault_write,
@@ -154,6 +156,7 @@ export async function generate_shared_mailbox_material(
       vault_nonce,
       vault_format: MASTER_KEY_VAULT_FORMAT,
       allocated_storage_bytes,
+      pgp_key: await prepare_pgp_key_data(identity_keypair, login_secret),
     },
     login_secret,
     email,
@@ -397,4 +400,24 @@ export async function generate_rotated_credential(
     vault_kdf_iterations: iterations,
     vault_write,
   };
+}
+
+export async function build_mailbox_pgp_key_from_vault(
+  vault: EncryptedVault,
+  login_secret: string,
+) {
+  const [public_key] = await derive_public_keys_from_private([
+    vault.identity_key,
+  ]);
+
+  if (!public_key) throw new Error("mailbox public key unavailable");
+
+  const openpgp = await load_openpgp();
+  const key_object = await openpgp.readKey({ armoredKey: public_key });
+  const fingerprint = key_object.getFingerprint().toUpperCase();
+
+  return prepare_pgp_key_data(
+    { public_key, secret_key: vault.identity_key, fingerprint },
+    login_secret,
+  );
 }

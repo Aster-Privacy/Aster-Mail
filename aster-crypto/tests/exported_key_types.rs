@@ -22,7 +22,10 @@ use aster_crypto::{ensure_publishable_key, import_public_key};
 
 macro_rules! fixture {
     ($name:literal) => {
-        ($name, include_str!(concat!("fixtures/exported/", $name, ".asc")))
+        (
+            $name,
+            include_str!(concat!("fixtures/exported/", $name, ".asc")),
+        )
     };
 }
 
@@ -70,7 +73,10 @@ fn publishing_accepts_exactly_the_keys_import_accepts() {
 
 #[test]
 fn exported_keys_of_each_supported_type_are_publishable() {
-    for (name, armored) in ENCRYPTABLE.into_iter().chain(PUBLISHABLE_WITHOUT_ENCRYPTION) {
+    for (name, armored) in ENCRYPTABLE
+        .into_iter()
+        .chain(PUBLISHABLE_WITHOUT_ENCRYPTION)
+    {
         assert!(ensure_publishable_key(armored).is_ok(), "{name}");
     }
 }

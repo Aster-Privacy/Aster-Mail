@@ -1095,3 +1095,77 @@ describe("field parsing on hostile bodies", () => {
     expect(result.total?.value).toBe(45);
   });
 });
+
+describe("verification code", () => {
+  it("finds the code in a sign-in email", () => {
+    const result = extract_email_details(
+      "Your sign-in code",
+      "Use 482913 to finish signing in. It expires in 10 minutes.",
+      undefined,
+      "no-reply@service.example",
+      "Service",
+    );
+
+    expect(result.verification_code).toBe("482913");
+  });
+
+  it("finds the code in an HTML-only email", () => {
+    const result = extract_email_details(
+      "Verify your email",
+      "",
+      "<table><tr><td><p>Your verification code is</p><p style='font-size:32px'><b>739204</b></p><p>This code expires in 15 minutes.</p></td></tr></table>",
+      "verify@service.example",
+      "Service",
+    );
+
+    expect(result.verification_code).toBe("739204");
+  });
+
+  it("ignores a code in quoted history", () => {
+    const result = extract_email_details(
+      "Re: lunch",
+      "Sounds good, see you Friday.\n\nOn Mon, Dec 1, 2026, Sam wrote:\n> Your verification code is 482913",
+      undefined,
+      "sam@example.com",
+      "Sam",
+    );
+
+    expect(result.verification_code).toBeNull();
+  });
+
+  it("returns nothing for ordinary mail", () => {
+    const result = extract_email_details(
+      "Order 112-1234567-1234567 shipped",
+      "Your package is on the way. Total: $12.00.",
+      undefined,
+      "orders@store.com",
+      "Store",
+    );
+
+    expect(result.verification_code).toBeNull();
+  });
+
+  it("ignores a code a person mentions in everyday mail", () => {
+    const result = extract_email_details(
+      "Friday visit",
+      "Hi! The gate code is 4821 and your code for the lockbox is 7390. See you soon.",
+      undefined,
+      "sam@example.com",
+      "Sam",
+    );
+
+    expect(result.verification_code).toBeNull();
+  });
+
+  it("finds the code from a person when the subject is about the code", () => {
+    const result = extract_email_details(
+      "Your verification code",
+      "Your verification code is 482913.",
+      undefined,
+      "sam@example.com",
+      "Sam",
+    );
+
+    expect(result.verification_code).toBe("482913");
+  });
+});

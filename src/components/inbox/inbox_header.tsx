@@ -392,7 +392,7 @@ export function InboxHeader({
         data-inbox-toolbar
         className="@container/listbar flex select-none items-center justify-between gap-2 ps-3 pe-1 sm:ps-4 sm:pe-2 py-1 min-h-[44px] md:min-h-[52px] overflow-hidden"
       >
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink overflow-hidden">
           {leading_left_slot}
           {on_toggle_select_all && (
             <SelectAllControl
@@ -413,7 +413,7 @@ export function InboxHeader({
             <Tooltip tip={t("common.refresh")}>
               <Button
                 aria-label={t("common.refresh")}
-                className="hidden md:flex h-9 w-9 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
+                className="hidden md:flex @max-[360px]/listbar:hidden! h-9 w-9 rounded-xl hover:bg-[var(--bg-hover)] text-[var(--icon-secondary)] hover:text-[var(--icon-active)]"
                 size="icon"
                 variant="ghost"
                 onClick={handle_refresh}
@@ -483,7 +483,7 @@ export function InboxHeader({
               {display_selected_label}
             </span>
             <span
-              className="text-base leading-tight flex-shrink-0 me-2 hidden sm:inline"
+              className="text-base leading-tight flex-shrink-0 me-2 hidden sm:inline @max-[360px]/listbar:hidden!"
               style={{ color: "var(--text-muted)" }}
             >
               {t("common.selected")}
@@ -961,6 +961,7 @@ export function InboxHeader({
         <div className="flex-1 min-w-0" />
 
         <div className="flex items-center gap-0.5 flex-shrink-0">
+          <div className="flex items-center gap-0.5 @max-[360px]/listbar:hidden">
           <HeaderToolbar
             filter_slot={
               hide_filter ? undefined : (
@@ -986,6 +987,7 @@ export function InboxHeader({
             spam_count={spam_count}
             trash_count={trash_count}
           />
+          </div>
 
           <HeaderPagination
             can_go_next={can_go_next}
@@ -1004,7 +1006,7 @@ export function InboxHeader({
             total_pages={total_pages}
           />
 
-          <div className="md:hidden">
+          <div className="md:hidden @max-[360px]/listbar:block!">
             <MobileOverflowMenu
               active_filter={active_filter}
               handle_batch_action={handle_batch_action}

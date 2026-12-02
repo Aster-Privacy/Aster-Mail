@@ -80,9 +80,9 @@ fn all_subkeys_support_seipdv2_public(subkeys: &[&SignedPublicSubKey]) -> bool {
     all_capabilities_support_seipdv2(&caps)
 }
 
-fn encrypt_to_public_subkeys(
+fn encrypt_to_public_subkeys<K: PublicKeyTrait>(
     msg: &Message,
-    subkeys: &[&SignedPublicSubKey],
+    subkeys: &[&K],
     use_seipdv2: bool,
 ) -> Result<Message> {
     if use_seipdv2 {
@@ -122,6 +122,33 @@ pub fn encrypt_message(plaintext: &[u8], recipients: &[&PublicKey]) -> Result<Ve
 
     let msg = Message::new_literal_bytes("", plaintext);
     let encrypted = build_encrypted_message(&msg, recipients)?;
+
+    encrypted
+        .to_armored_bytes(None.into())
+        .map_err(|e: pgp::errors::Error| CryptoError::Encryption(e.to_string()))
+}
+
+pub fn encrypt_message_at_rest(plaintext: &[u8], recipient: &PublicKey) -> Result<Vec<u8>> {
+    let spk = collect_recipient_public_keys(&[recipient])
+        .pop()
+        .ok_or(CryptoError::NoValidRecipient)?;
+    let msg = Message::new_literal_bytes("", plaintext);
+
+    let encrypted = match crate::key_selection::select_own_encryption_subkey(&spk) {
+        Ok(subkey) => {
+            let subkeys = [subkey];
+            encrypt_to_public_subkeys(&msg, &subkeys, all_subkeys_support_seipdv2_public(&subkeys))?
+        }
+        Err(_) if crate::key_selection::primary_is_own_sole_encryption_key(&spk) => {
+            let primary = &spk.primary_key;
+            let use_seipdv2 = subkey_supports_seipdv2(
+                PublicKeyTrait::version(primary),
+                PublicKeyTrait::algorithm(primary),
+            );
+            encrypt_to_public_subkeys(&msg, &[primary], use_seipdv2)?
+        }
+        Err(problem) => return Err(CryptoError::UnusableRecipientKey(problem)),
+    };
 
     encrypted
         .to_armored_bytes(None.into())
@@ -182,6 +209,53 @@ mod tests {
     use crate::decrypt::decrypt_message;
     use crate::keys::{generate_keypair, generate_legacy_rsa_keypair};
     use pgp::composed::{Deserializable, Edata};
+
+    fn primary_only_keypair(can_encrypt: bool) -> KeyPair {
+        use pgp::composed::{KeyType, SecretKeyParamsBuilder};
+        let secret_key = SecretKeyParamsBuilder::default()
+            .key_type(KeyType::Rsa(2048))
+            .can_sign(true)
+            .can_encrypt(can_encrypt)
+            .primary_user_id("Owner <owner@astermail.org>".into())
+            .build()
+            .unwrap()
+            .generate(OsRng)
+            .unwrap()
+            .sign(OsRng, String::new)
+            .unwrap();
+        crate::keys::import_secret_key_bytes(&secret_key.to_bytes().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn at_rest_sealing_reaches_a_primary_key_without_subkeys() {
+        let owner = primary_only_keypair(true);
+        let published =
+            crate::keys::import_public_key_bytes(&owner.public_key_bytes().unwrap()).unwrap();
+        let plaintext = b"stored envelope";
+
+        assert!(encrypt_message(plaintext, &[&published]).is_err());
+        let sealed = encrypt_message_at_rest(plaintext, &published).unwrap();
+        assert_eq!(decrypt_message(&sealed, &[&owner]).unwrap(), plaintext);
+    }
+
+    #[test]
+    fn at_rest_sealing_refuses_a_primary_key_not_flagged_for_encryption() {
+        let owner = primary_only_keypair(false);
+        assert!(matches!(
+            encrypt_message_at_rest(b"stored envelope", &owner.public_key()),
+            Err(CryptoError::UnusableRecipientKey(_))
+        ));
+    }
+
+    #[test]
+    fn at_rest_sealing_uses_the_encryption_subkey_when_present() {
+        let owner = generate_keypair("Owner", "owner@astermail.org").unwrap();
+        let sealed = encrypt_message_at_rest(b"stored envelope", &owner.public_key()).unwrap();
+        assert_eq!(
+            decrypt_message(&sealed, &[&owner]).unwrap(),
+            b"stored envelope"
+        );
+    }
 
     #[test]
     fn test_encrypt_message() {

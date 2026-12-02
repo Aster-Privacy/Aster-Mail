@@ -697,6 +697,38 @@ describe("sender trust for ratchet mail", () => {
     expect(result.trusted).toBe(false);
   });
 
+  it("shows a classical bootstrap to a post-quantum receiver as unverified before any post-quantum start", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault, { pq_kem_public_key: null });
+    publish("davidw", sender_vault);
+
+    restore(new Map());
+    const first = await send("first", sender_vault);
+    const sender_store = snapshot();
+
+    restore(new Map());
+    expect(await receive(first, receiver_vault, "m1")).toBe("first");
+    const answer = await reply("answer", receiver_vault);
+    const receiver_store = snapshot();
+
+    restore(sender_store);
+    expect(await read_reply(answer, sender_vault, "r1")).toBe("answer");
+
+    restore(new Map());
+    const restart = await send("classical restart", sender_vault);
+
+    restore(receiver_store);
+    await confirm_sender(receiver_vault, sender_vault);
+    expect(await receive(restart, receiver_vault, "m2")).toBe(
+      "classical restart",
+    );
+
+    expect(get_message_sender_identity("m2")).toBe("unverified");
+    expect(is_trusted_ratchet_plaintext("classical restart")).toBe(false);
+  });
+
   it("shows a bootstrap below the remembered handshake version as unverified", async () => {
     const result = await fresh_bootstrap(
       "older handshake",

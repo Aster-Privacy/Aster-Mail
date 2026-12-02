@@ -1423,6 +1423,7 @@ export function remove_thread_entries(thread_token: string): string[] {
   }
 
   if (removed.length > 0) {
+    if (should_derive_async()) drop_ids_from_derived(new Set(removed));
     schedule_persist();
     notify();
   }
@@ -1485,19 +1486,55 @@ export function remove_ids_absent_from_server(ids: string[]): void {
   }
 }
 
+function drop_ids_from_derived(removed: ReadonlySet<string>): void {
+  if (!derived || removed.size === 0) return;
+
+  const current = derived;
+  const counts: CategoryCounts = {};
+  const pages = new Map<EmailCategory, string[]>();
+  const unread_reps = new Set(current.unread_reps);
+
+  for (const [tab, bucket] of Object.entries(current.counts)) {
+    counts[tab as EmailCategory] = bucket ? { ...bucket } : bucket;
+  }
+
+  for (const [tab, list] of current.pages) {
+    const kept = list.filter((id) => !removed.has(id));
+    const bucket = counts[tab];
+
+    if (bucket && kept.length !== list.length) {
+      let unread_removed = 0;
+
+      for (const id of list) {
+        if (removed.has(id) && unread_reps.has(id)) unread_removed += 1;
+      }
+      bucket.total = Math.max(0, bucket.total - (list.length - kept.length));
+      bucket.unread = Math.max(0, bucket.unread - unread_removed);
+    }
+    pages.set(tab, kept);
+  }
+
+  for (const id of removed) unread_reps.delete(id);
+
+  derived = { ...current, counts, pages, unread_reps };
+}
+
 export function remove_ids(ids: string[]): void {
   let changed = false;
+  const removed = new Set<string>();
 
   if (ids.length > 0) note_removed_ids(ids);
 
   for (const id of ids) {
     if (entries_map.delete(id)) {
       mark_dirty(id);
+      removed.add(id);
       changed = true;
     }
   }
 
   if (changed) {
+    if (should_derive_async()) drop_ids_from_derived(removed);
     schedule_persist();
     notify();
   }

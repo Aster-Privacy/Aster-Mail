@@ -745,6 +745,7 @@ export function use_popup_viewer({
           response.data.id,
           response.data.dkim_result,
           response.data.created_at,
+          response.data,
         );
 
         if (fetch_seq !== fetch_seq_ref.current) return;

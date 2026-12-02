@@ -234,7 +234,7 @@ describe("recovery lane", () => {
       TRANSCRIPT,
     );
 
-    const bytes = atob(sealed.ciphertext).split("");
+    const bytes = atob(sealed.ciphertext!).split("");
 
     bytes[0] = String.fromCharCode(bytes[0].charCodeAt(0) ^ 0xff);
 

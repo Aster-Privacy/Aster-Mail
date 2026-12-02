@@ -273,7 +273,11 @@ export function DomainSetupWizard({
       );
 
       if (response.error) {
-        set_error(response.error);
+        set_error(
+          response.server_code === "DOMAIN_WWW_PREFIX"
+            ? t("errors.domain_www_prefix")
+            : response.error,
+        );
         set_captcha_token(null);
         turnstile_ref.current?.reset();
       } else if (response.data) {

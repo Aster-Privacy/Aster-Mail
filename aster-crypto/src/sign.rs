@@ -299,8 +299,7 @@ pub fn verify_signature(signed_message: &[u8], signer_keys: &[&PublicKey]) -> Re
     if !within_ciphertext_limit(signed_message) {
         return Err(no_valid_signature());
     }
-    let (msg, _) =
-        Message::from_armor_single(signed_message).map_err(|_| no_valid_signature())?;
+    let (msg, _) = Message::from_armor_single(signed_message).map_err(|_| no_valid_signature())?;
     let msg = inflate_within_cap(msg).ok_or_else(no_valid_signature)?;
 
     let now = Utc::now();

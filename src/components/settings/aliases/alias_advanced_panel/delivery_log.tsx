@@ -31,6 +31,7 @@ import { Island, IslandEmpty, IslandRow } from "@aster/ui";
 
 import { format_relative_time } from "../alias_stats_format";
 
+import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { use_i18n } from "@/lib/i18n/context";
 import { Spinner } from "@/components/ui/spinner";
@@ -69,6 +70,37 @@ export function delivery_reason_icon(reason: string): React.ReactNode {
   }
 }
 
+async function decrypt_event_senders(
+  events: DeliveryEvent[],
+): Promise<Record<string, string>> {
+  const entries = await Promise.all(
+    events.map(async (ev) => {
+      if (!ev.sender_encrypted) return null;
+      const envelope = await decrypt_mail_envelope<{
+        from: { email: string };
+      }>(ev.sender_encrypted, ev.sender_nonce ?? "").catch(() => null);
+
+      return envelope?.from?.email
+        ? ([ev.id, envelope.from.email] as const)
+        : null;
+    }),
+  );
+
+  return Object.fromEntries(entries.filter((e) => e !== null));
+}
+
+function sender_description(
+  t: ReturnType<typeof use_i18n>["t"],
+  sender: string | undefined,
+  created_at: string,
+): string {
+  const when = format_relative_time(t, created_at);
+
+  return sender
+    ? `${t("settings.alias_delivery_log_from", { sender })} - ${when}`
+    : when;
+}
+
 export function DeliveryLogPanel({
   alias_id,
   domain_address_id,
@@ -83,6 +115,7 @@ export function DeliveryLogPanel({
   const [loading, set_loading] = useState(true);
   const [load_error, set_load_error] = useState(false);
   const [expanded, set_expanded] = useState(false);
+  const [senders, set_senders] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     if (locked) {
@@ -98,7 +131,10 @@ export function DeliveryLogPanel({
         : await get_alias_delivery_log(alias_id!);
 
       if (response.data) {
-        set_events(response.data.events ?? []);
+        const loaded = response.data.events ?? [];
+
+        set_events(loaded);
+        set_senders(await decrypt_event_senders(loaded));
       } else {
         set_load_error(true);
       }
@@ -129,7 +165,7 @@ export function DeliveryLogPanel({
           {(expanded ? events : events.slice(0, 3)).map((ev) => (
             <IslandRow
               key={ev.id}
-              description={format_relative_time(t, ev.created_at)}
+              description={sender_description(t, senders[ev.id], ev.created_at)}
               icon={delivery_reason_icon(ev.blocked_reason)}
               label={
                 <span className="block truncate">

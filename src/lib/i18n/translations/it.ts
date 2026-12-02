@@ -294,6 +294,7 @@ export const it = {
       "Questa è l'email utilizzata per recuperare il tuo account",
     recovery_email_modal_description:
       "Questa email verrà utilizzata per recuperare il tuo account in caso di perdita dell'accesso.",
+    recovery_email_readable_notice: "Per inviare messaggi di verifica e di reimpostazione della password a questo indirizzo, Aster Mail ne conserva una copia leggibile sul server.",
     enter_recovery_email: "Inserisci email di recupero",
     enter_valid_email: "Inserisci un'email valida",
     failed_to_save:
@@ -1824,6 +1825,10 @@ export const it = {
       "Si è verificato un problema con la chiave di sicurezza. Riprova.",
     recovery_email_removed: "Email di recupero rimossa",
     recovery_email_hidden: "Salvato in questo account",
+    recovery_email_delivery_description: "Per ricevere i messaggi di reimpostazione della password e dell'account a questo indirizzo, Aster Mail deve conservarne una copia leggibile sul server.",
+    recovery_email_delivery_allow: "Consenti email di recupero",
+    recovery_email_delivery_allowed: "Le email di recupero sono attive per questo indirizzo.",
+    recovery_email_delivery_failed: "Impossibile attivare le email di recupero. Riprova.",
     failed_save_profile_color: "Il colore scelto non è stato salvato. Riprova.",
     image_load_failed:
       "Questa immagine non si è caricata. Prova ad aggiornare la pagina.",
@@ -2274,10 +2279,10 @@ export const it = {
     contact_count: "{{count}} contatti",
     tray_show: "Mostra Aster Mail",
     tray_quit: "Esci",
-    tray_troubleshooting: "Se la finestra è vuota",
-    tray_compat_on: "Riavvia in modalità compatibilità",
-    tray_compat_off: "Riavvia con accelerazione hardware",
-    tray_display_reset: "Reimposta la cache dello schermo e riavvia",
+    tray_troubleshooting: "Problemi di visualizzazione (finestra vuota o nera)",
+    tray_compat_on: "Usa la modalità compatibilità e riavvia (resta attiva)",
+    tray_compat_off: "Usa l'accelerazione hardware e riavvia (predefinito)",
+    tray_display_reset: "Svuota la cache dello schermo e riavvia",
     push_new_message: "Hai un nuovo messaggio",
     new_reaction_body: "Hai una nuova reazione",
     too_many_recipients_in_field:
@@ -2525,6 +2530,8 @@ export const it = {
       "Salvi i nuovi codici prima di chiudere. Vengono mostrati una sola volta.",
     recovery_codes_saved_checkbox:
       "Ho salvato i miei codici di recupero in un luogo sicuro.",
+    recovery_codes_backup_ahead:
+      "Non è stato possibile salvare i suoi codici di recupero perché questo dispositivo ha un backup di recupero più recente di quello sul server. Contatti l'assistenza.",
     recovery_codes_save_failed:
       "Non è stato possibile salvare i suoi codici di recupero sul server. Riprovi.",
     recovery_codes_required_save_desc:
@@ -3281,6 +3288,7 @@ export const it = {
     alias_delivery_log_reason_alias_rule: "Scartata da una regola",
     alias_delivery_log_reason_alias_disabled: "L'alias era disabilitato",
     alias_delivery_log_reason_unknown: "Bloccata",
+    alias_delivery_log_from: "Da {{sender}}",
     alias_delivery_title: "Consegna",
     alias_delivery_folder: "Recapita in",
     alias_delivery_folder_desc:
@@ -4762,6 +4770,14 @@ export const it = {
     hide_dock_on_close: "Nascondi dal Dock quando chiudi la finestra",
     hide_dock_on_close_description:
       "Quando chiudi la finestra, Aster Mail esce dal Dock e dal selettore app e continua a funzionare nella barra dei menu. Per riaprirlo, fai clic sulla sua icona nella barra dei menu.",
+    download_location: "Posizione dei download",
+    download_location_description: "Scegli la cartella in cui vengono salvati i file che scarichi.",
+    download_location_change: "Cambia",
+    download_location_reset: "Ripristina",
+    download_location_changed: "I download ora vengono salvati nella cartella che hai scelto.",
+    download_location_reset_done: "I download ora vengono salvati nella cartella Download.",
+    download_location_unwritable: "Non puoi salvare i download in questa cartella. Scegli un'altra cartella.",
+    download_location_unavailable: "Questa cartella non è disponibile, quindi i download vengono salvati nella cartella Download finché non torna disponibile.",
     time_format: "Formato orario",
     time_format_description: "Scegli come viene visualizzato l'orario",
     twelve_hours: "12 ore",
@@ -7865,6 +7881,11 @@ export const it = {
     import_folder_hint:
       "Non riesci a trovare alcune email? Controlla le cartelle Spam e Inviati - le email importate potrebbero essere ordinate lì.",
     n_failed_count: "{{count}} non riusciti",
+    import_failure_read_failed: "{{count}} non si sono potuti leggere dal file",
+    import_failure_prepare_failed: "{{count}} non si sono potuti preparare per l'importazione",
+    import_failure_server_rejected: "{{count}} non sono stati accettati dal server",
+    import_failure_upload_failed: "{{count}} non si sono potuti caricare. Controlla la connessione.",
+    import_retry_failed: "Riprova quelli non riusciti",
     import_folders_skipped:
       "Non è stato possibile creare {{count}} cartella, quindi i suoi messaggi sono in Posta in arrivo.",
     import_folders_skipped_one:
@@ -9956,6 +9977,8 @@ export const it = {
     unsubscribe: "Annulla iscrizione",
     copy_code: "Copia codice",
     copy_code_value: "Copia codice {{code}}",
+    code_card_title: "Il tuo codice",
+    code_card_caption: "Aster ha trovato questo codice sul tuo dispositivo.",
     copy_subject: "Copia oggetto",
     code_copied: "Codice copiato",
     subject_copied: "Oggetto copiato",
@@ -10880,7 +10903,10 @@ export const it = {
     fetching_auth_data: "Recupero dati di autenticazione...",
     verifying_credentials: "Verifica credenziali...",
     sign_in_enhanced_unavailable: "Aster Mail non è riuscito a usare la protezione di accesso avanzata per questo account, quindi non hai ancora eseguito l'accesso. Se hai cambiato la password su un altro dispositivo, accedi di nuovo per continuare con la protezione standard.",
+    sign_in_older_method_requested: "Il server ha chiesto a questo dispositivo di usare il metodo di accesso precedente per il tuo account, quindi non hai ancora effettuato l'accesso. Questo non dovrebbe succedere a meno che tu non abbia cambiato la password su un altro dispositivo. Se l'hai cambiata, accedi di nuovo per continuare. Se non l'hai cambiata, non accedere da questo dispositivo e contatta l'assistenza.",
     sign_in_standard_protection: "La protezione di accesso avanzata non è al momento disponibile, quindi hai effettuato l'accesso con la protezione standard.",
+    sign_in_enhanced_required: "Aster Mail non è riuscito a usare la protezione di accesso avanzata, quindi non hai eseguito l'accesso. Questo dispositivo accede a questo account solo con la protezione avanzata. Riprova tra qualche minuto.",
+    checkout_link_expired: "Questo link di accesso è scaduto. Accedi con il tuo nome utente e la tua password.",
     decrypting_vault: "Decrittazione del tuo vault di chiavi...",
     getting_user_info: "Recupero informazioni utente...",
     checkout_confirm_title: "Completa l'accesso",
@@ -11307,8 +11333,6 @@ export const it = {
       "Email moderna, crittografata per te e illeggibile per tutti gli altri.",
     recovery_email_required_notice:
       "L'email di recupero è necessaria per prevenire lo spam.",
-    account_flagged_notice:
-      "Il nostro sistema di sicurezza automatico ha posto dei limiti temporanei sul tuo account e alcune funzionalità potrebbero non essere disponibili. Il resto dell'account funziona normalmente. Se pensi che si tratti di un errore, contatta hello@astermail.org.",
     email_copied: "Email copiata",
     device_code_copy: "Copia codice",
     device_code_expired: "Questo codice è scaduto.",
@@ -11719,6 +11743,10 @@ export const it = {
       "La password del messaggio è troppo debole, quindi il messaggio non è stato inviato. Usa almeno 12 caratteri e includi un numero, un simbolo oppure lettere maiuscole e minuscole.",
     recipient_key_untrusted:
       "La chiave di crittografia di un destinatario è cambiata, quindi il messaggio non è stato inviato. Per inviarlo, conferma la modifica con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
+    sent_copy_keys_missing:
+      "Il tuo account non ha chiavi di crittografia pubblicate, quindi la copia di questo messaggio in Inviati potrebbe non aprirsi sugli altri dispositivi.",
+    recipient_lane_key_refused:
+      "La chiave di crittografia pubblicata da un destinatario non ha superato la verifica, quindi il messaggio non è stato inviato. Il nuovo invio non funzionerà finché non apre Aster e pubblica nuove chiavi. La bozza è salvata.",
     recipient_key_unreadable:
       "La chiave di crittografia salvata di un destinatario non può essere letta su questo dispositivo, quindi il messaggio non è stato inviato. Per inviarlo, conferma la chiave con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
     key_trust_check_failed:
@@ -11740,6 +11768,7 @@ export const it = {
     domain_invalid_chars:
       "Questo dominio contiene caratteri non consentiti. Controlla l'ortografia e riprova.",
     domain_invalid_format: "Inserisci un dominio valido.",
+    domain_www_prefix: "Inserisci il tuo dominio senza www.",
     domain_invalid_label:
       "Una parte di questo dominio è troppo lunga o troppo corta. Controlla il dominio e riprova.",
     domain_reserved:
@@ -13314,6 +13343,7 @@ export const it = {
     start_minimized: "avvia ridotto a icona, ridotto, in background, nascosto all'avvio, area di notifica",
     close_to_tray: "area di notifica, barra di sistema, in background, continua l'esecuzione, chiudi finestra",
     hide_dock_on_close: "Dock, barra dei menu, selettore app, nascondi app",
+    download_location: "download, scaricare, cartella, posizione, salva in, percorso download, allegati",
     sidebar_mail_items: "elementi posta, barra laterale, caselle di posta, cartelle, mostra cartelle, nascondi cartelle",
     sidebar_show_all_folders: "cartelle, mostra tutte le cartelle, altre cartelle, espandi cartelle, barra laterale",
     quick_preview_text: "testo di anteprima, anteprima, estratto, anteprima messaggio, righe di anteprima",

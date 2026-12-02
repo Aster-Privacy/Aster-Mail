@@ -166,7 +166,9 @@ describe("send_reaction", () => {
     const result = await send_reaction(build_message(), "👍");
 
     expect(prompt).toHaveBeenCalledWith(["friend@astermail.org"], []);
-    expect(h.encrypt_calls[0][3]).toBe(true);
+    expect(h.encrypt_calls[0][3]).toMatchObject({
+      recipients: ["friend@astermail.org"],
+    });
     expect(result.success).toBe(true);
     expect(h.react_calls[0].is_e2e_encrypted).toBe(true);
   });

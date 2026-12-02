@@ -44,6 +44,7 @@ import {
 import {
   try_decrypt_ratchet_body,
   resolve_inbound_pgp_body,
+  pgp_body_source,
   has_inbound_pgp_block,
   try_extract_mime_body,
   extract_subject_bundle,
@@ -73,6 +74,7 @@ import {
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { decrypt_mail_metadata } from "@/services/crypto/mail_metadata";
 import { sent_copy_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
+import { pgp_body_end_to_end } from "@/services/crypto/internal_sender_authentication";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import {
   sanitize_html,
@@ -554,6 +556,7 @@ export async function preload_email_detail(
       );
 
       resolved_html = sealed_html_source(resolved_html, ratchet_sealed);
+      body_text = pgp_body_source(body_text, resolved_html, resolved_text);
       const pre_pgp_text = body_text;
       const pgp = await resolve_inbound_pgp_body(
         body_text,
@@ -565,7 +568,7 @@ export async function preload_email_detail(
       const e2e_sender_bound =
         ratchet_sealed || sent_encryption_scope !== undefined || pgp.verified;
       const e2e_verified =
-        pgp.decrypted ||
+        pgp_body_end_to_end(pgp, item) ||
         e2e_sender_bound ||
         is_ratchet_end_to_end_body(resolved_text, pre_pgp_text, item.id);
 

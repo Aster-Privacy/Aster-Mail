@@ -189,7 +189,7 @@ describe("endorsed sender key rotation", () => {
     );
   });
 
-  it("accepts a rotation endorsed by the pinned key and moves the pin quietly", async () => {
+  it("accepts a rotation endorsed by the pinned key and reports the change", async () => {
     await seed_pin(OLD_KEY);
     publish(NEW_KEY, [STRANGER_KEY, OLD_KEY]);
     record_peer_identity_event(SENDER, "rotated");
@@ -206,7 +206,7 @@ describe("endorsed sender key rotation", () => {
     expect(pin !== null && pin !== "unreadable" && pin.address_rooted).toBe(
       true,
     );
-    expect(get_peer_identity_event(SENDER)).toBeNull();
+    expect(get_peer_identity_event(SENDER)?.event).toBe("rotated");
   });
 
   it("keeps warning when no endorser is a key seen before", async () => {
@@ -332,7 +332,7 @@ describe("endorsed sender key rotation", () => {
 describe("recipient pin on an endorsed rotation", () => {
   beforeEach(reset_all);
 
-  it("moves the pin without flagging a change when the new entry is endorsed", async () => {
+  it("moves the pin and reports the change when the new entry is endorsed", async () => {
     await seed_pin(OLD_KEY);
 
     expect(
@@ -347,8 +347,8 @@ describe("recipient pin on an endorsed rotation", () => {
         null,
         true,
       ),
-    ).toBe("ok");
-    expect(get_peer_identity_event(SENDER)).toBeNull();
+    ).toBe("rotated");
+    expect(get_peer_identity_event(SENDER)?.event).toBe("rotated");
     expect(await check_sender_identity_continuity(SENDER, NEW_KEY)).toBe(
       "known",
     );

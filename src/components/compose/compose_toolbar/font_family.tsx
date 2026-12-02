@@ -60,12 +60,10 @@ export function FontFamilySelect({
   );
 
   useEffect(() => {
-    if (open) return;
-
     const option = font_family ? font_family_option_from_css(font_family) : null;
 
     set_current_family(option ? option.stack : DEFAULT_FONT_FAMILY);
-  }, [font_family, open]);
+  }, [font_family]);
 
   useEffect(() => {
     if (!open) return;

@@ -50,6 +50,7 @@ import {
 } from "@/services/crypto/recovery_key";
 import { EncryptedVault } from "@/services/crypto/key_manager_core";
 import {
+  fit_recovery_backup_binding,
   next_recovery_backup_binding,
   raise_recovery_backup_floor,
   RecoveryBackupStaleError,
@@ -552,7 +553,9 @@ export function use_recovery_flow() {
     const new_recovery_key = generate_recovery_key();
     const new_binding =
       backup_user_id && backup_generation > 0
-        ? next_recovery_backup_binding(backup_user_id, backup_generation)
+        ? fit_recovery_backup_binding(
+            next_recovery_backup_binding(backup_user_id, backup_generation),
+          )
         : null;
     const new_backup = await encrypt_vault_backup(
       await build_backup_vault(vault, password),

@@ -50,7 +50,7 @@ vi.mock("./key_trust_consent", () => ({
 vi.mock("./post_quantum_consent", () => ({
   ensure_post_quantum_consent: vi.fn(async () => ({
     proceed: true,
-    allow_non_post_quantum: false,
+    post_quantum_grant: undefined,
   })),
 }));
 
