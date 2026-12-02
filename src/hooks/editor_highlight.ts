@@ -22,6 +22,9 @@ const HIGHLIGHT_PROPERTIES = ["background-color", "background"];
 
 const CONTENT_SELECTOR = "img, br, hr, table, video";
 
+const BLOCK_SELECTOR =
+  "address, article, aside, blockquote, dd, div, dl, dt, figure, footer, h1, h2, h3, h4, h5, h6, header, li, ol, p, pre, section, table, tbody, td, tfoot, th, thead, tr, ul";
+
 function is_element(node: Node | null): node is HTMLElement {
   return node !== null && node.nodeType === Node.ELEMENT_NODE;
 }
@@ -221,4 +224,18 @@ export function remove_highlight_in_range(
   if (nodes.length === 0) return remove_at_caret(root, range);
 
   return selection_range(nodes[0], nodes[nodes.length - 1]);
+}
+
+export function clear_highlights_for_remove_format(
+  root: HTMLElement,
+  range: Range,
+): Range {
+  for (const element of highlighted_ancestors(
+    range.commonAncestorContainer,
+    root,
+  )) {
+    if (element.matches(BLOCK_SELECTOR)) strip_element(element);
+  }
+
+  return remove_highlight_in_range(root, range);
 }

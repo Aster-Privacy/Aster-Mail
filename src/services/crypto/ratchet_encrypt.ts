@@ -78,7 +78,11 @@ import {
   adopt_server_state_before_send,
   seal_lane_with_heal,
 } from "./ratchet_send_io";
-import { load_ratchet_state, save_ratchet_state } from "./ratchet_state_store";
+import {
+  archive_ratchet_state,
+  load_ratchet_state,
+  save_ratchet_state,
+} from "./ratchet_state_store";
 import { sync_ratchet_to_server } from "./ratchet_sync";
 import {
   KeyPinUnavailableError,
@@ -547,7 +551,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
       return null;
     }
 
-    let ratchet = await load_ratchet_state(conversation_id);
+    const stored_ratchet = await load_ratchet_state(conversation_id);
+    let ratchet = stored_ratchet;
 
     if (
       ratchet &&
@@ -871,6 +876,13 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
     const { message: encrypted, message_key } =
       await ratchet.encrypt_returning_message_key(body);
+
+    if (stored_ratchet && stored_ratchet !== ratchet) {
+      await stored_ratchet
+        .serialize()
+        .then(archive_ratchet_state)
+        .catch(() => undefined);
+    }
 
     await save_ratchet_state(ratchet);
 

@@ -122,6 +122,10 @@ import {
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
 import { RatchetLookupUnavailableError } from "@/services/crypto/ratchet_lookup_outcome";
+import {
+  list_ratchet_conversations,
+  load_archived_ratchet_states,
+} from "@/services/crypto/ratchet_state_store";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -380,5 +384,41 @@ describe("recipient identity pinning (server cannot silently swap ratchet keys)"
     );
 
     expect(await receive(rotated_envelope, gen2)).toBe("after rotation");
+  });
+
+  it("keeps the replaced session after re-bootstrapping onto a rotated identity", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const gen1 = make_vault((await generate_ratchet_keys())!);
+    const gen2 = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for({
+      identity_jwk: gen1.ratchet_identity_key!,
+      identity_public: gen1.ratchet_identity_public!,
+      signed_prekey_jwk: gen1.ratchet_signed_prekey!,
+      signed_prekey_public: gen1.ratchet_signed_prekey_public!,
+    } as Keys);
+
+    await send("before rotation", sender_vault);
+
+    const [conversation_id] = await list_ratchet_conversations();
+
+    expect(await load_archived_ratchet_states(conversation_id)).toHaveLength(0);
+
+    h.bundle = bundle_for({
+      identity_jwk: gen2.ratchet_identity_key!,
+      identity_public: gen2.ratchet_identity_public!,
+      signed_prekey_jwk: gen2.ratchet_signed_prekey!,
+      signed_prekey_public: gen2.ratchet_signed_prekey_public!,
+    } as Keys);
+
+    const after = await send("after rotation", sender_vault);
+
+    expect(after.data.header.message_number).toBe(0);
+
+    const archived = await load_archived_ratchet_states(conversation_id);
+
+    expect(
+      archived.map((state) => state.get_bootstrap()?.recipient_identity_key),
+    ).toEqual([gen1.ratchet_identity_public]);
   });
 });

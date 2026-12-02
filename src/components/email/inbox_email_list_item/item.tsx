@@ -82,7 +82,10 @@ import {
 import { SnoozeBadge } from "@/components/ui/snooze_badge";
 import { CheckGlyph } from "@/components/ui/check_glyph";
 import { ExpirationCountdown } from "@/components/email/expiration_countdown";
-import { AttachmentChip } from "@/components/email/attachment_chip";
+import {
+  AttachmentChip,
+  AttachmentChipOverflow,
+} from "@/components/email/attachment_chip";
 import { fetch_priority_attr } from "@/lib/fetch_priority";
 import {
   cn,
@@ -928,25 +931,24 @@ export const InboxEmailListItem = memo(
               )}
               {listed_attachments && listed_attachments.length > 0 && (
                 <div
-                  className="hidden md:flex items-center gap-1.5 flex-shrink-0"
+                  className="hidden md:flex min-w-0 flex-shrink-0 items-center gap-1.5"
                   data-testid="attachment-chips-container"
                 >
                   {listed_attachments.slice(0, 1).map((att) => (
                     <AttachmentChip
                       key={att.id}
+                      content_type={att.content_type}
                       filename={att.filename}
                       muted={email.is_read}
-                      type_color={att.type_color}
                       type_label={att.type_label}
                     />
                   ))}
-                  {listed_attachments.length > 1 && (
-                    <span className="text-xs tabular-nums text-txt-muted">
-                      {t("mail.attachment_chips_more", {
-                        count: listed_attachments.length - 1,
-                      })}
-                    </span>
-                  )}
+                  <AttachmentChipOverflow
+                    count={listed_attachments.length - 1}
+                    label={t("mail.attachment_chips_more", {
+                      count: listed_attachments.length - 1,
+                    })}
+                  />
                 </div>
               )}
             </div>
