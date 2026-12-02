@@ -302,6 +302,7 @@ export const fr = {
       "C'est l'adresse e-mail utilisée pour récupérer votre compte",
     recovery_email_modal_description:
       "Cette adresse e-mail sera utilisée pour récupérer votre compte si vous perdez l'accès.",
+    recovery_email_readable_notice: "Pour envoyer des messages de vérification et de réinitialisation du mot de passe à cette adresse, Aster Mail en conserve une copie lisible sur le serveur.",
     enter_recovery_email: "Saisir l'e-mail de récupération",
     enter_valid_email: "Saisir un e-mail valide",
     failed_to_save:
@@ -1993,6 +1994,10 @@ export const fr = {
     profile: "Profil",
     recovery_email_removed: "E-mail de récupération supprimé",
     recovery_email_hidden: "Enregistré sur ce compte",
+    recovery_email_delivery_description: "Pour recevoir les messages de réinitialisation du mot de passe et du compte à cette adresse, Aster Mail doit en conserver une copie lisible sur le serveur.",
+    recovery_email_delivery_allow: "Autoriser les e-mails de récupération",
+    recovery_email_delivery_allowed: "Les e-mails de récupération sont activés pour cette adresse.",
+    recovery_email_delivery_failed: "Impossible d'activer les e-mails de récupération. Réessayez.",
     recovery_pdf_account: "Compte",
     recovery_pdf_code_used_once:
       "Chaque code ne peut être utilisé qu'une seule fois.",
@@ -2285,10 +2290,10 @@ export const fr = {
     contact_count: "{{count}} contacts",
     tray_show: "Afficher Aster Mail",
     tray_quit: "Quitter",
-    tray_troubleshooting: "Si la fenêtre est vide",
-    tray_compat_on: "Redémarrer en mode de compatibilité",
-    tray_compat_off: "Redémarrer avec l'accélération matérielle",
-    tray_display_reset: "Réinitialiser le cache d'affichage et redémarrer",
+    tray_troubleshooting: "Problèmes d'affichage (fenêtre vide ou noire)",
+    tray_compat_on: "Utiliser le mode de compatibilité et redémarrer (reste actif)",
+    tray_compat_off: "Utiliser l'accélération matérielle et redémarrer (par défaut)",
+    tray_display_reset: "Vider le cache d'affichage et redémarrer",
     push_new_message: "Vous avez un nouveau message",
     new_reaction_body: "Vous avez une nouvelle réaction",
     too_many_recipients_in_field:
@@ -2527,6 +2532,8 @@ export const fr = {
       "Enregistrez les nouveaux codes avant de fermer. Ils ne sont affichés qu'une seule fois.",
     recovery_codes_saved_checkbox:
       "J'ai enregistré mes codes de récupération en lieu sûr.",
+    recovery_codes_backup_ahead:
+      "Vos codes de récupération n'ont pas pu être enregistrés, car cet appareil possède une sauvegarde de récupération plus récente que celle du serveur. Contactez l'assistance.",
     recovery_codes_save_failed:
       "Vos codes de récupération n'ont pas pu être enregistrés sur le serveur. Réessayez.",
     recovery_codes_required_save_desc:
@@ -3298,6 +3305,7 @@ export const fr = {
     alias_delivery_log_reason_alias_rule: "Rejeté par une règle",
     alias_delivery_log_reason_alias_disabled: "L'alias était désactivé",
     alias_delivery_log_reason_unknown: "Bloqué",
+    alias_delivery_log_from: "De {{sender}}",
     alias_delivery_title: "Distribution",
     alias_delivery_folder: "Remettre dans",
     alias_delivery_folder_desc:
@@ -4723,6 +4731,14 @@ export const fr = {
     hide_dock_on_close: "Masquer du Dock à la fermeture de la fenêtre",
     hide_dock_on_close_description:
       "Lorsque vous fermez la fenêtre, Aster Mail quitte le Dock et le sélecteur d’apps et continue de fonctionner dans la barre des menus. Pour le rouvrir, cliquez sur son icône dans la barre des menus.",
+    download_location: "Emplacement des téléchargements",
+    download_location_description: "Choisissez le dossier dans lequel les fichiers téléchargés sont enregistrés.",
+    download_location_change: "Modifier",
+    download_location_reset: "Réinitialiser",
+    download_location_changed: "Les téléchargements sont désormais enregistrés dans le dossier choisi.",
+    download_location_reset_done: "Les téléchargements sont désormais enregistrés dans votre dossier Téléchargements.",
+    download_location_unwritable: "Vous ne pouvez pas enregistrer de téléchargements dans ce dossier. Choisissez un autre dossier.",
+    download_location_unavailable: "Ce dossier n'est pas disponible. En attendant, les téléchargements sont enregistrés dans votre dossier Téléchargements.",
     time_format: "Format de l'heure",
     time_format_description: "Choisir le format d'affichage de l'heure",
     twelve_hours: "12 heures",
@@ -6572,6 +6588,11 @@ export const fr = {
     import_folder_hint:
       "Vous ne trouvez pas certains e-mails ? Vérifiez vos dossiers Spam et Envoyés - les e-mails importés peuvent y être classés.",
     n_failed_count: "{{count}} échec",
+    import_failure_read_failed: "{{count}} n'ont pas pu être lus dans le fichier",
+    import_failure_prepare_failed: "{{count}} n'ont pas pu être préparés pour l'importation",
+    import_failure_server_rejected: "{{count}} n'ont pas été acceptés par le serveur",
+    import_failure_upload_failed: "{{count}} n'ont pas pu être envoyés. Vérifiez votre connexion.",
+    import_retry_failed: "Réessayer les échecs",
     import_folders_skipped:
       "{{count}} dossier n'a pas pu être créé, donc ses messages sont dans votre boîte de réception.",
     import_folders_skipped_one:
@@ -10028,6 +10049,8 @@ export const fr = {
     unsubscribe: "Se désabonner",
     copy_code: "Copier le code",
     copy_code_value: "Copier le code {{code}}",
+    code_card_title: "Votre code",
+    code_card_caption: "Aster a trouvé ce code sur votre appareil.",
     copy_subject: "Copier l’objet",
     code_copied: "Code copié",
     subject_copied: "Objet copié",
@@ -10965,7 +10988,10 @@ export const fr = {
     fetching_auth_data: "Récupération des données d'authentification...",
     verifying_credentials: "Vérification des identifiants...",
     sign_in_enhanced_unavailable: "Aster Mail n'a pas pu utiliser la protection de connexion renforcée pour ce compte, vous n'êtes donc pas encore connecté. Si vous avez changé votre mot de passe sur un autre appareil, reconnectez-vous pour continuer avec la protection standard.",
+    sign_in_older_method_requested: "Le serveur a demandé à cet appareil d'utiliser l'ancienne méthode de connexion pour votre compte, vous n'êtes donc pas encore connecté. Cela ne devrait se produire que si vous avez modifié votre mot de passe sur un autre appareil. Si vous l'avez modifié, reconnectez-vous pour continuer. Sinon, ne vous connectez pas sur cet appareil et contactez l'assistance.",
     sign_in_standard_protection: "La protection de connexion renforcée n'est pas disponible pour le moment. Vous vous êtes connecté avec la protection standard.",
+    sign_in_enhanced_required: "Aster Mail n'a pas pu utiliser la protection de connexion renforcée, vous n'êtes donc pas connecté. Cet appareil se connecte à ce compte uniquement avec la protection renforcée. Réessayez dans quelques minutes.",
+    checkout_link_expired: "Ce lien de connexion a expiré. Connectez-vous avec votre nom d'utilisateur et votre mot de passe.",
     decrypting_vault: "Déchiffrement de votre coffre-fort de clés...",
     getting_user_info: "Récupération des informations utilisateur...",
     checkout_confirm_title: "Terminer la connexion",
@@ -11404,8 +11430,6 @@ export const fr = {
     browser_login_desc:
       "Ouvrez Aster Mail dans votre navigateur, allez dans Réglages et saisissez ce code pour associer votre téléphone.",
     browser_login_title: "Se connecter avec le navigateur",
-    account_flagged_notice:
-      "Notre système de sécurité automatique a temporairement limité votre compte, et certaines fonctionnalités peuvent être indisponibles. Le reste de votre compte fonctionne normalement. Si vous pensez qu'il s'agit d'une erreur, contactez hello@astermail.org.",
     backup_email_placeholder: "E-mail de secours",
     close_this_tab: "Fermer cet onglet",
     device_code_copy: "Copier le code",
@@ -11813,6 +11837,10 @@ export const fr = {
       "Le mot de passe du message est trop faible, le message n'a donc pas été envoyé. Utilisez au moins 12 caractères, avec un chiffre, un symbole ou des majuscules et des minuscules.",
     recipient_key_untrusted:
       "La clé de chiffrement d'un destinataire a changé, le message n'a donc pas été envoyé. Pour l'envoyer, confirmez le changement avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
+    sent_copy_keys_missing:
+      "Votre compte n'a pas de clés de chiffrement publiées. La copie de ce message dans Envoyés risque donc de ne pas s'ouvrir sur vos autres appareils.",
+    recipient_lane_key_refused:
+      "La clé de chiffrement publiée d'un destinataire n'a pas passé la vérification, le message n'a donc pas été envoyé. Le renvoyer ne fonctionnera pas tant qu'il n'aura pas ouvert Aster pour publier de nouvelles clés. Votre brouillon est enregistré.",
     recipient_key_unreadable:
       "La clé de chiffrement enregistrée d'un destinataire est illisible sur cet appareil, le message n'a donc pas été envoyé. Pour l'envoyer, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     key_trust_check_failed:
@@ -11834,6 +11862,7 @@ export const fr = {
     domain_invalid_chars:
       "Ce domaine contient des caractères non autorisés. Vérifiez l'orthographe et réessayez.",
     domain_invalid_format: "Saisissez un domaine valide.",
+    domain_www_prefix: "Saisissez votre domaine sans www.",
     domain_invalid_label:
       "Une partie de ce domaine est trop longue ou trop courte. Vérifiez le domaine et réessayez.",
     domain_reserved:
@@ -13412,6 +13441,7 @@ export const fr = {
     start_minimized: "Démarrer réduit, réduit, en arrière-plan, masqué au démarrage, zone de notification",
     close_to_tray: "Continuer à s'exécuter à la fermeture de la fenêtre, zone de notification, barre d'état système, arrière-plan, continuer à s'exécuter, fermer",
     hide_dock_on_close: "Masquer du Dock à la fermeture de la fenêtre, Dock, barre des menus, sélecteur d'apps, masquer l'app",
+    download_location: "téléchargement, téléchargements, dossier, emplacement, enregistrer dans, chemin de téléchargement, pièces jointes",
     sidebar_mail_items: "Éléments de messagerie, barre latérale, boîtes aux lettres, dossiers, afficher les dossiers, masquer les dossiers",
     sidebar_show_all_folders: "dossiers, afficher tous les dossiers, plus de dossiers, développer les dossiers, barre latérale",
     quick_preview_text: "Texte d'aperçu, aperçu, extrait, aperçu du message, lignes d'aperçu",

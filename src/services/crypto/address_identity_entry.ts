@@ -129,7 +129,7 @@ export function is_primary_address(
   return canonical_address_form(address ?? "") === primary_form;
 }
 
-function account_key_set(vault: EncryptedVault): RatchetKeySet | null {
+export function account_key_set(vault: EncryptedVault): RatchetKeySet | null {
   if (
     !vault.ratchet_identity_key ||
     !vault.ratchet_identity_public ||
@@ -351,7 +351,7 @@ function length_prefixed(parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
-function entry_digest(
+export function entry_digest(
   label: string,
   form: string,
   keys: {

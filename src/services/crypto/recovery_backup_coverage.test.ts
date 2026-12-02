@@ -183,6 +183,7 @@ import {
   backup_needs_catch_up,
   check_recovery_backup_coverage,
   is_backup_drops_published_key,
+  is_server_backup_unbound,
   refresh_recovery_backup,
   reset_recovery_backup_refresh_state,
   vault_key_material_changed,
@@ -518,12 +519,50 @@ describe("check_recovery_backup_coverage", () => {
     expect(h.saves).toHaveLength(1);
   });
 
+  it("reseals a backup the server reports unbound even above generation zero", async () => {
+    h.latest = vault_with("a");
+    h.status = {
+      backup_covers_published_keys: true,
+      backup_generation: 9,
+      backup_bound: false,
+    };
+    h.bound = true;
+
+    await expect(check_recovery_backup_coverage()).resolves.toBe(true);
+    expect(h.saves).toHaveLength(1);
+  });
+
+  it("leaves a backup the server reports bound alone", async () => {
+    h.latest = vault_with("a");
+    h.status = {
+      backup_covers_published_keys: true,
+      backup_generation: 0,
+      backup_bound: true,
+    };
+    h.bound = true;
+
+    await expect(check_recovery_backup_coverage()).resolves.toBe(false);
+    expect(h.saves).toHaveLength(0);
+  });
+
   it("does nothing without a signed-in owner", async () => {
     h.latest = vault_with("a");
     h.owner = null;
 
     await expect(check_recovery_backup_coverage()).resolves.toBe(false);
     expect(h.saves).toHaveLength(0);
+  });
+});
+
+describe("is_server_backup_unbound", () => {
+  it("reads the bound flag before the generation", () => {
+    const current = vault_with("a");
+
+    expect(is_server_backup_unbound(current, 9, false)).toBe(true);
+    expect(is_server_backup_unbound(current, 0, true)).toBe(false);
+    expect(is_server_backup_unbound(current, 9, null)).toBe(false);
+    expect(is_server_backup_unbound(current, 0)).toBe(true);
+    expect(is_server_backup_unbound(current)).toBe(true);
   });
 });
 

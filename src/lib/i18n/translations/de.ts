@@ -202,6 +202,7 @@ export const de = {
       "Diese E-Mail wird zur Wiederherstellung Ihres Kontos verwendet",
     recovery_email_modal_description:
       "Diese E-Mail wird zur Wiederherstellung Ihres Kontos verwendet, falls Sie den Zugang verlieren.",
+    recovery_email_readable_notice: "Um Bestätigungs- und Passwortzurücksetzungsnachrichten an diese Adresse zu senden, speichert Aster Mail eine lesbare Kopie davon auf dem Server.",
     enter_recovery_email: "Wiederherstellungs-E-Mail eingeben",
     enter_valid_email: "Geben Sie eine gültige E-Mail-Adresse ein",
     failed_to_save:
@@ -1890,6 +1891,10 @@ export const de = {
     profile: "Profil",
     recovery_email_removed: "Wiederherstellungs-E-Mail entfernt.",
     recovery_email_hidden: "In diesem Konto gespeichert",
+    recovery_email_delivery_description: "Damit Sie Nachrichten zum Zurücksetzen des Passworts und zum Konto an diese Adresse erhalten, muss Aster Mail eine lesbare Kopie davon auf dem Server speichern.",
+    recovery_email_delivery_allow: "Wiederherstellungs-E-Mails erlauben",
+    recovery_email_delivery_allowed: "Wiederherstellungs-E-Mails sind für diese Adresse aktiviert.",
+    recovery_email_delivery_failed: "Wiederherstellungs-E-Mails konnten nicht aktiviert werden. Versuchen Sie es erneut.",
     recovery_pdf_account: "Konto:",
     recovery_pdf_code_used_once:
       "Jeder Wiederherstellungscode kann nur EINMAL verwendet werden",
@@ -2188,10 +2193,10 @@ export const de = {
     contact_count: "{{count}} Kontakte",
     tray_show: "Aster Mail anzeigen",
     tray_quit: "Beenden",
-    tray_troubleshooting: "Wenn das Fenster leer bleibt",
-    tray_compat_on: "Im Kompatibilitätsmodus neu starten",
-    tray_compat_off: "Mit Hardwarebeschleunigung neu starten",
-    tray_display_reset: "Anzeige-Cache zurücksetzen und neu starten",
+    tray_troubleshooting: "Anzeigeprobleme (leeres oder schwarzes Fenster)",
+    tray_compat_on: "Kompatibilitätsmodus verwenden und neu starten (bleibt aktiv)",
+    tray_compat_off: "Hardwarebeschleunigung verwenden und neu starten (Standard)",
+    tray_display_reset: "Anzeige-Cache leeren und neu starten",
     push_new_message: "Sie haben eine neue Nachricht",
     new_reaction_body: "Sie haben eine neue Reaktion",
     too_many_recipients_in_field:
@@ -2498,6 +2503,8 @@ export const de = {
       "Speichern Sie die neuen Codes vor dem Schließen. Sie werden nur einmal angezeigt.",
     recovery_codes_saved_checkbox:
       "Ich habe meine Wiederherstellungscodes an einem sicheren Ort gespeichert.",
+    recovery_codes_backup_ahead:
+      "Ihre Wiederherstellungscodes konnten nicht gespeichert werden, weil dieses Gerät eine neuere Wiederherstellungssicherung hat als der Server. Wenden Sie sich an den Support.",
     recovery_codes_save_failed:
       "Ihre Wiederherstellungscodes konnten nicht auf dem Server gespeichert werden. Versuchen Sie es erneut.",
     recovery_codes_required_save_desc:
@@ -3276,6 +3283,7 @@ export const de = {
     alias_delivery_log_reason_alias_rule: "Durch Regel verworfen",
     alias_delivery_log_reason_alias_disabled: "Alias war deaktiviert",
     alias_delivery_log_reason_unknown: "Blockiert",
+    alias_delivery_log_from: "Von {{sender}}",
     alias_delivery_title: "Zustellung",
     alias_delivery_folder: "Zustellen an",
     alias_delivery_folder_desc:
@@ -4661,6 +4669,14 @@ export const de = {
     hide_dock_on_close: "Beim Schließen des Fensters aus dem Dock ausblenden",
     hide_dock_on_close_description:
       "Wenn du das Fenster schließt, verschwindet Aster Mail aus dem Dock und dem App-Umschalter und läuft in der Menüleiste weiter. Klicke auf das Symbol in der Menüleiste, um es wieder zu öffnen.",
+    download_location: "Speicherort für Downloads",
+    download_location_description: "Wähle den Ordner, in dem heruntergeladene Dateien gespeichert werden.",
+    download_location_change: "Ändern",
+    download_location_reset: "Zurücksetzen",
+    download_location_changed: "Downloads werden jetzt im gewählten Ordner gespeichert.",
+    download_location_reset_done: "Downloads werden jetzt im Ordner „Downloads“ gespeichert.",
+    download_location_unwritable: "In diesem Ordner kannst du keine Downloads speichern. Wähle einen anderen Ordner.",
+    download_location_unavailable: "Dieser Ordner ist nicht verfügbar. Bis er wieder verfügbar ist, werden Downloads im Ordner „Downloads“ gespeichert.",
     time_format: "Zeitformat",
     time_format_description: "Wählen Sie, wie die Uhrzeit angezeigt wird",
     twelve_hours: "12 Stunden",
@@ -6369,6 +6385,11 @@ export const de = {
     import_folder_hint:
       "E-Mails nicht gefunden? Prüfen Sie die Spam- und Gesendet-Ordner - importierte E-Mails können dort einsortiert sein.",
     n_failed_count: "{{count}} fehlgeschlagen",
+    import_failure_read_failed: "{{count}} konnten nicht aus der Datei gelesen werden",
+    import_failure_prepare_failed: "{{count}} konnten nicht für den Import vorbereitet werden",
+    import_failure_server_rejected: "{{count}} wurden vom Server nicht akzeptiert",
+    import_failure_upload_failed: "{{count}} konnten nicht hochgeladen werden. Prüfe deine Verbindung.",
+    import_retry_failed: "Fehlgeschlagene erneut versuchen",
     import_folders_skipped:
       "{{count}} Ordner konnte nicht erstellt werden, daher liegen seine Nachrichten im Posteingang.",
     import_folders_skipped_one:
@@ -10020,6 +10041,8 @@ export const de = {
     unsubscribe: "Abmelden",
     copy_code: "Code kopieren",
     copy_code_value: "Code {{code}} kopieren",
+    code_card_title: "Ihr Code",
+    code_card_caption: "Aster hat diesen Code auf Ihrem Gerät gefunden.",
     copy_subject: "Betreff kopieren",
     code_copied: "Code kopiert",
     subject_copied: "Betreff kopiert",
@@ -10956,7 +10979,10 @@ export const de = {
     fetching_auth_data: "Authentifizierungsdaten werden abgerufen...",
     verifying_credentials: "Zugangsdaten werden überprüft...",
     sign_in_enhanced_unavailable: "Aster Mail konnte den erweiterten Anmeldeschutz für dieses Konto nicht verwenden, daher sind Sie noch nicht angemeldet. Wenn Sie Ihr Passwort auf einem anderen Gerät geändert haben, melden Sie sich erneut an, um mit dem Standardschutz fortzufahren.",
+    sign_in_older_method_requested: "Der Server hat dieses Gerät aufgefordert, für Ihr Konto die ältere Anmeldemethode zu verwenden, daher sind Sie noch nicht angemeldet. Das sollte nur passieren, wenn Sie Ihr Passwort auf einem anderen Gerät geändert haben. Wenn Sie es geändert haben, melden Sie sich erneut an, um fortzufahren. Wenn nicht, melden Sie sich auf diesem Gerät nicht an und wenden Sie sich an den Support.",
     sign_in_standard_protection: "Der erweiterte Anmeldeschutz ist derzeit nicht verfügbar. Sie wurden mit dem Standardschutz angemeldet.",
+    sign_in_enhanced_required: "Aster Mail konnte den erweiterten Anmeldeschutz nicht verwenden, daher sind Sie nicht angemeldet. Dieses Gerät meldet sich bei diesem Konto nur mit erweitertem Schutz an. Versuchen Sie es in einigen Minuten erneut.",
+    checkout_link_expired: "Dieser Anmeldelink ist abgelaufen. Melden Sie sich mit Ihrem Benutzernamen und Passwort an.",
     decrypting_vault: "Ihr Schlüsseltresor wird entschlüsselt...",
     getting_user_info: "Benutzerinformationen werden abgerufen...",
     checkout_confirm_title: "Anmeldung abschließen",
@@ -11396,8 +11422,6 @@ export const de = {
     browser_login_desc:
       "Öffnen Sie Aster Mail in Ihrem Browser, gehen Sie zu den Einstellungen und geben Sie diesen Code ein, um Ihr Telefon zu verknüpfen.",
     browser_login_title: "Mit Browser anmelden",
-    account_flagged_notice:
-      "Unser automatisiertes Sicherheitssystem hat vorübergehend Einschränkungen für Ihr Konto gesetzt, und einige Funktionen sind möglicherweise nicht verfügbar. Der Rest Ihres Kontos funktioniert normal. Wenn Sie glauben, dass es sich um einen Fehler handelt, wenden Sie sich an hello@astermail.org.",
     backup_email_placeholder: "backup@email.com",
     close_this_tab: "Diesen Tab schließen",
     device_code_copy: "Code kopieren",
@@ -11811,6 +11835,10 @@ export const de = {
       "Das Nachrichtenpasswort ist zu schwach, daher wurde die Nachricht nicht gesendet. Verwenden Sie mindestens 12 Zeichen mit einer Zahl, einem Sonderzeichen oder Groß- und Kleinbuchstaben.",
     recipient_key_untrusted:
       "Der Verschlüsselungsschlüssel eines Empfängers hat sich geändert, daher wurde die Nachricht nicht gesendet. Bestätigen Sie die Änderung auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
+    sent_copy_keys_missing:
+      "Für dein Konto sind keine Verschlüsselungsschlüssel veröffentlicht. Daher lässt sich die Kopie dieser Nachricht in „Gesendet“ auf deinen anderen Geräten möglicherweise nicht öffnen.",
+    recipient_lane_key_refused:
+      "Der veröffentlichte Verschlüsselungsschlüssel eines Empfängers hat die Prüfung nicht bestanden, daher wurde die Nachricht nicht gesendet. Erneutes Senden funktioniert erst, wenn die Person Aster öffnet und neue Schlüssel veröffentlicht. Dein Entwurf ist gespeichert.",
     recipient_key_unreadable:
       "Der gespeicherte Verschlüsselungsschlüssel eines Empfängers kann auf diesem Gerät nicht gelesen werden, daher wurde die Nachricht nicht gesendet. Bestätigen Sie den Schlüssel auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
     key_trust_check_failed:
@@ -11832,6 +11860,7 @@ export const de = {
     domain_invalid_chars:
       "Diese Domain enthält unzulässige Zeichen. Prüfen Sie die Schreibweise und versuchen Sie es erneut.",
     domain_invalid_format: "Geben Sie eine gültige Domain ein.",
+    domain_www_prefix: "Geben Sie Ihre Domain ohne www ein.",
     domain_invalid_label:
       "Ein Teil dieser Domain ist zu lang oder zu kurz. Prüfen Sie die Domain und versuchen Sie es erneut.",
     domain_reserved:
@@ -13426,6 +13455,7 @@ export const de = {
     start_minimized: "Minimiert starten, minimiert, im Hintergrund, beim Start ausgeblendet, Infobereich",
     close_to_tray: "Beim Schließen weiterlaufen, Infobereich, Taskleiste, im Hintergrund, weiter ausführen, schließen",
     hide_dock_on_close: "Beim Schließen aus dem Dock ausblenden, Dock, Menüleiste, App-Umschalter, App ausblenden",
+    download_location: "Download, Downloads, Ordner, Speicherort, speichern unter, Downloadpfad, Anhänge",
     sidebar_mail_items: "Mail-Elemente, Seitenleiste, Postfächer, Ordner, Ordner anzeigen, Ordner ausblenden",
     sidebar_show_all_folders: "Ordner, alle Ordner anzeigen, weitere Ordner, Ordner erweitern, Seitenleiste",
     quick_preview_text: "Vorschautext, Vorschau, Textausschnitt, Nachrichtenvorschau, Vorschauzeilen",

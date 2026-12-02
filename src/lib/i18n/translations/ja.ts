@@ -337,6 +337,7 @@ export const ja = {
       "アカウントの復旧に使用されるメールアドレスです",
     recovery_email_modal_description:
       "アクセスできなくなった場合にアカウントを復旧するために使用されます。",
+    recovery_email_readable_notice: "このアドレスに確認メッセージとパスワードのリセットメッセージを送信するため、Aster Mail はサーバー上にこのアドレスの読み取り可能なコピーを保持します。",
     enter_recovery_email: "復旧用メールアドレスを入力",
     enter_valid_email: "有効なメールアドレスを入力してください",
     failed_to_save:
@@ -1842,6 +1843,10 @@ export const ja = {
       "セキュリティキーで問題が発生しました。もう一度お試しください。",
     recovery_email_removed: "復旧用メールアドレスを削除しました",
     recovery_email_hidden: "このアカウントに保存済み",
+    recovery_email_delivery_description: "このアドレスでパスワードのリセットやアカウントに関するメッセージを受け取るには、Aster Mail がサーバー上に読み取り可能なコピーを保持する必要があります。",
+    recovery_email_delivery_allow: "復元用メールを許可",
+    recovery_email_delivery_allowed: "このアドレスの復元用メールはオンです。",
+    recovery_email_delivery_failed: "復元用メールをオンにできませんでした。もう一度お試しください。",
     failed_save_profile_color: "もう一度お試しください。",
     alias_avatar_updated: "エイリアスのアバターを更新しました",
     alias_avatar_removed: "エイリアスのアバターを削除しました",
@@ -2213,10 +2218,10 @@ export const ja = {
     contact_count: "{{count}} 件の連絡先",
     tray_show: "Aster Mail を表示",
     tray_quit: "終了",
-    tray_troubleshooting: "ウインドウが白いままのとき",
-    tray_compat_on: "互換モードで再起動",
-    tray_compat_off: "ハードウェアアクセラレーションで再起動",
-    tray_display_reset: "表示キャッシュをリセットして再起動",
+    tray_troubleshooting: "表示の問題 (ウインドウが白または黒のとき)",
+    tray_compat_on: "互換モードを使って再起動 (設定は保持されます)",
+    tray_compat_off: "ハードウェアアクセラレーションを使って再起動 (既定)",
+    tray_display_reset: "表示キャッシュを消去して再起動",
     push_new_message: "新着メッセージがあります",
     new_reaction_body: "新しいリアクションがあります",
     too_many_recipients_in_field:
@@ -2497,6 +2502,8 @@ export const ja = {
       "閉じる前に新しいコードを保存してください。表示されるのは一度だけです。",
     recovery_codes_saved_checkbox:
       "リカバリーコードを安全な場所に保存しました。",
+    recovery_codes_backup_ahead:
+      "このデバイスにはサーバーより新しいリカバリーバックアップがあるため、リカバリーコードを保存できませんでした。サポートにお問い合わせください。",
     recovery_codes_save_failed:
       "リカバリーコードをサーバーに保存できませんでした。もう一度お試しください。",
     recovery_codes_required_save_desc:
@@ -3232,6 +3239,7 @@ export const ja = {
     alias_delivery_log_reason_alias_rule: "ルールにより破棄",
     alias_delivery_log_reason_alias_disabled: "エイリアスが無効でした",
     alias_delivery_log_reason_unknown: "ブロック済み",
+    alias_delivery_log_from: "{{sender}} から",
     alias_delivery_title: "配信",
     alias_delivery_folder: "配送先",
     alias_delivery_folder_desc:
@@ -4598,6 +4606,14 @@ export const ja = {
     hide_dock_on_close: "ウィンドウを閉じたときに Dock から隠す",
     hide_dock_on_close_description:
       "ウィンドウを閉じると、Aster Mail は Dock と App スイッチャーから消え、メニューバーで動作し続けます。再び開くには、メニューバーのアイコンをクリックします。",
+    download_location: "ダウンロード先",
+    download_location_description: "ダウンロードしたファイルを保存するフォルダを選択します。",
+    download_location_change: "変更",
+    download_location_reset: "リセット",
+    download_location_changed: "ダウンロードは選択したフォルダに保存されるようになりました。",
+    download_location_reset_done: "ダウンロードは「ダウンロード」フォルダに保存されるようになりました。",
+    download_location_unwritable: "このフォルダにはダウンロードを保存できません。別のフォルダを選択してください。",
+    download_location_unavailable: "このフォルダを利用できないため、利用できるようになるまでダウンロードは「ダウンロード」フォルダに保存されます。",
     time_format: "時刻形式",
     time_format_description: "時刻の表示方法を選択します",
     twelve_hours: "12時間制",
@@ -6384,6 +6400,11 @@ export const ja = {
     import_folder_hint:
       "メールが見つかりませんか？スパムと送信済みフォルダを確認してください。インポートされたメールがそこに分類されている場合があります。",
     n_failed_count: "{{count}} 件失敗",
+    import_failure_read_failed: "ファイルから読み取れなかった項目: {{count}}",
+    import_failure_prepare_failed: "インポートの準備ができなかった項目: {{count}}",
+    import_failure_server_rejected: "サーバーが受け付けなかった項目: {{count}}",
+    import_failure_upload_failed: "アップロードできなかった項目: {{count}}。接続を確認してください。",
+    import_retry_failed: "失敗した項目を再試行",
     import_folders_skipped:
       "{{count}} 件のフォルダを作成できなかったため、その中のメールは受信トレイに入っています。",
     import_folders_skipped_other:
@@ -9666,6 +9687,8 @@ export const ja = {
     unsubscribe: "購読解除",
     copy_code: "コードをコピー",
     copy_code_value: "コード {{code}} をコピー",
+    code_card_title: "コード",
+    code_card_caption: "Aster がこのコードをお使いのデバイス上で検出しました。",
     copy_subject: "件名をコピー",
     code_copied: "コードをコピーしました",
     subject_copied: "件名をコピーしました",
@@ -10565,7 +10588,10 @@ export const ja = {
     fetching_auth_data: "認証データを取得中...",
     verifying_credentials: "認証情報を確認中...",
     sign_in_enhanced_unavailable: "Aster Mail はこのアカウントで強化されたサインイン保護を使用できなかったため、まだサインインしていません。別のデバイスでパスワードを変更した場合は、もう一度サインインすると標準の保護で続行できます。",
+    sign_in_older_method_requested: "サーバーがこのデバイスに、アカウントで以前のサインイン方法を使うよう求めたため、まだサインインしていません。別のデバイスでパスワードを変更した場合を除き、これは起こらないはずです。パスワードを変更した場合は、もう一度サインインして続行してください。変更していない場合は、このデバイスでサインインせず、サポートにお問い合わせください。",
     sign_in_standard_protection: "強化されたサインイン保護は現在利用できないため、標準の保護でサインインしました。",
+    sign_in_enhanced_required: "Aster Mail は強化されたサインイン保護を使用できなかったため、サインインしていません。このデバイスは、このアカウントに強化された保護でのみサインインします。数分後にもう一度お試しください。",
+    checkout_link_expired: "このサインインリンクは有効期限が切れています。ユーザー名とパスワードでサインインしてください。",
     decrypting_vault: "キー保管庫を復号中...",
     getting_user_info: "ユーザー情報を取得中...",
     checkout_confirm_title: "サインインを完了",
@@ -11075,8 +11101,6 @@ export const ja = {
     use_another_method: "別の確認方法を使用",
     webauthn_not_supported:
       "このブラウザはセキュリティキーに対応していません。別のブラウザをお試しいただくか、パスワードでサインインしてください。",
-    account_flagged_notice:
-      "自動セキュリティシステムにより、現在アカウントに一部制限が設けられており、一部の機能が利用できない場合があります。その他の機能は通常どおり使用できます。誤りだと思われる場合は、hello@astermail.org までご連絡ください。",
     username_in_use:
       "このユーザー名はすでに使用されています。別のものをお試しください。",
     password_breach_warning:
@@ -11415,6 +11439,10 @@ export const ja = {
       "メッセージのパスワードが弱すぎるため、メッセージは送信されませんでした。12 文字以上で、数字、記号、または大文字と小文字の両方を含めてください。",
     recipient_key_untrusted:
       "受信者の暗号鍵が変更されたため、メッセージは送信されませんでした。送信するには、別の方法で相手に変更を確認してから、「新しい鍵を信頼」を選択してください。",
+    sent_copy_keys_missing:
+      "アカウントの暗号化キーが公開されていないため、送信済みにあるこのメッセージのコピーは他のデバイスで開けない場合があります。",
+    recipient_lane_key_refused:
+      "受信者が公開している暗号鍵が検証に失敗したため、メッセージは送信されませんでした。相手が Aster を開いて新しい鍵を公開するまで、再送信はできません。下書きは保存されています。",
     recipient_key_unreadable:
       "このデバイスで受信者の保存済み暗号鍵を読み取れないため、メッセージは送信されませんでした。送信するには、別の方法で相手に鍵を確認してから、「新しい鍵を信頼」を選択してください。",
     key_trust_check_failed:
@@ -11476,6 +11504,7 @@ export const ja = {
     domain_reserved:
       "ここでは astermail.org と aster.cx は使用できません。お持ちの別のドメインを使用してください。",
     domain_invalid_format: "有効なドメインを入力してください。",
+    domain_www_prefix: "wwwなしでドメインを入力してください。",
     domain_invalid_label:
       "このドメインの一部が長すぎるか短すぎます。ドメインを確認して、もう一度お試しください。",
     domain_invalid_chars:
@@ -12968,6 +12997,7 @@ export const ja = {
     start_minimized: "最小化して起動, 最小化, バックグラウンド, 起動時に非表示, トレイ",
     close_to_tray: "ウィンドウを閉じても実行を続ける, トレイ, システムトレイ, バックグラウンド, 常駐",
     hide_dock_on_close: "ウィンドウを閉じたらDockから隠す, Dock, メニューバー, アプリスイッチャー, アプリを隠す",
+    download_location: "ダウンロード, フォルダ, 保存先, 保存場所, ダウンロードパス, 添付ファイル, download, folder",
     sidebar_mail_items: "メール項目, サイドバー, メールボックス, フォルダ, フォルダを表示, フォルダを非表示",
     sidebar_show_all_folders: "フォルダ, すべてのフォルダを表示, その他のフォルダ, フォルダを展開, サイドバー",
     quick_preview_text: "プレビューテキスト, プレビュー, 本文の抜粋, メッセージのプレビュー, プレビュー行数",

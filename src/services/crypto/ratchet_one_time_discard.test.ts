@@ -23,11 +23,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   pq_deleted: [] as number[],
   ec_deleted: [] as number[],
+  pq_fails: false,
 }));
 
 vi.mock("./pq_prekey_store", () => ({
   consume_pq_prekey: async (key_id: number) => {
     h.pq_deleted.push(key_id);
+    if (h.pq_fails) throw new Error("storage full");
   },
 }));
 
@@ -51,6 +53,29 @@ describe("discard_used_one_time_prekey", () => {
   beforeEach(() => {
     h.pq_deleted.length = 0;
     h.ec_deleted.length = 0;
+    h.pq_fails = false;
+  });
+
+  it("logs a use it could not save without naming the key or the message", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    h.pq_fails = true;
+
+    try {
+      await discard_used_one_time_prekey(
+        recipient({ ...pq_session_start, pq_key_id: 4242 }),
+      );
+
+      expect(warn).toHaveBeenCalledTimes(1);
+
+      const logged = warn.mock.calls.flat().map(String).join(" ");
+
+      expect(logged).toMatch(/could not be saved/);
+      expect(logged).not.toContain("4242");
+      expect(logged).not.toContain(pq_session_start.ephemeral_key);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("deletes the post-quantum one-time secret once a session is adopted", async () => {

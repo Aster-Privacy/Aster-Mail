@@ -45,6 +45,7 @@ const EC_SCALAR_LEN = 32;
 const EC_KEY_ID_MAX = 0x7fffffff;
 const EC_MISSING_TTL_MS = 10 * 60 * 1000;
 const EC_MISSING_MAX_ENTRIES = 500;
+const EC_DELETE_ATTEMPTS = 3;
 
 const missing_cache = new Map<string, number>();
 
@@ -400,6 +401,7 @@ export async function reseal_server_ec_secrets(
 
 export async function load_ec_one_time_secret(
   key_id: number,
+  allow_server = true,
 ): Promise<JsonWebKey | null> {
   if (!is_valid_key_id(key_id)) return null;
 
@@ -414,7 +416,7 @@ export async function load_ec_one_time_secret(
     return null;
   }
 
-  if (is_marked_missing(rk)) return null;
+  if (!allow_server || is_marked_missing(rk)) return null;
 
   try {
     const fetched = await fetch_server_secret(key_id);
@@ -459,10 +461,14 @@ export async function delete_ec_one_time_secret(key_id: number): Promise<void> {
 
   await delete_local_ec_one_time_secret(key_id);
 
-  try {
-    await api_client.delete(`${EC_PREKEY_ROUTE}/${key_id}`);
-  } catch {
-    return;
+  for (let attempt = 0; attempt < EC_DELETE_ATTEMPTS; attempt++) {
+    try {
+      const response = await api_client.delete(`${EC_PREKEY_ROUTE}/${key_id}`);
+
+      if (!response?.error || response.code === "NOT_FOUND") return;
+    } catch {
+      continue;
+    }
   }
 }
 

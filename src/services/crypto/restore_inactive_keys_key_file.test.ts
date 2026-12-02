@@ -283,7 +283,7 @@ describe("import_identity_key_file", () => {
   );
 
   it(
-    "fails without writing when the vault is full of older keys",
+    "keeps every older key when the vault already holds many",
     async () => {
       const filler = Array.from({ length: 32 }, (_, i) => `legacy-${i}`);
 
@@ -295,8 +295,10 @@ describe("import_identity_key_file", () => {
 
       const result = await import_identity_key_file(old_key, "");
 
-      expect(result.status).toBe("failed");
-      expect(push_vault_to_server).not.toHaveBeenCalled();
+      expect(result.status).toBe("imported");
+      expect(pushed!.legacy_identity_keys).toEqual(
+        expect.arrayContaining([...filler, old_key]),
+      );
     },
     LONG_TEST,
   );

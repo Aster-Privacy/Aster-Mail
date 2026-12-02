@@ -1,0 +1,157 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
+
+const h = vi.hoisted(() => ({
+  presence: "absent" as "present" | "absent" | "unreadable" | "unavailable",
+  owner_pin: null as { fingerprint: string; conflict: boolean } | null,
+  owner_status: "first" as "first" | "ok" | "changed",
+  sealed: 0,
+}));
+
+vi.mock("@/services/api/keys", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/api/keys")>()),
+  get_recipient_public_key: vi.fn(async () => ({
+    data: { public_key: "SERVER_CHOSEN_KEY" },
+  })),
+}));
+
+vi.mock("@/services/crypto/address_identity_directory", () => ({
+  resolve_address_send_state: vi.fn(async () => "active"),
+}));
+
+vi.mock("@/services/account_manager", () => ({
+  get_current_account: async () => ({
+    user: { email: "hello@astermail.org", username: "hello" },
+  }),
+}));
+
+vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/memory_key_store")
+  >()),
+  get_vault_from_memory: () => ({
+    identity_key: "SECRET_KEY",
+    ratchet_identity_key: "RATCHET_SECRET",
+    ratchet_identity_public: "RATCHET_PUBLIC",
+  }),
+  get_passphrase_from_memory: () => "passphrase",
+  has_passphrase_in_memory: () => true,
+}));
+
+vi.mock("@/services/crypto/ensure_ratchet_keys", () => ({
+  ensure_ratchet_keys: vi.fn(async () => {}),
+}));
+
+vi.mock("@/services/crypto/openpgp_loader", () => ({
+  load_openpgp: vi.fn(async () => {}),
+}));
+
+vi.mock("@/services/crypto/key_manager", () => ({
+  encrypt_message_multi: vi.fn(async () => {
+    h.sealed += 1;
+
+    return "ciphertext";
+  }),
+}));
+
+vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
+  check_owner_key_pin: vi.fn(async () => h.owner_status),
+  flag_recipient_untrusted: vi.fn(async () => {}),
+  identity_pin_presence: vi.fn(async () => h.presence),
+  is_recipient_flagged_untrusted: vi.fn(async () => false),
+  lookup_owner_key_pin: vi.fn(async () => h.owner_pin),
+}));
+
+vi.mock("@/services/crypto/ratchet_manager", () => ({
+  KeyPinUnavailableError: class extends Error {},
+  RecipientPinUnreadableError: class extends Error {},
+  RecipientKeyUntrustedError: class extends Error {},
+  RecoveryLaneUnavailableError: class extends Error {},
+  build_ratchet_envelope: vi.fn(),
+  encrypt_for_ratchet_recipient: vi.fn(async () => null),
+  is_post_quantum_recipient_data: vi.fn(() => false),
+  recipient_post_quantum_status: vi.fn(async () => "unsupported"),
+}));
+
+vi.mock("@/utils/email_crypto", () => ({
+  derive_own_public_key: vi.fn(async () => "OWN_KEY"),
+}));
+
+import { encrypt_for_recipients } from "./send_queue_body_encryption";
+
+import { en } from "@/lib/i18n/translations/en";
+
+const PEER = "friend@astermail.org";
+
+function send(): Promise<unknown> {
+  return encrypt_for_recipients(
+    "body",
+    [PEER],
+    "hello@astermail.org",
+    issue_post_quantum_grant([PEER], {}),
+  );
+}
+
+describe("the legacy key fallback for a peer the sender already knows", () => {
+  beforeEach(() => {
+    h.presence = "absent";
+    h.owner_pin = null;
+    h.owner_status = "first";
+    h.sealed = 0;
+  });
+
+  it("keeps the fallback for a first contact", async () => {
+    await expect(send()).resolves.toMatchObject({ is_encrypted: true });
+    expect(h.sealed).toBe(1);
+  });
+
+  it("refuses a server-chosen key for a peer with a pinned identity", async () => {
+    h.presence = "present";
+
+    await expect(send()).rejects.toThrow(en.errors.recipient_key_untrusted);
+    expect(h.sealed).toBe(0);
+  });
+
+  it("refuses when the identity pin cannot be read", async () => {
+    h.presence = "unreadable";
+
+    await expect(send()).rejects.toThrow(en.errors.recipient_key_unreadable);
+    expect(h.sealed).toBe(0);
+  });
+
+  it("refuses when the identity pin store is unavailable", async () => {
+    h.presence = "unavailable";
+
+    await expect(send()).rejects.toThrow(en.errors.key_trust_check_failed);
+    expect(h.sealed).toBe(0);
+  });
+
+  it("allows the fallback when the key matches the owner pin", async () => {
+    h.presence = "present";
+    h.owner_pin = { fingerprint: "pinned", conflict: false };
+    h.owner_status = "ok";
+
+    await expect(send()).resolves.toMatchObject({ is_encrypted: true });
+    expect(h.sealed).toBe(1);
+  });
+});

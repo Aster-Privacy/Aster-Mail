@@ -892,7 +892,7 @@ export function use_compose_send({
           ctx,
           {
             ...email_data,
-            allow_non_post_quantum: mixed_consent.allow_non_post_quantum,
+            post_quantum_grant: mixed_consent.post_quantum_grant,
             pgp_recipients,
           },
           pgp_enabled,
@@ -963,7 +963,7 @@ export function use_compose_send({
 
       const internal_sent = await execute_internal_send(ctx, {
         ...email_data,
-        allow_non_post_quantum: consent.allow_non_post_quantum,
+        post_quantum_grant: consent.post_quantum_grant,
       });
 
       if (!internal_sent && !compose_released) {
@@ -1253,7 +1253,7 @@ export function use_compose_send({
           selected_sender && selected_sender.type !== "primary"
             ? selected_sender.display_name || undefined
             : user.display_name || undefined,
-        allow_non_post_quantum: scheduled_gate.allow_non_post_quantum,
+        post_quantum_grant: scheduled_gate.post_quantum_grant,
       });
 
       if (response.error) {

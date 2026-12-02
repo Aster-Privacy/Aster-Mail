@@ -190,6 +190,7 @@ export const hi = {
       "यही वह ईमेल है जिससे आपका खाता वापस पाया जाता है",
     recovery_email_modal_description:
       "पहुंच खो जाने पर आपका खाता वापस पाने के लिए यह ईमेल इस्तेमाल होगा।",
+    recovery_email_readable_notice: "इस पते पर सत्यापन और पासवर्ड रीसेट संदेश भेजने के लिए, Aster Mail सर्वर पर इसकी एक पढ़ने योग्य प्रति रखता है।",
     enter_recovery_email: "रिकवरी ईमेल डालें",
     enter_valid_email: "मान्य ईमेल डालें",
     failed_to_save:
@@ -229,6 +230,10 @@ export const hi = {
       "सुरक्षा कुंजी में कोई समस्या हुई। फिर से कोशिश करें।",
     recovery_email_removed: "रिकवरी ईमेल हटा दिया गया",
     recovery_email_hidden: "इस खाते पर सहेजा गया",
+    recovery_email_delivery_description: "इस पते पर पासवर्ड रीसेट और खाते के संदेश पाने के लिए, Aster Mail को सर्वर पर इसकी एक पढ़ने योग्य प्रति रखनी होगी।",
+    recovery_email_delivery_allow: "रिकवरी मेल की अनुमति दें",
+    recovery_email_delivery_allowed: "इस पते के लिए रिकवरी मेल चालू है।",
+    recovery_email_delivery_failed: "रिकवरी मेल चालू नहीं हो सका। फिर से कोशिश करें।",
     profile_picture_updated: "प्रोफ़ाइल तस्वीर अपडेट हो गई",
     profile_picture_removed: "प्रोफ़ाइल तस्वीर हटा दी गई",
     failed_save_profile_picture:
@@ -2134,10 +2139,10 @@ export const hi = {
     contact_count: "{{count}} संपर्क",
     tray_show: "Aster Mail दिखाएं",
     tray_quit: "बंद करें",
-    tray_troubleshooting: "अगर विंडो खाली है",
-    tray_compat_on: "कम्पैटिबिलिटी मोड में फिर से चालू करें",
-    tray_compat_off: "हार्डवेयर एक्सेलेरेशन के साथ फिर से चालू करें",
-    tray_display_reset: "डिस्प्ले कैश रीसेट करके फिर से चालू करें",
+    tray_troubleshooting: "डिस्प्ले की समस्याएं (खाली या काली विंडो)",
+    tray_compat_on: "कम्पैटिबिलिटी मोड इस्तेमाल करें और फिर से चालू करें (चालू रहता है)",
+    tray_compat_off: "हार्डवेयर एक्सेलेरेशन इस्तेमाल करें और फिर से चालू करें (डिफ़ॉल्ट)",
+    tray_display_reset: "डिस्प्ले कैश साफ़ करें और फिर से चालू करें",
     push_new_message: "आपके पास एक नया संदेश है",
     new_reaction_body: "आपके पास एक नई प्रतिक्रिया है",
     too_many_recipients_in_field:
@@ -2529,6 +2534,8 @@ export const hi = {
       "बंद करने से पहले नए कोड सहेज लें। ये सिर्फ़ एक बार दिखते हैं।",
     recovery_codes_saved_checkbox:
       "मैंने अपने रिकवरी कोड सुरक्षित जगह सहेज लिए हैं।",
+    recovery_codes_backup_ahead:
+      "आपके रिकवरी कोड सहेजे नहीं जा सके, क्योंकि इस डिवाइस पर सर्वर से नया रिकवरी बैकअप है। मदद के लिए सहायता टीम से संपर्क करें।",
     recovery_codes_save_failed:
       "आपके रिकवरी कोड सर्वर पर सहेजे नहीं जा सके। फिर से कोशिश करें।",
     recovery_codes_required_save_desc:
@@ -3705,6 +3712,14 @@ export const hi = {
     hide_dock_on_close: "विंडो बंद करने पर Dock से छिपाएँ",
     hide_dock_on_close_description:
       "विंडो बंद करने पर Aster Mail, Dock और ऐप स्विचर से हट जाता है और मेनू बार में चलता रहता है। इसे फिर से खोलने के लिए मेनू बार में इसके आइकन पर क्लिक करें।",
+    download_location: "डाउनलोड का स्थान",
+    download_location_description: "वह फ़ोल्डर चुनें जहाँ आपकी डाउनलोड की गई फ़ाइलें सहेजी जाती हैं।",
+    download_location_change: "बदलें",
+    download_location_reset: "रीसेट करें",
+    download_location_changed: "डाउनलोड अब आपके चुने गए फ़ोल्डर में सहेजे जाते हैं।",
+    download_location_reset_done: "डाउनलोड अब आपके Downloads फ़ोल्डर में सहेजे जाते हैं।",
+    download_location_unwritable: "आप इस फ़ोल्डर में डाउनलोड नहीं सहेज सकते। कोई दूसरा फ़ोल्डर चुनें।",
+    download_location_unavailable: "यह फ़ोल्डर उपलब्ध नहीं है, इसलिए इसके वापस आने तक डाउनलोड आपके Downloads फ़ोल्डर में सहेजे जाते हैं।",
     default_email_app: "डिफ़ॉल्ट ईमेल ऐप",
     default_email_app_description:
       "mailto: लिंक अपने डिफ़ॉल्ट ईमेल ऐप के बजाय Aster Mail में खोलें",
@@ -7975,6 +7990,11 @@ export const hi = {
     import_folder_hint:
       "कुछ ईमेल नहीं मिल रहीं? अपने स्पैम और भेजे गए फ़ोल्डर देखें, इंपोर्ट की गई ईमेल उनकी सामग्री के आधार पर वहां जा सकती हैं।",
     n_failed_count: "{{count}} विफल",
+    import_failure_read_failed: "फ़ाइल से {{count}} पढ़े नहीं जा सके",
+    import_failure_prepare_failed: "{{count}} को आयात के लिए तैयार नहीं किया जा सका",
+    import_failure_server_rejected: "सर्वर ने {{count}} स्वीकार नहीं किए",
+    import_failure_upload_failed: "{{count}} अपलोड नहीं हो सके। अपना कनेक्शन जांचें।",
+    import_retry_failed: "विफल को फिर आज़माएं",
     import_folders_skipped:
       "{{count}} फ़ोल्डर नहीं बन सका, इसलिए उसके संदेश आपके इनबॉक्स में हैं।",
     import_folders_skipped_one:
@@ -8776,6 +8796,7 @@ export const hi = {
     alias_delivery_log_reason_alias_rule: "नियम ने हटा दिया",
     alias_delivery_log_reason_alias_disabled: "एलियास बंद था",
     alias_delivery_log_reason_unknown: "ब्लॉक किया गया",
+    alias_delivery_log_from: "{{sender}} से",
     alias_delivery_title: "डिलीवरी",
     alias_delivery_folder: "यहां पहुंचाएं",
     alias_delivery_folder_desc:
@@ -9766,6 +9787,8 @@ export const hi = {
     unsubscribe: "सदस्यता छोड़ें",
     copy_code: "कोड कॉपी करें",
     copy_code_value: "कोड {{code}} कॉपी करें",
+    code_card_title: "आपका कोड",
+    code_card_caption: "Aster ने यह कोड आपके डिवाइस पर ढूंढा।",
     copy_subject: "विषय कॉपी करें",
     code_copied: "कोड कॉपी हो गया",
     subject_copied: "विषय कॉपी हो गया",
@@ -10746,7 +10769,10 @@ export const hi = {
     fetching_auth_data: "प्रमाणीकरण डेटा लाया जा रहा है...",
     verifying_credentials: "क्रेडेंशियल सत्यापित हो रही हैं...",
     sign_in_enhanced_unavailable: "Aster Mail इस खाते के लिए उन्नत साइन-इन सुरक्षा का उपयोग नहीं कर सका, इसलिए आप अभी साइन इन नहीं हुए हैं। यदि आपने किसी दूसरे डिवाइस पर अपना पासवर्ड बदला है, तो मानक सुरक्षा के साथ जारी रखने के लिए फिर से साइन इन करें।",
+    sign_in_older_method_requested: "सर्वर ने इस डिवाइस से आपके खाते के लिए पुराने साइन-इन तरीके का उपयोग करने को कहा, इसलिए आप अभी साइन इन नहीं हैं। ऐसा तभी होना चाहिए जब आपने किसी दूसरे डिवाइस पर अपना पासवर्ड बदला हो। अगर आपने इसे बदला है, तो जारी रखने के लिए फिर से साइन इन करें। अगर नहीं बदला है, तो इस डिवाइस पर साइन इन न करें और सहायता टीम से संपर्क करें।",
     sign_in_standard_protection: "उन्नत साइन-इन सुरक्षा अभी उपलब्ध नहीं है, इसलिए आपने मानक सुरक्षा के साथ साइन इन किया।",
+    sign_in_enhanced_required: "Aster Mail उन्नत साइन-इन सुरक्षा का उपयोग नहीं कर सका, इसलिए आप साइन इन नहीं हुए हैं। यह डिवाइस इस खाते में केवल उन्नत सुरक्षा के साथ साइन इन करता है। कुछ मिनट बाद फिर से कोशिश करें।",
+    checkout_link_expired: "इस साइन-इन लिंक की अवधि समाप्त हो गई है। अपने उपयोगकर्ता नाम और पासवर्ड से साइन इन करें।",
     decrypting_vault: "आपका कुंजी वॉल्ट डिक्रिप्ट किया जा रहा है...",
     getting_user_info: "उपयोगकर्ता जानकारी ली जा रही है...",
     checkout_confirm_title: "साइन इन पूरा करें",
@@ -10866,8 +10892,6 @@ export const hi = {
     recovery_email_required_gate_desc:
       "अतिरिक्त खाता बनाने के लिए रिकवरी ईमेल ज़रूरी है। इससे आपके सभी खातों की सुरक्षा में मदद मिलती है।",
     recovery_email_required_notice: "स्पैम रोकने के लिए रिकवरी ईमेल ज़रूरी है।",
-    account_flagged_notice:
-      "हमारे स्वचालित सुरक्षा सिस्टम ने फ़िलहाल आपके खाते पर कुछ सीमाएं लगाई हैं, और कुछ सुविधाएं उपलब्ध नहीं हो सकतीं। बाकी खाता सामान्य रूप से काम करता है। अगर आपको लगता है कि यह गलती है, तो hello@astermail.org से संपर्क करें।",
     username_min_length: "कम से कम 3 वर्ण इस्तेमाल करें।",
     username_max_length: "40 से कम वर्ण इस्तेमाल करें।",
     username_alphanumeric:
@@ -11452,6 +11476,10 @@ export const hi = {
       "संदेश का पासवर्ड बहुत कमज़ोर है, इसलिए संदेश नहीं भेजा गया। कम से कम 12 वर्णों का उपयोग करें, और एक संख्या, एक चिह्न, या बड़े और छोटे दोनों अक्षर शामिल करें।",
     recipient_key_untrusted:
       "किसी प्राप्तकर्ता की एन्क्रिप्शन कुंजी बदल गई है, इसलिए संदेश नहीं भेजा गया। इसे भेजने के लिए, उनसे किसी दूसरे तरीके से बदलाव की पुष्टि करें, फिर नई कुंजी पर भरोसा करें चुनें।",
+    sent_copy_keys_missing:
+      "आपके खाते की कोई एन्क्रिप्शन कुंजी प्रकाशित नहीं है, इसलिए भेजे गए में इस संदेश की प्रति आपके अन्य डिवाइस पर शायद न खुले।",
+    recipient_lane_key_refused:
+      "किसी प्राप्तकर्ता की प्रकाशित एन्क्रिप्शन कुंजी सत्यापन में विफल रही, इसलिए संदेश नहीं भेजा गया। जब तक वे Aster खोलकर नई कुंजियाँ प्रकाशित नहीं करते, दोबारा भेजना काम नहीं करेगा। आपका ड्राफ़्ट सहेजा गया है।",
     recipient_key_unreadable:
       "किसी प्राप्तकर्ता की सहेजी गई एन्क्रिप्शन कुंजी इस डिवाइस पर पढ़ी नहीं जा सकती, इसलिए संदेश नहीं भेजा गया। इसे भेजने के लिए, उनसे किसी दूसरे तरीके से कुंजी की पुष्टि करें, फिर नई कुंजी पर भरोसा करें चुनें।",
     key_trust_check_failed:
@@ -11513,6 +11541,7 @@ export const hi = {
     domain_reserved:
       "आप यहां astermail.org या aster.cx इस्तेमाल नहीं कर सकते। अपना कोई दूसरा डोमेन इस्तेमाल करें।",
     domain_invalid_format: "मान्य डोमेन दर्ज करें।",
+    domain_www_prefix: "अपना डोमेन www के बिना दर्ज करें।",
     domain_invalid_label:
       "इस डोमेन का एक हिस्सा बहुत लंबा या बहुत छोटा है। डोमेन जांचें और फिर से कोशिश करें।",
     domain_invalid_chars:
@@ -13027,6 +13056,7 @@ export const hi = {
     start_minimized: "छोटा करके शुरू करें, मिनिमाइज़, बैकग्राउंड, शुरू होने पर छिपा, ट्रे",
     close_to_tray: "विंडो बंद करने पर चालू रखें, सिस्टम ट्रे, ट्रे, बैकग्राउंड, चलता रहे",
     hide_dock_on_close: "Dock से छिपाएं, Dock, मेन्यू बार, ऐप स्विचर, ऐप छिपाएं",
+    download_location: "डाउनलोड, फ़ोल्डर, सहेजने का स्थान, सहेजें, डाउनलोड पथ, अटैचमेंट, download, folder",
     sidebar_mail_items: "मेल आइटम, साइडबार, मेलबॉक्स, फ़ोल्डर, फ़ोल्डर दिखाएं, फ़ोल्डर छिपाएं",
     sidebar_show_all_folders: "फ़ोल्डर, सभी फ़ोल्डर दिखाएं, और फ़ोल्डर, फ़ोल्डर विस्तृत करें, साइडबार",
     quick_preview_text: "प्रीव्यू टेक्स्ट, प्रीव्यू, स्निपेट, संदेश प्रीव्यू, प्रीव्यू लाइनें",

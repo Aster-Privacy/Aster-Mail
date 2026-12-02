@@ -309,6 +309,7 @@ export interface SettingsKeywordsTranslations {
   start_minimized: string;
   close_to_tray: string;
   hide_dock_on_close: string;
+  download_location: string;
   sidebar_mail_items: string;
   sidebar_show_all_folders: string;
   quick_preview_text: string;
@@ -1322,6 +1323,7 @@ export interface CommonTranslations {
   recovery_email: string;
   recovery_email_description: string;
   recovery_email_modal_description: string;
+  recovery_email_readable_notice: string;
   enter_recovery_email: string;
   enter_valid_email: string;
   failed_to_save: string;
@@ -1345,6 +1347,10 @@ export interface CommonTranslations {
   security_key_error_failed: string;
   recovery_email_removed: string;
   recovery_email_hidden: string;
+  recovery_email_delivery_description: string;
+  recovery_email_delivery_allow: string;
+  recovery_email_delivery_allowed: string;
+  recovery_email_delivery_failed: string;
   profile_picture_updated: string;
   profile_picture_removed: string;
   failed_save_profile_picture: string;
@@ -3219,6 +3225,7 @@ export interface SettingsTranslations {
   recovery_method_not_set: string;
   recovery_codes_saved_confirm: string;
   recovery_codes_saved_checkbox: string;
+  recovery_codes_backup_ahead: string;
   recovery_codes_save_failed: string;
   recovery_codes_required_save_desc: string;
   recovery_codes_required_verify_desc: string;
@@ -4208,6 +4215,14 @@ export interface SettingsTranslations {
   close_to_tray_description: string;
   hide_dock_on_close: string;
   hide_dock_on_close_description: string;
+  download_location: string;
+  download_location_description: string;
+  download_location_change: string;
+  download_location_reset: string;
+  download_location_changed: string;
+  download_location_reset_done: string;
+  download_location_unwritable: string;
+  download_location_unavailable: string;
   default_email_app: string;
   default_email_app_description: string;
   default_email_app_desktop_description: string;
@@ -7177,6 +7192,11 @@ export interface SettingsTranslations {
   import_too_large_skipped_one?: string;
   import_folder_hint: string;
   n_failed_count: string;
+  import_failure_read_failed: string;
+  import_failure_prepare_failed: string;
+  import_failure_server_rejected: string;
+  import_failure_upload_failed: string;
+  import_retry_failed: string;
   import_folders_skipped: string;
   import_folders_skipped_one?: string;
   import_folders_skipped_other: string;
@@ -8451,6 +8471,7 @@ export interface SettingsTranslations {
   alias_delivery_log_reason_alias_rule: string;
   alias_delivery_log_reason_alias_disabled: string;
   alias_delivery_log_reason_unknown: string;
+  alias_delivery_log_from: string;
   alias_delivery_title: string;
   alias_delivery_folder: string;
   alias_delivery_folder_desc: string;
@@ -9129,6 +9150,8 @@ export interface MailTranslations {
   unsubscribe: string;
   copy_code: string;
   copy_code_value: string;
+  code_card_title: string;
+  code_card_caption: string;
   copy_subject: string;
   code_copied: string;
   subject_copied: string;
@@ -10022,7 +10045,10 @@ export interface AuthTranslations {
   fetching_auth_data: string;
   verifying_credentials: string;
   sign_in_enhanced_unavailable: string;
+  sign_in_older_method_requested: string;
   sign_in_standard_protection: string;
+  sign_in_enhanced_required: string;
+  checkout_link_expired: string;
   decrypting_vault: string;
   getting_user_info: string;
   checkout_confirm_title: string;
@@ -10113,7 +10139,6 @@ export interface AuthTranslations {
   recovery_email_required_gate_title: string;
   recovery_email_required_gate_desc: string;
   recovery_email_required_notice: string;
-  account_flagged_notice: string;
   username_min_length: string;
   username_max_length: string;
   username_alphanumeric: string;
@@ -10452,6 +10477,8 @@ export interface ErrorTranslations {
   message_password_too_weak: string;
   recipient_key_untrusted: string;
   recipient_key_unreadable: string;
+  sent_copy_keys_missing: string;
+  recipient_lane_key_refused: string;
   key_trust_check_failed: string;
   recipient_classification_unavailable: string;
   failed_send_external: string;
@@ -10487,6 +10514,7 @@ export interface ErrorTranslations {
   domain_empty: string;
   domain_too_long: string;
   domain_invalid_format: string;
+  domain_www_prefix: string;
   domain_invalid_label: string;
   domain_invalid_chars: string;
   address_empty: string;

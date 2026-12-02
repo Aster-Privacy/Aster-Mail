@@ -213,12 +213,6 @@ export const RegisterStepRecoveryEmailVerification = ({
           : reg.t("auth.check_your_inbox")
       }
     >
-      {reg.is_email_verified && reg.recovery_email_required && (
-        <div className="w-full rounded-lg bg-amber-500 px-4 py-3 text-sm font-medium text-black">
-          {reg.t("auth.account_flagged_notice")}
-        </div>
-      )}
-
       {!reg.is_email_verified && (
         <>
           <div className="flex w-full items-center gap-3 rounded-lg border border-transparent bg-black/[0.05] px-3 py-2.5 dark:bg-white/[0.08]">

@@ -185,7 +185,7 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
             );
 
             if (rotation.success && rotation.new_vault) {
-              await store_vault_in_memory(rotation.new_vault, password);
+              await store_vault_in_memory(rotation.new_vault, password, user.id);
             }
 
             return rotation;

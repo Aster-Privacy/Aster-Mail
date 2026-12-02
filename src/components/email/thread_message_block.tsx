@@ -117,7 +117,8 @@ import { SETTINGS_ANCHORS, open_settings_target } from "@/lib/settings_links";
 import { ForwardedViaLine } from "@/components/email/shared/forwarded_via_line";
 import { use_forward_as_attachment } from "@/components/compose/use_forward_as_attachment";
 import { has_text_selection_within } from "@/lib/text_selection";
-import { AliasAtIcon, GhostMaskIcon } from "@/components/icons/alias_icons";
+import { GhostMaskIcon } from "@/components/icons/alias_icons";
+import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 
 export function ThreadMessageBlock(
   props: ThreadMessageBlockProps,
@@ -525,20 +526,7 @@ export function ThreadMessageBlock(
               </PopoverContent>
             </Popover>
             {alias_delivery && (
-              <Tooltip
-                tip={t("mail.received_via_alias", {
-                  address: alias_delivery.address,
-                })}
-              >
-                <span
-                  aria-label={t("mail.received_via_alias", {
-                    address: alias_delivery.address,
-                  })}
-                  className="flex-shrink-0 inline-flex items-center text-txt-muted"
-                >
-                  <AliasAtIcon className="h-3.5 w-3.5" />
-                </span>
-              </Tooltip>
+              <AliasDeliveryTag delivery={alias_delivery} />
             )}
           </div>
           {!is_own_message && <ForwardedViaLine sender={message} />}

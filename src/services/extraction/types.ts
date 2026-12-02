@@ -93,6 +93,7 @@ export interface EmailExtractionResult {
   has_shipping_details: boolean;
   purchase: ExtractedPurchaseDetails | null;
   shipping: ExtractedShippingDetails | null;
+  verification_code: string | null;
   extracted_at: number;
 }
 

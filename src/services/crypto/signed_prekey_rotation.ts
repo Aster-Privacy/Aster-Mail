@@ -157,7 +157,7 @@ export async function rotate_signed_prekey_if_due(
 
 export async function replace_signed_prekey(): Promise<boolean> {
   const [
-    { get_vault_from_memory },
+    { get_vault_from_memory, get_vault_owner_id },
     { write_vault_merged },
     { with_vault_write_lock },
     { upload_prekey_bundle },
@@ -168,6 +168,7 @@ export async function replace_signed_prekey(): Promise<boolean> {
     import("./ratchet_prekey_bundle"),
   ]);
 
+  const owner_user_id = get_vault_owner_id();
   const outcome = await rotate_signed_prekey_if_due({
     enabled: true,
     now: () => Date.now(),
@@ -189,7 +190,7 @@ export async function replace_signed_prekey(): Promise<boolean> {
 
         return result.status === "written" ? result.vault : null;
       }),
-    publish: (vault) => upload_prekey_bundle(vault),
+    publish: (vault) => upload_prekey_bundle(vault, owner_user_id),
     record_rotation: () => undefined,
   });
 

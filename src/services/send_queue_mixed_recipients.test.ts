@@ -69,6 +69,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   lookup_owner_key_pin: vi.fn(async () => ({ fingerprint: "pinned", conflict: false })),
   is_recipient_flagged_untrusted: vi.fn(async () => false),
   flag_recipient_untrusted: vi.fn(async () => undefined),
+  identity_pin_presence: vi.fn(async () => "present"),
 }));
 
 vi.mock("@/services/crypto/key_manager", () => ({
@@ -124,6 +125,7 @@ vi.mock("@/services/api/domains", () => ({
 }));
 
 import { execute_send } from "./send_queue_encryption";
+import { issue_post_quantum_grant } from "./crypto/post_quantum_grant";
 import { send_simple_email } from "./api/send";
 
 import type { QueuedEmailInternal } from "./send_queue_types";
@@ -136,7 +138,7 @@ function queued(
     to: ["outsider@example.com"],
     subject: "Hello",
     body: "Plain body",
-    allow_non_post_quantum: true,
+    post_quantum_grant: issue_post_quantum_grant(["friend@astermail.org"], {}),
     scheduled_time: Date.now(),
     timeout_id: 0,
     callbacks: { on_complete: () => {}, on_cancel: () => {} },
@@ -208,7 +210,7 @@ describe("mixed internal and external recipients", () => {
       execute_send(
         queued({
           to: ["friend@astermail.org", "outsider@example.com"],
-          allow_non_post_quantum: false,
+          post_quantum_grant: undefined,
         }),
       ),
     ).rejects.toMatchObject({

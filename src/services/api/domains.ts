@@ -982,6 +982,14 @@ export function validate_domain_name(domain: string): {
     };
   }
 
+  if (parts.length >= 3 && parts[0].toLowerCase() === "www") {
+    return {
+      valid: false,
+      error: get_active_translations().errors.domain_www_prefix,
+      error_key: "errors.domain_www_prefix",
+    };
+  }
+
   const valid_label_pattern = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i;
 
   for (const part of parts) {

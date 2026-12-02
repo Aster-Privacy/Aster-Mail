@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
 
 import {
   check_post_quantum_status,
@@ -29,6 +30,7 @@ const h = vi.hoisted(() => ({
   encrypt_calls: [] as { keys: string[]; signing: unknown }[],
   status: {} as Record<string, string>,
   status_calls: [] as string[],
+  status_senders: [] as string[],
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -76,8 +78,9 @@ vi.mock("./crypto/ratchet_manager", () => ({
   build_ratchet_envelope: () => "",
   encrypt_for_ratchet_recipient: async () => null,
   is_post_quantum_recipient_data: () => false,
-  recipient_post_quantum_status: async (_sender: string, recipient: string) => {
+  recipient_post_quantum_status: async (sender: string, recipient: string) => {
     h.status_calls.push(recipient);
+    h.status_senders.push(sender);
 
     return h.status[recipient] ?? "missing";
   },
@@ -85,6 +88,8 @@ vi.mock("./crypto/ratchet_manager", () => ({
 
 vi.mock("./send_queue_recipients", () => ({
   assert_owner_key_trusted: async () => undefined,
+  assert_pgp_fallback_allowed: async () => undefined,
+  identity_pin_before_send: async () => "absent",
   owner_key_pinned_before_send: async () => true,
   resolve_own_username_for_key_lookup: async () => "me",
   resolve_username_for_key_lookup: async () => "friend",
@@ -109,7 +114,7 @@ describe("encrypt_for_recipients without a ratchet session", () => {
       "body",
       ["friend@astermail.org"],
       "me@astermail.org",
-      true,
+      issue_post_quantum_grant(["friend@astermail.org"], {}),
     );
 
     expect(h.encrypt_calls).toHaveLength(1);
@@ -125,7 +130,7 @@ describe("encrypt_for_recipients without a ratchet session", () => {
       "body",
       ["friend@astermail.org"],
       "shop@astermail.org",
-      true,
+      issue_post_quantum_grant(["friend@astermail.org"], {}),
     );
 
     expect(h.encrypt_calls).toHaveLength(1);
@@ -138,7 +143,7 @@ describe("encrypt_for_recipients without a ratchet session", () => {
       "body",
       ["friend@astermail.org"],
       "me@my-domain.example",
-      true,
+      issue_post_quantum_grant(["friend@astermail.org"], {}),
     );
 
     expect(h.encrypt_calls[0].keys).toEqual(["recipient-public-key"]);
@@ -151,6 +156,19 @@ describe("check_post_quantum_status for the sender's own copy", () => {
     h.primary = "me@astermail.org";
     h.status = {};
     h.status_calls = [];
+    h.status_senders = [];
+  });
+
+  it("checks each recipient from the same normalized sender the send uses", async () => {
+    h.status = { "friend@astermail.org": "supported" };
+
+    await check_post_quantum_status(
+      ["friend@astermail.org"],
+      "M.E@astermail.org",
+    );
+
+    expect(h.status_calls[0]).toBe("friend@astermail.org");
+    expect(h.status_senders[0]).toBe("me@astermail.org");
   });
 
   it("reports the sender's own address when its key is untrusted", async () => {
@@ -181,6 +199,7 @@ describe("check_post_quantum_status for the sender's own copy", () => {
       downgraded: [],
       untrusted: [],
       unreadable: [],
+      identities: {},
     });
   });
 

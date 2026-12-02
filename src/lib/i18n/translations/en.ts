@@ -193,6 +193,7 @@ export const en: Translations = {
       "This is the email used to recover your account",
     recovery_email_modal_description:
       "This email will be used to recover your account if you lose access.",
+    recovery_email_readable_notice: "To send verification and password reset messages to this address, Aster Mail keeps a readable copy of it on the server.",
     enter_recovery_email: "Enter recovery email",
     enter_valid_email: "Enter a valid email",
     failed_to_save:
@@ -232,6 +233,10 @@ export const en: Translations = {
       "Something went wrong with the security key. Try again.",
     recovery_email_removed: "Recovery email removed",
     recovery_email_hidden: "Saved on this account",
+    recovery_email_delivery_description: "To get password reset and account messages at this address, Aster Mail needs to keep a readable copy of it on the server.",
+    recovery_email_delivery_allow: "Allow recovery mail",
+    recovery_email_delivery_allowed: "Recovery mail is on for this address.",
+    recovery_email_delivery_failed: "Couldn't turn on recovery mail. Try again.",
     profile_picture_updated: "Profile picture updated",
     profile_picture_removed: "Profile picture removed",
     failed_save_profile_picture:
@@ -2137,10 +2142,10 @@ export const en: Translations = {
     contact_count: "{{count}} contacts",
     tray_show: "Show Aster Mail",
     tray_quit: "Quit",
-    tray_troubleshooting: "If the window is blank",
-    tray_compat_on: "Restart in compatibility mode",
-    tray_compat_off: "Restart with hardware acceleration",
-    tray_display_reset: "Reset display cache and restart",
+    tray_troubleshooting: "Display problems (blank or black window)",
+    tray_compat_on: "Use compatibility mode and restart (stays on)",
+    tray_compat_off: "Use hardware acceleration and restart (default)",
+    tray_display_reset: "Clear display cache and restart",
     push_new_message: "You have a new message",
     new_reaction_body: "You have a new reaction",
     too_many_recipients_in_field:
@@ -2433,6 +2438,8 @@ export const en: Translations = {
     recovery_codes_saved_confirm:
       "Save the new codes before closing. They are shown only once.",
     recovery_codes_saved_checkbox: "I saved my recovery codes in a safe place.",
+    recovery_codes_backup_ahead:
+      "Your recovery codes could not be saved because this device has a newer recovery backup than the server. Contact support for help.",
     recovery_codes_save_failed:
       "Your recovery codes could not be saved to the server. Try again.",
     recovery_codes_required_save_desc:
@@ -3616,6 +3623,14 @@ export const en: Translations = {
     hide_dock_on_close: "Hide from the Dock when you close the window",
     hide_dock_on_close_description:
       "When you close the window, Aster Mail leaves the Dock and the app switcher and keeps running in the menu bar. To open it again, click its icon in the menu bar.",
+    download_location: "Download location",
+    download_location_description: "Choose the folder where your downloaded files are saved.",
+    download_location_change: "Change",
+    download_location_reset: "Reset",
+    download_location_changed: "Downloads now save to the folder you chose.",
+    download_location_reset_done: "Downloads now save to your Downloads folder.",
+    download_location_unwritable: "You can't save downloads to this folder. Choose a different folder.",
+    download_location_unavailable: "This folder isn't available, so downloads save to your Downloads folder until it's back.",
     default_email_app: "Default email app",
     default_email_app_description:
       "Open mailto: links in Aster Mail instead of your default email app",
@@ -7894,6 +7909,11 @@ export const en: Translations = {
     import_folder_hint:
       "Can't find some emails? Check your Spam and Sent folders - imported emails may be sorted there based on their content.",
     n_failed_count: "{{count}} failed",
+    import_failure_read_failed: "{{count}} could not be read from the file",
+    import_failure_prepare_failed: "{{count}} could not be prepared for import",
+    import_failure_server_rejected: "{{count}} were not accepted by the server",
+    import_failure_upload_failed: "{{count}} could not be uploaded. Check your connection.",
+    import_retry_failed: "Retry failed",
     import_folders_skipped:
       "{{count}} folder couldn't be created, so its messages are in your inbox.",
     import_folders_skipped_one:
@@ -8687,6 +8707,7 @@ export const en: Translations = {
     alias_delivery_log_reason_alias_rule: "Dropped by rule",
     alias_delivery_log_reason_alias_disabled: "Alias was disabled",
     alias_delivery_log_reason_unknown: "Blocked",
+    alias_delivery_log_from: "From {{sender}}",
     alias_delivery_title: "Delivery",
     alias_delivery_folder: "Deliver to",
     alias_delivery_folder_desc:
@@ -9706,6 +9727,8 @@ export const en: Translations = {
     unsubscribe: "Unsubscribe",
     copy_code: "Copy code",
     copy_code_value: "Copy code {{code}}",
+    code_card_title: "Your code",
+    code_card_caption: "Aster found this code on your device.",
     copy_subject: "Copy subject",
     code_copied: "Code copied",
     subject_copied: "Subject copied",
@@ -10697,7 +10720,10 @@ export const en: Translations = {
     fetching_auth_data: "Fetching authentication data...",
     verifying_credentials: "Verifying credentials...",
     sign_in_enhanced_unavailable: "Aster Mail couldn't use enhanced sign-in protection for this account, so you aren't signed in yet. If you changed your password on another device, sign in again to continue with standard protection.",
+    sign_in_older_method_requested: "The server asked this device to use the older sign-in method for your account, so you aren't signed in yet. This shouldn't happen unless you changed your password on another device. If you changed it, sign in again to continue. If you didn't, don't sign in on this device, and contact support.",
     sign_in_standard_protection: "Enhanced sign-in protection is unavailable right now, so you signed in with standard protection.",
+    sign_in_enhanced_required: "Aster Mail couldn't use enhanced sign-in protection, so you aren't signed in. This device signs in to this account only with enhanced protection. Try again in a few minutes.",
+    checkout_link_expired: "This sign-in link has expired. Sign in with your username and password.",
     decrypting_vault: "Decrypting your key vault...",
     getting_user_info: "Getting user info...",
     checkout_confirm_title: "Finish signing in",
@@ -10818,8 +10844,6 @@ export const en: Translations = {
       "A recovery email is required to create an additional account. This helps protect all your accounts.",
     recovery_email_required_notice:
       "Recovery email is required to prevent spam.",
-    account_flagged_notice:
-      "Our automated security system has placed limits on your account for now, and a few features may be unavailable. The rest of your account works normally. If you think this is a mistake, contact hello@astermail.org.",
     username_min_length: "Use at least 3 characters.",
     username_max_length: "Use fewer than 40 characters.",
     username_alphanumeric:
@@ -11398,6 +11422,10 @@ export const en: Translations = {
       "The message password is too weak, so the message wasn't sent. Use at least 12 characters, and include a number, a symbol, or both uppercase and lowercase letters.",
     recipient_key_untrusted:
       "A recipient's encryption key changed, so the message wasn't sent. To send it, confirm the change with them another way, then choose Trust new key.",
+    sent_copy_keys_missing:
+      "Your account has no published encryption keys, so the copy of this message in Sent might not open on your other devices.",
+    recipient_lane_key_refused:
+      "A recipient's published encryption key didn't pass verification, so the message wasn't sent. Sending again won't work until they open Aster and publish new keys. Your draft is saved.",
     recipient_key_unreadable:
       "A recipient's saved encryption key can't be read on this device, so the message wasn't sent. To send it, confirm their key with them another way, then choose Trust new key.",
     key_trust_check_failed:
@@ -11457,6 +11485,7 @@ export const en: Translations = {
     domain_reserved:
       "You can't use astermail.org or aster.cx here. Use another domain you own.",
     domain_invalid_format: "Enter a valid domain.",
+    domain_www_prefix: "Enter your domain without www.",
     domain_invalid_label:
       "One part of this domain is too long or too short. Check the domain and try again.",
     domain_invalid_chars:
@@ -12972,6 +13001,7 @@ export const en: Translations = {
     start_minimized: "minimized, background, hidden on start, tray",
     close_to_tray: "tray, system tray, background, keep running, close",
     hide_dock_on_close: "dock, menu bar, app switcher, hide app",
+    download_location: "download, downloads, folder, save location, save to, download path, attachments",
     sidebar_mail_items: "sidebar, mailboxes, folders, show folders, hide folders",
     sidebar_show_all_folders: "folders, show all folders, more folders, expand folders, sidebar",
     quick_preview_text: "preview, snippet, message preview, preview lines",

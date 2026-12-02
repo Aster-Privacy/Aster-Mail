@@ -66,6 +66,7 @@ import {
   is_attachment_row_listed,
   listed_attachment_rows,
 } from "@/services/crypto/inbound_attachment_keys";
+import { without_pgp_mime_placeholders } from "@/lib/pgp_mime_placeholders";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import {
   fetch_attachment_bytes,
@@ -187,6 +188,7 @@ function ServerAttachmentList({
   is_local = false,
   hint_attachment_count = 0,
   inline_refs,
+  decrypted_content_tag,
 }: AttachmentListProps): React.ReactElement | null {
   const { t } = use_i18n();
 
@@ -839,10 +841,13 @@ function ServerAttachmentList({
     handle_click_ref.current = handle_click;
   }, [handle_click]);
 
-  const shown_attachments = useMemo(
-    () => without_body_inline_images(attachments, inline_refs),
-    [attachments, inline_refs],
-  );
+  const shown_attachments = useMemo(() => {
+    const listed = decrypted_content_tag
+      ? without_pgp_mime_placeholders(attachments)
+      : attachments;
+
+    return without_body_inline_images(listed, inline_refs);
+  }, [attachments, inline_refs, decrypted_content_tag]);
 
   const previewable_images = shown_attachments.filter(
     (a) => is_previewable_image(a.content_type) && a.preview_url,

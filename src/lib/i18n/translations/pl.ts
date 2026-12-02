@@ -298,6 +298,7 @@ export const pl = {
       "To jest adres e-mail używany do odzyskiwania konta",
     recovery_email_modal_description:
       "Ten adres e-mail zostanie użyty do odzyskania konta w przypadku utraty dostępu.",
+    recovery_email_readable_notice: "Aby wysyłać na ten adres wiadomości weryfikacyjne i wiadomości resetowania hasła, Aster Mail przechowuje jego czytelną kopię na serwerze.",
     enter_recovery_email: "Wprowadź e-mail do odzyskiwania",
     enter_valid_email: "Wprowadź prawidłowy adres e-mail",
     failed_to_save:
@@ -1845,6 +1846,10 @@ export const pl = {
       "Wystąpił problem z kluczem bezpieczeństwa. Spróbuj ponownie.",
     recovery_email_removed: "E-mail odzyskiwania został usunięty",
     recovery_email_hidden: "Zapisano na tym koncie",
+    recovery_email_delivery_description: "Aby otrzymywać na ten adres wiadomości o resetowaniu hasła i koncie, Aster Mail musi przechowywać jego czytelną kopię na serwerze.",
+    recovery_email_delivery_allow: "Zezwól na wiadomości odzyskiwania",
+    recovery_email_delivery_allowed: "Wiadomości odzyskiwania są włączone dla tego adresu.",
+    recovery_email_delivery_failed: "Nie udało się włączyć wiadomości odzyskiwania. Spróbuj ponownie.",
     failed_save_profile_color:
       "Wybrany kolor nie został zapisany. Spróbuj ponownie.",
     image_load_failed:
@@ -2433,9 +2438,9 @@ export const pl = {
     contact_count: "{{count}} kontakty",
     tray_show: "Pokaż Aster Mail",
     tray_quit: "Zakończ",
-    tray_troubleshooting: "Jeśli okno jest puste",
-    tray_compat_on: "Uruchom ponownie w trybie zgodności",
-    tray_compat_off: "Uruchom ponownie z akceleracją sprzętową",
+    tray_troubleshooting: "Problemy z wyświetlaniem (puste lub czarne okno)",
+    tray_compat_on: "Użyj trybu zgodności i uruchom ponownie (pozostaje włączony)",
+    tray_compat_off: "Użyj akceleracji sprzętowej i uruchom ponownie (domyślnie)",
     tray_display_reset: "Wyczyść pamięć podręczną obrazu i uruchom ponownie",
     push_new_message: "Masz nową wiadomość",
     new_reaction_body: "Masz nową reakcję",
@@ -2674,6 +2679,8 @@ export const pl = {
       "Zapisz nowe kody przed zamknięciem. Są wyświetlane tylko raz.",
     recovery_codes_saved_checkbox:
       "Moje kody odzyskiwania są zapisane w bezpiecznym miejscu.",
+    recovery_codes_backup_ahead:
+      "Nie udało się zapisać kodów odzyskiwania, ponieważ to urządzenie ma nowszą kopię zapasową odzyskiwania niż serwer. Skontaktuj się z pomocą techniczną.",
     recovery_codes_save_failed:
       "Nie udało się zapisać kodów odzyskiwania na serwerze. Spróbuj ponownie.",
     recovery_codes_required_save_desc:
@@ -3442,6 +3449,7 @@ export const pl = {
     alias_delivery_log_reason_alias_rule: "Odrzucone przez regułę",
     alias_delivery_log_reason_alias_disabled: "Alias był wyłączony",
     alias_delivery_log_reason_unknown: "Zablokowane",
+    alias_delivery_log_from: "Od {{sender}}",
     alias_delivery_title: "Dostarczanie",
     alias_delivery_folder: "Dostarczaj do",
     alias_delivery_folder_desc:
@@ -4842,6 +4850,14 @@ export const pl = {
     hide_dock_on_close: "Ukrywaj w Docku po zamknięciu okna",
     hide_dock_on_close_description:
       "Po zamknięciu okna Aster Mail znika z Docka i przełącznika aplikacji, ale nadal działa na pasku menu. Aby otworzyć go ponownie, kliknij jego ikonę na pasku menu.",
+    download_location: "Lokalizacja pobierania",
+    download_location_description: "Wybierz folder, w którym zapisywane są pobrane pliki.",
+    download_location_change: "Zmień",
+    download_location_reset: "Resetuj",
+    download_location_changed: "Pobrane pliki są teraz zapisywane w wybranym folderze.",
+    download_location_reset_done: "Pobrane pliki są teraz zapisywane w folderze Pobrane.",
+    download_location_unwritable: "Nie możesz zapisywać pobranych plików w tym folderze. Wybierz inny folder.",
+    download_location_unavailable: "Ten folder jest niedostępny, więc do czasu jego powrotu pobrane pliki są zapisywane w folderze Pobrane.",
     time_format: "Format czasu",
     time_format_description: "Wybierz sposób wyświetlania czasu",
     twelve_hours: "12 godzin",
@@ -6654,6 +6670,11 @@ export const pl = {
     import_folder_hint:
       "Nie możesz znaleźć niektórych e-maili? Sprawdź foldery Spam i Wysłane - zaimportowane e-maile mogą być tam posortowane.",
     n_failed_count: "{{count}} niepowodzeń",
+    import_failure_read_failed: "Nie udało się odczytać z pliku: {{count}}",
+    import_failure_prepare_failed: "Nie udało się przygotować do importu: {{count}}",
+    import_failure_server_rejected: "Serwer nie przyjął: {{count}}",
+    import_failure_upload_failed: "Nie udało się przesłać: {{count}}. Sprawdź połączenie.",
+    import_retry_failed: "Ponów nieudane",
     import_folders_skipped:
       "Nie udało się utworzyć {{count}} folderu, więc jego wiadomości są w skrzynce odbiorczej.",
     import_folders_skipped_one:
@@ -10151,6 +10172,8 @@ export const pl = {
     unsubscribe: "Wypisz się",
     copy_code: "Kopiuj kod",
     copy_code_value: "Kopiuj kod {{code}}",
+    code_card_title: "Twój kod",
+    code_card_caption: "Aster znalazł ten kod na Twoim urządzeniu.",
     copy_subject: "Kopiuj temat",
     code_copied: "Skopiowano kod",
     subject_copied: "Skopiowano temat",
@@ -11080,7 +11103,10 @@ export const pl = {
     fetching_auth_data: "Pobieranie danych uwierzytelniania...",
     verifying_credentials: "Weryfikowanie poświadczeń...",
     sign_in_enhanced_unavailable: "Aster Mail nie mógł użyć rozszerzonej ochrony logowania dla tego konta, więc nie zalogowano Cię jeszcze. Jeśli zmieniono hasło na innym urządzeniu, zaloguj się ponownie, aby kontynuować ze standardową ochroną.",
+    sign_in_older_method_requested: "Serwer poprosił to urządzenie o użycie starszej metody logowania do Twojego konta, więc nie jesteś jeszcze zalogowany. Nie powinno się to zdarzyć, chyba że zmieniłeś hasło na innym urządzeniu. Jeśli je zmieniłeś, zaloguj się ponownie, aby kontynuować. Jeśli nie, nie loguj się na tym urządzeniu i skontaktuj się z pomocą techniczną.",
     sign_in_standard_protection: "Rozszerzona ochrona logowania jest teraz niedostępna, więc zalogowano Cię ze standardową ochroną.",
+    sign_in_enhanced_required: "Aster Mail nie mógł użyć rozszerzonej ochrony logowania, więc nie jesteś zalogowany. To urządzenie loguje się do tego konta tylko z rozszerzoną ochroną. Spróbuj ponownie za kilka minut.",
+    checkout_link_expired: "Ten link logowania wygasł. Zaloguj się, podając nazwę użytkownika i hasło.",
     decrypting_vault: "Odszyfrowywanie sejfu kluczy...",
     getting_user_info: "Pobieranie informacji o użytkowniku...",
     checkout_confirm_title: "Dokończ logowanie",
@@ -11589,8 +11615,6 @@ export const pl = {
     use_another_method: "Użyj innej metody weryfikacji",
     webauthn_not_supported:
       "Ta przeglądarka nie obsługuje kluczy bezpieczeństwa. Spróbuj z inną przeglądarką lub zaloguj się hasłem.",
-    account_flagged_notice:
-      "Nasz automatyczny system bezpieczeństwa tymczasowo ograniczył Twoje konto i niektóre funkcje mogą być niedostępne. Reszta konta działa normalnie. Jeśli uważasz, że to pomyłka, napisz na hello@astermail.org.",
     username_in_use: "Ta nazwa użytkownika jest już zajęta. Spróbuj innej.",
     password_breach_warning:
       "To hasło pojawiło się w wycieku danych. Rozważ użycie innego.",
@@ -11931,6 +11955,10 @@ export const pl = {
       "Hasło wiadomości jest zbyt słabe, więc wiadomość nie została wysłana. Użyj co najmniej 12 znaków, w tym cyfry, symbolu lub wielkich i małych liter.",
     recipient_key_untrusted:
       "Klucz szyfrowania odbiorcy zmienił się, więc wiadomość nie została wysłana. Aby ją wysłać, potwierdź zmianę z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
+    sent_copy_keys_missing:
+      "Twoje konto nie ma opublikowanych kluczy szyfrowania, więc kopia tej wiadomości w folderze Wysłane może nie otworzyć się na innych urządzeniach.",
+    recipient_lane_key_refused:
+      "Opublikowany klucz szyfrowania odbiorcy nie przeszedł weryfikacji, więc wiadomość nie została wysłana. Ponowne wysłanie nie zadziała, dopóki odbiorca nie otworzy Aster i nie opublikuje nowych kluczy. Wersja robocza została zapisana.",
     recipient_key_unreadable:
       "Zapisanego klucza szyfrowania odbiorcy nie można odczytać na tym urządzeniu, więc wiadomość nie została wysłana. Aby ją wysłać, potwierdź klucz z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
     key_trust_check_failed:
@@ -11991,6 +12019,7 @@ export const pl = {
     domain_reserved:
       "Nie możesz tu użyć astermail.org ani aster.cx. Użyj innej domeny, którą posiadasz.",
     domain_invalid_format: "Wpisz prawidłową domenę.",
+    domain_www_prefix: "Wpisz swoją domenę bez www.",
     domain_invalid_label:
       "Jedna część tej domeny jest za długa lub za krótka. Sprawdź domenę i spróbuj ponownie.",
     domain_invalid_chars:
@@ -13504,6 +13533,7 @@ export const pl = {
     start_minimized: "zminimalizowane, w tle, ukryte przy starcie, zasobnik",
     close_to_tray: "zasobnik, zasobnik systemowy, w tle, działaj dalej, zamknij",
     hide_dock_on_close: "dock, pasek menu, przełącznik aplikacji, ukryj aplikację",
+    download_location: "pobieranie, pobrane, folder, lokalizacja zapisu, zapisz w, ścieżka pobierania, załączniki",
     sidebar_mail_items: "pasek boczny, skrzynki, foldery, pokaż foldery, ukryj foldery",
     sidebar_show_all_folders: "foldery, pokaż wszystkie foldery, więcej folderów, rozwiń foldery, pasek boczny",
     quick_preview_text: "podgląd, fragment, podgląd wiadomości, wiersze podglądu",

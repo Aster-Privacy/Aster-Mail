@@ -246,6 +246,8 @@ describe("InboxEmailListItem store subscriptions on a 50-row list", () => {
     expect(renders.get("email-7")).toBe(1);
     expect(row_alias_label(7)).toBe("mail.received_via_alias:box7@example.org");
     expect(row_text(7)).toContain("example.org");
+    expect(row_text(7)).toContain("box7");
+    expect(row_text(8)).not.toContain("box7");
     expect(row_alias_label(8)).toBeNull();
 
     renders.clear();
