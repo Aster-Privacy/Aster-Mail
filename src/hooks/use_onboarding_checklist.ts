@@ -53,7 +53,8 @@ const INSTALL_APP_STORAGE_KEY = "aster_onboarding_install_app_done";
 const DISMISSED_STORAGE_PREFIX = "aster_onboarding_checklist_dismissed_";
 const DISMISSAL_PENDING = "pending";
 const DISMISSAL_SYNCED = "synced";
-const POLL_INTERVAL_MS = 20_000;
+const POLL_INTERVAL_MS = 60_000;
+const FOCUS_REFRESH_MIN_GAP_MS = 30_000;
 const DISMISS_RETRY_BASE_MS = 5_000;
 const DISMISS_RETRY_MAX_MS = 300_000;
 
@@ -131,6 +132,7 @@ export function use_onboarding_checklist(): UseOnboardingChecklistReturn {
   const disabled_ref = useRef(false);
   const dismissed_ref = useRef(false);
   const settled_ref = useRef(false);
+  const last_load_at_ref = useRef(0);
   const account_ref = useRef(account_id);
   const sync_pending_ref = useRef(false);
   const sync_in_flight_ref = useRef(false);
@@ -176,6 +178,8 @@ export function use_onboarding_checklist(): UseOnboardingChecklistReturn {
   const load = useCallback(async (): Promise<boolean> => {
     if (disabled_ref.current) return false;
     const generation = generation_ref.current;
+
+    last_load_at_ref.current = Date.now();
     const result = await fetch_onboarding_checklist();
 
     if (generation !== generation_ref.current) return false;
@@ -252,6 +256,9 @@ export function use_onboarding_checklist(): UseOnboardingChecklistReturn {
           settled_ref.current ||
           dismissed_ref.current
         ) {
+          return;
+        }
+        if (Date.now() - last_load_at_ref.current < FOCUS_REFRESH_MIN_GAP_MS) {
           return;
         }
         void load();
