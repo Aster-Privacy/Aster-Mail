@@ -1058,6 +1058,8 @@ export function use_index_page_state() {
         emit_mail_soft_refresh();
       }
 
+      const partially_moved = result.failed_ids.length > 0;
+
       const left_inbox = current_view === "inbox" || current_view === "";
 
       if (is_inbox_like_view) {
@@ -1077,8 +1079,12 @@ export function use_index_page_state() {
       emit_mail_stats_stale();
 
       show_action_toast({
-        message:
-          moved_ids.length === 1
+        message: partially_moved
+          ? t("common.bulk_action_partially_applied", {
+              count: moved_ids.length,
+              total: email_ids.length,
+            })
+          : moved_ids.length === 1
             ? t("common.moved_to_folder", { folder: folder_name })
             : t("common.conversations_moved_to_folder", {
                 count: moved_ids.length,

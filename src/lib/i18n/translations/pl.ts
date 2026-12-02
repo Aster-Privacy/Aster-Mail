@@ -3444,6 +3444,7 @@ export const pl = {
     alias_delivery_log_reason_alias_rule: "Odrzucone przez regułę",
     alias_delivery_log_reason_alias_disabled: "Alias był wyłączony",
     alias_delivery_log_reason_unknown: "Zablokowane",
+    alias_delivery_log_from: "Od {{sender}}",
     alias_delivery_title: "Dostarczanie",
     alias_delivery_folder: "Dostarczaj do",
     alias_delivery_folder_desc:
@@ -6659,6 +6660,11 @@ export const pl = {
     import_folder_hint:
       "Nie możesz znaleźć niektórych e-maili? Sprawdź foldery Spam i Wysłane - zaimportowane e-maile mogą być tam posortowane.",
     n_failed_count: "{{count}} niepowodzeń",
+    import_failure_read_failed: "Nie udało się odczytać z pliku: {{count}}",
+    import_failure_prepare_failed: "Nie udało się przygotować do importu: {{count}}",
+    import_failure_server_rejected: "Serwer nie przyjął: {{count}}",
+    import_failure_upload_failed: "Nie udało się przesłać: {{count}}. Sprawdź połączenie.",
+    import_retry_failed: "Ponów nieudane",
     import_folders_skipped:
       "Nie udało się utworzyć {{count}} folderu, więc jego wiadomości są w skrzynce odbiorczej.",
     import_folders_skipped_one:

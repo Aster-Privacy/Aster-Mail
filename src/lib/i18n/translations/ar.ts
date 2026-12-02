@@ -3343,6 +3343,7 @@ export const ar = {
     alias_delivery_log_reason_alias_rule: "أُسقِط بواسطة قاعدة",
     alias_delivery_log_reason_alias_disabled: "كان الاسم المستعار معطّلًا",
     alias_delivery_log_reason_unknown: "محظور",
+    alias_delivery_log_from: "من {{sender}}",
     alias_delivery_title: "التسليم",
     alias_delivery_folder: "تسليم إلى",
     alias_delivery_folder_desc:
@@ -6518,6 +6519,11 @@ export const ar = {
     import_folder_hint:
       "لا تجد بعض الرسائل؟ تحقق من مجلدي البريد العشوائي والمرسل - قد تكون الرسائل المستوردة مرتبة هناك.",
     n_failed_count: "{{count}} فشل",
+    import_failure_read_failed: "تعذرت قراءة {{count}} من الملف",
+    import_failure_prepare_failed: "تعذر تجهيز {{count}} للاستيراد",
+    import_failure_server_rejected: "لم يقبل الخادم {{count}}",
+    import_failure_upload_failed: "تعذر رفع {{count}}. تحقق من اتصالك.",
+    import_retry_failed: "إعادة محاولة العناصر الفاشلة",
     import_folders_skipped:
       "تعذر إنشاء {{count}} مجلد، لذلك توجد رسائله في صندوق الوارد.",
     import_folders_skipped_one:

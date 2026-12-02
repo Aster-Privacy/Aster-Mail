@@ -3281,6 +3281,7 @@ export const es = {
     alias_delivery_log_reason_alias_rule: "Descartado por una regla",
     alias_delivery_log_reason_alias_disabled: "El alias estaba desactivado",
     alias_delivery_log_reason_unknown: "Bloqueado",
+    alias_delivery_log_from: "De {{sender}}",
     alias_delivery_title: "Entrega",
     alias_delivery_folder: "Entregar en",
     alias_delivery_folder_desc:
@@ -6518,6 +6519,11 @@ export const es = {
     import_folder_hint:
       "¿No encuentras algunos correos? Revisa las carpetas de Spam y Enviados - los correos importados pueden estar ordenados allí.",
     n_failed_count: "{{count}} fallidos",
+    import_failure_read_failed: "{{count}} no se pudieron leer del archivo",
+    import_failure_prepare_failed: "{{count}} no se pudieron preparar para importar",
+    import_failure_server_rejected: "{{count}} no fueron aceptados por el servidor",
+    import_failure_upload_failed: "{{count}} no se pudieron subir. Revisa tu conexión.",
+    import_retry_failed: "Reintentar los fallidos",
     import_folders_skipped:
       "No se pudo crear {{count}} carpeta, así que sus mensajes están en tu bandeja de entrada.",
     import_folders_skipped_one:
