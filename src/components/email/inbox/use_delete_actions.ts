@@ -25,7 +25,7 @@ import type { BulkActionResult } from "@/hooks/bulk_action_result";
 import type { RestoredEmailEntry } from "@/hooks/email_list_helpers";
 import type { BulkDeleteOptions } from "@/hooks/email_list_types";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -618,11 +618,9 @@ export function use_delete_actions({
     set_dont_ask_single_delete,
   ]);
 
-  const handle_empty_trash = useCallback((): void => {
-    set_show_empty_trash_dialog(true);
-  }, [set_show_empty_trash_dialog]);
+  const [dont_ask_empty_trash, set_dont_ask_empty_trash] = useState(false);
 
-  const confirm_empty_trash = useCallback(async (): Promise<void> => {
+  const run_empty_trash = useCallback(async (): Promise<void> => {
     set_is_emptying_trash(true);
     try {
       const result = await empty_trash();
@@ -668,7 +666,29 @@ export function use_delete_actions({
     set_show_empty_trash_dialog,
   ]);
 
+  const handle_empty_trash = useCallback((): void => {
+    if (preferences.confirm_before_permanent_delete === false) {
+      void run_empty_trash();
+
+      return;
+    }
+    set_show_empty_trash_dialog(true);
+  }, [
+    preferences.confirm_before_permanent_delete,
+    run_empty_trash,
+    set_show_empty_trash_dialog,
+  ]);
+
+  const confirm_empty_trash = useCallback(async (): Promise<void> => {
+    if (dont_ask_empty_trash) {
+      update_preference("confirm_before_permanent_delete", false, true);
+      set_dont_ask_empty_trash(false);
+    }
+    await run_empty_trash();
+  }, [dont_ask_empty_trash, update_preference, run_empty_trash]);
+
   const cancel_empty_trash = useCallback((): void => {
+    set_dont_ask_empty_trash(false);
     set_show_empty_trash_dialog(false);
   }, [set_show_empty_trash_dialog]);
 
@@ -693,5 +713,7 @@ export function use_delete_actions({
     handle_empty_trash,
     confirm_empty_trash,
     cancel_empty_trash,
+    dont_ask_empty_trash,
+    set_dont_ask_empty_trash,
   };
 }

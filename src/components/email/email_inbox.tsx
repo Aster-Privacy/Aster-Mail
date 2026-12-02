@@ -716,6 +716,8 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           confirm_delete={toolbar.confirm_delete}
           confirm_empty_spam={toolbar.confirm_empty_spam}
           confirm_empty_trash={toolbar.confirm_empty_trash}
+          dont_ask_empty_trash={toolbar.dont_ask_empty_trash}
+          set_dont_ask_empty_trash={toolbar.set_dont_ask_empty_trash}
           confirm_single_archive={toolbar.confirm_single_archive}
           confirm_single_delete={toolbar.confirm_single_delete}
           confirm_single_spam={toolbar.confirm_single_spam}
