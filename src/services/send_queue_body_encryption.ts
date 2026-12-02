@@ -74,6 +74,8 @@ import {
 
 import { derive_own_public_key } from "@/utils/email_crypto";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
+import { check_envelope_coverage } from "./crypto/envelope_coverage";
+import { note_undecryptable_signal } from "./crypto/undecryptable_signals";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 
@@ -503,6 +505,17 @@ export async function encrypt_for_recipients(
           NonNullable<(typeof ratchet_results)[string]>
         >,
       );
+
+      const coverage = check_envelope_coverage(envelope, internal_recipients);
+
+      if (!coverage.covered) {
+        note_undecryptable_signal("send_coverage_gap");
+
+        throw create_error(
+          "encryption_failed",
+          get_active_translations().errors.failed_encrypt_envelope,
+        );
+      }
 
       return as_result(envelope);
     }

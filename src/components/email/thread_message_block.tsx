@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { request_undecryptable_recovery } from "@/services/crypto/undecryptable_recovery";
 import type { ThreadMessageBlockProps } from "./use_thread_message_block";
 
 import { quotable_source } from "@/lib/html_text";
@@ -972,9 +973,24 @@ export function ThreadMessageBlock(
             on_decrypted={set_password_unlocked_body}
           />
         ) : is_ratchet_undecryptable ? (
-          <p className="mx-4 mb-3 rounded-3xl bg-surf-primary px-4 py-3 text-sm italic text-txt-muted">
-            {t("mail.encrypted_message_unavailable")}
-          </p>
+          <div className="mx-4 mb-3 rounded-3xl bg-surf-primary px-4 py-3">
+            <p className="text-sm italic text-txt-muted">
+              {t("mail.encrypted_message_unavailable")}
+            </p>
+            <button
+              className="mt-3 px-4 py-2 text-sm font-medium rounded-xl transition-colors bg-surf-secondary text-txt-primary"
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (request_undecryptable_recovery() === "started") {
+                  emit_refresh_requested();
+                  emit_mail_soft_refresh();
+                }
+              }}
+            >
+              {t("common.unavailable_try_again")}
+            </button>
+          </div>
         ) : (is_sanitize_pending && !show_as_text) || is_decrypt_pending ? (
           <div
             aria-hidden="true"

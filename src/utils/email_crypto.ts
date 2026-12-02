@@ -82,6 +82,8 @@ import {
   type DecryptReadiness,
 } from "@/services/crypto/decrypt_readiness";
 
+import { note_undecryptable_signal } from "@/services/crypto/undecryptable_signals";
+
 export {
   RATCHET_UNDECRYPTABLE_SENTINEL,
   RATCHET_PENDING_SENTINEL,
@@ -117,6 +119,8 @@ export async function try_decrypt_ratchet_body(
 
   if (!envelope) {
     if (body_text.includes('"type":"double_ratchet')) {
+      note_undecryptable_signal("unparseable_envelope");
+
       return RATCHET_UNDECRYPTABLE_SENTINEL;
     }
 
@@ -169,9 +173,13 @@ export async function settle_ratchet_attempt(
     return decrypted;
   }
 
-  return settle_decrypt_failure(message_id, before, caught) === "pending"
-    ? RATCHET_PENDING_SENTINEL
-    : RATCHET_UNDECRYPTABLE_SENTINEL;
+  if (settle_decrypt_failure(message_id, before, caught) === "pending") {
+    return RATCHET_PENDING_SENTINEL;
+  }
+
+  note_undecryptable_signal("no_matching_key");
+
+  return RATCHET_UNDECRYPTABLE_SENTINEL;
 }
 
 function is_decrypted_ratchet_body(
