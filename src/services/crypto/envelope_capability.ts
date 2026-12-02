@@ -27,6 +27,7 @@ import {
 
 import { array_to_base64, base64_to_array } from "./base64";
 import { get_vault_from_memory } from "./memory_key_store";
+import { RECOVERY_LANE_CAPABILITY_VERSION } from "./ratchet_lane_key_store";
 import {
   derive_pq_identity_from_seed,
   resolve_pq_identity_secret,
@@ -138,6 +139,7 @@ async function post_capability(
       stored_key_version,
       ratchet_sync_version: RATCHET_SYNC_VERSION_BOUND,
       recovery_backup_version: RECOVERY_BACKUP_VERSION_BOUND,
+      recovery_lane_version: RECOVERY_LANE_CAPABILITY_VERSION,
     },
   );
 
@@ -265,6 +267,7 @@ export async function report_envelope_capability_if_due(
   );
   const bound_marker = String(ENVELOPE_CAPABILITY_BOUND_VERSION);
   const stored_key_marker = String(ENVELOPE_CAPABILITY_STORED_KEY_VERSION);
+  const lane_marker = String(RECOVERY_LANE_CAPABILITY_VERSION);
   const reported_x3dh_version = await resolve_reported_x3dh_version(
     deps.one_time_prekeys_readable,
     deps.account_bound_published,
@@ -281,6 +284,7 @@ export async function report_envelope_capability_if_due(
     last_address_identity = "",
     last_bound = "",
     last_stored_key = "",
+    last_lane = "",
     last_x3dh = "",
   ] = (deps.read(LAST_REPORTED_PREFIX + user_id) ?? "").split("|");
   const last = Number(last_at);
@@ -294,6 +298,7 @@ export async function report_envelope_capability_if_due(
     address_identity_marker === last_address_identity &&
     bound_marker === last_bound &&
     stored_key_marker === last_stored_key &&
+    lane_marker === last_lane &&
     x3dh_marker === last_x3dh &&
     Number.isFinite(last) &&
     last > 0 &&
@@ -328,7 +333,7 @@ export async function report_envelope_capability_if_due(
   if (result?.success) {
     write(
       LAST_REPORTED_PREFIX + user_id,
-      `${now}|${fingerprint}|${pq_fingerprint}|${pgp_external_marker}|${address_identity_marker}|${bound_marker}|${stored_key_marker}${x3dh_marker ? `|${x3dh_marker}` : ""}`,
+      `${now}|${fingerprint}|${pq_fingerprint}|${pgp_external_marker}|${address_identity_marker}|${bound_marker}|${stored_key_marker}|${lane_marker}${x3dh_marker ? `|${x3dh_marker}` : ""}`,
     );
   }
 

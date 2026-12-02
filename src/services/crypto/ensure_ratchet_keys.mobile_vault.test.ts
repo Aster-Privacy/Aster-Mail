@@ -36,6 +36,11 @@ const h = vi.hoisted(() => ({
   uploaded: [] as EncryptedVault[],
 }));
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "owner-user",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("./memory_key_store", () => ({
   get_vault_from_memory: () => h.state.vault,
   get_passphrase_from_memory: () => h.state.passphrase,

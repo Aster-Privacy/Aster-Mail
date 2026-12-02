@@ -158,6 +158,7 @@ import {
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 import { array_to_base64, base64_to_array } from "@/services/crypto/base64";
 import { compute_signed_prekey_id } from "@/services/crypto/x3dh";
+import { clear_prekey_consumed_memory } from "@/services/crypto/prekey_consumed_log";
 import { get_peer_identity_event } from "@/services/crypto/ratchet_verification_status";
 
 const SENDER = "davidw@astermail.org";
@@ -344,6 +345,8 @@ async function make_pair(offer?: OneTimeOffer) {
 
   return { receiver_vault, sender_vault };
 }
+
+beforeEach(() => clear_prekey_consumed_memory());
 
 describe("first message bound to a one-time prekey", () => {
   beforeEach(() => {

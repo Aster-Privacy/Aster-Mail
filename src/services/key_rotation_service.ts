@@ -30,7 +30,10 @@ import {
 } from "@/services/crypto/key_manager";
 import { get_stored_encrypted_vault } from "@/contexts/auth/session_passphrase";
 import { plan_rotation_history } from "@/services/crypto/rotation_history";
-import { MASTER_KEY_VAULT_FORMAT } from "@/services/crypto/memory_key_store";
+import {
+  MASTER_KEY_VAULT_FORMAT,
+  get_vault_owner_id,
+} from "@/services/crypto/memory_key_store";
 import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
@@ -334,6 +337,8 @@ export async function perform_key_rotation(
   key_history_limit: number,
   server_public_key: string,
 ): Promise<RotationResult> {
+  const owner_user_id = get_vault_owner_id();
+
   try {
     const current_public_key = atob(server_public_key);
     const current_key_hash = await compute_key_hash(current_public_key);
@@ -494,10 +499,10 @@ export async function perform_key_rotation(
     let bundle_published = false;
 
     try {
-      bundle_published = await upload_prekey_bundle(new_vault);
+      bundle_published = await upload_prekey_bundle(new_vault, owner_user_id);
 
       if (!bundle_published) {
-        bundle_published = await upload_prekey_bundle(new_vault);
+        bundle_published = await upload_prekey_bundle(new_vault, owner_user_id);
       }
     } catch (caught) {
       ignore_error(

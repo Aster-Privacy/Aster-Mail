@@ -543,7 +543,7 @@ describe("offline queue replay gates", () => {
     ];
 
     expect(delay).toBe(1);
-    expect(sent.allow_non_post_quantum).toBe(false);
+    expect(sent.post_quantum_grant).toBeUndefined();
     expect(sent.client_send_id).toBe("g1");
     expect(sent.to).toEqual(["friend@astermail.org"]);
     expect(sent.cc).toEqual(["friend@example.com"]);
@@ -754,8 +754,8 @@ describe("offline queue replay gates", () => {
     expect(hoisted.execute_send).toHaveBeenCalledTimes(1);
     expect(
       (hoisted.execute_send.mock.calls[0][0] as Record<string, unknown>)
-        .allow_non_post_quantum,
-    ).toBe(false);
+        .post_quantum_grant,
+    ).toBeUndefined();
   });
 
   it("reuses the queued action id on every replay of the same send", async () => {

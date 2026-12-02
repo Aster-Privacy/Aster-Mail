@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
 
 const h = vi.hoisted(() => ({
   requests: [] as string[],
@@ -73,6 +74,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   check_owner_key_pin: vi.fn(async () => "ok"),
   flag_recipient_untrusted: vi.fn(async () => {}),
   is_recipient_flagged_untrusted: vi.fn(async () => false),
+  identity_pin_presence: vi.fn(async () => "absent"),
   lookup_owner_key_pin: vi.fn(async () => ({
     fingerprint: "pinned",
     conflict: false,
@@ -118,7 +120,12 @@ describe("sending to an Aster address with no account behind it", () => {
 
   it("names the address instead of citing required encryption", async () => {
     const err = await rejection(
-      encrypt_for_recipients("body", [UNKNOWN], "hello@astermail.org", true),
+      encrypt_for_recipients(
+        "body",
+        [UNKNOWN],
+        "hello@astermail.org",
+        issue_post_quantum_grant([UNKNOWN], {}),
+      ),
     );
 
     expect(h.requests).toEqual([

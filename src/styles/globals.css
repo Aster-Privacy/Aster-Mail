@@ -6200,7 +6200,8 @@ html[data-input-modality="keyboard"]
   border-color: var(--aster-floating-divider);
 }
 
-[style*="color: rgb(59, 130, 246)"] {
+button[aria-haspopup="dialog"][style*="color: rgb(59, 130, 246)"],
+.aster_floating div.flex-shrink-0[style*="color: rgb(59, 130, 246)"] {
   color: var(--accent-color) !important;
 }
 

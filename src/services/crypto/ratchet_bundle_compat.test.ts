@@ -142,6 +142,7 @@ import {
   is_post_quantum_recipient_data,
 } from "@/services/crypto/ratchet_manager";
 import { get_peer_identity_event } from "@/services/crypto/ratchet_verification_status";
+import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -267,5 +268,74 @@ describe("the switch that requires signed keys everywhere", () => {
     expect(data?.pq_ciphertext).toBeDefined();
     expect(data?.pq_key_id).toBe(-1);
     expect(data?.x3dh_v).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("handshake version advertised for an owner-signed post-quantum bundle", () => {
+  beforeEach(reset);
+
+  it("sends a key-bound handshake when every device of the recipient reads one", async () => {
+    const sender_vault = await make_vault();
+
+    h.bundle = { ...pq_bundle_for(await make_vault()), x3dh_max_version: 3 };
+
+    const data = await send(sender_vault);
+
+    expect(data?.pq_ciphertext).toBeDefined();
+    expect(data?.x3dh_v).toBe(3);
+  });
+
+  it("keeps sending ratchet mail to a recipient whose other device reads only older handshakes", async () => {
+    const sender_vault = await make_vault();
+
+    h.bundle = { ...pq_bundle_for(await make_vault()), x3dh_max_version: 2 };
+
+    const data = await send(sender_vault);
+
+    expect(data?.pq_ciphertext).toBeDefined();
+    expect(data?.x3dh_v).toBe(2);
+  });
+
+  it("keeps the key-bound handshake for a recipient seen at key-bound that advertises less", async () => {
+    const sender_vault = await make_vault();
+    const recipient_vault = await make_vault();
+
+    h.vault = sender_vault;
+    await check_and_pin_identity(
+      RECIPIENT,
+      recipient_vault.ratchet_identity_public!,
+      true,
+      true,
+      false,
+      3,
+      true,
+      null,
+      false,
+    );
+    h.bundle = { ...pq_bundle_for(recipient_vault), x3dh_max_version: 2 };
+
+    expect((await send(sender_vault))?.x3dh_v).toBe(3);
+  });
+
+  it("keeps the key-bound handshake for a recipient seen at key-bound that advertises nothing", async () => {
+    const sender_vault = await make_vault();
+    const recipient_vault = await make_vault();
+
+    h.vault = sender_vault;
+    await check_and_pin_identity(
+      RECIPIENT,
+      recipient_vault.ratchet_identity_public!,
+      true,
+      true,
+      false,
+      3,
+      true,
+      null,
+      false,
+    );
+
+    h.bundle = pq_bundle_for(recipient_vault);
+
+    expect((await send(sender_vault))?.x3dh_v).toBe(3);
   });
 });

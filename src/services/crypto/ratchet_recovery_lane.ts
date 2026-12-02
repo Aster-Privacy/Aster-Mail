@@ -26,6 +26,11 @@ import {
   import_ke_private_key,
   compute_agreement_bits,
 } from "./key_manager";
+import { own_lane_key_secret } from "./ratchet_lane_key_store";
+import {
+  RECOVERY_LANE_VERSION_KEYED,
+  open_keyed_recovery_lane,
+} from "./ratchet_recovery_lane_keyed";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 import {
@@ -44,8 +49,9 @@ export interface RecoveryLaneData {
   v: number;
   epk: string;
   kem_ct?: string;
-  ciphertext: string;
-  nonce: string;
+  ciphertext?: string;
+  nonce?: string;
+  lk?: number;
   rid: string;
   sct?: string;
   snonce?: string;
@@ -115,7 +121,7 @@ interface LaneSecrets {
   pq_secret: Uint8Array | null;
 }
 
-async function frame_and_digest(values: string[]): Promise<Uint8Array> {
+export async function frame_and_digest(values: string[]): Promise<Uint8Array> {
   const encoder = new TextEncoder();
   const parts = values.map((part) => encoder.encode(part));
 
@@ -190,7 +196,7 @@ async function lane_salt(label: string): Promise<Uint8Array> {
   return new Uint8Array(digest);
 }
 
-async function derive_lane_key(
+export async function derive_lane_key(
   secrets: Uint8Array[],
   info: Uint8Array,
   label: string,
@@ -246,7 +252,7 @@ function lane_secrets(
   ];
 }
 
-async function sender_static_agreement(
+export async function sender_static_agreement(
   identity_jwk: string,
   peer_identity_public: string,
 ): Promise<Uint8Array> {
@@ -267,7 +273,7 @@ async function sender_static_agreement(
   return compute_agreement_bits(own_private, peer_public);
 }
 
-async function static_agreement(
+export async function static_agreement(
   identity_jwk: string,
   peer_identity_public: string,
 ): Promise<Uint8Array> {
@@ -534,6 +540,34 @@ function own_lane_recipient(
   };
 }
 
+async function open_keyed_lane(
+  data: RecoveryLaneData,
+  conversation_id: string,
+  sender_identity_public: string,
+  own_keys: RecoveryLaneOwnKeys,
+  transcript: RecoveryLaneTranscript | null,
+): Promise<string | null> {
+  if (!transcript || data.lk === undefined) return null;
+  if (data.rid !== own_keys.identity_public) return null;
+
+  const lane_secret = await own_lane_key_secret(
+    own_keys.identity_jwk,
+    own_keys.identity_public,
+    data.lk,
+  );
+
+  return lane_secret
+    ? open_keyed_recovery_lane(
+        data,
+        conversation_id,
+        sender_identity_public,
+        own_keys.identity_jwk,
+        lane_secret,
+        transcript,
+      )
+    : null;
+}
+
 export async function open_recovery_lane(
   data: RecoveryLaneData,
   conversation_id: string,
@@ -542,6 +576,16 @@ export async function open_recovery_lane(
   own_pq_identity_public: string,
   transcript: RecoveryLaneTranscript | null,
 ): Promise<string | null> {
+  if (data.v === RECOVERY_LANE_VERSION_KEYED) {
+    return open_keyed_lane(
+      data,
+      conversation_id,
+      sender_identity_public,
+      own_keys,
+      transcript,
+    );
+  }
+
   if (
     data.v !== RECOVERY_LANE_VERSION ||
     !recovery_lane_has_sender_proof(data)
@@ -602,8 +646,11 @@ export async function open_unauthenticated_recovery_lane(
   own_keys: RecoveryLaneOwnKeys,
   own_pq_identity_public: string,
 ): Promise<string | null> {
-  if (data.v !== RECOVERY_LANE_VERSION) return null;
+  if (data.v !== RECOVERY_LANE_VERSION || !data.ciphertext || !data.nonce) {
+    return null;
+  }
 
+  const { ciphertext, nonce } = data;
   let secrets: LaneSecrets | null = null;
 
   try {
@@ -623,8 +670,8 @@ export async function open_unauthenticated_recovery_lane(
     );
     const plaintext = await decrypt_aes_gcm_bound_or_unbound(
       lane_key,
-      base64_to_array(data.nonce),
-      base64_to_array(data.ciphertext),
+      base64_to_array(nonce),
+      base64_to_array(ciphertext),
       info,
       stored_unbound_policy("recovery_lane_unbound"),
     );

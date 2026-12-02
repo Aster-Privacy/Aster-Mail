@@ -24,6 +24,11 @@ const h = vi.hoisted(() => ({
   passphrase: null as string | null,
 }));
 
+vi.mock("@/services/crypto/publish_owner", () => ({
+  capture_publish_owner: () => "owner-user",
+  publish_owner_is_current: async () => true,
+}));
+
 vi.mock("@/services/api/client", () => ({
   api_client: {
     get: vi.fn(),

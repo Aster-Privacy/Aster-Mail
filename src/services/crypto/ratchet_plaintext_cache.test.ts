@@ -387,6 +387,34 @@ describe("ratchet plaintext cache sender binding", () => {
     expect(is_unconfirmed_sender_plaintext("older start")).toBe(true);
   });
 
+  it("keeps the first opening times when the entry is written again", async () => {
+    await set_cached_ratchet_plaintext(
+      "k1",
+      "older start",
+      false,
+      ALICE,
+      false,
+      undefined,
+      { account_unbound: true, sent_at: 6000, server_sent_at: 2000 },
+    );
+    await set_cached_ratchet_plaintext(
+      "k1",
+      "older start",
+      false,
+      ALICE,
+      false,
+      undefined,
+      { account_unbound: true, sent_at: 9000, server_sent_at: 8000 },
+    );
+
+    expect(await read_cached_opening("k1", ALICE)).toEqual({
+      downgraded: false,
+      account_unbound: true,
+      sent_at: 6000,
+      server_sent_at: 2000,
+    });
+  });
+
   it("drops a sent time that is not a positive number", async () => {
     await set_cached_ratchet_plaintext(
       "k1",

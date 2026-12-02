@@ -413,7 +413,7 @@ export async function run_password_change(
       new_password_hash_v2,
     );
     reset_vault_refresh_state();
-    await store_vault_in_memory(vault, new_password);
+    await store_vault_in_memory(vault, new_password, user_id);
     void refresh_recovery_backup(vault, new_password);
 
     return true;

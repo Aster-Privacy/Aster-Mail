@@ -74,7 +74,7 @@ beforeEach(() => {
   internal.add("me@astermail.org");
   internal.add("friend@astermail.org");
   consent.mockReset();
-  consent.mockResolvedValue({ proceed: true, allow_non_post_quantum: false });
+  consent.mockResolvedValue({ proceed: true, post_quantum_grant: undefined });
   discover.mockReset();
   forget_recipient_lock_statuses();
 });
@@ -115,7 +115,7 @@ describe("check_scheduled_send", () => {
     consent.mockImplementation(async () => {
       vi.setSystemTime(scheduled_at.getTime() + 1000);
 
-      return { proceed: true, allow_non_post_quantum: false };
+      return { proceed: true, post_quantum_grant: undefined };
     });
     vi.useFakeTimers({ toFake: ["Date"] });
 
@@ -148,7 +148,7 @@ describe("check_scheduled_send", () => {
       ["friend@astermail.org"],
       "me@astermail.org",
     );
-    expect(result).toEqual({ proceed: true, allow_non_post_quantum: false });
+    expect(result).toEqual({ proceed: true, post_quantum_grant: undefined });
   });
 
   it("blocks mixed recipients when encryption is required", async () => {
@@ -175,7 +175,7 @@ describe("check_scheduled_send", () => {
     );
 
     expect(consent).not.toHaveBeenCalled();
-    expect(result).toEqual({ proceed: true, allow_non_post_quantum: false });
+    expect(result).toEqual({ proceed: true, post_quantum_grant: undefined });
   });
 
   it("blocks outside recipients when encryption is required", async () => {
@@ -220,7 +220,7 @@ describe("check_scheduled_send", () => {
         false,
         lock_scope,
       ),
-    ).toEqual({ proceed: true, allow_non_post_quantum: false });
+    ).toEqual({ proceed: true, post_quantum_grant: undefined });
 
     show_lock("bob@example.com", "encrypted");
 
@@ -232,7 +232,7 @@ describe("check_scheduled_send", () => {
         false,
         null,
       ),
-    ).toEqual({ proceed: true, allow_non_post_quantum: false });
+    ).toEqual({ proceed: true, post_quantum_grant: undefined });
   });
 
   it("ignores a lock shown in another composer", async () => {
@@ -246,11 +246,17 @@ describe("check_scheduled_send", () => {
         false,
         create_recipient_lock_scope(),
       ),
-    ).toEqual({ proceed: true, allow_non_post_quantum: false });
+    ).toEqual({ proceed: true, post_quantum_grant: undefined });
   });
 
   it("runs post-quantum consent for Aster recipients", async () => {
-    consent.mockResolvedValue({ proceed: true, allow_non_post_quantum: true });
+    const grant = {
+      epoch: "e",
+      recipients: ["friend@astermail.org"],
+      identities: {},
+    };
+
+    consent.mockResolvedValue({ proceed: true, post_quantum_grant: grant });
 
     const result = await check_scheduled_send(
       ["friend@astermail.org"],
@@ -263,7 +269,7 @@ describe("check_scheduled_send", () => {
       ["friend@astermail.org"],
       "me@astermail.org",
     );
-    expect(result).toEqual({ proceed: true, allow_non_post_quantum: true });
+    expect(result).toEqual({ proceed: true, post_quantum_grant: grant });
   });
 
   it("stops when post-quantum consent is declined", async () => {
@@ -282,7 +288,7 @@ describe("check_scheduled_send", () => {
   it("passes an untrusted key block through to the caller", async () => {
     consent.mockResolvedValue({
       proceed: false,
-      allow_non_post_quantum: false,
+      post_quantum_grant: undefined,
       blocked_by: "errors.recipient_key_untrusted",
     });
 

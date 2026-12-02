@@ -88,6 +88,20 @@ describe("normalize_vault_fields (mobile vault compat)", () => {
     ]);
   });
 
+  it("keeps a long mobile legacy list when it adds the mobile key", () => {
+    const legacy = Array.from({ length: 40 }, (_, index) => `older-${index}`);
+    const normalized = normalize_vault_fields({
+      identity_key: ARMORED_KEY,
+      identity_private_key: "cmF3LWVkMjU1MTkta2V5",
+      legacy_identity_keys: legacy,
+    } as unknown as EncryptedVault);
+
+    expect(normalized.legacy_identity_keys).toEqual([
+      ...legacy,
+      "cmF3LWVkMjU1MTkta2V5",
+    ]);
+  });
+
   it("adds nothing when the mobile key already is the identity key", () => {
     const vault = {
       identity_key: "same",

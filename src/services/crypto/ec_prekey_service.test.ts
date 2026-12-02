@@ -233,15 +233,16 @@ describe("one-time prekey replenishment", () => {
     expect(h.api_get).toHaveBeenCalledTimes(2);
   });
 
-  it("uploads nothing and asks nothing without storage for the secrets", async () => {
+  it("uploads nothing and asks once per session without storage for the secrets", async () => {
     h.storage_available = false;
     h.api_get.mockResolvedValue({
       data: { accepted: true, available: 0, target: 20, max_upload: 20 },
     });
 
     await expect(replenish_ec_one_time_prekeys()).resolves.toBe(0);
+    await expect(replenish_ec_one_time_prekeys()).resolves.toBe(0);
 
-    expect(h.api_get).not.toHaveBeenCalled();
+    expect(h.api_get).toHaveBeenCalledTimes(1);
     expect(h.api_post).not.toHaveBeenCalled();
   });
 

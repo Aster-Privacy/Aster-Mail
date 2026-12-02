@@ -29,6 +29,7 @@ const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   trust: null as null | "entry" | "endorsed",
   pin_read_fails: false,
+  seal_fails: false,
   bundle_verification: {
     verdict: "verified" as "verified" | "legacy",
     format: "v2" as "v1" | "v2" | "hash",
@@ -79,6 +80,22 @@ vi.mock(
     };
   },
 );
+
+vi.mock("@/services/crypto/ratchet_send_io", async (import_original) => {
+  const actual =
+    await import_original<typeof import("@/services/crypto/ratchet_send_io")>();
+
+  return {
+    ...actual,
+    seal_lane_with_heal: async (
+      ...args: Parameters<typeof actual.seal_lane_with_heal>
+    ) => {
+      if (h.seal_fails) throw new Error("seal failed");
+
+      return actual.seal_lane_with_heal(...args);
+    },
+  };
+});
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: () => () => {},
@@ -194,6 +211,7 @@ function reset() {
   h.bundle = null;
   h.trust = null;
   h.pin_read_fails = false;
+  h.seal_fails = false;
   h.store.clear();
   h.bundle_verification = { verdict: "verified", format: "v2", strict: true };
 }
@@ -205,7 +223,11 @@ describe("recipient bundle trust", () => {
     const sender_vault = await make_vault();
 
     h.bundle = pq_bundle_for(await make_vault());
-    h.bundle_verification = { verdict: "verified", format: "v1", strict: false };
+    h.bundle_verification = {
+      verdict: "verified",
+      format: "v1",
+      strict: false,
+    };
 
     const data = await send(sender_vault);
 
@@ -233,7 +255,10 @@ describe("recipient bundle trust", () => {
 
   it("refuses to call a contact without a signed post-quantum key unsupported when its pin cannot be read", async () => {
     h.vault = await make_vault();
-    h.bundle = { ...pq_bundle_for(await make_vault()), pq_kem_public_key: null };
+    h.bundle = {
+      ...pq_bundle_for(await make_vault()),
+      pq_kem_public_key: null,
+    };
     h.pin_read_fails = true;
 
     await expect(
@@ -246,7 +271,8 @@ describe("recipient bundle trust", () => {
     h.bundle = pq_bundle_for(await make_vault());
     h.trust = "entry";
 
-    const identity = (h.bundle as { kem_identity_key: string }).kem_identity_key;
+    const identity = (h.bundle as { kem_identity_key: string })
+      .kem_identity_key;
 
     expect(await is_identity_bound_by_current_bundle(RECIPIENT, identity)).toBe(
       false,
@@ -258,7 +284,8 @@ describe("recipient bundle trust", () => {
     h.bundle = pq_bundle_for(await make_vault());
     h.trust = "endorsed";
 
-    const identity = (h.bundle as { kem_identity_key: string }).kem_identity_key;
+    const identity = (h.bundle as { kem_identity_key: string })
+      .kem_identity_key;
 
     expect(await is_identity_bound_by_current_bundle(RECIPIENT, identity)).toBe(
       true,
@@ -274,5 +301,24 @@ describe("recipient bundle trust", () => {
       await recipient_post_quantum_status(SENDER, RECIPIENT, "recipient"),
     ).toBe("supported");
     expect(await send(h.vault as EncryptedVault)).not.toBeNull();
+  });
+
+  it("stores the advanced send chain before sealing the lane", async () => {
+    h.vault = await make_vault();
+    h.bundle = pq_bundle_for(await make_vault());
+    h.trust = "entry";
+
+    expect(await send(h.vault as EncryptedVault)).not.toBeNull();
+
+    h.seal_fails = true;
+
+    await expect(send(h.vault as EncryptedVault)).rejects.toThrow();
+
+    const counters = [...h.store.values()]
+      .map((value) => value as { state?: { send_message_number?: number } })
+      .map((value) => value?.state?.send_message_number)
+      .filter((counter) => counter !== undefined);
+
+    expect(counters).toEqual([2]);
   });
 });

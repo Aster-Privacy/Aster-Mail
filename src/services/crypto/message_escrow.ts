@@ -288,6 +288,7 @@ interface BoundEscrowPayload {
   downgraded: boolean;
   account_unbound: boolean;
   sent_at?: number;
+  server_sent_at?: number;
 }
 
 export interface EscrowedPlaintext {
@@ -297,12 +298,14 @@ export interface EscrowedPlaintext {
   downgraded: boolean;
   account_unbound: boolean;
   sent_at?: number;
+  server_sent_at?: number;
 }
 
 export interface EscrowOpening {
   account_unbound?: boolean;
   account_bound?: boolean;
   sent_at?: number;
+  server_sent_at?: number;
 }
 
 function escrow_sent_at(value: unknown): number | undefined {
@@ -323,6 +326,8 @@ function encode_bound_payload(
   opening: EscrowOpening,
 ): Uint8Array {
   const sent_at = escrow_sent_at(opening.sent_at);
+  const server_sent_at =
+    sent_at !== undefined ? escrow_sent_at(opening.server_sent_at) : undefined;
   const header = JSON.stringify({
     s: normalize_sender(binding.sender),
     c: binding.conversation_id,
@@ -331,6 +336,7 @@ function encode_bound_payload(
     ...(opening.account_unbound === true ? { a: 1 } : {}),
     ...(opening.account_bound === true ? { b: 1 } : {}),
     ...(sent_at !== undefined ? { t: sent_at } : {}),
+    ...(server_sent_at !== undefined ? { r: server_sent_at } : {}),
   });
 
   return new TextEncoder().encode(`${header}\n${plaintext}`);
@@ -351,6 +357,7 @@ function decode_bound_payload(bytes: ArrayBuffer): BoundEscrowPayload | null {
       a?: unknown;
       b?: unknown;
       t?: unknown;
+      r?: unknown;
     };
 
     if (typeof header.s !== "string" || typeof header.c !== "string") {
@@ -365,6 +372,10 @@ function decode_bound_payload(bytes: ArrayBuffer): BoundEscrowPayload | null {
       downgraded: header.m === 1,
       account_unbound: header.a === 1 || header.b !== 1,
       sent_at: escrow_sent_at(header.t),
+      server_sent_at:
+        escrow_sent_at(header.t) !== undefined
+          ? escrow_sent_at(header.r)
+          : undefined,
     };
   } catch {
     return null;
@@ -386,7 +397,7 @@ async function post_escrow_entry(
   row_key: string,
   payload: Uint8Array,
   additional_data: Uint8Array,
-): Promise<void> {
+): Promise<boolean> {
   const nonce = crypto.getRandomValues(new Uint8Array(12));
 
   const ciphertext = await crypto.subtle.encrypt(
@@ -395,14 +406,20 @@ async function post_escrow_entry(
     payload,
   );
 
-  await api_client.post(`${API_BASE}/plaintext`, {
-    message_id: row_key,
-    encrypted_plaintext: array_to_base64(new Uint8Array(ciphertext)),
-    plaintext_nonce: array_to_base64(nonce),
-  });
+  const response = await api_client.post<{ durable?: boolean }>(
+    `${API_BASE}/plaintext`,
+    {
+      message_id: row_key,
+      encrypted_plaintext: array_to_base64(new Uint8Array(ciphertext)),
+      plaintext_nonce: array_to_base64(nonce),
+      durable: true,
+    },
+  );
 
   escrow_misses.delete(row_key);
   flush_escrow_misses();
+
+  return !response?.error && response?.data?.durable === true;
 }
 
 export async function upload_to_escrow(
@@ -412,42 +429,43 @@ export async function upload_to_escrow(
   unconfirmed_sender = false,
   downgraded = false,
   opening: EscrowOpening = {},
-): Promise<void> {
-  if (!dedupe_key || !plaintext) return;
+): Promise<boolean> {
+  if (!dedupe_key || !plaintext) return false;
 
   if (new TextEncoder().encode(plaintext).length > MAX_ESCROW_PLAINTEXT_BYTES) {
-    return;
+    return false;
   }
 
   const escrow_key = await get_escrow_key();
 
-  if (!escrow_key) return;
+  if (!escrow_key) return false;
 
   const verifying_key = await get_verifying_escrow_key();
+  const bound_durable = verifying_key
+    ? await post_escrow_entry(
+        verifying_key,
+        bound_escrow_key(dedupe_key),
+        encode_bound_payload(
+          binding,
+          plaintext,
+          unconfirmed_sender,
+          downgraded,
+          opening,
+        ),
+        escrow_aad_v3(dedupe_key),
+      )
+    : null;
 
-  if (verifying_key) {
-    await post_escrow_entry(
-      verifying_key,
-      bound_escrow_key(dedupe_key),
-      encode_bound_payload(
-        binding,
-        plaintext,
-        unconfirmed_sender,
-        downgraded,
-        opening,
-      ),
-      escrow_aad_v3(dedupe_key),
-    );
-  }
+  if (await unbound_escrow_writes_retired()) return bound_durable === true;
 
-  if (await unbound_escrow_writes_retired()) return;
-
-  await post_escrow_entry(
+  const unbound_durable = await post_escrow_entry(
     escrow_key,
     dedupe_key,
     new TextEncoder().encode(plaintext),
     escrow_aad_v2(dedupe_key),
   );
+
+  return unbound_durable && bound_durable !== false;
 }
 
 async function unbound_escrow_writes_retired(): Promise<boolean> {
@@ -577,6 +595,7 @@ async function adopt_bound_payload(
       downgraded: bound.downgraded,
       account_unbound: bound.account_unbound,
       sent_at: bound.sent_at,
+      server_sent_at: bound.server_sent_at,
     },
   );
 }
@@ -641,6 +660,7 @@ export async function fetch_from_escrow(
       downgraded: bound.downgraded,
       account_unbound: bound.account_unbound,
       sent_at: bound.sent_at,
+      server_sent_at: bound.server_sent_at,
     };
   }
 
@@ -705,6 +725,7 @@ export async function sync_escrow_to_cache(): Promise<void> {
         downgraded: payload.downgraded,
         account_unbound: payload.account_unbound,
         sent_at: payload.sent_at,
+        server_sent_at: payload.server_sent_at,
       },
     );
   }

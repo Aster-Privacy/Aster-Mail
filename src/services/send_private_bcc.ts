@@ -35,6 +35,7 @@ import {
 
 import { derive_own_public_key } from "@/utils/email_crypto";
 import { get_active_translations } from "@/lib/i18n/translations";
+import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
 
 export interface PrivateBccEncryption extends EncryptionResult {
   recipient_bodies?: Record<string, string>;
@@ -91,7 +92,7 @@ export async function encrypt_with_private_bcc(
   body: string,
   recipients: PrivateBccRecipients,
   sender_email: string,
-  allow_non_post_quantum = false,
+  post_quantum_grant?: PostQuantumGrant,
 ): Promise<PrivateBccEncryption> {
   const hidden = hidden_internal_bcc(recipients);
   const all = [
@@ -101,12 +102,7 @@ export async function encrypt_with_private_bcc(
   ];
 
   if (hidden.length === 0) {
-    return encrypt_for_recipients(
-      body,
-      all,
-      sender_email,
-      allow_non_post_quantum,
-    );
+    return encrypt_for_recipients(body, all, sender_email, post_quantum_grant);
   }
 
   const targets = shared_targets(recipients);
@@ -117,17 +113,19 @@ export async function encrypt_with_private_bcc(
     body,
     shared_internal.length > 0 ? shared_internal : [sender_email],
     sender_email,
-    allow_non_post_quantum,
+    post_quantum_grant,
   );
 
-  const recipient_bodies: Record<string, string> = {};
+  const recipient_bodies: Record<string, string> = {
+    ...shared.recipient_bodies,
+  };
 
   for (const recipient of hidden) {
     const own = await encrypt_for_recipients(
       body,
       [recipient],
       sender_email,
-      allow_non_post_quantum,
+      post_quantum_grant,
     );
 
     if (!own.is_encrypted) {

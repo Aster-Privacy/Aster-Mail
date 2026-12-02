@@ -78,6 +78,7 @@ describe("post-quantum downgrade consent", () => {
       downgraded: [],
       untrusted: [],
       unreadable: [],
+      identities: {},
     });
   });
 
@@ -134,7 +135,7 @@ describe("post-quantum downgrade consent", () => {
     const consent = await ensure_post_quantum_consent([classical], sender);
 
     expect(consent.proceed).toBe(true);
-    expect(consent.allow_non_post_quantum).toBe(true);
+    expect(consent.post_quantum_grant?.recipients).toEqual([classical]);
     expect(seen).toEqual([]);
   });
 
@@ -144,7 +145,7 @@ describe("post-quantum downgrade consent", () => {
     const consent = await ensure_post_quantum_consent([stripped], undefined);
 
     expect(consent.proceed).toBe(true);
-    expect(consent.allow_non_post_quantum).toBe(false);
+    expect(consent.post_quantum_grant).toBeUndefined();
   });
 
   it("blocks when a recipient status check fails", async () => {
@@ -162,7 +163,7 @@ describe("post-quantum downgrade consent", () => {
 
     expect(consent).toEqual({
       proceed: false,
-      allow_non_post_quantum: false,
+      post_quantum_grant: undefined,
       blocked_by: "errors.key_trust_check_failed",
     });
     expect(prompt).not.toHaveBeenCalled();
@@ -182,7 +183,7 @@ describe("post-quantum downgrade consent", () => {
     expect(coverage.missing).toEqual([]);
     expect(consent).toEqual({
       proceed: false,
-      allow_non_post_quantum: false,
+      post_quantum_grant: undefined,
       blocked_by: "errors.recipient_key_untrusted",
     });
     expect(prompt).not.toHaveBeenCalled();
@@ -200,7 +201,7 @@ describe("post-quantum downgrade consent", () => {
 
     expect(consent).toEqual({
       proceed: false,
-      allow_non_post_quantum: false,
+      post_quantum_grant: undefined,
       blocked_by: "errors.key_trust_check_failed",
     });
     expect(prompt).not.toHaveBeenCalled();

@@ -238,6 +238,7 @@ export function create_account_message_source(): ExportSource {
             current_email,
             item.id,
             item.created_at,
+            item,
           );
 
           if (!readable) {
