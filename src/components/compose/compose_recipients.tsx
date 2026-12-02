@@ -926,7 +926,7 @@ export function ComposeFormFields({
 
   return (
     <>
-      <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+      <div className="px-4 py-2 aster_field_row">
         <RecipientField
           show_cc_bcc_buttons
           all_recipients={compose_all_recipients}
@@ -951,7 +951,7 @@ export function ComposeFormFields({
       </div>
 
       {compose.visibility.cc && (
-        <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+        <div className="px-4 py-2 aster_field_row">
           <RecipientField
             all_recipients={compose_all_recipients}
             contacts={compose.contacts}
@@ -974,7 +974,7 @@ export function ComposeFormFields({
       )}
 
       {compose.visibility.bcc && (
-        <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+        <div className="px-4 py-2 aster_field_row">
           <RecipientField
             all_recipients={compose_all_recipients}
             contacts={compose.contacts}
@@ -1001,7 +1001,7 @@ export function ComposeFormFields({
         recipients={compose_all_recipients}
       />
 
-      <div className="flex items-start gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+      <div className="flex items-start gap-2 px-4 py-2 aster_field_row">
         <button
           className="text-sm flex-shrink-0 py-1.5 text-txt-tertiary cursor-text"
           type="button"
