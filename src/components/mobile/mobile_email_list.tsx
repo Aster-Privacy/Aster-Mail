@@ -54,6 +54,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { FilterEmptyState } from "@/components/email/inbox/filter_empty_state";
 import { haptic_impact } from "@/native/haptic_feedback";
 import { use_platform } from "@/hooks/use_platform";
+import { should_prefetch_on_scroll } from "@/lib/scroll_prefetch";
 import {
   average_measured_height,
   compute_mobile_list_window,
@@ -383,14 +384,14 @@ export const MobileEmailList = memo(function MobileEmailList({
 
     const handle_scroll = () => {
       if (has_more && !is_loading_more) {
-        const { scrollTop, scrollHeight, clientHeight } = el;
-
-        if (scrollTop > 0) {
-          const scrolled_ratio = (scrollTop + clientHeight) / scrollHeight;
-
-          if (scrolled_ratio > 0.8) {
-            on_load_more();
-          }
+        if (
+          should_prefetch_on_scroll({
+            scroll_top: el.scrollTop,
+            scroll_height: el.scrollHeight,
+            client_height: el.clientHeight,
+          })
+        ) {
+          on_load_more();
         }
       }
       set_show_jump_to_top(el.scrollTop > 800);
