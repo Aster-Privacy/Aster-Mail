@@ -25,6 +25,8 @@ import {
   reprotect_pgp_key,
 } from "./key_manager_pgp_keygen";
 import {
+  is_armored_private_key,
+  key_identity,
   private_key_unlocks,
   retained_identity_key_materials,
 } from "./identity_key_materials";
@@ -206,6 +208,32 @@ export async function reseal_recovery_vault(
 
     if (resealed) changed = true;
     previous_keys.push(resealed ?? armored);
+  }
+
+  const held_ids = new Set<string>();
+
+  for (const armored of [vault.identity_key, ...previous_keys]) {
+    if (armored) held_ids.add(await key_identity(armored));
+  }
+
+  for (const legacy of source.legacy_identity_keys ?? []) {
+    if (!is_armored_private_key(legacy)) continue;
+
+    const id = await key_identity(legacy);
+
+    if (held_ids.has(id)) continue;
+    held_ids.add(id);
+
+    const resealed = await reseal_key(
+      legacy,
+      unlocked_keys,
+      new_password,
+      usable_previous,
+    );
+
+    if (!resealed) continue;
+    changed = true;
+    previous_keys.push(resealed);
   }
 
   vault.previous_keys = previous_keys;

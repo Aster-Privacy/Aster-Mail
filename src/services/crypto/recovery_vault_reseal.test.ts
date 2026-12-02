@@ -121,6 +121,35 @@ async function make_vault(): Promise<{
 
 describe("reseal_recovery_vault", () => {
   it(
+    "relocks a legacy key that previous keys do not hold",
+    async () => {
+      const { vault, identity } = await make_vault();
+      const legacy = await make_key("legacy");
+
+      vault.legacy_identity_keys = [legacy.locked];
+
+      const result = await reseal_recovery_vault(
+        vault,
+        new Map([
+          [identity.locked, identity.unlocked],
+          [legacy.locked, legacy.unlocked],
+        ]),
+        NEW_PASSPHRASE,
+        null,
+      );
+      const relocked: string[] = [];
+
+      for (const key of result.vault.previous_keys ?? []) {
+        if ((await fingerprint_of(key)) === legacy.fingerprint) relocked.push(key);
+      }
+
+      expect(relocked).toHaveLength(1);
+      expect(await opens_with(relocked[0], NEW_PASSPHRASE)).toBe(true);
+    },
+    LONG_TEST,
+  );
+
+  it(
     "reseals a backup that holds more keys than the cap without dropping any",
     async () => {
       const { vault, identity } = await make_vault();
