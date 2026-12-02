@@ -11584,6 +11584,8 @@ export const tr = {
       "İleti parolası çok zayıf, bu yüzden ileti gönderilmedi. En az 12 karakter kullanın ve bir rakam, bir sembol ya da büyük ve küçük harfler ekleyin.",
     recipient_key_untrusted:
       "Bir alıcının şifreleme anahtarı değişti, bu yüzden ileti gönderilmedi. Göndermek için değişikliği bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    recipient_lane_key_refused:
+      "Bir alıcının yayımladığı şifreleme anahtarı doğrulamayı geçemedi, bu yüzden ileti gönderilmedi. Alıcı Aster'ı açıp yeni anahtarlar yayımlayana kadar yeniden göndermek işe yaramaz. Taslağınız kaydedildi.",
     recipient_key_unreadable:
       "Bir alıcının kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden ileti gönderilmedi. Göndermek için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
     key_trust_check_failed:

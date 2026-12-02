@@ -78,6 +78,7 @@ import { load_ratchet_state, save_ratchet_state } from "./ratchet_state_store";
 import { sync_ratchet_to_server } from "./ratchet_sync";
 import {
   KeyPinUnavailableError,
+  LaneKeyRecordRefusedError,
   RecipientPinUnreadableError,
   RecipientKeyUntrustedError,
   RecoveryLaneUnavailableError,
@@ -933,7 +934,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
         recovery_keys,
         recovery_lane_transcript(encrypted, Date.now()),
       );
-    } catch {
+    } catch (err) {
+      if (err instanceof LaneKeyRecordRefusedError) throw err;
       throw new RecoveryLaneUnavailableError(recipient_email);
     } finally {
       zero_uint8_array(message_key);
@@ -989,6 +991,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
   } catch (err) {
     if (
       err instanceof RecoveryLaneUnavailableError ||
+      err instanceof LaneKeyRecordRefusedError ||
       err instanceof RecipientKeyUntrustedError ||
       err instanceof KeyPinUnavailableError ||
       err instanceof RatchetLookupUnavailableError ||

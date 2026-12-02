@@ -63,6 +63,7 @@ import {
 } from "./send_queue_recipients";
 import { is_internal_recipient } from "./recipient_classification";
 import { RatchetLookupUnavailableError } from "./crypto/ratchet_lookup_outcome";
+import { LaneKeyRecordRefusedError } from "./crypto/ratchet_types";
 import { find_consent_mismatches } from "./crypto/post_quantum_consent_binding";
 import {
   find_unregistered_aster_addresses,
@@ -83,6 +84,13 @@ import { get_active_translations } from "@/lib/i18n/translations";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 
 function map_ratchet_error(err: unknown): unknown {
+  if (err instanceof LaneKeyRecordRefusedError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_lane_key_refused,
+    );
+  }
+
   if (err instanceof RecoveryLaneUnavailableError) {
     return create_error(
       "encryption_failed",

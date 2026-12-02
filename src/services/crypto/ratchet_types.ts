@@ -47,6 +47,13 @@ export class RecoveryLaneUnavailableError extends Error {
   }
 }
 
+export class LaneKeyRecordRefusedError extends Error {
+  constructor(identity_public: string) {
+    super(`lane key record refused for ${identity_public}`);
+    this.name = "LaneKeyRecordRefusedError";
+  }
+}
+
 export class RecipientKeyUntrustedError extends Error {
   readonly recipient_email: string;
 

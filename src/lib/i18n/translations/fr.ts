@@ -11821,6 +11821,8 @@ export const fr = {
       "Le mot de passe du message est trop faible, le message n'a donc pas été envoyé. Utilisez au moins 12 caractères, avec un chiffre, un symbole ou des majuscules et des minuscules.",
     recipient_key_untrusted:
       "La clé de chiffrement d'un destinataire a changé, le message n'a donc pas été envoyé. Pour l'envoyer, confirmez le changement avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
+    recipient_lane_key_refused:
+      "La clé de chiffrement publiée d'un destinataire n'a pas passé la vérification, le message n'a donc pas été envoyé. Le renvoyer ne fonctionnera pas tant qu'il n'aura pas ouvert Aster pour publier de nouvelles clés. Votre brouillon est enregistré.",
     recipient_key_unreadable:
       "La clé de chiffrement enregistrée d'un destinataire est illisible sur cet appareil, le message n'a donc pas été envoyé. Pour l'envoyer, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
     key_trust_check_failed:

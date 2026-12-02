@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { on_vault_cleared } from "./memory_key_store";
+import { LaneKeyRecordRefusedError } from "./ratchet_types";
 import {
   LANE_KEY_LIFETIME_SECONDS,
   LANE_KEY_ROTATE_AFTER_SECONDS,
@@ -104,31 +105,36 @@ export async function fetch_recipient_lane_key(
       : null;
   }
 
-  let key: LaneKeyPublic | null = null;
-  let settled = false;
+  arm_vault_listener();
 
-  try {
-    arm_vault_listener();
-
-    const response = await api_client.get<{ record: string }>(
+  const response = await api_client
+    .get<{ record?: string }>(
       `${LANE_KEY_API}?identity=${encodeURIComponent(identity_public)}`,
-    );
+    )
+    .catch(() => null);
 
-    if (!response.error && response.data?.record) {
-      key = verify_lane_key_record(
-        response.data.record,
-        identity_public,
-        now_seconds(),
-      );
-      settled = key !== null || is_expired_record(response.data.record, identity_public);
-    } else {
-      settled = response.status === 404 || response.code === "NOT_FOUND";
+  if (!response) throw new LaneKeyLookupUnavailableError();
+  if (response.error) {
+    if (response.status === 404 || response.code === "NOT_FOUND") {
+      recipient_cache.set(identity_public, {
+        key: null,
+        fetched_at: Date.now(),
+      });
+
+      return null;
     }
-  } catch {
-    key = null;
+
+    throw new LaneKeyLookupUnavailableError();
   }
 
-  if (!settled) throw new LaneKeyLookupUnavailableError();
+  const record = response.data?.record;
+  const key = record
+    ? verify_lane_key_record(record, identity_public, now_seconds())
+    : null;
+
+  if (record && !key && !is_expired_record(record, identity_public)) {
+    throw new LaneKeyRecordRefusedError(identity_public);
+  }
 
   recipient_cache.set(identity_public, { key, fetched_at: Date.now() });
 

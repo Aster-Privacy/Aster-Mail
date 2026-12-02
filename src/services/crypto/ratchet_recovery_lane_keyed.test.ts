@@ -27,6 +27,8 @@ const server = vi.hoisted(() => ({
   lane_key_pins: new Set<string>(),
   lane_key_pin_unreadable: false,
   recipient_unavailable: false,
+  recipient_empty: false,
+  recipient_network_down: false,
 }));
 
 vi.mock("./ratchet_lane_sender_pin", () => ({
@@ -47,9 +49,11 @@ vi.mock("@/services/api/client", () => ({
         return { data: { keys: server.own_rows } };
       }
       if (url.includes("/lane-key?identity=")) {
+        if (server.recipient_network_down) throw new TypeError("offline");
         if (server.recipient_unavailable) {
           return { error: "unavailable", status: 503 };
         }
+        if (server.recipient_empty) return { data: { record: "" } };
 
         return server.recipient_record
           ? { data: { record: server.recipient_record } }
@@ -81,7 +85,12 @@ import {
   seal_lane_key_private,
   verify_lane_key_record,
 } from "./ratchet_lane_key";
-import { ensure_lane_key_current } from "./ratchet_lane_key_store";
+import {
+  LaneKeyLookupUnavailableError,
+  ensure_lane_key_current,
+  fetch_recipient_lane_key,
+} from "./ratchet_lane_key_store";
+import { LaneKeyRecordRefusedError } from "./ratchet_types";
 import {
   open_recovery_lane,
   open_unauthenticated_recovery_lane,
@@ -142,6 +151,8 @@ beforeEach(() => {
   server.lane_key_pins.clear();
   server.lane_key_pin_unreadable = false;
   server.recipient_unavailable = false;
+  server.recipient_empty = false;
+  server.recipient_network_down = false;
   vi.useRealTimers();
 });
 
@@ -415,6 +426,49 @@ describe("sending picks the lane format from the recipient", () => {
         inputs.transcript,
       ),
     ).rejects.toThrow();
+  });
+
+  it("reads a 200 with an empty record as no lane key", async () => {
+    server.recipient_empty = true;
+
+    const lane = await seal_lane_with_heal(
+      inputs.plaintext,
+      inputs.conversation_id,
+      sender,
+      RECIPIENT_EMAIL,
+      { identity_public: inputs.recipient_identity_public },
+      inputs.transcript,
+    );
+
+    expect(lane?.v).toBe(RECOVERY_LANE_VERSION);
+  });
+
+  it("refuses a record that fails verification as a final answer", async () => {
+    vi.useFakeTimers({ now: NOW * 1000, toFake: ["Date"] });
+    const tampered = base64_to_array(expected.record);
+
+    tampered[tampered.length - 1] ^= 0xff;
+    server.recipient_record = array_to_base64(tampered);
+
+    const refusal = await fetch_recipient_lane_key(
+      "refused-" + inputs.recipient_identity_public,
+    ).catch((err: unknown) => err);
+
+    expect(refusal).toBeInstanceOf(LaneKeyRecordRefusedError);
+    expect(refusal).not.toBeInstanceOf(LaneKeyLookupUnavailableError);
+  });
+
+  it("reports a network error or a 5xx as unavailable", async () => {
+    server.recipient_network_down = true;
+    await expect(
+      fetch_recipient_lane_key("offline-" + inputs.recipient_identity_public),
+    ).rejects.toBeInstanceOf(LaneKeyLookupUnavailableError);
+
+    server.recipient_network_down = false;
+    server.recipient_unavailable = true;
+    await expect(
+      fetch_recipient_lane_key("down-" + inputs.recipient_identity_public),
+    ).rejects.toBeInstanceOf(LaneKeyLookupUnavailableError);
   });
 
   it("keeps the current lane format when no lane key is published", async () => {
