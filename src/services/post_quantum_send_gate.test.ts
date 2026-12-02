@@ -49,7 +49,19 @@ vi.mock("@/services/crypto/ratchet_manager", async (importOriginal) => {
   return {
     ...actual,
     encrypt_for_ratchet_recipient: vi.fn(async () => h.ratchet_result),
-    build_ratchet_envelope: vi.fn(() => "ratchet-envelope"),
+    build_ratchet_envelope: vi.fn(() =>
+      JSON.stringify({
+        type: "double_ratchet_v2",
+        sender_identity_key: "identity",
+        recipients: {
+          "recipient@astermail.org": {
+            ciphertext: "c",
+            nonce: "n",
+            header: {},
+          },
+        },
+      }),
+    ),
     recipient_supports_post_quantum: vi.fn(async () => h.supports_pq),
     recipient_post_quantum_status: vi.fn(async () =>
       h.supports_pq ? "supported" : "unsupported",
@@ -129,7 +141,15 @@ describe("fail-closed post-quantum send gate", () => {
     const result = await encrypt_for_recipients("body", [recipient], sender);
 
     expect(result.is_encrypted).toBe(true);
-    expect(result.encrypted_body).toBe("ratchet-envelope");
+    expect(result.encrypted_body).toBe(
+      JSON.stringify({
+        type: "double_ratchet_v2",
+        sender_identity_key: "identity",
+        recipients: {
+          [recipient]: { ciphertext: "c", nonce: "n", header: {} },
+        },
+      }),
+    );
   });
 
   it("refuses a ratchet send that would fall back to classical key agreement", async () => {
@@ -162,7 +182,15 @@ describe("fail-closed post-quantum send gate", () => {
     );
 
     expect(result.is_encrypted).toBe(true);
-    expect(result.encrypted_body).toBe("ratchet-envelope");
+    expect(result.encrypted_body).toBe(
+      JSON.stringify({
+        type: "double_ratchet_v2",
+        sender_identity_key: "identity",
+        recipients: {
+          [recipient]: { ciphertext: "c", nonce: "n", header: {} },
+        },
+      }),
+    );
   });
 
   it("refuses the internal PGP fallback when the ratchet path is unavailable", async () => {
