@@ -70,7 +70,7 @@ describe("user chosen blue stays blue", () => {
     expect(hex_to_variant("#3B82F6")).toBe("custom");
   });
 
-  it("keeps other presets on their named variant", () => {
-    expect(hex_to_variant("#ef4444")).not.toBe("custom");
+  it("renders other presets with their own hex too", () => {
+    expect(hex_to_variant("#ef4444")).toBe("custom");
   });
 });

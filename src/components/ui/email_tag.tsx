@@ -21,10 +21,7 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { TagColorVariant, TagIconName, TagVariant } from "@aster/ui";
 
-import {
-  TAG_ICON_GROUPS as ui_tag_icon_groups,
-  hex_to_variant as ui_hex_to_variant,
-} from "@aster/ui";
+import { TAG_ICON_GROUPS as ui_tag_icon_groups } from "@aster/ui";
 
 import { normalize_hex } from "@/lib/color_wheel";
 
@@ -58,10 +55,4 @@ export function tag_color_label_key(variant: TagColorVariant): TranslationKey {
 
 export function tag_icon_label_key(icon: TagIconName): TranslationKey {
   return `common.tag_icon_${icon.replace(/-/g, "_")}` as TranslationKey;
-}
-
-export function hex_to_variant(hex: string): TagVariant {
-  const variant = ui_hex_to_variant(hex);
-
-  return variant === "blue" ? "custom" : variant;
 }
