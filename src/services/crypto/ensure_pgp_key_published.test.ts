@@ -41,6 +41,15 @@ import {
   get_passphrase_from_memory,
   is_vault_owned_by,
 } from "@/services/crypto/memory_key_store";
+import {
+  adopt_refreshed_vault,
+  fetch_refreshed_vault,
+} from "@/services/crypto/vault_refresh";
+
+vi.mock("@/services/crypto/vault_refresh", () => ({
+  fetch_refreshed_vault: vi.fn(async () => null),
+  adopt_refreshed_vault: vi.fn(async () => true),
+}));
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
@@ -148,6 +157,101 @@ describe("ensure_pgp_key_published", () => {
         current_public_key: null,
       },
     });
+    vi.mocked(fetch_refreshed_vault).mockResolvedValue(null);
+    vi.mocked(adopt_refreshed_vault).mockResolvedValue(true);
+  });
+
+  async function dropped_published_key(): Promise<string> {
+    const dropped = await generate_armored_private_key();
+
+    return (await openpgp.readPrivateKey({ armoredKey: dropped }))
+      .toPublic()
+      .armor();
+  }
+
+  function refreshed_with(vault: Record<string, unknown>) {
+    return {
+      vault,
+      encrypted_vault: "enc",
+      vault_nonce: "nonce",
+      user_id: "test-account-id",
+    } as never;
+  }
+
+  it("adopts a newer vault instead of republishing an older key", async () => {
+    const stale = await generate_armored_private_key();
+    const rotated = await generate_armored_private_key();
+    const rotated_public = (
+      await openpgp.readPrivateKey({ armoredKey: rotated })
+    )
+      .toPublic()
+      .armor();
+
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: stale,
+      previous_keys: [],
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: { fingerprint: "NEW", public_key_armored: rotated_public },
+    });
+    const refreshed = refreshed_with({
+      identity_key: rotated,
+      previous_keys: [stale],
+    });
+
+    vi.mocked(fetch_refreshed_vault).mockResolvedValue(refreshed);
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("already_published");
+    expect(republish_pgp_key).not.toHaveBeenCalled();
+    expect(adopt_refreshed_vault).toHaveBeenCalledWith(refreshed);
+  });
+
+  it("does not republish when the vault cannot be refreshed", async () => {
+    const armored = await generate_armored_private_key();
+
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: armored,
+      previous_keys: [],
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: {
+        fingerprint: "OLD",
+        public_key_armored: await dropped_published_key(),
+      },
+    });
+    vi.mocked(fetch_refreshed_vault).mockRejectedValue(new Error("offline"));
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("already_published");
+    expect(republish_pgp_key).not.toHaveBeenCalled();
+  });
+
+  it("does not republish when the refreshed vault holds a different identity", async () => {
+    const armored = await generate_armored_private_key();
+    const other = await generate_armored_private_key();
+
+    vi.mocked(get_vault_from_memory).mockReturnValue({
+      identity_key: armored,
+      previous_keys: [],
+    } as never);
+    vi.mocked(api_client.get).mockResolvedValue({
+      data: {
+        fingerprint: "OLD",
+        public_key_armored: await dropped_published_key(),
+      },
+    });
+    vi.mocked(fetch_refreshed_vault).mockResolvedValue(
+      refreshed_with({ identity_key: other, previous_keys: [] }),
+    );
+
+    const result = await ensure_pgp_key_published();
+
+    expect(result).toBe("already_published");
+    expect(republish_pgp_key).not.toHaveBeenCalled();
+    expect(adopt_refreshed_vault).not.toHaveBeenCalled();
   });
 
   it("republishes the vault PGP key when the server has none", async () => {
@@ -368,6 +472,9 @@ describe("ensure_pgp_key_published", () => {
     vi.mocked(republish_pgp_key).mockResolvedValue({
       data: { fingerprint: "NEW", success: true },
     });
+    vi.mocked(fetch_refreshed_vault).mockResolvedValue(
+      refreshed_with({ identity_key: armored, previous_keys: [] }),
+    );
 
     const result = await ensure_pgp_key_published();
 

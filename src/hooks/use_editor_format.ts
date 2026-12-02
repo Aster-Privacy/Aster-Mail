@@ -43,7 +43,10 @@ import {
   is_inline_toggle_command,
   toggle_inline_format,
 } from "@/hooks/editor_inline_toggle";
-import { remove_highlight_in_range } from "@/hooks/editor_highlight";
+import {
+  clear_highlights_for_remove_format,
+  remove_highlight_in_range,
+} from "@/hooks/editor_highlight";
 
 const ZERO_WIDTH_SPACE = "\u200B";
 
@@ -521,10 +524,45 @@ export function use_editor_format(
     [exec_format],
   );
 
+  const strip_selected_highlights = useCallback(() => {
+    const editor = editor_ref.current;
+
+    if (!editor || is_plain_text_mode) return;
+
+    const current = window.getSelection();
+
+    if (
+      !current ||
+      current.rangeCount === 0 ||
+      !editor.contains(current.anchorNode)
+    ) {
+      restore_selection();
+    }
+
+    const selection = window.getSelection();
+    const range =
+      selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+
+    if (
+      !selection ||
+      !range ||
+      range.collapsed ||
+      !editor.contains(range.commonAncestorContainer)
+    ) {
+      return;
+    }
+
+    const next = clear_highlights_for_remove_format(editor, range);
+
+    selection.removeAllRanges();
+    selection.addRange(next);
+  }, [editor_ref, is_plain_text_mode, restore_selection]);
+
   const remove_formatting = useCallback(() => {
+    strip_selected_highlights();
     exec_format("removeFormat");
     exec_format("unlink");
-  }, [exec_format]);
+  }, [strip_selected_highlights, exec_format]);
 
   const insert_link = useCallback(
     (url: string, text?: string) => {
