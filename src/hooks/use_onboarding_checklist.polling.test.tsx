@@ -144,18 +144,33 @@ describe("use_onboarding_checklist polling", () => {
     await mount();
     expect(mocks.fetches).toBe(1);
 
-    await advance(60_000);
+    await advance(180_000);
     expect(mocks.fetches).toBe(4);
 
+    await advance(30_000);
     await focus_window();
     expect(mocks.fetches).toBe(5);
+  });
+
+  it("ignores focus events right after a load", async () => {
+    await mount();
+    expect(mocks.fetches).toBe(1);
+
+    await focus_window();
+    await advance(10_000);
+    await focus_window();
+    expect(mocks.fetches).toBe(1);
+
+    await advance(20_000);
+    await focus_window();
+    expect(mocks.fetches).toBe(2);
   });
 
   it("notices a task completed on the server while polling", async () => {
     await mount();
     mocks.state = make_state({ first_email: true });
 
-    await advance(20_000);
+    await advance(60_000);
     expect(checklist.state?.tasks.first_email).toBe(true);
   });
 
@@ -163,7 +178,7 @@ describe("use_onboarding_checklist polling", () => {
     await mount();
     mocks.state = make_state(ALL_DONE);
 
-    await advance(20_000);
+    await advance(60_000);
     expect(mocks.fetches).toBe(2);
 
     await advance(600_000);
