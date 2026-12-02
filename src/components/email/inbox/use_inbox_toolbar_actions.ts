@@ -1163,6 +1163,8 @@ export function use_inbox_toolbar_actions({
     handle_empty_trash: delete_actions.handle_empty_trash,
     confirm_empty_trash: delete_actions.confirm_empty_trash,
     cancel_empty_trash: delete_actions.cancel_empty_trash,
+    dont_ask_empty_trash: delete_actions.dont_ask_empty_trash,
+    set_dont_ask_empty_trash: delete_actions.set_dont_ask_empty_trash,
     handle_toolbar_mark_read,
     handle_toolbar_mark_unread,
     handle_toolbar_toggle_star,
