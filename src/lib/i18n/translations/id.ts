@@ -6549,6 +6549,36 @@ export const id: Translations = {
     failed_save_profile_color: "Pilihan warna Anda tidak tersimpan. Coba lagi.",
     failed_upload_image: "Unggahan tidak selesai. Coba lagi.",
     image_load_failed: "Gambar ini tidak dapat dimuat. Coba segarkan halaman.",
+    safety_number_compare: "Bandingkan nomor keamanan",
+    safety_number_section_title: "Enkripsi",
+    safety_number: "Nomor keamanan",
+    safety_number_not_verified: "Belum diverifikasi",
+    safety_number_verified: "Terverifikasi",
+    safety_number_status_changed: "Berubah",
+    safety_number_changed: "Nomor keamanan berubah",
+    safety_number_description:
+      "Agar hanya {{name}} yang dapat membaca email terenkripsi Anda, bandingkan nomor ini dengan nomor di perangkat {{name}}, secara langsung atau melalui panggilan.",
+    safety_number_changed_description:
+      "Kunci akun {{name}} berubah. Email Anda tetap terenkripsi. Agar tidak ada orang lain yang memegang kunci {{name}}, bandingkan nomor keamanan lagi.",
+    safety_number_unavailable:
+      "Nomor keamanan belum tersedia saat ini. Coba lagi nanti.",
+    safety_number_copy: "Salin nomor",
+    safety_number_mark_verified: "Tandai sebagai terverifikasi",
+    safety_number_clear: "Hapus verifikasi",
+    safety_number_save_failed: "Verifikasi tidak tersimpan. Coba lagi.",
+    app_you_are_here: "Anda di sini",
+    recovery_email_readable_notice:
+      "Agar pesan verifikasi dan pengaturan ulang kata sandi dapat dikirim ke alamat ini, Aster Mail menyimpan salinan alamat tersebut yang dapat dibaca di server.",
+    recovery_email_delivery_description:
+      "Agar Anda menerima pesan pengaturan ulang kata sandi dan pesan akun di alamat ini, Aster Mail perlu menyimpan salinan alamat tersebut yang dapat dibaca di server.",
+    recovery_email_delivery_allow: "Izinkan email pemulihan",
+    recovery_email_delivery_allowed: "Email pemulihan aktif untuk alamat ini.",
+    recovery_email_delivery_failed:
+      "Email pemulihan tidak dapat diaktifkan. Coba lagi.",
+    unsubscribe_dialog_title: "Buka halaman berhenti berlangganan?",
+    unsubscribe_dialog_body:
+      "Halaman ini dikelola oleh pengirim. Dengan membukanya, pengirim tahu bahwa alamat Anda aktif, dan halaman mungkin meminta Anda mengonfirmasi sebelum berhenti berlangganan.",
+    unsubscribe_dialog_open: "Buka halaman",
   },
   passkeys: {
     section_title: "Passkey dan kunci keamanan",
@@ -7156,8 +7186,6 @@ export const id: Translations = {
       "Email pemulihan diperlukan untuk membuat akun tambahan. Ini membantu melindungi semua akun Anda.",
     recovery_email_required_notice:
       "Email pemulihan diperlukan untuk mencegah spam.",
-    account_flagged_notice:
-      "Sistem keamanan otomatis kami untuk sementara membatasi akun Anda, sehingga beberapa fitur mungkin tidak tersedia. Fitur akun lainnya tetap berfungsi seperti biasa. Jika menurut Anda ini keliru, hubungi hello@astermail.org.",
     username_min_length: "Gunakan setidaknya 3 karakter.",
     username_max_length: "Gunakan kurang dari 40 karakter.",
     username_alphanumeric:
@@ -7524,6 +7552,14 @@ export const id: Translations = {
       "Email modern yang terenkripsi untuk Anda dan tidak dapat dibaca orang lain.",
     last_updated: "Terakhir diperbarui: {{date}}",
     backup_email_placeholder: "backup@email.com",
+    sign_in_older_method_requested:
+      "Server meminta perangkat ini memakai metode masuk yang lebih lama untuk akun Anda, jadi Anda belum masuk. Hal ini seharusnya tidak terjadi kecuali Anda mengubah kata sandi di perangkat lain. Jika Anda mengubahnya, masuk lagi untuk melanjutkan. Jika tidak, jangan masuk di perangkat ini, dan hubungi dukungan.",
+    sign_in_enhanced_required:
+      "Aster Mail tidak dapat menggunakan perlindungan masuk yang ditingkatkan, jadi Anda belum masuk. Perangkat ini hanya masuk ke akun ini dengan perlindungan yang ditingkatkan. Coba lagi dalam beberapa menit.",
+    checkout_link_expired:
+      "Tautan masuk ini sudah kedaluwarsa. Masuk dengan nama pengguna dan kata sandi Anda.",
+    addresses_step_check_failed:
+      "Pemeriksaan keamanan tidak selesai. Coba lagi, atau lewati langkah ini.",
   },
 
   errors: {
@@ -7789,7 +7825,7 @@ export const id: Translations = {
       "File PST ini tidak berisi email yang dapat dibaca. Coba ekspor lain.",
     no_data_in_csv: "File CSV ini tidak memiliki baris data. Coba file lain.",
     email_skipped_size:
-      "Email {{number}} dilewati karena melebihi batas 50 MB. Proses impor lainnya tetap dilanjutkan.",
+      "Email {{number}} dilewati karena melebihi batas {{limit}} MB. Proses impor lainnya tetap dilanjutkan.",
     failed_parse_email:
       "Email {{number}} tidak dapat dibaca: {{error}}. Proses impor lainnya tetap dilanjutkan.",
     failed_parse_pst:
@@ -7860,6 +7896,11 @@ export const id: Translations = {
     note_too_large: "Catatan ini terlalu panjang. Persingkat, lalu coba lagi.",
     number_out_of_range: "Masukkan bilangan bulat dari {{min}} hingga {{max}}.",
     invalid_date: "Masukkan tanggal yang valid.",
+    sent_copy_keys_missing:
+      "Akun Anda tidak memiliki kunci enkripsi yang dipublikasikan, sehingga salinan pesan ini di folder Terkirim mungkin tidak dapat dibuka di perangkat Anda yang lain.",
+    recipient_lane_key_refused:
+      "Kunci enkripsi yang dipublikasikan penerima tidak lolos verifikasi, sehingga pesan tidak terkirim. Mengirim ulang tidak akan berhasil sampai mereka membuka Aster dan memublikasikan kunci baru. Draf Anda tersimpan.",
+    domain_www_prefix: "Masukkan domain Anda tanpa www.",
   },
 
   mail_rules: {
@@ -8210,7 +8251,6 @@ export const id: Translations = {
     panel_previous_month: "Bulan sebelumnya",
     panel_next_month: "Bulan berikutnya",
     panel_open_event: "Buka di Kalender",
-    panel_set_up: "Siapkan Aster Calendar untuk melihat acara Anda di sini.",
     beta_waitlist_start: "Beta diperkirakan dimulai pada 1 November.",
     beta_waitlist_features_title: "Fitur yang disertakan",
     beta_waitlist_info_title: "Tentang beta Kalender",
@@ -8360,6 +8400,16 @@ export const id: Translations = {
     invite_card_reply_confirm:
       "Respons Anda akan dikirim kepada {{organizer}}, bukan kepada pengirim, {{sender}}. Kirim hanya jika Anda mempercayai penyelenggara ini.",
     invite_card_reply_confirm_send: "Kirim respons",
+    panel_previous_day: "Hari sebelumnya",
+    panel_next_day: "Hari berikutnya",
+    panel_show_month: "Tampilkan bulan",
+    panel_hide_month: "Sembunyikan bulan",
+    panel_empty_day:
+      "Tidak ada yang dijadwalkan. Untuk menambahkan acara, klik sebuah waktu.",
+    panel_save_failed: "Acara tidak dapat disimpan. Coba lagi.",
+    panel_show_less: "Tampilkan lebih sedikit",
+    panel_timeline_hint:
+      "Lini masa hari. Untuk menambahkan acara, klik atau seret melintasi sebuah waktu.",
   },
 
   settings_search: {
@@ -10054,6 +10104,14 @@ export const id: Translations = {
 
     email_is_clean:
       "Tidak ada elemen pelacakan yang terdeteksi dalam email ini.",
+    recipient_identity_downgraded:
+      "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
+    sender_identity_unverified:
+      "Pesan ini tidak dapat diverifikasi berasal dari pengirim ini. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
+    sender_identity_mismatch:
+      "Pesan ini dienkripsi dengan kunci yang tidak cocok dengan kunci yang dipublikasikan pengirim ini. Jangan percayai pesan ini sebelum Anda mengonfirmasi kunci mereka melalui cara lain.",
+    code_card_title: "Kode Anda",
+    code_card_caption: "Aster menemukan kode ini di perangkat Anda.",
   },
 
   settings_keywords: {
@@ -11605,6 +11663,14 @@ export const id: Translations = {
       "revoke all, remove devices, untrust all",
       "cabut semua, hapus perangkat, batalkan kepercayaan semua perangkat",
     ),
+    show_reply_buttons:
+      "tombol balas, tombol teruskan, sembunyikan balas, sembunyikan teruskan, lebih rapi",
+    show_inbox_footer:
+      "footer, bilah penyimpanan, sembunyikan footer, bilah bawah, lebih rapi",
+    unsubscribe_confirm:
+      "berhenti berlangganan, konfirmasi berhenti berlangganan, milis",
+    download_location:
+      "unduhan, unduh, folder, lokasi simpan, simpan ke, jalur unduhan, lampiran",
   },
 
   settings: {
@@ -14893,5 +14959,43 @@ export const id: Translations = {
       "Paket {{plan}} diperlukan untuk alamat catch-all",
     plan_required_for_priority_support:
       "Paket {{plan}} diperlukan untuk dukungan prioritas",
+    recovery_codes_backup_ahead:
+      "Kode pemulihan Anda tidak dapat disimpan karena perangkat ini memiliki cadangan pemulihan yang lebih baru daripada server. Hubungi dukungan untuk mendapatkan bantuan.",
+    unsubscribe_confirm: "Konfirmasi berhenti berlangganan",
+    unsubscribe_confirm_enabled:
+      "Konfirmasi sebelum membuka halaman berhenti berlangganan pengirim",
+    unsubscribe_confirm_disabled:
+      "Halaman berhenti berlangganan terbuka tanpa konfirmasi",
+    download_location: "Lokasi unduhan",
+    download_location_description:
+      "Pilih folder tempat file yang Anda unduh disimpan.",
+    download_location_change: "Ubah",
+    download_location_reset: "Atur ulang",
+    download_location_changed:
+      "Unduhan sekarang disimpan ke folder yang Anda pilih.",
+    download_location_reset_done:
+      "Unduhan sekarang disimpan ke folder Unduhan Anda.",
+    download_location_unwritable:
+      "Anda tidak dapat menyimpan unduhan ke folder ini. Pilih folder lain.",
+    download_location_unavailable:
+      "Folder ini tidak tersedia, sehingga unduhan disimpan ke folder Unduhan Anda sampai folder ini tersedia lagi.",
+    import_too_large_skipped:
+      "{{count}} email melebihi batas {{limit}} MB dan tidak diimpor",
+    import_too_large_skipped_one:
+      "{{count}} email melebihi batas {{limit}} MB dan tidak diimpor",
+    import_failure_read_failed: "{{count}} tidak dapat dibaca dari file",
+    import_failure_prepare_failed:
+      "{{count}} tidak dapat disiapkan untuk impor",
+    import_failure_server_rejected: "{{count}} tidak diterima oleh server",
+    import_failure_upload_failed:
+      "{{count}} tidak dapat diunggah. Periksa koneksi Anda.",
+    import_retry_failed: "Coba lagi yang gagal",
+    alias_delivery_log_from: "Dari {{sender}}",
+    show_reply_buttons: "Tampilkan tombol balas",
+    show_reply_buttons_description:
+      "Tampilkan tombol Balas dan Teruskan di bawah setiap pesan. Anda tetap dapat membalas dari menu pesan atau dengan pintasan keyboard.",
+    show_inbox_footer: "Tampilkan footer daftar email",
+    show_inbox_footer_description:
+      "Tampilkan penggunaan penyimpanan, tautan hukum, dan aktivitas perangkat terbaru di bawah daftar email Anda.",
   },
 };
