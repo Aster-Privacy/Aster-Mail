@@ -21,7 +21,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SpecialOfferStatus } from "@/services/api/offers";
 
@@ -48,6 +48,15 @@ const special_offer_source = readFileSync(
   join(process.cwd(), "src/lib/special_offer.ts"),
   "utf8",
 );
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-11-20T08:00:00Z"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("special_offer_pricing", () => {
   it("matches the monthly card charge", () => {
