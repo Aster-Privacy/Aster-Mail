@@ -37,7 +37,7 @@ import {
   type TagIconName,
 } from "@/components/ui/email_tag";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
-import { fill_text_color } from "@/lib/color_wheel";
+import { depth_fill_style } from "@/lib/color_wheel";
 import { TagIconPicker } from "@/components/tags/tag_icon_picker";
 import { use_tags } from "@/hooks/use_tags";
 import {
@@ -392,10 +392,7 @@ export function TagManagementModal({
               <Button
                 className="flex-1 label_folder_action"
                 disabled={is_loading}
-                style={{
-                  backgroundColor: new_color,
-                  color: fill_text_color(new_color, TAG_PRESET_HEXES),
-                }}
+                style={depth_fill_style(new_color, TAG_PRESET_HEXES)}
                 variant="depth"
                 onClick={handle_recolor}
               >

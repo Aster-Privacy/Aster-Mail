@@ -34,6 +34,14 @@ const archive_api = vi.hoisted(() => ({
 }));
 
 const mail_api = vi.hoisted(() => ({
+  batched_bulk_add_folder: vi.fn(async (ids: string[]) => ({
+    failed_ids: [] as string[],
+    ids,
+  })),
+  batched_bulk_remove_folder: vi.fn(async (ids: string[]) => ({
+    failed_ids: [] as string[],
+    ids,
+  })),
   get_thread_messages: vi.fn(async () => ({
     data: {
       messages: [

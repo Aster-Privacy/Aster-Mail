@@ -49,6 +49,7 @@ import {
   leaves_view_on_folder_move,
   unarchive_keeps_row,
 } from "@/hooks/view_membership";
+import { leave_source_folder_on_archive } from "@/hooks/archive_source_folder";
 import { NotSpamIcon } from "@/components/email/spam_action_icons";
 import { use_email_list } from "@/hooks/use_email_list";
 import { use_inbox_categories } from "@/hooks/use_inbox_categories";
@@ -572,6 +573,16 @@ function MobileInbox({
         : await actions.bulk_archive(emails);
 
       if (ok) {
+        if (!is_archive_view) {
+          await leave_source_folder_on_archive(
+            emails.flatMap((email) =>
+              email.grouped_email_ids && email.grouped_email_ids.length > 1
+                ? email.grouped_email_ids
+                : [email.id],
+            ),
+            current_view,
+          );
+        }
         for (const email of emails) {
           remove_email(email.id);
         }
@@ -593,6 +604,7 @@ function MobileInbox({
     remove_email,
     exit_selection_mode,
     is_archive_view,
+    current_view,
     t,
     run_bulk_action,
   ]);
@@ -776,6 +788,15 @@ function MobileInbox({
         : await actions.archive_email(email);
 
       if (success) {
+        if (!email.is_archived) {
+          await leave_source_folder_on_archive(
+            email.grouped_email_ids && email.grouped_email_ids.length > 1
+              ? email.grouped_email_ids
+              : [email.id],
+            current_view,
+          );
+        }
+
         const keeps_row = email.is_archived
           ? unarchive_keeps_row(current_view)
           : archive_keeps_row(current_view);

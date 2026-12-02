@@ -30,6 +30,7 @@ import type { ListRemovalTarget } from "@/hooks/list_removal";
 import { useCallback, useMemo, type MutableRefObject } from "react";
 
 import { archive_keeps_row, unarchive_keeps_row } from "./view_membership";
+import { leave_source_folder_on_archive } from "./archive_source_folder";
 import {
   DEFAULT_PAGE_SIZE,
   expand_email_ids,
@@ -405,6 +406,8 @@ export function use_email_list_bulk({
       );
 
       if (archived_ids.length > 0) {
+        await leave_source_folder_on_archive(archived_ids, current_view);
+
         let blob_updated = false;
 
         try {

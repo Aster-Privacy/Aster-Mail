@@ -52,6 +52,10 @@ import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { bulk_update_metadata_by_ids } from "@/services/crypto/mail_metadata";
 import { ignore_error } from "@/lib/ignore_error";
 import { archive_keeps_row } from "@/hooks/view_membership";
+import {
+  leave_source_folder_on_archive,
+  return_to_source_folder_on_unarchive,
+} from "@/hooks/archive_source_folder";
 import { clear_flag_intents, note_flag_intents } from "@/services/read_intent";
 import {
   remove_ids as remove_index_ids,
@@ -231,6 +235,7 @@ export function use_archive_snooze_actions({
     const result = await batch_archive({ ids: archive_ids, tier: "hot" });
 
     if (result.data?.success) {
+      await leave_source_folder_on_archive(archive_ids, current_view);
       void bulk_update_metadata_by_ids(archive_ids, {
         is_archived: true,
       }).catch((caught) =>
@@ -259,6 +264,7 @@ export function use_archive_snooze_actions({
             );
             throw new Error("undo unarchive failed");
           }
+          await return_to_source_folder_on_unarchive(archive_ids, current_view);
           try {
             await bulk_update_metadata_by_ids(archive_ids, {
               is_archived: false,

@@ -18,6 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { CSSProperties } from "react";
+
+export type DepthFillStyle = CSSProperties & Record<`--${string}`, string>;
+
 export interface Hsv {
   h: number;
   s: number;
@@ -216,6 +220,28 @@ export function readable_text_color(
     contrast_ratio(background, READABLE_LIGHT_TEXT)
     ? READABLE_DARK_TEXT
     : READABLE_LIGHT_TEXT;
+}
+
+export function depth_fill_style(
+  fill: string | null | undefined,
+  presets: readonly string[],
+): DepthFillStyle {
+  const normalized = normalize_hex(fill);
+
+  if (!normalized) return {};
+
+  const mix = (amount: number, toward: string) =>
+    `color-mix(in srgb, ${normalized} ${amount}%, ${toward})`;
+
+  return {
+    "--accent-color": normalized,
+    "--accent-mix-w85": mix(85, "white"),
+    "--accent-mix-b85": mix(85, "black"),
+    "--accent-mix-w70": mix(70, "white"),
+    "--accent-mix-b75": mix(75, "black"),
+    backgroundColor: normalized,
+    color: fill_text_color(normalized, presets),
+  };
 }
 
 export function fill_text_color(

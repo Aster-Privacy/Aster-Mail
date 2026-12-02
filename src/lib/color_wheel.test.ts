@@ -25,6 +25,7 @@ import {
   COLOR_ROW_PRESETS,
   DEFAULT_PICKER_COLOR,
   contrast_ratio,
+  depth_fill_style,
   fill_text_color,
   hex_to_hsv,
   hex_to_rgb,
@@ -159,6 +160,26 @@ describe("fill_text_color", () => {
     expect(fill_text_color("#fef08a", ["#ef4444"])).toBe("#111827");
     expect(fill_text_color("#1e1b4b", ["#ef4444"])).toBe("#ffffff");
     expect(fill_text_color("nope", ["#ef4444"], "#000000")).toBe("#000000");
+  });
+});
+
+describe("depth_fill_style", () => {
+  it("points the depth gradient at the chosen color, not the theme accent", () => {
+    const style = depth_fill_style("#3B82F6", ["#3b82f6"]);
+
+    expect(style["--accent-color"]).toBe("#3b82f6");
+    expect(style["--accent-mix-w85"]).toBe(
+      "color-mix(in srgb, #3b82f6 85%, white)",
+    );
+    expect(style["--accent-mix-b75"]).toBe(
+      "color-mix(in srgb, #3b82f6 75%, black)",
+    );
+    expect(style.backgroundColor).toBe("#3b82f6");
+    expect(style.color).toBe("#ffffff");
+  });
+
+  it("leaves the theme accent alone for an invalid color", () => {
+    expect(depth_fill_style("nope", ["#3b82f6"])).toEqual({});
   });
 });
 

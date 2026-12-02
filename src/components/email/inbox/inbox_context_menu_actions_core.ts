@@ -53,6 +53,10 @@ import {
 import { remove_email_from_view_cache } from "@/hooks/email_list_cache";
 import { archive_keeps_row } from "@/hooks/view_membership";
 import {
+  leave_source_folder_on_archive,
+  return_to_source_folder_on_unarchive,
+} from "@/hooks/archive_source_folder";
+import {
   collect_restore_entries,
   is_outgoing_view,
   trashes_whole_thread,
@@ -313,6 +317,7 @@ export function build_core_context_menu_actions(
     const result = await batch_archive({ ids: all_ids, tier: "hot" });
 
     if (result.data?.success) {
+      await leave_source_folder_on_archive(all_ids, current_view);
       await bulk_update_metadata_by_ids(all_ids, { is_archived: true }).catch(
         (caught) =>
           ignore_error(
@@ -334,6 +339,7 @@ export function build_core_context_menu_actions(
           if (undo_result.error || !undo_result.data?.success) {
             throw new Error("undo archive failed");
           }
+          await return_to_source_folder_on_unarchive(all_ids, current_view);
           await bulk_update_metadata_by_ids(all_ids, {
             is_archived: false,
           }).catch((caught) =>
