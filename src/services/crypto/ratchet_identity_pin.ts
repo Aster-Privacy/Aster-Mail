@@ -428,7 +428,12 @@ async function pin_identity_in_lock(
 
   if (existing.fingerprint !== fingerprint) {
     if (!verified && !endorsed) return "drift";
-    if (is_signed_before_pin(existing.signed_at, signed_at)) return "drift";
+    if (
+      is_signed_before_pin(existing.signed_at, signed_at) ||
+      (!endorsed && signed_at === null && existing.signed_at !== undefined)
+    ) {
+      return "drift";
+    }
 
     await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
