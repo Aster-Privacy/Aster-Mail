@@ -450,7 +450,7 @@ function top_bar_base({
                     profile_color={
                       user?.profile_color || preferences.profile_color
                     }
-                    size={is_paid_plan ? "xs" : "sm"}
+                    size="sm"
                   />
                 </span>
               </button>

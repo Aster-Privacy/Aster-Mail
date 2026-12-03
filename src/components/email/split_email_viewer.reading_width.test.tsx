@@ -169,11 +169,11 @@ describe("SplitEmailViewer reading column", () => {
     container.remove();
   });
 
-  it("keeps the subject and the message in one centered reading column", () => {
+  it("keeps the subject and the message in one fluid column", () => {
     const column = container.querySelector("h1")?.parentElement?.parentElement;
 
     expect(classes_of(column)).toContain("w-full");
-    expect(width_caps(column).sort()).toEqual(["max-w-[760px]", "mx-auto"]);
+    expect(width_caps(column)).toEqual([]);
     expect(column?.querySelector("[data-thread-content]")).not.toBeNull();
   });
 
