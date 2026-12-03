@@ -691,3 +691,78 @@ describe("bootstrap message for an established session", () => {
     );
   });
 });
+
+describe("opening message for a new conversation", () => {
+  beforeEach(() => {
+    h.vault = null;
+    h.directory.clear();
+    h.history_complete = true;
+    h.binding = "verified";
+    h.owner_key = null;
+    h.owner_pin = null;
+    h.owner_check = "ok";
+    h.replay_claim = null;
+    h.store.clear();
+    localStorage.clear();
+    clear_sender_identity_authentication_cache();
+  });
+
+  async function open_first(setup: () => void) {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    publish("hello", receiver_vault);
+    publish("davidw", sender_vault);
+
+    restore(new Map());
+    const first = await send("first", sender_vault);
+
+    restore(new Map());
+    setup();
+
+    try {
+      const shown = await settle(receive(first, receiver_vault, "m1"));
+
+      return {
+        shown,
+        unauthenticated:
+          shown !== null && is_unauthenticated_plaintext(shown, "m1"),
+        saved: stored_ratchet_states().length > 0,
+      };
+    } finally {
+      h.replay_claim = null;
+    }
+  }
+
+  it("adopts a first session when no owner key is pinned", async () => {
+    const result = await open_first(() => {
+      h.binding = "legacy";
+    });
+
+    expect(result.shown).toBe("first");
+    expect(result.saved).toBe(true);
+  });
+
+  it("opens but does not adopt a first session that is not bound to the pinned owner key", async () => {
+    const result = await open_first(() => {
+      h.owner_pin = { fingerprint: "owner-fingerprint", conflict: false };
+      h.binding = "tampered";
+    });
+
+    expect(result.shown).toBe("first");
+    expect(result.unauthenticated).toBe(true);
+    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(result.saved).toBe(false);
+  });
+
+  it("adopts a first session whose replay check cannot decide but marks it unauthenticated", async () => {
+    const result = await open_first(() => {
+      h.replay_claim = "unknown";
+    });
+
+    expect(result.shown).toBe("first");
+    expect(result.unauthenticated).toBe(true);
+    expect(get_message_sender_identity("m1")).toBe("unverified");
+    expect(result.saved).toBe(true);
+  });
+});

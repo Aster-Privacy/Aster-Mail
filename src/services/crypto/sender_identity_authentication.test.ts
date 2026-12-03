@@ -37,6 +37,11 @@ const h = vi.hoisted(() => ({
     history_complete: boolean;
   } | null,
   history_calls: 0,
+  owner_pin_ok: true,
+}));
+
+vi.mock("@/services/crypto/owner_pin_gate", () => ({
+  is_owner_pin_satisfied: vi.fn(async () => h.owner_pin_ok),
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -212,6 +217,7 @@ function reset_all(): void {
   h.current_identity = null;
   h.history = null;
   h.history_calls = 0;
+  h.owner_pin_ok = true;
   reset_storage_name_state();
   reset_contact_entry_state();
   clear_sender_identity_authentication_cache();
@@ -247,6 +253,15 @@ describe("sender identity authentication", () => {
     expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
       "verified",
     );
+  });
+
+  it("does not verify the published key when it is not bound to a pinned owner key", async () => {
+    h.owner_pin_ok = false;
+
+    expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
+      "unverified",
+    );
+    expect(history_entries()).toEqual([]);
   });
 
   it("verifies a key that appears in the published history", async () => {
