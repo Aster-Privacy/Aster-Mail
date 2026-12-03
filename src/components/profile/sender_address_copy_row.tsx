@@ -18,50 +18,25 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useState } from "react";
 import { Square2StackIcon } from "@heroicons/react/24/outline";
 
 import { DropdownMenuItem } from "@/components/ui/dropdown_menu";
 import { use_i18n } from "@/lib/i18n/context";
-
-export const SENDER_ADDRESS_COPIED_RESET_MS = 1600;
 
 interface SenderAddressCopyRowProps {
   email: string;
   on_copy: () => Promise<boolean>;
 }
 
-export function SenderAddressCopyRow({
-  email,
-  on_copy,
-}: SenderAddressCopyRowProps) {
+export function SenderAddressCopyRow({ on_copy }: SenderAddressCopyRowProps) {
   const { t } = use_i18n();
-  const [is_copied, set_is_copied] = useState(false);
-
-  useEffect(() => {
-    if (!is_copied) return;
-    const timer = window.setTimeout(
-      () => set_is_copied(false),
-      SENDER_ADDRESS_COPIED_RESET_MS,
-    );
-
-    return () => window.clearTimeout(timer);
-  }, [is_copied]);
-
-  useEffect(() => {
-    set_is_copied(false);
-  }, [email]);
 
   return (
     <DropdownMenuItem
       className="gap-2 cursor-pointer"
-      data-copied={is_copied ? "true" : "false"}
       data-testid="sender_address_copy_row"
-      onSelect={(event) => {
-        event.preventDefault();
-        void on_copy().then((copied) => {
-          if (copied) set_is_copied(true);
-        });
+      onSelect={() => {
+        void on_copy();
       }}
     >
       <Square2StackIcon
@@ -70,10 +45,7 @@ export function SenderAddressCopyRow({
         data-testid="sender_address_copy_icon"
       />
       <span className="flex-1" data-testid="sender_address_copy_label">
-        {is_copied ? t("common.copied") : t("common.copy_address")}
-      </span>
-      <span aria-live="polite" className="sr-only" role="status">
-        {is_copied ? t("common.copied") : ""}
+        {t("common.copy_address")}
       </span>
     </DropdownMenuItem>
   );
