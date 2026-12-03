@@ -49,6 +49,8 @@ mod package_managed;
 mod translation_assets;
 mod window_fit;
 #[cfg(all(unix, not(target_os = "macos")))]
+mod webview_recovery;
+#[cfg(all(unix, not(target_os = "macos")))]
 mod window_repaint;
 
 use std::sync::Mutex;
@@ -1066,6 +1068,8 @@ fn main() {
 
             #[cfg(windows)]
             watch_webview_processes(&main_window);
+            #[cfg(all(unix, not(target_os = "macos")))]
+            webview_recovery::watch(&main_window);
 
             window_fit::fit_to_work_area(
                 &main_window,
