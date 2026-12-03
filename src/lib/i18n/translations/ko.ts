@@ -1907,6 +1907,9 @@ export const ko = {
       "Aster는 비밀번호로 메일을 암호화하므로 누구도 대신 재설정할 수 없습니다. 접근을 유지하려면 복구 이메일을 추가하세요.",
     recovery_reminder_action: "복구 이메일 추가",
     recovery_reminder_later: "나중에",
+    two_factor_prompt_banner: "2단계 인증으로 계정을 보호하세요.",
+    two_factor_prompt_action: "켜기",
+    two_factor_prompt_later: "나중에",
     recovery_codes_reminder_title: "복구 코드 저장",
     recovery_codes_reminder_body:
       "Aster는 비밀번호로 메일을 암호화하므로 누구도 대신 재설정할 수 없습니다. 암호화된 메일로 돌아가는 유일한 방법은 복구 코드입니다.",

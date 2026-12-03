@@ -2042,6 +2042,10 @@ export const tr = {
       "Aster postanızı parolanızla şifreler, bu yüzden kimse onu sizin için sıfırlayamaz. Erişiminizi korumak için bir kurtarma e-postası ekleyin.",
     recovery_reminder_action: "Kurtarma e-postası ekle",
     recovery_reminder_later: "Daha sonra",
+    two_factor_prompt_banner:
+      "Hesabınızı iki faktörlü kimlik doğrulamayla koruyun.",
+    two_factor_prompt_action: "Aç",
+    two_factor_prompt_later: "Şimdi değil",
     recovery_codes_reminder_title: "Kurtarma kodlarınızı kaydedin",
     recovery_codes_reminder_body:
       "Aster postanızı parolanızla şifreler, bu yüzden kimse onu sizin için sıfırlayamaz. Şifreli postanıza dönmenin tek yolu kurtarma kodlarıdır.",

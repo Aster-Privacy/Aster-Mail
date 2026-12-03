@@ -2087,6 +2087,10 @@ export const pl = {
       "Aster szyfruje Twoją pocztę Twoim hasłem, więc nikt nie zresetuje go za Ciebie. Dodaj adres do odzyskiwania, aby zachować dostęp.",
     recovery_reminder_action: "Dodaj adres do odzyskiwania",
     recovery_reminder_later: "Później",
+    two_factor_prompt_banner:
+      "Chroń swoje konto za pomocą uwierzytelniania dwuskładnikowego.",
+    two_factor_prompt_action: "Włącz",
+    two_factor_prompt_later: "Nie teraz",
     recovery_codes_reminder_title: "Zapisz kody odzyskiwania",
     recovery_codes_reminder_body:
       "Aster szyfruje Twoją pocztę Twoim hasłem, więc nikt nie zresetuje go za Ciebie. Kody odzyskiwania to jedyna droga powrotu do zaszyfrowanej poczty.",

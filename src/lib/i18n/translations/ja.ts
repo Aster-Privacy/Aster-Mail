@@ -1973,6 +1973,9 @@ export const ja = {
       "Aster はパスワードでメールを暗号化するため、誰もパスワードを再設定できません。アクセスを保つために復旧用メールアドレスを追加してください。",
     recovery_reminder_action: "復旧用メールを追加",
     recovery_reminder_later: "あとで",
+    two_factor_prompt_banner: "二要素認証でアカウントを保護しましょう。",
+    two_factor_prompt_action: "オンにする",
+    two_factor_prompt_later: "後で",
     recovery_codes_reminder_title: "リカバリーコードを保存",
     recovery_codes_reminder_body:
       "Aster はパスワードでメールを暗号化するため、誰もパスワードを再設定できません。暗号化されたメールに戻る手段はリカバリーコードだけです。",

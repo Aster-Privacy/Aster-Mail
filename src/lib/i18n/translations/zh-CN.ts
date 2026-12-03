@@ -1887,6 +1887,9 @@ export const zh_CN = {
       "Aster 用您的密码加密邮件，因此没有人能替您重置密码。添加恢复邮箱以保留访问方式。",
     recovery_reminder_action: "添加恢复邮箱",
     recovery_reminder_later: "稍后",
+    two_factor_prompt_banner: "使用两步验证保护您的账户。",
+    two_factor_prompt_action: "开启",
+    two_factor_prompt_later: "以后再说",
     plan_prompt_title: "您正在使用免费方案",
     recovery_codes_reminder_title: "保存你的恢复代码",
     recovery_codes_reminder_body:

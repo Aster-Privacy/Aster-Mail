@@ -1938,6 +1938,10 @@ export const fr = {
       "Aster chiffre votre courrier avec votre mot de passe, donc personne ne peut le réinitialiser à votre place. Ajoutez une adresse de récupération pour garder un accès.",
     recovery_reminder_action: "Ajouter une adresse de récupération",
     recovery_reminder_later: "Plus tard",
+    two_factor_prompt_banner:
+      "Protégez votre compte avec l'authentification à deux facteurs.",
+    two_factor_prompt_action: "Activer",
+    two_factor_prompt_later: "Plus tard",
     recovery_codes_reminder_title: "Enregistrez vos codes de récupération",
     recovery_codes_reminder_body:
       "Aster chiffre votre courrier avec votre mot de passe, donc personne ne peut le réinitialiser à votre place. Les codes de récupération sont le seul moyen de retrouver votre courrier chiffré.",

@@ -1859,6 +1859,9 @@ export const ar = {
       "تُشفّر Aster بريدك بكلمة سرك، لذا لا يستطيع أحد إعادة تعيينها نيابة عنك. أضف بريدًا للاسترداد للحفاظ على وصولك.",
     recovery_reminder_action: "إضافة بريد للاسترداد",
     recovery_reminder_later: "لاحقًا",
+    two_factor_prompt_banner: "احمِ حسابك باستخدام المصادقة الثنائية.",
+    two_factor_prompt_action: "تفعيل",
+    two_factor_prompt_later: "ليس الآن",
     recovery_codes_reminder_title: "احفظ رموز الاسترداد",
     recovery_codes_reminder_body:
       "تُشفّر Aster بريدك بكلمة سرك، لذا لا يستطيع أحد إعادة تعيينها نيابة عنك. رموز الاسترداد هي الطريقة الوحيدة للعودة إلى بريدك المشفّر.",

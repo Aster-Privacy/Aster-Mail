@@ -1909,6 +1909,10 @@ export const nl = {
       "Aster versleutelt je mail met je wachtwoord, dus niemand kan het voor je herstellen. Voeg een herstel-e-mailadres toe om toegang te houden.",
     recovery_reminder_action: "Herstel-e-mailadres toevoegen",
     recovery_reminder_later: "Later",
+    two_factor_prompt_banner:
+      "Bescherm je account met tweefactorauthenticatie.",
+    two_factor_prompt_action: "Inschakelen",
+    two_factor_prompt_later: "Niet nu",
     recovery_codes_reminder_title: "Bewaar je herstelcodes",
     recovery_codes_reminder_body:
       "Aster versleutelt je mail met je wachtwoord, dus niemand kan het voor je herstellen. Herstelcodes zijn de enige weg terug naar je versleutelde mail.",

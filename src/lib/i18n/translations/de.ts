@@ -1834,6 +1834,10 @@ export const de = {
       "Aster verschlüsselt Ihre E-Mails mit Ihrem Passwort, deshalb kann es niemand für Sie zurücksetzen. Fügen Sie eine Wiederherstellungs-E-Mail hinzu, um den Zugang zu behalten.",
     recovery_reminder_action: "Wiederherstellungsadresse hinzufügen",
     recovery_reminder_later: "Später",
+    two_factor_prompt_banner:
+      "Schützen Sie Ihr Konto mit der Zwei-Faktor-Authentifizierung.",
+    two_factor_prompt_action: "Aktivieren",
+    two_factor_prompt_later: "Nicht jetzt",
     plan_prompt_title: "Sie nutzen den kostenlosen Tarif",
     recovery_codes_reminder_title: "Sichere deine Wiederherstellungscodes",
     recovery_codes_reminder_body:
