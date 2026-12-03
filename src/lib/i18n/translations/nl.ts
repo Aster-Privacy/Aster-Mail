@@ -12459,6 +12459,7 @@ export const nl = {
     panel_show_month: "Maand tonen",
     panel_hide_month: "Maand verbergen",
     panel_empty_day: "Niets gepland. Klik op een tijd om een afspraak toe te voegen.",
+    panel_upcoming: "Binnenkort",
     panel_save_failed: "De afspraak kan niet worden bewaard. Probeer het opnieuw.",
     panel_show_less: "Minder tonen",
     panel_timeline_hint: "Dagtijdlijn. Klik op een tijd of sleep erover om een afspraak toe te voegen.",

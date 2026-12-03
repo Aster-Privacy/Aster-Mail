@@ -53,6 +53,7 @@ import { use_panel_transition } from "@/components/layout/use_panel_transition";
 import { open_calendar_externally } from "@/components/layout/open_calendar_externally";
 import { create_event } from "@/services/api/calendar";
 import {
+  AGENDA_DAY_COUNT,
   add_days,
   add_months,
   bucket_events_by_day,
@@ -75,6 +76,10 @@ import {
   layout_day,
   next_draft_start,
 } from "@/components/layout/desktop_calendar_timeline_layout";
+import {
+  UpcomingList,
+  upcoming_days,
+} from "@/components/layout/desktop_calendar_upcoming";
 import {
   AllDayStrip,
   DayTimeline,
@@ -727,8 +732,9 @@ function AgendaBody({
   );
   const range_end = useMemo(() => {
     const last_grid = grid[grid.length - 1];
+    const last_upcoming = add_days(selected, AGENDA_DAY_COUNT);
 
-    return end_of_day(selected > last_grid ? selected : last_grid);
+    return end_of_day(last_upcoming > last_grid ? last_upcoming : last_grid);
   }, [grid, selected]);
 
   const agenda = use_desktop_agenda({
@@ -765,6 +771,10 @@ function AgendaBody({
     () =>
       bucket_events_by_day(visible_events, [selected]).get(day_key(selected)) ??
       [],
+    [visible_events, selected],
+  );
+  const upcoming_buckets = useMemo(
+    () => bucket_events_by_day(visible_events, upcoming_days(selected)),
     [visible_events, selected],
   );
   const layout = useMemo(
@@ -1002,6 +1012,16 @@ function AgendaBody({
         scroll_minute={scroll_minute}
         on_draft={start_draft}
         on_draft_preview={preview_draft}
+        on_open={open_event}
+      />
+      <UpcomingList
+        after={selected}
+        buckets={upcoming_buckets}
+        color_of={color_of}
+        time_label={(event) =>
+          event_time_label(event, formatters, t("calendar.all_day"))
+        }
+        today={today}
         on_open={open_event}
       />
       {is_composing && draft && default_calendar_id && (

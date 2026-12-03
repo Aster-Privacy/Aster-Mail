@@ -12181,6 +12181,7 @@ export const en: Translations = {
     panel_show_month: "Show month",
     panel_hide_month: "Hide month",
     panel_empty_day: "Nothing scheduled. To add an event, click a time.",
+    panel_upcoming: "Upcoming",
     panel_save_failed: "Couldn't save the event. Try again.",
     panel_show_less: "Show less",
     panel_timeline_hint: "Day timeline. To add an event, click or drag across a time.",

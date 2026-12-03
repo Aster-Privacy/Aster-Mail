@@ -616,6 +616,7 @@ export interface CalendarTranslations {
   panel_show_month: string;
   panel_hide_month: string;
   panel_empty_day: string;
+  panel_upcoming: string;
   panel_save_failed: string;
   panel_show_less: string;
   panel_timeline_hint: string;
