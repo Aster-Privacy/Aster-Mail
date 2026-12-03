@@ -48,7 +48,6 @@ vi.mock("./ratchet_identity_pin", async (import_original) => ({
   check_owner_key_pin: vi.fn(async () => h.owner_pin),
   is_recipient_flagged_untrusted: vi.fn(async () => false),
   is_recipient_bundle_accepted: vi.fn(async () => h.accepted),
-  has_peer_signed_pq: vi.fn(async () => h.signed_pq_seen),
   read_peer_downgrade_floor: vi.fn(async () => ({
     x3dh_version: 0,
     bound_at: {},

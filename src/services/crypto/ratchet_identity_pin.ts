@@ -1180,25 +1180,6 @@ export async function read_peer_downgrade_floor(
   }
 }
 
-export async function remembered_peer_x3dh_version(
-  pin_id: string,
-): Promise<number> {
-  try {
-    if (!pin_id) return 1;
-
-    const slot = await open_pins(pin_id);
-
-    if (!slot) return 1;
-
-    return highest_x3dh_seen(
-      settled_value(await load_identity_pin(slot))?.x3dh_seen,
-      null,
-    );
-  } catch {
-    return 1;
-  }
-}
-
 export async function note_account_bound_opening(
   pin_id: string,
   our_address: string,
@@ -1250,36 +1231,6 @@ export async function note_account_bound_opening(
 
       return true;
     });
-  } catch {
-    return false;
-  }
-}
-
-export async function has_peer_signed_pq(pin_id: string): Promise<boolean> {
-  try {
-    if (!pin_id) return false;
-
-    const slot = await open_pins(pin_id);
-
-    if (!slot) return false;
-
-    return (
-      settled_value(await load_identity_pin(slot))?.pq_signed_seen === true
-    );
-  } catch {
-    return false;
-  }
-}
-
-export async function has_peer_advertised_pq(pin_id: string): Promise<boolean> {
-  try {
-    if (!pin_id) return false;
-
-    const slot = await open_pins(pin_id);
-
-    if (!slot) return false;
-
-    return settled_value(await load_identity_pin(slot))?.pq_seen === true;
   } catch {
     return false;
   }
