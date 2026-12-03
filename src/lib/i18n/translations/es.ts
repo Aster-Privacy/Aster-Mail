@@ -1923,6 +1923,10 @@ export const es = {
       "Aster cifra tu correo con tu contraseña, así que nadie puede restablecerla por ti. Añade un correo de recuperación para conservar el acceso.",
     recovery_reminder_action: "Añadir correo de recuperación",
     recovery_reminder_later: "Más tarde",
+    two_factor_prompt_banner:
+      "Protege tu cuenta con la autenticación de dos factores.",
+    two_factor_prompt_action: "Activar",
+    two_factor_prompt_later: "Ahora no",
     recovery_codes_reminder_title: "Guarda tus códigos de recuperación",
     recovery_codes_reminder_body:
       "Aster cifra tu correo con tu contraseña, así que nadie puede restablecerla por ti. Los códigos de recuperación son la única forma de volver a tu correo cifrado.",

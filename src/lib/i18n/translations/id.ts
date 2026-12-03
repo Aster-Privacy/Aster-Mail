@@ -1765,6 +1765,9 @@ const common_id_additional = {
     "Aster mengenkripsi email Anda dengan kata sandi Anda, jadi tidak ada orang yang dapat mengatur ulangnya untuk Anda. Tambahkan email pemulihan agar Anda tetap dapat mengakses akun.",
   recovery_reminder_action: "Tambahkan email pemulihan",
   recovery_reminder_later: "Nanti",
+  two_factor_prompt_banner: "Lindungi akun Anda dengan autentikasi dua faktor.",
+  two_factor_prompt_action: "Aktifkan",
+  two_factor_prompt_later: "Nanti saja",
   recovery_codes_reminder_title: "Simpan kode pemulihan Anda",
   recovery_codes_reminder_body:
     "Aster mengenkripsi email Anda dengan kata sandi Anda, jadi tidak ada orang yang dapat mengatur ulangnya untuk Anda. Kode pemulihan adalah satu-satunya cara untuk mendapatkan kembali akses ke email terenkripsi Anda.",

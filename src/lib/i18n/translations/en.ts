@@ -1988,6 +1988,10 @@ export const en: Translations = {
       "Aster encrypts your mail with your password, so no one can reset it for you. Add a recovery email to keep a way in.",
     recovery_reminder_action: "Add recovery email",
     recovery_reminder_later: "Later",
+    two_factor_prompt_banner:
+      "Protect your account with two-factor authentication.",
+    two_factor_prompt_action: "Turn on",
+    two_factor_prompt_later: "Not now",
     recovery_codes_reminder_title: "Save your recovery codes",
     recovery_codes_reminder_body:
       "Aster encrypts your mail with your password, so no one can reset it for you. Recovery codes are the only way back into your encrypted mail.",

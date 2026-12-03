@@ -112,6 +112,7 @@ import { AliasDirectionMenuItems } from "@/components/email/inbox/alias_directio
 import { AliasIndexingNotice } from "@/components/email/inbox/alias_indexing_notice";
 import { StorageBanner } from "@/components/email/inbox/inbox_storage_banner";
 import { FoundUsPrompt } from "@/components/survey/found_us_prompt";
+import { TwoFactorBanner } from "@/components/onboarding/two_factor_banner";
 import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
 import { use_sender_alias_backfill } from "@/hooks/use_sender_alias_backfill";
 import { use_auth } from "@/contexts/auth/use_auth_hook";
@@ -245,6 +246,7 @@ function MobileInbox({
   const { get_tag_by_token, state: tags_state } = use_tags();
   const { get_folder_by_token, state: folders_state } = use_folders();
   const [selection_mode, set_selection_mode] = useState(false);
+  const [is_found_us_visible, set_is_found_us_visible] = useState(false);
   const { stats: mail_stats } = use_mail_stats();
   const [selected_ids, set_selected_ids] = useState<Set<string>>(new Set());
   const [is_refreshing, set_is_refreshing] = useState(false);
@@ -1433,7 +1435,12 @@ function MobileInbox({
         alias_direction !== "received" &&
         backfill_status === "running" && <AliasIndexingNotice />}
 
-      <FoundUsPrompt is_suppressed={selection_mode} />
+      <FoundUsPrompt
+        is_suppressed={selection_mode}
+        on_visibility_change={set_is_found_us_visible}
+      />
+
+      <TwoFactorBanner is_suppressed={selection_mode || is_found_us_visible} />
 
       {!selection_mode && (
         <StorageBanner

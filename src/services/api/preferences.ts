@@ -232,6 +232,7 @@ export interface UserPreferences {
   unsubscribe_confirm_dismissed: boolean;
   notification_banner_dismissed: boolean;
   account_security_banner_dismissed: boolean;
+  two_factor_prompt_snoozed_until: number;
   special_offer_seen: boolean;
   special_offer_dismissed: boolean;
   twin_address_banner_dismissed: boolean;
@@ -976,6 +977,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   unsubscribe_confirm_dismissed: false,
   notification_banner_dismissed: false,
   account_security_banner_dismissed: false,
+  two_factor_prompt_snoozed_until: 0,
   special_offer_seen: false,
   special_offer_dismissed: false,
   twin_address_banner_dismissed: false,

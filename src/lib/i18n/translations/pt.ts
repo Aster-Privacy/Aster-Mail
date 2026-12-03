@@ -1878,6 +1878,10 @@ export const pt = {
       "A Aster encripta o seu correio com a sua palavra-passe, por isso ninguém a pode repor por si. Adicione um e-mail de recuperação para manter o acesso.",
     recovery_reminder_action: "Adicionar e-mail de recuperação",
     recovery_reminder_later: "Mais tarde",
+    two_factor_prompt_banner:
+      "Proteja a sua conta com a autenticação de dois fatores.",
+    two_factor_prompt_action: "Ativar",
+    two_factor_prompt_later: "Agora não",
     plan_prompt_title: "Está no plano gratuito",
     recovery_codes_reminder_title: "Guarda os teus códigos de recuperação",
     recovery_codes_reminder_body:

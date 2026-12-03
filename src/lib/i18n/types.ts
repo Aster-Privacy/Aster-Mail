@@ -3038,6 +3038,9 @@ export interface CommonTranslations {
   recovery_reminder_body: string;
   recovery_reminder_action: string;
   recovery_reminder_later: string;
+  two_factor_prompt_banner: string;
+  two_factor_prompt_action: string;
+  two_factor_prompt_later: string;
   recovery_codes_reminder_title: string;
   recovery_codes_reminder_body: string;
   recovery_codes_reminder_action: string;

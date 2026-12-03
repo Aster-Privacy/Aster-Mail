@@ -2075,6 +2075,10 @@ export const it = {
       "Aster cifra la tua posta con la tua password, quindi nessuno può reimpostarla per te. Aggiungi un'email di recupero per mantenere l'accesso.",
     recovery_reminder_action: "Aggiungi email di recupero",
     recovery_reminder_later: "Più tardi",
+    two_factor_prompt_banner:
+      "Proteggi il tuo account con l'autenticazione a due fattori.",
+    two_factor_prompt_action: "Attiva",
+    two_factor_prompt_later: "Non ora",
     recovery_codes_reminder_title: "Salva i tuoi codici di recupero",
     recovery_codes_reminder_body:
       "Aster cifra la tua posta con la tua password, quindi nessuno può reimpostarla per te. I codici di recupero sono l'unico modo per tornare alla tua posta cifrata.",

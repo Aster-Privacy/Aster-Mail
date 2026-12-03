@@ -1860,6 +1860,10 @@ export const pt_br = {
       "A Aster criptografa seus e-mails com sua senha, então ninguém pode redefini-la por você. Adicione um e-mail de recuperação para manter uma forma de acesso.",
     recovery_reminder_action: "Adicionar e-mail de recuperação",
     recovery_reminder_later: "Mais tarde",
+    two_factor_prompt_banner:
+      "Proteja sua conta com a autenticação de dois fatores.",
+    two_factor_prompt_action: "Ativar",
+    two_factor_prompt_later: "Agora não",
     plan_prompt_title: "Você está no plano gratuito",
     plan_prompt_body:
       "Os planos pagos oferecem mais armazenamento, domínios personalizados e aliases ilimitados.",
