@@ -97,8 +97,11 @@ function arm_vault_listener(): void {
 
 export async function fetch_recipient_lane_key(
   identity_public: string,
+  recipient_email: string,
 ): Promise<LaneKeyPublic | null> {
-  const cached = recipient_cache.get(identity_public);
+  const email = recipient_email.trim().toLowerCase();
+  const cache_id = `${identity_public}:${email}`;
+  const cached = recipient_cache.get(cache_id);
 
   if (cached && Date.now() - cached.fetched_at < RECIPIENT_CACHE_MS) {
     return cached.key && cached.key.not_after > now_seconds()
@@ -110,14 +113,14 @@ export async function fetch_recipient_lane_key(
 
   const response = await api_client
     .get<{ record?: string }>(
-      `${LANE_KEY_API}?identity=${encodeURIComponent(identity_public)}`,
+      `${LANE_KEY_API}?identity=${encodeURIComponent(identity_public)}&email=${encodeURIComponent(email)}`,
     )
     .catch(() => null);
 
   if (!response) throw new LaneKeyLookupUnavailableError();
   if (response.error) {
     if (response.status === 404 || response.code === "NOT_FOUND") {
-      recipient_cache.set(identity_public, {
+      recipient_cache.set(cache_id, {
         key: null,
         fetched_at: Date.now(),
       });
@@ -137,7 +140,7 @@ export async function fetch_recipient_lane_key(
     throw new LaneKeyRecordRefusedError(identity_public);
   }
 
-  recipient_cache.set(identity_public, { key, fetched_at: Date.now() });
+  recipient_cache.set(cache_id, { key, fetched_at: Date.now() });
 
   return key;
 }

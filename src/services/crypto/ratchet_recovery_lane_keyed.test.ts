@@ -54,6 +54,9 @@ vi.mock("@/services/api/client", () => ({
         return { data: { keys: server.own_rows } };
       }
       if (url.includes("/lane-key?identity=")) {
+        if (!url.includes("&email=")) {
+          return { error: "bad request", status: 400 };
+        }
         if (server.recipient_network_down) throw new TypeError("offline");
         if (server.recipient_unavailable) {
           return { error: "unavailable", status: 503 };
@@ -457,6 +460,7 @@ describe("sending picks the lane format from the recipient", () => {
 
     const refusal = await fetch_recipient_lane_key(
       "refused-" + inputs.recipient_identity_public,
+      "bob@example.com",
     ).catch((err: unknown) => err);
 
     expect(refusal).toBeInstanceOf(LaneKeyRecordRefusedError);
@@ -466,13 +470,19 @@ describe("sending picks the lane format from the recipient", () => {
   it("reports a network error or a 5xx as unavailable", async () => {
     server.recipient_network_down = true;
     await expect(
-      fetch_recipient_lane_key("offline-" + inputs.recipient_identity_public),
+      fetch_recipient_lane_key(
+        "offline-" + inputs.recipient_identity_public,
+        "bob@example.com",
+      ),
     ).rejects.toBeInstanceOf(LaneKeyLookupUnavailableError);
 
     server.recipient_network_down = false;
     server.recipient_unavailable = true;
     await expect(
-      fetch_recipient_lane_key("down-" + inputs.recipient_identity_public),
+      fetch_recipient_lane_key(
+        "down-" + inputs.recipient_identity_public,
+        "bob@example.com",
+      ),
     ).rejects.toBeInstanceOf(LaneKeyLookupUnavailableError);
   });
 

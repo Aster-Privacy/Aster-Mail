@@ -107,7 +107,10 @@ export async function seal_lane_with_heal(
   recipient: RecoveryLaneRecipientKeys,
   transcript: RecoveryLaneTranscript,
 ): Promise<RecoveryLaneData | undefined> {
-  const lane_key = await fetch_recipient_lane_key(recipient.identity_public);
+  const lane_key = await fetch_recipient_lane_key(
+    recipient.identity_public,
+    recipient_email,
+  );
 
   if (lane_key) {
     await pin_lane_key(recipient_email);
