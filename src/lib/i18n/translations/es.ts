@@ -4467,6 +4467,8 @@ export const es = {
       "Esta sesión se inició en otra red u otro navegador, por lo que Aster Mail no cambió tu contraseña. Para cambiarla, cierra sesión, vuelve a iniciar sesión e inténtalo de nuevo.",
     password_change_identity_continuity_required:
       "Aster Mail no cambió tu contraseña porque el cambio eliminaría claves de cifrado que necesitan tus mensajes anteriores. Para volver a intentarlo, cierra sesión, vuelve a iniciar sesión y cambia tu contraseña.",
+    password_change_data_not_carried:
+      "Aster Mail no cambió tu contraseña porque no se pudieron trasladar algunos de tus datos cifrados. No se perdió nada. Para intentarlo de nuevo, cierra sesión, vuelve a iniciarla y cambia tu contraseña.",
     password_change_vault_changed:
       "Tus claves de cifrado cambiaron en otro dispositivo mientras cambiabas tu contraseña, así que Aster Mail no la cambió. Inténtalo de nuevo.",
     password_change_code_hint:

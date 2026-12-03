@@ -4469,6 +4469,8 @@ export const pt_br = {
       "Esta sessão começou em outra rede ou outro navegador, por isso o Aster Mail não alterou sua senha. Para alterá-la, saia da conta, entre novamente e tente de novo.",
     password_change_identity_continuity_required:
       "O Aster Mail não alterou sua senha porque a alteração removeria chaves de criptografia de que suas mensagens mais antigas precisam. Para tentar de novo, saia da conta, entre novamente e altere sua senha.",
+    password_change_data_not_carried:
+      "O Aster Mail não alterou sua senha porque alguns dos seus dados criptografados não puderam ser transferidos. Nada foi perdido. Para tentar de novo, saia, entre novamente e altere sua senha.",
     password_change_vault_changed:
       "Suas chaves de criptografia mudaram em outro dispositivo enquanto você alterava sua senha, então o Aster Mail não a alterou. Tente novamente.",
     password_change_code_hint:

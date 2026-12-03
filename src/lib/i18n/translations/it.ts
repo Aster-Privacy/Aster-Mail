@@ -4499,6 +4499,8 @@ export const it = {
       "Questa sessione è iniziata su una rete o un browser diverso, quindi Aster Mail non ha modificato la tua password. Per modificarla, esci, accedi di nuovo e riprova.",
     password_change_identity_continuity_required:
       "Aster Mail non ha modificato la tua password perché la modifica rimuoverebbe chiavi di crittografia necessarie ai tuoi messaggi meno recenti. Per riprovare, esci, accedi di nuovo e modifica la password.",
+    password_change_data_not_carried:
+      "Aster Mail non ha modificato la password perché alcuni dei tuoi dati cifrati non hanno potuto essere trasferiti. Non è andato perso nulla. Per riprovare, esci, accedi di nuovo e modifica la password.",
     password_change_vault_changed:
       "Le tue chiavi di crittografia sono cambiate su un altro dispositivo mentre cambiavi la password, quindi Aster Mail non l'ha cambiata. Riprova.",
     password_change_code_hint:

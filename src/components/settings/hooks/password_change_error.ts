@@ -28,6 +28,8 @@ const ALIAS_REENCRYPTION_INCOMPLETE_CODE = "ALIAS_REENCRYPTION_INCOMPLETE";
 
 const IDENTITY_CONTINUITY_REQUIRED_CODE = "IDENTITY_CONTINUITY_REQUIRED";
 
+const DATA_NOT_CARRIED_CODE = "PASSWORD_CHANGE_DATA_NOT_CARRIED";
+
 const VAULT_CHANGED_CODE = "VAULT_CHANGED";
 
 const SERVER_ERROR_TRANSLATION_KEYS: Record<string, TranslationKey> = {
@@ -38,6 +40,7 @@ const SERVER_ERROR_TRANSLATION_KEYS: Record<string, TranslationKey> = {
     "settings.password_change_reencryption_incomplete",
   [IDENTITY_CONTINUITY_REQUIRED_CODE]:
     "settings.password_change_identity_continuity_required",
+  [DATA_NOT_CARRIED_CODE]: "settings.password_change_data_not_carried",
   [VAULT_CHANGED_CODE]: "settings.password_change_vault_changed",
   TOTP_REQUIRED: "settings.please_enter_2fa_code",
   INVALID_TWO_FACTOR_CODE: "settings.invalid_2fa_code",

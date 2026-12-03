@@ -4453,6 +4453,8 @@ export const ko = {
       "이 세션은 다른 네트워크 또는 브라우저에서 시작되었으므로 Aster Mail이 비밀번호를 변경하지 않았습니다. 비밀번호를 변경하려면 로그아웃한 후 다시 로그인하고 시도해 주세요.",
     password_change_identity_continuity_required:
       "변경하면 이전 메시지에 필요한 암호화 키가 제거되므로 Aster Mail이 비밀번호를 변경하지 않았습니다. 다시 시도하려면 로그아웃한 후 다시 로그인하고 비밀번호를 변경해 주세요.",
+    password_change_data_not_carried:
+      "암호화된 데이터 일부를 옮기지 못해 Aster Mail에서 비밀번호를 변경하지 않았습니다. 손실된 데이터는 없습니다. 다시 시도하려면 로그아웃한 뒤 다시 로그인하고 비밀번호를 변경하세요.",
     password_change_vault_changed:
       "비밀번호를 변경하는 동안 다른 기기에서 암호화 키가 변경되어 Aster Mail이 비밀번호를 변경하지 않았습니다. 다시 시도하세요.",
     password_change_code_hint:

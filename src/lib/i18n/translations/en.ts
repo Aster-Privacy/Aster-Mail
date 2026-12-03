@@ -3134,6 +3134,8 @@ export const en: Translations = {
       "This session started on a different network or browser, so Aster Mail didn't change your password. To change it, sign out, sign back in, and try again.",
     password_change_identity_continuity_required:
       "Aster Mail didn't change your password because the change would remove encryption keys your older messages need. To try again, sign out, sign back in, and change your password.",
+    password_change_data_not_carried:
+      "Aster Mail didn't change your password because some of your encrypted data could not be carried over to it. Nothing was lost. To try again, sign out, sign back in, and change your password.",
     password_change_vault_changed:
       "Your encryption keys changed on another device while you were changing your password, so Aster Mail didn't change it. Try again.",
     password_change_code_hint:

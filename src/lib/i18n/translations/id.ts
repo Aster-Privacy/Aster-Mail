@@ -12621,6 +12621,8 @@ export const id: Translations = {
       "Sesi ini dimulai melalui jaringan atau browser yang berbeda, sehingga Aster Mail tidak mengubah kata sandi Anda. Untuk mengubahnya, keluar, masuk kembali, lalu coba lagi.",
     password_change_identity_continuity_required:
       "Aster Mail tidak mengubah kata sandi karena perubahan tersebut akan menghapus kunci enkripsi yang diperlukan untuk membaca pesan lama. Untuk mencoba lagi, keluar, masuk kembali, lalu ubah kata sandi.",
+    password_change_data_not_carried:
+      "Aster Mail tidak mengubah kata sandi Anda karena sebagian data terenkripsi Anda tidak dapat dipindahkan. Tidak ada yang hilang. Untuk mencoba lagi, keluar, masuk kembali, lalu ubah kata sandi Anda.",
     password_change_vault_changed:
       "Kunci enkripsi Anda berubah di perangkat lain saat kata sandi sedang diubah, sehingga Aster Mail tidak mengubahnya. Coba lagi.",
     password_change_code_hint:

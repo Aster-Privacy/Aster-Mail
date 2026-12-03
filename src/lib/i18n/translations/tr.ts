@@ -4391,6 +4391,8 @@ export const tr = {
       "Bu oturum farklı bir ağda veya tarayıcıda başlatıldı, bu nedenle Aster Mail parolanızı değiştirmedi. Parolanızı değiştirmek için oturumu kapatın, yeniden oturum açın ve tekrar deneyin.",
     password_change_identity_continuity_required:
       "Bu değişiklik eski iletilerinizin ihtiyaç duyduğu şifreleme anahtarlarını kaldıracağı için Aster Mail parolanızı değiştirmedi. Tekrar denemek için oturumu kapatın, yeniden oturum açın ve parolanızı değiştirin.",
+    password_change_data_not_carried:
+      "Şifrelenmiş verilerinizin bir kısmı aktarılamadığı için Aster Mail parolanızı değiştirmedi. Hiçbir şey kaybolmadı. Yeniden denemek için oturumu kapatın, tekrar oturum açın ve parolanızı değiştirin.",
     password_change_vault_changed:
       "Siz şifrenizi değiştirirken şifreleme anahtarlarınız başka bir cihazda değişti, bu yüzden Aster Mail şifrenizi değiştirmedi. Yeniden deneyin.",
     password_change_code_hint:

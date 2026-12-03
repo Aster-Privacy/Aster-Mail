@@ -4388,6 +4388,8 @@ export const ja = {
       "このセッションは別のネットワークまたはブラウザで開始されたため、Aster Mail はパスワードを変更しませんでした。変更するには、サインアウトしてから再度サインインし、もう一度お試しください。",
     password_change_identity_continuity_required:
       "変更すると以前のメッセージに必要な暗号鍵が削除されるため、Aster Mail はパスワードを変更しませんでした。もう一度試すには、サインアウトしてから再度サインインし、パスワードを変更してください。",
+    password_change_data_not_carried:
+      "暗号化されたデータの一部を引き継げなかったため、Aster Mail はパスワードを変更しませんでした。失われたデータはありません。もう一度試すには、サインアウトして再度サインインし、パスワードを変更してください。",
     password_change_vault_changed:
       "パスワードの変更中に別のデバイスで暗号鍵が変更されたため、Aster Mail はパスワードを変更しませんでした。もう一度お試しください。",
     password_change_code_hint:

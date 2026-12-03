@@ -4505,6 +4505,8 @@ export const pt = {
       "Esta sessão começou noutra rede ou noutro navegador, pelo que o Aster Mail não alterou a sua palavra-passe. Para a alterar, termine sessão, inicie sessão novamente e tente outra vez.",
     password_change_identity_continuity_required:
       "O Aster Mail não alterou a sua palavra-passe porque a alteração removeria chaves de encriptação de que as suas mensagens mais antigas precisam. Para tentar novamente, termine sessão, inicie sessão novamente e altere a sua palavra-passe.",
+    password_change_data_not_carried:
+      "O Aster Mail não alterou a sua palavra-passe porque alguns dos seus dados cifrados não puderam ser transferidos. Nada foi perdido. Para tentar de novo, termine sessão, inicie sessão novamente e altere a palavra-passe.",
     password_change_vault_changed:
       "As suas chaves de encriptação mudaram noutro dispositivo enquanto alterava a palavra-passe, por isso o Aster Mail não a alterou. Tente novamente.",
     password_change_code_hint:

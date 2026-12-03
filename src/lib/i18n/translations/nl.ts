@@ -4433,6 +4433,8 @@ export const nl = {
       "Deze sessie is gestart op een ander netwerk of een andere browser, dus Aster Mail heeft je wachtwoord niet gewijzigd. Om het te wijzigen, meld je je af, meld je je opnieuw aan en probeer je het opnieuw.",
     password_change_identity_continuity_required:
       "Aster Mail heeft je wachtwoord niet gewijzigd, omdat de wijziging versleutelingssleutels zou verwijderen die je oudere berichten nodig hebben. Om het opnieuw te proberen, meld je je af, meld je je opnieuw aan en wijzig je je wachtwoord.",
+    password_change_data_not_carried:
+      "Aster Mail heeft je wachtwoord niet gewijzigd, omdat een deel van je versleutelde gegevens niet kon worden overgezet. Er is niets verloren gegaan. Meld je af, meld je opnieuw aan en wijzig je wachtwoord om het opnieuw te proberen.",
     password_change_vault_changed:
       "Je versleutelingssleutels zijn op een ander apparaat gewijzigd terwijl je je wachtwoord wijzigde, dus Aster Mail heeft het niet gewijzigd. Probeer het opnieuw.",
     password_change_code_hint:

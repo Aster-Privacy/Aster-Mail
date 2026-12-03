@@ -3821,6 +3821,7 @@ export interface SettingsTranslations {
   password_change_reencryption_incomplete: string;
   password_change_fingerprint_mismatch: string;
   password_change_identity_continuity_required: string;
+  password_change_data_not_carried: string;
   password_change_vault_changed: string;
   password_change_code_hint: string;
   password_change_vault_out_of_date: string;
