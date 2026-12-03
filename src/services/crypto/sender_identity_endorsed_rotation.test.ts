@@ -187,6 +187,15 @@ describe("endorsed sender key rotation", () => {
     expect(await check_sender_identity_continuity(SENDER, NEW_KEY)).toBe(
       "known",
     );
+
+    const pin = await lookup_identity_pin_record(SENDER);
+
+    expect(pin !== null && pin !== "unreadable" ? pin.fingerprint : null).toBe(
+      await compute_hash(base64_to_array(NEW_KEY)),
+    );
+    expect(pin !== null && pin !== "unreadable" && pin.address_rooted).toBe(
+      true,
+    );
   });
 
   it("accepts a rotation endorsed by the pinned key and reports the change", async () => {
