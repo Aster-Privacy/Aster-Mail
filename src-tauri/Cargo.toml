@@ -74,6 +74,7 @@ ashpd = { version = "0.13", default-features = false, features = ["tokio", "noti
 futures-util = "0.3"
 notify-rust = "4.18"
 zbus = "5"
+webkit2gtk = "2.0"
 
 [patch.crates-io]
 glib = { path = "patches/glib-0.18.5" }

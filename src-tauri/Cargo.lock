@@ -183,6 +183,7 @@ dependencies = [
  "tokio-tungstenite",
  "tracing",
  "uuid",
+ "webkit2gtk",
  "webpki-roots 1.0.12",
  "webview2-com",
  "whoami",
