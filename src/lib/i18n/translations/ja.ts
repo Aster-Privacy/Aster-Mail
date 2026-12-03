@@ -1352,6 +1352,14 @@ export const ja = {
     all_accounts: "すべてのアカウント",
     failed_to_rotate_keys:
       "鍵の更新を完了できませんでした。もう一度お試しください。以前の鍵は引き続き使え、データは安全です。",
+    rotation_plan_required:
+      "現在のプランにはカスタムキーローテーションが含まれていません。キーをローテーションするにはプランをアップグレードしてください。",
+    rotation_keys_rejected:
+      "Aster が新しいキーを受け付けられませんでした。アプリを再読み込みして、もう一度お試しください。",
+    rotation_server_unavailable:
+      "Aster に接続できません。接続を確認して、もう一度お試しください。",
+    rotation_key_generation_failed:
+      "お使いのデバイスで新しいキーを作成できませんでした。ほかのタブを閉じて、もう一度お試しください。",
     read: "既読",
     or_conjunction: "または",
     press_label: "押す",

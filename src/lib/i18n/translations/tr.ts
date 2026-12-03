@@ -1316,6 +1316,14 @@ export const tr = {
     all_accounts: "Tüm hesaplar",
     failed_to_rotate_keys:
       "Anahtar yenileme tamamlanmadı. Tekrar deneyin. Eski anahtarlarınız hâlâ çalışıyor ve verileriniz güvende.",
+    rotation_plan_required:
+      "Planınız özel anahtar yenilemeyi içermiyor. Anahtarlarınızı yenilemek için planınızı yükseltin.",
+    rotation_keys_rejected:
+      "Aster yeni anahtarları kabul edemedi. Uygulamayı yeniden yükleyin ve tekrar deneyin.",
+    rotation_server_unavailable:
+      "Aster'a ulaşılamadı. Bağlantınızı kontrol edin ve tekrar deneyin.",
+    rotation_key_generation_failed:
+      "Cihazınız yeni anahtarları oluşturamadı. Diğer sekmeleri kapatın ve tekrar deneyin.",
     read: "Okundu",
     or_conjunction: "veya",
     press_label: "Basın",

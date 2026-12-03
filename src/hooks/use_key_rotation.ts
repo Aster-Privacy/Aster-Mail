@@ -42,6 +42,10 @@ import { sync_vault_with_server } from "@/services/crypto/ensure_ratchet_keys";
 import { plan_rotation_history } from "@/services/crypto/rotation_history";
 import { ensure_pgp_key_published } from "@/services/crypto/ensure_pgp_key_published";
 import { show_toast } from "@/components/toast/simple_toast";
+import {
+  classify_rotation_failure,
+  rotation_failure_i18n_key,
+} from "@/services/rotation_failure";
 import { user_facing_error } from "@/utils/user_facing_error";
 
 const pending_rotation_accounts = new Set<string>();
@@ -227,7 +231,13 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
           return null;
         }
 
-        return result.error ?? t("common.failed_to_rotate_keys");
+        const failure_key = rotation_failure_i18n_key(
+          classify_rotation_failure(result.error_code, result.error_status),
+        );
+
+        if (failure_key) return t(failure_key);
+
+        return t("common.failed_to_rotate_keys");
       } catch (error) {
         return user_facing_error(error, t("common.rotation_failed"));
       } finally {

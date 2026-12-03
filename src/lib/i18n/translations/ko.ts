@@ -1350,6 +1350,14 @@ export const ko = {
     all_accounts: "모든 계정",
     failed_to_rotate_keys:
       "키 갱신이 완료되지 않았습니다. 다시 시도하세요. 기존 키는 계속 작동하며 데이터는 안전합니다.",
+    rotation_plan_required:
+      "현재 요금제에는 사용자 지정 키 교체가 포함되어 있지 않습니다. 키를 교체하려면 요금제를 업그레이드하세요.",
+    rotation_keys_rejected:
+      "Aster가 새 키를 받아들이지 못했습니다. 앱을 다시 불러온 후 다시 시도하세요.",
+    rotation_server_unavailable:
+      "Aster에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+    rotation_key_generation_failed:
+      "기기에서 새 키를 만들지 못했습니다. 다른 탭을 닫고 다시 시도하세요.",
     read: "읽음",
     or_conjunction: "또는",
     press_label: "누르기",

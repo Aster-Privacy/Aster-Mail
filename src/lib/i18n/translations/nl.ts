@@ -1293,6 +1293,14 @@ export const nl = {
     all_accounts: "Alle accounts",
     failed_to_rotate_keys:
       "Het vernieuwen van de sleutels is niet voltooid. Probeer het opnieuw. Je oude sleutels werken nog en je gegevens zijn veilig.",
+    rotation_plan_required:
+      "Je abonnement bevat geen aangepaste sleutelrotatie. Upgrade je abonnement om je sleutels te roteren.",
+    rotation_keys_rejected:
+      "Aster kon de nieuwe sleutels niet accepteren. Laad de app opnieuw en probeer het nog eens.",
+    rotation_server_unavailable:
+      "Aster is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
+    rotation_key_generation_failed:
+      "Je apparaat kon de nieuwe sleutels niet maken. Sluit andere tabbladen en probeer het opnieuw.",
     read: "Gelezen",
     or_conjunction: "of",
     press_label: "Druk op",

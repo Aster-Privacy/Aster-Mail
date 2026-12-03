@@ -68,7 +68,10 @@ import {
   type ReauthProof,
   type StepUpCredentials,
 } from "@/services/api/step_up";
-import { SECURITY_KEY_PROMPT_ERROR } from "@/services/api/webauthn_errors";
+import {
+  SECURITY_KEY_PROMPT_ERROR,
+  describe_security_key_error,
+} from "@/services/api/webauthn_errors";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { is_composing } from "@/utils/ime";
 
@@ -159,8 +162,8 @@ export function HardwareKeysSection() {
         options_response.data,
         key_name || null,
       );
-    } catch {
-      show_toast(t("common.something_went_wrong"), "error");
+    } catch (error) {
+      show_toast(describe_security_key_error(error, "register", 0, 0), "error");
       set_is_registering(false);
 
       return;

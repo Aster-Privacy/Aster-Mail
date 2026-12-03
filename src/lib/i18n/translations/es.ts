@@ -1342,6 +1342,14 @@ export const es = {
     all_accounts: "Todas las cuentas",
     failed_to_rotate_keys:
       "La renovación de claves no terminó. Inténtalo de nuevo. Tus claves anteriores siguen funcionando y tus datos están a salvo.",
+    rotation_plan_required:
+      "Tu plan no incluye la rotación de claves personalizada. Mejora tu plan para rotar tus claves.",
+    rotation_keys_rejected:
+      "Aster no pudo aceptar las claves nuevas. Recarga la app e inténtalo de nuevo.",
+    rotation_server_unavailable:
+      "No se pudo conectar con Aster. Comprueba tu conexión e inténtalo de nuevo.",
+    rotation_key_generation_failed:
+      "Tu dispositivo no pudo crear las claves nuevas. Cierra otras pestañas e inténtalo de nuevo.",
     read: "Leído",
     or_conjunction: "o",
     press_label: "Presiona",

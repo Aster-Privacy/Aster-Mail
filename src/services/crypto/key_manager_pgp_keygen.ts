@@ -208,10 +208,13 @@ export async function generate_signed_prekey(
     passphrase,
   });
 
-  const message = await openpgp.createMessage({ text: publicKey });
+  const message = await openpgp.createMessage({
+    binary: new TextEncoder().encode(publicKey),
+  });
   const signature = await openpgp.sign({
     message,
     signingKeys: identity_key,
+    detached: true,
     format: "armored",
   });
 

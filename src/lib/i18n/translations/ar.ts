@@ -1278,6 +1278,14 @@ export const ar = {
     all_accounts: "جميع الحسابات",
     failed_to_rotate_keys:
       "لم يكتمل تحديث المفاتيح. حاول مجددًا. مفاتيحك القديمة لا تزال تعمل وبياناتك آمنة.",
+    rotation_plan_required:
+      "لا تتضمن باقتك تدوير المفاتيح المخصص. قم بترقية باقتك لتدوير مفاتيحك.",
+    rotation_keys_rejected:
+      "تعذر على Aster قبول المفاتيح الجديدة. أعد تحميل التطبيق وحاول مرة أخرى.",
+    rotation_server_unavailable:
+      "تعذر الوصول إلى Aster. تحقق من اتصالك وحاول مرة أخرى.",
+    rotation_key_generation_failed:
+      "تعذر على جهازك إنشاء المفاتيح الجديدة. أغلق علامات التبويب الأخرى وحاول مرة أخرى.",
     read: "مقروء",
     or_conjunction: "أو",
     press_label: "اضغط",

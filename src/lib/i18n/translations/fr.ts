@@ -1353,6 +1353,14 @@ export const fr = {
     all_accounts: "Tous les comptes",
     failed_to_rotate_keys:
       "Le renouvellement des clés n'a pas abouti. Réessayez. Vos anciennes clés fonctionnent toujours et vos données sont en sécurité.",
+    rotation_plan_required:
+      "Votre forfait n'inclut pas la rotation personnalisée des clés. Changez de forfait pour renouveler vos clés.",
+    rotation_keys_rejected:
+      "Aster n'a pas pu accepter les nouvelles clés. Rechargez l'app et réessayez.",
+    rotation_server_unavailable:
+      "Aster est injoignable. Vérifiez votre connexion et réessayez.",
+    rotation_key_generation_failed:
+      "Votre appareil n'a pas pu créer les nouvelles clés. Fermez les autres onglets et réessayez.",
     read: "Lu",
     or_conjunction: "ou",
     press_label: "Appuyez sur",

@@ -238,6 +238,7 @@ describe("submit_identity_rotation", () => {
       ok: false,
       error: "stale",
       error_code: "STALE_KEY_VAULT",
+      error_status: 409,
     });
     expect(
       "expected_vault_sha256" in mocks.rotate_identity_key.mock.calls[0][0],
