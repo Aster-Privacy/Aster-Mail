@@ -47,6 +47,8 @@ const SKIPPED_LEAF_TYPES = new Set([
   "application/pkcs7-signature",
   "application/x-pkcs7-signature",
   "text/rfc822-headers",
+  "message/delivery-status",
+  "message/disposition-notification",
 ]);
 
 const BODY_LEAF_TYPES = new Set(["text/plain", "text/html"]);
@@ -408,8 +410,6 @@ function collect_parts(
   if (BODY_LEAF_TYPES.has(type) && !filename && !is_attachment_disposition) {
     return;
   }
-
-  if (!filename && !is_attachment_disposition && !content_id) return;
 
   const encoding = (node.headers.get("content-transfer-encoding") ?? "7bit")
     .trim()
