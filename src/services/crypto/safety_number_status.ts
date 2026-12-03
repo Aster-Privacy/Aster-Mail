@@ -182,7 +182,9 @@ export async function read_safety_number_state(
     if (pinned === "unreadable") return null;
     if (!pinned) return "unverified";
 
-    const own = cached_own_fingerprint() ?? record.own_fingerprint;
+    const own = cached_own_fingerprint() ?? (await own_account_fingerprint());
+
+    if (!own) return null;
 
     return state_of(record, own, pinned);
   } catch {

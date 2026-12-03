@@ -179,6 +179,20 @@ describe("safety number status", () => {
     expect((await load_safety_number(SASHA))?.state).toBe("verified");
   });
 
+  it("checks the own key again after a sign-in before reporting verified", async () => {
+    await verify_sasha();
+
+    state.vault_key = "vault-with-new-own-key";
+    state.own_published = "EEEE";
+
+    expect(await read_safety_number_state(SASHA)).toBe("changed");
+
+    state.vault_key = "vault-without-own-key";
+    state.own_published = null;
+
+    expect(await read_safety_number_state(SASHA)).toBeNull();
+  });
+
   it("reports a change only for a verified contact whose account key changed", async () => {
     await verify_sasha();
     pins.set(SASHA, { fingerprint: "dddd".padEnd(40, "0"), conflict: false });
