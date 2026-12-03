@@ -12226,6 +12226,7 @@ export const ar = {
     panel_show_month: "إظهار الشهر",
     panel_hide_month: "إخفاء الشهر",
     panel_empty_day: "لا توجد مواعيد. لإضافة حدث، انقر على وقت.",
+    panel_upcoming: "القادمة",
     panel_save_failed: "تعذّر حفظ الحدث. حاول مرة أخرى.",
     panel_show_less: "عرض أقل",
     panel_timeline_hint: "الجدول الزمني لليوم. لإضافة حدث، انقر على وقت أو اسحب عبره.",

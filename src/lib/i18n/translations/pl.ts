@@ -12703,6 +12703,7 @@ export const pl = {
     panel_show_month: "Pokaż miesiąc",
     panel_hide_month: "Ukryj miesiąc",
     panel_empty_day: "Brak zaplanowanych wydarzeń. Aby dodać wydarzenie, kliknij godzinę.",
+    panel_upcoming: "Nadchodzące",
     panel_save_failed: "Nie udało się zapisać wydarzenia. Spróbuj ponownie.",
     panel_show_less: "Pokaż mniej",
     panel_timeline_hint: "Oś czasu dnia. Aby dodać wydarzenie, kliknij godzinę lub przeciągnij.",

@@ -12326,6 +12326,7 @@ export const tr = {
     panel_show_month: "Ayı göster",
     panel_hide_month: "Ayı gizle",
     panel_empty_day: "Planlanmış bir şey yok. Etkinlik eklemek için bir saate tıklayın.",
+    panel_upcoming: "Yaklaşan",
     panel_save_failed: "Etkinlik kaydedilemedi. Tekrar deneyin.",
     panel_show_less: "Daha az göster",
     panel_timeline_hint: "Gün zaman çizelgesi. Etkinlik eklemek için bir saate tıklayın veya sürükleyin.",

@@ -12586,6 +12586,7 @@ export const pt = {
     panel_show_month: "Mostrar mês",
     panel_hide_month: "Ocultar mês",
     panel_empty_day: "Nada agendado. Para adicionar um evento, clique numa hora.",
+    panel_upcoming: "Próximos",
     panel_save_failed: "Não foi possível guardar o evento. Tente novamente.",
     panel_show_less: "Mostrar menos",
     panel_timeline_hint: "Cronologia do dia. Para adicionar um evento, clique numa hora ou arraste.",
