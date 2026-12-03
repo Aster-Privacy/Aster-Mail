@@ -989,6 +989,17 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       }
     }
 
+    const { recover_identity_texts_from_history } = await import(
+      "@/services/crypto/vault_key_recovery"
+    );
+    const recovered_texts = await recover_identity_texts_from_history();
+
+    if (recovered_texts.length > 0) {
+      const recovered = await try_identity_keys(recovered_texts);
+
+      if (recovered) return recovered;
+    }
+
     const legacy_plaintext = await decrypt_legacy_ios_mail_envelope(
       enc_bytes,
       nonce_bytes,

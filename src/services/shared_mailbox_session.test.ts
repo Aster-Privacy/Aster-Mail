@@ -75,6 +75,7 @@ vi.mock("@/services/crypto/shared_mailbox", () => ({
 }));
 
 vi.mock("@/services/crypto/vault_key_recovery", () => ({
+  recover_identity_texts_from_history: async () => [],
   recover_private_keys_from_history: h.recover,
   merge_recovered_keys_into_vault: vi.fn(async () => undefined),
 }));

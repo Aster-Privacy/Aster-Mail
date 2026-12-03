@@ -48,6 +48,10 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_keys_ready: () => () => {},
 }));
 
+vi.mock("@/services/crypto/vault_key_recovery", () => ({
+  recover_identity_texts_from_history: async () => [],
+}));
+
 vi.mock("@/contexts/auth_context", () => ({
   use_auth_safe: () => ({ user: { id: "user_1" } }),
 }));

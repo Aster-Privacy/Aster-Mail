@@ -39,6 +39,7 @@ import {
 import { decrypt_pgp_message_parallel } from "@/workers/pgp_decrypt_pool";
 import {
   keys_added_by_recovery,
+  recover_identity_texts_from_history,
   recover_pgp_keys_from_history,
 } from "@/services/crypto/vault_key_recovery";
 import {
@@ -396,6 +397,14 @@ async function open_search_envelope(
           return healed;
         }
       }
+    }
+
+    const recovered_texts = await recover_identity_texts_from_history();
+
+    if (recovered_texts.length > 0) {
+      const recovered = await try_identity_keys(recovered_texts);
+
+      if (recovered) return recovered;
     }
 
     const legacy_plaintext = await decrypt_legacy_ios_mail_envelope(

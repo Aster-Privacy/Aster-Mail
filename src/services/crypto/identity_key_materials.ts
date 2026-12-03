@@ -84,6 +84,49 @@ export async function key_identity(armored: string): Promise<string> {
   }
 }
 
+export async function missing_same_key_texts(
+  vault: IdentityKeySource,
+  sources: (IdentityKeySource | null | undefined)[],
+): Promise<string[]> {
+  const present = new Set(vault_identity_key_materials(vault));
+  const candidates = unique_non_empty(
+    sources.flatMap((source) => vault_identity_key_materials(source)),
+  ).filter((text) => !present.has(text));
+
+  if (!candidates.length) return [];
+
+  const held = new Set<string>();
+
+  for (const armored of present) {
+    const id = await key_identity(armored);
+
+    if (id.startsWith("fp:")) held.add(id);
+  }
+
+  const missing: string[] = [];
+
+  for (const armored of candidates) {
+    if (held.has(await key_identity(armored))) missing.push(armored);
+  }
+
+  return missing;
+}
+
+export function with_legacy_identity_texts<T extends IdentityKeySource>(
+  vault: T,
+  texts: string[],
+): T {
+  if (!texts.length) return vault;
+
+  return {
+    ...vault,
+    legacy_identity_keys: unique_non_empty([
+      ...(vault.legacy_identity_keys ?? []),
+      ...texts,
+    ]),
+  };
+}
+
 async function unique_by_fingerprint(keys: string[]): Promise<string[]> {
   const seen = new Set<string>();
   const result: string[] = [];
