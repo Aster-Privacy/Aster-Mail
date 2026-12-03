@@ -20,7 +20,7 @@
 //
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ed25519 } from "@noble/curves/ed25519.js";
-import { randomBytes } from "@noble/hashes/utils";
+import { randomBytes } from "@noble/hashes/utils.js";
 
 import type { DevicePubkeys } from "@/native/desktop_device_auth";
 import { fingerprint_of_encoded_device_keys } from "@/lib/crypto/device_fingerprint";

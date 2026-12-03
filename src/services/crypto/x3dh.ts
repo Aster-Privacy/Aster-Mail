@@ -20,8 +20,8 @@
 //
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { p256 } from "@noble/curves/nist.js";
-import { hkdf } from "@noble/hashes/hkdf";
-import { sha256 } from "@noble/hashes/sha256";
+import { hkdf } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64, base64_to_array } from "./base64";
 import { encode_fields, encode_u32 } from "./handshake_encoding";

@@ -20,7 +20,7 @@
 //
 import type { AccountDataContext } from "./account_data_key";
 
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64, base64_to_array } from "./base64";
 

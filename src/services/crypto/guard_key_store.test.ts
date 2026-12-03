@@ -21,7 +21,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { x25519 } from "@noble/curves/ed25519.js";
-import { gcm } from "@noble/ciphers/aes";
+import { gcm } from "@noble/ciphers/aes.js";
 
 import { replace_indexed_db } from "@/tests/fixtures/version_change_indexed_db";
 
@@ -215,7 +215,7 @@ describe("guard device key store", () => {
     const message = new TextEncoder().encode("approve");
     const signature = await device.sign(message);
     const { p256 } = await import("@noble/curves/nist.js");
-    const { sha256 } = await import("@noble/hashes/sha256");
+    const { sha256 } = await import("@noble/hashes/sha2.js");
 
     expect(
       p256.verify(signature, sha256(message), pub.action_pk, {

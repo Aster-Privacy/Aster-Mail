@@ -21,7 +21,7 @@
 import type { EncryptedVault } from "./key_manager_core";
 
 import { afterEach, describe, expect, it } from "vitest";
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64 } from "./base64";
 import {

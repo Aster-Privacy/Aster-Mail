@@ -21,7 +21,7 @@
 import type { EncryptedVault } from "./key_manager_core";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 vi.mock("@/services/account_manager", async (import_original) => ({
   ...(await import_original<typeof import("@/services/account_manager")>()),

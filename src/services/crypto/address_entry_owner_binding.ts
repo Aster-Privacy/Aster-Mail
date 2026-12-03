@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 import type { EncryptedVault } from "./key_manager";
 
-import { bytesToHex } from "@noble/hashes/utils";
+import { bytesToHex } from "@noble/hashes/utils.js";
 
 import { get_recipient_public_key } from "../api/keys";
 

@@ -20,7 +20,7 @@
 //
 import type { EncryptedVault } from "./key_manager_core";
 
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { ignore_error } from "@/lib/ignore_error";
 

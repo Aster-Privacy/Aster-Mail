@@ -22,7 +22,7 @@ import type { EncryptedVault } from "../key_manager_core";
 import type { ResealKeys } from "./reseal_keys";
 import type { ResealStepContext } from "./reseal_io";
 
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { array_to_base64 } from "../base64";

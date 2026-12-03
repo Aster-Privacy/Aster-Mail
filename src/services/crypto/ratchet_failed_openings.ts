@@ -20,7 +20,7 @@
 //
 import type { EncryptedMessage, RatchetState } from "./double_ratchet";
 
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64 } from "./base64";
 
