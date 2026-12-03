@@ -56,7 +56,7 @@ vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
 }));
 
-const { SenderAddressCopyRow, SENDER_ADDRESS_COPIED_RESET_MS } =
+const { SenderAddressCopyRow } =
   await import("./sender_address_copy_row");
 
 declare global {
@@ -111,7 +111,6 @@ describe("SenderAddressCopyRow", () => {
     const row = render_row(() => Promise.resolve(true));
 
     expect(row.getAttribute("role")).toBe("menuitem");
-    expect(row.getAttribute("data-copied")).toBe("false");
     expect(
       row.querySelector('[data-testid="sender_address_copy_label"]')!
         .textContent,
@@ -131,49 +130,26 @@ describe("SenderAddressCopyRow", () => {
     expect(classes).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });
 
-  it("copies on select, shows Copied, and resets", async () => {
-    vi.useFakeTimers();
+  it("copies on select and keeps the label unchanged", async () => {
     const on_copy = vi.fn(() => Promise.resolve(true));
     const row = render_row(on_copy);
-    const idle_icon = icon_markup(row);
 
     await click(row);
 
     expect(on_copy).toHaveBeenCalledTimes(1);
-    expect(row.getAttribute("data-copied")).toBe("true");
     expect(
       row.querySelector('[data-testid="sender_address_copy_label"]')!
         .textContent,
-    ).toBe("common.copied");
-    expect(row.querySelector('[role="status"]')!.textContent).toBe(
-      "common.copied",
-    );
-    expect(icon_markup(row)).toBe(idle_icon);
-
-    act(() => {
-      vi.advanceTimersByTime(SENDER_ADDRESS_COPIED_RESET_MS);
-    });
-
-    expect(row.getAttribute("data-copied")).toBe("false");
-    expect(row.querySelector('[role="status"]')!.textContent).toBe("");
+    ).toBe("common.copy_address");
+    expect(row.querySelector('[role="status"]')).toBeNull();
   });
 
-  it("keeps the idle state when the copy fails", async () => {
-    const on_copy = vi.fn(() => Promise.resolve(false));
-    const row = render_row(on_copy);
-
-    await click(row);
-
-    expect(on_copy).toHaveBeenCalledTimes(1);
-    expect(row.getAttribute("data-copied")).toBe("false");
-  });
-
-  it("keeps the menu open when the row is selected", async () => {
+  it("lets the menu close when the row is selected", async () => {
     const row = render_row(() => Promise.resolve(true));
 
     await click(row);
 
     expect(select_events).toHaveLength(1);
-    expect(select_events[0].defaultPrevented).toBe(true);
+    expect(select_events[0].defaultPrevented).toBe(false);
   });
 });
