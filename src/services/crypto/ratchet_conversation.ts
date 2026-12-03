@@ -21,6 +21,7 @@
 import { array_to_base64 } from "./base64";
 import { load_storage_write_key_bytes } from "./storage_write_key";
 import { get_vault_from_memory } from "./memory_key_store";
+import { with_cross_tab_lock } from "./ratchet_cross_tab_lock";
 import { derive_ratchet_sync_key, type RatchetSyncKey } from "./ratchet_sync";
 
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -45,7 +46,8 @@ export async function run_serialized_for_conversation<T>(
 ): Promise<T> {
   const previous =
     conversation_queues.get(conversation_id) ?? Promise.resolve();
-  const current = previous.then(task, task);
+  const locked = (): Promise<T> => with_cross_tab_lock(conversation_id, task);
+  const current = previous.then(locked, locked);
   const settled: Promise<void> = current
     .catch((caught) =>
       ignore_error(
