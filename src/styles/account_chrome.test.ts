@@ -1,0 +1,76 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { describe, it, expect } from "vitest";
+
+const SHARED_SHA256 =
+  "bf773f5eff19cd4b765953744d88326bd55863bc7e62d3dff3990ffee9453365";
+
+function read_source(path: string): string {
+  return readFileSync(resolve(process.cwd(), path), "utf8").replace(
+    /\r\n/g,
+    "\n",
+  );
+}
+
+describe("account chrome shared with every Aster web app", () => {
+  it("keeps account_chrome.css identical in Mail and Calendar", () => {
+    const digest = createHash("sha256")
+      .update(read_source("src/styles/account_chrome.css"))
+      .digest("hex");
+
+    expect(digest).toBe(SHARED_SHA256);
+  });
+
+  it("loads the shared file right after the package styles", () => {
+    expect(read_source("src/styles/globals.css")).toContain(
+      '@import "@aster/ui/styles";\n@import "./account_chrome.css";\n',
+    );
+  });
+
+  it("defines no account, ring, or plan badge rule anywhere else", () => {
+    for (const file of ["globals.css", "mobile.css"]) {
+      expect(read_source(`src/styles/${file}`)).not.toMatch(
+        /\.(account_(avatar|menu)|plan_ring|plan_badge)/,
+      );
+    }
+  });
+
+  it("lays out the header account area the same way", () => {
+    const top_bar = read_source("src/components/layout/top_bar.tsx");
+
+    expect(top_bar).toContain(
+      "flex items-center h-14 pe-2 flex-shrink-0 select-none",
+    );
+    expect(top_bar).toContain(
+      '<div className="hidden sm:flex flex-shrink-0 items-center">',
+    );
+    expect(top_bar).toMatch(
+      /ref=\{account_tip_anchor\}\s+className="relative"/,
+    );
+    expect(top_bar).toContain(
+      'className={`account_avatar_ring inline-flex leading-none ${is_paid_plan ? "plan_ring" : ""}`}',
+    );
+  });
+});

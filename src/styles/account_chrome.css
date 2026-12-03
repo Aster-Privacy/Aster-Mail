@@ -1,0 +1,273 @@
+.plan_ring {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  isolation: isolate;
+}
+
+.plan_ring > * {
+  box-sizing: content-box;
+  margin: 0;
+  border: 0;
+  border-radius: 9999px;
+  outline: 0;
+  box-shadow:
+    0 0 0 3px var(--plan-ring-gap-color, var(--bg-primary, #ffffff)),
+    0 0 0 5px var(--plan-ring-color, var(--accent-color, #3b82f6));
+}
+
+.account_menu_card .link_device_avatar_slot {
+  margin: 5px;
+}
+
+.account_menu_surface {
+  background-color: color-mix(
+    in srgb,
+    var(--text-primary) 4%,
+    var(--dropdown-bg)
+  );
+  border: none;
+}
+
+.account_menu_card {
+  --plan-ring-gap-color: color-mix(
+    in srgb,
+    var(--text-primary) 9%,
+    var(--dropdown-bg)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--text-primary) 9%,
+    var(--dropdown-bg)
+  );
+}
+
+.account_menu_card .plan_ring,
+.account_menu_row .plan_ring,
+.account_menu_tile .plan_ring {
+  margin: 5px;
+}
+
+.account_menu_manage {
+  align-self: center;
+  padding: 0 18px;
+  background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  color: var(--text-primary);
+}
+
+.account_menu_manage:hover {
+  background-color: color-mix(in srgb, var(--text-primary) 13%, transparent);
+}
+
+.account_menu_manage:active {
+  background-color: color-mix(in srgb, var(--text-primary) 17%, transparent);
+}
+
+.account_menu_row {
+  --plan-ring-gap-color: color-mix(
+    in srgb,
+    var(--text-primary) 9%,
+    var(--dropdown-bg)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--text-primary) 9%,
+    var(--dropdown-bg)
+  );
+  transition: background-color 120ms ease;
+}
+
+.account_menu_row:hover {
+  --plan-ring-gap-color: color-mix(
+    in srgb,
+    var(--text-primary) 11%,
+    var(--dropdown-bg)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--text-primary) 11%,
+    var(--dropdown-bg)
+  );
+}
+
+.account_menu_tile {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 14px;
+  border-radius: 16px;
+  text-align: start;
+  background-color: color-mix(
+    in srgb,
+    var(--text-primary) 9%,
+    var(--dropdown-bg)
+  );
+  color: var(--text-primary);
+  transition: background-color 120ms ease;
+}
+
+.account_menu_tile:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--text-primary) 11%,
+    var(--dropdown-bg)
+  );
+}
+
+.account_menu_tile_icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: color 120ms ease;
+}
+
+.account_menu_tile_label {
+  flex: 1 1 auto;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.account_menu_tile_accent .account_menu_tile_icon,
+.account_menu_tile_accent .account_menu_tile_label {
+  color: var(--accent-color);
+}
+
+.account_menu_tile_meta {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account_menu_row,
+  .account_menu_tile {
+    transition: none;
+  }
+}
+
+.account_avatar_button {
+  background-color: transparent;
+  overflow: visible;
+  transition: background-color 120ms ease;
+}
+
+.account_avatar_ring {
+  --plan-ring-gap-color: var(--bg-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  aspect-ratio: 1 / 1;
+  vertical-align: middle;
+  line-height: 0;
+  border-radius: 9999px;
+  transition: none;
+}
+
+.account_avatar_ring > * {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+}
+
+.account_avatar_button:hover,
+.account_avatar_button[aria-expanded="true"],
+.account_avatar_button[data-state="open"] {
+  background-color: var(--bg-hover);
+}
+
+.account_avatar_button:hover .account_avatar_ring,
+.account_avatar_button[aria-expanded="true"] .account_avatar_ring,
+.account_avatar_button[data-state="open"] .account_avatar_ring {
+  --plan-ring-gap-color: var(--bg-hover);
+}
+
+.account_avatar_button:hover .account_avatar_ring:not(.plan_ring),
+.account_avatar_button[data-state="open"] .account_avatar_ring:not(.plan_ring) {
+  box-shadow: none;
+}
+
+.account_avatar_ring.plan_ring {
+  box-shadow: none;
+}
+
+.account_avatar_ring.plan_ring::after {
+  content: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account_avatar_button {
+    transition: none;
+  }
+}
+
+.account_menu_badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  background-color: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  color: color-mix(in srgb, var(--accent-color) 72%, var(--text-primary));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--accent-color) 30%, transparent);
+}
+
+.account_menu_badge_muted {
+  background-color: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--text-primary) 16%, transparent);
+}
+
+.plan_badge,
+.account_menu_row > .account_menu_badge:not(.account_menu_badge_muted) {
+  --plan_badge_accent: var(--accent-color, #3b82f6);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 100%;
+  justify-content: center;
+  padding: 0.24em 0.62em;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.012em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  background:
+    radial-gradient(
+      120% 180% at 30% -30%,
+      color-mix(in srgb, var(--plan_badge_accent) 82%, #ffffff 18%) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      175deg,
+      color-mix(in srgb, var(--plan_badge_accent) 96%, #000000 4%) 0%,
+      color-mix(in srgb, var(--plan_badge_accent) 74%, #05070f 26%) 100%
+    );
+  box-shadow: inset 0 0.5px 0 color-mix(in srgb, #ffffff 46%, transparent);
+}
+
+.account_menu_card span:has(> .plan_badge) > span.flex-1 {
+  flex: 0 1 auto;
+}

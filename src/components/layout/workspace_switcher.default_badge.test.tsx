@@ -30,7 +30,7 @@ const noop = () => undefined;
 
 function rule_block_for(selector_fragment: string): string {
   const css = readFileSync(
-    resolve(__dirname, "../../styles/globals.css"),
+    resolve(__dirname, "../../styles/account_chrome.css"),
     "utf8",
   ).replace(/\r\n/g, "\n");
   const match = Array.from(css.matchAll(/^([^{}]+)\{([^}]*)\}/gm)).find(
