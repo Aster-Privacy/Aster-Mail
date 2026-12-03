@@ -30,6 +30,10 @@ import { ignore_error } from "@/lib/ignore_error";
 import { play_iconic_sound } from "@/services/iconic_sounds";
 import { open_message_in_view_mode } from "@/components/toast/toast_action_router";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import {
+  apply_notification_privacy,
+  type GenericNotificationContent,
+} from "@/services/notification_privacy";
 
 export type NotificationType = "new_email" | "reply" | "reaction";
 
@@ -39,6 +43,7 @@ interface NotificationOptions {
   icon?: string;
   tag?: string;
   data?: Record<string, unknown>;
+  generic?: GenericNotificationContent;
 }
 
 let notification_sound: HTMLAudioElement | null = null;
@@ -163,6 +168,15 @@ function should_notify(
   }
 }
 
+function default_generic_content(): GenericNotificationContent {
+  const translations = get_active_translations();
+
+  return {
+    title: translations.common.aster_mail,
+    body: translations.common.new_email_body,
+  };
+}
+
 export async function show_notification(
   type: NotificationType,
   options: NotificationOptions,
@@ -174,10 +188,18 @@ export async function show_notification(
     return null;
   }
 
+  const redacted =
+    type === "reaction"
+      ? options
+      : apply_notification_privacy(
+          options,
+          preferences.notification_content ?? "full",
+          options.generic ?? default_generic_content(),
+        );
   const display_title = lockdown_active
     ? get_active_translations().settings.lockdown_notification_generic
-    : options.title;
-  const display_body = lockdown_active ? "" : options.body;
+    : redacted.title;
+  const display_body = lockdown_active ? "" : redacted.body;
 
   if (preferences.sound && !silent) {
     play_notification_sound();
@@ -205,7 +227,7 @@ export async function show_notification(
 
   const notification = new Notification(display_title, {
     body: display_body,
-    icon: options.icon || "/pwa-192x192.png",
+    icon: redacted.icon || "/pwa-192x192.png",
     tag: options.tag,
     data: options.data,
     ...(silent ? { silent: true } : {}),

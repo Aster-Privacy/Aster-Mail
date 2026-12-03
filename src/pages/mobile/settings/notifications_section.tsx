@@ -26,6 +26,7 @@ import { SettingsGroup, SettingsHeader, SettingsRow } from "./shared";
 
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_i18n } from "@/lib/i18n/context";
+import { sanitize_notification_content } from "@/services/api/preferences";
 import { Input } from "@/components/ui/input";
 import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -278,6 +279,36 @@ export function NotificationsSection({
                   checked={preferences.sound}
                   onCheckedChange={(v) => update_preference("sound", v, true)}
                 />
+              }
+            />
+            <SettingsRow
+              label={t("settings.notification_content")}
+              trailing={
+                <select
+                  aria-label={t("settings.notification_content")}
+                  className="rounded-lg bg-[var(--mobile-bg-card)] px-2 py-1 text-[13px] text-[var(--mobile-text-primary)] outline-none"
+                  data-testid="mobile_notification_content"
+                  value={sanitize_notification_content(
+                    preferences.notification_content,
+                  )}
+                  onChange={(e) =>
+                    update_preference(
+                      "notification_content",
+                      sanitize_notification_content(e.target.value),
+                      true,
+                    )
+                  }
+                >
+                  <option value="full">
+                    {t("settings.notification_content_full")}
+                  </option>
+                  <option value="sender_only">
+                    {t("settings.notification_content_sender")}
+                  </option>
+                  <option value="hidden">
+                    {t("settings.notification_content_hidden")}
+                  </option>
+                </select>
               }
             />
             <SettingsRow
