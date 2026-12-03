@@ -21,7 +21,7 @@
 import type { EncryptedVault } from "../key_manager_core";
 
 import { p256 } from "@noble/curves/nist.js";
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 

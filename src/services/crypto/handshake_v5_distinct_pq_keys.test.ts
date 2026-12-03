@@ -21,8 +21,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { p256 } from "@noble/curves/nist.js";
-import { hkdf } from "@noble/hashes/hkdf";
-import { sha256 } from "@noble/hashes/sha256";
+import { hkdf } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 const OPK_D = "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw";
 const IK_SEED = new Uint8Array(64).map((_, i) => (i * 13 + 5) & 0xff);

@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { argon2idAsync } from "@noble/hashes/argon2";
+import { argon2idAsync } from "@noble/hashes/argon2.js";
 
 import { array_to_base64, base64_to_array } from "./envelope";
 import { zero_uint8_array } from "./secure_memory";

@@ -21,7 +21,7 @@
 import type { EncryptedVault } from "./key_manager_core";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 const mock_get_vault = vi.fn();
 const mock_write_key = vi.fn();
