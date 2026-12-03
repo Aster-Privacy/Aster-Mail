@@ -33,6 +33,7 @@ import {
   useCallback,
   useId,
 } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
   LockClosedIcon,
@@ -971,13 +972,13 @@ export function PdfPreviewModal({
     handle_render_error();
   }, [handle_render_error]);
 
-  return (
+  return createPortal(
     <motion.div
       ref={dialog_ref}
       animate={{ opacity: 1 }}
       aria-label={filename}
       aria-modal="true"
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center outline-none"
+      className="pointer-events-auto fixed inset-0 z-[9999] flex flex-col items-center justify-center outline-none"
       exit={{ opacity: 0 }}
       initial={{ opacity: 0 }}
       role="dialog"
@@ -1227,6 +1228,7 @@ export function PdfPreviewModal({
           </div>
         )}
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }

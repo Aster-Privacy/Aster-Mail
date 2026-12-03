@@ -93,7 +93,7 @@ function render(request: ImageViewerRequest): void {
 }
 
 function by_id(test_id: string): HTMLElement | null {
-  return container.querySelector(`[data-testid="${test_id}"]`);
+  return document.body.querySelector(`[data-testid="${test_id}"]`);
 }
 
 function press(test_id: string): void {
@@ -173,7 +173,7 @@ describe("email image viewer", () => {
     expect(caption.textContent).toBe("First image");
     expect(dialog.getAttribute("role")).toBe("dialog");
     expect(dialog.getAttribute("aria-describedby")).toBe(caption.id);
-    expect(container.textContent).toContain("1 / 3");
+    expect(document.body.textContent).toContain("1 / 3");
   });
 
   it("labels every control", () => {
@@ -213,7 +213,7 @@ describe("email image viewer", () => {
 
     expect(by_id("image_preview_prev")).toBeNull();
     expect(by_id("image_preview_next")).toBeNull();
-    expect(container.textContent).not.toContain("1 / 1");
+    expect(document.body.textContent).not.toContain("1 / 1");
   });
 
   it("zooms in and back to fit with the buttons and keys", () => {

@@ -26,6 +26,7 @@ import type {
 } from "react";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import {
   ArrowTopRightOnSquareIcon,
@@ -407,14 +408,14 @@ export function ImagePreviewModal({
       ? "zoom-out"
       : "zoom-in";
 
-  return (
+  return createPortal(
     <motion.div
       ref={dialog_ref}
       animate={{ opacity: 1 }}
       aria-describedby={caption_text ? caption_id : undefined}
       aria-label={filename}
       aria-modal="true"
-      className="fixed inset-0 z-[9999] flex flex-col outline-none"
+      className="pointer-events-auto fixed inset-0 z-[9999] flex flex-col outline-none"
       data-testid="image_preview_modal"
       exit={{ opacity: 0 }}
       initial={{ opacity: 0 }}
@@ -569,6 +570,7 @@ export function ImagePreviewModal({
           <span className="text-xs tabular-nums text-white/50">{counter}</span>
         )}
       </div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
