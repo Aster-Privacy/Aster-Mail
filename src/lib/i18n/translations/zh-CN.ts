@@ -4046,6 +4046,8 @@ export const zh_CN = {
       "此会话是在其他网络或浏览器中开始的，因此 Aster Mail 未更改您的密码。若要更改密码，请退出登录后重新登录，然后再试一次。",
     password_change_identity_continuity_required:
       "此更改会移除您较早邮件所需的加密密钥，因此 Aster Mail 未更改您的密码。若要重试，请退出登录后重新登录，然后更改密码。",
+    password_change_data_not_carried:
+      "由于部分加密数据无法迁移，Aster Mail 没有更改你的密码。没有任何数据丢失。要重试，请退出登录，重新登录后再更改密码。",
     password_change_vault_changed:
       "你在更改密码时，加密密钥在另一台设备上发生了变化，因此 Aster Mail 未更改你的密码。请重试。",
     password_change_code_hint:

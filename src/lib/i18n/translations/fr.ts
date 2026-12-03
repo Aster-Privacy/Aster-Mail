@@ -4497,6 +4497,8 @@ export const fr = {
       "Cette session a démarré sur un autre réseau ou un autre navigateur, donc Aster Mail n'a pas modifié votre mot de passe. Pour le modifier, déconnectez-vous, reconnectez-vous, puis réessayez.",
     password_change_identity_continuity_required:
       "Aster Mail n'a pas modifié votre mot de passe, car la modification supprimerait des clés de chiffrement dont vos anciens messages ont besoin. Pour réessayer, déconnectez-vous, reconnectez-vous, puis modifiez votre mot de passe.",
+    password_change_data_not_carried:
+      "Aster Mail n'a pas modifié votre mot de passe, car certaines de vos données chiffrées n'ont pas pu être reprises. Rien n'a été perdu. Pour réessayer, déconnectez-vous, reconnectez-vous, puis modifiez votre mot de passe.",
     password_change_vault_changed:
       "Vos clés de chiffrement ont changé sur un autre appareil pendant que vous changiez votre mot de passe, donc Aster Mail ne l'a pas changé. Réessayez.",
     password_change_code_hint:

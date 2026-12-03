@@ -4462,6 +4462,8 @@ export const de = {
       "Diese Sitzung wurde in einem anderen Netzwerk oder Browser gestartet, daher hat Aster Mail Ihr Passwort nicht geändert. Um es zu ändern, melden Sie sich ab, melden Sie sich wieder an und versuchen Sie es erneut.",
     password_change_identity_continuity_required:
       "Aster Mail hat Ihr Passwort nicht geändert, weil die Änderung Verschlüsselungsschlüssel entfernen würde, die Ihre älteren Nachrichten benötigen. Um es erneut zu versuchen, melden Sie sich ab, melden Sie sich wieder an und ändern Sie Ihr Passwort.",
+    password_change_data_not_carried:
+      "Aster Mail hat dein Passwort nicht geändert, weil sich einige deiner verschlüsselten Daten nicht übernehmen ließen. Es ist nichts verloren gegangen. Melde dich ab, melde dich wieder an und ändere dein Passwort erneut.",
     password_change_vault_changed:
       "Deine Verschlüsselungsschlüssel wurden auf einem anderen Gerät geändert, während du dein Passwort geändert hast. Aster Mail hat dein Passwort deshalb nicht geändert. Versuche es erneut.",
     password_change_code_hint:

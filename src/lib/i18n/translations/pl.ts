@@ -4620,6 +4620,8 @@ export const pl = {
       "Ta sesja rozpoczęła się w innej sieci lub przeglądarce, więc Aster Mail nie zmienił Twojego hasła. Aby je zmienić, wyloguj się, zaloguj ponownie i spróbuj jeszcze raz.",
     password_change_identity_continuity_required:
       "Aster Mail nie zmienił Twojego hasła, ponieważ zmiana usunęłaby klucze szyfrowania potrzebne Twoim starszym wiadomościom. Aby spróbować ponownie, wyloguj się, zaloguj ponownie i zmień hasło.",
+    password_change_data_not_carried:
+      "Aster Mail nie zmienił hasła, ponieważ nie udało się przenieść części Twoich zaszyfrowanych danych. Nic nie zostało utracone. Aby spróbować ponownie, wyloguj się, zaloguj ponownie i zmień hasło.",
     password_change_vault_changed:
       "Twoje klucze szyfrowania zmieniły się na innym urządzeniu podczas zmiany hasła, więc Aster Mail nie zmienił hasła. Spróbuj ponownie.",
     password_change_code_hint:
