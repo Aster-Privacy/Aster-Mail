@@ -7230,7 +7230,15 @@ export const fr = {
     cancel_reason_privacy_trust:
       "Doutes sur la confidentialité ou la confiance",
     cancel_reason_just_testing: "Je faisais juste un essai",
-    cancel_reason_other: "Autre chose",
+    cancel_reason_other: "Une autre raison",
+    cancel_reason_delivery_problems: "Problèmes de distribution des e-mails",
+    cancel_reason_payment_issue: "Problèmes de paiement ou de facturation",
+    cancel_reason_no_auto_renew: "Je ne veux pas de renouvellement automatique",
+    cancel_reason_duplicate_account: "J'ai un autre compte Aster",
+    cancel_reason_placeholder_delivery_problems: "Quels messages n'ont pas été envoyés ou reçus ?",
+    cancel_reason_placeholder_payment_issue: "Quel problème avez-vous rencontré avec le paiement ?",
+    cancel_reason_placeholder_no_auto_renew: "Comment préféreriez-vous payer ?",
+    cancel_reason_placeholder_duplicate_account: "Pourquoi gardez-vous l'autre compte ?",
     cancel_reason_text_placeholder: "Quelque chose à ajouter ? (facultatif)",
     cancel_reason_placeholder_too_expensive:
       "Quel prix vous aurait semblé juste ?",

@@ -7839,6 +7839,14 @@ export interface SettingsTranslations {
   cancel_reason_privacy_trust: string;
   cancel_reason_just_testing: string;
   cancel_reason_other: string;
+  cancel_reason_delivery_problems: string;
+  cancel_reason_payment_issue: string;
+  cancel_reason_no_auto_renew: string;
+  cancel_reason_duplicate_account: string;
+  cancel_reason_placeholder_delivery_problems: string;
+  cancel_reason_placeholder_payment_issue: string;
+  cancel_reason_placeholder_no_auto_renew: string;
+  cancel_reason_placeholder_duplicate_account: string;
   cancel_reason_text_placeholder: string;
   cancel_reason_placeholder_too_expensive: string;
   cancel_reason_placeholder_not_using: string;

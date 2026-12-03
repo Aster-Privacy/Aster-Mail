@@ -50,3 +50,57 @@ describe("clamp_cancel_reason_text", () => {
     );
   });
 });
+
+const locale_modules = import.meta.glob<Record<string, unknown>>(
+  "../../../lib/i18n/translations/*.ts",
+  { eager: true },
+);
+
+const locale_settings = Object.entries(locale_modules)
+  .filter(([path]) => !path.endsWith("/index.ts"))
+  .map(([path, mod]) => {
+    const table = Object.values(mod).find(
+      (value) =>
+        typeof value === "object" && value !== null && "settings" in value,
+    ) as { settings: Record<string, string> };
+
+    return [path, table.settings] as const;
+  });
+
+describe("cancel reasons in every language", () => {
+  it("loads every language file", () => {
+    expect(locale_settings.length).toBeGreaterThanOrEqual(17);
+  });
+
+  it("labels and prompts every reason in every language", () => {
+    for (const [path, settings] of locale_settings) {
+      for (const reason of CANCEL_REASONS) {
+        expect(
+          settings[`cancel_reason_${reason}`],
+          `${path} ${reason}`,
+        ).toBeTruthy();
+        expect(
+          settings[`cancel_reason_placeholder_${reason}`],
+          `${path} placeholder ${reason}`,
+        ).toBeTruthy();
+      }
+    }
+  });
+
+  it("names the catch-all choice as another reason, not something else", () => {
+    expect(en.settings.cancel_reason_other).toBe("Another reason");
+    expect(CANCEL_REASONS[CANCEL_REASONS.length - 1]).toBe("other");
+  });
+
+  it("offers the specific reasons people wrote in", () => {
+    expect(CANCEL_REASONS).toEqual(
+      expect.arrayContaining([
+        "delivery_problems",
+        "payment_issue",
+        "no_auto_renew",
+        "duplicate_account",
+      ]),
+    );
+    expect(new Set(CANCEL_REASONS).size).toBe(CANCEL_REASONS.length);
+  });
+});

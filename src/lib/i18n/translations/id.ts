@@ -2256,6 +2256,14 @@ const settings_id_additional = {
   cancel_reason_privacy_trust: "Kekhawatiran tentang privasi atau kepercayaan",
   cancel_reason_just_testing: "Saya hanya sedang mencobanya",
   cancel_reason_other: "Alasan lain",
+  cancel_reason_delivery_problems: "Masalah pengiriman email",
+  cancel_reason_payment_issue: "Masalah pembayaran atau tagihan",
+  cancel_reason_no_auto_renew: "Saya tidak ingin perpanjangan otomatis",
+  cancel_reason_duplicate_account: "Saya punya akun Aster lain",
+  cancel_reason_placeholder_delivery_problems: "Pesan mana yang gagal terkirim atau tidak sampai?",
+  cancel_reason_placeholder_payment_issue: "Apa yang salah dengan pembayarannya?",
+  cancel_reason_placeholder_no_auto_renew: "Bagaimana Anda lebih suka membayar?",
+  cancel_reason_placeholder_duplicate_account: "Mengapa Anda mempertahankan akun yang lain?",
   cancel_reason_text_placeholder:
     "Ada hal lain yang ingin Anda sampaikan? (opsional)",
   cancel_reason_placeholder_too_expensive:
