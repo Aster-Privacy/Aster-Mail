@@ -134,9 +134,9 @@ describe("device envelope shared vector", () => {
   it("rejects a truncated envelope", () => {
     const sealed = base64url_decode(vector.envelope_v2);
 
-    expect(() => open_vector(sealed.subarray(0, 4 + 32 + 1088 + 24 + 15))).toThrow(
-      "envelope too short",
-    );
+    expect(() =>
+      open_vector(sealed.subarray(0, 4 + 32 + 1088 + 24 + 15)),
+    ).toThrow("envelope too short");
     expect(() => open_vector(new Uint8Array(0))).toThrow("envelope too short");
   });
 });

@@ -56,12 +56,7 @@ const REFUSAL_HOLD_STORAGE_KEY = "aster_address_entry_holds";
 const MAX_REFUSAL_HOLDS = 200;
 
 export type DirectoryTrust =
-  | "account"
-  | "entry"
-  | "endorsed"
-  | "replaced"
-  | "invalid"
-  | "downgraded";
+  "account" | "entry" | "endorsed" | "replaced" | "invalid" | "downgraded";
 
 export interface DirectoryEntry extends AddressEntryKeys {
   address_scoped?: boolean | null;
@@ -73,8 +68,9 @@ export interface DirectoryVerdict {
   owner_pin?: OwnerKeyPinStatus;
 }
 
-export interface ResolvedDirectoryEntry<T extends DirectoryEntry>
-  extends DirectoryVerdict {
+export interface ResolvedDirectoryEntry<
+  T extends DirectoryEntry,
+> extends DirectoryVerdict {
   entry: T;
   scoped: boolean;
 }
@@ -82,10 +78,7 @@ export interface ResolvedDirectoryEntry<T extends DirectoryEntry>
 export type AddressEntryState = "active" | "inactive" | "failed";
 
 export type AddressSendState =
-  | "active"
-  | "inactive"
-  | "mismatch"
-  | "unavailable";
+  "active" | "inactive" | "mismatch" | "unavailable";
 
 export type OwnAddressEntryLookup =
   | { status: "active"; entry: AddressEntryKeys }

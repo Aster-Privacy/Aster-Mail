@@ -346,9 +346,7 @@ export function recovery_lane_is_post_quantum(
   );
 }
 
-function recovery_lane_has_sender_proof(
-  data: RecoveryLaneData,
-): boolean {
+function recovery_lane_has_sender_proof(data: RecoveryLaneData): boolean {
   return (
     typeof data.sct === "string" &&
     data.sct.length > 0 &&

@@ -93,7 +93,9 @@ export function array_to_base64_bytes(bytes: Uint8Array): Uint8Array {
     out[o++] = BASE64_ALPHABET[b0 >> 2];
     out[o++] = BASE64_ALPHABET[((b0 & 3) << 4) | (b1 >> 4)];
     out[o++] =
-      remaining > 1 ? BASE64_ALPHABET[((b1 & 15) << 2) | (b2 >> 6)] : BASE64_PAD;
+      remaining > 1
+        ? BASE64_ALPHABET[((b1 & 15) << 2) | (b2 >> 6)]
+        : BASE64_PAD;
     out[o++] = remaining > 2 ? BASE64_ALPHABET[b2 & 63] : BASE64_PAD;
   }
 

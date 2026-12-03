@@ -18,9 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { SkippedMessageKey } from "./double_ratchet";
+
 import { describe, expect, it } from "vitest";
 
-import type { SkippedMessageKey } from "./double_ratchet";
 import {
   MESSAGE_SKIP_BUDGET,
   SKIPPED_KEY_RETENTION_MS,

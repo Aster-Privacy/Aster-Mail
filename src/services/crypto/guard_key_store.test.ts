@@ -73,7 +73,10 @@ function fake_db(name: string) {
         onerror: null as Handler,
         objectStore() {
           const op = (run: () => unknown) => {
-            const request = { result: undefined as unknown, onsuccess: null as Handler };
+            const request = {
+              result: undefined as unknown,
+              onsuccess: null as Handler,
+            };
 
             later(() => {
               request.result = run();
@@ -86,7 +89,8 @@ function fake_db(name: string) {
 
           return {
             get: (key: string) => op(() => data.get(key)),
-            put: (value: unknown, key: string) => op(() => data.set(key, value)),
+            put: (value: unknown, key: string) =>
+              op(() => data.set(key, value)),
             delete: (key: string) => op(() => data.delete(key)),
             getAllKeys: () => op(() => Array.from(data.keys())),
           };
@@ -118,7 +122,11 @@ const fake_indexed_db = {
     return request;
   },
   deleteDatabase(name: string) {
-    const request = { onsuccess: null as Handler, onerror: null as Handler, onblocked: null as Handler };
+    const request = {
+      onsuccess: null as Handler,
+      onerror: null as Handler,
+      onblocked: null as Handler,
+    };
 
     later(() => {
       databases.delete(name);
@@ -153,7 +161,9 @@ function seal_to(
   const key = guard_seal_key(x_shared, sharedSecret, eph, cipherText, aad);
   const nonce = crypto.getRandomValues(new Uint8Array(12));
   const ct = gcm(key, nonce, aad).encrypt(plaintext);
-  const out = new Uint8Array(1 + eph.length + cipherText.length + 12 + ct.length);
+  const out = new Uint8Array(
+    1 + eph.length + cipherText.length + 12 + ct.length,
+  );
   let offset = 0;
 
   out[offset++] = GUARD_SEAL_VERSION;
@@ -198,7 +208,9 @@ describe("guard device key store", () => {
     expect(pub.device_type).toBe("web");
     expect(pub.name).toBe("Firefox on Windows");
 
-    const signature = await loaded!.sign(new TextEncoder().encode("guard action"));
+    const signature = await loaded!.sign(
+      new TextEncoder().encode("guard action"),
+    );
 
     expect(signature.length).toBe(64);
 

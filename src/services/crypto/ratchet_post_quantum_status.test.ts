@@ -84,9 +84,8 @@ vi.mock("./ratchet_prekey_bundle", () => ({
   fetch_prekey_bundle: vi.fn(async () => h.bundle),
   fetch_ratchet_identity: vi.fn(async () => {
     if (h.identity_down) {
-      const { RatchetLookupUnavailableError } = await import(
-        "./ratchet_lookup_outcome"
-      );
+      const { RatchetLookupUnavailableError } =
+        await import("./ratchet_lookup_outcome");
 
       throw new RatchetLookupUnavailableError();
     }
@@ -143,7 +142,11 @@ describe("recipient_post_quantum_status", () => {
 
   it("reports downgraded when a peer that used a post-quantum key publishes a bundle without one", async () => {
     h.verification = { verdict: "legacy", format: "hash", strict: false };
-    h.bundle = { kem_identity_key: "kem", signed_prekey: "spk", signed_prekey_signature: "sig" };
+    h.bundle = {
+      kem_identity_key: "kem",
+      signed_prekey: "spk",
+      signed_prekey_signature: "sig",
+    };
     h.pq_seen = true;
 
     await expect(
@@ -153,7 +156,11 @@ describe("recipient_post_quantum_status", () => {
 
   it("reports unsupported for a peer that never used a post-quantum key", async () => {
     h.verification = { verdict: "legacy", format: "hash", strict: false };
-    h.bundle = { kem_identity_key: "kem", signed_prekey: "spk", signed_prekey_signature: "sig" };
+    h.bundle = {
+      kem_identity_key: "kem",
+      signed_prekey: "spk",
+      signed_prekey_signature: "sig",
+    };
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
@@ -205,7 +212,10 @@ describe("recipient_post_quantum_status", () => {
   });
 
   it("reports supported when the signed post-quantum key sits next to a one-time prekey", async () => {
-    h.bundle = { ...pq_bundle(), pq_prekey: { key_id: 77, public_key: pq_key } };
+    h.bundle = {
+      ...pq_bundle(),
+      pq_prekey: { key_id: 77, public_key: pq_key },
+    };
 
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),

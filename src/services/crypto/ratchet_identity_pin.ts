@@ -51,7 +51,6 @@ import {
   type ContactRead,
   type ContactSlot,
 } from "./contact_entries";
-
 import {
   ACCOUNT_BOUND_FLOORS_MAX,
   type AccountBoundFloors,
@@ -130,12 +129,7 @@ type BundleKeys = Pick<
 >;
 
 export type IdentityPinStatus =
-  | "first"
-  | "ok"
-  | "rotated"
-  | "drift"
-  | "unreadable"
-  | "unknown";
+  "first" | "ok" | "rotated" | "drift" | "unreadable" | "unknown";
 
 export interface IdentityPinRecord {
   fingerprint: string;
@@ -147,10 +141,7 @@ export interface IdentityPinRecord {
 export type IdentityPinLookup = IdentityPinRecord | "unreadable" | null;
 
 export type IdentityPinPresence =
-  | "absent"
-  | "present"
-  | "unreadable"
-  | "unavailable";
+  "absent" | "present" | "unreadable" | "unavailable";
 
 export interface IdentityChangeRecord {
   previous_fingerprint: string;
@@ -314,10 +305,7 @@ export async function note_first_contact_identity(
 }
 
 export type FirstContactStanding =
-  | "confirmed"
-  | "pending"
-  | "absent"
-  | "unreadable";
+  "confirmed" | "pending" | "absent" | "unreadable";
 
 export async function first_contact_standing(
   pin_id: string,

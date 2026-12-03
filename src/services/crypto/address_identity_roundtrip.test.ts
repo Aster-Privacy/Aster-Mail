@@ -508,7 +508,13 @@ describe("per-address key directory entries", () => {
       reader_vault.ratchet_identity_public,
     );
 
-    const next = await send(sender_vault, PRIMARY_EMAIL, HELP_EMAIL, "next", false);
+    const next = await send(
+      sender_vault,
+      PRIMARY_EMAIL,
+      HELP_EMAIL,
+      "next",
+      false,
+    );
 
     expect(
       await read(reader_vault, HELP_EMAIL, PRIMARY_EMAIL, next, "c-1"),
@@ -543,10 +549,14 @@ describe("per-address key directory entries", () => {
     } as unknown as EncryptedVault;
     const rotated_entry = serve_entry(HELP_EMAIL, rotated);
 
-    expect(verify_address_entry(HELP_EMAIL, rotated_entry).endorsers).toHaveLength(1);
+    expect(
+      verify_address_entry(HELP_EMAIL, rotated_entry).endorsers,
+    ).toHaveLength(1);
 
     const resolve = () =>
-      as_party(sender_store, () => resolve_recipient_bundle("help", HELP_EMAIL));
+      as_party(sender_store, () =>
+        resolve_recipient_bundle("help", HELP_EMAIL),
+      );
 
     expect((await resolve())?.trust).toBe("replaced");
 

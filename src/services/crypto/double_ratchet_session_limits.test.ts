@@ -175,17 +175,15 @@ describe("ratchet state loading", () => {
       "a receive counter above the header limit",
       (s) => (s.state.recv_message_number = MAX_COUNTER + 2),
     ],
-    [
-      "a fractional chain length",
-      (s) => (s.state.previous_chain_length = 1.5),
-    ],
+    ["a fractional chain length", (s) => (s.state.previous_chain_length = 1.5)],
     [
       "a missing root key",
       (s) => delete (s.state as Partial<RatchetState>).root_key,
     ],
     [
       "a numeric chain key",
-      (s) => ((s.state as unknown as Record<string, unknown>).chain_key_recv = 5),
+      (s) =>
+        ((s.state as unknown as Record<string, unknown>).chain_key_recv = 5),
     ],
     [
       "a missing key pair",
@@ -220,7 +218,8 @@ describe("ratchet state loading", () => {
     ],
     [
       "a zero key pair secret",
-      (s) => (s.state.dh_keypair.secret_key = array_to_base64(new Uint8Array(32))),
+      (s) =>
+        (s.state.dh_keypair.secret_key = array_to_base64(new Uint8Array(32))),
     ],
     [
       "a key pair secret above the curve order",
@@ -261,8 +260,7 @@ describe("ratchet state loading", () => {
     ],
     [
       "a missing conversation id",
-      (s) =>
-        delete (s as unknown as Record<string, unknown>).conversation_id,
+      (s) => delete (s as unknown as Record<string, unknown>).conversation_id,
     ],
   ];
 

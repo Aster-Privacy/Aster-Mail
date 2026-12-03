@@ -119,7 +119,6 @@ import {
   same_published_bundle,
   strip_account_binding,
 } from "./handshake_keys/send_binding";
-
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
 import {
   commit_owner_pin_on_reuse,
@@ -129,6 +128,7 @@ import {
   RatchetLookupUnavailableError,
   null_unless_unavailable,
 } from "./ratchet_lookup_outcome";
+
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 
@@ -367,9 +367,7 @@ async function is_pq_identity_signed_by_owner(
   }
 }
 
-function session_lacks_signed_pq_key(
-  bootstrap: BootstrapData | null,
-): boolean {
+function session_lacks_signed_pq_key(bootstrap: BootstrapData | null): boolean {
   return (
     !!bootstrap &&
     (!bootstrap.pq_ciphertext || bootstrap.pq_key_id !== PQ_IDENTITY_KEY_ID)
@@ -593,8 +591,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       if (!sender_changed && local_bundle) {
         bundle = local_bundle;
         recipient_changed =
-          bootstrap?.recipient_identity_key !==
-            local_bundle.kem_identity_key ||
+          bootstrap?.recipient_identity_key !== local_bundle.kem_identity_key ||
           session_lane_lacks_advertised_pq_key(
             bootstrap,
             local_bundle.pq_kem_public_key,
@@ -1008,8 +1005,7 @@ async function session_post_quantum_status(
       bootstrap,
       identity.pq_kem_public_key,
     ) ||
-    (session_lacks_signed_pq_key(bootstrap) &&
-      !!identity.pq_kem_public_key)
+    (session_lacks_signed_pq_key(bootstrap) && !!identity.pq_kem_public_key)
   ) {
     return "renewing";
   }

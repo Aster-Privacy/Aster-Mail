@@ -81,7 +81,6 @@ import {
 import { ignore_error } from "@/lib/ignore_error";
 import { settle_external_pgp_key_load } from "@/services/crypto/external_pgp_key";
 import { decrypt_pgp_verifiable_parallel } from "@/workers/pgp_decrypt_pool";
-
 import { get_current_account } from "@/services/account_manager";
 import { is_internal_email } from "@/services/api/keys";
 
@@ -989,9 +988,8 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       }
     }
 
-    const { recover_identity_texts_from_history } = await import(
-      "@/services/crypto/vault_key_recovery"
-    );
+    const { recover_identity_texts_from_history } =
+      await import("@/services/crypto/vault_key_recovery");
     const recovered_texts = await recover_identity_texts_from_history();
 
     if (recovered_texts.length > 0) {

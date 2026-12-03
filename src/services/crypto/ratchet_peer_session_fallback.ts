@@ -58,7 +58,8 @@ async function load_identity_index(): Promise<Map<string, string | null>> {
     MAX_INDEXED_CONVERSATIONS,
   );
   const fresh =
-    identity_index && Date.now() - identity_index.built_at < IDENTITY_INDEX_TTL_MS;
+    identity_index &&
+    Date.now() - identity_index.built_at < IDENTITY_INDEX_TTL_MS;
   const previous = fresh ? identity_index!.identities : new Map();
   const identities = new Map<string, string | null>();
 

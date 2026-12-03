@@ -39,6 +39,7 @@ import {
   peer_conversation_ids,
   reset_peer_session_index,
 } from "./ratchet_peer_session_fallback";
+
 import type { EncryptedMessage } from "./double_ratchet";
 
 const MESSAGE = {} as EncryptedMessage;

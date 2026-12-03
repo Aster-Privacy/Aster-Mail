@@ -316,7 +316,9 @@ async function compute_negative() {
     one_time_prekey_signature: signed_opk_vector(),
     wrong_account_fingerprint: {
       initiator_fingerprint: to_hex(wrong),
-      expected_output: to_hex((await receive_v5("none", false, wrong)).shared_secret),
+      expected_output: to_hex(
+        (await receive_v5("none", false, wrong)).shared_secret,
+      ),
     },
     header_ad: {
       header: header_v3,

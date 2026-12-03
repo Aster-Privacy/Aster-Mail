@@ -653,10 +653,9 @@ describe("refusing a whole message on a mismatched binding", () => {
 
   it("refuses a message whose alias entry carries a mismatched binding", async () => {
     const { receiver_vault, sender_vault, tampered } = await refused_entry();
-    const aliased = with_recipients(
-      sender_vault.ratchet_identity_public!,
-      { [RECIPIENT]: tampered },
-    );
+    const aliased = with_recipients(sender_vault.ratchet_identity_public!, {
+      [RECIPIENT]: tampered,
+    });
 
     h.vault = receiver_vault;
 
@@ -675,10 +674,9 @@ describe("refusing a whole message on a mismatched binding", () => {
 
   it("refuses a message whose sender entry carries a mismatched binding", async () => {
     const { receiver_vault, sender_vault, tampered } = await refused_entry();
-    const aliased = with_recipients(
-      sender_vault.ratchet_identity_public!,
-      { [SENDER]: tampered },
-    );
+    const aliased = with_recipients(sender_vault.ratchet_identity_public!, {
+      [SENDER]: tampered,
+    });
 
     h.vault = receiver_vault;
 
@@ -697,10 +695,9 @@ describe("refusing a whole message on a mismatched binding", () => {
 
   it("refuses a mismatched binding before reading a malformed start key", async () => {
     const { receiver_vault, sender_vault, tampered } = await refused_entry();
-    const malformed = with_recipients(
-      sender_vault.ratchet_identity_public!,
-      { [RECIPIENT]: { ...tampered, ephemeral_key: "A".repeat(44) } },
-    );
+    const malformed = with_recipients(sender_vault.ratchet_identity_public!, {
+      [RECIPIENT]: { ...tampered, ephemeral_key: "A".repeat(44) },
+    });
 
     await expect(
       receive(malformed, receiver_vault, "whole-3"),
@@ -711,17 +708,16 @@ describe("refusing a whole message on a mismatched binding", () => {
 
   it("refuses a mismatched binding without trying recovered keys", async () => {
     const { receiver_vault, sender_vault, tampered } = await refused_entry();
-    const bound = with_recipients(
-      sender_vault.ratchet_identity_public!,
-      { [RECIPIENT]: tampered },
-    );
+    const bound = with_recipients(sender_vault.ratchet_identity_public!, {
+      [RECIPIENT]: tampered,
+    });
     const other_vault = make_vault((await generate_ratchet_keys())!);
 
     h.recovered_vault = receiver_vault;
 
-    await expect(
-      receive(bound, other_vault, "whole-4"),
-    ).rejects.toBeInstanceOf(AccountBindingRefusedError);
+    await expect(receive(bound, other_vault, "whole-4")).rejects.toBeInstanceOf(
+      AccountBindingRefusedError,
+    );
     expect(h.recovery_calls).toBe(0);
     expect(get_message_sender_identity("whole-4")).toBe("unverified");
     no_session_started();
@@ -834,10 +830,18 @@ describe("decrypting an older start after an account bound opening", () => {
       ]),
     ).toBe(true);
     expect(
-      has_case_duplicates([RECIPIENT, "Alias@astermail.org", "alias@astermail.org"]),
+      has_case_duplicates([
+        RECIPIENT,
+        "Alias@astermail.org",
+        "alias@astermail.org",
+      ]),
     ).toBe(true);
     expect(
-      has_case_duplicates([RECIPIENT, "alias@astermail.org", "a.lias@astermail.org"]),
+      has_case_duplicates([
+        RECIPIENT,
+        "alias@astermail.org",
+        "a.lias@astermail.org",
+      ]),
     ).toBe(false);
   });
 
@@ -1177,6 +1181,7 @@ describe("decrypting an older start after an account bound opening", () => {
 
   it("opens an older start through the recovery copy normally before any floor", async () => {
     const { receiver_vault, envelope } = await pinned_first_message();
+
     h.one_time_secrets.clear();
     restore(new Map());
 
@@ -1285,13 +1290,19 @@ describe("decrypting an older start after an account bound opening", () => {
       recovery: undefined,
     };
     const older = parse_ratchet_envelope(envelope)!.recipients[RECIPIENT];
-    const crafted = build_ratchet_envelope(sender_vault.ratchet_identity_public!, {
-      [RECIPIENT]: claimed,
-      [RECIPIENT.toUpperCase()]: older,
-    });
-    const plain = build_ratchet_envelope(sender_vault.ratchet_identity_public!, {
-      [RECIPIENT.toUpperCase()]: older,
-    });
+    const crafted = build_ratchet_envelope(
+      sender_vault.ratchet_identity_public!,
+      {
+        [RECIPIENT]: claimed,
+        [RECIPIENT.toUpperCase()]: older,
+      },
+    );
+    const plain = build_ratchet_envelope(
+      sender_vault.ratchet_identity_public!,
+      {
+        [RECIPIENT.toUpperCase()]: older,
+      },
+    );
 
     await seed_floor(sender_vault, RECIPIENT, 1000);
     h.owner_fingerprint = owner;
@@ -1406,9 +1417,9 @@ describe("opening a start that more than one key set accepts", () => {
     return { ...made, receiver_vault };
   }
 
-  function second_opening(
-    outcome: (text: string) => string,
-  ): { calls: () => number } {
+  function second_opening(outcome: (text: string) => string): {
+    calls: () => number;
+  } {
     let calls = 0;
 
     vi.spyOn(DoubleRatchet.prototype, "decrypt").mockImplementation(

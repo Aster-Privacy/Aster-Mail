@@ -144,9 +144,9 @@ describe("ratchet identity pin pq memory and failure modes", () => {
   it("keeps the remembered handshake version across a verified rotation", async () => {
     await check_and_pin_identity("frank", KEY_A, true, false, false, 2);
 
-    expect(await check_and_pin_identity("frank", KEY_B, true, false, false, 1)).toBe(
-      "rotated",
-    );
+    expect(
+      await check_and_pin_identity("frank", KEY_B, true, false, false, 1),
+    ).toBe("rotated");
     expect(await floor_field("frank", "x3dh_version")).toBe(2);
   });
 
@@ -268,9 +268,9 @@ describe("ratchet identity pin pq memory and failure modes", () => {
     await check_and_pin_identity("pia", KEY_A, true, false, false, 4);
     await note_account_bound_opening("pia", "me@x", KEY_A, 1000);
 
-    expect(await check_and_pin_identity("pia", KEY_B, true, false, false, 4)).toBe(
-      "rotated",
-    );
+    expect(
+      await check_and_pin_identity("pia", KEY_B, true, false, false, 4),
+    ).toBe("rotated");
 
     const floor = await read_peer_downgrade_floor("pia");
 
@@ -314,9 +314,8 @@ describe("ratchet identity pin pq memory and failure modes", () => {
   it("reports the downgrade floor as unreadable when the stored pin cannot be read", async () => {
     await check_and_pin_identity("jack", KEY_A, true, true, false, 2, true);
 
-    const { encrypted_get } = await import(
-      "@/services/crypto/encrypted_storage"
-    );
+    const { encrypted_get } =
+      await import("@/services/crypto/encrypted_storage");
 
     vi.mocked(encrypted_get).mockRejectedValue(new Error("decrypt failed"));
 
@@ -325,9 +324,7 @@ describe("ratchet identity pin pq memory and failure modes", () => {
     } finally {
       vi.mocked(encrypted_get).mockReset();
       vi.mocked(encrypted_get).mockImplementation(async (key: string) =>
-        h.store.has(key)
-          ? JSON.parse(JSON.stringify(h.store.get(key)))
-          : null,
+        h.store.has(key) ? JSON.parse(JSON.stringify(h.store.get(key))) : null,
       );
     }
   });
