@@ -30,6 +30,10 @@ export const ADDRESS_IDENTITY_MODE: boolean = false;
 
 export const ADVERTISE_HANDSHAKE_V5: boolean = true;
 
+export const SEND_RATCHET_KEY_COMMITMENT: boolean = false;
+
+export const REQUIRE_RATCHET_KEY_COMMITMENT: boolean = false;
+
 export function is_authenticated_ratchet_enforced(): boolean {
   return ENFORCE_AUTHENTICATED_RATCHET;
 }
@@ -89,5 +93,19 @@ export function is_handshake_v5_advertised(): boolean {
   return resolve_env_flag(
     import.meta.env.VITE_ADVERTISE_HANDSHAKE_V5,
     ADVERTISE_HANDSHAKE_V5,
+  );
+}
+
+export function is_ratchet_key_commitment_sent(): boolean {
+  return opted_in(
+    import.meta.env.VITE_SEND_RATCHET_KEY_COMMITMENT,
+    SEND_RATCHET_KEY_COMMITMENT,
+  );
+}
+
+export function is_ratchet_key_commitment_required(): boolean {
+  return opted_in(
+    import.meta.env.VITE_REQUIRE_RATCHET_KEY_COMMITMENT,
+    REQUIRE_RATCHET_KEY_COMMITMENT,
   );
 }

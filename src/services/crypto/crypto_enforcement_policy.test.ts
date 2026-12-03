@@ -27,9 +27,13 @@ import {
   ENFORCE_STRICT_RECIPIENT_BUNDLE,
   is_handshake_v5_advertised,
   is_pqxdh_transcript_binding_enabled,
+  is_ratchet_key_commitment_required,
+  is_ratchet_key_commitment_sent,
   is_signed_ratchet_keys_required,
   is_strict_recipient_bundle_enforced,
+  REQUIRE_RATCHET_KEY_COMMITMENT,
   REQUIRE_SIGNED_RATCHET_KEYS,
+  SEND_RATCHET_KEY_COMMITMENT,
 } from "./crypto_enforcement_policy";
 
 describe("crypto enforcement policy defaults", () => {
@@ -85,4 +89,25 @@ describe("crypto enforcement policy defaults", () => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+});
+
+describe("ratchet key commitment switches", () => {
+  it("keeps both switches off by default", () => {
+    expect(SEND_RATCHET_KEY_COMMITMENT).toBe(false);
+    expect(REQUIRE_RATCHET_KEY_COMMITMENT).toBe(false);
+    expect(is_ratchet_key_commitment_sent()).toBe(false);
+    expect(is_ratchet_key_commitment_required()).toBe(false);
+  });
+
+  it("turns each switch on only through its own build flag", () => {
+    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "1");
+    expect(is_ratchet_key_commitment_sent()).toBe(true);
+    expect(is_ratchet_key_commitment_required()).toBe(false);
+
+    vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "true");
+    expect(is_ratchet_key_commitment_required()).toBe(true);
+
+    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "yes");
+    expect(is_ratchet_key_commitment_sent()).toBe(false);
+  });
 });

@@ -296,6 +296,8 @@ export function merge_ratchet_states(
           local.state.remote_identity_key ||
           remote.state.remote_identity_key,
         header_bound,
+        key_committed:
+          local.state.key_committed || remote.state.key_committed || undefined,
         session_binding: carried_session_binding(
           winner,
           local.state,
@@ -341,6 +343,8 @@ export function merge_ratchet_states(
         local.state.remote_identity_key || remote.state.remote_identity_key,
       header_bound:
         local.state.header_bound || remote.state.header_bound || undefined,
+      key_committed:
+        local.state.key_committed || remote.state.key_committed || undefined,
       session_binding: same_session_binding(local.state, remote.state),
       weak_bootstrap: local.state.weak_bootstrap || remote.state.weak_bootstrap,
       account_unbound:

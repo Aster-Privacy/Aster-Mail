@@ -1245,6 +1245,7 @@ async function try_recovery_lane(
           header: data.header,
           ciphertext: data.ciphertext,
           nonce: data.nonce,
+          kc: data.kc,
         },
         message_key,
       ),
@@ -1625,6 +1626,7 @@ async function decrypt_ratchet_for_recipient(
     header: data.header,
     ciphertext: data.ciphertext,
     nonce: data.nonce,
+    kc: data.kc,
   };
 
   const loaded_ratchet = await load_ratchet_state(conversation_id).catch(
