@@ -45,6 +45,19 @@ export function is_strict_recipient_bundle_enforced(): boolean {
   );
 }
 
+export function is_verdict_flagged(
+  verification: { verdict: string },
+  owner_public_key: string | null,
+): boolean {
+  if (verification.verdict === "tampered") return true;
+
+  return (
+    !!owner_public_key &&
+    verification.verdict !== "verified" &&
+    is_strict_recipient_bundle_enforced()
+  );
+}
+
 export function is_pqxdh_transcript_binding_enabled(): boolean {
   return opted_in(
     import.meta.env.VITE_ENABLE_PQXDH_TRANSCRIPT_BINDING,

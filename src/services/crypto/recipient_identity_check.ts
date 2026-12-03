@@ -20,6 +20,7 @@
 //
 import { get_recipient_public_key } from "../api/keys";
 
+import { is_verdict_flagged } from "./crypto_enforcement_policy";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import {
@@ -63,7 +64,7 @@ async function is_published_bundle_unverified(
     bundle.pq_kem_public_key ?? null,
   );
 
-  if (verification.verdict !== "tampered") return false;
+  if (!is_verdict_flagged(verification, owner_public_key)) return false;
 
   return !(await is_recipient_bundle_accepted(pin_id, bundle));
 }

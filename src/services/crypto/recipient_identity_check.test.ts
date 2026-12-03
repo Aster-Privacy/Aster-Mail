@@ -313,6 +313,18 @@ describe("get_recipient_identity_status", () => {
     );
   });
 
+  it("treats a bundle the owner key did not sign as untrusted", async () => {
+    h.pinned_owner = "fp:owner";
+    h.owner_key = "owner";
+    h.identity = published_identity("key-one");
+    h.verdict = "legacy";
+    h.accepted = false;
+
+    expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+      "untrusted",
+    );
+  });
+
   it("does not treat an unknown signer as untrusted", async () => {
     h.pinned_owner = "fp:owner";
     h.identity = published_identity("key-one");
