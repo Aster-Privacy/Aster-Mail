@@ -660,7 +660,7 @@ describe("per-address key directory entries", () => {
     expect((await resolve_help())?.trust).toBe("replaced");
   });
 
-  it("marks a pinned address entry with a bad signature invalid in address identity mode", async () => {
+  it("marks a pinned address entry with a bad signature invalid", async () => {
     const entry = serve_entry(HELP_EMAIL, reader_vault);
 
     await as_party(sender_store, () =>
@@ -679,7 +679,7 @@ describe("per-address key directory entries", () => {
     clear_ratchet_lookup_misses();
     clear_address_identity_directory_state();
 
-    expect((await resolve_help())?.trust).toBe("account");
+    expect((await resolve_help())?.trust).toBe("invalid");
 
     vi.stubEnv("VITE_ADDRESS_IDENTITY_MODE", "1");
 
