@@ -357,4 +357,20 @@ describe("build_reply_recipient with the reader's own addresses", () => {
 
     expect(result.recipient_email).toBe("desk@atomicmail.example");
   });
+
+  it("replies to the original sender when a forwarder rewrote From to the reader's own alias", () => {
+    const result = build_reply_recipient_for_message(
+      {
+        item_type: "received",
+        sender_name: "Shop",
+        sender_email: "me.alias@astermail.org",
+        raw_headers: [
+          { name: "X-AnonAddy-Original-Sender", value: "orders@shop.example" },
+        ],
+      },
+      ["me.alias@astermail.org"],
+    );
+
+    expect(result.recipient_email).toBe("orders@shop.example");
+  });
 });
