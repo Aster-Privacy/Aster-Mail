@@ -149,7 +149,7 @@ export function InboxListFooter({
 
   return (
     <footer
-      className="@container sticky bottom-0 z-10 mt-auto border-t border-edge-secondary bg-surf-primary px-4 py-3 text-xs leading-5"
+      className="@container mt-auto border-t border-edge-secondary bg-surf-primary px-4 py-3 text-xs leading-5"
       data-testid="inbox-list-footer"
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-6 @max-[50rem]:gap-x-4 @max-[26rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

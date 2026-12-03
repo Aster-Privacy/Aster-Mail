@@ -3932,11 +3932,13 @@ html:not([data-input-modality="keyboard"])
 
 .plan_ring > * {
   box-sizing: content-box;
-  margin: -3px;
-  border: 3px solid var(--plan-ring-gap-color, var(--bg-primary, #ffffff));
+  margin: 0;
+  border: 0;
   border-radius: 9999px;
-  outline: 2px solid var(--plan-ring-color, var(--accent-color, #3b82f6));
-  outline-offset: 0;
+  outline: 0;
+  box-shadow:
+    0 0 0 3px var(--plan-ring-gap-color, var(--bg-primary, #ffffff)),
+    0 0 0 5px var(--plan-ring-color, var(--accent-color, #3b82f6));
 }
 
 .list_scrolling > * {
