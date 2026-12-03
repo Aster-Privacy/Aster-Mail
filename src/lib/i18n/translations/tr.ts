@@ -8032,6 +8032,10 @@ export const tr = {
     plan_change_confirm_description:
       "{{plan}} planina gec. Mevcut planinizdaki kalan sure yeni plana aktarilir.",
     plan_change_credit: "Mevcut plandan kredi",
+    yearly_switch_description: "Planınız şimdi yıllık faturalandırmaya geçiyor. Bugün yıllık fiyatı, bu ayın kullanılmayan kısmı için verilen kredi düşülerek ödersiniz.",
+    yearly_switch_credit: "Bu ayın kalanı için kredi",
+    yearly_switch_discount_ends: "Mevcut indiriminiz yıllık faturalandırmaya geçmez, bu nedenle yukarıdaki tutara dahil değildir.",
+    yearly_switch_preview_failed: "Bugün ödenecek tutar yüklenemedi. Bu pencereyi kapatıp yeniden deneyin.",
     plan_change_due_today: "Bugun odenecek",
     plan_change_preview_failed:
       "Fiyat dökümü yüklenemedi. Tekrar deneyin.",

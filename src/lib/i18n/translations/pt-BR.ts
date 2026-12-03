@@ -7640,6 +7640,10 @@ export const pt_br = {
     plan_change_confirm_description:
       "Faça upgrade para o {{plan}}. O tempo não utilizado do seu plano atual será creditado no novo plano.",
     plan_change_credit: "Crédito do plano atual",
+    yearly_switch_description: "Seu plano passa agora para a cobrança anual. Hoje você paga o preço anual, menos um crédito pela parte não usada deste mês.",
+    yearly_switch_credit: "Crédito pelo restante deste mês",
+    yearly_switch_discount_ends: "Seu desconto atual não vale para a cobrança anual, então o valor acima não o inclui.",
+    yearly_switch_preview_failed: "Não foi possível carregar o valor de hoje. Feche esta janela e tente novamente.",
     plan_change_due_today: "A pagar hoje",
     plan_change_preview_failed:
       "Não foi possível carregar o detalhamento do preço. Tente novamente.",

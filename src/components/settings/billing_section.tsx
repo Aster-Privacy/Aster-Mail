@@ -48,6 +48,8 @@ import {
   cancel_subscription,
   reactivate_subscription,
   switch_billing_interval,
+  preview_plan_change,
+  type PlanChangePreviewResponse,
   get_plan_limits,
   get_storage_addons,
   purchase_storage_addon,
@@ -323,6 +325,10 @@ export function BillingSection() {
   );
   const [show_switch_billing_dialog, set_show_switch_billing_dialog] =
     useState(false);
+  const [switch_preview, set_switch_preview] =
+    useState<PlanChangePreviewResponse | null>(null);
+  const [switch_preview_loading, set_switch_preview_loading] = useState(false);
+  const [switch_preview_failed, set_switch_preview_failed] = useState(false);
   const [preferred_currency, set_preferred_currency] = useState(
     detect_currency_from_locale,
   );
@@ -1211,15 +1217,61 @@ export function BillingSection() {
       )
     : null;
 
+  const switch_plan_code = subscription?.plan.code;
+
+  useEffect(() => {
+    if (
+      !show_switch_billing_dialog ||
+      target_billing_interval !== "year" ||
+      !switch_plan_code
+    ) {
+      set_switch_preview(null);
+      set_switch_preview_failed(false);
+
+      return;
+    }
+
+    let cancelled = false;
+
+    set_switch_preview(null);
+    set_switch_preview_failed(false);
+    set_switch_preview_loading(true);
+    preview_plan_change(switch_plan_code, "year")
+      .then((res) => {
+        if (cancelled) return;
+        if (res.data) {
+          set_switch_preview(res.data);
+        } else {
+          set_switch_preview_failed(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) set_switch_preview_failed(true);
+      })
+      .finally(() => {
+        if (!cancelled) set_switch_preview_loading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [show_switch_billing_dialog, target_billing_interval, switch_plan_code]);
+
   const handle_switch_billing = async () => {
     set_is_action_loading(true);
     try {
-      const response = await switch_billing_interval(target_billing_interval);
+      const response = await switch_billing_interval(
+        target_billing_interval,
+        target_billing_interval === "year" &&
+          switch_preview?.current_discount_ends === true,
+      );
 
       if (response.data) {
         show_toast(t("settings.billing_switched"), "success");
         request_cache.invalidate("/payments/v1");
         await load_data();
+      } else if (response.server_code === "discount_ends_on_switch") {
+        show_toast(t("settings.yearly_switch_discount_ends"), "error");
       } else {
         show_toast(t("settings.failed_switch_billing"), "error");
       }
@@ -1758,6 +1810,9 @@ export function BillingSection() {
         show_payment_methods={show_payment_methods}
         show_switch_billing_dialog={show_switch_billing_dialog}
         subscription={subscription}
+        switch_preview={switch_preview}
+        switch_preview_failed={switch_preview_failed}
+        switch_preview_loading={switch_preview_loading}
         target_billing_interval={target_billing_interval}
         yearly_savings={yearly_savings}
       />

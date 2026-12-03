@@ -6768,6 +6768,10 @@ export const ko = {
     plan_change_confirm_description:
       "{{plan}}으로 업그레이드합니다. 현재 플랜의 남은 기간이 새 플랜에 크레딧으로 적용됩니다.",
     plan_change_credit: "현재 플랜 크레딧",
+    yearly_switch_description: "요금제가 지금 연간 결제로 전환됩니다. 오늘 연간 요금에서 이번 달 미사용 기간에 대한 크레딧을 뺀 금액을 결제합니다.",
+    yearly_switch_credit: "이번 달 남은 기간 크레딧",
+    yearly_switch_discount_ends: "현재 할인은 연간 결제에 적용되지 않으므로 위 금액에 포함되지 않습니다.",
+    yearly_switch_preview_failed: "오늘 결제할 금액을 불러오지 못했습니다. 이 창을 닫고 다시 시도하세요.",
     plan_change_due_today: "오늘 결제 금액",
     plan_change_preview_failed:
       "요금 내역을 불러오지 못했습니다. 다시 시도하세요.",

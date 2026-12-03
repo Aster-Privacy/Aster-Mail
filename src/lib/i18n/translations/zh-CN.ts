@@ -6185,6 +6185,10 @@ export const zh_CN = {
     plan_change_confirm_description:
       "升级到{{plan}}。当前套餐的剩余时间将作为抵扣计入新套餐。",
     plan_change_credit: "当前套餐抵扣",
+    yearly_switch_description: "你的套餐现在改为按年计费。今天你支付年费，并扣除本月未使用部分的抵扣额。",
+    yearly_switch_credit: "本月剩余时间的抵扣额",
+    yearly_switch_discount_ends: "你当前的折扣不适用于按年计费，因此上方金额不包含该折扣。",
+    yearly_switch_preview_failed: "无法加载今天的应付金额。请关闭此窗口后重试。",
     plan_change_due_today: "今日应付",
     plan_change_preview_failed: "无法加载价格明细。请重试。",
     plan_change_confirm_button: "确认并支付",

@@ -7753,6 +7753,10 @@ export const es = {
     plan_change_confirm_description:
       "Mejora a {{plan}}. El tiempo restante de tu plan actual se acredita al nuevo plan.",
     plan_change_credit: "Credito del plan actual",
+    yearly_switch_description: "Tu plan pasa ahora a facturación anual. Hoy pagas el precio anual, menos un crédito por la parte no usada de este mes.",
+    yearly_switch_credit: "Crédito por el resto de este mes",
+    yearly_switch_discount_ends: "Tu descuento actual no se aplica a la facturación anual, así que el importe anterior no lo incluye.",
+    yearly_switch_preview_failed: "No se pudo cargar el importe de hoy. Cierra esta ventana e inténtalo de nuevo.",
     plan_change_due_today: "Total hoy",
     plan_change_preview_failed:
       "No se pudo cargar el desglose del precio. Inténtalo de nuevo.",

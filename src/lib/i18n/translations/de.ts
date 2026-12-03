@@ -6836,7 +6836,11 @@ export const de = {
     plan_change_confirm_description:
       "Upgrade auf {{plan}}. Ihre verbleibende Planzeit wird als Guthaben angerechnet.",
     plan_change_credit: "Guthaben aus aktuellem Plan",
-    plan_change_due_today: "Heute fallig",
+    yearly_switch_description: "Ihr Tarif wechselt jetzt zur jährlichen Abrechnung. Sie zahlen heute den Jahrespreis abzüglich einer Gutschrift für den ungenutzten Teil dieses Monats.",
+    yearly_switch_credit: "Gutschrift für den Rest dieses Monats",
+    yearly_switch_discount_ends: "Ihr aktueller Rabatt gilt nicht für die jährliche Abrechnung, daher ist er im obigen Betrag nicht enthalten.",
+    yearly_switch_preview_failed: "Der heute fällige Betrag konnte nicht geladen werden. Schließen Sie dieses Fenster und versuchen Sie es erneut.",
+    plan_change_due_today: "Heute fällig",
     plan_change_preview_failed:
       "Die Preisaufstellung konnte nicht geladen werden. Versuchen Sie es erneut.",
     plan_change_confirm_button: "Bestätigen und bezahlen",
