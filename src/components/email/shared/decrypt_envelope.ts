@@ -62,6 +62,7 @@ import {
   verify_with_sender_key_history,
 } from "@/services/crypto/sender_verification";
 import { derive_public_keys_from_private } from "@/services/crypto/key_manager_pgp_messages";
+import { complete_p256_private_jwk } from "@/services/crypto/p256_jwk";
 import {
   drop_sent_encryption_evidence,
   has_sent_encryption_evidence,
@@ -297,7 +298,9 @@ async function pq_transcript_hkdf_input(
   if (pq_sk.length !== ML_KEM_768_SECRET_KEY_LEN) {
     throw new Error("pq identity secret is malformed");
   }
-  const jwk = JSON.parse(identity_key_jwk_str) as JsonWebKey;
+  const jwk = complete_p256_private_jwk(
+    JSON.parse(identity_key_jwk_str) as JsonWebKey,
+  );
   const pq_public = pq_sk.subarray(
     ML_KEM_768_PUBLIC_KEY_OFFSET,
     ML_KEM_768_PUBLIC_KEY_OFFSET + ML_KEM_768_PUBLIC_KEY_LEN,

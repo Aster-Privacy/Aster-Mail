@@ -150,6 +150,26 @@ describe("transcript-bound inbound envelope cross-language vectors", () => {
     expect(await open_pq(envelope(), owner(), btoa(binary))).toBeNull();
   });
 
+  it("opens the envelope with a private-only identity key", async () => {
+    const compact = JSON.parse(recipient_identity_jwk()) as JsonWebKey;
+
+    delete compact.x;
+    delete compact.y;
+
+    const plain = await decrypt_inbound_pq_hybrid(
+      envelope(),
+      b64_to_bytes(vectors.pq_transcript.nonce_b64),
+      JSON.stringify(compact),
+      vectors.recipient_ml_kem768_decapsulation_key_b64,
+      owner(),
+    );
+
+    expect(plain).not.toBeNull();
+    expect(new TextDecoder().decode(plain as Uint8Array)).toBe(
+      vectors.plaintext_utf8,
+    );
+  });
+
   it("binds the recipient public point into the key", async () => {
     const point = b64_to_bytes(vectors.recipient_p256_public_sec1_b64);
     const other = new Uint8Array(point);
