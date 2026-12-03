@@ -29,9 +29,11 @@ import {
 } from "./ratchet_lane_key";
 import {
   derive_lane_key,
+  encrypt_lane_plaintext,
   frame_and_digest,
   sender_static_agreement,
   static_agreement,
+  type LanePlaintext,
   type RecoveryLaneData,
   type RecoveryLaneTranscript,
 } from "./ratchet_recovery_lane";
@@ -81,7 +83,7 @@ function keyed_binding_info(
 }
 
 export async function seal_keyed_recovery_lane(
-  plaintext: string,
+  plaintext: LanePlaintext,
   conversation_id: string,
   sender_identity_public: string,
   sender_identity_jwk: string,
@@ -124,10 +126,11 @@ export async function seal_keyed_recovery_lane(
       info,
       KEYED_LANE_LABEL,
     );
-    const sealed = await crypto.subtle.encrypt(
-      { name: "AES-GCM", iv: randomness.nonce, additionalData: info },
+    const sealed = await encrypt_lane_plaintext(
       key,
-      new TextEncoder().encode(plaintext),
+      randomness.nonce,
+      info,
+      plaintext,
     );
 
     return {
@@ -136,7 +139,7 @@ export async function seal_keyed_recovery_lane(
       epk,
       kem_ct,
       rid: lane_key.identity_public,
-      sct: array_to_base64(new Uint8Array(sealed)),
+      sct: array_to_base64(sealed),
       snonce: array_to_base64(randomness.nonce),
       t: transcript.sent_at,
     };
