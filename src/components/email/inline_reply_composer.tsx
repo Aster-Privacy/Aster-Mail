@@ -167,23 +167,21 @@ export const InlineReplyComposer = forwardRef<
   }, [is_fullscreen, get_scroll_container]);
 
   useEffect(() => {
-    if (composer_el_ref.current) {
-      requestAnimationFrame(() => {
-        const composer = composer_el_ref.current;
-        const container = get_scroll_container(composer);
+    const reveal = () => {
+      const composer = composer_el_ref.current;
 
-        if (!composer || !container) return;
+      if (!composer) return;
 
-        const overflow =
-          composer.getBoundingClientRect().bottom -
-          container.getBoundingClientRect().bottom;
+      composer.scrollIntoView({ block: "end", behavior: "smooth" });
+    };
+    const frame = requestAnimationFrame(reveal);
+    const settle = window.setTimeout(reveal, 280);
 
-        if (overflow > 0) {
-          container.scrollBy({ top: overflow, behavior: "smooth" });
-        }
-      });
-    }
-  }, [get_scroll_container]);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
+    };
+  }, []);
 
   const is_reply_mode = inline_mode === "reply" || inline_mode === "reply_all";
 
