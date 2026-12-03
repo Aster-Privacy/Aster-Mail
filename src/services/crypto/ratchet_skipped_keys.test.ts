@@ -145,22 +145,43 @@ describe("keeping existing skipped keys", () => {
 
 describe("skip budget per message", () => {
   it("counts every attempt on the same message", () => {
-    const message = {};
+    const message = { nonce: "n-same", ciphertext: "c-same" };
 
     expect(consume_skip_budget(message, MESSAGE_SKIP_BUDGET - 10)).toBe(true);
     expect(consume_skip_budget(message, 10)).toBe(true);
     expect(consume_skip_budget(message, 1)).toBe(false);
   });
 
-  it("keeps a separate budget for each message", () => {
-    const first = {};
-    const second = {};
+  it("shares the budget between copies of the same message", () => {
+    expect(
+      consume_skip_budget(
+        { nonce: "n-copy", ciphertext: "c-copy" },
+        MESSAGE_SKIP_BUDGET,
+      ),
+    ).toBe(true);
+    expect(
+      consume_skip_budget({ nonce: "n-copy", ciphertext: "c-copy" }, 1),
+    ).toBe(false);
+  });
 
-    expect(consume_skip_budget(first, MESSAGE_SKIP_BUDGET)).toBe(true);
-    expect(consume_skip_budget(second, MESSAGE_SKIP_BUDGET)).toBe(true);
+  it("keeps a separate budget for each message", () => {
+    expect(
+      consume_skip_budget(
+        { nonce: "n-first", ciphertext: "c-first" },
+        MESSAGE_SKIP_BUDGET,
+      ),
+    ).toBe(true);
+    expect(
+      consume_skip_budget(
+        { nonce: "n-second", ciphertext: "c-second" },
+        MESSAGE_SKIP_BUDGET,
+      ),
+    ).toBe(true);
   });
 
   it("refuses a negative cost", () => {
-    expect(consume_skip_budget({}, -1)).toBe(false);
+    expect(
+      consume_skip_budget({ nonce: "n-neg", ciphertext: "c-neg" }, -1),
+    ).toBe(false);
   });
 });

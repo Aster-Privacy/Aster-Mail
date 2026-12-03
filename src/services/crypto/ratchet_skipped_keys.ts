@@ -20,13 +20,46 @@
 //
 import type { RatchetState, SkippedMessageKey } from "./double_ratchet";
 
+import { sha256 } from "@noble/hashes/sha256";
+
+import { array_to_base64 } from "./base64";
 import { MAX_TOTAL_SKIPPED_KEYS } from "./ratchet_state_shape";
 
 export const SKIPPED_KEY_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 export const MAX_UNBOUND_SKIP = 100;
 export const MESSAGE_SKIP_BUDGET = 3 * 1000;
 
-const spent_skip_budget = new WeakMap<object, number>();
+const SKIP_BUDGET_TTL_MS = 60_000;
+const MAX_SKIP_BUDGET_ENTRIES = 512;
+
+const spent_skip_budget = new Map<string, { spent: number; at: number }>();
+
+export interface SkipBudgetSubject {
+  nonce: string;
+  ciphertext: string;
+}
+
+function skip_budget_key(message: SkipBudgetSubject): string {
+  return array_to_base64(
+    sha256(
+      new TextEncoder().encode(
+        JSON.stringify([message.nonce, message.ciphertext]),
+      ),
+    ),
+  );
+}
+
+function prune_skip_budget(now: number): void {
+  for (const [key, entry] of spent_skip_budget) {
+    if (now - entry.at > SKIP_BUDGET_TTL_MS) spent_skip_budget.delete(key);
+  }
+  while (spent_skip_budget.size >= MAX_SKIP_BUDGET_ENTRIES) {
+    const oldest = spent_skip_budget.keys().next().value;
+
+    if (oldest === undefined) break;
+    spent_skip_budget.delete(oldest);
+  }
+}
 
 export class SkipBudgetError extends Error {
   constructor() {
@@ -107,12 +140,26 @@ export function keep_existing_skipped_keys(
   return [...kept, ...added.slice(0, Math.max(0, cap - kept.length))];
 }
 
-export function consume_skip_budget(message: object, cost: number): boolean {
-  const spent = spent_skip_budget.get(message) ?? 0;
+export function consume_skip_budget(
+  message: SkipBudgetSubject,
+  cost: number,
+): boolean {
+  if (cost < 0) return false;
 
-  if (cost < 0 || spent + cost > MESSAGE_SKIP_BUDGET) return false;
+  const now = Date.now();
+  const key = skip_budget_key(message);
+  const current = spent_skip_budget.get(key);
+  const spent =
+    current && now - current.at <= SKIP_BUDGET_TTL_MS ? current.spent : 0;
 
-  spent_skip_budget.set(message, spent + cost);
+  if (spent + cost > MESSAGE_SKIP_BUDGET) return false;
+
+  spent_skip_budget.delete(key);
+  prune_skip_budget(now);
+  spent_skip_budget.set(key, {
+    spent: spent + cost,
+    at: current && spent > 0 ? current.at : now,
+  });
 
   return true;
 }
