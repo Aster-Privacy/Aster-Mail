@@ -6887,6 +6887,10 @@ export const ar = {
     plan_change_confirm_description:
       "الترقية الى {{plan}}. سيتم احتساب الوقت المتبقي من خطتك الحالية كرصيد للخطة الجديدة.",
     plan_change_credit: "رصيد من الخطة الحالية",
+    yearly_switch_description: "تنتقل خطتك الآن إلى الفوترة السنوية. تدفع السعر السنوي اليوم، مخصومًا منه رصيد للجزء غير المستخدم من هذا الشهر.",
+    yearly_switch_credit: "رصيد لبقية هذا الشهر",
+    yearly_switch_discount_ends: "لا ينتقل خصمك الحالي إلى الفوترة السنوية، لذلك لا يتضمنه المبلغ أعلاه.",
+    yearly_switch_preview_failed: "تعذر تحميل المبلغ المستحق اليوم. أغلق هذه النافذة وحاول مرة أخرى.",
     plan_change_due_today: "المستحق اليوم",
     plan_change_preview_failed:
       "تعذّر تحميل تفاصيل السعر. حاول مرة أخرى.",

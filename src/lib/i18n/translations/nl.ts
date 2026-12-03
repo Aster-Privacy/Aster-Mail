@@ -6811,6 +6811,10 @@ export const nl = {
     plan_change_confirm_description:
       "Upgrade naar {{plan}}. De resterende tijd van je huidige plan wordt als tegoed verrekend.",
     plan_change_credit: "Tegoed van huidig plan",
+    yearly_switch_description: "Je abonnement gaat nu over op jaarlijkse facturering. Je betaalt vandaag de jaarprijs, min een tegoed voor het ongebruikte deel van deze maand.",
+    yearly_switch_credit: "Tegoed voor de rest van deze maand",
+    yearly_switch_discount_ends: "Je huidige korting geldt niet voor jaarlijkse facturering, dus het bedrag hierboven bevat die niet.",
+    yearly_switch_preview_failed: "Het bedrag voor vandaag kon niet worden geladen. Sluit dit venster en probeer het opnieuw.",
     plan_change_due_today: "Vandaag te betalen",
     plan_change_preview_failed:
       "Het prijsoverzicht kon niet worden geladen. Probeer het opnieuw.",

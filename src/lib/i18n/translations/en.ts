@@ -4161,6 +4161,10 @@ export const en: Translations = {
     plan_change_confirm_description:
       "Upgrade to {{plan}}. Your unused plan time is credited toward your new plan.",
     plan_change_credit: "Credit from current plan",
+    yearly_switch_description: "Your plan moves to yearly billing now. You pay the yearly price today, minus a credit for the unused part of this month.",
+    yearly_switch_credit: "Credit for the rest of this month",
+    yearly_switch_discount_ends: "Your current discount doesn't carry over to yearly billing, so the amount above doesn't include it.",
+    yearly_switch_preview_failed: "The amount due today couldn't load. Close this window and try again.",
     plan_change_due_today: "Due today",
     plan_change_preview_failed:
       "Couldn't load the price breakdown. Try again.",

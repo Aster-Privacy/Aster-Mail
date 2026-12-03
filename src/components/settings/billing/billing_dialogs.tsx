@@ -53,7 +53,9 @@ import {
   type SubscriptionResponse,
   type StorageAddonItem,
   type UserActiveAddon,
+  type PlanChangePreviewResponse,
 } from "@/services/api/billing";
+import { YearlySwitchSummary } from "@/components/settings/billing/yearly_switch_summary";
 import { request_cache } from "@/services/api/request_cache";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
 import {
@@ -122,6 +124,9 @@ interface BillingDialogsProps {
   set_show_switch_billing_dialog: React.Dispatch<React.SetStateAction<boolean>>;
   target_billing_interval: "month" | "year";
   yearly_savings: string | null;
+  switch_preview: PlanChangePreviewResponse | null;
+  switch_preview_loading: boolean;
+  switch_preview_failed: boolean;
   handle_switch_billing: () => void;
   show_addon_checkout: boolean;
   set_show_addon_checkout: React.Dispatch<React.SetStateAction<boolean>>;
@@ -166,6 +171,9 @@ export function BillingDialogs({
   set_show_switch_billing_dialog,
   target_billing_interval,
   yearly_savings,
+  switch_preview,
+  switch_preview_loading,
+  switch_preview_failed,
   handle_switch_billing,
   show_addon_checkout,
   set_show_addon_checkout,
@@ -863,7 +871,9 @@ export function BillingDialogs({
               {t("settings.switch_billing_confirm")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {t("settings.switch_billing_description")}
+              {target_billing_interval === "year"
+                ? t("settings.yearly_switch_description")
+                : t("settings.switch_billing_description")}
               {yearly_savings && (
                 <span
                   className="block mt-2 font-medium"
@@ -884,6 +894,13 @@ export function BillingDialogs({
                 </span>
               )}
             </AlertDialogDescription>
+            {target_billing_interval === "year" && (
+              <YearlySwitchSummary
+                failed={switch_preview_failed}
+                loading={switch_preview_loading}
+                preview={switch_preview}
+              />
+            )}
           </AlertDialogHeader>
           <AlertDialogFooter className="max-sm:flex-row max-sm:gap-3">
             <AlertDialogCancel className="max-sm:flex-1">
@@ -891,6 +908,11 @@ export function BillingDialogs({
             </AlertDialogCancel>
             <AlertDialogAction
               className="max-sm:flex-1"
+              disabled={
+                is_action_loading ||
+                (target_billing_interval === "year" &&
+                  (switch_preview_loading || !switch_preview))
+              }
               onClick={(e) => {
                 e.preventDefault();
                 void handle_switch_billing();

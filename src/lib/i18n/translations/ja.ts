@@ -6758,6 +6758,10 @@ export const ja = {
     plan_change_confirm_description:
       "{{plan}}にアップグレードします。現在のプランの残り期間がクレジットとして適用されます。",
     plan_change_credit: "現在のプランからのクレジット",
+    yearly_switch_description: "プランは今すぐ年額請求に切り替わります。本日、年額料金から今月の未使用分のクレジットを差し引いた金額をお支払いいただきます。",
+    yearly_switch_credit: "今月の残り期間のクレジット",
+    yearly_switch_discount_ends: "現在の割引は年額請求には適用されないため、上記の金額には含まれていません。",
+    yearly_switch_preview_failed: "本日のお支払い金額を読み込めませんでした。このウィンドウを閉じてもう一度お試しください。",
     plan_change_due_today: "本日のお支払い",
     plan_change_preview_failed:
       "料金の内訳を読み込めませんでした。もう一度お試しください。",

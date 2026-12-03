@@ -7052,6 +7052,10 @@ export const pl = {
     plan_change_confirm_description:
       "Ulepszenie do {{plan}}. Pozostaly czas biezacego planu zostanie zaliczony jako kredyt.",
     plan_change_credit: "Środki z obecnego planu",
+    yearly_switch_description: "Twój plan przechodzi teraz na rozliczenie roczne. Dziś płacisz cenę roczną pomniejszoną o kredyt za niewykorzystaną część tego miesiąca.",
+    yearly_switch_credit: "Kredyt za resztę tego miesiąca",
+    yearly_switch_discount_ends: "Twoja obecna zniżka nie przechodzi na rozliczenie roczne, więc powyższa kwota jej nie uwzględnia.",
+    yearly_switch_preview_failed: "Nie udało się wczytać dzisiejszej kwoty. Zamknij to okno i spróbuj ponownie.",
     plan_change_due_today: "Do zaplaty dzis",
     plan_change_preview_failed:
       "Nie udało się załadować podziału ceny. Spróbuj ponownie.",

@@ -13667,6 +13667,10 @@ export const id: Translations = {
     plan_change_confirm_description:
       "Tingkatkan ke {{plan}}. Sisa waktu paket saat ini akan dikreditkan ke paket baru.",
     plan_change_credit: "Kredit dari paket saat ini",
+    yearly_switch_description: "Paket Anda kini beralih ke penagihan tahunan. Hari ini Anda membayar harga tahunan, dikurangi kredit untuk sisa bulan ini yang belum terpakai.",
+    yearly_switch_credit: "Kredit untuk sisa bulan ini",
+    yearly_switch_discount_ends: "Diskon Anda saat ini tidak berlaku untuk penagihan tahunan, jadi jumlah di atas tidak termasuk diskon tersebut.",
+    yearly_switch_preview_failed: "Jumlah yang harus dibayar hari ini tidak dapat dimuat. Tutup jendela ini dan coba lagi.",
     plan_change_due_today: "Harus dibayar hari ini",
     plan_change_preview_failed: "Rincian harga tidak dapat dimuat. Coba lagi.",
     plan_change_confirm_button: "Konfirmasi dan bayar",

@@ -4935,6 +4935,10 @@ export const it = {
     plan_change_confirm_description:
       "Passa a {{plan}}. Il tempo rimanente del tuo piano attuale viene accreditato sul nuovo piano.",
     plan_change_credit: "Credito dal piano attuale",
+    yearly_switch_description: "Il tuo piano passa ora alla fatturazione annuale. Oggi paghi il prezzo annuale, meno un credito per la parte non utilizzata di questo mese.",
+    yearly_switch_credit: "Credito per il resto di questo mese",
+    yearly_switch_discount_ends: "Il tuo sconto attuale non vale per la fatturazione annuale, quindi l'importo sopra non lo include.",
+    yearly_switch_preview_failed: "Impossibile caricare l'importo dovuto oggi. Chiudi questa finestra e riprova.",
     plan_change_due_today: "Da pagare oggi",
     plan_change_preview_failed:
       "Impossibile caricare il dettaglio del prezzo. Riprova.",

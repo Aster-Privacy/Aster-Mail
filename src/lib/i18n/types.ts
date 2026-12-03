@@ -7683,6 +7683,10 @@ export interface SettingsTranslations {
   yearly_switch_title: string;
   yearly_switch_body: string;
   yearly_switch_action: string;
+  yearly_switch_description: string;
+  yearly_switch_credit: string;
+  yearly_switch_discount_ends: string;
+  yearly_switch_preview_failed: string;
   win_back_offer_title: string;
   win_back_offer_expires_today: string;
   win_back_offer_expires_tomorrow: string;
