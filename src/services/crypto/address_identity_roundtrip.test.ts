@@ -659,4 +659,35 @@ describe("per-address key directory entries", () => {
 
     expect((await resolve_help())?.trust).toBe("replaced");
   });
+
+  it("marks a pinned address entry with a bad signature invalid in address identity mode", async () => {
+    const entry = serve_entry(HELP_EMAIL, reader_vault);
+
+    await as_party(sender_store, () =>
+      check_and_pin_identity(HELP_EMAIL, entry.kem_identity_key),
+    );
+
+    const other = make_vault((await generate_ratchet_keys())!);
+    const broken = {
+      ...scoped_bundle(entry, false),
+      signed_prekey: other.ratchet_signed_prekey_public,
+    };
+
+    for (const kind of ["prekey-bundle", "identity"]) {
+      h.routes.set(lookup(kind, HELP_EMAIL, true), broken);
+    }
+    clear_ratchet_lookup_misses();
+    clear_address_identity_directory_state();
+
+    expect((await resolve_help())?.trust).toBe("account");
+
+    vi.stubEnv("VITE_ADDRESS_IDENTITY_MODE", "1");
+
+    try {
+      clear_address_identity_directory_state();
+      expect((await resolve_help())?.trust).toBe("invalid");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
