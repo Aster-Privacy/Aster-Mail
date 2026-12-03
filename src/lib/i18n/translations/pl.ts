@@ -1345,6 +1345,14 @@ export const pl = {
     all_accounts: "Wszystkie konta",
     failed_to_rotate_keys:
       "Odświeżanie kluczy nie zostało ukończone. Spróbuj ponownie. Stare klucze nadal działają, a Twoje dane są bezpieczne.",
+    rotation_plan_required:
+      "Twój plan nie obejmuje niestandardowej rotacji kluczy. Zmień plan, aby rotować klucze.",
+    rotation_keys_rejected:
+      "Aster nie mógł przyjąć nowych kluczy. Załaduj aplikację ponownie i spróbuj jeszcze raz.",
+    rotation_server_unavailable:
+      "Nie można połączyć się z Aster. Sprawdź połączenie i spróbuj ponownie.",
+    rotation_key_generation_failed:
+      "Twoje urządzenie nie mogło utworzyć nowych kluczy. Zamknij inne karty i spróbuj ponownie.",
     read: "Przeczytane",
     or_conjunction: "lub",
     press_label: "Naciśnij",

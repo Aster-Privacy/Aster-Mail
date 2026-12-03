@@ -1343,6 +1343,14 @@ export const it = {
     all_accounts: "Tutti gli account",
     failed_to_rotate_keys:
       "Il rinnovo delle chiavi non è stato completato. Riprova. Le chiavi precedenti funzionano ancora e i tuoi dati sono al sicuro.",
+    rotation_plan_required:
+      "Il tuo piano non include la rotazione personalizzata delle chiavi. Passa a un piano superiore per ruotare le chiavi.",
+    rotation_keys_rejected:
+      "Aster non ha potuto accettare le nuove chiavi. Ricarica l'app e riprova.",
+    rotation_server_unavailable:
+      "Impossibile raggiungere Aster. Controlla la connessione e riprova.",
+    rotation_key_generation_failed:
+      "Il dispositivo non ha potuto creare le nuove chiavi. Chiudi le altre schede e riprova.",
     read: "Letta",
     or_conjunction: "o",
     press_label: "Premi",

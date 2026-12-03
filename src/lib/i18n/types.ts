@@ -2448,6 +2448,10 @@ export interface CommonTranslations {
   external_only: string;
   all_accounts: string;
   failed_to_rotate_keys: string;
+  rotation_plan_required: string;
+  rotation_keys_rejected: string;
+  rotation_server_unavailable: string;
+  rotation_key_generation_failed: string;
   read: string;
   or_conjunction: string;
   press_label: string;

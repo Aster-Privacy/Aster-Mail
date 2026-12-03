@@ -1414,6 +1414,14 @@ export const en: Translations = {
     all_accounts: "All accounts",
     failed_to_rotate_keys:
       "The key refresh did not finish. Try again. Your old keys still work and your data is safe.",
+    rotation_plan_required:
+      "Your plan does not include custom key rotation. Upgrade your plan to rotate your keys.",
+    rotation_keys_rejected:
+      "Aster could not accept the new keys. Reload the app and try again.",
+    rotation_server_unavailable:
+      "Aster could not be reached. Check your connection and try again.",
+    rotation_key_generation_failed:
+      "Your device could not create the new keys. Close other tabs and try again.",
     read: "Read",
     or_conjunction: "or",
     press_label: "Press",

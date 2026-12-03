@@ -1205,6 +1205,14 @@ export const pt_br = {
     all_accounts: "Todas as contas",
     failed_to_rotate_keys:
       "A atualização das chaves não foi concluída. Tente novamente. Suas chaves antigas continuam funcionando e seus dados estão seguros.",
+    rotation_plan_required:
+      "Seu plano não inclui a rotação personalizada de chaves. Mude de plano para rotacionar suas chaves.",
+    rotation_keys_rejected:
+      "O Aster não conseguiu aceitar as novas chaves. Recarregue o app e tente novamente.",
+    rotation_server_unavailable:
+      "Não foi possível conectar ao Aster. Verifique sua conexão e tente novamente.",
+    rotation_key_generation_failed:
+      "Seu dispositivo não conseguiu criar as novas chaves. Feche outras abas e tente novamente.",
     read: "Lido",
     or_conjunction: "ou",
     press_label: "Pressione",

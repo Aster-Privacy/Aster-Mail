@@ -1173,6 +1173,14 @@ export const de = {
     all_accounts: "Alle Konten",
     failed_to_rotate_keys:
       "Die Schlüsselerneuerung wurde nicht abgeschlossen. Versuchen Sie es erneut. Ihre alten Schlüssel funktionieren weiterhin, und Ihre Daten sind sicher.",
+    rotation_plan_required:
+      "Dein Tarif enthält keine benutzerdefinierte Schlüsselrotation. Wechsle den Tarif, um deine Schlüssel zu rotieren.",
+    rotation_keys_rejected:
+      "Aster konnte die neuen Schlüssel nicht akzeptieren. Lade die App neu und versuche es erneut.",
+    rotation_server_unavailable:
+      "Aster ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+    rotation_key_generation_failed:
+      "Dein Gerät konnte die neuen Schlüssel nicht erstellen. Schließe andere Tabs und versuche es erneut.",
     read: "Gelesen",
     or_conjunction: "oder",
     press_label: "Drücken Sie",

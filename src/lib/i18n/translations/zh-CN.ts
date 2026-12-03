@@ -1136,6 +1136,14 @@ export const zh_CN = {
     all_accounts: "所有账户",
     failed_to_rotate_keys:
       "密钥更新未能完成。请重试。您的旧密钥仍然有效，数据安全无虞。",
+    rotation_plan_required:
+      "你的套餐不包含自定义密钥轮换。升级套餐即可轮换密钥。",
+    rotation_keys_rejected:
+      "Aster 无法接受新密钥。请重新加载应用后再试。",
+    rotation_server_unavailable:
+      "无法连接到 Aster。请检查网络连接后再试。",
+    rotation_key_generation_failed:
+      "你的设备无法创建新密钥。请关闭其他标签页后再试。",
     read: "已读",
     or_conjunction: "或",
     press_label: "按下",

@@ -170,13 +170,27 @@ export async function complete_hardware_key_registration(request: {
   challenge_token: string;
   is_passkey: boolean;
 }): Promise<ApiResponse<HardwareKeyRegistrationCompleteResponse>> {
-  return api_client.post<HardwareKeyRegistrationCompleteResponse>(
-    "/core/v1/auth/hardware-keys/register/complete",
-    {
-      ...request,
-      name_encrypted: await passkey_name_for_server(request.name_encrypted),
-    },
-  );
+  const response =
+    await api_client.post<HardwareKeyRegistrationCompleteResponse>(
+      "/core/v1/auth/hardware-keys/register/complete",
+      {
+        ...request,
+        name_encrypted: await passkey_name_for_server(request.name_encrypted),
+      },
+    );
+
+  if (response.error && response.status === 409) {
+    return {
+      ...response,
+      error: security_key_error_message("already_registered"),
+    };
+  }
+
+  if (response.error && (response.status === 400 || response.status === 422)) {
+    return { ...response, error: security_key_error_message("failed") };
+  }
+
+  return response;
 }
 
 export async function remove_hardware_key(

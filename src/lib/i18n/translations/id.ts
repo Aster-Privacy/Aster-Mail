@@ -1190,6 +1190,14 @@ const common_id_additional = {
   all_accounts: "Semua akun",
   failed_to_rotate_keys:
     "Pembaruan kunci belum selesai. Coba lagi. Kunci lama Anda masih berfungsi dan data Anda tetap aman.",
+  rotation_plan_required:
+    "Paket Anda tidak menyertakan rotasi kunci kustom. Tingkatkan paket Anda untuk merotasi kunci.",
+  rotation_keys_rejected:
+    "Aster tidak dapat menerima kunci baru. Muat ulang aplikasi dan coba lagi.",
+  rotation_server_unavailable:
+    "Aster tidak dapat dijangkau. Periksa koneksi Anda dan coba lagi.",
+  rotation_key_generation_failed:
+    "Perangkat Anda tidak dapat membuat kunci baru. Tutup tab lain dan coba lagi.",
   read: "Baca",
   or_conjunction: "atau",
   press_label: "Tekan",
