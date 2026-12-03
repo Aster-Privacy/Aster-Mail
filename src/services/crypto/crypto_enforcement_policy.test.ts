@@ -21,9 +21,11 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 
 import {
+  ADVERTISE_HANDSHAKE_V5,
   ENABLE_PQXDH_TRANSCRIPT_BINDING,
   ENFORCE_AUTHENTICATED_RATCHET,
   ENFORCE_STRICT_RECIPIENT_BUNDLE,
+  is_handshake_v5_advertised,
   is_pqxdh_transcript_binding_enabled,
   is_signed_ratchet_keys_required,
   is_strict_recipient_bundle_enforced,
@@ -39,6 +41,22 @@ describe("crypto enforcement policy defaults", () => {
   it("leaves the signed key requirement off until every client signs its keys", () => {
     expect(REQUIRE_SIGNED_RATCHET_KEYS).toBe(false);
     expect(is_signed_ratchet_keys_required()).toBe(false);
+  });
+
+  it("advertises the v5 handshake by default", () => {
+    expect(ADVERTISE_HANDSHAKE_V5).toBe(true);
+    expect(is_handshake_v5_advertised()).toBe(true);
+  });
+
+  it("turns off the v5 handshake advertisement from the build environment", () => {
+    vi.stubEnv("VITE_ADVERTISE_HANDSHAKE_V5", "false");
+    expect(is_handshake_v5_advertised()).toBe(false);
+    vi.stubEnv("VITE_ADVERTISE_HANDSHAKE_V5", "0");
+    expect(is_handshake_v5_advertised()).toBe(false);
+    vi.stubEnv("VITE_ADVERTISE_HANDSHAKE_V5", "true");
+    expect(is_handshake_v5_advertised()).toBe(true);
+    vi.unstubAllEnvs();
+    expect(is_handshake_v5_advertised()).toBe(true);
   });
 
   it("turns on the signed key requirement from the build environment", () => {
