@@ -271,10 +271,12 @@ import {
   decrypt_ratchet_message,
 } from "@/services/crypto/ratchet_manager";
 import {
+  AmbiguousRatchetMessageError,
   has_case_duplicates,
   opening_sets_floor,
   sender_account_binding,
 } from "@/services/crypto/ratchet_decrypt";
+import { DoubleRatchet } from "@/services/crypto/double_ratchet";
 import { fetch_from_escrow } from "@/services/crypto/message_escrow";
 import {
   AccountBindingRefusedError,
@@ -1344,5 +1346,154 @@ describe("decrypting an older start after an account bound opening", () => {
 
     expect(again).toBe("first");
     expect(is_downgraded_plaintext(again, "floor-8")).toBe(true);
+  });
+});
+
+describe("opening a start that more than one key set accepts", () => {
+  const real_decrypt = DoubleRatchet.prototype.decrypt;
+
+  function reset_state(): void {
+    h.vault = null;
+    h.directory.clear();
+    h.store.clear();
+    h.one_time_secrets.clear();
+    h.deleted_one_time_ids.length = 0;
+    localStorage.clear();
+    clear_sender_identity_authentication_cache();
+    clear_ratchet_verification_status();
+    dismiss_peer_identity_event(SENDER);
+    vi.mocked(fetch_from_escrow).mockClear();
+  }
+
+  beforeEach(reset_state);
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function doubled_first_message() {
+    const made = await first_message();
+
+    restore(new Map());
+    clear_prekey_consumed_memory();
+    h.vault = made.receiver_vault;
+
+    await check_and_pin_identity(
+      SENDER,
+      made.sender_vault.ratchet_identity_public!,
+      true,
+      false,
+      false,
+      4,
+    );
+
+    const current = {
+      ratchet_identity_key: made.receiver_vault.ratchet_identity_key,
+      ratchet_identity_public: made.receiver_vault.ratchet_identity_public,
+      ratchet_signed_prekey: made.receiver_vault.ratchet_signed_prekey,
+      ratchet_signed_prekey_public:
+        made.receiver_vault.ratchet_signed_prekey_public,
+      ratchet_pq_identity_key: made.receiver_vault.ratchet_pq_identity_key,
+      ratchet_pq_identity_public:
+        made.receiver_vault.ratchet_pq_identity_public,
+      ratchet_pq_identity_seed: made.receiver_vault.ratchet_pq_identity_seed,
+    };
+    const receiver_vault = {
+      ...made.receiver_vault,
+      ratchet_previous_keys: [current],
+    } as unknown as EncryptedVault;
+
+    return { ...made, receiver_vault };
+  }
+
+  function second_opening(
+    outcome: (text: string) => string,
+  ): { calls: () => number } {
+    let calls = 0;
+
+    vi.spyOn(DoubleRatchet.prototype, "decrypt").mockImplementation(
+      async function (this: DoubleRatchet, message) {
+        const text = await real_decrypt.call(this, message);
+
+        calls += 1;
+
+        return calls === 2 ? outcome(text) : text;
+      },
+    );
+
+    return { calls: () => calls };
+  }
+
+  function session_count(): number {
+    return [...h.store.keys()].filter((key) => key.startsWith("ratchet_state_"))
+      .length;
+  }
+
+  it("refuses a start that two key sets open to different text", async () => {
+    const { receiver_vault, envelope } = await doubled_first_message();
+    const spy = second_opening((text) => `${text} with another body`);
+
+    await expect(
+      receive(envelope, receiver_vault, "ambiguous-1", 2000),
+    ).rejects.toBeInstanceOf(AmbiguousRatchetMessageError);
+    expect(spy.calls()).toBe(2);
+    expect(session_count()).toBe(0);
+    expect(h.deleted_one_time_ids).toEqual([]);
+    expect(fetch_from_escrow).not.toHaveBeenCalled();
+  });
+
+  it("opens a start that two key sets open to the same text", async () => {
+    const { receiver_vault, envelope } = await doubled_first_message();
+    const spy = second_opening((text) => text);
+
+    expect(await receive(envelope, receiver_vault, "ambiguous-2", 2000)).toBe(
+      "first",
+    );
+    expect(spy.calls()).toBe(2);
+    expect(session_count()).toBe(1);
+  });
+
+  it("opens a start when a later key set fails after the first opened it", async () => {
+    const { receiver_vault, envelope } = await doubled_first_message();
+    const spy = second_opening(() => {
+      throw new Error("authentication failed");
+    });
+
+    const plaintext = await receive(
+      envelope,
+      receiver_vault,
+      "ambiguous-3",
+      2000,
+    );
+
+    expect(plaintext).toBe("first");
+    expect(spy.calls()).toBe(2);
+    expect(session_count()).toBe(1);
+
+    const identity = get_message_sender_identity("ambiguous-3");
+    const unconfirmed = is_unconfirmed_sender_plaintext(
+      plaintext,
+      "ambiguous-3",
+    );
+
+    vi.restoreAllMocks();
+    reset_state();
+
+    const baseline = await doubled_first_message();
+    const baseline_plaintext = await receive(
+      baseline.envelope,
+      baseline.receiver_vault,
+      "ambiguous-3-baseline",
+      2000,
+    );
+
+    expect(baseline_plaintext).toBe("first");
+    expect(identity).toBe(get_message_sender_identity("ambiguous-3-baseline"));
+    expect(unconfirmed).toBe(
+      is_unconfirmed_sender_plaintext(
+        baseline_plaintext,
+        "ambiguous-3-baseline",
+      ),
+    );
   });
 });

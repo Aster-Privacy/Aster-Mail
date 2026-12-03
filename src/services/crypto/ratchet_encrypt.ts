@@ -27,7 +27,11 @@ import {
   account_sender_identity,
   type SenderIdentity,
 } from "./address_sender_identity";
-import { array_to_base64, base64_to_array } from "./base64";
+import {
+  array_to_base64,
+  array_to_base64_bytes,
+  base64_to_array,
+} from "./base64";
 import { DoubleRatchet, type BootstrapData } from "./double_ratchet";
 import { type EncryptedVault } from "./key_manager";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
@@ -887,10 +891,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
     await save_ratchet_state(ratchet);
 
     let recovery: RecoveryLaneData | undefined;
+    const lane_message_key = array_to_base64_bytes(message_key);
 
     try {
       recovery = await seal_lane_with_heal(
-        array_to_base64(message_key),
+        lane_message_key,
         conversation_id,
         sender_identity,
         recipient_email,
@@ -902,6 +907,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       throw new RecoveryLaneUnavailableError(recipient_email);
     } finally {
       zero_uint8_array(message_key);
+      zero_uint8_array(lane_message_key);
     }
 
     const sync_key_send = await get_sync_encryption_key();

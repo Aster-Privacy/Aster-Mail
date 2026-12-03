@@ -74,3 +74,28 @@ export function canonical_base64_to_array(base64: string): Uint8Array | null {
     return null;
   }
 }
+
+const BASE64_ALPHABET = new TextEncoder().encode(
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
+);
+const BASE64_PAD = 61;
+
+export function array_to_base64_bytes(bytes: Uint8Array): Uint8Array {
+  const out = new Uint8Array(Math.ceil(bytes.length / 3) * 4);
+  let o = 0;
+
+  for (let i = 0; i < bytes.length; i += 3) {
+    const remaining = bytes.length - i;
+    const b0 = bytes[i];
+    const b1 = remaining > 1 ? bytes[i + 1] : 0;
+    const b2 = remaining > 2 ? bytes[i + 2] : 0;
+
+    out[o++] = BASE64_ALPHABET[b0 >> 2];
+    out[o++] = BASE64_ALPHABET[((b0 & 3) << 4) | (b1 >> 4)];
+    out[o++] =
+      remaining > 1 ? BASE64_ALPHABET[((b1 & 15) << 2) | (b2 >> 6)] : BASE64_PAD;
+    out[o++] = remaining > 2 ? BASE64_ALPHABET[b2 & 63] : BASE64_PAD;
+  }
+
+  return out;
+}
