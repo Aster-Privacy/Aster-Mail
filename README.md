@@ -11,11 +11,11 @@ You can sign up at [astermail.org](https://astermail.org). A phone number and re
 
 ## How it works
 
-All Aster-to-Aster messages are end-to-end encrypted with post-quantum encryption (ML-KEM-768 and P-256 ECDH) inside an X3DH and Double Ratchet protocol, which protects against store-now-decrypt-later attacks. The subject lines of these messages are encrypted too, so we can't read them. Mail you send outside Aster uses standard OpenPGP (Ed25519 and Curve25519) when the recipient publishes a key. Post-quantum protection applies only between Aster accounts.
+All Aster-to-Aster messages are end-to-end encrypted inside an X3DH and Double Ratchet protocol whose key exchange is a post-quantum hybrid (ML-KEM-768 and P-256 ECDH), which protects against store-now-decrypt-later attacks. Signatures use Ed25519 and P-256 ECDSA, which are classical. The subject lines of these messages are encrypted too, so we can't read them. Mail you send outside Aster uses standard OpenPGP (Ed25519 and Curve25519) when the recipient publishes a key. Post-quantum protection applies only between Aster accounts.
 
 Your keys are yours, and they are fully portable. You can export them and use them with GPG or any OpenPGP client. Encryption between Aster users needs no setup. To let people outside Aster find your public key, turn on WKD or keyserver publishing in **Settings** > **Encryption**. Both are off by default.
 
-Aster runs on a zero-access architecture located in Germany. Mail that arrives from outside Aster without OpenPGP encryption reaches our servers readable, and we encrypt it with your public key as soon as it arrives. Routing data such as sender and recipient addresses and timestamps stays visible to our servers, because mail can't be delivered without it.
+Aster runs on a zero-access architecture located in Germany. Mail that arrives from outside Aster without OpenPGP encryption reaches our servers readable. We run it through spam filtering and then encrypt it with your public key for storage. An account that has no usable encryption key yet can have new incoming mail stored unencrypted until its app creates one. Your private keys are stored on our servers only in a vault encrypted with a key derived from your password. Routing data such as sender and recipient addresses and timestamps stays visible to our servers, because mail can't be delivered without it.
 
 ## Getting started
 
