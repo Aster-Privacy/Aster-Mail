@@ -396,7 +396,7 @@ describe("sender identity authentication", () => {
     expect(await authenticate_sender_identity(SENDER, OTHER_KEY)).toBe(
       "unverified",
     );
-    expect(peek_sender_identity_status(SENDER)).toBe("unverified");
+    expect(peek_sender_identity_status(SENDER, OTHER_KEY)).toBe("unverified");
     expect(await authenticate_sender_identity(SENDER, OTHER_KEY)).toBe(
       "unverified",
     );
@@ -417,7 +417,7 @@ describe("sender identity authentication", () => {
     expect(await authenticate_sender_identity(SENDER, OTHER_KEY)).toBe(
       "unverified",
     );
-    expect(peek_sender_identity_status(SENDER)).toBe("unverified");
+    expect(peek_sender_identity_status(SENDER, OTHER_KEY)).toBe("unverified");
     expect(history_entries()).toEqual([[CURRENT_KEY]]);
   });
 
@@ -425,7 +425,8 @@ describe("sender identity authentication", () => {
     expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
       "verified",
     );
-    expect(peek_sender_identity_status(SENDER)).toBe("verified");
+    expect(peek_sender_identity_status(SENDER, CURRENT_KEY)).toBe("verified");
+    expect(peek_sender_identity_status(SENDER, OTHER_KEY)).toBeNull();
 
     note_message_sender_identity("restored-without-status");
     expect(get_message_sender_identity("restored-without-status")).toBe(

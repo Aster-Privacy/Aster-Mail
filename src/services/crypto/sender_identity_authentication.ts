@@ -619,7 +619,7 @@ export async function authenticate_sender_identity(
     continuity === "known" &&
     (await is_remembered(peer, sender_identity_key))
   ) {
-    status_cache.set(peer.address, "verified");
+    status_cache.set(`${peer.address} ${sender_identity_key}`, "verified");
     bound_peer_caches();
 
     return "verified";
@@ -642,7 +642,7 @@ export async function authenticate_sender_identity(
     );
   }
 
-  status_cache.set(peer.address, status);
+  status_cache.set(`${peer.address} ${sender_identity_key}`, status);
   bound_peer_caches();
 
   return status;
@@ -650,10 +650,10 @@ export async function authenticate_sender_identity(
 
 export function peek_sender_identity_status(
   sender_email: string,
+  sender_identity_key: string,
 ): SenderIdentityStatus | null {
-  if (!sender_email) return null;
-
-  return status_cache.get(sender_email.trim().toLowerCase()) ?? null;
+  const key = `${sender_email.trim().toLowerCase()} ${sender_identity_key}`;
+  return sender_email ? (status_cache.get(key) ?? null) : null;
 }
 
 export function note_message_sender_identity(message_key: string): void {
