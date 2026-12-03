@@ -49,10 +49,18 @@ import {
   opening_attempt_key,
   remember_failed_opening,
 } from "./ratchet_failed_openings";
+import {
+  assert_key_commitment,
+  derive_key_commitment,
+} from "./ratchet_key_commitment";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { HASH_ALG } from "@/services/crypto/constants";
 import { ratchet_unbound_policy } from "@/services/format_retirement/policies";
+import {
+  is_ratchet_key_commitment_required,
+  is_ratchet_key_commitment_sent,
+} from "@/services/crypto/crypto_enforcement_policy";
 
 const ECDH_ALGORITHM = "ECDH";
 const ECDH_CURVE = "P-256";
@@ -108,6 +116,7 @@ export interface RatchetState {
   bootstrap?: BootstrapData;
   remote_identity_key?: string;
   header_bound?: boolean;
+  key_committed?: boolean;
   weak_bootstrap?: boolean;
   account_unbound?: boolean;
   session_binding?: string;
@@ -124,6 +133,7 @@ interface EncryptedMessage {
   header: MessageHeader;
   ciphertext: string;
   nonce: string;
+  kc?: string;
 }
 
 function header_ad(
@@ -234,6 +244,7 @@ function clone_state(state: RatchetState): RatchetState {
     bootstrap: state.bootstrap ? { ...state.bootstrap } : undefined,
     remote_identity_key: state.remote_identity_key,
     header_bound: state.header_bound,
+    key_committed: state.key_committed,
     weak_bootstrap: state.weak_bootstrap,
     account_unbound: state.account_unbound,
     session_binding: state.session_binding,
@@ -405,6 +416,7 @@ async function encrypt_with_key(
 interface OpenedMessage {
   plaintext: Uint8Array;
   header_bound: boolean;
+  key_committed: boolean;
 }
 
 const GCM_NONCE_LEN = 12;
@@ -429,11 +441,16 @@ async function decrypt_with_key(
   nonce: Uint8Array,
   message_key: Uint8Array,
   associated_data: Uint8Array | null,
-  bound_session = false,
+  bound_session: boolean,
+  commitment: unknown,
 ): Promise<OpenedMessage> {
   if (nonce.length !== GCM_NONCE_LEN) {
     throw new Error("Malformed ratchet nonce");
   }
+
+  const key_committed = commitment !== undefined && commitment !== null;
+
+  if (key_committed) await assert_key_commitment(message_key, commitment);
 
   const key = await crypto.subtle.importKey(
     "raw",
@@ -456,7 +473,11 @@ async function decrypt_with_key(
       ciphertext,
     );
 
-    return { plaintext: new Uint8Array(plaintext), header_bound: false };
+    return {
+      plaintext: new Uint8Array(plaintext),
+      header_bound: false,
+      key_committed,
+    };
   }
 
   try {
@@ -466,7 +487,11 @@ async function decrypt_with_key(
       ciphertext,
     );
 
-    return { plaintext: new Uint8Array(plaintext), header_bound: true };
+    return {
+      plaintext: new Uint8Array(plaintext),
+      header_bound: true,
+      key_committed,
+    };
   } catch (bound_error) {
     if (unbound === "refuse_unbound") throw bound_error;
 
@@ -477,7 +502,11 @@ async function decrypt_with_key(
         ciphertext,
       );
 
-      return { plaintext: new Uint8Array(plaintext), header_bound: false };
+      return {
+        plaintext: new Uint8Array(plaintext),
+        header_bound: false,
+        key_committed,
+      };
     } catch {
       throw bound_error;
     }
@@ -617,6 +646,9 @@ export class DoubleRatchet {
       message_key,
       ad,
     );
+    const kc = is_ratchet_key_commitment_sent()
+      ? await derive_key_commitment(message_key)
+      : undefined;
 
     this.state.chain_key_send = array_to_base64(new_chain_key);
     this.state.send_message_number++;
@@ -630,6 +662,7 @@ export class DoubleRatchet {
         header,
         ciphertext: array_to_base64(ciphertext),
         nonce: array_to_base64(nonce),
+        ...(kc ? { kc } : {}),
       },
       message_key,
     };
@@ -649,6 +682,7 @@ export class DoubleRatchet {
       message_key,
       ad,
       (message.header.v ?? 1) >= 3,
+      message.kc,
     );
 
     return new TextDecoder().decode(opened.plaintext);
@@ -661,6 +695,14 @@ export class DoubleRatchet {
 
     if (this.state.header_bound && !header_bound) {
       throw new Error("Refusing an unbound header on a bound session");
+    }
+
+    if (
+      this.state.key_committed &&
+      (message.kc === undefined || message.kc === null) &&
+      is_ratchet_key_commitment_required()
+    ) {
+      throw new Error("Refusing an uncommitted message on a committed session");
     }
 
     if (message.header.message_number >= MAX_HEADER_COUNTER) {
@@ -679,6 +721,7 @@ export class DoubleRatchet {
       skip_work.dirty_since_sync = true;
       skip_work.updated_at = Date.now();
       if (skipped.header_bound) skip_work.header_bound = true;
+      if (skipped.key_committed) skip_work.key_committed = true;
       this.state = skip_work;
 
       return new TextDecoder().decode(skipped.plaintext);
@@ -734,6 +777,7 @@ export class DoubleRatchet {
         message_key,
         ad,
         this.state.header_bound === true || (message.header.v ?? 1) >= 3,
+        message.kc,
       );
     } catch (error) {
       zero_uint8_array(chain_key);
@@ -752,6 +796,7 @@ export class DoubleRatchet {
     work.recv_message_number++;
     work.dirty_since_sync = true;
     work.updated_at = Date.now();
+    if (opened.key_committed) work.key_committed = true;
     if (opened.header_bound) {
       work.header_bound = true;
     } else {
@@ -801,6 +846,7 @@ export class DoubleRatchet {
         message_key,
         ad,
         state.header_bound === true || (message.header.v ?? 1) >= 3,
+        message.kc,
       );
     } catch {
       zero_uint8_array(message_key);

@@ -922,6 +922,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       header: encrypted.header,
       ciphertext: encrypted.ciphertext,
       nonce: encrypted.nonce,
+      ...(encrypted.kc ? { kc: encrypted.kc } : {}),
       ...(recovery ? { recovery } : {}),
     };
 
