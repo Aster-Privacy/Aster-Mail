@@ -113,7 +113,10 @@ describe("address entry owner binding", () => {
       "aster/ratchet/address-owner/v1\n5187a47eedf576834adfba9a5441753d39207c6cf23222be15c2eeefa24a1d1e",
     );
     expect(
-      address_owner_binding_text(ADDRESS, { ...ENTRY, pq_kem_public_key: null }),
+      address_owner_binding_text(ADDRESS, {
+        ...ENTRY,
+        pq_kem_public_key: null,
+      }),
     ).toBe(
       "aster/ratchet/address-owner/v1\n048d60390195f76f3bc11fe5329908c6ad27da7e226756f9beeef2181cb152b6",
     );

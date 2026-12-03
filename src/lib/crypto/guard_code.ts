@@ -60,7 +60,10 @@ export function guard_step_at(unix_seconds: number): number {
   return Math.floor(unix_seconds / GUARD_CODE_STEP_SECONDS);
 }
 
-export function guard_code_at(secret: Uint8Array, unix_seconds: number): string {
+export function guard_code_at(
+  secret: Uint8Array,
+  unix_seconds: number,
+): string {
   return guard_code_for_step(secret, guard_step_at(unix_seconds));
 }
 

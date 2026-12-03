@@ -46,7 +46,11 @@ export class GuardSealError extends Error {
 }
 
 export function context_aad(request_id: string, device_id: string): Uint8Array {
-  return concat_bytes(CONTEXT_DOMAIN, uuid_bytes(request_id), uuid_bytes(device_id));
+  return concat_bytes(
+    CONTEXT_DOMAIN,
+    uuid_bytes(request_id),
+    uuid_bytes(device_id),
+  );
 }
 
 export function code_secret_aad(device_id: string): Uint8Array {

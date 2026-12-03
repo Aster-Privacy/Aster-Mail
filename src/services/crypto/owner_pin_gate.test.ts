@@ -21,10 +21,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
-  pin: null as
-    | { fingerprint: string; conflict: boolean }
-    | "unreadable"
-    | null,
+  pin: null as { fingerprint: string; conflict: boolean } | "unreadable" | null,
   bound: true,
   bound_calls: [] as Array<[string, string]>,
 }));

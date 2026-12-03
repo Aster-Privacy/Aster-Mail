@@ -53,7 +53,6 @@ import {
   append_legacy_key_raw_bytes,
   prepend_keks_keeping_all,
 } from "./legacy_keks";
-
 import { pin_vault_generation } from "./vault_generation";
 import {
   clear_password_storage_keys,

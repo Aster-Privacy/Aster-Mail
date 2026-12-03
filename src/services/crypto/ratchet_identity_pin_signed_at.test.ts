@@ -48,9 +48,7 @@ vi.mock("@/services/account_manager", () => ({
   get_current_account_id: async () => "acct-1",
 }));
 
-import {
-  check_and_pin_identity,
-} from "@/services/crypto/ratchet_identity_pin";
+import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
 import {
   canonical_storage_name,
@@ -87,7 +85,16 @@ describe("ratchet identity pin signing time", () => {
   }
 
   function pin(peer: string, key: string, signed_at: number | null) {
-    return check_and_pin_identity(peer, key, true, true, false, null, true, signed_at);
+    return check_and_pin_identity(
+      peer,
+      key,
+      true,
+      true,
+      false,
+      null,
+      true,
+      signed_at,
+    );
   }
 
   it("refuses a verified rotation back to an identity signed before the pinned one", async () => {
@@ -141,7 +148,10 @@ describe("ratchet identity pin signing time", () => {
     const name = await pin_name("ratchet_identity_pin_", "hale");
     const stored = h.store.get(name) as { signed_at?: number };
 
-    h.store.set(name, { ...stored, signed_at: Date.now() + 365 * 24 * HOUR_MS });
+    h.store.set(name, {
+      ...stored,
+      signed_at: Date.now() + 365 * 24 * HOUR_MS,
+    });
     expect(await pin("hale", KEY_B, Date.now())).toBe("rotated");
   });
 });

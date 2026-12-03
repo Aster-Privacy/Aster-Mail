@@ -345,8 +345,9 @@ describe("finishing the legacy mail pass", () => {
     const first = make_deps([item("a", garbage)]);
 
     expect(await run_mail_legacy_migration(OWNER, first)).toBe("done");
-    expect(read_mail_legacy_migration_state(first.store, OWNER).unreadable_ids)
-      .toEqual(["a"]);
+    expect(
+      read_mail_legacy_migration_state(first.store, OWNER).unreadable_ids,
+    ).toEqual(["a"]);
 
     reset_mail_legacy_retirement();
 

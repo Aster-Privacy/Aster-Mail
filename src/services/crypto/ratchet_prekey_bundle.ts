@@ -40,7 +40,10 @@ import {
   on_keys_ready,
 } from "./memory_key_store";
 import { lookup_pinned_identity } from "./ratchet_identity_pin";
-import { capture_publish_owner, publish_owner_is_current } from "./publish_owner";
+import {
+  capture_publish_owner,
+  publish_owner_is_current,
+} from "./publish_owner";
 import { settled_lookup_miss } from "./ratchet_lookup_outcome";
 import { type PrekeyBundle } from "./x3dh";
 import { type PublishedIdentityEntry } from "./sender_key_retirement";

@@ -55,7 +55,10 @@ function serial_locks(): { names: string[] } {
       () => callback(),
     );
 
-    held.set(name, run.catch(() => undefined));
+    held.set(
+      name,
+      run.catch(() => undefined),
+    );
 
     return run;
   });

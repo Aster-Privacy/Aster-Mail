@@ -207,9 +207,7 @@ async function login_hash_kek_ids(
 
   try {
     for (const salt of salts) {
-      (await cached_login_hash_ids(clamped, salt)).forEach((id) =>
-        ids.add(id),
-      );
+      (await cached_login_hash_ids(clamped, salt)).forEach((id) => ids.add(id));
     }
   } finally {
     zero_uint8_array(clamped);

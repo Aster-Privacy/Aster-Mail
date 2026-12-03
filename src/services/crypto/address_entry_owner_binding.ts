@@ -30,7 +30,10 @@ import {
 } from "./address_identity_entry";
 import { base64_to_array } from "./base64";
 import { owner_signing_key } from "./handshake_keys/bundle_signing";
-import { sign_cleartext, verify_prekey_signature } from "./key_manager_pgp_signing";
+import {
+  sign_cleartext,
+  verify_prekey_signature,
+} from "./key_manager_pgp_signing";
 import { get_passphrase_from_memory } from "./memory_key_store";
 import {
   check_owner_key_pin,
@@ -39,7 +42,10 @@ import {
 
 const OWNER_BINDING_LABEL = "aster/ratchet/address-owner/v1";
 
-type EntryKeys = Omit<SignedAddressEntry, "address" | "signed_prekey_signature">;
+type EntryKeys = Omit<
+  SignedAddressEntry,
+  "address" | "signed_prekey_signature"
+>;
 
 export function address_owner_binding_text(
   form: string,

@@ -23,8 +23,6 @@ import type { EncryptedVault } from "../key_manager_core";
 import { p256 } from "@noble/curves/nist.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 
-import { HASH_ALG } from "@/services/crypto/constants";
-
 import { array_to_base64, base64_to_array } from "../base64";
 import {
   base64url_decode,
@@ -43,6 +41,8 @@ import {
 } from "../x3dh";
 
 import { type RatchetPrekeyAccountKeys } from "./prekey_signed_text";
+
+import { HASH_ALG } from "@/services/crypto/constants";
 
 const BUNDLE_SIGNING_SALT = new TextEncoder().encode(
   "aster/handshake/bundle-signing/v5",
@@ -133,7 +133,9 @@ export function account_bound_signature_input(
   };
 }
 
-export async function owner_signing_key(vault: EncryptedVault): Promise<string> {
+export async function owner_signing_key(
+  vault: EncryptedVault,
+): Promise<string> {
   return (await select_published_signing_key(vault)) ?? vault.identity_key;
 }
 

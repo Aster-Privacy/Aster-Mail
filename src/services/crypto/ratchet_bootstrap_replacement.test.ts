@@ -41,7 +41,9 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/services/crypto/bootstrap_replay", async (import_original) => {
   const actual =
-    await import_original<typeof import("@/services/crypto/bootstrap_replay")>();
+    await import_original<
+      typeof import("@/services/crypto/bootstrap_replay")
+    >();
 
   return {
     ...actual,
@@ -63,16 +65,13 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
   }),
 }));
 
-vi.mock(
-  "@/services/crypto/ratchet_identity_pin",
-  async (import_original) => ({
-    ...(await import_original<
-      typeof import("@/services/crypto/ratchet_identity_pin")
-    >()),
-    lookup_owner_key_pin: vi.fn(async () => h.owner_pin),
-    check_owner_key_pin: vi.fn(async () => h.owner_check),
-  }),
-);
+vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/ratchet_identity_pin")
+  >()),
+  lookup_owner_key_pin: vi.fn(async () => h.owner_pin),
+  check_owner_key_pin: vi.fn(async () => h.owner_check),
+}));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: () => () => {},
@@ -380,7 +379,9 @@ describe("opening message key encoding", () => {
     restore(new Map());
     const first = await send("first", sender_vault);
     const identity = sender_vault.ratchet_identity_public as string;
-    const altered = first.split(identity).join(non_canonical_encoding(identity));
+    const altered = first
+      .split(identity)
+      .join(non_canonical_encoding(identity));
 
     expect(altered).not.toBe(first);
 
@@ -662,7 +663,9 @@ describe("bootstrap message for an established session", () => {
     h.replay_claim = "unknown";
 
     try {
-      const shown = await settle(receive(restarted, receiver_vault, "m-unknown"));
+      const shown = await settle(
+        receive(restarted, receiver_vault, "m-unknown"),
+      );
 
       expect(shown).toBe("unchecked restart");
       expect(is_unauthenticated_plaintext(shown!, "m-unknown")).toBe(true);

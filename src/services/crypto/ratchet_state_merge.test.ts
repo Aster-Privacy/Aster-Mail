@@ -778,9 +778,7 @@ describe("session binding checks", () => {
     const local = make_state({ session_binding: own });
     const remote = make_state({ session_binding: BINDING });
 
-    expect(merge_ratchet_states(local, remote).state.session_binding).toBe(
-      own,
-    );
+    expect(merge_ratchet_states(local, remote).state.session_binding).toBe(own);
   });
 });
 

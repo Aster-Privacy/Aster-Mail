@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { drop_expired_entries, trim_map_to_size } from "@/lib/bounded_map";
 import { SENDER_HISTORY_PREFIX } from "./storage_key_names";
 import {
   fetch_prekey_bundle,
@@ -57,6 +56,7 @@ import {
   type ContactSlot,
 } from "./contact_entries";
 
+import { drop_expired_entries, trim_map_to_size } from "@/lib/bounded_map";
 import { extract_username_from_email } from "@/services/api/keys";
 
 const PUBLISHED_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -81,6 +81,7 @@ const published_cache = new Map<string, PublishedCacheEntry>();
 const published_history_cache = new Map<string, PublishedHistoryCacheEntry>();
 const status_cache = new Map<string, SenderIdentityStatus>();
 const refresh_cache = new Map<string, number>();
+
 interface AddressEntryKeys {
   current: string | null;
   entries: PublishedIdentityEntry[];
@@ -377,11 +378,7 @@ async function resolve_directory_status(
 }
 
 export type SenderIdentityContinuity =
-  | "known"
-  | "new"
-  | "changed"
-  | "superseded"
-  | "unreadable";
+  "known" | "new" | "changed" | "superseded" | "unreadable";
 
 async function resolve_continuity(
   peer: SenderPeer,
@@ -508,11 +505,13 @@ export async function accept_endorsed_sender_rotation(
     if (!verification.valid) return false;
 
     const accepted = await with_contact_lock(slot, async () => {
-      if (!(await is_endorsed_by_known_key(
+      if (
+        !(await is_endorsed_by_known_key(
           peer,
           sender_identity_key,
           verification.endorsers,
-        ))) {
+        ))
+      ) {
         return null;
       }
 
@@ -564,8 +563,8 @@ async function is_remembered(
 
   return Boolean(
     history &&
-      history.state === "found" &&
-      history.value.includes(sender_identity_key),
+    history.state === "found" &&
+    history.value.includes(sender_identity_key),
   );
 }
 
@@ -652,6 +651,7 @@ export function peek_sender_identity_status(
   sender_identity_key: string,
 ): SenderIdentityStatus | null {
   const key = `${sender_email.trim().toLowerCase()} ${sender_identity_key}`;
+
   return sender_email ? (status_cache.get(key) ?? null) : null;
 }
 
