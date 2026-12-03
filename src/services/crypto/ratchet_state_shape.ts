@@ -20,7 +20,7 @@
 //
 import type { SerializedState } from "./double_ratchet";
 
-import { base64_to_array } from "./base64";
+import { canonical_base64_to_array } from "./base64";
 import { MAX_RECEIVED_CHAINS } from "./ratchet_received_chains";
 
 export const MAX_HEADER_COUNTER = 0x7fffffff;
@@ -28,6 +28,10 @@ export const MAX_TOTAL_SKIPPED_KEYS = 2000;
 
 const PUBLIC_KEY_LEN = 65;
 const SYMMETRIC_KEY_LEN = 32;
+const SESSION_BINDING_LEN = 32;
+const P256_ORDER = BigInt(
+  "0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551",
+);
 
 export function is_header_counter(value: unknown): value is number {
   return (
@@ -56,11 +60,70 @@ function is_string(value: unknown): value is string {
 function is_sized_key(value: unknown, length: number): boolean {
   if (typeof value !== "string") return false;
 
+  return canonical_base64_to_array(value)?.length === length;
+}
+
+function is_p256_scalar(bytes: Uint8Array): boolean {
+  let scalar = BigInt(0);
+
+  for (const byte of bytes) {
+    scalar = (scalar << BigInt(8)) | BigInt(byte);
+  }
+
+  return scalar > BigInt(0) && scalar < P256_ORDER;
+}
+
+function is_jwk_secret(value: string): boolean {
   try {
-    return base64_to_array(value).length === length;
+    const jwk: unknown = JSON.parse(value);
+
+    return is_record(jwk) && is_string(jwk.d) && jwk.d.length > 0;
   } catch {
     return false;
   }
+}
+
+function is_dh_secret(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+
+  if (value.trimStart().startsWith("{")) return is_jwk_secret(value);
+
+  const bytes = canonical_base64_to_array(value);
+
+  return bytes?.length === SYMMETRIC_KEY_LEN && is_p256_scalar(bytes);
+}
+
+export function is_session_binding(value: unknown): boolean {
+  return is_sized_key(value, SESSION_BINDING_LEN);
+}
+
+const BOOTSTRAP_STRING_FIELDS = [
+  "pq_ciphertext",
+  "sender_identity_key",
+  "recipient_identity_key",
+  "recipient_pq_identity_key",
+  "initiator_fingerprint",
+];
+const BOOTSTRAP_NUMBER_FIELDS = [
+  "pq_key_id",
+  "x3dh_version",
+  "one_time_prekey_id",
+];
+
+function is_bootstrap(value: unknown): boolean {
+  if (!is_record(value) || !is_string(value.ephemeral_key)) return false;
+
+  const id = value.signed_prekey_id;
+
+  return (
+    BOOTSTRAP_STRING_FIELDS.every((field) =>
+      is_optional(value[field], is_string),
+    ) &&
+    BOOTSTRAP_NUMBER_FIELDS.every((field) =>
+      is_optional(value[field], is_finite_number),
+    ) &&
+    (id === undefined || id === null || is_string(id) || is_finite_number(id))
+  );
 }
 
 function is_nullable_key(value: unknown, length: number): boolean {
@@ -120,7 +183,7 @@ export function is_valid_serialized_state(
   return (
     is_record(keypair) &&
     is_sized_key(keypair.public_key, PUBLIC_KEY_LEN) &&
-    is_string(keypair.secret_key) &&
+    is_dh_secret(keypair.secret_key) &&
     is_nullable_key(state.dh_remote_public, PUBLIC_KEY_LEN) &&
     is_sized_key(state.root_key, SYMMETRIC_KEY_LEN) &&
     is_nullable_key(state.chain_key_send, SYMMETRIC_KEY_LEN) &&
@@ -137,11 +200,11 @@ export function is_valid_serialized_state(
     is_optional(state.dirty_since_sync, is_boolean) &&
     is_optional(state.created_at, is_finite_number) &&
     is_optional(state.updated_at, is_finite_number) &&
-    is_optional(state.bootstrap, is_record) &&
+    is_optional(state.bootstrap, is_bootstrap) &&
     is_optional(state.remote_identity_key, is_string) &&
     is_optional(state.header_bound, is_boolean) &&
     is_optional(state.weak_bootstrap, is_boolean) &&
     is_optional(state.account_unbound, is_boolean) &&
-    is_optional(state.session_binding, is_string)
+    is_optional(state.session_binding, is_session_binding)
   );
 }

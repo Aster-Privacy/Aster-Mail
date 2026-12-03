@@ -18,7 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { array_to_base64, base64_to_array } from "./base64";
+import {
+  array_to_base64,
+  base64_to_array,
+  canonical_base64_to_array,
+} from "./base64";
 import {
   encode_ratchet_header_ad,
   type RatchetHeaderFields,
@@ -29,10 +33,17 @@ import {
 } from "./ratchet_received_chains";
 import {
   MAX_HEADER_COUNTER,
-  MAX_TOTAL_SKIPPED_KEYS,
   is_header_counter,
   is_valid_serialized_state,
 } from "./ratchet_state_shape";
+import {
+  SkipBudgetError,
+  clamp_skipped_timestamps,
+  consume_skip_budget,
+  keep_existing_skipped_keys,
+  MAX_UNBOUND_SKIP,
+  prune_skipped_keys,
+} from "./ratchet_skipped_keys";
 import {
   failed_opening,
   opening_attempt_key,
@@ -129,7 +140,7 @@ function header_ad(
   return encode_ratchet_header_ad(header);
 }
 
-const MAX_HEADER_VERSION = 0xff;
+const MAX_HEADER_VERSION = 3;
 const RAW_P256_PUBLIC_KEY_LEN = 65;
 
 function is_header_version(value: unknown): boolean {
@@ -404,9 +415,9 @@ function decode_message_nonce(encoded: unknown): Uint8Array {
     throw new Error("Malformed ratchet nonce");
   }
 
-  const nonce = base64_to_array(encoded);
+  const nonce = canonical_base64_to_array(encoded);
 
-  if (nonce.length !== GCM_NONCE_LEN) {
+  if (!nonce || nonce.length !== GCM_NONCE_LEN) {
     throw new Error("Malformed ratchet nonce");
   }
 
@@ -658,27 +669,31 @@ export class DoubleRatchet {
 
     const nonce = decode_message_nonce(message.nonce);
 
+    const skip_work = clone_state(this.state);
     const skipped = await DoubleRatchet.try_skipped_message_keys_on(
-      this.state,
+      skip_work,
       message,
     );
 
     if (skipped !== null) {
-      this.state.dirty_since_sync = true;
-      this.state.updated_at = Date.now();
-      if (skipped.header_bound) this.state.header_bound = true;
+      skip_work.dirty_since_sync = true;
+      skip_work.updated_at = Date.now();
+      if (skipped.header_bound) skip_work.header_bound = true;
+      this.state = skip_work;
 
       return new TextDecoder().decode(skipped.plaintext);
     }
 
-    if (header_skip_total(this.state, message.header) > MAX_SKIP) {
-      throw new SkipLimitError();
-    }
+    const skip_total = header_skip_total(this.state, message.header);
+
+    if (skip_total > MAX_SKIP) throw new SkipLimitError();
 
     const attempt = opening_attempt_key(this.state, message);
     const earlier_failure = failed_opening(attempt);
 
     if (earlier_failure) throw earlier_failure;
+
+    if (!consume_skip_budget(message, skip_total)) throw new SkipBudgetError();
 
     const work = clone_state(this.state);
     const header_dh_public = base64_to_array(message.header.dh_public);
@@ -727,11 +742,25 @@ export class DoubleRatchet {
       throw error;
     }
 
+    if (!opened.header_bound && skip_total > MAX_UNBOUND_SKIP) {
+      zero_uint8_array(chain_key);
+      zero_uint8_array(message_key);
+      throw new SkipLimitError();
+    }
+
     work.chain_key_recv = array_to_base64(new_chain_key);
     work.recv_message_number++;
     work.dirty_since_sync = true;
     work.updated_at = Date.now();
-    if (opened.header_bound) work.header_bound = true;
+    if (opened.header_bound) {
+      work.header_bound = true;
+    } else {
+      work.skipped_message_keys = keep_existing_skipped_keys(
+        this.state.skipped_message_keys,
+        work.skipped_message_keys,
+        work,
+      );
+    }
     this.state = work;
 
     zero_uint8_array(chain_key);
@@ -878,15 +907,11 @@ export class DoubleRatchet {
   }
 
   private static cleanup_old_skipped_keys_on(state: RatchetState): void {
-    const retention_cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-
-    state.skipped_message_keys = state.skipped_message_keys
-      .filter((k) => k.timestamp > retention_cutoff)
-      .sort((a, b) => a.timestamp - b.timestamp);
-
-    while (state.skipped_message_keys.length > MAX_TOTAL_SKIPPED_KEYS) {
-      state.skipped_message_keys.shift();
-    }
+    state.skipped_message_keys = prune_skipped_keys(
+      state.skipped_message_keys,
+      state,
+      Date.now(),
+    );
   }
 
   get_public_key(): string {
@@ -1017,11 +1042,17 @@ export class DoubleRatchet {
       throw new InvalidRatchetStateError();
     }
 
-    if (data.state.dirty_since_sync === undefined) {
-      data.state.dirty_since_sync = true;
-    }
+    const copy = structuredClone(data);
 
-    return new DoubleRatchet(data.state, data.conversation_id);
+    if (copy.state.dirty_since_sync === undefined) {
+      copy.state.dirty_since_sync = true;
+    }
+    copy.state.skipped_message_keys = clamp_skipped_timestamps(
+      copy.state.skipped_message_keys,
+      Date.now(),
+    );
+
+    return new DoubleRatchet(copy.state, copy.conversation_id);
   }
 }
 
