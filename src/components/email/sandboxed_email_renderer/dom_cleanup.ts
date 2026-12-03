@@ -1137,7 +1137,7 @@ function collect_hiding_elements(
     ) {
       hiding.push(el);
     }
-    if (el === body) break;
+    if (el === body.ownerDocument.documentElement) break;
     el = el.parentElement;
   }
 

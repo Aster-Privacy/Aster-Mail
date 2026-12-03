@@ -173,3 +173,44 @@ describe("messages whose whole content is hidden", () => {
     expect(reveal_fully_hidden_content(iframe.contentDocument!)).toBe(false);
   });
 });
+
+describe("invite messages that hide content until a style sheet loads", () => {
+  const invite = `<table role="presentation" width="100%"><tbody><tr><td align="center"><table width="600"><tbody><tr><td><h1 id="t">You are invited to join Room 4B</h1><p>Mr Harris invited you to join the class.</p><a href="https://example.test/join">Join class</a></td></tr></tbody></table></td></tr></tbody></table>`;
+
+  it("reveals a body hidden by a style sheet rule", () => {
+    const doc = render(invite, "body { visibility: hidden; }");
+
+    expect(is_shown(doc, "#t")).toBe(true);
+  });
+
+  it("reveals a wrapper hidden by an html rule", () => {
+    const doc = render(invite, "html { opacity: 0; }");
+
+    expect(
+      doc.defaultView!.getComputedStyle(doc.documentElement).opacity,
+    ).not.toBe("0");
+  });
+
+  it("reveals a wrapper clipped to zero height", () => {
+    const doc = render(
+      `<div id="w" style="height:0;overflow:hidden">${invite}</div>`,
+    );
+
+    expect(doc.querySelector<HTMLElement>("#w")!.style.height).toBe("auto");
+  });
+
+  it("reveals content under the hidden attribute", () => {
+    const doc = render(`<div id="w" hidden>${invite}</div>`);
+
+    expect(is_shown(doc, "#t")).toBe(true);
+  });
+
+  it("keeps a display none preheader hidden above a visible invite", () => {
+    const doc = render(
+      `<div id="pre" style="display:none;max-height:0;overflow:hidden">Join your class</div>${invite}`,
+    );
+
+    expect(is_shown(doc, "#pre")).toBe(false);
+    expect(is_shown(doc, "#t")).toBe(true);
+  });
+});
