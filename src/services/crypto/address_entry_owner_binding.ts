@@ -99,6 +99,7 @@ export async function verify_entry_owner(
         pin_id,
         owner_public_key,
         entry.kem_identity_key,
+        false,
       );
     }
   }
