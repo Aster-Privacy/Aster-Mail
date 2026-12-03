@@ -55,6 +55,10 @@ import { strip_retired_storage_keks } from "./retired_storage_keks";
 import { merge_mail_legacy_retired_marker } from "./mail_legacy_retirement";
 import { merge_folder_key_pins } from "./folder_kdf_pin";
 import {
+  missing_same_key_texts,
+  with_legacy_identity_texts,
+} from "./identity_key_materials";
+import {
   is_valid_untagged_snapshot,
   merge_untagged_snapshot,
 } from "./scheduled_untagged_snapshot";
@@ -637,7 +641,7 @@ async function write_once(
     return { status: "superseded", vault: server };
   }
 
-  const merged = clean_for_seal(
+  const combined = clean_for_seal(
     without_dropped_keks(
       server
         ? merge_vault_for_write(
@@ -649,6 +653,10 @@ async function write_once(
         : request.next,
       request.drop_legacy_keks,
     ),
+  );
+  const merged = with_legacy_identity_texts(
+    combined,
+    await missing_same_key_texts(combined, [server, base]),
   );
 
   merged.vault_generation = next_vault_generation(

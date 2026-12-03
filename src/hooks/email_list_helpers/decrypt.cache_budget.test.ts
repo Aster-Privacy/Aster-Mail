@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/services/crypto/vault_key_recovery", () => ({
+  recover_identity_texts_from_history: async () => [],
   keys_added_by_recovery: () => [],
   recover_pgp_keys_from_history: async () => null,
 }));

@@ -99,6 +99,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/vault_key_recovery", () => ({
+  recover_identity_texts_from_history: async () => [],
   recover_ratchet_keys_from_history: vi.fn(async () => {
     h.recovery_calls += 1;
 
