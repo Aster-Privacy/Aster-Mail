@@ -24,11 +24,13 @@ import { base64_to_array, array_to_base64 } from "./base64";
 import {
   DoubleRatchet,
   InvalidRatchetStateError,
+  SkipLimitError,
   generate_keypair,
   type EncryptedMessage,
   type RatchetState,
   type SerializedState,
 } from "./double_ratchet";
+import { MAX_UNBOUND_SKIP, SkipBudgetError } from "./ratchet_skipped_keys";
 
 vi.mock("./encrypted_storage", () => ({
   encrypted_get: vi.fn(),
@@ -217,6 +219,47 @@ describe("ratchet state loading", () => {
       },
     ],
     [
+      "a zero key pair secret",
+      (s) => (s.state.dh_keypair.secret_key = array_to_base64(new Uint8Array(32))),
+    ],
+    [
+      "a key pair secret above the curve order",
+      (s) =>
+        (s.state.dh_keypair.secret_key = array_to_base64(
+          new Uint8Array(32).fill(0xff),
+        )),
+    ],
+    [
+      "a key pair secret of the wrong length",
+      (s) =>
+        (s.state.dh_keypair.secret_key = array_to_base64(
+          new Uint8Array(31).fill(1),
+        )),
+    ],
+    [
+      "a root key in a loose encoding",
+      (s) => (s.state.root_key = s.state.root_key.replace(/=+$/, "")),
+    ],
+    [
+      "a session binding of the wrong length",
+      (s) => (s.state.session_binding = array_to_base64(new Uint8Array(16))),
+    ],
+    [
+      "a bootstrap without an ephemeral key",
+      (s) =>
+        ((s.state as unknown as Record<string, unknown>).bootstrap = {
+          pq_key_id: 3,
+        }),
+    ],
+    [
+      "a bootstrap with a malformed prekey id",
+      (s) =>
+        ((s.state as unknown as Record<string, unknown>).bootstrap = {
+          ephemeral_key: "eph",
+          one_time_prekey_id: "7",
+        }),
+    ],
+    [
       "a missing conversation id",
       (s) =>
         delete (s as unknown as Record<string, unknown>).conversation_id,
@@ -235,6 +278,34 @@ describe("ratchet state loading", () => {
       );
     });
   }
+
+  it("loads a key pair secret stored as a key object", async () => {
+    const serialized = await valid_serialized();
+
+    serialized.state.dh_keypair.secret_key = JSON.stringify({
+      kty: "EC",
+      crv: "P-256",
+      d: "c2VjcmV0",
+    });
+
+    expect(DoubleRatchet.try_deserialize(serialized)).not.toBeNull();
+  });
+
+  it("loads a well formed session binding and bootstrap", async () => {
+    const serialized = await valid_serialized();
+
+    serialized.state.session_binding = array_to_base64(
+      new Uint8Array(32).fill(9),
+    );
+    serialized.state.bootstrap = {
+      ephemeral_key: "eph",
+      pq_key_id: 4,
+      one_time_prekey_id: 2,
+      signed_prekey_id: "spk-1",
+    };
+
+    expect(DoubleRatchet.try_deserialize(serialized)).not.toBeNull();
+  });
 
   it("treats a state that is not an object as missing", () => {
     expect(
@@ -307,5 +378,133 @@ describe("session start identity", () => {
     });
 
     expect(alice.get_remote_identity_key()).toBe("bob-identity");
+  });
+});
+
+describe("skipped key openings", () => {
+  it("leaves the session unchanged when a skipped key fails to open", async () => {
+    const { alice, bob } = await make_pair();
+    const first = await alice.encrypt("one");
+
+    await bob.decrypt(await alice.encrypt("two"));
+
+    const before = JSON.stringify(state_of(bob));
+    const sealed = base64_to_array(first.ciphertext);
+
+    sealed[0] ^= 1;
+    await expect(
+      bob.decrypt({ ...first, ciphertext: array_to_base64(sealed) }),
+    ).rejects.toThrow();
+    expect(JSON.stringify(state_of(bob))).toBe(before);
+    await expect(bob.decrypt(first)).resolves.toBe("one");
+  });
+
+  it("refuses a nonce in a non-canonical encoding", async () => {
+    const { alice, bob } = await make_pair();
+    const message = await alice.encrypt("hello");
+
+    await expect(
+      bob.decrypt({ ...message, nonce: ` ${message.nonce}` }),
+    ).rejects.toThrow();
+    await expect(bob.decrypt(message)).resolves.toBe("hello");
+  });
+});
+
+describe("unbound openings", () => {
+  it("refuses an unbound message that skips too far, then opens a bound one", async () => {
+    const { alice, bob } = await make_pair();
+
+    for (let index = 0; index <= MAX_UNBOUND_SKIP; index++) {
+      await alice.encrypt("skipped");
+    }
+
+    const far = await unbound_copy(alice, "far");
+
+    await expect(bob.decrypt(far)).rejects.toBeInstanceOf(SkipLimitError);
+    expect(state_of(bob).skipped_message_keys).toHaveLength(0);
+    await expect(bob.decrypt(await alice.encrypt("bound"))).resolves.toBe(
+      "bound",
+    );
+  });
+
+  it("keeps stored skipped keys when an unbound message adds more", async () => {
+    const { alice, bob } = await make_pair();
+    const held = await alice.encrypt("held");
+
+    await bob.decrypt(await unbound_copy(alice, "unbound"));
+
+    const stored = state_of(bob).skipped_message_keys.map(
+      (key) => key.message_number,
+    );
+
+    await alice.encrypt("skipped");
+    await bob.decrypt(await unbound_copy(alice, "later"));
+
+    expect(
+      state_of(bob).skipped_message_keys.map((key) => key.message_number),
+    ).toEqual(expect.arrayContaining(stored));
+    await expect(bob.decrypt(held)).resolves.toBe("held");
+  });
+});
+
+describe("skip budget across sessions", () => {
+  it("stops opening one message once its skip budget is spent", async () => {
+    const { alice, bob } = await make_pair();
+
+    await bob.decrypt(await alice.encrypt("first"));
+
+    for (let index = 0; index < 899; index++) {
+      await alice.encrypt("skipped");
+    }
+
+    const message = await alice.encrypt("far");
+    const serialized = await bob.serialize();
+    const candidates = [0, 1, 2, 3].map(() =>
+      DoubleRatchet.deserialize(serialized),
+    );
+
+    for (const candidate of candidates.slice(0, 3)) {
+      await expect(candidate.decrypt(message)).resolves.toBe("far");
+    }
+    await expect(candidates[3].decrypt(message)).rejects.toBeInstanceOf(
+      SkipBudgetError,
+    );
+  });
+});
+
+describe("ratchet state import", () => {
+  it("does not share objects with the data it was loaded from", async () => {
+    const data = await valid_serialized();
+    const ratchet = DoubleRatchet.deserialize(data);
+    const before = JSON.stringify(state_of(ratchet));
+
+    data.state.root_key = "changed";
+    data.state.skipped_message_keys.push({
+      dh_public: "x",
+      message_number: 1,
+      message_key: "y",
+      timestamp: 0,
+    });
+
+    expect(JSON.stringify(state_of(ratchet))).toBe(before);
+  });
+
+  it("brings skipped key times from the future back to now", async () => {
+    const { alice, bob } = await make_pair();
+
+    await alice.encrypt("skipped");
+    await bob.decrypt(await alice.encrypt("second"));
+
+    const data = JSON.parse(
+      JSON.stringify(await bob.serialize()),
+    ) as SerializedState;
+
+    data.state.skipped_message_keys[0].timestamp = Date.now() + 10 ** 10;
+
+    const loaded = DoubleRatchet.deserialize(data);
+
+    expect(
+      state_of(loaded).skipped_message_keys[0].timestamp,
+    ).toBeLessThanOrEqual(Date.now());
   });
 });

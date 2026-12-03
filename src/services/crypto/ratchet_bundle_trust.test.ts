@@ -160,8 +160,8 @@ import {
 import { is_identity_bound_by_current_bundle } from "@/services/crypto/ratchet_encrypt";
 import { RecipientPinUnreadableError } from "@/services/crypto/ratchet_types";
 import {
-  has_peer_signed_pq,
   lookup_identity_pin_record,
+  read_peer_downgrade_floor,
 } from "@/services/crypto/ratchet_identity_pin";
 
 const SENDER = "sender@astermail.org";
@@ -232,7 +232,9 @@ describe("recipient bundle trust", () => {
     const data = await send(sender_vault);
 
     expect(data?.pq_ciphertext).toBeDefined();
-    expect(await has_peer_signed_pq(RECIPIENT)).toBe(false);
+    expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
+      pq_signed_seen: false,
+    });
     expect(
       await recipient_post_quantum_status(SENDER, RECIPIENT, "recipient"),
     ).toBe("unsupported");

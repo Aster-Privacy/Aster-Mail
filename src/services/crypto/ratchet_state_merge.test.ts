@@ -22,14 +22,17 @@ import type { SerializedState, SkippedMessageKey } from "./double_ratchet";
 
 import { describe, it, expect } from "vitest";
 
+import { array_to_base64 } from "./base64";
 import {
   archived_session_supersedes,
   merge_discards_local_epoch,
   merge_ratchet_states,
   server_replacement_supersedes,
+  server_session_predates,
 } from "./ratchet_state_merge";
 
 const CONVERSATION = "conversation-token-abc";
+const BINDING = array_to_base64(new Uint8Array(32).fill(5));
 
 function skipped(
   dh_public: string,
@@ -709,18 +712,18 @@ describe("server state replacement", () => {
 describe("session binding across merges", () => {
   it("keeps the binding when one copy of the same epoch lacks it", () => {
     const local = make_state();
-    const remote = make_state({ session_binding: "sb-1" });
+    const remote = make_state({ session_binding: BINDING });
 
     expect(merge_ratchet_states(local, remote).state.session_binding).toBe(
-      "sb-1",
+      BINDING,
     );
     expect(merge_ratchet_states(remote, local).state.session_binding).toBe(
-      "sb-1",
+      BINDING,
     );
   });
 
   it("keeps the binding when a newer epoch of the same session lacks it", () => {
-    const bound = make_state({ session_binding: "sb-1" });
+    const bound = make_state({ session_binding: BINDING });
     const stepped = make_state({
       root_key: "root-key-epoch-2",
       dh_remote_public: "remote-dh-pub-2",
@@ -731,11 +734,11 @@ describe("session binding across merges", () => {
     const merged = merge_ratchet_states(bound, stepped).state;
 
     expect(merged.root_key).toBe("root-key-epoch-2");
-    expect(merged.session_binding).toBe("sb-1");
+    expect(merged.session_binding).toBe(BINDING);
   });
 
   it("does not move a binding onto a different session", () => {
-    const bound = make_state({ session_binding: "sb-1" });
+    const bound = make_state({ session_binding: BINDING });
     const other = make_state({
       root_key: "root-key-other",
       dh_remote_public: "remote-dh-pub-other",
@@ -748,5 +751,89 @@ describe("session binding across merges", () => {
 
     expect(merged.root_key).toBe("root-key-other");
     expect(merged.session_binding).toBeUndefined();
+  });
+});
+
+describe("session binding checks", () => {
+  it("does not take a malformed binding from the other copy", () => {
+    const local = make_state();
+    const remote = make_state({ session_binding: "sb-1" });
+
+    expect(
+      merge_ratchet_states(local, remote).state.session_binding,
+    ).toBeUndefined();
+  });
+
+  it("does not take a binding from a copy with another start time", () => {
+    const local = make_state();
+    const remote = make_state({ session_binding: BINDING, created_at: 2_000 });
+
+    expect(
+      merge_ratchet_states(local, remote).state.session_binding,
+    ).toBeUndefined();
+  });
+
+  it("keeps its own binding over the other copy", () => {
+    const own = array_to_base64(new Uint8Array(32).fill(6));
+    const local = make_state({ session_binding: own });
+    const remote = make_state({ session_binding: BINDING });
+
+    expect(merge_ratchet_states(local, remote).state.session_binding).toBe(
+      own,
+    );
+  });
+});
+
+describe("skipped key times from the future", () => {
+  it("clamps a future time so the key still expires", () => {
+    const future = Date.now() + 365 * 24 * 60 * 60 * 1000;
+    const local = make_state({
+      skipped_message_keys: [skipped("remote-dh-pub", 3, future)],
+    });
+    const remote = make_state({
+      skipped_message_keys: [skipped("remote-dh-pub", 3, future)],
+    });
+    const merged = merge_ratchet_states(local, remote).state;
+
+    expect(merged.skipped_message_keys).toHaveLength(1);
+    expect(merged.skipped_message_keys[0].timestamp).toBeLessThanOrEqual(
+      Date.now(),
+    );
+  });
+});
+
+describe("server copies of an older session", () => {
+  it("does not let an older session with more steps replace the current one", () => {
+    const loaded = make_state({ created_at: 5_000, epoch: 1 });
+    const server = make_state({
+      root_key: "older-root",
+      dh_remote_public: "older-remote-dh",
+      created_at: 1_000,
+      epoch: 40,
+      updated_at: 9_000,
+    });
+
+    expect(server_replacement_supersedes(server, loaded)).toBe(false);
+    expect(server_session_predates(server, loaded)).toBe(true);
+  });
+
+  it("still lets a later step of the same session replace the current one", () => {
+    const loaded = make_state({ root_key: "root-key-epoch-2", epoch: 2 });
+    const server = make_state({
+      root_key: "root-key-epoch-3",
+      dh_remote_public: "newer-remote-dh",
+      epoch: 3,
+    });
+
+    expect(server_session_predates(server, loaded)).toBe(false);
+    expect(server_replacement_supersedes(server, loaded)).toBe(true);
+  });
+
+  it("does not call an undated server copy older", () => {
+    const loaded = make_state({ created_at: 5_000 });
+    const server = make_state({ created_at: undefined, root_key: "other" });
+
+    expect(server_session_predates(server, loaded)).toBe(false);
+    expect(server_session_predates(server, null)).toBe(false);
   });
 });

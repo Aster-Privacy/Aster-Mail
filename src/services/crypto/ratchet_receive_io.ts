@@ -32,7 +32,12 @@ import {
 } from "./handshake_keys/bundle_signing";
 import { get_vault_from_memory } from "./memory_key_store";
 import { type RatchetRecipientData } from "./ratchet_types";
-import { X3DH_VERSION_ONE_TIME_BOUND, type HandshakeBinding } from "./x3dh";
+import {
+  ML_KEM_768_EK_LEN,
+  X3DH_VERSION_ONE_TIME_BOUND,
+  is_valid_one_time_prekey_id,
+  type HandshakeBinding,
+} from "./x3dh";
 
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -57,12 +62,15 @@ export async function responder_binding(
 
   if (!vault) throw new Error("Vault unavailable for the handshake");
 
+  const pq_identity = keys.ratchet_pq_identity_public
+    ? base64_to_array(keys.ratchet_pq_identity_public)
+    : null;
+
   return {
     initiator_fingerprint,
     responder_fingerprint: await own_owner_fingerprint(vault),
-    responder_pq_identity: keys.ratchet_pq_identity_public
-      ? base64_to_array(keys.ratchet_pq_identity_public)
-      : null,
+    responder_pq_identity:
+      pq_identity?.length === ML_KEM_768_EK_LEN ? pq_identity : null,
   };
 }
 
@@ -71,14 +79,7 @@ async function discard_used_pq_one_time_prekey(
 ): Promise<void> {
   const key_id: unknown = data.pq_key_id;
 
-  if (
-    !data.pq_ciphertext ||
-    typeof key_id !== "number" ||
-    !Number.isSafeInteger(key_id) ||
-    key_id < 0
-  ) {
-    return;
-  }
+  if (!data.pq_ciphertext || !is_valid_one_time_prekey_id(key_id)) return;
 
   try {
     const { consume_pq_prekey } = await import("./pq_prekey_store");

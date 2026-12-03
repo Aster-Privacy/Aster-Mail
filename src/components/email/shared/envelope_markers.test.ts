@@ -25,13 +25,13 @@ import { is_server_sealed_envelope_marker } from "./envelope_markers";
 
 describe("is_server_sealed_envelope_marker", () => {
   it("accepts every server sealed envelope format, including owner bound ones", () => {
-    for (const marker of [2, 3, 4, 5, 6]) {
+    for (const marker of [2, 3, 4, 5, 6, 7]) {
       expect(is_server_sealed_envelope_marker(marker)).toBe(true);
     }
   });
 
   it("rejects other leading bytes", () => {
-    for (const marker of [0, 1, 7, 0x7b, 255]) {
+    for (const marker of [0, 1, 8, 0x7b, 255]) {
       expect(is_server_sealed_envelope_marker(marker)).toBe(false);
     }
     expect(is_server_sealed_envelope_marker(null)).toBe(false);

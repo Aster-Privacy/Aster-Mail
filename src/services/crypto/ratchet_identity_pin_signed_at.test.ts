@@ -110,11 +110,30 @@ describe("ratchet identity pin signing time", () => {
     expect(await stored_signed_at("finn")).toBe(T0 + HOUR_MS);
   });
 
-  it("keeps the old behavior when no signing time is known", async () => {
+  it("rotates without a signing time only until one is pinned", async () => {
     await pin("gale", KEY_A, null);
     expect(await stored_signed_at("gale")).toBeUndefined();
+    expect(await pin("gale", KEY_C, null)).toBe("rotated");
     expect(await pin("gale", KEY_B, T0)).toBe("rotated");
-    expect(await pin("gale", KEY_A, null)).toBe("rotated");
+    expect(await pin("gale", KEY_A, null)).toBe("drift");
+    expect(await stored_signed_at("gale")).toBe(T0);
+  });
+
+  it("still accepts an endorsed rotation that carries no signing time", async () => {
+    await pin("ivy", KEY_A, T0);
+    expect(
+      await check_and_pin_identity(
+        "ivy",
+        KEY_B,
+        false,
+        false,
+        true,
+        null,
+        false,
+        null,
+        true,
+      ),
+    ).toBe("rotated");
   });
 
   it("caps a stored signing time from the future when comparing", async () => {

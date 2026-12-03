@@ -62,7 +62,7 @@ import {
   note_account_bound_opening,
   read_peer_downgrade_floor,
 } from "./ratchet_identity_pin";
-import { is_identity_bound_by_current_bundle } from "./ratchet_encrypt";
+import { is_owner_pin_satisfied } from "./owner_pin_gate";
 import {
   clear_unauthenticated_plaintext,
   clear_unconfirmed_sender_plaintext,
@@ -107,6 +107,7 @@ import {
   local_received_chains,
   merge_skipped_message_keys,
   server_replacement_supersedes,
+  server_session_predates,
 } from "./ratchet_state_merge";
 import {
   load_ratchet_from_server,
@@ -1518,7 +1519,9 @@ async function bootstrap_may_replace_session(
 
   if (continuity === "new") {
     if (identity_status !== "verified") return false;
-    if (established_identity_key === null) return true;
+    if (established_identity_key === null) {
+      return is_owner_pin_satisfied(sender_email, bootstrap_identity_key);
+    }
   } else if (continuity !== "changed") {
     return false;
   }
@@ -1530,17 +1533,7 @@ async function bootstrap_may_replace_session(
 
   if (!published) return false;
 
-  const owner_pin = await lookup_owner_key_pin(
-    sender_email.trim().toLowerCase(),
-  );
-
-  if (owner_pin === "unreadable") return false;
-  if (owner_pin === null) return true;
-
-  return is_identity_bound_by_current_bundle(
-    sender_email,
-    bootstrap_identity_key,
-  );
+  return is_owner_pin_satisfied(sender_email, bootstrap_identity_key);
 }
 
 function session_already_on_chain(
@@ -1792,17 +1785,23 @@ async function decrypt_ratchet_for_recipient(
             server_sync_key,
           );
 
+          const server_snapshot = server_state
+            ? await snapshot_ratchet_state(server_state.ratchet)
+            : null;
+          const server_older =
+            server_snapshot !== null &&
+            server_session_predates(server_snapshot, loaded_snapshot);
+
           if (
             server_state &&
-            server_replacement_supersedes(
-              await snapshot_ratchet_state(server_state.ratchet),
-              loaded_snapshot,
-            )
+            server_snapshot &&
+            (server_older ||
+              server_replacement_supersedes(server_snapshot, loaded_snapshot))
           ) {
             try {
               plaintext = await server_state.ratchet.decrypt(message);
               ratchet = server_state.ratchet;
-              ratchet_origin = "replacement";
+              ratchet_origin = server_older ? "archived" : "replacement";
             } catch (caught) {
               note_session_decrypt_failure(message_key, caught);
             }
@@ -1811,6 +1810,21 @@ async function decrypt_ratchet_for_recipient(
           /* best-effort */
         }
       }
+    }
+
+    if (plaintext !== null && ratchet && ratchet_origin === "archived") {
+      await archive_ratchet_state(await snapshot_ratchet_state(ratchet));
+
+      return {
+        plaintext,
+        sender_identity_key: ratchet.get_remote_identity_key(),
+        archived: true,
+        weak_bootstrap: ratchet.is_weak_bootstrap(),
+        account_unbound: ratchet.is_account_unbound(),
+        session_created_at: ratchet.get_created_at(),
+        first_contact,
+        session_bound: ratchet.is_session_bound(),
+      };
     }
 
     if ((plaintext === null || !ratchet) && is_first_chain_bootstrap) {
@@ -2092,17 +2106,27 @@ async function decrypt_ratchet_for_recipient(
 
   if (
     ratchet_origin === "bootstrap" &&
-    loaded_snapshot &&
-    ((retired_key &&
-      established_identity_key !== ratchet.get_remote_identity_key()) ||
-      !(await bootstrap_may_replace_session(
-        our_email,
-        sender_email,
-        vault,
-        established_identity_key,
-        ratchet.get_remote_identity_key(),
-        identity_status,
-      )))
+    (loaded_snapshot
+      ? (retired_key &&
+          established_identity_key !== ratchet.get_remote_identity_key()) ||
+        !(await bootstrap_may_replace_session(
+          our_email,
+          sender_email,
+          vault,
+          established_identity_key,
+          ratchet.get_remote_identity_key(),
+          identity_status,
+        ))
+      : !is_own_session_sender(
+          our_email,
+          sender_email,
+          ratchet.get_remote_identity_key() ?? "",
+          vault,
+        ) &&
+        !(await is_owner_pin_satisfied(
+          sender_email,
+          ratchet.get_remote_identity_key(),
+        )))
   ) {
     await discard_used_one_time_prekey(data);
     record_message_sender_identity(message_key, "unverified");
@@ -2117,6 +2141,11 @@ async function decrypt_ratchet_for_recipient(
       session_created_at: ratchet.get_created_at(),
       first_contact: false,
     };
+  }
+
+  if (ratchet_origin === "bootstrap" && bootstrap_seen.claim === "unknown") {
+    record_message_sender_identity(message_key, "unverified");
+    mark_unauthenticated_plaintext(plaintext, message_key);
   }
 
   if (

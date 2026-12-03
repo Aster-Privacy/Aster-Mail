@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
   public_keys: new Map<string, string>(),
   pin_checks: [] as string[],
   pin_identities: [] as Array<string | undefined>,
+  pin_commits: [] as Array<boolean | undefined>,
 }));
 
 vi.mock("@/services/api/keys", () => ({
@@ -46,9 +47,15 @@ vi.mock("@/services/crypto/handshake_keys/bundle_signing", () => ({
 
 vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   check_owner_key_pin: vi.fn(
-    async (pin_id: string, _owner_key: string, identity_key?: string) => {
+    async (
+      pin_id: string,
+      _owner_key: string,
+      identity_key?: string,
+      commit?: boolean,
+    ) => {
       h.pin_checks.push(pin_id);
       h.pin_identities.push(identity_key);
+      h.pin_commits.push(commit);
 
       return "first" as const;
     },
@@ -98,6 +105,7 @@ describe("address entry owner binding", () => {
     h.public_keys.clear();
     h.pin_checks.length = 0;
     h.pin_identities.length = 0;
+    h.pin_commits.length = 0;
   });
 
   it("signs a fixed text over the entry keys", () => {
@@ -126,6 +134,7 @@ describe("address entry owner binding", () => {
     ).toBe("first");
     expect(h.pin_checks).toEqual([ADDRESS]);
     expect(h.pin_identities).toEqual([ENTRY.kem_identity_key]);
+    expect(h.pin_commits).toEqual([false]);
   });
 
   it("refuses an entry without a binding or signed by another key", async () => {

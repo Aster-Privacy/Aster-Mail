@@ -20,7 +20,7 @@
 //
 
 const SERVER_SEALED_ENVELOPE_MARKERS: ReadonlySet<number> = new Set([
-  0x02, 0x03, 0x04, 0x05, 0x06,
+  0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
 ]);
 
 export function is_server_sealed_envelope_marker(

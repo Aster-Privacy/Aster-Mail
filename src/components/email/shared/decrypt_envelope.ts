@@ -62,6 +62,7 @@ import {
   verify_with_sender_key_history,
 } from "@/services/crypto/sender_verification";
 import { derive_public_keys_from_private } from "@/services/crypto/key_manager_pgp_messages";
+import { complete_p256_private_jwk } from "@/services/crypto/p256_jwk";
 import {
   drop_sent_encryption_evidence,
   has_sent_encryption_evidence,
@@ -89,6 +90,7 @@ const INBOUND_ECIES_COMPRESSED_MARKER = 0x03;
 const INBOUND_PQ_HYBRID_MARKER = 0x04;
 const INBOUND_ECIES_BOUND_MARKER = 0x05;
 const INBOUND_PQ_HYBRID_BOUND_MARKER = 0x06;
+const INBOUND_PQ_TRANSCRIPT_MARKER = 0x07;
 const INBOUND_ECIES_EPH_KEY_LEN = 65;
 const INBOUND_ML_KEM_CT_LEN = 1088;
 const INBOUND_ECIES_INFO = new TextEncoder().encode("aster-inbound-v1");
@@ -97,6 +99,12 @@ const INBOUND_ECIES_BOUND_INFO = new TextEncoder().encode("aster-inbound-v2");
 const INBOUND_PQ_HYBRID_BOUND_INFO = new TextEncoder().encode(
   "aster-inbound-pq-v2",
 );
+const INBOUND_PQ_TRANSCRIPT_LABEL = new TextEncoder().encode(
+  "aster-inbound-pq-v3",
+);
+const ML_KEM_768_SECRET_KEY_LEN = 2400;
+const ML_KEM_768_PUBLIC_KEY_OFFSET = 1152;
+const ML_KEM_768_PUBLIC_KEY_LEN = 1184;
 const INBOUND_BOUND_AAD_LABEL = new TextEncoder().encode("aster-inbound-v2");
 const INBOUND_BOUND_OWNER_LEN = 16;
 
@@ -181,14 +189,16 @@ async function import_inbound_identity_private(
 function is_inbound_pq_marker(marker: number): boolean {
   return (
     marker === INBOUND_PQ_HYBRID_MARKER ||
-    marker === INBOUND_PQ_HYBRID_BOUND_MARKER
+    marker === INBOUND_PQ_HYBRID_BOUND_MARKER ||
+    marker === INBOUND_PQ_TRANSCRIPT_MARKER
   );
 }
 
 function is_inbound_bound_marker(marker: number): boolean {
   return (
     marker === INBOUND_ECIES_BOUND_MARKER ||
-    marker === INBOUND_PQ_HYBRID_BOUND_MARKER
+    marker === INBOUND_PQ_HYBRID_BOUND_MARKER ||
+    marker === INBOUND_PQ_TRANSCRIPT_MARKER
   );
 }
 
@@ -256,25 +266,84 @@ function inbound_gcm_params(
   };
 }
 
-async function derive_pq_hybrid_aes_key(
+function concat_bytes(parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let offset = 0;
+
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
+
+  return out;
+}
+
+function jwk_coordinate(value: unknown): Uint8Array {
+  if (typeof value !== "string") throw new Error("identity key lacks a point");
+  const bytes = base64_to_array(value.replace(/-/g, "+").replace(/_/g, "/"));
+
+  if (bytes.length !== 32) throw new Error("identity key point is malformed");
+
+  return bytes;
+}
+
+async function pq_transcript_hkdf_input(
   ecdh_shared: ArrayBuffer,
   ml_kem_ss: Uint8Array,
+  enc_bytes: Uint8Array,
+  identity_key_jwk_str: string,
+  pq_sk: Uint8Array,
+  owner: Uint8Array,
+): Promise<{ ikm: Uint8Array; salt: Uint8Array; info: Uint8Array }> {
+  if (pq_sk.length !== ML_KEM_768_SECRET_KEY_LEN) {
+    throw new Error("pq identity secret is malformed");
+  }
+  const jwk = complete_p256_private_jwk(
+    JSON.parse(identity_key_jwk_str) as JsonWebKey,
+  );
+  const pq_public = pq_sk.subarray(
+    ML_KEM_768_PUBLIC_KEY_OFFSET,
+    ML_KEM_768_PUBLIC_KEY_OFFSET + ML_KEM_768_PUBLIC_KEY_LEN,
+  );
+  const pq_public_hash = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", pq_public),
+  );
+
+  return {
+    ikm: concat_bytes([
+      ml_kem_ss.subarray(0, 32),
+      new Uint8Array(ecdh_shared),
+      enc_bytes.subarray(
+        1 + INBOUND_ECIES_EPH_KEY_LEN,
+        1 + INBOUND_ECIES_EPH_KEY_LEN + INBOUND_ML_KEM_CT_LEN,
+      ),
+      enc_bytes.subarray(1, 1 + INBOUND_ECIES_EPH_KEY_LEN),
+      new Uint8Array([0x04]),
+      jwk_coordinate(jwk.x),
+      jwk_coordinate(jwk.y),
+      pq_public_hash,
+    ]),
+    salt: INBOUND_PQ_TRANSCRIPT_LABEL,
+    info: concat_bytes([INBOUND_PQ_TRANSCRIPT_LABEL, owner]),
+  };
+}
+
+async function derive_pq_hybrid_aes_key(
+  ikm: Uint8Array,
+  salt: Uint8Array,
   info: Uint8Array,
 ): Promise<CryptoKey> {
-  const ikm = new Uint8Array(64);
-
-  ikm.set(new Uint8Array(ecdh_shared), 0);
-  ikm.set(ml_kem_ss.slice(0, 32), 32);
-
   const hkdf_key = await crypto.subtle.importKey("raw", ikm, "HKDF", false, [
     "deriveKey",
   ]);
+
+  zero_uint8_array(ikm);
 
   return crypto.subtle.deriveKey(
     {
       name: "HKDF",
       hash: "SHA-256",
-      salt: new Uint8Array(0),
+      salt,
       info,
     },
     hkdf_key,
@@ -361,10 +430,31 @@ export async function decrypt_inbound_pq_hybrid(
     const pq_sk = base64_to_array(pq_identity_secret_b64);
     const ml_kem_ss = ml_kem768.decapsulate(ml_kem_ct, pq_sk);
 
+    const hkdf_input =
+      enc_bytes[0] === INBOUND_PQ_TRANSCRIPT_MARKER && owner
+        ? await pq_transcript_hkdf_input(
+            ecdh_shared,
+            ml_kem_ss,
+            enc_bytes,
+            identity_key_jwk_str,
+            pq_sk,
+            owner,
+          )
+        : {
+            ikm: concat_bytes([
+              new Uint8Array(ecdh_shared),
+              ml_kem_ss.slice(0, 32),
+            ]),
+            salt: new Uint8Array(0),
+            info: bound ? INBOUND_PQ_HYBRID_BOUND_INFO : INBOUND_PQ_HYBRID_INFO,
+          };
+
+    zero_uint8_array(ml_kem_ss);
+
     const aes_key = await derive_pq_hybrid_aes_key(
-      ecdh_shared,
-      ml_kem_ss,
-      bound ? INBOUND_PQ_HYBRID_BOUND_INFO : INBOUND_PQ_HYBRID_INFO,
+      hkdf_input.ikm,
+      hkdf_input.salt,
+      hkdf_input.info,
     );
 
     const decrypted = await crypto.subtle.decrypt(

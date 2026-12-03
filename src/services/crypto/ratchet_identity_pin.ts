@@ -428,7 +428,12 @@ async function pin_identity_in_lock(
 
   if (existing.fingerprint !== fingerprint) {
     if (!verified && !endorsed) return "drift";
-    if (is_signed_before_pin(existing.signed_at, signed_at)) return "drift";
+    if (
+      is_signed_before_pin(existing.signed_at, signed_at) ||
+      (!endorsed && signed_at === null && existing.signed_at !== undefined)
+    ) {
+      return "drift";
+    }
 
     await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
@@ -535,13 +540,26 @@ export async function check_and_pin_identity(
 export async function adopt_endorsed_identity_in_lock(
   slot: ContactSlot,
   identity_key: string,
-): Promise<"ok" | "rotated" | null> {
-  const read = await load_identity_pin(slot);
+): Promise<"first" | "ok" | "rotated" | null> {
+  const fingerprint = await compute_hash(base64_to_array(identity_key));
+  let read = await load_identity_pin(slot);
 
-  if (read.state === "absent") return "ok";
+  if (read.state === "absent") {
+    const created = await create_contact_entry(IDENTITY_PIN_PREFIX, slot, {
+      fingerprint,
+      verified: false,
+      pinned_at: Date.now(),
+      pq_seen: false,
+      ...rooted_field(true),
+    } satisfies StoredIdentityPin);
+
+    if (created) return "first";
+
+    read = await load_identity_pin(slot);
+  }
+
   if (read.state !== "found" || read.conflict) return null;
 
-  const fingerprint = await compute_hash(base64_to_array(identity_key));
   const existing = read.value;
 
   if (existing.rotated && existing.fingerprint !== fingerprint) return null;
@@ -1180,25 +1198,6 @@ export async function read_peer_downgrade_floor(
   }
 }
 
-export async function remembered_peer_x3dh_version(
-  pin_id: string,
-): Promise<number> {
-  try {
-    if (!pin_id) return 1;
-
-    const slot = await open_pins(pin_id);
-
-    if (!slot) return 1;
-
-    return highest_x3dh_seen(
-      settled_value(await load_identity_pin(slot))?.x3dh_seen,
-      null,
-    );
-  } catch {
-    return 1;
-  }
-}
-
 export async function note_account_bound_opening(
   pin_id: string,
   our_address: string,
@@ -1250,36 +1249,6 @@ export async function note_account_bound_opening(
 
       return true;
     });
-  } catch {
-    return false;
-  }
-}
-
-export async function has_peer_signed_pq(pin_id: string): Promise<boolean> {
-  try {
-    if (!pin_id) return false;
-
-    const slot = await open_pins(pin_id);
-
-    if (!slot) return false;
-
-    return (
-      settled_value(await load_identity_pin(slot))?.pq_signed_seen === true
-    );
-  } catch {
-    return false;
-  }
-}
-
-export async function has_peer_advertised_pq(pin_id: string): Promise<boolean> {
-  try {
-    if (!pin_id) return false;
-
-    const slot = await open_pins(pin_id);
-
-    if (!slot) return false;
-
-    return settled_value(await load_identity_pin(slot))?.pq_seen === true;
   } catch {
     return false;
   }

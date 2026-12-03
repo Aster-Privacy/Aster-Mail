@@ -313,6 +313,18 @@ describe("get_recipient_identity_status", () => {
     );
   });
 
+  it("treats a bundle the owner key did not sign as untrusted", async () => {
+    h.pinned_owner = "fp:owner";
+    h.owner_key = "owner";
+    h.identity = published_identity("key-one");
+    h.verdict = "legacy";
+    h.accepted = false;
+
+    expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+      "untrusted",
+    );
+  });
+
   it("does not treat an unknown signer as untrusted", async () => {
     h.pinned_owner = "fp:owner";
     h.identity = published_identity("key-one");
@@ -508,6 +520,37 @@ describe("describe_recipient_identity_change", () => {
       trust_recipient_identity("alice@astermail.org", change.keys),
     ).rejects.toBeInstanceOf(RecipientKeysChangedError);
     expect(h.trusted).toEqual([]);
+  });
+
+  it("refuses to trust when only the prekey signature changed after the prompt", async () => {
+    h.pinned_owner = "fp:old";
+    h.owner_key = "new";
+    h.pinned = "ab";
+    h.identity = published_identity("cd");
+
+    const change = await describe_recipient_identity_change(
+      "alice@astermail.org",
+    );
+
+    h.identity = { ...published_identity("cd"), signed_prekey_signature: "sig-two" };
+
+    await expect(
+      trust_recipient_identity("alice@astermail.org", change.keys),
+    ).rejects.toBeInstanceOf(RecipientKeysChangedError);
+    expect(h.trusted).toEqual([]);
+  });
+
+  it("looks up a plus-tagged recipient by the base username", async () => {
+    h.pinned_owner = "fp:owner";
+    h.owner_key = "owner";
+    h.identity = published_identity("key-one");
+    h.fetch_calls = [];
+    h.owner_calls = [];
+
+    await get_recipient_identity_status("Alice+News@astermail.org");
+
+    expect(h.fetch_calls).toEqual([["alice", "alice+news@astermail.org"]]);
+    expect(h.owner_calls).toEqual([["alice", "alice+news@astermail.org"]]);
   });
 
   it("refuses to trust without the keys the prompt showed", async () => {

@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { base64_to_array } from "./base64";
+import { base64_to_array, canonical_base64_to_array } from "./base64";
 
 const RATCHET_HEADER_AD_PREFIX = new TextEncoder().encode(
   "astermail-ratchet-header-v2",
@@ -35,10 +35,18 @@ export interface RatchetHeaderFields {
   sb?: string;
 }
 
+const MAX_U32 = 0xffffffff;
+const MAX_RATCHET_HEADER_VERSION = 3;
+const SESSION_BINDING_LEN = 32;
+
 export function encode_u32(value: number): Uint8Array {
+  if (!Number.isInteger(value) || value < 0 || value > MAX_U32) {
+    throw new RangeError("Value does not fit in 32 bits");
+  }
+
   const encoded = new Uint8Array(4);
 
-  new DataView(encoded.buffer).setUint32(0, value >>> 0, false);
+  new DataView(encoded.buffer).setUint32(0, value, false);
 
   return encoded;
 }
@@ -77,6 +85,10 @@ export function encode_ratchet_header_ad(
 
   if (version < 2) return null;
 
+  if (!Number.isInteger(version) || version > MAX_RATCHET_HEADER_VERSION) {
+    throw new Error("Malformed ratchet header");
+  }
+
   if (version < 3) {
     return concat_bytes([
       RATCHET_HEADER_AD_PREFIX,
@@ -85,12 +97,16 @@ export function encode_ratchet_header_ad(
     ]);
   }
 
-  if (!header.sb) throw new Error("Malformed ratchet header");
+  const binding = header.sb ? canonical_base64_to_array(header.sb) : null;
+
+  if (!binding || binding.length !== SESSION_BINDING_LEN) {
+    throw new Error("Malformed ratchet header");
+  }
 
   return encode_fields([
     RATCHET_HEADER_AD_BOUND_LABEL,
     Uint8Array.of(version),
-    base64_to_array(header.sb),
+    binding,
     ...fields,
   ]);
 }

@@ -100,6 +100,7 @@ export async function peer_conversation_ids(
         identity_key === sender_identity_key,
     )
     .map(([conversation_id]) => conversation_id)
+    .sort()
     .slice(0, MAX_MATCHED_SESSIONS);
 }
 
@@ -135,17 +136,21 @@ export async function decrypt_with_peer_session(
           () => null,
         );
 
-        if (!ratchet) return null;
-        if (peer_identity_key(ratchet) !== sender_identity_key) {
-          return null;
-        }
+        const stored_identity_key = peer_identity_key(ratchet);
+
+        if (!ratchet || !stored_identity_key) return null;
+        if (stored_identity_key !== sender_identity_key) return null;
 
         try {
           const plaintext = await ratchet.decrypt(message);
 
           await save_ratchet_state(ratchet);
 
-          return { plaintext, ratchet, peer_identity_key: sender_identity_key };
+          return {
+            plaintext,
+            ratchet,
+            peer_identity_key: stored_identity_key,
+          };
         } catch {
           return null;
         }

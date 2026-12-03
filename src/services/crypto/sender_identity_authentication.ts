@@ -50,6 +50,7 @@ import {
 } from "./ratchet_identity_pin";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import { is_address_identity_mode_enabled } from "./crypto_enforcement_policy";
+import { is_owner_pin_satisfied } from "./owner_pin_gate";
 import {
   with_contact_lock,
   write_contact_entry,
@@ -222,13 +223,9 @@ async function resolve_published_history(
 
   if (!username) return null;
 
-  let history: PublishedIdentityHistory | null = null;
-
-  try {
-    history = await fetch_published_identity_history(username, peer);
-  } catch {
-    history = null;
-  }
+  const history = await fetch_published_identity_history(username, peer).catch(
+    () => null,
+  );
 
   published_history_cache.set(peer, { history, timestamp: Date.now() });
   bound_peer_caches();
@@ -365,9 +362,11 @@ async function resolve_directory_status(
   );
 
   if (standing_confirms(standing)) {
-    return (await remember_identity(peer, sender_identity_key)) === "refused"
-      ? "unverified"
-      : "verified";
+    return (standing !== "current" ||
+      (await is_owner_pin_satisfied(peer.address, sender_identity_key))) &&
+      (await remember_identity(peer, sender_identity_key)) !== "refused"
+      ? "verified"
+      : "unverified";
   }
 
   if (standing !== "unlisted") return "unverified";
@@ -619,7 +618,7 @@ export async function authenticate_sender_identity(
     continuity === "known" &&
     (await is_remembered(peer, sender_identity_key))
   ) {
-    status_cache.set(peer.address, "verified");
+    status_cache.set(`${peer.address} ${sender_identity_key}`, "verified");
     bound_peer_caches();
 
     return "verified";
@@ -642,7 +641,7 @@ export async function authenticate_sender_identity(
     );
   }
 
-  status_cache.set(peer.address, status);
+  status_cache.set(`${peer.address} ${sender_identity_key}`, status);
   bound_peer_caches();
 
   return status;
@@ -650,10 +649,10 @@ export async function authenticate_sender_identity(
 
 export function peek_sender_identity_status(
   sender_email: string,
+  sender_identity_key: string,
 ): SenderIdentityStatus | null {
-  if (!sender_email) return null;
-
-  return status_cache.get(sender_email.trim().toLowerCase()) ?? null;
+  const key = `${sender_email.trim().toLowerCase()} ${sender_identity_key}`;
+  return sender_email ? (status_cache.get(key) ?? null) : null;
 }
 
 export function note_message_sender_identity(message_key: string): void {

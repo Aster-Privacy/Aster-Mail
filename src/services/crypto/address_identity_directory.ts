@@ -428,7 +428,7 @@ async function classify_scoped_entry(
   const verification = verify_address_entry(pin_id, entry);
 
   if (!verification.valid) {
-    return { trust: pin?.address_rooted ? "invalid" : "account" };
+    return { trust: pin !== null ? "invalid" : "account" };
   }
 
   const owner_pin = await verify_entry_owner(pin_id, username, entry);

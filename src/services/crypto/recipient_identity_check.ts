@@ -20,6 +20,7 @@
 //
 import { get_recipient_public_key } from "../api/keys";
 
+import { is_verdict_flagged } from "./crypto_enforcement_policy";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import {
@@ -35,6 +36,7 @@ import {
   type RecipientBundleBinding,
 } from "./ratchet_identity_pin";
 import { KeyPinUnavailableError } from "./ratchet_types";
+import { lookup_parts } from "./recipient_lookup_parts";
 
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 
@@ -45,12 +47,6 @@ interface RecipientIdentitySnapshot {
   kem_identity_key: string | null;
   owner_public_key: string | null;
   published_bundle: RecipientBundleBinding | null;
-}
-
-function lookup_parts(email: string): { pin_id: string; username: string } {
-  const pin_id = email.trim().toLowerCase();
-
-  return { pin_id, username: pin_id.split("@")[0] ?? "" };
 }
 
 async function is_published_bundle_unverified(
@@ -68,7 +64,7 @@ async function is_published_bundle_unverified(
     bundle.pq_kem_public_key ?? null,
   );
 
-  if (verification.verdict !== "tampered") return false;
+  if (!is_verdict_flagged(verification, owner_public_key)) return false;
 
   return !(await is_recipient_bundle_accepted(pin_id, bundle));
 }
@@ -347,6 +343,8 @@ function same_published_keys(
       (fresh.binding?.kem_identity_key ?? null) &&
     (shown.binding?.signed_prekey ?? null) ===
       (fresh.binding?.signed_prekey ?? null) &&
+    (shown.binding?.signed_prekey_signature ?? null) ===
+      (fresh.binding?.signed_prekey_signature ?? null) &&
     (shown.binding?.pq_kem_public_key ?? null) ===
       (fresh.binding?.pq_kem_public_key ?? null) &&
     shown.scoped === fresh.scoped &&
