@@ -69,7 +69,9 @@ function many_primary_threads(count: number) {
   return {
     data: {
       items: Array.from({ length: count }, (_, i) => {
-        const ts = new Date(Date.UTC(2026, 0, 1) + (count - i) * 60000).toISOString();
+        const ts = new Date(
+          Date.UTC(2026, 0, 1) + (count - i) * 60000,
+        ).toISOString();
 
         return {
           id: `m${i + 1}`,
@@ -86,10 +88,6 @@ function many_primary_threads(count: number) {
       next_cursor: null,
     },
   };
-}
-
-function flush(ms = 15) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 const idb_data = new Map<string, Map<string, unknown>>();
@@ -181,6 +179,14 @@ function install_fake_idb(): void {
   };
 }
 
+async function load_index(expected: number): Promise<void> {
+  await init_category_index();
+  await vi.waitFor(() => expect(get_category_total("primary")).toBe(expected), {
+    timeout: 20000,
+    interval: 20,
+  });
+  await wait_for_derived();
+}
 
 describe("category_index pages after removals on a large index", () => {
   beforeEach(async () => {
@@ -192,9 +198,7 @@ describe("category_index pages after removals on a large index", () => {
   });
 
   it("keeps full pages and exact totals after removals across pages", async () => {
-    await init_category_index();
-    await flush(60);
-    await wait_for_derived();
+    await load_index(1700);
 
     expect(get_category_total("primary")).toBe(1700);
 
@@ -221,9 +225,7 @@ describe("category_index pages after removals on a large index", () => {
   });
 
   it("serves counts and pages that agree before the async derive finishes", async () => {
-    await init_category_index();
-    await flush(60);
-    await wait_for_derived();
+    await load_index(1700);
 
     remove_ids(get_page_ids("primary", 0, 50).slice(0, 9));
 
@@ -235,9 +237,7 @@ describe("category_index pages after removals on a large index", () => {
   });
 
   it("drops whole threads from pages and totals before the async derive finishes", async () => {
-    await init_category_index();
-    await flush(60);
-    await wait_for_derived();
+    await load_index(1700);
 
     const head = get_page_ids("primary", 0, 50).slice(0, 4);
 
