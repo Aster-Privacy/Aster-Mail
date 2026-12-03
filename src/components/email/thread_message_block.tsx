@@ -1044,7 +1044,8 @@ export function ThreadMessageBlock(
         </div>
       </div>
 
-      {!show_inline_reply && (
+      {!show_inline_reply &&
+        (is_single_message || is_last_in_thread) && (
         <div
           className={`${is_single_message || (is_last_in_thread && is_last_displayed) ? "sticky bottom-0 z-10" : ""} bg-[var(--aster-island-fill)] pt-2 empty:hidden`}
           onClick={(e) => e.stopPropagation()}
