@@ -62,12 +62,14 @@ export interface PreloadedEmail {
 
 const preload_cache = new Map<string, PreloadedEmail>();
 const preload_in_flight = new Map<string, Promise<void>>();
+const preload_ready = new Map<string, Promise<void>>();
 const MAX_PRELOAD_CACHE_SIZE = 30;
 let preload_generation = 0;
 
 export interface SpeculativePreload {
   is_wanted: () => boolean;
   ready_at: number;
+  skip_previews?: boolean;
 }
 
 interface PendingSpeculativePreload extends SpeculativePreload {
@@ -95,7 +97,27 @@ export function claim_in_flight_preload(
 ): Promise<void> | undefined {
   release_speculative_preload(email_id);
 
-  return preload_in_flight.get(email_id);
+  const task = preload_in_flight.get(email_id);
+  const ready = preload_ready.get(email_id);
+
+  return task && ready ? Promise.race([ready, task]) : task;
+}
+
+export function open_preload_ready_signal(email_id: string): () => void {
+  let signal!: () => void;
+
+  preload_ready.set(
+    email_id,
+    new Promise<void>((resolve) => {
+      signal = resolve;
+    }),
+  );
+
+  return signal;
+}
+
+export function close_preload_ready_signal(email_id: string): void {
+  preload_ready.delete(email_id);
 }
 
 export async function is_preload_still_wanted(
@@ -271,6 +293,7 @@ export async function await_preloaded_email(
       ]);
     } catch {
       preload_in_flight.delete(email_id);
+      close_preload_ready_signal(email_id);
 
       return null;
     }
@@ -318,6 +341,7 @@ export function clear_preload_cache(): void {
   }
   preload_cache.clear();
   preload_in_flight.clear();
+  preload_ready.clear();
   for (const email_id of Array.from(speculative_preloads.keys())) {
     release_speculative_preload(email_id);
   }

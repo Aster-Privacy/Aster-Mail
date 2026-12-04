@@ -165,7 +165,7 @@ describe("hover preload work", () => {
     });
 
     expect(mocks.sanitize_inputs).toEqual([]);
-    expect(get_preload_cache().has("msg_target")).toBe(false);
+    expect(get_preload_cache().has("msg_target")).toBe(true);
     expect(get_preload_in_flight().has("msg_target")).toBe(false);
   });
 
@@ -192,7 +192,9 @@ describe("hover preload work", () => {
 
     const entry = await await_preloaded_email("msg_target", true);
 
-    expect(entry?.thread_sanitized.get("msg_target")?.html).toContain("digest");
+    expect(entry?.thread_messages.map((message) => message.id)).toContain(
+      "msg_target",
+    );
   });
 
   it("is taken over by a caller that needs the message", async () => {

@@ -64,6 +64,10 @@ import {
   press_control,
   use_press_prefetch,
 } from "@/components/email/hooks/use_press_prefetch";
+import {
+  eager_preload_candidates,
+  use_eager_preload,
+} from "@/components/email/hooks/use_eager_preload";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_attachment_previews } from "@/hooks/use_attachment_previews";
@@ -429,6 +433,18 @@ export function EmailList({
 
   const is_special_view =
     current_view === "drafts" || current_view === "scheduled";
+
+  const eager_preload_ids = useMemo(
+    () => eager_preload_candidates(all_emails),
+    [all_emails],
+  );
+
+  use_eager_preload({
+    email_ids: eager_preload_ids,
+    enabled: !preferences.low_network_mode && !is_special_view,
+    user_email: user?.email,
+    conversation_grouping: preferences.conversation_grouping !== false,
+  });
 
   const handle_hover_preload = useCallback(
     (email_id: string) => {

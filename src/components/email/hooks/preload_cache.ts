@@ -124,10 +124,13 @@ import {
   get_preload_account_epoch,
   invalidate_in_flight_preloads,
   claim_in_flight_preload,
+  close_preload_ready_signal,
   is_preload_still_wanted,
+  open_preload_ready_signal,
   peek_preloaded_email,
   register_speculative_preload,
   release_speculative_preload,
+  type PreloadedEmail,
   type SpeculativePreload,
   type PreloadedSanitizedContent,
 } from "@/components/email/hooks/preload_cache_store";
@@ -190,6 +193,40 @@ function next_idle(timeout_ms = 400): Promise<void> {
 
     window.setTimeout(() => resolve(), 0);
   });
+}
+
+function request_preload_thread(
+  item: { thread_token?: string; is_trashed?: boolean; is_spam?: boolean },
+  user_email?: string,
+): ReturnType<typeof fetch_and_decrypt_thread_messages> {
+  return fetch_and_decrypt_thread_messages(item.thread_token!, user_email, {
+    is_trashed: !!item.is_trashed,
+    is_spam: !!item.is_spam,
+  });
+}
+
+async function request_preload_draft(
+  thread_token: string,
+): Promise<DraftWithContent | null> {
+  if (!are_keys_ready()) {
+    await wait_for_keys_ready();
+  }
+
+  const vault = get_vault_from_memory();
+
+  if (!vault) return null;
+
+  const draft_result = await get_draft_by_thread(thread_token, vault);
+
+  return draft_result.data ?? null;
+}
+
+function revoke_entry_cid_urls(entry: PreloadedEmail): void {
+  if (entry.cid_resolved) revoke_cid_blob_urls(entry.cid_resolved.blob_urls);
+  for (const resolved of entry.thread_cid_resolved.values()) {
+    if (resolved.blob_urls === entry.cid_resolved?.blob_urls) continue;
+    revoke_cid_blob_urls(resolved.blob_urls);
+  }
 }
 
 function invalidate_thread_in_preload_cache(
@@ -506,6 +543,7 @@ export async function preload_email_detail(
   const started_account_epoch = get_preload_account_epoch();
   const started_at = Date.now();
 
+  const signal_ready = open_preload_ready_signal(target_id);
   let task: Promise<void> | undefined;
 
   task = (async () => {
@@ -528,6 +566,17 @@ export async function preload_email_detail(
           item.metadata_version,
         );
       }
+
+      const thread_request =
+        conversation_grouping !== false && item.thread_token && are_keys_ready()
+          ? request_preload_thread(item, user_email)
+          : null;
+      const draft_request = item.thread_token
+        ? request_preload_draft(item.thread_token)
+        : Promise.resolve(null);
+
+      thread_request?.catch(() => {});
+      draft_request.catch(() => {});
 
       const envelope = await decrypt_mail_envelope(
         item.encrypted_envelope,
@@ -751,17 +800,17 @@ export async function preload_email_detail(
           : {}),
       };
 
-      await resolve_reaction_emojis([single_message], user_email);
+      const reactions_ready = resolve_reaction_emojis(
+        [single_message],
+        user_email,
+      );
 
       let thread_messages: DecryptedThreadMessage[] = [single_message];
       let thread_signature: string | undefined;
 
       if (conversation_grouping !== false && item.thread_token) {
-        const thread_result = await fetch_and_decrypt_thread_messages(
-          item.thread_token,
-          user_email,
-          { is_trashed: !!item.is_trashed, is_spam: !!item.is_spam },
-        );
+        const thread_result = await (thread_request ??
+          request_preload_thread(item, user_email));
 
         thread_messages = include_opened_message(
           thread_result.messages,
@@ -770,28 +819,72 @@ export async function preload_email_detail(
         thread_signature = thread_result.signature;
       }
 
-      let thread_draft: DraftWithContent | null = null;
+      await reactions_ready;
 
-      if (item.thread_token) {
-        if (!are_keys_ready()) {
-          await wait_for_keys_ready();
+      const thread_draft = await draft_request;
+
+      let current_user_name = "";
+
+      try {
+        const account = await get_current_account();
+
+        if (account) {
+          current_user_name = account.user.display_name || account.user.email;
         }
+      } catch (caught) {
+        ignore_error("components/email/hooks/preload_cache:task", caught);
+      }
 
-        const vault = get_vault_from_memory();
+      await attachment_meta_ready;
+      await prefetch_attachment_meta(thread_messages.map((msg) => msg.id));
 
-        if (vault) {
-          const draft_result = await get_draft_by_thread(
-            item.thread_token,
-            vault,
-          );
+      if (decrypted_metadata) {
+        item.metadata = decrypted_metadata;
+      }
 
-          if (draft_result.data) {
-            thread_draft = draft_result.data;
-          }
-        }
+      if (
+        get_preload_generation() !== started_generation ||
+        get_preload_account_epoch() !== started_account_epoch
+      ) {
+        return;
+      }
+
+      if (
+        thread_messages.some((message) => is_pending_decrypt_body(message.body))
+      ) {
+        return;
       }
 
       const thread_sanitized = new Map<string, PreloadedSanitizedContent>();
+      const thread_cid_resolved = new Map<
+        string,
+        { html: string; blob_urls: string[] }
+      >();
+      const old_entry = preload_cache.get(target_id);
+
+      if (old_entry) revoke_entry_cid_urls(old_entry);
+
+      preload_cache.set(target_id, {
+        mail_item: item,
+        email: decrypted,
+        thread_messages,
+        ...(thread_signature ? { thread_signature } : {}),
+        thread_draft,
+        current_user_email: user_email || "",
+        current_user_name,
+        vault_account_epoch: started_account_epoch,
+        thread_sanitized,
+        thread_cid_resolved,
+        time: started_at,
+        is_stale: false,
+        conversation_grouping: conversation_grouping !== false,
+      });
+      evict_stale_cache_entries();
+      signal_ready();
+
+      if (!speculative?.skip_previews) {
+        void prefetch_attachment_previews(target_id);
+      }
 
       const idle_while_wanted = async (): Promise<boolean> => {
         if (!(await is_preload_still_wanted(target_id))) return false;
@@ -817,6 +910,7 @@ export async function preload_email_detail(
         thread_target ?? presanitize(safe_html, body_text, single_message);
 
       void next_idle(1500).then(() => {
+        if (speculative?.skip_previews) return;
         if (speculative && !speculative.is_wanted()) return;
         premeasure_height(
           target_id,
@@ -827,7 +921,7 @@ export async function preload_email_detail(
       });
 
       let cid_resolved: { html: string; blob_urls: string[] } | undefined;
-      const thread_cid_resolved = new Map<
+      const resolved_cids = new Map<
         string,
         { html: string; blob_urls: string[] }
       >();
@@ -852,7 +946,7 @@ export async function preload_email_detail(
               return;
             }
             if (result.blob_urls.length > 0) {
-              thread_cid_resolved.set(msg.id, {
+              resolved_cids.set(msg.id, {
                 html: result.html,
                 blob_urls: result.blob_urls,
               });
@@ -869,83 +963,28 @@ export async function preload_email_detail(
         }),
       );
 
-      let current_user_name = "";
+      const entry = preload_cache.get(target_id);
 
-      try {
-        const account = await get_current_account();
-
-        if (account) {
-          current_user_name = account.user.display_name || account.user.email;
-        }
-      } catch (caught) {
-        ignore_error("components/email/hooks/preload_cache:task", caught);
-      }
-
-      const old_entry = preload_cache.get(target_id);
-
-      if (old_entry?.cid_resolved)
-        revoke_cid_blob_urls(old_entry.cid_resolved.blob_urls);
-      if (old_entry) {
-        for (const [msg_id, r] of old_entry.thread_cid_resolved) {
-          if (msg_id === target_id) continue;
-          revoke_cid_blob_urls(r.blob_urls);
-        }
-      }
-
-      evict_stale_cache_entries();
-
-      await attachment_meta_ready;
-      await prefetch_attachment_meta(thread_messages.map((msg) => msg.id));
-      void prefetch_attachment_previews(target_id);
-
-      if (decrypted_metadata) {
-        item.metadata = decrypted_metadata;
-      }
-
-      if (
-        get_preload_generation() !== started_generation ||
-        get_preload_account_epoch() !== started_account_epoch
-      ) {
-        if (cid_resolved) revoke_cid_blob_urls(cid_resolved.blob_urls);
-        for (const resolved of thread_cid_resolved.values())
+      if (entry?.thread_cid_resolved !== thread_cid_resolved) {
+        for (const resolved of resolved_cids.values())
           revoke_cid_blob_urls(resolved.blob_urls);
 
         return;
       }
 
-      if (
-        thread_messages.some((message) => is_pending_decrypt_body(message.body))
-      ) {
-        if (cid_resolved) revoke_cid_blob_urls(cid_resolved.blob_urls);
-        for (const resolved of thread_cid_resolved.values())
-          revoke_cid_blob_urls(resolved.blob_urls);
-
-        return;
+      for (const [msg_id, resolved] of resolved_cids) {
+        thread_cid_resolved.set(msg_id, resolved);
       }
-
-      preload_cache.set(target_id, {
-        mail_item: item,
-        email: decrypted,
-        thread_messages,
-        ...(thread_signature ? { thread_signature } : {}),
-        thread_draft,
-        current_user_email: user_email || "",
-        current_user_name,
-        vault_account_epoch: started_account_epoch,
-        thread_sanitized,
-        cid_resolved,
-        thread_cid_resolved,
-        time: started_at,
-        is_stale: false,
-        conversation_grouping: conversation_grouping !== false,
-      });
+      if (cid_resolved) entry.cid_resolved = cid_resolved;
     } catch (caught) {
       ignore_error("components/email/hooks/preload_cache:task", caught);
     } finally {
       if (preload_in_flight.get(target_id) === task) {
         release_speculative_preload(target_id);
         preload_in_flight.delete(target_id);
+        close_preload_ready_signal(target_id);
       }
+      signal_ready();
     }
   })();
 
