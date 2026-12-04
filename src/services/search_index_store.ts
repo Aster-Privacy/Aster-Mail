@@ -64,12 +64,13 @@ import {
   type ParsedPostings,
   type StoredPostings,
 } from "@/services/search_body_terms";
+import { FORWARDING_HEADER_NAMES } from "@/utils/forwarding_alias";
 
 export type SearchSnapshotClearScope = SnapshotClearScope | "all";
 
 const KEY_PREFIX = "search_index_";
 const SNAPSHOT_VERSION = 1;
-const MANIFEST_VERSION = 8;
+const MANIFEST_VERSION = 9;
 
 export const SNAPSHOT_CHUNK_SIZE = 2000;
 export const MAX_INDEX_BODY_CHARS = 32768;
@@ -158,12 +159,7 @@ export interface SearchIndexSnapshot {
   entries: PersistedSearchEntry[];
 }
 
-const INDEXED_HEADER_NAMES = new Set([
-  "x-simplelogin-type",
-  "x-simplelogin-original-from",
-  "x-simplelogin-envelope-from",
-  "x-anonaddy-original-sender",
-]);
+const INDEXED_HEADER_NAMES = new Set(FORWARDING_HEADER_NAMES);
 
 export function trim_item_for_index(item: MailItem): MailItem {
   return {

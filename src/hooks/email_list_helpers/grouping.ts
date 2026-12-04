@@ -157,6 +157,7 @@ export function group_emails_by_thread(emails: InboxEmail[]): InboxEmail[] {
         existing.sender_email = email.sender_email;
         existing.display_sender_name = email.display_sender_name;
         existing.display_sender_email = email.display_sender_email;
+        existing.forwarding_service = email.forwarding_service;
         existing.avatar_url = email.avatar_url;
         existing.timestamp = email.timestamp;
         existing.raw_timestamp = email.raw_timestamp;

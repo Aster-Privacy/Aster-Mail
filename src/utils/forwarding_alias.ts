@@ -65,9 +65,21 @@ const ADDY_DOMAINS = [
   "addymail.com",
 ];
 
+export const FORWARDING_HEADER_NAMES: readonly string[] = [
+  "reply-to",
+  "x-simplelogin-type",
+  "x-simplelogin-original-from",
+  "x-simplelogin-envelope-from",
+  "x-anonaddy-original-sender",
+  "x-anonaddy-original-from-header",
+  "x-anonaddy-original-reply-to-header",
+  "x-anonaddy-authentication-results",
+];
+
 const MAX_DISPLAY_NAME_LENGTH = 128;
 const MAX_HEADER_VALUE_LENGTH = 998;
-const NAME_CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g;
+const NAME_CONTROL_CHARS =
+  /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g;
 
 function domain_of(email: string): string {
   const at = email.lastIndexOf("@");
@@ -447,6 +459,20 @@ export function displayed_sender(item: SenderDisplayFields): {
     name: item.sender_name || "",
     email: item.sender_email || "",
   };
+}
+
+export function envelope_display_sender(
+  envelope: {
+    from?: { name?: string; email: string };
+    raw_headers?: HeaderLike[];
+  },
+  auth?: ForwardingAuthResults,
+): { name: string; email: string } {
+  return displayed_sender({
+    sender_name: envelope.from?.name,
+    sender_email: envelope.from?.email,
+    ...resolve_forwarding_display(envelope.from, envelope.raw_headers, auth),
+  });
 }
 
 export function forwarding_address(item: SenderDisplayFields): string | null {
