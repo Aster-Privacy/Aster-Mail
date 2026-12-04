@@ -41,6 +41,7 @@ import { api_client } from "@/services/api/client";
 import { get_user_salt } from "@/services/api/auth";
 import { hash_email, base64_to_array } from "@/services/crypto/key_manager";
 import { use_i18n } from "@/lib/i18n/context";
+import { matches_account_deletion_phrase } from "@/lib/confirm_phrase";
 import { clamp_password } from "@/services/sanitize";
 import {
   derive_current_account_proof,
@@ -72,7 +73,8 @@ export function DeleteAccountModal({
 
   const expected_text = t("common.delete_confirm_phrase");
   const is_confirmed =
-    confirmation_text.toLowerCase() === expected_text && password.length > 0;
+    matches_account_deletion_phrase(confirmation_text, [expected_text]) &&
+    password.length > 0;
 
   const handle_delete = async () => {
     if (!is_confirmed || !user?.email) return;
@@ -176,10 +178,7 @@ export function DeleteAccountModal({
 
         <p className="text-sm mb-4 text-txt-secondary">
           {t("settings.type_delete_confirm")}{" "}
-          <strong className="text-red-500">
-            {t("common.delete_confirm_phrase")}
-          </strong>
-          :
+          <strong className="text-red-500">{expected_text}</strong>:
         </p>
 
         <Input

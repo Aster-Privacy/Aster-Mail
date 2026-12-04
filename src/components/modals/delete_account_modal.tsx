@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/modal";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
+import { matches_account_deletion_phrase } from "@/lib/confirm_phrase";
 import { clamp_password } from "@/services/sanitize";
 import { api_client } from "@/services/api/client";
 import { get_user_salt } from "@/services/api/auth";
@@ -77,10 +78,10 @@ export function DeleteAccountModal({
   };
 
   const confirmation_word = t("settings.delete_confirmation_word");
-  const normalized_confirmation = confirmation_text.trim().toUpperCase();
-  const is_delete_typed =
-    normalized_confirmation === confirmation_word.toUpperCase() ||
-    normalized_confirmation === "DELETE";
+  const is_delete_typed = matches_account_deletion_phrase(confirmation_text, [
+    confirmation_word,
+    t("common.delete_confirm_phrase"),
+  ]);
   const can_submit =
     is_delete_typed &&
     password.length > 0 &&

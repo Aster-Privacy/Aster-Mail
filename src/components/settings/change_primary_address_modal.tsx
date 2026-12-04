@@ -59,6 +59,7 @@ import {
 } from "@/components/ui/select";
 import { PrimaryAddressAliasPicker } from "@/components/settings/primary_address_alias_picker";
 import { use_i18n } from "@/lib/i18n/context";
+import { matches_confirm_phrase } from "@/lib/confirm_phrase";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { use_auth } from "@/contexts/auth_context";
 import { get_user_salt } from "@/services/api/auth";
@@ -518,8 +519,9 @@ export function ChangePrimaryAddressModal({
     !is_same_as_current &&
     (is_available === true || check_failed);
 
-  const can_continue_from_review =
-    confirm_text.trim().toLowerCase() === new_address.toLowerCase();
+  const can_continue_from_review = matches_confirm_phrase(confirm_text, [
+    new_address,
+  ]);
 
   const handle_start = async () => {
     if (!password || !user?.email || busy) return;
