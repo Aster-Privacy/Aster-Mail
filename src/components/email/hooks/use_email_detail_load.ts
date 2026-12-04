@@ -90,7 +90,7 @@ import { use_compose_manager } from "@/components/compose/compose_manager";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import {
-  get_preload_in_flight,
+  claim_in_flight_preload,
   is_preloaded_email_fresh,
   peek_preloaded_email,
   preload_email_detail,
@@ -577,8 +577,7 @@ export function use_email_detail_load() {
       set_is_loading(true);
     }
 
-    const preload_in_flight = get_preload_in_flight();
-    const in_flight = preload_in_flight.get(email_id);
+    const in_flight = claim_in_flight_preload(email_id);
 
     if (in_flight) {
       await in_flight;

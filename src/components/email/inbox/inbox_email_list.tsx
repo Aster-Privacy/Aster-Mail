@@ -79,6 +79,7 @@ import {
 } from "@/components/email/inbox/selection_snapshot";
 
 export const HOVER_PRELOAD_DELAY_MS = 220;
+export const HOVER_PRELOAD_DWELL_MS = 500;
 export const HOVER_PRELOAD_MAX_ATTEMPTS = 10;
 export const HOVER_PRELOAD_REST_MS = 140;
 const HOVER_PRELOAD_IDLE_TIMEOUT_MS = 1200;
@@ -440,6 +441,7 @@ export function EmailList({
       }
 
       let attempts = 0;
+      const ready_at = Date.now() + HOVER_PRELOAD_DWELL_MS;
 
       const start = (delay_ms: number) => {
         hover_timer_ref.current = window.setTimeout(() => {
@@ -468,6 +470,10 @@ export function EmailList({
               user?.email,
               false,
               preferences.conversation_grouping !== false,
+              {
+                ready_at,
+                is_wanted: () => hovered_row_ref.current === email_id,
+              },
             ).catch((caught) =>
               ignore_error(
                 "components/email/inbox/inbox_email_list:start",
@@ -489,6 +495,8 @@ export function EmailList({
   );
 
   const cancel_hover_preload = useCallback(() => {
+    last_preloaded_ref.current = null;
+
     if (hover_timer_ref.current !== null) {
       window.clearTimeout(hover_timer_ref.current);
       hover_timer_ref.current = null;
