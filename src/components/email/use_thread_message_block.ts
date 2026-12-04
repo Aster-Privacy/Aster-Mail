@@ -864,7 +864,11 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
 
     return guard_body_step(
       "components/email/use_thread_message_block:inline_refs",
-      () => extract_body_inline_refs(sanitized_content.html, is_own_message),
+      () =>
+        extract_body_inline_refs(
+          sanitized_content.html,
+          is_own_message || message.item_type === "sent",
+        ),
       () => undefined,
     );
   }, [
@@ -874,6 +878,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     preferences.low_network_mode,
     sanitized_content.html,
     is_own_message,
+    message.item_type,
   ]);
 
   const plain_text_html = useMemo(() => {

@@ -22,7 +22,15 @@
 import { describe, expect, it } from "vitest";
 
 import { sanitize_html } from "./html_sanitizer";
-import { inline_secure_view_images } from "./secure_view_inline_images";
+import {
+  inline_secure_view_images,
+  resolve_secure_view_images,
+} from "./secure_view_inline_images";
+
+import {
+  decrypt_secure_message,
+  encrypt_secure_message,
+} from "@/services/crypto/secure_message_crypto";
 
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -107,5 +115,78 @@ describe("inline_secure_view_images", () => {
     const html = '<p>hello <a href="https://example.com">link</a></p>';
 
     expect(inline_secure_view_images(html, [])).toBe(html);
+  });
+});
+
+describe("resolve_secure_view_images", () => {
+  const first_cid = "img_11111111-2222-3333-4444-555555555555@astermail.org";
+  const second_cid = "img_66666666-7777-8888-9999-aaaaaaaaaaaa@astermail.org";
+  const names = (items: { filename: string }[]) =>
+    items.map((item) => item.filename);
+  const report = {
+    filename: "report.pdf",
+    content_type: "application/pdf",
+    data: PNG,
+  };
+
+  it("shows a pasted image in the body only", () => {
+    const result = resolve_secure_view_images(`<img src="cid:${first_cid}">`, [
+      report,
+      { ...png_attachment("inline_1.png"), content_id: first_cid },
+    ]);
+
+    expect(result.html).toContain("data:image/png;base64,");
+    expect(names(result.listed)).toEqual(["report.pdf"]);
+  });
+
+  it("resolves earlier messages that carry no content id", () => {
+    const result = resolve_secure_view_images(
+      `<img src="cid:${first_cid}"><img src="cid:${second_cid}">`,
+      [report, png_attachment("inline_1.png"), png_attachment("inline_2.png")],
+    );
+
+    expect(result.html.match(/data:image\/png;base64,/g)).toHaveLength(2);
+    expect(names(result.listed)).toEqual(["report.pdf"]);
+  });
+
+  it("keeps every file when earlier references cannot be matched one to one", () => {
+    const result = resolve_secure_view_images(`<img src="cid:${first_cid}">`, [
+      png_attachment("inline_1.png"),
+      png_attachment("inline_2.png"),
+    ]);
+
+    expect(names(result.listed)).toEqual(["inline_1.png", "inline_2.png"]);
+  });
+
+  it("keeps an image that the body does not reference", () => {
+    const result = resolve_secure_view_images("<p>Hello</p>", [
+      { ...png_attachment("photo.png"), content_id: first_cid },
+    ]);
+
+    expect(names(result.listed)).toEqual(["photo.png"]);
+  });
+
+  it("keeps the content id through encryption", async () => {
+    const encrypted = await encrypt_secure_message(
+      "correct horse battery staple",
+      { subject: "s", body: "b" },
+      [{ ...png_attachment("inline_1.png"), content_id: first_cid }, report],
+    );
+    const decrypted = await decrypt_secure_message(
+      "correct horse battery staple",
+      encrypted.kdf_salt,
+      {
+        encrypted_subject: encrypted.encrypted_subject,
+        encrypted_body: encrypted.encrypted_body,
+        kem_ciphertext: encrypted.kem_ciphertext,
+        encrypted_kem_seed: encrypted.encrypted_kem_seed,
+        kem_seed_nonce: encrypted.kem_seed_nonce,
+        encrypted_attachments_bundle: encrypted.encrypted_attachments_bundle,
+      },
+      encrypted.kdf_version,
+    );
+
+    expect(decrypted.attachments[0].content_id).toBe(first_cid);
+    expect(decrypted.attachments[1].content_id).toBeUndefined();
   });
 });

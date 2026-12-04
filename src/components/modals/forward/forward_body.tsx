@@ -33,6 +33,7 @@ import { defer_compose_images } from "@/lib/compose_deferred_images";
 import { EditableQuotedHtml } from "@/components/compose/editable_quoted_html";
 import { CloseIcon } from "@/components/common/icons";
 import { ImageResizeOverlay } from "@/components/compose/image_resize_overlay";
+import { without_quoted_inline_images } from "@/services/forward_attachments";
 import { ExpirationPicker } from "@/components/compose/expiration_picker";
 import { SchedulePicker } from "@/components/compose/schedule_picker";
 import { TemplatePicker } from "@/components/compose/template_picker";
@@ -142,6 +143,22 @@ export function ForwardBody({
   use_compose_image_hydration(message_editor_ref);
   const editor_scroll_ref = useRef<HTMLDivElement>(null);
   const [has_shown_forward, set_has_shown_forward] = useState(false);
+  const [edited_quote, set_edited_quote] = useState<string | null>(null);
+  const listed_attachments = is_plain_text_mode
+    ? attachments
+    : without_quoted_inline_images(
+        attachments,
+        edited_quote ?? forward_content_ref.current ?? "",
+      );
+
+  useEffect(() => {
+    set_edited_quote(null);
+  }, [source_email_id]);
+
+  const handle_quote_change = (html: string) => {
+    set_edited_quote(html);
+    on_forward_content_change(html);
+  };
 
   useEffect(() => {
     if (is_forward_visible) set_has_shown_forward(true);
@@ -229,7 +246,7 @@ export function ForwardBody({
                     html={forward_content_ref.current ?? ""}
                     is_hidden={!is_forward_visible}
                     label={t("common.forwarded_message")}
-                    on_change={on_forward_content_change}
+                    on_change={handle_quote_change}
                     source_email_id={source_email_id}
                   />
                 )}
@@ -262,6 +279,7 @@ export function ForwardBody({
           add_label={t("mail.add_file")}
           attachments={attachments}
           attachments_scroll_ref={attachments_scroll_ref}
+          listed={listed_attachments}
           message_html={message_content}
           remove_attachment={remove_attachment}
           trigger_file_select={trigger_file_select}
