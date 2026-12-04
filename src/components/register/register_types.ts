@@ -36,40 +36,6 @@ export type RegistrationStep =
   | "custom_domain"
   | "import_mail";
 
-export type OnboardingPhase = "account" | "security" | "plan" | "setup";
-
-export const ONBOARDING_PHASES: OnboardingPhase[] = [
-  "account",
-  "security",
-  "plan",
-  "setup",
-];
-
-const STEP_PHASES: Partial<Record<RegistrationStep, OnboardingPhase>> = {
-  email: "account",
-  password: "account",
-  generating: "security",
-  recovery_key: "security",
-  recovery_email: "security",
-  recovery_email_verification: "security",
-  recovery_email_gate: "security",
-  install_limit: "plan",
-  academic_offer: "plan",
-  plan_selection: "plan",
-  download_apps: "setup",
-  notifications: "setup",
-  addresses: "setup",
-  custom_domain: "setup",
-  import_mail: "setup",
-};
-
-export function phase_for_step(step: string): OnboardingPhase | null {
-  if (step.startsWith("academic_offer")) return "plan";
-  if (step.startsWith("recovery")) return "security";
-
-  return STEP_PHASES[step as RegistrationStep] ?? null;
-}
-
 export const page_variants = {
   initial: { opacity: 0, y: 6 },
   animate: { opacity: 1, y: 0 },

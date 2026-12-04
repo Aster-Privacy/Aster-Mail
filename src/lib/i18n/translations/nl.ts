@@ -10813,11 +10813,6 @@ export const nl = {
   },
   auth: {
     keys_encrypted_before_storage: "Je privésleutels worden op dit apparaat met je wachtwoord versleuteld voordat ze worden opgeslagen, zodat Aster ze niet kan lezen.",
-    onboarding_progress_label: "Voortgang van de registratie",
-    onboarding_phase_account: "Account",
-    onboarding_phase_security: "Beveiliging",
-    onboarding_phase_plan: "Abonnement",
-    onboarding_phase_setup: "Instellen",
     mail_mobile_platforms: "iPhone, iPad en Android",
     mail_desktop_platforms: "Windows, Mac en Linux",
     download_apps_sync_note: "Je e-mail, contacten en instellingen blijven gesynchroniseerd op elk apparaat waarop je inlogt.",
@@ -10955,10 +10950,11 @@ export const nl = {
       "Door hierboven op Volgende te klikken bevestig je dat je het volgende van Aster hebt gelezen en accepteert:",
     create_a_password: "Maak een wachtwoord aan",
     recommend_strong_password:
-      "Gebruik minstens 8 tekens. Een langer wachtwoord met gemengde tekens is sterker.",
+      "Gebruik minstens 12 tekens. Een langer wachtwoord met gemengde tekens is sterker.",
     downloading: "Downloaden...",
     copy_key: "Sleutel kopiëren",
     copy_codes: "Codes kopiëren",
+    copy_codes_to_clipboard: "Naar klembord kopiëren",
     password_recovery_email: "Herstel-e-mailadres voor wachtwoord",
     recovery_email_step_desc:
       "Voeg een e-mailadres toe zodat je weer in je account kunt als je je herstelcodes kwijtraakt.",
@@ -11010,11 +11006,12 @@ export const nl = {
     password_invalid_chars:
       "Gebruik alleen standaard toetsenbordtekens.",
     password_error_length: "Gebruik minimaal 8 tekens voor je wachtwoord.",
+    password_error_length_register: "Gebruik minimaal 12 tekens voor je wachtwoord.",
     complete_captcha_first: "Voltooi de beveiligingscontrole om door te gaan.",
     password_error_uppercase: "Gebruik minimaal één hoofdletter.",
     password_error_lowercase: "Gebruik minimaal één kleine letter.",
     password_error_number: "Gebruik minimaal één cijfer.",
-    password_rule_length: "Minimaal 8 tekens",
+    password_rule_length: "Minimaal 12 tekens",
     password_rule_case: "Hoofdletters en kleine letters",
     password_rule_number: "Minimaal één cijfer",
     passwords_match: "Wachtwoorden komen overeen",
@@ -11291,6 +11288,14 @@ export const nl = {
       "Op elk apparaat kun je een vast aantal gratis accounts aanmaken, en dit apparaat heeft dat aantal bereikt. Log in op een account dat je al hebt om verder te gaan, of upgrade een van je accounts om er meer toe te voegen.",
     install_limit_sign_in: "Inloggen",
     install_limit_upgrade: "Upgraden",
+    onboarding_address_label: "Je Aster-adres",
+    onboarding_address_subtitle: "Kies het adres waarmee je e-mail verstuurt en ontvangt. Je kunt later meer adressen toevoegen.",
+    setup_stage_subtitle: "Dit duurt een paar seconden. Houd deze pagina open.",
+    setup_stage_keys: "Je versleutelingssleutels worden gemaakt",
+    setup_stage_lock: "Ze worden vergrendeld met je wachtwoord",
+    setup_stage_inbox: "Je inbox wordt ingesteld",
+    install_limit_sign_in_desc: "Gebruik een account dat je al hebt.",
+    install_limit_upgrade_desc: "Met een betaald abonnement kun je meer accounts maken op dit apparaat. Log in en kies daarna een abonnement.",
     sign_up_temporarily_unavailable:
       "Aanmelden is tijdelijk niet beschikbaar. Probeer het over een paar minuten opnieuw.",
     account_created_sign_in_pending:
@@ -11421,6 +11426,13 @@ export const nl = {
     plan_selection_subtitle:
       "Kies het abonnement dat bij je past. Je kunt op elk moment wijzigen of annuleren.",
     plan_continue_as_free: "Doorgaan als gratis",
+    plan_value_subtitle: "Elk abonnement houdt je e-mail versleuteld en reclamevrij. Betaalde abonnementen voegen opslag, aliassen en eigen domeinen toe.",
+    plan_specs_star: "50 GB · 15 aliassen · 5 domeinen",
+    plan_specs_nova: "500 GB · Onbeperkt aliassen · 30 domeinen",
+    plan_specs_supernova: "5 TB · Onbeperkt aliassen · Onbeperkt domeinen",
+    plan_terms_year: "{{price}} per jaar. Je abonnement wordt automatisch verlengd tot je het opzegt in Instellingen.",
+    plan_terms_month: "{{price}} per maand. Je abonnement wordt automatisch verlengd tot je het opzegt in Instellingen.",
+    plan_free_includes: "Free bevat 1 GB opslag, 3 aliassen en 1 eigen domein.",
     academic_offer_sent:
       "Verificatielink verstuurd naar {{ email }}. Na de klik verschijnt je kortingscode in Instellingen onder Facturering.",
     academic_offer_headline: "Student of journalist?",

@@ -28,14 +28,13 @@ import {
   TurnstileWidget,
   TURNSTILE_SITE_KEY,
 } from "@/components/auth/turnstile_widget";
-import { PasswordStrengthIndicator } from "@/components/register/password_strength";
 import {
   OnboardingButton,
+  OnboardingField,
   OnboardingInput,
-  SkipLink,
   StepShell,
 } from "@/components/register/register_shared";
-import { clamp_password } from "@/services/sanitize";
+import { PASSWORD_MIN_LENGTH, clamp_password } from "@/services/sanitize";
 
 interface RegisterStepPasswordProps {
   reg: UseRegistrationReturn;
@@ -99,10 +98,13 @@ const RuleRow = ({ label, met }: RuleRowProps) => (
   </li>
 );
 
+const TERMS_URL = "https://astermail.org/terms";
+const PRIVACY_URL = "https://astermail.org/privacy";
+
 export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
   const is_captcha_pending = !!TURNSTILE_SITE_KEY && !reg.captcha_token;
   const password = reg.password;
-  const has_length = password.length >= 8;
+  const has_length = password.length >= PASSWORD_MIN_LENGTH;
   const has_case = /[a-z]/.test(password) && /[A-Z]/.test(password);
   const has_number = /[0-9]/.test(password);
   const has_match =
@@ -150,6 +152,15 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
 
   return (
     <StepShell
+      back_label={reg.t("common.back")}
+      on_back={
+        reg.is_claim
+          ? undefined
+          : () => {
+              reg.set_error("");
+              reg.set_step("email");
+            }
+      }
       step_key="password"
       subtitle={reg.t("auth.recommend_strong_password")}
       title={reg.t("auth.create_a_password")}
@@ -162,17 +173,28 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           submit();
         }}
       >
-        <div className="w-full space-y-3">
-          <div>
+        <input
+          hidden
+          readOnly
+          autoComplete="username"
+          name="username"
+          type="text"
+          value={`${reg.username}@${reg.email_domain}`}
+        />
+        <div className="w-full space-y-4">
+          <OnboardingField
+            html_for="register_password"
+            label={reg.t("auth.password")}
+          >
             <OnboardingInputWithEndContent
               // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
+              id="register_password"
               autoComplete="new-password"
               end_content={eye_button(reg.is_password_visible, () =>
                 reg.set_is_password_visible(!reg.is_password_visible),
               )}
               maxLength={128}
-              placeholder={reg.t("auth.password")}
               status={is_password_error ? "error" : "default"}
               type={reg.is_password_visible ? "text" : "password"}
               value={password}
@@ -182,40 +204,29 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
                 reg.set_password(clamp_password(e.target.value));
               }}
             />
-            <AnimatePresence initial={false}>
-              {password.length > 0 && (
-                <motion.div
-                  animate={{ opacity: 1, height: "auto" }}
-                  className="overflow-hidden"
-                  exit={{ opacity: 0, height: 0 }}
-                  initial={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  <PasswordStrengthIndicator
-                    password={password}
-                    show_suggestions={false}
-                  />
-                </motion.div>
+          </OnboardingField>
+          <OnboardingField
+            html_for="register_confirm_password"
+            label={reg.t("auth.confirm_password")}
+          >
+            <OnboardingInputWithEndContent
+              autoComplete="new-password"
+              id="register_confirm_password"
+              end_content={eye_button(reg.is_confirm_password_visible, () =>
+                reg.set_is_confirm_password_visible(
+                  !reg.is_confirm_password_visible,
+                ),
               )}
-            </AnimatePresence>
-          </div>
-          <OnboardingInputWithEndContent
-            autoComplete="new-password"
-            end_content={eye_button(reg.is_confirm_password_visible, () =>
-              reg.set_is_confirm_password_visible(
-                !reg.is_confirm_password_visible,
-              ),
-            )}
-            maxLength={128}
-            placeholder={reg.t("auth.confirm_password")}
-            status={is_mismatch_error ? "error" : "default"}
-            type={reg.is_confirm_password_visible ? "text" : "password"}
-            value={reg.confirm_password}
-            onChange={(e) => {
-              clear_error();
-              reg.set_confirm_password(clamp_password(e.target.value));
-            }}
-          />
+              maxLength={128}
+              status={is_mismatch_error ? "error" : "default"}
+              type={reg.is_confirm_password_visible ? "text" : "password"}
+              value={reg.confirm_password}
+              onChange={(e) => {
+                clear_error();
+                reg.set_confirm_password(clamp_password(e.target.value));
+              }}
+            />
+          </OnboardingField>
         </div>
 
         <Island
@@ -271,18 +282,30 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
         >
           {reg.t("common.continue")}
         </OnboardingButton>
-        {!reg.is_claim && (
-          <SkipLink
-            label={reg.t("common.back")}
-            on_click={() => {
-              reg.set_error("");
-              reg.set_step("email");
-            }}
-          />
-        )}
 
         <p className="mt-4 px-1 text-center text-[12.5px] leading-5 text-txt-muted">
           {reg.t("auth.password_zero_knowledge_note")}
+        </p>
+        <p className="mt-3 px-1 text-center text-[12.5px] leading-5 text-txt-muted">
+          {reg.t("auth.terms_footer_continue")}{" "}
+          <a
+            className="underline hover:text-txt-primary"
+            href={TERMS_URL}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {reg.t("auth.terms_of_service")}
+          </a>{" "}
+          {reg.t("common.and")}{" "}
+          <a
+            className="underline hover:text-txt-primary"
+            href={PRIVACY_URL}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {reg.t("auth.privacy_policy")}
+          </a>
+          .
         </p>
       </form>
     </StepShell>

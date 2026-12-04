@@ -10956,11 +10956,6 @@ export const fr = {
   },
   auth: {
     keys_encrypted_before_storage: "Vos clés privées sont chiffrées avec votre mot de passe sur cet appareil avant d'être stockées. Aster ne peut donc pas les lire.",
-    onboarding_progress_label: "Progression de l’inscription",
-    onboarding_phase_account: "Compte",
-    onboarding_phase_security: "Sécurité",
-    onboarding_phase_plan: "Forfait",
-    onboarding_phase_setup: "Configuration",
     mail_mobile_platforms: "iPhone, iPad et Android",
     mail_desktop_platforms: "Windows, Mac et Linux",
     download_apps_sync_note: "Vos e-mails, contacts et réglages restent synchronisés sur chaque appareil auquel vous vous connectez.",
@@ -11106,10 +11101,11 @@ export const fr = {
       "En cliquant sur Suivant, vous confirmez avoir lu et accepté les documents suivants d'Aster :",
     create_a_password: "Créez un mot de passe",
     recommend_strong_password:
-      "Utilisez au moins 8 caractères. Un mot de passe plus long avec des caractères variés est plus sûr.",
+      "Utilisez au moins 12 caractères. Un mot de passe plus long avec des caractères variés est plus sûr.",
     downloading: "Téléchargement...",
     copy_key: "Copier la clé",
     copy_codes: "Copier les codes",
+    copy_codes_to_clipboard: "Copier dans le presse-papiers",
     password_recovery_email: "E-mail de récupération du mot de passe",
     recovery_email_step_desc:
       "Ajoutez une adresse e-mail pour retrouver l'accès à votre compte si vous perdez vos codes de récupération.",
@@ -11170,12 +11166,13 @@ export const fr = {
       "Utilisez uniquement les caractères standard du clavier.",
     password_error_length:
       "Utilisez au moins 8 caractères pour votre mot de passe.",
+    password_error_length_register: "Utilisez au moins 12 caractères pour votre mot de passe.",
     complete_captcha_first:
       "Terminez la vérification de sécurité pour continuer.",
     password_error_uppercase: "Incluez au moins une lettre majuscule.",
     password_error_lowercase: "Incluez au moins une lettre minuscule.",
     password_error_number: "Incluez au moins un chiffre.",
-    password_rule_length: "Au moins 8 caractères",
+    password_rule_length: "Au moins 12 caractères",
     password_rule_case: "Lettres majuscules et minuscules",
     password_rule_number: "Au moins un chiffre",
     passwords_match: "Les mots de passe correspondent",
@@ -11450,6 +11447,14 @@ export const fr = {
       "Chaque appareil peut créer un nombre défini de comptes gratuits, et celui-ci l'a atteint. Pour continuer, connectez-vous à un compte que vous possédez déjà ou passez l'un de vos comptes à une offre supérieure pour en ajouter d'autres.",
     install_limit_sign_in: "Se connecter",
     install_limit_upgrade: "Mettre à niveau",
+    onboarding_address_label: "Votre adresse Aster",
+    onboarding_address_subtitle: "Choisissez l'adresse avec laquelle vous envoyez et recevez vos e-mails. Vous pourrez en ajouter d'autres plus tard.",
+    setup_stage_subtitle: "Cela prend quelques secondes. Laissez cette page ouverte.",
+    setup_stage_keys: "Création de vos clés de chiffrement",
+    setup_stage_lock: "Verrouillage avec votre mot de passe",
+    setup_stage_inbox: "Configuration de votre boîte de réception",
+    install_limit_sign_in_desc: "Utilisez un compte que vous avez déjà.",
+    install_limit_upgrade_desc: "Les forfaits payants vous permettent de créer plus de comptes sur cet appareil. Connectez-vous, puis choisissez un forfait.",
     sign_up_temporarily_unavailable:
       "L'inscription est temporairement indisponible. Réessayez dans quelques minutes.",
     account_created_sign_in_pending:
@@ -11568,6 +11573,13 @@ export const fr = {
     pair_device_failed:
       "Impossible de terminer l'association. Recommencez depuis votre application de bureau. Votre compte est inchangé.",
     plan_continue_as_free: "Continuer avec le forfait gratuit",
+    plan_value_subtitle: "Chaque forfait garde vos e-mails chiffrés et sans publicité. Les forfaits payants ajoutent du stockage, des alias et vos propres domaines.",
+    plan_specs_star: "50 Go · 15 alias · 5 domaines",
+    plan_specs_nova: "500 Go · Alias illimités · 30 domaines",
+    plan_specs_supernova: "5 To · Alias illimités · Domaines illimités",
+    plan_terms_year: "{{price}} par an. Votre forfait se renouvelle automatiquement jusqu'à ce que vous le résiliiez dans Réglages.",
+    plan_terms_month: "{{price}} par mois. Votre forfait se renouvelle automatiquement jusqu'à ce que vous le résiliiez dans Réglages.",
+    plan_free_includes: "Free comprend 1 Go de stockage, 3 alias et 1 domaine personnalisé.",
     academic_offer_sent:
       "Lien de vérification envoyé à {{ email }}. Après le clic, votre code apparaîtra dans Paramètres, section Facturation.",
     academic_offer_headline: "Étudiant ou journaliste ?",

@@ -9882,11 +9882,6 @@ export interface MailTranslations {
 
 export interface AuthTranslations {
   keys_encrypted_before_storage: string;
-  onboarding_progress_label: string;
-  onboarding_phase_account: string;
-  onboarding_phase_security: string;
-  onboarding_phase_plan: string;
-  onboarding_phase_setup: string;
   mail_mobile_platforms: string;
   mail_desktop_platforms: string;
   download_apps_sync_note: string;
@@ -10119,6 +10114,7 @@ export interface AuthTranslations {
   downloading: string;
   copy_key: string;
   copy_codes: string;
+  copy_codes_to_clipboard: string;
   password_recovery_email: string;
   recovery_email_step_desc: string;
   download_apps_title: string;
@@ -10160,6 +10156,7 @@ export interface AuthTranslations {
   password_max_length_register: string;
   password_invalid_chars: string;
   password_error_length: string;
+  password_error_length_register: string;
   complete_captcha_first: string;
   password_error_uppercase: string;
   password_error_lowercase: string;
@@ -10181,6 +10178,14 @@ export interface AuthTranslations {
   install_limit_body: string;
   install_limit_sign_in: string;
   install_limit_upgrade: string;
+  onboarding_address_label: string;
+  onboarding_address_subtitle: string;
+  setup_stage_subtitle: string;
+  setup_stage_keys: string;
+  setup_stage_lock: string;
+  setup_stage_inbox: string;
+  install_limit_sign_in_desc: string;
+  install_limit_upgrade_desc: string;
   sign_up_temporarily_unavailable: string;
   account_created_sign_in_pending: string;
   contact_support: string;
@@ -10345,6 +10350,13 @@ export interface AuthTranslations {
   plan_referral_discount_note: string;
   plan_referral_discount_percent_note: string;
   plan_continue_as_free: string;
+  plan_value_subtitle: string;
+  plan_specs_star: string;
+  plan_specs_nova: string;
+  plan_specs_supernova: string;
+  plan_terms_year: string;
+  plan_terms_month: string;
+  plan_free_includes: string;
   academic_offer_sent: string;
   academic_offer_headline: string;
   academic_offer_subline: string;

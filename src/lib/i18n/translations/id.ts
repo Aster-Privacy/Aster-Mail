@@ -6906,11 +6906,6 @@ export const id: Translations = {
 
   auth: {
     keys_encrypted_before_storage: "Kunci pribadi Anda dienkripsi dengan kata sandi di perangkat ini sebelum disimpan, sehingga Aster tidak dapat membacanya.",
-    onboarding_progress_label: "Progres pendaftaran",
-    onboarding_phase_account: "Akun",
-    onboarding_phase_security: "Keamanan",
-    onboarding_phase_plan: "Paket",
-    onboarding_phase_setup: "Penyiapan",
     mail_mobile_platforms: "iPhone, iPad, dan Android",
     mail_desktop_platforms: "Windows, Mac, dan Linux",
     download_apps_sync_note: "Email, kontak, dan pengaturan Anda tetap sinkron di setiap perangkat tempat Anda masuk.",
@@ -7177,10 +7172,11 @@ export const id: Translations = {
       "Dengan mengeklik Berikutnya di atas, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     create_a_password: "Buat kata sandi",
     recommend_strong_password:
-      "Gunakan setidaknya 8 karakter. Kata sandi yang lebih panjang dengan kombinasi karakter lebih kuat.",
+      "Gunakan setidaknya 12 karakter. Kata sandi yang lebih panjang dengan kombinasi karakter lebih kuat.",
     downloading: "Mengunduh...",
     copy_key: "Salin kunci",
     copy_codes: "Salin kode",
+    copy_codes_to_clipboard: "Salin ke papan klip",
     password_recovery_email: "Email pemulihan kata sandi",
     recovery_email_step_desc:
       "Tambahkan alamat email agar Anda dapat mengakses kembali akun jika kehilangan kode pemulihan.",
@@ -7233,12 +7229,13 @@ export const id: Translations = {
     password_max_length_register: "Gunakan kurang dari 128 karakter.",
     password_invalid_chars: "Gunakan hanya karakter pada papan ketik standar.",
     password_error_length: "Gunakan setidaknya 8 karakter untuk kata sandi.",
+    password_error_length_register: "Gunakan setidaknya 12 karakter untuk kata sandi.",
     complete_captcha_first:
       "Selesaikan pemeriksaan keamanan untuk melanjutkan.",
     password_error_uppercase: "Sertakan setidaknya satu huruf kapital.",
     password_error_lowercase: "Sertakan setidaknya satu huruf kecil.",
     password_error_number: "Sertakan setidaknya satu angka.",
-    password_rule_length: "Minimal 8 karakter",
+    password_rule_length: "Minimal 12 karakter",
     password_rule_case: "Huruf kapital dan huruf kecil",
     password_rule_number: "Minimal satu angka",
     passwords_match: "Kata sandi cocok",
@@ -7263,6 +7260,14 @@ export const id: Translations = {
       "Setiap perangkat hanya dapat membuat sejumlah akun gratis, dan batas pada perangkat ini sudah tercapai. Untuk melanjutkan, masuk ke akun yang sudah Anda miliki atau tingkatkan salah satu paket akun untuk menambahkan akun lagi.",
     install_limit_sign_in: "Masuk",
     install_limit_upgrade: "Tingkatkan paket",
+    onboarding_address_label: "Alamat Aster Anda",
+    onboarding_address_subtitle: "Pilih alamat yang Anda gunakan untuk mengirim dan menerima email. Anda dapat menambahkan alamat lain nanti.",
+    setup_stage_subtitle: "Ini memerlukan beberapa detik. Biarkan halaman ini tetap terbuka.",
+    setup_stage_keys: "Membuat kunci enkripsi Anda",
+    setup_stage_lock: "Menguncinya dengan kata sandi Anda",
+    setup_stage_inbox: "Menyiapkan kotak masuk Anda",
+    install_limit_sign_in_desc: "Gunakan akun yang sudah Anda miliki.",
+    install_limit_upgrade_desc: "Paket berbayar memungkinkan Anda membuat lebih banyak akun di perangkat ini. Masuk, lalu pilih paket.",
     sign_up_temporarily_unavailable:
       "Pendaftaran sementara tidak tersedia. Coba lagi dalam beberapa menit.",
     account_created_sign_in_pending:
@@ -7520,6 +7525,13 @@ export const id: Translations = {
     plan_referral_discount_percent_note:
       "Diskon referral sebesar {{percent}}% sudah diterapkan di bawah.",
     plan_continue_as_free: "Lanjutkan dengan paket gratis",
+    plan_value_subtitle: "Setiap paket menjaga email Anda tetap terenkripsi dan bebas iklan. Paket berbayar menambahkan penyimpanan, alias, dan domain Anda sendiri.",
+    plan_specs_star: "50 GB · 15 alias · 5 domain",
+    plan_specs_nova: "500 GB · Alias tanpa batas · 30 domain",
+    plan_specs_supernova: "5 TB · Alias tanpa batas · Domain tanpa batas",
+    plan_terms_year: "{{price}} per tahun. Paket Anda diperpanjang otomatis hingga Anda membatalkannya di Pengaturan.",
+    plan_terms_month: "{{price}} per bulan. Paket Anda diperpanjang otomatis hingga Anda membatalkannya di Pengaturan.",
+    plan_free_includes: "Free mencakup penyimpanan 1 GB, 3 alias, dan 1 domain kustom.",
     academic_offer_sent:
       "Tautan verifikasi dikirim ke {{ email }}. Klik tautan tersebut; kode diskon akan muncul di Pengaturan, bagian Penagihan.",
     academic_offer_headline: "Mahasiswa atau jurnalis?",

@@ -10948,11 +10948,6 @@ export const de = {
   },
   auth: {
     keys_encrypted_before_storage: "Deine privaten Schlüssel werden auf diesem Gerät mit deinem Passwort verschlüsselt, bevor sie gespeichert werden. Aster kann sie daher nicht lesen.",
-    onboarding_progress_label: "Fortschritt der Registrierung",
-    onboarding_phase_account: "Konto",
-    onboarding_phase_security: "Sicherheit",
-    onboarding_phase_plan: "Tarif",
-    onboarding_phase_setup: "Einrichtung",
     mail_mobile_platforms: "iPhone, iPad und Android",
     mail_desktop_platforms: "Windows, Mac und Linux",
     download_apps_sync_note: "Deine E-Mails, Kontakte und Einstellungen bleiben auf jedem Gerät synchron, auf dem du dich anmeldest.",
@@ -11089,10 +11084,11 @@ export const de = {
       "Indem Sie oben auf Weiter klicken, bestätigen Sie, dass Sie Folgendes gelesen haben und akzeptieren:",
     create_a_password: "Passwort erstellen",
     recommend_strong_password:
-      "Verwenden Sie mindestens 8 Zeichen. Ein längeres Passwort mit gemischten Zeichen ist sicherer.",
+      "Verwenden Sie mindestens 12 Zeichen. Ein längeres Passwort mit gemischten Zeichen ist sicherer.",
     downloading: "Wird heruntergeladen...",
     copy_key: "Schlüssel kopieren",
     copy_codes: "Codes kopieren",
+    copy_codes_to_clipboard: "In Zwischenablage kopieren",
     password_recovery_email: "E-Mail-Adresse zur Passwort-Wiederherstellung",
     recovery_email_step_desc:
       "Fügen Sie eine E-Mail-Adresse hinzu, damit Sie wieder in Ihr Konto kommen, falls Sie Ihre Wiederherstellungscodes verlieren.",
@@ -11355,12 +11351,13 @@ export const de = {
       "Verwenden Sie nur übliche Tastaturzeichen.",
     password_error_length:
       "Verwenden Sie mindestens 8 Zeichen für Ihr Passwort.",
+    password_error_length_register: "Verwenden Sie mindestens 12 Zeichen für Ihr Passwort.",
     complete_captcha_first:
       "Schließen Sie die Sicherheitsprüfung ab, um fortzufahren.",
     password_error_uppercase: "Verwenden Sie mindestens einen Großbuchstaben.",
     password_error_lowercase: "Verwenden Sie mindestens einen Kleinbuchstaben.",
     password_error_number: "Verwenden Sie mindestens eine Ziffer.",
-    password_rule_length: "Mindestens 8 Zeichen",
+    password_rule_length: "Mindestens 12 Zeichen",
     password_rule_case: "Groß- und Kleinbuchstaben",
     password_rule_number: "Mindestens eine Ziffer",
     passwords_match: "Passwörter stimmen überein",
@@ -11381,6 +11378,14 @@ export const de = {
       "Auf jedem Gerät lässt sich eine festgelegte Anzahl kostenloser Konten erstellen, und dieses Gerät hat sie erreicht. Um fortzufahren, melden Sie sich bei einem bestehenden Konto an oder erweitern Sie eines Ihrer Konten, um weitere hinzuzufügen.",
     install_limit_sign_in: "Anmelden",
     install_limit_upgrade: "Erweitern",
+    onboarding_address_label: "Deine Aster-Adresse",
+    onboarding_address_subtitle: "Wähle die Adresse, mit der du E-Mails sendest und empfängst. Weitere Adressen kannst du später hinzufügen.",
+    setup_stage_subtitle: "Das dauert ein paar Sekunden. Lass diese Seite geöffnet.",
+    setup_stage_keys: "Deine Verschlüsselungsschlüssel werden erstellt",
+    setup_stage_lock: "Sie werden mit deinem Passwort gesperrt",
+    setup_stage_inbox: "Dein Posteingang wird eingerichtet",
+    install_limit_sign_in_desc: "Verwende ein Konto, das du bereits hast.",
+    install_limit_upgrade_desc: "Mit einem kostenpflichtigen Tarif kannst du auf diesem Gerät weitere Konten erstellen. Melde dich an und wähle dann einen Tarif.",
     sign_up_temporarily_unavailable:
       "Die Registrierung ist vorübergehend nicht verfügbar. Versuchen Sie es in ein paar Minuten erneut.",
     account_created_sign_in_pending:
@@ -11563,6 +11568,13 @@ export const de = {
     pair_device_failed:
       "Das Koppeln konnte nicht abgeschlossen werden. Beginnen Sie in Ihrer Desktop-App von vorn. Ihr Konto bleibt unverändert.",
     plan_continue_as_free: "Kostenlos fortfahren",
+    plan_value_subtitle: "Jeder Tarif hält deine E-Mails verschlüsselt und werbefrei. Bezahlte Tarife bieten mehr Speicher, Aliasse und eigene Domains.",
+    plan_specs_star: "50 GB · 15 Aliasse · 5 Domains",
+    plan_specs_nova: "500 GB · Unbegrenzte Aliasse · 30 Domains",
+    plan_specs_supernova: "5 TB · Unbegrenzte Aliasse · Unbegrenzte Domains",
+    plan_terms_year: "{{price}} pro Jahr. Dein Tarif verlängert sich automatisch, bis du ihn in den Einstellungen kündigst.",
+    plan_terms_month: "{{price}} pro Monat. Dein Tarif verlängert sich automatisch, bis du ihn in den Einstellungen kündigst.",
+    plan_free_includes: "Free enthält 1 GB Speicher, 3 Aliasse und 1 eigene Domain.",
     academic_offer_sent:
       "Verifizierungslink an {{ email }} gesendet. Nach dem Klick erscheint Ihr Rabattcode in den Einstellungen unter Abrechnung.",
     academic_offer_headline: "Studierend oder Journalist?",

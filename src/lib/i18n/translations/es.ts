@@ -10845,11 +10845,6 @@ export const es = {
   },
   auth: {
     keys_encrypted_before_storage: "Tus claves privadas se cifran con tu contraseña en este dispositivo antes de guardarse, así que Aster no puede leerlas.",
-    onboarding_progress_label: "Progreso del registro",
-    onboarding_phase_account: "Cuenta",
-    onboarding_phase_security: "Seguridad",
-    onboarding_phase_plan: "Plan",
-    onboarding_phase_setup: "Configuración",
     mail_mobile_platforms: "iPhone, iPad y Android",
     mail_desktop_platforms: "Windows, Mac y Linux",
     download_apps_sync_note: "Tu correo, tus contactos y tus ajustes se mantienen sincronizados en todos los dispositivos en los que inicies sesión.",
@@ -10995,10 +10990,11 @@ export const es = {
       "Al hacer clic en Siguiente, confirmas que has leído y aceptas los siguientes documentos de Aster:",
     create_a_password: "Crea una contraseña",
     recommend_strong_password:
-      "Usa al menos 8 caracteres. Una contraseña más larga con caracteres variados es más segura.",
+      "Usa al menos 12 caracteres. Una contraseña más larga con caracteres variados es más segura.",
     downloading: "Descargando...",
     copy_key: "Copiar clave",
     copy_codes: "Copiar códigos",
+    copy_codes_to_clipboard: "Copiar al portapapeles",
     password_recovery_email: "Correo de recuperación de contraseña",
     recovery_email_step_desc:
       "Añade una dirección de correo para volver a entrar en tu cuenta si pierdes tus códigos de recuperación.",
@@ -11053,12 +11049,13 @@ export const es = {
     password_max_length_register: "Usa menos de 128 caracteres.",
     password_invalid_chars: "Usa solo caracteres estándar del teclado.",
     password_error_length: "Usa 8 caracteres o más en tu contraseña.",
+    password_error_length_register: "Usa 12 caracteres o más en tu contraseña.",
     complete_captcha_first:
       "Completa la verificación de seguridad para continuar.",
     password_error_uppercase: "Incluye al menos una letra mayúscula.",
     password_error_lowercase: "Incluye al menos una letra minúscula.",
     password_error_number: "Incluye al menos un número.",
-    password_rule_length: "Al menos 8 caracteres",
+    password_rule_length: "Al menos 12 caracteres",
     password_rule_case: "Letras mayúsculas y minúsculas",
     password_rule_number: "Al menos un número",
     passwords_match: "Las contraseñas coinciden",
@@ -11324,6 +11321,14 @@ export const es = {
       "Cada dispositivo puede crear un número determinado de cuentas gratuitas, y este ya lo ha alcanzado. Para continuar, inicia sesión en una cuenta que ya tengas o mejora el plan de una de tus cuentas para añadir más.",
     install_limit_sign_in: "Iniciar sesión",
     install_limit_upgrade: "Mejorar plan",
+    onboarding_address_label: "Tu dirección de Aster",
+    onboarding_address_subtitle: "Elige la dirección con la que envías y recibes correo. Puedes añadir más direcciones después.",
+    setup_stage_subtitle: "Esto tarda unos segundos. Mantén esta página abierta.",
+    setup_stage_keys: "Creando tus claves de cifrado",
+    setup_stage_lock: "Protegiéndolas con tu contraseña",
+    setup_stage_inbox: "Preparando tu bandeja de entrada",
+    install_limit_sign_in_desc: "Usa una cuenta que ya tengas.",
+    install_limit_upgrade_desc: "Los planes de pago te permiten crear más cuentas en este dispositivo. Inicia sesión y elige un plan.",
     sign_up_temporarily_unavailable:
       "El registro no está disponible temporalmente. Vuelve a intentarlo en unos minutos.",
     account_created_sign_in_pending:
@@ -11443,6 +11448,13 @@ export const es = {
     pair_device_failed:
       "No se pudo completar el emparejamiento. Empieza de nuevo desde tu app de escritorio. Tu cuenta no ha cambiado.",
     plan_continue_as_free: "Continuar con el plan gratuito",
+    plan_value_subtitle: "Todos los planes mantienen tu correo cifrado y sin anuncios. Los planes de pago añaden almacenamiento, alias y tus propios dominios.",
+    plan_specs_star: "50 GB · 15 alias · 5 dominios",
+    plan_specs_nova: "500 GB · Alias ilimitados · 30 dominios",
+    plan_specs_supernova: "5 TB · Alias ilimitados · Dominios ilimitados",
+    plan_terms_year: "{{price}} al año. Tu plan se renueva automáticamente hasta que lo canceles en Ajustes.",
+    plan_terms_month: "{{price}} al mes. Tu plan se renueva automáticamente hasta que lo canceles en Ajustes.",
+    plan_free_includes: "Free incluye 1 GB de almacenamiento, 3 alias y 1 dominio personalizado.",
     academic_offer_sent:
       "Enlace de verificación enviado a {{ email }}. Al hacer clic, tu código aparecerá en Ajustes, en Facturación.",
     academic_offer_headline: "¿Estudiante o periodista?",

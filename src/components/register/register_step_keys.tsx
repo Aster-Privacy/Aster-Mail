@@ -21,14 +21,11 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import { useEffect, useState } from "react";
-import { LockClosedIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "@heroicons/react/20/solid";
 import { Island, Spinner } from "@aster/ui";
 
-import { use_should_reduce_motion } from "@/provider";
-import {
-  OnboardingNote,
-  StepShell,
-} from "@/components/register/register_shared";
+import { cn } from "@/lib/utils";
+import { StepShell } from "@/components/register/register_shared";
 
 interface RegisterStepKeysProps {
   reg: UseRegistrationReturn;
@@ -36,11 +33,14 @@ interface RegisterStepKeysProps {
 
 const STALL_NOTICE_MS = 25000;
 
+const STAGE_ENDS = [3, 5, 7] as const;
+
+type StageState = "done" | "active" | "pending";
+
 export const RegisterStepKeys = ({ reg }: RegisterStepKeysProps) => {
-  const reduce_motion = use_should_reduce_motion();
   const [stalled, set_stalled] = useState(false);
 
-  const steps = [
+  const statuses = [
     reg.t("auth.generating_encryption_keys"),
     reg.t("auth.creating_identity_keypair"),
     reg.t("auth.creating_signed_prekey"),
@@ -50,13 +50,23 @@ export const RegisterStepKeys = ({ reg }: RegisterStepKeysProps) => {
     reg.t("auth.preparing_pgp_key"),
     reg.t("auth.creating_your_account"),
   ];
-  const current_step_index = steps.findIndex(
-    (s) => s === reg.generation_status,
+  const status_index = Math.max(
+    0,
+    statuses.findIndex((s) => s === reg.generation_status),
   );
-  const progress =
-    current_step_index >= 0
-      ? Math.round(((current_step_index + 1) / (steps.length + 1)) * 100)
-      : 8;
+  const stages = [
+    reg.t("auth.setup_stage_keys"),
+    reg.t("auth.setup_stage_lock"),
+    reg.t("auth.setup_stage_inbox"),
+  ];
+  const active_stage = STAGE_ENDS.findIndex((end) => status_index <= end);
+
+  const stage_state = (index: number): StageState => {
+    if (index < active_stage) return "done";
+    if (index === active_stage) return "active";
+
+    return "pending";
+  };
 
   useEffect(() => {
     set_stalled(false);
@@ -69,55 +79,53 @@ export const RegisterStepKeys = ({ reg }: RegisterStepKeysProps) => {
   return (
     <StepShell
       step_key="generating"
-      subtitle={reg.t("auth.keys_step_desc")}
+      subtitle={reg.t("auth.setup_stage_subtitle")}
       title={reg.t("auth.setting_up_account")}
     >
-      <Island padding="lg">
-        <div className="flex items-center gap-3">
-          <Spinner size="sm" />
-          <p
-            aria-live="polite"
-            className="min-w-0 flex-1 truncate text-[14px] font-medium leading-5 text-txt-primary"
-          >
-            {reg.generation_status}
-          </p>
-          <span className="flex-shrink-0 text-[13px] tabular-nums text-txt-muted">
-            {progress}%
-          </span>
-        </div>
-        <div
-          aria-valuemax={100}
-          aria-valuemin={0}
-          aria-valuenow={progress}
-          className="mt-4 h-1 w-full overflow-hidden rounded-full"
-          role="progressbar"
-          style={{
-            backgroundColor:
-              "var(--aster-island-divider, rgba(127, 127, 127, 0.18))",
-          }}
-        >
-          <div
-            className="h-full origin-left rounded-full"
-            style={{
-              backgroundColor: "var(--accent-color)",
-              width: `${progress}%`,
-              transition: reduce_motion
-                ? "none"
-                : "width 900ms cubic-bezier(0.22, 0.61, 0.36, 1)",
-            }}
-          />
-        </div>
+      <Island divided as="ol" aria-live="polite">
+        {stages.map((label, index) => {
+          const state = stage_state(index);
+
+          return (
+            <li
+              key={label}
+              aria-current={state === "active" ? "step" : undefined}
+              className="flex min-h-[56px] items-center gap-3.5 px-4"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 flex-shrink-0 items-center justify-center"
+              >
+                {state === "done" && (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-color)] text-white">
+                    <CheckIcon className="h-4 w-4" />
+                  </span>
+                )}
+                {state === "active" && <Spinner size="sm" />}
+                {state === "pending" && (
+                  <span className="h-[18px] w-[18px] rounded-full border-[1.5px] border-[var(--aster-island-divider,rgba(127,127,127,0.3))]" />
+                )}
+              </span>
+              <span
+                className={cn(
+                  "text-[15px] leading-5",
+                  state === "pending"
+                    ? "text-txt-muted"
+                    : "font-medium text-txt-primary",
+                )}
+              >
+                {label}
+              </span>
+            </li>
+          );
+        })}
       </Island>
 
-      {stalled && (
-        <p className="mt-3 px-1 text-[13px] leading-5 text-txt-secondary">
-          {reg.t("auth.setup_taking_longer")}
-        </p>
-      )}
-
-      <OnboardingNote className="mt-3" icon={<LockClosedIcon />}>
-        {reg.t("auth.keys_encrypted_before_storage")}
-      </OnboardingNote>
+      <p className="mt-4 px-1 text-[13px] leading-5 text-txt-muted">
+        {stalled
+          ? reg.t("auth.setup_taking_longer")
+          : reg.t("auth.keys_encrypted_before_storage")}
+      </p>
     </StepShell>
   );
 };

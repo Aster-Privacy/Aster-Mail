@@ -10880,11 +10880,6 @@ export const it = {
   },
   auth: {
     keys_encrypted_before_storage: "Le tue chiavi private vengono cifrate con la tua password su questo dispositivo prima di essere salvate, quindi Aster non può leggerle.",
-    onboarding_progress_label: "Avanzamento della registrazione",
-    onboarding_phase_account: "Account",
-    onboarding_phase_security: "Sicurezza",
-    onboarding_phase_plan: "Piano",
-    onboarding_phase_setup: "Configurazione",
     mail_mobile_platforms: "iPhone, iPad e Android",
     mail_desktop_platforms: "Windows, Mac e Linux",
     download_apps_sync_note: "Posta, contatti e impostazioni restano sincronizzati su ogni dispositivo da cui accedi.",
@@ -11031,10 +11026,11 @@ export const it = {
       "Facendo clic su Avanti, confermi di aver letto e accettato i seguenti documenti di Aster:",
     create_a_password: "Crea una password",
     recommend_strong_password:
-      "Usa almeno 8 caratteri. Una password più lunga con caratteri misti è più sicura.",
+      "Usa almeno 12 caratteri. Una password più lunga con caratteri misti è più sicura.",
     downloading: "Download in corso...",
     copy_key: "Copia la chiave",
     copy_codes: "Copia i codici",
+    copy_codes_to_clipboard: "Copia negli appunti",
     password_recovery_email: "Email di recupero della password",
     recovery_email_step_desc:
       "Aggiungi un indirizzo email per rientrare nel tuo account se perdi i codici di recupero.",
@@ -11092,12 +11088,13 @@ export const it = {
     password_invalid_chars:
       "Usa solo caratteri standard della tastiera.",
     password_error_length: "Usa almeno 8 caratteri per la password.",
+    password_error_length_register: "Usa almeno 12 caratteri per la password.",
     complete_captcha_first:
       "Completa il controllo di sicurezza per continuare.",
     password_error_uppercase: "Includi almeno una lettera maiuscola.",
     password_error_lowercase: "Includi almeno una lettera minuscola.",
     password_error_number: "Includi almeno un numero.",
-    password_rule_length: "Almeno 8 caratteri",
+    password_rule_length: "Almeno 12 caratteri",
     password_rule_case: "Lettere maiuscole e minuscole",
     password_rule_number: "Almeno un numero",
     passwords_match: "Le password corrispondono",
@@ -11362,6 +11359,14 @@ export const it = {
       "Ogni dispositivo può creare un numero stabilito di account gratuiti, e questo lo ha raggiunto. Per continuare, accedi a un account che hai già oppure aggiorna il piano di uno dei tuoi account per aggiungerne altri.",
     install_limit_sign_in: "Accedi",
     install_limit_upgrade: "Aggiorna",
+    onboarding_address_label: "Il tuo indirizzo Aster",
+    onboarding_address_subtitle: "Scegli l'indirizzo con cui invii e ricevi la posta. Puoi aggiungere altri indirizzi in seguito.",
+    setup_stage_subtitle: "Ci vogliono pochi secondi. Tieni aperta questa pagina.",
+    setup_stage_keys: "Creazione delle chiavi di crittografia",
+    setup_stage_lock: "Protezione con la tua password",
+    setup_stage_inbox: "Configurazione della posta in arrivo",
+    install_limit_sign_in_desc: "Usa un account che hai già.",
+    install_limit_upgrade_desc: "I piani a pagamento ti permettono di creare più account su questo dispositivo. Accedi, poi scegli un piano.",
     sign_up_temporarily_unavailable:
       "L'iscrizione è temporaneamente non disponibile. Riprovi tra qualche minuto.",
     account_created_sign_in_pending:
@@ -11481,6 +11486,13 @@ export const it = {
     pair_device_failed:
       "Impossibile completare l'associazione. Ricomincia dalla tua app desktop. Il tuo account non è cambiato.",
     plan_continue_as_free: "Continua come gratuito",
+    plan_value_subtitle: "Ogni piano mantiene la tua posta cifrata e senza pubblicità. I piani a pagamento aggiungono spazio, alias e domini personali.",
+    plan_specs_star: "50 GB · 15 alias · 5 domini",
+    plan_specs_nova: "500 GB · Alias illimitati · 30 domini",
+    plan_specs_supernova: "5 TB · Alias illimitati · Domini illimitati",
+    plan_terms_year: "{{price}} all'anno. Il piano si rinnova automaticamente finché non lo annulli nelle Impostazioni.",
+    plan_terms_month: "{{price}} al mese. Il piano si rinnova automaticamente finché non lo annulli nelle Impostazioni.",
+    plan_free_includes: "Free include 1 GB di spazio, 3 alias e 1 dominio personalizzato.",
     academic_offer_sent:
       "Link di verifica inviato a {{ email }}. Dopo il clic, il codice apparirà nelle Impostazioni, sezione Fatturazione.",
     academic_offer_headline: "Studente o giornalista?",

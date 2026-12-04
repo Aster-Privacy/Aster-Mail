@@ -28,13 +28,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { use_should_reduce_motion } from "@/provider";
-import { use_i18n } from "@/lib/i18n/context";
 import {
-  ONBOARDING_PHASES,
   page_variants,
   page_transition,
-  phase_for_step,
-  type OnboardingPhase,
 } from "@/components/register/register_types";
 
 export const Alert = ({ message }: AlertProps) => {
@@ -75,60 +71,6 @@ export const CopyIcon = () => (
   </svg>
 );
 
-interface OnboardingProgressProps {
-  phase: OnboardingPhase;
-}
-
-export const OnboardingProgress = ({ phase }: OnboardingProgressProps) => {
-  const { t } = use_i18n();
-  const current_index = ONBOARDING_PHASES.indexOf(phase);
-
-  return (
-    <ol
-      aria-label={t("auth.onboarding_progress_label")}
-      className="grid w-full grid-cols-4 gap-2"
-    >
-      {ONBOARDING_PHASES.map((item, index) => {
-        const is_current = index === current_index;
-        const is_reached = index <= current_index;
-
-        return (
-          <li
-            key={item}
-            aria-current={is_current ? "step" : undefined}
-            className="flex min-w-0 flex-col gap-2"
-          >
-            <span
-              aria-hidden="true"
-              className="block h-[3px] w-full rounded-full"
-              style={{
-                backgroundColor: is_reached
-                  ? "var(--accent-color)"
-                  : "var(--aster-island-divider, rgba(127, 127, 127, 0.18))",
-              }}
-            />
-            <span
-              className={cn(
-                "truncate text-[12px] leading-4",
-                is_current ? "font-medium text-txt-primary" : "text-txt-muted",
-              )}
-            >
-              {t(PHASE_LABEL_KEYS[item])}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-};
-
-const PHASE_LABEL_KEYS = {
-  account: "auth.onboarding_phase_account",
-  security: "auth.onboarding_phase_security",
-  plan: "auth.onboarding_phase_plan",
-  setup: "auth.onboarding_phase_setup",
-} as const;
-
 type StepShellWidth = "narrow" | "wide" | "full";
 
 interface StepShellProps {
@@ -138,8 +80,9 @@ interface StepShellProps {
   children: React.ReactNode;
   wide?: boolean;
   width?: StepShellWidth;
-  hide_progress?: boolean;
   header_trailing?: React.ReactNode;
+  on_back?: () => void;
+  back_label?: string;
 }
 
 const SHELL_WIDTHS: Record<StepShellWidth, string> = {
@@ -155,12 +98,22 @@ export const StepShell = ({
   children,
   wide = false,
   width,
-  hide_progress = false,
   header_trailing,
+  on_back,
+  back_label,
 }: StepShellProps) => {
   const reduce_motion = use_should_reduce_motion();
-  const phase = phase_for_step(step_key);
   const resolved_width = width ?? (wide ? "wide" : "narrow");
+
+  React.useEffect(() => {
+    const previous = document.title;
+
+    document.title = `${title} - Aster`;
+
+    return () => {
+      document.title = previous;
+    };
+  }, [title]);
 
   return (
     <motion.div
@@ -174,30 +127,42 @@ export const StepShell = ({
     >
       <div className="flex w-full flex-col items-stretch text-start">
         <div className="flex items-center justify-between gap-3">
-          <img
-            alt="Aster"
-            className="h-6 select-none"
-            decoding="async"
-            draggable={false}
-            src="/text_logo.png"
-          />
+          <div className="flex items-center gap-2">
+            {on_back && (
+              <button
+                aria-label={back_label}
+                className="-ms-2 flex h-10 w-10 items-center justify-center rounded-[10px] text-txt-primary transition-colors hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+                type="button"
+                onClick={on_back}
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-6 w-6 rtl:-scale-x-100"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M5 12h14M5 12l6 6M5 12l6-6" />
+                </svg>
+              </button>
+            )}
+            <img
+              alt="Aster"
+              className="h-6 select-none"
+              decoding="async"
+              draggable={false}
+              src="/text_logo.png"
+            />
+          </div>
           {header_trailing}
         </div>
-        {phase && !hide_progress && (
-          <div
-            className={cn(
-              "mt-7",
-              resolved_width === "full" && "mx-auto w-full max-w-[440px]",
-            )}
-          >
-            <OnboardingProgress phase={phase} />
-          </div>
-        )}
         <div
           className={cn(
-            "mt-8",
-            resolved_width === "full" &&
-              "mx-auto w-full max-w-[640px] text-center",
+            "mt-10",
+            resolved_width === "full" && "mx-auto w-full",
           )}
         >
           <h1 className="select-none text-[24px] font-semibold leading-8 tracking-[-0.01em] text-txt-primary">
@@ -338,6 +303,48 @@ export const OnboardingInput = React.forwardRef<
 ));
 
 OnboardingInput.displayName = "OnboardingInput";
+
+interface OnboardingFieldProps {
+  label: string;
+  html_for: string;
+  hint?: React.ReactNode;
+  error?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}
+
+export const OnboardingField = ({
+  label,
+  html_for,
+  hint,
+  error,
+  children,
+  className,
+}: OnboardingFieldProps) => (
+  <div className={cn("aster_field", className)}>
+    <label className="aster_field_label" htmlFor={html_for}>
+      {label}
+    </label>
+    {children}
+    {error ? (
+      <p
+        className="px-1 text-[13px] leading-5"
+        id={`${html_for}_error`}
+        role="alert"
+        style={{ color: "var(--color-danger)" }}
+      >
+        {error}
+      </p>
+    ) : hint ? (
+      <p
+        className="px-1 text-[13px] leading-5 text-txt-muted"
+        id={`${html_for}_hint`}
+      >
+        {hint}
+      </p>
+    ) : null}
+  </div>
+);
 
 interface SkipLinkProps {
   label: string;
