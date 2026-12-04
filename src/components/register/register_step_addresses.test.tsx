@@ -34,7 +34,7 @@ const api = vi.hoisted(() => ({ create_alias: vi.fn() }));
 vi.mock("@/components/auth/turnstile_widget", () => ({
   TURNSTILE_SITE_KEY: "test-site-key",
   TurnstileWidget: forwardRef<unknown, { on_verify: (token: string) => void }>(
-    (props, ref) => {
+    function MockTurnstileWidget(props, ref) {
       widget.on_verify = props.on_verify;
       useImperativeHandle(ref, () => ({
         refresh: widget.refresh,
