@@ -12653,6 +12653,7 @@ export const de = {
     panel_hide_month: "Monat ausblenden",
     panel_empty_day: "Nichts geplant. Klicke auf eine Uhrzeit, um einen Termin hinzuzufügen.",
     panel_upcoming: "Demnächst",
+    birthday_title: "Geburtstag von {{name}}",
     panel_save_failed: "Der Termin konnte nicht gespeichert werden. Versuche es erneut.",
     panel_show_less: "Weniger anzeigen",
     panel_timeline_hint: "Tagesansicht. Klicke auf eine Uhrzeit oder ziehe darüber, um einen Termin hinzuzufügen.",

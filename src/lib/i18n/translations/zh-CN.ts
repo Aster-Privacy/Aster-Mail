@@ -11159,6 +11159,7 @@ export const zh_CN = {
     panel_hide_month: "隐藏月份",
     panel_empty_day: "没有安排。要添加活动，请点击一个时间。",
     panel_upcoming: "即将到来",
+    birthday_title: "{{name}}的生日",
     panel_save_failed: "无法保存活动。请重试。",
     panel_show_less: "收起",
     panel_timeline_hint: "当天时间线。要添加活动，请点击或拖动选择时间。",

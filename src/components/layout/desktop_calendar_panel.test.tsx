@@ -53,6 +53,9 @@ const h = vi.hoisted(() => ({
   agenda_calls: [] as { account_id: string | null }[],
   locked: false,
   has_vault: true,
+  preferences: {} as Record<string, unknown>,
+  contacts: [] as unknown[],
+  load_contacts: vi.fn(),
   open_external: vi.fn(),
   open_calendar_externally: vi.fn(),
   create_event: vi.fn(),
@@ -63,6 +66,7 @@ vi.mock("@/contexts/auth/use_auth_hook", () => ({
 }));
 
 vi.mock("@/components/layout/use_desktop_agenda", () => ({
+  AGENDA_REFRESH_INTERVAL_MS: 300_000,
   use_desktop_agenda: (options: { account_id: string | null }) => {
     h.agenda_calls.push({ account_id: options.account_id });
 
@@ -72,13 +76,24 @@ vi.mock("@/components/layout/use_desktop_agenda", () => ({
 
 vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({
-    preferences: { time_format: "24h", calendar_week_starts_on: "monday" },
+    preferences: {
+      time_format: "24h",
+      calendar_week_starts_on: "monday",
+      ...h.preferences,
+    },
   }),
+}));
+
+vi.mock("@/services/contact_suggestion_pool", () => ({
+  get_cached_suggestion_pool: () => null,
+  load_suggestion_pool: h.load_contacts,
+  subscribe_suggestion_pool: () => () => {},
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({
-    t: (key: string) => key,
+    t: (key: string, params?: { name?: string }) =>
+      params?.name ? `${key}:${params.name}` : key,
     language: "en",
   }),
 }));
@@ -249,6 +264,10 @@ describe("DesktopCalendarPanel", () => {
     h.agenda_calls.length = 0;
     h.locked = false;
     h.has_vault = true;
+    h.preferences = {};
+    h.contacts = [];
+    h.load_contacts.mockReset();
+    h.load_contacts.mockImplementation(() => Promise.resolve(h.contacts));
     h.open_external.mockReset();
     h.open_calendar_externally.mockReset();
     h.create_event.mockReset();
@@ -266,10 +285,136 @@ describe("DesktopCalendarPanel", () => {
     container.remove();
   });
 
+  const contact_born_in = (days_ahead: number, name = "Robin") => {
+    const day = new Date();
+
+    day.setDate(day.getDate() + days_ahead);
+    const month = String(day.getMonth() + 1).padStart(2, "0");
+    const date = String(day.getDate()).padStart(2, "0");
+
+    return {
+      id: `contact_${name}`,
+      first_name: name,
+      last_name: "Vale",
+      birthday: `--${month}-${date}`,
+    };
+  };
+
+  const all_day = () =>
+    container.querySelector('[data-testid="desktop_calendar_all_day"]');
+  const upcoming = () =>
+    container.querySelector('[data-testid="desktop_calendar_upcoming"]');
+
+  it("shows a contact birthday that falls today", async () => {
+    h.contacts = [contact_born_in(0)];
+    await render();
+
+    expect(all_day()?.textContent).toContain(
+      "calendar.birthday_title:Robin Vale",
+    );
+    expect(
+      container.querySelector('[data-testid="desktop_calendar_empty_day"]'),
+    ).toBeNull();
+  });
+
+  it("lists a contact birthday in the coming days", async () => {
+    h.contacts = [contact_born_in(3)];
+    await render();
+
+    expect(upcoming()?.textContent).toContain(
+      "calendar.birthday_title:Robin Vale",
+    );
+  });
+
+  it.each(["calendar_birthdays_hidden", "calendar_birthdays_removed"])(
+    "loads no contacts when %s is on",
+    async (setting) => {
+      h.preferences = { [setting]: true };
+      h.contacts = [contact_born_in(0)];
+      await render();
+
+      expect(text()).not.toContain("calendar.birthday_title");
+      expect(h.load_contacts).not.toHaveBeenCalled();
+    },
+  );
+
+  it("hides saved birthday events when birthdays are hidden", async () => {
+    h.preferences = { calendar_birthdays_hidden: true };
+    h.agenda.events = [
+      make_event({ title: "Sam turns 30", event_kind: "birthday" }),
+    ];
+    await render();
+
+    expect(text()).not.toContain("Sam turns 30");
+  });
+
+  it("shows birthdays before the account has any calendar", async () => {
+    h.agenda.status = "empty";
+    h.agenda.calendars = [];
+    h.agenda.calendar_count = 0;
+    h.contacts = [contact_born_in(1)];
+    await render();
+
+    expect(upcoming()?.textContent).toContain(
+      "calendar.birthday_title:Robin Vale",
+    );
+  });
+
+  it("opens a birthday and goes back", async () => {
+    h.contacts = [contact_born_in(0)];
+    await render();
+    await click(all_day()?.querySelector("button"));
+
+    expect(text()).toContain("calendar.birthday_title:Robin Vale");
+    expect(find_button("common.back")).toBeDefined();
+    expect(find_button("calendar.panel_open_event")).toBeUndefined();
+  });
+
+  it("does not draw a draft when there is no calendar to hold it", async () => {
+    h.agenda.status = "empty";
+    h.agenda.calendars = [];
+    h.agenda.calendar_count = 0;
+    h.contacts = [contact_born_in(1)];
+    await render();
+    const grid = container.querySelector(
+      '[data-testid="desktop_calendar_grid"]',
+    );
+
+    await act(async () => {
+      grid?.dispatchEvent(
+        new MouseEvent("pointerdown", {
+          bubbles: true,
+          button: 0,
+          clientY: 480,
+        }),
+      );
+      grid?.dispatchEvent(
+        new MouseEvent("pointerup", { bubbles: true, button: 0, clientY: 480 }),
+      );
+    });
+
+    expect(grid).not.toBeNull();
+    expect(
+      container.querySelector('[data-testid="desktop_calendar_draft"]'),
+    ).toBeNull();
+  });
+
+  it("loads contacts again when the page becomes visible", async () => {
+    await render();
+    h.contacts = [contact_born_in(0)];
+
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    expect(text()).toContain("calendar.birthday_title:Robin Vale");
+  });
+
   it("does not load anything before the panel first opens", async () => {
     await render(false);
 
     expect(h.agenda_calls).toHaveLength(0);
+    expect(h.load_contacts).not.toHaveBeenCalled();
   });
 
   it("asks a signed-out user to sign in", async () => {

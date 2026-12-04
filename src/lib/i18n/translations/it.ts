@@ -12560,6 +12560,7 @@ export const it = {
     panel_hide_month: "Nascondi mese",
     panel_empty_day: "Nessun impegno. Per aggiungere un evento, fai clic su un orario.",
     panel_upcoming: "In arrivo",
+    birthday_title: "Compleanno di {{name}}",
     panel_save_failed: "Impossibile salvare l'evento. Riprova.",
     panel_show_less: "Mostra meno",
     panel_timeline_hint: "Cronologia del giorno. Per aggiungere un evento, fai clic su un orario o trascina.",

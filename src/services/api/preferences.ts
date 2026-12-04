@@ -91,6 +91,9 @@ export interface UserPreferences {
   date_format: string;
   time_format: "12h" | "24h";
   calendar_week_starts_on?: WeekStartPreference;
+  calendar_birthdays_hidden?: boolean;
+  calendar_birthdays_removed?: boolean;
+  calendar_birthdays_color?: string;
   relative_dates: boolean;
   emoji_skin_tone: SkinTone;
   compose_from_selected_alias: boolean;

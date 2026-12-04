@@ -12258,6 +12258,7 @@ export const hi = {
     panel_hide_month: "महीना छिपाएं",
     panel_empty_day: "कुछ भी निर्धारित नहीं है। इवेंट जोड़ने के लिए, किसी समय पर क्लिक करें।",
     panel_upcoming: "आगामी",
+    birthday_title: "{{name}} का जन्मदिन",
     panel_save_failed: "इवेंट सहेजा नहीं जा सका। फिर से कोशिश करें।",
     panel_show_less: "कम दिखाएं",
     panel_timeline_hint: "दिन की टाइमलाइन। इवेंट जोड़ने के लिए, किसी समय पर क्लिक करें या खींचें।",
