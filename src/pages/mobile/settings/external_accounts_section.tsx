@@ -452,7 +452,7 @@ export function ExternalAccountsSection({
                   key={opt.value}
                   className={`rounded-xl px-3.5 py-2 text-[13px] font-medium transition-colors ${
                     state.form_sync_frequency === opt.value
-                      ? "text-white"
+                      ? "text-[var(--accent-fg,#ffffff)]"
                       : "bg-[var(--bg-secondary)] text-[var(--text-secondary)]"
                   }`}
                   style={
@@ -531,7 +531,7 @@ export function ExternalAccountsSection({
                           >
                             {is_selected && (
                               <CheckIcon
-                                className="h-3 w-3 text-white"
+                                className="h-3 w-3 text-[var(--accent-fg,#ffffff)]"
                                 strokeWidth={2.5}
                               />
                             )}

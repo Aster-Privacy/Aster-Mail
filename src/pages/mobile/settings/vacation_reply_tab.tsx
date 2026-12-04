@@ -317,7 +317,7 @@ export function VacationReplyTab() {
 
           <div className="flex gap-2">
             <button
-              className="flex-1 rounded-xl py-3 text-[14px] font-semibold text-white disabled:opacity-50"
+              className="flex-1 rounded-xl py-3 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
               disabled={
                 is_saving_vacation ||
                 !vacation_subject.trim() ||

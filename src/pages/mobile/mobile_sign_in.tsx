@@ -560,7 +560,7 @@ export default function MobileSignInPage() {
                   >
                     {remember_me && (
                       <svg
-                        className="h-3 w-3 text-white"
+                        className="h-3 w-3 text-[var(--accent-fg,#ffffff)]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="3"

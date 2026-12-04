@@ -56,7 +56,9 @@ export function BillingSegmented<T extends string>({
                 backgroundColor: is_active
                   ? "var(--accent-blue)"
                   : "transparent",
-                color: is_active ? "#ffffff" : "var(--text-tertiary)",
+                color: is_active
+                  ? "var(--accent-fg, #ffffff)"
+                  : "var(--text-tertiary)",
               }}
               type="button"
               onClick={() => on_change(option.id)}

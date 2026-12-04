@@ -94,7 +94,7 @@ const CHIP_CLASS =
 function chip_style(is_active: boolean): CSSProperties {
   return {
     backgroundColor: is_active ? "var(--accent-blue)" : "var(--aster-hover)",
-    color: is_active ? "#ffffff" : "var(--text-secondary)",
+    color: is_active ? "var(--accent-fg, #ffffff)" : "var(--text-secondary)",
   };
 }
 

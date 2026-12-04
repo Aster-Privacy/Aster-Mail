@@ -253,7 +253,7 @@
   letter-spacing: 0.012em;
   line-height: 1;
   white-space: nowrap;
-  color: #fff;
+  color: var(--accent-fg, #ffffff);
   background:
     radial-gradient(
       120% 180% at 30% -30%,

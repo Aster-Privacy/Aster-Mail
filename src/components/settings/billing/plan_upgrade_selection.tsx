@@ -348,7 +348,9 @@ export function PlanUpgradeSelection({
                     backgroundColor: active
                       ? "var(--accent-blue)"
                       : "transparent",
-                    color: active ? "#fff" : "var(--text-tertiary)",
+                    color: active
+                      ? "var(--accent-fg, #ffffff)"
+                      : "var(--text-tertiary)",
                   }}
                   type="button"
                   onClick={() => set_plan_type(type)}
@@ -379,7 +381,9 @@ export function PlanUpgradeSelection({
                     backgroundColor: active
                       ? "var(--accent-blue)"
                       : "transparent",
-                    color: active ? "#ffffff" : "var(--text-tertiary)",
+                    color: active
+                      ? "var(--accent-fg, #ffffff)"
+                      : "var(--text-tertiary)",
                   }}
                   type="button"
                   onClick={() => set_billing_period(p)}

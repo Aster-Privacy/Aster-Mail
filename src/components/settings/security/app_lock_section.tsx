@@ -788,7 +788,7 @@ function SetupPinModal({
                 className={cn(
                   "text-xs mt-0.5",
                   chosen_mode === "numeric"
-                    ? "text-white/70"
+                    ? "text-[var(--accent-fg,#ffffff)]/70"
                     : "text-txt-muted",
                 )}
               >
@@ -811,7 +811,9 @@ function SetupPinModal({
               <div
                 className={cn(
                   "text-xs mt-0.5",
-                  chosen_mode === "text" ? "text-white/70" : "text-txt-muted",
+                  chosen_mode === "text"
+                    ? "text-[var(--accent-fg,#ffffff)]/70"
+                    : "text-txt-muted",
                 )}
               >
                 {t("settings.app_lock_mode_text_desc")}

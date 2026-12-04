@@ -182,7 +182,7 @@ export function ContactFormView({
           {contact ? t("common.edit") : t("common.add_contact")}
         </span>
         <button
-          className="rounded-[var(--aster-radius-control)] px-4 py-1.5 text-[14px] font-semibold text-white disabled:opacity-40"
+          className="rounded-[var(--aster-radius-control)] px-4 py-1.5 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-40"
           disabled={!first_email || is_saving}
           style={{
             background:

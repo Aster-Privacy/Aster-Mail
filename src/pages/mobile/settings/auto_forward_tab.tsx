@@ -351,7 +351,7 @@ export function AutoForwardTab() {
     <>
       <div className="px-4 pt-3">
         <button
-          className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-white"
+          className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
           style={{
             background:
               "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
@@ -625,7 +625,7 @@ function MobilePendingDestination({
           onChange={(e) => state.set_code(e.target.value)}
         />
         <button
-          className="rounded-lg px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50"
+          className="rounded-lg px-3 py-1.5 text-[12px] font-medium text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
           disabled={!state.can_confirm}
           style={{ backgroundColor: "var(--mobile-accent)" }}
           type="submit"

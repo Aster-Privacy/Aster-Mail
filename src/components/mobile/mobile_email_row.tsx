@@ -509,7 +509,10 @@ export const MobileEmailRow = memo(function MobileEmailRow(
                   : { type: "spring", stiffness: 500, damping: 25 }
               }
             >
-              <CheckIcon className="h-5 w-5 text-white" strokeWidth={2.5} />
+              <CheckIcon
+                className="h-5 w-5 text-[var(--accent-fg,#ffffff)]"
+                strokeWidth={2.5}
+              />
             </motion.div>
           )}
         </div>
@@ -526,7 +529,10 @@ export const MobileEmailRow = memo(function MobileEmailRow(
                   : { type: "spring", stiffness: 500, damping: 25 }
               }
             >
-              <CheckIcon className="h-3 w-3 text-white" strokeWidth={2.5} />
+              <CheckIcon
+                className="h-3 w-3 text-[var(--accent-fg,#ffffff)]"
+                strokeWidth={2.5}
+              />
             </motion.div>
           )}
         </div>

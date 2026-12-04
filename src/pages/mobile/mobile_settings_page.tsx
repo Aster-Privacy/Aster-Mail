@@ -592,7 +592,7 @@ function MobileSettingsPage() {
                         />
                       </div>
                       <button
-                        className="mt-2.5 w-full rounded-xl py-2 text-[13px] font-semibold text-white"
+                        className="mt-2.5 w-full rounded-xl py-2 text-[13px] font-semibold text-[var(--accent-fg,#ffffff)]"
                         style={{
                           background:
                             "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",

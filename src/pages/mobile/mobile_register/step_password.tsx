@@ -197,7 +197,9 @@ export function StepPassword({
                 type="button"
                 onClick={() => reg.set_remember_me(!reg.remember_me)}
               >
-                {reg.remember_me && <CheckIcon />}
+                {reg.remember_me && (
+                  <CheckIcon color_class="text-[var(--accent-fg,#ffffff)]" />
+                )}
               </button>
               <span className="text-sm text-[var(--text-secondary)]">
                 {reg.t("auth.keep_signed_in")}

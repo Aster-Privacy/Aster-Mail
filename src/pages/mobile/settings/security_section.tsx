@@ -558,7 +558,7 @@ export function SecuritySection({
                     key={opt.value}
                     className={`rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium ${
                       preferences.session_timeout_minutes === opt.value
-                        ? "text-white"
+                        ? "text-[var(--accent-fg,#ffffff)]"
                         : "bg-[var(--mobile-bg-card-hover)] text-[var(--text-secondary)]"
                     }`}
                     style={
@@ -600,7 +600,7 @@ export function SecuritySection({
                     key={opt.value}
                     className={`rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium ${
                       preferences.key_rotation_hours === opt.value
-                        ? "text-white"
+                        ? "text-[var(--accent-fg,#ffffff)]"
                         : "bg-[var(--mobile-bg-card-hover)] text-[var(--text-secondary)]"
                     }`}
                     style={
@@ -628,7 +628,7 @@ export function SecuritySection({
                     key={opt.value}
                     className={`rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium ${
                       preferences.key_history_limit === opt.value
-                        ? "text-white"
+                        ? "text-[var(--accent-fg,#ffffff)]"
                         : "bg-[var(--mobile-bg-card-hover)] text-[var(--text-secondary)]"
                     }`}
                     style={
@@ -811,7 +811,7 @@ export function SecuritySection({
                   {t("common.cancel")}
                 </button>
                 <motion.button
-                  className="flex flex-1 items-center justify-center rounded-xl py-3 text-[15px] font-semibold text-white disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center rounded-xl py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
                   disabled={
                     !current_password ||
                     !new_password ||

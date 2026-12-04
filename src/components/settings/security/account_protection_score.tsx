@@ -47,7 +47,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 const STATUS_BUTTON_STYLES: Record<SecurityStatus, string> = {
   weak: "bg-red-600 hover:bg-red-700 text-white",
   fair: "bg-orange-500 hover:bg-orange-600 text-white",
-  partial: "bg-blue-600 hover:bg-blue-700 text-white",
+  partial: "bg-blue-600 hover:bg-blue-700 text-[var(--accent-fg,#ffffff)]",
   strong: "bg-green-600 hover:bg-green-700 text-white",
 };
 
