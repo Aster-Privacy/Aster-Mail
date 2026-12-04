@@ -48,7 +48,8 @@ type LocaleShape = Record<string, Record<string, unknown>>;
 const base = en as unknown as LocaleShape;
 
 function placeholders(value: string): string[] {
-  const found = value.match(/\{\{\s*[\w.]+\s*\}\}/g) ?? [];
+  const found =
+    value.match(/\{\{\s*[\w.]+\s*\}\}|(?<!\{)\{\s*[\w.]+\s*\}(?!\})/g) ?? [];
 
   return [
     ...new Set(found.map((token) => token.replace(/[{}\s]/g, ""))),
