@@ -350,7 +350,7 @@ function route_header_labels(disposition: ImportDisposition): void {
 
   if (own_folder && names.length > 0) {
     disposition.custom_labels = [names[0]];
-    disposition.tag_names = [...disposition.tag_names, ...names.slice(1)];
+    disposition.tag_names = [...disposition.tag_names, ...names];
     disposition.is_archived = false;
 
     return;

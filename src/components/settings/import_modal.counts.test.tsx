@@ -99,6 +99,7 @@ vi.mock("@/lib/i18n/context", () => ({
 }));
 
 vi.mock("@/services/api/email_import", () => ({
+  link_imported_routing: vi.fn(async () => ({ data: { linked_count: 1 } })),
   create_import_job: vi.fn(async () => ({ data: { id: "job-1" } })),
   update_import_job: vi.fn(async () => ({})),
   check_duplicates: vi.fn(async (_job: string, hashes: string[]) => ({
@@ -163,7 +164,10 @@ vi.mock("@/services/import/repair_threads", () => ({
 
 import { ImportModal } from "./import_modal";
 
-import { update_import_job } from "@/services/api/email_import";
+import {
+  link_imported_routing,
+  update_import_job,
+} from "@/services/api/email_import";
 import { compute_message_id_hash } from "@/services/import/parser";
 
 function mbox_message(
@@ -269,7 +273,15 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
     );
     expect(created_folders).toEqual(["Clients", "Archive"]);
     expect(created_tags.sort()).toEqual(
-      ["Chat", "Draft", "Projects", "Taxes, 2025", "Team"].sort(),
+      [
+        "Archive",
+        "Chat",
+        "Clients",
+        "Draft",
+        "Projects",
+        "Taxes, 2025",
+        "Team",
+      ].sort(),
     );
     expect(stored_tag_tokens.get("team-chat@example.com")).toEqual([
       "tag-Chat",
@@ -283,7 +295,7 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
     expect(text).toContain('settings.duplicates_skipped {"count":1}');
     expect(text).toContain('settings.import_drafts_chats_skipped {"count":3}');
     expect(text).toContain('settings.import_invalid_skipped {"count":1}');
-    expect(text).toContain('settings.import_labels_created {"count":5}');
+    expect(text).toContain('settings.import_labels_created {"count":7}');
     expect(text).not.toContain("settings.import_labels_skipped");
 
     expect(update_import_job).toHaveBeenLastCalledWith("job-1", {
@@ -353,6 +365,39 @@ describe("ImportModal skip counts and Gmail labels (integration)", () => {
       await flush();
     }
   }
+
+  it("labels messages that an earlier import already stored", async () => {
+    const filed = await compute_message_id_hash(
+      "filed@example.com",
+      "test-identity-key",
+    );
+    const inbox = await compute_message_id_hash(
+      "inbox@example.com",
+      "test-identity-key",
+    );
+
+    duplicate_hashes.add(filed);
+    duplicate_hashes.add(inbox);
+    vi.mocked(link_imported_routing).mockClear();
+
+    await select_mbox(
+      mbox_message("filed", "Archived,Work") +
+        mbox_message("inbox", "Inbox,Home"),
+    );
+    await wait_for("common.import_complete");
+
+    expect(stored_ids).toEqual([]);
+    expect(
+      vi.mocked(link_imported_routing).mock.calls.flatMap((call) => call[1]),
+    ).toEqual([
+      {
+        message_id_hash: filed,
+        folder_token: "tok-Work",
+        tag_tokens: ["tag-Work"],
+      },
+      { message_id_hash: inbox, tag_tokens: ["tag-Home"] },
+    ]);
+  });
 
   async function press(label: string, role = "button"): Promise<void> {
     const target = Array.from(
