@@ -67,7 +67,7 @@ describe("account chrome shared with every Aster web app", () => {
       '<div className="hidden sm:flex flex-shrink-0 items-center">',
     );
     expect(top_bar).toMatch(
-      /ref=\{account_tip_anchor\}\s+className="relative"/,
+      /ref=\{account_tip_anchor\}\s+className="relative ms-1 sm:ms-2"/,
     );
     expect(top_bar).toContain(
       'className={`account_avatar_ring inline-flex leading-none ${is_paid_plan ? "plan_ring" : ""}`}',

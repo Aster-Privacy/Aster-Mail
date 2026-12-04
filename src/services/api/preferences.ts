@@ -1038,7 +1038,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   show_side_panel: true,
   strip_exif_on_compose: true,
   send_error_reports: true,
-  thread_count_position: "right",
+  thread_count_position: "left",
   compose_window_mode: "default",
   reactions_enabled: true,
   show_reply_buttons: true,
