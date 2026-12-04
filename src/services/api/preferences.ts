@@ -423,8 +423,8 @@ async function encrypt_preferences(
   );
 
   return {
-    encrypted: btoa(String.fromCharCode(...new Uint8Array(encrypted))),
-    nonce: btoa(String.fromCharCode(...nonce)),
+    encrypted: array_to_base64(encrypted),
+    nonce: array_to_base64(nonce),
   };
 }
 

@@ -226,4 +226,30 @@ describe("preferences persistence", () => {
       server_writes.every((w) => w.conversation_grouping !== undefined),
     ).toBe(true);
   });
+
+  it("keeps a change pending when it is too large for a page-hide request", async () => {
+    await mount();
+
+    const large_key = "calendar_birthdays_name" as keyof UserPreferences;
+    const large_value = "x".repeat(70 * 1024) as never;
+
+    await act(async () => {
+      captured.update_preference(large_key, large_value);
+    });
+    await flush();
+
+    await act(async () => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+    await flush();
+
+    expect(fetch_spy).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    });
+    await flush();
+
+    expect(server_writes.some((w) => w[large_key] === large_value)).toBe(true);
+  });
 });
