@@ -10235,7 +10235,7 @@ export const zh_CN = {
     plan_specs_supernova: "5 TB · 无限别名 · 无限域名",
     plan_terms_year: "每年 {{price}}。在“设置”中取消之前，您的套餐会自动续订。",
     plan_terms_month: "每月 {{price}}。在“设置”中取消之前，您的套餐会自动续订。",
-    plan_free_includes: "Free 包含 1 GB 存储空间、3 个别名和 1 个自定义域名。",
+    plan_free_includes: "Free 包含 10 GB 存储空间、5 个别名和 1 个自定义域名。",
     academic_offer_sent:
       "验证链接已发送至 {{ email }}。点击后，优惠码将显示在设置的账单页面中。",
     academic_offer_headline: "学生或记者？",

@@ -11198,7 +11198,7 @@ export const en: Translations = {
     plan_specs_supernova: "5 TB · Unlimited aliases · Unlimited domains",
     plan_terms_year: "{{price}} every year. Your plan renews automatically until you cancel in Settings.",
     plan_terms_month: "{{price}} every month. Your plan renews automatically until you cancel in Settings.",
-    plan_free_includes: "Free includes 1 GB of storage, 3 aliases, and 1 custom domain.",
+    plan_free_includes: "Free includes 10 GB of storage, 5 aliases, and 1 custom domain.",
     academic_offer_sent:
       "Verification link sent to {{ email }}. Click it and your discount code will appear in Settings under Billing.",
     academic_offer_headline: "Student or journalist?",

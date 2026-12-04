@@ -7531,7 +7531,7 @@ export const id: Translations = {
     plan_specs_supernova: "5 TB · Alias tanpa batas · Domain tanpa batas",
     plan_terms_year: "{{price}} per tahun. Paket Anda diperpanjang otomatis hingga Anda membatalkannya di Pengaturan.",
     plan_terms_month: "{{price}} per bulan. Paket Anda diperpanjang otomatis hingga Anda membatalkannya di Pengaturan.",
-    plan_free_includes: "Free mencakup penyimpanan 1 GB, 3 alias, dan 1 domain kustom.",
+    plan_free_includes: "Free mencakup penyimpanan 10 GB, 5 alias, dan 1 domain kustom.",
     academic_offer_sent:
       "Tautan verifikasi dikirim ke {{ email }}. Klik tautan tersebut; kode diskon akan muncul di Pengaturan, bagian Penagihan.",
     academic_offer_headline: "Mahasiswa atau jurnalis?",

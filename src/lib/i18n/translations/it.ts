@@ -11492,7 +11492,7 @@ export const it = {
     plan_specs_supernova: "5 TB · Alias illimitati · Domini illimitati",
     plan_terms_year: "{{price}} all'anno. Il piano si rinnova automaticamente finché non lo annulli nelle Impostazioni.",
     plan_terms_month: "{{price}} al mese. Il piano si rinnova automaticamente finché non lo annulli nelle Impostazioni.",
-    plan_free_includes: "Free include 1 GB di spazio, 3 alias e 1 dominio personalizzato.",
+    plan_free_includes: "Free include 10 GB di spazio, 5 alias e 1 dominio personalizzato.",
     academic_offer_sent:
       "Link di verifica inviato a {{ email }}. Dopo il clic, il codice apparirà nelle Impostazioni, sezione Fatturazione.",
     academic_offer_headline: "Studente o giornalista?",

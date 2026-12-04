@@ -10973,7 +10973,7 @@ export const ko = {
     plan_specs_supernova: "5TB · 무제한 별칭 · 무제한 도메인",
     plan_terms_year: "연 {{price}}. 설정에서 해지할 때까지 요금제가 자동으로 갱신됩니다.",
     plan_terms_month: "월 {{price}}. 설정에서 해지할 때까지 요금제가 자동으로 갱신됩니다.",
-    plan_free_includes: "Free에는 1GB 저장 공간, 별칭 3개, 맞춤 도메인 1개가 포함됩니다.",
+    plan_free_includes: "Free에는 10GB 저장 공간, 별칭 5개, 맞춤 도메인 1개가 포함됩니다.",
     academic_offer_sent:
       "{{ email }}(으)로 인증 링크를 보냈습니다. 클릭하면 설정의 결제 항목에 할인 코드가 표시됩니다.",
     academic_offer_headline: "학생 또는 기자이신가요?",

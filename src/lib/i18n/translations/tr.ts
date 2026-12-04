@@ -11327,7 +11327,7 @@ export const tr = {
     plan_specs_supernova: "5 TB · Sınırsız takma ad · Sınırsız alan adı",
     plan_terms_year: "Yılda {{price}}. Planınız, Ayarlar'dan iptal edene kadar otomatik olarak yenilenir.",
     plan_terms_month: "Ayda {{price}}. Planınız, Ayarlar'dan iptal edene kadar otomatik olarak yenilenir.",
-    plan_free_includes: "Free planı 1 GB depolama, 3 takma ad ve 1 özel alan adı içerir.",
+    plan_free_includes: "Free planı 10 GB depolama, 5 takma ad ve 1 özel alan adı içerir.",
     academic_offer_sent:
       "Doğrulama bağlantısı {{ email }} adresine gönderildi. Tıkladıktan sonra kodunuz Ayarlar'da Faturalama bölümünde görünecek.",
     academic_offer_headline: "Öğrenci veya gazeteci misiniz?",

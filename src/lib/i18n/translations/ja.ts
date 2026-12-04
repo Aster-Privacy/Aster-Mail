@@ -11162,7 +11162,7 @@ export const ja = {
     plan_specs_supernova: "5 TB · エイリアス無制限 · ドメイン無制限",
     plan_terms_year: "年額 {{price}}。設定で解約するまでプランは自動的に更新されます。",
     plan_terms_month: "月額 {{price}}。設定で解約するまでプランは自動的に更新されます。",
-    plan_free_includes: "Free には 1 GB のストレージ、エイリアス 3 個、カスタムドメイン 1 個が含まれます。",
+    plan_free_includes: "Free には 10 GB のストレージ、エイリアス 5 個、カスタムドメイン 1 個が含まれます。",
     academic_offer_sent:
       "{{ email }} に認証リンクを送信しました。クリックすると設定の「請求」に割引コードが表示されます。",
     academic_offer_headline: "学生・ジャーナリストの方へ",

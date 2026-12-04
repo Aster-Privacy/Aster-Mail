@@ -11579,7 +11579,7 @@ export const fr = {
     plan_specs_supernova: "5 To · Alias illimités · Domaines illimités",
     plan_terms_year: "{{price}} par an. Votre forfait se renouvelle automatiquement jusqu'à ce que vous le résiliiez dans Réglages.",
     plan_terms_month: "{{price}} par mois. Votre forfait se renouvelle automatiquement jusqu'à ce que vous le résiliiez dans Réglages.",
-    plan_free_includes: "Free comprend 1 Go de stockage, 3 alias et 1 domaine personnalisé.",
+    plan_free_includes: "Free comprend 10 Go de stockage, 5 alias et 1 domaine personnalisé.",
     academic_offer_sent:
       "Lien de vérification envoyé à {{ email }}. Après le clic, votre code apparaîtra dans Paramètres, section Facturation.",
     academic_offer_headline: "Étudiant ou journaliste ?",

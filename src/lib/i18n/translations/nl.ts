@@ -11432,7 +11432,7 @@ export const nl = {
     plan_specs_supernova: "5 TB · Onbeperkt aliassen · Onbeperkt domeinen",
     plan_terms_year: "{{price}} per jaar. Je abonnement wordt automatisch verlengd tot je het opzegt in Instellingen.",
     plan_terms_month: "{{price}} per maand. Je abonnement wordt automatisch verlengd tot je het opzegt in Instellingen.",
-    plan_free_includes: "Free bevat 1 GB opslag, 3 aliassen en 1 eigen domein.",
+    plan_free_includes: "Free bevat 10 GB opslag, 5 aliassen en 1 eigen domein.",
     academic_offer_sent:
       "Verificatielink verstuurd naar {{ email }}. Na de klik verschijnt je kortingscode in Instellingen onder Facturering.",
     academic_offer_headline: "Student of journalist?",

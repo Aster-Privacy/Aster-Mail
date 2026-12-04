@@ -11574,7 +11574,7 @@ export const de = {
     plan_specs_supernova: "5 TB · Unbegrenzte Aliasse · Unbegrenzte Domains",
     plan_terms_year: "{{price}} pro Jahr. Dein Tarif verlängert sich automatisch, bis du ihn in den Einstellungen kündigst.",
     plan_terms_month: "{{price}} pro Monat. Dein Tarif verlängert sich automatisch, bis du ihn in den Einstellungen kündigst.",
-    plan_free_includes: "Free enthält 1 GB Speicher, 3 Aliasse und 1 eigene Domain.",
+    plan_free_includes: "Free enthält 10 GB Speicher, 5 Aliasse und 1 eigene Domain.",
     academic_offer_sent:
       "Verifizierungslink an {{ email }} gesendet. Nach dem Klick erscheint Ihr Rabattcode in den Einstellungen unter Abrechnung.",
     academic_offer_headline: "Studierend oder Journalist?",

@@ -11413,7 +11413,7 @@ export const pt_br = {
     plan_specs_supernova: "5 TB · Aliases ilimitados · Domínios ilimitados",
     plan_terms_year: "{{price}} por ano. Seu plano é renovado automaticamente até você cancelar em Configurações.",
     plan_terms_month: "{{price}} por mês. Seu plano é renovado automaticamente até você cancelar em Configurações.",
-    plan_free_includes: "O Free inclui 1 GB de armazenamento, 3 aliases e 1 domínio personalizado.",
+    plan_free_includes: "O Free inclui 10 GB de armazenamento, 5 aliases e 1 domínio personalizado.",
     academic_offer_sent:
       "Link de verificação enviado para {{ email }}. Clique nele e seu código de desconto aparecerá em Configurações, em Cobrança.",
     academic_offer_headline: "Estudante ou jornalista?",
