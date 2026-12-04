@@ -20,6 +20,7 @@
 //
 import { on_vault_cleared } from "./memory_key_store";
 import { capture_publish_owner, publish_owner_is_current } from "./publish_owner";
+import { RatchetLookupUnavailableError } from "./ratchet_lookup_outcome";
 import { LaneKeyRecordRefusedError } from "./ratchet_types";
 import {
   LANE_KEY_LIFETIME_SECONDS,
@@ -41,9 +42,10 @@ const LANE_KEY_API = "/crypto/v1/ratchet/lane-key";
 const RECIPIENT_CACHE_MS = 10 * 60 * 1000;
 const OWN_REFRESH_MS = 60 * 1000;
 
-export class LaneKeyLookupUnavailableError extends Error {
+export class LaneKeyLookupUnavailableError extends RatchetLookupUnavailableError {
   constructor() {
-    super("lane key lookup unavailable");
+    super();
+    this.message = "lane key lookup unavailable";
     this.name = "LaneKeyLookupUnavailableError";
   }
 }
