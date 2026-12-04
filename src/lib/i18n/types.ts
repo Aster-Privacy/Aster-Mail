@@ -9881,6 +9881,23 @@ export interface MailTranslations {
 }
 
 export interface AuthTranslations {
+  keys_encrypted_before_storage: string;
+  onboarding_progress_label: string;
+  onboarding_phase_account: string;
+  onboarding_phase_security: string;
+  onboarding_phase_plan: string;
+  onboarding_phase_setup: string;
+  mail_mobile_platforms: string;
+  mail_desktop_platforms: string;
+  download_apps_sync_note: string;
+  custom_domain_later_note: string;
+  notifications_private_note: string;
+  turn_on_notifications: string;
+  keys_step_desc: string;
+  recovery_codes_only_way: string;
+  password_requirements: string;
+  password_zero_knowledge_note: string;
+  terms_footer_continue: string;
   account_chooser_title: string;
   account_chooser_body: string;
   account_chooser_empty: string;

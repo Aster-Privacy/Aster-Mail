@@ -21,12 +21,13 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import { motion, AnimatePresence } from "framer-motion";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { Island, Spinner } from "@aster/ui";
 
 import {
   TurnstileWidget,
   TURNSTILE_SITE_KEY,
 } from "@/components/auth/turnstile_widget";
-import { Spinner } from "@/components/ui/spinner";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { EyeIcon, EyeSlashIcon } from "@/components/auth/auth_styles";
 import { SparkleOverlay } from "@/components/ui/sparkle_overlay";
@@ -34,6 +35,7 @@ import { show_toast } from "@/components/toast/simple_toast";
 import {
   CopyIcon,
   OnboardingButton,
+  OnboardingNote,
   OnboardingInput,
   SkipLink,
   StepShell,
@@ -56,7 +58,7 @@ export const RegisterStepRecoveryCodes = ({
       title={reg.t("auth.save_recovery_codes")}
     >
       {reg.session_issue && (
-        <p className="mb-4 w-full text-sm text-txt-secondary">
+        <p className="mb-4 w-full text-[14px] text-txt-secondary">
           {reg.t("auth.account_created_sign_in_pending")}
         </p>
       )}
@@ -75,8 +77,8 @@ export const RegisterStepRecoveryCodes = ({
       )}
 
       <div className="w-full">
-        <div className="mb-2 flex h-8 items-center justify-between">
-          <span className="text-sm font-medium text-txt-secondary">
+        <div className="mb-2 flex h-8 items-center justify-between px-1">
+          <span className="text-[13px] font-medium text-txt-secondary">
             {reg.t("auth.n_recovery_codes", {
               count: reg.recovery_codes.length,
             })}
@@ -104,11 +106,11 @@ export const RegisterStepRecoveryCodes = ({
             </button>
           </div>
         </div>
-        <div className="flex flex-col gap-2">
+        <Island divided padding="none">
           {reg.recovery_codes.map((code, index) => (
             <button
               key={index}
-              className="relative flex w-full items-center gap-3 overflow-hidden rounded-xl border border-transparent bg-[var(--aster-field-bg)] px-4 py-2.5 text-start transition-colors hover:bg-[var(--aster-field-hover)]"
+              className="relative flex min-h-[44px] w-full items-center gap-3 overflow-hidden px-4 py-2.5 text-start transition-colors hover:bg-[var(--aster-hover)]"
               type="button"
               onClick={() => {
                 if (reg.is_key_visible) {
@@ -118,11 +120,11 @@ export const RegisterStepRecoveryCodes = ({
                 }
               }}
             >
-              <span className="w-4 flex-shrink-0 text-xs tabular-nums text-txt-muted">
+              <span className="w-4 flex-shrink-0 text-[13px] tabular-nums text-txt-muted">
                 {index + 1}
               </span>
               <span
-                className="min-w-0 flex-1 overflow-hidden whitespace-nowrap font-mono text-sm tracking-wide text-txt-primary notranslate"
+                className="min-w-0 flex-1 overflow-hidden whitespace-nowrap font-mono text-[14px] tracking-wide text-txt-primary notranslate"
                 style={{
                   filter: reg.is_key_visible ? "none" : "blur(4px)",
                   transition: "filter 0.2s ease",
@@ -135,11 +137,19 @@ export const RegisterStepRecoveryCodes = ({
               <SparkleOverlay is_active={!reg.is_key_visible} />
             </button>
           ))}
-        </div>
+        </Island>
       </div>
 
+      <OnboardingNote
+        className="mt-3"
+        icon={<ExclamationTriangleIcon />}
+        tone="warning"
+      >
+        {reg.t("auth.recovery_codes_only_way")}
+      </OnboardingNote>
+
       <OnboardingButton
-        className="mt-4 w-full"
+        className="mt-7 w-full"
         disabled={reg.is_downloading_key}
         is_loading={reg.is_downloading_key}
         variant="primary"
@@ -215,13 +225,15 @@ export const RegisterStepRecoveryEmailVerification = ({
     >
       {!reg.is_email_verified && (
         <>
-          <div className="flex w-full items-center gap-3 rounded-lg border border-transparent bg-black/[0.05] px-3 py-2.5 dark:bg-white/[0.08]">
-            <Spinner size="sm" />
-            <span className="text-sm text-txt-secondary">
-              {reg.t("auth.waiting_for_verification")}
-            </span>
-          </div>
-          <p className="mt-2 text-xs leading-relaxed text-txt-muted">
+          <Island padding="md">
+            <div aria-live="polite" className="flex items-center gap-3">
+              <Spinner size="sm" />
+              <span className="text-[14px] text-txt-secondary">
+                {reg.t("auth.waiting_for_verification")}
+              </span>
+            </div>
+          </Island>
+          <p className="mt-3 px-1 text-[13px] leading-5 text-txt-muted">
             {reg.t("common.check_spam_folder_note")}
           </p>
 
@@ -267,9 +279,13 @@ export const RegisterStepRecoveryEmail = ({
       title={reg.t("auth.password_recovery_email")}
     >
       {reg.recovery_email_required && (
-        <div className="mb-4 w-full rounded-lg bg-amber-500 px-4 py-3 text-center text-sm font-medium text-black">
+        <OnboardingNote
+          className="mb-4"
+          icon={<ExclamationTriangleIcon />}
+          tone="warning"
+        >
           {reg.t("auth.recovery_email_required_notice")}
-        </div>
+        </OnboardingNote>
       )}
 
       <OnboardingInput
@@ -296,10 +312,10 @@ export const RegisterStepRecoveryEmail = ({
         {reg.recovery_email_error && (
           <motion.p
             animate={{ opacity: 1 }}
-            className="mt-2 text-start text-xs"
+            className="mt-2 px-1 text-start text-[13px]"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
-            style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
+            style={{ color: "var(--color-danger)" }}
             transition={{ duration: 0.15 }}
           >
             {reg.recovery_email_error}
@@ -365,10 +381,10 @@ export const RegisterStepRecoveryEmailGate = ({
         {reg.recovery_email_error && (
           <motion.p
             animate={{ opacity: 1 }}
-            className="mt-2 text-start text-xs"
+            className="mt-2 px-1 text-start text-[13px]"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
-            style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
+            style={{ color: "var(--color-danger)" }}
             transition={{ duration: 0.15 }}
           >
             {reg.recovery_email_error}

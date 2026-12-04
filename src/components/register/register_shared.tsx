@@ -22,30 +22,36 @@ import type { AlertProps } from "@/components/register/register_types";
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { Island, IslandRow } from "@aster/ui";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { use_should_reduce_motion } from "@/provider";
+import { use_i18n } from "@/lib/i18n/context";
 import {
+  ONBOARDING_PHASES,
   page_variants,
   page_transition,
+  phase_for_step,
+  type OnboardingPhase,
 } from "@/components/register/register_types";
 
-export const Alert = ({ message, is_dark }: AlertProps) => {
+export const Alert = ({ message }: AlertProps) => {
   const reduce_motion = use_should_reduce_motion();
 
   return (
     <motion.div
       animate={{ opacity: 1 }}
-      className="w-full mt-6"
+      className="mt-5 w-full"
       exit={{ opacity: 0 }}
       initial={reduce_motion ? false : { opacity: 0 }}
       transition={{ duration: reduce_motion ? 0 : 0.15 }}
     >
       <p
-        className="text-sm text-center"
-        style={{ color: is_dark ? "#f87171" : "#dc2626" }}
+        className="text-center text-sm"
+        role="alert"
+        style={{ color: "var(--color-danger)" }}
       >
         {message}
       </p>
@@ -69,13 +75,78 @@ export const CopyIcon = () => (
   </svg>
 );
 
+interface OnboardingProgressProps {
+  phase: OnboardingPhase;
+}
+
+export const OnboardingProgress = ({ phase }: OnboardingProgressProps) => {
+  const { t } = use_i18n();
+  const current_index = ONBOARDING_PHASES.indexOf(phase);
+
+  return (
+    <ol
+      aria-label={t("auth.onboarding_progress_label")}
+      className="grid w-full grid-cols-4 gap-2"
+    >
+      {ONBOARDING_PHASES.map((item, index) => {
+        const is_current = index === current_index;
+        const is_reached = index <= current_index;
+
+        return (
+          <li
+            key={item}
+            aria-current={is_current ? "step" : undefined}
+            className="flex min-w-0 flex-col gap-2"
+          >
+            <span
+              aria-hidden="true"
+              className="block h-[3px] w-full rounded-full"
+              style={{
+                backgroundColor: is_reached
+                  ? "var(--accent-color)"
+                  : "var(--aster-island-divider, rgba(127, 127, 127, 0.18))",
+              }}
+            />
+            <span
+              className={cn(
+                "truncate text-[12px] leading-4",
+                is_current ? "font-medium text-txt-primary" : "text-txt-muted",
+              )}
+            >
+              {t(PHASE_LABEL_KEYS[item])}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+};
+
+const PHASE_LABEL_KEYS = {
+  account: "auth.onboarding_phase_account",
+  security: "auth.onboarding_phase_security",
+  plan: "auth.onboarding_phase_plan",
+  setup: "auth.onboarding_phase_setup",
+} as const;
+
+type StepShellWidth = "narrow" | "wide" | "full";
+
 interface StepShellProps {
   step_key: string;
   title: string;
-  subtitle: string;
+  subtitle?: React.ReactNode;
   children: React.ReactNode;
   wide?: boolean;
+  width?: StepShellWidth;
+  hide_progress?: boolean;
+  header_trailing?: React.ReactNode;
 }
+
+const SHELL_WIDTHS: Record<StepShellWidth, string> = {
+  narrow: "max-w-[440px]",
+  wide: "max-w-[560px]",
+  full: "max-w-[1080px]",
+};
 
 export const StepShell = ({
   step_key,
@@ -83,33 +154,135 @@ export const StepShell = ({
   subtitle,
   children,
   wide = false,
-}: StepShellProps) => (
-  <motion.div
-    key={step_key}
-    animate="animate"
-    className={`w-full ${wide ? "max-w-[520px]" : "max-w-[400px]"}`}
-    exit="exit"
-    initial="initial"
-    transition={page_transition}
-    variants={page_variants}
-  >
-    <div className="flex flex-col items-start px-4 text-start">
-      <img
-        alt="Aster"
-        className="h-7 select-none"
-        decoding="async"
-        draggable={false}
-        src="/text_logo.png"
+  width,
+  hide_progress = false,
+  header_trailing,
+}: StepShellProps) => {
+  const reduce_motion = use_should_reduce_motion();
+  const phase = phase_for_step(step_key);
+  const resolved_width = width ?? (wide ? "wide" : "narrow");
+
+  return (
+    <motion.div
+      key={step_key}
+      animate="animate"
+      className={cn("w-full", SHELL_WIDTHS[resolved_width])}
+      exit="exit"
+      initial={reduce_motion ? false : "initial"}
+      transition={reduce_motion ? { duration: 0 } : page_transition}
+      variants={page_variants}
+    >
+      <div className="flex w-full flex-col items-stretch text-start">
+        <div className="flex items-center justify-between gap-3">
+          <img
+            alt="Aster"
+            className="h-6 select-none"
+            decoding="async"
+            draggable={false}
+            src="/text_logo.png"
+          />
+          {header_trailing}
+        </div>
+        {phase && !hide_progress && (
+          <div
+            className={cn(
+              "mt-7",
+              resolved_width === "full" && "mx-auto w-full max-w-[440px]",
+            )}
+          >
+            <OnboardingProgress phase={phase} />
+          </div>
+        )}
+        <div
+          className={cn(
+            "mt-8",
+            resolved_width === "full" &&
+              "mx-auto w-full max-w-[640px] text-center",
+          )}
+        >
+          <h1 className="select-none text-[24px] font-semibold leading-8 tracking-[-0.01em] text-txt-primary">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="mt-2 select-none text-[15px] leading-6 text-txt-secondary">
+              {subtitle}
+            </p>
+          )}
+        </div>
+        <div className="mt-7 w-full">{children}</div>
+      </div>
+    </motion.div>
+  );
+};
+
+interface OptionListItem {
+  id: string;
+  label: React.ReactNode;
+  description?: React.ReactNode;
+  icon?: React.ReactNode;
+  value?: React.ReactNode;
+  on_press?: () => void;
+  href?: string;
+  disabled?: boolean;
+  trailing?: React.ReactNode;
+}
+
+interface OptionListProps {
+  items: OptionListItem[];
+  aria_label?: string;
+}
+
+export const OptionList = ({ items, aria_label }: OptionListProps) => (
+  <Island divided aria-label={aria_label} role="group">
+    {items.map((item) => (
+      <IslandRow
+        key={item.id}
+        chevron={!item.trailing}
+        description={item.description}
+        disabled={item.disabled}
+        href={item.href}
+        icon={item.icon}
+        label={item.label}
+        on_press={item.on_press}
+        rel={item.href ? "noopener noreferrer" : undefined}
+        target={item.href ? "_blank" : undefined}
+        trailing={item.trailing}
+        value={item.value}
       />
-      <h1 className="mt-5 select-none text-base font-semibold text-txt-primary">
-        {title}
-      </h1>
-      <p className="mt-1.5 select-none text-sm leading-relaxed text-txt-tertiary">
-        {subtitle}
-      </p>
-      <div className="mt-5 w-full">{children}</div>
+    ))}
+  </Island>
+);
+
+interface OnboardingNoteProps {
+  children: React.ReactNode;
+  icon?: React.ReactNode;
+  tone?: "default" | "warning";
+  className?: string;
+}
+
+export const OnboardingNote = ({
+  children,
+  icon,
+  tone = "default",
+  className,
+}: OnboardingNoteProps) => (
+  <Island
+    className={cn("flex items-start gap-3", className)}
+    padding="md"
+    tone={tone}
+  >
+    {icon && (
+      <span
+        aria-hidden="true"
+        className="mt-[1px] flex h-5 w-5 flex-shrink-0 items-center justify-center text-txt-secondary [&>svg]:h-5 [&>svg]:w-5"
+      >
+        {icon}
+      </span>
+    )}
+    <div className="min-w-0 text-[13.5px] leading-5 text-txt-secondary">
+      {children}
     </div>
-  </motion.div>
+  </Island>
 );
 
 type OnboardingButtonVariant = "primary" | "secondary";
@@ -174,7 +347,7 @@ interface SkipLinkProps {
 
 export const SkipLink = ({ label, on_click, disabled }: SkipLinkProps) => (
   <button
-    className="mt-4 w-full text-center text-sm text-txt-tertiary transition-colors hover:text-txt-primary disabled:opacity-50"
+    className="mx-auto mt-4 flex min-h-[40px] w-full items-center justify-center rounded-[10px] text-center text-[14px] font-medium text-txt-secondary transition-colors hover:text-txt-primary disabled:opacity-50"
     disabled={disabled}
     type="button"
     onClick={on_click}

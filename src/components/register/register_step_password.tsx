@@ -21,7 +21,7 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Tooltip } from "@aster/ui";
+import { Island, Tooltip } from "@aster/ui";
 
 import { EyeIcon, EyeSlashIcon } from "@/components/auth/auth_styles";
 import {
@@ -32,6 +32,7 @@ import { PasswordStrengthIndicator } from "@/components/register/password_streng
 import {
   OnboardingButton,
   OnboardingInput,
+  SkipLink,
   StepShell,
 } from "@/components/register/register_shared";
 import { clamp_password } from "@/services/sanitize";
@@ -40,8 +41,9 @@ interface RegisterStepPasswordProps {
   reg: UseRegistrationReturn;
 }
 
-interface OnboardingInputWithEndContentProps
-  extends React.ComponentProps<typeof OnboardingInput> {
+interface OnboardingInputWithEndContentProps extends React.ComponentProps<
+  typeof OnboardingInput
+> {
   end_content: React.ReactNode;
 }
 
@@ -82,16 +84,14 @@ const RuleRow = ({ label, met }: RuleRowProps) => (
   <li className="flex items-center gap-2.5">
     <span
       className={`flex-shrink-0 transition-all duration-200 ${
-        met
-          ? "text-[var(--color-success,#16a34a)]"
-          : "text-txt-muted opacity-40"
+        met ? "text-[var(--color-success)]" : "text-txt-muted opacity-50"
       }`}
     >
       <CheckIcon />
     </span>
     <span
-      className={`text-xs transition-colors duration-200 ${
-        met ? "text-txt-primary" : "text-txt-tertiary"
+      className={`text-[13.5px] transition-colors duration-200 ${
+        met ? "text-txt-primary" : "text-txt-secondary"
       }`}
     >
       {label}
@@ -218,7 +218,12 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           />
         </div>
 
-        <ul className="mt-4 flex flex-col gap-2 px-1">
+        <Island
+          aria-label={reg.t("auth.password_requirements")}
+          as="ul"
+          className="mt-3 flex flex-col gap-2.5"
+          padding="md"
+        >
           <RuleRow
             label={reg.t("auth.password_rule_length")}
             met={has_length}
@@ -229,22 +234,20 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
             met={has_number}
           />
           <RuleRow label={reg.t("auth.passwords_match")} met={has_match} />
-        </ul>
+        </Island>
 
         <AnimatePresence initial={false}>
           {(reg.error || reg.password_breach_warning) && (
             <motion.p
               animate={{ opacity: 1, height: "auto" }}
-              className="overflow-hidden text-start text-xs"
+              className="overflow-hidden px-1 text-start text-[13px]"
               exit={{ opacity: 0, height: 0 }}
               initial={{ opacity: 0, height: 0 }}
               role="alert"
               style={{
                 color: reg.error
-                  ? reg.is_dark
-                    ? "#f87171"
-                    : "#dc2626"
-                  : "var(--color-warning, #f59e0b)",
+                  ? "var(--color-danger)"
+                  : "var(--color-warning)",
               }}
               transition={{ duration: 0.15 }}
             >
@@ -262,25 +265,25 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
         />
 
         <OnboardingButton
-          className="mt-4 w-full"
+          className="mt-6 w-full"
           type="submit"
           variant="primary"
         >
-          {reg.t("common.next")}
+          {reg.t("common.continue")}
         </OnboardingButton>
         {!reg.is_claim && (
-          <OnboardingButton
-            className="mt-2 w-full"
-            type="button"
-            variant="secondary"
-            onClick={() => {
+          <SkipLink
+            label={reg.t("common.back")}
+            on_click={() => {
               reg.set_error("");
               reg.set_step("email");
             }}
-          >
-            {reg.t("common.back")}
-          </OnboardingButton>
+          />
         )}
+
+        <p className="mt-4 px-1 text-center text-[12.5px] leading-5 text-txt-muted">
+          {reg.t("auth.password_zero_knowledge_note")}
+        </p>
       </form>
     </StepShell>
   );

@@ -22,14 +22,12 @@ import type { UseRegistrationReturn } from "@/components/register/hooks/use_regi
 import type { AvailablePlan } from "@/services/api/billing";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { motion } from "framer-motion";
 import { Badge, Button, Input } from "@aster/ui";
 import {
   AcademicCapIcon,
   ArrowTopRightOnSquareIcon,
   ShieldCheckIcon,
   TagIcon,
-  UserGroupIcon,
 } from "@heroicons/react/24/outline";
 
 import {
@@ -75,15 +73,15 @@ import {
   CURRENCY_STORAGE_KEY,
 } from "@/components/settings/billing/billing_constants";
 import { use_currency_rates } from "@/components/settings/billing/use_currency_rates";
-import { OnboardingButton } from "@/components/register/register_shared";
+import {
+  OnboardingButton,
+  OnboardingNote,
+  StepShell,
+} from "@/components/register/register_shared";
 import {
   PlanCheckList,
   PlanHighlightList,
 } from "@/components/settings/billing/plan_highlights";
-import {
-  page_variants,
-  page_transition,
-} from "@/components/register/register_types";
 import { read_offer_prefill } from "@/components/register/academic_offer_prefill";
 import { clear_first_run_plan, restore_first_run_plan } from "@/lib/first_run";
 import { checkout_error_text } from "@/components/settings/billing/checkout_error_text";
@@ -706,12 +704,12 @@ export const RegisterStepPlanSelection = ({
           }}
         />
         <Button
+          className="!h-10 flex-shrink-0 !px-5 !text-[14px]"
           disabled={
             is_finalizing ||
             is_promo_checking ||
             promo_input.trim().length === 0
           }
-          className="!h-10 flex-shrink-0 !px-5 !text-[14px]"
           variant="secondary"
           onClick={handle_apply_promo}
         >
@@ -744,62 +742,135 @@ export const RegisterStepPlanSelection = ({
     </button>
   );
 
-  return (
-    <motion.div
-      key="plan_selection"
-      animate="animate"
-      className="flex flex-col items-center w-full max-w-md md:max-w-6xl px-4 pt-6 pb-10 md:pt-10"
-      exit="exit"
-      initial="initial"
-      transition={page_transition}
-      variants={page_variants}
+  const billed_note = (total_cents: number, save_cents: number) => (
+    <p className="min-h-[20px] text-[13px] leading-5 text-txt-secondary">
+      {billing_period === "yearly"
+        ? t("settings.billing_billed_yearly_total", {
+            amount: format_price(
+              convert_cents(total_cents, currency),
+              currency,
+            ),
+          })
+        : t("settings.plan_billed_monthly")}
+      {billing_period === "yearly" && save_cents > 0 && (
+        <span
+          className="ms-1.5 font-medium"
+          style={{ color: "var(--color-success)" }}
+        >
+          {t("settings.save_yearly", {
+            amount: format_price(convert_cents(save_cents, currency), currency),
+          })}
+        </span>
+      )}
+    </p>
+  );
+
+  const tier_card = ({
+    id,
+    name,
+    description,
+    is_recommended,
+    badge,
+    price_cents,
+    base_price_cents,
+    show_strike,
+    total_cents,
+    save_cents,
+    on_select,
+    features,
+  }: {
+    id: string;
+    name: string;
+    description: string;
+    is_recommended: boolean;
+    badge: string;
+    price_cents: number;
+    base_price_cents: number;
+    show_strike: boolean;
+    total_cents: number;
+    save_cents: number;
+    on_select: () => void;
+    features: React.ReactNode;
+  }) => (
+    <div
+      key={id}
+      className="flex flex-col gap-4 rounded-[var(--aster-radius-control)] p-5"
+      style={{
+        backgroundColor: "var(--aster-field-bg)",
+        boxShadow: is_recommended
+          ? "inset 0 0 0 2px var(--accent-color)"
+          : undefined,
+      }}
     >
-      <img
-        alt="Aster"
-        className="h-7"
-        decoding="async"
-        draggable={false}
-        src="/text_logo.png"
-      />
-
-      <h1 className="mt-5 text-base font-semibold text-txt-primary">
-        {t("auth.plan_selection_title")}
-      </h1>
-      <p className="mt-1.5 max-w-md text-center text-sm leading-relaxed text-txt-tertiary">
-        {t("auth.plan_selection_subtitle")}
-      </p>
-
-      {offer.has_offer && !applied_promo && (
-        <div
-          className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg text-sm font-medium"
-          style={{
-            backgroundColor: "var(--accent-blue)",
-            color: "var(--accent-fg, #ffffff)",
-          }}
-        >
-          <AcademicCapIcon className="w-4 h-4 shrink-0" />
-          {t("auth.plan_academic_discount_note")}
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-2">
+          <h2 className="text-[17px] font-semibold leading-6 text-txt-primary">
+            {name}
+          </h2>
+          {is_recommended && <Badge color="blue">{badge}</Badge>}
         </div>
+        <p className="text-[13px] leading-5 text-txt-muted">{description}</p>
+      </div>
+      <div className="flex flex-col gap-0.5">
+        <div className="flex flex-wrap items-baseline gap-1.5">
+          {show_strike && (
+            <span className="text-[15px] tabular-nums text-txt-muted line-through">
+              {format_price(
+                convert_cents(base_price_cents, currency),
+                currency,
+              )}
+            </span>
+          )}
+          <span className="text-[26px] font-semibold leading-8 tabular-nums text-txt-primary">
+            {format_price(convert_cents(price_cents, currency), currency)}
+          </span>
+          <span className="text-[13px] text-txt-muted">
+            {t("settings.per_month_short")}
+          </span>
+        </div>
+        {billed_note(total_cents, save_cents)}
+      </div>
+      <Button
+        className="w-full"
+        disabled={is_finalizing}
+        size="lg"
+        variant={is_recommended ? "primary" : "secondary"}
+        onClick={on_select}
+      >
+        {t("settings.get_plan", { name })}
+      </Button>
+      <div className="flex flex-1 flex-col pt-1">{features}</div>
+    </div>
+  );
+
+  const offer_note =
+    offer.has_offer && !applied_promo
+      ? t("auth.plan_academic_discount_note")
+      : !offer.has_offer && reg.is_invited && !applied_promo
+        ? referral_discount_percent
+          ? t("auth.plan_referral_discount_percent_note", {
+              percent: referral_discount_percent,
+            })
+          : t("auth.plan_referral_discount_note")
+        : null;
+
+  return (
+    <StepShell
+      step_key="plan_selection"
+      subtitle={t("auth.plan_selection_subtitle")}
+      title={t("auth.plan_selection_title")}
+      width="full"
+    >
+      {offer_note && (
+        <OnboardingNote
+          className="mx-auto mb-5 max-w-[560px]"
+          icon={<AcademicCapIcon />}
+        >
+          {offer_note}
+        </OnboardingNote>
       )}
 
-      {!offer.has_offer && reg.is_invited && !applied_promo && (
-        <div
-          className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg text-sm font-medium"
-          style={{
-            backgroundColor: "var(--accent-blue)",
-            color: "var(--accent-fg, #ffffff)",
-          }}
-        >
-          <AcademicCapIcon className="w-4 h-4 shrink-0" />
-          {referral_discount_percent
-            ? t("auth.plan_referral_discount_percent_note", {
-                percent: referral_discount_percent,
-              })
-            : t("auth.plan_referral_discount_note")}
-        </div>
-      )}
-
-      <div className="mt-6 flex w-full flex-wrap items-center justify-center gap-2">
+      <div className="flex w-full flex-wrap items-center justify-center gap-2">
         <div
           aria-label={t("auth.plan_selection_title")}
           className="aster_segmented"
@@ -856,7 +927,7 @@ export const RegisterStepPlanSelection = ({
         <Select value={currency} onValueChange={handle_currency_change}>
           <SelectTrigger
             aria-label={t("settings.select_currency")}
-            className="h-10 w-auto flex-shrink-0"
+            className="h-9 w-auto flex-shrink-0"
           >
             <SelectValue />
           </SelectTrigger>
@@ -870,231 +941,96 @@ export const RegisterStepPlanSelection = ({
         </Select>
       </div>
 
-      <p className="mt-3 max-w-md text-center text-xs text-txt-muted">
+      {is_loading ? (
+        <div className="mt-10 flex items-center justify-center gap-2 text-txt-secondary">
+          <Spinner size="md" />
+          <span className="text-[14px]">{t("auth.plan_loading")}</span>
+        </div>
+      ) : plan_type === "family" ? (
+        <div className="mx-auto mt-6 grid w-full max-w-[720px] grid-cols-1 gap-3 md:grid-cols-2">
+          {FAMILY_PLAN_TIERS.map((tier) => {
+            const is_yearly = billing_period === "yearly";
+            const base_total = is_yearly
+              ? tier.yearly_cents
+              : tier.monthly_cents;
+            const total = apply_referral_discount(base_total);
+
+            return tier_card({
+              id: tier.id,
+              name: tier.name,
+              description:
+                tier.max_members === 2
+                  ? t("settings.family_duo_tagline")
+                  : t("settings.family_plan_tagline"),
+              is_recommended: Boolean(tier.is_recommended),
+              badge: t("settings.plan_recommended"),
+              price_cents: is_yearly ? Math.round(total / 12) : total,
+              base_price_cents: is_yearly
+                ? Math.round(base_total / 12)
+                : base_total,
+              show_strike: !!referral_discount_percent,
+              total_cents: total,
+              save_cents: is_yearly ? family_yearly_savings_cents(tier) : 0,
+              on_select: () => set_pending_family_tier(tier),
+              features: (
+                <PlanCheckList
+                  rows={(tier.max_members === 2
+                    ? FAMILY_PLAN_DUO_FEATURES
+                    : FAMILY_PLAN_FAMILY_FEATURES
+                  )
+                    .filter((feature) => feature.on)
+                    .slice(0, 6)
+                    .map((feature) => t(feature.label_key))}
+                />
+              ),
+            });
+          })}
+        </div>
+      ) : (
+        <div className="mt-6 grid w-full grid-cols-1 gap-3 md:grid-cols-3">
+          {PLAN_TIERS.map((tier) => {
+            const is_yearly = billing_period === "yearly";
+            const base_total = is_yearly
+              ? tier.yearly_cents
+              : tier.monthly_cents;
+            const total = apply_referral_discount(base_total);
+
+            return tier_card({
+              id: tier.id,
+              name: tier.name,
+              description: t(TIER_DESCRIPTION_KEYS[tier.id] as never) as string,
+              is_recommended: Boolean(tier.is_recommended),
+              badge: t("settings.plan_recommended"),
+              price_cents: is_yearly ? Math.round(total / 12) : total,
+              base_price_cents: is_yearly
+                ? Math.round(base_total / 12)
+                : base_total,
+              show_strike: !!display_discount_percent,
+              total_cents: total,
+              save_cents: is_yearly ? tier.savings_cents : 0,
+              on_select: () => handle_select_tier(tier),
+              features: <PlanHighlightList tier_id={tier.id} />,
+            });
+          })}
+        </div>
+      )}
+
+      <p className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-[13px] text-txt-secondary">
+        <ShieldCheckIcon
+          aria-hidden="true"
+          className="h-4 w-4 flex-shrink-0"
+          style={{ color: "var(--color-success)" }}
+        />
+        <span>
+          {t("settings.money_back_guarantee")} {"\u00b7"}{" "}
+          {t("settings.cancel_anytime")}
+        </span>
+      </p>
+      <p className="mt-1.5 text-center text-[12.5px] text-txt-muted">
         {currency === "usd"
           ? t("settings.prices_in_usd_note")
           : t("settings.prices_converted_note")}
       </p>
-
-      <p
-        className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold"
-        style={{ color: "var(--color-success)" }}
-      >
-        <ShieldCheckIcon aria-hidden="true" className="h-4 w-4 flex-shrink-0" />
-        {t("settings.money_back_guarantee")}
-      </p>
-
-      {is_loading ? (
-        <div className="flex items-center gap-2 mt-10 text-txt-tertiary">
-          <Spinner size="md" />
-          <span className="text-sm">{t("auth.plan_loading")}</span>
-        </div>
-      ) : plan_type === "family" ? (
-        <div className="w-full grid gap-5 mt-10 md:grid-cols-2 max-w-3xl items-stretch">
-          {FAMILY_PLAN_TIERS.map((tier) => {
-            const base_price_cents =
-              billing_period === "yearly"
-                ? tier.yearly_cents
-                : tier.monthly_cents;
-            const price_cents = apply_referral_discount(base_price_cents);
-            const features = (
-              tier.max_members === 2
-                ? FAMILY_PLAN_DUO_FEATURES
-                : FAMILY_PLAN_FAMILY_FEATURES
-            ).map((feature) => ({
-              label: t(feature.label_key),
-              on: feature.on,
-              icon: feature.icon,
-            }));
-
-            return (
-              <div
-                key={tier.id}
-                className={`relative rounded-3xl border flex flex-col gap-6 p-7 transition-colors duration-300 ${
-                  tier.is_recommended
-                    ? "plan_galaxy z-10"
-                    : "border-edge-secondary bg-surf-tertiary hover:border-edge-primary"
-                }`}
-              >
-                {tier.is_recommended && (
-                  <span className="plan_galaxy_badge absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
-                    {t("settings.plan_recommended")}
-                  </span>
-                )}
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-2">
-                    <UserGroupIcon
-                      className={`w-5 h-5 ${tier.is_recommended ? "plan_galaxy_text_primary" : "text-txt-primary"}`}
-                    />
-                    <h3
-                      className={`text-lg font-bold ${tier.is_recommended ? "plan_galaxy_text_primary" : "text-txt-primary"}`}
-                    >
-                      {tier.name}
-                    </h3>
-                  </div>
-                  <div className="flex items-baseline gap-1.5 flex-wrap">
-                    {referral_discount_percent && (
-                      <span className="text-lg font-medium leading-none text-txt-muted line-through">
-                        {format_price(
-                          convert_cents(base_price_cents, currency),
-                          currency,
-                        )}
-                      </span>
-                    )}
-                    <span className="text-[40px] font-bold leading-none tracking-tight text-txt-primary">
-                      {format_price(
-                        convert_cents(price_cents, currency),
-                        currency,
-                      )}
-                    </span>
-                    <span className="text-sm text-txt-muted">
-                      {billing_period === "monthly"
-                        ? t("settings.per_month_short")
-                        : t("settings.per_year_short")}
-                    </span>
-                    {billing_period === "yearly" && (
-                      <Badge className="ms-1" color="green">
-                        {t("settings.save_yearly", {
-                          amount: format_price(
-                            convert_cents(
-                              family_yearly_savings_cents(tier),
-                              currency,
-                            ),
-                            currency,
-                          ),
-                        })}
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="text-[13px] leading-relaxed text-txt-tertiary">
-                    {tier.max_members === 2
-                      ? t("settings.family_duo_tagline")
-                      : t("settings.family_plan_tagline")}
-                  </p>
-                </div>
-                <div className="flex-1">
-                  <PlanCheckList
-                    rows={features
-                      .filter((feat) => feat.on)
-                      .map((feat) => feat.label)}
-                  />
-                </div>
-                <OnboardingButton
-                  className={`w-full ${tier.is_recommended ? "plan_galaxy_cta" : ""}`}
-                  disabled={is_finalizing}
-                  variant={tier.is_recommended ? "primary" : "secondary"}
-                  onClick={() => set_pending_family_tier(tier)}
-                >
-                  {t("settings.get_plan", { name: tier.name })}
-                </OnboardingButton>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="w-full grid gap-5 mt-10 md:grid-cols-3 max-w-5xl items-stretch">
-          {PLAN_TIERS.map((tier) => {
-            const is_yearly = billing_period === "yearly";
-            const base_cents = is_yearly
-              ? tier.yearly_cents
-              : tier.monthly_cents;
-            const cents = apply_referral_discount(base_cents);
-            const monthly_view_cents = is_yearly
-              ? Math.round(cents / 12)
-              : cents;
-            const base_monthly_view_cents = is_yearly
-              ? Math.round(base_cents / 12)
-              : base_cents;
-            const saves = is_yearly ? tier.savings_cents : 0;
-            const description = t(
-              TIER_DESCRIPTION_KEYS[tier.id] as never,
-            ) as string;
-
-            return (
-              <div
-                key={tier.id}
-                className={`relative rounded-3xl border flex flex-col gap-5 p-7 transition-colors duration-300 ${
-                  tier.is_recommended
-                    ? "plan_galaxy z-10 md:-my-2 md:py-9"
-                    : "border-edge-secondary bg-surf-tertiary hover:border-edge-primary"
-                }`}
-              >
-                {tier.is_recommended && (
-                  <span className="plan_galaxy_badge absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
-                    {t("settings.plan_most_popular")}
-                  </span>
-                )}
-                <div className="flex flex-col gap-2">
-                  <h3
-                    className={`text-lg font-bold leading-tight ${tier.is_recommended ? "plan_galaxy_text_primary" : "text-txt-primary"}`}
-                  >
-                    {tier.name}
-                  </h3>
-                  <p className="text-[13px] leading-relaxed text-txt-tertiary">
-                    {description}
-                  </p>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex items-baseline gap-1.5 flex-wrap">
-                    {display_discount_percent ? (
-                      <span className="text-lg font-medium leading-none text-txt-muted line-through">
-                        {format_price(
-                          convert_cents(base_monthly_view_cents, currency),
-                          currency,
-                        )}
-                      </span>
-                    ) : null}
-                    <span className="text-[40px] font-bold leading-none tracking-tight text-txt-primary">
-                      {format_price(
-                        convert_cents(monthly_view_cents, currency),
-                        currency,
-                      )}
-                    </span>
-                    <span className="text-sm text-txt-muted">
-                      {t("settings.per_month_short")}
-                    </span>
-                  </div>
-                  <div className="flex min-h-[22px] flex-wrap items-center gap-2 text-[13px] text-txt-secondary">
-                    <span>
-                      {is_yearly
-                        ? t("settings.billing_billed_yearly_total", {
-                            amount: format_price(
-                              convert_cents(cents, currency),
-                              currency,
-                            ),
-                          })
-                        : t("settings.plan_billed_monthly")}
-                    </span>
-                    {saves > 0 && (
-                      <Badge color="green">
-                        {t("settings.save_yearly", {
-                          amount: format_price(
-                            convert_cents(saves, currency),
-                            currency,
-                          ),
-                        })}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-
-                <OnboardingButton
-                  className={`w-full ${tier.is_recommended ? "plan_galaxy_cta" : ""}`}
-                  disabled={is_finalizing}
-                  variant={tier.is_recommended ? "primary" : "secondary"}
-                  onClick={() => handle_select_tier(tier)}
-                >
-                  {t("settings.get_plan", { name: tier.name })}
-                </OnboardingButton>
-
-                <div className="h-px w-full bg-edge-secondary opacity-60" />
-
-                <PlanHighlightList tier_id={tier.id} />
-              </div>
-            );
-          })}
-        </div>
-      )}
 
       {pending_family_tier && (
         <PlanPaymentMethodModal
@@ -1180,39 +1116,28 @@ export const RegisterStepPlanSelection = ({
         />
       )}
 
-      <div className="mt-8 flex w-full max-w-md flex-col items-center gap-4">
-        <div className="flex w-full flex-col gap-2 sm:flex-row">
-          <OnboardingButton
-            className="w-full sm:flex-1"
-            disabled={is_finalizing}
-            variant="secondary"
-            onClick={handle_continue_free}
-          >
-            {t("auth.plan_continue_as_free")}
-          </OnboardingButton>
-          <OnboardingButton
-            as_child
-            className="w-full sm:flex-1"
-            variant="secondary"
-          >
-            <a
-              href={pricing_comparison_url()}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              <span>{t("auth.plan_view_full_features")}</span>
-              <ArrowTopRightOnSquareIcon className="h-4 w-4" />
-            </a>
-          </OnboardingButton>
-        </div>
-        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-txt-muted">
-          <ShieldCheckIcon
+      <div className="mx-auto mt-8 flex w-full max-w-[440px] flex-col items-center">
+        <OnboardingButton
+          className="w-full"
+          disabled={is_finalizing}
+          variant="secondary"
+          onClick={handle_continue_free}
+        >
+          {t("auth.plan_continue_as_free")}
+        </OnboardingButton>
+        <a
+          className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 text-[14px] font-medium text-txt-secondary hover:text-txt-primary"
+          href={pricing_comparison_url()}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {t("auth.plan_view_full_features")}
+          <ArrowTopRightOnSquareIcon
             aria-hidden="true"
-            className="h-3.5 w-3.5 flex-shrink-0"
+            className="h-4 w-4 rtl:-scale-x-100"
           />
-          <span>{t("auth.no_ads_no_tracking")}</span>
-        </p>
-        <p className="text-center text-xs leading-relaxed text-txt-muted">
+        </a>
+        <p className="mt-3 text-center text-[12.5px] leading-5 text-txt-muted">
           {t("auth.plan_footer_reassurance")}
         </p>
       </div>
@@ -1220,7 +1145,7 @@ export const RegisterStepPlanSelection = ({
       {is_finalizing && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center"
-          style={{ backgroundColor: "rgba(0,0,0,0.45)" }}
+          style={{ backgroundColor: "var(--aster-overlay, rgba(0,0,0,0.45))" }}
         >
           <div className="flex flex-col items-center gap-3">
             <Spinner size="lg" />
@@ -1325,6 +1250,6 @@ export const RegisterStepPlanSelection = ({
           yearly_price_cents={crypto_tier.tier.yearly_cents}
         />
       )}
-    </motion.div>
+    </StepShell>
   );
 };

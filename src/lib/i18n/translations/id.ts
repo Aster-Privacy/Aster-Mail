@@ -6905,6 +6905,22 @@ export const id: Translations = {
   },
 
   auth: {
+    keys_encrypted_before_storage: "Kunci pribadi Anda dienkripsi dengan kata sandi di perangkat ini sebelum disimpan, sehingga Aster tidak dapat membacanya.",
+    onboarding_progress_label: "Progres pendaftaran",
+    onboarding_phase_account: "Akun",
+    onboarding_phase_security: "Keamanan",
+    onboarding_phase_plan: "Paket",
+    onboarding_phase_setup: "Penyiapan",
+    mail_mobile_platforms: "iPhone, iPad, dan Android",
+    mail_desktop_platforms: "Windows, Mac, dan Linux",
+    download_apps_sync_note: "Email, kontak, dan pengaturan Anda tetap sinkron di setiap perangkat tempat Anda masuk.",
+    custom_domain_later_note: "Anda dapat menambahkan domain nanti di Pengaturan.",
+    notifications_private_note: "Anda dapat memilih notifikasi yang diterima kapan saja di Pengaturan.",
+    turn_on_notifications: "Aktifkan notifikasi",
+    keys_step_desc: "Aster sedang membuat kunci enkripsi Anda di perangkat ini. Proses ini memerlukan beberapa detik.",
+    recovery_codes_only_way: "Aster tidak dapat melihat kata sandi atau membaca email Anda. Jika Anda lupa kata sandi, Anda memerlukan kode ini untuk memulihkan akun.",
+    password_requirements: "Persyaratan kata sandi",
+    password_zero_knowledge_note: "Kata sandi Anda tidak pernah keluar dari perangkat ini dalam bentuk yang dapat dibaca, sehingga Aster tidak dapat meresetnya untuk Anda.",
     account_chooser_title: "Pilih akun",
     account_chooser_body:
       "Alamat ini tidak cocok dengan akun yang sedang masuk di perangkat ini. Pilih akun untuk melanjutkan.",
@@ -7156,6 +7172,7 @@ export const id: Translations = {
     switch_domain: "Ganti domain",
     sign_in_domain_hint:
       "Pilih domain yang akan digunakan pada alamat Anda. Jika ragu, kedua pilihan dapat digunakan.",
+    terms_footer_continue: "Dengan melanjutkan, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     terms_footer_next:
       "Dengan mengeklik Berikutnya di atas, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     create_a_password: "Buat kata sandi",

@@ -22,6 +22,7 @@ import type { UseRegistrationReturn } from "@/components/register/hooks/use_regi
 
 import { useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 
 import {
   DropdownMenu,
@@ -35,6 +36,8 @@ import { abuse_message_key } from "@/components/register/hooks/use_registration"
 import {
   OnboardingButton,
   OnboardingInput,
+  OnboardingNote,
+  SkipLink,
   StepShell,
 } from "@/components/register/register_shared";
 
@@ -56,34 +59,24 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
       subtitle={reg.t("auth.welcome_workspace_subtitle")}
       title={reg.t("auth.create_your_account")}
     >
-      <AnimatePresence>
-        {reg.is_abuse_blocked && (
-          <motion.div
-            animate={{ opacity: 1 }}
-            className="mb-4 w-full"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-          >
-            <p
-              className="text-sm text-center"
-              style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
-            >
-              {reg.t(abuse_message_key(reg.abuse_block?.kind ?? null))}
-            </p>
-            {reg.abuse_block?.reference && (
-              <p
-                className="mt-1 text-xs text-center font-mono"
-                style={{ color: reg.is_dark ? "#fca5a5" : "#b91c1c" }}
-              >
-                {reg.t("auth.abuse_block_reference", {
-                  reference: reg.abuse_block.reference,
-                })}
-              </p>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {reg.is_abuse_blocked && (
+        <OnboardingNote
+          className="mb-4"
+          icon={<ExclamationTriangleIcon />}
+          tone="warning"
+        >
+          <span className="block">
+            {reg.t(abuse_message_key(reg.abuse_block?.kind ?? null))}
+          </span>
+          {reg.abuse_block?.reference && (
+            <span className="mt-1 block font-mono text-[12.5px] text-txt-secondary">
+              {reg.t("auth.abuse_block_reference", {
+                reference: reg.abuse_block.reference,
+              })}
+            </span>
+          )}
+        </OnboardingNote>
+      )}
 
       <div className="relative w-full">
         <OnboardingInput
@@ -175,10 +168,10 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
         {reg.error && !reg.is_abuse_blocked && (
           <motion.p
             animate={{ opacity: 1 }}
-            className="mt-2 text-start text-xs"
+            className="mt-2 px-1 text-start text-[13px]"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
-            style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
+            style={{ color: "var(--color-danger)" }}
             transition={{ duration: 0.15 }}
           >
             {reg.error}
@@ -193,14 +186,28 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
         variant="primary"
         onClick={reg.handle_email_next}
       >
-        {reg.t("common.next")}
-      </OnboardingButton>
-      <OnboardingButton as_child className="mt-2" variant="secondary">
-        <a href="/sign-in">{reg.t("common.back")}</a>
+        {reg.t("common.continue")}
       </OnboardingButton>
 
-      <p className="mt-5 text-xs leading-relaxed text-txt-muted">
-        {reg.t("auth.terms_footer_next")}{" "}
+      {reg.is_adding_account && reg.is_authenticated ? (
+        <SkipLink
+          label={reg.t("auth.back_to_inbox")}
+          on_click={reg.handle_cancel_add_account}
+        />
+      ) : null}
+
+      <p className="mt-5 text-center text-[14px] text-txt-secondary">
+        {reg.t("auth.already_have_account")}{" "}
+        <a
+          className="font-medium text-[var(--accent-color)] hover:underline"
+          href="/sign-in"
+        >
+          {reg.t("auth.sign_in")}
+        </a>
+      </p>
+
+      <p className="mt-6 text-center text-[12.5px] leading-5 text-txt-muted">
+        {reg.t("auth.terms_footer_continue")}{" "}
         <a
           className="underline hover:text-txt-primary"
           href={TERMS_URL}
