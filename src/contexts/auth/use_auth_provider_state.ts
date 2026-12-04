@@ -222,9 +222,10 @@ export function use_auth_provider_state() {
 
       if (return_path) params.set("next", return_path);
 
+      show_toast(t("common.session_expired_sign_in"), "error");
       navigate(`/sign-in?${params.toString()}`);
     },
-    [navigate, set_is_adding_account],
+    [navigate, set_is_adding_account, t],
   );
 
   const switch_to_account = useCallback(
@@ -245,6 +246,13 @@ export function use_auth_provider_state() {
 
       try {
         const accounts = await get_all_accounts();
+
+        if (accounts_storage_unreadable()) {
+          show_toast(t("errors.saved_accounts_unavailable"), "error");
+
+          return;
+        }
+
         const target = accounts.find((a) => a.id === account_id);
 
         if (!target) return;
@@ -470,10 +478,17 @@ export function use_auth_provider_state() {
     let nav_target = other ? "/" : "/sign-in";
     let reload_into_survivor = false;
     const keeps_survivor = Boolean(other && current_id);
+    const keeps_saved_list = Boolean(
+      !other && current_id && accounts_storage_unreadable(),
+    );
 
     mark_sign_out_pending(
-      other && current_id
-        ? { kind: "account", account_id: current_id, survivor_id: other.id }
+      current_id && (other || keeps_saved_list)
+        ? {
+            kind: "account",
+            account_id: current_id,
+            survivor_id: other?.id ?? null,
+          }
         : { kind: "all" },
     );
     const fallback_timer = window.setTimeout(() => {
@@ -488,7 +503,7 @@ export function use_auth_provider_state() {
       }
     }, SIGN_OUT_FALLBACK_MS);
 
-    if (!keeps_survivor) mark_explicit_sign_out();
+    if (!keeps_survivor && !keeps_saved_list) mark_explicit_sign_out();
 
     try {
       api_client.begin_intentional_logout();
@@ -499,7 +514,7 @@ export function use_auth_provider_state() {
       }
 
       const release_remote_session = async (): Promise<void> => {
-        if (other && current_id) {
+        if (current_id && (other || keeps_saved_list)) {
           await with_timeout(
             forget_device_account(
               (await get_all_accounts()).find((a) => a.id === current_id)
@@ -587,6 +602,23 @@ export function use_auth_provider_state() {
         }));
         set_is_adding_account(true);
         nav_target = `${await survivor_tab_path(other.id, "/sign-in")}?u=${encodeURIComponent(survivor_local)}`;
+      } else if (keeps_saved_list && current_id) {
+        await run_pending_sign_out({
+          kind: "account",
+          account_id: current_id,
+          survivor_id: null,
+        });
+        api_client.clear_auth_data();
+        set_state((prev) => ({
+          ...prev,
+          user: null,
+          is_loading: false,
+          is_authenticated: false,
+          has_keys: false,
+          accounts: prev.accounts.filter((a) => a.id !== current_id),
+          current_account_id: null,
+        }));
+        nav_target = "/sign-in";
       } else {
         await with_timeout(clear_local_auth_data(), SIGN_OUT_WIPE_BUDGET_MS);
         nav_target = "/sign-in";

@@ -944,6 +944,15 @@ fn refresh_store_read(
     Ok(value)
 }
 
+fn refresh_store_ids(path: &std::path::Path, wrap_key: &[u8; 32]) -> Result<Vec<String>, String> {
+    let mut map = refresh_store_load_at(path, wrap_key)?;
+    let mut ids: Vec<String> = map.keys().cloned().collect();
+
+    ids.sort();
+    zeroize_refresh_map(&mut map);
+    Ok(ids)
+}
+
 fn refresh_store_drop(
     path: &std::path::Path,
     wrap_key: &[u8; 32],
@@ -1867,6 +1876,22 @@ pub fn device_refresh_token_get(
         .ok_or_else(|| "stored sessions could not be unlocked".to_string())?;
 
     refresh_store_read(&path, &wrap_key, &account_id)
+}
+
+#[tauri::command]
+pub fn device_refresh_token_ids(window: tauri::WebviewWindow) -> Result<Vec<String>, String> {
+    require_primary_webview(&window)?;
+
+    let _guard = REFRESH_STORE_LOCK.lock().map_err(|e| e.to_string())?;
+    let path = auth_file_path(REFRESH_FILE_NAME)?;
+
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let wrap_key = wrap_key_load()?
+        .ok_or_else(|| "stored sessions could not be unlocked".to_string())?;
+
+    refresh_store_ids(&path, &wrap_key)
 }
 
 #[tauri::command]
@@ -3145,6 +3170,22 @@ mod tests {
         assert_eq!(refresh_store_read(&path, &key, "account-a").unwrap().as_deref(), Some("refresh-a"));
         assert_eq!(refresh_store_read(&path, &key, "account-b").unwrap().as_deref(), Some("refresh-b"));
         assert_eq!(refresh_store_read(&path, &key, "account-c").unwrap().as_deref(), Some("refresh-c"));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn refresh_store_lists_stored_accounts_without_changing_them() {
+        let path = scratch_path("refresh_list_ids");
+        let key = fresh_key();
+
+        assert!(refresh_store_ids(&path, &key).unwrap().is_empty());
+
+        refresh_store_put(&path, &key, "account-b".to_string(), "refresh-b".to_string()).unwrap();
+        refresh_store_put(&path, &key, "account-a".to_string(), "refresh-a".to_string()).unwrap();
+
+        assert_eq!(refresh_store_ids(&path, &key).unwrap(), vec!["account-a", "account-b"]);
+        assert!(refresh_store_ids(&path, &fresh_key()).is_err());
+        assert_eq!(refresh_store_read(&path, &key, "account-b").unwrap().as_deref(), Some("refresh-b"));
         let _ = std::fs::remove_file(&path);
     }
 

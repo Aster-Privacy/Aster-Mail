@@ -11945,6 +11945,8 @@ export const pt = {
       "Ocorreu um erro do nosso lado. Tente novamente daqui a pouco.",
     invalid_request:
       "Não foi possível processar esse pedido. Atualize a página e tente novamente.",
+    saved_accounts_unavailable:
+      "O Aster não consegue ler as suas contas guardadas neste momento. Continuam neste dispositivo.",
     session_identity_mismatch:
       "Este dispositivo estava com sessão iniciada noutra conta, por isso o Aster terminou a sua sessão para manter as contas separadas. Inicie sessão novamente. Os seus dados permanecem inalterados.",
     vault_rolled_back:

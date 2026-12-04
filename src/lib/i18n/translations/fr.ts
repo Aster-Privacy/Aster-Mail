@@ -11969,6 +11969,8 @@ export const fr = {
       "Un problème est survenu de notre côté. Réessayez dans un instant.",
     invalid_request:
       "Impossible de traiter cette demande. Actualisez la page et réessayez.",
+    saved_accounts_unavailable:
+      "Aster ne peut pas lire vos comptes enregistrés pour le moment. Ils sont toujours sur cet appareil.",
     session_identity_mismatch:
       "Cet appareil était connecté à un autre compte, Aster vous a donc déconnecté pour garder les comptes séparés. Reconnectez-vous. Vos données sont inchangées.",
     vault_rolled_back:

@@ -125,6 +125,20 @@ describe("pending sign-out", () => {
     });
   });
 
+  it("signs out one account without a survivor and keeps the rest", async () => {
+    mark_sign_out_pending({
+      kind: "account",
+      account_id: "acct-a",
+      survivor_id: null,
+    });
+
+    expect(await finish_pending_sign_out()).toBe(true);
+    expect(purge_all_local_data).not.toHaveBeenCalled();
+    expect(calls).toContain("remove:acct-a");
+    expect(calls.some((call) => call.startsWith("switch:"))).toBe(false);
+    expect(localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
+  });
+
   it("treats an unreadable marker as a full wipe", () => {
     localStorage.setItem(PENDING_SIGN_OUT_KEY, "{not json");
     expect(read_pending_sign_out()).toEqual({ kind: "all" });

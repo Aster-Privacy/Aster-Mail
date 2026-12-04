@@ -10525,6 +10525,8 @@ export const zh_CN = {
       "您的私钥在此设备上已锁定。请输入密码以解锁。服务器上的密钥未发生变化。",
     session_expired_login:
       "您的会话已结束。请重新登录以继续。您的数据和草稿已保存在服务器上。",
+    saved_accounts_unavailable:
+      "Aster 暂时无法读取已保存的账户。这些账户仍保存在此设备上。",
     session_identity_mismatch:
       "此设备曾登录另一个账户，为了让账户彼此独立，Aster 已将您退出登录。请重新登录。您的数据未发生变化。",
     vault_rolled_back:

@@ -11886,6 +11886,8 @@ export const it = {
       "Si è verificato un errore da parte nostra. Riprova tra un momento.",
     invalid_request:
       "Impossibile elaborare la richiesta. Aggiorna la pagina e riprova.",
+    saved_accounts_unavailable:
+      "Aster non riesce a leggere i tuoi account salvati in questo momento. Sono ancora su questo dispositivo.",
     session_identity_mismatch:
       "Questo dispositivo era connesso a un altro account, quindi Aster ti ha disconnesso per tenere separati gli account. Accedi di nuovo. I tuoi dati non sono cambiati.",
     vault_rolled_back:

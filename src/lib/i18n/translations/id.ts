@@ -7776,6 +7776,8 @@ export const id: Translations = {
       "Kunci privat Anda terkunci di perangkat ini. Masukkan kata sandi untuk membukanya. Kunci di server tidak berubah.",
     session_expired_login:
       "Sesi Anda telah berakhir. Masuk lagi untuk melanjutkan. Data dan draf Anda tersimpan di server.",
+    saved_accounts_unavailable:
+      "Aster tidak dapat membaca akun tersimpan Anda saat ini. Akun tersebut masih ada di perangkat ini.",
     session_identity_mismatch:
       "Perangkat ini masuk ke akun yang berbeda, sehingga Aster mengeluarkan Anda agar kedua akun tetap terpisah. Masuk lagi. Data Anda tidak berubah.",
     vault_rolled_back:
