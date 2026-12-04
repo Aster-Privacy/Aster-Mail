@@ -58,7 +58,11 @@ import {
   press_control,
   use_press_prefetch,
 } from "@/components/email/hooks/use_press_prefetch";
-import { trust_source_for_display, is_aster_trusted_sender } from "@/lib/utils";
+import {
+  trust_source_for_display,
+  is_aster_trusted_sender,
+  is_spam_reportable,
+} from "@/lib/utils";
 import { use_should_reduce_motion } from "@/provider";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
@@ -339,7 +343,10 @@ export const MobileEmailRow = memo(function MobileEmailRow(
           : undefined,
       snooze: on_snooze ? () => on_snooze(email) : undefined,
       star: on_toggle_star ? () => on_toggle_star(email) : undefined,
-      spam: on_mark_spam ? () => on_mark_spam(email) : undefined,
+      spam:
+        on_mark_spam && (email.is_spam || is_spam_reportable(email))
+          ? () => on_mark_spam(email)
+          : undefined,
       move_to_folder: on_move_to_folder
         ? () => on_move_to_folder(email)
         : undefined,

@@ -116,6 +116,7 @@ import { TwoFactorBanner } from "@/components/onboarding/two_factor_banner";
 import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
 import { use_sender_alias_backfill } from "@/hooks/use_sender_alias_backfill";
 import { use_auth } from "@/contexts/auth/use_auth_hook";
+import { is_spam_reportable } from "@/lib/utils";
 
 type Mailbox =
   | "inbox"
@@ -935,6 +936,8 @@ function MobileInbox({
 
         return;
       }
+
+      if (!is_spam_reportable(email)) return;
 
       request_spam(async () => {
         const success = await actions.mark_as_spam(email);

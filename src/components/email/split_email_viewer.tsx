@@ -42,7 +42,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_skeleton";
 import { use_preferences } from "@/contexts/preferences_context";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
-import { is_system_email } from "@/lib/utils";
+import { is_system_email, is_spam_reportable } from "@/lib/utils";
 import {
   use_email_viewer,
   type ReplyData,
@@ -539,7 +539,8 @@ export function SplitEmailViewer({
             on_read_toggle={viewer.handle_read_toggle}
             on_snooze={on_snooze}
             on_spam={
-              viewer.mail_item?.item_type === "sent"
+              viewer.mail_item?.item_type === "sent" ||
+              !is_spam_reportable(viewer.mail_item ?? {})
                 ? undefined
                 : () => request_spam(viewer.handle_spam)
             }

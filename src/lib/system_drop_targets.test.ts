@@ -108,3 +108,13 @@ describe("system drop verdict", () => {
     expect(system_drop_verdict("archive", {})).toBe("blocked");
   });
 });
+
+describe("system drop verdict for mail that cannot be reported", () => {
+  it("blocks Spam and keeps the other folders available", () => {
+    const source = { location: "inbox" as const, spam_blocked: true };
+
+    expect(system_drop_verdict("spam", source)).toBe("blocked");
+    expect(system_drop_verdict("archive", source)).toBe("accept");
+    expect(system_drop_verdict("trash", source)).toBe("accept");
+  });
+});

@@ -95,6 +95,7 @@ import {
   is_recently_removed,
   note_removed_ids,
 } from "@/services/removed_items";
+import { is_spam_reportable } from "@/lib/utils";
 
 const DB_NAME = "astermail_category_index";
 const STORE_NAME = "indexes";
@@ -147,6 +148,7 @@ export interface CategoryIndexEntry {
   sender_key?: string;
   learned?: string;
   system_locked?: boolean;
+  spam_exempt?: boolean;
 }
 
 export interface CategoryCount {
@@ -2837,6 +2839,7 @@ async function item_to_entry(
           ? metadata?.category_pinned === true && !!metadata?.category
           : known_entry?.category_pinned === true,
       ...(system_locked ? { system_locked: true } : {}),
+      ...(is_spam_reportable(item) ? {} : { spam_exempt: true }),
       is_pinned: item.is_pinned ?? metadata?.is_pinned ?? false,
       ...(snoozed_until ? { snoozed_until } : {}),
       ...(envelope ? { source } : {}),

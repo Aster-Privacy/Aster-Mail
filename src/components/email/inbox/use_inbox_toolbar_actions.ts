@@ -95,6 +95,7 @@ import {
   is_read_ticket_current,
 } from "@/services/read_intent";
 import { report_spam_with_retract } from "@/components/email/viewer_shared/report_phishing";
+import { is_spam_reportable, spam_reportable_only } from "@/lib/utils";
 
 const EMIT_UPDATED_MAX = 200;
 
@@ -327,12 +328,14 @@ export function use_inbox_toolbar_actions({
       update_preference("confirm_before_spam", false, true);
     }
     const email = pending_spam_email;
+
+    if (!is_spam_reportable(email)) return;
     const sender = email.sender_email;
     const is_outgoing =
       is_outgoing_view(current_view) || email.item_type === "sent";
     const same_sender_emails =
       sender && !is_outgoing
-        ? email_state.emails.filter(
+        ? spam_reportable_only(email_state.emails).filter(
             (e) => e.sender_email === sender && e.id !== email.id && !e.is_spam,
           )
         : [];
@@ -785,7 +788,9 @@ export function use_inbox_toolbar_actions({
 
   const perform_toolbar_spam = useCallback(async (): Promise<void> => {
     if (is_drafts_view || is_scheduled_view) return;
-    const selected = email_state.emails.filter((e) => e.is_selected);
+    const selected = spam_reportable_only(
+      email_state.emails.filter((e) => e.is_selected),
+    );
 
     if (selected.length === 0) return;
 
@@ -907,12 +912,18 @@ export function use_inbox_toolbar_actions({
   }, [email_state.emails, remove_email, is_drafts_view, is_scheduled_view, t]);
 
   const handle_toolbar_spam = useCallback((): void => {
+    if (!email_state.emails.some((e) => e.is_selected && is_spam_reportable(e)))
+      return;
     if (!preferences.confirm_before_spam) {
       perform_toolbar_spam();
     } else {
       set_confirmations((prev) => ({ ...prev, show_spam: true }));
     }
-  }, [preferences.confirm_before_spam, perform_toolbar_spam]);
+  }, [
+    email_state.emails,
+    preferences.confirm_before_spam,
+    perform_toolbar_spam,
+  ]);
 
   const confirm_spam = useCallback(async (): Promise<void> => {
     if (dont_ask_spam) {
@@ -1051,7 +1062,9 @@ export function use_inbox_toolbar_actions({
         on_undo: async () => {
           if (is_spam_restore) {
             const unique_senders = new Set(
-              restored.map((e) => e.sender_email).filter(Boolean),
+              spam_reportable_only(restored)
+                .map((e) => e.sender_email)
+                .filter(Boolean),
             );
 
             for (const sender of unique_senders) {
@@ -1067,20 +1080,29 @@ export function use_inbox_toolbar_actions({
             ? { is_spam: true }
             : { is_trashed: true };
 
+          const exempt_ids = new Set(
+            is_spam_restore
+              ? restored
+                  .filter((e) => !is_spam_reportable(e))
+                  .flatMap(expand_email_ids)
+              : [],
+          );
+          const reapply_ids = undo_ids.filter((id) => !exempt_ids.has(id));
+
           const [thread_undo_results, bulk_undo_result] = await Promise.all([
             Promise.all(
               undo_threads.map((tok) =>
                 set_thread_trashed(tok, thread_ids_of(tok), true),
               ),
             ),
-            undo_ids.length > 0
-              ? bulk_update_metadata_by_ids(undo_ids, undo_update).catch(
+            reapply_ids.length > 0
+              ? bulk_update_metadata_by_ids(reapply_ids, undo_update).catch(
                   () => null,
                 )
               : Promise.resolve({ success: true, failed_ids: [] as string[] }),
           ]);
           const failed_undo = new Set<string>(
-            bulk_undo_result ? bulk_undo_result.failed_ids : undo_ids,
+            bulk_undo_result ? bulk_undo_result.failed_ids : reapply_ids,
           );
 
           undo_threads.forEach((tok, index) => {
@@ -1088,7 +1110,9 @@ export function use_inbox_toolbar_actions({
               for (const id of thread_ids_of(tok)) failed_undo.add(id);
             }
           });
-          const undone_ids = restored_ids.filter((id) => !failed_undo.has(id));
+          const undone_ids = restored_ids.filter(
+            (id) => !failed_undo.has(id) && !exempt_ids.has(id),
+          );
 
           for (const id of undone_ids) {
             emit_mail_item_updated({ id, [restore_flag]: true });

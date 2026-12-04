@@ -99,7 +99,7 @@ export function MobileToolbar({
   is_spam?: boolean;
   is_trashed?: boolean;
   on_archive: () => void;
-  on_spam: () => void;
+  on_spam?: () => void;
   on_delete: () => void;
   on_star: () => void;
   on_mark_read: () => void;
@@ -109,13 +109,15 @@ export function MobileToolbar({
 }) {
   const { t } = use_i18n();
   const raw = actions ?? DEFAULT_TOOLBAR;
-  const known = raw.filter((a) => TOOLBAR_ACTION_MAP[a]);
+  const known = raw.filter(
+    (a) => TOOLBAR_ACTION_MAP[a] && (a !== "spam" || !!on_spam),
+  );
   const active = (known.length > 0 ? known : DEFAULT_TOOLBAR).slice(
     0,
     MAX_TOOLBAR_ACTIONS,
   );
 
-  const handler_map: Record<string, () => void> = {
+  const handler_map: Record<string, (() => void) | undefined> = {
     archive: on_archive,
     spam: on_spam,
     trash: on_delete,

@@ -67,6 +67,7 @@ import {
   remove_ids as remove_index_ids,
   reindex_ids,
 } from "@/services/category_index";
+import { is_spam_reportable } from "@/lib/utils";
 
 interface UseFolderTagActionsOptions {
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -136,8 +137,10 @@ export function use_folder_tag_actions({
       };
       const cleared_flag =
         source === "trash" ? { is_trashed: false } : { is_spam: false };
-      const restored_flag =
-        source === "trash" ? { is_trashed: true } : { is_spam: true };
+      const restored_flag = (email: InboxEmail) =>
+        source === "trash"
+          ? { is_trashed: true }
+          : { is_spam: is_spam_reportable(email) };
 
       const result = await move_out_of_bin({
         emails: selected,
@@ -209,7 +212,7 @@ export function use_folder_tag_actions({
             for (const id of expand_email_ids(email)) {
               emit_mail_item_updated({
                 id,
-                ...restored_flag,
+                ...restored_flag(email),
                 folders: email.folders ?? [],
               });
             }

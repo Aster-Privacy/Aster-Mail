@@ -69,7 +69,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 import { use_attachment_previews } from "@/hooks/use_attachment_previews";
 import { ignore_error } from "@/lib/ignore_error";
 import { MAIL_EVENTS, on_mail_event } from "@/hooks/mail_events";
-import { cn } from "@/lib/utils";
+import { cn, is_spam_reportable } from "@/lib/utils";
 import { type ListToggleOptions } from "@/lib/list_click_selection";
 import { list_row_intrinsic_height } from "@/lib/list_density";
 import {
@@ -117,7 +117,7 @@ export interface SelectionMenuScope {
   get_tag_status: (tag_token: string) => "all" | "some" | "none";
   on_archive: () => void;
   on_delete: () => void;
-  on_spam: () => void;
+  on_spam?: () => void;
   on_mark_read: () => void;
   on_mark_unread: () => void;
   on_restore: () => void;
@@ -846,11 +846,19 @@ export function EmailList({
                 ? selection_menu.on_snooze(snooze_until)
                 : on_snooze(live_menu_email, snooze_until),
             )}
-            on_spam={run_menu_action(() =>
-              menu_uses_selection && selection_menu
-                ? selection_menu.on_spam()
-                : on_spam(live_menu_email),
-            )}
+            on_spam={
+              (
+                menu_uses_selection && selection_menu
+                  ? selection_menu.on_spam
+                  : is_spam_reportable(live_menu_email)
+              )
+                ? run_menu_action(() =>
+                    menu_uses_selection && selection_menu
+                      ? selection_menu.on_spam?.()
+                      : on_spam(live_menu_email),
+                  )
+                : undefined
+            }
             on_report_phishing={
               menu_uses_selection && selection_menu
                 ? selection_menu.on_report_phishing
@@ -861,21 +869,23 @@ export function EmailList({
                       ),
                     )
                   : undefined
-                : run_menu_action(() => {
-                    const in_spam =
-                      current_view === "spam" ||
-                      live_menu_email.is_spam === true;
+                : !is_spam_reportable(live_menu_email)
+                  ? undefined
+                  : run_menu_action(() => {
+                      const in_spam =
+                        current_view === "spam" ||
+                        live_menu_email.is_spam === true;
 
-                    request_phishing_report(
-                      () =>
-                        void report_phishing_for_emails(
-                          [live_menu_email],
-                          in_spam,
-                          translate,
-                        ),
-                      in_spam,
-                    );
-                  })
+                      request_phishing_report(
+                        () =>
+                          void report_phishing_for_emails(
+                            [live_menu_email],
+                            in_spam,
+                            translate,
+                          ),
+                        in_spam,
+                      );
+                    })
             }
             on_tag_toggle={run_menu_action(stable_on_tag_toggle)}
             on_toggle_pin={run_menu_action(() =>

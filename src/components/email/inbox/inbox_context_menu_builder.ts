@@ -81,6 +81,7 @@ import {
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { ignore_error } from "@/lib/ignore_error";
 import { build_sender_mail_query } from "@/utils/contact_mail_search";
+import { is_spam_reportable } from "@/lib/utils";
 
 export function build_context_menu_actions(
   params: UseContextMenuActionsParams,
@@ -177,7 +178,9 @@ export function build_context_menu_actions(
     const cleared_flag =
       source === "trash" ? { is_trashed: false } : { is_spam: false };
     const restored_flag =
-      source === "trash" ? { is_trashed: true } : { is_spam: true };
+      source === "trash"
+        ? { is_trashed: true }
+        : { is_spam: is_spam_reportable(email) };
 
     if (all_ids.length > 1) {
       remove_emails(all_ids);
@@ -600,28 +603,32 @@ export function build_context_menu_actions(
         message: t("common.marked_as_not_spam"),
         action_type: "not_spam",
         email_ids: [email.id],
-        on_undo: async () => {
-          revert_stat_deltas(deltas);
-          await update_item_metadata(
-            email.id,
-            {
-              encrypted_metadata: result.encrypted?.encrypted_metadata,
-              metadata_nonce: result.encrypted?.metadata_nonce,
+        on_undo: !is_spam_reportable(email)
+          ? undefined
+          : async () => {
+              revert_stat_deltas(deltas);
+              await update_item_metadata(
+                email.id,
+                {
+                  encrypted_metadata: result.encrypted?.encrypted_metadata,
+                  metadata_nonce: result.encrypted?.metadata_nonce,
+                },
+                { is_spam: true },
+              );
+              await sync_thread_spam([email.thread_token], true);
+              emit_mail_item_updated({ id: email.id, is_spam: true });
+              if (email.sender_email) {
+                report_spam_sender(email.sender_email).catch((caught) =>
+                  ignore_error(
+                    "components/email/inbox/inbox_context_menu_builder:handle_mark_not_spam",
+                    caught,
+                  ),
+                );
+              }
+              window.dispatchEvent(
+                new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH),
+              );
             },
-            { is_spam: true },
-          );
-          await sync_thread_spam([email.thread_token], true);
-          emit_mail_item_updated({ id: email.id, is_spam: true });
-          if (email.sender_email) {
-            report_spam_sender(email.sender_email).catch((caught) =>
-              ignore_error(
-                "components/email/inbox/inbox_context_menu_builder:handle_mark_not_spam",
-                caught,
-              ),
-            );
-          }
-          window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
-        },
       });
     } else {
       revert_stat_deltas(deltas);
@@ -717,6 +724,7 @@ export function build_context_menu_actions(
   };
 
   const handle_spam_action = (email: InboxEmail) => {
+    if (!is_spam_reportable(email)) return;
     if (preferences.confirm_before_spam) {
       set_pending_spam_email(email);
       set_show_single_spam_confirm(true);

@@ -18,11 +18,15 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_spam_reportable } from "@/lib/utils";
+
 export interface SelectionSnapshotSource {
   id: string;
   is_selected?: boolean;
   is_starred?: boolean;
   item_type?: string;
+  system_origin?: boolean;
+  is_external?: boolean;
   grouped_email_ids?: string[];
   folders?: { folder_token: string }[];
   tags?: { id: string }[];
@@ -35,6 +39,7 @@ export interface SelectionSnapshot {
   tag_tokens: string[];
   all_starred: boolean;
   has_unmovable: boolean;
+  spam_blocked?: boolean;
 }
 
 export const empty_selection_snapshot: SelectionSnapshot = {
@@ -71,12 +76,14 @@ export function build_selection_snapshot(
   let tag_tokens: Set<string> | null = null;
   let all_starred = true;
   let has_unmovable = false;
+  let any_reportable = false;
 
   for (const email of emails) {
     if (!email.is_selected) continue;
 
     ids.push(email.id);
     if (!email.is_starred) all_starred = false;
+    if (is_spam_reportable(email)) any_reportable = true;
     if (email.item_type === "draft" || email.item_type === "scheduled") {
       has_unmovable = true;
     }
@@ -107,5 +114,6 @@ export function build_selection_snapshot(
     tag_tokens: Array.from(tag_tokens ?? []),
     all_starred,
     has_unmovable,
+    ...(any_reportable ? {} : { spam_blocked: true }),
   };
 }

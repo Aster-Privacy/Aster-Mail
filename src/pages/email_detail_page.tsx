@@ -50,6 +50,7 @@ import { use_compose_host } from "@/components/toast/use_toast_action_hosts";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 import { is_mail_item_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { use_email_detail_shortcuts } from "@/components/email/email_detail/use_email_detail_shortcuts";
+import { is_spam_reportable } from "@/lib/utils";
 
 export default function EmailDetailPage() {
   const reduce_motion = use_should_reduce_motion();
@@ -170,7 +171,9 @@ export default function EmailDetailPage() {
               handle_go_older={detail.handle_go_older}
               handle_print={detail.handle_print}
               handle_report_spam={
-                active_message && !detail.mail_item?.is_spam
+                active_message &&
+                !detail.mail_item?.is_spam &&
+                is_spam_reportable(active_message)
                   ? () =>
                       request_spam(() =>
                         detail.handle_per_message_report_phishing(

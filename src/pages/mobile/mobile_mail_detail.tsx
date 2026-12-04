@@ -67,6 +67,7 @@ import {
   use_phishing_reported,
 } from "@/components/email/viewer_shared/report_phishing";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
+import { is_spam_reportable } from "@/lib/utils";
 
 function open_image_loading_settings() {
   open_settings_target({ section: "behavior" });
@@ -185,8 +186,15 @@ function MobileMailDetail() {
     can_move_to_category(detail.mail_item)
       ? detail.mail_item
       : null;
+  const open_mail_reportable = is_spam_reportable({
+    system_origin:
+      detail.mail_item?.system_origin ?? detail.email?.system_origin,
+    is_external: detail.mail_item?.is_external ?? detail.email?.is_external,
+  });
+  const can_toggle_spam = !!detail.mail_item?.is_spam || open_mail_reportable;
   const menu_is_reportable =
     !!live_menu_message &&
+    is_spam_reportable(live_menu_message) &&
     can_report_phishing(
       live_menu_message.item_type,
       same_address_ignoring_dots(
@@ -461,14 +469,18 @@ function MobileMailDetail() {
 
           if (msg) detail.handle_per_message_print(msg);
         }}
-        on_spam={() => {
-          if (detail.mail_item?.is_spam) {
-            handle_not_spam();
+        on_spam={
+          can_toggle_spam
+            ? () => {
+                if (detail.mail_item?.is_spam) {
+                  handle_not_spam();
 
-            return;
-          }
-          request_spam(handle_spam);
-        }}
+                  return;
+                }
+                request_spam(handle_spam);
+              }
+            : undefined
+        }
         on_star={handle_toggle_star}
       />
 
@@ -538,10 +550,15 @@ function MobileMailDetail() {
           set_menu_message(null);
           set_show_snooze_sheet(true);
         }}
-        on_spam={() => {
-          request_spam(handle_spam);
-          set_menu_message(null);
-        }}
+        on_spam={
+          open_mail_reportable &&
+          (!live_menu_message || is_spam_reportable(live_menu_message))
+            ? () => {
+                request_spam(handle_spam);
+                set_menu_message(null);
+              }
+            : undefined
+        }
         on_toggle_all_dark_mode={handle_toggle_all_dark_mode}
         on_toggle_dark_mode={handle_toggle_dark_mode}
         on_toggle_pin={handle_toggle_pin}

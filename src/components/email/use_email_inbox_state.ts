@@ -954,7 +954,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
         if (state.is_trash || is_drafts_view || is_scheduled_view) return;
 
         if (scope) {
-          scope.on_spam();
+          scope.on_spam?.();
 
           return;
         }
@@ -1021,7 +1021,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     }
 
     if (target === "spam") {
-      if (scope) scope.on_spam();
+      if (scope) scope.on_spam?.();
       else context_menu_actions.handle_spam(email);
 
       return;

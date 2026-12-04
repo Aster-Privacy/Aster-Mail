@@ -33,7 +33,7 @@ import { EmailOpenSkeleton } from "@/components/email/viewer_shared/email_open_s
 import { use_i18n } from "@/lib/i18n/context";
 import { OfflineCopyNotice } from "@/components/email/failed_open_pending_replies";
 import { type DraftWithContent } from "@/services/api/multi_drafts";
-import { is_system_email } from "@/lib/utils";
+import { is_system_email, is_spam_reportable } from "@/lib/utils";
 import {
   EmailTag,
   hex_to_variant,
@@ -497,7 +497,8 @@ export function FullEmailViewer({
               on_read_toggle={viewer.handle_read_toggle}
               on_snooze={on_snooze}
               on_spam={
-                viewer.mail_item?.item_type === "sent"
+                viewer.mail_item?.item_type === "sent" ||
+                !is_spam_reportable(viewer.mail_item ?? {})
                   ? undefined
                   : () => request_spam(viewer.handle_spam)
               }

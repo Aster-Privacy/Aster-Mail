@@ -63,6 +63,7 @@ import {
 } from "@/hooks/email_actions/move_out_of_bin";
 import { emit_mail_changed } from "@/hooks/email_action_types";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
+import { spam_reportable_only } from "@/lib/utils";
 
 export function use_search_results_page(props: SearchResultsPageProps) {
   const {
@@ -754,7 +755,8 @@ export function use_search_results_page(props: SearchResultsPageProps) {
 
   const handle_bulk_spam = useCallback(
     () =>
-      run_bulk(async (emails) => {
+      run_bulk(async (selected) => {
+        const emails = spam_reportable_only(selected);
         const marked = await email_actions.bulk_mark_spam(emails);
 
         if (marked) {

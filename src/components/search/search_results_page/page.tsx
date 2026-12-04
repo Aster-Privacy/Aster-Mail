@@ -103,7 +103,7 @@ import { use_open_reply_compose } from "@/components/email/inbox/use_open_reply_
 import { use_auth } from "@/contexts/auth_context";
 import { use_folders } from "@/hooks/use_folders";
 import { use_delayed_flag } from "@/hooks/use_delayed_flag";
-import { cn } from "@/lib/utils";
+import { cn, is_spam_reportable, spam_reportable_only } from "@/lib/utils";
 import { order_folders_as_tree } from "@/hooks/use_folders/tree";
 import { order_tags_as_tree } from "@/hooks/tag_tree";
 import { snooze_email } from "@/services/api/snooze";
@@ -260,6 +260,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
 
     return {
       count: selected_ids.size,
+      can_report_spam: selected.some(is_spam_reportable),
       is_all_mode: false,
       has_unread: selected.some((r) => !r.is_read),
       has_read: selected.some((r) => r.is_read),
@@ -774,7 +775,7 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           }
           on_find_from_sender={() => handle_find_from_sender(menu_email)}
           on_report_phishing={
-            menu_selection
+            menu_selection || !is_spam_reportable(menu_email)
               ? undefined
               : () =>
                   void report_phishing_for_emails(
@@ -831,17 +832,26 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
                     }
                   }, true)
           }
-          on_spam={() =>
-            menu_selection
-              ? void handle_bulk_spam()
-              : void run_single(async (emails) => {
-                  if (await email_actions.bulk_mark_spam(emails)) {
-                    apply_flag_patch(
-                      emails.map((e) => e.id),
-                      { is_spam: true, is_trashed: false },
-                    );
-                  }
-                }, true)
+          on_spam={
+            (
+              menu_selection
+                ? menu_selection.can_report_spam
+                : is_spam_reportable(menu_email)
+            )
+              ? () =>
+                  menu_selection
+                    ? void handle_bulk_spam()
+                    : void run_single(async (selected) => {
+                        const emails = spam_reportable_only(selected);
+
+                        if (await email_actions.bulk_mark_spam(emails)) {
+                          apply_flag_patch(
+                            emails.map((e) => e.id),
+                            { is_spam: true, is_trashed: false },
+                          );
+                        }
+                      }, true)
+              : undefined
           }
           on_tag_toggle={
             menu_selection
@@ -941,7 +951,13 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
             on_search_submit={on_search_submit}
             on_select_by_filter={handle_select_by_filter}
             on_settings_click={on_settings_click || (() => {})}
-            on_spam={handle_bulk_spam}
+            on_spam={
+              filtered_results.some(
+                (r) => selected_ids.has(r.id) && is_spam_reportable(r),
+              )
+                ? handle_bulk_spam
+                : undefined
+            }
             on_tag_toggle={(tag_token) =>
               void handle_bulk_tag_toggle(tag_token)
             }

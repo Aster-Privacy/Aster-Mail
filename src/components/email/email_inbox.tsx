@@ -65,6 +65,7 @@ import { is_outgoing_view } from "@/hooks/email_list_helpers";
 import { use_primary_identity } from "@/lib/primary_identity";
 import { order_folders_as_tree } from "@/hooks/use_folders/tree";
 import { order_tags_as_tree } from "@/hooks/tag_tree";
+import { is_spam_reportable } from "@/lib/utils";
 
 export type {
   ReplyData,
@@ -185,6 +186,12 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     handle_filter_change,
   } = use_email_inbox_state(props);
   const display_identity = use_primary_identity(user?.email ?? "");
+  const selection_spam_hidden =
+    !selection.select_all_mode &&
+    selection.selected_count > 0 &&
+    !email_state.emails.some(
+      (email) => email.is_selected && is_spam_reportable(email),
+    );
   const spam_total = get_spam_total(mail_stats.spam, email_state.emails);
 
   use_empty_folder_request({
@@ -424,7 +431,9 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           on_settings_click={on_settings_click}
           on_snooze={handle_snooze_wrapped}
           on_spam={
-            is_outgoing_view(current_view) ? undefined : handle_spam_wrapped
+            is_outgoing_view(current_view) || selection_spam_hidden
+              ? undefined
+              : handle_spam_wrapped
           }
           on_tag_toggle={(tag_token) => {
             handle_tag_toggle_wrapped(
