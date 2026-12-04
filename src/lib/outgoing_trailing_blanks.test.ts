@@ -82,6 +82,18 @@ describe("trim_outgoing_trailing_blanks", () => {
     ).toBe(`<div>Hi,</div>${SIGNATURE}`);
   });
 
+  it("keeps a quote with text outside its empty quote body", () => {
+    const html = `<div>Hi,</div><div class="aster_quote"><div class="aster_quote_attr">On Mon, Bob wrote:</div><blockquote class="aster_quote_body"><div><br></div></blockquote><div>My answer below</div></div>`;
+
+    expect(trim_outgoing_trailing_blanks(html)).toBe(html);
+  });
+
+  it("keeps a quote whose later quote body has content", () => {
+    const html = `<div>Hi,</div><div class="aster_quote"><div class="aster_quote_attr">On Mon, Bob wrote:</div><blockquote class="aster_quote_body"></blockquote><blockquote class="aster_quote_body"><div>Original</div></blockquote></div>`;
+
+    expect(trim_outgoing_trailing_blanks(html)).toBe(html);
+  });
+
   it("keeps trailing images and styled spacers", () => {
     const image = `${SIGNATURE}<div><img src="cid:logo"></div>`;
     const spacer = `${SIGNATURE}<div style="height:20px"></div>`;
