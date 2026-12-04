@@ -11589,6 +11589,8 @@ export const tr = {
       "Şifreleme anahtarları bu cihazda oluşturulamadı, bu yüzden hesabınız oluşturulmadı. Tekrar deneyin ve tekrarlanırsa sayfayı yeniden yükleyin.",
     session_expired_send:
       "Bu e-posta gönderilmeden önce oturumunuz sona erdi. Göndermek için yeniden oturum açın. Taslağınız kaydedildi.",
+    send_verification_required:
+      "Bu e-postayı göndermek için doğrulamayı tamamlayın. Taslağınız kaydedildi.",
     failed_encrypt_envelope:
       "Bu e-posta gönderim için güvenli hâle getirilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
     pgp_attachments_too_large:

@@ -12011,6 +12011,8 @@ export const de = {
       "Ihre Sitzung ist beendet. Geben Sie Ihr Passwort ein, um fortzufahren. Ihre Arbeit ist gespeichert.",
     session_expired_send:
       "Ihre Sitzung endete, bevor diese E-Mail gesendet werden konnte. Melden Sie sich erneut an, um sie zu senden. Ihr Entwurf ist gespeichert.",
+    send_verification_required:
+      "Schließen Sie die Überprüfung ab, um diese E-Mail zu senden. Ihr Entwurf ist gespeichert.",
     storage_compromised:
       "Die verschlüsselten Daten auf diesem Gerät stimmen nicht mit dem überein, was Aster erwartet hat, was auf eine Manipulation hinweisen kann. Melden Sie sich ab und wieder an. Wenn die Warnung erneut erscheint, wenden Sie sich sofort an hello@astermail.org. Ihre Daten auf dem Server sind unverändert.",
     unexpected_error: "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",

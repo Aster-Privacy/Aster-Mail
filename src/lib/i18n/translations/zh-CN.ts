@@ -10460,6 +10460,8 @@ export const zh_CN = {
       "无法在此设备上创建加密密钥，因此未创建你的账户。请重试，如果反复出现，请重新加载页面。",
     session_expired_send:
       "您的会话在此邮件发送前已结束。请重新登录以发送。您的草稿已保存。",
+    send_verification_required:
+      "完成验证后即可发送此邮件。草稿已保存。",
     failed_encrypt_envelope:
       "无法对此邮件进行发送前的安全处理。请重试。您的草稿已保存。",
     pgp_attachments_too_large:

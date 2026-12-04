@@ -11703,6 +11703,8 @@ export const nl = {
       "De versleutelingssleutels konden niet worden aangemaakt op dit apparaat, dus je account is niet aangemaakt. Probeer het opnieuw en laad de pagina opnieuw als het blijft gebeuren.",
     session_expired_send:
       "Je sessie eindigde voordat deze e-mail kon worden verzonden. Meld je opnieuw aan om hem te verzenden. Je concept is opgeslagen.",
+    send_verification_required:
+      "Voltooi de verificatie om deze e-mail te versturen. Je concept is opgeslagen.",
     failed_encrypt_envelope:
       "Kan deze e-mail niet beveiligen voor verzending. Probeer het opnieuw. Je concept is opgeslagen.",
     pgp_attachments_too_large:

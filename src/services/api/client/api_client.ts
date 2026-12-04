@@ -2638,6 +2638,7 @@ export class ApiClient {
             error_data.code !== "SENDER_NOT_AUTHORIZED" &&
             error_data.code !== ALIAS_SENDING_DISABLED_SERVER_CODE &&
             error_data.code !== "APP_LOCK_PROOF_INVALID" &&
+            error_data.code !== "SEND_VERIFICATION_REQUIRED" &&
             is_state_changing_method(method) &&
             attempt === 0 &&
             !skip_session_refresh &&
