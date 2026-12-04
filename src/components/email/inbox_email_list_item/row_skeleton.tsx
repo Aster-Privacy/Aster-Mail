@@ -81,7 +81,7 @@ export function MailRowSkeleton({
         <Skeleton
           className={cn(
             "size-full",
-            show_avatar ? "rounded-full" : "rounded-sm",
+            show_avatar ? "rounded-full" : "rounded-[5px]",
           )}
         />
       </div>

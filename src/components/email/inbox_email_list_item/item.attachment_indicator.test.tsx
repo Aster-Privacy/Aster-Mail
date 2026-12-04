@@ -200,14 +200,14 @@ describe("InboxEmailListItem attachment indicator", () => {
     }
   });
 
-  it("shows the paperclip only where the chips are hidden", () => {
+  it("keeps the paperclip beside the loaded chips", () => {
     const row = render_row({}, loaded);
 
     expect(
       row.querySelector('[data-testid="attachment-chips-container"]'),
     ).not.toBeNull();
     expect(indicators(row)).toHaveLength(1);
-    expect(indicators(row)[0].classList.contains("md:hidden")).toBe(true);
+    expect(indicators(row)[0].classList.contains("md:hidden")).toBe(false);
   });
 
   it("dims with the rest of a read row", () => {
