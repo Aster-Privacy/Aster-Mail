@@ -3938,21 +3938,6 @@ html:not([data-input-modality="keyboard"])
   background-color: var(--bg-hover, var(--bg-secondary, var(--bg-primary)));
 }
 
-.dark .mail_row_unread {
-  background-color: color-mix(
-    in srgb,
-    var(--text-primary) 7%,
-    var(--bg-primary)
-  );
-}
-
-.dark .mail_row_unread:hover,
-.dark .mail_row_read:hover {
-  --bg-hover: color-mix(in srgb, var(--text-primary) 11%, var(--bg-primary));
-  --color-surf-hover: var(--bg-hover);
-  background-color: var(--bg-hover);
-}
-
 .aster_select_focus:focus {
   outline: none;
 }
