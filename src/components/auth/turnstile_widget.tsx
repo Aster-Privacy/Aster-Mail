@@ -62,6 +62,10 @@ export interface TurnstileWidgetRef {
 }
 
 const REFRESH_TIMEOUT_MS = 15000;
+const SCRIPT_TIMEOUT_MS = 10000;
+const RETRY_DELAYS_MS = [1000, 3000, 6000];
+const SLOW_RETRY_MS = 60000;
+const TOKEN_LIFETIME_MS = 300000;
 
 export type CreationTokenSource = () => Promise<string | null>;
 
@@ -149,17 +153,22 @@ function load_turnstile_script(): Promise<boolean> {
     }
 
     const script = document.createElement("script");
+    const finish = (ok: boolean) => {
+      if (script_element !== script || !script_loading) return;
+      window.clearTimeout(timer);
+      script_loaded = ok;
+      if (!ok) {
+        script.remove();
+        script_element = null;
+      }
+      settle_load(ok);
+    };
+    const timer = window.setTimeout(() => finish(false), SCRIPT_TIMEOUT_MS);
 
     script.src = SCRIPT_URL;
     script.async = true;
-    script.onload = () => {
-      script_loaded = true;
-      settle_load(!!window.turnstile);
-    };
-    script.onerror = () => {
-      script_loaded = false;
-      settle_load(false);
-    };
+    script.onload = () => finish(!!window.turnstile);
+    script.onerror = () => finish(false);
     script_element = script;
     document.head.appendChild(script);
   });
@@ -173,7 +182,10 @@ export const TurnstileWidget = forwardRef<
   const widget_id_ref = useRef<string | null>(null);
   const on_verify_ref = useRef(on_verify);
   const on_expire_ref = useRef(on_expire);
-  const pending_ref = useRef<((token: string) => void) | null>(null);
+  const pending_ref = useRef(new Set<(token: string) => void>());
+  const retry_timer_ref = useRef(0);
+  const failures_ref = useRef(0);
+  const token_at_ref = useRef(0);
   const [attempt, set_attempt] = useState(0);
   const [failed, set_failed] = useState(false);
   const { theme } = useTheme();
@@ -182,58 +194,155 @@ export const TurnstileWidget = forwardRef<
   on_verify_ref.current = on_verify;
   on_expire_ref.current = on_expire;
 
-  const reset = useCallback(() => {
-    if (widget_id_ref.current && window.turnstile) {
-      window.turnstile.reset(widget_id_ref.current);
+  const clear_retry = useCallback(() => {
+    window.clearTimeout(retry_timer_ref.current);
+    retry_timer_ref.current = 0;
+  }, []);
+
+  const settle_pending = useCallback((token: string) => {
+    Array.from(pending_ref.current).forEach((finish) => finish(token));
+  }, []);
+
+  const drop_token = useCallback(() => {
+    token_at_ref.current = 0;
+    on_expire_ref.current?.();
+  }, []);
+
+  const destroy_widget = useCallback(() => {
+    const widget_id = widget_id_ref.current;
+
+    widget_id_ref.current = null;
+    if (!widget_id || !window.turnstile) return;
+    try {
+      window.turnstile.remove(widget_id);
+    } catch {
+      return;
     }
   }, []);
 
-  const refresh = useCallback(() => {
-    if (!TURNSTILE_SITE_KEY || !widget_id_ref.current || !window.turnstile) {
-      return Promise.resolve("");
+  const rebuild = useCallback(() => {
+    clear_retry();
+    set_failed(false);
+    set_attempt((n) => n + 1);
+  }, [clear_retry]);
+
+  const give_up = useCallback(() => {
+    destroy_widget();
+    set_failed(true);
+    settle_pending("");
+  }, [destroy_widget, settle_pending]);
+
+  const recover = useCallback(() => {
+    drop_token();
+    if (retry_timer_ref.current) return;
+
+    const delay = RETRY_DELAYS_MS[failures_ref.current];
+
+    failures_ref.current += 1;
+
+    if (delay !== undefined) {
+      retry_timer_ref.current = window.setTimeout(rebuild, delay);
+
+      return;
     }
 
+    give_up();
+    retry_timer_ref.current = window.setTimeout(() => {
+      retry_timer_ref.current = 0;
+      if (document.visibilityState === "hidden" || !navigator.onLine) return;
+      rebuild();
+    }, SLOW_RETRY_MS);
+  }, [drop_token, give_up, rebuild]);
+
+  const retry_now = useCallback(() => {
+    failures_ref.current = 0;
+    rebuild();
+  }, [rebuild]);
+
+  const reset = useCallback(() => {
+    token_at_ref.current = 0;
+
+    if (failures_ref.current > 0) {
+      retry_now();
+
+      return;
+    }
+
+    if (widget_id_ref.current && window.turnstile) {
+      window.turnstile.reset(widget_id_ref.current);
+    }
+  }, [retry_now]);
+
+  const refresh = useCallback(() => {
+    if (!TURNSTILE_SITE_KEY) return Promise.resolve("");
+
     return new Promise<string>((resolve) => {
-      let settled = false;
       let timer = 0;
       const finish = (token: string) => {
-        if (settled) return;
-        settled = true;
+        if (!pending_ref.current.delete(finish)) return;
         window.clearTimeout(timer);
-        if (pending_ref.current === finish) pending_ref.current = null;
         resolve(token);
       };
 
+      pending_ref.current.add(finish);
       timer = window.setTimeout(() => finish(""), REFRESH_TIMEOUT_MS);
-      pending_ref.current = finish;
       reset();
     });
   }, [reset]);
 
   useImperativeHandle(ref, () => ({ reset, refresh }), [reset, refresh]);
 
+  useEffect(
+    () => () => {
+      clear_retry();
+      settle_pending("");
+    },
+    [clear_retry, settle_pending],
+  );
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return;
+
+    const on_wake = () => {
+      if (document.visibilityState === "hidden") return;
+
+      if (failures_ref.current > 0) {
+        retry_now();
+      } else if (
+        token_at_ref.current &&
+        Date.now() - token_at_ref.current >= TOKEN_LIFETIME_MS
+      ) {
+        drop_token();
+        reset();
+      }
+    };
+
+    document.addEventListener("visibilitychange", on_wake);
+    window.addEventListener("online", on_wake);
+    window.addEventListener("pageshow", on_wake);
+
+    return () => {
+      document.removeEventListener("visibilitychange", on_wake);
+      window.removeEventListener("online", on_wake);
+      window.removeEventListener("pageshow", on_wake);
+    };
+  }, [drop_token, reset, retry_now]);
+
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY || !container_ref.current) return;
 
     let mounted = true;
-    const timeout = window.setTimeout(() => {
-      if (mounted && !widget_id_ref.current) set_failed(true);
-    }, 12000);
 
     load_turnstile_script().then((ok) => {
       if (!mounted) return;
 
       if (!ok || !container_ref.current || !window.turnstile) {
-        set_failed(true);
+        recover();
 
         return;
       }
 
-      if (widget_id_ref.current) {
-        window.turnstile.remove(widget_id_ref.current);
-        widget_id_ref.current = null;
-      }
-
+      destroy_widget();
       container_ref.current.innerHTML = "";
 
       try {
@@ -241,32 +350,52 @@ export const TurnstileWidget = forwardRef<
           sitekey: TURNSTILE_SITE_KEY,
           theme,
           language: turnstile_language(language),
+          retry: "never",
           callback: (token: string) => {
-            pending_ref.current?.(token);
+            if (!mounted) return;
+            clear_retry();
+            failures_ref.current = 0;
+            token_at_ref.current = Date.now();
+            settle_pending(token);
             on_verify_ref.current(token);
           },
-          "expired-callback": () => on_expire_ref.current?.(),
+          "expired-callback": () => {
+            if (mounted) drop_token();
+          },
+          "timeout-callback": () => {
+            if (mounted) drop_token();
+          },
           "error-callback": () => {
-            pending_ref.current?.("");
-            set_failed(true);
+            if (mounted) recover();
+
+            return true;
+          },
+          "unsupported-callback": () => {
+            if (!mounted) return;
+            drop_token();
+            give_up();
           },
         });
-        set_failed(false);
       } catch {
-        set_failed(true);
+        recover();
       }
     });
 
     return () => {
       mounted = false;
-      window.clearTimeout(timeout);
-      pending_ref.current?.("");
-      if (widget_id_ref.current && window.turnstile) {
-        window.turnstile.remove(widget_id_ref.current);
-        widget_id_ref.current = null;
-      }
+      destroy_widget();
     };
-  }, [theme, attempt, language]);
+  }, [
+    theme,
+    attempt,
+    language,
+    clear_retry,
+    destroy_widget,
+    drop_token,
+    give_up,
+    recover,
+    settle_pending,
+  ]);
 
   if (!TURNSTILE_SITE_KEY) return null;
 
@@ -280,10 +409,7 @@ export const TurnstileWidget = forwardRef<
           <button
             className="aster_btn aster_btn_secondary aster_btn_sm"
             type="button"
-            onClick={() => {
-              set_failed(false);
-              set_attempt((n) => n + 1);
-            }}
+            onClick={retry_now}
           >
             {t("common.try_again")}
           </button>
