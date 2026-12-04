@@ -36,6 +36,7 @@ interface StoredParts {
 const store = new Map<string, StoredParts>();
 const evicted = new Map<string, string>();
 const listeners = new Set<Listener>();
+const retained = new Map<string, number>();
 
 function stored_bytes(): number {
   let total = 0;
@@ -87,6 +88,34 @@ export function were_decrypted_mime_attachments_evicted(
   return evicted.get(mail_item_id) === content_tag;
 }
 
+export function retain_decrypted_mime_attachments(
+  mail_item_id: string,
+): () => void {
+  retained.set(mail_item_id, (retained.get(mail_item_id) ?? 0) + 1);
+
+  let released = false;
+
+  return () => {
+    if (released) return;
+    released = true;
+
+    const remaining = (retained.get(mail_item_id) ?? 1) - 1;
+
+    if (remaining > 0) retained.set(mail_item_id, remaining);
+    else retained.delete(mail_item_id);
+  };
+}
+
+function oldest_evictable(newest: string): string | undefined {
+  for (const mail_item_id of store.keys()) {
+    if (mail_item_id !== newest && !retained.has(mail_item_id)) {
+      return mail_item_id;
+    }
+  }
+
+  return undefined;
+}
+
 export function set_decrypted_mime_attachments(
   mail_item_id: string,
   parts: MimeAttachmentPart[],
@@ -109,7 +138,7 @@ export function set_decrypted_mime_attachments(
     store.size > 1 &&
     (store.size > MAX_STORED_MESSAGES || stored_bytes() > MAX_STORED_BYTES)
   ) {
-    const oldest = store.keys().next().value;
+    const oldest = oldest_evictable(mail_item_id);
 
     if (oldest === undefined) break;
     remember_evicted(oldest, store.get(oldest)?.content_tag);

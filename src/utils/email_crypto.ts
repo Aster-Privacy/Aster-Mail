@@ -22,7 +22,11 @@ import type { verifiable_decrypted_message } from "@/services/crypto/key_manager
 import type { SenderVerificationStatus } from "@/types/email";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
-import { extract_mime_attachments } from "@/utils/mime_attachment_parts";
+import {
+  binary_to_bytes,
+  bytes_to_binary,
+  extract_mime_attachments,
+} from "@/utils/mime_attachment_parts";
 import {
   decrypted_content_tag,
   set_decrypted_mime_attachments,
@@ -379,9 +383,9 @@ function decode_transfer_encoding(body: string, headers: string): string {
 }
 
 function get_boundary(headers: string): string | null {
-  const match = headers.match(/boundary="?([^\s";]+)"?/i);
+  const match = headers.match(/boundary\s*=\s*(?:"([^"\r\n]+)"|([^\s";]+))/i);
 
-  return match?.[1] ?? null;
+  return match?.[1] ?? match?.[2] ?? null;
 }
 
 interface MultipartResult {
@@ -458,6 +462,14 @@ function is_attachment_disposition(lower_headers: string): boolean {
   return /content-disposition\s*:\s*attachment/i.test(lower_headers);
 }
 
+function is_single_file_entity(lower_headers: string): boolean {
+  if (is_attachment_disposition(lower_headers)) return true;
+
+  const type = /^content-type\s*:\s*([^;\s]+)/m.exec(lower_headers)?.[1];
+
+  return !!type && !/^(?:text|multipart|message)\//.test(type);
+}
+
 function extract_mime_body(raw: string): string {
   const split = find_header_body_split(raw);
 
@@ -473,6 +485,8 @@ function extract_mime_body(raw: string): string {
   }
 
   const lower_headers = split.headers.toLowerCase();
+
+  if (!boundary && is_single_file_entity(lower_headers)) return "";
 
   if (
     lower_headers.includes("text/plain") ||
@@ -683,11 +697,20 @@ export interface ResolvedPgpBody {
 interface sender_signature_evidence {
   has_signature: boolean;
   shown_text: string;
+  shown_bytes?: Uint8Array;
   verify: (keys: string[]) => Promise<SenderVerificationStatus>;
 }
 
 function signed_part_text(signed_text: string): string {
   return signed_text.startsWith("\r\n") ? signed_text.slice(2) : signed_text;
+}
+
+function nested_signed_bytes(plaintext_bytes: Uint8Array): Uint8Array | null {
+  const nested = inspect_nested_signed_mime(bytes_to_binary(plaintext_bytes));
+
+  return nested.kind === "part"
+    ? binary_to_bytes(signed_part_text(nested.part.signed_text))
+    : null;
 }
 
 function signature_evidence(
@@ -697,6 +720,7 @@ function signature_evidence(
     return {
       has_signature: true,
       shown_text: decrypted.plaintext,
+      shown_bytes: decrypted.plaintext_bytes,
       verify: async (keys) => (await decrypted.verify(keys)).verification,
     };
   }
@@ -707,6 +731,7 @@ function signature_evidence(
     return {
       has_signature: false,
       shown_text: decrypted.plaintext,
+      shown_bytes: decrypted.plaintext_bytes,
       verify: async () => "unsigned",
     };
   }
@@ -715,6 +740,7 @@ function signature_evidence(
     return {
       has_signature: true,
       shown_text: decrypted.plaintext,
+      shown_bytes: decrypted.plaintext_bytes,
       verify: async () => "unknown",
     };
   }
@@ -722,6 +748,9 @@ function signature_evidence(
   return {
     has_signature: true,
     shown_text: signed_part_text(nested.part.signed_text),
+    shown_bytes: decrypted.plaintext_bytes
+      ? (nested_signed_bytes(decrypted.plaintext_bytes) ?? undefined)
+      : undefined,
     verify: (keys) => verify_nested_signed_part(nested.part, keys),
   };
 }
@@ -776,9 +805,10 @@ function keep_decrypted_attachments(
   plaintext: string,
   mail_item_id: string | undefined,
   content_tag: string,
+  plaintext_bytes?: Uint8Array,
 ): DecryptedAttachmentSummary[] {
   const parts = /^content-type\s*:/im.test(plaintext)
-    ? extract_mime_attachments(plaintext).filter(
+    ? extract_mime_attachments(plaintext_bytes ?? plaintext).filter(
         (part) => !is_attached_public_key(part),
       )
     : [];
@@ -847,6 +877,7 @@ export async function resolve_inbound_pgp_body(
       shown,
       mail_item_id,
       content_tag,
+      evidence.shown_bytes,
     );
 
     const sender_verification = await judge_sender_signature(

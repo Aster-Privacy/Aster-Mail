@@ -466,6 +466,7 @@ export async function decrypt_message_verified_with_any_key(
 }
 
 export interface verifiable_decrypted_message extends decrypted_message_result {
+  plaintext_bytes?: Uint8Array;
   verify: (verification_keys: string[]) => Promise<decrypted_message_result>;
 }
 
@@ -485,7 +486,12 @@ async function decrypt_message_verifiable_with_private_key(
 ): Promise<verifiable_decrypted_message> {
   const openpgp = await load_openpgp();
 
-  const { signed_message, unverified, plaintext } = await with_aes_kw_fallback(
+  const {
+    signed_message,
+    unverified,
+    plaintext,
+    plaintext_bytes,
+  } = await with_aes_kw_fallback(
     async () => {
       const message = await openpgp.readMessage({
         armoredMessage: ciphertext,
@@ -515,6 +521,7 @@ async function decrypt_message_verifiable_with_private_key(
         signed_message: new openpgp.Message(packets),
         unverified: result,
         plaintext: text_message.getText() ?? "",
+        plaintext_bytes: result.data as Uint8Array,
       };
     },
   );
@@ -526,6 +533,7 @@ async function decrypt_message_verifiable_with_private_key(
 
   return {
     plaintext,
+    plaintext_bytes,
     verification: evaluated.status,
     has_signature: evaluated.has_signature,
     verify: async (verification_keys) => {

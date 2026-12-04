@@ -63,6 +63,7 @@ export type pgp_decrypt_worker_request =
 export interface pgp_decrypt_worker_response {
   id: number;
   plaintext?: string;
+  plaintext_bytes?: Uint8Array;
   verification?: sender_verification_status;
   has_signature?: boolean;
   handle?: number;
@@ -194,6 +195,7 @@ async function handle_request(
       post({
         id,
         plaintext: message.plaintext,
+        plaintext_bytes: message.plaintext_bytes,
         verification: message.verification,
         has_signature: message.has_signature,
         handle: store_verifiable(message),
