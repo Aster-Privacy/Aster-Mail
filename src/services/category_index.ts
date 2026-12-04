@@ -108,6 +108,8 @@ const MAX_ENTRIES = 60000;
 const CAP_TARGET = 50000;
 const PERSIST_DEBOUNCE_MS = 1500;
 const BUILD_PERSIST_INTERVAL_MS = 10_000;
+
+export const FULL_BUILD_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const NOTIFY_THROTTLE_MS = 350;
 const BUILD_NOTIFY_THROTTLE_MS = 2500;
 export const ASYNC_DERIVE_MIN_ENTRIES = 1_500;
@@ -179,6 +181,8 @@ interface PersistedMeta {
   entry_schema?: number;
   seen_ts?: Record<string, number>;
   build_checkpoint?: BuildCheckpoint;
+  built_stamp?: string;
+  full_build_ms?: number;
 }
 
 interface BuildCheckpoint {
@@ -291,6 +295,8 @@ let active_tabs: string[] = [...(CATEGORY_TABS as readonly string[])];
 let custom_categories: CustomCategoryRule[] = [];
 let custom_categories_hash = hash_text("[]");
 let built_custom_categories_key: string | null = null;
+let built_stamp: string | null = null;
+let full_build_ms = 0;
 let full_builds_completed = 0;
 
 interface BuildResumePoint {
@@ -360,22 +366,53 @@ export function set_custom_categories(rules: CustomCategoryRule[]): void {
 
   if (rules_key === built_custom_categories_key) return;
 
+  void reconcile_custom_categories(rules_key).catch(() => undefined);
+}
+
+function current_build_stamp(): string {
+  return hash_text(
+    JSON.stringify([
+      ENTRY_SCHEMA_VERSION,
+      CLASSIFIER_VERSION,
+      custom_categories_hash,
+    ]),
+  );
+}
+
+function is_stored_build_current(): boolean {
+  return (
+    fully_built &&
+    entries_map.size > 0 &&
+    built_stamp === current_build_stamp() &&
+    now_ms() - full_build_ms < FULL_BUILD_MAX_AGE_MS
+  );
+}
+
+async function reconcile_custom_categories(rules_key: string): Promise<void> {
+  if (!has_vault_in_memory()) return;
+  if (!(await ensure_loaded())) return;
+  if (JSON.stringify(custom_categories) !== rules_key) return;
+
+  if (is_stored_build_current()) {
+    built_custom_categories_key = rules_key;
+
+    return;
+  }
+
   const build_was_running = build_in_progress;
   const builds_before = full_builds_completed;
 
   // Existing entries were classified with the previous rule set, so a full
   // reconcile is needed to pick up new/changed custom-category matches.
-  void build_index({ force: true })
-    .then(() => {
-      if (
-        !build_was_running &&
-        full_builds_completed !== builds_before &&
-        JSON.stringify(custom_categories) === rules_key
-      ) {
-        built_custom_categories_key = rules_key;
-      }
-    })
-    .catch(() => undefined);
+  await build_index({ force: true });
+
+  if (
+    !build_was_running &&
+    full_builds_completed !== builds_before &&
+    JSON.stringify(custom_categories) === rules_key
+  ) {
+    built_custom_categories_key = rules_key;
+  }
 }
 
 // Maps a raw classify() result onto one of the currently active tabs, walking
@@ -676,6 +713,7 @@ async function persist_now(): Promise<void> {
       entry_schema: ENTRY_SCHEMA_VERSION,
       seen_ts,
       ...(build_checkpoint && !fully_built ? { build_checkpoint } : {}),
+      ...(built_stamp ? { built_stamp, full_build_ms } : {}),
     };
     const encrypted_meta = await secure_encrypt(JSON.stringify(meta));
     const writing_previews = previews_dirty;
@@ -894,6 +932,12 @@ async function load_from_disk(
       typeof payload.entry_schema === "number" &&
       COMPATIBLE_ENTRY_SCHEMAS.has(payload.entry_schema);
     build_capped = payload.build_capped === true && !chunks_incomplete;
+    built_stamp =
+      fully_built && typeof payload.built_stamp === "string"
+        ? payload.built_stamp
+        : null;
+    full_build_ms =
+      typeof payload.full_build_ms === "number" ? payload.full_build_ms : 0;
 
     if (chunks_incomplete) {
       mark_all_dirty();
@@ -944,6 +988,8 @@ async function ensure_loaded(): Promise<boolean> {
       serving_previous_build = false;
       last_build_ms = 0;
       build_checkpoint = null;
+      built_stamp = null;
+      full_build_ms = 0;
 
       // Stamps recorded before hydration (the boot-time mark_category_seen)
       // must survive the disk load, or already-viewed tabs flash "new" again.
@@ -2935,6 +2981,7 @@ export async function build_index(options?: {
   ]).catch(() => [null, null] as const);
 
   const build_slicer = create_background_slicer();
+  const stamp_at_start = current_build_stamp();
 
   try {
     let cursor: string | undefined = resume?.cursor ?? disk_resume?.cursor;
@@ -3069,6 +3116,11 @@ export async function build_index(options?: {
     }
     if (fully_built) arrival_baseline_token = token;
     last_build_ms = now_ms();
+    if (fully_built && !disk_resume) {
+      built_stamp = stamp_at_start;
+      full_build_ms = last_build_ms;
+    }
+    if (fully_built) mark_all_dirty();
     session_reconciled = true;
     build_in_progress = false;
     full_builds_completed += 1;
@@ -4024,6 +4076,8 @@ export function clear_category_index_memory(): void {
   serving_previous_build = false;
   session_reconciled = false;
   built_custom_categories_key = null;
+  built_stamp = null;
+  full_build_ms = 0;
   last_build_ms = 0;
   build_checkpoint = null;
   last_gap_rebuild_ms = 0;
@@ -4572,6 +4626,8 @@ export async function clear_category_index(): Promise<void> {
   serving_previous_build = false;
   session_reconciled = false;
   built_custom_categories_key = null;
+  built_stamp = null;
+  full_build_ms = 0;
   build_capped = false;
   resync_failures = 0;
   last_build_ms = 0;
