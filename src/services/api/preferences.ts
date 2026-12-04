@@ -83,6 +83,14 @@ import {
   get_display_name,
 } from "@/lib/i18n/languages";
 
+export type NotificationContentMode = "full" | "sender_only" | "hidden";
+
+export function sanitize_notification_content(
+  value: unknown,
+): NotificationContentMode {
+  return value === "sender_only" || value === "hidden" ? value : "full";
+}
+
 export interface UserPreferences {
   theme: "light" | "dark" | "system";
   language: string;
@@ -305,6 +313,7 @@ export interface UserPreferences {
   muted_notification_categories: string[];
   inbox_page_size: number;
   iconic_sounds_enabled: boolean;
+  notification_content: NotificationContentMode;
 }
 
 const QUIET_HOURS_RETRY_DELAY_MS = 2000;
@@ -1050,6 +1059,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   muted_notification_categories: [],
   inbox_page_size: DEFAULT_INBOX_PAGE_SIZE,
   iconic_sounds_enabled: false,
+  notification_content: "full",
 };
 
 type GetPreferencesViaHttpResult =
@@ -1269,6 +1279,9 @@ export function build_merged_preferences(
     merged.sidebar_hidden_items,
   );
   merged.iconic_sounds_enabled = merged.iconic_sounds_enabled === true;
+  merged.notification_content = sanitize_notification_content(
+    merged.notification_content,
+  );
   merged.sidebar_folders_show_all = merged.sidebar_folders_show_all === true;
   merged.sidebar_labels_show_all = merged.sidebar_labels_show_all === true;
   merged.sidebar_aliases_show_all = merged.sidebar_aliases_show_all === true;

@@ -46,7 +46,10 @@ import {
 } from "./notifications_ready";
 
 import { use_preferences } from "@/contexts/preferences_context";
-import { DEFAULT_PREFERENCES } from "@/services/api/preferences";
+import {
+  DEFAULT_PREFERENCES,
+  sanitize_notification_content,
+} from "@/services/api/preferences";
 import { use_i18n } from "@/lib/i18n/context";
 import { UpgradeGate } from "@/components/common/upgrade_gate";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -635,6 +638,7 @@ export function NotificationsSection() {
         ...preferences,
         desktop_notifications: true,
         notify_new_email: true,
+        notification_content: "full",
         quiet_hours_enabled: false,
       },
     );
@@ -773,6 +777,39 @@ export function NotificationsSection() {
           }
           description={t("settings.toast_duration_description")}
           label={t("settings.toast_duration")}
+        />
+        <SettingControlRow
+          control={
+            <Select
+              value={sanitize_notification_content(
+                preferences.notification_content,
+              )}
+              onValueChange={(v) =>
+                update_preference(
+                  "notification_content",
+                  sanitize_notification_content(v),
+                  true,
+                )
+              }
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="full">
+                  {t("settings.notification_content_full")}
+                </SelectItem>
+                <SelectItem value="sender_only">
+                  {t("settings.notification_content_sender")}
+                </SelectItem>
+                <SelectItem value="hidden">
+                  {t("settings.notification_content_hidden")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          }
+          description={t("settings.notification_content_description")}
+          label={t("settings.notification_content")}
         />
         <SettingControlRow
           control={
