@@ -1117,6 +1117,7 @@ export async function test_smtp_connection(credentials: {
 
 export interface StartOAuthOptions {
   return_to?: string;
+  await_setup?: boolean;
 }
 
 export async function start_oauth_authorize(
@@ -1144,7 +1145,7 @@ export async function start_oauth_authorize(
     const { encrypted_account_data, account_data_nonce, integrity_hash } =
       await encrypt_account_data(account_data);
 
-    const body: Record<string, string> = {
+    const body: Record<string, string | boolean> = {
       provider,
       account_token,
       encrypted_account_data,
@@ -1158,6 +1159,10 @@ export async function start_oauth_authorize(
 
     if (options?.return_to) {
       body.return_to = options.return_to;
+    }
+
+    if (options?.await_setup) {
+      body.await_setup = true;
     }
 
     const response = await api_client.post<{ authorize_url: string }>(

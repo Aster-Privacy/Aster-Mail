@@ -957,6 +957,7 @@ export function ImportSection() {
         on_confirm={handle_picker_confirm}
       />
       <ConnectProviderModal
+        await_setup
         on_close={() => {
           set_connect_provider(null);
           set_oauth_loading(null);
