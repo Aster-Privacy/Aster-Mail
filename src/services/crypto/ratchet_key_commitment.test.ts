@@ -87,6 +87,17 @@ afterEach(() => {
 });
 
 describe("ratchet key commitment primitives", () => {
+  it("matches the shared cross-platform vectors", async () => {
+    const counting = Uint8Array.from({ length: 32 }, (_, index) => index);
+
+    expect(await derive_key_commitment(new Uint8Array(32).fill(7))).toBe(
+      "1YNAa3Cn0FMUi5u9T4m8gmB2rBSvt+jp8kU4JkBUKOc=",
+    );
+    expect(await derive_key_commitment(counting)).toBe(
+      "yv7P84ilX9WUWG2QgI17g8spLsfa3VCivc6umQ+yFYw=",
+    );
+  });
+
   it("derives a stable 32-byte commitment per key", async () => {
     const key = new Uint8Array(32).fill(3);
     const kc = await derive_key_commitment(key);
@@ -128,7 +139,17 @@ describe("ratchet key commitment primitives", () => {
 });
 
 describe("committed ratchet messages", () => {
+  it("sends a commitment by default", async () => {
+    const { alice, bob } = await make_pair();
+    const message = await alice.encrypt("plain");
+
+    expect(typeof message.kc).toBe("string");
+    expect(await bob.decrypt(message)).toBe("plain");
+    expect(state_of(bob).key_committed).toBe(true);
+  });
+
   it("sends no commitment while the switch is off", async () => {
+    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "false");
     const { alice, bob } = await make_pair();
     const message = await alice.encrypt("plain");
 
@@ -161,6 +182,31 @@ describe("committed ratchet messages", () => {
       KeyCommitmentMismatchError,
     );
     expect(JSON.stringify(state_of(bob))).toBe(before);
+    expect(await bob.decrypt(message)).toBe("committed");
+  });
+
+  it("remembers a wrong commitment without redoing the key work", async () => {
+    const { alice, bob } = await make_pair();
+    await alice.encrypt("skipped");
+    const message = await alice.encrypt("committed");
+    const tampered: EncryptedMessage = {
+      ...message,
+      kc: flipped_commitment(message.kc!),
+    };
+    const spy = vi.spyOn(crypto.subtle, "importKey");
+
+    await expect(bob.decrypt(tampered)).rejects.toBeInstanceOf(
+      KeyCommitmentMismatchError,
+    );
+    const first_attempt = spy.mock.calls.length;
+
+    await expect(bob.decrypt(tampered)).rejects.toBeInstanceOf(
+      KeyCommitmentMismatchError,
+    );
+
+    expect(first_attempt).toBeGreaterThan(0);
+    expect(spy.mock.calls.length).toBe(first_attempt);
+    spy.mockRestore();
     expect(await bob.decrypt(message)).toBe("committed");
   });
 

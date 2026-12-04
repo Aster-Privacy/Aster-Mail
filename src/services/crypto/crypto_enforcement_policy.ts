@@ -30,7 +30,7 @@ export const ADDRESS_IDENTITY_MODE: boolean = false;
 
 export const ADVERTISE_HANDSHAKE_V5: boolean = true;
 
-export const SEND_RATCHET_KEY_COMMITMENT: boolean = false;
+export const SEND_RATCHET_KEY_COMMITMENT: boolean = true;
 
 export const REQUIRE_RATCHET_KEY_COMMITMENT: boolean = false;
 
@@ -97,7 +97,7 @@ export function is_handshake_v5_advertised(): boolean {
 }
 
 export function is_ratchet_key_commitment_sent(): boolean {
-  return opted_in(
+  return resolve_env_flag(
     import.meta.env.VITE_SEND_RATCHET_KEY_COMMITMENT,
     SEND_RATCHET_KEY_COMMITMENT,
   );

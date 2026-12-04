@@ -56,6 +56,7 @@ export function opening_attempt_key(
       header.sb,
       message.nonce,
       message.ciphertext,
+      message.kc,
     ]),
   ].join("|");
 }
@@ -78,7 +79,8 @@ function is_authentication_failure(error: unknown): error is Error {
   return (
     typeof error === "object" &&
     error !== null &&
-    (error as { name?: unknown }).name === "OperationError"
+    ((error as { name?: unknown }).name === "OperationError" ||
+      (error as { name?: unknown }).name === "KeyCommitmentMismatchError")
   );
 }
 
