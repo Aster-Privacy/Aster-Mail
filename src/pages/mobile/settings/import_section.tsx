@@ -407,6 +407,7 @@ export function ImportSection({
         on_close={() => set_gmail_sync_open(false)}
       />
       <ConnectProviderModal
+        await_setup={false}
         on_close={() => set_connect_provider(null)}
         on_oauth_success={() => {
           set_connect_provider(null);
