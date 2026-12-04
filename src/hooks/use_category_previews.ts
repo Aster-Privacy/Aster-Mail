@@ -44,6 +44,7 @@ import { get_current_account } from "@/services/account_manager";
 import { is_ratchet_body_text } from "@/services/crypto/ratchet_types";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
+import { envelope_display_sender } from "@/utils/forwarding_alias";
 
 export type { CategoryPreview };
 
@@ -145,11 +146,9 @@ async function settled_category_preview(
     }
   }
 
-  return build_category_preview(
-    envelope.from?.name,
-    envelope.from?.email,
-    envelope.subject,
-  );
+  const sender = envelope_display_sender(envelope, item);
+
+  return build_category_preview(sender.name, sender.email, envelope.subject);
 }
 
 async function fetch_previews(ids: string[]): Promise<boolean> {

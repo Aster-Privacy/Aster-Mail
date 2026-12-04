@@ -78,6 +78,7 @@ import {
   MAX_PREVIEW_SUBJECT_CHARS,
   type CategoryPreview,
 } from "@/lib/category_preview_text";
+import { envelope_display_sender } from "@/utils/forwarding_alias";
 import { create_time_slicer, yield_to_browser } from "@/lib/scheduling";
 import { create_background_slicer } from "@/lib/background_yield";
 import { subscribe_page_resume } from "@/lib/page_resume";
@@ -2803,13 +2804,11 @@ async function item_to_entry(
   if (envelope && sealed_body) {
     forget_entry_preview(item.id);
   } else if (envelope) {
+    const sender = envelope_display_sender(envelope, item);
+
     remember_entry_preview(
       item.id,
-      build_category_preview(
-        envelope.from?.name,
-        envelope.from?.email,
-        envelope.subject,
-      ),
+      build_category_preview(sender.name, sender.email, envelope.subject),
     );
   }
 
@@ -3543,10 +3542,7 @@ async function apply_server_changes(
       if (token !== build_token) return result;
 
       if (!data.has_more || !data.next_cursor) {
-        const next = rewind_sync_token(
-          data.sync_token,
-          now_ms() - started_at,
-        );
+        const next = rewind_sync_token(data.sync_token, now_ms() - started_at);
 
         if (next) store_change_sync_token(storage_key, next);
 

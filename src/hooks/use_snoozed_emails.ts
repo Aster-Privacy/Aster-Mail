@@ -49,6 +49,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { decrypt_body_text_with_bundle } from "@/utils/email_crypto";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { settle_bundle_subject } from "@/services/crypto/sealed_message_fields";
+import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import {
   format_email_list_timestamp,
   type FormatOptions,
@@ -71,7 +72,7 @@ interface UseSnoozedEmailsReturn {
   refresh: () => void;
 }
 
-function mail_to_email(
+export function mail_to_email(
   item: MailItem,
   envelope: DecryptedEnvelope | null,
   metadata: MailItemMetadata | null,
@@ -146,6 +147,7 @@ function mail_to_email(
     sender_name:
       from_name || get_email_username(from_email) || unknown_sender_text,
     sender_email: from_email,
+    ...resolve_forwarding_display(envelope.from, envelope.raw_headers, item),
     subject: envelope.subject || no_subject_text,
     preview: build_body_preview(
       envelope.body_text || "",
