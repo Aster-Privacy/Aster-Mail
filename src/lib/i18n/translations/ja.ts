@@ -12195,6 +12195,7 @@ export const ja = {
     panel_hide_month: "月を非表示",
     panel_empty_day: "予定はありません。予定を追加するには、時間をクリックします。",
     panel_upcoming: "今後の予定",
+    birthday_title: "{{name}} の誕生日",
     panel_save_failed: "予定を保存できませんでした。もう一度お試しください。",
     panel_show_less: "表示を減らす",
     panel_timeline_hint: "1 日のタイムライン。予定を追加するには、時間をクリックするかドラッグします。",

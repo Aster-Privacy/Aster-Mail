@@ -222,6 +222,7 @@ export function normalize_event_kind(value: unknown): CalendarEventKind {
   return value === "out_of_office" ||
     value === "focus_time" ||
     value === "task" ||
+    value === "birthday" ||
     value === "working_location"
     ? value
     : "default";

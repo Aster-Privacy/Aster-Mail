@@ -12726,6 +12726,7 @@ export const pl = {
     panel_hide_month: "Ukryj miesiąc",
     panel_empty_day: "Brak zaplanowanych wydarzeń. Aby dodać wydarzenie, kliknij godzinę.",
     panel_upcoming: "Nadchodzące",
+    birthday_title: "Urodziny: {{name}}",
     panel_save_failed: "Nie udało się zapisać wydarzenia. Spróbuj ponownie.",
     panel_show_less: "Pokaż mniej",
     panel_timeline_hint: "Oś czasu dnia. Aby dodać wydarzenie, kliknij godzinę lub przeciągnij.",

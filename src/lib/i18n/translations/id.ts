@@ -8424,6 +8424,7 @@ export const id: Translations = {
     panel_empty_day:
       "Tidak ada yang dijadwalkan. Untuk menambahkan acara, klik sebuah waktu.",
     panel_upcoming: "Mendatang",
+    birthday_title: "Ulang tahun {{name}}",
     panel_save_failed: "Acara tidak dapat disimpan. Coba lagi.",
     panel_show_less: "Tampilkan lebih sedikit",
     panel_timeline_hint:

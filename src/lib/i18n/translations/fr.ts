@@ -12639,6 +12639,7 @@ export const fr = {
     panel_hide_month: "Masquer le mois",
     panel_empty_day: "Rien de prévu. Pour ajouter un événement, cliquez sur une heure.",
     panel_upcoming: "À venir",
+    birthday_title: "Anniversaire de {{name}}",
     panel_save_failed: "Impossible d'enregistrer l'événement. Réessayez.",
     panel_show_less: "Afficher moins",
     panel_timeline_hint: "Chronologie du jour. Pour ajouter un événement, cliquez sur une heure ou faites glisser.",

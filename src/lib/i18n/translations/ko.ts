@@ -11983,6 +11983,7 @@ export const ko = {
     panel_hide_month: "월 숨기기",
     panel_empty_day: "예정된 일정이 없습니다. 일정을 추가하려면 시간을 클릭하세요.",
     panel_upcoming: "예정",
+    birthday_title: "{{name}}님의 생일",
     panel_save_failed: "일정을 저장할 수 없습니다. 다시 시도하세요.",
     panel_show_less: "간단히 보기",
     panel_timeline_hint: "하루 타임라인입니다. 일정을 추가하려면 시간을 클릭하거나 드래그하세요.",
