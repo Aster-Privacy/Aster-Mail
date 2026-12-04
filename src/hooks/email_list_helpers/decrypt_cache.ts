@@ -175,6 +175,7 @@ function trim_envelope(envelope: DecryptedEnvelope): DecryptedEnvelope {
       LIST_HEADER_NAMES.has(String(header?.name ?? "").toLowerCase()),
     ),
     attachment_keys: source.attachment_keys,
+    attachment_metadata: source.attachment_metadata,
   };
 
   if (source.date !== undefined) trimmed.date = source.date;
@@ -191,6 +192,10 @@ function estimate_size(envelope: DecryptedEnvelope): number {
 
   for (const recipient of envelope.to ?? []) {
     size += (recipient?.name ?? "").length + (recipient?.email ?? "").length;
+  }
+
+  for (const file of envelope.attachment_metadata ?? []) {
+    size += (file.filename ?? "").length + (file.content_type ?? "").length;
   }
 
   return size;
