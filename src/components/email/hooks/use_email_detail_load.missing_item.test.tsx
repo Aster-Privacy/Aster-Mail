@@ -200,6 +200,7 @@ vi.mock("@/services/api/multi_drafts", () => ({
 
 vi.mock("@/components/email/hooks/preload_cache", () => ({
   peek_preloaded_email: () => undefined,
+  claim_in_flight_preload: () => undefined,
   get_preload_in_flight: () => new Map(),
   preload_email_detail: vi.fn(),
 }));

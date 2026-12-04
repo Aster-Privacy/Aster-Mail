@@ -24,11 +24,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-const { preferences_state, preload_calls } = vi.hoisted(() => ({
+const { preferences_state, preload_calls, preload_work } = vi.hoisted(() => ({
   preferences_state: {
     value: { low_network_mode: false } as Record<string, unknown>,
   },
   preload_calls: [] as string[],
+  preload_work: [] as { ready_at: number; is_wanted: () => boolean }[],
 }));
 
 vi.mock("@/services/routing/routing_provider", () => ({
@@ -83,8 +84,15 @@ vi.mock("@/utils/email_crypto", () => ({
 }));
 
 vi.mock("@/components/email/hooks/use_email_detail", () => ({
-  preload_email_detail: async (id: string) => {
+  preload_email_detail: async (
+    id: string,
+    _user_email?: string,
+    _force?: boolean,
+    _grouping?: boolean,
+    work?: { ready_at: number; is_wanted: () => boolean },
+  ) => {
     preload_calls.push(id);
+    if (work) preload_work.push(work);
   },
   is_preload_busy: () => false,
 }));
@@ -110,8 +118,12 @@ const { request_cache } = await import("@/services/api/request_cache");
 const { get_mail_item } = await import("@/services/api/mail");
 const { get_preload_in_flight } =
   await import("@/components/email/hooks/preload_cache_store");
-const { EmailList, HOVER_PRELOAD_DELAY_MS, HOVER_PRELOAD_REST_MS } =
-  await import("./inbox_email_list");
+const {
+  EmailList,
+  HOVER_PRELOAD_DELAY_MS,
+  HOVER_PRELOAD_DWELL_MS,
+  HOVER_PRELOAD_REST_MS,
+} = await import("./inbox_email_list");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -274,6 +286,7 @@ function advance(ms: number): void {
 describe("EmailList hover preload intent", () => {
   beforeEach(() => {
     preload_calls.length = 0;
+    preload_work.length = 0;
     vi.stubGlobal("requestIdleCallback", undefined);
     vi.useFakeTimers({
       toFake: ["setTimeout", "clearTimeout", "performance", "Date"],
@@ -308,6 +321,22 @@ describe("EmailList hover preload intent", () => {
     advance(HOVER_PRELOAD_REST_MS + 20);
 
     expect(preload_calls).toEqual(["a"]);
+  });
+
+  it("wants the heavy work only while the pointer stays on the row", () => {
+    render([make_email("a"), make_email("b")]);
+
+    const entered_at = Date.now();
+
+    mouse_over(row("a"));
+    advance(HOVER_PRELOAD_DELAY_MS + 20);
+
+    expect(preload_work[0].ready_at).toBe(entered_at + HOVER_PRELOAD_DWELL_MS);
+    expect(preload_work[0].is_wanted()).toBe(true);
+
+    mouse_over(row("b"));
+
+    expect(preload_work[0].is_wanted()).toBe(false);
   });
 
   it("preloads nothing during a sweep across rows", () => {

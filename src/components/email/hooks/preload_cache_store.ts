@@ -64,6 +64,62 @@ const preload_in_flight = new Map<string, Promise<void>>();
 const MAX_PRELOAD_CACHE_SIZE = 30;
 let preload_generation = 0;
 
+export interface SpeculativePreload {
+  is_wanted: () => boolean;
+  ready_at: number;
+}
+
+interface PendingSpeculativePreload extends SpeculativePreload {
+  wake: (() => void) | null;
+}
+
+const speculative_preloads = new Map<string, PendingSpeculativePreload>();
+
+export function register_speculative_preload(
+  email_id: string,
+  speculative: SpeculativePreload,
+): void {
+  speculative_preloads.set(email_id, { ...speculative, wake: null });
+}
+
+export function release_speculative_preload(email_id: string): void {
+  const pending = speculative_preloads.get(email_id);
+
+  speculative_preloads.delete(email_id);
+  pending?.wake?.();
+}
+
+export function claim_in_flight_preload(
+  email_id: string,
+): Promise<void> | undefined {
+  release_speculative_preload(email_id);
+
+  return preload_in_flight.get(email_id);
+}
+
+export async function is_preload_still_wanted(
+  email_id: string,
+): Promise<boolean> {
+  const pending = speculative_preloads.get(email_id);
+
+  if (!pending) return true;
+
+  const wait_ms = pending.ready_at - Date.now();
+
+  if (wait_ms > 0) {
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, wait_ms);
+
+      pending.wake = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+    });
+  }
+
+  return !speculative_preloads.has(email_id) || pending.is_wanted();
+}
+
 export function invalidate_in_flight_preloads(): void {
   preload_generation += 1;
 }
@@ -192,7 +248,7 @@ export async function await_preloaded_email(
     user_email?: string | null;
   },
 ): Promise<PreloadedEmail | null> {
-  const in_flight = preload_in_flight.get(email_id);
+  const in_flight = claim_in_flight_preload(email_id);
 
   if (in_flight) {
     try {
@@ -251,6 +307,9 @@ export function clear_preload_cache(): void {
   }
   preload_cache.clear();
   preload_in_flight.clear();
+  for (const email_id of Array.from(speculative_preloads.keys())) {
+    release_speculative_preload(email_id);
+  }
   clear_attachment_meta_cache();
   clear_attachment_preview_cache();
 }

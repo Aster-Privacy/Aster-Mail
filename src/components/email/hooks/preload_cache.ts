@@ -123,12 +123,18 @@ import {
   get_preload_in_flight,
   get_preload_account_epoch,
   invalidate_in_flight_preloads,
+  claim_in_flight_preload,
+  is_preload_still_wanted,
   peek_preloaded_email,
+  register_speculative_preload,
+  release_speculative_preload,
+  type SpeculativePreload,
   type PreloadedSanitizedContent,
 } from "@/components/email/hooks/preload_cache_store";
 
 export {
   await_preloaded_email,
+  claim_in_flight_preload,
   clear_preload_cache,
   consume_preloaded_email,
   delete_preloaded_email,
@@ -478,6 +484,7 @@ export async function preload_email_detail(
   user_email?: string,
   force?: boolean,
   conversation_grouping?: boolean,
+  speculative?: SpeculativePreload,
 ): Promise<void> {
   if (!force) {
     const existing = peek_preloaded_email(target_id, user_email);
@@ -489,7 +496,12 @@ export async function preload_email_detail(
       return;
     }
   }
-  if (preload_in_flight.has(target_id)) return preload_in_flight.get(target_id);
+  if (preload_in_flight.has(target_id)) {
+    return speculative
+      ? preload_in_flight.get(target_id)
+      : claim_in_flight_preload(target_id);
+  }
+  if (speculative) register_speculative_preload(target_id, speculative);
   const started_generation = get_preload_generation();
   const started_account_epoch = get_preload_account_epoch();
   const started_at = Date.now();
@@ -781,9 +793,16 @@ export async function preload_email_detail(
 
       const thread_sanitized = new Map<string, PreloadedSanitizedContent>();
 
+      const idle_while_wanted = async (): Promise<boolean> => {
+        if (!(await is_preload_still_wanted(target_id))) return false;
+        await next_idle();
+
+        return is_preload_still_wanted(target_id);
+      };
+
       for (const msg of thread_messages) {
         if (!has_readable_body(msg)) continue;
-        await next_idle();
+        if (!(await idle_while_wanted())) return;
         thread_sanitized.set(
           msg.id,
           presanitize(msg.html_content, msg.body, msg),
@@ -792,19 +811,20 @@ export async function preload_email_detail(
 
       const thread_target = thread_sanitized.get(target_id);
 
-      if (!thread_target) await next_idle();
+      if (!thread_target && !(await idle_while_wanted())) return;
 
       const main_sanitized =
         thread_target ?? presanitize(safe_html, body_text, single_message);
 
-      void next_idle(1500).then(() =>
+      void next_idle(1500).then(() => {
+        if (speculative && !speculative.is_wanted()) return;
         premeasure_height(
           target_id,
           main_sanitized.html,
           main_sanitized.is_plain_text,
           main_sanitized.body_background,
-        ),
-      );
+        );
+      });
 
       let cid_resolved: { html: string; blob_urls: string[] } | undefined;
       const thread_cid_resolved = new Map<
@@ -923,6 +943,7 @@ export async function preload_email_detail(
       ignore_error("components/email/hooks/preload_cache:task", caught);
     } finally {
       if (preload_in_flight.get(target_id) === task) {
+        release_speculative_preload(target_id);
         preload_in_flight.delete(target_id);
       }
     }
