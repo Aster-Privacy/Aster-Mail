@@ -74,6 +74,7 @@ import { trashes_whole_thread } from "@/hooks/email_list_helpers";
 import { use_i18n } from "@/lib/i18n/context";
 import { ignore_error } from "@/lib/ignore_error";
 import { user_facing_error } from "@/utils/user_facing_error";
+import { spam_reportable_only, is_spam_reportable } from "@/lib/utils";
 
 const ARCHIVE_BATCH_CHUNK_SIZE = 100;
 const SIBLING_LOOKUP_CONCURRENCY = 4;
@@ -799,7 +800,10 @@ export function use_bulk_actions(
   );
 
   const bulk_mark_spam = useCallback(
-    async (emails: InboxEmail[]): Promise<boolean> => {
+    async (selected: InboxEmail[]): Promise<boolean> => {
+      const emails = spam_reportable_only(selected);
+
+      if (emails.length === 0) return false;
       const result = await execute_bulk_action(emails, {
         action_type: "spam",
         optimistic_update: { is_spam: true, is_trashed: false },
@@ -899,14 +903,18 @@ export function use_bulk_actions(
         success_toast: {
           message_key: "common.conversations_marked_as_not_spam_bulk",
           toast_action_type: "not_spam",
-          compute_undo_metadata: (email) => ({ is_spam: email.is_spam }),
+          compute_undo_metadata: (email) => ({
+            is_spam: is_spam_reportable(email) && email.is_spam,
+          }),
           on_after_undo: (undone) => {
-            sync_thread_spam(conversation_spam_tokens(undone), true).catch(
-              (caught) =>
-                ignore_error(
-                  "hooks/email_actions/use_bulk_actions:use_bulk_actions",
-                  caught,
-                ),
+            sync_thread_spam(
+              conversation_spam_tokens(spam_reportable_only(undone)),
+              true,
+            ).catch((caught) =>
+              ignore_error(
+                "hooks/email_actions/use_bulk_actions:use_bulk_actions",
+                caught,
+              ),
             );
           },
         },

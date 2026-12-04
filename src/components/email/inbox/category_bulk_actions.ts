@@ -92,6 +92,16 @@ function filter_by_read_state(ids: string[], is_read: boolean): string[] {
   return ids.filter((id) => (states.get(id) ?? is_read) === is_read);
 }
 
+function without_spam_exempt(ids: string[]): string[] {
+  const exempt = new Set(
+    get_index_entries(ids)
+      .filter((entry) => entry.spam_exempt)
+      .map((entry) => entry.id),
+  );
+
+  return ids.filter((id) => !exempt.has(id));
+}
+
 function chunk_ids(ids: string[]): string[][] {
   const chunks: string[][] = [];
 
@@ -165,7 +175,9 @@ export async function run_category_scope_action(
   const target_ids =
     action === "mark_read" || action === "mark_unread"
       ? filter_by_read_state(all_ids, action === "mark_unread")
-      : all_ids;
+      : action === "mark_spam"
+        ? without_spam_exempt(all_ids)
+        : all_ids;
 
   if (target_ids.length === 0) return "noop";
 

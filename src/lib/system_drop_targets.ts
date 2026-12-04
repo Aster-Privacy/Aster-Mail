@@ -35,6 +35,7 @@ export type SystemDropVerdict = "accept" | "same" | "blocked";
 export interface SystemDropSource {
   location?: MailLocation;
   all_starred?: boolean;
+  spam_blocked?: boolean;
 }
 
 const SYSTEM_DROP_TARGETS: readonly SystemDropTarget[] = [
@@ -65,6 +66,7 @@ export function system_drop_verdict(
 
   if (target === "starred") return source.all_starred ? "same" : "accept";
   if (location === target) return "same";
+  if (target === "spam" && source.spam_blocked) return "blocked";
   if (target === "inbox") {
     return BIN_LOCATIONS.includes(location) ? "accept" : "blocked";
   }

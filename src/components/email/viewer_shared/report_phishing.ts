@@ -52,6 +52,7 @@ import {
 } from "@/lib/phishing_blocklist";
 import { ignore_error } from "@/lib/ignore_error";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
+import { is_spam_reportable, spam_reportable_only } from "@/lib/utils";
 
 export type PhishingReportOutcome = "moved" | "kept" | "failed";
 
@@ -120,16 +121,19 @@ export function phishing_menu_state(input: {
   is_own_message?: boolean;
   in_spam: boolean;
   is_reported: boolean;
+  system_origin?: boolean;
+  is_external?: boolean;
 }): PhishingMenuState {
   const can_report = can_report_phishing(input.item_type, input.is_own_message);
 
   return {
     show_not_spam: input.in_spam && can_report,
-    report_phishing: !can_report
-      ? "hidden"
-      : input.is_reported
-        ? "reported"
-        : "enabled",
+    report_phishing:
+      !can_report || !is_spam_reportable(input)
+        ? "hidden"
+        : input.is_reported
+          ? "reported"
+          : "enabled",
   };
 }
 
@@ -323,7 +327,9 @@ export async function report_phishing_for_emails(
   in_spam: boolean,
   t: Translate,
 ): Promise<PhishingReportOutcome> {
-  const targets = emails.filter((e) => can_report_phishing(e.item_type));
+  const targets = spam_reportable_only(emails).filter((e) =>
+    can_report_phishing(e.item_type),
+  );
 
   if (targets.length === 0) return "failed";
 
@@ -425,33 +431,35 @@ export async function mark_message_not_spam(
     message: t("common.marked_as_not_spam"),
     action_type: "not_spam",
     email_ids: [msg.id],
-    on_undo: async () => {
-      if (undone) return;
-      const undo_result = await update_item_metadata(
-        msg.id,
-        {
-          encrypted_metadata: result.encrypted?.encrypted_metadata,
-          metadata_nonce: result.encrypted?.metadata_nonce,
-        },
-        { is_spam: true },
-      );
+    on_undo: !is_spam_reportable(msg)
+      ? undefined
+      : async () => {
+          if (undone) return;
+          const undo_result = await update_item_metadata(
+            msg.id,
+            {
+              encrypted_metadata: result.encrypted?.encrypted_metadata,
+              metadata_nonce: result.encrypted?.metadata_nonce,
+            },
+            { is_spam: true },
+          );
 
-      if (!undo_result.success) {
-        return {
-          message: t("common.undo_failed"),
-          tone: "error" as const,
-          keep_undo: true,
-        };
-      }
-      undone = true;
-      cancel_not_phishing();
-      if (msg.sender_email) {
-        report_spam_sender(msg.sender_email).catch(() => null);
-      }
-      emit_mail_item_updated({ id: msg.id, is_spam: true });
-      announce_moved_to_spam([msg.id]);
-      emit_mail_soft_refresh();
-    },
+          if (!undo_result.success) {
+            return {
+              message: t("common.undo_failed"),
+              tone: "error" as const,
+              keep_undo: true,
+            };
+          }
+          undone = true;
+          cancel_not_phishing();
+          if (msg.sender_email) {
+            report_spam_sender(msg.sender_email).catch(() => null);
+          }
+          emit_mail_item_updated({ id: msg.id, is_spam: true });
+          announce_moved_to_spam([msg.id]);
+          emit_mail_soft_refresh();
+        },
   });
 
   return true;
@@ -466,7 +474,7 @@ export function reportable_message(
     !!current_user_email &&
     same_address_ignoring_dots(m.sender_email, current_user_email);
   const candidates = (messages ?? []).filter(
-    (m) => can_report_phishing(m.item_type) && !own(m),
+    (m) => can_report_phishing(m.item_type) && !own(m) && is_spam_reportable(m),
   );
 
   return (

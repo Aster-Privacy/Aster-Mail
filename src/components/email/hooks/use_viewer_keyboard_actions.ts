@@ -22,6 +22,7 @@ import { useEffect, useRef } from "react";
 
 import { toggle_viewer_star } from "@/components/email/hooks/toggle_viewer_star";
 import { use_i18n } from "@/lib/i18n";
+import { is_spam_reportable } from "@/lib/utils";
 
 interface KeyboardViewer {
   is_read: boolean;
@@ -29,6 +30,7 @@ interface KeyboardViewer {
   handle_archive: () => unknown;
   handle_trash: () => unknown;
   handle_spam: () => void | Promise<void>;
+  mail_item?: { system_origin?: boolean; is_external?: boolean } | null;
   handle_read_toggle: () => unknown;
 }
 
@@ -66,9 +68,10 @@ export function use_viewer_keyboard_actions({
 
       if (detail.action === "archive") void current.handle_archive();
       else if (detail.action === "delete") void current.handle_trash();
-      else if (detail.action === "spam")
-        keyboard_actions_ref.current.request_spam(current.handle_spam);
-      else if (detail.action === "mark-read" && !current.is_read)
+      else if (detail.action === "spam") {
+        if (is_spam_reportable(current.mail_item ?? {}))
+          keyboard_actions_ref.current.request_spam(current.handle_spam);
+      } else if (detail.action === "mark-read" && !current.is_read)
         void current.handle_read_toggle();
       else if (detail.action === "mark-unread" && current.is_read)
         void current.handle_read_toggle();
@@ -112,7 +115,8 @@ export function use_viewer_keyboard_actions({
         const { viewer: current, request_spam: request } =
           keyboard_actions_ref.current;
 
-        request(current.handle_spam);
+        if (is_spam_reportable(current.mail_item ?? {}))
+          request(current.handle_spam);
       },
       "astermail:keyboard-mark-read": (e) => {
         if (!owns(e)) return;

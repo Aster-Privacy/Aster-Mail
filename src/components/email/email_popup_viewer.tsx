@@ -54,6 +54,7 @@ import {
 } from "@/components/email/viewer_shared/report_phishing";
 import { use_popup_outside_close } from "@/components/email/hooks/use_popup_outside_close";
 import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
+import { is_spam_reportable } from "@/lib/utils";
 
 export function EmailPopupViewer({
   email_id,
@@ -405,7 +406,8 @@ export function EmailPopupViewer({
         on_print={viewer.handle_print}
         on_read_toggle={viewer.handle_read_toggle}
         on_spam={
-          viewer.mail_item?.item_type === "sent"
+          viewer.mail_item?.item_type === "sent" ||
+          !is_spam_reportable(viewer.mail_item ?? {})
             ? undefined
             : () => request_spam(viewer.handle_spam)
         }

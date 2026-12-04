@@ -30,7 +30,11 @@ import type { MutableRefObject } from "react";
 import { quotable_source } from "@/lib/html_text";
 import { useCallback, useEffect, useRef } from "react";
 
-import { is_system_email, is_astermail_sender } from "@/lib/utils";
+import {
+  is_system_email,
+  is_astermail_sender,
+  is_spam_reportable,
+} from "@/lib/utils";
 import { extract_reply_to } from "@/utils/reply_to";
 import { build_reply_recipient } from "@/components/email/build_reply_recipient";
 import { build_reply_from_address } from "@/components/email/build_reply_from_address";
@@ -364,6 +368,7 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
 
   const handle_spam = useCallback(async () => {
     if (!deps.email_id || deps.is_spam_loading || !deps.mail_item) return;
+    if (!is_spam_reportable(deps.mail_item)) return;
 
     deps.set_is_spam_loading(true);
 

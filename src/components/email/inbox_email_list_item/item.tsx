@@ -95,6 +95,7 @@ import {
   is_system_email,
   trust_source_for_display,
   is_aster_trusted_sender,
+  is_spam_reportable,
 } from "@/lib/utils";
 import { list_click_intent } from "@/lib/list_click_selection";
 import { is_compact_density, list_select_slot_class } from "@/lib/list_density";
@@ -414,6 +415,9 @@ export const InboxEmailListItem = memo(
                   is_sent_item: email.item_type === "sent",
                 }),
           all_starred: is_multi ? snapshot.all_starred : email.is_starred,
+          spam_blocked: is_multi
+            ? !is_scope && snapshot.spam_blocked
+            : !is_spam_reportable(email),
         });
         set_is_dragging(true);
         begin_category_drag();
@@ -1107,14 +1111,18 @@ export const InboxEmailListItem = memo(
                   </RowActionButton>
                 )}
 
-                {!is_trash_view && !is_spam_view && !is_outgoing && on_spam && (
-                  <RowActionButton
-                    label={t("mail.report_spam")}
-                    on_click={() => on_spam(email)}
-                  >
-                    <ReportSpamIcon className="w-4 h-4 text-txt-muted" />
-                  </RowActionButton>
-                )}
+                {!is_trash_view &&
+                  !is_spam_view &&
+                  !is_outgoing &&
+                  on_spam &&
+                  is_spam_reportable(email) && (
+                    <RowActionButton
+                      label={t("mail.report_spam")}
+                      on_click={() => on_spam(email)}
+                    >
+                      <ReportSpamIcon className="w-4 h-4 text-txt-muted" />
+                    </RowActionButton>
+                  )}
 
                 {on_delete && (
                   <RowActionButton

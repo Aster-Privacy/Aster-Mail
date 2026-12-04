@@ -168,7 +168,7 @@ export function MobileActionMenuSheet({
   on_move_to_category?: () => void;
   on_archive: () => void;
   is_archived?: boolean;
-  on_spam: () => void;
+  on_spam?: () => void;
   on_not_spam: () => void;
   is_spam: boolean;
   on_trash: () => void;
@@ -359,7 +359,7 @@ export function MobileActionMenuSheet({
                 {t("mail.not_spam")}
               </span>
             </button>
-          ) : (
+          ) : on_spam ? (
             <button
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
@@ -370,7 +370,7 @@ export function MobileActionMenuSheet({
                 {t("mail.report_spam")}
               </span>
             </button>
-          )}
+          ) : null}
           <button
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start active:bg-[var(--bg-tertiary)]"
             type="button"

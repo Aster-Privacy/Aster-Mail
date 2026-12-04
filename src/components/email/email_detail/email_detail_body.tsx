@@ -359,6 +359,7 @@ export function EmailDetailBody({
                         is_deleted: false,
                         is_trashed: is_mail_item_in_trash(mail_item),
                         is_external: mail_item?.is_external ?? true,
+                        system_origin: mail_item?.system_origin,
                         sender_aligned: mail_item?.sender_aligned,
                         spf_result: mail_item?.spf_result,
                         dkim_result: mail_item?.dkim_result,

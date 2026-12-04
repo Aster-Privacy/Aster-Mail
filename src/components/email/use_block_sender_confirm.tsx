@@ -24,10 +24,13 @@ import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog
 import { use_i18n } from "@/lib/i18n/context";
 import { block_sender } from "@/services/api/blocked_senders";
 import { show_toast } from "@/components/toast/simple_toast";
+import { is_spam_reportable } from "@/lib/utils";
 
 export interface BlockSenderTarget {
   sender_email: string;
   sender_name?: string;
+  system_origin?: boolean;
+  is_external?: boolean;
 }
 
 interface BlockSenderConfirmResult {
@@ -40,7 +43,7 @@ export function use_block_sender_confirm(): BlockSenderConfirmResult {
   const [target, set_target] = useState<BlockSenderTarget | null>(null);
 
   const request_block_sender = useCallback((next: BlockSenderTarget) => {
-    if (next.sender_email) set_target(next);
+    if (next.sender_email && is_spam_reportable(next)) set_target(next);
   }, []);
 
   const handle_cancel = useCallback(() => set_target(null), []);

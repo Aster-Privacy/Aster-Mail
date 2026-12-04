@@ -117,6 +117,7 @@ import { bulk_update_metadata_by_ids } from "@/services/crypto/mail_metadata";
 import { emit_mail_soft_refresh } from "@/hooks/email_action_types";
 import { ignore_error } from "@/lib/ignore_error";
 import { within_deadline } from "@/lib/deadline";
+import { is_spam_reportable } from "@/lib/utils";
 import {
   assemble_cached_page,
   assemble_known_rows,
@@ -1630,6 +1631,8 @@ export function use_category_inbox(
   const mark_spam_thread_aware = useCallback(
     async (id: string): Promise<void> => {
       const email = state.emails.find((e) => e.id === id);
+
+      if (email && !is_spam_reportable(email)) return;
 
       await mark_spam(id);
       finish_thread_action(email, async (sibling_ids) => {

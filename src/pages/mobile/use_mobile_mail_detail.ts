@@ -91,6 +91,7 @@ import {
   set_plain_view_override,
   use_plain_view_override,
 } from "@/components/email/plain_view_store";
+import { is_spam_reportable } from "@/lib/utils";
 
 const RELEASE_EVENTS = ["touchstart", "wheel", "pointerdown", "keydown"];
 const ANCHOR_HOLD_MS = 1000;
@@ -857,10 +858,12 @@ export function use_mobile_mail_detail() {
       message: t("common.marked_as_not_spam"),
       action_type: "not_spam",
       email_ids: [target.id],
-      on_undo: async () => {
-        await email_actions.mark_as_spam(target as never);
-        emit_mail_item_updated({ id: target.id, is_spam: true });
-      },
+      on_undo: !is_spam_reportable(target)
+        ? undefined
+        : async () => {
+            await email_actions.mark_as_spam(target as never);
+            emit_mail_item_updated({ id: target.id, is_spam: true });
+          },
     });
   }, [detail.email, email_actions, navigate, t]);
 

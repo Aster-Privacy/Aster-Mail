@@ -378,3 +378,55 @@ describe("report_spam_with_retract", () => {
     expect(remove_spam_sender).not.toHaveBeenCalled();
   });
 });
+
+describe("phishing reporting and service mail", () => {
+  const service = { system_origin: true, is_external: false };
+
+  it("hides the report action but keeps Not spam available", () => {
+    expect(
+      phishing_menu_state({
+        item_type: "received",
+        in_spam: true,
+        is_reported: false,
+        ...service,
+      }),
+    ).toEqual({ show_not_spam: true, report_phishing: "hidden" });
+  });
+
+  it("never picks service mail as the message to report", () => {
+    const own = make_message({ id: "sys", ...service });
+    const other = make_message({ id: "other" });
+
+    expect(reportable_message([other, own], "sys")?.id).toBe("other");
+    expect(reportable_message([own], "sys")).toBeUndefined();
+  });
+
+  it("reports only the other conversations in a mixed selection", async () => {
+    bulk_update_metadata_by_ids.mockClear();
+    report_spam_sender.mockClear();
+
+    await report_phishing_for_emails(
+      [
+        {
+          id: "sys",
+          item_type: "received",
+          sender_email: "no-reply@astermail.org",
+          ...service,
+        } as unknown as InboxEmail,
+        {
+          id: "ext",
+          item_type: "received",
+          sender_email: "no-reply@astermail.org",
+          is_external: true,
+        } as unknown as InboxEmail,
+      ],
+      false,
+      t,
+    );
+
+    expect(bulk_update_metadata_by_ids).toHaveBeenCalledWith(["ext"], {
+      is_spam: true,
+      is_trashed: false,
+    });
+  });
+});

@@ -59,7 +59,11 @@ import {
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
 import { copy_text_or_throw } from "@/utils/copy_text";
-import { trust_source_for_display, is_aster_trusted_sender } from "@/lib/utils";
+import {
+  trust_source_for_display,
+  is_aster_trusted_sender,
+  is_spam_reportable,
+} from "@/lib/utils";
 import { EmailTag } from "@/components/ui/email_tag";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
@@ -172,6 +176,8 @@ export function ThreadMessageBlock(
   const phishing_menu = phishing_menu_state({
     item_type: message.item_type,
     is_own_message,
+    system_origin: message.system_origin,
+    is_external: message.is_external,
     in_spam: !!on_not_spam,
     is_reported: phishing_reported,
   });
@@ -787,17 +793,21 @@ export function ThreadMessageBlock(
                     </span>
                   </DropdownMenuItem>
                 )}
-              {on_block_sender && !is_own_message && (
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    on_block_sender(message);
-                  }}
-                >
-                  <NoSymbolIcon className="w-4 h-4 me-2 text-red-500" />
-                  <span className="text-red-500">{t("mail.block_sender")}</span>
-                </DropdownMenuItem>
-              )}
+              {on_block_sender &&
+                !is_own_message &&
+                is_spam_reportable(message) && (
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      on_block_sender(message);
+                    }}
+                  >
+                    <NoSymbolIcon className="w-4 h-4 me-2 text-red-500" />
+                    <span className="text-red-500">
+                      {t("mail.block_sender")}
+                    </span>
+                  </DropdownMenuItem>
+                )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={(e) => {

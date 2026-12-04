@@ -38,7 +38,7 @@ import {
   trashed_conversation_ids,
 } from "./viewer_shared/trash_placement";
 
-import { is_system_email } from "@/lib/utils";
+import { is_system_email, is_spam_reportable } from "@/lib/utils";
 import { extract_reply_to } from "@/utils/reply_to";
 import { build_reply_recipient } from "@/components/email/build_reply_recipient";
 import {
@@ -627,6 +627,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
 
   const handle_spam = useCallback(async () => {
     if (!deps.email_id || deps.is_spam_loading || !deps.mail_item) return;
+    if (!is_spam_reportable(deps.mail_item)) return;
     deps.set_is_spam_loading(true);
     const prev_is_trashed = deps.mail_item.is_trashed ?? false;
     const spam_thread_token = deps.mail_item.thread_token;
@@ -1057,6 +1058,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
     const sender = deps.email?.sender_email;
 
     if (!routing_token || !sender || is_own_message) return;
+    if (!is_spam_reportable(deps.mail_item ?? {})) return;
 
     if (deps.is_sender_pinning_locked) {
       prompt_upgrade(
@@ -1121,6 +1123,8 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
     handle_toggle_message_read,
     handle_block_sender_on_alias,
     show_block_sender_on_alias:
-      !!deps.mail_item?.routing_token && !is_own_message,
+      !!deps.mail_item?.routing_token &&
+      !is_own_message &&
+      is_spam_reportable(deps.mail_item),
   };
 }
