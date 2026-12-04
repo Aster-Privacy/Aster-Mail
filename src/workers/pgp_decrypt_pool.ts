@@ -402,6 +402,7 @@ export async function decrypt_pgp_verifiable_parallel(
 
   return {
     plaintext: response.plaintext ?? "",
+    plaintext_bytes: response.plaintext_bytes,
     verification: response.verification ?? "unknown",
     has_signature: response.has_signature ?? false,
     verify,

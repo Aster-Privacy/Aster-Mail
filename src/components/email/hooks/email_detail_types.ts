@@ -65,6 +65,7 @@ export interface DecryptedEmail {
   send_status?: string;
   send_error?: string;
   unsubscribe_info?: UnsubscribeInfo;
+  decrypted_content_tag?: string;
 }
 
 export interface ReplyModalData {

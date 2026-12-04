@@ -200,6 +200,25 @@ describe("InboxEmailListItem attachment indicator", () => {
     }
   });
 
+  it("keeps the paperclip when the server lists no files for the row", () => {
+    const row = render_row({}, { state: "loaded", attachments: [] });
+
+    expect(indicators(row)).toHaveLength(1);
+    expect(indicators(row)[0].classList.contains("md:hidden")).toBe(false);
+  });
+
+  it("hides the paperclip when every listed file is inline", () => {
+    const row = render_row(
+      {},
+      {
+        state: "loaded",
+        attachments: [{ ...loaded.attachments[0], is_inline: true }],
+      },
+    );
+
+    expect(indicators(row)).toHaveLength(0);
+  });
+
   it("shows the paperclip only where the chips are hidden", () => {
     const row = render_row({}, loaded);
 

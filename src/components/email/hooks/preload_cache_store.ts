@@ -34,6 +34,7 @@ import { clear_iframe_height_cache } from "@/components/email/sandboxed_email_re
 import { revoke_cid_blob_urls } from "@/lib/cid_resolver";
 import { clear_attachment_meta_cache } from "@/services/attachment_meta_cache";
 import { clear_attachment_preview_cache } from "@/services/attachment_preview_cache";
+import { were_decrypted_mime_attachments_evicted } from "@/services/decrypted_mime_attachments";
 
 export interface PreloadedSanitizedContent {
   html: string;
@@ -171,6 +172,15 @@ export function is_preloaded_for_user(
   return expected === cached_for;
 }
 
+function has_lost_decrypted_files(entry: PreloadedEmail): boolean {
+  return [entry.email, ...(entry.thread_messages ?? [])].some((message) =>
+    were_decrypted_mime_attachments_evicted(
+      message?.id,
+      message?.decrypted_content_tag,
+    ),
+  );
+}
+
 export function peek_preloaded_email(
   email_id: string,
   user_email?: string | null,
@@ -181,7 +191,8 @@ export function peek_preloaded_email(
 
   if (
     !is_from_current_account(entry) ||
-    !is_preloaded_for_user(entry, user_email)
+    !is_preloaded_for_user(entry, user_email) ||
+    has_lost_decrypted_files(entry)
   ) {
     revoke_entry_blob_urls(entry);
     preload_cache.delete(email_id);
