@@ -27,6 +27,7 @@ import {
   plain_view_html,
   sender_text_alternative,
 } from "./plain_view";
+import { pre_process_email_html } from "./email_pre_process";
 
 const HTML =
   '<html><body><img src="https://cdn.news.example/a.png"><p>Rich</p></body></html>';
@@ -129,5 +130,60 @@ describe("message_plain_view_state", () => {
         true,
       ),
     ).toEqual({ available: false, active: false });
+  });
+});
+
+const PRE_PROCESS_OPTIONS = {
+  forwarded_label: "Forwarded message",
+  show_trimmed_label: "Show trimmed content",
+  preserve_formatting: false,
+  load_remote_content: false,
+  proxy_base: "",
+};
+
+function render_plain_view(text: string): Document {
+  const out = pre_process_email_html(
+    plain_view_html(HTML, fields({ text_part: text })),
+    PRE_PROCESS_OPTIONS,
+  );
+
+  return new DOMParser().parseFromString(out, "text/html");
+}
+
+describe("plain_view_html with quoted history", () => {
+  it("keeps the quoted history behind the trimmed content toggle", () => {
+    const doc = render_plain_view(
+      "Sounds good.\n\nOn Tue, Sam wrote:\n> The earlier question",
+    );
+
+    expect(doc.querySelector(".aster-quote-toggle")).not.toBe(null);
+    expect(doc.querySelector(".aster-quoted-content")?.textContent).toContain(
+      "The earlier question",
+    );
+  });
+
+  it("keeps quoted questions next to inline answers", () => {
+    const doc = render_plain_view(
+      "On Tue, Sam wrote:\n> First question\nFirst answer\n> Second question\nSecond answer",
+    );
+
+    expect(doc.body.textContent).toContain("First question");
+    expect(doc.body.textContent).toContain("Second question");
+  });
+
+  it("keeps a sentence that looks like an attribution", () => {
+    const doc = render_plain_view(
+      "Notes below.\nOn the draft Sam wrote:\nship it on Friday.",
+    );
+
+    expect(doc.body.textContent).toContain("On the draft Sam wrote:");
+  });
+
+  it("shows no toggle for a reply that carries no history", () => {
+    const doc = render_plain_view(
+      "Thanks for the update.Is the change immediate?",
+    );
+
+    expect(doc.querySelector(".aster-quote-toggle")).toBe(null);
   });
 });

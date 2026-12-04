@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { is_quote_without_content } from "./empty_quote";
 import { strip_outgoing_markers } from "./outgoing_markers";
 
 const DESCEND_TAGS = new Set(["DIV", "P", "SECTION", "SPAN", "FONT"]);
@@ -58,9 +59,7 @@ function is_empty_fragment(el: Element): boolean {
 function is_empty_quote(el: Element): boolean {
   if (!el.matches(".aster_quote")) return false;
 
-  const quote_body = el.querySelector(".aster_quote_body");
-
-  return quote_body ? is_empty_fragment(quote_body) : is_empty_fragment(el);
+  return is_quote_without_content(el, (part) => !is_empty_fragment(part));
 }
 
 function is_blank_node(node: Node): boolean {
