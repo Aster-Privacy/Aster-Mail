@@ -232,6 +232,15 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     alias_direction !== "received" &&
     backfill_status === "running";
 
+  const list_footer =
+    preferences.show_inbox_footer !== false &&
+    !(show_reading_pane && is_bottom_pane) ? (
+      <InboxListFooter
+        storage_total_bytes={mail_stats.storage_total_bytes}
+        storage_used_bytes={mail_stats.storage_used_bytes}
+      />
+    ) : null;
+
   const email_list_content = (
     <>
       {folder_not_found ? (
@@ -244,8 +253,8 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           folder_name={locked_folder.name}
         />
       ) : empty_state_visible ? (
-        <div className="flex flex-col h-full">
-          <div className="flex flex-1 min-h-0 flex-col">
+        <div className="flex flex-col min-h-full">
+          <div className="flex flex-1 flex-col">
             {active_filter !== "all" && !email_state.has_load_error ? (
               <FilterEmptyState on_clear={() => handle_filter_change("all")} />
             ) : categories.enabled && !email_state.has_load_error ? (
@@ -259,6 +268,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               />
             )}
           </div>
+          {!email_state.has_load_error && list_footer}
         </div>
       ) : (
         <div className="relative flex flex-col min-h-full -mt-px border-t border-edge-secondary">
@@ -314,14 +324,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               />
             )}
             {show_indexing_notice && <AliasIndexingNotice />}
-            {filtered_emails.length > 0 &&
-              !skeleton_visible &&
-              preferences.show_inbox_footer !== false && (
-                <InboxListFooter
-                  storage_total_bytes={mail_stats.storage_total_bytes}
-                  storage_used_bytes={mail_stats.storage_used_bytes}
-                />
-              )}
+            {filtered_emails.length > 0 && !skeleton_visible && list_footer}
           </div>
           {(skeleton_visible ||
             ((manual_refresh_active || email_state.is_loading_more) &&
