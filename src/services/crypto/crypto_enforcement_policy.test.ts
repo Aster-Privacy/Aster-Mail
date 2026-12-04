@@ -92,22 +92,29 @@ afterEach(() => {
 });
 
 describe("ratchet key commitment switches", () => {
-  it("keeps both switches off by default", () => {
-    expect(SEND_RATCHET_KEY_COMMITMENT).toBe(false);
+  it("sends commitments by default and requires none", () => {
+    expect(SEND_RATCHET_KEY_COMMITMENT).toBe(true);
     expect(REQUIRE_RATCHET_KEY_COMMITMENT).toBe(false);
-    expect(is_ratchet_key_commitment_sent()).toBe(false);
+    expect(is_ratchet_key_commitment_sent()).toBe(true);
     expect(is_ratchet_key_commitment_required()).toBe(false);
   });
 
-  it("turns each switch on only through its own build flag", () => {
-    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "1");
-    expect(is_ratchet_key_commitment_sent()).toBe(true);
-    expect(is_ratchet_key_commitment_required()).toBe(false);
+  it("turns sending off only through an explicit build flag", () => {
+    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "0");
+    expect(is_ratchet_key_commitment_sent()).toBe(false);
 
+    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "false");
+    expect(is_ratchet_key_commitment_sent()).toBe(false);
+
+    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "yes");
+    expect(is_ratchet_key_commitment_sent()).toBe(true);
+  });
+
+  it("turns requiring on only through its own build flag", () => {
     vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "true");
     expect(is_ratchet_key_commitment_required()).toBe(true);
 
-    vi.stubEnv("VITE_SEND_RATCHET_KEY_COMMITMENT", "yes");
-    expect(is_ratchet_key_commitment_sent()).toBe(false);
+    vi.stubEnv("VITE_REQUIRE_RATCHET_KEY_COMMITMENT", "yes");
+    expect(is_ratchet_key_commitment_required()).toBe(false);
   });
 });
