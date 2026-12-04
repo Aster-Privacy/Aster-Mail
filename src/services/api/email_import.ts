@@ -179,6 +179,7 @@ export interface LinkRoutingEntry {
   routing_token?: string;
   sender_alias_hash?: string;
   folder_token?: string;
+  tag_tokens?: string[];
 }
 
 export async function link_imported_routing(

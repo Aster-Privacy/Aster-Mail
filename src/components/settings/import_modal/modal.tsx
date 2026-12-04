@@ -528,7 +528,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
         const linked_hashes = new Set<string>();
         const link_entries: LinkRoutingEntry[] = [];
-        const refile_candidates: { hash: string; email: ParsedEmail }[] = [];
+        const organize_candidates: { hash: string; email: ParsedEmail }[] = [];
 
         emails.forEach((email, index) => {
           if (only_indices && !only_indices.has(index)) return;
@@ -556,9 +556,10 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
             if (
               !duplicate_disposition.skip &&
               !duplicate_disposition.is_trashed &&
-              duplicate_disposition.custom_labels.length > 0
+              (duplicate_disposition.custom_labels.length > 0 ||
+                duplicate_disposition.tag_names.length > 0)
             ) {
-              refile_candidates.push({ hash, email });
+              organize_candidates.push({ hash, email });
             }
           }
 
@@ -634,7 +635,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
         const source_folders = extract_source_folders([
           ...emails_to_import,
-          ...refile_candidates.map((candidate) => candidate.email),
+          ...organize_candidates.map((candidate) => candidate.email),
         ]);
         let new_label_count = 0;
         let skipped_folder_count = 0;
@@ -684,67 +685,10 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
           });
         }
 
-        const refile_entries: LinkRoutingEntry[] = [];
-
-        for (const candidate of refile_candidates) {
-          const target = folder_for_email(candidate.email, folder_token_map);
-
-          if (target) {
-            refile_entries.push({
-              message_id_hash: candidate.hash,
-              folder_token: target,
-            });
-          }
-        }
-
-        for (
-          let i = 0;
-          i < refile_entries.length;
-          i += DUPLICATE_CHECK_BATCH_SIZE
-        ) {
-          try {
-            const refile_response = await link_imported_routing(
-              job_id!,
-              refile_entries.slice(i, i + DUPLICATE_CHECK_BATCH_SIZE),
-            );
-
-            if ((refile_response.data?.linked_count ?? 0) > 0) {
-              invalidate_mail_cache();
-            }
-          } catch (caught) {
-            ignore_error(
-              "components/settings/import_modal/modal:refile_duplicates",
-              caught,
-            );
-          }
-        }
-
-        if (emails_to_import.length === 0) {
-          await update_active_job({
-            status: "completed",
-            processed_emails: 0,
-            skipped_emails:
-              duplicate_count +
-              drafts_skipped_count +
-              (chosen_trash_mode === "skip" ? trash_count : 0),
-            failed_emails: 0,
-          });
-
-          set_import_result({
-            imported: 0,
-            duplicates: duplicate_count,
-            drafts_skipped: drafts_skipped_count,
-            invalid: 0,
-            failed: 0,
-            trash_count,
-            trash_mode: chosen_trash_mode,
-          });
-          set_step("complete");
-
-          return;
-        }
-
-        const source_tags = extract_source_tags(emails_to_import);
+        const source_tags = extract_source_tags([
+          ...emails_to_import,
+          ...organize_candidates.map((candidate) => candidate.email),
+        ]);
         let tag_token_map = new Map<string, string>();
         let created_label_count = 0;
         let skipped_label_count = 0;
@@ -793,6 +737,74 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
           tag_token_map = resolution.tag_map;
           created_label_count = resolution.created;
           skipped_label_count = resolution.skipped;
+        }
+
+        const organize_entries: LinkRoutingEntry[] = [];
+
+        for (const candidate of organize_candidates) {
+          const folder_token = folder_for_email(
+            candidate.email,
+            folder_token_map,
+          );
+          const tag_tokens = tag_tokens_for_email(
+            candidate.email,
+            tag_token_map,
+          );
+
+          if (!folder_token && tag_tokens.length === 0) continue;
+
+          organize_entries.push({
+            message_id_hash: candidate.hash,
+            ...(folder_token ? { folder_token } : {}),
+            ...(tag_tokens.length > 0 ? { tag_tokens } : {}),
+          });
+        }
+
+        for (
+          let i = 0;
+          i < organize_entries.length;
+          i += DUPLICATE_CHECK_BATCH_SIZE
+        ) {
+          try {
+            const organize_response = await link_imported_routing(
+              job_id!,
+              organize_entries.slice(i, i + DUPLICATE_CHECK_BATCH_SIZE),
+            );
+
+            if ((organize_response.data?.linked_count ?? 0) > 0) {
+              invalidate_mail_cache();
+            }
+          } catch (caught) {
+            ignore_error(
+              "components/settings/import_modal/modal:organize_duplicates",
+              caught,
+            );
+          }
+        }
+
+        if (emails_to_import.length === 0) {
+          await update_active_job({
+            status: "completed",
+            processed_emails: 0,
+            skipped_emails:
+              duplicate_count +
+              drafts_skipped_count +
+              (chosen_trash_mode === "skip" ? trash_count : 0),
+            failed_emails: 0,
+          });
+
+          set_import_result({
+            imported: 0,
+            duplicates: duplicate_count,
+            drafts_skipped: drafts_skipped_count,
+            invalid: 0,
+            failed: 0,
+            trash_count,
+            trash_mode: chosen_trash_mode,
+          });
+          set_step("complete");
+
+          return;
         }
 
         const BATCH_SIZE = 10;
