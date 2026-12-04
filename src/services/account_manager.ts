@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
+  device_decrypt,
   device_store,
   device_retrieve_strict,
 } from "@/services/crypto/secure_storage";
@@ -111,6 +112,11 @@ async function clear_account_session_material(
 
 const ACCOUNTS_KEY = "astermail_accounts_v6";
 const LEGACY_ACCOUNTS_KEY = "astermail_accounts_v5";
+const HELD_ROSTERS_KEY = "astermail_accounts_held";
+const REMOVED_ACCOUNTS_KEY = "astermail_accounts_removed";
+const MAX_HELD_ROSTERS = 5;
+const MAX_REMOVED_ACCOUNTS = 50;
+const ROSTER_RETRY_DELAYS_MS = [300, 1000, 2500];
 const SWITCH_TOKEN_KEY_PREFIX = "astermail_switch_token_";
 const SWITCH_TOKEN_EXPIRY_KEY_PREFIX = "astermail_switch_token_exp_";
 const UNLIMITED_ACCOUNTS = -1;
@@ -319,25 +325,133 @@ function adopt_session_roster(data: AccountsData): boolean {
   return changed;
 }
 
-async function migrate_from_plaintext(): Promise<AccountsData | null> {
+function read_string_list(key: string): string[] {
   try {
-    const legacy_stored = safe_local_get(LEGACY_ACCOUNTS_KEY);
+    const parsed = JSON.parse(safe_local_get(key) ?? "[]") as unknown;
 
-    if (legacy_stored) {
-      const data = JSON.parse(legacy_stored) as AccountsData;
-
-      if (data && Array.isArray(data.accounts)) {
-        await device_store(ACCOUNTS_KEY, data, without_roster_session_tokens);
-        safe_local_remove(LEGACY_ACCOUNTS_KEY);
-
-        return data;
-      }
-    }
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === "string")
+      : [];
   } catch {
-    safe_local_remove(LEGACY_ACCOUNTS_KEY);
+    return [];
+  }
+}
+
+function write_string_list(key: string, items: string[]): boolean {
+  if (items.length > 0) return safe_local_set(key, JSON.stringify(items));
+
+  safe_local_remove(key);
+
+  return true;
+}
+
+function hold_unreadable_roster(): boolean {
+  const raw = safe_local_get(ACCOUNTS_KEY);
+
+  if (raw === null) return true;
+
+  const held = read_string_list(HELD_ROSTERS_KEY);
+
+  if (held.includes(raw)) return true;
+
+  held.push(raw);
+
+  if (held.length > MAX_HELD_ROSTERS) {
+    held.splice(1, held.length - MAX_HELD_ROSTERS);
   }
 
-  return null;
+  return write_string_list(HELD_ROSTERS_KEY, held);
+}
+
+function note_removed_accounts(account_ids: string[]): void {
+  const removed = read_string_list(REMOVED_ACCOUNTS_KEY).filter(
+    (id) => !account_ids.includes(id),
+  );
+
+  write_string_list(
+    REMOVED_ACCOUNTS_KEY,
+    [...removed, ...account_ids].slice(-MAX_REMOVED_ACCOUNTS),
+  );
+}
+
+function forget_removed_account(account_id: string): void {
+  const removed = read_string_list(REMOVED_ACCOUNTS_KEY);
+
+  if (!removed.includes(account_id)) return;
+
+  write_string_list(
+    REMOVED_ACCOUNTS_KEY,
+    removed.filter((id) => id !== account_id),
+  );
+}
+
+async function merge_held_rosters(
+  data: AccountsData,
+): Promise<{ changed: boolean; spent: string[] }> {
+  const removed = new Set(read_string_list(REMOVED_ACCOUNTS_KEY));
+  const spent: string[] = [];
+  let changed = false;
+
+  for (const raw of read_string_list(HELD_ROSTERS_KEY)) {
+    let restored: AccountsData;
+
+    try {
+      restored = JSON.parse(await device_decrypt(raw)) as AccountsData;
+    } catch {
+      continue;
+    }
+
+    if (!Array.isArray(restored?.accounts)) continue;
+
+    for (const account of restored.accounts) {
+      if (removed.has(account.id)) continue;
+      if (data.accounts.some((a) => a.id === account.id)) continue;
+      data.accounts.push(account);
+      changed = true;
+    }
+
+    spent.push(raw);
+  }
+
+  return { changed, spent };
+}
+
+function drop_held_rosters(spent: string[]): void {
+  if (spent.length === 0) return;
+
+  write_string_list(
+    HELD_ROSTERS_KEY,
+    read_string_list(HELD_ROSTERS_KEY).filter((raw) => !spent.includes(raw)),
+  );
+}
+
+async function migrate_from_plaintext(): Promise<AccountsData | null> {
+  if (safe_local_get(ACCOUNTS_KEY) !== null) return null;
+
+  const legacy_stored = safe_local_get(LEGACY_ACCOUNTS_KEY);
+
+  if (!legacy_stored) return null;
+
+  let data: AccountsData;
+
+  try {
+    data = JSON.parse(legacy_stored) as AccountsData;
+  } catch {
+    safe_local_remove(LEGACY_ACCOUNTS_KEY);
+
+    return null;
+  }
+
+  if (!data || !Array.isArray(data.accounts)) return null;
+
+  try {
+    await device_store(ACCOUNTS_KEY, data, without_roster_session_tokens);
+    safe_local_remove(LEGACY_ACCOUNTS_KEY);
+  } catch (caught) {
+    ignore_error("services/account_manager:migrate_from_plaintext", caught);
+  }
+
+  return data;
 }
 
 async function get_accounts_data_async(): Promise<AccountsData> {
@@ -360,24 +474,27 @@ async function get_accounts_data_async(): Promise<AccountsData> {
     const data = await device_retrieve_strict<AccountsData>(ACCOUNTS_KEY);
 
     if (data && Array.isArray(data.accounts)) {
-      const merged = adopt_session_roster(data);
+      const adopted = adopt_session_roster(data);
+      const held = await merge_held_rosters(data);
       const repaired = repair_current_account_id(data);
 
       cached_data = data;
       last_load_failed = false;
       load_failure = "none";
+      safe_local_remove(LEGACY_ACCOUNTS_KEY);
 
       note_cookie_owner(data.current_account_id);
 
-      if (merged || repaired) {
-        try {
+      try {
+        if (adopted || held.changed || repaired) {
           await device_store(ACCOUNTS_KEY, data, without_roster_session_tokens);
-        } catch (caught) {
-          ignore_error(
-            "services/account_manager:get_accounts_data_async",
-            caught,
-          );
         }
+        drop_held_rosters(held.spent);
+      } catch (caught) {
+        ignore_error(
+          "services/account_manager:get_accounts_data_async",
+          caught,
+        );
       }
 
       return data;
@@ -407,6 +524,7 @@ async function get_accounts_data_async(): Promise<AccountsData> {
   }
 
   if (load_failure === "undecryptable") {
+    hold_unreadable_roster();
     cached_data = { accounts: [], current_account_id: null };
 
     return cached_data;
@@ -425,6 +543,7 @@ export function accounts_storage_failure(): RosterLoadFailure {
 
 export async function reset_accounts_storage(): Promise<void> {
   safe_local_remove(ACCOUNTS_KEY);
+  safe_local_remove(HELD_ROSTERS_KEY);
   await desktop_refresh_clear();
 
   cached_data = null;
@@ -459,6 +578,8 @@ async function save_accounts_data(data: AccountsData): Promise<void> {
   }
 
   cached_data = data;
+
+  if (load_failure === "undecryptable" && !hold_unreadable_roster()) return;
 
   await device_store(ACCOUNTS_KEY, data, without_roster_session_tokens);
 
@@ -498,6 +619,12 @@ function migrate_legacy_storage(): StoredAccount | null {
 
 export async function initialize_accounts(): Promise<AccountsData> {
   let data = await get_accounts_data_async();
+
+  for (const delay of ROSTER_RETRY_DELAYS_MS) {
+    if (load_failure !== "unavailable") break;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    data = await get_accounts_data_async();
+  }
 
   if (data.accounts.length === 0) {
     const migrated = migrate_legacy_storage();
@@ -704,6 +831,7 @@ export async function add_account(
     const existing = data.accounts.find((a) => a.id === user.id);
 
     if (existing) {
+      forget_removed_account(user.id);
       existing.user = merge_user(existing.user, user);
       data.current_account_id = user.id;
       await save_accounts_data(data);
@@ -736,6 +864,7 @@ export async function add_account(
       added_at: Date.now(),
     };
 
+    forget_removed_account(user.id);
     data.accounts.push(new_account);
     data.current_account_id = user.id;
     await save_accounts_data(data);
@@ -747,6 +876,7 @@ export async function add_account(
 
 export async function upsert_shared_account(user: User): Promise<void> {
   return serialize_account_write(async () => {
+    forget_removed_account(user.id);
     const data = await get_accounts_data_async();
     const existing = data.accounts.find((a) => a.id === user.id);
 
@@ -783,11 +913,54 @@ export async function remove_stale_shared_accounts(
 
     if (stale.length === 0) return [];
 
+    const stale_ids = stale.map((a) => a.id);
+
     data.accounts = data.accounts.filter((a) => !stale.includes(a));
+    note_removed_accounts(stale_ids);
     await save_accounts_data(data);
 
-    return stale.map((a) => a.id);
+    for (const id of stale_ids) {
+      await desktop_refresh_remove(id);
+    }
+
+    return stale_ids;
   });
+}
+
+export async function unlisted_session_ids(
+  session_ids: string[],
+): Promise<string[]> {
+  const data = await get_accounts_data_async();
+
+  if (load_failure !== "none") return [];
+
+  const removed = new Set(read_string_list(REMOVED_ACCOUNTS_KEY));
+
+  return session_ids.filter(
+    (id) => !removed.has(id) && !data.accounts.some((a) => a.id === id),
+  );
+}
+
+export async function restore_session_account(
+  user: User,
+  refresh_token: string,
+): Promise<boolean> {
+  const restored = await serialize_account_write(async () => {
+    if ((await unlisted_session_ids([user.id])).length === 0) return false;
+
+    const data = await get_accounts_data_async();
+    const account: StoredAccount = { id: user.id, user, added_at: Date.now() };
+
+    await place_refresh_token(account, refresh_token);
+    data.accounts.push(account);
+    await save_accounts_data(data);
+
+    return true;
+  });
+
+  if (restored) window.dispatchEvent(new CustomEvent(ACCOUNTS_CHANGED_EVENT));
+
+  return restored;
 }
 
 export async function get_account_kind(
@@ -908,9 +1081,17 @@ export async function remove_account(
     const data = await get_accounts_data_async();
     const index = data.accounts.findIndex((a) => a.id === account_id);
 
-    if (index === -1) return null;
+    if (index === -1) {
+      if (accounts_storage_unreadable()) {
+        note_removed_accounts([account_id]);
+        await desktop_refresh_remove(account_id);
+      }
+
+      return null;
+    }
 
     data.accounts.splice(index, 1);
+    note_removed_accounts([account_id]);
 
     let next: StoredAccount | null = null;
 
@@ -1124,6 +1305,8 @@ export async function logout_all(): Promise<void> {
   safe_local_remove(ACCOUNTS_KEY);
   await desktop_refresh_clear();
   safe_local_remove(LEGACY_ACCOUNTS_KEY);
+  safe_local_remove(HELD_ROSTERS_KEY);
+  safe_local_remove(REMOVED_ACCOUNTS_KEY);
   safe_local_remove("user");
   safe_local_remove("vault");
   safe_local_remove("auth_token");

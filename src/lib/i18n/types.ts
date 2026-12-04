@@ -10517,6 +10517,7 @@ export interface ErrorTranslations {
   incorrect_password: string;
   no_keys_available: string;
   session_expired_login: string;
+  saved_accounts_unavailable: string;
   session_identity_mismatch: string;
   vault_rolled_back: string;
   key_material_unavailable: string;

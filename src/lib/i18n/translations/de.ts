@@ -11967,6 +11967,8 @@ export const de = {
       "Auf unserer Seite ist etwas schiefgelaufen. Versuchen Sie es gleich noch einmal.",
     invalid_request:
       "Diese Anfrage konnte nicht verarbeitet werden. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    saved_accounts_unavailable:
+      "Aster kann Ihre gespeicherten Konten derzeit nicht lesen. Sie sind weiterhin auf diesem Gerät.",
     session_identity_mismatch:
       "Auf diesem Gerät war ein anderes Konto angemeldet, deshalb hat Aster Sie abgemeldet, damit die Konten getrennt bleiben. Melden Sie sich erneut an. Ihre Daten sind unverändert.",
     vault_rolled_back:

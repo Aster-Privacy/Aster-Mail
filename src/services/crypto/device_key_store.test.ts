@@ -83,6 +83,35 @@ function fake_transaction() {
         put(value: unknown, id: string) {
           stored.set(id, value);
         },
+        add(value: unknown, id: string) {
+          const request = fake_request();
+
+          tx.pending += 1;
+          later(() => {
+            tx.pending -= 1;
+            if (stored.has(id)) {
+              let prevented = false;
+
+              request.error = new Error("ConstraintError");
+              request.onerror?.({
+                preventDefault: () => {
+                  prevented = true;
+                },
+              });
+              if (!prevented) {
+                tx.onabort?.();
+
+                return;
+              }
+            } else {
+              stored.set(id, value);
+              request.onsuccess?.({ preventDefault: () => undefined });
+            }
+            tx.finish();
+          });
+
+          return request;
+        },
         delete(id: string) {
           stored.delete(id);
           tx.finish();
@@ -149,8 +178,33 @@ function fail_encrypt_times(count: number) {
     });
 }
 
+const PRIMARY = "device_wrap_key_v2";
+const SPARE = "device_wrap_key_v2_spare_1";
+
+function record_old_failures(): void {
+  const now = Date.now();
+
+  localStorage.setItem(
+    "astermail_wrap_key_failure",
+    JSON.stringify({ first: now - 3_600_000, count: 2, last: now - 600_000 }),
+  );
+}
+
+function fail_encrypt_for(failing: CryptoKey) {
+  const original = crypto.subtle.encrypt.bind(crypto.subtle);
+
+  return vi
+    .spyOn(crypto.subtle, "encrypt")
+    .mockImplementation((...args: Parameters<SubtleCrypto["encrypt"]>) =>
+      args[1] === failing
+        ? Promise.reject(new Error("encrypt failed"))
+        : original(...args),
+    );
+}
+
 beforeEach(() => {
   vi.resetModules();
+  localStorage.clear();
   stored.clear();
   failing_reads = 0;
   invoke_mock.mockReset();
@@ -187,18 +241,71 @@ describe("device wrap key store", () => {
     expect(stored.get("device_wrap_key_v2")).toBe(existing);
   });
 
-  it("replaces the stored key only when it never works", async () => {
+  it("keeps a stored key that fails every self-test", async () => {
     const existing = await make_key();
 
-    stored.set("device_wrap_key_v2", existing);
+    stored.set(PRIMARY, existing);
     fail_encrypt_times(3);
+    const module = await import("./device_key_store");
+
+    await expect(module.get_device_wrap_key()).resolves.toBeNull();
+    expect(stored.get(PRIMARY)).toBe(existing);
+    expect(stored.size).toBe(1);
+    expect(invoke_mock).not.toHaveBeenCalled();
+  });
+
+  it("keeps a stored key that cannot be read at all", async () => {
+    const existing = await make_key();
+
+    stored.set(PRIMARY, existing);
+    failing_reads = 1000;
+    const module = await import("./device_key_store");
+
+    await expect(module.get_device_wrap_key()).resolves.toBeNull();
+    expect(stored.get(PRIMARY)).toBe(existing);
+    expect(stored.size).toBe(1);
+    expect(invoke_mock).not.toHaveBeenCalled();
+  });
+
+  it("keeps a stored record that does not come back as a key", async () => {
+    const record = {};
+
+    stored.set(PRIMARY, record);
+    const module = await import("./device_key_store");
+
+    await expect(module.get_device_wrap_key()).resolves.toBeNull();
+    expect(stored.get(PRIMARY)).toBe(record);
+    expect(stored.size).toBe(1);
+  });
+
+  it("adds a spare key beside a key that keeps failing", async () => {
+    const existing = await make_key();
+
+    stored.set(PRIMARY, existing);
+    record_old_failures();
+    fail_encrypt_for(existing);
     const module = await import("./device_key_store");
     const key = await module.get_device_wrap_key();
 
     expect(key).not.toBeNull();
     expect(key).not.toBe(existing);
-    expect(stored.get("device_wrap_key_v2")).toBe(key);
+    expect(stored.get(PRIMARY)).toBe(existing);
+    expect(stored.get(SPARE)).toBe(key);
     expect(invoke_mock).not.toHaveBeenCalled();
+  });
+
+  it("keeps offering the first key once it works beside a spare", async () => {
+    const existing = await make_key();
+    const spare = await make_key();
+
+    stored.set(PRIMARY, existing);
+    stored.set(SPARE, spare);
+    const module = await import("./device_key_store");
+
+    await expect(module.get_device_wrap_key()).resolves.toBe(spare);
+    await expect(module.get_other_device_wrap_keys()).resolves.toEqual([
+      existing,
+    ]);
   });
 
   it("does not reset the keychain when a new key fails once", async () => {

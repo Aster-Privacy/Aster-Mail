@@ -11482,6 +11482,8 @@ export const en: Translations = {
       "Your private keys are locked on this device. Enter your password to unlock them. Your keys on the server are unchanged.",
     session_expired_login:
       "Your session has ended. Sign in again to continue. Your data and drafts are saved on the server.",
+    saved_accounts_unavailable:
+      "Aster can't read your saved accounts right now. They're still on this device.",
     session_identity_mismatch:
       "This device was signed in to a different account, so Aster signed you out to keep the accounts separate. Sign in again. Your data is unchanged.",
     vault_rolled_back:

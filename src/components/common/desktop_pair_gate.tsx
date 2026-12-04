@@ -43,9 +43,11 @@ import {
   take_explicit_sign_out,
 } from "@/native/desktop_device_auth";
 import {
+  accounts_storage_failure,
   get_current_account,
   update_account_device_id,
 } from "@/services/account_manager";
+import { show_toast } from "@/components/toast/simple_toast";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { emit_auth_ready } from "@/hooks/mail_events";
@@ -57,7 +59,13 @@ import { get_app_lock_config } from "@/services/app_lock_store";
 import { settle_app_unlock } from "@/services/app_lock_wrap";
 import { ignore_error } from "@/lib/ignore_error";
 
-type GateState = "loading" | "completing" | "pair" | "unavailable" | "unlock";
+type GateState =
+  | "loading"
+  | "completing"
+  | "pair"
+  | "unavailable"
+  | "accounts_unavailable"
+  | "unlock";
 
 type FinalizeOutcome =
   "signed_in" | "rejected" | "unavailable" | "locked" | "guard_pending";
@@ -91,6 +99,9 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
     null,
   );
   const prev_auth_ref = useRef(is_authenticated);
+  const t_ref = useRef(t);
+
+  t_ref.current = t;
 
   const sign_in_with_session = useCallback(
     async (session: DeviceSignInSession) => {
@@ -168,6 +179,8 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
 
         const current = await get_current_account();
         const account_device_id = current?.device_id ?? null;
+        const list_unreadable =
+          !current && accounts_storage_failure() === "unavailable";
 
         await init_desktop_device_auth(account_device_id);
         const core = await import("@tauri-apps/api/core");
@@ -179,7 +192,7 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
 
         if (cancelled) return;
         if (!device_id) {
-          set_gate_state("pair");
+          set_gate_state(list_unreadable ? "accounts_unavailable" : "pair");
 
           return;
         }
@@ -193,6 +206,12 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
         }
 
         if (cancelled) return;
+
+        if (list_unreadable && outcome !== "locked") {
+          set_gate_state("accounts_unavailable");
+
+          return;
+        }
 
         if (pending?.login_response && pending.passphrase) {
           outcome = await finalize(pending);
@@ -242,7 +261,11 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
         await forget_device_account(device_id).catch((caught) =>
           ignore_error("components/common/desktop_pair_gate:init", caught),
         );
-        if (!cancelled) set_gate_state("pair");
+        if (cancelled) return;
+        if (current) {
+          show_toast(t_ref.current("common.session_expired_sign_in"), "error");
+        }
+        set_gate_state("pair");
       } catch (init_err) {
         if (import.meta.env.DEV) console.error(init_err);
         if (!cancelled) set_gate_state("pair");
@@ -271,6 +294,16 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
     }
   }, [is_authenticated, checked]);
 
+  useEffect(() => {
+    if (!is_authenticated || !is_tauri()) return;
+
+    import("@/services/account_recovery")
+      .then((module) => module.restore_signed_in_accounts())
+      .catch((caught) =>
+        ignore_error("components/common/desktop_pair_gate:recovery", caught),
+      );
+  }, [is_authenticated]);
+
   const retry_device_sign_in = useCallback(() => {
     set_retry_round((round) => round + 1);
     set_gate_state("loading");
@@ -278,7 +311,10 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (gate_state !== "unavailable" || is_authenticated) return;
+    const waiting =
+      gate_state === "unavailable" || gate_state === "accounts_unavailable";
+
+    if (!waiting || is_authenticated) return;
 
     const timer = setTimeout(
       retry_device_sign_in,
@@ -334,10 +370,13 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
             variants={page_variants}
           >
             <Logo />
-            {gate_state === "unavailable" ? (
+            {gate_state === "unavailable" ||
+            gate_state === "accounts_unavailable" ? (
               <div className="flex flex-col items-center w-full max-w-sm px-4">
                 <p className="text-sm mt-6 leading-relaxed text-txt-tertiary text-center">
-                  {t("errors.connection_failed")}
+                  {gate_state === "unavailable"
+                    ? t("errors.connection_failed")
+                    : t("errors.saved_accounts_unavailable")}
                 </p>
                 <button
                   className="aster_btn aster_btn_depth aster_btn_xl w-full mt-6"
@@ -346,6 +385,15 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
                 >
                   {t("common.retry")}
                 </button>
+                {gate_state === "accounts_unavailable" && (
+                  <button
+                    className="aster_btn aster_btn_secondary aster_btn_xl w-full mt-3"
+                    type="button"
+                    onClick={() => set_gate_state("pair")}
+                  >
+                    {t("auth.sign_in")}
+                  </button>
+                )}
               </div>
             ) : (
               <div className="mt-8">

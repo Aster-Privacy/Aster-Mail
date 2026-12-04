@@ -11775,6 +11775,8 @@ export const nl = {
       "Je privésleutels zijn vergrendeld op dit apparaat. Voer je wachtwoord in om ze te ontgrendelen. Je sleutels op de server zijn ongewijzigd.",
     session_expired_login:
       "Je sessie is beëindigd. Meld je opnieuw aan om verder te gaan. Je gegevens en concepten zijn op de server opgeslagen.",
+    saved_accounts_unavailable:
+      "Aster kan je opgeslagen accounts nu niet lezen. Ze staan nog op dit apparaat.",
     session_identity_mismatch:
       "Op dit apparaat was een ander account aangemeld, dus heeft Aster je afgemeld om de accounts gescheiden te houden. Meld je opnieuw aan. Je gegevens zijn ongewijzigd.",
     vault_rolled_back:

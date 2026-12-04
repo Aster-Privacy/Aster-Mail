@@ -83,6 +83,8 @@ import {
   get_last_vault_owner_id,
 } from "@/services/crypto/memory_key_store";
 import {
+  accounts_storage_failure,
+  accounts_storage_unreadable,
   type User,
   initialize_accounts,
   get_all_accounts,
@@ -351,6 +353,40 @@ export function use_auth_account_state() {
         return;
       }
 
+      if (accounts_storage_unreadable()) {
+        try {
+          await clear_signed_out_account_caches();
+        } catch (e) {
+          safe_log_error(e);
+        }
+
+        api_client.clear_dev_token();
+        api_client.clear_in_memory_token();
+
+        try {
+          await api_client.clear_session_cookies();
+        } catch (e) {
+          safe_log_error(e);
+        }
+
+        api_client.set_expected_user_id(null);
+        api_client.set_authenticated(false);
+        set_is_adding_account(true);
+        set_state((prev) => ({
+          ...prev,
+          user: null,
+          is_loading: false,
+          is_authenticated: false,
+          has_keys: false,
+          accounts: all_accounts,
+          current_account_id: null,
+        }));
+        show_toast(t("errors.session_identity_mismatch"), "error");
+        navigate("/sign-in");
+
+        return;
+      }
+
       try {
         await purge_all_local_data({ keep_device_recovery: true });
       } catch (e) {
@@ -414,6 +450,10 @@ export function use_auth_account_state() {
 
         if (!current) {
           const tab_scoped = account_index_routing_enabled();
+
+          if (accounts_storage_failure() !== "none") {
+            show_toast(t("errors.saved_accounts_unavailable"), "error");
+          }
 
           api_client.set_authenticated(false);
           set_state((prev) => ({

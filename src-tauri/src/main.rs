@@ -818,6 +818,7 @@ fn main() {
             device::crypto::device_auth_store_clear,
             device::crypto::device_refresh_token_set,
             device::crypto::device_refresh_token_get,
+            device::crypto::device_refresh_token_ids,
             device::crypto::device_refresh_token_remove,
             device::crypto::device_refresh_token_clear,
             device::crypto::device_http_request,

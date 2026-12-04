@@ -11661,6 +11661,8 @@ export const tr = {
       "Özel anahtarlarınız bu cihazda kilitli. Kilidi açmak için parolanızı girin. Sunucudaki anahtarlarınız değişmedi.",
     session_expired_login:
       "Oturumunuz sona erdi. Devam etmek için tekrar giriş yapın. Verileriniz ve taslaklarınız sunucuda kayıtlı.",
+    saved_accounts_unavailable:
+      "Aster şu anda kayıtlı hesaplarınızı okuyamıyor. Hesaplar hâlâ bu cihazda.",
     session_identity_mismatch:
       "Bu cihazda başka bir hesapla oturum açılmıştı, bu nedenle Aster hesapları ayrı tutmak için oturumunuzu kapattı. Yeniden oturum açın. Verileriniz değişmedi.",
     vault_rolled_back:

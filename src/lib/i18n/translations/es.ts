@@ -11838,6 +11838,8 @@ export const es = {
       "Se ha producido un error en nuestros servidores. Inténtalo de nuevo en un momento.",
     invalid_request:
       "No se pudo procesar esa solicitud. Actualiza la página e inténtalo de nuevo.",
+    saved_accounts_unavailable:
+      "Aster no puede leer tus cuentas guardadas en este momento. Siguen en este dispositivo.",
     session_identity_mismatch:
       "Este dispositivo tenía la sesión iniciada en otra cuenta, así que Aster cerró tu sesión para mantener las cuentas separadas. Vuelve a iniciar sesión. Tus datos no han cambiado.",
     vault_rolled_back:

@@ -11883,6 +11883,8 @@ export const pt_br = {
       "Algo deu errado do nosso lado. Tente novamente em instantes.",
     invalid_request:
       "Não foi possível processar essa solicitação. Atualize a página e tente novamente.",
+    saved_accounts_unavailable:
+      "O Aster não consegue ler suas contas salvas agora. Elas continuam neste dispositivo.",
     session_identity_mismatch:
       "Este dispositivo estava conectado a outra conta, então o Aster desconectou você para manter as contas separadas. Entre novamente. Seus dados não foram alterados.",
     vault_rolled_back:

@@ -12016,6 +12016,8 @@ export const pl = {
       "Twoje prywatne klucze są zablokowane na tym urządzeniu. Aby je odblokować, wpisz hasło. Klucze na serwerze pozostają bez zmian.",
     session_expired_login:
       "Sesja wygasła. Zaloguj się ponownie, aby kontynuować. Dane i wersje robocze są zapisane na serwerze.",
+    saved_accounts_unavailable:
+      "Aster nie może teraz odczytać zapisanych kont. Nadal są na tym urządzeniu.",
     session_identity_mismatch:
       "To urządzenie było zalogowane na inne konto, więc Aster Cię wylogował, aby konta pozostały oddzielone. Zaloguj się ponownie. Twoje dane pozostają bez zmian.",
     vault_rolled_back:
