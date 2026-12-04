@@ -627,8 +627,8 @@ export const InboxEmailListItem = memo(
                 className={cn(
                   "truncate text-sm",
                   email.is_read
-                    ? "font-normal text-txt-muted"
-                    : "font-semibold text-txt-primary",
+                    ? "font-normal text-txt-secondary"
+                    : "font-bold text-txt-primary",
                 )}
                 dir="auto"
               >
@@ -895,8 +895,8 @@ export const InboxEmailListItem = memo(
                   className={cn(
                     "truncate",
                     email.is_read
-                      ? "font-normal text-txt-muted"
-                      : "font-semibold text-txt-primary",
+                      ? "font-normal text-txt-secondary"
+                      : "font-bold text-txt-primary",
                   )}
                   dir="auto"
                 >

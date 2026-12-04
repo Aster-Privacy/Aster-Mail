@@ -134,20 +134,17 @@ afterEach(() => {
 });
 
 describe("InboxEmailListItem text weight", () => {
-  it.each(["Sender", "Order shipped"])(
-    "renders unread %s in semibold",
-    (text) => {
-      const element = text_element(render_row(false), text);
+  it.each(["Sender", "Order shipped"])("renders unread %s in bold", (text) => {
+    const element = text_element(render_row(false), text);
 
-      expect(element.classList.contains("font-semibold")).toBe(true);
-      expect(element.classList.contains("font-bold")).toBe(false);
-    },
-  );
+    expect(element.classList.contains("font-bold")).toBe(true);
+    expect(element.classList.contains("text-txt-primary")).toBe(true);
+  });
 
   it.each(["Sender", "Order shipped"])("renders read %s in normal", (text) => {
     const element = text_element(render_row(true), text);
 
     expect(element.classList.contains("font-normal")).toBe(true);
-    expect(element.classList.contains("text-txt-muted")).toBe(true);
+    expect(element.classList.contains("text-txt-secondary")).toBe(true);
   });
 });
