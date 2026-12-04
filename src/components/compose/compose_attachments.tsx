@@ -257,10 +257,12 @@ interface AttachmentListSimpleProps {
   trigger_file_select: () => void;
   add_label: string;
   message_html?: string;
+  listed?: Attachment[];
 }
 
 export function AttachmentListSimple({
   attachments,
+  listed = attachments,
   attachments_scroll_ref,
   remove_attachment,
   trigger_file_select,
@@ -279,7 +281,7 @@ export function AttachmentListSimple({
       ref={attachments_scroll_ref}
       className="border-t border-[var(--aster-floating-divider)] flex flex-col px-2 py-1.5 max-h-[140px] overflow-y-auto overscroll-contain"
     >
-      {attachments.map((attachment) => (
+      {listed.map((attachment) => (
         <AttachmentRow
           key={attachment.id}
           attachment={attachment}

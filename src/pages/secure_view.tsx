@@ -38,7 +38,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_should_reduce_motion } from "@/provider";
 import { sanitize_html } from "@/lib/html_sanitizer";
 import { SECURE_VIEW_SANITIZE_OPTIONS } from "@/lib/secure_view_sanitize_options";
-import { inline_secure_view_images } from "@/lib/secure_view_inline_images";
+import { resolve_secure_view_images } from "@/lib/secure_view_inline_images";
 import { build_email_body_css } from "@/lib/email_body_styles";
 import { EMAIL_INLINE_FONT_FACE_CSS } from "@/lib/email_inline_fonts";
 import {
@@ -343,16 +343,21 @@ export default function SecureViewPage() {
     });
   }, [metadata]);
 
-  const sanitized_body = useMemo(() => {
-    if (!decrypted) return "";
+  const resolved_view = useMemo(
+    () =>
+      decrypted
+        ? resolve_secure_view_images(decrypted.body, decrypted.attachments)
+        : { html: "", listed: [] },
+    [decrypted],
+  );
 
-    const with_inline_images = inline_secure_view_images(
-      decrypted.body,
-      decrypted.attachments,
-    );
-
-    return sanitize_html(with_inline_images, SECURE_VIEW_SANITIZE_OPTIONS).html;
-  }, [decrypted]);
+  const sanitized_body = useMemo(
+    () =>
+      resolved_view.html
+        ? sanitize_html(resolved_view.html, SECURE_VIEW_SANITIZE_OPTIONS).html
+        : "",
+    [resolved_view],
+  );
 
   const handle_open_without_password = async () => {
     if (!token || !metadata) return;
@@ -792,13 +797,13 @@ export default function SecureViewPage() {
                 title={decrypted.subject}
               />
 
-              {decrypted.attachments.length > 0 && (
+              {resolved_view.listed.length > 0 && (
                 <div className="space-y-2 border-t border-edge-secondary px-6 py-4">
                   <p className="text-sm font-medium text-txt-muted">
                     {sv("secure_view.attachments")}
                   </p>
                   <SecureViewAttachments
-                    attachments={decrypted.attachments}
+                    attachments={resolved_view.listed}
                     reduce_motion={reduce_motion}
                     t={t}
                   />

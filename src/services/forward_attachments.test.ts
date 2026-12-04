@@ -244,3 +244,60 @@ describe("load_forward_attachments", () => {
     expect(dropped).toHaveBeenCalledWith(1, "unavailable");
   });
 });
+
+describe("load_forward_attachments with images pasted into the body", () => {
+  const pasted_cid = "img_11111111-2222-3333-4444-555555555555@astermail.org";
+  const pasted_body = '<p>Hi</p><img src="data:image/png;base64,AAAA">';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clear_attachment_keys();
+  });
+
+  it("does not carry a stored part the body already embeds", async () => {
+    stub_source_attachments([
+      {
+        filename: "inline_1.png",
+        content_type: "image/png",
+        bytes: 3,
+        content_id: pasted_cid,
+      },
+      { filename: "report.pdf", content_type: "application/pdf", bytes: 3 },
+    ]);
+
+    const carried = await load_forward_attachments("mail-1", {
+      body_html: pasted_body,
+    });
+
+    expect(carried.map((a) => a.name)).toEqual(["report.pdf"]);
+  });
+
+  it("keeps a stored image whose bytes differ from the embedded one", async () => {
+    stub_source_attachments([
+      {
+        filename: "other.png",
+        content_type: "image/png",
+        bytes: 6,
+        content_id: pasted_cid,
+      },
+    ]);
+
+    const carried = await load_forward_attachments("mail-1", {
+      body_html: pasted_body,
+    });
+
+    expect(carried.map((a) => a.name)).toEqual(["other.png"]);
+  });
+
+  it("keeps an attached file that has no content id", async () => {
+    stub_source_attachments([
+      { filename: "photo.png", content_type: "image/png", bytes: 3 },
+    ]);
+
+    const carried = await load_forward_attachments("mail-1", {
+      body_html: pasted_body,
+    });
+
+    expect(carried.map((a) => a.name)).toEqual(["photo.png"]);
+  });
+});

@@ -162,7 +162,8 @@ export const InboxEmailListItem = memo(
       );
       const has_new_reaction = use_has_unseen_reaction(email);
       const listed_attachments =
-        attachment_previews?.state === "loaded"
+        attachment_previews?.state === "loaded" &&
+        attachment_previews.attachments.length > 0
           ? attachment_previews.attachments.filter((att) => !att.is_inline)
           : null;
       const is_trash_view = current_view === "trash";

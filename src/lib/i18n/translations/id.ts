@@ -8248,8 +8248,6 @@ export const id: Translations = {
   },
 
   calendar: {
-    beta_waitlist_title: "Aster Calendar",
-    beta_waitlist_tag: "Beta",
     panel_open_calendar: "Buka Kalender",
     panel_load_failed: "Kalender Anda tidak dapat dimuat.",
     panel_try_again: "Coba lagi",
@@ -8270,44 +8268,6 @@ export const id: Translations = {
     panel_previous_month: "Bulan sebelumnya",
     panel_next_month: "Bulan berikutnya",
     panel_open_event: "Buka di Kalender",
-    beta_waitlist_start: "Beta diperkirakan dimulai pada 1 November.",
-    beta_waitlist_features_title: "Fitur yang disertakan",
-    beta_waitlist_info_title: "Tentang beta Kalender",
-    beta_waitlist_info_body:
-      "Aster Calendar adalah kalender terenkripsi untuk akun Aster Anda. Setelah bergabung, Kalender akan diaktifkan untuk akun Anda saat slot tersedia dan akan muncul di bilah samping. Anda dapat keluar dari daftar tunggu kapan saja.",
-    beta_waitlist_privacy:
-      "Acara dan kalender Anda dienkripsi di perangkat, sehingga hanya Anda yang dapat membacanya. Daftar tunggu hanya menyimpan tag anonim, tidak pernah alamat Anda, dan akan dihapus setelah peluncuran.",
-    beta_waitlist_heading: "Coba Aster Calendar lebih awal",
-    beta_waitlist_body:
-      "Bergabunglah dengan daftar tunggu untuk mendapatkan akses lebih awal. Saat slot tersedia, Kalender akan diaktifkan untuk akun Anda.",
-    beta_waitlist_icon_note: "Ikon ini hanya sementara.",
-    beta_waitlist_feature_encrypted: "Terenkripsi ujung ke ujung",
-    beta_waitlist_feature_encrypted_body:
-      "Acara Anda menggunakan kunci yang sama dengan email.",
-    beta_waitlist_feature_devices: "Di web dan Android",
-    beta_waitlist_feature_devices_body:
-      "Jadwal Anda tetap tersinkron di semua perangkat.",
-    beta_waitlist_feature_booking: "Halaman pemesanan",
-    beta_waitlist_feature_booking_body:
-      "Bagikan tautan agar orang lain dapat memesan waktu dengan Anda.",
-    beta_waitlist_feature_invites: "Undangan acara",
-    beta_waitlist_feature_invites_body:
-      "Undang tamu melalui email dan kirim pembaruan saat rencana berubah.",
-    beta_waitlist_feature_reminders: "Pengingat",
-    beta_waitlist_feature_reminders_body:
-      "Dapatkan notifikasi sebelum setiap acara dimulai.",
-    beta_waitlist_feature_recurring: "Acara berulang",
-    beta_waitlist_feature_recurring_body:
-      "Ulangi acara setiap hari, minggu, bulan, tahun, atau sesuai jadwal khusus.",
-    beta_waitlist_feature_import: "Impor kalender Anda",
-    beta_waitlist_feature_import_body: "Impor acara dari file .ics mana pun.",
-    beta_waitlist_apply: "Bergabung ke daftar tunggu",
-    beta_waitlist_joined: "Anda sudah masuk daftar tunggu",
-    beta_waitlist_joined_body:
-      "Terima kasih telah bergabung. Saat slot tersedia, Kalender akan otomatis diaktifkan untuk akun Anda.",
-    beta_waitlist_leave: "Keluar dari daftar tunggu",
-    beta_waitlist_failed: "Daftar tunggu tidak dapat diperbarui. Coba lagi.",
-    beta_waitlist_retry: "Coba lagi",
     invite_yes: "Ya",
     invite_maybe: "Mungkin",
     invite_no: "Tidak",

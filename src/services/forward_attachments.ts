@@ -28,6 +28,7 @@ import {
   decrypt_attachment_data,
 } from "@/services/crypto/attachment_crypto";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
+import { array_to_base64 } from "@/services/crypto/envelope";
 import {
   extract_cid_references,
   extract_cid_inline_filenames,
@@ -54,6 +55,46 @@ export interface LoadForwardAttachmentsOptions {
 
 function normalize_reference(value: string): string {
   return strip_angle_edges(value).trim().toLowerCase();
+}
+
+export function without_quoted_inline_images(
+  attachments: Attachment[],
+  quoted_html: string,
+): Attachment[] {
+  const references = new Set(
+    extract_cid_references(quoted_html).map(normalize_reference),
+  );
+
+  return attachments.filter(
+    (attachment) =>
+      !attachment.content_id ||
+      !attachment.mime_type.startsWith("image/") ||
+      !references.has(normalize_reference(attachment.content_id)),
+  );
+}
+
+export function is_embedded_in_body(
+  meta: { content_type: string; content_id?: string },
+  data: ArrayBuffer | Uint8Array,
+  body_html: string,
+): boolean {
+  if (!meta.content_id || !meta.content_type.startsWith("image/")) return false;
+  if (data.byteLength === 0 || !body_html.includes(";base64,")) return false;
+
+  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+  const needle = `;base64,${array_to_base64(bytes)}`;
+
+  for (
+    let at = body_html.indexOf(needle);
+    at !== -1;
+    at = body_html.indexOf(needle, at + 1)
+  ) {
+    if (!/[A-Za-z0-9+/=]/.test(body_html.charAt(at + needle.length))) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 function is_inline_source_attachment(
@@ -107,7 +148,10 @@ function carry_decrypted_parts(
       content_id: part.content_id,
     } as AttachmentMeta;
 
-    if (is_inline_source_attachment(as_meta, inline_cids, inline_filenames)) {
+    if (
+      is_inline_source_attachment(as_meta, inline_cids, inline_filenames) ||
+      is_embedded_in_body(as_meta, part.data, body_html)
+    ) {
       continue;
     }
 
@@ -154,7 +198,12 @@ export async function load_forward_attachments(
   const decrypted_parts = get_decrypted_mime_attachments(mail_item_id);
 
   if (decrypted_parts.length > 0) {
-    return carry_decrypted_parts(decrypted_parts, body_html, existing_bytes, on_dropped);
+    return carry_decrypted_parts(
+      decrypted_parts,
+      body_html,
+      existing_bytes,
+      on_dropped,
+    );
   }
 
   let response;
@@ -228,6 +277,8 @@ export async function load_forward_attachments(
         item.mail_item_id,
         item.seq_num,
       );
+
+      if (is_embedded_in_body(meta, data, body_html)) continue;
 
       if (data.byteLength > get_max_attachment_size()) {
         unavailable += 1;

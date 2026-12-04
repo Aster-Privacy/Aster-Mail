@@ -36,8 +36,10 @@ import {
 import {
   get_shown_decrypted_mime_attachments,
   mime_attachment_bytes,
+  retain_decrypted_mime_attachments,
   subscribe_decrypted_mime_attachments,
 } from "@/services/decrypted_mime_attachments";
+import { is_pgp_mime_placeholder } from "@/lib/pgp_mime_placeholders";
 
 export interface MobileThreadAttachment extends ThreadAttachment {
   data?: ArrayBuffer;
@@ -109,6 +111,14 @@ export function use_thread_message_attachments(
     };
   }, [mail_item_id, enabled, fallback_filename]);
 
+  useEffect(
+    () =>
+      decrypted_content_tag
+        ? retain_decrypted_mime_attachments(mail_item_id)
+        : undefined,
+    [mail_item_id, decrypted_content_tag],
+  );
+
   const inline_refs = useMemo(
     () =>
       body_html
@@ -137,9 +147,21 @@ export function use_thread_message_attachments(
       }));
     }
 
-    return without_body_inline_images(attachments, inline_refs);
+    const listed = decrypted_content_tag
+      ? attachments.filter(
+          (item) =>
+            !is_pgp_mime_placeholder({
+              filename: item.filename,
+              content_type: item.content_type,
+              size_bytes: item.size,
+            }),
+        )
+      : attachments;
+
+    return without_body_inline_images(listed, inline_refs);
   }, [
     attachments,
+    decrypted_content_tag,
     decrypted_parts,
     inline_refs,
     mail_item_id,
