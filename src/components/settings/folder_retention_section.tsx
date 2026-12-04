@@ -735,11 +735,13 @@ function ModeOption({
       onClick={on_click}
     >
       <div
-        className={`text-sm font-medium ${active ? "text-white" : "text-txt-primary"}`}
+        className={`text-sm font-medium ${active ? (danger ? "text-white" : "text-[var(--accent-fg,#ffffff)]") : "text-txt-primary"}`}
       >
         {title}
       </div>
-      <div className={`text-xs ${active ? "text-white/80" : "text-txt-muted"}`}>
+      <div
+        className={`text-xs ${active ? (danger ? "text-white/80" : "text-[var(--accent-fg,#ffffff)]/80") : "text-txt-muted"}`}
+      >
         {hint}
       </div>
     </button>

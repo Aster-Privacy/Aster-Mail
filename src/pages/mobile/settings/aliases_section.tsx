@@ -387,13 +387,13 @@ export function AliasesSection({
           >
             <div className="relative z-10">
               <h3
-                className="text-[17px] font-bold text-white mb-1 tracking-tight"
+                className="text-[17px] font-bold text-[var(--accent-fg,#ffffff)] mb-1 tracking-tight"
                 style={{ textShadow: "0 1px 3px rgba(0, 0, 0, 0.15)" }}
               >
                 {t("settings.domain_purchase_banner_title")}
               </h3>
               <p
-                className="text-[13px] text-white/75 mb-4"
+                className="text-[13px] text-[var(--accent-fg,#ffffff)]/75 mb-4"
                 style={{ textShadow: "0 1px 2px rgba(0, 0, 0, 0.1)" }}
               >
                 {t("settings.domain_purchase_banner_subtitle")}
@@ -441,7 +441,7 @@ export function AliasesSection({
 
         <div className="px-4">
           <motion.button
-            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[15px] font-semibold text-white disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
             style={{
               background:
                 "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
@@ -762,7 +762,7 @@ export function AliasesSection({
                 {t("settings.upgrade_plan_more_domains")}
               </p>
               <motion.button
-                className="rounded-xl px-5 py-2.5 text-[14px] font-semibold text-white"
+                className="rounded-xl px-5 py-2.5 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
                 style={{
                   background:
                     "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
@@ -785,7 +785,7 @@ export function AliasesSection({
                 {t("settings.domains_description")}
               </p>
               <motion.button
-                className="flex w-full items-center justify-center gap-2 rounded-xl py-3 mb-3 text-[15px] font-semibold text-white"
+                className="flex w-full items-center justify-center gap-2 rounded-xl py-3 mb-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)]"
                 style={{
                   background:
                     "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
@@ -869,7 +869,7 @@ export function AliasesSection({
                           <div className="flex items-center gap-2">
                             {domain.status !== "active" && (
                               <button
-                                className="rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[12px] font-medium text-white"
+                                className="rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[12px] font-medium text-[var(--accent-fg,#ffffff)]"
                                 style={{
                                   background:
                                     "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
@@ -1057,7 +1057,7 @@ export function AliasesSection({
             {t("settings.domain_purchase_purchased_desc")}
           </p>
           <motion.button
-            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 mb-3 text-[15px] font-semibold text-white"
+            className="flex w-full items-center justify-center gap-2 rounded-xl py-3 mb-3 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)]"
             style={{
               background:
                 "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",

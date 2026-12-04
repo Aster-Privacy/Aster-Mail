@@ -58,7 +58,7 @@ export const DEPTH_INPUT_WRAPPER_CLASS =
   "flex items-center rounded-xl border border-[var(--border-secondary)] bg-[var(--bg-tertiary)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] transition-all duration-150 focus-within:border-transparent focus-within:shadow-none focus-within:outline focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-[var(--accent-color)]";
 
 export const DEPTH_CTA_CLASS =
-  "h-[52px] w-full rounded-xl font-semibold text-base text-white disabled:opacity-50 transition-colors duration-150";
+  "h-[52px] w-full rounded-xl font-semibold text-base text-[var(--accent-fg,#ffffff)] disabled:opacity-50 transition-colors duration-150";
 
 export const DEPTH_CTA_STYLE: React.CSSProperties = {
   background:

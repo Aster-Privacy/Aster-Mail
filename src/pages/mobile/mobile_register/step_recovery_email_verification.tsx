@@ -79,7 +79,7 @@ export function StepRecoveryEmailVerification({
                 </svg>
               ) : (
                 <svg
-                  className="h-8 w-8 text-white"
+                  className="h-8 w-8 text-[var(--accent-fg,#ffffff)]"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="1.5"

@@ -161,7 +161,7 @@ function BorderSwitch({ checked, label, on_toggle }: BorderSwitchProps) {
         className={`relative inline-flex h-4 w-7 flex-shrink-0 rounded-full transition-colors ${checked ? "bg-brand" : "bg-edge-secondary"}`}
       >
         <span
-          className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-[inset-inline-start] ${checked ? "start-3.5" : "start-0.5"}`}
+          className={`absolute top-0.5 h-3 w-3 rounded-full bg-[var(--accent-fg,#ffffff)] shadow transition-[inset-inline-start] ${checked ? "start-3.5" : "start-0.5"}`}
         />
       </span>
     </button>

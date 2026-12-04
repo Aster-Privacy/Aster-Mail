@@ -185,7 +185,7 @@ export function MobileContactList({
               )}
               <button
                 aria-label={t("common.add_contact")}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-white active:brightness-90"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--accent-fg,#ffffff)] active:brightness-90"
                 style={{
                   background:
                     "linear-gradient(to bottom, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",

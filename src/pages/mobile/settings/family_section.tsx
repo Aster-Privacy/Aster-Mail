@@ -598,7 +598,7 @@ export function FamilySection({
                   </div>
                 )}
                 <button
-                  className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[14px] font-semibold text-white disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
                   disabled={
                     invite_loading ||
                     !invite_email.trim() ||

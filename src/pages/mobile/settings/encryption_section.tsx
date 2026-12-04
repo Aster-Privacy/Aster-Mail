@@ -217,7 +217,7 @@ export function EncryptionSection({
               </p>
             )}
             <motion.button
-              className="flex w-full items-center justify-center rounded-xl py-3.5 text-[16px] font-semibold text-white disabled:opacity-50"
+              className="flex w-full items-center justify-center rounded-xl py-3.5 text-[16px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
               disabled={
                 !password.trim() ||
                 (totp_required && !totp_code.trim()) ||
@@ -347,7 +347,7 @@ export function EncryptionSection({
                 </div>
                 <div className="px-4 py-3 border-t border-[var(--mobile-border)] flex flex-col gap-2">
                   <motion.button
-                    className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-white"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
                     style={{
                       background:
                         "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
@@ -361,7 +361,7 @@ export function EncryptionSection({
                     {t("settings.export_public_key_label")}
                   </motion.button>
                   <motion.button
-                    className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-white"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-[14px] font-semibold text-[var(--accent-fg,#ffffff)]"
                     style={{
                       background:
                         "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",
@@ -582,7 +582,7 @@ export function EncryptionSection({
                     key={opt.value}
                     className={`rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium ${
                       enc.preferences.key_rotation_hours === opt.value
-                        ? "text-white"
+                        ? "text-[var(--accent-fg,#ffffff)]"
                         : "bg-[var(--mobile-bg-card-hover)] text-[var(--mobile-text-secondary)]"
                     }`}
                     style={
@@ -619,7 +619,7 @@ export function EncryptionSection({
                     key={opt.value}
                     className={`rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium ${
                       enc.preferences.key_history_limit === opt.value
-                        ? "text-white"
+                        ? "text-[var(--accent-fg,#ffffff)]"
                         : "bg-[var(--mobile-bg-card-hover)] text-[var(--mobile-text-secondary)]"
                     }`}
                     style={
@@ -730,7 +730,7 @@ export function EncryptionSection({
                   {t("common.cancel")}
                 </button>
                 <motion.button
-                  className="flex flex-1 items-center justify-center rounded-xl py-3.5 text-[15px] font-semibold text-white disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center rounded-xl py-3.5 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
                   disabled={
                     enc.is_exporting_private_key ||
                     !enc.export_password.trim() ||

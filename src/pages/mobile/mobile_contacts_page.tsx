@@ -222,7 +222,7 @@ function MobileContactsPage({
                   {s.t("common.cancel")}
                 </button>
                 <button
-                  className="flex-1 rounded-xl py-2.5 text-[15px] font-semibold text-white active:brightness-90"
+                  className="flex-1 rounded-xl py-2.5 text-[15px] font-semibold text-[var(--accent-fg,#ffffff)] active:brightness-90"
                   style={{
                     background:
                       "linear-gradient(180deg, var(--accent-mix-w80, #629bf8) 0%, var(--accent-color) 50%, var(--accent-mix-b80, #2f68c5) 100%)",

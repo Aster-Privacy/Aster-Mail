@@ -171,7 +171,7 @@ export function FeedbackSection({
                         : "var(--mobile-bg-card)",
                     color:
                       category === option.value
-                        ? "#fff"
+                        ? "var(--accent-fg, #ffffff)"
                         : "var(--mobile-text-muted)",
                   }}
                   type="button"
@@ -194,7 +194,7 @@ export function FeedbackSection({
               {t("settings.feedback_not_encrypted")}
             </p>
             <motion.button
-              className="mt-4 flex w-full items-center justify-center rounded-xl px-4 py-3.5 text-[16px] font-semibold text-white disabled:opacity-50"
+              className="mt-4 flex w-full items-center justify-center rounded-xl px-4 py-3.5 text-[16px] font-semibold text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
               disabled={!message.trim() || is_sending}
               style={{
                 background:

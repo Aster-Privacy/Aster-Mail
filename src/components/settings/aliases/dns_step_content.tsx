@@ -196,7 +196,7 @@ export function DnsStepContent({
             style={{
               background:
                 "linear-gradient(to bottom, var(--accent-color), var(--accent-mix-b80, #2f68c5))",
-              color: "white",
+              color: "var(--accent-fg, #ffffff)",
             }}
           >
             {t("common.step_x_of_y", {

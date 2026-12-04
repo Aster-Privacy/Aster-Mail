@@ -2141,8 +2141,7 @@ label {
 }
 
 .aster_btn.label_folder_action:not(:has(> .aster_btn_spinner)) {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 
 .aster_btn.label_folder_action:disabled:not(:has(> .aster_btn_spinner)) {
@@ -3719,7 +3718,7 @@ html:not([data-input-modality="keyboard"])
 .contact_import_stat[data-tone="info"] {
   background-color: var(--accent-color);
   border-color: var(--accent-color);
-  color: #ffffff;
+  color: var(--accent-fg, #ffffff);
 }
 
 .contact_import_stat[data-tone] .contact_import_stat_label {
@@ -3751,15 +3750,15 @@ html:not([data-input-modality="keyboard"])
     var(--accent-color) 92%,
     var(--modal-bg)
   );
-  color: #ffffff;
+  color: var(--accent-fg, #ffffff);
 }
 
 .contact_import_row[data-selected="true"] .contact_import_row_sub {
-  color: rgba(255, 255, 255, 0.78);
+  color: color-mix(in srgb, var(--accent-fg, #ffffff) 85%, transparent);
 }
 
 .contact_import_row[data-selected="true"] .contact_import_row_meta {
-  color: rgba(255, 255, 255, 0.62);
+  color: color-mix(in srgb, var(--accent-fg, #ffffff) 75%, transparent);
 }
 
 .contact_import_row[data-selected="true"]:hover {
@@ -3767,8 +3766,8 @@ html:not([data-input-modality="keyboard"])
 }
 
 .contact_import_row[data-selected="true"] .quick_contacts_select_box {
-  border-color: #ffffff;
-  background-color: #ffffff;
+  border-color: var(--accent-fg, #ffffff);
+  background-color: var(--accent-fg, #ffffff);
   color: var(--accent-color);
 }
 
@@ -4855,11 +4854,11 @@ html:not(.dark) .sender_logo_light > img {
 .contact_group_row[data-active="true"],
 .contact_group_row[data-active="true"]:hover {
   background-color: var(--accent-color);
-  color: #ffffff;
+  color: var(--accent-fg, #ffffff);
 }
 
 .contact_group_row[data-active="true"] .contact_group_row_sub {
-  color: rgba(255, 255, 255, 0.75);
+  color: color-mix(in srgb, var(--accent-fg, #ffffff) 85%, transparent);
 }
 
 .contact_empty_state {
@@ -7034,9 +7033,7 @@ html.aster_drag_active * {
 
 :root {
   --aster-radius-chip: 6px;
-  --aster-primary-top: color-mix(in srgb, var(--accent-color, #3b6aef) 90%, white);
-  --aster-primary-bottom: var(--accent-color, #3b6aef);
-  --aster-primary-border: color-mix(in srgb, var(--accent-color, #3b6aef) 82%, black);
+  --accent-color-foreground: var(--accent-fg, #ffffff);
   --aster-primary-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   --aster-primary-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
@@ -7045,7 +7042,18 @@ html:root .aster_btn_depth,
 html:root .aster_btn_primary,
 html:root.dark .aster_btn_depth,
 html:root.dark .aster_btn_primary {
-  color: #fff;
+  --aster-primary-top: color-mix(
+    in srgb,
+    var(--accent-color, #3b6aef) 90%,
+    white
+  );
+  --aster-primary-bottom: var(--accent-color, #3b6aef);
+  --aster-primary-border: color-mix(
+    in srgb,
+    var(--accent-color, #3b6aef) 82%,
+    black
+  );
+  color: var(--accent-fg, #ffffff);
   font-weight: 500;
   border: 1px solid var(--aster-primary-border);
   background: linear-gradient(
@@ -7094,7 +7102,19 @@ html[data-input-modality="keyboard"] .aster_btn_primary:focus-visible {
 
 html:root [data-onboarding="compose-button"] svg,
 html:root [data-onboarding="compose-button"] span {
-  color: #fff;
+  color: var(--accent-fg, #ffffff);
+}
+
+html:root
+  .aster_switch:not(
+    .aster_switch_green,
+    .aster_switch_purple,
+    .aster_switch_amber
+  )
+  .aster_switch_input:checked
+  + .aster_switch_track
+  .aster_switch_thumb {
+  background-color: var(--accent-fg, #ffffff);
 }
 
 .tabular_figures {

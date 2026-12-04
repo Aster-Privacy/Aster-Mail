@@ -298,7 +298,7 @@ export function EmailReplySection({
     >
       {!show_reply_menu ? (
         <motion.button
-          className="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold rounded-lg shadow-md transition-shadow duration-200"
+          className="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-blue-600 text-[var(--accent-fg,#ffffff)] font-semibold rounded-lg shadow-md transition-shadow duration-200"
           disabled={is_system_email(email)}
           style={{
             opacity: is_system_email(email) ? 0.6 : 1,
@@ -449,7 +449,7 @@ export function EmailReplySection({
           >
             <motion.button
               data-ripple
-              className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg font-semibold shadow-lg hover:shadow-xl hover:from-blue-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:from-blue-400 disabled:to-blue-500 transition-all text-sm"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-4 bg-gradient-to-r from-blue-500 to-blue-600 text-[var(--accent-fg,#ffffff)] rounded-lg font-semibold shadow-lg hover:shadow-xl hover:from-blue-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:from-blue-400 disabled:to-blue-500 transition-all text-sm"
               disabled={!reply_text.trim() || is_disabled}
               transition={{
                 type: "tween",

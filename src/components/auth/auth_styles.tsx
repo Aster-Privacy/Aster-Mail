@@ -61,11 +61,13 @@ export const EyeSlashIcon = () => (
 
 export const CheckIcon = ({
   className = "h-3 w-3",
+  color_class = "text-white",
 }: {
   className?: string;
+  color_class?: string;
 }) => (
   <svg
-    className={`${className} text-white`}
+    className={`${className} ${color_class}`}
     fill="none"
     stroke="currentColor"
     strokeWidth={3}

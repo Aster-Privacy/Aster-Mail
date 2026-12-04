@@ -89,7 +89,9 @@ function ProtocolCard({
             : "shadow-[inset_0_0_0_1.5px_var(--text-muted)]"
         }`}
       >
-        {is_active && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+        {is_active && (
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-fg,#ffffff)]" />
+        )}
       </span>
       <span className="min-w-0 flex flex-col gap-0.5">
         <span className="text-sm font-semibold leading-5 text-txt-primary">

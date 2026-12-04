@@ -167,17 +167,17 @@ export function SmtpTokensSection() {
           style={{ backgroundColor: "var(--accent-mix-b85, #326fd1)" }}
         >
           <div className="absolute end-5 top-1/2 -translate-y-1/2 flex items-end gap-2 pointer-events-none">
-            <KeyIcon className="w-20 h-20 text-white/20" />
+            <KeyIcon className="w-20 h-20 text-[var(--accent-fg,#ffffff)]/20" />
           </div>
           <div className="relative z-10">
             <h3
-              className="text-lg font-bold text-white mb-1 tracking-tight"
+              className="text-lg font-bold text-[var(--accent-fg,#ffffff)] mb-1 tracking-tight"
               style={{ textShadow: "0 1px 3px rgba(0,0,0,0.15)" }}
             >
               {t("settings.smtp_tokens_upgrade_title")}
             </h3>
             <p
-              className="text-sm text-white/75 mb-5 max-w-[320px]"
+              className="text-sm text-[var(--accent-fg,#ffffff)]/75 mb-5 max-w-[320px]"
               style={{ textShadow: "0 1px 2px rgba(0,0,0,0.1)" }}
             >
               {t("settings.smtp_tokens_upgrade_description")}

@@ -736,7 +736,7 @@ export function MobileToolbarCustomizerSheet({
                       >
                         {is_active && (
                           <svg
-                            className="h-3 w-3 text-white"
+                            className="h-3 w-3 text-[var(--accent-fg,#ffffff)]"
                             fill="none"
                             stroke="currentColor"
                             strokeLinecap="round"

@@ -1023,7 +1023,7 @@ export function ReferralTab() {
                 }}
               />
               <h4
-                className="relative z-10 text-[18px] font-bold leading-6 tracking-tight text-white"
+                className="relative z-10 text-[18px] font-bold leading-6 tracking-tight text-[var(--accent-fg,#ffffff)]"
                 style={{ textShadow: "0 1px 3px rgba(0, 0, 0, 0.15)" }}
               >
                 {storage_bonus
@@ -1035,7 +1035,7 @@ export function ReferralTab() {
                     })}
               </h4>
               <p
-                className="relative z-10 mt-1 text-[14px] leading-5 text-white/75"
+                className="relative z-10 mt-1 text-[14px] leading-5 text-[var(--accent-fg,#ffffff)]/75"
                 style={{ textShadow: "0 1px 2px rgba(0, 0, 0, 0.1)" }}
               >
                 {storage_bonus
@@ -1046,7 +1046,7 @@ export function ReferralTab() {
                   : t("settings.referral_commission_subhead")}
               </p>
               {referral_info.bonus_bytes_earned > 0 && (
-                <p className="relative z-10 mt-3 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold tabular-nums text-white">
+                <p className="relative z-10 mt-3 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[var(--accent-fg,#ffffff)]">
                   {t("settings.referral_storage_earned_badge", {
                     amount: bonus_earned,
                   })}
