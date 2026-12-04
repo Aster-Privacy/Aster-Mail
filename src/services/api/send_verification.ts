@@ -22,8 +22,9 @@ import type { ApiResponse } from "./client";
 
 import { request_creation_token } from "@/components/auth/turnstile_widget";
 import { get_active_translations } from "@/lib/i18n/translations";
+import { SEND_VERIFICATION_REQUIRED_CODE } from "@/services/send_refusal";
 
-export const SEND_VERIFICATION_REQUIRED_CODE = "SEND_VERIFICATION_REQUIRED";
+export { SEND_VERIFICATION_REQUIRED_CODE };
 
 export async function with_send_verification<T>(
   post: (captcha_token?: string) => Promise<ApiResponse<T>>,
