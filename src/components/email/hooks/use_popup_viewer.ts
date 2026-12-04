@@ -372,6 +372,7 @@ export function use_popup_viewer({
     on_forward,
     t,
     preferences_default_reply_behavior: preferences.default_reply_behavior,
+    preferences_conversation_grouping: preferences.conversation_grouping,
   });
 
   const guarded_trash = use_guarded_trash_actions({

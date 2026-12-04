@@ -110,6 +110,36 @@ function get_last_written(
   return entry;
 }
 
+function record_bulk_writes(
+  items: Array<{ id: string; metadata_version?: number }>,
+  succeeded_ids: string[],
+  encrypted_by_id: Map<string, MetadataUpdateResult>,
+): void {
+  const succeeded = new Set(succeeded_ids);
+  const now = Date.now();
+
+  for (const item of items) {
+    if (!succeeded.has(item.id)) continue;
+    const item_prefix = `${item.id}|`;
+
+    for (const key of recently_completed.keys()) {
+      if (key.startsWith(item_prefix)) recently_completed.delete(key);
+    }
+    last_issued_key_by_item.delete(item.id);
+
+    const encrypted = encrypted_by_id.get(item.id);
+
+    if (!encrypted) continue;
+    const previous_version = get_last_written(item.id)?.version ?? 0;
+
+    last_written_by_item.set(item.id, {
+      version: Math.max(previous_version, item.metadata_version ?? 0) + 1,
+      encrypted,
+      timestamp: now,
+    });
+  }
+}
+
 export async function update_item_metadata(
   item_id: string,
   current: MetadataUpdateOptions,
@@ -559,6 +589,7 @@ export async function bulk_update_items_metadata(
   }
   clear_flag_intents([...failed_ids, ...undecryptable_ids], intent);
   sync_index_pins(result.succeeded_ids, updates.is_pinned);
+  record_bulk_writes(items, result.succeeded_ids, encrypted_by_id);
 
   return {
     success: failed_ids.length === 0 && !result.was_cancelled,

@@ -59,7 +59,11 @@ import { execute_unsubscribe } from "@/utils/unsubscribe_detector";
 import { show_unsubscribe_toast } from "@/utils/unsubscribe_toast";
 import { persist_unsubscribe } from "@/hooks/use_unsubscribed_senders";
 import { adjust_stats_unread } from "@/hooks/use_mail_stats";
-import { conversation_has_unread_sibling } from "@/hooks/unread_read_delta";
+import {
+  conversation_has_unread_sibling,
+  read_clears_conversation,
+} from "@/hooks/unread_read_delta";
+import { mark_conversation_read } from "@/hooks/mark_conversation_read";
 import { remove_spam_sender } from "@/services/api/mail";
 import {
   mark_message_not_spam,
@@ -121,6 +125,7 @@ export interface PopupActionsDeps {
   on_forward?: EmailPopupViewerProps["on_forward"];
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   preferences_default_reply_behavior: string;
+  preferences_conversation_grouping?: boolean;
 }
 
 export function use_popup_viewer_actions(deps: PopupActionsDeps) {
@@ -156,13 +161,18 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
     const thread_has_other_unread = deps.thread_messages.some(
       (m) => m.id !== deps.email_id && !m.is_read && m.item_type === "received",
     );
+    const conversation_options = {
+      thread_token: deps.mail_item.thread_token,
+      thread_message_count: deps.mail_item.thread_message_count,
+      conversation_grouping: deps.preferences_conversation_grouping,
+      acted_id: deps.email_id,
+      sibling_unread: thread_has_other_unread,
+    };
     const should_adjust_unread =
       is_received &&
-      !conversation_has_unread_sibling({
-        thread_token: deps.mail_item.thread_token,
-        acted_id: deps.email_id,
-        sibling_unread: thread_has_other_unread,
-      });
+      (new_state
+        ? read_clears_conversation(conversation_options)
+        : !conversation_has_unread_sibling(conversation_options));
 
     if (should_adjust_unread) {
       adjust_stats_unread(new_state ? -1 : 1);
@@ -216,11 +226,21 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
         encrypted_metadata: result.encrypted?.encrypted_metadata,
         metadata_nonce: result.encrypted?.metadata_nonce,
       });
+      if (new_state && is_received) {
+        mark_conversation_read(conversation_options);
+      }
       if (!new_state && still_open) {
         deps.on_close();
       }
     }
-  }, [deps.email_id, deps.is_read, deps.mail_item, deps.on_close, deps.t]);
+  }, [
+    deps.email_id,
+    deps.is_read,
+    deps.mail_item,
+    deps.on_close,
+    deps.preferences_conversation_grouping,
+    deps.t,
+  ]);
 
   const handle_archive = useCallback(async () => {
     if (!deps.email_id || deps.is_archive_loading) return;
