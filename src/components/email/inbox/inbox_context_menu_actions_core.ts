@@ -475,6 +475,7 @@ export function build_core_context_menu_actions(
     const is_received = email.item_type === "received";
     const conversation_options = {
       thread_token: email.thread_token,
+      thread_message_count: email.thread_message_count,
       grouped_count: email.grouped_email_ids?.length,
       conversation_grouping: preferences.conversation_grouping,
       acted_id: email.id,

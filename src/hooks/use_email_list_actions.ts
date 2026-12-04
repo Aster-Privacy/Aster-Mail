@@ -216,6 +216,7 @@ export function use_email_list_actions({
         const new_read_state = !email.is_read;
         const conversation_options = {
           thread_token: email.thread_token,
+          thread_message_count: email.thread_message_count,
           grouped_count: email.grouped_email_ids?.length,
           conversation_grouping,
           acted_id: id,
