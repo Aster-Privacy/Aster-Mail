@@ -29,10 +29,7 @@ import {
   useMemo,
 } from "react";
 
-import {
-  outgoing_priority,
-  type MailPriority,
-} from "@/services/mail_priority";
+import { outgoing_priority, type MailPriority } from "@/services/mail_priority";
 import {
   UseForwardModalProps,
   apply_inline_image_substitutions,
@@ -50,6 +47,7 @@ import {
   escape_html as escape_plain_text,
 } from "@/hooks/editor_utils";
 import { as_quotable_html } from "@/lib/html_text";
+import { is_embedded_in_body } from "@/services/forward_attachments";
 import {
   store_pending_send_payload,
   undo_send_manager,
@@ -390,6 +388,9 @@ export function use_forward_modal({
     sender_name,
     format_date,
   ]);
+  const build_forward_content_ref = useRef(build_forward_content);
+
+  build_forward_content_ref.current = build_forward_content;
 
   const [is_discard_open, set_is_discard_open] = useState(false);
 
@@ -621,6 +622,7 @@ export function use_forward_modal({
         let total_size = 0;
         let dropped = 0;
         let locked = 0;
+        let embedded = 0;
 
         const original_attachments = listed_attachment_rows(
           response.data.attachments,
@@ -646,6 +648,14 @@ export function use_forward_modal({
               att.mail_item_id,
               att.seq_num,
             );
+            const quoted_html = is_plain_text_ref.current
+              ? ""
+              : build_forward_content_ref.current();
+
+            if (is_embedded_in_body(meta, decrypted_data, quoted_html)) {
+              embedded += 1;
+              continue;
+            }
 
             if (
               total_size + decrypted_data.byteLength >
@@ -674,8 +684,11 @@ export function use_forward_modal({
         }
 
         if (!cancelled) {
-          if (loaded.length > 0) {
+          if (loaded.length > 0 || embedded > 0) {
             original_has_attachments_ref.current = true;
+          }
+
+          if (loaded.length > 0) {
             const previous_original_ids = original_attachment_ids_ref.current;
 
             original_attachment_ids_ref.current = new Set(
