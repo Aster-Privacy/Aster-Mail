@@ -781,7 +781,7 @@ export const InboxEmailListItem = memo(
               {custom_domain_label && (
                 <EmailTag
                   show_icon
-                  className="hidden sm:inline-flex min-w-0 shrink max-w-[10rem] text-xs"
+                  className="hidden sm:inline-flex min-w-[4.5rem] shrink max-w-[10rem] text-xs"
                   icon="globe"
                   label={custom_domain_label}
                   muted={email.is_read}
