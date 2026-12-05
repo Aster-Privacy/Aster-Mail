@@ -112,6 +112,7 @@ import {
   include_opened_message,
   keep_readable_bodies,
   keep_unchanged_messages,
+  merge_loaded_thread,
 } from "@/components/email/thread_message_merge";
 import { sync_client } from "@/services/sync_client";
 import { CATCH_UP_WHILE_LIVE_MS } from "@/services/sync_timing";
@@ -511,7 +512,9 @@ export function use_email_viewer({
         get_read_intent(preloaded.mail_item.id) ?? preloaded.email.is_read,
       );
       set_is_pinned(preloaded.mail_item.metadata?.is_pinned ?? false);
-      set_thread_messages(preloaded.thread_messages);
+      set_thread_messages((prev) =>
+        keep_readable_bodies(prev, preloaded.thread_messages),
+      );
       set_thread_draft(preloaded.thread_draft);
       set_current_user_email(preloaded.current_user_email);
       if (preloaded.current_user_name) {
@@ -1100,7 +1103,7 @@ export function use_email_viewer({
           set_thread_messages((prev) =>
             keep_unchanged_messages(
               prev,
-              include_opened_message(thread_result.messages, single_message),
+              merge_loaded_thread(prev, thread_result.messages, single_message),
             ),
           );
         }
@@ -1119,13 +1122,18 @@ export function use_email_viewer({
 
         if (!cancelled && group_messages.length > 0) {
           set_thread_messages((prev) =>
-            keep_unchanged_messages(prev, group_messages),
+            keep_unchanged_messages(
+              prev,
+              keep_readable_bodies(prev, group_messages),
+            ),
           );
-        } else if (!cancelled) {
+        } else if (!cancelled && !reloading_same_email) {
           set_thread_messages([single_message]);
         }
       } else if (!cancelled) {
-        set_thread_messages([single_message]);
+        set_thread_messages((prev) =>
+          keep_readable_bodies(prev, [single_message]),
+        );
       }
 
       if (!cancelled) {
@@ -1160,7 +1168,7 @@ export function use_email_viewer({
     if (loaded_email_id_ref.current !== email_id || refresh_key > 0) {
       const reloading_same_email = loaded_email_id_ref.current === email_id;
 
-      loaded_email_id_ref.current = null;
+      if (!reloading_same_email) loaded_email_id_ref.current = null;
       load_email(reloading_same_email).catch((caught) => {
         ignore_error("components/email/use_email_viewer:load_email", caught);
         if (!cancelled && !reloading_same_email) {

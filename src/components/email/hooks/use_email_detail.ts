@@ -42,6 +42,7 @@ import {
 import { set_forward_mail_id } from "@/services/forward_store";
 import { remember_forward_from_message } from "@/components/email/delivery_reply_address";
 import { build_thread_print_data as build_thread_print_data_for } from "@/utils/thread_print_data";
+import { keep_readable_bodies } from "@/components/email/thread_message_merge";
 
 export type {
   DecryptedEmail,
@@ -354,7 +355,9 @@ export function use_email_detail() {
     if (open_email_id_ref.current !== acted_id) return;
 
     if (thread_result.messages.length > 0) {
-      set_thread_messages(thread_result.messages);
+      set_thread_messages((prev) =>
+        keep_readable_bodies(prev, thread_result.messages),
+      );
       set_thread_truncated(false);
     } else if (!thread_result.thread_data) {
       show_toast(t("common.failed_to_load_email"), "error");

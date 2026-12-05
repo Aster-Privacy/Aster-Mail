@@ -392,7 +392,7 @@ export function InboxHeader({
         data-inbox-toolbar
         className="@container/listbar flex select-none items-center justify-between gap-2 ps-3 pe-1 sm:ps-4 sm:pe-2 py-1 min-h-[44px] md:min-h-[52px] overflow-hidden"
       >
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink overflow-hidden">
+        <div className="-ms-2 ps-2 flex items-center gap-2 sm:gap-3 min-w-0 shrink overflow-hidden">
           {leading_left_slot}
           {on_toggle_select_all && (
             <SelectAllControl

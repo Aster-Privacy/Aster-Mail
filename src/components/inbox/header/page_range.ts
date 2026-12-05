@@ -24,6 +24,24 @@ export interface PageRange {
   total: number | null;
 }
 
+export function resolve_message_position(params: {
+  row_index: number;
+  row_count: number;
+  current_page: number;
+  page_size: number;
+  total: number;
+}): { index: number; total: number } {
+  if (params.row_index < 0) return { index: -1, total: params.total };
+
+  const offset = params.current_page * params.page_size;
+
+  return {
+    index: offset + params.row_index,
+    total:
+      params.total > 0 ? Math.max(params.total, offset + params.row_count) : 0,
+  };
+}
+
 export function resolve_page_range(params: {
   current_page: number;
   page_size: number;

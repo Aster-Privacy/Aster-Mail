@@ -27,6 +27,7 @@ import {
   has_readable_body,
   include_opened_message,
   keep_readable_bodies,
+  merge_loaded_thread,
 } from "./thread_message_merge";
 
 import { RATCHET_UNDECRYPTABLE_SENTINEL } from "@/utils/email_crypto";
@@ -194,5 +195,61 @@ describe("carry_local_reply_bodies", () => {
       ["s2", "Second"],
       ["s1", "First"],
     ]);
+  });
+});
+
+function unavailable(id: string, timestamp: string): DecryptedThreadMessage {
+  return {
+    ...message(id, timestamp, ""),
+    sender_name: "Unknown",
+    sender_email: "",
+    payload_unavailable: true,
+  };
+}
+
+describe("rows that could not be fetched on a refresh", () => {
+  it("never replace a row that already shows its sender", () => {
+    const previous = [message("a", "2026-10-01", "")];
+    const [kept] = keep_readable_bodies(previous, [
+      unavailable("a", "2026-10-02"),
+    ]);
+
+    expect(kept.sender_name).toBe("Sender");
+    expect(kept.payload_unavailable).toBeUndefined();
+    expect(kept.timestamp).toBe("2026-10-01");
+  });
+
+  it("give way to the opened message", () => {
+    const [kept] = include_opened_message(
+      [unavailable("a", "2026-10-02")],
+      message("a", "2026-10-01", ""),
+    );
+
+    expect(kept.sender_name).toBe("Sender");
+    expect(kept.payload_unavailable).toBeUndefined();
+  });
+
+  it("do not replace loaded rows during a reload", () => {
+    const previous = [
+      message("a", "2026-10-01", "One"),
+      message("b", "2026-10-02", "Two"),
+    ];
+    const result = merge_loaded_thread(
+      previous,
+      [unavailable("a", "2026-10-01"), unavailable("b", "2026-10-02")],
+      previous[1],
+    );
+
+    expect(result.map((m) => m.sender_name)).toEqual(["Sender", "Sender"]);
+    expect(result.map((m) => m.body)).toEqual(["One", "Two"]);
+  });
+
+  it("keep the loaded thread when a reload returns nothing", () => {
+    const previous = [
+      message("a", "2026-10-01", "One"),
+      message("b", "2026-10-02", "Two"),
+    ];
+
+    expect(merge_loaded_thread(previous, [], previous[1])).toEqual(previous);
   });
 });

@@ -40,6 +40,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { auto_save_recipients_to_contacts } from "@/services/contacts_auto_save";
+import { should_auto_save_contacts } from "@/services/contacts_auto_save_gate";
 import { log_contact_activity } from "@/services/api/contact_history";
 import { get_or_create_thread_token } from "@/services/thread_service";
 import {
@@ -177,7 +178,11 @@ export function use_compose_send({
 }: UseComposeSendOptions): UseComposeSendReturn {
   const { t } = use_i18n();
   const { vault, user } = use_auth();
-  const { preferences } = use_preferences();
+  const { preferences, has_loaded_from_server } = use_preferences();
+  const auto_save_contacts = should_auto_save_contacts({
+    preferences,
+    has_loaded_from_server,
+  });
   const { limits, is_feature_locked } = use_plan_limits();
 
   const [queued_email_id, set_queued_email_id] = useState<string | null>(null);
@@ -726,10 +731,7 @@ export function use_compose_send({
         ...recipients.bcc,
       ];
 
-      if (
-        preferences.auto_save_recent_recipients &&
-        all_recipients.length > 0
-      ) {
+      if (auto_save_contacts && all_recipients.length > 0) {
         const existing_emails = new Set(
           contacts.flatMap((c) =>
             (c.emails ?? [])
@@ -739,6 +741,7 @@ export function use_compose_send({
         );
 
         void auto_save_recipients_to_contacts(all_recipients, {
+          enabled: auto_save_contacts,
           known_emails: existing_emails,
           own_addresses: user?.email ? [user.email] : [],
         });
@@ -1019,7 +1022,7 @@ export function use_compose_send({
     attachments,
     is_loading_forward_attachments,
     has_pending_attachment_reads,
-    preferences.auto_save_recent_recipients,
+    auto_save_contacts,
     preferences.require_encryption,
     preferences.obscure_subject_when_encrypted,
     preferences.show_encryption_indicators,
@@ -1235,10 +1238,13 @@ export function use_compose_send({
         : {}),
     };
 
-    if (preferences.auto_save_recent_recipients) {
+    if (auto_save_contacts) {
       void auto_save_recipients_to_contacts(
         [...recipients.to, ...recipients.cc, ...recipients.bcc],
-        { own_addresses: user?.email ? [user.email] : [] },
+        {
+          enabled: auto_save_contacts,
+          own_addresses: user?.email ? [user.email] : [],
+        },
       );
     }
 
@@ -1314,7 +1320,7 @@ export function use_compose_send({
     on_close,
     edit_draft,
     on_draft_cleared,
-    preferences.auto_save_recent_recipients,
+    auto_save_contacts,
     preferences.require_encryption,
     preferences.show_encryption_indicators,
     pgp_override,
