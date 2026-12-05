@@ -53,6 +53,10 @@ import { leave_source_folder_on_archive } from "@/hooks/archive_source_folder";
 import { NotSpamIcon } from "@/components/email/spam_action_icons";
 import { use_email_list } from "@/hooks/use_email_list";
 import { use_inbox_categories } from "@/hooks/use_inbox_categories";
+import {
+  eager_preload_candidates,
+  use_eager_preload,
+} from "@/components/email/hooks/use_eager_preload";
 import { use_category_inbox } from "@/hooks/use_category_inbox";
 import { CategoryTabs } from "@/components/email/inbox/category_tabs";
 import {
@@ -380,6 +384,19 @@ function MobileInbox({
 
     return [...pinned, ...enriched_unpinned];
   }, [enriched_pinned, enriched_unpinned]);
+
+  const eager_preload_ids = useMemo(
+    () => eager_preload_candidates(all_visible_emails),
+    [all_visible_emails],
+  );
+
+  use_eager_preload({
+    email_ids: eager_preload_ids,
+    enabled:
+      !preferences.low_network_mode && !is_drafts_view && !is_scheduled_view,
+    user_email: user?.email,
+    conversation_grouping: preferences.conversation_grouping !== false,
+  });
 
   useEffect(() => {
     set_selected_ids((prev) => {

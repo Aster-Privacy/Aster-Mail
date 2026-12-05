@@ -198,6 +198,10 @@ export function use_inbox_categories(
   }, [enabled_categories_key, custom_categories_key, category_limit]);
 
   useEffect(() => {
+    if (!has_loaded_from_server && !preferences.custom_categories?.length) {
+      return;
+    }
+
     set_custom_categories(
       allowed_custom_categories(
         preferences.custom_categories ?? [],
@@ -205,7 +209,7 @@ export function use_inbox_categories(
       ),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [custom_categories_key, category_limit]);
+  }, [custom_categories_key, category_limit, has_loaded_from_server]);
 
   // The last-viewed tab is persisted vault-encrypted (AES-256-GCM + HMAC), not
   // as plaintext, so it leaves no readable behavioral signal on disk. Because
