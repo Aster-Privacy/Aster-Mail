@@ -7001,12 +7001,21 @@ html:root
   width: 18px;
   height: 18px;
   stroke-width: 1.5;
+}
+
+[data-sidebar-root]
+  .sidebar-nav-btn
+  > svg:is(:not([style*="color"]), [style*="--icon-"]) {
   color: var(--text-secondary) !important;
   opacity: 0.82;
 }
 
-[data-sidebar-root] .sidebar-nav-btn.sidebar-active > svg,
-[data-sidebar-root] .sidebar-nav-btn:hover > svg {
+[data-sidebar-root]
+  .sidebar-nav-btn.sidebar-active
+  > svg:is(:not([style*="color"]), [style*="--icon-"]),
+[data-sidebar-root]
+  .sidebar-nav-btn:hover
+  > svg:is(:not([style*="color"]), [style*="--icon-"]) {
   color: var(--text-primary) !important;
   opacity: 1;
 }
