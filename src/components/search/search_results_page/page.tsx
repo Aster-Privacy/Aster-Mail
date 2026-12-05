@@ -97,6 +97,7 @@ import { HighlightedText } from "@/components/search/search_result_item";
 import { SearchChipRow } from "@/components/search/search_chip_row";
 import { CorrectionNotice } from "@/components/search/correction_notice";
 import { AdvancedFilterModal } from "@/components/search/advanced_filter_modal";
+import { CustomSnoozeModal } from "@/components/modals/custom_snooze_modal";
 import { resolve_list_density } from "@/lib/list_density";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_open_reply_compose } from "@/components/email/inbox/use_open_reply_compose";
@@ -267,13 +268,15 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
     };
   }, [menu_email, selected_ids, filtered_results]);
 
+  const [custom_snooze_target, set_custom_snooze_target] =
+    useState<InboxEmail | null>(null);
+
   const run_single = useCallback(
     async (
       fn: (emails: InboxEmail[]) => Promise<unknown>,
       removes: boolean,
+      target: InboxEmail | null = menu_email_ref.current,
     ) => {
-      const target = menu_email_ref.current;
-
       if (!target) return;
 
       const { emails, failed } = await fetch_as_minimal_emails(
@@ -296,6 +299,21 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
     },
     [fetch_as_minimal_emails, t],
   );
+
+  const run_snooze = (snooze_until: Date, target?: InboxEmail | null) =>
+    run_single(
+      async (emails) => {
+        const results = await Promise.all(
+          emails.map((email) => snooze_email(email.id, snooze_until)),
+        );
+
+        if (results.some((result) => result.error)) {
+          show_toast(t("common.failed_to_update"), "error");
+        }
+      },
+      true,
+      target,
+    );
 
   const { user } = use_auth();
   const open_reply_compose = use_open_reply_compose(
@@ -816,21 +834,15 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
           }}
           on_reply={() => open_reply_compose("reply", menu_email)}
           on_reply_all={() => open_reply_compose("reply_all", menu_email)}
+          on_custom_snooze={
+            menu_selection
+              ? undefined
+              : () => set_custom_snooze_target(menu_email)
+          }
           on_snooze={
             menu_selection
               ? undefined
-              : (snooze_until: Date) =>
-                  run_single(async (emails) => {
-                    const results = await Promise.all(
-                      emails.map((email) =>
-                        snooze_email(email.id, snooze_until),
-                      ),
-                    );
-
-                    if (results.some((result) => result.error)) {
-                      show_toast(t("common.failed_to_update"), "error");
-                    }
-                  }, true)
+              : (snooze_until: Date) => run_snooze(snooze_until)
           }
           on_spam={
             (
@@ -1117,6 +1129,15 @@ export function SearchResultsPage(props: SearchResultsPageProps) {
         />
       )}
       {search_delete_dialog}
+      {custom_snooze_target && (
+        <CustomSnoozeModal
+          is_open
+          on_close={() => set_custom_snooze_target(null)}
+          on_snooze={(snooze_until) =>
+            run_snooze(snooze_until, custom_snooze_target)
+          }
+        />
+      )}
     </div>
   );
 }
