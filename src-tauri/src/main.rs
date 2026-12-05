@@ -992,6 +992,7 @@ fn main() {
                 .icon(tray_icon)
                 .icon_as_template(true)
                 .menu(&menu)
+                .show_menu_on_left_click(false)
                 .tooltip("Aster Mail")
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => show_main_window(app),
