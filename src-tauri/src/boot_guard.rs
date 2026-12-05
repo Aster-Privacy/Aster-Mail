@@ -89,6 +89,10 @@ pub struct BootState {
     created: Instant,
     started_hidden: AtomicBool,
     shown_after_hidden_start: AtomicBool,
+    #[cfg(windows)]
+    show_requested: AtomicBool,
+    #[cfg(windows)]
+    webview_lost: AtomicBool,
     watchdog_running: AtomicBool,
 }
 
@@ -101,6 +105,10 @@ impl BootState {
             created: Instant::now(),
             started_hidden: AtomicBool::new(false),
             shown_after_hidden_start: AtomicBool::new(false),
+            #[cfg(windows)]
+            show_requested: AtomicBool::new(false),
+            #[cfg(windows)]
+            webview_lost: AtomicBool::new(false),
             watchdog_running: AtomicBool::new(false),
         }
     }
@@ -113,6 +121,26 @@ impl BootState {
 
     pub fn started_hidden(&self) -> bool {
         self.started_hidden.load(Ordering::SeqCst)
+    }
+
+    #[cfg(windows)]
+    pub fn note_show_requested(&self) {
+        self.show_requested.store(true, Ordering::SeqCst);
+    }
+
+    #[cfg(windows)]
+    pub fn show_was_unrequested(&self) -> bool {
+        self.started_hidden() && !self.show_requested.load(Ordering::SeqCst)
+    }
+
+    #[cfg(windows)]
+    fn mark_webview_lost(&self) {
+        self.webview_lost.store(true, Ordering::SeqCst);
+    }
+
+    #[cfg(windows)]
+    fn take_webview_lost(&self) -> bool {
+        self.webview_lost.swap(false, Ordering::SeqCst)
     }
 
     fn take_first_show_after_hidden_start(&self) -> bool {
@@ -635,14 +663,28 @@ pub fn handle_webview_process_failure(app: &tauri::AppHandle, browser_exited: bo
         "webview browser process exited after {}s",
         uptime.as_secs()
     ));
-    if !should_restart_after_webview_loss(uptime) {
-        return;
-    }
     let visible = app
         .get_webview_window("main")
         .and_then(|window| window.is_visible().ok())
         .unwrap_or(true);
+    if !should_restart_after_webview_loss(uptime) {
+        if !visible {
+            state.mark_webview_lost();
+            log_line("the hidden window will restart when it is opened");
+        }
+        return;
+    }
     restart_process(restart_args(std::env::args_os().skip(1).collect(), visible))
+}
+
+#[cfg(windows)]
+pub fn restart_if_webview_lost(app: &tauri::AppHandle) -> bool {
+    let state: tauri::State<BootState> = app.state();
+    if !state.take_webview_lost() {
+        return false;
+    }
+    log_line("restarting to open a window whose webview stopped while hidden");
+    restart_process(restart_args(std::env::args_os().skip(1).collect(), true))
 }
 
 #[cfg(windows)]
