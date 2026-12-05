@@ -54,6 +54,7 @@ const h = vi.hoisted(() => ({
   mark_as_read_delay: "never" as string,
   opened_is_read: true,
   read_updates: [] as string[],
+  item_error: null as string | null,
 }));
 
 function timestamp(index: number): string {
@@ -165,13 +166,15 @@ vi.mock("@/services/account_manager", () => ({
 
 vi.mock("@/services/api/mail", () => ({
   get_mail_item: async (id: string) => ({
-    data: {
-      ...server_message(Number(id.slice(1))),
-      thread_token: h.has_thread ? THREAD : undefined,
-      thread_message_count: h.has_thread ? THREAD_SIZE : 1,
-      labels: [],
-    },
-    error: null,
+    data: h.item_error
+      ? undefined
+      : {
+          ...server_message(Number(id.slice(1))),
+          thread_token: h.has_thread ? THREAD : undefined,
+          thread_message_count: h.has_thread ? THREAD_SIZE : 1,
+          labels: [],
+        },
+    error: h.item_error,
   }),
   get_thread_messages: async () => {
     h.thread_requests += 1;
@@ -300,6 +303,7 @@ describe("opening a threaded message in the popup", () => {
     h.mark_as_read_delay = "never";
     h.opened_is_read = true;
     h.read_updates = [];
+    h.item_error = null;
   });
 
   afterEach(() => {
@@ -384,6 +388,42 @@ describe("opening a threaded message in the popup", () => {
 
     expect(view().pending).toBe(0);
     expect(view().messages.map((m) => m.id)).toEqual([OPENED]);
+  });
+
+  it("keeps the conversation when refreshes of the open message fail", async () => {
+    const view = render_popup();
+
+    await settle();
+    expect(view().messages).toHaveLength(THREAD_SIZE);
+
+    h.item_error = "service unavailable";
+    for (let turn = 0; turn < 2; turn += 1) {
+      act(() => {
+        window.dispatchEvent(new Event(MAIL_EVENTS.REFRESH_REQUESTED));
+      });
+      await settle();
+
+      expect(view().error).toBeNull();
+      expect(view().shown).toBe(true);
+      expect(view().messages).toHaveLength(THREAD_SIZE);
+    }
+  });
+
+  it("keeps the conversation when a refresh returns no thread rows", async () => {
+    const view = render_popup();
+
+    await settle();
+
+    h.thread_response = Promise.resolve({
+      data: { thread: { thread_token: THREAD }, messages: [] },
+      error: null,
+    });
+    act(() => {
+      window.dispatchEvent(new Event(MAIL_EVENTS.REFRESH_REQUESTED));
+    });
+    await settle();
+
+    expect(view().messages).toHaveLength(THREAD_SIZE);
   });
 
   it("marks the opened message read once, when it is shown", async () => {

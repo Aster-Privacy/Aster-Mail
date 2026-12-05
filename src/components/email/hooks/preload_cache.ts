@@ -850,7 +850,11 @@ export async function preload_email_detail(
       }
 
       if (
-        thread_messages.some((message) => is_pending_decrypt_body(message.body))
+        thread_messages.some(
+          (message) =>
+            message.payload_unavailable ||
+            is_pending_decrypt_body(message.body),
+        )
       ) {
         return;
       }

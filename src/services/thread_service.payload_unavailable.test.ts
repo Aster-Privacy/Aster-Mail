@@ -112,4 +112,29 @@ describe("thread messages whose body could not be fetched", () => {
       get_active_translations().common.unable_to_decrypt,
     );
   });
+
+  it("keeps the decrypted copy when a later fetch cannot load the body", async () => {
+    envelope_mocks.decrypt_mail_envelope.mockResolvedValue({
+      subject: "Start minimized",
+      body_text: "Hello there",
+      from: { name: "Nikola", email: "nikola@example.com" },
+      to: [],
+      sent_at: "2026-11-20T09:00:00.000Z",
+    });
+
+    const stored = { encrypted_envelope: "cipher", envelope_nonce: "nonce" };
+    const [first] = await open_thread([message("m3", stored)]);
+    const [second] = await open_thread([
+      message("m3", {
+        encrypted_envelope: "",
+        envelope_nonce: "",
+        payload_unavailable: true,
+      }),
+    ]);
+
+    expect(first.sender_name).toBe("Nikola");
+    expect(second.sender_name).toBe("Nikola");
+    expect(second.body).toBe(first.body);
+    expect(second.payload_unavailable).toBeUndefined();
+  });
 });
