@@ -71,6 +71,15 @@ function in_thread_order(
   );
 }
 
+function should_keep(
+  earlier: DecryptedThreadMessage,
+  incoming: DecryptedThreadMessage,
+): boolean {
+  if (incoming.payload_unavailable) return !earlier.payload_unavailable;
+
+  return !has_readable_body(incoming) && has_readable_body(earlier);
+}
+
 export function keep_readable_bodies(
   previous: DecryptedThreadMessage[],
   incoming: DecryptedThreadMessage[],
@@ -83,9 +92,7 @@ export function keep_readable_bodies(
   const merged = incoming.map((message) => {
     const earlier = previous_by_id.get(message.id);
 
-    if (!earlier || has_readable_body(message) || !has_readable_body(earlier)) {
-      return message;
-    }
+    if (!earlier || !should_keep(earlier, message)) return message;
 
     changed = true;
 
@@ -146,15 +153,26 @@ export function include_opened_message(
 
   const existing = messages[index];
 
-  if (has_readable_body(existing) || !has_readable_body(opened)) {
-    return messages;
-  }
+  if (!should_keep(opened, existing)) return messages;
 
   const next = [...messages];
 
   next[index] = with_body_from(existing, opened);
 
   return in_thread_order(next);
+}
+
+export function merge_loaded_thread(
+  previous: DecryptedThreadMessage[],
+  incoming: DecryptedThreadMessage[],
+  opened: DecryptedThreadMessage,
+): DecryptedThreadMessage[] {
+  if (incoming.length === 0 && previous.length > 0) return previous;
+
+  return include_opened_message(
+    keep_readable_bodies(previous, incoming),
+    opened,
+  );
 }
 
 function same_value(left: unknown, right: unknown): boolean {

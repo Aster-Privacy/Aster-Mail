@@ -441,3 +441,34 @@ describe("RequestCache boot read coalescing", () => {
     expect((await first).user_id).toBe("stale");
   });
 });
+
+describe("RequestCache with messages the server could not load", () => {
+  const THREAD_KEY = "GET:/mail/v1/messages/threads/t1/messages";
+
+  it.each([
+    ["a message", { data: { id: "m1", payload_unavailable: true } }],
+    [
+      "a conversation",
+      { data: { messages: [{ id: "m1" }, { payload_unavailable: true }] } },
+    ],
+    ["a list", { data: { items: [{ payload_unavailable: true }] } }],
+  ])("asks again for %s", async (_label, incomplete) => {
+    const cache = new RequestCache();
+    const fetcher = vi.fn(async () => incomplete);
+
+    await cache.get_or_fetch(THREAD_KEY, fetcher);
+    await cache.get_or_fetch(THREAD_KEY, fetcher);
+
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("still caches a complete conversation", async () => {
+    const cache = new RequestCache();
+    const fetcher = vi.fn(async () => ({ data: { messages: [{ id: "m1" }] } }));
+
+    await cache.get_or_fetch(THREAD_KEY, fetcher);
+    await cache.get_or_fetch(THREAD_KEY, fetcher);
+
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});
