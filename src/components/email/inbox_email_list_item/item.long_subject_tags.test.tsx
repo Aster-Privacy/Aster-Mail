@@ -221,10 +221,24 @@ describe("InboxEmailListItem tags with a long subject", () => {
     const classes = domain_tag.className.split(/\s+/);
 
     expect(classes).toEqual(
-      expect.arrayContaining(["min-w-0", "shrink", "max-w-[10rem]"]),
+      expect.arrayContaining(["min-w-[4.5rem]", "shrink", "max-w-[10rem]"]),
     );
     expect(classes).not.toContain("flex-shrink-0");
     expect(subject_container().contains(domain_tag)).toBe(false);
+  });
+
+  it("keeps part of the domain beside the globe when the tag gives way", () => {
+    alias_row.custom_domain_label = "example.org";
+    render({ ...spam_email, subject: long_subject.trim() } as InboxEmail);
+
+    const domain_tag = element_with_text("example.org").closest(
+      '[class*="max-w-[10rem]"]',
+    ) as HTMLElement;
+    const classes = domain_tag.className.split(/\s+/);
+
+    expect(classes).toContain("shrink");
+    expect(classes).not.toContain("min-w-0");
+    expect(classes).toContain("min-w-[4.5rem]");
   });
 
   it("renders the spam tag for short and long subjects alike", () => {
