@@ -191,7 +191,7 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
         />
       ) : null}
 
-      <p className="mt-5 text-center text-[14px] text-txt-secondary">
+      <p className="mt-5 text-start text-sm text-txt-tertiary">
         {reg.t("auth.already_have_account")}{" "}
         <a
           className="font-medium text-[var(--accent-color)] hover:underline"

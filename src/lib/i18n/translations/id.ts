@@ -6905,17 +6905,14 @@ export const id: Translations = {
   },
 
   auth: {
-    keys_encrypted_before_storage: "Kunci pribadi Anda dienkripsi dengan kata sandi di perangkat ini sebelum disimpan, sehingga Aster tidak dapat membacanya.",
     mail_mobile_platforms: "iPhone, iPad, dan Android",
     mail_desktop_platforms: "Windows, Mac, dan Linux",
     download_apps_sync_note: "Email, kontak, dan pengaturan Anda tetap sinkron di setiap perangkat tempat Anda masuk.",
     custom_domain_later_note: "Anda dapat menambahkan domain nanti di Pengaturan.",
     notifications_private_note: "Anda dapat memilih notifikasi yang diterima kapan saja di Pengaturan.",
     turn_on_notifications: "Aktifkan notifikasi",
-    keys_step_desc: "Aster sedang membuat kunci enkripsi Anda di perangkat ini. Proses ini memerlukan beberapa detik.",
     recovery_codes_only_way: "Aster tidak dapat melihat kata sandi atau membaca email Anda. Jika Anda lupa kata sandi, Anda memerlukan kode ini untuk memulihkan akun.",
     password_requirements: "Persyaratan kata sandi",
-    password_zero_knowledge_note: "Kata sandi Anda tidak pernah keluar dari perangkat ini dalam bentuk yang dapat dibaca, sehingga Aster tidak dapat meresetnya untuk Anda.",
     account_chooser_title: "Pilih akun",
     account_chooser_body:
       "Alamat ini tidak cocok dengan akun yang sedang masuk di perangkat ini. Pilih akun untuk melanjutkan.",
@@ -7262,10 +7259,6 @@ export const id: Translations = {
     install_limit_upgrade: "Tingkatkan paket",
     onboarding_address_label: "Alamat Aster Anda",
     onboarding_address_subtitle: "Pilih alamat yang Anda gunakan untuk mengirim dan menerima email. Anda dapat menambahkan alamat lain nanti.",
-    setup_stage_subtitle: "Ini memerlukan beberapa detik. Biarkan halaman ini tetap terbuka.",
-    setup_stage_keys: "Membuat kunci enkripsi Anda",
-    setup_stage_lock: "Menguncinya dengan kata sandi Anda",
-    setup_stage_inbox: "Menyiapkan kotak masuk Anda",
     install_limit_sign_in_desc: "Gunakan akun yang sudah Anda miliki.",
     install_limit_upgrade_desc: "Paket berbayar memungkinkan Anda membuat lebih banyak akun di perangkat ini. Masuk, lalu pilih paket.",
     sign_up_temporarily_unavailable:
@@ -7525,13 +7518,6 @@ export const id: Translations = {
     plan_referral_discount_percent_note:
       "Diskon referral sebesar {{percent}}% sudah diterapkan di bawah.",
     plan_continue_as_free: "Lanjutkan dengan paket gratis",
-    plan_value_subtitle: "Setiap paket menjaga email Anda tetap terenkripsi dan bebas iklan. Paket berbayar menambahkan penyimpanan, alias, dan domain Anda sendiri.",
-    plan_specs_star: "50 GB · 15 alias · 5 domain",
-    plan_specs_nova: "500 GB · Alias tanpa batas · 30 domain",
-    plan_specs_supernova: "5 TB · Alias tanpa batas · Domain tanpa batas",
-    plan_terms_year: "{{price}} per tahun. Paket Anda diperpanjang otomatis hingga Anda membatalkannya di Pengaturan.",
-    plan_terms_month: "{{price}} per bulan. Paket Anda diperpanjang otomatis hingga Anda membatalkannya di Pengaturan.",
-    plan_free_includes: "Free mencakup penyimpanan 10 GB, 5 alias, dan 1 domain kustom.",
     academic_offer_sent:
       "Tautan verifikasi dikirim ke {{ email }}. Klik tautan tersebut; kode diskon akan muncul di Pengaturan, bagian Penagihan.",
     academic_offer_headline: "Mahasiswa atau jurnalis?",

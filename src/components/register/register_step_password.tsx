@@ -21,7 +21,7 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Island, Tooltip } from "@aster/ui";
+import { Tooltip } from "@aster/ui";
 
 import { EyeIcon, EyeSlashIcon } from "@/components/auth/auth_styles";
 import {
@@ -89,8 +89,8 @@ const RuleRow = ({ label, met }: RuleRowProps) => (
       <CheckIcon />
     </span>
     <span
-      className={`text-[13.5px] transition-colors duration-200 ${
-        met ? "text-txt-primary" : "text-txt-secondary"
+      className={`text-[13px] transition-colors duration-200 ${
+        met ? "text-txt-primary" : "text-txt-tertiary"
       }`}
     >
       {label}
@@ -181,7 +181,7 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           type="text"
           value={`${reg.username}@${reg.email_domain}`}
         />
-        <div className="w-full space-y-4">
+        <div className="w-full space-y-3">
           <OnboardingField
             html_for="register_password"
             label={reg.t("auth.password")}
@@ -229,11 +229,9 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           </OnboardingField>
         </div>
 
-        <Island
+        <ul
           aria-label={reg.t("auth.password_requirements")}
-          as="ul"
-          className="mt-3 flex flex-col gap-2.5"
-          padding="md"
+          className="mt-4 flex flex-col gap-2 px-1"
         >
           <RuleRow
             label={reg.t("auth.password_rule_length")}
@@ -245,7 +243,7 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
             met={has_number}
           />
           <RuleRow label={reg.t("auth.passwords_match")} met={has_match} />
-        </Island>
+        </ul>
 
         <AnimatePresence initial={false}>
           {(reg.error || reg.password_breach_warning) && (
@@ -275,18 +273,7 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           on_verify={reg.set_captcha_token}
         />
 
-        <OnboardingButton
-          className="mt-6 w-full"
-          type="submit"
-          variant="primary"
-        >
-          {reg.t("common.continue")}
-        </OnboardingButton>
-
-        <p className="mt-4 px-1 text-center text-[12.5px] leading-5 text-txt-muted">
-          {reg.t("auth.password_zero_knowledge_note")}
-        </p>
-        <p className="mt-3 px-1 text-center text-[12.5px] leading-5 text-txt-muted">
+        <p className="mt-4 text-start text-xs leading-relaxed text-txt-muted">
           {reg.t("auth.terms_footer_continue")}{" "}
           <a
             className="underline hover:text-txt-primary"
@@ -307,6 +294,13 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           </a>
           .
         </p>
+        <OnboardingButton
+          className="mt-5 w-full"
+          type="submit"
+          variant="primary"
+        >
+          {reg.t("common.continue")}
+        </OnboardingButton>
       </form>
     </StepShell>
   );

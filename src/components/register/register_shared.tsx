@@ -45,7 +45,7 @@ export const Alert = ({ message }: AlertProps) => {
       transition={{ duration: reduce_motion ? 0 : 0.15 }}
     >
       <p
-        className="text-center text-sm"
+        className="text-start text-sm"
         role="alert"
         style={{ color: "var(--color-danger)" }}
       >
@@ -86,8 +86,8 @@ interface StepShellProps {
 }
 
 const SHELL_WIDTHS: Record<StepShellWidth, string> = {
-  narrow: "max-w-[440px]",
-  wide: "max-w-[560px]",
+  narrow: "max-w-[400px]",
+  wide: "max-w-[520px]",
   full: "max-w-[1080px]",
 };
 
@@ -125,56 +125,35 @@ export const StepShell = ({
       transition={reduce_motion ? { duration: 0 } : page_transition}
       variants={page_variants}
     >
-      <div className="flex w-full flex-col items-stretch text-start">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            {on_back && (
-              <button
-                aria-label={back_label}
-                className="-ms-2 flex h-10 w-10 items-center justify-center rounded-[10px] text-txt-primary transition-colors hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
-                type="button"
-                onClick={on_back}
-              >
-                <svg
-                  aria-hidden="true"
-                  className="h-6 w-6 rtl:-scale-x-100"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M5 12h14M5 12l6 6M5 12l6-6" />
-                </svg>
-              </button>
-            )}
-          </div>
+      <div className="flex w-full flex-col items-start px-4 text-start">
+        <div className="flex w-full items-center justify-between gap-3">
+          <img
+            alt="Aster"
+            className="h-7 select-none"
+            decoding="async"
+            draggable={false}
+            src="/text_logo.png"
+          />
           {header_trailing}
         </div>
-        <img
-          alt="Aster"
-          className="mx-auto mt-2 h-6 select-none"
-          decoding="async"
-          draggable={false}
-          src="/text_logo.png"
-        />
-        <div
-          className={cn(
-            "mt-8 text-center",
-            resolved_width === "full" && "mx-auto w-full",
-          )}
-        >
-          <h1 className="select-none text-[24px] font-semibold leading-8 tracking-[-0.01em] text-txt-primary">
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="mt-2 select-none text-[15px] leading-6 text-txt-secondary">
-              {subtitle}
-            </p>
-          )}
-        </div>
-        <div className="mt-7 w-full">{children}</div>
+        <h1 className="mt-5 select-none text-base font-semibold text-txt-primary">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="mt-1.5 select-none text-sm leading-relaxed text-txt-tertiary">
+            {subtitle}
+          </p>
+        )}
+        <div className="mt-5 w-full">{children}</div>
+        {on_back && (
+          <OnboardingButton
+            className="mt-2"
+            variant="secondary"
+            onClick={on_back}
+          >
+            {back_label}
+          </OnboardingButton>
+        )}
       </div>
     </motion.div>
   );
