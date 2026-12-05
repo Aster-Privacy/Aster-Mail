@@ -129,7 +129,7 @@ export const StepShell = ({
         <div className="flex w-full items-center justify-between gap-3">
           <img
             alt="Aster"
-            className="h-7 select-none"
+            className="h-10 select-none"
             decoding="async"
             draggable={false}
             src="/text_logo.png"

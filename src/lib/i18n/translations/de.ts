@@ -11081,7 +11081,7 @@ export const de = {
       "Indem Sie oben auf Weiter klicken, bestätigen Sie, dass Sie Folgendes gelesen haben und akzeptieren:",
     create_a_password: "Passwort erstellen",
     recommend_strong_password:
-      "Verwenden Sie mindestens 12 Zeichen. Ein längeres Passwort mit gemischten Zeichen ist sicherer.",
+      "Verwenden Sie mindestens 12 Zeichen mit Groß- und Kleinbuchstaben und einer Zahl.",
     downloading: "Wird heruntergeladen...",
     copy_key: "Schlüssel kopieren",
     copy_codes: "Codes kopieren",

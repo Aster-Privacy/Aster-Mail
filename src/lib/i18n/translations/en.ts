@@ -10833,7 +10833,7 @@ export const en: Translations = {
       "By clicking Next above, you acknowledge that you have read and agree to Aster's",
     create_a_password: "Create a password",
     recommend_strong_password:
-      "Use at least 12 characters. A longer password with mixed characters is stronger.",
+      "Use at least 12 characters, with uppercase and lowercase letters and a number.",
     downloading: "Downloading...",
     copy_key: "Copy key",
     copy_codes: "Copy codes",

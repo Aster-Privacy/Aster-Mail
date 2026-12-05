@@ -11098,7 +11098,7 @@ export const fr = {
       "En cliquant sur Suivant, vous confirmez avoir lu et accepté les documents suivants d'Aster :",
     create_a_password: "Créez un mot de passe",
     recommend_strong_password:
-      "Utilisez au moins 12 caractères. Un mot de passe plus long avec des caractères variés est plus sûr.",
+      "Utilisez au moins 12 caractères, avec des majuscules, des minuscules et un chiffre.",
     downloading: "Téléchargement...",
     copy_key: "Copier la clé",
     copy_codes: "Copier les codes",

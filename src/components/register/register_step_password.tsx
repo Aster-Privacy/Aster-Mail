@@ -59,18 +59,21 @@ const OnboardingInputWithEndContent = ({
   </div>
 );
 
-const CheckIcon = () => (
+const RuleIcon = ({ met }: { met: boolean }) => (
   <svg
     aria-hidden="true"
     className="h-4 w-4"
-    fill="currentColor"
-    viewBox="0 0 20 20"
+    fill="none"
+    stroke="currentColor"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    viewBox="0 0 16 16"
   >
-    <path
-      clipRule="evenodd"
-      d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.78-9.72a.75.75 0 0 0-1.06-1.06L9 10.94 7.28 9.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.06 0l4.25-4.25Z"
-      fillRule="evenodd"
-    />
+    {met ? (
+      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" strokeWidth="2" />
+    ) : (
+      <circle cx="8" cy="8" r="5.25" strokeWidth="1.5" />
+    )}
   </svg>
 );
 
@@ -83,10 +86,10 @@ const RuleRow = ({ label, met }: RuleRowProps) => (
   <li className="flex items-center gap-2.5">
     <span
       className={`flex-shrink-0 transition-all duration-200 ${
-        met ? "text-[var(--color-success)]" : "text-txt-muted opacity-50"
+        met ? "text-[var(--color-success)]" : "text-txt-muted"
       }`}
     >
-      <CheckIcon />
+      <RuleIcon met={met} />
     </span>
     <span
       className={`text-[13px] transition-colors duration-200 ${
@@ -189,11 +192,11 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
             <OnboardingInputWithEndContent
               // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
-              id="register_password"
               autoComplete="new-password"
               end_content={eye_button(reg.is_password_visible, () =>
                 reg.set_is_password_visible(!reg.is_password_visible),
               )}
+              id="register_password"
               maxLength={128}
               status={is_password_error ? "error" : "default"}
               type={reg.is_password_visible ? "text" : "password"}
@@ -211,12 +214,12 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           >
             <OnboardingInputWithEndContent
               autoComplete="new-password"
-              id="register_confirm_password"
               end_content={eye_button(reg.is_confirm_password_visible, () =>
                 reg.set_is_confirm_password_visible(
                   !reg.is_confirm_password_visible,
                 ),
               )}
+              id="register_confirm_password"
               maxLength={128}
               status={is_mismatch_error ? "error" : "default"}
               type={reg.is_confirm_password_visible ? "text" : "password"}
@@ -231,7 +234,7 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
 
         <ul
           aria-label={reg.t("auth.password_requirements")}
-          className="mt-4 flex flex-col gap-2 px-1"
+          className="mt-4 flex flex-col gap-2 rounded-[var(--aster-radius-field,16px)] bg-[var(--aster-field-bg,color-mix(in_srgb,var(--text-primary)_7%,var(--bg-primary)))] px-4 py-3.5"
         >
           <RuleRow
             label={reg.t("auth.password_rule_length")}

@@ -7169,7 +7169,7 @@ export const id: Translations = {
       "Dengan mengeklik Berikutnya di atas, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     create_a_password: "Buat kata sandi",
     recommend_strong_password:
-      "Gunakan setidaknya 12 karakter. Kata sandi yang lebih panjang dengan kombinasi karakter lebih kuat.",
+      "Gunakan minimal 12 karakter, dengan huruf besar dan kecil serta angka.",
     downloading: "Mengunduh...",
     copy_key: "Salin kunci",
     copy_codes: "Salin kode",

@@ -11072,7 +11072,7 @@ export const pt = {
       "Ao clicar em Seguinte acima, confirma que leu e concorda com os seguintes documentos do Aster:",
     create_a_password: "Crie uma palavra-passe",
     recommend_strong_password:
-      "Utilize pelo menos 12 caracteres. Uma palavra-passe mais longa com caracteres variados é mais forte.",
+      "Use pelo menos 12 carateres, com letras maiúsculas e minúsculas e um número.",
     downloading: "A transferir...",
     copy_key: "Copiar chave",
     copy_codes: "Copiar códigos",

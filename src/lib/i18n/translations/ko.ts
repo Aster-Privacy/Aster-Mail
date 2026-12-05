@@ -10519,7 +10519,7 @@ export const ko = {
       "위의 다음을 클릭하면 Aster의 다음 문서를 읽고 동의한 것으로 간주됩니다.",
     create_a_password: "비밀번호 만들기",
     recommend_strong_password:
-      "12자 이상을 사용하세요. 다양한 문자를 포함한 긴 비밀번호가 더 안전합니다.",
+      "대문자, 소문자, 숫자를 포함해 12자 이상 사용하세요.",
     downloading: "다운로드 중...",
     copy_key: "키 복사",
     copy_codes: "코드 복사",

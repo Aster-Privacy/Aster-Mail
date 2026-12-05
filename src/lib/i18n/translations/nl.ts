@@ -10947,7 +10947,7 @@ export const nl = {
       "Door hierboven op Volgende te klikken bevestig je dat je het volgende van Aster hebt gelezen en accepteert:",
     create_a_password: "Maak een wachtwoord aan",
     recommend_strong_password:
-      "Gebruik minstens 12 tekens. Een langer wachtwoord met gemengde tekens is sterker.",
+      "Gebruik minstens 12 tekens, met hoofdletters, kleine letters en een cijfer.",
     downloading: "Downloaden...",
     copy_key: "Sleutel kopiëren",
     copy_codes: "Codes kopiëren",

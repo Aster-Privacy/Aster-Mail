@@ -756,7 +756,7 @@ export const RegisterStepPlanSelection = ({
     >
       <img
         alt="Aster"
-        className="h-7"
+        className="h-10"
         decoding="async"
         draggable={false}
         src="/text_logo.png"

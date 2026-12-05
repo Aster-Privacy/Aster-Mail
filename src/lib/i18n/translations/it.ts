@@ -11023,7 +11023,7 @@ export const it = {
       "Facendo clic su Avanti, confermi di aver letto e accettato i seguenti documenti di Aster:",
     create_a_password: "Crea una password",
     recommend_strong_password:
-      "Usa almeno 12 caratteri. Una password più lunga con caratteri misti è più sicura.",
+      "Usa almeno 12 caratteri, con lettere maiuscole e minuscole e un numero.",
     downloading: "Download in corso...",
     copy_key: "Copia la chiave",
     copy_codes: "Copia i codici",

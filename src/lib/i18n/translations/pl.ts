@@ -11210,7 +11210,7 @@ export const pl = {
       "Klikając Dalej powyżej, potwierdzasz, że masz przeczytane i akceptujesz następujące dokumenty Aster:",
     create_a_password: "Utwórz hasło",
     recommend_strong_password:
-      "Użyj co najmniej 12 znaków. Dłuższe hasło z różnymi znakami jest silniejsze.",
+      "Użyj co najmniej 12 znaków, w tym wielkich i małych liter oraz cyfry.",
     downloading: "Pobieranie...",
     copy_key: "Kopiuj klucz",
     copy_codes: "Kopiuj kody",

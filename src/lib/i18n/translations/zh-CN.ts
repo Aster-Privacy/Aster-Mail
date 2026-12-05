@@ -9805,7 +9805,7 @@ export const zh_CN = {
       "点击上方的“下一步”，即表示您已阅读并同意 Aster 的以下文件：",
     create_a_password: "创建密码",
     recommend_strong_password:
-      "至少使用 12 个字符。包含多种字符的较长密码更安全。",
+      "请使用至少 12 个字符，包含大写字母、小写字母和数字。",
     downloading: "正在下载...",
     copy_key: "复制密钥",
     copy_codes: "复制代码",

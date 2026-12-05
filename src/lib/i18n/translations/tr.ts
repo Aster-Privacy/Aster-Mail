@@ -10859,7 +10859,7 @@ export const tr = {
       "Yukarıdaki İleri düğmesine tıklayarak Aster'in aşağıdaki belgelerini okuduğunu ve kabul ettiğini onaylarsın:",
     create_a_password: "Bir parola oluştur",
     recommend_strong_password:
-      "En az 12 karakter kullan. Karışık karakterler içeren daha uzun bir parola daha güçlüdür.",
+      "Büyük ve küçük harf ile bir rakam içeren en az 12 karakter kullan.",
     downloading: "İndiriliyor...",
     copy_key: "Anahtarı kopyala",
     copy_codes: "Kodları kopyala",

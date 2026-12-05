@@ -11015,7 +11015,7 @@ export const pt_br = {
       "Ao clicar em Avançar acima, você confirma que leu e concorda com os seguintes documentos do Aster:",
     create_a_password: "Crie uma senha",
     recommend_strong_password:
-      "Use pelo menos 12 caracteres. Uma senha mais longa com caracteres variados é mais forte.",
+      "Use pelo menos 12 caracteres, com letras maiúsculas e minúsculas e um número.",
     downloading: "Baixando...",
     copy_key: "Copiar chave",
     copy_codes: "Copiar códigos",

@@ -91,12 +91,7 @@ describe("install limit screen", () => {
     expect(container.textContent).toContain("auth.install_limit_sign_in_desc");
     expect(container.textContent).toContain("auth.install_limit_upgrade_desc");
 
-    const back_button = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="common.back"]',
-    );
-
-    if (!back_button) throw new Error("missing back button");
-    act(() => back_button.click());
+    act(() => find_button("common.back").click());
     expect(reg.set_step).toHaveBeenCalledWith("email");
   });
 
