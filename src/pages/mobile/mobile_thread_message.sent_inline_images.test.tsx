@@ -277,6 +277,22 @@ describe("MobileThreadMessage images pasted into a sent message", () => {
     expect(container?.textContent).not.toContain("inline_1.png");
   });
 
+  it("lists only real files when the pasted picture sits in quoted text", async () => {
+    const body = `<div>Looks good.</div><blockquote type="cite">${PASTED_BODY}</blockquote>`;
+
+    await render_message(
+      make_message({
+        item_type: "sent",
+        is_external: false,
+        body,
+        html_content: body,
+      }),
+    );
+
+    expect(container?.textContent).toContain("report.pdf");
+    expect(container?.textContent).not.toContain("inline_1.png");
+  });
+
   it("keeps listing the files of a received message", async () => {
     await render_message(make_message({ is_external: true }));
 
