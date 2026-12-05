@@ -11944,6 +11944,8 @@ export const pl = {
       "Nie udało się utworzyć kluczy szyfrowania na tym urządzeniu, więc konto nie zostało utworzone. Spróbuj ponownie, a jeśli to się powtarza, odśwież stronę.",
     session_expired_send:
       "Sesja zakończyła się przed wysłaniem tej wiadomości. Aby ją wysłać, zaloguj się ponownie. Wersja robocza jest zapisana.",
+    send_verification_required:
+      "Ukończ weryfikację, aby wysłać tę wiadomość. Wersja robocza została zapisana.",
     failed_encrypt_envelope:
       "Nie udało się zabezpieczyć tej wiadomości do wysyłki. Spróbuj ponownie. Szkic jest zapisany.",
     pgp_attachments_too_large:

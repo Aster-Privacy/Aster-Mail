@@ -11929,6 +11929,8 @@ export const it = {
       "La sessione è terminata. Per continuare, inserisci la tua password. Il tuo lavoro è salvato.",
     session_expired_send:
       "La sessione è terminata prima che questa email potesse essere inviata. Per inviarla, accedi di nuovo. La bozza è salvata.",
+    send_verification_required:
+      "Completa la verifica per inviare questa email. La bozza è salvata.",
     storage_compromised:
       "I dati cifrati su questo dispositivo non corrispondono a quanto previsto da Aster, e questo può indicare una manomissione. Esci e accedi di nuovo. Se l'avviso ricompare, contatta subito hello@astermail.org. I tuoi dati sul server non sono cambiati.",
     unexpected_error: "Si è verificato un errore. Riprova.",

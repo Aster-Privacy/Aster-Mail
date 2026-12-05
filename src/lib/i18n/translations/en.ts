@@ -11409,6 +11409,8 @@ export const en: Translations = {
       "Encryption keys could not be created on this device, so your account was not created. Try again, and reload the page if it keeps happening.",
     session_expired_send:
       "Your session ended before this email could send. Sign in again to send it. Your draft is saved.",
+    send_verification_required:
+      "Complete the verification to send this email. Your draft is saved.",
     failed_encrypt_envelope:
       "Couldn't secure this email for sending. Try again. Your draft is saved.",
     pgp_attachments_too_large:

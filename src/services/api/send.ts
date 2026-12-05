@@ -21,6 +21,7 @@
 import type { OutgoingPriority } from "@/services/mail_priority";
 import { api_client, type ApiResponse } from "./client";
 import { with_session_recovery } from "./session_recovery";
+import { with_send_verification } from "./send_verification";
 
 interface SendAttachmentPayload {
   encrypted_data: string;
@@ -156,30 +157,42 @@ const SEND_TIMEOUT_MS = 15 * 60_000;
 export async function send_simple_email(
   request: SimpleSendRequest,
 ): Promise<ApiResponse<SimpleSendResponse>> {
-  return with_session_recovery(() =>
-    api_client.post<SimpleSendResponse>("/mail/v1/send", request, {
-      timeout: SEND_TIMEOUT_MS,
-    }),
+  return with_send_verification((captcha_token) =>
+    with_session_recovery(() =>
+      api_client.post<SimpleSendResponse>(
+        "/mail/v1/send",
+        { ...request, captcha_token },
+        { timeout: SEND_TIMEOUT_MS },
+      ),
+    ),
   );
 }
 
 export async function queue_send_email(
   request: QueuedSendRequest,
 ): Promise<ApiResponse<QueuedSendResponse>> {
-  return with_session_recovery(() =>
-    api_client.post<QueuedSendResponse>("/mail/v1/undo_send/queue", request, {
-      timeout: SEND_TIMEOUT_MS,
-    }),
+  return with_send_verification((captcha_token) =>
+    with_session_recovery(() =>
+      api_client.post<QueuedSendResponse>(
+        "/mail/v1/undo_send/queue",
+        { ...request, captcha_token },
+        { timeout: SEND_TIMEOUT_MS },
+      ),
+    ),
   );
 }
 
 export async function send_external_email(
   request: ExternalSendRequest,
 ): Promise<ApiResponse<SimpleSendResponse>> {
-  return with_session_recovery(() =>
-    api_client.post<SimpleSendResponse>("/mail/v1/send/external", request, {
-      timeout: SEND_TIMEOUT_MS,
-    }),
+  return with_send_verification((captcha_token) =>
+    with_session_recovery(() =>
+      api_client.post<SimpleSendResponse>(
+        "/mail/v1/send/external",
+        { ...request, captcha_token },
+        { timeout: SEND_TIMEOUT_MS },
+      ),
+    ),
   );
 }
 

@@ -11927,6 +11927,8 @@ export const pt_br = {
       "Sua sessão terminou. Digite sua senha para continuar. Seu trabalho está salvo.",
     session_expired_send:
       "Sua sessão terminou antes que este e-mail pudesse ser enviado. Entre novamente para enviá-lo. Seu rascunho está salvo.",
+    send_verification_required:
+      "Conclua a verificação para enviar este e-mail. Seu rascunho está salvo.",
     storage_compromised:
       "Os dados criptografados neste dispositivo não correspondem ao que o Aster esperava, o que pode indicar adulteração. Saia e entre novamente. Se o aviso voltar, entre em contato com hello@astermail.org imediatamente. Seus dados no servidor não foram alterados.",
     unexpected_error: "Algo deu errado. Tente novamente.",

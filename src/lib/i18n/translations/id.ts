@@ -7707,6 +7707,8 @@ export const id: Translations = {
       "Kunci enkripsi tidak dapat dibuat di perangkat ini, sehingga akun Anda belum dibuat. Coba lagi dan muat ulang halaman jika masalah berlanjut.",
     session_expired_send:
       "Sesi Anda berakhir sebelum email ini terkirim. Masuk lagi untuk mengirimnya. Draf Anda sudah disimpan.",
+    send_verification_required:
+      "Selesaikan verifikasi untuk mengirim email ini. Draf Anda sudah disimpan.",
     failed_encrypt_envelope:
       "Email ini tidak dapat diamankan untuk dikirim. Coba lagi. Draf Anda sudah disimpan.",
     pgp_attachments_too_large:

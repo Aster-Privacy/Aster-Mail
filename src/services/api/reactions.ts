@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { api_client, type ApiResponse } from "./client";
+import { with_send_verification } from "./send_verification";
 
 export interface ReactRequest {
   target_message_id: string;
@@ -67,7 +68,12 @@ export interface MarkReactionsSeenResponse {
 export function react_to_message(
   request: ReactRequest,
 ): Promise<ApiResponse<ReactResponse>> {
-  return api_client.post<ReactResponse>("/mail/v1/react", request);
+  return with_send_verification((captcha_token) =>
+    api_client.post<ReactResponse>("/mail/v1/react", {
+      ...request,
+      captcha_token,
+    }),
+  );
 }
 
 export function unreact_to_message(

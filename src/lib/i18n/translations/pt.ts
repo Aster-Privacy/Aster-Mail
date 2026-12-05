@@ -11989,6 +11989,8 @@ export const pt = {
       "A sua sessão terminou. Introduza a sua palavra-passe para continuar. O seu trabalho está guardado.",
     session_expired_send:
       "A sessão terminou antes de este e-mail poder ser enviado. Para o enviar, inicie sessão novamente. O seu rascunho está guardado.",
+    send_verification_required:
+      "Conclua a verificação para enviar este e-mail. O seu rascunho está guardado.",
     storage_compromised:
       "Os dados encriptados neste dispositivo não correspondem ao que o Aster esperava, o que pode indicar adulteração. Termine sessão e volte a iniciá-la. Se o aviso voltar, contacte imediatamente hello@astermail.org. Os seus dados no servidor permanecem inalterados.",
     unexpected_error: "Ocorreu um erro. Tente novamente.",

@@ -10450,6 +10450,7 @@ export interface ErrorTranslations {
   session_expired_reenter: string;
   encryption_keys_unavailable: string;
   session_expired_send: string;
+  send_verification_required: string;
   failed_encrypt_envelope: string;
   pgp_attachments_too_large: string;
   failed_pgp_encrypt: string;

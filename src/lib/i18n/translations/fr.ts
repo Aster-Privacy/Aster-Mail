@@ -12010,6 +12010,8 @@ export const fr = {
       "Votre session a pris fin. Pour continuer, saisissez votre mot de passe. Votre travail est enregistré.",
     session_expired_send:
       "Votre session a expiré avant l'envoi de cet e-mail. Reconnectez-vous pour l'envoyer. Votre brouillon est enregistré.",
+    send_verification_required:
+      "Effectuez la vérification pour envoyer cet e-mail. Votre brouillon est enregistré.",
     storage_compromised:
       "Les données chiffrées de cet appareil ne correspondent pas à ce qu'Aster attendait, ce qui peut indiquer une manipulation. Déconnectez-vous, puis reconnectez-vous. Si l'avertissement réapparaît, contactez immédiatement hello@astermail.org. Vos données sur le serveur sont inchangées.",
     unexpected_error: "Un problème est survenu. Réessayez.",

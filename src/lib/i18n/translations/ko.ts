@@ -11224,6 +11224,8 @@ export const ko = {
       "이 기기에서 암호화 키를 만들지 못해 계정이 생성되지 않았습니다. 다시 시도하고, 계속 발생하면 페이지를 새로고침하세요.",
     session_expired_send:
       "이메일을 보내기 전에 세션이 종료되었습니다. 보내려면 다시 로그인하세요. 임시 보관함에 저장되었습니다.",
+    send_verification_required:
+      "이 이메일을 보내려면 인증을 완료하세요. 임시 보관함에 저장되었습니다.",
     failed_encrypt_envelope:
       "이 이메일을 보낼 수 있도록 보호하지 못했습니다. 다시 시도하세요. 임시 보관함에 저장되었습니다.",
     pgp_attachments_too_large:

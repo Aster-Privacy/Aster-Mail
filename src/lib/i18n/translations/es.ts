@@ -11879,6 +11879,8 @@ export const es = {
       "Tu sesión ha terminado. Introduce tu contraseña para continuar. Tu trabajo está guardado.",
     session_expired_send:
       "Tu sesión terminó antes de que se pudiera enviar este correo. Inicia sesión de nuevo para enviarlo. Tu borrador está guardado.",
+    send_verification_required:
+      "Completa la verificación para enviar este correo. Tu borrador está guardado.",
     storage_compromised:
       "Los datos cifrados de este dispositivo no coinciden con lo que Aster esperaba, lo que puede indicar una manipulación. Cierra sesión y vuelve a iniciarla. Si el aviso vuelve a aparecer, escribe a hello@astermail.org de inmediato. Tus datos en el servidor no han cambiado.",
     unexpected_error: "Se ha producido un error. Inténtalo de nuevo.",
