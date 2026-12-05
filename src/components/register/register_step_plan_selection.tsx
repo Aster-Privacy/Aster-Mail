@@ -968,9 +968,10 @@ export const RegisterStepPlanSelection = ({
                   .filter((feature) => feature.on)
                   .slice(0, 6)
                   .map((feature) => t(feature.label_key))}
+                variant="card"
               />
             ) : (
-              <PlanHighlightList tier_id={active_option.id} />
+              <PlanHighlightList tier_id={active_option.id} variant="card" />
             )}
             <a
               className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-medium text-txt-secondary hover:text-txt-primary"

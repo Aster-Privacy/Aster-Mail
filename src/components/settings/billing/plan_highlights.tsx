@@ -90,7 +90,29 @@ export function use_plan_highlights(tier_id: string): PlanHighlights {
   };
 }
 
-export function PlanCheckList({ rows }: { rows: ReactNode[] }) {
+export function PlanCheckList({
+  rows,
+  variant = "check",
+}: {
+  rows: ReactNode[];
+  variant?: "check" | "card";
+}) {
+  if (variant === "card") {
+    return (
+      <ul className="flex flex-col gap-[2px] overflow-hidden rounded-[var(--aster-radius-control)]">
+        {rows.map((row, index) => (
+          <li
+            key={index}
+            className="px-4 py-3 text-[14px] leading-snug text-txt-primary"
+            style={{ backgroundColor: "var(--aster-field-bg)" }}
+          >
+            {row}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <ul className="flex flex-col gap-2.5">
       {rows.map((row, index) => (
@@ -111,7 +133,13 @@ export function PlanCheckList({ rows }: { rows: ReactNode[] }) {
   );
 }
 
-export function PlanHighlightList({ tier_id }: { tier_id: string }) {
+export function PlanHighlightList({
+  tier_id,
+  variant = "check",
+}: {
+  tier_id: string;
+  variant?: "check" | "card";
+}) {
   const { t } = use_i18n();
   const { inherits, rows } = use_plan_highlights(tier_id);
 
@@ -122,7 +150,7 @@ export function PlanHighlightList({ tier_id }: { tier_id: string }) {
           {t("settings.plan_everything_in", { plan: inherits })}
         </p>
       )}
-      <PlanCheckList rows={rows} />
+      <PlanCheckList rows={rows} variant={variant} />
     </div>
   );
 }
