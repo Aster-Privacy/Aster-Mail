@@ -37,6 +37,7 @@ import {
   AdjustmentsHorizontalIcon,
   HandRaisedIcon,
   BellSnoozeIcon,
+  CalendarIcon,
   MoonIcon,
   SunIcon,
   InformationCircleIcon,
@@ -60,6 +61,7 @@ import {
 } from "@/components/email/spam_action_icons";
 import { format_datetime_hint } from "@/utils/date_format";
 import { compute_snooze_target } from "@/utils/snooze_targets";
+import { CustomSnoozeModal } from "@/components/modals/custom_snooze_modal";
 import { trigger_download } from "@/utils/download_blob";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { PinIcon } from "@/components/common/icons";
@@ -582,60 +584,81 @@ export function MobileSnoozeSheet({
   on_snooze: (date: Date) => void;
 }) {
   const { t } = use_i18n();
+  const [is_custom_open, set_is_custom_open] = useState(false);
 
   return (
-    <MobileBottomSheet
-      aria_label={t("common.snooze_label")}
-      is_open={is_open}
-      on_close={on_close}
-    >
-      <div className="px-4 pb-4">
-        <h3 className="mb-3 text-[16px] font-semibold text-[var(--text-primary)]">
-          {t("common.snooze_label")}
-        </h3>
-        <div className="space-y-1">
-          {[
-            {
-              label: t("mail.later_today_snooze"),
-              date: compute_snooze_target("later_today"),
-            },
-            {
-              label: t("mail.tomorrow_snooze"),
-              date: compute_snooze_target("tomorrow"),
-            },
-            {
-              label: t("mail.this_weekend_snooze"),
-              date: compute_snooze_target("this_weekend"),
-            },
-            {
-              label: t("mail.next_week_snooze"),
-              date: compute_snooze_target("next_week"),
-            },
-            {
-              label: t("mail.next_month_snooze"),
-              date: compute_snooze_target("next_month"),
-            },
-          ].map((opt) => (
+    <>
+      <MobileBottomSheet
+        aria_label={t("common.snooze_label")}
+        is_open={is_open}
+        on_close={on_close}
+      >
+        <div className="px-4 pb-4">
+          <h3 className="mb-3 text-[16px] font-semibold text-[var(--text-primary)]">
+            {t("common.snooze_label")}
+          </h3>
+          <div className="space-y-1">
+            {[
+              {
+                label: t("mail.later_today_snooze"),
+                date: compute_snooze_target("later_today"),
+              },
+              {
+                label: t("mail.tomorrow_snooze"),
+                date: compute_snooze_target("tomorrow"),
+              },
+              {
+                label: t("mail.this_weekend_snooze"),
+                date: compute_snooze_target("this_weekend"),
+              },
+              {
+                label: t("mail.next_week_snooze"),
+                date: compute_snooze_target("next_week"),
+              },
+              {
+                label: t("mail.next_month_snooze"),
+                date: compute_snooze_target("next_month"),
+              },
+            ].map((opt) => (
+              <button
+                key={opt.label}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
+                type="button"
+                onClick={() => on_snooze(opt.date)}
+              >
+                <BellSnoozeIcon className="h-5 w-5 text-[var(--text-muted)]" />
+                <div className="flex-1">
+                  <p className="text-[14px] font-medium text-[var(--text-primary)]">
+                    {opt.label}
+                  </p>
+                  <p className="text-[12px] text-[var(--text-muted)]">
+                    {format_datetime_hint(opt.date, true)}
+                  </p>
+                </div>
+              </button>
+            ))}
             <button
-              key={opt.label}
               className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
               type="button"
-              onClick={() => on_snooze(opt.date)}
+              onClick={() => {
+                set_is_custom_open(true);
+                on_close();
+              }}
             >
-              <BellSnoozeIcon className="h-5 w-5 text-[var(--text-muted)]" />
-              <div className="flex-1">
-                <p className="text-[14px] font-medium text-[var(--text-primary)]">
-                  {opt.label}
-                </p>
-                <p className="text-[12px] text-[var(--text-muted)]">
-                  {format_datetime_hint(opt.date, true)}
-                </p>
-              </div>
+              <CalendarIcon className="h-5 w-5 text-[var(--text-muted)]" />
+              <p className="flex-1 text-[14px] font-medium text-[var(--text-primary)]">
+                {t("mail.pick_date_time")}
+              </p>
             </button>
-          ))}
+          </div>
         </div>
-      </div>
-    </MobileBottomSheet>
+      </MobileBottomSheet>
+      <CustomSnoozeModal
+        is_open={is_custom_open}
+        on_close={() => set_is_custom_open(false)}
+        on_snooze={async (date) => on_snooze(date)}
+      />
+    </>
   );
 }
 

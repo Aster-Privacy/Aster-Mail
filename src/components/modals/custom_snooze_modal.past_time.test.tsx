@@ -51,12 +51,24 @@ vi.mock("@/components/ui/modal", () => ({
   ),
 }));
 
+let is_day_disabled: (date: Date) => boolean = () => false;
+
 vi.mock("@/components/ui/calendar", () => ({
-  Calendar: ({ onSelect }: { onSelect: (date: Date) => void }) => (
-    <button type="button" onClick={() => onSelect(new Date(2026, 9, 25))}>
-      pick_day
-    </button>
-  ),
+  Calendar: ({
+    disabled,
+    onSelect,
+  }: {
+    disabled: (date: Date) => boolean;
+    onSelect: (date: Date) => void;
+  }) => {
+    is_day_disabled = disabled;
+
+    return (
+      <button type="button" onClick={() => onSelect(new Date(2026, 9, 25))}>
+        pick_day
+      </button>
+    );
+  },
 }));
 
 vi.mock("@/components/ui/dropdown_menu", () => ({
@@ -170,5 +182,16 @@ describe("CustomSnoozeModal with a time that passes while open", () => {
     expect(on_close).not.toHaveBeenCalled();
     expect(container.textContent).toContain("mail_rules.snooze_needs_future");
     expect(button_with_text("mail.snooze").disabled).toBe(true);
+  });
+});
+
+describe("CustomSnoozeModal date range", () => {
+  it("offers days from today up to the one year snooze limit", async () => {
+    await open_and_pick_nine();
+
+    expect(is_day_disabled(new Date(2026, 9, 24))).toBe(true);
+    expect(is_day_disabled(new Date(2026, 9, 25))).toBe(false);
+    expect(is_day_disabled(new Date(2027, 9, 24))).toBe(false);
+    expect(is_day_disabled(new Date(2027, 9, 25))).toBe(true);
   });
 });

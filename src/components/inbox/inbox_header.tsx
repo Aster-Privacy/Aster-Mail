@@ -37,6 +37,7 @@ import {
   StarIcon,
   AdjustmentsHorizontalIcon,
   ArrowPathIcon,
+  CalendarIcon,
 } from "@heroicons/react/24/outline";
 import { Button, Tooltip } from "@aster/ui";
 import { Capacitor } from "@capacitor/core";
@@ -153,6 +154,7 @@ interface InboxHeaderProps {
   on_restore?: () => void;
   is_archive_view?: boolean;
   on_snooze?: (snooze_until: Date) => void;
+  on_custom_snooze?: () => void;
   folders?: FolderOption[];
   on_folder_toggle?: (folder_token: string) => void;
   tags?: TagOption[];
@@ -226,6 +228,7 @@ export function InboxHeader({
   on_restore,
   is_archive_view = false,
   on_snooze,
+  on_custom_snooze,
   folders = [],
   on_folder_toggle,
   tags = [],
@@ -617,6 +620,12 @@ export function InboxHeader({
                       <ClockIcon className="w-4 h-4 me-2" />
                       {t("common.next_month")}
                     </DropdownMenuItem>
+                    {on_custom_snooze && (
+                      <DropdownMenuItem onClick={on_custom_snooze}>
+                        <CalendarIcon className="w-4 h-4 me-2" />
+                        {t("mail.pick_date_time")}
+                      </DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
@@ -855,6 +864,12 @@ export function InboxHeader({
                           <ClockIcon className="w-4 h-4 me-2" />
                           {t("common.next_month")}
                         </DropdownMenuItem>
+                        {on_custom_snooze && (
+                          <DropdownMenuItem onClick={on_custom_snooze}>
+                            <CalendarIcon className="w-4 h-4 me-2" />
+                            {t("mail.pick_date_time")}
+                          </DropdownMenuItem>
+                        )}
                       </>
                     )}
                     {!is_native &&
