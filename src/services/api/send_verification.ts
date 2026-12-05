@@ -20,7 +20,6 @@
 //
 import type { ApiResponse } from "./client";
 
-import { request_creation_token } from "@/components/auth/turnstile_widget";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { SEND_VERIFICATION_REQUIRED_CODE } from "@/services/send_refusal";
 
@@ -35,6 +34,8 @@ export async function with_send_verification<T>(
     return response;
   }
 
+  const { request_creation_token } =
+    await import("@/components/auth/turnstile_widget");
   const captcha_token = await request_creation_token();
 
   if (!captcha_token) {
