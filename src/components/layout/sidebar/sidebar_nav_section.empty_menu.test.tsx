@@ -216,3 +216,24 @@ describe("SidebarNavSection empty folder menu", () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 });
+
+describe("SidebarNavSection Trash count", () => {
+  it("shows how many messages Trash holds", () => {
+    render_nav({ trash: 37 });
+
+    expect(row("mail.trash").textContent).toContain("37");
+  });
+
+  it("follows the count as it changes", () => {
+    render_nav({ trash: 37 });
+    render_nav({ trash: 12 });
+
+    expect(row("mail.trash").textContent).toContain("12");
+  });
+
+  it("shows no number for an empty Trash", () => {
+    render_nav({ trash: 0 });
+
+    expect(row("mail.trash").textContent).toBe("mail.trash");
+  });
+});
