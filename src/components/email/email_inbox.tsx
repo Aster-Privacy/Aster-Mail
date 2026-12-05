@@ -354,7 +354,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           all_selected={selection.all_selected}
           can_go_next={nav.local_can_go_next}
           can_go_prev={nav.local_can_go_prev}
-          current_email_index={nav.local_email_index}
+          current_email_index={nav.message_position.index}
           current_page={current_page}
           display_count={header_display_count}
           excluded_count={selection.excluded_ids.length}
@@ -465,7 +465,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
             depth,
             status: selection.get_tag_status_for_selection(tag.tag_token),
           }))}
-          total_email_count={nav.visible_ids.length}
+          total_email_count={nav.message_position.total}
           total_messages={effective_total_for_pages}
           total_pages={total_pages}
           trash_count={mail_stats.trash}
@@ -570,7 +570,9 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               can_go_next={nav.local_can_go_next}
               can_go_prev={nav.local_can_go_prev}
               current_index={
-                nav.local_email_index >= 0 ? nav.local_email_index : undefined
+                nav.message_position.index >= 0
+                  ? nav.message_position.index
+                  : undefined
               }
               handles_unlisted_keyboard_actions
               email_id={split_email_id}
@@ -601,7 +603,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               on_reply={on_reply}
               on_snooze={handle_viewer_snooze}
               snoozed_until={split_email_snoozed_until}
-              total_count={nav.visible_ids.length}
+              total_count={nav.message_position.total}
             />
           </div>
         ) : (

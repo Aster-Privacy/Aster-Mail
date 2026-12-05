@@ -30,6 +30,7 @@ import { set_recipient_hint } from "@/stores/recipient_hint_store";
 import { set_label_hints } from "@/stores/label_hints_store";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
+import { resolve_message_position } from "@/components/inbox/header/page_range";
 
 import { retry_open_draft } from "./draft_retry";
 
@@ -75,6 +76,9 @@ interface UseInboxNavigationOptions {
       | undefined
     >,
   ) => void;
+  current_page?: number;
+  page_size?: number;
+  list_total?: number;
 }
 
 export function use_inbox_navigation({
@@ -90,6 +94,9 @@ export function use_inbox_navigation({
   on_email_click,
   on_navigate_to,
   on_email_list_change,
+  current_page = 0,
+  page_size = 0,
+  list_total = 0,
 }: UseInboxNavigationOptions) {
   const navigate = useNavigate();
   const { t } = use_i18n();
@@ -176,6 +183,13 @@ export function use_inbox_navigation({
 
     return visible_ids.indexOf(effective_email_id);
   }, [effective_email_id, visible_ids]);
+  const message_position = resolve_message_position({
+    row_index: local_email_index,
+    row_count: visible_ids.length,
+    current_page,
+    page_size,
+    total: list_total,
+  });
   const local_can_go_prev = local_email_index > 0;
   const local_can_go_next =
     local_email_index !== -1 && local_email_index < visible_ids.length - 1;
@@ -325,6 +339,7 @@ export function use_inbox_navigation({
     visible_ids,
     effective_email_id,
     local_email_index,
+    message_position,
     local_can_go_prev,
     local_can_go_next,
     handle_local_navigate_prev,
