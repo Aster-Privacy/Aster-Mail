@@ -149,19 +149,19 @@ export const StepShell = ({
                 </svg>
               </button>
             )}
-            <img
-              alt="Aster"
-              className="h-6 select-none"
-              decoding="async"
-              draggable={false}
-              src="/text_logo.png"
-            />
           </div>
           {header_trailing}
         </div>
+        <img
+          alt="Aster"
+          className="mx-auto mt-2 h-6 select-none"
+          decoding="async"
+          draggable={false}
+          src="/text_logo.png"
+        />
         <div
           className={cn(
-            "mt-10",
+            "mt-8 text-center",
             resolved_width === "full" && "mx-auto w-full",
           )}
         >
