@@ -10928,6 +10928,14 @@ export const pt = {
     category_future_done_many: "As mensagens futuras destes {{count}} remetentes vão para {{category}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad e Android",
+    mail_desktop_platforms: "Windows, Mac e Linux",
+    download_apps_sync_note: "O seu correio, contactos e definições ficam sincronizados em todos os dispositivos onde iniciar sessão.",
+    custom_domain_later_note: "Pode adicionar um domínio mais tarde nas Definições.",
+    notifications_private_note: "Pode escolher que notificações recebe a qualquer momento nas Definições.",
+    turn_on_notifications: "Ativar notificações",
+    recovery_codes_only_way: "O Aster não vê a sua palavra-passe nem lê o seu correio. Se se esquecer da palavra-passe, precisa destes códigos para recuperar a conta.",
+    password_requirements: "Requisitos da palavra-passe",
     account_chooser_title: "Escolha uma conta",
     account_chooser_body: "Este endereço não corresponde a nenhuma conta com sessão iniciada neste dispositivo. Escolha uma conta para continuar.",
     account_chooser_empty: "Não existe nenhuma conta com sessão iniciada neste dispositivo.",
@@ -11059,14 +11067,16 @@ export const pt = {
     switch_domain: "Trocar domínio",
     sign_in_domain_hint:
       "Escolha o domínio do seu endereço. Se não tiver a certeza, qualquer uma das opções funciona.",
+    terms_footer_continue: "Ao continuar, confirma que leu e concorda com os seguintes documentos do Aster:",
     terms_footer_next:
       "Ao clicar em Seguinte acima, confirma que leu e concorda com os seguintes documentos do Aster:",
     create_a_password: "Crie uma palavra-passe",
     recommend_strong_password:
-      "Utilize pelo menos 8 caracteres. Uma palavra-passe mais longa com caracteres variados é mais forte.",
+      "Use pelo menos 12 carateres, com letras maiúsculas e minúsculas e um número.",
     downloading: "A transferir...",
     copy_key: "Copiar chave",
     copy_codes: "Copiar códigos",
+    copy_codes_to_clipboard: "Copiar para a área de transferência",
     password_recovery_email: "E-mail de recuperação da palavra-passe",
     recovery_email_step_desc:
       "Adicione um endereço de e-mail para poder voltar a aceder à sua conta caso perca os códigos de recuperação.",
@@ -11121,12 +11131,13 @@ export const pt = {
     password_max_length_register: "Utilize menos de 128 caracteres.",
     password_invalid_chars: "Utilize apenas caracteres padrão do teclado.",
     password_error_length: "Utilize 8 ou mais caracteres na sua palavra-passe.",
+    password_error_length_register: "Utilize 12 ou mais caracteres na sua palavra-passe.",
     complete_captcha_first:
       "Conclua a verificação de segurança para continuar.",
     password_error_uppercase: "Inclua pelo menos uma letra maiúscula.",
     password_error_lowercase: "Inclua pelo menos uma letra minúscula.",
     password_error_number: "Inclua pelo menos um número.",
-    password_rule_length: "Pelo menos 8 caracteres",
+    password_rule_length: "Pelo menos 12 caracteres",
     password_rule_case: "Letras maiúsculas e minúsculas",
     password_rule_number: "Pelo menos um número",
     passwords_match: "As palavras-passe coincidem",
@@ -11402,6 +11413,10 @@ export const pt = {
       "Cada dispositivo pode criar um número definido de contas gratuitas, e este já o atingiu. Para continuar, inicie sessão numa conta que já tem ou atualize o plano de uma das suas contas para adicionar mais.",
     install_limit_sign_in: "Iniciar sessão",
     install_limit_upgrade: "Atualizar plano",
+    onboarding_address_label: "O seu endereço Aster",
+    onboarding_address_subtitle: "Escolha o endereço com que envia e recebe e-mail. Pode adicionar mais endereços depois.",
+    install_limit_sign_in_desc: "Utilize uma conta que já tenha.",
+    install_limit_upgrade_desc: "Os planos pagos permitem criar mais contas neste dispositivo. Inicie sessão e escolha um plano.",
     sign_up_temporarily_unavailable:
       "O registo está temporariamente indisponível. Tente novamente dentro de alguns minutos.",
     account_created_sign_in_pending:

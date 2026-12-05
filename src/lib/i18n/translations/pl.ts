@@ -11070,6 +11070,14 @@ export const pl = {
     category_future_done_many: "Przyszłe wiadomości od tych nadawców ({{count}}) będą trafiać do kategorii {{category}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad i Android",
+    mail_desktop_platforms: "Windows, Mac i Linux",
+    download_apps_sync_note: "Twoja poczta, kontakty i ustawienia są synchronizowane na każdym urządzeniu, na którym się zalogujesz.",
+    custom_domain_later_note: "Domenę możesz dodać później w Ustawieniach.",
+    notifications_private_note: "W Ustawieniach możesz w każdej chwili wybrać, jakie powiadomienia otrzymujesz.",
+    turn_on_notifications: "Włącz powiadomienia",
+    recovery_codes_only_way: "Aster nie widzi Twojego hasła ani nie może czytać Twojej poczty. Jeśli zapomnisz hasła, te kody będą potrzebne do odzyskania konta.",
+    password_requirements: "Wymagania dotyczące hasła",
     account_chooser_title: "Wybierz konto",
     account_chooser_body: "Ten adres nie odpowiada żadnemu kontu zalogowanemu na tym urządzeniu. Wybierz konto, aby kontynuować.",
     account_chooser_empty: "Na tym urządzeniu nie jest zalogowane żadne konto.",
@@ -11197,14 +11205,16 @@ export const pl = {
     switch_domain: "Zmień domenę",
     sign_in_domain_hint:
       "Wybierz domenę swojego adresu. Jeśli nie masz pewności, obie zadziałają.",
+    terms_footer_continue: "Kontynuując, potwierdzasz, że masz przeczytane i akceptujesz następujące dokumenty Aster:",
     terms_footer_next:
       "Klikając Dalej powyżej, potwierdzasz, że masz przeczytane i akceptujesz następujące dokumenty Aster:",
     create_a_password: "Utwórz hasło",
     recommend_strong_password:
-      "Użyj co najmniej 8 znaków. Dłuższe hasło z różnymi znakami jest silniejsze.",
+      "Użyj co najmniej 12 znaków, w tym wielkich i małych liter oraz cyfry.",
     downloading: "Pobieranie...",
     copy_key: "Kopiuj klucz",
     copy_codes: "Kopiuj kody",
+    copy_codes_to_clipboard: "Kopiuj do schowka",
     password_recovery_email: "E-mail do odzyskiwania hasła",
     recovery_email_step_desc:
       "Dodaj adres e-mail, aby odzyskać dostęp do konta, jeśli zgubisz kody odzyskiwania.",
@@ -11257,11 +11267,12 @@ export const pl = {
     password_max_length_register: "Użyj mniej niż 128 znaków.",
     password_invalid_chars: "Używaj tylko standardowych znaków klawiatury.",
     password_error_length: "Użyj co najmniej 8 znaków w haśle.",
+    password_error_length_register: "Użyj co najmniej 12 znaków w haśle.",
     complete_captcha_first: "Ukończ weryfikację zabezpieczeń, aby kontynuować.",
     password_error_uppercase: "Dodaj co najmniej jedną wielką literę.",
     password_error_lowercase: "Dodaj co najmniej jedną małą literę.",
     password_error_number: "Dodaj co najmniej jedną cyfrę.",
-    password_rule_length: "Co najmniej 8 znaków",
+    password_rule_length: "Co najmniej 12 znaków",
     password_rule_case: "Wielkie i małe litery",
     password_rule_number: "Co najmniej jedna cyfra",
     passwords_match: "Hasła są zgodne",
@@ -11523,6 +11534,10 @@ export const pl = {
       "Na każdym urządzeniu można utworzyć określoną liczbę bezpłatnych kont, a to urządzenie osiągnęło ten limit. Aby kontynuować, zaloguj się na konto, które już masz, lub ulepsz plan jednego ze swoich kont, aby dodać kolejne.",
     install_limit_sign_in: "Zaloguj się",
     install_limit_upgrade: "Ulepsz",
+    onboarding_address_label: "Twój adres Aster",
+    onboarding_address_subtitle: "Wybierz adres, z którego wysyłasz i odbierasz pocztę. Więcej adresów możesz dodać później.",
+    install_limit_sign_in_desc: "Użyj konta, które już masz.",
+    install_limit_upgrade_desc: "Płatne plany pozwalają utworzyć więcej kont na tym urządzeniu. Zaloguj się, a potem wybierz plan.",
     sign_up_temporarily_unavailable:
       "Rejestracja jest tymczasowo niedostępna. Spróbuj ponownie za kilka minut.",
     account_created_sign_in_pending:

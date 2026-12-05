@@ -10627,6 +10627,14 @@ export const hi = {
     category_future_done_many: "इन {{count}} भेजने वालों के आगे के संदेश {{category}} में जाएंगे।",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad और Android",
+    mail_desktop_platforms: "Windows, Mac और Linux",
+    download_apps_sync_note: "आपके ईमेल, संपर्क और सेटिंग उन सभी डिवाइस पर सिंक रहते हैं जिन पर आप साइन इन करते हैं।",
+    custom_domain_later_note: "आप बाद में सेटिंग में डोमेन जोड़ सकते हैं।",
+    notifications_private_note: "आप किसी भी समय सेटिंग में चुन सकते हैं कि आपको कौन-सी सूचनाएं मिलें।",
+    turn_on_notifications: "सूचनाएं चालू करें",
+    recovery_codes_only_way: "Aster आपका पासवर्ड नहीं देख सकता और आपके ईमेल नहीं पढ़ सकता। अगर आप पासवर्ड भूल जाते हैं, तो खाता वापस पाने के लिए आपको इन कोड की ज़रूरत होगी।",
+    password_requirements: "पासवर्ड की ज़रूरतें",
     account_chooser_title: "खाता चुनें",
     account_chooser_body: "यह पता इस डिवाइस पर साइन इन किए गए किसी भी खाते से मेल नहीं खाता। जारी रखने के लिए कोई खाता चुनें।",
     account_chooser_empty: "इस डिवाइस पर कोई खाता साइन इन नहीं है।",
@@ -10871,14 +10879,16 @@ export const hi = {
     switch_domain: "डोमेन बदलें",
     sign_in_domain_hint:
       "अपने पते का डोमेन चुनें। अगर आपको पक्का पता नहीं है, तो दोनों में से कोई भी चलेगा।",
+    terms_footer_continue: "जारी रखकर, आप पुष्टि करते हैं कि आपने Aster के निम्नलिखित दस्तावेज़ पढ़ लिए हैं और उनसे सहमत हैं:",
     terms_footer_next:
       "ऊपर आगे पर क्लिक करके, आप पुष्टि करते हैं कि आपने Aster के निम्नलिखित दस्तावेज़ पढ़ लिए हैं और उनसे सहमत हैं:",
     create_a_password: "पासवर्ड बनाएं",
     recommend_strong_password:
-      "कम से कम 8 अक्षर इस्तेमाल करें। मिश्रित अक्षरों वाला लंबा पासवर्ड ज़्यादा मज़बूत होता है।",
+      "कम से कम 12 वर्ण इस्तेमाल करें, जिनमें बड़े और छोटे अक्षर और एक अंक हो।",
     downloading: "डाउनलोड हो रहा है...",
     copy_key: "कुंजी कॉपी करें",
     copy_codes: "कोड कॉपी करें",
+    copy_codes_to_clipboard: "क्लिपबोर्ड पर कॉपी करें",
     password_recovery_email: "पासवर्ड रिकवरी ईमेल",
     recovery_email_step_desc:
       "अगर आप अपने रिकवरी कोड खो देते हैं तो खाते में वापस आने के लिए एक ईमेल पता जोड़ें।",
@@ -10931,11 +10941,12 @@ export const hi = {
     password_max_length_register: "128 से कम वर्ण इस्तेमाल करें।",
     password_invalid_chars: "सिर्फ़ मानक कीबोर्ड वर्णों का इस्तेमाल करें।",
     password_error_length: "अपने पासवर्ड में कम से कम 8 वर्ण इस्तेमाल करें।",
+    password_error_length_register: "अपने पासवर्ड में कम से कम 12 वर्ण इस्तेमाल करें।",
     complete_captcha_first: "जारी रखने के लिए सुरक्षा जांच पूरी करें।",
     password_error_uppercase: "कम से कम एक बड़ा अक्षर शामिल करें।",
     password_error_lowercase: "कम से कम एक छोटा अक्षर शामिल करें।",
     password_error_number: "कम से कम एक अंक शामिल करें।",
-    password_rule_length: "कम से कम 8 वर्ण",
+    password_rule_length: "कम से कम 12 वर्ण",
     password_rule_case: "बड़े और छोटे अक्षर",
     password_rule_number: "कम से कम एक अंक",
     passwords_match: "पासवर्ड मेल खाते हैं",
@@ -10960,6 +10971,10 @@ export const hi = {
       "हर डिवाइस पर तय संख्या में ही मुफ़्त खाते बनाए जा सकते हैं, और यह डिवाइस उस सीमा तक पहुंच गया है। जारी रखने के लिए, अपने किसी मौजूदा खाते में साइन इन करें, या और खाते जोड़ने के लिए अपने किसी खाते को अपग्रेड करें।",
     install_limit_sign_in: "साइन इन करें",
     install_limit_upgrade: "अपग्रेड करें",
+    onboarding_address_label: "आपका Aster पता",
+    onboarding_address_subtitle: "वह पता चुनें जिससे आप ईमेल भेजते और पाते हैं। आप बाद में और पते जोड़ सकते हैं।",
+    install_limit_sign_in_desc: "ऐसे खाते का उपयोग करें जो आपके पास पहले से है।",
+    install_limit_upgrade_desc: "सशुल्क प्लान से आप इस डिवाइस पर अधिक खाते बना सकते हैं। साइन इन करें, फिर कोई प्लान चुनें।",
     sign_up_temporarily_unavailable:
       "साइन अप अभी कुछ समय के लिए उपलब्ध नहीं है। कुछ मिनट बाद फिर कोशिश करें।",
     account_created_sign_in_pending:

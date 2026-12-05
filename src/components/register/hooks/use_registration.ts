@@ -101,8 +101,10 @@ import {
 import {
   generate_recovery_pdf,
   download_recovery_text,
+  print_recovery_codes,
 } from "@/services/crypto/recovery_pdf";
 import {
+  PASSWORD_MIN_LENGTH,
   PASSWORD_RULE_MESSAGE_KEYS,
   sanitize_username_input,
   timing_safe_delay,
@@ -535,6 +537,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
   );
   const [is_pdf_downloaded, set_is_pdf_downloaded] = useState(false);
   const [is_text_downloaded, set_is_text_downloaded] = useState(false);
+  const [has_printed_codes, set_has_printed_codes] = useState(false);
   const [captcha_token, set_captcha_token] = useState("");
   const turnstile_ref = useRef<TurnstileWidgetRef>(null);
   const rearm_captcha = useCallback(() => {
@@ -787,11 +790,22 @@ export function use_registration(options?: RegistrationClaimOptions) {
       return false;
     }
 
-    const password_validation = validate_password_strength(password);
+    const password_validation = validate_password_strength(
+      password,
+      PASSWORD_MIN_LENGTH,
+    );
 
     if (!password_validation.valid) {
       await timing_safe_delay();
-      set_error(t(PASSWORD_RULE_MESSAGE_KEYS[password_validation.errors[0]]));
+      const first_rule = password_validation.errors[0];
+
+      set_error(
+        t(
+          first_rule === "length"
+            ? "auth.password_error_length_register"
+            : PASSWORD_RULE_MESSAGE_KEYS[first_rule],
+        ),
+      );
 
       return false;
     }
@@ -812,7 +826,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
   };
 
   const handle_password_blur = async () => {
-    if (password.length >= 8) {
+    if (password.length >= PASSWORD_MIN_LENGTH) {
       const result = await check_password_breach(password);
 
       set_password_breach_warning(result.is_breached);
@@ -1188,7 +1202,6 @@ export function use_registration(options?: RegistrationClaimOptions) {
     try {
       await generate_recovery_pdf(generated_email, recovery_codes, t);
       set_is_pdf_downloaded(true);
-      await handle_advance_from_recovery_key();
     } catch {
       show_toast(t("auth.recovery_download_failed"), "error");
     } finally {
@@ -1200,6 +1213,15 @@ export function use_registration(options?: RegistrationClaimOptions) {
     try {
       await download_recovery_text(generated_email, recovery_codes, t);
       set_is_text_downloaded(true);
+    } catch {
+      show_toast(t("auth.recovery_download_failed"), "error");
+    }
+  };
+
+  const handle_print_codes = () => {
+    try {
+      print_recovery_codes(generated_email, recovery_codes, t);
+      set_has_printed_codes(true);
     } catch {
       show_toast(t("auth.recovery_download_failed"), "error");
     }
@@ -1799,6 +1821,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
     turnstile_ref,
     is_pdf_downloaded,
     is_text_downloaded,
+    has_printed_codes,
     is_downloading_key,
     has_copied_key,
     has_opened_download,
@@ -1821,6 +1844,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
     handle_copy_single_code,
     handle_download_key,
     handle_download_txt,
+    handle_print_codes,
     handle_recovery_email_continue,
     handle_recovery_email_skip,
     handle_recovery_email_gate_submit,

@@ -10947,6 +10947,14 @@ export const de = {
     category_future_done_many: "Künftige Nachrichten von diesen {{count}} Absendern landen in {{category}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad und Android",
+    mail_desktop_platforms: "Windows, Mac und Linux",
+    download_apps_sync_note: "Deine E-Mails, Kontakte und Einstellungen bleiben auf jedem Gerät synchron, auf dem du dich anmeldest.",
+    custom_domain_later_note: "Du kannst später in den Einstellungen eine Domain hinzufügen.",
+    notifications_private_note: "In den Einstellungen kannst du jederzeit festlegen, welche Mitteilungen du erhältst.",
+    turn_on_notifications: "Mitteilungen aktivieren",
+    recovery_codes_only_way: "Aster kann dein Passwort nicht sehen und deine E-Mails nicht lesen. Wenn du dein Passwort vergisst, brauchst du diese Codes, um dein Konto wiederherzustellen.",
+    password_requirements: "Passwortanforderungen",
     account_chooser_title: "Konto auswählen",
     account_chooser_body: "Diese Adresse gehört zu keinem Konto, das auf diesem Gerät angemeldet ist. Wähle ein Konto aus, um fortzufahren.",
     account_chooser_empty: "Auf diesem Gerät ist kein Konto angemeldet.",
@@ -11068,14 +11076,16 @@ export const de = {
     switch_domain: "Domain wechseln",
     sign_in_domain_hint:
       "Wählen Sie die Domain Ihrer Adresse. Wenn Sie unsicher sind, funktionieren beide.",
+    terms_footer_continue: "Indem Sie fortfahren, bestätigen Sie, dass Sie Folgendes gelesen haben und akzeptieren:",
     terms_footer_next:
       "Indem Sie oben auf Weiter klicken, bestätigen Sie, dass Sie Folgendes gelesen haben und akzeptieren:",
     create_a_password: "Passwort erstellen",
     recommend_strong_password:
-      "Verwenden Sie mindestens 8 Zeichen. Ein längeres Passwort mit gemischten Zeichen ist sicherer.",
+      "Verwenden Sie mindestens 12 Zeichen mit Groß- und Kleinbuchstaben und einer Zahl.",
     downloading: "Wird heruntergeladen...",
     copy_key: "Schlüssel kopieren",
     copy_codes: "Codes kopieren",
+    copy_codes_to_clipboard: "In Zwischenablage kopieren",
     password_recovery_email: "E-Mail-Adresse zur Passwort-Wiederherstellung",
     recovery_email_step_desc:
       "Fügen Sie eine E-Mail-Adresse hinzu, damit Sie wieder in Ihr Konto kommen, falls Sie Ihre Wiederherstellungscodes verlieren.",
@@ -11338,12 +11348,13 @@ export const de = {
       "Verwenden Sie nur übliche Tastaturzeichen.",
     password_error_length:
       "Verwenden Sie mindestens 8 Zeichen für Ihr Passwort.",
+    password_error_length_register: "Verwenden Sie mindestens 12 Zeichen für Ihr Passwort.",
     complete_captcha_first:
       "Schließen Sie die Sicherheitsprüfung ab, um fortzufahren.",
     password_error_uppercase: "Verwenden Sie mindestens einen Großbuchstaben.",
     password_error_lowercase: "Verwenden Sie mindestens einen Kleinbuchstaben.",
     password_error_number: "Verwenden Sie mindestens eine Ziffer.",
-    password_rule_length: "Mindestens 8 Zeichen",
+    password_rule_length: "Mindestens 12 Zeichen",
     password_rule_case: "Groß- und Kleinbuchstaben",
     password_rule_number: "Mindestens eine Ziffer",
     passwords_match: "Passwörter stimmen überein",
@@ -11364,6 +11375,10 @@ export const de = {
       "Auf jedem Gerät lässt sich eine festgelegte Anzahl kostenloser Konten erstellen, und dieses Gerät hat sie erreicht. Um fortzufahren, melden Sie sich bei einem bestehenden Konto an oder erweitern Sie eines Ihrer Konten, um weitere hinzuzufügen.",
     install_limit_sign_in: "Anmelden",
     install_limit_upgrade: "Erweitern",
+    onboarding_address_label: "Deine Aster-Adresse",
+    onboarding_address_subtitle: "Wähle die Adresse, mit der du E-Mails sendest und empfängst. Weitere Adressen kannst du später hinzufügen.",
+    install_limit_sign_in_desc: "Verwende ein Konto, das du bereits hast.",
+    install_limit_upgrade_desc: "Mit einem kostenpflichtigen Tarif kannst du auf diesem Gerät weitere Konten erstellen. Melde dich an und wähle dann einen Tarif.",
     sign_up_temporarily_unavailable:
       "Die Registrierung ist vorübergehend nicht verfügbar. Versuchen Sie es in ein paar Minuten erneut.",
     account_created_sign_in_pending:

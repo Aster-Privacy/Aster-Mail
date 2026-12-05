@@ -6905,6 +6905,14 @@ export const id: Translations = {
   },
 
   auth: {
+    mail_mobile_platforms: "iPhone, iPad, dan Android",
+    mail_desktop_platforms: "Windows, Mac, dan Linux",
+    download_apps_sync_note: "Email, kontak, dan pengaturan Anda tetap sinkron di setiap perangkat tempat Anda masuk.",
+    custom_domain_later_note: "Anda dapat menambahkan domain nanti di Pengaturan.",
+    notifications_private_note: "Anda dapat memilih notifikasi yang diterima kapan saja di Pengaturan.",
+    turn_on_notifications: "Aktifkan notifikasi",
+    recovery_codes_only_way: "Aster tidak dapat melihat kata sandi atau membaca email Anda. Jika Anda lupa kata sandi, Anda memerlukan kode ini untuk memulihkan akun.",
+    password_requirements: "Persyaratan kata sandi",
     account_chooser_title: "Pilih akun",
     account_chooser_body:
       "Alamat ini tidak cocok dengan akun yang sedang masuk di perangkat ini. Pilih akun untuk melanjutkan.",
@@ -7156,14 +7164,16 @@ export const id: Translations = {
     switch_domain: "Ganti domain",
     sign_in_domain_hint:
       "Pilih domain yang akan digunakan pada alamat Anda. Jika ragu, kedua pilihan dapat digunakan.",
+    terms_footer_continue: "Dengan melanjutkan, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     terms_footer_next:
       "Dengan mengeklik Berikutnya di atas, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     create_a_password: "Buat kata sandi",
     recommend_strong_password:
-      "Gunakan setidaknya 8 karakter. Kata sandi yang lebih panjang dengan kombinasi karakter lebih kuat.",
+      "Gunakan minimal 12 karakter, dengan huruf besar dan kecil serta angka.",
     downloading: "Mengunduh...",
     copy_key: "Salin kunci",
     copy_codes: "Salin kode",
+    copy_codes_to_clipboard: "Salin ke papan klip",
     password_recovery_email: "Email pemulihan kata sandi",
     recovery_email_step_desc:
       "Tambahkan alamat email agar Anda dapat mengakses kembali akun jika kehilangan kode pemulihan.",
@@ -7216,12 +7226,13 @@ export const id: Translations = {
     password_max_length_register: "Gunakan kurang dari 128 karakter.",
     password_invalid_chars: "Gunakan hanya karakter pada papan ketik standar.",
     password_error_length: "Gunakan setidaknya 8 karakter untuk kata sandi.",
+    password_error_length_register: "Gunakan setidaknya 12 karakter untuk kata sandi.",
     complete_captcha_first:
       "Selesaikan pemeriksaan keamanan untuk melanjutkan.",
     password_error_uppercase: "Sertakan setidaknya satu huruf kapital.",
     password_error_lowercase: "Sertakan setidaknya satu huruf kecil.",
     password_error_number: "Sertakan setidaknya satu angka.",
-    password_rule_length: "Minimal 8 karakter",
+    password_rule_length: "Minimal 12 karakter",
     password_rule_case: "Huruf kapital dan huruf kecil",
     password_rule_number: "Minimal satu angka",
     passwords_match: "Kata sandi cocok",
@@ -7246,6 +7257,10 @@ export const id: Translations = {
       "Setiap perangkat hanya dapat membuat sejumlah akun gratis, dan batas pada perangkat ini sudah tercapai. Untuk melanjutkan, masuk ke akun yang sudah Anda miliki atau tingkatkan salah satu paket akun untuk menambahkan akun lagi.",
     install_limit_sign_in: "Masuk",
     install_limit_upgrade: "Tingkatkan paket",
+    onboarding_address_label: "Alamat Aster Anda",
+    onboarding_address_subtitle: "Pilih alamat yang Anda gunakan untuk mengirim dan menerima email. Anda dapat menambahkan alamat lain nanti.",
+    install_limit_sign_in_desc: "Gunakan akun yang sudah Anda miliki.",
+    install_limit_upgrade_desc: "Paket berbayar memungkinkan Anda membuat lebih banyak akun di perangkat ini. Masuk, lalu pilih paket.",
     sign_up_temporarily_unavailable:
       "Pendaftaran sementara tidak tersedia. Coba lagi dalam beberapa menit.",
     account_created_sign_in_pending:

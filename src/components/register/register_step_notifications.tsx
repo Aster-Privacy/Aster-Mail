@@ -1,4 +1,4 @@
-﻿//
+//
 // Aster Communications Inc.
 //
 // Copyright (c) 2026 Aster Communications Inc.
@@ -20,6 +20,8 @@
 //
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
+import { Island } from "@aster/ui";
+
 import {
   OnboardingButton,
   SkipLink,
@@ -32,55 +34,52 @@ interface RegisterStepNotificationsProps {
 
 export const RegisterStepNotifications = ({
   reg,
-}: RegisterStepNotificationsProps) => {
-  return (
-    <StepShell
-      step_key="notifications"
-      subtitle={reg.t("auth.notifications_step_desc")}
-      title={reg.t("auth.notifications_step_title")}
-    >
-      <div
-        aria-hidden="true"
-        className="w-full select-none overflow-hidden rounded-xl border border-edge-secondary bg-surf-tertiary"
-      >
-        <div className="flex items-center gap-1.5 border-b border-edge-secondary px-3 py-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        </div>
-        <div className="flex justify-end px-3 pb-6 pt-3">
-          <div className="flex w-full max-w-[280px] items-start gap-3 rounded-lg px-3 py-2.5 text-start shadow-md bg-[#1f1f1f] text-white">
-            <img
-              alt=""
-              className="mt-0.5 h-6 w-6 rounded-md"
-              draggable={false}
-              src="/mail_logo.png"
-            />
-            <div className="min-w-0">
-              <div className="truncate text-xs font-semibold">
-                {reg.t("auth.notification_preview_title")}
-              </div>
-              <div className="line-clamp-2 text-xs leading-snug opacity-80">
-                {reg.t("auth.notification_preview_body")}
-              </div>
-            </div>
+}: RegisterStepNotificationsProps) => (
+  <StepShell
+    step_key="notifications"
+    subtitle={reg.t("auth.notifications_step_desc")}
+    title={reg.t("auth.notifications_step_title")}
+  >
+    <Island aria-hidden="true" className="select-none" padding="lg">
+      <div className="flex items-start gap-3">
+        <img
+          alt=""
+          className="h-9 w-9 flex-shrink-0 rounded-[9px]"
+          draggable={false}
+          src="/mail_logo.png"
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="truncate text-[14px] font-semibold leading-5 text-txt-primary">
+              {reg.t("auth.notification_preview_title")}
+            </span>
+            <span className="flex-shrink-0 text-[12px] text-txt-muted">
+              {reg.t("common.now")}
+            </span>
           </div>
+          <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-5 text-txt-secondary">
+            {reg.t("auth.notification_preview_body")}
+          </p>
         </div>
       </div>
+    </Island>
 
-      <OnboardingButton
-        className="mt-4 w-full"
-        variant="primary"
-        is_loading={reg.notifications_busy}
-        onClick={() => void reg.handle_notifications_turn_on()}
-      >
-        {reg.t("auth.turn_on")}
-      </OnboardingButton>
+    <p className="mt-3 px-1 text-[13px] leading-5 text-txt-muted">
+      {reg.t("auth.notifications_private_note")}
+    </p>
 
-      <SkipLink
-        label={reg.t("auth.skip_for_now")}
-        on_click={reg.handle_notifications_skip}
-      />
-    </StepShell>
-  );
-};
+    <OnboardingButton
+      className="mt-7"
+      is_loading={reg.notifications_busy}
+      variant="primary"
+      onClick={() => void reg.handle_notifications_turn_on()}
+    >
+      {reg.t("auth.turn_on_notifications")}
+    </OnboardingButton>
+
+    <SkipLink
+      label={reg.t("common.not_now")}
+      on_click={reg.handle_notifications_skip}
+    />
+  </StepShell>
+);

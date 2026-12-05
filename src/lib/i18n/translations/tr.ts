@@ -10718,6 +10718,14 @@ export const tr = {
     category_future_done_many: "Bu {{count}} göndericiden gelecek iletiler {{category}} kategorisine gidecek.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad ve Android",
+    mail_desktop_platforms: "Windows, Mac ve Linux",
+    download_apps_sync_note: "E-postalarınız, kişileriniz ve ayarlarınız oturum açtığınız her cihazda eşitlenir.",
+    custom_domain_later_note: "Daha sonra Ayarlar’dan bir alan adı ekleyebilirsiniz.",
+    notifications_private_note: "Hangi bildirimleri alacağınızı istediğiniz zaman Ayarlar’dan seçebilirsiniz.",
+    turn_on_notifications: "Bildirimleri aç",
+    recovery_codes_only_way: "Aster parolanızı göremez ve e-postalarınızı okuyamaz. Parolanızı unutursanız hesabınızı kurtarmak için bu kodlara ihtiyacınız olur.",
+    password_requirements: "Parola gereksinimleri",
     account_chooser_title: "Bir hesap seçin",
     account_chooser_body: "Bu adres, bu cihazda oturum açılmış hiçbir hesapla eşleşmiyor. Devam etmek için bir hesap seçin.",
     account_chooser_empty: "Bu cihazda oturum açılmış hesap yok.",
@@ -10846,14 +10854,16 @@ export const tr = {
     switch_domain: "Alan adını değiştir",
     sign_in_domain_hint:
       "Adresindeki alan adını seç. Emin değilsen ikisi de çalışır.",
+    terms_footer_continue: "Devam ederek Aster'in aşağıdaki belgelerini okuduğunu ve kabul ettiğini onaylarsın:",
     terms_footer_next:
       "Yukarıdaki İleri düğmesine tıklayarak Aster'in aşağıdaki belgelerini okuduğunu ve kabul ettiğini onaylarsın:",
     create_a_password: "Bir parola oluştur",
     recommend_strong_password:
-      "En az 8 karakter kullan. Karışık karakterler içeren daha uzun bir parola daha güçlüdür.",
+      "Büyük ve küçük harf ile bir rakam içeren en az 12 karakter kullan.",
     downloading: "İndiriliyor...",
     copy_key: "Anahtarı kopyala",
     copy_codes: "Kodları kopyala",
+    copy_codes_to_clipboard: "Panoya kopyala",
     password_recovery_email: "Parola kurtarma e-postası",
     recovery_email_step_desc:
       "Kurtarma kodlarınızı kaybederseniz hesabınıza geri dönebilmek için bir e-posta adresi ekleyin.",
@@ -10907,11 +10917,12 @@ export const tr = {
     password_max_length_register: "128 karakterden az kullanın.",
     password_invalid_chars: "Yalnızca standart klavye karakterleri kullanın.",
     password_error_length: "Parolan için en az 8 karakter kullan.",
+    password_error_length_register: "Parolan için en az 12 karakter kullan.",
     complete_captcha_first: "Devam etmek için güvenlik denetimini tamamla.",
     password_error_uppercase: "En az bir büyük harf ekleyin.",
     password_error_lowercase: "En az bir küçük harf ekleyin.",
     password_error_number: "En az bir rakam ekleyin.",
-    password_rule_length: "En az 8 karakter",
+    password_rule_length: "En az 12 karakter",
     password_rule_case: "Büyük ve küçük harfler",
     password_rule_number: "En az bir rakam",
     passwords_match: "Parolalar eşleşiyor",
@@ -11172,6 +11183,10 @@ export const tr = {
       "Her cihazda belirli sayıda ücretsiz hesap oluşturulabilir ve bu cihaz bu sayıya ulaştı. Devam etmek için mevcut bir hesabınızda oturum açın veya daha fazla hesap eklemek için hesaplarınızdan birini yükseltin.",
     install_limit_sign_in: "Giriş Yap",
     install_limit_upgrade: "Yükselt",
+    onboarding_address_label: "Aster adresiniz",
+    onboarding_address_subtitle: "E-posta gönderip aldığınız adresi seçin. Daha sonra başka adresler ekleyebilirsiniz.",
+    install_limit_sign_in_desc: "Zaten sahip olduğunuz bir hesabı kullanın.",
+    install_limit_upgrade_desc: "Ücretli planlar bu cihazda daha fazla hesap oluşturmanıza olanak tanır. Oturum açın, ardından bir plan seçin.",
     sign_up_temporarily_unavailable:
       "Kayıt geçici olarak kullanılamıyor. Birkaç dakika sonra yeniden deneyin.",
     account_created_sign_in_pending:

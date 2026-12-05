@@ -10553,6 +10553,14 @@ export const ja = {
     category_future_done_many: "これら {{count}} 件の送信者からの今後のメッセージは {{category}} に振り分けられます。",
   },
   auth: {
+    mail_mobile_platforms: "iPhone、iPad、Android",
+    mail_desktop_platforms: "Windows、Mac、Linux",
+    download_apps_sync_note: "メール、連絡先、設定は、サインインしたすべてのデバイスで同期されます。",
+    custom_domain_later_note: "ドメインはあとから「設定」で追加できます。",
+    notifications_private_note: "受け取る通知は「設定」でいつでも選べます。",
+    turn_on_notifications: "通知をオンにする",
+    recovery_codes_only_way: "Aster はパスワードを見ることも、メールを読むこともできません。パスワードを忘れた場合、アカウントの復旧にはこれらのコードが必要です。",
+    password_requirements: "パスワードの条件",
     account_chooser_title: "アカウントを選択",
     account_chooser_body: "このアドレスは、このデバイスでサインインしているどのアカウントとも一致しません。続行するアカウントを選択してください。",
     account_chooser_empty: "このデバイスでサインインしているアカウントはありません。",
@@ -10682,14 +10690,16 @@ export const ja = {
     switch_domain: "ドメインを切り替える",
     sign_in_domain_hint:
       "アドレスのドメインを選んでください。わからない場合はどちらでも構いません。",
+    terms_footer_continue: "続行すると、Asterの以下の文書を読み、同意したものとみなされます。",
     terms_footer_next:
       "上の「次へ」をクリックすると、Asterの以下の文書を読み、同意したものとみなされます。",
     create_a_password: "パスワードを作成",
     recommend_strong_password:
-      "8文字以上にしてください。さまざまな文字を含む長いパスワードほど強力です。",
+      "大文字、小文字、数字を含む 12 文字以上を使用してください。",
     downloading: "ダウンロード中...",
     copy_key: "キーをコピー",
     copy_codes: "コードをコピー",
+    copy_codes_to_clipboard: "クリップボードにコピー",
     password_recovery_email: "パスワード復旧用メール",
     recovery_email_step_desc:
       "リカバリーコードを紛失してもアカウントに戻れるよう、メールアドレスを追加してください。",
@@ -10741,12 +10751,13 @@ export const ja = {
     password_max_length_register: "128 文字未満で入力してください。",
     password_invalid_chars: "標準的なキーボード文字のみを使用してください。",
     password_error_length: "パスワードは 8 文字以上にしてください。",
+    password_error_length_register: "パスワードは 12 文字以上にしてください。",
     complete_captcha_first:
       "続行するにはセキュリティチェックを完了してください。",
     password_error_uppercase: "大文字を 1 文字以上含めてください。",
     password_error_lowercase: "小文字を 1 文字以上含めてください。",
     password_error_number: "数字を 1 文字以上含めてください。",
-    password_rule_length: "8 文字以上",
+    password_rule_length: "12 文字以上",
     password_rule_case: "大文字と小文字",
     password_rule_number: "数字を 1 文字以上",
     passwords_match: "パスワードが一致しています",
@@ -11008,6 +11019,10 @@ export const ja = {
       "各デバイスで作成できる無料アカウントの数には上限があり、このデバイスはその上限に達しています。続けるには、お持ちのアカウントにサインインするか、いずれかのアカウントをアップグレードしてアカウントを追加してください。",
     install_limit_sign_in: "サインイン",
     install_limit_upgrade: "アップグレード",
+    onboarding_address_label: "Aster アドレス",
+    onboarding_address_subtitle: "メールの送受信に使うアドレスを選んでください。アドレスは後から追加できます。",
+    install_limit_sign_in_desc: "既存のアカウントを使用します。",
+    install_limit_upgrade_desc: "有料プランでは、このデバイスでさらにアカウントを作成できます。サインインしてからプランを選んでください。",
     sign_up_temporarily_unavailable: "現在、新規登録を一時的にご利用いただけません。数分後にもう一度お試しください。",
     account_created_sign_in_pending:
       "アカウントの準備はできていますが、まだサインインしていません。復元コードを保存してから、続行してサインインしてください。",

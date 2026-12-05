@@ -37,13 +37,13 @@ export type RegistrationStep =
   | "import_mail";
 
 export const page_variants = {
-  initial: { opacity: 0, y: 12 },
+  initial: { opacity: 0, y: 6 },
   animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -12 },
+  exit: { opacity: 0, y: -6 },
 };
 
 export const page_transition = {
-  duration: 0.2,
+  duration: 0.16,
   ease: "easeOut",
 };
 

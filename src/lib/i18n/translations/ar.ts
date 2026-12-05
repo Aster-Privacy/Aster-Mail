@@ -10651,6 +10651,14 @@ export const ar = {
       "يؤثر هذا في {{count}} رسالة كلها في {{scope}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone وiPad وAndroid",
+    mail_desktop_platforms: "Windows وMac وLinux",
+    download_apps_sync_note: "يبقى بريدك وجهات اتصالك وإعداداتك متزامنة على كل جهاز تسجّل الدخول إليه.",
+    custom_domain_later_note: "يمكنك إضافة نطاق لاحقًا من الإعدادات.",
+    notifications_private_note: "يمكنك اختيار الإشعارات التي تصلك في أي وقت من الإعدادات.",
+    turn_on_notifications: "تشغيل الإشعارات",
+    recovery_codes_only_way: "لا يستطيع Aster رؤية كلمة مرورك أو قراءة بريدك. إذا نسيت كلمة المرور، فستحتاج إلى هذه الرموز لاستعادة حسابك.",
+    password_requirements: "متطلبات كلمة المرور",
     account_chooser_title: "اختر حسابًا",
     account_chooser_body: "لا يطابق هذا العنوان أي حساب مسجَّل الدخول على هذا الجهاز. اختر حسابًا للمتابعة.",
     account_chooser_empty: "لا توجد حسابات مسجَّلة الدخول على هذا الجهاز.",
@@ -10775,14 +10783,16 @@ export const ar = {
     switch_domain: "تبديل النطاق",
     sign_in_domain_hint:
       "اختر النطاق الموجود في عنوانك. إذا لم تكن متأكدًا، فكلا الخيارين يعمل.",
+    terms_footer_continue: "بالمتابعة، تقر بأنك قرأت ووافقت على ما يلي من Aster:",
     terms_footer_next:
       "بالنقر على التالي أعلاه، تقر بأنك قرأت ووافقت على ما يلي من Aster:",
     create_a_password: "أنشئ كلمة مرور",
     recommend_strong_password:
-      "استخدم 8 أحرف على الأقل. كلمة المرور الأطول ذات الأحرف المتنوعة أقوى.",
+      "استخدم 12 حرفًا على الأقل، مع أحرف كبيرة وصغيرة ورقم.",
     downloading: "جارٍ التنزيل...",
     copy_key: "نسخ المفتاح",
     copy_codes: "نسخ الرموز",
+    copy_codes_to_clipboard: "نسخ إلى الحافظة",
     password_recovery_email: "بريد استعادة كلمة المرور",
     recovery_email_step_desc:
       "أضف عنوان بريد إلكتروني لتتمكن من العودة إلى حسابك إذا فقدت رموز الاسترداد.",
@@ -10831,11 +10841,12 @@ export const ar = {
     password_max_length_register: "استخدم أقل من 128 حرفًا.",
     password_invalid_chars: "استخدم أحرف لوحة المفاتيح القياسية فقط.",
     password_error_length: "استخدم 8 أحرف أو أكثر في كلمة المرور.",
+    password_error_length_register: "استخدم 12 أحرف أو أكثر في كلمة المرور.",
     complete_captcha_first: "أكمل التحقق الأمني للمتابعة.",
     password_error_uppercase: "أضف حرفًا كبيرًا واحدًا على الأقل.",
     password_error_lowercase: "أضف حرفًا صغيرًا واحدًا على الأقل.",
     password_error_number: "أضف رقمًا واحدًا على الأقل.",
-    password_rule_length: "8 أحرف على الأقل",
+    password_rule_length: "12 أحرف على الأقل",
     password_rule_case: "أحرف كبيرة وصغيرة",
     password_rule_number: "رقم واحد على الأقل",
     passwords_match: "كلمتا المرور متطابقتان",
@@ -11096,6 +11107,10 @@ export const ar = {
       "يمكن لكل جهاز إنشاء عدد محدد من الحسابات المجانية، وقد وصل هذا الجهاز إلى هذا العدد. للمتابعة، سجّل الدخول إلى حساب لديك بالفعل، أو قم بترقية أحد حساباتك لإضافة المزيد.",
     install_limit_sign_in: "تسجيل الدخول",
     install_limit_upgrade: "ترقية",
+    onboarding_address_label: "عنوان Aster الخاص بك",
+    onboarding_address_subtitle: "اختر العنوان الذي ترسل وتستقبل به البريد. يمكنك إضافة عناوين أخرى لاحقًا.",
+    install_limit_sign_in_desc: "استخدم حسابًا لديك بالفعل.",
+    install_limit_upgrade_desc: "تتيح لك الخطط المدفوعة إنشاء حسابات أكثر على هذا الجهاز. سجّل الدخول ثم اختر خطة.",
     sign_up_temporarily_unavailable:
       "التسجيل غير متاح مؤقتًا. حاول مرة أخرى بعد بضع دقائق.",
     account_created_sign_in_pending:

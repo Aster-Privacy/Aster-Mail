@@ -21,20 +21,24 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowDownTrayIcon,
+  DocumentDuplicateIcon,
+  ExclamationTriangleIcon,
+  PrinterIcon,
+} from "@heroicons/react/24/outline";
+import { Island, Spinner } from "@aster/ui";
 
 import {
   TurnstileWidget,
   TURNSTILE_SITE_KEY,
 } from "@/components/auth/turnstile_widget";
-import { Spinner } from "@/components/ui/spinner";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
-import { EyeIcon, EyeSlashIcon } from "@/components/auth/auth_styles";
-import { SparkleOverlay } from "@/components/ui/sparkle_overlay";
-import { show_toast } from "@/components/toast/simple_toast";
 import {
-  CopyIcon,
   OnboardingButton,
+  OnboardingNote,
   OnboardingInput,
+  OptionList,
   SkipLink,
   StepShell,
 } from "@/components/register/register_shared";
@@ -47,7 +51,10 @@ export const RegisterStepRecoveryCodes = ({
   reg,
 }: RegisterStepRecoveryCodesProps) => {
   const has_saved =
-    reg.is_pdf_downloaded || reg.is_text_downloaded || reg.has_copied_key;
+    reg.is_pdf_downloaded ||
+    reg.is_text_downloaded ||
+    reg.has_copied_key ||
+    reg.has_printed_codes;
 
   return (
     <StepShell
@@ -56,7 +63,7 @@ export const RegisterStepRecoveryCodes = ({
       title={reg.t("auth.save_recovery_codes")}
     >
       {reg.session_issue && (
-        <p className="mb-4 w-full text-sm text-txt-secondary">
+        <p className="mb-4 w-full text-[14px] text-txt-secondary">
           {reg.t("auth.account_created_sign_in_pending")}
         </p>
       )}
@@ -74,104 +81,80 @@ export const RegisterStepRecoveryCodes = ({
         </div>
       )}
 
-      <div className="w-full">
-        <div className="mb-2 flex h-8 items-center justify-between">
-          <span className="text-sm font-medium text-txt-secondary">
-            {reg.t("auth.n_recovery_codes", {
-              count: reg.recovery_codes.length,
-            })}
-          </span>
-          <div className="flex items-center gap-0.5">
-            <button
-              aria-label={
-                reg.is_key_visible
-                  ? reg.t("common.hide")
-                  : reg.t("settings.show_password_toggle")
-              }
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-txt-muted transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
-              type="button"
-              onClick={() => reg.set_is_key_visible(!reg.is_key_visible)}
+      <Island
+        aria-label={reg.t("auth.n_recovery_codes", {
+          count: reg.recovery_codes.length,
+        })}
+        as="ol"
+        className="flex flex-col gap-1.5"
+        padding="md"
+      >
+        {reg.recovery_codes.map((code, index) => (
+          <li key={index} className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="w-7 flex-shrink-0 font-mono text-[13px] tabular-nums text-txt-muted"
             >
-              {reg.is_key_visible ? <EyeSlashIcon /> : <EyeIcon />}
-            </button>
-            <button
-              aria-label={reg.t("auth.copy_codes")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-txt-muted transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary"
-              type="button"
-              onClick={() => void reg.handle_copy_codes()}
+              {index + 1}.
+            </span>
+            <span
+              className="min-w-0 flex-1 select-text whitespace-nowrap font-mono text-[15px] font-medium text-txt-primary notranslate"
+              translate="no"
             >
-              <CopyIcon />
-            </button>
-          </div>
-        </div>
-        <div className="flex flex-col gap-2">
-          {reg.recovery_codes.map((code, index) => (
-            <button
-              key={index}
-              className="relative flex w-full items-center gap-3 overflow-hidden rounded-xl border border-transparent bg-[var(--aster-field-bg)] px-4 py-2.5 text-start transition-colors hover:bg-[var(--aster-field-hover)]"
-              type="button"
-              onClick={() => {
-                if (reg.is_key_visible) {
-                  void reg.handle_copy_single_code(code);
-                } else {
-                  show_toast(reg.t("auth.click_eye_reveal"), "info");
-                }
-              }}
-            >
-              <span className="w-4 flex-shrink-0 text-xs tabular-nums text-txt-muted">
-                {index + 1}
-              </span>
-              <span
-                className="min-w-0 flex-1 overflow-hidden whitespace-nowrap font-mono text-sm tracking-wide text-txt-primary notranslate"
-                style={{
-                  filter: reg.is_key_visible ? "none" : "blur(4px)",
-                  transition: "filter 0.2s ease",
-                  userSelect: reg.is_key_visible ? "text" : "none",
-                }}
-                translate="no"
-              >
-                {code}
-              </span>
-              <SparkleOverlay is_active={!reg.is_key_visible} />
-            </button>
-          ))}
-        </div>
+              {code}
+            </span>
+          </li>
+        ))}
+      </Island>
+
+      <OnboardingNote
+        className="mt-3"
+        icon={<ExclamationTriangleIcon />}
+        tone="warning"
+      >
+        {reg.t("auth.recovery_codes_only_way")}
+      </OnboardingNote>
+
+      <div className="mt-6">
+        <OptionList
+          items={[
+            {
+              id: "download",
+              label: reg.t("common.download"),
+              icon: <ArrowDownTrayIcon />,
+              disabled: reg.is_downloading_key,
+              on_press: () => void reg.handle_download_key(),
+            },
+            {
+              id: "copy",
+              label: reg.t("auth.copy_codes_to_clipboard"),
+              icon: <DocumentDuplicateIcon />,
+              on_press: () => void reg.handle_copy_codes(),
+            },
+            {
+              id: "print",
+              label: reg.t("auth.print_codes"),
+              icon: <PrinterIcon />,
+              on_press: reg.handle_print_codes,
+            },
+          ]}
+        />
       </div>
 
       <OnboardingButton
-        className="mt-4 w-full"
+        className="mt-7 w-full"
         disabled={reg.is_downloading_key}
-        is_loading={reg.is_downloading_key}
         variant="primary"
-        onClick={() => void reg.handle_download_key()}
-      >
-        {reg.t("auth.download_codes_pdf")}
-      </OnboardingButton>
-
-      <OnboardingButton
-        className="mt-2 w-full"
-        disabled={reg.is_downloading_key}
-        variant="secondary"
-        onClick={() => void reg.handle_download_txt()}
-      >
-        {reg.t("auth.download_as_text")}
-      </OnboardingButton>
-
-      <SkipLink
-        disabled={reg.is_downloading_key}
-        label={
-          has_saved
-            ? reg.t("common.continue")
-            : reg.t("auth.continue_without_download")
-        }
-        on_click={() => {
+        onClick={() => {
           if (has_saved) {
             void reg.handle_advance_from_recovery_key();
           } else {
             reg.set_show_skip_confirmation(true);
           }
         }}
-      />
+      >
+        {reg.t("common.continue")}
+      </OnboardingButton>
 
       <ConfirmationModal
         cancel_text={reg.t("common.go_back")}
@@ -215,13 +198,15 @@ export const RegisterStepRecoveryEmailVerification = ({
     >
       {!reg.is_email_verified && (
         <>
-          <div className="flex w-full items-center gap-3 rounded-lg border border-transparent bg-black/[0.05] px-3 py-2.5 dark:bg-white/[0.08]">
-            <Spinner size="sm" />
-            <span className="text-sm text-txt-secondary">
-              {reg.t("auth.waiting_for_verification")}
-            </span>
-          </div>
-          <p className="mt-2 text-xs leading-relaxed text-txt-muted">
+          <Island padding="md">
+            <div aria-live="polite" className="flex items-center gap-3">
+              <Spinner size="sm" />
+              <span className="text-[14px] text-txt-secondary">
+                {reg.t("auth.waiting_for_verification")}
+              </span>
+            </div>
+          </Island>
+          <p className="mt-3 px-1 text-[13px] leading-5 text-txt-muted">
             {reg.t("common.check_spam_folder_note")}
           </p>
 
@@ -267,9 +252,13 @@ export const RegisterStepRecoveryEmail = ({
       title={reg.t("auth.password_recovery_email")}
     >
       {reg.recovery_email_required && (
-        <div className="mb-4 w-full rounded-lg bg-amber-500 px-4 py-3 text-center text-sm font-medium text-black">
+        <OnboardingNote
+          className="mb-4"
+          icon={<ExclamationTriangleIcon />}
+          tone="warning"
+        >
           {reg.t("auth.recovery_email_required_notice")}
-        </div>
+        </OnboardingNote>
       )}
 
       <OnboardingInput
@@ -296,10 +285,10 @@ export const RegisterStepRecoveryEmail = ({
         {reg.recovery_email_error && (
           <motion.p
             animate={{ opacity: 1 }}
-            className="mt-2 text-start text-xs"
+            className="mt-2 px-1 text-start text-[13px]"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
-            style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
+            style={{ color: "var(--color-danger)" }}
             transition={{ duration: 0.15 }}
           >
             {reg.recovery_email_error}
@@ -365,10 +354,10 @@ export const RegisterStepRecoveryEmailGate = ({
         {reg.recovery_email_error && (
           <motion.p
             animate={{ opacity: 1 }}
-            className="mt-2 text-start text-xs"
+            className="mt-2 px-1 text-start text-[13px]"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
-            style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
+            style={{ color: "var(--color-danger)" }}
             transition={{ duration: 0.15 }}
           >
             {reg.recovery_email_error}

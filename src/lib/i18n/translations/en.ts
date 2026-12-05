@@ -10578,6 +10578,14 @@ export const en: Translations = {
     category_future_done_many: "Future messages from these {{count}} senders go to {{category}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad, and Android",
+    mail_desktop_platforms: "Windows, Mac, and Linux",
+    download_apps_sync_note: "Your mail, contacts, and settings stay in sync on every device you sign in to.",
+    custom_domain_later_note: "You can add a domain later in Settings.",
+    notifications_private_note: "You can choose which notifications you get at any time in Settings.",
+    turn_on_notifications: "Turn on notifications",
+    recovery_codes_only_way: "Aster can't see your password or read your mail. If you forget your password, you need these codes to recover your account.",
+    password_requirements: "Password requirements",
     account_chooser_title: "Choose an account",
     account_chooser_body: "This address doesn't match an account that's signed in on this device. Choose an account to continue.",
     account_chooser_empty: "No accounts are signed in on this device.",
@@ -10820,14 +10828,16 @@ export const en: Translations = {
     switch_domain: "Switch domain",
     sign_in_domain_hint:
       "Choose the domain in your address. If you are not sure, either option works.",
+    terms_footer_continue: "By continuing, you acknowledge that you have read and agree to Aster's",
     terms_footer_next:
       "By clicking Next above, you acknowledge that you have read and agree to Aster's",
     create_a_password: "Create a password",
     recommend_strong_password:
-      "Use at least 8 characters. A longer password with mixed characters is stronger.",
+      "Use at least 12 characters, with uppercase and lowercase letters and a number.",
     downloading: "Downloading...",
     copy_key: "Copy key",
     copy_codes: "Copy codes",
+    copy_codes_to_clipboard: "Copy to clipboard",
     password_recovery_email: "Password recovery email",
     recovery_email_step_desc:
       "Add an email address so you can get back into your account if you lose your recovery codes.",
@@ -10882,11 +10892,12 @@ export const en: Translations = {
     password_max_length_register: "Use fewer than 128 characters.",
     password_invalid_chars: "Use only standard keyboard characters.",
     password_error_length: "Use 8 characters or more for your password.",
+    password_error_length_register: "Use 12 characters or more for your password.",
     complete_captcha_first: "Complete the security check to continue.",
     password_error_uppercase: "Include at least one uppercase letter.",
     password_error_lowercase: "Include at least one lowercase letter.",
     password_error_number: "Include at least one number.",
-    password_rule_length: "At least 8 characters",
+    password_rule_length: "At least 12 characters",
     password_rule_case: "Uppercase and lowercase letters",
     password_rule_number: "At least one number",
     passwords_match: "Passwords match",
@@ -10908,9 +10919,13 @@ export const en: Translations = {
     abuse_block_reference: "Reference: {{reference}}",
     install_limit_title: "You've reached the account limit on this device",
     install_limit_body:
-      "Each device can create a set number of free accounts, and this one has reached it. To continue, sign in to an account you already have, or upgrade one of your accounts to add more.",
-    install_limit_sign_in: "Sign in",
-    install_limit_upgrade: "Upgrade",
+      "This device has reached its limit for new free accounts. You can keep going with one of these options.",
+    install_limit_sign_in: "Sign in to an account",
+    install_limit_upgrade: "Upgrade an account",
+    onboarding_address_label: "Your Aster address",
+    onboarding_address_subtitle: "Choose the address you use to send and receive mail. You can add more addresses later.",
+    install_limit_sign_in_desc: "Use an account you already have.",
+    install_limit_upgrade_desc: "Paid plans let you create more accounts on this device. Sign in, then choose a plan.",
     sign_up_temporarily_unavailable:
       "Sign-up is temporarily unavailable. Try again in a few minutes.",
     account_created_sign_in_pending:
@@ -11169,7 +11184,7 @@ export const en: Translations = {
       "Your referral discount is applied automatically when you check out.",
     plan_referral_discount_percent_note:
       "Your {{percent}}% referral discount is already applied below.",
-    plan_continue_as_free: "Continue as free",
+    plan_continue_as_free: "Continue with Free",
     academic_offer_sent:
       "Verification link sent to {{ email }}. Click it and your discount code will appear in Settings under Billing.",
     academic_offer_headline: "Student or journalist?",

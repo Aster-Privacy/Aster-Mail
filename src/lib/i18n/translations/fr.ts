@@ -10955,6 +10955,14 @@ export const fr = {
     category_future_done_many: "Les futurs messages de ces {{count}} expéditeurs iront dans {{category}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad et Android",
+    mail_desktop_platforms: "Windows, Mac et Linux",
+    download_apps_sync_note: "Vos e-mails, contacts et réglages restent synchronisés sur chaque appareil auquel vous vous connectez.",
+    custom_domain_later_note: "Vous pourrez ajouter un domaine plus tard dans les Réglages.",
+    notifications_private_note: "Vous pouvez choisir à tout moment les notifications que vous recevez dans les Réglages.",
+    turn_on_notifications: "Activer les notifications",
+    recovery_codes_only_way: "Aster ne peut ni voir votre mot de passe ni lire vos e-mails. Si vous oubliez votre mot de passe, ces codes sont nécessaires pour récupérer votre compte.",
+    password_requirements: "Exigences du mot de passe",
     account_chooser_title: "Choisissez un compte",
     account_chooser_body: "Cette adresse ne correspond à aucun compte connecté sur cet appareil. Choisissez un compte pour continuer.",
     account_chooser_empty: "Aucun compte n'est connecté sur cet appareil.",
@@ -11085,14 +11093,16 @@ export const fr = {
     switch_domain: "Changer de domaine",
     sign_in_domain_hint:
       "Choisissez le domaine de votre adresse. En cas de doute, les deux fonctionnent.",
+    terms_footer_continue: "En continuant, vous confirmez avoir lu et accepté les documents suivants d'Aster :",
     terms_footer_next:
       "En cliquant sur Suivant, vous confirmez avoir lu et accepté les documents suivants d'Aster :",
     create_a_password: "Créez un mot de passe",
     recommend_strong_password:
-      "Utilisez au moins 8 caractères. Un mot de passe plus long avec des caractères variés est plus sûr.",
+      "Utilisez au moins 12 caractères, avec des majuscules, des minuscules et un chiffre.",
     downloading: "Téléchargement...",
     copy_key: "Copier la clé",
     copy_codes: "Copier les codes",
+    copy_codes_to_clipboard: "Copier dans le presse-papiers",
     password_recovery_email: "E-mail de récupération du mot de passe",
     recovery_email_step_desc:
       "Ajoutez une adresse e-mail pour retrouver l'accès à votre compte si vous perdez vos codes de récupération.",
@@ -11153,12 +11163,13 @@ export const fr = {
       "Utilisez uniquement les caractères standard du clavier.",
     password_error_length:
       "Utilisez au moins 8 caractères pour votre mot de passe.",
+    password_error_length_register: "Utilisez au moins 12 caractères pour votre mot de passe.",
     complete_captcha_first:
       "Terminez la vérification de sécurité pour continuer.",
     password_error_uppercase: "Incluez au moins une lettre majuscule.",
     password_error_lowercase: "Incluez au moins une lettre minuscule.",
     password_error_number: "Incluez au moins un chiffre.",
-    password_rule_length: "Au moins 8 caractères",
+    password_rule_length: "Au moins 12 caractères",
     password_rule_case: "Lettres majuscules et minuscules",
     password_rule_number: "Au moins un chiffre",
     passwords_match: "Les mots de passe correspondent",
@@ -11433,6 +11444,10 @@ export const fr = {
       "Chaque appareil peut créer un nombre défini de comptes gratuits, et celui-ci l'a atteint. Pour continuer, connectez-vous à un compte que vous possédez déjà ou passez l'un de vos comptes à une offre supérieure pour en ajouter d'autres.",
     install_limit_sign_in: "Se connecter",
     install_limit_upgrade: "Mettre à niveau",
+    onboarding_address_label: "Votre adresse Aster",
+    onboarding_address_subtitle: "Choisissez l'adresse avec laquelle vous envoyez et recevez vos e-mails. Vous pourrez en ajouter d'autres plus tard.",
+    install_limit_sign_in_desc: "Utilisez un compte que vous avez déjà.",
+    install_limit_upgrade_desc: "Les forfaits payants vous permettent de créer plus de comptes sur cet appareil. Connectez-vous, puis choisissez un forfait.",
     sign_up_temporarily_unavailable:
       "L'inscription est temporairement indisponible. Réessayez dans quelques minutes.",
     account_created_sign_in_pending:

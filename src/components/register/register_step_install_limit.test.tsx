@@ -41,13 +41,15 @@ function build_reg(overrides: Partial<UseRegistrationReturn> = {}) {
     t: (key: string) => key,
     handle_install_limit_sign_in: vi.fn(),
     handle_install_limit_upgrade: vi.fn(),
+    set_error: vi.fn(),
+    set_step: vi.fn(),
     ...overrides,
   } as unknown as UseRegistrationReturn;
 }
 
 function find_button(label: string): HTMLButtonElement {
   const button = Array.from(container.querySelectorAll("button")).find(
-    (el) => el.textContent === label,
+    (el) => el.textContent?.includes(label),
   );
 
   if (!button) throw new Error(`missing button ${label}`);
@@ -85,6 +87,12 @@ describe("install limit screen", () => {
 
     act(() => find_button("auth.install_limit_upgrade").click());
     expect(reg.handle_install_limit_upgrade).toHaveBeenCalledTimes(1);
+
+    expect(container.textContent).toContain("auth.install_limit_sign_in_desc");
+    expect(container.textContent).toContain("auth.install_limit_upgrade_desc");
+
+    act(() => find_button("common.back").click());
+    expect(reg.set_step).toHaveBeenCalledWith("email");
   });
 
   it("has english copy for every string it uses", () => {
@@ -92,6 +100,8 @@ describe("install limit screen", () => {
     expect(en.auth.install_limit_body).toBeTruthy();
     expect(en.auth.install_limit_sign_in).toBeTruthy();
     expect(en.auth.install_limit_upgrade).toBeTruthy();
+    expect(en.auth.install_limit_sign_in_desc).toBeTruthy();
+    expect(en.auth.install_limit_upgrade_desc).toBeTruthy();
   });
 });
 

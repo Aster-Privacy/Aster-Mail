@@ -10844,6 +10844,14 @@ export const es = {
     category_future_done_many: "Los mensajes futuros de estos {{count}} remitentes irán a {{category}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad y Android",
+    mail_desktop_platforms: "Windows, Mac y Linux",
+    download_apps_sync_note: "Tu correo, tus contactos y tus ajustes se mantienen sincronizados en todos los dispositivos en los que inicies sesión.",
+    custom_domain_later_note: "Puedes añadir un dominio más tarde en Ajustes.",
+    notifications_private_note: "Puedes elegir qué notificaciones recibes en cualquier momento en Ajustes.",
+    turn_on_notifications: "Activar notificaciones",
+    recovery_codes_only_way: "Aster no puede ver tu contraseña ni leer tu correo. Si olvidas tu contraseña, necesitarás estos códigos para recuperar tu cuenta.",
+    password_requirements: "Requisitos de la contraseña",
     account_chooser_title: "Elige una cuenta",
     account_chooser_body: "Esta dirección no corresponde a ninguna cuenta con la sesión iniciada en este dispositivo. Elige una cuenta para continuar.",
     account_chooser_empty: "No hay ninguna cuenta con la sesión iniciada en este dispositivo.",
@@ -10974,14 +10982,16 @@ export const es = {
     switch_domain: "Cambiar dominio",
     sign_in_domain_hint:
       "Elige el dominio de tu dirección. Si no estás seguro, cualquiera de los dos funciona.",
+    terms_footer_continue: "Al continuar, confirmas que has leído y aceptas los siguientes documentos de Aster:",
     terms_footer_next:
       "Al hacer clic en Siguiente, confirmas que has leído y aceptas los siguientes documentos de Aster:",
     create_a_password: "Crea una contraseña",
     recommend_strong_password:
-      "Usa al menos 8 caracteres. Una contraseña más larga con caracteres variados es más segura.",
+      "Usa al menos 12 caracteres, con mayúsculas, minúsculas y un número.",
     downloading: "Descargando...",
     copy_key: "Copiar clave",
     copy_codes: "Copiar códigos",
+    copy_codes_to_clipboard: "Copiar al portapapeles",
     password_recovery_email: "Correo de recuperación de contraseña",
     recovery_email_step_desc:
       "Añade una dirección de correo para volver a entrar en tu cuenta si pierdes tus códigos de recuperación.",
@@ -11036,12 +11046,13 @@ export const es = {
     password_max_length_register: "Usa menos de 128 caracteres.",
     password_invalid_chars: "Usa solo caracteres estándar del teclado.",
     password_error_length: "Usa 8 caracteres o más en tu contraseña.",
+    password_error_length_register: "Usa 12 caracteres o más en tu contraseña.",
     complete_captcha_first:
       "Completa la verificación de seguridad para continuar.",
     password_error_uppercase: "Incluye al menos una letra mayúscula.",
     password_error_lowercase: "Incluye al menos una letra minúscula.",
     password_error_number: "Incluye al menos un número.",
-    password_rule_length: "Al menos 8 caracteres",
+    password_rule_length: "Al menos 12 caracteres",
     password_rule_case: "Letras mayúsculas y minúsculas",
     password_rule_number: "Al menos un número",
     passwords_match: "Las contraseñas coinciden",
@@ -11307,6 +11318,10 @@ export const es = {
       "Cada dispositivo puede crear un número determinado de cuentas gratuitas, y este ya lo ha alcanzado. Para continuar, inicia sesión en una cuenta que ya tengas o mejora el plan de una de tus cuentas para añadir más.",
     install_limit_sign_in: "Iniciar sesión",
     install_limit_upgrade: "Mejorar plan",
+    onboarding_address_label: "Tu dirección de Aster",
+    onboarding_address_subtitle: "Elige la dirección con la que envías y recibes correo. Puedes añadir más direcciones después.",
+    install_limit_sign_in_desc: "Usa una cuenta que ya tengas.",
+    install_limit_upgrade_desc: "Los planes de pago te permiten crear más cuentas en este dispositivo. Inicia sesión y elige un plan.",
     sign_up_temporarily_unavailable:
       "El registro no está disponible temporalmente. Vuelve a intentarlo en unos minutos.",
     account_created_sign_in_pending:

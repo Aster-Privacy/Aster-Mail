@@ -10381,6 +10381,14 @@ export const ko = {
     category_future_done_many: "이 발신자 {{count}}명의 이후 메시지는 {{category}}(으)로 이동합니다.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad 및 Android",
+    mail_desktop_platforms: "Windows, Mac 및 Linux",
+    download_apps_sync_note: "메일, 연락처, 설정이 로그인한 모든 기기에서 동기화됩니다.",
+    custom_domain_later_note: "나중에 설정에서 도메인을 추가할 수 있습니다.",
+    notifications_private_note: "받을 알림은 설정에서 언제든지 선택할 수 있습니다.",
+    turn_on_notifications: "알림 켜기",
+    recovery_codes_only_way: "Aster는 비밀번호를 볼 수 없고 메일을 읽을 수도 없습니다. 비밀번호를 잊어버리면 계정을 복구하는 데 이 코드가 필요합니다.",
+    password_requirements: "비밀번호 요구 사항",
     account_chooser_title: "계정 선택",
     account_chooser_body: "이 주소는 이 기기에 로그인된 계정과 일치하지 않습니다. 계속하려면 계정을 선택하세요.",
     account_chooser_empty: "이 기기에 로그인된 계정이 없습니다.",
@@ -10506,14 +10514,16 @@ export const ko = {
     switch_domain: "도메인 전환",
     sign_in_domain_hint:
       "주소에 있는 도메인을 선택하세요. 잘 모르겠다면 둘 중 아무거나 선택해도 됩니다.",
+    terms_footer_continue: "계속하면 Aster의 다음 문서를 읽고 동의한 것으로 간주됩니다.",
     terms_footer_next:
       "위의 다음을 클릭하면 Aster의 다음 문서를 읽고 동의한 것으로 간주됩니다.",
     create_a_password: "비밀번호 만들기",
     recommend_strong_password:
-      "8자 이상을 사용하세요. 다양한 문자를 포함한 긴 비밀번호가 더 안전합니다.",
+      "대문자, 소문자, 숫자를 포함해 12자 이상 사용하세요.",
     downloading: "다운로드 중...",
     copy_key: "키 복사",
     copy_codes: "코드 복사",
+    copy_codes_to_clipboard: "클립보드에 복사",
     password_recovery_email: "비밀번호 복구 이메일",
     recovery_email_step_desc:
       "복구 코드를 분실해도 계정에 다시 들어갈 수 있도록 이메일 주소를 추가하세요.",
@@ -10565,11 +10575,12 @@ export const ko = {
     password_max_length_register: "128자 미만으로 입력하세요.",
     password_invalid_chars: "표준 키보드 문자만 사용하세요.",
     password_error_length: "비밀번호는 8자 이상이어야 합니다.",
+    password_error_length_register: "비밀번호는 12자 이상이어야 합니다.",
     complete_captcha_first: "계속하려면 보안 확인을 완료하세요.",
     password_error_uppercase: "대문자를 하나 이상 포함하세요.",
     password_error_lowercase: "소문자를 하나 이상 포함하세요.",
     password_error_number: "숫자를 하나 이상 포함하세요.",
-    password_rule_length: "8자 이상",
+    password_rule_length: "12자 이상",
     password_rule_case: "대문자와 소문자",
     password_rule_number: "숫자 1개 이상",
     passwords_match: "비밀번호가 일치합니다",
@@ -10825,6 +10836,10 @@ export const ko = {
       "기기마다 만들 수 있는 무료 계정 수가 정해져 있으며, 이 기기는 그 한도에 도달했습니다. 계속하려면 이미 있는 계정으로 로그인하거나, 계정 중 하나를 업그레이드하여 계정을 더 추가하세요.",
     install_limit_sign_in: "로그인",
     install_limit_upgrade: "업그레이드",
+    onboarding_address_label: "Aster 주소",
+    onboarding_address_subtitle: "메일을 보내고 받을 주소를 선택하세요. 주소는 나중에 더 추가할 수 있습니다.",
+    install_limit_sign_in_desc: "이미 있는 계정을 사용합니다.",
+    install_limit_upgrade_desc: "유료 요금제를 사용하면 이 기기에서 더 많은 계정을 만들 수 있습니다. 로그인한 다음 요금제를 선택하세요.",
     sign_up_temporarily_unavailable:
       "지금은 가입을 일시적으로 사용할 수 없습니다. 몇 분 후에 다시 시도하세요.",
     account_created_sign_in_pending:

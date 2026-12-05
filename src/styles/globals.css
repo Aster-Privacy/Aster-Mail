@@ -1531,46 +1531,6 @@
   .dark {
     --border-primary: color-mix(in srgb, var(--text-primary) 16%, transparent);
   }
-
-  .aster_input:where(
-    :not(
-      .aster_input_error,
-      .aster_input_success,
-      .aster_input_tonal,
-      .aster_island *
-    )
-  ),
-  .dark
-    .aster_input:where(
-      :not(
-        .aster_input_error,
-        .aster_input_success,
-        .aster_input_tonal,
-        .aster_island *
-      )
-    ) {
-    border-color: var(--input-border);
-  }
-
-  .aster_input:where(
-      :not(
-        .aster_input_error,
-        .aster_input_success,
-        .aster_input_tonal,
-        .aster_island *
-      )
-    ):hover:not(:disabled):not(:focus),
-  .dark
-    .aster_input:where(
-      :not(
-        .aster_input_error,
-        .aster_input_success,
-        .aster_input_tonal,
-        .aster_island *
-      )
-    ):hover:not(:disabled):not(:focus) {
-    border-color: var(--input-border-hover);
-  }
 }
 
 :root {
@@ -2237,46 +2197,6 @@ html:not([data-input-modality="keyboard"]) :focus-visible {
   outline-offset: 0;
 }
 
-html:not([data-input-modality="keyboard"])
-  .aster_input:is(input, textarea, [contenteditable]):focus,
-html[data-input-modality="keyboard"] .aster_input:focus-visible {
-  border-color: transparent;
-  box-shadow: none;
-  outline: 2px solid var(--accent-color, #3b82f6);
-  outline-offset: -2px;
-}
-
-html:not([data-input-modality="keyboard"])
-  .aster_input_success:is(input, textarea, [contenteditable]):focus,
-html[data-input-modality="keyboard"] .aster_input_success:focus-visible {
-  outline-color: #22c55e;
-}
-
-html:not([data-input-modality="keyboard"])
-  .aster_input_error:is(input, textarea, [contenteditable]):focus,
-html[data-input-modality="keyboard"] .aster_input_error:focus-visible {
-  outline-color: var(--color-danger, #ef4444);
-}
-
-html:not([data-input-modality="keyboard"])
-  .aster_input:not(input, textarea, [contenteditable]):focus {
-  box-shadow: none;
-  outline: none;
-}
-
-html:not([data-input-modality="keyboard"])
-  .aster_input:not(
-    input,
-    textarea,
-    [contenteditable],
-    .aster_input_error,
-    .aster_input_success,
-    .aster_input_tonal,
-    .aster_island *
-  ):focus {
-  border-color: var(--input-border);
-}
-
 html:not([data-input-modality="keyboard"]) .aster_select_trigger:focus-visible {
   box-shadow: none;
 }
@@ -2359,12 +2279,6 @@ select:focus-visible,
   opacity: 1;
 }
 
-textarea.aster_input {
-  display: block;
-  height: auto;
-  padding: 10px 12px;
-}
-
 .aster_simple_toast_host .bg-modal-bg.border {
   border: 0;
   border-radius: var(--aster-radius-floating);
@@ -2421,45 +2335,6 @@ textarea.aster_input {
   > span:first-child:has(> svg > path[d="M6 18L18 6M6 6l12 12"])
   > svg {
   visibility: hidden;
-}
-
-.aster_input.aster_input_tonal {
-  border-radius: var(--aster-radius-field);
-  border-color: transparent;
-  background-color: var(--aster-field-bg);
-  box-shadow: none;
-}
-
-.aster_input.aster_input_tonal:hover:not(:disabled):not(:focus) {
-  border-color: transparent;
-  background-color: var(--aster-field-hover);
-}
-
-.aster_input.aster_input_tonal:focus {
-  border-color: transparent;
-  background-color: var(--aster-field-bg);
-  box-shadow: none;
-}
-
-.aster_input.aster_input_tonal.aster_input_quiet:hover:not(:disabled):not(
-    :focus
-  ) {
-  background-color: color-mix(
-    in srgb,
-    var(--text-primary) 3%,
-    var(--aster-field-bg)
-  );
-}
-
-.aster_input.aster_input_tonal.aster_input_error {
-  border-color: transparent;
-  box-shadow: inset 0 0 0 2px var(--color-danger, #ef4444);
-}
-
-.aster_input.aster_input_tonal.aster_input_error:focus {
-  border-color: transparent;
-  box-shadow: none;
-  outline-color: var(--color-danger, #ef4444);
 }
 
 .contact_form_select.aster_select_trigger {

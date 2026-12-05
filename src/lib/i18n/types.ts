@@ -9881,6 +9881,15 @@ export interface MailTranslations {
 }
 
 export interface AuthTranslations {
+  mail_mobile_platforms: string;
+  mail_desktop_platforms: string;
+  download_apps_sync_note: string;
+  custom_domain_later_note: string;
+  notifications_private_note: string;
+  turn_on_notifications: string;
+  recovery_codes_only_way: string;
+  password_requirements: string;
+  terms_footer_continue: string;
   account_chooser_title: string;
   account_chooser_body: string;
   account_chooser_empty: string;
@@ -10102,6 +10111,7 @@ export interface AuthTranslations {
   downloading: string;
   copy_key: string;
   copy_codes: string;
+  copy_codes_to_clipboard: string;
   password_recovery_email: string;
   recovery_email_step_desc: string;
   download_apps_title: string;
@@ -10143,6 +10153,7 @@ export interface AuthTranslations {
   password_max_length_register: string;
   password_invalid_chars: string;
   password_error_length: string;
+  password_error_length_register: string;
   complete_captcha_first: string;
   password_error_uppercase: string;
   password_error_lowercase: string;
@@ -10164,6 +10175,10 @@ export interface AuthTranslations {
   install_limit_body: string;
   install_limit_sign_in: string;
   install_limit_upgrade: string;
+  onboarding_address_label: string;
+  onboarding_address_subtitle: string;
+  install_limit_sign_in_desc: string;
+  install_limit_upgrade_desc: string;
   sign_up_temporarily_unavailable: string;
   account_created_sign_in_pending: string;
   contact_support: string;
