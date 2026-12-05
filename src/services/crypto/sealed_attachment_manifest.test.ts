@@ -240,3 +240,43 @@ describe("sealed attachment list", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("sealed attachment types", () => {
+  beforeEach(() => {
+    clear_attachment_keys();
+  });
+
+  async function resolved_type(name: string, mime_type: string) {
+    const file = make_attachment(new Uint8Array(64), name);
+
+    file.mime_type = mime_type;
+    const { sealed_body } = await send([file]);
+
+    register_sealed_attachment_manifest(
+      ITEM,
+      extract_subject_bundle(sealed_body).attachment_manifest,
+    );
+
+    const meta = await resolve_attachment_meta({
+      mail_item_id: ITEM,
+      seq_num: 0,
+      encrypted_meta: "ignored",
+      meta_nonce: "",
+      size_bytes: 64,
+    });
+
+    return meta.content_type;
+  }
+
+  it.each([
+    ["photo.png", "application/octet-stream", "image/png"],
+    ["photo.png", "image/x-png", "image/png"],
+    ["photo.PNG", 'image/png; name="photo.PNG"', "image/png"],
+    ["photo.jpeg", "image/pjpeg", "image/jpeg"],
+    ["notes.bin", "application/octet-stream", "application/octet-stream"],
+    ["notes.pdf", "text/plain", "text/plain"],
+    ["page.png", "text/html", "text/html"],
+  ])("types %s declared as %s as %s", async (name, declared, expected) => {
+    expect(await resolved_type(name, declared)).toBe(expected);
+  });
+});
