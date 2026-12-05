@@ -61,6 +61,7 @@ import {
 } from "@/components/compose/send_lock";
 import { use_preferences } from "@/contexts/preferences_context";
 import { auto_save_recipients_to_contacts } from "@/services/contacts_auto_save";
+import { should_auto_save_contacts } from "@/services/contacts_auto_save_gate";
 import { use_auth } from "@/contexts/auth_context";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
@@ -193,7 +194,11 @@ export function use_forward_modal({
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
   const { user, vault } = use_auth();
-  const { preferences, is_loading: preferences_loading } = use_preferences();
+  const {
+    preferences,
+    is_loading: preferences_loading,
+    has_loaded_from_server: preferences_from_server,
+  } = use_preferences();
   const { limits: plan_limits, is_feature_locked } = use_plan_limits();
   const {
     default_signature,
@@ -946,10 +951,18 @@ export function use_forward_modal({
     set_error_message(null);
     set_is_sending(true);
 
-    if (preferences.auto_save_recent_recipients) {
+    const auto_save_contacts = should_auto_save_contacts({
+      preferences,
+      has_loaded_from_server: preferences_from_server,
+    });
+
+    if (auto_save_contacts) {
       void auto_save_recipients_to_contacts(
         [...send_recipients.to, ...send_recipients.cc, ...send_recipients.bcc],
-        { own_addresses: user?.email ? [user.email] : [] },
+        {
+          enabled: auto_save_contacts,
+          own_addresses: user?.email ? [user.email] : [],
+        },
       );
     }
 
@@ -1236,6 +1249,7 @@ export function use_forward_modal({
     preferences.undo_send_enabled,
     preferences.undo_send_seconds,
     preferences.auto_save_recent_recipients,
+    preferences_from_server,
     on_close,
     expires_at,
     plan_limits,
