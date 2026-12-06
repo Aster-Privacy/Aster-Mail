@@ -49,7 +49,7 @@ import {
 } from "./ratchet_identity_pin";
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import { is_address_identity_mode_enabled } from "./crypto_enforcement_policy";
-import { is_owner_pin_satisfied } from "./owner_pin_gate";
+import { owner_pin_admits } from "./owner_pin_gate";
 import {
   with_contact_lock,
   write_contact_entry,
@@ -363,8 +363,7 @@ async function resolve_directory_status(
   );
 
   if (standing_confirms(standing)) {
-    return (standing !== "current" ||
-      (await is_owner_pin_satisfied(peer.address, sender_identity_key))) &&
+    return (await owner_pin_admits(peer, sender_identity_key, standing)) &&
       (await remember_identity(peer, sender_identity_key)) !== "refused"
       ? "verified"
       : "unverified";

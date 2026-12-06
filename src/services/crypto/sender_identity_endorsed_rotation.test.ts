@@ -34,6 +34,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/services/crypto/owner_pin_gate", () => ({
   is_owner_pin_satisfied: vi.fn(async () => true),
+  owner_pin_admits: vi.fn(async () => true),
 }));
 
 vi.mock("@/services/crypto/crypto_enforcement_policy", async (original) => ({

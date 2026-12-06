@@ -1167,6 +1167,7 @@ export interface CommonTranslations {
   safety_number_mark_verified: string;
   safety_number_clear: string;
   safety_number_save_failed: string;
+  safety_number_unbound: string;
   couldnt_load: string;
   try_again_action: string;
   post_quantum_unavailable_title: string;
@@ -10488,6 +10489,7 @@ export interface ErrorTranslations {
   cannot_send_no_recovery_key: string;
   message_password_too_weak: string;
   recipient_key_untrusted: string;
+  recipient_handshake_weaker: string;
   recipient_key_unreadable: string;
   sent_copy_keys_missing: string;
   recipient_lane_key_refused: string;

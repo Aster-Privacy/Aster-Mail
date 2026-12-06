@@ -36,6 +36,7 @@ export const en: Translations = {
     safety_number_mark_verified: "Mark as verified",
     safety_number_clear: "Remove verification",
     safety_number_save_failed: "The verification wasn’t saved. Try again.",
+    safety_number_unbound: "You can’t verify this safety number yet because this contact’s encryption keys don’t match their account. Send them a message, then try again.",
     couldnt_load: "Couldn't load.",
     try_again_action: "Try again",
     merge_primary_label: "Primary",
@@ -11468,6 +11469,8 @@ export const en: Translations = {
       "The message password is too weak, so the message wasn't sent. Use at least 12 characters, and include a number, a symbol, or both uppercase and lowercase letters.",
     recipient_key_untrusted:
       "A recipient's encryption key changed, so the message wasn't sent. To send it, confirm the change with them another way, then choose Trust new key.",
+    recipient_handshake_weaker:
+      "A recipient's encryption keys now offer less protection than before, so the message wasn't sent. Ask them to open Aster or update their app, then try again.",
     sent_copy_keys_missing:
       "Your account has no published encryption keys, so the copy of this message in Sent might not open on your other devices.",
     recipient_lane_key_refused:

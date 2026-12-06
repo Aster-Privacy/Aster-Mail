@@ -6584,6 +6584,7 @@ export const id: Translations = {
     safety_number_mark_verified: "Tandai sebagai terverifikasi",
     safety_number_clear: "Hapus verifikasi",
     safety_number_save_failed: "Verifikasi tidak tersimpan. Coba lagi.",
+    safety_number_unbound: "Anda belum dapat memverifikasi nomor keamanan ini karena kunci enkripsi kontak ini tidak cocok dengan akunnya. Kirim pesan kepadanya, lalu coba lagi.",
     app_you_are_here: "Anda di sini",
     recovery_email_readable_notice:
       "Agar pesan verifikasi dan pengaturan ulang kata sandi dapat dikirim ke alamat ini, Aster Mail menyimpan salinan alamat tersebut yang dapat dibaca di server.",
@@ -7763,6 +7764,8 @@ export const id: Translations = {
       "Kata sandi pesan terlalu lemah, sehingga pesan tidak dikirim. Gunakan setidaknya 12 karakter dan sertakan angka, simbol, atau kombinasi huruf kapital dan huruf kecil.",
     recipient_key_untrusted:
       "Kunci enkripsi penerima berubah, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan perubahan tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    recipient_handshake_weaker:
+      "Kunci enkripsi penerima kini memberikan perlindungan yang lebih lemah daripada sebelumnya, sehingga pesan tidak dikirim. Minta penerima membuka Aster atau memperbarui aplikasinya, lalu coba lagi.",
     recipient_key_unreadable:
       "Kunci enkripsi penerima yang tersimpan tidak dapat dibaca di perangkat ini, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan kunci tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
     key_trust_check_failed:

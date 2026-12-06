@@ -38,11 +38,21 @@ const h = vi.hoisted(() => ({
   } | null,
   history_calls: 0,
   owner_pin_ok: true,
+  real_owner_gate: false,
 }));
 
-vi.mock("@/services/crypto/owner_pin_gate", () => ({
-  is_owner_pin_satisfied: vi.fn(async () => h.owner_pin_ok),
-}));
+vi.mock("@/services/crypto/owner_pin_gate", async (import_original) => {
+  const actual =
+    await import_original<typeof import("@/services/crypto/owner_pin_gate")>();
+
+  return {
+    ...actual,
+    owner_pin_admits: vi.fn(
+      async (...args: Parameters<typeof actual.owner_pin_admits>) =>
+        h.real_owner_gate ? actual.owner_pin_admits(...args) : h.owner_pin_ok,
+    ),
+  };
+});
 
 vi.mock("@/services/account_manager", () => ({
   get_current_account_id: async () => "acct-1",
@@ -141,6 +151,7 @@ import {
 } from "@/services/crypto/ratchet_identity_pin";
 import {
   IDENTITY_PIN_PREFIX,
+  OWNER_KEY_PIN_PREFIX,
   SENDER_HISTORY_PREFIX,
   canonical_storage_name,
   forget_stored_names,
@@ -218,6 +229,7 @@ function reset_all(): void {
   h.history = null;
   h.history_calls = 0;
   h.owner_pin_ok = true;
+  h.real_owner_gate = false;
   reset_storage_name_state();
   reset_contact_entry_state();
   clear_sender_identity_authentication_cache();
@@ -274,6 +286,87 @@ describe("sender identity authentication", () => {
     expect(
       await authenticate_sender_identity(SENDER, ROTATED_KEY, ROTATED_SENT_AT),
     ).toBe("verified");
+  });
+
+  it("does not verify a key in its published window when the owner pin does not bind it", async () => {
+    const { owner_pin_admits } =
+      await import("@/services/crypto/owner_pin_gate");
+
+    h.owner_pin_ok = false;
+    h.history = {
+      identity_keys: [CURRENT_KEY, ROTATED_KEY],
+      entries: dated([CURRENT_KEY, ROTATED_KEY]),
+      history_complete: true,
+    };
+
+    expect(
+      await authenticate_sender_identity(SENDER, ROTATED_KEY, ROTATED_SENT_AT),
+    ).toBe("unverified");
+    expect(vi.mocked(owner_pin_admits)).toHaveBeenCalledWith(
+      expect.objectContaining({ address: SENDER }),
+      ROTATED_KEY,
+      "in_window",
+    );
+    expect(history_entries()).toEqual([]);
+  });
+
+  describe("with the owner pin gate in place", () => {
+    async function seed_owner_pin(): Promise<void> {
+      place(
+        await canonical_storage_name(OWNER_KEY_PIN_PREFIX, "acct-1", SENDER),
+        { fingerprint: "a".repeat(40), pinned_at: 1 },
+      );
+    }
+
+    beforeEach(() => {
+      h.real_owner_gate = true;
+      h.history = {
+        identity_keys: [CURRENT_KEY, ROTATED_KEY],
+        entries: dated([CURRENT_KEY, ROTATED_KEY]),
+        history_complete: true,
+      };
+    });
+
+    it("verifies a rotated key in its window for a sender with no owner pin", async () => {
+      expect(
+        await authenticate_sender_identity(
+          SENDER,
+          ROTATED_KEY,
+          ROTATED_SENT_AT,
+        ),
+      ).toBe("verified");
+    });
+
+    it("verifies the current key for a sender with no owner pin", async () => {
+      expect(await authenticate_sender_identity(SENDER, CURRENT_KEY)).toBe(
+        "verified",
+      );
+    });
+
+    it("verifies a rotated key in its window that this device already verified", async () => {
+      await seed_owner_pin();
+      await seed_history(SENDER, [ROTATED_KEY]);
+
+      expect(
+        await authenticate_sender_identity(
+          SENDER,
+          ROTATED_KEY,
+          ROTATED_SENT_AT,
+        ),
+      ).toBe("verified");
+    });
+
+    it("does not verify a rotated key only the server vouches for once an owner key is pinned", async () => {
+      await seed_owner_pin();
+
+      expect(
+        await authenticate_sender_identity(
+          SENDER,
+          ROTATED_KEY,
+          ROTATED_SENT_AT,
+        ),
+      ).toBe("unverified");
+    });
   });
 
   it("does not verify a published key for mail received after it was retired", async () => {

@@ -55,6 +55,8 @@ export function rooted_field(address_rooted: boolean): { address_rooted?: true }
   return address_rooted ? { address_rooted: true } : {};
 }
 
+const HIGHEST_REMEMBERED_X3DH = 5;
+
 export function highest_x3dh_seen(
   stored: number | null | undefined,
   advertised: number | null | undefined,
@@ -66,6 +68,8 @@ export function highest_x3dh_seen(
       highest = Math.max(highest, Math.floor(value));
     }
   }
+
+  highest = Math.min(highest, HIGHEST_REMEMBERED_X3DH);
 
   return highest;
 }

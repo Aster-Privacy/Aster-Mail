@@ -34,6 +34,7 @@ export const es = {
     safety_number_mark_verified: "Marcar como verificado",
     safety_number_clear: "Quitar verificación",
     safety_number_save_failed: "No se guardó la verificación. Inténtalo de nuevo.",
+    safety_number_unbound: "Aún no puedes verificar este número de seguridad porque las claves de cifrado de este contacto no coinciden con su cuenta. Envíale un mensaje y vuelve a intentarlo.",
     couldnt_load: "No se pudo cargar.",
     try_again_action: "Reintentar",
     merge_primary_label: "Principal",
@@ -11750,6 +11751,8 @@ export const es = {
       "La contraseña del mensaje es demasiado débil, así que el mensaje no se envió. Usa al menos 12 caracteres e incluye un número, un símbolo o letras mayúsculas y minúsculas.",
     recipient_key_untrusted:
       "La clave de cifrado de un destinatario cambió, así que el mensaje no se envió. Para enviarlo, confirma el cambio con esa persona por otro medio y elige Confiar en la nueva clave.",
+    recipient_handshake_weaker:
+      "Las claves de cifrado de un destinatario ahora ofrecen menos protección que antes, así que el mensaje no se envió. Pide a esa persona que abra Aster o actualice su app y vuelve a intentarlo.",
     sent_copy_keys_missing:
       "Tu cuenta no tiene claves de cifrado publicadas, por lo que es posible que la copia de este mensaje en Enviados no se abra en tus otros dispositivos.",
     recipient_lane_key_refused:

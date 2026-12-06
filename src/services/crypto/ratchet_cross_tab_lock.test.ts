@@ -20,7 +20,12 @@
 //
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { with_cross_tab_lock } from "./ratchet_cross_tab_lock";
+import {
+  CrossTabLockTimeoutError,
+  with_cross_tab_lock,
+} from "./ratchet_cross_tab_lock";
+import { is_transient_decrypt_error } from "./decrypt_readiness";
+import { run_serialized_for_conversation } from "./ratchet_conversation";
 
 type Callback = () => Promise<unknown>;
 
@@ -123,7 +128,7 @@ describe("cross tab ratchet lock", () => {
     expect(await with_cross_tab_lock("conv", async () => "ran")).toBe("ran");
   });
 
-  it("stops waiting for a lock held too long and runs the task", async () => {
+  function held_lock(): void {
     install_locks(
       (_name, options) =>
         new Promise((_resolve, reject) => {
@@ -132,10 +137,63 @@ describe("cross tab ratchet lock", () => {
           );
         }),
     );
+  }
 
-    expect(await with_cross_tab_lock("conv", async () => "late", 5)).toBe(
-      "late",
+  it("never runs the task unlocked after waiting too long", async () => {
+    held_lock();
+    const task = vi.fn(async () => "late");
+
+    await expect(with_cross_tab_lock("conv", task, 5)).rejects.toBeInstanceOf(
+      CrossTabLockTimeoutError,
     );
+    expect(task).not.toHaveBeenCalled();
+  });
+
+  it("reports a lock wait timeout as a retryable decrypt failure", async () => {
+    held_lock();
+
+    const caught = await with_cross_tab_lock("conv", async () => 1, 5).catch(
+      (error: unknown) => error,
+    );
+
+    expect(is_transient_decrypt_error(caught)).toBe(true);
+  });
+
+  it("lets a later task run once a timed out wait has failed", async () => {
+    vi.useFakeTimers();
+    held_lock();
+    const task = vi.fn(async () => "first");
+    const first = run_serialized_for_conversation("queued", task).catch(
+      (error: unknown) => error,
+    );
+
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(await first).toBeInstanceOf(CrossTabLockTimeoutError);
+    expect(task).not.toHaveBeenCalled();
+
+    serial_locks();
+
+    expect(
+      await run_serialized_for_conversation("queued", async () => "second"),
+    ).toBe("second");
+  });
+
+  it("keeps a task that started under the lock running past the wait", async () => {
+    vi.useFakeTimers();
+    serial_locks();
+    const done = with_cross_tab_lock(
+      "conv",
+      () =>
+        new Promise<string>((resolve) => {
+          setTimeout(() => resolve("slow"), 20);
+        }),
+      5,
+    );
+
+    await vi.advanceTimersByTimeAsync(30);
+
+    expect(await done).toBe("slow");
   });
 
   it("runs the task only once", async () => {

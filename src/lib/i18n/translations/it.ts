@@ -35,6 +35,7 @@ export const it = {
     safety_number_mark_verified: "Segna come verificato",
     safety_number_clear: "Rimuovi verifica",
     safety_number_save_failed: "La verifica non è stata salvata. Riprova.",
+    safety_number_unbound: "Non puoi ancora verificare questo numero di sicurezza perché le chiavi di crittografia di questo contatto non corrispondono al suo account. Inviagli un messaggio, poi riprova.",
     couldnt_load: "Impossibile caricare.",
     try_again_action: "Riprova",
     merge_primary_label: "Principale",
@@ -11797,6 +11798,8 @@ export const it = {
       "La password del messaggio è troppo debole, quindi il messaggio non è stato inviato. Usa almeno 12 caratteri e includi un numero, un simbolo oppure lettere maiuscole e minuscole.",
     recipient_key_untrusted:
       "La chiave di crittografia di un destinatario è cambiata, quindi il messaggio non è stato inviato. Per inviarlo, conferma la modifica con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
+    recipient_handshake_weaker:
+      "Le chiavi di crittografia di un destinatario ora offrono meno protezione di prima, quindi il messaggio non è stato inviato. Chiedi a questa persona di aprire Aster o di aggiornare la sua app, poi riprova.",
     sent_copy_keys_missing:
       "Il tuo account non ha chiavi di crittografia pubblicate, quindi la copia di questo messaggio in Inviati potrebbe non aprirsi sugli altri dispositivi.",
     recipient_lane_key_refused:

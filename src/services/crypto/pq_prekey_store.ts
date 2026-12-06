@@ -640,15 +640,33 @@ export async function record_pq_prekey_consumed(
   await pq_consumed_log.record(key_id, ephemeral_b64);
 }
 
+async function drop_used_pq_secret(key_id: number): Promise<void> {
+  await delete_local_pq_secret(key_id);
+
+  if ((await delete_pq_secret_on_server(key_id)) === "failed") {
+    await pq_consumed_log.defer_delete(key_id).catch(() => undefined);
+  }
+}
+
+export async function retry_pq_prekey_deletes(): Promise<void> {
+  await pq_consumed_log
+    .retry_deletes(
+      async (key_id) =>
+        (await delete_pq_secret_on_server(key_id)) !== "failed",
+    )
+    .catch(() => undefined);
+}
+
 export async function consume_pq_prekey(
   key_id: number,
   ephemeral_b64: string,
 ): Promise<void> {
+  await retry_pq_prekey_deletes();
+
   try {
     await record_pq_prekey_consumed(key_id, ephemeral_b64);
   } finally {
-    await delete_local_pq_secret(key_id);
-    await delete_pq_secret_on_server(key_id);
+    await drop_used_pq_secret(key_id);
   }
 }
 
@@ -660,8 +678,7 @@ export async function refuse_used_pq_prekey(
     return false;
   }
 
-  await delete_local_pq_secret(key_id);
-  await delete_pq_secret_on_server(key_id);
+  await drop_used_pq_secret(key_id);
 
   return true;
 }

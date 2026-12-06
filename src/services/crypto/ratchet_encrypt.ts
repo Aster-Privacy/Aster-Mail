@@ -116,7 +116,11 @@ import {
   bound_initiator_fields,
   bound_recipient_fields,
   note_handshake_downgrade,
+  note_stripped_lane_pq,
   same_published_bundle,
+  settle_rejected_bundle,
+  started_without_one_time_prekey,
+  verified_handshake_ceiling,
   strip_account_binding,
 } from "./handshake_keys/send_binding";
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
@@ -198,7 +202,7 @@ async function verify_address_entry_bundle(
     owner_pin,
     flagged_untrusted,
     accepted_by_user: false,
-    owner_public_key: null,
+    owner_public_key: directory.owner_public_key ?? null,
     self_bound: true,
   };
 }
@@ -531,7 +535,7 @@ async function start_session_with_fresh_bundle(
     (candidate) => Boolean(candidate.ec_one_time_prekey),
   );
 
-  if (outcome.withheld) {
+  if (outcome.withheld || started_without_one_time_prekey(outcome.started)) {
     record_peer_identity_event(bundle_peer, "downgraded");
   }
 
@@ -744,25 +748,29 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw await pin_read_failure(bundle_peer);
       }
 
+      const pq_refused = !signs_pq && floor.pq_signed_seen;
       const pq_downgraded =
-        bundle_is_downgraded(bundle) ||
+        pq_refused ||
         (!advertises_pq && floor.pq_seen) ||
-        (!signs_pq && floor.pq_signed_seen);
+        bundle_is_downgraded(bundle);
 
       const bundle_rejected =
         pq_downgraded || is_bundle_verification_rejected(bundle_verification);
 
       if (bundle_rejected) {
         if (pq_downgraded) {
-          record_peer_identity_event(bundle_peer, "downgraded");
-          console.warn(
-            "ratchet prekey bundle dropped its post-quantum key; routing via PGP",
-          );
+          console.warn("ratchet prekey bundle dropped its post-quantum key");
         } else if (import.meta.env.DEV) {
-          console.warn(
-            "ratchet prekey bundle failed verification; routing via PGP",
-          );
+          console.warn("ratchet prekey bundle failed verification");
         }
+
+        settle_rejected_bundle(bundle_peer, floor, {
+          downgraded: pq_downgraded,
+          verified:
+            pq_refused &&
+            bundle_verification.verdict === "verified" &&
+            !is_bundle_verification_rejected(bundle_verification),
+        });
 
         return null;
       }
@@ -810,7 +818,12 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw await pin_read_failure(bundle_peer);
       }
 
-      const remembered_version = pinned_floor.x3dh_version;
+      const remembered_version = verified_handshake_ceiling(
+        bundle_peer,
+        pinned_floor.x3dh_version,
+        bundle,
+        covers_pq,
+      );
 
       const outcome = await start_session_with_fresh_bundle(
         conversation_id,
@@ -871,6 +884,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
           "recovery lane lacks a post-quantum key; routing via PGP fallback",
         );
       }
+
+      await note_stripped_lane_pq(recipient_email, local_bundle);
 
       return null;
     }

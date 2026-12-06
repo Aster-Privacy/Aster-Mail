@@ -35,6 +35,8 @@ import {
 import { compute_safety_number, hex_fingerprint_bytes } from "./safety_number";
 import { get_vault_from_memory } from "./memory_key_store";
 import { held_public_key_armored } from "./ensure_pgp_key_published";
+import { is_pinned_identity_bound_to_owner } from "./safety_number_binding";
+import { note_hand_verified_pin_in_lock } from "./sender_history_source";
 
 import { api_client } from "@/services/api/client";
 import {
@@ -238,44 +240,59 @@ export async function load_safety_number(
   }
 }
 
+export type SafetyNumberConfirmation = "verified" | "unbound" | "failed";
+
 export async function mark_safety_number_verified(
   view: SafetyNumberView,
-): Promise<boolean> {
+): Promise<SafetyNumberConfirmation> {
   try {
+    if (
+      !(await is_pinned_identity_bound_to_owner(
+        view.email,
+        view.contact_fingerprint,
+        view.unpinned_key,
+      ))
+    ) {
+      return "unbound";
+    }
+
     if (view.unpinned_key) {
       const status = await check_owner_key_pin(view.email, view.unpinned_key);
 
-      if (status !== "first" && status !== "ok") return false;
+      if (status !== "first" && status !== "ok") return "failed";
     }
 
     if (
       (await pinned_contact_fingerprint(view.email)) !==
       view.contact_fingerprint
     ) {
-      return false;
+      return "failed";
     }
     if ((await own_account_fingerprint()) !== view.own_fingerprint) {
-      return false;
+      return "failed";
     }
 
     const slot = await open_contact(view.email);
 
-    if (!slot) return false;
+    if (!slot) return "failed";
 
-    await with_contact_lock(slot, () =>
-      write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
+    await with_contact_lock(slot, async () => {
+      await write_contact_entry(SAFETY_NUMBER_VERIFIED_PREFIX, slot, {
         own_fingerprint: view.own_fingerprint,
         contact_fingerprint: view.contact_fingerprint,
         verified_at: Date.now(),
-      } satisfies StoredVerification),
-    );
+      } satisfies StoredVerification);
+      await note_hand_verified_pin_in_lock(view.email, slot).catch(
+        () => undefined,
+      );
+    });
   } catch {
-    return false;
+    return "failed";
   }
 
   notify(view.email);
 
-  return true;
+  return "verified";
 }
 
 export async function clear_safety_number_verification(

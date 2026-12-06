@@ -24,10 +24,43 @@ const h = vi.hoisted(() => ({
   pin: null as { fingerprint: string; conflict: boolean } | "unreadable" | null,
   bound: true,
   bound_calls: [] as Array<[string, string]>,
+  remembered: [] as string[],
+  identity_pin: null as {
+    fingerprint: string;
+    rotated: boolean;
+  } | null,
+  confirmed: [] as string[],
+  store: new Map<string, unknown>(),
 }));
 
 vi.mock("./ratchet_identity_pin", () => ({
   lookup_owner_key_pin: async () => h.pin,
+  read_sender_history: async () => ({ state: "found", value: h.remembered }),
+  lookup_identity_pin_record: async () => h.identity_pin,
+  first_contact_standing: async (_pin_id: string, identity_key: string) =>
+    h.confirmed.includes(identity_key) ? "confirmed" : "absent",
+}));
+
+vi.mock("./contact_entries", () => ({
+  read_contact_entry: async (prefix: string) =>
+    h.store.has(prefix)
+      ? { state: "found", value: h.store.get(prefix), conflict: false }
+      : { state: "absent" },
+  write_contact_entry: async (
+    prefix: string,
+    _slot: unknown,
+    value: unknown,
+  ) => {
+    h.store.set(prefix, value);
+  },
+  with_contact_lock: async (_slot: unknown, task: () => Promise<unknown>) =>
+    task(),
+}));
+
+vi.mock("./key_manager_core", () => ({
+  base64_to_array: (value: string) => new TextEncoder().encode(value),
+  compute_hash: async (bytes: Uint8Array) =>
+    `fp:${new TextDecoder().decode(bytes)}`,
 }));
 
 vi.mock("./ratchet_encrypt", () => ({
@@ -41,14 +74,22 @@ vi.mock("./ratchet_encrypt", () => ({
   },
 }));
 
-import { is_owner_pin_satisfied } from "./owner_pin_gate";
+import { is_owner_pin_satisfied, owner_pin_admits } from "./owner_pin_gate";
+import { note_hand_verified_pin_in_lock } from "./sender_history_source";
+import type { ContactSlot } from "./contact_entries";
+
+function reset(): void {
+  h.pin = null;
+  h.bound = true;
+  h.bound_calls = [];
+  h.remembered = [];
+  h.identity_pin = null;
+  h.confirmed = [];
+  h.store.clear();
+}
 
 describe("is_owner_pin_satisfied", () => {
-  beforeEach(() => {
-    h.pin = null;
-    h.bound = true;
-    h.bound_calls = [];
-  });
+  beforeEach(reset);
 
   it("accepts any key when no owner key is pinned", async () => {
     h.bound = false;
@@ -83,5 +124,110 @@ describe("is_owner_pin_satisfied", () => {
     h.pin = { fingerprint: "AAAA", conflict: false };
     expect(await is_owner_pin_satisfied("peer@example.com", null)).toBe(false);
     expect(h.bound_calls).toEqual([]);
+  });
+});
+
+describe("owner_pin_admits", () => {
+  const peer = {
+    address: "peer@example.com",
+    slot: {} as ContactSlot,
+  };
+
+  beforeEach(() => {
+    reset();
+    h.pin = { fingerprint: "AAAA", conflict: false };
+    h.bound = false;
+    h.remembered = ["old-ik"];
+  });
+
+  async function record_while_bound(identity_key: string): Promise<void> {
+    h.bound = true;
+    expect(await owner_pin_admits(peer, identity_key, "current")).toBe(true);
+    h.bound = false;
+  }
+
+  it("admits any key when no owner key is pinned", async () => {
+    h.pin = null;
+    h.remembered = [];
+
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(true);
+    expect(await owner_pin_admits(peer, "ik", "current")).toBe(true);
+  });
+
+  it("admits a rotated key in its window that was recorded under the owner pin", async () => {
+    await record_while_bound("old-ik");
+
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(true);
+  });
+
+  it("refuses an untagged remembered key the owner pin never bound", async () => {
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(false);
+  });
+
+  it("admits an untagged remembered key that is still the pinned identity", async () => {
+    h.identity_pin = { fingerprint: "fp:old-ik", rotated: false };
+
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(true);
+
+    h.identity_pin = { fingerprint: "fp:old-ik", rotated: true };
+
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(false);
+  });
+
+  it("keeps a key the user confirmed by hand", async () => {
+    h.confirmed = ["old-ik"];
+
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(true);
+  });
+
+  it("keeps a key verified by safety number after the pin moves on", async () => {
+    h.identity_pin = { fingerprint: "fp:old-ik", rotated: false };
+    await note_hand_verified_pin_in_lock(peer.address, peer.slot);
+    h.identity_pin = { fingerprint: "fp:new-ik", rotated: false };
+
+    expect(h.store.get("ratchet_sender_identity_source_")).toEqual({
+      "fp:old-ik": "verified",
+    });
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(true);
+  });
+
+  it("never downgrades a hand verified key to an owner pin tag", async () => {
+    h.identity_pin = { fingerprint: "fp:old-ik", rotated: false };
+    await note_hand_verified_pin_in_lock(peer.address, peer.slot);
+    await record_while_bound("old-ik");
+
+    expect(h.store.get("ratchet_sender_identity_source_")).toEqual({
+      "fp:old-ik": "verified",
+    });
+  });
+
+  it("does not admit a tagged key this device no longer remembers", async () => {
+    await record_while_bound("old-ik");
+    h.remembered = [];
+
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(false);
+  });
+
+  it("refuses a rotated key this device never verified", async () => {
+    await record_while_bound("other-ik");
+    h.remembered = [];
+
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(false);
+  });
+
+  it("keeps the current key bound to the owner signature", async () => {
+    expect(await owner_pin_admits(peer, "old-ik", "current")).toBe(false);
+    expect(
+      await owner_pin_admits({ ...peer, slot: null }, "old-ik", "in_window"),
+    ).toBe(false);
+  });
+
+  it("refuses a remembered key when the pin is unreadable or in conflict", async () => {
+    await record_while_bound("old-ik");
+    h.pin = "unreadable";
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(false);
+
+    h.pin = { fingerprint: "AAAA", conflict: true };
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(false);
   });
 });

@@ -34,6 +34,7 @@ export const nl = {
     safety_number_mark_verified: "Markeren als geverifieerd",
     safety_number_clear: "Verificatie verwijderen",
     safety_number_save_failed: "De verificatie is niet opgeslagen. Probeer het opnieuw.",
+    safety_number_unbound: "Je kunt dit veiligheidsnummer nog niet verifiëren, omdat de versleutelingssleutels van dit contact niet overeenkomen met zijn account. Stuur een bericht en probeer het daarna opnieuw.",
     couldnt_load: "Laden mislukt.",
     try_again_action: "Opnieuw proberen",
     merge_primary_label: "Primair",
@@ -11760,6 +11761,8 @@ export const nl = {
       "Het berichtwachtwoord is te zwak, dus het bericht is niet verstuurd. Gebruik minstens 12 tekens met een cijfer, een symbool of hoofdletters en kleine letters.",
     recipient_key_untrusted:
       "De versleutelingssleutel van een ontvanger is gewijzigd, dus het bericht is niet verstuurd. Bevestig de wijziging op een andere manier en kies daarna Nieuwe sleutel vertrouwen.",
+    recipient_handshake_weaker:
+      "De versleutelingssleutels van een ontvanger bieden nu minder bescherming dan eerst, dus het bericht is niet verstuurd. Vraag de ontvanger Aster te openen of de app bij te werken en probeer het daarna opnieuw.",
     sent_copy_keys_missing:
       "Je account heeft geen gepubliceerde versleutelingssleutels, dus de kopie van dit bericht in Verzonden opent mogelijk niet op je andere apparaten.",
     recipient_lane_key_refused:

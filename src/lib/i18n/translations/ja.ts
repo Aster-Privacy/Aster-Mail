@@ -34,6 +34,7 @@ export const ja = {
     safety_number_mark_verified: "確認済みにする",
     safety_number_clear: "確認を解除",
     safety_number_save_failed: "確認を保存できませんでした。もう一度お試しください。",
+    safety_number_unbound: "この連絡先の暗号化キーがアカウントと一致しないため、この安全番号はまだ確認できません。メッセージを送信してから、もう一度お試しください。",
     couldnt_load: "読み込めませんでした。",
     try_again_action: "再試行",
     merge_primary_label: "メイン",
@@ -11484,6 +11485,8 @@ export const ja = {
       "メッセージのパスワードが弱すぎるため、メッセージは送信されませんでした。12 文字以上で、数字、記号、または大文字と小文字の両方を含めてください。",
     recipient_key_untrusted:
       "受信者の暗号鍵が変更されたため、メッセージは送信されませんでした。送信するには、別の方法で相手に変更を確認してから、「新しい鍵を信頼」を選択してください。",
+    recipient_handshake_weaker:
+      "受信者の暗号鍵の保護レベルが以前より低くなっているため、メッセージは送信されませんでした。相手に Aster を開くかアプリを更新するよう依頼してから、もう一度お試しください。",
     sent_copy_keys_missing:
       "アカウントの暗号化キーが公開されていないため、送信済みにあるこのメッセージのコピーは他のデバイスで開けない場合があります。",
     recipient_lane_key_refused:
