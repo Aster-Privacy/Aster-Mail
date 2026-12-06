@@ -82,6 +82,7 @@ import { without_refused_public_keks } from "@/services/format_retirement/keys";
 import { HASH_ALG } from "@/services/crypto/constants";
 import { get_active_translations } from "@/lib/i18n/translations";
 import {
+  forget_decrypt_attempts,
   note_decrypt_key_change,
   register_keys_settled_probe,
 } from "@/services/crypto/decrypt_readiness";
@@ -886,6 +887,7 @@ export function on_keys_ready(callback: () => void): () => void {
 }
 
 register_keys_settled_probe(() => are_keys_ready() && vault_in_memory !== null);
+on_vault_cleared(forget_decrypt_attempts);
 
 const KEYS_READY_WAIT_MS = 15000;
 
