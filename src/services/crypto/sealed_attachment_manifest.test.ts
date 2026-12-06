@@ -278,7 +278,9 @@ describe("sealed attachment list", () => {
     const genuine = crypto.getRandomValues(new Uint8Array(256));
     const { plan } = await send([make_attachment(genuine)]);
     const unbound = await seal_without_aad(plan.manifest[0].key, genuine);
-    const { sha256: _dropped, ...unhashed } = plan.manifest[0];
+    const unhashed: Record<string, unknown> = { ...plan.manifest[0] };
+
+    delete unhashed.sha256;
 
     register_sealed_attachment_manifest(ITEM, [unhashed]);
 
