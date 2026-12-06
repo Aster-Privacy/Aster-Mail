@@ -338,19 +338,16 @@ export async function delete_ratchet_state(
   }
 }
 
-export async function list_ratchet_conversations(): Promise<string[]> {
-  try {
-    const storage_key = await get_storage_encryption_key();
-    const uid = await current_account_uid();
-    const index = await encrypted_get<string[]>(
-      index_key_for(uid),
-      storage_key,
-    );
+export async function read_ratchet_index(): Promise<string[]> {
+  const storage_key = await get_storage_encryption_key();
+  const uid = await current_account_uid();
+  const index = await encrypted_get<string[]>(index_key_for(uid), storage_key);
 
-    return index || [];
-  } catch {
-    return [];
-  }
+  return index || [];
+}
+
+export async function list_ratchet_conversations(): Promise<string[]> {
+  return read_ratchet_index().catch(() => []);
 }
 
 async function clear_unscoped_ratchet_states(): Promise<void> {

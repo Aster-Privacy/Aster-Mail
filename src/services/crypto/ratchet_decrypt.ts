@@ -80,10 +80,10 @@ import { claim_bootstrap, type BootstrapClaim } from "./bootstrap_replay";
 import {
   claim_lane_nonce,
   lookup_lane_sender_pin,
-  pin_lane_sender,
 } from "./ratchet_lane_sender_pin";
 import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
+import { lane_commitment, settle_lane_pin } from "./ratchet_lane_commitment";
 import {
   open_recovery_lane,
   open_unauthenticated_recovery_lane,
@@ -1185,6 +1185,7 @@ interface RecoveredLanePlaintext {
   conversation_id: string;
   snonce: string;
   sent_at: number;
+  committed: boolean;
 }
 
 async function try_recovery_lanes(
@@ -1248,6 +1249,7 @@ async function try_recovery_lane(
         message_key,
       ),
       binding: opened.binding,
+      committed: data.kc !== undefined && data.kc !== null,
       opened_with: opened.opened_with,
       conversation_id,
       snonce: opened.binding === "none" ? "" : (data.recovery?.snonce ?? ""),
@@ -2014,6 +2016,7 @@ async function decrypt_ratchet_for_recipient(
             sender_identity_key,
             vault,
           ),
+          loaded_ratchet?.is_key_committed() === true,
         );
       }
 
@@ -2051,6 +2054,7 @@ async function decrypt_ratchet_for_recipient(
                 sender_identity_key,
                 refreshed.vault,
               ),
+              loaded_ratchet?.is_key_committed() === true,
             );
           }
         }
@@ -2246,6 +2250,7 @@ async function trusted_lane_plaintext(
   account_unbound: boolean,
   sent_at: number | undefined,
   own_sender: boolean,
+  session_committed: boolean,
 ): Promise<RatchetSessionPlaintext> {
   const pin_id = sender_email.trim().toLowerCase();
   const verdict = recovery_lane_verdict({
@@ -2266,6 +2271,7 @@ async function trusted_lane_plaintext(
       sender_identity_key,
     ),
     sender_pin: await lookup_lane_sender_pin(pin_id),
+    commitment: await lane_commitment(pin_id, recovered, session_committed),
   });
 
   if (verdict === "refused") {
@@ -2281,7 +2287,7 @@ async function trusted_lane_plaintext(
     key_standing !== undefined && !standing_confirms(key_standing);
 
   if (verdict === "confirmed") {
-    if (recovered.binding === "transcript") await pin_lane_sender(pin_id);
+    await settle_lane_pin(pin_id, recovered);
   } else {
     mark_unauthenticated_plaintext(recovered.plaintext, message_key);
   }

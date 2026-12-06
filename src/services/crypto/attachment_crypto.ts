@@ -393,7 +393,9 @@ export async function encrypt_attachments_for_send(
       const internal_nonce = array_to_base64(nonce);
 
       results.push({
-        encrypted_data: outside_copy ? outside_copy.encrypted_data : internal_data,
+        encrypted_data: outside_copy
+          ? outside_copy.encrypted_data
+          : internal_data,
         data_nonce: outside_copy ? outside_copy.data_nonce : internal_nonce,
         sender_encrypted_meta: sender_meta.encrypted,
         sender_meta_nonce: array_to_base64(meta_nonce_placeholder),
@@ -947,9 +949,11 @@ async function decrypt_listed_attachment_data(
       session_key,
       encrypted_data,
     )
-    .catch(() =>
-      decrypt_aes_gcm_with_fallback(session_key, encrypted_data, nonce),
-    )
+    .catch((caught: unknown) => {
+      if (entry.sealed) throw caught;
+
+      return decrypt_aes_gcm_with_fallback(session_key, encrypted_data, nonce);
+    })
     .catch((caught: unknown) => {
       if (!entry.sealed) throw caught;
 
@@ -983,7 +987,9 @@ function read_unencrypted_attachment(data_b64: string): ArrayBuffer {
   const bytes = base64_to_array(data_b64);
 
   if (bytes.byteLength === 0) {
-    throw new Error("attachment payload is empty; storage fetch failed upstream");
+    throw new Error(
+      "attachment payload is empty; storage fetch failed upstream",
+    );
   }
 
   return bytes.buffer.slice(

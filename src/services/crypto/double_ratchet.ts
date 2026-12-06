@@ -218,9 +218,10 @@ function header_skip_total(state: RatchetState, header: MessageHeader): number {
 
 function bound_session_field(session_binding: Uint8Array | null | undefined): {
   session_binding?: string;
+  header_bound?: boolean;
 } {
   return session_binding
-    ? { session_binding: array_to_base64(session_binding) }
+    ? { session_binding: array_to_base64(session_binding), header_bound: true }
     : {};
 }
 
@@ -994,6 +995,10 @@ export class DoubleRatchet {
     if (!this.state.remote_identity_key && bootstrap.recipient_identity_key) {
       this.state.remote_identity_key = bootstrap.recipient_identity_key;
     }
+  }
+
+  is_key_committed(): boolean {
+    return this.state.key_committed === true;
   }
 
   get_remote_identity_key(): string | null {

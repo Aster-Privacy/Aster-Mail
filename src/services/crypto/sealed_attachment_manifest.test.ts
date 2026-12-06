@@ -220,6 +220,72 @@ describe("sealed attachment list", () => {
     expect(meta.filename).toBe("report.bin");
   });
 
+  async function seal_without_aad(key_b64: string, data: Uint8Array) {
+    const nonce = crypto.getRandomValues(new Uint8Array(12));
+    const key = await crypto.subtle.importKey(
+      "raw",
+      Uint8Array.from(atob(key_b64), (c) => c.charCodeAt(0)),
+      { name: "AES-GCM" },
+      false,
+      ["encrypt"],
+    );
+    const sealed = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: nonce },
+      key,
+      data,
+    );
+
+    return {
+      data: btoa(String.fromCharCode(...new Uint8Array(sealed))),
+      nonce: btoa(String.fromCharCode(...nonce)),
+    };
+  }
+
+  it("refuses sealed bytes written without the attachment binding", async () => {
+    const genuine = crypto.getRandomValues(new Uint8Array(256));
+    const { plan } = await send([make_attachment(genuine)]);
+    const unbound = await seal_without_aad(plan.manifest[0].key, genuine);
+
+    register_sealed_attachment_manifest(ITEM, plan.manifest);
+
+    await expect(
+      decrypt_attachment_data(unbound.data, unbound.nonce, "", ITEM, 0),
+    ).rejects.toBeInstanceOf(AttachmentIntegrityError);
+  });
+
+  it("refuses a sealed attachment moved to another slot", async () => {
+    const shared = crypto.getRandomValues(new Uint8Array(128));
+    const { plan, encrypted } = await send([
+      make_attachment(shared, "a.bin"),
+      make_attachment(shared, "b.bin"),
+    ]);
+    const manifest = plan.manifest.map((entry) => ({
+      ...entry,
+      key: plan.manifest[1].key,
+    }));
+
+    register_sealed_attachment_manifest(ITEM, manifest);
+
+    await expect(
+      decrypt_attachment_data(
+        encrypted[1].encrypted_data,
+        encrypted[1].data_nonce,
+        "",
+        ITEM,
+        0,
+      ),
+    ).rejects.toBeInstanceOf(AttachmentIntegrityError);
+    await expect(
+      decrypt_attachment_data(
+        encrypted[1].encrypted_data,
+        encrypted[1].data_nonce,
+        "",
+        ITEM,
+        1,
+      ),
+    ).resolves.toBeDefined();
+  });
+
   it("rejects a malformed list and leaves the message unsealed", () => {
     expect(register_sealed_attachment_manifest(ITEM, [{ seq: 0 }])).toBe(false);
     expect(register_sealed_attachment_manifest(ITEM, [])).toBe(false);
