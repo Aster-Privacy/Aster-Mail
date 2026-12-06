@@ -23,7 +23,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   noted: [] as Array<[string, string, string, number]>,
-  note_outcome: "ok" as "ok" | "refused" | "throws",
+  note_outcome: "recorded" as
+    "recorded" | "covered" | "refused" | "retry" | "throws",
 }));
 
 vi.mock("./encrypted_storage", () => ({
@@ -67,10 +68,20 @@ vi.mock("./ratchet_identity_pin", () => ({
     identity_key: string,
     at: number,
   ) => {
+    h.noted.push([pin_id, floor_key, identity_key, at]);
+
+    return true;
+  },
+  settle_account_bound_opening: async (
+    pin_id: string,
+    floor_key: string,
+    identity_key: string,
+    at: number,
+  ) => {
     if (h.note_outcome === "throws") throw new Error("pin storage closed");
     h.noted.push([pin_id, floor_key, identity_key, at]);
 
-    return h.note_outcome === "ok";
+    return h.note_outcome;
   },
 }));
 
@@ -123,7 +134,7 @@ async function empty_pool_session() {
 beforeEach(() => {
   h.store.clear();
   h.noted = [];
-  h.note_outcome = "ok";
+  h.note_outcome = "recorded";
 });
 
 describe("a session opened without a one-time prekey", () => {
@@ -225,7 +236,7 @@ describe("the account bound floor for a weak start", () => {
   });
 
   it("keeps the deferred floor when recording fails and settles it on a later message", async () => {
-    for (const outcome of ["refused", "throws"] as const) {
+    for (const outcome of ["retry", "throws"] as const) {
       h.store.clear();
       h.noted = [];
 
@@ -245,7 +256,7 @@ describe("the account bound floor for a weak start", () => {
       await settle_answered_floor(PEER, receiver);
       expect(h.store.size).toBe(1);
 
-      h.note_outcome = "ok";
+      h.note_outcome = "recorded";
       await receiver.decrypt(await sender.encrypt("later"));
       await settle_answered_floor(PEER, receiver);
 
@@ -257,6 +268,51 @@ describe("the account bound floor for a weak start", () => {
       ]);
       expect(h.store.size).toBe(0);
     }
+  });
+
+  it("drops a deferred floor the pin already covers or will never accept", async () => {
+    for (const outcome of ["covered", "refused"] as const) {
+      h.store.clear();
+      h.note_outcome = outcome;
+
+      const { sender, receiver } = await empty_pool_session();
+
+      await record_bound_opening(
+        true,
+        PEER,
+        "me@astermail.org",
+        PEER_KEY,
+        1000,
+      );
+      await sender.decrypt(await receiver.encrypt("reply"));
+      await receiver.decrypt(await sender.encrypt("answer"));
+      await settle_answered_floor(PEER, receiver);
+
+      expect(h.store.size).toBe(0);
+
+      const attempts = h.noted.length;
+
+      await receiver.decrypt(await sender.encrypt("later"));
+      await settle_answered_floor(PEER, receiver);
+      expect(h.noted).toHaveLength(attempts);
+    }
+  });
+
+  it("stops retrying a deferred floor after five failed attempts", async () => {
+    const { sender, receiver } = await empty_pool_session();
+
+    await record_bound_opening(true, PEER, "me@astermail.org", PEER_KEY, 1000);
+    await sender.decrypt(await receiver.encrypt("reply"));
+
+    h.note_outcome = "retry";
+
+    for (let i = 0; i < 7; i += 1) {
+      await receiver.decrypt(await sender.encrypt(`message ${i}`));
+      await settle_answered_floor(PEER, receiver);
+    }
+
+    expect(h.noted).toHaveLength(5);
+    expect(h.store.size).toBe(0);
   });
 
   it("settles the floor when the answer opens on an archived copy of the session", async () => {

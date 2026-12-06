@@ -30,14 +30,17 @@ import {
 import {
   note_account_bound_opening,
   open_pin_contact,
+  settle_account_bound_opening,
 } from "./ratchet_identity_pin";
 import { WEAK_BOOTSTRAP_FLOOR_PREFIX } from "./storage_key_names";
 
-type PendingFloor = { identity_key: string; at: number };
+type PendingFloor = { identity_key: string; at: number; tries?: number };
 
 type PendingFloors = Record<string, PendingFloor>;
 
 const MAX_PENDING_FLOORS = 8;
+
+const MAX_SETTLE_TRIES = 5;
 
 function pending_floors(value: unknown): PendingFloors {
   const floors: PendingFloors = {};
@@ -47,10 +50,13 @@ function pending_floors(value: unknown): PendingFloors {
   }
 
   for (const [floor_key, entry] of Object.entries(value)) {
-    const { identity_key, at } = (entry ?? {}) as Partial<PendingFloor>;
+    const { identity_key, at, tries } = (entry ?? {}) as Partial<PendingFloor>;
 
     if (typeof identity_key === "string" && typeof at === "number") {
-      floors[floor_key] = { identity_key, at };
+      floors[floor_key] =
+        typeof tries === "number" && tries > 0
+          ? { identity_key, at, tries }
+          : { identity_key, at };
     }
   }
 
@@ -152,11 +158,11 @@ async function read_due_floors(
   );
 }
 
-async function drop_settled_floors(
+async function update_due_floors(
   slot: ContactSlot,
-  settled: Array<[string, PendingFloor]>,
-): Promise<void> {
-  await with_contact_lock(slot, async () => {
+  results: Array<[string, PendingFloor, boolean]>,
+): Promise<boolean> {
+  return with_contact_lock(slot, async () => {
     const read = await read_contact_entry<unknown>(
       WEAK_BOOTSTRAP_FLOOR_PREFIX,
       slot,
@@ -164,24 +170,36 @@ async function drop_settled_floors(
       merge_floors,
     );
 
-    if (read.state !== "found") return;
+    if (read.state !== "found") return read.state === "absent";
 
     const floors = pending_floors(read.value);
+    let cleared = true;
 
-    for (const [floor_key, pending] of settled) {
+    for (const [floor_key, pending, done] of results) {
       const current = floors[floor_key];
 
       if (
-        current?.identity_key === pending.identity_key &&
-        current.at === pending.at
+        current?.identity_key !== pending.identity_key ||
+        current.at !== pending.at
       ) {
+        continue;
+      }
+
+      const tries = (current.tries ?? 0) + 1;
+
+      if (done || tries >= MAX_SETTLE_TRIES) {
         delete floors[floor_key];
+      } else {
+        floors[floor_key] = { ...current, tries };
+        cleared = false;
       }
     }
 
     await (Object.keys(floors).length > 0
       ? write_contact_entry(WEAK_BOOTSTRAP_FLOOR_PREFIX, slot, floors)
       : delete_contact_entry(WEAK_BOOTSTRAP_FLOOR_PREFIX, slot));
+
+    return cleared;
   });
 }
 
@@ -213,21 +231,22 @@ export async function settle_answered_floor(
 
     if (due === null) return;
 
-    const settled: Array<[string, PendingFloor]> = [];
+    const results: Array<[string, PendingFloor, boolean]> = [];
 
     for (const [floor_key, pending] of due) {
-      const noted = await note_account_bound_opening(
+      const outcome = await settle_account_bound_opening(
         pin_id,
         floor_key,
         identity_key,
         pending.at,
-      ).catch(() => false);
+      ).catch(() => "retry" as const);
 
-      if (noted) settled.push([floor_key, pending]);
+      results.push([floor_key, pending, outcome !== "retry"]);
     }
 
-    if (settled.length > 0) await drop_settled_floors(slot, settled);
-    if (settled.length === due.length) remember_settled(marker);
+    if (due.length === 0 || (await update_due_floors(slot, results))) {
+      remember_settled(marker);
+    }
   } catch {
     return;
   }

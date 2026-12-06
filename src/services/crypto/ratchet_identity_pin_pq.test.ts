@@ -52,6 +52,7 @@ import {
   check_and_pin_identity,
   note_account_bound_opening,
   read_peer_downgrade_floor,
+  settle_account_bound_opening,
 } from "@/services/crypto/ratchet_identity_pin";
 import {
   clear_ratchet_verification_status,
@@ -238,6 +239,29 @@ describe("ratchet identity pin pq memory and failure modes", () => {
     const floor = await read_peer_downgrade_floor("mona");
 
     expect(floor !== "unreadable" && floor.bound_at).toEqual({});
+  });
+
+  it("tells a covered opening apart from one the pin refuses or cannot take yet", async () => {
+    await check_and_pin_identity("otto", KEY_A, true, false, false, 4);
+
+    expect(
+      await settle_account_bound_opening("otto", "me@x", KEY_A, 2000),
+    ).toBe("recorded");
+    expect(
+      await settle_account_bound_opening("otto", "me@x", KEY_A, 2000),
+    ).toBe("covered");
+    expect(
+      await settle_account_bound_opening("otto", "me@x", KEY_A, 3000),
+    ).toBe("covered");
+    expect(
+      await settle_account_bound_opening("otto", "me@x", KEY_B, 1000),
+    ).toBe("refused");
+    expect(await settle_account_bound_opening("otto", "me@x", KEY_A, 0)).toBe(
+      "refused",
+    );
+    expect(
+      await settle_account_bound_opening("unpinned", "me@x", KEY_A, 1000),
+    ).toBe("retry");
   });
 
   it("does not create a pin from an opening", async () => {
