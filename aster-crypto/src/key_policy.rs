@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-use pgp::composed::{Deserializable, SignedPublicKey};
 use pgp::crypto::public_key::PublicKeyAlgorithm;
 use pgp::types::{KeyVersion, PublicKeyTrait};
 
@@ -39,7 +38,7 @@ fn packet_is_known_bad(version: KeyVersion, algorithm: PublicKeyAlgorithm) -> bo
 }
 
 pub fn is_known_bad_published_key(armored_public_key: &str) -> bool {
-    let Ok((signed_public_key, _)) = SignedPublicKey::from_string(armored_public_key) else {
+    let Some(signed_public_key) = crate::keys::parsed_public_key(armored_public_key) else {
         return false;
     };
 
@@ -59,7 +58,7 @@ pub fn is_known_bad_published_key(armored_public_key: &str) -> bool {
 }
 
 pub fn ensure_publishable_key(armored_public_key: &str) -> Result<()> {
-    if SignedPublicKey::from_string(armored_public_key).is_err() {
+    if crate::keys::parsed_public_key(armored_public_key).is_none() {
         return Err(CryptoError::InvalidKeyFormat(
             "the public key cannot be parsed, so it cannot be checked before publishing".into(),
         ));
