@@ -887,7 +887,9 @@ export function on_keys_ready(callback: () => void): () => void {
 }
 
 register_keys_settled_probe(() => are_keys_ready() && vault_in_memory !== null);
-on_vault_cleared(forget_decrypt_attempts);
+on_vault_cleared((event) => {
+  if (!event.same_owner) forget_decrypt_attempts();
+});
 
 const KEYS_READY_WAIT_MS = 15000;
 
