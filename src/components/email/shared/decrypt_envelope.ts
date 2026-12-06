@@ -923,14 +923,13 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       if (plain) {
         await adopt_recovered_vault_source();
 
-        const parsed_obj = settle_inbound_floor(
-          marker,
-          drop_sender_verification(
-            drop_sent_encryption_evidence(
-              JSON.parse(new TextDecoder().decode(plain)),
-            ),
+        const parsed_obj = drop_sender_verification(
+          drop_sent_encryption_evidence(
+            JSON.parse(new TextDecoder().decode(plain)),
           ),
         );
+
+        settle_inbound_floor(marker);
 
         register_envelope_attachment_keys(mail_item_id, parsed_obj);
 

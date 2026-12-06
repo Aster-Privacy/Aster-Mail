@@ -38,21 +38,18 @@ function record_inbound_floor(): void {
     .catch((caught) => ignore_error("inbound_envelope_floor:record", caught));
 }
 
-export function settle_inbound_floor<T>(marker: number, envelope: T): T {
+export function opened_below_floor(marker: number): boolean {
+  return BELOW_FLOOR_MARKERS.has(marker) && is_format_refused(FLOOR_CLASS);
+}
+
+export function settle_inbound_floor(marker: number): void {
   if (BOUND_PQ_MARKERS.has(marker)) {
     record_inbound_floor();
 
-    return envelope;
+    return;
   }
 
-  if (
-    BELOW_FLOOR_MARKERS.has(marker) &&
-    is_format_refused(FLOOR_CLASS) &&
-    envelope &&
-    typeof envelope === "object"
-  ) {
-    (envelope as Record<string, unknown>).sender_verification = "unsigned";
+  if (opened_below_floor(marker) && import.meta.env.DEV) {
+    console.warn("inbound envelope opened below the account floor", marker);
   }
-
-  return envelope;
 }

@@ -26,7 +26,10 @@ vi.mock("@/services/format_retirement", () => ({
   record_format_floor: recorded,
 }));
 
-import { settle_inbound_floor } from "./inbound_envelope_floor";
+import {
+  opened_below_floor,
+  settle_inbound_floor,
+} from "./inbound_envelope_floor";
 
 import {
   reset_format_retirements,
@@ -40,21 +43,17 @@ function set_floor(): void {
   });
 }
 
-function opened(): Record<string, unknown> {
-  return { subject: "Hello" };
-}
-
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   reset_format_retirements();
   recorded.mockClear();
 });
 
 describe("inbound envelope floor", () => {
   it("records the floor when a bound post-quantum envelope opens", async () => {
-    for (const marker of [0x06, 0x07]) {
-      expect(settle_inbound_floor(marker, opened())).toEqual(opened());
-    }
+    settle_inbound_floor(0x06);
+    settle_inbound_floor(0x07);
 
     await vi.waitFor(() => expect(recorded).toHaveBeenCalledTimes(2));
     expect(recorded).toHaveBeenCalledWith("inbound_pq_floor");
@@ -62,49 +61,50 @@ describe("inbound envelope floor", () => {
 
   it("does not record the floor again once it is set", async () => {
     set_floor();
-    settle_inbound_floor(0x07, opened());
+    settle_inbound_floor(0x07);
     await Promise.resolve();
 
     expect(recorded).not.toHaveBeenCalled();
   });
 
   it("does not record the floor for older envelopes", async () => {
-    for (const marker of [0x02, 0x03, 0x04, 0x05]) {
-      settle_inbound_floor(marker, opened());
-    }
+    for (const marker of [0x02, 0x03, 0x04, 0x05]) settle_inbound_floor(marker);
     await Promise.resolve();
 
     expect(recorded).not.toHaveBeenCalled();
   });
 
-  it("opens older envelopes unchanged before the floor", () => {
-    for (const marker of [0x02, 0x03, 0x04, 0x05]) {
-      expect(settle_inbound_floor(marker, opened())).toEqual(opened());
+  it("reports nothing below the floor before it is set", () => {
+    for (const marker of [0x02, 0x03, 0x04, 0x05, 0x06, 0x07]) {
+      expect(opened_below_floor(marker)).toBe(false);
     }
   });
 
-  it("opens older envelopes after the floor but marks them unsigned", () => {
+  it("reports older bound and post-quantum markers once the floor is set", () => {
     set_floor();
 
     for (const marker of [0x02, 0x03, 0x04, 0x05]) {
-      expect(settle_inbound_floor(marker, opened())).toEqual({
-        subject: "Hello",
-        sender_verification: "unsigned",
-      });
+      expect(opened_below_floor(marker)).toBe(true);
+    }
+    for (const marker of [0x06, 0x07]) {
+      expect(opened_below_floor(marker)).toBe(false);
     }
   });
 
-  it("leaves bound post-quantum envelopes unmarked after the floor", () => {
-    set_floor();
-
-    expect(settle_inbound_floor(0x06, opened())).toEqual(opened());
-    expect(settle_inbound_floor(0x07, opened())).toEqual(opened());
-  });
-
-  it("stops marking when the switch accepts older envelopes", () => {
+  it("reports nothing when the switch accepts older envelopes", () => {
     vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_PQ_FLOOR", "accept");
     set_floor();
 
-    expect(settle_inbound_floor(0x04, opened())).toEqual(opened());
+    expect(opened_below_floor(0x04)).toBe(false);
+  });
+
+  it("only logs an envelope below the floor", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    set_floor();
+    settle_inbound_floor(0x04);
+    settle_inbound_floor(0x07);
+
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });
