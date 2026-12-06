@@ -36,6 +36,7 @@ const TRANSIENT_ERROR_NAMES = new Set([
   "NetworkError",
   "EscrowUnavailableError",
   "CrossTabLockTimeoutError",
+  "PrekeyConsumedLogUnreadableError",
   "vault_cleared_error",
 ]);
 

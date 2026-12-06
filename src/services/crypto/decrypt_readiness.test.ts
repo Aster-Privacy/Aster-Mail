@@ -94,6 +94,11 @@ describe("decrypt readiness", () => {
     expect(
       readiness.is_transient_decrypt_error(new TypeError("Failed to fetch")),
     ).toBe(true);
+    expect(
+      readiness.is_transient_decrypt_error(
+        named("PrekeyConsumedLogUnreadableError"),
+      ),
+    ).toBe(true);
     expect(readiness.is_transient_decrypt_error(named("OperationError"))).toBe(
       false,
     );

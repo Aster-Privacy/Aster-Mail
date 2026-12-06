@@ -66,6 +66,10 @@ import {
   ec_prekey_consumer,
   load_unused_ec_one_time_secret,
 } from "./ec_prekey_consumed";
+import {
+  capture_decrypt_readiness,
+  is_definitive_failure,
+} from "./decrypt_readiness";
 import { load_ec_one_time_secret } from "./ec_prekey_store";
 import {
   MAX_PREKEY_CONSUMED_ENTRIES,
@@ -118,16 +122,19 @@ describe("one-time ec prekey consumption", () => {
   it("throws a retryable error and never fetches from the server when the log is unreadable", async () => {
     h.unreadable.add("ec_prekey_consumed_u1");
     h.get_mock.mockResolvedValue({ data: { key_id: 71, d: "AQID" } });
+    const before = capture_decrypt_readiness();
 
     await expect(
       load_unused_ec_one_time_secret(71, "eph-a"),
     ).rejects.toBeInstanceOf(PrekeyConsumedLogUnreadableError);
     expect(h.get_mock).not.toHaveBeenCalled();
+    expect(is_definitive_failure(before)).toBe(false);
   });
 
   it("refuses to log a key when the account is unknown instead of sharing a scope", async () => {
     h.uid = null;
     h.get_mock.mockResolvedValue({ data: { key_id: 72, d: "AQID" } });
+    const before = capture_decrypt_readiness();
 
     await expect(ec_prekey_consumer(72)).rejects.toBeInstanceOf(
       PrekeyConsumedLogUnreadableError,
@@ -136,6 +143,7 @@ describe("one-time ec prekey consumption", () => {
       load_unused_ec_one_time_secret(72, "eph-a"),
     ).rejects.toBeInstanceOf(PrekeyConsumedLogUnreadableError);
     expect(h.get_mock).not.toHaveBeenCalled();
+    expect(is_definitive_failure(before)).toBe(false);
     expect([...h.storage.keys()].some((key) => key.includes("unknown"))).toBe(
       false,
     );

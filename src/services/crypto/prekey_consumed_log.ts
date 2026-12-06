@@ -17,6 +17,7 @@
 //
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+import { note_transient_failure } from "./decrypt_readiness";
 import {
   encrypted_get,
   encrypted_has,
@@ -34,6 +35,12 @@ export class PrekeyConsumedLogUnreadableError extends Error {
     super("Prekey consumed log could not be read");
     this.name = "PrekeyConsumedLogUnreadableError";
   }
+}
+
+function unreadable_log(): PrekeyConsumedLogUnreadableError {
+  note_transient_failure();
+
+  return new PrekeyConsumedLogUnreadableError();
 }
 
 export interface PrekeyConsumedLog {
@@ -220,12 +227,12 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
       );
 
       if (stored === null && (await encrypted_has(scope))) {
-        throw new PrekeyConsumedLogUnreadableError();
+        throw unreadable_log();
       }
 
       return stored;
     } catch {
-      throw new PrekeyConsumedLogUnreadableError();
+      throw unreadable_log();
     }
   }
 
@@ -258,7 +265,7 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
   async function scope_key(): Promise<string> {
     const uid = await current_account_uid();
 
-    if (!uid) throw new PrekeyConsumedLogUnreadableError();
+    if (!uid) throw unreadable_log();
 
     return `${storage_prefix}${uid}`;
   }
