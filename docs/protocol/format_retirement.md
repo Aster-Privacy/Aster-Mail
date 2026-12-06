@@ -33,7 +33,7 @@ Each class has one switch, which takes one of three values:
 | Value | Meaning |
 |---|---|
 | `accept` | Old items always open. |
-| `after_marker` | Old items open until the account's record lists the class, then they are refused. For `inbound_pq_floor`, they still open but show as unsigned. |
+| `after_marker` | Old items open until the account's record lists the class, then they are refused. For `inbound_pq_floor`, they still open and look the same; only a development log notes them. |
 | `always` | Old items are refused for every account. |
 
 On web, the switches live in `src/services/format_retirement/switches.ts` as `FORMAT_REFUSAL_DEFAULTS`. You can override a switch at build time with `VITE_FORMAT_REFUSAL_<CLASS_ID_UPPERCASE>`. The older `VITE_REFUSE_UNBOUND_STORED_DATA=true` still means `always` for the five stored unbound classes: `escrow_unbound`, `recovery_lane_unbound`, `recovery_escrow_legacy`, `ratchet_unbound`, and `device_snapshot_unbound`. Every refusal check goes through `is_format_refused(class)` in `record.ts`.
@@ -123,7 +123,7 @@ Failure handling:
 
 - **Meaning:** the account has opened at least one bound post-quantum inbound envelope (marker `0x06` or `0x07`). Once that is true, the server writes bound post-quantum envelopes for this account, so an envelope with marker `0x02` to `0x05` is either old mail or a downgrade.
 - **Marker:** `settle_inbound_floor` in `src/components/email/shared/inbound_envelope_floor.ts` calls `record_format_floor` in `index.ts` the first time a `0x06` or `0x07` envelope opens. It writes through the vault write lock and the merging write, and a failed write is tried again on the next envelope.
-- **Effect:** after the marker, an envelope with marker `0x02` to `0x05` still opens, but its `sender_verification` is set to `unsigned`, so the message shows that the sender didn't sign it. The client doesn't refuse these envelopes, because the only date it could compare against is the row's server time, and the server can set that to anything. Refusing would make old mail unreadable. `always` marks every such envelope, and `accept` turns the marking off.
+- **Effect:** after the marker, an envelope with marker `0x02` to `0x05` still opens and shows exactly as before. The marker says nothing about whether the sender signed the message, so the client doesn't relabel it; development builds log it instead. The client doesn't refuse these envelopes, because the only date it could compare against is the row's server time, and the server can set that to anything. Refusing would make old mail unreadable. This matches Android and iOS, which open `0x02` the same way as `0x03`. `always` logs every such envelope, and `accept` turns the logging off.
 
 ### `inbound_plaintext`
 
@@ -133,8 +133,8 @@ Failure handling:
 ### `ratchet_unbound`
 
 - **Stored in:** ratchet sessions in local encrypted storage. A session that isn't marked `header_bound` still opens messages without header AAD.
-- **Pinning:** a session is marked `header_bound` when it is created with a session binding, when its handshake version is 2 or later (both ends then always write bound headers), or after its first bound message opens. A marked session refuses unbound headers and unbound ciphertexts.
-- **Migrator** (`migrators/ratchet_unbound.ts`): rewrites nothing, because the old items are the peer's future messages. `count` loads every session in the ratchet index, including archived states, and counts the conversations that still have an unmarked session. A storage error stops the count, so the marker is never written from a partial reading. When the count is zero, the marker is written.
+- **Pinning:** a session is marked `header_bound` when it is created with a session binding (a v5 handshake, which only clients that always write bound headers can run), or after its first bound message opens. The handshake version alone never pins a session, because desktop builds for Mac before 1.4.72 ran handshake v2 and v3 but sealed ratchet ciphertext without AAD under v2 headers. A marked session refuses unbound headers and unbound ciphertexts.
+- **Migrator** (`migrators/ratchet_unbound.ts`): rewrites nothing, because the old items are the peer's future messages. `count` loads every session in the ratchet index, including archived states, and counts the conversations that still have an unmarked session. A storage error stops the count, so the marker is never written from a partial reading. When the count is zero, the marker is written. Sessions from older handshakes that only ever received unbound messages stay unmarked, so most accounts won't reach zero soon, and the marker will rarely be written.
 - **Refusal:** `ratchet_unbound_policy` in `policies.ts`, used by `decrypt_with_key` in `double_ratchet.ts` for sessions that aren't marked.
 
 ### `recovery_lane_unbound`
