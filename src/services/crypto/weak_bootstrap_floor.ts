@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import type { DoubleRatchet, SerializedState } from "./double_ratchet";
+
 import {
   delete_contact_entry,
   read_contact_entry,
@@ -29,7 +31,6 @@ import {
   open_pin_contact,
 } from "./ratchet_identity_pin";
 import { WEAK_BOOTSTRAP_FLOOR_PREFIX } from "./storage_key_names";
-import type { DoubleRatchet, SerializedState } from "./double_ratchet";
 
 type PendingFloor = { identity_key: string; at: number };
 

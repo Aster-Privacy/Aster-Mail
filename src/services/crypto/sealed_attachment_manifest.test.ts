@@ -53,7 +53,6 @@ import type { Attachment } from "@/components/compose/compose_shared";
 
 import { en } from "@/lib/i18n/translations/en";
 import { attachment_error_key } from "@/utils/attachment_download";
-
 import {
   build_subject_bundle,
   extract_subject_bundle,
