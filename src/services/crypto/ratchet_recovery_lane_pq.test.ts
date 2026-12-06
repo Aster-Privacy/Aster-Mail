@@ -672,4 +672,33 @@ describe("classical contact served unsigned post-quantum extras", () => {
       HandshakeFloorRefusedError,
     );
   });
+
+  it("falls back instead of refusing once the server withdraws a post-quantum key it attached unsigned", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const next_sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.verification = { ...UNSIGNED_V1 };
+    h.bundle = bundle_for(receiver_vault, false);
+    expect(await send("one", sender_vault)).not.toBeNull();
+
+    h.bundle = {
+      ...bundle_for(receiver_vault, false),
+      pq_kem_public_key: Buffer.from(ml_kem768.keygen().publicKey).toString(
+        "base64",
+      ),
+    };
+    await send("two", sender_vault);
+
+    expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
+      pq_seen: true,
+      pq_signed_seen: false,
+    });
+    dismiss_peer_identity_event(RECIPIENT);
+
+    h.bundle = bundle_for(receiver_vault, false);
+
+    await expect(send("three", next_sender_vault)).resolves.toBeNull();
+    expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
+  });
 });

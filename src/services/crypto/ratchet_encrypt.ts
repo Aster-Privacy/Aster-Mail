@@ -748,10 +748,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw await pin_read_failure(bundle_peer);
       }
 
-      const pq_refused =
+      const pq_refused = !signs_pq && floor.pq_signed_seen;
+      const pq_downgraded =
+        pq_refused ||
         (!advertises_pq && floor.pq_seen) ||
-        (!signs_pq && floor.pq_signed_seen);
-      const pq_downgraded = pq_refused || bundle_is_downgraded(bundle);
+        bundle_is_downgraded(bundle);
 
       const bundle_rejected =
         pq_downgraded || is_bundle_verification_rejected(bundle_verification);
