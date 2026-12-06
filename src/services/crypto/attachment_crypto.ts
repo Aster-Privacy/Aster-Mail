@@ -950,9 +950,20 @@ async function decrypt_listed_attachment_data(
       encrypted_data,
     )
     .catch((caught: unknown) => {
-      if (entry.sealed) throw caught;
+      if (!entry.sealed) {
+        return decrypt_aes_gcm_with_fallback(
+          session_key,
+          encrypted_data,
+          nonce,
+        );
+      }
+      if (entry.sha256 === undefined) throw caught;
 
-      return decrypt_aes_gcm_with_fallback(session_key, encrypted_data, nonce);
+      return crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: nonce },
+        session_key,
+        encrypted_data,
+      );
     })
     .catch((caught: unknown) => {
       if (!entry.sealed) throw caught;

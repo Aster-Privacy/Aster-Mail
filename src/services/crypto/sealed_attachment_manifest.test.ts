@@ -241,12 +241,46 @@ describe("sealed attachment list", () => {
     };
   }
 
-  it("refuses sealed bytes written without the attachment binding", async () => {
+  it("opens sealed bytes from senders that wrote them without the binding", async () => {
     const genuine = crypto.getRandomValues(new Uint8Array(256));
     const { plan } = await send([make_attachment(genuine)]);
     const unbound = await seal_without_aad(plan.manifest[0].key, genuine);
 
     register_sealed_attachment_manifest(ITEM, plan.manifest);
+
+    const opened = await decrypt_attachment_data(
+      unbound.data,
+      unbound.nonce,
+      "",
+      ITEM,
+      0,
+    );
+
+    expect(new Uint8Array(opened)).toEqual(genuine);
+  });
+
+  it("refuses unbound sealed bytes whose content differs from the hash", async () => {
+    const genuine = crypto.getRandomValues(new Uint8Array(256));
+    const { plan } = await send([make_attachment(genuine)]);
+    const swapped = genuine.slice();
+
+    swapped[0] ^= 0xff;
+    const unbound = await seal_without_aad(plan.manifest[0].key, swapped);
+
+    register_sealed_attachment_manifest(ITEM, plan.manifest);
+
+    await expect(
+      decrypt_attachment_data(unbound.data, unbound.nonce, "", ITEM, 0),
+    ).rejects.toBeInstanceOf(AttachmentIntegrityError);
+  });
+
+  it("refuses unbound sealed bytes when the list carries no hash", async () => {
+    const genuine = crypto.getRandomValues(new Uint8Array(256));
+    const { plan } = await send([make_attachment(genuine)]);
+    const unbound = await seal_without_aad(plan.manifest[0].key, genuine);
+    const { sha256: _dropped, ...unhashed } = plan.manifest[0];
+
+    register_sealed_attachment_manifest(ITEM, [unhashed]);
 
     await expect(
       decrypt_attachment_data(unbound.data, unbound.nonce, "", ITEM, 0),
