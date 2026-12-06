@@ -1465,7 +1465,7 @@ function sanitize_html_impl(
           Number(height_attr) > 0;
 
         if (both_pixel_sized) {
-          height_css = `height:auto; aspect-ratio:${width_attr} / ${height_attr}`;
+          height_css = `height:auto; aspect-ratio:auto ${width_attr} / ${height_attr}`;
         } else if (/^\d+$/.test(height_attr)) {
           height_css =
             Number(height_attr) > MAX_RESERVED_PIXEL_HEIGHT

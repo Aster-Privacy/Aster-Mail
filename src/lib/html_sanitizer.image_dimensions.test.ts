@@ -35,7 +35,7 @@ describe("image dimensions carried over from html attributes", () => {
 
     expect(result.html).toContain("width:600px");
     expect(result.html).toContain("height:auto");
-    expect(result.html).toContain("aspect-ratio:600 / 400");
+    expect(result.html).toContain("aspect-ratio:auto 600 / 400");
     expect(result.html).not.toContain("height:400px");
   });
 
