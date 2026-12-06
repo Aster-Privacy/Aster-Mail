@@ -82,7 +82,7 @@ describe("ratchet_unbound migrator", () => {
   });
 
   it("never writes the marker from an empty or fully bound index", async () => {
-    for (const sessions of [{}, { a: [true] }]) {
+    for (const sessions of [{}, { a: [true] }] as Record<string, boolean[]>[]) {
       const write_marker = vi.fn(async () => true);
       const summary = await run_format_migrations(
         "user-1",
