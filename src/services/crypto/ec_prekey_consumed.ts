@@ -48,9 +48,23 @@ export async function consume_ec_prekey(
 ): Promise<void> {
   const { delete_ec_one_time_secret } = await import("./ec_prekey_store");
 
+  await retry_ec_prekey_deletes();
+
   try {
     await ec_consumed_log.record(key_id, ephemeral_b64);
   } finally {
-    await delete_ec_one_time_secret(key_id);
+    if ((await delete_ec_one_time_secret(key_id)) === false) {
+      await ec_consumed_log.defer_delete(key_id).catch(() => undefined);
+    }
   }
+}
+
+export async function retry_ec_prekey_deletes(): Promise<void> {
+  const { delete_ec_one_time_secret } = await import("./ec_prekey_store");
+
+  await ec_consumed_log
+    .retry_deletes(
+      async (key_id) => (await delete_ec_one_time_secret(key_id)) !== false,
+    )
+    .catch(() => undefined);
 }
