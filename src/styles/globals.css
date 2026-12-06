@@ -2826,11 +2826,7 @@ button.press_scale:active {
 .calendar_panel_draft {
   z-index: 2;
   color: var(--text-primary);
-  background-color: color-mix(
-    in srgb,
-    var(--accent-color) 14%,
-    var(--bg-primary)
-  );
+  background-color: color-mix(in srgb, var(--accent-color) 14%, var(--bg-primary));
   border: 1px dashed color-mix(in srgb, var(--accent-color) 70%, transparent);
 }
 
@@ -3899,9 +3895,7 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
 
 .mail_row_selected,
 .mail_row_selected + .mail_row,
-[data-row-email-id]:has(> .mail_row_selected)
-  + [data-row-email-id]
-  > .mail_row {
+[data-row-email-id]:has(> .mail_row_selected) + [data-row-email-id] > .mail_row {
   border-top-color: var(--mail_row_selected_edge);
 }
 
