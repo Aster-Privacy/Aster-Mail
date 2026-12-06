@@ -24,7 +24,7 @@ The record lives inside the encrypted vault as `format_retirements`. The server 
   - `mail_legacy_retired` (a valid `{ v, at }`) means `mail_public_kek` is retired.
   - `escrow_format === 2` means `recovery_escrow_legacy` is retired.
 
-A class is written to the record only after the migrator reports zero remaining items and its verify step passes.
+A class is written to the record only after the migrator reports zero remaining items and its verify step passes. The one exception is a floor class such as `inbound_pq_floor`, which records that the account has seen a stronger format rather than that the old one is gone (see that class below).
 
 ## Refusal switches
 
@@ -33,20 +33,28 @@ Each class has one switch, which takes one of three values:
 | Value | Meaning |
 |---|---|
 | `accept` | Old items always open. |
-| `after_marker` | Old items open until the account's record lists the class, then they are refused. |
+| `after_marker` | Old items open until the account's record lists the class, then they are refused. For `inbound_pq_floor`, they still open but show as unsigned. |
 | `always` | Old items are refused for every account. |
 
-On web, the switches live in `src/services/format_retirement/switches.ts` as `FORMAT_REFUSAL_DEFAULTS`. You can override a switch at build time with `VITE_FORMAT_REFUSAL_<CLASS_ID_UPPERCASE>`. The older `VITE_REFUSE_UNBOUND_STORED_DATA=true` still means `always` for the four stored unbound classes. Every refusal check goes through `is_format_refused(class)` in `record.ts`.
+On web, the switches live in `src/services/format_retirement/switches.ts` as `FORMAT_REFUSAL_DEFAULTS`. You can override a switch at build time with `VITE_FORMAT_REFUSAL_<CLASS_ID_UPPERCASE>`. The older `VITE_REFUSE_UNBOUND_STORED_DATA=true` still means `always` for the five stored unbound classes: `escrow_unbound`, `recovery_lane_unbound`, `recovery_escrow_legacy`, `ratchet_unbound`, and `device_snapshot_unbound`. Every refusal check goes through `is_format_refused(class)` in `record.ts`.
 
 | Class | Default | Reason |
 |---|---|---|
-| `storage_password_v1` | `after_marker` | Matches the existing retired key id behavior. |
-| `mail_public_kek` | `after_marker` | Matches the existing `mail_legacy_retired` behavior. |
-| `recovery_escrow_legacy` | `after_marker` | Format 2 accounts never need the legacy seal. |
-| `escrow_unbound` | `accept` | Mobile writers aren't confirmed to bind yet. |
-| `recovery_lane_unbound` | `accept` | No migrator yet. |
-| `ratchet_unbound` | `accept` | No migrator yet. Sessions marked bound already refuse. |
-| `inbound_unbound_marker` | `accept` | The server still issues markers 0x03 and 0x04 to clients that don't report bound support. |
+Every class defaults to `after_marker`, so nothing is refused until a marker for that class is in the account's record.
+
+| Class | Default | Marker written by |
+|---|---|---|
+| `storage_password_v1` | `after_marker` | `migrators/storage_password_v1.ts` |
+| `mail_public_kek` | `after_marker` | `mail_legacy_migration.ts`, mirrored by `migrators/mirrors.ts` |
+| `recovery_escrow_legacy` | `after_marker` | `sync_recovery_escrow`, mirrored by `migrators/mirrors.ts` |
+| `escrow_unbound` | `after_marker` | `migrators/escrow_unbound.ts` |
+| `recovery_lane_unbound` | `after_marker` | No migrator, so no marker is written yet. |
+| `ratchet_unbound` | `after_marker` | `migrators/ratchet_unbound.ts` |
+| `inbound_unbound_marker` | `after_marker` | No client migrator, so no marker is written yet. |
+| `vault_unbound` | `after_marker` | `migrators/vault_unbound.ts` |
+| `device_snapshot_unbound` | `after_marker` | No migrator and no web reader yet. |
+| `inbound_plaintext` | `after_marker` | No migrator, so no marker is written yet. |
+| `inbound_pq_floor` | `after_marker` | `record_format_floor` in `index.ts`, when a bound post-quantum envelope opens. |
 
 Before you move a class to `after_marker`, every client that writes that class must write the bound form. Before you move a class to `always`, the remaining count for that class must be zero across all accounts.
 
@@ -107,13 +115,36 @@ Failure handling:
 
 ### `inbound_unbound_marker`
 
-- **Stored in:** `mail_items.encrypted_envelope` for received mail. The first byte is the marker: `0x02`, `0x03`, or `0x04` is unbound, and `0x05` or `0x06` is bound to the owner (backend `services/envelope_encryption.rs`).
+- **Stored in:** `mail_items.encrypted_envelope` for received mail. The first byte is the marker: `0x02`, `0x03`, or `0x04` is unbound, and `0x05`, `0x06`, or `0x07` is bound to the owner (backend `services/envelope_encryption.rs`). `0x04`, `0x06`, and `0x07` add ML-KEM-768, and `0x07` also binds the handshake transcript.
 - **Migrator:** none on the client, because the server owns these envelopes. Removing them requires new mail to use bound markers only and old mail to age out or be wrapped again.
 - **Refusal:** `inbound_gcm_params` in `src/components/email/shared/decrypt_envelope.ts` calls `unbound_gcm` in `src/services/format_retirement/policies.ts`.
 
-### `recovery_lane_unbound` and `ratchet_unbound`
+### `inbound_pq_floor`
 
-These classes have refusal switches only (`ratchet_recovery_lane.ts`, and `double_ratchet.ts` through `ratchet_unbound_policy` in `policies.ts`). They need a migrator before they can move past `accept`.
+- **Meaning:** the account has opened at least one bound post-quantum inbound envelope (marker `0x06` or `0x07`). Once that is true, the server writes bound post-quantum envelopes for this account, so an envelope with marker `0x02` to `0x05` is either old mail or a downgrade.
+- **Marker:** `settle_inbound_floor` in `src/components/email/shared/inbound_envelope_floor.ts` calls `record_format_floor` in `index.ts` the first time a `0x06` or `0x07` envelope opens. It writes through the vault write lock and the merging write, and a failed write is tried again on the next envelope.
+- **Effect:** after the marker, an envelope with marker `0x02` to `0x05` still opens, but its `sender_verification` is set to `unsigned`, so the message shows that the sender didn't sign it. The client doesn't refuse these envelopes, because the only date it could compare against is the row's server time, and the server can set that to anything. Refusing would make old mail unreadable. `always` marks every such envelope, and `accept` turns the marking off.
+
+### `inbound_plaintext`
+
+- **Stored in:** received mail whose envelope has no nonce and holds plain JSON.
+- **Refusal:** `decrypt_mail_envelope` in `src/components/email/shared/decrypt_envelope.ts` returns nothing for these envelopes when `is_format_refused("inbound_plaintext")` is true. No client writes the marker yet, so with the default `after_marker` they keep opening.
+
+### `ratchet_unbound`
+
+- **Stored in:** ratchet sessions in local encrypted storage. A session that isn't marked `header_bound` still opens messages without header AAD.
+- **Pinning:** a session is marked `header_bound` when it is created with a session binding, when its handshake version is 2 or later (both ends then always write bound headers), or after its first bound message opens. A marked session refuses unbound headers and unbound ciphertexts.
+- **Migrator** (`migrators/ratchet_unbound.ts`): rewrites nothing, because the old items are the peer's future messages. `count` loads every session in the ratchet index, including archived states, and counts the conversations that still have an unmarked session. A storage error stops the count, so the marker is never written from a partial reading. When the count is zero, the marker is written.
+- **Refusal:** `ratchet_unbound_policy` in `policies.ts`, used by `decrypt_with_key` in `double_ratchet.ts` for sessions that aren't marked.
+
+### `recovery_lane_unbound`
+
+This class has a refusal switch only (`ratchet_recovery_lane.ts`). It needs a migrator before a marker can be written.
+
+### `vault_unbound`
+
+- **Migrator** (`migrators/vault_unbound.ts`): when vault writes bind and the last open of the account's own vault was unbound, it writes the vault again in the bound form and checks that the server copy is bound.
+- **Effect:** once the class is in the record, `vault_write_binds` in `vault_binding.ts` always writes the bound form.
 
 ## Backend additions
 
