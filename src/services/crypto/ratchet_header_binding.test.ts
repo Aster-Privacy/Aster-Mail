@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 
 import {
   DoubleRatchet,
@@ -26,8 +26,6 @@ import {
   type EncryptedMessage,
   type RatchetState,
 } from "./double_ratchet";
-import { handshake_writes_bound_headers } from "./ratchet_header_binding";
-import { X3DH_VERSION_TRANSCRIPT_BOUND } from "./x3dh";
 
 vi.mock("./encrypted_storage", () => ({
   encrypted_get: vi.fn(),
@@ -70,18 +68,18 @@ function unbound(message: EncryptedMessage): EncryptedMessage {
   return { ...message, header: { ...message.header, v: 1 } };
 }
 
-describe("handshake versions that always write bound headers", () => {
-  it("starts at the transcript bound handshake", () => {
-    expect(handshake_writes_bound_headers(X3DH_VERSION_TRANSCRIPT_BOUND)).toBe(
-      true,
-    );
-    expect(handshake_writes_bound_headers(5)).toBe(true);
-    expect(handshake_writes_bound_headers(1)).toBe(false);
-    expect(handshake_writes_bound_headers(undefined)).toBe(false);
-    expect(handshake_writes_bound_headers("2")).toBe(false);
-    expect(handshake_writes_bound_headers(2.5)).toBe(false);
-    expect(handshake_writes_bound_headers(Number.NaN)).toBe(false);
+function without_additional_data(): void {
+  const encrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+
+  vi.spyOn(crypto.subtle, "encrypt").mockImplementation((params, key, data) => {
+    const { name, iv } = params as AesGcmParams;
+
+    return encrypt({ name, iv }, key, data);
   });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("ratchet header binding at session start", () => {
@@ -97,48 +95,55 @@ describe("ratchet header binding at session start", () => {
     expect(await bob.decrypt(first)).toBe("one");
   });
 
-  it("pins a receiver opened from a bound handshake before its first message", async () => {
-    const { alice, bob } = await make_pair();
+  it("refuses unbound ciphertext in a session with a session binding", async () => {
+    const { alice, bob } = await make_pair(new Uint8Array(32).fill(3));
 
-    bob.note_handshake_version(X3DH_VERSION_TRANSCRIPT_BOUND);
-
+    without_additional_data();
     const first = await alice.encrypt("one");
-    const before = JSON.stringify(state_of(bob));
 
-    await expect(bob.decrypt(unbound(first))).rejects.toThrow(/unbound header/);
-    expect(JSON.stringify(state_of(bob))).toBe(before);
-    expect(await bob.decrypt(first)).toBe("one");
+    vi.restoreAllMocks();
+
+    await expect(bob.decrypt(first)).rejects.toThrow();
   });
 
-  it("pins a sender whose bootstrap used a bound handshake", async () => {
-    const { alice } = await make_pair();
-
-    alice.set_bootstrap({ ephemeral_key: "eph", x3dh_version: 4 });
-
-    expect(state_of(alice).header_bound).toBe(true);
-  });
-
-  it("leaves sessions from the first handshake unpinned", async () => {
-    const { alice, bob } = await make_pair();
-
-    alice.set_bootstrap({ ephemeral_key: "eph" });
-    bob.note_handshake_version(undefined);
-    bob.note_handshake_version(1);
-
-    expect(state_of(alice).header_bound).toBeUndefined();
-    expect(state_of(bob).header_bound).toBeUndefined();
-    expect(await bob.decrypt(await alice.encrypt("one"))).toBe("one");
-  });
-
-  it("keeps the pin set at session start through serialization", async () => {
-    const { alice, bob } = await make_pair();
-
-    bob.note_handshake_version(2);
+  it("keeps the pin from a session binding through serialization", async () => {
+    const { alice, bob } = await make_pair(new Uint8Array(32).fill(3));
 
     const restored = DoubleRatchet.deserialize(await bob.serialize());
 
-    await expect(
-      restored.decrypt(unbound(await alice.encrypt("one"))),
-    ).rejects.toThrow(/unbound header/);
+    expect(state_of(restored).header_bound).toBe(true);
+    expect(await restored.decrypt(await alice.encrypt("one"))).toBe("one");
+  });
+
+  for (const x3dh_version of [2, 3]) {
+    it(`leaves a v${x3dh_version} handshake session without a binding unpinned`, async () => {
+      const { alice, bob } = await make_pair();
+
+      alice.set_bootstrap({ ephemeral_key: "eph", x3dh_version });
+
+      expect(state_of(alice).header_bound).toBeUndefined();
+      expect(state_of(bob).header_bound).toBeUndefined();
+    });
+
+    it(`opens unbound ciphertext under a v2 header in a v${x3dh_version} session without a binding`, async () => {
+      const { alice, bob } = await make_pair();
+
+      alice.set_bootstrap({ ephemeral_key: "eph", x3dh_version });
+      without_additional_data();
+      const first = await alice.encrypt("one");
+
+      vi.restoreAllMocks();
+
+      expect(first.header.v).toBe(2);
+      expect(await bob.decrypt(first)).toBe("one");
+      expect(state_of(bob).header_bound).toBeUndefined();
+    });
+  }
+
+  it("pins a session without a binding after its first bound message", async () => {
+    const { alice, bob } = await make_pair();
+
+    expect(await bob.decrypt(await alice.encrypt("one"))).toBe("one");
+    expect(state_of(bob).header_bound).toBe(true);
   });
 });

@@ -27,7 +27,6 @@ import {
   encode_ratchet_header_ad,
   type RatchetHeaderFields,
 } from "./handshake_encoding";
-import { handshake_writes_bound_headers } from "./ratchet_header_binding";
 import {
   record_received_chain,
   type ReceivedChain,
@@ -992,15 +991,10 @@ export class DoubleRatchet {
 
   set_bootstrap(bootstrap: BootstrapData): void {
     this.state.bootstrap = bootstrap;
-    this.note_handshake_version(bootstrap.x3dh_version);
 
     if (!this.state.remote_identity_key && bootstrap.recipient_identity_key) {
       this.state.remote_identity_key = bootstrap.recipient_identity_key;
     }
-  }
-
-  note_handshake_version(version: unknown): void {
-    if (handshake_writes_bound_headers(version)) this.state.header_bound = true;
   }
 
   is_key_committed(): boolean {

@@ -1779,7 +1779,6 @@ async function decrypt_ratchet_for_recipient(
 
         if (!candidate) continue;
 
-        candidate.note_handshake_version(data.x3dh_v);
         let text: string;
 
         try {
