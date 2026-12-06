@@ -1166,6 +1166,7 @@ export interface CommonTranslations {
   safety_number_mark_verified: string;
   safety_number_clear: string;
   safety_number_save_failed: string;
+  safety_number_unbound: string;
   couldnt_load: string;
   try_again_action: string;
   post_quantum_unavailable_title: string;

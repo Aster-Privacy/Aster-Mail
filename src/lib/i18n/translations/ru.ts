@@ -34,6 +34,7 @@ export const ru = {
     safety_number_mark_verified: "Отметить как подтверждённый",
     safety_number_clear: "Снять подтверждение",
     safety_number_save_failed: "Подтверждение не сохранено. Повторите попытку.",
+    safety_number_unbound: "Вы пока не можете подтвердить этот код безопасности: ключи шифрования этого контакта не совпадают с его аккаунтом. Отправьте ему сообщение и повторите попытку.",
     couldnt_load: "Не удалось загрузить.",
     try_again_action: "Повторить",
     merge_primary_label: "Основной",

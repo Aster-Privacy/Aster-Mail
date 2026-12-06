@@ -34,6 +34,7 @@ export const ar = {
     safety_number_mark_verified: "وضع علامة تم التحقق",
     safety_number_clear: "إزالة التحقق",
     safety_number_save_failed: "لم يتم حفظ التحقق. حاول مرة أخرى.",
+    safety_number_unbound: "لا يمكنك التحقق من رقم الأمان هذا بعد لأن مفاتيح التشفير لدى جهة الاتصال هذه لا تطابق حسابها. أرسل إليها رسالة، ثم حاول مرة أخرى.",
     couldnt_load: "تعذّر التحميل.",
     try_again_action: "إعادة المحاولة",
     merge_primary_label: "أساسية",

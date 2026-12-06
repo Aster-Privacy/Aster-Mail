@@ -35,6 +35,7 @@ export const it = {
     safety_number_mark_verified: "Segna come verificato",
     safety_number_clear: "Rimuovi verifica",
     safety_number_save_failed: "La verifica non è stata salvata. Riprova.",
+    safety_number_unbound: "Non puoi ancora verificare questo numero di sicurezza perché le chiavi di crittografia di questo contatto non corrispondono al suo account. Inviagli un messaggio, poi riprova.",
     couldnt_load: "Impossibile caricare.",
     try_again_action: "Riprova",
     merge_primary_label: "Principale",

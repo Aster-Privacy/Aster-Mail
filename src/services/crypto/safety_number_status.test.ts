@@ -31,6 +31,7 @@ const state = {
   held: true,
   contact_published: "CCCC" as string | null,
   internal: true,
+  bound: true,
 };
 
 vi.mock("./contact_entries", () => ({
@@ -85,6 +86,10 @@ vi.mock("./ratchet_identity_pin", () => ({
   }),
 }));
 
+vi.mock("./safety_number_binding", () => ({
+  is_pinned_identity_bound_to_owner: vi.fn(async () => state.bound),
+}));
+
 vi.mock("./memory_key_store", () => ({
   get_vault_from_memory: vi.fn(() =>
     state.vault_key ? { identity_key: state.vault_key } : null,
@@ -135,13 +140,14 @@ beforeEach(() => {
   state.held = true;
   state.contact_published = "CCCC";
   state.internal = true;
+  state.bound = true;
 });
 
 async function verify_sasha(): Promise<void> {
   const view = await load_safety_number(SASHA);
 
   expect(view).not.toBeNull();
-  expect(await mark_safety_number_verified(view!)).toBe(true);
+  expect(await mark_safety_number_verified(view!)).toBe("verified");
 }
 
 describe("safety number status", () => {
@@ -152,7 +158,7 @@ describe("safety number status", () => {
     expect(view?.groups).toHaveLength(12);
     expect(pins.has(SASHA)).toBe(false);
 
-    expect(await mark_safety_number_verified(view!)).toBe(true);
+    expect(await mark_safety_number_verified(view!)).toBe("verified");
     expect(pins.has(SASHA)).toBe(true);
     expect(await read_safety_number_state(SASHA)).toBe("verified");
     expect((await load_safety_number(SASHA))?.state).toBe("verified");
@@ -233,7 +239,24 @@ describe("safety number status", () => {
 
     pins.set(SASHA, { fingerprint: "dddd".padEnd(40, "0"), conflict: false });
 
-    expect(await mark_safety_number_verified(view!)).toBe(false);
+    expect(await mark_safety_number_verified(view!)).toBe("failed");
+    expect(await read_safety_number_state(SASHA)).toBe("unverified");
+  });
+
+  it("refuses to verify when the pinned identity is not bound by the confirmed account key", async () => {
+    const { is_pinned_identity_bound_to_owner } =
+      await import("./safety_number_binding");
+    const view = await load_safety_number(SASHA);
+
+    state.bound = false;
+
+    expect(await mark_safety_number_verified(view!)).toBe("unbound");
+    expect(vi.mocked(is_pinned_identity_bound_to_owner)).toHaveBeenCalledWith(
+      SASHA,
+      view!.contact_fingerprint,
+      view!.unpinned_key,
+    );
+    expect(pins.has(SASHA)).toBe(false);
     expect(await read_safety_number_state(SASHA)).toBe("unverified");
   });
 

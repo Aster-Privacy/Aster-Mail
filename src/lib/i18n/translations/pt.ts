@@ -34,6 +34,7 @@ export const pt = {
     safety_number_mark_verified: "Marcar como verificado",
     safety_number_clear: "Remover verificação",
     safety_number_save_failed: "A verificação não foi guardada. Tente novamente.",
+    safety_number_unbound: "Ainda não pode verificar este número de segurança porque as chaves de encriptação deste contacto não correspondem à conta. Envie-lhe uma mensagem e tente novamente.",
     couldnt_load: "Não foi possível carregar.",
     try_again_action: "Tentar novamente",
     merge_primary_label: "Principal",

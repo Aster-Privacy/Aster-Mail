@@ -34,6 +34,7 @@ export const hi = {
     safety_number_mark_verified: "सत्यापित के रूप में चिह्नित करें",
     safety_number_clear: "सत्यापन हटाएँ",
     safety_number_save_failed: "सत्यापन सहेजा नहीं गया। फिर से कोशिश करें।",
+    safety_number_unbound: "आप अभी यह सुरक्षा नंबर सत्यापित नहीं कर सकते, क्योंकि इस संपर्क की एन्क्रिप्शन कुंजियाँ उसके खाते से मेल नहीं खातीं। उसे एक संदेश भेजें, फिर से कोशिश करें।",
     couldnt_load: "लोड नहीं हो सका।",
     try_again_action: "फिर से कोशिश करें",
     merge_primary_label: "प्राथमिक",

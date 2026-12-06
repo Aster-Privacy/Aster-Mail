@@ -34,6 +34,7 @@ export const nl = {
     safety_number_mark_verified: "Markeren als geverifieerd",
     safety_number_clear: "Verificatie verwijderen",
     safety_number_save_failed: "De verificatie is niet opgeslagen. Probeer het opnieuw.",
+    safety_number_unbound: "Je kunt dit veiligheidsnummer nog niet verifiëren, omdat de versleutelingssleutels van dit contact niet overeenkomen met zijn account. Stuur een bericht en probeer het daarna opnieuw.",
     couldnt_load: "Laden mislukt.",
     try_again_action: "Opnieuw proberen",
     merge_primary_label: "Primair",
