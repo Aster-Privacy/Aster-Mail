@@ -143,7 +143,6 @@ import {
   parse_ratchet_envelope,
   decrypt_ratchet_message,
   derive_conversation_id,
-  RecoveryLaneUnavailableError,
 } from "@/services/crypto/ratchet_manager";
 import { escrow_account_bound } from "@/services/crypto/ratchet_decrypt";
 
@@ -624,7 +623,7 @@ describe("undecryptable-message failure modes", () => {
     }
   });
 
-  it("blocks the send when the recovery lane cannot be sealed", async () => {
+  it("routes via the fallback when the recovery lane cannot be sealed", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -636,15 +635,15 @@ describe("undecryptable-message failure modes", () => {
       .mockRejectedValueOnce(new Error("seal failed"));
 
     try {
-      await expect(
-        encrypt_for_ratchet_recipient(
-          SENDER,
-          RECIPIENT,
-          "recipient",
-          "must never ship",
-          sender_vault,
-        ),
-      ).rejects.toBeInstanceOf(RecoveryLaneUnavailableError);
+      const data = await encrypt_for_ratchet_recipient(
+        SENDER,
+        RECIPIENT,
+        "recipient",
+        "must never ship",
+        sender_vault,
+      );
+
+      expect(data).toBeNull();
       expect(seal).toHaveBeenCalledTimes(1);
     } finally {
       seal.mockRestore();

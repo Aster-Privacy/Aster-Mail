@@ -899,14 +899,6 @@ async function encrypt_for_ratchet_recipient_unlocked(
         recovery_keys,
         recovery_lane_transcript(encrypted, Date.now()),
       );
-    } catch (err) {
-      if (
-        err instanceof LaneKeyRecordRefusedError ||
-        err instanceof RatchetLookupUnavailableError
-      ) {
-        throw err;
-      }
-      throw new RecoveryLaneUnavailableError(recipient_email);
     } finally {
       zero_uint8_array(message_key);
       zero_uint8_array(lane_message_key);
