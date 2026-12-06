@@ -24,10 +24,12 @@ const h = vi.hoisted(() => ({
   pin: null as { fingerprint: string; conflict: boolean } | "unreadable" | null,
   bound: true,
   bound_calls: [] as Array<[string, string]>,
+  remembered: [] as string[],
 }));
 
 vi.mock("./ratchet_identity_pin", () => ({
   lookup_owner_key_pin: async () => h.pin,
+  read_sender_history: async () => ({ state: "found", value: h.remembered }),
 }));
 
 vi.mock("./ratchet_encrypt", () => ({
@@ -41,13 +43,15 @@ vi.mock("./ratchet_encrypt", () => ({
   },
 }));
 
-import { is_owner_pin_satisfied } from "./owner_pin_gate";
+import { is_owner_pin_satisfied, owner_pin_admits } from "./owner_pin_gate";
+import type { ContactSlot } from "./contact_entries";
 
 describe("is_owner_pin_satisfied", () => {
   beforeEach(() => {
     h.pin = null;
     h.bound = true;
     h.bound_calls = [];
+    h.remembered = [];
   });
 
   it("accepts any key when no owner key is pinned", async () => {
@@ -83,5 +87,51 @@ describe("is_owner_pin_satisfied", () => {
     h.pin = { fingerprint: "AAAA", conflict: false };
     expect(await is_owner_pin_satisfied("peer@example.com", null)).toBe(false);
     expect(h.bound_calls).toEqual([]);
+  });
+});
+
+describe("owner_pin_admits", () => {
+  const peer = {
+    address: "peer@example.com",
+    slot: {} as ContactSlot,
+  };
+
+  beforeEach(() => {
+    h.pin = { fingerprint: "AAAA", conflict: false };
+    h.bound = false;
+    h.remembered = ["old-ik"];
+  });
+
+  it("admits any key when no owner key is pinned", async () => {
+    h.pin = null;
+    h.remembered = [];
+
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(true);
+    expect(await owner_pin_admits(peer, "ik", "current")).toBe(true);
+  });
+
+  it("admits a rotated key in its window that this device remembers", async () => {
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(true);
+  });
+
+  it("refuses a rotated key this device never verified", async () => {
+    h.remembered = [];
+
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(false);
+  });
+
+  it("keeps the current key bound to the owner signature", async () => {
+    expect(await owner_pin_admits(peer, "old-ik", "current")).toBe(false);
+    expect(
+      await owner_pin_admits({ ...peer, slot: null }, "old-ik", "in_window"),
+    ).toBe(false);
+  });
+
+  it("refuses a remembered key when the pin is unreadable or in conflict", async () => {
+    h.pin = "unreadable";
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(false);
+
+    h.pin = { fingerprint: "AAAA", conflict: true };
+    expect(await owner_pin_admits(peer, "old-ik", "in_window")).toBe(false);
   });
 });
