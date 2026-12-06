@@ -6584,6 +6584,7 @@ export const id: Translations = {
     safety_number_mark_verified: "Tandai sebagai terverifikasi",
     safety_number_clear: "Hapus verifikasi",
     safety_number_save_failed: "Verifikasi tidak tersimpan. Coba lagi.",
+    safety_number_unbound: "Anda belum dapat memverifikasi nomor keamanan ini karena kunci enkripsi kontak ini tidak cocok dengan akunnya. Kirim pesan kepadanya, lalu coba lagi.",
     app_you_are_here: "Anda di sini",
     recovery_email_readable_notice:
       "Agar pesan verifikasi dan pengaturan ulang kata sandi dapat dikirim ke alamat ini, Aster Mail menyimpan salinan alamat tersebut yang dapat dibaca di server.",

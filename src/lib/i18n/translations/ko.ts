@@ -34,6 +34,7 @@ export const ko = {
     safety_number_mark_verified: "확인됨으로 표시",
     safety_number_clear: "확인 해제",
     safety_number_save_failed: "확인 상태가 저장되지 않았습니다. 다시 시도하세요.",
+    safety_number_unbound: "이 연락처의 암호화 키가 계정과 일치하지 않아 아직 이 안전 번호를 확인할 수 없습니다. 메시지를 보낸 후 다시 시도하세요.",
     couldnt_load: "불러오지 못했습니다.",
     try_again_action: "다시 시도",
     merge_primary_label: "기본",

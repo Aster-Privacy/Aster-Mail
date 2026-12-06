@@ -92,15 +92,24 @@ export function SafetyNumberDialog({
 
     set_is_saving(true);
 
-    const done =
+    const outcome =
       view.state === "verified"
-        ? await clear_safety_number_verification(view.email)
+        ? (await clear_safety_number_verification(view.email))
+          ? "verified"
+          : "failed"
         : await mark_safety_number_verified(view);
 
     set_is_saving(false);
 
-    if (!done) {
-      show_toast(t("common.safety_number_save_failed"), "error");
+    if (outcome !== "verified") {
+      show_toast(
+        t(
+          outcome === "unbound"
+            ? "common.safety_number_unbound"
+            : "common.safety_number_save_failed",
+        ),
+        "error",
+      );
       set_loaded(null);
       set_loaded((await load_safety_number(email)) ?? "unavailable");
 

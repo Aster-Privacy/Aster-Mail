@@ -363,8 +363,7 @@ async function resolve_directory_status(
   );
 
   if (standing_confirms(standing)) {
-    return (standing !== "current" ||
-      (await is_owner_pin_satisfied(peer.address, sender_identity_key))) &&
+    return (await is_owner_pin_satisfied(peer.address, sender_identity_key)) &&
       (await remember_identity(peer, sender_identity_key)) !== "refused"
       ? "verified"
       : "unverified";

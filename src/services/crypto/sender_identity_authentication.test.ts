@@ -276,6 +276,27 @@ describe("sender identity authentication", () => {
     ).toBe("verified");
   });
 
+  it("does not verify a key in its published window when the owner pin does not bind it", async () => {
+    const { is_owner_pin_satisfied } =
+      await import("@/services/crypto/owner_pin_gate");
+
+    h.owner_pin_ok = false;
+    h.history = {
+      identity_keys: [CURRENT_KEY, ROTATED_KEY],
+      entries: dated([CURRENT_KEY, ROTATED_KEY]),
+      history_complete: true,
+    };
+
+    expect(
+      await authenticate_sender_identity(SENDER, ROTATED_KEY, ROTATED_SENT_AT),
+    ).toBe("unverified");
+    expect(vi.mocked(is_owner_pin_satisfied)).toHaveBeenCalledWith(
+      SENDER,
+      ROTATED_KEY,
+    );
+    expect(history_entries()).toEqual([]);
+  });
+
   it("does not verify a published key for mail received after it was retired", async () => {
     h.history = {
       identity_keys: [CURRENT_KEY, ROTATED_KEY],

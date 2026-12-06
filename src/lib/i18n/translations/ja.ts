@@ -34,6 +34,7 @@ export const ja = {
     safety_number_mark_verified: "確認済みにする",
     safety_number_clear: "確認を解除",
     safety_number_save_failed: "確認を保存できませんでした。もう一度お試しください。",
+    safety_number_unbound: "この連絡先の暗号化キーがアカウントと一致しないため、この安全番号はまだ確認できません。メッセージを送信してから、もう一度お試しください。",
     couldnt_load: "読み込めませんでした。",
     try_again_action: "再試行",
     merge_primary_label: "メイン",
