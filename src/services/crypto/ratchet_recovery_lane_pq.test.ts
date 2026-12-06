@@ -603,3 +603,73 @@ describe("recovery lane post-quantum parity", () => {
     expect(await receive(second!, sender_vault, receiver_vault)).toBe("two");
   });
 });
+
+describe("classical contact served unsigned post-quantum extras", () => {
+  beforeEach(reset_harness);
+
+  async function pin_classical_bound_peer(
+    sender_vault: EncryptedVault,
+    receiver_vault: EncryptedVault,
+  ): Promise<void> {
+    h.bundle = { ...bundle_for(receiver_vault, false), x3dh_max_version: 4 };
+    expect(await send("one", sender_vault)).not.toBeNull();
+
+    for (const value of h.store.values()) raise_stored_x3dh_seen(value);
+
+    expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
+      x3dh_version: 5,
+      pq_seen: false,
+      pq_signed_seen: false,
+    });
+    dismiss_peer_identity_event(RECIPIENT);
+  }
+
+  it("falls back instead of refusing when the server injects a capability flag", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const next_sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    await pin_classical_bound_peer(sender_vault, receiver_vault);
+
+    h.bundle = {
+      ...bundle_for(receiver_vault, false),
+      x3dh_max_version: 4,
+      pq_capable: true,
+    };
+
+    await expect(send("two", next_sender_vault)).resolves.toBeNull();
+    expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
+  });
+
+  it("falls back instead of refusing when the server injects a malformed post-quantum key", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const next_sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    await pin_classical_bound_peer(sender_vault, receiver_vault);
+
+    h.bundle = {
+      ...bundle_for(receiver_vault, false),
+      x3dh_max_version: 4,
+      pq_kem_public_key: btoa("short"),
+    };
+
+    await expect(send("two", next_sender_vault)).resolves.toBeNull();
+    expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
+  });
+
+  it("still refuses a verified bundle that drops a post-quantum key the peer was seen with", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const next_sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(receiver_vault);
+    expect(await send("one", sender_vault)).not.toBeNull();
+
+    h.bundle = { ...bundle_for(receiver_vault, false), pq_capable: true };
+
+    await expect(send("two", next_sender_vault)).rejects.toBeInstanceOf(
+      HandshakeFloorRefusedError,
+    );
+  });
+});
