@@ -24,6 +24,7 @@ const mocks = vi.hoisted(() => ({
   cached_user: null as { user_id: string } | null,
   csrf: "token" as string | null,
   approved: true,
+  lock: null as { enabled: boolean } | null,
   request: vi.fn(async () => null),
 }));
 
@@ -40,7 +41,7 @@ vi.mock("@/services/api/auth", () => ({
   verify_auth_status: vi.fn(async () => true),
 }));
 vi.mock("@/services/app_lock_store", () => ({
-  get_app_lock_config: () => null,
+  get_app_lock_config: () => mocks.lock,
 }));
 vi.mock("@/lib/session_handoff/session_handoff_client", () => ({
   await_sibling_approval: vi.fn(async () => mocks.approved),
@@ -51,6 +52,7 @@ vi.mock("@/lib/session_handoff/session_handoff_client", () => ({
 import {
   HANDOFF_GRANT_HASH_PREFIX,
   can_attempt_sibling_handoff,
+  last_handoff_grant_refusal,
   mint_panel_handoff_grant,
   obtain_sibling_session,
   start_sibling_sign_in,
@@ -83,6 +85,7 @@ const original_open = window.open;
 
 beforeEach(() => {
   mocks.cached_user = { user_id: USER_ID };
+  mocks.lock = null;
   mocks.csrf = "token";
   mocks.approved = true;
   mocks.request.mockClear();
@@ -157,6 +160,26 @@ describe("mint_panel_handoff_grant", () => {
 
     expect(mint_panel_handoff_grant(CALENDAR_WEB_ORIGIN)).toBeNull();
     expect(window.localStorage.length).toBe(0);
+  });
+
+  it("records why a grant was refused and clears it once one is written", () => {
+    const signed_in = mocks.cached_user;
+
+    mocks.cached_user = null;
+    expect(mint_panel_handoff_grant(CALENDAR_WEB_ORIGIN)).toBeNull();
+    expect(last_handoff_grant_refusal()).toBe("no_user");
+
+    mocks.cached_user = signed_in;
+    mocks.lock = { enabled: true };
+    expect(mint_panel_handoff_grant(CALENDAR_WEB_ORIGIN)).toBeNull();
+    expect(last_handoff_grant_refusal()).toBe("app_lock");
+
+    expect(mint_panel_handoff_grant(MAIL_WEB_ORIGIN)).toBeNull();
+    expect(last_handoff_grant_refusal()).toBe("wrong_audience");
+
+    mocks.lock = null;
+    expect(mint_panel_handoff_grant(CALENDAR_WEB_ORIGIN)).not.toBeNull();
+    expect(last_handoff_grant_refusal()).toBeNull();
   });
 });
 
