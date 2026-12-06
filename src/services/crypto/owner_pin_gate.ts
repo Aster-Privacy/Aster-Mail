@@ -18,11 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import {
-  lookup_owner_key_pin,
-  read_sender_history,
-} from "./ratchet_identity_pin";
+import { lookup_owner_key_pin } from "./ratchet_identity_pin";
 import { is_identity_bound_by_current_bundle } from "./ratchet_encrypt";
+import {
+  is_admitted_history_key,
+  note_owner_pinned_key,
+} from "./sender_history_source";
 import type { ContactSlot } from "./contact_entries";
 import type { SenderKeyStanding } from "./sender_key_retirement";
 
@@ -38,26 +39,24 @@ export async function is_owner_pin_satisfied(
   return is_identity_bound_by_current_bundle(peer_email, identity_key);
 }
 
-async function is_remembered_sender_key(
-  slot: ContactSlot,
-  identity_key: string,
-): Promise<boolean> {
-  const history = await read_sender_history(slot).catch(() => null);
-
-  return history?.state === "found" && history.value.includes(identity_key);
-}
-
 export async function owner_pin_admits(
   { address: peer_email, slot }: { address: string; slot: ContactSlot | null },
   identity_key: string,
   standing: SenderKeyStanding,
 ): Promise<boolean> {
-  if (await is_owner_pin_satisfied(peer_email, identity_key)) return true;
+  const address = peer_email.trim().toLowerCase();
+  const pin = await lookup_owner_key_pin(address);
+
+  if (pin === null) return true;
+  if (pin === "unreadable" || pin.conflict || !identity_key) return false;
+
+  if (await is_identity_bound_by_current_bundle(peer_email, identity_key)) {
+    if (slot) await note_owner_pinned_key(slot, identity_key);
+
+    return true;
+  }
+
   if (standing !== "in_window" || !slot) return false;
 
-  const pin = await lookup_owner_key_pin(peer_email.trim().toLowerCase());
-
-  if (pin === null || pin === "unreadable" || pin.conflict) return false;
-
-  return is_remembered_sender_key(slot, identity_key);
+  return is_admitted_history_key(address, slot, identity_key);
 }

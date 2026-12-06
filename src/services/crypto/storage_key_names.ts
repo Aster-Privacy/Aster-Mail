@@ -41,6 +41,7 @@ import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { ignore_error } from "@/lib/ignore_error";
 
 export const SENDER_HISTORY_PREFIX = "ratchet_sender_identity_history_";
+export const SENDER_HISTORY_SOURCE_PREFIX = "ratchet_sender_identity_source_";
 export const IDENTITY_PIN_PREFIX = "ratchet_identity_pin_";
 export const IDENTITY_CHANGE_PREFIX = "ratchet_identity_change_";
 export const OWNER_KEY_PIN_PREFIX = "ratchet_owner_key_pin_";
@@ -61,6 +62,7 @@ export const SAFETY_NUMBER_VERIFIED_PREFIX = "safety_number_verified_";
 
 const SCOPED_PREFIXES: readonly string[] = [
   SENDER_HISTORY_PREFIX,
+  SENDER_HISTORY_SOURCE_PREFIX,
   IDENTITY_PIN_PREFIX,
   IDENTITY_CHANGE_PREFIX,
   OWNER_KEY_PIN_PREFIX,

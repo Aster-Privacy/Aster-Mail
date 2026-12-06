@@ -90,6 +90,19 @@ vi.mock("./safety_number_binding", () => ({
   is_pinned_identity_bound_to_owner: vi.fn(async () => state.bound),
 }));
 
+const tagged = vi.hoisted(() => ({
+  calls: [] as string[],
+  fail: false,
+}));
+
+vi.mock("./sender_history_source", () => ({
+  note_hand_verified_pin_in_lock: vi.fn(async (address: string) => {
+    if (tagged.fail) throw new Error("storage");
+
+    tagged.calls.push(address);
+  }),
+}));
+
 vi.mock("./memory_key_store", () => ({
   get_vault_from_memory: vi.fn(() =>
     state.vault_key ? { identity_key: state.vault_key } : null,
@@ -141,6 +154,8 @@ beforeEach(() => {
   state.contact_published = "CCCC";
   state.internal = true;
   state.bound = true;
+  tagged.calls = [];
+  tagged.fail = false;
 });
 
 async function verify_sasha(): Promise<void> {
@@ -162,6 +177,20 @@ describe("safety number status", () => {
     expect(pins.has(SASHA)).toBe(true);
     expect(await read_safety_number_state(SASHA)).toBe("verified");
     expect((await load_safety_number(SASHA))?.state).toBe("verified");
+  });
+
+  it("records the verified identity as hand verified for sender history", async () => {
+    await verify_sasha();
+
+    expect(tagged.calls).toEqual([SASHA]);
+  });
+
+  it("still verifies when recording the history source fails", async () => {
+    tagged.fail = true;
+
+    await verify_sasha();
+
+    expect(await read_safety_number_state(SASHA)).toBe("verified");
   });
 
   it("gives the same number on both sides", async () => {
