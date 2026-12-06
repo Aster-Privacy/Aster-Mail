@@ -72,6 +72,7 @@ import {
   PREKEY_EVICTED_CONSUMER,
   PrekeyConsumedLogUnreadableError,
   prekey_accepts,
+  prekey_consumed_log,
 } from "./prekey_consumed_log";
 
 describe("one-time ec prekey consumption", () => {
@@ -180,5 +181,25 @@ describe("one-time ec prekey consumption", () => {
     expect(h.storage.get("ec_prekey_consumed_u-retry_extras")).toMatchObject({
       pending: [],
     });
+  });
+
+  it("saves a deferred delete when the pending list is already at the cap", async () => {
+    h.uid = "u-cap";
+    const full = Array.from(
+      { length: MAX_PREKEY_CONSUMED_ENTRIES },
+      (_, i) => 3_000_000 + i,
+    );
+
+    h.storage.set("cap_log_u-cap_extras", { evicted: [], pending: full });
+
+    await prekey_consumed_log("cap_log_").defer_delete(91);
+
+    const saved = h.storage.get("cap_log_u-cap_extras") as {
+      pending: number[];
+    };
+
+    expect(saved.pending).toHaveLength(MAX_PREKEY_CONSUMED_ENTRIES);
+    expect(saved.pending.at(-1)).toBe(91);
+    expect(saved.pending).not.toContain(3_000_000);
   });
 });

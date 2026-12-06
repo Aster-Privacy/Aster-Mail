@@ -171,6 +171,10 @@ function capped_union(
   return merged.slice(Math.max(0, merged.length - cap));
 }
 
+function same_ids(a: ReadonlyArray<number>, b: ReadonlyArray<number>): boolean {
+  return a.length === b.length && a.every((id, index) => id === b[index]);
+}
+
 export function union_extras(
   stored: unknown,
   remembered: PrekeyLogExtras | undefined,
@@ -274,7 +278,7 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
     const { extras } = await read(scope);
     const pending = change(extras.pending);
 
-    if (pending.length === extras.pending.length) return;
+    if (same_ids(pending, extras.pending)) return;
 
     await save_extras(scope, { ...extras, pending });
   }
