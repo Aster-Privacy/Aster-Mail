@@ -106,6 +106,8 @@ vi.mock("@/utils/email_crypto", () => ({
 
 import { encrypt_for_recipients } from "./send_queue_body_encryption";
 import { HandshakeFloorRefusedError } from "./crypto/handshake_version_memory";
+import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
+import { RATCHET_LOCK_RETRY_DELAYS_MS } from "./send_queue_ratchet_lock_retry";
 
 import { encrypt_for_ratchet_recipient } from "@/services/crypto/ratchet_manager";
 
@@ -205,6 +207,49 @@ describe("the legacy key fallback for a peer the sender already knows", () => {
 
       await expect(send()).resolves.toMatchObject({ is_encrypted: true });
       expect(h.sealed).toBe(1);
+    }
+  });
+
+  it("waits and retries the ratchet when another tab holds its lock", async () => {
+    vi.useFakeTimers();
+    vi.mocked(encrypt_for_ratchet_recipient)
+      .mockClear()
+      .mockRejectedValueOnce(new CrossTabLockTimeoutError());
+
+    try {
+      const sent = send();
+
+      await vi.runAllTimersAsync();
+      await expect(sent).resolves.toMatchObject({ is_encrypted: true });
+      expect(encrypt_for_ratchet_recipient).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops with a readable error and no legacy key when the lock never frees", async () => {
+    vi.useFakeTimers();
+    vi.mocked(encrypt_for_ratchet_recipient)
+      .mockClear()
+      .mockRejectedValue(new CrossTabLockTimeoutError());
+
+    try {
+      const sent = send();
+
+      sent.catch(() => undefined);
+      await vi.runAllTimersAsync();
+      await expect(sent).rejects.toMatchObject({
+        message: en.common.something_went_wrong_try_again,
+      });
+      expect(encrypt_for_ratchet_recipient).toHaveBeenCalledTimes(
+        RATCHET_LOCK_RETRY_DELAYS_MS.length + 1,
+      );
+      expect(h.sealed).toBe(0);
+    } finally {
+      vi.mocked(encrypt_for_ratchet_recipient).mockImplementation(
+        async () => null,
+      );
+      vi.useRealTimers();
     }
   });
 });
