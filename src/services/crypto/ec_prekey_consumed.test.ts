@@ -69,6 +69,7 @@ import {
 import {
   capture_decrypt_readiness,
   is_definitive_failure,
+  settle_decrypt_failure,
 } from "./decrypt_readiness";
 import { load_ec_one_time_secret } from "./ec_prekey_store";
 import {
@@ -124,11 +125,14 @@ describe("one-time ec prekey consumption", () => {
     h.get_mock.mockResolvedValue({ data: { key_id: 71, d: "AQID" } });
     const before = capture_decrypt_readiness();
 
-    await expect(
-      load_unused_ec_one_time_secret(71, "eph-a"),
-    ).rejects.toBeInstanceOf(PrekeyConsumedLogUnreadableError);
+    const caught = await load_unused_ec_one_time_secret(71, "eph-a").catch(
+      (error: unknown) => error,
+    );
+
+    expect(caught).toBeInstanceOf(PrekeyConsumedLogUnreadableError);
     expect(h.get_mock).not.toHaveBeenCalled();
-    expect(is_definitive_failure(before)).toBe(false);
+    expect(is_definitive_failure(before)).toBe(true);
+    expect(settle_decrypt_failure("m71", before, caught)).toBe("pending");
   });
 
   it("refuses to log a key when the account is unknown instead of sharing a scope", async () => {
@@ -139,11 +143,14 @@ describe("one-time ec prekey consumption", () => {
     await expect(ec_prekey_consumer(72)).rejects.toBeInstanceOf(
       PrekeyConsumedLogUnreadableError,
     );
-    await expect(
-      load_unused_ec_one_time_secret(72, "eph-a"),
-    ).rejects.toBeInstanceOf(PrekeyConsumedLogUnreadableError);
+    const caught = await load_unused_ec_one_time_secret(72, "eph-a").catch(
+      (error: unknown) => error,
+    );
+
+    expect(caught).toBeInstanceOf(PrekeyConsumedLogUnreadableError);
     expect(h.get_mock).not.toHaveBeenCalled();
-    expect(is_definitive_failure(before)).toBe(false);
+    expect(is_definitive_failure(before)).toBe(true);
+    expect(settle_decrypt_failure("m72", before, caught)).toBe("pending");
     expect([...h.storage.keys()].some((key) => key.includes("unknown"))).toBe(
       false,
     );

@@ -123,6 +123,7 @@ import {
 import { adopt_refreshed_vault, fetch_refreshed_vault } from "./vault_refresh";
 import { recover_ratchet_keys_from_history } from "./vault_key_recovery";
 import { is_authenticated_ratchet_enforced } from "./crypto_enforcement_policy";
+import { is_transient_decrypt_error } from "./decrypt_readiness";
 import {
   standing_confirms,
   standing_is_retired,
@@ -1827,7 +1828,7 @@ async function decrypt_ratchet_for_recipient(
       await order_key_sets_for_signed_prekey(key_sets, data),
       vault,
       (err) => {
-        last_error = err;
+        if (!is_transient_decrypt_error(last_error)) last_error = err;
       },
     );
 

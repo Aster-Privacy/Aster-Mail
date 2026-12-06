@@ -40,6 +40,12 @@ const TRANSIENT_ERROR_NAMES = new Set([
   "vault_cleared_error",
 ]);
 
+const MESSAGE_SCOPED_ERROR_NAMES = new Set([
+  "PrekeyConsumedLogUnreadableError",
+]);
+
+const MESSAGE_SCOPED_RETRY_LIMIT = 5;
+
 const NETWORK_ERROR_PATTERN =
   /failed to fetch|networkerror|network error|load failed|network request failed|timed out|timeout/i;
 
@@ -51,6 +57,7 @@ let transient_epoch = 0;
 let backoff_step = 0;
 let retry_timer: ReturnType<typeof setTimeout> | null = null;
 const pending_ids = new Set<string>();
+const message_scoped_attempts = new Map<string, number>();
 const retry_listeners = new Set<RetryListener>();
 
 export function register_keys_settled_probe(probe: () => boolean): void {
@@ -112,8 +119,38 @@ export function is_transient_decrypt_error(caught: unknown): boolean {
   );
 }
 
+function is_message_scoped_error(caught: unknown): boolean {
+  if (!caught || typeof caught !== "object") return false;
+
+  const { name } = caught as { name?: unknown };
+
+  return typeof name === "string" && MESSAGE_SCOPED_ERROR_NAMES.has(name);
+}
+
 export function note_if_transient_error(caught: unknown): void {
+  if (is_message_scoped_error(caught)) return;
   if (is_transient_decrypt_error(caught)) note_transient_failure();
+}
+
+function settle_message_scoped_failure(
+  pending_id: string,
+  after: DecryptReadiness,
+): DecryptFailureKind {
+  const attempts = (message_scoped_attempts.get(pending_id) ?? 0) + 1;
+
+  if (attempts >= MESSAGE_SCOPED_RETRY_LIMIT) {
+    message_scoped_attempts.delete(pending_id);
+    pending_ids.delete(pending_id);
+    settle_retry_state();
+
+    return "failed";
+  }
+
+  message_scoped_attempts.set(pending_id, attempts);
+  pending_ids.add(pending_id);
+  if (after.keys_settled) schedule_backoff_retry();
+
+  return "pending";
 }
 
 export function settle_decrypt_failure(
@@ -126,7 +163,12 @@ export function settle_decrypt_failure(
   const after = capture_decrypt_readiness();
   const pending_id = id ?? ANONYMOUS_PENDING_ID;
 
+  if (is_definitive_failure(before, after) && is_message_scoped_error(caught)) {
+    return settle_message_scoped_failure(pending_id, after);
+  }
+
   if (is_definitive_failure(before, after)) {
+    message_scoped_attempts.delete(pending_id);
     pending_ids.delete(pending_id);
     settle_retry_state();
 
@@ -140,6 +182,7 @@ export function settle_decrypt_failure(
 }
 
 export function settle_decrypt_success(id: string | undefined): void {
+  message_scoped_attempts.delete(id ?? ANONYMOUS_PENDING_ID);
   pending_ids.delete(id ?? ANONYMOUS_PENDING_ID);
   settle_retry_state();
 }

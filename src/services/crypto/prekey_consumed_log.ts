@@ -17,7 +17,6 @@
 //
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-import { note_transient_failure } from "./decrypt_readiness";
 import {
   encrypted_get,
   encrypted_has,
@@ -38,8 +37,6 @@ export class PrekeyConsumedLogUnreadableError extends Error {
 }
 
 function unreadable_log(): PrekeyConsumedLogUnreadableError {
-  note_transient_failure();
-
   return new PrekeyConsumedLogUnreadableError();
 }
 
