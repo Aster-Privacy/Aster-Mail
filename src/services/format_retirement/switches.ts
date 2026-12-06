@@ -29,6 +29,7 @@ export const FORMAT_CLASS_IDS = [
   "vault_unbound",
   "device_snapshot_unbound",
   "inbound_plaintext",
+  "inbound_pq_floor",
 ] as const;
 
 export type FormatClassId = (typeof FORMAT_CLASS_IDS)[number];
@@ -48,6 +49,7 @@ export const FORMAT_REFUSAL_DEFAULTS: Readonly<
   vault_unbound: "after_marker",
   device_snapshot_unbound: "after_marker",
   inbound_plaintext: "after_marker",
+  inbound_pq_floor: "after_marker",
 };
 
 export const FORMAT_MIGRATION_ENABLED: boolean = true;

@@ -24,7 +24,7 @@ import type { EscrowPage } from "./migrators/escrow_unbound";
 import type { FormatClassId } from "./switches";
 
 import { run_format_migrations, reset_runner_state } from "./runner";
-import { with_format_retired } from "./record";
+import { is_format_retired, with_format_retired } from "./record";
 import { build_remaining_report, REMAINING_REPORT_PATH } from "./report";
 import { create_escrow_unbound_migrator } from "./migrators/escrow_unbound";
 import { create_storage_password_v1_migrator } from "./migrators/storage_password_v1";
@@ -42,6 +42,7 @@ import { api_client } from "@/services/api/client";
 import {
   get_password_v1_storage_kek_id,
   get_vault_from_memory,
+  get_vault_owner_id,
   has_vault_in_memory_for,
 } from "@/services/crypto/memory_key_store";
 import {
@@ -229,6 +230,29 @@ async function write_format_marker(
 
     return result.status === "written";
   }, MARKER_LOCK_WAIT_MS);
+}
+
+const floors_in_flight = new Set<string>();
+
+export const FORMAT_FLOOR_VERSION = 1;
+
+export async function record_format_floor(id: FormatClassId): Promise<boolean> {
+  const user_id = get_vault_owner_id();
+
+  if (!user_id || is_format_retired(id)) return false;
+
+  const key = `${user_id}:${id}`;
+
+  if (floors_in_flight.has(key)) return false;
+  floors_in_flight.add(key);
+
+  try {
+    return await write_format_marker(user_id, id, FORMAT_FLOOR_VERSION);
+  } catch {
+    return false;
+  } finally {
+    floors_in_flight.delete(key);
+  }
 }
 
 async function post_remaining(

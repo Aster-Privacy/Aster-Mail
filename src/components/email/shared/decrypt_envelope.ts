@@ -23,6 +23,8 @@ import type { verifiable_decrypted_message } from "@/services/crypto/key_manager
 
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
+import { settle_inbound_floor } from "./inbound_envelope_floor";
+
 import { vault_identity_key_materials } from "@/services/crypto/identity_key_materials";
 import { note_if_transient_error } from "@/services/crypto/decrypt_readiness";
 import { register_envelope_attachment_keys } from "@/services/crypto/inbound_attachment_keys";
@@ -55,6 +57,7 @@ import {
 } from "@/services/crypto/envelope";
 import { decrypt_legacy_ios_mail_envelope } from "@/services/crypto/legacy_ios_envelope";
 import { unbound_gcm } from "@/services/format_retirement/policies";
+import { is_format_refused } from "@/services/format_retirement/record";
 import {
   drop_sender_verification,
   resolve_inline_pgp_sender_keys,
@@ -669,6 +672,8 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       const text = new TextDecoder().decode(encrypted_bytes);
 
       if (!text.startsWith("-----BEGIN PGP")) {
+        if (is_format_refused("inbound_plaintext")) return null;
+
         const parsed_obj = drop_plaintext_trust_claims(
           drop_sender_verification(
             drop_sent_encryption_evidence(JSON.parse(text)),
@@ -918,9 +923,12 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       if (plain) {
         await adopt_recovered_vault_source();
 
-        const parsed_obj = drop_sender_verification(
-          drop_sent_encryption_evidence(
-            JSON.parse(new TextDecoder().decode(plain)),
+        const parsed_obj = settle_inbound_floor(
+          marker,
+          drop_sender_verification(
+            drop_sent_encryption_evidence(
+              JSON.parse(new TextDecoder().decode(plain)),
+            ),
           ),
         );
 
