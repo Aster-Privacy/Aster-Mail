@@ -26,8 +26,22 @@ import type {
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const roster = vi.hoisted(() => ({
+  current: "acct-7" as string | null,
+  fail: false,
+  expected: null as string | null,
+}));
+
 vi.mock("@/services/account_manager", () => ({
-  get_current_account_id: async () => "acct-7",
+  get_current_account_id: async () => {
+    if (roster.fail) throw new Error("roster unreadable");
+
+    return roster.current;
+  },
+}));
+
+vi.mock("@/services/api/client", () => ({
+  api_client: { get_expected_user_id: () => roster.expected },
 }));
 
 import {
@@ -244,5 +258,33 @@ describe("sync store wrappers", () => {
 
   it("resolves the current account id and falls back to anonymous", async () => {
     expect(await resolve_sync_account_id()).toBe("acct-7");
+  });
+
+  describe("when the saved account list has no current account", () => {
+    afterEach(() => {
+      roster.current = "acct-7";
+      roster.fail = false;
+      roster.expected = null;
+    });
+
+    it("uses the signed-in user instead of anonymous", async () => {
+      roster.current = null;
+      roster.expected = "user-signed-in";
+
+      expect(await resolve_sync_account_id()).toBe("user-signed-in");
+    });
+
+    it("uses the signed-in user when the list cannot be read", async () => {
+      roster.fail = true;
+      roster.expected = "user-signed-in";
+
+      expect(await resolve_sync_account_id()).toBe("user-signed-in");
+    });
+
+    it("stays anonymous when nobody is signed in", async () => {
+      roster.current = null;
+
+      expect(await resolve_sync_account_id()).toBe("anonymous");
+    });
   });
 });

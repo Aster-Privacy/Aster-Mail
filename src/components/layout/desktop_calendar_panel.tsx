@@ -967,6 +967,15 @@ function AgendaBody({
   if (agenda.status === "unavailable") {
     return <Notice body={t("calendar.panel_unavailable")} role="status" />;
   }
+  if (agenda.status === "signed_out") {
+    return (
+      <Notice
+        body={t("calendar.panel_signed_out")}
+        role="status"
+        show_open={false}
+      />
+    );
+  }
   if (agenda.status === "empty" && !has_agenda) {
     return <Notice body={t("calendar.panel_no_calendars")} role="status" />;
   }

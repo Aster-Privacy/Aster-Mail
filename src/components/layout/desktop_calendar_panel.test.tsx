@@ -469,6 +469,15 @@ describe("DesktopCalendarPanel", () => {
     expect(h.agenda.retry).toHaveBeenCalledTimes(1);
   });
 
+  it("asks you to sign in instead of offering a retry when the calendar account cannot be confirmed", async () => {
+    h.agenda.status = "signed_out";
+    await render();
+
+    expect(text()).toContain("calendar.panel_signed_out");
+    expect(text()).not.toContain("calendar.panel_load_failed");
+    expect(text()).not.toContain("calendar.panel_try_again");
+  });
+
   it("explains when the calendar service is turned off", async () => {
     h.agenda.status = "unavailable";
     await render();
