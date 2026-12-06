@@ -59,10 +59,13 @@ import {
   is_identity_confirmed_by_user,
   lookup_owner_key_pin,
   note_first_contact_identity,
-  note_account_bound_opening,
   read_peer_downgrade_floor,
 } from "./ratchet_identity_pin";
 import { is_owner_pin_satisfied } from "./owner_pin_gate";
+import {
+  record_bound_opening,
+  settle_answered_floor,
+} from "./weak_bootstrap_floor";
 import {
   clear_unauthenticated_plaintext,
   clear_unconfirmed_sender_plaintext,
@@ -2200,19 +2203,23 @@ async function decrypt_ratchet_for_recipient(
 
     if (
       opening_sets_floor(identity_status, key_standing) &&
-      !ratchet.is_weak_bootstrap() &&
       remote_identity_key &&
       bootstrap_primary &&
       !is_unbound_handshake(data.x3dh_v) &&
       !is_own_sender_address(sender_email, account_email)
     ) {
-      await note_account_bound_opening(
+      await record_bound_opening(
+        ratchet.is_weak_bootstrap(),
         sender_email.trim().toLowerCase(),
         account_bound_floor_key(account_email),
         remote_identity_key,
         Date.now(),
       );
     }
+  }
+
+  if (ratchet_origin === "loaded") {
+    await settle_answered_floor(sender_email, loaded_snapshot, ratchet);
   }
 
   return {

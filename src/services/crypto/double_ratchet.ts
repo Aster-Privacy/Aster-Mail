@@ -118,6 +118,7 @@ export interface RatchetState {
   header_bound?: boolean;
   key_committed?: boolean;
   weak_bootstrap?: boolean;
+  peer_answered?: boolean;
   account_unbound?: boolean;
   session_binding?: string;
 }
@@ -247,6 +248,7 @@ function clone_state(state: RatchetState): RatchetState {
     header_bound: state.header_bound,
     key_committed: state.key_committed,
     weak_bootstrap: state.weak_bootstrap,
+    peer_answered: state.peer_answered,
     account_unbound: state.account_unbound,
     session_binding: state.session_binding,
   };
@@ -750,6 +752,7 @@ export class DoubleRatchet {
         work,
         message.header.previous_chain_length,
       );
+      if (work.dh_remote_public !== null) work.peer_answered = true;
       await DoubleRatchet.dh_ratchet_on(work, header_dh_public);
     }
 
@@ -1006,7 +1009,7 @@ export class DoubleRatchet {
   }
 
   is_weak_bootstrap(): boolean {
-    return this.state.weak_bootstrap === true;
+    return this.state.weak_bootstrap === true && !this.state.peer_answered;
   }
 
   mark_weak_bootstrap(): void {
