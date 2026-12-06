@@ -198,7 +198,7 @@ async function verify_address_entry_bundle(
     owner_pin,
     flagged_untrusted,
     accepted_by_user: false,
-    owner_public_key: null,
+    owner_public_key: directory.owner_public_key ?? null,
     self_bound: true,
   };
 }

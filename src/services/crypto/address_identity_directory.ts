@@ -66,6 +66,7 @@ export interface DirectoryEntry extends AddressEntryKeys {
 export interface DirectoryVerdict {
   trust: DirectoryTrust;
   owner_pin?: OwnerKeyPinStatus;
+  owner_public_key?: string;
 }
 
 export interface ResolvedDirectoryEntry<
@@ -424,19 +425,19 @@ async function classify_scoped_entry(
     return { trust: pin !== null ? "invalid" : "account" };
   }
 
-  const owner_pin = await verify_entry_owner(pin_id, username, entry);
+  const owner = await verify_entry_owner(pin_id, username, entry);
+  const owner_pin = owner?.status;
   const bound = owner_pin === "ok" || owner_pin === "first";
   const verdict = (trust: DirectoryTrust): DirectoryVerdict =>
-    bound ? { trust, owner_pin } : { trust };
+    bound && owner
+      ? { trust, owner_pin, owner_public_key: owner.owner_public_key }
+      : { trust };
 
   if (pin === null) {
-    if (session_identity) {
-      return verdict(
-        session_identity === entry.kem_identity_key ? "entry" : "account",
-      );
-    }
+    const session_matches =
+      !session_identity || session_identity === entry.kem_identity_key;
 
-    return verdict(bound ? "entry" : "account");
+    return verdict(bound && session_matches ? "entry" : "account");
   }
 
   if (owner_pin === "changed") return { trust: "replaced" };
