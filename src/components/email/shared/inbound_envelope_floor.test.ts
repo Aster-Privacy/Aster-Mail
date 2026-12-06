@@ -51,18 +51,10 @@ afterEach(() => {
 });
 
 describe("inbound envelope floor", () => {
-  it("records the floor when a bound post-quantum envelope opens", async () => {
+  it("never writes the account floor when a bound post-quantum envelope opens", async () => {
     settle_inbound_floor(0x06);
     settle_inbound_floor(0x07);
-
-    await vi.waitFor(() => expect(recorded).toHaveBeenCalledTimes(2));
-    expect(recorded).toHaveBeenCalledWith("inbound_pq_floor");
-  });
-
-  it("does not record the floor again once it is set", async () => {
-    set_floor();
-    settle_inbound_floor(0x07);
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(recorded).not.toHaveBeenCalled();
   });

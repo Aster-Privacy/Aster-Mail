@@ -18,37 +18,18 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import {
-  is_format_refused,
-  is_format_retired,
-} from "@/services/format_retirement/record";
-import { ignore_error } from "@/lib/ignore_error";
+import { is_format_refused } from "@/services/format_retirement/record";
 
 const FLOOR_CLASS = "inbound_pq_floor";
-const BOUND_PQ_MARKERS: ReadonlySet<number> = new Set([0x06, 0x07]);
 const BELOW_FLOOR_MARKERS: ReadonlySet<number> = new Set([
   0x02, 0x03, 0x04, 0x05,
 ]);
-
-function record_inbound_floor(): void {
-  if (is_format_retired(FLOOR_CLASS)) return;
-
-  import("@/services/format_retirement")
-    .then(({ record_format_floor }) => record_format_floor(FLOOR_CLASS))
-    .catch((caught) => ignore_error("inbound_envelope_floor:record", caught));
-}
 
 export function opened_below_floor(marker: number): boolean {
   return BELOW_FLOOR_MARKERS.has(marker) && is_format_refused(FLOOR_CLASS);
 }
 
 export function settle_inbound_floor(marker: number): void {
-  if (BOUND_PQ_MARKERS.has(marker)) {
-    record_inbound_floor();
-
-    return;
-  }
-
   if (opened_below_floor(marker) && import.meta.env.DEV) {
     console.warn("inbound envelope opened below the account floor", marker);
   }
