@@ -21,6 +21,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDownIcon,
+  GiftIcon,
   InformationCircleIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
@@ -66,6 +67,12 @@ import {
 } from "@/lib/special_offer";
 import special_offer_hero_url from "@/assets/special_offer_hero.webp";
 import { SpecialOfferHeroLockup } from "@/components/upgrade/special_offer_hero_lockup";
+import { HolidayOfferHero } from "@/components/upgrade/holiday_offer_hero";
+import {
+  GIFT_TERM_MONTHS,
+  gift_price_cents,
+  open_gift_checkout,
+} from "@/lib/gift_checkout";
 import {
   can_auto_show_special_offer,
   close_special_offer,
@@ -87,6 +94,11 @@ const AUTO_SHOW_RETRY_MS = 4000;
 type checkout_step = "method" | "crypto" | null;
 
 const BLACK_FRIDAY_THEME = "black_friday";
+const HOLIDAY_THEME = "holiday";
+
+type offer_mode = "self" | "gift";
+
+const GIFT_PLAN_ORDER = ["star", "nova", "supernova", "duo", "family"];
 
 function find_plan_tier(code: string) {
   return (
@@ -165,6 +177,10 @@ export function SpecialOfferModal() {
   const [step, set_step] = useState<checkout_step>(null);
   const [is_starting_checkout, set_is_starting_checkout] = useState(false);
   const [is_why_open, set_is_why_open] = useState(false);
+  const [mode, set_mode] = useState<offer_mode>("self");
+  const [gift_choice, set_gift_choice] = useState<string | null>(null);
+  const [is_starting_gift, set_is_starting_gift] = useState(false);
+  const starting_gift_ref = useRef(false);
   const hero_ref = useRef<HTMLImageElement | null>(null);
   const accepting_ref = useRef(false);
   const starting_checkout_ref = useRef(false);
@@ -254,6 +270,8 @@ export function SpecialOfferModal() {
     if (!is_open) {
       set_is_hero_loaded(false);
       set_is_why_open(false);
+      set_mode("self");
+      set_gift_choice(null);
 
       return;
     }
@@ -318,6 +336,44 @@ export function SpecialOfferModal() {
   const is_yearly = interval === "year";
   const term_id = is_yearly ? "yearly" : "monthly";
   const is_black_friday = status?.theme === BLACK_FRIDAY_THEME;
+  const is_holiday = status?.theme === HOLIDAY_THEME;
+  const is_seasonal = is_black_friday || is_holiday;
+  const gift_percent_off = status?.gift_percent_off ?? 0;
+  const gift_plan_codes =
+    is_holiday && status?.gifts_enabled && gift_percent_off > 0
+      ? GIFT_PLAN_ORDER.filter((code) =>
+          (status?.gift_plan_codes ?? []).includes(code),
+        )
+      : [];
+  const can_gift = gift_plan_codes.length > 0;
+  const is_gift_mode = can_gift && mode === "gift";
+  const selected_gift_plan =
+    gift_choice && gift_plan_codes.includes(gift_choice)
+      ? gift_choice
+      : (gift_plan_codes[0] ?? null);
+  const selected_gift_tier = selected_gift_plan
+    ? find_plan_tier(selected_gift_plan)
+    : undefined;
+  const gift_label = (code: string) => {
+    const tier = find_plan_tier(code);
+
+    if (!tier) return null;
+
+    return {
+      offer: format_price(
+        gift_price_cents(tier.yearly_cents, gift_percent_off),
+        SPECIAL_OFFER_BILLED_CURRENCY,
+      ),
+      list: format_price(tier.yearly_cents, SPECIAL_OFFER_BILLED_CURRENCY),
+    };
+  };
+  const selected_gift_labels = selected_gift_plan
+    ? gift_label(selected_gift_plan)
+    : null;
+  const hero_plan_name =
+    is_gift_mode && selected_gift_tier
+      ? selected_gift_tier.name
+      : offer_tier.name;
   const is_family_plan = selected_plan === "duo" || selected_plan === "family";
   const is_covered = offer_checkout.covers(selected_plan, interval);
   const is_plan_list = plan_codes.length > 1;
@@ -459,6 +515,33 @@ export function SpecialOfferModal() {
     set_step(checkout_opened_ref.current ? null : "method");
   };
 
+  const give_gift = async () => {
+    if (starting_gift_ref.current || !selected_gift_plan) return;
+
+    starting_gift_ref.current = true;
+    set_is_starting_gift(true);
+
+    try {
+      const outcome = await open_gift_checkout(selected_gift_plan);
+
+      if (!outcome.ok) {
+        show_toast(
+          t(outcome.error_key ?? "settings.gift_error_generic"),
+          "error",
+          4000,
+        );
+        void refresh_special_offer_status();
+
+        return;
+      }
+
+      close_special_offer();
+    } finally {
+      starting_gift_ref.current = false;
+      set_is_starting_gift(false);
+    }
+  };
+
   const dismiss_forever = () => {
     if (accepting_ref.current) return;
 
@@ -524,26 +607,40 @@ export function SpecialOfferModal() {
         show_close_button={false}
         size="sm"
       >
-        <div
-          className="special_offer_hero rounded-t-xl"
-          onDragStart={(event) => event.preventDefault()}
-        >
-          <img
-            ref={hero_ref}
-            alt=""
-            aria-hidden="true"
-            className="special_offer_hero_image"
-            draggable={false}
-            src={special_offer_hero_url}
-            onError={() => set_is_hero_loaded(true)}
-            onLoad={() => set_is_hero_loaded(true)}
+        {is_holiday ? (
+          <HolidayOfferHero
+            duration_months={duration_months}
+            is_gift={is_gift_mode}
+            on_ready={() => set_is_hero_loaded(true)}
+            percent_off={is_gift_mode ? gift_percent_off : percent_off}
+            plan_name={hero_plan_name}
           />
-          <SpecialOfferHeroLockup plan_name={offer_tier.name} />
-        </div>
+        ) : (
+          <div
+            className="special_offer_hero rounded-t-xl"
+            onDragStart={(event) => event.preventDefault()}
+          >
+            <img
+              ref={hero_ref}
+              alt=""
+              aria-hidden="true"
+              className="special_offer_hero_image"
+              draggable={false}
+              src={special_offer_hero_url}
+              onError={() => set_is_hero_loaded(true)}
+              onLoad={() => set_is_hero_loaded(true)}
+            />
+            <SpecialOfferHeroLockup plan_name={offer_tier.name} />
+          </div>
+        )}
 
         <button
           aria-label={t("common.close")}
-          className="absolute end-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus:outline-none"
+          className={
+            is_holiday
+              ? "holiday_offer_close absolute end-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm transition-colors focus:outline-none"
+              : "absolute end-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus:outline-none"
+          }
           type="button"
           onClick={close_special_offer}
         >
@@ -552,21 +649,56 @@ export function SpecialOfferModal() {
 
         <div className="px-6 pb-6 pt-5">
           <ModalTitle className="text-[22px] font-semibold leading-[1.2] tracking-[-0.015em] text-txt-primary">
-            {is_black_friday
-              ? t("settings.special_offer_black_friday_title", {
-                  percent: String(percent_off),
-                  months: String(duration_months),
+            {is_gift_mode
+              ? t("settings.holiday_gift_title", {
+                  percent: String(gift_percent_off),
                 })
-              : t("settings.special_offer_title")}
+              : is_holiday
+                ? t("settings.holiday_offer_title", {
+                    percent: String(percent_off),
+                    months: String(duration_months),
+                  })
+                : is_black_friday
+                  ? t("settings.special_offer_black_friday_title", {
+                      percent: String(percent_off),
+                      months: String(duration_months),
+                    })
+                  : t("settings.special_offer_title")}
           </ModalTitle>
 
-          {is_black_friday && (
+          {can_gift && (
+            <div
+              aria-label={t("settings.holiday_offer_mode_label")}
+              className="holiday_offer_tabs"
+              role="group"
+            >
+              <Segmented
+                on_change={(next: offer_mode) => set_mode(next)}
+                options={[
+                  { id: "self", label: t("settings.holiday_offer_for_me") },
+                  { id: "gift", label: t("settings.holiday_offer_as_gift") },
+                ]}
+                value={mode}
+              />
+            </div>
+          )}
+
+          {is_seasonal && (
             <>
               <p className="mt-2 text-[13px] leading-relaxed text-txt-secondary">
-                {t("settings.special_offer_black_friday_body", {
-                  percent: String(percent_off),
-                  months: String(duration_months),
-                })}
+                {is_gift_mode
+                  ? t("settings.holiday_gift_body", {
+                      percent: String(gift_percent_off),
+                    })
+                  : t(
+                      is_holiday
+                        ? "settings.holiday_offer_body"
+                        : "settings.special_offer_black_friday_body",
+                      {
+                        percent: String(percent_off),
+                        months: String(duration_months),
+                      },
+                    )}
               </p>
               {status?.ends_at && (
                 <OfferCountdown
@@ -577,77 +709,47 @@ export function SpecialOfferModal() {
             </>
           )}
 
-          <div
-            aria-label={t("settings.special_offer_billing_period")}
-            className={is_plan_list ? "mt-5" : "mt-4 w-56"}
-            role="group"
-          >
-            <Segmented
-              on_change={change_interval}
-              options={[
-                { id: "month", label: t("settings.billing_monthly") },
-                { id: "year", label: t("settings.billing_yearly") },
-              ]}
-              value={interval}
-            />
-          </div>
-
-          {is_plan_list ? (
+          {is_gift_mode ? (
             <div
-              aria-label={t("settings.special_offer_choose_plan")}
-              className="special_offer_plans"
+              aria-label={t("settings.holiday_gift_choose_plan")}
+              className="special_offer_plans mt-5"
               role="radiogroup"
             >
-              {plan_codes.map((code) => {
+              {gift_plan_codes.map((code) => {
                 const tier = find_plan_tier(code);
-                const covered = offer_checkout.covers(code, interval);
-                const labels = plan_price_labels(code, covered);
-                const is_selected = code === selected_plan;
-                const is_star_monthly = code === "star" && interval === "month";
+                const labels = gift_label(code);
+                const is_selected = code === selected_gift_plan;
 
                 return (
                   <label
                     key={code}
                     className="special_offer_plan"
-                    data-disabled={!covered || undefined}
                     data-selected={is_selected || undefined}
                   >
                     <input
                       checked={is_selected}
                       className="sr-only"
-                      disabled={!covered}
-                      name="special_offer_plan"
+                      name="holiday_gift_plan"
                       type="radio"
                       value={code}
-                      onChange={() => set_plan_choice(code)}
+                      onChange={() => set_gift_choice(code)}
                     />
                     <span aria-hidden="true" className="special_offer_radio" />
                     <span className="min-w-0 flex-1">
                       <span className="block text-[14px] font-semibold leading-5 text-txt-primary">
                         {tier?.name ?? code}
                       </span>
-                      {is_star_monthly && (
-                        <span className="block text-[12px] leading-4 text-txt-tertiary">
-                          {t("settings.special_offer_not_on_star_monthly")}
-                        </span>
-                      )}
                     </span>
                     {labels && (
                       <span className="flex shrink-0 items-baseline gap-2">
-                        {covered && (
-                          <span className="text-[12px] text-txt-tertiary line-through">
-                            {labels.list}
-                          </span>
-                        )}
+                        <span className="text-[12px] text-txt-tertiary line-through">
+                          {labels.list}
+                        </span>
                         <span className="text-[14px] font-semibold text-txt-primary">
                           {labels.offer}
-                          <span className="text-[12px] font-medium text-txt-tertiary">
-                            {t(
-                              is_yearly
-                                ? "settings.per_year_short"
-                                : "settings.per_month_short",
-                            )}
-                          </span>
+                        </span>
+                        <span className="text-[12px] font-medium text-txt-tertiary">
+                          {t("settings.holiday_gift_for_one_year")}
                         </span>
                       </span>
                     )}
@@ -657,33 +759,119 @@ export function SpecialOfferModal() {
             </div>
           ) : (
             <>
-              <div className="mt-4 flex items-baseline gap-2.5">
-                <span className="text-[32px] font-semibold leading-none tracking-[-0.025em] text-txt-primary">
-                  {offer_label}
-                </span>
-                <span className="text-[13px] font-medium text-txt-secondary">
-                  {t(
-                    is_yearly
-                      ? "settings.special_offer_price_period_year"
-                      : "settings.special_offer_price_period",
-                  )}
-                </span>
-                {is_covered && (
-                  <span className="text-[15px] font-medium text-txt-tertiary line-through">
-                    {list_label}
-                  </span>
-                )}
+              <div
+                aria-label={t("settings.special_offer_billing_period")}
+                className={is_plan_list ? "mt-5" : "mt-4 w-56"}
+                role="group"
+              >
+                <Segmented
+                  on_change={change_interval}
+                  options={[
+                    { id: "month", label: t("settings.billing_monthly") },
+                    { id: "year", label: t("settings.billing_yearly") },
+                  ]}
+                  value={interval}
+                />
               </div>
-              <p className="mt-1.5 mb-4 text-[13px] font-medium text-txt-secondary">
-                {is_covered
-                  ? is_yearly
-                    ? t("settings.special_offer_hero_duration_year")
-                    : t("settings.special_offer_hero_duration", {
-                        months: String(duration_months),
-                      })
-                  : null}
-              </p>
-              <SpecialOfferFeatureList />
+
+              {is_plan_list ? (
+                <div
+                  aria-label={t("settings.special_offer_choose_plan")}
+                  className="special_offer_plans"
+                  role="radiogroup"
+                >
+                  {plan_codes.map((code) => {
+                    const tier = find_plan_tier(code);
+                    const covered = offer_checkout.covers(code, interval);
+                    const labels = plan_price_labels(code, covered);
+                    const is_selected = code === selected_plan;
+                    const is_star_monthly =
+                      code === "star" && interval === "month";
+
+                    return (
+                      <label
+                        key={code}
+                        className="special_offer_plan"
+                        data-disabled={!covered || undefined}
+                        data-selected={is_selected || undefined}
+                      >
+                        <input
+                          checked={is_selected}
+                          className="sr-only"
+                          disabled={!covered}
+                          name="special_offer_plan"
+                          type="radio"
+                          value={code}
+                          onChange={() => set_plan_choice(code)}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="special_offer_radio"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14px] font-semibold leading-5 text-txt-primary">
+                            {tier?.name ?? code}
+                          </span>
+                          {is_star_monthly && (
+                            <span className="block text-[12px] leading-4 text-txt-tertiary">
+                              {t("settings.special_offer_not_on_star_monthly")}
+                            </span>
+                          )}
+                        </span>
+                        {labels && (
+                          <span className="flex shrink-0 items-baseline gap-2">
+                            {covered && (
+                              <span className="text-[12px] text-txt-tertiary line-through">
+                                {labels.list}
+                              </span>
+                            )}
+                            <span className="text-[14px] font-semibold text-txt-primary">
+                              {labels.offer}
+                              <span className="text-[12px] font-medium text-txt-tertiary">
+                                {t(
+                                  is_yearly
+                                    ? "settings.per_year_short"
+                                    : "settings.per_month_short",
+                                )}
+                              </span>
+                            </span>
+                          </span>
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              ) : (
+                <>
+                  <div className="mt-4 flex items-baseline gap-2.5">
+                    <span className="text-[32px] font-semibold leading-none tracking-[-0.025em] text-txt-primary">
+                      {offer_label}
+                    </span>
+                    <span className="text-[13px] font-medium text-txt-secondary">
+                      {t(
+                        is_yearly
+                          ? "settings.special_offer_price_period_year"
+                          : "settings.special_offer_price_period",
+                      )}
+                    </span>
+                    {is_covered && (
+                      <span className="text-[15px] font-medium text-txt-tertiary line-through">
+                        {list_label}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 mb-4 text-[13px] font-medium text-txt-secondary">
+                    {is_covered
+                      ? is_yearly
+                        ? t("settings.special_offer_hero_duration_year")
+                        : t("settings.special_offer_hero_duration", {
+                            months: String(duration_months),
+                          })
+                      : null}
+                  </p>
+                  <SpecialOfferFeatureList />
+                </>
+              )}
             </>
           )}
 
@@ -712,7 +900,30 @@ export function SpecialOfferModal() {
             )}
           </div>
 
-          {is_covered && (
+          {is_gift_mode && selected_gift_tier && selected_gift_labels && (
+            <>
+              <Button
+                className="mt-5 w-full !h-11 !text-[15px] !font-semibold"
+                disabled={!is_hero_loaded || is_starting_gift}
+                is_loading={!is_hero_loaded || is_starting_gift}
+                variant="depth"
+                onClick={() => void give_gift()}
+              >
+                <GiftIcon aria-hidden="true" className="h-[18px] w-[18px]" />
+                {t("settings.holiday_gift_cta", {
+                  plan: selected_gift_tier.name,
+                  price: selected_gift_labels.offer,
+                })}
+              </Button>
+              <p className="mt-4 text-center text-[12px] leading-relaxed text-txt-tertiary">
+                {t("settings.holiday_gift_fine_print", {
+                  months: String(GIFT_TERM_MONTHS),
+                })}
+              </p>
+            </>
+          )}
+
+          {!is_gift_mode && is_covered && (
             <Button
               className="mt-5 w-full !h-11 !text-[15px] !font-semibold"
               disabled={!is_hero_loaded || is_accepting}
@@ -720,15 +931,18 @@ export function SpecialOfferModal() {
               variant="depth"
               onClick={() => void accept()}
             >
+              {is_holiday && (
+                <GiftIcon aria-hidden="true" className="h-[18px] w-[18px]" />
+              )}
               {t("settings.special_offer_cta", {
                 percent: String(percent_off),
               })}
             </Button>
           )}
 
-          {is_covered && (
+          {!is_gift_mode && is_covered && (
             <p className="mt-4 text-center text-[12px] leading-relaxed text-txt-tertiary">
-              {is_black_friday
+              {is_seasonal
                 ? t("settings.special_offer_renews_at", {
                     price: list_label,
                     months: String(duration_months),

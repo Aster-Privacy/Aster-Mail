@@ -121,6 +121,7 @@ import { StorageAddonsSection } from "@/components/settings/billing/storage_addo
 import { CreditsSection } from "@/components/settings/billing/credits_section";
 import { AcademicDiscountSection } from "@/components/settings/billing/academic_discount_section";
 import { BillingHistorySection } from "@/components/settings/billing/billing_history_section";
+import { GiftBillingRow } from "@/components/settings/billing/gift_billing_row";
 import {
   BillingMoreRow,
   billing_row_icon,
@@ -1520,6 +1521,7 @@ export function BillingSection() {
             refresh_academic_status={refresh_academic_status}
           />
           <IslandDivider />
+          <GiftBillingRow />
           <BillingMoreRow
             description={t("settings.billing_support_subtitle")}
             icon={billing_row_icon(ChatBubbleLeftRightIcon)}

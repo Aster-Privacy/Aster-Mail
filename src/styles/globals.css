@@ -7145,3 +7145,212 @@ html:root
   right: auto;
   clip-path: polygon(100% 0, 0 50%, 100% 100%);
 }
+
+.holiday_offer_hero {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  aspect-ratio: 5 / 2;
+  background-color: #e9edf8;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.holiday_offer_hero[data-dark] {
+  background-color: #151d3a;
+}
+
+.holiday_offer_stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 720px;
+  height: 288px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.holiday_offer_veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 255, 255, 0.74) 28%,
+    rgba(255, 255, 255, 0.3) 42%,
+    rgba(255, 255, 255, 0) 52%
+  );
+}
+
+.holiday_offer_hero[data-dark] .holiday_offer_veil {
+  background: linear-gradient(
+    90deg,
+    rgba(8, 12, 30, 0.78) 0%,
+    rgba(8, 12, 30, 0.62) 28%,
+    rgba(8, 12, 30, 0.22) 42%,
+    rgba(8, 12, 30, 0) 52%
+  );
+}
+
+.holiday_offer_fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 150px;
+  bottom: -1px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--modal-bg, #ffffff) 0%, transparent) 0%,
+    color-mix(in srgb, var(--modal-bg, #ffffff) 16%, transparent) 25%,
+    color-mix(in srgb, var(--modal-bg, #ffffff) 50%, transparent) 50%,
+    color-mix(in srgb, var(--modal-bg, #ffffff) 84%, transparent) 75%,
+    var(--modal-bg, #ffffff) 100%
+  );
+}
+
+.holiday_offer_hero[data-dark] .holiday_offer_fade {
+  top: 96px;
+}
+
+.holiday_offer_snow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 720px;
+  height: 288px;
+  filter: drop-shadow(0 0.5px 1.2px rgba(40, 62, 110, 0.7));
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 72%,
+    rgba(0, 0, 0, 0.45) 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 72%,
+    rgba(0, 0, 0, 0.45) 88%,
+    transparent 100%
+  );
+}
+
+.holiday_offer_hero[data-dark] .holiday_offer_snow {
+  filter: none;
+}
+
+.holiday_offer_value {
+  position: absolute;
+  left: 40px;
+  top: 140px;
+  color: #1d4ed8;
+  font-family: "Google Sans Flex", system-ui, sans-serif;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+}
+
+.holiday_offer_hero[data-dark] .holiday_offer_value {
+  color: #ffffff;
+}
+
+.holiday_offer_big {
+  display: flex;
+  align-items: center;
+}
+
+.holiday_offer_num {
+  font-size: 104px;
+  font-weight: 500;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+}
+
+.holiday_offer_stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-left: 8px;
+}
+
+.holiday_offer_pct {
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+}
+
+.holiday_offer_off {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.holiday_offer_sub {
+  display: block;
+  margin-top: 14px;
+  color: #1f2937;
+  font-size: 17px;
+  font-weight: 450;
+  letter-spacing: -0.005em;
+}
+
+.holiday_offer_hero[data-dark] .holiday_offer_sub {
+  color: #dfe6f3;
+}
+
+.holiday_offer_lockup {
+  position: absolute;
+  top: 15.6cqw;
+  left: 5.56cqw;
+  display: flex;
+  align-items: baseline;
+  gap: 1.25cqw;
+  white-space: nowrap;
+  transform: translateY(-100%);
+  font-family: "Google Sans Flex", system-ui, sans-serif;
+  pointer-events: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.holiday_offer_wordmark {
+  display: block;
+  width: auto;
+  height: 4.45cqw;
+  -webkit-user-drag: none;
+}
+
+.holiday_offer_plan {
+  color: #111827;
+  font-size: 4.8cqw;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.holiday_offer_hero[data-dark] .holiday_offer_plan {
+  color: #f1f4f6;
+}
+
+.holiday_offer_close {
+  background: rgba(255, 255, 255, 0.72);
+  color: #111827;
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.08);
+}
+
+.holiday_offer_close:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+:root.dark .holiday_offer_close {
+  background: rgba(18, 22, 40, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.26);
+}
+
+.holiday_offer_tabs {
+  margin-top: 16px;
+}
