@@ -4770,6 +4770,9 @@ export const es = {
       "Elige un color de texto predeterminado",
     compose_default_font_color_theme: "Predeterminado del tema",
     compose_default_font_color_reset: "Usar el predeterminado del tema",
+    compose_spellcheck: "Revisar ortografía",
+    compose_spellcheck_description:
+      "Subraya las palabras mal escritas en el asunto y el mensaje mientras escribes.",
     reply_defaults_title: "Respuestas",
     reply_defaults_description: "Elige con qué empieza una respuesta nueva.",
     reply_include_quoted: "Incluir el texto citado",
@@ -13347,6 +13350,7 @@ export const es = {
     plain_text_compose_label: "Redactar en texto sin formato, texto sin formato, texto enriquecido, HTML, formato, redactar",
     compose_default_font_size: "Tamaño de fuente predeterminado, tamaño de fuente, tamaño del texto, redactar, fuente predeterminada",
     compose_default_font_color: "Color de texto predeterminado, color de fuente, color del texto, redactar, color predeterminado",
+    compose_spellcheck: "ortografía, corrector ortográfico, subrayado rojo, errores, spelling",
     reply_defaults_title: "Respuestas, responder, citas",
     reply_include_quoted: "Incluir texto citado, cita, texto citado, mensaje original, respuesta",
     reply_prefix_subject: "Añadir Re: al asunto, Re, prefijo del asunto, asunto de respuesta",

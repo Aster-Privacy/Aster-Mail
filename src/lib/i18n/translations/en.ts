@@ -3702,6 +3702,9 @@ export const en: Translations = {
     compose_default_font_color_picker_label: "Choose a default text color",
     compose_default_font_color_theme: "Theme default",
     compose_default_font_color_reset: "Use theme default",
+    compose_spellcheck: "Check spelling",
+    compose_spellcheck_description:
+      "Underline misspelled words in the subject and message as you type.",
     reply_defaults_title: "Replies",
     reply_defaults_description: "Choose what a new reply starts with.",
     reply_include_quoted: "Include quoted text",
@@ -13050,6 +13053,7 @@ export const en: Translations = {
     plain_text_compose_label: "plain text, rich text, html, format, compose",
     compose_default_font_size: "font size, text size, compose, default font",
     compose_default_font_color: "font color, text color, compose, default color",
+    compose_spellcheck: "spelling, spell check, spellcheck, red underline, typos",
     reply_defaults_title: "reply, replies, quoting",
     reply_include_quoted: "quote, quoted text, original message, reply",
     reply_prefix_subject: "re, subject prefix, reply subject",

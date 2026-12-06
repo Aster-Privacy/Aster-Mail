@@ -4693,6 +4693,9 @@ export const tr = {
     compose_default_font_color_picker_label: "Varsayılan bir metin rengi seçin",
     compose_default_font_color_theme: "Tema varsayılanı",
     compose_default_font_color_reset: "Tema varsayılanını kullan",
+    compose_spellcheck: "Yazım denetimi",
+    compose_spellcheck_description:
+      "Yazarken konu ve iletideki hatalı yazılmış sözcüklerin altını çizer.",
     reply_defaults_title: "Yanıtlar",
     reply_defaults_description: "Yeni bir yanıtın neyle başlayacağını seçin.",
     reply_include_quoted: "Alıntılanan metni ekle",
@@ -13197,6 +13200,7 @@ export const tr = {
     plain_text_compose_label: "düz metinle yaz, düz metin, zengin metin, html, biçim",
     compose_default_font_size: "varsayılan yazı boyutu, yazı tipi boyutu, metin boyutu, yazma",
     compose_default_font_color: "varsayılan metin rengi, yazı rengi, metin rengi, yazma",
+    compose_spellcheck: "yazım, yazım denetimi, kırmızı alt çizgi, yazım hatası, spelling",
     reply_defaults_title: "yanıtlar, yanıtla, alıntılama",
     reply_include_quoted: "alıntılanan metni ekle, alıntı, alıntılanan metin, orijinal ileti, yanıt",
     reply_prefix_subject: "konuya Re ekle, re, konu öneki, yanıt konusu",

@@ -11233,6 +11233,7 @@ export const id: Translations = {
       "font color, text color, compose, default color",
       "warna font, warna teks, penulisan, warna default",
     ),
+    compose_spellcheck: "ejaan, pemeriksa ejaan, garis bawah merah, salah ketik, spelling",
     reply_defaults_title: with_id_keywords(
       "reply, replies, quoting",
       "balasan, kutipan",
@@ -13184,6 +13185,9 @@ export const id: Translations = {
     compose_default_font_color_picker_label: "Pilih warna teks default",
     compose_default_font_color_theme: "Default tema",
     compose_default_font_color_reset: "Gunakan default tema",
+    compose_spellcheck: "Periksa ejaan",
+    compose_spellcheck_description:
+      "Menggarisbawahi kata yang salah eja di subjek dan pesan saat Anda mengetik.",
     reply_defaults_title: "Balasan",
     reply_defaults_description: "Pilih isi awal untuk balasan baru.",
     reply_include_quoted: "Sertakan teks kutipan",

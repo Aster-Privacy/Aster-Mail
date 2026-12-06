@@ -4771,6 +4771,9 @@ export const pt_br = {
     compose_default_font_color_picker_label: "Escolha uma cor de texto padrão",
     compose_default_font_color_theme: "Padrão do tema",
     compose_default_font_color_reset: "Usar o padrão do tema",
+    compose_spellcheck: "Verificar ortografia",
+    compose_spellcheck_description:
+      "Sublinha palavras com erro no assunto e na mensagem enquanto você digita.",
     reply_defaults_title: "Respostas",
     reply_defaults_description: "Escolha como começa uma nova resposta.",
     reply_include_quoted: "Incluir texto citado",
@@ -13393,6 +13396,7 @@ export const pt_br = {
     plain_text_compose_label: "escrever em texto simples, texto simples, texto formatado, HTML, formato",
     compose_default_font_size: "tamanho de fonte padrão, tamanho do texto, escrita, fonte padrão",
     compose_default_font_color: "cor do texto padrão, cor da fonte, cor do texto, escrita",
+    compose_spellcheck: "ortografia, corretor ortográfico, sublinhado vermelho, erros, spelling",
     reply_defaults_title: "respostas, responder, citação",
     reply_include_quoted: "incluir texto citado, citação, texto citado, mensagem original, resposta",
     reply_prefix_subject: "Re, prefixo do assunto, assunto da resposta, adicionar Re",

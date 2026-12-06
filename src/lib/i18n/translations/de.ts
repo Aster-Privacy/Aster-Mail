@@ -6813,6 +6813,9 @@ export const de = {
       "Wählen Sie eine Standardtextfarbe",
     compose_default_font_color_theme: "Designstandard",
     compose_default_font_color_reset: "Designstandard verwenden",
+    compose_spellcheck: "Rechtschreibung prüfen",
+    compose_spellcheck_description:
+      "Unterstreicht falsch geschriebene Wörter in Betreff und Nachricht während der Eingabe.",
     reply_defaults_title: "Antworten",
     reply_defaults_description:
       "Legen Sie fest, womit eine neue Antwort beginnt.",
@@ -13503,6 +13506,7 @@ export const de = {
     plain_text_compose_label: "Als Nur-Text verfassen, Nur-Text, Rich Text, HTML, Format, verfassen",
     compose_default_font_size: "Standard-Schriftgröße, Schriftgröße, Textgröße, verfassen, Standardschrift",
     compose_default_font_color: "Standard-Textfarbe, Schriftfarbe, Textfarbe, verfassen, Standardfarbe",
+    compose_spellcheck: "rechtschreibung, rechtschreibprüfung, rote unterstreichung, tippfehler, spelling",
     reply_defaults_title: "Antworten, antworten, Zitieren",
     reply_include_quoted: "Zitierten Text einfügen, Zitat, zitierter Text, Originalnachricht, Antwort",
     reply_prefix_subject: "Re: zum Betreff hinzufügen, Re, AW, Betreffpräfix, Antwortbetreff",

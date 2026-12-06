@@ -33,6 +33,7 @@ import { defer_compose_images } from "@/lib/compose_deferred_images";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
 import { plain_text_to_editor_html } from "@/hooks/editor_utils";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
 import { get_file_icon_color } from "@/components/compose/compose_shared";
 import { format_bytes } from "@/lib/utils";
 import { use_compose_readable_color } from "@/hooks/use_compose_readable_color";
@@ -390,6 +391,7 @@ interface ComposeEditorProps {
 
 export function ComposeEditor({ compose, placeholder }: ComposeEditorProps) {
   const { t } = use_i18n();
+  const spellcheck = use_compose_spellcheck();
   const resolved_placeholder = placeholder || t("common.write_your_message");
   const scroll_container_ref = useRef<HTMLDivElement>(null);
   const flush_editor_input = compose.editor.flush_input;
@@ -478,6 +480,7 @@ export function ComposeEditor({ compose, placeholder }: ComposeEditorProps) {
           contentEditable
           suppressContentEditableWarning
           className="w-full h-full text-sm leading-relaxed border-none outline-none"
+          spellCheck={spellcheck}
           data-compose-editor=""
           data-placeholder={resolved_placeholder}
           style={{

@@ -29,6 +29,7 @@ import {
 import { use_preferences_optional } from "@/contexts/preferences_context";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
 
 interface EditableQuotedHtmlProps {
   html: string;
@@ -46,6 +47,7 @@ export function EditableQuotedHtml({
   source_email_id,
 }: EditableQuotedHtmlProps) {
   const { t } = use_i18n();
+  const spellcheck = use_compose_spellcheck();
   const preferences = use_preferences_optional()?.preferences;
   const container_ref = useRef<HTMLDivElement>(null);
   const block_external_content = preferences?.block_external_content ?? true;
@@ -103,6 +105,7 @@ export function EditableQuotedHtml({
       data-selectable-region
       hidden={is_hidden}
       role="textbox"
+      spellCheck={spellcheck}
       style={{ wordBreak: "break-word", cursor: "text" }}
       onInput={report_change}
     />

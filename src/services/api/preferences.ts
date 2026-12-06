@@ -162,6 +162,7 @@ export interface UserPreferences {
   default_reply_behavior: "reply" | "reply_all";
   reply_include_quoted: boolean;
   reply_prefix_subject: boolean;
+  compose_spellcheck: boolean;
   load_remote_images: "always" | "ask" | "never";
   block_external_content: boolean;
   external_content_blocking_mode: "trackers" | "images" | "both";
@@ -890,6 +891,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   undo_send_enabled: true,
   reply_include_quoted: true,
   reply_prefix_subject: true,
+  compose_spellcheck: true,
   undo_send_seconds: 10,
   auto_advance: "Go to next message",
   smart_reply: true,

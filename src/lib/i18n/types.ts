@@ -353,6 +353,7 @@ export interface SettingsKeywordsTranslations {
   plain_text_compose_label: string;
   compose_default_font_size: string;
   compose_default_font_color: string;
+  compose_spellcheck: string;
   reply_defaults_title: string;
   reply_include_quoted: string;
   reply_prefix_subject: string;
@@ -4248,6 +4249,8 @@ export interface SettingsTranslations {
   compose_default_font_color_picker_label: string;
   compose_default_font_color_theme: string;
   compose_default_font_color_reset: string;
+  compose_spellcheck: string;
+  compose_spellcheck_description: string;
   reply_defaults_title: string;
   reply_defaults_description: string;
   reply_include_quoted: string;

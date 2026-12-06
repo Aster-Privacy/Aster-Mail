@@ -3792,6 +3792,9 @@ export const hi = {
     compose_default_font_color_picker_label: "डिफ़ॉल्ट पाठ रंग चुनें",
     compose_default_font_color_theme: "थीम डिफ़ॉल्ट",
     compose_default_font_color_reset: "थीम डिफ़ॉल्ट इस्तेमाल करें",
+    compose_spellcheck: "वर्तनी जाँचें",
+    compose_spellcheck_description:
+      "लिखते समय विषय और संदेश में गलत वर्तनी वाले शब्दों को रेखांकित करता है।",
     reply_defaults_title: "उत्तर",
     reply_defaults_description: "चुनें कि नया उत्तर किससे शुरू हो।",
     reply_include_quoted: "उद्धृत टेक्स्ट शामिल करें",
@@ -13105,6 +13108,7 @@ export const hi = {
     plain_text_compose_label: "सादे टेक्स्ट में लिखें, सादा टेक्स्ट, रिच टेक्स्ट, html, फ़ॉर्मेट",
     compose_default_font_size: "डिफ़ॉल्ट फ़ॉन्ट आकार, फ़ॉन्ट आकार, टेक्स्ट आकार, कंपोज़",
     compose_default_font_color: "डिफ़ॉल्ट टेक्स्ट रंग, फ़ॉन्ट रंग, टेक्स्ट रंग, कंपोज़",
+    compose_spellcheck: "वर्तनी, वर्तनी जाँच, लाल रेखा, टाइपो, spelling",
     reply_defaults_title: "जवाब, जवाब दें, उद्धरण",
     reply_include_quoted: "उद्धृत टेक्स्ट शामिल करें, उद्धरण, उद्धृत टेक्स्ट, मूल संदेश, जवाब",
     reply_prefix_subject: "विषय में Re जोड़ें, re, विषय उपसर्ग, जवाब का विषय",
