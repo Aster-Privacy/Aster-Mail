@@ -173,9 +173,15 @@ function BuyGift() {
       <p className="text-[13px] leading-relaxed text-txt-secondary">
         {t("settings.holiday_gift_body", { percent: String(percent_off) })}
       </p>
+      <p
+        className="mt-5 text-[13px] font-medium text-txt-secondary"
+        id="gift_page_plan_label"
+      >
+        {t("settings.holiday_gift_choose_plan")}
+      </p>
       <div
-        aria-label={t("settings.holiday_gift_choose_plan")}
-        className="special_offer_plans"
+        aria-labelledby="gift_page_plan_label"
+        className="special_offer_plans mt-2"
         role="radiogroup"
       >
         {plan_codes.map((code) => {

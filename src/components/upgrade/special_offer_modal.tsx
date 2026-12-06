@@ -710,53 +710,64 @@ export function SpecialOfferModal() {
           )}
 
           {is_gift_mode ? (
-            <div
-              aria-label={t("settings.holiday_gift_choose_plan")}
-              className="special_offer_plans mt-5"
-              role="radiogroup"
-            >
-              {gift_plan_codes.map((code) => {
-                const tier = find_plan_tier(code);
-                const labels = gift_label(code);
-                const is_selected = code === selected_gift_plan;
+            <>
+              <p
+                className="mt-5 text-[13px] font-medium text-txt-secondary"
+                id="special_offer_gift_plan_label"
+              >
+                {t("settings.holiday_gift_choose_plan")}
+              </p>
+              <div
+                aria-labelledby="special_offer_gift_plan_label"
+                className="special_offer_plans mt-2"
+                role="radiogroup"
+              >
+                {gift_plan_codes.map((code) => {
+                  const tier = find_plan_tier(code);
+                  const labels = gift_label(code);
+                  const is_selected = code === selected_gift_plan;
 
-                return (
-                  <label
-                    key={code}
-                    className="special_offer_plan"
-                    data-selected={is_selected || undefined}
-                  >
-                    <input
-                      checked={is_selected}
-                      className="sr-only"
-                      name="holiday_gift_plan"
-                      type="radio"
-                      value={code}
-                      onChange={() => set_gift_choice(code)}
-                    />
-                    <span aria-hidden="true" className="special_offer_radio" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-semibold leading-5 text-txt-primary">
-                        {tier?.name ?? code}
-                      </span>
-                    </span>
-                    {labels && (
-                      <span className="flex shrink-0 items-baseline gap-2">
-                        <span className="text-[12px] text-txt-tertiary line-through">
-                          {labels.list}
-                        </span>
-                        <span className="text-[14px] font-semibold text-txt-primary">
-                          {labels.offer}
-                        </span>
-                        <span className="text-[12px] font-medium text-txt-tertiary">
-                          {t("settings.holiday_gift_for_one_year")}
+                  return (
+                    <label
+                      key={code}
+                      className="special_offer_plan"
+                      data-selected={is_selected || undefined}
+                    >
+                      <input
+                        checked={is_selected}
+                        className="sr-only"
+                        name="holiday_gift_plan"
+                        type="radio"
+                        value={code}
+                        onChange={() => set_gift_choice(code)}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="special_offer_radio"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[14px] font-semibold leading-5 text-txt-primary">
+                          {tier?.name ?? code}
                         </span>
                       </span>
-                    )}
-                  </label>
-                );
-              })}
-            </div>
+                      {labels && (
+                        <span className="flex shrink-0 items-baseline gap-2">
+                          <span className="text-[12px] text-txt-tertiary line-through">
+                            {labels.list}
+                          </span>
+                          <span className="text-[14px] font-semibold text-txt-primary">
+                            {labels.offer}
+                          </span>
+                          <span className="text-[12px] font-medium text-txt-tertiary">
+                            {t("settings.holiday_gift_for_one_year")}
+                          </span>
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            </>
           ) : (
             <>
               <div

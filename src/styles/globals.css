@@ -2826,7 +2826,11 @@ button.press_scale:active {
 .calendar_panel_draft {
   z-index: 2;
   color: var(--text-primary);
-  background-color: color-mix(in srgb, var(--accent-color) 14%, var(--bg-primary));
+  background-color: color-mix(
+    in srgb,
+    var(--accent-color) 14%,
+    var(--bg-primary)
+  );
   border: 1px dashed color-mix(in srgb, var(--accent-color) 70%, transparent);
 }
 
@@ -3895,7 +3899,9 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
 
 .mail_row_selected,
 .mail_row_selected + .mail_row,
-[data-row-email-id]:has(> .mail_row_selected) + [data-row-email-id] > .mail_row {
+[data-row-email-id]:has(> .mail_row_selected)
+  + [data-row-email-id]
+  > .mail_row {
   border-top-color: var(--mail_row_selected_edge);
 }
 
@@ -5337,8 +5343,13 @@ html:not(.dark) .sender_logo_light > img {
 .special_offer_plans {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   margin-top: 12px;
+  overflow: hidden;
+  border-radius: var(--aster-island-radius, 16px);
+  background-color: var(
+    --aster-island-fill,
+    color-mix(in srgb, var(--text-primary) 4%, transparent)
+  );
 }
 
 .special_offer_plan {
@@ -5346,25 +5357,55 @@ html:not(.dark) .sender_logo_light > img {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 48px;
-  padding: 8px 14px;
-  border: 1px solid var(--border-secondary);
-  border-radius: 12px;
+  min-height: 52px;
+  padding: 10px 16px;
   cursor: pointer;
-  transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
+  transition: background-color 180ms var(--aster-island-ease, ease);
 }
 
 .special_offer_plan:hover {
-  border-color: color-mix(in srgb, var(--text-primary) 24%, transparent);
+  background-color: var(
+    --aster-island-hover,
+    color-mix(in srgb, var(--text-primary) 4.5%, transparent)
+  );
 }
 
-.special_offer_plan[data-selected] {
-  border-color: var(--accent-blue, #3b82f6);
+.special_offer_plan:active {
+  background-color: var(
+    --aster-island-press,
+    color-mix(in srgb, var(--text-primary) 8%, transparent)
+  );
+}
+
+.special_offer_plans > .special_offer_plan + .special_offer_plan::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-start: 46px;
+  inset-inline-end: 0;
+  border-top: 1px solid
+    var(
+      --aster-island-divider,
+      color-mix(in srgb, var(--text-primary) 7%, transparent)
+    );
+  pointer-events: none;
+  transition: opacity 180ms var(--aster-island-ease, ease);
+}
+
+.special_offer_plans
+  > .special_offer_plan[data-selected]
+  + .special_offer_plan::before,
+.special_offer_plans
+  > .special_offer_plan
+  + .special_offer_plan[data-selected]::before {
+  opacity: 0;
+}
+
+.special_offer_plan[data-selected],
+.special_offer_plan[data-selected]:hover {
   background-color: color-mix(
     in srgb,
-    var(--accent-blue, #3b82f6) 8%,
+    var(--accent-blue, #3b82f6) 10%,
     transparent
   );
 }
@@ -5374,32 +5415,62 @@ html:not(.dark) .sender_logo_light > img {
   opacity: 0.55;
 }
 
-.special_offer_plan[data-disabled]:hover {
-  border-color: var(--border-secondary);
+.special_offer_plan[data-disabled]:hover,
+.special_offer_plan[data-disabled]:active {
+  background-color: transparent;
 }
 
 .special_offer_plan:has(input:focus-visible) {
   outline: 2px solid var(--accent-blue, #3b82f6);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .special_offer_radio {
-  width: 16px;
-  height: 16px;
+  position: relative;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
-  border: 1.5px solid color-mix(in srgb, var(--text-primary) 32%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--text-primary) 30%, transparent);
   border-radius: 9999px;
   background-color: var(--bg-primary);
+  transition: border-color 180ms var(--aster-island-ease, ease);
+}
+
+.special_offer_radio::after {
+  content: "";
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 9999px;
+  background-color: var(--accent-blue, #3b82f6);
+  transform: scale(0);
+  transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 .special_offer_plan[data-selected] .special_offer_radio {
-  border: 5px solid var(--accent-blue, #3b82f6);
-  background-color: #ffffff;
+  border-color: var(--accent-blue, #3b82f6);
+}
+
+.special_offer_plan[data-selected] .special_offer_radio::after {
+  transform: scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .special_offer_plan {
+  .special_offer_plan,
+  .special_offer_radio,
+  .special_offer_radio::after,
+  .special_offer_plans > .special_offer_plan + .special_offer_plan::before {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .special_offer_plans {
+    border: 1px solid CanvasText;
+  }
+
+  .special_offer_plan[data-selected] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }
 
