@@ -12752,7 +12752,7 @@ export const en: Translations = {
     error_device_unknown: "Aster Guard doesn't recognize this device. Add it again in Aster Guard settings.",
     error_veto_invalid: "You can't stop this rescue anymore because it already finished or was stopped.",
     error_offline: "You're offline. Check your connection and try again.",
-    sign_in_where_to_approve: "The request appears in Aster Mail on your approved devices, such as your phone. Open Aster Mail there to approve it.",
+    sign_in_where_to_approve: "The request appears in Aster Mail on a device you already use to approve sign-ins. If you have no such device, or your phone is not set up for approvals, use a recovery method instead.",
     sign_in_paused_until: "There were too many attempts, so this request is paused until {{time}}.",
     sign_in_again: "Sign in again",
     sign_in_on_hold_title: "Sign-in paused",
