@@ -121,6 +121,9 @@ vi.mock("@/services/account_manager", async (importOriginal) => ({
   get_current_account: vi.fn(async () => ({ user: { id: "user-1" } })),
 }));
 
+import { HandshakeFloorRefusedError } from "@/services/crypto/handshake_version_memory";
+import { read_peer_downgrade_floor } from "@/services/crypto/ratchet_identity_pin";
+import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
 import {
   generate_ratchet_keys,
   encrypt_for_ratchet_recipient,
@@ -314,7 +317,9 @@ describe("post-quantum key coverage", () => {
 
     h.verification = { ...UNSIGNED_V1 };
 
-    expect(await send("two", next_sender_vault)).toBeNull();
+    await expect(send("two", next_sender_vault)).rejects.toBeInstanceOf(
+      HandshakeFloorRefusedError,
+    );
   });
 
   it("starts a new session for a peer that never published a post-quantum key", async () => {
@@ -367,6 +372,89 @@ describe("handshake version pin", () => {
     const second = await send("two", next_sender_vault);
 
     expect(second?.x3dh_v ?? 1).toBe(1);
+  });
+});
+
+function raise_stored_x3dh_seen(value: unknown): void {
+  if (!value || typeof value !== "object") return;
+
+  for (const [key, child] of Object.entries(value)) {
+    if (key === "x3dh_seen") (value as Record<string, unknown>)[key] = 5;
+    else raise_stored_x3dh_seen(child);
+  }
+}
+
+async function pin_account_bound_peer(
+  sender_vault: EncryptedVault,
+  receiver_vault: EncryptedVault,
+): Promise<void> {
+  h.bundle = { ...bundle_for(receiver_vault), x3dh_max_version: 4 };
+  expect(await send("one", sender_vault)).not.toBeNull();
+
+  for (const value of h.store.values()) raise_stored_x3dh_seen(value);
+
+  expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
+    x3dh_version: 5,
+  });
+}
+
+describe("account bound contact served a capped bundle", () => {
+  beforeEach(reset_harness);
+
+  it("sends a verified v4 bundle through the ratchet and keeps the floor", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const next_sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    await pin_account_bound_peer(sender_vault, receiver_vault);
+
+    h.bundle = { ...bundle_for(receiver_vault), x3dh_max_version: 4 };
+
+    const second = await send("two", next_sender_vault);
+
+    expect(second?.x3dh_v).toBeGreaterThanOrEqual(3);
+    expect(second?.x3dh_v).toBeLessThan(5);
+    expect(second?.pq_ciphertext).toBeTruthy();
+    expect(await receive(second!, next_sender_vault, receiver_vault)).toBe(
+      "two",
+    );
+    expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
+      x3dh_version: 5,
+    });
+  });
+
+  it("refuses a capped bundle the pinned signature does not cover", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const next_sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    await pin_account_bound_peer(sender_vault, receiver_vault);
+
+    h.verification = { ...UNSIGNED_V1 };
+    h.bundle = { ...bundle_for(receiver_vault), x3dh_max_version: 4 };
+
+    await expect(send("two", next_sender_vault)).rejects.toBeInstanceOf(
+      HandshakeFloorRefusedError,
+    );
+  });
+
+  it("refuses a capped bundle whose signature fails", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const next_sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    await pin_account_bound_peer(sender_vault, receiver_vault);
+
+    h.verification = {
+      verdict: "tampered",
+      format: "v2",
+      strict: false,
+    } as unknown as typeof h.verification;
+    h.bundle = { ...bundle_for(receiver_vault), x3dh_max_version: 4 };
+
+    await expect(send("two", next_sender_vault)).rejects.toBeInstanceOf(
+      RecipientKeyUntrustedError,
+    );
   });
 });
 

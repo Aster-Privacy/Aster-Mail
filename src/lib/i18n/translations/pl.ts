@@ -12002,6 +12002,8 @@ export const pl = {
       "Hasło wiadomości jest zbyt słabe, więc wiadomość nie została wysłana. Użyj co najmniej 12 znaków, w tym cyfry, symbolu lub wielkich i małych liter.",
     recipient_key_untrusted:
       "Klucz szyfrowania odbiorcy zmienił się, więc wiadomość nie została wysłana. Aby ją wysłać, potwierdź zmianę z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
+    recipient_handshake_weaker:
+      "Klucze szyfrowania odbiorcy zapewniają teraz słabszą ochronę niż wcześniej, więc wiadomość nie została wysłana. Poproś tę osobę o otwarcie Aster lub aktualizację aplikacji, a następnie spróbuj ponownie.",
     sent_copy_keys_missing:
       "Twoje konto nie ma opublikowanych kluczy szyfrowania, więc kopia tej wiadomości w folderze Wysłane może nie otworzyć się na innych urządzeniach.",
     recipient_lane_key_refused:

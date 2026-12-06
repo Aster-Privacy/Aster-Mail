@@ -156,7 +156,6 @@ export async function judge_first_opening(
   sender_email: string,
   account_unbound: boolean,
   opened_at: number,
-  server_sent_at: number | undefined,
   session_created_at: number | undefined,
 ): Promise<FirstOpening> {
   let saved_sent_at: number | undefined;
@@ -170,7 +169,7 @@ export async function judge_first_opening(
 
       saved_sent_at =
         session_start !== null && session_start < bound_at
-          ? plausible_server_sent_at(server_sent_at, first_opened)
+          ? plausible_server_sent_at(session_start, first_opened)
           : undefined;
 
       return saved_sent_at;

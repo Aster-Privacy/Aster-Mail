@@ -10489,6 +10489,7 @@ export interface ErrorTranslations {
   cannot_send_no_recovery_key: string;
   message_password_too_weak: string;
   recipient_key_untrusted: string;
+  recipient_handshake_weaker: string;
   recipient_key_unreadable: string;
   sent_copy_keys_missing: string;
   recipient_lane_key_refused: string;
