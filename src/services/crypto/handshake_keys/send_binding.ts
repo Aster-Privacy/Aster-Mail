@@ -119,4 +119,5 @@ export {
   refuse_below_handshake_floor,
   refuse_handshake_downgrade,
   started_without_one_time_prekey,
+  verified_handshake_ceiling,
 } from "../handshake_version_memory";

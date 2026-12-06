@@ -44,10 +44,11 @@ import {
   refuse_fallback_below_handshake_floor,
   refuse_handshake_downgrade,
   started_without_one_time_prekey,
+  verified_handshake_ceiling,
 } from "./handshake_version_memory";
 import { highest_x3dh_seen } from "./ratchet_pin_records";
 import { KeyPinUnavailableError } from "./ratchet_types";
-import { HANDSHAKE_DOWNGRADE_ERROR } from "./x3dh";
+import { HANDSHAKE_DOWNGRADE_ERROR, type PrekeyBundle } from "./x3dh";
 
 const PEER = "peer@astermail.org";
 
@@ -142,6 +143,48 @@ describe("handshake downgrade during a send", () => {
       refuse_handshake_downgrade(new Error("network"), PEER),
     ).not.toThrow();
     expect(() => refuse_handshake_downgrade("text", PEER)).not.toThrow();
+    expect(h.events).toEqual([]);
+  });
+});
+
+describe("capped bundle for an account bound contact", () => {
+  const capped = {
+    kem_identity_key: "ik",
+    signed_prekey: "spk",
+    signed_prekey_signature: "sig",
+    x3dh_max_version: 4,
+    signing_public_key: "signing",
+  } as PrekeyBundle;
+
+  it("lowers the send ceiling to v4 for a verified bundle and records it", () => {
+    expect(verified_handshake_ceiling(PEER, 5, capped, true)).toBe(4);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
+  it("keeps the floor for a bundle the pinned signature does not cover", () => {
+    expect(verified_handshake_ceiling(PEER, 5, capped, false)).toBe(5);
+    expect(
+      verified_handshake_ceiling(
+        PEER,
+        5,
+        { ...capped, x3dh_max_version: 5, signing_public_key: null },
+        false,
+      ),
+    ).toBe(5);
+    expect(h.events).toEqual([]);
+  });
+
+  it("leaves account bound bundles and older contacts alone", () => {
+    expect(
+      verified_handshake_ceiling(
+        PEER,
+        5,
+        { ...capped, x3dh_max_version: 5 },
+        true,
+      ),
+    ).toBe(5);
+    expect(verified_handshake_ceiling(PEER, 4, capped, true)).toBe(4);
+    expect(verified_handshake_ceiling(PEER, 1, capped, true)).toBe(1);
     expect(h.events).toEqual([]);
   });
 });

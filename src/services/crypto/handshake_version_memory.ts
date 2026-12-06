@@ -24,10 +24,13 @@ import {
 import { KeyPinUnavailableError } from "./ratchet_types";
 import { record_peer_identity_event } from "./ratchet_verification_status";
 import {
+  bundle_advertises_account_binding,
   HANDSHAKE_DOWNGRADE_ERROR,
   minimum_x3dh_version,
   X3DH_READ_VERSION_MAX,
   X3DH_VERSION_ACCOUNT_BOUND,
+  X3DH_VERSION_ONE_TIME_BOUND,
+  type PrekeyBundle,
 } from "./x3dh";
 
 export class HandshakeFloorRefusedError extends KeyPinUnavailableError {
@@ -60,6 +63,25 @@ export function refuse_handshake_downgrade(err: unknown, peer: string): void {
     record_peer_identity_event(peer, "downgraded");
     throw new HandshakeFloorRefusedError(peer);
   }
+}
+
+export function verified_handshake_ceiling(
+  peer: string,
+  remembered: number,
+  bundle: PrekeyBundle,
+  verified_by_pin: boolean,
+): number {
+  if (
+    !verified_by_pin ||
+    remembered < X3DH_VERSION_ACCOUNT_BOUND ||
+    bundle_advertises_account_binding(bundle)
+  ) {
+    return remembered;
+  }
+
+  record_peer_identity_event(peer, "downgraded");
+
+  return X3DH_VERSION_ONE_TIME_BOUND;
 }
 
 export async function refuse_fallback_below_handshake_floor(

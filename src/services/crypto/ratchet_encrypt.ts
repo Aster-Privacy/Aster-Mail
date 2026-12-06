@@ -119,6 +119,7 @@ import {
   refuse_handshake_downgrade,
   same_published_bundle,
   started_without_one_time_prekey,
+  verified_handshake_ceiling,
   strip_account_binding,
 } from "./handshake_keys/send_binding";
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
@@ -757,13 +758,9 @@ async function encrypt_for_ratchet_recipient_unlocked(
       if (bundle_rejected) {
         if (pq_downgraded) {
           record_peer_identity_event(bundle_peer, "downgraded");
-          console.warn(
-            "ratchet prekey bundle dropped its post-quantum key; routing via PGP",
-          );
+          console.warn("ratchet prekey bundle dropped its post-quantum key");
         } else if (import.meta.env.DEV) {
-          console.warn(
-            "ratchet prekey bundle failed verification; routing via PGP",
-          );
+          console.warn("ratchet prekey bundle failed verification");
         }
 
         refuse_below_handshake_floor(bundle_peer, floor);
@@ -814,7 +811,12 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw await pin_read_failure(bundle_peer);
       }
 
-      const remembered_version = pinned_floor.x3dh_version;
+      const remembered_version = verified_handshake_ceiling(
+        bundle_peer,
+        pinned_floor.x3dh_version,
+        bundle,
+        covers_pq,
+      );
 
       const outcome = await start_session_with_fresh_bundle(
         conversation_id,
@@ -968,14 +970,14 @@ async function encrypt_for_ratchet_recipient_unlocked(
       throw err;
     }
 
-    if (import.meta.env.DEV) {
-      console.warn("ratchet encrypt failed; routing via PGP fallback", err);
-    }
-
     refuse_handshake_downgrade(
       err,
       (recipient_email ?? recipient_username).toLowerCase(),
     );
+
+    if (import.meta.env.DEV) {
+      console.warn("ratchet encrypt failed; routing via PGP fallback", err);
+    }
 
     return null;
   }
