@@ -23,6 +23,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   noted: [] as Array<[string, string, string, number]>,
+  note_outcome: "ok" as "ok" | "refused" | "throws",
 }));
 
 vi.mock("./encrypted_storage", () => ({
@@ -66,9 +67,10 @@ vi.mock("./ratchet_identity_pin", () => ({
     identity_key: string,
     at: number,
   ) => {
+    if (h.note_outcome === "throws") throw new Error("pin storage closed");
     h.noted.push([pin_id, floor_key, identity_key, at]);
 
-    return true;
+    return h.note_outcome === "ok";
   },
 }));
 
@@ -82,18 +84,23 @@ import {
 const PEER = "peer@astermail.org";
 const PEER_KEY = "peer-identity";
 
+let session_count = 0;
+
 async function empty_pool_session() {
+  session_count += 1;
+
+  const conversation_id = `conv_weak_${session_count}`;
   const shared_secret = crypto.getRandomValues(new Uint8Array(32));
   const signed_prekey = await generate_keypair();
   const sender = await DoubleRatchet.init_sender(
     shared_secret,
     signed_prekey.public_key,
-    "conv_weak",
+    conversation_id,
   );
   const receiver = await DoubleRatchet.init_receiver(
     shared_secret,
     signed_prekey,
-    "conv_weak",
+    conversation_id,
     PEER_KEY,
   );
 
@@ -103,12 +110,20 @@ async function empty_pool_session() {
 
   expect(await receiver.decrypt(first)).toBe("first");
 
-  return { sender, receiver, first, shared_secret, signed_prekey };
+  return {
+    sender,
+    receiver,
+    first,
+    shared_secret,
+    signed_prekey,
+    conversation_id,
+  };
 }
 
 beforeEach(() => {
   h.store.clear();
   h.noted = [];
+  h.note_outcome = "ok";
 });
 
 describe("a session opened without a one-time prekey", () => {
@@ -135,12 +150,18 @@ describe("a session opened without a one-time prekey", () => {
   });
 
   it("keeps a replayed first message unconfirmed", async () => {
-    const { sender, receiver, first, shared_secret, signed_prekey } =
-      await empty_pool_session();
+    const {
+      sender,
+      receiver,
+      first,
+      shared_secret,
+      signed_prekey,
+      conversation_id,
+    } = await empty_pool_session();
     const replayed = await DoubleRatchet.init_receiver(
       shared_secret,
       signed_prekey,
-      "conv_weak",
+      conversation_id,
       PEER_KEY,
     );
 
@@ -173,22 +194,13 @@ describe("the account bound floor for a weak start", () => {
     ).toBe(true);
     expect(h.noted).toEqual([]);
 
-    const before = await receiver.serialize();
-
     await receiver.decrypt(await sender.encrypt("second"));
-    await settle_answered_floor(PEER, before, receiver);
+    await settle_answered_floor(PEER, receiver);
     expect(h.noted).toEqual([]);
 
     await sender.decrypt(await receiver.encrypt("reply"));
-
-    const answered_from = await receiver.serialize();
-
     await receiver.decrypt(await sender.encrypt("answer"));
-    await settle_answered_floor(
-      ` ${PEER.toUpperCase()}`,
-      answered_from,
-      receiver,
-    );
+    await settle_answered_floor(` ${PEER.toUpperCase()}`, receiver);
 
     expect(h.noted).toEqual([[PEER, "me@astermail.org", PEER_KEY, 1000]]);
     expect(h.store.size).toBe(0);
@@ -205,11 +217,84 @@ describe("the account bound floor for a weak start", () => {
       1000,
     );
     await sender.decrypt(await receiver.encrypt("reply"));
-
-    const before = await receiver.serialize();
-
     await receiver.decrypt(await sender.encrypt("answer"));
-    await settle_answered_floor(PEER, before, receiver);
+    await settle_answered_floor(PEER, receiver);
+
+    expect(h.noted).toEqual([]);
+    expect(h.store.size).toBe(1);
+  });
+
+  it("keeps the deferred floor when recording fails and settles it on a later message", async () => {
+    for (const outcome of ["refused", "throws"] as const) {
+      h.store.clear();
+      h.noted = [];
+
+      const { sender, receiver } = await empty_pool_session();
+
+      await record_bound_opening(
+        true,
+        PEER,
+        "me@astermail.org",
+        PEER_KEY,
+        1000,
+      );
+      await sender.decrypt(await receiver.encrypt("reply"));
+
+      h.note_outcome = outcome;
+      await receiver.decrypt(await sender.encrypt("answer"));
+      await settle_answered_floor(PEER, receiver);
+      expect(h.store.size).toBe(1);
+
+      h.note_outcome = "ok";
+      await receiver.decrypt(await sender.encrypt("later"));
+      await settle_answered_floor(PEER, receiver);
+
+      expect(h.noted.at(-1)).toEqual([
+        PEER,
+        "me@astermail.org",
+        PEER_KEY,
+        1000,
+      ]);
+      expect(h.store.size).toBe(0);
+    }
+  });
+
+  it("settles the floor when the answer opens on an archived copy of the session", async () => {
+    const { sender, receiver } = await empty_pool_session();
+
+    await record_bound_opening(true, PEER, "me@astermail.org", PEER_KEY, 1000);
+    await sender.decrypt(await receiver.encrypt("reply"));
+
+    const archived = DoubleRatchet.deserialize(await receiver.serialize());
+
+    expect(await archived.decrypt(await sender.encrypt("answer"))).toBe(
+      "answer",
+    );
+    await settle_answered_floor(PEER, archived);
+
+    expect(h.noted).toEqual([[PEER, "me@astermail.org", PEER_KEY, 1000]]);
+    expect(h.store.size).toBe(0);
+  });
+
+  it("leaves a deferred floor alone for a session that never started weak", async () => {
+    await record_bound_opening(true, PEER, "me@astermail.org", PEER_KEY, 1000);
+
+    const shared_secret = crypto.getRandomValues(new Uint8Array(32));
+    const signed_prekey = await generate_keypair();
+    const sender = await DoubleRatchet.init_sender(
+      shared_secret,
+      signed_prekey.public_key,
+      "conv_strong",
+    );
+    const receiver = await DoubleRatchet.init_receiver(
+      shared_secret,
+      signed_prekey,
+      "conv_strong",
+      PEER_KEY,
+    );
+
+    await receiver.decrypt(await sender.encrypt("first"));
+    await settle_answered_floor(PEER, receiver);
 
     expect(h.noted).toEqual([]);
     expect(h.store.size).toBe(1);

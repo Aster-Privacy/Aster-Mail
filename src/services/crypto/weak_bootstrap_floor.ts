@@ -18,7 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import type { DoubleRatchet, SerializedState } from "./double_ratchet";
+import type { ContactSlot } from "./contact_entries";
+import type { DoubleRatchet } from "./double_ratchet";
 
 import {
   delete_contact_entry,
@@ -111,67 +112,122 @@ export async function record_bound_opening(
   )(pin_id, floor_key, identity_key, at);
 }
 
-function was_answered_now(
-  before: SerializedState | null,
-  after: DoubleRatchet,
-): boolean {
-  return (
-    before !== null &&
-    before.conversation_id === after.get_conversation_id() &&
-    before.state.weak_bootstrap === true &&
-    before.state.peer_answered !== true &&
-    !after.is_weak_bootstrap()
+const MAX_SETTLED_SESSIONS = 512;
+
+const settled_sessions = new Set<string>();
+
+function session_marker(ratchet: DoubleRatchet): string {
+  return `${ratchet.get_conversation_id()}:${ratchet.get_created_at()}`;
+}
+
+async function answered_after_weak_start(
+  ratchet: DoubleRatchet,
+): Promise<boolean> {
+  const { state } = await ratchet.serialize();
+
+  return state.weak_bootstrap === true && state.peer_answered === true;
+}
+
+function remember_settled(marker: string): void {
+  if (settled_sessions.size >= MAX_SETTLED_SESSIONS) settled_sessions.clear();
+  settled_sessions.add(marker);
+}
+
+async function read_due_floors(
+  slot: ContactSlot,
+  identity_key: string,
+): Promise<Array<[string, PendingFloor]> | null> {
+  const read = await read_contact_entry<unknown>(
+    WEAK_BOOTSTRAP_FLOOR_PREFIX,
+    slot,
+    () => true,
+    merge_floors,
   );
+
+  if (read.state === "unreadable") return null;
+  if (read.state !== "found") return [];
+
+  return Object.entries(pending_floors(read.value)).filter(
+    ([, pending]) => pending.identity_key === identity_key,
+  );
+}
+
+async function drop_settled_floors(
+  slot: ContactSlot,
+  settled: Array<[string, PendingFloor]>,
+): Promise<void> {
+  await with_contact_lock(slot, async () => {
+    const read = await read_contact_entry<unknown>(
+      WEAK_BOOTSTRAP_FLOOR_PREFIX,
+      slot,
+      () => true,
+      merge_floors,
+    );
+
+    if (read.state !== "found") return;
+
+    const floors = pending_floors(read.value);
+
+    for (const [floor_key, pending] of settled) {
+      const current = floors[floor_key];
+
+      if (
+        current?.identity_key === pending.identity_key &&
+        current.at === pending.at
+      ) {
+        delete floors[floor_key];
+      }
+    }
+
+    await (Object.keys(floors).length > 0
+      ? write_contact_entry(WEAK_BOOTSTRAP_FLOOR_PREFIX, slot, floors)
+      : delete_contact_entry(WEAK_BOOTSTRAP_FLOOR_PREFIX, slot));
+  });
 }
 
 export async function settle_answered_floor(
   sender_email: string,
-  before: SerializedState | null,
-  after: DoubleRatchet,
+  ratchet: DoubleRatchet,
 ): Promise<void> {
+  const marker = session_marker(ratchet);
+
+  if (settled_sessions.has(marker) || ratchet.is_weak_bootstrap()) return;
+
   try {
+    const identity_key = ratchet.get_remote_identity_key();
+
+    if (!identity_key || !(await answered_after_weak_start(ratchet))) {
+      remember_settled(marker);
+
+      return;
+    }
+
     const pin_id = sender_email.trim().toLowerCase();
-    const identity_key = after.get_remote_identity_key();
-    const slot = was_answered_now(before, after)
-      ? await open_pin_contact(pin_id)
-      : null;
+    const slot = await open_pin_contact(pin_id);
 
-    if (!slot || !identity_key) return;
+    if (!slot) return;
 
-    const due = await with_contact_lock(slot, async () => {
-      const read = await read_contact_entry<unknown>(
-        WEAK_BOOTSTRAP_FLOOR_PREFIX,
-        slot,
-        () => true,
-        merge_floors,
-      );
+    const due = await with_contact_lock(slot, () =>
+      read_due_floors(slot, identity_key),
+    );
 
-      if (read.state !== "found") return [];
+    if (due === null) return;
 
-      const entries = Object.entries(pending_floors(read.value));
-      const rest = entries.filter(([, p]) => p.identity_key !== identity_key);
-
-      if (rest.length === entries.length) return [];
-
-      await (rest.length > 0
-        ? write_contact_entry(
-            WEAK_BOOTSTRAP_FLOOR_PREFIX,
-            slot,
-            Object.fromEntries(rest),
-          )
-        : delete_contact_entry(WEAK_BOOTSTRAP_FLOOR_PREFIX, slot));
-
-      return entries.filter(([, p]) => p.identity_key === identity_key);
-    });
+    const settled: Array<[string, PendingFloor]> = [];
 
     for (const [floor_key, pending] of due) {
-      await note_account_bound_opening(
+      const noted = await note_account_bound_opening(
         pin_id,
         floor_key,
         identity_key,
         pending.at,
-      );
+      ).catch(() => false);
+
+      if (noted) settled.push([floor_key, pending]);
     }
+
+    if (settled.length > 0) await drop_settled_floors(slot, settled);
+    if (settled.length === due.length) remember_settled(marker);
   } catch {
     return;
   }

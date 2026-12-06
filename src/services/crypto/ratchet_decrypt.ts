@@ -1812,6 +1812,8 @@ async function decrypt_ratchet_for_recipient(
         await archive_ratchet_state(archived_snapshot);
       }
 
+      await settle_answered_floor(sender_email, ratchet!);
+
       return {
         plaintext,
         sender_identity_key: ratchet!.get_remote_identity_key(),
@@ -1882,6 +1884,7 @@ async function decrypt_ratchet_for_recipient(
 
     if (plaintext !== null && ratchet && ratchet_origin === "archived") {
       await archive_ratchet_state(await snapshot_ratchet_state(ratchet));
+      await settle_answered_floor(sender_email, ratchet);
 
       return {
         plaintext,
@@ -2219,9 +2222,7 @@ async function decrypt_ratchet_for_recipient(
     }
   }
 
-  if (ratchet_origin === "loaded") {
-    await settle_answered_floor(sender_email, loaded_snapshot, ratchet);
-  }
+  await settle_answered_floor(sender_email, ratchet);
 
   return {
     plaintext,
