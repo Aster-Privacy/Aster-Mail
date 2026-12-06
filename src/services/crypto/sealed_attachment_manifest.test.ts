@@ -51,6 +51,9 @@ import {
 
 import type { Attachment } from "@/components/compose/compose_shared";
 
+import { en } from "@/lib/i18n/translations/en";
+import { attachment_error_key } from "@/utils/attachment_download";
+
 import {
   build_subject_bundle,
   extract_subject_bundle,
@@ -287,6 +290,39 @@ describe("sealed attachment list", () => {
     await expect(
       decrypt_attachment_data(unbound.data, unbound.nonce, "", ITEM, 0),
     ).rejects.toBeInstanceOf(AttachmentIntegrityError);
+  });
+
+  it("shows a translated message for an unhashed sealed entry and never a raw error", async () => {
+    const genuine = crypto.getRandomValues(new Uint8Array(64));
+    const { plan } = await send([make_attachment(genuine)]);
+    const unhashed: Record<string, unknown> = { ...plan.manifest[0] };
+
+    delete unhashed.sha256;
+    register_sealed_attachment_manifest(ITEM, [unhashed]);
+
+    const inputs = [
+      await seal_without_aad(plan.manifest[0].key, genuine),
+      { data: btoa("not a ciphertext"), nonce: btoa("short") },
+    ];
+
+    for (const input of inputs) {
+      const caught = await decrypt_attachment_data(
+        input.data,
+        input.nonce,
+        "",
+        ITEM,
+        0,
+      ).then(
+        () => null,
+        (error: unknown) => error,
+      );
+
+      expect(caught).toBeInstanceOf(AttachmentIntegrityError);
+      const key = attachment_error_key(caught);
+
+      expect(key).toBe("common.attachment_content_mismatch");
+      expect(en.common.attachment_content_mismatch).toMatch(/\S/);
+    }
   });
 
   it("refuses a sealed attachment moved to another slot", async () => {
