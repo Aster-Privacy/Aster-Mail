@@ -407,7 +407,21 @@ export async function resolve_sync_account_id(): Promise<string> {
     const { get_current_account_id } =
       await import("@/services/account_manager");
 
-    return (await get_current_account_id()) ?? ANONYMOUS_ACCOUNT;
+    const current = await get_current_account_id();
+
+    if (current) return current;
+  } catch {
+    return signed_in_user_id();
+  }
+
+  return signed_in_user_id();
+}
+
+async function signed_in_user_id(): Promise<string> {
+  try {
+    const { api_client } = await import("@/services/api/client");
+
+    return api_client.get_expected_user_id() || ANONYMOUS_ACCOUNT;
   } catch {
     return ANONYMOUS_ACCOUNT;
   }
