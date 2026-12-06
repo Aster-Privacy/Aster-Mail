@@ -36,7 +36,9 @@ fn primary_is_revoked(spk: &SignedPublicKey) -> bool {
 }
 
 fn primary_is_expired(spk: &SignedPublicKey, now: DateTime<Utc>) -> bool {
-    spk.expires_at().map(|e| e <= now).unwrap_or(false)
+    crate::key_selection::primary_expires_at(spk)
+        .map(|e| e <= now)
+        .unwrap_or(false)
 }
 
 fn subkey_is_revoked(spk: &SignedPublicKey, sub: &SignedPublicSubKey) -> bool {
@@ -74,6 +76,15 @@ pub(crate) fn binding_has_backsig(
         .unwrap_or(false)
 }
 
+fn data_signature_accepted(sig: &Signature) -> bool {
+    matches!(sig.typ(), SignatureType::Binary | SignatureType::Text)
+        && crate::external_key::strong_hash(sig.hash_alg())
+}
+
+fn message_signature_accepted(msg: &Message) -> bool {
+    matches!(msg, Message::Signed { signature, .. } if data_signature_accepted(signature))
+}
+
 fn subkey_signing_bound(
     spk: &SignedPublicKey,
     sub: &SignedPublicSubKey,
@@ -88,9 +99,7 @@ fn subkey_signing_bound(
     if !binding.key_flags().sign() || !binding_has_backsig(spk, sub, binding) {
         return false;
     }
-    crate::key_selection::binding_expires_at(sub, binding)
-        .map(|expiry| expiry > now)
-        .unwrap_or(true)
+    crate::key_selection::binding_usable(sub, binding, now)
 }
 
 pub(crate) fn signing_identity_valid(spk: &SignedPublicKey, now: DateTime<Utc>) -> bool {
@@ -98,28 +107,27 @@ pub(crate) fn signing_identity_valid(spk: &SignedPublicKey, now: DateTime<Utc>) 
 }
 
 fn primary_may_sign(spk: &SignedPublicKey) -> bool {
-    let mut has_flags = false;
-    let mut can_sign = false;
+    crate::key_selection::primary_may_sign(spk)
+}
 
-    let primary_sigs = spk
-        .details
-        .users
-        .iter()
-        .flat_map(|u| u.signatures.iter())
-        .chain(spk.details.direct_signatures.iter());
+fn signer_key(armored: &str) -> Result<SignedPublicKey> {
+    crate::keys::parsed_public_key(armored)
+        .ok_or_else(|| CryptoError::InvalidKeyFormat("invalid key format".into()))
+}
 
-    for s in primary_sigs {
-        let f = s.key_flags();
-        if f.sign() || f.certify() || f.encrypt_comms() || f.encrypt_storage() || f.authentication()
-        {
-            has_flags = true;
-        }
-        if f.sign() {
-            can_sign = true;
-        }
-    }
+const MAX_CLEARTEXT_SIGNATURE_BLOCKS: usize = 16;
+const SIGNATURE_BLOCK_START: &str = "-----BEGIN PGP SIGNATURE-----";
 
-    !has_flags || can_sign
+fn cleartext_signatures_well_framed(armored: &str) -> bool {
+    let starts: Vec<usize> = armored
+        .match_indices(SIGNATURE_BLOCK_START)
+        .map(|(start, _)| start)
+        .take(MAX_CLEARTEXT_SIGNATURE_BLOCKS + 1)
+        .collect();
+    starts.len() <= MAX_CLEARTEXT_SIGNATURE_BLOCKS
+        && starts
+            .iter()
+            .all(|start| crate::message::input_well_framed(&armored.as_bytes()[*start..]))
 }
 
 pub fn verify_detached_signature(
@@ -137,8 +145,7 @@ pub fn verify_detached_signature(
 
     let key_str = std::str::from_utf8(identity_key_armored)
         .map_err(|e| CryptoError::InvalidKeyFormat(e.to_string()))?;
-    let (signed_pub_key, _) = SignedPublicKey::from_string(key_str)
-        .map_err(|e| CryptoError::InvalidKeyFormat(e.to_string()))?;
+    let signed_pub_key = signer_key(key_str)?;
 
     let now = Utc::now();
     if !signing_identity_valid(&signed_pub_key, now) {
@@ -147,6 +154,9 @@ pub fn verify_detached_signature(
 
     let standalone_sig = parse_standalone_signature(signature_bytes)?;
     let sig = &standalone_sig.signature;
+    if !data_signature_accepted(sig) {
+        return Ok(false);
+    }
 
     if primary_may_sign(&signed_pub_key) && sig.verify(&signed_pub_key, data).is_ok() {
         return Ok(true);
@@ -178,7 +188,7 @@ pub fn detached_signature_issuer_key_id(signature_bytes: &[u8]) -> Option<String
 
 pub fn public_key_fingerprint_hex(armored_public_key: &[u8]) -> Option<String> {
     let key_str = std::str::from_utf8(armored_public_key).ok()?;
-    let (signed_pub_key, _) = SignedPublicKey::from_string(key_str).ok()?;
+    let signed_pub_key = crate::keys::parsed_public_key(key_str)?;
 
     Some(
         pgp::types::PublicKeyTrait::fingerprint(&signed_pub_key.primary_key)
@@ -190,7 +200,7 @@ pub fn public_key_fingerprint_hex(armored_public_key: &[u8]) -> Option<String> {
 }
 
 pub fn sign_cleartext_message(text: &str, signer: &KeyPair) -> Result<String> {
-    CleartextSignedMessage::sign(&mut OsRng, text, signer.secret_key(), || "".to_string())
+    CleartextSignedMessage::sign(OsRng, text, signer.secret_key(), || "".to_string())
         .map_err(|e: pgp::errors::Error| CryptoError::Signing(e.to_string()))?
         .to_armored_string(Default::default())
         .map_err(|e: pgp::errors::Error| CryptoError::Signing(e.to_string()))
@@ -208,16 +218,25 @@ pub fn verify_cleartext_signature(
         return Ok(None);
     }
 
-    let (signed_pub_key, _) = SignedPublicKey::from_string(identity_key_armored)
-        .map_err(|e| CryptoError::InvalidKeyFormat(e.to_string()))?;
+    let signed_pub_key = signer_key(identity_key_armored)?;
 
     let now = Utc::now();
     if !signing_identity_valid(&signed_pub_key, now) {
         return Ok(None);
     }
 
+    if !cleartext_signatures_well_framed(armored_message) {
+        return Ok(None);
+    }
     let (message, _) = CleartextSignedMessage::from_string(armored_message)
         .map_err(|e| CryptoError::SignatureVerification(e.to_string()))?;
+    if !message
+        .signatures()
+        .iter()
+        .all(|standalone| data_signature_accepted(&standalone.signature))
+    {
+        return Ok(None);
+    }
 
     if primary_may_sign(&signed_pub_key) && message.verify(&signed_pub_key).is_ok() {
         return Ok(Some(message.signed_text()));
@@ -236,6 +255,12 @@ pub fn verify_cleartext_signature(
 }
 
 fn parse_standalone_signature(bytes: &[u8]) -> Result<StandaloneSignature> {
+    if bytes.len() > crate::keys::MAX_KEY_IMPORT_BYTES || !crate::message::input_well_framed(bytes)
+    {
+        return Err(CryptoError::SignatureVerification(
+            "the signature cannot be read".into(),
+        ));
+    }
     if let Ok(s) = std::str::from_utf8(bytes) {
         if let Ok((sig, _)) = StandaloneSignature::from_string(s) {
             return Ok(sig);
@@ -266,7 +291,7 @@ pub fn sign_message(message: &[u8], signer: &KeyPair) -> Result<Vec<u8>> {
 }
 
 pub(crate) fn message_signed_by(msg: &Message, spk: &SignedPublicKey, now: DateTime<Utc>) -> bool {
-    if !signing_identity_valid(spk, now) {
+    if !signing_identity_valid(spk, now) || !message_signature_accepted(msg) {
         return false;
     }
     if primary_may_sign(spk) && msg.verify(spk).is_ok() {
@@ -299,7 +324,7 @@ pub fn verify_signature(signed_message: &[u8], signer_keys: &[&PublicKey]) -> Re
     if !within_ciphertext_limit(signed_message) {
         return Err(no_valid_signature());
     }
-    let (msg, _) = Message::from_armor_single(signed_message).map_err(|_| no_valid_signature())?;
+    let msg = crate::message::parse_armored(signed_message).ok_or_else(no_valid_signature)?;
     let msg = inflate_within_cap(msg).ok_or_else(no_valid_signature)?;
 
     let now = Utc::now();
@@ -805,6 +830,69 @@ mod tests {
         let sig = detached_by(&secret, b"payload");
 
         assert!(!verify_detached_signature(public.as_bytes(), b"payload", sig.as_bytes()).unwrap());
+    }
+
+    fn certification_by_another_key(public: &SignedPublicKey) -> Signature {
+        use chrono::{Duration, SubsecRound};
+        use pgp::packet::{SignatureConfig, Subpacket, SubpacketData};
+        use pgp::types::{PublicKeyTrait, Tag};
+
+        let other = generate_keypair("Other", "other@astermail.org").unwrap();
+        let other = other.secret_key();
+        let mut config = SignatureConfig::v4(
+            SignatureType::CertPositive,
+            other.algorithm(),
+            HashAlgorithm::SHA2_256,
+        );
+        config.hashed_subpackets = vec![
+            Subpacket::regular(SubpacketData::SignatureCreationTime(
+                Utc::now().trunc_subsecs(0),
+            )),
+            Subpacket::regular(SubpacketData::KeyExpirationTime(Duration::hours(1))),
+            Subpacket::regular(SubpacketData::KeyFlags(vec![0x02u8].into())),
+            Subpacket::regular(SubpacketData::IssuerFingerprint(other.fingerprint())),
+        ];
+        config.unhashed_subpackets = vec![Subpacket::regular(SubpacketData::Issuer(
+            public.primary_key.key_id(),
+        ))];
+        config
+            .sign_certification(
+                other,
+                || "".to_string(),
+                Tag::UserId,
+                &public.details.users[0].id,
+            )
+            .unwrap()
+    }
+
+    #[test]
+    fn key_flags_from_an_unverified_certification_are_ignored() {
+        use super::subkey_fixtures::*;
+        let secret = signing_subkey_secret();
+        let mut public = public_with_signing_subkey(&secret, true);
+        let unverified = certification_by_another_key(&public);
+        public.details.users[0].signatures.push(unverified);
+        let sig = detached_by(&secret, b"payload");
+
+        assert!(!verify_detached_signature(
+            armored(&public).as_bytes(),
+            b"payload",
+            sig.as_bytes()
+        )
+        .unwrap());
+    }
+
+    #[test]
+    fn an_expiry_from_an_unverified_certification_is_ignored() {
+        let keypair = generate_keypair("Alice", "alice@astermail.org").unwrap();
+        let mut public: SignedPublicKey = keypair.secret_key().clone().into();
+        let unverified = certification_by_another_key(&public);
+        public.details.users[0].signatures.insert(0, unverified);
+
+        assert!(!primary_is_expired(
+            &public,
+            Utc::now() + chrono::Duration::days(1)
+        ));
     }
 
     #[test]

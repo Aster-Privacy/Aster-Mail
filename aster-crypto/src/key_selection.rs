@@ -21,7 +21,7 @@
 use std::cmp::Ordering;
 
 use chrono::{DateTime, Duration, Utc};
-use pgp::composed::{SignedPublicKey, SignedPublicSubKey};
+use pgp::composed::{SignedKeyDetails, SignedPublicKey, SignedPublicSubKey, SignedSecretKey};
 use pgp::crypto::ecc_curve::ECCCurve;
 use pgp::crypto::public_key::PublicKeyAlgorithm;
 use pgp::packet::{Signature, SignatureType, SubpacketData};
@@ -30,6 +30,10 @@ use pgp::types::{EcdhPublicParams, PublicKeyTrait, PublicParams, Tag};
 use crate::error::RecipientKeyProblem;
 
 const CLOCK_SKEW_SECONDS: i64 = 300;
+
+const MAX_USER_IDS: usize = 128;
+const MAX_SUBKEYS: usize = 64;
+const MAX_KEY_SIGNATURES: usize = 4096;
 
 const CERTIFICATION_TYPES: [SignatureType; 4] = [
     SignatureType::CertGeneric,
@@ -62,10 +66,73 @@ pub(crate) fn binding_expires_at(
         .map(|duration| *PublicKeyTrait::created_at(&sub.key) + *duration)
 }
 
-pub(crate) fn primary_revoked(spk: &SignedPublicKey) -> bool {
-    spk.details.revocation_signatures.iter().any(|s| {
+fn all_signatures(spk: &SignedPublicKey) -> impl Iterator<Item = &Signature> {
+    let details = &spk.details;
+    details
+        .revocation_signatures
+        .iter()
+        .chain(details.direct_signatures.iter())
+        .chain(details.users.iter().flat_map(|u| u.signatures.iter()))
+        .chain(
+            details
+                .user_attributes
+                .iter()
+                .flat_map(|u| u.signatures.iter()),
+        )
+        .chain(spk.public_subkeys.iter().flat_map(|s| s.signatures.iter()))
+}
+
+pub(crate) fn key_revocations(spk: &SignedPublicKey) -> impl Iterator<Item = &Signature> {
+    all_signatures(spk).filter(move |s| {
         matches!(s.typ(), SignatureType::KeyRevocation) && s.verify_key(&spk.primary_key).is_ok()
     })
+}
+
+pub(crate) fn primary_revoked(spk: &SignedPublicKey) -> bool {
+    key_revocations(spk).next().is_some()
+}
+
+fn details_signature_count(details: &SignedKeyDetails) -> usize {
+    details.revocation_signatures.len()
+        + details.direct_signatures.len()
+        + details
+            .users
+            .iter()
+            .map(|u| u.signatures.len())
+            .sum::<usize>()
+        + details
+            .user_attributes
+            .iter()
+            .map(|u| u.signatures.len())
+            .sum::<usize>()
+}
+
+fn shape_within_limits(
+    details: &SignedKeyDetails,
+    subkeys: usize,
+    subkey_signatures: usize,
+) -> bool {
+    details.users.len() + details.user_attributes.len() <= MAX_USER_IDS
+        && subkeys <= MAX_SUBKEYS
+        && details_signature_count(details) + subkey_signatures <= MAX_KEY_SIGNATURES
+}
+
+pub(crate) fn public_key_within_limits(spk: &SignedPublicKey) -> bool {
+    shape_within_limits(
+        &spk.details,
+        spk.public_subkeys.len(),
+        spk.public_subkeys.iter().map(|s| s.signatures.len()).sum(),
+    )
+}
+
+pub(crate) fn secret_key_within_limits(ssk: &SignedSecretKey) -> bool {
+    let public_signatures: usize = ssk.public_subkeys.iter().map(|s| s.signatures.len()).sum();
+    let secret_signatures: usize = ssk.secret_subkeys.iter().map(|s| s.signatures.len()).sum();
+    shape_within_limits(
+        &ssk.details,
+        ssk.public_subkeys.len() + ssk.secret_subkeys.len(),
+        public_signatures + secret_signatures,
+    )
 }
 
 fn created_in_future(created: &DateTime<Utc>, now: DateTime<Utc>) -> bool {
@@ -167,6 +234,14 @@ fn binding_state(sub: &SignedPublicSubKey, binding: &Signature, now: DateTime<Ut
     }
 }
 
+pub(crate) fn binding_usable(
+    sub: &SignedPublicSubKey,
+    binding: &Signature,
+    now: DateTime<Utc>,
+) -> bool {
+    matches!(binding_state(sub, binding, now), SubkeyState::Usable)
+}
+
 fn subkey_state(
     spk: &SignedPublicKey,
     sub: &SignedPublicSubKey,
@@ -181,7 +256,9 @@ fn subkey_state(
     }
 }
 
-fn verified_self_certifications(spk: &SignedPublicKey) -> impl Iterator<Item = &Signature> {
+pub(crate) fn verified_self_certifications(
+    spk: &SignedPublicKey,
+) -> impl Iterator<Item = &Signature> {
     let primary = &spk.primary_key;
     spk.details.users.iter().flat_map(move |user| {
         user.signatures.iter().filter(move |s| {
@@ -202,20 +279,42 @@ fn self_signature_expires_at(
         .map(|duration| *PublicKeyTrait::created_at(&spk.primary_key) + *duration)
 }
 
+pub(crate) fn verified_direct_signatures(
+    spk: &SignedPublicKey,
+) -> impl Iterator<Item = &Signature> {
+    spk.details
+        .direct_signatures
+        .iter()
+        .filter(move |s| s.typ() == SignatureType::Key && s.verify_key(&spk.primary_key).is_ok())
+}
+
+fn earliest_claimed_expiry(spk: &SignedPublicKey) -> Option<DateTime<Utc>> {
+    spk.details
+        .users
+        .iter()
+        .flat_map(|user| user.signatures.iter())
+        .filter(|s| CERTIFICATION_TYPES.contains(&s.typ()))
+        .filter_map(|s| self_signature_expires_at(spk, s))
+        .min()
+}
+
 pub(crate) fn primary_expires_at(spk: &SignedPublicKey) -> Option<DateTime<Utc>> {
-    let Some(certification) = newest_signature(verified_self_certifications(spk)) else {
-        return spk.expires_at();
-    };
-    let direct = newest_signature(
-        spk.details
-            .direct_signatures
-            .iter()
-            .filter(|s| s.verify_key(&spk.primary_key).is_ok()),
-    );
-    earliest(
-        self_signature_expires_at(spk, certification),
-        direct.and_then(|s| self_signature_expires_at(spk, s)),
-    )
+    let direct = newest_signature(verified_direct_signatures(spk))
+        .and_then(|s| self_signature_expires_at(spk, s));
+    match newest_signature(verified_self_certifications(spk)) {
+        Some(certification) => earliest(self_signature_expires_at(spk, certification), direct),
+        None => earliest(direct, earliest_claimed_expiry(spk)),
+    }
+}
+
+pub(crate) fn primary_may_sign(spk: &SignedPublicKey) -> bool {
+    let candidates = newest_signature(verified_self_certifications(spk))
+        .into_iter()
+        .chain(newest_signature(verified_direct_signatures(spk)))
+        .filter(|s| has_key_flags(s));
+    newest_signature(candidates)
+        .map(|s| s.key_flags().sign())
+        .unwrap_or(true)
 }
 
 fn primary_problem(spk: &SignedPublicKey, now: DateTime<Utc>) -> Option<RecipientKeyProblem> {
@@ -258,7 +357,7 @@ fn subkeys_in_state(
         .collect()
 }
 
-fn newest_subkey<'a>(subkeys: Vec<&'a SignedPublicSubKey>) -> Option<&'a SignedPublicSubKey> {
+fn newest_subkey(subkeys: Vec<&SignedPublicSubKey>) -> Option<&SignedPublicSubKey> {
     subkeys.into_iter().reduce(preferred)
 }
 
@@ -531,6 +630,226 @@ mod tests {
     #[test]
     fn a_key_with_an_encryption_subkey_never_uses_its_primary() {
         assert!(!primary_is_sole_encryption_key(&public("owner")));
+    }
+
+    fn owner_pair() -> (pgp::composed::SignedSecretKey, SignedPublicKey) {
+        let secret = generate_keypair("owner", "owner@example.com")
+            .unwrap()
+            .secret_key()
+            .clone();
+        let public = secret.clone().into();
+        (secret, public)
+    }
+
+    fn signature_config(
+        typ: SignatureType,
+        secret: &pgp::composed::SignedSecretKey,
+        created: DateTime<Utc>,
+        extra: Vec<pgp::packet::Subpacket>,
+    ) -> pgp::packet::SignatureConfig {
+        use chrono::SubsecRound;
+        use pgp::packet::{SignatureConfig, Subpacket};
+        let mut config = SignatureConfig::v4(
+            typ,
+            secret.algorithm(),
+            pgp::crypto::hash::HashAlgorithm::SHA2_256,
+        );
+        config.hashed_subpackets = vec![
+            Subpacket::regular(SubpacketData::SignatureCreationTime(
+                created.trunc_subsecs(0),
+            )),
+            Subpacket::regular(SubpacketData::IssuerFingerprint(secret.fingerprint())),
+        ];
+        config.hashed_subpackets.extend(extra);
+        config.unhashed_subpackets =
+            vec![Subpacket::regular(SubpacketData::Issuer(secret.key_id()))];
+        config
+    }
+
+    fn certification(
+        secret: &pgp::composed::SignedSecretKey,
+        public: &SignedPublicKey,
+        created: DateTime<Utc>,
+        extra: Vec<pgp::packet::Subpacket>,
+    ) -> Signature {
+        signature_config(SignatureType::CertPositive, secret, created, extra)
+            .sign_certification(
+                secret,
+                String::new,
+                Tag::UserId,
+                &public.details.users[0].id,
+            )
+            .unwrap()
+    }
+
+    fn revocation(secret: &pgp::composed::SignedSecretKey, public: &SignedPublicKey) -> Signature {
+        signature_config(SignatureType::KeyRevocation, secret, Utc::now(), Vec::new())
+            .sign_key(secret, String::new, &public.primary_key)
+            .unwrap()
+    }
+
+    fn key_flags(value: u8) -> pgp::packet::Subpacket {
+        pgp::packet::Subpacket::regular(SubpacketData::KeyFlags(vec![value].into()))
+    }
+
+    fn key_lifetime(lifetime: Duration) -> pgp::packet::Subpacket {
+        pgp::packet::Subpacket::regular(SubpacketData::KeyExpirationTime(lifetime))
+    }
+
+    #[test]
+    fn a_revocation_stored_with_a_user_id_revokes_the_key() {
+        let (secret, mut owner) = owner_pair();
+        assert!(!primary_revoked(&owner));
+        let signature = revocation(&secret, &owner);
+        owner.details.users[0].signatures.push(signature);
+        assert!(primary_revoked(&owner));
+        assert_eq!(
+            select_encryption_subkey(&owner).err(),
+            Some(RecipientKeyProblem::Revoked)
+        );
+    }
+
+    #[test]
+    fn a_revocation_stored_with_a_subkey_revokes_the_key() {
+        let (secret, mut owner) = owner_pair();
+        let signature = revocation(&secret, &owner);
+        owner.public_subkeys[0].signatures.push(signature);
+        assert!(primary_revoked(&owner));
+    }
+
+    #[test]
+    fn a_revocation_made_by_another_key_is_ignored() {
+        let (_, mut owner) = owner_pair();
+        let other = generate_keypair("other", "other@example.com")
+            .unwrap()
+            .secret_key()
+            .clone();
+        let signature = revocation(&other, &owner);
+        owner.details.users[0].signatures.push(signature.clone());
+        owner.details.revocation_signatures.push(signature);
+        assert!(!primary_revoked(&owner));
+    }
+
+    #[test]
+    fn the_newest_certification_decides_whether_the_primary_signs() {
+        let (secret, mut owner) = owner_pair();
+        assert!(primary_may_sign(&owner));
+
+        let older = certification(
+            &secret,
+            &owner,
+            Utc::now() - Duration::days(1),
+            vec![key_flags(0x01)],
+        );
+        owner.details.users[0].signatures.push(older);
+        assert!(primary_may_sign(&owner));
+
+        let newer = certification(
+            &secret,
+            &owner,
+            Utc::now() + Duration::seconds(5),
+            vec![key_flags(0x01)],
+        );
+        owner.details.users[0].signatures.push(newer);
+        assert!(!primary_may_sign(&owner));
+    }
+
+    #[test]
+    fn an_older_certification_cannot_restore_the_signing_flag() {
+        let (secret, mut owner) = owner_pair();
+        let newer = certification(
+            &secret,
+            &owner,
+            Utc::now() + Duration::seconds(5),
+            vec![key_flags(0x01)],
+        );
+        let older = certification(
+            &secret,
+            &owner,
+            Utc::now() - Duration::days(1),
+            vec![key_flags(0x03)],
+        );
+        owner.details.users[0].signatures = vec![newer, older];
+        assert!(!primary_may_sign(&owner));
+    }
+
+    #[test]
+    fn the_newest_certification_decides_the_expiry() {
+        let (secret, mut owner) = owner_pair();
+        assert_eq!(primary_expires_at(&owner), None);
+        let created = *PublicKeyTrait::created_at(&owner.primary_key);
+
+        let newer = certification(
+            &secret,
+            &owner,
+            Utc::now() + Duration::seconds(5),
+            vec![key_lifetime(Duration::hours(1))],
+        );
+        owner.details.users[0].signatures.push(newer);
+        assert_eq!(
+            primary_expires_at(&owner),
+            Some(created + Duration::hours(1))
+        );
+
+        let older = certification(
+            &secret,
+            &owner,
+            Utc::now() - Duration::days(1),
+            vec![key_lifetime(Duration::days(3650))],
+        );
+        owner.details.users[0].signatures.push(older);
+        assert_eq!(
+            primary_expires_at(&owner),
+            Some(created + Duration::hours(1))
+        );
+    }
+
+    #[test]
+    fn a_key_without_a_verified_certification_keeps_the_earliest_claimed_expiry() {
+        let (_, mut owner) = owner_pair();
+        let other = generate_keypair("other", "other@example.com")
+            .unwrap()
+            .secret_key()
+            .clone();
+        let created = *PublicKeyTrait::created_at(&owner.primary_key);
+        let short = certification(
+            &other,
+            &owner,
+            Utc::now(),
+            vec![key_lifetime(Duration::hours(1))],
+        );
+        let long = certification(
+            &other,
+            &owner,
+            Utc::now(),
+            vec![key_lifetime(Duration::days(3650))],
+        );
+        owner.details.users[0].signatures = vec![long, short];
+        assert_eq!(
+            primary_expires_at(&owner),
+            Some(created + Duration::hours(1))
+        );
+    }
+
+    #[test]
+    fn certificates_beyond_the_size_limits_are_refused() {
+        let owner = public("owner");
+        assert!(public_key_within_limits(&owner));
+
+        let mut many_users = owner.clone();
+        let user = many_users.details.users[0].clone();
+        many_users.details.users = vec![user; MAX_USER_IDS + 1];
+        assert!(!public_key_within_limits(&many_users));
+
+        let mut many_subkeys = owner.clone();
+        let subkey = many_subkeys.public_subkeys[0].clone();
+        many_subkeys.public_subkeys = vec![subkey; MAX_SUBKEYS + 1];
+        assert!(!public_key_within_limits(&many_subkeys));
+
+        let mut many_signatures = owner;
+        let signature = many_signatures.details.users[0].signatures[0].clone();
+        many_signatures.details.users[0].signatures = vec![signature; MAX_KEY_SIGNATURES + 1];
+        assert!(!public_key_within_limits(&many_signatures));
     }
 
     #[test]
