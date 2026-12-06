@@ -41,8 +41,8 @@ import {
   holds_handshake_floor,
   is_below_remembered_x3dh,
   opened_below_handshake_floor,
-  refuse_fallback_below_handshake_floor,
   refuse_handshake_downgrade,
+  refuse_stripped_lane_pq,
   started_without_one_time_prekey,
   verified_handshake_ceiling,
 } from "./handshake_version_memory";
@@ -90,37 +90,36 @@ describe("remembered handshake version", () => {
   });
 });
 
-describe("plain fallback for a recipient with a floor", () => {
-  it("refuses a stripped bundle after an account bound handshake was seen", async () => {
-    h.floor = floor_of(5);
-
-    await expect(
-      refuse_fallback_below_handshake_floor(" Peer@Astermail.org "),
-    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
-  });
-
-  it("refuses a bundle without post-quantum keys after they were seen", async () => {
-    h.floor = floor_of(3, true);
-
-    await expect(refuse_fallback_below_handshake_floor(PEER)).rejects.toThrow(
-      HandshakeFloorRefusedError,
-    );
-  });
-
-  it("keeps the fallback for first contact and older peers", async () => {
-    for (const floor of [floor_of(1), floor_of(2), floor_of(3), floor_of(4)]) {
+describe("recovery lane stripped of its post-quantum key", () => {
+  it("refuses for a peer seen with a post-quantum key", async () => {
+    for (const floor of [floor_of(3, true), floor_of(1, false, true)]) {
       h.floor = floor;
 
       await expect(
-        refuse_fallback_below_handshake_floor(PEER),
-      ).resolves.toBeUndefined();
+        refuse_stripped_lane_pq(" Peer@Astermail.org "),
+      ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
+    }
+    expect(h.events).toContainEqual([PEER, "downgraded"]);
+  });
+
+  it("keeps the fallback for peers never seen with a post-quantum key", async () => {
+    for (const floor of [floor_of(1), floor_of(4), floor_of(5)]) {
+      h.floor = floor;
+
+      await expect(refuse_stripped_lane_pq(PEER)).resolves.toBeUndefined();
     }
   });
 
-  it("leaves an unreadable pin to the existing pin gate", async () => {
+  it("never refuses the sender's own address", async () => {
+    h.floor = floor_of(5, true, true);
+
     await expect(
-      refuse_fallback_below_handshake_floor(PEER),
+      refuse_stripped_lane_pq(PEER, {} as PrekeyBundle),
     ).resolves.toBeUndefined();
+  });
+
+  it("leaves an unreadable pin to the existing pin gate", async () => {
+    await expect(refuse_stripped_lane_pq(PEER)).resolves.toBeUndefined();
   });
 
   it("is rethrown by callers that pass pin errors through", () => {

@@ -105,6 +105,9 @@ vi.mock("@/utils/email_crypto", () => ({
 }));
 
 import { encrypt_for_recipients } from "./send_queue_body_encryption";
+import { HandshakeFloorRefusedError } from "./crypto/handshake_version_memory";
+
+import { encrypt_for_ratchet_recipient } from "@/services/crypto/ratchet_manager";
 
 import { en } from "@/lib/i18n/translations/en";
 
@@ -168,25 +171,23 @@ describe("the legacy key fallback for a peer the sender already knows", () => {
     expect(h.sealed).toBe(1);
   });
 
-  it("never seals with the legacy key for a peer seen with the account bound handshake", async () => {
-    h.floor = {
-      x3dh_version: 5,
-      bound_at: {},
-      pq_seen: false,
-      pq_signed_seen: false,
-    };
+  it("falls back to the legacy key after a transient ratchet failure for a peer with a floor", async () => {
+    for (const floor of [
+      { x3dh_version: 5, pq_seen: false, pq_signed_seen: false },
+      { x3dh_version: 3, pq_seen: true, pq_signed_seen: true },
+    ]) {
+      h.floor = { ...floor, bound_at: {} };
+      h.sealed = 0;
 
-    await expect(send()).rejects.toThrow(en.errors.recipient_handshake_weaker);
-    expect(h.sealed).toBe(0);
+      await expect(send()).resolves.toMatchObject({ is_encrypted: true });
+      expect(h.sealed).toBe(1);
+    }
   });
 
-  it("never seals with the legacy key for a peer seen with post-quantum keys", async () => {
-    h.floor = {
-      x3dh_version: 3,
-      bound_at: {},
-      pq_seen: true,
-      pq_signed_seen: true,
-    };
+  it("refuses without the legacy key when the ratchet path reports a downgrade", async () => {
+    vi.mocked(encrypt_for_ratchet_recipient).mockRejectedValueOnce(
+      new HandshakeFloorRefusedError(PEER),
+    );
 
     await expect(send()).rejects.toThrow(en.errors.recipient_handshake_weaker);
     expect(h.sealed).toBe(0);

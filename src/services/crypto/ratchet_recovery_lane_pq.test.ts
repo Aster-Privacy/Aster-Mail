@@ -488,7 +488,7 @@ describe("recovery lane post-quantum parity", () => {
     expect(second?.recovery?.kem_ct).toBeTruthy();
   });
 
-  it("never pairs a post-quantum body with a classical lane when the session lost its lane key", async () => {
+  it("refuses a lane stripped of its post-quantum key for a peer seen with one", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -500,9 +500,9 @@ describe("recovery lane post-quantum parity", () => {
     }
     h.bundle = bundle_for(receiver_vault, false);
 
-    const second = await send("two", sender_vault);
-
-    expect(claims_post_quantum_with_classical_lane(second)).toBe(false);
+    await expect(send("two", sender_vault)).rejects.toBeInstanceOf(
+      HandshakeFloorRefusedError,
+    );
   });
 
   it("restarts a classical session once the recipient advertises a post-quantum key", async () => {

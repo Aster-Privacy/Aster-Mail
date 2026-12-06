@@ -117,6 +117,7 @@ import {
   bound_recipient_fields,
   refuse_below_handshake_floor,
   refuse_handshake_downgrade,
+  refuse_stripped_lane_pq,
   same_published_bundle,
   started_without_one_time_prekey,
   verified_handshake_ceiling,
@@ -877,6 +878,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
           "recovery lane lacks a post-quantum key; routing via PGP fallback",
         );
       }
+
+      await refuse_stripped_lane_pq(recipient_email, local_bundle);
 
       return null;
     }

@@ -84,18 +84,20 @@ export function verified_handshake_ceiling(
   return X3DH_VERSION_ONE_TIME_BOUND;
 }
 
-export async function refuse_fallback_below_handshake_floor(
+export async function refuse_stripped_lane_pq(
   peer: string,
+  own_bundle?: PrekeyBundle,
 ): Promise<void> {
-  let floor: PeerDowngradeFloor | "unreadable";
+  if (own_bundle) return;
 
-  try {
-    floor = await read_peer_downgrade_floor(peer.trim().toLowerCase());
-  } catch {
-    return;
-  }
+  const key = peer.trim().toLowerCase();
+  const floor = await read_peer_downgrade_floor(key).catch(() => null);
 
-  if (floor !== "unreadable") refuse_below_handshake_floor(peer, floor);
+  if (floor === null || floor === "unreadable") return;
+  if (!floor.pq_seen && !floor.pq_signed_seen) return;
+
+  record_peer_identity_event(key, "downgraded");
+  throw new HandshakeFloorRefusedError(key);
 }
 
 export function v5_without_one_time_prekey(
