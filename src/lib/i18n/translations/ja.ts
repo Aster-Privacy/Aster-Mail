@@ -4675,6 +4675,9 @@ export const ja = {
     compose_default_font_color_picker_label: "デフォルトの文字色を選択",
     compose_default_font_color_theme: "テーマのデフォルト",
     compose_default_font_color_reset: "テーマのデフォルトを使用",
+    compose_spellcheck: "スペルチェック",
+    compose_spellcheck_description:
+      "入力中に件名と本文のスペルミスに下線を表示します。",
     reply_defaults_title: "返信",
     reply_defaults_description: "新しい返信の開始内容を選択します。",
     reply_include_quoted: "引用文を含める",
@@ -13045,6 +13048,7 @@ export const ja = {
     plain_text_compose_label: "テキスト形式で作成, プレーンテキスト, リッチテキスト, HTML, 形式, 作成",
     compose_default_font_size: "デフォルトの文字サイズ, フォントサイズ, 文字サイズ, 作成, デフォルトのフォント",
     compose_default_font_color: "デフォルトの文字色, フォントの色, 文字色, 作成, デフォルトの色",
+    compose_spellcheck: "スペル, スペルチェック, 赤い下線, 誤字, spelling",
     reply_defaults_title: "返信, 返信の設定, 引用",
     reply_include_quoted: "引用テキストを含める, 引用, 引用テキスト, 元のメッセージ, 返信",
     reply_prefix_subject: "件名にRe:を付ける, Re, 件名の接頭辞, 返信の件名",

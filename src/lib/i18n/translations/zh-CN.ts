@@ -4312,6 +4312,9 @@ export const zh_CN = {
     compose_default_font_color_picker_label: "选择默认文字颜色",
     compose_default_font_color_theme: "主题默认值",
     compose_default_font_color_reset: "使用主题默认值",
+    compose_spellcheck: "拼写检查",
+    compose_spellcheck_description:
+      "输入时为主题和正文中拼写错误的单词添加下划线。",
     reply_defaults_title: "回复",
     reply_defaults_description: "选择新回复的起始内容。",
     reply_include_quoted: "包含引用的文本",
@@ -12004,6 +12007,7 @@ export const zh_CN = {
     plain_text_compose_label: "用纯文本写信, 纯文本, 富文本, HTML, 格式, 写信",
     compose_default_font_size: "默认字号, 字体大小, 文字大小, 写信, 默认字体",
     compose_default_font_color: "默认文字颜色, 字体颜色, 文字颜色, 写信, 默认颜色",
+    compose_spellcheck: "拼写, 拼写检查, 红色下划线, 错别字, spelling",
     reply_defaults_title: "回复, 回复设置, 引用",
     reply_include_quoted: "包含引用文本, 引用, 引用原文, 原始邮件, 回复",
     reply_prefix_subject: "在主题中添加 Re:, Re, 主题前缀, 回复主题",

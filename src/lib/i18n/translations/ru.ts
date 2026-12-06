@@ -4883,6 +4883,9 @@ export const ru = {
       "Выберите цвет текста по умолчанию",
     compose_default_font_color_theme: "Цвет темы",
     compose_default_font_color_reset: "Использовать цвет темы",
+    compose_spellcheck: "Проверка орфографии",
+    compose_spellcheck_description:
+      "Подчеркивает слова с ошибками в теме и тексте письма во время ввода.",
     reply_defaults_title: "Ответы",
     reply_defaults_description: "Выберите, с чего начинается новый ответ.",
     reply_include_quoted: "Включать цитируемый текст",
@@ -13552,6 +13555,7 @@ export const ru = {
     plain_text_compose_label: "простой текст, форматированный текст, html, формат, написание",
     compose_default_font_size: "размер шрифта, размер текста, написание, шрифт по умолчанию",
     compose_default_font_color: "цвет шрифта, цвет текста, написание, цвет по умолчанию",
+    compose_spellcheck: "орфография, проверка орфографии, красное подчеркивание, опечатки, spelling",
     reply_defaults_title: "ответ, ответы, цитирование",
     reply_include_quoted: "цитата, цитируемый текст, исходное письмо, ответ",
     reply_prefix_subject: "re, префикс темы, тема ответа, добавить Re:",

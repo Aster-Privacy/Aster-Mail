@@ -6787,6 +6787,9 @@ export const nl = {
     compose_default_font_color_picker_label: "Kies een standaardtekstkleur",
     compose_default_font_color_theme: "Standaard van thema",
     compose_default_font_color_reset: "Standaard van thema gebruiken",
+    compose_spellcheck: "Spelling controleren",
+    compose_spellcheck_description:
+      "Onderstreept verkeerd gespelde woorden in het onderwerp en het bericht terwijl je typt.",
     reply_defaults_title: "Antwoorden",
     reply_defaults_description: "Kies waarmee een nieuw antwoord begint.",
     reply_include_quoted: "Geciteerde tekst toevoegen",
@@ -13331,6 +13334,7 @@ export const nl = {
     plain_text_compose_label: "platte tekst, opgemaakte tekst, html, opmaak, opstellen",
     compose_default_font_size: "lettergrootte, tekstgrootte, opstellen, standaardlettertype",
     compose_default_font_color: "letterkleur, tekstkleur, opstellen, standaardkleur",
+    compose_spellcheck: "spelling, spellingcontrole, rode onderstreping, typfouten",
     reply_defaults_title: "beantwoorden, antwoorden, citeren",
     reply_include_quoted: "citaat, geciteerde tekst, oorspronkelijk bericht, beantwoorden",
     reply_prefix_subject: "re, onderwerpvoorvoegsel, antwoordonderwerp, Re: toevoegen",

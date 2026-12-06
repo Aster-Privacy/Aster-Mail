@@ -4733,6 +4733,9 @@ export const ko = {
     compose_default_font_color_picker_label: "기본 글자 색 선택",
     compose_default_font_color_theme: "테마 기본값",
     compose_default_font_color_reset: "테마 기본값 사용",
+    compose_spellcheck: "맞춤법 검사",
+    compose_spellcheck_description:
+      "입력하는 동안 제목과 본문의 맞춤법 오류에 밑줄을 표시합니다.",
     reply_defaults_title: "답장",
     reply_defaults_description: "새 답장이 무엇으로 시작할지 선택합니다.",
     reply_include_quoted: "인용된 텍스트 포함",
@@ -12831,6 +12834,7 @@ export const ko = {
     plain_text_compose_label: "일반 텍스트로 작성, 일반 텍스트, 서식 있는 텍스트, HTML, 형식, 작성",
     compose_default_font_size: "기본 글꼴 크기, 글꼴 크기, 글자 크기, 작성, 기본 글꼴",
     compose_default_font_color: "기본 텍스트 색상, 글꼴 색상, 글자 색, 작성, 기본 색상",
+    compose_spellcheck: "맞춤법, 맞춤법 검사, 빨간 밑줄, 오타, spelling",
     reply_defaults_title: "답장, 답장 설정, 인용",
     reply_include_quoted: "인용문 포함, 인용, 인용된 텍스트, 원본 메시지, 답장",
     reply_prefix_subject: "제목에 Re: 추가, Re, 제목 접두사, 답장 제목",

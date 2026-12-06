@@ -4864,6 +4864,9 @@ export const ar = {
     compose_default_font_color_picker_label: "اختر لون نص افتراضياً",
     compose_default_font_color_theme: "افتراضي السمة",
     compose_default_font_color_reset: "استخدام افتراضي السمة",
+    compose_spellcheck: "التدقيق الإملائي",
+    compose_spellcheck_description:
+      "يضع خطًا تحت الكلمات المكتوبة بشكل خاطئ في الموضوع والرسالة أثناء الكتابة.",
     reply_defaults_title: "الردود",
     reply_defaults_description: "اختر بماذا يبدأ الرد الجديد.",
     reply_include_quoted: "تضمين النص المقتبس",
@@ -13095,6 +13098,7 @@ export const ar = {
     plain_text_compose_label: "الكتابة بنص عادي, نص عادي, نص منسق, html, تنسيق",
     compose_default_font_size: "حجم الخط الافتراضي, حجم الخط, حجم النص, الكتابة",
     compose_default_font_color: "لون النص الافتراضي, لون الخط, لون النص, الكتابة",
+    compose_spellcheck: "إملاء, تدقيق إملائي, خط أحمر, أخطاء, spelling",
     reply_defaults_title: "الردود, رد, الاقتباس",
     reply_include_quoted: "تضمين النص المقتبس, اقتباس, النص المقتبس, الرسالة الأصلية, رد",
     reply_prefix_subject: "إضافة Re إلى الموضوع, re, بادئة الموضوع, موضوع الرد",

@@ -4921,6 +4921,9 @@ export const pl = {
     compose_default_font_color_picker_label: "Wybierz domyślny kolor tekstu",
     compose_default_font_color_theme: "Domyślne dla motywu",
     compose_default_font_color_reset: "Użyj ustawienia domyślnego motywu",
+    compose_spellcheck: "Sprawdzanie pisowni",
+    compose_spellcheck_description:
+      "Podkreśla błędnie napisane słowa w temacie i treści podczas pisania.",
     reply_defaults_title: "Odpowiedzi",
     reply_defaults_description: "Wybierz, od czego zaczyna się nowa odpowiedź.",
     reply_include_quoted: "Dołącz cytowany tekst",
@@ -13581,6 +13584,7 @@ export const pl = {
     plain_text_compose_label: "zwykły tekst, tekst sformatowany, html, format, pisanie",
     compose_default_font_size: "rozmiar czcionki, rozmiar tekstu, pisanie, domyślna czcionka",
     compose_default_font_color: "kolor czcionki, kolor tekstu, pisanie, domyślny kolor",
+    compose_spellcheck: "pisownia, sprawdzanie pisowni, czerwone podkreślenie, literówki, spelling",
     reply_defaults_title: "odpowiedz, odpowiedzi, cytowanie",
     reply_include_quoted: "cytat, cytowany tekst, oryginalna wiadomość, odpowiedź",
     reply_prefix_subject: "re, prefiks tematu, temat odpowiedzi, dodaj Re:",

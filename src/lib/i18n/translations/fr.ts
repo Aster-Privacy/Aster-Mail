@@ -4806,6 +4806,9 @@ export const fr = {
       "Choisissez une couleur de texte par défaut",
     compose_default_font_color_theme: "Valeur par défaut du thème",
     compose_default_font_color_reset: "Utiliser la valeur par défaut du thème",
+    compose_spellcheck: "Vérifier l'orthographe",
+    compose_spellcheck_description:
+      "Souligne les mots mal orthographiés dans l'objet et le message pendant la saisie.",
     reply_defaults_title: "Réponses",
     reply_defaults_description:
       "Choisissez ce qui figure dans une nouvelle réponse.",
@@ -13489,6 +13492,7 @@ export const fr = {
     plain_text_compose_label: "Rédiger en texte brut, texte brut, texte enrichi, HTML, format, rédiger",
     compose_default_font_size: "Taille de police par défaut, taille de police, taille du texte, rédaction, police par défaut",
     compose_default_font_color: "Couleur du texte par défaut, couleur de police, couleur du texte, rédaction, couleur par défaut",
+    compose_spellcheck: "orthographe, correcteur, soulignement rouge, fautes de frappe, spelling",
     reply_defaults_title: "Réponses, répondre, citation",
     reply_include_quoted: "Inclure le texte cité, citation, texte cité, message d'origine, réponse",
     reply_prefix_subject: "Ajouter Re: à l'objet, Re, préfixe de l'objet, objet de la réponse",
