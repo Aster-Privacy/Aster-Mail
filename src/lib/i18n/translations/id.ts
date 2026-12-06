@@ -7763,6 +7763,8 @@ export const id: Translations = {
       "Kata sandi pesan terlalu lemah, sehingga pesan tidak dikirim. Gunakan setidaknya 12 karakter dan sertakan angka, simbol, atau kombinasi huruf kapital dan huruf kecil.",
     recipient_key_untrusted:
       "Kunci enkripsi penerima berubah, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan perubahan tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    recipient_handshake_weaker:
+      "Kunci enkripsi penerima kini memberikan perlindungan yang lebih lemah daripada sebelumnya, sehingga pesan tidak dikirim. Minta penerima membuka Aster atau memperbarui aplikasinya, lalu coba lagi.",
     recipient_key_unreadable:
       "Kunci enkripsi penerima yang tersimpan tidak dapat dibaca di perangkat ini, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan kunci tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
     key_trust_check_failed:

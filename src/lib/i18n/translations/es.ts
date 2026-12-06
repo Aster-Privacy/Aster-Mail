@@ -11747,6 +11747,8 @@ export const es = {
       "La contraseña del mensaje es demasiado débil, así que el mensaje no se envió. Usa al menos 12 caracteres e incluye un número, un símbolo o letras mayúsculas y minúsculas.",
     recipient_key_untrusted:
       "La clave de cifrado de un destinatario cambió, así que el mensaje no se envió. Para enviarlo, confirma el cambio con esa persona por otro medio y elige Confiar en la nueva clave.",
+    recipient_handshake_weaker:
+      "Las claves de cifrado de un destinatario ahora ofrecen menos protección que antes, así que el mensaje no se envió. Pide a esa persona que abra Aster o actualice su app y vuelve a intentarlo.",
     sent_copy_keys_missing:
       "Tu cuenta no tiene claves de cifrado publicadas, por lo que es posible que la copia de este mensaje en Enviados no se abra en tus otros dispositivos.",
     recipient_lane_key_refused:

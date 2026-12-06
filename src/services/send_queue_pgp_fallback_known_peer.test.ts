@@ -26,6 +26,12 @@ const h = vi.hoisted(() => ({
   owner_pin: null as { fingerprint: string; conflict: boolean } | null,
   owner_status: "first" as "first" | "ok" | "changed",
   sealed: 0,
+  floor: {
+    x3dh_version: 1,
+    bound_at: {},
+    pq_seen: false,
+    pq_signed_seen: false,
+  } as unknown,
 }));
 
 vi.mock("@/services/api/keys", async (import_original) => ({
@@ -80,6 +86,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   identity_pin_presence: vi.fn(async () => h.presence),
   is_recipient_flagged_untrusted: vi.fn(async () => false),
   lookup_owner_key_pin: vi.fn(async () => h.owner_pin),
+  read_peer_downgrade_floor: vi.fn(async () => h.floor),
 }));
 
 vi.mock("@/services/crypto/ratchet_manager", () => ({
@@ -118,6 +125,12 @@ describe("the legacy key fallback for a peer the sender already knows", () => {
     h.owner_pin = null;
     h.owner_status = "first";
     h.sealed = 0;
+    h.floor = {
+      x3dh_version: 1,
+      bound_at: {},
+      pq_seen: false,
+      pq_signed_seen: false,
+    };
   });
 
   it("keeps the fallback for a first contact", async () => {
@@ -153,5 +166,44 @@ describe("the legacy key fallback for a peer the sender already knows", () => {
 
     await expect(send()).resolves.toMatchObject({ is_encrypted: true });
     expect(h.sealed).toBe(1);
+  });
+
+  it("never seals with the legacy key for a peer seen with the account bound handshake", async () => {
+    h.floor = {
+      x3dh_version: 5,
+      bound_at: {},
+      pq_seen: false,
+      pq_signed_seen: false,
+    };
+
+    await expect(send()).rejects.toThrow(en.errors.recipient_handshake_weaker);
+    expect(h.sealed).toBe(0);
+  });
+
+  it("never seals with the legacy key for a peer seen with post-quantum keys", async () => {
+    h.floor = {
+      x3dh_version: 3,
+      bound_at: {},
+      pq_seen: true,
+      pq_signed_seen: true,
+    };
+
+    await expect(send()).rejects.toThrow(en.errors.recipient_handshake_weaker);
+    expect(h.sealed).toBe(0);
+  });
+
+  it("keeps the legacy key for a peer that only ever offered older handshakes", async () => {
+    for (const x3dh_version of [2, 3, 4]) {
+      h.floor = {
+        x3dh_version,
+        bound_at: {},
+        pq_seen: false,
+        pq_signed_seen: false,
+      };
+      h.sealed = 0;
+
+      await expect(send()).resolves.toMatchObject({ is_encrypted: true });
+      expect(h.sealed).toBe(1);
+    }
   });
 });

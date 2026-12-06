@@ -67,6 +67,10 @@ import {
   LaneKeyRecordRefusedError,
   PublishedEntryMissingError,
 } from "./crypto/ratchet_types";
+import {
+  HandshakeFloorRefusedError,
+  refuse_fallback_below_handshake_floor,
+} from "./crypto/handshake_version_memory";
 import { find_consent_mismatches } from "./crypto/post_quantum_consent_binding";
 import {
   grant_covers,
@@ -93,6 +97,13 @@ import { get_active_translations } from "@/lib/i18n/translations";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 
 function map_ratchet_error(err: unknown): unknown {
+  if (err instanceof HandshakeFloorRefusedError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_handshake_weaker,
+    );
+  }
+
   if (err instanceof LaneKeyRecordRefusedError) {
     return create_error(
       "encryption_failed",
@@ -483,6 +494,10 @@ export async function encrypt_for_recipients(
             : undefined,
           recipient.toLowerCase() === own_address ? own_bundle : undefined,
         );
+
+        if (!result && recipient.toLowerCase() !== own_address) {
+          await refuse_fallback_below_handshake_floor(recipient);
+        }
       } catch (err) {
         throw map_ratchet_error(err);
       }

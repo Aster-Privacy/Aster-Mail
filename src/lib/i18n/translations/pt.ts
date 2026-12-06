@@ -11851,6 +11851,8 @@ export const pt = {
       "A palavra-passe da mensagem é demasiado fraca, por isso a mensagem não foi enviada. Utilize pelo menos 12 caracteres e inclua um número, um símbolo ou letras maiúsculas e minúsculas.",
     recipient_key_untrusted:
       "A chave de encriptação de um destinatário mudou, por isso a mensagem não foi enviada. Para a enviar, confirme a alteração com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    recipient_handshake_weaker:
+      "As chaves de encriptação de um destinatário oferecem agora menos proteção do que antes, por isso a mensagem não foi enviada. Peça a essa pessoa para abrir o Aster ou atualizar a app e tente novamente.",
     sent_copy_keys_missing:
       "A sua conta não tem chaves de encriptação publicadas, por isso a cópia desta mensagem em Enviados pode não abrir nos seus outros dispositivos.",
     recipient_lane_key_refused:

@@ -138,14 +138,13 @@ import {
 } from "./sender_identity_authentication";
 import {
   compute_signed_prekey_id,
-  minimum_x3dh_version,
   receive_handshake,
   X3DH_VERSION_ACCOUNT_BOUND,
-  X3DH_VERSION_MAX,
   X3DH_VERSION_ONE_TIME_BOUND,
   type HandshakeBinding,
 } from "./x3dh";
 import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
+import { opened_below_handshake_floor } from "./handshake_version_memory";
 import {
   discard_used_one_time_prekey,
   published_owner_fingerprint,
@@ -770,7 +769,6 @@ async function attempt_ratchet_decrypt(
           sender_email,
           decrypted.account_unbound,
           opened_at,
-          sent_at,
           decrypted.session_created_at,
         );
       const downgraded = standing === "downgraded";
@@ -1446,7 +1444,7 @@ async function init_receiver_from_bootstrap(
   const weak_bootstrap =
     floor_unreadable ||
     pq_absent ||
-    is_below_remembered_x3dh(data.x3dh_v, floor.x3dh_version);
+    opened_below_handshake_floor(data.x3dh_v, data.opk_id, floor.x3dh_version);
 
   const handshake = await receive_handshake(
     receiver_identity_jwk,
@@ -1483,16 +1481,6 @@ async function init_receiver_from_bootstrap(
   if (weak_bootstrap) ratchet.mark_weak_bootstrap();
 
   return ratchet;
-}
-
-function is_below_remembered_x3dh(
-  received: number | undefined,
-  remembered: number,
-): boolean {
-  return (
-    (received ?? 1) <
-    Math.max(Math.min(remembered, X3DH_VERSION_MAX), minimum_x3dh_version())
-  );
 }
 
 async function snapshot_ratchet_state(

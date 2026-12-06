@@ -115,8 +115,10 @@ import {
   account_handshake_binding,
   bound_initiator_fields,
   bound_recipient_fields,
-  note_handshake_downgrade,
+  refuse_below_handshake_floor,
+  refuse_handshake_downgrade,
   same_published_bundle,
+  started_without_one_time_prekey,
   strip_account_binding,
 } from "./handshake_keys/send_binding";
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
@@ -531,7 +533,7 @@ async function start_session_with_fresh_bundle(
     (candidate) => Boolean(candidate.ec_one_time_prekey),
   );
 
-  if (outcome.withheld) {
+  if (outcome.withheld || started_without_one_time_prekey(outcome.started)) {
     record_peer_identity_event(bundle_peer, "downgraded");
   }
 
@@ -764,6 +766,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
           );
         }
 
+        refuse_below_handshake_floor(bundle_peer, floor);
+
         return null;
       }
 
@@ -968,7 +972,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       console.warn("ratchet encrypt failed; routing via PGP fallback", err);
     }
 
-    note_handshake_downgrade(
+    refuse_handshake_downgrade(
       err,
       (recipient_email ?? recipient_username).toLowerCase(),
     );

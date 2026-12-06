@@ -10512,6 +10512,8 @@ export const zh_CN = {
       "邮件密码太弱，因此未发送邮件。请使用至少 12 个字符，并包含数字、符号或大小写字母。",
     recipient_key_untrusted:
       "某位收件人的加密密钥已更改，因此未发送邮件。要发送，请通过其他方式与对方确认此更改，然后选择“信任新密钥”。",
+    recipient_handshake_weaker:
+      "某位收件人的加密密钥现在提供的保护比以前弱，因此未发送邮件。请对方打开 Aster 或更新应用，然后重试。",
     sent_copy_keys_missing:
       "你的账户没有已发布的加密密钥，因此“已发送”中此邮件的副本可能无法在你的其他设备上打开。",
     recipient_lane_key_refused:

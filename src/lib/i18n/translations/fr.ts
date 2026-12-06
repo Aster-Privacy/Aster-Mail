@@ -11878,6 +11878,8 @@ export const fr = {
       "Le mot de passe du message est trop faible, le message n'a donc pas été envoyé. Utilisez au moins 12 caractères, avec un chiffre, un symbole ou des majuscules et des minuscules.",
     recipient_key_untrusted:
       "La clé de chiffrement d'un destinataire a changé, le message n'a donc pas été envoyé. Pour l'envoyer, confirmez le changement avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
+    recipient_handshake_weaker:
+      "Les clés de chiffrement d'un destinataire offrent désormais moins de protection qu'avant, le message n'a donc pas été envoyé. Demandez à cette personne d'ouvrir Aster ou de mettre à jour son app, puis réessayez.",
     sent_copy_keys_missing:
       "Votre compte n'a pas de clés de chiffrement publiées. La copie de ce message dans Envoyés risque donc de ne pas s'ouvrir sur vos autres appareils.",
     recipient_lane_key_refused:

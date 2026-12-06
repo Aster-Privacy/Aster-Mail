@@ -121,6 +121,7 @@ vi.mock("@/services/account_manager", async (importOriginal) => ({
   get_current_account: vi.fn(async () => ({ user: { id: "user-1" } })),
 }));
 
+import { HandshakeFloorRefusedError } from "@/services/crypto/handshake_version_memory";
 import {
   generate_ratchet_keys,
   encrypt_for_ratchet_recipient,
@@ -314,7 +315,9 @@ describe("post-quantum key coverage", () => {
 
     h.verification = { ...UNSIGNED_V1 };
 
-    expect(await send("two", next_sender_vault)).toBeNull();
+    await expect(send("two", next_sender_vault)).rejects.toBeInstanceOf(
+      HandshakeFloorRefusedError,
+    );
   });
 
   it("starts a new session for a peer that never published a post-quantum key", async () => {
