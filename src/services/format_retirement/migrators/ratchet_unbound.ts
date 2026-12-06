@@ -53,6 +53,6 @@ export function create_ratchet_unbound_migrator(
       done: true,
     }),
     count: () => count_unbound(deps),
-    verify: async () => (await count_unbound(deps)) === 0,
+    verify: async () => false,
   };
 }

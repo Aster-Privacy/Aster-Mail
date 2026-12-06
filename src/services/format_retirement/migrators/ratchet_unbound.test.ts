@@ -27,6 +27,7 @@ import {
   create_ratchet_unbound_migrator,
   type RatchetUnboundDeps,
 } from "./ratchet_unbound";
+import { run_format_migrations } from "../runner";
 
 function context(): MigratorContext {
   return {
@@ -64,19 +65,39 @@ describe("ratchet_unbound migrator", () => {
     expect(await migrator.verify(context())).toBe(false);
   });
 
-  it("allows the marker once every session is bound", async () => {
+  it("never allows the marker, even when every local session is bound", async () => {
     const migrator = create_ratchet_unbound_migrator(
       deps({ a: [true], b: [true, true] }),
     );
 
     expect(await migrator.count(context())).toBe(0);
-    expect(await migrator.verify(context())).toBe(true);
+    expect(await migrator.verify(context())).toBe(false);
   });
 
-  it("allows the marker for an account with no sessions", async () => {
+  it("never allows the marker for an account with no local sessions", async () => {
     const migrator = create_ratchet_unbound_migrator(deps({}));
 
     expect(await migrator.count(context())).toBe(0);
+    expect(await migrator.verify(context())).toBe(false);
+  });
+
+  it("never writes the marker from an empty or fully bound index", async () => {
+    for (const sessions of [{}, { a: [true] }]) {
+      const write_marker = vi.fn(async () => true);
+      const summary = await run_format_migrations(
+        "user-1",
+        {
+          get_vault: () => ({}) as EncryptedVault,
+          is_active: () => true,
+          write_marker,
+          sleep: async () => undefined,
+        },
+        { migrators: [create_ratchet_unbound_migrator(deps(sessions))] },
+      );
+
+      expect(write_marker).not.toHaveBeenCalled();
+      expect(summary.outcomes.ratchet_unbound).toBe("incomplete");
+    }
   });
 
   it("does not count past a session store that cannot be read", async () => {
