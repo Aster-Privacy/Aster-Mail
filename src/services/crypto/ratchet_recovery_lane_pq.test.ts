@@ -125,6 +125,10 @@ import { HandshakeFloorRefusedError } from "@/services/crypto/handshake_version_
 import { read_peer_downgrade_floor } from "@/services/crypto/ratchet_identity_pin";
 import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
 import {
+  dismiss_peer_identity_event,
+  get_peer_identity_event,
+} from "@/services/crypto/ratchet_verification_status";
+import {
   generate_ratchet_keys,
   encrypt_for_ratchet_recipient,
   build_ratchet_envelope,
@@ -218,7 +222,11 @@ function claims_post_quantum_with_classical_lane(
 }
 
 const SIGNED_V2 = { verdict: "verified", format: "v2", strict: true } as const;
-const UNSIGNED_V1 = { verdict: "verified", format: "v1", strict: false } as const;
+const UNSIGNED_V1 = {
+  verdict: "verified",
+  format: "v1",
+  strict: false,
+} as const;
 
 function reset_harness(): void {
   h.vault = null;
@@ -226,6 +234,8 @@ function reset_harness(): void {
   h.store.clear();
   h.verification = { ...SIGNED_V2 };
   localStorage.clear();
+  vi.unstubAllEnvs();
+  dismiss_peer_identity_event(RECIPIENT);
 }
 
 function bundle_with_onetime_prekey(vault: EncryptedVault) {
@@ -320,6 +330,56 @@ describe("post-quantum key coverage", () => {
     await expect(send("two", next_sender_vault)).rejects.toBeInstanceOf(
       HandshakeFloorRefusedError,
     );
+  });
+
+  it("refuses a verified bundle that drops the post-quantum key of a peer seen with one", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const next_sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(receiver_vault);
+    expect(await send("one", sender_vault)).not.toBeNull();
+
+    h.bundle = bundle_for(receiver_vault, false);
+
+    await expect(send("two", next_sender_vault)).rejects.toBeInstanceOf(
+      HandshakeFloorRefusedError,
+    );
+  });
+
+  it("falls back and records a downgrade when a bundle for a peer with a floor does not verify", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const next_sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(receiver_vault);
+    expect(await send("one", sender_vault)).not.toBeNull();
+    dismiss_peer_identity_event(RECIPIENT);
+
+    h.verification = {
+      verdict: "unknown",
+      format: "v2",
+      strict: false,
+    } as unknown as typeof h.verification;
+
+    await expect(send("two", next_sender_vault)).resolves.toBeNull();
+    expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
+  });
+
+  it("falls back when signed ratchet keys are required and the signature does not cover them", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const next_sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(receiver_vault);
+    expect(await send("one", sender_vault)).not.toBeNull();
+    dismiss_peer_identity_event(RECIPIENT);
+
+    vi.stubEnv("VITE_REQUIRE_SIGNED_RATCHET_KEYS", "1");
+    h.verification = { ...UNSIGNED_V1 };
+
+    await expect(send("two", next_sender_vault)).resolves.toBeNull();
+    expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
   });
 
   it("starts a new session for a peer that never published a post-quantum key", async () => {
@@ -488,7 +548,7 @@ describe("recovery lane post-quantum parity", () => {
     expect(second?.recovery?.kem_ct).toBeTruthy();
   });
 
-  it("refuses a lane stripped of its post-quantum key for a peer seen with one", async () => {
+  it("falls back and records a downgrade for a lane stripped of its post-quantum key", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -499,10 +559,10 @@ describe("recovery lane post-quantum parity", () => {
       strip_field(value, "recipient_pq_identity_key");
     }
     h.bundle = bundle_for(receiver_vault, false);
+    dismiss_peer_identity_event(RECIPIENT);
 
-    await expect(send("two", sender_vault)).rejects.toBeInstanceOf(
-      HandshakeFloorRefusedError,
-    );
+    await expect(send("two", sender_vault)).resolves.toBeNull();
+    expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
   });
 
   it("restarts a classical session once the recipient advertises a post-quantum key", async () => {

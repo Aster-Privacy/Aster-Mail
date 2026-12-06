@@ -115,10 +115,10 @@ import {
   account_handshake_binding,
   bound_initiator_fields,
   bound_recipient_fields,
-  refuse_below_handshake_floor,
-  refuse_handshake_downgrade,
-  refuse_stripped_lane_pq,
+  note_handshake_downgrade,
+  note_stripped_lane_pq,
   same_published_bundle,
+  settle_rejected_bundle,
   started_without_one_time_prekey,
   verified_handshake_ceiling,
   strip_account_binding,
@@ -758,13 +758,17 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
       if (bundle_rejected) {
         if (pq_downgraded) {
-          record_peer_identity_event(bundle_peer, "downgraded");
           console.warn("ratchet prekey bundle dropped its post-quantum key");
         } else if (import.meta.env.DEV) {
           console.warn("ratchet prekey bundle failed verification");
         }
 
-        refuse_below_handshake_floor(bundle_peer, floor);
+        settle_rejected_bundle(bundle_peer, floor, {
+          downgraded: pq_downgraded,
+          verified:
+            bundle_verification.verdict === "verified" &&
+            !is_bundle_verification_rejected(bundle_verification),
+        });
 
         return null;
       }
@@ -879,7 +883,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
         );
       }
 
-      await refuse_stripped_lane_pq(recipient_email, local_bundle);
+      await note_stripped_lane_pq(recipient_email, local_bundle);
 
       return null;
     }
@@ -973,14 +977,14 @@ async function encrypt_for_ratchet_recipient_unlocked(
       throw err;
     }
 
-    refuse_handshake_downgrade(
-      err,
-      (recipient_email ?? recipient_username).toLowerCase(),
-    );
-
     if (import.meta.env.DEV) {
       console.warn("ratchet encrypt failed; routing via PGP fallback", err);
     }
+
+    note_handshake_downgrade(
+      err,
+      (recipient_email ?? recipient_username).toLowerCase(),
+    );
 
     return null;
   }

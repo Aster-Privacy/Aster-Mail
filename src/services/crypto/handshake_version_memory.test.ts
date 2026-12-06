@@ -41,8 +41,9 @@ import {
   holds_handshake_floor,
   is_below_remembered_x3dh,
   opened_below_handshake_floor,
-  refuse_handshake_downgrade,
-  refuse_stripped_lane_pq,
+  note_handshake_downgrade,
+  note_stripped_lane_pq,
+  settle_rejected_bundle,
   started_without_one_time_prekey,
   verified_handshake_ceiling,
 } from "./handshake_version_memory";
@@ -91,35 +92,39 @@ describe("remembered handshake version", () => {
 });
 
 describe("recovery lane stripped of its post-quantum key", () => {
-  it("refuses for a peer seen with a post-quantum key", async () => {
+  it("records a downgrade and keeps the send for a peer seen with a post-quantum key", async () => {
     for (const floor of [floor_of(3, true), floor_of(1, false, true)]) {
       h.floor = floor;
+      h.events = [];
 
       await expect(
-        refuse_stripped_lane_pq(" Peer@Astermail.org "),
-      ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
+        note_stripped_lane_pq(" Peer@Astermail.org "),
+      ).resolves.toBeUndefined();
+      expect(h.events).toEqual([[PEER, "downgraded"]]);
     }
-    expect(h.events).toContainEqual([PEER, "downgraded"]);
   });
 
-  it("keeps the fallback for peers never seen with a post-quantum key", async () => {
+  it("records nothing for peers never seen with a post-quantum key", async () => {
     for (const floor of [floor_of(1), floor_of(4), floor_of(5)]) {
       h.floor = floor;
 
-      await expect(refuse_stripped_lane_pq(PEER)).resolves.toBeUndefined();
+      await expect(note_stripped_lane_pq(PEER)).resolves.toBeUndefined();
     }
+    expect(h.events).toEqual([]);
   });
 
-  it("never refuses the sender's own address", async () => {
+  it("records nothing for the sender's own address", async () => {
     h.floor = floor_of(5, true, true);
 
     await expect(
-      refuse_stripped_lane_pq(PEER, {} as PrekeyBundle),
+      note_stripped_lane_pq(PEER, {} as PrekeyBundle),
     ).resolves.toBeUndefined();
+    expect(h.events).toEqual([]);
   });
 
   it("leaves an unreadable pin to the existing pin gate", async () => {
-    await expect(refuse_stripped_lane_pq(PEER)).resolves.toBeUndefined();
+    await expect(note_stripped_lane_pq(PEER)).resolves.toBeUndefined();
+    expect(h.events).toEqual([]);
   });
 
   it("is rethrown by callers that pass pin errors through", () => {
@@ -129,19 +134,77 @@ describe("recovery lane stripped of its post-quantum key", () => {
   });
 });
 
-describe("handshake downgrade during a send", () => {
-  it("turns the downgrade error into a refusal and records the event", () => {
+describe("rejected prekey bundle", () => {
+  it("refuses a verified bundle that advertises less than the floor", () => {
+    for (const floor of [
+      floor_of(5),
+      floor_of(1, true),
+      floor_of(1, false, true),
+    ]) {
+      expect(() =>
+        settle_rejected_bundle(PEER, floor, {
+          downgraded: true,
+          verified: true,
+        }),
+      ).toThrow(HandshakeFloorRefusedError);
+    }
+    expect(h.events).toHaveLength(3);
+  });
+
+  it("records a downgrade and falls back for a bundle that did not verify", () => {
     expect(() =>
-      refuse_handshake_downgrade(new Error(HANDSHAKE_DOWNGRADE_ERROR), PEER),
-    ).toThrow(HandshakeFloorRefusedError);
+      settle_rejected_bundle(PEER, floor_of(1, true, true), {
+        downgraded: true,
+        verified: false,
+      }),
+    ).not.toThrow();
+    expect(() =>
+      settle_rejected_bundle(PEER, floor_of(5, true), {
+        downgraded: false,
+        verified: false,
+      }),
+    ).not.toThrow();
+    expect(() =>
+      settle_rejected_bundle(PEER, floor_of(5, true), {
+        downgraded: false,
+        verified: true,
+      }),
+    ).not.toThrow();
+    expect(h.events).toEqual([
+      [PEER, "downgraded"],
+      [PEER, "downgraded"],
+      [PEER, "downgraded"],
+    ]);
+  });
+
+  it("falls back without a record for a peer that holds no floor", () => {
+    expect(() =>
+      settle_rejected_bundle(PEER, floor_of(4), {
+        downgraded: false,
+        verified: false,
+      }),
+    ).not.toThrow();
+    expect(() =>
+      settle_rejected_bundle(PEER, floor_of(1), {
+        downgraded: true,
+        verified: true,
+      }),
+    ).not.toThrow();
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+});
+
+describe("handshake downgrade during a send", () => {
+  it("records the event and leaves the fallback to the caller", () => {
+    expect(() =>
+      note_handshake_downgrade(new Error(HANDSHAKE_DOWNGRADE_ERROR), PEER),
+    ).not.toThrow();
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("ignores other failures so the plain fallback keeps working", () => {
-    expect(() =>
-      refuse_handshake_downgrade(new Error("network"), PEER),
-    ).not.toThrow();
-    expect(() => refuse_handshake_downgrade("text", PEER)).not.toThrow();
+  it("ignores other failures", () => {
+    note_handshake_downgrade(new Error("network"), PEER);
+    note_handshake_downgrade("text", PEER);
     expect(h.events).toEqual([]);
   });
 });

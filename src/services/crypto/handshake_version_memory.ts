@@ -51,17 +51,25 @@ export function holds_handshake_floor(floor: PeerDowngradeFloor): boolean {
   );
 }
 
-export function refuse_below_handshake_floor(
+export function settle_rejected_bundle(
   peer: string,
   floor: PeerDowngradeFloor,
+  rejection: { downgraded: boolean; verified: boolean },
 ): void {
-  if (holds_handshake_floor(floor)) throw new HandshakeFloorRefusedError(peer);
+  const held = holds_handshake_floor(floor);
+
+  if (!rejection.downgraded && !held) return;
+
+  record_peer_identity_event(peer, "downgraded");
+
+  if (rejection.downgraded && rejection.verified && held) {
+    throw new HandshakeFloorRefusedError(peer);
+  }
 }
 
-export function refuse_handshake_downgrade(err: unknown, peer: string): void {
+export function note_handshake_downgrade(err: unknown, peer: string): void {
   if (err instanceof Error && err.message === HANDSHAKE_DOWNGRADE_ERROR) {
     record_peer_identity_event(peer, "downgraded");
-    throw new HandshakeFloorRefusedError(peer);
   }
 }
 
@@ -84,7 +92,7 @@ export function verified_handshake_ceiling(
   return X3DH_VERSION_ONE_TIME_BOUND;
 }
 
-export async function refuse_stripped_lane_pq(
+export async function note_stripped_lane_pq(
   peer: string,
   own_bundle?: PrekeyBundle,
 ): Promise<void> {
@@ -97,7 +105,6 @@ export async function refuse_stripped_lane_pq(
   if (!floor.pq_seen && !floor.pq_signed_seen) return;
 
   record_peer_identity_event(key, "downgraded");
-  throw new HandshakeFloorRefusedError(key);
 }
 
 export function v5_without_one_time_prekey(
