@@ -28,6 +28,7 @@ import { with_format_retired } from "./record";
 import { build_remaining_report, REMAINING_REPORT_PATH } from "./report";
 import { create_escrow_unbound_migrator } from "./migrators/escrow_unbound";
 import { create_storage_password_v1_migrator } from "./migrators/storage_password_v1";
+import { create_ratchet_unbound_migrator } from "./migrators/ratchet_unbound";
 import {
   create_vault_unbound_migrator,
   type VaultBlobState,
@@ -64,6 +65,11 @@ import {
   ESCROW_UPSERT_PATH,
 } from "@/services/crypto/storage_rotation/steps_escrow";
 import { ignore_error } from "@/lib/ignore_error";
+import {
+  load_archived_ratchet_states,
+  load_ratchet_state,
+  read_ratchet_index,
+} from "@/services/crypto/ratchet_state_store";
 
 const START_DELAY_MS = 20_000;
 const IDLE_TIMEOUT_MS = 60_000;
@@ -148,6 +154,23 @@ const local_cursor_store: CursorStore = {
   },
 };
 
+async function ratchet_session_bound_flags(
+  conversation_id: string,
+): Promise<boolean[]> {
+  const current = await load_ratchet_state(conversation_id);
+  const sessions = [
+    ...(current ? [current] : []),
+    ...(await load_archived_ratchet_states(conversation_id)),
+  ];
+
+  return Promise.all(
+    sessions.map(
+      async (session) =>
+        (await session.serialize()).state.header_bound === true,
+    ),
+  );
+}
+
 function build_migrators(): FormatMigrator[] {
   return [
     mail_public_kek_migrator,
@@ -178,6 +201,10 @@ function build_migrators(): FormatMigrator[] {
       last_open_bound: own_vault_last_open_bound,
       server_state: server_vault_state,
       rewrite: rewrite_vault_bound,
+    }),
+    create_ratchet_unbound_migrator({
+      list_sessions: read_ratchet_index,
+      session_bound_flags: ratchet_session_bound_flags,
     }),
   ];
 }
