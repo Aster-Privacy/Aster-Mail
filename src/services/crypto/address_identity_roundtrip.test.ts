@@ -863,6 +863,38 @@ describe("per-address key directory entries", () => {
     );
   });
 
+  it("keeps sending to a contact whose entry binding stops verifying", async () => {
+    h.served_owner = genuine_owner;
+    serve_owner_signed_entry(reader_vault, genuine_owner);
+
+    const before = await send(
+      sender_vault,
+      PRIMARY_EMAIL,
+      HELP_EMAIL,
+      "before",
+      true,
+    );
+
+    expect(
+      await read(reader_vault, HELP_EMAIL, PRIMARY_EMAIL, before, "b-0"),
+    ).toBe("before");
+
+    serve_entry(HELP_EMAIL, reader_vault);
+    clear_address_identity_directory_state();
+
+    const after = await send(
+      sender_vault,
+      PRIMARY_EMAIL,
+      HELP_EMAIL,
+      "after",
+      true,
+    );
+
+    expect(
+      await read(reader_vault, HELP_EMAIL, PRIMARY_EMAIL, after, "b-1"),
+    ).toBe("after");
+  });
+
   it("keeps a bound entry that matches the open session", async () => {
     h.served_owner = genuine_owner;
 
