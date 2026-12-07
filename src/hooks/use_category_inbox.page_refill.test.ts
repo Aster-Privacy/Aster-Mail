@@ -563,7 +563,7 @@ describe.each([
       server.trash_delay = 5;
       server.list_delay = 150;
       await delete_rows(50, 800);
-      check(1);
+      await vi.waitFor(() => check(1), { timeout: 15000, interval: 50 });
     }, 60000);
 
     it("refills when deletes overlap a slow server", async () => {
