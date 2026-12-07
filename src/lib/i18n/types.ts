@@ -10793,6 +10793,11 @@ export interface GuardTranslations {
   sign_in_back: string;
   link_device_needs_approver: string;
   link_device_keys_changed: string;
+  link_device_replace_old: string;
+  link_device_replace_button: string;
+  link_device_replace_failed: string;
+  link_device_replace_held: string;
+  link_device_not_allowed: string;
   mail_app_activates_at: string;
   mail_app_activation_title: string;
   approve_title: string;

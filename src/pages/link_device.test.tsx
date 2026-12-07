@@ -27,6 +27,7 @@ import { fingerprint_of_encoded_device_keys } from "@/lib/crypto/device_fingerpr
 const h = vi.hoisted(() => ({
   verify: vi.fn(),
   confirm: vi.fn(),
+  revoke: vi.fn(),
   seal: vi.fn(),
   guard: vi.fn(),
   order: [] as string[],
@@ -81,6 +82,7 @@ vi.mock("@/lib/primary_identity", () => ({
 vi.mock("@/services/api/devices", () => ({
   verify_device_code: h.verify,
   confirm_device_code: h.confirm,
+  revoke_device: h.revoke,
 }));
 
 vi.mock("@/components/guard/use_guard_step_up", () => ({
@@ -253,6 +255,8 @@ describe("link device approval", () => {
     h.session = { is_authenticated: true, is_loading: false, has_keys: true };
     h.verify.mockReset();
     h.confirm.mockReset();
+    h.revoke.mockReset();
+    h.revoke.mockResolvedValue({});
     h.seal.mockReset();
     h.guard.mockReset();
     h.guard.mockResolvedValue({ kind: "off" });
@@ -617,6 +621,70 @@ describe("link device approval", () => {
 
     expect(h.confirm).toHaveBeenCalledTimes(2);
     expect(container.textContent).toContain("auth.link_device_success");
+  });
+
+  it("offers to revoke the old link when the device was linked with older keys", async () => {
+    h.confirm.mockResolvedValueOnce({
+      error: "This device is already linked with different keys.",
+      code: "CONFLICT",
+      server_code: "GUARD_DEVICE_ALREADY_LINKED",
+      details: { device_id: "old-device" },
+    });
+    await render_page();
+    await enter_code();
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+
+    expect(container.textContent).toContain("guard.link_device_replace_old");
+    expect(container.textContent).not.toContain("auth.link_device_failed");
+    expect(h.revoke).not.toHaveBeenCalled();
+
+    await act(async () => {
+      button("guard.link_device_replace_button")?.click();
+    });
+
+    expect(h.revoke).toHaveBeenCalledWith("old-device");
+    expect(h.confirm).toHaveBeenCalledTimes(2);
+    expect(container.textContent).toContain("auth.link_device_success");
+  });
+
+  it("does not retry the link when removing the old link is held", async () => {
+    h.confirm.mockResolvedValueOnce({
+      error: "conflict",
+      code: "CONFLICT",
+      server_code: "GUARD_DEVICE_ALREADY_LINKED",
+      details: { device_id: "old-device" },
+    });
+    h.revoke.mockResolvedValueOnce({ held: { apply_after: null } });
+    await render_page();
+    await enter_code();
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+    await act(async () => {
+      button("guard.link_device_replace_button")?.click();
+    });
+
+    expect(h.revoke).toHaveBeenCalledTimes(1);
+    expect(h.confirm).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain("guard.link_device_replace_held");
+    expect(button("guard.link_device_replace_button")).toBeUndefined();
+    expect(button("auth.link_device_confirm_button")).toBeDefined();
+  });
+
+  it("tells you to revoke the old link when the server only refuses it", async () => {
+    h.confirm.mockResolvedValueOnce({
+      error: "Not allowed",
+      code: "FORBIDDEN",
+      server_code: "GUARD_NOT_ALLOWED",
+    });
+    await render_page();
+    await enter_code();
+    await enter_fingerprint(FINGERPRINT);
+    await approve();
+
+    expect(container.textContent).toContain("guard.link_device_not_allowed");
+    expect(button("guard.link_device_replace_button")).toBeUndefined();
+    expect(h.revoke).not.toHaveBeenCalled();
   });
 
   it("lets you pick this account, then link", async () => {
