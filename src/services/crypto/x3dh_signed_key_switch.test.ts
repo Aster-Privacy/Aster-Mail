@@ -47,6 +47,12 @@ vi.mock("./pq_secret_reconciler", () => ({
   handle_missing_pq_secret: vi.fn(async () => {}),
 }));
 
+vi.mock("./ec_prekey_consumed", async (import_original) => ({
+  ...(await import_original<typeof import("./ec_prekey_consumed")>()),
+  load_unused_ec_one_time_secret: async (key_id: number) =>
+    (await import("./ec_prekey_store")).load_ec_one_time_secret(key_id, true),
+}));
+
 vi.mock("./ec_prekey_store", () => ({
   load_ec_one_time_secret: vi.fn(
     async (key_id: number) => h.one_time_secrets.get(key_id) ?? null,

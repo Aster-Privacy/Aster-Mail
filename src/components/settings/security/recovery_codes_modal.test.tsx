@@ -691,7 +691,7 @@ describe("RecoveryCodesModal", () => {
     expect(on_close).not.toHaveBeenCalled();
   });
 
-  it("offers no way out of the first step of a required replacement", () => {
+  it("lets you put off the first step of a required replacement", () => {
     mocked_vault.mockReturnValue({
       ...vault_fixture,
       recovery_codes: OLDER_CODES,
@@ -701,7 +701,8 @@ describe("RecoveryCodesModal", () => {
     expect(container.textContent).toContain(
       "common.recovery_codes_refresh_title",
     );
-    expect(container.querySelectorAll("button")).toHaveLength(1);
+    expect(container.querySelectorAll("button")).toHaveLength(2);
+    expect(has_button("common.not_now")).toBe(true);
     expect(has_button("common.continue")).toBe(true);
   });
 

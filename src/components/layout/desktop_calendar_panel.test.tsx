@@ -28,6 +28,7 @@ import {
   DesktopCalendarPanel,
   resolve_desktop_calendar_gate,
 } from "./desktop_calendar_panel";
+import { clear_desktop_subscription_cache } from "./use_desktop_subscriptions";
 
 const h = vi.hoisted(() => ({
   auth: {
@@ -59,6 +60,11 @@ const h = vi.hoisted(() => ({
   open_external: vi.fn(),
   open_calendar_externally: vi.fn(),
   create_event: vi.fn(),
+  fetch_feed: vi.fn<(url: string) => Promise<string | null>>(),
+}));
+
+vi.mock("@/services/calendar/subscription_feed", () => ({
+  fetch_subscription_feed: h.fetch_feed,
 }));
 
 vi.mock("@/contexts/auth/use_auth_hook", () => ({
@@ -271,6 +277,9 @@ describe("DesktopCalendarPanel", () => {
     h.open_external.mockReset();
     h.open_calendar_externally.mockReset();
     h.create_event.mockReset();
+    h.fetch_feed.mockReset();
+    h.fetch_feed.mockResolvedValue(null);
+    clear_desktop_subscription_cache();
     localStorage.clear();
     on_close = vi.fn<() => void>();
     container = document.createElement("div");
@@ -469,6 +478,15 @@ describe("DesktopCalendarPanel", () => {
     expect(h.agenda.retry).toHaveBeenCalledTimes(1);
   });
 
+  it("asks you to sign in instead of offering a retry when the calendar account cannot be confirmed", async () => {
+    h.agenda.status = "signed_out";
+    await render();
+
+    expect(text()).toContain("calendar.panel_signed_out");
+    expect(text()).not.toContain("calendar.panel_load_failed");
+    expect(text()).not.toContain("calendar.panel_try_again");
+  });
+
   it("explains when the calendar service is turned off", async () => {
     h.agenda.status = "unavailable";
     await render();
@@ -521,6 +539,174 @@ describe("DesktopCalendarPanel", () => {
     await press_escape(document.body);
 
     expect(on_close).toHaveBeenCalledTimes(1);
+  });
+
+  const stamp = (date: Date) =>
+    date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+  const subscription_feed = () => {
+    const meeting = new Date();
+
+    meeting.setHours(15, 0, 0, 0);
+    const series = new Date(meeting);
+
+    series.setDate(series.getDate() - 14);
+    series.setHours(8, 0, 0, 0);
+    const later = new Date();
+
+    later.setDate(later.getDate() + 2);
+    const all_day_date = `${later.getFullYear()}${String(later.getMonth() + 1).padStart(2, "0")}${String(later.getDate()).padStart(2, "0")}`;
+
+    return [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "BEGIN:VEVENT",
+      "UID:match@example.org",
+      `DTSTART:${stamp(meeting)}`,
+      `DTEND:${stamp(new Date(meeting.getTime() + 3_600_000))}`,
+      "SUMMARY:Club match",
+      "LOCATION:North field",
+      "END:VEVENT",
+      "BEGIN:VEVENT",
+      "UID:standup@example.org",
+      `DTSTART:${stamp(series)}`,
+      `DTEND:${stamp(new Date(series.getTime() + 900_000))}`,
+      "RRULE:FREQ=DAILY",
+      "SUMMARY:Team standup",
+      "END:VEVENT",
+      "BEGIN:VEVENT",
+      "UID:fair@example.org",
+      `DTSTART;VALUE=DATE:${all_day_date}`,
+      "SUMMARY:Street fair",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+  };
+
+  const sports = {
+    id: "sports",
+    url: "webcal://example.org/sports.ics",
+    name: "Sports",
+    color: "#d81b60",
+  };
+
+  it("shows subscribed events next to own events and birthdays", async () => {
+    h.preferences = { calendar_ics_subscriptions: [sports] };
+    h.agenda.events = [make_event()];
+    h.contacts = [contact_born_in(0)];
+    h.fetch_feed.mockResolvedValue(subscription_feed());
+    await render();
+    await act(async () => {});
+
+    expect(text()).toContain("Design review");
+    expect(text()).toContain("calendar.birthday_title:Robin Vale");
+    expect(text()).toContain("Club match");
+    expect(text()).toContain("Team standup");
+    expect(upcoming()?.textContent).toContain("Street fair");
+    expect(upcoming()?.textContent).toContain("Team standup");
+    expect(h.fetch_feed).toHaveBeenCalledTimes(1);
+    expect(h.fetch_feed).toHaveBeenCalledWith(sports.url);
+
+    const match = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-event-id]"),
+    ).find((element) => element.textContent?.includes("Club match"));
+
+    expect(match?.getAttribute("style")).toContain("#d81b60");
+  });
+
+  it("does not fetch or show a subscription hidden in Calendar", async () => {
+    h.preferences = {
+      calendar_ics_subscriptions: [{ ...sports, hidden: true }],
+    };
+    h.fetch_feed.mockResolvedValue(subscription_feed());
+    await render();
+    await act(async () => {});
+
+    expect(h.fetch_feed).not.toHaveBeenCalled();
+    expect(text()).not.toContain("Club match");
+  });
+
+  it("opens a subscribed event read-only with its calendar name", async () => {
+    h.preferences = { calendar_ics_subscriptions: [sports] };
+    h.fetch_feed.mockResolvedValue(subscription_feed());
+    await render();
+    await act(async () => {});
+
+    const match = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-event-id]"),
+    ).find((element) => element.textContent?.includes("Club match"));
+
+    await click(match);
+
+    expect(text()).toContain("Club match");
+    expect(text()).toContain("North field");
+    expect(text()).toContain("Sports");
+    expect(find_button("calendar.panel_open_event")).toBeUndefined();
+    await click(find_button("calendar.panel_open_calendar"));
+    expect(h.open_calendar_externally).toHaveBeenCalledTimes(1);
+    expect(h.open_external).not.toHaveBeenCalled();
+  });
+
+  it("keeps own events on screen with no error when a feed fails", async () => {
+    h.preferences = { calendar_ics_subscriptions: [sports] };
+    h.agenda.events = [make_event()];
+    h.fetch_feed.mockResolvedValue(null);
+    await render();
+    await act(async () => {});
+
+    expect(text()).toContain("Design review");
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(
+      container.querySelector('[data-testid="desktop_calendar_agenda"]'),
+    ).not.toBeNull();
+  });
+
+  it("shows own events while a feed is still loading", async () => {
+    h.preferences = { calendar_ics_subscriptions: [sports] };
+    h.agenda.events = [make_event()];
+    h.fetch_feed.mockReturnValue(new Promise(() => {}));
+    await render();
+
+    expect(text()).toContain("Design review");
+    expect(
+      container.querySelector('[data-testid="desktop_calendar_agenda"]'),
+    ).not.toBeNull();
+  });
+
+  it("shows subscribed events before the account has any calendar", async () => {
+    h.agenda.status = "empty";
+    h.agenda.calendars = [];
+    h.agenda.calendar_count = 0;
+    h.preferences = { calendar_ics_subscriptions: [sports] };
+    h.fetch_feed.mockResolvedValue(subscription_feed());
+    await render();
+    await act(async () => {});
+
+    expect(text()).toContain("Club match");
+  });
+
+  it("does not fetch feeds when the calendar service is turned off", async () => {
+    h.agenda.status = "unavailable";
+    h.preferences = { calendar_ics_subscriptions: [sports] };
+    await render();
+
+    expect(h.fetch_feed).not.toHaveBeenCalled();
+  });
+
+  it("reuses the cached feed when the panel opens again", async () => {
+    h.preferences = { calendar_ics_subscriptions: [sports] };
+    h.fetch_feed.mockResolvedValue(subscription_feed());
+    await render();
+    await act(async () => {});
+    await act(async () => {
+      root.unmount();
+    });
+    root = createRoot(container);
+    await render();
+    await act(async () => {});
+
+    expect(text()).toContain("Club match");
+    expect(h.fetch_feed).toHaveBeenCalledTimes(1);
   });
 
   it("opens the event in Calendar through the safe link helper", async () => {

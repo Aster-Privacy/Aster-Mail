@@ -59,10 +59,13 @@ import {
   is_identity_confirmed_by_user,
   lookup_owner_key_pin,
   note_first_contact_identity,
-  note_account_bound_opening,
   read_peer_downgrade_floor,
 } from "./ratchet_identity_pin";
 import { is_owner_pin_satisfied } from "./owner_pin_gate";
+import {
+  record_bound_opening,
+  settle_answered_floor,
+} from "./weak_bootstrap_floor";
 import {
   clear_unauthenticated_plaintext,
   clear_unconfirmed_sender_plaintext,
@@ -80,10 +83,10 @@ import { claim_bootstrap, type BootstrapClaim } from "./bootstrap_replay";
 import {
   claim_lane_nonce,
   lookup_lane_sender_pin,
-  pin_lane_sender,
 } from "./ratchet_lane_sender_pin";
 import { escrow_and_strip_lanes } from "./ratchet_lane_strip";
 import { recovery_lane_verdict } from "./recovery_lane_trust";
+import { lane_commitment, settle_lane_pin } from "./ratchet_lane_commitment";
 import {
   open_recovery_lane,
   open_unauthenticated_recovery_lane,
@@ -120,6 +123,7 @@ import {
 import { adopt_refreshed_vault, fetch_refreshed_vault } from "./vault_refresh";
 import { recover_ratchet_keys_from_history } from "./vault_key_recovery";
 import { is_authenticated_ratchet_enforced } from "./crypto_enforcement_policy";
+import { is_transient_decrypt_error } from "./decrypt_readiness";
 import {
   standing_confirms,
   standing_is_retired,
@@ -138,14 +142,13 @@ import {
 } from "./sender_identity_authentication";
 import {
   compute_signed_prekey_id,
-  minimum_x3dh_version,
   receive_handshake,
   X3DH_VERSION_ACCOUNT_BOUND,
-  X3DH_VERSION_MAX,
   X3DH_VERSION_ONE_TIME_BOUND,
   type HandshakeBinding,
 } from "./x3dh";
 import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
+import { opened_below_handshake_floor } from "./handshake_version_memory";
 import {
   discard_used_one_time_prekey,
   published_owner_fingerprint,
@@ -770,7 +773,6 @@ async function attempt_ratchet_decrypt(
           sender_email,
           decrypted.account_unbound,
           opened_at,
-          sent_at,
           decrypted.session_created_at,
         );
       const downgraded = standing === "downgraded";
@@ -1187,6 +1189,7 @@ interface RecoveredLanePlaintext {
   conversation_id: string;
   snonce: string;
   sent_at: number;
+  committed: boolean;
 }
 
 async function try_recovery_lanes(
@@ -1250,6 +1253,7 @@ async function try_recovery_lane(
         message_key,
       ),
       binding: opened.binding,
+      committed: data.kc !== undefined && data.kc !== null,
       opened_with: opened.opened_with,
       conversation_id,
       snonce: opened.binding === "none" ? "" : (data.recovery?.snonce ?? ""),
@@ -1446,7 +1450,7 @@ async function init_receiver_from_bootstrap(
   const weak_bootstrap =
     floor_unreadable ||
     pq_absent ||
-    is_below_remembered_x3dh(data.x3dh_v, floor.x3dh_version);
+    opened_below_handshake_floor(data.x3dh_v, data.opk_id, floor.x3dh_version);
 
   const handshake = await receive_handshake(
     receiver_identity_jwk,
@@ -1483,16 +1487,6 @@ async function init_receiver_from_bootstrap(
   if (weak_bootstrap) ratchet.mark_weak_bootstrap();
 
   return ratchet;
-}
-
-function is_below_remembered_x3dh(
-  received: number | undefined,
-  remembered: number,
-): boolean {
-  return (
-    (received ?? 1) <
-    Math.max(Math.min(remembered, X3DH_VERSION_MAX), minimum_x3dh_version())
-  );
 }
 
 async function snapshot_ratchet_state(
@@ -1818,6 +1812,8 @@ async function decrypt_ratchet_for_recipient(
         await archive_ratchet_state(archived_snapshot);
       }
 
+      await settle_answered_floor(sender_email, ratchet!);
+
       return {
         plaintext,
         sender_identity_key: ratchet!.get_remote_identity_key(),
@@ -1834,7 +1830,7 @@ async function decrypt_ratchet_for_recipient(
       await order_key_sets_for_signed_prekey(key_sets, data),
       vault,
       (err) => {
-        last_error = err;
+        if (!is_transient_decrypt_error(last_error)) last_error = err;
       },
     );
 
@@ -1888,6 +1884,7 @@ async function decrypt_ratchet_for_recipient(
 
     if (plaintext !== null && ratchet && ratchet_origin === "archived") {
       await archive_ratchet_state(await snapshot_ratchet_state(ratchet));
+      await settle_answered_floor(sender_email, ratchet);
 
       return {
         plaintext,
@@ -2026,6 +2023,7 @@ async function decrypt_ratchet_for_recipient(
             sender_identity_key,
             vault,
           ),
+          loaded_ratchet?.is_key_committed() === true,
         );
       }
 
@@ -2063,6 +2061,7 @@ async function decrypt_ratchet_for_recipient(
                 sender_identity_key,
                 refreshed.vault,
               ),
+              loaded_ratchet?.is_key_committed() === true,
             );
           }
         }
@@ -2208,13 +2207,13 @@ async function decrypt_ratchet_for_recipient(
 
     if (
       opening_sets_floor(identity_status, key_standing) &&
-      !ratchet.is_weak_bootstrap() &&
       remote_identity_key &&
       bootstrap_primary &&
       !is_unbound_handshake(data.x3dh_v) &&
       !is_own_sender_address(sender_email, account_email)
     ) {
-      await note_account_bound_opening(
+      await record_bound_opening(
+        ratchet.is_weak_bootstrap(),
         sender_email.trim().toLowerCase(),
         account_bound_floor_key(account_email),
         remote_identity_key,
@@ -2222,6 +2221,8 @@ async function decrypt_ratchet_for_recipient(
       );
     }
   }
+
+  await settle_answered_floor(sender_email, ratchet);
 
   return {
     plaintext,
@@ -2258,6 +2259,7 @@ async function trusted_lane_plaintext(
   account_unbound: boolean,
   sent_at: number | undefined,
   own_sender: boolean,
+  session_committed: boolean,
 ): Promise<RatchetSessionPlaintext> {
   const pin_id = sender_email.trim().toLowerCase();
   const verdict = recovery_lane_verdict({
@@ -2278,6 +2280,7 @@ async function trusted_lane_plaintext(
       sender_identity_key,
     ),
     sender_pin: await lookup_lane_sender_pin(pin_id),
+    commitment: await lane_commitment(pin_id, recovered, session_committed),
   });
 
   if (verdict === "refused") {
@@ -2293,7 +2296,7 @@ async function trusted_lane_plaintext(
     key_standing !== undefined && !standing_confirms(key_standing);
 
   if (verdict === "confirmed") {
-    if (recovered.binding === "transcript") await pin_lane_sender(pin_id);
+    await settle_lane_pin(pin_id, recovered);
   } else {
     mark_unauthenticated_plaintext(recovered.plaintext, message_key);
   }

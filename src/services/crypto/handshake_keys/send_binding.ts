@@ -21,10 +21,8 @@
 import type { EncryptedVault } from "../key_manager_core";
 
 import { verify_ratchet_prekey_bundle_detailed } from "../key_manager_pgp";
-import { record_peer_identity_event } from "../ratchet_verification_status";
 import {
   bundle_advertises_account_binding,
-  HANDSHAKE_DOWNGRADE_ERROR,
   X3DH_VERSION_ACCOUNT_BOUND,
   X3DH_VERSION_ONE_TIME_BOUND,
   type HandshakeBinding,
@@ -117,8 +115,10 @@ export function same_published_bundle(
   );
 }
 
-export function note_handshake_downgrade(err: unknown, peer: string): void {
-  if (err instanceof Error && err.message === HANDSHAKE_DOWNGRADE_ERROR) {
-    record_peer_identity_event(peer, "downgraded");
-  }
-}
+export {
+  note_handshake_downgrade,
+  note_stripped_lane_pq,
+  settle_rejected_bundle,
+  started_without_one_time_prekey,
+  verified_handshake_ceiling,
+} from "../handshake_version_memory";

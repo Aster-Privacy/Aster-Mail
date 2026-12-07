@@ -417,6 +417,18 @@ export function BehaviorSection({
               />
             }
           />
+          <SettingsRow
+            description={t("settings.compose_spellcheck_description")}
+            label={t("settings.compose_spellcheck")}
+            trailing={
+              <Switch
+                checked={preferences.compose_spellcheck !== false}
+                onCheckedChange={(v) =>
+                  update_preference("compose_spellcheck", v, true)
+                }
+              />
+            }
+          />
         </SettingsGroup>
 
         <SettingsGroup title={t("settings.compose_defaults_title")}>

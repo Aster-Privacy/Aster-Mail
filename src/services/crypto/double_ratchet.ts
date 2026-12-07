@@ -118,6 +118,7 @@ export interface RatchetState {
   header_bound?: boolean;
   key_committed?: boolean;
   weak_bootstrap?: boolean;
+  peer_answered?: boolean;
   account_unbound?: boolean;
   session_binding?: string;
 }
@@ -218,9 +219,10 @@ function header_skip_total(state: RatchetState, header: MessageHeader): number {
 
 function bound_session_field(session_binding: Uint8Array | null | undefined): {
   session_binding?: string;
+  header_bound?: boolean;
 } {
   return session_binding
-    ? { session_binding: array_to_base64(session_binding) }
+    ? { session_binding: array_to_base64(session_binding), header_bound: true }
     : {};
 }
 
@@ -246,6 +248,7 @@ function clone_state(state: RatchetState): RatchetState {
     header_bound: state.header_bound,
     key_committed: state.key_committed,
     weak_bootstrap: state.weak_bootstrap,
+    peer_answered: state.peer_answered,
     account_unbound: state.account_unbound,
     session_binding: state.session_binding,
   };
@@ -749,6 +752,7 @@ export class DoubleRatchet {
         work,
         message.header.previous_chain_length,
       );
+      if (work.dh_remote_public !== null) work.peer_answered = true;
       await DoubleRatchet.dh_ratchet_on(work, header_dh_public);
     }
 
@@ -996,12 +1000,16 @@ export class DoubleRatchet {
     }
   }
 
+  is_key_committed(): boolean {
+    return this.state.key_committed === true;
+  }
+
   get_remote_identity_key(): string | null {
     return this.state.remote_identity_key ?? null;
   }
 
   is_weak_bootstrap(): boolean {
-    return this.state.weak_bootstrap === true;
+    return this.state.weak_bootstrap === true && !this.state.peer_answered;
   }
 
   mark_weak_bootstrap(): void {

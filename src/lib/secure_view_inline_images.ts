@@ -24,9 +24,9 @@ import {
   extract_cid_references,
   is_generated_inline_cid,
   replace_cid_reference,
-  resolved_image_content_type,
   strip_unresolved_cid_references,
 } from "@/lib/cid_resolver";
+import { resolved_image_content_type } from "@/lib/image_content_type";
 
 export interface SecureViewInlineAttachment {
   filename: string;

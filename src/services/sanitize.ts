@@ -48,6 +48,8 @@ export function sanitize_display_name(input: string): string {
     .slice(0, MAX_DISPLAY_NAME_LENGTH);
 }
 
+export const PASSWORD_MIN_LENGTH = 12;
+
 export type PasswordRule = "length" | "uppercase" | "lowercase" | "number";
 
 export const PASSWORD_RULE_MESSAGE_KEYS = {
@@ -57,13 +59,16 @@ export const PASSWORD_RULE_MESSAGE_KEYS = {
   number: "auth.password_error_number",
 } as const satisfies Record<PasswordRule, TranslationKey>;
 
-export function validate_password_strength(password: string): {
+export function validate_password_strength(
+  password: string,
+  min_length = 8,
+): {
   valid: boolean;
   errors: PasswordRule[];
 } {
   const errors: PasswordRule[] = [];
 
-  if (password.length < 8) {
+  if (password.length < min_length) {
     errors.push("length");
   }
 

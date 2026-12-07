@@ -20,6 +20,7 @@
 //
 import type { MailPriority } from "@/services/mail_priority";
 import type { TranslationKey } from "@/lib/i18n";
+import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
 import type { UseEditorReturn } from "@/hooks/use_editor";
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 
@@ -162,6 +163,7 @@ export function ReplyBody({
   is_mac,
   from_mismatch,
 }: ReplyBodyProps) {
+  const spellcheck = use_compose_spellcheck();
   use_compose_readable_color(message_editor_ref);
   use_compose_image_hydration(message_editor_ref);
   const editor_scroll_ref = useRef<HTMLDivElement>(null);
@@ -204,6 +206,7 @@ export function ReplyBody({
                 className="w-full h-full text-sm leading-relaxed border-none outline-none bg-transparent text-txt-primary"
                 data-compose-editor=""
                 data-placeholder={t("common.write_your_reply")}
+                spellCheck={spellcheck}
                 style={{
                   minHeight: "150px",
                   whiteSpace: "pre-wrap",

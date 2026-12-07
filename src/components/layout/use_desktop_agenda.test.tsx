@@ -37,10 +37,17 @@ const engine = vi.hoisted(() => ({
   get_calendars: vi.fn(),
   calendar_count: vi.fn(),
   subscribe: vi.fn(),
+  current_account_id: vi.fn(),
 }));
+
+const identity = vi.hoisted(() => ({ reset: vi.fn() }));
 
 vi.mock("@/services/calendar/sync_engine", () => ({
   calendar_sync_engine: engine,
+}));
+
+vi.mock("@/services/calendar/identity_guard", () => ({
+  reset_calendar_identity: identity.reset,
 }));
 
 vi.mock("@/services/calendar/recurrence", () => ({
@@ -76,6 +83,12 @@ describe("derive_agenda_status", () => {
     expect(derive_agenda_status({ ok: false, failure_status: null }, 0).status).toBe(
       "failed",
     );
+    expect(
+      derive_agenda_status(
+        { ok: false, failure_status: null, account_mismatch: true },
+        0,
+      ).status,
+    ).toBe("signed_out");
   });
 });
 
@@ -83,6 +96,7 @@ describe("use_desktop_agenda", () => {
   let container: HTMLDivElement;
   let root: Root;
   let latest: AgendaState | null;
+  let rendered_account: string | null = null;
 
   const range_start = new Date(2026, 10, 1);
   const range_end = new Date(2026, 11, 31);
@@ -101,6 +115,7 @@ describe("use_desktop_agenda", () => {
   }
 
   const render = async (account_id = "acct_a") => {
+    rendered_account = account_id;
     await act(async () => {
       root.render(<Probe account_id={account_id} />);
     });
@@ -122,6 +137,10 @@ describe("use_desktop_agenda", () => {
     engine.get_calendars.mockReset().mockReturnValue([]);
     engine.calendar_count.mockReset().mockReturnValue(0);
     engine.subscribe.mockReset().mockReturnValue(() => {});
+    engine.current_account_id
+      .mockReset()
+      .mockImplementation(() => rendered_account);
+    identity.reset.mockReset();
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -166,6 +185,35 @@ describe("use_desktop_agenda", () => {
     });
     await flush();
 
+    expect(latest?.status).toBe("ready");
+  });
+
+  it("shows the signed-out notice instead of retrying when the sync account is not the signed-in user", async () => {
+    engine.current_account_id.mockReturnValue("anonymous");
+    await render("acct_a");
+    await flush();
+
+    expect(latest?.status).toBe("signed_out");
+    expect(engine.pull_delta).not.toHaveBeenCalled();
+  });
+
+  it("resets the confirmed identity when you try again", async () => {
+    engine.pull_delta.mockResolvedValue(false);
+    engine.last_failure_status.mockReturnValue(null);
+    await render();
+    await flush();
+
+    expect(latest?.status).toBe("failed");
+    expect(identity.reset).not.toHaveBeenCalled();
+
+    engine.pull_delta.mockResolvedValue(true);
+    engine.calendar_count.mockReturnValue(2);
+    await act(async () => {
+      latest?.retry();
+    });
+    await flush();
+
+    expect(identity.reset).toHaveBeenCalledTimes(1);
     expect(latest?.status).toBe("ready");
   });
 

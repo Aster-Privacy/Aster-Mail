@@ -131,6 +131,8 @@ const NotFoundPage = lazy_with_retry(() => import("@/pages/not_found"));
 const LinkDevicePage = lazy_with_retry(() => import("@/pages/link_device"));
 const JoinFamilyPage = lazy_with_retry(() => import("@/pages/join_family"));
 const FamilyClaimPage = lazy_with_retry(() => import("@/pages/family_claim"));
+const GiftsPage = lazy_with_retry(() => import("@/pages/gifts"));
+const GiftRedeemPage = lazy_with_retry(() => import("@/pages/gift_redeem"));
 const CryptoInvoicePage = lazy_with_retry(
   () => import("@/pages/crypto_invoice"),
 );
@@ -673,6 +675,15 @@ function App() {
                 element={<FamilyClaimPage />}
                 path="/family/claim/:token"
               />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <GiftsPage />
+                  </ProtectedRoute>
+                }
+                path="/gifts"
+              />
+              <Route element={<GiftRedeemPage />} path="/gift/:code" />
               <Route element={<SecureViewPage />} path="/view/:token" />
               <Route
                 element={

@@ -73,7 +73,15 @@ import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
 import { backup_key_fingerprints_of } from "@/services/crypto/recovery_backup_coverage";
 import { array_to_base64 } from "@/services/crypto/key_manager_core";
 import { MASTER_KEY_VAULT_FORMAT } from "@/services/crypto/memory_key_store";
-import { register_user } from "@/services/api/auth";
+import {
+  check_registration_availability,
+  register_user,
+} from "@/services/api/auth";
+import {
+  classify_availability_response,
+  is_username_conflict_response,
+  type UsernameAvailability,
+} from "@/components/register/username_availability";
 import { auto_claim_matching_addresses } from "@/services/api/aliases/matching_claim";
 import { clear_twin_address_cache } from "@/components/settings/aliases/use_twin_address";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
@@ -101,8 +109,10 @@ import {
 import {
   generate_recovery_pdf,
   download_recovery_text,
+  print_recovery_codes,
 } from "@/services/crypto/recovery_pdf";
 import {
+  PASSWORD_MIN_LENGTH,
   PASSWORD_RULE_MESSAGE_KEYS,
   sanitize_username_input,
   timing_safe_delay,
@@ -535,6 +545,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
   );
   const [is_pdf_downloaded, set_is_pdf_downloaded] = useState(false);
   const [is_text_downloaded, set_is_text_downloaded] = useState(false);
+  const [has_printed_codes, set_has_printed_codes] = useState(false);
   const [captcha_token, set_captcha_token] = useState("");
   const turnstile_ref = useRef<TurnstileWidgetRef>(null);
   const rearm_captcha = useCallback(() => {
@@ -787,11 +798,22 @@ export function use_registration(options?: RegistrationClaimOptions) {
       return false;
     }
 
-    const password_validation = validate_password_strength(password);
+    const password_validation = validate_password_strength(
+      password,
+      PASSWORD_MIN_LENGTH,
+    );
 
     if (!password_validation.valid) {
       await timing_safe_delay();
-      set_error(t(PASSWORD_RULE_MESSAGE_KEYS[password_validation.errors[0]]));
+      const first_rule = password_validation.errors[0];
+
+      set_error(
+        t(
+          first_rule === "length"
+            ? "auth.password_error_length_register"
+            : PASSWORD_RULE_MESSAGE_KEYS[first_rule],
+        ),
+      );
 
       return false;
     }
@@ -812,18 +834,69 @@ export function use_registration(options?: RegistrationClaimOptions) {
   };
 
   const handle_password_blur = async () => {
-    if (password.length >= 8) {
+    if (password.length >= PASSWORD_MIN_LENGTH) {
       const result = await check_password_breach(password);
 
       set_password_breach_warning(result.is_breached);
     }
   };
 
-  const handle_email_next = async () => {
-    set_error("");
-    if (await validate_email_step()) {
-      set_step("password");
+  const availability_check_ref = useRef(0);
+  const availability_in_flight_ref = useRef(false);
+  const [is_checking_username, set_is_checking_username] = useState(false);
+
+  useEffect(() => {
+    availability_check_ref.current += 1;
+    availability_in_flight_ref.current = false;
+    set_is_checking_username(false);
+  }, [username, email_domain]);
+
+  const lookup_username_availability = async (
+    typed_username: string,
+  ): Promise<UsernameAvailability> => {
+    try {
+      return classify_availability_response(
+        await check_registration_availability(typed_username, email_domain),
+      );
+    } catch {
+      return "unknown";
     }
+  };
+
+  const handle_email_next = async () => {
+    if (availability_in_flight_ref.current) return;
+    availability_in_flight_ref.current = true;
+    const check_id = ++availability_check_ref.current;
+
+    set_error("");
+    if (!(await validate_email_step())) {
+      if (check_id === availability_check_ref.current) {
+        availability_in_flight_ref.current = false;
+      }
+
+      return;
+    }
+    set_is_checking_username(true);
+    const availability = await lookup_username_availability(
+      sanitize_username_input(parse_local_part(username)),
+    );
+
+    if (check_id !== availability_check_ref.current) return;
+    availability_in_flight_ref.current = false;
+    set_is_checking_username(false);
+    if (step_ref.current !== "email" && step_ref.current !== "welcome") return;
+    if (availability === "taken") {
+      await timing_safe_delay();
+      set_error(t("auth.username_in_use"));
+
+      return;
+    }
+    if (availability === "rate_limited") {
+      set_error(t("auth.username_check_rate_limited"));
+
+      return;
+    }
+    set_step("password");
   };
 
   const registration_promise_ref = useRef<Promise<void> | null>(null);
@@ -1085,8 +1158,8 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
           return;
         }
-        if (response.code === "USERNAME_IN_USE") {
-          set_error(t("auth.username_in_use"));
+        if (is_username_conflict_response(response)) {
+          set_error(t("auth.username_taken_during_signup"));
           set_step("email");
           registration_promise_ref.current = null;
 
@@ -1188,7 +1261,6 @@ export function use_registration(options?: RegistrationClaimOptions) {
     try {
       await generate_recovery_pdf(generated_email, recovery_codes, t);
       set_is_pdf_downloaded(true);
-      await handle_advance_from_recovery_key();
     } catch {
       show_toast(t("auth.recovery_download_failed"), "error");
     } finally {
@@ -1200,6 +1272,15 @@ export function use_registration(options?: RegistrationClaimOptions) {
     try {
       await download_recovery_text(generated_email, recovery_codes, t);
       set_is_text_downloaded(true);
+    } catch {
+      show_toast(t("auth.recovery_download_failed"), "error");
+    }
+  };
+
+  const handle_print_codes = () => {
+    try {
+      print_recovery_codes(generated_email, recovery_codes, t);
+      set_has_printed_codes(true);
     } catch {
       show_toast(t("auth.recovery_download_failed"), "error");
     }
@@ -1659,8 +1740,10 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
         return;
       }
-      if (response.code === "USERNAME_IN_USE") {
-        set_error(t("auth.username_in_use"));
+      if (is_username_conflict_response(response)) {
+        pending_register_params_ref.current = null;
+        pending_vault_data_ref.current = null;
+        set_error(t("auth.username_taken_during_signup"));
         set_step("email");
 
         return;
@@ -1799,6 +1882,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
     turnstile_ref,
     is_pdf_downloaded,
     is_text_downloaded,
+    has_printed_codes,
     is_downloading_key,
     has_copied_key,
     has_opened_download,
@@ -1816,11 +1900,13 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
     handle_cancel_add_account,
     handle_email_next,
+    is_checking_username,
     handle_password_next,
     handle_copy_codes,
     handle_copy_single_code,
     handle_download_key,
     handle_download_txt,
+    handle_print_codes,
     handle_recovery_email_continue,
     handle_recovery_email_skip,
     handle_recovery_email_gate_submit,

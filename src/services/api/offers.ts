@@ -31,6 +31,9 @@ export interface SpecialOfferStatus {
   ends_at?: string | null;
   eligible_terms?: string[];
   theme?: string | null;
+  gifts_enabled?: boolean;
+  gift_percent_off?: number | null;
+  gift_plan_codes?: string[];
 }
 
 interface ClaimResponse {

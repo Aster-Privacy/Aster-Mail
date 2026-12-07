@@ -78,6 +78,32 @@ describe("classify_link_error", () => {
     expect(result.key).toBe("auth.link_device_already_linked");
   });
 
+  it("names the old link when the device is already linked with other keys", () => {
+    expect(
+      classify_link_error({
+        code: "CONFLICT",
+        server_code: "GUARD_DEVICE_ALREADY_LINKED",
+        details: { device_id: "old-device" },
+      }),
+    ).toEqual({
+      key: "guard.link_device_replace_old",
+      restart: false,
+      replace_device_id: "old-device",
+    });
+    expect(
+      classify_link_error({
+        code: "CONFLICT",
+        server_code: "GUARD_DEVICE_ALREADY_LINKED",
+      }),
+    ).toEqual({ key: "guard.link_device_not_allowed", restart: false });
+  });
+
+  it("explains a refused link instead of the generic failure", () => {
+    expect(
+      classify_link_error({ code: "FORBIDDEN", server_code: "GUARD_NOT_ALLOWED" }),
+    ).toEqual({ key: "guard.link_device_not_allowed", restart: false });
+  });
+
   it("falls back to the generic failure without restarting", () => {
     const result = classify_link_error({
       error: "Something odd happened.",

@@ -22,13 +22,17 @@ import type { UseRegistrationReturn } from "@/components/register/hooks/use_regi
 import type { TranslationKey } from "@/lib/i18n/types";
 
 import {
-  ChevronRightIcon,
   DocumentArrowUpIcon,
+  LockClosedIcon,
 } from "@heroicons/react/24/outline";
 import { useState } from "react";
 
-import { SkipLink, StepShell } from "@/components/register/register_shared";
-import { cn } from "@/lib/utils";
+import {
+  OnboardingNote,
+  OptionList,
+  SkipLink,
+  StepShell,
+} from "@/components/register/register_shared";
 
 interface RegisterStepImportMailProps {
   reg: UseRegistrationReturn;
@@ -42,7 +46,12 @@ interface ImportSourceRow {
 }
 
 const provider_logo = (src: string) => (
-  <img alt="" aria-hidden="true" className="h-6 w-6 object-contain" src={src} />
+  <img
+    alt=""
+    aria-hidden="true"
+    className="h-[22px] w-[22px] object-contain"
+    src={src}
+  />
 );
 
 const IMPORT_SOURCES: ImportSourceRow[] = [
@@ -66,27 +75,11 @@ const IMPORT_SOURCES: ImportSourceRow[] = [
   },
   {
     id: "file",
-    icon: <DocumentArrowUpIcon className="h-6 w-6 text-txt-primary" />,
+    icon: <DocumentArrowUpIcon />,
     label_key: "settings.manual_import",
     description_key: "settings.manual_import_description",
   },
 ];
-
-const LockIcon = () => (
-  <svg
-    className="h-3.5 w-3.5 flex-shrink-0"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    viewBox="0 0 24 24"
-  >
-    <path
-      d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
 
 export const RegisterStepImportMail = ({
   reg,
@@ -109,38 +102,21 @@ export const RegisterStepImportMail = ({
       subtitle={reg.t("auth.import_mail_step_desc")}
       title={reg.t("auth.import_mail_step_title")}
     >
-      <div className="w-full overflow-hidden rounded-2xl bg-black/[0.05] dark:bg-white/[0.08]">
-        {IMPORT_SOURCES.map((source, index) => (
-          <button
-            key={source.id}
-            className={cn(
-              "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--aster-hover)] disabled:cursor-default disabled:opacity-50",
-              index > 0 && "border-t border-edge-secondary",
-            )}
-            disabled={is_busy}
-            type="button"
-            onClick={() => void run(reg.handle_import_mail)}
-          >
-            <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white shadow-sm dark:bg-white/[0.08]">
-              {source.icon}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-txt-primary">
-                {reg.t(source.label_key)}
-              </span>
-              <span className="block truncate text-xs text-txt-tertiary">
-                {reg.t(source.description_key)}
-              </span>
-            </span>
-            <ChevronRightIcon className="h-4 w-4 flex-shrink-0 text-txt-muted rtl:-scale-x-100" />
-          </button>
-        ))}
-      </div>
+      <OptionList
+        aria_label={reg.t("auth.import_mail_step_title")}
+        items={IMPORT_SOURCES.map((source) => ({
+          id: source.id,
+          label: reg.t(source.label_key),
+          description: reg.t(source.description_key),
+          icon: source.icon,
+          disabled: is_busy,
+          on_press: () => void run(reg.handle_import_mail),
+        }))}
+      />
 
-      <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-txt-muted">
-        <LockIcon />
-        <span>{reg.t("auth.import_mail_privacy_note")}</span>
-      </p>
+      <OnboardingNote className="mt-3" icon={<LockClosedIcon />}>
+        {reg.t("auth.import_mail_privacy_note")}
+      </OnboardingNote>
 
       <SkipLink
         disabled={is_busy}

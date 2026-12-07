@@ -26,6 +26,12 @@ const h = vi.hoisted(() => ({
   owner_pin: null as { fingerprint: string; conflict: boolean } | null,
   owner_status: "first" as "first" | "ok" | "changed",
   sealed: 0,
+  floor: {
+    x3dh_version: 1,
+    bound_at: {},
+    pq_seen: false,
+    pq_signed_seen: false,
+  } as unknown,
 }));
 
 vi.mock("@/services/api/keys", async (import_original) => ({
@@ -80,6 +86,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   identity_pin_presence: vi.fn(async () => h.presence),
   is_recipient_flagged_untrusted: vi.fn(async () => false),
   lookup_owner_key_pin: vi.fn(async () => h.owner_pin),
+  read_peer_downgrade_floor: vi.fn(async () => h.floor),
 }));
 
 vi.mock("@/services/crypto/ratchet_manager", () => ({
@@ -98,6 +105,11 @@ vi.mock("@/utils/email_crypto", () => ({
 }));
 
 import { encrypt_for_recipients } from "./send_queue_body_encryption";
+import { HandshakeFloorRefusedError } from "./crypto/handshake_version_memory";
+import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
+import { RATCHET_LOCK_RETRY_DELAYS_MS } from "./send_queue_ratchet_lock_retry";
+
+import { encrypt_for_ratchet_recipient } from "@/services/crypto/ratchet_manager";
 
 import { en } from "@/lib/i18n/translations/en";
 
@@ -118,6 +130,12 @@ describe("the legacy key fallback for a peer the sender already knows", () => {
     h.owner_pin = null;
     h.owner_status = "first";
     h.sealed = 0;
+    h.floor = {
+      x3dh_version: 1,
+      bound_at: {},
+      pq_seen: false,
+      pq_signed_seen: false,
+    };
   });
 
   it("keeps the fallback for a first contact", async () => {
@@ -153,5 +171,85 @@ describe("the legacy key fallback for a peer the sender already knows", () => {
 
     await expect(send()).resolves.toMatchObject({ is_encrypted: true });
     expect(h.sealed).toBe(1);
+  });
+
+  it("falls back to the legacy key after a transient ratchet failure for a peer with a floor", async () => {
+    for (const floor of [
+      { x3dh_version: 5, pq_seen: false, pq_signed_seen: false },
+      { x3dh_version: 3, pq_seen: true, pq_signed_seen: true },
+    ]) {
+      h.floor = { ...floor, bound_at: {} };
+      h.sealed = 0;
+
+      await expect(send()).resolves.toMatchObject({ is_encrypted: true });
+      expect(h.sealed).toBe(1);
+    }
+  });
+
+  it("refuses without the legacy key when the ratchet path reports a downgrade", async () => {
+    vi.mocked(encrypt_for_ratchet_recipient).mockRejectedValueOnce(
+      new HandshakeFloorRefusedError(PEER),
+    );
+
+    await expect(send()).rejects.toThrow(en.errors.recipient_handshake_weaker);
+    expect(h.sealed).toBe(0);
+  });
+
+  it("keeps the legacy key for a peer that only ever offered older handshakes", async () => {
+    for (const x3dh_version of [2, 3, 4]) {
+      h.floor = {
+        x3dh_version,
+        bound_at: {},
+        pq_seen: false,
+        pq_signed_seen: false,
+      };
+      h.sealed = 0;
+
+      await expect(send()).resolves.toMatchObject({ is_encrypted: true });
+      expect(h.sealed).toBe(1);
+    }
+  });
+
+  it("waits and retries the ratchet when another tab holds its lock", async () => {
+    vi.useFakeTimers();
+    vi.mocked(encrypt_for_ratchet_recipient)
+      .mockClear()
+      .mockRejectedValueOnce(new CrossTabLockTimeoutError());
+
+    try {
+      const sent = send();
+
+      await vi.runAllTimersAsync();
+      await expect(sent).resolves.toMatchObject({ is_encrypted: true });
+      expect(encrypt_for_ratchet_recipient).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops with a readable error and no legacy key when the lock never frees", async () => {
+    vi.useFakeTimers();
+    vi.mocked(encrypt_for_ratchet_recipient)
+      .mockClear()
+      .mockRejectedValue(new CrossTabLockTimeoutError());
+
+    try {
+      const sent = send();
+
+      sent.catch(() => undefined);
+      await vi.runAllTimersAsync();
+      await expect(sent).rejects.toMatchObject({
+        message: en.common.something_went_wrong_try_again,
+      });
+      expect(encrypt_for_ratchet_recipient).toHaveBeenCalledTimes(
+        RATCHET_LOCK_RETRY_DELAYS_MS.length + 1,
+      );
+      expect(h.sealed).toBe(0);
+    } finally {
+      vi.mocked(encrypt_for_ratchet_recipient).mockImplementation(
+        async () => null,
+      );
+      vi.useRealTimers();
+    }
   });
 });

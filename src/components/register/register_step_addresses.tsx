@@ -334,7 +334,7 @@ export const RegisterStepAddresses = ({ reg }: RegisterStepAddressesProps) => {
               {errors[index] && (
                 <p
                   className="mt-1.5 text-start text-xs"
-                  style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
+                  style={{ color: "var(--color-danger)" }}
                 >
                   {errors[index]}
                 </p>
@@ -362,7 +362,7 @@ export const RegisterStepAddresses = ({ reg }: RegisterStepAddressesProps) => {
         <p
           className="mt-3 w-full text-center text-xs"
           role="alert"
-          style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
+          style={{ color: "var(--color-danger)" }}
         >
           {reg.t("auth.addresses_step_check_failed")}
         </p>

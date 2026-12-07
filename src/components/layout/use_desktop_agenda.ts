@@ -26,6 +26,7 @@ import type {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { calendar_sync_engine } from "@/services/calendar/sync_engine";
+import { reset_calendar_identity } from "@/services/calendar/identity_guard";
 import { expand_events } from "@/services/calendar/recurrence";
 
 export const AGENDA_SYNC_TIMEOUT_MS = 30_000;
@@ -36,6 +37,7 @@ export type AgendaStatus =
   | "ready"
   | "failed"
   | "unavailable"
+  | "signed_out"
   | "empty";
 
 export interface AgendaSnapshot {
@@ -54,6 +56,7 @@ export interface AgendaState extends AgendaSnapshot {
 interface SyncOutcome {
   ok: boolean;
   failure_status: number | null;
+  account_mismatch?: boolean;
 }
 
 const EMPTY_SNAPSHOT: AgendaSnapshot = {
@@ -105,6 +108,10 @@ export function derive_agenda_status(
       status: calendar_count > 0 ? "ready" : "loading",
       refresh_failed: false,
     };
+  }
+
+  if (outcome.account_mismatch) {
+    return { status: "signed_out", refresh_failed: false };
   }
 
   if (outcome.ok) {
@@ -179,6 +186,12 @@ export function use_desktop_agenda({
       );
 
       if (generation !== generation_ref.current) return;
+      if (loaded && calendar_sync_engine.current_account_id() !== account_id) {
+        set_outcome({ ok: false, failure_status: null, account_mismatch: true });
+        set_version((value) => value + 1);
+
+        return;
+      }
       if (loaded) {
         set_loaded_for(account_id);
         set_version((value) => value + 1);
@@ -263,6 +276,7 @@ export function use_desktop_agenda({
   );
 
   const retry = useCallback(() => {
+    reset_calendar_identity();
     set_outcome(null);
     void sync();
   }, [sync]);

@@ -24,6 +24,8 @@ const h = vi.hoisted(() => ({
   storage: new Map<string, unknown>(),
   delete_mock: vi.fn(),
   get_mock: vi.fn(),
+  unreadable: new Set<string>(),
+  uid: "u1" as string | null,
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -43,8 +45,10 @@ vi.mock("./storage_write_key", () => ({
 }));
 
 vi.mock("./encrypted_storage", () => ({
-  encrypted_get: async (key: string) => h.storage.get(key) ?? null,
-  encrypted_has: async (key: string) => h.storage.has(key),
+  encrypted_get: async (key: string) =>
+    h.unreadable.has(key) ? null : (h.storage.get(key) ?? null),
+  encrypted_has: async (key: string) =>
+    h.unreadable.has(key) || h.storage.has(key),
   encrypted_set: async (key: string, value: unknown) => {
     h.storage.set(key, JSON.parse(JSON.stringify(value)));
   },
@@ -54,12 +58,27 @@ vi.mock("./encrypted_storage", () => ({
 }));
 
 vi.mock("@/services/account_manager", () => ({
-  get_current_account_id: async () => "u1",
+  get_current_account_id: async () => h.uid,
 }));
 
-import { consume_ec_prekey, ec_prekey_consumer } from "./ec_prekey_consumed";
+import {
+  consume_ec_prekey,
+  ec_prekey_consumer,
+  load_unused_ec_one_time_secret,
+} from "./ec_prekey_consumed";
+import {
+  capture_decrypt_readiness,
+  is_definitive_failure,
+  settle_decrypt_failure,
+} from "./decrypt_readiness";
 import { load_ec_one_time_secret } from "./ec_prekey_store";
-import { prekey_accepts } from "./prekey_consumed_log";
+import {
+  MAX_PREKEY_CONSUMED_ENTRIES,
+  PREKEY_EVICTED_CONSUMER,
+  PrekeyConsumedLogUnreadableError,
+  prekey_accepts,
+  prekey_consumed_log,
+} from "./prekey_consumed_log";
 
 describe("one-time ec prekey consumption", () => {
   beforeEach(() => {
@@ -67,6 +86,8 @@ describe("one-time ec prekey consumption", () => {
     h.get_mock.mockReset();
     h.get_mock.mockResolvedValue({ error: "not found", code: "NOT_FOUND" });
     h.delete_mock.mockResolvedValue({ data: { deleted: true } });
+    h.unreadable.clear();
+    h.uid = "u1";
   });
 
   it("remembers the opening message that used a key and refuses another", async () => {
@@ -97,5 +118,103 @@ describe("one-time ec prekey consumption", () => {
   it("never asks the server for a key it already used", async () => {
     expect(await load_ec_one_time_secret(61, false)).toBeNull();
     expect(h.get_mock).not.toHaveBeenCalled();
+  });
+
+  it("throws a retryable error and never fetches from the server when the log is unreadable", async () => {
+    h.unreadable.add("ec_prekey_consumed_u1");
+    h.get_mock.mockResolvedValue({ data: { key_id: 71, d: "AQID" } });
+    const before = capture_decrypt_readiness();
+
+    const caught = await load_unused_ec_one_time_secret(71, "eph-a").catch(
+      (error: unknown) => error,
+    );
+
+    expect(caught).toBeInstanceOf(PrekeyConsumedLogUnreadableError);
+    expect(h.get_mock).not.toHaveBeenCalled();
+    expect(is_definitive_failure(before)).toBe(true);
+    expect(settle_decrypt_failure("m71", before, caught)).toBe("pending");
+  });
+
+  it("refuses to log a key when the account is unknown instead of sharing a scope", async () => {
+    h.uid = null;
+    h.get_mock.mockResolvedValue({ data: { key_id: 72, d: "AQID" } });
+    const before = capture_decrypt_readiness();
+
+    await expect(ec_prekey_consumer(72)).rejects.toBeInstanceOf(
+      PrekeyConsumedLogUnreadableError,
+    );
+    const caught = await load_unused_ec_one_time_secret(72, "eph-a").catch(
+      (error: unknown) => error,
+    );
+
+    expect(caught).toBeInstanceOf(PrekeyConsumedLogUnreadableError);
+    expect(h.get_mock).not.toHaveBeenCalled();
+    expect(is_definitive_failure(before)).toBe(true);
+    expect(settle_decrypt_failure("m72", before, caught)).toBe("pending");
+    expect([...h.storage.keys()].some((key) => key.includes("unknown"))).toBe(
+      false,
+    );
+  });
+
+  it("keeps refusing a key after it falls out of the consumed list", async () => {
+    h.uid = "u-evict";
+    await consume_ec_prekey(900_000, "eph-first");
+
+    h.storage.set(
+      "ec_prekey_consumed_u-evict",
+      Array.from({ length: MAX_PREKEY_CONSUMED_ENTRIES - 1 }, (_, i) => [
+        String(1_000_000 + i),
+        `eph-${i}`,
+      ]).concat([["900000", "eph-first"]]),
+    );
+    await consume_ec_prekey(2_000_000, "eph-new");
+    h.get_mock.mockResolvedValue({ data: { key_id: 1_000_000, d: "AQID" } });
+
+    expect(await ec_prekey_consumer(1_000_000)).toBe(PREKEY_EVICTED_CONSUMER);
+    await expect(
+      load_unused_ec_one_time_secret(1_000_000, "eph-replay"),
+    ).rejects.toThrow("already used");
+    expect(h.get_mock).not.toHaveBeenCalled();
+  });
+
+  it("retries a failed server delete on the next consumption", async () => {
+    h.uid = "u-retry";
+    h.delete_mock.mockRejectedValue(new Error("offline"));
+
+    await consume_ec_prekey(81, "eph-a");
+
+    expect(h.storage.get("ec_prekey_consumed_u-retry_extras")).toMatchObject({
+      pending: [81],
+    });
+
+    h.delete_mock.mockReset();
+    h.delete_mock.mockResolvedValue({ data: { deleted: true } });
+
+    await consume_ec_prekey(82, "eph-b");
+
+    expect(h.delete_mock).toHaveBeenCalledWith("/crypto/v1/keys/ec-prekeys/81");
+    expect(h.storage.get("ec_prekey_consumed_u-retry_extras")).toMatchObject({
+      pending: [],
+    });
+  });
+
+  it("saves a deferred delete when the pending list is already at the cap", async () => {
+    h.uid = "u-cap";
+    const full = Array.from(
+      { length: MAX_PREKEY_CONSUMED_ENTRIES },
+      (_, i) => 3_000_000 + i,
+    );
+
+    h.storage.set("cap_log_u-cap_extras", { evicted: [], pending: full });
+
+    await prekey_consumed_log("cap_log_").defer_delete(91);
+
+    const saved = h.storage.get("cap_log_u-cap_extras") as {
+      pending: number[];
+    };
+
+    expect(saved.pending).toHaveLength(MAX_PREKEY_CONSUMED_ENTRIES);
+    expect(saved.pending.at(-1)).toBe(91);
+    expect(saved.pending).not.toContain(3_000_000);
   });
 });

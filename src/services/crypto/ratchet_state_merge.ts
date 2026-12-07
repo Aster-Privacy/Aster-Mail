@@ -347,6 +347,8 @@ export function merge_ratchet_states(
         local.state.key_committed || remote.state.key_committed || undefined,
       session_binding: same_session_binding(local.state, remote.state),
       weak_bootstrap: local.state.weak_bootstrap || remote.state.weak_bootstrap,
+      peer_answered:
+        local.state.peer_answered || remote.state.peer_answered || undefined,
       account_unbound:
         local.state.account_unbound || remote.state.account_unbound,
       skipped_message_keys,

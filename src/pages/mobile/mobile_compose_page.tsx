@@ -57,6 +57,7 @@ import { format_datetime_hint } from "@/utils/date_format";
 import { use_compose } from "@/components/compose/use_compose";
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_preferences } from "@/contexts/preferences_context";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
@@ -94,6 +95,7 @@ function MobileComposePage({
   selected_alias,
 }: MobileComposePageProps) {
   const { t } = use_i18n();
+  const spellcheck = use_compose_spellcheck();
   const reduce_motion = use_should_reduce_motion();
   const { preferences, update_preference, save_now } = use_preferences();
   const { limits: plan_limits, is_feature_locked } = use_plan_limits();
@@ -519,6 +521,7 @@ function MobileComposePage({
             className="w-full bg-transparent"
             maxLength={998}
             placeholder={t("mail.subject")}
+            spellCheck={spellcheck}
             type="text"
             value={compose.subject}
             onChange={(e) => compose.set_subject(e.target.value)}
@@ -569,6 +572,7 @@ function MobileComposePage({
             className="min-h-[200px] w-full text-[15px] text-[var(--text-primary)] outline-none"
             data-compose-editor=""
             role="textbox"
+            spellCheck={spellcheck}
             onInput={compose.handle_editor_input}
             onPaste={handle_paste_with_images}
           />

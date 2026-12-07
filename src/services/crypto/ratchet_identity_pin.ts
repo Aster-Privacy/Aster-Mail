@@ -1186,39 +1186,57 @@ export async function read_peer_downgrade_floor(
   }
 }
 
+export type BoundOpeningOutcome = "recorded" | "covered" | "refused" | "retry";
+
 export async function note_account_bound_opening(
   pin_id: string,
   our_address: string,
   kem_identity_key: string,
   sent_at: number | undefined,
 ): Promise<boolean> {
+  return (
+    (await settle_account_bound_opening(
+      pin_id,
+      our_address,
+      kem_identity_key,
+      sent_at,
+    )) === "recorded"
+  );
+}
+
+export async function settle_account_bound_opening(
+  pin_id: string,
+  our_address: string,
+  kem_identity_key: string,
+  sent_at: number | undefined,
+): Promise<BoundOpeningOutcome> {
   try {
     const opened_at = valid_bound_at(sent_at);
     const key = bound_floor_key(our_address);
 
     if (!pin_id || !key || !kem_identity_key || opened_at === null) {
-      return false;
+      return "refused";
     }
 
     const slot = await open_pins(pin_id);
 
-    if (!slot) return false;
+    if (!slot) return "retry";
 
     const fingerprint = await compute_hash(base64_to_array(kem_identity_key));
 
     return await with_contact_lock(slot, async () => {
       const read = await load_identity_pin(slot);
 
-      if (read.state !== "found" || read.conflict) return false;
+      if (read.state !== "found" || read.conflict) return "retry";
 
       const existing = read.value;
 
-      if (existing.fingerprint !== fingerprint) return false;
+      if (existing.fingerprint !== fingerprint) return "refused";
 
       const floors = merge_bound_floors(existing.x3dh_bound_at);
       const previous = floors[key];
 
-      if (previous !== undefined && previous <= opened_at) return false;
+      if (previous !== undefined && previous <= opened_at) return "covered";
 
       floors[key] = opened_at;
 
@@ -1235,10 +1253,10 @@ export async function note_account_bound_opening(
         x3dh_bound_at: floors,
       } satisfies StoredIdentityPin);
 
-      return true;
+      return "recorded";
     });
   } catch {
-    return false;
+    return "retry";
   }
 }
 

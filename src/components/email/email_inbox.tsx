@@ -429,6 +429,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           on_search_submit={on_search_submit}
           on_select_by_filter={selection.handle_select_by_filter}
           on_settings_click={on_settings_click}
+          on_custom_snooze={() => set_show_toolbar_custom_snooze(true)}
           on_snooze={handle_snooze_wrapped}
           on_spam={
             is_outgoing_view(current_view) || selection_spam_hidden

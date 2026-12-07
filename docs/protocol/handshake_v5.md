@@ -120,8 +120,19 @@ A session that a version 5 handshake started stores its `session_binding`. Such 
 1. A client advertises version 5 only after its bundle upload with `signing_public_key` and `account_signature` succeeds (`mark_account_bound_published` and `is_account_bound_published`).
 2. A sender uses version 5 only when the recipient bundle advertises it. The sender first checks `account_signature` against the recipient's verified owner key. If the signature is missing or does not verify, if the bundle is address-scoped, or if the peer's trust is downgraded, the sender strips `signing_public_key` and treats the bundle as version 4.
 3. At version 5, the sender uses a one-time prekey only when its signature verifies. An unsigned or forged one-time prekey is skipped, and the handshake runs without it.
-4. The sender remembers the highest version it used with each contact. After a version 5 handshake, a bundle that no longer offers a verified version 5 makes the handshake fail with `HANDSHAKE_DOWNGRADE_ERROR`. The message falls back to OpenPGP and the client records a downgraded peer event.
-5. The receiver accepts versions 1 to 4 from any peer. A version 5 bootstrap must carry `ifp`, and `ifp` must match the sender's pinned owner key, or the published owner key when no pin exists. Otherwise the receiver raises `SenderIdentityUnverifiedError` with reason `mismatch`.
+4. The sender remembers the highest version it saw from each contact, up to 5. After a version 5 handshake, a bundle that no longer offers a verified version 5 makes the handshake fail with `HANDSHAKE_DOWNGRADE_ERROR`. The client records a downgraded peer event and the send fails with `HandshakeFloorRefusedError`, which the send queue shows as `errors.recipient_handshake_weaker`. The message never falls back to OpenPGP.
+5. A contact holds a floor once the sender has seen version 5 or a post-quantum key from it (`holds_handshake_floor` in `src/services/crypto/handshake_version_memory.ts`). For such a contact, a bundle that fails verification, and any other path that would send over OpenPGP, fails with `HandshakeFloorRefusedError`. A contact without a floor, including every first contact and every contact that only ever offered versions 1 to 4, keeps the OpenPGP fallback.
+6. When a version 5 handshake starts without a one-time prekey, for example because the recipient ran out of them, the sender still sends and records a downgraded peer event.
+7. The receiver accepts versions 1 to 4 from any peer. A version 5 bootstrap must carry `ifp`, and `ifp` must match the sender's pinned owner key, or the published owner key when no pin exists. Otherwise the receiver raises `SenderIdentityUnverifiedError` with reason `mismatch`.
+8. The receiver opens a version 5 bootstrap without a one-time prekey, but marks the session as a weak bootstrap, so its messages show an unconfirmed sender.
+
+## One-time prekey consumption
+
+The receiver keeps an encrypted log of consumed one-time prekey ids per account (`src/services/crypto/prekey_consumed_log.ts`).
+
+- When the log cannot be read, or the account id is unknown, opening fails with the retryable `PrekeyConsumedLogUnreadableError`. The client never fetches a one-time secret from the server in that state, and never writes to a shared scope.
+- Ids that fall out of the 4,096-entry log are kept as tombstones, up to 32,768 ids, and a bootstrap that names one is refused.
+- A server delete that fails after its retries is queued and retried before the next consumption.
 
 ## Switch
 
@@ -158,10 +169,12 @@ The backend must make these changes before the switch is turned on. Until then, 
 
 ## Known limitations
 
-- The receiver floor is lenient. `is_below_remembered_x3dh` compares against `min(remembered, 3)`, because a peer with several devices can legitimately send from a device that has not upgraded.
+- `is_below_remembered_x3dh` compares against the remembered version, up to 5. A peer with several devices that sends from a device that has not upgraded produces a weak bootstrap, and its messages show an unconfirmed sender.
+- An opening without an account binding from a peer with a floor shows as weak or downgraded. Server time never upgrades a downgraded verdict. A session that started before the floor was set stays weak, judged by the local session start time.
 - Messages to your own account use the local bundle, which carries no signing key, so they never use version 5.
 - On first contact, an attacker who controls the server can replay an older bundle with only the format 2 signature, which makes the sender use version 4. The per-contact floor protects every later session.
-- A downgrade refusal sends the message over OpenPGP instead of failing to send.
+- A send to a contact with a floor fails until the contact publishes version 5 or post-quantum keys again. Old messages and sessions still open.
+- Tombstones are capped, so an id evicted beyond 32,768 later consumptions is forgotten.
 - Per-address version 5 entries are not implemented. Address-scoped bundles always run at version 4, so finding 038 is only partly addressed.
 
 ## Vectors

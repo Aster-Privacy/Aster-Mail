@@ -456,8 +456,10 @@ export async function delete_local_ec_one_time_secret(
   }
 }
 
-export async function delete_ec_one_time_secret(key_id: number): Promise<void> {
-  if (!is_valid_key_id(key_id)) return;
+export async function delete_ec_one_time_secret(
+  key_id: number,
+): Promise<boolean> {
+  if (!is_valid_key_id(key_id)) return true;
 
   await delete_local_ec_one_time_secret(key_id);
 
@@ -465,11 +467,13 @@ export async function delete_ec_one_time_secret(key_id: number): Promise<void> {
     try {
       const response = await api_client.delete(`${EC_PREKEY_ROUTE}/${key_id}`);
 
-      if (!response?.error || response.code === "NOT_FOUND") return;
+      if (!response?.error || response.code === "NOT_FOUND") return true;
     } catch {
       continue;
     }
   }
+
+  return false;
 }
 
 export async function drop_server_ec_secret(key_id: number): Promise<boolean> {

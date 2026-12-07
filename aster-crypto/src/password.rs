@@ -49,9 +49,26 @@ pub fn hash_password(password: Zeroizing<String>) -> Result<String> {
     Ok(hash.to_string())
 }
 
+fn hash_within_policy(hash: &PasswordHash) -> bool {
+    let Ok(params) = Params::try_from(hash) else {
+        return false;
+    };
+    hash.algorithm == argon2::ARGON2ID_IDENT
+        && hash.version == Some(u32::from(Version::V0x13))
+        && params.m_cost() <= ARGON2_MEMORY_COST
+        && params.t_cost() <= ARGON2_TIME_COST
+        && params.p_cost() <= ARGON2_PARALLELISM
+}
+
 pub fn verify_password(password: Zeroizing<String>, hash: &str) -> Result<bool> {
     let parsed_hash =
         PasswordHash::new(hash).map_err(|e| CryptoError::PasswordHashing(e.to_string()))?;
+
+    if !hash_within_policy(&parsed_hash) {
+        return Err(CryptoError::PasswordHashing(
+            "unsupported hash parameters".into(),
+        ));
+    }
 
     let params = Params::new(
         ARGON2_MEMORY_COST,
@@ -133,6 +150,32 @@ mod tests {
 
         assert!(verify_password(password.clone(), &hash1).unwrap());
         assert!(verify_password(password, &hash2).unwrap());
+    }
+
+    fn sample_hash() -> String {
+        hash_password(Zeroizing::new("policy test".to_string())).unwrap()
+    }
+
+    fn verify_sample(hash: &str) -> Result<bool> {
+        verify_password(Zeroizing::new("policy test".to_string()), hash)
+    }
+
+    #[test]
+    fn a_hash_with_larger_memory_cost_is_refused() {
+        let hash = sample_hash().replace("m=131072", "m=4194303");
+        assert!(verify_sample(&hash).is_err());
+    }
+
+    #[test]
+    fn a_hash_with_more_passes_is_refused() {
+        let hash = sample_hash().replace("t=3", "t=4000000");
+        assert!(verify_sample(&hash).is_err());
+    }
+
+    #[test]
+    fn a_hash_from_another_variant_is_refused() {
+        let hash = sample_hash().replace("$argon2id$", "$argon2i$");
+        assert!(verify_sample(&hash).is_err());
     }
 
     #[test]

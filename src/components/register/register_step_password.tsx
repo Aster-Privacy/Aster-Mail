@@ -28,20 +28,21 @@ import {
   TurnstileWidget,
   TURNSTILE_SITE_KEY,
 } from "@/components/auth/turnstile_widget";
-import { PasswordStrengthIndicator } from "@/components/register/password_strength";
 import {
   OnboardingButton,
+  OnboardingField,
   OnboardingInput,
   StepShell,
 } from "@/components/register/register_shared";
-import { clamp_password } from "@/services/sanitize";
+import { PASSWORD_MIN_LENGTH, clamp_password } from "@/services/sanitize";
 
 interface RegisterStepPasswordProps {
   reg: UseRegistrationReturn;
 }
 
-interface OnboardingInputWithEndContentProps
-  extends React.ComponentProps<typeof OnboardingInput> {
+interface OnboardingInputWithEndContentProps extends React.ComponentProps<
+  typeof OnboardingInput
+> {
   end_content: React.ReactNode;
 }
 
@@ -58,18 +59,21 @@ const OnboardingInputWithEndContent = ({
   </div>
 );
 
-const CheckIcon = () => (
+const RuleIcon = ({ met }: { met: boolean }) => (
   <svg
     aria-hidden="true"
     className="h-4 w-4"
-    fill="currentColor"
-    viewBox="0 0 20 20"
+    fill="none"
+    stroke="currentColor"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    viewBox="0 0 16 16"
   >
-    <path
-      clipRule="evenodd"
-      d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.78-9.72a.75.75 0 0 0-1.06-1.06L9 10.94 7.28 9.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.06 0l4.25-4.25Z"
-      fillRule="evenodd"
-    />
+    {met ? (
+      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" strokeWidth="2" />
+    ) : (
+      <circle cx="8" cy="8" r="5.25" strokeWidth="1.5" />
+    )}
   </svg>
 );
 
@@ -82,15 +86,13 @@ const RuleRow = ({ label, met }: RuleRowProps) => (
   <li className="flex items-center gap-2.5">
     <span
       className={`flex-shrink-0 transition-all duration-200 ${
-        met
-          ? "text-[var(--color-success,#16a34a)]"
-          : "text-txt-muted opacity-40"
+        met ? "text-[var(--color-success)]" : "text-txt-muted"
       }`}
     >
-      <CheckIcon />
+      <RuleIcon met={met} />
     </span>
     <span
-      className={`text-xs transition-colors duration-200 ${
+      className={`text-[13px] transition-colors duration-200 ${
         met ? "text-txt-primary" : "text-txt-tertiary"
       }`}
     >
@@ -99,10 +101,13 @@ const RuleRow = ({ label, met }: RuleRowProps) => (
   </li>
 );
 
+const TERMS_URL = "https://astermail.org/terms";
+const PRIVACY_URL = "https://astermail.org/privacy";
+
 export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
   const is_captcha_pending = !!TURNSTILE_SITE_KEY && !reg.captcha_token;
   const password = reg.password;
-  const has_length = password.length >= 8;
+  const has_length = password.length >= PASSWORD_MIN_LENGTH;
   const has_case = /[a-z]/.test(password) && /[A-Z]/.test(password);
   const has_number = /[0-9]/.test(password);
   const has_match =
@@ -150,6 +155,15 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
 
   return (
     <StepShell
+      back_label={reg.t("common.back")}
+      on_back={
+        reg.is_claim
+          ? undefined
+          : () => {
+              reg.set_error("");
+              reg.set_step("email");
+            }
+      }
       step_key="password"
       subtitle={reg.t("auth.recommend_strong_password")}
       title={reg.t("auth.create_a_password")}
@@ -162,8 +176,19 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           submit();
         }}
       >
+        <input
+          hidden
+          readOnly
+          autoComplete="username"
+          name="username"
+          type="text"
+          value={`${reg.username}@${reg.email_domain}`}
+        />
         <div className="w-full space-y-3">
-          <div>
+          <OnboardingField
+            html_for="register_password"
+            label={reg.t("auth.password")}
+          >
             <OnboardingInputWithEndContent
               // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
@@ -171,8 +196,8 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
               end_content={eye_button(reg.is_password_visible, () =>
                 reg.set_is_password_visible(!reg.is_password_visible),
               )}
+              id="register_password"
               maxLength={128}
-              placeholder={reg.t("auth.password")}
               status={is_password_error ? "error" : "default"}
               type={reg.is_password_visible ? "text" : "password"}
               value={password}
@@ -182,43 +207,35 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
                 reg.set_password(clamp_password(e.target.value));
               }}
             />
-            <AnimatePresence initial={false}>
-              {password.length > 0 && (
-                <motion.div
-                  animate={{ opacity: 1, height: "auto" }}
-                  className="overflow-hidden"
-                  exit={{ opacity: 0, height: 0 }}
-                  initial={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  <PasswordStrengthIndicator
-                    password={password}
-                    show_suggestions={false}
-                  />
-                </motion.div>
+          </OnboardingField>
+          <OnboardingField
+            html_for="register_confirm_password"
+            label={reg.t("auth.confirm_password")}
+          >
+            <OnboardingInputWithEndContent
+              autoComplete="new-password"
+              end_content={eye_button(reg.is_confirm_password_visible, () =>
+                reg.set_is_confirm_password_visible(
+                  !reg.is_confirm_password_visible,
+                ),
               )}
-            </AnimatePresence>
-          </div>
-          <OnboardingInputWithEndContent
-            autoComplete="new-password"
-            end_content={eye_button(reg.is_confirm_password_visible, () =>
-              reg.set_is_confirm_password_visible(
-                !reg.is_confirm_password_visible,
-              ),
-            )}
-            maxLength={128}
-            placeholder={reg.t("auth.confirm_password")}
-            status={is_mismatch_error ? "error" : "default"}
-            type={reg.is_confirm_password_visible ? "text" : "password"}
-            value={reg.confirm_password}
-            onChange={(e) => {
-              clear_error();
-              reg.set_confirm_password(clamp_password(e.target.value));
-            }}
-          />
+              id="register_confirm_password"
+              maxLength={128}
+              status={is_mismatch_error ? "error" : "default"}
+              type={reg.is_confirm_password_visible ? "text" : "password"}
+              value={reg.confirm_password}
+              onChange={(e) => {
+                clear_error();
+                reg.set_confirm_password(clamp_password(e.target.value));
+              }}
+            />
+          </OnboardingField>
         </div>
 
-        <ul className="mt-4 flex flex-col gap-2 px-1">
+        <ul
+          aria-label={reg.t("auth.password_requirements")}
+          className="mt-4 flex flex-col gap-2 rounded-[var(--aster-radius-field,16px)] bg-[var(--aster-field-bg,color-mix(in_srgb,var(--text-primary)_7%,var(--bg-primary)))] px-4 py-3.5"
+        >
           <RuleRow
             label={reg.t("auth.password_rule_length")}
             met={has_length}
@@ -235,16 +252,14 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           {(reg.error || reg.password_breach_warning) && (
             <motion.p
               animate={{ opacity: 1, height: "auto" }}
-              className="overflow-hidden text-start text-xs"
+              className="overflow-hidden px-1 text-start text-[13px]"
               exit={{ opacity: 0, height: 0 }}
               initial={{ opacity: 0, height: 0 }}
               role="alert"
               style={{
                 color: reg.error
-                  ? reg.is_dark
-                    ? "#f87171"
-                    : "#dc2626"
-                  : "var(--color-warning, #f59e0b)",
+                  ? "var(--color-danger)"
+                  : "var(--color-warning)",
               }}
               transition={{ duration: 0.15 }}
             >
@@ -261,26 +276,34 @@ export const RegisterStepPassword = ({ reg }: RegisterStepPasswordProps) => {
           on_verify={reg.set_captcha_token}
         />
 
+        <p className="mt-4 text-start text-xs leading-relaxed text-txt-muted">
+          {reg.t("auth.terms_footer_continue")}{" "}
+          <a
+            className="underline hover:text-txt-primary"
+            href={TERMS_URL}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {reg.t("auth.terms_of_service")}
+          </a>{" "}
+          {reg.t("common.and")}{" "}
+          <a
+            className="underline hover:text-txt-primary"
+            href={PRIVACY_URL}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {reg.t("auth.privacy_policy")}
+          </a>
+          .
+        </p>
         <OnboardingButton
-          className="mt-4 w-full"
+          className="mt-5 w-full"
           type="submit"
           variant="primary"
         >
-          {reg.t("common.next")}
+          {reg.t("common.continue")}
         </OnboardingButton>
-        {!reg.is_claim && (
-          <OnboardingButton
-            className="mt-2 w-full"
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              reg.set_error("");
-              reg.set_step("email");
-            }}
-          >
-            {reg.t("common.back")}
-          </OnboardingButton>
-        )}
       </form>
     </StepShell>
   );

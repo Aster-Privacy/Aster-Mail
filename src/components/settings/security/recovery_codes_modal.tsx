@@ -697,6 +697,9 @@ export function RecoveryCodesModal({
             </ModalDescription>
           </ModalHeader>
           <ModalFooter>
+            <Button variant="ghost" onClick={handle_defer}>
+              {t("common.not_now")}
+            </Button>
             <Button variant="depth" onClick={show_new_codes}>
               {t("common.continue")}
             </Button>
