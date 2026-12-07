@@ -1582,30 +1582,32 @@ export function remove_ids(ids: string[]): void {
     }
   }
 
-  if (changed) {
-    if (should_derive_async()) drop_ids_from_derived(removed);
-    schedule_persist();
-    notify();
+  const listed_only = listed_in_derived(ids.filter((id) => !removed.has(id)));
 
-    return;
+  if (!changed && listed_only.length === 0) return;
+
+  for (const id of listed_only) removed.add(id);
+  if (should_derive_async() || listed_only.length > 0) {
+    drop_ids_from_derived(removed);
   }
-
-  const listed = ids.filter(is_listed_in_derived);
-
-  if (listed.length > 0) {
-    drop_ids_from_derived(new Set(listed));
-    notify();
-  }
+  if (changed) schedule_persist();
+  notify();
 }
 
-function is_listed_in_derived(id: string): boolean {
-  if (!derived) return false;
+function listed_in_derived(ids: string[]): string[] {
+  if (!derived || ids.length === 0) return [];
+
+  const wanted = new Set(ids);
+  const found: string[] = [];
 
   for (const list of derived.pages.values()) {
-    if (list.includes(id)) return true;
+    for (const id of list) {
+      if (wanted.delete(id)) found.push(id);
+    }
+    if (wanted.size === 0) break;
   }
 
-  return false;
+  return found;
 }
 
 interface DerivedData {

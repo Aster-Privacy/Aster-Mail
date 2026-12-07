@@ -212,7 +212,10 @@ vi.mock("@/hooks/email_list_helpers/fetch_ids", () => ({
         ...item,
         raw_timestamp: item.message_ts,
         timestamp: item.message_ts,
-        thread_message_count: Math.max(1, live_in_thread(Number(item.id.slice(1)))),
+        thread_message_count: Math.max(
+          1,
+          live_in_thread(Number(item.id.slice(1))),
+        ),
       })),
       missing_ids: ids.filter((id) => !returned.has(id)),
       unrenderable_ids: [],
@@ -475,10 +478,13 @@ async function mount(total: number): Promise<void> {
     },
   );
   await init_category_index();
-  await vi.waitFor(() => expect(get_category_total("primary")).toBe(live_ids().length), {
-    timeout: 20000,
-    interval: 20,
-  });
+  await vi.waitFor(
+    () => expect(get_category_total("primary")).toBe(live_ids().length),
+    {
+      timeout: 20000,
+      interval: 20,
+    },
+  );
   await wait_for_derived();
   await act(async () => {
     root = createRoot(document.createElement("div"));
