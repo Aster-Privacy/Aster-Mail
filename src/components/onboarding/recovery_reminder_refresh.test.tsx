@@ -184,7 +184,7 @@ describe("recovery code refresh prompt", () => {
     expect(modal()).toBeNull();
   });
 
-  it("returns in the next session when the flow is put off", async () => {
+  it("stays quiet across sessions after the flow is put off", async () => {
     await mount();
 
     await act(async () => {
@@ -192,7 +192,6 @@ describe("recovery code refresh prompt", () => {
     });
 
     expect(modal()).toBeNull();
-    expect(localStorage.length).toBe(0);
 
     unmount();
     await mount();

@@ -136,8 +136,9 @@ export function StepUpModal({
     !!error && (error_field === "all" || error_field === field);
 
   const passkeys_work = !is_desktop() && is_passkey_supported();
+  const asks_for_key = !totp_required && has_hardware_keys && passkeys_work;
   const key_needs_browser =
-    !totp_required && has_hardware_keys && !passkeys_work;
+    !on_proof && !totp_required && has_hardware_keys && !passkeys_work;
   const can_submit =
     !!password &&
     !totp_unknown &&
@@ -160,7 +161,7 @@ export function StepUpModal({
         code.length === 6 ? code : undefined,
       );
 
-      if (!totp_required && has_hardware_keys) {
+      if (asks_for_key) {
         credentials.hardware_key_assertion =
           await perform_step_up_webauthn_assertion();
       }
@@ -300,8 +301,7 @@ export function StepUpModal({
               </Button>
             </div>
           ) : (
-            !totp_required &&
-            has_hardware_keys && (
+            asks_for_key && (
               <p className="text-sm text-txt-tertiary">
                 {security_key_hint ?? t("common.step_up_security_key_hint")}
               </p>

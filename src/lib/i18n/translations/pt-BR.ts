@@ -11497,6 +11497,8 @@ export const pt_br = {
     passkey_sign_in: "Entrar com chave de acesso",
     trust_this_device_30_days: "Confiar neste dispositivo por 30 dias",
     use_another_method: "Usar outro método de verificação",
+    username_taken_during_signup: "Este endereço foi ocupado enquanto você se cadastrava. Escolha outro nome de usuário para continuar.",
+    username_check_rate_limited: "Você verificou endereços demais. Tente novamente mais tarde.",
     username_in_use:
       "Este nome de usuário já está em uso. Tente outro.",
     password_breach_warning:
@@ -12902,6 +12904,11 @@ export const pt_br = {
     sign_in_back: "Voltar ao login",
     link_device_needs_approver: "O Guard está ativado nesta conta, então um dispositivo com Guard precisa aprovar novos dispositivos. Abra o Aster em um dispositivo configurado com o Guard e tente novamente.",
     link_device_keys_changed: "As chaves do dispositivo mudaram durante a vinculação. Comece de novo com um código novo.",
+    link_device_replace_old: "Este dispositivo já está vinculado à sua conta com chaves antigas. Para vinculá-lo novamente, revogue primeiro o vínculo antigo.",
+    link_device_replace_button: "Revogar o vínculo antigo e continuar",
+    link_device_replace_failed: "Não foi possível revogar o vínculo antigo. Revogue-o em Configurações > Segurança > Dispositivos confiáveis e tente novamente.",
+    link_device_replace_held: "O Aster Guard está retendo a remoção do vínculo antigo para proteger sua conta. Quando a retenção terminar, vincule este dispositivo novamente.",
+    link_device_not_allowed: "Este dispositivo já está vinculado à sua conta com chaves antigas. Revogue-o em Configurações > Segurança > Dispositivos confiáveis e vincule-o novamente.",
     mail_app_activates_at: "Sua conta aprovou este dispositivo. Ele será ativado em {{date}} e fará login nesse momento. Mantenha o Aster aberto.",
     mail_app_activation_title: "Aguardando a ativação deste dispositivo",
     approve_title: "É você fazendo login?",
