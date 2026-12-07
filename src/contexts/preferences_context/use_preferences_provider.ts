@@ -391,6 +391,16 @@ export function use_preferences_provider() {
           }
         }
 
+        if (is_locked && !cached_applied) {
+          const without_footer: UserPreferences = {
+            ...preferences_ref.current,
+            show_aster_branding: false,
+          };
+
+          preferences_ref.current = without_footer;
+          set_preferences(without_footer);
+        }
+
         if (response.loaded_from_server && response.data) {
           has_loaded_ref.current = true;
           fallback_base_ref.current = null;
