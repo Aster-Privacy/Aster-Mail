@@ -97,14 +97,20 @@ vi.mock("@/contexts/preferences_context", () => ({
   }),
 }));
 
+function listed_ids(skip: unknown): string[] {
+  return typeof skip === "function"
+    ? mocks.page_ids.filter((id) => !skip(id))
+    : mocks.page_ids;
+}
+
 vi.mock("@/services/category_index", async () => {
   const removed = await import("@/services/removed_items");
 
   return {
     batch_index_updates: (run: () => void) => run(),
     init_category_index: vi.fn(async () => {}),
-    get_page_ids: () => mocks.page_ids,
-    get_category_total: () => mocks.page_ids.length,
+    get_page_ids: (...args: unknown[]) => listed_ids(args[5]),
+    get_category_total: (...args: unknown[]) => listed_ids(args[3]).length,
     is_fully_built: () => true,
     is_index_settled: () => true,
     is_serving_previous_build: () => false,
