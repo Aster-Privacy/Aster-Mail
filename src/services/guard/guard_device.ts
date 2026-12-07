@@ -110,6 +110,13 @@ export interface GuardRecordDeviceOptions {
   ) => Promise<Uint8Array>;
 }
 
+function generate_guard_wrap_key(): Promise<CryptoKey> {
+  return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, [
+    "encrypt",
+    "decrypt",
+  ]);
+}
+
 async function wrap_bytes(
   wrap_key: CryptoKey,
   plain: Uint8Array,
@@ -165,17 +172,30 @@ export function device_from_record(
     open_seal: options.open_seal,
     open_envelope: options.open_envelope,
     async store_code_secret(secret: Uint8Array) {
-      const wrap_key = await load_wrap_key();
+      let wrap_key = record.guard_wrap_key ?? null;
+      let own_key = wrap_key;
 
+      if (!wrap_key) {
+        if (record.wrapped_secrets) {
+          wrap_key = await load_wrap_key();
+        } else {
+          own_key = await generate_guard_wrap_key();
+          wrap_key = own_key;
+        }
+      }
       if (!wrap_key) throw new Error("guard_device: wrap key unavailable");
       const wrapped = await wrap_bytes(wrap_key, secret);
 
-      record = { ...record, wrapped_code_secret: wrapped };
+      record = {
+        ...record,
+        wrapped_code_secret: wrapped,
+        guard_wrap_key: own_key,
+      };
       await write_guard_record(record);
     },
     async code_secret() {
       if (!record.wrapped_code_secret) return null;
-      const wrap_key = await load_wrap_key();
+      const wrap_key = record.guard_wrap_key ?? (await load_wrap_key());
 
       if (!wrap_key) return null;
       try {
@@ -254,11 +274,47 @@ async function get_web_guard_device(
     const record = await read_guard_record(user_id);
 
     if (!record || !record.wrapped_secrets) return null;
-    const wrap_key = await load_wrap_key();
 
-    if (!wrap_key) return null;
+    if (record.guard_wrap_key) {
+      const secrets = await unwrap_secrets(record, record.guard_wrap_key);
 
-    return web_device(record, wrap_key);
+      secrets.fill(0);
+
+      return web_device(record, record.guard_wrap_key);
+    }
+
+    const legacy_key = await load_wrap_key();
+
+    if (!legacy_key) return null;
+    const secrets = await unwrap_secrets(record, legacy_key);
+    const own_key = await generate_guard_wrap_key();
+
+    try {
+      let wrapped_code_secret: GuardWrappedSecrets | null = null;
+
+      if (record.wrapped_code_secret) {
+        try {
+          const code = await unwrap_bytes(legacy_key, record.wrapped_code_secret);
+
+          wrapped_code_secret = await wrap_bytes(own_key, code);
+          code.fill(0);
+        } catch {
+          wrapped_code_secret = null;
+        }
+      }
+      const migrated: GuardKeyRecord = {
+        ...record,
+        wrapped_secrets: await wrap_bytes(own_key, secrets),
+        wrapped_code_secret,
+        guard_wrap_key: own_key,
+      };
+
+      await write_guard_record(migrated);
+
+      return web_device(migrated, own_key);
+    } finally {
+      secrets.fill(0);
+    }
   } catch {
     return null;
   }
@@ -268,9 +324,7 @@ async function create_web_guard_device(
   user_id: string,
   name: string,
 ): Promise<GuardDevice> {
-  const wrap_key = await load_wrap_key();
-
-  if (!wrap_key) throw new Error("guard_device: wrap key unavailable");
+  const wrap_key = await generate_guard_wrap_key();
 
   const ed25519_sk = ed25519.utils.randomSecretKey();
   const x25519_sk = x25519.utils.randomSecretKey();
@@ -292,6 +346,7 @@ async function create_web_guard_device(
       mlkem_pk: mlkem.publicKey,
       x25519_pk: x25519.getPublicKey(x25519_sk),
       wrapped_secrets: { iv, ct },
+      guard_wrap_key: wrap_key,
       device_id: null,
     };
 
