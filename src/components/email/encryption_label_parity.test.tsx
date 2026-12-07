@@ -44,6 +44,8 @@ vi.mock("@/hooks/use_date_format", () => ({
 const { EncryptionInfoDropdown } =
   await import("@/components/common/encryption_info_dropdown");
 const { MessageDetailsModal } = await import("./message_details_modal");
+const { pgp_body_end_to_end } =
+  await import("@/services/crypto/internal_sender_authentication");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -59,6 +61,8 @@ interface Case {
   server_recipient_key: boolean;
   e2e_verified: boolean;
   sent_encryption_scope?: "internal" | "outside";
+  pgp?: { verified: boolean };
+  system_sender?: string;
   expected: Verdict;
 }
 
@@ -121,6 +125,60 @@ const CASES: Case[] = [
     expected: "end_to_end",
   },
   {
+    name: "outside PGP mail with a valid signature",
+    item_type: "received",
+    is_external: true,
+    server_recipient_key: false,
+    e2e_verified: false,
+    pgp: { verified: true },
+    expected: "end_to_end",
+  },
+  {
+    name: "outside PGP mail with an invalid or missing signature",
+    item_type: "received",
+    is_external: true,
+    server_recipient_key: false,
+    e2e_verified: false,
+    pgp: { verified: false },
+    expected: "end_to_end",
+  },
+  {
+    name: "Aster PGP mail with a valid signature",
+    item_type: "received",
+    is_external: false,
+    server_recipient_key: false,
+    e2e_verified: false,
+    pgp: { verified: true },
+    expected: "end_to_end",
+  },
+  {
+    name: "Aster PGP mail with an invalid or missing signature",
+    item_type: "received",
+    is_external: false,
+    server_recipient_key: false,
+    e2e_verified: false,
+    pgp: { verified: false },
+    expected: "in_transit",
+  },
+  {
+    name: "system mail from no-reply",
+    item_type: "received",
+    is_external: false,
+    server_recipient_key: false,
+    e2e_verified: false,
+    system_sender: "no-reply@astermail.org",
+    expected: "in_transit",
+  },
+  {
+    name: "system mail from noreply",
+    item_type: "received",
+    is_external: false,
+    server_recipient_key: false,
+    e2e_verified: false,
+    system_sender: "noreply@astermail.org",
+    expected: "in_transit",
+  },
+  {
     name: "sent copy with verified evidence for Aster recipients",
     item_type: "sent",
     is_external: false,
@@ -172,10 +230,21 @@ function open_verdict(container: HTMLElement): Verdict {
     : "in_transit";
 }
 
+function effective_e2e(test_case: Case): boolean {
+  return (
+    test_case.e2e_verified ||
+    (test_case.pgp !== undefined &&
+      pgp_body_end_to_end(
+        { decrypted: true, verified: test_case.pgp.verified },
+        { is_external: test_case.is_external, item_type: test_case.item_type },
+      ))
+  );
+}
+
 function header_verdict(test_case: Case): Verdict {
   const container = mount(
     <EncryptionInfoDropdown
-      e2e_verified={test_case.e2e_verified}
+      e2e_verified={effective_e2e(test_case)}
       has_pq_protection={false}
       has_recipient_key={test_case.server_recipient_key}
       is_external={test_case.is_external}
@@ -197,7 +266,7 @@ function thread_message(test_case: Case): DecryptedThreadMessage {
     id: "m1",
     item_type: test_case.item_type,
     sender_name: "Sender",
-    sender_email: "sender@example.test",
+    sender_email: test_case.system_sender ?? "sender@example.test",
     subject: "Subject",
     body: "body",
     timestamp: "2026-11-25T10:00:00Z",
@@ -205,7 +274,8 @@ function thread_message(test_case: Case): DecryptedThreadMessage {
     is_starred: false,
     is_deleted: false,
     is_external: test_case.is_external,
-    e2e_verified: test_case.e2e_verified,
+    e2e_verified: effective_e2e(test_case),
+    ...(test_case.system_sender ? { system_origin: true } : {}),
     ...(test_case.sent_encryption_scope
       ? { sent_encryption_scope: test_case.sent_encryption_scope }
       : {}),
