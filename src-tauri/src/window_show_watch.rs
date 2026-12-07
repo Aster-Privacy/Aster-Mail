@@ -21,11 +21,26 @@
 use tauri::{AppHandle, Manager, WebviewWindow};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
-use windows::Win32::UI::WindowsAndMessaging::{WM_NCDESTROY, WM_SHOWWINDOW};
+use windows::Win32::UI::WindowsAndMessaging::{
+    RegisterWindowMessageW, WM_NCDESTROY, WM_SHOWWINDOW,
+};
 
 use crate::boot_guard;
 
 const SUBCLASS_ID: usize = 0x4153_4d57;
+
+static TASKBAR_BUTTON_CREATED: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
+
+fn taskbar_button_created_message() -> u32 {
+    *TASKBAR_BUTTON_CREATED.get_or_init(|| unsafe {
+        RegisterWindowMessageW(windows::core::w!("TaskbarButtonCreated"))
+    })
+}
+
+pub fn is_taskbar_button_created(message: u32) -> bool {
+    let registered = taskbar_button_created_message();
+    registered != 0 && message == registered
+}
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum ShownAction {
@@ -53,6 +68,7 @@ pub fn watch(window: &WebviewWindow) {
             return;
         }
     };
+    taskbar_button_created_message();
     let data = Box::into_raw(Box::new(window.app_handle().clone()));
     let installed = unsafe { SetWindowSubclass(hwnd, Some(on_message), SUBCLASS_ID, data as usize) };
     if !installed.as_bool() {
@@ -76,8 +92,18 @@ unsafe extern "system" fn on_message(
         let app = (*(data as *const AppHandle)).clone();
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || handle_shown(&handle));
+    } else if is_taskbar_button_created(message) {
+        let app = (*(data as *const AppHandle)).clone();
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || restore_taskbar_badge(&handle));
     }
     DefSubclassProc(hwnd, message, wparam, lparam)
+}
+
+fn restore_taskbar_badge(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        crate::badge::restore_overlay(&window);
+    }
 }
 
 fn handle_shown(app: &AppHandle) {
@@ -129,5 +155,14 @@ mod tests {
         assert!(!is_show_message(WM_SHOWWINDOW, 0, 0));
         assert!(!is_show_message(WM_SHOWWINDOW, 1, 3));
         assert!(!is_show_message(WM_NCDESTROY, 1, 0));
+    }
+
+    #[test]
+    fn recognizes_a_new_taskbar_button() {
+        let registered = taskbar_button_created_message();
+        assert_ne!(registered, 0);
+        assert!(is_taskbar_button_created(registered));
+        assert!(!is_taskbar_button_created(WM_SHOWWINDOW));
+        assert!(!is_taskbar_button_created(0));
     }
 }

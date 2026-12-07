@@ -28,6 +28,40 @@ use tauri::Manager;
 #[cfg(not(target_os = "macos"))]
 static TRAY_SHOWS_UNREAD: AtomicBool = AtomicBool::new(false);
 
+#[cfg(windows)]
+static OVERLAY_COUNT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+#[cfg(any(windows, test))]
+fn overlay_index(count: u32) -> Option<usize> {
+    if count == 0 {
+        None
+    } else {
+        Some((count.min(100) - 1) as usize)
+    }
+}
+
+#[cfg(windows)]
+fn apply_overlay(window: &tauri::WebviewWindow, count: u32) -> std::result::Result<(), String> {
+    match overlay_index(count) {
+        None => window.set_overlay_icon(None).map_err(|e| e.to_string()),
+        Some(index) => {
+            let image = tauri::image::Image::from_bytes(crate::badges_data::BADGES[index])
+                .map_err(|e| e.to_string())?;
+            window
+                .set_overlay_icon(Some(image))
+                .map_err(|e| e.to_string())
+        }
+    }
+}
+
+#[cfg(windows)]
+pub fn restore_overlay(window: &tauri::WebviewWindow) {
+    let count = OVERLAY_COUNT.load(Ordering::SeqCst);
+    if count > 0 {
+        let _ = apply_overlay(window, count);
+    }
+}
+
 #[cfg(not(target_os = "macos"))]
 fn update_tray_icon(window: &tauri::WebviewWindow, has_unread: bool) {
     if TRAY_SHOWS_UNREAD.load(Ordering::Relaxed) == has_unread {
@@ -58,21 +92,36 @@ pub fn set_unread_badge(window: tauri::WebviewWindow, count: u32) -> std::result
     update_tray_icon(&window, count > 0);
     #[cfg(windows)]
     {
-        if count == 0 {
-            window.set_overlay_icon(None).map_err(|e| e.to_string())
-        } else {
-            let index = (count.min(100) - 1) as usize;
-            let image = tauri::image::Image::from_bytes(crate::badges_data::BADGES[index])
-                .map_err(|e| e.to_string())?;
-            window
-                .set_overlay_icon(Some(image))
-                .map_err(|e| e.to_string())
-        }
+        OVERLAY_COUNT.store(count, Ordering::SeqCst);
+        apply_overlay(&window, count)
     }
     #[cfg(not(windows))]
     {
         let value = if count == 0 { None } else { Some(count as i64) };
         let _ = window.set_badge_count(value);
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::overlay_index;
+
+    #[test]
+    fn clears_the_overlay_at_zero() {
+        assert_eq!(overlay_index(0), None);
+    }
+
+    #[test]
+    fn picks_the_matching_overlay() {
+        assert_eq!(overlay_index(1), Some(0));
+        assert_eq!(overlay_index(9), Some(8));
+        assert_eq!(overlay_index(100), Some(99));
+    }
+
+    #[test]
+    fn caps_large_counts_at_the_last_overlay() {
+        assert_eq!(overlay_index(101), Some(99));
+        assert_eq!(overlay_index(u32::MAX), Some(99));
     }
 }
