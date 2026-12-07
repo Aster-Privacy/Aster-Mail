@@ -173,6 +173,7 @@ export function mail_to_email(
       expiry_type: item.expiry_type,
       send_status: effective_metadata.send_status,
       send_error: item.send_error,
+      payload_unavailable: item.payload_unavailable === true || undefined,
       size_bytes:
         effective_metadata.size_bytes ||
         Math.ceil(

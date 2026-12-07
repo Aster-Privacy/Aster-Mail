@@ -182,6 +182,7 @@ export interface InboxEmail {
   send_status?: string;
   send_error?: string;
   size_bytes?: number;
+  payload_unavailable?: boolean;
   phishing_level?: "safe" | "suspicious" | "dangerous";
   list_unsubscribe?: string;
   list_unsubscribe_post?: string;
