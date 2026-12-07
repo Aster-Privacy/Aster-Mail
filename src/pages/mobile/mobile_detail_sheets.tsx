@@ -57,6 +57,7 @@ import {
 import { ReadToggleIcon } from "@/components/email/read_state_icons";
 import {
   NotSpamIcon,
+  ReportPhishingIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
 import { format_datetime_hint } from "@/utils/date_format";
@@ -500,7 +501,7 @@ export function MobileActionMenuSheet({
                 type="button"
                 onClick={on_report_phishing}
               >
-                <ReportSpamIcon className="h-5 w-5 text-amber-500" />
+                <ReportPhishingIcon className="h-5 w-5 text-amber-500" />
                 <span className="text-[14px] text-amber-500">
                   {is_phishing_reported
                     ? t("common.reported_as_phishing")

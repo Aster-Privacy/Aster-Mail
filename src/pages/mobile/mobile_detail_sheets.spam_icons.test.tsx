@@ -42,7 +42,7 @@ vi.mock("@/components/common/encryption_info_dropdown", () => ({
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: () => {} }));
 
 const { MobileActionMenuSheet } = await import("./mobile_detail_sheets");
-const { NotSpamIcon, ReportSpamIcon } =
+const { NotSpamIcon, ReportPhishingIcon, ReportSpamIcon } =
   await import("@/components/email/spam_action_icons");
 
 declare global {
@@ -140,12 +140,18 @@ function row_icon(container: HTMLElement, label: string): string | undefined {
 }
 
 describe("MobileActionMenuSheet spam icons", () => {
-  it("uses the shared report spam icon for both report spam rows", () => {
+  it("draws report spam and report phishing with different icons", () => {
     const container = render_sheet(false);
-    const report_icon = icon_markup(ReportSpamIcon);
 
-    expect(row_icon(container, "mail.report_spam")).toBe(report_icon);
-    expect(row_icon(container, "common.report_phishing")).toBe(report_icon);
+    expect(row_icon(container, "mail.report_spam")).toBe(
+      icon_markup(ReportSpamIcon),
+    );
+    expect(row_icon(container, "common.report_phishing")).toBe(
+      icon_markup(ReportPhishingIcon),
+    );
+    expect(row_icon(container, "common.report_phishing")).not.toBe(
+      row_icon(container, "mail.report_spam"),
+    );
   });
 
   it("uses the shared not spam icon for the not spam row", () => {

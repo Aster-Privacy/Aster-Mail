@@ -72,6 +72,7 @@ import { remove_spam_sender } from "@/services/api/mail";
 import {
   mark_message_not_spam,
   report_phishing_with_undo,
+  report_single_message_spam,
 } from "@/components/email/viewer_shared/report_phishing";
 import {
   is_mail_item_in_trash,
@@ -1030,6 +1031,26 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
     [close_or_advance, deps.email_id, deps.t],
   );
 
+  const handle_per_message_spam = useCallback(
+    async (msg: DecryptedThreadMessage) => {
+      await report_single_message_spam({
+        msg,
+        t: deps.t,
+        thread_messages: deps.thread_messages,
+        set_thread_messages: deps.set_thread_messages,
+        open_id: deps.email_id,
+        on_leave: () => close_or_advance(deps.email_id),
+      });
+    },
+    [
+      close_or_advance,
+      deps.email_id,
+      deps.t,
+      deps.thread_messages,
+      deps.set_thread_messages,
+    ],
+  );
+
   const handle_per_message_not_spam = useCallback(
     async (msg: DecryptedThreadMessage) => {
       const moved = await mark_message_not_spam(msg, deps.t);
@@ -1143,6 +1164,7 @@ export function use_popup_viewer_actions(deps: PopupActionsDeps) {
     handle_per_message_trash,
     handle_per_message_print,
     handle_per_message_report_phishing,
+    handle_per_message_spam,
     handle_per_message_not_spam,
     handle_toggle_message_read,
   };

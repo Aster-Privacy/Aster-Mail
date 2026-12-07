@@ -27,8 +27,18 @@ import { createRoot, type Root } from "react-dom/client";
 
 vi.mock("@/components/ui/dropdown_menu", () => {
   const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
-  const Item = ({ children }: { children?: ReactNode }) => (
-    <div role="menuitem" tabIndex={-1}>
+  const Item = ({
+    children,
+    onClick,
+  }: {
+    children?: ReactNode;
+    onClick?: (event: { stopPropagation: () => void }) => void;
+  }) => (
+    <div
+      role="menuitem"
+      tabIndex={-1}
+      onClick={() => onClick?.({ stopPropagation: () => {} })}
+    >
       {children}
     </div>
   );
@@ -169,6 +179,7 @@ function render_block(
     message?: DecryptedThreadMessage;
     is_own_message?: boolean;
     in_spam?: boolean;
+    on_spam?: (msg: DecryptedThreadMessage) => void;
   } = {},
 ): void {
   act(() => {
@@ -181,6 +192,7 @@ function render_block(
         on_block_sender={() => {}}
         on_not_spam={options.in_spam ? () => {} : undefined}
         on_report_phishing={() => {}}
+        on_spam={options.on_spam ?? (() => {})}
         on_toggle={() => {}}
       />,
     );
@@ -231,5 +243,58 @@ describe("ThreadMessageBlock phishing menu", () => {
     render_block({ message: { ...received, item_type: "sent" } });
 
     expect(menu_labels()).not.toContain("common.report_phishing");
+  });
+
+  it("offers report spam, report phishing, then block sender outside spam", () => {
+    render_block();
+
+    const labels = menu_labels();
+    const spam = labels.indexOf("mail.report_spam");
+
+    expect(spam).toBeGreaterThan(-1);
+    expect(labels.indexOf("common.report_phishing")).toBe(spam + 1);
+    expect(labels.indexOf("mail.block_sender")).toBe(spam + 2);
+  });
+
+  it("reports only the message whose menu was used", () => {
+    const on_spam = vi.fn();
+
+    render_block({ on_spam });
+
+    const item = Array.from(
+      container!.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    ).find((node) => node.textContent === "mail.report_spam");
+
+    act(() => item?.click());
+    expect(on_spam).toHaveBeenCalledTimes(1);
+    expect(on_spam.mock.calls[0][0].id).toBe(received.id);
+  });
+
+  it("swaps report spam for not spam in the spam folder", () => {
+    render_block({ in_spam: true });
+
+    const labels = menu_labels();
+
+    expect(labels).toContain("mail.not_spam");
+    expect(labels).not.toContain("mail.report_spam");
+  });
+
+  it("hides report spam for a message already in spam", () => {
+    render_block({ message: { ...received, is_spam: true } });
+
+    expect(menu_labels()).not.toContain("mail.report_spam");
+  });
+
+  it("hides report spam for own, sent, and service mail", () => {
+    render_block({ is_own_message: true });
+    expect(menu_labels()).not.toContain("mail.report_spam");
+
+    render_block({ message: { ...received, item_type: "sent" } });
+    expect(menu_labels()).not.toContain("mail.report_spam");
+
+    render_block({
+      message: { ...received, system_origin: true, is_external: false },
+    });
+    expect(menu_labels()).not.toContain("mail.report_spam");
   });
 });

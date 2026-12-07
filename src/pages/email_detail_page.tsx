@@ -226,6 +226,12 @@ export default function EmailDetailPage() {
                   ? detail.handle_per_message_not_spam
                   : undefined
               }
+              handle_per_message_spam={
+                detail.mail_item?.is_spam
+                  ? undefined
+                  : (msg) =>
+                      request_spam(() => detail.handle_per_message_spam(msg))
+              }
               handle_per_message_print={detail.handle_per_message_print}
               handle_per_message_report_phishing={(msg) =>
                 request_spam(

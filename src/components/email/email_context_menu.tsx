@@ -52,6 +52,7 @@ import {
 } from "@/components/email/read_state_icons";
 import {
   NotSpamIcon,
+  ReportPhishingIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
 import { PinIcon } from "@/components/common/icons";
@@ -758,7 +759,7 @@ function EmailContextMenuContentInner({
             disabled={loading_action === "report_phishing"}
             onClick={() => handle_action("report_phishing", on_report_phishing)}
           >
-            <ReportSpamIcon className="me-2 h-4 w-4 text-amber-500" />
+            <ReportPhishingIcon className="me-2 h-4 w-4 text-amber-500" />
             <span className="text-amber-500">
               {t("common.report_phishing")}
             </span>

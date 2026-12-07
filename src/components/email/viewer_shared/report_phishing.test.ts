@@ -84,12 +84,15 @@ vi.mock("@/hooks/mail_events", () => ({
 }));
 
 const {
+  can_report_message_spam,
   clear_phishing_reports,
   is_phishing_reported,
   mark_message_not_spam,
   phishing_menu_state,
   report_phishing_for_emails,
   report_phishing_with_undo,
+  report_message_spam_with_undo,
+  report_single_message_spam,
   report_spam_with_retract,
   reportable_message,
 } = await import("./report_phishing");
@@ -428,5 +431,185 @@ describe("phishing reporting and service mail", () => {
       is_spam: true,
       is_trashed: false,
     });
+  });
+});
+
+describe("can_report_message_spam", () => {
+  it("offers report spam for received mail outside spam", () => {
+    expect(
+      can_report_message_spam({ item_type: "received", in_spam: false }),
+    ).toBe(true);
+  });
+
+  it("hides report spam in spam, for spam, own, sent, and service mail", () => {
+    expect(
+      can_report_message_spam({ item_type: "received", in_spam: true }),
+    ).toBe(false);
+    expect(
+      can_report_message_spam({
+        item_type: "received",
+        in_spam: false,
+        is_spam: true,
+      }),
+    ).toBe(false);
+    expect(
+      can_report_message_spam({
+        item_type: "received",
+        in_spam: false,
+        is_own_message: true,
+      }),
+    ).toBe(false);
+    expect(can_report_message_spam({ item_type: "sent", in_spam: false })).toBe(
+      false,
+    );
+    expect(
+      can_report_message_spam({
+        item_type: "received",
+        in_spam: false,
+        system_origin: true,
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("report_message_spam_with_undo", () => {
+  it("moves only the one message to spam and reports its sender", async () => {
+    const msg = make_message({ id: "m7", is_trashed: false });
+
+    expect(await report_message_spam_with_undo(msg, t)).toBe(true);
+    expect(update_item_metadata).toHaveBeenCalledTimes(1);
+    expect(update_item_metadata.mock.calls[0][0]).toBe("m7");
+    expect(update_item_metadata.mock.calls[0][2]).toEqual({
+      is_spam: true,
+      is_trashed: false,
+    });
+    expect(bulk_update_metadata_by_ids).not.toHaveBeenCalled();
+    expect(report_spam_sender).toHaveBeenCalledWith("sender@example.com");
+    expect(emit_mail_items_removed).toHaveBeenCalledWith({ ids: ["m7"] });
+    expect(show_action_toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: "common.message_marked_as_spam",
+        action_type: "spam",
+        email_ids: ["m7"],
+      }),
+    );
+  });
+
+  it("undo restores the folder, retracts the report, and calls back", async () => {
+    const on_restored = vi.fn();
+
+    await report_message_spam_with_undo(
+      make_message({ is_trashed: true }),
+      t,
+      on_restored,
+    );
+    await state.on_undo?.();
+
+    expect(update_item_metadata.mock.calls[1][2]).toEqual({
+      is_spam: false,
+      is_trashed: true,
+    });
+    expect(retract_spam_report).toHaveBeenCalledTimes(1);
+    expect(remove_spam_sender).not.toHaveBeenCalled();
+    expect(on_restored).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps undo available when the restore fails", async () => {
+    const on_restored = vi.fn();
+
+    state.undo_metadata_success = false;
+    await report_message_spam_with_undo(make_message(), t, on_restored);
+
+    expect(await state.on_undo?.()).toEqual({
+      message: "common.undo_failed",
+      tone: "error",
+      keep_undo: true,
+    });
+    expect(on_restored).not.toHaveBeenCalled();
+  });
+
+  it("does nothing for a message that is already spam", async () => {
+    expect(
+      await report_message_spam_with_undo(make_message({ is_spam: true }), t),
+    ).toBe(false);
+    expect(update_item_metadata).not.toHaveBeenCalled();
+    expect(show_action_toast).not.toHaveBeenCalled();
+  });
+
+  it("shows no undo when the move fails", async () => {
+    update_item_metadata.mockResolvedValueOnce({ success: false } as never);
+
+    expect(await report_message_spam_with_undo(make_message(), t)).toBe(false);
+    expect(report_spam_sender).not.toHaveBeenCalled();
+    expect(show_action_toast).not.toHaveBeenCalled();
+  });
+});
+
+describe("report_single_message_spam", () => {
+  const thread = () => [
+    make_message({ id: "a", timestamp: "2026-10-01T07:00:00.000Z" }),
+    make_message({ id: "b", timestamp: "2026-10-01T08:00:00.000Z" }),
+    make_message({ id: "c", timestamp: "2026-10-01T09:00:00.000Z" }),
+  ];
+
+  function run(id: string, open_id: string, messages = thread()) {
+    let current = messages;
+    const on_leave = vi.fn();
+    const set_thread_messages = (
+      update: (prev: DecryptedThreadMessage[]) => DecryptedThreadMessage[],
+    ) => {
+      current = update(current);
+    };
+    const promise = report_single_message_spam({
+      msg: messages.find((m) => m.id === id)!,
+      t,
+      thread_messages: messages,
+      set_thread_messages,
+      open_id,
+      on_leave,
+    });
+
+    return { promise, on_leave, ids: () => current.map((m) => m.id) };
+  }
+
+  it("removes only that message and stays on the conversation", async () => {
+    const r = run("a", "c");
+
+    expect(await r.promise).toBe(true);
+    expect(r.ids()).toEqual(["b", "c"]);
+    expect(r.on_leave).not.toHaveBeenCalled();
+  });
+
+  it("leaves the view when the reported message is the open one", async () => {
+    const r = run("c", "c");
+
+    await r.promise;
+    expect(r.on_leave).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the view when no messages remain", async () => {
+    const r = run("a", "x", [make_message({ id: "a" })]);
+
+    await r.promise;
+    expect(r.ids()).toEqual([]);
+    expect(r.on_leave).toHaveBeenCalledTimes(1);
+  });
+
+  it("undo puts the message back in order", async () => {
+    const r = run("b", "c");
+
+    await r.promise;
+    expect(r.ids()).toEqual(["a", "c"]);
+    await state.on_undo?.();
+    expect(r.ids()).toEqual(["a", "b", "c"]);
+  });
+
+  it("keeps the message and the view when the move fails", async () => {
+    update_item_metadata.mockResolvedValueOnce({ success: false } as never);
+    const r = run("a", "a");
+
+    expect(await r.promise).toBe(false);
+    expect(r.ids()).toEqual(["a", "b", "c"]);
+    expect(r.on_leave).not.toHaveBeenCalled();
   });
 });

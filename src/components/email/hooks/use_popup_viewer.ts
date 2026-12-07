@@ -1555,6 +1555,7 @@ export function use_popup_viewer({
     handle_per_message_print: actions.handle_per_message_print,
     handle_per_message_report_phishing:
       actions.handle_per_message_report_phishing,
+    handle_per_message_spam: actions.handle_per_message_spam,
     handle_per_message_not_spam: actions.handle_per_message_not_spam,
     handle_toggle_message_read: actions.handle_toggle_message_read,
   };

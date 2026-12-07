@@ -102,6 +102,7 @@ interface PopupEmailBodyProps {
   on_per_message_print: (msg: DecryptedThreadMessage) => void;
   on_per_message_report_phishing: (msg: DecryptedThreadMessage) => void;
   on_per_message_block_sender?: (msg: DecryptedThreadMessage) => void;
+  on_per_message_spam?: (msg: DecryptedThreadMessage) => void;
   on_per_message_not_spam?: (msg: DecryptedThreadMessage) => void;
   is_spam?: boolean;
   is_trashed?: boolean;
@@ -162,6 +163,7 @@ export function PopupEmailBody({
   on_per_message_print,
   on_per_message_report_phishing,
   on_per_message_block_sender,
+  on_per_message_spam,
   on_per_message_not_spam,
   is_spam,
   is_trashed,
@@ -385,6 +387,7 @@ export function PopupEmailBody({
                 });
               }}
               on_not_spam={is_spam ? on_per_message_not_spam : undefined}
+              on_spam={is_spam ? undefined : on_per_message_spam}
               on_print={on_per_message_print}
               on_reply={handle_inline_reply}
               on_reply_all={handle_inline_reply_all}

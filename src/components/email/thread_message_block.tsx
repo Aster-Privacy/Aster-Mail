@@ -51,11 +51,13 @@ import { use_thread_message_block } from "./use_thread_message_block";
 
 import { ReadToggleIcon } from "@/components/email/read_state_icons";
 import {
+  can_report_message_spam,
   phishing_menu_state,
   use_phishing_reported,
 } from "@/components/email/viewer_shared/report_phishing";
 import {
   NotSpamIcon,
+  ReportPhishingIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
 import { copy_text_or_throw } from "@/utils/copy_text";
@@ -149,6 +151,7 @@ export function ThreadMessageBlock(
     on_print,
     on_report_phishing,
     on_block_sender,
+    on_spam,
     on_not_spam,
     folders = [],
     message_folder_tokens,
@@ -184,6 +187,26 @@ export function ThreadMessageBlock(
     in_spam: !!on_not_spam,
     is_reported: phishing_reported,
   });
+  const show_report_spam =
+    !!on_spam &&
+    can_report_message_spam({
+      item_type: message.item_type,
+      is_own_message,
+      in_spam: !!on_not_spam,
+      is_spam: message.is_spam,
+      system_origin: message.system_origin,
+      is_external: message.is_external,
+    });
+  const show_not_spam = !!on_not_spam && phishing_menu.show_not_spam;
+  const show_report_phishing =
+    !!on_report_phishing && phishing_menu.report_phishing !== "hidden";
+  const show_block_sender =
+    !!on_block_sender && !is_own_message && is_spam_reportable(message);
+  const show_report_group =
+    show_report_spam ||
+    show_not_spam ||
+    show_report_phishing ||
+    show_block_sender;
   const forward_mail_as_attachment = use_forward_as_attachment();
   const {
     t,
@@ -763,7 +786,19 @@ export function ThreadMessageBlock(
                 <CodeBracketIcon className="w-4 h-4 me-2" />
                 {viewing_source ? t("mail.hide_source") : t("mail.view_source")}
               </DropdownMenuItem>
-              {on_not_spam && phishing_menu.show_not_spam && (
+              {show_report_group && <DropdownMenuSeparator />}
+              {show_report_spam && on_spam && (
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    on_spam(message);
+                  }}
+                >
+                  <ReportSpamIcon className="w-4 h-4 me-2" />
+                  {t("mail.report_spam")}
+                </DropdownMenuItem>
+              )}
+              {show_not_spam && on_not_spam && (
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.stopPropagation();
@@ -774,38 +809,33 @@ export function ThreadMessageBlock(
                   {t("mail.not_spam")}
                 </DropdownMenuItem>
               )}
-              {on_report_phishing &&
-                phishing_menu.report_phishing !== "hidden" && (
-                  <DropdownMenuItem
-                    disabled={phishing_menu.report_phishing === "reported"}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      on_report_phishing(message);
-                    }}
-                  >
-                    <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
-                    <span className="text-amber-500">
-                      {phishing_menu.report_phishing === "reported"
-                        ? t("common.reported_as_phishing")
-                        : t("common.report_phishing")}
-                    </span>
-                  </DropdownMenuItem>
-                )}
-              {on_block_sender &&
-                !is_own_message &&
-                is_spam_reportable(message) && (
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      on_block_sender(message);
-                    }}
-                  >
-                    <NoSymbolIcon className="w-4 h-4 me-2 text-red-500" />
-                    <span className="text-red-500">
-                      {t("mail.block_sender")}
-                    </span>
-                  </DropdownMenuItem>
-                )}
+              {show_report_phishing && on_report_phishing && (
+                <DropdownMenuItem
+                  disabled={phishing_menu.report_phishing === "reported"}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    on_report_phishing(message);
+                  }}
+                >
+                  <ReportPhishingIcon className="w-4 h-4 me-2 text-amber-500" />
+                  <span className="text-amber-500">
+                    {phishing_menu.report_phishing === "reported"
+                      ? t("common.reported_as_phishing")
+                      : t("common.report_phishing")}
+                  </span>
+                </DropdownMenuItem>
+              )}
+              {show_block_sender && on_block_sender && (
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    on_block_sender(message);
+                  }}
+                >
+                  <NoSymbolIcon className="w-4 h-4 me-2 text-red-500" />
+                  <span className="text-red-500">{t("mail.block_sender")}</span>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={(e) => {

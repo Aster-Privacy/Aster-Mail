@@ -48,6 +48,7 @@ import { conversation_has_unread_sibling } from "@/hooks/unread_read_delta";
 import {
   mark_message_not_spam,
   report_phishing_with_undo,
+  report_single_message_spam,
 } from "@/components/email/viewer_shared/report_phishing";
 import { reindex_ids } from "@/services/category_index";
 import { set_forward_mail_id } from "@/services/forward_store";
@@ -240,6 +241,26 @@ export function use_message_actions(
     [deps.on_dismiss, deps.email_id, deps.t],
   );
 
+  const handle_per_message_spam = useCallback(
+    async (msg: DecryptedThreadMessage) => {
+      await report_single_message_spam({
+        msg,
+        t: deps.t,
+        thread_messages: deps.thread_messages,
+        set_thread_messages: deps.set_thread_messages,
+        open_id: deps.email_id,
+        on_leave: deps.on_dismiss,
+      });
+    },
+    [
+      deps.on_dismiss,
+      deps.email_id,
+      deps.t,
+      deps.thread_messages,
+      deps.set_thread_messages,
+    ],
+  );
+
   const handle_per_message_not_spam = useCallback(
     async (msg: DecryptedThreadMessage) => {
       const moved = await mark_message_not_spam(msg, deps.t);
@@ -349,6 +370,7 @@ export function use_message_actions(
     handle_per_message_print,
     handle_per_message_view_source,
     handle_per_message_report_phishing,
+    handle_per_message_spam,
     handle_per_message_not_spam,
     handle_toggle_message_read,
   };

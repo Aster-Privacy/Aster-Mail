@@ -137,6 +137,22 @@ export function phishing_menu_state(input: {
   };
 }
 
+export function can_report_message_spam(input: {
+  item_type: string | null | undefined;
+  is_own_message?: boolean;
+  in_spam: boolean;
+  is_spam?: boolean;
+  system_origin?: boolean;
+  is_external?: boolean;
+}): boolean {
+  return (
+    !input.in_spam &&
+    input.is_spam !== true &&
+    can_report_phishing(input.item_type, input.is_own_message) &&
+    is_spam_reportable(input)
+  );
+}
+
 async function send_phishing_report(
   sender_email: string,
 ): Promise<SpamReportReceipt | null> {
@@ -301,6 +317,126 @@ export async function report_phishing_with_undo(
   });
 
   return "moved";
+}
+
+export async function report_message_spam_with_undo(
+  msg: DecryptedThreadMessage,
+  t: Translate,
+  on_restored?: () => void,
+): Promise<boolean> {
+  if (msg.is_spam === true || !is_spam_reportable(msg)) return false;
+
+  const previous = { is_spam: false, is_trashed: msg.is_trashed ?? false };
+  const result = await update_item_metadata(
+    msg.id,
+    {
+      encrypted_metadata: msg.encrypted_metadata,
+      metadata_nonce: msg.metadata_nonce,
+    },
+    { is_spam: true, is_trashed: false },
+  );
+
+  if (!result.success) {
+    show_toast(t("common.failed_to_mark_as_spam"), "error");
+
+    return false;
+  }
+
+  const retract_report = msg.sender_email
+    ? report_spam_with_retract(msg.sender_email)
+    : null;
+
+  announce_moved_to_spam([msg.id]);
+
+  let undone = false;
+
+  show_action_toast({
+    message: t("common.message_marked_as_spam"),
+    action_type: "spam",
+    email_ids: [msg.id],
+    on_undo: async () => {
+      if (undone) return;
+      const undo_result = await update_item_metadata(
+        msg.id,
+        {
+          encrypted_metadata: result.encrypted?.encrypted_metadata,
+          metadata_nonce: result.encrypted?.metadata_nonce,
+        },
+        previous,
+      );
+
+      if (!undo_result.success) {
+        return {
+          message: t("common.undo_failed"),
+          tone: "error" as const,
+          keep_undo: true,
+        };
+      }
+      undone = true;
+      void retract_report?.();
+      emit_mail_item_updated({ id: msg.id, ...previous });
+      announce_restored([msg.id]);
+      on_restored?.();
+    },
+  });
+
+  return true;
+}
+
+export function without_thread_message(
+  messages: DecryptedThreadMessage[],
+  id: string,
+): DecryptedThreadMessage[] {
+  return messages.some((m) => m.id === id)
+    ? messages.filter((m) => m.id !== id)
+    : messages;
+}
+
+export function with_thread_message(
+  messages: DecryptedThreadMessage[],
+  msg: DecryptedThreadMessage,
+): DecryptedThreadMessage[] {
+  if (messages.some((m) => m.id === msg.id)) return messages;
+
+  return [...messages, { ...msg, is_spam: false }].sort(
+    (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+  );
+}
+
+export interface SingleMessageSpamInput {
+  msg: DecryptedThreadMessage;
+  t: Translate;
+  thread_messages: DecryptedThreadMessage[];
+  set_thread_messages: (
+    update: (prev: DecryptedThreadMessage[]) => DecryptedThreadMessage[],
+  ) => void;
+  open_id: string | null | undefined;
+  on_leave: () => void;
+}
+
+export async function report_single_message_spam({
+  msg,
+  t,
+  thread_messages,
+  set_thread_messages,
+  open_id,
+  on_leave,
+}: SingleMessageSpamInput): Promise<boolean> {
+  const moved = await report_message_spam_with_undo(msg, t, () =>
+    set_thread_messages((prev) => with_thread_message(prev, msg)),
+  );
+
+  if (!moved) return false;
+
+  set_thread_messages((prev) => without_thread_message(prev, msg.id));
+
+  const remaining = thread_messages.filter(
+    (m) => m.id !== msg.id && m.is_spam !== true,
+  );
+
+  if (msg.id === open_id || remaining.length === 0) on_leave();
+
+  return true;
 }
 
 function one_per_sender(emails: InboxEmail[]): InboxEmail[] {

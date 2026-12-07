@@ -105,7 +105,7 @@ vi.mock("@/contexts/preferences_context", () => ({
 }));
 
 const { DEFAULT_PREFERENCES } = await import("@/services/api/preferences");
-const { NotSpamIcon, ReportSpamIcon } =
+const { NotSpamIcon, ReportPhishingIcon, ReportSpamIcon } =
   await import("@/components/email/spam_action_icons");
 const { ThreadMessageBlock } = await import("./thread_message_block");
 
@@ -171,6 +171,7 @@ function menu_icon(label: string): string | undefined {
 function render_block(
   handlers: Partial<{
     on_report_phishing: (msg: DecryptedThreadMessage) => void;
+    on_spam: (msg: DecryptedThreadMessage) => void;
     on_not_spam: (msg: DecryptedThreadMessage) => void;
   }>,
 ): void {
@@ -190,13 +191,23 @@ function render_block(
 
 describe("ThreadMessageBlock message menu spam icons", () => {
   it("uses the shared report spam icon for the message's report spam entry", () => {
+    render_block({ on_spam: vi.fn() });
+
+    expect(menu_icon("mail.report_spam")).toBeDefined();
+    expect(menu_icon("mail.report_spam")).toBe(icon_markup(ReportSpamIcon));
+  });
+
+  it("gives report phishing its own icon, distinct from report spam", () => {
     const on_report_phishing = vi.fn();
 
-    render_block({ on_report_phishing });
+    render_block({ on_report_phishing, on_spam: vi.fn() });
 
     expect(menu_icon("common.report_phishing")).toBeDefined();
     expect(menu_icon("common.report_phishing")).toBe(
-      icon_markup(ReportSpamIcon),
+      icon_markup(ReportPhishingIcon),
+    );
+    expect(menu_icon("common.report_phishing")).not.toBe(
+      menu_icon("mail.report_spam"),
     );
   });
 

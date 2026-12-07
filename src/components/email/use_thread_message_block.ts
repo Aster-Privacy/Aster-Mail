@@ -155,6 +155,7 @@ export interface ThreadMessageBlockProps {
   on_view_source?: (message: DecryptedThreadMessage) => void;
   on_report_phishing?: (message: DecryptedThreadMessage) => void;
   on_block_sender?: (message: DecryptedThreadMessage) => void;
+  on_spam?: (message: DecryptedThreadMessage) => void;
   on_not_spam?: (message: DecryptedThreadMessage) => void;
   folders?: { id: string; name: string; color: string; depth?: number }[];
   message_folder_tokens?: string[];

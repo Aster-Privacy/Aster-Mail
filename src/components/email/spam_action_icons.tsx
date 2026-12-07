@@ -20,9 +20,14 @@
 //
 import type { SVGProps } from "react";
 
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import {
+  ExclamationTriangleIcon,
+  ShieldExclamationIcon,
+} from "@heroicons/react/24/outline";
 
 export const ReportSpamIcon = ExclamationTriangleIcon;
+
+export const ReportPhishingIcon = ShieldExclamationIcon;
 
 export function NotSpamIcon(props: SVGProps<SVGSVGElement>) {
   return (

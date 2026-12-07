@@ -447,6 +447,7 @@ export function use_email_detail() {
     handle_per_message_view_source: actions.handle_per_message_view_source,
     handle_per_message_report_phishing:
       actions.handle_per_message_report_phishing,
+    handle_per_message_spam: actions.handle_per_message_spam,
     handle_per_message_not_spam: actions.handle_per_message_not_spam,
     handle_toggle_message_read: actions.handle_toggle_message_read,
     tracking_report,

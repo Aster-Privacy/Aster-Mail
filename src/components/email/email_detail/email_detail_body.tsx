@@ -81,6 +81,7 @@ interface EmailDetailBodyProps {
   handle_per_message_print: (msg: DecryptedThreadMessage) => void;
   handle_per_message_view_source: (msg: DecryptedThreadMessage) => void;
   handle_per_message_report_phishing: (msg: DecryptedThreadMessage) => void;
+  handle_per_message_spam?: (msg: DecryptedThreadMessage) => void;
   handle_per_message_not_spam?: (msg: DecryptedThreadMessage) => void;
   handle_toggle_message_read: (message_id: string, next_read: boolean) => void;
   handle_edit_thread_draft: (draft: DraftWithContent) => void;
@@ -111,6 +112,7 @@ export function EmailDetailBody({
   handle_per_message_print,
   handle_per_message_view_source,
   handle_per_message_report_phishing,
+  handle_per_message_spam,
   handle_per_message_not_spam,
   handle_toggle_message_read,
   handle_edit_thread_draft,
@@ -394,6 +396,7 @@ export function EmailDetailBody({
               on_not_spam={
                 mail_item?.is_spam ? handle_per_message_not_spam : undefined
               }
+              on_spam={mail_item?.is_spam ? undefined : handle_per_message_spam}
               on_print={handle_per_message_print}
               on_reply={handle_inline_reply}
               on_reply_all={handle_inline_reply_all}

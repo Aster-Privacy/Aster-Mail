@@ -52,6 +52,7 @@ import {
 } from "@/components/email/read_state_icons";
 import {
   NotSpamIcon,
+  ReportPhishingIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
 import { use_i18n } from "@/lib/i18n/context";
@@ -455,36 +456,35 @@ export function ViewerToolbarActions({
         </Tooltip>
       )}
 
-      {is_advanced &&
-        (is_spam && on_not_spam ? (
-          <Tooltip tip={t("mail.not_spam")}>
-            <Button
-              aria-label={t("mail.not_spam")}
-              className={btn_base}
-              disabled={is_spam_loading}
-              size="icon"
-              style={muted_style}
-              variant="ghost"
-              onClick={on_not_spam}
-            >
-              <NotSpamIcon className={icon_size} />
-            </Button>
-          </Tooltip>
-        ) : on_spam ? (
-          <Tooltip tip={t("mail.report_spam")}>
-            <Button
-              aria-label={t("mail.report_spam")}
-              className={btn_spam}
-              disabled={is_spam_loading}
-              size="icon"
-              style={muted_style}
-              variant="ghost"
-              onClick={on_spam}
-            >
-              <ReportSpamIcon className={icon_size} />
-            </Button>
-          </Tooltip>
-        ) : null)}
+      {is_spam && on_not_spam ? (
+        <Tooltip tip={t("mail.not_spam")}>
+          <Button
+            aria-label={t("mail.not_spam")}
+            className={btn_base}
+            disabled={is_spam_loading}
+            size="icon"
+            style={muted_style}
+            variant="ghost"
+            onClick={on_not_spam}
+          >
+            <NotSpamIcon className={icon_size} />
+          </Button>
+        </Tooltip>
+      ) : on_spam ? (
+        <Tooltip tip={t("mail.report_spam")}>
+          <Button
+            aria-label={t("mail.report_spam")}
+            className={btn_spam}
+            disabled={is_spam_loading}
+            size="icon"
+            style={muted_style}
+            variant="ghost"
+            onClick={on_spam}
+          >
+            <ReportSpamIcon className={icon_size} />
+          </Button>
+        </Tooltip>
+      ) : null}
 
       <Tooltip tip={trash_label}>
         <Button
@@ -621,7 +621,7 @@ export function ViewerToolbarActions({
               disabled={is_phishing_reported}
               onClick={on_report_phishing}
             >
-              <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
+              <ReportPhishingIcon className="w-4 h-4 me-2 text-amber-500" />
               <span className="text-amber-500">
                 {is_phishing_reported
                   ? t("common.reported_as_phishing")

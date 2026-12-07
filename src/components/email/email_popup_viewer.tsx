@@ -452,6 +452,11 @@ export function EmailPopupViewer({
             ? viewer.handle_per_message_not_spam
             : undefined
         }
+        on_per_message_spam={
+          viewer.mail_item?.is_spam
+            ? undefined
+            : (msg) => request_spam(() => viewer.handle_per_message_spam(msg))
+        }
         on_per_message_print={viewer.handle_per_message_print}
         on_per_message_reply={viewer.handle_per_message_reply}
         on_per_message_reply_all={viewer.handle_per_message_reply_all}

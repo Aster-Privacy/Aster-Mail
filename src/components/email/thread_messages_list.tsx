@@ -152,6 +152,7 @@ interface ThreadMessagesListProps {
   on_view_source?: (message: DecryptedThreadMessage) => void;
   on_report_phishing?: (message: DecryptedThreadMessage) => void;
   on_block_sender?: (message: DecryptedThreadMessage) => void;
+  on_spam?: (message: DecryptedThreadMessage) => void;
   on_not_spam?: (message: DecryptedThreadMessage) => void;
   bin_source?: "trash" | "spam";
   hide_counter?: boolean;
@@ -228,6 +229,7 @@ export const ThreadMessagesList = forwardRef<
     on_view_source,
     on_report_phishing,
     on_block_sender,
+    on_spam,
     on_not_spam,
     bin_source,
     hide_counter = false,
@@ -556,8 +558,7 @@ export const ThreadMessagesList = forwardRef<
 
   useEffect(() => {
     const handle_item_updated = (event: Event) => {
-      const detail = (event as CustomEvent<MailItemUpdatedEventDetail>)
-        .detail;
+      const detail = (event as CustomEvent<MailItemUpdatedEventDetail>).detail;
 
       if (!detail || detail.is_read === undefined) return;
       if (!messages_ref.current.some((m) => m.id === detail.id)) return;
@@ -1213,6 +1214,7 @@ export const ThreadMessagesList = forwardRef<
         on_manual_unsubscribed={is_last ? on_manual_unsubscribed : undefined}
         on_move_to_folder={handle_move_to_folder}
         on_not_spam={on_not_spam}
+        on_spam={on_spam}
         on_print={on_print}
         on_reply={on_reply}
         on_reply_all={on_reply_all}

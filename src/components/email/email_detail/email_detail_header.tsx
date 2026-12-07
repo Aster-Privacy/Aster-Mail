@@ -34,7 +34,10 @@ import {
 } from "@heroicons/react/24/outline";
 import { Button, IslandIconButton, Tooltip } from "@aster/ui";
 
-import { ReportSpamIcon } from "@/components/email/spam_action_icons";
+import {
+  ReportPhishingIcon,
+  ReportSpamIcon,
+} from "@/components/email/spam_action_icons";
 import { leave_email_detail } from "@/components/email/email_detail/use_email_detail_shortcuts";
 import { MobileMenuButton } from "@/components/layout/sidebar";
 import {
@@ -244,7 +247,7 @@ export function EmailDetailHeader({
                 disabled={is_phishing_reported}
                 onClick={handle_report_phishing}
               >
-                <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
+                <ReportPhishingIcon className="w-4 h-4 me-2 text-amber-500" />
                 <span className="text-amber-500">
                   {is_phishing_reported
                     ? t("common.reported_as_phishing")
