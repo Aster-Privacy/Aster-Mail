@@ -92,6 +92,7 @@ interface ServerVaultView {
   vault_nonce?: string;
   vault_sha256?: string;
   vault_recovered_write_count?: number;
+  vault_format?: number;
 }
 
 export interface ServerVaultSnapshot {
@@ -105,6 +106,7 @@ export interface FetchedVault {
   vault_nonce: string;
   vault_sha256: string | null;
   vault_recovered_write_count?: number;
+  vault_format?: number;
 }
 
 export type FetchResult =
@@ -479,6 +481,9 @@ export async function fetch_latest_vault(): Promise<FetchResult> {
         vault_nonce: data.vault_nonce,
         vault_sha256: data.vault_sha256 ?? null,
         vault_recovered_write_count: data.vault_recovered_write_count,
+        ...(typeof data.vault_format === "number"
+          ? { vault_format: data.vault_format }
+          : {}),
       },
     };
   } catch {
@@ -518,6 +523,15 @@ export interface LatestVault {
   vault_sha256: string | null;
   encrypted_vault: string;
   vault_nonce: string;
+  server_vault_format?: number;
+}
+
+export function latest_vault_format(latest: LatestVault): number {
+  return Math.max(
+    latest.vault.vault_format ?? 1,
+    latest.vault.data_kek ? MASTER_KEY_VAULT_FORMAT : 1,
+    latest.server_vault_format ?? 1,
+  );
 }
 
 export async function read_latest_vault(
@@ -535,6 +549,9 @@ export async function read_latest_vault(
         vault_sha256: fetched.snapshot.vault_sha256,
         encrypted_vault: fetched.snapshot.encrypted_vault,
         vault_nonce: fetched.snapshot.vault_nonce,
+        ...(fetched.snapshot.vault_format !== undefined
+          ? { server_vault_format: fetched.snapshot.vault_format }
+          : {}),
       }
     : null;
 }
@@ -675,6 +692,7 @@ async function write_once(
     merged.vault_format ?? 1,
     request.vault_format ?? 1,
     merged.data_kek ? MASTER_KEY_VAULT_FORMAT : 1,
+    fetched.kind === "ok" ? (fetched.snapshot.vault_format ?? 1) : 1,
   );
   const expected_vault_sha256 =
     fetched.kind === "ok" ? fetched.snapshot.vault_sha256 : null;

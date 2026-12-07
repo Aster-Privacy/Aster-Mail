@@ -86,8 +86,12 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
 
 vi.mock("@/services/crypto/vault_cas_write", async () => {
   const store = await import("@/services/crypto/memory_key_store");
+  const actual = await vi.importActual<
+    typeof import("@/services/crypto/vault_cas_write")
+  >("@/services/crypto/vault_cas_write");
 
   return {
+    latest_vault_format: actual.latest_vault_format,
     read_latest_vault: vi.fn(async () => {
       const vault = store.get_vault_from_memory();
 
@@ -1415,6 +1419,91 @@ describe("RecoveryCodesModal", () => {
       );
     }
     expect(on_saved).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves required codes for a master key vault that does not declare its format", async () => {
+    vi.useRealTimers();
+    mocked_save.mockImplementation(async (...args) => {
+      const options = args[4] as { vault_format?: number };
+
+      return (options.vault_format ?? 1) < 2
+        ? ({
+            error: "client upgrade required",
+            status: 409,
+            server_code: "CLIENT_UPGRADE_REQUIRED",
+          } as never)
+        : ({ data: { success: true } } as never);
+    });
+
+    const { vault_format: _omitted, ...undeclared } = vault_fixture;
+
+    vi.mocked(read_latest_vault).mockImplementation(async () => ({
+      vault: { ...undeclared, recovery_codes: OLDER_CODES } as never,
+      vault_sha256: "sha",
+      encrypted_vault: "stored-vault",
+      vault_nonce: "stored-nonce",
+    }));
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(mocked_save.mock.calls[0][4]).toMatchObject({ vault_format: 2 });
+    expect(on_saved).toHaveBeenCalledTimes(1);
+    expect(mocked_store_vault).toHaveBeenCalledWith(
+      expect.objectContaining({ vault_format: 2 }),
+      expect.any(String),
+      "user-1",
+    );
+  });
+
+  it("sends the format the server stores when the vault names none", async () => {
+    vi.useRealTimers();
+
+    const {
+      vault_format: _omitted,
+      data_kek: _no_kek,
+      ...bare
+    } = vault_fixture;
+
+    vi.mocked(read_latest_vault).mockImplementation(async () => ({
+      vault: { ...bare, recovery_codes: OLDER_CODES } as never,
+      vault_sha256: "sha",
+      encrypted_vault: "stored-vault",
+      vault_nonce: "stored-nonce",
+      server_vault_format: 2,
+    }));
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => on_close.mock.calls.length === 1);
+
+    expect(mocked_save.mock.calls[0][4]).toMatchObject({ vault_format: 2 });
+  });
+
+  it("stops at once and offers Not now when the server refuses the vault format", async () => {
+    vi.useRealTimers();
+    mocked_save.mockResolvedValue({
+      error: "client upgrade required",
+      status: 409,
+      server_code: "CLIENT_UPGRADE_REQUIRED",
+    } as never);
+
+    await open_required_codes();
+    await confirm_codes_saved();
+    await wait_for_password_step();
+    await submit_password(REQUIRED_ACTION);
+    await wait_until(() => has_button("common.not_now"));
+
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain("errors.client_upgrade_required");
+    expect(on_saved).not.toHaveBeenCalled();
+    expect(mocked_store_vault).not.toHaveBeenCalled();
   });
 
   it("does not replace again when the account already has current codes", async () => {
