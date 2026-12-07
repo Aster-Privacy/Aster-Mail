@@ -420,6 +420,7 @@ export interface PlanChangePreviewResponse {
   discount_amount_off_cents?: number | null;
   discount_duration?: string | null;
   discount_duration_in_months?: number | null;
+  current_discount_ends?: boolean;
 }
 
 export async function preview_plan_change(
@@ -910,9 +911,13 @@ export async function record_yearly_switch_click(): Promise<void> {
   await api_client.post("/payments/v1/yearly-switch-click", {});
 }
 
-export async function switch_billing_interval(billing_interval: string) {
+export async function switch_billing_interval(
+  billing_interval: string,
+  end_discount: boolean = false,
+) {
   return api_client.post<SwitchBillingResponse>("/payments/v1/switch-billing", {
     billing_interval,
+    end_discount,
   });
 }
 

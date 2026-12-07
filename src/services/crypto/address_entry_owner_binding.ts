@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 import type { EncryptedVault } from "./key_manager";
 
-import { bytesToHex } from "@noble/hashes/utils";
+import { bytesToHex } from "@noble/hashes/utils.js";
 
 import { get_recipient_public_key } from "../api/keys";
 
@@ -30,7 +30,10 @@ import {
 } from "./address_identity_entry";
 import { base64_to_array } from "./base64";
 import { owner_signing_key } from "./handshake_keys/bundle_signing";
-import { sign_cleartext, verify_prekey_signature } from "./key_manager_pgp_signing";
+import {
+  sign_cleartext,
+  verify_prekey_signature,
+} from "./key_manager_pgp_signing";
 import { get_passphrase_from_memory } from "./memory_key_store";
 import {
   check_owner_key_pin,
@@ -39,7 +42,10 @@ import {
 
 const OWNER_BINDING_LABEL = "aster/ratchet/address-owner/v1";
 
-type EntryKeys = Omit<SignedAddressEntry, "address" | "signed_prekey_signature">;
+type EntryKeys = Omit<
+  SignedAddressEntry,
+  "address" | "signed_prekey_signature"
+>;
 
 export function address_owner_binding_text(
   form: string,
@@ -67,24 +73,24 @@ export async function sign_entry_owner(
   }
 }
 
-export async function verify_entry_owner(
+export interface EntryOwnerVerdict {
+  status: OwnerKeyPinStatus;
+  owner_public_key: string;
+}
+
+export async function is_entry_signed_by_owner(
   pin_id: string,
-  username: string,
   entry: EntryKeys & { owner_signature?: string | null },
-): Promise<OwnerKeyPinStatus | null> {
-  if (!entry.owner_signature) return null;
-
-  const owner_key = await get_recipient_public_key(username, pin_id);
-  const owner_public_key = owner_key.data?.public_key;
-
-  if (!owner_public_key) return null;
+  owner_public_key: string,
+): Promise<boolean> {
+  if (!entry.owner_signature) return false;
 
   let armored: string;
 
   try {
     armored = new TextDecoder().decode(base64_to_array(entry.owner_signature));
   } catch {
-    return null;
+    return false;
   }
 
   for (const form of address_entry_forms(pin_id)) {
@@ -95,13 +101,34 @@ export async function verify_entry_owner(
         owner_public_key,
       )
     ) {
-      return check_owner_key_pin(
-        pin_id,
-        owner_public_key,
-        entry.kem_identity_key,
-      );
+      return true;
     }
   }
 
-  return null;
+  return false;
+}
+
+export async function verify_entry_owner(
+  pin_id: string,
+  username: string,
+  entry: EntryKeys & { owner_signature?: string | null },
+): Promise<EntryOwnerVerdict | null> {
+  if (!entry.owner_signature) return null;
+
+  const owner_key = await get_recipient_public_key(username, pin_id);
+  const owner_public_key = owner_key.data?.public_key;
+
+  if (!owner_public_key) return null;
+  if (!(await is_entry_signed_by_owner(pin_id, entry, owner_public_key))) {
+    return null;
+  }
+
+  const status = await check_owner_key_pin(
+    pin_id,
+    owner_public_key,
+    entry.kem_identity_key,
+    false,
+  );
+
+  return { status, owner_public_key };
 }

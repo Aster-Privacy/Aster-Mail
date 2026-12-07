@@ -22,8 +22,9 @@ import type { AlertProps } from "@/components/register/register_types";
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { Island, IslandRow } from "@aster/ui";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { use_should_reduce_motion } from "@/provider";
@@ -32,20 +33,21 @@ import {
   page_transition,
 } from "@/components/register/register_types";
 
-export const Alert = ({ message, is_dark }: AlertProps) => {
+export const Alert = ({ message }: AlertProps) => {
   const reduce_motion = use_should_reduce_motion();
 
   return (
     <motion.div
       animate={{ opacity: 1 }}
-      className="w-full mt-6"
+      className="mt-5 w-full"
       exit={{ opacity: 0 }}
       initial={reduce_motion ? false : { opacity: 0 }}
       transition={{ duration: reduce_motion ? 0 : 0.15 }}
     >
       <p
-        className="text-sm text-center"
-        style={{ color: is_dark ? "#f87171" : "#dc2626" }}
+        className="text-start text-sm"
+        role="alert"
+        style={{ color: "var(--color-danger)" }}
       >
         {message}
       </p>
@@ -69,13 +71,25 @@ export const CopyIcon = () => (
   </svg>
 );
 
+type StepShellWidth = "narrow" | "wide" | "full";
+
 interface StepShellProps {
   step_key: string;
   title: string;
-  subtitle: string;
+  subtitle?: React.ReactNode;
   children: React.ReactNode;
   wide?: boolean;
+  width?: StepShellWidth;
+  header_trailing?: React.ReactNode;
+  on_back?: () => void;
+  back_label?: string;
 }
+
+const SHELL_WIDTHS: Record<StepShellWidth, string> = {
+  narrow: "max-w-[400px]",
+  wide: "max-w-[520px]",
+  full: "max-w-[1080px]",
+};
 
 export const StepShell = ({
   step_key,
@@ -83,33 +97,136 @@ export const StepShell = ({
   subtitle,
   children,
   wide = false,
-}: StepShellProps) => (
-  <motion.div
-    key={step_key}
-    animate="animate"
-    className={`w-full ${wide ? "max-w-[520px]" : "max-w-[400px]"}`}
-    exit="exit"
-    initial="initial"
-    transition={page_transition}
-    variants={page_variants}
-  >
-    <div className="flex flex-col items-start px-4 text-start">
-      <img
-        alt="Aster"
-        className="h-7 select-none"
-        decoding="async"
-        draggable={false}
-        src="/text_logo.png"
+  width,
+  header_trailing,
+  on_back,
+  back_label,
+}: StepShellProps) => {
+  const reduce_motion = use_should_reduce_motion();
+  const resolved_width = width ?? (wide ? "wide" : "narrow");
+
+  React.useEffect(() => {
+    const previous = document.title;
+
+    document.title = `${title} - Aster`;
+
+    return () => {
+      document.title = previous;
+    };
+  }, [title]);
+
+  return (
+    <motion.div
+      key={step_key}
+      animate="animate"
+      className={cn("w-full", SHELL_WIDTHS[resolved_width])}
+      exit="exit"
+      initial={reduce_motion ? false : "initial"}
+      transition={reduce_motion ? { duration: 0 } : page_transition}
+      variants={page_variants}
+    >
+      <div className="flex w-full flex-col items-start px-4 text-start">
+        <div className="flex w-full items-center justify-between gap-3">
+          <img
+            alt="Aster"
+            className="h-10 select-none"
+            decoding="async"
+            draggable={false}
+            src="/text_logo.png"
+          />
+          {header_trailing}
+        </div>
+        <h1 className="mt-5 select-none text-base font-semibold text-txt-primary">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="mt-1.5 select-none text-sm leading-relaxed text-txt-tertiary">
+            {subtitle}
+          </p>
+        )}
+        <div className="mt-5 w-full">{children}</div>
+        {on_back && (
+          <OnboardingButton
+            className="mt-2"
+            variant="secondary"
+            onClick={on_back}
+          >
+            {back_label}
+          </OnboardingButton>
+        )}
+      </div>
+    </motion.div>
+  );
+};
+
+interface OptionListItem {
+  id: string;
+  label: React.ReactNode;
+  description?: React.ReactNode;
+  icon?: React.ReactNode;
+  value?: React.ReactNode;
+  on_press?: () => void;
+  href?: string;
+  disabled?: boolean;
+  trailing?: React.ReactNode;
+}
+
+interface OptionListProps {
+  items: OptionListItem[];
+  aria_label?: string;
+}
+
+export const OptionList = ({ items, aria_label }: OptionListProps) => (
+  <Island divided aria-label={aria_label} role="group">
+    {items.map((item) => (
+      <IslandRow
+        key={item.id}
+        chevron={!item.trailing}
+        description={item.description}
+        disabled={item.disabled}
+        href={item.href}
+        icon={item.icon}
+        label={item.label}
+        on_press={item.on_press}
+        rel={item.href ? "noopener noreferrer" : undefined}
+        target={item.href ? "_blank" : undefined}
+        trailing={item.trailing}
+        value={item.value}
       />
-      <h1 className="mt-5 select-none text-base font-semibold text-txt-primary">
-        {title}
-      </h1>
-      <p className="mt-1.5 select-none text-sm leading-relaxed text-txt-tertiary">
-        {subtitle}
-      </p>
-      <div className="mt-5 w-full">{children}</div>
+    ))}
+  </Island>
+);
+
+interface OnboardingNoteProps {
+  children: React.ReactNode;
+  icon?: React.ReactNode;
+  tone?: "default" | "warning";
+  className?: string;
+}
+
+export const OnboardingNote = ({
+  children,
+  icon,
+  tone = "default",
+  className,
+}: OnboardingNoteProps) => (
+  <Island
+    className={cn("flex items-start gap-3", className)}
+    padding="md"
+    tone={tone}
+  >
+    {icon && (
+      <span
+        aria-hidden="true"
+        className="mt-[1px] flex h-5 w-5 flex-shrink-0 items-center justify-center text-txt-secondary [&>svg]:h-5 [&>svg]:w-5"
+      >
+        {icon}
+      </span>
+    )}
+    <div className="min-w-0 text-[13.5px] leading-5 text-txt-secondary">
+      {children}
     </div>
-  </motion.div>
+  </Island>
 );
 
 type OnboardingButtonVariant = "primary" | "secondary";
@@ -166,6 +283,48 @@ export const OnboardingInput = React.forwardRef<
 
 OnboardingInput.displayName = "OnboardingInput";
 
+interface OnboardingFieldProps {
+  label: string;
+  html_for: string;
+  hint?: React.ReactNode;
+  error?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}
+
+export const OnboardingField = ({
+  label,
+  html_for,
+  hint,
+  error,
+  children,
+  className,
+}: OnboardingFieldProps) => (
+  <div className={cn("aster_field", className)}>
+    <label className="aster_field_label" htmlFor={html_for}>
+      {label}
+    </label>
+    {children}
+    {error ? (
+      <p
+        className="px-1 text-[13px] leading-5"
+        id={`${html_for}_error`}
+        role="alert"
+        style={{ color: "var(--color-danger)" }}
+      >
+        {error}
+      </p>
+    ) : hint ? (
+      <p
+        className="px-1 text-[13px] leading-5 text-txt-muted"
+        id={`${html_for}_hint`}
+      >
+        {hint}
+      </p>
+    ) : null}
+  </div>
+);
+
 interface SkipLinkProps {
   label: string;
   on_click: () => void;
@@ -174,7 +333,7 @@ interface SkipLinkProps {
 
 export const SkipLink = ({ label, on_click, disabled }: SkipLinkProps) => (
   <button
-    className="mt-4 w-full text-center text-sm text-txt-tertiary transition-colors hover:text-txt-primary disabled:opacity-50"
+    className="mx-auto mt-4 flex min-h-[40px] w-full items-center justify-center rounded-[10px] text-center text-[14px] font-medium text-txt-secondary transition-colors hover:text-txt-primary disabled:opacity-50"
     disabled={disabled}
     type="button"
     onClick={on_click}

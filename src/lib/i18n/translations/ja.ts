@@ -34,6 +34,7 @@ export const ja = {
     safety_number_mark_verified: "確認済みにする",
     safety_number_clear: "確認を解除",
     safety_number_save_failed: "確認を保存できませんでした。もう一度お試しください。",
+    safety_number_unbound: "この連絡先の暗号化キーがアカウントと一致しないため、この安全番号はまだ確認できません。メッセージを送信してから、もう一度お試しください。",
     couldnt_load: "読み込めませんでした。",
     try_again_action: "再試行",
     merge_primary_label: "メイン",
@@ -1352,6 +1353,14 @@ export const ja = {
     all_accounts: "すべてのアカウント",
     failed_to_rotate_keys:
       "鍵の更新を完了できませんでした。もう一度お試しください。以前の鍵は引き続き使え、データは安全です。",
+    rotation_plan_required:
+      "現在のプランにはカスタムキーローテーションが含まれていません。キーをローテーションするにはプランをアップグレードしてください。",
+    rotation_keys_rejected:
+      "Aster が新しいキーを受け付けられませんでした。アプリを再読み込みして、もう一度お試しください。",
+    rotation_server_unavailable:
+      "Aster に接続できません。接続を確認して、もう一度お試しください。",
+    rotation_key_generation_failed:
+      "お使いのデバイスで新しいキーを作成できませんでした。ほかのタブを閉じて、もう一度お試しください。",
     read: "既読",
     or_conjunction: "または",
     press_label: "押す",
@@ -1973,6 +1982,9 @@ export const ja = {
       "Aster はパスワードでメールを暗号化するため、誰もパスワードを再設定できません。アクセスを保つために復旧用メールアドレスを追加してください。",
     recovery_reminder_action: "復旧用メールを追加",
     recovery_reminder_later: "あとで",
+    two_factor_prompt_banner: "二要素認証でアカウントを保護しましょう。",
+    two_factor_prompt_action: "オンにする",
+    two_factor_prompt_later: "後で",
     recovery_codes_reminder_title: "リカバリーコードを保存",
     recovery_codes_reminder_body:
       "Aster はパスワードでメールを暗号化するため、誰もパスワードを再設定できません。暗号化されたメールに戻る手段はリカバリーコードだけです。",
@@ -4385,6 +4397,8 @@ export const ja = {
       "このセッションは別のネットワークまたはブラウザで開始されたため、Aster Mail はパスワードを変更しませんでした。変更するには、サインアウトしてから再度サインインし、もう一度お試しください。",
     password_change_identity_continuity_required:
       "変更すると以前のメッセージに必要な暗号鍵が削除されるため、Aster Mail はパスワードを変更しませんでした。もう一度試すには、サインアウトしてから再度サインインし、パスワードを変更してください。",
+    password_change_data_not_carried:
+      "暗号化されたデータの一部を引き継げなかったため、Aster Mail はパスワードを変更しませんでした。失われたデータはありません。もう一度試すには、サインアウトして再度サインインし、パスワードを変更してください。",
     password_change_vault_changed:
       "パスワードの変更中に別のデバイスで暗号鍵が変更されたため、Aster Mail はパスワードを変更しませんでした。もう一度お試しください。",
     password_change_code_hint:
@@ -4667,6 +4681,9 @@ export const ja = {
     compose_default_font_color_picker_label: "デフォルトの文字色を選択",
     compose_default_font_color_theme: "テーマのデフォルト",
     compose_default_font_color_reset: "テーマのデフォルトを使用",
+    compose_spellcheck: "スペルチェック",
+    compose_spellcheck_description:
+      "入力中に件名と本文のスペルミスに下線を表示します。",
     reply_defaults_title: "返信",
     reply_defaults_description: "新しい返信の開始内容を選択します。",
     reply_include_quoted: "引用文を含める",
@@ -5794,6 +5811,57 @@ export const ja = {
     special_offer_billing_period: "請求期間",
     special_offer_black_friday_title: "ブラックフライデー:{{months}}か月間{{percent}}%オフ",
     special_offer_black_friday_body: "年間プラン、またはStar以外の月間プランを、最初の{{months}}か月間{{percent}}%オフでご利用いただけます。",
+    holiday_offer_hero_off: "オフ",
+    holiday_offer_hero_gift: "Asterの1年分ギフトが",
+    holiday_offer_hero_first_months: "最初の{{months}}か月間",
+    holiday_offer_title: "ホリデーオファー: {{months}}か月間{{percent}}%オフ",
+    holiday_offer_body: "年間プラン、またはStar以外の月間プランを、最初の{{months}}か月間{{percent}}%オフでご利用いただけます。",
+    holiday_offer_mode_label: "オファーの対象",
+    holiday_offer_for_me: "自分用",
+    holiday_offer_as_gift: "ギフトとして",
+    holiday_gift_title: "ホリデーギフト: Aster 1年分が{{percent}}%オフ",
+    holiday_gift_body: "Aster 1年分を{{percent}}%オフで贈れます。お支払いは1回のみで、1年間すべてを相手が使えます。",
+    holiday_gift_choose_plan: "贈るプランを選択",
+    holiday_gift_for_one_year: "1年間",
+    holiday_gift_cta: "{{plan}}を{{price}}で贈る",
+    holiday_gift_fine_print: "お支払いは1回のみで、自動更新はありません。相手に送るギフトリンクが届き、プランを{{months}}か月間利用できます。",
+    gift_error_limit_reached: "このオファーで購入できるギフトの上限に達しました。",
+    gift_error_checkouts_open: "未完了のギフト購入が複数あります。しばらくしてからもう一度お試しください。",
+    gift_error_unavailable: "現在ギフトはご利用いただけません。",
+    gift_error_already_redeemed: "このギフトはすでに受け取り済みです。",
+    gift_error_void: "このギフトは無効になりました。",
+    gift_error_not_found: "このギフトリンクは無効です。リンク全体をコピーしたか確認してください。",
+    gift_error_own_purchase: "ご自身で購入したギフトは受け取れません。贈る相手にリンクを送ってください。",
+    gift_error_recipient_has_plan: "このアカウントにはすでに有料プランがあります。ギフトを使うには、無料プランのアカウントでサインインしてください。",
+    gift_error_generic: "問題が発生しました。もう一度お試しください。",
+    gift_status_ready: "送信可能",
+    gift_status_redeemed: "受け取り済み",
+    gift_status_void: "無効",
+    gift_link_copied: "ギフトリンクをコピーしました",
+    gift_row_title: "{{plan}}（{{months}}か月間）",
+    gift_copy_link: "リンクをコピー",
+    gift_buy_unavailable: "現在ギフトは販売していません。",
+    gift_purchase_received: "ご購入ありがとうございます。まもなくここにギフトリンクが表示されます。",
+    gift_purchase_cancelled: "お支払いをキャンセルしました。請求はありません。",
+    gift_back_to_mail: "メールに戻る",
+    gift_page_title: "ギフト",
+    gift_page_body: "各ギフトリンクを贈る相手に送ってください。相手はAsterにサインインしてからギフトを受け取ります。",
+    gift_pending: "お支払いを確認しています。まもなくここにギフトリンクが表示されます。",
+    gift_list_empty: "まだギフトを購入していません。",
+    gift_buy_title: "ギフトを贈る",
+    gift_redeem_unavailable_title: "このギフトは利用できません",
+    gift_redeemed_title: "{{plan}}が使えるようになりました",
+    gift_redeemed_body: "ギフトは今後{{months}}か月間有効です。",
+    gift_open_mail: "Aster Mailを開く",
+    gift_redeem_title: "Aster {{plan}}のギフトが届きました",
+    gift_redeem_body: "Aster {{plan}}の{{months}}か月分が贈られました。無料プランのアカウントで受け取れます。",
+    gift_redeem_cta: "ギフトを受け取る",
+    gift_redeem_fine_print: "ギフトはサインイン中のアカウントに適用されます。",
+    gift_create_account: "アカウントを作成",
+    gift_sign_in: "サインイン",
+    gift_billing_entry_title: "Asterをギフトで贈る",
+    gift_billing_entry_body: "ほかの人のためにAster 1年分を購入し、ギフトリンクを送れます。",
+    gift_billing_entry_cta: "ギフトを贈る",
     special_offer_ends_in: "終了まであと{{time}}",
     special_offer_not_on_star_monthly: "Starの月間プランは対象外です",
     special_offer_renews_at: "{{months}}か月後は{{price}}で更新されます",
@@ -6760,6 +6828,10 @@ export const ja = {
     plan_change_confirm_description:
       "{{plan}}にアップグレードします。現在のプランの残り期間がクレジットとして適用されます。",
     plan_change_credit: "現在のプランからのクレジット",
+    yearly_switch_description: "プランは今すぐ年額請求に切り替わります。本日、年額料金から今月の未使用分のクレジットを差し引いた金額をお支払いいただきます。",
+    yearly_switch_credit: "今月の残り期間のクレジット",
+    yearly_switch_discount_ends: "現在の割引は年額請求には適用されないため、上記の金額には含まれていません。",
+    yearly_switch_preview_failed: "本日のお支払い金額を読み込めませんでした。このウィンドウを閉じてもう一度お試しください。",
     plan_change_due_today: "本日のお支払い",
     plan_change_preview_failed:
       "料金の内訳を読み込めませんでした。もう一度お試しください。",
@@ -7118,7 +7190,15 @@ export const ja = {
     cancel_reason_bugs: "不具合や問題が多い",
     cancel_reason_privacy_trust: "プライバシーや信頼性への不安",
     cancel_reason_just_testing: "試しに使っていただけ",
-    cancel_reason_other: "その他",
+    cancel_reason_other: "その他の理由",
+    cancel_reason_delivery_problems: "メールの配信に問題がある",
+    cancel_reason_payment_issue: "支払いや請求に問題がある",
+    cancel_reason_no_auto_renew: "自動更新を希望しない",
+    cancel_reason_duplicate_account: "別の Aster アカウントがある",
+    cancel_reason_placeholder_delivery_problems: "送信や受信ができなかったのはどのメッセージですか。",
+    cancel_reason_placeholder_payment_issue: "支払いでどのような問題がありましたか。",
+    cancel_reason_placeholder_no_auto_renew: "どのような支払い方法をご希望ですか。",
+    cancel_reason_placeholder_duplicate_account: "もう一方のアカウントを使い続ける理由は何ですか。",
     cancel_reason_text_placeholder: "他に伝えたいことがあれば（任意）",
     cancel_reason_placeholder_too_expensive: "いくらなら妥当だと感じましたか。",
     cancel_reason_placeholder_not_using:
@@ -10533,6 +10613,14 @@ export const ja = {
     category_future_done_many: "これら {{count}} 件の送信者からの今後のメッセージは {{category}} に振り分けられます。",
   },
   auth: {
+    mail_mobile_platforms: "iPhone、iPad、Android",
+    mail_desktop_platforms: "Windows、Mac、Linux",
+    download_apps_sync_note: "メール、連絡先、設定は、サインインしたすべてのデバイスで同期されます。",
+    custom_domain_later_note: "ドメインはあとから「設定」で追加できます。",
+    notifications_private_note: "受け取る通知は「設定」でいつでも選べます。",
+    turn_on_notifications: "通知をオンにする",
+    recovery_codes_only_way: "Aster はパスワードを見ることも、メールを読むこともできません。パスワードを忘れた場合、アカウントの復旧にはこれらのコードが必要です。",
+    password_requirements: "パスワードの条件",
     account_chooser_title: "アカウントを選択",
     account_chooser_body: "このアドレスは、このデバイスでサインインしているどのアカウントとも一致しません。続行するアカウントを選択してください。",
     account_chooser_empty: "このデバイスでサインインしているアカウントはありません。",
@@ -10662,14 +10750,16 @@ export const ja = {
     switch_domain: "ドメインを切り替える",
     sign_in_domain_hint:
       "アドレスのドメインを選んでください。わからない場合はどちらでも構いません。",
+    terms_footer_continue: "続行すると、Asterの以下の文書を読み、同意したものとみなされます。",
     terms_footer_next:
       "上の「次へ」をクリックすると、Asterの以下の文書を読み、同意したものとみなされます。",
     create_a_password: "パスワードを作成",
     recommend_strong_password:
-      "8文字以上にしてください。さまざまな文字を含む長いパスワードほど強力です。",
+      "大文字、小文字、数字を含む 12 文字以上を使用してください。",
     downloading: "ダウンロード中...",
     copy_key: "キーをコピー",
     copy_codes: "コードをコピー",
+    copy_codes_to_clipboard: "クリップボードにコピー",
     password_recovery_email: "パスワード復旧用メール",
     recovery_email_step_desc:
       "リカバリーコードを紛失してもアカウントに戻れるよう、メールアドレスを追加してください。",
@@ -10721,12 +10811,13 @@ export const ja = {
     password_max_length_register: "128 文字未満で入力してください。",
     password_invalid_chars: "標準的なキーボード文字のみを使用してください。",
     password_error_length: "パスワードは 8 文字以上にしてください。",
+    password_error_length_register: "パスワードは 12 文字以上にしてください。",
     complete_captcha_first:
       "続行するにはセキュリティチェックを完了してください。",
     password_error_uppercase: "大文字を 1 文字以上含めてください。",
     password_error_lowercase: "小文字を 1 文字以上含めてください。",
     password_error_number: "数字を 1 文字以上含めてください。",
-    password_rule_length: "8 文字以上",
+    password_rule_length: "12 文字以上",
     password_rule_case: "大文字と小文字",
     password_rule_number: "数字を 1 文字以上",
     passwords_match: "パスワードが一致しています",
@@ -10988,6 +11079,10 @@ export const ja = {
       "各デバイスで作成できる無料アカウントの数には上限があり、このデバイスはその上限に達しています。続けるには、お持ちのアカウントにサインインするか、いずれかのアカウントをアップグレードしてアカウントを追加してください。",
     install_limit_sign_in: "サインイン",
     install_limit_upgrade: "アップグレード",
+    onboarding_address_label: "Aster アドレス",
+    onboarding_address_subtitle: "メールの送受信に使うアドレスを選んでください。アドレスは後から追加できます。",
+    install_limit_sign_in_desc: "既存のアカウントを使用します。",
+    install_limit_upgrade_desc: "有料プランでは、このデバイスでさらにアカウントを作成できます。サインインしてからプランを選んでください。",
     sign_up_temporarily_unavailable: "現在、新規登録を一時的にご利用いただけません。数分後にもう一度お試しください。",
     account_created_sign_in_pending:
       "アカウントの準備はできていますが、まだサインインしていません。復元コードを保存してから、続行してサインインしてください。",
@@ -11407,6 +11502,8 @@ export const ja = {
       "このデバイスで暗号鍵を作成できなかったため、アカウントは作成されませんでした。もう一度お試しください。繰り返し発生する場合は、ページを再読み込みしてください。",
     session_expired_send:
       "メールを送信する前にセッションが終了しました。送信するには、もう一度サインインしてください。下書きは保存されています。",
+    send_verification_required:
+      "このメールを送信するには、確認を完了してください。下書きは保存されています。",
     failed_encrypt_envelope:
       "送信のためにこのメールを保護できませんでした。もう一度お試しください。下書きは保存されています。",
     pgp_attachments_too_large:
@@ -11444,6 +11541,8 @@ export const ja = {
       "メッセージのパスワードが弱すぎるため、メッセージは送信されませんでした。12 文字以上で、数字、記号、または大文字と小文字の両方を含めてください。",
     recipient_key_untrusted:
       "受信者の暗号鍵が変更されたため、メッセージは送信されませんでした。送信するには、別の方法で相手に変更を確認してから、「新しい鍵を信頼」を選択してください。",
+    recipient_handshake_weaker:
+      "受信者の暗号鍵の保護レベルが以前より低くなっているため、メッセージは送信されませんでした。相手に Aster を開くかアプリを更新するよう依頼してから、もう一度お試しください。",
     sent_copy_keys_missing:
       "アカウントの暗号化キーが公開されていないため、送信済みにあるこのメッセージのコピーは他のデバイスで開けない場合があります。",
     recipient_lane_key_refused:
@@ -11479,6 +11578,8 @@ export const ja = {
       "このデバイスで秘密鍵がロックされています。解除するには、パスワードを入力してください。サーバー上の鍵は変更されていません。",
     session_expired_login:
       "セッションが終了しました。続行するには、もう一度サインインしてください。データと下書きはサーバーに保存されています。",
+    saved_accounts_unavailable:
+      "現在、保存されたアカウントを読み込めません。アカウントはこのデバイスに残っています。",
     session_identity_mismatch:
       "このデバイスは別のアカウントでサインインしていたため、アカウントを分けるために Aster がサインアウトしました。もう一度サインインしてください。データは変更されていません。",
     vault_rolled_back:
@@ -12150,8 +12251,6 @@ export const ja = {
       "ありがとうございます。いただいたフィードバックは Aster Mail の改善に役立てています。すべての回答に目を通しています。",
   },
   calendar: {
-    beta_waitlist_title: "Aster Calendar",
-    beta_waitlist_tag: "ベータ",
     panel_open_calendar: "カレンダーを開く",
     panel_load_failed: "カレンダーを読み込めませんでした。",
     panel_try_again: "再試行",
@@ -12174,48 +12273,11 @@ export const ja = {
     panel_show_month: "月を表示",
     panel_hide_month: "月を非表示",
     panel_empty_day: "予定はありません。予定を追加するには、時間をクリックします。",
+    panel_upcoming: "今後の予定",
+    birthday_title: "{{name}} の誕生日",
     panel_save_failed: "予定を保存できませんでした。もう一度お試しください。",
     panel_show_less: "表示を減らす",
     panel_timeline_hint: "1 日のタイムライン。予定を追加するには、時間をクリックするかドラッグします。",
-    beta_waitlist_start: "ベータ版は11月1日に開始される予定です。",
-    beta_waitlist_features_title: "含まれる機能",
-    beta_waitlist_info_title: "カレンダーベータについて",
-    beta_waitlist_info_body:
-      "Aster Calendar は、Aster アカウント用の暗号化されたカレンダーです。枠が空くとアカウントでカレンダーが有効になり、サイドバーに表示されます。ウェイトリストはいつでも解除できます。",
-    beta_waitlist_privacy:
-      "予定とカレンダーはデバイス上で暗号化されるため、読めるのはあなただけです。ウェイトリストに保存されるのは匿名のタグだけで、アドレスは保存されません。リストはリリース後に削除されます。",
-    beta_waitlist_heading: "Aster Calendar をいち早く",
-    beta_waitlist_body:
-      "ウェイトリストに登録すると、早期アクセスを利用できます。順番が来ると、アカウントで Calendar が有効になります。",
-    beta_waitlist_icon_note: "このアイコンは仮のものです。",
-    beta_waitlist_feature_encrypted: "エンドツーエンド暗号化",
-    beta_waitlist_feature_encrypted_body:
-      "予定はメールと同じ鍵で保護されます。",
-    beta_waitlist_feature_devices: "Web と Android に対応",
-    beta_waitlist_feature_devices_body:
-      "スケジュールはすべてのデバイスで同期されます。",
-    beta_waitlist_feature_booking: "予約ページ",
-    beta_waitlist_feature_booking_body:
-      "リンクを共有して、相手に時間を予約してもらえます。",
-    beta_waitlist_feature_invites: "予定への招待",
-    beta_waitlist_feature_invites_body:
-      "ゲストをメールで招待し、予定が変わったときは更新を送信できます。",
-    beta_waitlist_feature_reminders: "リマインダー",
-    beta_waitlist_feature_reminders_body:
-      "各予定の開始前に通知を受け取れます。",
-    beta_waitlist_feature_recurring: "繰り返しの予定",
-    beta_waitlist_feature_recurring_body:
-      "予定を毎日、毎週、毎月、毎年、またはカスタムの間隔で繰り返せます。",
-    beta_waitlist_feature_import: "カレンダーを読み込む",
-    beta_waitlist_feature_import_body: ".ics ファイルから予定を取り込めます。",
-    beta_waitlist_apply: "ウェイトリストに登録",
-    beta_waitlist_joined: "ウェイトリストに登録済みです",
-    beta_waitlist_joined_body:
-      "ご登録ありがとうございます。順番が来ると、アカウントで Calendar が自動的に有効になります。",
-    beta_waitlist_leave: "ウェイトリストから外れる",
-    beta_waitlist_failed:
-      "ウェイトリストを更新できませんでした。もう一度お試しください。",
-    beta_waitlist_retry: "再試行",
     invite_yes: "参加",
     invite_maybe: "未定",
     invite_no: "不参加",
@@ -13046,6 +13108,7 @@ export const ja = {
     plain_text_compose_label: "テキスト形式で作成, プレーンテキスト, リッチテキスト, HTML, 形式, 作成",
     compose_default_font_size: "デフォルトの文字サイズ, フォントサイズ, 文字サイズ, 作成, デフォルトのフォント",
     compose_default_font_color: "デフォルトの文字色, フォントの色, 文字色, 作成, デフォルトの色",
+    compose_spellcheck: "スペル, スペルチェック, 赤い下線, 誤字, spelling",
     reply_defaults_title: "返信, 返信の設定, 引用",
     reply_include_quoted: "引用テキストを含める, 引用, 引用テキスト, 元のメッセージ, 返信",
     reply_prefix_subject: "件名にRe:を付ける, Re, 件名の接頭辞, 返信の件名",

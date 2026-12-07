@@ -41,6 +41,7 @@ import { connection_store } from "@/services/routing/connection_store";
 import { clear_blocked_image } from "@/lib/blocked_image_placeholder";
 import { ignore_error } from "@/lib/ignore_error";
 import { remove_aster_footers } from "@/lib/aster_footer_strip";
+import { is_quote_without_content } from "@/lib/empty_quote";
 import { convert_plain_quote_markup } from "@/lib/quoted_history_clean";
 import { LITERAL_TEXT_SELECTOR } from "@/lib/literal_text";
 import {
@@ -181,12 +182,6 @@ function has_visible_content(node: Node): boolean {
     (node.textContent || "").replace(/[​‌‍⁠﻿]/g, "").trim().length > 0 ||
     contains_media(node)
   );
-}
-
-function is_empty_quote_block(quote: Element): boolean {
-  const quote_body = quote.querySelector(".aster_quote_body, blockquote");
-
-  return !has_visible_content(quote_body ?? quote);
 }
 
 function remove_with_leading_breaks(node: Node): void {
@@ -435,7 +430,7 @@ export function collapse_forwarded_content(
     body.querySelector("div.yahoo_quoted");
 
   if (gmail_wrapper) {
-    if (is_empty_quote_block(gmail_wrapper)) {
+    if (is_quote_without_content(gmail_wrapper, has_visible_content)) {
       remove_with_leading_breaks(gmail_wrapper);
 
       return;

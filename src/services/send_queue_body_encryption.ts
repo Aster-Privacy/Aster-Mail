@@ -67,6 +67,9 @@ import {
   LaneKeyRecordRefusedError,
   PublishedEntryMissingError,
 } from "./crypto/ratchet_types";
+import { HandshakeFloorRefusedError } from "./crypto/handshake_version_memory";
+import { CrossTabLockTimeoutError } from "./crypto/ratchet_cross_tab_lock";
+import { retry_on_ratchet_lock_timeout } from "./send_queue_ratchet_lock_retry";
 import { find_consent_mismatches } from "./crypto/post_quantum_consent_binding";
 import {
   grant_covers,
@@ -93,6 +96,13 @@ import { get_active_translations } from "@/lib/i18n/translations";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 
 function map_ratchet_error(err: unknown): unknown {
+  if (err instanceof HandshakeFloorRefusedError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_handshake_weaker,
+    );
+  }
+
   if (err instanceof LaneKeyRecordRefusedError) {
     return create_error(
       "encryption_failed",
@@ -128,6 +138,13 @@ function map_ratchet_error(err: unknown): unknown {
     return create_error(
       "encryption_failed",
       get_active_translations().errors.key_trust_check_failed,
+    );
+  }
+
+  if (err instanceof CrossTabLockTimeoutError) {
+    return create_error(
+      "encryption_failed",
+      get_active_translations().common.something_went_wrong_try_again,
     );
   }
 
@@ -471,17 +488,19 @@ export async function encrypt_for_recipients(
       let result: Awaited<ReturnType<typeof encrypt_for_ratchet_recipient>>;
 
       try {
-        result = await encrypt_for_ratchet_recipient(
-          ratchet_sender,
-          recipient,
-          username,
-          body,
-          vault,
-          sender_identity,
-          recipient.toLowerCase() === own_address
-            ? own_address_identity
-            : undefined,
-          recipient.toLowerCase() === own_address ? own_bundle : undefined,
+        result = await retry_on_ratchet_lock_timeout(() =>
+          encrypt_for_ratchet_recipient(
+            ratchet_sender,
+            recipient,
+            username,
+            body,
+            vault,
+            sender_identity,
+            recipient.toLowerCase() === own_address
+              ? own_address_identity
+              : undefined,
+            recipient.toLowerCase() === own_address ? own_bundle : undefined,
+          ),
         );
       } catch (err) {
         throw map_ratchet_error(err);
@@ -507,15 +526,17 @@ export async function encrypt_for_recipients(
           >;
 
           try {
-            self_result = await encrypt_for_ratchet_recipient(
-              ratchet_sender,
-              ratchet_sender,
-              sender_username,
-              body,
-              vault,
-              sender_identity,
-              own_address_identity,
-              own_bundle,
+            self_result = await retry_on_ratchet_lock_timeout(() =>
+              encrypt_for_ratchet_recipient(
+                ratchet_sender,
+                ratchet_sender,
+                sender_username,
+                body,
+                vault,
+                sender_identity,
+                own_address_identity,
+                own_bundle,
+              ),
             );
           } catch (err) {
             if (!(err instanceof PublishedEntryMissingError)) {

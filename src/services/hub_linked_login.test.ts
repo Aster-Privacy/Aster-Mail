@@ -18,11 +18,12 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { DevicePubkeys } from "@/native/desktop_device_auth";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ed25519 } from "@noble/curves/ed25519.js";
-import { randomBytes } from "@noble/hashes/utils";
+import { randomBytes } from "@noble/hashes/utils.js";
 
-import type { DevicePubkeys } from "@/native/desktop_device_auth";
 import { fingerprint_of_encoded_device_keys } from "@/lib/crypto/device_fingerprint";
 import {
   type envelope_version,
@@ -64,8 +65,7 @@ async function sealed_for_request(): Promise<string> {
 }
 
 vi.mock("@/native/desktop_device_auth", () => ({
-  request_device_code: (pubkeys: DevicePubkeys) =>
-    request_device_code(pubkeys),
+  request_device_code: (pubkeys: DevicePubkeys) => request_device_code(pubkeys),
   poll_device_code_status: async () => ({
     status: "confirmed",
     device_id: "device-1",
@@ -85,8 +85,7 @@ vi.mock("@/native/desktop_device_auth", () => ({
 }));
 
 const confirm_hub_link = vi.fn(
-  async (_code: string, _account_id: string, _fingerprint: string) =>
-    undefined,
+  async (_code: string, _account_id: string, _fingerprint: string) => undefined,
 );
 
 vi.mock("@/services/account_hub_link", () => ({

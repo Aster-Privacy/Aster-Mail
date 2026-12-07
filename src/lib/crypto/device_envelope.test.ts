@@ -21,7 +21,7 @@
 import { describe, expect, it } from "vitest";
 import { ed25519, x25519 } from "@noble/curves/ed25519.js";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
-import { randomBytes } from "@noble/hashes/utils";
+import { randomBytes } from "@noble/hashes/utils.js";
 
 import vector_text from "./device_envelope_vector.txt?raw";
 import {
@@ -134,9 +134,9 @@ describe("device envelope shared vector", () => {
   it("rejects a truncated envelope", () => {
     const sealed = base64url_decode(vector.envelope_v2);
 
-    expect(() => open_vector(sealed.subarray(0, 4 + 32 + 1088 + 24 + 15))).toThrow(
-      "envelope too short",
-    );
+    expect(() =>
+      open_vector(sealed.subarray(0, 4 + 32 + 1088 + 24 + 15)),
+    ).toThrow("envelope too short");
     expect(() => open_vector(new Uint8Array(0))).toThrow("envelope too short");
   });
 });

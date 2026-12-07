@@ -92,8 +92,9 @@ import {
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import {
-  include_opened_message,
+  keep_readable_bodies,
   keep_unchanged_messages,
+  merge_loaded_thread,
 } from "@/components/email/thread_message_merge";
 import { has_passphrase_in_memory } from "@/services/crypto/memory_key_store";
 import {
@@ -372,6 +373,7 @@ export function use_popup_viewer({
     on_forward,
     t,
     preferences_default_reply_behavior: preferences.default_reply_behavior,
+    preferences_conversation_grouping: preferences.conversation_grouping,
   });
 
   const guarded_trash = use_guarded_trash_actions({
@@ -380,6 +382,10 @@ export function use_popup_viewer({
     handle_trash: actions.handle_trash,
     handle_per_message_trash: actions.handle_per_message_trash,
   });
+
+  const shown_email_id_ref = useRef<string | null>(null);
+
+  shown_email_id_ref.current = email?.id ?? null;
 
   const load_popup_email = useCallback(async () => {
     if (!email_id) {
@@ -390,6 +396,9 @@ export function use_popup_viewer({
     const is_same_email = requested_email_id_ref.current === email_id;
 
     requested_email_id_ref.current = email_id;
+
+    const keeps_shown =
+      is_same_email && shown_email_id_ref.current === email_id;
 
     const schedule_mark_as_read = (
       mail_data: MailItem,
@@ -565,7 +574,9 @@ export function use_popup_viewer({
       set_mail_item(preloaded.mail_item);
       set_is_read(get_read_intent(preloaded.mail_item.id) ?? pe.is_read);
       set_is_pinned(preloaded.mail_item.metadata?.is_pinned ?? false);
-      set_thread_messages(preloaded.thread_messages);
+      set_thread_messages((prev) =>
+        keep_readable_bodies(prev, preloaded.thread_messages),
+      );
       set_pending_thread_count(0);
       set_current_thread_token(preloaded.mail_item.thread_token || null);
       set_offline_id(is_offline_copy ? email_id : null);
@@ -625,6 +636,8 @@ export function use_popup_viewer({
     }
 
     if (response.error) {
+      if (keeps_shown && !is_missing_mail_item(response)) return;
+
       requested_email_id_ref.current = null;
       if (!is_same_email) revert_user_opened_mail(email_id);
       if (is_missing_mail_item(response)) {
@@ -639,7 +652,7 @@ export function use_popup_viewer({
     }
 
     if (response.data?.payload_unavailable === true) {
-      if (!is_same_email) {
+      if (!keeps_shown) {
         requested_email_id_ref.current = null;
         set_unavailable_id(email_id);
         set_error(t("common.message_temporarily_unavailable"));
@@ -829,7 +842,11 @@ export function use_popup_viewer({
             set_thread_messages((prev) =>
               keep_unchanged_messages(
                 prev,
-                include_opened_message(thread_result.messages, single_message),
+                merge_loaded_thread(
+                  prev,
+                  thread_result.messages,
+                  single_message,
+                ),
               ),
             );
           }
@@ -849,14 +866,21 @@ export function use_popup_viewer({
 
           if (group_messages.length > 0) {
             set_thread_messages((prev) =>
-              keep_unchanged_messages(prev, group_messages),
+              keep_unchanged_messages(
+                prev,
+                keep_readable_bodies(prev, group_messages),
+              ),
             );
           } else {
-            set_thread_messages([single_message]);
+            set_thread_messages((prev) =>
+              prev.length > 0 ? prev : [single_message],
+            );
           }
           schedule_mark_as_read(response.data, is_read_on_server);
         } else {
-          set_thread_messages([single_message]);
+          set_thread_messages((prev) =>
+            keep_readable_bodies(prev, [single_message]),
+          );
           schedule_mark_as_read(response.data, is_read_on_server);
         }
 
@@ -1167,7 +1191,10 @@ export function use_popup_viewer({
                 m.id === detail.optimistic_id ? { ...m, is_sending: false } : m,
               );
 
-          return [...thread_result.messages, ...merged];
+          return [
+            ...keep_readable_bodies(prev, thread_result.messages),
+            ...merged,
+          ];
         });
 
         if (!current_thread_token) {

@@ -36,9 +36,15 @@ export class PrekeyConsumedLogUnreadableError extends Error {
   }
 }
 
+function unreadable_log(): PrekeyConsumedLogUnreadableError {
+  return new PrekeyConsumedLogUnreadableError();
+}
+
 export interface PrekeyConsumedLog {
   consumer(key_id: number): Promise<string | null>;
   record(key_id: number, ephemeral_b64: string): Promise<void>;
+  defer_delete(key_id: number): Promise<void>;
+  retry_deletes(remove: (key_id: number) => Promise<boolean>): Promise<void>;
 }
 
 export function prekey_accepts(
@@ -139,20 +145,78 @@ async function current_account_uid(): Promise<string | null> {
   }
 }
 
-const remembered_logs = new Set<Map<string, PrekeyConsumedRecord>>();
+const remembered_logs = new Set<Map<string, unknown>>();
 
 export function clear_prekey_consumed_memory(): void {
   for (const memory of remembered_logs) memory.clear();
 }
 
+export const MAX_PREKEY_EVICTED_IDS = 32768;
+export const PREKEY_EVICTED_CONSUMER = "evicted";
+
+export interface PrekeyLogExtras {
+  evicted: ReadonlyArray<number>;
+  pending: ReadonlyArray<number>;
+}
+
+function stored_ids(value: unknown): number[] {
+  return Array.isArray(value)
+    ? value.filter((id): id is number => Number.isSafeInteger(id))
+    : [];
+}
+
+function capped_union(
+  a: ReadonlyArray<number>,
+  b: ReadonlyArray<number>,
+  cap: number,
+): number[] {
+  const merged = [...new Set([...a, ...b])];
+
+  return merged.slice(Math.max(0, merged.length - cap));
+}
+
+function same_ids(a: ReadonlyArray<number>, b: ReadonlyArray<number>): boolean {
+  return a.length === b.length && a.every((id, index) => id === b[index]);
+}
+
+export function union_extras(
+  stored: unknown,
+  remembered: PrekeyLogExtras | undefined,
+): PrekeyLogExtras {
+  const parsed = (stored && typeof stored === "object" ? stored : {}) as {
+    evicted?: unknown;
+    pending?: unknown;
+  };
+
+  return {
+    evicted: capped_union(
+      stored_ids(parsed.evicted),
+      remembered?.evicted ?? [],
+      MAX_PREKEY_EVICTED_IDS,
+    ),
+    pending: capped_union(
+      stored_ids(parsed.pending),
+      remembered?.pending ?? [],
+      MAX_PREKEY_CONSUMED_ENTRIES,
+    ),
+  };
+}
+
+export function evicted_ids(
+  before: PrekeyConsumedRecord,
+  after: PrekeyConsumedRecord,
+): number[] {
+  const kept = new Set(after.map(([id]) => id));
+
+  return before.filter(([id]) => !kept.has(id)).map(([id]) => Number(id));
+}
+
 export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
-  const memory = new Map<string, PrekeyConsumedRecord>();
+  const memory = new Map<string, unknown>();
 
   remembered_logs.add(memory);
 
-  async function read(
-    scope: string,
-  ): Promise<{ record: PrekeyConsumedRecord; readable: boolean }> {
+  async function read_stored(scope: string): Promise<unknown> {
     try {
       const stored = await encrypted_get<unknown>(
         scope,
@@ -160,39 +224,135 @@ export function prekey_consumed_log(storage_prefix: string): PrekeyConsumedLog {
       );
 
       if (stored === null && (await encrypted_has(scope))) {
-        throw new PrekeyConsumedLogUnreadableError();
+        throw unreadable_log();
       }
 
-      const record = union_consumed(stored, memory.get(scope) ?? []);
-
-      memory.set(scope, record);
-
-      return { record, readable: true };
+      return stored;
     } catch {
-      return { record: memory.get(scope) ?? [], readable: false };
+      throw unreadable_log();
     }
   }
 
+  async function read(
+    scope: string,
+  ): Promise<{ record: PrekeyConsumedRecord; extras: PrekeyLogExtras }> {
+    const [stored, stored_extras] = await Promise.all([
+      read_stored(scope),
+      read_stored(extras_key(scope)),
+    ]);
+    const record = union_consumed(
+      stored,
+      (memory.get(scope) as PrekeyConsumedRecord | undefined) ?? [],
+    );
+    const extras = union_extras(
+      stored_extras,
+      memory.get(extras_key(scope)) as PrekeyLogExtras | undefined,
+    );
+
+    memory.set(scope, record);
+    memory.set(extras_key(scope), extras);
+
+    return { record, extras };
+  }
+
+  function extras_key(scope: string): string {
+    return `${scope}_extras`;
+  }
+
   async function scope_key(): Promise<string> {
-    return `${storage_prefix}${(await current_account_uid()) ?? "unknown"}`;
+    const uid = await current_account_uid();
+
+    if (!uid) throw unreadable_log();
+
+    return `${storage_prefix}${uid}`;
+  }
+
+  async function save_extras(
+    scope: string,
+    extras: PrekeyLogExtras,
+  ): Promise<void> {
+    memory.set(extras_key(scope), extras);
+    await encrypted_set(extras_key(scope), extras, await get_storage_key());
+  }
+
+  async function update_pending(
+    change: (pending: ReadonlyArray<number>) => number[],
+  ): Promise<void> {
+    const scope = await scope_key();
+    const { extras } = await read(scope);
+    const pending = change(extras.pending);
+
+    if (same_ids(pending, extras.pending)) return;
+
+    await save_extras(scope, { ...extras, pending });
   }
 
   return {
     async consumer(key_id) {
-      const { record } = await read(await scope_key());
+      const { record, extras } = await read(await scope_key());
+      const found = prekey_consumer_in(record, key_id);
 
-      return prekey_consumer_in(record, key_id);
+      if (found !== null) return found;
+
+      return extras.evicted.includes(key_id) ? PREKEY_EVICTED_CONSUMER : null;
     },
     async record(key_id, ephemeral_b64) {
       const scope = await scope_key();
-      const { record: current, readable } = await read(scope);
+      let current: PrekeyConsumedRecord;
+      let extras: PrekeyLogExtras;
+
+      try {
+        ({ record: current, extras } = await read(scope));
+      } catch (caught) {
+        const remembered =
+          (memory.get(scope) as PrekeyConsumedRecord | undefined) ?? [];
+
+        memory.set(
+          scope,
+          with_prekey_consumed(remembered, key_id, ephemeral_b64),
+        );
+        throw caught;
+      }
+
       const next = with_prekey_consumed(current, key_id, ephemeral_b64);
 
-      if (next !== current) memory.set(scope, next);
-      if (!readable) throw new PrekeyConsumedLogUnreadableError();
       if (next === current) return;
 
+      memory.set(scope, next);
+
+      const evicted = evicted_ids(current, next);
+
+      if (evicted.length > 0) {
+        await save_extras(scope, {
+          ...extras,
+          evicted: capped_union(
+            extras.evicted,
+            evicted,
+            MAX_PREKEY_EVICTED_IDS,
+          ),
+        });
+      }
+
       await encrypted_set(scope, next, await get_storage_key());
+    },
+    async defer_delete(key_id) {
+      await update_pending((pending) =>
+        capped_union(pending, [key_id], MAX_PREKEY_CONSUMED_ENTRIES),
+      );
+    },
+    async retry_deletes(remove) {
+      const { extras } = await read(await scope_key());
+      const done: number[] = [];
+
+      for (const key_id of extras.pending) {
+        if (await remove(key_id).catch(() => false)) done.push(key_id);
+      }
+
+      if (done.length === 0) return;
+
+      await update_pending((pending) =>
+        pending.filter((key_id) => !done.includes(key_id)),
+      );
     },
   };
 }

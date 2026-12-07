@@ -32,6 +32,7 @@ import { zero_uint8_array } from "./secure_memory";
 import { clear_key_manager_state } from "./key_manager";
 import {
   get_device_wrap_key,
+  get_other_device_wrap_keys,
   clear_device_wrap_key_cache,
   delete_device_wrap_key,
 } from "./device_key_store";
@@ -742,6 +743,29 @@ function parse_device_payload(encrypted_data: string): {
   };
 }
 
+async function decrypt_with_other_wrap_keys(
+  nonce: Uint8Array,
+  ciphertext: Uint8Array,
+): Promise<ArrayBuffer | null> {
+  try {
+    for (const key of await get_other_device_wrap_keys()) {
+      try {
+        return await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: nonce },
+          key,
+          ciphertext,
+        );
+      } catch {
+        continue;
+      }
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
 export async function device_decrypt(encrypted_data: string): Promise<string> {
   let parsed: ReturnType<typeof parse_device_payload>;
 
@@ -766,7 +790,16 @@ export async function device_decrypt(encrypted_data: string): Promise<string> {
           )
         : await decrypt_aes_gcm_with_fallback(key, ciphertext, nonce);
   } catch {
-    throw new SecureStorageError("wrong_password");
+    const recovered =
+      version >= DEVICE_WRAPPED_VERSION
+        ? await decrypt_with_other_wrap_keys(nonce, ciphertext)
+        : null;
+
+    if (!recovered) {
+      throw new SecureStorageError("wrong_password");
+    }
+
+    plaintext_buffer = recovered;
   }
 
   const decoder = new TextDecoder();

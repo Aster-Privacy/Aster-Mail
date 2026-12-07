@@ -18,8 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { hmac } from "@noble/hashes/hmac";
-import { sha1 } from "@noble/hashes/sha1";
+import { hmac } from "@noble/hashes/hmac.js";
+import { sha1 } from "@noble/hashes/legacy.js";
 
 export const GUARD_ALPHABET = "23456789BCDFGHJKMNPQRTVWXY";
 export const GUARD_CODE_LENGTH = 5;
@@ -60,7 +60,10 @@ export function guard_step_at(unix_seconds: number): number {
   return Math.floor(unix_seconds / GUARD_CODE_STEP_SECONDS);
 }
 
-export function guard_code_at(secret: Uint8Array, unix_seconds: number): string {
+export function guard_code_at(
+  secret: Uint8Array,
+  unix_seconds: number,
+): string {
   return guard_code_for_step(secret, guard_step_at(unix_seconds));
 }
 

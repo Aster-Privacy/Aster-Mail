@@ -19,7 +19,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { api_client } from "../api/client";
-import { has_tauri_runtime } from "@/lib/tauri_runtime";
 import {
   RATCHET_SYNC_VERSION_BOUND,
   RECOVERY_BACKUP_VERSION_BOUND,
@@ -33,13 +32,15 @@ import {
   resolve_pq_identity_secret,
 } from "./ratchet_keys";
 
+import { has_tauri_runtime } from "@/lib/tauri_runtime";
+
 export const ENVELOPE_CAPABILITY_MAX_MARKER = 4;
 export const ENVELOPE_CAPABILITY_X3DH_MAX_VERSION = 3;
 export const ENVELOPE_CAPABILITY_X3DH_ONE_TIME_VERSION = 4;
 export const ENVELOPE_CAPABILITY_X3DH_ACCOUNT_VERSION = 5;
 export const ENVELOPE_CAPABILITY_PGP_EXTERNAL_VERSION = 1;
 export const ENVELOPE_CAPABILITY_ADDRESS_IDENTITY_VERSION = 1;
-export const ENVELOPE_CAPABILITY_BOUND_VERSION = 1;
+export const ENVELOPE_CAPABILITY_BOUND_VERSION = 2;
 export const ENVELOPE_CAPABILITY_STORED_KEY_VERSION = 1;
 export const ENVELOPE_CAPABILITY_REPORT_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 const ML_KEM_768_PUBLIC_KEY_LENGTH = 1184;

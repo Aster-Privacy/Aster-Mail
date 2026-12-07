@@ -62,6 +62,8 @@ export async function fetch_minimal_emails(
       return {
         id: m.id,
         item_type: m.item_type,
+        system_origin: m.system_origin,
+        is_external: m.is_external,
         thread_token: m.thread_token,
         thread_message_count: m.thread_message_count,
         encrypted_metadata: m.encrypted_metadata,

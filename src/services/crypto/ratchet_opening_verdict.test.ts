@@ -41,18 +41,17 @@ import { judge_first_opening, judge_opening } from "./ratchet_opening_verdict";
 const ACCOUNT = "me@astermail.org";
 const PEER = "peer@astermail.org";
 
-describe("a backdated server time on an unbound opening", () => {
+describe("an unbound opening from a peer with a bound floor", () => {
   it("shows unknown only when the session predates the floor", async () => {
     const opening = await judge_first_opening(
       ACCOUNT,
       PEER,
       true,
       9000,
-      2000,
       4000,
     );
 
-    expect(opening).toEqual({ standing: "unknown", saved_sent_at: 2000 });
+    expect(opening).toEqual({ standing: "unknown", saved_sent_at: 4000 });
     expect(
       await judge_opening(ACCOUNT, PEER, true, 9000, opening.saved_sent_at),
     ).toBe("unknown");
@@ -64,7 +63,6 @@ describe("a backdated server time on an unbound opening", () => {
       PEER,
       true,
       9000,
-      2000,
       7000,
     );
 
@@ -83,10 +81,38 @@ describe("a backdated server time on an unbound opening", () => {
       PEER,
       true,
       9000,
-      2000,
       undefined,
     );
 
     expect(opening.standing).toBe("downgraded");
+  });
+
+  it("never lets a cached server time turn downgraded into unknown", async () => {
+    const opening = await judge_first_opening(ACCOUNT, PEER, true, 9000, 7000);
+
+    expect(opening.standing).toBe("downgraded");
+    expect(await judge_opening(ACCOUNT, PEER, true, 9000, undefined)).toBe(
+      "downgraded",
+    );
+  });
+
+  it("keeps a session that predates the floor weak whatever the time", async () => {
+    for (const session_start of [1, 4999]) {
+      const opening = await judge_first_opening(
+        ACCOUNT,
+        PEER,
+        true,
+        9000,
+        session_start,
+      );
+
+      expect(opening.standing).toBe("unknown");
+    }
+  });
+
+  it("leaves a bound opening clean", async () => {
+    const opening = await judge_first_opening(ACCOUNT, PEER, false, 9000, 7000);
+
+    expect(opening).toEqual({ standing: "clean", saved_sent_at: undefined });
   });
 });

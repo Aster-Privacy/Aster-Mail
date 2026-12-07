@@ -145,8 +145,14 @@ function same_archived_session(
   return (
     archived_entry_id(a) === archived_entry_id(b) ||
     (Number.isFinite(a.state.created_at) &&
-      a.state.created_at === b.state.created_at)
+      a.state.created_at === b.state.created_at &&
+      a.state.remote_identity_key === b.state.remote_identity_key &&
+      a.state.bootstrap?.ephemeral_key === b.state.bootstrap?.ephemeral_key)
   );
+}
+
+function archived_epoch(state: SerializedState): number {
+  return state.state.epoch ?? 0;
 }
 
 function is_archive_expired(entry: ArchivedRatchetState, now: number): boolean {
@@ -270,6 +276,9 @@ export async function archive_ratchet_state(
     )) || [];
   const { kept: live } = stamp_and_prune(stored, now);
   const previous = live.find((entry) => same_archived_session(entry, state));
+
+  if (previous && archived_epoch(previous) > archived_epoch(state)) return;
+
   const kept = live.filter((entry) => !same_archived_session(entry, state));
 
   kept.push({
@@ -329,19 +338,16 @@ export async function delete_ratchet_state(
   }
 }
 
-export async function list_ratchet_conversations(): Promise<string[]> {
-  try {
-    const storage_key = await get_storage_encryption_key();
-    const uid = await current_account_uid();
-    const index = await encrypted_get<string[]>(
-      index_key_for(uid),
-      storage_key,
-    );
+export async function read_ratchet_index(): Promise<string[]> {
+  const storage_key = await get_storage_encryption_key();
+  const uid = await current_account_uid();
+  const index = await encrypted_get<string[]>(index_key_for(uid), storage_key);
 
-    return index || [];
-  } catch {
-    return [];
-  }
+  return index || [];
+}
+
+export async function list_ratchet_conversations(): Promise<string[]> {
+  return read_ratchet_index().catch(() => []);
 }
 
 async function clear_unscoped_ratchet_states(): Promise<void> {

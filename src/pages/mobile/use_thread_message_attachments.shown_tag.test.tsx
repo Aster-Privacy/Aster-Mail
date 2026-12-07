@@ -43,6 +43,7 @@ vi.mock("@/services/crypto/key_manager", () => ({
   encrypt_message_multi: vi.fn(),
   decrypt_message_with_any_key: vi.fn(),
 }));
+const { array_to_base64 } = await import("@/services/crypto/envelope");
 const { use_thread_message_attachments } = await import(
   "./use_thread_message_attachments"
 );
@@ -148,5 +149,38 @@ describe("mobile decrypted files belong to the text they came from", () => {
     await render_probe(SHOWN_TAG);
 
     expect(latest.map((a) => a.filename)).toEqual(["earlier.pdf"]);
+  });
+});
+
+function server_row(seq_num: number, filename: string, content_type: string) {
+  return {
+    id: `att-row-${seq_num}`,
+    mail_item_id: MAIL_ITEM_ID,
+    seq_num,
+    size_bytes: 40,
+    meta_nonce: array_to_base64(new Uint8Array(12)),
+    encrypted_meta: array_to_base64(
+      new TextEncoder().encode(
+        JSON.stringify({ filename, content_type, session_key: "" }),
+      ),
+    ),
+  };
+}
+
+describe("mobile server rows for a decrypted message", () => {
+  it("leaves out the encryption wrapper parts", async () => {
+    batch_attachment_meta_mock.mockResolvedValue({
+      data: {
+        items: {
+          [MAIL_ITEM_ID]: [
+            server_row(0, "version.txt", "application/pgp-encrypted"),
+            server_row(1, "encrypted.asc", "application/octet-stream"),
+          ],
+        },
+      },
+    });
+    await render_probe(SHOWN_TAG);
+
+    expect(latest.map((a) => a.filename)).toEqual([]);
   });
 });

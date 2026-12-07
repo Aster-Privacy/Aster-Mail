@@ -30,6 +30,7 @@ const h = vi.hoisted(() => ({
   trust: null as null | "entry" | "endorsed",
   pin_read_fails: false,
   seal_fails: false,
+  lane_lookup_status: null as number | null,
   bundle_verification: {
     verdict: "verified" as "verified" | "legacy",
     format: "v2" as "v1" | "v2" | "hash",
@@ -141,11 +142,15 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
-    get: vi.fn(async (url: string) =>
-      url.includes("prekey-bundle") && h.bundle
+    get: vi.fn(async (url: string) => {
+      if (url.includes("/lane-key?identity=") && h.lane_lookup_status) {
+        return { error: "unavailable", status: h.lane_lookup_status };
+      }
+
+      return url.includes("prekey-bundle") && h.bundle
         ? { data: h.bundle }
-        : { code: "NOT_FOUND" },
-    ),
+        : { error: "not found", code: "NOT_FOUND" };
+    }),
     put: vi.fn(async () => ({ data: { state_version: 1 } })),
     post: vi.fn(async () => ({ data: { state_version: 1 } })),
     delete: vi.fn(async () => ({})),
@@ -160,9 +165,10 @@ import {
 import { is_identity_bound_by_current_bundle } from "@/services/crypto/ratchet_encrypt";
 import { RecipientPinUnreadableError } from "@/services/crypto/ratchet_types";
 import {
-  has_peer_signed_pq,
   lookup_identity_pin_record,
+  read_peer_downgrade_floor,
 } from "@/services/crypto/ratchet_identity_pin";
+import { RatchetLookupUnavailableError } from "@/services/crypto/ratchet_lookup_outcome";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -212,6 +218,7 @@ function reset() {
   h.trust = null;
   h.pin_read_fails = false;
   h.seal_fails = false;
+  h.lane_lookup_status = null;
   h.store.clear();
   h.bundle_verification = { verdict: "verified", format: "v2", strict: true };
 }
@@ -232,7 +239,9 @@ describe("recipient bundle trust", () => {
     const data = await send(sender_vault);
 
     expect(data?.pq_ciphertext).toBeDefined();
-    expect(await has_peer_signed_pq(RECIPIENT)).toBe(false);
+    expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
+      pq_signed_seen: false,
+    });
     expect(
       await recipient_post_quantum_status(SENDER, RECIPIENT, "recipient"),
     ).toBe("unsupported");
@@ -312,7 +321,7 @@ describe("recipient bundle trust", () => {
 
     h.seal_fails = true;
 
-    await expect(send(h.vault as EncryptedVault)).rejects.toThrow();
+    expect(await send(h.vault as EncryptedVault)).toBeNull();
 
     const counters = [...h.store.values()]
       .map((value) => value as { state?: { send_message_number?: number } })
@@ -321,4 +330,18 @@ describe("recipient bundle trust", () => {
 
     expect(counters).toEqual([2]);
   });
+
+  it.each([400, 429, 503])(
+    "reports a lane key lookup answered with %i as an unavailable lookup",
+    async (status) => {
+      h.vault = await make_vault();
+      h.bundle = pq_bundle_for(await make_vault());
+      h.trust = "entry";
+      h.lane_lookup_status = status;
+
+      await expect(send(h.vault as EncryptedVault)).rejects.toBeInstanceOf(
+        RatchetLookupUnavailableError,
+      );
+    },
+  );
 });

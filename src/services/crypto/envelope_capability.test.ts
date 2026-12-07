@@ -361,20 +361,33 @@ describe("report_envelope_capability_if_due", () => {
     expect(helper.posts).toHaveLength(1);
     expect(
       helper.store.get(`astermail_envelope_capability_reported_${user_id}`),
-    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|1|1|2");
+    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|2|1|2");
 
     await report_envelope_capability_if_due(user_id, false, helper.deps);
 
     expect(helper.posts).toHaveLength(1);
   });
 
-  it("advertises account-bound envelope support version 1", async () => {
+  it("advertises transcript-bound envelope support version 2", async () => {
     const { deps, posts } = make_deps();
 
     await report_envelope_capability_if_due(user_id, false, deps);
 
-    expect(ENVELOPE_CAPABILITY_BOUND_VERSION).toBe(1);
-    expect(posts[0].bound_envelope_version).toBe(1);
+    expect(ENVELOPE_CAPABILITY_BOUND_VERSION).toBe(2);
+    expect(posts[0].bound_envelope_version).toBe(2);
+  });
+
+  it("re-reports at once when the stored report predates transcript-bound envelopes", async () => {
+    const helper = make_deps();
+
+    helper.store.set(
+      `astermail_envelope_capability_reported_${user_id}`,
+      "900|fixed-fingerprint|fixed-pq-fingerprint|1|1|1|1|2",
+    );
+    await report_envelope_capability_if_due(user_id, false, helper.deps);
+
+    expect(helper.posts).toHaveLength(1);
+    expect(helper.posts[0].bound_envelope_version).toBe(2);
   });
 
   it("re-reports at once when the stored report predates account-bound envelopes", async () => {
@@ -389,7 +402,7 @@ describe("report_envelope_capability_if_due", () => {
     expect(helper.posts).toHaveLength(1);
     expect(
       helper.store.get(`astermail_envelope_capability_reported_${user_id}`),
-    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|1|1|2");
+    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|2|1|2");
 
     await report_envelope_capability_if_due(user_id, false, helper.deps);
 

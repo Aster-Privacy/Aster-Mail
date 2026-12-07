@@ -47,15 +47,41 @@ const SKIPPED_LEAF_TYPES = new Set([
   "application/pkcs7-signature",
   "application/x-pkcs7-signature",
   "text/rfc822-headers",
+  "message/delivery-status",
+  "message/disposition-notification",
 ]);
 
 const BODY_LEAF_TYPES = new Set(["text/plain", "text/html"]);
+
+const BINARY_CHUNK = 0x8000;
+const UTF8_BOM_BINARY = "\u00ef\u00bb\u00bf";
+
+export function bytes_to_binary(bytes: Uint8Array): string {
+  let out = "";
+
+  for (let i = 0; i < bytes.length; i += BINARY_CHUNK) {
+    out += String.fromCharCode(...bytes.subarray(i, i + BINARY_CHUNK));
+  }
+
+  return out;
+}
+
+export function binary_to_bytes(binary: string): Uint8Array {
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i) & 0xff;
+  }
+
+  return bytes;
+}
 
 function split_header_block(raw: string): MimeNode | null {
   const match = /\r?\n\r?\n/.exec(raw);
   const header_text = match ? raw.slice(0, match.index) : raw;
   const body = match ? raw.slice(match.index + match[0].length) : "";
-  const unfolded = header_text.replace(/\r?\n[ \t]+/g, " ");
+  const unfolded = decode_with_charset(binary_to_bytes(header_text), "utf-8")
+    .replace(/\r?\n[ \t]+/g, " ");
   const headers = new Map<string, string>();
 
   for (const line of unfolded.split(/\r?\n/)) {
@@ -231,9 +257,9 @@ function parse_header_value(raw: string | undefined): ParsedHeaderValue {
   return { value, params: simple };
 }
 
-function decode_q_word(text: string, underscore_is_space = true): Uint8Array {
+function decode_q_word(text: string): Uint8Array {
   const bytes: number[] = [];
-  const normalized = underscore_is_space ? text.replace(/_/g, " ") : text;
+  const normalized = text.replace(/_/g, " ");
 
   for (let i = 0; i < normalized.length; i += 1) {
     const char = normalized[i] as string;
@@ -295,33 +321,28 @@ function quoted_printable_decode(input: string): Uint8Array {
     /\r?\n/g,
     "\r\n",
   );
+  const bytes: number[] = [];
 
-  return decode_q_word(hard_breaks, false);
+  for (let i = 0; i < hard_breaks.length; i += 1) {
+    const hex = hard_breaks.slice(i + 1, i + 3);
+
+    if (hard_breaks[i] === "=" && /^[0-9A-Fa-f]{2}$/.test(hex)) {
+      bytes.push(parseInt(hex, 16));
+      i += 2;
+      continue;
+    }
+
+    bytes.push(hard_breaks.charCodeAt(i) & 0xff);
+  }
+
+  return new Uint8Array(bytes);
 }
 
 function decode_part_bytes(body: string, encoding: string): Uint8Array {
   if (encoding === "base64") return base64_decode(body) ?? new Uint8Array();
   if (encoding === "quoted-printable") return quoted_printable_decode(body);
 
-  const bytes = new Uint8Array(body.length);
-  let is_byte_string = true;
-
-  for (let i = 0; i < body.length; i += 1) {
-    const code = body.charCodeAt(i);
-
-    if (code > 0xff) {
-      is_byte_string = false;
-      break;
-    }
-
-    bytes[i] = code;
-  }
-
-  return is_byte_string ? bytes : new TextEncoder().encode(body);
-}
-
-function strip_part_body_terminator(body: string): string {
-  return body.replace(/\r?\n$/, "");
+  return binary_to_bytes(body);
 }
 
 function split_multipart(body: string, boundary: string): string[] {
@@ -409,12 +430,10 @@ function collect_parts(
     return;
   }
 
-  if (!filename && !is_attachment_disposition && !content_id) return;
-
   const encoding = (node.headers.get("content-transfer-encoding") ?? "7bit")
     .trim()
     .toLowerCase();
-  const data = decode_part_bytes(strip_part_body_terminator(node.body), encoding);
+  const data = decode_part_bytes(node.body, encoding);
 
   if (data.length === 0) return;
 
@@ -429,10 +448,19 @@ function collect_parts(
   });
 }
 
-export function extract_mime_attachments(raw: string): MimeAttachmentPart[] {
-  if (!/^content-type\s*:/im.test(raw)) return [];
+export function extract_mime_attachments(
+  raw: string | Uint8Array,
+): MimeAttachmentPart[] {
+  const bytes = typeof raw === "string" ? new TextEncoder().encode(raw) : raw;
+  let binary = bytes_to_binary(bytes);
 
-  const root = split_header_block(raw.replace(/^﻿/, ""));
+  if (binary.startsWith(UTF8_BOM_BINARY)) {
+    binary = binary.slice(UTF8_BOM_BINARY.length);
+  }
+
+  if (!/^content-type\s*:/im.test(binary)) return [];
+
+  const root = split_header_block(binary);
 
   if (!root || !root.headers.has("content-type")) return [];
 

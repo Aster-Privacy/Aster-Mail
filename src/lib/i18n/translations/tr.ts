@@ -34,6 +34,7 @@ export const tr = {
     safety_number_mark_verified: "Doğrulandı olarak işaretle",
     safety_number_clear: "Doğrulamayı kaldır",
     safety_number_save_failed: "Doğrulama kaydedilmedi. Yeniden deneyin.",
+    safety_number_unbound: "Bu kişinin şifreleme anahtarları hesabıyla eşleşmediği için bu güvenlik numarasını henüz doğrulayamazsınız. Kişiye bir mesaj gönderin, ardından yeniden deneyin.",
     couldnt_load: "Yüklenemedi.",
     try_again_action: "Tekrar dene",
     merge_primary_label: "Birincil",
@@ -1316,6 +1317,14 @@ export const tr = {
     all_accounts: "Tüm hesaplar",
     failed_to_rotate_keys:
       "Anahtar yenileme tamamlanmadı. Tekrar deneyin. Eski anahtarlarınız hâlâ çalışıyor ve verileriniz güvende.",
+    rotation_plan_required:
+      "Planınız özel anahtar yenilemeyi içermiyor. Anahtarlarınızı yenilemek için planınızı yükseltin.",
+    rotation_keys_rejected:
+      "Aster yeni anahtarları kabul edemedi. Uygulamayı yeniden yükleyin ve tekrar deneyin.",
+    rotation_server_unavailable:
+      "Aster'a ulaşılamadı. Bağlantınızı kontrol edin ve tekrar deneyin.",
+    rotation_key_generation_failed:
+      "Cihazınız yeni anahtarları oluşturamadı. Diğer sekmeleri kapatın ve tekrar deneyin.",
     read: "Okundu",
     or_conjunction: "veya",
     press_label: "Basın",
@@ -2042,6 +2051,10 @@ export const tr = {
       "Aster postanızı parolanızla şifreler, bu yüzden kimse onu sizin için sıfırlayamaz. Erişiminizi korumak için bir kurtarma e-postası ekleyin.",
     recovery_reminder_action: "Kurtarma e-postası ekle",
     recovery_reminder_later: "Daha sonra",
+    two_factor_prompt_banner:
+      "Hesabınızı iki faktörlü kimlik doğrulamayla koruyun.",
+    two_factor_prompt_action: "Aç",
+    two_factor_prompt_later: "Şimdi değil",
     recovery_codes_reminder_title: "Kurtarma kodlarınızı kaydedin",
     recovery_codes_reminder_body:
       "Aster postanızı parolanızla şifreler, bu yüzden kimse onu sizin için sıfırlayamaz. Şifreli postanıza dönmenin tek yolu kurtarma kodlarıdır.",
@@ -4387,6 +4400,8 @@ export const tr = {
       "Bu oturum farklı bir ağda veya tarayıcıda başlatıldı, bu nedenle Aster Mail parolanızı değiştirmedi. Parolanızı değiştirmek için oturumu kapatın, yeniden oturum açın ve tekrar deneyin.",
     password_change_identity_continuity_required:
       "Bu değişiklik eski iletilerinizin ihtiyaç duyduğu şifreleme anahtarlarını kaldıracağı için Aster Mail parolanızı değiştirmedi. Tekrar denemek için oturumu kapatın, yeniden oturum açın ve parolanızı değiştirin.",
+    password_change_data_not_carried:
+      "Şifrelenmiş verilerinizin bir kısmı aktarılamadığı için Aster Mail parolanızı değiştirmedi. Hiçbir şey kaybolmadı. Yeniden denemek için oturumu kapatın, tekrar oturum açın ve parolanızı değiştirin.",
     password_change_vault_changed:
       "Siz şifrenizi değiştirirken şifreleme anahtarlarınız başka bir cihazda değişti, bu yüzden Aster Mail şifrenizi değiştirmedi. Yeniden deneyin.",
     password_change_code_hint:
@@ -4684,6 +4699,9 @@ export const tr = {
     compose_default_font_color_picker_label: "Varsayılan bir metin rengi seçin",
     compose_default_font_color_theme: "Tema varsayılanı",
     compose_default_font_color_reset: "Tema varsayılanını kullan",
+    compose_spellcheck: "Yazım denetimi",
+    compose_spellcheck_description:
+      "Yazarken konu ve iletideki hatalı yazılmış sözcüklerin altını çizer.",
     reply_defaults_title: "Yanıtlar",
     reply_defaults_description: "Yeni bir yanıtın neyle başlayacağını seçin.",
     reply_include_quoted: "Alıntılanan metni ekle",
@@ -5818,6 +5836,57 @@ export const tr = {
     special_offer_billing_period: "Faturalandırma dönemi",
     special_offer_black_friday_title: "Black Friday: {{months}} ay boyunca %{{percent}} indirim",
     special_offer_black_friday_body: "Herhangi bir yıllık planı veya Star dışındaki herhangi bir aylık planı ilk {{months}} ay boyunca %{{percent}} indirimle alın.",
+    holiday_offer_hero_off: "İNDİRİM",
+    holiday_offer_hero_gift: "hediye edilen bir yıllık Aster'da",
+    holiday_offer_hero_first_months: "ilk {{months}} ayınız için",
+    holiday_offer_title: "Yılbaşı teklifi: {{months}} ay boyunca %{{percent}} indirim",
+    holiday_offer_body: "Tüm yıllık planlarda veya Star dışındaki tüm aylık planlarda ilk {{months}} ayınızda %{{percent}} indirim kazanın.",
+    holiday_offer_mode_label: "Teklif kimin için",
+    holiday_offer_for_me: "Kendim için",
+    holiday_offer_as_gift: "Hediye olarak",
+    holiday_gift_title: "Yılbaşı hediyesi: Bir yıllık Aster'da %{{percent}} indirim",
+    holiday_gift_body: "Birine %{{percent}} indirimle bir yıllık Aster hediye edin. Bir kez ödersiniz ve tüm yıl onundur.",
+    holiday_gift_choose_plan: "Hediye edilecek planı seçin",
+    holiday_gift_for_one_year: "1 yıl için",
+    holiday_gift_cta: "{{plan}} planını {{price}} karşılığında hediye et",
+    holiday_gift_fine_print: "Bir kez ödersiniz ve asla yenilenmez. Göndermeniz için planın {{months}} ayı boyunca geçerli bir hediye bağlantısı alırsınız.",
+    gift_error_limit_reached: "Bu teklif için alınabilecek en fazla sayıda hediyeyi aldınız.",
+    gift_error_checkouts_open: "Tamamlanmamış birkaç hediye ödemeniz var. Daha sonra tekrar deneyin.",
+    gift_error_unavailable: "Hediyeler şu anda kullanılamıyor.",
+    gift_error_already_redeemed: "Bu hediye zaten kullanıldı.",
+    gift_error_void: "Bu hediye artık geçerli değil.",
+    gift_error_not_found: "Bu hediye bağlantısı geçersiz. Bağlantının tamamını kopyaladığınızdan emin olun.",
+    gift_error_own_purchase: "Satın aldığınız bir hediyeyi kullanamazsınız. Bağlantıyı hediyenin sahibine gönderin.",
+    gift_error_recipient_has_plan: "Bu hesapta zaten ücretli bir plan var. Bu hediyeyi kullanmak için ücretsiz plandaki bir hesapla oturum açın.",
+    gift_error_generic: "Bir sorun oluştu. Tekrar deneyin.",
+    gift_status_ready: "Göndermeye hazır",
+    gift_status_redeemed: "Kullanıldı",
+    gift_status_void: "Artık geçerli değil",
+    gift_link_copied: "Hediye bağlantısı kopyalandı",
+    gift_row_title: "{{months}} ay {{plan}}",
+    gift_copy_link: "Bağlantıyı kopyala",
+    gift_buy_unavailable: "Hediyeler şu anda satışta değil.",
+    gift_purchase_received: "Satın aldığınız için teşekkürler. Hediye bağlantınız birazdan burada görünecek.",
+    gift_purchase_cancelled: "Ödeme iptal edildi. Sizden ücret alınmadı.",
+    gift_back_to_mail: "Mail'e dön",
+    gift_page_title: "Hediyeler",
+    gift_page_body: "Her hediye bağlantısını ait olduğu kişiye gönderin. Kişi, Aster'da oturum açtıktan sonra hediyeyi kullanır.",
+    gift_pending: "Ödemeniz onaylanıyor. Hediye bağlantınız kısa süre içinde burada görünecek.",
+    gift_list_empty: "Henüz hediye satın almadınız.",
+    gift_buy_title: "Hediye ver",
+    gift_redeem_unavailable_title: "Bu hediye kullanılamıyor",
+    gift_redeemed_title: "Artık {{plan}} planınız var",
+    gift_redeemed_body: "Hediyeniz önümüzdeki {{months}} ayı kapsar.",
+    gift_open_mail: "Aster Mail'i aç",
+    gift_redeem_title: "Size Aster {{plan}} hediye edildi",
+    gift_redeem_body: "Biri size {{months}} aylık Aster {{plan}} hediye etti. Hediyeyi ücretsiz planı kullanan bir hesapta kullanabilirsiniz.",
+    gift_redeem_cta: "Hediyeyi kullan",
+    gift_redeem_fine_print: "Hediye, oturum açtığınız hesaba uygulanır.",
+    gift_create_account: "Hesap oluştur",
+    gift_sign_in: "Oturum aç",
+    gift_billing_entry_title: "Aster'ı hediye edin",
+    gift_billing_entry_body: "Başka biri için bir yıllık Aster satın alın ve ona hediye bağlantısı gönderin.",
+    gift_billing_entry_cta: "Hediye ver",
     special_offer_ends_in: "{{time}} sonra sona erer",
     special_offer_not_on_star_monthly: "Star aylık planında geçerli değildir",
     special_offer_renews_at: "{{months}} ay sonra {{price}} fiyatıyla yenilenir",
@@ -7067,7 +7136,15 @@ export const tr = {
     cancel_reason_bugs: "Çok fazla hata veya sorun",
     cancel_reason_privacy_trust: "Gizlilik veya güven endişeleri",
     cancel_reason_just_testing: "Sadece deniyordum",
-    cancel_reason_other: "Başka bir şey",
+    cancel_reason_other: "Başka bir neden",
+    cancel_reason_delivery_problems: "E-posta teslim sorunları",
+    cancel_reason_payment_issue: "Ödeme veya faturalandırma sorunları",
+    cancel_reason_no_auto_renew: "Otomatik yenileme istemiyorum",
+    cancel_reason_duplicate_account: "Başka bir Aster hesabım var",
+    cancel_reason_placeholder_delivery_problems: "Hangi iletiler gönderilmedi veya ulaşmadı?",
+    cancel_reason_placeholder_payment_issue: "Ödemede ne ters gitti?",
+    cancel_reason_placeholder_no_auto_renew: "Nasıl ödemeyi tercih edersiniz?",
+    cancel_reason_placeholder_duplicate_account: "Diğer hesabı neden kullanmaya devam ediyorsunuz?",
     cancel_reason_text_placeholder:
       "Eklemek istediğiniz bir şey var mı? (isteğe bağlı)",
     cancel_reason_placeholder_too_expensive: "Sizce hangi fiyat uygun olurdu?",
@@ -8025,6 +8102,10 @@ export const tr = {
     plan_change_confirm_description:
       "{{plan}} planina gec. Mevcut planinizdaki kalan sure yeni plana aktarilir.",
     plan_change_credit: "Mevcut plandan kredi",
+    yearly_switch_description: "Planınız şimdi yıllık faturalandırmaya geçiyor. Bugün yıllık fiyatı, bu ayın kullanılmayan kısmı için verilen kredi düşülerek ödersiniz.",
+    yearly_switch_credit: "Bu ayın kalanı için kredi",
+    yearly_switch_discount_ends: "Mevcut indiriminiz yıllık faturalandırmaya geçmez, bu nedenle yukarıdaki tutara dahil değildir.",
+    yearly_switch_preview_failed: "Bugün ödenecek tutar yüklenemedi. Bu pencereyi kapatıp yeniden deneyin.",
     plan_change_due_today: "Bugun odenecek",
     plan_change_preview_failed:
       "Fiyat dökümü yüklenemedi. Tekrar deneyin.",
@@ -10697,6 +10778,14 @@ export const tr = {
     category_future_done_many: "Bu {{count}} göndericiden gelecek iletiler {{category}} kategorisine gidecek.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad ve Android",
+    mail_desktop_platforms: "Windows, Mac ve Linux",
+    download_apps_sync_note: "E-postalarınız, kişileriniz ve ayarlarınız oturum açtığınız her cihazda eşitlenir.",
+    custom_domain_later_note: "Daha sonra Ayarlar’dan bir alan adı ekleyebilirsiniz.",
+    notifications_private_note: "Hangi bildirimleri alacağınızı istediğiniz zaman Ayarlar’dan seçebilirsiniz.",
+    turn_on_notifications: "Bildirimleri aç",
+    recovery_codes_only_way: "Aster parolanızı göremez ve e-postalarınızı okuyamaz. Parolanızı unutursanız hesabınızı kurtarmak için bu kodlara ihtiyacınız olur.",
+    password_requirements: "Parola gereksinimleri",
     account_chooser_title: "Bir hesap seçin",
     account_chooser_body: "Bu adres, bu cihazda oturum açılmış hiçbir hesapla eşleşmiyor. Devam etmek için bir hesap seçin.",
     account_chooser_empty: "Bu cihazda oturum açılmış hesap yok.",
@@ -10825,14 +10914,16 @@ export const tr = {
     switch_domain: "Alan adını değiştir",
     sign_in_domain_hint:
       "Adresindeki alan adını seç. Emin değilsen ikisi de çalışır.",
+    terms_footer_continue: "Devam ederek Aster'in aşağıdaki belgelerini okuduğunu ve kabul ettiğini onaylarsın:",
     terms_footer_next:
       "Yukarıdaki İleri düğmesine tıklayarak Aster'in aşağıdaki belgelerini okuduğunu ve kabul ettiğini onaylarsın:",
     create_a_password: "Bir parola oluştur",
     recommend_strong_password:
-      "En az 8 karakter kullan. Karışık karakterler içeren daha uzun bir parola daha güçlüdür.",
+      "Büyük ve küçük harf ile bir rakam içeren en az 12 karakter kullan.",
     downloading: "İndiriliyor...",
     copy_key: "Anahtarı kopyala",
     copy_codes: "Kodları kopyala",
+    copy_codes_to_clipboard: "Panoya kopyala",
     password_recovery_email: "Parola kurtarma e-postası",
     recovery_email_step_desc:
       "Kurtarma kodlarınızı kaybederseniz hesabınıza geri dönebilmek için bir e-posta adresi ekleyin.",
@@ -10886,11 +10977,12 @@ export const tr = {
     password_max_length_register: "128 karakterden az kullanın.",
     password_invalid_chars: "Yalnızca standart klavye karakterleri kullanın.",
     password_error_length: "Parolan için en az 8 karakter kullan.",
+    password_error_length_register: "Parolan için en az 12 karakter kullan.",
     complete_captcha_first: "Devam etmek için güvenlik denetimini tamamla.",
     password_error_uppercase: "En az bir büyük harf ekleyin.",
     password_error_lowercase: "En az bir küçük harf ekleyin.",
     password_error_number: "En az bir rakam ekleyin.",
-    password_rule_length: "En az 8 karakter",
+    password_rule_length: "En az 12 karakter",
     password_rule_case: "Büyük ve küçük harfler",
     password_rule_number: "En az bir rakam",
     passwords_match: "Parolalar eşleşiyor",
@@ -11151,6 +11243,10 @@ export const tr = {
       "Her cihazda belirli sayıda ücretsiz hesap oluşturulabilir ve bu cihaz bu sayıya ulaştı. Devam etmek için mevcut bir hesabınızda oturum açın veya daha fazla hesap eklemek için hesaplarınızdan birini yükseltin.",
     install_limit_sign_in: "Giriş Yap",
     install_limit_upgrade: "Yükselt",
+    onboarding_address_label: "Aster adresiniz",
+    onboarding_address_subtitle: "E-posta gönderip aldığınız adresi seçin. Daha sonra başka adresler ekleyebilirsiniz.",
+    install_limit_sign_in_desc: "Zaten sahip olduğunuz bir hesabı kullanın.",
+    install_limit_upgrade_desc: "Ücretli planlar bu cihazda daha fazla hesap oluşturmanıza olanak tanır. Oturum açın, ardından bir plan seçin.",
     sign_up_temporarily_unavailable:
       "Kayıt geçici olarak kullanılamıyor. Birkaç dakika sonra yeniden deneyin.",
     account_created_sign_in_pending:
@@ -11568,6 +11664,8 @@ export const tr = {
       "Şifreleme anahtarları bu cihazda oluşturulamadı, bu yüzden hesabınız oluşturulmadı. Tekrar deneyin ve tekrarlanırsa sayfayı yeniden yükleyin.",
     session_expired_send:
       "Bu e-posta gönderilmeden önce oturumunuz sona erdi. Göndermek için yeniden oturum açın. Taslağınız kaydedildi.",
+    send_verification_required:
+      "Bu e-postayı göndermek için doğrulamayı tamamlayın. Taslağınız kaydedildi.",
     failed_encrypt_envelope:
       "Bu e-posta gönderim için güvenli hâle getirilemedi. Tekrar deneyin. Taslağınız kaydedildi.",
     pgp_attachments_too_large:
@@ -11605,6 +11703,8 @@ export const tr = {
       "İleti parolası çok zayıf, bu yüzden ileti gönderilmedi. En az 12 karakter kullanın ve bir rakam, bir sembol ya da büyük ve küçük harfler ekleyin.",
     recipient_key_untrusted:
       "Bir alıcının şifreleme anahtarı değişti, bu yüzden ileti gönderilmedi. Göndermek için değişikliği bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    recipient_handshake_weaker:
+      "Bir alıcının şifreleme anahtarları artık eskisinden daha az koruma sağlıyor, bu yüzden ileti gönderilmedi. Bu kişiden Aster'ı açmasını veya uygulamasını güncellemesini isteyin, ardından tekrar deneyin.",
     sent_copy_keys_missing:
       "Hesabınızın yayımlanmış şifreleme anahtarı yok. Bu nedenle Gönderilenler'deki bu iletinin kopyası diğer cihazlarınızda açılmayabilir.",
     recipient_lane_key_refused:
@@ -11640,6 +11740,8 @@ export const tr = {
       "Özel anahtarlarınız bu cihazda kilitli. Kilidi açmak için parolanızı girin. Sunucudaki anahtarlarınız değişmedi.",
     session_expired_login:
       "Oturumunuz sona erdi. Devam etmek için tekrar giriş yapın. Verileriniz ve taslaklarınız sunucuda kayıtlı.",
+    saved_accounts_unavailable:
+      "Aster şu anda kayıtlı hesaplarınızı okuyamıyor. Hesaplar hâlâ bu cihazda.",
     session_identity_mismatch:
       "Bu cihazda başka bir hesapla oturum açılmıştı, bu nedenle Aster hesapları ayrı tutmak için oturumunuzu kapattı. Yeniden oturum açın. Verileriniz değişmedi.",
     vault_rolled_back:
@@ -12301,8 +12403,6 @@ export const tr = {
       "Teşekkürler. Geri bildiriminiz Aster Mail'i geliştirmemize yardımcı oluyor ve her yanıtı okuyoruz.",
   },
   calendar: {
-    beta_waitlist_title: "Aster Calendar",
-    beta_waitlist_tag: "Beta",
     panel_open_calendar: "Takvimi aç",
     panel_load_failed: "Takviminiz yüklenemedi.",
     panel_try_again: "Tekrar dene",
@@ -12327,48 +12427,11 @@ export const tr = {
     panel_show_month: "Ayı göster",
     panel_hide_month: "Ayı gizle",
     panel_empty_day: "Planlanmış bir şey yok. Etkinlik eklemek için bir saate tıklayın.",
+    panel_upcoming: "Yaklaşan",
+    birthday_title: "{{name}} doğum günü",
     panel_save_failed: "Etkinlik kaydedilemedi. Tekrar deneyin.",
     panel_show_less: "Daha az göster",
     panel_timeline_hint: "Gün zaman çizelgesi. Etkinlik eklemek için bir saate tıklayın veya sürükleyin.",
-    beta_waitlist_start: "Betanın 1 Kasım'da başlaması bekleniyor.",
-    beta_waitlist_features_title: "Neler dahil",
-    beta_waitlist_info_title: "Takvim beta sürümü hakkında",
-    beta_waitlist_info_body:
-      "Aster Calendar, Aster hesabınız için şifreli bir takvimdir. Bir yer açıldığında Takvim hesabınızda etkinleşir ve kenar çubuğunda görünür. Bekleme listesinden istediğiniz zaman ayrılabilirsiniz.",
-    beta_waitlist_privacy:
-      "Etkinlikleriniz ve takvimleriniz cihazınızda şifrelenir, böylece onları yalnızca siz okuyabilirsiniz. Bekleme listesi adresinizi değil, yalnızca anonim bir etiketi saklar ve lansmandan sonra silinir.",
-    beta_waitlist_heading: "Aster Calendar'ı erkenden deneyin",
-    beta_waitlist_body:
-      "Erken erişim için bekleme listesine katılın. Sıranız geldiğinde Calendar hesabınızda açılır.",
-    beta_waitlist_icon_note: "Bu simge geçicidir.",
-    beta_waitlist_feature_encrypted: "Uçtan uca şifreli",
-    beta_waitlist_feature_encrypted_body:
-      "Etkinlikleriniz postanızla aynı anahtarları kullanır.",
-    beta_waitlist_feature_devices: "Web'de ve Android'de",
-    beta_waitlist_feature_devices_body:
-      "Takviminiz her cihazda senkronize kalır.",
-    beta_waitlist_feature_booking: "Randevu sayfaları",
-    beta_waitlist_feature_booking_body:
-      "Başkalarının sizden zaman ayırabilmesi için bir bağlantı paylaşın.",
-    beta_waitlist_feature_invites: "Etkinlik davetleri",
-    beta_waitlist_feature_invites_body:
-      "Konukları e-postayla davet edin ve planlar değiştiğinde onlara güncelleme gönderin.",
-    beta_waitlist_feature_reminders: "Hatırlatıcılar",
-    beta_waitlist_feature_reminders_body:
-      "Her etkinlik başlamadan önce bildirim alın.",
-    beta_waitlist_feature_recurring: "Yinelenen etkinlikler",
-    beta_waitlist_feature_recurring_body:
-      "Etkinlikleri günlük, haftalık, aylık, yıllık veya özel bir programla yineleyin.",
-    beta_waitlist_feature_import: "Takviminizi içe aktarın",
-    beta_waitlist_feature_import_body:
-      "Etkinliklerinizi herhangi bir .ics dosyasından taşıyın.",
-    beta_waitlist_apply: "Bekleme listesine katıl",
-    beta_waitlist_joined: "Bekleme listesindesiniz",
-    beta_waitlist_joined_body:
-      "Katıldığınız için teşekkürler. Sıranız geldiğinde Calendar hesabınızda otomatik olarak açılır.",
-    beta_waitlist_leave: "Bekleme listesinden çık",
-    beta_waitlist_failed: "Bekleme listesi güncellenemedi. Tekrar deneyin.",
-    beta_waitlist_retry: "Tekrar dene",
     invite_yes: "Evet",
     invite_maybe: "Belki",
     invite_no: "Hayır",
@@ -13197,6 +13260,7 @@ export const tr = {
     plain_text_compose_label: "düz metinle yaz, düz metin, zengin metin, html, biçim",
     compose_default_font_size: "varsayılan yazı boyutu, yazı tipi boyutu, metin boyutu, yazma",
     compose_default_font_color: "varsayılan metin rengi, yazı rengi, metin rengi, yazma",
+    compose_spellcheck: "yazım, yazım denetimi, kırmızı alt çizgi, yazım hatası, spelling",
     reply_defaults_title: "yanıtlar, yanıtla, alıntılama",
     reply_include_quoted: "alıntılanan metni ekle, alıntı, alıntılanan metin, orijinal ileti, yanıt",
     reply_prefix_subject: "konuya Re ekle, re, konu öneki, yanıt konusu",

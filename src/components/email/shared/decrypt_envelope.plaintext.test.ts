@@ -65,6 +65,11 @@ import {
   clear_attachment_keys,
   get_attachment_key,
 } from "@/services/crypto/inbound_attachment_keys";
+import {
+  reset_format_retirements,
+  sync_format_retirements,
+  with_format_retired,
+} from "@/services/format_retirement/record";
 
 const PASSPHRASE = "sent evidence passphrase";
 
@@ -75,7 +80,9 @@ interface TestKey {
 
 let own_key: TestKey;
 
-function envelope(extra: Record<string, unknown> = {}): Record<string, unknown> {
+function envelope(
+  extra: Record<string, unknown> = {},
+): Record<string, unknown> {
   return {
     subject: "Hello",
     body_text: "Body",
@@ -242,5 +249,48 @@ describe("decrypt_mail_envelope attachment keys from unencrypted envelopes", () 
     );
 
     expect(get_attachment_key("item-mixed", 0)).toBe("sealed-key");
+  });
+});
+
+describe("decrypt_mail_envelope unencrypted envelope retirement", () => {
+  const plain = () => as_base64(JSON.stringify(envelope()));
+
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    reset_format_retirements();
+  });
+
+  it("opens unencrypted mail while the class is not retired", async () => {
+    const opened = await decrypt_mail_envelope<Record<string, unknown>>(
+      plain(),
+      "",
+    );
+
+    expect(opened?.subject).toBe("Hello");
+  });
+
+  it("refuses unencrypted mail once the account retires the class", async () => {
+    sync_format_retirements({
+      format_retirements: with_format_retired({}, "inbound_plaintext", 1, 0),
+    });
+
+    expect(await decrypt_mail_envelope(plain(), "")).toBeNull();
+  });
+
+  it("keeps opening unencrypted mail when the switch accepts it", async () => {
+    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_PLAINTEXT", "accept");
+    sync_format_retirements({
+      format_retirements: with_format_retired({}, "inbound_plaintext", 1, 0),
+    });
+
+    expect(await decrypt_mail_envelope(plain(), "")).not.toBeNull();
+  });
+
+  it("does not retire unencrypted mail with the inbound floor", async () => {
+    sync_format_retirements({
+      format_retirements: with_format_retired({}, "inbound_pq_floor", 1, 0),
+    });
+
+    expect(await decrypt_mail_envelope(plain(), "")).not.toBeNull();
   });
 });

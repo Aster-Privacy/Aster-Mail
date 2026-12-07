@@ -20,11 +20,11 @@
 //
 import type { EncryptedVault } from "./key_manager_core";
 
-import { sha256 } from "@noble/hashes/sha256";
-
-import { ignore_error } from "@/lib/ignore_error";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64 } from "./base64";
+
+import { ignore_error } from "@/lib/ignore_error";
 
 type GenerationVault = Pick<
   EncryptedVault,

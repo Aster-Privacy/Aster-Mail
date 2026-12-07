@@ -52,7 +52,7 @@ export const PENDING_SIGN_OUT_KEY = "aster_pending_sign_out";
 
 export type PendingSignOut =
   | { kind: "all" }
-  | { kind: "account"; account_id: string; survivor_id: string };
+  | { kind: "account"; account_id: string; survivor_id: string | null };
 
 export function mark_sign_out_pending(pending: PendingSignOut): void {
   safe_local_set(PENDING_SIGN_OUT_KEY, JSON.stringify(pending));
@@ -80,7 +80,7 @@ export function read_pending_sign_out(): PendingSignOut | null {
     if (
       record.kind === "account" &&
       is_id(record.account_id) &&
-      is_id(record.survivor_id)
+      (record.survivor_id === null || is_id(record.survivor_id))
     ) {
       return {
         kind: "account",
@@ -97,7 +97,7 @@ export function read_pending_sign_out(): PendingSignOut | null {
 
 export async function wipe_signed_out_account(
   account_id: string,
-  survivor_id: string,
+  survivor_id: string | null,
 ): Promise<void> {
   stop_session_timeout();
   clear_vault_from_memory();
@@ -114,7 +114,9 @@ export async function wipe_signed_out_account(
   await with_timeout(api_client.clear_session_cookies(), 2000);
 
   await with_timeout(storage_remove_account(account_id), 2000);
-  await with_timeout(storage_switch_account(survivor_id), 2000);
+  if (survivor_id) {
+    await with_timeout(storage_switch_account(survivor_id), 2000);
+  }
   api_client.clear_in_memory_token();
 }
 

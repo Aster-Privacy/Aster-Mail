@@ -423,7 +423,7 @@ function top_bar_base({
 
         <div
           ref={account_tip_anchor}
-          className="relative"
+          className="relative ms-1 sm:ms-2"
           onMouseEnter={open_account_tip}
           onMouseLeave={leave_account_tip}
           onPointerDownCapture={close_account_tip}
@@ -450,7 +450,7 @@ function top_bar_base({
                     profile_color={
                       user?.profile_color || preferences.profile_color
                     }
-                    size={is_paid_plan ? "xs" : "sm"}
+                    size="sm"
                   />
                 </span>
               </button>

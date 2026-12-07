@@ -85,6 +85,7 @@ export interface RotationResult {
   bundle_published?: boolean;
   error?: string;
   error_code?: string;
+  error_status?: number;
 }
 
 /*
@@ -272,7 +273,7 @@ export type IdentityRotationSubmit =
       sealed: SealedVault;
       iterations: VaultKdfIterations;
     }
-  | { ok: false; error: string; error_code?: string };
+  | { ok: false; error: string; error_code?: string; error_status?: number };
 
 export async function submit_identity_rotation(
   fields: IdentityRotationFields,
@@ -316,6 +317,7 @@ export async function submit_identity_rotation(
       ok: false,
       error: response.error ?? "Rotation failed",
       error_code: response.error_code,
+      error_status: response.status,
     };
   }
 
@@ -405,6 +407,7 @@ export async function perform_key_rotation(
       return {
         success: false,
         error: "Failed to generate ratchet keys",
+        error_code: "RATCHET_KEYS_FAILED",
       };
     }
 
@@ -449,6 +452,7 @@ export async function perform_key_rotation(
       return {
         success: false,
         error: "Failed to sign the new identity key",
+        error_code: "IDENTITY_SIGN_FAILED",
       };
     }
 
@@ -482,6 +486,7 @@ export async function perform_key_rotation(
         success: false,
         error: submitted.error,
         error_code: submitted.error_code,
+        error_status: submitted.error_status,
       };
     }
 

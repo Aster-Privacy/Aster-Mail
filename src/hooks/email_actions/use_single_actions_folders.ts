@@ -62,6 +62,7 @@ import {
 } from "@/hooks/use_stat_helpers";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { get_cached_folders } from "@/hooks/use_folders/cache";
+import { is_spam_reportable } from "@/lib/utils";
 import { plan_folder_move_undo } from "./folder_move_undo";
 
 type SingleActionsFolderParams = Pick<
@@ -109,6 +110,7 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
 
   const mark_as_spam = useCallback(
     async (email: InboxEmail): Promise<boolean> => {
+      if (!is_spam_reportable(email)) return false;
       const is_received = email.item_type === "received";
       const is_unread = !email.is_read;
 
@@ -186,21 +188,23 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
           message: t("common.marked_as_not_spam"),
           action_type: "not_spam",
           email_ids: [email.id],
-          on_undo: async () => {
-            adjust_stats_spam(1);
-            const undo_result = await update_conversation_spam(email, {
-              is_spam: true,
-            });
+          on_undo: !is_spam_reportable(email)
+            ? undefined
+            : async () => {
+                adjust_stats_spam(1);
+                const undo_result = await update_conversation_spam(email, {
+                  is_spam: true,
+                });
 
-            if (undo_result.error) throw new Error("undo not spam failed");
-            report_spam_sender(email.sender_email).catch((caught) =>
-              ignore_error(
-                "hooks/email_actions/use_single_actions_folders:use_single_actions_folders",
-                caught,
-              ),
-            );
-            emit_mail_soft_refresh();
-          },
+                if (undo_result.error) throw new Error("undo not spam failed");
+                report_spam_sender(email.sender_email).catch((caught) =>
+                  ignore_error(
+                    "hooks/email_actions/use_single_actions_folders:use_single_actions_folders",
+                    caught,
+                  ),
+                );
+                emit_mail_soft_refresh();
+              },
         },
       );
 

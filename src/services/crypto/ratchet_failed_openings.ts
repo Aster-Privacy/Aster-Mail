@@ -20,7 +20,7 @@
 //
 import type { EncryptedMessage, RatchetState } from "./double_ratchet";
 
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64 } from "./base64";
 
@@ -29,6 +29,12 @@ const FAILED_OPENING_TTL_MS = 60_000;
 
 const failed_openings = new Map<string, { error: Error; at: number }>();
 
+function digest_text(parts: (string | number | null | undefined)[]): string {
+  return array_to_base64(
+    sha256(new TextEncoder().encode(JSON.stringify(parts))),
+  );
+}
+
 export function opening_attempt_key(
   state: RatchetState,
   message: EncryptedMessage,
@@ -36,20 +42,22 @@ export function opening_attempt_key(
   const { header } = message;
 
   return [
-    state.dh_keypair.public_key,
-    state.dh_remote_public,
-    state.send_message_number,
-    state.recv_message_number,
-    state.previous_chain_length,
-    state.skipped_message_keys.length,
-    state.updated_at,
-    header.dh_public,
-    header.previous_chain_length,
-    header.message_number,
-    header.v,
-    header.sb,
-    message.nonce,
-    array_to_base64(sha256(new TextEncoder().encode(message.ciphertext))),
+    digest_text([
+      state.root_key,
+      state.chain_key_recv,
+      state.dh_keypair.public_key,
+      state.dh_remote_public,
+    ]),
+    digest_text([
+      header.dh_public,
+      header.previous_chain_length,
+      header.message_number,
+      header.v,
+      header.sb,
+      message.nonce,
+      message.ciphertext,
+      message.kc,
+    ]),
   ].join("|");
 }
 
@@ -71,7 +79,8 @@ function is_authentication_failure(error: unknown): error is Error {
   return (
     typeof error === "object" &&
     error !== null &&
-    (error as { name?: unknown }).name === "OperationError"
+    ((error as { name?: unknown }).name === "OperationError" ||
+      (error as { name?: unknown }).name === "KeyCommitmentMismatchError")
   );
 }
 

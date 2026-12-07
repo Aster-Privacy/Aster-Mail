@@ -88,6 +88,7 @@ import { get_pending_send_attachments } from "@/services/pending_send_attachment
 import {
   get_shown_decrypted_mime_attachments,
   mime_attachment_bytes,
+  retain_decrypted_mime_attachments,
   subscribe_decrypted_mime_attachments,
 } from "@/services/decrypted_mime_attachments";
 
@@ -118,6 +119,12 @@ function use_decrypted_mime_files(
   content_tag: string | undefined,
   inline_refs: AttachmentListProps["inline_refs"],
 ): PendingSendAttachment[] {
+  useEffect(
+    () =>
+      content_tag ? retain_decrypted_mime_attachments(mail_item_id) : undefined,
+    [mail_item_id, content_tag],
+  );
+
   const parts = useSyncExternalStore(
     subscribe_decrypted_mime_attachments,
     () => get_shown_decrypted_mime_attachments(mail_item_id, content_tag),

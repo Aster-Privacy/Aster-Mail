@@ -356,7 +356,7 @@ describe("one-time prekey secret store", () => {
     h.api_delete.mockRejectedValue(new Error("offline"));
 
     await save_ec_one_time_secret(KEY_ID, await fresh_scalar());
-    await expect(delete_ec_one_time_secret(KEY_ID)).resolves.toBeUndefined();
+    await expect(delete_ec_one_time_secret(KEY_ID)).resolves.toBe(false);
 
     expect(h.store.size).toBe(0);
   });

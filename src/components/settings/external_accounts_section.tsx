@@ -384,6 +384,7 @@ export function ExternalAccountsSection() {
         t={state.t}
       />
       <ConnectProviderModal
+        await_setup
         on_close={state.close_microsoft_connect}
         on_oauth_success={state.handle_microsoft_connected}
         provider={state.connect_microsoft_open ? "microsoft" : null}

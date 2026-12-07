@@ -27,7 +27,6 @@ import {
 
 import { is_html_content, plain_text_to_html } from "@/lib/html_sanitizer";
 import { renderable_html_part } from "@/lib/message_markup";
-import { strip_reply_quotes } from "@/lib/strip_reply_quotes";
 import { parse_ratchet_envelope } from "@/services/crypto/ratchet_types";
 
 type PlainViewFields = Pick<
@@ -109,7 +108,7 @@ export function plain_view_html(
   if (text) {
     return guard_body_step(
       "components/email/plain_view:text_part",
-      () => plain_text_to_html(strip_reply_quotes(text)),
+      () => plain_text_to_html(text),
       () => readable_fallback_html(clean_body, message.body),
     );
   }

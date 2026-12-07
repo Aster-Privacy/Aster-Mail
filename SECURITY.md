@@ -46,15 +46,15 @@ We will never pursue legal action against researchers who:
 ## Encryption Architecture
 
 
-Mail between Aster users is encrypted and decrypted on your device, so the server never has access to its plaintext. Mail to an outside address whose recipient has no OpenPGP key is handed to the mail server for delivery, as with any provider. Mail that arrives from outside Aster without OpenPGP encryption reaches the server readable, and the server encrypts it with your public key as soon as it arrives.
+Mail between Aster users is encrypted and decrypted on your device, so the server never has access to its plaintext. Mail to an outside address whose recipient has no OpenPGP key is handed to the mail server for delivery, as with any provider. Mail that arrives from outside Aster without OpenPGP encryption reaches the server readable. The server runs it through spam filtering and then encrypts it with your public key for storage. An account that has no usable encryption key yet can have new incoming mail stored unencrypted until its app creates one.
 
 
 | Channel | Protocol |
 |---|---|
-| Aster → Aster | X3DH + Double Ratchet with ML-KEM-768 (post-quantum) |
-| Aster → External | Ed25519 OpenPGP when the recipient publishes a key – portable, works with GPG, Thunderbird, any PGP client |
+| Aster → Aster | X3DH + Double Ratchet with a hybrid ML-KEM-768 and P-256 key exchange (post-quantum). Signatures use Ed25519 and P-256 ECDSA, which are classical. |
+| Aster → External | Ed25519 OpenPGP when the recipient publishes a key (classical, not post-quantum) – portable, works with GPG, Thunderbird, any PGP client |
 
-**Encrypted data:** subject lines, message content, contacts, folder structure, search indices, and attachment data. Routing data that mail delivery depends on, such as sender and recipient addresses and timestamps, stays visible to the server.
+**Encrypted at rest:** subject lines, message content, contacts, folder structure, search indices, and attachment data. Stored mail is encrypted to your account's long-term keys, and the server keeps your private keys only in a vault encrypted with a key derived from your password. Routing data that mail delivery depends on, such as sender and recipient addresses and timestamps, stays visible to the server, and so does the subject line of incoming mail from outside Aster while the server processes it.
 
 The web app runs code that your browser downloads from Aster each time you open it, so it relies on the server delivering the published code. The desktop and mobile apps ship as signed builds that you can check against the public source, which removes that dependency.
 

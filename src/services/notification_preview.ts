@@ -25,6 +25,7 @@ import { is_ratchet_body_text } from "@/services/crypto/ratchet_types";
 import { build_category_preview } from "@/lib/category_preview_text";
 import { get_favicon_url } from "@/lib/favicon_url";
 import { get_root_domain } from "@/lib/utils";
+import { envelope_display_sender } from "@/utils/forwarding_alias";
 
 export interface NotificationSenderPreview {
   sender: string;
@@ -40,7 +41,13 @@ export interface NotificationContent {
 
 type PreviewItem = Pick<
   MailItem,
-  "id" | "item_type" | "encrypted_envelope" | "envelope_nonce"
+  | "id"
+  | "item_type"
+  | "encrypted_envelope"
+  | "envelope_nonce"
+  | "dkim_result"
+  | "dmarc_result"
+  | "sender_aligned"
 >;
 
 function sender_domain(email: string): string | null {
@@ -78,10 +85,11 @@ export async function load_notification_preview(
 
   if (!envelope) return null;
 
-  const email = (envelope.from?.email ?? "").trim();
-  const name = envelope.from?.name;
+  const sender = envelope_display_sender(envelope, item);
+  const email = sender.email.trim();
+  const name = sender.name;
 
-  if (!email && !name?.trim()) return null;
+  if (!email && !name.trim()) return null;
 
   const sealed = is_ratchet_body_text(envelope.body_text);
   const preview = build_category_preview(

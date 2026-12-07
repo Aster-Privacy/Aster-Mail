@@ -287,19 +287,39 @@ export async function static_agreement(
   return compute_agreement_bits(own_private, peer_public);
 }
 
+export type LanePlaintext = string | Uint8Array;
+
+export async function encrypt_lane_plaintext(
+  key: CryptoKey,
+  nonce: Uint8Array,
+  info: Uint8Array,
+  plaintext: LanePlaintext,
+): Promise<Uint8Array> {
+  const encoded =
+    typeof plaintext === "string"
+      ? new TextEncoder().encode(plaintext)
+      : plaintext;
+
+  try {
+    return new Uint8Array(
+      await crypto.subtle.encrypt(
+        { name: AES_ALG, iv: nonce, additionalData: info },
+        key,
+        encoded,
+      ),
+    );
+  } finally {
+    if (encoded !== plaintext) encoded.fill(0);
+  }
+}
+
 async function seal_with_key(
   key: CryptoKey,
-  plaintext: string,
+  plaintext: LanePlaintext,
   info: Uint8Array,
 ): Promise<{ ciphertext: string; nonce: string }> {
   const nonce = crypto.getRandomValues(new Uint8Array(NONCE_BYTES));
-  const ciphertext = new Uint8Array(
-    await crypto.subtle.encrypt(
-      { name: AES_ALG, iv: nonce, additionalData: info },
-      key,
-      new TextEncoder().encode(plaintext),
-    ),
-  );
+  const ciphertext = await encrypt_lane_plaintext(key, nonce, info, plaintext);
 
   return {
     ciphertext: array_to_base64(ciphertext),
@@ -326,9 +346,7 @@ export function recovery_lane_is_post_quantum(
   );
 }
 
-function recovery_lane_has_sender_proof(
-  data: RecoveryLaneData,
-): boolean {
+function recovery_lane_has_sender_proof(data: RecoveryLaneData): boolean {
   return (
     typeof data.sct === "string" &&
     data.sct.length > 0 &&
@@ -344,7 +362,7 @@ interface SealedLane {
 }
 
 async function seal_unbound_part(
-  plaintext: string,
+  plaintext: LanePlaintext,
   conversation_id: string,
   sender_identity_public: string,
   recipient: RecoveryLaneRecipientKeys,
@@ -412,7 +430,7 @@ async function seal_unbound_part(
 }
 
 export async function seal_unbound_recovery_lane(
-  plaintext: string,
+  plaintext: LanePlaintext,
   conversation_id: string,
   sender_identity_public: string,
   recipient: RecoveryLaneRecipientKeys,
@@ -431,7 +449,7 @@ export async function seal_unbound_recovery_lane(
 }
 
 export async function seal_recovery_lane(
-  plaintext: string,
+  plaintext: LanePlaintext,
   conversation_id: string,
   sender_identity_public: string,
   recipient: RecoveryLaneRecipientKeys,

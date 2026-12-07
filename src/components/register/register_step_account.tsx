@@ -21,7 +21,7 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import { useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 
 import {
   DropdownMenu,
@@ -34,7 +34,10 @@ import { sanitize_username_input } from "@/services/sanitize";
 import { abuse_message_key } from "@/components/register/hooks/use_registration";
 import {
   OnboardingButton,
+  OnboardingField,
   OnboardingInput,
+  OnboardingNote,
+  SkipLink,
   StepShell,
 } from "@/components/register/register_shared";
 
@@ -42,8 +45,6 @@ interface RegisterStepAccountProps {
   reg: UseRegistrationReturn;
 }
 
-const TERMS_URL = "https://astermail.org/terms";
-const PRIVACY_URL = "https://astermail.org/privacy";
 
 export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
   const input_ref = useRef<HTMLInputElement>(null);
@@ -53,172 +54,151 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
   return (
     <StepShell
       step_key="email"
-      subtitle={reg.t("auth.welcome_workspace_subtitle")}
+      subtitle={reg.t("auth.onboarding_address_subtitle")}
       title={reg.t("auth.create_your_account")}
     >
-      <AnimatePresence>
-        {reg.is_abuse_blocked && (
-          <motion.div
-            animate={{ opacity: 1 }}
-            className="mb-4 w-full"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-          >
-            <p
-              className="text-sm text-center"
-              style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
-            >
-              {reg.t(abuse_message_key(reg.abuse_block?.kind ?? null))}
-            </p>
-            {reg.abuse_block?.reference && (
-              <p
-                className="mt-1 text-xs text-center font-mono"
-                style={{ color: reg.is_dark ? "#fca5a5" : "#b91c1c" }}
-              >
-                {reg.t("auth.abuse_block_reference", {
-                  reference: reg.abuse_block.reference,
-                })}
-              </p>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {reg.is_abuse_blocked && (
+        <OnboardingNote
+          className="mb-4"
+          icon={<ExclamationTriangleIcon />}
+          tone="warning"
+        >
+          <span className="block">
+            {reg.t(abuse_message_key(reg.abuse_block?.kind ?? null))}
+          </span>
+          {reg.abuse_block?.reference && (
+            <span className="mt-1 block font-mono text-[12.5px] text-txt-secondary">
+              {reg.t("auth.abuse_block_reference", {
+                reference: reg.abuse_block.reference,
+              })}
+            </span>
+          )}
+        </OnboardingNote>
+      )}
 
-      <div className="relative w-full">
-        <OnboardingInput
-          ref={input_ref}
-          // eslint-disable-next-line jsx-a11y/no-autofocus
-          autoFocus
-          autoCapitalize="none"
-          autoComplete="username"
-          autoCorrect="off"
-          className="notranslate pe-32"
-          disabled={is_busy}
-          maxLength={55}
-          placeholder={reg.t("auth.username_placeholder")}
-          spellCheck={false}
-          status={reg.error ? "error" : "default"}
-          translate="no"
-          type="text"
-          value={reg.username}
-          onChange={(e) => {
-            const raw = e.target.value;
-            const at_index = raw.indexOf("@");
-
-            if (at_index !== -1) {
-              const local = sanitize_username_input(raw.substring(0, at_index));
-              const domain_part = raw.substring(at_index + 1).toLowerCase();
-
-              reg.set_username(local);
-              if (domain_part === "aster.cx") {
-                reg.set_email_domain("aster.cx");
-              } else if (domain_part === "astermail.org") {
-                reg.set_email_domain("astermail.org");
-              }
-            } else {
-              reg.set_username(
-                apply_input_transform(e.target, sanitize_username_input),
-              );
+      <OnboardingField
+        error={reg.error && !reg.is_abuse_blocked ? reg.error : undefined}
+        html_for="register_username"
+        label={reg.t("auth.onboarding_address_label")}
+      >
+        <div className="relative w-full">
+          <OnboardingInput
+            ref={input_ref}
+            aria-describedby={
+              reg.error && !reg.is_abuse_blocked
+                ? "register_username_error"
+                : undefined
             }
-          }}
-          onKeyDown={(e) => e["key"] === "Enter" && reg.handle_email_next()}
-        />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              aria-label={reg.t("auth.switch_domain")}
-              className="absolute end-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-[var(--aster-radius-item)] px-1.5 py-1 text-sm text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary notranslate"
-              tabIndex={-1}
-              translate="no"
-              type="button"
-            >
-              @{reg.email_domain}
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="M19.5 8.25l-7.5 7.5-7.5-7.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="w-44"
-            onCloseAutoFocus={(event) => {
-              event.preventDefault();
-              input_ref.current?.focus();
-            }}
-          >
-            {domains.map((domain) => (
-              <DropdownMenuItem
-                key={domain}
-                className="notranslate"
-                translate="no"
-                onClick={() => reg.set_email_domain(domain)}
-              >
-                @{domain}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+            id="register_username"
+            // eslint-disable-next-line jsx-a11y/no-autofocus
+            autoFocus
+            autoCapitalize="none"
+            autoComplete="username"
+            autoCorrect="off"
+            className="notranslate pe-32"
+            disabled={is_busy}
+            maxLength={55}
+            placeholder={reg.t("auth.username_placeholder")}
+            spellCheck={false}
+            status={reg.error ? "error" : "default"}
+            translate="no"
+            type="text"
+            value={reg.username}
+            onChange={(e) => {
+              const raw = e.target.value;
+              const at_index = raw.indexOf("@");
 
-      <AnimatePresence>
-        {reg.error && !reg.is_abuse_blocked && (
-          <motion.p
-            animate={{ opacity: 1 }}
-            className="mt-2 text-start text-xs"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            style={{ color: reg.is_dark ? "#f87171" : "#dc2626" }}
-            transition={{ duration: 0.15 }}
-          >
-            {reg.error}
-          </motion.p>
-        )}
-      </AnimatePresence>
+              if (at_index !== -1) {
+                const local = sanitize_username_input(raw.substring(0, at_index));
+                const domain_part = raw.substring(at_index + 1).toLowerCase();
+
+                reg.set_username(local);
+                if (domain_part === "aster.cx") {
+                  reg.set_email_domain("aster.cx");
+                } else if (domain_part === "astermail.org") {
+                  reg.set_email_domain("astermail.org");
+                }
+              } else {
+                reg.set_username(
+                  apply_input_transform(e.target, sanitize_username_input),
+                );
+              }
+            }}
+            onKeyDown={(e) => e["key"] === "Enter" && reg.handle_email_next()}
+          />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                aria-label={reg.t("auth.switch_domain")}
+                className="absolute end-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-[var(--aster-radius-item)] px-1.5 py-1 text-sm text-txt-secondary transition-colors hover:bg-[var(--aster-hover)] hover:text-txt-primary notranslate"
+                tabIndex={-1}
+                translate="no"
+                type="button"
+              >
+                @{reg.email_domain}
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-44"
+              onCloseAutoFocus={(event) => {
+                event.preventDefault();
+                input_ref.current?.focus();
+              }}
+            >
+              {domains.map((domain) => (
+                <DropdownMenuItem
+                  key={domain}
+                  className="notranslate"
+                  translate="no"
+                  onClick={() => reg.set_email_domain(domain)}
+                >
+                  @{domain}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </OnboardingField>
 
       <OnboardingButton
-        className="mt-4 w-full"
+        className="mt-6 w-full"
         disabled={is_busy}
         is_loading={is_busy}
         variant="primary"
         onClick={reg.handle_email_next}
       >
-        {reg.t("common.next")}
-      </OnboardingButton>
-      <OnboardingButton as_child className="mt-2" variant="secondary">
-        <a href="/sign-in">{reg.t("common.back")}</a>
+        {reg.t("common.continue")}
       </OnboardingButton>
 
-      <p className="mt-5 text-xs leading-relaxed text-txt-muted">
-        {reg.t("auth.terms_footer_next")}{" "}
+      {reg.is_adding_account && reg.is_authenticated ? (
+        <SkipLink
+          label={reg.t("auth.back_to_inbox")}
+          on_click={reg.handle_cancel_add_account}
+        />
+      ) : null}
+
+      <p className="mt-5 text-start text-sm text-txt-tertiary">
+        {reg.t("auth.already_have_account")}{" "}
         <a
-          className="underline hover:text-txt-primary"
-          href={TERMS_URL}
-          rel="noopener noreferrer"
-          target="_blank"
+          className="font-medium text-[var(--accent-color)] hover:underline"
+          href="/sign-in"
         >
-          {reg.t("auth.terms_of_service")}
-        </a>{" "}
-        {reg.t("common.and")}{" "}
-        <a
-          className="underline hover:text-txt-primary"
-          href={PRIVACY_URL}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          {reg.t("auth.privacy_policy")}
+          {reg.t("auth.sign_in")}
         </a>
-        .
       </p>
     </StepShell>
   );

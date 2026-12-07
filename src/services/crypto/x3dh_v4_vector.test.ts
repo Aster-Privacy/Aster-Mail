@@ -40,6 +40,12 @@ vi.mock("./pq_prekey_store", async () => {
   };
 });
 
+vi.mock("./ec_prekey_consumed", async (import_original) => ({
+  ...(await import_original<typeof import("./ec_prekey_consumed")>()),
+  load_unused_ec_one_time_secret: async (key_id: number) =>
+    (await import("./ec_prekey_store")).load_ec_one_time_secret(key_id, true),
+}));
+
 vi.mock("./ec_prekey_store", () => ({
   load_ec_one_time_secret: vi.fn(async (key_id: number) =>
     key_id === 0x01020304 || key_id === 0x01020305
@@ -54,8 +60,8 @@ vi.mock("./ec_prekey_store", () => ({
 
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { p256 } from "@noble/curves/nist.js";
-import { hkdf } from "@noble/hashes/hkdf";
-import { sha256 } from "@noble/hashes/sha2";
+import { hkdf } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import {
   perform_x3dh_receiver,

@@ -131,6 +131,7 @@ describe("ratchet header counters", () => {
   for (const [label, value] of [
     ["zero", 0],
     ["above one byte", 258],
+    ["newer than any known version", 4],
     ["a fraction", 2.5],
     ["a string", "2"],
   ] as [string, unknown][]) {
@@ -154,7 +155,9 @@ describe("ratchet header counters", () => {
       bob.decrypt(with_header(message, { dh_public: unpadded })),
     ).rejects.toThrow(/header/i);
     await expect(
-      bob.decrypt(with_header(message, { dh_public: ` ${message.header.dh_public}` })),
+      bob.decrypt(
+        with_header(message, { dh_public: ` ${message.header.dh_public}` }),
+      ),
     ).rejects.toThrow(/header/i);
     expect(snapshot(bob)).toBe(before);
     expect(await bob.decrypt(message)).toBe("one");

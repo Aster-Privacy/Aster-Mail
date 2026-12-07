@@ -172,16 +172,7 @@ impl PublicKey {
         let signed = self.signed_public();
         let primary = &signed.primary_key;
 
-        let key_revoked = signed
-            .details
-            .revocation_signatures
-            .iter()
-            .any(|signature| {
-                matches!(signature.typ(), SignatureType::KeyRevocation)
-                    && signature.verify_key(primary).is_ok()
-            });
-
-        if key_revoked {
+        if crate::key_selection::primary_revoked(&signed) {
             return false;
         }
 
@@ -308,8 +299,26 @@ fn curve_bits(curve: &ECCCurve) -> i32 {
     }
 }
 
+fn user_id_part_allowed(part: &str) -> bool {
+    !part
+        .chars()
+        .any(|c| c.is_control() || matches!(c, '<' | '>'))
+}
+
+fn user_id_for(name: &str, email: &str) -> Result<String> {
+    if !user_id_part_allowed(name)
+        || !user_id_part_allowed(email)
+        || email.chars().any(char::is_whitespace)
+    {
+        return Err(CryptoError::KeyGeneration(
+            "the name or email address contains characters that are not allowed".into(),
+        ));
+    }
+    Ok(format!("{} <{}>", name, email))
+}
+
 pub fn generate_keypair(name: &str, email: &str) -> Result<KeyPair> {
-    let user_id = format!("{} <{}>", name, email);
+    let user_id = user_id_for(name, email)?;
     let rng = OsRng;
 
     let key_params = SecretKeyParamsBuilder::default()
@@ -361,7 +370,7 @@ pub fn generate_keypair_with_password(
         ));
     }
 
-    let user_id = format!("{} <{}>", name, email);
+    let user_id = user_id_for(name, email)?;
     let rng = OsRng;
 
     let key_params = SecretKeyParamsBuilder::default()
@@ -369,6 +378,7 @@ pub fn generate_keypair_with_password(
         .can_certify(true)
         .can_sign(true)
         .primary_user_id(user_id)
+        .passphrase(Some((*password).clone()))
         .preferred_symmetric_algorithms(smallvec![SymmetricKeyAlgorithm::AES256,])
         .preferred_hash_algorithms(smallvec![
             HashAlgorithm::SHA2_512,
@@ -383,6 +393,7 @@ pub fn generate_keypair_with_password(
             SubkeyParamsBuilder::default()
                 .key_type(KeyType::ECDH(ECCCurve::Curve25519))
                 .can_encrypt(true)
+                .passphrase(Some((*password).clone()))
                 .build()
                 .map_err(|e| CryptoError::KeyGeneration(e.to_string()))?,
         )
@@ -435,10 +446,56 @@ fn email_from_user_id(user_id: &str) -> Option<String> {
 
 const INVALID_KEY_FORMAT_MSG: &str = "invalid key format";
 
+fn invalid_key_format() -> CryptoError {
+    CryptoError::InvalidKeyFormat(INVALID_KEY_FORMAT_MSG.into())
+}
+
+fn check_import_input(bytes: &[u8]) -> Result<()> {
+    check_import_size(bytes.len())?;
+    if !crate::message::input_well_framed(bytes) {
+        return Err(invalid_key_format());
+    }
+    Ok(())
+}
+
+fn public_within_limits(key: SignedPublicKey) -> Result<SignedPublicKey> {
+    if !crate::key_selection::public_key_within_limits(&key) {
+        return Err(invalid_key_format());
+    }
+    Ok(key)
+}
+
+fn with_revocations(
+    mut key: SignedPublicKey,
+    revocations: &[pgp::packet::Signature],
+) -> SignedPublicKey {
+    for revocation in revocations {
+        if revocation.verify_key(&key.primary_key).is_ok()
+            && !key.details.revocation_signatures.contains(revocation)
+        {
+            key.details.revocation_signatures.push(revocation.clone());
+        }
+    }
+    key
+}
+
+fn secret_within_limits(key: SignedSecretKey) -> Result<SignedSecretKey> {
+    if !crate::key_selection::secret_key_within_limits(&key) {
+        return Err(invalid_key_format());
+    }
+    Ok(key)
+}
+
+pub(crate) fn parsed_public_key(armored: &str) -> Option<SignedPublicKey> {
+    check_import_input(armored.as_bytes()).ok()?;
+    let (key, _) = SignedPublicKey::from_string(armored).ok()?;
+    let revocations = crate::message::key_revocation_packets(armored.as_bytes());
+    public_within_limits(with_revocations(key, &revocations)).ok()
+}
+
 pub fn import_public_key(armored: &str) -> Result<PublicKey> {
     check_import_size(armored.len())?;
-    let (public_key, _) = SignedPublicKey::from_string(armored)
-        .map_err(|_| CryptoError::InvalidKeyFormat(INVALID_KEY_FORMAT_MSG.into()))?;
+    let public_key = parsed_public_key(armored).ok_or_else(invalid_key_format)?;
 
     Ok(PublicKey {
         inner: PublicKeyInner::Standalone(public_key),
@@ -446,7 +503,7 @@ pub fn import_public_key(armored: &str) -> Result<PublicKey> {
 }
 
 pub fn import_public_key_bytes(bytes: &[u8]) -> Result<PublicKey> {
-    check_import_size(bytes.len())?;
+    check_import_input(bytes)?;
 
     // Keys arrive in two shapes: WKD serves binary OpenPGP, while HKP keyservers
     // (keys.openpgp.org, keyserver.ubuntu.com, and provider key endpoints) serve
@@ -462,6 +519,8 @@ pub fn import_public_key_bytes(bytes: &[u8]) -> Result<PublicKey> {
         SignedPublicKey::from_bytes(std::io::Cursor::new(bytes))
             .map_err(|_| CryptoError::InvalidKeyFormat(INVALID_KEY_FORMAT_MSG.into()))?
     };
+    let revocations = crate::message::key_revocation_packets(bytes);
+    let public_key = public_within_limits(with_revocations(public_key, &revocations))?;
 
     Ok(PublicKey {
         inner: PublicKeyInner::Standalone(public_key),
@@ -471,7 +530,7 @@ pub fn import_public_key_bytes(bytes: &[u8]) -> Result<PublicKey> {
 const MAX_KEYS_PER_IMPORT: usize = 16;
 
 pub fn import_public_keys_bytes(bytes: &[u8]) -> Result<Vec<PublicKey>> {
-    check_import_size(bytes.len())?;
+    check_import_input(bytes)?;
 
     let parsed: Vec<SignedPublicKey> = if bytes.starts_with(b"-----BEGIN") {
         let armored = std::str::from_utf8(bytes)
@@ -492,6 +551,17 @@ pub fn import_public_keys_bytes(bytes: &[u8]) -> Result<Vec<PublicKey>> {
         return Err(CryptoError::InvalidKeyFormat(INVALID_KEY_FORMAT_MSG.into()));
     }
 
+    let revocations = crate::message::key_revocation_packets(bytes);
+    let parsed: Vec<SignedPublicKey> = parsed
+        .into_iter()
+        .map(|key| with_revocations(key, &revocations))
+        .filter(crate::key_selection::public_key_within_limits)
+        .collect();
+
+    if parsed.is_empty() {
+        return Err(invalid_key_format());
+    }
+
     Ok(parsed
         .into_iter()
         .map(|pk| PublicKey {
@@ -501,24 +571,26 @@ pub fn import_public_keys_bytes(bytes: &[u8]) -> Result<Vec<PublicKey>> {
 }
 
 pub fn import_secret_key(armored: &str) -> Result<KeyPair> {
-    check_import_size(armored.len())?;
+    check_import_input(armored.as_bytes())?;
     let (secret_key, _) = SignedSecretKey::from_string(armored)
         .map_err(|_| CryptoError::InvalidKeyFormat(INVALID_KEY_FORMAT_MSG.into()))?;
+    let secret_key = secret_within_limits(secret_key)?;
 
     Ok(KeyPair { secret_key })
 }
 
 pub fn import_secret_key_bytes(bytes: &[u8]) -> Result<KeyPair> {
-    check_import_size(bytes.len())?;
+    check_import_input(bytes)?;
     let secret_key = SignedSecretKey::from_bytes(std::io::Cursor::new(bytes))
         .map_err(|_| CryptoError::InvalidKeyFormat(INVALID_KEY_FORMAT_MSG.into()))?;
+    let secret_key = secret_within_limits(secret_key)?;
 
     Ok(KeyPair { secret_key })
 }
 
 #[cfg(test)]
 pub(crate) fn generate_legacy_rsa_keypair(name: &str, email: &str) -> Result<KeyPair> {
-    let user_id = format!("{} <{}>", name, email);
+    let user_id = user_id_for(name, email)?;
     let rng = OsRng;
 
     let key_params = SecretKeyParamsBuilder::default()
@@ -560,6 +632,96 @@ mod tests {
     fn public_key_for(email: &str) -> PublicKey {
         let keypair = generate_keypair("Alice", email).unwrap();
         import_public_key(&keypair.public_key_armored().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn a_user_id_with_reserved_characters_is_refused() {
+        for (name, email) in [
+            ("Alice <mallory@example.com>", "alice@example.com"),
+            ("Alice", "alice@example.com> <mallory@example.com"),
+            ("Alice\nBob", "alice@example.com"),
+            ("Alice", "alice@example.com\r\n"),
+            ("Alice", "alice @example.com"),
+            ("Alice\0", "alice@example.com"),
+        ] {
+            assert!(generate_keypair(name, email).is_err(), "{name:?} {email:?}");
+        }
+        assert!(generate_keypair("Alice de la Cruz", "alice@example.com").is_ok());
+    }
+
+    #[test]
+    fn a_revocation_placed_after_the_user_id_survives_import() {
+        let secret = crate::external_key::test_support::modern();
+        let armored =
+            crate::external_key::test_support::armored_public_revoked_after_user_id(&secret);
+        let imported = parsed_public_key(&armored).unwrap();
+        assert!(crate::key_selection::primary_revoked(&imported));
+        let binary = Serialize::to_bytes(&imported).unwrap();
+        assert!(import_public_key_bytes(&binary).is_ok());
+        let live = crate::external_key::test_support::armored_public(&secret);
+        assert!(!crate::key_selection::primary_revoked(
+            &parsed_public_key(&live).unwrap()
+        ));
+    }
+
+    #[test]
+    fn a_key_packet_longer_than_its_input_is_refused() {
+        let oversized = [0xC6u8, 0xFF, 0x40, 0, 0, 0, 4];
+        assert!(import_public_key_bytes(&oversized).is_err());
+        assert!(import_public_keys_bytes(&oversized).is_err());
+        assert!(import_secret_key_bytes(&[0xC5u8, 0xFF, 0x40, 0, 0, 0, 4]).is_err());
+    }
+
+    #[test]
+    fn a_key_with_too_many_user_ids_is_refused() {
+        let keypair = generate_keypair("Alice", "alice@example.com").unwrap();
+        let mut signed: SignedPublicKey = keypair.secret_key().clone().into();
+        let user = signed.details.users[0].clone();
+        signed.details.users = vec![user; 200];
+        let bytes = Serialize::to_bytes(&signed).unwrap();
+        assert!(import_public_key_bytes(&bytes).is_err());
+        assert!(import_public_keys_bytes(&bytes).is_err());
+    }
+
+    #[test]
+    fn a_keypair_generated_with_a_password_needs_that_password() {
+        use pgp::types::SecretKeyTrait;
+
+        let password = Zeroizing::new("correct horse".to_string());
+        let keypair =
+            generate_keypair_with_password("Alice", "alice@example.org", password).unwrap();
+        let secret = keypair.secret_key();
+        let primary = &secret.primary_key;
+        let subkey = &secret.secret_subkeys[0].key;
+
+        assert!(primary.unlock(|| "".to_string(), |_| Ok(())).is_err());
+        assert!(primary.unlock(|| "wrong".to_string(), |_| Ok(())).is_err());
+        assert!(primary
+            .unlock(|| "correct horse".to_string(), |_| Ok(()))
+            .is_ok());
+        assert!(subkey.unlock(|| "".to_string(), |_| Ok(())).is_err());
+        assert!(subkey
+            .unlock(|| "correct horse".to_string(), |_| Ok(()))
+            .is_ok());
+    }
+
+    #[test]
+    fn an_exported_password_protected_key_stays_protected() {
+        use crate::decrypt::{decrypt_message, decrypt_message_with_passphrase};
+        use crate::encrypt::encrypt_message;
+
+        let password = Zeroizing::new("correct horse".to_string());
+        let keypair =
+            generate_keypair_with_password("Alice", "alice@example.org", password).unwrap();
+        let armored = keypair.secret_key().to_armored_string(None.into()).unwrap();
+        let imported = import_secret_key(&armored).unwrap();
+        let ciphertext = encrypt_message(b"hello", &[&imported.public_key()]).unwrap();
+
+        assert!(decrypt_message(&ciphertext, &[&imported]).is_err());
+        assert_eq!(
+            decrypt_message_with_passphrase(&ciphertext, &[&imported], "correct horse").unwrap(),
+            b"hello"
+        );
     }
 
     #[test]

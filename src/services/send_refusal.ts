@@ -25,6 +25,7 @@ import { format_bytes } from "@/lib/utils";
 
 export const SENDER_NOT_AUTHORIZED_CODE = "SENDER_NOT_AUTHORIZED";
 export const ALIAS_SENDING_DISABLED_REFUSAL_CODE = "ALIAS_SENDING_DISABLED";
+export const SEND_VERIFICATION_REQUIRED_CODE = "SEND_VERIFICATION_REQUIRED";
 
 export interface SendRefusalSource {
   code?: string;
@@ -43,6 +44,10 @@ export function describe_sender_refusal(
 ): string | null {
   if (result.server_code === ALIAS_SENDING_DISABLED_REFUSAL_CODE) {
     return get_active_translations().errors.alias_sending_disabled;
+  }
+
+  if (result.server_code === SEND_VERIFICATION_REQUIRED_CODE) {
+    return get_active_translations().errors.send_verification_required;
   }
 
   return result.server_code === SENDER_NOT_AUTHORIZED_CODE

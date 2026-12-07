@@ -94,6 +94,14 @@ class BoundedCache<T> {
     return this.copy(entry.value);
   }
 
+  find(id: string, owner: string, matches: (key: string) => boolean): T | null {
+    const entry = this.entries.get(id);
+
+    if (!entry || entry.owner !== owner || !matches(entry.key)) return null;
+
+    return this.copy(entry.value);
+  }
+
   set(id: string, key: string, value: T, size: number, owner = ""): boolean {
     this.remove(id);
     if (size > this.max_size / 8) return false;
@@ -404,6 +412,38 @@ function content_size(content: ThreadMessageContent): number {
   return size;
 }
 
+function reuse_content(
+  msg_id: string,
+  hit: ThreadMessageContent | null,
+): ThreadMessageContent | null {
+  if (
+    hit === null ||
+    were_decrypted_mime_attachments_evicted(msg_id, hit.decrypted_content_tag)
+  ) {
+    return null;
+  }
+
+  register_envelope_attachment_keys(msg_id, hit);
+  register_sealed_attachment_manifest(msg_id, hit.sealed_attachment_manifest);
+
+  return hit;
+}
+
+export function recall_thread_content(
+  msg_id: string,
+  thread_token: string,
+  user_email: string,
+): ThreadMessageContent | null {
+  return reuse_content(
+    msg_id,
+    content_cache.find(
+      msg_id,
+      thread_token,
+      (key) => JSON.parse(key)[0] === user_email,
+    ),
+  );
+}
+
 export async function decrypt_thread_content_cached(
   msg: ThreadMessageItem,
   thread_token: string,
@@ -416,17 +456,12 @@ export async function decrypt_thread_content_cached(
   register_listeners();
 
   const key = content_key(msg, user_email);
-  const hit = content_cache.get(msg.id, key, thread_token);
+  const hit = reuse_content(
+    msg.id,
+    content_cache.get(msg.id, key, thread_token),
+  );
 
-  if (
-    hit !== null &&
-    !were_decrypted_mime_attachments_evicted(msg.id, hit.decrypted_content_tag)
-  ) {
-    register_envelope_attachment_keys(msg.id, hit);
-    register_sealed_attachment_manifest(msg.id, hit.sealed_attachment_manifest);
-
-    return hit;
-  }
+  if (hit !== null) return hit;
 
   const started_generation = generation;
   const { value, cacheable } = await decrypt();

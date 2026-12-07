@@ -25,6 +25,7 @@ import {
   note_account_bound_upload,
   sign_prekey_bundle_upload,
 } from "./handshake_keys/bundle_signing";
+import { is_signed_ratchet_keys_required } from "./crypto_enforcement_policy";
 import { type EncryptedVault } from "./key_manager";
 import {
   PINNED_FINGERPRINTS,
@@ -39,7 +40,10 @@ import {
   on_keys_ready,
 } from "./memory_key_store";
 import { lookup_pinned_identity } from "./ratchet_identity_pin";
-import { capture_publish_owner, publish_owner_is_current } from "./publish_owner";
+import {
+  capture_publish_owner,
+  publish_owner_is_current,
+} from "./publish_owner";
 import { settled_lookup_miss } from "./ratchet_lookup_outcome";
 import { type PrekeyBundle } from "./x3dh";
 import { type PublishedIdentityEntry } from "./sender_key_retirement";
@@ -347,6 +351,8 @@ export async function upload_prekey_bundle_result(
     } catch {
       return { ok: false, code: "signing_failed" };
     }
+  } else if (is_signed_ratchet_keys_required()) {
+    return { ok: false, code: "unsigned_refused" };
   } else {
     signature = await legacy_prekey_signature(
       identity_public,

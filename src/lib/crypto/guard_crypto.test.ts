@@ -22,9 +22,9 @@ import { describe, it, expect } from "vitest";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { x25519 } from "@noble/curves/ed25519.js";
 import { p256 } from "@noble/curves/nist.js";
-import { gcm } from "@noble/ciphers/aes";
-import { sha256 } from "@noble/hashes/sha256";
-import { bytesToHex, randomBytes } from "@noble/hashes/utils";
+import { gcm } from "@noble/ciphers/aes.js";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, randomBytes } from "@noble/hashes/utils.js";
 
 import {
   GUARD_ACTION,
@@ -61,7 +61,10 @@ const SUBJECT = Uint8Array.from({ length: 32 }, (_, i) => 0xa0 + i);
 const ED = new Uint8Array(32).fill(0x11);
 const MLKEM = new Uint8Array(1184).fill(0x22);
 const X25519 = new Uint8Array(32).fill(0x33);
-const ACTION_PK = concat_bytes(Uint8Array.of(0x02), new Uint8Array(32).fill(0x44));
+const ACTION_PK = concat_bytes(
+  Uint8Array.of(0x02),
+  new Uint8Array(32).fill(0x44),
+);
 const SECRET = new TextEncoder().encode("12345678901234567890");
 
 const hex = (b: Uint8Array) => bytesToHex(b);
@@ -236,7 +239,9 @@ describe("guard seal", () => {
     const sealed = seal_for_test(mlkem.publicKey, x_pk, plaintext, aad);
 
     expect(sealed.length).toBe(1 + 32 + 1088 + 12 + plaintext.length + 16);
-    expect(open_guard_seal(sealed, aad, mlkem.secretKey, x_sk)).toEqual(plaintext);
+    expect(open_guard_seal(sealed, aad, mlkem.secretKey, x_sk)).toEqual(
+      plaintext,
+    );
   });
 
   it("refuses a changed aad", () => {
@@ -261,7 +266,12 @@ describe("guard seal", () => {
 
   it("refuses a short seal", () => {
     expect(() =>
-      open_guard_seal(new Uint8Array(10), new Uint8Array(0), mlkem.secretKey, x_sk),
+      open_guard_seal(
+        new Uint8Array(10),
+        new Uint8Array(0),
+        mlkem.secretKey,
+        x_sk,
+      ),
     ).toThrow(GuardSealError);
   });
 });

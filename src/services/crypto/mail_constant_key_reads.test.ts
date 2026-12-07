@@ -21,7 +21,7 @@
 import type { EncryptedVault } from "./key_manager_core";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 const mock_get_vault = vi.fn();
 const mock_write_key = vi.fn();
@@ -159,7 +159,9 @@ describe("stored mail keys that anyone can compute", () => {
 
   it("are never used to rewrite stored data", async () => {
     mock_get_vault.mockReturnValue(vault_with([PUBLIC_IMPORT_RAW]));
-    mock_write_key.mockResolvedValue(crypto.getRandomValues(new Uint8Array(32)));
+    mock_write_key.mockResolvedValue(
+      crypto.getRandomValues(new Uint8Array(32)),
+    );
     mock_list_aliases.mockResolvedValue({
       data: {
         aliases: [await seal_alias_under(PUBLIC_IMPORT_RAW, "planted")],
@@ -180,7 +182,9 @@ describe("stored mail keys that anyone can compute", () => {
     const older = crypto.getRandomValues(new Uint8Array(32));
 
     mock_get_vault.mockReturnValue(vault_with([older]));
-    mock_write_key.mockResolvedValue(crypto.getRandomValues(new Uint8Array(32)));
+    mock_write_key.mockResolvedValue(
+      crypto.getRandomValues(new Uint8Array(32)),
+    );
     mock_list_aliases.mockResolvedValue({
       data: {
         aliases: [await seal_alias_under(older, "kept")],

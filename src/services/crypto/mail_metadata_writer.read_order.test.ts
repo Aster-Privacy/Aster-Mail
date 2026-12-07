@@ -37,6 +37,19 @@ vi.mock("./mail_metadata_core", () => ({
 
 vi.mock("@/services/api/mail", () => ({
   get_mail_item: async () => ({ data: null }),
+  batched_bulk_patch_metadata: async (
+    items: Array<{ id: string; is_read?: boolean }>,
+  ) => {
+    for (const item of items) {
+      hoisted.patch_calls.push({ id: item.id, is_read: item.is_read });
+    }
+
+    return {
+      succeeded_ids: items.map((item) => item.id),
+      failed_ids: [],
+      was_cancelled: false,
+    };
+  },
   patch_mail_item_metadata: (id: string, body: { is_read?: boolean }) => {
     hoisted.patch_calls.push({ id, is_read: body.is_read });
 
@@ -48,7 +61,10 @@ vi.mock("@/services/api/mail", () => ({
   },
 }));
 
-import { update_item_metadata } from "./mail_metadata_writer";
+import {
+  bulk_update_items_metadata,
+  update_item_metadata,
+} from "./mail_metadata_writer";
 
 import { begin_read_change, get_flag_intent } from "@/services/read_intent";
 
@@ -136,5 +152,27 @@ describe("update_item_metadata read ordering", () => {
     hoisted.resolvers[1](true);
     await forced;
     expect(hoisted.patch_calls).toHaveLength(2);
+  });
+
+  it("writes again when a bulk change replaced the last single write", async () => {
+    const first = update_item_metadata("w_e", BASE, { is_read: true });
+
+    await flush();
+    hoisted.resolvers[0](true);
+    await first;
+    await bulk_update_items_metadata([{ id: "w_e", ...BASE }], {
+      is_read: false,
+    });
+    const again = update_item_metadata("w_e", BASE, { is_read: true });
+
+    await flush();
+    hoisted.resolvers[1]?.(true);
+    await again;
+
+    expect(hoisted.patch_calls.map((c) => c.is_read)).toEqual([
+      true,
+      false,
+      true,
+    ]);
   });
 });

@@ -55,6 +55,24 @@ interface FreshInFlightEntry {
   started_at: number;
 }
 
+function is_unavailable(value: unknown): boolean {
+  return !!(value as { payload_unavailable?: boolean } | null)
+    ?.payload_unavailable;
+}
+
+function has_unavailable_payload(result: object): boolean {
+  const data = (result as { data?: unknown }).data;
+
+  if (!data || typeof data !== "object") return false;
+  if (is_unavailable(data)) return true;
+
+  const { messages, items } = data as { messages?: unknown; items?: unknown };
+
+  return [messages, items].some(
+    (rows) => Array.isArray(rows) && rows.some(is_unavailable),
+  );
+}
+
 function private_copy<T>(value: T): T {
   if (value === null || typeof value !== "object") return value;
 
@@ -261,11 +279,12 @@ export class RequestCache {
   }
 
   private is_cacheable_response(result: unknown): boolean {
-    if (result && typeof result === "object" && "error" in result) {
-      return !(result as { error?: unknown }).error;
+    if (!result || typeof result !== "object") return true;
+    if ("error" in result && (result as { error?: unknown }).error) {
+      return false;
     }
 
-    return true;
+    return !has_unavailable_payload(result);
   }
 
   private sweep_expired(): void {

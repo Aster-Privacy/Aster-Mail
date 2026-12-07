@@ -51,8 +51,14 @@ import {
 import { open_external } from "@/utils/open_link";
 import { use_panel_transition } from "@/components/layout/use_panel_transition";
 import { open_calendar_externally } from "@/components/layout/open_calendar_externally";
+import { use_desktop_birthdays } from "@/components/layout/use_desktop_birthdays";
+import {
+  is_birthday_event,
+  is_event_shown,
+} from "@/services/calendar/birthdays";
 import { create_event } from "@/services/api/calendar";
 import {
+  AGENDA_DAY_COUNT,
   add_days,
   add_months,
   bucket_events_by_day,
@@ -75,6 +81,10 @@ import {
   layout_day,
   next_draft_start,
 } from "@/components/layout/desktop_calendar_timeline_layout";
+import {
+  UpcomingList,
+  upcoming_days,
+} from "@/components/layout/desktop_calendar_upcoming";
 import {
   AllDayStrip,
   DayTimeline,
@@ -542,15 +552,17 @@ function EventView({
           {description}
         </p>
       )}
-      <div className="mt-4 px-1">
-        <Button
-          size="md"
-          variant="outline"
-          onClick={() => open_external(build_event_link(event))}
-        >
-          {t("calendar.panel_open_event")}
-        </Button>
-      </div>
+      {!is_birthday_event(event) && (
+        <div className="mt-4 px-1">
+          <Button
+            size="md"
+            variant="outline"
+            onClick={() => open_external(build_event_link(event))}
+          >
+            {t("calendar.panel_open_event")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
@@ -727,8 +739,9 @@ function AgendaBody({
   );
   const range_end = useMemo(() => {
     const last_grid = grid[grid.length - 1];
+    const last_upcoming = add_days(selected, AGENDA_DAY_COUNT);
 
-    return end_of_day(selected > last_grid ? selected : last_grid);
+    return end_of_day(last_upcoming > last_grid ? last_upcoming : last_grid);
   }, [grid, selected]);
 
   const agenda = use_desktop_agenda({
@@ -738,6 +751,15 @@ function AgendaBody({
     range_end,
     up_next_start: range_start,
     up_next_end: range_end,
+  });
+
+  const birthdays_removed = preferences.calendar_birthdays_removed === true;
+  const show_birthdays = preferences.calendar_birthdays_hidden !== true;
+  const birthdays = use_desktop_birthdays({
+    enabled: show_birthdays && !birthdays_removed,
+    color: preferences.calendar_birthdays_color,
+    range_start,
+    range_end,
   });
 
   const calendars_by_id = useMemo(
@@ -755,16 +777,37 @@ function AgendaBody({
     agenda.calendars[0]?.id ??
     "";
   const visible_events = useMemo(() => {
-    const hidden = new Set(
-      agenda.calendars.filter((c) => !c.is_visible).map((c) => c.id),
-    );
+    const shown_ids = new Set(agenda.events.map((event) => event.calendar_id));
 
-    return agenda.events.filter((event) => !hidden.has(event.calendar_id));
-  }, [agenda.events, agenda.calendars]);
+    for (const calendar of agenda.calendars) {
+      if (!calendar.is_visible) shown_ids.delete(calendar.id);
+    }
+
+    return [
+      ...agenda.events.filter((event) =>
+        is_event_shown(
+          event,
+          shown_ids,
+          birthdays_removed ? null : show_birthdays,
+        ),
+      ),
+      ...birthdays.events,
+    ];
+  }, [
+    agenda.events,
+    agenda.calendars,
+    birthdays.events,
+    birthdays_removed,
+    show_birthdays,
+  ]);
   const selected_events = useMemo(
     () =>
       bucket_events_by_day(visible_events, [selected]).get(day_key(selected)) ??
       [],
+    [visible_events, selected],
+  );
+  const upcoming_buckets = useMemo(
+    () => bucket_events_by_day(visible_events, upcoming_days(selected)),
     [visible_events, selected],
   );
   const layout = useMemo(
@@ -820,14 +863,22 @@ function AgendaBody({
     },
     [on_select_event],
   );
-  const start_draft = useCallback((range: DraftRange) => {
-    set_draft(range);
-    set_is_composing(true);
-  }, []);
-  const preview_draft = useCallback((range: DraftRange | null) => {
-    set_draft(range);
-    set_is_composing(false);
-  }, []);
+  const start_draft = useCallback(
+    (range: DraftRange) => {
+      if (!default_calendar_id) return;
+      set_draft(range);
+      set_is_composing(true);
+    },
+    [default_calendar_id],
+  );
+  const preview_draft = useCallback(
+    (range: DraftRange | null) => {
+      if (!default_calendar_id) return;
+      set_draft(range);
+      set_is_composing(false);
+    },
+    [default_calendar_id],
+  );
   const cancel_draft = useCallback(() => {
     set_draft(null);
     set_is_composing(false);
@@ -862,6 +913,8 @@ function AgendaBody({
   );
 
   const is_ready = agenda.status === "ready";
+  const has_agenda =
+    is_ready || (agenda.status === "empty" && birthdays.has_any);
 
   useEffect(() => {
     on_ready_change(is_ready);
@@ -885,8 +938,8 @@ function AgendaBody({
 
   useEffect(() => {
     if (!selected_event) return;
-    if (agenda.status !== "ready") on_select_event(null);
-  }, [agenda.status, selected_event, on_select_event]);
+    if (!has_agenda) on_select_event(null);
+  }, [has_agenda, selected_event, on_select_event]);
 
   useEffect(() => {
     if (selected_event || !return_focus_ref.current) return;
@@ -914,7 +967,16 @@ function AgendaBody({
   if (agenda.status === "unavailable") {
     return <Notice body={t("calendar.panel_unavailable")} role="status" />;
   }
-  if (agenda.status === "empty") {
+  if (agenda.status === "signed_out") {
+    return (
+      <Notice
+        body={t("calendar.panel_signed_out")}
+        role="status"
+        show_open={false}
+      />
+    );
+  }
+  if (agenda.status === "empty" && !has_agenda) {
     return <Notice body={t("calendar.panel_no_calendars")} role="status" />;
   }
 
@@ -988,7 +1050,11 @@ function AgendaBody({
           className="flex-shrink-0 border-b border-edge-secondary px-4 py-2 text-[12px] text-txt-muted"
           data-testid="desktop_calendar_empty_day"
         >
-          {t("calendar.panel_empty_day")}
+          {t(
+            is_ready
+              ? "calendar.panel_empty_day"
+              : "calendar.panel_no_calendars",
+          )}
         </p>
       )}
       <DayTimeline
@@ -1002,6 +1068,16 @@ function AgendaBody({
         scroll_minute={scroll_minute}
         on_draft={start_draft}
         on_draft_preview={preview_draft}
+        on_open={open_event}
+      />
+      <UpcomingList
+        after={selected}
+        buckets={upcoming_buckets}
+        color_of={color_of}
+        time_label={(event) =>
+          event_time_label(event, formatters, t("calendar.all_day"))
+        }
+        today={today}
         on_open={open_event}
       />
       {is_composing && draft && default_calendar_id && (

@@ -134,6 +134,38 @@ describe("list decrypt cache entries", () => {
     ]);
   });
 
+  it("keeps the paperclip on a cached row whose files were found on decrypt", async () => {
+    const found = (): DecryptedEnvelope => ({
+      ...full_envelope(),
+      attachment_keys: undefined,
+      attachment_metadata: [
+        { filename: "report.pdf", content_type: "application/pdf" },
+      ],
+    });
+    const fresh = await decrypt_list_item_cached(
+      item,
+      "me@example.test",
+      async () => ({ envelope: found(), metadata }),
+    );
+    const cached = await decrypt_list_item_cached(
+      item,
+      "me@example.test",
+      async () => {
+        throw new Error("should be a cache hit");
+      },
+    );
+
+    expect(
+      mail_to_email(item, fresh.envelope, fresh.metadata, FORMAT)
+        .has_attachment,
+    ).toBe(true);
+    expect(
+      mail_to_email(item, cached.envelope, cached.metadata, FORMAT, {
+        body_summary: cached.body_summary,
+      }).has_attachment,
+    ).toBe(true);
+  });
+
   it("hands out copies that callers cannot use to change the cache", async () => {
     const first = await decrypt_list_item_cached(
       item,

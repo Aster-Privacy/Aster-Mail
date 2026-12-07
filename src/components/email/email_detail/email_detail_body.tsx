@@ -359,6 +359,7 @@ export function EmailDetailBody({
                         is_deleted: false,
                         is_trashed: is_mail_item_in_trash(mail_item),
                         is_external: mail_item?.is_external ?? true,
+                        system_origin: mail_item?.system_origin,
                         sender_aligned: mail_item?.sender_aligned,
                         spf_result: mail_item?.spf_result,
                         dkim_result: mail_item?.dkim_result,
@@ -430,7 +431,7 @@ export function EmailDetailBody({
                     className="flex items-center gap-2 px-2 sm:px-3 py-2 border rounded-xl cursor-pointer hover:bg-surf-hover w-full sm:w-auto bg-surf-card border-edge-secondary"
                   >
                     <div className="w-6 h-6 sm:w-7 sm:h-7 bg-[var(--accent-color)] rounded flex items-center justify-center flex-shrink-0">
-                      <DocumentTextIcon className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                      <DocumentTextIcon className="w-3 h-3 sm:w-4 sm:h-4 text-[var(--accent-fg,#ffffff)]" />
                     </div>
                     <div className="text-start min-w-0 flex-1">
                       <span className="text-xs sm:text-sm font-medium text-txt-primary block truncate">

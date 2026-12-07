@@ -602,8 +602,52 @@ fn select_or_create_wrap_key<S: WrapKeyStores>(stores: &S) -> Result<WrapKey, St
     Ok(key)
 }
 
+type WrapKeyCache = std::sync::Mutex<Option<WrapKey>>;
+
+static WRAP_KEY_CACHE: WrapKeyCache = std::sync::Mutex::new(None);
+
+fn lock_wrap_key_cache(cache: &WrapKeyCache) -> std::sync::MutexGuard<'_, Option<WrapKey>> {
+    cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+fn copy_wrap_key(key: &WrapKey) -> WrapKey {
+    Zeroizing::new(**key)
+}
+
+fn cached_wrap_key_or<F>(cache: &WrapKeyCache, load: F) -> Result<Option<WrapKey>, String>
+where
+    F: FnOnce() -> Result<Option<WrapKey>, String>,
+{
+    let mut guard = lock_wrap_key_cache(cache);
+    if let Some(key) = guard.as_ref() {
+        return Ok(Some(copy_wrap_key(key)));
+    }
+    let loaded = load()?;
+    if let Some(key) = loaded.as_ref() {
+        *guard = Some(copy_wrap_key(key));
+    }
+    Ok(loaded)
+}
+
+fn cached_wrap_key_or_create<F>(cache: &WrapKeyCache, create: F) -> Result<WrapKey, String>
+where
+    F: FnOnce() -> Result<WrapKey, String>,
+{
+    let mut guard = lock_wrap_key_cache(cache);
+    if let Some(key) = guard.as_ref() {
+        return Ok(copy_wrap_key(key));
+    }
+    let key = create()?;
+    *guard = Some(copy_wrap_key(&key));
+    Ok(key)
+}
+
+fn clear_wrap_key_cache(cache: &WrapKeyCache) {
+    *lock_wrap_key_cache(cache) = None;
+}
+
 fn wrap_key_load() -> Result<Option<WrapKey>, String> {
-    select_wrap_key(&SystemWrapKeyStores)
+    cached_wrap_key_or(&WRAP_KEY_CACHE, || select_wrap_key(&SystemWrapKeyStores))
 }
 
 #[cfg(windows)]
@@ -652,7 +696,9 @@ fn keychain_store_failed_error(cause: &str) -> String {
 }
 
 fn wrap_key_load_or_create() -> Result<WrapKey, String> {
-    select_or_create_wrap_key(&SystemWrapKeyStores)
+    cached_wrap_key_or_create(&WRAP_KEY_CACHE, || {
+        select_or_create_wrap_key(&SystemWrapKeyStores)
+    })
 }
 
 fn keyring_delete(user: &str) -> Result<(), String> {
@@ -668,6 +714,7 @@ fn keyring_delete(user: &str) -> Result<(), String> {
 }
 
 fn wrap_key_delete() -> Result<(), String> {
+    clear_wrap_key_cache(&WRAP_KEY_CACHE);
     wrap_key_file_delete();
     if let Ok(path) = protected_wrap_key_file_path() {
         secure_delete_file(&path);
@@ -692,6 +739,45 @@ fn auth_file_path(file_name: &str) -> Result<std::path::PathBuf, String> {
     Ok(app_dir.join(file_name))
 }
 
+type AuthCache = std::sync::Mutex<Vec<(&'static str, Zeroizing<String>)>>;
+
+static AUTH_CACHE: AuthCache = std::sync::Mutex::new(Vec::new());
+
+fn lock_auth_cache(
+    cache: &AuthCache,
+) -> std::sync::MutexGuard<'_, Vec<(&'static str, Zeroizing<String>)>> {
+    cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+fn auth_cache_put(cache: &AuthCache, keyring_user: &'static str, value: &str) {
+    let mut guard = lock_auth_cache(cache);
+    guard.retain(|(user, _)| *user != keyring_user);
+    guard.push((keyring_user, Zeroizing::new(value.to_string())));
+}
+
+fn auth_cache_clear(cache: &AuthCache) {
+    lock_auth_cache(cache).clear();
+}
+
+fn auth_read_cached<F>(
+    cache: &AuthCache,
+    keyring_user: &'static str,
+    load: F,
+) -> Result<Option<String>, String>
+where
+    F: FnOnce() -> Result<Option<String>, String>,
+{
+    let mut guard = lock_auth_cache(cache);
+    if let Some((_, value)) = guard.iter().find(|(user, _)| *user == keyring_user) {
+        return Ok(Some(value.to_string()));
+    }
+    let loaded = load()?;
+    if let Some(value) = loaded.as_ref() {
+        guard.push((keyring_user, Zeroizing::new(value.clone())));
+    }
+    Ok(loaded)
+}
+
 fn auth_store_write(slot: &str, value: &str) -> Result<(), String> {
     let (keyring_user, file_name) = auth_slot_ids(slot)?;
 
@@ -701,6 +787,7 @@ fn auth_store_write(slot: &str, value: &str) -> Result<(), String> {
                 secure_delete_file(&path);
             }
 
+            auth_cache_put(&AUTH_CACHE, keyring_user, value);
             return Ok(());
         }
     }
@@ -712,12 +799,14 @@ fn auth_store_write(slot: &str, value: &str) -> Result<(), String> {
     atomic_write(&path, &blob)?;
     let _ = keyring_delete(keyring_user);
 
+    auth_cache_put(&AUTH_CACHE, keyring_user, value);
     Ok(())
 }
 
-fn auth_store_read(slot: &str) -> Result<Option<String>, String> {
-    let (keyring_user, file_name) = auth_slot_ids(slot)?;
-
+fn auth_store_read_uncached(
+    keyring_user: &'static str,
+    file_name: &'static str,
+) -> Result<Option<String>, String> {
     if let Ok(entry) = Entry::new(KEYRING_SERVICE, keyring_user) {
         if let Ok(value) = entry.get_password() {
             return Ok(Some(value));
@@ -742,7 +831,16 @@ fn auth_store_read(slot: &str) -> Result<Option<String>, String> {
     }
 }
 
+fn auth_store_read(slot: &str) -> Result<Option<String>, String> {
+    let (keyring_user, file_name) = auth_slot_ids(slot)?;
+
+    auth_read_cached(&AUTH_CACHE, keyring_user, || {
+        auth_store_read_uncached(keyring_user, file_name)
+    })
+}
+
 fn auth_store_clear_all() -> bool {
+    auth_cache_clear(&AUTH_CACHE);
     let mut removed = true;
 
     for slot in [AUTH_SLOT_ACCESS, AUTH_SLOT_CSRF] {
@@ -844,6 +942,15 @@ fn refresh_store_read(
 
     zeroize_refresh_map(&mut map);
     Ok(value)
+}
+
+fn refresh_store_ids(path: &std::path::Path, wrap_key: &[u8; 32]) -> Result<Vec<String>, String> {
+    let mut map = refresh_store_load_at(path, wrap_key)?;
+    let mut ids: Vec<String> = map.keys().cloned().collect();
+
+    ids.sort();
+    zeroize_refresh_map(&mut map);
+    Ok(ids)
 }
 
 fn refresh_store_drop(
@@ -1769,6 +1876,22 @@ pub fn device_refresh_token_get(
         .ok_or_else(|| "stored sessions could not be unlocked".to_string())?;
 
     refresh_store_read(&path, &wrap_key, &account_id)
+}
+
+#[tauri::command]
+pub fn device_refresh_token_ids(window: tauri::WebviewWindow) -> Result<Vec<String>, String> {
+    require_primary_webview(&window)?;
+
+    let _guard = REFRESH_STORE_LOCK.lock().map_err(|e| e.to_string())?;
+    let path = auth_file_path(REFRESH_FILE_NAME)?;
+
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let wrap_key = wrap_key_load()?
+        .ok_or_else(|| "stored sessions could not be unlocked".to_string())?;
+
+    refresh_store_ids(&path, &wrap_key)
 }
 
 #[tauri::command]
@@ -3051,6 +3174,22 @@ mod tests {
     }
 
     #[test]
+    fn refresh_store_lists_stored_accounts_without_changing_them() {
+        let path = scratch_path("refresh_list_ids");
+        let key = fresh_key();
+
+        assert!(refresh_store_ids(&path, &key).unwrap().is_empty());
+
+        refresh_store_put(&path, &key, "account-b".to_string(), "refresh-b".to_string()).unwrap();
+        refresh_store_put(&path, &key, "account-a".to_string(), "refresh-a".to_string()).unwrap();
+
+        assert_eq!(refresh_store_ids(&path, &key).unwrap(), vec!["account-a", "account-b"]);
+        assert!(refresh_store_ids(&path, &fresh_key()).is_err());
+        assert_eq!(refresh_store_read(&path, &key, "account-b").unwrap().as_deref(), Some("refresh-b"));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
     fn refresh_store_write_never_replaces_a_file_it_cannot_open() {
         let path = scratch_path("refresh_unreadable_put");
         let key = fresh_key();
@@ -3815,5 +3954,151 @@ mod wrap_key_fallback_tests {
         assert_eq!(std::fs::read(&path).unwrap(), b"not a protected key");
 
         std::fs::remove_file(&path).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod keyring_cache_tests {
+    use super::*;
+    use std::cell::Cell;
+
+    #[test]
+    fn a_loaded_wrap_key_is_read_from_the_store_once() {
+        let cache: WrapKeyCache = std::sync::Mutex::new(None);
+        let reads = Cell::new(0);
+        let load = || {
+            reads.set(reads.get() + 1);
+            Ok(Some(Zeroizing::new([9u8; 32])))
+        };
+
+        assert_eq!(*cached_wrap_key_or(&cache, load).unwrap().unwrap(), [9u8; 32]);
+        assert_eq!(*cached_wrap_key_or(&cache, load).unwrap().unwrap(), [9u8; 32]);
+        assert_eq!(*cached_wrap_key_or(&cache, load).unwrap().unwrap(), [9u8; 32]);
+        assert_eq!(reads.get(), 1);
+    }
+
+    #[test]
+    fn a_missing_or_refused_wrap_key_is_asked_for_again() {
+        let cache: WrapKeyCache = std::sync::Mutex::new(None);
+        let reads = Cell::new(0);
+
+        let missing = cached_wrap_key_or(&cache, || {
+            reads.set(reads.get() + 1);
+            Ok(None)
+        });
+        assert!(missing.unwrap().is_none());
+
+        let refused = cached_wrap_key_or(&cache, || {
+            reads.set(reads.get() + 1);
+            Err("locked".to_string())
+        });
+        assert_eq!(refused.unwrap_err(), "locked");
+
+        let unlocked = cached_wrap_key_or(&cache, || {
+            reads.set(reads.get() + 1);
+            Ok(Some(Zeroizing::new([4u8; 32])))
+        });
+        assert_eq!(*unlocked.unwrap().unwrap(), [4u8; 32]);
+        assert_eq!(reads.get(), 3);
+    }
+
+    #[test]
+    fn a_created_wrap_key_is_served_to_later_loads() {
+        let cache: WrapKeyCache = std::sync::Mutex::new(None);
+        let created = cached_wrap_key_or_create(&cache, || Ok(Zeroizing::new([5u8; 32]))).unwrap();
+
+        let again = cached_wrap_key_or_create(&cache, || Err("must not run".to_string())).unwrap();
+        let loaded = cached_wrap_key_or(&cache, || Err("must not run".to_string()));
+
+        assert_eq!(*created, [5u8; 32]);
+        assert_eq!(*again, [5u8; 32]);
+        assert_eq!(*loaded.unwrap().unwrap(), [5u8; 32]);
+    }
+
+    #[test]
+    fn a_failed_create_leaves_the_cache_empty() {
+        let cache: WrapKeyCache = std::sync::Mutex::new(None);
+
+        assert!(cached_wrap_key_or_create(&cache, || Err("denied".to_string())).is_err());
+        assert!(lock_wrap_key_cache(&cache).is_none());
+    }
+
+    #[test]
+    fn clearing_the_wrap_key_cache_forces_a_fresh_read() {
+        let cache: WrapKeyCache = std::sync::Mutex::new(None);
+        let reads = Cell::new(0);
+        let load = || {
+            reads.set(reads.get() + 1);
+            Ok(Some(Zeroizing::new([1u8; 32])))
+        };
+
+        cached_wrap_key_or(&cache, load).unwrap();
+        clear_wrap_key_cache(&cache);
+        assert!(lock_wrap_key_cache(&cache).is_none());
+        cached_wrap_key_or(&cache, load).unwrap();
+
+        assert_eq!(reads.get(), 2);
+    }
+
+    #[test]
+    fn an_auth_value_is_read_from_the_store_once_per_slot() {
+        let cache: AuthCache = std::sync::Mutex::new(Vec::new());
+        let reads = Cell::new(0);
+        let load_for = |value: &'static str| {
+            let reads = &reads;
+            move || {
+                reads.set(reads.get() + 1);
+                Ok(Some(value.to_string()))
+            }
+        };
+
+        for _ in 0..3 {
+            let access = auth_read_cached(&cache, KEYRING_AUTH_ACCESS_USER, load_for("a")).unwrap();
+            assert_eq!(access.as_deref(), Some("a"));
+        }
+        for _ in 0..3 {
+            let csrf = auth_read_cached(&cache, KEYRING_AUTH_CSRF_USER, load_for("c")).unwrap();
+            assert_eq!(csrf.as_deref(), Some("c"));
+        }
+        assert_eq!(reads.get(), 2);
+    }
+
+    #[test]
+    fn an_empty_or_failed_auth_read_is_not_cached() {
+        let cache: AuthCache = std::sync::Mutex::new(Vec::new());
+
+        assert!(auth_read_cached(&cache, KEYRING_AUTH_ACCESS_USER, || Ok(None))
+            .unwrap()
+            .is_none());
+        assert!(auth_read_cached(&cache, KEYRING_AUTH_ACCESS_USER, || Err("locked".to_string()))
+            .is_err());
+        assert!(lock_auth_cache(&cache).is_empty());
+    }
+
+    #[test]
+    fn a_written_auth_value_replaces_the_cached_one() {
+        let cache: AuthCache = std::sync::Mutex::new(Vec::new());
+
+        auth_cache_put(&cache, KEYRING_AUTH_ACCESS_USER, "old");
+        auth_cache_put(&cache, KEYRING_AUTH_ACCESS_USER, "new");
+
+        let read = auth_read_cached(&cache, KEYRING_AUTH_ACCESS_USER, || {
+            Err("must not run".to_string())
+        });
+        assert_eq!(read.unwrap().as_deref(), Some("new"));
+        assert_eq!(lock_auth_cache(&cache).len(), 1);
+    }
+
+    #[test]
+    fn clearing_the_auth_cache_forces_a_fresh_read() {
+        let cache: AuthCache = std::sync::Mutex::new(Vec::new());
+
+        auth_cache_put(&cache, KEYRING_AUTH_ACCESS_USER, "a");
+        auth_cache_put(&cache, KEYRING_AUTH_CSRF_USER, "c");
+        auth_cache_clear(&cache);
+
+        let read = auth_read_cached(&cache, KEYRING_AUTH_ACCESS_USER, || Ok(None));
+        assert!(read.unwrap().is_none());
+        assert!(lock_auth_cache(&cache).is_empty());
     }
 }

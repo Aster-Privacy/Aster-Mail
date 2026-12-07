@@ -34,6 +34,8 @@ const update_device_id_mock = vi.fn();
 const current_account_mock = vi.fn();
 const locked_account_mock = vi.fn();
 const settle_unlock_mock = vi.fn();
+const storage_failure_mock = vi.fn();
+const toast_mock = vi.fn();
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key, language: "en" }),
@@ -81,7 +83,12 @@ vi.mock("@/contexts/auth_context", () => ({
   use_auth: () => ({ is_authenticated: false, login: login_mock }),
 }));
 
+vi.mock("@/components/toast/simple_toast", () => ({
+  show_toast: (...args: unknown[]) => toast_mock(...args),
+}));
+
 vi.mock("@/services/account_manager", () => ({
+  accounts_storage_failure: () => storage_failure_mock() ?? "none",
   get_current_account: async () => current_account_mock(),
   update_account_device_id: (...args: unknown[]) =>
     update_device_id_mock(...args),
@@ -292,5 +299,54 @@ describe("desktop pair gate with a PIN locked device", () => {
     expect(resume_mock).not.toHaveBeenCalled();
     expect(forget_mock).toHaveBeenCalledWith("device_1");
     expect(container!.textContent).toContain("pair_screen");
+  });
+
+  it("does not sign in to another account while saved accounts cannot be read", async () => {
+    current_account_mock.mockReturnValue(null);
+    storage_failure_mock.mockReturnValue("unavailable");
+    relogin_mock.mockResolvedValue("signed_in");
+    consume_pending_mock
+      .mockReturnValueOnce(null)
+      .mockReturnValue(resumed_login);
+
+    await render_gate();
+
+    expect(login_mock).not.toHaveBeenCalled();
+    expect(forget_mock).not.toHaveBeenCalled();
+    expect(container!.textContent).toContain(
+      "errors.saved_accounts_unavailable",
+    );
+    expect(container!.textContent).toContain("common.retry");
+    expect(container!.textContent).not.toContain("pair_screen");
+  });
+
+  it("lets you sign in from the saved accounts screen", async () => {
+    current_account_mock.mockReturnValue(null);
+    storage_failure_mock.mockReturnValue("unavailable");
+    relogin_mock.mockResolvedValue("rejected");
+
+    await render_gate();
+
+    const sign_in = Array.from(container!.querySelectorAll("button")).find(
+      (button) => button.textContent === "auth.sign_in",
+    );
+
+    await act(async () => {
+      sign_in!.click();
+    });
+
+    expect(forget_mock).not.toHaveBeenCalled();
+    expect(container!.textContent).toContain("pair_screen");
+  });
+
+  it("says the session expired when a saved account is rejected", async () => {
+    relogin_mock.mockResolvedValue("rejected");
+
+    await render_gate();
+
+    expect(toast_mock).toHaveBeenCalledWith(
+      "common.session_expired_sign_in",
+      "error",
+    );
   });
 });

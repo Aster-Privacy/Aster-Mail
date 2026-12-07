@@ -59,45 +59,12 @@ const rules = collect_rules(globals_css);
 const pointer_prefix = 'html:not([data-input-modality="keyboard"])';
 
 describe("dropdown trigger focus ring", () => {
-  it("only draws the pointer focus outline on fields you type into", () => {
-    const pointer_outline_selectors = rules
-      .filter((rule) => /outline\s*:\s*2px/.test(rule.body))
-      .flatMap((rule) => rule.selectors)
-      .filter(
-        (selector) =>
-          selector.startsWith(pointer_prefix) &&
-          selector.includes(".aster_input") &&
-          selector.endsWith(":focus"),
-      );
-
-    expect(pointer_outline_selectors.length).toBeGreaterThan(0);
-
-    for (const selector of pointer_outline_selectors) {
-      expect(selector).toContain(":is(input, textarea, [contenteditable])");
-    }
-  });
-
-  it("clears the field focus look from button and select triggers after pointer use", () => {
-    const reset = rules.find((rule) =>
-      rule.selectors.includes(
-        `${pointer_prefix} .aster_input:not(input, textarea, [contenteditable]):focus`,
-      ),
+  it("leaves field focus styling to the shared field design", () => {
+    const field_focus_rules = rules.filter((rule) =>
+      rule.selectors.some((selector) => selector.includes(".aster_input") && selector.includes(":focus")),
     );
 
-    expect(reset).toBeDefined();
-    expect(reset!.body).toMatch(/box-shadow\s*:\s*none/);
-    expect(reset!.body).toMatch(/outline\s*:\s*none/);
-  });
-
-  it("keeps the keyboard focus ring on every field", () => {
-    const keyboard_rule = rules.find((rule) =>
-      rule.selectors.includes(
-        'html[data-input-modality="keyboard"] .aster_input:focus-visible',
-      ),
-    );
-
-    expect(keyboard_rule).toBeDefined();
-    expect(keyboard_rule!.body).toMatch(/outline\s*:\s*2px solid/);
+    expect(field_focus_rules).toHaveLength(0);
   });
 
   it("hides the select trigger ring after pointer use", () => {

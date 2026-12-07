@@ -36,6 +36,7 @@ export const en: Translations = {
     safety_number_mark_verified: "Mark as verified",
     safety_number_clear: "Remove verification",
     safety_number_save_failed: "The verification wasn’t saved. Try again.",
+    safety_number_unbound: "You can’t verify this safety number yet because this contact’s encryption keys don’t match their account. Send them a message, then try again.",
     couldnt_load: "Couldn't load.",
     try_again_action: "Try again",
     merge_primary_label: "Primary",
@@ -1414,6 +1415,14 @@ export const en: Translations = {
     all_accounts: "All accounts",
     failed_to_rotate_keys:
       "The key refresh did not finish. Try again. Your old keys still work and your data is safe.",
+    rotation_plan_required:
+      "Your plan does not include custom key rotation. Upgrade your plan to rotate your keys.",
+    rotation_keys_rejected:
+      "Aster could not accept the new keys. Reload the app and try again.",
+    rotation_server_unavailable:
+      "Aster could not be reached. Check your connection and try again.",
+    rotation_key_generation_failed:
+      "Your device could not create the new keys. Close other tabs and try again.",
     read: "Read",
     or_conjunction: "or",
     press_label: "Press",
@@ -1988,6 +1997,10 @@ export const en: Translations = {
       "Aster encrypts your mail with your password, so no one can reset it for you. Add a recovery email to keep a way in.",
     recovery_reminder_action: "Add recovery email",
     recovery_reminder_later: "Later",
+    two_factor_prompt_banner:
+      "Protect your account with two-factor authentication.",
+    two_factor_prompt_action: "Turn on",
+    two_factor_prompt_later: "Not now",
     recovery_codes_reminder_title: "Save your recovery codes",
     recovery_codes_reminder_body:
       "Aster encrypts your mail with your password, so no one can reset it for you. Recovery codes are the only way back into your encrypted mail.",
@@ -3130,6 +3143,8 @@ export const en: Translations = {
       "This session started on a different network or browser, so Aster Mail didn't change your password. To change it, sign out, sign back in, and try again.",
     password_change_identity_continuity_required:
       "Aster Mail didn't change your password because the change would remove encryption keys your older messages need. To try again, sign out, sign back in, and change your password.",
+    password_change_data_not_carried:
+      "Aster Mail didn't change your password because some of your encrypted data could not be carried over to it. Nothing was lost. To try again, sign out, sign back in, and change your password.",
     password_change_vault_changed:
       "Your encryption keys changed on another device while you were changing your password, so Aster Mail didn't change it. Try again.",
     password_change_code_hint:
@@ -3693,6 +3708,9 @@ export const en: Translations = {
     compose_default_font_color_picker_label: "Choose a default text color",
     compose_default_font_color_theme: "Theme default",
     compose_default_font_color_reset: "Use theme default",
+    compose_spellcheck: "Check spelling",
+    compose_spellcheck_description:
+      "Underline misspelled words in the subject and message as you type.",
     reply_defaults_title: "Replies",
     reply_defaults_description: "Choose what a new reply starts with.",
     reply_include_quoted: "Include quoted text",
@@ -4162,6 +4180,10 @@ export const en: Translations = {
     plan_change_confirm_description:
       "Upgrade to {{plan}}. Your unused plan time is credited toward your new plan.",
     plan_change_credit: "Credit from current plan",
+    yearly_switch_description: "Your plan moves to yearly billing now. You pay the yearly price today, minus a credit for the unused part of this month.",
+    yearly_switch_credit: "Credit for the rest of this month",
+    yearly_switch_discount_ends: "Your current discount doesn't carry over to yearly billing, so the amount above doesn't include it.",
+    yearly_switch_preview_failed: "The amount due today couldn't load. Close this window and try again.",
     plan_change_due_today: "Due today",
     plan_change_preview_failed:
       "Couldn't load the price breakdown. Try again.",
@@ -5555,7 +5577,15 @@ export const en: Translations = {
     cancel_reason_bugs: "Too many bugs or problems",
     cancel_reason_privacy_trust: "Privacy or trust concerns",
     cancel_reason_just_testing: "I was only testing it out",
-    cancel_reason_other: "Something else",
+    cancel_reason_other: "Another reason",
+    cancel_reason_delivery_problems: "Email delivery problems",
+    cancel_reason_payment_issue: "Payment or billing problems",
+    cancel_reason_no_auto_renew: "I do not want automatic renewal",
+    cancel_reason_duplicate_account: "I have another Aster account",
+    cancel_reason_placeholder_delivery_problems: "Which messages failed to send or arrive?",
+    cancel_reason_placeholder_payment_issue: "What went wrong with the payment?",
+    cancel_reason_placeholder_no_auto_renew: "How would you prefer to pay?",
+    cancel_reason_placeholder_duplicate_account: "Why are you keeping the other account?",
     cancel_reason_text_placeholder: "Anything you want to add? (optional)",
     cancel_reason_placeholder_too_expensive: "What price would have felt fair?",
     cancel_reason_placeholder_not_using:
@@ -6916,6 +6946,57 @@ export const en: Translations = {
     special_offer_billing_period: "Billing period",
     special_offer_black_friday_title: "Black Friday: {{percent}}% off for {{months}} months",
     special_offer_black_friday_body: "Get {{percent}}% off any yearly plan, or any monthly plan except Star, for your first {{months}} months.",
+    holiday_offer_hero_off: "OFF",
+    holiday_offer_hero_gift: "on a gifted year of Aster",
+    holiday_offer_hero_first_months: "for your first {{months}} months",
+    holiday_offer_title: "Holiday offer: {{percent}}% off for {{months}} months",
+    holiday_offer_body: "Get {{percent}}% off your first {{months}} months on any yearly plan, or on any monthly plan except Star.",
+    holiday_offer_mode_label: "Who the offer is for",
+    holiday_offer_for_me: "For me",
+    holiday_offer_as_gift: "As a gift",
+    holiday_gift_title: "Holiday gift: {{percent}}% off a year of Aster",
+    holiday_gift_body: "Give someone a year of Aster for {{percent}}% off. You pay once, and the whole year is theirs.",
+    holiday_gift_choose_plan: "Choose a plan to give",
+    holiday_gift_for_one_year: "for 1 year",
+    holiday_gift_cta: "Give {{plan}} for {{price}}",
+    holiday_gift_fine_print: "You pay once, and it never renews. You get a gift link to send them, good for {{months}} months of the plan.",
+    gift_error_limit_reached: "You've bought the maximum number of gifts for this offer.",
+    gift_error_checkouts_open: "You have several unfinished gift checkouts. Try again later.",
+    gift_error_unavailable: "Gifts aren't available right now.",
+    gift_error_already_redeemed: "This gift has already been redeemed.",
+    gift_error_void: "This gift is no longer valid.",
+    gift_error_not_found: "This gift link isn't valid. Check that you copied the whole link.",
+    gift_error_own_purchase: "You can't redeem a gift you bought. Send the link to the person it's for.",
+    gift_error_recipient_has_plan: "This account already has a paid plan. To use this gift, sign in with an account on the free plan.",
+    gift_error_generic: "Something went wrong. Try again.",
+    gift_status_ready: "Ready to send",
+    gift_status_redeemed: "Redeemed",
+    gift_status_void: "No longer valid",
+    gift_link_copied: "Gift link copied",
+    gift_row_title: "{{plan}} for {{months}} months",
+    gift_copy_link: "Copy link",
+    gift_buy_unavailable: "Gifts aren't on sale right now.",
+    gift_purchase_received: "Thanks for your purchase. Your gift link appears here in a moment.",
+    gift_purchase_cancelled: "Checkout canceled. You weren't charged.",
+    gift_back_to_mail: "Back to Mail",
+    gift_page_title: "Gifts",
+    gift_page_body: "Send each gift link to the person it's for. They redeem it after they sign in to Aster.",
+    gift_pending: "Your payment is being confirmed. Your gift link appears here shortly.",
+    gift_list_empty: "You haven't bought any gifts yet.",
+    gift_buy_title: "Give a gift",
+    gift_redeem_unavailable_title: "This gift isn't available",
+    gift_redeemed_title: "You now have {{plan}}",
+    gift_redeemed_body: "Your gift covers the next {{months}} months.",
+    gift_open_mail: "Open Aster Mail",
+    gift_redeem_title: "You've been given Aster {{plan}}",
+    gift_redeem_body: "Someone gave you {{months}} months of Aster {{plan}}. You can redeem it on an account that uses the free plan.",
+    gift_redeem_cta: "Redeem gift",
+    gift_redeem_fine_print: "The gift applies to the account you're signed in to.",
+    gift_create_account: "Create an account",
+    gift_sign_in: "Sign in",
+    gift_billing_entry_title: "Give Aster as a gift",
+    gift_billing_entry_body: "Buy a year of Aster for someone else and send them a gift link.",
+    gift_billing_entry_cta: "Give a gift",
     special_offer_ends_in: "Ends in {{time}}",
     special_offer_not_on_star_monthly: "Not available on Star monthly",
     special_offer_renews_at: "Renews at {{price}} after {{months}} months",
@@ -10557,6 +10638,14 @@ export const en: Translations = {
     category_future_done_many: "Future messages from these {{count}} senders go to {{category}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad, and Android",
+    mail_desktop_platforms: "Windows, Mac, and Linux",
+    download_apps_sync_note: "Your mail, contacts, and settings stay in sync on every device you sign in to.",
+    custom_domain_later_note: "You can add a domain later in Settings.",
+    notifications_private_note: "You can choose which notifications you get at any time in Settings.",
+    turn_on_notifications: "Turn on notifications",
+    recovery_codes_only_way: "Aster can't see your password or read your mail. If you forget your password, you need these codes to recover your account.",
+    password_requirements: "Password requirements",
     account_chooser_title: "Choose an account",
     account_chooser_body: "This address doesn't match an account that's signed in on this device. Choose an account to continue.",
     account_chooser_empty: "No accounts are signed in on this device.",
@@ -10799,14 +10888,16 @@ export const en: Translations = {
     switch_domain: "Switch domain",
     sign_in_domain_hint:
       "Choose the domain in your address. If you are not sure, either option works.",
+    terms_footer_continue: "By continuing, you acknowledge that you have read and agree to Aster's",
     terms_footer_next:
       "By clicking Next above, you acknowledge that you have read and agree to Aster's",
     create_a_password: "Create a password",
     recommend_strong_password:
-      "Use at least 8 characters. A longer password with mixed characters is stronger.",
+      "Use at least 12 characters, with uppercase and lowercase letters and a number.",
     downloading: "Downloading...",
     copy_key: "Copy key",
     copy_codes: "Copy codes",
+    copy_codes_to_clipboard: "Copy to clipboard",
     password_recovery_email: "Password recovery email",
     recovery_email_step_desc:
       "Add an email address so you can get back into your account if you lose your recovery codes.",
@@ -10861,11 +10952,12 @@ export const en: Translations = {
     password_max_length_register: "Use fewer than 128 characters.",
     password_invalid_chars: "Use only standard keyboard characters.",
     password_error_length: "Use 8 characters or more for your password.",
+    password_error_length_register: "Use 12 characters or more for your password.",
     complete_captcha_first: "Complete the security check to continue.",
     password_error_uppercase: "Include at least one uppercase letter.",
     password_error_lowercase: "Include at least one lowercase letter.",
     password_error_number: "Include at least one number.",
-    password_rule_length: "At least 8 characters",
+    password_rule_length: "At least 12 characters",
     password_rule_case: "Uppercase and lowercase letters",
     password_rule_number: "At least one number",
     passwords_match: "Passwords match",
@@ -10887,9 +10979,13 @@ export const en: Translations = {
     abuse_block_reference: "Reference: {{reference}}",
     install_limit_title: "You've reached the account limit on this device",
     install_limit_body:
-      "Each device can create a set number of free accounts, and this one has reached it. To continue, sign in to an account you already have, or upgrade one of your accounts to add more.",
-    install_limit_sign_in: "Sign in",
-    install_limit_upgrade: "Upgrade",
+      "This device has reached its limit for new free accounts. You can keep going with one of these options.",
+    install_limit_sign_in: "Sign in to an account",
+    install_limit_upgrade: "Upgrade an account",
+    onboarding_address_label: "Your Aster address",
+    onboarding_address_subtitle: "Choose the address you use to send and receive mail. You can add more addresses later.",
+    install_limit_sign_in_desc: "Use an account you already have.",
+    install_limit_upgrade_desc: "Paid plans let you create more accounts on this device. Sign in, then choose a plan.",
     sign_up_temporarily_unavailable:
       "Sign-up is temporarily unavailable. Try again in a few minutes.",
     account_created_sign_in_pending:
@@ -11148,7 +11244,7 @@ export const en: Translations = {
       "Your referral discount is applied automatically when you check out.",
     plan_referral_discount_percent_note:
       "Your {{percent}}% referral discount is already applied below.",
-    plan_continue_as_free: "Continue as free",
+    plan_continue_as_free: "Continue with Free",
     academic_offer_sent:
       "Verification link sent to {{ email }}. Click it and your discount code will appear in Settings under Billing.",
     academic_offer_headline: "Student or journalist?",
@@ -11388,6 +11484,8 @@ export const en: Translations = {
       "Encryption keys could not be created on this device, so your account was not created. Try again, and reload the page if it keeps happening.",
     session_expired_send:
       "Your session ended before this email could send. Sign in again to send it. Your draft is saved.",
+    send_verification_required:
+      "Complete the verification to send this email. Your draft is saved.",
     failed_encrypt_envelope:
       "Couldn't secure this email for sending. Try again. Your draft is saved.",
     pgp_attachments_too_large:
@@ -11427,6 +11525,8 @@ export const en: Translations = {
       "The message password is too weak, so the message wasn't sent. Use at least 12 characters, and include a number, a symbol, or both uppercase and lowercase letters.",
     recipient_key_untrusted:
       "A recipient's encryption key changed, so the message wasn't sent. To send it, confirm the change with them another way, then choose Trust new key.",
+    recipient_handshake_weaker:
+      "A recipient's encryption keys now offer less protection than before, so the message wasn't sent. Ask them to open Aster or update their app, then try again.",
     sent_copy_keys_missing:
       "Your account has no published encryption keys, so the copy of this message in Sent might not open on your other devices.",
     recipient_lane_key_refused:
@@ -11461,6 +11561,8 @@ export const en: Translations = {
       "Your private keys are locked on this device. Enter your password to unlock them. Your keys on the server are unchanged.",
     session_expired_login:
       "Your session has ended. Sign in again to continue. Your data and drafts are saved on the server.",
+    saved_accounts_unavailable:
+      "Aster can't read your saved accounts right now. They're still on this device.",
     session_identity_mismatch:
       "This device was signed in to a different account, so Aster signed you out to keep the accounts separate. Sign in again. Your data is unchanged.",
     vault_rolled_back:
@@ -12155,8 +12257,6 @@ export const en: Translations = {
       "Thank you. Your feedback helps improve Aster Mail, and we read every answer.",
   },
   calendar: {
-    beta_waitlist_title: "Aster Calendar",
-    beta_waitlist_tag: "Beta",
     panel_open_calendar: "Open Calendar",
     panel_load_failed: "Couldn't load your calendar.",
     panel_try_again: "Try again",
@@ -12182,48 +12282,11 @@ export const en: Translations = {
     panel_show_month: "Show month",
     panel_hide_month: "Hide month",
     panel_empty_day: "Nothing scheduled. To add an event, click a time.",
+    panel_upcoming: "Upcoming",
+    birthday_title: "{{name}}'s birthday",
     panel_save_failed: "Couldn't save the event. Try again.",
     panel_show_less: "Show less",
     panel_timeline_hint: "Day timeline. To add an event, click or drag across a time.",
-    beta_waitlist_start: "The beta is expected to start on November 1.",
-    beta_waitlist_features_title: "What's included",
-    beta_waitlist_info_title: "About the Calendar beta",
-    beta_waitlist_info_body:
-      "Aster Calendar is an encrypted calendar for your Aster account. After you join, Calendar turns on for your account when a spot opens and appears in the sidebar. You can leave the waitlist at any time.",
-    beta_waitlist_privacy:
-      "Your events and calendars are encrypted on your device, so only you can read them. The waitlist keeps only an anonymous tag, never your address, and is deleted after launch.",
-    beta_waitlist_heading: "Try Aster Calendar early",
-    beta_waitlist_body:
-      "Join the waitlist to get early access. When your spot opens, Calendar turns on for your account.",
-    beta_waitlist_icon_note: "This icon is temporary.",
-    beta_waitlist_feature_encrypted: "End-to-end encrypted",
-    beta_waitlist_feature_encrypted_body:
-      "Your events use the same keys as your mail.",
-    beta_waitlist_feature_devices: "On the web and Android",
-    beta_waitlist_feature_devices_body:
-      "Your schedule stays in sync on every device.",
-    beta_waitlist_feature_booking: "Booking pages",
-    beta_waitlist_feature_booking_body:
-      "Share a link so people can book time with you.",
-    beta_waitlist_feature_invites: "Event invitations",
-    beta_waitlist_feature_invites_body:
-      "Invite guests by email and send them updates when plans change.",
-    beta_waitlist_feature_reminders: "Reminders",
-    beta_waitlist_feature_reminders_body:
-      "Get a notification before each event starts.",
-    beta_waitlist_feature_recurring: "Repeating events",
-    beta_waitlist_feature_recurring_body:
-      "Repeat events daily, weekly, monthly, yearly, or on a custom schedule.",
-    beta_waitlist_feature_import: "Import your calendar",
-    beta_waitlist_feature_import_body:
-      "Bring your events over from any .ics file.",
-    beta_waitlist_apply: "Join the waitlist",
-    beta_waitlist_joined: "You're on the waitlist",
-    beta_waitlist_joined_body:
-      "Thanks for joining. When your spot opens, Calendar turns on for your account automatically.",
-    beta_waitlist_leave: "Leave the waitlist",
-    beta_waitlist_failed: "Couldn't update the waitlist. Try again.",
-    beta_waitlist_retry: "Try again",
     invite_yes: "Yes",
     invite_maybe: "Maybe",
     invite_no: "No",
@@ -12748,7 +12811,7 @@ export const en: Translations = {
     error_device_unknown: "Aster Guard doesn't recognize this device. Add it again in Aster Guard settings.",
     error_veto_invalid: "You can't stop this rescue anymore because it already finished or was stopped.",
     error_offline: "You're offline. Check your connection and try again.",
-    sign_in_where_to_approve: "The request appears in Aster Mail on your approved devices, such as your phone. Open Aster Mail there to approve it.",
+    sign_in_where_to_approve: "The request appears in Aster Mail on a device you already use to approve sign-ins. If you have no such device, or your phone is not set up for approvals, use a recovery method instead.",
     sign_in_paused_until: "There were too many attempts, so this request is paused until {{time}}.",
     sign_in_again: "Sign in again",
     sign_in_on_hold_title: "Sign-in paused",
@@ -13050,6 +13113,7 @@ export const en: Translations = {
     plain_text_compose_label: "plain text, rich text, html, format, compose",
     compose_default_font_size: "font size, text size, compose, default font",
     compose_default_font_color: "font color, text color, compose, default color",
+    compose_spellcheck: "spelling, spell check, spellcheck, red underline, typos",
     reply_defaults_title: "reply, replies, quoting",
     reply_include_quoted: "quote, quoted text, original message, reply",
     reply_prefix_subject: "re, subject prefix, reply subject",

@@ -22,6 +22,7 @@ import type { UseRegistrationReturn } from "@/components/register/hooks/use_regi
 
 import { useEffect, useRef, useState } from "react";
 import { AcademicCapIcon, NewspaperIcon } from "@heroicons/react/24/outline";
+import { Island, Spinner } from "@aster/ui";
 
 import {
   request_academic_verification,
@@ -156,8 +157,8 @@ export const RegisterStepAcademicOffer = ({
         })}
         title={t("auth.academic_offer_sending_title")}
       >
-        <div className="h-1 w-full overflow-hidden rounded-full bg-black/[0.05] dark:bg-white/[0.08]">
-          <div className="h-full w-1/3 animate-pulse rounded-full bg-[var(--accent-color)]" />
+        <div className="flex w-full justify-center py-4">
+          <Spinner size="md" />
         </div>
       </StepShell>
     );
@@ -198,35 +199,26 @@ export const RegisterStepAcademicOffer = ({
       title={t("auth.academic_offer_headline")}
     >
       <div
-        className="grid w-full grid-cols-2 gap-1 rounded-lg bg-black/[0.05] p-1 dark:bg-white/[0.08]"
-        role="tablist"
+        aria-label={t("auth.academic_offer_headline")}
+        className="aster_segmented w-full [&>button]:flex-1"
+        role="group"
       >
         <button
-          aria-selected={role === "student"}
-          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors ${
-            role === "student"
-              ? "bg-[var(--accent-color)] text-[var(--accent-color-foreground,#fff)]"
-              : "text-txt-tertiary hover:text-txt-primary"
-          }`}
-          role="tab"
+          aria-pressed={role === "student"}
+          className="aster_segmented_option inline-flex items-center justify-center gap-1.5"
           type="button"
           onClick={() => set_role("student")}
         >
-          <AcademicCapIcon className="h-4 w-4" />
+          <AcademicCapIcon aria-hidden="true" className="h-4 w-4" />
           {t("auth.academic_offer_student_link")}
         </button>
         <button
-          aria-selected={role === "journalist"}
-          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors ${
-            role === "journalist"
-              ? "bg-[var(--accent-color)] text-[var(--accent-color-foreground,#fff)]"
-              : "text-txt-tertiary hover:text-txt-primary"
-          }`}
-          role="tab"
+          aria-pressed={role === "journalist"}
+          className="aster_segmented_option inline-flex items-center justify-center gap-1.5"
           type="button"
           onClick={() => set_role("journalist")}
         >
-          <NewspaperIcon className="h-4 w-4" />
+          <NewspaperIcon aria-hidden="true" className="h-4 w-4" />
           {t("auth.academic_offer_journalist_link")}
         </button>
       </div>
@@ -269,22 +261,22 @@ export const RegisterStepAcademicOffer = ({
         </div>
       ) : (
         <div className="mt-4 w-full space-y-3">
-          <ol className="w-full space-y-3 rounded-lg bg-black/[0.05] px-4 py-4 text-start dark:bg-white/[0.08]">
+          <Island as="ol" className="w-full space-y-3 text-start" padding="md">
             {[
               t("auth.academic_offer_j_step1"),
               t("auth.academic_offer_j_step2"),
               t("auth.academic_offer_j_step3"),
             ].map((text, idx) => (
               <li key={idx} className="flex items-start gap-3">
-                <span className="shrink-0 text-xs font-semibold text-[var(--accent-color)]">
+                <span className="w-4 shrink-0 text-[13.5px] font-semibold tabular-nums leading-5 text-txt-primary">
                   {idx + 1}.
                 </span>
-                <span className="text-xs leading-relaxed text-txt-secondary">
+                <span className="text-[13.5px] leading-5 text-txt-secondary">
                   {text}
                 </span>
               </li>
             ))}
-          </ol>
+          </Island>
           <OnboardingButton
             className="w-full"
             variant="primary"

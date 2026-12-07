@@ -24,20 +24,21 @@ import type {
   SkippedMessageKey,
 } from "./double_ratchet";
 
-import { sha256 } from "@noble/hashes/sha256";
-import { bytesToHex } from "@noble/hashes/utils";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
 
 import {
   record_received_chain,
   type ReceivedChain,
 } from "./ratchet_received_chains";
+import {
+  clamp_skipped_timestamps,
+  skipped_key_id,
+} from "./ratchet_skipped_keys";
+import { is_session_binding } from "./ratchet_state_shape";
 
 const MAX_MERGED_SKIPPED_KEYS = 2000;
 const MAX_RETIRED_SEND_CATCH_UP = 1000;
-
-function skipped_key_id(key: SkippedMessageKey): string {
-  return `${key.dh_public}:${key.message_number}`;
-}
 
 export function merge_skipped_message_keys(
   a: SkippedMessageKey[],
@@ -52,7 +53,7 @@ function merge_skipped_keys(
 ): SkippedMessageKey[] {
   const by_id = new Map<string, SkippedMessageKey>();
 
-  for (const key of [...a, ...b]) {
+  for (const key of clamp_skipped_timestamps([...a, ...b], Date.now())) {
     const id = skipped_key_id(key);
     const existing = by_id.get(id);
 
@@ -195,7 +196,24 @@ export function server_replacement_supersedes(
 
   if (same_epoch(server.state, loaded.state)) return false;
 
+  if (server_session_predates(server, loaded)) return false;
+
   return pick_newer_epoch(loaded.state, server.state) === server.state;
+}
+
+export function server_session_predates(
+  server: SerializedState,
+  loaded: SerializedState | null,
+): boolean {
+  if (!loaded || server.conversation_id !== loaded.conversation_id) {
+    return false;
+  }
+
+  const server_created = created_at_or_zero(server.state);
+
+  return (
+    server_created > 0 && server_created < created_at_or_zero(loaded.state)
+  );
 }
 
 export function merge_discards_local_epoch(
@@ -226,7 +244,7 @@ function carried_session_binding(
   for (const other of [local, remote]) {
     if (
       other !== winner &&
-      other.session_binding &&
+      is_session_binding(other.session_binding) &&
       created_at_or_zero(other) === created
     ) {
       return other.session_binding;
@@ -234,6 +252,18 @@ function carried_session_binding(
   }
 
   return undefined;
+}
+
+function same_session_binding(
+  local: RatchetState,
+  remote: RatchetState,
+): string | undefined {
+  if (local.session_binding) return local.session_binding;
+
+  return is_session_binding(remote.session_binding) &&
+    created_at_or_zero(remote) === created_at_or_zero(local)
+    ? remote.session_binding
+    : undefined;
 }
 
 export function merge_ratchet_states(
@@ -266,6 +296,8 @@ export function merge_ratchet_states(
           local.state.remote_identity_key ||
           remote.state.remote_identity_key,
         header_bound,
+        key_committed:
+          local.state.key_committed || remote.state.key_committed || undefined,
         session_binding: carried_session_binding(
           winner,
           local.state,
@@ -311,9 +343,12 @@ export function merge_ratchet_states(
         local.state.remote_identity_key || remote.state.remote_identity_key,
       header_bound:
         local.state.header_bound || remote.state.header_bound || undefined,
-      session_binding:
-        local.state.session_binding || remote.state.session_binding,
+      key_committed:
+        local.state.key_committed || remote.state.key_committed || undefined,
+      session_binding: same_session_binding(local.state, remote.state),
       weak_bootstrap: local.state.weak_bootstrap || remote.state.weak_bootstrap,
+      peer_answered:
+        local.state.peer_answered || remote.state.peer_answered || undefined,
       account_unbound:
         local.state.account_unbound || remote.state.account_unbound,
       skipped_message_keys,

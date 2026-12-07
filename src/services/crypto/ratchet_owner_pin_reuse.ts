@@ -48,6 +48,17 @@ export async function commit_owner_pin_on_reuse(
   recipient_email: string,
   identity_key: string,
 ): Promise<void> {
+  if (directory?.owner_public_key) {
+    await commit_verified_owner_pin(
+      (recipient_email ?? recipient_username).toLowerCase(),
+      directory.owner_public_key,
+      identity_key,
+      recipient_email,
+    );
+
+    return;
+  }
+
   if (directory?.trust !== "account") return;
 
   const { data } = await get_recipient_public_key(

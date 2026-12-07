@@ -40,6 +40,7 @@ import { EmailAutocomplete } from "@/components/common/email_autocomplete";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { cn, get_email_username } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
+import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
 import { use_preferences } from "@/contexts/preferences_context";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { discover_external_keys_batch } from "@/services/api/keys";
@@ -916,6 +917,7 @@ export function ComposeFormFields({
   auto_focus_to = false,
 }: ComposeFormFieldsProps) {
   const { t } = use_i18n();
+  const spellcheck = use_compose_spellcheck();
   const subject_ref = useRef<HTMLInputElement>(null);
 
   const compose_all_recipients = [
@@ -926,7 +928,7 @@ export function ComposeFormFields({
 
   return (
     <>
-      <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+      <div className="px-4 py-2 aster_field_row">
         <RecipientField
           show_cc_bcc_buttons
           all_recipients={compose_all_recipients}
@@ -951,7 +953,7 @@ export function ComposeFormFields({
       </div>
 
       {compose.visibility.cc && (
-        <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+        <div className="px-4 py-2 aster_field_row">
           <RecipientField
             all_recipients={compose_all_recipients}
             contacts={compose.contacts}
@@ -974,7 +976,7 @@ export function ComposeFormFields({
       )}
 
       {compose.visibility.bcc && (
-        <div className="px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+        <div className="px-4 py-2 aster_field_row">
           <RecipientField
             all_recipients={compose_all_recipients}
             contacts={compose.contacts}
@@ -1001,7 +1003,7 @@ export function ComposeFormFields({
         recipients={compose_all_recipients}
       />
 
-      <div className="flex items-start gap-2 px-4 py-2 border-b border-[var(--aster-floating-divider)]">
+      <div className="flex items-start gap-2 px-4 py-2 aster_field_row">
         <button
           className="text-sm flex-shrink-0 py-1.5 text-txt-tertiary cursor-text"
           type="button"
@@ -1014,6 +1016,7 @@ export function ComposeFormFields({
           className="flex-1 w-full bg-transparent border-none outline-none py-1.5 text-sm text-txt-primary placeholder:text-txt-muted"
           maxLength={998}
           placeholder=""
+          spellCheck={spellcheck}
           type="text"
           value={compose.subject}
           onChange={(e) => compose.set_subject(e.target.value)}

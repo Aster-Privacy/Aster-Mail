@@ -81,6 +81,8 @@ import {
   type MailItemUpdatedEventDetail,
 } from "@/hooks/mail_events";
 import { use_auth_safe } from "@/contexts/auth_context";
+import { vault_identity_key_materials } from "@/services/crypto/identity_key_materials";
+import { recover_identity_texts_from_history } from "@/services/crypto/vault_key_recovery";
 import { use_i18n } from "@/lib/i18n/context";
 import { subscribe_page_resume } from "@/lib/page_resume";
 
@@ -167,6 +169,19 @@ function placement_after_update(
   return [];
 }
 
+async function decrypt_folder_with_any(
+  folder: FolderDefinition,
+  identity_keys: string[],
+): Promise<DecryptedFolder | null> {
+  for (const identity_key of identity_keys) {
+    const decrypted = await decrypt_folder(folder, identity_key);
+
+    if (decrypted) return decrypted;
+  }
+
+  return null;
+}
+
 export function use_folders(): UseFoldersReturn {
   const { t } = use_i18n();
   const auth = use_auth_safe();
@@ -231,11 +246,30 @@ export function use_folders(): UseFoldersReturn {
 
           if (response.error || !response.data) return "retry";
 
+          const identity_keys = vault_identity_key_materials(vault);
           const decrypted_results = await Promise.all(
             response.data.folders.map((folder: FolderDefinition) =>
-              decrypt_folder(folder, vault.identity_key),
+              decrypt_folder_with_any(folder, identity_keys),
             ),
           );
+
+          if (decrypted_results.some((result) => result === null)) {
+            const recovered_texts = await recover_identity_texts_from_history();
+
+            if (recovered_texts.length > 0) {
+              await Promise.all(
+                response.data.folders.map(
+                  async (folder: FolderDefinition, index: number) => {
+                    if (decrypted_results[index]) return;
+                    decrypted_results[index] = await decrypt_folder_with_any(
+                      folder,
+                      recovered_texts,
+                    );
+                  },
+                ),
+              );
+            }
+          }
 
           if (this_generation !== fetch_generation_ref.current) return "stale";
 

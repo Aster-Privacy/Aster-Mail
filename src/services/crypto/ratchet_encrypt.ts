@@ -27,7 +27,11 @@ import {
   account_sender_identity,
   type SenderIdentity,
 } from "./address_sender_identity";
-import { array_to_base64, base64_to_array } from "./base64";
+import {
+  array_to_base64,
+  array_to_base64_bytes,
+  base64_to_array,
+} from "./base64";
 import { DoubleRatchet, type BootstrapData } from "./double_ratchet";
 import { type EncryptedVault } from "./key_manager";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
@@ -112,10 +116,13 @@ import {
   bound_initiator_fields,
   bound_recipient_fields,
   note_handshake_downgrade,
+  note_stripped_lane_pq,
   same_published_bundle,
+  settle_rejected_bundle,
+  started_without_one_time_prekey,
+  verified_handshake_ceiling,
   strip_account_binding,
 } from "./handshake_keys/send_binding";
-
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
 import {
   commit_owner_pin_on_reuse,
@@ -125,6 +132,7 @@ import {
   RatchetLookupUnavailableError,
   null_unless_unavailable,
 } from "./ratchet_lookup_outcome";
+
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 
@@ -194,7 +202,7 @@ async function verify_address_entry_bundle(
     owner_pin,
     flagged_untrusted,
     accepted_by_user: false,
-    owner_public_key: null,
+    owner_public_key: directory.owner_public_key ?? null,
     self_bound: true,
   };
 }
@@ -363,9 +371,7 @@ async function is_pq_identity_signed_by_owner(
   }
 }
 
-function session_lacks_signed_pq_key(
-  bootstrap: BootstrapData | null,
-): boolean {
+function session_lacks_signed_pq_key(bootstrap: BootstrapData | null): boolean {
   return (
     !!bootstrap &&
     (!bootstrap.pq_ciphertext || bootstrap.pq_key_id !== PQ_IDENTITY_KEY_ID)
@@ -529,7 +535,7 @@ async function start_session_with_fresh_bundle(
     (candidate) => Boolean(candidate.ec_one_time_prekey),
   );
 
-  if (outcome.withheld) {
+  if (outcome.withheld || started_without_one_time_prekey(outcome.started)) {
     record_peer_identity_event(bundle_peer, "downgraded");
   }
 
@@ -589,8 +595,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       if (!sender_changed && local_bundle) {
         bundle = local_bundle;
         recipient_changed =
-          bootstrap?.recipient_identity_key !==
-            local_bundle.kem_identity_key ||
+          bootstrap?.recipient_identity_key !== local_bundle.kem_identity_key ||
           session_lane_lacks_advertised_pq_key(
             bootstrap,
             local_bundle.pq_kem_public_key,
@@ -743,25 +748,29 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw await pin_read_failure(bundle_peer);
       }
 
+      const pq_refused = !signs_pq && floor.pq_signed_seen;
       const pq_downgraded =
-        bundle_is_downgraded(bundle) ||
+        pq_refused ||
         (!advertises_pq && floor.pq_seen) ||
-        (!signs_pq && floor.pq_signed_seen);
+        bundle_is_downgraded(bundle);
 
       const bundle_rejected =
         pq_downgraded || is_bundle_verification_rejected(bundle_verification);
 
       if (bundle_rejected) {
         if (pq_downgraded) {
-          record_peer_identity_event(bundle_peer, "downgraded");
-          console.warn(
-            "ratchet prekey bundle dropped its post-quantum key; routing via PGP",
-          );
+          console.warn("ratchet prekey bundle dropped its post-quantum key");
         } else if (import.meta.env.DEV) {
-          console.warn(
-            "ratchet prekey bundle failed verification; routing via PGP",
-          );
+          console.warn("ratchet prekey bundle failed verification");
         }
+
+        settle_rejected_bundle(bundle_peer, floor, {
+          downgraded: pq_downgraded,
+          verified:
+            pq_refused &&
+            bundle_verification.verdict === "verified" &&
+            !is_bundle_verification_rejected(bundle_verification),
+        });
 
         return null;
       }
@@ -809,7 +818,12 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw await pin_read_failure(bundle_peer);
       }
 
-      const remembered_version = pinned_floor.x3dh_version;
+      const remembered_version = verified_handshake_ceiling(
+        bundle_peer,
+        pinned_floor.x3dh_version,
+        bundle,
+        covers_pq,
+      );
 
       const outcome = await start_session_with_fresh_bundle(
         conversation_id,
@@ -871,6 +885,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
         );
       }
 
+      await note_stripped_lane_pq(recipient_email, local_bundle);
+
       return null;
     }
 
@@ -887,21 +903,20 @@ async function encrypt_for_ratchet_recipient_unlocked(
     await save_ratchet_state(ratchet);
 
     let recovery: RecoveryLaneData | undefined;
+    const lane_message_key = array_to_base64_bytes(message_key);
 
     try {
       recovery = await seal_lane_with_heal(
-        array_to_base64(message_key),
+        lane_message_key,
         conversation_id,
         sender_identity,
         recipient_email,
         recovery_keys,
         recovery_lane_transcript(encrypted, Date.now()),
       );
-    } catch (err) {
-      if (err instanceof LaneKeyRecordRefusedError) throw err;
-      throw new RecoveryLaneUnavailableError(recipient_email);
     } finally {
       zero_uint8_array(message_key);
+      zero_uint8_array(lane_message_key);
     }
 
     const sync_key_send = await get_sync_encryption_key();
@@ -919,6 +934,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       header: encrypted.header,
       ciphertext: encrypted.ciphertext,
       nonce: encrypted.nonce,
+      ...(encrypted.kc ? { kc: encrypted.kc } : {}),
       ...(recovery ? { recovery } : {}),
     };
 
@@ -1002,8 +1018,7 @@ async function session_post_quantum_status(
       bootstrap,
       identity.pq_kem_public_key,
     ) ||
-    (session_lacks_signed_pq_key(bootstrap) &&
-      !!identity.pq_kem_public_key)
+    (session_lacks_signed_pq_key(bootstrap) && !!identity.pq_kem_public_key)
   ) {
     return "renewing";
   }

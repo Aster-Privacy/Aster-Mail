@@ -32,6 +32,11 @@ const h = vi.hoisted(() => ({
   address_mode: true,
 }));
 
+vi.mock("@/services/crypto/owner_pin_gate", () => ({
+  is_owner_pin_satisfied: vi.fn(async () => true),
+  owner_pin_admits: vi.fn(async () => true),
+}));
+
 vi.mock("@/services/crypto/crypto_enforcement_policy", async (original) => ({
   ...(await original<
     typeof import("@/services/crypto/crypto_enforcement_policy")
@@ -186,6 +191,15 @@ describe("endorsed sender key rotation", () => {
     );
     expect(await check_sender_identity_continuity(SENDER, NEW_KEY)).toBe(
       "known",
+    );
+
+    const pin = await lookup_identity_pin_record(SENDER);
+
+    expect(pin !== null && pin !== "unreadable" ? pin.fingerprint : null).toBe(
+      await compute_hash(base64_to_array(NEW_KEY)),
+    );
+    expect(pin !== null && pin !== "unreadable" && pin.address_rooted).toBe(
+      true,
     );
   });
 

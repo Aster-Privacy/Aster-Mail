@@ -34,6 +34,7 @@ export const hi = {
     safety_number_mark_verified: "सत्यापित के रूप में चिह्नित करें",
     safety_number_clear: "सत्यापन हटाएँ",
     safety_number_save_failed: "सत्यापन सहेजा नहीं गया। फिर से कोशिश करें।",
+    safety_number_unbound: "आप अभी यह सुरक्षा नंबर सत्यापित नहीं कर सकते, क्योंकि इस संपर्क की एन्क्रिप्शन कुंजियाँ उसके खाते से मेल नहीं खातीं। उसे एक संदेश भेजें, फिर से कोशिश करें।",
     couldnt_load: "लोड नहीं हो सका।",
     try_again_action: "फिर से कोशिश करें",
     merge_primary_label: "प्राथमिक",
@@ -1426,6 +1427,14 @@ export const hi = {
     all_accounts: "सभी खाते",
     failed_to_rotate_keys:
       "कुंजी रीफ़्रेश पूरा नहीं हुआ। फिर से कोशिश करें। आपकी पुरानी कुंजियां अब भी काम करती हैं और आपका डेटा सुरक्षित है।",
+    rotation_plan_required:
+      "आपके प्लान में कस्टम कुंजी रोटेशन शामिल नहीं है। अपनी कुंजियाँ रोटेट करने के लिए प्लान अपग्रेड करें।",
+    rotation_keys_rejected:
+      "Aster नई कुंजियाँ स्वीकार नहीं कर सका। ऐप को फिर से लोड करें और दोबारा कोशिश करें।",
+    rotation_server_unavailable:
+      "Aster से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें और दोबारा कोशिश करें।",
+    rotation_key_generation_failed:
+      "आपका डिवाइस नई कुंजियाँ नहीं बना सका। अन्य टैब बंद करें और दोबारा कोशिश करें।",
     read: "पढ़े गए",
     or_conjunction: "या",
     press_label: "दबाएं",
@@ -1981,6 +1990,10 @@ export const hi = {
       "Aster आपका मेल आपके पासवर्ड से एन्क्रिप्ट करता है, इसलिए कोई भी इसे आपके लिए रीसेट नहीं कर सकता। अंदर आने का रास्ता बनाए रखने के लिए रिकवरी ईमेल जोड़ें।",
     recovery_reminder_action: "रिकवरी ईमेल जोड़ें",
     recovery_reminder_later: "बाद में",
+    two_factor_prompt_banner:
+      "दो-चरणीय प्रमाणीकरण से अपने खाते को सुरक्षित रखें।",
+    two_factor_prompt_action: "चालू करें",
+    two_factor_prompt_later: "अभी नहीं",
     recovery_codes_reminder_title: "अपने रिकवरी कोड सहेजें",
     recovery_codes_reminder_body:
       "Aster आपका मेल आपके पासवर्ड से एन्क्रिप्ट करता है, इसलिए कोई भी इसे आपके लिए रीसेट नहीं कर सकता। एन्क्रिप्टेड मेल तक वापस पहुंचने का एकमात्र रास्ता रिकवरी कोड हैं।",
@@ -3228,6 +3241,8 @@ export const hi = {
       "यह सत्र किसी दूसरे नेटवर्क या ब्राउज़र पर शुरू हुआ था, इसलिए Aster Mail ने आपका पासवर्ड नहीं बदला। इसे बदलने के लिए साइन आउट करें, फिर साइन इन करके कोशिश करें।",
     password_change_identity_continuity_required:
       "Aster Mail ने आपका पासवर्ड नहीं बदला, क्योंकि इस बदलाव से वे एन्क्रिप्शन कुंजियां हट जातीं जिनकी आपके पुराने संदेशों को ज़रूरत है। फिर से कोशिश करने के लिए साइन आउट करें, फिर साइन इन करें और अपना पासवर्ड बदलें।",
+    password_change_data_not_carried:
+      "Aster Mail ने आपका पासवर्ड नहीं बदला, क्योंकि आपके कुछ एन्क्रिप्ट किए गए डेटा को उसमें स्थानांतरित नहीं किया जा सका। कुछ भी नहीं खोया। दोबारा कोशिश करने के लिए साइन आउट करें, फिर साइन इन करें और पासवर्ड बदलें।",
     password_change_vault_changed:
       "पासवर्ड बदलते समय किसी दूसरे डिवाइस पर आपकी एन्क्रिप्शन कुंजियां बदल गईं, इसलिए Aster Mail ने आपका पासवर्ड नहीं बदला। फिर से कोशिश करें।",
     password_change_code_hint:
@@ -3783,6 +3798,9 @@ export const hi = {
     compose_default_font_color_picker_label: "डिफ़ॉल्ट पाठ रंग चुनें",
     compose_default_font_color_theme: "थीम डिफ़ॉल्ट",
     compose_default_font_color_reset: "थीम डिफ़ॉल्ट इस्तेमाल करें",
+    compose_spellcheck: "वर्तनी जाँचें",
+    compose_spellcheck_description:
+      "लिखते समय विषय और संदेश में गलत वर्तनी वाले शब्दों को रेखांकित करता है।",
     reply_defaults_title: "उत्तर",
     reply_defaults_description: "चुनें कि नया उत्तर किससे शुरू हो।",
     reply_include_quoted: "उद्धृत टेक्स्ट शामिल करें",
@@ -4253,6 +4271,10 @@ export const hi = {
     plan_change_confirm_description:
       "{{plan}} लें। आपके मौजूदा प्लान का बचा समय आपके नए प्लान में जुड़ जाता है।",
     plan_change_credit: "मौजूदा प्लान से क्रेडिट",
+    yearly_switch_description: "आपका प्लान अब सालाना बिलिंग पर चला जाता है। आज आप सालाना कीमत चुकाते हैं, जिसमें से इस महीने के बचे हुए हिस्से का क्रेडिट घटा दिया जाता है।",
+    yearly_switch_credit: "इस महीने के बाकी हिस्से का क्रेडिट",
+    yearly_switch_discount_ends: "आपकी मौजूदा छूट सालाना बिलिंग पर लागू नहीं होती, इसलिए ऊपर दी गई राशि में वह शामिल नहीं है।",
+    yearly_switch_preview_failed: "आज देय राशि लोड नहीं हो सकी। यह विंडो बंद करें और फिर से कोशिश करें।",
     plan_change_due_today: "आज देय",
     plan_change_preview_failed:
       "कीमत का ब्योरा लोड नहीं किया जा सका। फिर से कोशिश करें।",
@@ -5652,7 +5674,15 @@ export const hi = {
     cancel_reason_bugs: "बहुत ज़्यादा गड़बड़ियां या दिक्कतें",
     cancel_reason_privacy_trust: "निजता या भरोसे से जुड़ी चिंताएं",
     cancel_reason_just_testing: "मैं बस आज़मा रहा/रही था/थी",
-    cancel_reason_other: "कुछ और",
+    cancel_reason_other: "कोई और वजह",
+    cancel_reason_delivery_problems: "ईमेल डिलीवरी में दिक्कतें",
+    cancel_reason_payment_issue: "भुगतान या बिलिंग में दिक्कतें",
+    cancel_reason_no_auto_renew: "मुझे अपने-आप नवीनीकरण नहीं चाहिए",
+    cancel_reason_duplicate_account: "मेरे पास दूसरा Aster खाता है",
+    cancel_reason_placeholder_delivery_problems: "कौन से संदेश भेजे नहीं गए या पहुंचे नहीं?",
+    cancel_reason_placeholder_payment_issue: "भुगतान में क्या दिक्कत आई?",
+    cancel_reason_placeholder_no_auto_renew: "आप किस तरह भुगतान करना पसंद करेंगे?",
+    cancel_reason_placeholder_duplicate_account: "आप दूसरा खाता क्यों रख रहे हैं?",
     cancel_reason_text_placeholder: "कुछ और कहना चाहते हैं? (वैकल्पिक)",
     cancel_reason_placeholder_too_expensive: "कौन सी कीमत आपको उचित लगती?",
     cancel_reason_placeholder_not_using:
@@ -7001,6 +7031,57 @@ export const hi = {
     special_offer_billing_period: "बिलिंग अवधि",
     special_offer_black_friday_title: "ब्लैक फ्राइडे: {{months}} महीने के लिए {{percent}}% की छूट",
     special_offer_black_friday_body: "कोई भी वार्षिक प्लान, या Star को छोड़कर कोई भी मासिक प्लान, अपने पहले {{months}} महीनों के लिए {{percent}}% की छूट पर पाएँ।",
+    holiday_offer_hero_off: "छूट",
+    holiday_offer_hero_gift: "Aster के उपहार वाले एक साल पर",
+    holiday_offer_hero_first_months: "आपके पहले {{months}} महीनों के लिए",
+    holiday_offer_title: "हॉलिडे ऑफ़र: {{months}} महीनों के लिए {{percent}}% छूट",
+    holiday_offer_body: "किसी भी वार्षिक प्लान, या Star को छोड़कर किसी भी मासिक प्लान के पहले {{months}} महीनों पर {{percent}}% छूट पाएं।",
+    holiday_offer_mode_label: "यह ऑफ़र किसके लिए है",
+    holiday_offer_for_me: "मेरे लिए",
+    holiday_offer_as_gift: "उपहार के रूप में",
+    holiday_gift_title: "हॉलिडे उपहार: Aster के एक साल पर {{percent}}% छूट",
+    holiday_gift_body: "किसी को {{percent}}% छूट पर Aster का एक साल उपहार में दें। आप एक बार भुगतान करते हैं, और पूरा साल उनका होता है।",
+    holiday_gift_choose_plan: "उपहार देने के लिए प्लान चुनें",
+    holiday_gift_for_one_year: "1 साल के लिए",
+    holiday_gift_cta: "{{plan}} को {{price}} में उपहार दें",
+    holiday_gift_fine_print: "आप एक बार भुगतान करते हैं, और यह कभी रिन्यू नहीं होता। आपको भेजने के लिए एक उपहार लिंक मिलता है, जो प्लान के {{months}} महीनों के लिए मान्य है।",
+    gift_error_limit_reached: "आपने इस ऑफ़र के लिए अधिकतम संख्या में उपहार खरीद लिए हैं।",
+    gift_error_checkouts_open: "आपके कई उपहार चेकआउट अधूरे हैं। बाद में फिर से कोशिश करें।",
+    gift_error_unavailable: "उपहार अभी उपलब्ध नहीं हैं।",
+    gift_error_already_redeemed: "यह उपहार पहले ही रिडीम किया जा चुका है।",
+    gift_error_void: "यह उपहार अब मान्य नहीं है।",
+    gift_error_not_found: "यह उपहार लिंक मान्य नहीं है। देखें कि आपने पूरा लिंक कॉपी किया है।",
+    gift_error_own_purchase: "आप अपना खरीदा हुआ उपहार रिडीम नहीं कर सकते। लिंक उस व्यक्ति को भेजें जिसके लिए यह है।",
+    gift_error_recipient_has_plan: "इस खाते में पहले से एक पेड प्लान है। यह उपहार इस्तेमाल करने के लिए, फ़्री प्लान वाले खाते से साइन इन करें।",
+    gift_error_generic: "कुछ गलत हो गया। फिर से कोशिश करें।",
+    gift_status_ready: "भेजने के लिए तैयार",
+    gift_status_redeemed: "रिडीम किया गया",
+    gift_status_void: "अब मान्य नहीं",
+    gift_link_copied: "उपहार लिंक कॉपी किया गया",
+    gift_row_title: "{{months}} महीनों के लिए {{plan}}",
+    gift_copy_link: "लिंक कॉपी करें",
+    gift_buy_unavailable: "उपहार अभी बिक्री पर नहीं हैं।",
+    gift_purchase_received: "खरीदारी के लिए धन्यवाद। आपका उपहार लिंक कुछ ही देर में यहां दिखेगा।",
+    gift_purchase_cancelled: "चेकआउट रद्द किया गया। आपसे कोई शुल्क नहीं लिया गया।",
+    gift_back_to_mail: "Mail पर वापस जाएं",
+    gift_page_title: "उपहार",
+    gift_page_body: "हर उपहार लिंक उस व्यक्ति को भेजें जिसके लिए वह है। वे Aster में साइन इन करने के बाद इसे रिडीम करते हैं।",
+    gift_pending: "आपके भुगतान की पुष्टि हो रही है। आपका उपहार लिंक जल्द ही यहां दिखेगा।",
+    gift_list_empty: "आपने अभी तक कोई उपहार नहीं खरीदा है।",
+    gift_buy_title: "उपहार दें",
+    gift_redeem_unavailable_title: "यह उपहार उपलब्ध नहीं है",
+    gift_redeemed_title: "अब आपके पास {{plan}} है",
+    gift_redeemed_body: "आपका उपहार अगले {{months}} महीनों के लिए है।",
+    gift_open_mail: "Aster Mail खोलें",
+    gift_redeem_title: "आपको Aster {{plan}} उपहार में मिला है",
+    gift_redeem_body: "किसी ने आपको Aster {{plan}} के {{months}} महीने उपहार में दिए हैं। आप इसे फ़्री प्लान वाले खाते पर रिडीम कर सकते हैं।",
+    gift_redeem_cta: "उपहार रिडीम करें",
+    gift_redeem_fine_print: "उपहार उस खाते पर लागू होता है जिसमें आपने साइन इन किया है।",
+    gift_create_account: "खाता बनाएं",
+    gift_sign_in: "साइन इन करें",
+    gift_billing_entry_title: "Aster उपहार में दें",
+    gift_billing_entry_body: "किसी और के लिए Aster का एक साल खरीदें और उन्हें उपहार लिंक भेजें।",
+    gift_billing_entry_cta: "उपहार दें",
     special_offer_ends_in: "{{time}} में समाप्त",
     special_offer_not_on_star_monthly: "Star मासिक पर उपलब्ध नहीं है",
     special_offer_renews_at: "{{months}} महीने के बाद {{price}} पर नवीनीकृत होता है",
@@ -10606,6 +10687,14 @@ export const hi = {
     category_future_done_many: "इन {{count}} भेजने वालों के आगे के संदेश {{category}} में जाएंगे।",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad और Android",
+    mail_desktop_platforms: "Windows, Mac और Linux",
+    download_apps_sync_note: "आपके ईमेल, संपर्क और सेटिंग उन सभी डिवाइस पर सिंक रहते हैं जिन पर आप साइन इन करते हैं।",
+    custom_domain_later_note: "आप बाद में सेटिंग में डोमेन जोड़ सकते हैं।",
+    notifications_private_note: "आप किसी भी समय सेटिंग में चुन सकते हैं कि आपको कौन-सी सूचनाएं मिलें।",
+    turn_on_notifications: "सूचनाएं चालू करें",
+    recovery_codes_only_way: "Aster आपका पासवर्ड नहीं देख सकता और आपके ईमेल नहीं पढ़ सकता। अगर आप पासवर्ड भूल जाते हैं, तो खाता वापस पाने के लिए आपको इन कोड की ज़रूरत होगी।",
+    password_requirements: "पासवर्ड की ज़रूरतें",
     account_chooser_title: "खाता चुनें",
     account_chooser_body: "यह पता इस डिवाइस पर साइन इन किए गए किसी भी खाते से मेल नहीं खाता। जारी रखने के लिए कोई खाता चुनें।",
     account_chooser_empty: "इस डिवाइस पर कोई खाता साइन इन नहीं है।",
@@ -10850,14 +10939,16 @@ export const hi = {
     switch_domain: "डोमेन बदलें",
     sign_in_domain_hint:
       "अपने पते का डोमेन चुनें। अगर आपको पक्का पता नहीं है, तो दोनों में से कोई भी चलेगा।",
+    terms_footer_continue: "जारी रखकर, आप पुष्टि करते हैं कि आपने Aster के निम्नलिखित दस्तावेज़ पढ़ लिए हैं और उनसे सहमत हैं:",
     terms_footer_next:
       "ऊपर आगे पर क्लिक करके, आप पुष्टि करते हैं कि आपने Aster के निम्नलिखित दस्तावेज़ पढ़ लिए हैं और उनसे सहमत हैं:",
     create_a_password: "पासवर्ड बनाएं",
     recommend_strong_password:
-      "कम से कम 8 अक्षर इस्तेमाल करें। मिश्रित अक्षरों वाला लंबा पासवर्ड ज़्यादा मज़बूत होता है।",
+      "कम से कम 12 वर्ण इस्तेमाल करें, जिनमें बड़े और छोटे अक्षर और एक अंक हो।",
     downloading: "डाउनलोड हो रहा है...",
     copy_key: "कुंजी कॉपी करें",
     copy_codes: "कोड कॉपी करें",
+    copy_codes_to_clipboard: "क्लिपबोर्ड पर कॉपी करें",
     password_recovery_email: "पासवर्ड रिकवरी ईमेल",
     recovery_email_step_desc:
       "अगर आप अपने रिकवरी कोड खो देते हैं तो खाते में वापस आने के लिए एक ईमेल पता जोड़ें।",
@@ -10910,11 +11001,12 @@ export const hi = {
     password_max_length_register: "128 से कम वर्ण इस्तेमाल करें।",
     password_invalid_chars: "सिर्फ़ मानक कीबोर्ड वर्णों का इस्तेमाल करें।",
     password_error_length: "अपने पासवर्ड में कम से कम 8 वर्ण इस्तेमाल करें।",
+    password_error_length_register: "अपने पासवर्ड में कम से कम 12 वर्ण इस्तेमाल करें।",
     complete_captcha_first: "जारी रखने के लिए सुरक्षा जांच पूरी करें।",
     password_error_uppercase: "कम से कम एक बड़ा अक्षर शामिल करें।",
     password_error_lowercase: "कम से कम एक छोटा अक्षर शामिल करें।",
     password_error_number: "कम से कम एक अंक शामिल करें।",
-    password_rule_length: "कम से कम 8 वर्ण",
+    password_rule_length: "कम से कम 12 वर्ण",
     password_rule_case: "बड़े और छोटे अक्षर",
     password_rule_number: "कम से कम एक अंक",
     passwords_match: "पासवर्ड मेल खाते हैं",
@@ -10939,6 +11031,10 @@ export const hi = {
       "हर डिवाइस पर तय संख्या में ही मुफ़्त खाते बनाए जा सकते हैं, और यह डिवाइस उस सीमा तक पहुंच गया है। जारी रखने के लिए, अपने किसी मौजूदा खाते में साइन इन करें, या और खाते जोड़ने के लिए अपने किसी खाते को अपग्रेड करें।",
     install_limit_sign_in: "साइन इन करें",
     install_limit_upgrade: "अपग्रेड करें",
+    onboarding_address_label: "आपका Aster पता",
+    onboarding_address_subtitle: "वह पता चुनें जिससे आप ईमेल भेजते और पाते हैं। आप बाद में और पते जोड़ सकते हैं।",
+    install_limit_sign_in_desc: "ऐसे खाते का उपयोग करें जो आपके पास पहले से है।",
+    install_limit_upgrade_desc: "सशुल्क प्लान से आप इस डिवाइस पर अधिक खाते बना सकते हैं। साइन इन करें, फिर कोई प्लान चुनें।",
     sign_up_temporarily_unavailable:
       "साइन अप अभी कुछ समय के लिए उपलब्ध नहीं है। कुछ मिनट बाद फिर कोशिश करें।",
     account_created_sign_in_pending:
@@ -11442,6 +11538,8 @@ export const hi = {
       "इस डिवाइस पर एन्क्रिप्शन कुंजियाँ नहीं बन सकीं, इसलिए आपका खाता नहीं बना। फिर से कोशिश करें, और अगर ऐसा बार-बार हो तो पेज को फिर से लोड करें।",
     session_expired_send:
       "यह ईमेल भेजे जाने से पहले आपका सेशन खत्म हो गया। इसे भेजने के लिए दोबारा साइन इन करें। आपका ड्राफ़्ट सहेज लिया गया है।",
+    send_verification_required:
+      "यह ईमेल भेजने के लिए सत्यापन पूरा करें। आपका ड्राफ़्ट सहेजा गया है।",
     failed_encrypt_envelope:
       "इस ईमेल को भेजने के लिए सुरक्षित नहीं किया जा सका। फिर से कोशिश करें। आपका ड्राफ़्ट सहेजा गया है।",
     pgp_attachments_too_large:
@@ -11481,6 +11579,8 @@ export const hi = {
       "संदेश का पासवर्ड बहुत कमज़ोर है, इसलिए संदेश नहीं भेजा गया। कम से कम 12 वर्णों का उपयोग करें, और एक संख्या, एक चिह्न, या बड़े और छोटे दोनों अक्षर शामिल करें।",
     recipient_key_untrusted:
       "किसी प्राप्तकर्ता की एन्क्रिप्शन कुंजी बदल गई है, इसलिए संदेश नहीं भेजा गया। इसे भेजने के लिए, उनसे किसी दूसरे तरीके से बदलाव की पुष्टि करें, फिर नई कुंजी पर भरोसा करें चुनें।",
+    recipient_handshake_weaker:
+      "किसी प्राप्तकर्ता की एन्क्रिप्शन कुंजियाँ अब पहले से कम सुरक्षा देती हैं, इसलिए संदेश नहीं भेजा गया। उनसे Aster खोलने या अपना ऐप अपडेट करने के लिए कहें, फिर दोबारा कोशिश करें।",
     sent_copy_keys_missing:
       "आपके खाते की कोई एन्क्रिप्शन कुंजी प्रकाशित नहीं है, इसलिए भेजे गए में इस संदेश की प्रति आपके अन्य डिवाइस पर शायद न खुले।",
     recipient_lane_key_refused:
@@ -11516,6 +11616,8 @@ export const hi = {
       "आपकी निजी कुंजियां इस डिवाइस पर लॉक हैं। इन्हें अनलॉक करने के लिए अपना पासवर्ड डालें। सर्वर पर आपकी कुंजियों में कोई बदलाव नहीं हुआ है।",
     session_expired_login:
       "आपका सेशन खत्म हो गया है। जारी रखने के लिए दोबारा साइन इन करें। आपका डेटा और ड्राफ़्ट सर्वर पर सहेजे गए हैं।",
+    saved_accounts_unavailable:
+      "Aster अभी आपके सहेजे गए खाते नहीं पढ़ पा रहा है। वे अब भी इस डिवाइस पर हैं।",
     session_identity_mismatch:
       "यह डिवाइस किसी दूसरे खाते में साइन इन था, इसलिए खातों को अलग रखने के लिए Aster ने आपको साइन आउट कर दिया। दोबारा साइन इन करें। आपके डेटा में कोई बदलाव नहीं हुआ है।",
     vault_rolled_back:
@@ -12210,8 +12312,6 @@ export const hi = {
       "धन्यवाद। आपकी प्रतिक्रिया से Aster Mail बेहतर होता है, और हम हर जवाब पढ़ते हैं।",
   },
   calendar: {
-    beta_waitlist_title: "Aster Calendar",
-    beta_waitlist_tag: "बीटा",
     panel_open_calendar: "कैलेंडर खोलें",
     panel_load_failed: "आपका कैलेंडर लोड नहीं हुआ।",
     panel_try_again: "फिर से कोशिश करें",
@@ -12236,48 +12336,11 @@ export const hi = {
     panel_show_month: "महीना दिखाएं",
     panel_hide_month: "महीना छिपाएं",
     panel_empty_day: "कुछ भी निर्धारित नहीं है। इवेंट जोड़ने के लिए, किसी समय पर क्लिक करें।",
+    panel_upcoming: "आगामी",
+    birthday_title: "{{name}} का जन्मदिन",
     panel_save_failed: "इवेंट सहेजा नहीं जा सका। फिर से कोशिश करें।",
     panel_show_less: "कम दिखाएं",
     panel_timeline_hint: "दिन की टाइमलाइन। इवेंट जोड़ने के लिए, किसी समय पर क्लिक करें या खींचें।",
-    beta_waitlist_start: "बीटा 1 नवंबर को शुरू होने की उम्मीद है।",
-    beta_waitlist_features_title: "इसमें क्या शामिल है",
-    beta_waitlist_info_title: "कैलेंडर बीटा के बारे में",
-    beta_waitlist_info_body:
-      "Aster Calendar आपके Aster खाते के लिए एक एन्क्रिप्टेड कैलेंडर है। जगह खुलते ही आपके खाते में कैलेंडर चालू हो जाता है और साइडबार में दिखता है। आप किसी भी समय प्रतीक्षा सूची छोड़ सकते हैं।",
-    beta_waitlist_privacy:
-      "आपके इवेंट और कैलेंडर आपके डिवाइस पर एन्क्रिप्ट होते हैं, इसलिए केवल आप उन्हें पढ़ सकते हैं। प्रतीक्षा सूची केवल एक अनाम टैग रखती है, आपका पता कभी नहीं, और लॉन्च के बाद हटा दी जाती है।",
-    beta_waitlist_heading: "Aster Calendar पहले आज़माएं",
-    beta_waitlist_body:
-      "जल्दी ऐक्सेस पाने के लिए वेटलिस्ट में शामिल हों। आपकी बारी आने पर आपके खाते पर Calendar चालू हो जाएगा।",
-    beta_waitlist_icon_note: "यह आइकन अस्थायी है।",
-    beta_waitlist_feature_encrypted: "एंड-टू-एंड एन्क्रिप्टेड",
-    beta_waitlist_feature_encrypted_body:
-      "आपके इवेंट उन्हीं कुंजियों का इस्तेमाल करते हैं जो आपका मेल करता है।",
-    beta_waitlist_feature_devices: "वेब और Android पर",
-    beta_waitlist_feature_devices_body:
-      "आपका शेड्यूल हर डिवाइस पर सिंक रहता है।",
-    beta_waitlist_feature_booking: "बुकिंग पेज",
-    beta_waitlist_feature_booking_body:
-      "एक लिंक शेयर करें ताकि लोग आपके साथ समय बुक कर सकें।",
-    beta_waitlist_feature_invites: "इवेंट आमंत्रण",
-    beta_waitlist_feature_invites_body:
-      "मेहमानों को ईमेल से आमंत्रित करें और योजना बदलने पर उन्हें अपडेट भेजें।",
-    beta_waitlist_feature_reminders: "रिमाइंडर",
-    beta_waitlist_feature_reminders_body:
-      "हर इवेंट शुरू होने से पहले सूचना पाएं।",
-    beta_waitlist_feature_recurring: "दोहराए जाने वाले इवेंट",
-    beta_waitlist_feature_recurring_body:
-      "इवेंट को रोज़, हर हफ़्ते, हर महीने, हर साल या अपने शेड्यूल पर दोहराएं।",
-    beta_waitlist_feature_import: "अपना कैलेंडर इंपोर्ट करें",
-    beta_waitlist_feature_import_body:
-      "किसी भी .ics फ़ाइल से अपने इवेंट ले आएं।",
-    beta_waitlist_apply: "वेटलिस्ट में शामिल हों",
-    beta_waitlist_joined: "आप वेटलिस्ट में हैं",
-    beta_waitlist_joined_body:
-      "शामिल होने के लिए धन्यवाद। आपकी बारी आने पर आपके खाते पर Calendar अपने आप चालू हो जाएगा।",
-    beta_waitlist_leave: "वेटलिस्ट छोड़ें",
-    beta_waitlist_failed: "वेटलिस्ट अपडेट नहीं हो सकी। फिर से कोशिश करें।",
-    beta_waitlist_retry: "फिर से कोशिश करें",
     invite_yes: "हां",
     invite_maybe: "शायद",
     invite_no: "नहीं",
@@ -13105,6 +13168,7 @@ export const hi = {
     plain_text_compose_label: "सादे टेक्स्ट में लिखें, सादा टेक्स्ट, रिच टेक्स्ट, html, फ़ॉर्मेट",
     compose_default_font_size: "डिफ़ॉल्ट फ़ॉन्ट आकार, फ़ॉन्ट आकार, टेक्स्ट आकार, कंपोज़",
     compose_default_font_color: "डिफ़ॉल्ट टेक्स्ट रंग, फ़ॉन्ट रंग, टेक्स्ट रंग, कंपोज़",
+    compose_spellcheck: "वर्तनी, वर्तनी जाँच, लाल रेखा, टाइपो, spelling",
     reply_defaults_title: "जवाब, जवाब दें, उद्धरण",
     reply_include_quoted: "उद्धृत टेक्स्ट शामिल करें, उद्धरण, उद्धृत टेक्स्ट, मूल संदेश, जवाब",
     reply_prefix_subject: "विषय में Re जोड़ें, re, विषय उपसर्ग, जवाब का विषय",

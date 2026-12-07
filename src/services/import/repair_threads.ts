@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { blake3 } from "@noble/hashes/blake3";
+import { blake3 } from "@noble/hashes/blake3.js";
 
 import {
   list_mail_items,
@@ -577,10 +577,7 @@ export function plan_updates(
   return updates;
 }
 
-async function run_repair(
-  force: boolean,
-  paced: boolean,
-): Promise<RunResult> {
+async function run_repair(force: boolean, paced: boolean): Promise<RunResult> {
   if (!force && Date.now() - last_run_at < COOLDOWN_MS) {
     return { status: "skipped", linked: 0 };
   }
@@ -669,10 +666,7 @@ async function run_repair(
   }
 }
 
-async function start_run(
-  force: boolean,
-  paced = false,
-): Promise<RunResult> {
+async function start_run(force: boolean, paced = false): Promise<RunResult> {
   while (current_run) {
     if (!force) return { status: "skipped", linked: 0 };
 

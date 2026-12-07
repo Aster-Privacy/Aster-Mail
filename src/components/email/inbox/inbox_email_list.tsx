@@ -64,12 +64,16 @@ import {
   press_control,
   use_press_prefetch,
 } from "@/components/email/hooks/use_press_prefetch";
+import {
+  eager_preload_candidates,
+  use_eager_preload,
+} from "@/components/email/hooks/use_eager_preload";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_attachment_previews } from "@/hooks/use_attachment_previews";
 import { ignore_error } from "@/lib/ignore_error";
 import { MAIL_EVENTS, on_mail_event } from "@/hooks/mail_events";
-import { cn } from "@/lib/utils";
+import { cn, is_spam_reportable } from "@/lib/utils";
 import { type ListToggleOptions } from "@/lib/list_click_selection";
 import { list_row_intrinsic_height } from "@/lib/list_density";
 import {
@@ -79,6 +83,7 @@ import {
 } from "@/components/email/inbox/selection_snapshot";
 
 export const HOVER_PRELOAD_DELAY_MS = 220;
+export const HOVER_PRELOAD_DWELL_MS = 500;
 export const HOVER_PRELOAD_MAX_ATTEMPTS = 10;
 export const HOVER_PRELOAD_REST_MS = 140;
 const HOVER_PRELOAD_IDLE_TIMEOUT_MS = 1200;
@@ -116,7 +121,7 @@ export interface SelectionMenuScope {
   get_tag_status: (tag_token: string) => "all" | "some" | "none";
   on_archive: () => void;
   on_delete: () => void;
-  on_spam: () => void;
+  on_spam?: () => void;
   on_mark_read: () => void;
   on_mark_unread: () => void;
   on_restore: () => void;
@@ -429,6 +434,18 @@ export function EmailList({
   const is_special_view =
     current_view === "drafts" || current_view === "scheduled";
 
+  const eager_preload_ids = useMemo(
+    () => eager_preload_candidates(all_emails),
+    [all_emails],
+  );
+
+  use_eager_preload({
+    email_ids: eager_preload_ids,
+    enabled: !preferences.low_network_mode && !is_special_view,
+    user_email: user?.email,
+    conversation_grouping: preferences.conversation_grouping !== false,
+  });
+
   const handle_hover_preload = useCallback(
     (email_id: string) => {
       if (preferences.low_network_mode) return;
@@ -440,6 +457,7 @@ export function EmailList({
       }
 
       let attempts = 0;
+      const ready_at = Date.now() + HOVER_PRELOAD_DWELL_MS;
 
       const start = (delay_ms: number) => {
         hover_timer_ref.current = window.setTimeout(() => {
@@ -468,6 +486,10 @@ export function EmailList({
               user?.email,
               false,
               preferences.conversation_grouping !== false,
+              {
+                ready_at,
+                is_wanted: () => hovered_row_ref.current === email_id,
+              },
             ).catch((caught) =>
               ignore_error(
                 "components/email/inbox/inbox_email_list:start",
@@ -489,6 +511,8 @@ export function EmailList({
   );
 
   const cancel_hover_preload = useCallback(() => {
+    last_preloaded_ref.current = null;
+
     if (hover_timer_ref.current !== null) {
       window.clearTimeout(hover_timer_ref.current);
       hover_timer_ref.current = null;
@@ -838,11 +862,19 @@ export function EmailList({
                 ? selection_menu.on_snooze(snooze_until)
                 : on_snooze(live_menu_email, snooze_until),
             )}
-            on_spam={run_menu_action(() =>
-              menu_uses_selection && selection_menu
-                ? selection_menu.on_spam()
-                : on_spam(live_menu_email),
-            )}
+            on_spam={
+              (
+                menu_uses_selection && selection_menu
+                  ? selection_menu.on_spam
+                  : is_spam_reportable(live_menu_email)
+              )
+                ? run_menu_action(() =>
+                    menu_uses_selection && selection_menu
+                      ? selection_menu.on_spam?.()
+                      : on_spam(live_menu_email),
+                  )
+                : undefined
+            }
             on_report_phishing={
               menu_uses_selection && selection_menu
                 ? selection_menu.on_report_phishing
@@ -853,21 +885,23 @@ export function EmailList({
                       ),
                     )
                   : undefined
-                : run_menu_action(() => {
-                    const in_spam =
-                      current_view === "spam" ||
-                      live_menu_email.is_spam === true;
+                : !is_spam_reportable(live_menu_email)
+                  ? undefined
+                  : run_menu_action(() => {
+                      const in_spam =
+                        current_view === "spam" ||
+                        live_menu_email.is_spam === true;
 
-                    request_phishing_report(
-                      () =>
-                        void report_phishing_for_emails(
-                          [live_menu_email],
-                          in_spam,
-                          translate,
-                        ),
-                      in_spam,
-                    );
-                  })
+                      request_phishing_report(
+                        () =>
+                          void report_phishing_for_emails(
+                            [live_menu_email],
+                            in_spam,
+                            translate,
+                          ),
+                        in_spam,
+                      );
+                    })
             }
             on_tag_toggle={run_menu_action(stable_on_tag_toggle)}
             on_toggle_pin={run_menu_action(() =>

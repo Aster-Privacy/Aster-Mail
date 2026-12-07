@@ -20,9 +20,9 @@
 //
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { x25519 } from "@noble/curves/ed25519.js";
-import { gcm } from "@noble/ciphers/aes";
-import { hkdf } from "@noble/hashes/hkdf";
-import { sha256 } from "@noble/hashes/sha256";
+import { gcm } from "@noble/ciphers/aes.js";
+import { hkdf } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { concat_bytes, uuid_bytes } from "./guard_action";
 
@@ -46,7 +46,11 @@ export class GuardSealError extends Error {
 }
 
 export function context_aad(request_id: string, device_id: string): Uint8Array {
-  return concat_bytes(CONTEXT_DOMAIN, uuid_bytes(request_id), uuid_bytes(device_id));
+  return concat_bytes(
+    CONTEXT_DOMAIN,
+    uuid_bytes(request_id),
+    uuid_bytes(device_id),
+  );
 }
 
 export function code_secret_aad(device_id: string): Uint8Array {

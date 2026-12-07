@@ -191,7 +191,10 @@ describe("nested labels named like system folders", () => {
     ];
 
     expect(extract_source_folders(emails)).toEqual(["Clients/Archive"]);
-    expect(extract_source_tags(emails)).toEqual(["Team/Chat"]);
+    expect(extract_source_tags(emails)).toEqual([
+      "Clients/Archive",
+      "Team/Chat",
+    ]);
   });
 });
 
@@ -351,7 +354,7 @@ describe("classify_import_email", () => {
 
     expect(d.is_archived).toBe(false);
     expect(d.custom_labels).toEqual(["Receipts"]);
-    expect(d.tag_names).toEqual([]);
+    expect(d.tag_names).toEqual(["Receipts"]);
   });
 
   it("excludes system and state labels", () => {
@@ -450,7 +453,7 @@ describe("label names and tokens", () => {
     const tokens = tag_tokens_for_email(email, tag_map);
 
     expect(tokens).toHaveLength(MAX_TAGS_PER_EMAIL);
-    expect(tokens[0]).toBe("tok-Label 1");
+    expect(tokens[0]).toBe("tok-Label 0");
   });
 });
 

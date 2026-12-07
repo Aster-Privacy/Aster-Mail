@@ -34,7 +34,7 @@ import type {
   RewrapMailItemEnvelopeRequest,
 } from "@/services/api/mail";
 
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64, base64_to_array } from "./base64";
 import { is_attachment_meta_v2_nonce } from "./attachment_meta_v2";

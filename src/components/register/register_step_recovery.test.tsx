@@ -56,6 +56,7 @@ function build_reg(overrides: Partial<UseRegistrationReturn>) {
     is_pdf_downloaded: false,
     is_text_downloaded: false,
     has_copied_key: false,
+    has_printed_codes: false,
     show_skip_confirmation: false,
     set_is_key_visible: vi.fn(),
     set_show_skip_confirmation: vi.fn(),
@@ -63,6 +64,7 @@ function build_reg(overrides: Partial<UseRegistrationReturn>) {
     handle_copy_single_code: vi.fn(),
     handle_download_key: vi.fn(),
     handle_download_txt: vi.fn(),
+    handle_print_codes: vi.fn(),
     handle_advance_from_recovery_key: vi.fn(),
     recovery_email: "me@example.com",
     is_email_verified: false,
@@ -90,6 +92,16 @@ function find_button(label: string): HTMLButtonElement {
   if (!button) throw new Error(`missing button ${label}`);
 
   return button as HTMLButtonElement;
+}
+
+function find_row(label: string): HTMLElement {
+  const row = Array.from(
+    container.querySelectorAll<HTMLElement>("button, a, [role='button']"),
+  ).find((el) => el.textContent?.includes(label));
+
+  if (!row) throw new Error(`missing row ${label}`);
+
+  return row;
 }
 
 beforeEach(() => {
@@ -120,10 +132,44 @@ describe("recovery codes step", () => {
     const reg = build_reg({});
 
     render_step(reg);
-    act(() => find_button("auth.continue_without_download").click());
+    act(() => find_button("common.continue").click());
 
     expect(reg.set_show_skip_confirmation).toHaveBeenCalledWith(true);
     expect(reg.handle_advance_from_recovery_key).not.toHaveBeenCalled();
+  });
+});
+
+describe("recovery codes actions", () => {
+  it("shows every code as plain text", () => {
+    const reg = build_reg({});
+
+    render_step(reg);
+
+    expect(container.querySelectorAll("ol li")).toHaveLength(1);
+    expect(container.textContent).toContain("ASTER-AAAA-BBBB-CCCC-DDDD");
+  });
+
+  it("offers download, copy, and print", () => {
+    const reg = build_reg({});
+
+    render_step(reg);
+    act(() => find_row("common.download").click());
+    act(() => find_row("auth.copy_codes_to_clipboard").click());
+    act(() => find_row("auth.print_codes").click());
+
+    expect(reg.handle_download_key).toHaveBeenCalledTimes(1);
+    expect(reg.handle_copy_codes).toHaveBeenCalledTimes(1);
+    expect(reg.handle_print_codes).toHaveBeenCalledTimes(1);
+    expect(reg.handle_advance_from_recovery_key).not.toHaveBeenCalled();
+  });
+
+  it("continues without a warning after the codes are printed", () => {
+    const reg = build_reg({ has_printed_codes: true });
+
+    render_step(reg);
+    act(() => find_button("common.continue").click());
+
+    expect(reg.handle_advance_from_recovery_key).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -30,6 +30,7 @@ import {
   is_pending_decrypt_body,
   is_undecryptable_body,
 } from "@/utils/undecryptable_body";
+import { FORWARDING_HEADER_NAMES } from "@/utils/forwarding_alias";
 
 const MAX_ENTRIES = 2000;
 const MAX_CACHED_CHARS = 8_000_000;
@@ -42,6 +43,7 @@ const PASSPHRASE_ENVELOPE_HEAD_CHARS = 40;
 const CIPHERTEXT_TAIL_CHARS = 48;
 
 const LIST_HEADER_NAMES = new Set([
+  ...FORWARDING_HEADER_NAMES,
   "auto-submitted",
   "dkim-signature",
   "feedback-id",
@@ -50,14 +52,9 @@ const LIST_HEADER_NAMES = new Set([
   "list-unsubscribe",
   "mailing-list",
   "precedence",
-  "reply-to",
   "return-path",
   "sender",
-  "x-anonaddy-original-sender",
   "x-csa-complaints",
-  "x-simplelogin-envelope-from",
-  "x-simplelogin-original-from",
-  "x-simplelogin-type",
 ]);
 
 export interface DecryptedListItem {
@@ -178,6 +175,7 @@ function trim_envelope(envelope: DecryptedEnvelope): DecryptedEnvelope {
       LIST_HEADER_NAMES.has(String(header?.name ?? "").toLowerCase()),
     ),
     attachment_keys: source.attachment_keys,
+    attachment_metadata: source.attachment_metadata,
   };
 
   if (source.date !== undefined) trimmed.date = source.date;
@@ -194,6 +192,10 @@ function estimate_size(envelope: DecryptedEnvelope): number {
 
   for (const recipient of envelope.to ?? []) {
     size += (recipient?.name ?? "").length + (recipient?.email ?? "").length;
+  }
+
+  for (const file of envelope.attachment_metadata ?? []) {
+    size += (file.filename ?? "").length + (file.content_type ?? "").length;
   }
 
   return size;

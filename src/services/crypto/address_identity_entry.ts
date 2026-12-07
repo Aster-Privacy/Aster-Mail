@@ -21,8 +21,8 @@
 import type { EncryptedVault } from "./key_manager";
 
 import { p256 } from "@noble/curves/nist.js";
-import { hkdf } from "@noble/hashes/hkdf";
-import { sha256 } from "@noble/hashes/sha256";
+import { hkdf } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
 import {
@@ -395,12 +395,10 @@ function verify_digest(
   public_key: Uint8Array,
 ): boolean {
   try {
-    return p256.verify(
-      signature,
-      digest,
-      public_key,
-      { lowS: true, prehash: false },
-    );
+    return p256.verify(signature, digest, public_key, {
+      lowS: true,
+      prehash: false,
+    });
   } catch {
     return false;
   }
@@ -503,8 +501,7 @@ function verify_entry_for_form(
 
   for (
     let offset = SIGNATURE_LEN;
-    offset < signature.length &&
-    endorsers.length < MAX_ENTRY_ENDORSEMENTS;
+    offset < signature.length && endorsers.length < MAX_ENTRY_ENDORSEMENTS;
     offset += ENDORSEMENT_LEN
   ) {
     const endorser = signature.subarray(offset, offset + POINT_LEN);

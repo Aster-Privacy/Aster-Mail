@@ -118,11 +118,19 @@ function set_desktop(on: boolean) {
   else delete target.__TAURI__;
 }
 
-async function render_and_connect(provider: Provider, authorize_url: string) {
+async function render_and_connect(
+  provider: Provider,
+  authorize_url: string,
+  await_setup = false,
+) {
   start_oauth_authorize.mockResolvedValue({ data: { authorize_url } });
   await act(async () => {
     root.render(
-      <ConnectProviderModal on_close={() => {}} provider={provider} />,
+      <ConnectProviderModal
+        await_setup={await_setup}
+        on_close={() => {}}
+        provider={provider}
+      />,
     );
   });
   const button = Array.from(container.querySelectorAll("button")).find(
@@ -192,6 +200,31 @@ describe("connect provider sign-in link", () => {
       expect(show_toast).not.toHaveBeenCalled();
     },
   );
+
+  it.each(real_sign_in_urls)(
+    "holds %s syncing when a setup step follows",
+    async (provider, url) => {
+      await render_and_connect(provider, url, true);
+
+      expect(start_oauth_authorize.mock.calls[0][2]).toMatchObject({
+        await_setup: true,
+      });
+    },
+  );
+
+  it("keeps the hold on desktop sign-in", async () => {
+    set_desktop(true);
+    await render_and_connect(
+      real_sign_in_urls[1][0],
+      real_sign_in_urls[1][1],
+      true,
+    );
+
+    expect(start_oauth_authorize.mock.calls[0][2]).toMatchObject({
+      await_setup: true,
+      return_to: "desktop",
+    });
+  });
 
   it("refuses a look-alike sign-in link in the desktop app", async () => {
     set_desktop(true);

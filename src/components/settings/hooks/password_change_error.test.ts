@@ -78,6 +78,17 @@ describe("resolve_password_change_error", () => {
     expect(resolved).toBe(en.settings.password_change_client_upgrade_required);
   });
 
+  it("translates a refused change that would leave data behind", () => {
+    const resolved = resolve_password_change_error(
+      "Your password was not changed because some of your encrypted data could not be carried over to it.",
+      translate,
+      "PASSWORD_CHANGE_DATA_NOT_CARRIED",
+    );
+
+    expect(resolved).toBe(en.settings.password_change_data_not_carried);
+    expect(resolved).not.toBe(en.settings.password_change_client_upgrade_required);
+  });
+
   it("translates an incomplete alias re-encryption", () => {
     const resolved = resolve_password_change_error(
       "Some aliases did not finish re-encrypting, so nothing changed. Try again.",
@@ -172,6 +183,7 @@ describe("resolve_password_change_error", () => {
 
       for (const key of [
         "password_change_client_upgrade_required",
+        "password_change_data_not_carried",
         "password_change_reencryption_incomplete",
         "password_change_identity_continuity_required",
         "password_change_vault_out_of_date",

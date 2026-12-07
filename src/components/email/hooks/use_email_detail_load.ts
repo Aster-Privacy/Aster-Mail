@@ -90,7 +90,7 @@ import { use_compose_manager } from "@/components/compose/compose_manager";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import {
-  get_preload_in_flight,
+  claim_in_flight_preload,
   is_preloaded_email_fresh,
   peek_preloaded_email,
   preload_email_detail,
@@ -101,8 +101,9 @@ import { prefetch_attachment_meta } from "@/services/attachment_meta_cache";
 import { prefetch_attachment_previews } from "@/services/attachment_preview_cache";
 import { ignore_error } from "@/lib/ignore_error";
 import {
-  include_opened_message,
+  keep_readable_bodies,
   keep_unchanged_messages,
+  merge_loaded_thread,
 } from "@/components/email/thread_message_merge";
 import {
   with_item_read_intent,
@@ -149,6 +150,9 @@ export function use_email_detail_load() {
   const [email, set_email] = useState<
     import("@/components/email/hooks/email_detail_types").DecryptedEmail | null
   >(null);
+  const shown_email_id_ref = useRef<string | null>(null);
+
+  shown_email_id_ref.current = email?.id ?? null;
   const [is_loading, set_is_loading] = useState(true);
   const [error, set_error] = useState<string | null>(null);
   const [offline_id, set_offline_id] = useState<string | null>(null);
@@ -577,8 +581,7 @@ export function use_email_detail_load() {
       set_is_loading(true);
     }
 
-    const preload_in_flight = get_preload_in_flight();
-    const in_flight = preload_in_flight.get(email_id);
+    const in_flight = claim_in_flight_preload(email_id);
 
     if (in_flight) {
       await in_flight;
@@ -591,7 +594,9 @@ export function use_email_detail_load() {
       if (is_stale()) return;
       set_mail_item(cached.mail_item);
       set_email(cached.email);
-      set_thread_messages(cached.thread_messages);
+      set_thread_messages((prev) =>
+        keep_readable_bodies(prev, cached.thread_messages),
+      );
       set_pending_thread_count(0);
       set_thread_draft(cached.thread_draft);
       set_current_user_email(cached.current_user_email);
@@ -708,7 +713,9 @@ export function use_email_detail_load() {
             if (fresh) {
               set_mail_item(fresh.mail_item);
               set_email(fresh.email);
-              set_thread_messages(fresh.thread_messages);
+              set_thread_messages((prev) =>
+                keep_readable_bodies(prev, fresh.thread_messages),
+              );
               set_thread_draft(fresh.thread_draft);
             }
           })
@@ -817,7 +824,9 @@ export function use_email_detail_load() {
       }
 
       set_offline_id(is_offline_load_failure(response) ? email_id : null);
-      set_error(response.error);
+      if (is_new_open || shown_email_id_ref.current !== email_id) {
+        set_error(response.error);
+      }
       set_is_loading(false);
 
       return;
@@ -1108,20 +1117,18 @@ export function use_email_detail_load() {
           if (is_stale()) return;
           if (thread_result && thread_result.messages.length > 0) {
             set_thread_messages((prev) =>
-              shows_opened_first
-                ? keep_unchanged_messages(
-                    prev,
-                    include_opened_message(
+              keep_unchanged_messages(
+                prev,
+                shows_opened_first
+                  ? merge_loaded_thread(
+                      prev,
                       thread_result.messages,
                       single_message,
-                    ),
-                  )
-                : thread_result.messages,
+                    )
+                  : keep_readable_bodies(prev, thread_result.messages),
+              ),
             );
             set_thread_truncated(thread_result.truncated);
-          } else if (thread_result && !shows_opened_first) {
-            set_thread_messages([single_message]);
-            set_thread_truncated(false);
           } else {
             set_thread_messages((prev) =>
               prev.length > 0 ? prev : [single_message],
@@ -1156,7 +1163,10 @@ export function use_email_detail_load() {
           if (is_stale()) return;
           if (group_messages && group_messages.length > 0) {
             set_thread_messages((prev) =>
-              keep_unchanged_messages(prev, group_messages),
+              keep_unchanged_messages(
+                prev,
+                keep_readable_bodies(prev, group_messages),
+              ),
             );
           } else {
             set_thread_messages((prev) =>
@@ -1164,7 +1174,9 @@ export function use_email_detail_load() {
             );
           }
         } else {
-          set_thread_messages([single_message]);
+          set_thread_messages((prev) =>
+            keep_readable_bodies(prev, [single_message]),
+          );
         }
 
         if (user?.email) {

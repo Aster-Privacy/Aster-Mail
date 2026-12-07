@@ -105,6 +105,8 @@ import {
   subscribe_page_resume,
 } from "@/lib/page_resume";
 
+const PAGE_HIDE_BODY_LIMIT = 60 * 1024;
+
 export function use_preferences_provider() {
   const {
     vault,
@@ -905,6 +907,13 @@ export function use_preferences_provider() {
         return;
       }
 
+      const body = JSON.stringify({
+        encrypted_preferences: beacon_payload_ref.current.encrypted,
+        preferences_nonce: beacon_payload_ref.current.nonce,
+      });
+
+      if (body.length > PAGE_HIDE_BODY_LIMIT) return;
+
       const csrf = get_csrf_token_from_cookie();
       const transport = api_client.session_transport();
       const headers: Record<string, string> = {
@@ -923,10 +932,7 @@ export function use_preferences_provider() {
         headers,
         credentials: transport.credentials,
         keepalive: true,
-        body: JSON.stringify({
-          encrypted_preferences: beacon_payload_ref.current.encrypted,
-          preferences_nonce: beacon_payload_ref.current.nonce,
-        }),
+        body,
       }).catch((caught) =>
         ignore_error(
           "contexts/preferences_context/use_preferences_provider:flush_via_beacon",

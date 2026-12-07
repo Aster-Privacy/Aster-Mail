@@ -21,6 +21,7 @@
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
 import { api_client, type ApiResponse, type ApiErrorCode } from "./client";
+import { with_send_verification } from "./send_verification";
 import {
   classify_recipients,
   is_internal_recipient,
@@ -888,9 +889,11 @@ export async function create_scheduled_email(
     ...(sender_alias_hash ? { sender_alias_hash } : {}),
   };
 
-  let response = await api_client.post<CreateScheduledApiResponse>(
-    "/mail/v1/scheduled",
-    request,
+  let response = await with_send_verification((captcha_token) =>
+    api_client.post<CreateScheduledApiResponse>("/mail/v1/scheduled", {
+      ...request,
+      captcha_token,
+    }),
   );
 
   if (
@@ -902,9 +905,11 @@ export async function create_scheduled_email(
     )) > 0
   ) {
     request.delivery = await build_sealed_delivery(content, options);
-    response = await api_client.post<CreateScheduledApiResponse>(
-      "/mail/v1/scheduled",
-      request,
+    response = await with_send_verification((captcha_token) =>
+      api_client.post<CreateScheduledApiResponse>("/mail/v1/scheduled", {
+        ...request,
+        captcha_token,
+      }),
     );
   }
 

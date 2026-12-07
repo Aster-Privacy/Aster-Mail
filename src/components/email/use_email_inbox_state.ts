@@ -805,7 +805,22 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     current_view,
   });
 
+  const pager_total = list_load_failed
+    ? 0
+    : is_server_filtered
+      ? resolve_filtered_pager_total(
+          server_filtered_total,
+          total_pages,
+          page_size,
+        )
+      : is_client_filtered
+        ? unfiltered_total_for_pages
+        : effective_total_for_pages;
+
   const nav = use_inbox_navigation({
+    current_page,
+    page_size,
+    list_total: pager_total,
     current_view,
     emails: email_state.emails,
     scheduled_emails: scheduled_state.emails,
@@ -954,7 +969,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
         if (state.is_trash || is_drafts_view || is_scheduled_view) return;
 
         if (scope) {
-          scope.on_spam();
+          scope.on_spam?.();
 
           return;
         }
@@ -1021,7 +1036,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     }
 
     if (target === "spam") {
-      if (scope) scope.on_spam();
+      if (scope) scope.on_spam?.();
       else context_menu_actions.handle_spam(email);
 
       return;
@@ -1185,17 +1200,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     empty_state_visible,
     skeleton_visible,
     effective_total_for_pages,
-    pager_total: list_load_failed
-      ? 0
-      : is_server_filtered
-        ? resolve_filtered_pager_total(
-            server_filtered_total,
-            total_pages,
-            page_size,
-          )
-        : is_client_filtered
-          ? unfiltered_total_for_pages
-          : effective_total_for_pages,
+    pager_total,
     header_display_count,
     total_pages,
     selection,

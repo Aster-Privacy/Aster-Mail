@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { base64url_decode } from "./device_envelope";
 
@@ -78,7 +78,11 @@ export function normalize_fingerprint_input(raw: string): string {
 }
 
 export function format_fingerprint_input(raw: string): string {
-  return normalize_fingerprint_input(raw).match(/.{1,4}/g)?.join(" ") ?? "";
+  return (
+    normalize_fingerprint_input(raw)
+      .match(/.{1,4}/g)
+      ?.join(" ") ?? ""
+  );
 }
 
 export function fingerprint_matches(
@@ -111,9 +115,7 @@ export function fingerprint_of_encoded_device_keys(
     const ed25519_pk = base64url_decode(keys.ed25519_pk);
     const mlkem_pk = base64url_decode(keys.mlkem_pk);
     const x25519_pk = base64url_decode(keys.x25519_pk);
-    const action_pk = keys.action_pk
-      ? base64url_decode(keys.action_pk)
-      : null;
+    const action_pk = keys.action_pk ? base64url_decode(keys.action_pk) : null;
 
     if (
       ed25519_pk.length !== ED25519_PK_BYTES ||

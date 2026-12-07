@@ -20,10 +20,10 @@
 //
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { x25519 } from "@noble/curves/ed25519.js";
-import { xchacha20poly1305 } from "@noble/ciphers/chacha";
-import { hkdf } from "@noble/hashes/hkdf";
-import { sha256 } from "@noble/hashes/sha256";
-import { randomBytes } from "@noble/hashes/utils";
+import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
+import { hkdf } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { randomBytes } from "@noble/hashes/utils.js";
 
 export type envelope_version = 1 | 2;
 
@@ -131,8 +131,9 @@ export async function seal_vault_key_for_device(
     throw new Error("envelope recipient key size");
   }
 
-  const { cipherText: mlkem_ct, sharedSecret: ss_pq } =
-    ml_kem768.encapsulate(recipient.mlkem_pk);
+  const { cipherText: mlkem_ct, sharedSecret: ss_pq } = ml_kem768.encapsulate(
+    recipient.mlkem_pk,
+  );
   const eph_sk = randomBytes(32);
   const eph_pk = x25519.getPublicKey(eph_sk);
   const ss_cl = x25519.getSharedSecret(eph_sk, recipient.x25519_pk);
@@ -146,9 +147,11 @@ export async function seal_vault_key_for_device(
         : null;
 
     shared = envelope_key(ss_pq, ss_cl, nonce, transcript);
-    const ct = xchacha20poly1305(shared, nonce, envelope_aad(transcript)).encrypt(
-      vault_key_bytes,
-    );
+    const ct = xchacha20poly1305(
+      shared,
+      nonce,
+      envelope_aad(transcript),
+    ).encrypt(vault_key_bytes);
 
     return transcript
       ? concat_bytes(ENVELOPE_V2_MAGIC, eph_pk, mlkem_ct, nonce, ct)
@@ -187,7 +190,9 @@ export function open_vault_key_envelope(
   const shared = envelope_key(ss_pq, ss_cl, nonce, transcript);
 
   try {
-    return xchacha20poly1305(shared, nonce, envelope_aad(transcript)).decrypt(ct);
+    return xchacha20poly1305(shared, nonce, envelope_aad(transcript)).decrypt(
+      ct,
+    );
   } finally {
     ss_pq.fill(0);
     ss_cl.fill(0);

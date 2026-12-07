@@ -177,3 +177,20 @@ describe("alias sending disabled refusal", () => {
     );
   });
 });
+
+describe("send verification refusal", () => {
+  it("shows the same message on every send path", () => {
+    const source = {
+      code: "FORBIDDEN",
+      server_code: "SEND_VERIFICATION_REQUIRED",
+    };
+
+    expect(describe_send_refusal(source)).toEqual({
+      kind: "send_failed",
+      message: en.errors.send_verification_required,
+    });
+    expect(describe_sender_refusal(source)).toBe(
+      en.errors.send_verification_required,
+    );
+  });
+});

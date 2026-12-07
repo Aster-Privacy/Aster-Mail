@@ -34,12 +34,18 @@ import {
   get_vault_from_memory,
   get_passphrase_from_memory,
   MASTER_KEY_VAULT_FORMAT,
+  on_keys_ready,
 } from "@/services/crypto/memory_key_store";
+import { safe_local_get, safe_local_set } from "@/lib/safe_storage";
 import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
 import { get_vault_history, update_vault } from "@/services/api/key_rotation";
 import { get_current_account } from "@/services/account_manager";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
-import { private_key_unlocks } from "@/services/crypto/identity_key_materials";
+import {
+  missing_same_key_texts,
+  private_key_unlocks,
+  with_legacy_identity_texts,
+} from "@/services/crypto/identity_key_materials";
 import { get_cached_preferences } from "@/services/api/preferences";
 
 const PGP_PRIVATE_KEY_HEADER = "-----BEGIN PGP PRIVATE KEY";
@@ -434,4 +440,126 @@ export function keys_added_by_recovery(
   return [recovered.identity_key, ...(recovered.previous_keys ?? [])].filter(
     (key) => !seen.has(key),
   );
+}
+
+interface IdentityTextRecoveryResult {
+  texts: string[];
+  complete: boolean;
+}
+
+const IDENTITY_TEXT_SCAN_PREFIX = "aster_identity_text_scan_v1:";
+
+let identity_text_recovery: {
+  user_id: string;
+  result: Promise<IdentityTextRecoveryResult>;
+} | null = null;
+let identity_text_scan_armed = false;
+
+export function reset_identity_text_recovery_state(): void {
+  identity_text_recovery = null;
+}
+
+export async function recover_identity_texts_from_history_locked(): Promise<IdentityTextRecoveryResult> {
+  const vault = get_vault_from_memory();
+  const passphrase = get_passphrase_from_memory();
+  const current_account = await get_current_account();
+  const user_id = current_account?.user?.id;
+
+  if (!vault?.identity_key || !passphrase || !user_id) {
+    return { texts: [], complete: false };
+  }
+
+  const response = await get_vault_history();
+
+  if (response.error || !response.data) return { texts: [], complete: false };
+
+  const archived: EncryptedVault[] = [];
+
+  for (const entry of response.data.entries ?? []) {
+    try {
+      archived.push(
+        await decrypt_vault(entry.encrypted_vault, entry.vault_nonce, passphrase),
+      );
+    } catch {
+      continue;
+    }
+  }
+
+  const texts = await missing_same_key_texts(vault, archived);
+
+  if (!texts.length) return { texts: [], complete: true };
+
+  const next_vault = with_legacy_identity_texts(vault, texts);
+  const { encrypted_vault, vault_nonce } = await encrypt_vault(
+    next_vault,
+    passphrase,
+  );
+  const saved = await update_vault(
+    encrypted_vault,
+    vault_nonce,
+    next_vault.data_kek ? MASTER_KEY_VAULT_FORMAT : next_vault.vault_format,
+    user_id,
+    true,
+    next_vault,
+    vault,
+  );
+
+  return saved.success
+    ? { texts, complete: true }
+    : { texts: [], complete: false };
+}
+
+async function run_identity_text_recovery(): Promise<IdentityTextRecoveryResult | null> {
+  const current_account = await get_current_account();
+  const user_id = current_account?.user?.id;
+
+  if (!user_id) return null;
+
+  if (identity_text_recovery?.user_id !== user_id) {
+    const result = with_vault_write_lock(
+      recover_identity_texts_from_history_locked,
+    )
+      .then((outcome) => {
+        if (!outcome.complete) identity_text_recovery = null;
+
+        return outcome;
+      })
+      .catch(() => {
+        identity_text_recovery = null;
+
+        return { texts: [], complete: false };
+      });
+
+    identity_text_recovery = { user_id, result };
+  }
+
+  return identity_text_recovery.result;
+}
+
+export async function recover_identity_texts_from_history(): Promise<string[]> {
+  return (await run_identity_text_recovery())?.texts ?? [];
+}
+
+async function scan_identity_texts_once(): Promise<void> {
+  const current_account = await get_current_account();
+  const user_id = current_account?.user?.id;
+
+  if (!user_id) return;
+
+  const marker = IDENTITY_TEXT_SCAN_PREFIX + user_id;
+
+  if (safe_local_get(marker)) return;
+
+  const outcome = await run_identity_text_recovery();
+
+  if (outcome?.complete) safe_local_set(marker, "1");
+}
+
+export function start_identity_text_recovery(): void {
+  if (identity_text_scan_armed) return;
+  identity_text_scan_armed = true;
+
+  on_keys_ready(() => {
+    void scan_identity_texts_once().catch(() => undefined);
+  });
 }

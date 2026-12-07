@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
-import { argon2idAsync } from "@noble/hashes/argon2";
+import { argon2idAsync } from "@noble/hashes/argon2.js";
 
 import { array_to_base64, base64_to_array } from "./envelope";
 import { zero_uint8_array } from "./secure_memory";
@@ -100,6 +100,7 @@ export interface SecureAttachmentInput {
   filename: string;
   content_type: string;
   data: Uint8Array;
+  content_id?: string;
 }
 
 export interface EncryptedSecureMessage {
@@ -119,9 +120,11 @@ export interface DecryptedSecureAttachment {
   content_type: string;
   size_bytes: number;
   data: Uint8Array;
+  content_id?: string;
 }
 
 const MAX_CONTENT_TYPE_LENGTH = 255;
+const MAX_CONTENT_ID_LENGTH = 998;
 const FALLBACK_CONTENT_TYPE = "application/octet-stream";
 
 function normalize_content_type(value: unknown): string {
@@ -136,20 +139,38 @@ function normalize_content_type(value: unknown): string {
   return trimmed;
 }
 
-function read_meta_content_type(raw: string): string {
+function normalize_content_id(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+
+  const trimmed = value.trim();
+
+  if (trimmed.length === 0 || trimmed.length > MAX_CONTENT_ID_LENGTH) {
+    return undefined;
+  }
+
+  return trimmed;
+}
+
+function read_attachment_meta(raw: string): {
+  content_type: string;
+  content_id?: string;
+} {
   try {
     const meta: unknown = JSON.parse(raw);
 
     if (meta && typeof meta === "object") {
-      return normalize_content_type(
-        (meta as { content_type?: unknown }).content_type,
-      );
+      const fields = meta as { content_type?: unknown; content_id?: unknown };
+
+      return {
+        content_type: normalize_content_type(fields.content_type),
+        content_id: normalize_content_id(fields.content_id),
+      };
     }
   } catch {
-    return FALLBACK_CONTENT_TYPE;
+    return { content_type: FALLBACK_CONTENT_TYPE };
   }
 
-  return FALLBACK_CONTENT_TYPE;
+  return { content_type: FALLBACK_CONTENT_TYPE };
 }
 
 export interface DecryptedSecureMessage {
@@ -411,6 +432,7 @@ export async function encrypt_secure_message(
           JSON.stringify({
             content_type: att.content_type,
             size_bytes: att.data.byteLength,
+            content_id: att.content_id,
           }),
         );
         const meta_field = await encrypt_field(
@@ -610,7 +632,7 @@ export async function decrypt_secure_message(
 
       result_attachments.push({
         filename: decoder.decode(filename_bytes),
-        content_type: read_meta_content_type(decoder.decode(meta_bytes)),
+        ...read_attachment_meta(decoder.decode(meta_bytes)),
         size_bytes: data.byteLength,
         data,
       });

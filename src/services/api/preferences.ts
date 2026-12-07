@@ -99,6 +99,9 @@ export interface UserPreferences {
   date_format: string;
   time_format: "12h" | "24h";
   calendar_week_starts_on?: WeekStartPreference;
+  calendar_birthdays_hidden?: boolean;
+  calendar_birthdays_removed?: boolean;
+  calendar_birthdays_color?: string;
   relative_dates: boolean;
   emoji_skin_tone: SkinTone;
   compose_from_selected_alias: boolean;
@@ -167,6 +170,7 @@ export interface UserPreferences {
   default_reply_behavior: "reply" | "reply_all";
   reply_include_quoted: boolean;
   reply_prefix_subject: boolean;
+  compose_spellcheck: boolean;
   load_remote_images: "always" | "ask" | "never";
   block_external_content: boolean;
   external_content_blocking_mode: "trackers" | "images" | "both";
@@ -240,6 +244,7 @@ export interface UserPreferences {
   unsubscribe_confirm_dismissed: boolean;
   notification_banner_dismissed: boolean;
   account_security_banner_dismissed: boolean;
+  two_factor_prompt_snoozed_until: number;
   special_offer_seen: boolean;
   special_offer_dismissed: boolean;
   twin_address_banner_dismissed: boolean;
@@ -431,8 +436,8 @@ async function encrypt_preferences(
   );
 
   return {
-    encrypted: btoa(String.fromCharCode(...new Uint8Array(encrypted))),
-    nonce: btoa(String.fromCharCode(...nonce)),
+    encrypted: array_to_base64(encrypted),
+    nonce: array_to_base64(nonce),
   };
 }
 
@@ -895,6 +900,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   undo_send_enabled: true,
   reply_include_quoted: true,
   reply_prefix_subject: true,
+  compose_spellcheck: true,
   undo_send_seconds: 10,
   auto_advance: "Go to next message",
   smart_reply: true,
@@ -985,6 +991,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   unsubscribe_confirm_dismissed: false,
   notification_banner_dismissed: false,
   account_security_banner_dismissed: false,
+  two_factor_prompt_snoozed_until: 0,
   special_offer_seen: false,
   special_offer_dismissed: false,
   twin_address_banner_dismissed: false,
@@ -1042,7 +1049,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   show_side_panel: true,
   strip_exif_on_compose: true,
   send_error_reports: true,
-  thread_count_position: "right",
+  thread_count_position: "left",
   compose_window_mode: "default",
   reactions_enabled: true,
   show_reply_buttons: true,

@@ -34,6 +34,7 @@ export const nl = {
     safety_number_mark_verified: "Markeren als geverifieerd",
     safety_number_clear: "Verificatie verwijderen",
     safety_number_save_failed: "De verificatie is niet opgeslagen. Probeer het opnieuw.",
+    safety_number_unbound: "Je kunt dit veiligheidsnummer nog niet verifiëren, omdat de versleutelingssleutels van dit contact niet overeenkomen met zijn account. Stuur een bericht en probeer het daarna opnieuw.",
     couldnt_load: "Laden mislukt.",
     try_again_action: "Opnieuw proberen",
     merge_primary_label: "Primair",
@@ -1293,6 +1294,14 @@ export const nl = {
     all_accounts: "Alle accounts",
     failed_to_rotate_keys:
       "Het vernieuwen van de sleutels is niet voltooid. Probeer het opnieuw. Je oude sleutels werken nog en je gegevens zijn veilig.",
+    rotation_plan_required:
+      "Je abonnement bevat geen aangepaste sleutelrotatie. Upgrade je abonnement om je sleutels te roteren.",
+    rotation_keys_rejected:
+      "Aster kon de nieuwe sleutels niet accepteren. Laad de app opnieuw en probeer het nog eens.",
+    rotation_server_unavailable:
+      "Aster is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
+    rotation_key_generation_failed:
+      "Je apparaat kon de nieuwe sleutels niet maken. Sluit andere tabbladen en probeer het opnieuw.",
     read: "Gelezen",
     or_conjunction: "of",
     press_label: "Druk op",
@@ -1909,6 +1918,10 @@ export const nl = {
       "Aster versleutelt je mail met je wachtwoord, dus niemand kan het voor je herstellen. Voeg een herstel-e-mailadres toe om toegang te houden.",
     recovery_reminder_action: "Herstel-e-mailadres toevoegen",
     recovery_reminder_later: "Later",
+    two_factor_prompt_banner:
+      "Bescherm je account met tweefactorauthenticatie.",
+    two_factor_prompt_action: "Inschakelen",
+    two_factor_prompt_later: "Niet nu",
     recovery_codes_reminder_title: "Bewaar je herstelcodes",
     recovery_codes_reminder_body:
       "Aster versleutelt je mail met je wachtwoord, dus niemand kan het voor je herstellen. Herstelcodes zijn de enige weg terug naar je versleutelde mail.",
@@ -4429,6 +4442,8 @@ export const nl = {
       "Deze sessie is gestart op een ander netwerk of een andere browser, dus Aster Mail heeft je wachtwoord niet gewijzigd. Om het te wijzigen, meld je je af, meld je je opnieuw aan en probeer je het opnieuw.",
     password_change_identity_continuity_required:
       "Aster Mail heeft je wachtwoord niet gewijzigd, omdat de wijziging versleutelingssleutels zou verwijderen die je oudere berichten nodig hebben. Om het opnieuw te proberen, meld je je af, meld je je opnieuw aan en wijzig je je wachtwoord.",
+    password_change_data_not_carried:
+      "Aster Mail heeft je wachtwoord niet gewijzigd, omdat een deel van je versleutelde gegevens niet kon worden overgezet. Er is niets verloren gegaan. Meld je af, meld je opnieuw aan en wijzig je wachtwoord om het opnieuw te proberen.",
     password_change_vault_changed:
       "Je versleutelingssleutels zijn op een ander apparaat gewijzigd terwijl je je wachtwoord wijzigde, dus Aster Mail heeft het niet gewijzigd. Probeer het opnieuw.",
     password_change_code_hint:
@@ -5780,6 +5795,57 @@ export const nl = {
     special_offer_billing_period: "Factuurperiode",
     special_offer_black_friday_title: "Black Friday: {{percent}}% korting gedurende {{months}} maanden",
     special_offer_black_friday_body: "Krijg {{percent}}% korting op elk jaarabonnement, of elk maandabonnement behalve Star, voor je eerste {{months}} maanden.",
+    holiday_offer_hero_off: "KORTING",
+    holiday_offer_hero_gift: "op een cadeaujaar Aster",
+    holiday_offer_hero_first_months: "voor je eerste {{months}} maanden",
+    holiday_offer_title: "Feestdagenaanbieding: {{percent}}% korting voor {{months}} maanden",
+    holiday_offer_body: "Krijg {{percent}}% korting op je eerste {{months}} maanden van elk jaarabonnement, of elk maandabonnement behalve Star.",
+    holiday_offer_mode_label: "Voor wie de aanbieding is",
+    holiday_offer_for_me: "Voor mij",
+    holiday_offer_as_gift: "Als cadeau",
+    holiday_gift_title: "Feestdagencadeau: {{percent}}% korting op een jaar Aster",
+    holiday_gift_body: "Geef iemand een jaar Aster met {{percent}}% korting. Je betaalt één keer en het hele jaar is van hen.",
+    holiday_gift_choose_plan: "Kies een abonnement om te geven",
+    holiday_gift_for_one_year: "voor 1 jaar",
+    holiday_gift_cta: "Geef {{plan}} voor {{price}}",
+    holiday_gift_fine_print: "Je betaalt één keer en het wordt nooit verlengd. Je krijgt een cadeaulink om te versturen, goed voor {{months}} maanden van het abonnement.",
+    gift_error_limit_reached: "Je hebt het maximale aantal cadeaus voor deze aanbieding gekocht.",
+    gift_error_checkouts_open: "Je hebt meerdere onvoltooide cadeau-aankopen. Probeer het later opnieuw.",
+    gift_error_unavailable: "Cadeaus zijn momenteel niet beschikbaar.",
+    gift_error_already_redeemed: "Dit cadeau is al ingewisseld.",
+    gift_error_void: "Dit cadeau is niet meer geldig.",
+    gift_error_not_found: "Deze cadeaulink is ongeldig. Controleer of je de hele link hebt gekopieerd.",
+    gift_error_own_purchase: "Je kunt een cadeau dat je zelf hebt gekocht niet inwisselen. Stuur de link naar de persoon voor wie het is.",
+    gift_error_recipient_has_plan: "Dit account heeft al een betaald abonnement. Log in met een account op het gratis abonnement om dit cadeau te gebruiken.",
+    gift_error_generic: "Er is iets misgegaan. Probeer het opnieuw.",
+    gift_status_ready: "Klaar om te versturen",
+    gift_status_redeemed: "Ingewisseld",
+    gift_status_void: "Niet meer geldig",
+    gift_link_copied: "Cadeaulink gekopieerd",
+    gift_row_title: "{{plan}} voor {{months}} maanden",
+    gift_copy_link: "Link kopiëren",
+    gift_buy_unavailable: "Cadeaus zijn momenteel niet te koop.",
+    gift_purchase_received: "Bedankt voor je aankoop. Je cadeaulink verschijnt hier zo.",
+    gift_purchase_cancelled: "Afrekenen geannuleerd. Er is niets in rekening gebracht.",
+    gift_back_to_mail: "Terug naar Mail",
+    gift_page_title: "Cadeaus",
+    gift_page_body: "Stuur elke cadeaulink naar de persoon voor wie hij is. Diegene wisselt hem in na het inloggen bij Aster.",
+    gift_pending: "Je betaling wordt bevestigd. Je cadeaulink verschijnt hier binnenkort.",
+    gift_list_empty: "Je hebt nog geen cadeaus gekocht.",
+    gift_buy_title: "Een cadeau geven",
+    gift_redeem_unavailable_title: "Dit cadeau is niet beschikbaar",
+    gift_redeemed_title: "Je hebt nu {{plan}}",
+    gift_redeemed_body: "Je cadeau geldt voor de komende {{months}} maanden.",
+    gift_open_mail: "Aster Mail openen",
+    gift_redeem_title: "Je hebt Aster {{plan}} cadeau gekregen",
+    gift_redeem_body: "Iemand heeft je {{months}} maanden Aster {{plan}} gegeven. Je kunt het inwisselen op een account met het gratis abonnement.",
+    gift_redeem_cta: "Cadeau inwisselen",
+    gift_redeem_fine_print: "Het cadeau geldt voor het account waarmee je bent ingelogd.",
+    gift_create_account: "Account aanmaken",
+    gift_sign_in: "Inloggen",
+    gift_billing_entry_title: "Geef Aster cadeau",
+    gift_billing_entry_body: "Koop een jaar Aster voor iemand anders en stuur diegene een cadeaulink.",
+    gift_billing_entry_cta: "Een cadeau geven",
     special_offer_ends_in: "Eindigt over {{time}}",
     special_offer_not_on_star_monthly: "Niet beschikbaar voor Star maandelijks",
     special_offer_renews_at: "Wordt na {{months}} maanden verlengd voor {{price}}",
@@ -6778,6 +6844,9 @@ export const nl = {
     compose_default_font_color_picker_label: "Kies een standaardtekstkleur",
     compose_default_font_color_theme: "Standaard van thema",
     compose_default_font_color_reset: "Standaard van thema gebruiken",
+    compose_spellcheck: "Spelling controleren",
+    compose_spellcheck_description:
+      "Onderstreept verkeerd gespelde woorden in het onderwerp en het bericht terwijl je typt.",
     reply_defaults_title: "Antwoorden",
     reply_defaults_description: "Kies waarmee een nieuw antwoord begint.",
     reply_include_quoted: "Geciteerde tekst toevoegen",
@@ -6812,6 +6881,10 @@ export const nl = {
     plan_change_confirm_description:
       "Upgrade naar {{plan}}. De resterende tijd van je huidige plan wordt als tegoed verrekend.",
     plan_change_credit: "Tegoed van huidig plan",
+    yearly_switch_description: "Je abonnement gaat nu over op jaarlijkse facturering. Je betaalt vandaag de jaarprijs, min een tegoed voor het ongebruikte deel van deze maand.",
+    yearly_switch_credit: "Tegoed voor de rest van deze maand",
+    yearly_switch_discount_ends: "Je huidige korting geldt niet voor jaarlijkse facturering, dus het bedrag hierboven bevat die niet.",
+    yearly_switch_preview_failed: "Het bedrag voor vandaag kon niet worden geladen. Sluit dit venster en probeer het opnieuw.",
     plan_change_due_today: "Vandaag te betalen",
     plan_change_preview_failed:
       "Het prijsoverzicht kon niet worden geladen. Probeer het opnieuw.",
@@ -7168,7 +7241,15 @@ export const nl = {
     cancel_reason_bugs: "Te veel bugs of problemen",
     cancel_reason_privacy_trust: "Zorgen over privacy of vertrouwen",
     cancel_reason_just_testing: "Ik was het alleen aan het uitproberen",
-    cancel_reason_other: "Iets anders",
+    cancel_reason_other: "Een andere reden",
+    cancel_reason_delivery_problems: "Problemen met de bezorging van e-mail",
+    cancel_reason_payment_issue: "Problemen met betaling of facturering",
+    cancel_reason_no_auto_renew: "Ik wil geen automatische verlenging",
+    cancel_reason_duplicate_account: "Ik heb een ander Aster-account",
+    cancel_reason_placeholder_delivery_problems: "Welke berichten werden niet verzonden of kwamen niet aan?",
+    cancel_reason_placeholder_payment_issue: "Wat ging er mis met de betaling?",
+    cancel_reason_placeholder_no_auto_renew: "Hoe zou je liever betalen?",
+    cancel_reason_placeholder_duplicate_account: "Waarom houd je het andere account?",
     cancel_reason_text_placeholder: "Wil je iets toevoegen? (optioneel)",
     cancel_reason_placeholder_too_expensive:
       "Welke prijs had je redelijk gevonden?",
@@ -10791,6 +10872,14 @@ export const nl = {
     category_future_done_many: "Toekomstige berichten van deze {{count}} afzenders gaan naar {{category}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad en Android",
+    mail_desktop_platforms: "Windows, Mac en Linux",
+    download_apps_sync_note: "Je e-mail, contacten en instellingen blijven gesynchroniseerd op elk apparaat waarop je inlogt.",
+    custom_domain_later_note: "Je kunt later een domein toevoegen in Instellingen.",
+    notifications_private_note: "In Instellingen kies je op elk moment welke meldingen je krijgt.",
+    turn_on_notifications: "Meldingen inschakelen",
+    recovery_codes_only_way: "Aster kan je wachtwoord niet zien en je e-mail niet lezen. Als je je wachtwoord vergeet, heb je deze codes nodig om je account te herstellen.",
+    password_requirements: "Wachtwoordvereisten",
     account_chooser_title: "Kies een account",
     account_chooser_body: "Dit adres hoort niet bij een account dat op dit apparaat is ingelogd. Kies een account om door te gaan.",
     account_chooser_empty: "Er is geen account ingelogd op dit apparaat.",
@@ -10913,14 +11002,16 @@ export const nl = {
     switch_domain: "Domein wisselen",
     sign_in_domain_hint:
       "Kies het domein van je adres. Weet je het niet zeker? Beide werken.",
+    terms_footer_continue: "Door verder te gaan bevestig je dat je het volgende van Aster hebt gelezen en accepteert:",
     terms_footer_next:
       "Door hierboven op Volgende te klikken bevestig je dat je het volgende van Aster hebt gelezen en accepteert:",
     create_a_password: "Maak een wachtwoord aan",
     recommend_strong_password:
-      "Gebruik minstens 8 tekens. Een langer wachtwoord met gemengde tekens is sterker.",
+      "Gebruik minstens 12 tekens, met hoofdletters, kleine letters en een cijfer.",
     downloading: "Downloaden...",
     copy_key: "Sleutel kopiëren",
     copy_codes: "Codes kopiëren",
+    copy_codes_to_clipboard: "Naar klembord kopiëren",
     password_recovery_email: "Herstel-e-mailadres voor wachtwoord",
     recovery_email_step_desc:
       "Voeg een e-mailadres toe zodat je weer in je account kunt als je je herstelcodes kwijtraakt.",
@@ -10972,11 +11063,12 @@ export const nl = {
     password_invalid_chars:
       "Gebruik alleen standaard toetsenbordtekens.",
     password_error_length: "Gebruik minimaal 8 tekens voor je wachtwoord.",
+    password_error_length_register: "Gebruik minimaal 12 tekens voor je wachtwoord.",
     complete_captcha_first: "Voltooi de beveiligingscontrole om door te gaan.",
     password_error_uppercase: "Gebruik minimaal één hoofdletter.",
     password_error_lowercase: "Gebruik minimaal één kleine letter.",
     password_error_number: "Gebruik minimaal één cijfer.",
-    password_rule_length: "Minimaal 8 tekens",
+    password_rule_length: "Minimaal 12 tekens",
     password_rule_case: "Hoofdletters en kleine letters",
     password_rule_number: "Minimaal één cijfer",
     passwords_match: "Wachtwoorden komen overeen",
@@ -11253,6 +11345,10 @@ export const nl = {
       "Op elk apparaat kun je een vast aantal gratis accounts aanmaken, en dit apparaat heeft dat aantal bereikt. Log in op een account dat je al hebt om verder te gaan, of upgrade een van je accounts om er meer toe te voegen.",
     install_limit_sign_in: "Inloggen",
     install_limit_upgrade: "Upgraden",
+    onboarding_address_label: "Je Aster-adres",
+    onboarding_address_subtitle: "Kies het adres waarmee je e-mail verstuurt en ontvangt. Je kunt later meer adressen toevoegen.",
+    install_limit_sign_in_desc: "Gebruik een account dat je al hebt.",
+    install_limit_upgrade_desc: "Met een betaald abonnement kun je meer accounts maken op dit apparaat. Log in en kies daarna een abonnement.",
     sign_up_temporarily_unavailable:
       "Aanmelden is tijdelijk niet beschikbaar. Probeer het over een paar minuten opnieuw.",
     account_created_sign_in_pending:
@@ -11682,6 +11778,8 @@ export const nl = {
       "De versleutelingssleutels konden niet worden aangemaakt op dit apparaat, dus je account is niet aangemaakt. Probeer het opnieuw en laad de pagina opnieuw als het blijft gebeuren.",
     session_expired_send:
       "Je sessie eindigde voordat deze e-mail kon worden verzonden. Meld je opnieuw aan om hem te verzenden. Je concept is opgeslagen.",
+    send_verification_required:
+      "Voltooi de verificatie om deze e-mail te versturen. Je concept is opgeslagen.",
     failed_encrypt_envelope:
       "Kan deze e-mail niet beveiligen voor verzending. Probeer het opnieuw. Je concept is opgeslagen.",
     pgp_attachments_too_large:
@@ -11719,6 +11817,8 @@ export const nl = {
       "Het berichtwachtwoord is te zwak, dus het bericht is niet verstuurd. Gebruik minstens 12 tekens met een cijfer, een symbool of hoofdletters en kleine letters.",
     recipient_key_untrusted:
       "De versleutelingssleutel van een ontvanger is gewijzigd, dus het bericht is niet verstuurd. Bevestig de wijziging op een andere manier en kies daarna Nieuwe sleutel vertrouwen.",
+    recipient_handshake_weaker:
+      "De versleutelingssleutels van een ontvanger bieden nu minder bescherming dan eerst, dus het bericht is niet verstuurd. Vraag de ontvanger Aster te openen of de app bij te werken en probeer het daarna opnieuw.",
     sent_copy_keys_missing:
       "Je account heeft geen gepubliceerde versleutelingssleutels, dus de kopie van dit bericht in Verzonden opent mogelijk niet op je andere apparaten.",
     recipient_lane_key_refused:
@@ -11754,6 +11854,8 @@ export const nl = {
       "Je privésleutels zijn vergrendeld op dit apparaat. Voer je wachtwoord in om ze te ontgrendelen. Je sleutels op de server zijn ongewijzigd.",
     session_expired_login:
       "Je sessie is beëindigd. Meld je opnieuw aan om verder te gaan. Je gegevens en concepten zijn op de server opgeslagen.",
+    saved_accounts_unavailable:
+      "Aster kan je opgeslagen accounts nu niet lezen. Ze staan nog op dit apparaat.",
     session_identity_mismatch:
       "Op dit apparaat was een ander account aangemeld, dus heeft Aster je afgemeld om de accounts gescheiden te houden. Meld je opnieuw aan. Je gegevens zijn ongewijzigd.",
     vault_rolled_back:
@@ -12434,8 +12536,6 @@ export const nl = {
       "Bedankt. Je feedback helpt Aster Mail te verbeteren, en we lezen elk antwoord.",
   },
   calendar: {
-    beta_waitlist_title: "Aster Calendar",
-    beta_waitlist_tag: "Bèta",
     panel_open_calendar: "Agenda openen",
     panel_load_failed: "Kan je agenda niet laden.",
     panel_try_again: "Opnieuw proberen",
@@ -12460,49 +12560,11 @@ export const nl = {
     panel_show_month: "Maand tonen",
     panel_hide_month: "Maand verbergen",
     panel_empty_day: "Niets gepland. Klik op een tijd om een afspraak toe te voegen.",
+    panel_upcoming: "Binnenkort",
+    birthday_title: "Verjaardag van {{name}}",
     panel_save_failed: "De afspraak kan niet worden bewaard. Probeer het opnieuw.",
     panel_show_less: "Minder tonen",
     panel_timeline_hint: "Dagtijdlijn. Klik op een tijd of sleep erover om een afspraak toe te voegen.",
-    beta_waitlist_start: "De bèta begint naar verwachting op 1 november.",
-    beta_waitlist_features_title: "Wat je krijgt",
-    beta_waitlist_info_title: "Over de Agenda-bèta",
-    beta_waitlist_info_body:
-      "Aster Calendar is een versleutelde agenda voor je Aster-account. Zodra er een plek vrijkomt, wordt Agenda voor je account ingeschakeld en verschijnt deze in de zijbalk. Je kunt de wachtlijst op elk moment verlaten.",
-    beta_waitlist_privacy:
-      "Je afspraken en agenda's worden op je apparaat versleuteld, zodat alleen jij ze kunt lezen. De wachtlijst bewaart alleen een anoniem label, nooit je adres, en wordt na de lancering verwijderd.",
-    beta_waitlist_heading: "Probeer Aster Calendar als eerste",
-    beta_waitlist_body:
-      "Meld je aan voor de wachtlijst om eerder toegang te krijgen. Zodra je aan de beurt bent, wordt Calendar voor je account ingeschakeld.",
-    beta_waitlist_icon_note: "Dit pictogram is tijdelijk.",
-    beta_waitlist_feature_encrypted: "End-to-end versleuteld",
-    beta_waitlist_feature_encrypted_body:
-      "Je afspraken gebruiken dezelfde sleutels als je e-mail.",
-    beta_waitlist_feature_devices: "Op het web en Android",
-    beta_waitlist_feature_devices_body:
-      "Je agenda blijft op elk apparaat gesynchroniseerd.",
-    beta_waitlist_feature_booking: "Boekingspagina's",
-    beta_waitlist_feature_booking_body:
-      "Deel een link zodat anderen tijd met je kunnen boeken.",
-    beta_waitlist_feature_invites: "Uitnodigingen",
-    beta_waitlist_feature_invites_body:
-      "Nodig gasten uit per e-mail en stuur ze updates als plannen veranderen.",
-    beta_waitlist_feature_reminders: "Herinneringen",
-    beta_waitlist_feature_reminders_body:
-      "Krijg een melding voordat een afspraak begint.",
-    beta_waitlist_feature_recurring: "Terugkerende afspraken",
-    beta_waitlist_feature_recurring_body:
-      "Herhaal afspraken dagelijks, wekelijks, maandelijks, jaarlijks of volgens een eigen schema.",
-    beta_waitlist_feature_import: "Importeer je agenda",
-    beta_waitlist_feature_import_body:
-      "Haal je afspraken over uit elk .ics-bestand.",
-    beta_waitlist_apply: "Aanmelden voor de wachtlijst",
-    beta_waitlist_joined: "Je staat op de wachtlijst",
-    beta_waitlist_joined_body:
-      "Bedankt voor je aanmelding. Zodra je aan de beurt bent, wordt Calendar automatisch voor je account ingeschakeld.",
-    beta_waitlist_leave: "Wachtlijst verlaten",
-    beta_waitlist_failed:
-      "Kan de wachtlijst niet bijwerken. Probeer het opnieuw.",
-    beta_waitlist_retry: "Opnieuw proberen",
     invite_yes: "Ja",
     invite_maybe: "Misschien",
     invite_no: "Nee",
@@ -13332,6 +13394,7 @@ export const nl = {
     plain_text_compose_label: "platte tekst, opgemaakte tekst, html, opmaak, opstellen",
     compose_default_font_size: "lettergrootte, tekstgrootte, opstellen, standaardlettertype",
     compose_default_font_color: "letterkleur, tekstkleur, opstellen, standaardkleur",
+    compose_spellcheck: "spelling, spellingcontrole, rode onderstreping, typfouten",
     reply_defaults_title: "beantwoorden, antwoorden, citeren",
     reply_include_quoted: "citaat, geciteerde tekst, oorspronkelijk bericht, beantwoorden",
     reply_prefix_subject: "re, onderwerpvoorvoegsel, antwoordonderwerp, Re: toevoegen",

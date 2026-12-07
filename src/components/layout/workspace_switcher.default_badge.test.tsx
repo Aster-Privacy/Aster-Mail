@@ -30,7 +30,7 @@ const noop = () => undefined;
 
 function rule_block_for(selector_fragment: string): string {
   const css = readFileSync(
-    resolve(__dirname, "../../styles/globals.css"),
+    resolve(__dirname, "../../styles/account_chrome.css"),
     "utf8",
   ).replace(/\r\n/g, "\n");
   const match = Array.from(css.matchAll(/^([^{}]+)\{([^}]*)\}/gm)).find(
@@ -129,7 +129,7 @@ describe("account menu default badge", () => {
     const block = rule_block_for(".plan_badge,");
 
     expect(filled_badge_selectors()).toContain(".plan_badge");
-    expect(block).toMatch(/color:\s*#fff;/);
+    expect(block).toMatch(/color:\s*var\(--accent-fg, #ffffff\);/);
     expect(block).toMatch(/border-radius:\s*999px;/);
   });
 

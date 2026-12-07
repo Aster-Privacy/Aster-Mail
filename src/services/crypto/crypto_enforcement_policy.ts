@@ -28,7 +28,11 @@ export const REQUIRE_SIGNED_RATCHET_KEYS: boolean = false;
 
 export const ADDRESS_IDENTITY_MODE: boolean = false;
 
-export const ADVERTISE_HANDSHAKE_V5: boolean = false;
+export const ADVERTISE_HANDSHAKE_V5: boolean = true;
+
+export const SEND_RATCHET_KEY_COMMITMENT: boolean = true;
+
+export const REQUIRE_RATCHET_KEY_COMMITMENT: boolean = false;
 
 export function is_authenticated_ratchet_enforced(): boolean {
   return ENFORCE_AUTHENTICATED_RATCHET;
@@ -42,6 +46,19 @@ export function is_strict_recipient_bundle_enforced(): boolean {
   return opted_in(
     import.meta.env.VITE_ENFORCE_STRICT_RECIPIENT_BUNDLE,
     ENFORCE_STRICT_RECIPIENT_BUNDLE,
+  );
+}
+
+export function is_verdict_flagged(
+  verification: { verdict: string },
+  owner_public_key: string | null,
+): boolean {
+  if (verification.verdict === "tampered") return true;
+
+  return (
+    !!owner_public_key &&
+    verification.verdict !== "verified" &&
+    is_strict_recipient_bundle_enforced()
   );
 }
 
@@ -66,9 +83,29 @@ export function is_address_identity_mode_enabled(): boolean {
   );
 }
 
+function resolve_env_flag(raw: unknown, compiled_default: boolean): boolean {
+  if (raw === "0" || raw === "false") return false;
+
+  return compiled_default || raw === "1" || raw === "true";
+}
+
 export function is_handshake_v5_advertised(): boolean {
-  return opted_in(
+  return resolve_env_flag(
     import.meta.env.VITE_ADVERTISE_HANDSHAKE_V5,
     ADVERTISE_HANDSHAKE_V5,
+  );
+}
+
+export function is_ratchet_key_commitment_sent(): boolean {
+  return resolve_env_flag(
+    import.meta.env.VITE_SEND_RATCHET_KEY_COMMITMENT,
+    SEND_RATCHET_KEY_COMMITMENT,
+  );
+}
+
+export function is_ratchet_key_commitment_required(): boolean {
+  return opted_in(
+    import.meta.env.VITE_REQUIRE_RATCHET_KEY_COMMITMENT,
+    REQUIRE_RATCHET_KEY_COMMITMENT,
   );
 }

@@ -69,7 +69,10 @@ vi.mock("@/lib/html_sanitizer", () => ({
 }));
 
 vi.mock("@/lib/secure_view_inline_images", () => ({
-  inline_secure_view_images: (html: string) => html,
+  resolve_secure_view_images: (html: string, attachments: unknown[]) => ({
+    html,
+    listed: attachments,
+  }),
 }));
 
 vi.mock("@/components/email/pdf_preview_modal", () => ({

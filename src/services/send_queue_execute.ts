@@ -690,6 +690,7 @@ export async function execute_external_send(
       filename: a.name,
       content_type: a.mime_type,
       data: new Uint8Array(a.data),
+      content_id: a.content_id,
     }));
 
     const secure_body = strip_secure_footer(body_to_send);

@@ -215,7 +215,10 @@ describe("get_recipient_identity_status", () => {
     h.pin_health = "unreadable";
     h.owner_key = "new";
 
-    await trust_recipient_identity("alice@astermail.org", await snapshot_recipient_keys("alice@astermail.org"));
+    await trust_recipient_identity(
+      "alice@astermail.org",
+      await snapshot_recipient_keys("alice@astermail.org"),
+    );
 
     expect(h.trusted).toHaveLength(1);
     expect(h.trusted[0][2]).toBe("new");
@@ -235,7 +238,10 @@ describe("get_recipient_identity_status", () => {
     h.pinned_owner = "fp:old";
     h.owner_key = "new";
 
-    await trust_recipient_identity("Alice@astermail.org", await snapshot_recipient_keys("Alice@astermail.org"));
+    await trust_recipient_identity(
+      "Alice@astermail.org",
+      await snapshot_recipient_keys("Alice@astermail.org"),
+    );
 
     expect(h.trusted).toEqual([
       ["alice@astermail.org", "key-two", "new", published_identity("key-two")],
@@ -252,7 +258,10 @@ describe("get_recipient_identity_status", () => {
       signed_prekey_signature: "sig",
     };
 
-    await trust_recipient_identity("alice@astermail.org", await snapshot_recipient_keys("alice@astermail.org"));
+    await trust_recipient_identity(
+      "alice@astermail.org",
+      await snapshot_recipient_keys("alice@astermail.org"),
+    );
 
     expect(h.trusted).toEqual([
       ["alice@astermail.org", "key-two", "new", h.bundle],
@@ -265,7 +274,10 @@ describe("get_recipient_identity_status", () => {
     h.owner_key = "new";
     h.fail_bundle_fetch = true;
 
-    await trust_recipient_identity("alice@astermail.org", await snapshot_recipient_keys("alice@astermail.org"));
+    await trust_recipient_identity(
+      "alice@astermail.org",
+      await snapshot_recipient_keys("alice@astermail.org"),
+    );
 
     expect(h.trusted).toEqual([["alice@astermail.org", null, "new", null]]);
   });
@@ -274,7 +286,10 @@ describe("get_recipient_identity_status", () => {
     h.pinned = "key-one";
     h.identity = published_identity("key-one");
 
-    await trust_recipient_identity("alice@astermail.org", await snapshot_recipient_keys("alice@astermail.org"));
+    await trust_recipient_identity(
+      "alice@astermail.org",
+      await snapshot_recipient_keys("alice@astermail.org"),
+    );
 
     expect(h.trusted).toEqual([
       ["alice@astermail.org", "key-one", null, published_identity("key-one")],
@@ -285,7 +300,10 @@ describe("get_recipient_identity_status", () => {
     h.flagged = true;
 
     await expect(
-      trust_recipient_identity("alice@astermail.org", await snapshot_recipient_keys("alice@astermail.org")),
+      trust_recipient_identity(
+        "alice@astermail.org",
+        await snapshot_recipient_keys("alice@astermail.org"),
+      ),
     ).rejects.toBeInstanceOf(KeyPinUnavailableError);
     expect(h.trusted).toEqual([]);
   });
@@ -310,6 +328,18 @@ describe("get_recipient_identity_status", () => {
 
     expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
       "unchanged",
+    );
+  });
+
+  it("treats a bundle the owner key did not sign as untrusted", async () => {
+    h.pinned_owner = "fp:owner";
+    h.owner_key = "owner";
+    h.identity = published_identity("key-one");
+    h.verdict = "legacy";
+    h.accepted = false;
+
+    expect(await get_recipient_identity_status("alice@astermail.org")).toBe(
+      "untrusted",
     );
   });
 
@@ -347,7 +377,10 @@ describe("get_recipient_identity_status", () => {
     expect(h.fetch_calls).toEqual([["tej-berlin", "tej-berlin@astermail.org"]]);
     expect(h.owner_calls).toEqual([["tej-berlin", "tej-berlin@astermail.org"]]);
 
-    await trust_recipient_identity("Tej-Berlin@astermail.org", await snapshot_recipient_keys("Tej-Berlin@astermail.org"));
+    await trust_recipient_identity(
+      "Tej-Berlin@astermail.org",
+      await snapshot_recipient_keys("Tej-Berlin@astermail.org"),
+    );
 
     expect(h.trusted).toEqual([
       ["tej-berlin@astermail.org", "key-one", "owner", h.bundle],
@@ -361,7 +394,10 @@ describe("get_recipient_identity_status", () => {
     h.verdict = "tampered";
     h.fail_bundle_fetch = true;
 
-    await trust_recipient_identity("alice@astermail.org", await snapshot_recipient_keys("alice@astermail.org"));
+    await trust_recipient_identity(
+      "alice@astermail.org",
+      await snapshot_recipient_keys("alice@astermail.org"),
+    );
 
     expect(h.trusted).toEqual([
       [
@@ -424,7 +460,11 @@ describe("describe_recipient_identity_change", () => {
     );
 
     expect(change.fingerprints).toEqual([
-      { kind: "account", prior_fingerprint: "fp:old", new_fingerprint: "fp:new" },
+      {
+        kind: "account",
+        prior_fingerprint: "fp:old",
+        new_fingerprint: "fp:new",
+      },
       { kind: "identity", prior_fingerprint: "6162", new_fingerprint: "6364" },
     ]);
   });
@@ -508,6 +548,40 @@ describe("describe_recipient_identity_change", () => {
       trust_recipient_identity("alice@astermail.org", change.keys),
     ).rejects.toBeInstanceOf(RecipientKeysChangedError);
     expect(h.trusted).toEqual([]);
+  });
+
+  it("refuses to trust when only the prekey signature changed after the prompt", async () => {
+    h.pinned_owner = "fp:old";
+    h.owner_key = "new";
+    h.pinned = "ab";
+    h.identity = published_identity("cd");
+
+    const change = await describe_recipient_identity_change(
+      "alice@astermail.org",
+    );
+
+    h.identity = {
+      ...published_identity("cd"),
+      signed_prekey_signature: "sig-two",
+    };
+
+    await expect(
+      trust_recipient_identity("alice@astermail.org", change.keys),
+    ).rejects.toBeInstanceOf(RecipientKeysChangedError);
+    expect(h.trusted).toEqual([]);
+  });
+
+  it("looks up a plus-tagged recipient by the base username", async () => {
+    h.pinned_owner = "fp:owner";
+    h.owner_key = "owner";
+    h.identity = published_identity("key-one");
+    h.fetch_calls = [];
+    h.owner_calls = [];
+
+    await get_recipient_identity_status("Alice+News@astermail.org");
+
+    expect(h.fetch_calls).toEqual([["alice", "alice+news@astermail.org"]]);
+    expect(h.owner_calls).toEqual([["alice", "alice+news@astermail.org"]]);
   });
 
   it("refuses to trust without the keys the prompt showed", async () => {

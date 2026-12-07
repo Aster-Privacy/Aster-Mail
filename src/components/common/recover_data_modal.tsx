@@ -49,7 +49,7 @@ type RecoverMethod = "code" | "password" | "key_file";
 
 const RECOVERY_CODE_MAX_LENGTH = 32;
 const FIELD_CLASS =
-  "w-full px-3 py-2.5 rounded-xl text-sm text-txt-primary bg-surf-secondary border border-edge-secondary focus:border-brand focus:outline-none transition-colors";
+  "aster_input aster_input_lg";
 
 interface RecoverDataModalProps {
   account_id: string;

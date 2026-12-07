@@ -139,8 +139,32 @@ describe("external_sender_candidates", () => {
       sender({ email: "c@example.com", mode: "send_only", is_verified: false }),
       sender({ email: "d@example.com", paused_reason: "plan_cap" }),
       sender({ email: "e@example.com", is_enabled: false }),
-      sender({ email: "f@example.com", oauth_provider: "microsoft" }),
       sender({ email: "oauth-1@import" }),
+    ];
+
+    expect(external_sender_candidates(accounts).map((a) => a.email)).toEqual([
+      "a@example.com",
+      "b@example.com",
+    ]);
+  });
+
+  it("offers signed-in accounts whose provider can send", () => {
+    const accounts = [
+      sender({ email: "a@example.com", oauth_provider: "microsoft" }),
+      sender({ email: "b@example.com", oauth_provider: "yahoo" }),
+      sender({ email: "c@example.com", oauth_provider: "google" }),
+      sender({ email: "d@example.com", oauth_provider: "unknown" }),
+      sender({
+        email: "e@example.com",
+        oauth_provider: "microsoft",
+        is_enabled: false,
+      }),
+      sender({
+        email: "f@example.com",
+        oauth_provider: "microsoft",
+        paused_reason: "plan_cap",
+      }),
+      sender({ email: "microsoft", oauth_provider: "microsoft" }),
     ];
 
     expect(external_sender_candidates(accounts).map((a) => a.email)).toEqual([

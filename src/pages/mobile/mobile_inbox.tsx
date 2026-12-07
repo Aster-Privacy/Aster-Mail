@@ -36,6 +36,7 @@ import {
   FolderIcon,
   TagIcon,
   BellSnoozeIcon,
+  CalendarIcon,
   ExclamationTriangleIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -53,6 +54,10 @@ import { leave_source_folder_on_archive } from "@/hooks/archive_source_folder";
 import { NotSpamIcon } from "@/components/email/spam_action_icons";
 import { use_email_list } from "@/hooks/use_email_list";
 import { use_inbox_categories } from "@/hooks/use_inbox_categories";
+import {
+  eager_preload_candidates,
+  use_eager_preload,
+} from "@/components/email/hooks/use_eager_preload";
 import { use_category_inbox } from "@/hooks/use_category_inbox";
 import { CategoryTabs } from "@/components/email/inbox/category_tabs";
 import {
@@ -69,6 +74,7 @@ import { emit_scheduled_changed } from "@/hooks/mail_events";
 import { SchedulePicker } from "@/components/compose/schedule_picker";
 import { format_datetime_hint } from "@/utils/date_format";
 import { compute_snooze_target } from "@/utils/snooze_targets";
+import { CustomSnoozeModal } from "@/components/modals/custom_snooze_modal";
 import { use_email_actions } from "@/hooks/use_email_actions";
 import { use_snooze } from "@/hooks/use_snooze";
 import { use_tags } from "@/hooks/use_tags";
@@ -112,9 +118,11 @@ import { AliasDirectionMenuItems } from "@/components/email/inbox/alias_directio
 import { AliasIndexingNotice } from "@/components/email/inbox/alias_indexing_notice";
 import { StorageBanner } from "@/components/email/inbox/inbox_storage_banner";
 import { FoundUsPrompt } from "@/components/survey/found_us_prompt";
+import { TwoFactorBanner } from "@/components/onboarding/two_factor_banner";
 import { scheduled_failure_message_key } from "@/components/scheduled/scheduled_failure";
 import { use_sender_alias_backfill } from "@/hooks/use_sender_alias_backfill";
 import { use_auth } from "@/contexts/auth/use_auth_hook";
+import { is_spam_reportable } from "@/lib/utils";
 
 type Mailbox =
   | "inbox"
@@ -245,6 +253,7 @@ function MobileInbox({
   const { get_tag_by_token, state: tags_state } = use_tags();
   const { get_folder_by_token, state: folders_state } = use_folders();
   const [selection_mode, set_selection_mode] = useState(false);
+  const [is_found_us_visible, set_is_found_us_visible] = useState(false);
   const { stats: mail_stats } = use_mail_stats();
   const [selected_ids, set_selected_ids] = useState<Set<string>>(new Set());
   const [is_refreshing, set_is_refreshing] = useState(false);
@@ -259,6 +268,8 @@ function MobileInbox({
     [],
   );
   const [snooze_email_target, set_snooze_email_target] =
+    useState<InboxEmail | null>(null);
+  const [custom_snooze_target, set_custom_snooze_target] =
     useState<InboxEmail | null>(null);
   const [scheduled_target_id, set_scheduled_target_id] = useState<
     string | null
@@ -276,6 +287,7 @@ function MobileInbox({
     set_selection_mode(false);
     set_selected_ids(new Set());
     set_snooze_email_target(null);
+    set_custom_snooze_target(null);
     set_scheduled_target_id(null);
     dismiss_permanent_delete();
   }, [
@@ -377,6 +389,19 @@ function MobileInbox({
 
     return [...pinned, ...enriched_unpinned];
   }, [enriched_pinned, enriched_unpinned]);
+
+  const eager_preload_ids = useMemo(
+    () => eager_preload_candidates(all_visible_emails),
+    [all_visible_emails],
+  );
+
+  use_eager_preload({
+    email_ids: eager_preload_ids,
+    enabled:
+      !preferences.low_network_mode && !is_drafts_view && !is_scheduled_view,
+    user_email: user?.email,
+    conversation_grouping: preferences.conversation_grouping !== false,
+  });
 
   useEffect(() => {
     set_selected_ids((prev) => {
@@ -934,6 +959,8 @@ function MobileInbox({
         return;
       }
 
+      if (!is_spam_reportable(email)) return;
+
       request_spam(async () => {
         const success = await actions.mark_as_spam(email);
 
@@ -1000,13 +1027,11 @@ function MobileInbox({
     [folder_sheet_target, actions, current_view, remove_email, update_email, t],
   );
 
-  const handle_snooze_select = useCallback(
-    async (snoozed_until: Date) => {
-      if (!snooze_email_target) return;
-      const target_id = snooze_email_target.id;
-      const grouped_ids = snooze_email_target.grouped_email_ids;
+  const snooze_target_email = useCallback(
+    async (target: InboxEmail, snoozed_until: Date) => {
+      const target_id = target.id;
+      const grouped_ids = target.grouped_email_ids;
 
-      set_snooze_email_target(null);
       try {
         if (grouped_ids && grouped_ids.length > 1) {
           const result = await snooze_actions.bulk_snooze(
@@ -1027,7 +1052,17 @@ function MobileInbox({
         show_toast(t("errors.failed_to_snooze"), "error");
       }
     },
-    [snooze_actions, snooze_email_target, remove_email, t],
+    [snooze_actions, remove_email, t],
+  );
+
+  const handle_snooze_select = useCallback(
+    async (snoozed_until: Date) => {
+      if (!snooze_email_target) return;
+
+      set_snooze_email_target(null);
+      await snooze_target_email(snooze_email_target, snoozed_until);
+    },
+    [snooze_email_target, snooze_target_email],
   );
 
   const scheduled_target = useMemo(
@@ -1433,7 +1468,12 @@ function MobileInbox({
         alias_direction !== "received" &&
         backfill_status === "running" && <AliasIndexingNotice />}
 
-      <FoundUsPrompt is_suppressed={selection_mode} />
+      <FoundUsPrompt
+        is_suppressed={selection_mode}
+        on_visibility_change={set_is_found_us_visible}
+      />
+
+      <TwoFactorBanner is_suppressed={selection_mode || is_found_us_visible} />
 
       {!selection_mode && (
         <StorageBanner
@@ -1738,9 +1778,32 @@ function MobileInbox({
                 </div>
               </button>
             ))}
+            <button
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start active:bg-[var(--bg-tertiary)]"
+              type="button"
+              onClick={() => {
+                set_custom_snooze_target(snooze_email_target);
+                set_snooze_email_target(null);
+              }}
+            >
+              <CalendarIcon className="h-5 w-5 text-[var(--text-muted)]" />
+              <p className="flex-1 text-[14px] font-medium text-[var(--text-primary)]">
+                {t("mail.pick_date_time")}
+              </p>
+            </button>
           </div>
         </div>
       </MobileBottomSheet>
+
+      <CustomSnoozeModal
+        is_open={!!custom_snooze_target}
+        on_close={() => set_custom_snooze_target(null)}
+        on_snooze={async (snoozed_until) => {
+          if (custom_snooze_target) {
+            await snooze_target_email(custom_snooze_target, snoozed_until);
+          }
+        }}
+      />
 
       <MobileBottomSheet
         aria_label={t("mail.scheduled_send_failed")}

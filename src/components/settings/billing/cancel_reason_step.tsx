@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { button_variants } from "@aster/ui";
 
@@ -32,7 +32,11 @@ export const CANCEL_REASONS = [
   "missing_feature",
   "switched_provider",
   "bugs",
+  "delivery_problems",
   "privacy_trust",
+  "payment_issue",
+  "no_auto_renew",
+  "duplicate_account",
   "just_testing",
   "other",
 ] as const;
@@ -65,6 +69,11 @@ export function CancelReasonStep({
   keep_plan_slot,
 }: CancelReasonStepProps) {
   const { t } = use_i18n();
+  const text_ref = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (reason === "other") text_ref.current?.focus();
+  }, [reason]);
 
   return (
     <div className="py-1">
@@ -86,6 +95,7 @@ export function CancelReasonStep({
       </RadioGroup>
 
       <textarea
+        ref={text_ref}
         className="aster_input mt-3 w-full px-3.5 py-2.5 text-sm resize-none"
         maxLength={MAX_CANCEL_REASON_TEXT}
         placeholder={

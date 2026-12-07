@@ -21,7 +21,7 @@
 
 import type { EncryptedVault } from "./key_manager";
 
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { base64_to_array } from "./base64";
 import { reset_vault_binding_state } from "./vault_binding";
@@ -53,7 +53,6 @@ import {
   append_legacy_key_raw_bytes,
   prepend_keks_keeping_all,
 } from "./legacy_keks";
-
 import { pin_vault_generation } from "./vault_generation";
 import {
   clear_password_storage_keys,
@@ -83,6 +82,7 @@ import { without_refused_public_keks } from "@/services/format_retirement/keys";
 import { HASH_ALG } from "@/services/crypto/constants";
 import { get_active_translations } from "@/lib/i18n/translations";
 import {
+  forget_decrypt_attempts,
   note_decrypt_key_change,
   register_keys_settled_probe,
 } from "@/services/crypto/decrypt_readiness";
@@ -887,6 +887,9 @@ export function on_keys_ready(callback: () => void): () => void {
 }
 
 register_keys_settled_probe(() => are_keys_ready() && vault_in_memory !== null);
+on_vault_cleared((event) => {
+  if (!event.same_owner) forget_decrypt_attempts();
+});
 
 const KEYS_READY_WAIT_MS = 15000;
 

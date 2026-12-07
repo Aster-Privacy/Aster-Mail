@@ -94,6 +94,11 @@ describe("decrypt readiness", () => {
     expect(
       readiness.is_transient_decrypt_error(new TypeError("Failed to fetch")),
     ).toBe(true);
+    expect(
+      readiness.is_transient_decrypt_error(
+        named("PrekeyConsumedLogUnreadableError"),
+      ),
+    ).toBe(true);
     expect(readiness.is_transient_decrypt_error(named("OperationError"))).toBe(
       false,
     );
@@ -159,5 +164,99 @@ describe("decrypt readiness", () => {
 
     expect(seen).toEqual([]);
     expect(readiness.is_decrypt_pending("m1")).toBe(false);
+  });
+
+  it("keeps an unrelated failure in the batch final while the prekey log is unreadable", () => {
+    const log_error = Object.assign(new Error("log"), {
+      name: "PrekeyConsumedLogUnreadableError",
+    });
+    const before_a = readiness.capture_decrypt_readiness();
+    const before_b = readiness.capture_decrypt_readiness();
+
+    readiness.note_if_transient_error(log_error);
+
+    expect(readiness.settle_decrypt_failure("a", before_a, log_error)).toBe(
+      "pending",
+    );
+    expect(readiness.settle_decrypt_failure("b", before_b)).toBe("failed");
+    expect(readiness.is_decrypt_pending("b")).toBe(false);
+  });
+
+  it("gives up on an unreadable prekey log after five attempts", async () => {
+    const log_error = Object.assign(new Error("log"), {
+      name: "PrekeyConsumedLogUnreadableError",
+    });
+    const outcomes: string[] = [];
+    const attempt = () => {
+      outcomes.push(
+        readiness.settle_decrypt_failure(
+          "m1",
+          readiness.capture_decrypt_readiness(),
+          log_error,
+        ),
+      );
+    };
+
+    readiness.on_pending_decrypt_retry(attempt);
+    attempt();
+    await vi.advanceTimersByTimeAsync(600_000);
+
+    expect(outcomes).toEqual([
+      "pending",
+      "pending",
+      "pending",
+      "pending",
+      "failed",
+    ]);
+    expect(readiness.is_decrypt_pending("m1")).toBe(false);
+  });
+
+  it("counts one attempt per retry round however often the message is opened", async () => {
+    const log_error = Object.assign(new Error("log"), {
+      name: "PrekeyConsumedLogUnreadableError",
+    });
+    const outcomes: string[] = [];
+    const open_three_views = () => {
+      for (let view = 0; view < 3; view += 1) {
+        outcomes.push(
+          readiness.settle_decrypt_failure(
+            "m1",
+            readiness.capture_decrypt_readiness(),
+            log_error,
+          ),
+        );
+      }
+    };
+
+    readiness.on_pending_decrypt_retry(open_three_views);
+    open_three_views();
+    await vi.advanceTimersByTimeAsync(2_400);
+
+    expect(outcomes).toHaveLength(9);
+    expect(outcomes.every((outcome) => outcome === "pending")).toBe(true);
+  });
+
+  it("starts the attempt count again after the message decrypts or the vault clears", async () => {
+    const log_error = Object.assign(new Error("log"), {
+      name: "PrekeyConsumedLogUnreadableError",
+    });
+    const fail = () =>
+      readiness.settle_decrypt_failure(
+        "m1",
+        readiness.capture_decrypt_readiness(),
+        log_error,
+      );
+    const outcomes: string[] = [];
+
+    readiness.on_pending_decrypt_retry(() => outcomes.push(fail()));
+    fail();
+    await vi.advanceTimersByTimeAsync(8_400);
+    readiness.forget_decrypt_attempts();
+    await vi.advanceTimersByTimeAsync(165_000);
+    readiness.settle_decrypt_success("m1");
+    outcomes.push(fail());
+    await vi.advanceTimersByTimeAsync(400);
+
+    expect(outcomes).toEqual(Array(9).fill("pending"));
   });
 });

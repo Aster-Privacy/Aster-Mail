@@ -149,6 +149,16 @@ function has_system_origin(source: SenderTrustSource): boolean {
   return source.system_origin === true && source.is_external !== true;
 }
 
+export function is_spam_reportable(source: SenderTrustSource): boolean {
+  return !has_system_origin(source);
+}
+
+export function spam_reportable_only<T extends SenderTrustSource>(
+  sources: T[],
+): T[] {
+  return sources.filter(is_spam_reportable);
+}
+
 export function is_official_address(email?: string | null): boolean {
   const parts = official_sender_parts(email);
 

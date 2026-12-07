@@ -36,6 +36,7 @@ import { bulk_update_metadata_by_ids } from "@/services/crypto/mail_metadata";
 import { set_thread_trashed } from "@/services/trash_state";
 import { ignore_error } from "@/lib/ignore_error";
 import { resolve_destination_folder_token } from "@/hooks/email_actions/move_destination";
+import { spam_reportable_only } from "@/lib/utils";
 
 export type BinSource = "trash" | "spam";
 
@@ -258,10 +259,12 @@ export async function move_out_of_bin(
       await batched_bulk_add_folder(ids, folder_token, scope);
     }
 
-    await set_bin_flag(moved, source, conversation_grouping, true);
+    const rebinned = source === "spam" ? spam_reportable_only(moved) : moved;
+
+    await set_bin_flag(rebinned, source, conversation_grouping, true);
 
     if (source === "spam") {
-      update_spam_senders(moved, true);
+      update_spam_senders(rebinned, true);
     }
   };
 

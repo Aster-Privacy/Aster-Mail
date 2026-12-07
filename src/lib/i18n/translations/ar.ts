@@ -34,6 +34,7 @@ export const ar = {
     safety_number_mark_verified: "وضع علامة تم التحقق",
     safety_number_clear: "إزالة التحقق",
     safety_number_save_failed: "لم يتم حفظ التحقق. حاول مرة أخرى.",
+    safety_number_unbound: "لا يمكنك التحقق من رقم الأمان هذا بعد لأن مفاتيح التشفير لدى جهة الاتصال هذه لا تطابق حسابها. أرسل إليها رسالة، ثم حاول مرة أخرى.",
     couldnt_load: "تعذّر التحميل.",
     try_again_action: "إعادة المحاولة",
     merge_primary_label: "أساسية",
@@ -1278,6 +1279,14 @@ export const ar = {
     all_accounts: "جميع الحسابات",
     failed_to_rotate_keys:
       "لم يكتمل تحديث المفاتيح. حاول مجددًا. مفاتيحك القديمة لا تزال تعمل وبياناتك آمنة.",
+    rotation_plan_required:
+      "لا تتضمن باقتك تدوير المفاتيح المخصص. قم بترقية باقتك لتدوير مفاتيحك.",
+    rotation_keys_rejected:
+      "تعذر على Aster قبول المفاتيح الجديدة. أعد تحميل التطبيق وحاول مرة أخرى.",
+    rotation_server_unavailable:
+      "تعذر الوصول إلى Aster. تحقق من اتصالك وحاول مرة أخرى.",
+    rotation_key_generation_failed:
+      "تعذر على جهازك إنشاء المفاتيح الجديدة. أغلق علامات التبويب الأخرى وحاول مرة أخرى.",
     read: "مقروء",
     or_conjunction: "أو",
     press_label: "اضغط",
@@ -1859,6 +1868,9 @@ export const ar = {
       "تُشفّر Aster بريدك بكلمة سرك، لذا لا يستطيع أحد إعادة تعيينها نيابة عنك. أضف بريدًا للاسترداد للحفاظ على وصولك.",
     recovery_reminder_action: "إضافة بريد للاسترداد",
     recovery_reminder_later: "لاحقًا",
+    two_factor_prompt_banner: "احمِ حسابك باستخدام المصادقة الثنائية.",
+    two_factor_prompt_action: "تفعيل",
+    two_factor_prompt_later: "ليس الآن",
     recovery_codes_reminder_title: "احفظ رموز الاسترداد",
     recovery_codes_reminder_body:
       "تُشفّر Aster بريدك بكلمة سرك، لذا لا يستطيع أحد إعادة تعيينها نيابة عنك. رموز الاسترداد هي الطريقة الوحيدة للعودة إلى بريدك المشفّر.",
@@ -4580,6 +4592,8 @@ export const ar = {
       "بدأت هذه الجلسة على شبكة أو متصفح مختلف، لذا لم يغيّر Aster Mail كلمة المرور. لتغييرها، سجّل الخروج ثم سجّل الدخول مرة أخرى وحاول مجددًا.",
     password_change_identity_continuity_required:
       "لم يغيّر Aster Mail كلمة المرور لأن التغيير سيزيل مفاتيح تشفير تحتاجها رسائلك الأقدم. للمحاولة مرة أخرى، سجّل الخروج ثم سجّل الدخول مرة أخرى وغيّر كلمة المرور.",
+    password_change_data_not_carried:
+      "لم يغيّر Aster Mail كلمة المرور لأنه تعذّر نقل بعض بياناتك المشفّرة إليها. لم يُفقد شيء. للمحاولة مجددًا، سجّل الخروج ثم سجّل الدخول وغيّر كلمة المرور.",
     password_change_vault_changed:
       "تغيّرت مفاتيح التشفير على جهاز آخر أثناء تغيير كلمة المرور، لذلك لم يغيّر Aster Mail كلمة المرور. حاول مرة أخرى.",
     password_change_code_hint:
@@ -4856,6 +4870,9 @@ export const ar = {
     compose_default_font_color_picker_label: "اختر لون نص افتراضياً",
     compose_default_font_color_theme: "افتراضي السمة",
     compose_default_font_color_reset: "استخدام افتراضي السمة",
+    compose_spellcheck: "التدقيق الإملائي",
+    compose_spellcheck_description:
+      "يضع خطًا تحت الكلمات المكتوبة بشكل خاطئ في الموضوع والرسالة أثناء الكتابة.",
     reply_defaults_title: "الردود",
     reply_defaults_description: "اختر بماذا يبدأ الرد الجديد.",
     reply_include_quoted: "تضمين النص المقتبس",
@@ -5940,6 +5957,57 @@ export const ar = {
     special_offer_billing_period: "فترة الفوترة",
     special_offer_black_friday_title: "الجمعة السوداء: خصم {{percent}}% لمدة {{months}} شهرًا",
     special_offer_black_friday_body: "احصل على خصم {{percent}}% على أي خطة سنوية، أو أي خطة شهرية باستثناء Star، خلال أول {{months}} شهرًا.",
+    holiday_offer_hero_off: "خصم",
+    holiday_offer_hero_gift: "على عام من Aster كهدية",
+    holiday_offer_hero_first_months: "لأول {{months}} شهرًا",
+    holiday_offer_title: "عرض العطلات: خصم {{percent}}% لمدة {{months}} شهرًا",
+    holiday_offer_body: "احصل على خصم {{percent}}% لأول {{months}} شهرًا على أي خطة سنوية، أو أي خطة شهرية باستثناء Star.",
+    holiday_offer_mode_label: "لمن هذا العرض",
+    holiday_offer_for_me: "لي",
+    holiday_offer_as_gift: "كهدية",
+    holiday_gift_title: "هدية العطلات: خصم {{percent}}% على عام من Aster",
+    holiday_gift_body: "أهدِ شخصًا عامًا من Aster بخصم {{percent}}%. تدفع مرة واحدة، ويصبح العام كله له.",
+    holiday_gift_choose_plan: "اختر خطة لإهدائها",
+    holiday_gift_for_one_year: "لمدة عام واحد",
+    holiday_gift_cta: "أهدِ {{plan}} مقابل {{price}}",
+    holiday_gift_fine_print: "تدفع مرة واحدة، ولا يتجدد أبدًا. ستحصل على رابط هدية لإرساله، صالح لمدة {{months}} شهرًا من الخطة.",
+    gift_error_limit_reached: "لقد اشتريت الحد الأقصى من الهدايا لهذا العرض.",
+    gift_error_checkouts_open: "لديك عدة عمليات شراء هدايا غير مكتملة. حاول مرة أخرى لاحقًا.",
+    gift_error_unavailable: "الهدايا غير متاحة حاليًا.",
+    gift_error_already_redeemed: "تم استرداد هذه الهدية بالفعل.",
+    gift_error_void: "لم تعد هذه الهدية صالحة.",
+    gift_error_not_found: "رابط الهدية هذا غير صالح. تحقق من أنك نسخت الرابط بالكامل.",
+    gift_error_own_purchase: "لا يمكنك استرداد هدية اشتريتها. أرسل الرابط إلى الشخص المقصود.",
+    gift_error_recipient_has_plan: "هذا الحساب لديه خطة مدفوعة بالفعل. لاستخدام هذه الهدية، سجّل الدخول بحساب على الخطة المجانية.",
+    gift_error_generic: "حدث خطأ. حاول مرة أخرى.",
+    gift_status_ready: "جاهزة للإرسال",
+    gift_status_redeemed: "مستردة",
+    gift_status_void: "لم تعد صالحة",
+    gift_link_copied: "تم نسخ رابط الهدية",
+    gift_row_title: "{{plan}} لمدة {{months}} شهرًا",
+    gift_copy_link: "نسخ الرابط",
+    gift_buy_unavailable: "الهدايا غير معروضة للبيع حاليًا.",
+    gift_purchase_received: "شكرًا على الشراء. سيظهر رابط هديتك هنا بعد لحظات.",
+    gift_purchase_cancelled: "تم إلغاء الدفع. لم يتم تحصيل أي مبلغ منك.",
+    gift_back_to_mail: "العودة إلى البريد",
+    gift_page_title: "الهدايا",
+    gift_page_body: "أرسل كل رابط هدية إلى الشخص المقصود. يستردها بعد تسجيل الدخول إلى Aster.",
+    gift_pending: "جارٍ تأكيد الدفع. سيظهر رابط هديتك هنا قريبًا.",
+    gift_list_empty: "لم تشترِ أي هدايا بعد.",
+    gift_buy_title: "تقديم هدية",
+    gift_redeem_unavailable_title: "هذه الهدية غير متاحة",
+    gift_redeemed_title: "لديك الآن {{plan}}",
+    gift_redeemed_body: "تغطي هديتك الأشهر الـ {{months}} القادمة.",
+    gift_open_mail: "فتح Aster Mail",
+    gift_redeem_title: "لقد حصلت على Aster {{plan}} كهدية",
+    gift_redeem_body: "أهداك شخص ما {{months}} شهرًا من Aster {{plan}}. يمكنك استردادها على حساب يستخدم الخطة المجانية.",
+    gift_redeem_cta: "استرداد الهدية",
+    gift_redeem_fine_print: "تُطبَّق الهدية على الحساب الذي سجّلت الدخول إليه.",
+    gift_create_account: "إنشاء حساب",
+    gift_sign_in: "تسجيل الدخول",
+    gift_billing_entry_title: "أهدِ Aster",
+    gift_billing_entry_body: "اشترِ عامًا من Aster لشخص آخر وأرسل إليه رابط هدية.",
+    gift_billing_entry_cta: "تقديم هدية",
     special_offer_ends_in: "ينتهي خلال {{time}}",
     special_offer_not_on_star_monthly: "غير متاح لخطة Star الشهرية",
     special_offer_renews_at: "يتجدد بسعر {{price}} بعد {{months}} شهرًا",
@@ -6889,6 +6957,10 @@ export const ar = {
     plan_change_confirm_description:
       "الترقية الى {{plan}}. سيتم احتساب الوقت المتبقي من خطتك الحالية كرصيد للخطة الجديدة.",
     plan_change_credit: "رصيد من الخطة الحالية",
+    yearly_switch_description: "تنتقل خطتك الآن إلى الفوترة السنوية. تدفع السعر السنوي اليوم، مخصومًا منه رصيد للجزء غير المستخدم من هذا الشهر.",
+    yearly_switch_credit: "رصيد لبقية هذا الشهر",
+    yearly_switch_discount_ends: "لا ينتقل خصمك الحالي إلى الفوترة السنوية، لذلك لا يتضمنه المبلغ أعلاه.",
+    yearly_switch_preview_failed: "تعذر تحميل المبلغ المستحق اليوم. أغلق هذه النافذة وحاول مرة أخرى.",
     plan_change_due_today: "المستحق اليوم",
     plan_change_preview_failed:
       "تعذّر تحميل تفاصيل السعر. حاول مرة أخرى.",
@@ -7229,7 +7301,15 @@ export const ar = {
     cancel_reason_bugs: "أخطاء أو مشكلات كثيرة",
     cancel_reason_privacy_trust: "مخاوف تتعلق بالخصوصية أو الثقة",
     cancel_reason_just_testing: "كنت أجربه فقط",
-    cancel_reason_other: "شيء آخر",
+    cancel_reason_other: "سبب آخر",
+    cancel_reason_delivery_problems: "مشكلات في تسليم البريد",
+    cancel_reason_payment_issue: "مشكلات في الدفع أو الفوترة",
+    cancel_reason_no_auto_renew: "لا أريد التجديد التلقائي",
+    cancel_reason_duplicate_account: "لدي حساب Aster آخر",
+    cancel_reason_placeholder_delivery_problems: "ما الرسائل التي لم تُرسل أو لم تصل؟",
+    cancel_reason_placeholder_payment_issue: "ما الخطأ الذي حدث في الدفع؟",
+    cancel_reason_placeholder_no_auto_renew: "كيف تفضّل أن تدفع؟",
+    cancel_reason_placeholder_duplicate_account: "لماذا تحتفظ بالحساب الآخر؟",
     cancel_reason_text_placeholder: "هل تود إضافة شيء؟ (اختياري)",
     cancel_reason_placeholder_too_expensive: "ما السعر الذي كنت تراه مناسبًا؟",
     cancel_reason_placeholder_not_using: "ما الذي كان سيجعله جزءًا من روتينك؟",
@@ -10631,6 +10711,14 @@ export const ar = {
       "يؤثر هذا في {{count}} رسالة كلها في {{scope}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone وiPad وAndroid",
+    mail_desktop_platforms: "Windows وMac وLinux",
+    download_apps_sync_note: "يبقى بريدك وجهات اتصالك وإعداداتك متزامنة على كل جهاز تسجّل الدخول إليه.",
+    custom_domain_later_note: "يمكنك إضافة نطاق لاحقًا من الإعدادات.",
+    notifications_private_note: "يمكنك اختيار الإشعارات التي تصلك في أي وقت من الإعدادات.",
+    turn_on_notifications: "تشغيل الإشعارات",
+    recovery_codes_only_way: "لا يستطيع Aster رؤية كلمة مرورك أو قراءة بريدك. إذا نسيت كلمة المرور، فستحتاج إلى هذه الرموز لاستعادة حسابك.",
+    password_requirements: "متطلبات كلمة المرور",
     account_chooser_title: "اختر حسابًا",
     account_chooser_body: "لا يطابق هذا العنوان أي حساب مسجَّل الدخول على هذا الجهاز. اختر حسابًا للمتابعة.",
     account_chooser_empty: "لا توجد حسابات مسجَّلة الدخول على هذا الجهاز.",
@@ -10755,14 +10843,16 @@ export const ar = {
     switch_domain: "تبديل النطاق",
     sign_in_domain_hint:
       "اختر النطاق الموجود في عنوانك. إذا لم تكن متأكدًا، فكلا الخيارين يعمل.",
+    terms_footer_continue: "بالمتابعة، تقر بأنك قرأت ووافقت على ما يلي من Aster:",
     terms_footer_next:
       "بالنقر على التالي أعلاه، تقر بأنك قرأت ووافقت على ما يلي من Aster:",
     create_a_password: "أنشئ كلمة مرور",
     recommend_strong_password:
-      "استخدم 8 أحرف على الأقل. كلمة المرور الأطول ذات الأحرف المتنوعة أقوى.",
+      "استخدم 12 حرفًا على الأقل، مع أحرف كبيرة وصغيرة ورقم.",
     downloading: "جارٍ التنزيل...",
     copy_key: "نسخ المفتاح",
     copy_codes: "نسخ الرموز",
+    copy_codes_to_clipboard: "نسخ إلى الحافظة",
     password_recovery_email: "بريد استعادة كلمة المرور",
     recovery_email_step_desc:
       "أضف عنوان بريد إلكتروني لتتمكن من العودة إلى حسابك إذا فقدت رموز الاسترداد.",
@@ -10811,11 +10901,12 @@ export const ar = {
     password_max_length_register: "استخدم أقل من 128 حرفًا.",
     password_invalid_chars: "استخدم أحرف لوحة المفاتيح القياسية فقط.",
     password_error_length: "استخدم 8 أحرف أو أكثر في كلمة المرور.",
+    password_error_length_register: "استخدم 12 أحرف أو أكثر في كلمة المرور.",
     complete_captcha_first: "أكمل التحقق الأمني للمتابعة.",
     password_error_uppercase: "أضف حرفًا كبيرًا واحدًا على الأقل.",
     password_error_lowercase: "أضف حرفًا صغيرًا واحدًا على الأقل.",
     password_error_number: "أضف رقمًا واحدًا على الأقل.",
-    password_rule_length: "8 أحرف على الأقل",
+    password_rule_length: "12 أحرف على الأقل",
     password_rule_case: "أحرف كبيرة وصغيرة",
     password_rule_number: "رقم واحد على الأقل",
     passwords_match: "كلمتا المرور متطابقتان",
@@ -11076,6 +11167,10 @@ export const ar = {
       "يمكن لكل جهاز إنشاء عدد محدد من الحسابات المجانية، وقد وصل هذا الجهاز إلى هذا العدد. للمتابعة، سجّل الدخول إلى حساب لديك بالفعل، أو قم بترقية أحد حساباتك لإضافة المزيد.",
     install_limit_sign_in: "تسجيل الدخول",
     install_limit_upgrade: "ترقية",
+    onboarding_address_label: "عنوان Aster الخاص بك",
+    onboarding_address_subtitle: "اختر العنوان الذي ترسل وتستقبل به البريد. يمكنك إضافة عناوين أخرى لاحقًا.",
+    install_limit_sign_in_desc: "استخدم حسابًا لديك بالفعل.",
+    install_limit_upgrade_desc: "تتيح لك الخطط المدفوعة إنشاء حسابات أكثر على هذا الجهاز. سجّل الدخول ثم اختر خطة.",
     sign_up_temporarily_unavailable:
       "التسجيل غير متاح مؤقتًا. حاول مرة أخرى بعد بضع دقائق.",
     account_created_sign_in_pending:
@@ -11472,6 +11567,8 @@ export const ar = {
       "تعذّر إنشاء مفاتيح التشفير على هذا الجهاز، لذلك لم يتم إنشاء حسابك. حاول مرة أخرى، وأعد تحميل الصفحة إذا تكرر ذلك.",
     session_expired_send:
       "انتهت جلستك قبل إرسال هذه الرسالة. سجّل الدخول مجددًا لإرسالها. مسوّدتك محفوظة.",
+    send_verification_required:
+      "أكمل التحقق لإرسال هذه الرسالة. تم حفظ المسودة.",
     failed_encrypt_envelope:
       "تعذّر تأمين هذه الرسالة للإرسال. حاول مجددًا. مسوّدتك محفوظة.",
     pgp_attachments_too_large:
@@ -11508,6 +11605,8 @@ export const ar = {
       "كلمة مرور الرسالة ضعيفة جدًا، لذلك لم تُرسل الرسالة. استخدم 12 حرفًا على الأقل، وأضف رقمًا أو رمزًا أو أحرفًا كبيرة وصغيرة.",
     recipient_key_untrusted:
       "تغير مفتاح تشفير أحد المستلمين، لذلك لم تُرسل الرسالة. لإرسالها، أكّد التغيير مع هذا الشخص بطريقة أخرى، ثم اختر الوثوق بالمفتاح الجديد.",
+    recipient_handshake_weaker:
+      "توفر مفاتيح التشفير لدى أحد المستلمين الآن حماية أقل من السابق، لذلك لم تُرسل الرسالة. اطلب من هذا الشخص فتح Aster أو تحديث تطبيقه، ثم حاول مرة أخرى.",
     sent_copy_keys_missing:
       "لا توجد مفاتيح تشفير منشورة لحسابك، لذلك قد لا تفتح نسخة هذه الرسالة في المرسلة على أجهزتك الأخرى.",
     recipient_lane_key_refused:
@@ -11537,6 +11636,8 @@ export const ar = {
       "لم يُلغَ هذا البريد المجدول لأنه ربما أُرسل بالفعل. تحقق من مجلد المرسل.",
     no_keys_available:
       "مفاتيحك الخاصة مقفلة على هذا الجهاز. أدخل كلمة المرور لفتحها. مفاتيحك على الخادم لم تتغير.",
+    saved_accounts_unavailable:
+      "يتعذّر على Aster قراءة حساباتك المحفوظة الآن. لا تزال موجودة على هذا الجهاز.",
     session_identity_mismatch:
       "تم تسجيل الدخول على هذا الجهاز إلى حساب آخر، لذا سجّل Aster خروجك للحفاظ على فصل الحسابات. سجّل الدخول مجددًا. بياناتك لم تتغير.",
     vault_rolled_back:
@@ -12203,8 +12304,6 @@ export const ar = {
       "شكرًا لك. تساعد ملاحظاتك في تحسين Aster Mail، ونحن نقرأ كل إجابة.",
   },
   calendar: {
-    beta_waitlist_title: "Aster Calendar",
-    beta_waitlist_tag: "تجريبي",
     panel_open_calendar: "فتح التقويم",
     panel_load_failed: "تعذّر تحميل التقويم.",
     panel_try_again: "حاول مرة أخرى",
@@ -12228,45 +12327,11 @@ export const ar = {
     panel_show_month: "إظهار الشهر",
     panel_hide_month: "إخفاء الشهر",
     panel_empty_day: "لا توجد مواعيد. لإضافة حدث، انقر على وقت.",
+    panel_upcoming: "القادمة",
+    birthday_title: "عيد ميلاد {{name}}",
     panel_save_failed: "تعذّر حفظ الحدث. حاول مرة أخرى.",
     panel_show_less: "عرض أقل",
     panel_timeline_hint: "الجدول الزمني لليوم. لإضافة حدث، انقر على وقت أو اسحب عبره.",
-    beta_waitlist_start: "من المتوقع أن تبدأ النسخة التجريبية في 1 نوفمبر.",
-    beta_waitlist_features_title: "ما الذي يتضمنه",
-    beta_waitlist_info_title: "حول النسخة التجريبية من التقويم",
-    beta_waitlist_info_body:
-      "تقويم Aster هو تقويم مشفّر لحسابك في Aster. عندما يتوفر مكان، يُفعَّل التقويم في حسابك ويظهر في الشريط الجانبي. يمكنك مغادرة قائمة الانتظار في أي وقت.",
-    beta_waitlist_privacy:
-      "تُشفَّر أحداثك وتقويماتك على جهازك، لذا لا يمكن لأحد غيرك قراءتها. لا تحفظ قائمة الانتظار سوى معرّف مجهول، وليس عنوانك أبدًا، وتُحذف بعد الإطلاق.",
-    beta_waitlist_heading: "جرّب Aster Calendar مبكرًا",
-    beta_waitlist_body:
-      "انضم إلى قائمة الانتظار للحصول على وصول مبكر. عندما يحين دورك، يُفعَّل Calendar في حسابك.",
-    beta_waitlist_icon_note: "هذه الأيقونة مؤقتة.",
-    beta_waitlist_feature_encrypted: "تشفير تام بين الطرفين",
-    beta_waitlist_feature_encrypted_body:
-      "تستخدم أحداثك المفاتيح نفسها المستخدمة لبريدك.",
-    beta_waitlist_feature_devices: "على الويب وAndroid",
-    beta_waitlist_feature_devices_body: "يبقى جدولك متزامنًا على كل أجهزتك.",
-    beta_waitlist_feature_booking: "صفحات الحجز",
-    beta_waitlist_feature_booking_body:
-      "شارك رابطًا ليتمكن الآخرون من حجز وقت معك.",
-    beta_waitlist_feature_invites: "دعوات الأحداث",
-    beta_waitlist_feature_invites_body:
-      "ادعُ الضيوف عبر البريد الإلكتروني وأرسل إليهم التحديثات عند تغيّر الخطط.",
-    beta_waitlist_feature_reminders: "التذكيرات",
-    beta_waitlist_feature_reminders_body: "احصل على إشعار قبل بدء كل حدث.",
-    beta_waitlist_feature_recurring: "الأحداث المتكررة",
-    beta_waitlist_feature_recurring_body:
-      "كرّر الأحداث يوميًا أو أسبوعيًا أو شهريًا أو سنويًا أو وفق جدول مخصص.",
-    beta_waitlist_feature_import: "استيراد تقويمك",
-    beta_waitlist_feature_import_body: "انقل أحداثك من أي ملف .ics.",
-    beta_waitlist_apply: "الانضمام إلى قائمة الانتظار",
-    beta_waitlist_joined: "أنت في قائمة الانتظار",
-    beta_waitlist_joined_body:
-      "شكرًا لانضمامك. عندما يحين دورك، يُفعَّل Calendar في حسابك تلقائيًا.",
-    beta_waitlist_leave: "مغادرة قائمة الانتظار",
-    beta_waitlist_failed: "تعذّر تحديث قائمة الانتظار. حاول مرة أخرى.",
-    beta_waitlist_retry: "حاول مرة أخرى",
     invite_yes: "نعم",
     invite_maybe: "ربما",
     invite_no: "لا",
@@ -13093,6 +13158,7 @@ export const ar = {
     plain_text_compose_label: "الكتابة بنص عادي, نص عادي, نص منسق, html, تنسيق",
     compose_default_font_size: "حجم الخط الافتراضي, حجم الخط, حجم النص, الكتابة",
     compose_default_font_color: "لون النص الافتراضي, لون الخط, لون النص, الكتابة",
+    compose_spellcheck: "إملاء, تدقيق إملائي, خط أحمر, أخطاء, spelling",
     reply_defaults_title: "الردود, رد, الاقتباس",
     reply_include_quoted: "تضمين النص المقتبس, اقتباس, النص المقتبس, الرسالة الأصلية, رد",
     reply_prefix_subject: "إضافة Re إلى الموضوع, re, بادئة الموضوع, موضوع الرد",

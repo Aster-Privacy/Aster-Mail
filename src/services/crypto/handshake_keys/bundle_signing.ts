@@ -21,9 +21,7 @@
 import type { EncryptedVault } from "../key_manager_core";
 
 import { p256 } from "@noble/curves/nist.js";
-import { sha256 } from "@noble/hashes/sha256";
-
-import { HASH_ALG } from "@/services/crypto/constants";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64, base64_to_array } from "../base64";
 import {
@@ -37,11 +35,14 @@ import { load_openpgp } from "../openpgp_loader";
 import { select_published_signing_key } from "../published_signing_key";
 import {
   X3DH_VERSION_ACCOUNT_BOUND,
+  is_valid_one_time_prekey_id,
   one_time_prekey_digest,
   type OneTimePrekeyKind,
 } from "../x3dh";
 
 import { type RatchetPrekeyAccountKeys } from "./prekey_signed_text";
+
+import { HASH_ALG } from "@/services/crypto/constants";
 
 const BUNDLE_SIGNING_SALT = new TextEncoder().encode(
   "aster/handshake/bundle-signing/v5",
@@ -108,15 +109,19 @@ export function sign_one_time_prekeys<
 
   if (!signing_key) return prekeys;
 
-  return prekeys.map((prekey) => ({
-    ...prekey,
-    signature: sign_one_time_prekey(
-      signing_key,
-      kind,
-      prekey.key_id,
-      prekey.public_key,
-    ),
-  }));
+  return prekeys.map((prekey) =>
+    is_valid_one_time_prekey_id(prekey.key_id)
+      ? {
+          ...prekey,
+          signature: sign_one_time_prekey(
+            signing_key,
+            kind,
+            prekey.key_id,
+            prekey.public_key,
+          ),
+        }
+      : prekey,
+  );
 }
 
 export function account_bound_signature_input(
@@ -128,7 +133,9 @@ export function account_bound_signature_input(
   };
 }
 
-export async function owner_signing_key(vault: EncryptedVault): Promise<string> {
+export async function owner_signing_key(
+  vault: EncryptedVault,
+): Promise<string> {
   return (await select_published_signing_key(vault)) ?? vault.identity_key;
 }
 
@@ -209,7 +216,7 @@ export function fingerprint_to_hex(bytes: Uint8Array): string {
 }
 
 export function fingerprint_from_hex(hex: string): Uint8Array | null {
-  if (!/^(?:[0-9a-f]{2}){20,32}$/.test(hex)) return null;
+  if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(hex)) return null;
 
   return Uint8Array.from(hex.match(/../g) ?? [], (pair) => parseInt(pair, 16));
 }

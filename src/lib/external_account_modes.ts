@@ -200,15 +200,24 @@ export function upgrade_resource_for(cap_class: ExternalCapClass): string {
   return cap_class === "send_only" ? "send-only accounts" : "external accounts";
 }
 
+const SENDING_OAUTH_PROVIDERS: ReadonlySet<string> = new Set([
+  "microsoft",
+  "yahoo",
+]);
+
 export function external_sender_candidates<T extends SenderCandidate>(
   accounts: T[],
 ): T[] {
   return accounts.filter((account) => {
     if (!account.is_enabled || is_paused(account)) return false;
+    if (!account.email.includes("@")) return false;
     if (account.email.endsWith("@import")) return false;
     if (is_send_only(account)) return account.is_verified !== false;
 
-    return !account.oauth_provider;
+    return (
+      !account.oauth_provider ||
+      SENDING_OAUTH_PROVIDERS.has(account.oauth_provider)
+    );
   });
 }
 

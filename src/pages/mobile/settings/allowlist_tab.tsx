@@ -145,14 +145,14 @@ export function AllowlistTab() {
           <div className="rounded-xl bg-[var(--mobile-bg-card)] p-4 space-y-3">
             <div className="flex gap-2">
               <button
-                className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${!is_domain ? "bg-[var(--mobile-accent)] text-white" : "bg-[var(--bg-tertiary)] text-[var(--mobile-text-secondary)]"}`}
+                className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${!is_domain ? "bg-[var(--mobile-accent)] text-[var(--accent-fg,#ffffff)]" : "bg-[var(--bg-tertiary)] text-[var(--mobile-text-secondary)]"}`}
                 type="button"
                 onClick={() => set_is_domain(false)}
               >
                 {t("settings.email_address")}
               </button>
               <button
-                className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${is_domain ? "bg-[var(--mobile-accent)] text-white" : "bg-[var(--bg-tertiary)] text-[var(--mobile-text-secondary)]"}`}
+                className={`flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors ${is_domain ? "bg-[var(--mobile-accent)] text-[var(--accent-fg,#ffffff)]" : "bg-[var(--bg-tertiary)] text-[var(--mobile-text-secondary)]"}`}
                 type="button"
                 onClick={() => set_is_domain(true)}
               >
@@ -181,7 +181,7 @@ export function AllowlistTab() {
                 {t("common.cancel")}
               </button>
               <button
-                className="flex flex-1 items-center justify-center rounded-xl bg-[var(--mobile-accent)] py-2.5 text-[14px] font-medium text-white disabled:opacity-50"
+                className="flex flex-1 items-center justify-center rounded-xl bg-[var(--mobile-accent)] py-2.5 text-[14px] font-medium text-[var(--accent-fg,#ffffff)] disabled:opacity-50"
                 disabled={is_adding || !new_email.trim()}
                 type="button"
                 onClick={handle_add}

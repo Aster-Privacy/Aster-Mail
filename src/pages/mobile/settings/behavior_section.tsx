@@ -417,6 +417,18 @@ export function BehaviorSection({
               />
             }
           />
+          <SettingsRow
+            description={t("settings.compose_spellcheck_description")}
+            label={t("settings.compose_spellcheck")}
+            trailing={
+              <Switch
+                checked={preferences.compose_spellcheck !== false}
+                onCheckedChange={(v) =>
+                  update_preference("compose_spellcheck", v, true)
+                }
+              />
+            }
+          />
         </SettingsGroup>
 
         <SettingsGroup title={t("settings.compose_defaults_title")}>
@@ -664,7 +676,7 @@ export function BehaviorSection({
                     aria-pressed={remote_content.image_mode === opt.value}
                     className={`rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium ${
                       remote_content.image_mode === opt.value
-                        ? "text-white"
+                        ? "text-[var(--accent-fg,#ffffff)]"
                         : "bg-[var(--mobile-bg-card-hover)] text-[var(--text-secondary)]"
                     }`}
                     disabled={remote_content_locked}
@@ -831,7 +843,7 @@ export function BehaviorSection({
                     key={sec}
                     className={`rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium ${
                       undo_current_seconds === sec
-                        ? "text-white"
+                        ? "text-[var(--accent-fg,#ffffff)]"
                         : "bg-[var(--mobile-bg-card-hover)] text-[var(--text-secondary)]"
                     }`}
                     style={
@@ -859,7 +871,7 @@ export function BehaviorSection({
                     aria-label={t("common.custom")}
                     className={`h-[30px] w-[4.5rem] rounded-[var(--aster-radius-control)] px-2 text-center text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] placeholder:text-[var(--text-muted)] ${
                       !undo_custom_matches_preset
-                        ? "text-white"
+                        ? "text-[var(--accent-fg,#ffffff)]"
                         : "bg-[var(--mobile-bg-card-hover)] text-[var(--text-secondary)]"
                     }`}
                     inputMode="numeric"
@@ -1012,7 +1024,7 @@ export function BehaviorSection({
                           key={opt.value}
                           className={`rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium ${
                             spam_settings.spam_sensitivity === opt.value
-                              ? "text-white"
+                              ? "text-[var(--accent-fg,#ffffff)]"
                               : "bg-[var(--mobile-bg-card-hover)] text-[var(--text-secondary)]"
                           }`}
                           style={
@@ -1064,7 +1076,7 @@ export function BehaviorSection({
                                   key={opt.value}
                                   className={`rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium ${
                                     effective_value === opt.value
-                                      ? "text-white"
+                                      ? "text-[var(--accent-fg,#ffffff)]"
                                       : "bg-[var(--mobile-bg-card-hover)] text-[var(--text-secondary)]"
                                   } ${spam_enforced ? "opacity-60 cursor-not-allowed" : ""}`}
                                   disabled={spam_enforced}
@@ -1134,7 +1146,7 @@ export function BehaviorSection({
                           key={opt.value}
                           className={`rounded-[var(--aster-radius-control)] px-3 py-1.5 text-[13px] font-medium ${
                             effective_value === opt.value
-                              ? "text-white"
+                              ? "text-[var(--accent-fg,#ffffff)]"
                               : "bg-[var(--mobile-bg-card-hover)] text-[var(--text-secondary)]"
                           } ${trash_locked ? "opacity-60 cursor-not-allowed" : ""}`}
                           disabled={trash_locked}

@@ -30,6 +30,7 @@ import { use_inbox_toolbar_actions } from "@/components/email/inbox/use_inbox_to
 import { use_inbox_categories } from "@/hooks/use_inbox_categories";
 import { use_i18n } from "@/lib/i18n/context";
 import { report_phishing_for_emails } from "@/components/email/viewer_shared/report_phishing";
+import { is_spam_reportable } from "@/lib/utils";
 
 export type InboxSelectionMenuParams = {
   categories: ReturnType<typeof use_inbox_categories>;
@@ -92,19 +93,23 @@ export function use_inbox_selection_menu({
       get_tag_status: selection.get_tag_status_for_selection,
       on_archive: handle_archive_wrapped,
       on_delete: handle_delete_wrapped,
-      on_spam: handle_spam_wrapped,
+      on_spam:
+        is_all_mode || selected_emails.some(is_spam_reportable)
+          ? handle_spam_wrapped
+          : undefined,
       on_mark_read: handle_mark_read_wrapped,
       on_mark_unread: handle_mark_unread_wrapped,
       on_restore: handle_restore_wrapped,
       on_mark_not_spam: handle_not_spam_wrapped,
-      on_report_phishing: is_all_mode
-        ? undefined
-        : () =>
-            void report_phishing_for_emails(
-              selected_emails,
-              current_view === "spam",
-              t,
-            ),
+      on_report_phishing:
+        is_all_mode || !selected_emails.some(is_spam_reportable)
+          ? undefined
+          : () =>
+              void report_phishing_for_emails(
+                selected_emails,
+                current_view === "spam",
+                t,
+              ),
       on_move_to_inbox: handle_unarchive_wrapped,
       on_snooze: handle_snooze_wrapped,
       on_custom_snooze: () => set_show_toolbar_custom_snooze(true),

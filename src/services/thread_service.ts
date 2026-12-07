@@ -46,6 +46,7 @@ import {
 import { decrypt_mail_metadata } from "./crypto/mail_metadata";
 import {
   decrypt_thread_content_cached,
+  recall_thread_content,
   decrypt_thread_metadata_cached,
   ciphertext_fingerprint,
   get_cached_reaction,
@@ -571,9 +572,14 @@ export async function fetch_and_decrypt_thread_messages(
 
   const decrypt_promises = messages_to_decrypt.map(async (msg) => {
     const payload_unavailable = msg.payload_unavailable === true;
+
+    if (payload_unavailable) complete = false;
+
     const [content, decrypted_metadata] = await Promise.all([
       payload_unavailable
-        ? Promise.resolve(null)
+        ? Promise.resolve(
+            recall_thread_content(msg.id, thread_token, cache_user),
+          )
         : decrypt_thread_content_cached(
             msg,
             thread_token,

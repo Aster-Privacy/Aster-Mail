@@ -58,6 +58,7 @@ export interface EmailDragPayload {
   is_selection?: boolean;
   location?: MailLocation;
   all_starred?: boolean;
+  spam_blocked?: boolean;
 }
 
 let active_payload: EmailDragPayload | null = null;

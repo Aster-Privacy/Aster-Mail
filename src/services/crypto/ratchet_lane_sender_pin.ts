@@ -44,25 +44,39 @@ export type LaneFreshness = "fresh" | "replayed" | "unknown";
 
 interface StoredLaneSenderPin {
   pinned_at: number;
+  committed_at?: number;
 }
 
 function normalize_pin(stored: unknown): StoredLaneSenderPin | null {
   if (!stored || typeof stored !== "object") return null;
 
-  const pinned_at = (stored as Record<string, unknown>).pinned_at;
+  const { pinned_at, committed_at } = stored as Record<string, unknown>;
 
-  return typeof pinned_at === "number" ? { pinned_at } : null;
+  if (typeof pinned_at !== "number") return null;
+
+  return typeof committed_at === "number"
+    ? { pinned_at, committed_at }
+    : { pinned_at };
+}
+
+function earliest(left?: number, right?: number): number | undefined {
+  if (left === undefined) return right;
+  if (right === undefined) return left;
+
+  return Math.min(left, right);
 }
 
 function merge_pins(left: unknown, right: unknown): StoredLaneSenderPin {
   const first = normalize_pin(left);
   const second = normalize_pin(right);
+  const committed_at = earliest(first?.committed_at, second?.committed_at);
 
   return {
     pinned_at: Math.min(
       first?.pinned_at ?? Number.MAX_SAFE_INTEGER,
       second?.pinned_at ?? Number.MAX_SAFE_INTEGER,
     ),
+    ...(committed_at === undefined ? {} : { committed_at }),
   };
 }
 
@@ -76,6 +90,7 @@ function settled<T>(read: ContactRead<T>): T | null | "unreadable" {
 async function lookup_pin(
   prefix: string,
   email: string,
+  holds: (pin: StoredLaneSenderPin) => boolean = () => true,
 ): Promise<LaneSenderPin> {
   if (!email) return "unreadable";
 
@@ -85,23 +100,24 @@ async function lookup_pin(
     if (!slot) return "unreadable";
 
     const read = settled(
-      await read_contact_entry<unknown>(
-        prefix,
-        slot,
-        () => true,
-        merge_pins,
-      ),
+      await read_contact_entry<unknown>(prefix, slot, () => true, merge_pins),
     );
 
     if (read === "unreadable") return "unreadable";
 
-    return normalize_pin(read) ? "pinned" : "unpinned";
+    const pin = normalize_pin(read);
+
+    return pin && holds(pin) ? "pinned" : "unpinned";
   } catch {
     return "unreadable";
   }
 }
 
-async function write_pin(prefix: string, email: string): Promise<void> {
+async function write_pin(
+  prefix: string,
+  email: string,
+  committed = false,
+): Promise<void> {
   if (!email) return;
 
   try {
@@ -111,18 +127,22 @@ async function write_pin(prefix: string, email: string): Promise<void> {
 
     await with_contact_lock(slot, async () => {
       const read = settled(
-        await read_contact_entry<unknown>(
-          prefix,
-          slot,
-          () => true,
-          merge_pins,
-        ),
+        await read_contact_entry<unknown>(prefix, slot, () => true, merge_pins),
       );
 
-      if (read === "unreadable" || normalize_pin(read)) return;
+      if (read === "unreadable") return;
+
+      const existing = normalize_pin(read);
+
+      if (existing && (!committed || existing.committed_at !== undefined)) {
+        return;
+      }
+
+      const now = Date.now();
 
       await write_contact_entry(prefix, slot, {
-        pinned_at: Date.now(),
+        pinned_at: existing?.pinned_at ?? now,
+        ...(committed ? { committed_at: now } : {}),
       } satisfies StoredLaneSenderPin);
     });
   } catch {
@@ -136,8 +156,21 @@ export function lookup_lane_sender_pin(
   return lookup_pin(LANE_SENDER_PIN_PREFIX, sender_email);
 }
 
-export function pin_lane_sender(sender_email: string): Promise<void> {
-  return write_pin(LANE_SENDER_PIN_PREFIX, sender_email);
+export function pin_lane_sender(
+  sender_email: string,
+  committed = false,
+): Promise<void> {
+  return write_pin(LANE_SENDER_PIN_PREFIX, sender_email, committed);
+}
+
+export function lookup_lane_commit_pin(
+  sender_email: string,
+): Promise<LaneSenderPin> {
+  return lookup_pin(
+    LANE_SENDER_PIN_PREFIX,
+    sender_email,
+    (pin) => pin.committed_at !== undefined,
+  );
 }
 
 export function lookup_lane_key_pin(

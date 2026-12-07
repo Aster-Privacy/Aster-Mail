@@ -87,6 +87,7 @@ import {
 } from "@/services/read_intent";
 import { ignore_error } from "@/lib/ignore_error";
 import { report_spam_with_retract } from "@/components/email/viewer_shared/report_phishing";
+import { is_spam_reportable, spam_reportable_only } from "@/lib/utils";
 
 export function build_core_context_menu_actions(
   params: UseContextMenuActionsParams,
@@ -366,10 +367,11 @@ export function build_core_context_menu_actions(
   };
 
   const handle_spam = async (email: InboxEmail) => {
+    if (!is_spam_reportable(email)) return;
     const sender = email.sender_email;
     const same_sender_emails =
       sender && !is_outgoing && email.item_type !== "sent"
-        ? get_emails().filter(
+        ? spam_reportable_only(get_emails()).filter(
             (e) => e.sender_email === sender && e.id !== email.id && !e.is_spam,
           )
         : [];
@@ -475,6 +477,7 @@ export function build_core_context_menu_actions(
     const is_received = email.item_type === "received";
     const conversation_options = {
       thread_token: email.thread_token,
+      thread_message_count: email.thread_message_count,
       grouped_count: email.grouped_email_ids?.length,
       conversation_grouping: preferences.conversation_grouping,
       acted_id: email.id,

@@ -149,7 +149,7 @@ describe("mbox with label headers", () => {
     expect(classify_import_email(by_name(s, "custom_archived"))).toMatchObject({
       is_archived: false,
       custom_labels: ["Work"],
-      tag_names: [],
+      tag_names: ["Work"],
     });
     expect(classify_import_email(by_name(s, "nested")).custom_labels).toEqual([
       "Clients/Acme/2025",
@@ -165,7 +165,7 @@ describe("mbox with label headers", () => {
     ).toEqual(["\u00c9t\u00e9, 2025"]);
     expect(
       classify_import_email(by_name(s, "encoded_comma")).tag_names,
-    ).toEqual(["Work"]);
+    ).toEqual(["Été, 2025", "Work"]);
   });
 
   it("keeps extra labels as Aster labels", async () => {
@@ -174,7 +174,7 @@ describe("mbox with label headers", () => {
     );
 
     expect(d.custom_labels).toEqual(["Work"]);
-    expect(d.tag_names).toEqual(["Travel"]);
+    expect(d.tag_names).toEqual(["Work", "Travel"]);
     expect(d.is_read).toBe(true);
   });
 
@@ -231,7 +231,14 @@ describe("mbox with label headers", () => {
       "Caf\u00e9 Orders",
       "\u00c9t\u00e9, 2025",
     ]);
-    expect(extract_source_tags(s)).toEqual(["Work", "Travel"]);
+    expect(extract_source_tags(s)).toEqual([
+      "Work",
+      "Clients/Acme/2025",
+      "Taxes, 2025",
+      "Travel",
+      "Café Orders",
+      "Été, 2025",
+    ]);
 
     const folders = new Map([
       ["work", "tok_work"],
@@ -244,7 +251,10 @@ describe("mbox with label headers", () => {
     const multiple = by_name(s, "multiple");
 
     expect(folder_for_email(multiple, folders)).toBe("tok_work");
-    expect(tag_tokens_for_email(multiple, tags)).toEqual(["tag_travel"]);
+    expect(tag_tokens_for_email(multiple, tags)).toEqual([
+      "tag_work",
+      "tag_travel",
+    ]);
     expect(
       import_placement_flags(classify_import_email(multiple), true, "archive"),
     ).toEqual({});

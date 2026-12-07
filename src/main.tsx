@@ -157,6 +157,9 @@ install_dom_mutation_tolerance((kind) =>
 capture_handoff_grant();
 capture_support_return();
 capture_link_commitment(true);
+void import("@/services/crypto/vault_key_recovery")
+  .then((module) => module.start_identity_text_recovery())
+  .catch((caught) => ignore_error("main", caught));
 
 initialize_capacitor().catch((e) => {
   if (import.meta.env.DEV) console.error(e);

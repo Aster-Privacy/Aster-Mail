@@ -22,7 +22,7 @@ import type { EncryptedVault } from "./key_manager_core";
 import type { MailItem } from "@/services/api/mail";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 vi.mock("./vault_level2", () => ({
   is_level2_admitted: () => false,
@@ -345,8 +345,9 @@ describe("finishing the legacy mail pass", () => {
     const first = make_deps([item("a", garbage)]);
 
     expect(await run_mail_legacy_migration(OWNER, first)).toBe("done");
-    expect(read_mail_legacy_migration_state(first.store, OWNER).unreadable_ids)
-      .toEqual(["a"]);
+    expect(
+      read_mail_legacy_migration_state(first.store, OWNER).unreadable_ids,
+    ).toEqual(["a"]);
 
     reset_mail_legacy_retirement();
 

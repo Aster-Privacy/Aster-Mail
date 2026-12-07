@@ -18,7 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { sha256 } from "@noble/hashes/sha256";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 export const GUARD_ACTION = {
   enroll: 1,
@@ -115,7 +115,9 @@ export function keys_digest(
 
   require_len(action, ACTION_PK_LEN);
 
-  return sha256(concat_bytes(KEYS_DOMAIN, ed25519_pk, mlkem_pk, x25519_pk, action));
+  return sha256(
+    concat_bytes(KEYS_DOMAIN, ed25519_pk, mlkem_pk, x25519_pk, action),
+  );
 }
 
 export function compress_p256(raw65: Uint8Array): Uint8Array {
@@ -141,7 +143,9 @@ export function approve_subject(
   require_len(digest, 32);
   const rid = request_id ? uuid_bytes(request_id) : new Uint8Array(16);
 
-  return sha256(concat_bytes(APPROVE_DOMAIN, rid, digest, Uint8Array.of(number)));
+  return sha256(
+    concat_bytes(APPROVE_DOMAIN, rid, digest, Uint8Array.of(number)),
+  );
 }
 
 export function id_subject(id: string): Uint8Array {
@@ -159,12 +163,19 @@ function u32_le(value: number): Uint8Array {
   return out;
 }
 
-export function switches_subject(switches: number, hold_scopes: number): Uint8Array {
-  return sha256(concat_bytes(SWITCHES_DOMAIN, u32_le(switches), u32_le(hold_scopes)));
+export function switches_subject(
+  switches: number,
+  hold_scopes: number,
+): Uint8Array {
+  return sha256(
+    concat_bytes(SWITCHES_DOMAIN, u32_le(switches), u32_le(hold_scopes)),
+  );
 }
 
 export function rescue_rotate_subject(normalized_code: string): Uint8Array {
-  return sha256(concat_bytes(RESCUE_ROTATE_DOMAIN, encoder.encode(normalized_code)));
+  return sha256(
+    concat_bytes(RESCUE_ROTATE_DOMAIN, encoder.encode(normalized_code)),
+  );
 }
 
 export function is_guard_number(number: number): boolean {

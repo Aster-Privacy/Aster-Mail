@@ -75,6 +75,7 @@ import {
 } from "@/services/read_intent";
 import { ignore_error } from "@/lib/ignore_error";
 import { compare_timestamps_desc } from "@/utils/email_timestamp";
+import { is_spam_reportable } from "@/lib/utils";
 import { unarchive_keeps_row } from "./view_membership";
 import { grow_list_total } from "./email_list_helpers";
 
@@ -216,6 +217,7 @@ export function use_email_list_actions({
         const new_read_state = !email.is_read;
         const conversation_options = {
           thread_token: email.thread_token,
+          thread_message_count: email.thread_message_count,
           grouped_count: email.grouped_email_ids?.length,
           conversation_grouping,
           acted_id: id,
@@ -466,6 +468,9 @@ export function use_email_list_actions({
   const mark_spam = useCallback(
     async (id: string) => {
       const email = state.emails.find((e) => e.id === id);
+
+      if (email && !is_spam_reportable(email)) return;
+
       const is_received = email?.item_type === "received";
       const should_adjust_unread = is_received && !email?.is_read;
       const all_ids =

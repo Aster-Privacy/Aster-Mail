@@ -34,6 +34,7 @@ export const ru = {
     safety_number_mark_verified: "Отметить как подтверждённый",
     safety_number_clear: "Снять подтверждение",
     safety_number_save_failed: "Подтверждение не сохранено. Повторите попытку.",
+    safety_number_unbound: "Вы пока не можете подтвердить этот код безопасности: ключи шифрования этого контакта не совпадают с его аккаунтом. Отправьте ему сообщение и повторите попытку.",
     couldnt_load: "Не удалось загрузить.",
     try_again_action: "Повторить",
     merge_primary_label: "Основной",
@@ -1325,6 +1326,14 @@ export const ru = {
     all_accounts: "Все аккаунты",
     failed_to_rotate_keys:
       "Обновление ключей не завершилось. Попробуйте снова. Старые ключи по-прежнему работают, а ваши данные в безопасности.",
+    rotation_plan_required:
+      "Ваш тариф не включает пользовательскую ротацию ключей. Перейдите на другой тариф, чтобы обновить ключи.",
+    rotation_keys_rejected:
+      "Aster не смог принять новые ключи. Перезагрузите приложение и повторите попытку.",
+    rotation_server_unavailable:
+      "Не удалось связаться с Aster. Проверьте подключение и повторите попытку.",
+    rotation_key_generation_failed:
+      "Устройству не удалось создать новые ключи. Закройте другие вкладки и повторите попытку.",
     read: "Прочитано",
     or_conjunction: "или",
     press_label: "Нажмите",
@@ -1921,6 +1930,10 @@ export const ru = {
       "Aster шифрует вашу почту вашим паролем, поэтому никто не сможет сбросить его за вас. Добавьте резервный адрес, чтобы сохранить доступ.",
     recovery_reminder_action: "Добавить резервный адрес",
     recovery_reminder_later: "Позже",
+    two_factor_prompt_banner:
+      "Защитите свой аккаунт с помощью двухфакторной аутентификации.",
+    two_factor_prompt_action: "Включить",
+    two_factor_prompt_later: "Не сейчас",
     recovery_codes_reminder_title: "Сохраните коды восстановления",
     recovery_codes_reminder_body:
       "Aster шифрует вашу почту вашим паролем, поэтому никто не сможет сбросить его за вас. Коды восстановления остаются единственным способом вернуться к зашифрованной почте.",
@@ -4575,6 +4588,8 @@ export const ru = {
       "Эта сессия началась в другой сети или в другом браузере, поэтому Aster Mail не изменил ваш пароль. Чтобы изменить его, выйдите из аккаунта, войдите снова и повторите попытку.",
     password_change_identity_continuity_required:
       "Aster Mail не изменил ваш пароль, потому что это удалило бы ключи шифрования, нужные вашим старым сообщениям. Чтобы повторить попытку, выйдите из аккаунта, войдите снова и смените пароль.",
+    password_change_data_not_carried:
+      "Aster Mail не изменил пароль, потому что часть ваших зашифрованных данных не удалось перенести. Ничего не потеряно. Чтобы повторить попытку, выйдите, войдите снова и смените пароль.",
     password_change_vault_changed:
       "Ваши ключи шифрования изменились на другом устройстве, пока вы меняли пароль, поэтому Aster Mail не изменил его. Повторите попытку.",
     password_change_code_hint:
@@ -4874,6 +4889,9 @@ export const ru = {
       "Выберите цвет текста по умолчанию",
     compose_default_font_color_theme: "Цвет темы",
     compose_default_font_color_reset: "Использовать цвет темы",
+    compose_spellcheck: "Проверка орфографии",
+    compose_spellcheck_description:
+      "Подчеркивает слова с ошибками в теме и тексте письма во время ввода.",
     reply_defaults_title: "Ответы",
     reply_defaults_description: "Выберите, с чего начинается новый ответ.",
     reply_include_quoted: "Включать цитируемый текст",
@@ -6013,6 +6031,57 @@ export const ru = {
     special_offer_billing_period: "Период оплаты",
     special_offer_black_friday_title: "Чёрная пятница: скидка {{percent}}% на {{months}} месяцев",
     special_offer_black_friday_body: "Выберите любой годовой тариф или любой месячный тариф, кроме Star, со скидкой {{percent}}% на первые {{months}} месяцев.",
+    holiday_offer_hero_off: "СКИДКА",
+    holiday_offer_hero_gift: "на подаренный год Aster",
+    holiday_offer_hero_first_months: "на первые {{months}} мес.",
+    holiday_offer_title: "Праздничное предложение: скидка {{percent}}% на {{months}} мес.",
+    holiday_offer_body: "Получите скидку {{percent}}% на первые {{months}} мес. любого годового тарифа или любого месячного тарифа, кроме Star.",
+    holiday_offer_mode_label: "Для кого предложение",
+    holiday_offer_for_me: "Для себя",
+    holiday_offer_as_gift: "В подарок",
+    holiday_gift_title: "Праздничный подарок: скидка {{percent}}% на год Aster",
+    holiday_gift_body: "Подарите год Aster со скидкой {{percent}}%. Вы платите один раз, и весь год принадлежит получателю.",
+    holiday_gift_choose_plan: "Выберите тариф для подарка",
+    holiday_gift_for_one_year: "на 1 год",
+    holiday_gift_cta: "Подарить {{plan}} за {{price}}",
+    holiday_gift_fine_print: "Вы платите один раз, без продления. Вы получите ссылку на подарок для отправки, действующую {{months}} мес. тарифа.",
+    gift_error_limit_reached: "Вы купили максимальное число подарков по этому предложению.",
+    gift_error_checkouts_open: "У вас несколько незавершенных покупок подарков. Повторите попытку позже.",
+    gift_error_unavailable: "Подарки сейчас недоступны.",
+    gift_error_already_redeemed: "Этот подарок уже активирован.",
+    gift_error_void: "Этот подарок больше не действителен.",
+    gift_error_not_found: "Ссылка на подарок недействительна. Убедитесь, что вы скопировали ссылку полностью.",
+    gift_error_own_purchase: "Нельзя активировать подарок, который вы купили. Отправьте ссылку получателю.",
+    gift_error_recipient_has_plan: "У этого аккаунта уже есть платный тариф. Чтобы использовать подарок, войдите в аккаунт с бесплатным тарифом.",
+    gift_error_generic: "Что-то пошло не так. Повторите попытку.",
+    gift_status_ready: "Готов к отправке",
+    gift_status_redeemed: "Активирован",
+    gift_status_void: "Недействителен",
+    gift_link_copied: "Ссылка на подарок скопирована",
+    gift_row_title: "{{plan}} на {{months}} мес.",
+    gift_copy_link: "Копировать ссылку",
+    gift_buy_unavailable: "Подарки сейчас не продаются.",
+    gift_purchase_received: "Спасибо за покупку. Ссылка на подарок скоро появится здесь.",
+    gift_purchase_cancelled: "Оплата отменена. Деньги не списаны.",
+    gift_back_to_mail: "Назад в Mail",
+    gift_page_title: "Подарки",
+    gift_page_body: "Отправьте каждую ссылку на подарок ее получателю. Он активирует подарок после входа в Aster.",
+    gift_pending: "Платеж подтверждается. Ссылка на подарок скоро появится здесь.",
+    gift_list_empty: "Вы еще не покупали подарки.",
+    gift_buy_title: "Сделать подарок",
+    gift_redeem_unavailable_title: "Этот подарок недоступен",
+    gift_redeemed_title: "Теперь у вас {{plan}}",
+    gift_redeemed_body: "Подарок действует следующие {{months}} мес.",
+    gift_open_mail: "Открыть Aster Mail",
+    gift_redeem_title: "Вам подарили Aster {{plan}}",
+    gift_redeem_body: "Вам подарили {{months}} мес. Aster {{plan}}. Активировать подарок можно в аккаунте с бесплатным тарифом.",
+    gift_redeem_cta: "Активировать подарок",
+    gift_redeem_fine_print: "Подарок применяется к аккаунту, в который вы вошли.",
+    gift_create_account: "Создать аккаунт",
+    gift_sign_in: "Войти",
+    gift_billing_entry_title: "Подарите Aster",
+    gift_billing_entry_body: "Купите год Aster для другого человека и отправьте ему ссылку на подарок.",
+    gift_billing_entry_cta: "Сделать подарок",
     special_offer_ends_in: "Заканчивается через {{time}}",
     special_offer_not_on_star_monthly: "Недоступно для месячного тарифа Star",
     special_offer_renews_at: "Продлевается по цене {{price}} через {{months}} месяцев",
@@ -7272,7 +7341,15 @@ export const ru = {
     cancel_reason_bugs: "Слишком много ошибок или проблем",
     cancel_reason_privacy_trust: "Сомнения в приватности или доверии",
     cancel_reason_just_testing: "Просто пробовал",
-    cancel_reason_other: "Другое",
+    cancel_reason_other: "Другая причина",
+    cancel_reason_delivery_problems: "Проблемы с доставкой писем",
+    cancel_reason_payment_issue: "Проблемы с оплатой или счетами",
+    cancel_reason_no_auto_renew: "Не хочу автоматического продления",
+    cancel_reason_duplicate_account: "У меня есть другой аккаунт Aster",
+    cancel_reason_placeholder_delivery_problems: "Какие письма не отправились или не дошли?",
+    cancel_reason_placeholder_payment_issue: "Что пошло не так с оплатой?",
+    cancel_reason_placeholder_no_auto_renew: "Как вам было бы удобнее платить?",
+    cancel_reason_placeholder_duplicate_account: "Почему вы оставляете другой аккаунт?",
     cancel_reason_text_placeholder: "Хотите что-то добавить? (необязательно)",
     cancel_reason_placeholder_too_expensive:
       "Какая цена показалась бы вам справедливой?",
@@ -7860,6 +7937,10 @@ export const ru = {
     plan_change_confirm_description:
       "Переход на {{plan}}. Оставшееся время текущего тарифа будет зачтено в новый план.",
     plan_change_credit: "Кредит с текущего тарифа",
+    yearly_switch_description: "Ваш тариф сейчас переходит на годовую оплату. Сегодня вы платите годовую цену за вычетом кредита за неиспользованную часть этого месяца.",
+    yearly_switch_credit: "Кредит за оставшуюся часть месяца",
+    yearly_switch_discount_ends: "Ваша текущая скидка не переносится на годовую оплату, поэтому сумма выше её не учитывает.",
+    yearly_switch_preview_failed: "Не удалось загрузить сумму к оплате сегодня. Закройте это окно и попробуйте снова.",
     plan_change_due_today: "К оплате сегодня",
     plan_change_preview_failed:
       "Не удалось загрузить расчёт стоимости. Попробуйте ещё раз.",
@@ -11019,6 +11100,14 @@ export const ru = {
     category_future_done_many: "Будущие письма от этих отправителей ({{count}}) будут попадать в «{{category}}».",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad и Android",
+    mail_desktop_platforms: "Windows, Mac и Linux",
+    download_apps_sync_note: "Почта, контакты и настройки синхронизируются на всех устройствах, где вы входите в аккаунт.",
+    custom_domain_later_note: "Добавить домен можно позже в настройках.",
+    notifications_private_note: "Выбрать, какие уведомления получать, можно в любое время в настройках.",
+    turn_on_notifications: "Включить уведомления",
+    recovery_codes_only_way: "Aster не видит ваш пароль и не может читать вашу почту. Если вы забудете пароль, эти коды понадобятся для восстановления аккаунта.",
+    password_requirements: "Требования к паролю",
     account_chooser_title: "Выберите аккаунт",
     account_chooser_body: "Этот адрес не соответствует ни одному аккаунту, в который выполнен вход на этом устройстве. Выберите аккаунт, чтобы продолжить.",
     account_chooser_empty: "На этом устройстве нет аккаунтов, в которые выполнен вход.",
@@ -11145,14 +11234,16 @@ export const ru = {
     switch_domain: "Сменить домен",
     sign_in_domain_hint:
       "Выберите домен вашего адреса. Если не уверены, подойдёт любой из двух.",
+    terms_footer_continue: "Продолжая, вы подтверждаете, что прочитали и принимаете следующие документы Aster:",
     terms_footer_next:
       "Нажимая «Далее», вы подтверждаете, что прочитали и принимаете следующие документы Aster:",
     create_a_password: "Создайте пароль",
     recommend_strong_password:
-      "Используйте не менее 8 символов. Более длинный пароль с разными символами надежнее.",
+      "Используйте не менее 12 символов, включая заглавные и строчные буквы и цифру.",
     downloading: "Скачивание...",
     copy_key: "Копировать ключ",
     copy_codes: "Копировать коды",
+    copy_codes_to_clipboard: "Копировать в буфер обмена",
     password_recovery_email: "Почта для восстановления пароля",
     recovery_email_step_desc:
       "Добавьте адрес электронной почты, чтобы вернуться в аккаунт, если потеряете коды восстановления.",
@@ -11206,11 +11297,12 @@ export const ru = {
     password_max_length_register: "Используйте менее 128 символов.",
     password_invalid_chars: "Используйте только стандартные символы клавиатуры.",
     password_error_length: "Используйте не менее 8 символов в пароле.",
+    password_error_length_register: "Используйте не менее 12 символов в пароле.",
     complete_captcha_first: "Пройдите проверку безопасности, чтобы продолжить.",
     password_error_uppercase: "Добавьте хотя бы одну заглавную букву.",
     password_error_lowercase: "Добавьте хотя бы одну строчную букву.",
     password_error_number: "Добавьте хотя бы одну цифру.",
-    password_rule_length: "Не менее 8 символов",
+    password_rule_length: "Не менее 12 символов",
     password_rule_case: "Заглавные и строчные буквы",
     password_rule_number: "Хотя бы одна цифра",
     passwords_match: "Пароли совпадают",
@@ -11477,6 +11569,10 @@ export const ru = {
       "На каждом устройстве можно создать определенное число бесплатных аккаунтов, и на этом устройстве лимит исчерпан. Чтобы продолжить, войдите в существующий аккаунт или улучшите тариф одного из своих аккаунтов, чтобы добавить новые.",
     install_limit_sign_in: "Войти",
     install_limit_upgrade: "Улучшить",
+    onboarding_address_label: "Ваш адрес Aster",
+    onboarding_address_subtitle: "Выберите адрес, с которого вы отправляете и получаете почту. Другие адреса можно добавить позже.",
+    install_limit_sign_in_desc: "Используйте аккаунт, который у вас уже есть.",
+    install_limit_upgrade_desc: "Платные тарифы позволяют создать больше аккаунтов на этом устройстве. Войдите и выберите тариф.",
     sign_up_temporarily_unavailable:
       "Регистрация временно недоступна. Попробуйте снова через несколько минут.",
     account_created_sign_in_pending:
@@ -11904,6 +12000,8 @@ export const ru = {
       "Пароль сообщения слишком слабый, поэтому сообщение не было отправлено. Используйте не менее 12 символов, включая цифру, специальный символ или заглавные и строчные буквы.",
     recipient_key_untrusted:
       "Ключ шифрования получателя изменился, поэтому сообщение не было отправлено. Чтобы отправить его, подтвердите изменение с этим человеком другим способом, затем выберите «Доверять новому ключу».",
+    recipient_handshake_weaker:
+      "Ключи шифрования получателя теперь обеспечивают более слабую защиту, чем раньше, поэтому сообщение не было отправлено. Попросите этого человека открыть Aster или обновить приложение, затем повторите попытку.",
     sent_copy_keys_missing:
       "У вашего аккаунта нет опубликованных ключей шифрования, поэтому копия этого письма в папке «Отправленные» может не открыться на других устройствах.",
     recipient_lane_key_refused:
@@ -12011,6 +12109,8 @@ export const ru = {
       "На нашей стороне что-то пошло не так. Попробуйте снова чуть позже.",
     invalid_request:
       "Не удалось обработать этот запрос. Обновите страницу и попробуйте снова.",
+    saved_accounts_unavailable:
+      "Aster сейчас не может прочитать сохранённые аккаунты. Они по-прежнему на этом устройстве.",
     session_identity_mismatch:
       "На этом устройстве был выполнен вход в другую учётную запись, поэтому Aster завершил сеанс, чтобы разделить учётные записи. Войдите снова. Ваши данные не изменились.",
     vault_rolled_back:
@@ -12051,6 +12151,8 @@ export const ru = {
       "Ваша сессия завершилась. Чтобы продолжить, введите пароль. Ваша работа сохранена.",
     session_expired_send:
       "Сессия завершилась до отправки письма. Чтобы отправить его, войдите снова. Черновик сохранён.",
+    send_verification_required:
+      "Пройдите проверку, чтобы отправить это письмо. Черновик сохранен.",
     storage_compromised:
       "Зашифрованные данные на этом устройстве не соответствуют ожиданиям Aster, что может указывать на вмешательство. Выйдите и снова войдите. Если предупреждение повторится, немедленно напишите на hello@astermail.org. Ваши данные на сервере не изменились.",
     unexpected_error: "Что-то пошло не так. Попробуйте снова.",
@@ -12650,8 +12752,6 @@ export const ru = {
       "Спасибо. Ваш отзыв помогает улучшать Aster Mail, и мы читаем каждый ответ.",
   },
   calendar: {
-    beta_waitlist_title: "Aster Calendar",
-    beta_waitlist_tag: "Бета",
     panel_open_calendar: "Открыть Календарь",
     panel_load_failed: "Не удалось загрузить календарь.",
     panel_try_again: "Повторить",
@@ -12677,49 +12777,11 @@ export const ru = {
     panel_show_month: "Показать месяц",
     panel_hide_month: "Скрыть месяц",
     panel_empty_day: "Ничего не запланировано. Чтобы добавить событие, нажмите на время.",
+    panel_upcoming: "Предстоящие",
+    birthday_title: "День рождения: {{name}}",
     panel_save_failed: "Не удалось сохранить событие. Повторите попытку.",
     panel_show_less: "Свернуть",
     panel_timeline_hint: "Шкала дня. Чтобы добавить событие, нажмите на время или проведите по нему.",
-    beta_waitlist_start: "Бета-версия, как ожидается, начнётся 1 ноября.",
-    beta_waitlist_features_title: "Что входит",
-    beta_waitlist_info_title: "О бета-версии Календаря",
-    beta_waitlist_info_body:
-      "Aster Calendar является зашифрованным календарём для вашего аккаунта Aster. Когда освободится место, Календарь включится в вашем аккаунте и появится на боковой панели. Вы можете покинуть лист ожидания в любой момент.",
-    beta_waitlist_privacy:
-      "Ваши события и календари шифруются на вашем устройстве, поэтому прочитать их можете только вы. Лист ожидания хранит только анонимную метку, а не ваш адрес, и удаляется после запуска.",
-    beta_waitlist_heading: "Попробуйте Aster Calendar раньше всех",
-    beta_waitlist_body:
-      "Встаньте в лист ожидания, чтобы получить ранний доступ. Когда подойдет ваша очередь, Calendar включится в вашем аккаунте.",
-    beta_waitlist_icon_note: "Этот значок временный.",
-    beta_waitlist_feature_encrypted: "Сквозное шифрование",
-    beta_waitlist_feature_encrypted_body:
-      "Ваши события защищены теми же ключами, что и почта.",
-    beta_waitlist_feature_devices: "В браузере и на Android",
-    beta_waitlist_feature_devices_body:
-      "Расписание синхронизируется на всех ваших устройствах.",
-    beta_waitlist_feature_booking: "Страницы бронирования",
-    beta_waitlist_feature_booking_body:
-      "Поделитесь ссылкой, чтобы другие могли записаться к вам.",
-    beta_waitlist_feature_invites: "Приглашения на события",
-    beta_waitlist_feature_invites_body:
-      "Приглашайте гостей по почте и сообщайте им об изменениях планов.",
-    beta_waitlist_feature_reminders: "Напоминания",
-    beta_waitlist_feature_reminders_body:
-      "Получайте уведомление перед началом каждого события.",
-    beta_waitlist_feature_recurring: "Повторяющиеся события",
-    beta_waitlist_feature_recurring_body:
-      "Повторяйте события ежедневно, еженедельно, ежемесячно, ежегодно или по своему расписанию.",
-    beta_waitlist_feature_import: "Импорт календаря",
-    beta_waitlist_feature_import_body:
-      "Перенесите события из любого файла .ics.",
-    beta_waitlist_apply: "Встать в лист ожидания",
-    beta_waitlist_joined: "Вы в листе ожидания",
-    beta_waitlist_joined_body:
-      "Спасибо, что присоединились. Когда подойдет ваша очередь, Calendar включится в вашем аккаунте автоматически.",
-    beta_waitlist_leave: "Покинуть лист ожидания",
-    beta_waitlist_failed:
-      "Не удалось обновить лист ожидания. Повторите попытку.",
-    beta_waitlist_retry: "Повторить",
     invite_yes: "Да",
     invite_maybe: "Возможно",
     invite_no: "Нет",
@@ -13553,6 +13615,7 @@ export const ru = {
     plain_text_compose_label: "простой текст, форматированный текст, html, формат, написание",
     compose_default_font_size: "размер шрифта, размер текста, написание, шрифт по умолчанию",
     compose_default_font_color: "цвет шрифта, цвет текста, написание, цвет по умолчанию",
+    compose_spellcheck: "орфография, проверка орфографии, красное подчеркивание, опечатки, spelling",
     reply_defaults_title: "ответ, ответы, цитирование",
     reply_include_quoted: "цитата, цитируемый текст, исходное письмо, ответ",
     reply_prefix_subject: "re, префикс темы, тема ответа, добавить Re:",

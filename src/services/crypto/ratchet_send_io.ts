@@ -30,6 +30,7 @@ import { lookup_lane_key_pin, pin_lane_key } from "./ratchet_lane_sender_pin";
 import {
   seal_recovery_lane,
   RecoveryLaneSenderKeyMissingError,
+  type LanePlaintext,
   type RecoveryLaneData,
   type RecoveryLaneRecipientKeys,
   type RecoveryLaneTranscript,
@@ -99,14 +100,17 @@ async function healed_sender_identity(
 }
 
 export async function seal_lane_with_heal(
-  message_key: string,
+  message_key: LanePlaintext,
   conversation_id: string,
   sender_identity: SenderIdentity,
   recipient_email: string,
   recipient: RecoveryLaneRecipientKeys,
   transcript: RecoveryLaneTranscript,
 ): Promise<RecoveryLaneData | undefined> {
-  const lane_key = await fetch_recipient_lane_key(recipient.identity_public);
+  const lane_key = await fetch_recipient_lane_key(
+    recipient.identity_public,
+    recipient_email,
+  );
 
   if (lane_key) {
     await pin_lane_key(recipient_email);

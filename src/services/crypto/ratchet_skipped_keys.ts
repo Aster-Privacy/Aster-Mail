@@ -1,0 +1,165 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import type { RatchetState, SkippedMessageKey } from "./double_ratchet";
+
+import { sha256 } from "@noble/hashes/sha2.js";
+
+import { array_to_base64 } from "./base64";
+import { MAX_TOTAL_SKIPPED_KEYS } from "./ratchet_state_shape";
+
+export const SKIPPED_KEY_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+export const MAX_UNBOUND_SKIP = 100;
+export const MESSAGE_SKIP_BUDGET = 3 * 1000;
+
+const SKIP_BUDGET_TTL_MS = 60_000;
+const MAX_SKIP_BUDGET_ENTRIES = 512;
+
+const spent_skip_budget = new Map<string, { spent: number; at: number }>();
+
+export interface SkipBudgetSubject {
+  nonce: string;
+  ciphertext: string;
+}
+
+function skip_budget_key(message: SkipBudgetSubject): string {
+  return array_to_base64(
+    sha256(
+      new TextEncoder().encode(
+        JSON.stringify([message.nonce, message.ciphertext]),
+      ),
+    ),
+  );
+}
+
+function prune_skip_budget(now: number): void {
+  for (const [key, entry] of spent_skip_budget) {
+    if (now - entry.at > SKIP_BUDGET_TTL_MS) spent_skip_budget.delete(key);
+  }
+  while (spent_skip_budget.size >= MAX_SKIP_BUDGET_ENTRIES) {
+    const oldest = spent_skip_budget.keys().next().value;
+
+    if (oldest === undefined) break;
+    spent_skip_budget.delete(oldest);
+  }
+}
+
+export class SkipBudgetError extends Error {
+  constructor() {
+    super("Skip budget for this message is used up");
+    this.name = "SkipBudgetError";
+  }
+}
+
+type ChainView = Pick<RatchetState, "dh_remote_public" | "received_chains">;
+
+export function skipped_key_id(key: SkippedMessageKey): string {
+  return `${key.dh_public}:${key.message_number}`;
+}
+
+export function clamp_skipped_timestamps(
+  keys: SkippedMessageKey[],
+  now: number,
+): SkippedMessageKey[] {
+  return keys.map((key) =>
+    key.timestamp > now ? { ...key, timestamp: now } : key,
+  );
+}
+
+function chain_ranks(state: ChainView): Map<string, number> {
+  const ranks = new Map<string, number>();
+  const chains = state.received_chains ?? [];
+
+  chains.forEach((chain, index) => ranks.set(chain.dh_public, index + 1));
+
+  if (state.dh_remote_public !== null) {
+    ranks.set(state.dh_remote_public, chains.length + 1);
+  }
+
+  return ranks;
+}
+
+export function order_skipped_keys(
+  keys: SkippedMessageKey[],
+  state: ChainView,
+): SkippedMessageKey[] {
+  const ranks = chain_ranks(state);
+
+  return [...keys].sort(
+    (a, b) =>
+      (ranks.get(a.dh_public) ?? 0) - (ranks.get(b.dh_public) ?? 0) ||
+      a.message_number - b.message_number,
+  );
+}
+
+export function prune_skipped_keys(
+  keys: SkippedMessageKey[],
+  state: ChainView,
+  now: number,
+  cap = MAX_TOTAL_SKIPPED_KEYS,
+): SkippedMessageKey[] {
+  const cutoff = now - SKIPPED_KEY_RETENTION_MS;
+  const fresh = clamp_skipped_timestamps(keys, now).filter(
+    (key) => key.timestamp > cutoff,
+  );
+  const ordered = order_skipped_keys(fresh, state);
+
+  return ordered.slice(Math.max(0, ordered.length - cap));
+}
+
+export function keep_existing_skipped_keys(
+  before: SkippedMessageKey[],
+  after: SkippedMessageKey[],
+  state: ChainView,
+  cap = MAX_TOTAL_SKIPPED_KEYS,
+): SkippedMessageKey[] {
+  const known = new Set(before.map(skipped_key_id));
+  const added = order_skipped_keys(
+    after.filter((key) => !known.has(skipped_key_id(key))),
+    state,
+  );
+  const kept = before.map((key) => ({ ...key }));
+
+  return [...kept, ...added.slice(0, Math.max(0, cap - kept.length))];
+}
+
+export function consume_skip_budget(
+  message: SkipBudgetSubject,
+  cost: number,
+): boolean {
+  if (cost < 0) return false;
+
+  const now = Date.now();
+  const key = skip_budget_key(message);
+  const current = spent_skip_budget.get(key);
+  const spent =
+    current && now - current.at <= SKIP_BUDGET_TTL_MS ? current.spent : 0;
+
+  if (spent + cost > MESSAGE_SKIP_BUDGET) return false;
+
+  spent_skip_budget.delete(key);
+  prune_skip_budget(now);
+  spent_skip_budget.set(key, {
+    spent: spent + cost,
+    at: current && spent > 0 ? current.at : now,
+  });
+
+  return true;
+}

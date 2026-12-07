@@ -735,7 +735,7 @@ export function BehaviorSection() {
             { value: "right", label: t("settings.thread_count_right") },
           ]}
           title={t("settings.thread_count_position")}
-          value={preferences.thread_count_position ?? "right"}
+          value={preferences.thread_count_position ?? "left"}
         />
 
         <SettingToggleRow

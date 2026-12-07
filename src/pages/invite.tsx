@@ -179,20 +179,20 @@ export default function InvitePage() {
         >
           {storage_bonus ? (
             <>
-              <p className="text-lg font-bold text-white">
+              <p className="text-lg font-bold text-[var(--accent-fg,#ffffff)]">
                 {t("settings.invite_storage_line", { amount: bonus_amount })}
               </p>
-              <p className="text-sm text-white/75">
+              <p className="text-sm text-[var(--accent-fg,#ffffff)]/75">
                 {t("settings.invite_storage_note")}
               </p>
-              <p className="text-xs text-white/60 pt-1">
+              <p className="text-xs text-[var(--accent-fg,#ffffff)]/60 pt-1">
                 {t("settings.invite_discount_note", {
                   percent: INVITE_DISCOUNT_PERCENT,
                 })}
               </p>
             </>
           ) : (
-            <p className="text-lg font-bold text-white">
+            <p className="text-lg font-bold text-[var(--accent-fg,#ffffff)]">
               {t("settings.invite_discount_line", {
                 percent: INVITE_DISCOUNT_PERCENT,
               })}

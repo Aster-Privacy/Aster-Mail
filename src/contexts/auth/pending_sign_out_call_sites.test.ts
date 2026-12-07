@@ -107,6 +107,49 @@ describe("sign-out marker call sites", () => {
   });
 });
 
+describe("saved account list call sites", () => {
+  const provider = read("use_auth_provider_state.ts");
+  const account_state = read("use_auth_account_state.ts");
+
+  it("shows an error instead of switching while the list cannot be read", () => {
+    const body = body_of(
+      provider,
+      "const switch_to_account = useCallback(",
+      "await storage_switch_account(",
+    );
+
+    expect(body).toContain("if (accounts_storage_unreadable()) {");
+    expect(body).toContain('t("errors.saved_accounts_unavailable")');
+  });
+
+  it("keeps the stored list when the only readable account signs out", () => {
+    const logout = body_of(
+      provider,
+      "const logout = useCallback(",
+      "const logout_all_handler",
+    );
+
+    expect(logout).toContain("keeps_saved_list");
+    expect(logout).toContain("survivor_id: other?.id ?? null");
+    expect(logout).toContain(
+      "if (!keeps_survivor && !keeps_saved_list) mark_explicit_sign_out();",
+    );
+  });
+
+  it("does not erase local data on a mismatch while the list cannot be read", () => {
+    expect(
+      account_state.indexOf("if (accounts_storage_unreadable()) {"),
+    ).toBeGreaterThan(0);
+    expect(
+      account_state.indexOf("if (accounts_storage_unreadable()) {"),
+    ).toBeLessThan(
+      account_state.indexOf(
+        "await purge_all_local_data({ keep_device_recovery: true })",
+      ),
+    );
+  });
+});
+
 describe("account memory clearers", () => {
   it("drop the cached image proxy grant", () => {
     const stores = read("account_memory_stores.ts");

@@ -35,6 +35,7 @@ export const it = {
     safety_number_mark_verified: "Segna come verificato",
     safety_number_clear: "Rimuovi verifica",
     safety_number_save_failed: "La verifica non è stata salvata. Riprova.",
+    safety_number_unbound: "Non puoi ancora verificare questo numero di sicurezza perché le chiavi di crittografia di questo contatto non corrispondono al suo account. Inviagli un messaggio, poi riprova.",
     couldnt_load: "Impossibile caricare.",
     try_again_action: "Riprova",
     merge_primary_label: "Principale",
@@ -1343,6 +1344,14 @@ export const it = {
     all_accounts: "Tutti gli account",
     failed_to_rotate_keys:
       "Il rinnovo delle chiavi non è stato completato. Riprova. Le chiavi precedenti funzionano ancora e i tuoi dati sono al sicuro.",
+    rotation_plan_required:
+      "Il tuo piano non include la rotazione personalizzata delle chiavi. Passa a un piano superiore per ruotare le chiavi.",
+    rotation_keys_rejected:
+      "Aster non ha potuto accettare le nuove chiavi. Ricarica l'app e riprova.",
+    rotation_server_unavailable:
+      "Impossibile raggiungere Aster. Controlla la connessione e riprova.",
+    rotation_key_generation_failed:
+      "Il dispositivo non ha potuto creare le nuove chiavi. Chiudi le altre schede e riprova.",
     read: "Letta",
     or_conjunction: "o",
     press_label: "Premi",
@@ -2075,6 +2084,10 @@ export const it = {
       "Aster cifra la tua posta con la tua password, quindi nessuno può reimpostarla per te. Aggiungi un'email di recupero per mantenere l'accesso.",
     recovery_reminder_action: "Aggiungi email di recupero",
     recovery_reminder_later: "Più tardi",
+    two_factor_prompt_banner:
+      "Proteggi il tuo account con l'autenticazione a due fattori.",
+    two_factor_prompt_action: "Attiva",
+    two_factor_prompt_later: "Non ora",
     recovery_codes_reminder_title: "Salva i tuoi codici di recupero",
     recovery_codes_reminder_body:
       "Aster cifra la tua posta con la tua password, quindi nessuno può reimpostarla per te. I codici di recupero sono l'unico modo per tornare alla tua posta cifrata.",
@@ -4495,6 +4508,8 @@ export const it = {
       "Questa sessione è iniziata su una rete o un browser diverso, quindi Aster Mail non ha modificato la tua password. Per modificarla, esci, accedi di nuovo e riprova.",
     password_change_identity_continuity_required:
       "Aster Mail non ha modificato la tua password perché la modifica rimuoverebbe chiavi di crittografia necessarie ai tuoi messaggi meno recenti. Per riprovare, esci, accedi di nuovo e modifica la password.",
+    password_change_data_not_carried:
+      "Aster Mail non ha modificato la password perché alcuni dei tuoi dati cifrati non hanno potuto essere trasferiti. Non è andato perso nulla. Per riprovare, esci, accedi di nuovo e modifica la password.",
     password_change_vault_changed:
       "Le tue chiavi di crittografia sono cambiate su un altro dispositivo mentre cambiavi la password, quindi Aster Mail non l'ha cambiata. Riprova.",
     password_change_code_hint:
@@ -4844,6 +4859,9 @@ export const it = {
       "Scegli un colore del testo predefinito",
     compose_default_font_color_theme: "Predefinito del tema",
     compose_default_font_color_reset: "Usa il predefinito del tema",
+    compose_spellcheck: "Controllo ortografico",
+    compose_spellcheck_description:
+      "Sottolinea le parole scritte male nell'oggetto e nel messaggio mentre scrivi.",
     reply_defaults_title: "Risposte",
     reply_defaults_description: "Scegli come inizia una nuova risposta.",
     reply_include_quoted: "Includi il testo citato",
@@ -4936,6 +4954,10 @@ export const it = {
     plan_change_confirm_description:
       "Passa a {{plan}}. Il tempo rimanente del tuo piano attuale viene accreditato sul nuovo piano.",
     plan_change_credit: "Credito dal piano attuale",
+    yearly_switch_description: "Il tuo piano passa ora alla fatturazione annuale. Oggi paghi il prezzo annuale, meno un credito per la parte non utilizzata di questo mese.",
+    yearly_switch_credit: "Credito per il resto di questo mese",
+    yearly_switch_discount_ends: "Il tuo sconto attuale non vale per la fatturazione annuale, quindi l'importo sopra non lo include.",
+    yearly_switch_preview_failed: "Impossibile caricare l'importo dovuto oggi. Chiudi questa finestra e riprova.",
     plan_change_due_today: "Da pagare oggi",
     plan_change_preview_failed:
       "Impossibile caricare il dettaglio del prezzo. Riprova.",
@@ -5295,7 +5317,15 @@ export const it = {
     cancel_reason_bugs: "Troppi bug o problemi",
     cancel_reason_privacy_trust: "Dubbi su privacy o affidabilità",
     cancel_reason_just_testing: "Lo stavo solo provando",
-    cancel_reason_other: "Altro",
+    cancel_reason_other: "Un altro motivo",
+    cancel_reason_delivery_problems: "Problemi di recapito delle email",
+    cancel_reason_payment_issue: "Problemi di pagamento o fatturazione",
+    cancel_reason_no_auto_renew: "Non voglio il rinnovo automatico",
+    cancel_reason_duplicate_account: "Ho un altro account Aster",
+    cancel_reason_placeholder_delivery_problems: "Quali messaggi non sono stati inviati o non sono arrivati?",
+    cancel_reason_placeholder_payment_issue: "Cosa è andato storto con il pagamento?",
+    cancel_reason_placeholder_no_auto_renew: "Come preferiresti pagare?",
+    cancel_reason_placeholder_duplicate_account: "Perché tieni l'altro account?",
     cancel_reason_text_placeholder: "Vuoi aggiungere qualcosa? (facoltativo)",
     cancel_reason_placeholder_too_expensive:
       "Quale prezzo ti sarebbe sembrato giusto?",
@@ -7275,6 +7305,57 @@ export const it = {
     special_offer_billing_period: "Periodo di fatturazione",
     special_offer_black_friday_title: "Black Friday: {{percent}}% di sconto per {{months}} mesi",
     special_offer_black_friday_body: "Ottieni il {{percent}}% di sconto su qualsiasi piano annuale, o su qualsiasi piano mensile tranne Star, per i primi {{months}} mesi.",
+    holiday_offer_hero_off: "DI SCONTO",
+    holiday_offer_hero_gift: "su un anno di Aster in regalo",
+    holiday_offer_hero_first_months: "per i tuoi primi {{months}} mesi",
+    holiday_offer_title: "Offerta delle feste: {{percent}}% di sconto per {{months}} mesi",
+    holiday_offer_body: "Ottieni il {{percent}}% di sconto sui primi {{months}} mesi di qualsiasi piano annuale o di qualsiasi piano mensile tranne Star.",
+    holiday_offer_mode_label: "Per chi è l'offerta",
+    holiday_offer_for_me: "Per me",
+    holiday_offer_as_gift: "Come regalo",
+    holiday_gift_title: "Regalo delle feste: {{percent}}% di sconto su un anno di Aster",
+    holiday_gift_body: "Regala a qualcuno un anno di Aster con il {{percent}}% di sconto. Paghi una volta e l'anno intero è suo.",
+    holiday_gift_choose_plan: "Scegli un piano da regalare",
+    holiday_gift_for_one_year: "per 1 anno",
+    holiday_gift_cta: "Regala {{plan}} a {{price}}",
+    holiday_gift_fine_print: "Paghi una volta e non si rinnova mai. Ricevi un link regalo da inviare, valido per {{months}} mesi del piano.",
+    gift_error_limit_reached: "Hai acquistato il numero massimo di regali per questa offerta.",
+    gift_error_checkouts_open: "Hai diversi acquisti di regali non completati. Riprova più tardi.",
+    gift_error_unavailable: "I regali non sono disponibili al momento.",
+    gift_error_already_redeemed: "Questo regalo è già stato riscattato.",
+    gift_error_void: "Questo regalo non è più valido.",
+    gift_error_not_found: "Questo link regalo non è valido. Controlla di aver copiato il link completo.",
+    gift_error_own_purchase: "Non puoi riscattare un regalo che hai acquistato. Invia il link alla persona a cui è destinato.",
+    gift_error_recipient_has_plan: "Questo account ha già un piano a pagamento. Per usare questo regalo, accedi con un account del piano gratuito.",
+    gift_error_generic: "Si è verificato un errore. Riprova.",
+    gift_status_ready: "Pronto da inviare",
+    gift_status_redeemed: "Riscattato",
+    gift_status_void: "Non più valido",
+    gift_link_copied: "Link regalo copiato",
+    gift_row_title: "{{plan}} per {{months}} mesi",
+    gift_copy_link: "Copia link",
+    gift_buy_unavailable: "I regali non sono in vendita al momento.",
+    gift_purchase_received: "Grazie per l'acquisto. Il tuo link regalo apparirà qui tra un momento.",
+    gift_purchase_cancelled: "Pagamento annullato. Non ti è stato addebitato nulla.",
+    gift_back_to_mail: "Torna a Mail",
+    gift_page_title: "Regali",
+    gift_page_body: "Invia ogni link regalo alla persona a cui è destinato. Lo riscatta dopo aver effettuato l'accesso ad Aster.",
+    gift_pending: "Stiamo confermando il pagamento. Il tuo link regalo apparirà qui a breve.",
+    gift_list_empty: "Non hai ancora acquistato regali.",
+    gift_buy_title: "Fai un regalo",
+    gift_redeem_unavailable_title: "Questo regalo non è disponibile",
+    gift_redeemed_title: "Ora hai {{plan}}",
+    gift_redeemed_body: "Il tuo regalo copre i prossimi {{months}} mesi.",
+    gift_open_mail: "Apri Aster Mail",
+    gift_redeem_title: "Hai ricevuto in regalo Aster {{plan}}",
+    gift_redeem_body: "Qualcuno ti ha regalato {{months}} mesi di Aster {{plan}}. Puoi riscattarlo su un account con il piano gratuito.",
+    gift_redeem_cta: "Riscatta regalo",
+    gift_redeem_fine_print: "Il regalo si applica all'account con cui hai effettuato l'accesso.",
+    gift_create_account: "Crea un account",
+    gift_sign_in: "Accedi",
+    gift_billing_entry_title: "Regala Aster",
+    gift_billing_entry_body: "Acquista un anno di Aster per un'altra persona e inviale un link regalo.",
+    gift_billing_entry_cta: "Fai un regalo",
     special_offer_ends_in: "Termina tra {{time}}",
     special_offer_not_on_star_monthly: "Non disponibile su Star mensile",
     special_offer_renews_at: "Si rinnova a {{price}} dopo {{months}} mesi",
@@ -10858,6 +10939,14 @@ export const it = {
     category_future_done_many: "I messaggi futuri di questi {{count}} mittenti andranno in {{category}}.",
   },
   auth: {
+    mail_mobile_platforms: "iPhone, iPad e Android",
+    mail_desktop_platforms: "Windows, Mac e Linux",
+    download_apps_sync_note: "Posta, contatti e impostazioni restano sincronizzati su ogni dispositivo da cui accedi.",
+    custom_domain_later_note: "Puoi aggiungere un dominio più tardi nelle Impostazioni.",
+    notifications_private_note: "Puoi scegliere in qualsiasi momento quali notifiche ricevere nelle Impostazioni.",
+    turn_on_notifications: "Attiva le notifiche",
+    recovery_codes_only_way: "Aster non può vedere la tua password né leggere la tua posta. Se dimentichi la password, ti servono questi codici per recuperare l’account.",
+    password_requirements: "Requisiti della password",
     account_chooser_title: "Scegli un account",
     account_chooser_body: "Questo indirizzo non corrisponde a nessun account connesso su questo dispositivo. Scegli un account per continuare.",
     account_chooser_empty: "Nessun account è connesso su questo dispositivo.",
@@ -10989,14 +11078,16 @@ export const it = {
     switch_domain: "Cambia dominio",
     sign_in_domain_hint:
       "Scegli il dominio del tuo indirizzo. Se non sei sicuro, funzionano entrambi.",
+    terms_footer_continue: "Continuando, confermi di aver letto e accettato i seguenti documenti di Aster:",
     terms_footer_next:
       "Facendo clic su Avanti, confermi di aver letto e accettato i seguenti documenti di Aster:",
     create_a_password: "Crea una password",
     recommend_strong_password:
-      "Usa almeno 8 caratteri. Una password più lunga con caratteri misti è più sicura.",
+      "Usa almeno 12 caratteri, con lettere maiuscole e minuscole e un numero.",
     downloading: "Download in corso...",
     copy_key: "Copia la chiave",
     copy_codes: "Copia i codici",
+    copy_codes_to_clipboard: "Copia negli appunti",
     password_recovery_email: "Email di recupero della password",
     recovery_email_step_desc:
       "Aggiungi un indirizzo email per rientrare nel tuo account se perdi i codici di recupero.",
@@ -11054,12 +11145,13 @@ export const it = {
     password_invalid_chars:
       "Usa solo caratteri standard della tastiera.",
     password_error_length: "Usa almeno 8 caratteri per la password.",
+    password_error_length_register: "Usa almeno 12 caratteri per la password.",
     complete_captcha_first:
       "Completa il controllo di sicurezza per continuare.",
     password_error_uppercase: "Includi almeno una lettera maiuscola.",
     password_error_lowercase: "Includi almeno una lettera minuscola.",
     password_error_number: "Includi almeno un numero.",
-    password_rule_length: "Almeno 8 caratteri",
+    password_rule_length: "Almeno 12 caratteri",
     password_rule_case: "Lettere maiuscole e minuscole",
     password_rule_number: "Almeno un numero",
     passwords_match: "Le password corrispondono",
@@ -11324,6 +11416,10 @@ export const it = {
       "Ogni dispositivo può creare un numero stabilito di account gratuiti, e questo lo ha raggiunto. Per continuare, accedi a un account che hai già oppure aggiorna il piano di uno dei tuoi account per aggiungerne altri.",
     install_limit_sign_in: "Accedi",
     install_limit_upgrade: "Aggiorna",
+    onboarding_address_label: "Il tuo indirizzo Aster",
+    onboarding_address_subtitle: "Scegli l'indirizzo con cui invii e ricevi la posta. Puoi aggiungere altri indirizzi in seguito.",
+    install_limit_sign_in_desc: "Usa un account che hai già.",
+    install_limit_upgrade_desc: "I piani a pagamento ti permettono di creare più account su questo dispositivo. Accedi, poi scegli un piano.",
     sign_up_temporarily_unavailable:
       "L'iscrizione è temporaneamente non disponibile. Riprovi tra qualche minuto.",
     account_created_sign_in_pending:
@@ -11758,6 +11854,8 @@ export const it = {
       "La password del messaggio è troppo debole, quindi il messaggio non è stato inviato. Usa almeno 12 caratteri e includi un numero, un simbolo oppure lettere maiuscole e minuscole.",
     recipient_key_untrusted:
       "La chiave di crittografia di un destinatario è cambiata, quindi il messaggio non è stato inviato. Per inviarlo, conferma la modifica con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
+    recipient_handshake_weaker:
+      "Le chiavi di crittografia di un destinatario ora offrono meno protezione di prima, quindi il messaggio non è stato inviato. Chiedi a questa persona di aprire Aster o di aggiornare la sua app, poi riprova.",
     sent_copy_keys_missing:
       "Il tuo account non ha chiavi di crittografia pubblicate, quindi la copia di questo messaggio in Inviati potrebbe non aprirsi sugli altri dispositivi.",
     recipient_lane_key_refused:
@@ -11865,6 +11963,8 @@ export const it = {
       "Si è verificato un errore da parte nostra. Riprova tra un momento.",
     invalid_request:
       "Impossibile elaborare la richiesta. Aggiorna la pagina e riprova.",
+    saved_accounts_unavailable:
+      "Aster non riesce a leggere i tuoi account salvati in questo momento. Sono ancora su questo dispositivo.",
     session_identity_mismatch:
       "Questo dispositivo era connesso a un altro account, quindi Aster ti ha disconnesso per tenere separati gli account. Accedi di nuovo. I tuoi dati non sono cambiati.",
     vault_rolled_back:
@@ -11906,6 +12006,8 @@ export const it = {
       "La sessione è terminata. Per continuare, inserisci la tua password. Il tuo lavoro è salvato.",
     session_expired_send:
       "La sessione è terminata prima che questa email potesse essere inviata. Per inviarla, accedi di nuovo. La bozza è salvata.",
+    send_verification_required:
+      "Completa la verifica per inviare questa email. La bozza è salvata.",
     storage_compromised:
       "I dati cifrati su questo dispositivo non corrispondono a quanto previsto da Aster, e questo può indicare una manomissione. Esci e accedi di nuovo. Se l'avviso ricompare, contatta subito hello@astermail.org. I tuoi dati sul server non sono cambiati.",
     unexpected_error: "Si è verificato un errore. Riprova.",
@@ -12511,8 +12613,6 @@ export const it = {
       "Grazie. Il tuo feedback ci aiuta a migliorare Aster Mail e leggiamo ogni risposta.",
   },
   calendar: {
-    beta_waitlist_title: "Aster Calendar",
-    beta_waitlist_tag: "Beta",
     panel_open_calendar: "Apri Calendario",
     panel_load_failed: "Impossibile caricare il tuo calendario.",
     panel_try_again: "Riprova",
@@ -12538,48 +12638,11 @@ export const it = {
     panel_show_month: "Mostra mese",
     panel_hide_month: "Nascondi mese",
     panel_empty_day: "Nessun impegno. Per aggiungere un evento, fai clic su un orario.",
+    panel_upcoming: "In arrivo",
+    birthday_title: "Compleanno di {{name}}",
     panel_save_failed: "Impossibile salvare l'evento. Riprova.",
     panel_show_less: "Mostra meno",
     panel_timeline_hint: "Cronologia del giorno. Per aggiungere un evento, fai clic su un orario o trascina.",
-    beta_waitlist_start: "La beta dovrebbe iniziare il 1° novembre.",
-    beta_waitlist_features_title: "Cosa include",
-    beta_waitlist_info_title: "Informazioni sulla beta di Calendario",
-    beta_waitlist_info_body:
-      "Aster Calendar è un calendario crittografato per il tuo account Aster. Quando si libera un posto, Calendario si attiva sul tuo account e compare nella barra laterale. Puoi lasciare la lista d'attesa in qualsiasi momento.",
-    beta_waitlist_privacy:
-      "I tuoi eventi e calendari sono crittografati sul tuo dispositivo, quindi solo tu puoi leggerli. La lista d'attesa conserva solo un'etichetta anonima, mai il tuo indirizzo, e viene eliminata dopo il lancio.",
-    beta_waitlist_heading: "Prova Aster Calendar in anteprima",
-    beta_waitlist_body:
-      "Iscriviti alla lista d'attesa per ottenere l'accesso anticipato. Quando arriva il tuo turno, Calendar si attiva sul tuo account.",
-    beta_waitlist_icon_note: "Questa icona è provvisoria.",
-    beta_waitlist_feature_encrypted: "Crittografia end-to-end",
-    beta_waitlist_feature_encrypted_body:
-      "I tuoi eventi usano le stesse chiavi della tua posta.",
-    beta_waitlist_feature_devices: "Sul web e su Android",
-    beta_waitlist_feature_devices_body:
-      "Il tuo calendario resta sincronizzato su ogni dispositivo.",
-    beta_waitlist_feature_booking: "Pagine di prenotazione",
-    beta_waitlist_feature_booking_body:
-      "Condividi un link per permettere ad altri di prenotare tempo con te.",
-    beta_waitlist_feature_invites: "Inviti agli eventi",
-    beta_waitlist_feature_invites_body:
-      "Invita gli ospiti via email e avvisali quando i piani cambiano.",
-    beta_waitlist_feature_reminders: "Promemoria",
-    beta_waitlist_feature_reminders_body:
-      "Ricevi una notifica prima dell'inizio di ogni evento.",
-    beta_waitlist_feature_recurring: "Eventi ricorrenti",
-    beta_waitlist_feature_recurring_body:
-      "Ripeti gli eventi ogni giorno, settimana, mese, anno o con una cadenza personalizzata.",
-    beta_waitlist_feature_import: "Importa il tuo calendario",
-    beta_waitlist_feature_import_body:
-      "Porta i tuoi eventi da qualsiasi file .ics.",
-    beta_waitlist_apply: "Iscriviti alla lista d'attesa",
-    beta_waitlist_joined: "Sei nella lista d'attesa",
-    beta_waitlist_joined_body:
-      "Grazie per l'iscrizione. Quando arriva il tuo turno, Calendar si attiva automaticamente sul tuo account.",
-    beta_waitlist_leave: "Esci dalla lista d'attesa",
-    beta_waitlist_failed: "Impossibile aggiornare la lista d'attesa. Riprova.",
-    beta_waitlist_retry: "Riprova",
     invite_yes: "Sì",
     invite_maybe: "Forse",
     invite_no: "No",
@@ -13410,6 +13473,7 @@ export const it = {
     plain_text_compose_label: "scrivi in testo semplice, testo semplice, testo formattato, HTML, formato",
     compose_default_font_size: "dimensione carattere predefinita, dimensione testo, composizione, carattere predefinito",
     compose_default_font_color: "colore testo predefinito, colore carattere, colore testo, composizione",
+    compose_spellcheck: "ortografia, controllo ortografico, sottolineatura rossa, errori, spelling",
     reply_defaults_title: "risposte, rispondi, citazione",
     reply_include_quoted: "includi testo citato, citazione, testo citato, messaggio originale, risposta",
     reply_prefix_subject: "Re, prefisso oggetto, oggetto risposta, aggiungi Re",

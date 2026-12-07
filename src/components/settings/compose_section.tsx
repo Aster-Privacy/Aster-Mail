@@ -158,6 +158,19 @@ export function ComposeSection() {
             </div>
           }
         />
+
+        <ToggleSetting
+          description={t("settings.compose_spellcheck_description")}
+          enabled={preferences.compose_spellcheck !== false}
+          on_toggle={() =>
+            update_preference(
+              "compose_spellcheck",
+              preferences.compose_spellcheck === false,
+              true,
+            )
+          }
+          title={t("settings.compose_spellcheck")}
+        />
       </IslandSection>
 
       <IslandSection

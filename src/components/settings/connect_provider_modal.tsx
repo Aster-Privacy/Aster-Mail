@@ -65,6 +65,7 @@ export type ConnectProvider = "google" | "microsoft" | "yahoo";
 
 interface ConnectProviderModalProps {
   provider: ConnectProvider | null;
+  await_setup: boolean;
   on_close: () => void;
   on_oauth_success?: (provider: string) => void;
 }
@@ -122,6 +123,7 @@ const PROVIDER_THEME: Record<ConnectProvider, ProviderTheme> = {
 
 export function ConnectProviderModal({
   provider,
+  await_setup,
   on_close,
   on_oauth_success,
 }: ConnectProviderModalProps) {
@@ -161,11 +163,10 @@ export function ConnectProviderModal({
       const tag_token = new Uint8Array(32);
 
       window.crypto.getRandomValues(tag_token);
-      const result = await start_oauth_authorize(
-        provider,
-        tag_token,
-        desktop ? { return_to: DESKTOP_OAUTH_RETURN_TO } : undefined,
-      );
+      const result = await start_oauth_authorize(provider, tag_token, {
+        await_setup,
+        ...(desktop ? { return_to: DESKTOP_OAUTH_RETURN_TO } : {}),
+      });
 
       if (result.error) {
         show_toast(

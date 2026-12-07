@@ -48,9 +48,7 @@ vi.mock("@/services/account_manager", () => ({
   get_current_account_id: async () => "acct-1",
 }));
 
-import {
-  check_and_pin_identity,
-} from "@/services/crypto/ratchet_identity_pin";
+import { check_and_pin_identity } from "@/services/crypto/ratchet_identity_pin";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
 import {
   canonical_storage_name,
@@ -87,7 +85,16 @@ describe("ratchet identity pin signing time", () => {
   }
 
   function pin(peer: string, key: string, signed_at: number | null) {
-    return check_and_pin_identity(peer, key, true, true, false, null, true, signed_at);
+    return check_and_pin_identity(
+      peer,
+      key,
+      true,
+      true,
+      false,
+      null,
+      true,
+      signed_at,
+    );
   }
 
   it("refuses a verified rotation back to an identity signed before the pinned one", async () => {
@@ -110,11 +117,30 @@ describe("ratchet identity pin signing time", () => {
     expect(await stored_signed_at("finn")).toBe(T0 + HOUR_MS);
   });
 
-  it("keeps the old behavior when no signing time is known", async () => {
+  it("rotates without a signing time only until one is pinned", async () => {
     await pin("gale", KEY_A, null);
     expect(await stored_signed_at("gale")).toBeUndefined();
+    expect(await pin("gale", KEY_C, null)).toBe("rotated");
     expect(await pin("gale", KEY_B, T0)).toBe("rotated");
-    expect(await pin("gale", KEY_A, null)).toBe("rotated");
+    expect(await pin("gale", KEY_A, null)).toBe("drift");
+    expect(await stored_signed_at("gale")).toBe(T0);
+  });
+
+  it("still accepts an endorsed rotation that carries no signing time", async () => {
+    await pin("ivy", KEY_A, T0);
+    expect(
+      await check_and_pin_identity(
+        "ivy",
+        KEY_B,
+        false,
+        false,
+        true,
+        null,
+        false,
+        null,
+        true,
+      ),
+    ).toBe("rotated");
   });
 
   it("caps a stored signing time from the future when comparing", async () => {
@@ -122,7 +148,10 @@ describe("ratchet identity pin signing time", () => {
     const name = await pin_name("ratchet_identity_pin_", "hale");
     const stored = h.store.get(name) as { signed_at?: number };
 
-    h.store.set(name, { ...stored, signed_at: Date.now() + 365 * 24 * HOUR_MS });
+    h.store.set(name, {
+      ...stored,
+      signed_at: Date.now() + 365 * 24 * HOUR_MS,
+    });
     expect(await pin("hale", KEY_B, Date.now())).toBe("rotated");
   });
 });

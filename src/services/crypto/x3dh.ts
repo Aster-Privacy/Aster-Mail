@@ -20,8 +20,8 @@
 //
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { p256 } from "@noble/curves/nist.js";
-import { hkdf } from "@noble/hashes/hkdf";
-import { sha256 } from "@noble/hashes/sha256";
+import { hkdf } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64, base64_to_array } from "./base64";
 import { encode_fields, encode_u32 } from "./handshake_encoding";
@@ -264,7 +264,9 @@ function transcript_fields(version: number, input: TranscriptInput) {
       input.opk_id !== null ? encode_one_time_prekey_id(input.opk_id) : null,
     opk: input.opk,
     pq_ik_hash: hash_or_null(input.binding?.responder_pq_identity),
-    pq_opk_id: pq_one_time ? encode_u32(input.pq_key_id ?? 0) : null,
+    pq_opk_id: pq_one_time
+      ? encode_one_time_prekey_id(input.pq_key_id ?? 0)
+      : null,
     pq_opk_hash: pq_one_time ? hash_or_null(input.pq_public) : null,
     kem_ct: input.kem_ct,
     kem_ct_hash: hash_or_null(input.kem_ct),
@@ -314,7 +316,7 @@ export function one_time_prekey_digest(
     encode_fields([
       text(ONE_TIME_PREKEY_SIGNATURE_LABEL),
       Uint8Array.of(kind === "ec" ? 1 : 2),
-      encode_u32(key_id),
+      encode_one_time_prekey_id(key_id),
       public_key,
     ]),
   );
@@ -425,6 +427,7 @@ function select_pq_encapsulation_target(
 
   if (
     prekey &&
+    is_valid_one_time_prekey_id(prekey.key_id) &&
     (!require_signed || is_one_time_prekey_signed(recipient_bundle, "pq"))
   ) {
     const onetime = base64_to_array(prekey.public_key);
@@ -761,11 +764,7 @@ const ML_KEM_768_CIPHERTEXT_LEN = 1088;
 function is_well_formed_pq_receiver_input(input: PqReceiverInput): boolean {
   const key_id: unknown = input.pq_key_id;
   const id_ok =
-    key_id === PQ_IDENTITY_KEY_ID ||
-    (typeof key_id === "number" &&
-      Number.isSafeInteger(key_id) &&
-      key_id >= 0 &&
-      key_id <= ONE_TIME_PREKEY_ID_MAX);
+    key_id === PQ_IDENTITY_KEY_ID || is_valid_one_time_prekey_id(key_id);
 
   return (
     id_ok &&

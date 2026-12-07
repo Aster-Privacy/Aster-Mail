@@ -56,7 +56,6 @@ import {
   TagNotFoundState,
   LockedFolderState,
 } from "@/components/email/inbox/inbox_email_list";
-import { BottomPagination } from "@/components/email/inbox/inbox_bottom_pagination";
 import { reveal_list_row } from "@/components/email/inbox/use_inbox_list_scroll";
 import { use_empty_folder_request } from "@/components/email/inbox/empty_folder_request";
 import { StorageBanner } from "@/components/email/inbox/inbox_storage_banner";
@@ -66,6 +65,7 @@ import { is_outgoing_view } from "@/hooks/email_list_helpers";
 import { use_primary_identity } from "@/lib/primary_identity";
 import { order_folders_as_tree } from "@/hooks/use_folders/tree";
 import { order_tags_as_tree } from "@/hooks/tag_tree";
+import { is_spam_reportable } from "@/lib/utils";
 
 export type {
   ReplyData,
@@ -186,6 +186,12 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     handle_filter_change,
   } = use_email_inbox_state(props);
   const display_identity = use_primary_identity(user?.email ?? "");
+  const selection_spam_hidden =
+    !selection.select_all_mode &&
+    selection.selected_count > 0 &&
+    !email_state.emails.some(
+      (email) => email.is_selected && is_spam_reportable(email),
+    );
   const spam_total = get_spam_total(mail_stats.spam, email_state.emails);
 
   use_empty_folder_request({
@@ -233,6 +239,15 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     alias_direction !== "received" &&
     backfill_status === "running";
 
+  const list_footer =
+    preferences.show_inbox_footer !== false &&
+    !(show_reading_pane && is_bottom_pane) ? (
+      <InboxListFooter
+        storage_total_bytes={mail_stats.storage_total_bytes}
+        storage_used_bytes={mail_stats.storage_used_bytes}
+      />
+    ) : null;
+
   const email_list_content = (
     <>
       {folder_not_found ? (
@@ -245,8 +260,8 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           folder_name={locked_folder.name}
         />
       ) : empty_state_visible ? (
-        <div className="flex flex-col h-full">
-          <div className="flex flex-1 min-h-0 flex-col">
+        <div className="flex flex-col min-h-full">
+          <div className="flex flex-1 flex-col">
             {active_filter !== "all" && !email_state.has_load_error ? (
               <FilterEmptyState on_clear={() => handle_filter_change("all")} />
             ) : categories.enabled && !email_state.has_load_error ? (
@@ -260,13 +275,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               />
             )}
           </div>
-          {active_filter !== "all" && total_pages > 1 && (
-            <BottomPagination
-              current_page={current_page}
-              on_page_change={handle_page_change}
-              total_pages={total_pages}
-            />
-          )}
+          {!email_state.has_load_error && list_footer}
         </div>
       ) : (
         <div className="relative flex flex-col min-h-full -mt-px border-t border-edge-secondary">
@@ -321,24 +330,8 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                 tags={list_tags}
               />
             )}
-            {!skeleton_visible &&
-              filtered_emails.length > 0 &&
-              total_pages > 1 && (
-                <BottomPagination
-                  current_page={current_page}
-                  on_page_change={handle_page_change}
-                  total_pages={total_pages}
-                />
-              )}
             {show_indexing_notice && <AliasIndexingNotice />}
-            {filtered_emails.length > 0 &&
-              !skeleton_visible &&
-              preferences.show_inbox_footer !== false && (
-                <InboxListFooter
-                  storage_total_bytes={mail_stats.storage_total_bytes}
-                  storage_used_bytes={mail_stats.storage_used_bytes}
-                />
-              )}
+            {filtered_emails.length > 0 && !skeleton_visible && list_footer}
           </div>
           {(skeleton_visible ||
             ((manual_refresh_active || email_state.is_loading_more) &&
@@ -361,7 +354,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           all_selected={selection.all_selected}
           can_go_next={nav.local_can_go_next}
           can_go_prev={nav.local_can_go_prev}
-          current_email_index={nav.local_email_index}
+          current_email_index={nav.message_position.index}
           current_page={current_page}
           display_count={header_display_count}
           excluded_count={selection.excluded_ids.length}
@@ -436,9 +429,12 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           on_search_submit={on_search_submit}
           on_select_by_filter={selection.handle_select_by_filter}
           on_settings_click={on_settings_click}
+          on_custom_snooze={() => set_show_toolbar_custom_snooze(true)}
           on_snooze={handle_snooze_wrapped}
           on_spam={
-            is_outgoing_view(current_view) ? undefined : handle_spam_wrapped
+            is_outgoing_view(current_view) || selection_spam_hidden
+              ? undefined
+              : handle_spam_wrapped
           }
           on_tag_toggle={(tag_token) => {
             handle_tag_toggle_wrapped(
@@ -470,7 +466,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
             depth,
             status: selection.get_tag_status_for_selection(tag.tag_token),
           }))}
-          total_email_count={nav.visible_ids.length}
+          total_email_count={nav.message_position.total}
           total_messages={effective_total_for_pages}
           total_pages={total_pages}
           trash_count={mail_stats.trash}
@@ -575,7 +571,9 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               can_go_next={nav.local_can_go_next}
               can_go_prev={nav.local_can_go_prev}
               current_index={
-                nav.local_email_index >= 0 ? nav.local_email_index : undefined
+                nav.message_position.index >= 0
+                  ? nav.message_position.index
+                  : undefined
               }
               handles_unlisted_keyboard_actions
               email_id={split_email_id}
@@ -606,7 +604,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
               on_reply={on_reply}
               on_snooze={handle_viewer_snooze}
               snoozed_until={split_email_snoozed_until}
-              total_count={nav.visible_ids.length}
+              total_count={nav.message_position.total}
             />
           </div>
         ) : (

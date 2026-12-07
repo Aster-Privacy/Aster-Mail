@@ -213,6 +213,32 @@ describe("archived ratchet state expiry", () => {
     expect(await loaded_tags()).toEqual([]);
   });
 
+  it("keeps a different session that shares a start time", async () => {
+    const first = make_state("a", 1);
+    const second = make_state("b", 1);
+
+    (first.state as { remote_identity_key?: string }).remote_identity_key =
+      "peer-1";
+    (second.state as { remote_identity_key?: string }).remote_identity_key =
+      "peer-2";
+    await archive_ratchet_state(first);
+    await archive_ratchet_state(second);
+
+    expect(await loaded_tags()).toEqual(["root-a", "root-b"]);
+  });
+
+  it("does not replace an archived session with an earlier step of it", async () => {
+    const ahead = make_state("a2", 1);
+    const behind = make_state("a", 1);
+
+    (ahead.state as { epoch?: number }).epoch = 4;
+    (behind.state as { epoch?: number }).epoch = 2;
+    await archive_ratchet_state(ahead);
+    await archive_ratchet_state(behind);
+
+    expect(await loaded_tags()).toEqual(["root-a2"]);
+  });
+
   it("treats legacy archives without a time as archived now instead of deleting them", async () => {
     await write_raw([make_state("old")]);
 

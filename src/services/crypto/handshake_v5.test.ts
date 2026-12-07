@@ -23,8 +23,8 @@ import { writeFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { p256 } from "@noble/curves/nist.js";
-import { hkdf } from "@noble/hashes/hkdf";
-import { sha256 } from "@noble/hashes/sha256";
+import { hkdf } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 import vectors from "../../../docs/protocol/handshake_v5_vectors.json";
 
@@ -66,6 +66,12 @@ vi.mock("./pq_prekey_store", async () => {
     refuse_used_pq_prekey: vi.fn(async () => false),
   };
 });
+
+vi.mock("./ec_prekey_consumed", async (import_original) => ({
+  ...(await import_original<typeof import("./ec_prekey_consumed")>()),
+  load_unused_ec_one_time_secret: async (key_id: number) =>
+    (await import("./ec_prekey_store")).load_ec_one_time_secret(key_id, true),
+}));
 
 vi.mock("./ec_prekey_store", () => ({
   load_ec_one_time_secret: vi.fn(async () => ({
@@ -316,7 +322,9 @@ async function compute_negative() {
     one_time_prekey_signature: signed_opk_vector(),
     wrong_account_fingerprint: {
       initiator_fingerprint: to_hex(wrong),
-      expected_output: to_hex((await receive_v5("none", false, wrong)).shared_secret),
+      expected_output: to_hex(
+        (await receive_v5("none", false, wrong)).shared_secret,
+      ),
     },
     header_ad: {
       header: header_v3,

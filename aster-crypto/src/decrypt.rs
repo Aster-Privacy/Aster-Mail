@@ -20,7 +20,7 @@
 //
 use std::io::Read;
 
-use pgp::composed::{Deserializable, Message};
+use pgp::composed::Message;
 
 use chrono::Utc;
 
@@ -28,7 +28,7 @@ use crate::error::{CryptoError, Result};
 use crate::keys::{KeyPair, PublicKey};
 use crate::sign::message_signed_by_public_key;
 
-pub const MAX_CIPHERTEXT_BYTES: usize = 16 * 1024 * 1024;
+pub const MAX_CIPHERTEXT_BYTES: usize = crate::message::MAX_CIPHERTEXT_BYTES;
 pub const MAX_PLAINTEXT_BYTES: usize = 64 * 1024 * 1024;
 
 fn decryption_failed() -> CryptoError {
@@ -54,9 +54,7 @@ fn require_ciphertext_size(ciphertext: &[u8]) -> Result<()> {
 }
 
 fn parse_armored(ciphertext: &[u8]) -> Result<Message> {
-    Message::from_armor_single(ciphertext)
-        .map(|(msg, _)| msg)
-        .map_err(|_| decryption_failed())
+    crate::message::parse_armored(ciphertext).ok_or_else(decryption_failed)
 }
 
 pub(crate) fn inflate_within_cap(msg: Message) -> Option<Message> {
@@ -72,7 +70,7 @@ pub(crate) fn inflate_within_cap(msg: Message) -> Option<Message> {
     if bytes.len() > MAX_PLAINTEXT_BYTES {
         return None;
     }
-    match Message::from_bytes(&bytes[..]).ok()? {
+    match crate::message::parse_binary(&bytes)? {
         Message::Compressed(_) => None,
         inner => Some(inner),
     }
@@ -88,9 +86,7 @@ fn decrypted_by_any<'a>(
     passphrase: &'a str,
 ) -> impl Iterator<Item = Result<Message>> + 'a {
     secret_keys.iter().filter_map(move |keypair| {
-        msg.decrypt(|| passphrase.to_string(), &[keypair.secret_key()])
-            .ok()
-            .map(|(decrypted, _key_ids)| inflated(decrypted))
+        crate::message::open(msg, keypair.secret_key(), passphrase).map(inflated)
     })
 }
 
@@ -128,7 +124,7 @@ pub fn decrypt_message_with_passphrase(
 pub fn decrypt_message_binary(ciphertext: &[u8], secret_keys: &[&KeyPair]) -> Result<Vec<u8>> {
     require_secret_keys(secret_keys)?;
     require_ciphertext_size(ciphertext)?;
-    let msg = Message::from_bytes(ciphertext).map_err(|_| decryption_failed())?;
+    let msg = crate::message::parse_binary(ciphertext).ok_or_else(decryption_failed)?;
     first_plaintext(&msg, secret_keys, "")
 }
 
@@ -209,6 +205,47 @@ mod tests {
 
         let decrypted_bob = decrypt_message(&ciphertext, &[&bob]).unwrap();
         assert_eq!(plaintext.as_slice(), decrypted_bob.as_slice());
+    }
+
+    fn public_of(keypair: &KeyPair) -> pgp::composed::SignedPublicKey {
+        keypair.secret_key().clone().into()
+    }
+
+    #[test]
+    fn integrity_protected_data_built_by_hand_decrypts() {
+        use crate::message::fixtures::{literal_packets, sealed_with_integrity};
+
+        let keypair = generate_keypair("Test", "test@astermail.com").unwrap();
+        let ciphertext = sealed_with_integrity(&public_of(&keypair), &literal_packets(b"hello"));
+
+        assert_eq!(
+            decrypt_message_binary(&ciphertext, &[&keypair]).unwrap(),
+            b"hello"
+        );
+    }
+
+    #[test]
+    fn data_without_integrity_protection_is_refused() {
+        use crate::message::fixtures::{literal_packets, sealed_without_integrity};
+
+        let keypair = generate_keypair("Test", "test@astermail.com").unwrap();
+        let ciphertext = sealed_without_integrity(&public_of(&keypair), &literal_packets(b"hello"));
+
+        assert!(decrypt_message_binary(&ciphertext, &[&keypair]).is_err());
+    }
+
+    #[test]
+    fn deeply_nested_signature_packets_inside_ciphertext_are_refused() {
+        use crate::message::fixtures::{
+            literal_packets, nested_one_pass_signatures, sealed_with_integrity,
+        };
+
+        let keypair = generate_keypair("Test", "test@astermail.com").unwrap();
+        let mut packets = nested_one_pass_signatures(200_000);
+        packets.extend(literal_packets(b"hello"));
+        let ciphertext = sealed_with_integrity(&public_of(&keypair), &packets);
+
+        assert!(decrypt_message_binary(&ciphertext, &[&keypair]).is_err());
     }
 
     #[test]
