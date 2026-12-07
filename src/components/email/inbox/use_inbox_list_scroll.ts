@@ -33,7 +33,12 @@ export type InboxListScrollParams = {
   set_is_paginating: (value: boolean) => void;
   set_current_page: (page: number) => void;
   set_active_filter: (filter: InboxFilterType) => void;
+  scroll_scope?: string;
+  scope_page?: number;
+  scope_rows_ready?: boolean;
 };
+
+type ScopeScrollPosition = { page: number; top: number };
 
 export function use_inbox_list_scroll({
   show_full_email_viewer,
@@ -44,14 +49,29 @@ export function use_inbox_list_scroll({
   set_is_paginating,
   set_current_page,
   set_active_filter,
+  scroll_scope = "",
+  scope_page = current_page,
+  scope_rows_ready = true,
 }: InboxListScrollParams) {
   const list_scroll_top_ref = useRef(0);
+  const scope_positions_ref = useRef(new Map<string, ScopeScrollPosition>());
+  const scope_ref = useRef(scroll_scope);
+  const page_ref = useRef(scope_page);
+  const pending_scope_ref = useRef<string | null>(null);
+
+  page_ref.current = scope_page;
   const scroll_idle_timer_ref = useRef<number | null>(null);
   const handle_list_scroll = useCallback(
     (e: React.UIEvent<HTMLDivElement>): void => {
       const container = e.currentTarget;
 
       list_scroll_top_ref.current = container.scrollTop;
+      if (pending_scope_ref.current === null && scope_ref.current) {
+        scope_positions_ref.current.set(scope_ref.current, {
+          page: page_ref.current,
+          top: container.scrollTop,
+        });
+      }
 
       container.classList.add("list_scrolling");
 
@@ -83,6 +103,23 @@ export function use_inbox_list_scroll({
       container.scrollTop = list_scroll_top_ref.current;
     }
   }, [show_full_email_viewer, split_pane.list_panel_ref]);
+
+  useLayoutEffect(() => {
+    const container = split_pane.list_panel_ref.current;
+    const scope_changed = scope_ref.current !== scroll_scope;
+
+    if (scope_changed) {
+      scope_ref.current = scroll_scope;
+      pending_scope_ref.current = scroll_scope || null;
+    }
+    if (pending_scope_ref.current !== scroll_scope || !container) return;
+    const saved = scope_positions_ref.current.get(scroll_scope);
+    const target = saved && saved.page === scope_page ? saved.top : 0;
+
+    if (scope_changed || scope_rows_ready) container.scrollTop = target;
+    list_scroll_top_ref.current = container.scrollTop;
+    if (scope_rows_ready) pending_scope_ref.current = null;
+  }, [scroll_scope, scope_rows_ready, scope_page, split_pane.list_panel_ref]);
 
   const handle_page_change = useCallback(
     (page: number): void => {

@@ -74,6 +74,7 @@ interface MobileEmailListProps {
   has_load_error?: boolean;
   list_filtered?: boolean;
   fill_reset_key?: string;
+  scroll_key?: string;
   current_view: string;
   filter_active?: boolean;
   on_clear_filter?: () => void;
@@ -204,6 +205,7 @@ export const MobileEmailList = memo(function MobileEmailList({
   list_filtered = false,
   fill_reset_key = "",
   current_view,
+  scroll_key,
   filter_active,
   on_clear_filter,
   on_email_press,
@@ -348,34 +350,41 @@ export const MobileEmailList = memo(function MobileEmailList({
     recompute_window,
   ]);
 
+  const position_key = scroll_key ?? current_view;
+  const restored_key_ref = useRef<string | null>(null);
+  const list_has_rows = !all_emails_empty && !skeleton_visible;
+
   const handle_jump_to_top = useCallback(() => {
     haptic_impact("light");
-    list_scroll_positions.set(current_view, 0);
+    list_scroll_positions.set(position_key, 0);
     scroll_ref.current?.scrollTo({ top: 0, behavior: "smooth" });
-  }, [current_view]);
+  }, [position_key]);
 
   useLayoutEffect(() => {
     const el = scroll_ref.current;
 
-    if (!el) return;
+    if (!el || !list_has_rows) return;
 
-    const saved = list_scroll_positions.get(current_view);
+    if (restored_key_ref.current !== position_key) {
+      restored_key_ref.current = position_key;
+      const saved = list_scroll_positions.get(position_key);
 
-    if (saved && saved > 0) {
-      el.scrollTop = saved;
+      if (saved && saved > 0) {
+        el.scrollTop = saved;
+      }
     }
 
     const save_position = () => {
-      list_scroll_positions.set(current_view, el.scrollTop);
+      list_scroll_positions.set(position_key, el.scrollTop);
     };
 
     el.addEventListener("scroll", save_position, { passive: true });
 
     return () => {
-      list_scroll_positions.set(current_view, el.scrollTop);
+      list_scroll_positions.set(position_key, el.scrollTop);
       el.removeEventListener("scroll", save_position);
     };
-  }, [is_loading, current_view]);
+  }, [is_loading, position_key, list_has_rows]);
 
   useEffect(() => {
     const el = scroll_ref.current;
