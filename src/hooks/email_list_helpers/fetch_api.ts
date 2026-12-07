@@ -136,6 +136,7 @@ async function list_reusing_known_envelopes(
               ephemeral_key: full.ephemeral_key,
               ephemeral_pq_key: full.ephemeral_pq_key,
               sender_sealed: full.sender_sealed,
+              payload_unavailable: full.payload_unavailable,
             }
           : item;
       }),
