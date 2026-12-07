@@ -500,7 +500,9 @@ function RuleCard({
           className="aster_row_stretch flex-1 text-start min-w-0 cursor-pointer"
           type="button"
         >
-          <div className="flex items-center gap-1.5 mb-1.5">
+          <div
+            className={`flex items-center gap-1.5 ${run_label !== null ? "mb-0.5" : "mb-1.5"}`}
+          >
             <span
               className="w-2 h-2 rounded-full flex-shrink-0"
               style={{ backgroundColor: rule.color }}
@@ -513,12 +515,15 @@ function RuleCard({
                 · {t("mail_rules.applied_count", { count: rule.applied_count })}
               </span>
             )}
-            {run_label !== null && (
-              <span className="text-[11px] text-txt-secondary flex-shrink-0 truncate">
-                · {run_label}
-              </span>
-            )}
           </div>
+          {run_label !== null && (
+            <p
+              className="text-[11px] text-txt-tertiary ps-3.5 mb-1.5 break-words"
+              data-testid="rule_run_label"
+            >
+              {run_label}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-1.5">
             {nested_expression !== null && (
               <span
