@@ -703,9 +703,21 @@ static WEBKIT_KEYCHAIN_RESET_DONE: std::sync::atomic::AtomicBool =
 const KEYCHAIN_TOOL: &str = "/usr/bin/security";
 
 #[cfg(target_os = "macos")]
+const WEBKIT_CRYPTO_MASTER_ACCOUNT: &str = "com.apple.WebKit.WebCrypto.master+com.astermail.mail";
+
+#[cfg(target_os = "macos")]
+const WEBKIT_CRYPTO_MASTER_LABEL: &str = "Aster Mail WebCrypto Master Key";
+
+#[cfg(target_os = "macos")]
 fn keychain_delete_command() -> std::process::Command {
     let mut command = std::process::Command::new(KEYCHAIN_TOOL);
-    command.args(["delete-generic-password", "-s", "com.astermail.mail", "-l", "Aster Mail Desktop web mail web crypto master key"]);
+    command.args([
+        "delete-generic-password",
+        "-a",
+        WEBKIT_CRYPTO_MASTER_ACCOUNT,
+        "-l",
+        WEBKIT_CRYPTO_MASTER_LABEL,
+    ]);
     command
 }
 
@@ -1548,5 +1560,23 @@ mod keychain_tool_tests {
 
         assert_eq!(command.get_program(), std::ffi::OsStr::new("/usr/bin/security"));
         assert!(std::path::Path::new(command.get_program()).is_absolute());
+    }
+
+    #[test]
+    fn keychain_reset_targets_the_webkit_master_key() {
+        let command = keychain_delete_command();
+        let args: Vec<&std::ffi::OsStr> = command.get_args().collect();
+
+        assert_eq!(
+            args,
+            [
+                "delete-generic-password",
+                "-a",
+                "com.apple.WebKit.WebCrypto.master+com.astermail.mail",
+                "-l",
+                "Aster Mail WebCrypto Master Key",
+            ]
+            .map(std::ffi::OsStr::new)
+        );
     }
 }

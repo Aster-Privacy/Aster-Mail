@@ -53,6 +53,7 @@ import {
 } from "./auth_helpers";
 import { clear_signed_out_account_caches } from "./signed_out_account_caches";
 import { build_restore_sign_in_path } from "./restore_sign_in_path";
+import { link_commitment_fragment } from "@/lib/device_link_commitment";
 import { finish_pending_sign_out } from "./pending_sign_out";
 import { restore_from_server_vault } from "./stale_local_vault_restore";
 import {
@@ -613,7 +614,15 @@ export function use_auth_account_state() {
 
           if (path !== "/sign-in" && path !== "/register") {
             navigate(
-              `/sign-in?u=${encodeURIComponent(prefill_local)}&reason=session_expired`,
+              build_restore_sign_in_path(
+                prefill_local,
+                path,
+                uses_hash ? "" : window.location.search,
+                {
+                  fragment: uses_hash ? "" : link_commitment_fragment(),
+                  reason: "session_expired",
+                },
+              ),
             );
           }
         };
@@ -857,6 +866,7 @@ export function use_auth_account_state() {
                 local,
                 path,
                 uses_hash ? "" : window.location.search,
+                { fragment: uses_hash ? "" : link_commitment_fragment() },
               ),
             );
           }

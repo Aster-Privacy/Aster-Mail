@@ -23,7 +23,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const invoke_mock = vi.fn();
 
 vi.mock("@tauri-apps/api/core", () => ({
-  invoke: (cmd: string) => invoke_mock(cmd),
+  invoke: (cmd: string, args?: Record<string, unknown>) =>
+    args === undefined ? invoke_mock(cmd) : invoke_mock(cmd, args),
 }));
 
 type Handler = ((event: { preventDefault: () => void }) => void) | null;
@@ -323,5 +324,165 @@ describe("device wrap key store", () => {
 
     await expect(module.get_device_wrap_key()).resolves.toBeNull();
     expect(invoke_mock).toHaveBeenCalledWith("reset_webkit_crypto_keychain");
+  });
+});
+
+function emulated_key(): object {
+  return Object.freeze({
+    type: "secret",
+    algorithm: Object.freeze({ name: "AES-GCM", length: 256 }),
+    extractable: false,
+    usages: Object.freeze(["encrypt", "decrypt"]),
+  });
+}
+
+function emulate_subtle_keys(): void {
+  const original = crypto.subtle.generateKey.bind(crypto.subtle);
+
+  vi.spyOn(crypto.subtle, "generateKey").mockImplementation(((
+    ...args: Parameters<SubtleCrypto["generateKey"]>
+  ) =>
+    (args[0] as { name?: string }).name === "AES-GCM"
+      ? Promise.resolve(emulated_key())
+      : original(...args)) as SubtleCrypto["generateKey"]);
+}
+
+const sealed_box = new Map<string, string>();
+let keychain_refuses = false;
+
+function install_native_seal(): void {
+  sealed_box.clear();
+  keychain_refuses = false;
+  invoke_mock.mockImplementation(
+    async (cmd: string, args?: Record<string, unknown>) => {
+      if (cmd === "device_seal_local_secret") {
+        if (keychain_refuses) throw new Error("keychain_store_failed");
+        const handle = `h${sealed_box.size}x`;
+
+        sealed_box.set(handle, args?.valueB64 as string);
+
+        return handle;
+      }
+      if (cmd === "device_open_local_secret") {
+        if (keychain_refuses) throw new Error("keychain_unavailable");
+
+        return sealed_box.get(args?.sealedB64 as string) ?? null;
+      }
+
+      return undefined;
+    },
+  );
+}
+
+async function seal_text(key: CryptoKey, text: string) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    new TextEncoder().encode(text),
+  );
+
+  return { iv, data };
+}
+
+async function open_text(
+  key: CryptoKey,
+  sealed: { iv: Uint8Array; data: ArrayBuffer },
+): Promise<string> {
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: sealed.iv },
+    key,
+    sealed.data,
+  );
+
+  return new TextDecoder().decode(plain);
+}
+
+describe("device wrap key store with emulated web crypto keys", () => {
+  beforeEach(() => {
+    emulate_subtle_keys();
+    install_native_seal();
+  });
+
+  it("keeps the wrap key in the native store instead of an empty record", async () => {
+    const module = await import("./device_key_store");
+    const key = await module.get_device_wrap_key();
+
+    expect(key).not.toBeNull();
+    expect(stored.get(PRIMARY)).toMatch(/^n1:[A-Za-z0-9_-]+$/);
+    expect(sealed_box.size).toBe(1);
+    expect(invoke_mock).not.toHaveBeenCalledWith("reset_webkit_crypto_keychain");
+  });
+
+  it("opens the same wrap key after a relaunch", async () => {
+    const first_launch = await import("./device_key_store");
+    const first_key = await first_launch.get_device_wrap_key();
+    const sealed = await seal_text(first_key as CryptoKey, "roster");
+
+    vi.resetModules();
+    const second_launch = await import("./device_key_store");
+    const second_key = await second_launch.get_device_wrap_key();
+
+    expect(second_key).not.toBeNull();
+    await expect(open_text(second_key as CryptoKey, sealed)).resolves.toBe(
+      "roster",
+    );
+    expect(sealed_box.size).toBe(1);
+  });
+
+  it("replaces a key record that was stored without its key material", async () => {
+    stored.set(PRIMARY, emulated_key());
+    localStorage.setItem(
+      "astermail_wrap_key_failure",
+      JSON.stringify({ first: Date.now(), count: 1, last: Date.now() }),
+    );
+    const module = await import("./device_key_store");
+    const key = await module.get_device_wrap_key();
+
+    expect(key).not.toBeNull();
+    expect(stored.get(PRIMARY)).toMatch(/^n1:/);
+    expect(stored.size).toBe(1);
+    expect(localStorage.getItem("astermail_wrap_key_failure")).toBeNull();
+    expect(invoke_mock).not.toHaveBeenCalledWith("reset_webkit_crypto_keychain");
+  });
+
+  it("replaces every empty key record left by earlier launches", async () => {
+    stored.set(PRIMARY, emulated_key());
+    stored.set(SPARE, emulated_key());
+    const module = await import("./device_key_store");
+
+    await expect(module.get_device_wrap_key()).resolves.not.toBeNull();
+    await expect(module.get_other_device_wrap_keys()).resolves.toEqual([]);
+    expect(stored.get(PRIMARY)).toMatch(/^n1:/);
+    expect(stored.has(SPARE)).toBe(false);
+  });
+
+  it("keeps a sealed key while the keychain refuses to open it", async () => {
+    const first_launch = await import("./device_key_store");
+
+    await first_launch.get_device_wrap_key();
+    const record = stored.get(PRIMARY);
+
+    keychain_refuses = true;
+    vi.resetModules();
+    const second_launch = await import("./device_key_store");
+
+    await expect(second_launch.get_device_wrap_key()).resolves.toBeNull();
+    expect(stored.get(PRIMARY)).toBe(record);
+    expect(stored.size).toBe(1);
+
+    keychain_refuses = false;
+    second_launch.clear_device_wrap_key_cache();
+    await expect(second_launch.get_device_wrap_key()).resolves.not.toBeNull();
+    expect(stored.get(PRIMARY)).toBe(record);
+  });
+
+  it("stores nothing when the keychain cannot seal a new key", async () => {
+    keychain_refuses = true;
+    const module = await import("./device_key_store");
+
+    await expect(module.get_device_wrap_key()).resolves.toBeNull();
+    expect(stored.size).toBe(0);
+    expect(invoke_mock).not.toHaveBeenCalledWith("reset_webkit_crypto_keychain");
   });
 });

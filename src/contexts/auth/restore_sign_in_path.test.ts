@@ -50,4 +50,51 @@ describe("build_restore_sign_in_path", () => {
       "/sign-in?u=a%20b",
     );
   });
+  it("returns to the device link page with its device check", () => {
+    expect(
+      build_restore_sign_in_path("ken", "/link-device", "", {
+        fragment: "#v=0123456789ABCDEF0123",
+      }),
+    ).toBe(
+      `/sign-in?u=ken&next=${encodeURIComponent("/link-device#v=0123456789ABCDEF0123")}`,
+    );
+  });
+
+  it("returns to the device link page without a device check", () => {
+    expect(build_restore_sign_in_path("ken", "/link-device", "")).toBe(
+      `/sign-in?u=ken&next=${encodeURIComponent("/link-device")}`,
+    );
+  });
+
+  it("drops a malformed device check", () => {
+    expect(
+      build_restore_sign_in_path("ken", "/link-device", "", {
+        fragment: "#v=//evil",
+      }),
+    ).toBe(`/sign-in?u=ken&next=${encodeURIComponent("/link-device")}`);
+  });
+
+  it("drops a device link page with a query", () => {
+    expect(
+      build_restore_sign_in_path("ken", "/link-device", "?next=//evil"),
+    ).toBe("/sign-in?u=ken");
+  });
+
+  it("keeps the expired session reason next to the return path", () => {
+    expect(
+      build_restore_sign_in_path("ken", "/link-device", "", {
+        reason: "session_expired",
+      }),
+    ).toBe(
+      `/sign-in?u=ken&reason=session_expired&next=${encodeURIComponent("/link-device")}`,
+    );
+  });
+
+  it("keeps the expired session reason on other pages", () => {
+    expect(
+      build_restore_sign_in_path("ken", "/inbox", "", {
+        reason: "session_expired",
+      }),
+    ).toBe("/sign-in?u=ken&reason=session_expired");
+  });
 });

@@ -36,6 +36,11 @@ const FAILURE_LASTING_COUNT = 3;
 const FAILURE_LASTING_AGE_MS = 10 * 60_000;
 const KEY_CHECK_ATTEMPTS = 3;
 const KEY_CHECK_RETRY_MS = 150;
+const WRAP_KEY_ALGORITHM = { name: "AES-GCM", length: 256 } as const;
+const WRAP_KEY_USAGES: KeyUsage[] = ["encrypt", "decrypt"];
+const WRAP_KEY_BYTES = 32;
+const SEALED_RECORD_PREFIX = "n1:";
+const BASE64URL_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 type KeySlot =
   | { id: string; state: "absent" | "broken" }
@@ -50,6 +55,114 @@ let cached_wrap_key: CryptoKey | null = null;
 let cached_other_keys: CryptoKey[] = [];
 let wrap_key_promise: Promise<CryptoKey | null> | null = null;
 let keychain_reset_requested = false;
+let emulated_keys_checked: Promise<boolean> | null = null;
+
+async function invoke_native<T>(
+  cmd: string,
+  args?: Record<string, unknown>,
+): Promise<T> {
+  const { invoke } = await import("@tauri-apps/api/core");
+
+  return invoke<T>(cmd, args);
+}
+
+function bytes_to_base64url(bytes: Uint8Array): string {
+  let binary = "";
+
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64url_to_bytes(value: string): Uint8Array {
+  const padded = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+  return bytes;
+}
+
+function is_native_crypto_key(value: unknown): value is CryptoKey {
+  return typeof CryptoKey === "function" && value instanceof CryptoKey;
+}
+
+function is_sealed_record(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.startsWith(SEALED_RECORD_PREFIX) &&
+    BASE64URL_PATTERN.test(value.slice(SEALED_RECORD_PREFIX.length))
+  );
+}
+
+async function detect_emulated_keys(): Promise<boolean> {
+  if (!has_tauri_runtime() || typeof CryptoKey !== "function") return false;
+
+  try {
+    const probe = await crypto.subtle.generateKey(
+      WRAP_KEY_ALGORITHM,
+      false,
+      WRAP_KEY_USAGES,
+    );
+
+    return !(probe instanceof CryptoKey);
+  } catch {
+    return false;
+  }
+}
+
+function subtle_keys_are_emulated(): Promise<boolean> {
+  if (!emulated_keys_checked) emulated_keys_checked = detect_emulated_keys();
+
+  return emulated_keys_checked;
+}
+
+async function seal_raw_key(raw: Uint8Array): Promise<string | null> {
+  try {
+    const sealed = await invoke_native<string>("device_seal_local_secret", {
+      valueB64: bytes_to_base64url(raw),
+    });
+
+    if (typeof sealed !== "string" || !BASE64URL_PATTERN.test(sealed)) {
+      return null;
+    }
+
+    return SEALED_RECORD_PREFIX + sealed;
+  } catch {
+    return null;
+  }
+}
+
+async function open_sealed_key(record: string): Promise<CryptoKey | null> {
+  let raw: Uint8Array | null = null;
+
+  try {
+    const opened = await invoke_native<string | null>(
+      "device_open_local_secret",
+      { sealedB64: record.slice(SEALED_RECORD_PREFIX.length) },
+    );
+
+    if (typeof opened !== "string" || !BASE64URL_PATTERN.test(opened)) {
+      return null;
+    }
+
+    raw = base64url_to_bytes(opened);
+    if (raw.length !== WRAP_KEY_BYTES) return null;
+
+    return await crypto.subtle.importKey(
+      "raw",
+      raw,
+      WRAP_KEY_ALGORITHM,
+      false,
+      WRAP_KEY_USAGES,
+    );
+  } catch {
+    return null;
+  } finally {
+    raw?.fill(0);
+  }
+}
 
 async function request_native_keychain_reset(): Promise<void> {
   if (keychain_reset_requested) return;
@@ -192,7 +305,27 @@ async function read_stored_record_with_retries(
   throw last_error ?? new Error("device_key_store: read failed");
 }
 
-async function inspect_slot(db: IDBDatabase, id: string): Promise<KeySlot> {
+async function key_from_record(
+  record: unknown,
+  emulated: boolean,
+): Promise<CryptoKey | null> {
+  if (emulated && is_sealed_record(record)) return open_sealed_key(record);
+  if (is_crypto_key(record)) return record;
+
+  return null;
+}
+
+function record_can_never_work(record: unknown, emulated: boolean): boolean {
+  if (!emulated) return false;
+
+  return !is_sealed_record(record) && !is_native_crypto_key(record);
+}
+
+async function inspect_slot(
+  db: IDBDatabase,
+  id: string,
+  emulated: boolean,
+): Promise<KeySlot> {
   let record: unknown;
 
   try {
@@ -203,8 +336,20 @@ async function inspect_slot(db: IDBDatabase, id: string): Promise<KeySlot> {
 
   if (record === undefined) return { id, state: "absent" };
 
-  if (is_crypto_key(record) && (await key_usable_after_retries(record))) {
-    return { id, state: "ready", key: record };
+  if (record_can_never_work(record, emulated)) {
+    try {
+      await delete_stored_key(db, id);
+
+      return { id, state: "absent" };
+    } catch {
+      return { id, state: "broken" };
+    }
+  }
+
+  const key = await key_from_record(record, emulated);
+
+  if (key && (await key_usable_after_retries(key))) {
+    return { id, state: "ready", key };
   }
 
   return { id, state: "broken" };
@@ -213,7 +358,7 @@ async function inspect_slot(db: IDBDatabase, id: string): Promise<KeySlot> {
 function add_key(
   db: IDBDatabase,
   id: string,
-  candidate: CryptoKey,
+  candidate: CryptoKey | string,
 ): Promise<boolean> {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, "readwrite");
@@ -273,18 +418,37 @@ function forget_key_failure(): void {
   }
 }
 
+async function create_candidate(
+  emulated: boolean,
+): Promise<CryptoKey | string | null> {
+  if (!emulated) {
+    return crypto.subtle.generateKey(
+      WRAP_KEY_ALGORITHM,
+      false,
+      WRAP_KEY_USAGES,
+    );
+  }
+
+  const raw = crypto.getRandomValues(new Uint8Array(WRAP_KEY_BYTES));
+
+  try {
+    return await seal_raw_key(raw);
+  } finally {
+    raw.fill(0);
+  }
+}
+
 async function create_key_in_slot(
   db: IDBDatabase,
   id: string,
+  emulated: boolean,
 ): Promise<{ key: CryptoKey | null; created_unusable: boolean }> {
-  const candidate = await crypto.subtle.generateKey(
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"],
-  );
+  const candidate = await create_candidate(emulated);
+
+  if (candidate === null) return { key: null, created_unusable: false };
 
   if (!(await add_key(db, id, candidate))) {
-    const winner = await inspect_slot(db, id);
+    const winner = await inspect_slot(db, id, emulated);
 
     return {
       key: winner.state === "ready" ? winner.key : null,
@@ -292,9 +456,12 @@ async function create_key_in_slot(
     };
   }
 
-  const claimed = await read_stored_record(db, id);
+  const claimed = await key_from_record(
+    await read_stored_record(db, id),
+    emulated,
+  );
 
-  if (is_crypto_key(claimed) && (await key_usable_after_retries(claimed))) {
+  if (claimed && (await key_usable_after_retries(claimed))) {
     return { key: claimed, created_unusable: false };
   }
 
@@ -304,10 +471,11 @@ async function create_key_in_slot(
 }
 
 async function select_device_keys(db: IDBDatabase): Promise<DeviceKeys> {
+  const emulated = await subtle_keys_are_emulated();
   const slots: KeySlot[] = [];
 
   for (const id of WRAP_KEY_IDS) {
-    slots.push(await inspect_slot(db, id));
+    slots.push(await inspect_slot(db, id, emulated));
   }
 
   const ready = slots.flatMap((slot) =>
@@ -326,7 +494,7 @@ async function select_device_keys(db: IDBDatabase): Promise<DeviceKeys> {
   if (holds_a_key && !lasting) return { main: null, others: [] };
 
   const free = slots.find((slot) => slot.state === "absent");
-  const created = free ? await create_key_in_slot(db, free.id) : null;
+  const created = free ? await create_key_in_slot(db, free.id, emulated) : null;
 
   if (created?.key) {
     forget_key_failure();
@@ -334,7 +502,7 @@ async function select_device_keys(db: IDBDatabase): Promise<DeviceKeys> {
     return { main: created.key, others: [] };
   }
 
-  if (!created || created.created_unusable) {
+  if (!emulated && (!created || created.created_unusable)) {
     await request_native_keychain_reset();
   }
 
@@ -387,6 +555,7 @@ export function clear_device_wrap_key_cache(): void {
   cached_wrap_key = null;
   cached_other_keys = [];
   wrap_key_promise = null;
+  emulated_keys_checked = null;
 }
 
 export async function delete_device_wrap_key(): Promise<void> {
