@@ -27,11 +27,37 @@ import { adopt_latest_vault_when } from "./vault_cas_write";
 
 export const CURRENT_RECOVERY_CODE_SEGMENTS = 4;
 
+const SNOOZE_STORAGE_KEY = "aster_recovery_refresh_snooze";
+const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+
 let is_dismissed_for_session = false;
 let dismissed_owner_id: string | null = null;
 
+function read_snooze_map(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(SNOOZE_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function is_snoozed_for(owner_id: string | null): boolean {
+  if (!owner_id) return false;
+
+  const until = read_snooze_map()[owner_id];
+
+  return typeof until === "number" && until > Date.now();
+}
+
 function is_dismissed_for_current_account(): boolean {
-  return is_dismissed_for_session && dismissed_owner_id === get_vault_owner_id();
+  const owner_id = get_vault_owner_id();
+
+  if (is_snoozed_for(owner_id)) return true;
+
+  return is_dismissed_for_session && dismissed_owner_id === owner_id;
 }
 
 export function is_outdated_recovery_code(code: unknown): boolean {
@@ -58,13 +84,32 @@ export function is_recovery_code_refresh_due(
 }
 
 export function dismiss_recovery_code_refresh(): void {
+  const owner_id = get_vault_owner_id();
+
   is_dismissed_for_session = true;
-  dismissed_owner_id = get_vault_owner_id();
+  dismissed_owner_id = owner_id;
+
+  if (!owner_id) return;
+
+  try {
+    const map = read_snooze_map();
+
+    map[owner_id] = Date.now() + SNOOZE_MS;
+    localStorage.setItem(SNOOZE_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    return;
+  }
 }
 
 export function reset_recovery_code_refresh(): void {
   is_dismissed_for_session = false;
   dismissed_owner_id = null;
+
+  try {
+    localStorage.removeItem(SNOOZE_STORAGE_KEY);
+  } catch {
+    return;
+  }
 }
 
 export async function confirm_recovery_code_refresh_due(): Promise<boolean> {

@@ -723,6 +723,11 @@ export function RecipientField({
   const hidden_count = is_expanded ? 0 : overflow_count;
 
   const handle_key_down = (e: React.KeyboardEvent) => {
+    if (e["key"] === "Backspace" && e.repeat && !input_value) {
+      e.preventDefault();
+
+      return;
+    }
     if (e["key"] === "Backspace" && !input_value && recipients.length > 0) {
       if (hidden_count > 0) {
         set_is_expanded(true);
