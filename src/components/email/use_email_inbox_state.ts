@@ -1149,6 +1149,18 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     set_is_paginating,
     set_current_page,
     set_active_filter,
+    scroll_scope: categories.enabled
+      ? `${current_view}|${categories.active_category}`
+      : "",
+    scope_page:
+      categories.enabled &&
+      page_category_ref.current !== categories.active_category
+        ? 0
+        : current_page,
+    scope_rows_ready:
+      email_state.has_initial_load &&
+      !email_state.is_loading &&
+      filtered_emails.length > 0,
   });
 
   const clear_selection = selection.handle_clear_selection;

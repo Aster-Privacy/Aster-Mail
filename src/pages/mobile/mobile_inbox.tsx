@@ -216,6 +216,7 @@ function MobileInbox({
     category_pagination.category === category_scope
       ? category_pagination.page
       : 0;
+  const list_scroll_key = `${current_view}:${categories.enabled ? `${categories.active_category}:${category_page}` : "all"}`;
   const default_list = use_email_list(
     current_view,
     !categories.enabled,
@@ -1553,10 +1554,11 @@ function MobileInbox({
         !scheduled_error_visible &&
         !drafts_error_visible && (
           <MobileEmailList
-            key={`${current_view}:${categories.enabled ? `${categories.active_category}:${category_page}` : "all"}`}
+            key={list_scroll_key}
             current_view={current_view}
             emails={enriched_unpinned}
             fill_reset_key={active_filter}
+            scroll_key={categories.enabled ? list_scroll_key : undefined}
             filter_active={active_filter !== "all"}
             has_initial_load={
               is_drafts_view
