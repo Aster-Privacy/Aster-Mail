@@ -39,6 +39,7 @@ import {
   LINK_INK_VISITED_VAR,
   LINK_VISITED_VAR,
   MEASURING_ATTRIBUTE,
+  ORIGINAL_STYLE_ATTRIBUTE,
   PAPER_ATTRIBUTE,
   PAPER_SURFACE,
   composite_over,
@@ -47,6 +48,7 @@ import {
   mark_link_buttons,
   parse_css_color,
   repair_email_contrast,
+  restore_contrast_repair,
   rgba_to_hex,
 } from "@/lib/email_contrast_repair";
 
@@ -63,6 +65,7 @@ interface fake_style_input {
   border_color?: string;
   display?: string;
   list_style_type?: string;
+  opacity?: string;
 }
 
 function build_document(): Document {
@@ -115,6 +118,10 @@ function fake_view(defaults: fake_style_input = {}): Window {
         own.display ?? (element.tagName === "LI" ? "list-item" : "block"),
       list_style_type:
         own.liststyle ?? (element.tagName === "LI" ? "disc" : "none"),
+      opacity:
+        (element as HTMLElement).style?.getPropertyValue("opacity") ||
+        own.opacity ||
+        "1",
     };
   };
 
@@ -128,6 +135,7 @@ function fake_view(defaults: fake_style_input = {}): Window {
       "font-weight": resolved.font_weight ?? "400",
       display: resolved.display ?? "block",
       "list-style-type": resolved.list_style_type ?? "none",
+      opacity: resolved.opacity ?? "1",
     };
 
     for (const side of ["top", "right", "bottom", "left"]) {
@@ -1602,5 +1610,131 @@ describe("mark_link_buttons", () => {
 
     expect(mark_link_buttons(doc, fake_view())).toBe(1);
     expect(mark_link_buttons(doc, fake_view())).toBe(0);
+  });
+});
+
+const QUOTE_SURFACE = "#262626";
+
+function build_help_desk_quote(doc: Document): HTMLElement {
+  doc.body.innerHTML = `
+    <p id="outside" data-color="rgb(153, 153, 153)">outside</p>
+    <div id="quote" data-bg="${QUOTE_SURFACE}" data-color="rgb(212, 212, 212)">
+      <table id="card">
+        <tr><td>
+          <img id="avatar" src="https://example.com/a.png">
+          <span id="name" data-color="rgb(51, 51, 51)">Support Agent</span>
+          <p id="meta" data-color="rgb(153, 153, 153)">Dec 5, 10:24</p>
+          <p id="body" data-color="rgb(181, 181, 181)">Thanks for reaching out.</p>
+          <div id="faded" data-opacity="0.4" data-color="rgb(229, 229, 229)">
+            <span id="footer">Reply above this line</span>
+          </div>
+          <font id="legacy" color="#999999" data-color="rgb(85, 85, 85)">Ticket 4821</font>
+        </td></tr>
+      </table>
+    </div>`;
+
+  return doc.getElementById("quote")!;
+}
+
+describe("repair_email_contrast scoped to a root", () => {
+  it("repairs a quoted help-desk message against the quote surface", () => {
+    const doc = build_document();
+    const root = build_help_desk_quote(doc);
+    const stats = repair_email_contrast(doc, {
+      surface: QUOTE_SURFACE,
+      ink: "#d4d4d4",
+      view: fake_view(),
+      root,
+      record_original: true,
+    });
+
+    for (const id of ["name", "legacy"]) {
+      const color = doc.getElementById(id)!.style.getPropertyValue("color");
+
+      expect(color, id).not.toBe("");
+      expect(contrast_ratio(color, QUOTE_SURFACE), id).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+
+    for (const id of ["meta", "body"]) {
+      expect(doc.getElementById(id)!.getAttribute("style"), id).toBeNull();
+    }
+
+    expect(doc.getElementById("faded")!.style.getPropertyValue("opacity")).toBe(
+      "1",
+    );
+    expect(stats.opacity_lifted).toBe(1);
+    expect(doc.getElementById("outside")!.getAttribute("style")).toBeNull();
+    expect(doc.getElementById("avatar")!.getAttribute("style")).toBeNull();
+  });
+
+  it("treats the root background as the canvas, not as authored paper", () => {
+    const doc = build_document();
+
+    doc.body.innerHTML = `<div id="quote" data-bg="#ffffff"><p id="text" data-color="rgb(85, 85, 85)">quoted</p></div>`;
+
+    repair_email_contrast(doc, {
+      surface: QUOTE_SURFACE,
+      ink: "#d4d4d4",
+      view: fake_view(),
+      root: doc.getElementById("quote")!,
+    });
+
+    const color = doc.getElementById("text")!.style.getPropertyValue("color");
+
+    expect(contrast_ratio(color, QUOTE_SURFACE)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps faded text faded when it still reads clearly", () => {
+    const doc = build_document();
+
+    doc.body.innerHTML = `<div id="quote"><p id="soft" data-opacity="0.9" data-color="rgb(255, 255, 255)">soft</p></div>`;
+
+    const stats = repair_email_contrast(doc, {
+      surface: QUOTE_SURFACE,
+      view: fake_view(),
+      root: doc.getElementById("quote")!,
+    });
+
+    expect(stats.opacity_lifted).toBe(0);
+    expect(doc.getElementById("soft")!.getAttribute("style")).toBeNull();
+  });
+
+  it("restores every repaired element to its authored markup", () => {
+    const doc = build_document();
+    const root = build_help_desk_quote(doc);
+
+    doc.getElementById("meta")!.setAttribute("style", "font-size: 12px");
+
+    const before = root.innerHTML;
+
+    repair_email_contrast(doc, {
+      surface: QUOTE_SURFACE,
+      ink: "#d4d4d4",
+      view: fake_view(),
+      root,
+      record_original: true,
+    });
+
+    expect(root.innerHTML).not.toBe(before);
+    expect(root.querySelector(`[${ORIGINAL_STYLE_ATTRIBUTE}]`)).not.toBeNull();
+
+    restore_contrast_repair(root);
+
+    expect(root.innerHTML).toBe(before);
+  });
+
+  it("does not record originals unless asked", () => {
+    const doc = build_document();
+    const root = build_help_desk_quote(doc);
+
+    repair_email_contrast(doc, {
+      surface: QUOTE_SURFACE,
+      view: fake_view(),
+      root,
+    });
+
+    expect(root.querySelector(`[${ORIGINAL_STYLE_ATTRIBUTE}]`)).toBeNull();
   });
 });

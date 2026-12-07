@@ -49,6 +49,8 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .build()
 }
 
+pub mod fonts;
+
 pub mod secret;
 
 pub mod notification {

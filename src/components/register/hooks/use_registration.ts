@@ -73,7 +73,15 @@ import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
 import { backup_key_fingerprints_of } from "@/services/crypto/recovery_backup_coverage";
 import { array_to_base64 } from "@/services/crypto/key_manager_core";
 import { MASTER_KEY_VAULT_FORMAT } from "@/services/crypto/memory_key_store";
-import { register_user } from "@/services/api/auth";
+import {
+  check_registration_availability,
+  register_user,
+} from "@/services/api/auth";
+import {
+  classify_availability_response,
+  is_username_conflict_response,
+  type UsernameAvailability,
+} from "@/components/register/username_availability";
 import { auto_claim_matching_addresses } from "@/services/api/aliases/matching_claim";
 import { clear_twin_address_cache } from "@/components/settings/aliases/use_twin_address";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
@@ -833,11 +841,62 @@ export function use_registration(options?: RegistrationClaimOptions) {
     }
   };
 
-  const handle_email_next = async () => {
-    set_error("");
-    if (await validate_email_step()) {
-      set_step("password");
+  const availability_check_ref = useRef(0);
+  const availability_in_flight_ref = useRef(false);
+  const [is_checking_username, set_is_checking_username] = useState(false);
+
+  useEffect(() => {
+    availability_check_ref.current += 1;
+    availability_in_flight_ref.current = false;
+    set_is_checking_username(false);
+  }, [username, email_domain]);
+
+  const lookup_username_availability = async (
+    typed_username: string,
+  ): Promise<UsernameAvailability> => {
+    try {
+      return classify_availability_response(
+        await check_registration_availability(typed_username, email_domain),
+      );
+    } catch {
+      return "unknown";
     }
+  };
+
+  const handle_email_next = async () => {
+    if (availability_in_flight_ref.current) return;
+    availability_in_flight_ref.current = true;
+    const check_id = ++availability_check_ref.current;
+
+    set_error("");
+    if (!(await validate_email_step())) {
+      if (check_id === availability_check_ref.current) {
+        availability_in_flight_ref.current = false;
+      }
+
+      return;
+    }
+    set_is_checking_username(true);
+    const availability = await lookup_username_availability(
+      sanitize_username_input(parse_local_part(username)),
+    );
+
+    if (check_id !== availability_check_ref.current) return;
+    availability_in_flight_ref.current = false;
+    set_is_checking_username(false);
+    if (step_ref.current !== "email" && step_ref.current !== "welcome") return;
+    if (availability === "taken") {
+      await timing_safe_delay();
+      set_error(t("auth.username_in_use"));
+
+      return;
+    }
+    if (availability === "rate_limited") {
+      set_error(t("auth.username_check_rate_limited"));
+
+      return;
+    }
+    set_step("password");
   };
 
   const registration_promise_ref = useRef<Promise<void> | null>(null);
@@ -1099,8 +1158,8 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
           return;
         }
-        if (response.code === "USERNAME_IN_USE") {
-          set_error(t("auth.username_in_use"));
+        if (is_username_conflict_response(response)) {
+          set_error(t("auth.username_taken_during_signup"));
           set_step("email");
           registration_promise_ref.current = null;
 
@@ -1681,8 +1740,10 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
         return;
       }
-      if (response.code === "USERNAME_IN_USE") {
-        set_error(t("auth.username_in_use"));
+      if (is_username_conflict_response(response)) {
+        pending_register_params_ref.current = null;
+        pending_vault_data_ref.current = null;
+        set_error(t("auth.username_taken_during_signup"));
         set_step("email");
 
         return;
@@ -1839,6 +1900,7 @@ export function use_registration(options?: RegistrationClaimOptions) {
 
     handle_cancel_add_account,
     handle_email_next,
+    is_checking_username,
     handle_password_next,
     handle_copy_codes,
     handle_copy_single_code,
