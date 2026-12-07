@@ -66,6 +66,7 @@ export const HIDDEN_LINK_ALPHA = 0.1;
 const FALLBACK_SURFACE = "#121212";
 export const PAPER_SURFACE = "#f3f4f6";
 export const PAPER_ATTRIBUTE = "data-aster-paper";
+export const ORIGINAL_STYLE_ATTRIBUTE = "data-aster-ink-original";
 const WHITE = "#ffffff";
 const BLACK = "#000000";
 const WHITE_RGBA: Rgba = { r: 255, g: 255, b: 255, a: 1 };
@@ -537,6 +538,14 @@ function parse_px(value: string, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+function parse_opacity(value: string): number {
+  const parsed = Number.parseFloat(value);
+
+  if (!Number.isFinite(parsed)) return 1;
+
+  return Math.min(1, Math.max(0, parsed));
+}
+
 function has_own_text(element: Element): boolean {
   for (let node = element.firstChild; node; node = node.nextSibling) {
     if (node.nodeType !== 3) continue;
@@ -609,6 +618,8 @@ export interface ContrastRepairOptions {
   view?: Window | null;
   max_elements?: number;
   repair_borders?: boolean;
+  root?: HTMLElement | null;
+  record_original?: boolean;
 }
 
 export interface ContrastRepairStats {
@@ -616,6 +627,7 @@ export interface ContrastRepairStats {
   text_repaired: number;
   border_repaired: number;
   links_tuned: number;
+  opacity_lifted: number;
   skipped_over_limit: boolean;
   elapsed_ms: number;
 }
@@ -752,20 +764,23 @@ export function repair_email_contrast(
     text_repaired: 0,
     border_repaired: 0,
     links_tuned: 0,
+    opacity_lifted: 0,
     skipped_over_limit: false,
     elapsed_ms: 0,
   };
   const view = options.view ?? doc.defaultView;
-  const root = doc.body;
+  const scope_root = options.root ?? null;
 
-  if (!view || !root) return stats;
+  if (!view || !(scope_root ?? doc.body)) return stats;
 
   const surface_hex = normalize_hex(options.surface) ?? FALLBACK_SURFACE;
   const surface_state = make_state(surface_hex);
   const image_state = make_state(surface_hex, true);
   const ink = options.ink ?? null;
   const limit = options.max_elements ?? MAX_REPAIR_ELEMENTS;
-  const elements = doc.querySelectorAll<HTMLElement>("body, body *");
+  const elements: ArrayLike<HTMLElement> = scope_root
+    ? [scope_root, ...Array.from(scope_root.querySelectorAll<HTMLElement>("*"))]
+    : doc.querySelectorAll<HTMLElement>("body, body *");
 
   stats.scanned = elements.length;
 
@@ -785,8 +800,23 @@ export function repair_email_contrast(
   const plans: TextPlan[] = [];
   const paper_fills: HTMLElement[] = [];
   const repair_borders = options.repair_borders !== false;
+  const opacities = new Map<Element, number>();
+  const opacity_owners = new Map<Element, HTMLElement | null>();
+  const opacity_lifts = new Set<HTMLElement>();
+  const lift_opacity = (start: HTMLElement): void => {
+    let owner = opacity_owners.get(start) ?? null;
 
-  const hovered = Array.from(doc.querySelectorAll<HTMLElement>("a:hover"));
+    while (owner && !opacity_lifts.has(owner)) {
+      opacity_lifts.add(owner);
+      owner = owner.parentElement
+        ? (opacity_owners.get(owner.parentElement) ?? null)
+        : null;
+    }
+  };
+
+  const hovered = Array.from(
+    (scope_root ?? doc).querySelectorAll<HTMLElement>("a:hover"),
+  );
 
   for (let index = 0; index < hovered.length; index += 1) {
     hovered[index].setAttribute(MEASURING_ATTRIBUTE, "");
@@ -796,8 +826,10 @@ export function repair_email_contrast(
     for (let index = 0; index < elements.length; index += 1) {
       const element = elements[index];
       const parent = element.parentElement;
+      const is_scope_root = element === scope_root;
       const parent_state =
-        (parent ? backgrounds.get(parent) : undefined) ?? surface_state;
+        (parent && !is_scope_root ? backgrounds.get(parent) : undefined) ??
+        surface_state;
       const style = view.getComputedStyle(element);
       const background_image = style.getPropertyValue("background-image");
       const own_background = parse_css_color(
@@ -805,11 +837,28 @@ export function repair_email_contrast(
       );
 
       const computed_color = style.getPropertyValue("color");
-      const parent_paper = parent ? papers.get(parent) : undefined;
+      const parent_paper =
+        parent && !is_scope_root ? papers.get(parent) : undefined;
       let paper = parent_paper;
       let state = parent_state;
+      const own_opacity = parse_opacity(style.getPropertyValue("opacity"));
+      const parent_opacity =
+        parent && !is_scope_root ? (opacities.get(parent) ?? 1) : 1;
+      const effective_opacity = parent_opacity * own_opacity;
 
-      if (background_image && background_image !== "none") {
+      opacities.set(element, effective_opacity);
+      opacity_owners.set(
+        element,
+        own_opacity < 1
+          ? element
+          : parent && !is_scope_root
+            ? (opacity_owners.get(parent) ?? null)
+            : null,
+      );
+
+      if (is_scope_root) {
+        state = surface_state;
+      } else if (background_image && background_image !== "none") {
         state = image_state;
 
         const parent_color = parent
@@ -884,11 +933,24 @@ export function repair_email_contrast(
         const hidden_link = is_link && !!parsed && parsed.a < HIDDEN_LINK_ALPHA;
 
         if (parsed && !hidden_link) {
-          const composited = rgba_to_hex(composite_over(parsed, state.rgba));
           const threshold = contrast_threshold_for(
             parse_px(style.getPropertyValue("font-size"), 16),
             parse_font_weight(style.getPropertyValue("font-weight")),
           );
+          let composited = rgba_to_hex(
+            composite_over(
+              { ...parsed, a: parsed.a * effective_opacity },
+              state.rgba,
+            ),
+          );
+
+          if (
+            effective_opacity < 1 &&
+            contrast_ratio(composited, state.hex) < threshold
+          ) {
+            lift_opacity(element);
+            composited = rgba_to_hex(composite_over(parsed, state.rgba));
+          }
 
           final_color = composited;
 
@@ -953,17 +1015,36 @@ export function repair_email_contrast(
     }
   }
 
+  const remember = (element: HTMLElement): void => {
+    if (!options.record_original) return;
+    if (element.hasAttribute(ORIGINAL_STYLE_ATTRIBUTE)) return;
+
+    element.setAttribute(
+      ORIGINAL_STYLE_ATTRIBUTE,
+      element.getAttribute("style") ?? "",
+    );
+  };
+
   if (plans.some((plan) => plan.use_layer)) add_link_ink_layer(doc);
+
+  opacity_lifts.forEach((element) => {
+    remember(element);
+    element.style.setProperty("opacity", "1", "important");
+    stats.opacity_lifted += 1;
+  });
 
   for (let index = 0; index < paper_fills.length; index += 1) {
     const element = paper_fills[index];
 
+    remember(element);
     element.setAttribute(PAPER_ATTRIBUTE, "");
     element.style.setProperty("background-color", PAPER_SURFACE, "important");
   }
 
   for (let index = 0; index < plans.length; index += 1) {
     const plan = plans[index];
+
+    remember(plan.element);
 
     if (plan.color) {
       plan.element.style.setProperty(
@@ -1008,4 +1089,31 @@ export function repair_email_contrast(
     started;
 
   return stats;
+}
+
+export function restore_contrast_repair(root: ParentNode): void {
+  const marked = Array.from(
+    root.querySelectorAll<HTMLElement>(`[${ORIGINAL_STYLE_ATTRIBUTE}]`),
+  );
+
+  if (
+    root instanceof HTMLElement &&
+    root.hasAttribute(ORIGINAL_STYLE_ATTRIBUTE)
+  ) {
+    marked.push(root);
+  }
+
+  for (let index = 0; index < marked.length; index += 1) {
+    const element = marked[index];
+    const original = element.getAttribute(ORIGINAL_STYLE_ATTRIBUTE);
+
+    if (original) {
+      element.setAttribute("style", original);
+    } else {
+      element.removeAttribute("style");
+    }
+    element.removeAttribute(ORIGINAL_STYLE_ATTRIBUTE);
+    element.removeAttribute(LINK_INK_ATTRIBUTE);
+    element.removeAttribute(PAPER_ATTRIBUTE);
+  }
 }

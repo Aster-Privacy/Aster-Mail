@@ -404,6 +404,23 @@ const BRAND_BACKGROUND_EXCLUDE = `:not([${BRAND_BACKGROUND_MARK}])`;
 
 const FORCED_NEUTRALIZE_EXCLUDE = `${IMAGE_BACKGROUND_EXCLUDE}${BRAND_BACKGROUND_EXCLUDE}:not(.aster-quote-toggle)`;
 
+export const QUOTE_FORCED_DARK_CLASS = "aster-quote-forced-dark";
+
+export function build_quote_forced_dark_css(): string {
+  const scope = `.${QUOTE_FORCED_DARK_CLASS}`;
+  const selectors = [
+    ...NEUTRALIZED_BACKGROUND_TAGS.map(
+      (tag) => `${scope} ${tag}${FORCED_NEUTRALIZE_EXCLUDE}`,
+    ),
+    `${scope} span[${LIGHT_SPAN_BACKGROUND_MARK}]${FORCED_NEUTRALIZE_EXCLUDE}`,
+  ];
+
+  return `${selectors.join(",\n")} {
+  background-color: transparent !important;
+  background-image: none !important;
+}`;
+}
+
 export function build_auto_dark_mode_css(
   text_color = DARK_INHERITED_INK,
   link_color = "#60a5fa",
