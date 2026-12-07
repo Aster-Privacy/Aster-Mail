@@ -49,6 +49,7 @@ import { envelope_v2_write_key, wipe_envelope_v2_keys } from "./envelope_v2";
 import { is_level2_admitted } from "./vault_level2";
 
 import { sanitize_download_filename } from "@/lib/attachment_utils";
+import { effective_content_type } from "@/lib/image_content_type";
 import {
   attachment_keys_version,
   get_attachment_key,
@@ -392,7 +393,9 @@ export async function encrypt_attachments_for_send(
       const internal_nonce = array_to_base64(nonce);
 
       results.push({
-        encrypted_data: outside_copy ? outside_copy.encrypted_data : internal_data,
+        encrypted_data: outside_copy
+          ? outside_copy.encrypted_data
+          : internal_data,
         data_nonce: outside_copy ? outside_copy.data_nonce : internal_nonce,
         sender_encrypted_meta: sender_meta.encrypted,
         sender_meta_nonce: array_to_base64(meta_nonce_placeholder),
@@ -653,7 +656,10 @@ export async function resolve_attachment_meta(
       content_type:
         sealed_filename === null
           ? null
-          : (entry.content_type ?? DEFAULT_ATTACHMENT_CONTENT_TYPE),
+          : effective_content_type(
+              entry.content_type ?? DEFAULT_ATTACHMENT_CONTENT_TYPE,
+              sealed_filename,
+            ),
       session_key: entry.key,
       content_id: entry.content_id,
       is_inline: entry.is_inline,
@@ -681,7 +687,10 @@ export async function resolve_attachment_meta(
 
   return {
     filename,
-    content_type,
+    content_type:
+      content_type === null
+        ? null
+        : effective_content_type(content_type, filename),
     session_key: entry?.key || row_meta?.session_key || "",
     content_id: entry?.content_id ?? row_meta?.content_id,
     is_inline: row_meta?.is_inline,
@@ -940,9 +949,22 @@ async function decrypt_listed_attachment_data(
       session_key,
       encrypted_data,
     )
-    .catch(() =>
-      decrypt_aes_gcm_with_fallback(session_key, encrypted_data, nonce),
-    )
+    .catch((caught: unknown) => {
+      if (!entry.sealed) {
+        return decrypt_aes_gcm_with_fallback(
+          session_key,
+          encrypted_data,
+          nonce,
+        );
+      }
+      if (entry.sha256 === undefined) throw caught;
+
+      return crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: nonce },
+        session_key,
+        encrypted_data,
+      );
+    })
     .catch((caught: unknown) => {
       if (!entry.sealed) throw caught;
 
@@ -976,7 +998,9 @@ function read_unencrypted_attachment(data_b64: string): ArrayBuffer {
   const bytes = base64_to_array(data_b64);
 
   if (bytes.byteLength === 0) {
-    throw new Error("attachment payload is empty; storage fetch failed upstream");
+    throw new Error(
+      "attachment payload is empty; storage fetch failed upstream",
+    );
   }
 
   return bytes.buffer.slice(

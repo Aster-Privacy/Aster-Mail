@@ -205,6 +205,7 @@ export function is_valid_serialized_state(
     is_optional(state.header_bound, is_boolean) &&
     is_optional(state.key_committed, is_boolean) &&
     is_optional(state.weak_bootstrap, is_boolean) &&
+    is_optional(state.peer_answered, is_boolean) &&
     is_optional(state.account_unbound, is_boolean) &&
     is_optional(state.session_binding, is_session_binding)
   );

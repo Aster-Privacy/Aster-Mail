@@ -696,9 +696,23 @@ export function start_press_feedback(): () => void {
     if (current.contains(e.target)) e.preventDefault();
   };
 
+  const handle_field_origin = (event: PointerEvent) => {
+    const target = event.target as Element | null;
+    if (!target || typeof target.closest !== "function") return;
+    const field = target.closest<HTMLElement>(
+      ".aster_input, .aster_field_shell, .aster_field_row",
+    );
+    if (!field) return;
+    const rect = field.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = ((event.clientX - rect.left) / rect.width) * 100;
+    field.style.setProperty("--aster-field-ox", `${Math.min(100, Math.max(0, ratio)).toFixed(1)}%`);
+  };
+
   const options = { capture: true, passive: true } as const;
 
   document.addEventListener("pointerdown", handle_pointer_down, options);
+  document.addEventListener("pointerdown", handle_field_origin, options);
   document.addEventListener("pointerup", handle_pointer_up, options);
   document.addEventListener("pointermove", handle_pointer_move, options);
   document.addEventListener("scroll", handle_scroll, options);
@@ -713,6 +727,7 @@ export function start_press_feedback(): () => void {
   return () => {
     cancel();
     document.removeEventListener("pointerdown", handle_pointer_down, options);
+    document.removeEventListener("pointerdown", handle_field_origin, options);
     document.removeEventListener("pointerup", handle_pointer_up, options);
     document.removeEventListener("pointermove", handle_pointer_move, options);
     document.removeEventListener("scroll", handle_scroll, options);

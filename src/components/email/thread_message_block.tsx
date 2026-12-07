@@ -124,6 +124,7 @@ import { use_forward_as_attachment } from "@/components/compose/use_forward_as_a
 import { has_text_selection_within } from "@/lib/text_selection";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
+import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
 
 export function ThreadMessageBlock(
   props: ThreadMessageBlockProps,
@@ -173,6 +174,8 @@ export function ThreadMessageBlock(
   } = props;
   const state = use_thread_message_block(props);
   const phishing_reported = use_phishing_reported(message.id);
+
+  use_unavailable_retry(message.id, !!message.payload_unavailable);
   const phishing_menu = phishing_menu_state({
     item_type: message.item_type,
     is_own_message,
@@ -532,9 +535,7 @@ export function ThreadMessageBlock(
                 />
               </PopoverContent>
             </Popover>
-            {alias_delivery && (
-              <AliasDeliveryTag delivery={alias_delivery} />
-            )}
+            {alias_delivery && <AliasDeliveryTag delivery={alias_delivery} />}
           </div>
           {!is_own_message && <ForwardedViaLine sender={message} />}
           {received_on_address && (
@@ -636,10 +637,7 @@ export function ThreadMessageBlock(
                     on_toggle_read?.();
                   }}
                 >
-                  <ReadToggleIcon
-                    className="w-4 h-4 me-2"
-                    is_read={is_read}
-                  />
+                  <ReadToggleIcon className="w-4 h-4 me-2" is_read={is_read} />
                   {is_read ? t("mail.mark_unread") : t("mail.mark_read")}
                 </DropdownMenuItem>
               )}
@@ -1054,8 +1052,7 @@ export function ThreadMessageBlock(
         </div>
       </div>
 
-      {!show_inline_reply &&
-        (is_single_message || is_last_in_thread) && (
+      {!show_inline_reply && (is_single_message || is_last_in_thread) && (
         <div
           className={`${is_single_message || (is_last_in_thread && is_last_displayed) ? "sticky bottom-0 z-10" : ""} bg-[var(--aster-island-fill)] pt-2 empty:hidden`}
           onClick={(e) => e.stopPropagation()}

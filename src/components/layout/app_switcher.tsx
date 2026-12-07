@@ -139,7 +139,7 @@ export function AppSwitcher() {
         <span className="truncate text-[14px] font-medium leading-5 text-txt-primary">
           {app.label}
         </span>
-        <span className="truncate text-[12px] leading-4 text-txt-secondary">
+        <span className="text-[12px] leading-4 text-txt-secondary">
           {app.description}
         </span>
       </span>
@@ -171,7 +171,7 @@ export function AppSwitcher() {
         <DropdownMenuContent
           align="end"
           aria-label={t("common.aster_apps")}
-          className="app_switcher_panel w-[304px] p-1.5"
+          className="app_switcher_panel w-[320px] p-1.5"
           collisionPadding={8}
         >
           <div

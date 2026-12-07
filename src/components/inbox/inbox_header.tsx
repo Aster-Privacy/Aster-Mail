@@ -37,6 +37,7 @@ import {
   StarIcon,
   AdjustmentsHorizontalIcon,
   ArrowPathIcon,
+  CalendarIcon,
 } from "@heroicons/react/24/outline";
 import { Button, Tooltip } from "@aster/ui";
 import { Capacitor } from "@capacitor/core";
@@ -153,6 +154,7 @@ interface InboxHeaderProps {
   on_restore?: () => void;
   is_archive_view?: boolean;
   on_snooze?: (snooze_until: Date) => void;
+  on_custom_snooze?: () => void;
   folders?: FolderOption[];
   on_folder_toggle?: (folder_token: string) => void;
   tags?: TagOption[];
@@ -226,6 +228,7 @@ export function InboxHeader({
   on_restore,
   is_archive_view = false,
   on_snooze,
+  on_custom_snooze,
   folders = [],
   on_folder_toggle,
   tags = [],
@@ -392,7 +395,7 @@ export function InboxHeader({
         data-inbox-toolbar
         className="@container/listbar flex select-none items-center justify-between gap-2 ps-3 pe-1 sm:ps-4 sm:pe-2 py-1 min-h-[44px] md:min-h-[52px] overflow-hidden"
       >
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink overflow-hidden">
+        <div className="-ms-2 ps-2 flex items-center gap-2 sm:gap-3 min-w-0 shrink overflow-hidden">
           {leading_left_slot}
           {on_toggle_select_all && (
             <SelectAllControl
@@ -617,6 +620,12 @@ export function InboxHeader({
                       <ClockIcon className="w-4 h-4 me-2" />
                       {t("common.next_month")}
                     </DropdownMenuItem>
+                    {on_custom_snooze && (
+                      <DropdownMenuItem onClick={on_custom_snooze}>
+                        <CalendarIcon className="w-4 h-4 me-2" />
+                        {t("mail.pick_date_time")}
+                      </DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
@@ -855,6 +864,12 @@ export function InboxHeader({
                           <ClockIcon className="w-4 h-4 me-2" />
                           {t("common.next_month")}
                         </DropdownMenuItem>
+                        {on_custom_snooze && (
+                          <DropdownMenuItem onClick={on_custom_snooze}>
+                            <CalendarIcon className="w-4 h-4 me-2" />
+                            {t("mail.pick_date_time")}
+                          </DropdownMenuItem>
+                        )}
                       </>
                     )}
                     {!is_native &&

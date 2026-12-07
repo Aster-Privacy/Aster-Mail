@@ -22,6 +22,13 @@ const LOCK_PREFIX = "aster_ratchet_conversation:";
 
 export const CROSS_TAB_LOCK_WAIT_MS = 10_000;
 
+export class CrossTabLockTimeoutError extends Error {
+  constructor() {
+    super("ratchet conversation lock wait timed out");
+    this.name = "CrossTabLockTimeoutError";
+  }
+}
+
 interface LockManagerLike {
   request: (
     name: string,
@@ -72,6 +79,7 @@ export async function with_cross_tab_lock<T>(
     )) as T;
   } catch (caught) {
     if (started) throw caught;
+    if (controller.signal.aborted) throw new CrossTabLockTimeoutError();
 
     return task();
   } finally {

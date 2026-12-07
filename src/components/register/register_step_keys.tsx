@@ -139,7 +139,7 @@ export const RegisterStepKeys = ({ reg }: RegisterStepKeysProps) => {
 
       <img
         alt="Aster"
-        className="h-7 select-none"
+        className="h-10 select-none"
         decoding="async"
         draggable={false}
         src="/text_logo.png"

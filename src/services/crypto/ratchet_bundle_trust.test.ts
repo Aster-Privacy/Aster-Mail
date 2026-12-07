@@ -321,7 +321,7 @@ describe("recipient bundle trust", () => {
 
     h.seal_fails = true;
 
-    await expect(send(h.vault as EncryptedVault)).rejects.toThrow();
+    expect(await send(h.vault as EncryptedVault)).toBeNull();
 
     const counters = [...h.store.values()]
       .map((value) => value as { state?: { send_message_number?: number } })

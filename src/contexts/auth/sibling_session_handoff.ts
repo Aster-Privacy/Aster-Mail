@@ -185,20 +185,42 @@ export function active_panel_account_id(): string | null {
   return api_client.get_cached_user_info()?.user_id ?? null;
 }
 
+export type HandoffGrantRefusal =
+  | "unsupported"
+  | "wrong_audience"
+  | "no_user"
+  | "shared_account"
+  | "app_lock"
+  | "storage";
+
+let last_grant_refusal: HandoffGrantRefusal | null = null;
+
+export function last_handoff_grant_refusal(): HandoffGrantRefusal | null {
+  return last_grant_refusal;
+}
+
+function refuse_grant(reason: HandoffGrantRefusal): null {
+  last_grant_refusal = reason;
+
+  return null;
+}
+
 export function mint_panel_handoff_grant(
   audience: string,
   attach_token: boolean = true,
 ): string | null {
-  if (typeof window === "undefined" || has_tauri_runtime()) return null;
+  if (typeof window === "undefined" || has_tauri_runtime()) {
+    return refuse_grant("unsupported");
+  }
   if (get_handoff_sibling_origin(window.location.origin) !== audience) {
-    return null;
+    return refuse_grant("wrong_audience");
   }
 
   const user_id = api_client.get_cached_user_info()?.user_id;
 
-  if (!user_id) return null;
-  if (is_shared_account(user_id)) return null;
-  if (get_app_lock_config(user_id) !== null) return null;
+  if (!user_id) return refuse_grant("no_user");
+  if (is_shared_account(user_id)) return refuse_grant("shared_account");
+  if (get_app_lock_config(user_id) !== null) return refuse_grant("app_lock");
 
   const grant = generate_grant_id();
   const now = Date.now();
@@ -214,8 +236,9 @@ export function mint_panel_handoff_grant(
     now,
   );
 
-  if (!written) return null;
+  if (!written) return refuse_grant("storage");
 
+  last_grant_refusal = null;
   if (attach_token) void attach_panel_grant_token(grant, user_id);
 
   return grant;

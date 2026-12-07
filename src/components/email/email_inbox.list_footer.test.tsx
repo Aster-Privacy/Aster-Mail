@@ -228,6 +228,7 @@ vi.mock("@/components/email/use_email_inbox_state", async () => {
         nav: {
           visible_ids: hoisted.row_ids,
           local_email_index: -1,
+          message_position: { index: -1, total: 0 },
           effective_email_id: split_email_id,
           handle_email_click: noop,
         },

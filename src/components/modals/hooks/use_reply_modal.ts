@@ -64,6 +64,8 @@ import {
   record_send,
 } from "@/components/compose/send_lock";
 import { auto_save_recipients_to_contacts } from "@/services/contacts_auto_save";
+import { should_auto_save_contacts } from "@/services/contacts_auto_save_gate";
+import { use_preferences } from "@/contexts/preferences_context";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
   play_email_sent_sound,
@@ -155,6 +157,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     existing_draft,
   } = props;
   const { limits: plan_limits, is_feature_locked } = use_plan_limits();
+  const { has_loaded_from_server: preferences_from_server } = use_preferences();
   const {
     t,
     reduce_motion,
@@ -540,10 +543,15 @@ export function use_reply_modal(props: UseReplyModalProps) {
     set_error_message(null);
     set_is_sending(true);
 
-    if (preferences.auto_save_recent_recipients) {
+    const auto_save_contacts = should_auto_save_contacts({
+      preferences,
+      has_loaded_from_server: preferences_from_server,
+    });
+
+    if (auto_save_contacts) {
       void auto_save_recipients_to_contacts(
         [...send_recipients.to, ...send_recipients.cc, ...send_recipients.bcc],
-        { own_addresses },
+        { enabled: auto_save_contacts, own_addresses },
       );
     }
 
@@ -1042,6 +1050,7 @@ export function use_reply_modal(props: UseReplyModalProps) {
     preferences.undo_send_enabled,
     preferences.undo_send_seconds,
     preferences.auto_save_recent_recipients,
+    preferences_from_server,
 
     on_close,
     discard_sent_draft,

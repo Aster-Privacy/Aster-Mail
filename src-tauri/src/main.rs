@@ -48,6 +48,8 @@ mod mail_notification;
 mod package_managed;
 mod translation_assets;
 mod window_fit;
+#[cfg(windows)]
+mod window_show_watch;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod webview_recovery;
 #[cfg(all(unix, not(target_os = "macos")))]
@@ -243,6 +245,23 @@ struct TrayMenuState(Mutex<Option<TrayMenuItems>>);
 
 struct CloseToTrayState(Mutex<bool>);
 
+const TRAY_BLUR_GRACE: std::time::Duration = std::time::Duration::from_millis(400);
+
+#[derive(Default)]
+struct TrayToggleState {
+    last_blur: Mutex<Option<std::time::Instant>>,
+    hide_on_release: Mutex<Option<bool>>,
+}
+
+fn tray_click_hides(
+    visible: bool,
+    minimized: bool,
+    focused: bool,
+    since_blur: Option<std::time::Duration>,
+) -> bool {
+    visible && !minimized && (focused || since_blur.is_some_and(|elapsed| elapsed <= TRAY_BLUR_GRACE))
+}
+
 #[cfg(any(target_os = "macos", test))]
 #[derive(Default)]
 struct DockPresenceState {
@@ -383,6 +402,8 @@ fn restore_dock_presence(app: &tauri::AppHandle) {
 fn show_main_window(app: &tauri::AppHandle) {
     #[cfg(target_os = "macos")]
     restore_dock_presence(app);
+    #[cfg(windows)]
+    app.state::<boot_guard::BootState>().note_show_requested();
     boot_guard::reload_on_first_show_after_hidden_start(app);
     if let Some(window) = app.get_webview_window("main") {
         #[cfg(all(unix, not(target_os = "macos")))]
@@ -393,6 +414,58 @@ fn show_main_window(app: &tauri::AppHandle) {
         #[cfg(all(unix, not(target_os = "macos")))]
         if was_away {
             window_repaint::repaint_after_show(app);
+        }
+    }
+}
+
+fn hide_main_window_to_tray(app: &tauri::AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let _ = app.save_window_state(window_state_flags());
+    let _ = window.hide();
+    #[cfg(target_os = "macos")]
+    leave_dock_after_close(app);
+}
+
+fn tray_click_should_hide(app: &tauri::AppHandle) -> bool {
+    let Some(window) = app.get_webview_window("main") else {
+        return false;
+    };
+    let since_blur = app
+        .state::<TrayToggleState>()
+        .last_blur
+        .lock()
+        .ok()
+        .and_then(|guard| guard.map(|instant| instant.elapsed()));
+    tray_click_hides(
+        window.is_visible().unwrap_or(false),
+        window.is_minimized().unwrap_or(false),
+        window.is_focused().unwrap_or(false),
+        since_blur,
+    )
+}
+
+fn handle_tray_left_click(app: &tauri::AppHandle, button_state: MouseButtonState) {
+    let toggle = app.state::<TrayToggleState>();
+    match button_state {
+        MouseButtonState::Down => {
+            let hide = tray_click_should_hide(app);
+            if let Ok(mut pending) = toggle.hide_on_release.lock() {
+                *pending = Some(hide);
+            }
+        }
+        MouseButtonState::Up => {
+            let pending = toggle
+                .hide_on_release
+                .lock()
+                .ok()
+                .and_then(|mut pending| pending.take());
+            if pending.unwrap_or_else(|| tray_click_should_hide(app)) {
+                hide_main_window_to_tray(app);
+            } else {
+                show_main_window(app);
+            }
         }
     }
 }
@@ -715,6 +788,7 @@ fn main() {
             std::env::set_var("WEBKIT_DISABLE_THREADED_COMPOSITOR", "1");
         }
         webkit_sandbox::apply_policy();
+        flatpak::fonts::apply();
     }
 
     let builder = tauri::Builder::default()
@@ -763,6 +837,7 @@ fn main() {
         .manage(TrayState(Mutex::new(None)))
         .manage(TrayMenuState(Mutex::new(None)))
         .manage(CloseToTrayState(Mutex::new(true)))
+        .manage(TrayToggleState::default())
         .manage(boot_guard::BootState::new())
         .manage(sync_socket::SyncSockets::default())
         .manage(default_mail::PendingMailto::new(
@@ -918,6 +993,7 @@ fn main() {
                 .icon(tray_icon)
                 .icon_as_template(true)
                 .menu(&menu)
+                .show_menu_on_left_click(false)
                 .tooltip("Aster Mail")
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => show_main_window(app),
@@ -941,11 +1017,11 @@ fn main() {
                 .on_tray_icon_event(|tray, event| {
                     if let TrayIconEvent::Click {
                         button: MouseButton::Left,
-                        button_state: MouseButtonState::Up,
+                        button_state,
                         ..
                     } = event
                     {
-                        show_main_window(tray.app_handle());
+                        handle_tray_left_click(tray.app_handle(), button_state);
                     }
                 })
                 .build(app);
@@ -1069,6 +1145,8 @@ fn main() {
 
             #[cfg(windows)]
             watch_webview_processes(&main_window);
+            #[cfg(windows)]
+            window_show_watch::watch(&main_window);
             #[cfg(all(unix, not(target_os = "macos")))]
             webview_recovery::watch(&main_window);
 
@@ -1098,6 +1176,9 @@ fn main() {
                 }
             }
             if let WindowEvent::Focused(false) = event {
+                if let Ok(mut last_blur) = window.state::<TrayToggleState>().last_blur.lock() {
+                    *last_blur = Some(std::time::Instant::now());
+                }
                 let _ = window.app_handle().save_window_state(window_state_flags());
             }
             if let WindowEvent::CloseRequested { api, .. } = event {
@@ -1155,6 +1236,40 @@ fn main() {
             #[cfg(not(target_os = "macos"))]
             let _ = (app, event);
         });
+}
+
+#[cfg(test)]
+mod tray_toggle_tests {
+    use super::{tray_click_hides, TRAY_BLUR_GRACE};
+    use std::time::Duration;
+
+    #[test]
+    fn hides_a_window_that_is_in_front() {
+        assert!(tray_click_hides(true, false, true, None));
+    }
+
+    #[test]
+    fn hides_a_window_that_lost_focus_to_the_tray_click() {
+        assert!(tray_click_hides(true, false, false, Some(Duration::from_millis(30))));
+        assert!(tray_click_hides(true, false, false, Some(TRAY_BLUR_GRACE)));
+    }
+
+    #[test]
+    fn shows_a_hidden_window() {
+        assert!(!tray_click_hides(false, false, false, None));
+        assert!(!tray_click_hides(false, false, true, Some(Duration::ZERO)));
+    }
+
+    #[test]
+    fn shows_a_minimized_window() {
+        assert!(!tray_click_hides(true, true, true, None));
+    }
+
+    #[test]
+    fn raises_a_window_behind_other_apps() {
+        assert!(!tray_click_hides(true, false, false, None));
+        assert!(!tray_click_hides(true, false, false, Some(Duration::from_secs(5))));
+    }
 }
 
 #[cfg(test)]

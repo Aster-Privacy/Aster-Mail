@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { useState, useMemo, useCallback } from "react";
-import { isBefore } from "date-fns";
+import { addDays, isAfter, isBefore } from "date-fns";
 import { Button } from "@aster/ui";
 
 import { is_future_instant } from "@/utils/schedule_targets";
@@ -44,6 +44,8 @@ import {
   zoned_instant_from_calendar_day,
 } from "@/utils/date_format";
 
+const MAX_SNOOZE_DAYS = 365;
+
 interface CustomSnoozeModalProps {
   is_open: boolean;
   on_close: () => void;
@@ -62,9 +64,9 @@ export function CustomSnoozeModal({
   const [selected_hour, set_selected_hour] = useState(9);
   const [selected_minute, set_selected_minute] = useState(0);
   const [is_loading, set_is_loading] = useState(false);
-  const [blocked_instant_ms, set_blocked_instant_ms] = useState<
-    number | null
-  >(null);
+  const [blocked_instant_ms, set_blocked_instant_ms] = useState<number | null>(
+    null,
+  );
 
   const hours = useMemo(() => Array.from({ length: 24 }, (_, i) => i), []);
   const minutes = useMemo(() => [0, 15, 30, 45], []);
@@ -130,7 +132,14 @@ export function CustomSnoozeModal({
       </ModalHeader>
       <ModalBody>
         <Calendar
-          disabled={(date) => isBefore(date, zoned_calendar_day(new Date()))}
+          disabled={(date) => {
+            const today = zoned_calendar_day(new Date());
+
+            return (
+              isBefore(date, today) ||
+              isAfter(date, addDays(today, MAX_SNOOZE_DAYS - 1))
+            );
+          }}
           mode="single"
           selected={selected_date}
           onSelect={set_selected_date}

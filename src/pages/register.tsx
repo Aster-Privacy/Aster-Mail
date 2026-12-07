@@ -96,7 +96,7 @@ function BrowserRegisterPage() {
 
   return (
     <div className="fixed inset-0 overflow-y-auto transition-colors duration-200 bg-surf-primary">
-      <div className="flex min-h-full items-center justify-center px-4 py-8">
+      <div className="flex min-h-full items-start justify-center px-5 py-10 sm:items-center sm:py-16">
         <ErrorBoundary>
           <AnimatePresence mode="wait">{render_step_content()}</AnimatePresence>
         </ErrorBoundary>

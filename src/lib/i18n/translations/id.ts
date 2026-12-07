@@ -3646,6 +3646,57 @@ const settings_id_additional = {
     "Black Friday: diskon {{percent}}% selama {{months}} bulan",
   special_offer_black_friday_body:
     "Dapatkan diskon {{percent}}% untuk paket tahunan apa pun, atau paket bulanan apa pun kecuali Star, selama {{months}} bulan pertama.",
+  holiday_offer_hero_off: "DISKON",
+  holiday_offer_hero_gift: "untuk satu tahun Aster sebagai hadiah",
+  holiday_offer_hero_first_months: "untuk {{months}} bulan pertama Anda",
+  holiday_offer_title: "Penawaran liburan: diskon {{percent}}% selama {{months}} bulan",
+  holiday_offer_body: "Dapatkan diskon {{percent}}% untuk {{months}} bulan pertama pada paket tahunan apa pun, atau paket bulanan apa pun kecuali Star.",
+  holiday_offer_mode_label: "Untuk siapa penawaran ini",
+  holiday_offer_for_me: "Untuk saya",
+  holiday_offer_as_gift: "Sebagai hadiah",
+  holiday_gift_title: "Hadiah liburan: diskon {{percent}}% untuk satu tahun Aster",
+  holiday_gift_body: "Berikan satu tahun Aster kepada seseorang dengan diskon {{percent}}%. Anda membayar sekali, dan satu tahun penuh menjadi miliknya.",
+  holiday_gift_choose_plan: "Pilih paket untuk diberikan",
+  holiday_gift_for_one_year: "untuk 1 tahun",
+  holiday_gift_cta: "Berikan {{plan}} seharga {{price}}",
+  holiday_gift_fine_print: "Anda membayar sekali, dan tidak pernah diperpanjang. Anda mendapatkan tautan hadiah untuk dikirim, berlaku untuk {{months}} bulan paket.",
+  gift_error_limit_reached: "Anda telah membeli jumlah hadiah maksimum untuk penawaran ini.",
+  gift_error_checkouts_open: "Anda memiliki beberapa pembelian hadiah yang belum selesai. Coba lagi nanti.",
+  gift_error_unavailable: "Hadiah tidak tersedia saat ini.",
+  gift_error_already_redeemed: "Hadiah ini sudah ditukarkan.",
+  gift_error_void: "Hadiah ini tidak berlaku lagi.",
+  gift_error_not_found: "Tautan hadiah ini tidak valid. Pastikan Anda menyalin seluruh tautan.",
+  gift_error_own_purchase: "Anda tidak dapat menukarkan hadiah yang Anda beli. Kirim tautannya kepada penerima hadiah.",
+  gift_error_recipient_has_plan: "Akun ini sudah memiliki paket berbayar. Untuk menggunakan hadiah ini, masuk dengan akun yang memakai paket gratis.",
+  gift_error_generic: "Terjadi kesalahan. Coba lagi.",
+  gift_status_ready: "Siap dikirim",
+  gift_status_redeemed: "Sudah ditukarkan",
+  gift_status_void: "Tidak berlaku lagi",
+  gift_link_copied: "Tautan hadiah disalin",
+  gift_row_title: "{{plan}} selama {{months}} bulan",
+  gift_copy_link: "Salin tautan",
+  gift_buy_unavailable: "Hadiah sedang tidak dijual saat ini.",
+  gift_purchase_received: "Terima kasih atas pembelian Anda. Tautan hadiah Anda akan segera muncul di sini.",
+  gift_purchase_cancelled: "Pembayaran dibatalkan. Anda tidak dikenai biaya.",
+  gift_back_to_mail: "Kembali ke Mail",
+  gift_page_title: "Hadiah",
+  gift_page_body: "Kirim setiap tautan hadiah kepada penerimanya. Penerima menukarkannya setelah masuk ke Aster.",
+  gift_pending: "Pembayaran Anda sedang dikonfirmasi. Tautan hadiah Anda akan segera muncul di sini.",
+  gift_list_empty: "Anda belum membeli hadiah.",
+  gift_buy_title: "Berikan hadiah",
+  gift_redeem_unavailable_title: "Hadiah ini tidak tersedia",
+  gift_redeemed_title: "Anda sekarang memiliki {{plan}}",
+  gift_redeemed_body: "Hadiah Anda berlaku untuk {{months}} bulan ke depan.",
+  gift_open_mail: "Buka Aster Mail",
+  gift_redeem_title: "Anda mendapatkan Aster {{plan}} sebagai hadiah",
+  gift_redeem_body: "Seseorang memberi Anda {{months}} bulan Aster {{plan}}. Anda dapat menukarkannya di akun yang memakai paket gratis.",
+  gift_redeem_cta: "Tukarkan hadiah",
+  gift_redeem_fine_print: "Hadiah berlaku untuk akun yang sedang Anda gunakan.",
+  gift_create_account: "Buat akun",
+  gift_sign_in: "Masuk",
+  gift_billing_entry_title: "Berikan Aster sebagai hadiah",
+  gift_billing_entry_body: "Beli satu tahun Aster untuk orang lain dan kirimkan tautan hadiah kepadanya.",
+  gift_billing_entry_cta: "Berikan hadiah",
   special_offer_ends_in: "Berakhir dalam {{time}}",
   special_offer_not_on_star_monthly: "Tidak tersedia untuk paket bulanan Star",
   special_offer_renews_at:
@@ -6584,6 +6635,7 @@ export const id: Translations = {
     safety_number_mark_verified: "Tandai sebagai terverifikasi",
     safety_number_clear: "Hapus verifikasi",
     safety_number_save_failed: "Verifikasi tidak tersimpan. Coba lagi.",
+    safety_number_unbound: "Anda belum dapat memverifikasi nomor keamanan ini karena kunci enkripsi kontak ini tidak cocok dengan akunnya. Kirim pesan kepadanya, lalu coba lagi.",
     app_you_are_here: "Anda di sini",
     recovery_email_readable_notice:
       "Agar pesan verifikasi dan pengaturan ulang kata sandi dapat dikirim ke alamat ini, Aster Mail menyimpan salinan alamat tersebut yang dapat dibaca di server.",
@@ -6905,6 +6957,14 @@ export const id: Translations = {
   },
 
   auth: {
+    mail_mobile_platforms: "iPhone, iPad, dan Android",
+    mail_desktop_platforms: "Windows, Mac, dan Linux",
+    download_apps_sync_note: "Email, kontak, dan pengaturan Anda tetap sinkron di setiap perangkat tempat Anda masuk.",
+    custom_domain_later_note: "Anda dapat menambahkan domain nanti di Pengaturan.",
+    notifications_private_note: "Anda dapat memilih notifikasi yang diterima kapan saja di Pengaturan.",
+    turn_on_notifications: "Aktifkan notifikasi",
+    recovery_codes_only_way: "Aster tidak dapat melihat kata sandi atau membaca email Anda. Jika Anda lupa kata sandi, Anda memerlukan kode ini untuk memulihkan akun.",
+    password_requirements: "Persyaratan kata sandi",
     account_chooser_title: "Pilih akun",
     account_chooser_body:
       "Alamat ini tidak cocok dengan akun yang sedang masuk di perangkat ini. Pilih akun untuk melanjutkan.",
@@ -7156,14 +7216,16 @@ export const id: Translations = {
     switch_domain: "Ganti domain",
     sign_in_domain_hint:
       "Pilih domain yang akan digunakan pada alamat Anda. Jika ragu, kedua pilihan dapat digunakan.",
+    terms_footer_continue: "Dengan melanjutkan, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     terms_footer_next:
       "Dengan mengeklik Berikutnya di atas, Anda menyatakan telah membaca dan menyetujui ketentuan Aster",
     create_a_password: "Buat kata sandi",
     recommend_strong_password:
-      "Gunakan setidaknya 8 karakter. Kata sandi yang lebih panjang dengan kombinasi karakter lebih kuat.",
+      "Gunakan minimal 12 karakter, dengan huruf besar dan kecil serta angka.",
     downloading: "Mengunduh...",
     copy_key: "Salin kunci",
     copy_codes: "Salin kode",
+    copy_codes_to_clipboard: "Salin ke papan klip",
     password_recovery_email: "Email pemulihan kata sandi",
     recovery_email_step_desc:
       "Tambahkan alamat email agar Anda dapat mengakses kembali akun jika kehilangan kode pemulihan.",
@@ -7216,12 +7278,13 @@ export const id: Translations = {
     password_max_length_register: "Gunakan kurang dari 128 karakter.",
     password_invalid_chars: "Gunakan hanya karakter pada papan ketik standar.",
     password_error_length: "Gunakan setidaknya 8 karakter untuk kata sandi.",
+    password_error_length_register: "Gunakan setidaknya 12 karakter untuk kata sandi.",
     complete_captcha_first:
       "Selesaikan pemeriksaan keamanan untuk melanjutkan.",
     password_error_uppercase: "Sertakan setidaknya satu huruf kapital.",
     password_error_lowercase: "Sertakan setidaknya satu huruf kecil.",
     password_error_number: "Sertakan setidaknya satu angka.",
-    password_rule_length: "Minimal 8 karakter",
+    password_rule_length: "Minimal 12 karakter",
     password_rule_case: "Huruf kapital dan huruf kecil",
     password_rule_number: "Minimal satu angka",
     passwords_match: "Kata sandi cocok",
@@ -7246,6 +7309,10 @@ export const id: Translations = {
       "Setiap perangkat hanya dapat membuat sejumlah akun gratis, dan batas pada perangkat ini sudah tercapai. Untuk melanjutkan, masuk ke akun yang sudah Anda miliki atau tingkatkan salah satu paket akun untuk menambahkan akun lagi.",
     install_limit_sign_in: "Masuk",
     install_limit_upgrade: "Tingkatkan paket",
+    onboarding_address_label: "Alamat Aster Anda",
+    onboarding_address_subtitle: "Pilih alamat yang Anda gunakan untuk mengirim dan menerima email. Anda dapat menambahkan alamat lain nanti.",
+    install_limit_sign_in_desc: "Gunakan akun yang sudah Anda miliki.",
+    install_limit_upgrade_desc: "Paket berbayar memungkinkan Anda membuat lebih banyak akun di perangkat ini. Masuk, lalu pilih paket.",
     sign_up_temporarily_unavailable:
       "Pendaftaran sementara tidak tersedia. Coba lagi dalam beberapa menit.",
     account_created_sign_in_pending:
@@ -7476,6 +7543,8 @@ export const id: Translations = {
     creating_your_account: "Membuat akun Anda...",
     setup_taking_longer:
       "Proses ini memakan waktu lebih lama dari biasanya. Biarkan halaman ini tetap terbuka sampai penyiapan akun selesai.",
+    username_taken_during_signup: "Alamat ini diambil saat Anda mendaftar. Pilih nama pengguna lain untuk melanjutkan.",
+    username_check_rate_limited: "Anda memeriksa terlalu banyak alamat. Coba lagi nanti.",
     username_in_use: "Nama pengguna ini sudah digunakan. Coba yang lain.",
     password_breach_warning:
       "Kata sandi ini pernah muncul dalam kebocoran data. Sebaiknya gunakan kata sandi lain.",
@@ -7707,6 +7776,8 @@ export const id: Translations = {
       "Kunci enkripsi tidak dapat dibuat di perangkat ini, sehingga akun Anda belum dibuat. Coba lagi dan muat ulang halaman jika masalah berlanjut.",
     session_expired_send:
       "Sesi Anda berakhir sebelum email ini terkirim. Masuk lagi untuk mengirimnya. Draf Anda sudah disimpan.",
+    send_verification_required:
+      "Selesaikan verifikasi untuk mengirim email ini. Draf Anda sudah disimpan.",
     failed_encrypt_envelope:
       "Email ini tidak dapat diamankan untuk dikirim. Coba lagi. Draf Anda sudah disimpan.",
     pgp_attachments_too_large:
@@ -7746,6 +7817,8 @@ export const id: Translations = {
       "Kata sandi pesan terlalu lemah, sehingga pesan tidak dikirim. Gunakan setidaknya 12 karakter dan sertakan angka, simbol, atau kombinasi huruf kapital dan huruf kecil.",
     recipient_key_untrusted:
       "Kunci enkripsi penerima berubah, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan perubahan tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    recipient_handshake_weaker:
+      "Kunci enkripsi penerima kini memberikan perlindungan yang lebih lemah daripada sebelumnya, sehingga pesan tidak dikirim. Minta penerima membuka Aster atau memperbarui aplikasinya, lalu coba lagi.",
     recipient_key_unreadable:
       "Kunci enkripsi penerima yang tersimpan tidak dapat dibaca di perangkat ini, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan kunci tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
     key_trust_check_failed:
@@ -8581,6 +8654,11 @@ export const id: Translations = {
       "Guard aktif untuk akun ini, sehingga perangkat baru harus disetujui oleh perangkat yang memiliki Guard. Buka Aster di perangkat yang sudah Anda siapkan dengan Guard, lalu coba lagi.",
     link_device_keys_changed:
       "Kunci perangkat berubah saat proses penghubungan berlangsung. Mulai lagi dengan kode baru.",
+    link_device_replace_old: "Perangkat ini sudah tertaut ke akun Anda dengan kunci lama. Untuk menautkannya lagi, cabut tautan lama terlebih dahulu.",
+    link_device_replace_button: "Cabut tautan lama dan lanjutkan",
+    link_device_replace_failed: "Tidak dapat mencabut tautan lama. Cabut di Pengaturan > Keamanan > Perangkat tepercaya, lalu coba lagi.",
+    link_device_replace_held: "Aster Guard menahan penghapusan tautan lama untuk melindungi akun Anda. Setelah penahanan berakhir, tautkan perangkat ini lagi.",
+    link_device_not_allowed: "Perangkat ini sudah tertaut ke akun Anda dengan kunci lama. Cabut di Pengaturan > Keamanan > Perangkat tepercaya, lalu tautkan lagi.",
     mail_app_activates_at:
       "Akun Anda menyetujui perangkat ini. Perangkat akan aktif pada {{date}} dan masuk secara otomatis saat itu. Biarkan Aster tetap terbuka.",
     mail_app_activation_title: "Menunggu perangkat ini diaktifkan",
@@ -11216,6 +11294,7 @@ export const id: Translations = {
       "font color, text color, compose, default color",
       "warna font, warna teks, penulisan, warna default",
     ),
+    compose_spellcheck: "ejaan, pemeriksa ejaan, garis bawah merah, salah ketik, spelling",
     reply_defaults_title: with_id_keywords(
       "reply, replies, quoting",
       "balasan, kutipan",
@@ -13167,6 +13246,9 @@ export const id: Translations = {
     compose_default_font_color_picker_label: "Pilih warna teks default",
     compose_default_font_color_theme: "Default tema",
     compose_default_font_color_reset: "Gunakan default tema",
+    compose_spellcheck: "Periksa ejaan",
+    compose_spellcheck_description:
+      "Menggarisbawahi kata yang salah eja di subjek dan pesan saat Anda mengetik.",
     reply_defaults_title: "Balasan",
     reply_defaults_description: "Pilih isi awal untuk balasan baru.",
     reply_include_quoted: "Sertakan teks kutipan",

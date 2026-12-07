@@ -487,7 +487,7 @@ function MobileThreadMessageContent({
     message.id,
     message.is_sending !== true,
     t("common.encrypted_attachment"),
-    plain_view || !has_rich_html(clean_body) ? undefined : sanitized_html,
+    plain_view ? undefined : sanitized_html,
     message.decrypted_content_tag,
     is_own_message || message.item_type === "sent",
   );

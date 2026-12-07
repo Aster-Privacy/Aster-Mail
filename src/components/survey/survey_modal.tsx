@@ -239,13 +239,9 @@ export function SurveyModal({
 
   const render_other_input = (question_key: string) => (
     <input
-      className="mt-2 w-full px-3 py-2 text-sm rounded-lg border bg-transparent focus:outline-none"
+      className="aster_input aster_input_md mt-2"
       maxLength={MAX_TEXT_CHARS}
       placeholder={t("survey.other_placeholder")}
-      style={{
-        borderColor: "var(--border-primary)",
-        color: "var(--text-primary)",
-      }}
       type="text"
       value={answers[`${question_key}_other`] || ""}
       onChange={(e) => set_answer(`${question_key}_other`, e.target.value)}
@@ -321,14 +317,10 @@ export function SurveyModal({
               </span>
             </p>
             <textarea
-              className="w-full px-3 py-2 text-sm rounded-lg border bg-transparent resize-none focus:outline-none"
+              className="aster_input resize-none"
               maxLength={MAX_TEXT_CHARS}
               placeholder={t("survey.open_placeholder")}
               rows={3}
-              style={{
-                borderColor: "var(--border-primary)",
-                color: "var(--text-primary)",
-              }}
               value={answers[question.key] || ""}
               onChange={(e) => set_answer(question.key, e.target.value)}
             />

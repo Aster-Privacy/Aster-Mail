@@ -30,7 +30,8 @@ use pgp::ser::Serialize;
 use pgp::types::{EcdhPublicParams, KeyVersion, PublicKeyTrait, PublicParams, Tag};
 
 use crate::key_selection::{
-    binding_allows_encryption, binding_expires_at, newest_signature, primary_revoked,
+    binding_allows_encryption, binding_expires_at, key_revocations, newest_signature,
+    primary_expires_at, primary_may_sign, primary_revoked,
 };
 
 pub const MAX_EXTERNAL_KEY_ARMORED_BYTES: usize = 64 * 1024;
@@ -40,6 +41,7 @@ const MIN_RSA_BITS: usize = 2048;
 const MAX_RSA_BITS: usize = 4096;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ExternalKeyRejection {
     InvalidKey(&'static str),
     UnsupportedAlgorithm,
@@ -128,7 +130,7 @@ fn subkey_algorithm_allowed(key: &impl PublicKeyTrait) -> bool {
     )
 }
 
-fn strong_hash(hash: HashAlgorithm) -> bool {
+pub(crate) fn strong_hash(hash: HashAlgorithm) -> bool {
     matches!(
         hash,
         HashAlgorithm::SHA2_256
@@ -313,10 +315,7 @@ fn parse_external_key(armored: &str) -> Result<SignedPublicKey, ExternalKeyRejec
         return Err(ExternalKeyRejection::InvalidKey("not_armored"));
     }
 
-    let (spk, _) = SignedPublicKey::from_string(trimmed)
-        .map_err(|_| ExternalKeyRejection::InvalidKey("unparseable"))?;
-
-    Ok(spk)
+    crate::keys::parsed_public_key(trimmed).ok_or(ExternalKeyRejection::InvalidKey("unparseable"))
 }
 
 pub fn external_key_user_id_emails(armored: &str) -> Vec<String> {
@@ -332,15 +331,7 @@ pub fn validate_external_key(armored: &str) -> Result<ExternalKeyProfile, Extern
 fn canonical_certificate(spk: &SignedPublicKey) -> SignedPublicKey {
     let primary = &spk.primary_key;
 
-    let revocation_signatures = spk
-        .details
-        .revocation_signatures
-        .iter()
-        .filter(|s| {
-            matches!(s.typ(), SignatureType::KeyRevocation) && s.verify_key(primary).is_ok()
-        })
-        .cloned()
-        .collect();
+    let revocation_signatures = key_revocations(spk).cloned().collect();
 
     let direct_signatures = spk
         .details
@@ -427,7 +418,7 @@ pub fn validate_external_key_at(
         return Err(ExternalKeyRejection::InvalidKey("no_valid_user_id"));
     }
 
-    let expires_at = spk.expires_at();
+    let expires_at = primary_expires_at(&spk);
     if expires_at.map(|e| e <= now).unwrap_or(false) {
         return Err(ExternalKeyRejection::KeyExpired);
     }
@@ -528,30 +519,15 @@ pub fn external_challenge_message(user_id: &str, challenge_b64: &str) -> Vec<u8>
 
 fn parse_detached_signature(signature: &str) -> Option<StandaloneSignature> {
     let trimmed = signature.trim();
-    if trimmed.is_empty() || trimmed.len() > MAX_EXTERNAL_KEY_ARMORED_BYTES {
+    if trimmed.is_empty()
+        || trimmed.len() > MAX_EXTERNAL_KEY_ARMORED_BYTES
+        || !crate::message::input_well_framed(trimmed.as_bytes())
+    {
         return None;
     }
     StandaloneSignature::from_string(trimmed)
         .ok()
         .map(|(sig, _)| sig)
-}
-
-fn primary_signs(spk: &SignedPublicKey) -> bool {
-    let flags: Vec<_> = spk
-        .details
-        .users
-        .iter()
-        .flat_map(|user| user.signatures.iter())
-        .filter(|s| CERTIFICATION_TYPES.contains(&s.typ()))
-        .chain(spk.details.direct_signatures.iter())
-        .map(|s| s.key_flags())
-        .collect();
-
-    let any_flags = flags.iter().any(|f| {
-        f.sign() || f.certify() || f.encrypt_comms() || f.encrypt_storage() || f.authentication()
-    });
-
-    !any_flags || flags.iter().any(|f| f.sign())
 }
 
 pub fn verify_external_challenge(
@@ -596,13 +572,13 @@ pub fn verify_external_challenge_at(
 
     let spk = canonical_certificate(&parsed);
 
-    if spk.expires_at().map(|e| e <= now).unwrap_or(false) {
+    if primary_expires_at(&spk).map(|e| e <= now).unwrap_or(false) {
         return false;
     }
 
     let message = external_challenge_message(user_id, challenge_b64);
 
-    if primary_signs(&spk) && signature.verify(&spk.primary_key, &message[..]).is_ok() {
+    if primary_may_sign(&spk) && signature.verify(&spk.primary_key, &message[..]).is_ok() {
         return true;
     }
 
@@ -694,10 +670,23 @@ pub(crate) mod test_support {
     }
 
     pub fn armored_public_revoked(secret: &SignedSecretKey) -> String {
-        let mut public = secret
-            .public_key()
-            .sign(OsRng, secret, || "".to_string())
-            .unwrap();
+        let mut public = signed_public(secret);
+        let signature = key_revocation(secret, &public);
+        public.details.revocation_signatures.push(signature);
+        public.to_armored_string(Default::default()).unwrap()
+    }
+
+    pub fn armored_public_revoked_after_user_id(secret: &SignedSecretKey) -> String {
+        let mut public = signed_public(secret);
+        let signature = key_revocation(secret, &public);
+        public.details.users[0].signatures.push(signature);
+        public.to_armored_string(Default::default()).unwrap()
+    }
+
+    fn key_revocation(
+        secret: &SignedSecretKey,
+        public: &SignedPublicKey,
+    ) -> pgp::packet::Signature {
         let mut config = SignatureConfig::v4(
             SignatureType::KeyRevocation,
             secret.algorithm(),
@@ -711,11 +700,9 @@ pub(crate) mod test_support {
         ];
         config.unhashed_subpackets =
             vec![Subpacket::regular(SubpacketData::Issuer(secret.key_id()))];
-        let signature = config
+        config
             .sign_key(secret, || "".to_string(), &public.primary_key)
-            .unwrap();
-        public.details.revocation_signatures.push(signature);
-        public.to_armored_string(Default::default()).unwrap()
+            .unwrap()
     }
 
     pub fn sign_challenge(secret: &impl SecretKeyTrait, user_id: &str, challenge: &str) -> String {
@@ -1208,6 +1195,17 @@ mod tests {
         assert_eq!(parsed.fingerprint, live.fingerprint);
         assert!(revoked_external_key(&parsed.public_key_armored).is_some());
         assert!(revoked_external_key(&armored_public(&secret)).is_none());
+    }
+
+    #[test]
+    fn a_revocation_placed_after_the_user_id_is_honored() {
+        let secret = modern();
+        let revoked = armored_public_revoked_after_user_id(&secret);
+        assert!(matches!(
+            validate_external_key(&revoked),
+            Err(ExternalKeyRejection::KeyRevoked)
+        ));
+        assert!(revoked_external_key(&revoked).is_some());
     }
 
     #[test]

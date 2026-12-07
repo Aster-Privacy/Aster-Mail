@@ -22,6 +22,7 @@ import type { OutgoingPriority } from "@/services/mail_priority";
 import { api_client, type ApiResponse } from "./client";
 import { is_session_failure, with_session_recovery } from "./session_recovery";
 import { upload_timeout_ms } from "./upload_timeout";
+import { with_send_verification } from "./send_verification";
 
 import { get_active_translations } from "@/lib/i18n/translations";
 
@@ -122,10 +123,14 @@ export async function queue_email(
   request: QueueEmailRequest,
 ): Promise<ApiResponse<QueueEmailResponse>> {
   const timeout = upload_timeout_ms(queue_payload_bytes(request));
-  const response = await with_session_recovery(() =>
-    api_client.post<QueueEmailResponse>("/mail/v1/undo_send/queue", request, {
-      timeout,
-    }),
+  const response = await with_send_verification((captcha_token) =>
+    with_session_recovery(() =>
+      api_client.post<QueueEmailResponse>(
+        "/mail/v1/undo_send/queue",
+        { ...request, captcha_token },
+        { timeout },
+      ),
+    ),
   );
 
   if (is_session_failure(response)) {

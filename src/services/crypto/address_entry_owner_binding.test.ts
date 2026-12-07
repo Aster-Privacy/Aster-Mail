@@ -64,6 +64,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 
 import {
   address_owner_binding_text,
+  is_entry_signed_by_owner,
   sign_entry_owner,
   verify_entry_owner,
 } from "@/services/crypto/address_entry_owner_binding";
@@ -134,7 +135,7 @@ describe("address entry owner binding", () => {
         ...ENTRY,
         owner_signature: signature,
       }),
-    ).toBe("first");
+    ).toEqual({ status: "first", owner_public_key: owner.publicKey });
     expect(h.pin_checks).toEqual([ADDRESS]);
     expect(h.pin_identities).toEqual([ENTRY.kem_identity_key]);
     expect(h.pin_commits).toEqual([false]);
@@ -180,5 +181,24 @@ describe("address entry owner binding", () => {
         owner_signature: signature,
       }),
     ).toBeNull();
+  });
+
+  it("checks an entry against a given owner key without touching the pin", async () => {
+    const signature = await sign_entry_owner(
+      { identity_key: owner.privateKey } as EncryptedVault,
+      ENTRY,
+    );
+    const signed = { ...ENTRY, owner_signature: signature };
+
+    expect(
+      await is_entry_signed_by_owner(ADDRESS, signed, owner.publicKey),
+    ).toBe(true);
+    expect(
+      await is_entry_signed_by_owner(ADDRESS, signed, other.publicKey),
+    ).toBe(false);
+    expect(
+      await is_entry_signed_by_owner(ADDRESS, ENTRY, owner.publicKey),
+    ).toBe(false);
+    expect(h.pin_checks).toEqual([]);
   });
 });

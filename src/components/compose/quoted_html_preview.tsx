@@ -36,6 +36,7 @@ import { use_preferences_optional } from "@/contexts/preferences_context";
 import { resolve_content_blocking } from "@/components/email/resolve_content_blocking";
 import { strip_style_blocks } from "@/utils/strip_style_blocks";
 import { is_mailto_link, keep_safe_mailto_fields } from "@/lib/mailto_link";
+import { use_quote_contrast } from "@/hooks/use_quote_contrast";
 
 function scroll_to_anchor(container: HTMLElement, name: string): void {
   if (!name) return;
@@ -102,6 +103,8 @@ export function QuotedHtmlPreview({ html }: { html: string }) {
     block_tracking_pixels,
   ]);
 
+  const repair_contrast = use_quote_contrast(container_ref, sanitized_html);
+
   useEffect(() => {
     const container = container_ref.current;
 
@@ -111,9 +114,10 @@ export function QuotedHtmlPreview({ html }: { html: string }) {
 
     container.innerHTML = sanitized_html;
     session.hydrate(container);
+    repair_contrast();
 
     return () => session.dispose();
-  }, [sanitized_html]);
+  }, [sanitized_html, repair_contrast]);
 
   useEffect(() => {
     const container = container_ref.current;

@@ -688,7 +688,7 @@ export const InboxEmailListItem = memo(
             <div className={MAIL_ROW_LAYOUT.subject}>
               {is_system_email(email) && (
                 <EmailTag
-                  className="flex-shrink-0 hidden sm:inline-flex text-xs"
+                  className="mail_row_chip flex-shrink-0 hidden sm:inline-flex text-xs"
                   icon="info"
                   label={t("common.system")}
                   muted={email.is_read}
@@ -773,7 +773,7 @@ export const InboxEmailListItem = memo(
 
               {alias_delivery && (
                 <AliasDeliveryTag
-                  className={cn(email.is_read && "opacity-70")}
+                  className={cn("mail_row_chip", email.is_read && "opacity-70")}
                   delivery={alias_delivery}
                 />
               )}
@@ -781,7 +781,7 @@ export const InboxEmailListItem = memo(
               {custom_domain_label && (
                 <EmailTag
                   show_icon
-                  className="hidden sm:inline-flex min-w-0 shrink max-w-[10rem] text-xs"
+                  className="mail_row_chip hidden sm:inline-flex min-w-[4.5rem] shrink max-w-[10rem] text-xs"
                   icon="globe"
                   label={custom_domain_label}
                   muted={email.is_read}

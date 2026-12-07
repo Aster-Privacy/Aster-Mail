@@ -24,10 +24,11 @@ import type { EscrowPage } from "./migrators/escrow_unbound";
 import type { FormatClassId } from "./switches";
 
 import { run_format_migrations, reset_runner_state } from "./runner";
-import { with_format_retired } from "./record";
+import { is_format_retired, with_format_retired } from "./record";
 import { build_remaining_report, REMAINING_REPORT_PATH } from "./report";
 import { create_escrow_unbound_migrator } from "./migrators/escrow_unbound";
 import { create_storage_password_v1_migrator } from "./migrators/storage_password_v1";
+import { create_ratchet_unbound_migrator } from "./migrators/ratchet_unbound";
 import {
   create_vault_unbound_migrator,
   type VaultBlobState,
@@ -41,6 +42,7 @@ import { api_client } from "@/services/api/client";
 import {
   get_password_v1_storage_kek_id,
   get_vault_from_memory,
+  get_vault_owner_id,
   has_vault_in_memory_for,
 } from "@/services/crypto/memory_key_store";
 import {
@@ -64,6 +66,11 @@ import {
   ESCROW_UPSERT_PATH,
 } from "@/services/crypto/storage_rotation/steps_escrow";
 import { ignore_error } from "@/lib/ignore_error";
+import {
+  load_archived_ratchet_states,
+  load_ratchet_state,
+  read_ratchet_index,
+} from "@/services/crypto/ratchet_state_store";
 
 const START_DELAY_MS = 20_000;
 const IDLE_TIMEOUT_MS = 60_000;
@@ -148,6 +155,23 @@ const local_cursor_store: CursorStore = {
   },
 };
 
+async function ratchet_session_bound_flags(
+  conversation_id: string,
+): Promise<boolean[]> {
+  const current = await load_ratchet_state(conversation_id);
+  const sessions = [
+    ...(current ? [current] : []),
+    ...(await load_archived_ratchet_states(conversation_id)),
+  ];
+
+  return Promise.all(
+    sessions.map(
+      async (session) =>
+        (await session.serialize()).state.header_bound === true,
+    ),
+  );
+}
+
 function build_migrators(): FormatMigrator[] {
   return [
     mail_public_kek_migrator,
@@ -179,6 +203,10 @@ function build_migrators(): FormatMigrator[] {
       server_state: server_vault_state,
       rewrite: rewrite_vault_bound,
     }),
+    create_ratchet_unbound_migrator({
+      list_sessions: read_ratchet_index,
+      session_bound_flags: ratchet_session_bound_flags,
+    }),
   ];
 }
 
@@ -202,6 +230,29 @@ async function write_format_marker(
 
     return result.status === "written";
   }, MARKER_LOCK_WAIT_MS);
+}
+
+const floors_in_flight = new Set<string>();
+
+export const FORMAT_FLOOR_VERSION = 1;
+
+export async function record_format_floor(id: FormatClassId): Promise<boolean> {
+  const user_id = get_vault_owner_id();
+
+  if (!user_id || is_format_retired(id)) return false;
+
+  const key = `${user_id}:${id}`;
+
+  if (floors_in_flight.has(key)) return false;
+  floors_in_flight.add(key);
+
+  try {
+    return await write_format_marker(user_id, id, FORMAT_FLOOR_VERSION);
+  } catch {
+    return false;
+  } finally {
+    floors_in_flight.delete(key);
+  }
 }
 
 async function post_remaining(

@@ -1836,6 +1836,13 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.compose_default_font_color_description",
   },
   {
+    id: "compose_spellcheck",
+    label_key: "settings.compose_spellcheck",
+    section: "compose",
+    crumb_key: "settings.compose_defaults_title",
+    description_key: "settings.compose_spellcheck_description",
+  },
+  {
     id: "reply_defaults_title",
     label_key: "settings.reply_defaults_title",
     section: "compose",

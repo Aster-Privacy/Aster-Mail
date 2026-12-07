@@ -21,7 +21,7 @@
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import {
-  OnboardingButton,
+  OptionList,
   StepShell,
 } from "@/components/register/register_shared";
 
@@ -33,23 +33,31 @@ export const RegisterStepInstallLimit = ({
   reg,
 }: RegisterStepInstallLimitProps) => (
   <StepShell
+    back_label={reg.t("common.back")}
+    on_back={() => {
+      reg.set_error("");
+      reg.set_step("email");
+    }}
     step_key="install_limit"
     subtitle={reg.t("auth.install_limit_body")}
     title={reg.t("auth.install_limit_title")}
   >
-    <div className="flex w-full flex-col gap-3">
-      <OnboardingButton
-        variant="primary"
-        onClick={reg.handle_install_limit_sign_in}
-      >
-        {reg.t("auth.install_limit_sign_in")}
-      </OnboardingButton>
-      <OnboardingButton
-        variant="secondary"
-        onClick={reg.handle_install_limit_upgrade}
-      >
-        {reg.t("auth.install_limit_upgrade")}
-      </OnboardingButton>
-    </div>
+    <OptionList
+      aria_label={reg.t("auth.install_limit_title")}
+      items={[
+        {
+          id: "sign_in",
+          label: reg.t("auth.install_limit_sign_in"),
+          description: reg.t("auth.install_limit_sign_in_desc"),
+          on_press: reg.handle_install_limit_sign_in,
+        },
+        {
+          id: "upgrade",
+          label: reg.t("auth.install_limit_upgrade"),
+          description: reg.t("auth.install_limit_upgrade_desc"),
+          on_press: reg.handle_install_limit_upgrade,
+        },
+      ]}
+    />
   </StepShell>
 );

@@ -1,0 +1,133 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+use tauri::{AppHandle, Manager, WebviewWindow};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
+use windows::Win32::UI::WindowsAndMessaging::{WM_NCDESTROY, WM_SHOWWINDOW};
+
+use crate::boot_guard;
+
+const SUBCLASS_ID: usize = 0x4153_4d57;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ShownAction {
+    HideAgain,
+    Refresh,
+}
+
+pub fn shown_action(unrequested_during_hidden_start: bool) -> ShownAction {
+    if unrequested_during_hidden_start {
+        ShownAction::HideAgain
+    } else {
+        ShownAction::Refresh
+    }
+}
+
+pub fn is_show_message(message: u32, wparam: usize, lparam: isize) -> bool {
+    message == WM_SHOWWINDOW && wparam != 0 && lparam == 0
+}
+
+pub fn watch(window: &WebviewWindow) {
+    let hwnd = match window.hwnd() {
+        Ok(hwnd) => HWND(hwnd.0),
+        Err(error) => {
+            boot_guard::log_line(&format!("could not watch the window: {error}"));
+            return;
+        }
+    };
+    let data = Box::into_raw(Box::new(window.app_handle().clone()));
+    let installed = unsafe { SetWindowSubclass(hwnd, Some(on_message), SUBCLASS_ID, data as usize) };
+    if !installed.as_bool() {
+        drop(unsafe { Box::from_raw(data) });
+        boot_guard::log_line("could not watch the window");
+    }
+}
+
+unsafe extern "system" fn on_message(
+    hwnd: HWND,
+    message: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    _id: usize,
+    data: usize,
+) -> LRESULT {
+    if message == WM_NCDESTROY {
+        let _ = RemoveWindowSubclass(hwnd, Some(on_message), SUBCLASS_ID);
+        drop(Box::from_raw(data as *mut AppHandle));
+    } else if is_show_message(message, wparam.0, lparam.0) {
+        let app = (*(data as *const AppHandle)).clone();
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || handle_shown(&handle));
+    }
+    DefSubclassProc(hwnd, message, wparam, lparam)
+}
+
+fn handle_shown(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let state: tauri::State<boot_guard::BootState> = app.state();
+    if shown_action(state.show_was_unrequested()) == ShownAction::HideAgain {
+        boot_guard::log_line("the window appeared during a hidden start, hiding it again");
+        let _ = window.hide();
+        return;
+    }
+    if boot_guard::restart_if_webview_lost(app) {
+        return;
+    }
+    boot_guard::reload_on_first_show_after_hidden_start(app);
+    refresh_webview(&window);
+}
+
+fn refresh_webview(window: &WebviewWindow) {
+    let result = window.with_webview(|webview| unsafe {
+        let controller = webview.controller();
+        let _ = controller.SetIsVisible(false);
+        let _ = controller.SetIsVisible(true);
+        let _ = controller.NotifyParentWindowPositionChanged();
+    });
+    if let Err(error) = result {
+        boot_guard::log_line(&format!("could not refresh the window: {error}"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hides_a_window_that_appears_before_anyone_opened_it() {
+        assert_eq!(shown_action(true), ShownAction::HideAgain);
+    }
+
+    #[test]
+    fn refreshes_a_window_that_was_opened_on_purpose() {
+        assert_eq!(shown_action(false), ShownAction::Refresh);
+    }
+
+    #[test]
+    fn reacts_only_to_a_direct_show() {
+        assert!(is_show_message(WM_SHOWWINDOW, 1, 0));
+        assert!(!is_show_message(WM_SHOWWINDOW, 0, 0));
+        assert!(!is_show_message(WM_SHOWWINDOW, 1, 3));
+        assert!(!is_show_message(WM_NCDESTROY, 1, 0));
+    }
+}

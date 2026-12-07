@@ -306,7 +306,6 @@ export const SidebarNavSection = memo(function SidebarNavSection({
       path: "/trash",
       button_ref: trash_ref,
       count: stats.trash,
-      hide_count: true,
       empty_action: { folder: "trash", label: t("mail.empty_trash_button") },
     },
     {

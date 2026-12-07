@@ -46,10 +46,13 @@ function name_parts_from_email(email: string): {
 export async function auto_save_recipients_to_contacts(
   recipient_emails: string[],
   options: {
+    enabled: boolean;
     known_emails?: Set<string>;
     own_addresses?: string[];
-  } = {},
+  },
 ): Promise<void> {
+  if (options.enabled !== true) return;
+
   const own = new Set(
     (options.own_addresses ?? []).map((a) => a.toLowerCase().trim()),
   );

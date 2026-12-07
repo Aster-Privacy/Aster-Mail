@@ -25,6 +25,7 @@ pub mod external_key;
 pub mod key_policy;
 pub(crate) mod key_selection;
 pub mod keys;
+pub(crate) mod message;
 pub mod password;
 pub mod sign;
 
