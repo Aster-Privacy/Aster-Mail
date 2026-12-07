@@ -11196,6 +11196,8 @@ export const ja = {
     use_another_method: "別の確認方法を使用",
     webauthn_not_supported:
       "このブラウザはセキュリティキーに対応していません。別のブラウザをお試しいただくか、パスワードでサインインしてください。",
+    username_taken_during_signup: "登録中にこのアドレスは使用されました。続行するには別のユーザー名を選んでください。",
+    username_check_rate_limited: "確認したアドレスが多すぎます。しばらくしてからもう一度お試しください。",
     username_in_use:
       "このユーザー名はすでに使用されています。別のものをお試しください。",
     password_breach_warning:

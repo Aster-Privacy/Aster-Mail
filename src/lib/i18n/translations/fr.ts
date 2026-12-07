@@ -11662,6 +11662,8 @@ export const fr = {
     trust_this_device_30_days:
       "Faire confiance à cet appareil pendant 30 jours",
     use_another_method: "Utiliser une autre méthode",
+    username_taken_during_signup: "Cette adresse a été prise pendant votre inscription. Choisissez un autre nom d'utilisateur pour continuer.",
+    username_check_rate_limited: "Vous avez vérifié trop d'adresses. Réessayez plus tard.",
     username_in_use: "Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",
     password_breach_warning:
       "Ce mot de passe est apparu dans une fuite de données. Utilisez-en un autre de préférence.",

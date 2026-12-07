@@ -11577,6 +11577,8 @@ export const it = {
     trust_this_device_30_days:
       "Considera affidabile questo dispositivo per 30 giorni",
     use_another_method: "Usa un altro metodo di verifica",
+    username_taken_during_signup: "Questo indirizzo è stato preso mentre ti stavi registrando. Scegli un altro nome utente per continuare.",
+    username_check_rate_limited: "Hai controllato troppi indirizzi. Riprova più tardi.",
     username_in_use:
       "Questo nome utente è già in uso. Provane un altro.",
     password_breach_warning:

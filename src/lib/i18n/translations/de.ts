@@ -11658,6 +11658,8 @@ export const de = {
     passkey_sign_in: "Mit Passkey anmelden",
     trust_this_device_30_days: "Diesem Gerät 30 Tage vertrauen",
     use_another_method: "Eine andere Verifizierungsmethode verwenden",
+    username_taken_during_signup: "Diese Adresse wurde vergeben, während du dich registriert hast. Wähle einen anderen Benutzernamen, um fortzufahren.",
+    username_check_rate_limited: "Du hast zu viele Adressen geprüft. Versuche es später noch einmal.",
     username_in_use:
       "Dieser Nutzername ist bereits vergeben. Versuchen Sie einen anderen.",
     password_breach_warning:

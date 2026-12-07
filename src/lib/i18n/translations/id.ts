@@ -7543,6 +7543,8 @@ export const id: Translations = {
     creating_your_account: "Membuat akun Anda...",
     setup_taking_longer:
       "Proses ini memakan waktu lebih lama dari biasanya. Biarkan halaman ini tetap terbuka sampai penyiapan akun selesai.",
+    username_taken_during_signup: "Alamat ini diambil saat Anda mendaftar. Pilih nama pengguna lain untuk melanjutkan.",
+    username_check_rate_limited: "Anda memeriksa terlalu banyak alamat. Coba lagi nanti.",
     username_in_use: "Nama pengguna ini sudah digunakan. Coba yang lain.",
     password_breach_warning:
       "Kata sandi ini pernah muncul dalam kebocoran data. Sebaiknya gunakan kata sandi lain.",

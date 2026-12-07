@@ -11362,6 +11362,8 @@ export const tr = {
     use_another_method: "Başka bir doğrulama yöntemi kullanın",
     webauthn_not_supported:
       "Bu tarayıcı güvenlik anahtarlarını desteklemiyor. Farklı bir tarayıcı deneyin veya şifrenizle oturum açın.",
+    username_taken_during_signup: "Bu adres siz kaydolurken alındı. Devam etmek için başka bir kullanıcı adı seçin.",
+    username_check_rate_limited: "Çok fazla adres kontrol ettiniz. Daha sonra tekrar deneyin.",
     username_in_use: "Bu kullanıcı adı zaten alınmış. Başka bir ad deneyin.",
     password_breach_warning:
       "Bu şifre bir veri ihlalinde ortaya çıktı. Başka bir şifre kullanmanız önerilir.",
