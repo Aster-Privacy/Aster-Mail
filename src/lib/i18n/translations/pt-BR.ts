@@ -11497,6 +11497,8 @@ export const pt_br = {
     passkey_sign_in: "Entrar com chave de acesso",
     trust_this_device_30_days: "Confiar neste dispositivo por 30 dias",
     use_another_method: "Usar outro método de verificação",
+    username_taken_during_signup: "Este endereço foi ocupado enquanto você se cadastrava. Escolha outro nome de usuário para continuar.",
+    username_check_rate_limited: "Você verificou endereços demais. Tente novamente mais tarde.",
     username_in_use:
       "Este nome de usuário já está em uso. Tente outro.",
     password_breach_warning:

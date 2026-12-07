@@ -11535,6 +11535,8 @@ export const es = {
     passkey_sign_in: "Iniciar sesión con clave de acceso",
     trust_this_device_30_days: "Confiar en este dispositivo durante 30 días",
     use_another_method: "Usar otro método",
+    username_taken_during_signup: "Esta dirección se ocupó mientras te registrabas. Elige otro nombre de usuario para continuar.",
+    username_check_rate_limited: "Has comprobado demasiadas direcciones. Inténtalo de nuevo más tarde.",
     username_in_use: "Este nombre de usuario ya está en uso. Prueba con otro.",
     password_breach_warning:
       "Esta contraseña ha aparecido en una filtración de datos. Considera usar otra.",

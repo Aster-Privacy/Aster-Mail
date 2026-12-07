@@ -11007,6 +11007,8 @@ export const ko = {
     use_another_method: "다른 방법 사용",
     webauthn_not_supported:
       "이 브라우저는 보안 키를 지원하지 않습니다. 다른 브라우저를 사용하거나 비밀번호로 로그인하세요.",
+    username_taken_during_signup: "가입하는 동안 이 주소가 사용되었습니다. 계속하려면 다른 사용자 이름을 선택하세요.",
+    username_check_rate_limited: "너무 많은 주소를 확인했습니다. 나중에 다시 시도하세요.",
     username_in_use:
       "이 사용자 이름은 이미 사용 중입니다. 다른 이름을 선택하세요.",
     password_breach_warning:

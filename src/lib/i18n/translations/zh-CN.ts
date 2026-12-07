@@ -10272,6 +10272,8 @@ export const zh_CN = {
     use_another_method: "使用其他验证方式",
     webauthn_not_supported:
       "此浏览器不支持安全密钥。请换一个浏览器，或使用密码登录。",
+    username_taken_during_signup: "您注册期间此地址已被占用。请选择其他用户名以继续。",
+    username_check_rate_limited: "您检查的地址过多。请稍后再试。",
     username_in_use: "此用户名已被占用。请换一个试试。",
     password_breach_warning: "此密码已在数据泄露中出现过，建议使用其他密码。",
     plan_selection_title: "选择您的套餐",

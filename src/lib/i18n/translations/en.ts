@@ -11213,6 +11213,8 @@ export const en: Translations = {
     creating_your_account: "Creating your account...",
     setup_taking_longer:
       "This is taking longer than usual. Keep this page open while your account finishes setting up.",
+    username_taken_during_signup: "This address was taken while you were signing up. Choose a different username to continue.",
+    username_check_rate_limited: "You checked too many addresses. Try again later.",
     username_in_use: "This username is already taken. Try another one.",
     password_breach_warning:
       "This password has appeared in a data breach. Consider using a different one.",

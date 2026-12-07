@@ -11466,6 +11466,8 @@ export const nl = {
     use_another_method: "Een andere verificatiemethode gebruiken",
     webauthn_not_supported:
       "Deze browser ondersteunt geen beveiligingssleutels. Probeer een andere browser of log in met je wachtwoord.",
+    username_taken_during_signup: "Dit adres is in gebruik genomen terwijl je je aanmeldde. Kies een andere gebruikersnaam om door te gaan.",
+    username_check_rate_limited: "Je hebt te veel adressen gecontroleerd. Probeer het later opnieuw.",
     username_in_use:
       "Deze gebruikersnaam is al in gebruik. Probeer een andere.",
     password_breach_warning:

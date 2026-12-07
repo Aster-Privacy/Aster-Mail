@@ -11711,6 +11711,8 @@ export const pl = {
     use_another_method: "Użyj innej metody weryfikacji",
     webauthn_not_supported:
       "Ta przeglądarka nie obsługuje kluczy bezpieczeństwa. Spróbuj z inną przeglądarką lub zaloguj się hasłem.",
+    username_taken_during_signup: "Ten adres został zajęty podczas rejestracji. Wybierz inną nazwę użytkownika, aby kontynuować.",
+    username_check_rate_limited: "Sprawdzono zbyt wiele adresów. Spróbuj ponownie później.",
     username_in_use: "Ta nazwa użytkownika jest już zajęta. Spróbuj innej.",
     password_breach_warning:
       "To hasło pojawiło się w wycieku danych. Rozważ użycie innego.",
