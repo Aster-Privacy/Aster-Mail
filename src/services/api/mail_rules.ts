@@ -842,6 +842,44 @@ export interface ApplyToItemsResult {
   requested: number;
   eligible: number;
   applied: number;
+  applied_count?: number;
+}
+
+export const SEALED_ITEMS_PAGE_SIZE = 100;
+
+export interface SealedRuleItem {
+  id: string;
+  encrypted_envelope: string;
+  envelope_nonce: string;
+  message_ts: string;
+  has_attachments: boolean;
+  size_bytes: number;
+  spam_score: number | null;
+  spf_result: string | null;
+  dkim_result: string | null;
+  dmarc_result: string | null;
+  source_id: string | null;
+  attachment_sizes: number[];
+}
+
+export interface SealedRuleItemsPage {
+  items: SealedRuleItem[];
+  next_cursor: string | null;
+  total?: number;
+}
+
+export async function get_sealed_items(
+  cursor: string | null,
+  limit = SEALED_ITEMS_PAGE_SIZE,
+): Promise<ApiResponse<SealedRuleItemsPage>> {
+  const params = new URLSearchParams({ limit: String(limit) });
+
+  if (cursor) params.set("cursor", cursor);
+
+  return api_client.get<SealedRuleItemsPage>(
+    `${BASE}/sealed-items?${params.toString()}`,
+    { cache_ttl: 0 },
+  );
 }
 
 export async function apply_rule_to_items(

@@ -11623,12 +11623,13 @@ export const ko = {
       "중지됨: {{applied}}개 업데이트. 암호화된 {{count}}개는 사용자의 기기에서만 읽을 수 있어 이 규칙에서 건너뛰었습니다.",
     apply_to_existing_error:
       "기존 메일에 적용하지 못했습니다. 다시 시도하세요.",
-    local_apply_progress:
-      "이 기기에서 암호화된 메시지 확인 중: {{total}}개 중 {{checked}}개",
+    local_apply_running:
+      "이 기기에서 암호화된 메시지 확인 중: {{total}}개 중 {{checked}}개, {{applied}}개 업데이트",
     local_apply_done:
       "이 기기에서 확인한 암호화된 메시지: {{checked}}개, {{applied}}개 업데이트.",
     local_apply_unreadable: "복호화하지 못한 메시지: {{unreadable}}개.",
-    local_apply_capped: "최신 메시지 {{limit}}개만 확인했습니다.",
+    local_apply_stopped:
+      "암호화된 메시지 확인을 중지했습니다: {{checked}}개 확인, {{applied}}개 업데이트.",
     local_apply_failed:
       "일부 암호화된 메시지를 업데이트하지 못했습니다. 다시 시도하세요.",
     local_apply_unsupported:

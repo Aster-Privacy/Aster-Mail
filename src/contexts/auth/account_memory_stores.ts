@@ -25,6 +25,7 @@ import { clear_referral_tab_cache } from "@/components/settings/referral_tab_cac
 import { reset_pending_thread_replies } from "@/hooks/pending_thread_replies";
 import { reset_pending_reply_messages } from "@/hooks/pending_reply_messages";
 import { reset_mail_rules_store } from "@/stores/mail_rules_store";
+import { stop_local_applies } from "@/services/mail_rules_local_apply";
 import { clear_twin_address_cache } from "@/components/settings/aliases/use_twin_address";
 import { clear_totp_setup_cache } from "@/components/settings/security/totp_setup_cache";
 import { clear_cancel_password_cache } from "@/components/settings/billing/cancel_password";
@@ -55,6 +56,7 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => reset_pending_thread_replies(),
   () => reset_pending_reply_messages(),
   () => reset_mail_rules_store(),
+  () => stop_local_applies(),
   () => clear_twin_address_cache(),
   () => clear_totp_setup_cache(),
   () => clear_cancel_password_cache(),

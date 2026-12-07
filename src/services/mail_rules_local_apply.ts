@@ -18,16 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { Rule } from "@/services/api/mail_rules";
+import type { Rule, SealedRuleItem } from "@/services/api/mail_rules";
+
+import { useSyncExternalStore } from "react";
 
 import {
-  APPLY_TO_ITEMS_MAX_IDS,
   apply_rule_to_items,
+  get_sealed_items,
 } from "@/services/api/mail_rules";
-import {
-  DECRYPT_YIELD_CHUNK,
-  scan_received_items,
-} from "@/services/bulk_mail_scan";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import {
   evaluate_rule_locally,
@@ -36,122 +34,309 @@ import {
   rule_supports_local_evaluation,
 } from "@/lib/mail_rules/local_rule_evaluator";
 import { yield_to_browser } from "@/lib/scheduling";
+import { emit_refresh_requested } from "@/hooks/mail_events";
+import { find_rule, set_rule_applied_count } from "@/stores/mail_rules_store";
 
-export interface LocalApplyResult {
-  supported: boolean;
-  sealed: number;
+export type LocalApplyStatus =
+  "running" | "completed" | "canceled" | "failed" | "unsupported";
+
+export interface LocalApplyState {
+  rule_id: string;
+  status: LocalApplyStatus;
+  cursor: string | null;
+  total: number | null;
   checked: number;
   matched: number;
   applied: number;
   unreadable: number;
-  reached_cap: boolean;
-  failed: boolean;
+  updated_at: number;
 }
 
-export type LocalApplyProgress = (result: LocalApplyResult) => void;
+const STORAGE_KEY_PREFIX = "aster_rule_local_apply_v1_";
+const YIELD_EVERY = 10;
+const PAGE_RETRY_LIMIT = 3;
+const PAGE_RETRY_BASE_MS = 1500;
 
-export function empty_local_apply_result(supported: boolean): LocalApplyResult {
+type Listener = () => void;
+
+let account_id: string | null = null;
+let passes: Record<string, LocalApplyState> = {};
+const controllers = new Map<string, AbortController>();
+const listeners = new Set<Listener>();
+
+function storage_key(account: string): string {
+  return `${STORAGE_KEY_PREFIX}${account}`;
+}
+
+function read_saved(account: string): Record<string, LocalApplyState> {
+  try {
+    const raw = localStorage.getItem(storage_key(account));
+
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, LocalApplyState>;
+
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function persist(): void {
+  if (!account_id) return;
+  try {
+    localStorage.setItem(storage_key(account_id), JSON.stringify(passes));
+  } catch {
+    return;
+  }
+}
+
+function publish(rule_id: string, next: LocalApplyState): void {
+  passes = { ...passes, [rule_id]: { ...next, updated_at: Date.now() } };
+  persist();
+  listeners.forEach((listener) => listener());
+}
+
+function new_state(rule_id: string, status: LocalApplyStatus): LocalApplyState {
   return {
-    supported,
-    sealed: 0,
+    rule_id,
+    status,
+    cursor: null,
+    total: null,
     checked: 0,
     matched: 0,
     applied: 0,
     unreadable: 0,
-    reached_cap: false,
-    failed: false,
+    updated_at: Date.now(),
   };
 }
 
-export async function apply_rule_to_sealed_items(
-  rule: Rule,
-  signal?: AbortSignal,
-  on_progress?: LocalApplyProgress,
-): Promise<LocalApplyResult> {
-  if (!rule_supports_local_evaluation(rule)) {
-    return empty_local_apply_result(false);
-  }
+function wait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
 
-  const result = empty_local_apply_result(true);
-  const scan = await scan_received_items(signal);
-
-  result.reached_cap = scan.reached_cap;
-  result.failed = scan.failed;
-
-  const sealed = scan.items.filter(
-    (item) =>
-      !!item.envelope_nonce &&
-      !!item.encrypted_envelope &&
-      !item.is_trashed &&
-      !item.is_spam,
-  );
-
-  result.sealed = sealed.length;
-  on_progress?.({ ...result });
-
-  const matched_ids: string[] = [];
-
-  for (const item of sealed) {
-    if (signal?.aborted) return result;
-
-    result.checked += 1;
-    if (result.checked % DECRYPT_YIELD_CHUNK === 0) {
-      on_progress?.({ ...result });
-      await yield_to_browser();
-    }
-
-    let envelope: Record<string, unknown> | null = null;
-
-    try {
-      envelope = await decrypt_mail_envelope<Record<string, unknown>>(
-        item.encrypted_envelope,
-        item.envelope_nonce,
-        item.id,
-      );
-    } catch {
-      envelope = null;
-    }
-
-    if (!envelope) {
-      result.unreadable += 1;
-      continue;
-    }
-
-    const input = local_input_from_envelope(envelope, item);
-
-    if (!local_input_is_complete(rule, input)) {
-      result.unreadable += 1;
-      continue;
-    }
-
-    if (evaluate_rule_locally(rule, input)) {
-      matched_ids.push(item.id);
-      result.matched += 1;
-    }
-  }
-
-  on_progress?.({ ...result });
-
-  for (
-    let offset = 0;
-    offset < matched_ids.length;
-    offset += APPLY_TO_ITEMS_MAX_IDS
-  ) {
-    if (signal?.aborted) return result;
-
-    const response = await apply_rule_to_items(
-      rule.id,
-      matched_ids.slice(offset, offset + APPLY_TO_ITEMS_MAX_IDS),
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
     );
+  });
+}
 
-    if (!response.data) {
-      result.failed = true;
-      break;
-    }
+async function fetch_page(cursor: string | null, signal: AbortSignal) {
+  for (let attempt = 0; attempt < PAGE_RETRY_LIMIT; attempt += 1) {
+    if (signal.aborted) return null;
+    const response = await get_sealed_items(cursor);
 
-    result.applied += response.data.applied;
-    on_progress?.({ ...result });
+    if (response.data) return response.data;
+    await wait(PAGE_RETRY_BASE_MS * (attempt + 1), signal);
   }
 
-  return result;
+  return null;
+}
+
+async function item_matches(
+  rule: Rule,
+  item: SealedRuleItem,
+  now_ms: number,
+): Promise<boolean | null> {
+  let envelope: Record<string, unknown> | null = null;
+
+  try {
+    envelope = await decrypt_mail_envelope<Record<string, unknown>>(
+      item.encrypted_envelope,
+      item.envelope_nonce,
+      item.id,
+    );
+  } catch {
+    envelope = null;
+  }
+  if (!envelope) return null;
+
+  const input = local_input_from_envelope(envelope, item);
+
+  if (!local_input_is_complete(rule, input)) return null;
+
+  return evaluate_rule_locally(rule, input, now_ms);
+}
+
+async function run_pass(
+  rule: Rule,
+  start: LocalApplyState,
+  signal: AbortSignal,
+): Promise<void> {
+  let current = { ...start };
+  const update = (patch: Partial<LocalApplyState>) => {
+    current = { ...current, ...patch };
+    if (controllers.get(rule.id)?.signal === signal) {
+      publish(rule.id, current);
+    }
+  };
+
+  while (!signal.aborted) {
+    const page = await fetch_page(current.cursor, signal);
+
+    if (signal.aborted) return;
+    if (!page) {
+      update({ status: "failed" });
+
+      return;
+    }
+    if (current.total === null && typeof page.total === "number") {
+      update({ total: page.total });
+    }
+
+    const now_ms = Date.now();
+    const matched_ids: string[] = [];
+    let checked = current.checked;
+    let unreadable = current.unreadable;
+
+    for (const item of page.items) {
+      if (signal.aborted) return;
+      const matches = await item_matches(rule, item, now_ms);
+
+      checked += 1;
+      if (matches === null) unreadable += 1;
+      if (matches) matched_ids.push(item.id);
+      if (checked % YIELD_EVERY === 0) {
+        update({ checked, unreadable });
+        await yield_to_browser();
+      }
+    }
+
+    let applied = current.applied;
+
+    if (matched_ids.length > 0) {
+      if (signal.aborted) return;
+      const response = await apply_rule_to_items(rule.id, matched_ids);
+
+      if (!response.data) {
+        update({ checked, unreadable, status: "failed" });
+
+        return;
+      }
+      applied += response.data.applied;
+      if (typeof response.data.applied_count === "number") {
+        set_rule_applied_count(rule.id, response.data.applied_count);
+      }
+      if (response.data.applied > 0) emit_refresh_requested();
+    }
+
+    update({
+      checked,
+      unreadable,
+      applied,
+      matched: current.matched + matched_ids.length,
+      cursor: page.next_cursor,
+    });
+
+    if (!page.next_cursor) {
+      update({ status: "completed" });
+
+      return;
+    }
+  }
+}
+
+function launch(rule: Rule, start: LocalApplyState): void {
+  controllers.get(rule.id)?.abort();
+  const controller = new AbortController();
+
+  controllers.set(rule.id, controller);
+  publish(rule.id, start);
+  void run_pass(rule, start, controller.signal)
+    .catch(() => {
+      if (controllers.get(rule.id) === controller) {
+        publish(rule.id, { ...(passes[rule.id] ?? start), status: "failed" });
+      }
+    })
+    .finally(() => {
+      if (controllers.get(rule.id) === controller) {
+        controllers.delete(rule.id);
+      }
+    });
+}
+
+export function is_local_apply_running(rule_id: string): boolean {
+  return controllers.has(rule_id);
+}
+
+export function start_local_apply(rule: Rule): LocalApplyState {
+  const existing = passes[rule.id];
+
+  if (existing?.status === "running" && controllers.has(rule.id)) {
+    return existing;
+  }
+  if (!rule_supports_local_evaluation(rule)) {
+    const unsupported = new_state(rule.id, "unsupported");
+
+    publish(rule.id, unsupported);
+
+    return unsupported;
+  }
+  const start = new_state(rule.id, "running");
+
+  launch(rule, start);
+
+  return start;
+}
+
+export function cancel_local_apply(rule_id: string): void {
+  const controller = controllers.get(rule_id);
+  const existing = passes[rule_id];
+
+  controllers.delete(rule_id);
+  controller?.abort();
+  if (existing?.status === "running") {
+    publish(rule_id, { ...existing, status: "canceled" });
+  }
+}
+
+export async function resume_local_applies(account: string): Promise<void> {
+  if (account_id === account) return;
+  if (account_id !== null) stop_local_applies();
+  account_id = account;
+  passes = { ...read_saved(account), ...passes };
+  persist();
+  listeners.forEach((listener) => listener());
+
+  for (const saved of Object.values(passes)) {
+    if (saved.status !== "running" || controllers.has(saved.rule_id)) continue;
+    const rule = await find_rule(saved.rule_id);
+
+    if (account_id !== account) return;
+    if (!rule || !rule.enabled || !rule_supports_local_evaluation(rule)) {
+      publish(saved.rule_id, { ...saved, status: "canceled" });
+      continue;
+    }
+    launch(rule, saved);
+  }
+}
+
+export function stop_local_applies(): void {
+  controllers.forEach((controller) => controller.abort());
+  controllers.clear();
+  account_id = null;
+  passes = {};
+  listeners.forEach((listener) => listener());
+}
+
+export function get_local_apply(rule_id: string): LocalApplyState | null {
+  return passes[rule_id] ?? null;
+}
+
+function subscribe(listener: Listener): () => void {
+  listeners.add(listener);
+
+  return () => listeners.delete(listener);
+}
+
+function snapshot(): Record<string, LocalApplyState> {
+  return passes;
+}
+
+export function use_local_applies(): Record<string, LocalApplyState> {
+  return useSyncExternalStore(subscribe, snapshot, snapshot);
 }

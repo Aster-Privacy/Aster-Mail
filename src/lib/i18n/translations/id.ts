@@ -8054,13 +8054,14 @@ export const id: Translations = {
       "Dihentikan setelah memperbarui {{applied}} pesan. Aturan ini melewati {{count}} pesan terenkripsi karena hanya perangkat Anda yang dapat membacanya.",
     apply_to_existing_error:
       "Gagal menerapkan aturan pada email yang sudah ada. Coba lagi.",
-    local_apply_progress:
-      "Memeriksa pesan terenkripsi di perangkat ini: {{checked}} dari {{total}} pesan",
+    local_apply_running:
+      "Memeriksa pesan terenkripsi di perangkat ini: {{checked}} dari {{total}} pesan; {{applied}} pesan diperbarui",
     local_apply_done:
       "Pesan terenkripsi yang diperiksa di perangkat ini: {{checked}}; {{applied}} pesan diperbarui.",
     local_apply_unreadable:
       "Pesan yang tidak dapat didekripsi: {{unreadable}}.",
-    local_apply_capped: "Hanya {{limit}} pesan terbaru Anda yang diperiksa.",
+    local_apply_stopped:
+      "Pemeriksaan pesan terenkripsi dihentikan: {{checked}} diperiksa; {{applied}} pesan diperbarui.",
     local_apply_failed:
       "Beberapa pesan terenkripsi tidak dapat diperbarui. Coba lagi.",
     local_apply_unsupported:

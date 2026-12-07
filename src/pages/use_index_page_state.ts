@@ -45,6 +45,7 @@ import { use_auto_advance } from "@/components/email/hooks/use_auto_advance";
 import { use_metadata_migration } from "@/hooks/use_metadata_migration";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
+import { use_mail_rule_local_apply } from "@/hooks/use_mail_rule_local_apply";
 import { use_device_recovery } from "@/hooks/use_device_recovery";
 import { use_subscriptions } from "@/hooks/use_subscriptions";
 import { use_document_title } from "@/hooks/use_document_title";
@@ -152,6 +153,7 @@ export function use_index_page_state() {
   use_metadata_migration();
   use_background_subscription_scan();
   use_account_data_conversion();
+  use_mail_rule_local_apply();
   use_device_recovery();
 
   const { unsubscribe: unsubscribe_sender } = use_subscriptions();

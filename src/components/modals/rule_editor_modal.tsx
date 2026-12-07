@@ -53,7 +53,6 @@ import {
   rule_folder_name,
   with_created_rule_folder,
 } from "@/components/mail_rules/rule_folders";
-import { emit_refresh_requested } from "@/hooks/mail_events";
 import { use_folders } from "@/hooks/use_folders";
 import { use_tags } from "@/hooks/use_tags";
 import { decrypt_aliases, list_all_aliases } from "@/services/api/aliases";
@@ -105,20 +104,19 @@ import {
   stored_expression_matches_conditions,
   strip_unavailable_actions,
   keep_unavailable_actions,
+  local_apply_status_lines,
   rule_run_status_label,
   trim_address_values,
 } from "@/components/modals/rule_editor_helpers";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
 import { DEFAULT_PICKER_COLOR } from "@/lib/color_wheel";
 import { ignore_error } from "@/lib/ignore_error";
-import { rule_supports_local_evaluation } from "@/lib/mail_rules/local_rule_evaluator";
 import { classify_rule_save_error } from "@/lib/mail_rules/rule_save_error";
 import {
-  apply_rule_to_sealed_items,
-  empty_local_apply_result,
-  type LocalApplyResult,
+  cancel_local_apply,
+  start_local_apply,
+  use_local_applies,
 } from "@/services/mail_rules_local_apply";
-import { SCAN_ITEM_CAP } from "@/services/bulk_mail_scan";
 
 const MAX_RULE_CONDITIONS = 32;
 
@@ -178,10 +176,9 @@ export function RuleEditorModal({
   const [reset_token, set_reset_token] = React.useState(0);
   const [baseline_snapshot, set_baseline_snapshot] = React.useState("");
   const [running_existing, set_running_existing] = React.useState(false);
-  const [local_result, set_local_result] =
-    React.useState<LocalApplyResult | null>(null);
-  const [local_running, set_local_running] = React.useState(false);
-  const local_abort_ref = React.useRef<AbortController | null>(null);
+  const local_applies = use_local_applies();
+  const local_result = rule ? (local_applies[rule.id] ?? null) : null;
+  const local_running = local_result?.status === "running";
   const { runs } = use_mail_rules_store();
   const active_run = rule ? runs[rule.id] : undefined;
   const run_in_flight =
@@ -622,56 +619,6 @@ export function RuleEditorModal({
     void refresh_run(rule.id);
   }, [is_open, rule?.id]);
 
-  React.useEffect(() => {
-    if (is_open) return;
-    local_abort_ref.current?.abort();
-    local_abort_ref.current = null;
-    set_local_result(null);
-    set_local_running(false);
-  }, [is_open]);
-
-  React.useEffect(
-    () => () => {
-      local_abort_ref.current?.abort();
-    },
-    [],
-  );
-
-  const run_local_pass = async (target: Rule) => {
-    if (!rule_supports_local_evaluation(target)) {
-      set_local_result(empty_local_apply_result(false));
-
-      return;
-    }
-    local_abort_ref.current?.abort();
-    const controller = new AbortController();
-
-    local_abort_ref.current = controller;
-    set_local_running(true);
-    set_local_result(empty_local_apply_result(true));
-    try {
-      const result = await apply_rule_to_sealed_items(
-        target,
-        controller.signal,
-        (progress) => {
-          if (!controller.signal.aborted) set_local_result(progress);
-        },
-      );
-
-      if (!controller.signal.aborted) set_local_result(result);
-      if (result.applied > 0) emit_refresh_requested();
-    } catch {
-      if (!controller.signal.aborted) {
-        set_local_result({ ...empty_local_apply_result(true), failed: true });
-      }
-    } finally {
-      if (local_abort_ref.current === controller) {
-        local_abort_ref.current = null;
-        set_local_running(false);
-      }
-    }
-  };
-
   const handle_run_on_existing = async () => {
     if (!rule) return;
     set_running_existing(true);
@@ -684,54 +631,22 @@ export function RuleEditorModal({
         : t("mail_rules.apply_to_existing_failed"),
       ok ? "success" : "error",
     );
-    if (ok) void run_local_pass(rule);
-  };
-
-  const local_status_lines = (): string[] => {
-    if (!local_result) return [];
-    if (!local_result.supported) {
-      return [t("mail_rules.local_apply_unsupported")];
-    }
-    if (local_running) {
-      return [
-        t("mail_rules.local_apply_progress", {
-          checked: local_result.checked,
-          total: local_result.sealed,
-        }),
-      ];
-    }
-    const lines = [
-      t("mail_rules.local_apply_done", {
-        checked: local_result.checked,
-        applied: local_result.applied,
-      }),
-    ];
-
-    if (local_result.unreadable > 0) {
-      lines.push(
-        t("mail_rules.local_apply_unreadable", {
-          unreadable: local_result.unreadable,
-        }),
-      );
-    }
-    if (local_result.reached_cap) {
-      lines.push(t("mail_rules.local_apply_capped", { limit: SCAN_ITEM_CAP }));
-    }
-    if (local_result.failed) lines.push(t("mail_rules.local_apply_failed"));
-
-    return lines;
+    if (ok) start_local_apply(rule);
   };
 
   const apply_in_flight = run_in_flight || local_running;
 
   const run_status_label = (): string | null =>
-    active_run ? rule_run_status_label(active_run, t) : null;
+    active_run
+      ? rule_run_status_label(active_run, t, {
+          encrypted_checked_locally:
+            !!local_result && local_result.status !== "unsupported",
+        })
+      : null;
 
   const handle_cancel_run = async () => {
     if (!rule) return;
-    local_abort_ref.current?.abort();
-    local_abort_ref.current = null;
-    set_local_running(false);
+    cancel_local_apply(rule.id);
     if (!run_in_flight) return;
     set_running_existing(true);
     const ok = await cancel_run(rule.id);
@@ -1103,7 +1018,7 @@ export function RuleEditorModal({
               data-testid="rule_apply_status"
             >
               {active_run && <p>{run_status_label()}</p>}
-              {local_status_lines().map((line) => (
+              {local_apply_status_lines(local_result, t).map((line) => (
                 <p key={line}>{line}</p>
               ))}
             </div>

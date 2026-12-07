@@ -94,7 +94,7 @@ describe("trailing dot trims", () => {
             entry
               .trim()
               .replace(/^@+/, "")
-              .replace(/^\*\./, "")
+              .replace(/^(\*\.)+/, "")
               .replace(/\.+$/, ""),
           )
           .filter((entry) => entry.length > 0),

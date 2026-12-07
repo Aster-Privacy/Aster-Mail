@@ -424,7 +424,10 @@ export async function refresh_run(id: string): Promise<void> {
 
   store_run(id, run);
 
-  if (finished_with_changes) emit_refresh_requested();
+  if (finished_with_changes) {
+    emit_refresh_requested();
+    void load_rules();
+  }
 
   if (is_run_active(run)) {
     schedule_run_poll(id);
@@ -483,6 +486,25 @@ export function stop_all_run_polls(): void {
 
 export function clear_error(): void {
   set_state({ error: null });
+}
+
+export function set_rule_applied_count(
+  id: string,
+  applied_count: number,
+): void {
+  const index = state.rules.findIndex((rule) => rule.id === id);
+
+  if (index < 0 || state.rules[index].applied_count === applied_count) return;
+  const rules = [...state.rules];
+
+  rules[index] = { ...rules[index], applied_count };
+  set_state({ rules });
+}
+
+export async function find_rule(id: string): Promise<Rule | null> {
+  if (!state.loaded) await load_rules();
+
+  return state.rules.find((rule) => rule.id === id) ?? null;
 }
 
 export function use_mail_rules_store(): MailRulesState {
