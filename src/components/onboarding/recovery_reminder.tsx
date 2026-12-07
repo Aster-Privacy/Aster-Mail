@@ -27,7 +27,9 @@ import { Button } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { use_should_reduce_motion } from "@/provider";
+import { use_preferences } from "@/contexts/preferences_context";
 import {
+  is_recovery_nudge_hidden,
   load_recovery_status,
   recovery_nudge,
 } from "@/hooks/use_recovery_status";
@@ -98,6 +100,8 @@ const NUDGE_COPY: Record<NudgeKind, NudgeCopy> = {
 export function RecoveryReminder(): JSX.Element | null {
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
+  const { preferences, has_loaded_from_server, update_preference } =
+    use_preferences();
   const [nudge, set_nudge] = useState<NudgeKind | null>(null);
   const [codes_remaining, set_codes_remaining] = useState(0);
   const [is_replacing, set_is_replacing] = useState(false);
@@ -147,11 +151,24 @@ export function RecoveryReminder(): JSX.Element | null {
     };
   }, []);
 
-  const copy = nudge ? NUDGE_COPY[nudge] : null;
+  const is_email_nudge = nudge === "email";
+  const is_hidden =
+    is_email_nudge &&
+    (!has_loaded_from_server ||
+      is_recovery_nudge_hidden(
+        nudge,
+        preferences.hide_recovery_email_reminder,
+      ));
+  const copy = nudge && !is_hidden ? NUDGE_COPY[nudge] : null;
   const is_open = nudge !== null && copy !== null;
 
   const dismiss = () => {
     if (nudge && copy) snooze_recovery(copy.snooze_ms, nudge);
+    set_nudge(null);
+  };
+
+  const hide_permanently = () => {
+    update_preference("hide_recovery_email_reminder", true, true);
     set_nudge(null);
   };
 
@@ -212,6 +229,18 @@ export function RecoveryReminder(): JSX.Element | null {
                 </Button>
                 <Button onClick={handle_setup}>{t(copy.action_key)}</Button>
               </div>
+
+              {is_email_nudge && (
+                <div className="mt-3 flex justify-end">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={hide_permanently}
+                  >
+                    {t("common.recovery_reminder_dont_show_again")}
+                  </Button>
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

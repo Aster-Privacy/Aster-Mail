@@ -1887,6 +1887,10 @@ export const pt = {
       "A Aster encripta o seu correio com a sua palavra-passe, por isso ninguém a pode repor por si. Adicione um e-mail de recuperação para manter o acesso.",
     recovery_reminder_action: "Adicionar e-mail de recuperação",
     recovery_reminder_later: "Mais tarde",
+    recovery_reminder_dont_show_again: "Não mostrar novamente",
+    recovery_email_reminder: "Lembrete de e-mail de recuperação",
+    recovery_email_reminder_description:
+      "Mostra um lembrete nos seus dispositivos até adicionar um e-mail de recuperação.",
     two_factor_prompt_banner:
       "Proteja a sua conta com a autenticação de dois fatores.",
     two_factor_prompt_action: "Ativar",
@@ -13431,6 +13435,7 @@ export const pt = {
     badges_show_in_signature: "mostrar na assinatura, insígnia, distintivo, assinatura",
     badges_active_badge: "insígnia ativa, distintivo, prémio, escolher insígnia",
     common_recovery_email: "endereço de email de recuperação, email alternativo, email de reposição, palavra-passe esquecida",
+    recovery_email_reminder: "lembrete de email de recuperação, lembrete de recuperação, ocultar lembrete, não mostrar novamente",
     auth_display_name_optional: "nome a apresentar, nome, nome completo, o seu nome, nome do remetente, perfil",
     auth_profile_color: "cor do perfil, cor do avatar, cor das iniciais",
     alias_delivery_folder: "entregar em, pasta, destino, encaminhar correio do alias",

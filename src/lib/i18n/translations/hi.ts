@@ -1990,6 +1990,10 @@ export const hi = {
       "Aster आपका मेल आपके पासवर्ड से एन्क्रिप्ट करता है, इसलिए कोई भी इसे आपके लिए रीसेट नहीं कर सकता। अंदर आने का रास्ता बनाए रखने के लिए रिकवरी ईमेल जोड़ें।",
     recovery_reminder_action: "रिकवरी ईमेल जोड़ें",
     recovery_reminder_later: "बाद में",
+    recovery_reminder_dont_show_again: "दोबारा न दिखाएं",
+    recovery_email_reminder: "रिकवरी ईमेल रिमाइंडर",
+    recovery_email_reminder_description:
+      "जब तक आप रिकवरी ईमेल नहीं जोड़ते, आपके डिवाइस पर एक रिमाइंडर दिखाता है।",
     two_factor_prompt_banner:
       "दो-चरणीय प्रमाणीकरण से अपने खाते को सुरक्षित रखें।",
     two_factor_prompt_action: "चालू करें",
@@ -13080,6 +13084,7 @@ export const hi = {
     badges_show_in_signature: "हस्ताक्षर में दिखाएं, बैज, हस्ताक्षर",
     badges_active_badge: "सक्रिय बैज, बैज, पुरस्कार, बैज चुनें",
     common_recovery_email: "रिकवरी ईमेल पता, रिकवरी ईमेल, बैकअप ईमेल, पासवर्ड भूल गए",
+    recovery_email_reminder: "रिकवरी ईमेल रिमाइंडर, रिकवरी रिमाइंडर, रिमाइंडर छिपाएं, दोबारा न दिखाएं",
     auth_display_name_optional: "दिखाया जाने वाला नाम, नाम, पूरा नाम, आपका नाम, प्रेषक का नाम, प्रोफ़ाइल",
     auth_profile_color: "प्रोफ़ाइल रंग, अवतार रंग, आद्याक्षर का रंग",
     alias_delivery_folder: "यहां डिलीवर करें, फ़ोल्डर, गंतव्य, उपनाम मेल भेजें",

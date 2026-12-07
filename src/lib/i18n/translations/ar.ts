@@ -1868,6 +1868,10 @@ export const ar = {
       "تُشفّر Aster بريدك بكلمة سرك، لذا لا يستطيع أحد إعادة تعيينها نيابة عنك. أضف بريدًا للاسترداد للحفاظ على وصولك.",
     recovery_reminder_action: "إضافة بريد للاسترداد",
     recovery_reminder_later: "لاحقًا",
+    recovery_reminder_dont_show_again: "عدم الإظهار مرة أخرى",
+    recovery_email_reminder: "تذكير بريد الاسترداد",
+    recovery_email_reminder_description:
+      "يعرض تذكيرًا على أجهزتك حتى تضيف بريدًا إلكترونيًا للاسترداد.",
     two_factor_prompt_banner: "احمِ حسابك باستخدام المصادقة الثنائية.",
     two_factor_prompt_action: "تفعيل",
     two_factor_prompt_later: "ليس الآن",
@@ -13070,6 +13074,7 @@ export const ar = {
     badges_show_in_signature: "إظهار في التوقيع, شارة, التوقيع",
     badges_active_badge: "الشارة النشطة, شارة, وسام, اختيار الشارة",
     common_recovery_email: "عنوان بريد الاسترداد, بريد الاسترداد, بريد احتياطي, نسيت كلمة المرور",
+    recovery_email_reminder: "تذكير بريد الاسترداد, تذكير الاسترداد, إخفاء التذكير, عدم الإظهار مرة أخرى",
     auth_display_name_optional: "الاسم المعروض, الاسم, الاسم الكامل, اسمك, اسم المرسل, الملف الشخصي",
     auth_profile_color: "لون الملف الشخصي, لون الصورة الرمزية, لون الأحرف الأولى",
     alias_delivery_folder: "التسليم إلى, مجلد, الوجهة, توجيه بريد الاسم المستعار",

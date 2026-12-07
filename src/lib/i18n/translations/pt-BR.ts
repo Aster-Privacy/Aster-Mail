@@ -1869,6 +1869,10 @@ export const pt_br = {
       "A Aster criptografa seus e-mails com sua senha, então ninguém pode redefini-la por você. Adicione um e-mail de recuperação para manter uma forma de acesso.",
     recovery_reminder_action: "Adicionar e-mail de recuperação",
     recovery_reminder_later: "Mais tarde",
+    recovery_reminder_dont_show_again: "Não mostrar novamente",
+    recovery_email_reminder: "Lembrete de e-mail de recuperação",
+    recovery_email_reminder_description:
+      "Mostra um lembrete nos seus dispositivos até você adicionar um e-mail de recuperação.",
     two_factor_prompt_banner:
       "Proteja sua conta com a autenticação de dois fatores.",
     two_factor_prompt_action: "Ativar",
@@ -13368,6 +13372,7 @@ export const pt_br = {
     badges_show_in_signature: "mostrar na assinatura, selo, insígnia, assinatura",
     badges_active_badge: "selo ativo, insígnia, prêmio, escolher selo",
     common_recovery_email: "endereço de email de recuperação, email alternativo, email de redefinição, esqueci a senha",
+    recovery_email_reminder: "lembrete de email de recuperação, lembrete de recuperação, ocultar lembrete, não mostrar novamente",
     auth_display_name_optional: "nome de exibição, nome, nome completo, seu nome, nome do remetente, perfil",
     auth_profile_color: "cor do perfil, cor do avatar, cor das iniciais",
     alias_delivery_folder: "entregar em, pasta, destino, direcionar emails do alias",

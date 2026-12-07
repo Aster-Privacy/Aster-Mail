@@ -1947,6 +1947,10 @@ export const fr = {
       "Aster chiffre votre courrier avec votre mot de passe, donc personne ne peut le réinitialiser à votre place. Ajoutez une adresse de récupération pour garder un accès.",
     recovery_reminder_action: "Ajouter une adresse de récupération",
     recovery_reminder_later: "Plus tard",
+    recovery_reminder_dont_show_again: "Ne plus afficher",
+    recovery_email_reminder: "Rappel d’e-mail de récupération",
+    recovery_email_reminder_description:
+      "Affiche un rappel sur vos appareils jusqu’à ce que vous ajoutiez un e-mail de récupération.",
     two_factor_prompt_banner:
       "Protégez votre compte avec l'authentification à deux facteurs.",
     two_factor_prompt_action: "Activer",
@@ -13464,6 +13468,7 @@ export const fr = {
     badges_show_in_signature: "Afficher dans la signature, badge, signature, insigne",
     badges_active_badge: "Badge actif, badge, insigne, récompense, choisir un badge",
     common_recovery_email: "Adresse e-mail de récupération, e-mail de récupération, adresse de secours, mot de passe oublié",
+    recovery_email_reminder: "rappel e-mail de récupération, rappel de récupération, masquer le rappel, ne plus afficher",
     auth_display_name_optional: "Nom affiché, nom, nom complet, votre nom, nom de l'expéditeur, profil",
     auth_profile_color: "Couleur du profil, couleur de l'avatar, couleur des initiales",
     alias_delivery_folder: "Distribuer dans, dossier, destination, acheminer le courrier de l'alias",

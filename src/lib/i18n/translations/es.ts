@@ -1932,6 +1932,10 @@ export const es = {
       "Aster cifra tu correo con tu contraseña, así que nadie puede restablecerla por ti. Añade un correo de recuperación para conservar el acceso.",
     recovery_reminder_action: "Añadir correo de recuperación",
     recovery_reminder_later: "Más tarde",
+    recovery_reminder_dont_show_again: "No volver a mostrar",
+    recovery_email_reminder: "Recordatorio del correo de recuperación",
+    recovery_email_reminder_description:
+      "Muestra un recordatorio en tus dispositivos hasta que añadas un correo de recuperación.",
     two_factor_prompt_banner:
       "Protege tu cuenta con la autenticación de dos factores.",
     two_factor_prompt_action: "Activar",
@@ -13322,6 +13326,7 @@ export const es = {
     badges_show_in_signature: "Mostrar en la firma, insignia, firma, distintivo",
     badges_active_badge: "Insignia activa, insignia, distintivo, premio, elegir insignia",
     common_recovery_email: "Dirección de correo de recuperación, correo de recuperación, correo alternativo, olvidé la contraseña",
+    recovery_email_reminder: "recordatorio del correo de recuperación, recordatorio de recuperación, ocultar recordatorio, no volver a mostrar",
     auth_display_name_optional: "Nombre visible, nombre, nombre completo, tu nombre, nombre del remitente, perfil",
     auth_profile_color: "Color del perfil, color del avatar, color de las iniciales",
     alias_delivery_folder: "Entregar en, carpeta, destino, dirigir correo del alias",

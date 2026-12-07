@@ -1843,6 +1843,10 @@ export const de = {
       "Aster verschlüsselt Ihre E-Mails mit Ihrem Passwort, deshalb kann es niemand für Sie zurücksetzen. Fügen Sie eine Wiederherstellungs-E-Mail hinzu, um den Zugang zu behalten.",
     recovery_reminder_action: "Wiederherstellungsadresse hinzufügen",
     recovery_reminder_later: "Später",
+    recovery_reminder_dont_show_again: "Nicht mehr anzeigen",
+    recovery_email_reminder: "Erinnerung an Wiederherstellungs-E-Mail",
+    recovery_email_reminder_description:
+      "Zeigt auf Ihren Geräten eine Erinnerung an, bis Sie eine Wiederherstellungs-E-Mail hinzufügen.",
     two_factor_prompt_banner:
       "Schützen Sie Ihr Konto mit der Zwei-Faktor-Authentifizierung.",
     two_factor_prompt_action: "Aktivieren",
@@ -13478,6 +13482,7 @@ export const de = {
     badges_show_in_signature: "In Signatur anzeigen, Abzeichen, Badge, Signatur",
     badges_active_badge: "Aktives Abzeichen, Badge, Auszeichnung, Abzeichen wählen",
     common_recovery_email: "Wiederherstellungs-E-Mail-Adresse, Wiederherstellungs-E-Mail, Ersatz-E-Mail, Passwort vergessen",
+    recovery_email_reminder: "Erinnerung Wiederherstellungs-E-Mail, Wiederherstellungserinnerung, Erinnerung ausblenden, nicht mehr anzeigen",
     auth_display_name_optional: "Anzeigename, Name, vollständiger Name, dein Name, Absendername, Profil",
     auth_profile_color: "Profilfarbe, Avatarfarbe, Farbe der Initialen",
     alias_delivery_folder: "Zustellen an, Ordner, Ziel, Alias-Mails weiterleiten",

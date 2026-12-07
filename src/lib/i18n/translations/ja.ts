@@ -1982,6 +1982,10 @@ export const ja = {
       "Aster はパスワードでメールを暗号化するため、誰もパスワードを再設定できません。アクセスを保つために復旧用メールアドレスを追加してください。",
     recovery_reminder_action: "復旧用メールを追加",
     recovery_reminder_later: "あとで",
+    recovery_reminder_dont_show_again: "今後表示しない",
+    recovery_email_reminder: "復旧用メールのリマインダー",
+    recovery_email_reminder_description:
+      "復旧用メールを追加するまで、お使いのデバイスにリマインダーを表示します。",
     two_factor_prompt_banner: "二要素認証でアカウントを保護しましょう。",
     two_factor_prompt_action: "オンにする",
     two_factor_prompt_later: "後で",
@@ -13020,6 +13024,7 @@ export const ja = {
     badges_show_in_signature: "署名に表示, バッジ, 署名, 称号",
     badges_active_badge: "使用中のバッジ, バッジ, 称号, 実績, バッジを選択",
     common_recovery_email: "復旧用メールアドレス, 復旧用メール, 予備のメールアドレス, リセット用メール, パスワードを忘れた",
+    recovery_email_reminder: "復旧用メールのリマインダー, 復旧リマインダー, リマインダーを非表示, 今後表示しない",
     auth_display_name_optional: "表示名, 名前, フルネーム, あなたの名前, 送信者名, プロフィール",
     auth_profile_color: "プロフィールの色, アバターの色, イニシャルの色",
     alias_delivery_folder: "配信先, フォルダ, 振り分け先, エイリアス宛メールの振り分け",

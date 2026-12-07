@@ -1896,6 +1896,10 @@ export const zh_CN = {
       "Aster 用您的密码加密邮件，因此没有人能替您重置密码。添加恢复邮箱以保留访问方式。",
     recovery_reminder_action: "添加恢复邮箱",
     recovery_reminder_later: "稍后",
+    recovery_reminder_dont_show_again: "不再显示",
+    recovery_email_reminder: "恢复邮箱提醒",
+    recovery_email_reminder_description:
+      "在你添加恢复邮箱之前，在你的设备上显示提醒。",
     two_factor_prompt_banner: "使用两步验证保护您的账户。",
     two_factor_prompt_action: "开启",
     two_factor_prompt_later: "以后再说",
@@ -11979,6 +11983,7 @@ export const zh_CN = {
     badges_show_in_signature: "在签名中显示, 徽章, 签名, 勋章",
     badges_active_badge: "当前徽章, 徽章, 勋章, 奖章, 选择徽章",
     common_recovery_email: "恢复邮箱地址, 恢复邮箱, 备用邮箱, 重置邮箱, 忘记密码",
+    recovery_email_reminder: "恢复邮箱提醒, 恢复提醒, 隐藏提醒, 不再显示",
     auth_display_name_optional: "显示名称, 姓名, 全名, 你的名字, 发件人名称, 个人资料",
     auth_profile_color: "个人资料颜色, 头像颜色, 首字母颜色",
     alias_delivery_folder: "投递到, 文件夹, 目标位置, 别名邮件路由",

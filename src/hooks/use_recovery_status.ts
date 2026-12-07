@@ -70,6 +70,13 @@ export function recovery_nudge(values: RecoveryStatusValues): RecoveryNudge {
   return null;
 }
 
+export function is_recovery_nudge_hidden(
+  kind: RecoveryNudge,
+  hide_email_reminder: boolean,
+): boolean {
+  return kind === "email" && hide_email_reminder;
+}
+
 export async function load_recovery_status(): Promise<RecoveryStatusValues | null> {
   const [methods, status] = await Promise.all([
     get_recovery_methods(),

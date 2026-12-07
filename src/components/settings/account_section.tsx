@@ -1071,6 +1071,19 @@ export function AccountSection() {
           }
         />
 
+        {!recovery.exists && (
+          <IslandRow
+            description={t("common.recovery_email_reminder_description")}
+            label={t("common.recovery_email_reminder")}
+            toggle={{
+              checked: !preferences.hide_recovery_email_reminder,
+              aria_label: t("common.recovery_email_reminder"),
+              on_change: (v) =>
+                update_preference("hide_recovery_email_reminder", !v, true),
+            }}
+          />
+        )}
+
         <IslandRow
           className="settings_row_wrap_narrow"
           description={t("common.inactivity_window_description")}
