@@ -18,18 +18,49 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-const RESUMABLE_PATH_REGEX = /^\/join\/family$/;
-const RESUMABLE_SEARCH_REGEX = /^\?token=[A-Za-z0-9_-]{16,128}$/;
+const FAMILY_JOIN_PATH = /^\/join\/family$/;
+const FAMILY_JOIN_SEARCH = /^\?token=[A-Za-z0-9_-]{16,128}$/;
+const LINK_DEVICE_PATH = /^\/link-device\/?$/;
+const LINK_DEVICE_FRAGMENT = /^#v=[0-9A-F]{20}$/;
+
+interface RestoreSignInOptions {
+  fragment?: string;
+  reason?: string;
+}
+
+function resumable_target(
+  pathname: string,
+  search: string,
+  fragment: string,
+): string | null {
+  if (FAMILY_JOIN_PATH.test(pathname)) {
+    return FAMILY_JOIN_SEARCH.test(search) ? `${pathname}${search}` : null;
+  }
+
+  if (LINK_DEVICE_PATH.test(pathname)) {
+    if (search !== "") return null;
+
+    return LINK_DEVICE_FRAGMENT.test(fragment)
+      ? `/link-device${fragment}`
+      : "/link-device";
+  }
+
+  return null;
+}
 
 export function build_restore_sign_in_path(
   local: string,
   pathname: string,
   search: string,
+  { fragment = "", reason }: RestoreSignInOptions = {},
 ): string {
-  const base = `/sign-in?u=${encodeURIComponent(local)}`;
+  const params = [`u=${encodeURIComponent(local)}`];
 
-  if (!RESUMABLE_PATH_REGEX.test(pathname)) return base;
-  if (!RESUMABLE_SEARCH_REGEX.test(search)) return base;
+  if (reason) params.push(`reason=${encodeURIComponent(reason)}`);
 
-  return `${base}&next=${encodeURIComponent(`${pathname}${search}`)}`;
+  const target = resumable_target(pathname, search, fragment);
+
+  if (target) params.push(`next=${encodeURIComponent(target)}`);
+
+  return `/sign-in?${params.join("&")}`;
 }
