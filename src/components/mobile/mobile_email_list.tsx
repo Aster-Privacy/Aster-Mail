@@ -352,6 +352,7 @@ export const MobileEmailList = memo(function MobileEmailList({
 
   const position_key = scroll_key ?? current_view;
   const restored_key_ref = useRef<string | null>(null);
+  const pending_restore_ref = useRef<number | null>(null);
   const list_has_rows = !all_emails_empty && !skeleton_visible;
 
   const handle_jump_to_top = useCallback(() => {
@@ -369,20 +370,53 @@ export const MobileEmailList = memo(function MobileEmailList({
       restored_key_ref.current = position_key;
       const saved = list_scroll_positions.get(position_key);
 
-      if (saved && saved > 0) {
-        el.scrollTop = saved;
-      }
+      pending_restore_ref.current = saved && saved > 0 ? saved : null;
     }
 
+    const try_restore = () => {
+      const target = pending_restore_ref.current;
+
+      if (target === null) return;
+
+      el.scrollTop = target;
+
+      if (el.scrollTop >= target - 1) {
+        pending_restore_ref.current = null;
+      }
+    };
+
+    const cancel_restore = () => {
+      pending_restore_ref.current = null;
+    };
+
     const save_position = () => {
+      if (pending_restore_ref.current !== null) return;
+
       list_scroll_positions.set(position_key, el.scrollTop);
     };
 
+    try_restore();
+
+    const list = list_ref.current;
+    const resize_observer =
+      pending_restore_ref.current !== null &&
+      list &&
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(try_restore)
+        : null;
+
+    if (resize_observer && list) resize_observer.observe(list);
+
     el.addEventListener("scroll", save_position, { passive: true });
+    el.addEventListener("touchstart", cancel_restore, { passive: true });
+    el.addEventListener("wheel", cancel_restore, { passive: true });
 
     return () => {
-      list_scroll_positions.set(position_key, el.scrollTop);
+      resize_observer?.disconnect();
+      save_position();
       el.removeEventListener("scroll", save_position);
+      el.removeEventListener("touchstart", cancel_restore);
+      el.removeEventListener("wheel", cancel_restore);
     };
   }, [is_loading, position_key, list_has_rows]);
 

@@ -172,4 +172,58 @@ describe("MobileEmailList scroll per category", () => {
 
     expect(scroller().scrollTop).toBe(800);
   });
+
+  it("restores the position once the rows reach their full height", () => {
+    const observers: Array<() => void> = [];
+    const original = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      "scrollTop",
+    );
+    const stored = new WeakMap<HTMLElement, number>();
+    const limit = { value: Number.POSITIVE_INFINITY };
+
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          observers.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    Object.defineProperty(HTMLElement.prototype, "scrollTop", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return stored.get(this) ?? 0;
+      },
+      set(this: HTMLElement, value: number) {
+        stored.set(this, Math.max(0, Math.min(value, limit.value)));
+      },
+    });
+
+    try {
+      render("primary_e", make_emails(40));
+      scroll_to(1500);
+      render("social_e", make_emails(40));
+
+      limit.value = 400;
+      render("primary_e", make_emails(40));
+      expect(scroller().scrollTop).toBe(400);
+
+      limit.value = Number.POSITIVE_INFINITY;
+      act(() => {
+        for (const callback of observers) callback();
+      });
+
+      expect(scroller().scrollTop).toBe(1500);
+    } finally {
+      if (original) {
+        Object.defineProperty(HTMLElement.prototype, "scrollTop", original);
+      } else {
+        delete (HTMLElement.prototype as { scrollTop?: number }).scrollTop;
+      }
+      vi.unstubAllGlobals();
+    }
+  });
 });
