@@ -37,7 +37,10 @@ vi.mock("@/lib/i18n/context", () => ({
 
 vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
 
-vi.mock("@/services/crypto/memory_key_store", () => ({
+vi.mock("@/services/crypto/memory_key_store", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/memory_key_store")
+  >()),
   get_vault_from_memory: () => null,
   get_vault_owner_id: () => "owner",
 }));
