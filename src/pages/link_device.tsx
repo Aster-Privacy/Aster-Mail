@@ -35,6 +35,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import {
   verify_device_code,
   confirm_device_code,
+  revoke_device,
 } from "@/services/api/devices";
 import {
   choose_envelope_version,
@@ -78,6 +79,8 @@ import { has_stored_session_passphrase } from "@/contexts/auth/session_passphras
 import { UNLIMITED_ACCOUNTS } from "@/services/plan_limits";
 import { guard_device_code_action } from "@/services/guard/device_code_approval";
 import { use_guard_step_up } from "@/components/guard/use_guard_step_up";
+import { guard_error_text_or_null } from "@/components/guard/guard_error_text";
+import { held_of } from "@/services/guard/held_outcome";
 
 type PageState =
   | "choose_account"
@@ -511,6 +514,10 @@ function LinkDeviceFlow({
   const [device_info, set_device_info] = useState<DeviceInfo | null>(null);
   const [error, set_error] = useState<string | null>(null);
   const [is_verifying, set_is_verifying] = useState(false);
+  const [replace_device_id, set_replace_device_id] = useState<string | null>(
+    null,
+  );
+  const [is_replacing, set_is_replacing] = useState(false);
   const [link_commitment, set_link_commitment] = useState<string | null>(() => {
     capture_link_commitment();
 
@@ -537,6 +544,7 @@ function LinkDeviceFlow({
     link_commitment !== device_fingerprint;
 
   const reset_link = (next_state: PageState) => {
+    set_replace_device_id(null);
     clear_link_commitment();
     clear_pending_link_code();
     set_fingerprint_missing(false);
@@ -665,6 +673,7 @@ function LinkDeviceFlow({
 
     set_page_state("sealing");
     set_error(null);
+    set_replace_device_id(null);
 
     try {
       const guard = await guard_device_code_action(
@@ -737,6 +746,7 @@ function LinkDeviceFlow({
         if (info.restart) {
           reset_link("input");
         } else {
+          set_replace_device_id(info.replace_device_id ?? null);
           set_page_state("confirming_device");
         }
 
@@ -757,6 +767,45 @@ function LinkDeviceFlow({
       set_error(message);
       show_toast(message, "error");
       set_page_state("confirming_device");
+    }
+  };
+
+  const handle_replace_old_link = async () => {
+    if (!replace_device_id || is_replacing) return;
+    if (!device_info || link_conflict || !fingerprint_matches) {
+      set_replace_device_id(null);
+      fingerprint_ref.current?.focus();
+
+      return;
+    }
+
+    set_is_replacing(true);
+    try {
+      const response = await revoke_device(replace_device_id);
+
+      if (held_of(response)) {
+        set_replace_device_id(null);
+        set_error(t("guard.link_device_replace_held"));
+
+        return;
+      }
+      if (response.error) {
+        set_replace_device_id(null);
+        set_error(
+          guard_error_text_or_null(t, response) ??
+            t("guard.link_device_replace_failed"),
+        );
+
+        return;
+      }
+
+      set_replace_device_id(null);
+      await handle_confirm();
+    } catch {
+      set_replace_device_id(null);
+      set_error(t("guard.link_device_replace_failed"));
+    } finally {
+      set_is_replacing(false);
     }
   };
 
@@ -1024,15 +1073,31 @@ function LinkDeviceFlow({
           <p className="text-[13px] mt-4 text-center text-red-500">{error}</p>
         )}
 
-        <Button
-          aria-describedby="device_fingerprint_help"
-          className="w-full mt-6"
-          size="xl"
-          variant="depth"
-          onClick={handle_confirm}
-        >
-          {t("auth.link_device_confirm_button")}
-        </Button>
+        {replace_device_id ? (
+          <Button
+            className="w-full mt-6"
+            disabled={is_replacing}
+            size="xl"
+            variant="depth"
+            onClick={handle_replace_old_link}
+          >
+            {is_replacing ? (
+              <ButtonSpinner />
+            ) : (
+              t("guard.link_device_replace_button")
+            )}
+          </Button>
+        ) : (
+          <Button
+            aria-describedby="device_fingerprint_help"
+            className="w-full mt-6"
+            size="xl"
+            variant="depth"
+            onClick={handle_confirm}
+          >
+            {t("auth.link_device_confirm_button")}
+          </Button>
+        )}
         <button
           className="mt-4 rounded-[var(--aster-radius-control)] px-4 py-2 text-[13px] font-medium text-txt-tertiary transition-colors hover:text-txt-primary"
           type="button"

@@ -11711,6 +11711,8 @@ export const pl = {
     use_another_method: "Użyj innej metody weryfikacji",
     webauthn_not_supported:
       "Ta przeglądarka nie obsługuje kluczy bezpieczeństwa. Spróbuj z inną przeglądarką lub zaloguj się hasłem.",
+    username_taken_during_signup: "Ten adres został zajęty podczas rejestracji. Wybierz inną nazwę użytkownika, aby kontynuować.",
+    username_check_rate_limited: "Sprawdzono zbyt wiele adresów. Spróbuj ponownie później.",
     username_in_use: "Ta nazwa użytkownika jest już zajęta. Spróbuj innej.",
     password_breach_warning:
       "To hasło pojawiło się w wycieku danych. Rozważ użycie innego.",
@@ -13084,6 +13086,11 @@ export const pl = {
     sign_in_back: "Wróć do logowania",
     link_device_needs_approver: "Na tym koncie włączono Guard, więc nowe urządzenia musi zatwierdzić urządzenie z Guard. Otwórz Aster na urządzeniu skonfigurowanym z Guard i spróbuj ponownie.",
     link_device_keys_changed: "Klucze urządzenia zmieniły się podczas łączenia. Zacznij od nowa z nowym kodem.",
+    link_device_replace_old: "To urządzenie jest już połączone z Twoim kontem przy użyciu starszych kluczy. Aby połączyć je ponownie, najpierw odwołaj stare połączenie.",
+    link_device_replace_button: "Odwołaj stare połączenie i kontynuuj",
+    link_device_replace_failed: "Nie udało się odwołać starego połączenia. Odwołaj je w Ustawienia > Bezpieczeństwo > Zaufane urządzenia, a następnie spróbuj ponownie.",
+    link_device_replace_held: "Aster Guard wstrzymuje usunięcie starego połączenia, aby chronić Twoje konto. Po zakończeniu wstrzymania połącz to urządzenie ponownie.",
+    link_device_not_allowed: "To urządzenie jest już połączone z Twoim kontem przy użyciu starszych kluczy. Odwołaj je w Ustawienia > Bezpieczeństwo > Zaufane urządzenia, a następnie połącz je ponownie.",
     mail_app_activates_at: "Twoje konto zatwierdziło to urządzenie. Włączy się {{date}} i wtedy się zaloguje. Nie zamykaj Aster.",
     mail_app_activation_title: "Oczekiwanie na włączenie tego urządzenia",
     approve_title: "Czy to Ty się logujesz?",

@@ -11577,6 +11577,8 @@ export const it = {
     trust_this_device_30_days:
       "Considera affidabile questo dispositivo per 30 giorni",
     use_another_method: "Usa un altro metodo di verifica",
+    username_taken_during_signup: "Questo indirizzo è stato preso mentre ti stavi registrando. Scegli un altro nome utente per continuare.",
+    username_check_rate_limited: "Hai controllato troppi indirizzi. Riprova più tardi.",
     username_in_use:
       "Questo nome utente è già in uso. Provane un altro.",
     password_breach_warning:
@@ -12919,6 +12921,11 @@ export const it = {
     sign_in_back: "Torna all'accesso",
     link_device_needs_approver: "Guard è attivo per questo account, quindi un dispositivo con Guard deve approvare i nuovi dispositivi. Apri Aster su un dispositivo configurato con Guard e riprova.",
     link_device_keys_changed: "Le chiavi del dispositivo sono cambiate durante il collegamento. Ricomincia con un nuovo codice.",
+    link_device_replace_old: "Questo dispositivo è già collegato al tuo account con chiavi precedenti. Per collegarlo di nuovo, revoca prima il vecchio collegamento.",
+    link_device_replace_button: "Revoca il vecchio collegamento e continua",
+    link_device_replace_failed: "Impossibile revocare il vecchio collegamento. Revocalo in Impostazioni > Sicurezza > Dispositivi attendibili, quindi riprova.",
+    link_device_replace_held: "Aster Guard trattiene la rimozione del vecchio collegamento per proteggere il tuo account. Al termine dell'attesa, collega di nuovo questo dispositivo.",
+    link_device_not_allowed: "Questo dispositivo è già collegato al tuo account con chiavi precedenti. Revocalo in Impostazioni > Sicurezza > Dispositivi attendibili, quindi collegalo di nuovo.",
     mail_app_activates_at: "Il tuo account ha approvato questo dispositivo. Si attiva il {{date}} e accede in quel momento. Tieni Aster aperto.",
     mail_app_activation_title: "In attesa dell'attivazione di questo dispositivo",
     approve_title: "Sei tu ad accedere?",

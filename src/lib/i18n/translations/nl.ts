@@ -11466,6 +11466,8 @@ export const nl = {
     use_another_method: "Een andere verificatiemethode gebruiken",
     webauthn_not_supported:
       "Deze browser ondersteunt geen beveiligingssleutels. Probeer een andere browser of log in met je wachtwoord.",
+    username_taken_during_signup: "Dit adres is in gebruik genomen terwijl je je aanmeldde. Kies een andere gebruikersnaam om door te gaan.",
+    username_check_rate_limited: "Je hebt te veel adressen gecontroleerd. Probeer het later opnieuw.",
     username_in_use:
       "Deze gebruikersnaam is al in gebruik. Probeer een andere.",
     password_breach_warning:
@@ -12840,6 +12842,11 @@ export const nl = {
     sign_in_back: "Terug naar aanmelden",
     link_device_needs_approver: "Guard staat aan voor dit account, dus een apparaat met Guard moet nieuwe apparaten goedkeuren. Open Aster op een apparaat dat je met Guard hebt ingesteld en probeer het opnieuw.",
     link_device_keys_changed: "De apparaatsleutels zijn tijdens het koppelen gewijzigd. Begin opnieuw met een nieuwe code.",
+    link_device_replace_old: "Dit apparaat is al met oudere sleutels aan je account gekoppeld. Trek eerst de oude koppeling in om het opnieuw te koppelen.",
+    link_device_replace_button: "Oude koppeling intrekken en doorgaan",
+    link_device_replace_failed: "De oude koppeling kan niet worden ingetrokken. Trek deze in via Instellingen > Beveiliging > Vertrouwde apparaten en probeer het opnieuw.",
+    link_device_replace_held: "Aster Guard houdt het verwijderen van de oude koppeling tegen om je account te beschermen. Koppel dit apparaat opnieuw zodra de wachttijd voorbij is.",
+    link_device_not_allowed: "Dit apparaat is al met oudere sleutels aan je account gekoppeld. Trek het in via Instellingen > Beveiliging > Vertrouwde apparaten en koppel het daarna opnieuw.",
     mail_app_activates_at: "Je account heeft dit apparaat goedgekeurd. Het wordt op {{date}} actief en meldt zich dan aan. Houd Aster open.",
     mail_app_activation_title: "Wachten tot dit apparaat actief wordt",
     approve_title: "Meld jij je aan?",

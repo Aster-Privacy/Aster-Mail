@@ -11631,6 +11631,8 @@ export const pt = {
     passkey_sign_in: "Iniciar sessão com chave de acesso",
     trust_this_device_30_days: "Confiar neste dispositivo durante 30 dias",
     use_another_method: "Utilizar outro método de verificação",
+    username_taken_during_signup: "Este endereço foi ocupado enquanto se registava. Escolha outro nome de utilizador para continuar.",
+    username_check_rate_limited: "Verificou demasiados endereços. Tente novamente mais tarde.",
     username_in_use:
       "Este nome de utilizador já está a ser utilizado. Experimente outro.",
     password_breach_warning:
@@ -12965,6 +12967,11 @@ export const pt = {
     sign_in_back: "Voltar ao início de sessão",
     link_device_needs_approver: "O Guard está ativo nesta conta, por isso um dispositivo com Guard tem de aprovar os novos dispositivos. Abra o Aster num dispositivo configurado com o Guard e tente novamente.",
     link_device_keys_changed: "As chaves do dispositivo mudaram durante a ligação. Recomece com um código novo.",
+    link_device_replace_old: "Este dispositivo já está associado à sua conta com chaves antigas. Para o associar novamente, revogue primeiro a associação antiga.",
+    link_device_replace_button: "Revogar a associação antiga e continuar",
+    link_device_replace_failed: "Não foi possível revogar a associação antiga. Revogue-a em Definições > Segurança > Dispositivos confiáveis e tente novamente.",
+    link_device_replace_held: "O Aster Guard está a reter a remoção da associação antiga para proteger a sua conta. Quando a retenção terminar, associe este dispositivo novamente.",
+    link_device_not_allowed: "Este dispositivo já está associado à sua conta com chaves antigas. Revogue-o em Definições > Segurança > Dispositivos confiáveis e associe-o novamente.",
     mail_app_activates_at: "A sua conta aprovou este dispositivo. Fica ativo a {{date}} e inicia sessão nessa altura. Mantenha o Aster aberto.",
     mail_app_activation_title: "A aguardar a ativação deste dispositivo",
     approve_title: "É você a iniciar sessão?",
