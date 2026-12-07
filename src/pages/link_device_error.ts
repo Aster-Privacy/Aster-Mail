@@ -25,6 +25,7 @@ export interface LinkErrorResponse {
   code?: string;
   server_code?: string;
   resets_at?: string;
+  details?: Record<string, unknown>;
 }
 
 const GUARD_LINK_ERRORS: Record<string, TranslationKey> = {
@@ -35,11 +36,22 @@ const GUARD_LINK_ERRORS: Record<string, TranslationKey> = {
   GUARD_PAUSED: "auth.link_device_rate_limited",
   GUARD_TOO_MANY_REQUESTS: "auth.link_device_rate_limited",
   GUARD_ACTION_INVALID: "auth.link_device_failed",
+  GUARD_NOT_ALLOWED: "guard.link_device_not_allowed",
 };
+
+const REPLACE_LINK_CODE = "GUARD_DEVICE_ALREADY_LINKED";
 
 export interface LinkErrorClassification {
   key: TranslationKey;
   restart: boolean;
+  replace_device_id?: string;
+}
+
+function old_link_id(response: LinkErrorResponse): string | null {
+  if (response.server_code !== REPLACE_LINK_CODE) return null;
+  const id = response.details?.device_id;
+
+  return typeof id === "string" && id.length > 0 ? id : null;
 }
 
 export function classify_link_error(
@@ -47,6 +59,19 @@ export function classify_link_error(
 ): LinkErrorClassification {
   const raw = (response.error || "").toLowerCase();
   const code = (response.code || "").toUpperCase();
+  const replace_device_id = old_link_id(response);
+
+  if (replace_device_id) {
+    return {
+      key: "guard.link_device_replace_old",
+      restart: false,
+      replace_device_id,
+    };
+  }
+  if (response.server_code === REPLACE_LINK_CODE) {
+    return { key: "guard.link_device_not_allowed", restart: false };
+  }
+
   const guard_key = response.server_code
     ? GUARD_LINK_ERRORS[response.server_code]
     : undefined;

@@ -7543,6 +7543,8 @@ export const id: Translations = {
     creating_your_account: "Membuat akun Anda...",
     setup_taking_longer:
       "Proses ini memakan waktu lebih lama dari biasanya. Biarkan halaman ini tetap terbuka sampai penyiapan akun selesai.",
+    username_taken_during_signup: "Alamat ini diambil saat Anda mendaftar. Pilih nama pengguna lain untuk melanjutkan.",
+    username_check_rate_limited: "Anda memeriksa terlalu banyak alamat. Coba lagi nanti.",
     username_in_use: "Nama pengguna ini sudah digunakan. Coba yang lain.",
     password_breach_warning:
       "Kata sandi ini pernah muncul dalam kebocoran data. Sebaiknya gunakan kata sandi lain.",
@@ -8652,6 +8654,11 @@ export const id: Translations = {
       "Guard aktif untuk akun ini, sehingga perangkat baru harus disetujui oleh perangkat yang memiliki Guard. Buka Aster di perangkat yang sudah Anda siapkan dengan Guard, lalu coba lagi.",
     link_device_keys_changed:
       "Kunci perangkat berubah saat proses penghubungan berlangsung. Mulai lagi dengan kode baru.",
+    link_device_replace_old: "Perangkat ini sudah tertaut ke akun Anda dengan kunci lama. Untuk menautkannya lagi, cabut tautan lama terlebih dahulu.",
+    link_device_replace_button: "Cabut tautan lama dan lanjutkan",
+    link_device_replace_failed: "Tidak dapat mencabut tautan lama. Cabut di Pengaturan > Keamanan > Perangkat tepercaya, lalu coba lagi.",
+    link_device_replace_held: "Aster Guard menahan penghapusan tautan lama untuk melindungi akun Anda. Setelah penahanan berakhir, tautkan perangkat ini lagi.",
+    link_device_not_allowed: "Perangkat ini sudah tertaut ke akun Anda dengan kunci lama. Cabut di Pengaturan > Keamanan > Perangkat tepercaya, lalu tautkan lagi.",
     mail_app_activates_at:
       "Akun Anda menyetujui perangkat ini. Perangkat akan aktif pada {{date}} dan masuk secara otomatis saat itu. Biarkan Aster tetap terbuka.",
     mail_app_activation_title: "Menunggu perangkat ini diaktifkan",

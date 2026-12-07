@@ -18,7 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useMemo, useState, useCallback, memo, Suspense } from "react";
+import {
+  useMemo,
+  useState,
+  useEffect,
+  useCallback,
+  memo,
+  Suspense,
+} from "react";
 import { ProfileAvatarView } from "@aster/ui";
 
 import {
@@ -38,6 +45,7 @@ import {
   get_avatar_key,
   get_contrast_text,
 } from "@/lib/avatar_color";
+import { PENDING_FAVICON_SRC } from "@/lib/favicon_url";
 import { get_root_domain, is_official_address } from "@/lib/utils";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -203,6 +211,30 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       !is_ghost_domain,
   );
 
+  const favicon_eligible =
+    !low_network &&
+    domain_logos_allowed &&
+    !!domain &&
+    !is_aster_mail &&
+    !is_aster_domain &&
+    !is_ghost_domain &&
+    !is_icon_failed(domain);
+  const [favicon_wait_expired, set_favicon_wait_expired] = useState<
+    string | null
+  >(null);
+
+  useEffect(() => {
+    if (!favicon_eligible) return;
+    const timer = setTimeout(() => set_favicon_wait_expired(domain), 2500);
+
+    return () => clearTimeout(timer);
+  }, [favicon_eligible, domain]);
+
+  const favicon_pending =
+    favicon_eligible &&
+    cached_favicon_src === PENDING_FAVICON_SRC &&
+    favicon_wait_expired !== domain;
+
   const ddg_logo_url = useMemo(() => {
     if (
       low_network ||
@@ -311,6 +343,8 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     is_aster_email(normalized_for_pending) &&
     peer_profile === undefined;
 
+  const avatar_pending = profile_pending || favicon_pending;
+
   const handle_load = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
       const img = e.currentTarget;
@@ -334,7 +368,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   );
 
   const show_placeholder = !img_loaded && !loaded_sources.has(actual_src ?? "");
-  const show_letter = !actual_src && !profile_pending;
+  const show_letter = !actual_src && !avatar_pending;
   const initials = show_letter
     ? get_initials(name, email, get_active_locale())
     : "";
@@ -368,7 +402,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       is_favicon_source={is_favicon_source}
       is_local_logo_source={is_local_logo_source}
       name={name}
-      pending={!actual_src && profile_pending}
+      pending={!actual_src && avatar_pending}
       show_placeholder={show_placeholder}
       size={size}
       src={actual_src}
@@ -378,7 +412,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     />
   );
 
-  if (!actual_src && profile_pending) {
+  if (!actual_src && avatar_pending) {
     return avatar_element;
   }
 

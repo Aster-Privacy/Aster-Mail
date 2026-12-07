@@ -11196,6 +11196,8 @@ export const ja = {
     use_another_method: "別の確認方法を使用",
     webauthn_not_supported:
       "このブラウザはセキュリティキーに対応していません。別のブラウザをお試しいただくか、パスワードでサインインしてください。",
+    username_taken_during_signup: "登録中にこのアドレスは使用されました。続行するには別のユーザー名を選んでください。",
+    username_check_rate_limited: "確認したアドレスが多すぎます。しばらくしてからもう一度お試しください。",
     username_in_use:
       "このユーザー名はすでに使用されています。別のものをお試しください。",
     password_breach_warning:
@@ -12554,6 +12556,11 @@ export const ja = {
     sign_in_back: "サインインに戻る",
     link_device_needs_approver: "このアカウントでは Guard がオンになっているため、新しいデバイスは Guard を設定したデバイスで承認する必要があります。Guard を設定したデバイスで Aster を開き、もう一度お試しください。",
     link_device_keys_changed: "リンク中にデバイスの鍵が変更されました。新しいコードでやり直してください。",
+    link_device_replace_old: "このデバイスは古い鍵でアカウントにリンク済みです。もう一度リンクするには、まず古いリンクを取り消してください。",
+    link_device_replace_button: "古いリンクを取り消して続行",
+    link_device_replace_failed: "古いリンクを取り消せませんでした。設定 > セキュリティ > 信頼済みデバイスで取り消してから、もう一度お試しください。",
+    link_device_replace_held: "アカウントを保護するため、Aster Guard が古いリンクの削除を保留しています。保留が終わったら、このデバイスをもう一度リンクしてください。",
+    link_device_not_allowed: "このデバイスは古い鍵でアカウントにリンク済みです。設定 > セキュリティ > 信頼済みデバイスで取り消してから、もう一度リンクしてください。",
     mail_app_activates_at: "アカウントがこのデバイスを承認しました。{{date}} に有効になり、その時点でサインインします。Aster を開いたままにしてください。",
     mail_app_activation_title: "このデバイスが有効になるのを待っています",
     approve_title: "サインインしようとしているのはあなたですか？",
