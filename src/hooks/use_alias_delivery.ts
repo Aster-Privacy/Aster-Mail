@@ -22,11 +22,17 @@ import { useRef, useSyncExternalStore } from "react";
 
 import {
   get_alias_hash_by_address,
+  get_cached_aliases,
   resolve_alias_delivery,
   subscribe_aliases,
   type AliasDelivery,
 } from "@/hooks/use_sidebar_aliases";
 import { use_preferences } from "@/contexts/preferences_context";
+import {
+  get_preferred_sender_id,
+  sender_id_matches,
+  subscribe_preferred_sender,
+} from "@/lib/preferred_sender";
 
 const PROVIDER_DOMAINS = new Set([
   "astermail.org",
@@ -87,7 +93,11 @@ function use_alias_selection<T>(
     return next;
   };
 
-  return useSyncExternalStore(subscribe_aliases, get_snapshot, get_snapshot);
+  return useSyncExternalStore(
+    subscribe_alias_row_sources,
+    get_snapshot,
+    get_snapshot,
+  );
 }
 
 function resolve_delivery(
@@ -103,14 +113,57 @@ function resolve_delivery(
   );
 }
 
+function subscribe_alias_row_sources(cb: () => void): () => void {
+  const stop_aliases = subscribe_aliases(cb);
+  const stop_sender = subscribe_preferred_sender(() => cb());
+
+  return () => {
+    stop_aliases();
+    stop_sender();
+  };
+}
+
+let primary_domain_cache: {
+  preferred_id: string;
+  aliases: ReturnType<typeof get_cached_aliases>;
+  domain: string | null;
+} | null = null;
+
+function primary_sender_domain(): string | null {
+  const preferred_id = get_preferred_sender_id();
+
+  if (!preferred_id) return null;
+
+  const aliases = get_cached_aliases();
+
+  if (
+    primary_domain_cache &&
+    primary_domain_cache.preferred_id === preferred_id &&
+    primary_domain_cache.aliases === aliases
+  ) {
+    return primary_domain_cache.domain;
+  }
+
+  const primary = aliases.find((alias) =>
+    sender_id_matches(alias.id, preferred_id),
+  );
+  const domain = primary?.domain?.toLowerCase() ?? null;
+
+  primary_domain_cache = { preferred_id, aliases, domain };
+
+  return domain;
+}
+
 function resolve_custom_domain_label(
   recipient_addresses: string[] | undefined,
 ): string | null {
+  const primary_domain = primary_sender_domain();
   const match = recipient_addresses?.find((address) => {
     const lower = address.toLowerCase();
     const domain = lower.split("@")[1];
 
     if (!domain || PROVIDER_DOMAINS.has(domain)) return false;
+    if (domain === primary_domain) return false;
 
     return get_alias_hash_by_address(lower) !== null;
   });
