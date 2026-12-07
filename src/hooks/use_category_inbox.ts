@@ -155,6 +155,8 @@ const FETCH_RETRY_DELAY_MS = 1500;
 const LIST_LOAD_DEADLINE_MS = 45_000;
 const MAX_PENDING_ROW_RETRIES = 5;
 const PENDING_ROW_RETRY_BASE_MS = 2_000;
+const MAX_SHORT_PAGE_REFILLS = 3;
+const SHORT_PAGE_REFILL_BASE_MS = 600;
 
 function build_page_cache_key(
   category: EmailCategory,
@@ -553,6 +555,13 @@ export function use_category_inbox(
     sig: "",
     attempts: 0,
   });
+  const short_refill_ref = useRef<{ sig: string; attempts: number }>({
+    sig: "",
+    attempts: 0,
+  });
+  const short_refill_timer_ref = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   const pending_retry_timer_ref = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -631,6 +640,10 @@ export function use_category_inbox(
       if (pending_retry_timer_ref.current) {
         clearTimeout(pending_retry_timer_ref.current);
         pending_retry_timer_ref.current = null;
+      }
+      if (short_refill_timer_ref.current) {
+        clearTimeout(short_refill_timer_ref.current);
+        short_refill_timer_ref.current = null;
       }
     };
   }, []);
@@ -793,15 +806,42 @@ export function use_category_inbox(
         }
       };
 
+      const schedule_short_refill = (page_ids: string[]): void => {
+        const refill_sig = `${scope_key}|${target_page}|${limit}|${page_ids.join(",")}`;
+        const prev = short_refill_ref.current;
+        const attempts = prev.sig === refill_sig ? prev.attempts : 0;
+
+        if (attempts >= MAX_SHORT_PAGE_REFILLS) return;
+
+        short_refill_ref.current = { sig: refill_sig, attempts: attempts + 1 };
+        if (short_refill_timer_ref.current) {
+          clearTimeout(short_refill_timer_ref.current);
+        }
+        short_refill_timer_ref.current = setTimeout(
+          () => {
+            short_refill_timer_ref.current = null;
+            void fetch_page_ref.current?.(target_page, limit, {
+              ...options,
+              silent: true,
+              force: true,
+            });
+          },
+          SHORT_PAGE_REFILL_BASE_MS * 2 ** attempts,
+        );
+      };
+
       const fetch_category = scope_key;
       const removal_window_start = Date.now() - REMOVAL_SETTLE_MS;
+      const is_leaving = (id: string): boolean =>
+        was_removed_after(id, removal_window_start);
       const ids = get_page_ids(
         active_category,
         target_page,
         limit,
         read_filter,
         kept_ids_ref.current,
-      ).filter((id) => !was_removed_after(id, removal_window_start));
+        is_leaving,
+      );
 
       if (read_filter !== "all") {
         for (const id of ids) kept_ids_ref.current.add(id);
@@ -811,6 +851,7 @@ export function use_category_inbox(
         active_category,
         read_filter,
         kept_ids_ref.current,
+        is_leaving,
       );
       const has_more = (target_page + 1) * limit < total;
 
@@ -1002,6 +1043,29 @@ export function use_category_inbox(
         );
 
         const pending = has_pending_rows(grouped);
+        const pruned =
+          missing_ids.length > 0 ||
+          stale_fetched.length > 0 ||
+          unrenderable_ids.length > 0 ||
+          grouped.length < ids.length;
+        const effective_total = pruned
+          ? get_category_total(
+              active_category,
+              read_filter,
+              kept_ids_ref.current,
+              (id) => was_removed_after(id, Date.now() - REMOVAL_SETTLE_MS),
+            )
+          : total;
+        const effective_has_more = (target_page + 1) * limit < effective_total;
+        const short_page =
+          grouped.length <
+          Math.min(limit, Math.max(0, effective_total - target_page * limit));
+
+        if (short_page) {
+          schedule_short_refill(ids);
+        } else {
+          short_refill_ref.current = { sig: "", attempts: 0 };
+        }
 
         if (pending) {
           remember_rows(
@@ -1011,11 +1075,13 @@ export function use_category_inbox(
           schedule_pending_retry(ids);
         } else {
           clear_pending_retry();
-          touch_cache_entry(page_cache.current, cache_key, grouped);
+          if (!short_page) {
+            touch_cache_entry(page_cache.current, cache_key, grouped);
+          }
           remember_rows(row_store.current, grouped);
         }
 
-        if (!pending && target_page === 0 && owner && read_filter === "all") {
+        if (!pending && !short_page && target_page === 0 && owner && read_filter === "all") {
           schedule_list_snapshot(
             `category:${active_category}`,
             owner,
@@ -1023,19 +1089,6 @@ export function use_category_inbox(
             grouped,
           );
         }
-
-        const pruned =
-          missing_ids.length > 0 ||
-          stale_fetched.length > 0 ||
-          unrenderable_ids.length > 0;
-        const effective_total = pruned
-          ? get_category_total(
-              active_category,
-              read_filter,
-              kept_ids_ref.current,
-            )
-          : total;
-        const effective_has_more = (target_page + 1) * limit < effective_total;
 
         set_state((prev) =>
           build_list_state(
@@ -1087,6 +1140,11 @@ export function use_category_inbox(
       pending_retry_timer_ref.current = null;
     }
     pending_retry_ref.current = { sig: "", attempts: 0 };
+    if (short_refill_timer_ref.current) {
+      clearTimeout(short_refill_timer_ref.current);
+      short_refill_timer_ref.current = null;
+    }
+    short_refill_ref.current = { sig: "", attempts: 0 };
   }, [active_category, page]);
 
   // Warms the first page of the other category tabs once the visible tab has

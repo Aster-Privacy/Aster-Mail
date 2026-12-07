@@ -1586,7 +1586,26 @@ export function remove_ids(ids: string[]): void {
     if (should_derive_async()) drop_ids_from_derived(removed);
     schedule_persist();
     notify();
+
+    return;
   }
+
+  const listed = ids.filter(is_listed_in_derived);
+
+  if (listed.length > 0) {
+    drop_ids_from_derived(new Set(listed));
+    notify();
+  }
+}
+
+function is_listed_in_derived(id: string): boolean {
+  if (!derived) return false;
+
+  for (const list of derived.pages.values()) {
+    if (list.includes(id)) return true;
+  }
+
+  return false;
 }
 
 interface DerivedData {
@@ -2144,8 +2163,10 @@ export function get_page_ids(
   page_size: number,
   read_filter: CategoryReadFilter = "all",
   kept_ids?: ReadonlySet<string>,
+  skip?: (id: string) => boolean,
 ): string[] {
-  const ids = filter_category_ids(category, read_filter, kept_ids);
+  const listed = filter_category_ids(category, read_filter, kept_ids);
+  const ids = skip ? listed.filter((id) => !skip(id)) : listed;
   const start = page * page_size;
 
   return ids.slice(start, start + page_size);
@@ -2154,6 +2175,23 @@ export function get_page_ids(
 export function get_category_total(
   category: EmailCategory,
   read_filter: CategoryReadFilter = "all",
+  kept_ids?: ReadonlySet<string>,
+  skip?: (id: string) => boolean,
+): number {
+  const total = listed_category_total(category, read_filter, kept_ids);
+
+  if (!skip) return total;
+
+  const skipped = filter_category_ids(category, read_filter, kept_ids).filter(
+    skip,
+  ).length;
+
+  return Math.max(0, total - skipped);
+}
+
+function listed_category_total(
+  category: EmailCategory,
+  read_filter: CategoryReadFilter,
   kept_ids?: ReadonlySet<string>,
 ): number {
   if (read_filter !== "all" && kept_ids && kept_ids.size > 0) {
