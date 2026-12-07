@@ -2084,6 +2084,10 @@ export const it = {
       "Aster cifra la tua posta con la tua password, quindi nessuno può reimpostarla per te. Aggiungi un'email di recupero per mantenere l'accesso.",
     recovery_reminder_action: "Aggiungi email di recupero",
     recovery_reminder_later: "Più tardi",
+    recovery_reminder_dont_show_again: "Non mostrare più",
+    recovery_email_reminder: "Promemoria email di recupero",
+    recovery_email_reminder_description:
+      "Mostra un promemoria sui tuoi dispositivi finché non aggiungi un'email di recupero.",
     two_factor_prompt_banner:
       "Proteggi il tuo account con l'autenticazione a due fattori.",
     two_factor_prompt_action: "Attiva",
@@ -13385,6 +13389,7 @@ export const it = {
     badges_show_in_signature: "mostra nella firma, badge, firma, distintivo",
     badges_active_badge: "badge attivo, distintivo, premio, scegli badge",
     common_recovery_email: "indirizzo email di recupero, email di backup, email di ripristino, password dimenticata",
+    recovery_email_reminder: "promemoria email di recupero, promemoria di recupero, nascondi promemoria, non mostrare più",
     auth_display_name_optional: "nome visualizzato, nome, nome completo, il tuo nome, nome mittente, profilo",
     auth_profile_color: "colore profilo, colore avatar, colore iniziali",
     alias_delivery_folder: "consegna a, cartella, destinazione, instrada posta alias",

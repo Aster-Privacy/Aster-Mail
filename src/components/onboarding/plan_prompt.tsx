@@ -26,7 +26,9 @@ import { Button } from "@aster/ui";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_should_reduce_motion } from "@/provider";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
+import { use_preferences } from "@/contexts/preferences_context";
 import {
+  is_recovery_nudge_hidden,
   load_recovery_status,
   recovery_nudge,
 } from "@/hooks/use_recovery_status";
@@ -61,6 +63,9 @@ export function PlanPrompt({
   const { limits } = use_plan_limits();
   const plan_code = limits?.plan_code ?? null;
   const is_free_plan = plan_code === "free";
+  const { preferences, has_loaded_from_server } = use_preferences();
+  const hide_email_reminder =
+    has_loaded_from_server && preferences.hide_recovery_email_reminder;
 
   useEffect(() => {
     if (plan_code && plan_code !== "free") clear_first_run_plan();
@@ -104,7 +109,13 @@ export function PlanPrompt({
 
       const kind = values ? recovery_nudge(values) : null;
 
-      if (kind && !is_recovery_snoozed(kind)) return;
+      if (
+        kind &&
+        !is_recovery_snoozed(kind) &&
+        !is_recovery_nudge_hidden(kind, hide_email_reminder)
+      ) {
+        return;
+      }
 
       reveal(delay);
     };
@@ -133,7 +144,7 @@ export function PlanPrompt({
       window.removeEventListener(FIRST_RUN_TOUR_DONE_EVENT, handle_tour_done);
       if (timer) window.clearTimeout(timer);
     };
-  }, [checklist_complete, checklist_visible, is_free_plan]);
+  }, [checklist_complete, checklist_visible, is_free_plan, hide_email_reminder]);
 
   const close = () => {
     clear_first_run_plan();

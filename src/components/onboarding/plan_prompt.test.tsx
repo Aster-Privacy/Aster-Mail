@@ -26,6 +26,10 @@ const recovery = vi.hoisted(() => ({
   recovery_email_set: true,
 }));
 
+const prefs = vi.hoisted(() => ({
+  hide_recovery_email_reminder: false,
+}));
+
 const plan = vi.hoisted(() => ({
   plan_code: "free" as string | null,
 }));
@@ -54,6 +58,15 @@ vi.mock("@/services/api/recovery", () => ({
       remaining: 10,
       used: [],
     },
+  }),
+}));
+
+vi.mock("@/contexts/preferences_context", () => ({
+  use_preferences: () => ({
+    preferences: {
+      hide_recovery_email_reminder: prefs.hide_recovery_email_reminder,
+    },
+    has_loaded_from_server: true,
   }),
 }));
 
@@ -114,6 +127,7 @@ describe("PlanPrompt", () => {
     localStorage.setItem(FIRST_RUN_AT_KEY, String(Date.now()));
     localStorage.setItem(FIRST_RUN_TOUR_KEY, "pending");
     recovery.recovery_email_set = true;
+    prefs.hide_recovery_email_reminder = false;
     plan.plan_code = "free";
   });
 
@@ -239,6 +253,35 @@ describe("PlanPrompt", () => {
     });
 
     expect(view.container.textContent).toBe("");
+    view.unmount();
+  });
+
+  it("waits while the recovery email reminder is still due", async () => {
+    age_account(DAY_MS + 1000);
+    recovery.recovery_email_set = false;
+
+    const view = mount(true);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(120000);
+    });
+
+    expect(view.container.textContent).toBe("");
+    view.unmount();
+  });
+
+  it("appears when the recovery email reminder is turned off", async () => {
+    age_account(DAY_MS + 1000);
+    recovery.recovery_email_set = false;
+    prefs.hide_recovery_email_reminder = true;
+
+    const view = mount(true);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+
+    expect(view.container.textContent).toContain("common.plan_prompt_title");
     view.unmount();
   });
 });

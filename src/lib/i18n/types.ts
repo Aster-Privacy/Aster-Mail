@@ -259,6 +259,7 @@ export interface SettingsKeywordsTranslations {
   badges_show_in_signature: string;
   badges_active_badge: string;
   common_recovery_email: string;
+  recovery_email_reminder: string;
   auth_display_name_optional: string;
   auth_profile_color: string;
   alias_delivery_folder: string;
@@ -3017,6 +3018,9 @@ export interface CommonTranslations {
   recovery_reminder_body: string;
   recovery_reminder_action: string;
   recovery_reminder_later: string;
+  recovery_reminder_dont_show_again: string;
+  recovery_email_reminder: string;
+  recovery_email_reminder_description: string;
   two_factor_prompt_banner: string;
   two_factor_prompt_action: string;
   two_factor_prompt_later: string;

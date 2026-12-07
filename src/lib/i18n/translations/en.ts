@@ -1997,6 +1997,10 @@ export const en: Translations = {
       "Aster encrypts your mail with your password, so no one can reset it for you. Add a recovery email to keep a way in.",
     recovery_reminder_action: "Add recovery email",
     recovery_reminder_later: "Later",
+    recovery_reminder_dont_show_again: "Don't show again",
+    recovery_email_reminder: "Recovery email reminder",
+    recovery_email_reminder_description:
+      "Shows a reminder on your devices until you add a recovery email.",
     two_factor_prompt_banner:
       "Protect your account with two-factor authentication.",
     two_factor_prompt_action: "Turn on",
@@ -13025,6 +13029,7 @@ export const en: Translations = {
     badges_show_in_signature: "badge, signature, flair",
     badges_active_badge: "badge, flair, award, choose badge",
     common_recovery_email: "recovery email, backup email, reset email, forgot password",
+    recovery_email_reminder: "recovery email reminder, recovery reminder, hide reminder, don't show again, stop reminding",
     auth_display_name_optional: "name, full name, your name, sender name, profile",
     auth_profile_color: "avatar color, profile colour, initials color",
     alias_delivery_folder: "deliver to, folder, destination, route alias mail",

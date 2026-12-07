@@ -208,6 +208,7 @@ export function AccountSection({
   const [recovery, set_recovery] =
     useState<RecoveryEmailData>(EMPTY_RECOVERY_EMAIL);
   const [recovery_load_failed, set_recovery_load_failed] = useState(false);
+  const [recovery_loaded, set_recovery_loaded] = useState(false);
   const [allowing_delivery, set_allowing_delivery] = useState(false);
   const [show_recovery_modal, set_show_recovery_modal] = useState(false);
   const [resending, set_resending] = useState(false);
@@ -296,6 +297,7 @@ export function AccountSection({
     if (response.data) {
       set_recovery(response.data);
       set_recovery_load_failed(false);
+      set_recovery_loaded(true);
     } else {
       set_recovery_load_failed(true);
     }
@@ -328,6 +330,7 @@ export function AccountSection({
         if (recovery_response.data) {
           set_recovery(recovery_response.data);
           set_recovery_load_failed(false);
+          set_recovery_loaded(true);
         } else {
           set_recovery_load_failed(true);
         }
@@ -791,6 +794,21 @@ export function AccountSection({
                 set_step_up_mode("remove");
                 set_show_step_up(true);
               }}
+            />
+          )}
+          {recovery_loaded && !recovery.exists && (
+            <SettingsRow
+              description={t("common.recovery_email_reminder_description")}
+              label={t("common.recovery_email_reminder")}
+              trailing={
+                <Switch
+                  aria-label={t("common.recovery_email_reminder")}
+                  checked={!preferences.hide_recovery_email_reminder}
+                  onCheckedChange={(v) =>
+                    update_preference("hide_recovery_email_reminder", !v, true)
+                  }
+                />
+              }
             />
           )}
         </SettingsGroup>

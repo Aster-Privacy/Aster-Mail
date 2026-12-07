@@ -2096,6 +2096,10 @@ export const pl = {
       "Aster szyfruje Twoją pocztę Twoim hasłem, więc nikt nie zresetuje go za Ciebie. Dodaj adres do odzyskiwania, aby zachować dostęp.",
     recovery_reminder_action: "Dodaj adres do odzyskiwania",
     recovery_reminder_later: "Później",
+    recovery_reminder_dont_show_again: "Nie pokazuj ponownie",
+    recovery_email_reminder: "Przypomnienie o e-mailu odzyskiwania",
+    recovery_email_reminder_description:
+      "Wyświetla przypomnienie na Twoich urządzeniach, dopóki nie dodasz e-maila odzyskiwania.",
     two_factor_prompt_banner:
       "Chroń swoje konto za pomocą uwierzytelniania dwuskładnikowego.",
     two_factor_prompt_action: "Włącz",
@@ -13556,6 +13560,7 @@ export const pl = {
     badges_show_in_signature: "odznaka, podpis, wyróżnik",
     badges_active_badge: "odznaka, wyróżnik, nagroda, wybierz odznakę",
     common_recovery_email: "e-mail odzyskiwania, zapasowy e-mail, e-mail do resetu, nie pamiętam hasła",
+    recovery_email_reminder: "przypomnienie o e-mailu odzyskiwania, przypomnienie odzyskiwania, ukryj przypomnienie, nie pokazuj ponownie",
     auth_display_name_optional: "nazwa, imię i nazwisko, twoja nazwa, nazwa nadawcy, profil",
     auth_profile_color: "kolor awatara, kolor profilu, kolor inicjałów",
     alias_delivery_folder: "dostarczaj do, folder, miejsce docelowe, kierowanie poczty aliasu",

@@ -1918,6 +1918,10 @@ export const nl = {
       "Aster versleutelt je mail met je wachtwoord, dus niemand kan het voor je herstellen. Voeg een herstel-e-mailadres toe om toegang te houden.",
     recovery_reminder_action: "Herstel-e-mailadres toevoegen",
     recovery_reminder_later: "Later",
+    recovery_reminder_dont_show_again: "Niet meer tonen",
+    recovery_email_reminder: "Herinnering voor herstel-e-mail",
+    recovery_email_reminder_description:
+      "Toont een herinnering op je apparaten totdat je een herstel-e-mail toevoegt.",
     two_factor_prompt_banner:
       "Bescherm je account met tweefactorauthenticatie.",
     two_factor_prompt_action: "Inschakelen",
@@ -13306,6 +13310,7 @@ export const nl = {
     badges_show_in_signature: "badge, handtekening, insigne",
     badges_active_badge: "badge, insigne, onderscheiding, badge kiezen",
     common_recovery_email: "herstel e-mail, back-up e-mail, reset e-mail, wachtwoord vergeten",
+    recovery_email_reminder: "herinnering herstel-e-mail, herstelherinnering, herinnering verbergen, niet meer tonen",
     auth_display_name_optional: "naam, volledige naam, je naam, afzendernaam, profiel",
     auth_profile_color: "avatarkleur, profielkleur, kleur initialen",
     alias_delivery_folder: "bezorgen in, map, bestemming, aliasmail routeren",

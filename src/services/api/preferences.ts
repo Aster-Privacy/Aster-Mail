@@ -234,6 +234,7 @@ export interface UserPreferences {
   reduce_transparency: boolean;
   link_underlines: boolean;
   hide_scrollbars: boolean;
+  hide_recovery_email_reminder: boolean;
   dyslexia_font: boolean;
   text_spacing: boolean;
   color_vision_mode:
@@ -986,6 +987,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   reduce_transparency: false,
   link_underlines: false,
   hide_scrollbars: false,
+  hide_recovery_email_reminder: false,
   dyslexia_font: false,
   text_spacing: false,
   color_vision_mode: "none",
@@ -1243,6 +1245,8 @@ export function build_merged_preferences(
       ? merged.learn_from_category_moves
       : true;
   merged.hide_scrollbars = merged.hide_scrollbars === true;
+  merged.hide_recovery_email_reminder =
+    merged.hide_recovery_email_reminder === true;
   merged.enabled_categories = Array.isArray(merged.enabled_categories)
     ? merged.enabled_categories.filter((c) => typeof c === "string")
     : [...DEFAULT_ENABLED_CATEGORIES];

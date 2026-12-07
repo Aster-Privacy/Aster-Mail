@@ -2051,6 +2051,10 @@ export const tr = {
       "Aster postanızı parolanızla şifreler, bu yüzden kimse onu sizin için sıfırlayamaz. Erişiminizi korumak için bir kurtarma e-postası ekleyin.",
     recovery_reminder_action: "Kurtarma e-postası ekle",
     recovery_reminder_later: "Daha sonra",
+    recovery_reminder_dont_show_again: "Bir daha gösterme",
+    recovery_email_reminder: "Kurtarma e-postası hatırlatıcısı",
+    recovery_email_reminder_description:
+      "Bir kurtarma e-postası ekleyene kadar cihazlarınızda bir hatırlatıcı gösterir.",
     two_factor_prompt_banner:
       "Hesabınızı iki faktörlü kimlik doğrulamayla koruyun.",
     two_factor_prompt_action: "Aç",
@@ -13172,6 +13176,7 @@ export const tr = {
     badges_show_in_signature: "imzada göster, rozet, imza",
     badges_active_badge: "etkin rozet, rozet, ödül, rozet seç",
     common_recovery_email: "kurtarma e-posta adresi, kurtarma e-postası, yedek e-posta, şifremi unuttum",
+    recovery_email_reminder: "kurtarma e-postası hatırlatıcısı, kurtarma hatırlatıcısı, hatırlatıcıyı gizle, bir daha gösterme",
     auth_display_name_optional: "görünen ad, ad, tam ad, adınız, gönderen adı, profil",
     auth_profile_color: "profil rengi, avatar rengi, baş harf rengi",
     alias_delivery_folder: "teslim yeri, klasör, hedef, takma ad postasını yönlendir",

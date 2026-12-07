@@ -1263,6 +1263,12 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     section: "account",
   },
   {
+    id: "recovery_email_reminder",
+    label_key: "common.recovery_email_reminder",
+    section: "account",
+    description_key: "common.recovery_email_reminder_description",
+  },
+  {
     id: "auth_display_name_optional",
     label_key: "auth.display_name_optional",
     section: "account",

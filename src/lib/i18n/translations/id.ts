@@ -1773,6 +1773,10 @@ const common_id_additional = {
     "Aster mengenkripsi email Anda dengan kata sandi Anda, jadi tidak ada orang yang dapat mengatur ulangnya untuk Anda. Tambahkan email pemulihan agar Anda tetap dapat mengakses akun.",
   recovery_reminder_action: "Tambahkan email pemulihan",
   recovery_reminder_later: "Nanti",
+  recovery_reminder_dont_show_again: "Jangan tampilkan lagi",
+  recovery_email_reminder: "Pengingat email pemulihan",
+  recovery_email_reminder_description:
+    "Menampilkan pengingat di perangkat Anda hingga Anda menambahkan email pemulihan.",
   two_factor_prompt_banner: "Lindungi akun Anda dengan autentikasi dua faktor.",
   two_factor_prompt_action: "Aktifkan",
   two_factor_prompt_later: "Nanti saja",
@@ -10918,6 +10922,10 @@ export const id: Translations = {
     common_recovery_email: with_id_keywords(
       "recovery email, backup email, reset email, forgot password",
       "email pemulihan, email cadangan, email reset, lupa kata sandi",
+    ),
+    recovery_email_reminder: with_id_keywords(
+      "recovery email reminder, recovery reminder, hide reminder, don't show again, stop reminding",
+      "pengingat email pemulihan, pengingat pemulihan, sembunyikan pengingat, jangan tampilkan lagi",
     ),
     auth_display_name_optional: with_id_keywords(
       "name, full name, your name, sender name, profile",

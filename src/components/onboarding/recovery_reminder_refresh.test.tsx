@@ -63,6 +63,15 @@ vi.mock("@/hooks/use_recovery_status", () => ({
     codes_remaining: 10,
   }),
   recovery_nudge: () => null,
+  is_recovery_nudge_hidden: () => false,
+}));
+
+vi.mock("@/contexts/preferences_context", () => ({
+  use_preferences: () => ({
+    preferences: { hide_recovery_email_reminder: false },
+    has_loaded_from_server: true,
+    update_preference: () => {},
+  }),
 }));
 
 vi.mock("@/components/settings/security/recovery_codes_modal", () => ({

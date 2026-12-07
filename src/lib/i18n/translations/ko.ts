@@ -1916,6 +1916,10 @@ export const ko = {
       "Aster는 비밀번호로 메일을 암호화하므로 누구도 대신 재설정할 수 없습니다. 접근을 유지하려면 복구 이메일을 추가하세요.",
     recovery_reminder_action: "복구 이메일 추가",
     recovery_reminder_later: "나중에",
+    recovery_reminder_dont_show_again: "다시 보지 않기",
+    recovery_email_reminder: "복구 이메일 알림",
+    recovery_email_reminder_description:
+      "복구 이메일을 추가할 때까지 기기에 알림을 표시합니다.",
     two_factor_prompt_banner: "2단계 인증으로 계정을 보호하세요.",
     two_factor_prompt_action: "켜기",
     two_factor_prompt_later: "나중에",
@@ -12806,6 +12810,7 @@ export const ko = {
     badges_show_in_signature: "서명에 표시, 배지, 서명, 휘장",
     badges_active_badge: "사용 중인 배지, 배지, 휘장, 업적, 배지 선택",
     common_recovery_email: "복구 이메일 주소, 복구 이메일, 보조 이메일, 재설정 이메일, 비밀번호 찾기",
+    recovery_email_reminder: "복구 이메일 알림, 복구 알림, 알림 숨기기, 다시 보지 않기",
     auth_display_name_optional: "표시 이름, 이름, 전체 이름, 내 이름, 발신자 이름, 프로필",
     auth_profile_color: "프로필 색상, 아바타 색상, 이니셜 색상",
     alias_delivery_folder: "전달 위치, 폴더, 대상 폴더, 별칭 메일 분류",
