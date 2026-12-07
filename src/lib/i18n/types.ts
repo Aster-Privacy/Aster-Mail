@@ -181,6 +181,7 @@ export interface SettingsKeywordsTranslations {
   common_reset_all_settings: string;
   settings_search_quiet_hours: string;
   toast_duration: string;
+  notification_content: string;
   new_emails: string;
   replies: string;
   send_test_notification: string;
@@ -3900,7 +3901,6 @@ export interface SettingsTranslations {
   toast_position_top_left: string;
   toast_position_bottom_left: string;
   toast_duration: string;
-  notification_content: string;
   toast_duration_description: string;
   toast_duration_default: string;
   toast_duration_long: string;
