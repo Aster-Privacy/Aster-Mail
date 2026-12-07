@@ -263,8 +263,22 @@ describe("guard device key store", () => {
     expect(await get_guard_device(USER_A)).toBeNull();
   });
 
-  it("returns null without throwing when the wrap key is missing", async () => {
+  it("opens the device without the device wrap key", async () => {
     await create_guard_device(USER_A, "Pixel 9");
+    wrap_key_mock.mockRejectedValue(new Error("no wrap key"));
+    expect(await get_guard_device(USER_A)).not.toBeNull();
+    wrap_key_mock.mockResolvedValue(null);
+    expect(await get_guard_device(USER_A)).not.toBeNull();
+  });
+
+  it("returns null without throwing when a legacy record's wrap key is missing", async () => {
+    await create_guard_device(USER_A, "Pixel 9");
+    const records = databases.get(GUARD_DB_NAME)!;
+
+    records.set(USER_A, {
+      ...(records.get(USER_A) as object),
+      guard_wrap_key: undefined,
+    });
     wrap_key_mock.mockRejectedValue(new Error("no wrap key"));
     await expect(get_guard_device(USER_A)).resolves.toBeNull();
     wrap_key_mock.mockResolvedValue(null);
