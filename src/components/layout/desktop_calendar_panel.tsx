@@ -20,7 +20,6 @@
 //
 import type {
   CalendarEventDraft,
-  DecryptedCalendar,
   DecryptedCalendarEvent,
 } from "@/types/calendar";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
@@ -52,6 +51,11 @@ import { open_external } from "@/utils/open_link";
 import { use_panel_transition } from "@/components/layout/use_panel_transition";
 import { open_calendar_externally } from "@/components/layout/open_calendar_externally";
 import { use_desktop_birthdays } from "@/components/layout/use_desktop_birthdays";
+import { use_desktop_subscriptions } from "@/components/layout/use_desktop_subscriptions";
+import {
+  find_subscription_for_event,
+  is_subscription_event,
+} from "@/services/calendar/subscriptions";
 import {
   is_birthday_event,
   is_event_shown,
@@ -480,7 +484,7 @@ function MiniMonth({
 
 interface EventViewProps {
   event: DecryptedCalendarEvent;
-  calendar: DecryptedCalendar | undefined;
+  source_name: string | undefined;
   color: string;
   formatters: Formatters;
   on_back: () => void;
@@ -488,7 +492,7 @@ interface EventViewProps {
 
 function EventView({
   event,
-  calendar,
+  source_name,
   color,
   formatters,
   on_back,
@@ -542,9 +546,9 @@ function EventView({
           <span className="min-w-0 break-words">{location}</span>
         </p>
       )}
-      {calendar && (
+      {source_name && (
         <p className="mt-2 px-1 text-[12px] text-txt-tertiary">
-          {calendar.name}
+          {source_name}
         </p>
       )}
       {description && (
@@ -552,16 +556,29 @@ function EventView({
           {description}
         </p>
       )}
-      {!is_birthday_event(event) && (
+      {is_subscription_event(event) ? (
         <div className="mt-4 px-1">
           <Button
+            data-testid="desktop_calendar_open_calendar"
             size="md"
             variant="outline"
-            onClick={() => open_external(build_event_link(event))}
+            onClick={open_calendar_externally}
           >
-            {t("calendar.panel_open_event")}
+            {t("calendar.panel_open_calendar")}
           </Button>
         </div>
+      ) : (
+        !is_birthday_event(event) && (
+          <div className="mt-4 px-1">
+            <Button
+              size="md"
+              variant="outline"
+              onClick={() => open_external(build_event_link(event))}
+            >
+              {t("calendar.panel_open_event")}
+            </Button>
+          </div>
+        )
       )}
     </div>
   );
@@ -761,6 +778,13 @@ function AgendaBody({
     range_start,
     range_end,
   });
+  const subscriptions = use_desktop_subscriptions({
+    enabled: agenda.status === "ready" || agenda.status === "empty",
+    account_id,
+    subscriptions: preferences.calendar_ics_subscriptions,
+    range_start,
+    range_end,
+  });
 
   const calendars_by_id = useMemo(
     () => new Map(agenda.calendars.map((calendar) => [calendar.id, calendar])),
@@ -792,11 +816,13 @@ function AgendaBody({
         ),
       ),
       ...birthdays.events,
+      ...subscriptions.events,
     ];
   }, [
     agenda.events,
     agenda.calendars,
     birthdays.events,
+    subscriptions.events,
     birthdays_removed,
     show_birthdays,
   ]);
@@ -914,7 +940,9 @@ function AgendaBody({
 
   const is_ready = agenda.status === "ready";
   const has_agenda =
-    is_ready || (agenda.status === "empty" && birthdays.has_any);
+    is_ready ||
+    (agenda.status === "empty" &&
+      (birthdays.has_any || subscriptions.has_any));
 
   useEffect(() => {
     on_ready_change(is_ready);
@@ -983,7 +1011,14 @@ function AgendaBody({
   if (selected_event) {
     return (
       <EventView
-        calendar={calendars_by_id.get(selected_event.calendar_id)}
+        source_name={
+          is_subscription_event(selected_event)
+            ? find_subscription_for_event(
+                selected_event,
+                subscriptions.subscriptions,
+              )?.name
+            : calendars_by_id.get(selected_event.calendar_id)?.name
+        }
         color={color_of(selected_event)}
         event={selected_event}
         formatters={formatters}

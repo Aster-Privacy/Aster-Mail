@@ -30,6 +30,7 @@ import { use_preferences_optional } from "@/contexts/preferences_context";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
+import { use_quote_contrast } from "@/hooks/use_quote_contrast";
 
 interface EditableQuotedHtmlProps {
   html: string;
@@ -70,6 +71,8 @@ export function EditableQuotedHtml({
     source_email_id,
   });
 
+  const repair_contrast = use_quote_contrast(container_ref, html);
+
   useEffect(() => {
     const container = container_ref.current;
 
@@ -84,7 +87,8 @@ export function EditableQuotedHtml({
         },
       }),
     );
-  }, [html]);
+    repair_contrast();
+  }, [html, repair_contrast]);
 
   const report_change = () => {
     const container = container_ref.current;

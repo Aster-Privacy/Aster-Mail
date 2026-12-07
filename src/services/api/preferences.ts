@@ -22,6 +22,7 @@ import type { EncryptedVault } from "@/services/crypto/key_manager";
 import type { CustomCategoryRule } from "@/data/category_catalog";
 import type { LanguageCode } from "@/lib/i18n/types";
 import type { SkinTone } from "@/config/emoji/skin_tones";
+import type { IcsSubscription } from "@/services/calendar/subscriptions";
 
 import { api_client } from "./client";
 import {
@@ -94,6 +95,7 @@ export interface UserPreferences {
   calendar_birthdays_hidden?: boolean;
   calendar_birthdays_removed?: boolean;
   calendar_birthdays_color?: string;
+  calendar_ics_subscriptions?: IcsSubscription[];
   relative_dates: boolean;
   emoji_skin_tone: SkinTone;
   compose_from_selected_alias: boolean;
