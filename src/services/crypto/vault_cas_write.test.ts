@@ -37,6 +37,7 @@ const server: {
   conflicts: number;
   legacy: boolean;
   marker?: number;
+  stored_format?: number;
   bodies: Record<string, unknown>[];
   before_put?: () => Promise<void>;
 } = { vault: null, puts: 0, conflicts: 0, legacy: false, bodies: [] };
@@ -72,7 +73,13 @@ vi.mock("@/services/api/client", () => ({
       }
 
       return {
-        data: { ...server.vault, vault_recovered_write_count: server.marker },
+        data: {
+          ...server.vault,
+          vault_recovered_write_count: server.marker,
+          ...(server.stored_format !== undefined
+            ? { vault_format: server.stored_format }
+            : {}),
+        },
       };
     },
     put: async (_path: string, body: Record<string, string>) => {
@@ -120,8 +127,10 @@ import {
 import { all_retired_kek_values } from "./retired_identity_keks";
 import { mark_keks_for_retirement } from "./retired_storage_keks";
 import {
+  latest_vault_format,
   MAX_VAULT_CONFLICT_RETRIES,
   merge_vault_for_write,
+  read_latest_vault,
   write_vault_merged,
 } from "./vault_cas_write";
 import {
@@ -534,6 +543,7 @@ describe("write_vault_merged", () => {
     server.bodies = [];
     server.before_put = undefined;
     server.marker = undefined;
+    server.stored_format = undefined;
     clear_vault_from_memory();
   });
 
@@ -563,6 +573,43 @@ describe("write_vault_merged", () => {
       "kept",
     );
     expect(get_vault_from_memory()?.data_kek).toBe(RANDOM_KEK);
+  });
+
+  it("never sends a lower format than the server stores", LONG_TEST, async () => {
+    await put_server_vault(base_vault());
+    server.stored_format = 2;
+
+    const result = await write_vault_merged({
+      next: { ...base_vault(), recovery_codes: ["c6"] },
+      base: base_vault(),
+      passphrase: PASSWORD,
+      user_id: USER_ID,
+    });
+
+    expect(result.status).toBe("written");
+    expect(server.bodies[0].vault_format).toBe(2);
+  });
+
+  it("reads the stored format with the latest vault", LONG_TEST, async () => {
+    await put_server_vault(base_vault());
+    server.stored_format = 2;
+
+    const latest = await read_latest_vault(PASSWORD);
+
+    expect(latest?.server_vault_format).toBe(2);
+    expect(latest && latest_vault_format(latest)).toBe(2);
+  });
+
+  it("derives the master key format from the vault itself", () => {
+    const latest = {
+      vault: { ...base_vault(), data_kek: WEAK_KEK },
+      vault_sha256: null,
+      encrypted_vault: "",
+      vault_nonce: "",
+    };
+
+    expect(latest_vault_format(latest)).toBe(2);
+    expect(latest_vault_format({ ...latest, vault: base_vault() })).toBe(1);
   });
 
   it("re-reads and retries after a conflict", LONG_TEST, async () => {

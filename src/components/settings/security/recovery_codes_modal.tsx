@@ -54,6 +54,7 @@ import { prepare_vault_write } from "@/services/crypto/key_manager_pgp_vault";
 import { vault_write_iterations } from "@/services/crypto/vault_level2";
 import {
   is_vault_conflict,
+  latest_vault_format,
   MAX_VAULT_CONFLICT_RETRIES,
   read_latest_vault,
 } from "@/services/crypto/vault_cas_write";
@@ -105,6 +106,7 @@ import {
 } from "@/services/crypto/login_proof";
 import { step_up_key_assertion_if_enrolled } from "@/services/api/webauthn";
 import { STEP_UP_REQUIRED_CODE } from "@/services/api/step_up";
+import { CLIENT_UPGRADE_REQUIRED } from "@/services/api/client/helpers";
 import { user_facing_error } from "@/utils/user_facing_error";
 
 interface SaltResponse {
@@ -382,6 +384,7 @@ export function RecoveryCodesModal({
 
       const updated_vault = {
         ...latest.vault,
+        vault_format: latest_vault_format(latest),
         recovery_codes: new_codes,
         ...(binding
           ? {
@@ -454,6 +457,13 @@ export function RecoveryCodesModal({
           binding?.generation ?? 0,
         );
         continue;
+      }
+
+      if (save_response.server_code === CLIENT_UPGRADE_REQUIRED) {
+        return {
+          status: "failed" as const,
+          failed: t("errors.client_upgrade_required"),
+        };
       }
 
       if (is_vault_conflict(save_response)) continue;
