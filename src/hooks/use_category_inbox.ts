@@ -132,6 +132,11 @@ import {
   type RowStore,
 } from "./email_list_helpers/row_store";
 
+interface ThreadAction {
+  cancel: () => void;
+  finish: (server_op: (sibling_ids: string[]) => Promise<boolean>) => void;
+}
+
 const EMPTY_STATE: EmailListState = {
   emails: [],
   is_loading: true,
@@ -537,6 +542,7 @@ export function use_category_inbox(
   const early_paint_count_ref = useRef(0);
   const keys_ready_account_ref = useRef<string | null>(null);
   const abort_ref = useRef<AbortController | null>(null);
+  const in_flight_key_ref = useRef("");
   const page_cache = useRef<Map<string, InboxEmail[]>>(
     category_row_cache.pages,
   );
@@ -553,6 +559,8 @@ export function use_category_inbox(
     sig: "",
     attempts: 0,
   });
+  const refill_sig_ref = useRef("");
+  const fetch_seq_ref = useRef(0);
   const pending_retry_timer_ref = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -572,6 +580,7 @@ export function use_category_inbox(
     kept_ids_ref.current = new Set();
     abort_ref.current?.abort();
     abort_ref.current = null;
+    in_flight_key_ref.current = "";
 
     const switch_ids = get_page_ids(
       active_category,
@@ -795,13 +804,16 @@ export function use_category_inbox(
 
       const fetch_category = scope_key;
       const removal_window_start = Date.now() - REMOVAL_SETTLE_MS;
+      const is_leaving = (id: string): boolean =>
+        was_removed_after(id, removal_window_start);
       const ids = get_page_ids(
         active_category,
         target_page,
         limit,
         read_filter,
         kept_ids_ref.current,
-      ).filter((id) => !was_removed_after(id, removal_window_start));
+        is_leaving,
+      );
 
       if (read_filter !== "all") {
         for (const id of ids) kept_ids_ref.current.add(id);
@@ -811,10 +823,26 @@ export function use_category_inbox(
         active_category,
         read_filter,
         kept_ids_ref.current,
+        is_leaving,
       );
       const has_more = (target_page + 1) * limit < total;
+      const cache_key = page_cache_key(target_page, ids);
+
+      if (
+        !force &&
+        abort_ref.current !== null &&
+        in_flight_key_ref.current === cache_key &&
+        committed_category_ref.current === fetch_category
+      ) {
+        return;
+      }
 
       abort_ref.current?.abort();
+
+      const request_seq = ++fetch_seq_ref.current;
+      const is_superseded = (): boolean =>
+        request_seq !== fetch_seq_ref.current ||
+        committed_category_ref.current !== fetch_category;
 
       if (ids.length === 0) {
         const past_capped_index =
@@ -841,12 +869,13 @@ export function use_category_inbox(
       const controller = new AbortController();
 
       abort_ref.current = controller;
+      in_flight_key_ref.current = cache_key;
 
-      const cache_key = page_cache_key(target_page, ids);
       const cached = page_cache.current.get(cache_key);
 
       if (cached && !force) {
         abort_ref.current = null;
+        in_flight_key_ref.current = "";
         touch_cache_entry(page_cache.current, cache_key, cached);
         set_state((prev) =>
           build_list_state(
@@ -911,8 +940,7 @@ export function use_category_inbox(
           format_options,
         ).then((snapshot) => {
           if (!snapshot || fetch_settled) return;
-          if (controller.signal.aborted) return;
-          if (committed_category_ref.current !== fetch_category) return;
+          if (controller.signal.aborted || is_superseded()) return;
 
           const rows = drop_removed_after(
             correct_received_rows(snapshot.emails),
@@ -946,8 +974,7 @@ export function use_category_inbox(
 
         fetch_settled = true;
 
-        if (controller.signal.aborted) return;
-        if (committed_category_ref.current !== fetch_category) return;
+        if (controller.signal.aborted || is_superseded()) return;
 
         if (!request_ok) {
           if (schedule_retry()) return;
@@ -1002,6 +1029,41 @@ export function use_category_inbox(
         );
 
         const pending = has_pending_rows(grouped);
+        const pruned =
+          missing_ids.length > 0 ||
+          stale_fetched.length > 0 ||
+          unrenderable_ids.length > 0 ||
+          grouped.length < ids.length;
+        const effective_total = pruned
+          ? get_category_total(
+              active_category,
+              read_filter,
+              kept_ids_ref.current,
+              (id) => was_removed_after(id, Date.now() - REMOVAL_SETTLE_MS),
+            )
+          : total;
+        const effective_has_more = (target_page + 1) * limit < effective_total;
+        const short_page =
+          grouped.length <
+          Math.min(limit, Math.max(0, effective_total - target_page * limit));
+
+        const refill_ids = short_page
+          ? get_page_ids(
+              active_category,
+              target_page,
+              limit,
+              read_filter,
+              kept_ids_ref.current,
+              (id) => was_removed_after(id, Date.now() - REMOVAL_SETTLE_MS),
+            )
+          : [];
+        const refill_sig = `${fetch_category}|${target_page}|${refill_ids.join(",")}`;
+        const refill_needed =
+          short_page &&
+          refill_sig_ref.current !== refill_sig &&
+          (missing_ids.length > 0 || refill_ids.join(",") !== ids.join(","));
+
+        if (!short_page) refill_sig_ref.current = "";
 
         if (pending) {
           remember_rows(
@@ -1011,11 +1073,19 @@ export function use_category_inbox(
           schedule_pending_retry(ids);
         } else {
           clear_pending_retry();
-          touch_cache_entry(page_cache.current, cache_key, grouped);
+          if (!short_page) {
+            touch_cache_entry(page_cache.current, cache_key, grouped);
+          }
           remember_rows(row_store.current, grouped);
         }
 
-        if (!pending && target_page === 0 && owner && read_filter === "all") {
+        if (
+          !pending &&
+          !short_page &&
+          target_page === 0 &&
+          owner &&
+          read_filter === "all"
+        ) {
           schedule_list_snapshot(
             `category:${active_category}`,
             owner,
@@ -1023,19 +1093,6 @@ export function use_category_inbox(
             grouped,
           );
         }
-
-        const pruned =
-          missing_ids.length > 0 ||
-          stale_fetched.length > 0 ||
-          unrenderable_ids.length > 0;
-        const effective_total = pruned
-          ? get_category_total(
-              active_category,
-              read_filter,
-              kept_ids_ref.current,
-            )
-          : total;
-        const effective_has_more = (target_page + 1) * limit < effective_total;
 
         set_state((prev) =>
           build_list_state(
@@ -1050,10 +1107,18 @@ export function use_category_inbox(
             effective_has_more,
           ),
         );
+
+        if (refill_needed) {
+          refill_sig_ref.current = refill_sig;
+          void fetch_page_ref.current?.(target_page, limit, {
+            ...options,
+            silent: true,
+            force: true,
+          });
+        }
       } catch {
         fetch_settled = true;
-        if (controller.signal.aborted) return;
-        if (committed_category_ref.current !== fetch_category) return;
+        if (controller.signal.aborted || is_superseded()) return;
         if (schedule_retry()) return;
 
         if (snapshot_painted) last_signature_ref.current = "";
@@ -1061,6 +1126,10 @@ export function use_category_inbox(
       } finally {
         if (abort_ref.current === controller || abort_ref.current === null) {
           fetch_in_flight_ref.current = false;
+        }
+        if (abort_ref.current === controller) {
+          abort_ref.current = null;
+          in_flight_key_ref.current = "";
         }
       }
     },
@@ -1087,6 +1156,7 @@ export function use_category_inbox(
       pending_retry_timer_ref.current = null;
     }
     pending_retry_ref.current = { sig: "", attempts: 0 };
+    refill_sig_ref.current = "";
   }, [active_category, page]);
 
   // Warms the first page of the other category tabs once the visible tab has
@@ -1524,60 +1594,68 @@ export function use_category_inbox(
     page_size,
   });
 
-  const finish_thread_action = useCallback(
-    (
-      email: InboxEmail | undefined,
-      server_op: (sibling_ids: string[]) => Promise<boolean>,
-    ): void => {
-      if (!email?.thread_token) return;
-      if ((email.thread_message_count ?? 1) <= 1) return;
+  const begin_thread_action = useCallback(
+    (email: InboxEmail | undefined): ThreadAction | null => {
+      if (!email?.thread_token) return null;
+      if ((email.thread_message_count ?? 1) <= 1) return null;
       if (!trashes_whole_thread(email, preferences.conversation_grouping)) {
-        return;
+        return null;
       }
 
       const token = email.thread_token;
       const removed = remove_thread_entries(token);
 
-      void (async () => {
-        try {
-          const response = await get_thread_messages(token);
+      const cancel = (): void => {
+        reindex_ids(removed);
+      };
 
-          if (!response.data) {
-            reindex_ids(removed);
+      const finish = (
+        server_op: (sibling_ids: string[]) => Promise<boolean>,
+      ): void => {
+        void (async () => {
+          try {
+            const response = await get_thread_messages(token);
 
-            return;
-          }
-
-          const messages = response.data.messages ?? [];
-          const total = response.data.thread?.message_count ?? messages.length;
-          const sibling_ids = messages
-            .filter(
-              (message) =>
-                message.item_type === "received" && message.id !== email.id,
-            )
-            .map((message) => message.id);
-
-          if (sibling_ids.length > 0) {
-            const ok = await server_op(sibling_ids);
-
-            if (!ok) {
+            if (!response.data) {
               reindex_ids(removed);
 
               return;
             }
+
+            const messages = response.data.messages ?? [];
+            const total =
+              response.data.thread?.message_count ?? messages.length;
+            const sibling_ids = messages
+              .filter(
+                (message) =>
+                  message.item_type === "received" && message.id !== email.id,
+              )
+              .map((message) => message.id);
+
+            if (sibling_ids.length > 0) {
+              const ok = await server_op(sibling_ids);
+
+              if (!ok) {
+                reindex_ids(removed);
+
+                return;
+              }
+            }
+
+            if (total > messages.length) {
+              request_full_rebuild();
+
+              return;
+            }
+
+            emit_mail_soft_refresh();
+          } catch {
+            reindex_ids(removed);
           }
+        })();
+      };
 
-          if (total > messages.length) {
-            request_full_rebuild();
-
-            return;
-          }
-
-          emit_mail_soft_refresh();
-        } catch {
-          reindex_ids(removed);
-        }
-      })();
+      return { cancel, finish };
     },
     [preferences.conversation_grouping],
   );
@@ -1585,9 +1663,15 @@ export function use_category_inbox(
   const delete_email_thread_aware = useCallback(
     async (id: string): Promise<void> => {
       const email = state.emails.find((e) => e.id === id);
+      const thread_action = begin_thread_action(email);
 
-      await delete_email(id);
-      finish_thread_action(email, async (sibling_ids) => {
+      try {
+        await delete_email(id);
+      } catch (caught) {
+        thread_action?.cancel();
+        throw caught;
+      }
+      thread_action?.finish(async (sibling_ids) => {
         const result = await set_thread_trashed(
           email!.thread_token!,
           [id, ...sibling_ids],
@@ -1597,15 +1681,21 @@ export function use_category_inbox(
         return !!result.data;
       });
     },
-    [state.emails, delete_email, finish_thread_action],
+    [state.emails, delete_email, begin_thread_action],
   );
 
   const archive_email_thread_aware = useCallback(
     async (id: string): Promise<void> => {
       const email = state.emails.find((e) => e.id === id);
+      const thread_action = begin_thread_action(email);
 
-      await archive_email(id);
-      finish_thread_action(email, async (sibling_ids) => {
+      try {
+        await archive_email(id);
+      } catch (caught) {
+        thread_action?.cancel();
+        throw caught;
+      }
+      thread_action?.finish(async (sibling_ids) => {
         const result = await api_batch_archive({
           ids: sibling_ids,
           tier: "hot",
@@ -1625,7 +1715,7 @@ export function use_category_inbox(
         return !!result.data?.success;
       });
     },
-    [state.emails, archive_email, finish_thread_action],
+    [state.emails, archive_email, begin_thread_action],
   );
 
   const mark_spam_thread_aware = useCallback(
@@ -1634,8 +1724,15 @@ export function use_category_inbox(
 
       if (email && !is_spam_reportable(email)) return;
 
-      await mark_spam(id);
-      finish_thread_action(email, async (sibling_ids) => {
+      const thread_action = begin_thread_action(email);
+
+      try {
+        await mark_spam(id);
+      } catch (caught) {
+        thread_action?.cancel();
+        throw caught;
+      }
+      thread_action?.finish(async (sibling_ids) => {
         const result = await bulk_update_metadata_by_ids(sibling_ids, {
           is_spam: true,
           is_trashed: false,
@@ -1644,7 +1741,7 @@ export function use_category_inbox(
         return result.success;
       });
     },
-    [state.emails, mark_spam, finish_thread_action],
+    [state.emails, mark_spam, begin_thread_action],
   );
 
   const bulk_delete = useCallback(
@@ -1669,15 +1766,30 @@ export function use_category_inbox(
     async (ids: string[]): Promise<BulkActionResult> => {
       const id_set = new Set(ids);
       const selected = state.emails.filter((e) => id_set.has(e.id));
+      const thread_actions = selected.map(
+        (email) => [email, begin_thread_action(email)] as const,
+      );
 
       remove_ids(ids);
 
-      const result = await raw_bulk.bulk_archive(ids);
+      let result: BulkActionResult;
+
+      try {
+        result = await raw_bulk.bulk_archive(ids);
+      } catch (caught) {
+        for (const [, thread_action] of thread_actions) thread_action?.cancel();
+        throw caught;
+      }
+
       const failed = new Set(result.failed_ids);
 
-      for (const email of selected) {
-        if (failed.has(email.id)) continue;
-        finish_thread_action(email, async (sibling_ids) => {
+      for (const [email, thread_action] of thread_actions) {
+        if (!thread_action) continue;
+        if (failed.has(email.id)) {
+          thread_action.cancel();
+          continue;
+        }
+        thread_action.finish(async (sibling_ids) => {
           const sibling_result = await with_rate_limit_retry(() =>
             api_batch_archive({
               ids: sibling_ids,
@@ -1702,7 +1814,7 @@ export function use_category_inbox(
 
       return result;
     },
-    [raw_bulk, state.emails, finish_thread_action],
+    [raw_bulk, state.emails, begin_thread_action],
   );
 
   return {
