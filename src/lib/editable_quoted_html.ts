@@ -55,6 +55,7 @@ import {
   type RemoteImageMode,
 } from "@/lib/remote_content_policy";
 import { find_own_signature } from "@/lib/signature_html";
+import { read_unrepaired_quote_html } from "@/lib/compose_quote_contrast";
 import { convert_plain_quote_markup } from "@/lib/quoted_history_clean";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
 import { resolve_content_blocking } from "@/components/email/resolve_content_blocking";
@@ -442,5 +443,5 @@ export function read_compose_editor_html(html: string): string {
 }
 
 export function read_editable_quoted_html(container: HTMLElement): string {
-  return restore_editor_sources(container.innerHTML);
+  return restore_editor_sources(read_unrepaired_quote_html(container));
 }

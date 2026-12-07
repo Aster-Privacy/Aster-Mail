@@ -11663,6 +11663,8 @@ export const de = {
     passkey_sign_in: "Mit Passkey anmelden",
     trust_this_device_30_days: "Diesem Gerät 30 Tage vertrauen",
     use_another_method: "Eine andere Verifizierungsmethode verwenden",
+    username_taken_during_signup: "Diese Adresse wurde vergeben, während du dich registriert hast. Wähle einen anderen Benutzernamen, um fortzufahren.",
+    username_check_rate_limited: "Du hast zu viele Adressen geprüft. Versuche es später noch einmal.",
     username_in_use:
       "Dieser Nutzername ist bereits vergeben. Versuchen Sie einen anderen.",
     password_breach_warning:
@@ -13017,6 +13019,11 @@ export const de = {
     sign_in_back: "Zurück zur Anmeldung",
     link_device_needs_approver: "Guard ist für dieses Konto aktiviert, daher muss ein Gerät mit Guard neue Geräte bestätigen. Öffne Aster auf einem Gerät, das du mit Guard eingerichtet hast, und versuche es erneut.",
     link_device_keys_changed: "Die Geräteschlüssel haben sich während der Verknüpfung geändert. Beginne mit einem neuen Code von vorn.",
+    link_device_replace_old: "Dieses Gerät ist bereits mit älteren Schlüsseln mit deinem Konto verknüpft. Um es erneut zu verknüpfen, widerrufe zuerst die alte Verknüpfung.",
+    link_device_replace_button: "Alte Verknüpfung widerrufen und fortfahren",
+    link_device_replace_failed: "Die alte Verknüpfung konnte nicht widerrufen werden. Widerrufe sie unter Einstellungen > Sicherheit > Vertrauenswürdige Geräte und versuche es dann erneut.",
+    link_device_replace_held: "Aster Guard hält das Entfernen der alten Verknüpfung zum Schutz deines Kontos zurück. Verknüpfe dieses Gerät erneut, wenn die Wartezeit vorbei ist.",
+    link_device_not_allowed: "Dieses Gerät ist bereits mit älteren Schlüsseln mit deinem Konto verknüpft. Widerrufe es unter Einstellungen > Sicherheit > Vertrauenswürdige Geräte und verknüpfe es dann erneut.",
     mail_app_activates_at: "Dein Konto hat dieses Gerät bestätigt. Es wird am {{date}} aktiviert und meldet sich dann an. Lass Aster geöffnet.",
     mail_app_activation_title: "Warten auf die Aktivierung dieses Geräts",
     approve_title: "Meldest du dich gerade an?",

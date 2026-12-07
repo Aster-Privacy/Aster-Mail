@@ -11012,6 +11012,8 @@ export const ko = {
     use_another_method: "다른 방법 사용",
     webauthn_not_supported:
       "이 브라우저는 보안 키를 지원하지 않습니다. 다른 브라우저를 사용하거나 비밀번호로 로그인하세요.",
+    username_taken_during_signup: "가입하는 동안 이 주소가 사용되었습니다. 계속하려면 다른 사용자 이름을 선택하세요.",
+    username_check_rate_limited: "너무 많은 주소를 확인했습니다. 나중에 다시 시도하세요.",
     username_in_use:
       "이 사용자 이름은 이미 사용 중입니다. 다른 이름을 선택하세요.",
     password_breach_warning:
@@ -12345,6 +12347,11 @@ export const ko = {
     sign_in_back: "로그인으로 돌아가기",
     link_device_needs_approver: "이 계정은 Guard가 켜져 있어 Guard를 사용하는 기기에서 새 기기를 승인해야 합니다. Guard를 설정한 기기에서 Aster를 열고 다시 시도하세요.",
     link_device_keys_changed: "연결하는 동안 기기 키가 변경되었습니다. 새 코드로 다시 시작하세요.",
+    link_device_replace_old: "이 기기는 이전 키로 이미 계정에 연결되어 있습니다. 다시 연결하려면 먼저 이전 연결을 취소하세요.",
+    link_device_replace_button: "이전 연결 취소 후 계속",
+    link_device_replace_failed: "이전 연결을 취소하지 못했습니다. 설정 > 보안 > 신뢰할 수 있는 기기에서 취소한 다음 다시 시도하세요.",
+    link_device_replace_held: "계정을 보호하기 위해 Aster Guard가 이전 연결 삭제를 보류하고 있습니다. 보류가 끝나면 이 기기를 다시 연결하세요.",
+    link_device_not_allowed: "이 기기는 이전 키로 이미 계정에 연결되어 있습니다. 설정 > 보안 > 신뢰할 수 있는 기기에서 취소한 다음 다시 연결하세요.",
     mail_app_activates_at: "계정에서 이 기기를 승인했습니다. {{date}}에 켜지며 그때 로그인합니다. Aster를 열어 두세요.",
     mail_app_activation_title: "이 기기가 켜지기를 기다리는 중",
     approve_title: "직접 로그인하고 있나요?",

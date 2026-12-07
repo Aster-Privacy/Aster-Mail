@@ -261,6 +261,16 @@ interface SetLoginAlertsResponse {
   enabled: boolean;
 }
 
+export async function check_registration_availability(
+  username: string,
+  domain: string,
+): Promise<ApiResponse<{ available: boolean }>> {
+  return api_client.post<{ available: boolean }>(
+    "/core/v1/auth/register/availability",
+    { username, domain },
+  );
+}
+
 export async function register_user(
   request: RegisterRequest,
 ): Promise<ApiResponse<RegisterResponse>> {

@@ -11218,6 +11218,8 @@ export const en: Translations = {
     creating_your_account: "Creating your account...",
     setup_taking_longer:
       "This is taking longer than usual. Keep this page open while your account finishes setting up.",
+    username_taken_during_signup: "This address was taken while you were signing up. Choose a different username to continue.",
+    username_check_rate_limited: "You checked too many addresses. Try again later.",
     username_in_use: "This username is already taken. Try another one.",
     password_breach_warning:
       "This password has appeared in a data breach. Consider using a different one.",
@@ -12564,6 +12566,11 @@ export const en: Translations = {
     sign_in_back: "Back to sign-in",
     link_device_needs_approver: "Guard is on for this account, so a device with Guard must approve new devices. Open Aster on a device you set up with Guard and try again.",
     link_device_keys_changed: "The device keys changed while you were linking. Start again with a new code.",
+    link_device_replace_old: "This device is already linked to your account with older keys. To link it again, revoke the old link first.",
+    link_device_replace_button: "Revoke old link and continue",
+    link_device_replace_failed: "Couldn't revoke the old link. Revoke it in Settings > Security > Trusted devices, then try again.",
+    link_device_replace_held: "Aster Guard holds the removal of the old link to protect your account. After the hold ends, link this device again.",
+    link_device_not_allowed: "This device is already linked to your account with older keys. Revoke it in Settings > Security > Trusted devices, then link it again.",
     mail_app_activates_at: "Your account approved this device. It turns on at {{date}} and signs in when it does. Keep Aster open.",
     mail_app_activation_title: "Waiting for this device to turn on",
     approve_title: "Is this you signing in?",

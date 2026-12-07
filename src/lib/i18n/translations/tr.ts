@@ -11367,6 +11367,8 @@ export const tr = {
     use_another_method: "Başka bir doğrulama yöntemi kullanın",
     webauthn_not_supported:
       "Bu tarayıcı güvenlik anahtarlarını desteklemiyor. Farklı bir tarayıcı deneyin veya şifrenizle oturum açın.",
+    username_taken_during_signup: "Bu adres siz kaydolurken alındı. Devam etmek için başka bir kullanıcı adı seçin.",
+    username_check_rate_limited: "Çok fazla adres kontrol ettiniz. Daha sonra tekrar deneyin.",
     username_in_use: "Bu kullanıcı adı zaten alınmış. Başka bir ad deneyin.",
     password_breach_warning:
       "Bu şifre bir veri ihlalinde ortaya çıktı. Başka bir şifre kullanmanız önerilir.",
@@ -12711,6 +12713,11 @@ export const tr = {
     sign_in_back: "Oturum açmaya dön",
     link_device_needs_approver: "Bu hesapta Guard açık, bu nedenle yeni cihazları Guard kurulu bir cihazın onaylaması gerekir. Aster'ı Guard ile kurduğunuz bir cihazda açıp tekrar deneyin.",
     link_device_keys_changed: "Bağlama sırasında cihaz anahtarları değişti. Yeni bir kodla baştan başlayın.",
+    link_device_replace_old: "Bu cihaz hesabınıza eski anahtarlarla zaten bağlı. Yeniden bağlamak için önce eski bağlantıyı iptal edin.",
+    link_device_replace_button: "Eski bağlantıyı iptal et ve devam et",
+    link_device_replace_failed: "Eski bağlantı iptal edilemedi. Ayarlar > Güvenlik > Güvenilen cihazlar bölümünden iptal edin, ardından tekrar deneyin.",
+    link_device_replace_held: "Aster Guard, hesabınızı korumak için eski bağlantının kaldırılmasını bekletiyor. Bekleme sona erdiğinde bu cihazı yeniden bağlayın.",
+    link_device_not_allowed: "Bu cihaz hesabınıza eski anahtarlarla zaten bağlı. Ayarlar > Güvenlik > Güvenilen cihazlar bölümünden iptal edin, ardından yeniden bağlayın.",
     mail_app_activates_at: "Hesabınız bu cihazı onayladı. Cihaz {{date}} tarihinde etkinleşir ve o zaman oturum açar. Aster'ı açık tutun.",
     mail_app_activation_title: "Bu cihazın etkinleşmesi bekleniyor",
     approve_title: "Oturum açan siz misiniz?",

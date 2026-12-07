@@ -176,8 +176,8 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
 
       <OnboardingButton
         className="mt-6 w-full"
-        disabled={is_busy}
-        is_loading={is_busy}
+        disabled={is_busy || reg.is_checking_username}
+        is_loading={is_busy || reg.is_checking_username}
         variant="primary"
         onClick={reg.handle_email_next}
       >

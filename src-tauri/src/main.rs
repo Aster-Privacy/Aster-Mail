@@ -788,6 +788,7 @@ fn main() {
             std::env::set_var("WEBKIT_DISABLE_THREADED_COMPOSITOR", "1");
         }
         webkit_sandbox::apply_policy();
+        flatpak::fonts::apply();
     }
 
     let builder = tauri::Builder::default()

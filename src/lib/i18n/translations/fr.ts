@@ -11667,6 +11667,8 @@ export const fr = {
     trust_this_device_30_days:
       "Faire confiance à cet appareil pendant 30 jours",
     use_another_method: "Utiliser une autre méthode",
+    username_taken_during_signup: "Cette adresse a été prise pendant votre inscription. Choisissez un autre nom d'utilisateur pour continuer.",
+    username_check_rate_limited: "Vous avez vérifié trop d'adresses. Réessayez plus tard.",
     username_in_use: "Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",
     password_breach_warning:
       "Ce mot de passe est apparu dans une fuite de données. Utilisez-en un autre de préférence.",
@@ -13003,6 +13005,11 @@ export const fr = {
     sign_in_back: "Retour à la connexion",
     link_device_needs_approver: "Guard est activé sur ce compte : un appareil avec Guard doit donc approuver les nouveaux appareils. Ouvrez Aster sur un appareil configuré avec Guard et réessayez.",
     link_device_keys_changed: "Les clés de l'appareil ont changé pendant l'association. Recommencez avec un nouveau code.",
+    link_device_replace_old: "Cet appareil est déjà associé à votre compte avec d'anciennes clés. Pour l'associer à nouveau, révoquez d'abord l'ancienne association.",
+    link_device_replace_button: "Révoquer l'ancienne association et continuer",
+    link_device_replace_failed: "Impossible de révoquer l'ancienne association. Révoquez-la dans Réglages > Sécurité > Appareils de confiance, puis réessayez.",
+    link_device_replace_held: "Aster Guard retient la suppression de l'ancienne association pour protéger votre compte. À la fin de ce délai, associez à nouveau cet appareil.",
+    link_device_not_allowed: "Cet appareil est déjà associé à votre compte avec d'anciennes clés. Révoquez-le dans Réglages > Sécurité > Appareils de confiance, puis associez-le à nouveau.",
     mail_app_activates_at: "Votre compte a approuvé cet appareil. Il s'active le {{date}} et se connecte à ce moment-là. Laissez Aster ouvert.",
     mail_app_activation_title: "En attente de l'activation de cet appareil",
     approve_title: "Est-ce bien vous qui vous connectez ?",
