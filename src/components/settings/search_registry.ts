@@ -757,6 +757,13 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.toast_duration_description",
   },
   {
+    id: "notification_content",
+    label_key: "settings.notification_content",
+    section: "notifications",
+    crumb_key: "settings_search.events",
+    description_key: "settings.notification_content_description",
+  },
+  {
     id: "new_emails",
     label_key: "settings.new_emails",
     section: "notifications",

@@ -298,6 +298,7 @@ export function EmailNotificationManager() {
           ...content,
           tag,
           data: newest.email_id ? { email_id: newest.email_id } : undefined,
+          generic: { title: t("common.aster_mail"), body },
         },
         preferences_ref.current,
         is_lockdown_enabled(current_account_id ?? ""),
