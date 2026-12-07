@@ -39,6 +39,7 @@ export interface GuardKeyRecord {
   x25519_pk: Uint8Array;
   wrapped_secrets: GuardWrappedSecrets | null;
   wrapped_code_secret?: GuardWrappedSecrets | null;
+  guard_wrap_key?: CryptoKey | null;
   device_id: string | null;
   created_at?: number;
 }
