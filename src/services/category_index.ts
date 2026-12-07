@@ -1472,6 +1472,7 @@ export function remove_thread_entries(thread_token: string): string[] {
   }
 
   if (removed.length > 0) {
+    note_removed_ids(removed);
     if (should_derive_async()) drop_ids_from_derived(new Set(removed));
     schedule_persist();
     notify();
