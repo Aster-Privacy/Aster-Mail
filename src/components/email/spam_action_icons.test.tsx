@@ -26,7 +26,11 @@ import { createRoot } from "react-dom/client";
 import * as outline from "@heroicons/react/24/outline";
 import * as solid from "@heroicons/react/24/solid";
 
-import { NotSpamIcon, ReportSpamIcon } from "./spam_action_icons";
+import {
+  NotSpamIcon,
+  ReportPhishingIcon,
+  ReportSpamIcon,
+} from "./spam_action_icons";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -114,6 +118,13 @@ describe("spam action icons", () => {
     expect(svg?.querySelector("path")?.getAttribute("stroke-linejoin")).toBe(
       "round",
     );
+  });
+
+  it("gives report phishing a different icon from report spam and not spam", () => {
+    expect(icon_markup(ReportPhishingIcon)).not.toBe(
+      icon_markup(ReportSpamIcon),
+    );
+    expect(icon_markup(ReportPhishingIcon)).not.toBe(icon_markup(NotSpamIcon));
   });
 
   it("keeps report spam off the shield icons used for security", () => {

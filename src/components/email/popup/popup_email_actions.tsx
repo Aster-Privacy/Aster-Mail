@@ -44,6 +44,7 @@ import {
 } from "@/components/email/read_state_icons";
 import {
   NotSpamIcon,
+  ReportPhishingIcon,
   ReportSpamIcon,
 } from "@/components/email/spam_action_icons";
 import { PinIcon } from "@/components/common/icons";
@@ -346,7 +347,7 @@ export function PopupEmailActions({
               disabled={is_phishing_reported}
               onClick={on_report_phishing}
             >
-              <ReportSpamIcon className="w-4 h-4 me-2 text-amber-500" />
+              <ReportPhishingIcon className="w-4 h-4 me-2 text-amber-500" />
               <span className="text-amber-500">
                 {is_phishing_reported
                   ? t("common.reported_as_phishing")

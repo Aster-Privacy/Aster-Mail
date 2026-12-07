@@ -1040,6 +1040,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
     handle_per_message_print,
     handle_per_message_view_source,
     handle_per_message_report_phishing,
+    handle_per_message_spam,
     handle_per_message_not_spam,
     handle_toggle_message_read,
   } = use_message_actions(deps, build_reply_data);
@@ -1119,6 +1120,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
     handle_per_message_print,
     handle_per_message_view_source,
     handle_per_message_report_phishing,
+    handle_per_message_spam,
     handle_per_message_not_spam,
     handle_toggle_message_read,
     handle_block_sender_on_alias,

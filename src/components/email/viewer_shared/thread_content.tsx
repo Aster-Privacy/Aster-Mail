@@ -64,6 +64,7 @@ export interface ViewerThreadContentProps {
   on_view_source: (msg: DecryptedThreadMessage) => void;
   on_report_phishing: (msg: DecryptedThreadMessage) => void;
   on_block_sender?: (msg: DecryptedThreadMessage) => void;
+  on_spam?: (msg: DecryptedThreadMessage) => void;
   on_not_spam?: (msg: DecryptedThreadMessage) => void;
   on_toggle_message_read: (message_id: string, next_read: boolean) => void;
   on_edit_thread_draft?: (draft: DraftWithContent) => void;
@@ -103,6 +104,7 @@ export function ViewerThreadContent({
   on_view_source,
   on_report_phishing,
   on_block_sender,
+  on_spam,
   on_not_spam,
   on_toggle_message_read,
   on_edit_thread_draft: _on_edit_thread_draft,
@@ -276,6 +278,7 @@ export function ViewerThreadContent({
           remote_content_grants={remote_content_grants}
           on_manual_unsubscribed={on_manual_unsubscribed}
           on_not_spam={on_not_spam}
+          on_spam={on_spam}
           on_print={on_print}
           on_reply={handle_inline_reply}
           on_reply_all={handle_inline_reply_all}

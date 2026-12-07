@@ -167,16 +167,37 @@ describe("ViewerToolbarActions button order", () => {
     );
   });
 
-  it("keeps the reduced set when the account opts back into simple mode", async () => {
+  it("keeps the reduced set with one click report spam in simple mode", async () => {
     toolbar_mode = "simple";
     await render();
 
     expect(labels()).toEqual([
       "mail.pin_to_top",
       "mail.archive_action",
+      "mail.report_spam",
       "mail.move_to_trash",
       "common.more",
     ]);
+  });
+
+  it("offers one click not spam in simple mode inside the spam folder", async () => {
+    toolbar_mode = "simple";
+    const on_not_spam = vi.fn();
+
+    await act(async () => {
+      root.render(
+        <ViewerToolbarActions {...props} is_spam on_not_spam={on_not_spam} />,
+      );
+    });
+
+    expect(labels()).toContain("mail.not_spam");
+    expect(labels()).not.toContain("mail.report_spam");
+    act(() => {
+      container
+        .querySelector<HTMLButtonElement>('button[aria-label="mail.not_spam"]')
+        ?.click();
+    });
+    expect(on_not_spam).toHaveBeenCalledTimes(1);
   });
 
   it("gives not spam its own icon instead of the report spam one", async () => {
