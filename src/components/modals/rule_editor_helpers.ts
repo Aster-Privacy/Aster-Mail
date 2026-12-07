@@ -27,6 +27,7 @@ import type {
   RuleRun,
 } from "@/services/api/mail_rules";
 import type { use_i18n } from "@/lib/i18n/context";
+import type { LocalApplyState } from "@/services/mail_rules_local_apply";
 import type { AddableActionType } from "@/components/mail_rules/add_action_chip";
 
 import {
@@ -266,6 +267,7 @@ export function has_any_action_value(actions: Action[]): boolean {
 export function rule_run_status_label(
   run: RuleRun,
   t: ReturnType<typeof use_i18n>["t"],
+  options: { encrypted_checked_locally?: boolean } = {},
 ): string {
   if (run.status === "pending") {
     return t("mail_rules.apply_to_existing_queued");
@@ -282,7 +284,9 @@ export function rule_run_status_label(
           applied: run.applied,
         });
   }
-  const encrypted = run.skipped_encrypted;
+  const encrypted = options.encrypted_checked_locally
+    ? 0
+    : run.skipped_encrypted;
 
   if (run.status === "completed") {
     return encrypted > 0
@@ -309,4 +313,38 @@ export function rule_run_status_label(
   }
 
   return t("mail_rules.apply_to_existing_error");
+}
+
+export function local_apply_status_lines(
+  state: LocalApplyState | null,
+  t: ReturnType<typeof use_i18n>["t"],
+): string[] {
+  if (!state) return [];
+  if (state.status === "unsupported") {
+    return [t("mail_rules.local_apply_unsupported")];
+  }
+  const counts = {
+    checked: state.checked,
+    total: state.total ?? state.checked,
+    applied: state.applied,
+  };
+  const lines: string[] = [];
+
+  if (state.status === "running") {
+    lines.push(t("mail_rules.local_apply_running", counts));
+  } else if (state.status === "canceled") {
+    lines.push(t("mail_rules.local_apply_stopped", counts));
+  } else {
+    lines.push(t("mail_rules.local_apply_done", counts));
+  }
+  if (state.unreadable > 0) {
+    lines.push(
+      t("mail_rules.local_apply_unreadable", {
+        unreadable: state.unreadable,
+      }),
+    );
+  }
+  if (state.status === "failed") lines.push(t("mail_rules.local_apply_failed"));
+
+  return lines;
 }

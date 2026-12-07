@@ -36,6 +36,7 @@ import { AnimatePresence } from "framer-motion";
 import { use_auth } from "@/contexts/auth_context";
 import { use_background_subscription_scan } from "@/hooks/use_background_subscription_scan";
 import { use_account_data_conversion } from "@/hooks/use_account_data_conversion";
+import { use_mail_rule_local_apply } from "@/hooks/use_mail_rule_local_apply";
 import { use_device_recovery } from "@/hooks/use_device_recovery";
 import { AppLock } from "@/components/mobile/app_lock";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -281,6 +282,7 @@ function MobileApp() {
 
   use_background_subscription_scan();
   use_account_data_conversion();
+  use_mail_rule_local_apply();
   use_device_recovery();
   use_upgrade_prompt_events();
 

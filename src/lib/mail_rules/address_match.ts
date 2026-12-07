@@ -21,6 +21,7 @@
 import type { AddressOperator, TextOperator } from "@/services/api/mail_rules";
 
 import { trim_end_while } from "@/lib/linear_trim";
+import { rule_regex_matches } from "@/lib/mail_rules/rule_regex";
 
 function is_dot(code: number): boolean {
   return code === 0x2e;
@@ -64,7 +65,10 @@ export function domain_list_entries(value: string): string[] {
     .split(/[,;\s]+/)
     .map((entry) =>
       trim_end_while(
-        entry.trim().replace(/^@+/, "").replace(/^\*\./, ""),
+        entry
+          .trim()
+          .replace(/^@+/, "")
+          .replace(/^(\*\.)+/, ""),
         is_dot,
       ),
     )
@@ -73,8 +77,8 @@ export function domain_list_entries(value: string): string[] {
 
 export function domain_matches(domain: string, needle: string): boolean {
   if (!domain || !needle) return false;
-  const d = domain.toLowerCase();
-  const n = needle.toLowerCase();
+  const d = fold_case(domain, false);
+  const n = fold_case(needle, false);
 
   return d === n || d.endsWith(`.${n}`);
 }
@@ -98,7 +102,7 @@ function address_entry_matches(
 
 export function address_matches(
   address: string,
-  operator: Exclude<AddressOperator, "matches_regex">,
+  operator: AddressOperator,
   value: string,
   case_sensitive: boolean,
 ): boolean {
@@ -153,6 +157,8 @@ export function address_matches(
       return !address_matches(address, "matches_domain", value, case_sensitive);
     case "is_empty":
       return addr_spec.length === 0;
+    case "matches_regex":
+      return rule_regex_matches(value, case_sensitive, addr_spec);
   }
 }
 
@@ -165,7 +171,7 @@ const NEGATIVE_ADDRESS_OPERATORS = new Set<AddressOperator>([
 
 export function any_address_matches(
   addresses: string[],
-  operator: Exclude<AddressOperator, "matches_regex">,
+  operator: AddressOperator,
   value: string,
   case_sensitive: boolean,
 ): boolean {
@@ -182,11 +188,14 @@ export function any_address_matches(
 
 export function text_matches(
   text: string,
-  operator: Exclude<TextOperator, "matches_regex">,
+  operator: TextOperator,
   value: string,
   case_sensitive: boolean,
 ): boolean {
   if (operator === "is_empty") return text.length === 0;
+  if (operator === "matches_regex") {
+    return rule_regex_matches(value, case_sensitive, text);
+  }
   const needle = fold_case(value, case_sensitive);
 
   if (!needle) {

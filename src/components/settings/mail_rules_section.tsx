@@ -63,6 +63,10 @@ import {
   reorder,
   take_rule_seed,
 } from "@/stores/mail_rules_store";
+import {
+  use_local_applies,
+  type LocalApplyState,
+} from "@/services/mail_rules_local_apply";
 import { ConditionChip } from "@/components/mail_rules/condition_chip";
 import { ActionChip } from "@/components/mail_rules/action_chip";
 import { AndOrPill } from "@/components/mail_rules/and_or_pill";
@@ -88,6 +92,7 @@ import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 export function MailRulesSection() {
   const { t } = use_i18n();
   const { rules, loading, loaded, runs, error } = use_mail_rules_store();
+  const local_applies = use_local_applies();
   const { state: folders_state, fetch_folders } = use_folders();
   const { state: tags_state, fetch_tags } = use_tags();
   const { limits, is_loading: limits_loading } = use_plan_limits();
@@ -310,6 +315,7 @@ export function MailRulesSection() {
               on_drop={handle_drop}
               on_edit={() => open_edit(rule)}
               rule={rule}
+              local_apply={local_applies[rule.id] ?? null}
               run={runs[rule.id] ?? null}
             />
           ))}
@@ -411,6 +417,7 @@ export function MailRulesSection() {
 interface RuleCardProps {
   rule: Rule;
   run: RuleRun | null;
+  local_apply: LocalApplyState | null;
   is_drag_over: boolean;
   on_drag_start: () => void;
   on_drag_over: (e: React.DragEvent) => void;
@@ -422,6 +429,7 @@ interface RuleCardProps {
 function RuleCard({
   rule,
   run,
+  local_apply,
   is_drag_over,
   on_drag_start,
   on_drag_over,
@@ -440,7 +448,7 @@ function RuleCard({
 
     return serialize_expression(root);
   }, [rule.conditions, rule.match_mode]);
-  const run_label =
+  const server_run_label =
     run === null
       ? null
       : run.status === "pending"
@@ -457,6 +465,15 @@ function RuleCard({
                 applied: run.applied,
               })
           : null;
+  const run_label =
+    server_run_label ??
+    (local_apply?.status === "running"
+      ? t("mail_rules.local_apply_running", {
+          checked: local_apply.checked,
+          total: local_apply.total ?? local_apply.checked,
+          applied: local_apply.applied,
+        })
+      : null);
 
   return (
     <Island

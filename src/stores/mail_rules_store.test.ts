@@ -20,15 +20,16 @@
 //
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { get_rule_run, emit_refresh_requested } = vi.hoisted(() => ({
+const { get_rule_run, list_rules, emit_refresh_requested } = vi.hoisted(() => ({
   get_rule_run: vi.fn(),
+  list_rules: vi.fn(),
   emit_refresh_requested: vi.fn(),
 }));
 
 vi.mock("@/services/api/mail_rules", () => ({
   get_rule_run,
   run_on_existing: vi.fn(),
-  list_rules: vi.fn(),
+  list_rules,
   create_rule: vi.fn(),
   update_rule: vi.fn(),
   delete_rule: vi.fn(),
@@ -39,7 +40,11 @@ vi.mock("@/services/api/mail_rules", () => ({
 
 vi.mock("@/hooks/mail_events", () => ({ emit_refresh_requested }));
 
-import { refresh_run, reset_mail_rules_store } from "./mail_rules_store";
+import {
+  find_rule,
+  refresh_run,
+  reset_mail_rules_store,
+} from "./mail_rules_store";
 
 function make_run(status: string, applied: number) {
   return {
@@ -58,6 +63,7 @@ describe("mail rules store run completion", () => {
   beforeEach(() => {
     reset_mail_rules_store();
     vi.clearAllMocks();
+    list_rules.mockResolvedValue({ data: { rules: [] } });
   });
 
   it("refreshes category tabs when a run finishes after moving mail", async () => {
@@ -93,5 +99,20 @@ describe("mail rules store run completion", () => {
     await refresh_run("rule_1");
 
     expect(emit_refresh_requested).not.toHaveBeenCalled();
+  });
+
+  it("reloads rule counts when a run finishes after moving mail", async () => {
+    list_rules.mockResolvedValue({
+      data: { rules: [{ id: "rule_1", sort_order: 0, applied_count: 3 }] },
+    });
+    get_rule_run.mockResolvedValueOnce({ data: make_run("running", 0) });
+    await refresh_run("rule_1");
+    get_rule_run.mockResolvedValueOnce({ data: make_run("completed", 3) });
+    await refresh_run("rule_1");
+
+    await vi.waitFor(() => {
+      expect(list_rules).toHaveBeenCalled();
+    });
+    expect((await find_rule("rule_1"))?.applied_count).toBe(3);
   });
 });

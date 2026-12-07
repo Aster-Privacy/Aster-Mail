@@ -79,10 +79,7 @@ describe("politics rule", () => {
     expect(
       evaluate_rule_locally(
         politics_rule,
-        local_input_from_envelope(
-          { from_email: "friend@mail.example" },
-          {},
-        ),
+        local_input_from_envelope({ from_email: "friend@mail.example" }, {}),
       ),
     ).toBe(true);
   });
@@ -158,12 +155,12 @@ describe("local evaluation support", () => {
     const regex: Condition = {
       type: "subject",
       operator: "matches_regex",
-      value: "^x",
+      value: "(?x) a b",
     };
 
     expect(
       rule_supports_local_evaluation({ match_mode: "any", conditions: [spam] }),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       rule_supports_local_evaluation({
         match_mode: "all",
@@ -236,7 +233,7 @@ describe("attachment name rules", () => {
           { type: "attachment_name", operator: "matches_regex", value: "^CN" },
         ],
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("matches a sealed attachment file name", () => {

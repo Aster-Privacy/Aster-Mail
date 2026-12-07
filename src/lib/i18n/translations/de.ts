@@ -12273,14 +12273,14 @@ export const de = {
       "Gestoppt: {{applied}} aktualisiert. Diese Regel hat {{count}} verschlüsselte Nachrichten übersprungen, weil nur Ihr Gerät sie lesen kann.",
     apply_to_existing_error:
       "Anwenden auf vorhandene Mail fehlgeschlagen. Bitte erneut versuchen.",
-    local_apply_progress:
-      "Verschlüsselte Nachrichten werden auf diesem Gerät geprüft: {{checked}} von {{total}}",
+    local_apply_running:
+      "Verschlüsselte Nachrichten werden auf diesem Gerät geprüft: {{checked}} von {{total}}, {{applied}} aktualisiert",
     local_apply_done:
       "Auf diesem Gerät geprüfte verschlüsselte Nachrichten: {{checked}}, {{applied}} aktualisiert.",
     local_apply_unreadable:
       "Nicht entschlüsselbare Nachrichten: {{unreadable}}.",
-    local_apply_capped:
-      "Nur Ihre neuesten {{limit}} Nachrichten wurden geprüft.",
+    local_apply_stopped:
+      "Prüfung verschlüsselter Nachrichten gestoppt: {{checked}} geprüft, {{applied}} aktualisiert.",
     local_apply_failed:
       "Einige verschlüsselte Nachrichten konnten nicht aktualisiert werden. Bitte erneut versuchen.",
     local_apply_unsupported:

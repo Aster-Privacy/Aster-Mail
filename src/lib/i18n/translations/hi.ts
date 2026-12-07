@@ -11853,13 +11853,14 @@ export const hi = {
       "रोका गया: {{applied}} अपडेट हुए। इस नियम ने {{count}} एन्क्रिप्टेड संदेश छोड़ दिए क्योंकि उन्हें सिर्फ़ आपका डिवाइस पढ़ सकता है।",
     apply_to_existing_error:
       "मौजूदा मेल पर लागू करना विफल रहा। फिर से कोशिश करें।",
-    local_apply_progress:
-      "इस डिवाइस पर एन्क्रिप्टेड संदेश जांचे जा रहे हैं: {{total}} में से {{checked}}",
+    local_apply_running:
+      "इस डिवाइस पर एन्क्रिप्टेड संदेश जांचे जा रहे हैं: {{total}} में से {{checked}}, {{applied}} अपडेट हुए",
     local_apply_done:
       "इस डिवाइस पर जांचे गए एन्क्रिप्टेड संदेश: {{checked}}, {{applied}} अपडेट हुए।",
     local_apply_unreadable:
       "जिन संदेशों को डिक्रिप्ट नहीं किया जा सका: {{unreadable}}।",
-    local_apply_capped: "सिर्फ़ आपके सबसे नए {{limit}} संदेश जांचे गए।",
+    local_apply_stopped:
+      "एन्क्रिप्टेड संदेशों की जांच रोकी गई: {{checked}} जांचे गए, {{applied}} अपडेट हुए।",
     local_apply_failed:
       "कुछ एन्क्रिप्टेड संदेश अपडेट नहीं हो सके। फिर से कोशिश करें।",
     local_apply_unsupported:
