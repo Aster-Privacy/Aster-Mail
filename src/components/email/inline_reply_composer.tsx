@@ -226,6 +226,12 @@ export const InlineReplyComposer = forwardRef<
     original_mail_id: original_email_id,
   });
 
+  const forward_all_recipients = [
+    ...forward_modal.recipients.to,
+    ...forward_modal.recipients.cc,
+    ...forward_modal.recipients.bcc,
+  ];
+
   const mode_label =
     inline_mode === "reply"
       ? t("mail.reply")
@@ -237,6 +243,45 @@ export const InlineReplyComposer = forwardRef<
     "flex h-9 w-12 flex-shrink-0 items-center py-0 text-start text-sm text-txt-muted";
   const field_chip_class =
     "h-7 py-0 border-transparent bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)]";
+
+  const render_forward_extra_field = (field: "cc" | "bcc") => (
+    <div className="py-0.5">
+      <RecipientField
+        lock_scope={forward_modal.lock_scope}
+        all_recipients={forward_all_recipients}
+        chip_class_name={field_chip_class}
+        class_name="items-start"
+        input_class_name="min-w-[80px]"
+        list_class_name="min-h-9"
+        label_class_name={field_label_class}
+        contacts={forward_modal.contacts}
+        input_value={forward_modal.inputs[field]}
+        label={t(field === "cc" ? "mail.cc" : "mail.bcc")}
+        on_add_recipient={(email) =>
+          forward_modal.dispatch_recipients({ type: "ADD", field, email })
+        }
+        on_close={() => {
+          forward_modal.dispatch_recipients({
+            type: "SET",
+            field,
+            emails: [],
+          });
+          forward_modal.set_inputs((prev) => ({ ...prev, [field]: "" }));
+          forward_modal.set_visibility((prev) => ({ ...prev, [field]: false }));
+        }}
+        on_input_change={(val) =>
+          forward_modal.set_inputs((prev) => ({ ...prev, [field]: val }))
+        }
+        on_remove_last={() =>
+          forward_modal.dispatch_recipients({ type: "REMOVE_LAST", field })
+        }
+        on_remove_recipient={(email) =>
+          forward_modal.dispatch_recipients({ type: "REMOVE", field, email })
+        }
+        recipients={forward_modal.recipients[field]}
+      />
+    </div>
+  );
 
   const reply_icon_path = "M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3";
   const forward_icon_path = "M15 15L21 9m0 0l-6-6M21 9H9a6 6 0 000 12h3";
@@ -569,6 +614,8 @@ export const InlineReplyComposer = forwardRef<
           <RecipientField
             lock_scope={forward_modal.lock_scope}
             auto_focus
+            show_cc_bcc_buttons
+            all_recipients={forward_all_recipients}
             chip_class_name={field_chip_class}
             class_name="items-start"
             input_class_name="min-w-[80px]"
@@ -600,12 +647,22 @@ export const InlineReplyComposer = forwardRef<
                 email,
               });
             }}
+            on_show_bcc={() =>
+              forward_modal.set_visibility((prev) => ({ ...prev, bcc: true }))
+            }
+            on_show_cc={() =>
+              forward_modal.set_visibility((prev) => ({ ...prev, cc: true }))
+            }
             recipients={forward_modal.recipients.to}
+            show_bcc={forward_modal.visibility.bcc}
+            show_cc={forward_modal.visibility.cc}
           />
         </div>
+        {forward_modal.visibility.cc && render_forward_extra_field("cc")}
+        {forward_modal.visibility.bcc && render_forward_extra_field("bcc")}
         <RecipientIdentityNotice
           class_name="py-1.5"
-          recipients={forward_modal.recipients.to}
+          recipients={forward_all_recipients}
         />
       </div>
     ) : null;

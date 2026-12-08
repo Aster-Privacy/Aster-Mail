@@ -262,9 +262,15 @@ export function ForwardHeader({
                     email,
                   });
                 }}
-                on_close={() =>
-                  set_visibility((prev) => ({ ...prev, cc: false }))
-                }
+                on_close={() => {
+                  dispatch_recipients({
+                    type: "SET",
+                    field: "cc",
+                    emails: [],
+                  });
+                  set_inputs((prev) => ({ ...prev, cc: "" }));
+                  set_visibility((prev) => ({ ...prev, cc: false }));
+                }}
                 on_input_change={(val) =>
                   set_inputs((prev) => ({ ...prev, cc: val }))
                 }
@@ -305,9 +311,15 @@ export function ForwardHeader({
                     email,
                   });
                 }}
-                on_close={() =>
-                  set_visibility((prev) => ({ ...prev, bcc: false }))
-                }
+                on_close={() => {
+                  dispatch_recipients({
+                    type: "SET",
+                    field: "bcc",
+                    emails: [],
+                  });
+                  set_inputs((prev) => ({ ...prev, bcc: "" }));
+                  set_visibility((prev) => ({ ...prev, bcc: false }));
+                }}
                 on_input_change={(val) =>
                   set_inputs((prev) => ({ ...prev, bcc: val }))
                 }
