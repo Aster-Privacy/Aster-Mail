@@ -556,3 +556,44 @@ describe("organizer helpers", () => {
     expect(next_sequence({ sequence: 4 })).toBe(5);
   });
 });
+
+describe("parse_itip_message organizer", () => {
+  function request_with(organizer_line: string): string {
+    return [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "METHOD:REQUEST",
+      "BEGIN:VEVENT",
+      "UID:quoted-1@example.com",
+      "DTSTAMP:20261010T090000Z",
+      "DTSTART:20261012T090000Z",
+      "DTEND:20261012T100000Z",
+      "SUMMARY:Planning",
+      organizer_line,
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+  }
+
+  it("quoted organizer name cannot move the organizer", () => {
+    const message = parse_itip_message(
+      request_with(
+        'ORGANIZER;CN="x:mailto:other@evil.example":mailto:host@example.com',
+      ),
+    );
+
+    expect(message?.organizer?.email).toBe("host@example.com");
+    expect(message?.organizer?.display_name).toBe(
+      "x:mailto:other@evil.example",
+    );
+  });
+
+  it("reads a quoted organizer name that contains a colon", () => {
+    const message = parse_itip_message(
+      request_with('ORGANIZER;CN="Boss: Pat":mailto:pat@example.com'),
+    );
+
+    expect(message?.organizer?.email).toBe("pat@example.com");
+    expect(message?.organizer?.display_name).toBe("Boss: Pat");
+  });
+});

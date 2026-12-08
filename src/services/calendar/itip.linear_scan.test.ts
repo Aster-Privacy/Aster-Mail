@@ -34,6 +34,19 @@ function old_find_organizer(
   return { params: match[1] ?? "", value: match[2] };
 }
 
+const QUOTED_ORGANIZER =
+  /^ORGANIZER((?:;(?:"[^"\r\n]*"|[^":\r\n])*)?):([^\r\n]*)/im;
+
+function quoted_find_organizer(
+  block: string,
+): { params: string; value: string } | null {
+  const match = block.match(QUOTED_ORGANIZER);
+
+  if (!match) return null;
+
+  return { params: match[1] ?? "", value: match[2] };
+}
+
 function seeded_random(seed: number): () => number {
   let state = seed >>> 0;
 
@@ -123,6 +136,34 @@ describe("find_organizer_property equivalence", () => {
   });
 });
 
+describe("find_organizer_property with quoted parameters", () => {
+  const quoted_cases = [
+    'ORGANIZER;CN="Boss: Pat":mailto:pat@example.com',
+    'ORGANIZER;CN="x:mailto:other@example.net":mailto:a@b.c',
+    'ORGANIZER;CN="open:mailto:a@b.c',
+    'ORGANIZER;CN="a"b":mailto:a@b.c',
+    'ORGANIZER;CN="a\nb":mailto:a@b.c',
+  ];
+  const inputs = [
+    ...quoted_cases,
+    ...random_strings(
+      ["ORGANIZER", ";", ":", '"', "\n", "\r", " ", " ", "a"],
+      30000,
+      8,
+      53,
+    ),
+  ];
+
+  it("skips colons inside quoted parameter values", () => {
+    for (const input of inputs) {
+      expect([input, find_organizer_property(input)]).toEqual([
+        input,
+        quoted_find_organizer(input),
+      ]);
+    }
+  });
+});
+
 describe("linear scans on attack input", () => {
   const size = 256 * 1024;
 
@@ -133,11 +174,13 @@ describe("linear scans on attack input", () => {
       "\n".repeat(size),
       "ORGANIZE\n".repeat(size / 9),
       " ".repeat(size),
+      'ORGANIZER;"' + ' ORGANIZER;"'.repeat(size / 12),
+      "ORGANIZER;" + ' ORGANIZER;"'.repeat(size / 12),
     ];
     const started = performance.now();
     const results = attacks.map((attack) => find_organizer_property(attack));
 
     expect(performance.now() - started).toBeLessThan(500);
-    expect(results).toEqual([null, null, null, null, null]);
+    expect(results).toEqual([null, null, null, null, null, null, null]);
   });
 });

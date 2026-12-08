@@ -249,13 +249,34 @@ function scan_until(
   return index;
 }
 
+function scan_to_unquoted_colon(block: string, from: number): number {
+  let quoted = false;
+  let index = from;
+
+  while (index < block.length) {
+    const code = block.charCodeAt(index);
+
+    if (is_ics_line_break(code)) break;
+    if (code === 0x22) quoted = !quoted;
+    else if (code === 0x3a && !quoted) break;
+    index += 1;
+  }
+
+  return index;
+}
+
 export function find_organizer_property(
   block: string,
 ): { params: string; value: string } | null {
-  let segment_start = -1;
-  let segment_end = -1;
+  const segment_start = [-1, -1];
+  const segment_end = [-1, -1];
+  let quote_parity = 0;
 
   for (let line_start = 0; line_start < block.length; line_start += 1) {
+    if (line_start > 0 && block.charCodeAt(line_start - 1) === 0x22) {
+      quote_parity ^= 1;
+    }
+
     if (
       line_start > 0 &&
       !is_multiline_terminator(block.charCodeAt(line_start - 1))
@@ -272,16 +293,19 @@ export function find_organizer_property(
     if (marker === 0x3a) {
       colon = params_start;
     } else if (marker === 0x3b) {
-      if (params_start < segment_start || params_start >= segment_end) {
-        segment_start = params_start;
-        segment_end = scan_until(
-          block,
-          params_start + 1,
-          (code) => code === 0x3a || is_ics_line_break(code),
-        );
+      const parity = quote_parity;
+
+      if (
+        params_start < segment_start[parity] ||
+        params_start >= segment_end[parity]
+      ) {
+        segment_start[parity] = params_start;
+        segment_end[parity] = scan_to_unquoted_colon(block, params_start + 1);
       }
 
-      if (block.charCodeAt(segment_end) === 0x3a) colon = segment_end;
+      if (block.charCodeAt(segment_end[parity]) === 0x3a) {
+        colon = segment_end[parity];
+      }
     }
 
     if (colon === -1) continue;
