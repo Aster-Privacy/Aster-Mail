@@ -564,7 +564,7 @@ describe.each([
     it("stays on page two when the delete finishes before the refill", async () => {
       await mount(total);
       await go_to(1);
-      server.trash_delay = 5;
+      server.trash_delay = 0;
       server.list_delay = 150;
       await delete_rows(50, 800);
       await vi.waitFor(() => check(1), { timeout: 15000, interval: 50 });
