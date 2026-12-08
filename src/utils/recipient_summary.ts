@@ -37,10 +37,19 @@ function short_label(recipient: SummaryRecipient): string {
   return email.split("@")[0] || email;
 }
 
+export function is_primary_address(
+  email: string | null | undefined,
+  primary: string | null | undefined,
+): boolean {
+  const key = normalize(email);
+
+  return key.length > 0 && key === normalize(primary);
+}
+
 export function build_recipient_summary_labels(
   to: readonly SummaryRecipient[] | null | undefined,
   cc: readonly SummaryRecipient[] | null | undefined,
-  is_own: (email: string) => boolean,
+  is_me: (email: string) => boolean,
   me_label: string,
 ): string[] {
   const labels: string[] = [];
@@ -54,7 +63,7 @@ export function build_recipient_summary_labels(
     if (!key || seen.has(key)) continue;
     seen.add(key);
 
-    if (email && is_own(email)) {
+    if (email && is_me(email)) {
       if (!me_added) {
         me_added = true;
         labels.push(me_label);

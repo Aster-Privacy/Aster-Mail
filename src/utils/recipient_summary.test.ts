@@ -20,10 +20,13 @@
 //
 import { describe, expect, it } from "vitest";
 
-import { build_recipient_summary_labels } from "./recipient_summary";
+import {
+  build_recipient_summary_labels,
+  is_primary_address,
+} from "./recipient_summary";
 
-const own = new Set(["me@astermail.org", "alias@aster.cx"]);
-const is_own = (email: string): boolean => own.has(email.toLowerCase());
+const is_own = (email: string): boolean =>
+  is_primary_address(email, "me@astermail.org");
 
 describe("build_recipient_summary_labels", () => {
   it("lists every To and Cc recipient", () => {
@@ -57,7 +60,7 @@ describe("build_recipient_summary_labels", () => {
     expect(labels).toEqual(["me", "Bea", "Cal"]);
   });
 
-  it("collapses duplicates and own aliases", () => {
+  it("collapses duplicates and keeps your aliases visible", () => {
     const labels = build_recipient_summary_labels(
       [
         { name: "", email: "ME@astermail.org" },
@@ -72,7 +75,24 @@ describe("build_recipient_summary_labels", () => {
       "me",
     );
 
-    expect(labels).toEqual(["me", "Bea", "Cal"]);
+    expect(labels).toEqual(["me", "Bea", "alias", "Cal"]);
+  });
+
+  it("shows all four addresses of a message received on an alias", () => {
+    const labels = build_recipient_summary_labels(
+      [
+        { name: "", email: "shop@aster.cx" },
+        { name: "Ben Ode", email: "ben@example.com" },
+      ],
+      [
+        { name: "Cal, Ray", email: "cal@example.com" },
+        { name: "", email: "dea@example.net" },
+      ],
+      is_own,
+      "me",
+    );
+
+    expect(labels).toEqual(["shop", "Ben Ode", "Cal, Ray", "dea"]);
   });
 
   it("returns an empty list without recipients", () => {

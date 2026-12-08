@@ -127,8 +127,10 @@ import { has_text_selection_within } from "@/lib/text_selection";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
-import { build_recipient_summary_labels } from "@/utils/recipient_summary";
-import { is_own_address } from "@/services/calendar/own_addresses";
+import {
+  build_recipient_summary_labels,
+  is_primary_address,
+} from "@/utils/recipient_summary";
 
 export function ThreadMessageBlock(
   props: ThreadMessageBlockProps,
@@ -255,7 +257,7 @@ export function ThreadMessageBlock(
   const recipient_labels = build_recipient_summary_labels(
     message.to_recipients,
     message.cc_recipients,
-    (email) => is_own_address(email, auth?.user?.email),
+    (email) => is_primary_address(email, auth?.user?.email),
     t("common.me"),
   );
 

@@ -153,6 +153,26 @@ describe("build_reply_recipients", () => {
     expect(result.cc).toEqual(["alice@example.com", "bob@example.com"]);
   });
 
+  it("replies to the sender and all three others on a message sent to an alias", () => {
+    const result = build_reply_recipients(
+      {
+        original: {
+          ...original,
+          sender_email: "ana@example.com",
+          to: ["shop@aster.cx", "ben@example.com"],
+          cc: ["cal@example.com", "dea@example.net"],
+        },
+        message: "",
+        reply_all: true,
+        own_addresses: ["shop@aster.cx"],
+      },
+      "me@astermail.org",
+    );
+
+    expect(result.to).toEqual(["ana@example.com", "ben@example.com"]);
+    expect(result.cc).toEqual(["cal@example.com", "dea@example.net"]);
+  });
+
   it("keeps cc recipients when replying to all", () => {
     const result = build_reply_recipients(
       { original, message: "", reply_all: true },

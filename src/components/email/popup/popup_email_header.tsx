@@ -19,8 +19,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { DecryptedThreadMessage } from "@/types/thread";
-import { build_recipient_summary_labels } from "@/utils/recipient_summary";
-import { is_own_address } from "@/services/calendar/own_addresses";
+import {
+  build_recipient_summary_labels,
+  is_primary_address,
+} from "@/utils/recipient_summary";
 import { use_auth_safe } from "@/contexts/auth_context";
 import type { TranslationKey } from "@/lib/i18n";
 import type { MailItem } from "@/services/api/mail";
@@ -110,7 +112,7 @@ export function PopupEmailHeader({
   const recipient_labels = build_recipient_summary_labels(
     email.to,
     email.cc,
-    (address) => is_own_address(address, auth?.user?.email),
+    (address) => is_primary_address(address, auth?.user?.email),
     t("common.me"),
   );
   const { get_tag_by_token } = use_tags();

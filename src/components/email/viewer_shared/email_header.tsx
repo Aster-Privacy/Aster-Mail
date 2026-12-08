@@ -28,8 +28,10 @@ import type {} from "@/components/email/hooks/preload_cache";
 import React from "react";
 
 import { use_i18n } from "@/lib/i18n/context";
-import { build_recipient_summary_labels } from "@/utils/recipient_summary";
-import { is_own_address } from "@/services/calendar/own_addresses";
+import {
+  build_recipient_summary_labels,
+  is_primary_address,
+} from "@/utils/recipient_summary";
 import { use_auth_safe } from "@/contexts/auth_context";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { BadgeChip } from "@/components/ui/badge_chip";
@@ -104,7 +106,7 @@ export function ViewerEmailHeader({
   const recipient_labels = build_recipient_summary_labels(
     email.to,
     email.cc,
-    (address) => is_own_address(address, auth?.user?.email),
+    (address) => is_primary_address(address, auth?.user?.email),
     t("common.me"),
   );
   const peer_profile = use_peer_profile(
