@@ -24,6 +24,7 @@ import {
   is_aster_trusted_sender,
   is_official_address,
   is_official_sender,
+  is_spam_reportable,
   trust_source_for_display,
 } from "@/lib/utils";
 
@@ -286,5 +287,72 @@ describe("is_aster_trusted_sender", () => {
         sender_email: "kosei@astermail.org",
       }),
     ).toBe(false);
+  });
+});
+
+describe("official support mail actions", () => {
+  it("keeps spam actions on a spoofed outside message from the support address", () => {
+    const spoofed = {
+      sender_email: "hello@astermail.org",
+      is_external: true,
+      system_origin: false,
+      sender_verification: "unsigned" as const,
+    };
+
+    expect(is_official_sender(spoofed)).toBe(false);
+    expect(is_spam_reportable(spoofed)).toBe(true);
+  });
+
+  it("keeps spam actions when an outside message claims a system origin", () => {
+    const forged = {
+      sender_email: "hello@astermail.org",
+      is_external: true,
+      system_origin: true,
+      sender_verification: "verified" as const,
+    };
+
+    expect(is_official_sender(forged)).toBe(false);
+    expect(is_spam_reportable(forged)).toBe(true);
+  });
+
+  it("keeps spam actions when only the display name names the support address", () => {
+    const disguised = trust_source_for_display(
+      { sender_email: "someone@astermail.org", ...proven_system },
+      "hello@astermail.org",
+    );
+
+    expect(is_official_sender(disguised)).toBe(false);
+    expect(is_spam_reportable(disguised)).toBe(true);
+  });
+
+  it("badges internal support mail and hides spam actions", () => {
+    const internal = { sender_email: "hello@astermail.org", ...proven_system };
+
+    expect(is_official_sender(internal)).toBe(true);
+    expect(is_spam_reportable(internal)).toBe(false);
+  });
+
+  it("hides spam actions wherever a verified official signature shows the badge", () => {
+    const signed = { sender_email: "hello@astermail.org", ...proven_human };
+
+    expect(is_official_sender(signed)).toBe(true);
+    expect(is_spam_reportable(signed)).toBe(false);
+  });
+
+  it("keeps the existing system sender behavior", () => {
+    const system = { sender_email: "noreply@astermail.org", ...proven_system };
+
+    expect(is_official_sender(system)).toBe(true);
+    expect(is_aster_trusted_sender(system)).toBe(true);
+    expect(is_spam_reportable(system)).toBe(false);
+  });
+
+  it("keeps spam actions for regular in-network senders", () => {
+    expect(
+      is_spam_reportable({
+        sender_email: "friend@astermail.org",
+        ...proven_human,
+      }),
+    ).toBe(true);
   });
 });
