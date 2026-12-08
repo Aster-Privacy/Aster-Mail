@@ -99,8 +99,37 @@ describe("account for a fresh tab on an entry page", () => {
     expect((await manager.get_current_account())?.id).toBe(SECOND);
   });
 
-  it("keeps a fresh sign-in tab signed out", async () => {
+  it("resumes the saved session on a fresh sign-in tab", async () => {
     const manager = await open_fresh_tab("/sign-in");
+
+    expect((await manager.get_current_account())?.id).toBe(FIRST);
+    expect(await manager.get_current_account_id()).toBe(FIRST);
+  });
+
+  it("resumes the account for the index on a fresh sign-in tab", async () => {
+    const manager = await open_fresh_tab("/u/1/sign-in?next=%2Finbox");
+
+    expect((await manager.get_current_account())?.id).toBe(SECOND);
+  });
+
+  it("shows the sign-in form for an add-account index", async () => {
+    const manager = await open_fresh_tab("/u/2/sign-in");
+    const tab = await import("@/lib/tab_account");
+
+    expect(await manager.get_current_account()).toBeNull();
+    expect(tab.is_account_choice_required()).toBe(false);
+  });
+
+  it("keeps a reauth sign-in tab signed out", async () => {
+    const manager = await open_fresh_tab(
+      `/sign-in?reason=session_expired&reauth=${FIRST}`,
+    );
+
+    expect(await manager.get_current_account()).toBeNull();
+  });
+
+  it("keeps a fresh registration tab signed out", async () => {
+    const manager = await open_fresh_tab("/register");
 
     expect(await manager.get_current_account()).toBeNull();
   });
