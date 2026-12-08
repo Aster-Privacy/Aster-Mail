@@ -104,6 +104,10 @@ import {
   clear_shared_mailbox_session,
 } from "@/services/shared_mailbox_session";
 import {
+  needs_shared_mailbox_sign_in,
+  sign_in_to_shared_mailbox,
+} from "./shared_mailbox_startup";
+import {
   get_account_limit,
   link_account_device,
   unlink_account_device,
@@ -467,8 +471,83 @@ export function use_auth_account_state() {
           return;
         }
 
-        await api_client.load_tokens_for_account(current.id);
+        const tokens_loaded = await api_client.load_tokens_for_account(
+          current.id,
+        );
+
         api_client.set_expected_user_id(current.user.id);
+
+        const opens_shared_mailbox =
+          (await get_account_kind(current.id)) === "shared";
+        let shared_sign_in_attempted = false;
+
+        const sign_in_shared_mailbox = async (): Promise<boolean> => {
+          if (!opens_shared_mailbox || shared_sign_in_attempted) return false;
+          shared_sign_in_attempted = true;
+
+          const sign_in_with = login_ref.current;
+
+          if (
+            !sign_in_with ||
+            !(await sign_in_to_shared_mailbox(current, sign_in_with))
+          ) {
+            return false;
+          }
+
+          emit_auth_ready();
+
+          if (app_pathname() === "/sign-in") {
+            navigate("/", { replace: true });
+          }
+
+          return true;
+        };
+
+        const leave_shared_mailbox = async () => {
+          show_toast(t("shared_mailboxes.access_unavailable"), "error");
+          await clear_shared_mailbox_session(current.id).catch((caught) =>
+            ignore_error("contexts/auth/use_auth_account_state:init", caught),
+          );
+          const remaining = await get_all_accounts();
+          const fallback = remaining.find((a) => a.kind !== "shared");
+
+          if (fallback) {
+            await storage_switch_account(fallback.id);
+            set_state({
+              user: null,
+              is_loading: false,
+              is_authenticated: false,
+              has_keys: false,
+              accounts: remaining,
+              current_account_id: fallback.id,
+            });
+            navigate(
+              `/sign-in?u=${encodeURIComponent(fallback.user.email.split("@")[0] ?? "")}`,
+            );
+          } else {
+            set_state({
+              user: null,
+              is_loading: false,
+              is_authenticated: false,
+              has_keys: false,
+              accounts: remaining,
+              current_account_id: null,
+            });
+            navigate("/sign-in");
+          }
+        };
+
+        if (
+          needs_shared_mailbox_sign_in(
+            opens_shared_mailbox,
+            tokens_loaded,
+            get_stored_encrypted_vault(current.id) !== null,
+            is_session_passphrase_pin_locked(current.id),
+          ) &&
+          (await sign_in_shared_mailbox())
+        ) {
+          return;
+        }
 
         if (has_tauri_runtime()) {
           await init_desktop_device_auth(current.device_id ?? null);
@@ -580,6 +659,12 @@ export function use_auth_account_state() {
         }
 
         const reject_session = async () => {
+          if (opens_shared_mailbox) {
+            await session_keys_restore;
+
+            if (await sign_in_shared_mailbox()) return;
+          }
+
           stop_session_timeout();
 
           api_client.clear_auth_data();
@@ -587,6 +672,12 @@ export function use_auth_account_state() {
           sync_client.disconnect();
           await session_keys_restore;
           clear_vault_from_memory();
+
+          if (opens_shared_mailbox) {
+            await leave_shared_mailbox();
+
+            return;
+          }
 
           try {
             await clear_session_passphrase(current.id);
@@ -808,39 +899,10 @@ export function use_auth_account_state() {
           sync_client.disconnect();
           api_client.set_authenticated(false);
 
-          const current_kind = await get_account_kind(current.id);
+          if (opens_shared_mailbox) {
+            if (await sign_in_shared_mailbox()) return;
 
-          if (current_kind === "shared") {
-            await clear_shared_mailbox_session(current.id).catch((caught) =>
-              ignore_error("contexts/auth/use_auth_account_state:init", caught),
-            );
-            const remaining = await get_all_accounts();
-            const fallback = remaining.find((a) => a.kind !== "shared");
-
-            if (fallback) {
-              await storage_switch_account(fallback.id);
-              set_state({
-                user: null,
-                is_loading: false,
-                is_authenticated: false,
-                has_keys: false,
-                accounts: remaining,
-                current_account_id: fallback.id,
-              });
-              navigate(
-                `/sign-in?u=${encodeURIComponent(fallback.user.email.split("@")[0] ?? "")}`,
-              );
-            } else {
-              set_state({
-                user: null,
-                is_loading: false,
-                is_authenticated: false,
-                has_keys: false,
-                accounts: remaining,
-                current_account_id: null,
-              });
-              navigate("/sign-in");
-            }
+            await leave_shared_mailbox();
 
             return;
           }
