@@ -9881,6 +9881,12 @@ export const de = {
     sidebar_move_section_down: "{{name}} nach unten verschieben",
   },
   mail: {
+    move_to_to_field: "In „An“ verschieben",
+    move_to_cc_field: "In „Cc“ verschieben",
+    move_to_bcc_field: "In „Bcc“ verschieben",
+    recipient_options: "Optionen für {email}",
+    edit_recipient_address: "Empfängeradresse bearbeiten",
+    remove_recipient: "{email} entfernen",
     resize_reading_pane: "Größe des Lesebereichs ändern",
     image_size_prompt_title: "Größe der Bilder in dieser Nachricht verringern?",
     image_size_prompt_description:

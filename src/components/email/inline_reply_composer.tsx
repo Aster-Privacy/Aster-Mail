@@ -44,6 +44,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
 import { RecipientField } from "@/components/compose/compose_shared";
+import { build_chip_menu_props } from "@/components/compose/recipient_chip_actions";
 import { SenderSelector } from "@/components/compose/sender_selector";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { use_mail_drop_attach } from "@/components/compose/use_forward_as_attachment";
@@ -226,6 +227,16 @@ export const InlineReplyComposer = forwardRef<
     original_mail_id: original_email_id,
   });
 
+  const reveal_reply_field = (target: "to" | "cc" | "bcc") => {
+    if (target === "cc") reply_modal.set_show_cc(true);
+    if (target === "bcc") reply_modal.set_show_bcc(true);
+  };
+
+  const reveal_forward_field = (target: "to" | "cc" | "bcc") => {
+    if (target === "to") return;
+    forward_modal.set_visibility((prev) => ({ ...prev, [target]: true }));
+  };
+
   const forward_all_recipients = [
     ...forward_modal.recipients.to,
     ...forward_modal.recipients.cc,
@@ -257,6 +268,7 @@ export const InlineReplyComposer = forwardRef<
         contacts={forward_modal.contacts}
         input_value={forward_modal.inputs[field]}
         label={t(field === "cc" ? "mail.cc" : "mail.bcc")}
+        {...build_chip_menu_props(field, forward_modal.dispatch_recipients, reveal_forward_field)}
         on_add_recipient={(email) =>
           forward_modal.dispatch_recipients({ type: "ADD", field, email })
         }
@@ -457,6 +469,7 @@ export const InlineReplyComposer = forwardRef<
           contacts={reply_modal.contacts}
           input_value={reply_modal.inputs.to}
           label={t("mail.to")}
+          {...build_chip_menu_props("to", reply_modal.dispatch_recipients, reveal_reply_field)}
           on_add_recipient={(email) =>
             reply_modal.dispatch_recipients({ type: "ADD", field: "to", email })
           }
@@ -495,6 +508,7 @@ export const InlineReplyComposer = forwardRef<
             contacts={reply_modal.contacts}
             input_value={reply_modal.inputs.cc}
             label={t("mail.cc")}
+            {...build_chip_menu_props("cc", reply_modal.dispatch_recipients, reveal_reply_field)}
             on_add_recipient={(email) =>
               reply_modal.dispatch_recipients({
                 type: "ADD",
@@ -544,6 +558,7 @@ export const InlineReplyComposer = forwardRef<
             contacts={reply_modal.contacts}
             input_value={reply_modal.inputs.bcc}
             label={t("mail.bcc")}
+            {...build_chip_menu_props("bcc", reply_modal.dispatch_recipients, reveal_reply_field)}
             on_add_recipient={(email) =>
               reply_modal.dispatch_recipients({
                 type: "ADD",
@@ -624,6 +639,7 @@ export const InlineReplyComposer = forwardRef<
             label_class_name={field_label_class}
             input_value={forward_modal.inputs.to}
             label={t("mail.to")}
+            {...build_chip_menu_props("to", forward_modal.dispatch_recipients, reveal_forward_field)}
             on_add_recipient={(email) => {
               forward_modal.dispatch_recipients({
                 type: "ADD",

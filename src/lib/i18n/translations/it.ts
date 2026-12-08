@@ -9815,6 +9815,12 @@ export const it = {
     sidebar_move_section_down: "Sposta {{name}} in basso",
   },
   mail: {
+    move_to_to_field: "Sposta in A",
+    move_to_cc_field: "Sposta in Cc",
+    move_to_bcc_field: "Sposta in Ccn",
+    recipient_options: "Opzioni per {email}",
+    edit_recipient_address: "Modifica indirizzo destinatario",
+    remove_recipient: "Rimuovi {email}",
     resize_reading_pane: "Ridimensiona il riquadro di lettura",
     image_size_prompt_title:
       "Ridurre le dimensioni delle immagini in questo messaggio?",

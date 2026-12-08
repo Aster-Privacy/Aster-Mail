@@ -43,6 +43,21 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
 import { use_preferences } from "@/contexts/preferences_context";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown_menu";
+import { show_toast } from "@/components/toast/simple_toast";
+import { copy_text } from "@/utils/copy_text";
+import {
+  contains_address,
+  recipient_move_targets,
+  resolve_recipient_edit,
+  type RecipientFieldName,
+} from "@/components/compose/recipient_chip_actions";
 import { discover_external_keys_batch } from "@/services/api/keys";
 import { opportunistic_lock_status } from "@/services/opportunistic_key_trust";
 import {
@@ -67,6 +82,12 @@ export { DdgFavicon } from "@/components/compose/ddg_favicon";
 
 type EncryptionStatus = RecipientLockStatus;
 
+const MOVE_LABEL_KEYS = {
+  to: "mail.move_to_to_field",
+  cc: "mail.move_to_cc_field",
+  bcc: "mail.move_to_bcc_field",
+} as const;
+
 interface RecipientBadgeProps {
   email: string;
   image_url?: string;
@@ -75,6 +96,10 @@ interface RecipientBadgeProps {
   pgp_override?: boolean | null;
   on_toggle_encryption?: () => void;
   class_name?: string;
+  with_menu?: boolean;
+  on_edit?: () => void;
+  move_targets?: RecipientFieldName[];
+  on_move?: (target: RecipientFieldName) => void;
 }
 
 export function RecipientBadge({
@@ -85,7 +110,12 @@ export function RecipientBadge({
   pgp_override = null,
   on_toggle_encryption,
   class_name,
+  with_menu = false,
+  on_edit,
+  move_targets = [],
+  on_move,
 }: RecipientBadgeProps) {
+  const skip_focus_return_ref = useRef(false);
   const { t } = use_i18n();
   const [info_open, set_info_open] = useState(false);
 
@@ -201,21 +231,111 @@ export function RecipientBadge({
           )}
         </span>
       )}
-      <ProfileAvatar
-        use_domain_logo
-        className="flex-shrink-0"
-        email={email}
-        image_url={image_url}
-        name={get_email_username(email)}
-        size="xs"
-      />
-      <span className="min-w-0 text-sm text-txt-primary truncate" title={email}>
-        {email}
-      </span>
+      {with_menu ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              aria-label={t("mail.recipient_options", { email })}
+              className="flex min-w-0 items-center gap-1.5 rounded-full text-start outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+              data-recipient-chip={email}
+              title={email}
+              type="button"
+            >
+              <ProfileAvatar
+                use_domain_logo
+                className="flex-shrink-0"
+                email={email}
+                image_url={image_url}
+                name={get_email_username(email)}
+                size="xs"
+              />
+              <span className="min-w-0 text-sm text-txt-primary truncate">
+                {email}
+              </span>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className="min-w-44"
+            onCloseAutoFocus={(e) => {
+              if (skip_focus_return_ref.current) {
+                skip_focus_return_ref.current = false;
+                e.preventDefault();
+              }
+            }}
+          >
+            {on_edit && (
+              <DropdownMenuItem
+                onSelect={() => {
+                  skip_focus_return_ref.current = true;
+                  on_edit();
+                }}
+              >
+                {t("common.edit")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem
+              onSelect={() => {
+                void copy_text(email).then((copied) => {
+                  if (copied) {
+                    show_toast(t("common.copied_to_clipboard"), "success");
+                  }
+                });
+              }}
+            >
+              {t("common.copy_address")}
+            </DropdownMenuItem>
+            {on_move &&
+              move_targets.map((target) => (
+                <DropdownMenuItem
+                  key={target}
+                  onSelect={() => {
+                    skip_focus_return_ref.current = true;
+                    on_move(target);
+                  }}
+                >
+                  {t(MOVE_LABEL_KEYS[target])}
+                </DropdownMenuItem>
+              ))}
+            {on_remove && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => {
+                    skip_focus_return_ref.current = true;
+                    on_remove();
+                  }}
+                >
+                  {t("common.remove")}
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        <>
+          <ProfileAvatar
+            use_domain_logo
+            className="flex-shrink-0"
+            email={email}
+            image_url={image_url}
+            name={get_email_username(email)}
+            size="xs"
+          />
+          <span
+            className="min-w-0 text-sm text-txt-primary truncate"
+            title={email}
+          >
+            {email}
+          </span>
+        </>
+      )}
       {on_remove && (
         <button
-          aria-label={t("common.remove")}
+          aria-label={t("mail.remove_recipient", { email })}
           className="flex-shrink-0 text-txt-muted hover:text-txt-secondary transition-colors"
+          tabIndex={with_menu ? -1 : undefined}
+          type="button"
           onClick={on_remove}
         >
           <CloseIcon className="w-4 h-4" />
@@ -251,6 +371,9 @@ interface RecipientFieldProps {
   list_class_name?: string;
   input_class_name?: string;
   class_name?: string;
+  field?: RecipientFieldName;
+  on_replace_recipient?: (from: string, email: string) => void;
+  on_move_recipient?: (email: string, target: RecipientFieldName) => void;
 }
 
 export function RecipientField({
@@ -279,8 +402,25 @@ export function RecipientField({
   list_class_name,
   input_class_name,
   class_name,
+  field,
+  on_replace_recipient,
+  on_move_recipient,
 }: RecipientFieldProps) {
   const { t } = use_i18n();
+  const [editing_email, set_editing_email] = useState<string | null>(null);
+  const [edit_value, set_edit_value] = useState("");
+  const [edit_invalid, set_edit_invalid] = useState(false);
+  const edit_error_id = useId();
+  const edit_input_ref = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editing_email === null) return;
+    const input = edit_input_ref.current;
+
+    if (!input) return;
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }, [editing_email]);
   const { preferences } = use_preferences();
   const [is_expanded, set_is_expanded] = useState(false);
   const [overflow_count, set_overflow_count] = useState(0);
@@ -722,7 +862,124 @@ export function RecipientField({
     : recipients.slice(0, visible_count);
   const hidden_count = is_expanded ? 0 : overflow_count;
 
+  const start_edit = (email: string) => {
+    set_editing_email(email);
+    set_edit_value(email);
+    set_edit_invalid(false);
+  };
+
+  const finish_edit = (refocus: boolean) => {
+    set_editing_email(null);
+    set_edit_value("");
+    set_edit_invalid(false);
+    if (refocus) {
+      requestAnimationFrame(focus_input);
+    }
+  };
+
+  const commit_edit = (refocus: boolean): boolean => {
+    if (editing_email === null) return true;
+    const result = resolve_recipient_edit(edit_value, editing_email);
+
+    if (result.kind === "invalid") {
+      set_edit_invalid(true);
+
+      return false;
+    }
+    if (result.kind === "removed") {
+      on_remove_recipient(editing_email);
+    } else if (result.kind === "changed" && on_replace_recipient) {
+      on_replace_recipient(editing_email, result.email);
+    }
+    finish_edit(refocus);
+
+    return true;
+  };
+
+  const handle_edit_key_down = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    e.stopPropagation();
+    if (e["key"] === "Escape") {
+      e.preventDefault();
+      finish_edit(true);
+
+      return;
+    }
+    if (e["key"] === "Enter" || e["key"] === "," || e["key"] === ";") {
+      e.preventDefault();
+      commit_edit(true);
+
+      return;
+    }
+    if (e["key"] === "Tab" && !commit_edit(false)) {
+      e.preventDefault();
+    }
+  };
+
+  const remove_and_focus = (email: string) => {
+    on_remove_recipient(email);
+    requestAnimationFrame(focus_input);
+  };
+
+  const focus_chip = (from: HTMLElement, step: number) => {
+    const chips = Array.from(
+      field_ref.current?.querySelectorAll<HTMLElement>(
+        "[data-recipient-chip]",
+      ) ?? [],
+    );
+    const index = chips.indexOf(from);
+    const is_rtl =
+      getComputedStyle(field_ref.current ?? document.body).direction ===
+      "rtl";
+    const next = index + (is_rtl ? -step : step);
+
+    if (next >= chips.length) {
+      focus_input();
+    } else if (next >= 0) {
+      chips[next].focus();
+    }
+  };
+
+  const handle_chip_key_down = (e: React.KeyboardEvent) => {
+    const chip = (e.target as HTMLElement).closest<HTMLElement>(
+      "[data-recipient-chip]",
+    );
+
+    if (!chip) return false;
+    const email = chip.dataset["recipientChip"] ?? "";
+
+    if (e["key"] === "ArrowLeft" || e["key"] === "ArrowRight") {
+      e.preventDefault();
+      focus_chip(chip, e["key"] === "ArrowLeft" ? -1 : 1);
+    } else if (e["key"] === "Backspace" || e["key"] === "Delete") {
+      e.preventDefault();
+      remove_and_focus(email);
+    }
+
+    return true;
+  };
+
   const handle_key_down = (e: React.KeyboardEvent) => {
+    if (handle_chip_key_down(e)) return;
+    const target = e.target as HTMLElement;
+
+    if (
+      e["key"] === "ArrowLeft" &&
+      target.tagName === "INPUT" &&
+      (target as HTMLInputElement).selectionStart === 0 &&
+      (target as HTMLInputElement).selectionEnd === 0
+    ) {
+      const chips = field_ref.current?.querySelectorAll<HTMLElement>(
+        "[data-recipient-chip]",
+      );
+      const last = chips?.[chips.length - 1];
+
+      if (last) {
+        e.preventDefault();
+        last.focus();
+      }
+
+      return;
+    }
     if (e["key"] === "Backspace" && e.repeat && !input_value) {
       e.preventDefault();
 
@@ -744,7 +1001,7 @@ export function RecipientField({
   const handle_select = (email: string) => {
     if (!is_valid_email(email)) return;
 
-    if (recipients.includes(email)) {
+    if (contains_address(all_recipients ?? recipients, email)) {
       on_input_change("");
 
       return;
@@ -807,9 +1064,51 @@ export function RecipientField({
             list_class_name,
           )}
           role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) focus_input();
+          }}
           onKeyDown={handle_key_down}
         >
-          {visible_recipients.map((email) => (
+          {visible_recipients.map((email) =>
+            editing_email === email ? (
+              <div key={email} className="flex min-w-[160px] max-w-full flex-col">
+                <input
+                  ref={edit_input_ref}
+                  aria-describedby={edit_invalid ? edit_error_id : undefined}
+                  aria-invalid={edit_invalid}
+                  aria-label={t("mail.edit_recipient_address")}
+                  autoCapitalize="off"
+                  autoComplete="off"
+                  className={cn(
+                    "rounded-full border bg-transparent px-2.5 py-1 text-sm text-txt-primary outline-none",
+                    edit_invalid
+                      ? "border-red-500"
+                      : "border-[var(--border-secondary)] focus:border-[var(--accent-color)]",
+                  )}
+                  data-recipient-edit
+                  inputMode="email"
+                  spellCheck={false}
+                  style={{ width: `${Math.max(edit_value.length, 12) + 2}ch` }}
+                  type="text"
+                  value={edit_value}
+                  onBlur={() => commit_edit(false)}
+                  onChange={(e) => {
+                    set_edit_value(e.target.value);
+                    set_edit_invalid(false);
+                  }}
+                  onKeyDown={handle_edit_key_down}
+                />
+                {edit_invalid && (
+                  <span
+                    className="px-2.5 pt-0.5 text-xs text-red-500"
+                    id={edit_error_id}
+                    role="alert"
+                  >
+                    {t("common.enter_valid_email")}
+                  </span>
+                )}
+              </div>
+            ) : (
             <RecipientBadge
               key={email}
               class_name={chip_class_name}
@@ -818,11 +1117,22 @@ export function RecipientField({
                 show_locks ? resolve_encryption_status(email) : undefined
               }
               image_url={contact_avatar_map.get(email.toLowerCase())}
-              on_remove={() => on_remove_recipient(email)}
+              move_targets={recipient_move_targets(field)}
+              on_edit={
+                on_replace_recipient ? () => start_edit(email) : undefined
+              }
+              on_move={
+                on_move_recipient
+                  ? (target) => on_move_recipient(email, target)
+                  : undefined
+              }
+              on_remove={() => remove_and_focus(email)}
               on_toggle_encryption={on_toggle_pgp}
               pgp_override={pgp_override}
+              with_menu={field !== undefined}
             />
-          ))}
+            ),
+          )}
           {hidden_count > 0 && (
             <button
               className="flex items-center px-2.5 py-1 rounded-full text-xs font-medium transition-colors border cursor-pointer bg-surf-tertiary border-transparent text-txt-secondary"
@@ -941,6 +1251,13 @@ export function ComposeFormFields({
           contacts={compose.contacts}
           input_value={compose.inputs.to}
           label={t("mail.to")}
+          field="to"
+          on_move_recipient={(email, target) =>
+            compose.move_recipient("to", target, email)
+          }
+          on_replace_recipient={(from, email) =>
+            compose.replace_recipient("to", from, email)
+          }
           on_add_recipient={(email) => compose.add_recipient("to", email)}
           on_input_change={(val) => compose.update_input("to", val)}
           on_remove_last={() => compose.remove_last_recipient("to")}
@@ -952,18 +1269,27 @@ export function ComposeFormFields({
           pgp_override={compose.pgp_override}
           recent_recipients={compose.recent_recipients}
           recipients={compose.recipients.to}
-          show_bcc={compose.visibility.bcc}
-          show_cc={compose.visibility.cc}
+          show_bcc={
+            compose.visibility.bcc || compose.recipients.bcc.length > 0
+          }
+          show_cc={compose.visibility.cc || compose.recipients.cc.length > 0}
         />
       </div>
 
-      {compose.visibility.cc && (
+      {(compose.visibility.cc || compose.recipients.cc.length > 0) && (
         <div className="px-4 py-2 aster_field_row">
           <RecipientField
             all_recipients={compose_all_recipients}
             contacts={compose.contacts}
             input_value={compose.inputs.cc}
             label={t("mail.cc")}
+            field="cc"
+            on_move_recipient={(email, target) =>
+              compose.move_recipient("cc", target, email)
+            }
+            on_replace_recipient={(from, email) =>
+              compose.replace_recipient("cc", from, email)
+            }
             on_add_recipient={(email) => compose.add_recipient("cc", email)}
             on_close={compose.hide_cc_field}
             on_input_change={(val) => compose.update_input("cc", val)}
@@ -980,13 +1306,20 @@ export function ComposeFormFields({
         </div>
       )}
 
-      {compose.visibility.bcc && (
+      {(compose.visibility.bcc || compose.recipients.bcc.length > 0) && (
         <div className="px-4 py-2 aster_field_row">
           <RecipientField
             all_recipients={compose_all_recipients}
             contacts={compose.contacts}
             input_value={compose.inputs.bcc}
             label={t("mail.bcc")}
+            field="bcc"
+            on_move_recipient={(email, target) =>
+              compose.move_recipient("bcc", target, email)
+            }
+            on_replace_recipient={(from, email) =>
+              compose.replace_recipient("bcc", from, email)
+            }
             on_add_recipient={(email) => compose.add_recipient("bcc", email)}
             on_close={compose.hide_bcc_field}
             on_input_change={(val) => compose.update_input("bcc", val)}

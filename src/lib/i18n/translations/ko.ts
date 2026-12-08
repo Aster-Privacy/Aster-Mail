@@ -9370,6 +9370,12 @@ export const ko = {
     sidebar_move_section_down: "{{name}} 아래로 이동",
   },
   mail: {
+    move_to_to_field: "받는 사람으로 이동",
+    move_to_cc_field: "참조로 이동",
+    move_to_bcc_field: "숨은 참조로 이동",
+    recipient_options: "{email} 옵션",
+    edit_recipient_address: "받는 사람 주소 편집",
+    remove_recipient: "{email} 삭제",
     resize_reading_pane: "읽기 창 크기 조정",
     image_size_prompt_title: "이 메시지의 이미지 크기를 줄일까요?",
     image_size_prompt_description:

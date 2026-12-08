@@ -32,6 +32,7 @@ import { RecipientField } from "@/components/compose/compose_shared";
 import { SenderSelector } from "@/components/compose/sender_selector";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { ReadOnlyField } from "@/components/compose/read_only_field";
+import { build_chip_menu_props } from "@/components/compose/recipient_chip_actions";
 import { use_i18n } from "@/lib/i18n/context";
 import { build_reply_subject } from "@/lib/reply_subject";
 import { resolve_reply_prefix } from "@/lib/reply_defaults";
@@ -98,6 +99,11 @@ export function ReplyHeader({
   lock_scope,
 }: ReplyHeaderProps) {
   const { t } = use_i18n();
+
+  const reveal_reply_field = (target: "to" | "cc" | "bcc") => {
+    if (target === "cc") set_show_cc(true);
+    if (target === "bcc") set_show_bcc(true);
+  };
 
   return (
     <>
@@ -215,6 +221,7 @@ export function ReplyHeader({
               contacts={contacts}
               input_value={inputs.to}
               label={t("mail.to")}
+              {...build_chip_menu_props("to", dispatch_recipients, reveal_reply_field)}
               on_add_recipient={(email) =>
                 dispatch_recipients({ type: "ADD", field: "to", email })
               }
@@ -246,6 +253,7 @@ export function ReplyHeader({
                 contacts={contacts}
                 input_value={inputs.cc}
                 label={t("mail.cc")}
+                {...build_chip_menu_props("cc", dispatch_recipients, reveal_reply_field)}
                 on_add_recipient={(email) =>
                   dispatch_recipients({ type: "ADD", field: "cc", email })
                 }
@@ -280,6 +288,7 @@ export function ReplyHeader({
                 contacts={contacts}
                 input_value={inputs.bcc}
                 label={t("mail.bcc")}
+                {...build_chip_menu_props("bcc", dispatch_recipients, reveal_reply_field)}
                 on_add_recipient={(email) =>
                   dispatch_recipients({ type: "ADD", field: "bcc", email })
                 }

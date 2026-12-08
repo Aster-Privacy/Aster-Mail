@@ -9042,6 +9042,12 @@ export const id: Translations = {
   },
 
   mail: {
+    move_to_to_field: "Pindahkan ke Kepada",
+    move_to_cc_field: "Pindahkan ke Cc",
+    move_to_bcc_field: "Pindahkan ke Bcc",
+    recipient_options: "Opsi untuk {email}",
+    edit_recipient_address: "Edit alamat penerima",
+    remove_recipient: "Hapus {email}",
     resize_reading_pane: "Ubah ukuran panel baca",
     image_size_prompt_title: "Kurangi ukuran gambar dalam pesan ini?",
     image_size_prompt_description:

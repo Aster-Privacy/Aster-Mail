@@ -206,6 +206,16 @@ export interface UseComposeReturn {
   add_recipient: (field: keyof RecipientsState, email: string) => void;
   remove_recipient: (field: keyof RecipientsState, email: string) => void;
   remove_last_recipient: (field: keyof RecipientsState) => void;
+  replace_recipient: (
+    field: keyof RecipientsState,
+    from: string,
+    email: string,
+  ) => void;
+  move_recipient: (
+    from: keyof RecipientsState,
+    to: keyof RecipientsState,
+    email: string,
+  ) => void;
   show_cc_field: () => void;
   show_bcc_field: () => void;
   hide_cc_field: () => void;
@@ -928,6 +938,23 @@ export function use_compose({
     dispatch_recipients({ type: "REMOVE_LAST", field });
   }, []);
 
+  const replace_recipient = useCallback(
+    (field: keyof RecipientsState, from: string, email: string) => {
+      dispatch_recipients({ type: "REPLACE", field, from, email });
+    },
+    [],
+  );
+
+  const move_recipient = useCallback(
+    (from: keyof RecipientsState, to: keyof RecipientsState, email: string) => {
+      dispatch_recipients({ type: "MOVE", from, to, email });
+      if (to !== "to") {
+        set_visibility((prev) => ({ ...prev, [to]: true }));
+      }
+    },
+    [],
+  );
+
   const show_cc_field = useCallback(
     () => set_visibility((prev) => ({ ...prev, cc: true })),
     [],
@@ -1571,6 +1598,8 @@ export function use_compose({
     add_recipient,
     remove_recipient,
     remove_last_recipient,
+    replace_recipient,
+    move_recipient,
     show_cc_field,
     show_bcc_field,
     hide_cc_field,

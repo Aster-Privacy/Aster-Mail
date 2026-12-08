@@ -9977,6 +9977,12 @@ export const ru = {
     sidebar_move_section_down: "Переместить {{name}} вниз",
   },
   mail: {
+    move_to_to_field: "Переместить в «Кому»",
+    move_to_cc_field: "Переместить в «Копия»",
+    move_to_bcc_field: "Переместить в «Скрытая копия»",
+    recipient_options: "Параметры для {email}",
+    edit_recipient_address: "Изменить адрес получателя",
+    remove_recipient: "Удалить {email}",
     resize_reading_pane: "Изменить размер области чтения",
     image_size_prompt_title: "Уменьшить размер изображений в этом письме?",
     image_size_prompt_description:

@@ -9754,6 +9754,12 @@ export const nl = {
     sidebar_move_section_down: "{{name}} omlaag verplaatsen",
   },
   mail: {
+    move_to_to_field: "Verplaatsen naar Aan",
+    move_to_cc_field: "Verplaatsen naar Cc",
+    move_to_bcc_field: "Verplaatsen naar Bcc",
+    recipient_options: "Opties voor {email}",
+    edit_recipient_address: "Adres van ontvanger bewerken",
+    remove_recipient: "{email} verwijderen",
     resize_reading_pane: "Formaat van leesvenster wijzigen",
     image_size_prompt_title:
       "Grootte van afbeeldingen in dit bericht verkleinen?",

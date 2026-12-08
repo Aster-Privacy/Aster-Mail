@@ -114,6 +114,18 @@ export type RecipientsAction =
   | { type: "REMOVE"; field: keyof RecipientsState; email: string }
   | { type: "REMOVE_LAST"; field: keyof RecipientsState }
   | { type: "SET"; field: keyof RecipientsState; emails: string[] }
+  | {
+      type: "REPLACE";
+      field: keyof RecipientsState;
+      from: string;
+      email: string;
+    }
+  | {
+      type: "MOVE";
+      from: keyof RecipientsState;
+      to: keyof RecipientsState;
+      email: string;
+    }
   | { type: "RESET" };
 
 export interface EditDraftData {
@@ -286,6 +298,43 @@ export function recipients_reducer(
       return { ...state, [action.field]: state[action.field].slice(0, -1) };
     case "SET":
       return { ...state, [action.field]: dedupe_recipients(action.emails) };
+    case "REPLACE": {
+      const source = state[action.field];
+      const index = source.indexOf(action.from);
+
+      if (index === -1) return state;
+
+      const wanted = action.email.trim().toLowerCase();
+      const taken = (["to", "cc", "bcc"] as const).some((field) =>
+        state[field].some(
+          (e, i) =>
+            !(field === action.field && i === index) &&
+            e.toLowerCase() === wanted,
+        ),
+      );
+      const next = taken
+        ? source.filter((_, i) => i !== index)
+        : source.map((e, i) => (i === index ? action.email : e));
+
+      return { ...state, [action.field]: next };
+    }
+    case "MOVE": {
+      if (action.from === action.to) return state;
+      if (!state[action.from].includes(action.email)) return state;
+
+      const wanted = action.email.toLowerCase();
+      const target_has = state[action.to].some(
+        (e) => e.toLowerCase() === wanted,
+      );
+
+      return {
+        ...state,
+        [action.from]: state[action.from].filter((e) => e !== action.email),
+        [action.to]: target_has
+          ? state[action.to]
+          : [...state[action.to], action.email],
+      };
+    }
     case "RESET":
       return { to: [], cc: [], bcc: [] };
   }
