@@ -37,6 +37,7 @@ const settle_unlock_mock = vi.fn();
 const storage_failure_mock = vi.fn();
 const toast_mock = vi.fn();
 const erase_pairing_mock = vi.fn();
+const auth_state = { is_authenticated: false, is_loading: false };
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key, language: "en" }),
@@ -81,7 +82,7 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 
 vi.mock("@/contexts/auth_context", () => ({
-  use_auth: () => ({ is_authenticated: false, login: login_mock }),
+  use_auth: () => ({ ...auth_state, login: login_mock }),
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({
@@ -182,6 +183,8 @@ async function render_gate() {
 describe("desktop pair gate with a PIN locked device", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    auth_state.is_authenticated = false;
+    auth_state.is_loading = false;
     invoke_mock.mockResolvedValue({ device_id: "device_1" });
     consume_pending_mock.mockReturnValue(null);
     relogin_mock.mockResolvedValue("locked");
@@ -350,6 +353,64 @@ describe("desktop pair gate with a PIN locked device", () => {
       "common.session_expired_sign_in",
       "error",
     );
+  });
+
+  it("keeps the pairing of a switched account that is already signed in", async () => {
+    auth_state.is_authenticated = true;
+    relogin_mock.mockResolvedValue("rejected");
+
+    await render_gate();
+
+    expect(forget_mock).not.toHaveBeenCalled();
+    expect(toast_mock).not.toHaveBeenCalled();
+    expect(container!.textContent).toContain("mail_app");
+  });
+
+  it("keeps the pairing when the account finishes signing in after the device check", async () => {
+    auth_state.is_loading = true;
+    consume_pending_mock.mockReturnValue(resumed_login);
+    resolve_session_mock.mockRejectedValue(new Error("vault unreadable"));
+
+    await render_gate();
+
+    expect(forget_mock).not.toHaveBeenCalled();
+
+    auth_state.is_loading = false;
+    auth_state.is_authenticated = true;
+    await act(async () => {
+      root!.render(<DesktopPairGate>mail_app</DesktopPairGate>);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(forget_mock).not.toHaveBeenCalled();
+    expect(toast_mock).not.toHaveBeenCalled();
+    expect(container!.textContent).toContain("mail_app");
+  });
+
+  it("forgets the pairing when the account does not sign in after the device check", async () => {
+    auth_state.is_loading = true;
+    relogin_mock.mockResolvedValue("rejected");
+
+    await render_gate();
+
+    expect(forget_mock).not.toHaveBeenCalled();
+
+    auth_state.is_loading = false;
+    await act(async () => {
+      root!.render(<DesktopPairGate>mail_app</DesktopPairGate>);
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(forget_mock).toHaveBeenCalledWith("device_1");
+    expect(toast_mock).toHaveBeenCalledWith(
+      "common.session_expired_sign_in",
+      "error",
+    );
+    expect(container!.textContent).toContain("pair_screen");
   });
 
   it("keeps a saved account when the keyring is locked at launch", async () => {
