@@ -44,8 +44,13 @@ function run_clearer(clear: () => void): void {
   }
 }
 
+export interface SignedOutCacheOptions {
+  keep_search_snapshots?: boolean;
+}
+
 export async function clear_signed_out_account_caches(
   account_id?: string | null,
+  options: SignedOutCacheOptions = {},
 ): Promise<void> {
   run_clearer(() => lock_all_folders());
   run_clearer(() => clear_escrow_miss_cache());
@@ -74,6 +79,12 @@ export async function clear_signed_out_account_caches(
   await purge_favicon_cache().catch((caught) =>
     ignore_error("contexts/auth/signed_out_account_caches:favicons", caught),
   );
+
+  if (options.keep_search_snapshots && account_id) {
+    await clear_account_scoped_caches("none");
+
+    return;
+  }
 
   await clear_account_scoped_caches(
     account_id ? { account_id } : "current_account",

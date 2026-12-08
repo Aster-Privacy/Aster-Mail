@@ -66,7 +66,7 @@ import {
 } from "@/services/search_body_terms";
 import { FORWARDING_HEADER_NAMES } from "@/utils/forwarding_alias";
 
-export type SearchSnapshotClearScope = SnapshotClearScope | "all";
+export type SearchSnapshotClearScope = SnapshotClearScope | "all" | "keep";
 
 const KEY_PREFIX = "search_index_";
 const SNAPSHOT_VERSION = 1;
@@ -1880,7 +1880,7 @@ async function write_snapshot_verified(at: number): Promise<boolean> {
   }
 }
 
-function snapshot_belongs_to(key: string, account_id: string): boolean {
+export function snapshot_belongs_to(key: string, account_id: string): boolean {
   const base = `${KEY_PREFIX}${account_id}`;
 
   return key === base || key.startsWith(`${base}_`);
@@ -1908,6 +1908,7 @@ export async function clear_search_snapshots(
   snapshot_clear_count++;
   invalidate_snapshot_caches();
 
+  if (scope === "keep") return;
   if (scope === "all") return delete_snapshot_keys(() => true);
 
   if (scope === "none") {
