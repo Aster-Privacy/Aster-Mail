@@ -663,8 +663,13 @@ function resolve_tab_current_id(data: AccountsData): string | null {
   }
 
   const entry_path = app_pathname();
+  const resumes_session = sign_in_entry_resumes_session(entry_path);
 
-  if (is_public_entry_path(entry_path) && !is_signed_in_entry_path(entry_path)) {
+  if (
+    is_public_entry_path(entry_path) &&
+    !is_signed_in_entry_path(entry_path) &&
+    !resumes_session
+  ) {
     return null;
   }
 
@@ -681,9 +686,22 @@ function resolve_tab_current_id(data: AccountsData): string | null {
     return choice.id;
   }
 
-  if (choice.kind === "invalid_index") set_account_choice_required(true);
+  if (choice.kind === "invalid_index" && !resumes_session) {
+    set_account_choice_required(true);
+  }
 
   return null;
+}
+
+const SIGN_IN_INTENT_PARAMS = ["reauth", "hub_account"];
+
+function sign_in_entry_resumes_session(entry_path: string): boolean {
+  if (entry_path !== "/sign-in" && entry_path !== "/sign-in/") return false;
+  if (typeof window === "undefined") return false;
+
+  const params = new URLSearchParams(window.location.search);
+
+  return !SIGN_IN_INTENT_PARAMS.some((key) => params.has(key));
 }
 
 function bind_tab_to(data: AccountsData, account_id: string): void {

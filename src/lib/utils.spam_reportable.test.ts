@@ -41,10 +41,20 @@ describe("spam reporting eligibility", () => {
     expect(
       is_spam_reportable({
         sender_email: "no-reply@astermail.org",
-        is_external: false,
+        is_external: true,
         sender_verification: "verified",
       }),
     ).toBe(true);
+  });
+
+  it("follows the official badge for a verified in-network official sender", () => {
+    expect(
+      is_spam_reportable({
+        sender_email: "no-reply@astermail.org",
+        is_external: false,
+        sender_verification: "verified",
+      }),
+    ).toBe(false);
   });
 
   it("keeps external mail reportable even when it claims system origin", () => {
