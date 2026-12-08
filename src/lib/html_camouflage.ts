@@ -21,6 +21,9 @@ const NON_CONTENT_SELECTOR = "script, style, template, head, title, noscript";
 const COLOR_RE = /(?:^|;)\s*color\s*:\s*([^;!]+)/i;
 const BACKGROUND_RE = /(?:^|;)\s*background(?:-color)?\s*:\s*([^;!]+)/i;
 const RULE_RE = /([^{}@]+)\{([^{}]*)\}/g;
+const BACKGROUND_IMAGE_RE =
+  /(?:^|;)\s*background(?:-image)?\s*:[^;]*(?:url\(|gradient\()/i;
+const IMAGE_PAINT = "image";
 const INVISIBLE_RE = /[\s​-‍﻿]/g;
 
 function normalize_paint(raw: string | null | undefined): string | null {
@@ -63,24 +66,84 @@ function normalize_paint(raw: string | null | undefined): string | null {
   return null;
 }
 
+function unconditional_css(css: string): string {
+  let out = "";
+  let depth = 0;
+  let skip_depth = -1;
+  let at_rule = false;
+
+  for (const ch of css) {
+    if (ch === "@" && skip_depth === -1) at_rule = true;
+    if (ch === "{") {
+      if (at_rule && skip_depth === -1) skip_depth = depth;
+      at_rule = false;
+      depth += 1;
+      if (skip_depth === -1) out += ch;
+      continue;
+    }
+    if (ch === "}") {
+      depth = Math.max(0, depth - 1);
+      if (skip_depth === -1) out += ch;
+      else if (depth === skip_depth) skip_depth = -1;
+      continue;
+    }
+    if (ch === ";" && at_rule && depth === 0) {
+      at_rule = false;
+      continue;
+    }
+    if (skip_depth === -1 && !at_rule) out += ch;
+  }
+
+  return out;
+}
+
+type SheetPaint = { paint: string; important: boolean };
+
+function declared_paint(
+  declarations: string,
+  property: RegExp,
+): SheetPaint | null {
+  if (property === BACKGROUND_RE && BACKGROUND_IMAGE_RE.test(declarations)) {
+    return {
+      paint: IMAGE_PAINT,
+      important: /!\s*important/i.test(declarations),
+    };
+  }
+
+  const match = property.exec(declarations);
+  const paint = normalize_paint(match?.[1]);
+
+  if (!paint || !match) return null;
+
+  const rest = declarations.slice((match.index ?? 0) + match[0].length);
+
+  return { paint, important: /^\s*!\s*important/i.test(rest) };
+}
+
 function sheet_paints(
   doc: Document,
   property: RegExp,
-): Map<Element, string> {
-  const painted = new Map<Element, string>();
-  const css = Array.from(doc.querySelectorAll("style"))
-    .map((el) => el.textContent ?? "")
-    .join(" ")
-    .replace(/\/\*[\s\S]*?\*\//g, "");
+): Map<Element, SheetPaint> {
+  const painted = new Map<Element, SheetPaint>();
+  const css = unconditional_css(
+    Array.from(doc.querySelectorAll("style"))
+      .map((el) => el.textContent ?? "")
+      .join(" ")
+      .replace(/\/\*[\s\S]*?\*\//g, ""),
+  );
 
   for (const rule of css.matchAll(RULE_RE)) {
-    const paint = normalize_paint(property.exec(rule[2])?.[1]);
+    const paint = declared_paint(rule[2], property);
 
     if (!paint) continue;
 
     for (const part of rule[1].split(",")) {
       try {
-        doc.querySelectorAll(part.trim()).forEach((el) => painted.set(el, paint));
+        doc.querySelectorAll(part.trim()).forEach((el) => {
+          const current = painted.get(el);
+
+          if (!current?.important || paint.important) painted.set(el, paint);
+        });
       } catch {
         continue;
       }
@@ -93,15 +156,24 @@ function sheet_paints(
 function nearest_paint(
   start: Element | null,
   property: RegExp,
-  sheet: Map<Element, string>,
+  sheet: Map<Element, SheetPaint>,
   attribute?: string,
 ): string | null {
   let el = start;
 
   while (el) {
-    const inline = normalize_paint(property.exec(el.getAttribute("style") ?? "")?.[1]);
+    const from_sheet = sheet.get(el);
+    const inline = declared_paint(el.getAttribute("style") ?? "", property);
+    const image_attr =
+      attribute && el.getAttribute("background") ? IMAGE_PAINT : null;
     const attr = attribute ? normalize_paint(el.getAttribute(attribute)) : null;
-    const found = inline ?? sheet.get(el) ?? attr;
+    const found =
+      (from_sheet?.important ? from_sheet.paint : null) ??
+      (inline?.important ? inline.paint : null) ??
+      inline?.paint ??
+      from_sheet?.paint ??
+      image_attr ??
+      attr;
 
     if (found) return found;
     el = el.parentElement;
@@ -135,6 +207,7 @@ export function html_text_is_camouflaged(html: string | undefined): boolean {
       const color = nearest_paint(parent, COLOR_RE, colors);
       const background = nearest_paint(parent, BACKGROUND_RE, backgrounds, "bgcolor");
 
+      if (background === IMAGE_PAINT) return false;
       if (color !== "transparent" && (color === null || color !== background)) {
         return false;
       }
