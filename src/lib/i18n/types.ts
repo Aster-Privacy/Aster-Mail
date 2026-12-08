@@ -8969,6 +8969,12 @@ export interface SettingsTranslations {
 
 export interface MailTranslations {
   resize_reading_pane: string;
+  move_to_to_field: string;
+  move_to_cc_field: string;
+  move_to_bcc_field: string;
+  recipient_options: string;
+  edit_recipient_address: string;
+  remove_recipient: string;
   image_size_prompt_title: string;
   image_size_prompt_description: string;
   image_size_reduce: string;
