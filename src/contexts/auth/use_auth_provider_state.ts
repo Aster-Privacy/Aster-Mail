@@ -45,6 +45,7 @@ import {
 } from "./pending_sign_out";
 import { use_auth_account_state } from "./use_auth_account_state";
 import { ensure_level2_storage } from "./vault_decryption";
+import { open_account_by_index } from "./account_window_switch";
 
 import { user_facing_error } from "@/utils/user_facing_error";
 import { login_safety_error_key } from "@/services/crypto/auth_salt_guard";
@@ -111,7 +112,6 @@ import { process_offline_queue } from "@/native/offline_queue";
 import {
   account_index_path,
   account_index_routing_enabled,
-  account_index_url,
   app_pathname,
   get_active_account_index,
   is_public_entry_path,
@@ -237,7 +237,7 @@ export function use_auth_provider_state() {
 
         if (index === -1 || account_id === get_tab_account_id()) return;
 
-        window.open(account_index_url(index), "_blank", "noopener");
+        open_account_by_index(index);
 
         return;
       }
