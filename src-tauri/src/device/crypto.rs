@@ -591,6 +591,9 @@ fn select_or_create_wrap_key<S: WrapKeyStores>(stores: &S) -> Result<WrapKey, St
             return Err(keychain_unavailable_error(&e));
         }
         (None, KeyringRead::Failed(e)) => return Err(keychain_unavailable_error(&e)),
+        (None, KeyringRead::Missing) if stores.sealed_state_present() => {
+            return Err(keychain_unavailable_error(SEALED_STATE_WITHOUT_WRAP_KEY));
+        }
         (None, _) => {}
     }
 
@@ -598,8 +601,33 @@ fn select_or_create_wrap_key<S: WrapKeyStores>(stores: &S) -> Result<WrapKey, St
     OsRng.fill_bytes(&mut key[..]);
 
     persist_new_wrap_key(stores, &key).map_err(|e| keychain_store_failed_error(&e))?;
+    confirm_new_wrap_key(stores, &key).map_err(|e| keychain_store_failed_error(&e))?;
 
     Ok(key)
+}
+
+const SEALED_STATE_WITHOUT_WRAP_KEY: &str =
+    "the key that protects this device's saved sign-in is missing from the system keychain";
+
+fn confirm_new_wrap_key<S: WrapKeyStores>(stores: &S, key: &[u8; 32]) -> Result<(), String> {
+    if stored_copy_confirmed(stores, key) {
+        return Ok(());
+    }
+
+    let unconfirmed = "the system keychain accepted the device key but did not return it".to_string();
+
+    if !stores.protected_supported() {
+        return Err(unconfirmed);
+    }
+    stores
+        .protected_store(key)
+        .map_err(|e| format!("{}; {}", unconfirmed, e))?;
+
+    if stored_copy_confirmed(stores, key) {
+        Ok(())
+    } else {
+        Err(unconfirmed)
+    }
 }
 
 type WrapKeyCache = std::sync::Mutex<Option<WrapKey>>;
@@ -1127,7 +1155,7 @@ fn load_stored() -> Result<Option<StoredIdentity>, String> {
                 tracing::warn!(
                     "device identity is unreadable: the wrap key is absent from the system keychain"
                 );
-                return Ok(None);
+                return Err(keychain_unavailable_error(SEALED_STATE_WITHOUT_WRAP_KEY));
             }
             Some(wrap_key) => {
                 return match open_sealed_identity(&wrap_key, &data) {
@@ -3695,6 +3723,34 @@ mod wrap_key_fallback_tests {
         assert!(err.starts_with(KEYCHAIN_UNAVAILABLE_ERROR), "{err}");
         assert!(err.contains("ERROR_NO_SUCH_LOGON_SESSION"), "{err}");
         assert!(stores.protected.borrow().is_none());
+    }
+
+    #[test]
+    fn a_missing_keyring_entry_never_replaces_a_key_that_sealed_files_need() {
+        let mut stores = FakeStores::new(KeyringMode::Working, ProtectedMode::Memory);
+        stores.sealed_state = true;
+        let err = select_or_create_wrap_key(&stores).unwrap_err();
+
+        assert!(err.starts_with(KEYCHAIN_UNAVAILABLE_ERROR), "{err}");
+        assert!(stores.keyring.borrow().is_none());
+        assert!(stores.protected.borrow().is_none());
+    }
+
+    #[test]
+    fn a_new_key_the_keyring_drops_is_kept_in_the_protected_file() {
+        let stores = FakeStores::new(KeyringMode::WriteLost, ProtectedMode::Memory);
+        let created = select_or_create_wrap_key(&stores).unwrap();
+
+        assert_eq!(*stores.protected.borrow(), Some(*created));
+        assert_eq!(*select_wrap_key(&stores).unwrap().unwrap(), *created);
+    }
+
+    #[test]
+    fn a_new_key_the_keyring_drops_is_never_used_without_another_store() {
+        let stores = FakeStores::new(KeyringMode::WriteLost, ProtectedMode::Unsupported);
+        let err = select_or_create_wrap_key(&stores).unwrap_err();
+
+        assert!(err.starts_with(KEYCHAIN_STORE_FAILED_ERROR), "{err}");
     }
 
     #[test]
