@@ -282,9 +282,40 @@ fn sig_target(i: &[u8]) -> IResult<&[u8], SubpacketData> {
 /// Parse an Embedded Signature subpacket
 /// Ref: https://www.rfc-editor.org/rfc/rfc9580.html#name-embedded-signature
 fn embedded_sig(i: &[u8]) -> IResult<&[u8], SubpacketData> {
+    let Some(_guard) = EmbeddedDepthGuard::enter() else {
+        return Err(nom::Err::Error(crate::errors::Error::InvalidInput));
+    };
     map(parse(Version::New), |sig| {
         SubpacketData::EmbeddedSignature(Box::new(sig))
     })(i)
+}
+
+const MAX_EMBEDDED_SIGNATURE_DEPTH: usize = 8;
+
+thread_local! {
+    static EMBEDDED_SIGNATURE_DEPTH: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+struct EmbeddedDepthGuard;
+
+impl EmbeddedDepthGuard {
+    fn enter() -> Option<Self> {
+        EMBEDDED_SIGNATURE_DEPTH.with(|depth| {
+            let current = depth.get();
+            if current >= MAX_EMBEDDED_SIGNATURE_DEPTH {
+                None
+            } else {
+                depth.set(current + 1);
+                Some(EmbeddedDepthGuard)
+            }
+        })
+    }
+}
+
+impl Drop for EmbeddedDepthGuard {
+    fn drop(&mut self) {
+        EMBEDDED_SIGNATURE_DEPTH.with(|depth| depth.set(depth.get().saturating_sub(1)));
+    }
 }
 
 /// Parse an Issuer Fingerprint subpacket

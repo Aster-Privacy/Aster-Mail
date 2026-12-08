@@ -126,6 +126,10 @@ impl Decryptor for SecretKey {
 
                 // derive shared secret
                 let shared_secret = our_secret.diffie_hellman(&their_public);
+                ensure!(
+                    shared_secret.was_contributory(),
+                    "non-contributory shared secret"
+                );
 
                 shared_secret.to_bytes().to_vec()
             }
@@ -466,6 +470,10 @@ pub fn encrypt<R: CryptoRng + Rng>(
 
             // derive shared secret
             let shared_secret = our_secret.diffie_hellman(&their_public);
+            ensure!(
+                shared_secret.was_contributory(),
+                "non-contributory shared secret"
+            );
 
             // Encode public point: prefix with 0x40
             let mut encoded_public = Vec::with_capacity(33);

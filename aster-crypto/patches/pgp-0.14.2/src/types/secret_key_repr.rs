@@ -121,6 +121,7 @@ impl SecretKeyRepr {
 
         match typ {
             EskType::V3_4 => {
+                ensure!(!decrypted_key.is_empty(), "empty session key");
                 let sym_alg = SymmetricKeyAlgorithm::from(decrypted_key[0]);
                 ensure!(
                     sym_alg != SymmetricKeyAlgorithm::Plaintext,

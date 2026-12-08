@@ -7,7 +7,7 @@ use base64::engine::{general_purpose::STANDARD, Engine as _};
 use buffer_redux::BufReader;
 use byteorder::{BigEndian, ByteOrder};
 use nom::branch::alt;
-use nom::bytes::streaming::{tag, take_until1};
+use nom::bytes::streaming::tag;
 use nom::bytes::streaming::{take, take_until};
 use nom::character::streaming::{alphanumeric1, digit1, line_ending, not_line_ending, space0};
 use nom::combinator::{complete, map, map_res, opt, success, value};
@@ -184,29 +184,21 @@ fn armor_header_line(i: &[u8]) -> IResult<&[u8], BlockType> {
 
 /// Parses a single key value pair, for the header.
 fn key_value_pair(i: &[u8]) -> IResult<&[u8], (&str, &str)> {
-    let (i, key) = map_res(
-        alt((
-            complete(take_until1(":\r\n")),
-            complete(take_until1(":\n")),
-            complete(take_until1(": ")),
-        )),
-        str::from_utf8,
-    )(i)?;
+    let (rest, line) = terminated(not_line_ending, line_ending)(i)?;
+    let invalid = || nom::Err::Error(nom::error::Error::new(i, nom::error::ErrorKind::Tag));
 
-    // consume the ":"
-    let (i, _) = tag(":")(i)?;
-    let (i, t) = alt((tag(" "), line_ending))(i)?;
-
-    let (i, value) = if t == b" " {
-        let (i, value) = map_res(not_line_ending, str::from_utf8)(i)?;
-        let (i, _) = line_ending(i)?;
-        (i, value)
-    } else {
-        // empty value
-        (i, "")
+    let (key, value) = match line.windows(2).position(|w| w == b": ") {
+        Some(pos) => (&line[..pos], &line[pos + 2..]),
+        None => (line.strip_suffix(b":").ok_or_else(invalid)?, &b""[..]),
     };
+    if key.is_empty() {
+        return Err(invalid());
+    }
 
-    Ok((i, (key, value)))
+    let key = str::from_utf8(key).map_err(|_| invalid())?;
+    let value = str::from_utf8(value).map_err(|_| invalid())?;
+
+    Ok((rest, (key, value)))
 }
 
 /// Parses a list of key value pairs.
