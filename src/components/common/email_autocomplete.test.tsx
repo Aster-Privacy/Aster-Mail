@@ -411,3 +411,12 @@ describe("email autocomplete pasting a recipient list", () => {
     expect(get_input().value).toBe("typo@");
   });
 });
+
+describe("email autocomplete spell checking", () => {
+  it("never checks spelling in the recipient field", () => {
+    render_input([JOANN]);
+
+    expect(get_input().getAttribute("spellcheck")).toBe("false");
+    expect(get_input().getAttribute("autocorrect")).toBe("off");
+  });
+});

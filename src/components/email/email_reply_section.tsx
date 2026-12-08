@@ -50,6 +50,7 @@ import { ButtonSpinner } from "@/components/ui/spinner";
 import { record_review_prompt_action } from "@/lib/review_prompt";
 import { get_undo_send_delay_ms } from "@/services/send_queue";
 import { with_caret_block } from "@/lib/signature_html";
+import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
 
 type SendState = "idle" | "queued" | "sending" | "sent" | "error";
 
@@ -69,6 +70,7 @@ export function EmailReplySection({
   set_reply_text,
 }: EmailReplySectionProps) {
   const { t } = use_i18n();
+  const spellcheck = use_compose_spellcheck();
   const { user } = use_auth();
   const { preferences } = use_preferences();
   const { default_signature, get_formatted_signature } = use_signatures();
@@ -402,6 +404,7 @@ export function EmailReplySection({
               disabled={is_disabled}
               placeholder={t("mail.write_reply")}
               rows={3}
+              spellCheck={spellcheck}
               value={reply_text}
               onChange={(e) => set_reply_text(e.target.value)}
             />

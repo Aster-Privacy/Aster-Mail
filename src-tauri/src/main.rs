@@ -51,6 +51,8 @@ mod window_fit;
 #[cfg(windows)]
 mod window_show_watch;
 #[cfg(all(unix, not(target_os = "macos")))]
+mod spell_check;
+#[cfg(all(unix, not(target_os = "macos")))]
 mod webview_recovery;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod window_repaint;
@@ -1161,6 +1163,8 @@ fn main() {
             window_show_watch::watch(&main_window);
             #[cfg(all(unix, not(target_os = "macos")))]
             webview_recovery::watch(&main_window);
+            #[cfg(all(unix, not(target_os = "macos")))]
+            spell_check::enable(&main_window);
 
             window_fit::fit_to_work_area(
                 &main_window,

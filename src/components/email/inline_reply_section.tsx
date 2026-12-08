@@ -73,6 +73,7 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { plan_reply_cancel } from "@/components/email/reply_cancel_outcome";
 import { play_iconic_sound } from "@/services/iconic_sounds";
 import { safe_sender_name } from "@/lib/sender_trust_store";
+import { use_compose_spellcheck } from "@/hooks/use_compose_spellcheck";
 
 type SendState = "idle" | "queued" | "sending" | "sent" | "error";
 
@@ -125,6 +126,7 @@ export const InlineReplySection = forwardRef<
   ref,
 ) {
   const { t } = use_i18n();
+  const spellcheck = use_compose_spellcheck();
   const { user } = use_auth();
   const { preferences } = use_preferences();
   const { default_signature, get_formatted_signature } = use_signatures();
@@ -776,6 +778,7 @@ export const InlineReplySection = forwardRef<
                 disabled={is_disabled}
                 placeholder={t("mail.write_reply")}
                 rows={4}
+                spellCheck={spellcheck}
                 value={reply_text}
                 onChange={(e) => set_reply_text(e.target.value)}
                 onKeyDown={handle_key_down}
