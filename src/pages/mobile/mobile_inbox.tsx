@@ -93,6 +93,7 @@ import { empty_trash } from "@/services/api/mail";
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
+import { restore_detail_rows } from "@/hooks/restore_detail_rows";
 import { invalidate_mail_cache } from "@/hooks/email_list_cache";
 import {
   invalidate_mail_stats,
@@ -807,11 +808,36 @@ function MobileInbox({
     });
   }, [get_selected_emails, actions, exit_selection_mode, run_bulk_action]);
 
+  const rows_in_flight = useRef(new Set<string>());
+  const begin_row_action = useCallback((id: string): boolean => {
+    if (rows_in_flight.current.has(id)) return false;
+    rows_in_flight.current.add(id);
+
+    return true;
+  }, []);
+  const end_row_action = useCallback((id: string): void => {
+    rows_in_flight.current.delete(id);
+  }, []);
+
   const handle_archive = useCallback(
     async (email: InboxEmail) => {
-      const success = email.is_archived
-        ? await actions.unarchive_email(email)
-        : await actions.archive_email(email);
+      if (!begin_row_action(email.id)) return;
+
+      const keeps_row = email.is_archived
+        ? unarchive_keeps_row(current_view)
+        : archive_keeps_row(current_view);
+
+      if (keeps_row) {
+        update_email(email.id, { is_archived: !email.is_archived });
+      } else {
+        remove_email(email.id);
+      }
+
+      const success = await (
+        email.is_archived
+          ? actions.unarchive_email(email)
+          : actions.archive_email(email)
+      ).finally(() => end_row_action(email.id));
 
       if (success) {
         if (!email.is_archived) {
@@ -823,19 +849,14 @@ function MobileInbox({
           );
         }
 
-        const keeps_row = email.is_archived
-          ? unarchive_keeps_row(current_view)
-          : archive_keeps_row(current_view);
-
-        if (keeps_row) {
-          update_email(email.id, { is_archived: !email.is_archived });
-        } else {
-          remove_email(email.id);
-        }
-
         return;
       }
 
+      if (keeps_row) {
+        update_email(email.id, { is_archived: email.is_archived });
+      } else {
+        restore_detail_rows([email.id], { is_archived: email.is_archived });
+      }
       show_toast(
         email.is_archived
           ? t("common.failed_to_unarchive_emails")
@@ -843,7 +864,15 @@ function MobileInbox({
         "error",
       );
     },
-    [actions, remove_email, update_email, current_view, t],
+    [
+      actions,
+      remove_email,
+      update_email,
+      current_view,
+      t,
+      begin_row_action,
+      end_row_action,
+    ],
   );
 
   const handle_delete = useCallback(
@@ -867,17 +896,23 @@ function MobileInbox({
       if (is_list_email_in_trash(email, current_view)) {
         request_permanent_delete(() => run_permanent_delete([email]));
       } else {
-        const ok = await actions.delete_email(email);
+        if (!begin_row_action(email.id)) return;
+        remove_email(email.id);
 
-        if (ok) {
-          remove_email(email.id);
-        } else {
+        const ok = await actions
+          .delete_email(email)
+          .finally(() => end_row_action(email.id));
+
+        if (!ok) {
+          restore_detail_rows([email.id], { is_trashed: false });
           show_toast(t("common.failed_to_delete_emails"), "error");
         }
       }
     },
     [
       actions,
+      begin_row_action,
+      end_row_action,
       remove_email,
       current_view,
       is_drafts_view,

@@ -54,6 +54,8 @@ import {
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
+import { begin_detail_action } from "@/lib/detail_action_gate";
+import { restore_detail_rows } from "@/hooks/restore_detail_rows";
 import {
   MAIL_EVENTS,
   emit_mail_item_updated,
@@ -214,8 +216,10 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
 
   const handle_archive = useCallback(async () => {
     if (!deps.email_id || deps.is_archive_loading) return;
+    if (!begin_detail_action()) return;
 
-    deps.set_is_archive_loading(true);
+    const acted_id = deps.email_id;
+
     deps.set_is_archive_confirm_open(false);
 
     const is_read =
@@ -229,37 +233,39 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
 
     if (deltas) apply_stat_deltas(deltas);
 
-    const result = await batch_archive({ ids: [deps.email_id], tier: "hot" });
+    const destination = deps.get_next_email_destination();
 
-    deps.set_is_archive_loading(false);
+    emit_mail_items_removed({ ids: [acted_id], action: "archive" });
+    deps.navigate(destination);
+
+    const result = await batch_archive({ ids: [acted_id], tier: "hot" });
 
     if (result.data?.success) {
-      await bulk_update_metadata_by_ids([deps.email_id], {
+      await bulk_update_metadata_by_ids([acted_id], {
         is_archived: true,
       });
-      emit_mail_items_removed({ ids: [deps.email_id] });
       show_action_toast({
         message: deps.t("common.message_archived"),
         action_type: "archive",
-        email_ids: [deps.email_id],
+        email_ids: [acted_id],
         on_undo: async () => {
-          const undo_result = await batch_unarchive({ ids: [deps.email_id!] });
+          const undo_result = await batch_unarchive({ ids: [acted_id] });
 
           if (undo_result.error || !undo_result.data?.success) {
             throw new Error("undo unarchive failed");
           }
           if (deltas) revert_stat_deltas(deltas);
-          await bulk_update_metadata_by_ids([deps.email_id!], {
+          await bulk_update_metadata_by_ids([acted_id], {
             is_archived: false,
           });
-          reindex_ids([deps.email_id!]);
-          emit_mail_item_updated({ id: deps.email_id!, is_archived: false });
+          reindex_ids([acted_id]);
+          emit_mail_item_updated({ id: acted_id, is_archived: false });
           window.dispatchEvent(new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH));
         },
       });
-      deps.navigate(deps.get_next_email_destination());
     } else {
       if (deltas) revert_stat_deltas(deltas);
+      restore_detail_rows([acted_id], { is_archived: false });
       show_toast(deps.t("common.failed_to_archive_emails"), "error");
     }
   }, [
@@ -340,7 +346,9 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
     if (is_mail_item_in_trash(deps.mail_item)) {
       await request_permanent_delete(deps.email_id);
     } else {
-      deps.set_is_trash_loading(true);
+      if (!begin_detail_action()) return;
+      const acted_id = deps.email_id;
+      const acted_item = deps.mail_item;
       const is_read =
         deps.email?.is_read ?? deps.mail_item.metadata?.is_read !== false;
       const deltas = compute_trash_deltas({
@@ -350,28 +358,30 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
 
       apply_stat_deltas(deltas);
 
+      const destination = deps.get_next_email_destination();
+
+      emit_mail_items_removed({ ids: [acted_id] });
+      deps.navigate(destination);
+
       const result = await update_item_metadata(
-        deps.email_id,
+        acted_id,
         {
-          encrypted_metadata: deps.mail_item.encrypted_metadata,
-          metadata_nonce: deps.mail_item.metadata_nonce,
-          metadata_version: deps.mail_item.metadata_version,
+          encrypted_metadata: acted_item.encrypted_metadata,
+          metadata_nonce: acted_item.metadata_nonce,
+          metadata_version: acted_item.metadata_version,
         },
         { is_trashed: true },
       );
 
-      deps.set_is_trash_loading(false);
-
       if (result.success) {
-        remove_email_from_view_cache(deps.email_id);
-        emit_mail_items_removed({ ids: [deps.email_id] });
+        remove_email_from_view_cache(acted_id);
         show_action_toast({
           message: deps.t("common.message_moved_to_trash"),
           action_type: "trash",
-          email_ids: [deps.email_id],
+          email_ids: [acted_id],
           on_undo: async () => {
             const undo_result = await update_item_metadata(
-              deps.email_id!,
+              acted_id,
               {
                 encrypted_metadata: result.encrypted?.encrypted_metadata,
                 metadata_nonce: result.encrypted?.metadata_nonce,
@@ -381,16 +391,16 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
 
             if (!undo_result.success) throw new Error("undo trash failed");
             revert_stat_deltas(deltas);
-            reindex_ids([deps.email_id!]);
-            emit_mail_item_updated({ id: deps.email_id!, is_trashed: false });
+            reindex_ids([acted_id]);
+            emit_mail_item_updated({ id: acted_id, is_trashed: false });
             window.dispatchEvent(
               new CustomEvent(MAIL_EVENTS.MAIL_SOFT_REFRESH),
             );
           },
         });
-        deps.navigate(deps.get_next_email_destination());
       } else {
         revert_stat_deltas(deltas);
+        restore_detail_rows([acted_id], { is_trashed: false });
         show_toast(deps.t("common.failed_to_delete_emails"), "error");
       }
     }
