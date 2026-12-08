@@ -34,6 +34,7 @@ import {
   re_trigger_keys_ready,
 } from "./crypto/memory_key_store";
 import { zero_uint8_array } from "./crypto/secure_memory";
+import { recover_storage_keys_from_history } from "./crypto/vault_key_recovery";
 import { imported_attachments_locked } from "./imported_attachment_meta";
 import {
   LOCKED_DATA_CHANGED_EVENT,
@@ -206,6 +207,14 @@ export async function recover_locked_data(
   } catch (caught) {
     result.failed = true;
     ignore_error("services/locked_data:restore_key_sets", caught);
+  }
+
+  try {
+    const storage = await recover_storage_keys_from_history(password);
+
+    result.restored_key_sets += storage.recovered;
+  } catch (caught) {
+    ignore_error("services/locked_data:recover_storage_keys", caught);
   }
 
   try {

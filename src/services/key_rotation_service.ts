@@ -42,6 +42,7 @@ import {
 } from "@/services/crypto/ratchet_manager";
 import { clear_all_ratchet_states } from "@/services/crypto/ratchet_state_store";
 import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fingerprints";
+import { collect_storage_key_ids } from "@/services/crypto/storage_key_ids";
 import {
   get_identity_key_status,
   rotate_identity_key,
@@ -473,6 +474,12 @@ export async function perform_key_rotation(
 
     if (vault_key_fingerprints.length) {
       request.vault_key_fingerprints = vault_key_fingerprints;
+    }
+
+    const storage_key_ids = collect_storage_key_ids(new_vault);
+
+    if (storage_key_ids) {
+      request.storage_key_ids = storage_key_ids;
     }
 
     const submitted = await submit_identity_rotation(

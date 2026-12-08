@@ -80,6 +80,9 @@ import {
   matches_stored_code,
 } from "@/services/crypto/recovery_key";
 import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
+import { carry_missing_storage_keys } from "@/services/crypto/storage_key_union";
+import { collect_storage_key_ids } from "@/services/crypto/storage_key_ids";
+import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fingerprints";
 import {
   current_recovery_backup_binding,
   current_share_set_context,
@@ -382,17 +385,23 @@ export function RecoveryCodesModal({
         };
       }
 
-      const updated_vault = {
-        ...latest.vault,
-        vault_format: latest_vault_format(latest),
-        recovery_codes: new_codes,
-        ...(binding
-          ? {
-              recovery_backup_generation: binding.generation,
-              recovery_backup_v2: true,
-            }
-          : {}),
-      };
+      const updated_vault = carry_missing_storage_keys(
+        {
+          ...latest.vault,
+          vault_format: latest_vault_format(latest),
+          recovery_codes: new_codes,
+          ...(binding
+            ? {
+                recovery_backup_generation: binding.generation,
+                recovery_backup_v2: true,
+              }
+            : {}),
+        },
+        [get_vault_from_memory()],
+      );
+      const vault_key_fingerprints =
+        await collect_vault_key_fingerprints(updated_vault);
+      const storage_key_ids = collect_storage_key_ids(updated_vault);
       const new_backup = await encrypt_vault_backup(
         await build_backup_vault(updated_vault, passphrase),
         recovery_key,
@@ -422,6 +431,8 @@ export function RecoveryCodesModal({
             encrypted_vault: sealed.encrypted_vault,
             vault_nonce: sealed.vault_nonce,
             vault_format: updated_vault.vault_format,
+            ...(vault_key_fingerprints.length ? { vault_key_fingerprints } : {}),
+            ...(storage_key_ids ? { storage_key_ids } : {}),
             ...(latest.vault_sha256
               ? { expected_vault_sha256: latest.vault_sha256 }
               : {}),

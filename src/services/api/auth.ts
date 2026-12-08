@@ -237,6 +237,7 @@ interface ChangePasswordRequest {
   unreadable_alias_ids?: string[];
   new_password_strength_tier?: number;
   vault_key_fingerprints?: string[];
+  storage_key_ids?: { current: string; retained: string[] };
   vault_kdf_iterations?: number;
   keep_device_lock_id?: string;
   expected_vault_sha256?: string;

@@ -129,15 +129,23 @@ export function envelope_v2_keys_from_vault(
 
   if (current) keys.push(current);
 
-  for (const entry of without_retired_keks(vault.legacy_keks)) {
+  const seen = new Set<string>(vault.data_kek ? [vault.data_kek] : []);
+  const candidates = [
+    ...(vault.storage_rekey?.prior_keys ?? []),
+    ...without_retired_keks(vault.legacy_keks).map((entry) => entry?.k),
+  ];
+
+  for (const encoded of candidates) {
     if (
-      !entry?.k ||
-      is_public_mail_kek(entry.k) ||
-      is_server_known_encoded(entry.k, vault)
+      !encoded ||
+      seen.has(encoded) ||
+      is_public_mail_kek(encoded) ||
+      is_server_known_encoded(encoded, vault)
     )
       continue;
+    seen.add(encoded);
 
-    const legacy = decode_key(entry.k);
+    const legacy = decode_key(encoded);
 
     if (legacy) keys.push(legacy);
   }

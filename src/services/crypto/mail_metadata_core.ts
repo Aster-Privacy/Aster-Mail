@@ -26,7 +26,11 @@ import {
   type EncryptedBlob,
 } from "./envelope";
 import { MAIL_METADATA_CONTEXT } from "./constants";
-import { get_storage_write_key_bytes, load_storage_write_key_bytes } from "./storage_write_key";
+import {
+  get_storage_fallback_key_bytes,
+  get_storage_write_key_bytes,
+  load_storage_write_key_bytes,
+} from "./storage_write_key";
 import { zero_uint8_array } from "./secure_memory";
 
 export const SERVER_FLAG_FIELDS = [
@@ -124,17 +128,52 @@ export async function decrypt_mail_metadata(
       version: metadata_version ?? 1,
     };
 
-    return await decrypt_metadata<MailItemMetadata>(
-      blob,
-      master_key,
-      MAIL_METADATA_CONTEXT,
-    );
-  } catch {
-    return null;
+    const opened = await decrypt_with_key(blob, master_key);
+
+    if (opened) return opened;
+
+    return await decrypt_with_fallback_keys(blob);
   } finally {
     if (master_key instanceof Uint8Array) {
       zero_uint8_array(master_key);
     }
+  }
+}
+
+async function decrypt_with_key(
+  blob: EncryptedBlob,
+  key: Uint8Array,
+): Promise<MailItemMetadata | null> {
+  try {
+    return await decrypt_metadata<MailItemMetadata>(
+      blob,
+      key,
+      MAIL_METADATA_CONTEXT,
+    );
+  } catch {
+    return null;
+  }
+}
+
+async function decrypt_with_fallback_keys(
+  blob: EncryptedBlob,
+): Promise<MailItemMetadata | null> {
+  let fallback_keys: Uint8Array[] = [];
+
+  try {
+    fallback_keys = get_storage_fallback_key_bytes();
+
+    for (const key of fallback_keys) {
+      const opened = await decrypt_with_key(blob, key);
+
+      if (opened) return opened;
+    }
+
+    return null;
+  } catch {
+    return null;
+  } finally {
+    for (const key of fallback_keys) zero_uint8_array(key);
   }
 }
 
