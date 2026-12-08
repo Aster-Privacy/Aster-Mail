@@ -34,6 +34,7 @@ const target = {
   account_id: "account-1",
   uid: "event-uid@example.com",
   recurrence_id: null,
+  organizer: "host@example.com",
 };
 
 function stored_keys(): string[] {
@@ -132,5 +133,55 @@ describe("invite answers", () => {
     expect(answer_is_current(answer, "accepted", 2)).toBe(false);
     expect(answer_is_current(answer, "declined", 1)).toBe(false);
     expect(answer_is_current(null, "accepted", 0)).toBe(false);
+  });
+
+  it("keeps answers from different organizers apart", async () => {
+    await write_invite_answer(target, "accepted", 0);
+
+    expect(
+      await read_invite_answer({ ...target, organizer: "other@example.net" }),
+    ).toBeNull();
+    expect(
+      await read_invite_answer({ ...target, organizer: " HOST@example.com " }),
+    ).toMatchObject({ response: "accepted" });
+  });
+
+  it("keeps field boundaries in the answer key", async () => {
+    await write_invite_answer(
+      { ...target, uid: "a\u0000b", recurrence_id: "c" },
+      "accepted",
+      0,
+    );
+
+    expect(
+      await read_invite_answer({
+        ...target,
+        uid: "a",
+        recurrence_id: "b\u0000c",
+      }),
+    ).toBeNull();
+  });
+
+  it("ignores answers stored under the earlier key format", async () => {
+    const legacy = new TextEncoder().encode(
+      [target.account_id, target.uid, ""].join("\u0000"),
+    );
+    const digest = await crypto.subtle.digest("SHA-256", legacy);
+    const hex = Array.from(new Uint8Array(digest))
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+
+    localStorage.setItem(
+      `${INVITE_ANSWER_PREFIX}${hex}`,
+      JSON.stringify({ response: "declined", sequence: 0, at: 1 }),
+    );
+
+    expect(await read_invite_answer(target)).toBeNull();
+    await write_invite_answer(target, "accepted", 0);
+    expect(await read_invite_answer(target)).toMatchObject({
+      response: "accepted",
+    });
+    clear_invite_answers();
+    expect(stored_keys()).toHaveLength(0);
   });
 });

@@ -50,7 +50,22 @@ vi.mock("@/services/api/mail", () => ({
   get_mail_item: vi.fn(async () => ({ data: null })),
 }));
 
-const fetch_attachment_records = vi.fn(async (_id: string) => [] as unknown[]);
+let attached_ics = "";
+
+const fetch_attachment_records = vi.fn(async (id: string) =>
+  attached_ics.length > 0
+    ? ([
+        {
+          encrypted_meta: "meta",
+          meta_nonce: "nonce",
+          mail_item_id: id,
+          seq_num: 0,
+          encrypted_data: "data",
+          data_nonce: "nonce",
+        },
+      ] as unknown[])
+    : ([] as unknown[]),
+);
 
 vi.mock("@/services/attachment_preview_cache", () => ({
   fetch_attachment_records: (id: string) => fetch_attachment_records(id),
@@ -67,7 +82,6 @@ vi.mock("@/services/attachment_meta_cache", () => ({
   get_cached_attachment_meta: (id: string) => cached_meta.get(id) ?? null,
 }));
 
-let attached_ics = "";
 
 vi.mock("@/services/crypto/attachment_crypto", () => ({
   decrypt_attachment_meta: vi.fn(async () => ({
@@ -152,6 +166,17 @@ vi.mock("@/services/calendar/invite_store", async (import_original) => ({
   update_from_organizer: vi.fn(() => true),
 }));
 
+const ICS_ATTACHMENT = [{ name: "invite.ics", mime_type: "text/calendar" }];
+
+function attached(text: string): {
+  attachments: typeof ICS_ATTACHMENT;
+  has_attachment: boolean;
+} {
+  attached_ics = text;
+
+  return { attachments: ICS_ATTACHMENT, has_attachment: true };
+}
+
 function ics(lines: string[]): string {
   return [
     "BEGIN:VCALENDAR",
@@ -184,8 +209,10 @@ const { EXTERNAL_LINK_EVENT } = await import("@/utils/external_link_request");
 const { record_message_sender_identity } =
   await import("@/services/crypto/ratchet_verification_status");
 const { get_mail_item } = await import("@/services/api/mail");
-const { mail_item_provenance } =
+const { apply_reply, mail_item_provenance } =
   await import("@/services/calendar/invite_store");
+const { decrypt_attachment_meta } =
+  await import("@/services/crypto/attachment_crypto");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -243,6 +270,7 @@ async function tap(button: HTMLButtonElement): Promise<void> {
 }
 
 beforeEach(() => {
+  attached_ics = "";
   calendar_on = true;
   answers.clear();
   cached_meta.clear();
@@ -294,7 +322,7 @@ describe("CalendarInviteCard", () => {
 
   it("shows the title, three responses and a labeled group", async () => {
     const view = await render(
-      <CalendarInviteCard body={request("uid-1")} email_id="mail-1" />,
+      <CalendarInviteCard {...attached(request("uid-1"))} email_id="mail-1" />,
     );
     const card = view.querySelector('[data-testid="calendar-invite-card"]');
 
@@ -327,7 +355,7 @@ describe("CalendarInviteCard", () => {
 
     const view = await render(
       <CalendarInviteCard
-        body={request("uid-2")}
+        {...attached(request("uid-2"))}
         email_id="mail-2"
         sender_email="olivia@example.com"
       />,
@@ -367,7 +395,7 @@ describe("CalendarInviteCard", () => {
     send_reply.mockResolvedValueOnce(false);
 
     const view = await render(
-      <CalendarInviteCard body={request("uid-3")} email_id="mail-3" />,
+      <CalendarInviteCard {...attached(request("uid-3"))} email_id="mail-3" />,
     );
 
     await tap(response_button(view, "tentative"));
@@ -389,7 +417,7 @@ describe("CalendarInviteCard", () => {
     calendar_on = false;
 
     const view = await render(
-      <CalendarInviteCard body={request("uid-4")} email_id="mail-4" />,
+      <CalendarInviteCard {...attached(request("uid-4"))} email_id="mail-4" />,
     );
 
     expect(view.textContent).not.toContain("calendar.invite_card_add");
@@ -410,7 +438,7 @@ describe("CalendarInviteCard", () => {
     unmount();
 
     const reloaded = await render(
-      <CalendarInviteCard body={request("uid-4")} email_id="mail-4" />,
+      <CalendarInviteCard {...attached(request("uid-4"))} email_id="mail-4" />,
     );
 
     expect(
@@ -422,7 +450,7 @@ describe("CalendarInviteCard", () => {
     save_request_response.mockRejectedValueOnce(new Error("offline"));
 
     const view = await render(
-      <CalendarInviteCard body={request("uid-5")} email_id="mail-5" />,
+      <CalendarInviteCard {...attached(request("uid-5"))} email_id="mail-5" />,
     );
 
     await tap(response_button(view, "accepted"));
@@ -444,7 +472,7 @@ describe("CalendarInviteCard", () => {
   it("links only http and https meeting addresses", async () => {
     const safe = await render(
       <CalendarInviteCard
-        body={request("uid-6", ["LOCATION:https://meet.example.com/abc-def"])}
+        {...attached(request("uid-6", ["LOCATION:https://meet.example.com/abc-def"]))}
         email_id="mail-6"
       />,
     );
@@ -459,7 +487,7 @@ describe("CalendarInviteCard", () => {
 
     const unsafe = await render(
       <CalendarInviteCard
-        body={request("uid-7", ["LOCATION:javascript:alert(1)"])}
+        {...attached(request("uid-7", ["LOCATION:javascript:alert(1)"]))}
         email_id="mail-7"
       />,
     );
@@ -484,7 +512,7 @@ describe("CalendarInviteCard", () => {
       "END:VEVENT",
     ]);
     const view = await render(
-      <CalendarInviteCard body={body} email_id="mail-8" />,
+      <CalendarInviteCard {...attached(body)} email_id="mail-8" />,
     );
 
     expect(
@@ -509,7 +537,7 @@ describe("CalendarInviteCard", () => {
       "END:VEVENT",
     ]);
     const view = await render(
-      <CalendarInviteCard body={body} email_id="mail-9" />,
+      <CalendarInviteCard {...attached(body)} email_id="mail-9" />,
     );
 
     expect(view.textContent).toContain("calendar.invite_card_cancel");
@@ -569,9 +597,9 @@ describe("CalendarInviteCard", () => {
     try {
       const view = await render(
         <CalendarInviteCard
-          body={request("uid-20", [
+          {...attached(request("uid-20", [
             "LOCATION:https://meet.example.com/abc-def",
-          ])}
+          ]))}
           email_id="mail-20"
         />,
       );
@@ -596,7 +624,7 @@ describe("CalendarInviteCard", () => {
   it("warns when the organizer is not the sender and confirms before replying", async () => {
     const view = await render(
       <CalendarInviteCard
-        body={request("uid-21")}
+        {...attached(request("uid-21"))}
         email_id="mail-21"
         sender_email="assistant@example.net"
       />,
@@ -645,7 +673,7 @@ describe("CalendarInviteCard", () => {
   it("shows no organizer warning when the organizer sent the invite", async () => {
     const view = await render(
       <CalendarInviteCard
-        body={request("uid-22")}
+        {...attached(request("uid-22"))}
         email_id="mail-22"
         sender_email="Olivia@Example.com"
       />,
@@ -673,9 +701,90 @@ describe("CalendarInviteCard", () => {
     record_message_sender_identity("mail-23", "mismatch");
 
     await render(
-      <CalendarInviteCard body={request("uid-23")} email_id="mail-23" />,
+      <CalendarInviteCard {...attached(request("uid-23"))} email_id="mail-23" />,
     );
 
     expect(mail_item_provenance).toHaveBeenCalledWith(item, "mismatch");
+  });
+
+  it("ignores calendar text in the message body", async () => {
+    const view = await render(
+      <CalendarInviteCard
+        body={request("uid-30")}
+        email_id="mail-30"
+        html_content={`<pre>${request("uid-30")}</pre>`}
+      />,
+    );
+
+    expect(view.innerHTML).toBe("");
+    expect(fetch_attachment_records).not.toHaveBeenCalled();
+  });
+
+  it("ignores a body REPLY so nothing is applied", async () => {
+    const reply = ics([
+      "METHOD:REPLY",
+      "BEGIN:VEVENT",
+      "UID:uid-31",
+      "DTSTAMP:20261010T140000Z",
+      "DTSTART:20261012T130000Z",
+      "ORGANIZER:mailto:me@example.com",
+      "ATTENDEE;PARTSTAT=ACCEPTED:mailto:olivia@example.com",
+      "END:VEVENT",
+    ]);
+    const view = await render(
+      <CalendarInviteCard body={reply} email_id="mail-31" />,
+    );
+
+    expect(view.innerHTML).toBe("");
+    expect(apply_reply).not.toHaveBeenCalled();
+  });
+
+  it("reads only calendar parts, not other files named .ics", async () => {
+    vi.mocked(decrypt_attachment_meta).mockResolvedValueOnce({
+      filename: "invite.ics",
+      content_type: "application/octet-stream",
+      session_key: "session",
+      size_bytes: 100,
+    } as never);
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-32"))}
+        email_id="mail-32"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-accepted"]'),
+    ).toBeNull();
+  });
+
+  it("offers no response when the invitation lists no organizer", async () => {
+    const body = ics([
+      "METHOD:REQUEST",
+      "BEGIN:VEVENT",
+      "UID:uid-33",
+      "DTSTAMP:20261010T140000Z",
+      "DTSTART:20261012T130000Z",
+      "DTEND:20261012T140000Z",
+      "SUMMARY:Planning review",
+      "ATTENDEE;CN=Chair;ROLE=CHAIR:mailto:chair@example.net",
+      "ATTENDEE;CN=Me;PARTSTAT=NEEDS-ACTION:mailto:me@example.com",
+      "END:VEVENT",
+    ]);
+    const view = await render(
+      <CalendarInviteCard {...attached(body)} email_id="mail-33" />,
+    );
+
+    expect(view.textContent).toContain("Planning review");
+    expect(
+      view.querySelector('[data-testid="calendar-invite-accepted"]'),
+    ).toBeNull();
+    expect(view.textContent).not.toContain(
+      "calendar.invite_card_organizer_self",
+    );
+    expect(view.textContent).not.toContain(
+      "calendar.invite_card_organizer_label",
+    );
   });
 });

@@ -174,6 +174,10 @@ function ics_attachment(ics: string, method: ItipMethod): Attachment {
   };
 }
 
+export function header_safe(value: string): string {
+  return value.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, " ").trim();
+}
+
 function send_one(
   to: string,
   subject: string,
@@ -182,15 +186,20 @@ function send_one(
   sender_display_name?: string,
   sender?: InviteSender | null,
 ): Promise<boolean> {
+  const safe_display_name =
+    sender_display_name === undefined
+      ? undefined
+      : header_safe(sender_display_name);
+
   return new Promise((resolve) => {
     const id = queue_email(
       {
-        to: [to],
-        subject,
+        to: [header_safe(to)],
+        subject: header_safe(subject),
         body,
         is_plain_text: true,
         attachments: [attachment],
-        sender_display_name,
+        sender_display_name: safe_display_name,
         sender_email: sender?.email,
         sender_alias_hash: sender?.address_hash,
         on_complete: () => resolve(true),

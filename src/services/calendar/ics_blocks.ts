@@ -24,27 +24,38 @@ export function find_ics_blocks(
   limit: number,
 ): string[] {
   const blocks: string[] = [];
-  const begin_pattern = new RegExp(`BEGIN:${name}`, "gi");
-  const end_pattern = new RegExp(`END:${name}`, "gi");
+  const marker_pattern = new RegExp(
+    `(?<=^|[\\r\\n])(BEGIN|END):${name}[ \\t]*(?=[\\r\\n]|$)`,
+    "gi",
+  );
+  let depth = 0;
+  let start = -1;
 
   while (blocks.length < limit) {
-    const begin = begin_pattern.exec(text);
+    const marker = marker_pattern.exec(text);
 
-    if (!begin) {
+    if (!marker) {
       break;
     }
 
-    end_pattern.lastIndex = begin.index + begin[0].length;
-    const end = end_pattern.exec(text);
+    if (marker[1].toUpperCase() === "BEGIN") {
+      if (depth === 0) {
+        start = marker.index;
+      }
 
-    if (!end) {
-      break;
+      depth += 1;
+      continue;
     }
 
-    const stop = end.index + end[0].length;
+    if (depth === 0) {
+      continue;
+    }
 
-    blocks.push(text.slice(begin.index, stop));
-    begin_pattern.lastIndex = stop;
+    depth -= 1;
+
+    if (depth === 0) {
+      blocks.push(text.slice(start, marker.index + marker[0].length));
+    }
   }
 
   return blocks;
