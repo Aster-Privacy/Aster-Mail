@@ -233,9 +233,17 @@ export function use_auth_provider_state() {
   const switch_to_account = useCallback(
     async (account_id: string) => {
       if (account_index_routing_enabled()) {
-        const index = state.accounts.findIndex((a) => a.id === account_id);
+        if (account_id === get_tab_account_id()) return;
 
-        if (index === -1 || account_id === get_tab_account_id()) return;
+        let index = state.accounts.findIndex((a) => a.id === account_id);
+
+        if (index === -1) {
+          const stored_accounts = await get_all_accounts().catch(() => []);
+
+          index = stored_accounts.findIndex((a) => a.id === account_id);
+        }
+
+        if (index === -1) return;
 
         open_account_by_index(index);
 
