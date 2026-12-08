@@ -11184,6 +11184,7 @@ export const ja = {
     link_keys_locked_title: "キーリングがロックされています",
     link_keys_locked_description:
       "Aster Mail はこのデバイスの鍵をシステムのキーリングに保存していますが、キーリングを開けません。キーリングのロックを解除してから、もう一度お試しください。",
+    link_device_again: "このデバイスをもう一度リンク",
     link_keys_no_keyring_title: "利用できるキーリングがありません",
     link_keys_no_keyring_description:
       "Aster Mail はこのデバイスの鍵を保護するためにシステムのキーリングを必要としますが、保存できません。キーリングが設定され、ロックが解除されていることを確認してから、もう一度お試しください。Linux では、Secret Service を有効にした GNOME Keyring、KWallet、または KeePassXC を使用してください。",

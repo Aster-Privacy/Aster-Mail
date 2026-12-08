@@ -10086,6 +10086,7 @@ export interface AuthTranslations {
   link_device_failed: string;
   link_keys_locked_title: string;
   link_keys_locked_description: string;
+  link_device_again: string;
   link_keys_no_keyring_title: string;
   link_keys_no_keyring_description: string;
   link_keys_failed_title: string;

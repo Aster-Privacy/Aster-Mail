@@ -7107,6 +7107,7 @@ export const id: Translations = {
     link_keys_locked_title: "Keyring Anda terkunci",
     link_keys_locked_description:
       "Aster Mail menyimpan kunci perangkat ini di keyring sistem, tetapi tidak dapat membukanya. Buka kunci keyring, lalu coba lagi.",
+    link_device_again: "Tautkan perangkat ini lagi",
     link_keys_no_keyring_title: "Keyring tidak tersedia",
     link_keys_no_keyring_description:
       "Aster Mail memerlukan keyring sistem untuk melindungi kunci perangkat ini, tetapi tidak dapat menyimpannya. Pastikan keyring sudah disiapkan dan tidak terkunci, lalu coba lagi. Di Linux, gunakan GNOME Keyring, KWallet, atau KeePassXC dengan Secret Service aktif.",

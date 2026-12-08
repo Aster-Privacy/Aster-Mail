@@ -11523,6 +11523,7 @@ export const it = {
     link_keys_locked_title: "Il tuo portachiavi è bloccato",
     link_keys_locked_description:
       "Aster Mail conserva le chiavi di questo dispositivo nel portachiavi di sistema e non riesce ad aprirlo. Sblocca il portachiavi, poi riprova.",
+    link_device_again: "Collega di nuovo questo dispositivo",
     link_keys_no_keyring_title: "Nessun portachiavi disponibile",
     link_keys_no_keyring_description:
       "Aster Mail ha bisogno di un portachiavi di sistema per proteggere le chiavi di questo dispositivo e non riesce a salvarvi. Assicurati che un portachiavi sia configurato e sbloccato, poi riprova. Su Linux, usa GNOME Keyring, KWallet o KeePassXC con Secret Service attivo.",

@@ -101,7 +101,7 @@ import { take_post_switch_path } from "@/lib/post_switch_path";
 import {
   clear_device_session,
   forget_device_account,
-  keep_pairing_after_session_expiry,
+  keep_pairing_after_sign_out,
   mark_explicit_sign_out,
   release_device_after_sign_out,
   is_tauri,
@@ -854,7 +854,7 @@ export function use_auth_provider_state() {
       await sign_out_keeping_other_accounts(
         "common.session_expired_sign_in",
         "session_expired",
-        keep_pairing_after_session_expiry(),
+        keep_pairing_after_sign_out("session_expired"),
       );
     };
 
@@ -869,7 +869,7 @@ export function use_auth_provider_state() {
       await sign_out_keeping_other_accounts(
         "common.session_expired_sign_in",
         "session_expired",
-        keep_pairing_after_session_expiry(),
+        keep_pairing_after_sign_out("session_ended"),
       );
     };
 
@@ -895,7 +895,11 @@ export function use_auth_provider_state() {
       api_client.clear_auth_data();
       api_client.set_authenticated(false);
 
-      await sign_out_keeping_other_accounts(null);
+      await sign_out_keeping_other_accounts(
+        null,
+        undefined,
+        keep_pairing_after_sign_out("signed_out_elsewhere"),
+      );
     };
 
     const handle_session_revoked = async () => {

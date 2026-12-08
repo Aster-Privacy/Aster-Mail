@@ -11444,6 +11444,7 @@ export const pt_br = {
     link_keys_locked_title: "Seu chaveiro está bloqueado",
     link_keys_locked_description:
       "O Aster Mail guarda as chaves deste dispositivo no chaveiro do sistema e não consegue abri-lo. Desbloqueie o chaveiro e tente novamente.",
+    link_device_again: "Vincular este dispositivo novamente",
     link_keys_no_keyring_title: "Nenhum chaveiro disponível",
     link_keys_no_keyring_description:
       "O Aster Mail precisa de um chaveiro do sistema para proteger as chaves deste dispositivo e não consegue salvar nele. Verifique se há um chaveiro configurado e desbloqueado e tente novamente. No Linux, use GNOME Keyring, KWallet ou KeePassXC com o Secret Service ativado.",

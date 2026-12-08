@@ -10995,6 +10995,7 @@ export const ko = {
     link_keys_locked_title: "키링이 잠겨 있습니다",
     link_keys_locked_description:
       "Aster Mail은 이 기기의 키를 시스템 키링에 보관하지만 키링을 열 수 없습니다. 키링 잠금을 해제한 후 다시 시도하세요.",
+    link_device_again: "이 기기 다시 연결",
     link_keys_no_keyring_title: "사용할 수 있는 키링이 없습니다",
     link_keys_no_keyring_description:
       "Aster Mail은 이 기기의 키를 보호하기 위해 시스템 키링이 필요하지만 키링에 저장할 수 없습니다. 키링이 설정되어 있고 잠금이 해제되어 있는지 확인한 후 다시 시도하세요. Linux에서는 Secret Service를 켠 GNOME Keyring, KWallet 또는 KeePassXC를 사용하세요.",

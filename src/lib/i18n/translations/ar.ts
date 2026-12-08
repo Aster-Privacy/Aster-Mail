@@ -11270,6 +11270,7 @@ export const ar = {
     link_keys_locked_title: "سلسلة المفاتيح مقفلة",
     link_keys_locked_description:
       "يحفظ Aster Mail مفاتيح هذا الجهاز في سلسلة مفاتيح النظام ولا يمكنه فتحها. افتح قفل سلسلة المفاتيح، ثم أعد المحاولة.",
+    link_device_again: "ربط هذا الجهاز مرة أخرى",
     link_keys_no_keyring_title: "لا تتوفر سلسلة مفاتيح",
     link_keys_no_keyring_description:
       "يحتاج Aster Mail إلى سلسلة مفاتيح النظام لحماية مفاتيح هذا الجهاز ولا يمكنه الحفظ فيها. تأكد من إعداد سلسلة مفاتيح وفتح قفلها، ثم أعد المحاولة. على Linux، استخدم GNOME Keyring أو KWallet أو KeePassXC مع تفعيل Secret Service.",

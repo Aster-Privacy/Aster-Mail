@@ -33,6 +33,7 @@ import {
   init_desktop_device_auth,
   is_tauri,
   consume_pending_device_login,
+  erase_device_pairing,
   forget_device_account,
   resolve_current_account_device_id,
   clear_device_session,
@@ -323,6 +324,13 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
     set_init_key((k) => k + 1);
   }, []);
 
+  const link_device_again = useCallback(async () => {
+    await erase_device_pairing().catch((caught) =>
+      ignore_error("components/common/desktop_pair_gate:link_again", caught),
+    );
+    set_gate_state("pair");
+  }, []);
+
   useEffect(() => {
     const waiting =
       gate_state === "unavailable" ||
@@ -410,6 +418,15 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
                     onClick={() => set_gate_state("pair")}
                   >
                     {t("auth.sign_in")}
+                  </button>
+                )}
+                {gate_state === "keyring_locked" && (
+                  <button
+                    className="aster_btn aster_btn_secondary aster_btn_xl w-full mt-3"
+                    type="button"
+                    onClick={link_device_again}
+                  >
+                    {t("auth.link_device_again")}
                   </button>
                 )}
               </div>
