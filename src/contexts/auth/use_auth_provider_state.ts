@@ -788,7 +788,10 @@ export function use_auth_provider_state() {
       );
 
       if (!keep_accounts) {
-        await clear_local_auth_data({ keep_device_recovery: true });
+        await clear_local_auth_data({
+          keep_device_recovery: true,
+          keep_search_snapshots: keep_device_pairing,
+        });
 
         if (path === "/sign-in" || keep_device_pairing) return;
 
@@ -808,7 +811,12 @@ export function use_auth_provider_state() {
 
       stop_session_timeout();
       clear_vault_from_memory();
-      await with_timeout(clear_signed_out_account_caches(current_id), 3000);
+      await with_timeout(
+        clear_signed_out_account_caches(current_id, {
+          keep_search_snapshots: keep_device_pairing,
+        }),
+        3000,
+      );
 
       if (current_id) {
         await with_timeout(delete_category_index_for_account(current_id), 2000);

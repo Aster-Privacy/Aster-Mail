@@ -716,12 +716,15 @@ export function lock_all_folders(): number {
     zero_uint8_array(unlocked.folder_key);
   }
   clear_all_folder_unlock_records();
-  void purge_locked_folder_local_caches().catch(() => undefined);
 
   const locked_ids = new Set<string>([
     ...entries.map(([folder_id]) => folder_id),
     ...record_ids,
   ]);
+
+  if (locked_ids.size > 0) {
+    void purge_locked_folder_local_caches().catch(() => undefined);
+  }
 
   for (const folder_id of locked_ids) {
     dispatch_folder_locked(folder_id);

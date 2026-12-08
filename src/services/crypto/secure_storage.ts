@@ -27,6 +27,7 @@ import {
 import {
   delete_database as delete_encrypted_db,
   encrypted_clear_all,
+  encrypted_delete_where,
 } from "./encrypted_storage";
 import { zero_uint8_array } from "./secure_memory";
 import { clear_key_manager_state } from "./key_manager";
@@ -533,7 +534,15 @@ export function secure_clear_local_storage(): void {
   }
 }
 
-export async function wipe_all_storage(): Promise<void> {
+export interface WipeStorageOptions {
+  keep_encrypted_entry?: (key: string) => boolean;
+}
+
+export async function wipe_all_storage(
+  options: WipeStorageOptions = {},
+): Promise<void> {
+  const keep_entry = options.keep_encrypted_entry;
+
   clear_vault_from_memory();
 
   clear_secure_storage_cache();
@@ -566,16 +575,25 @@ export async function wipe_all_storage(): Promise<void> {
     ignore_error("services/crypto/secure_storage:wipe_all_storage", caught);
   }
 
-  try {
-    await encrypted_clear_all();
-  } catch (error) {
-    if (import.meta.env.DEV) console.error(error);
-  }
+  if (keep_entry) {
+    try {
+      await encrypted_delete_where((key) => !keep_entry(key));
+    } catch (error) {
+      if (import.meta.env.DEV) console.error(error);
+      await encrypted_clear_all().catch(() => undefined);
+    }
+  } else {
+    try {
+      await encrypted_clear_all();
+    } catch (error) {
+      if (import.meta.env.DEV) console.error(error);
+    }
 
-  try {
-    await delete_encrypted_db();
-  } catch (error) {
-    if (import.meta.env.DEV) console.error(error);
+    try {
+      await delete_encrypted_db();
+    } catch (error) {
+      if (import.meta.env.DEV) console.error(error);
+    }
   }
 
   try {

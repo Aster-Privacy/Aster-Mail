@@ -39,6 +39,7 @@ import {
   clear_cache,
   clear_all_switch_tokens,
   get_current_account,
+  get_current_account_id,
 } from "@/services/account_manager";
 import {
   clear_session,
@@ -52,6 +53,7 @@ import { clear_drafts_cache } from "@/hooks/use_drafts_list";
 import { clear_scheduled_cache } from "@/hooks/use_scheduled_emails";
 import { clear_recovery_email_cache } from "@/services/api/recovery_email";
 import { clear_search_index } from "@/hooks/use_search";
+import { snapshot_belongs_to } from "@/services/search_index_store";
 import { clear_never_correct_terms } from "@/services/search/spelling";
 import { lock_all_folders } from "@/hooks/use_protected_folder";
 import { clear_attachment_preview_cache } from "@/hooks/use_attachment_previews";
@@ -86,6 +88,7 @@ import { has_tauri_runtime } from "@/lib/tauri_runtime";
 export interface PurgeLocalDataOptions {
   erase_device_traces?: boolean;
   keep_device_recovery?: boolean;
+  keep_search_snapshots?: boolean;
 }
 
 export type PurgeOptions = PurgeLocalDataOptions;
@@ -188,7 +191,9 @@ export function drop_memory_secrets(): void {
   api_client.set_expected_user_id(null);
 }
 
-async function clear_local_caches(): Promise<void> {
+async function clear_local_caches(
+  keep_search_snapshots: boolean = false,
+): Promise<void> {
   clear_all_app_lock_data();
   for (const key of safe_local_keys()) {
     if (
@@ -220,7 +225,7 @@ async function clear_local_caches(): Promise<void> {
   clear_recovery_email_cache();
   clear_billing_cache();
   clear_family_cache();
-  clear_search_index();
+  clear_search_index(keep_search_snapshots ? "keep" : "all");
   clear_never_correct_terms();
   clear_session();
   clear_all_switch_tokens();
@@ -234,10 +239,37 @@ async function clear_local_caches(): Promise<void> {
   release_engines();
 }
 
+async function resolve_kept_snapshot_account(
+  keep_search_snapshots: boolean,
+): Promise<string | null> {
+  if (!keep_search_snapshots) return null;
+
+  return settle_within(get_current_account_id(), DEVICE_ID_CAPTURE_TIMEOUT_MS);
+}
+
+function storage_steps_keeping(account_id: string | null): readonly WipeStep[] {
+  if (!account_id) return STORAGE_STEPS;
+
+  return [
+    ["account_storage", () => storage_logout_all()],
+    [
+      "secure_storage",
+      () =>
+        wipe_all_storage({
+          keep_encrypted_entry: (key) => snapshot_belongs_to(key, account_id),
+        }),
+    ],
+  ];
+}
+
 async function sign_out_locally(
   keep_device_recovery: boolean,
+  keep_search_snapshots: boolean,
 ): Promise<boolean> {
   const failed: string[] = [];
+  const kept_account_id = await resolve_kept_snapshot_account(
+    keep_search_snapshots,
+  );
 
   drop_memory_secrets();
 
@@ -247,8 +279,8 @@ async function sign_out_locally(
     REMOTE_RELEASE_TIMEOUT_MS,
   );
 
-  await run_steps(STORAGE_STEPS, failed);
-  await clear_local_caches();
+  await run_steps(storage_steps_keeping(kept_account_id), failed);
+  await clear_local_caches(kept_account_id !== null);
   await run_steps(STORE_STEPS, failed);
   if (!keep_device_recovery) {
     await run_steps(DEVICE_RECOVERY_STEPS, failed);
@@ -425,5 +457,8 @@ export async function purge_all_local_data(
 ): Promise<boolean> {
   if (options.erase_device_traces) return (await erase_device_data()).complete;
 
-  return sign_out_locally(options.keep_device_recovery === true);
+  return sign_out_locally(
+    options.keep_device_recovery === true,
+    options.keep_search_snapshots === true,
+  );
 }

@@ -343,6 +343,25 @@ describe("lock all protected folders", () => {
     expect(count).toBe(0);
     expect(dispatched).toEqual([]);
   });
+
+  it("keeps local caches and the search index when nothing was unlocked", () => {
+    act(() => {
+      lock_all_folders();
+    });
+
+    expect(hoisted.purge).not.toHaveBeenCalled();
+  });
+
+  it("purges local caches after locking an unlocked folder", async () => {
+    await unlock(FOLDER_A);
+    hoisted.purge.mockClear();
+
+    act(() => {
+      lock_all_folders();
+    });
+
+    expect(hoisted.purge).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("lock on leave", () => {

@@ -166,6 +166,15 @@ describe("signing out one account clears its decrypted caches", () => {
     ]);
   });
 
+  it("keeps the saved search lists when the device stays paired", async () => {
+    await clear_signed_out_account_caches("acct-2", {
+      keep_search_snapshots: true,
+    });
+
+    expect(hoisted.snapshot_scopes).toEqual(["none"]);
+    expect(hoisted.deleted_accounts).toEqual(["acct-2"]);
+  });
+
   it("removes the saved images of the account that signed out", async () => {
     await clear_signed_out_account_caches("acct-2");
     await clear_signed_out_account_caches();
