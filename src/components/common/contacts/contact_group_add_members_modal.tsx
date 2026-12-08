@@ -104,7 +104,11 @@ export function ContactGroupAddMembersModal({
   const trimmed_query = query.trim();
 
   return (
-    <Modal is_open={!!group} on_close={is_saving ? () => {} : on_close} size="sm">
+    <Modal
+      is_open={!!group}
+      on_close={is_saving ? () => {} : on_close}
+      size="sm"
+    >
       <ModalHeader>
         <ModalTitle className="truncate">
           {t("common.add_members_title", { name: group?.name ?? "" })}
@@ -161,7 +165,6 @@ export function ContactGroupAddMembersModal({
                         avatar_url={contact.avatar_url}
                         email={contact.emails[0]}
                         name={name}
-                        profile_color={contact.profile_color}
                         size_px={32}
                       />
                       <span className="min-w-0 flex-1">

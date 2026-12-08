@@ -1304,7 +1304,6 @@ export function QuickContactsPanel({
                   avatar_url={detail_contact.avatar_url}
                   email={detail_contact.emails[0]}
                   name={display_name(detail_contact)}
-                  profile_color={detail_contact.profile_color}
                   size_px={64}
                 />
                 <div className="mt-3 flex min-w-0 max-w-full items-center gap-1.5">
@@ -1541,7 +1540,6 @@ export function QuickContactsPanel({
                                 avatar_url={contact.avatar_url}
                                 email={contact.emails[0]}
                                 name={display_name(contact)}
-                                profile_color={contact.profile_color}
                                 size_px={30}
                               />
                               <span

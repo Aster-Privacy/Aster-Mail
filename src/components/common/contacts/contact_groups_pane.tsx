@@ -664,7 +664,6 @@ export function ContactGroupsPane({
                         avatar_url={contact.avatar_url}
                         email={primary_email}
                         name={name}
-                        profile_color={contact.profile_color}
                         size_px={40}
                       />
                       <span className="min-w-0 flex-1">

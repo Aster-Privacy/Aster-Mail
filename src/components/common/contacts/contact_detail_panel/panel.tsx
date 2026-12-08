@@ -399,7 +399,6 @@ export function ContactDetailPanel({
                   className="ring-4 ring-surf-primary"
                   email={draft.email_entries?.[0]?.value}
                   name={`${draft.first_name || ""} ${draft.last_name || ""}`.trim()}
-                  profile_color={banner}
                   size_px={92}
                 />
                 <Tooltip tip={t("common.change_photo")}>

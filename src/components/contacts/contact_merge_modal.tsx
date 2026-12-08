@@ -288,7 +288,6 @@ export function ContactMergeModal({
                           avatar_url={contact.avatar_url}
                           email={contact.emails[0]}
                           name={name}
-                          profile_color={contact.profile_color}
                           size_px={32}
                         />
                         <div className="min-w-0 flex-1">

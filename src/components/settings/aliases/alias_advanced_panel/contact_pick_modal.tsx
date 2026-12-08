@@ -265,7 +265,6 @@ export function ContactPickModal({
             avatar_url={candidate.avatar_url}
             email={email.address}
             name={candidate.name || email.address}
-            profile_color={candidate.profile_color}
             size_px={32}
           />
         )}
@@ -331,7 +330,6 @@ export function ContactPickModal({
             avatar_url={candidate.avatar_url}
             email={candidate.emails[0].address}
             name={candidate.name || candidate.emails[0].address}
-            profile_color={candidate.profile_color}
             size_px={32}
           />
           <span className="min-w-0 flex-1">
