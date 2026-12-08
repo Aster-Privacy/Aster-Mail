@@ -78,8 +78,7 @@ export function use_mobile_sign_in() {
     is_authenticated &&
     !!current_account_id &&
     !is_adding_account &&
-    !reauth_account_id &&
-    !location.state?.from;
+    !reauth_account_id;
 
   const preloaded = useRef(false);
 
