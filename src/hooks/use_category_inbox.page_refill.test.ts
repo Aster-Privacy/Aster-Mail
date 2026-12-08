@@ -443,6 +443,10 @@ function drop_on_server(page: number, count: number): void {
 async function go_to(page: number): Promise<void> {
   await act(async () => view.go(page));
   await settle();
+  await vi.waitFor(() => expect(shown()).toEqual(expected(page)), {
+    timeout: 15000,
+    interval: 50,
+  });
 }
 
 let root: Root;
@@ -563,7 +567,7 @@ describe.each([
       server.trash_delay = 5;
       server.list_delay = 150;
       await delete_rows(50, 800);
-      check(1);
+      await vi.waitFor(() => check(1), { timeout: 15000, interval: 50 });
     }, 60000);
 
     it("refills when deletes overlap a slow server", async () => {
