@@ -69,12 +69,17 @@ async function open_native_envelope(
   sealed: Uint8Array,
   device_id: string,
 ): Promise<Uint8Array> {
-  const opened = await invoke<string>("device_unseal_vault_envelope", {
+  await invoke<void>("device_unseal_vault_envelope", {
     envelopeB64: base64url_encode(sealed),
     deviceId: device_id,
   });
+  const stored = await invoke<string | null>("device_get_stored_passphrase", {
+    deviceId: device_id,
+  });
 
-  return base64url_decode(opened);
+  if (!stored) throw new Error("passphrase_null");
+
+  return base64url_decode(stored);
 }
 
 function same_bytes(a: Uint8Array, b: Uint8Array): boolean {

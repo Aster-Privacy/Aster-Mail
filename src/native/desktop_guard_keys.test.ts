@@ -116,6 +116,48 @@ describe("desktop guard keys", () => {
     });
   });
 
+  it("reads the approved passphrase back after the native unseal stores it", async () => {
+    const passphrase = new TextEncoder().encode("approved passphrase");
+    let stored: string | null = null;
+
+    invoke_mock.mockImplementation(async (cmd: string) => {
+      if (cmd === "device_get_pubkeys") return pubkeys();
+      if (cmd === "device_unseal_vault_envelope") {
+        stored = base64url_encode(passphrase);
+
+        return null;
+      }
+      if (cmd === "device_get_stored_passphrase") return stored;
+      throw new Error(cmd);
+    });
+    const device = await create_desktop_guard_device(USER, "Desk");
+    const sealed = Uint8Array.of(5, 6);
+    const opened = await device.open_envelope(sealed, "device-1");
+
+    expect(new TextDecoder().decode(opened)).toBe("approved passphrase");
+    expect(invoke_mock).toHaveBeenCalledWith("device_unseal_vault_envelope", {
+      envelopeB64: base64url_encode(sealed),
+      deviceId: "device-1",
+    });
+    expect(invoke_mock).toHaveBeenCalledWith("device_get_stored_passphrase", {
+      deviceId: "device-1",
+    });
+  });
+
+  it("fails when the native unseal stored no passphrase", async () => {
+    invoke_mock.mockImplementation(async (cmd: string) => {
+      if (cmd === "device_get_pubkeys") return pubkeys();
+      if (cmd === "device_unseal_vault_envelope") return null;
+      if (cmd === "device_get_stored_passphrase") return null;
+      throw new Error(cmd);
+    });
+    const device = await create_desktop_guard_device(USER, "Desk");
+
+    await expect(
+      device.open_envelope(Uint8Array.of(1), "device-1"),
+    ).rejects.toThrow("passphrase_null");
+  });
+
   it("drops the record when the native keys changed", async () => {
     await create_desktop_guard_device(USER, "Desk");
     invoke_mock.mockImplementation(async () => pubkeys(new Uint8Array(32).fill(4)));
