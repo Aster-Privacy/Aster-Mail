@@ -135,11 +135,11 @@ export function AppSwitcher() {
           <DatedCalendarImage className="h-9 w-9" kind="app" />
         )}
       </span>
-      <span className="flex flex-1 flex-col">
-        <span className="whitespace-nowrap text-[14px] font-medium leading-5 text-txt-primary">
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[14px] font-medium leading-5 text-txt-primary">
           {app.label}
         </span>
-        <span className="whitespace-nowrap text-[12px] leading-4 text-txt-secondary">
+        <span className="truncate text-[12px] leading-4 text-txt-secondary">
           {app.description}
         </span>
       </span>
