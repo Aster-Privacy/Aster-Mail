@@ -30,6 +30,7 @@ import { ProcessingStep } from "./forgot_password/processing_step";
 import { NewCodesStep } from "./forgot_password/new_codes_step";
 import { ReviewSecurityStep } from "./forgot_password/review_security_step";
 import { EmailSentStep } from "./forgot_password/email_sent_step";
+import { GuardHeldStep } from "./forgot_password/guard_held_step";
 
 import { use_platform } from "@/hooks/use_platform";
 import { use_recovery_flow } from "@/pages/forgot_password/use_recovery_flow";
@@ -78,6 +79,7 @@ export default function MobileForgotPasswordPage() {
     codes_saved,
     set_codes_saved,
     review,
+    guard_held_until,
     recovered_address,
     handle_navigate_sign_in,
     email,
@@ -276,6 +278,15 @@ export default function MobileForgotPasswordPage() {
             }}
             reduce_motion={reduce_motion}
             resend_cooldown={resend_cooldown}
+          />
+        );
+
+      case "guard_held":
+        return (
+          <GuardHeldStep
+            held_until={guard_held_until}
+            on_navigate_sign_in={navigate_sign_in}
+            reduce_motion={reduce_motion}
           />
         );
 

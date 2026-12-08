@@ -43,6 +43,12 @@ interface ResetResult {
   status?: number;
   server_code?: string;
   data?: { success: boolean };
+  held?: {
+    id: string;
+    kind: "account_recovery";
+    apply_after: string;
+    skippable: boolean;
+  };
 }
 
 const reset_vault_state: { vault_kdf_iterations?: number } = {};
@@ -502,5 +508,53 @@ describe("password reset refuses a login salt this device cannot vouch for", () 
     );
     expect(get_reset_vault_mock).not.toHaveBeenCalled();
     expect(reset_password_mock).not.toHaveBeenCalled();
+  }, 30000);
+});
+
+describe("password reset with Aster Guard on", () => {
+  beforeEach(() => {
+    reset_level2_state();
+    delete reset_vault_state.vault_kdf_iterations;
+    stored_copy.sealed = null;
+    reset_password_mock.mockReset();
+    prepare_calls.length = 0;
+    vault_proof_mock.mockReset();
+    vault_proof_mock.mockResolvedValue("vault-proof");
+    get_reset_vault_mock.mockReset();
+  });
+
+  afterEach(() => {
+    act(() => {
+      root?.unmount();
+    });
+    container?.remove();
+    root = null;
+    container = null;
+  });
+
+  it("shows the recovery wait instead of a failure when Guard holds the reset", async () => {
+    reset_password_mock.mockResolvedValue({
+      status: 202,
+      held: {
+        id: "hold-1",
+        kind: "account_recovery",
+        apply_after: "2026-12-11T12:00:00Z",
+        skippable: false,
+      },
+    });
+
+    await reset_with_current_password();
+
+    await vi.waitFor(
+      () =>
+        expect(container!.textContent).toContain("guard.recovery_held_title"),
+      { timeout: 20000 },
+    );
+    expect(container!.textContent).not.toContain("auth.recovery_failed");
+    expect(
+      container!.querySelector(
+        'input[placeholder="auth.new_password_placeholder"]',
+      ),
+    ).toBeNull();
   }, 30000);
 });
