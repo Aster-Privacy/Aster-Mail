@@ -9865,6 +9865,12 @@ export const pt = {
     sidebar_move_section_down: "Mover {{name}} para baixo",
   },
   mail: {
+    move_to_to_field: "Mover para Para",
+    move_to_cc_field: "Mover para Cc",
+    move_to_bcc_field: "Mover para Bcc",
+    recipient_options: "Opções para {email}",
+    edit_recipient_address: "Editar endereço do destinatário",
+    remove_recipient: "Remover {email}",
     resize_reading_pane: "Redimensionar o painel de leitura",
     image_size_prompt_title: "Reduzir o tamanho das imagens nesta mensagem?",
     image_size_prompt_description:

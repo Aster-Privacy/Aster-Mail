@@ -9620,6 +9620,12 @@ export const ar = {
     sidebar_move_section_down: "نقل {{name}} لأسفل",
   },
   mail: {
+    move_to_to_field: "نقل إلى \"إلى\"",
+    move_to_cc_field: "نقل إلى \"نسخة\"",
+    move_to_bcc_field: "نقل إلى \"نسخة مخفية\"",
+    recipient_options: "خيارات {email}",
+    edit_recipient_address: "تعديل عنوان المستلم",
+    remove_recipient: "إزالة {email}",
     resize_reading_pane: "تغيير حجم جزء القراءة",
     image_size_prompt_title: "هل تريد تقليل حجم الصور في هذه الرسالة؟",
     image_size_prompt_description:

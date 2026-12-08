@@ -8704,6 +8704,12 @@ export const zh_CN = {
     sidebar_move_section_down: "下移{{name}}",
   },
   mail: {
+    move_to_to_field: "移至收件人",
+    move_to_cc_field: "移至抄送",
+    move_to_bcc_field: "移至密送",
+    recipient_options: "{email} 的选项",
+    edit_recipient_address: "编辑收件人地址",
+    remove_recipient: "移除 {email}",
     resize_reading_pane: "调整阅读窗格大小",
     image_size_prompt_title: "要缩小此邮件中的图片吗？",
     image_size_prompt_description:

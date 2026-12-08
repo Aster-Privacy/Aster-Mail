@@ -9676,6 +9676,12 @@ export const tr = {
     sidebar_move_section_down: "{{name}} öğesini aşağı taşı",
   },
   mail: {
+    move_to_to_field: "Kime alanına taşı",
+    move_to_cc_field: "Bilgi alanına taşı",
+    move_to_bcc_field: "Gizli alanına taşı",
+    recipient_options: "{email} için seçenekler",
+    edit_recipient_address: "Alıcı adresini düzenle",
+    remove_recipient: "{email} adresini kaldır",
     resize_reading_pane: "Okuma bölmesini yeniden boyutlandır",
     image_size_prompt_title: "Bu iletideki görsellerin boyutu küçültülsün mü?",
     image_size_prompt_description:

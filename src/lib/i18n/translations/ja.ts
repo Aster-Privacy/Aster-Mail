@@ -9528,6 +9528,12 @@ export const ja = {
     sidebar_move_section_down: "{{name}}を下に移動",
   },
   mail: {
+    move_to_to_field: "宛先に移動",
+    move_to_cc_field: "Ccに移動",
+    move_to_bcc_field: "Bccに移動",
+    recipient_options: "{email} のオプション",
+    edit_recipient_address: "受信者のアドレスを編集",
+    remove_recipient: "{email} を削除",
     resize_reading_pane: "閲覧ウィンドウのサイズを変更",
     image_size_prompt_title: "このメッセージの画像サイズを縮小しますか？",
     image_size_prompt_description:

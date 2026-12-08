@@ -9594,6 +9594,12 @@ export const hi = {
     sidebar_move_section_down: "{{name}} को नीचे ले जाएँ",
   },
   mail: {
+    move_to_to_field: "प्रति में ले जाएं",
+    move_to_cc_field: "Cc में ले जाएं",
+    move_to_bcc_field: "Bcc में ले जाएं",
+    recipient_options: "{email} के विकल्प",
+    edit_recipient_address: "प्राप्तकर्ता का पता संपादित करें",
+    remove_recipient: "{email} हटाएं",
     resize_reading_pane: "पठन फलक का आकार बदलें",
     image_size_prompt_title: "क्या इस संदेश की इमेज का आकार कम करें?",
     image_size_prompt_description:

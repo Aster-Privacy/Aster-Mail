@@ -9540,6 +9540,12 @@ export const en: Translations = {
     sidebar_move_section_down: "Move {{name}} down",
   },
   mail: {
+    move_to_to_field: "Move to To",
+    move_to_cc_field: "Move to Cc",
+    move_to_bcc_field: "Move to Bcc",
+    recipient_options: "Options for {email}",
+    edit_recipient_address: "Edit recipient address",
+    remove_recipient: "Remove {email}",
     resize_reading_pane: "Resize reading pane",
     image_size_prompt_title: "Reduce the size of images in this message?",
     image_size_prompt_description:

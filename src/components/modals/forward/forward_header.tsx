@@ -34,6 +34,7 @@ import {
 import { SenderSelector } from "@/components/compose/sender_selector";
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { ReadOnlyField } from "@/components/compose/read_only_field";
+import { build_chip_menu_props } from "@/components/compose/recipient_chip_actions";
 
 interface ForwardHeaderProps {
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -92,6 +93,11 @@ export function ForwardHeader({
   on_set_preferred,
   lock_scope,
 }: ForwardHeaderProps) {
+  const reveal_forward_field = (target: "to" | "cc" | "bcc") => {
+    if (target === "to") return;
+    set_visibility((prev) => ({ ...prev, [target]: true }));
+  };
+
   return (
     <>
       <div
@@ -208,6 +214,7 @@ export function ForwardHeader({
               contacts={contacts}
               input_value={inputs.to}
               label={t("mail.to")}
+              {...build_chip_menu_props("to", dispatch_recipients, reveal_forward_field)}
               on_add_recipient={(email) => {
                 dispatch_recipients({
                   type: "ADD",
@@ -255,6 +262,7 @@ export function ForwardHeader({
                 contacts={contacts}
                 input_value={inputs.cc}
                 label={t("mail.cc")}
+                {...build_chip_menu_props("cc", dispatch_recipients, reveal_forward_field)}
                 on_add_recipient={(email) => {
                   dispatch_recipients({
                     type: "ADD",
@@ -304,6 +312,7 @@ export function ForwardHeader({
                 contacts={contacts}
                 input_value={inputs.bcc}
                 label={t("mail.bcc")}
+                {...build_chip_menu_props("bcc", dispatch_recipients, reveal_forward_field)}
                 on_add_recipient={(email) => {
                   dispatch_recipients({
                     type: "ADD",

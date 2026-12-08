@@ -10006,6 +10006,12 @@ export const pl = {
     sidebar_move_section_down: "Przenieś {{name}} w dół",
   },
   mail: {
+    move_to_to_field: "Przenieś do Do",
+    move_to_cc_field: "Przenieś do DW",
+    move_to_bcc_field: "Przenieś do UDW",
+    recipient_options: "Opcje dla {email}",
+    edit_recipient_address: "Edytuj adres odbiorcy",
+    remove_recipient: "Usuń {email}",
     resize_reading_pane: "Zmień rozmiar panelu odczytu",
     image_size_prompt_title: "Zmniejszyć rozmiar obrazów w tej wiadomości?",
     image_size_prompt_description:
