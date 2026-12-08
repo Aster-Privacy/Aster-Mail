@@ -64,14 +64,14 @@ describe("special_offer_pricing", () => {
 
     expect(pricing).not.toBeNull();
     expect(pricing?.list_cents).toBe(899);
-    expect(pricing?.offer_cents).toBe(449);
+    expect(pricing?.offer_cents).toBe(539);
   });
 
   it("matches the yearly card charge", () => {
     const pricing = special_offer_pricing("year");
 
     expect(pricing?.list_cents).toBe(8699);
-    expect(pricing?.offer_cents).toBe(4349);
+    expect(pricing?.offer_cents).toBe(5219);
     expect(special_offer_interval_months("year")).toBe(12);
     expect(special_offer_interval_months("month")).toBe(1);
   });
@@ -89,9 +89,12 @@ describe("special_offer_pricing", () => {
 
 describe("special_offer_discounted_cents", () => {
   it("rounds the discount half up before subtracting it", () => {
-    expect(special_offer_discounted_cents(899)).toBe(449);
-    expect(special_offer_discounted_cents(2697)).toBe(1348);
-    expect(special_offer_discounted_cents(900)).toBe(450);
+    expect(special_offer_discounted_cents(899, 50)).toBe(449);
+    expect(special_offer_discounted_cents(2697, 50)).toBe(1348);
+    expect(special_offer_discounted_cents(900, 50)).toBe(450);
+    expect(special_offer_discounted_cents(899)).toBe(539);
+    expect(special_offer_discounted_cents(2697)).toBe(1618);
+    expect(special_offer_discounted_cents(900)).toBe(540);
   });
 
   it("never drops below the minimum charge", () => {
@@ -101,10 +104,10 @@ describe("special_offer_discounted_cents", () => {
 
 describe("special_offer_crypto_total_cents", () => {
   it("matches what the crypto checkout charges on the server", () => {
-    expect(special_offer_crypto_total_cents("nova", 1, 899)).toBe(449);
-    expect(special_offer_crypto_total_cents("nova", 3, 2697)).toBe(1348);
-    expect(special_offer_crypto_total_cents("nova", 6, 5394)).toBe(2697);
-    expect(special_offer_crypto_total_cents("nova", 12, 8699)).toBe(4349);
+    expect(special_offer_crypto_total_cents("nova", 1, 899)).toBe(539);
+    expect(special_offer_crypto_total_cents("nova", 3, 2697)).toBe(1618);
+    expect(special_offer_crypto_total_cents("nova", 6, 5394)).toBe(3236);
+    expect(special_offer_crypto_total_cents("nova", 12, 8699)).toBe(5219);
   });
 
   it("charges full price beyond the offer duration", () => {
@@ -133,10 +136,10 @@ describe("special_offer_term_months", () => {
 describe("special_offer_checkout_total_cents", () => {
   it("discounts card on monthly and yearly billing", () => {
     expect(special_offer_checkout_total_cents("card", "nova", 1, 899)).toBe(
-      449,
+      539,
     );
     expect(special_offer_checkout_total_cents("card", "nova", 12, 8699)).toBe(
-      4349,
+      5219,
     );
     expect(
       special_offer_checkout_total_cents("card", "nova", 3, 2697),
@@ -148,7 +151,7 @@ describe("special_offer_checkout_total_cents", () => {
 
   it("discounts crypto for terms up to twelve months", () => {
     expect(special_offer_checkout_total_cents("crypto", "nova", 12, 8699)).toBe(
-      4349,
+      5219,
     );
     expect(
       special_offer_checkout_total_cents("crypto", "nova", 24, 14999),
@@ -180,15 +183,15 @@ describe("special_offer_checkout", () => {
     const crypto_price = checkout.crypto_price("nova");
 
     expect(pricing?.percent_off).toBe(SPECIAL_OFFER_PERCENT_OFF);
-    expect(pricing?.discounted_total_cents("card", "monthly", 899)).toBe(449);
-    expect(pricing?.discounted_total_cents("card", "yearly", 8699)).toBe(4349);
+    expect(pricing?.discounted_total_cents("card", "monthly", 899)).toBe(539);
+    expect(pricing?.discounted_total_cents("card", "yearly", 8699)).toBe(5219);
     expect(pricing?.discounted_total_cents("crypto", "yearly", 8699)).toBe(
-      4349,
+      5219,
     );
     expect(
       pricing?.discounted_total_cents("crypto", "biennial", 14999),
     ).toBeNull();
-    expect(crypto_price?.(3, 2697)).toBe(1348);
+    expect(crypto_price?.(3, 2697)).toBe(1618);
     expect(crypto_price?.(24, 14999)).toBeNull();
   });
 });
@@ -455,5 +458,11 @@ describe("is_special_offer_pill_visible", () => {
       is_special_offer_pill_visible({ ...bf_status, available: false }, "free"),
     ).toBe(false);
     expect(is_special_offer_pill_visible(null, "free")).toBe(false);
+  });
+});
+
+describe("special_offer_defaults", () => {
+  it("falls back to the 40% holiday sale when the server sends no percent", () => {
+    expect(SPECIAL_OFFER_PERCENT_OFF).toBe(40);
   });
 });
