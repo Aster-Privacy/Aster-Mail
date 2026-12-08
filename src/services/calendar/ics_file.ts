@@ -66,11 +66,13 @@ export interface ImportedIcsEvent {
 
 interface ParsedBlock {
   event: ImportedIcsEvent;
+  organizer: CalendarAttendee | null;
 }
 
 export interface IcsEventSource {
   event: ImportedIcsEvent;
   block: string;
+  organizer: CalendarAttendee | null;
 }
 
 const MAX_IMPORT_EVENTS = 2000;
@@ -113,6 +115,8 @@ export const PARTSTAT_BY_RESPONSE: Record<CalendarAttendeeResponse, string> = {
 
 export function escape_text(value: string): string {
   return value
+    .replace(/\p{Zl}|\p{Zp}/gu, "\n")
+    .replace(/[^\P{Cc}\r\n\t]/gu, "")
     .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")
     .replace(/,/g, "\\,")
@@ -126,7 +130,7 @@ function unescape_text(value: string): string {
 }
 
 export function quote_param_value(value: string): string {
-  const cleaned = value.replace(/["\r\n]/g, "");
+  const cleaned = value.replace(/["\p{Cc}\p{Zl}\p{Zp}]/gu, "");
 
   return /[;,:]/.test(cleaned) ? `"${cleaned}"` : cleaned;
 }
@@ -353,8 +357,10 @@ function all_day_inclusive_end(exclusive_end: Date): Date {
 export function export_uid(event: DecryptedCalendarEvent): string {
   const stored = typeof event.uid === "string" ? event.uid.trim() : "";
 
-  if (stored.length > 0 && !/[\r\n;]/.test(stored)) {
-    return stored;
+  const cleaned = stored.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, "").trim();
+
+  if (cleaned.length > 0 && !cleaned.includes(";")) {
+    return cleaned;
   }
 
   return `${sanitize_uid(event.recurrence_master_id ?? event.id)}@aster.calendar`;
@@ -638,7 +644,13 @@ function clamp_text(value: string, limit: number): string {
 }
 
 export function unfold(text: string): string {
-  return text.replace(/\r?\n[ \t]/g, "");
+  return text.replace(/(?:\r\n|\r|\n)[ \t]/g, "");
+}
+
+function decode_param_value(value: string): string {
+  return value.replace(/\^([n'^])/g, (_, escaped: string) =>
+    escaped === "n" ? "\n" : escaped === "'" ? '"' : "^",
+  );
 }
 
 export function parse_params(raw: string): Record<string, string> {
@@ -651,10 +663,12 @@ export function parse_params(raw: string): Record<string, string> {
       continue;
     }
 
-    params[chunk.slice(0, equals).trim().toUpperCase()] = chunk
-      .slice(equals + 1)
-      .trim()
-      .replace(/^"|"$/g, "");
+    params[chunk.slice(0, equals).trim().toUpperCase()] = decode_param_value(
+      chunk
+        .slice(equals + 1)
+        .trim()
+        .replace(/^"|"$/g, ""),
+    );
   }
 
   return params;
@@ -796,7 +810,8 @@ function parse_block(block: string): ParsedBlock | null {
   const exception_dates: string[] = [];
   const extra_dates: string[] = [];
   const attendees: CalendarAttendee[] = [];
-  const seen = new Set<string>();
+  const attendee_index = new Map<string, number>();
+  let organizer: CalendarAttendee | null = null;
   const dropped_zones = new Set<string>();
   const zone_of = (
     raw: string | undefined,
@@ -821,7 +836,7 @@ function parse_block(block: string): ParsedBlock | null {
     return resolved;
   };
 
-  for (const line of block.split(/\r?\n/)) {
+  for (const line of block.split(/\r\n|\r|\n/)) {
     const property = split_property_line(line);
 
     if (!property) {
@@ -923,24 +938,53 @@ function parse_block(block: string): ParsedBlock | null {
         }
       }
     } else if (name === "ATTENDEE" || name === "ORGANIZER") {
-      const email = parse_mailto(value);
-      const key = email.toLowerCase();
+      const is_organizer_line = name === "ORGANIZER";
 
-      if (
-        email.length > 0 &&
-        !seen.has(key) &&
-        attendees.length < MAX_ATTENDEES
-      ) {
-        seen.add(key);
-        attendees.push({
-          email,
-          display_name:
-            params.CN && params.CN.length > 0
-              ? sanitize_calendar_text(unescape_text(params.CN), "display_name")
-              : null,
-          response: response_from_partstat(params.PARTSTAT),
-          is_organizer: name === "ORGANIZER" || params.ROLE === "CHAIR",
-        });
+      if (is_organizer_line && organizer !== null) {
+        continue;
+      }
+
+      const email = parse_mailto(value);
+
+      if (email.length === 0) {
+        continue;
+      }
+
+      const key = email.toLowerCase();
+      const display_name =
+        params.CN && params.CN.length > 0
+          ? sanitize_calendar_text(unescape_text(params.CN), "display_name")
+          : "";
+      const entry: CalendarAttendee = {
+        email,
+        display_name: display_name.length > 0 ? display_name : null,
+        response: response_from_partstat(params.PARTSTAT),
+        is_organizer: is_organizer_line,
+      };
+
+      if (is_organizer_line) {
+        organizer = entry;
+      }
+
+      const existing = attendee_index.get(key);
+
+      if (existing !== undefined) {
+        if (is_organizer_line) {
+          const current = attendees[existing];
+
+          attendees[existing] = {
+            ...current,
+            display_name: current.display_name ?? entry.display_name,
+            is_organizer: true,
+          };
+        }
+
+        continue;
+      }
+
+      if (attendees.length < MAX_ATTENDEES) {
+        attendee_index.set(key, attendees.length);
+        attendees.push(entry);
       }
     }
   }
@@ -974,6 +1018,7 @@ function parse_block(block: string): ParsedBlock | null {
   }
 
   return {
+    organizer,
     event: {
       title,
       description,
@@ -1019,7 +1064,7 @@ export function parse_ics_event_sources(text: string): IcsEventSource[] {
     const entry = parse_block(block);
 
     if (entry) {
-      parsed.push({ event: entry.event, block });
+      parsed.push({ event: entry.event, block, organizer: entry.organizer });
     }
   }
 

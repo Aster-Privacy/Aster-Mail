@@ -344,38 +344,11 @@ export function mail_item_provenance(
   };
 }
 
-const CALENDAR_RELAYS: ReadonlyArray<{
-  sender_domain: string;
-  organizer_domain: string;
-}> = [{ sender_domain: "email.apple.com", organizer_domain: "imip.me.com" }];
-
-function address_domain(address: string): string {
-  const trimmed = address.trim().toLowerCase();
-  const at = trimmed.lastIndexOf("@");
-
-  return at === -1 ? "" : trimmed.slice(at + 1);
-}
-
 export function sends_for_organizer(
   organizer_email: string,
   sender_email: string,
 ): boolean {
-  if (same_address(organizer_email, sender_email)) {
-    return true;
-  }
-
-  const sender_domain = address_domain(sender_email);
-  const organizer_domain = address_domain(organizer_email);
-
-  if (sender_domain.length === 0 || organizer_domain.length === 0) {
-    return false;
-  }
-
-  return CALENDAR_RELAYS.some(
-    (relay) =>
-      relay.sender_domain === sender_domain &&
-      relay.organizer_domain === organizer_domain,
-  );
+  return same_address(organizer_email, sender_email);
 }
 
 export function organizer_differs_from_sender(

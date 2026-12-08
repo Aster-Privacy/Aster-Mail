@@ -47,11 +47,26 @@ export interface InviteAnswerTarget {
   account_id: string;
   uid: string | null;
   recurrence_id: string | null;
+  organizer: string | null;
+}
+
+const ANSWER_KEY_VERSION = "v2";
+
+function length_prefixed(field: string): string {
+  return `${field.length}:${field}`;
 }
 
 async function answer_key(target: InviteAnswerTarget): Promise<string> {
   const material = new TextEncoder().encode(
-    [target.account_id, target.uid, target.recurrence_id ?? ""].join("\u0000"),
+    [
+      ANSWER_KEY_VERSION,
+      target.account_id,
+      target.uid ?? "",
+      target.recurrence_id ?? "",
+      (target.organizer ?? "").trim().toLowerCase(),
+    ]
+      .map(length_prefixed)
+      .join(""),
   );
   const digest = await crypto.subtle.digest("SHA-256", material);
   const hex = Array.from(new Uint8Array(digest))

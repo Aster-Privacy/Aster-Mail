@@ -309,3 +309,42 @@ describe("send_reply", () => {
     expect(queue_email).not.toHaveBeenCalled();
   });
 });
+
+describe("header safety", () => {
+  it("keeps line breaks out of the subject and sender name", async () => {
+    const raw_t = (key: string, params: Record<string, string | number> = {}) =>
+      [key, ...Object.values(params)].join(" ");
+
+    await send_invitations({
+      event: make_event({ title: "x\r\nBcc: y@z" }),
+      guests: [GUEST],
+      method: "REQUEST",
+      organizer: { email: HOST.email, display_name: "Host\r\nBcc: y@z" },
+      sequence: 1,
+      t: raw_t,
+      language: "en-US",
+    });
+
+    await send_reply({
+      event: make_event({ title: "x\nBcc: y@z\u2028" }),
+      organizer: HOST,
+      attendee: { email: GUEST.email, display_name: "Guest\rBcc: y@z" },
+      response: "accepted",
+      t: raw_t,
+      language: "en-US",
+    });
+
+    expect(queue_email).toHaveBeenCalledTimes(2);
+
+    for (const [email] of queue_email.mock.calls as [QueuedEmail][]) {
+      expect(email.subject).not.toMatch(/[\r\n\u2028\u2029]/);
+      expect(email.sender_display_name ?? "").not.toMatch(/[\r\n\u2028\u2029]/);
+      expect(email.to.join("")).not.toMatch(/[\r\n]/);
+    }
+
+    const [request_email] = queue_email.mock.calls[0] as [QueuedEmail];
+
+    expect(request_email.subject).toContain("x Bcc: y@z");
+    expect(request_email.sender_display_name).toBe("Host Bcc: y@z");
+  });
+});

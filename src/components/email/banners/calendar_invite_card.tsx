@@ -58,6 +58,7 @@ import {
 import {
   is_event_organizer,
   is_itip_attachment,
+  is_itip_content_type,
   parse_itip_message,
 } from "@/services/calendar/itip";
 import {
@@ -77,9 +78,7 @@ import {
   write_invite_answer,
 } from "@/services/calendar/invite_answers";
 import {
-  find_calendar_text,
   find_meeting_link,
-  has_calendar_text,
   link_host,
   MAX_INVITE_SOURCE_CHARS,
 } from "@/services/calendar/invite_detect";
@@ -167,7 +166,7 @@ async function has_itip_attachment_meta(email_id: string): Promise<boolean> {
   await prefetch_attachment_meta([email_id]);
 
   return (get_cached_attachment_meta(email_id) ?? []).some((meta) =>
-    is_itip_attachment(meta),
+    is_itip_content_type(meta),
   );
 }
 
@@ -186,7 +185,7 @@ async function read_itip_from_attachments(
       );
 
       if (
-        !is_itip_attachment(meta) ||
+        !is_itip_content_type(meta) ||
         (meta.size_bytes ?? 0) > MAX_INVITE_SOURCE_CHARS
       ) {
         continue;
@@ -278,8 +277,6 @@ export function CalendarInviteCard({
   sender_email,
   attachments,
   has_attachment,
-  body,
-  html_content,
   className,
 }: CalendarInviteCardProps) {
   const { t, language } = use_i18n();
@@ -290,8 +287,7 @@ export function CalendarInviteCard({
   const invite_senders = use_invite_senders();
 
   const itip_named = has_itip_attachment(attachments);
-  const candidate =
-    itip_named || has_calendar_text(body) || has_calendar_text(html_content);
+  const candidate = itip_named;
   const probe = has_attachment === true || (attachments?.length ?? 0) > 0;
 
   const [state, set_state] = useState<LoadState>(
@@ -355,10 +351,6 @@ export function CalendarInviteCard({
         }
       }
 
-      if (!parsed) {
-        parsed = parse_itip_message(find_calendar_text(body, html_content));
-      }
-
       if (cancelled) {
         return;
       }
@@ -378,6 +370,7 @@ export function CalendarInviteCard({
           account_id,
           uid: parsed.uid,
           recurrence_id: parsed.recurrence_id,
+          organizer: parsed.organizer?.email ?? null,
         }).catch(() => null),
       ]);
 
@@ -419,7 +412,7 @@ export function CalendarInviteCard({
     return () => {
       cancelled = true;
     };
-  }, [account_id, body, candidate, email_id, html_content, itip_named, probe]);
+  }, [account_id, candidate, email_id, itip_named, probe]);
 
   useEffect(() => {
     active_email.current = email_id;
@@ -570,7 +563,8 @@ export function CalendarInviteCard({
   const self_is_guest = attendees.some((attendee) =>
     is_own_address(attendee.email, self_email),
   );
-  const can_respond = !is_self_organizer || self_is_guest;
+  const has_organizer = organizer !== null;
+  const can_respond = has_organizer && (!is_self_organizer || self_is_guest);
   const target = event ?? series;
   const foreign_update =
     target !== null &&
@@ -669,6 +663,7 @@ export function CalendarInviteCard({
       account_id,
       uid: message.uid,
       recurrence_id: message.recurrence_id,
+      organizer: message.organizer?.email ?? null,
     };
     const identity = reply_identity(
       invite_senders.all_options,
@@ -1201,7 +1196,10 @@ export function CalendarInviteCard({
         </>
       )}
 
-      {message.method === "REQUEST" && !can_respond && !foreign_update && (
+      {message.method === "REQUEST" &&
+        has_organizer &&
+        !can_respond &&
+        !foreign_update && (
         <>
           <IslandDivider />
           <div className="px-4 py-3 text-[12px] text-txt-muted">

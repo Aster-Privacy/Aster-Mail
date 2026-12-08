@@ -23,20 +23,19 @@ import type {
   CalendarAttendeeResponse,
   DecryptedCalendarEvent,
 } from "@/types/calendar";
-import type { ImportedIcsEvent } from "@/services/calendar/ics_file";
+import type {
+  ImportedIcsEvent,
+  PropertyLine,
+} from "@/services/calendar/ics_file";
 
 import {
   build_vevent_lines,
   fold_line,
   parse_ics_event_sources,
-  parse_params,
+  split_property_line,
   to_utc_stamp,
   unfold,
 } from "@/services/calendar/ics_file";
-import {
-  sanitize_calendar_email,
-  sanitize_calendar_text,
-} from "@/services/calendar/sanitize";
 import { is_own_address } from "@/services/calendar/own_addresses";
 
 export type ItipMethod = "REQUEST" | "CANCEL" | "REPLY";
@@ -179,146 +178,66 @@ export function build_itip_reply(
   return vevent ? wrap_calendar("REPLY", vevent) : null;
 }
 
-function read_property(block: string, name: string): string | null {
-  const pattern = new RegExp(`^${name}(?:;[^:\\r\\n]*)?:([^\\r\\n]*)`, "im");
-  const match = block.match(pattern);
+function property_lines(text: string): PropertyLine[] {
+  const lines: PropertyLine[] = [];
 
-  return match ? match[1].trim() : null;
+  for (const line of text.split(/\r\n|\r|\n/)) {
+    const property = split_property_line(line);
+
+    if (property) {
+      lines.push(property);
+    }
+  }
+
+  return lines;
 }
 
 function read_method(unfolded: string): ItipMethod | null {
-  const header = unfolded.split(/BEGIN:VEVENT/i)[0] ?? "";
-  const value =
-    read_property(header, "METHOD") ?? read_property(unfolded, "METHOD");
+  let top_level: string | null = null;
+  let anywhere: string | null = null;
+  let depth = 0;
+
+  for (const { name, value } of property_lines(unfolded)) {
+    const upper = value.trim().toUpperCase();
+
+    if (name === "BEGIN" && upper !== "VCALENDAR") {
+      depth += 1;
+    } else if (name === "END" && upper !== "VCALENDAR") {
+      depth = Math.max(0, depth - 1);
+    } else if (name === "METHOD") {
+      anywhere ??= upper;
+
+      if (depth === 0) {
+        top_level ??= upper;
+      }
+    }
+  }
+
+  const value = top_level ?? anywhere;
 
   if (value === null) {
     return null;
   }
 
-  return METHODS[value.toUpperCase()] ?? null;
+  return METHODS[value] ?? null;
 }
 
 function read_sequence(block: string): number {
-  const value = read_property(block, "SEQUENCE");
+  const property = property_lines(block).find(
+    (line) => line.name === "SEQUENCE",
+  );
 
-  if (value === null) {
+  if (!property) {
     return 0;
   }
 
-  const trimmed = value.trim();
+  const trimmed = property.value.trim();
 
   if (!/^\d{1,9}$/.test(trimmed)) {
     return 0;
   }
 
   return Number.parseInt(trimmed, 10);
-}
-
-const ORGANIZER_NAME = "ORGANIZER";
-
-function is_multiline_terminator(code: number): boolean {
-  return code === 0x0a || code === 0x0d || code === 0x2028 || code === 0x2029;
-}
-
-function is_ics_line_break(code: number): boolean {
-  return code === 0x0a || code === 0x0d;
-}
-
-function matches_organizer_name(block: string, at: number): boolean {
-  if (block.length - at < ORGANIZER_NAME.length) return false;
-
-  for (let offset = 0; offset < ORGANIZER_NAME.length; offset += 1) {
-    const code = block.charCodeAt(at + offset);
-    const folded = code >= 0x61 && code <= 0x7a ? code - 0x20 : code;
-
-    if (folded !== ORGANIZER_NAME.charCodeAt(offset)) return false;
-  }
-
-  return true;
-}
-
-function scan_until(
-  block: string,
-  from: number,
-  stop: (code: number) => boolean,
-): number {
-  let index = from;
-
-  while (index < block.length && !stop(block.charCodeAt(index))) index += 1;
-
-  return index;
-}
-
-export function find_organizer_property(
-  block: string,
-): { params: string; value: string } | null {
-  let segment_start = -1;
-  let segment_end = -1;
-
-  for (let line_start = 0; line_start < block.length; line_start += 1) {
-    if (
-      line_start > 0 &&
-      !is_multiline_terminator(block.charCodeAt(line_start - 1))
-    ) {
-      continue;
-    }
-
-    if (!matches_organizer_name(block, line_start)) continue;
-
-    const params_start = line_start + ORGANIZER_NAME.length;
-    const marker = block.charCodeAt(params_start);
-    let colon = -1;
-
-    if (marker === 0x3a) {
-      colon = params_start;
-    } else if (marker === 0x3b) {
-      if (params_start < segment_start || params_start >= segment_end) {
-        segment_start = params_start;
-        segment_end = scan_until(
-          block,
-          params_start + 1,
-          (code) => code === 0x3a || is_ics_line_break(code),
-        );
-      }
-
-      if (block.charCodeAt(segment_end) === 0x3a) colon = segment_end;
-    }
-
-    if (colon === -1) continue;
-
-    const value_end = scan_until(block, colon + 1, is_ics_line_break);
-
-    return {
-      params: block.slice(params_start, colon),
-      value: block.slice(colon + 1, value_end),
-    };
-  }
-
-  return null;
-}
-
-function read_organizer(block: string): CalendarAttendee | null {
-  const match = find_organizer_property(block);
-
-  if (!match) {
-    return null;
-  }
-
-  const params = parse_params(match.params);
-  const email = sanitize_calendar_email(match.value);
-
-  if (email.length === 0) {
-    return null;
-  }
-
-  const display_name = sanitize_calendar_text(params.CN, "display_name");
-
-  return {
-    email,
-    display_name: display_name.length > 0 ? display_name : null,
-    response: "accepted",
-    is_organizer: true,
-  };
 }
 
 export function parse_itip_message(text: unknown): ItipMessage | null {
@@ -344,7 +263,11 @@ export function parse_itip_message(text: unknown): ItipMessage | null {
       return null;
     }
 
-    const { event: parsed_event, block } = sources[0];
+    const {
+      event: parsed_event,
+      block,
+      organizer: source_organizer,
+    } = sources[0];
     const override_ids = new Set(
       sources
         .slice(1)
@@ -364,10 +287,9 @@ export function parse_itip_message(text: unknown): ItipMessage | null {
             ),
           }
         : parsed_event;
-    const organizer =
-      read_organizer(block) ??
-      event.attendees.find((attendee) => attendee.is_organizer) ??
-      null;
+    const organizer: CalendarAttendee | null = source_organizer
+      ? { ...source_organizer, response: "accepted", is_organizer: true }
+      : null;
     const organizer_key = organizer ? normalize_email(organizer.email) : "";
     const attendees = event.attendees
       .filter((attendee) => normalize_email(attendee.email) !== organizer_key)
@@ -399,6 +321,17 @@ export function is_itip_attachment(meta: {
     content_type === "application/ics" ||
     filename.endsWith(".ics")
   );
+}
+
+export function is_itip_content_type(meta: {
+  content_type?: string | null;
+}): boolean {
+  const content_type = (meta.content_type ?? "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+
+  return content_type === ITIP_MIME_TYPE || content_type === "application/ics";
 }
 
 export function itip_mime_type(method: ItipMethod): string {

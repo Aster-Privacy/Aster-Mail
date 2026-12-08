@@ -70,10 +70,40 @@ export function sanitize_calendar_text(
   return text.length > limit ? text.slice(0, limit).trimEnd() : text;
 }
 
+const EMAIL_LOCAL_PART =
+  /^[^\s"<>()[\]\\,;:@\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff]+$/u;
+const EMAIL_DOMAIN_INPUT =
+  /^[^\s"'<>()[\]\\,;:@/?#%\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff]+$/u;
+const ASCII_HOSTNAME =
+  /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/;
+
+function normalize_email_domain(domain: string): string | null {
+  if (!EMAIL_DOMAIN_INPUT.test(domain)) {
+    return null;
+  }
+
+  try {
+    const hostname = new URL(`http://${domain}`).hostname;
+
+    if (!ASCII_HOSTNAME.test(hostname)) {
+      return null;
+    }
+
+    return hostname === domain.toLowerCase() ? domain : hostname;
+  } catch {
+    return null;
+  }
+}
+
 export function sanitize_calendar_email(value: unknown): string {
-  const text = sanitize_calendar_text(value, "email")
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  const text = value
+    .trim()
     .replace(/^mailto:/i, "")
-    .replace(/\s+/g, "");
+    .normalize("NFC");
 
   if (text.length === 0 || text.length > CALENDAR_TEXT_LIMITS.email) {
     return "";
@@ -81,9 +111,25 @@ export function sanitize_calendar_email(value: unknown): string {
 
   const at = text.indexOf("@");
 
-  return at > 0 && at === text.lastIndexOf("@") && at < text.length - 1
-    ? text
-    : "";
+  if (at <= 0 || at !== text.lastIndexOf("@") || at === text.length - 1) {
+    return "";
+  }
+
+  const local = text.slice(0, at);
+
+  if (!EMAIL_LOCAL_PART.test(local)) {
+    return "";
+  }
+
+  const domain = normalize_email_domain(text.slice(at + 1));
+
+  if (domain === null) {
+    return "";
+  }
+
+  const result = `${local}@${domain}`;
+
+  return result.length > CALENDAR_TEXT_LIMITS.email ? "" : result;
 }
 
 export function safe_calendar_url(value: unknown): string | null {

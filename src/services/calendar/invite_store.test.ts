@@ -1455,23 +1455,18 @@ describe("calendar relay senders", () => {
       },
     });
 
-  it("treats a relay sender as the organizer only for its own relay domain", () => {
-    expect(sends_for_organizer(RELAY, RELAY_SENDER)).toBe(true);
-    expect(sends_for_organizer(RELAY, "NoReply@Email.Apple.com")).toBe(true);
+  it("treats only the organizer address as the organizer", () => {
+    expect(sends_for_organizer(RELAY, RELAY)).toBe(true);
+    expect(sends_for_organizer(RELAY, "2_ABCDEF@imip.me.com")).toBe(true);
+    expect(sends_for_organizer(RELAY, RELAY_SENDER)).toBe(false);
     expect(sends_for_organizer(RELAY, "someone@example.net")).toBe(false);
     expect(sends_for_organizer(HOST.email, RELAY_SENDER)).toBe(false);
-    expect(
-      sends_for_organizer("host@imip.me.com.example.net", RELAY_SENDER),
-    ).toBe(false);
-    expect(sends_for_organizer(RELAY, "noreply@mail.email.apple.com")).toBe(
-      false,
-    );
   });
 
-  it("does not ask to confirm a relayed organizer", () => {
+  it("asks to confirm an organizer that a different domain sent", () => {
     expect(
       organizer_differs_from_sender(relay_message(), RELAY_SENDER, SELF),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       organizer_differs_from_sender(
         relay_message(),
@@ -1481,15 +1476,13 @@ describe("calendar relay senders", () => {
     ).toBe(true);
   });
 
-  it("accepts updates from the relay for an event it organized", () => {
+  it("does not let a shared relay sender update another organizer's event", () => {
     const event = make_event({ organizer_email: RELAY });
 
     expect(update_from_organizer(relay_message(), event, RELAY_SENDER)).toBe(
-      true,
+      false,
     );
-    expect(
-      update_from_organizer(relay_message(), make_event(), RELAY_SENDER),
-    ).toBe(false);
+    expect(update_from_organizer(relay_message(), event, RELAY)).toBe(true);
   });
 
   it("adds a relayed invite to the calendar on the first accept", async () => {
@@ -1518,7 +1511,7 @@ describe("calendar relay senders", () => {
     expect(create_event.mock.calls[0][0].organizer_email).toBe(RELAY);
   });
 
-  it("updates a relayed event that is already on the calendar", async () => {
+  it("does not update an event from a shared relay sender", async () => {
     cached_events.mockReturnValue([
       make_event({
         id: "evt-relay",
@@ -1546,7 +1539,8 @@ describe("calendar relay senders", () => {
       RELAY_SENDER,
     );
 
-    expect(result).not.toBeNull();
+    expect(result).toBeNull();
     expect(create_event).not.toHaveBeenCalled();
+    expect(update_event).not.toHaveBeenCalled();
   });
 });
