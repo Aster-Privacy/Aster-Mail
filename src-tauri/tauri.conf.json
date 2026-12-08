@@ -55,6 +55,14 @@
         "installerHooks": "./installer_hooks.nsh"
       }
     },
+    "linux": {
+      "deb": {
+        "recommends": ["hunspell-en-us | hunspell-dictionary"]
+      },
+      "rpm": {
+        "recommends": ["hunspell-en-US"]
+      }
+    },
     "createUpdaterArtifacts": true
   },
   "plugins": {
