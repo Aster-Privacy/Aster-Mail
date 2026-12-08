@@ -16,8 +16,8 @@
 // AGPLv3 for more details.
 //
 // You should have received a copy of the AGPLv3
-const CAMOUFLAGE_SCAN_LIMIT = 200_000;
-const NON_CONTENT_SELECTOR = "script, style, template, head, title, noscript";
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
 import { describe, expect, it } from "vitest";
 
 import { html_text_is_camouflaged } from "./html_camouflage";
