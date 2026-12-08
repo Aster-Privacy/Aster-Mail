@@ -308,3 +308,18 @@ describe("startup signed-in preload", { timeout: 120_000 }, () => {
     ]);
   });
 });
+
+describe("initial loader fallback timer", { timeout: 120_000 }, () => {
+  it("does nothing when the document is gone before the timer fires", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      await boot_with(null, "en-US", "/settings");
+      vi.stubGlobal("document", undefined);
+
+      expect(() => vi.advanceTimersByTime(6000)).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
+});
