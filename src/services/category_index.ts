@@ -3192,6 +3192,7 @@ function has_arrival_baseline(): boolean {
 let recent_sync: {
   promise: Promise<void>;
   notify_new: boolean;
+  force: boolean;
   token: number;
 } | null = null;
 
@@ -3202,7 +3203,8 @@ export function sync_recent(notify_new = false, force = false): Promise<void> {
   if (
     recent_sync &&
     recent_sync.token === build_token &&
-    (recent_sync.notify_new || !notify_new)
+    (recent_sync.notify_new || !notify_new) &&
+    (recent_sync.force || !force)
   ) {
     return recent_sync.promise;
   }
@@ -3211,7 +3213,7 @@ export function sync_recent(notify_new = false, force = false): Promise<void> {
     if (recent_sync?.promise === promise) recent_sync = null;
   });
 
-  recent_sync = { promise, notify_new, token: build_token };
+  recent_sync = { promise, notify_new, force, token: build_token };
 
   return promise;
 }

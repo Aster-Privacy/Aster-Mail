@@ -1426,9 +1426,43 @@ export function use_category_inbox(
       })();
     };
 
+    let count_follow_pending = false;
+
+    const follow_count_growth = () => {
+      count_follow_pending = false;
+      last_arrival_fetch_ref.current = Date.now();
+      request_cache.invalidate("GET:/mail/v1/messages");
+      void (async () => {
+        try {
+          await sync_recent(false, true);
+        } catch {
+          void 0;
+        }
+
+        if (cancelled) return;
+
+        schedule_arrival_refetch();
+      })();
+    };
+
+    const handle_count_grew = () => {
+      if (!has_passphrase_in_memory()) return;
+      if (document.visibilityState !== "visible") {
+        count_follow_pending = true;
+
+        return;
+      }
+      follow_count_growth();
+    };
+
     const handle_visible = () => {
       if (document.visibilityState !== "visible") return;
       if (!has_passphrase_in_memory()) return;
+      if (count_follow_pending) {
+        follow_count_growth();
+
+        return;
+      }
       if (
         Date.now() - last_arrival_fetch_ref.current <
         VISIBLE_REFETCH_MIN_MS
@@ -1449,6 +1483,7 @@ export function use_category_inbox(
       handle_remote_mutation,
     );
     window.addEventListener(MAIL_EVENTS.EMAIL_RECEIVED, handle_email_received);
+    window.addEventListener(MAIL_EVENTS.INBOX_COUNT_GREW, handle_count_grew);
     document.addEventListener("visibilitychange", handle_visible);
 
     return () => {
@@ -1466,6 +1501,10 @@ export function use_category_inbox(
         remote_refetch_timer = null;
       }
       document.removeEventListener("visibilitychange", handle_visible);
+      window.removeEventListener(
+        MAIL_EVENTS.INBOX_COUNT_GREW,
+        handle_count_grew,
+      );
       window.removeEventListener(
         MAIL_EVENTS.MAIL_REMOTE_MUTATION,
         handle_remote_mutation,

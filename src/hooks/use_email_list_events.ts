@@ -325,6 +325,7 @@ export function use_email_list_events({
     window.addEventListener(MAIL_EVENTS.MAIL_SOFT_REFRESH, handle_soft_refresh);
     window.addEventListener(MAIL_EVENTS.EMAIL_SENT, silent_handler);
     window.addEventListener(MAIL_EVENTS.EMAIL_RECEIVED, silent_handler);
+    window.addEventListener(MAIL_EVENTS.INBOX_COUNT_GREW, silent_handler);
     window.addEventListener(MAIL_EVENTS.SNOOZED_CHANGED, silent_handler);
     window.addEventListener(MAIL_EVENTS.AUTH_READY, handle_auth_ready);
     window.addEventListener(MAIL_EVENTS.FOLDERS_CHANGED, full_fetch_handler);
@@ -349,6 +350,7 @@ export function use_email_list_events({
       );
       window.removeEventListener(MAIL_EVENTS.EMAIL_SENT, silent_handler);
       window.removeEventListener(MAIL_EVENTS.EMAIL_RECEIVED, silent_handler);
+      window.removeEventListener(MAIL_EVENTS.INBOX_COUNT_GREW, silent_handler);
       window.removeEventListener(MAIL_EVENTS.SNOOZED_CHANGED, silent_handler);
       window.removeEventListener(MAIL_EVENTS.AUTH_READY, handle_auth_ready);
       window.removeEventListener(

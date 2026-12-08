@@ -57,6 +57,7 @@ export const MAIL_EVENTS = {
   REACTION_RECEIVED: "astermail:reaction-received",
   INBOX_UNREAD_INDEXED: "astermail:inbox-unread-indexed",
   INBOX_UNREAD_DRIFT: "astermail:inbox-unread-drift",
+  INBOX_COUNT_GREW: "astermail:inbox-count-grew",
   FLUSH_DRAFTS: "astermail:flush-drafts",
 } as const;
 
@@ -188,6 +189,11 @@ export interface InboxUnreadDriftEventDetail {
   server_unread: number;
 }
 
+export interface InboxCountGrewEventDetail {
+  inbox: number;
+  unread: number;
+}
+
 type EventDetailMap = {
   [MAIL_EVENTS.MAIL_CHANGED]: undefined;
   [MAIL_EVENTS.MAIL_ITEM_UPDATED]: MailItemUpdatedEventDetail;
@@ -221,6 +227,7 @@ type EventDetailMap = {
   [MAIL_EVENTS.REACTION_RECEIVED]: ReactionReceivedEventDetail;
   [MAIL_EVENTS.INBOX_UNREAD_INDEXED]: InboxUnreadIndexedEventDetail;
   [MAIL_EVENTS.INBOX_UNREAD_DRIFT]: InboxUnreadDriftEventDetail;
+  [MAIL_EVENTS.INBOX_COUNT_GREW]: InboxCountGrewEventDetail;
   [MAIL_EVENTS.FLUSH_DRAFTS]: undefined;
 };
 
