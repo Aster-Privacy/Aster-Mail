@@ -843,7 +843,7 @@ function LinkDeviceFlow({
           variant="depth"
           onClick={() =>
             navigate(
-              `/sign-in?next=${encodeURIComponent(app_pathname() + window.location.search)}`,
+              `/sign-in?next=${encodeURIComponent(app_pathname() + window.location.search + link_commitment_fragment())}`,
             )
           }
         >

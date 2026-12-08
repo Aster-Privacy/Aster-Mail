@@ -97,4 +97,18 @@ describe("build_restore_sign_in_path", () => {
       }),
     ).toBe("/sign-in?u=ken&reason=session_expired");
   });
+
+  it("returns to the device link page when no account is saved", () => {
+    expect(
+      build_restore_sign_in_path("", "/link-device", "", {
+        fragment: "#v=0123456789ABCDEF0123",
+      }),
+    ).toBe(
+      `/sign-in?next=${encodeURIComponent("/link-device#v=0123456789ABCDEF0123")}`,
+    );
+  });
+
+  it("returns the bare sign-in page when nothing is kept", () => {
+    expect(build_restore_sign_in_path("", "/inbox", "")).toBe("/sign-in");
+  });
 });

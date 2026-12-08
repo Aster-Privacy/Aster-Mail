@@ -54,13 +54,14 @@ export function build_restore_sign_in_path(
   search: string,
   { fragment = "", reason }: RestoreSignInOptions = {},
 ): string {
-  const params = [`u=${encodeURIComponent(local)}`];
+  const params: string[] = [];
 
+  if (local) params.push(`u=${encodeURIComponent(local)}`);
   if (reason) params.push(`reason=${encodeURIComponent(reason)}`);
 
   const target = resumable_target(pathname, search, fragment);
 
   if (target) params.push(`next=${encodeURIComponent(target)}`);
 
-  return `/sign-in?${params.join("&")}`;
+  return params.length > 0 ? `/sign-in?${params.join("&")}` : "/sign-in";
 }

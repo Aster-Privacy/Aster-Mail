@@ -349,4 +349,30 @@ describe("desktop pair gate with a PIN locked device", () => {
       "error",
     );
   });
+
+  it("keeps a saved account when the keyring is locked at launch", async () => {
+    invoke_mock.mockRejectedValue(
+      new Error("keychain_unavailable: the system keychain could not be read"),
+    );
+
+    await render_gate();
+
+    expect(relogin_mock).not.toHaveBeenCalled();
+    expect(forget_mock).not.toHaveBeenCalled();
+    expect(clear_session_mock).not.toHaveBeenCalled();
+    expect(container!.textContent).toContain(
+      "auth.link_keys_locked_description",
+    );
+    expect(container!.textContent).toContain("common.retry");
+    expect(container!.textContent).not.toContain("pair_screen");
+  });
+
+  it("asks to link when the device keys fail for another reason", async () => {
+    invoke_mock.mockRejectedValue(new Error("identity unreadable"));
+
+    await render_gate();
+
+    expect(forget_mock).not.toHaveBeenCalled();
+    expect(container!.textContent).toContain("pair_screen");
+  });
 });
