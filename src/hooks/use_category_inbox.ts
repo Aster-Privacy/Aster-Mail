@@ -1587,10 +1587,17 @@ export function use_category_inbox(
     refresh,
   });
 
+  const visible_page_ref = useRef(page);
+  const paged_list_ref = useRef(true);
+
+  visible_page_ref.current = page;
+
   const raw_bulk = use_email_list_bulk({
     state,
     set_state,
     fetch_page_ref,
+    page_ref: visible_page_ref,
+    windowed_page_ref: paged_list_ref,
     page_size,
   });
 
