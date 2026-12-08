@@ -98,7 +98,7 @@ const page_transition = {
 };
 
 export function DesktopPairGate({ children }: { children: React.ReactNode }) {
-  const { is_authenticated, login } = use_auth();
+  const { is_authenticated, is_loading, login } = use_auth();
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
   const [checked, set_checked] = useState(() => !is_tauri());
@@ -110,8 +110,30 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
   );
   const prev_auth_ref = useRef(is_authenticated);
   const t_ref = useRef(t);
+  const auth_state_ref = useRef({ is_authenticated, is_loading });
+  const auth_waiters_ref = useRef<Array<() => void>>([]);
 
   t_ref.current = t;
+  auth_state_ref.current = { is_authenticated, is_loading };
+
+  useEffect(() => {
+    if (is_loading) return;
+
+    const waiters = auth_waiters_ref.current;
+
+    auth_waiters_ref.current = [];
+    waiters.forEach((resolve) => resolve());
+  }, [is_loading, is_authenticated]);
+
+  const signed_in_after_boot = useCallback(async (): Promise<boolean> => {
+    if (auth_state_ref.current.is_loading) {
+      await new Promise<void>((resolve) =>
+        auth_waiters_ref.current.push(resolve),
+      );
+    }
+
+    return auth_state_ref.current.is_authenticated;
+  }, []);
 
   const sign_in_with_session = useCallback(
     async (session: DeviceSignInSession) => {
@@ -268,6 +290,13 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
           return;
         }
 
+        if (current && (await signed_in_after_boot())) {
+          if (!cancelled) set_gate_state("pair");
+
+          return;
+        }
+        if (cancelled) return;
+
         await forget_device_account(device_id).catch((caught) =>
           ignore_error("components/common/desktop_pair_gate:init", caught),
         );
@@ -291,7 +320,7 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [sign_in_with_session, init_key]);
+  }, [sign_in_with_session, signed_in_after_boot, init_key]);
 
   useEffect(() => {
     const was_auth = prev_auth_ref.current;
