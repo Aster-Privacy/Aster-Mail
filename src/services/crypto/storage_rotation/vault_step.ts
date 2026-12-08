@@ -47,6 +47,7 @@ import {
 } from "../server_known_keys";
 import { is_rolled_back_vault } from "../vault_generation";
 import { mark_keks_for_retirement } from "../retired_storage_keks";
+import { carry_missing_storage_keys } from "../storage_key_union";
 import {
   collect_prior_storage_keys,
   derive_password_storage_keys,
@@ -286,14 +287,17 @@ async function finish_locked(
       return "done";
     }
 
-    const next: EncryptedVault = {
-      ...vault,
-      storage_rekey: {
-        state: "done",
-        started_at: vault.storage_rekey.started_at,
-        done_at: new Date().toISOString(),
+    const next: EncryptedVault = carry_missing_storage_keys(
+      {
+        ...vault,
+        storage_rekey: {
+          state: "done",
+          started_at: vault.storage_rekey.started_at,
+          done_at: new Date().toISOString(),
+        },
       },
-    };
+      [vault],
+    );
     const outcome = await write_vault_with_cas(
       next,
       vault,

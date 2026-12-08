@@ -143,6 +143,42 @@ export function get_storage_write_key_bytes(): Uint8Array | null {
   return read_storage_write_key(vault);
 }
 
+export function storage_fallback_key_bytes(
+  vault: EncryptedVault | null,
+): Uint8Array[] {
+  if (!vault) return [];
+
+  const current = vault.data_kek;
+  const seen = new Set<string>(current ? [current] : []);
+  const keys: Uint8Array[] = [];
+  const candidates = [
+    ...(vault.storage_rekey?.prior_keys ?? []),
+    ...without_retired_keks(vault.legacy_keks).map((entry) => entry.k),
+  ];
+
+  for (const encoded of candidates) {
+    if (
+      !encoded ||
+      seen.has(encoded) ||
+      is_public_mail_kek(encoded) ||
+      is_server_known_encoded(encoded, vault)
+    ) {
+      continue;
+    }
+    seen.add(encoded);
+
+    const raw = decode_storage_key(encoded);
+
+    if (raw) keys.push(raw);
+  }
+
+  return keys;
+}
+
+export function get_storage_fallback_key_bytes(): Uint8Array[] {
+  return storage_fallback_key_bytes(unlocked_vault());
+}
+
 export async function load_storage_write_key_bytes(): Promise<Uint8Array | null> {
   await wait_for_storage_key();
 

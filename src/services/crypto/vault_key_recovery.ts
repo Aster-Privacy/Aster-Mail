@@ -47,6 +47,7 @@ import {
   with_legacy_identity_texts,
 } from "@/services/crypto/identity_key_materials";
 import { get_cached_preferences } from "@/services/api/preferences";
+import { carry_missing_storage_keys } from "@/services/crypto/storage_key_union";
 
 const PGP_PRIVATE_KEY_HEADER = "-----BEGIN PGP PRIVATE KEY";
 
@@ -561,5 +562,117 @@ export function start_identity_text_recovery(): void {
 
   on_keys_ready(() => {
     void scan_identity_texts_once().catch(() => undefined);
+  });
+}
+
+const STORAGE_KEY_SCAN_PREFIX = "aster_storage_key_scan_v1:";
+
+let storage_key_scan_armed = false;
+
+async function decrypt_history_entries(
+  passphrases: readonly string[],
+): Promise<EncryptedVault[] | null> {
+  const response = await get_vault_history();
+
+  if (response.error || !response.data) return null;
+
+  const archived: EncryptedVault[] = [];
+
+  for (const entry of response.data.entries ?? []) {
+    for (const passphrase of passphrases) {
+      try {
+        archived.push(
+          await decrypt_vault(
+            entry.encrypted_vault,
+            entry.vault_nonce,
+            passphrase,
+          ),
+        );
+        break;
+      } catch {
+        continue;
+      }
+    }
+  }
+
+  return archived;
+}
+
+export async function recover_storage_keys_from_history_locked(
+  previous_password?: string,
+): Promise<{ recovered: number; complete: boolean }> {
+  const vault = get_vault_from_memory();
+  const passphrase = get_passphrase_from_memory();
+  const current_account = await get_current_account();
+  const user_id = current_account?.user?.id;
+
+  if (!vault?.data_kek || !passphrase || !user_id) {
+    return { recovered: 0, complete: false };
+  }
+
+  const passphrases = [passphrase];
+
+  if (previous_password && previous_password !== passphrase) {
+    passphrases.push(previous_password);
+  }
+
+  const archived = await decrypt_history_entries(passphrases);
+
+  if (!archived) return { recovered: 0, complete: false };
+
+  const next_vault = carry_missing_storage_keys(vault, archived);
+
+  if (next_vault === vault) return { recovered: 0, complete: true };
+
+  const recovered =
+    (next_vault.legacy_keks?.length ?? 0) - (vault.legacy_keks?.length ?? 0);
+  const { encrypted_vault, vault_nonce } = await encrypt_vault(
+    next_vault,
+    passphrase,
+  );
+  const saved = await update_vault(
+    encrypted_vault,
+    vault_nonce,
+    MASTER_KEY_VAULT_FORMAT,
+    user_id,
+    true,
+    next_vault,
+    vault,
+  );
+
+  return saved.success
+    ? { recovered, complete: true }
+    : { recovered: 0, complete: false };
+}
+
+export function recover_storage_keys_from_history(
+  previous_password?: string,
+): Promise<{ recovered: number; complete: boolean }> {
+  return with_vault_write_lock(() =>
+    recover_storage_keys_from_history_locked(previous_password),
+  );
+}
+
+async function scan_storage_keys_once(): Promise<void> {
+  const current_account = await get_current_account();
+  const user_id = current_account?.user?.id;
+
+  if (!user_id) return;
+
+  const marker = STORAGE_KEY_SCAN_PREFIX + user_id;
+
+  if (safe_local_get(marker)) return;
+
+  const outcome = await recover_storage_keys_from_history();
+
+  if (outcome.complete) safe_local_set(marker, "1");
+}
+
+export function start_storage_key_recovery(): void {
+  if (storage_key_scan_armed) return;
+  storage_key_scan_armed = true;
+
+  on_keys_ready(() => {
+    void scan_storage_keys_once().catch(() => undefined);
   });
 }

@@ -119,6 +119,7 @@ vi.mock("./vault_key_fingerprints", () => ({
 }));
 
 import { base64_to_array } from "./base64";
+import { storage_key_id } from "./storage_key_ids";
 import { decrypt_vault, encrypt_vault } from "./key_manager";
 import {
   clear_vault_from_memory,
@@ -573,6 +574,26 @@ describe("write_vault_merged", () => {
       "kept",
     );
     expect(get_vault_from_memory()?.data_kek).toBe(RANDOM_KEK);
+  });
+
+  it("sends the ids of every storage key it keeps", LONG_TEST, async () => {
+    await put_server_vault(random_server_vault());
+
+    const local = stale_local_vault();
+    const result = await write_vault_merged({
+      next: { ...local, recovery_codes: ["c7"] },
+      base: local,
+      passphrase: PASSWORD,
+      user_id: USER_ID,
+    });
+    const ids = server.bodies[0].storage_key_ids as
+      | { current: string; retained: string[] }
+      | undefined;
+
+    expect(result.status).toBe("written");
+    expect(ids?.current).toBe(
+      storage_key_id(base64_to_array(RANDOM_KEK)),
+    );
   });
 
   it("never sends a lower format than the server stores", LONG_TEST, async () => {

@@ -71,7 +71,7 @@ const ALLOWED_PASSPHRASE_KEY_SITES: Record<string, number> = {
   "services/crypto/shared_mailbox.ts": 1,
   "services/crypto/storage_write_key.ts": 2,
   "services/crypto/vault_cas_write.ts": 2,
-  "services/crypto/vault_key_recovery.ts": 5,
+  "services/crypto/vault_key_recovery.ts": 6,
   "services/crypto/vault_refresh.ts": 2,
   "services/crypto/vouched_login_salt_envelope.ts": 1,
   "services/import/repair_threads.ts": 1,
