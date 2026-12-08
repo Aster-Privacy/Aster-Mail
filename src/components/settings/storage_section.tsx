@@ -144,6 +144,20 @@ function style_of(name: string): CategoryStyle {
 
 const MIN_SEGMENT_SHARE = 1.2;
 
+const DONUT_LABEL_WIDTH_CQW = 100;
+const DONUT_GLYPH_WIDTH_EM = 0.62;
+
+export function donut_label_size_cqw(
+  text: string,
+  max_cqw: number,
+  min_cqw = 0,
+): number {
+  const length = Math.max(1, Array.from(text).length);
+  const fitted = DONUT_LABEL_WIDTH_CQW / (DONUT_GLYPH_WIDTH_EM * length);
+
+  return Math.max(min_cqw, Math.min(max_cqw, Math.floor(fitted * 10) / 10));
+}
+
 export function build_bar_segments(shares: number[]): number[] {
   const budget = Math.min(
     100,
@@ -477,6 +491,12 @@ export function StorageSection() {
   const donut_rows = breakdown_rows.filter((entry) => entry.bytes_used > 0);
   const focused_row =
     donut_rows.find((entry) => entry.name === active_category) ?? null;
+  const donut_size_label = format_bytes(
+    focused_row ? focused_row.bytes_used : total_breakdown_bytes,
+  );
+  const donut_caption = focused_row
+    ? t(style_of(focused_row.name).label_key)
+    : t("settings.storage_items_count", { count: total_items });
   const donut_segments = build_bar_segments(
     donut_rows.map((entry) =>
       share_of(entry.bytes_used, total_breakdown_bytes),
@@ -673,20 +693,22 @@ export function StorageSection() {
                     );
                   })}
                 </svg>
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-                  <span className="text-[20px] font-semibold leading-6 tabular-nums text-txt-primary">
-                    {format_bytes(
-                      focused_row
-                        ? focused_row.bytes_used
-                        : total_breakdown_bytes,
-                    )}
+                <div className="@container pointer-events-none absolute inset-[20%] flex flex-col items-center justify-center overflow-hidden text-center">
+                  <span
+                    className="max-w-full whitespace-nowrap font-semibold leading-tight tabular-nums text-txt-primary"
+                    style={{
+                      fontSize: `${donut_label_size_cqw(donut_size_label, 26)}cqw`,
+                    }}
+                  >
+                    {donut_size_label}
                   </span>
-                  <span className="mt-1 max-w-full truncate text-[12px] text-txt-muted">
-                    {focused_row
-                      ? t(style_of(focused_row.name).label_key)
-                      : t("settings.storage_items_count", {
-                          count: total_items,
-                        })}
+                  <span
+                    className="mt-[3cqw] max-w-full truncate leading-tight text-txt-muted"
+                    style={{
+                      fontSize: `${donut_label_size_cqw(donut_caption, 15, 12)}cqw`,
+                    }}
+                  >
+                    {donut_caption}
                   </span>
                 </div>
               </div>
