@@ -146,8 +146,7 @@ export function use_sign_in_page() {
     is_authenticated &&
     !!current_account_id &&
     !is_adding_account &&
-    !reauth_account_id &&
-    !location.state?.from;
+    !reauth_account_id;
 
   const preloaded = useRef(false);
   const checkout_started = useRef(false);

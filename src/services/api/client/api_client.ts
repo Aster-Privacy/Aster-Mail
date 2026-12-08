@@ -451,17 +451,19 @@ export class ApiClient {
     }
   }
 
-  private async recover_session_from_refresh_cookie(): Promise<boolean> {
+  private async recover_session_from_refresh_cookie(): Promise<
+    "recovered" | "denied" | "transient"
+  > {
     if (Capacitor.isNativePlatform() || is_tauri_env()) {
-      return false;
+      return "denied";
     }
 
     try {
       if (localStorage.getItem(ACCOUNTS_ROSTER_KEY) === null) {
-        return false;
+        return "denied";
       }
     } catch {
-      return false;
+      return "denied";
     }
 
     for (
@@ -475,12 +477,10 @@ export class ApiClient {
 
       const outcome = await this.attempt_refresh_cookie_recovery();
 
-      if (outcome !== "transient") {
-        return outcome === "recovered";
-      }
+      if (outcome !== "transient") return outcome;
     }
 
-    return false;
+    return "transient";
   }
 
   private async attempt_refresh_cookie_recovery(): Promise<
@@ -554,31 +554,25 @@ export class ApiClient {
     const has_stored_token = !!this.dev_access_token;
 
     if (!csrf_token && !has_stored_token) {
-      const recovered = await this.recover_session_from_refresh_cookie();
+      const recovery = await this.recover_session_from_refresh_cookie();
 
-      if (!recovered) {
+      if (recovery === "denied") {
         this.initial_auth_verified = true;
 
         return false;
+      }
+
+      if (recovery === "transient") {
+        this.is_authenticated_flag = true;
+
+        return this.keep_session_until_reachable();
       }
     }
 
     this.is_authenticated_flag = true;
 
     if (!navigator.onLine) {
-      if (is_offline_tombstoned()) {
-        this.is_authenticated_flag = false;
-        this.initial_auth_verified = true;
-        this._cached_user_info = null;
-        request_cache.clear();
-        this.dispatch_session_expired(true);
-
-        return false;
-      }
-      this.initial_auth_verified = true;
-      this.schedule_token_refresh();
-
-      return true;
+      return this.keep_session_until_reachable();
     }
 
     this.initial_auth_verified = true;
@@ -609,6 +603,22 @@ export class ApiClient {
     }
 
     return is_valid;
+  }
+
+  private keep_session_until_reachable(): boolean {
+    if (is_offline_tombstoned()) {
+      this.is_authenticated_flag = false;
+      this.initial_auth_verified = true;
+      this._cached_user_info = null;
+      request_cache.clear();
+      this.dispatch_session_expired(true);
+
+      return false;
+    }
+    this.initial_auth_verified = true;
+    this.schedule_token_refresh();
+
+    return true;
   }
 
   has_session_hint(): boolean {

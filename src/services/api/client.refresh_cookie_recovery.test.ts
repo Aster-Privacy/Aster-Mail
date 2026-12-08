@@ -37,10 +37,16 @@ vi.mock("@/services/account_manager", () => ({
 const { routed_fetch } = await import("@/services/routing/routing_provider");
 const { api_client } = await import("./client");
 const { ACCOUNTS_ROSTER_KEY } = await import("./client/helpers");
+const { clear_csrf_cache } = await import("./csrf");
 
 type ClientInternals = {
   delay: (ms: number) => Promise<void>;
-  recover_session_from_refresh_cookie: () => Promise<boolean>;
+  recover_session_from_refresh_cookie: () => Promise<
+    "recovered" | "denied" | "transient"
+  >;
+  initial_auth_verified: boolean;
+  is_authenticated_flag: boolean;
+  schedule_token_refresh: () => void;
 };
 
 const internals = api_client as unknown as ClientInternals;
@@ -75,7 +81,7 @@ describe("session recovery from the refresh cookie", () => {
       .mockResolvedValueOnce(json_response(200, { csrf_token: "fresh" }));
 
     await expect(internals.recover_session_from_refresh_cookie()).resolves.toBe(
-      true,
+      "recovered",
     );
     expect(refresh_calls()).toBe(2);
   });
@@ -86,7 +92,7 @@ describe("session recovery from the refresh cookie", () => {
       .mockResolvedValueOnce(json_response(200, { csrf_token: "fresh" }));
 
     await expect(internals.recover_session_from_refresh_cookie()).resolves.toBe(
-      true,
+      "recovered",
     );
     expect(refresh_calls()).toBe(2);
   });
@@ -97,7 +103,7 @@ describe("session recovery from the refresh cookie", () => {
     );
 
     await expect(internals.recover_session_from_refresh_cookie()).resolves.toBe(
-      false,
+      "denied",
     );
     expect(refresh_calls()).toBe(1);
   });
@@ -108,8 +114,38 @@ describe("session recovery from the refresh cookie", () => {
     );
 
     await expect(internals.recover_session_from_refresh_cookie()).resolves.toBe(
-      false,
+      "transient",
     );
     expect(refresh_calls()).toBe(3);
+  });
+});
+
+describe("initial session check without a session cookie", () => {
+  beforeEach(() => {
+    vi.mocked(routed_fetch).mockReset();
+    localStorage.setItem(ACCOUNTS_ROSTER_KEY, "[]");
+    internals.delay = () => Promise.resolve();
+    internals.initial_auth_verified = false;
+    internals.is_authenticated_flag = false;
+    internals.schedule_token_refresh = () => undefined;
+    clear_csrf_cache();
+  });
+
+  it("keeps the session when the refresh endpoint stays unreachable", async () => {
+    vi.mocked(routed_fetch).mockResolvedValue(
+      json_response(502, { error: "bad gateway" }),
+    );
+
+    await expect(api_client.verify_initial_auth()).resolves.toBe(true);
+    expect(refresh_calls()).toBe(3);
+  });
+
+  it("signs out when the server rejects the refresh", async () => {
+    vi.mocked(routed_fetch).mockResolvedValue(
+      json_response(401, { error: "unauthorized" }),
+    );
+
+    await expect(api_client.verify_initial_auth()).resolves.toBe(false);
+    expect(refresh_calls()).toBe(1);
   });
 });
