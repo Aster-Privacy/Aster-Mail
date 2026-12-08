@@ -211,7 +211,42 @@ describe("resolve_index_status", () => {
 
     expect(status.done).toBe(14921);
     expect(status.total).toBe(14921);
-    expect(status.percent).toBe(99);
+    expect(status.percent).toBe(100);
+  });
+
+  it("clears at N of N while a background pass keeps the build open", () => {
+    const status = resolve_index_status(
+      true,
+      246,
+      { building: true, current: 246, total: 246 },
+      not_paused,
+      true,
+    );
+
+    expect(status.is_active).toBe(false);
+    expect(status.done).toBe(246);
+    expect(status.total).toBe(246);
+  });
+
+  it("clears at N of N when the indexed count reaches the total first", () => {
+    const status = resolve_index_status(
+      true,
+      246,
+      { building: true, current: 120, total: 246 },
+      not_paused,
+    );
+
+    expect(status.is_active).toBe(false);
+  });
+
+  it("clears a paused checkpoint that already covers the mailbox", () => {
+    const status = resolve_index_status(true, 0, idle, {
+      paused: true,
+      done: 246,
+      total: 246,
+    });
+
+    expect(status.is_active).toBe(false);
   });
 
   it("keeps the total unknown until the mailbox size is reported", () => {
@@ -250,6 +285,17 @@ function open_why(id: string): HTMLElement | null {
 }
 
 describe("search indexing state", () => {
+  it("renders nothing once indexing reaches N of N with a build still open", () => {
+    Object.assign(progress_state, {
+      building: true,
+      current: 246,
+      total: 246,
+    });
+    render(true);
+
+    expect(container!.textContent).toBe("");
+  });
+
   it("renders nothing once the index is complete", () => {
     render(false);
 
