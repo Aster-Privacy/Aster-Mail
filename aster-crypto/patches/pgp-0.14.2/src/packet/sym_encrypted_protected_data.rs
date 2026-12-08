@@ -91,7 +91,9 @@ impl SymEncryptedProtectedData {
         let mut message_key = Zeroizing::new(vec![0; sym_alg.key_size()]);
         message_key.copy_from_slice(&okm.as_slice()[..sym_alg.key_size()]);
 
-        let raw_iv_len = aead.nonce_size() - 8;
+        let Some(raw_iv_len) = aead.nonce_size().checked_sub(8) else {
+            unsupported_err!("AEAD mode: {:?}", aead);
+        };
         let iv = &okm[sym_alg.key_size()..sym_alg.key_size() + raw_iv_len];
         let mut nonce = vec![0u8; aead.nonce_size()];
         nonce[..raw_iv_len].copy_from_slice(iv);

@@ -607,6 +607,11 @@ impl Message {
             Message::Signed {
                 signature, message, ..
             } => {
+                ensure!(
+                    matches!(signature.typ(), SignatureType::Binary | SignatureType::Text),
+                    "unexpected signature type {:?}",
+                    signature.typ()
+                );
                 if let Some(message) = message {
                     match **message {
                         Message::Literal(ref data) => signature.verify(key, data.data()),
