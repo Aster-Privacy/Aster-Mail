@@ -36,6 +36,7 @@ import {
   safe_log_error,
   with_timeout,
 } from "./auth_helpers";
+import { build_restore_sign_in_path } from "./restore_sign_in_path";
 import { clear_signed_out_account_caches } from "./signed_out_account_caches";
 import {
   clear_pending_sign_out,
@@ -133,6 +134,7 @@ import {
   watch_sign_out_signal,
 } from "@/services/sign_out_signal";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import { link_commitment_fragment } from "@/lib/device_link_commitment";
 
 async function resume_surviving_account(
   survivor: StoredAccount,
@@ -749,6 +751,17 @@ export function use_auth_provider_state() {
       keep_device_pairing = false,
     ) => {
       const path = app_pathname();
+      const uses_hash = has_tauri_runtime();
+      const restore_path = (local: string, restore_reason?: string) =>
+        build_restore_sign_in_path(
+          local,
+          path,
+          uses_hash ? "" : window.location.search,
+          {
+            fragment: uses_hash ? "" : link_commitment_fragment(),
+            reason: restore_reason,
+          },
+        );
       const current_id = state.current_account_id;
       const all_accounts = await get_all_accounts();
       const target = all_accounts.find((a) => a.id === current_id);
@@ -780,7 +793,7 @@ export function use_auth_provider_state() {
               caught,
             ),
           );
-        navigate("/sign-in");
+        navigate(restore_path(""));
 
         return;
       }
@@ -813,16 +826,10 @@ export function use_auth_provider_state() {
 
       if (path === "/sign-in" || keep_device_pairing) return;
 
-      const params = new URLSearchParams();
       const local = target?.user.email.split("@")[0] ?? "";
 
-      if (local) params.set("u", local);
-      if (reason) params.set("reason", reason);
-
-      const query = params.toString();
-
       if (message_key) show_toast(t(message_key), "info");
-      navigate(query ? `/sign-in?${query}` : "/sign-in");
+      navigate(restore_path(local, reason));
     };
 
     const handle_session_expired = async () => {
