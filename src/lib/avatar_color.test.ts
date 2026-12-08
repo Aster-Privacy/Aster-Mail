@@ -22,11 +22,29 @@ import { describe, it, expect } from "vitest";
 
 import {
   AVATAR_COLORS,
+  avatar_hash,
   get_avatar_color,
   get_avatar_color_index,
   get_avatar_key,
   get_contrast_text,
+  normalize_avatar_input,
 } from "./avatar_color";
+
+function channel_to_linear(channel: number): number {
+  return channel <= 0.03928
+    ? channel / 12.92
+    : Math.pow((channel + 0.055) / 1.055, 2.4);
+}
+
+function contrast_with_white(hex: string): number {
+  const value = parseInt(hex.slice(1), 16);
+  const luminance =
+    0.2126 * channel_to_linear(((value >> 16) & 255) / 255) +
+    0.7152 * channel_to_linear(((value >> 8) & 255) / 255) +
+    0.0722 * channel_to_linear((value & 255) / 255);
+
+  return 1.05 / (luminance + 0.05);
+}
 
 import { PROFILE_COLORS } from "@/constants/profile";
 
@@ -69,92 +87,88 @@ describe("get_avatar_color", () => {
   });
 });
 
-const GOLDEN_COLORS: [string, number, number, string, string][] = [
-  ["", 0, 0, "#1e88e5", "#ffffff"],
-  ["?", 63, 15, "#ff6f00", "#ffffff"],
-  [" ", 32, 0, "#1e88e5", "#ffffff"],
-  ["a", 97, 1, "#e53935", "#ffffff"],
-  ["A", 65, 1, "#e53935", "#ffffff"],
-  ["z", 122, 10, "#3949ab", "#ffffff"],
-  ["0", 48, 0, "#1e88e5", "#ffffff"],
-  ["12345", 46792755, 3, "#fb8c00", "#ffffff"],
-  ["alice@example.com", 2145772861, 13, "#039be5", "#ffffff"],
-  ["Alice@Example.com", -837563139, 3, "#fb8c00", "#ffffff"],
-  ["ALICE@EXAMPLE.COM", 1900625117, 13, "#039be5", "#ffffff"],
-  [" alice@example.com ", 841153187, 3, "#fb8c00", "#ffffff"],
-  ["alice@example.com\u{a}", 2094449261, 13, "#039be5", "#ffffff"],
-  ["\u{9}alice@astermail.org", -289676941, 13, "#039be5", "#ffffff"],
-  ["bob@astermail.org", 1066401425, 1, "#e53935", "#ffffff"],
-  ["qa@astermail.org", -942582868, 4, "#8e24aa", "#ffffff"],
-  ["zoe@example.com", 1408675469, 13, "#039be5", "#ffffff"],
-  ["sher@aster.cx", -930719534, 14, "#7cb342", "#ffffff"],
-  ["noreply@astermail.org", 321799077, 5, "#d81b60", "#ffffff"],
+const SHARED_AVATAR_VECTORS: [string, string, string, number, number][] = [
+  ["alice@example.com", "", "alice@example.com", 0x94a4b546, 9],
+  ["Alice@Example.COM", "Alice", "alice@example.com", 0x94a4b546, 9],
+  ["  alice@example.com\u{a}", "", "alice@example.com", 0x94a4b546, 9],
+  [
+    "\u{a0}alice@example.com\u{feff}",
+    "Alice",
+    "alice@example.com",
+    0x94a4b546,
+    9,
+  ],
+  ["\u{9}alice@EXAMPLE.com\u{3000}", "", "alice@example.com", 0x94a4b546, 9],
+  ["bob@astermail.org", "Bob", "bob@astermail.org", 0x9b9ce9e8, 9],
+  ["qa@astermail.org", "", "qa@astermail.org", 0x86be960f, 8],
+  ["zoe@example.com", "Zoe", "zoe@example.com", 0x1779ab94, 1],
+  ["sher@aster.cx", "", "sher@aster.cx", 0x356e6e57, 3],
+  ["noreply@astermail.org", "Aster", "noreply@astermail.org", 0x61c21c2a, 6],
   [
     "john.doe+newsletter@sub.example.co.uk",
-    -1272308205,
-    13,
-    "#039be5",
-    "#ffffff",
+    "",
+    "john.doe+newsletter@sub.example.co.uk",
+    0x8774bf94,
+    8,
   ],
-  ["user_name-99@domain.io", -1834786306, 2, "#43a047", "#ffffff"],
-  ["Maya Chen", -1658687022, 14, "#7cb342", "#ffffff"],
-  ["maya chen", 633265618, 2, "#43a047", "#ffffff"],
-  ["Mary Jane Watson", -1377707019, 11, "#c0ca33", "#ffffff"],
-  ["\u{674e}\u{96f7}", 858473, 9, "#00897b", "#ffffff"],
+  ["user_name-99@domain.io", "", "user_name-99@domain.io", 0x37af5647, 3],
+  ["", "Maya Chen", "maya chen", 0x60b951f7, 6],
+  ["   ", "  MAYA CHEN ", "maya chen", 0x60b951f7, 6],
+  ["", "", "?", 0x3a0cb08e, 3],
+  ["\u{9}", " ", "?", 0x3a0cb08e, 3],
+  ["", "\u{674e}\u{96f7}", "\u{674e}\u{96f7}", 0x34eb561f, 3],
   [
     "\u{674e}\u{96f7}@\u{4f8b}\u{5b50}.\u{4e2d}\u{56fd}",
-    674168386,
-    2,
-    "#43a047",
-    "#ffffff",
+    "",
+    "\u{674e}\u{96f7}@\u{4f8b}\u{5b50}.\u{4e2d}\u{56fd}",
+    0x91f72cfa,
+    9,
   ],
-  ["Jos\u{e9} \u{c1}lvarez", 343570700, 12, "#6d4c41", "#ffffff"],
-  ["Jose\u{301}", 71761770, 10, "#3949ab", "#ffffff"],
-  ["\u{d8}degaard", 35618688, 0, "#1e88e5", "#ffffff"],
-  ["\u{395}\u{3bb}\u{3ad}\u{3bd}\u{3b7}", 876254081, 1, "#e53935", "#ffffff"],
-  ["\u{39f}\u{394}\u{39f}\u{3a3}", 28526201, 9, "#00897b", "#ffffff"],
-  ["\u{130}stanbul", -363956677, 5, "#d81b60", "#ffffff"],
-  ["Stra\u{df}e", -1808122922, 10, "#3949ab", "#ffffff"],
+  ["", "Jos\u{e9} \u{c1}lvarez", "jos\u{e9} \u{c1}lvarez", 0xe5e94f8b, 14],
   [
-    "\u{418}\u{432}\u{430}\u{43d} \u{41f}\u{435}\u{442}\u{440}\u{43e}\u{432}",
-    1788695809,
-    1,
-    "#e53935",
-    "#ffffff",
+    "\u{d6}D\u{d6}@example.com",
+    "",
+    "\u{d6}d\u{d6}@example.com",
+    0xab036ed8,
+    10,
   ],
-  ["\u{645}\u{62d}\u{645}\u{62f}", 49385234, 2, "#43a047", "#ffffff"],
-  ["\u{5e9}\u{5dc}\u{5d5}\u{5dd}", 46563067, 11, "#c0ca33", "#ffffff"],
-  ["\u{1f389}", 1773261, 13, "#039be5", "#ffffff"],
   [
+    "\u{130}stanbul@example.com",
+    "",
+    "\u{130}stanbul@example.com",
+    0xa0e7939d,
+    10,
+  ],
+  ["\u{200b}zero@width.com", "", "\u{200b}zero@width.com", 0xb46880e5, 11],
+  ["", "\u{1f389}", "\u{1f389}", 0x70d77d09, 7],
+  [
+    "",
     "\u{1f469}\u{200d}\u{1f469}\u{200d}\u{1f467}\u{200d}\u{1f466} family",
-    -54225448,
-    8,
-    "#f4511e",
-    "#ffffff",
+    "\u{1f469}\u{200d}\u{1f469}\u{200d}\u{1f467}\u{200d}\u{1f466} family",
+    0xbba8ec0d,
+    11,
   ],
-  ["\u{1f1ef}\u{1f1f5}", 1705482668, 12, "#6d4c41", "#ffffff"],
-  ["a\u{0}b", 93315, 3, "#fb8c00", "#ffffff"],
-  ["\u{200b}zero@width.com", 311888524, 12, "#6d4c41", "#ffffff"],
-  ["\u{feff}bom@example.com", -974377058, 2, "#43a047", "#ffffff"],
-  ["tab\u{9}inside", 955343888, 0, "#1e88e5", "#ffffff"],
-  ["polygenelubricants", -2147483648, 0, "#1e88e5", "#ffffff"],
-  ["GydZG_", -2147483648, 0, "#1e88e5", "#ffffff"],
-  ["DESIGNING WORKHOUSES", -2147483648, 0, "#1e88e5", "#ffffff"],
-  ["x".repeat(1000), -1715418112, 0, "#1e88e5", "#ffffff"],
-  ["abcdefghij".repeat(257), -28796507, 11, "#c0ca33", "#ffffff"],
-  ["\u{1f600}".repeat(300), 268022404, 4, "#8e24aa", "#ffffff"],
-  ["\u{e9}".repeat(4096), 2080964608, 0, "#1e88e5", "#ffffff"],
+  ["x".repeat(1000), "", "x".repeat(1000), 0x07d18165, 0],
+  ["\u{1f600}".repeat(300), "Smile", "\u{1f600}".repeat(300), 0x5eae22a5, 5],
 ];
 
-const GOLDEN_KEYS: [string, string, string][] = [
-  ["alice@example.com", "Alice", "alice@example.com"],
-  ["", "Alice", "Alice"],
-  ["", "", "?"],
-  [" ", "Alice", " "],
-  ["Alice@Example.com", "", "Alice@Example.com"],
-  ["", " ", " "],
-  ["", "\u{674e}\u{96f7}", "\u{674e}\u{96f7}"],
-  ["x@y.z", "\u{1f389}", "x@y.z"],
+const EXPECTED_PALETTE = [
+  "#1565c0",
+  "#c62828",
+  "#2e7d32",
+  "#b45309",
+  "#7b1fa2",
+  "#ad1457",
+  "#c2149f",
+  "#512da8",
+  "#bf360c",
+  "#00796b",
+  "#303f9f",
+  "#827717",
+  "#5d4037",
+  "#0277bd",
+  "#33691e",
+  "#a16207",
 ];
 
 const GOLDEN_CONTRAST: [string, string][] = [
@@ -200,25 +214,63 @@ const GOLDEN_CONTRAST: [string, string][] = [
 ];
 
 describe("avatar golden vectors", () => {
-  it("uses the shared 16 color palette", () => {
-    expect(AVATAR_COLORS).toHaveLength(16);
+  it("uses the shared palette in its fixed order", () => {
+    expect([...AVATAR_COLORS]).toEqual(EXPECTED_PALETTE);
   });
 
-  it.each(GOLDEN_COLORS)(
-    "maps %j to its palette entry",
-    (input, _hash, index, background, text) => {
-      expect(get_avatar_color_index(input)).toBe(index);
-      expect(get_avatar_color(input)).toBe(background);
-      expect(get_contrast_text(get_avatar_color(input))).toBe(text);
+  it("keeps white initials at 4.5:1 or better on every swatch", () => {
+    for (const color of AVATAR_COLORS) {
+      expect(get_contrast_text(color)).toBe("#ffffff");
+      expect(contrast_with_white(color)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(SHARED_AVATAR_VECTORS)(
+    "maps email %j and name %j",
+    (email, name, key, hash, index) => {
+      expect(get_avatar_key(email, name)).toBe(key);
+      expect(avatar_hash(key)).toBe(hash);
+      expect(get_avatar_color_index(key)).toBe(index);
+      expect(get_avatar_color(get_avatar_key(email, name))).toBe(
+        AVATAR_COLORS[index],
+      );
     },
   );
 
-  it.each(GOLDEN_KEYS)(
-    "keys email %j and name %j as %j",
-    (email, name, key) => {
-      expect(get_avatar_key(email, name)).toBe(key);
-    },
-  );
+  it("matches the published FNV-1a 32-bit reference values", () => {
+    expect(avatar_hash("")).toBe(0x811c9dc5);
+    expect(avatar_hash("a")).toBe(0xe40c292c);
+    expect(avatar_hash("foobar")).toBe(0xbf9cf968);
+  });
+
+  it("keeps the index in range for edge-case input", () => {
+    const inputs = [
+      "",
+      "\u{d800}",
+      "\u{dfff}x",
+      "\u{0}",
+      "\u{1f600}".repeat(5000),
+      "a".repeat(100000),
+    ];
+
+    for (const input of inputs) {
+      const index = get_avatar_color_index(input);
+
+      expect(Number.isInteger(index)).toBe(true);
+      expect(index).toBeGreaterThanOrEqual(0);
+      expect(index).toBeLessThan(AVATAR_COLORS.length);
+    }
+  });
+
+  it("normalizes only surrounding whitespace and ASCII case", () => {
+    expect(normalize_avatar_input("  MiXeD@Case.ORG \n")).toBe(
+      "mixed@case.org",
+    );
+    expect(normalize_avatar_input("\u{200b}a")).toBe("\u{200b}a");
+    expect(normalize_avatar_input("\u{c9}LODIE")).toBe("\u{c9}lodie");
+    expect(normalize_avatar_input(undefined)).toBe("");
+    expect(normalize_avatar_input(null)).toBe("");
+  });
 
   it.each(GOLDEN_CONTRAST)("picks text for %j as %j", (hex, text) => {
     expect(get_contrast_text(hex)).toBe(text);

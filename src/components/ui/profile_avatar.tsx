@@ -331,9 +331,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
         : "";
 
   const profile_hex =
-    profile_color ||
-    (is_current_user ? user?.profile_color : peer_profile?.profile_color) ||
-    undefined;
+    profile_color || (is_current_user ? user?.profile_color : undefined);
   const normalized_for_pending = (email || "").trim().toLowerCase();
   const profile_pending =
     !profile_color &&

@@ -19,44 +19,90 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 export const AVATAR_COLORS = [
-  "#1e88e5",
-  "#e53935",
-  "#43a047",
-  "#fb8c00",
-  "#8e24aa",
-  "#d81b60",
-  "#00acc1",
-  "#5e35b1",
-  "#f4511e",
-  "#00897b",
-  "#3949ab",
-  "#c0ca33",
-  "#6d4c41",
-  "#039be5",
-  "#7cb342",
-  "#ff6f00",
+  "#1565c0",
+  "#c62828",
+  "#2e7d32",
+  "#b45309",
+  "#7b1fa2",
+  "#ad1457",
+  "#c2149f",
+  "#512da8",
+  "#bf360c",
+  "#00796b",
+  "#303f9f",
+  "#827717",
+  "#5d4037",
+  "#0277bd",
+  "#33691e",
+  "#a16207",
 ] as const;
 
-function hash_utf16(value: string): number {
-  let hash = 0;
+const AVATAR_TRIM_CODE_UNITS = new Set([
+  0x0009, 0x000a, 0x000b, 0x000c, 0x000d, 0x0020, 0x0085, 0x00a0, 0x1680,
+  0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008,
+  0x2009, 0x200a, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000, 0xfeff,
+]);
 
-  for (let i = 0; i < value.length; i++) {
-    hash = ((hash << 5) - hash + value.charCodeAt(i)) | 0;
+const FNV_OFFSET_BASIS = 0x811c9dc5;
+const FNV_PRIME = 0x01000193;
+const UINT32_RANGE = 4294967296;
+
+const utf8_encoder = new TextEncoder();
+
+export function normalize_avatar_input(value?: string | null): string {
+  if (!value) return "";
+
+  let start = 0;
+  let end = value.length;
+
+  while (start < end && AVATAR_TRIM_CODE_UNITS.has(value.charCodeAt(start))) {
+    start++;
+  }
+  while (end > start && AVATAR_TRIM_CODE_UNITS.has(value.charCodeAt(end - 1))) {
+    end--;
   }
 
-  return hash;
+  let result = "";
+
+  for (let i = start; i < end; i++) {
+    const unit = value.charCodeAt(i);
+
+    result +=
+      unit >= 0x41 && unit <= 0x5a
+        ? String.fromCharCode(unit + 0x20)
+        : value[i];
+  }
+
+  return result;
 }
 
-export function get_avatar_key(email?: string, name?: string): string {
-  return email || name || "?";
+export function get_avatar_key(
+  email?: string | null,
+  name?: string | null,
+): string {
+  const normalized_email = normalize_avatar_input(email);
+
+  if (normalized_email) return normalized_email;
+
+  return normalize_avatar_input(name) || "?";
 }
 
-export function get_avatar_color_index(identifier: string): number {
-  return Math.abs(hash_utf16(identifier)) % AVATAR_COLORS.length;
+export function avatar_hash(key: string): number {
+  let hash = FNV_OFFSET_BASIS;
+
+  for (const byte of utf8_encoder.encode(key)) {
+    hash = Math.imul(hash ^ byte, FNV_PRIME) >>> 0;
+  }
+
+  return hash >>> 0;
 }
 
-export function get_avatar_color(identifier: string): string {
-  return AVATAR_COLORS[get_avatar_color_index(identifier)];
+export function get_avatar_color_index(key: string): number {
+  return Math.floor((avatar_hash(key) * AVATAR_COLORS.length) / UINT32_RANGE);
+}
+
+export function get_avatar_color(key: string): string {
+  return AVATAR_COLORS[get_avatar_color_index(key)];
 }
 
 function to_linear(channel: number): number {

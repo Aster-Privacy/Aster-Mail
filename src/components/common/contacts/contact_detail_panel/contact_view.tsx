@@ -255,7 +255,6 @@ export function ContactView({
           avatar_url={draft.avatar_url}
           email={draft.email_entries[0]?.value}
           name={`${draft.first_name || ""} ${draft.last_name || ""}`.trim()}
-          profile_color={draft.profile_color}
           size_px={72}
         />
         <div className="min-w-0 flex-1">

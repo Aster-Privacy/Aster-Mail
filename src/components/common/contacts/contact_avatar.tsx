@@ -54,7 +54,6 @@ interface ContactAvatarProps {
   name?: string;
   email?: string;
   avatar_url?: string;
-  profile_color?: string;
   size_px: number;
   rounded?: string;
   className?: string;
@@ -64,7 +63,6 @@ export function ContactAvatar({
   name,
   email,
   avatar_url,
-  profile_color,
   size_px,
   rounded = "rounded-full",
   className = "",
@@ -112,8 +110,7 @@ export function ContactAvatar({
       : "";
 
   const initials = get_initials(name, email, get_active_locale());
-  const avatar_bg =
-    profile_color || get_avatar_color(get_avatar_key(email, name));
+  const avatar_bg = get_avatar_color(get_avatar_key(email, name));
   const text_color = get_contrast_text(avatar_bg);
 
   return (

@@ -361,7 +361,6 @@ export function ContactForm({
                 avatar_url={form_data.avatar_url}
                 email={preview_email}
                 name={preview_name}
-                profile_color={form_data.profile_color}
                 size_px={72}
               />
               <span className="contact_photo_overlay absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
