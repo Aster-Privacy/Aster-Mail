@@ -91,6 +91,8 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { user_facing_error } from "@/utils/user_facing_error";
+import { held_of } from "@/services/guard/held_outcome";
+import { format_guard_time } from "@/components/guard/guard_waiting_screen";
 
 type ResetStep =
   | "loading"
@@ -99,6 +101,7 @@ type ResetStep =
   | "processing"
   | "new_codes"
   | "success"
+  | "guard_held"
   | "invalid";
 
 type SecondFactorMode = "totp" | "backup_code" | "hardware_key";
@@ -303,6 +306,9 @@ export default function ResetPasswordPage() {
   const [is_password_visible, set_is_password_visible] = useState(false);
   const [is_confirm_visible, set_is_confirm_visible] = useState(false);
   const [error, set_error] = useState("");
+  const [guard_held_until, set_guard_held_until] = useState<string | null>(
+    null,
+  );
   const [processing_status, set_processing_status] = useState("");
   const [new_recovery_codes, set_new_recovery_codes] = useState<string[]>([]);
   const [is_key_visible, set_is_key_visible] = useState(false);
@@ -740,6 +746,19 @@ export default function ResetPasswordPage() {
           backup_key_fingerprints,
         ),
       );
+
+      const held = held_of(response);
+
+      if (held) {
+        set_guard_held_until(held.apply_after);
+        set_current_password("");
+        set_password("");
+        set_confirm_password("");
+        set_new_recovery_codes([]);
+        set_step("guard_held");
+
+        return;
+      }
 
       if (response.error || !response.data?.success) {
         if (
@@ -1359,6 +1378,43 @@ export default function ResetPasswordPage() {
               onClick={() => navigate("/sign-in")}
             >
               {t("auth.sign_in")}
+            </Button>
+          </motion.div>
+        );
+
+      case "guard_held":
+        return (
+          <motion.div
+            key="guard_held"
+            animate="animate"
+            className="flex flex-col items-center w-full max-w-sm px-4 text-center"
+            data-testid="reset_guard_held"
+            exit="exit"
+            initial={reduce_motion ? false : "initial"}
+            transition={{
+              ...page_transition,
+              duration: reduce_motion ? 0 : page_transition.duration,
+            }}
+            variants={page_variants}
+          >
+            <Logo />
+
+            <h1 className="text-xl font-semibold mt-6 text-txt-primary">
+              {t("guard.recovery_held_title")}
+            </h1>
+            <p className="text-sm mt-2 leading-relaxed text-txt-tertiary">
+              {t("guard.recovery_held_body", {
+                time: format_guard_time(guard_held_until ?? ""),
+              })}
+            </p>
+
+            <Button
+              className="w-full mt-8"
+              size="xl"
+              variant="depth"
+              onClick={() => navigate("/sign-in")}
+            >
+              {t("auth.back_to_sign_in")}
             </Button>
           </motion.div>
         );

@@ -126,3 +126,9 @@ export interface ReviewSecurityStepProps {
   account_address: string;
   on_navigate_sign_in: () => void;
 }
+
+export interface GuardHeldStepProps {
+  reduce_motion: boolean;
+  held_until: string | null;
+  on_navigate_sign_in: () => void;
+}
