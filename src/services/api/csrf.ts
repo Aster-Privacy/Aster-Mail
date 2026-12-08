@@ -53,6 +53,8 @@ export const CSRF_WAIT_POLL_MS = 100;
 export function set_csrf_token(token: string): void {
   remember_token(token, false);
 
+  if (tab_shares_session_cookies()) read_csrf_cookie();
+
   for (const wake of [...csrf_waiters]) wake();
 }
 
