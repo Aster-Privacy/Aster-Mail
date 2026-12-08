@@ -69,6 +69,13 @@ vi.mock("@/hooks/mail_events", () => ({
   },
 }));
 
+vi.mock("./crypto/vault_key_recovery", () => ({
+  recover_storage_keys_from_history: async () => ({
+    recovered: 0,
+    complete: true,
+  }),
+}));
+
 vi.mock("./crypto/restore_inactive_keys", () => ({
   RECOVERY_CODE_RATE_LIMITED: "recovery_code_rate_limited",
   vault_keys_need_previous_password: async () => h.locked_vault_keys,
