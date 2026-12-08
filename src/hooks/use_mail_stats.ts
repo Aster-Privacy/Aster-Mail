@@ -157,6 +157,15 @@ interface SubscriberCallback {
   (): void;
 }
 
+export function inbox_count_grew(
+  previous: { inbox: number; unread: number } | null,
+  next: { inbox: number; unread: number },
+): boolean {
+  if (!previous) return false;
+
+  return next.inbox > previous.inbox || next.unread > previous.unread;
+}
+
 class MailStatsStore {
   private cache: StatsCache = {
     data: DEFAULT_STATS,
@@ -180,6 +189,8 @@ class MailStatsStore {
   private confirm_retries: Partial<Record<keyof MailStats, number>> = {};
   private clamped_debt: Partial<Record<keyof MailStats, number>> = {};
   private authoritative_unread: number | null = null;
+  private last_server_counts: { inbox: number; unread: number } | null =
+    null;
   private needs_revalidate = false;
   private fetch_sequence = 0;
   private fetch_started_at = 0;
@@ -255,6 +266,7 @@ class MailStatsStore {
     this.confirm_retries = {};
     this.clamped_debt = {};
     this.authoritative_unread = null;
+    this.last_server_counts = null;
     this.needs_revalidate = false;
     this.fetch_sequence += 1;
     this.fetch_started_at = 0;
@@ -488,6 +500,7 @@ class MailStatsStore {
       this.save_to_storage();
       this.sync_external_surfaces();
       this.report_unread_drift(server_stats.unread);
+      this.follow_server_counts(server_stats.inbox, server_stats.unread);
 
       if (needs_confirm_retry) {
         this.schedule_confirm_retry();
@@ -513,6 +526,20 @@ class MailStatsStore {
         }
       }
     }
+  }
+
+  private follow_server_counts(inbox: number, unread: number): void {
+    const previous = this.last_server_counts;
+
+    this.last_server_counts = { inbox, unread };
+
+    if (!inbox_count_grew(previous, { inbox, unread })) return;
+
+    window.dispatchEvent(
+      new CustomEvent(MAIL_EVENTS.INBOX_COUNT_GREW, {
+        detail: { inbox, unread },
+      }),
+    );
   }
 
   private report_unread_drift(server_unread: number): void {
