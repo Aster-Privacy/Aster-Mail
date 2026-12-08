@@ -49,7 +49,12 @@ vi.mock("@/services/api/mail", () => ({
       : h.items;
     const items = source.map((item) =>
       params.include_envelope === false
-        ? { ...item, encrypted_envelope: "", envelope_nonce: "" }
+        ? {
+            ...item,
+            encrypted_envelope: "",
+            envelope_nonce: "",
+            ...(item.payload_unavailable ? { payload_unavailable: false } : {}),
+          }
         : { ...item },
     );
 
@@ -330,6 +335,29 @@ describe("silent refresh without envelopes", () => {
     expect(calls[calls.length - 1].include_envelope).toBeUndefined();
     expect(second).toHaveLength(ROW_COUNT + 1);
     expect(second[0].subject).toBe("subject of env--1-xxxxx");
+  });
+
+  it("keeps a new message marked as not ready when its envelope is still loading", async () => {
+    await fetch_view("inbox", false);
+
+    h.items = [
+      {
+        ...make_item(-1),
+        encrypted_envelope: "",
+        envelope_nonce: "",
+        payload_unavailable: true,
+      },
+      ...h.items,
+    ];
+    reset_calls();
+
+    const second = await fetch_view("inbox", true);
+    const calls = list_calls();
+
+    expect(calls).toHaveLength(2);
+    expect(calls[1].ids).toEqual(["m-1"]);
+    expect(decrypt_envelope).not.toHaveBeenCalled();
+    expect(second).toHaveLength(ROW_COUNT + 1);
   });
 
   it("splits unknown envelopes into batches the server accepts", async () => {

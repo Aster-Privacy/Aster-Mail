@@ -561,14 +561,31 @@ describe.each([
       check(0);
     }, 60000);
 
-    it("stays on page two when the delete finishes before the refill", async () => {
-      await mount(total);
-      await go_to(1);
-      server.trash_delay = 5;
-      server.list_delay = 150;
-      await delete_rows(50, 800);
-      await vi.waitFor(() => check(1), { timeout: 15000, interval: 50 });
-    }, 60000);
+    it.each([0, 1, 5, 20, 100])(
+      "stays on page two when the delete finishes %i ms in, before the refill",
+      async (trash_delay) => {
+        await mount(total);
+        await go_to(1);
+        server.trash_delay = trash_delay;
+        server.list_delay = 150;
+        await delete_rows(50, 800);
+        await vi.waitFor(() => check(1), { timeout: 15000, interval: 50 });
+      },
+      60000,
+    );
+
+    it.each([300, 600])(
+      "stays on page two when the delete finishes %i ms in, after the refill",
+      async (trash_delay) => {
+        await mount(total);
+        await go_to(1);
+        server.trash_delay = trash_delay;
+        server.list_delay = 150;
+        await delete_rows(50, 800);
+        await vi.waitFor(() => check(1), { timeout: 15000, interval: 50 });
+      },
+      60000,
+    );
 
     it("refills when deletes overlap a slow server", async () => {
       server.trash_delay = 600;

@@ -118,6 +118,7 @@ import {
 import mail_logo_url from "@/assets/mail_logo.webp";
 import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
+import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { resolve_mail_location } from "@/lib/system_move_targets";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
@@ -161,6 +162,8 @@ export const InboxEmailListItem = memo(
         email.thread_message_count,
       );
       const has_new_reaction = use_has_unseen_reaction(email);
+
+      use_unavailable_retry(email.id, email.payload_unavailable === true);
       const listed_attachments =
         attachment_previews?.state === "loaded" &&
         attachment_previews.attachments.length > 0
