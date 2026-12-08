@@ -131,6 +131,7 @@ const LIVENESS_TIMEOUT_MS = 75000;
 const CATCH_UP_TICK_MS = 60000;
 const SUSPEND_GAP_MS = CATCH_UP_TICK_MS * 3;
 const DEFINITIONS_REFRESH_MIN_MS = 30000;
+const RESUME_CATCH_UP_MIN_MS = 30000;
 
 export const FIRST_RECONNECT_SPREAD_MS = 20000;
 
@@ -492,13 +493,16 @@ class SyncClient {
     }
   }
 
-  on_wake(): void {
-    this.reconnect_now();
+  on_wake(network_changed = false): void {
+    this.reconnect_now(network_changed);
 
     const socket_live =
       this.authenticated && this.socket?.readyState === WebSocket.OPEN;
+    const catch_up_gap = socket_live
+      ? CATCH_UP_TICK_MS
+      : RESUME_CATCH_UP_MIN_MS;
 
-    if (socket_live && Date.now() - this.last_catch_up_at >= CATCH_UP_TICK_MS) {
+    if (Date.now() - this.last_catch_up_at >= catch_up_gap) {
       this.catch_up_now();
     }
 
@@ -521,7 +525,7 @@ class SyncClient {
     emit_definitions_stale();
   }
 
-  reconnect_now(): void {
+  reconnect_now(network_changed = false): void {
     if (!this.should_reconnect) return;
 
     if (this.reconnect_timeout) {
@@ -530,17 +534,15 @@ class SyncClient {
     }
 
     if (this.socket?.readyState === WebSocket.OPEN) {
-      if (Date.now() - this.last_message_at <= LIVENESS_TIMEOUT_MS) {
+      if (
+        !network_changed &&
+        Date.now() - this.last_message_at <= LIVENESS_TIMEOUT_MS
+      ) {
         this.send_message({ type: "ping" });
 
         return;
       }
-      this.socket.close();
-
-      return;
-    }
-
-    if (this.socket?.readyState === WebSocket.CONNECTING) {
+    } else if (this.socket?.readyState === WebSocket.CONNECTING) {
       return;
     }
 
@@ -1037,8 +1039,8 @@ if (typeof window !== "undefined") {
   window.addEventListener(MAIL_EVENTS.MAIL_SOFT_REFRESH, () => {
     sync_client.note_soft_refresh();
   });
-  subscribe_page_resume(() => {
-    sync_client.on_wake();
+  subscribe_page_resume((info) => {
+    sync_client.on_wake(info.reasons.has("online"));
   });
   if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("message", (event) => {
