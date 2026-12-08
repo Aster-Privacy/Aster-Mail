@@ -19,6 +19,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { DecryptedThreadMessage } from "@/types/thread";
+import {
+  build_recipient_summary_labels,
+  is_primary_address,
+} from "@/utils/recipient_summary";
+import { use_auth_safe } from "@/contexts/auth_context";
 import type { TranslationKey } from "@/lib/i18n";
 import type { MailItem } from "@/services/api/mail";
 import type { DecryptedEmail } from "@/components/email/hooks/use_popup_viewer";
@@ -103,6 +108,13 @@ export function PopupEmailHeader({
   label_hints,
 }: PopupEmailHeaderProps) {
   const [show_headers, set_show_headers] = useState(false);
+  const auth = use_auth_safe();
+  const recipient_labels = build_recipient_summary_labels(
+    email.to,
+    email.cc,
+    (address) => is_primary_address(address, auth?.user?.email),
+    t("common.me"),
+  );
   const { get_tag_by_token } = use_tags();
   const label_chips = useMemo(() => {
     const seen = new Set<string>();
@@ -345,10 +357,8 @@ export function PopupEmailHeader({
                     type="button"
                   >
                     <span className="truncate">
-                      {email.to.length > 0
-                        ? `${t("common.to_label")} ${email.to
-                            .map((r) => r.name || r.email)
-                            .join(", ")}`
+                      {recipient_labels.length > 0
+                        ? `${t("common.to_label")} ${recipient_labels.join(", ")}`
                         : t("common.to_me")}
                     </span>
                     <ChevronDownIcon className="h-3.5 w-3.5 flex-shrink-0 stroke-[2.25] transition-transform duration-150 group-data-[state=open]:rotate-180" />

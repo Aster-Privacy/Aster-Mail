@@ -127,6 +127,10 @@ import { has_text_selection_within } from "@/lib/text_selection";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
+import {
+  build_recipient_summary_labels,
+  is_primary_address,
+} from "@/utils/recipient_summary";
 
 export function ThreadMessageBlock(
   props: ThreadMessageBlockProps,
@@ -250,6 +254,12 @@ export function ThreadMessageBlock(
     name,
     can_collapse,
   } = state;
+  const recipient_labels = build_recipient_summary_labels(
+    message.to_recipients,
+    message.cc_recipients,
+    (email) => is_primary_address(email, auth?.user?.email),
+    t("common.me"),
+  );
 
   const shows_full_message =
     !message.is_deleted &&
@@ -514,11 +524,9 @@ export function ThreadMessageBlock(
                   className="group -ms-1.5 mt-0.5 flex min-w-0 max-w-full items-center gap-1 rounded-[var(--aster-radius-control)] px-1.5 py-0.5 text-start text-xs text-txt-muted transition-colors hover:bg-[var(--aster-island-hover)] hover:text-txt-primary data-[state=open]:bg-[var(--aster-island-hover)] data-[state=open]:text-txt-primary"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {message.to_recipients && message.to_recipients.length > 0
+                  {recipient_labels.length > 0
                     ? t("mail.to_recipients_prefix", {
-                        recipients: message.to_recipients
-                          .map((r) => r.name || r.email?.split("@")[0] || "")
-                          .join(", "),
+                        recipients: recipient_labels.join(", "),
                       })
                     : is_own_message
                       ? ""
