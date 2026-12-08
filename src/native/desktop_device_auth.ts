@@ -331,6 +331,28 @@ export function keep_pairing_after_session_expiry(now = Date.now()): boolean {
   return true;
 }
 
+export type SignOutCause =
+  | "session_expired"
+  | "session_ended"
+  | "signed_out_elsewhere"
+  | "inactivity"
+  | "device_revoked";
+
+const PAIRING_KEPT_CAUSES: ReadonlySet<SignOutCause> = new Set([
+  "session_expired",
+  "session_ended",
+  "signed_out_elsewhere",
+]);
+
+export function keep_pairing_after_sign_out(
+  cause: SignOutCause,
+  now = Date.now(),
+): boolean {
+  if (!PAIRING_KEPT_CAUSES.has(cause)) return false;
+
+  return keep_pairing_after_session_expiry(now);
+}
+
 export async function release_device_after_sign_out(options: {
   keep_pairing: boolean;
   keep_other_accounts: boolean;

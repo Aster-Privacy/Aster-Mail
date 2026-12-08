@@ -11349,6 +11349,7 @@ export const tr = {
     link_keys_locked_title: "Anahtarlığınız kilitli",
     link_keys_locked_description:
       "Aster Mail bu cihazın anahtarlarını sistem anahtarlığınızda saklar ve anahtarlığı açamıyor. Anahtarlığınızın kilidini açın ve tekrar deneyin.",
+    link_device_again: "Bu cihazı yeniden bağla",
     link_keys_no_keyring_title: "Kullanılabilir anahtarlık yok",
     link_keys_no_keyring_description:
       "Aster Mail bu cihazın anahtarlarını korumak için bir sistem anahtarlığına ihtiyaç duyar ve anahtarlığa kayıt yapamıyor. Bir anahtarlığın kurulu ve kilidinin açık olduğundan emin olun, ardından tekrar deneyin. Linux'ta Secret Service açık olan GNOME Keyring, KWallet veya KeePassXC kullanın.",

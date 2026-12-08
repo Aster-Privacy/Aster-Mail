@@ -11484,6 +11484,7 @@ export const es = {
     link_keys_locked_title: "Tu llavero está bloqueado",
     link_keys_locked_description:
       "Aster Mail guarda las claves de este dispositivo en el llavero del sistema y no puede abrirlo. Desbloquea el llavero y vuelve a intentarlo.",
+    link_device_again: "Vincular este dispositivo de nuevo",
     link_keys_no_keyring_title: "No hay ningún llavero disponible",
     link_keys_no_keyring_description:
       "Aster Mail necesita un llavero del sistema para proteger las claves de este dispositivo y no puede guardar en él. Asegúrate de tener un llavero configurado y desbloqueado, y vuelve a intentarlo. En Linux, usa GNOME Keyring, KWallet o KeePassXC con Secret Service activado.",

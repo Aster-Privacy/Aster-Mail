@@ -10262,6 +10262,7 @@ export const zh_CN = {
     link_keys_locked_title: "您的密钥环已锁定",
     link_keys_locked_description:
       "Aster Mail 将此设备的密钥保存在系统密钥环中，但无法打开它。请解锁密钥环，然后重试。",
+    link_device_again: "重新关联此设备",
     link_keys_no_keyring_title: "没有可用的密钥环",
     link_keys_no_keyring_description:
       "Aster Mail 需要系统密钥环来保护此设备的密钥，但无法写入。请确认已设置并解锁密钥环，然后重试。在 Linux 上，请使用已开启 Secret Service 的 GNOME Keyring、KWallet 或 KeePassXC。",

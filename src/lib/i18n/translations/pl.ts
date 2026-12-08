@@ -11700,6 +11700,7 @@ export const pl = {
     link_keys_locked_title: "Twój pęk kluczy jest zablokowany",
     link_keys_locked_description:
       "Aster Mail przechowuje klucze tego urządzenia w systemowym pęku kluczy i nie może go otworzyć. Odblokuj pęk kluczy i spróbuj ponownie.",
+    link_device_again: "Połącz to urządzenie ponownie",
     link_keys_no_keyring_title: "Brak dostępnego pęku kluczy",
     link_keys_no_keyring_description:
       "Aster Mail potrzebuje systemowego pęku kluczy, aby chronić klucze tego urządzenia, i nie może w nim zapisać danych. Upewnij się, że pęk kluczy jest skonfigurowany i odblokowany, a następnie spróbuj ponownie. W systemie Linux użyj GNOME Keyring, KWallet lub KeePassXC z włączoną usługą Secret Service.",

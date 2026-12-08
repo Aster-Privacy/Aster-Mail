@@ -36,6 +36,7 @@ const locked_account_mock = vi.fn();
 const settle_unlock_mock = vi.fn();
 const storage_failure_mock = vi.fn();
 const toast_mock = vi.fn();
+const erase_pairing_mock = vi.fn();
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key, language: "en" }),
@@ -131,6 +132,7 @@ vi.mock("@/native/desktop_device_auth", () => ({
   resume_device_login_after_unlock: (...args: unknown[]) =>
     resume_mock(...args),
   forget_device_account: (...args: unknown[]) => forget_mock(...args),
+  erase_device_pairing: (...args: unknown[]) => erase_pairing_mock(...args),
   resolve_current_account_device_id: async (
     account_device_id: string | null,
     last_paired: string | null,
@@ -365,6 +367,28 @@ describe("desktop pair gate with a PIN locked device", () => {
     );
     expect(container!.textContent).toContain("common.retry");
     expect(container!.textContent).not.toContain("pair_screen");
+  });
+
+  it("links again from the locked keyring screen only when you ask", async () => {
+    invoke_mock.mockRejectedValue(
+      new Error("keychain_unavailable: the device key is missing"),
+    );
+    erase_pairing_mock.mockResolvedValue(undefined);
+
+    await render_gate();
+
+    expect(erase_pairing_mock).not.toHaveBeenCalled();
+
+    const link_again = Array.from(container!.querySelectorAll("button")).find(
+      (button) => button.textContent === "auth.link_device_again",
+    );
+
+    await act(async () => {
+      link_again!.click();
+    });
+
+    expect(erase_pairing_mock).toHaveBeenCalledTimes(1);
+    expect(container!.textContent).toContain("pair_screen");
   });
 
   it("asks to link when the device keys fail for another reason", async () => {

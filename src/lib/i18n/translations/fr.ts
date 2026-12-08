@@ -11609,6 +11609,7 @@ export const fr = {
     link_keys_locked_title: "Votre trousseau est verrouillé",
     link_keys_locked_description:
       "Aster Mail conserve les clés de cet appareil dans le trousseau du système et ne parvient pas à l'ouvrir. Déverrouillez votre trousseau, puis réessayez.",
+    link_device_again: "Associer à nouveau cet appareil",
     link_keys_no_keyring_title: "Aucun trousseau disponible",
     link_keys_no_keyring_description:
       "Aster Mail a besoin d'un trousseau système pour protéger les clés de cet appareil et ne parvient pas à y enregistrer. Vérifiez qu'un trousseau est configuré et déverrouillé, puis réessayez. Sous Linux, utilisez GNOME Keyring, KWallet ou KeePassXC avec Secret Service activé.",

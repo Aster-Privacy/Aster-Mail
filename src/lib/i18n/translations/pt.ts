@@ -11578,6 +11578,7 @@ export const pt = {
     link_keys_locked_title: "O seu porta-chaves está bloqueado",
     link_keys_locked_description:
       "O Aster Mail guarda as chaves deste dispositivo no porta-chaves do sistema e não consegue abri-lo. Desbloqueie o porta-chaves e tente novamente.",
+    link_device_again: "Associar este dispositivo novamente",
     link_keys_no_keyring_title: "Nenhum porta-chaves disponível",
     link_keys_no_keyring_description:
       "O Aster Mail precisa de um porta-chaves do sistema para proteger as chaves deste dispositivo e não consegue guardar nele. Confirme que existe um porta-chaves configurado e desbloqueado e tente novamente. No Linux, utilize GNOME Keyring, KWallet ou KeePassXC com o Secret Service ativado.",

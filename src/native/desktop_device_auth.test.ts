@@ -908,6 +908,41 @@ describe("session expiry keeps the device paired", () => {
 
     expect(device_state.device_id).toBeNull();
   });
+
+  it("keeps the pairing when another window reports a sign-out", async () => {
+    const module = await import("./desktop_device_auth");
+
+    expect(module.keep_pairing_after_sign_out("signed_out_elsewhere")).toBe(
+      true,
+    );
+    expect(module.keep_pairing_after_sign_out("session_expired")).toBe(true);
+    expect(module.keep_pairing_after_sign_out("session_ended")).toBe(true);
+  });
+
+  it("releases the pairing after inactivity or a revoked device", async () => {
+    const module = await import("./desktop_device_auth");
+
+    expect(module.keep_pairing_after_sign_out("inactivity")).toBe(false);
+    expect(module.keep_pairing_after_sign_out("device_revoked")).toBe(false);
+  });
+
+  it("stops keeping the pairing after repeated sign-outs", async () => {
+    const module = await import("./desktop_device_auth");
+    const start = 1_000_000;
+
+    expect(
+      module.keep_pairing_after_sign_out("signed_out_elsewhere", start),
+    ).toBe(true);
+    expect(module.keep_pairing_after_sign_out("session_ended", start + 1)).toBe(
+      true,
+    );
+    expect(
+      module.keep_pairing_after_sign_out("session_expired", start + 2),
+    ).toBe(true);
+    expect(
+      module.keep_pairing_after_sign_out("signed_out_elsewhere", start + 3),
+    ).toBe(false);
+  });
 });
 
 describe("erasing the device pairing", () => {

@@ -11675,6 +11675,7 @@ export const ru = {
     link_keys_locked_title: "Связка ключей заблокирована",
     link_keys_locked_description:
       "Aster Mail хранит ключи этого устройства в системной связке ключей и не может её открыть. Разблокируйте связку ключей и повторите попытку.",
+    link_device_again: "Привязать это устройство снова",
     link_keys_no_keyring_title: "Связка ключей недоступна",
     link_keys_no_keyring_description:
       "Aster Mail нужна системная связка ключей, чтобы защитить ключи этого устройства, но сохранить в неё не удаётся. Убедитесь, что связка ключей настроена и разблокирована, и повторите попытку. В Linux используйте GNOME Keyring, KWallet или KeePassXC с включённым Secret Service.",

@@ -11603,6 +11603,7 @@ export const de = {
     link_keys_locked_title: "Ihr Schlüsselbund ist gesperrt",
     link_keys_locked_description:
       "Aster Mail speichert die Schlüssel dieses Geräts im Schlüsselbund Ihres Systems und kann ihn nicht öffnen. Entsperren Sie den Schlüsselbund und versuchen Sie es erneut.",
+    link_device_again: "Dieses Gerät erneut verknüpfen",
     link_keys_no_keyring_title: "Kein Schlüsselbund verfügbar",
     link_keys_no_keyring_description:
       "Aster Mail benötigt einen System-Schlüsselbund, um die Schlüssel dieses Geräts zu schützen, kann aber nicht darin speichern. Richten Sie einen Schlüsselbund ein, entsperren Sie ihn und versuchen Sie es erneut. Unter Linux eignen sich GNOME Keyring, KWallet oder KeePassXC mit aktiviertem Secret Service.",

@@ -11453,6 +11453,7 @@ export const nl = {
     link_keys_locked_title: "Je sleutelhanger is vergrendeld",
     link_keys_locked_description:
       "Aster Mail bewaart de sleutels van dit apparaat in de sleutelhanger van je systeem en kan die niet openen. Ontgrendel je sleutelhanger en probeer het opnieuw.",
+    link_device_again: "Dit apparaat opnieuw koppelen",
     link_keys_no_keyring_title: "Geen sleutelhanger beschikbaar",
     link_keys_no_keyring_description:
       "Aster Mail heeft een systeemsleutelhanger nodig om de sleutels van dit apparaat te beschermen en kan er niet in opslaan. Zorg dat er een sleutelhanger is ingesteld en ontgrendeld, en probeer het opnieuw. Gebruik op Linux GNOME Keyring, KWallet of KeePassXC met Secret Service ingeschakeld.",

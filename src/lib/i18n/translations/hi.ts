@@ -10799,6 +10799,7 @@ export const hi = {
     link_keys_locked_title: "आपकी कीरिंग लॉक है",
     link_keys_locked_description:
       "Aster Mail इस डिवाइस की कुंजियां आपके सिस्टम की कीरिंग में रखता है और उसे खोल नहीं पा रहा है। अपनी कीरिंग अनलॉक करें, फिर दोबारा कोशिश करें।",
+    link_device_again: "इस डिवाइस को फिर से लिंक करें",
     link_keys_no_keyring_title: "कोई कीरिंग उपलब्ध नहीं है",
     link_keys_no_keyring_description:
       "इस डिवाइस की कुंजियों को सुरक्षित रखने के लिए Aster Mail को सिस्टम कीरिंग चाहिए, लेकिन वह उसमें सेव नहीं कर पा रहा है। पक्का करें कि कीरिंग सेट अप और अनलॉक है, फिर दोबारा कोशिश करें। Linux पर Secret Service चालू करके GNOME Keyring, KWallet या KeePassXC इस्तेमाल करें।",
