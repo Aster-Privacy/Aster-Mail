@@ -364,8 +364,9 @@ export function EmailAutocomplete({
   const handle_change = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const new_value = e.target.value;
+      const is_insertion = new_value.length > value.length;
 
-      if (/[,;\s]$/.test(new_value)) {
+      if (is_insertion && /[,;\s]$/.test(new_value)) {
         const email_part = new_value.slice(0, -1).trim();
 
         if (EMAIL_REGEX.test(email_part)) {
@@ -377,7 +378,7 @@ export function EmailAutocomplete({
 
       on_change(new_value);
     },
-    [on_change, on_select],
+    [on_change, on_select, value],
   );
 
   return (
