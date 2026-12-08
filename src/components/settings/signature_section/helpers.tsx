@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { type SignaturePlacement } from "@/services/api/signatures";
+import { with_inert_html } from "@/lib/inert_html";
 
 export const IMAGE_MAGIC_BYTES: Record<string, number[]> = {
   "image/png": [0x89, 0x50, 0x4e, 0x47],
@@ -41,13 +42,14 @@ export function validate_image_magic_bytes(
 }
 
 export function has_editor_content(html: string): boolean {
-  const temp = document.createElement("div");
+  return with_inert_html(html, (doc) => {
+    if (doc.querySelector("img, hr, table")) return true;
 
-  temp.innerHTML = html;
-
-  if (temp.querySelector("img, hr, table")) return true;
-
-  return (temp.textContent || "").replace(/​/g, "").trim().length > 0;
+    return (
+      (doc.documentElement.textContent || "").replace(/​/g, "").trim()
+        .length > 0
+    );
+  });
 }
 
 export type SignatureMode = "disabled" | "auto" | "manual";
