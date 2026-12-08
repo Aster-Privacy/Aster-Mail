@@ -209,14 +209,25 @@ function MobileInbox({
       ? active_filter
       : "all";
   const category_scope = `${categories.active_category}|${read_filter}`;
-  const [category_pagination, set_category_pagination] = useState({
-    category: category_scope,
-    page: 0,
-  });
+  const [category_pages, set_category_pages] = useState<{
+    view: string;
+    pages: Record<string, number>;
+  }>({ view: current_view, pages: {} });
   const category_page =
-    category_pagination.category === category_scope
-      ? category_pagination.page
+    category_pages.view === current_view
+      ? (category_pages.pages[category_scope] ?? 0)
       : 0;
+  const set_category_page = useCallback(
+    (page: number) =>
+      set_category_pages((prev) => ({
+        view: current_view,
+        pages: {
+          ...(prev.view === current_view ? prev.pages : {}),
+          [category_scope]: page,
+        },
+      })),
+    [current_view, category_scope],
+  );
   const list_scroll_key = `${current_view}:${categories.enabled ? `${categories.active_category}:${category_page}` : "all"}`;
   const default_list = use_email_list(
     current_view,
@@ -301,8 +312,8 @@ function MobileInbox({
   ]);
 
   useEffect(() => {
-    set_category_pagination({ category: category_scope, page: 0 });
-  }, [current_view, category_scope, categories.enabled]);
+    set_category_pages({ view: current_view, pages: {} });
+  }, [current_view, categories.enabled]);
 
   const is_trash_view = current_view === "trash";
   const is_spam_view = current_view === "spam";
@@ -1459,10 +1470,7 @@ function MobileInbox({
               }
               type="button"
               onClick={() =>
-                set_category_pagination({
-                  category: category_scope,
-                  page: category_page - 1,
-                })
+                set_category_page(category_page - 1)
               }
             >
               <ChevronLeftIcon className="h-4 w-4 rtl:rotate-180" />
@@ -1477,10 +1485,7 @@ function MobileInbox({
               }
               type="button"
               onClick={() =>
-                set_category_pagination({
-                  category: category_scope,
-                  page: category_page + 1,
-                })
+                set_category_page(category_page + 1)
               }
             >
               <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
