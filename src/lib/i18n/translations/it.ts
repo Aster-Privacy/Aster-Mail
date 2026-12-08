@@ -891,6 +891,7 @@ export const it = {
     yesterday_at_time: "Ieri alle {{time}}",
     tomorrow_at_time: "Domani alle {{time}}",
     date_at_time: "{{date}} alle {{time}}",
+    in_parentheses: "({{text}})",
     snooze_expired: "Il rinvio di questa email è terminato.",
     minutes_remaining: "{{count}} minuto/i rimanente/i",
     hours_remaining: "{{count}} ora/e rimanente/i",

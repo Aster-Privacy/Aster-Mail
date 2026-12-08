@@ -876,6 +876,7 @@ export const tr = {
     yesterday_at_time: "Dün {{time}}",
     tomorrow_at_time: "Yarın {{time}}",
     date_at_time: "{{date}} {{time}}",
+    in_parentheses: "({{text}})",
     snooze_expired: "Bu e-postanın erteleme süresi sona erdi.",
     minutes_remaining: "{{count}} dakika kaldı",
     hours_remaining: "{{count}} saat kaldı",

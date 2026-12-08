@@ -884,6 +884,7 @@ export const en: Translations = {
     yesterday_at_time: "Yesterday at {{time}}",
     tomorrow_at_time: "Tomorrow at {{time}}",
     date_at_time: "{{date}} at {{time}}",
+    in_parentheses: "({{text}})",
     snooze_expired: "The snooze on this email has ended.",
     minutes_remaining: "{{count}} minute(s) remaining",
     hours_remaining: "{{count}} hour(s) remaining",

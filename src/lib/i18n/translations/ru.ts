@@ -879,6 +879,7 @@ export const ru = {
     yesterday_at_time: "Вчера в {{time}}",
     tomorrow_at_time: "Завтра в {{time}}",
     date_at_time: "{{date}} в {{time}}",
+    in_parentheses: "({{text}})",
     snooze_expired: "Отложение этого письма завершилось.",
     minutes_remaining: "Осталось {{count}} мин.",
     hours_remaining: "Осталось {{count}} ч.",

@@ -34,6 +34,7 @@ import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { MessageDetailsModal } from "@/components/email/message_details_modal";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
+import { MessageHeaderDate } from "@/components/email/message_header_date";
 
 export function render_collapsed_thread_message(
   props: ThreadMessageBlockProps,
@@ -48,7 +49,6 @@ export function render_collapsed_thread_message(
   } = props;
   const {
     t,
-    format_email_detail,
     show_details_modal,
     set_show_details_modal,
     collapsed_preview,
@@ -64,7 +64,7 @@ export function render_collapsed_thread_message(
   return (
     <div
       key="collapsed"
-      className="group flex cursor-pointer select-none items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--aster-island-hover)] focus-visible:bg-[var(--aster-island-hover)]"
+      className="@container/msg-row group flex cursor-pointer select-none items-center gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--aster-island-hover)] focus-visible:bg-[var(--aster-island-hover)]"
       data-ripple
       role="button"
       tabIndex={0}
@@ -116,16 +116,17 @@ export function render_collapsed_thread_message(
             </Tooltip>
           )}
           {alias_delivery && <AliasDeliveryTag delivery={alias_delivery} />}
-          <span className="ms-auto flex flex-shrink-0 items-center gap-1.5 ps-2">
+          <span className="ms-auto flex min-w-0 flex-shrink-0 items-center gap-1.5 ps-2">
             {is_starred && (
               <StarIconSolid
                 aria-label={t("mail.starred")}
                 className="h-3.5 w-3.5 text-amber-400"
               />
             )}
-            <span className="whitespace-nowrap text-xs text-txt-muted">
-              {format_email_detail(new Date(message.timestamp))}
-            </span>
+            <MessageHeaderDate
+              class_name="max-w-[45cqw]"
+              timestamp={message.timestamp}
+            />
           </span>
         </div>
         {collapsed_preview && (

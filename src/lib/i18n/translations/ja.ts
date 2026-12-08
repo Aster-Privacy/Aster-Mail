@@ -923,6 +923,7 @@ export const ja = {
     yesterday_at_time: "昨日 {{time}}",
     tomorrow_at_time: "明日 {{time}}",
     date_at_time: "{{date}} {{time}}",
+    in_parentheses: "（{{text}}）",
     snooze_expired: "このメールのスヌーズが終了しました。",
     minutes_remaining: "残り {{count}} 分",
     hours_remaining: "残り {{count}} 時間",

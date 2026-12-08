@@ -870,6 +870,7 @@ export const nl = {
     yesterday_at_time: "Gisteren om {{time}}",
     tomorrow_at_time: "Morgen om {{time}}",
     date_at_time: "{{date}} om {{time}}",
+    in_parentheses: "({{text}})",
     snooze_expired: "De snooze op deze e-mail is afgelopen.",
     minutes_remaining: "Nog {{count}} min",
     hours_remaining: "Nog {{count}} uur",

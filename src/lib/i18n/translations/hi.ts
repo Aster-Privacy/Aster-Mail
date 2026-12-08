@@ -888,6 +888,7 @@ export const hi = {
     yesterday_at_time: "कल {{time}} बजे",
     tomorrow_at_time: "कल {{time}} बजे",
     date_at_time: "{{date}} को {{time}} बजे",
+    in_parentheses: "({{text}})",
     snooze_expired: "इस ईमेल का स्नूज़ खत्म हो गया है।",
     minutes_remaining: "{{count}} मिनट बचे हैं",
     hours_remaining: "{{count}} घंटे बचे हैं",

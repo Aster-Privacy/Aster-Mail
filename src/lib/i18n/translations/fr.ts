@@ -908,6 +908,7 @@ export const fr = {
     minutes_remaining: "{{count}} minute(s) restante(s)",
     snooze_expired: "La mise en veille de ce message s'est terminée.",
     date_at_time: "{{date}} à {{time}}",
+    in_parentheses: "({{text}})",
     tomorrow_at_time: "Demain à {{time}}",
     yesterday_at_time: "Hier à {{time}}",
     today_at_time: "Aujourd'hui à {{time}}",
