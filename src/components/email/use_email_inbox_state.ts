@@ -165,11 +165,14 @@ export function use_email_inbox_state(props: EmailInboxProps) {
   const prev_view_ref_page = useRef(current_view);
   const prev_page_ref = useRef(current_page);
   const initial_page_synced = useRef(false);
+  const category_pages_ref = useRef(new Map<string, number>());
+  const category_page_key = `${current_view}|${categories.active_category}`;
 
   useEffect(() => {
     if (prev_view_ref_page.current !== current_view) {
       prev_view_ref_page.current = current_view;
       initial_page_synced.current = false;
+      category_pages_ref.current.clear();
       set_active_filter("all");
       set_current_page(0);
     }
@@ -180,10 +183,20 @@ export function use_email_inbox_state(props: EmailInboxProps) {
   useEffect(() => {
     if (prev_category_ref.current !== categories.active_category) {
       prev_category_ref.current = categories.active_category;
-      if (current_page !== 0) set_current_page(0);
+      const restored_page =
+        category_pages_ref.current.get(category_page_key) ?? 0;
+
+      if (current_page !== restored_page) set_current_page(restored_page);
+    } else {
+      category_pages_ref.current.set(category_page_key, current_page);
     }
     page_category_ref.current = categories.active_category;
-  }, [categories.active_category, current_page, set_current_page]);
+  }, [
+    categories.active_category,
+    category_page_key,
+    current_page,
+    set_current_page,
+  ]);
 
   const prev_initial_load_ref = useRef(false);
 
@@ -1155,7 +1168,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     scope_page:
       categories.enabled &&
       page_category_ref.current !== categories.active_category
-        ? 0
+        ? (category_pages_ref.current.get(category_page_key) ?? 0)
         : current_page,
     scope_rows_ready:
       email_state.has_initial_load &&

@@ -158,8 +158,12 @@ vi.mock("@/components/mobile/mobile_email_list", () => ({
     on_long_press: (id: string) => void;
     on_refresh: () => void;
     has_more: boolean;
+    scroll_key?: string;
   }) => (
-    <div data-list-has-more={String(props.has_more)}>
+    <div
+      data-list-has-more={String(props.has_more)}
+      data-scroll-key={props.scroll_key}
+    >
       {props.emails.map((e) => (
         <button
           key={e.id}
@@ -304,6 +308,27 @@ describe("mobile inbox categories and selection", () => {
       0,
       true,
     );
+  });
+
+  it("returns a category to the page it was left on and its scroll key", () => {
+    mount();
+    click(button("common.next"));
+    click(button("mail_rules.category_updates"));
+    expect(fixtures.category_calls).toHaveBeenLastCalledWith(
+      "updates",
+      0,
+      true,
+    );
+
+    click(button("mail_rules.category_primary"));
+    expect(fixtures.category_calls).toHaveBeenLastCalledWith(
+      "primary",
+      1,
+      true,
+    );
+    expect(
+      host.querySelector("[data-scroll-key]")?.getAttribute("data-scroll-key"),
+    ).toBe("inbox:primary:1");
   });
 
   it("keeps the ordinary list when categories are disabled or viewing another mailbox", () => {
