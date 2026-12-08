@@ -517,6 +517,7 @@ setTimeout(() => {
 }, 3000);
 
 function dismiss_initial_loader() {
+  if (typeof document === "undefined") return;
   hide_splash().catch((caught) =>
     ignore_error("main:dismiss_initial_loader", caught),
   );
