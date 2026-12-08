@@ -37,7 +37,7 @@ vi.mock("@/lib/i18n/context", () => ({
 }));
 
 vi.mock("@/lib/special_offer", () => ({
-  SPECIAL_OFFER_PERCENT_OFF: 50,
+  SPECIAL_OFFER_PERCENT_OFF: 40,
   SPECIAL_OFFER_DURATION_MONTHS: 12,
   offer_is_live: (status: { ends_at?: string } | null, now: Date) =>
     !!status &&

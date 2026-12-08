@@ -243,10 +243,10 @@ describe("PlanPaymentMethodModal special offer pricing", () => {
     for (const tile of [card, crypto]) {
       expect(struck_text(tile)).toBe("settings.checkout_term_per_month($8.99)");
       expect(tile.textContent).toContain(
-        "settings.checkout_term_per_month($4.49)",
+        "settings.checkout_term_per_month($5.39)",
       );
       expect(tile.textContent).toContain(
-        "settings.special_offer_save_badge(50)",
+        "settings.special_offer_save_badge(40)",
       );
     }
 
@@ -256,7 +256,7 @@ describe("PlanPaymentMethodModal special offer pricing", () => {
       "settings.checkout_term_per_month($8.99)",
     );
     expect(card_summary.textContent).toContain(
-      "settings.checkout_term_per_month($4.49)",
+      "settings.checkout_term_per_month($5.39)",
     );
   });
 
@@ -267,15 +267,15 @@ describe("PlanPaymentMethodModal special offer pricing", () => {
 
     expect(struck_text(card)).toBe("settings.checkout_term_per_month($7.25)");
     expect(card.textContent).toContain(
-      "settings.checkout_term_per_month($3.62)",
+      "settings.checkout_term_per_month($4.35)",
     );
-    expect(document.body.textContent).toContain("$43.49");
+    expect(document.body.textContent).toContain("$52.19");
 
     const crypto = offer_price('[data-special-offer-price="crypto"]');
 
     expect(struck_text(crypto)).toBe("settings.checkout_term_per_month($7.25)");
     expect(crypto.textContent).toContain(
-      "settings.checkout_term_per_month($3.62)",
+      "settings.checkout_term_per_month($4.35)",
     );
 
     act(() =>
@@ -285,12 +285,12 @@ describe("PlanPaymentMethodModal special offer pricing", () => {
     const crypto_summary = offer_price('[data-special-offer-summary="crypto"]');
 
     expect(crypto_summary.textContent).toContain(
-      "settings.checkout_term_per_month($3.62)",
+      "settings.checkout_term_per_month($4.35)",
     );
-    expect(document.body.textContent).toContain("$43.49");
+    expect(document.body.textContent).toContain("$52.19");
 
     act(() => {
-      method_button(document.body, "settings.special_offer_cta(50)").click();
+      method_button(document.body, "settings.special_offer_cta(40)").click();
     });
 
     expect(on_choose_crypto).toHaveBeenCalledWith("yearly");
@@ -340,7 +340,7 @@ describe("PlanPaymentMethodModal special offer pricing", () => {
     ) as HTMLButtonElement | null;
 
     expect(switch_button?.textContent).toBe(
-      "settings.checkout_offer_switch_term(settings.billing_monthly,50)",
+      "settings.checkout_offer_switch_term(settings.billing_monthly,40)",
     );
 
     act(() => switch_button?.click());
@@ -353,7 +353,7 @@ describe("PlanPaymentMethodModal special offer pricing", () => {
       document.body.querySelector("[data-special-offer-switch]"),
     ).toBeNull();
     expect(document.body.textContent).toContain(
-      "settings.checkout_offer_renewal($4.49,12,$8.99)",
+      "settings.checkout_offer_renewal($5.39,12,$8.99)",
     );
   });
 
@@ -368,7 +368,7 @@ describe("PlanPaymentMethodModal special offer pricing", () => {
       "settings.checkout_term_per_month($8.99)",
     );
     expect(monthly_row?.textContent).toContain(
-      "settings.checkout_term_per_month($4.49)",
+      "settings.checkout_term_per_month($5.39)",
     );
   });
 
