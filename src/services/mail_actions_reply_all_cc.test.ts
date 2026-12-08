@@ -124,6 +124,35 @@ describe("build_reply_recipients", () => {
     expect(result.to).toEqual(["carol@example.com"]);
   });
 
+  it("keeps every to and cc recipient except your own addresses", () => {
+    const result = build_reply_recipients(
+      {
+        original: {
+          ...original,
+          to: ["me@astermail.org", "dana@example.com", "Eli@example.com"],
+          cc: [
+            "alice@example.com",
+            "ME@astermail.org",
+            "alias@aster.cx",
+            "eli@example.com",
+            "bob@example.com",
+          ],
+        },
+        message: "",
+        reply_all: true,
+        own_addresses: ["alias@aster.cx"],
+      },
+      "me@astermail.org",
+    );
+
+    expect(result.to).toEqual([
+      "sender@example.com",
+      "dana@example.com",
+      "Eli@example.com",
+    ]);
+    expect(result.cc).toEqual(["alice@example.com", "bob@example.com"]);
+  });
+
   it("keeps cc recipients when replying to all", () => {
     const result = build_reply_recipients(
       { original, message: "", reply_all: true },

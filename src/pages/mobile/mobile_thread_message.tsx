@@ -702,8 +702,13 @@ function MobileThreadMessageContent({
           {is_own_message ? (
             <p className="-mt-0.5 text-[12px] leading-tight text-[var(--text-muted)]">
               {t("mail.to_label")}{" "}
-              {message.to_recipients && message.to_recipients.length > 0
-                ? message.to_recipients.map((r) => r.name || r.email).join(", ")
+              {message.to_recipients?.length || message.cc_recipients?.length
+                ? [
+                    ...(message.to_recipients ?? []),
+                    ...(message.cc_recipients ?? []),
+                  ]
+                    .map((r) => r.name || r.email)
+                    .join(", ")
                 : t("mail.unknown_recipient")}
             </p>
           ) : (

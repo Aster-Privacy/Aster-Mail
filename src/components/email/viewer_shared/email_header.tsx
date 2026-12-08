@@ -28,6 +28,9 @@ import type {} from "@/components/email/hooks/preload_cache";
 import React from "react";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { build_recipient_summary_labels } from "@/utils/recipient_summary";
+import { is_own_address } from "@/services/calendar/own_addresses";
+import { use_auth_safe } from "@/contexts/auth_context";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { BadgeChip } from "@/components/ui/badge_chip";
 import { use_peer_profile } from "@/hooks/use_peer_profile";
@@ -97,6 +100,13 @@ export function ViewerEmailHeader({
   tracking_report,
 }: ViewerEmailHeaderProps): React.ReactElement {
   const { t } = use_i18n();
+  const auth = use_auth_safe();
+  const recipient_labels = build_recipient_summary_labels(
+    email.to,
+    email.cc,
+    (address) => is_own_address(address, auth?.user?.email),
+    t("common.me"),
+  );
   const peer_profile = use_peer_profile(
     is_system_email(email) ? null : email.sender_email,
   );
@@ -258,7 +268,10 @@ export function ViewerEmailHeader({
             <Popover>
               <PopoverTrigger asChild>
                 <button className="text-xs hover:text-[var(--text-secondary)] transition-colors text-start text-txt-muted">
-                  {t("common.to_recipient")} {t("common.me")} &#9660;
+                  {recipient_labels.length > 0
+                    ? `${t("common.to_label")} ${recipient_labels.join(", ")}`
+                    : `${t("common.to_recipient")} ${t("common.me")}`}{" "}
+                  &#9660;
                 </button>
               </PopoverTrigger>
               <PopoverContent
