@@ -125,6 +125,17 @@ async function is_category_muted(
   }
 }
 
+export function arrival_is_visible(item: MailItem): boolean {
+  if (item.item_type !== "received") return false;
+  if (item.is_spam || item.is_trashed || item.is_archived) return false;
+  if (item.is_reaction) return false;
+  if (item.snoozed_until && Date.parse(item.snoozed_until) > Date.now()) {
+    return false;
+  }
+
+  return true;
+}
+
 async function load_arrival_item(email_id: string): Promise<MailItem | null> {
   if (!email_id) return null;
 
@@ -336,7 +347,7 @@ export function EmailNotificationManager() {
       void (async () => {
         const item = await load_arrival_item(email_id);
 
-        if (item && item.item_type !== "received") {
+        if (item && !arrival_is_visible(item)) {
           return;
         }
 

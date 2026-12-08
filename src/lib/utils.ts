@@ -150,7 +150,7 @@ function has_system_origin(source: SenderTrustSource): boolean {
 }
 
 export function is_spam_reportable(source: SenderTrustSource): boolean {
-  return !has_system_origin(source);
+  return !has_system_origin(source) && !is_official_sender(source);
 }
 
 export function spam_reportable_only<T extends SenderTrustSource>(
