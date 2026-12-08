@@ -66,13 +66,16 @@ export function resolve_index_status(
   waiting = false,
 ): SearchIndexStatus {
   const pending = index_pending || waiting;
-  const is_paused = pending && download.paused;
-  const is_active = pending && (is_paused || progress.building);
-  const reported_done = is_paused ? download.done : progress.current;
-  const reported_total = is_paused ? download.total : progress.total;
+  const paused_download = pending && download.paused;
+  const reported_done = paused_download ? download.done : progress.current;
+  const reported_total = paused_download ? download.total : progress.total;
   const known = Math.max(reported_done, indexed_count, 0);
   const total = Math.max(reported_total, 0);
   const done = total > 0 ? Math.min(known, total) : known;
+  const has_remaining = total === 0 || done < total;
+  const is_paused = paused_download && has_remaining;
+  const is_active =
+    pending && has_remaining && (is_paused || progress.building);
 
   return {
     is_active,
