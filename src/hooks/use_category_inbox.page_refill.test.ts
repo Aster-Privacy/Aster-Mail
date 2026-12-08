@@ -443,6 +443,10 @@ function drop_on_server(page: number, count: number): void {
 async function go_to(page: number): Promise<void> {
   await act(async () => view.go(page));
   await settle();
+  await vi.waitFor(() => expect(shown()).toEqual(expected(page)), {
+    timeout: 15000,
+    interval: 50,
+  });
 }
 
 let root: Root;
