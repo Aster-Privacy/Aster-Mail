@@ -891,6 +891,7 @@ export const pl = {
     yesterday_at_time: "Wczoraj o {{time}}",
     tomorrow_at_time: "Jutro o {{time}}",
     date_at_time: "{{date}} o {{time}}",
+    in_parentheses: "({{text}})",
     snooze_expired: "Czas odłożenia tej wiadomości się zakończył.",
     minutes_remaining: "Pozostało {{count}} min",
     hours_remaining: "Pozostało {{count}} godz.",

@@ -653,6 +653,7 @@ const common_id_additional = {
   yesterday_at_time: "Kemarin pukul {{time}}",
   tomorrow_at_time: "Besok pukul {{time}}",
   date_at_time: "{{date}} pukul {{time}}",
+  in_parentheses: "({{text}})",
   snooze_expired: "Penundaan email ini telah berakhir.",
   minutes_remaining: "{{count}} menit tersisa",
   hours_remaining: "{{count}} jam tersisa",

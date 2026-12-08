@@ -126,6 +126,7 @@ import { use_forward_as_attachment } from "@/components/compose/use_forward_as_a
 import { has_text_selection_within } from "@/lib/text_selection";
 import { GhostMaskIcon } from "@/components/icons/alias_icons";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
+import { MessageHeaderDate } from "@/components/email/message_header_date";
 import { use_unavailable_retry } from "@/components/email/use_unavailable_retry";
 import {
   build_recipient_summary_labels,
@@ -396,7 +397,7 @@ export function ThreadMessageBlock(
   return wrap_in_island(
     <div key="expanded" className="overflow-hidden">
       <div
-        className={`group flex items-start gap-3 ps-4 pe-2 pt-3 pb-2 ${can_collapse ? "cursor-pointer select-none" : ""}`}
+        className={`@container/msg-row group flex items-start gap-3 ps-4 pe-2 pt-3 pb-2 ${can_collapse ? "cursor-pointer select-none" : ""}`}
         data-ripple={can_collapse ? "" : undefined}
         role={can_collapse ? "button" : undefined}
         tabIndex={can_collapse ? 0 : undefined}
@@ -581,9 +582,10 @@ export function ThreadMessageBlock(
             class_name="me-1"
             priority={priority_from_headers(message.raw_headers)}
           />
-          <span className="pe-1.5 text-xs leading-none text-txt-muted whitespace-nowrap">
-            {format_email_detail(new Date(message.timestamp))}
-          </span>
+          <MessageHeaderDate
+            class_name="pe-1.5 max-w-[45cqw]"
+            timestamp={message.timestamp}
+          />
           <IslandIconButton
             active={is_starred}
             label={is_starred ? t("mail.unstar") : t("mail.star")}

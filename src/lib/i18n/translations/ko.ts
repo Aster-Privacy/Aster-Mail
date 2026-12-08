@@ -921,6 +921,7 @@ export const ko = {
     yesterday_at_time: "어제 {{time}}",
     tomorrow_at_time: "내일 {{time}}",
     date_at_time: "{{date}} {{time}}",
+    in_parentheses: "({{text}})",
     snooze_expired: "이 이메일의 다시 알림이 종료되었습니다.",
     minutes_remaining: "{{count}}분 남음",
     hours_remaining: "{{count}}시간 남음",

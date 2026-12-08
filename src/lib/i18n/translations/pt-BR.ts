@@ -1704,6 +1704,7 @@ export const pt_br = {
     ctrl_click_to_open: "Ctrl+Clique para abrir",
     custom_fields: "Campos personalizados",
     date_at_time: "{{date}} às {{time}}",
+    in_parentheses: "({{text}})",
     days_ago_long: "há {{count}} dia(s)",
     days_ago_short: "há {{count}}d",
     days_remaining: "{{count}} dia(s) restante(s)",

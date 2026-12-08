@@ -895,6 +895,7 @@ export const es = {
     yesterday_at_time: "Ayer a las {{time}}",
     tomorrow_at_time: "Mañana a las {{time}}",
     date_at_time: "{{date}} a las {{time}}",
+    in_parentheses: "({{text}})",
     snooze_expired: "La posposición de este correo ha terminado.",
     minutes_remaining: "{{count}} minuto(s) restante(s)",
     hours_remaining: "{{count}} hora(s) restante(s)",

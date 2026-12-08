@@ -1967,6 +1967,7 @@ export interface CommonTranslations {
   yesterday_at_time: string;
   tomorrow_at_time: string;
   date_at_time: string;
+  in_parentheses: string;
   snooze_expired: string;
   minutes_remaining: string;
   minutes_remaining_other: string;

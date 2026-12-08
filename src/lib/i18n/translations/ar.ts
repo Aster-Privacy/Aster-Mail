@@ -866,6 +866,7 @@ export const ar = {
     yesterday_at_time: "أمس في {{time}}",
     tomorrow_at_time: "غدًا في {{time}}",
     date_at_time: "{{date}} في {{time}}",
+    in_parentheses: "({{text}})",
     snooze_expired: "انتهى تأجيل هذا البريد.",
     minutes_remaining: "{{count}} دقيقة متبقية",
     hours_remaining: "{{count}} ساعة متبقية",

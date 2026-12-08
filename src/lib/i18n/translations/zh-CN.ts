@@ -1482,6 +1482,7 @@ export const zh_CN = {
     yesterday_at_time: "昨天 {{time}}",
     tomorrow_at_time: "明天 {{time}}",
     date_at_time: "{{date}} {{time}}",
+    in_parentheses: "（{{text}}）",
     snooze_expired: "这封邮件的延后已经结束。",
     minutes_remaining: "剩余 {{count}} 分钟",
     hours_remaining: "剩余 {{count}} 小时",

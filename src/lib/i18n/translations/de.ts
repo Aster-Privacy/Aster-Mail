@@ -793,6 +793,7 @@ export const de = {
     minutes_remaining: "Noch {{count}} Minute(n)",
     snooze_expired: "Der Schlummer für diese E-Mail ist beendet.",
     date_at_time: "{{date}} um {{time}}",
+    in_parentheses: "({{text}})",
     tomorrow_at_time: "Morgen um {{time}}",
     yesterday_at_time: "Gestern um {{time}}",
     today_at_time: "Heute um {{time}}",

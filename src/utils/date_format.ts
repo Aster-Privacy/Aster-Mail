@@ -758,6 +758,122 @@ export function format_email_detail_timestamp(
     : `${date_str} at ${time_str}`;
 }
 
+export const MESSAGE_HEADER_RELATIVE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+export interface MessageHeaderTimestamp {
+  label: string;
+  relative: string | null;
+  full: string;
+}
+
+function header_time_options(
+  options: FormatOptions,
+): Intl.DateTimeFormatOptions {
+  return options.time_format === "24h"
+    ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
+    : { hour: "numeric", minute: "2-digit", hour12: true };
+}
+
+const relative_formatter_cache = new Map<string, Intl.RelativeTimeFormat>();
+
+function relative_formatter(
+  locale: string | undefined,
+): Intl.RelativeTimeFormat {
+  const key = locale ?? "";
+  const cached = relative_formatter_cache.get(key);
+
+  if (cached) return cached;
+
+  const created = new Intl.RelativeTimeFormat(locale, { numeric: "always" });
+
+  relative_formatter_cache.set(key, created);
+
+  return created;
+}
+
+function header_relative_parts(diff_ms: number): {
+  value: number;
+  unit: Intl.RelativeTimeFormatUnit;
+} {
+  const minutes = Math.floor(diff_ms / 60_000);
+
+  if (minutes < 60) return { value: minutes, unit: "minute" };
+
+  const hours = Math.floor(minutes / 60);
+
+  if (hours < 24) return { value: hours, unit: "hour" };
+
+  return { value: Math.floor(hours / 24), unit: "day" };
+}
+
+export function message_header_has_relative(
+  date: Date,
+  options: FormatOptions = default_options(),
+  now: Date = new Date(),
+): boolean {
+  if (!relative_dates_enabled(options)) return false;
+
+  const diff_ms = now.getTime() - date.getTime();
+
+  return diff_ms >= 0 && diff_ms < MESSAGE_HEADER_RELATIVE_WINDOW_MS;
+}
+
+export function format_message_header_timestamp(
+  date: Date,
+  options: FormatOptions = default_options(),
+  t?: TranslateFn,
+  now: Date = new Date(),
+): MessageHeaderTimestamp {
+  if (!date || isNaN(date.getTime())) {
+    return { label: "", relative: null, full: "" };
+  }
+
+  const locale = full_date_locale(options.date_format);
+  const time_options = header_time_options(options);
+  const relative_on = relative_dates_enabled(options);
+  const is_today = relative_on && day_key(date) === day_key(now);
+  const is_other_year =
+    get_zoned_parts(date).year !== get_zoned_parts(now).year;
+  let label: string;
+
+  if (is_today) {
+    label = date_formatter(locale, zoned(time_options)).format(date);
+  } else if (options.date_format === "YYYY-MM-DD") {
+    const weekday = format_weekday_short(date);
+    const time = date_formatter(locale, zoned(time_options)).format(date);
+
+    label = `${weekday} ${format_date(date, options)} ${time}`;
+  } else {
+    label = date_formatter(
+      locale,
+      zoned({
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: is_other_year ? "numeric" : undefined,
+        ...time_options,
+      }),
+    ).format(date);
+  }
+
+  let relative: string | null = null;
+
+  if (message_header_has_relative(date, options, now)) {
+    const { value, unit } = header_relative_parts(
+      now.getTime() - date.getTime(),
+    );
+    const phrase = relative_formatter(active_locale()).format(-value, unit);
+
+    relative = t ? t("common.in_parentheses", { text: phrase }) : `(${phrase})`;
+  }
+
+  return {
+    label,
+    relative,
+    full: format_full_datetime(date, options, t),
+  };
+}
+
 export function format_email_popup_timestamp(
   date: Date,
   options: FormatOptions = default_options(),
