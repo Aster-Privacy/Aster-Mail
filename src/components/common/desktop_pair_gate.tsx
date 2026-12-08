@@ -65,10 +65,19 @@ type GateState =
   | "pair"
   | "unavailable"
   | "accounts_unavailable"
+  | "keyring_locked"
   | "unlock";
 
 type FinalizeOutcome =
   "signed_in" | "rejected" | "unavailable" | "locked" | "guard_pending";
+
+const KEYRING_LOCKED_ERROR = "keychain_unavailable";
+
+function is_keyring_locked(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+
+  return message.startsWith(KEYRING_LOCKED_ERROR);
+}
 
 const RETRY_DELAYS_MS = [10_000, 30_000, 60_000, 120_000];
 
@@ -268,7 +277,11 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
         set_gate_state("pair");
       } catch (init_err) {
         if (import.meta.env.DEV) console.error(init_err);
-        if (!cancelled) set_gate_state("pair");
+        if (!cancelled) {
+          set_gate_state(
+            is_keyring_locked(init_err) ? "keyring_locked" : "pair",
+          );
+        }
       } finally {
         if (!cancelled) set_checked(true);
       }
@@ -312,7 +325,9 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const waiting =
-      gate_state === "unavailable" || gate_state === "accounts_unavailable";
+      gate_state === "unavailable" ||
+      gate_state === "accounts_unavailable" ||
+      gate_state === "keyring_locked";
 
     if (!waiting || is_authenticated) return;
 
@@ -371,12 +386,15 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
           >
             <Logo />
             {gate_state === "unavailable" ||
-            gate_state === "accounts_unavailable" ? (
+            gate_state === "accounts_unavailable" ||
+            gate_state === "keyring_locked" ? (
               <div className="flex flex-col items-center w-full max-w-sm px-4">
                 <p className="text-sm mt-6 leading-relaxed text-txt-tertiary text-center">
                   {gate_state === "unavailable"
                     ? t("errors.connection_failed")
-                    : t("errors.saved_accounts_unavailable")}
+                    : gate_state === "keyring_locked"
+                      ? t("auth.link_keys_locked_description")
+                      : t("errors.saved_accounts_unavailable")}
                 </p>
                 <button
                   className="aster_btn aster_btn_depth aster_btn_xl w-full mt-6"
