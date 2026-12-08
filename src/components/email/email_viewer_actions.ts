@@ -59,6 +59,9 @@ import {
 import { batch_archive, batch_unarchive } from "@/services/api/archive";
 import { show_action_toast } from "@/components/toast/action_toast";
 import { show_toast } from "@/components/toast/simple_toast";
+import { begin_detail_action } from "@/lib/detail_action_gate";
+import { restore_detail_rows } from "@/hooks/restore_detail_rows";
+import { forget_removed_ids } from "@/services/removed_items";
 import {
   emit_mail_changed,
   emit_mail_item_updated,
@@ -497,11 +500,12 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
 
   const handle_archive = useCallback(async () => {
     if (!deps.email_id || deps.is_archive_loading) return;
-    deps.set_is_archive_loading(true);
+    if (!begin_detail_action()) return;
 
+    const acted_id = deps.email_id;
     const archive_ids = Array.from(
       new Set([
-        deps.email_id,
+        acted_id,
         ...deps.thread_messages
           .filter((m) => m.item_type !== "draft" && !m.is_deleted)
           .map((m) => m.id),
@@ -517,9 +521,11 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
 
     if (deltas) apply_stat_deltas(deltas);
 
+    emit_mail_items_removed({ ids: archive_ids, action: "archive" });
+    dismiss_or_advance(acted_id);
+
     const result = await batch_archive({ ids: archive_ids, tier: "hot" });
 
-    deps.set_is_archive_loading(false);
     if (result.data?.success) {
       await bulk_update_metadata_by_ids(archive_ids, { is_archived: true });
       invalidate_mail_stats();
@@ -543,15 +549,16 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
             is_archived: false,
           });
           invalidate_mail_stats();
+          forget_removed_ids(archive_ids);
           for (const id of archive_ids) {
             emit_mail_item_updated({ id, is_archived: false });
           }
           emit_mail_soft_refresh();
         },
       });
-      dismiss_or_advance(deps.email_id);
     } else {
       if (deltas) revert_stat_deltas(deltas);
+      restore_detail_rows(archive_ids, { is_archived: false });
       show_toast(deps.t("common.failed_to_archive_emails"), "error");
     }
   }, [
@@ -628,7 +635,9 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
   const handle_spam = useCallback(async () => {
     if (!deps.email_id || deps.is_spam_loading || !deps.mail_item) return;
     if (!is_spam_reportable(deps.mail_item)) return;
-    deps.set_is_spam_loading(true);
+    if (!begin_detail_action()) return;
+    const acted_id = deps.email_id;
+    const acted_item = deps.mail_item;
     const prev_is_trashed = deps.mail_item.is_trashed ?? false;
     const spam_thread_token = deps.mail_item.thread_token;
     const is_received = deps.mail_item.item_type === "received";
@@ -639,12 +648,17 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       if (is_unread) adjust_stats_unread(-1);
     }
 
+    const sender = deps.email?.sender_email;
+
+    emit_mail_items_removed({ ids: [acted_id] });
+    dismiss_or_advance(acted_id);
+
     const result = await update_item_metadata(
-      deps.email_id,
+      acted_id,
       {
-        encrypted_metadata: deps.mail_item.encrypted_metadata,
-        metadata_nonce: deps.mail_item.metadata_nonce,
-        metadata_version: deps.mail_item.metadata_version,
+        encrypted_metadata: acted_item.encrypted_metadata,
+        metadata_nonce: acted_item.metadata_nonce,
+        metadata_version: acted_item.metadata_version,
       },
       { is_spam: true, is_trashed: false },
     );
@@ -652,17 +666,14 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
     if (result.success) {
       await sync_thread_spam([spam_thread_token], true);
     }
-    deps.set_is_spam_loading(false);
     if (result.success) {
-      const sender = deps.email?.sender_email;
-
       const retract_report = sender ? report_spam_with_retract(sender) : null;
-      emit_mail_items_removed({ ids: [deps.email_id] });
+
       emit_mail_changed();
       show_action_toast({
         message: deps.t("common.message_marked_as_spam"),
         action_type: "spam",
-        email_ids: [deps.email_id],
+        email_ids: [acted_id],
         on_undo: async () => {
           if (is_received) {
             adjust_stats_spam(-1);
@@ -670,7 +681,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
           }
 
           const undo_result = await update_item_metadata(
-            deps.email_id,
+            acted_id,
             {
               encrypted_metadata: result.encrypted?.encrypted_metadata,
               metadata_nonce: result.encrypted?.metadata_nonce,
@@ -686,9 +697,9 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
             throw new Error("undo spam failed");
           }
           await sync_thread_spam([spam_thread_token], false);
-          reindex_ids([deps.email_id]);
+          reindex_ids([acted_id]);
           emit_mail_item_updated({
-            id: deps.email_id,
+            id: acted_id,
             is_spam: false,
             is_trashed: prev_is_trashed,
           });
@@ -696,12 +707,15 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
           emit_mail_soft_refresh();
         },
       });
-      dismiss_or_advance(deps.email_id);
     } else {
       if (is_received) {
         adjust_stats_spam(-1);
         if (is_unread) adjust_stats_unread(1);
       }
+      restore_detail_rows([acted_id], {
+        is_spam: false,
+        is_trashed: prev_is_trashed,
+      });
       show_toast(deps.t("common.failed_to_update_emails"), "error");
     }
   }, [
@@ -783,36 +797,40 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       return;
     }
 
-    deps.set_is_trash_loading(true);
+    if (!begin_detail_action()) return;
 
+    const acted_id = deps.email_id;
+    const acted_item = deps.mail_item;
     const deltas = compute_trash_deltas({
-      item_type: deps.mail_item.item_type,
+      item_type: acted_item.item_type,
       is_read: deps.is_read,
     });
 
     apply_stat_deltas(deltas);
-
-    const result = await update_item_metadata(
-      deps.email_id,
-      {
-        encrypted_metadata: deps.mail_item.encrypted_metadata,
-        metadata_nonce: deps.mail_item.metadata_nonce,
-        metadata_version: deps.mail_item.metadata_version,
-      },
-      { is_trashed: true },
-    );
 
     const other_thread_ids = Array.from(
       new Set(
         deps.thread_messages
           .filter(
             (m) =>
-              m.id !== deps.email_id &&
-              m.item_type !== "draft" &&
-              !m.is_deleted,
+              m.id !== acted_id && m.item_type !== "draft" && !m.is_deleted,
           )
           .map((m) => m.id),
       ),
+    );
+    const trashed_ids = [acted_id, ...other_thread_ids];
+
+    emit_mail_items_removed({ ids: trashed_ids });
+    dismiss_or_advance(acted_id);
+
+    const result = await update_item_metadata(
+      acted_id,
+      {
+        encrypted_metadata: acted_item.encrypted_metadata,
+        metadata_nonce: acted_item.metadata_nonce,
+        metadata_version: acted_item.metadata_version,
+      },
+      { is_trashed: true },
     );
 
     if (result.success && other_thread_ids.length > 0) {
@@ -821,21 +839,17 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       });
     }
 
-    deps.set_is_trash_loading(false);
     if (result.success) {
-      emit_mail_items_removed({
-        ids: [deps.email_id, ...other_thread_ids],
-      });
       emit_mail_changed();
       show_action_toast({
         message: deps.t("common.message_moved_to_trash"),
         action_type: "trash",
-        email_ids: [deps.email_id, ...other_thread_ids],
+        email_ids: trashed_ids,
         on_undo: async () => {
           revert_stat_deltas(deltas);
 
           const undo_result = await update_item_metadata(
-            deps.email_id,
+            acted_id,
             {
               encrypted_metadata: result.encrypted?.encrypted_metadata,
               metadata_nonce: result.encrypted?.metadata_nonce,
@@ -852,7 +866,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
               is_trashed: false,
             });
           }
-          const restored_ids = [deps.email_id, ...other_thread_ids];
+          const restored_ids = trashed_ids;
 
           reindex_ids(restored_ids);
           for (const id of restored_ids) {
@@ -861,9 +875,9 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
           emit_mail_soft_refresh();
         },
       });
-      dismiss_or_advance(deps.email_id);
     } else {
       revert_stat_deltas(deltas);
+      restore_detail_rows(trashed_ids, { is_trashed: false });
       show_toast(deps.t("common.failed_to_delete_emails"), "error");
     }
   }, [

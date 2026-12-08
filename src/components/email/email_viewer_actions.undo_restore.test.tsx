@@ -43,6 +43,10 @@ vi.mock("@/services/crypto/mail_metadata", () => ({
 
 vi.mock("@/services/category_index", () => ({ reindex_ids }));
 
+vi.mock("@/lib/detail_action_gate", () => ({
+  begin_detail_action: () => true,
+}));
+
 vi.mock("@/hooks/use_stat_helpers", async (import_original) => ({
   ...(await import_original<typeof import("@/hooks/use_stat_helpers")>()),
   apply_stat_deltas: vi.fn(),
