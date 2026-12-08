@@ -58,6 +58,7 @@ interface MetaCacheEntry {
 }
 
 const meta_cache = new Map<string, MetaCacheEntry>();
+const unresolved_meta = new Map<string, CachedAttachmentMeta[]>();
 const meta_in_flight = new Map<string, Promise<void>>();
 
 function current_cache_entry(mail_item_id: string): MetaCacheEntry | null {
@@ -103,8 +104,19 @@ export function get_cached_attachment_meta(
   return listed_attachment_rows(entry.items).map(with_sealed_fields);
 }
 
+export function get_unresolved_attachment_meta(
+  mail_item_id: string,
+): CachedAttachmentMeta[] | null {
+  const items = unresolved_meta.get(mail_item_id);
+
+  if (!items) return null;
+
+  return listed_attachment_rows(items).map(with_sealed_fields);
+}
+
 export function clear_attachment_meta_cache(): void {
   meta_cache.clear();
+  unresolved_meta.clear();
   prefetch_paused_until = 0;
 }
 
@@ -113,7 +125,21 @@ function store_cached_meta(
   items: CachedAttachmentMeta[],
   keys_version: number,
 ): void {
-  if (items.some((item) => item.filename === null)) return;
+  if (items.some((item) => item.filename === null)) {
+    if (
+      !unresolved_meta.has(mail_item_id) &&
+      unresolved_meta.size >= MAX_CACHED_MAIL_ITEMS
+    ) {
+      const oldest = unresolved_meta.keys().next();
+
+      if (!oldest.done) unresolved_meta.delete(oldest.value);
+    }
+    unresolved_meta.set(mail_item_id, items);
+
+    return;
+  }
+
+  unresolved_meta.delete(mail_item_id);
 
   if (
     !meta_cache.has(mail_item_id) &&

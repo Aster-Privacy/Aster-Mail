@@ -21,12 +21,20 @@
 import type { ThreadAttachment } from "@/types/thread";
 import type { CachedAttachmentMeta } from "@/services/attachment_meta_cache";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import {
   get_cached_attachment_meta,
+  get_unresolved_attachment_meta,
   prefetch_attachment_meta,
 } from "@/services/attachment_meta_cache";
+import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
 import { ignore_error } from "@/lib/ignore_error";
 import {
@@ -61,6 +69,13 @@ export function to_thread_attachments(
     }));
 }
 
+function read_listed_meta(mail_item_id: string): CachedAttachmentMeta[] | null {
+  return (
+    get_cached_attachment_meta(mail_item_id) ??
+    get_unresolved_attachment_meta(mail_item_id)
+  );
+}
+
 export function use_thread_message_attachments(
   mail_item_id: string,
   enabled: boolean,
@@ -69,38 +84,50 @@ export function use_thread_message_attachments(
   decrypted_content_tag?: string,
   is_own_message = false,
 ): MobileThreadAttachment[] {
+  const keys_version = use_attachment_keys_version(mail_item_id);
+  const shown_for_ref = useRef<string | null>(null);
   const [attachments, set_attachments] = useState<ThreadAttachment[]>(() => {
     if (!enabled) return [];
-    const cached = get_cached_attachment_meta(mail_item_id);
+    const listed = read_listed_meta(mail_item_id);
 
-    return cached ? to_thread_attachments(cached, fallback_filename) : [];
+    return listed ? to_thread_attachments(listed, fallback_filename) : [];
   });
 
   useEffect(() => {
     if (!enabled || !mail_item_id) {
+      shown_for_ref.current = null;
       set_attachments([]);
 
       return;
     }
 
     let cancelled = false;
+    const show = (listed: CachedAttachmentMeta[]): void => {
+      shown_for_ref.current = mail_item_id;
+      set_attachments(to_thread_attachments(listed, fallback_filename));
+    };
     const cached = get_cached_attachment_meta(mail_item_id);
 
     if (cached) {
-      set_attachments(to_thread_attachments(cached, fallback_filename));
+      show(cached);
 
       return;
     }
 
-    set_attachments([]);
+    const unresolved = get_unresolved_attachment_meta(mail_item_id);
+
+    if (unresolved) {
+      show(unresolved);
+    } else if (shown_for_ref.current !== mail_item_id) {
+      set_attachments([]);
+    }
+
     prefetch_attachment_meta([mail_item_id])
       .then(() => {
         if (cancelled) return;
-        const loaded = get_cached_attachment_meta(mail_item_id);
+        const loaded = read_listed_meta(mail_item_id);
 
-        set_attachments(
-          loaded ? to_thread_attachments(loaded, fallback_filename) : [],
-        );
+        if (loaded) show(loaded);
       })
       .catch((caught) =>
         ignore_error("pages/mobile/use_thread_message_attachments", caught),
@@ -109,7 +136,7 @@ export function use_thread_message_attachments(
     return () => {
       cancelled = true;
     };
-  }, [mail_item_id, enabled, fallback_filename]);
+  }, [mail_item_id, enabled, fallback_filename, keys_version]);
 
   useEffect(
     () =>
