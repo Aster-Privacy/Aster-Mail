@@ -75,7 +75,7 @@ describe("ContactAvatar logo fill", () => {
   beforeEach(() => {
     favicon_look.mockReset();
     favicon_look.mockImplementation((domain) =>
-      domain === "achriom.com" ? { tone: "none", fill: 125 } : null,
+      domain === "achriom.com" ? { tone: "none", fill: 125, tile: true } : null,
     );
   });
 
@@ -124,7 +124,7 @@ describe("ContactAvatar logo fill", () => {
   });
 
   it("does not scale a logo that already reaches the edge", () => {
-    favicon_look.mockReturnValue({ tone: "none", fill: 100 });
+    favicon_look.mockReturnValue({ tone: "none", fill: 100, tile: true });
 
     const avatar = render(
       <ContactAvatar email="hello@pt.pt" name="PT" size_px={40} />,

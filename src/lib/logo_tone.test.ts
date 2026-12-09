@@ -18,12 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 
 import {
   analyze_logo_pixels,
   classify_logo_pixels,
   measure_logo_tile,
+  read_image_size,
+  sender_logo_class,
 } from "./logo_tone";
 
 type Rgba = [number, number, number, number];
@@ -174,10 +176,12 @@ describe("analyze_logo_pixels", () => {
     expect(analyze_logo_pixels(disc(BLACK, 7), SIZE, SIZE)).toEqual({
       tone: "none",
       fill: 110,
+      tile: true,
     });
     expect(analyze_logo_pixels(disc(WHITE, 8), SIZE, SIZE)).toEqual({
       tone: "none",
       fill: 100,
+      tile: true,
     });
   });
 
@@ -185,10 +189,12 @@ describe("analyze_logo_pixels", () => {
     expect(analyze_logo_pixels(glyph(BLACK), SIZE, SIZE)).toEqual({
       tone: "dark",
       fill: 100,
+      tile: false,
     });
     expect(analyze_logo_pixels(glyph(WHITE), SIZE, SIZE)).toEqual({
       tone: "light",
       fill: 100,
+      tile: false,
     });
   });
 
@@ -202,6 +208,69 @@ describe("analyze_logo_pixels", () => {
     ).toEqual({
       tone: "none",
       fill: 100,
+      tile: true,
     });
+  });
+});
+
+describe("sender_logo_class", () => {
+  it("puts a transparent logo on a neutral plate with padding", () => {
+    expect(sender_logo_class({ tone: "dark", fill: 100, tile: false })).toBe(
+      "sender_logo_plate",
+    );
+    expect(sender_logo_class({ tone: "none", fill: 100, tile: false })).toBe(
+      "sender_logo_plate",
+    );
+  });
+
+  it("keeps the dark plate for a white logo", () => {
+    expect(sender_logo_class({ tone: "light", fill: 100, tile: false })).toBe(
+      "sender_logo_light",
+    );
+  });
+
+  it("lets a full tile reach the edge of the circle", () => {
+    expect(sender_logo_class({ tone: "none", fill: 100, tile: true })).toBe(
+      "",
+    );
+    expect(sender_logo_class({ tone: "none", fill: 125, tile: true })).toBe(
+      "sender_logo_fill_125",
+    );
+  });
+
+  it("adds nothing before the logo is analysed", () => {
+    expect(sender_logo_class(null)).toBe("");
+  });
+});
+
+describe("read_image_size", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reads the pixel size of a decoded image", async () => {
+    const close = vi.fn();
+
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(async () => ({ width: 32, height: 16, close })),
+    );
+
+    await expect(read_image_size(new Blob(["x"]))).resolves.toEqual({
+      width: 32,
+      height: 16,
+    });
+    expect(close).toHaveBeenCalled();
+  });
+
+  it("returns null when the image cannot be decoded", async () => {
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(async () => {
+        throw new Error("bad image");
+      }),
+    );
+
+    await expect(read_image_size(new Blob(["x"]))).resolves.toBeNull();
   });
 });

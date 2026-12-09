@@ -25,9 +25,19 @@ import { is_any_lockdown_active } from "@/services/lockdown_store";
 import { is_icon_failed } from "@/lib/icon_cache";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
 import { are_sender_logos_enabled } from "@/services/sender_logos_state";
+import { is_personal_mail_domain } from "@/lib/personal_mail_domains";
 
-const NATIVE_BASE = "https://app.astermail.org/api/images/v1/favicon";
-const WEB_BASE = "/api/images/v1/favicon";
+const NATIVE_ORIGIN = "https://app.astermail.org";
+const FAVICON_PATH = "/api/images/v2/favicon";
+const LEGACY_FAVICON_PATH = "/api/images/v1/favicon";
+const NATIVE_BASE = `${NATIVE_ORIGIN}${FAVICON_PATH}`;
+const WEB_BASE = FAVICON_PATH;
+const API_FAVICON_PREFIXES = [
+  `${WEB_BASE}/`,
+  `${NATIVE_BASE}/`,
+  `${LEGACY_FAVICON_PATH}/`,
+  `${NATIVE_ORIGIN}${LEGACY_FAVICON_PATH}/`,
+];
 const EMPTY_FAVICON =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/>";
 const FAILED_FAVICON = "data:,";
@@ -35,10 +45,18 @@ const FAILED_FAVICON = "data:,";
 export const PENDING_FAVICON_SRC = EMPTY_FAVICON;
 export const FAILED_FAVICON_SRC = FAILED_FAVICON;
 
-export function api_favicon_domain(url: string): string | null {
-  const prefix = [`${WEB_BASE}/`, `${NATIVE_BASE}/`].find((base) =>
-    url.startsWith(base),
+export const MIN_SENDER_LOGO_PX = 120;
+
+export function is_api_favicon_url(url: string | null | undefined): boolean {
+  if (!url) return false;
+
+  return API_FAVICON_PREFIXES.some(
+    (prefix) => url.includes(prefix),
   );
+}
+
+export function api_favicon_domain(url: string): string | null {
+  const prefix = API_FAVICON_PREFIXES.find((base) => url.startsWith(base));
 
   if (!prefix) return null;
   try {
@@ -64,6 +82,10 @@ export function get_favicon_url(domain: string): string {
   const trimmed = (domain ?? "").trim().toLowerCase();
 
   if (!is_valid_favicon_domain(trimmed)) {
+    return EMPTY_FAVICON;
+  }
+
+  if (is_personal_mail_domain(trimmed)) {
     return EMPTY_FAVICON;
   }
 

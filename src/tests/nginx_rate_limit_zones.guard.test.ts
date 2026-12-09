@@ -62,20 +62,29 @@ describe("nginx rate limit zones", () => {
     );
   });
 
-  it("keeps favicons out of the shared API bucket", () => {
-    const favicon = block_after(nginx, "location ^~ /api/images/v1/favicon/ {");
+  it.each(["v1", "v2"])(
+    "keeps %s favicons out of the shared API bucket",
+    (version) => {
+      const favicon = block_after(
+        nginx,
+        `location ^~ /api/images/${version}/favicon/ {`,
+      );
 
-    expect(zones_in(favicon)).toEqual(["favicon_limit"]);
-    expect(favicon).toContain(
-      "proxy_pass http://${BACKEND_SERVICE_HOST}:${BACKEND_SERVICE_PORT};",
-    );
-  });
+      expect(zones_in(favicon)).toEqual(["favicon_limit"]);
+      expect(favicon).toContain(
+        "proxy_pass http://${BACKEND_SERVICE_HOST}:${BACKEND_SERVICE_PORT};",
+      );
+    },
+  );
 
-  it("nests the favicon route inside the API block so it keeps the API headers", () => {
-    const api = block_after(nginx, "location /api/ {");
+  it.each(["v1", "v2"])(
+    "nests the %s favicon route inside the API block so it keeps the API headers",
+    (version) => {
+      const api = block_after(nginx, "location /api/ {");
 
-    expect(api).toContain("location ^~ /api/images/v1/favicon/ {");
-  });
+      expect(api).toContain(`location ^~ /api/images/${version}/favicon/ {`);
+    },
+  );
 
   it("limits gallery images with their own zone", () => {
     const gallery = block_after(nginx, "location ^~ /gallery/ {");

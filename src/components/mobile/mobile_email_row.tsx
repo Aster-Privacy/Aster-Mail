@@ -89,6 +89,7 @@ import { haptic_long_press, haptic_impact } from "@/native/haptic_feedback";
 import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 interface MobileEmailRowProps {
   email: InboxEmail;
@@ -503,7 +504,7 @@ export const MobileEmailRow = memo(function MobileEmailRow(
               )
             }
             size="md"
-            use_domain_logo={!email.is_spam}
+            use_domain_logo={sender_logo_auth_ok(email)}
           />
           {selection_mode && is_selected && (
             <motion.div

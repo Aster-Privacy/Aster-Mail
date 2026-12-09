@@ -122,6 +122,7 @@ import { use_unavailable_retry } from "@/components/email/use_unavailable_retry"
 import { is_list_email_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { resolve_mail_location } from "@/lib/system_move_targets";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 export const InboxEmailListItem = memo(
   forwardRef<HTMLDivElement, InboxEmailListItemProps>(
@@ -580,7 +581,9 @@ export const InboxEmailListItem = memo(
                         )
                       }
                       size={compact_rows ? "sm_compact" : "sm"}
-                      use_domain_logo={show_profile_pictures && !email.is_spam}
+                      use_domain_logo={
+                        show_profile_pictures && sender_logo_auth_ok(email)
+                      }
                     />
                   )}
                 </div>

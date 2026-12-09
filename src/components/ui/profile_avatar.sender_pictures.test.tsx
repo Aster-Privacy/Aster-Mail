@@ -200,3 +200,79 @@ describe("contact favicons inside spam", () => {
     expect(favicon_calls.every(([, enabled]) => !enabled)).toBe(true);
   });
 });
+
+function load_image(img: HTMLImageElement, width: number, height: number) {
+  Object.defineProperty(img, "naturalWidth", { value: width });
+  Object.defineProperty(img, "naturalHeight", { value: height });
+  act(() => {
+    img.dispatchEvent(new Event("load"));
+  });
+}
+
+describe("sender logo quality", () => {
+  it("shows letters when the logo is smaller than the minimum size", () => {
+    const container = render(
+      <ProfileAvatar use_domain_logo email="news@tiny-logo.example" name="Tiny" />,
+    );
+    const img = container.querySelector("img") as HTMLImageElement;
+
+    expect(img.getAttribute("src")).toBe("blob:local/favicon/tiny-logo.example");
+    load_image(img, 32, 32);
+
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.textContent).toBe("T");
+  });
+
+  it("keeps a logo that meets the minimum size", () => {
+    const container = render(
+      <ProfileAvatar
+        use_domain_logo
+        email="news@large-logo.example"
+        name="Large"
+      />,
+    );
+
+    load_image(container.querySelector("img") as HTMLImageElement, 192, 192);
+
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(
+      "blob:local/favicon/large-logo.example",
+    );
+  });
+
+  it("shows letters for personal mail providers and requests no logo", () => {
+    for (const email of [
+      "friend@gmail.com",
+      "friend@hotmail.co.uk",
+      "friend@mail.yahoo.co.jp",
+    ]) {
+      favicon_calls.length = 0;
+      const container = render(
+        <ProfileAvatar use_domain_logo email={email} name="Friend" />,
+      );
+
+      expect(favicon_requests(container)).toEqual([]);
+      expect(favicon_calls.every(([, enabled]) => !enabled)).toBe(true);
+      expect(container.textContent).toBe("F");
+      act(() => {
+        mounted?.root.unmount();
+      });
+      container.remove();
+      mounted = null;
+    }
+  });
+
+  it("keeps the Aster logo for official senders", () => {
+    const container = render(
+      <ProfileAvatar
+        sender_authenticated
+        use_domain_logo
+        email="noreply@astermail.org"
+        name="Aster"
+      />,
+    );
+    const img = container.querySelector("img") as HTMLImageElement;
+
+    expect(img).not.toBeNull();
+    expect(img.getAttribute("src")).not.toContain("/favicon/");
+  });
+});

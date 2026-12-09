@@ -35,7 +35,7 @@ function full_input() {
   return {
     title: "Ada Lovelace",
     body: "Quarterly numbers",
-    icon: "/api/images/v1/favicon/analytical.engine",
+    icon: "/api/images/v2/favicon/analytical.engine",
     tag: "email-4f0c2a8e",
     data: { email_id: "4f0c2a8e" },
   };

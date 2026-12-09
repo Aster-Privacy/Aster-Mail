@@ -51,6 +51,7 @@ import { SenderLogoBoundary } from "@/contexts/sender_logo_context";
 import { is_mail_item_in_trash } from "@/components/email/viewer_shared/trash_placement";
 import { use_email_detail_shortcuts } from "@/components/email/email_detail/use_email_detail_shortcuts";
 import { is_spam_reportable } from "@/lib/utils";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 export default function EmailDetailPage() {
   const reduce_motion = use_should_reduce_motion();
@@ -138,7 +139,7 @@ export default function EmailDetailPage() {
   }, [navigate]);
 
   return (
-    <SenderLogoBoundary allowed={detail.mail_item?.is_spam !== true}>
+    <SenderLogoBoundary allowed={sender_logo_auth_ok(detail.mail_item)}>
       <div
         className="h-screen w-full flex transition-colors duration-200 overflow-clip bg-[var(--bg-secondary)]"
         style={{ height: "100dvh" }}

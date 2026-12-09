@@ -42,6 +42,8 @@ import { get_root_domain } from "@/lib/utils";
 import { use_peer_profile } from "@/hooks/use_peer_profile";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_sender_logos_allowed } from "@/contexts/sender_logo_context";
+import { sender_logo_class } from "@/lib/logo_tone";
+import { is_personal_mail_domain } from "@/lib/personal_mail_domains";
 
 const ASTER_DOMAINS = new Set([
   "astermail.org",
@@ -78,7 +80,10 @@ export function ContactAvatar({
 
   const is_aster = !!domain && ASTER_DOMAINS.has(domain);
   const favicon_eligible =
-    !!domain && !is_aster && is_valid_favicon_domain(domain);
+    !!domain &&
+    !is_aster &&
+    !is_personal_mail_domain(domain) &&
+    is_valid_favicon_domain(domain);
 
   const { preferences } = use_preferences();
   const low_network = preferences.low_network_mode;
@@ -104,10 +109,8 @@ export function ContactAvatar({
       : undefined;
   const shows_favicon = !!favicon_src && !effective_avatar_url;
   const logo_look = use_favicon_look(shows_favicon ? domain : "");
-  const logo_fill_class =
-    shows_favicon && logo_look && logo_look.fill > 100
-      ? `sender_logo_fill_${logo_look.fill} `
-      : "";
+  const logo_class = shows_favicon ? sender_logo_class(logo_look) : "";
+  const logo_fill_class = logo_class ? `${logo_class} ` : "";
 
   const initials = get_initials(name, email, get_active_locale());
   const avatar_bg = get_avatar_color(get_avatar_key(email, name));

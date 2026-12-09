@@ -20,8 +20,8 @@
 //
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
-const CURRENT = "aster_icon_cache_v10";
-const RETIRED = "aster_icon_cache_v9";
+const CURRENT = "aster_icon_cache_v11";
+const RETIRED = "aster_icon_cache_v10";
 
 async function load_icon_cache() {
   vi.resetModules();
@@ -37,6 +37,28 @@ describe("icon cache", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("starts a new cache version for the sharper sender pictures", async () => {
+    const cache = await load_icon_cache();
+
+    expect(cache.ICON_CACHE_STORAGE_KEY).toBe(CURRENT);
+    expect(cache.RETIRED_ICON_CACHE_STORAGE_KEYS).toContain(RETIRED);
+  });
+
+  it("drops results saved by the previous version as soon as it loads", async () => {
+    localStorage.setItem(
+      RETIRED,
+      JSON.stringify({
+        "shop.example": { status: "fail", ts: Date.now() },
+        "bank.example": { status: "ok", ts: Date.now() },
+      }),
+    );
+
+    const cache = await load_icon_cache();
+
+    expect(localStorage.getItem(RETIRED)).toBeNull();
+    expect(cache.is_icon_failed("shop.example")).toBe(false);
   });
 
   it("forgets every sender domain when it is cleared", async () => {

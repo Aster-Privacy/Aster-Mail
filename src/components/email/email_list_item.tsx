@@ -22,6 +22,7 @@ import type { Email } from "@/types/email";
 
 import { is_aster_trusted_sender } from "@/lib/utils";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 export function EmailListItem({
   email,
@@ -44,8 +45,8 @@ export function EmailListItem({
       <div className="flex items-center gap-4">
         <div className="shrink-0">
           <ProfileAvatar
-            use_domain_logo
             email={email.sender.email}
+            use_domain_logo={sender_logo_auth_ok(email)}
             name={email.sender.name}
             sender_authenticated={is_aster_trusted_sender(email)}
             size="md"

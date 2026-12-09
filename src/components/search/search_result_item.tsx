@@ -38,6 +38,7 @@ import {
   compute_highlight_ranges,
   apply_highlights,
 } from "@/hooks/use_search";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 export interface QuickActionHandlers {
   on_archive?: (result: SearchResultItem) => void;
@@ -180,7 +181,8 @@ const SearchResultRowBase = forwardRef<
           }
           size="sm"
           use_domain_logo={
-            preferences.show_profile_pictures !== false && !result.is_spam
+            preferences.show_profile_pictures !== false &&
+            sender_logo_auth_ok(result)
           }
         />
         <div className="flex-1 min-w-0 flex items-center gap-1.5">
