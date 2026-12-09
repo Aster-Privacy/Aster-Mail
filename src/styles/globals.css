@@ -117,6 +117,13 @@
   transition-duration: 0s !important;
 }
 
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
 :root,
 .theme_preview_light {
   --bg-primary: #ffffff;
@@ -6033,6 +6040,12 @@ button[aria-haspopup="dialog"][style*="color: rgb(59, 130, 246)"],
   color: var(--text-primary);
   font-size: 14px;
   line-height: 1.5;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .search_field_input {
+    font-size: 16px;
+  }
 }
 
 .search_field_input::placeholder {

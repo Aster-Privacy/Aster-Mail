@@ -27,7 +27,6 @@ import { describe, expect, it } from "vitest";
 const src_root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const GUARDED_FILES = new Set([
-  "components/upgrade/offer_state.ts",
   "services/extraction/extractor.ts",
   "services/extraction/money.ts",
   "utils/verification_code.ts",

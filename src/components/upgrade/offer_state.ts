@@ -33,11 +33,11 @@ export function offer_discount_percent(
 ): number | null {
   if (!discount_label) return null;
 
-  const match = discount_label.match(/(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*%/);
+  const match = discount_label.match(/(^|[^\d.])(\d{1,3}(?:\.\d+)?)\s*%/);
 
   if (!match) return null;
 
-  const percent = Number(match[1]);
+  const percent = Number(match[2]);
 
   if (!Number.isFinite(percent) || percent <= 0 || percent >= 100) return null;
 

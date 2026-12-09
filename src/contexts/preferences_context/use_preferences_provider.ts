@@ -62,10 +62,7 @@ import {
   set_display_time_zone,
 } from "@/utils/date_format";
 import { set_display_week_start } from "@/utils/week_start";
-import {
-  load_notification_preferences,
-  request_notification_permission,
-} from "@/services/notification_service";
+import { load_notification_preferences } from "@/services/notification_service";
 import { set_low_network_mode } from "@/services/low_network_state";
 import { set_sender_logos_enabled } from "@/services/sender_logos_state";
 import { set_iconic_sounds_enabled } from "@/services/iconic_sounds";
@@ -475,12 +472,6 @@ export function use_preferences_provider() {
           apply_visual_preferences(applied);
 
           await load_notification_preferences(v);
-
-          if (applied.desktop_notifications && "Notification" in window) {
-            if (Notification.permission === "default") {
-              request_notification_permission();
-            }
-          }
 
           if (applied.quiet_hours_enabled) {
             sync_quiet_hours_to_server(

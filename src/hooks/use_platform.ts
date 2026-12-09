@@ -101,23 +101,14 @@ function get_safe_area_insets(): SafeAreaInsets {
   }
 
   const style = getComputedStyle(document.documentElement);
+  const read_inset = (name: string) =>
+    parseFloat(style.getPropertyValue(name)) || 0;
 
   return {
-    top:
-      parseInt(style.getPropertyValue("--sat") || "0", 10) ||
-      parseInt(style.getPropertyValue("env(safe-area-inset-top)") || "0", 10),
-    bottom:
-      parseInt(style.getPropertyValue("--sab") || "0", 10) ||
-      parseInt(
-        style.getPropertyValue("env(safe-area-inset-bottom)") || "0",
-        10,
-      ),
-    left:
-      parseInt(style.getPropertyValue("--sal") || "0", 10) ||
-      parseInt(style.getPropertyValue("env(safe-area-inset-left)") || "0", 10),
-    right:
-      parseInt(style.getPropertyValue("--sar") || "0", 10) ||
-      parseInt(style.getPropertyValue("env(safe-area-inset-right)") || "0", 10),
+    top: read_inset("--sat"),
+    bottom: read_inset("--sab"),
+    left: read_inset("--sal"),
+    right: read_inset("--sar"),
   };
 }
 

@@ -81,7 +81,7 @@ import {
   is_crypto_module_load_error,
   load_openpgp,
 } from "@/services/crypto/openpgp_loader";
-import { ignore_error } from "@/lib/ignore_error";
+import { inflate_zlib } from "@/lib/zlib_inflate";
 import { settle_external_pgp_key_load } from "@/services/crypto/external_pgp_key";
 import { decrypt_pgp_verifiable_parallel } from "@/workers/pgp_decrypt_pool";
 import { get_current_account } from "@/services/account_manager";
@@ -112,55 +112,8 @@ const INBOUND_BOUND_OWNER_LEN = 16;
 
 const MAX_DECOMPRESSED_BYTES = 48 * 1024 * 1024;
 
-async function decompress_zlib(compressed: Uint8Array): Promise<Uint8Array> {
-  const ds = new DecompressionStream("deflate");
-  const writer = ds.writable.getWriter();
-  const reader = ds.readable.getReader();
-
-  void writer
-    .write(compressed)
-    .catch((caught) =>
-      ignore_error(
-        "components/email/shared/decrypt_envelope:decompress_zlib",
-        caught,
-      ),
-    );
-  void writer
-    .close()
-    .catch((caught) =>
-      ignore_error(
-        "components/email/shared/decrypt_envelope:decompress_zlib",
-        caught,
-      ),
-    );
-
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  let done = false;
-
-  while (!done) {
-    const { value, done: d } = await reader.read();
-
-    if (value) {
-      total += value.length;
-      if (total > MAX_DECOMPRESSED_BYTES) {
-        await reader.cancel();
-        throw new Error("decompressed envelope exceeds size limit");
-      }
-      chunks.push(value);
-    }
-    done = d;
-  }
-
-  const result = new Uint8Array(total);
-  let offset = 0;
-
-  for (const chunk of chunks) {
-    result.set(chunk, offset);
-    offset += chunk.length;
-  }
-
-  return result;
+function decompress_zlib(compressed: Uint8Array): Promise<Uint8Array> {
+  return inflate_zlib(compressed, MAX_DECOMPRESSED_BYTES);
 }
 
 async function inbound_key_cache_id(

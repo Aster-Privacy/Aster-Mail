@@ -67,7 +67,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { format_bytes } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth } from "@/contexts/auth_context";
-import { copy_text } from "@/utils/copy_text";
+import { copy_pending_text } from "@/utils/copy_text";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { use_sticky_value } from "@/hooks/use_sticky_value";
 
@@ -226,10 +226,14 @@ export function FamilySection({
     try {
       const storage_bytes =
         Math.max(1, parseInt(link_storage_gb, 10) || DEFAULT_STORAGE_GB) * GB;
-      const res = await create_invite_link(
+      const request = create_invite_link(
         storage_bytes,
         link_captcha ?? undefined,
       );
+      const copied = copy_pending_text(
+        request.then((res) => res.data?.join_url || null),
+      );
+      const res = await request;
 
       if (res.error || !res.data?.join_url) {
         show_toast(res.error ?? t("errors.unknown_error"), "error");
@@ -238,7 +242,7 @@ export function FamilySection({
 
         return;
       }
-      if (await copy_text(res.data.join_url)) {
+      if (await copied) {
         show_toast(t("settings.family_invite_link_copied"), "success");
       } else {
         show_toast(t("common.failed_to_copy"), "error");
