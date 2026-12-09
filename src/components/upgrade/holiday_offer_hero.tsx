@@ -243,7 +243,7 @@ export function HolidayOfferHero({
   return (
     <div
       ref={hero_ref}
-      className="holiday_offer_hero rounded-t-xl"
+      className="holiday_offer_hero"
       data-dark={is_dark || undefined}
       dir="ltr"
       onDragStart={(event) => event.preventDefault()}

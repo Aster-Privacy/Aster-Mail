@@ -45,10 +45,13 @@ describe("special offer panel corners", () => {
     );
   });
 
-  it("clips the hero to the panel radius", () => {
-    const hero = rule_body(".special_offer_hero");
+  it.each([".special_offer_hero", ".holiday_offer_hero"])(
+    "clips %s to the panel radius",
+    (selector) => {
+      const hero = rule_body(selector);
 
-    expect(hero).toMatch(/border-start-start-radius:\s*inherit/);
-    expect(hero).toMatch(/border-start-end-radius:\s*inherit/);
-  });
+      expect(hero).toMatch(/border-start-start-radius:\s*inherit/);
+      expect(hero).toMatch(/border-start-end-radius:\s*inherit/);
+    },
+  );
 });

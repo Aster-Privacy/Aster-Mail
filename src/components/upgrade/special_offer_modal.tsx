@@ -617,7 +617,7 @@ export function SpecialOfferModal() {
           />
         ) : (
           <div
-            className="special_offer_hero rounded-t-xl"
+            className="special_offer_hero"
             onDragStart={(event) => event.preventDefault()}
           >
             <img
