@@ -49,6 +49,8 @@ import {
 import { zero_uint8_array } from "./secure_memory";
 import { stored_envelope_write_binding } from "./stored_envelope_write";
 
+import { run_after_list_painted } from "@/services/list_paint_gate";
+
 export const ENVELOPE_V2_REKEY_RUN_LIMIT = 200;
 export const ENVELOPE_V2_REKEY_PAGE_SIZE = 50;
 export const ENVELOPE_V2_REKEY_ITEM_TYPES = ["sent", "draft"] as const;
@@ -482,11 +484,14 @@ export async function run_envelope_v2_rekey(
 let generation = 0;
 let timer: ReturnType<typeof setTimeout> | null = null;
 let in_flight = false;
+let cancel_start_wait: (() => void) | null = null;
 
 export function stop_envelope_v2_rekey(): void {
   generation += 1;
   if (timer) clearTimeout(timer);
   timer = null;
+  if (cancel_start_wait) cancel_start_wait();
+  cancel_start_wait = null;
 }
 
 export function start_envelope_v2_rekey(
@@ -535,5 +540,8 @@ export function start_envelope_v2_rekey(
     }
   };
 
-  schedule(START_DELAY_MS);
+  cancel_start_wait = run_after_list_painted(() => {
+    cancel_start_wait = null;
+    schedule(START_DELAY_MS);
+  });
 }

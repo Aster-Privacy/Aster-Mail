@@ -21,7 +21,7 @@
 import type { EncryptedVault } from "./key_manager_core";
 import type { EnvelopeV2RekeyDeps } from "./envelope_v2_rekey";
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 vi.mock("./envelope", () => ({
   normalize_parsed_envelope: (value: unknown) => value,
@@ -37,6 +37,8 @@ import {
   read_envelope_v2_rekey_state,
   reset_attachment_meta_rekey_cache,
   run_envelope_v2_rekey,
+  start_envelope_v2_rekey,
+  stop_envelope_v2_rekey,
 } from "./envelope_v2_rekey";
 import { ATTACHMENT_META_V2_NONCE } from "./attachment_meta_v2";
 import { decrypt_envelope_v2_plaintext, envelope_sha256_hex } from "./envelope_v2";
@@ -46,6 +48,11 @@ import {
   mark_level2_admitted,
   reset_level2_state,
 } from "./vault_level2";
+
+import {
+  mark_list_painted,
+  reset_list_paint_gate,
+} from "@/services/list_paint_gate";
 
 const DATA_KEK = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
 const USER_ID = "user-1";
@@ -550,9 +557,49 @@ describe("run_envelope_v2_rekey", () => {
 
   it("does nothing until the account is admitted", async () => {
     reset_level2_state();
-    const { deps, list } = make_deps({ sent: [{ items: [item("a", "good-a")] }] });
+    const { deps, list } = make_deps({
+      sent: [{ items: [item("a", "good-a")] }],
+    });
 
     expect(await run_envelope_v2_rekey(USER_ID, deps)).toBe("unavailable");
+    expect(list).not.toHaveBeenCalled();
+  });
+});
+
+describe("start_envelope_v2_rekey", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    reset_list_paint_gate();
+  });
+
+  afterEach(() => {
+    stop_envelope_v2_rekey();
+    vi.useRealTimers();
+  });
+
+  it("waits for the mail list to paint before walking the mailbox", async () => {
+    const { deps, list } = make_deps({
+      sent: [{ items: [item("a", "good-a")] }],
+    });
+
+    start_envelope_v2_rekey(USER_ID, deps);
+    await vi.advanceTimersByTimeAsync(16_000);
+    expect(list).not.toHaveBeenCalled();
+
+    mark_list_painted();
+    await vi.advanceTimersByTimeAsync(16_000);
+    expect(list).toHaveBeenCalled();
+  });
+
+  it("never starts after it was stopped during the wait", async () => {
+    const { deps, list } = make_deps({
+      sent: [{ items: [item("a", "good-a")] }],
+    });
+
+    start_envelope_v2_rekey(USER_ID, deps);
+    stop_envelope_v2_rekey();
+    mark_list_painted();
+    await vi.advanceTimersByTimeAsync(60_000);
     expect(list).not.toHaveBeenCalled();
   });
 });

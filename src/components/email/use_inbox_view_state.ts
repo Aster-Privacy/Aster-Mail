@@ -78,6 +78,7 @@ import { get_spam_settings } from "@/services/api/preferences";
 import { get_member_retention_policy } from "@/services/api/family_org";
 import { use_inbox_toolbar_actions } from "@/components/email/inbox/use_inbox_toolbar_actions";
 import { prewarm_search_index } from "@/hooks/use_search";
+import { run_after_list_painted } from "@/services/list_paint_gate";
 import { ignore_error } from "@/lib/ignore_error";
 import { use_folder_unlock_version } from "@/hooks/use_folder_unlock_state";
 
@@ -177,37 +178,12 @@ export function use_inbox_view_state(props: EmailInboxProps) {
   useEffect(() => {
     if (!user?.email) return;
 
-    const idle = (
-      window as unknown as {
-        requestIdleCallback?: (cb: () => void) => number;
-      }
-    ).requestIdleCallback;
-    const cancel_idle = (
-      window as unknown as {
-        cancelIdleCallback?: (handle: number) => void;
-      }
-    ).cancelIdleCallback;
-
-    let timeout_id: ReturnType<typeof setTimeout> | null = null;
-    let idle_id: number | null = null;
-
-    const run = () => {
+    return run_after_list_painted(() => {
       void prewarm_search_index(
         user.email,
         preferences.search_encrypted_content,
       );
-    };
-
-    if (idle) {
-      idle_id = idle(run);
-    } else {
-      timeout_id = setTimeout(run, 2000);
-    }
-
-    return () => {
-      if (idle_id !== null && cancel_idle) cancel_idle(idle_id);
-      if (timeout_id !== null) clearTimeout(timeout_id);
-    };
+    });
   }, [user?.email, preferences.search_encrypted_content]);
 
   useEffect(() => {
