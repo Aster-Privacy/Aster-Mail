@@ -74,6 +74,7 @@ sleep 2
 status=0
 (
   cd "$appdir/usr"
+  set +eu
   export APPDIR="$appdir" DISPLAY=:99 GDK_BACKEND=x11
   for hook in "$appdir"/apprun-hooks/*.sh; do
     [[ -f "$hook" ]] && . "$hook" >/dev/null 2>&1
