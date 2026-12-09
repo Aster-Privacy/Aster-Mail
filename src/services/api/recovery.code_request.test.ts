@@ -91,9 +91,11 @@ describe("recovery code requests", () => {
 
     const response = await get_verifier_salts("a@example.com");
 
-    expect(post).toHaveBeenCalledWith("/core/v1/recovery/verifier-salts", {
-      email: "a@example.com",
-    });
+    expect(post).toHaveBeenCalledWith(
+      "/core/v1/recovery/verifier-salts",
+      { email: "a@example.com" },
+      { public_endpoint: true },
+    );
     expect(response.data?.verifier_salts).toEqual(["one", "two"]);
     expect(is_code_hash_optional()).toBe(true);
   });
