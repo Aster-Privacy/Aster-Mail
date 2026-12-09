@@ -1435,6 +1435,9 @@ export const pt_br = {
     payment_past_due_message_days:
       "Seu último pagamento não foi processado. Atualize sua forma de pagamento em até {{days}} dias para manter seu plano.",
     payment_past_due_action: "Atualizar pagamento",
+    pay_now: "Pagar agora",
+    payment_past_due_pay_message: "Seu último pagamento não foi concluído. Pague agora para manter o {{plan}}.",
+    payment_past_due_pay_message_days: "Seu último pagamento não foi concluído. Pague em até {{days}} dias para manter o {{plan}}.",
     ghost_label: "Fantasma",
     ghost_mode_tooltip:
       "Enviado via Modo Fantasma. Seu endereço real foi ocultado.",
@@ -6864,6 +6867,8 @@ export const pt_br = {
     grace_period_remaining:
       "Você tem {{days}} dias para atualizar seu método de pagamento antes de seu plano passar para o Gratuito.",
     update_payment_method: "Atualizar método de pagamento",
+    payment_past_due_pay_body: "Pague a fatura em aberto para manter o {{plan}}. Você pode pagar com qualquer cartão, e seu e-mail não é afetado.",
+    payment_past_due_pay_body_days: "Pague a fatura em aberto em até {{days}} dias para manter o {{plan}}. Depois disso, seu plano muda para Free. Você pode pagar com qualquer cartão, e seu e-mail não é afetado.",
     currency: "Moeda",
     select_currency: "Selecionar moeda",
     switch_to_yearly: "Mudar para anual",

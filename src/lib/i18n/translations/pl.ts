@@ -1581,6 +1581,9 @@ export const pl = {
     payment_past_due_message_days:
       "Ostatnia płatność nie powiodła się. Zaktualizuj metodę płatności w ciągu {{days}} dni, aby zachować swój plan.",
     payment_past_due_action: "Zaktualizuj płatność",
+    pay_now: "Zapłać teraz",
+    payment_past_due_pay_message: "Twoja ostatnia płatność nie powiodła się. Zapłać teraz, aby zachować {{plan}}.",
+    payment_past_due_pay_message_days: "Twoja ostatnia płatność nie powiodła się. Zapłać w ciągu {{days}} dni, aby zachować {{plan}}.",
     ghost_label: "Duch",
     ghost_mode_tooltip:
       "Wysłano w trybie duchowym. Twój prawdziwy adres został ukryty.",
@@ -7114,6 +7117,8 @@ export const pl = {
     grace_period_remaining:
       "Pozostało {{days}} dni na aktualizację metody płatności, zanim plan przejdzie na Bezpłatny.",
     update_payment_method: "Zaktualizuj metodę płatności",
+    payment_past_due_pay_body: "Opłać zaległą fakturę, aby zachować {{plan}}. Możesz zapłacić dowolną kartą, a Twoja poczta działa bez zmian.",
+    payment_past_due_pay_body_days: "Opłać zaległą fakturę w ciągu {{days}} dni, aby zachować {{plan}}. Potem Twój plan zmieni się na Free. Możesz zapłacić dowolną kartą, a Twoja poczta działa bez zmian.",
     currency: "Waluta",
     select_currency: "Wybierz walutę",
     prices_in_usd_note:

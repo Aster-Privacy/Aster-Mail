@@ -1326,6 +1326,9 @@ export const zh_CN = {
     payment_past_due_message_days:
       "上次付款未成功。请在 {{days}} 天内更新付款方式以保留当前套餐。",
     payment_past_due_action: "更新付款",
+    pay_now: "立即付款",
+    payment_past_due_pay_message: "上次付款未成功。立即付款以保留 {{plan}}。",
+    payment_past_due_pay_message_days: "上次付款未成功。请在 {{days}} 天内付款以保留 {{plan}}。",
     subscriptions: "订阅",
     unsubscribed_count: "已取消订阅（{{count}}）",
     one_click_unsubscribe: "支持一键取消订阅",
@@ -6249,6 +6252,8 @@ export const zh_CN = {
     grace_period_remaining:
       "您还有 {{days}} 天可以更新支付方式，否则方案将变为免费。",
     update_payment_method: "更新支付方式",
+    payment_past_due_pay_body: "支付未结账单以保留 {{plan}}。你可以使用任意银行卡付款，邮件不受影响。",
+    payment_past_due_pay_body_days: "请在 {{days}} 天内支付未结账单以保留 {{plan}}。之后你的套餐将变为 Free。你可以使用任意银行卡付款，邮件不受影响。",
     currency: "货币",
     select_currency: "选择货币",
     prices_in_usd_note: "价格以美元显示。最终金额在结账时确定。",

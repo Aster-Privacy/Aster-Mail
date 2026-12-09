@@ -1615,6 +1615,9 @@ export const hi = {
     payment_past_due_message_days:
       "आपका पिछला भुगतान नहीं हो सका। अपना प्लान बनाए रखने के लिए {{days}} दिन के भीतर भुगतान का तरीका अपडेट करें।",
     payment_past_due_action: "भुगतान अपडेट करें",
+    pay_now: "अभी भुगतान करें",
+    payment_past_due_pay_message: "आपका पिछला भुगतान पूरा नहीं हुआ। {{plan}} बनाए रखने के लिए अभी भुगतान करें।",
+    payment_past_due_pay_message_days: "आपका पिछला भुगतान पूरा नहीं हुआ। {{plan}} बनाए रखने के लिए {{days}} दिनों के भीतर भुगतान करें।",
     subscriptions: "सदस्यताएं",
     unsubscribed_count: "सदस्यता रद्द ({{count}})",
     one_click_unsubscribe: "एक क्लिक में सदस्यता रद्द करना समर्थित है",
@@ -4271,6 +4274,8 @@ export const hi = {
     grace_period_remaining:
       "आपका प्लान Free पर जाने से पहले भुगतान का तरीका अपडेट करने के लिए आपके पास {{days}} दिन हैं।",
     update_payment_method: "भुगतान का तरीका अपडेट करें",
+    payment_past_due_pay_body: "{{plan}} बनाए रखने के लिए बकाया इनवॉइस का भुगतान करें। आप किसी भी कार्ड से भुगतान कर सकते हैं, और आपके मेल पर कोई असर नहीं पड़ता।",
+    payment_past_due_pay_body_days: "{{plan}} बनाए रखने के लिए {{days}} दिनों के भीतर बकाया इनवॉइस का भुगतान करें। उसके बाद आपका प्लान Free में बदल जाता है। आप किसी भी कार्ड से भुगतान कर सकते हैं, और आपके मेल पर कोई असर नहीं पड़ता।",
     currency: "मुद्रा",
     select_currency: "मुद्रा चुनें",
     prices_in_usd_note:

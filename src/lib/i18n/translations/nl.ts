@@ -1557,6 +1557,9 @@ export const nl = {
     payment_past_due_message_days:
       "Je laatste betaling is niet gelukt. Werk je betaalmethode binnen {{days}} dagen bij om je abonnement te behouden.",
     payment_past_due_action: "Betaling bijwerken",
+    pay_now: "Nu betalen",
+    payment_past_due_pay_message: "Je laatste betaling is niet gelukt. Betaal nu om {{plan}} te houden.",
+    payment_past_due_pay_message_days: "Je laatste betaling is niet gelukt. Betaal binnen {{days}} dagen om {{plan}} te houden.",
     ghost_label: "Ghost",
     ghost_mode_tooltip:
       "Verzonden via Ghost-modus. Je echte adres was verborgen.",
@@ -6873,6 +6876,8 @@ export const nl = {
     grace_period_remaining:
       "Je hebt {{days}} dagen om je betaalmethode bij te werken voordat je abonnement overgaat op Gratis.",
     update_payment_method: "Betaalmethode bijwerken",
+    payment_past_due_pay_body: "Betaal de openstaande factuur om {{plan}} te houden. Je kunt met elke kaart betalen en je e-mail blijft gewoon werken.",
+    payment_past_due_pay_body_days: "Betaal de openstaande factuur binnen {{days}} dagen om {{plan}} te houden. Daarna gaat je abonnement naar Free. Je kunt met elke kaart betalen en je e-mail blijft gewoon werken.",
     currency: "Valuta",
     select_currency: "Selecteer valuta",
     prices_in_usd_note:

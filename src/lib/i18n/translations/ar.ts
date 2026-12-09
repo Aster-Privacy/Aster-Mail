@@ -1509,6 +1509,9 @@ export const ar = {
     payment_past_due_message_days:
       "لم تتم عملية الدفع الأخيرة. حدّث طريقة الدفع خلال {{days}} يومًا للاحتفاظ بخطتك.",
     payment_past_due_action: "تحديث الدفع",
+    pay_now: "ادفع الآن",
+    payment_past_due_pay_message: "لم تكتمل دفعتك الأخيرة. ادفع الآن للاحتفاظ بخطة {{plan}}.",
+    payment_past_due_pay_message_days: "لم تكتمل دفعتك الأخيرة. ادفع خلال {{days}} يومًا للاحتفاظ بخطة {{plan}}.",
     ghost_label: "شبح",
     ghost_mode_tooltip: "تم الإرسال عبر وضع الشبح. تم إخفاء عنوانك الحقيقي.",
     bounced_label: "مرفوضة",
@@ -6949,6 +6952,8 @@ export const ar = {
     grace_period_remaining:
       "أمامك {{days}} يومًا لتحديث طريقة الدفع قبل أن تنتقل خطتك إلى المجانية.",
     update_payment_method: "تحديث طريقة الدفع",
+    payment_past_due_pay_body: "ادفع الفاتورة المستحقة للاحتفاظ بخطة {{plan}}. يمكنك الدفع بأي بطاقة، ولن يتأثر بريدك.",
+    payment_past_due_pay_body_days: "ادفع الفاتورة المستحقة خلال {{days}} يومًا للاحتفاظ بخطة {{plan}}. بعد ذلك تنتقل خطتك إلى Free. يمكنك الدفع بأي بطاقة، ولن يتأثر بريدك.",
     currency: "العملة",
     select_currency: "اختر العملة",
     prices_in_usd_note:

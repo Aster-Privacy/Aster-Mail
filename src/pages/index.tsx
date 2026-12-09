@@ -152,6 +152,7 @@ import { NotificationBanner } from "@/components/common/notification_banner";
 import { ExternalAccountHealthBanner } from "@/components/common/external_account_health_banner";
 import { PaymentPastDueBanner } from "@/components/common/payment_past_due_banner";
 import { use_payment_past_due } from "@/hooks/use_payment_past_due";
+import { request_payment_method_update } from "@/lib/payment_action";
 import { SurveyBanner } from "@/components/survey/survey_banner";
 import { FoundUsPrompt } from "@/components/survey/found_us_prompt";
 import { TwoFactorBanner } from "@/components/onboarding/two_factor_banner";
@@ -192,6 +193,13 @@ function RailAwareOnboardingChecklist({
   return (
     <OnboardingChecklist {...props} hidden={hidden || is_rail_panel_open} />
   );
+}
+
+function open_payment_methods_from_banner(): void {
+  window.dispatchEvent(
+    new CustomEvent("navigate-settings", { detail: "billing" }),
+  );
+  request_payment_method_update();
 }
 
 export default function IndexPage() {
@@ -463,7 +471,10 @@ export default function IndexPage() {
         <ConnectionFallbackNotice />
         <LockedDataBanner />
         {has_billing_banner ? (
-          <PaymentPastDueBanner state={payment_past_due} />
+          <PaymentPastDueBanner
+            on_update_payment={open_payment_methods_from_banner}
+            state={payment_past_due}
+          />
         ) : (
           <NotificationBanner />
         )}

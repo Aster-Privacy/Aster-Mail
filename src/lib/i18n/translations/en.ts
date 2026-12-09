@@ -1603,6 +1603,9 @@ export const en: Translations = {
     payment_past_due_message_days:
       "Your last payment didn't go through. Update your payment method within {{days}} days to keep your plan.",
     payment_past_due_action: "Update payment",
+    pay_now: "Pay now",
+    payment_past_due_pay_message: "Your last payment didn't go through. Pay now to keep {{plan}}.",
+    payment_past_due_pay_message_days: "Your last payment didn't go through. Pay within {{days}} days to keep {{plan}}.",
     subscriptions: "Subscriptions",
     unsubscribed_count: "Unsubscribed ({{count}})",
     one_click_unsubscribe: "One-click unsubscribe supported",
@@ -4180,6 +4183,8 @@ export const en: Translations = {
     grace_period_remaining:
       "You have {{days}} days to update your payment method before your plan moves to Free.",
     update_payment_method: "Update payment method",
+    payment_past_due_pay_body: "Pay the open invoice to keep {{plan}}. You can pay with any card, and your mail isn't affected.",
+    payment_past_due_pay_body_days: "Pay the open invoice within {{days}} days to keep {{plan}}. After that, your plan moves to Free. You can pay with any card, and your mail isn't affected.",
     currency: "Currency",
     select_currency: "Select currency",
     prices_in_usd_note:
