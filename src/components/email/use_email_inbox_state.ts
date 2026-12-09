@@ -67,7 +67,10 @@ import {
   use_min_width,
   WIDE_LAYOUT_MIN_WIDTH,
 } from "@/hooks/use_min_width";
-import { use_inbox_list_scroll } from "@/components/email/inbox/use_inbox_list_scroll";
+import {
+  list_scroll_scope,
+  use_inbox_list_scroll,
+} from "@/components/email/inbox/use_inbox_list_scroll";
 import { use_inbox_keyboard } from "@/components/email/inbox/use_inbox_keyboard";
 import { use_inbox_navigation } from "@/components/email/inbox/use_inbox_navigation";
 import {
@@ -1162,9 +1165,11 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     set_is_paginating,
     set_current_page,
     set_active_filter,
-    scroll_scope: categories.enabled
-      ? `${current_view}|${categories.active_category}`
-      : "",
+    scroll_scope: list_scroll_scope(
+      current_view,
+      categories.enabled,
+      categories.active_category,
+    ),
     scope_page:
       categories.enabled &&
       page_category_ref.current !== categories.active_category

@@ -24,7 +24,10 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { act, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import { use_inbox_list_scroll } from "@/components/email/inbox/use_inbox_list_scroll";
+import {
+  list_scroll_scope,
+  use_inbox_list_scroll,
+} from "@/components/email/inbox/use_inbox_list_scroll";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -167,5 +170,35 @@ describe("use_inbox_list_scroll per category", () => {
     render({ scope: "", rows: 40 });
 
     expect(list().scrollTop).toBe(900);
+  });
+
+  it("opens another folder at the top after scrolling the Inbox", () => {
+    render({ scope: list_scroll_scope("inbox", true, "primary"), rows: 50 });
+    user_scroll(2000);
+
+    render({ scope: list_scroll_scope("sent", false, "primary"), rows: 50 });
+    expect(list().scrollTop).toBe(0);
+
+    user_scroll(700);
+    render({ scope: list_scroll_scope("archive", false, "primary"), rows: 50 });
+    expect(list().scrollTop).toBe(0);
+  });
+
+  it("returns each folder to its own position", () => {
+    render({ scope: list_scroll_scope("sent", false, "primary"), rows: 50 });
+    user_scroll(800);
+    render({ scope: list_scroll_scope("archive", false, "primary"), rows: 50 });
+
+    render({ scope: list_scroll_scope("sent", false, "primary"), rows: 50 });
+    expect(list().scrollTop).toBe(800);
+  });
+
+  it("gives every folder its own scope", () => {
+    expect(list_scroll_scope("sent", false, "primary")).not.toBe(
+      list_scroll_scope("archive", false, "primary"),
+    );
+    expect(list_scroll_scope("", true, "primary")).toBe(
+      list_scroll_scope("inbox", true, "primary"),
+    );
   });
 });
