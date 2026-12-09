@@ -7447,6 +7447,8 @@ export const hi = {
     domain_connect_field_type: "प्रकार",
     domain_connect_host_blank: "खाली छोड़ें या @ डालें",
     domain_connect_status_found: "मिल गया",
+    domain_connect_record_found: "रिकॉर्ड मिल गया",
+    domain_connect_moving_next: "अगले चरण पर जा रहे हैं",
     domain_connect_status_missing: "अभी तक नहीं मिला",
     domain_connect_status_checking: "जांच हो रही है",
     domain_connect_status_waiting: "अभी जांचा नहीं गया",

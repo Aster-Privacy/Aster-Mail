@@ -37,12 +37,10 @@ interface DnsChecklistProps {
   disabled?: boolean;
 }
 
-function segment_color(status: StepStatus, is_active: boolean): string {
-  if (status === "verified") return "var(--accent-color)";
-  if (status === "failed") return "var(--color-warning, #d97706)";
-  if (is_active) return "var(--text-primary)";
+function segment_color(is_reached: boolean): string {
+  if (is_reached) return "var(--accent-color)";
 
-  return "color-mix(in srgb, var(--text-primary) 14%, transparent)";
+  return "color-mix(in srgb, var(--text-primary) 12%, transparent)";
 }
 
 export function DnsChecklist({
@@ -79,9 +77,9 @@ export function DnsChecklist({
               onClick={() => on_step_click(index)}
             >
               <span
-                className={`block h-1 rounded-full transition-colors ${step.status === "checking" ? "animate-pulse" : ""}`}
+                className="block h-1 rounded-full transition-colors duration-200 ease-out"
                 style={{
-                  backgroundColor: segment_color(step.status, is_active),
+                  backgroundColor: segment_color(index <= active_step),
                 }}
               />
             </button>

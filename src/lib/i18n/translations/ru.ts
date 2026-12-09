@@ -9623,6 +9623,8 @@ export const ru = {
     domain_connect_field_type: "Тип",
     domain_connect_host_blank: "Оставьте пустым или введите @",
     domain_connect_status_found: "Найдено",
+    domain_connect_record_found: "Запись найдена",
+    domain_connect_moving_next: "Переход к следующему шагу",
     domain_connect_status_missing: "Пока не найдено",
     domain_connect_status_checking: "Проверка",
     domain_connect_status_waiting: "Ещё не проверено",

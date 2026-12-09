@@ -24,7 +24,7 @@ import type { DnsProvider } from "@/data/dns_providers";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 
 import { use_should_reduce_motion } from "@/provider";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowRightIcon,
   ArrowLeftIcon,
@@ -75,6 +75,7 @@ import { user_facing_error } from "@/utils/user_facing_error";
 import { apply_input_transform } from "@/utils/input_transform";
 
 const AUTO_CHECK_INTERVAL_MS = 15000;
+const AUTO_ADVANCE_DELAY_MS = 1400;
 
 function get_wizard_steps(
   t: (key: TranslationKey, params?: Record<string, string | number>) => string,
@@ -220,6 +221,14 @@ export function DomainSetupWizard({
   const [replaced_records, set_replaced_records] = useState<
     Record<string, DnsRecord>
   >({});
+  const [pending_advance, set_pending_advance] = useState<{
+    from: number;
+    to: number;
+  } | null>(null);
+  const last_seen_status_ref = useRef<{
+    step: number;
+    status: StepStatus;
+  } | null>(null);
 
   useEffect(() => {
     if (is_open && mode === "input") {
@@ -232,6 +241,8 @@ export function DomainSetupWizard({
     if (is_open) {
       set_replaced_records({});
       set_current_step(0);
+      set_pending_advance(null);
+      last_seen_status_ref.current = null;
       set_step_statuses(wizard_steps.map(() => "pending"));
       set_revealed_steps(wizard_steps.map(() => false));
       reveal_after_check_ref.current = null;
@@ -377,6 +388,52 @@ export function DomainSetupWizard({
     };
   }, [mode, is_open, domain_id, is_verifying, wizard_steps, check_nonce]);
 
+  useEffect(() => {
+    const status = step_statuses[current_step];
+    const previous = last_seen_status_ref.current;
+
+    last_seen_status_ref.current = { step: current_step, status };
+
+    if (!previous || previous.step !== current_step) return;
+    if (previous.status === "verified" || status !== "verified") return;
+
+    const remaining = (index: number) =>
+      step_statuses[index] !== "verified" &&
+      !(wizard_steps[index]?.optional && index < current_step);
+    let target = -1;
+
+    for (let i = current_step + 1; i < wizard_steps.length; i++) {
+      if (remaining(i)) {
+        target = i;
+        break;
+      }
+    }
+    if (target === -1) {
+      target = wizard_steps.findIndex(
+        (step, index) => !step.optional && remaining(index),
+      );
+    }
+    if (target === -1 || target === current_step) return;
+
+    set_pending_advance({ from: current_step, to: target });
+  }, [step_statuses, current_step, wizard_steps]);
+
+  useEffect(() => {
+    if (!pending_advance) return;
+    if (pending_advance.from !== current_step) {
+      set_pending_advance(null);
+
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      set_current_step(pending_advance.to);
+      set_pending_advance(null);
+    }, AUTO_ADVANCE_DELAY_MS);
+
+    return () => clearTimeout(timer);
+  }, [pending_advance, current_step]);
+
   const handle_next = () => {
     reveal_after_check_ref.current = current_step;
     set_check_nonce((n) => n + 1);
@@ -390,7 +447,6 @@ export function DomainSetupWizard({
 
     set_is_verifying(true);
     set_verification_message(null);
-    set_step_statuses((prev) => prev.map(() => "checking"));
 
     try {
       const response = await trigger_verification(domain_id);
@@ -653,106 +709,101 @@ export function DomainSetupWizard({
                 </p>
               </div>
             ) : (
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={current_step}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  initial={reduce_motion ? false : { opacity: 0 }}
-                  transition={{
-                    duration: reduce_motion ? 0 : 0.12,
-                    ease: "easeOut",
-                  }}
-                >
-                  <DnsStepContent
-                    domain_id={domain_id}
-                    domain_name={domain_name}
-                    on_record_replaced={handle_record_replaced}
-                    provider={detected_provider}
-                    records={step_records}
-                    status={visible_statuses[current_step]}
-                    step={step}
-                    step_index={current_step}
-                    total_steps={wizard_steps.length}
-                  />
-                </motion.div>
-              </AnimatePresence>
+              <motion.div
+                key={current_step}
+                animate={{ opacity: 1, transform: "translateY(0px)" }}
+                initial={
+                  reduce_motion
+                    ? false
+                    : { opacity: 0.4, transform: "translateY(4px)" }
+                }
+                transition={{
+                  duration: reduce_motion ? 0 : 0.16,
+                  ease: [0.23, 1, 0.32, 1],
+                }}
+              >
+                <DnsStepContent
+                  advancing={pending_advance?.from === current_step}
+                  domain_id={domain_id}
+                  domain_name={domain_name}
+                  on_record_replaced={handle_record_replaced}
+                  provider={detected_provider}
+                  records={step_records}
+                  status={visible_statuses[current_step]}
+                  step={step}
+                />
+              </motion.div>
             )}
 
             {verification_message && !all_verified && (
-              <SettingNote tone="muted">
-                <span className="block">{verification_message}</span>
+              <p className="text-[13px] leading-5 text-txt-muted">
+                {verification_message}
                 {any_checked && (
-                  <span className="mt-0.5 block">
-                    {t("settings.dns_propagation_close_note")}
-                  </span>
+                  <> {t("settings.dns_propagation_close_note")}</>
                 )}
-              </SettingNote>
+              </p>
             )}
           </div>
         </div>
       </ModalBody>
 
-      <ModalFooter className="flex-wrap items-center justify-between gap-3">
-        {all_verified ? (
+      {all_verified ? (
+        <ModalFooter className="justify-between gap-3">
           <p className="min-w-0 flex-1 text-[12px] text-txt-muted">
             {t("settings.domain_connect_saved_note")}
           </p>
-        ) : (
+          <PillButton variant="filled" onClick={on_close}>
+            {t("common.done")}
+          </PillButton>
+        </ModalFooter>
+      ) : (
+        <ModalFooter className="justify-between gap-3 max-[480px]:flex-row! max-[480px]:flex-wrap!">
+          {!is_first_step && (
+            <PillButton
+              className="max-[480px]:flex-1"
+              disabled={is_verifying}
+              leading={<ArrowLeftIcon className="h-4 w-4 rtl:-scale-x-100" />}
+              variant="ghost"
+              onClick={() => set_current_step((s) => s - 1)}
+            >
+              {t("common.back")}
+            </PillButton>
+          )}
           <PillButton
+            className="ms-auto max-[480px]:ms-0 max-[480px]:flex-1"
             disabled={is_verifying}
             leading={
               <ArrowPathIcon
                 className={`h-4 w-4 ${is_verifying ? "animate-spin" : ""}`}
               />
             }
-            variant="ghost"
+            variant="outline"
             onClick={run_verification}
           >
-            {is_verifying
-              ? t("common.checking")
-              : t("settings.domain_connect_check_now")}
+            {t("settings.domain_connect_check_now")}
           </PillButton>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          {all_verified ? (
-            <PillButton variant="filled" onClick={on_close}>
-              {t("common.done")}
+          {is_last_step ? (
+            <PillButton
+              className="max-[480px]:order-first max-[480px]:basis-full"
+              disabled={is_verifying}
+              variant="filled"
+              onClick={on_close}
+            >
+              {t("settings.domain_connect_finish_later")}
             </PillButton>
           ) : (
-            <>
-              <PillButton
-                disabled={is_first_step || is_verifying}
-                leading={<ArrowLeftIcon className="h-4 w-4 rtl:-scale-x-100" />}
-                variant="ghost"
-                onClick={() => set_current_step((s) => s - 1)}
-              >
-                {t("common.back")}
-              </PillButton>
-              {is_last_step ? (
-                <PillButton
-                  disabled={is_verifying}
-                  variant="filled"
-                  onClick={on_close}
-                >
-                  {t("settings.domain_connect_finish_later")}
-                </PillButton>
-              ) : (
-                <PillButton
-                  disabled={is_verifying}
-                  trailing={
-                    <ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />
-                  }
-                  variant="filled"
-                  onClick={handle_next}
-                >
-                  {t("common.next")}
-                </PillButton>
-              )}
-            </>
+            <PillButton
+              className="max-[480px]:order-first max-[480px]:basis-full"
+              disabled={is_verifying}
+              trailing={<ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />}
+              variant="filled"
+              onClick={handle_next}
+            >
+              {t("common.next")}
+            </PillButton>
           )}
-        </div>
-      </ModalFooter>
+        </ModalFooter>
+      )}
     </Modal>
   );
 }

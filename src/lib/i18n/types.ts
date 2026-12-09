@@ -6682,6 +6682,8 @@ export interface SettingsTranslations {
   domain_connect_field_type: string;
   domain_connect_host_blank: string;
   domain_connect_status_found: string;
+  domain_connect_record_found: string;
+  domain_connect_moving_next: string;
   domain_connect_status_missing: string;
   domain_connect_status_checking: string;
   domain_connect_status_waiting: string;

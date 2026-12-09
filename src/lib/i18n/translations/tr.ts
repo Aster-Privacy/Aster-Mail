@@ -9391,6 +9391,8 @@ export const tr = {
     domain_connect_field_type: "Tür",
     domain_connect_host_blank: "Boş bırakın veya @ girin",
     domain_connect_status_found: "Bulundu",
+    domain_connect_record_found: "Kayıt bulundu",
+    domain_connect_moving_next: "Sonraki adıma geçiliyor",
     domain_connect_status_missing: "Henüz bulunamadı",
     domain_connect_status_checking: "Denetleniyor",
     domain_connect_status_waiting: "Henüz denetlenmedi",

@@ -9262,6 +9262,8 @@ export const ar = {
     domain_connect_field_type: "النوع",
     domain_connect_host_blank: "اتركه فارغًا أو أدخل @",
     domain_connect_status_found: "تم العثور عليه",
+    domain_connect_record_found: "تم العثور على السجل",
+    domain_connect_moving_next: "جارٍ الانتقال إلى الخطوة التالية",
     domain_connect_status_missing: "لم يتم العثور عليه بعد",
     domain_connect_status_checking: "جارٍ التحقق",
     domain_connect_status_waiting: "لم يتم التحقق بعد",

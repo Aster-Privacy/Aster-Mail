@@ -9586,6 +9586,8 @@ export const fr = {
     domain_connect_field_type: "Type",
     domain_connect_host_blank: "Laissez vide ou saisissez @",
     domain_connect_status_found: "Trouvé",
+    domain_connect_record_found: "Enregistrement trouvé",
+    domain_connect_moving_next: "Passage à l'étape suivante",
     domain_connect_status_missing: "Pas encore trouvé",
     domain_connect_status_checking: "Vérification",
     domain_connect_status_waiting: "Pas encore vérifié",

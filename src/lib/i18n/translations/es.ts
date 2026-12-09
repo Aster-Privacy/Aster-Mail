@@ -9497,6 +9497,8 @@ export const es = {
     domain_connect_field_type: "Tipo",
     domain_connect_host_blank: "Déjalo en blanco o escribe @",
     domain_connect_status_found: "Encontrado",
+    domain_connect_record_found: "Registro encontrado",
+    domain_connect_moving_next: "Pasando al siguiente paso",
     domain_connect_status_missing: "Aún no se encuentra",
     domain_connect_status_checking: "Comprobando",
     domain_connect_status_waiting: "Aún sin comprobar",

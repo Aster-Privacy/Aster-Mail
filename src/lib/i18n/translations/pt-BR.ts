@@ -9424,6 +9424,8 @@ export const pt_br = {
     domain_connect_field_type: "Tipo",
     domain_connect_host_blank: "Deixe em branco ou digite @",
     domain_connect_status_found: "Encontrado",
+    domain_connect_record_found: "Registro encontrado",
+    domain_connect_moving_next: "Indo para a próxima etapa",
     domain_connect_status_missing: "Ainda não encontrado",
     domain_connect_status_checking: "Verificando",
     domain_connect_status_waiting: "Ainda não verificado",

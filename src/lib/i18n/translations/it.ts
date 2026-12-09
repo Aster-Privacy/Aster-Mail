@@ -9521,6 +9521,8 @@ export const it = {
     domain_connect_field_type: "Tipo",
     domain_connect_host_blank: "Lascia vuoto o inserisci @",
     domain_connect_status_found: "Trovato",
+    domain_connect_record_found: "Record trovato",
+    domain_connect_moving_next: "Passaggio al punto successivo",
     domain_connect_status_missing: "Non ancora trovato",
     domain_connect_status_checking: "Verifica in corso",
     domain_connect_status_waiting: "Non ancora verificato",

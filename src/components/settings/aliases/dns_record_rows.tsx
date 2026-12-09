@@ -21,9 +21,8 @@
 import type { ReactNode } from "react";
 import type { DnsRecord } from "@/services/api/domains";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
-import { Island, SettingNote } from "@aster/ui";
+import { useCallback } from "react";
+import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
 
 import { CAVEAT_KEYS, DNS_TXT_STRING_LIMIT } from "./dns_record_card";
 
@@ -33,84 +32,71 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { describe_record_host, type DnsProvider } from "@/data/dns_providers";
 import { DkimShortKeyAction } from "@/components/settings/aliases/dkim_short_key_action";
 
-const ROW_DIVIDER =
-  "1px solid color-mix(in srgb, var(--text-primary) 8%, transparent)";
-const COPIED_RESET_MS = 1600;
-
 function CopyButton({ text, label }: { text: string; label: string }) {
   const { t } = use_i18n();
-  const [copied, set_copied] = useState(false);
-  const timer_ref = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timer_ref.current) clearTimeout(timer_ref.current);
-    },
-    [],
-  );
 
   const handle_copy = useCallback(async () => {
     try {
       await copy_text_or_throw(text);
-      set_copied(true);
-      if (timer_ref.current) clearTimeout(timer_ref.current);
-      timer_ref.current = setTimeout(() => set_copied(false), COPIED_RESET_MS);
+      show_toast(t("common.item_copied", { label }), "success");
     } catch {
       show_toast(t("common.failed_to_copy"), "error");
     }
-  }, [text, t]);
+  }, [text, label, t]);
 
   return (
     <button
       aria-label={`${t("common.copy")} ${label}`}
-      className="inline-flex h-8 flex-shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-colors text-txt-secondary hover:text-txt-primary bg-[var(--aster-field-bg)] hover:bg-[var(--aster-field-hover)]"
+      className="-my-1 -me-1.5 inline-flex h-8 flex-shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-txt-secondary transition-[background-color,color,transform] duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] hover:text-txt-primary active:scale-[0.97]"
       data-testid="dns-copy-button"
       type="button"
       onClick={handle_copy}
     >
-      {copied ? (
-        <CheckIcon className="h-3.5 w-3.5 text-[var(--accent-color)]" />
-      ) : (
-        <ClipboardDocumentIcon className="h-3.5 w-3.5" />
-      )}
-      <span>{copied ? t("common.copied") : t("common.copy")}</span>
+      <ClipboardDocumentIcon className="h-4 w-4" />
+      <span>{t("common.copy")}</span>
     </button>
   );
 }
 
-function RecordRow({
+function RecordField({
   label,
   children,
   copy_text,
   hints,
-  index,
+  plain = false,
+  className = "",
 }: {
   label: string;
   children: ReactNode;
   copy_text?: string;
   hints?: ReactNode;
-  index: number;
+  plain?: boolean;
+  className?: string;
 }) {
   return (
-    <div
-      className="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-start sm:gap-4"
-      style={{ borderTop: index > 0 ? ROW_DIVIDER : "none" }}
-    >
-      <span className="w-20 flex-shrink-0 pt-1.5 text-[13px] text-txt-muted">
+    <div className={`min-w-0 ${className}`}>
+      <span className="mb-1.5 block text-[12px] font-medium text-txt-muted">
         {label}
       </span>
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        <div className="min-w-0 flex-1 pt-1">
-          {children}
-          {hints}
-        </div>
+      <div
+        className={
+          plain
+            ? "flex min-h-12 items-center"
+            : "flex min-h-12 items-center gap-3 rounded-xl bg-[var(--aster-field-bg)] px-3.5 py-3"
+        }
+      >
+        <div className="min-w-0 flex-1">{children}</div>
         {copy_text !== undefined && (
           <CopyButton label={label} text={copy_text} />
         )}
       </div>
+      {hints}
     </div>
   );
 }
+
+const CODE_CLASS =
+  "block break-all font-mono text-[13px] leading-5 text-txt-primary";
 
 interface DnsRecordRowsProps {
   record: DnsRecord;
@@ -143,13 +129,13 @@ export function DnsRecordRows({
   const host_hints = (
     <>
       {provider && display_host !== host_names.zone_relative_host && (
-        <p className="mt-1 text-[12px] text-txt-muted">
+        <p className="mt-1.5 text-[12px] leading-4 text-txt-muted">
           {t("common.dns_host_provider_hint", { provider: provider.name })}
         </p>
       )}
       {host_names.zone && (
         <p
-          className="mt-1 text-[12px] text-txt-muted"
+          className="mt-1.5 text-[12px] leading-4 text-txt-muted"
           data-testid="dns-host-zone-hint"
         >
           {t("common.dns_host_zone_hint", { zone: host_names.zone })}
@@ -157,7 +143,7 @@ export function DnsRecordRows({
       )}
       {host_names.fqdn && host_names.fqdn !== display_host && (
         <p
-          className="mt-1 break-all text-[12px] text-txt-muted"
+          className="mt-1.5 break-all text-[12px] leading-4 text-txt-muted"
           data-testid="dns-full-record-name"
         >
           {t("common.dns_full_record_name")}{" "}
@@ -167,88 +153,71 @@ export function DnsRecordRows({
     </>
   );
 
-  const rows: {
-    key: string;
-    label: string;
-    content: ReactNode;
-    copy?: string;
-    hints?: ReactNode;
-  }[] = [
-    {
-      key: "type",
-      label: t("settings.domain_connect_field_type"),
-      content: (
-        <code className="font-mono text-[13px] font-medium text-txt-primary">
-          {record.record_type}
-        </code>
-      ),
-    },
-    {
-      key: "host",
-      label: t("common.host_name"),
-      content: host_is_blank ? (
-        <span className="text-[13px] text-txt-secondary">
+  const type_field = (
+    <RecordField
+      plain
+      className="w-14 flex-shrink-0"
+      label={t("settings.domain_connect_field_type")}
+    >
+      <code className={`${CODE_CLASS} font-semibold`}>
+        {record.record_type}
+      </code>
+    </RecordField>
+  );
+
+  const host_field = (
+    <RecordField
+      className="flex-1"
+      copy_text={host_is_blank ? undefined : display_host}
+      hints={host_hints}
+      label={t("common.host_name")}
+    >
+      {host_is_blank ? (
+        <span className="block text-[13px] leading-5 text-txt-secondary">
           {t("settings.domain_connect_host_blank")}
         </span>
       ) : (
-        <code className="block break-all font-mono text-[13px] text-txt-primary">
-          {display_host}
-        </code>
-      ),
-      copy: host_is_blank ? undefined : display_host,
-      hints: host_hints,
-    },
-  ];
-
-  if (record.priority != null) {
-    rows.push({
-      key: "priority",
-      label: t("common.priority"),
-      content: (
-        <code className="font-mono text-[13px] text-txt-primary">
-          {record.priority}
-        </code>
-      ),
-      copy: String(record.priority),
-    });
-  }
-
-  rows.push({
-    key: "value",
-    label: t("common.value"),
-    content: (
-      <code
-        className="block break-all font-mono text-[13px] leading-5 text-txt-primary"
-        data-testid="dns-record-value"
-      >
-        {record.value}
-      </code>
-    ),
-    copy: record.value,
-  });
+        <code className={CODE_CLASS}>{display_host}</code>
+      )}
+    </RecordField>
+  );
 
   return (
-    <div className="space-y-2">
-      {caveat && <SettingNote tone="muted">{t(caveat)}</SettingNote>}
+    <div className="space-y-3">
+      <div className="space-y-4" data-testid="dns-record-rows">
+        <div className="flex gap-3">
+          {type_field}
+          {record.priority != null && (
+            <RecordField
+              plain
+              className="w-16 flex-shrink-0"
+              label={t("common.priority")}
+            >
+              <code className={CODE_CLASS}>{record.priority}</code>
+            </RecordField>
+          )}
+          {host_field}
+        </div>
+        <RecordField copy_text={record.value} label={t("common.value")}>
+          <code className={CODE_CLASS} data-testid="dns-record-value">
+            {record.value}
+          </code>
+        </RecordField>
+      </div>
+      {caveat && (
+        <p
+          className={`text-[13px] leading-5 ${record.caveat_key === "mx_replaces_existing" ? "font-medium text-txt-primary" : "text-txt-muted"}`}
+          data-testid="dns-record-caveat"
+        >
+          {t(caveat)}
+        </p>
+      )}
       {can_shorten && domain_id && on_record_replaced && (
         <DkimShortKeyAction
           domain_id={domain_id}
           on_record_replaced={on_record_replaced}
         />
       )}
-      <Island className="overflow-hidden" data-testid="dns-record-rows">
-        {rows.map((row, index) => (
-          <RecordRow
-            key={row.key}
-            copy_text={row.copy}
-            hints={row.hints}
-            index={index}
-            label={row.label}
-          >
-            {row.content}
-          </RecordRow>
-        ))}
-      </Island>
     </div>
   );
 }

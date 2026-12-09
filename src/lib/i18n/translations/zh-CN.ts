@@ -8483,6 +8483,8 @@ export const zh_CN = {
     domain_connect_field_type: "类型",
     domain_connect_host_blank: "留空或输入 @",
     domain_connect_status_found: "已找到",
+    domain_connect_record_found: "已找到记录",
+    domain_connect_moving_next: "正在前往下一步",
     domain_connect_status_missing: "尚未找到",
     domain_connect_status_checking: "正在检查",
     domain_connect_status_waiting: "尚未检查",

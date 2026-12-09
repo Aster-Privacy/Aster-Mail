@@ -7366,6 +7366,8 @@ export const en: Translations = {
     domain_connect_field_type: "Type",
     domain_connect_host_blank: "Leave blank, or enter @",
     domain_connect_status_found: "Found",
+    domain_connect_record_found: "Record found",
+    domain_connect_moving_next: "Going to the next step",
     domain_connect_status_missing: "Not found yet",
     domain_connect_status_checking: "Checking",
     domain_connect_status_waiting: "Not checked yet",

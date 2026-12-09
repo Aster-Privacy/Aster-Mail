@@ -9271,6 +9271,8 @@ export const ja = {
     domain_connect_field_type: "タイプ",
     domain_connect_host_blank: "空欄のままにするか @ を入力",
     domain_connect_status_found: "検出済み",
+    domain_connect_record_found: "レコードが見つかりました",
+    domain_connect_moving_next: "次のステップに進みます",
     domain_connect_status_missing: "まだ見つかりません",
     domain_connect_status_checking: "確認中",
     domain_connect_status_waiting: "未確認",

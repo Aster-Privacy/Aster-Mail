@@ -9122,6 +9122,8 @@ export const ko = {
     domain_connect_field_type: "유형",
     domain_connect_host_blank: "비워 두거나 @ 입력",
     domain_connect_status_found: "찾음",
+    domain_connect_record_found: "레코드를 찾았습니다",
+    domain_connect_moving_next: "다음 단계로 이동합니다",
     domain_connect_status_missing: "아직 찾지 못함",
     domain_connect_status_checking: "확인 중",
     domain_connect_status_waiting: "아직 확인 안 됨",

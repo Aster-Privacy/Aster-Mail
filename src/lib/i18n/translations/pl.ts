@@ -9653,6 +9653,8 @@ export const pl = {
     domain_connect_field_type: "Typ",
     domain_connect_host_blank: "Pozostaw puste lub wpisz @",
     domain_connect_status_found: "Znaleziono",
+    domain_connect_record_found: "Znaleziono rekord",
+    domain_connect_moving_next: "Przechodzenie do następnego kroku",
     domain_connect_status_missing: "Jeszcze nie znaleziono",
     domain_connect_status_checking: "Sprawdzanie",
     domain_connect_status_waiting: "Jeszcze nie sprawdzono",

@@ -9453,6 +9453,8 @@ export const nl = {
     domain_connect_field_type: "Type",
     domain_connect_host_blank: "Leeg laten of @ invullen",
     domain_connect_status_found: "Gevonden",
+    domain_connect_record_found: "Record gevonden",
+    domain_connect_moving_next: "Door naar de volgende stap",
     domain_connect_status_missing: "Nog niet gevonden",
     domain_connect_status_checking: "Controleren",
     domain_connect_status_waiting: "Nog niet gecontroleerd",

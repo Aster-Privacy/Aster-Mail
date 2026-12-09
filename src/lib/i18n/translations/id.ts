@@ -4064,6 +4064,8 @@ const settings_id_additional = {
   domain_connect_field_type: "Jenis",
   domain_connect_host_blank: "Biarkan kosong atau masukkan @",
   domain_connect_status_found: "Ditemukan",
+  domain_connect_record_found: "Catatan ditemukan",
+  domain_connect_moving_next: "Menuju langkah berikutnya",
   domain_connect_status_missing: "Belum ditemukan",
   domain_connect_status_checking: "Memeriksa",
   domain_connect_status_waiting: "Belum diperiksa",

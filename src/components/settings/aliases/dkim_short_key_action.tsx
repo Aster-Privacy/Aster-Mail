@@ -73,14 +73,13 @@ export function DkimShortKeyAction({
 
   if (!confirming) {
     return (
-      <Button
-        className="mt-2"
-        size="sm"
-        variant="outline"
+      <button
+        className="text-[13px] font-medium text-[var(--accent-color)] transition-opacity duration-150 ease-out hover:opacity-80"
+        type="button"
         onClick={() => set_confirming(true)}
       >
         {t("common.dkim_short_key_button")}
-      </Button>
+      </button>
     );
   }
 
