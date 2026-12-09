@@ -123,6 +123,8 @@ const CHANGE_SYNC_TOKEN_PREFIX = "aster_change_sync_token_";
 const CHANGE_SYNC_PAGE_SIZE = 100;
 const CHANGE_SYNC_MAX_PAGES = 10;
 const CHANGE_SYNC_OVERLAP_MS = 10_000;
+const ENVELOPE_FETCH_BATCH = 25;
+const NEW_ITEM_WAIT_MS = 700;
 const INDEX_READY_TIMEOUT_MS = 300000;
 const INDEX_READY_POLL_MS = 500;
 const FUTURE_NEW_SKEW_MS = 15 * 60 * 1000;
@@ -148,6 +150,7 @@ export interface CategoryIndexEntry {
   snoozed_until?: string;
   needs_reclassify?: boolean;
   source?: string;
+  light_source?: string;
   sender_key?: string;
   learned?: string;
   system_locked?: boolean;
@@ -1075,6 +1078,7 @@ function apply_upsert(
         category: pinned_category,
         category_pinned: true,
         source: undefined,
+        light_source: undefined,
       };
     }
 
@@ -1097,6 +1101,7 @@ function apply_upsert(
       (existing.needs_reclassify ?? false) !==
         (entry.needs_reclassify ?? false) ||
       existing.source !== entry.source ||
+      existing.light_source !== entry.light_source ||
       existing.sender_key !== entry.sender_key ||
       existing.learned !== entry.learned ||
       (existing.system_locked ?? false) !== (entry.system_locked ?? false)
@@ -2692,6 +2697,39 @@ function item_source(item: MailItem, rules_hash: string): string {
   );
 }
 
+function light_source(item: MailItem, rules_hash: string): string {
+  return hash_text(
+    JSON.stringify([CLASSIFIER_VERSION, rules_hash, decoded_item_key(item)]),
+  );
+}
+
+type LightResult =
+  | { kind: "remove" }
+  | { kind: "upsert"; entry: CategoryIndexEntry }
+  | { kind: "fetch" };
+
+export function carries_envelope(item: MailItem): boolean {
+  return (
+    item.payload_unavailable === true ||
+    (typeof item.encrypted_envelope === "string" &&
+      item.encrypted_envelope.length > 0)
+  );
+}
+
+function light_refresh(item: MailItem): LightResult {
+  if (is_item_moved_out(item)) return { kind: "remove" };
+
+  const existing = entries_map.get(item.id);
+
+  if (!existing || existing.needs_reclassify) return { kind: "fetch" };
+  if (learned_is_stale(existing)) return { kind: "fetch" };
+  if (existing.light_source !== light_source(item, custom_categories_hash)) {
+    return { kind: "fetch" };
+  }
+
+  return { kind: "upsert", entry: refresh_item_fields(existing, item) };
+}
+
 let learned_by_key = new Map<string, string>();
 let learned_by_email = new Map<string, string>();
 let learned_known = false;
@@ -2930,7 +2968,9 @@ async function item_to_entry(
       ...(is_spam_reportable(item) ? {} : { spam_exempt: true }),
       is_pinned: item.is_pinned ?? metadata?.is_pinned ?? false,
       ...(snoozed_until ? { snoozed_until } : {}),
-      ...(envelope ? { source } : {}),
+      ...(envelope
+        ? { source, light_source: light_source(item, custom_categories_hash) }
+        : {}),
       ...learned_fields,
     },
   };
@@ -3249,6 +3289,7 @@ async function run_sync_recent(
         is_snoozed: false,
         limit: BUILD_DECRYPT_CHUNK,
         skip_total: true,
+        include_envelope: false,
       }),
       BUILD_FETCH_DEADLINE_MS,
     );
@@ -3291,7 +3332,7 @@ async function run_sync_recent(
       if (ts > 0) page_oldest_ts = Math.min(page_oldest_ts, ts);
     }
 
-    const { upserts, removals } = await entries_from_items(items, "decoded");
+    const { upserts, removals, fetch_ids } = await split_light_items(items);
 
     if (token !== build_token) return;
 
@@ -3309,20 +3350,9 @@ async function run_sync_recent(
       (id) => entries_map.get(id)?.is_read === false,
     );
 
-    if (newly_received_ids.length > 0) {
-      for (const id of newly_received_ids) announced_indexed_ids.add(id);
-      try {
-        for (const id of newly_received_ids) {
-          window.dispatchEvent(
-            new CustomEvent(MAIL_EVENTS.EMAIL_RECEIVED, {
-              detail: { email_id: id },
-            }),
-          );
-        }
-      } finally {
-        announced_indexed_ids.clear();
-      }
-    }
+    announce_arrivals(newly_received_ids);
+
+    const arrivals = queue_envelope_fetch(fetch_ids, token, announce_new);
 
     for (const id of removals) {
       if (entries_map.delete(id)) {
@@ -3339,7 +3369,10 @@ async function run_sync_recent(
     // we cannot reliably distinguish "removed" from "failed to decrypt".
     const inbox_fits_page = response.data.has_more === false;
 
-    if (items.length > 0 && upserts.length + removals.length > 0) {
+    if (
+      items.length > 0 &&
+      upserts.length + removals.length + fetch_ids.length > 0
+    ) {
       const returned = new Set(items.map((i) => i.id));
       let window_start = Infinity;
       let window_end = 0;
@@ -3398,6 +3431,14 @@ async function run_sync_recent(
 
     if (token !== build_token) return;
 
+    if (fetch_ids.length > 0) {
+      await with_deadline(
+        arrivals.then(() => true),
+        NEW_ITEM_WAIT_MS,
+      );
+      if (token !== build_token) return;
+    }
+
     if (server_changes.changed) {
       schedule_persist();
       notify();
@@ -3424,7 +3465,7 @@ async function run_sync_recent(
       index_had_entries &&
       page_was_full &&
       !page_overlaps_index &&
-      upserts.length > 0 &&
+      upserts.length + fetch_ids.length > 0 &&
       page_oldest_ts !== Infinity &&
       page_oldest_ts > index_newest_ts &&
       now_ms() - last_gap_rebuild_ms > GAP_REBUILD_MIN_INTERVAL_MS
@@ -3522,7 +3563,10 @@ function rewind_sync_token(
 async function fetch_change_sync_token(): Promise<string | null> {
   try {
     const started_at = now_ms();
-    const response = await sync_mail_items({ limit: 1 });
+    const response = await sync_mail_items({
+      limit: 1,
+      include_envelope: false,
+    });
 
     return rewind_sync_token(
       response?.data?.sync_token,
@@ -3560,7 +3604,7 @@ async function apply_changed_items(
 
   if (received.length === 0) return changed;
 
-  const { upserts, removals } = await entries_from_items(received, "decoded");
+  const { upserts, removals, fetch_ids } = await split_light_items(received);
 
   if (token !== build_token) return changed;
 
@@ -3573,7 +3617,175 @@ async function apply_changed_items(
     }
   }
 
+  void queue_envelope_fetch(fetch_ids, token, false);
+
   return changed;
+}
+
+interface LightSplit {
+  upserts: CategoryIndexEntry[];
+  removals: string[];
+  fetch_ids: string[];
+}
+
+async function split_light_items(items: MailItem[]): Promise<LightSplit> {
+  const split: LightSplit = { upserts: [], removals: [], fetch_ids: [] };
+  const full: MailItem[] = [];
+
+  for (const item of items) {
+    if (carries_envelope(item)) {
+      full.push(item);
+      continue;
+    }
+    const result = light_refresh(item);
+
+    if (result.kind === "upsert") split.upserts.push(result.entry);
+    else if (result.kind === "fetch") split.fetch_ids.push(item.id);
+    else if (entries_map.has(item.id)) split.removals.push(item.id);
+  }
+
+  if (full.length > 0) {
+    const decoded = await entries_from_items(full, "decoded");
+
+    split.upserts.push(...decoded.upserts);
+    split.removals.push(...decoded.removals);
+  }
+
+  return split;
+}
+
+interface EnvelopeFetchRequest {
+  token: number;
+  announce: boolean;
+}
+
+const envelope_fetch_queue = new Map<string, EnvelopeFetchRequest>();
+let envelope_fetch_run: Promise<void> | null = null;
+
+function queue_envelope_fetch(
+  ids: string[],
+  token: number,
+  announce: boolean,
+): Promise<void> {
+  for (const id of ids) {
+    if (is_recently_removed(id)) continue;
+    const prior = envelope_fetch_queue.get(id);
+
+    envelope_fetch_queue.set(id, {
+      token,
+      announce: announce || (prior?.token === token && prior.announce),
+    });
+  }
+
+  if (envelope_fetch_run) return envelope_fetch_run;
+  if (envelope_fetch_queue.size === 0) return Promise.resolve();
+
+  const run = drain_envelope_fetch().finally(() => {
+    if (envelope_fetch_run === run) envelope_fetch_run = null;
+  });
+
+  envelope_fetch_run = run;
+
+  return run;
+}
+
+export function envelope_fetch_idle(): Promise<void> {
+  return envelope_fetch_run ?? Promise.resolve();
+}
+
+function next_envelope_batch(): [string, boolean][] {
+  const batch: [string, boolean][] = [];
+
+  for (const [id, request] of envelope_fetch_queue) {
+    if (request.token !== build_token) {
+      envelope_fetch_queue.delete(id);
+      continue;
+    }
+    batch.push([id, request.announce]);
+    if (batch.length >= ENVELOPE_FETCH_BATCH) break;
+  }
+  for (const [id] of batch) envelope_fetch_queue.delete(id);
+
+  return batch;
+}
+
+async function drain_envelope_fetch(): Promise<void> {
+  for (;;) {
+    const batch = next_envelope_batch();
+
+    if (batch.length === 0) return;
+
+    const token = build_token;
+    const fetched_at = now_ms();
+    const response = await list_mail_items({
+      ids: batch.map(([id]) => id),
+    }).catch(() => null);
+
+    if (token !== build_token) continue;
+    if (!response?.data) {
+      for (const [id, announce] of batch) {
+        if (!envelope_fetch_queue.has(id)) {
+          envelope_fetch_queue.set(id, { token, announce });
+        }
+      }
+
+      return;
+    }
+
+    const wanted = new Map(batch);
+    const items = (response.data.items ?? []).filter(
+      (item) =>
+        wanted.has(item.id) &&
+        item.item_type === "received" &&
+        carries_envelope(item) &&
+        !is_recently_removed(item.id),
+    );
+
+    if (items.length === 0) continue;
+
+    const { upserts, removals } = await entries_from_items(items, "decoded");
+
+    if (token !== build_token) continue;
+
+    const announce_ids = upserts
+      .filter((e) => wanted.get(e.id) === true && !entries_map.has(e.id))
+      .map((e) => e.id);
+    let changed = apply_upsert(upserts, fetched_at);
+
+    for (const id of removals) {
+      if (entries_map.delete(id)) {
+        mark_dirty(id);
+        changed = true;
+      }
+    }
+
+    announce_arrivals(
+      announce_ids.filter((id) => entries_map.get(id)?.is_read === false),
+    );
+
+    if (changed) {
+      schedule_persist();
+      notify();
+      publish_inbox_unread();
+    }
+  }
+}
+
+function announce_arrivals(ids: string[]): void {
+  if (ids.length === 0) return;
+
+  for (const id of ids) announced_indexed_ids.add(id);
+  try {
+    for (const id of ids) {
+      window.dispatchEvent(
+        new CustomEvent(MAIL_EVENTS.EMAIL_RECEIVED, {
+          detail: { email_id: id },
+        }),
+      );
+    }
+  } finally {
+    announced_indexed_ids.clear();
+  }
 }
 
 interface ServerChangeResult {
@@ -3619,6 +3831,7 @@ async function apply_server_changes(
       const response = await sync_mail_items({
         since: query_since,
         limit: CHANGE_SYNC_PAGE_SIZE,
+        include_envelope: false,
         ...(cursor ? { cursor } : {}),
       });
 
@@ -4544,6 +4757,7 @@ export function pinned_category_entry(
     category_pinned: !system_locked,
     needs_reclassify: undefined,
     source: undefined,
+    light_source: undefined,
   };
 }
 

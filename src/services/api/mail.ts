@@ -915,6 +915,7 @@ export interface SyncMailItemsParams {
   since?: string;
   limit?: number;
   cursor?: string;
+  include_envelope?: boolean;
 }
 
 export interface SyncMailItemsResponse {
@@ -965,6 +966,9 @@ export async function sync_mail_items(
   if (params.since) query_params.set("since", params.since);
   if (params.limit) query_params.set("limit", params.limit.toString());
   if (params.cursor) query_params.set("cursor", params.cursor);
+  if (params.include_envelope === false) {
+    query_params.set("include_envelope", "false");
+  }
 
   const query_string = query_params.toString();
   const endpoint = `/mail/v1/messages/sync${query_string ? `?${query_string}` : ""}`;
