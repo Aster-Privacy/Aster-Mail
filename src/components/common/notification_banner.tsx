@@ -30,12 +30,28 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { ignore_error } from "@/lib/ignore_error";
 
 const DISMISSED_CACHE_KEY = "aster_notification_banner_dismissed";
+const DEVICE_PROMPT_DISMISSED_KEY = "aster_notification_device_prompt_dismissed";
 
-function get_cached_dismissed(): boolean {
+function get_cached_flag(key: string): boolean {
   try {
-    return localStorage.getItem(DISMISSED_CACHE_KEY) === "true";
+    return localStorage.getItem(key) === "true";
   } catch {
     return false;
+  }
+}
+
+function get_cached_dismissed(): boolean {
+  return get_cached_flag(DISMISSED_CACHE_KEY);
+}
+
+function cache_device_prompt_dismissed() {
+  try {
+    localStorage.setItem(DEVICE_PROMPT_DISMISSED_KEY, "true");
+  } catch (caught) {
+    ignore_error(
+      "components/common/notification_banner:cache_device_prompt_dismissed",
+      caught,
+    );
   }
 }
 
@@ -57,6 +73,9 @@ export function NotificationBanner() {
   const { preferences, update_preference, is_loading, has_loaded_from_server } =
     use_preferences();
   const [is_dismissed, set_is_dismissed] = useState(get_cached_dismissed);
+  const [device_prompt_dismissed, set_device_prompt_dismissed] = useState(() =>
+    get_cached_flag(DEVICE_PROMPT_DISMISSED_KEY),
+  );
   const [browser_permission, set_browser_permission] = useState<
     NotificationPermission | "unsupported"
   >(() => {
@@ -103,14 +122,19 @@ export function NotificationBanner() {
     };
   }, []);
 
+  const needs_device_prompt =
+    preferences.desktop_notifications && browser_permission === "default";
+
   const should_hide =
     is_loading ||
     !has_loaded_from_server ||
-    is_dismissed ||
     browser_permission === "granted" ||
     browser_permission === "unsupported" ||
-    preferences.notification_banner_dismissed ||
-    preferences.desktop_notifications;
+    (needs_device_prompt
+      ? device_prompt_dismissed
+      : is_dismissed ||
+        preferences.notification_banner_dismissed ||
+        preferences.desktop_notifications);
 
   useEffect(() => {
     if (!is_loading && preferences.notification_banner_dismissed) {
@@ -157,10 +181,16 @@ export function NotificationBanner() {
   }, [update_preference, t]);
 
   const handle_dismiss = useCallback(() => {
+    if (needs_device_prompt) {
+      set_device_prompt_dismissed(true);
+      cache_device_prompt_dismissed();
+
+      return;
+    }
     set_is_dismissed(true);
     cache_dismissed();
     update_preference("notification_banner_dismissed", true, true);
-  }, [update_preference]);
+  }, [needs_device_prompt, update_preference]);
 
   return (
     <StatusBanner
