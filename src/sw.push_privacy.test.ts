@@ -107,7 +107,7 @@ describe("service worker push content", () => {
     );
   });
 
-  it("stays silent during quiet hours", async () => {
+  it("still shows a silent notification during quiet hours", async () => {
     const quiet_hours = { enabled: true, start: "0:00", end: "0:00" };
 
     vi.stubGlobal("caches", {
@@ -126,10 +126,16 @@ describe("service worker push content", () => {
       type: "new_mail",
       item_id: "4f0c2a8e-91b3-4c4e-9a52-0d3f1e2b7c11",
     });
-    expect(shown).toHaveLength(0);
+    expect(shown).toHaveLength(1);
+    expect(shown[0].options.silent).toBe(true);
+    expect(shown[0].options.renotify).toBe(false);
+    expect(shown[0].options.tag).toBe(
+      "email-4f0c2a8e-91b3-4c4e-9a52-0d3f1e2b7c11",
+    );
 
     await push({ type: "test" });
-    expect(shown).toHaveLength(1);
+    expect(shown).toHaveLength(2);
+    expect(shown[1].options.silent).toBeUndefined();
   });
 
   it("ignores an item id that carries text", async () => {

@@ -285,21 +285,20 @@ self.addEventListener("push", (event: PushEvent) => {
         if (guard_window_is_watching(clients)) return;
       }
 
-      if (!is_test && in_quiet_hours(await push_quiet_hours(), new Date())) {
-        return;
-      }
-
+      const quiet =
+        !is_test && in_quiet_hours(await push_quiet_hours(), new Date());
       const safe_url = sanitize_notification_path(data.url);
       const silent =
-        !is_test &&
-        data.type !== "reaction" &&
-        (await push_has_muted_categories());
+        quiet ||
+        (!is_test &&
+          data.type !== "reaction" &&
+          (await push_has_muted_categories()));
       const options: NotificationOptions & { renotify: boolean } = {
         body: await push_notification_body(data.type === "reaction"),
         icon: "/pwa-192x192.png",
         badge: "/favicon-32x32.png",
         tag: mail_notification_tag(data.type, data.item_id),
-        renotify: true,
+        renotify: !silent,
         data: { url: safe_url },
         ...(silent ? { silent: true } : {}),
       };
