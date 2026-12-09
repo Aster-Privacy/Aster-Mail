@@ -9264,6 +9264,22 @@ export const ar = {
     domain_connect_status_found: "تم العثور عليه",
     domain_connect_record_found: "تم العثور على السجل",
     domain_connect_moving_next: "جارٍ الانتقال إلى الخطوة التالية",
+    domain_connect_not_found_title: "لم يُعثر عليه بعد",
+    domain_connect_not_found_body:
+      "قد يستغرق ظهور تغييرات DNS بضع دقائق. تحقّق مرة أخرى بعد قليل.",
+    domain_connect_using_domain: "سيستخدم Aster النطاق {{domain}}",
+    domain_connect_howto_signin:
+      "سجّل الدخول إلى المكان الذي تدير فيه DNS لنطاقك. عادةً ما تكون الشركة التي اشتريت منها النطاق.",
+    domain_connect_howto_open:
+      "افتح إعدادات DNS وأضف سجلًا جديدًا.",
+    domain_connect_howto_fill:
+      "اختر {{type}} كنوع السجل، ثم انسخ اسم المضيف والقيمة من الأعلى إلى الحقول المطابقة.",
+    domain_connect_howto_fill_mx:
+      "اختر MX كنوع السجل، ثم انسخ اسم المضيف والأولوية وخادم البريد من الأعلى إلى الحقول المطابقة.",
+    domain_connect_howto_save:
+      "احفظ السجل، ثم انقر على تحقق الآن.",
+    domain_connect_ownership_description:
+      "أضف سجل TXT هذا ليتمكن Aster من التأكد من أن النطاق ملكك. يتم التحقق من السجلات الأخرى بعد العثور على هذا السجل.",
     domain_connect_status_missing: "لم يتم العثور عليه بعد",
     domain_connect_status_checking: "جارٍ التحقق",
     domain_connect_status_waiting: "لم يتم التحقق بعد",

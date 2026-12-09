@@ -9393,6 +9393,22 @@ export const tr = {
     domain_connect_status_found: "Bulundu",
     domain_connect_record_found: "Kayıt bulundu",
     domain_connect_moving_next: "Sonraki adıma geçiliyor",
+    domain_connect_not_found_title: "Henüz bulunamadı",
+    domain_connect_not_found_body:
+      "DNS değişikliklerinin görünmesi birkaç dakika sürebilir. Biraz sonra tekrar kontrol edin.",
+    domain_connect_using_domain: "Aster {{domain}} alan adını kullanacak",
+    domain_connect_howto_signin:
+      "Alan adınızın DNS'ini yönettiğiniz yerde oturum açın. Bu genellikle alan adını satın aldığınız şirkettir.",
+    domain_connect_howto_open:
+      "DNS ayarlarını açın ve yeni bir kayıt ekleyin.",
+    domain_connect_howto_fill:
+      "Kayıt türü olarak {{type}} seçin, ardından yukarıdaki ana bilgisayar adını ve değeri ilgili alanlara kopyalayın.",
+    domain_connect_howto_fill_mx:
+      "Kayıt türü olarak MX seçin, ardından yukarıdaki ana bilgisayar adını, önceliği ve posta sunucusunu ilgili alanlara kopyalayın.",
+    domain_connect_howto_save:
+      "Kaydı kaydedin, ardından Şimdi denetle'ye tıklayın.",
+    domain_connect_ownership_description:
+      "Aster'ın alan adının size ait olduğunu doğrulayabilmesi için bu TXT kaydını ekleyin. Diğer kayıtlar bu kayıt bulunduktan sonra kontrol edilir.",
     domain_connect_status_missing: "Henüz bulunamadı",
     domain_connect_status_checking: "Denetleniyor",
     domain_connect_status_waiting: "Henüz denetlenmedi",

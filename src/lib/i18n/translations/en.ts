@@ -7368,6 +7368,22 @@ export const en: Translations = {
     domain_connect_status_found: "Found",
     domain_connect_record_found: "Record found",
     domain_connect_moving_next: "Going to the next step",
+    domain_connect_not_found_title: "Not found yet",
+    domain_connect_not_found_body:
+      "DNS changes can take a few minutes to show up. Check again shortly.",
+    domain_connect_using_domain: "Aster uses {{domain}}",
+    domain_connect_howto_signin:
+      "Sign in where you manage DNS for your domain. This is usually the company you bought the domain from.",
+    domain_connect_howto_open:
+      "Open the DNS settings and add a new record.",
+    domain_connect_howto_fill:
+      "Choose {{type}} as the record type, then copy the host name and value from above into the matching fields.",
+    domain_connect_howto_fill_mx:
+      "Choose MX as the record type, then copy the host name, priority, and mail server from above into the matching fields.",
+    domain_connect_howto_save:
+      "Save the record, then click Check now.",
+    domain_connect_ownership_description:
+      "Add this TXT record so Aster can confirm the domain is yours. The other records are checked after this one is found.",
     domain_connect_status_missing: "Not found yet",
     domain_connect_status_checking: "Checking",
     domain_connect_status_waiting: "Not checked yet",

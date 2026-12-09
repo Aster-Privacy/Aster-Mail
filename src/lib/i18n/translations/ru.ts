@@ -9625,6 +9625,22 @@ export const ru = {
     domain_connect_status_found: "Найдено",
     domain_connect_record_found: "Запись найдена",
     domain_connect_moving_next: "Переход к следующему шагу",
+    domain_connect_not_found_title: "Пока не найдено",
+    domain_connect_not_found_body:
+      "Изменения DNS могут появиться через несколько минут. Проверьте ещё раз чуть позже.",
+    domain_connect_using_domain: "Aster будет использовать {{domain}}",
+    domain_connect_howto_signin:
+      "Войдите туда, где вы управляете DNS своего домена. Обычно это компания, у которой вы купили домен.",
+    domain_connect_howto_open:
+      "Откройте настройки DNS и добавьте новую запись.",
+    domain_connect_howto_fill:
+      "Выберите тип записи {{type}}, затем скопируйте имя хоста и значение сверху в соответствующие поля.",
+    domain_connect_howto_fill_mx:
+      "Выберите тип записи MX, затем скопируйте имя хоста, приоритет и почтовый сервер сверху в соответствующие поля.",
+    domain_connect_howto_save:
+      "Сохраните запись и нажмите «Проверить сейчас».",
+    domain_connect_ownership_description:
+      "Добавьте эту запись TXT, чтобы Aster мог подтвердить, что домен принадлежит вам. Остальные записи проверяются после того, как найдена эта.",
     domain_connect_status_missing: "Пока не найдено",
     domain_connect_status_checking: "Проверка",
     domain_connect_status_waiting: "Ещё не проверено",

@@ -9124,6 +9124,22 @@ export const ko = {
     domain_connect_status_found: "찾음",
     domain_connect_record_found: "레코드를 찾았습니다",
     domain_connect_moving_next: "다음 단계로 이동합니다",
+    domain_connect_not_found_title: "아직 찾을 수 없음",
+    domain_connect_not_found_body:
+      "DNS 변경 사항이 반영되기까지 몇 분 정도 걸릴 수 있습니다. 잠시 후 다시 확인하세요.",
+    domain_connect_using_domain: "Aster는 {{domain}}을(를) 사용합니다",
+    domain_connect_howto_signin:
+      "도메인의 DNS를 관리하는 곳에 로그인하세요. 보통 도메인을 구입한 회사입니다.",
+    domain_connect_howto_open:
+      "DNS 설정을 열고 새 레코드를 추가하세요.",
+    domain_connect_howto_fill:
+      "레코드 유형으로 {{type}}을(를) 선택한 다음 위의 호스트 이름과 값을 해당 필드에 복사하세요.",
+    domain_connect_howto_fill_mx:
+      "레코드 유형으로 MX를 선택한 다음 위의 호스트 이름, 우선순위, 메일 서버를 해당 필드에 복사하세요.",
+    domain_connect_howto_save:
+      "레코드를 저장한 다음 지금 확인을 클릭하세요.",
+    domain_connect_ownership_description:
+      "Aster가 도메인 소유를 확인할 수 있도록 이 TXT 레코드를 추가하세요. 이 레코드가 확인되면 나머지 레코드를 확인합니다.",
     domain_connect_status_missing: "아직 찾지 못함",
     domain_connect_status_checking: "확인 중",
     domain_connect_status_waiting: "아직 확인 안 됨",

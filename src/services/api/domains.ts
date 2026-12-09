@@ -936,6 +936,22 @@ export function format_domain_price(
   }).format(cents / 100);
 }
 
+export function normalize_domain_input(input: string): string {
+  let value = input.trim().toLowerCase();
+
+  value = value.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
+  value = value.replace(/^[^@/?#]*@/, "");
+  value = value.split(/[/?#]/)[0];
+  value = value.replace(/:\d*$/, "");
+  value = value.replace(/\.+$/, "");
+
+  if (value.startsWith("www.") && value.split(".").length >= 3) {
+    value = value.slice(4);
+  }
+
+  return value;
+}
+
 export function validate_domain_name(domain: string): {
   valid: boolean;
   error?: string;

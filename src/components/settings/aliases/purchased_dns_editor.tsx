@@ -1135,7 +1135,7 @@ export function PurchasedDnsEditor({
             </Button>
           </Island>
         ) : (
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p
               className="text-[12px] text-txt-muted"
               data-testid="purchased-dns-unlocked"
@@ -1144,7 +1144,7 @@ export function PurchasedDnsEditor({
                 ? t("settings.purchased_dns_unlocked_for", { time: countdown })
                 : t("settings.purchased_dns_unlocked")}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 whitespace-nowrap max-[480px]:w-full max-[480px]:justify-between">
               <Button
                 disabled={busy}
                 size="sm"

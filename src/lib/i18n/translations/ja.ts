@@ -9273,6 +9273,22 @@ export const ja = {
     domain_connect_status_found: "検出済み",
     domain_connect_record_found: "レコードが見つかりました",
     domain_connect_moving_next: "次のステップに進みます",
+    domain_connect_not_found_title: "まだ見つかりません",
+    domain_connect_not_found_body:
+      "DNS の変更が反映されるまで数分かかることがあります。しばらくしてからもう一度確認してください。",
+    domain_connect_using_domain: "Aster は {{domain}} を使用します",
+    domain_connect_howto_signin:
+      "ドメインの DNS を管理しているサービスにサインインします。通常はドメインを購入した会社です。",
+    domain_connect_howto_open:
+      "DNS 設定を開き、新しいレコードを追加します。",
+    domain_connect_howto_fill:
+      "レコードの種類に {{type}} を選び、上のホスト名と値を対応する欄にコピーします。",
+    domain_connect_howto_fill_mx:
+      "レコードの種類に MX を選び、上のホスト名、優先度、メールサーバーを対応する欄にコピーします。",
+    domain_connect_howto_save:
+      "レコードを保存し、「今すぐ確認」をクリックします。",
+    domain_connect_ownership_description:
+      "この TXT レコードを追加すると、Aster はドメインがあなたのものであることを確認できます。このレコードが見つかると、ほかのレコードも確認されます。",
     domain_connect_status_missing: "まだ見つかりません",
     domain_connect_status_checking: "確認中",
     domain_connect_status_waiting: "未確認",

@@ -31,13 +31,7 @@ import {
   ArrowPathIcon,
   CheckIcon,
 } from "@heroicons/react/24/outline";
-import {
-  FieldHint,
-  FieldLabel,
-  Input,
-  PillButton,
-  SettingNote,
-} from "@aster/ui";
+import { FieldLabel, Input, PillButton, SettingNote } from "@aster/ui";
 
 import {
   DnsChecklist,
@@ -65,6 +59,7 @@ import {
   get_domain_health,
   trigger_verification,
   validate_domain_name,
+  normalize_domain_input,
   type DnsRecord,
   type AddDomainResponse,
 } from "@/services/api/domains";
@@ -87,12 +82,12 @@ function get_wizard_steps(
       title: t("settings.domain_step_ownership_title"),
       subtitle: t("settings.txt_record"),
       record_type: "TXT",
-      description: t("settings.verification_description"),
+      description: t("settings.domain_connect_ownership_description"),
       instructions: [
-        t("settings.dns_instruction_login"),
-        t("settings.dns_instruction_navigate"),
-        t("settings.dns_instruction_add_txt"),
-        t("settings.dns_instruction_save_wait"),
+        t("settings.domain_connect_howto_signin"),
+        t("settings.domain_connect_howto_open"),
+        t("settings.domain_connect_howto_fill", { type: "TXT" }),
+        t("settings.domain_connect_howto_save"),
       ],
     },
     {
@@ -103,10 +98,10 @@ function get_wizard_steps(
       record_type: "MX",
       description: t("settings.mx_description"),
       instructions: [
-        t("settings.dns_instruction_add_mx"),
-        t("settings.set_host_root"),
-        t("settings.dns_instruction_set_priority"),
-        t("settings.dns_instruction_save"),
+        t("settings.domain_connect_howto_signin"),
+        t("settings.domain_connect_howto_open"),
+        t("settings.domain_connect_howto_fill_mx"),
+        t("settings.domain_connect_howto_save"),
       ],
     },
     {
@@ -117,10 +112,11 @@ function get_wizard_steps(
       record_type: "SPF",
       description: t("settings.spf_description"),
       instructions: [
-        t("settings.dns_instruction_add_txt_settings"),
-        t("settings.set_host_root"),
-        t("settings.dns_instruction_set_spf"),
+        t("settings.domain_connect_howto_signin"),
+        t("settings.domain_connect_howto_open"),
+        t("settings.domain_connect_howto_fill", { type: "TXT" }),
         t("settings.dns_instruction_merge_spf"),
+        t("settings.domain_connect_howto_save"),
       ],
     },
     {
@@ -131,10 +127,10 @@ function get_wizard_steps(
       record_type: "DKIM",
       description: t("settings.dkim_description"),
       instructions: [
-        t("settings.dns_instruction_add_txt_settings"),
-        t("settings.use_exact_host"),
-        t("settings.dns_instruction_set_dkim"),
-        t("settings.dns_instruction_save"),
+        t("settings.domain_connect_howto_signin"),
+        t("settings.domain_connect_howto_open"),
+        t("settings.domain_connect_howto_fill", { type: "TXT" }),
+        t("settings.domain_connect_howto_save"),
       ],
     },
     {
@@ -145,10 +141,10 @@ function get_wizard_steps(
       record_type: "DMARC",
       description: t("settings.dmarc_description"),
       instructions: [
-        t("settings.dns_instruction_add_txt_settings"),
-        t("settings.dns_instruction_set_dmarc_host"),
-        t("settings.dns_instruction_set_dmarc_value"),
-        t("settings.dns_instruction_save"),
+        t("settings.domain_connect_howto_signin"),
+        t("settings.domain_connect_howto_open"),
+        t("settings.domain_connect_howto_fill", { type: "TXT" }),
+        t("settings.domain_connect_howto_save"),
       ],
     },
     {
@@ -159,10 +155,10 @@ function get_wizard_steps(
       description: t("settings.tlsrpt_description"),
       optional: true,
       instructions: [
-        t("settings.dns_instruction_add_txt_settings"),
-        t("settings.dns_instruction_set_tlsrpt_host"),
-        t("settings.dns_instruction_set_tlsrpt_value"),
-        t("settings.dns_instruction_save"),
+        t("settings.domain_connect_howto_signin"),
+        t("settings.domain_connect_howto_open"),
+        t("settings.domain_connect_howto_fill", { type: "TXT" }),
+        t("settings.domain_connect_howto_save"),
       ],
     },
   ];
@@ -268,7 +264,8 @@ export function DomainSetupWizard({
 
   const handle_add = async () => {
     if (saving || (turnstile_required && !captcha_token)) return;
-    const validation = validate_domain_name(domain_input);
+    const normalized_domain = normalize_domain_input(domain_input);
+    const validation = validate_domain_name(normalized_domain);
 
     if (!validation.valid) {
       set_error(
@@ -285,7 +282,7 @@ export function DomainSetupWizard({
 
     try {
       const response = await add_domain(
-        domain_input,
+        normalized_domain,
         captcha_token ?? undefined,
       );
 
@@ -499,8 +496,9 @@ export function DomainSetupWizard({
   );
   const is_last_step = current_step === wizard_steps.length - 1;
   const is_first_step = current_step === 0;
+  const normalized_input = normalize_domain_input(domain_input);
   const input_validation = domain_input
-    ? validate_domain_name(domain_input)
+    ? validate_domain_name(normalized_input)
     : null;
   const input_error =
     input_validation && !input_validation.valid
@@ -558,16 +556,23 @@ export function DomainSetupWizard({
                   value={domain_input}
                   onChange={(e) =>
                     set_domain_input(
-                      apply_input_transform(e.target, (v) =>
-                        v.toLowerCase().trim(),
-                      ),
+                      apply_input_transform(e.target, (v) => v.trimStart()),
                     )
                   }
                   onKeyDown={(e) =>
                     e["key"] === "Enter" && !is_composing(e) && handle_add()
                   }
                 />
-                {input_error ? (
+                {!input_error &&
+                  normalized_input &&
+                  normalized_input !== domain_input.trim().toLowerCase() && (
+                    <p className="mt-1.5 text-[12px] text-txt-muted">
+                      {t("settings.domain_connect_using_domain", {
+                        domain: normalized_input,
+                      })}
+                    </p>
+                  )}
+                {input_error && (
                   <p
                     className="mt-1.5 text-[12px]"
                     role="alert"
@@ -575,10 +580,6 @@ export function DomainSetupWizard({
                   >
                     {input_error}
                   </p>
-                ) : (
-                  <FieldHint className="mt-1.5">
-                    {t("settings.domain_without_www_note")}
-                  </FieldHint>
                 )}
               </div>
 
@@ -757,10 +758,10 @@ export function DomainSetupWizard({
           </PillButton>
         </ModalFooter>
       ) : (
-        <ModalFooter className="justify-between gap-3 max-[480px]:flex-row! max-[480px]:flex-wrap!">
+        <ModalFooter className="justify-between gap-3 max-[480px]:flex-row! max-[480px]:flex-wrap! max-[480px]:gap-2!">
           {!is_first_step && (
             <PillButton
-              className="max-[480px]:flex-1"
+              className="max-[480px]:order-3 max-[480px]:basis-full"
               disabled={is_verifying}
               leading={<ArrowLeftIcon className="h-4 w-4 rtl:-scale-x-100" />}
               variant="ghost"
@@ -770,7 +771,7 @@ export function DomainSetupWizard({
             </PillButton>
           )}
           <PillButton
-            className="ms-auto max-[480px]:ms-0 max-[480px]:flex-1"
+            className="ms-auto max-[480px]:order-1 max-[480px]:ms-0 max-[480px]:flex-1"
             disabled={is_verifying}
             leading={
               <ArrowPathIcon
@@ -784,7 +785,7 @@ export function DomainSetupWizard({
           </PillButton>
           {is_last_step ? (
             <PillButton
-              className="max-[480px]:order-first max-[480px]:basis-full"
+              className="max-[480px]:order-2 max-[480px]:flex-1"
               disabled={is_verifying}
               variant="filled"
               onClick={on_close}
@@ -793,7 +794,7 @@ export function DomainSetupWizard({
             </PillButton>
           ) : (
             <PillButton
-              className="max-[480px]:order-first max-[480px]:basis-full"
+              className="max-[480px]:order-2 max-[480px]:flex-1"
               disabled={is_verifying}
               trailing={<ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />}
               variant="filled"

@@ -9588,6 +9588,22 @@ export const fr = {
     domain_connect_status_found: "Trouvé",
     domain_connect_record_found: "Enregistrement trouvé",
     domain_connect_moving_next: "Passage à l'étape suivante",
+    domain_connect_not_found_title: "Pas encore trouvé",
+    domain_connect_not_found_body:
+      "Les modifications DNS peuvent prendre quelques minutes. Vérifiez à nouveau dans un instant.",
+    domain_connect_using_domain: "Aster utilisera {{domain}}",
+    domain_connect_howto_signin:
+      "Connectez-vous là où vous gérez le DNS de votre domaine. C'est généralement l'entreprise auprès de laquelle vous avez acheté le domaine.",
+    domain_connect_howto_open:
+      "Ouvrez les paramètres DNS et ajoutez un nouvel enregistrement.",
+    domain_connect_howto_fill:
+      "Choisissez {{type}} comme type d'enregistrement, puis copiez le nom d'hôte et la valeur ci-dessus dans les champs correspondants.",
+    domain_connect_howto_fill_mx:
+      "Choisissez MX comme type d'enregistrement, puis copiez le nom d'hôte, la priorité et le serveur de messagerie ci-dessus dans les champs correspondants.",
+    domain_connect_howto_save:
+      "Enregistrez, puis cliquez sur Vérifier maintenant.",
+    domain_connect_ownership_description:
+      "Ajoutez cet enregistrement TXT pour qu'Aster confirme que le domaine vous appartient. Les autres enregistrements sont vérifiés une fois celui-ci trouvé.",
     domain_connect_status_missing: "Pas encore trouvé",
     domain_connect_status_checking: "Vérification",
     domain_connect_status_waiting: "Pas encore vérifié",

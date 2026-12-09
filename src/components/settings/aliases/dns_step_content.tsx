@@ -23,7 +23,8 @@ import type { DnsProvider } from "@/data/dns_providers";
 import type { StepStatus } from "./dns_checklist";
 import type { DnsRecord } from "@/services/api/domains";
 
-import { CheckIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, ClockIcon } from "@heroicons/react/24/outline";
+import { CheckCircleIcon } from "@heroicons/react/20/solid";
 
 import { DnsRecordRows } from "./dns_record_rows";
 
@@ -183,15 +184,22 @@ function StepResult({
     return (
       <div
         aria-live="polite"
-        className="border-t border-[var(--border-secondary)] pt-4"
+        className="flex gap-3"
         data-testid="dns-step-status"
       >
-        <p className="text-[14px] leading-5 text-txt-primary">
-          {t("settings.record_not_detected")}
-        </p>
-        {tip && (
-          <p className="mt-1 text-[13px] leading-5 text-txt-muted">{t(tip)}</p>
-        )}
+        <ClockIcon
+          className="mt-px h-5 w-5 flex-shrink-0 text-txt-muted"
+          strokeWidth={1.75}
+        />
+        <div className="min-w-0">
+          <p className="text-[14px] font-medium leading-5 text-txt-primary">
+            {t("settings.domain_connect_not_found_title")}
+          </p>
+          <p className="mt-0.5 text-[13px] leading-5 text-txt-muted">
+            {t("settings.domain_connect_not_found_body")}
+            {tip && <> {t(tip)}</>}
+          </p>
+        </div>
       </div>
     );
   }
@@ -201,21 +209,20 @@ function StepResult({
   return (
     <div
       aria-live="polite"
-      className="flex items-center gap-2.5 border-t border-[var(--border-secondary)] pt-4"
+      className="flex gap-3"
       data-testid="dns-step-status"
     >
-      <CheckIcon
-        className="h-5 w-5 flex-shrink-0 text-[var(--accent-color)]"
-        strokeWidth={2.25}
-      />
-      <span className="text-[14px] font-medium text-txt-primary">
-        {t("settings.domain_connect_record_found")}
-      </span>
-      {advancing && (
-        <span className="text-[13px] text-txt-muted">
-          {t("settings.domain_connect_moving_next")}
-        </span>
-      )}
+      <CheckCircleIcon className="mt-px h-5 w-5 flex-shrink-0 text-[var(--accent-color)]" />
+      <div className="min-w-0">
+        <p className="text-[14px] font-medium leading-5 text-txt-primary">
+          {t("settings.domain_connect_record_found")}
+        </p>
+        {advancing && (
+          <p className="mt-0.5 text-[13px] leading-5 text-txt-muted">
+            {t("settings.domain_connect_moving_next")}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

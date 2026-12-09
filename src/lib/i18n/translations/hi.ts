@@ -7449,6 +7449,22 @@ export const hi = {
     domain_connect_status_found: "मिल गया",
     domain_connect_record_found: "रिकॉर्ड मिल गया",
     domain_connect_moving_next: "अगले चरण पर जा रहे हैं",
+    domain_connect_not_found_title: "अभी तक नहीं मिला",
+    domain_connect_not_found_body:
+      "DNS बदलाव दिखने में कुछ मिनट लग सकते हैं। थोड़ी देर बाद फिर से जांचें।",
+    domain_connect_using_domain: "Aster {{domain}} का उपयोग करेगा",
+    domain_connect_howto_signin:
+      "जहाँ आप अपने डोमेन का DNS प्रबंधित करते हैं, वहाँ साइन इन करें। आमतौर पर यह वही कंपनी होती है जिससे आपने डोमेन खरीदा था।",
+    domain_connect_howto_open:
+      "DNS सेटिंग्स खोलें और एक नया रिकॉर्ड जोड़ें।",
+    domain_connect_howto_fill:
+      "रिकॉर्ड प्रकार के रूप में {{type}} चुनें, फिर ऊपर से होस्ट नाम और मान को संबंधित फ़ील्ड में कॉपी करें।",
+    domain_connect_howto_fill_mx:
+      "रिकॉर्ड प्रकार के रूप में MX चुनें, फिर ऊपर से होस्ट नाम, प्राथमिकता और मेल सर्वर को संबंधित फ़ील्ड में कॉपी करें।",
+    domain_connect_howto_save:
+      "रिकॉर्ड सेव करें, फिर अभी जांचें पर क्लिक करें।",
+    domain_connect_ownership_description:
+      "यह TXT रिकॉर्ड जोड़ें ताकि Aster पुष्टि कर सके कि डोमेन आपका है। यह रिकॉर्ड मिलने के बाद बाकी रिकॉर्ड जांचे जाते हैं।",
     domain_connect_status_missing: "अभी तक नहीं मिला",
     domain_connect_status_checking: "जांच हो रही है",
     domain_connect_status_waiting: "अभी जांचा नहीं गया",

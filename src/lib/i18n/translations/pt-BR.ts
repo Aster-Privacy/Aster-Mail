@@ -9426,6 +9426,22 @@ export const pt_br = {
     domain_connect_status_found: "Encontrado",
     domain_connect_record_found: "Registro encontrado",
     domain_connect_moving_next: "Indo para a próxima etapa",
+    domain_connect_not_found_title: "Ainda não encontrado",
+    domain_connect_not_found_body:
+      "Alterações de DNS podem levar alguns minutos para aparecer. Verifique novamente em instantes.",
+    domain_connect_using_domain: "O Aster vai usar {{domain}}",
+    domain_connect_howto_signin:
+      "Entre onde você gerencia o DNS do seu domínio. Normalmente é a empresa onde você comprou o domínio.",
+    domain_connect_howto_open:
+      "Abra as configurações de DNS e adicione um novo registro.",
+    domain_connect_howto_fill:
+      "Escolha {{type}} como tipo de registro e copie o nome do host e o valor acima para os campos correspondentes.",
+    domain_connect_howto_fill_mx:
+      "Escolha MX como tipo de registro e copie o nome do host, a prioridade e o servidor de e-mail acima para os campos correspondentes.",
+    domain_connect_howto_save:
+      "Salve o registro e clique em Verificar agora.",
+    domain_connect_ownership_description:
+      "Adicione este registro TXT para que o Aster confirme que o domínio é seu. Os outros registros são verificados depois que este for encontrado.",
     domain_connect_status_missing: "Ainda não encontrado",
     domain_connect_status_checking: "Verificando",
     domain_connect_status_waiting: "Ainda não verificado",

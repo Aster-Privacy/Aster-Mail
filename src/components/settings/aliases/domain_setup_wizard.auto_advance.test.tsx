@@ -139,6 +139,7 @@ const trigger_verification = vi.fn();
 vi.mock("@/services/api/domains", () => ({
   add_domain: vi.fn(),
   validate_domain_name: () => ({ valid: true }),
+  normalize_domain_input: (value: string) => value.trim().toLowerCase(),
   get_domain_health: (id: string) => get_domain_health(id),
   trigger_verification: (id: string) => trigger_verification(id),
 }));

@@ -8485,6 +8485,22 @@ export const zh_CN = {
     domain_connect_status_found: "已找到",
     domain_connect_record_found: "已找到记录",
     domain_connect_moving_next: "正在前往下一步",
+    domain_connect_not_found_title: "尚未找到",
+    domain_connect_not_found_body:
+      "DNS 更改可能需要几分钟才能生效。请稍后再检查。",
+    domain_connect_using_domain: "Aster 将使用 {{domain}}",
+    domain_connect_howto_signin:
+      "登录你管理域名 DNS 的网站，通常就是你购买域名的公司。",
+    domain_connect_howto_open:
+      "打开 DNS 设置并添加一条新记录。",
+    domain_connect_howto_fill:
+      "将记录类型选为 {{type}}，然后把上方的主机名和值复制到对应字段。",
+    domain_connect_howto_fill_mx:
+      "将记录类型选为 MX，然后把上方的主机名、优先级和邮件服务器复制到对应字段。",
+    domain_connect_howto_save:
+      "保存记录，然后点击“立即检查”。",
+    domain_connect_ownership_description:
+      "添加此 TXT 记录，以便 Aster 确认该域名归你所有。找到这条记录后，系统会检查其他记录。",
     domain_connect_status_missing: "尚未找到",
     domain_connect_status_checking: "正在检查",
     domain_connect_status_waiting: "尚未检查",

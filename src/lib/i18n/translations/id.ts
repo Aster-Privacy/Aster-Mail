@@ -4066,6 +4066,22 @@ const settings_id_additional = {
   domain_connect_status_found: "Ditemukan",
   domain_connect_record_found: "Catatan ditemukan",
   domain_connect_moving_next: "Menuju langkah berikutnya",
+  domain_connect_not_found_title: "Belum ditemukan",
+  domain_connect_not_found_body:
+    "Perubahan DNS bisa memerlukan beberapa menit untuk muncul. Periksa lagi sebentar lagi.",
+  domain_connect_using_domain: "Aster akan menggunakan {{domain}}",
+  domain_connect_howto_signin:
+    "Masuk ke tempat Anda mengelola DNS domain. Biasanya ini adalah perusahaan tempat Anda membeli domain.",
+  domain_connect_howto_open:
+    "Buka pengaturan DNS dan tambahkan record baru.",
+  domain_connect_howto_fill:
+    "Pilih {{type}} sebagai jenis record, lalu salin nama host dan nilai dari atas ke kolom yang sesuai.",
+  domain_connect_howto_fill_mx:
+    "Pilih MX sebagai jenis record, lalu salin nama host, prioritas, dan server email dari atas ke kolom yang sesuai.",
+  domain_connect_howto_save:
+    "Simpan record, lalu klik Periksa sekarang.",
+  domain_connect_ownership_description:
+    "Tambahkan record TXT ini agar Aster dapat memastikan domain ini milik Anda. Record lain diperiksa setelah record ini ditemukan.",
   domain_connect_status_missing: "Belum ditemukan",
   domain_connect_status_checking: "Memeriksa",
   domain_connect_status_waiting: "Belum diperiksa",

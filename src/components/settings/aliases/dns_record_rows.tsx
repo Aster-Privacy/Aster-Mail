@@ -47,7 +47,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   return (
     <button
       aria-label={`${t("common.copy")} ${label}`}
-      className="-my-1 -me-1.5 inline-flex h-8 flex-shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-txt-secondary transition-[background-color,color,transform] duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] hover:text-txt-primary active:scale-[0.97]"
+      className="-my-1.5 -me-1.5 inline-flex h-8 flex-shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-txt-secondary transition-[background-color,color,transform] duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] hover:text-txt-primary active:scale-[0.97]"
       data-testid="dns-copy-button"
       type="button"
       onClick={handle_copy}
@@ -82,7 +82,7 @@ function RecordField({
         className={
           plain
             ? "flex min-h-12 items-center"
-            : "flex min-h-12 items-center gap-3 rounded-xl bg-[var(--aster-field-bg)] px-3.5 py-3"
+            : "flex min-h-12 items-start gap-3 rounded-xl bg-[var(--aster-field-bg)] px-3.5 py-3"
         }
       >
         <div className="min-w-0 flex-1">{children}</div>

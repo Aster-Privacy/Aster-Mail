@@ -9455,6 +9455,22 @@ export const nl = {
     domain_connect_status_found: "Gevonden",
     domain_connect_record_found: "Record gevonden",
     domain_connect_moving_next: "Door naar de volgende stap",
+    domain_connect_not_found_title: "Nog niet gevonden",
+    domain_connect_not_found_body:
+      "DNS-wijzigingen kunnen een paar minuten duren. Controleer het zo opnieuw.",
+    domain_connect_using_domain: "Aster gebruikt {{domain}}",
+    domain_connect_howto_signin:
+      "Meld je aan waar je de DNS van je domein beheert. Meestal is dat het bedrijf waar je het domein hebt gekocht.",
+    domain_connect_howto_open:
+      "Open de DNS-instellingen en voeg een nieuw record toe.",
+    domain_connect_howto_fill:
+      "Kies {{type}} als recordtype en kopieer de hostnaam en waarde van hierboven naar de bijbehorende velden.",
+    domain_connect_howto_fill_mx:
+      "Kies MX als recordtype en kopieer de hostnaam, prioriteit en mailserver van hierboven naar de bijbehorende velden.",
+    domain_connect_howto_save:
+      "Sla het record op en klik daarna op Nu controleren.",
+    domain_connect_ownership_description:
+      "Voeg dit TXT-record toe zodat Aster kan bevestigen dat het domein van jou is. De andere records worden gecontroleerd zodra dit record is gevonden.",
     domain_connect_status_missing: "Nog niet gevonden",
     domain_connect_status_checking: "Controleren",
     domain_connect_status_waiting: "Nog niet gecontroleerd",

@@ -6684,6 +6684,15 @@ export interface SettingsTranslations {
   domain_connect_status_found: string;
   domain_connect_record_found: string;
   domain_connect_moving_next: string;
+  domain_connect_not_found_title: string;
+  domain_connect_not_found_body: string;
+  domain_connect_using_domain: string;
+  domain_connect_howto_signin: string;
+  domain_connect_howto_open: string;
+  domain_connect_howto_fill: string;
+  domain_connect_howto_fill_mx: string;
+  domain_connect_howto_save: string;
+  domain_connect_ownership_description: string;
   domain_connect_status_missing: string;
   domain_connect_status_checking: string;
   domain_connect_status_waiting: string;
