@@ -23,6 +23,8 @@ import type { DecryptedDomainAddress } from "@/services/api/domains";
 import type { DecryptedAliasDirectory } from "@/services/api/alias_directories";
 import type { DecryptedGhostAlias } from "@/services/api/ghost_aliases";
 
+import { trigger_download } from "@/utils/download_blob";
+
 export type ExportFormat = "csv" | "json";
 
 export type ExportSource =
@@ -301,17 +303,5 @@ export function download_text_file(
   content: string,
   mime_type: string,
 ): void {
-  const blob = new Blob([content], { type: mime_type });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-
-  anchor.href = url;
-  anchor.download = file_name;
-  anchor.rel = "noopener";
-  anchor.style.display = "none";
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  trigger_download(new Blob([content], { type: mime_type }), file_name);
 }
