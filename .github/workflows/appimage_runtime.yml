@@ -1,0 +1,56 @@
+name: AppImage runtime
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/fix_appimage_libs.sh
+      - scripts/appimage_font_smoke.sh
+      - scripts/appimage_smoke/**
+      - .github/workflows/appimage_runtime.yml
+  workflow_dispatch:
+
+concurrency:
+  group: appimage-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Color emoji render on current Fedora
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the latest released AppImage
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/released.AppImage" \
+            https://github.com/Aster-Privacy/Aster-Mail/releases/latest/download/Aster-Mail-x64.AppImage
+          cp "$RUNNER_TEMP/released.AppImage" "$RUNNER_TEMP/fixed.AppImage"
+
+      - name: Render with the released AppImage as published
+        continue-on-error: true
+        shell: bash
+        run: bash scripts/appimage_font_smoke.sh "$RUNNER_TEMP/released.AppImage"
+
+      - name: Apply the library fixes from this branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y squashfs-tools libfreetype6
+          bash scripts/fix_appimage_libs.sh "$RUNNER_TEMP/fixed.AppImage"
+
+      - name: Render with the fixed AppImage
+        shell: bash
+        run: bash scripts/appimage_font_smoke.sh "$RUNNER_TEMP/fixed.AppImage"
