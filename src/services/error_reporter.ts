@@ -314,11 +314,12 @@ function route_pattern(): string {
 export function feature_of_endpoint(endpoint: string): string {
   try {
     const path = endpoint.split("?")[0].split("#")[0];
-    const segments = path
+    const route = path
       .split("/")
       .filter(Boolean)
-      .filter((segment) => !/^v[0-9]+$/i.test(segment))
-      .filter((segment) => !ID_SEGMENT.test(segment))
+      .filter((segment) => !/^v[0-9]+$/i.test(segment));
+    const first_id = route.findIndex((segment) => ID_SEGMENT.test(segment));
+    const segments = (first_id === -1 ? route : route.slice(0, first_id))
       .map((segment) => segment.toLowerCase().replace(/[^a-z0-9_.-]/g, ""))
       .filter(Boolean);
     const slug = segments.slice(0, 3).join("_").slice(0, 64);
