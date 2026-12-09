@@ -33,7 +33,7 @@ import { use_plan_limits } from "@/hooks/use_plan_limits";
 import {
   is_push_supported,
   subscribe_to_push,
-  unsubscribe_from_push,
+  pause_mail_push,
 } from "@/services/push_subscription";
 import {
   get_product_updates_subscription,
@@ -211,7 +211,7 @@ export function NotificationsSection({
       return;
     }
     update_preference("desktop_notifications", false, true);
-    unsubscribe_from_push();
+    void pause_mail_push();
   };
 
   const handle_push_toggle = (v: boolean) => {
@@ -219,7 +219,7 @@ export function NotificationsSection({
     if (v) {
       void subscribe_to_push_with_warning();
     } else {
-      unsubscribe_from_push();
+      void pause_mail_push();
     }
   };
 

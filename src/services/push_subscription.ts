@@ -113,7 +113,22 @@ async function get_push_subscription(): Promise<PushSubscription | null> {
   return registration.pushManager.getSubscription();
 }
 
-export async function subscribe_to_push(): Promise<boolean> {
+export function mail_push_wanted(preferences: {
+  desktop_notifications: boolean;
+  push_notifications: boolean;
+}): boolean {
+  return preferences.desktop_notifications && preferences.push_notifications;
+}
+
+export function notification_permission_granted(): boolean {
+  return (
+    typeof Notification !== "undefined" && Notification.permission === "granted"
+  );
+}
+
+export async function subscribe_to_push(
+  mail_push_enabled = true,
+): Promise<boolean> {
   try {
     if (!is_push_supported()) {
       return false;
@@ -149,7 +164,7 @@ export async function subscribe_to_push(): Promise<boolean> {
 
     if (!subscription) return false;
 
-    await send_subscription_to_server(subscription);
+    await send_subscription_to_server(subscription, mail_push_enabled);
 
     if (replaced_endpoint && replaced_endpoint !== subscription.endpoint) {
       await delete_server_subscription(replaced_endpoint);
@@ -171,6 +186,20 @@ export async function subscribe_to_push(): Promise<boolean> {
     ) {
       await delete_server_subscription(previous_endpoint);
     }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function pause_mail_push(): Promise<boolean> {
+  try {
+    const subscription = await get_push_subscription();
+
+    if (!subscription) return true;
+
+    await send_subscription_to_server(subscription, false);
 
     return true;
   } catch {
@@ -222,6 +251,7 @@ export async function is_push_subscribed(): Promise<boolean> {
 
 async function send_subscription_to_server(
   subscription: PushSubscription,
+  mail_push_enabled: boolean,
 ): Promise<void> {
   const key = subscription.getKey("p256dh");
   const auth = subscription.getKey("auth");
@@ -244,5 +274,6 @@ async function send_subscription_to_server(
     auth: auth_key,
     user_agent: navigator.userAgent,
     device_id: get_push_device_id(),
+    mail_push_enabled,
   });
 }

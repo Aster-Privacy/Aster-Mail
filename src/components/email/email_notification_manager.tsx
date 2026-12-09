@@ -36,7 +36,11 @@ import {
   get_arrival_category_state,
   get_arrival_reply_state,
 } from "@/services/category_index";
-import { subscribe_to_push } from "@/services/push_subscription";
+import {
+  mail_push_wanted,
+  notification_permission_granted,
+  subscribe_to_push,
+} from "@/services/push_subscription";
 import { publish_push_mute_state } from "@/lib/push_strings";
 import { use_i18n } from "@/lib/i18n/context";
 import { is_lockdown_enabled } from "@/services/lockdown_store";
@@ -241,19 +245,26 @@ export function EmailNotificationManager() {
   }, [is_authenticated, has_muted_categories]);
 
   useEffect(() => {
-    if (!is_authenticated || !preferences.desktop_notifications) {
+    if (!is_authenticated) {
       return;
     }
 
-    if (is_tauri()) {
+    if (preferences.desktop_notifications && is_tauri()) {
       request_notification_permission();
+    }
+
+    if (
+      !preferences.desktop_notifications &&
+      !notification_permission_granted()
+    ) {
+      return;
     }
 
     let cancelled = false;
 
     (async () => {
       if (!preferences.low_network_mode) {
-        await subscribe_to_push();
+        await subscribe_to_push(mail_push_wanted(preferences));
         if (cancelled) return;
       }
     })();
@@ -264,6 +275,7 @@ export function EmailNotificationManager() {
   }, [
     is_authenticated,
     preferences.desktop_notifications,
+    preferences.push_notifications,
     preferences.low_network_mode,
   ]);
 

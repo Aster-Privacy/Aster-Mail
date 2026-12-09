@@ -56,7 +56,7 @@ import { use_plan_limits } from "@/hooks/use_plan_limits";
 import {
   is_push_supported,
   subscribe_to_push,
-  unsubscribe_from_push,
+  pause_mail_push,
 } from "@/services/push_subscription";
 import { show_notification } from "@/services/notification_service";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -591,13 +591,13 @@ export function NotificationsSection() {
 
     update_preference("desktop_notifications", false, true);
     update_preference("push_notifications", false, true);
-    unsubscribe_from_push();
+    void pause_mail_push();
   };
 
   const handle_push_toggle = async (enabled: boolean) => {
     if (!enabled) {
       update_preference("push_notifications", false, true);
-      unsubscribe_from_push();
+      void pause_mail_push();
 
       return;
     }

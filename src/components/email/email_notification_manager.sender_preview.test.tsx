@@ -61,6 +61,8 @@ vi.mock("@/services/category_index", () => ({
 
 vi.mock("@/services/push_subscription", () => ({
   subscribe_to_push: vi.fn(),
+  mail_push_wanted: () => true,
+  notification_permission_granted: () => false,
 }));
 
 vi.mock("@/services/lockdown_store", () => ({
