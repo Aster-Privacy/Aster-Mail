@@ -38,6 +38,38 @@ export function mail_notification_tag(type: unknown, item_id: unknown): string {
   return `${base}_${item_id}`;
 }
 
+export function sign_in_session_of(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const data = payload as Record<string, unknown>;
+  const source =
+    data.type === "login_alert"
+      ? data
+      : data.type === "new_mail" &&
+          data.sign_in_notice &&
+          typeof data.sign_in_notice === "object"
+        ? (data.sign_in_notice as Record<string, unknown>)
+        : null;
+  const session_id = source?.session_id;
+
+  if (typeof session_id !== "string" || !PUSH_ITEM_ID.test(session_id)) {
+    return null;
+  }
+
+  return session_id;
+}
+
+export function push_notification_tag(payload: unknown): string {
+  const session_id = sign_in_session_of(payload);
+
+  if (session_id) return `sign_in-${session_id}`;
+  const data =
+    payload && typeof payload === "object"
+      ? (payload as Record<string, unknown>)
+      : {};
+
+  return mail_notification_tag(data.type, data.item_id);
+}
+
 export function parse_clock(value: string): number | null {
   const match = /^(\d{1,2}):(\d{1,2})$/.exec(value);
 
