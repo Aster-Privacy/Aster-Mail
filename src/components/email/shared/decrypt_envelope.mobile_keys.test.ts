@@ -242,6 +242,24 @@ describe("inbound envelopes sealed to keys written by a mobile app", () => {
     expect(await open(sealed)).toBe("compact hybrid");
   });
 
+  it("opens a compressed envelope in a browser without a native decompression stream", async () => {
+    const identity = await generate_identity();
+    const sealed = await seal_pq_hybrid("no native inflate", identity);
+
+    h.vault = vault_of({
+      ratchet_identity_key: identity.compact_jwk_str,
+      ratchet_identity_public: array_to_base64(identity.public_raw),
+      ratchet_pq_identity_seed: identity.pq_seed_b64,
+    });
+
+    vi.stubGlobal("DecompressionStream", undefined);
+    try {
+      expect(await open(sealed)).toBe("no native inflate");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("opens mail sealed to a compact key that another client archived", async () => {
     const mobile = await generate_identity();
     const web = await generate_identity();
