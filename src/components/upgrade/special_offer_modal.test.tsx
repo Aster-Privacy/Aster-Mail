@@ -36,6 +36,7 @@ const h = vi.hoisted(() => ({
   },
   method_props: [] as { card_currency?: string }[],
   crypto_props: [] as { preferred_currency?: string }[],
+  is_adding_account: false,
 }));
 
 vi.mock("@/provider", () => ({
@@ -47,7 +48,11 @@ vi.mock("@/lib/i18n/context", () => ({
 }));
 
 vi.mock("@/contexts/auth_context", () => ({
-  use_auth: () => ({ is_authenticated: true, user: { id: "user_1" } }),
+  use_auth: () => ({
+    is_authenticated: true,
+    user: { id: "user_1" },
+    is_adding_account: h.is_adding_account,
+  }),
 }));
 
 vi.mock("@/hooks/use_plan_limits", () => ({
@@ -191,6 +196,56 @@ describe("SpecialOfferModal mounted by a manual open", () => {
     await open_then_mount();
 
     expect(get_special_offer_snapshot().is_open).toBe(true);
+  });
+
+  it("closes when the user starts adding another account", async () => {
+    h.status = {
+      status: { available: true, auto_show: false, dismissed: false },
+      is_loaded: true,
+    };
+    await open_then_mount();
+    expect(get_special_offer_snapshot().is_open).toBe(true);
+
+    h.is_adding_account = true;
+    try {
+      await act(async () => {
+        root.render(<SpecialOfferModal />);
+      });
+
+      expect(get_special_offer_snapshot().is_open).toBe(false);
+    } finally {
+      h.is_adding_account = false;
+    }
+  });
+
+  it("does not show itself while an account is being added", async () => {
+    vi.useFakeTimers();
+    h.is_adding_account = true;
+    h.status = {
+      status: { available: true, auto_show: true, dismissed: false },
+      is_loaded: true,
+    };
+    const status_module = await import("@/stores/special_offer_status");
+    const claim = vi.mocked(status_module.claim_special_offer_slot);
+
+    claim.mockClear();
+    try {
+      container = document.createElement("div");
+      document.body.appendChild(container);
+      root = createRoot(container);
+      await act(async () => {
+        root.render(<SpecialOfferModal />);
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(30_000);
+      });
+
+      expect(claim).not.toHaveBeenCalled();
+      expect(get_special_offer_snapshot().is_open).toBe(false);
+    } finally {
+      h.is_adding_account = false;
+      vi.useRealTimers();
+    }
   });
 
   it("still closes when the offer stops being available", async () => {
