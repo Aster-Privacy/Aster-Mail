@@ -674,12 +674,18 @@ export const MobileEmailList = memo(function MobileEmailList({
     return (
       <div className="relative flex flex-1 flex-col items-center justify-center gap-3 px-8">
         <EmptyIcon className={`h-12 w-12 ${icon_color}`} strokeWidth={1.25} />
-        <div className="text-center">
-          <p className="text-[15px] font-medium text-[var(--text-primary)]">
+        <div className="flex w-full flex-col items-center text-center">
+          <p
+            className="max-w-[280px] text-balance break-words text-[15px] font-medium text-[var(--text-primary)]"
+            data-testid="mobile-empty-title"
+          >
             {empty_text.title}
           </p>
           {empty_text.subtitle && (
-            <p className="mt-1 text-[13px] text-[var(--text-muted)] max-w-[240px]">
+            <p
+              className="mt-1 max-w-[280px] text-balance break-words text-[13px] text-[var(--text-muted)]"
+              data-testid="mobile-empty-subtitle"
+            >
               {empty_text.subtitle}
             </p>
           )}
