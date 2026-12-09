@@ -45,6 +45,7 @@ import {
   fetch_prekey_bundle,
   fetch_ratchet_identity,
 } from "./ratchet_prekey_bundle";
+import { invalidate_sender_lookups } from "./sender_lookup_cache";
 import { type PrekeyBundle } from "./x3dh";
 
 const ADDRESS_BUNDLE_PATH = "/crypto/v1/ratchet/address-bundle";
@@ -163,6 +164,8 @@ async function upload_address_entry(
       ? { state: "inactive", retry_ms: INACTIVE_RETRY_MS, rejected: true }
       : { state: "failed", retry_ms: 0 };
   }
+
+  invalidate_sender_lookups();
 
   return response.data.active === true
     ? { state: "active", retry_ms: ACTIVE_REFRESH_MS }
