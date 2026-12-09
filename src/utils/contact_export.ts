@@ -21,6 +21,7 @@
 import type { DecryptedContact } from "@/types/contacts";
 
 import { vcard_date_value } from "@/utils/date_utils";
+import { trigger_download } from "@/utils/download_blob";
 import {
   decode_related_people,
   relation_ab_label,
@@ -298,16 +299,10 @@ export const download_text_file = (
   content: string,
   mime_type: string,
 ): void => {
-  const blob = new Blob([content], { type: `${mime_type};charset=utf-8` });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  trigger_download(
+    new Blob([content], { type: `${mime_type};charset=utf-8` }),
+    filename,
+  );
 };
 
 export const export_contacts_vcard = (
