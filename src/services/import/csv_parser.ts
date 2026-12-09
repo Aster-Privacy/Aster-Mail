@@ -189,7 +189,7 @@ function csv_row_to_email(row: CsvRow, index: number): ParsedEmail | null {
   let date_inferred = false;
 
   if (date_str) {
-    const parsed = new Date(date_str);
+    const parsed = parse_csv_date(date_str);
 
     if (isNaN(parsed.getTime())) {
       date = new Date();
@@ -239,6 +239,15 @@ function csv_row_to_email(row: CsvRow, index: number): ParsedEmail | null {
     attachments: [],
     raw_headers: {},
   };
+}
+
+const SPACED_ISO_DATE_TIME =
+  /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})?)$/;
+
+function parse_csv_date(value: string): Date {
+  const trimmed = value.trim();
+
+  return new Date(trimmed.replace(SPACED_ISO_DATE_TIME, "$1T$2"));
 }
 
 function has_prefix(bytes: Uint8Array, prefix: number[]): boolean {
