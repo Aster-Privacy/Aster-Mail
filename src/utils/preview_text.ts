@@ -42,8 +42,21 @@ const PREHEADER_MAX_CHARS = 600;
 const FILLER_CHARS =
   /[\u200b\u2060\u2066-\u2069\ufeff\u034f\u00ad\u180e\u3164\ufff9-\ufffc]/g;
 
-const STRAY_JOINER_CHARS =
-  /(?<![^\s\u200c\u200d])[\u200c\u200d]+|[\u200c\u200d]+(?![^\s\u200c\u200d])/g;
+const JOINER_RUNS = /[\u200c\u200d]+/g;
+
+const WHITESPACE_CHAR = /\s/;
+
+function is_word_edge(char: string | undefined): boolean {
+  return char === undefined || WHITESPACE_CHAR.test(char);
+}
+
+function strip_stray_joiners(text: string): string {
+  return text.replace(JOINER_RUNS, (run: string, offset: number) =>
+    is_word_edge(text[offset - 1]) || is_word_edge(text[offset + run.length])
+      ? ""
+      : run,
+  );
+}
 
 const SPACE_LIKE_CHARS =
   /[\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u2800\u3000]/g;
@@ -98,10 +111,9 @@ const QUOTED_REPLY_HEADER =
 export function strip_preview_filler(value: string): string {
   if (!value) return "";
 
-  return value
-    .replace(FILLER_CHARS, "")
-    .replace(SPACE_LIKE_CHARS, " ")
-    .replace(STRAY_JOINER_CHARS, "")
+  return strip_stray_joiners(
+    value.replace(FILLER_CHARS, "").replace(SPACE_LIKE_CHARS, " "),
+  )
     .replace(/\s+/g, " ")
     .trim();
 }
