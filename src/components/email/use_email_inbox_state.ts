@@ -67,10 +67,8 @@ import {
   use_min_width,
   WIDE_LAYOUT_MIN_WIDTH,
 } from "@/hooks/use_min_width";
-import {
-  list_scroll_scope,
-  use_inbox_list_scroll,
-} from "@/components/email/inbox/use_inbox_list_scroll";
+import { list_scroll_scope } from "@/components/email/inbox/list_scroll_scope";
+import { use_inbox_list_scroll } from "@/components/email/inbox/use_inbox_list_scroll";
 import { use_inbox_keyboard } from "@/components/email/inbox/use_inbox_keyboard";
 import { use_inbox_navigation } from "@/components/email/inbox/use_inbox_navigation";
 import {

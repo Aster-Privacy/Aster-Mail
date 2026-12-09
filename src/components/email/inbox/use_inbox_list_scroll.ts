@@ -40,14 +40,6 @@ export type InboxListScrollParams = {
 
 type ScopeScrollPosition = { page: number; top: number };
 
-export function list_scroll_scope(
-  current_view: string,
-  categories_enabled: boolean,
-  active_category: string,
-): string {
-  return `${current_view || "inbox"}|${categories_enabled ? active_category : ""}`;
-}
-
 export function use_inbox_list_scroll({
   show_full_email_viewer,
   split_pane,

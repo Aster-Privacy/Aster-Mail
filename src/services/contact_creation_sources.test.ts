@@ -32,9 +32,7 @@ const EXPLICIT_CREATE_SOURCES = [
   "components/common/hooks/use_contacts_state.ts",
   "components/layout/quick_contacts_panel.tsx",
   "components/modals/hooks/use_contacts_modal.ts",
-  "components/profile/profile_dropdown.tsx",
-  "components/profile/sender_profile_modal.tsx",
-  "components/profile/sender_profile_trigger.tsx",
+  "components/profile/add_sender_contact.ts",
   "pages/mobile/use_mobile_contacts_state.ts",
   "services/contacts_auto_save.ts",
 ];

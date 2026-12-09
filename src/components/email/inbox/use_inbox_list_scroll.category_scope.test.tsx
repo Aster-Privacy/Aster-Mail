@@ -24,10 +24,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { act, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import {
-  list_scroll_scope,
-  use_inbox_list_scroll,
-} from "@/components/email/inbox/use_inbox_list_scroll";
+import { list_scroll_scope } from "@/components/email/inbox/list_scroll_scope";
+import { use_inbox_list_scroll } from "@/components/email/inbox/use_inbox_list_scroll";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
