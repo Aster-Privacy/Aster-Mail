@@ -247,6 +247,16 @@ function is_index_readable(): boolean {
   return is_fully_built() && get_index_entry_count() > 0;
 }
 
+function is_empty_page_confirmed(): boolean {
+  if (!is_index_readable()) return false;
+
+  return (
+    get_index_entry_count() > 0 ||
+    is_index_settled() ||
+    removed_within(REMOVAL_SETTLE_MS)
+  );
+}
+
 function assemble_switch_rows(
   pages: Map<string, InboxEmail[]>,
   store: RowStore,
@@ -613,8 +623,7 @@ export function use_category_inbox(
     } else if (
       switch_ids.length === 0 &&
       category_row_cache.owner === (user?.email ?? null) &&
-      is_index_readable() &&
-      get_index_entry_count() > 0
+      is_empty_page_confirmed()
     ) {
       set_state((prev) => ({
         ...prev,
@@ -847,11 +856,7 @@ export function use_category_inbox(
       if (ids.length === 0) {
         const past_capped_index =
           is_index_capped() && target_page * limit >= total;
-        const built =
-          (is_index_readable() &&
-            (get_index_entry_count() > 0 ||
-              removed_within(REMOVAL_SETTLE_MS))) ||
-          past_capped_index;
+        const built = is_empty_page_confirmed() || past_capped_index;
 
         abort_ref.current = null;
         set_state({
