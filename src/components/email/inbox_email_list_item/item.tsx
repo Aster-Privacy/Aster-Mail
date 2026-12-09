@@ -941,9 +941,9 @@ export const InboxEmailListItem = memo(
                   {listed_attachments.slice(0, 3).map((att) => (
                     <AttachmentChip
                       key={att.id}
+                      content_type={att.content_type}
                       filename={att.filename}
                       muted={email.is_read}
-                      type_color={att.type_color}
                       type_label={att.type_label}
                     />
                   ))}

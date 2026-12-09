@@ -229,6 +229,19 @@ describe("InboxEmailListItem attachment indicator", () => {
     expect(indicators(row)[0].classList.contains("md:hidden")).toBe(false);
   });
 
+  it("draws a file type icon on each chip instead of a dot", () => {
+    const row = render_row({}, loaded);
+    const chip = row.querySelector<HTMLElement>(
+      '[data-testid="attachment-chip"]',
+    )!;
+
+    expect(chip.dataset.kind).toBe("pdf");
+    expect(
+      chip.querySelector('[data-testid="attachment-chip-icon"]'),
+    ).not.toBeNull();
+    expect(chip.querySelector(".rounded-full")).toBeNull();
+  });
+
   it("dims with the rest of a read row", () => {
     expect(
       indicators(render_row({ is_read: true }))[0].classList.contains(
