@@ -21,7 +21,7 @@
 import type { EmailInboxProps } from "@/components/email/inbox/inbox_types";
 import type { TranslationKey } from "@/lib/i18n/types";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { use_email_inbox_state } from "./use_email_inbox_state";
 
@@ -66,6 +66,7 @@ import { use_primary_identity } from "@/lib/primary_identity";
 import { order_folders_as_tree } from "@/hooks/use_folders/tree";
 import { order_tags_as_tree } from "@/hooks/tag_tree";
 import { is_spam_reportable } from "@/lib/utils";
+import { mark_list_painted } from "@/services/list_paint_gate";
 
 export type {
   ReplyData,
@@ -221,6 +222,13 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
       reveal_list_row(list, selected_email_id);
     }
   }, [show_reading_pane, selected_email_id, split_pane.list_panel_ref]);
+
+  const list_settled =
+    !skeleton_visible && (filtered_emails.length > 0 || empty_state_visible);
+
+  useEffect(() => {
+    if (list_settled) mark_list_painted();
+  }, [list_settled]);
 
   const handle_viewer_snooze = () => {
     const target = email_state.emails.find(
