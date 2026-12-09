@@ -45,6 +45,7 @@ import {
 } from "./pending_sign_out";
 import { use_auth_account_state } from "./use_auth_account_state";
 import { ensure_level2_storage } from "./vault_decryption";
+import { pause_sibling_auto_sign_in } from "./sibling_session_handoff";
 import { open_account_by_index } from "./account_window_switch";
 
 import { user_facing_error } from "@/utils/user_facing_error";
@@ -514,6 +515,7 @@ export function use_auth_provider_state() {
     }, SIGN_OUT_FALLBACK_MS);
 
     if (!keeps_survivor && !keeps_saved_list) mark_explicit_sign_out();
+    pause_sibling_auto_sign_in();
 
     try {
       api_client.begin_intentional_logout();
@@ -674,6 +676,7 @@ export function use_auth_provider_state() {
     }, SIGN_OUT_FALLBACK_MS);
 
     mark_explicit_sign_out();
+    pause_sibling_auto_sign_in();
 
     try {
       api_client.begin_intentional_logout();

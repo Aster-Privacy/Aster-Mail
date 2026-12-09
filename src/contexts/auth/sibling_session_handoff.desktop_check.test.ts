@@ -36,9 +36,10 @@ vi.mock("@/services/app_lock_store", () => ({
   get_app_lock_config: () => null,
 }));
 vi.mock("@/lib/session_handoff/session_handoff_client", () => ({
-  await_sibling_approval: vi.fn(async () => true),
+  AUTO_SIGN_IN_BUDGET_MS: 3000,
   open_bridge_channel: vi.fn(),
   request_sibling_session: vi.fn(async () => null),
+  request_sibling_session_auto: vi.fn(async () => null),
 }));
 
 import { sibling_app_origin } from "./sibling_session_handoff";

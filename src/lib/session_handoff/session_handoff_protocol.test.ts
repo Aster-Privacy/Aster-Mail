@@ -172,6 +172,27 @@ describe("parse_handoff_port_request", () => {
     expect(parse_handoff_port_request([])).toBeNull();
   });
 
+  it("parses an automatic request that names only a user", () => {
+    expect(
+      parse_handoff_port_request(
+        build_handoff_message({ type: "auto", user_id: USER_ID }),
+      ),
+    ).toEqual({ type: "auto", user_id: USER_ID });
+    expect(
+      parse_handoff_port_request(
+        build_handoff_message({ type: "auto", user_id: "not-a-uuid" }),
+      ),
+    ).toBeNull();
+    expect(
+      parse_handoff_port_request(
+        build_handoff_message({ type: "auto", user_id: USER_ID, grant: GRANT }),
+      ),
+    ).toBeNull();
+    expect(
+      parse_handoff_port_request({ type: "auto", user_id: USER_ID }),
+    ).toBeNull();
+  });
+
   it("rejects messages from the previous protocol version", () => {
     expect(
       parse_handoff_port_request({

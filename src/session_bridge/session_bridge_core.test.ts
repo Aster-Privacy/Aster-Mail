@@ -21,6 +21,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 
 import {
+  accepts_connect_event,
   answer_port_message,
   handle_probe,
   handle_request,
@@ -545,5 +546,147 @@ describe("answer_port_message", () => {
         }),
       ),
     ).toEqual({ type: "unavailable" });
+  });
+});
+
+describe("automatic sign-in request", () => {
+  const auto = (user_id: string = USER_ID) =>
+    build_handoff_message({ type: "auto", user_id });
+
+  it("serves the session when the server confirms the same user", async () => {
+    const calls: Array<[string, string | null]> = [];
+    const entries = base_entries();
+    const deps = make_deps(entries, {
+      fetch_current_user: async (expected, token) => {
+        calls.push([expected, token]);
+
+        return me_for(USER_ID);
+      },
+    });
+    const reply = await answer_port_message(deps, AUDIENCE, auto());
+
+    expect(reply).toEqual({
+      type: "session",
+      session: {
+        user: {
+          id: USER_ID,
+          username: "alex",
+          email: "alex@astermail.org",
+          profile_color: "#123456",
+        },
+        passphrase: PASSPHRASE,
+        encrypted_vault: "QUJDREVGR0g=",
+        vault_nonce: "bm9uY2U=",
+      },
+    });
+    expect(calls).toEqual([[USER_ID, null]]);
+    expect(Object.keys(entries).sort()).toEqual(
+      Object.keys(base_entries()).sort(),
+    );
+  });
+
+  it("refuses when the server session belongs to someone else or is gone", async () => {
+    const other = make_deps(base_entries(), {
+      fetch_current_user: async () => me_for(OTHER_ID),
+    });
+    const gone = make_deps(base_entries(), {
+      fetch_current_user: async () => null,
+    });
+    const failed = make_deps(base_entries(), {
+      fetch_current_user: async () => {
+        throw new Error("network");
+      },
+    });
+
+    for (const deps of [other, gone, failed]) {
+      expect(await answer_port_message(deps, AUDIENCE, auto())).toEqual({
+        type: "unavailable",
+      });
+    }
+  });
+
+  it("refuses an app lock, a shared mailbox, or a missing local session", async () => {
+    const locked = {
+      ...base_entries(),
+      [`aster:app_lock:${USER_ID}`]: JSON.stringify({ enabled: true }),
+    };
+    const shared = {
+      ...base_entries(),
+      [`astermail_shared_grant_epoch_${USER_ID}`]: "3",
+    };
+
+    for (const entries of [locked, shared, {}]) {
+      expect(
+        await answer_port_message(make_deps(entries), AUDIENCE, auto()),
+      ).toEqual({ type: "unavailable" });
+    }
+    expect(
+      await answer_port_message(
+        make_deps(base_entries(), { load_session_key: async () => null }),
+        AUDIENCE,
+        auto(),
+      ),
+    ).toEqual({ type: "unavailable" });
+  });
+
+  it("ignores a malformed automatic request", async () => {
+    const deps = make_deps(base_entries());
+
+    expect(
+      await answer_port_message(deps, AUDIENCE, auto("not-a-user")),
+    ).toBeNull();
+    expect(
+      await answer_port_message(deps, AUDIENCE, {
+        ...auto(),
+        grant: GRANT,
+      }),
+    ).toBeNull();
+  });
+});
+
+describe("accepts_connect_event", () => {
+  const parent = {};
+  const connect = build_handoff_message({ type: "connect" });
+  const event = (overrides: Record<string, unknown> = {}) => ({
+    origin: AUDIENCE,
+    source: parent,
+    ports: [{}],
+    data: connect,
+    ...overrides,
+  });
+
+  it("accepts a connect message from the other Aster app", () => {
+    expect(accepts_connect_event(event(), AUDIENCE, parent)).toBe(true);
+  });
+
+  it("rejects any origin that is not the other Aster app", () => {
+    for (const origin of [
+      "https://evil.example",
+      "https://calendar.astermail.org.evil.example",
+      "http://calendar.astermail.org",
+      "https://cal.astermail.org",
+      "null",
+      "",
+    ]) {
+      expect(accepts_connect_event(event({ origin }), AUDIENCE, parent)).toBe(
+        false,
+      );
+    }
+    expect(accepts_connect_event(event(), null, parent)).toBe(false);
+  });
+
+  it("rejects a message from another window, without one port, or off protocol", () => {
+    expect(
+      accepts_connect_event(event({ source: {} }), AUDIENCE, parent),
+    ).toBe(false);
+    expect(accepts_connect_event(event({ ports: [] }), AUDIENCE, parent)).toBe(
+      false,
+    );
+    expect(
+      accepts_connect_event(event({ ports: [{}, {}] }), AUDIENCE, parent),
+    ).toBe(false);
+    expect(
+      accepts_connect_event(event({ data: { type: "connect" } }), AUDIENCE, parent),
+    ).toBe(false);
   });
 });
