@@ -124,8 +124,7 @@
   --sar: env(safe-area-inset-right, 0px);
 }
 
-:root,
-.theme_preview_light {
+:root {
   --bg-primary: #ffffff;
   --bg-secondary: #f5f5f5;
   --bg-tertiary: #f3f4f6;
@@ -1507,8 +1506,7 @@
 }
 
 @supports (color: color-mix(in srgb, red 50%, blue)) {
-  :root,
-  .theme_preview_scope {
+  :root {
     --border-primary: color-mix(in srgb, var(--text-primary) 15%, transparent);
     --border-secondary: color-mix(
       in srgb,
@@ -1696,18 +1694,12 @@
   --cat-slate-on-solid: #f1f5f9;
 }
 
-:root,
-.theme_preview_light {
+:root {
   --storage-track: rgba(100, 116, 139, 0.08);
 }
 
 .dark {
   --storage-track: rgba(148, 163, 184, 0.16);
-}
-
-.theme_preview_light {
-  --aster-selected: color-mix(in srgb, var(--text-primary) 8%, transparent);
-  --aster-dialog-bg: var(--modal-bg);
 }
 
 .high-contrast {
