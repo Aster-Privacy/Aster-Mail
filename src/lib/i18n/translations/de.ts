@@ -1475,6 +1475,9 @@ export const de = {
     payment_past_due_message_days:
       "Ihre letzte Zahlung war nicht erfolgreich. Aktualisieren Sie Ihre Zahlungsmethode innerhalb von {{days}} Tagen, um Ihren Tarif zu behalten.",
     payment_past_due_action: "Zahlung aktualisieren",
+    pay_now: "Jetzt bezahlen",
+    payment_past_due_pay_message: "Deine letzte Zahlung ist fehlgeschlagen. Bezahle jetzt, um {{plan}} zu behalten.",
+    payment_past_due_pay_message_days: "Deine letzte Zahlung ist fehlgeschlagen. Bezahle innerhalb von {{days}} Tagen, um {{plan}} zu behalten.",
     ghost_label: "Ghost",
     ghost_mode_tooltip:
       "Über Ghost-Modus gesendet. Ihre echte Adresse wurde verborgen.",
@@ -6898,6 +6901,8 @@ export const de = {
     grace_period_remaining:
       "Sie haben {{days}} Tage Zeit, Ihre Zahlungsmethode zu aktualisieren, bevor Ihr Tarif auf Frei wechselt.",
     update_payment_method: "Zahlungsmethode aktualisieren",
+    payment_past_due_pay_body: "Bezahle die offene Rechnung, um {{plan}} zu behalten. Du kannst mit jeder Karte bezahlen, und deine E-Mails sind nicht betroffen.",
+    payment_past_due_pay_body_days: "Bezahle die offene Rechnung innerhalb von {{days}} Tagen, um {{plan}} zu behalten. Danach wechselt dein Tarif zu Free. Du kannst mit jeder Karte bezahlen, und deine E-Mails sind nicht betroffen.",
     currency: "Währung",
     select_currency: "Währung auswählen",
     prices_in_usd_note:

@@ -2595,6 +2595,9 @@ export interface CommonTranslations {
   payment_past_due_message: string;
   payment_past_due_message_days: string;
   payment_past_due_action: string;
+  pay_now: string;
+  payment_past_due_pay_message: string;
+  payment_past_due_pay_message_days: string;
   subscriptions: string;
   unsubscribed_count: string;
   one_click_unsubscribe: string;
@@ -4588,6 +4591,8 @@ export interface SettingsTranslations {
   payment_failed_warning: string;
   grace_period_remaining: string;
   update_payment_method: string;
+  payment_past_due_pay_body: string;
+  payment_past_due_pay_body_days: string;
   switch_to_yearly: string;
   switch_to_monthly: string;
   switch_billing_confirm: string;

@@ -1552,6 +1552,9 @@ export const it = {
     payment_past_due_message_days:
       "Il tuo ultimo pagamento non è andato a buon fine. Aggiorna il metodo di pagamento entro {{days}} giorni per mantenere il tuo piano.",
     payment_past_due_action: "Aggiorna pagamento",
+    pay_now: "Paga ora",
+    payment_past_due_pay_message: "Il tuo ultimo pagamento non è andato a buon fine. Paga ora per mantenere {{plan}}.",
+    payment_past_due_pay_message_days: "Il tuo ultimo pagamento non è andato a buon fine. Paga entro {{days}} giorni per mantenere {{plan}}.",
     subscriptions: "Iscrizioni",
     unsubscribed_count: "Disiscritti ({{count}})",
     one_click_unsubscribe: "Disiscrizione con un clic supportata",
@@ -4946,6 +4949,8 @@ export const it = {
     grace_period_remaining:
       "Ha {{days}} giorni per aggiornare il suo metodo di pagamento prima che il suo piano passi a Free.",
     update_payment_method: "Aggiorna metodo di pagamento",
+    payment_past_due_pay_body: "Paga la fattura in sospeso per mantenere {{plan}}. Puoi pagare con qualsiasi carta e la tua posta non subisce modifiche.",
+    payment_past_due_pay_body_days: "Paga la fattura in sospeso entro {{days}} giorni per mantenere {{plan}}. Dopo, il tuo piano passa a Free. Puoi pagare con qualsiasi carta e la tua posta non subisce modifiche.",
     currency: "Valuta",
     select_currency: "Seleziona valuta",
     prices_in_usd_note:

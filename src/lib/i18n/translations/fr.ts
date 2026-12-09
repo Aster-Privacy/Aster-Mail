@@ -1582,6 +1582,9 @@ export const fr = {
     payment_past_due_message_days:
       "Votre dernier paiement n'a pas abouti. Mettez à jour votre moyen de paiement sous {{days}} jours pour conserver votre offre.",
     payment_past_due_action: "Mettre à jour le paiement",
+    pay_now: "Payer maintenant",
+    payment_past_due_pay_message: "Votre dernier paiement n'a pas abouti. Payez maintenant pour conserver {{plan}}.",
+    payment_past_due_pay_message_days: "Votre dernier paiement n'a pas abouti. Payez sous {{days}} jours pour conserver {{plan}}.",
     ghost_label: "Fantôme",
     ghost_mode_tooltip:
       "Envoyé via le mode Fantôme. Votre adresse réelle a été masquée.",
@@ -7000,6 +7003,8 @@ export const fr = {
     grace_period_remaining:
       "{{days}} jours restants pour mettre à jour votre paiement avant que votre plan ne passe au plan gratuit.",
     update_payment_method: "Mettre à jour le moyen de paiement",
+    payment_past_due_pay_body: "Payez la facture en attente pour conserver {{plan}}. Vous pouvez payer avec n'importe quelle carte, et vos e-mails ne sont pas affectés.",
+    payment_past_due_pay_body_days: "Payez la facture en attente sous {{days}} jours pour conserver {{plan}}. Ensuite, votre forfait passe à Free. Vous pouvez payer avec n'importe quelle carte, et vos e-mails ne sont pas affectés.",
     currency: "Devise",
     select_currency: "Sélectionner la devise",
     switch_to_yearly: "Passer à l'annuel",

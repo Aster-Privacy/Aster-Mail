@@ -1580,6 +1580,9 @@ export const ja = {
     payment_past_due_message_days:
       "前回のお支払いを処理できませんでした。プランを継続するには、{{days}}日以内にお支払い方法を更新してください。",
     payment_past_due_action: "支払いを更新",
+    pay_now: "今すぐ支払う",
+    payment_past_due_pay_message: "前回の支払いが完了しませんでした。{{plan}} を継続するには今すぐお支払いください。",
+    payment_past_due_pay_message_days: "前回の支払いが完了しませんでした。{{plan}} を継続するには {{days}} 日以内にお支払いください。",
     ghost_label: "ゴースト",
     ghost_mode_tooltip:
       "Ghostモードで送信されました。あなたの本当のアドレスは非表示でした。",
@@ -6824,6 +6827,8 @@ export const ja = {
     grace_period_remaining:
       "プランが無料に戻るまで、お支払い方法を更新できる残り日数は {{days}} 日です。",
     update_payment_method: "お支払い方法を更新",
+    payment_past_due_pay_body: "{{plan}} を継続するには未払いの請求書をお支払いください。どのカードでも支払えます。メールには影響しません。",
+    payment_past_due_pay_body_days: "{{plan}} を継続するには {{days}} 日以内に未払いの請求書をお支払いください。期限を過ぎるとプランは Free に変わります。どのカードでも支払えます。メールには影響しません。",
     currency: "通貨",
     select_currency: "通貨を選択",
     switch_to_yearly: "年払いに切り替え",

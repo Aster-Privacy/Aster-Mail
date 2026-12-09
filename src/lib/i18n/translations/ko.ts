@@ -1576,6 +1576,9 @@ export const ko = {
     payment_past_due_message_days:
       "지난 결제가 처리되지 않았습니다. 요금제를 유지하려면 {{days}}일 이내에 결제 수단을 업데이트하세요.",
     payment_past_due_action: "결제 업데이트",
+    pay_now: "지금 결제",
+    payment_past_due_pay_message: "마지막 결제가 완료되지 않았습니다. {{plan}}을(를) 유지하려면 지금 결제하세요.",
+    payment_past_due_pay_message_days: "마지막 결제가 완료되지 않았습니다. {{plan}}을(를) 유지하려면 {{days}}일 이내에 결제하세요.",
     ghost_label: "고스트",
     ghost_mode_tooltip:
       "고스트 모드로 전송되었습니다. 실제 주소가 숨겨졌습니다.",
@@ -6831,6 +6834,8 @@ export const ko = {
     grace_period_remaining:
       "요금제가 무료로 전환되기까지 결제 수단을 업데이트할 수 있는 기간이 {{days}}일 남았습니다.",
     update_payment_method: "결제 수단 업데이트",
+    payment_past_due_pay_body: "{{plan}}을(를) 유지하려면 미결제 청구서를 결제하세요. 어떤 카드로든 결제할 수 있으며 메일에는 영향이 없습니다.",
+    payment_past_due_pay_body_days: "{{plan}}을(를) 유지하려면 {{days}}일 이내에 미결제 청구서를 결제하세요. 이후에는 요금제가 Free로 바뀝니다. 어떤 카드로든 결제할 수 있으며 메일에는 영향이 없습니다.",
     currency: "통화",
     select_currency: "통화 선택",
     prices_in_usd_note:

@@ -1374,6 +1374,9 @@ const common_id_additional = {
   payment_past_due_message_days:
     "Pembayaran terakhir Anda tidak berhasil. Perbarui metode pembayaran dalam {{days}} hari agar paket Anda tetap aktif.",
   payment_past_due_action: "Perbarui pembayaran",
+  pay_now: "Bayar sekarang",
+  payment_past_due_pay_message: "Pembayaran terakhir Anda tidak berhasil. Bayar sekarang untuk mempertahankan {{plan}}.",
+  payment_past_due_pay_message_days: "Pembayaran terakhir Anda tidak berhasil. Bayar dalam {{days}} hari untuk mempertahankan {{plan}}.",
   subscriptions: "Langganan",
   unsubscribed_count: "Berhenti berlangganan ({{count}})",
   one_click_unsubscribe: "Mendukung berhenti berlangganan sekali klik",
@@ -13728,6 +13731,8 @@ export const id: Translations = {
     grace_period_remaining:
       "Anda memiliki {{days}} hari untuk memperbarui metode pembayaran sebelum paket beralih ke Gratis.",
     update_payment_method: "Perbarui metode pembayaran",
+    payment_past_due_pay_body: "Bayar tagihan yang terbuka untuk mempertahankan {{plan}}. Anda dapat membayar dengan kartu apa pun, dan email Anda tidak terpengaruh.",
+    payment_past_due_pay_body_days: "Bayar tagihan yang terbuka dalam {{days}} hari untuk mempertahankan {{plan}}. Setelah itu, paket Anda beralih ke Free. Anda dapat membayar dengan kartu apa pun, dan email Anda tidak terpengaruh.",
     currency: "Mata uang",
     select_currency: "Pilih mata uang",
     prices_in_usd_note:

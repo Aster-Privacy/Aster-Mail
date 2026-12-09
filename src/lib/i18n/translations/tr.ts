@@ -1542,6 +1542,9 @@ export const tr = {
     payment_past_due_message_days:
       "Son ödemeniz alınamadı. Planınızı sürdürmek için {{days}} gün içinde ödeme yönteminizi güncelleyin.",
     payment_past_due_action: "Ödemeyi güncelle",
+    pay_now: "Şimdi öde",
+    payment_past_due_pay_message: "Son ödemeniz gerçekleşmedi. {{plan}} planınızı korumak için şimdi ödeyin.",
+    payment_past_due_pay_message_days: "Son ödemeniz gerçekleşmedi. {{plan}} planınızı korumak için {{days}} gün içinde ödeyin.",
     ghost_label: "Hayalet",
     ghost_mode_tooltip: "Ghost Modu ile gönderildi. Gerçek adresiniz gizlendi.",
     bounced_label: "Geri Döndü",
@@ -6842,6 +6845,8 @@ export const tr = {
     grace_period_remaining:
       "Planınız Ücretsiz'e geçmeden önce ödeme yöntemini güncellemek için {{days}} gününüz var.",
     update_payment_method: "Ödeme yöntemini güncelle",
+    payment_past_due_pay_body: "{{plan}} planınızı korumak için açık faturayı ödeyin. Herhangi bir kartla ödeyebilirsiniz ve e-postalarınız etkilenmez.",
+    payment_past_due_pay_body_days: "{{plan}} planınızı korumak için açık faturayı {{days}} gün içinde ödeyin. Bu sürenin sonunda planınız Free'ye geçer. Herhangi bir kartla ödeyebilirsiniz ve e-postalarınız etkilenmez.",
     currency: "Para Birimi",
     select_currency: "Para birimi seçin",
     switch_to_yearly: "Yıllığa geç",
