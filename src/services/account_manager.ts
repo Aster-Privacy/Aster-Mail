@@ -621,8 +621,9 @@ export async function initialize_accounts(): Promise<AccountsData> {
   let data = await get_accounts_data_async();
 
   for (const delay of ROSTER_RETRY_DELAYS_MS) {
-    if (load_failure !== "unavailable") break;
+    if (load_failure === "none") break;
     await new Promise((resolve) => setTimeout(resolve, delay));
+    if (load_failure === "undecryptable") cached_data = null;
     data = await get_accounts_data_async();
   }
 

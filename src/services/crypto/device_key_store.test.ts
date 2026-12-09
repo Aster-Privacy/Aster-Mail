@@ -40,6 +40,7 @@ interface FakeRequest {
 
 const stored = new Map<string, unknown>();
 let failing_reads = 0;
+const failing_reads_for = new Map<string, number>();
 
 function fake_request(): FakeRequest {
   return { result: undefined, error: null, onsuccess: null, onerror: null };
@@ -67,8 +68,11 @@ function fake_transaction() {
           tx.pending += 1;
           later(() => {
             tx.pending -= 1;
-            if (failing_reads > 0) {
-              failing_reads -= 1;
+            const failing_for_id = failing_reads_for.get(id) ?? 0;
+
+            if (failing_for_id > 0) failing_reads_for.set(id, failing_for_id - 1);
+            if (failing_for_id > 0 || failing_reads > 0) {
+              if (failing_for_id === 0) failing_reads -= 1;
               request.error = new Error("read failed");
               request.onerror?.({ preventDefault: () => undefined });
               tx.onerror?.();
@@ -208,6 +212,7 @@ beforeEach(() => {
   localStorage.clear();
   stored.clear();
   failing_reads = 0;
+  failing_reads_for.clear();
   invoke_mock.mockReset();
   invoke_mock.mockResolvedValue(undefined);
   install_fake_indexed_db();
@@ -307,6 +312,47 @@ describe("device wrap key store", () => {
     await expect(module.get_other_device_wrap_keys()).resolves.toEqual([
       existing,
     ]);
+  });
+
+  it("reports a partial key set when one slot cannot be read", async () => {
+    const existing = await make_key();
+    const spare = await make_key();
+
+    stored.set(PRIMARY, existing);
+    stored.set(SPARE, spare);
+    failing_reads_for.set(SPARE, 3);
+    const module = await import("./device_key_store");
+
+    await expect(module.get_device_wrap_key()).resolves.toBe(existing);
+    expect(module.device_wrap_keys_incomplete()).toBe(true);
+    expect(stored.get(SPARE)).toBe(spare);
+  });
+
+  it("still opens saved data when the slot holding its key misreads once", async () => {
+    const existing = await make_key();
+    const spare = await make_key();
+    const nonce = crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: nonce },
+      spare,
+      new TextEncoder().encode("saved accounts"),
+    );
+    const to_base64 = (bytes: Uint8Array) =>
+      btoa(String.fromCharCode(...bytes));
+    const payload = JSON.stringify({
+      v: 2,
+      n: to_base64(nonce),
+      c: to_base64(new Uint8Array(ciphertext)),
+    });
+
+    stored.set(PRIMARY, existing);
+    stored.set(SPARE, spare);
+    failing_reads_for.set(SPARE, 3);
+    const storage = await import("./secure_storage");
+
+    await expect(storage.device_decrypt(payload)).resolves.toBe(
+      "saved accounts",
+    );
   });
 
   it("does not reset the keychain when a new key fails once", async () => {

@@ -36,6 +36,7 @@ import {
   get_other_device_wrap_keys,
   clear_device_wrap_key_cache,
   delete_device_wrap_key,
+  device_wrap_keys_incomplete,
 } from "./device_key_store";
 
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -784,6 +785,29 @@ async function decrypt_with_other_wrap_keys(
   return null;
 }
 
+async function decrypt_with_reloaded_wrap_keys(
+  nonce: Uint8Array,
+  ciphertext: Uint8Array,
+): Promise<ArrayBuffer | null> {
+  if (!device_wrap_keys_incomplete()) return null;
+
+  clear_device_wrap_key_cache();
+
+  const main = await get_device_wrap_key();
+
+  if (!main) return null;
+
+  try {
+    return await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: nonce },
+      main,
+      ciphertext,
+    );
+  } catch {
+    return decrypt_with_other_wrap_keys(nonce, ciphertext);
+  }
+}
+
 export async function device_decrypt(encrypted_data: string): Promise<string> {
   let parsed: ReturnType<typeof parse_device_payload>;
 
@@ -810,7 +834,10 @@ export async function device_decrypt(encrypted_data: string): Promise<string> {
   } catch {
     const recovered =
       version >= DEVICE_WRAPPED_VERSION
-        ? await decrypt_with_other_wrap_keys(nonce, ciphertext)
+        ? ((await decrypt_with_other_wrap_keys(nonce, ciphertext)) ??
+          (version === DEVICE_WRAPPED_VERSION
+            ? await decrypt_with_reloaded_wrap_keys(nonce, ciphertext)
+            : null))
         : null;
 
     if (!recovered) {
