@@ -28,6 +28,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftIcon,
   ArrowTopRightOnSquareIcon,
+  Bars3BottomLeftIcon,
+  BellIcon,
   CalendarDaysIcon,
   CalendarIcon,
   ChevronDownIcon,
@@ -37,6 +39,7 @@ import {
   LockClosedIcon,
   MapPinIcon,
   PlusIcon,
+  UserGroupIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { Button, PillButton, Spinner, Tooltip } from "@aster/ui";
@@ -501,6 +504,41 @@ interface EventViewProps {
   on_back: () => void;
 }
 
+function reminder_label(
+  minutes: number | null,
+  t: ReturnType<typeof use_i18n>["t"],
+): string {
+  if (minutes === null || minutes < 0) return "";
+  if (minutes === 0) return t("calendar.reminder_at_start");
+
+  return t("calendar.reminder_minutes_before", { count: minutes });
+}
+
+interface DetailRowProps {
+  icon: ReactNode;
+  children: ReactNode;
+  test_id?: string;
+}
+
+function DetailRow({ icon, children, test_id }: DetailRowProps) {
+  return (
+    <div
+      className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-4"
+      data-testid={test_id}
+    >
+      <span
+        aria-hidden="true"
+        className="flex h-5 items-center justify-center text-txt-tertiary [&>svg]:h-[18px] [&>svg]:w-[18px]"
+      >
+        {icon}
+      </span>
+      <div className="min-w-0 text-[13px] leading-5 text-txt-primary">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function EventView({
   event,
   source_name,
@@ -516,14 +554,29 @@ function EventView({
     [event.description],
   );
   const location = (event.location ?? "").trim();
+  const reminder = reminder_label(event.reminder_minutes, t);
+  const guests = (event.attendees ?? []).filter((item) => item.email);
+  const day_label = Number.isNaN(start.getTime())
+    ? ""
+    : formatters.full_day.format(start);
+  const time_label = event_time_label(
+    event,
+    formatters,
+    t("calendar.all_day"),
+  );
+  const is_subscription = is_subscription_event(event);
+  const can_open = is_subscription || !is_birthday_event(event);
 
   useEffect(() => {
     back_ref.current?.focus();
   }, []);
 
   return (
-    <div className="flex flex-1 flex-col overflow-y-auto px-3 pb-4">
-      <div>
+    <div
+      className="calendar_panel_detail flex min-h-0 flex-1 flex-col"
+      data-testid="desktop_calendar_event_view"
+    >
+      <div className="flex h-11 flex-shrink-0 items-center justify-between gap-2 px-2">
         <Button
           ref={back_ref}
           aria-label={t("common.back")}
@@ -534,61 +587,85 @@ function EventView({
         >
           <ArrowLeftIcon className="h-4 w-4 rtl:rotate-180" />
         </Button>
-      </div>
-      <div className="mt-2 flex items-start gap-2 px-1">
-        <span
-          aria-hidden="true"
-          className="mt-1.5 h-3 w-3 flex-shrink-0 rounded-full"
-          style={{ backgroundColor: color }}
-        />
-        <h3 className="min-w-0 break-words text-[16px] font-medium text-txt-primary">
-          {event.title.trim() || t("calendar.untitled_event")}
-        </h3>
-      </div>
-      <p className="mt-2 px-1 text-[13px] text-txt-secondary">
-        {Number.isNaN(start.getTime()) ? "" : formatters.full_day.format(start)}
-      </p>
-      <p className="px-1 text-[13px] text-txt-secondary">
-        {event_time_label(event, formatters, t("calendar.all_day"))}
-      </p>
-      {location && (
-        <p className="mt-2 flex items-start gap-1.5 px-1 text-[13px] text-txt-primary">
-          <MapPinIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-txt-tertiary" />
-          <span className="min-w-0 break-words">{location}</span>
-        </p>
-      )}
-      {source_name && (
-        <p className="mt-2 px-1 text-[12px] text-txt-tertiary">{source_name}</p>
-      )}
-      {description && (
-        <p className="mt-3 whitespace-pre-wrap break-words px-1 text-[13px] text-txt-primary">
-          {description}
-        </p>
-      )}
-      {is_subscription_event(event) ? (
-        <div className="mt-4 px-1">
+        {can_open && (
           <Button
-            data-testid="desktop_calendar_open_calendar"
-            size="md"
-            variant="outline"
-            onClick={open_calendar_externally}
+            className="h-8 gap-1.5 rounded-full px-3 text-[12px] font-medium text-txt-secondary hover:text-txt-primary"
+            data-testid={
+              is_subscription ? "desktop_calendar_open_calendar" : undefined
+            }
+            size="sm"
+            variant="ghost"
+            onClick={
+              is_subscription
+                ? open_calendar_externally
+                : () => open_external(build_event_link(event))
+            }
           >
-            {t("calendar.panel_open_calendar")}
+            <span>
+              {t(
+                is_subscription
+                  ? "calendar.panel_open_calendar"
+                  : "calendar.panel_open_event",
+              )}
+            </span>
+            <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
           </Button>
-        </div>
-      ) : (
-        !is_birthday_event(event) && (
-          <div className="mt-4 px-1">
-            <Button
-              size="md"
-              variant="outline"
-              onClick={() => open_external(build_event_link(event))}
-            >
-              {t("calendar.panel_open_event")}
-            </Button>
+        )}
+      </div>
+      <div className="calendar_panel_scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-5 pt-1">
+        <div className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-4">
+          <span aria-hidden="true" className="flex h-7 items-center justify-center">
+            <span
+              className="h-3.5 w-3.5 rounded-[4px]"
+              style={{ backgroundColor: color }}
+            />
+          </span>
+          <div className="min-w-0">
+            <h3 className="break-words text-[20px] font-normal leading-7 text-txt-primary">
+              {event.title.trim() || t("calendar.untitled_event")}
+            </h3>
+            <p className="mt-1 text-[13px] leading-5 text-txt-secondary">
+              {day_label}
+            </p>
+            {time_label && (
+              <p className="whitespace-nowrap text-[13px] leading-5 tabular-nums text-txt-secondary">
+                <span dir="ltr">{time_label}</span>
+              </p>
+            )}
           </div>
-        )
-      )}
+        </div>
+        {location && (
+          <DetailRow icon={<MapPinIcon />} test_id="desktop_calendar_detail_location">
+            <span className="break-words">{location}</span>
+          </DetailRow>
+        )}
+        {guests.length > 0 && (
+          <DetailRow icon={<UserGroupIcon />}>
+            <ul className="flex flex-col gap-1">
+              {guests.map((guest) => (
+                <li key={guest.email} className="truncate">
+                  {guest.display_name?.trim() || guest.email}
+                </li>
+              ))}
+            </ul>
+          </DetailRow>
+        )}
+        {reminder && (
+          <DetailRow icon={<BellIcon />}>
+            <span className="text-txt-secondary">{reminder}</span>
+          </DetailRow>
+        )}
+        {description && (
+          <DetailRow icon={<Bars3BottomLeftIcon />}>
+            <p className="whitespace-pre-wrap break-words">{description}</p>
+          </DetailRow>
+        )}
+        {source_name && (
+          <DetailRow icon={<CalendarIcon />}>
+            <span className="text-txt-secondary">{source_name}</span>
+          </DetailRow>
+        )}
+      </div>
     </div>
   );
 }
@@ -750,11 +827,19 @@ function AgendaBody({
   const [quick_create_height, set_quick_create_height] = useState(0);
   const [draft_title, set_draft_title] = useState("");
   const [scroll_token, set_scroll_token] = useState(0);
+  const was_open_ref = useRef(is_open);
   const handled_request_ref = useRef(create_request);
   const return_focus_ref = useRef<string | null>(null);
   const week_start = week_start_day_index(preferences.calendar_week_starts_on);
   const formatters = use_formatters(language, preferences.time_format);
   const is_today = is_same_day(selected, today);
+
+  useEffect(() => {
+    if (is_open && !was_open_ref.current) {
+      set_scroll_token((value) => value + 1);
+    }
+    was_open_ref.current = is_open;
+  }, [is_open]);
 
   const grid = useMemo(
     () => build_month_grid(anchor, week_start),

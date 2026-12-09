@@ -333,7 +333,7 @@ export function DayTimeline({
 
     if (!node) return;
     node.scrollTop = minute_to_offset(Math.floor(scroll_minute / 60) * 60);
-  }, [day_key, scroll_token]);
+  }, [day_key, scroll_token, scroll_minute]);
 
   const draft_start = draft?.start_minute;
   const draft_end = draft?.end_minute;

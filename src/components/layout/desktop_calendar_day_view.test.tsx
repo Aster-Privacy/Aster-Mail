@@ -163,6 +163,14 @@ describe("DayTimeline draft visibility", () => {
     expect(scroller().scrollTop).toBe(12 * HOUR);
   });
 
+  it("follows the scroll target when it changes on the same day", async () => {
+    await render(null, 0, 0);
+    expect(scroller().scrollTop).toBe(0);
+
+    await render(null, 0, 14 * 60);
+    expect(scroller().scrollTop).toBe(14 * HOUR);
+  });
+
   it("scrolls up to a draft above the visible hours", async () => {
     await render({ start_minute: 6 * 60, end_minute: 6 * 60 + 30 });
 
