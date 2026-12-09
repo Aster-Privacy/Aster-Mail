@@ -55,6 +55,7 @@ import { emit_auth_ready } from "@/hooks/mail_events";
 import { use_should_reduce_motion } from "@/provider";
 import { Logo } from "@/components/auth/auth_styles";
 import { Spinner } from "@/components/ui/spinner";
+import { FullPageLoader } from "@/components/common/full_page_loader";
 import { WebPinOverlay } from "@/components/mobile/app_lock";
 import { get_app_lock_config } from "@/services/app_lock_store";
 import { settle_app_unlock } from "@/services/app_lock_wrap";
@@ -381,11 +382,11 @@ export function DesktopPairGate({ children }: { children: React.ReactNode }) {
     };
   }, [gate_state, is_authenticated, retry_round, retry_device_sign_in]);
 
-  if (!checked) return null;
-
   if (!is_tauri() || is_authenticated) {
     return <>{children}</>;
   }
+
+  if (!checked) return <FullPageLoader />;
 
   if (gate_state === "pair") {
     return <DesktopCodeSignIn on_signed_in={sign_in_with_session} />;

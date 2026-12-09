@@ -69,6 +69,10 @@ vi.mock("@/components/auth/auth_styles", () => ({
   Logo: () => null,
 }));
 
+vi.mock("./full_page_loader", () => ({
+  FullPageLoader: () => "boot_loader",
+}));
+
 vi.mock("@/components/ui/spinner", () => ({
   Spinner: () => null,
 }));
@@ -459,5 +463,51 @@ describe("desktop pair gate with a PIN locked device", () => {
 
     expect(forget_mock).not.toHaveBeenCalled();
     expect(container!.textContent).toContain("pair_screen");
+  });
+});
+
+describe("desktop pair gate while the device check is still running", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    auth_state.is_authenticated = false;
+    auth_state.is_loading = false;
+    invoke_mock.mockResolvedValue({ device_id: "device_1" });
+    consume_pending_mock.mockReturnValue(null);
+    relogin_mock.mockReturnValue(new Promise(() => {}));
+    current_account_mock.mockReturnValue({
+      id: "account_1",
+      device_id: "device_1",
+    });
+  });
+
+  afterEach(async () => {
+    if (root) await act(async () => root!.unmount());
+    container?.remove();
+    root = null;
+    container = null;
+  });
+
+  it("shows the signed in app without waiting for the device check", async () => {
+    auth_state.is_authenticated = true;
+
+    await render_gate();
+
+    expect(relogin_mock).toHaveBeenCalled();
+    expect(container!.textContent).toBe("mail_app");
+  });
+
+  it("shows the loading screen instead of a blank window", async () => {
+    await render_gate();
+
+    expect(relogin_mock).toHaveBeenCalled();
+    expect(container!.textContent).toBe("boot_loader");
+  });
+
+  it("shows the loading screen while the session is still restoring", async () => {
+    auth_state.is_loading = true;
+
+    await render_gate();
+
+    expect(container!.textContent).toBe("boot_loader");
   });
 });

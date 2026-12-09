@@ -1,13 +1,43 @@
 (function () {
-  var timeout_id = window.setTimeout(function () {
+  function reveal() {
     var el = document.getElementById("initial-loader-fallback");
 
     if (el) el.classList.add("visible");
-  }, 10000);
+  }
+
+  function root_is_empty() {
+    var root = document.getElementById("root");
+
+    return !root || root.childElementCount === 0;
+  }
+
+  function on_boot_error(event) {
+    if (!document.getElementById("initial-loader")) return;
+
+    var target = event.target;
+
+    if (target && target !== window && target.tagName) {
+      var is_script = target.tagName === "SCRIPT";
+      var is_style =
+        target.tagName === "LINK" &&
+        /stylesheet|modulepreload/.test(target.rel || "");
+
+      if (is_script || is_style) reveal();
+
+      return;
+    }
+
+    if (root_is_empty()) reveal();
+  }
+
+  var timeout_id = window.setTimeout(reveal, 10000);
+
+  window.addEventListener("error", on_boot_error, true);
 
   var loader_gone = new MutationObserver(function () {
     if (!document.getElementById("initial-loader")) {
       window.clearTimeout(timeout_id);
+      window.removeEventListener("error", on_boot_error, true);
       loader_gone.disconnect();
     }
   });

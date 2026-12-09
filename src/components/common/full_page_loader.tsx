@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
+import { localize_boot_loader } from "@/lib/boot_loader";
 import {
   safe_session_get,
   safe_session_remove,
@@ -86,6 +87,15 @@ export function FullPageLoader() {
     () => !!document.getElementById("initial-loader"),
   );
   const [stuck, set_stuck] = useState(false);
+
+  useEffect(() => {
+    localize_boot_loader({
+      loading: loading_label,
+      stuck: t("common.loading_stuck"),
+      reload: t("common.reload_page"),
+      clear_cache: t("settings.clear_cache_reload"),
+    });
+  }, [loading_label, t]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => set_stuck(true), 10000);
