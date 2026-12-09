@@ -21,6 +21,7 @@
 export {
   CONTENT_READY_FALLBACK_MS,
   FIT_SLACK_PX,
+  MAX_FRAME_HEIGHT_PX,
   SETTLE_REMEASURE_DELAYS_MS,
   clear_iframe_height_cache,
   dispatch_iframe_ready,
