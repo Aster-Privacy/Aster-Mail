@@ -203,6 +203,14 @@ function TimelineChip({
   const is_compact = height < COMPACT_HEIGHT;
   const is_done = event.event_kind === "task" && event.is_completed;
   const width = 100 / column_count;
+  const is_shared_row = column_count > 1;
+  const meta = is_compact
+    ? is_shared_row
+      ? null
+      : time
+    : is_shared_row
+      ? time
+      : range;
 
   return (
     <li
@@ -239,14 +247,16 @@ function TimelineChip({
             {title}
           </span>
         </span>
-        <span
-          className={`calendar_panel_event_meta truncate text-[11px] leading-[14px] tabular-nums ${
-            is_compact ? "flex-shrink-0" : ""
-          }`}
-          dir="ltr"
-        >
-          {is_compact ? time : range}
-        </span>
+        {meta && (
+          <span
+            className={`calendar_panel_event_meta truncate text-[11px] leading-[14px] tabular-nums ${
+              is_compact ? "flex-shrink-0" : ""
+            }`}
+            dir="ltr"
+          >
+            {meta}
+          </span>
+        )}
         {!is_compact && height >= ROOMY_HEIGHT && location && (
           <span className="calendar_panel_event_meta truncate text-[11px] leading-[14px]">
             {location}
@@ -263,6 +273,7 @@ interface DayTimelineProps {
   is_today: boolean;
   layout: DayLayout;
   scroll_minute: number;
+  scroll_token?: number;
   formatters: TimelineFormatters;
   draft: DraftRange | null;
   draft_title: string;
@@ -286,6 +297,7 @@ export function DayTimeline({
   is_today,
   layout,
   scroll_minute,
+  scroll_token = 0,
   formatters,
   draft,
   draft_title,
@@ -319,7 +331,7 @@ export function DayTimeline({
 
     if (!node) return;
     node.scrollTop = minute_to_offset(scroll_minute);
-  }, [day_key]);
+  }, [day_key, scroll_token]);
 
   useEffect(() => {
     if (!draft) return;
@@ -475,7 +487,9 @@ export function DayTimeline({
               <div
                 aria-hidden="true"
                 className={`calendar_panel_draft pointer-events-none absolute inset-x-0 flex overflow-hidden px-1.5 ${
-                  is_draft_compact ? "items-center gap-1.5" : "flex-col py-[3px]"
+                  is_draft_compact
+                    ? "items-center gap-1.5"
+                    : "flex-col py-[3px]"
                 }`}
                 data-testid="desktop_calendar_draft"
                 style={{

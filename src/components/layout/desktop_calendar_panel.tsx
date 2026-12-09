@@ -62,7 +62,6 @@ import {
 } from "@/services/calendar/birthdays";
 import { create_event } from "@/services/api/calendar";
 import {
-  AGENDA_DAY_COUNT,
   add_days,
   add_months,
   bucket_events_by_day,
@@ -86,10 +85,6 @@ import {
   layout_day,
   next_draft_start,
 } from "@/components/layout/desktop_calendar_timeline_layout";
-import {
-  UpcomingList,
-  upcoming_days,
-} from "@/components/layout/desktop_calendar_upcoming";
 import {
   AllDayStrip,
   DayTimeline,
@@ -287,7 +282,7 @@ function use_formatters(language: string, time_format: "12h" | "24h") {
         time_format === "12h"
           ? safe({ hour: "numeric", hour12: true })
           : safe({ hour: "2-digit", minute: "2-digit", hour12: false }),
-      nav_day: safe({ weekday: "long", month: "short", day: "numeric" }),
+      nav_day: safe({ weekday: "short", month: "short", day: "numeric" }),
       month: safe({ month: "long", year: "numeric" }),
       weekday_short: safe({ weekday: "narrow" }),
       short_date: safe({ month: "short", day: "numeric" }),
@@ -321,18 +316,6 @@ function event_time_label(
   return `${formatters.time.format(start)} - ${formatters.time.format(end)}`;
 }
 
-function event_start_label(
-  event: DecryptedCalendarEvent,
-  formatters: Formatters,
-  all_day_label: string,
-): string {
-  if (event.is_all_day) return all_day_label;
-
-  const start = new Date(event.starts_at);
-
-  return Number.isNaN(start.getTime()) ? "" : formatters.time.format(start);
-}
-
 interface MiniMonthProps {
   anchor: Date;
   selected: Date;
@@ -363,8 +346,12 @@ function MiniMonth({
   );
   const rows = useMemo(
     () =>
-      Array.from({ length: 6 }, (_, row) => days.slice(row * 7, row * 7 + 7)),
-    [days],
+      Array.from({ length: 6 }, (_, row) =>
+        days.slice(row * 7, row * 7 + 7),
+      ).filter((row) =>
+        row.some((day) => day.getMonth() === anchor.getMonth()),
+      ),
+    [days, anchor],
   );
 
   useEffect(() => {
@@ -438,7 +425,11 @@ function MiniMonth({
           ))}
         </div>
         {rows.map((row) => (
-          <div key={day_key(row[0])} className="mt-0.5 grid grid-cols-7" role="row">
+          <div
+            key={day_key(row[0])}
+            className="mt-0.5 grid grid-cols-7"
+            role="row"
+          >
             {row.map((day) => {
               const is_selected = is_same_day(day, selected);
               const is_today = is_same_day(day, today);
@@ -560,9 +551,7 @@ function EventView({
         </p>
       )}
       {source_name && (
-        <p className="mt-2 px-1 text-[12px] text-txt-tertiary">
-          {source_name}
-        </p>
+        <p className="mt-2 px-1 text-[12px] text-txt-tertiary">{source_name}</p>
       )}
       {description && (
         <p className="mt-3 whitespace-pre-wrap break-words px-1 text-[13px] text-txt-primary">
@@ -650,7 +639,6 @@ function build_draft(
 
 interface DayNavigatorProps {
   selected: Date;
-  is_today: boolean;
   is_month_open: boolean;
   formatters: Formatters;
   on_toggle_month: () => void;
@@ -660,7 +648,6 @@ interface DayNavigatorProps {
 
 function DayNavigator({
   selected,
-  is_today,
   is_month_open,
   formatters,
   on_toggle_month,
@@ -670,31 +657,10 @@ function DayNavigator({
   const { t } = use_i18n();
 
   return (
-    <div className="flex h-10 flex-shrink-0 items-center gap-1 ps-2 pe-2">
-      <button
-        aria-controls="calendar_panel_month"
-        aria-expanded={is_month_open}
-        aria-label={`${formatters.full_day.format(selected)}, ${t(
-          is_month_open
-            ? "calendar.panel_hide_month"
-            : "calendar.panel_show_month",
-        )}`}
-        className="flex h-8 min-w-0 flex-1 items-center gap-1 rounded-[var(--aster-radius-control,8px)] px-2 text-start text-[14px] font-medium text-txt-primary transition-colors duration-150 ease-out hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
-        data-testid="desktop_calendar_day_button"
-        type="button"
-        onClick={on_toggle_month}
-      >
-        <span className="truncate">{formatters.nav_day.format(selected)}</span>
-        <ChevronDownIcon
-          aria-hidden="true"
-          className={`h-3.5 w-3.5 flex-shrink-0 text-txt-secondary transition-transform duration-200 ease-out motion-reduce:transition-none ${
-            is_month_open ? "rotate-180" : ""
-          }`}
-        />
-      </button>
+    <div className="flex h-11 flex-shrink-0 items-center gap-0.5 ps-3 pe-2">
       <Button
-        className="h-7 flex-shrink-0 rounded-[8px] px-2.5 text-[13px] font-medium"
-        disabled={is_today}
+        className="me-1 h-8 flex-shrink-0 px-3 text-[13px] font-medium"
+        data-testid="desktop_calendar_today"
         size="sm"
         variant="outline"
         onClick={on_today}
@@ -723,6 +689,27 @@ function DayNavigator({
           <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
         </Button>
       </Tooltip>
+      <button
+        aria-controls="calendar_panel_month"
+        aria-expanded={is_month_open}
+        aria-label={`${formatters.full_day.format(selected)}, ${t(
+          is_month_open
+            ? "calendar.panel_hide_month"
+            : "calendar.panel_show_month",
+        )}`}
+        className="ms-0.5 flex h-8 min-w-0 flex-1 items-center gap-1 rounded-[var(--aster-radius-control,8px)] px-2 text-start text-[14px] font-medium text-txt-primary transition-colors duration-150 ease-out hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
+        data-testid="desktop_calendar_day_button"
+        type="button"
+        onClick={on_toggle_month}
+      >
+        <span className="truncate">{formatters.nav_day.format(selected)}</span>
+        <ChevronDownIcon
+          aria-hidden="true"
+          className={`h-3.5 w-3.5 flex-shrink-0 text-txt-secondary transition-transform duration-200 ease-out motion-reduce:transition-none ${
+            is_month_open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
     </div>
   );
 }
@@ -754,6 +741,7 @@ function AgendaBody({
   const [draft, set_draft] = useState<DraftRange | null>(null);
   const [is_composing, set_is_composing] = useState(false);
   const [draft_title, set_draft_title] = useState("");
+  const [scroll_token, set_scroll_token] = useState(0);
   const handled_request_ref = useRef(create_request);
   const return_focus_ref = useRef<string | null>(null);
   const week_start = week_start_day_index(preferences.calendar_week_starts_on);
@@ -770,9 +758,8 @@ function AgendaBody({
   );
   const range_end = useMemo(() => {
     const last_grid = grid[grid.length - 1];
-    const last_upcoming = add_days(selected, AGENDA_DAY_COUNT);
 
-    return end_of_day(last_upcoming > last_grid ? last_upcoming : last_grid);
+    return end_of_day(selected > last_grid ? selected : last_grid);
   }, [grid, selected]);
 
   const agenda = use_desktop_agenda({
@@ -846,10 +833,6 @@ function AgendaBody({
       [],
     [visible_events, selected],
   );
-  const upcoming_buckets = useMemo(
-    () => bucket_events_by_day(visible_events, upcoming_days(selected)),
-    [visible_events, selected],
-  );
   const layout = useMemo(
     () => layout_day(selected_events, selected),
     [selected_events, selected],
@@ -858,7 +841,7 @@ function AgendaBody({
   const has_timed_events = layout.timed.length > 0;
   const scroll_minute = useMemo(
     () => initial_scroll_minute(layout, is_today, now, selected),
-    [selected_time, has_timed_events, is_today],
+    [selected_time, has_timed_events, is_today, scroll_token],
   );
   const event_days = useMemo(() => {
     const buckets = bucket_events_by_day(visible_events, grid);
@@ -957,8 +940,7 @@ function AgendaBody({
   const is_ready = agenda.status === "ready";
   const has_agenda =
     is_ready ||
-    (agenda.status === "empty" &&
-      (birthdays.has_any || subscriptions.has_any));
+    (agenda.status === "empty" && (birthdays.has_any || subscriptions.has_any));
 
   useEffect(() => {
     on_ready_change(is_ready);
@@ -1066,10 +1048,12 @@ function AgendaBody({
       <DayNavigator
         formatters={formatters}
         is_month_open={is_month_open}
-        is_today={is_today}
         selected={selected}
         on_step={(delta) => select_day(add_days(selected, delta))}
-        on_today={() => select_day(today)}
+        on_today={() => {
+          select_day(today);
+          set_scroll_token((value) => value + 1);
+        }}
         on_toggle_month={toggle_month}
       />
       {is_month_open && (
@@ -1122,20 +1106,10 @@ function AgendaBody({
         layout={layout}
         now={now}
         scroll_minute={scroll_minute}
+        scroll_token={scroll_token}
         on_draft={start_draft}
         on_draft_preview={preview_draft}
         on_open={open_event}
-      />
-      <UpcomingList
-        after={selected}
-        buckets={upcoming_buckets}
-        color_of={color_of}
-        time_label={(event) =>
-          event_start_label(event, formatters, t("calendar.all_day"))
-        }
-        today={today}
-        on_open={open_event}
-        on_open_calendar={open_calendar_externally}
       />
       {is_composing && draft && default_calendar_id && (
         <QuickCreate

@@ -26,7 +26,6 @@ import type {
 import { is_own_address } from "@/services/calendar/own_addresses";
 import { CALENDAR_WEB_ORIGIN } from "@/lib/session_handoff/session_handoff_protocol";
 
-export const AGENDA_DAY_COUNT = 7;
 export const UP_NEXT_LOOKAHEAD_DAYS = 7;
 export const UP_NEXT_SOON_MS = 60 * 60 * 1000;
 const DAY_MS = 86_400_000;
@@ -281,7 +280,10 @@ export function build_event_link(
   return url.toString();
 }
 
-export function replace_markup_tags(value: string, replacement: string): string {
+export function replace_markup_tags(
+  value: string,
+  replacement: string,
+): string {
   let result = "";
   let copied = 0;
   let open = value.indexOf("<");

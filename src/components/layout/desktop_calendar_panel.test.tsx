@@ -202,7 +202,11 @@ describe("resolve_desktop_calendar_gate", () => {
       "signed_out",
     );
     expect(
-      resolve_desktop_calendar_gate({ ...base, is_locked: true, has_keys: false }),
+      resolve_desktop_calendar_gate({
+        ...base,
+        is_locked: true,
+        has_keys: false,
+      }),
     ).toBe("locked");
     expect(resolve_desktop_calendar_gate({ ...base, has_keys: false })).toBe(
       "keys",
@@ -311,8 +315,11 @@ describe("DesktopCalendarPanel", () => {
 
   const all_day = () =>
     container.querySelector('[data-testid="desktop_calendar_all_day"]');
-  const upcoming = () =>
-    container.querySelector('[data-testid="desktop_calendar_upcoming"]');
+  const step_days = async (count: number) => {
+    for (let index = 0; index < count; index += 1) {
+      await click(find_button("calendar.panel_next_day"));
+    }
+  };
 
   it("shows a contact birthday that falls today", async () => {
     h.contacts = [contact_born_in(0)];
@@ -329,8 +336,9 @@ describe("DesktopCalendarPanel", () => {
   it("lists a contact birthday in the coming days", async () => {
     h.contacts = [contact_born_in(3)];
     await render();
+    await step_days(3);
 
-    expect(upcoming()?.textContent).toContain(
+    expect(all_day()?.textContent).toContain(
       "calendar.birthday_title:Robin Vale",
     );
   });
@@ -363,8 +371,9 @@ describe("DesktopCalendarPanel", () => {
     h.agenda.calendar_count = 0;
     h.contacts = [contact_born_in(1)];
     await render();
+    await step_days(1);
 
-    expect(upcoming()?.textContent).toContain(
+    expect(all_day()?.textContent).toContain(
       "calendar.birthday_title:Robin Vale",
     );
   });
@@ -542,7 +551,10 @@ describe("DesktopCalendarPanel", () => {
   });
 
   const stamp = (date: Date) =>
-    date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    date
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}/, "");
 
   const subscription_feed = () => {
     const meeting = new Date();
@@ -602,8 +614,6 @@ describe("DesktopCalendarPanel", () => {
     expect(text()).toContain("calendar.birthday_title:Robin Vale");
     expect(text()).toContain("Club match");
     expect(text()).toContain("Team standup");
-    expect(upcoming()?.textContent).toContain("Street fair");
-    expect(upcoming()?.textContent).toContain("Team standup");
     expect(h.fetch_feed).toHaveBeenCalledTimes(1);
     expect(h.fetch_feed).toHaveBeenCalledWith(sports.url);
 
@@ -612,6 +622,14 @@ describe("DesktopCalendarPanel", () => {
     ).find((element) => element.textContent?.includes("Club match"));
 
     expect(match?.getAttribute("style")).toContain("#d81b60");
+
+    await step_days(2);
+
+    expect(all_day()?.textContent).toContain("Street fair");
+    expect(
+      container.querySelector('[data-testid="desktop_calendar_timeline"]')
+        ?.textContent,
+    ).toContain("Team standup");
   });
 
   it("does not fetch or show a subscription hidden in Calendar", async () => {
@@ -826,19 +844,63 @@ describe("DesktopCalendarPanel", () => {
     await render();
 
     const today_button = find_button("calendar.today");
+    const now_line = () =>
+      container.querySelector('[data-testid="desktop_calendar_now_line"]');
 
-    expect(today_button?.disabled).toBe(true);
+    expect(today_button?.disabled).toBe(false);
+    expect(now_line()).not.toBeNull();
 
     await click(find_button("calendar.panel_next_day"));
 
-    expect(today_button?.disabled).toBe(false);
-    expect(
-      container.querySelector('[data-testid="desktop_calendar_now_line"]'),
-    ).toBeNull();
+    expect(now_line()).toBeNull();
 
     await click(today_button);
 
-    expect(today_button?.disabled).toBe(true);
+    expect(now_line()).not.toBeNull();
+    expect(today_button?.disabled).toBe(false);
+  });
+
+  it("puts Today and the day arrows before the date", async () => {
+    await render();
+
+    const today = container.querySelector(
+      '[data-testid="desktop_calendar_today"]',
+    );
+    const date = container.querySelector(
+      '[data-testid="desktop_calendar_day_button"]',
+    );
+    const row = Array.from(
+      today?.parentElement?.querySelectorAll("button") ?? [],
+    );
+
+    expect(row.indexOf(today as HTMLButtonElement)).toBe(0);
+    expect(row[row.length - 1]).toBe(date);
+    expect(
+      container.querySelector('[data-testid="desktop_calendar_upcoming"]'),
+    ).toBeNull();
+  });
+
+  it("shows only the weeks that touch the month", async () => {
+    await render();
+    await click(
+      container.querySelector('[data-testid="desktop_calendar_day_button"]'),
+    );
+
+    const anchor = new Date();
+    const month_prefix = `${anchor.getFullYear()}-${anchor.getMonth()}-`;
+    const weeks = Array.from(
+      container.querySelectorAll('[role="grid"] [role="row"]'),
+    ).slice(1);
+
+    expect(weeks.length).toBeGreaterThanOrEqual(4);
+    expect(weeks.length).toBeLessThanOrEqual(6);
+    expect(
+      weeks.every((week) =>
+        Array.from(week.querySelectorAll("[data-mini-day]")).some((day) =>
+          day.getAttribute("data-mini-day")?.startsWith(month_prefix),
+        ),
+      ),
+    ).toBe(true);
   });
 
   it("creates an event from a click on the timeline", async () => {
