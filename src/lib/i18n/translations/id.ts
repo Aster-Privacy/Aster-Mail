@@ -8517,6 +8517,9 @@ export const id: Translations = {
     panel_locked: "Buka kunci Aster Mail untuk melihat kalender Anda.",
     panel_no_calendars:
       "Anda belum memiliki kalender. Untuk membuatnya, buka Aster Calendar.",
+    panel_no_calendars_title: "Belum ada kalender",
+    panel_no_calendars_hint:
+      "Untuk melihat jadwal Anda di sini, buat kalender di Aster Calendar.",
     panel_unavailable: "Aster Calendar sedang tidak tersedia.",
     panel_refresh_failed:
       "Kalender Anda tidak dapat diperbarui. Acara yang ditampilkan berasal dari data tersimpan.",

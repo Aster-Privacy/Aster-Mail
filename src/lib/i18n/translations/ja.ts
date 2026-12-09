@@ -12547,6 +12547,9 @@ export const ja = {
     panel_keys_loading: "アカウントのロック解除が完了すると、カレンダーが表示されます。",
     panel_locked: "カレンダーを表示するには、Aster Mail のロックを解除してください。",
     panel_no_calendars: "まだカレンダーがありません。作成するには、Aster Calendar を開いてください。",
+    panel_no_calendars_title: "カレンダーはまだありません",
+    panel_no_calendars_hint:
+      "ここに予定を表示するには、Aster Calendar でカレンダーを作成してください。",
     panel_unavailable: "Aster Calendar は現在利用できません。",
     panel_refresh_failed: "カレンダーを更新できませんでした。保存済みの予定を表示しています。",
     panel_up_next: "次の予定",

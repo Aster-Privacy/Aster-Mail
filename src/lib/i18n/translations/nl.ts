@@ -12843,6 +12843,9 @@ export const nl = {
     panel_locked: "Ontgrendel Aster Mail om je agenda te zien.",
     panel_no_calendars:
       "Je hebt nog geen agenda's. Open Aster Calendar om er een te maken.",
+    panel_no_calendars_title: "Nog geen agenda's",
+    panel_no_calendars_hint:
+      "Maak een agenda in Aster Calendar om je planning hier te zien.",
     panel_unavailable: "Aster Calendar is op dit moment niet beschikbaar.",
     panel_refresh_failed:
       "Kan je agenda niet vernieuwen. Je ziet opgeslagen afspraken.",

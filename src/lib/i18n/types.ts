@@ -608,6 +608,8 @@ export interface CalendarTranslations {
   panel_keys_loading: string;
   panel_locked: string;
   panel_no_calendars: string;
+  panel_no_calendars_title: string;
+  panel_no_calendars_hint: string;
   panel_unavailable: string;
   panel_refresh_failed: string;
   panel_up_next: string;

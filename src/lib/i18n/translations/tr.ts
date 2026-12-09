@@ -12712,6 +12712,9 @@ export const tr = {
     panel_locked: "Takviminizi görmek için Aster Mail kilidini açın.",
     panel_no_calendars:
       "Henüz takviminiz yok. Takvim oluşturmak için Aster Calendar'ı açın.",
+    panel_no_calendars_title: "Henüz takvim yok",
+    panel_no_calendars_hint:
+      "Programınızı burada görmek için Aster Calendar'da bir takvim oluşturun.",
     panel_unavailable: "Aster Calendar şu anda kullanılamıyor.",
     panel_refresh_failed:
       "Takviminiz yenilenemedi. Kaydedilmiş etkinlikleri görüyorsunuz.",

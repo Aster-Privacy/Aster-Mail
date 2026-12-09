@@ -12565,6 +12565,9 @@ export const en: Translations = {
     panel_locked: "To see your calendar, unlock Aster Mail.",
     panel_no_calendars:
       "You do not have any calendars yet. To create one, open Aster Calendar.",
+    panel_no_calendars_title: "No calendars yet",
+    panel_no_calendars_hint:
+      "To see your schedule here, create a calendar in Aster Calendar.",
     panel_unavailable: "Aster Calendar is not available right now.",
     panel_refresh_failed:
       "Couldn't refresh your calendar. You're seeing saved events.",

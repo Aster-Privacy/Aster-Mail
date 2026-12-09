@@ -13016,6 +13016,9 @@ export const de = {
     panel_locked: "Entsperre Aster Mail, um deinen Kalender zu sehen.",
     panel_no_calendars:
       "Du hast noch keine Kalender. Öffne Aster Calendar, um einen zu erstellen.",
+    panel_no_calendars_title: "Noch keine Kalender",
+    panel_no_calendars_hint:
+      "Erstelle einen Kalender in Aster Calendar, um deine Termine hier zu sehen.",
     panel_unavailable: "Aster Calendar ist gerade nicht verfügbar.",
     panel_refresh_failed:
       "Dein Kalender konnte nicht aktualisiert werden. Du siehst gespeicherte Termine.",

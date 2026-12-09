@@ -26,6 +26,7 @@ import type {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { calendar_sync_engine } from "@/services/calendar/sync_engine";
+import { ensure_default_calendars } from "@/services/api/calendar";
 import { reset_calendar_identity } from "@/services/calendar/identity_guard";
 import { expand_events } from "@/services/calendar/recurrence";
 
@@ -33,12 +34,7 @@ export const AGENDA_SYNC_TIMEOUT_MS = 30_000;
 export const AGENDA_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
 export type AgendaStatus =
-  | "loading"
-  | "ready"
-  | "failed"
-  | "unavailable"
-  | "signed_out"
-  | "empty";
+  "loading" | "ready" | "failed" | "unavailable" | "signed_out" | "empty";
 
 export interface AgendaSnapshot {
   events: DecryptedCalendarEvent[];
@@ -187,7 +183,11 @@ export function use_desktop_agenda({
 
       if (generation !== generation_ref.current) return;
       if (loaded && calendar_sync_engine.current_account_id() !== account_id) {
-        set_outcome({ ok: false, failure_status: null, account_mismatch: true });
+        set_outcome({
+          ok: false,
+          failure_status: null,
+          account_mismatch: true,
+        });
         set_version((value) => value + 1);
 
         return;
@@ -202,6 +202,16 @@ export function use_desktop_agenda({
         (await with_timeout(calendar_sync_engine.pull_delta(), false));
 
       if (generation !== generation_ref.current) return;
+
+      if (ok && calendar_sync_engine.calendar_count() === 0) {
+        const seeded = await with_timeout(ensure_default_calendars(), false);
+
+        if (generation !== generation_ref.current) return;
+        if (seeded) {
+          await with_timeout(calendar_sync_engine.pull_delta(), false);
+          if (generation !== generation_ref.current) return;
+        }
+      }
 
       set_outcome({
         ok,

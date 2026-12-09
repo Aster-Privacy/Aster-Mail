@@ -12617,6 +12617,9 @@ export const hi = {
     panel_locked: "अपना कैलेंडर देखने के लिए Aster Mail अनलॉक करें।",
     panel_no_calendars:
       "आपके पास अभी कोई कैलेंडर नहीं है। कैलेंडर बनाने के लिए Aster Calendar खोलें।",
+    panel_no_calendars_title: "अभी कोई कैलेंडर नहीं",
+    panel_no_calendars_hint:
+      "अपना शेड्यूल यहाँ देखने के लिए, Aster Calendar में एक कैलेंडर बनाएँ।",
     panel_unavailable: "Aster Calendar अभी उपलब्ध नहीं है।",
     panel_refresh_failed:
       "आपका कैलेंडर रीफ़्रेश नहीं हुआ। आप सहेजे गए इवेंट देख रहे हैं।",

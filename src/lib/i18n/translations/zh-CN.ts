@@ -11510,6 +11510,9 @@ export const zh_CN = {
     panel_keys_loading: "账户解锁完成后，日历就会显示。",
     panel_locked: "要查看日历，请解锁 Aster Mail。",
     panel_no_calendars: "你还没有日历。要创建日历，请打开 Aster Calendar。",
+    panel_no_calendars_title: "还没有日历",
+    panel_no_calendars_hint:
+      "要在这里查看日程，请在 Aster Calendar 中创建日历。",
     panel_unavailable: "Aster Calendar 目前不可用。",
     panel_refresh_failed: "无法刷新日历。你看到的是已保存的活动。",
     panel_up_next: "接下来",

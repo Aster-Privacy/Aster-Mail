@@ -28,14 +28,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftIcon,
   ArrowTopRightOnSquareIcon,
+  CalendarDaysIcon,
+  CalendarIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ExclamationTriangleIcon,
+  LockClosedIcon,
   MapPinIcon,
   PlusIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import { Button, Spinner, Tooltip } from "@aster/ui";
+import { Button, PillButton, Spinner, Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
@@ -60,7 +64,10 @@ import {
   is_birthday_event,
   is_event_shown,
 } from "@/services/calendar/birthdays";
-import { create_event } from "@/services/api/calendar";
+import {
+  create_event,
+  set_default_calendar_names,
+} from "@/services/api/calendar";
 import {
   add_days,
   add_months,
@@ -217,34 +224,46 @@ function AgendaLoading() {
 interface NoticeProps {
   body: string;
   role: "status" | "alert";
+  title?: string;
+  glyph?: ReactNode;
   on_retry?: () => void;
   show_open?: boolean;
 }
 
-function Notice({ body, role, on_retry, show_open = true }: NoticeProps) {
+function Notice({
+  body,
+  role,
+  title,
+  glyph,
+  on_retry,
+  show_open = true,
+}: NoticeProps) {
   const { t } = use_i18n();
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 pb-12 text-center">
-      <p className="text-[13px] text-txt-secondary" role={role}>
-        {body}
-      </p>
-      <div className="flex w-full max-w-[240px] flex-col gap-2">
-        {on_retry && (
-          <Button size="md" variant="outline" onClick={on_retry}>
-            {t("calendar.panel_try_again")}
-          </Button>
-        )}
-        {show_open && (
-          <Button
-            size="md"
-            variant={on_retry ? "ghost" : "outline"}
-            onClick={open_calendar_externally}
-          >
-            {t("calendar.panel_open_calendar")}
-          </Button>
-        )}
-      </div>
+    <div className="contact_empty_state pb-12" role={role}>
+      {glyph && <span className="contact_empty_state_glyph">{glyph}</span>}
+      {title && <p className="contact_empty_state_title">{title}</p>}
+      <p className="contact_empty_state_text">{body}</p>
+      {(on_retry || show_open) && (
+        <div className="contact_empty_state_action flex flex-col items-center gap-1.5">
+          {on_retry && (
+            <PillButton size="sm" variant="filled" onClick={on_retry}>
+              {t("calendar.panel_try_again")}
+            </PillButton>
+          )}
+          {show_open && (
+            <PillButton
+              size="sm"
+              trailing={<ArrowTopRightOnSquareIcon />}
+              variant={on_retry ? "ghost" : "filled"}
+              onClick={open_calendar_externally}
+            >
+              {t("calendar.panel_open_calendar")}
+            </PillButton>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -751,6 +770,12 @@ function AgendaBody({
     return end_of_day(selected > last_grid ? selected : last_grid);
   }, [grid, selected]);
 
+  set_default_calendar_names([
+    t("common.personal"),
+    t("common.work"),
+    t("common.family"),
+  ]);
+
   const agenda = use_desktop_agenda({
     enabled: true,
     account_id,
@@ -974,25 +999,40 @@ function AgendaBody({
     return (
       <Notice
         body={t("calendar.panel_load_failed")}
+        glyph={<ExclamationTriangleIcon strokeWidth={1.25} />}
         role="alert"
         on_retry={agenda.retry}
       />
     );
   }
   if (agenda.status === "unavailable") {
-    return <Notice body={t("calendar.panel_unavailable")} role="status" />;
+    return (
+      <Notice
+        body={t("calendar.panel_unavailable")}
+        glyph={<CalendarIcon strokeWidth={1.25} />}
+        role="status"
+      />
+    );
   }
   if (agenda.status === "signed_out") {
     return (
       <Notice
         body={t("calendar.panel_signed_out")}
+        glyph={<LockClosedIcon strokeWidth={1.25} />}
         role="status"
         show_open={false}
       />
     );
   }
   if (agenda.status === "empty" && !has_agenda) {
-    return <Notice body={t("calendar.panel_no_calendars")} role="status" />;
+    return (
+      <Notice
+        body={t("calendar.panel_no_calendars_hint")}
+        glyph={<CalendarDaysIcon strokeWidth={1.25} />}
+        role="status"
+        title={t("calendar.panel_no_calendars_title")}
+      />
+    );
   }
 
   if (selected_event) {

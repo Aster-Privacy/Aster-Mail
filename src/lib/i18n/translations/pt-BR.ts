@@ -12908,6 +12908,9 @@ export const pt_br = {
     panel_locked: "Para ver sua agenda, desbloqueie o Aster Mail.",
     panel_no_calendars:
       "Você ainda não tem agendas. Para criar uma, abra o Aster Calendar.",
+    panel_no_calendars_title: "Nenhuma agenda ainda",
+    panel_no_calendars_hint:
+      "Para ver sua programação aqui, crie uma agenda no Aster Calendar.",
     panel_unavailable: "O Aster Calendar não está disponível no momento.",
     panel_refresh_failed:
       "Não foi possível atualizar sua agenda. Você está vendo eventos salvos.",

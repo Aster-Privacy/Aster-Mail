@@ -123,6 +123,7 @@ vi.mock("@/components/layout/open_calendar_externally", () => ({
 
 vi.mock("@/services/api/calendar", () => ({
   create_event: h.create_event,
+  set_default_calendar_names: vi.fn(),
 }));
 
 declare global {
@@ -516,9 +517,19 @@ describe("DesktopCalendarPanel", () => {
     h.agenda.status = "empty";
     await render();
 
-    expect(text()).toContain("calendar.panel_no_calendars");
+    expect(text()).toContain("calendar.panel_no_calendars_title");
+    expect(text()).toContain("calendar.panel_no_calendars_hint");
+    expect(
+      container.querySelector(".contact_empty_state_glyph svg"),
+    ).not.toBeNull();
+    const open_button = container.querySelector<HTMLButtonElement>(
+      ".contact_empty_state_action button",
+    );
 
-    await click(find_button("calendar.panel_open_calendar"));
+    expect(open_button?.textContent).toContain("calendar.panel_open_calendar");
+    expect(open_button?.className).toContain("aster_pill_filled");
+
+    await click(open_button);
 
     expect(h.open_calendar_externally).toHaveBeenCalled();
   });
