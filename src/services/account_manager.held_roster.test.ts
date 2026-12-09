@@ -21,6 +21,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   old_key_works: false,
   transient_reads: 0,
+  transient_wrong_key: 0,
   writes_fail: false,
 }));
 
@@ -48,6 +49,12 @@ vi.mock("@/services/crypto/secure_storage", () => ({
     if (h.transient_reads > 0) {
       h.transient_reads -= 1;
       throw Object.assign(new Error("missing_key"), { code: "missing_key" });
+    }
+    if (h.transient_wrong_key > 0) {
+      h.transient_wrong_key -= 1;
+      throw Object.assign(new Error("wrong_password"), {
+        code: "wrong_password",
+      });
     }
     const raw = localStorage.getItem(key);
 
@@ -124,6 +131,7 @@ beforeEach(() => {
   localStorage.clear();
   h.old_key_works = false;
   h.transient_reads = 0;
+  h.transient_wrong_key = 0;
   h.writes_fail = false;
 });
 
@@ -191,6 +199,18 @@ describe("saved account list during startup", () => {
 
     expect(data.accounts.map((a) => a.id)).toEqual([FIRST, SECOND]);
     expect(module.accounts_storage_unreadable()).toBe(false);
+  });
+
+  it("keeps every account when the first read after a switch fails to decrypt", async () => {
+    localStorage.setItem(ACCOUNTS_KEY, `new:${roster([FIRST, SECOND])}`);
+    h.transient_wrong_key = 1;
+    const module = await load_module();
+    const data = await module.initialize_accounts();
+
+    expect(data.accounts.map((a) => a.id)).toEqual([FIRST, SECOND]);
+    expect(data.current_account_id).toBe(FIRST);
+    expect(module.accounts_storage_unreadable()).toBe(false);
+    expect(localStorage.getItem("astermail_accounts_held")).toBeNull();
   });
 
   it("keeps an older list when the new copy cannot be written", async () => {

@@ -20,7 +20,7 @@
 //
 import { useSyncExternalStore } from "react";
 
-import { strip_account_prefix } from "@/lib/account_index_url";
+import { app_route_pathname } from "@/lib/account_index_url";
 import { first_run_age_ms } from "@/lib/first_run";
 import { get_special_offer_status_snapshot } from "@/stores/special_offer_status";
 import { is_on_auth_route } from "@/stores/upgrade_store";
@@ -75,7 +75,7 @@ export function can_show_special_offer(): boolean {
 function is_on_settings_route(): boolean {
   if (typeof window === "undefined") return false;
 
-  return strip_account_prefix(window.location.pathname).startsWith("/settings");
+  return app_route_pathname().startsWith("/settings");
 }
 
 export function can_auto_show_special_offer(): boolean {

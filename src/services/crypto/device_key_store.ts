@@ -49,10 +49,12 @@ type KeySlot =
 interface DeviceKeys {
   main: CryptoKey | null;
   others: CryptoKey[];
+  incomplete?: boolean;
 }
 
 let cached_wrap_key: CryptoKey | null = null;
 let cached_other_keys: CryptoKey[] = [];
+let cached_keys_incomplete = false;
 let wrap_key_promise: Promise<CryptoKey | null> | null = null;
 let keychain_reset_requested = false;
 let emulated_keys_checked: Promise<boolean> | null = null;
@@ -482,13 +484,18 @@ async function select_device_keys(db: IDBDatabase): Promise<DeviceKeys> {
     slot.state === "ready" ? [slot.key] : [],
   );
 
+  const holds_a_key = slots.some((slot) => slot.state === "broken");
+
   if (ready.length > 0) {
     forget_key_failure();
 
-    return { main: ready[ready.length - 1], others: ready.slice(0, -1) };
+    return {
+      main: ready[ready.length - 1],
+      others: ready.slice(0, -1),
+      incomplete: holds_a_key,
+    };
   }
 
-  const holds_a_key = slots.some((slot) => slot.state === "broken");
   const lasting = holds_a_key && record_key_failure();
 
   if (holds_a_key && !lasting) return { main: null, others: [] };
@@ -533,9 +540,10 @@ export async function get_device_wrap_key(): Promise<CryptoKey | null> {
   }
 
   if (!wrap_key_promise) {
-    wrap_key_promise = load_wrap_keys().then(({ main, others }) => {
+    wrap_key_promise = load_wrap_keys().then(({ main, others, incomplete }) => {
       cached_wrap_key = main;
       cached_other_keys = others;
+      cached_keys_incomplete = !!incomplete;
       wrap_key_promise = null;
 
       return main;
@@ -551,9 +559,14 @@ export async function get_other_device_wrap_keys(): Promise<CryptoKey[]> {
   return cached_other_keys;
 }
 
+export function device_wrap_keys_incomplete(): boolean {
+  return cached_keys_incomplete;
+}
+
 export function clear_device_wrap_key_cache(): void {
   cached_wrap_key = null;
   cached_other_keys = [];
+  cached_keys_incomplete = false;
   wrap_key_promise = null;
   emulated_keys_checked = null;
 }

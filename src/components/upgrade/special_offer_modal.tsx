@@ -166,7 +166,7 @@ export function SpecialOfferModal() {
   const offer_checkout = use_special_offer_checkout();
   const { is_open, checkout_seq, checkout_interval, checkout_plan_code } =
     use_special_offer_state();
-  const { is_authenticated, user } = use_auth();
+  const { is_authenticated, user, is_adding_account } = use_auth();
   const { plan_code, refresh: refresh_plan_limits } = use_plan_limits();
   const [interval_choice, set_interval] = useState<SpecialOfferInterval | null>(
     null,
@@ -194,11 +194,13 @@ export function SpecialOfferModal() {
     is_loaded,
     plan_code,
   });
-  const can_auto_show = special_offer_can_auto_show({
-    status,
-    is_loaded,
-    plan_code,
-  });
+  const can_auto_show =
+    !is_adding_account &&
+    special_offer_can_auto_show({
+      status,
+      is_loaded,
+      plan_code,
+    });
   const eligible_terms_key = status?.eligible_terms?.join(",") ?? "";
   const plan_codes = useMemo(() => offer_plan_codes(status), [status]);
   const default_plan_code =
@@ -246,6 +248,10 @@ export function SpecialOfferModal() {
     set_step(null);
     close_special_offer();
   }, [is_offer_active]);
+
+  useEffect(() => {
+    if (is_adding_account) close_special_offer();
+  }, [is_adding_account]);
 
   useEffect(() => {
     if (previous_user_id_ref.current === user_id) return;

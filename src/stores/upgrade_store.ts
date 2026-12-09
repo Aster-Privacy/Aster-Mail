@@ -22,7 +22,10 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import { show_toast } from "@/components/toast/simple_toast";
 import { CLIENT_UPGRADE_REQUIRED_EVENT } from "@/services/api/client/helpers";
-import { strip_account_prefix } from "@/lib/account_index_url";
+import {
+  app_route_pathname,
+  strip_account_prefix,
+} from "@/lib/account_index_url";
 
 export type UpgradeReason =
   | "plan_limit"
@@ -144,7 +147,7 @@ const AUTH_ROUTES = [
 
 export function is_on_auth_route(pathname?: string): boolean {
   if (!pathname && typeof window === "undefined") return false;
-  const path = strip_account_prefix(pathname ?? window.location.pathname);
+  const path = pathname ? strip_account_prefix(pathname) : app_route_pathname();
 
   return AUTH_ROUTES.some(
     (route) => path === route || path.startsWith(`${route}/`),

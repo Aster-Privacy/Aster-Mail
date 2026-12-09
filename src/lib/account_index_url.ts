@@ -81,6 +81,18 @@ export function app_pathname(): string {
   return strip_account_prefix(window.location.pathname);
 }
 
+export function app_route_pathname(): string {
+  if (typeof window === "undefined") return "/";
+
+  const hash = window.location.hash;
+
+  if (hash.startsWith("#/")) {
+    return strip_account_prefix(hash.slice(1).split(/[?#]/)[0]);
+  }
+
+  return app_pathname();
+}
+
 export function is_public_entry_path(pathname: string): boolean {
   return PUBLIC_ENTRY_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),

@@ -65,6 +65,27 @@ describe("special_offer_store auth route guard", () => {
     expect(show_special_offer("auto")).toBe(false);
     expect(get_special_offer_snapshot().is_open).toBe(false);
   });
+
+  it("refuses to open on the desktop sign-in screen while adding an account", () => {
+    window.history.pushState({}, "", "/#/sign-in");
+
+    expect(can_show_special_offer()).toBe(false);
+    expect(show_special_offer("auto")).toBe(false);
+    expect(get_special_offer_snapshot().is_open).toBe(false);
+  });
+
+  it("refuses to open on the desktop device linking screen", () => {
+    window.history.pushState({}, "", "/#/link-device?code=1");
+
+    expect(can_show_special_offer()).toBe(false);
+    expect(show_special_offer("auto")).toBe(false);
+  });
+
+  it("opens on the desktop mailbox route", () => {
+    window.history.pushState({}, "", "/#/");
+
+    expect(show_special_offer("auto")).toBe(true);
+  });
 });
 
 describe("special_offer_store timed campaign", () => {
@@ -89,6 +110,13 @@ describe("special_offer_store timed campaign", () => {
 
     first_run.age = 10 * 60 * 1000;
     expect(can_auto_show_special_offer()).toBe(true);
+  });
+
+  it("waits while desktop settings are open", () => {
+    first_run.age = null;
+    window.history.pushState({}, "", "/#/settings/billing");
+
+    expect(can_auto_show_special_offer()).toBe(false);
   });
 
   it("shows a timed offer when the device has no sign-up record", () => {

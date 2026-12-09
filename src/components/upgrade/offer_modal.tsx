@@ -58,7 +58,7 @@ const FREE_PLAN_CODE = "free";
 
 export function OfferModal() {
   const { t } = use_i18n();
-  const { is_authenticated } = use_auth();
+  const { is_authenticated, is_adding_account } = use_auth();
   const location = useLocation();
   const upgrade_state = use_upgrade_state();
   const [offer, set_offer] = useState<PendingOffer | null>(null);
@@ -71,7 +71,10 @@ export function OfferModal() {
     set_currency(detect_currency_from_locale());
   }, []);
 
-  const is_blocked = is_on_auth_route(location.pathname) || !is_authenticated;
+  const is_blocked =
+    is_on_auth_route(location.pathname) ||
+    !is_authenticated ||
+    is_adding_account;
 
   useEffect(() => {
     if (is_blocked) return;
