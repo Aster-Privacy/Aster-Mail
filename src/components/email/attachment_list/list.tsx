@@ -18,7 +18,6 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type { TranslationKey } from "@/lib/i18n/types";
 import type { PendingSendAttachment } from "@/services/pending_send_attachments";
 
 import {
@@ -57,8 +56,6 @@ import {
   decrypt_attachment_meta,
   decrypt_attachment_data,
   download_decrypted_attachment,
-  AttachmentIntegrityError,
-  AttachmentKeyUnavailableError,
 } from "@/services/crypto/attachment_crypto";
 import { get_cached_attachment_meta } from "@/services/attachment_meta_cache";
 import { stored_attachment_encryption } from "./encryption_state";
@@ -84,6 +81,10 @@ import { ignore_error } from "@/lib/ignore_error";
 import { format_bytes } from "@/lib/utils";
 import { without_body_inline_images } from "@/lib/cid_resolver";
 import { UNDO_SEND_PREVIEW_ID } from "@/components/email/email_viewer_types";
+import {
+  AttachmentTemporarilyUnavailableError,
+  attachment_error_key,
+} from "@/utils/attachment_download";
 import { get_pending_send_attachments } from "@/services/pending_send_attachments";
 import {
   get_shown_decrypted_mime_attachments,
@@ -94,25 +95,6 @@ import {
 
 const UNAVAILABLE_TOAST_MS = 8000;
 
-class AttachmentTemporarilyUnavailableError extends Error {
-  constructor() {
-    super("attachment_temporarily_unavailable");
-    this.name = "AttachmentTemporarilyUnavailableError";
-  }
-}
-
-function attachment_error_key(error: unknown): TranslationKey {
-  if (error instanceof AttachmentTemporarilyUnavailableError) {
-    return "common.attachment_temporarily_unavailable";
-  }
-  if (error instanceof AttachmentIntegrityError) {
-    return "common.attachment_content_mismatch";
-  }
-
-  return error instanceof AttachmentKeyUnavailableError
-    ? "common.attachment_locked"
-    : "common.download_failed";
-}
 
 function use_decrypted_mime_files(
   mail_item_id: string,

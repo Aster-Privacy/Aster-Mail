@@ -25,7 +25,7 @@ export function find_ics_blocks(
 ): string[] {
   const blocks: string[] = [];
   const marker_pattern = new RegExp(
-    `(?<=^|[\\r\\n])(BEGIN|END):${name}[ \\t]*(?=[\\r\\n]|$)`,
+    `(^|[\\r\\n])(BEGIN|END):${name}[ \\t]*(?=[\\r\\n]|$)`,
     "gi",
   );
   let depth = 0;
@@ -38,9 +38,11 @@ export function find_ics_blocks(
       break;
     }
 
-    if (marker[1].toUpperCase() === "BEGIN") {
+    const marker_start = marker.index + marker[1].length;
+
+    if (marker[2].toUpperCase() === "BEGIN") {
       if (depth === 0) {
-        start = marker.index;
+        start = marker_start;
       }
 
       depth += 1;

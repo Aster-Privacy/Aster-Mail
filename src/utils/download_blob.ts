@@ -20,7 +20,7 @@
 //
 import { sanitize_download_filename } from "@/lib/attachment_utils";
 
-const OBJECT_URL_RELEASE_DELAY_MS = 1000;
+export const OBJECT_URL_RELEASE_DELAY_MS = 60_000;
 
 export function trigger_download(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);

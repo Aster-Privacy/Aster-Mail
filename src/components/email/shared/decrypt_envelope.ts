@@ -826,7 +826,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
   }
 
   if (is_stored_envelope_sentinel(nonce_bytes)) {
-    return settle_legacy_unverified(
+    const stored = settle_legacy_unverified(
       drop_sender_verification(
         await open_stored_envelope<T>(
           encrypted_envelope,
@@ -836,6 +836,10 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
         ),
       ),
     );
+
+    register_envelope_attachment_keys(mail_item_id, stored);
+
+    return stored;
   }
 
   const passphrase_bytes = get_passphrase_bytes();
@@ -851,7 +855,11 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
 
       zero_uint8_array(passphrase_bytes);
 
-      return settle_legacy_unverified(drop_sender_verification(result));
+      const legacy = settle_legacy_unverified(drop_sender_verification(result));
+
+      register_envelope_attachment_keys(mail_item_id, legacy);
+
+      return legacy;
     }
 
     zero_uint8_array(passphrase_bytes);

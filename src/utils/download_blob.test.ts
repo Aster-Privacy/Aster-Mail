@@ -20,7 +20,7 @@
 //
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-import { trigger_download } from "./download_blob";
+import { OBJECT_URL_RELEASE_DELAY_MS, trigger_download } from "./download_blob";
 
 describe("trigger_download", () => {
   beforeEach(() => {
@@ -58,6 +58,19 @@ describe("trigger_download", () => {
     expect(URL.revokeObjectURL).not.toHaveBeenCalled();
 
     vi.runAllTimers();
+
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test");
+  });
+
+  it("keeps the object url alive while a save prompt is still open", () => {
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    trigger_download(new Blob(["a"]), "notes.txt");
+    vi.advanceTimersByTime(30_000);
+
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(OBJECT_URL_RELEASE_DELAY_MS);
 
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test");
   });

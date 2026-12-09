@@ -48,8 +48,8 @@ import {
 import { envelope_v2_write_key, wipe_envelope_v2_keys } from "./envelope_v2";
 import { is_level2_admitted } from "./vault_level2";
 
-import { sanitize_download_filename } from "@/lib/attachment_utils";
 import { effective_content_type } from "@/lib/image_content_type";
+import { trigger_download } from "@/utils/download_blob";
 import {
   attachment_keys_version,
   get_attachment_key,
@@ -1014,15 +1014,5 @@ export function download_decrypted_attachment(
   filename: string,
   content_type: string,
 ): void {
-  const blob = new Blob([data], { type: content_type });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = sanitize_download_filename(filename);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  trigger_download(new Blob([data], { type: content_type }), filename);
 }

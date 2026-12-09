@@ -29,7 +29,17 @@ import {
   AttachmentKeyUnavailableError,
 } from "@/services/crypto/attachment_crypto";
 
+export class AttachmentTemporarilyUnavailableError extends Error {
+  constructor() {
+    super("attachment_temporarily_unavailable");
+    this.name = "AttachmentTemporarilyUnavailableError";
+  }
+}
+
 export function attachment_error_key(error: unknown): TranslationKey {
+  if (error instanceof AttachmentTemporarilyUnavailableError) {
+    return "common.attachment_temporarily_unavailable";
+  }
   if (error instanceof AttachmentIntegrityError) {
     return "common.attachment_content_mismatch";
   }
@@ -45,6 +55,10 @@ export async function download_attachment_by_id(
 ): Promise<void> {
   const response = await get_attachment(attachment_id, mail_item_id);
   const attachment = response.data;
+
+  if (response.status === 503) {
+    throw new AttachmentTemporarilyUnavailableError();
+  }
 
   if (!attachment?.encrypted_data) {
     throw new Error("attachment_bytes_unavailable");
