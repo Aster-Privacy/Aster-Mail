@@ -8002,11 +8002,6 @@ export const pt_br = {
     domain_transfer_email_body:
       "Quero transferir {{domain}} para outro registrador. Envie o código de transferência para este endereço.\n\nID do pedido: {{order_id}}\nNovo registrador:",
     purchased_dns_title: "Registros DNS",
-    purchased_dns_description:
-      "Registros de {{domain}}. As alterações costumam entrar em vigor em até uma hora.",
-    purchased_dns_locked_title: "Edição desativada",
-    purchased_dns_locked_note:
-      "Você pode ver estes registros, mas não pode alterá-los no momento.",
     purchased_dns_lock_frozen:
       "A edição está pausada para este domínio. Entre em contato com o suporte para saber mais.",
     purchased_dns_lock_payment:
@@ -8016,12 +8011,6 @@ export const pt_br = {
     purchased_dns_lock_suspended:
       "A edição está desativada porque este domínio está suspenso.",
     purchased_dns_unlock_title: "Confirme que é você",
-    purchased_dns_unlock_description:
-      "Para alterar registros DNS, confirme sua identidade. A edição fica ativada por 15 minutos.",
-    purchased_dns_unlock: "Ativar edição",
-    purchased_dns_unlocked: "Edição ativada",
-    purchased_dns_unlocked_for: "Edição ativada por {{time}}",
-    purchased_dns_lock: "Desativar edição",
     purchased_dns_add: "Adicionar registro",
     purchased_dns_add_title: "Adicionar registro",
     purchased_dns_edit_title: "Editar registro",
@@ -8033,12 +8022,8 @@ export const pt_br = {
       "O registro {{type}} de {{name}} deixa de ser resolvido logo após a exclusão.",
     purchased_dns_edit_record: "Editar registro {{type}} de {{name}}",
     purchased_dns_copy_record: "Copiar o valor do registro {{type}} de {{name}}",
-    purchased_dns_delete_record: "Excluir registro {{type}} de {{name}}",
-    purchased_dns_read_only: "Somente leitura",
-    purchased_dns_mail_group: "Registros do Aster Mail",
     purchased_dns_mail_group_tip:
       "A Aster gerencia estes registros para que seu e-mail continue funcionando. Você não pode editá-los nem excluí-los.",
-    purchased_dns_your_records: "Seus registros",
     purchased_dns_empty: "Você ainda não adicionou nenhum registro.",
     purchased_dns_limit_reached:
       "Este domínio atingiu o máximo de {{count}} registros. Exclua um para adicionar outro.",
@@ -8120,7 +8105,6 @@ export const pt_br = {
       "{{message}} Tente novamente em {{count}} segundos.",
     purchased_dns_error_retry_in_one: "{{message}} Tente novamente em {{count}} segundo.",
     purchased_dns_ttl_seconds: "{{count}} segundos",
-    purchased_dns_expired_note: "A edição foi desativada. Suas alterações ainda não foram salvas. Ao clicar em Salvar, você confirma sua identidade primeiro.",
     purchased_dns_filter_placeholder: "Filtrar registros",
     purchased_dns_filter_no_results: "Nenhum registro corresponde ao filtro.",
     purchased_dns_keep_editing: "Continuar editando",
@@ -8128,6 +8112,17 @@ export const pt_br = {
     purchased_dns_error_generic:
       "Não foi possível salvar sua alteração. Tente novamente.",
     purchased_dns_load_failed: "Não foi possível carregar os registros DNS. Tente novamente.",
+    purchased_dns_records_count: "{{count}} registros",
+    purchased_dns_records_count_one: "{{count}} registro",
+    purchased_dns_managed: "Gerenciado pelo Aster Mail",
+    domain_purchase_exact_match: "Correspondência exata",
+    domain_purchase_included_with: "Inclui:",
+    domain_purchase_done_next: "Próximos passos",
+    domain_purchase_done_address_hint: "Envie e receba e-mails em voce@{{domain}}.",
+    domain_purchase_done_dns_hint: "Aponte seu domínio para um site ou adicione outros registros.",
+    domain_purchase_done_registration: "Ver registro do domínio",
+    domain_purchase_done_registration_hint: "Confira a renovação, a renovação automática e as opções de transferência.",
+    purchased_dns_unlock_description: "Para salvar alterações nos seus registros DNS, confirme que é você. Isso não será pedido de novo por 15 minutos.",
     domain_purchase_filter_all: "Todos",
     domain_purchase_filter_available: "Disponíveis",
     domain_purchase_filter_taken: "Ocupados",

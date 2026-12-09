@@ -3933,11 +3933,6 @@ const settings_id_additional = {
   domain_transfer_email_body:
     "Saya ingin memindahkan {{domain}} ke registrar lain. Kirim kode transfer ke alamat ini.\n\nID pesanan: {{order_id}}\nRegistrar baru:",
   purchased_dns_title: "Data DNS",
-  purchased_dns_description:
-    "Data untuk {{domain}}. Perubahan biasanya berlaku dalam satu jam.",
-  purchased_dns_locked_title: "Pengeditan dinonaktifkan",
-  purchased_dns_locked_note:
-    "Anda dapat melihat data ini, tetapi tidak dapat mengubahnya saat ini.",
   purchased_dns_lock_frozen:
     "Pengeditan dijeda untuk domain ini. Hubungi dukungan untuk mengetahui lebih lanjut.",
   purchased_dns_lock_payment:
@@ -3947,12 +3942,6 @@ const settings_id_additional = {
   purchased_dns_lock_suspended:
     "Pengeditan dinonaktifkan karena domain ini ditangguhkan.",
   purchased_dns_unlock_title: "Konfirmasi identitas Anda",
-  purchased_dns_unlock_description:
-    "Untuk mengubah data DNS, konfirmasi identitas Anda. Pengeditan akan tetap aktif selama 15 menit.",
-  purchased_dns_unlock: "Aktifkan pengeditan",
-  purchased_dns_unlocked: "Pengeditan aktif",
-  purchased_dns_unlocked_for: "Pengeditan aktif selama {{time}}",
-  purchased_dns_lock: "Nonaktifkan pengeditan",
   purchased_dns_add: "Tambahkan data",
   purchased_dns_add_title: "Tambahkan data",
   purchased_dns_edit_title: "Edit data",
@@ -3964,12 +3953,8 @@ const settings_id_additional = {
     "Data {{type}} untuk {{name}} akan segera berhenti di-resolve setelah Anda menghapusnya.",
   purchased_dns_edit_record: "Edit data {{type}} untuk {{name}}",
   purchased_dns_copy_record: "Salin nilai data {{type}} untuk {{name}}",
-  purchased_dns_delete_record: "Hapus data {{type}} untuk {{name}}",
-  purchased_dns_read_only: "Hanya baca",
-  purchased_dns_mail_group: "Data Aster Mail",
   purchased_dns_mail_group_tip:
     "Aster mengelola data ini agar email Anda tetap berfungsi. Anda tidak dapat mengedit atau menghapusnya.",
-  purchased_dns_your_records: "Data Anda",
   purchased_dns_empty: "Anda belum menambahkan data apa pun.",
   purchased_dns_limit_reached:
     "Domain ini sudah mencapai batas maksimum {{count}} data. Hapus satu data untuk menambahkan yang lain.",
@@ -4049,8 +4034,6 @@ const settings_id_additional = {
   purchased_dns_error_retry_in_one:
     "{{message}} Coba lagi dalam {{count}} detik.",
   purchased_dns_ttl_seconds: "{{count}} detik",
-  purchased_dns_expired_note:
-    "Pengeditan dinonaktifkan. Perubahan Anda belum disimpan. Saat mengeklik Simpan, Anda perlu mengonfirmasi identitas terlebih dahulu.",
   purchased_dns_filter_placeholder: "Filter data",
   purchased_dns_filter_no_results: "Tidak ada data yang cocok dengan filter.",
   purchased_dns_keep_editing: "Lanjutkan pengeditan",
@@ -4059,6 +4042,17 @@ const settings_id_additional = {
   purchased_dns_error_generic:
     "Perubahan Anda tidak dapat disimpan. Coba lagi.",
   purchased_dns_load_failed: "Data DNS tidak dapat dimuat. Coba lagi.",
+  purchased_dns_records_count: "{{count}} record",
+  purchased_dns_records_count_one: "{{count}} record",
+  purchased_dns_managed: "Dikelola oleh Aster Mail",
+  domain_purchase_exact_match: "Kecocokan persis",
+  domain_purchase_included_with: "Termasuk:",
+  domain_purchase_done_next: "Langkah berikutnya",
+  domain_purchase_done_address_hint: "Kirim dan terima email di anda@{{domain}}.",
+  domain_purchase_done_dns_hint: "Arahkan domain Anda ke situs web atau tambahkan record lain.",
+  domain_purchase_done_registration: "Lihat pendaftaran",
+  domain_purchase_done_registration_hint: "Periksa perpanjangan, perpanjangan otomatis, dan opsi transfer.",
+  purchased_dns_unlock_description: "Untuk menyimpan perubahan record DNS, konfirmasi identitas Anda. Anda tidak akan ditanya lagi selama 15 menit.",
   domain_purchase_filter_all: "Semua",
   domain_purchase_filter_available: "Tersedia",
   domain_purchase_filter_taken: "Sudah digunakan",

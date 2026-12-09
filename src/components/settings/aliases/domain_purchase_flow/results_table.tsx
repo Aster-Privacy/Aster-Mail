@@ -21,7 +21,6 @@
 import type { ReactNode } from "react";
 import type { DomainSearchResult } from "@/services/api/domains";
 
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { Button, Island, IslandSection, Skeleton } from "@aster/ui";
 
 import {
@@ -66,8 +65,8 @@ const HERO_DOMAIN =
   "min-w-0 break-all text-[21px] font-bold leading-7 tracking-[-0.02em] @lg:text-[26px] @lg:leading-8";
 export const HERO_PRICE =
   "text-[26px] font-semibold leading-8 tracking-tight tabular-nums text-txt-primary";
-const HERO_NOTE =
-  "max-w-[64ch] px-5 pb-5 pt-4 text-[13px] leading-5 text-txt-muted @lg:px-7";
+const SPOT_DIVIDER =
+  "1px solid color-mix(in srgb, var(--text-primary) 8%, transparent)";
 
 export function DomainSearchNotice({
   title,
@@ -104,15 +103,15 @@ export function DomainSpotlight({
 }) {
   const { t } = use_i18n();
   const state = result_state(result);
+  const available = state === "available";
   const intro = has_intro_price(result);
   const price = format_domain_price(result.price_cents, result.currency);
   const renewal = format_domain_price(renewal_cents(result), result.currency);
-  const state_label =
-    state === "available"
-      ? t("settings.domain_purchase_status_available")
-      : state === "unchecked"
-        ? t("settings.domain_purchase_unchecked")
-        : t("settings.domain_purchase_taken");
+  const state_label = available
+    ? t("settings.domain_purchase_status_available")
+    : state === "unchecked"
+      ? t("settings.domain_purchase_unchecked")
+      : t("settings.domain_purchase_taken");
   const included = [
     ...(has_whois_privacy(result)
       ? [t("settings.domain_purchase_summary_whois")]
@@ -128,70 +127,65 @@ export function DomainSpotlight({
       data-testid="domain-spotlight"
       padding="none"
     >
-      <div className={HERO_BAND}>
-        <p
-          className={`${HERO_DOMAIN} ${
-            state === "available" ? "text-txt-primary" : "text-txt-secondary"
-          }`}
-        >
-          {result.domain}
-        </p>
-        <p
-          className="flex-shrink-0 text-[14px] font-semibold"
-          style={{ color: STATE_COLOR[state] }}
-        >
-          {state_label}
-        </p>
-      </div>
-      {state === "available" ? (
-        <div className="flex flex-col gap-5 px-5 pb-5 pt-5 @lg:px-7 @lg:pb-6">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-            <div className="min-w-0">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-5 @lg:px-6">
+        <div className="min-w-0 flex-1 basis-[240px]">
+          <p className="text-[12px] font-medium text-txt-muted">
+            {t("settings.domain_purchase_exact_match")}
+          </p>
+          <p
+            className={`${HERO_DOMAIN} mt-1 ${
+              available ? "text-txt-primary" : "text-txt-secondary"
+            }`}
+          >
+            {result.domain}
+          </p>
+          <p
+            className="mt-1 text-[13px] font-medium"
+            style={{ color: STATE_COLOR[state] }}
+          >
+            {state_label}
+          </p>
+        </div>
+        {available && (
+          <div className="flex w-full items-center justify-between gap-5 @lg:w-auto @lg:justify-end">
+            <div className="text-start @lg:text-end">
               <p className={HERO_PRICE}>
                 {intro
                   ? price
                   : t("settings.domain_purchase_per_year", { price })}
               </p>
-              {intro && (
-                <p className="mt-1 text-[13px] leading-5 text-txt-muted">
-                  {t("settings.domain_purchase_first_year_then", {
-                    price: renewal,
-                  })}
-                </p>
-              )}
+              <p className="mt-0.5 text-[12.5px] tabular-nums text-txt-muted">
+                {intro
+                  ? t("settings.domain_purchase_first_year_then", {
+                      price: renewal,
+                    })
+                  : t("settings.domain_purchase_renews_at", { price: renewal })}
+              </p>
             </div>
             <Button
-              className="w-full @lg:w-auto @lg:min-w-[200px]"
+              aria-label={t("settings.domain_purchase_buy_domain", {
+                domain: result.domain,
+              })}
+              className="min-w-[120px] flex-shrink-0"
               size="lg"
               variant="depth"
               onClick={() => on_select(result)}
             >
-              {t("common.continue")}
+              {t("settings.domain_purchase_buy_action")}
             </Button>
           </div>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--aster-island-divider,var(--border-secondary))] pt-4">
-            {included.map((label) => (
-              <li
-                key={label}
-                className="flex items-center gap-2 text-[13px] leading-5 text-txt-secondary"
-              >
-                <CheckCircleIcon
-                  aria-hidden="true"
-                  className="h-[18px] w-[18px] flex-shrink-0"
-                  style={{ color: "var(--accent-blue)" }}
-                />
-                <span>{label}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <p className={HERO_NOTE}>
-          {state === "taken"
+        )}
+      </div>
+      <p
+        className="px-5 py-3 text-[12.5px] leading-5 text-txt-muted @lg:px-6"
+        style={{ borderTop: SPOT_DIVIDER }}
+      >
+        {available
+          ? `${t("settings.domain_purchase_included_with")} ${included.join(", ")}`
+          : state === "taken"
             ? t("settings.domain_purchase_taken_note")
             : t("settings.domain_purchase_unchecked_hint")}
-        </p>
-      )}
+      </p>
     </Island>
   );
 }
@@ -207,13 +201,16 @@ export function DomainNotOffered({
 }) {
   return (
     <Island className="flow-root" data-testid="domain-spotlight" padding="none">
-      <div className={HERO_BAND}>
+      <div className="px-5 py-5 @lg:px-6">
         <p className={`${HERO_DOMAIN} text-txt-secondary`}>{domain}</p>
-        <p className="flex-shrink-0 text-[14px] font-semibold text-txt-muted">
-          {label}
-        </p>
+        <p className="mt-1 text-[13px] font-medium text-txt-muted">{label}</p>
       </div>
-      <p className={HERO_NOTE}>{note}</p>
+      <p
+        className="px-5 py-3 text-[12.5px] leading-5 text-txt-muted @lg:px-6"
+        style={{ borderTop: SPOT_DIVIDER }}
+      >
+        {note}
+      </p>
     </Island>
   );
 }
@@ -319,16 +316,22 @@ export function SearchResultsSkeleton() {
   return (
     <div aria-busy="true" className="space-y-8" role="status">
       <Island className="flow-root" padding="none">
-        <div className={HERO_BAND}>
-          <Skeleton className="h-7 w-64 max-w-full rounded-full" />
-          <Skeleton className="h-3.5 w-20 rounded-full" />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 px-5 pb-6 pt-5 @lg:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-5 @lg:px-6">
           <div className="space-y-2.5">
-            <Skeleton className="h-6 w-24 rounded-full" />
-            <Skeleton className="h-3 w-44 rounded-full" />
+            <Skeleton className="h-3 w-20 rounded-full" />
+            <Skeleton className="h-7 w-64 max-w-full rounded-full" />
+            <Skeleton className="h-3 w-16 rounded-full" />
           </div>
-          <Skeleton className="h-11 w-[200px] max-w-full rounded-full" />
+          <div className="flex items-center gap-5">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-24 rounded-full" />
+              <Skeleton className="h-3 w-32 rounded-full" />
+            </div>
+            <Skeleton className="h-11 w-[120px] rounded-full" />
+          </div>
+        </div>
+        <div className="px-5 py-3 @lg:px-6" style={{ borderTop: SPOT_DIVIDER }}>
+          <Skeleton className="h-3 w-72 max-w-full rounded-full" />
         </div>
       </Island>
       <div>

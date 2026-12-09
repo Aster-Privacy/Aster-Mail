@@ -80,6 +80,7 @@ export interface DomainPurchaseFlowProps {
   on_done: () => void;
   on_purchased: () => void;
   on_create_address?: () => void;
+  on_manage?: (order_id: string, tab: "dns" | "registration") => void;
   hide_hero?: boolean;
 }
 

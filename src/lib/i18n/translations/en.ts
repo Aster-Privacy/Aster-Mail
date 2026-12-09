@@ -7239,11 +7239,6 @@ export const en: Translations = {
     domain_transfer_email_body:
       "I want to transfer {{domain}} to another registrar. Send the transfer code to this address.\n\nOrder ID: {{order_id}}\nNew registrar:",
     purchased_dns_title: "DNS records",
-    purchased_dns_description:
-      "Records for {{domain}}. Changes usually take effect within an hour.",
-    purchased_dns_locked_title: "Editing is off",
-    purchased_dns_locked_note:
-      "You can view these records, but you can't change them right now.",
     purchased_dns_lock_frozen:
       "Editing is paused for this domain. Contact support to learn more.",
     purchased_dns_lock_payment:
@@ -7253,12 +7248,6 @@ export const en: Translations = {
     purchased_dns_lock_suspended:
       "Editing is off because this domain is suspended.",
     purchased_dns_unlock_title: "Confirm it's you",
-    purchased_dns_unlock_description:
-      "To change DNS records, confirm your identity. Editing stays on for 15 minutes.",
-    purchased_dns_unlock: "Turn on editing",
-    purchased_dns_unlocked: "Editing is on",
-    purchased_dns_unlocked_for: "Editing is on for {{time}}",
-    purchased_dns_lock: "Turn off editing",
     purchased_dns_add: "Add record",
     purchased_dns_add_title: "Add record",
     purchased_dns_edit_title: "Edit record",
@@ -7270,12 +7259,8 @@ export const en: Translations = {
       "The {{type}} record for {{name}} stops resolving soon after you delete it.",
     purchased_dns_edit_record: "Edit {{type}} record for {{name}}",
     purchased_dns_copy_record: "Copy {{type}} record value for {{name}}",
-    purchased_dns_delete_record: "Delete {{type}} record for {{name}}",
-    purchased_dns_read_only: "Read-only",
-    purchased_dns_mail_group: "Aster Mail records",
     purchased_dns_mail_group_tip:
       "Aster manages these records so your email keeps working. You can't edit or delete them.",
-    purchased_dns_your_records: "Your records",
     purchased_dns_empty: "You haven't added any records yet.",
     purchased_dns_limit_reached:
       "This domain has the maximum of {{count}} records. Delete one to add another.",
@@ -7353,13 +7338,23 @@ export const en: Translations = {
       "{{message}} Try again in {{count}} seconds.",
     purchased_dns_error_retry_in_one: "{{message}} Try again in {{count}} second.",
     purchased_dns_ttl_seconds: "{{count}} seconds",
-    purchased_dns_expired_note: "Editing turned off. Your changes aren't saved yet. When you click Save, you confirm it's you first.",
     purchased_dns_filter_placeholder: "Filter records",
     purchased_dns_filter_no_results: "No records match your filter.",
     purchased_dns_keep_editing: "Keep editing",
     purchased_dns_error_unlock_failed: "Editing couldn't be turned on. Try again.",
     purchased_dns_error_generic: "Couldn't save your change. Try again.",
     purchased_dns_load_failed: "Couldn't load DNS records. Try again.",
+    purchased_dns_records_count: "{{count}} records",
+    purchased_dns_records_count_one: "{{count}} record",
+    purchased_dns_managed: "Managed by Aster Mail",
+    domain_purchase_exact_match: "Exact match",
+    domain_purchase_included_with: "Included:",
+    domain_purchase_done_next: "Next steps",
+    domain_purchase_done_address_hint: "Send and receive mail at you@{{domain}}.",
+    domain_purchase_done_dns_hint: "Point your domain at a website or add other records.",
+    domain_purchase_done_registration: "View registration",
+    domain_purchase_done_registration_hint: "Check renewal, auto-renew, and transfer options.",
+    purchased_dns_unlock_description: "To save changes to your DNS records, confirm it's you. You won't be asked again for 15 minutes.",
     domain_purchase_filter_all: "All",
     domain_purchase_filter_available: "Available",
     domain_purchase_filter_taken: "Taken",

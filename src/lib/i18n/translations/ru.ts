@@ -8232,11 +8232,6 @@ export const ru = {
     domain_transfer_email_body:
       "Я хочу перенести {{domain}} к другому регистратору. Пришлите код переноса на этот адрес.\n\nНомер заказа: {{order_id}}\nНовый регистратор:",
     purchased_dns_title: "DNS-записи",
-    purchased_dns_description:
-      "Записи для {{domain}}. Изменения обычно вступают в силу в течение часа.",
-    purchased_dns_locked_title: "Редактирование выключено",
-    purchased_dns_locked_note:
-      "Вы можете просматривать эти записи, но сейчас не можете их изменить.",
     purchased_dns_lock_frozen:
       "Редактирование для этого домена приостановлено. Подробности можно узнать в поддержке.",
     purchased_dns_lock_payment:
@@ -8246,12 +8241,6 @@ export const ru = {
     purchased_dns_lock_suspended:
       "Редактирование выключено, потому что домен заблокирован.",
     purchased_dns_unlock_title: "Подтвердите, что это вы",
-    purchased_dns_unlock_description:
-      "Чтобы изменить DNS-записи, подтвердите свою личность. Редактирование останется включённым 15 минут.",
-    purchased_dns_unlock: "Включить редактирование",
-    purchased_dns_unlocked: "Редактирование включено",
-    purchased_dns_unlocked_for: "Редактирование включено ещё {{time}}",
-    purchased_dns_lock: "Выключить редактирование",
     purchased_dns_add: "Добавить запись",
     purchased_dns_add_title: "Добавление записи",
     purchased_dns_edit_title: "Изменение записи",
@@ -8263,12 +8252,8 @@ export const ru = {
       "Вскоре после удаления запись {{type}} для {{name}} перестанет разрешаться.",
     purchased_dns_edit_record: "Изменить запись {{type}} для {{name}}",
     purchased_dns_copy_record: "Копировать значение записи {{type}} для {{name}}",
-    purchased_dns_delete_record: "Удалить запись {{type}} для {{name}}",
-    purchased_dns_read_only: "Только чтение",
-    purchased_dns_mail_group: "Записи Aster Mail",
     purchased_dns_mail_group_tip:
       "Aster управляет этими записями, чтобы ваша почта продолжала работать. Их нельзя изменить или удалить.",
-    purchased_dns_your_records: "Ваши записи",
     purchased_dns_empty: "Вы ещё не добавили ни одной записи.",
     purchased_dns_limit_reached:
       "У этого домена максимальное число записей: {{count}}. Удалите одну, чтобы добавить другую.",
@@ -8349,7 +8334,6 @@ export const ru = {
       "{{message}} Повторите попытку через {{count}} с.",
     purchased_dns_error_retry_in_one: "{{message}} Повторите попытку через {{count}} с.",
     purchased_dns_ttl_seconds: "Секунд: {{count}}",
-    purchased_dns_expired_note: "Редактирование отключено. Изменения ещё не сохранены. Когда вы нажмёте «Сохранить», сначала подтвердите свою личность.",
     purchased_dns_filter_placeholder: "Фильтр записей",
     purchased_dns_filter_no_results: "Нет записей, соответствующих фильтру.",
     purchased_dns_keep_editing: "Продолжить редактирование",
@@ -8357,6 +8341,17 @@ export const ru = {
     purchased_dns_error_generic:
       "Не удалось сохранить изменение. Повторите попытку.",
     purchased_dns_load_failed: "Не удалось загрузить DNS-записи. Повторите попытку.",
+    purchased_dns_records_count: "Записей: {{count}}",
+    purchased_dns_records_count_one: "{{count}} запись",
+    purchased_dns_managed: "Управляется Aster Mail",
+    domain_purchase_exact_match: "Точное совпадение",
+    domain_purchase_included_with: "Включено:",
+    domain_purchase_done_next: "Дальнейшие шаги",
+    domain_purchase_done_address_hint: "Отправляйте и получайте почту на адрес you@{{domain}}.",
+    domain_purchase_done_dns_hint: "Направьте домен на сайт или добавьте другие записи.",
+    domain_purchase_done_registration: "Открыть регистрацию",
+    domain_purchase_done_registration_hint: "Проверьте продление, автопродление и варианты переноса.",
+    purchased_dns_unlock_description: "Чтобы сохранить изменения DNS-записей, подтвердите свою личность. В течение 15 минут повторно спрашивать не будем.",
     domain_purchase_filter_all: "Все",
     domain_purchase_filter_available: "Доступные",
     domain_purchase_filter_taken: "Заняты",

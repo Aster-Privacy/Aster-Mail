@@ -8122,11 +8122,6 @@ export const es = {
     domain_transfer_email_body:
       "Quiero transferir {{domain}} a otro registrador. Envía el código de transferencia a esta dirección.\n\nID del pedido: {{order_id}}\nNuevo registrador:",
     purchased_dns_title: "Registros DNS",
-    purchased_dns_description:
-      "Registros de {{domain}}. Los cambios suelen aplicarse en menos de una hora.",
-    purchased_dns_locked_title: "Edición desactivada",
-    purchased_dns_locked_note:
-      "Puedes ver estos registros, pero ahora mismo no puedes cambiarlos.",
     purchased_dns_lock_frozen:
       "La edición está en pausa para este dominio. Contacta con soporte para obtener más información.",
     purchased_dns_lock_payment:
@@ -8136,12 +8131,6 @@ export const es = {
     purchased_dns_lock_suspended:
       "La edición está desactivada porque este dominio está suspendido.",
     purchased_dns_unlock_title: "Confirma que eres tú",
-    purchased_dns_unlock_description:
-      "Para cambiar los registros DNS, confirma tu identidad. La edición permanece activada durante 15 minutos.",
-    purchased_dns_unlock: "Activar edición",
-    purchased_dns_unlocked: "Edición activada",
-    purchased_dns_unlocked_for: "Edición activada durante {{time}}",
-    purchased_dns_lock: "Desactivar edición",
     purchased_dns_add: "Añadir registro",
     purchased_dns_add_title: "Añadir registro",
     purchased_dns_edit_title: "Editar registro",
@@ -8153,12 +8142,8 @@ export const es = {
       "El registro {{type}} de {{name}} deja de resolverse poco después de eliminarlo.",
     purchased_dns_edit_record: "Editar registro {{type}} de {{name}}",
     purchased_dns_copy_record: "Copiar el valor del registro {{type}} de {{name}}",
-    purchased_dns_delete_record: "Eliminar registro {{type}} de {{name}}",
-    purchased_dns_read_only: "Solo lectura",
-    purchased_dns_mail_group: "Registros de Aster Mail",
     purchased_dns_mail_group_tip:
       "Aster administra estos registros para que tu correo siga funcionando. No puedes editarlos ni eliminarlos.",
-    purchased_dns_your_records: "Tus registros",
     purchased_dns_empty: "Aún no has añadido ningún registro.",
     purchased_dns_limit_reached:
       "Este dominio tiene el máximo de {{count}} registros. Elimina uno para añadir otro.",
@@ -8241,7 +8226,6 @@ export const es = {
       "{{message}} Inténtalo de nuevo en {{count}} segundos.",
     purchased_dns_error_retry_in_one: "{{message}} Inténtalo de nuevo en {{count}} segundo.",
     purchased_dns_ttl_seconds: "{{count}} segundos",
-    purchased_dns_expired_note: "La edición se desactivó. Tus cambios aún no se guardaron. Al hacer clic en Guardar, primero confirmas tu identidad.",
     purchased_dns_filter_placeholder: "Filtrar registros",
     purchased_dns_filter_no_results: "Ningún registro coincide con tu filtro.",
     purchased_dns_keep_editing: "Seguir editando",
@@ -8249,6 +8233,17 @@ export const es = {
     purchased_dns_error_generic:
       "No se pudo guardar el cambio. Inténtalo de nuevo.",
     purchased_dns_load_failed: "No se pudieron cargar los registros DNS. Inténtalo de nuevo.",
+    purchased_dns_records_count: "{{count}} registros",
+    purchased_dns_records_count_one: "{{count}} registro",
+    purchased_dns_managed: "Gestionado por Aster Mail",
+    domain_purchase_exact_match: "Coincidencia exacta",
+    domain_purchase_included_with: "Incluye:",
+    domain_purchase_done_next: "Próximos pasos",
+    domain_purchase_done_address_hint: "Envía y recibe correo en tu@{{domain}}.",
+    domain_purchase_done_dns_hint: "Apunta tu dominio a un sitio web o añade otros registros.",
+    domain_purchase_done_registration: "Ver registro del dominio",
+    domain_purchase_done_registration_hint: "Consulta la renovación, la renovación automática y las opciones de transferencia.",
+    purchased_dns_unlock_description: "Para guardar cambios en tus registros DNS, confirma que eres tú. No se te volverá a pedir durante 15 minutos.",
     domain_purchase_filter_all: "Todos",
     domain_purchase_filter_available: "Disponibles",
     domain_purchase_filter_taken: "Ocupados",

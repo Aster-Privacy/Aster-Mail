@@ -456,6 +456,9 @@ export default function DomainsPage() {
                           on_done={() =>
                             navigate(DOMAINS_MANAGE_PATH, { replace: true })
                           }
+                          on_manage={(id, tab) =>
+                            navigate(domain_manage_path(id, tab))
+                          }
                           on_purchased={() => {}}
                         />
                       )}

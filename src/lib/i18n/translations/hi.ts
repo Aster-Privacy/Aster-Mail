@@ -7323,11 +7323,6 @@ export const hi = {
     domain_transfer_email_body:
       "मैं {{domain}} को दूसरे रजिस्ट्रार पर ट्रांसफ़र करना चाहता/चाहती हूं। ट्रांसफ़र कोड इस पते पर भेजें।\n\nऑर्डर ID: {{order_id}}\nनया रजिस्ट्रार:",
     purchased_dns_title: "DNS रिकॉर्ड",
-    purchased_dns_description:
-      "{{domain}} के रिकॉर्ड। बदलाव आम तौर पर एक घंटे के अंदर लागू हो जाते हैं।",
-    purchased_dns_locked_title: "एडिटिंग बंद है",
-    purchased_dns_locked_note:
-      "आप ये रिकॉर्ड देख सकते हैं, लेकिन अभी इन्हें बदल नहीं सकते।",
     purchased_dns_lock_frozen:
       "इस डोमेन के लिए एडिटिंग रोकी गई है। ज़्यादा जानने के लिए सहायता टीम से संपर्क करें।",
     purchased_dns_lock_payment:
@@ -7336,12 +7331,6 @@ export const hi = {
       "एडिटिंग बंद है क्योंकि इस डोमेन की अवधि खत्म हो गई है। बदलाव करने के लिए इसे रिन्यू करें।",
     purchased_dns_lock_suspended: "एडिटिंग बंद है क्योंकि यह डोमेन निलंबित है।",
     purchased_dns_unlock_title: "पुष्टि करें कि यह आप हैं",
-    purchased_dns_unlock_description:
-      "DNS रिकॉर्ड बदलने के लिए अपनी पहचान की पुष्टि करें। एडिटिंग 15 मिनट तक चालू रहती है।",
-    purchased_dns_unlock: "एडिटिंग चालू करें",
-    purchased_dns_unlocked: "एडिटिंग चालू है",
-    purchased_dns_unlocked_for: "एडिटिंग {{time}} के लिए चालू है",
-    purchased_dns_lock: "एडिटिंग बंद करें",
     purchased_dns_add: "रिकॉर्ड जोड़ें",
     purchased_dns_add_title: "रिकॉर्ड जोड़ें",
     purchased_dns_edit_title: "रिकॉर्ड एडिट करें",
@@ -7353,12 +7342,8 @@ export const hi = {
       "मिटाने के कुछ ही देर बाद {{name}} का {{type}} रिकॉर्ड रिज़ॉल्व होना बंद हो जाता है।",
     purchased_dns_edit_record: "{{name}} का {{type}} रिकॉर्ड एडिट करें",
     purchased_dns_copy_record: "{{name}} के {{type}} रिकॉर्ड का मान कॉपी करें",
-    purchased_dns_delete_record: "{{name}} का {{type}} रिकॉर्ड मिटाएं",
-    purchased_dns_read_only: "सिर्फ़ पढ़ने के लिए",
-    purchased_dns_mail_group: "Aster Mail रिकॉर्ड",
     purchased_dns_mail_group_tip:
       "Aster इन रिकॉर्ड को मैनेज करता है ताकि आपका ईमेल काम करता रहे। आप इन्हें एडिट नहीं कर सकते और न ही मिटा सकते हैं।",
-    purchased_dns_your_records: "आपके रिकॉर्ड",
     purchased_dns_empty: "आपने अभी तक कोई रिकॉर्ड नहीं जोड़ा है।",
     purchased_dns_limit_reached:
       "इस डोमेन में ज़्यादा से ज़्यादा {{count}} रिकॉर्ड हो चुके हैं। नया जोड़ने के लिए एक रिकॉर्ड मिटाएं।",
@@ -7435,7 +7420,6 @@ export const hi = {
       "{{message}} {{count}} सेकंड बाद फिर से कोशिश करें।",
     purchased_dns_error_retry_in_one: "{{message}} {{count}} सेकंड बाद फिर से कोशिश करें।",
     purchased_dns_ttl_seconds: "{{count}} सेकंड",
-    purchased_dns_expired_note: "बदलाव करना बंद हो गया। आपके बदलाव अभी सेव नहीं हुए हैं। सेव करें पर क्लिक करने पर, पहले आप अपनी पहचान की पुष्टि करेंगे।",
     purchased_dns_filter_placeholder: "रिकॉर्ड फ़िल्टर करें",
     purchased_dns_filter_no_results: "कोई भी रिकॉर्ड आपके फ़िल्टर से मेल नहीं खाता।",
     purchased_dns_keep_editing: "बदलाव जारी रखें",
@@ -7443,6 +7427,17 @@ export const hi = {
     purchased_dns_error_generic:
       "आपका बदलाव सेव नहीं हो सका। फिर से कोशिश करें।",
     purchased_dns_load_failed: "DNS रिकॉर्ड लोड नहीं हो सके। फिर से कोशिश करें।",
+    purchased_dns_records_count: "{{count}} रिकॉर्ड",
+    purchased_dns_records_count_one: "{{count}} रिकॉर्ड",
+    purchased_dns_managed: "Aster Mail द्वारा प्रबंधित",
+    domain_purchase_exact_match: "सटीक मिलान",
+    domain_purchase_included_with: "शामिल:",
+    domain_purchase_done_next: "अगले कदम",
+    domain_purchase_done_address_hint: "you@{{domain}} पर ईमेल भेजें और पाएं।",
+    domain_purchase_done_dns_hint: "अपने डोमेन को किसी वेबसाइट से जोड़ें या दूसरे रिकॉर्ड जोड़ें।",
+    domain_purchase_done_registration: "रजिस्ट्रेशन देखें",
+    domain_purchase_done_registration_hint: "रिन्यूअल, ऑटो-रिन्यू और ट्रांसफ़र के विकल्प देखें।",
+    purchased_dns_unlock_description: "अपने DNS रिकॉर्ड में बदलाव सेव करने के लिए अपनी पहचान की पुष्टि करें। 15 मिनट तक दोबारा नहीं पूछा जाएगा।",
     domain_purchase_filter_all: "सभी",
     domain_purchase_filter_available: "उपलब्ध",
     domain_purchase_filter_taken: "लिया जा चुका है",

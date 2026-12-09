@@ -166,7 +166,7 @@ describe("domain purchase search results", () => {
 
     const continue_button = Array.from(
       spotlight()!.querySelectorAll("button"),
-    ).find((node) => node.textContent === "common.continue");
+    ).find((node) => node.textContent === "settings.domain_purchase_buy_action");
 
     await act(async () => {
       continue_button!.click();

@@ -23,6 +23,7 @@ import { motion } from "framer-motion";
 import {
   ArrowPathIcon,
   CheckIcon,
+  ChevronRightIcon,
   MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
 import {
@@ -96,7 +97,7 @@ import {
 } from "@/services/api/domains";
 import type {} from "@/services/api/client";
 import { checked_payment_url } from "@/lib/payment_url";
-import { open_payment_url } from "@/services/api/billing";
+import { format_price, open_payment_url } from "@/services/api/billing";
 import { open_external } from "@/utils/open_link";
 import { is_tauri_env } from "@/services/api/client/helpers";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -162,6 +163,17 @@ function PurchaseSteps({
   );
 }
 
+const DONE_DIVIDER =
+  "1px solid color-mix(in srgb, var(--text-primary) 8%, transparent)";
+
+function format_done_day(value: string): string {
+  return new Date(value).toLocaleDateString(app_locale(), {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 const STATE_DOMAIN =
   "mt-2 max-w-full break-all text-[28px] font-semibold leading-tight tracking-tight text-txt-primary";
 
@@ -171,6 +183,7 @@ export function DomainPurchaseFlow({
   on_done,
   on_purchased,
   on_create_address,
+  on_manage,
   hide_hero = false,
 }: DomainPurchaseFlowProps) {
   const { t } = use_i18n();
@@ -705,33 +718,129 @@ export function DomainPurchaseFlow({
                 </Button>
               </div>
             </div>
-          ) : complete ? (
+          ) : complete && order ? (
             <motion.div
-              animate={{ opacity: 1 }}
-              className={CENTERED_STATE}
-              initial={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              animate={{ opacity: 1, transform: "translateY(0px)" }}
+              data-testid="domain-purchase-done"
+              initial={{ opacity: 0, transform: "translateY(4px)" }}
+              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             >
-              <p className="text-[13px] font-medium text-[var(--color-success)]">
+              <p className="flex items-center gap-2 text-[13px] font-medium text-[var(--color-success)]">
+                <CheckIcon aria-hidden="true" className="h-4 w-4" />
                 {t("settings.domain_purchase_step_done")}
               </p>
-              <p className={STATE_DOMAIN}>{order?.domain}</p>
-              <p className="mt-3 max-w-[48ch] text-sm text-txt-secondary">
+              <h2 className="mt-2 break-all text-[28px] font-semibold leading-tight tracking-tight text-txt-primary">
+                {order.domain}
+              </h2>
+              <p className="mt-2 max-w-[52ch] text-sm text-txt-secondary">
                 {t("settings.domain_purchase_done_note")}
               </p>
-              <p className="mt-2 max-w-[48ch] text-xs leading-relaxed text-txt-muted">
+
+              <dl
+                className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 py-4 @lg:grid-cols-3"
+                style={{ borderTop: DONE_DIVIDER, borderBottom: DONE_DIVIDER }}
+              >
+                {order.expires_at && (
+                  <div>
+                    <dt className="text-[12px] text-txt-muted">
+                      {t("settings.domain_purchase_manage_expires")}
+                    </dt>
+                    <dd className="mt-0.5 text-[14px] font-medium text-txt-primary">
+                      {format_done_day(order.expires_at)}
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt className="text-[12px] text-txt-muted">
+                    {t("settings.domain_purchase_manage_term")}
+                  </dt>
+                  <dd className="mt-0.5 text-[14px] font-medium text-txt-primary">
+                    {order.years === 1
+                      ? t("settings.domain_purchase_one_year")
+                      : t("settings.domain_purchase_n_years", {
+                          count: order.years,
+                        })}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[12px] text-txt-muted">
+                    {t("settings.domain_purchase_manage_paid")}
+                  </dt>
+                  <dd className="mt-0.5 text-[14px] font-medium tabular-nums text-txt-primary">
+                    {format_price(order.price_cents, order.currency)}
+                  </dd>
+                </div>
+              </dl>
+
+              <h3 className="mt-6 text-[13px] font-semibold text-txt-primary">
+                {t("settings.domain_purchase_done_next")}
+              </h3>
+              <ul className="mt-2">
+                {[
+                  on_create_address && {
+                    key: "address",
+                    title: t("settings.domain_purchase_create_first_address"),
+                    hint: t("settings.domain_purchase_done_address_hint", {
+                      domain: order.domain,
+                    }),
+                    action: on_create_address,
+                  },
+                  on_manage && {
+                    key: "dns",
+                    title: t("settings.domain_purchase_manage_dns"),
+                    hint: t("settings.domain_purchase_done_dns_hint"),
+                    action: () => on_manage(order.id, "dns"),
+                  },
+                  on_manage && {
+                    key: "registration",
+                    title: t("settings.domain_purchase_done_registration"),
+                    hint: t("settings.domain_purchase_done_registration_hint"),
+                    action: () => on_manage(order.id, "registration"),
+                  },
+                ]
+                  .filter(
+                    (
+                      step,
+                    ): step is {
+                      key: string;
+                      title: string;
+                      hint: string;
+                      action: () => void;
+                    } => !!step,
+                  )
+                  .map((step, index) => (
+                    <li
+                      key={step.key}
+                      style={{ borderTop: index > 0 ? DONE_DIVIDER : "none" }}
+                    >
+                      <button
+                        className="group -mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-[var(--aster-radius-control)] px-2 py-3 text-start outline-none transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--aster-field-hover)] active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+                        data-testid={`domain-purchase-next-${step.key}`}
+                        type="button"
+                        onClick={step.action}
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14px] font-medium text-txt-primary">
+                            {step.title}
+                          </span>
+                          <span className="mt-0.5 block text-[12.5px] text-txt-muted">
+                            {step.hint}
+                          </span>
+                        </span>
+                        <ChevronRightIcon
+                          aria-hidden="true"
+                          className="h-4 w-4 shrink-0 text-txt-muted transition-colors group-hover:text-txt-primary"
+                        />
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+
+              <p className="mt-4 text-xs leading-relaxed text-txt-muted">
                 {t("settings.domain_purchase_done_warmup")}
               </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-                {on_create_address && (
-                  <Button variant="depth" onClick={on_create_address}>
-                    {t("settings.domain_purchase_create_first_address")}
-                  </Button>
-                )}
-                <Button
-                  variant={on_create_address ? "ghost" : "depth"}
-                  onClick={on_done}
-                >
+              <div className="mt-6 flex justify-end">
+                <Button variant="secondary" onClick={on_done}>
                   {t("common.done")}
                 </Button>
               </div>

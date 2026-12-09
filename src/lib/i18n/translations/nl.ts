@@ -7947,11 +7947,6 @@ export const nl = {
     domain_transfer_email_body:
       "Ik wil {{domain}} naar een andere registrar verhuizen. Stuur de verhuiscode naar dit adres.\n\nBestelnummer: {{order_id}}\nNieuwe registrar:",
     purchased_dns_title: "DNS-records",
-    purchased_dns_description:
-      "Records voor {{domain}}. Wijzigingen worden meestal binnen een uur actief.",
-    purchased_dns_locked_title: "Bewerken staat uit",
-    purchased_dns_locked_note:
-      "Je kunt deze records bekijken, maar je kunt ze nu niet wijzigen.",
     purchased_dns_lock_frozen:
       "Bewerken is gepauzeerd voor dit domein. Neem contact op met support voor meer informatie.",
     purchased_dns_lock_payment:
@@ -7961,12 +7956,6 @@ export const nl = {
     purchased_dns_lock_suspended:
       "Bewerken staat uit omdat dit domein is opgeschort.",
     purchased_dns_unlock_title: "Bevestig dat jij het bent",
-    purchased_dns_unlock_description:
-      "Bevestig je identiteit om DNS-records te wijzigen. Bewerken blijft 15 minuten aan.",
-    purchased_dns_unlock: "Bewerken inschakelen",
-    purchased_dns_unlocked: "Bewerken staat aan",
-    purchased_dns_unlocked_for: "Bewerken staat aan voor {{time}}",
-    purchased_dns_lock: "Bewerken uitschakelen",
     purchased_dns_add: "Record toevoegen",
     purchased_dns_add_title: "Record toevoegen",
     purchased_dns_edit_title: "Record bewerken",
@@ -7978,12 +7967,8 @@ export const nl = {
       "Het {{type}}-record voor {{name}} wordt kort na het verwijderen niet meer opgelost.",
     purchased_dns_edit_record: "{{type}}-record voor {{name}} bewerken",
     purchased_dns_copy_record: "Waarde van {{type}}-record voor {{name}} kopiëren",
-    purchased_dns_delete_record: "{{type}}-record voor {{name}} verwijderen",
-    purchased_dns_read_only: "Alleen-lezen",
-    purchased_dns_mail_group: "Aster Mail-records",
     purchased_dns_mail_group_tip:
       "Aster beheert deze records zodat je e-mail blijft werken. Je kunt ze niet bewerken of verwijderen.",
-    purchased_dns_your_records: "Jouw records",
     purchased_dns_empty: "Je hebt nog geen records toegevoegd.",
     purchased_dns_limit_reached:
       "Dit domein heeft het maximum van {{count}} records. Verwijder er een om een nieuwe toe te voegen.",
@@ -8063,7 +8048,6 @@ export const nl = {
       "{{message}} Probeer het over {{count}} seconden opnieuw.",
     purchased_dns_error_retry_in_one: "{{message}} Probeer het over {{count}} seconde opnieuw.",
     purchased_dns_ttl_seconds: "{{count}} seconden",
-    purchased_dns_expired_note: "Bewerken is uitgeschakeld. Je wijzigingen zijn nog niet opgeslagen. Als je op Opslaan klikt, bevestig je eerst dat jij het bent.",
     purchased_dns_filter_placeholder: "Records filteren",
     purchased_dns_filter_no_results: "Geen records komen overeen met je filter.",
     purchased_dns_keep_editing: "Doorgaan met bewerken",
@@ -8071,6 +8055,17 @@ export const nl = {
     purchased_dns_error_generic:
       "Je wijziging kan niet worden opgeslagen. Probeer het opnieuw.",
     purchased_dns_load_failed: "Kan DNS-records niet laden. Probeer het opnieuw.",
+    purchased_dns_records_count: "{{count}} records",
+    purchased_dns_records_count_one: "{{count}} record",
+    purchased_dns_managed: "Beheerd door Aster Mail",
+    domain_purchase_exact_match: "Exacte overeenkomst",
+    domain_purchase_included_with: "Inbegrepen:",
+    domain_purchase_done_next: "Volgende stappen",
+    domain_purchase_done_address_hint: "Verstuur en ontvang e-mail op jij@{{domain}}.",
+    domain_purchase_done_dns_hint: "Verwijs je domein naar een website of voeg andere records toe.",
+    domain_purchase_done_registration: "Registratie bekijken",
+    domain_purchase_done_registration_hint: "Bekijk verlenging, automatisch verlengen en verhuisopties.",
+    purchased_dns_unlock_description: "Bevestig je identiteit om wijzigingen in je DNS-records op te slaan. Dit wordt 15 minuten niet opnieuw gevraagd.",
     domain_purchase_filter_all: "Alle",
     domain_purchase_filter_available: "Beschikbaar",
     domain_purchase_filter_taken: "Bezet",

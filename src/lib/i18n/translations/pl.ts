@@ -8160,11 +8160,6 @@ export const pl = {
     domain_transfer_email_body:
       "Chcę przenieść {{domain}} do innego rejestratora. Wyślij kod transferu na ten adres.\n\nID zamówienia: {{order_id}}\nNowy rejestrator:",
     purchased_dns_title: "Rekordy DNS",
-    purchased_dns_description:
-      "Rekordy dla {{domain}}. Zmiany zwykle zaczynają działać w ciągu godziny.",
-    purchased_dns_locked_title: "Edycja jest wyłączona",
-    purchased_dns_locked_note:
-      "Możesz przeglądać te rekordy, ale obecnie nie możesz ich zmieniać.",
     purchased_dns_lock_frozen:
       "Edycja tej domeny jest wstrzymana. Aby dowiedzieć się więcej, skontaktuj się z pomocą.",
     purchased_dns_lock_payment:
@@ -8174,12 +8169,6 @@ export const pl = {
     purchased_dns_lock_suspended:
       "Edycja jest wyłączona, ponieważ ta domena jest zawieszona.",
     purchased_dns_unlock_title: "Potwierdź swoją tożsamość",
-    purchased_dns_unlock_description:
-      "Aby zmienić rekordy DNS, potwierdź swoją tożsamość. Edycja pozostanie włączona przez 15 minut.",
-    purchased_dns_unlock: "Włącz edycję",
-    purchased_dns_unlocked: "Edycja jest włączona",
-    purchased_dns_unlocked_for: "Edycja włączona jeszcze przez {{time}}",
-    purchased_dns_lock: "Wyłącz edycję",
     purchased_dns_add: "Dodaj rekord",
     purchased_dns_add_title: "Dodaj rekord",
     purchased_dns_edit_title: "Edytuj rekord",
@@ -8191,12 +8180,8 @@ export const pl = {
       "Rekord {{type}} dla {{name}} przestanie być rozwiązywany wkrótce po usunięciu.",
     purchased_dns_edit_record: "Edytuj rekord {{type}} dla {{name}}",
     purchased_dns_copy_record: "Kopiuj wartość rekordu {{type}} dla {{name}}",
-    purchased_dns_delete_record: "Usuń rekord {{type}} dla {{name}}",
-    purchased_dns_read_only: "Tylko do odczytu",
-    purchased_dns_mail_group: "Rekordy Aster Mail",
     purchased_dns_mail_group_tip:
       "Aster zarządza tymi rekordami, aby Twoja poczta działała. Nie możesz ich edytować ani usuwać.",
-    purchased_dns_your_records: "Twoje rekordy",
     purchased_dns_empty: "Nie dodano jeszcze żadnych rekordów.",
     purchased_dns_limit_reached:
       "Ta domena ma maksymalną liczbę rekordów ({{count}}). Usuń jeden, aby dodać kolejny.",
@@ -8274,7 +8259,6 @@ export const pl = {
       "{{message}} Spróbuj ponownie za {{count}} s.",
     purchased_dns_error_retry_in_one: "{{message}} Spróbuj ponownie za {{count}} s.",
     purchased_dns_ttl_seconds: "{{count}} s",
-    purchased_dns_expired_note: "Edycja została wyłączona. Zmiany nie zostały jeszcze zapisane. Po kliknięciu Zapisz najpierw potwierdzisz swoją tożsamość.",
     purchased_dns_filter_placeholder: "Filtruj rekordy",
     purchased_dns_filter_no_results: "Żaden rekord nie pasuje do filtru.",
     purchased_dns_keep_editing: "Kontynuuj edycję",
@@ -8282,6 +8266,17 @@ export const pl = {
     purchased_dns_error_generic:
       "Nie udało się zapisać zmiany. Spróbuj ponownie.",
     purchased_dns_load_failed: "Nie udało się wczytać rekordów DNS. Spróbuj ponownie.",
+    purchased_dns_records_count: "Rekordy: {{count}}",
+    purchased_dns_records_count_one: "{{count}} rekord",
+    purchased_dns_managed: "Zarządzane przez Aster Mail",
+    domain_purchase_exact_match: "Dokładne dopasowanie",
+    domain_purchase_included_with: "W zestawie:",
+    domain_purchase_done_next: "Kolejne kroki",
+    domain_purchase_done_address_hint: "Wysyłaj i odbieraj pocztę na adres ty@{{domain}}.",
+    domain_purchase_done_dns_hint: "Skieruj domenę na stronę internetową lub dodaj inne rekordy.",
+    domain_purchase_done_registration: "Zobacz rejestrację",
+    domain_purchase_done_registration_hint: "Sprawdź odnowienie, automatyczne odnawianie i opcje transferu.",
+    purchased_dns_unlock_description: "Aby zapisać zmiany w rekordach DNS, potwierdź swoją tożsamość. Przez 15 minut nie zobaczysz ponownie tej prośby.",
     domain_purchase_filter_all: "Wszystkie",
     domain_purchase_filter_available: "Dostępne",
     domain_purchase_filter_taken: "Zajęte",

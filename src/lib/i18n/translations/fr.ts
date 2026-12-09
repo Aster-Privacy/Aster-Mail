@@ -8193,11 +8193,6 @@ export const fr = {
     domain_transfer_email_body:
       "Je souhaite transférer {{domain}} vers un autre bureau d'enregistrement. Envoyez le code de transfert à cette adresse.\n\nNuméro de commande : {{order_id}}\nNouveau bureau d'enregistrement :",
     purchased_dns_title: "Enregistrements DNS",
-    purchased_dns_description:
-      "Enregistrements de {{domain}}. Les modifications prennent généralement effet en moins d'une heure.",
-    purchased_dns_locked_title: "Modification désactivée",
-    purchased_dns_locked_note:
-      "Vous pouvez consulter ces enregistrements, mais vous ne pouvez pas les modifier pour le moment.",
     purchased_dns_lock_frozen:
       "La modification est suspendue pour ce domaine. Contactez l'assistance pour en savoir plus.",
     purchased_dns_lock_payment:
@@ -8207,12 +8202,6 @@ export const fr = {
     purchased_dns_lock_suspended:
       "La modification est désactivée, car ce domaine est suspendu.",
     purchased_dns_unlock_title: "Confirmez votre identité",
-    purchased_dns_unlock_description:
-      "Pour modifier les enregistrements DNS, confirmez votre identité. La modification reste activée pendant 15 minutes.",
-    purchased_dns_unlock: "Activer la modification",
-    purchased_dns_unlocked: "Modification activée",
-    purchased_dns_unlocked_for: "Modification activée pendant {{time}}",
-    purchased_dns_lock: "Désactiver la modification",
     purchased_dns_add: "Ajouter un enregistrement",
     purchased_dns_add_title: "Ajouter un enregistrement",
     purchased_dns_edit_title: "Modifier l'enregistrement",
@@ -8224,13 +8213,8 @@ export const fr = {
       "L'enregistrement {{type}} de {{name}} cesse d'être résolu peu après sa suppression.",
     purchased_dns_edit_record: "Modifier l'enregistrement {{type}} de {{name}}",
     purchased_dns_copy_record: "Copier la valeur de l'enregistrement {{type}} pour {{name}}",
-    purchased_dns_delete_record:
-      "Supprimer l'enregistrement {{type}} de {{name}}",
-    purchased_dns_read_only: "Lecture seule",
-    purchased_dns_mail_group: "Enregistrements Aster Mail",
     purchased_dns_mail_group_tip:
       "Aster gère ces enregistrements pour que votre messagerie continue de fonctionner. Vous ne pouvez pas les modifier ni les supprimer.",
-    purchased_dns_your_records: "Vos enregistrements",
     purchased_dns_empty: "Vous n'avez encore ajouté aucun enregistrement.",
     purchased_dns_limit_reached:
       "Ce domaine a atteint le maximum de {{count}} enregistrements. Supprimez-en un pour en ajouter un autre.",
@@ -8314,7 +8298,6 @@ export const fr = {
       "{{message}} Réessayez dans {{count}} secondes.",
     purchased_dns_error_retry_in_one: "{{message}} Réessayez dans {{count}} seconde.",
     purchased_dns_ttl_seconds: "{{count}} secondes",
-    purchased_dns_expired_note: "La modification a été désactivée. Vos changements ne sont pas encore enregistrés. Lorsque vous cliquez sur Enregistrer, vous confirmez d'abord votre identité.",
     purchased_dns_filter_placeholder: "Filtrer les enregistrements",
     purchased_dns_filter_no_results: "Aucun enregistrement ne correspond à votre filtre.",
     purchased_dns_keep_editing: "Continuer la modification",
@@ -8322,6 +8305,17 @@ export const fr = {
     purchased_dns_error_generic:
       "Impossible d'enregistrer votre modification. Réessayez.",
     purchased_dns_load_failed: "Impossible de charger les enregistrements DNS. Réessayez.",
+    purchased_dns_records_count: "{{count}} enregistrements",
+    purchased_dns_records_count_one: "{{count}} enregistrement",
+    purchased_dns_managed: "Géré par Aster Mail",
+    domain_purchase_exact_match: "Correspondance exacte",
+    domain_purchase_included_with: "Inclus :",
+    domain_purchase_done_next: "Étapes suivantes",
+    domain_purchase_done_address_hint: "Envoyez et recevez des e-mails à vous@{{domain}}.",
+    domain_purchase_done_dns_hint: "Faites pointer votre domaine vers un site web ou ajoutez d'autres enregistrements.",
+    domain_purchase_done_registration: "Voir l'enregistrement",
+    domain_purchase_done_registration_hint: "Consultez le renouvellement, le renouvellement automatique et les options de transfert.",
+    purchased_dns_unlock_description: "Pour enregistrer les modifications de vos enregistrements DNS, confirmez votre identité. Elle ne vous sera plus demandée pendant 15 minutes.",
     domain_purchase_filter_all: "Tous",
     domain_purchase_filter_available: "Disponibles",
     domain_purchase_filter_taken: "Pris",

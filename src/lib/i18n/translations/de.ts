@@ -7889,11 +7889,6 @@ export const de = {
     domain_transfer_email_body:
       "Ich möchte {{domain}} zu einem anderen Registrar übertragen. Senden Sie den Transfercode an diese Adresse.\n\nBestell-ID: {{order_id}}\nNeuer Registrar:",
     purchased_dns_title: "DNS-Einträge",
-    purchased_dns_description:
-      "Einträge für {{domain}}. Änderungen werden in der Regel innerhalb einer Stunde wirksam.",
-    purchased_dns_locked_title: "Bearbeitung ist deaktiviert",
-    purchased_dns_locked_note:
-      "Sie können diese Einträge ansehen, aber derzeit nicht ändern.",
     purchased_dns_lock_frozen:
       "Die Bearbeitung ist für diese Domain pausiert. Wenden Sie sich für weitere Informationen an den Support.",
     purchased_dns_lock_payment:
@@ -7903,12 +7898,6 @@ export const de = {
     purchased_dns_lock_suspended:
       "Die Bearbeitung ist deaktiviert, weil diese Domain gesperrt ist.",
     purchased_dns_unlock_title: "Identität bestätigen",
-    purchased_dns_unlock_description:
-      "Um DNS-Einträge zu ändern, bestätigen Sie Ihre Identität. Die Bearbeitung bleibt 15 Minuten lang aktiviert.",
-    purchased_dns_unlock: "Bearbeitung aktivieren",
-    purchased_dns_unlocked: "Bearbeitung ist aktiviert",
-    purchased_dns_unlocked_for: "Bearbeitung ist für {{time}} aktiviert",
-    purchased_dns_lock: "Bearbeitung deaktivieren",
     purchased_dns_add: "Eintrag hinzufügen",
     purchased_dns_add_title: "Eintrag hinzufügen",
     purchased_dns_edit_title: "Eintrag bearbeiten",
@@ -7920,12 +7909,8 @@ export const de = {
       "Der {{type}}-Eintrag für {{name}} wird kurz nach dem Löschen nicht mehr aufgelöst.",
     purchased_dns_edit_record: "{{type}}-Eintrag für {{name}} bearbeiten",
     purchased_dns_copy_record: "Wert des {{type}}-Eintrags für {{name}} kopieren",
-    purchased_dns_delete_record: "{{type}}-Eintrag für {{name}} löschen",
-    purchased_dns_read_only: "Schreibgeschützt",
-    purchased_dns_mail_group: "Aster Mail-Einträge",
     purchased_dns_mail_group_tip:
       "Aster verwaltet diese Einträge, damit Ihre E-Mail weiter funktioniert. Sie können sie nicht bearbeiten oder löschen.",
-    purchased_dns_your_records: "Ihre Einträge",
     purchased_dns_empty: "Sie haben noch keine Einträge hinzugefügt.",
     purchased_dns_limit_reached:
       "Diese Domain hat die maximale Anzahl von {{count}} Einträgen. Löschen Sie einen, um einen weiteren hinzuzufügen.",
@@ -8010,7 +7995,6 @@ export const de = {
       "{{message}} Versuchen Sie es in {{count}} Sekunden erneut.",
     purchased_dns_error_retry_in_one: "{{message}} Versuchen Sie es in {{count}} Sekunde erneut.",
     purchased_dns_ttl_seconds: "{{count}} Sekunden",
-    purchased_dns_expired_note: "Die Bearbeitung wurde beendet. Ihre Änderungen sind noch nicht gespeichert. Wenn Sie auf Speichern klicken, bestätigen Sie zuerst Ihre Identität.",
     purchased_dns_filter_placeholder: "Einträge filtern",
     purchased_dns_filter_no_results: "Keine Einträge entsprechen Ihrem Filter.",
     purchased_dns_keep_editing: "Weiter bearbeiten",
@@ -8018,6 +8002,17 @@ export const de = {
     purchased_dns_error_generic:
       "Ihre Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     purchased_dns_load_failed: "DNS-Einträge konnten nicht geladen werden. Versuche es noch einmal.",
+    purchased_dns_records_count: "{{count}} Einträge",
+    purchased_dns_records_count_one: "{{count}} Eintrag",
+    purchased_dns_managed: "Von Aster Mail verwaltet",
+    domain_purchase_exact_match: "Exakter Treffer",
+    domain_purchase_included_with: "Inklusive:",
+    domain_purchase_done_next: "Nächste Schritte",
+    domain_purchase_done_address_hint: "Senden und empfangen Sie E-Mails unter du@{{domain}}.",
+    domain_purchase_done_dns_hint: "Verbinden Sie Ihre Domain mit einer Website oder fügen Sie weitere Einträge hinzu.",
+    domain_purchase_done_registration: "Registrierung anzeigen",
+    domain_purchase_done_registration_hint: "Verlängerung, automatische Verlängerung und Transfer prüfen.",
+    purchased_dns_unlock_description: "Bestätigen Sie Ihre Identität, um Änderungen an Ihren DNS-Einträgen zu speichern. Sie werden 15 Minuten lang nicht erneut gefragt.",
     domain_purchase_filter_all: "Alle",
     domain_purchase_filter_available: "Verfügbar",
     domain_purchase_filter_taken: "Vergeben",

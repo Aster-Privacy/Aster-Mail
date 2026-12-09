@@ -6241,11 +6241,6 @@ export const it = {
     domain_transfer_email_body:
       "Voglio trasferire {{domain}} a un altro registrar. Invia il codice di trasferimento a questo indirizzo.\n\nID ordine: {{order_id}}\nNuovo registrar:",
     purchased_dns_title: "Record DNS",
-    purchased_dns_description:
-      "Record per {{domain}}. Le modifiche di solito diventano effettive entro un'ora.",
-    purchased_dns_locked_title: "Modifica disattivata",
-    purchased_dns_locked_note:
-      "Puoi visualizzare questi record, ma al momento non puoi modificarli.",
     purchased_dns_lock_frozen:
       "La modifica è sospesa per questo dominio. Contatta l'assistenza per saperne di più.",
     purchased_dns_lock_payment:
@@ -6255,12 +6250,6 @@ export const it = {
     purchased_dns_lock_suspended:
       "La modifica è disattivata perché questo dominio è sospeso.",
     purchased_dns_unlock_title: "Conferma la tua identità",
-    purchased_dns_unlock_description:
-      "Per modificare i record DNS, conferma la tua identità. La modifica resta attiva per 15 minuti.",
-    purchased_dns_unlock: "Attiva modifica",
-    purchased_dns_unlocked: "Modifica attiva",
-    purchased_dns_unlocked_for: "Modifica attiva per {{time}}",
-    purchased_dns_lock: "Disattiva modifica",
     purchased_dns_add: "Aggiungi record",
     purchased_dns_add_title: "Aggiungi record",
     purchased_dns_edit_title: "Modifica record",
@@ -6272,12 +6261,8 @@ export const it = {
       "Il record {{type}} per {{name}} smette di risolversi poco dopo l'eliminazione.",
     purchased_dns_edit_record: "Modifica record {{type}} per {{name}}",
     purchased_dns_copy_record: "Copia il valore del record {{type}} per {{name}}",
-    purchased_dns_delete_record: "Elimina record {{type}} per {{name}}",
-    purchased_dns_read_only: "Sola lettura",
-    purchased_dns_mail_group: "Record di Aster Mail",
     purchased_dns_mail_group_tip:
       "Aster gestisce questi record per far funzionare la tua email. Non puoi modificarli né eliminarli.",
-    purchased_dns_your_records: "I tuoi record",
     purchased_dns_empty: "Non hai ancora aggiunto nessun record.",
     purchased_dns_limit_reached:
       "Questo dominio ha raggiunto il massimo di {{count}} record. Eliminane uno per aggiungerne un altro.",
@@ -6358,13 +6343,23 @@ export const it = {
       "{{message}} Riprova tra {{count}} secondi.",
     purchased_dns_error_retry_in_one: "{{message}} Riprova tra {{count}} secondo.",
     purchased_dns_ttl_seconds: "{{count}} secondi",
-    purchased_dns_expired_note: "La modifica è stata disattivata. Le modifiche non sono ancora salvate. Quando fai clic su Salva, confermi prima la tua identità.",
     purchased_dns_filter_placeholder: "Filtra record",
     purchased_dns_filter_no_results: "Nessun record corrisponde al filtro.",
     purchased_dns_keep_editing: "Continua a modificare",
     purchased_dns_error_unlock_failed: "Impossibile attivare la modifica. Riprova.",
     purchased_dns_error_generic: "Impossibile salvare la modifica. Riprova.",
     purchased_dns_load_failed: "Impossibile caricare i record DNS. Riprova.",
+    purchased_dns_records_count: "{{count}} record",
+    purchased_dns_records_count_one: "{{count}} record",
+    purchased_dns_managed: "Gestito da Aster Mail",
+    domain_purchase_exact_match: "Corrispondenza esatta",
+    domain_purchase_included_with: "Incluso:",
+    domain_purchase_done_next: "Passaggi successivi",
+    domain_purchase_done_address_hint: "Invia e ricevi email su tu@{{domain}}.",
+    domain_purchase_done_dns_hint: "Collega il dominio a un sito web o aggiungi altri record.",
+    domain_purchase_done_registration: "Visualizza registrazione",
+    domain_purchase_done_registration_hint: "Controlla il rinnovo, il rinnovo automatico e le opzioni di trasferimento.",
+    purchased_dns_unlock_description: "Per salvare le modifiche ai record DNS, conferma la tua identità. Non ti verrà richiesto di nuovo per 15 minuti.",
     domain_purchase_filter_all: "Tutti",
     domain_purchase_filter_available: "Disponibili",
     domain_purchase_filter_taken: "Occupati",

@@ -7930,11 +7930,6 @@ export const tr = {
     domain_transfer_email_body:
       "{{domain}} alan adını başka bir kayıt kuruluşuna aktarmak istiyorum. Aktarım kodunu bu adrese gönderin.\n\nSipariş kimliği: {{order_id}}\nYeni kayıt kuruluşu:",
     purchased_dns_title: "DNS kayıtları",
-    purchased_dns_description:
-      "{{domain}} için kayıtlar. Değişiklikler genellikle bir saat içinde geçerli olur.",
-    purchased_dns_locked_title: "Düzenleme kapalı",
-    purchased_dns_locked_note:
-      "Bu kayıtları görüntüleyebilirsiniz ancak şu anda değiştiremezsiniz.",
     purchased_dns_lock_frozen:
       "Bu alan adı için düzenleme duraklatıldı. Daha fazla bilgi için destek ile iletişime geçin.",
     purchased_dns_lock_payment:
@@ -7944,12 +7939,6 @@ export const tr = {
     purchased_dns_lock_suspended:
       "Bu alan adı askıya alındığı için düzenleme kapalı.",
     purchased_dns_unlock_title: "Kimliğinizi doğrulayın",
-    purchased_dns_unlock_description:
-      "DNS kayıtlarını değiştirmek için kimliğinizi doğrulayın. Düzenleme 15 dakika boyunca açık kalır.",
-    purchased_dns_unlock: "Düzenlemeyi aç",
-    purchased_dns_unlocked: "Düzenleme açık",
-    purchased_dns_unlocked_for: "Düzenleme {{time}} boyunca açık",
-    purchased_dns_lock: "Düzenlemeyi kapat",
     purchased_dns_add: "Kayıt ekle",
     purchased_dns_add_title: "Kayıt ekle",
     purchased_dns_edit_title: "Kaydı düzenle",
@@ -7961,12 +7950,8 @@ export const tr = {
       "{{name}} için {{type}} kaydı, sildikten kısa süre sonra çözümlenmez.",
     purchased_dns_edit_record: "{{name}} için {{type}} kaydını düzenle",
     purchased_dns_copy_record: "{{name}} için {{type}} kaydının değerini kopyala",
-    purchased_dns_delete_record: "{{name}} için {{type}} kaydını sil",
-    purchased_dns_read_only: "Salt okunur",
-    purchased_dns_mail_group: "Aster Mail kayıtları",
     purchased_dns_mail_group_tip:
       "E-postanızın çalışmaya devam etmesi için bu kayıtları Aster yönetir. Bunları düzenleyemez veya silemezsiniz.",
-    purchased_dns_your_records: "Kayıtlarınız",
     purchased_dns_empty: "Henüz kayıt eklemediniz.",
     purchased_dns_limit_reached:
       "Bu alan adı en fazla {{count}} kayıt sınırına ulaştı. Yeni bir kayıt eklemek için birini silin.",
@@ -8046,7 +8031,6 @@ export const tr = {
       "{{message}} {{count}} saniye sonra tekrar deneyin.",
     purchased_dns_error_retry_in_one: "{{message}} {{count}} saniye sonra tekrar deneyin.",
     purchased_dns_ttl_seconds: "{{count}} saniye",
-    purchased_dns_expired_note: "Düzenleme kapatıldı. Değişiklikleriniz henüz kaydedilmedi. Kaydet'i tıkladığınızda önce kimliğinizi doğrularsınız.",
     purchased_dns_filter_placeholder: "Kayıtları filtrele",
     purchased_dns_filter_no_results: "Filtrenizle eşleşen kayıt yok.",
     purchased_dns_keep_editing: "Düzenlemeye devam et",
@@ -8054,6 +8038,17 @@ export const tr = {
     purchased_dns_error_generic:
       "Değişikliğiniz kaydedilemedi. Tekrar deneyin.",
     purchased_dns_load_failed: "DNS kayıtları yüklenemedi. Tekrar deneyin.",
+    purchased_dns_records_count: "{{count}} kayıt",
+    purchased_dns_records_count_one: "{{count}} kayıt",
+    purchased_dns_managed: "Aster Mail tarafından yönetilir",
+    domain_purchase_exact_match: "Tam eşleşme",
+    domain_purchase_included_with: "Dahil:",
+    domain_purchase_done_next: "Sonraki adımlar",
+    domain_purchase_done_address_hint: "you@{{domain}} adresinde e-posta gönderin ve alın.",
+    domain_purchase_done_dns_hint: "Alan adınızı bir web sitesine yönlendirin veya başka kayıtlar ekleyin.",
+    domain_purchase_done_registration: "Kaydı görüntüle",
+    domain_purchase_done_registration_hint: "Yenileme, otomatik yenileme ve transfer seçeneklerini kontrol edin.",
+    purchased_dns_unlock_description: "DNS kayıtlarınızdaki değişiklikleri kaydetmek için kimliğinizi doğrulayın. 15 dakika boyunca tekrar sorulmaz.",
     domain_purchase_filter_all: "Tümü",
     domain_purchase_filter_available: "Uygun",
     domain_purchase_filter_taken: "Alınmış",
