@@ -8035,6 +8035,15 @@ export const es = {
     domain_purchase_manage_support_note:
       "Si tienes preguntas sobre la facturación o un reembolso, contacta con soporte.",
     domain_purchase_manage_support_subject: "Ayuda con {{domain}}",
+    domain_manage_tab_registration: "Registro",
+    domain_manage_summary_renews: "Activo hasta el {{date}}. Se renueva automáticamente.",
+    domain_manage_summary_expires: "Activo hasta el {{date}}. Renuévalo antes para conservarlo.",
+    domain_manage_summary_lapsed: "Caducó el {{date}}.",
+    domain_manage_dns_note: "Añade registros para tu sitio web, verificaciones y otros servicios. Los cambios suelen aplicarse en menos de una hora.",
+    domain_manage_dns_unavailable: "Aster no aloja el DNS de este dominio, así que gestiona sus registros donde lo registraste.",
+    domain_manage_open_mail_setup: "Abrir configuración de correo",
+    domain_manage_renew_title: "Renovar ahora",
+    domain_manage_renew_hint: "Paga el siguiente periodo ahora en lugar de esperar a la fecha de renovación.",
     domain_transfer_button: "Transferir",
     domain_transfer_title: "Transferir dominio",
     domain_transfer_hint:

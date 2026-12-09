@@ -8073,6 +8073,15 @@ export const pl = {
     domain_purchase_manage_support_note:
       "W sprawie rozliczeń lub zwrotu pieniędzy skontaktuj się z pomocą.",
     domain_purchase_manage_support_subject: "Pomoc z {{domain}}",
+    domain_manage_tab_registration: "Rejestracja",
+    domain_manage_summary_renews: "Aktywna do {{date}}. Odnawia się automatycznie.",
+    domain_manage_summary_expires: "Aktywna do {{date}}. Odnów ją wcześniej, aby ją zachować.",
+    domain_manage_summary_lapsed: "Wygasła {{date}}.",
+    domain_manage_dns_note: "Dodaj rekordy dla witryny, weryfikacji i innych usług. Zmiany zwykle działają w ciągu godziny.",
+    domain_manage_dns_unavailable: "Aster nie hostuje DNS tej domeny, więc zarządzaj jej rekordami tam, gdzie ją zarejestrowano.",
+    domain_manage_open_mail_setup: "Otwórz konfigurację poczty",
+    domain_manage_renew_title: "Odnów teraz",
+    domain_manage_renew_hint: "Zapłać za kolejny okres teraz, zamiast czekać na datę odnowienia.",
     domain_transfer_button: "Przenieś",
     domain_transfer_title: "Przenieś domenę",
     domain_transfer_hint:

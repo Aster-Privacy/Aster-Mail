@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { MutableRefObject } from "react";
 import type { StepUpCredentials } from "@/services/api/step_up";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type {
@@ -143,6 +144,9 @@ interface PurchasedDnsEditorProps {
   on_close: () => void;
   order: DomainOrder | null;
   initial?: PurchasedDnsResponse | null;
+  embedded?: boolean;
+  close_request_ref?: MutableRefObject<(() => void) | null>;
+  on_blocking_change?: (blocking: boolean) => void;
 }
 
 export function PurchasedDnsEditor({
@@ -150,6 +154,9 @@ export function PurchasedDnsEditor({
   on_close,
   order,
   initial,
+  embedded = false,
+  close_request_ref,
+  on_blocking_change,
 }: PurchasedDnsEditorProps) {
   const { t } = use_i18n();
   const [data, set_data] = useState<PurchasedDnsResponse | null>(
@@ -567,6 +574,14 @@ export function PurchasedDnsEditor({
     }
     on_close();
   };
+
+  if (close_request_ref) close_request_ref.current = request_close;
+
+  const blocking = busy || unlock_open || !!delete_target || discard_open;
+
+  useEffect(() => {
+    on_blocking_change?.(blocking);
+  }, [blocking, on_blocking_change]);
 
   const ttl_label = (ttl: number) => {
     const { unit, count } = format_ttl_parts(ttl);
@@ -1275,36 +1290,38 @@ export function PurchasedDnsEditor({
 
   return (
     <>
-      <Modal
-        close_on_escape={
-          !busy && !unlock_open && !delete_target && !discard_open
-        }
-        close_on_overlay={!busy}
-        is_open={is_open}
-        on_close={request_close}
-        show_close_button={!busy}
-        size="2xl"
-      >
-        <ModalHeader>
-          <ModalTitle>{t("settings.purchased_dns_title")}</ModalTitle>
-          <ModalDescription>
-            {t("settings.purchased_dns_description", { domain })}
-          </ModalDescription>
-        </ModalHeader>
-        <ModalBody className="max-h-[70vh] overflow-y-auto px-6 pb-2">
-          {render_body()}
-        </ModalBody>
-        <ModalFooter>
-          <Button
-            className="disabled:opacity-50"
-            disabled={busy}
-            variant="secondary"
-            onClick={request_close}
-          >
-            {t("common.done")}
-          </Button>
-        </ModalFooter>
-      </Modal>
+      {embedded ? (
+        render_body()
+      ) : (
+        <Modal
+          close_on_escape={!blocking}
+          close_on_overlay={!busy}
+          is_open={is_open}
+          on_close={request_close}
+          show_close_button={!busy}
+          size="2xl"
+        >
+          <ModalHeader>
+            <ModalTitle>{t("settings.purchased_dns_title")}</ModalTitle>
+            <ModalDescription>
+              {t("settings.purchased_dns_description", { domain })}
+            </ModalDescription>
+          </ModalHeader>
+          <ModalBody className="max-h-[70vh] overflow-y-auto px-6 pb-2">
+            {render_body()}
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              className="disabled:opacity-50"
+              disabled={busy}
+              variant="secondary"
+              onClick={request_close}
+            >
+              {t("common.done")}
+            </Button>
+          </ModalFooter>
+        </Modal>
+      )}
 
       <StepUpModal
         confirm_label={t("settings.purchased_dns_unlock")}

@@ -7802,6 +7802,15 @@ export const de = {
     domain_purchase_manage_support_note:
       "Wenden Sie sich bei Fragen zur Abrechnung oder zu einer Rückerstattung an den Support.",
     domain_purchase_manage_support_subject: "Hilfe zu {{domain}}",
+    domain_manage_tab_registration: "Registrierung",
+    domain_manage_summary_renews: "Aktiv bis {{date}}. Verlängert sich automatisch.",
+    domain_manage_summary_expires: "Aktiv bis {{date}}. Verlängere sie vorher, um sie zu behalten.",
+    domain_manage_summary_lapsed: "Abgelaufen am {{date}}.",
+    domain_manage_dns_note: "Füge Einträge für deine Website, Bestätigungen und andere Dienste hinzu. Änderungen werden meist innerhalb einer Stunde wirksam.",
+    domain_manage_dns_unavailable: "Aster hostet das DNS dieser Domain nicht. Verwalte ihre Einträge dort, wo du sie registriert hast.",
+    domain_manage_open_mail_setup: "Mail-Einrichtung öffnen",
+    domain_manage_renew_title: "Jetzt verlängern",
+    domain_manage_renew_hint: "Bezahle die nächste Laufzeit jetzt, statt auf das Verlängerungsdatum zu warten.",
     domain_transfer_button: "Übertragen",
     domain_transfer_title: "Domain übertragen",
     domain_transfer_hint:

@@ -8106,6 +8106,15 @@ export const fr = {
     domain_purchase_manage_support_note:
       "Pour toute question sur la facturation ou un remboursement, contactez l'assistance.",
     domain_purchase_manage_support_subject: "Aide concernant {{domain}}",
+    domain_manage_tab_registration: "Enregistrement",
+    domain_manage_summary_renews: "Actif jusqu'au {{date}}. Renouvellement automatique.",
+    domain_manage_summary_expires: "Actif jusqu'au {{date}}. Renouvelez-le avant pour le conserver.",
+    domain_manage_summary_lapsed: "Expiré le {{date}}.",
+    domain_manage_dns_note: "Ajoutez des enregistrements pour votre site, vos vérifications et d'autres services. Les modifications prennent généralement effet en moins d'une heure.",
+    domain_manage_dns_unavailable: "Aster n'héberge pas le DNS de ce domaine. Gérez ses enregistrements là où vous l'avez enregistré.",
+    domain_manage_open_mail_setup: "Ouvrir la configuration mail",
+    domain_manage_renew_title: "Renouveler maintenant",
+    domain_manage_renew_hint: "Payez la prochaine période maintenant au lieu d'attendre la date de renouvellement.",
     domain_transfer_button: "Transférer",
     domain_transfer_title: "Transférer le domaine",
     domain_transfer_hint:

@@ -8050,6 +8050,15 @@ export const pt = {
     domain_purchase_manage_support_note:
       "Para questões sobre faturação ou um reembolso, contacte o suporte.",
     domain_purchase_manage_support_subject: "Ajuda com {{domain}}",
+    domain_manage_tab_registration: "Registo",
+    domain_manage_summary_renews: "Ativo até {{date}}. Renova automaticamente.",
+    domain_manage_summary_expires: "Ativo até {{date}}. Renove-o antes disso para o manter.",
+    domain_manage_summary_lapsed: "Expirou a {{date}}.",
+    domain_manage_dns_note: "Adicione registos para o seu site, verificações e outros serviços. As alterações costumam aplicar-se em menos de uma hora.",
+    domain_manage_dns_unavailable: "O Aster não aloja o DNS deste domínio, por isso gira os registos onde o registou.",
+    domain_manage_open_mail_setup: "Abrir configuração de correio",
+    domain_manage_renew_title: "Renovar agora",
+    domain_manage_renew_hint: "Pague o próximo período agora em vez de esperar pela data de renovação.",
     domain_transfer_button: "Transferir",
     domain_transfer_title: "Transferir domínio",
     domain_transfer_hint:

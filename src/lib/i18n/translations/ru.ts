@@ -8145,6 +8145,15 @@ export const ru = {
     domain_purchase_manage_support_note:
       "По вопросам оплаты или возврата средств свяжитесь с поддержкой.",
     domain_purchase_manage_support_subject: "Помощь с {{domain}}",
+    domain_manage_tab_registration: "Регистрация",
+    domain_manage_summary_renews: "Активен до {{date}}. Продлевается автоматически.",
+    domain_manage_summary_expires: "Активен до {{date}}. Продлите его заранее, чтобы сохранить.",
+    domain_manage_summary_lapsed: "Истёк {{date}}.",
+    domain_manage_dns_note: "Добавляйте записи для сайта, подтверждений и других сервисов. Изменения обычно вступают в силу в течение часа.",
+    domain_manage_dns_unavailable: "Aster не обслуживает DNS этого домена, поэтому управляйте записями там, где вы его зарегистрировали.",
+    domain_manage_open_mail_setup: "Открыть настройку почты",
+    domain_manage_renew_title: "Продлить сейчас",
+    domain_manage_renew_hint: "Оплатите следующий срок сейчас, не дожидаясь даты продления.",
     domain_transfer_button: "Перенести",
     domain_transfer_title: "Перенос домена",
     domain_transfer_hint:

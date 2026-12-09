@@ -3846,6 +3846,15 @@ const settings_id_additional = {
   domain_purchase_manage_support_note:
     "Untuk pertanyaan tentang penagihan atau pengembalian dana, hubungi dukungan.",
   domain_purchase_manage_support_subject: "Bantuan untuk {{domain}}",
+  domain_manage_tab_registration: "Pendaftaran",
+  domain_manage_summary_renews: "Aktif hingga {{date}}. Diperpanjang otomatis.",
+  domain_manage_summary_expires: "Aktif hingga {{date}}. Perpanjang sebelum itu agar tetap milik Anda.",
+  domain_manage_summary_lapsed: "Kedaluwarsa pada {{date}}.",
+  domain_manage_dns_note: "Tambahkan catatan untuk situs web, verifikasi, dan layanan lain. Perubahan biasanya berlaku dalam satu jam.",
+  domain_manage_dns_unavailable: "Aster tidak meng-host DNS domain ini, jadi kelola catatannya di tempat Anda mendaftarkannya.",
+  domain_manage_open_mail_setup: "Buka penyiapan email",
+  domain_manage_renew_title: "Perpanjang sekarang",
+  domain_manage_renew_hint: "Bayar periode berikutnya sekarang tanpa menunggu tanggal perpanjangan.",
   domain_transfer_button: "Transfer",
   domain_transfer_title: "Transfer domain",
   domain_transfer_hint:

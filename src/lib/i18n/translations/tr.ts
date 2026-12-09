@@ -7843,6 +7843,15 @@ export const tr = {
     domain_purchase_manage_support_note:
       "Faturalandırma veya geri ödeme ile ilgili sorularınız için destek ile iletişime geçin.",
     domain_purchase_manage_support_subject: "{{domain}} ile ilgili yardım",
+    domain_manage_tab_registration: "Kayıt",
+    domain_manage_summary_renews: "{{date}} tarihine kadar etkin. Otomatik yenilenir.",
+    domain_manage_summary_expires: "{{date}} tarihine kadar etkin. Korumak için bu tarihten önce yenileyin.",
+    domain_manage_summary_lapsed: "{{date}} tarihinde sona erdi.",
+    domain_manage_dns_note: "Web siteniz, doğrulamalar ve diğer hizmetler için kayıt ekleyin. Değişiklikler genellikle bir saat içinde geçerli olur.",
+    domain_manage_dns_unavailable: "Aster bu alan adının DNS'ini barındırmıyor, kayıtlarını alan adını kaydettiğiniz yerden yönetin.",
+    domain_manage_open_mail_setup: "Posta kurulumunu aç",
+    domain_manage_renew_title: "Şimdi yenile",
+    domain_manage_renew_hint: "Yenileme tarihini beklemek yerine sonraki dönemi şimdi ödeyin.",
     domain_transfer_button: "Aktar",
     domain_transfer_title: "Alan adını aktar",
     domain_transfer_hint:

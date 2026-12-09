@@ -7861,6 +7861,15 @@ export const ar = {
     domain_purchase_manage_support_note:
       "للأسئلة المتعلقة بالفواتير أو استرداد المبلغ، تواصل مع الدعم.",
     domain_purchase_manage_support_subject: "مساعدة بشأن {{domain}}",
+    domain_manage_tab_registration: "التسجيل",
+    domain_manage_summary_renews: "نشط حتى {{date}}. يتجدد تلقائيًا.",
+    domain_manage_summary_expires: "نشط حتى {{date}}. جدّده قبل ذلك للاحتفاظ به.",
+    domain_manage_summary_lapsed: "انتهت صلاحيته في {{date}}.",
+    domain_manage_dns_note: "أضف سجلات لموقعك والتحققات والخدمات الأخرى. تسري التغييرات عادةً خلال ساعة.",
+    domain_manage_dns_unavailable: "لا يستضيف Aster نظام DNS لهذا النطاق، لذا أدر سجلاته لدى الجهة التي سجّلته فيها.",
+    domain_manage_open_mail_setup: "فتح إعداد البريد",
+    domain_manage_renew_title: "جدّد الآن",
+    domain_manage_renew_hint: "ادفع الفترة التالية الآن بدلًا من انتظار تاريخ التجديد.",
     domain_transfer_button: "نقل",
     domain_transfer_title: "نقل النطاق",
     domain_transfer_hint:

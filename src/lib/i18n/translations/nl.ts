@@ -7860,6 +7860,15 @@ export const nl = {
     domain_purchase_manage_support_note:
       "Neem contact op met support voor vragen over facturering of een terugbetaling.",
     domain_purchase_manage_support_subject: "Hulp bij {{domain}}",
+    domain_manage_tab_registration: "Registratie",
+    domain_manage_summary_renews: "Actief tot {{date}}. Wordt automatisch verlengd.",
+    domain_manage_summary_expires: "Actief tot {{date}}. Verleng het daarvoor om het te houden.",
+    domain_manage_summary_lapsed: "Verlopen op {{date}}.",
+    domain_manage_dns_note: "Voeg records toe voor je website, verificaties en andere diensten. Wijzigingen werken meestal binnen een uur.",
+    domain_manage_dns_unavailable: "Aster host de DNS van dit domein niet. Beheer de records waar je het hebt geregistreerd.",
+    domain_manage_open_mail_setup: "Mailinstellingen openen",
+    domain_manage_renew_title: "Nu verlengen",
+    domain_manage_renew_hint: "Betaal de volgende termijn nu in plaats van te wachten op de verlengdatum.",
     domain_transfer_button: "Verhuizen",
     domain_transfer_title: "Domein verhuizen",
     domain_transfer_hint:

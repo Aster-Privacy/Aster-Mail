@@ -6009,6 +6009,15 @@ export interface SettingsTranslations {
   domain_purchase_manage_dns: string;
   domain_purchase_manage_support_note: string;
   domain_purchase_manage_support_subject: string;
+  domain_manage_tab_registration: string;
+  domain_manage_summary_renews: string;
+  domain_manage_summary_expires: string;
+  domain_manage_summary_lapsed: string;
+  domain_manage_dns_note: string;
+  domain_manage_dns_unavailable: string;
+  domain_manage_open_mail_setup: string;
+  domain_manage_renew_title: string;
+  domain_manage_renew_hint: string;
   domain_transfer_button: string;
   domain_transfer_title: string;
   domain_transfer_hint: string;

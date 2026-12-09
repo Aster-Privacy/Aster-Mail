@@ -7152,6 +7152,15 @@ export const en: Translations = {
     domain_purchase_manage_support_note:
       "For questions about billing or a refund, contact support.",
     domain_purchase_manage_support_subject: "Help with {{domain}}",
+    domain_manage_tab_registration: "Registration",
+    domain_manage_summary_renews: "Active until {{date}}. Renews automatically.",
+    domain_manage_summary_expires: "Active until {{date}}. Renew it before then to keep it.",
+    domain_manage_summary_lapsed: "Expired on {{date}}.",
+    domain_manage_dns_note: "Add records for your website, verification, and other services. Changes usually take effect within an hour.",
+    domain_manage_dns_unavailable: "Aster doesn't host the DNS for this domain, so you manage its records where you registered it.",
+    domain_manage_open_mail_setup: "Open mail setup",
+    domain_manage_renew_title: "Renew now",
+    domain_manage_renew_hint: "Pay for the next term now instead of waiting for the renewal date.",
     domain_transfer_button: "Transfer",
     domain_transfer_title: "Transfer domain",
     domain_transfer_hint:

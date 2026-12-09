@@ -7236,6 +7236,15 @@ export const hi = {
     domain_purchase_manage_support_note:
       "बिलिंग या रिफ़ंड से जुड़े सवालों के लिए सहायता टीम से संपर्क करें।",
     domain_purchase_manage_support_subject: "{{domain}} में मदद",
+    domain_manage_tab_registration: "रजिस्ट्रेशन",
+    domain_manage_summary_renews: "{{date}} तक सक्रिय। अपने-आप रिन्यू होता है।",
+    domain_manage_summary_expires: "{{date}} तक सक्रिय। इसे रखने के लिए पहले रिन्यू करें।",
+    domain_manage_summary_lapsed: "{{date}} को समाप्त हो गया।",
+    domain_manage_dns_note: "अपनी वेबसाइट, सत्यापन और अन्य सेवाओं के लिए रिकॉर्ड जोड़ें। बदलाव आमतौर पर एक घंटे में लागू हो जाते हैं।",
+    domain_manage_dns_unavailable: "Aster इस डोमेन का DNS होस्ट नहीं करता, इसलिए इसके रिकॉर्ड वहीं मैनेज करें जहां आपने इसे रजिस्टर किया था।",
+    domain_manage_open_mail_setup: "मेल सेटअप खोलें",
+    domain_manage_renew_title: "अभी रिन्यू करें",
+    domain_manage_renew_hint: "रिन्यूअल की तारीख का इंतज़ार करने के बजाय अगली अवधि का भुगतान अभी करें।",
     domain_transfer_button: "ट्रांसफ़र करें",
     domain_transfer_title: "डोमेन ट्रांसफ़र करें",
     domain_transfer_hint:

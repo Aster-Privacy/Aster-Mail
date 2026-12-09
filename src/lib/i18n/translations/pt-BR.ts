@@ -7915,6 +7915,15 @@ export const pt_br = {
     domain_purchase_manage_support_note:
       "Para dúvidas sobre cobrança ou reembolso, entre em contato com o suporte.",
     domain_purchase_manage_support_subject: "Ajuda com {{domain}}",
+    domain_manage_tab_registration: "Registro",
+    domain_manage_summary_renews: "Ativo até {{date}}. Renova automaticamente.",
+    domain_manage_summary_expires: "Ativo até {{date}}. Renove antes disso para mantê-lo.",
+    domain_manage_summary_lapsed: "Expirou em {{date}}.",
+    domain_manage_dns_note: "Adicione registros para seu site, verificações e outros serviços. As alterações costumam valer em menos de uma hora.",
+    domain_manage_dns_unavailable: "O Aster não hospeda o DNS deste domínio, então gerencie os registros onde você o registrou.",
+    domain_manage_open_mail_setup: "Abrir configuração de e-mail",
+    domain_manage_renew_title: "Renovar agora",
+    domain_manage_renew_hint: "Pague o próximo período agora em vez de esperar a data de renovação.",
     domain_transfer_button: "Transferir",
     domain_transfer_title: "Transferir domínio",
     domain_transfer_hint:
