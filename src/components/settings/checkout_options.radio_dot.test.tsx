@@ -92,7 +92,7 @@ describe("checkout radio dot", () => {
     expect(selected_ring.className).toContain("h-[18px]");
     expect(selected_ring.className).toContain("place-items-center");
     expect(selected_ring.style.border).toBe("");
-    expect(selected_ring.style.backgroundColor).toBe("rgb(59, 130, 246)");
+    expect(selected_ring.style.backgroundColor).toBe("#fff");
 
     const dot = selected_ring.querySelector("span") as HTMLElement;
     expect(dot.className).toContain("h-2 w-2");
@@ -100,5 +100,13 @@ describe("checkout radio dot", () => {
     expect(unselected_ring.style.border).toBe("");
     expect(unselected_ring.style.boxShadow).toContain("inset");
     expect(unselected_ring.querySelector("span")).toBeNull();
+  });
+
+  it("keeps the selected option free of the accent color", () => {
+    const el = render_selector();
+    const html = el.innerHTML;
+
+    expect(html).not.toContain("59, 130, 246");
+    expect(html).not.toContain("--accent");
   });
 });

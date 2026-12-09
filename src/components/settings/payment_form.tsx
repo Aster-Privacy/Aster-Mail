@@ -829,7 +829,7 @@ export function PaymentForm({
 
   const get_field_border = (key: string, has_error: boolean) => {
     if (has_error) return colors.danger;
-    if (focused_field === key) return colors.accent;
+    if (focused_field === key) return colors.text_secondary;
     if (hovered_field === key) return colors.border_hover;
 
     return colors.border_rest;
@@ -859,7 +859,7 @@ export function PaymentForm({
           border: `1px solid ${get_field_border(key, has_error)}`,
           boxShadow:
             focused_field === key && !has_error
-              ? `inset 0 0 0 1px ${colors.accent}`
+              ? `inset 0 0 0 1px ${colors.text_secondary}`
               : "none",
           background: colors.bg_input,
           padding: "0 16px",
@@ -899,13 +899,13 @@ export function PaymentForm({
     borderRadius: "14px",
     border: `1px solid ${
       focused_field === key
-        ? colors.accent
+        ? colors.text_secondary
         : hovered_field === key
           ? colors.border_hover
           : colors.border_rest
     }`,
     boxShadow:
-      focused_field === key ? `inset 0 0 0 1px ${colors.accent}` : "none",
+      focused_field === key ? `inset 0 0 0 1px ${colors.text_secondary}` : "none",
     background: colors.bg_input,
     color: colors.text_primary,
     fontFamily: "'Google Sans Flex', system-ui, sans-serif",

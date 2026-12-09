@@ -1019,7 +1019,7 @@ export function UpgradeModal() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div
                   aria-label={t("settings.billing_term_heading")}
-                  className="aster_segmented"
+                  className="aster_segmented aster_segmented_neutral"
                   role="group"
                 >
                   {(["month", "year"] as const).map((period) => (
