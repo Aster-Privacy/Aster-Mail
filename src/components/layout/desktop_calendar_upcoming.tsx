@@ -28,6 +28,8 @@ import {
 } from "@/components/layout/desktop_calendar_days";
 import { relative_day_label } from "@/components/layout/desktop_calendar_agenda_parts";
 
+export const UPCOMING_LIMIT = 4;
+
 interface UpcomingListProps {
   after: Date;
   buckets: Map<string, DecryptedCalendarEvent[]>;
@@ -35,6 +37,12 @@ interface UpcomingListProps {
   today: Date;
   time_label: (event: DecryptedCalendarEvent) => string;
   on_open: (event: DecryptedCalendarEvent) => void;
+  on_open_calendar?: () => void;
+}
+
+interface UpcomingGroup {
+  day: Date;
+  events: DecryptedCalendarEvent[];
 }
 
 export function upcoming_days(after: Date): Date[] {
@@ -45,6 +53,31 @@ export function upcoming_days(after: Date): Date[] {
   );
 }
 
+export function limit_upcoming(
+  days: Date[],
+  buckets: Map<string, DecryptedCalendarEvent[]>,
+  limit: number,
+): { groups: UpcomingGroup[]; hidden: number } {
+  const groups: UpcomingGroup[] = [];
+  let remaining = limit;
+  let hidden = 0;
+
+  for (const day of days) {
+    const events = buckets.get(day_key(day)) ?? [];
+
+    if (events.length === 0) continue;
+
+    const shown = events.slice(0, Math.max(remaining, 0));
+
+    hidden += events.length - shown.length;
+    remaining -= shown.length;
+
+    if (shown.length > 0) groups.push({ day, events: shown });
+  }
+
+  return { groups, hidden };
+}
+
 export function UpcomingList({
   after,
   buckets,
@@ -52,49 +85,50 @@ export function UpcomingList({
   today,
   time_label,
   on_open,
+  on_open_calendar,
 }: UpcomingListProps) {
   const { t, language } = use_i18n();
-  const days = upcoming_days(after).filter(
-    (day) => (buckets.get(day_key(day)) ?? []).length > 0,
+  const { groups, hidden } = limit_upcoming(
+    upcoming_days(after),
+    buckets,
+    UPCOMING_LIMIT,
   );
 
-  if (days.length === 0) return null;
+  if (groups.length === 0) return null;
 
   return (
     <section
       aria-label={t("calendar.panel_upcoming")}
-      className="calendar_panel_scroll max-h-40 flex-shrink-0 overflow-y-auto border-t border-edge-secondary px-2 pb-2 pt-2.5"
+      className="flex-shrink-0 border-t border-edge-secondary px-2 pb-3 pt-3"
       data-testid="desktop_calendar_upcoming"
     >
-      <h3 className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-txt-secondary">
+      <h3 className="px-2 pb-1 text-[13px] font-semibold text-txt-primary">
         {t("calendar.panel_upcoming")}
       </h3>
-      <div className="flex flex-col gap-2">
-        {days.map((day) => (
+      <div className="flex flex-col gap-1.5">
+        {groups.map(({ day, events }) => (
           <div key={day_key(day)}>
-            <p className="px-2 pb-0.5 text-[11px] font-medium text-txt-tertiary">
+            <p className="px-2 pb-0.5 pt-1 text-[12px] font-medium text-txt-tertiary">
               {relative_day_label(day, today, language)}
             </p>
-            <ul className="flex flex-col gap-0.5">
-              {(buckets.get(day_key(day)) ?? []).map((event) => (
+            <ul className="flex flex-col">
+              {events.map((event) => (
                 <li key={`${event.id}-${event.starts_at}`}>
                   <button
-                    className="flex w-full items-center gap-2.5 rounded-[8px] px-2 py-1 text-start transition-colors duration-150 hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
+                    className="flex h-8 w-full items-center gap-2.5 rounded-[8px] px-2 text-start transition-colors duration-150 hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
                     type="button"
                     onClick={() => on_open(event)}
                   >
+                    <span className="w-[60px] flex-shrink-0 truncate text-[12px] tabular-nums text-txt-secondary">
+                      {time_label(event)}
+                    </span>
                     <span
                       aria-hidden="true"
-                      className="h-2 w-2 flex-shrink-0 rounded-full"
+                      className="h-4 w-[3px] flex-shrink-0 rounded-full"
                       style={{ backgroundColor: color_of(event) }}
                     />
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-[13px] font-medium text-txt-primary">
-                        {event.title.trim() || t("calendar.untitled_event")}
-                      </span>
-                      <span className="truncate text-[12px] tabular-nums text-txt-secondary">
-                        {time_label(event)}
-                      </span>
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-txt-primary">
+                      {event.title.trim() || t("calendar.untitled_event")}
                     </span>
                   </button>
                 </li>
@@ -103,6 +137,15 @@ export function UpcomingList({
           </div>
         ))}
       </div>
+      {hidden > 0 && on_open_calendar && (
+        <button
+          className="mt-1 flex h-8 w-full items-center rounded-[8px] px-2 text-start text-[12px] font-medium text-[var(--accent-color)] transition-colors duration-150 hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
+          type="button"
+          onClick={on_open_calendar}
+        >
+          {t("calendar.panel_open_calendar")}
+        </button>
+      )}
     </section>
   );
 }

@@ -321,6 +321,18 @@ function event_time_label(
   return `${formatters.time.format(start)} - ${formatters.time.format(end)}`;
 }
 
+function event_start_label(
+  event: DecryptedCalendarEvent,
+  formatters: Formatters,
+  all_day_label: string,
+): string {
+  if (event.is_all_day) return all_day_label;
+
+  const start = new Date(event.starts_at);
+
+  return Number.isNaN(start.getTime()) ? "" : formatters.time.format(start);
+}
+
 interface MiniMonthProps {
   anchor: Date;
   selected: Date;
@@ -1119,10 +1131,11 @@ function AgendaBody({
         buckets={upcoming_buckets}
         color_of={color_of}
         time_label={(event) =>
-          event_time_label(event, formatters, t("calendar.all_day"))
+          event_start_label(event, formatters, t("calendar.all_day"))
         }
         today={today}
         on_open={open_event}
+        on_open_calendar={open_calendar_externally}
       />
       {is_composing && draft && default_calendar_id && (
         <QuickCreate

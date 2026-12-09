@@ -24,6 +24,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 
 import {
+  UPCOMING_LIMIT,
   UpcomingList,
   upcoming_days,
 } from "@/components/layout/desktop_calendar_upcoming";
@@ -38,6 +39,17 @@ vi.mock("@/lib/i18n/context", () => ({
     language: "en",
   }),
 }));
+
+function meeting(index: number, starts_at: Date): DecryptedCalendarEvent {
+  return {
+    id: `meeting_${index}`,
+    calendar_id: "cal_1",
+    title: `Meeting ${index}`,
+    starts_at: starts_at.toISOString(),
+    ends_at: new Date(starts_at.getTime() + 3_600_000).toISOString(),
+    is_all_day: false,
+  } as unknown as DecryptedCalendarEvent;
+}
 
 function birthday(starts_at: string): DecryptedCalendarEvent {
   return {
@@ -111,6 +123,51 @@ describe("UpcomingList", () => {
     });
 
     expect(host.textContent).toBe("");
+
+    act(() => root.unmount());
+    host.remove();
+  });
+
+  it("caps the list instead of scrolling it and links to Calendar", () => {
+    const events = Array.from({ length: 7 }, (_, index) =>
+      meeting(index, new Date(2026, 11, 4 + (index % 3), 9 + index)),
+    );
+    const buckets = bucket_events_by_day(events, upcoming_days(after));
+    const on_open_calendar = vi.fn();
+    const host = document.createElement("div");
+
+    document.body.appendChild(host);
+
+    const root = createRoot(host);
+
+    act(() => {
+      root.render(
+        <UpcomingList
+          after={after}
+          buckets={buckets}
+          color_of={() => "#000"}
+          time_label={() => "9:00 AM"}
+          today={after}
+          on_open={vi.fn()}
+          on_open_calendar={on_open_calendar}
+        />,
+      );
+    });
+
+    const section = host.querySelector(
+      '[data-testid="desktop_calendar_upcoming"]',
+    ) as HTMLElement;
+
+    expect(section.className).not.toContain("overflow-y-auto");
+    expect(section.className).not.toContain("max-h-");
+    expect(section.querySelectorAll("li")).toHaveLength(UPCOMING_LIMIT);
+
+    const link = Array.from(section.querySelectorAll("button")).find(
+      (button) => button.textContent === "calendar.panel_open_calendar",
+    );
+
+    act(() => link?.click());
+    expect(on_open_calendar).toHaveBeenCalledTimes(1);
 
     act(() => root.unmount());
     host.remove();
