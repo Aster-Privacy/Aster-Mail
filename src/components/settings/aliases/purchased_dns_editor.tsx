@@ -586,7 +586,7 @@ export function PurchasedDnsEditor({
         style={{ borderTop: index > 0 ? ROW_DIVIDER : "none" }}
       >
         <div
-          className={`${GRID} min-h-[52px] px-4 py-2 transition-colors duration-150 ${expanded ? "items-start" : ""} ${is_editing ? "bg-[var(--aster-field-bg)]" : ROW_HOVER}`}
+          className={`${GRID} min-h-[52px] px-4 py-2 transition-colors duration-150 ${expanded ? "items-start" : ""} ${is_editing ? "" : ROW_HOVER}`}
           data-managed={managed || undefined}
           data-testid="purchased-dns-row"
         >
@@ -646,7 +646,7 @@ export function PurchasedDnsEditor({
         </div>
         {is_editing && (
           <div
-            className="bg-[var(--aster-field-bg)] px-4 pb-4 pt-1"
+            className="px-4 pb-4 pt-1"
             data-testid="purchased-dns-edit-panel"
           >
             {render_form()}
@@ -1136,7 +1136,7 @@ export function PurchasedDnsEditor({
 
           {editor?.mode === "add" && (
             <div
-              className="bg-[var(--aster-field-bg)] px-4 py-4"
+              className="px-4 py-4"
               data-testid="purchased-dns-add-panel"
               style={{ borderTop: ROW_DIVIDER }}
             >
