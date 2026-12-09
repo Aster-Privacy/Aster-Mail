@@ -31,6 +31,7 @@ import { IslandDivider } from "@aster/ui";
 
 import { use_preferences } from "@/contexts/preferences_context";
 import { is_system_email } from "@/lib/utils";
+import { OlderMessagesControl } from "@/components/email/viewer_shared/older_messages_control";
 import {
   ThreadMessagesList,
   type ThreadMessagesListRef,
@@ -84,6 +85,9 @@ export interface ViewerThreadContentProps {
   unsubscribe_url?: string;
   remote_content_grants?: RemoteContentGrants;
   on_load_external_content?: (message_id: string, types: string[]) => void;
+  has_older_messages?: boolean;
+  is_loading_older?: boolean;
+  on_load_older?: () => void;
 }
 
 export function ViewerThreadContent({
@@ -120,6 +124,9 @@ export function ViewerThreadContent({
   unsubscribe_url,
   remote_content_grants,
   on_load_external_content,
+  has_older_messages,
+  is_loading_older,
+  on_load_older,
 }: ViewerThreadContentProps): React.ReactElement {
   const { preferences } = use_preferences();
   const [inline_reply_msg, set_inline_reply_msg] =
@@ -252,6 +259,14 @@ export function ViewerThreadContent({
         sender_email={email.sender_email}
       />
       <div className="px-2.5 pb-4">
+        {on_load_older && (
+          <OlderMessagesControl
+            has_older={!!has_older_messages}
+            is_loading={!!is_loading_older}
+            message_count={thread_messages.length}
+            on_load_older={on_load_older}
+          />
+        )}
         <ThreadMessagesList
           key={email.id}
           ref={thread_list_ref as React.Ref<ThreadMessagesListRef>}

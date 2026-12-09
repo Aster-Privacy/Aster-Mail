@@ -1207,6 +1207,7 @@ export const es = {
       "No se pudo cargar el contenido de este correo. Vuelve a abrirlo desde tu bandeja de entrada. Tu bandeja de entrada no ha cambiado.",
     message_temporarily_unavailable:
       "Este mensaje no está disponible temporalmente. Inténtalo de nuevo en un momento.",
+    show_older_messages: "Mostrar mensajes anteriores",
     attachment_temporarily_unavailable:
       "Este archivo adjunto no está disponible temporalmente. Inténtalo de nuevo en un momento.",
     unavailable_try_again: "Intentar de nuevo",

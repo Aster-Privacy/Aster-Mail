@@ -83,6 +83,33 @@ export interface SpamSignal {
 export interface ThreadWithMessages {
   thread: MailThread;
   messages: ThreadMessageItem[];
+  has_more?: boolean;
+  next_cursor?: string | null;
+}
+
+export interface ThreadMessagesRequestOptions {
+  is_trashed?: boolean;
+  is_spam?: boolean;
+  newest_first?: boolean;
+  before?: string;
+  page_size?: number;
+}
+
+export function thread_messages_query(
+  options?: ThreadMessagesRequestOptions,
+): string {
+  const params = new URLSearchParams();
+
+  if (options?.is_trashed) params.set("is_trashed", "true");
+  if (options?.is_spam) params.set("is_spam", "true");
+  if (options?.newest_first) {
+    params.set("newest_first", "true");
+    if (options.page_size) params.set("limit", options.page_size.toString());
+    if (options.before) params.set("before", options.before);
+  }
+  const qs = params.toString();
+
+  return qs ? `?${qs}` : "";
 }
 
 export interface ThreadsListResponse {
@@ -133,14 +160,9 @@ export async function get_thread(
 
 export async function get_thread_messages(
   thread_token: string,
-  options?: { is_trashed?: boolean; is_spam?: boolean },
+  options?: ThreadMessagesRequestOptions,
 ): Promise<ApiResponse<ThreadWithMessages>> {
-  const params = new URLSearchParams();
-
-  if (options?.is_trashed) params.set("is_trashed", "true");
-  if (options?.is_spam) params.set("is_spam", "true");
-  const qs = params.toString();
-  const suffix = qs ? `?${qs}` : "";
+  const suffix = thread_messages_query(options);
   const response = await with_folder_unlock<ThreadWithMessages>(
     resolve_thread_unlock_token(thread_token),
     (unlock_token) =>

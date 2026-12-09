@@ -992,6 +992,7 @@ const common_id_additional = {
     "Konten email ini tidak dapat dimuat. Buka kembali dari kotak masuk. Kotak masuk Anda tidak berubah.",
   message_temporarily_unavailable:
     "Pesan ini untuk sementara tidak tersedia. Coba lagi sebentar lagi.",
+  show_older_messages: "Tampilkan pesan lama",
   attachment_temporarily_unavailable:
     "Lampiran ini untuk sementara tidak tersedia. Coba lagi sebentar lagi.",
   unavailable_try_again: "Coba lagi",

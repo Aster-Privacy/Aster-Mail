@@ -1205,6 +1205,7 @@ export const pl = {
       "Nie udało się załadować treści tej wiadomości. Otwórz ją ponownie ze skrzynki odbiorczej. Skrzynka pozostaje bez zmian.",
     message_temporarily_unavailable:
       "Ta wiadomość jest chwilowo niedostępna. Spróbuj ponownie za chwilę.",
+    show_older_messages: "Pokaż starsze wiadomości",
     attachment_temporarily_unavailable:
       "Ten załącznik jest chwilowo niedostępny. Spróbuj ponownie za chwilę.",
     unavailable_try_again: "Spróbuj ponownie",

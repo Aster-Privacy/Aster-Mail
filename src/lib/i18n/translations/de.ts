@@ -1060,6 +1060,7 @@ export const de = {
       "Der Inhalt dieser E-Mail konnte nicht geladen werden. Öffnen Sie sie erneut aus Ihrem Posteingang. Ihr Posteingang bleibt unverändert.",
     message_temporarily_unavailable:
       "Diese Nachricht ist vorübergehend nicht verfügbar. Versuchen Sie es gleich noch einmal.",
+    show_older_messages: "Ältere Nachrichten anzeigen",
     attachment_temporarily_unavailable:
       "Dieser Anhang ist vorübergehend nicht verfügbar. Versuchen Sie es gleich noch einmal.",
     unavailable_try_again: "Erneut versuchen",

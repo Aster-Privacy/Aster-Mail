@@ -1204,6 +1204,7 @@ export const it = {
       "Impossibile caricare il contenuto di questa email. La riapra dalla sua casella. La sua casella è invariata.",
     message_temporarily_unavailable:
       "Questo messaggio non è temporaneamente disponibile. Riprovi tra un momento.",
+    show_older_messages: "Mostra messaggi meno recenti",
     attachment_temporarily_unavailable:
       "Questo allegato non è temporaneamente disponibile. Riprovi tra un momento.",
     unavailable_try_again: "Riprova",

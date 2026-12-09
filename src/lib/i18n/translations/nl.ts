@@ -1171,6 +1171,7 @@ export const nl = {
       "De inhoud van deze e-mail kon niet worden geladen. Open de e-mail opnieuw vanuit je inbox. Je inbox is ongewijzigd.",
     message_temporarily_unavailable:
       "Dit bericht is tijdelijk niet beschikbaar. Probeer het zo meteen opnieuw.",
+    show_older_messages: "Oudere berichten weergeven",
     attachment_temporarily_unavailable:
       "Deze bijlage is tijdelijk niet beschikbaar. Probeer het zo meteen opnieuw.",
     unavailable_try_again: "Opnieuw proberen",

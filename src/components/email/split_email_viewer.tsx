@@ -658,6 +658,9 @@ export function SplitEmailViewer({
                 on_external_content_detected={handle_external_content_detected}
                 on_forward={viewer.handle_per_message_forward}
                 on_load_external_content={grant_remote_content}
+                has_older_messages={viewer.has_older_messages}
+                is_loading_older={viewer.is_loading_older}
+                on_load_older={viewer.load_older_messages}
                 on_manual_unsubscribed={() => {
                   if (!email) return;
                   persist_unsubscribe(email.sender_email, email.sender || "", {

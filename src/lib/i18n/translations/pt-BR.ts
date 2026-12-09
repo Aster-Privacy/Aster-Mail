@@ -1067,6 +1067,7 @@ export const pt_br = {
       "Não foi possível carregar o conteúdo deste e-mail. Abra-o novamente a partir da caixa de entrada. Sua caixa de entrada permanece inalterada.",
     message_temporarily_unavailable:
       "Esta mensagem está temporariamente indisponível. Tente novamente em instantes.",
+    show_older_messages: "Mostrar mensagens mais antigas",
     attachment_temporarily_unavailable:
       "Este anexo está temporariamente indisponível. Tente novamente em instantes.",
     unavailable_try_again: "Tentar novamente",

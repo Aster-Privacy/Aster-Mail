@@ -1152,6 +1152,7 @@ export const ar = {
       "تعذّر تحميل محتوى هذا البريد. افتحه مجددًا من صندوق الوارد. لم يتغير صندوق الوارد.",
     message_temporarily_unavailable:
       "هذه الرسالة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.",
+    show_older_messages: "عرض الرسائل الأقدم",
     attachment_temporarily_unavailable:
       "هذا المرفق غير متاح مؤقتًا. حاول مرة أخرى بعد قليل.",
     unavailable_try_again: "حاول مرة أخرى",
