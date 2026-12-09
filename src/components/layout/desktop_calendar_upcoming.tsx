@@ -63,36 +63,36 @@ export function UpcomingList({
   return (
     <section
       aria-label={t("calendar.panel_upcoming")}
-      className="max-h-40 flex-shrink-0 overflow-y-auto border-t border-edge-secondary px-3 py-2"
+      className="calendar_panel_scroll max-h-40 flex-shrink-0 overflow-y-auto border-t border-edge-secondary px-2 pb-2 pt-2.5"
       data-testid="desktop_calendar_upcoming"
     >
-      <h3 className="px-1 pb-1 text-[12px] font-medium text-txt-secondary">
+      <h3 className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-txt-secondary">
         {t("calendar.panel_upcoming")}
       </h3>
       <div className="flex flex-col gap-2">
         {days.map((day) => (
           <div key={day_key(day)}>
-            <p className="px-1 text-[11px] text-txt-tertiary">
+            <p className="px-2 pb-0.5 text-[11px] font-medium text-txt-tertiary">
               {relative_day_label(day, today, language)}
             </p>
             <ul className="flex flex-col gap-0.5">
               {(buckets.get(day_key(day)) ?? []).map((event) => (
                 <li key={`${event.id}-${event.starts_at}`}>
                   <button
-                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-start hover:bg-surf-hover"
+                    className="flex w-full items-center gap-2.5 rounded-[8px] px-2 py-1 text-start transition-colors duration-150 hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
                     type="button"
                     onClick={() => on_open(event)}
                   >
                     <span
                       aria-hidden="true"
-                      className="h-6 w-1 flex-shrink-0 rounded-full"
+                      className="h-2 w-2 flex-shrink-0 rounded-full"
                       style={{ backgroundColor: color_of(event) }}
                     />
                     <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-[13px] text-txt-primary">
+                      <span className="truncate text-[13px] font-medium text-txt-primary">
                         {event.title.trim() || t("calendar.untitled_event")}
                       </span>
-                      <span className="truncate text-[12px] text-txt-secondary">
+                      <span className="truncate text-[12px] tabular-nums text-txt-secondary">
                         {time_label(event)}
                       </span>
                     </span>

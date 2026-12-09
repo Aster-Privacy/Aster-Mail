@@ -220,6 +220,23 @@ describe("quick panel swap", () => {
     );
   });
 
+  it("starts collapsing the slot as soon as the last panel closes", async () => {
+    await act(async () => {
+      root.render(<RailHarness />);
+    });
+
+    await click("common.app_name_calendar");
+    expect(container.querySelector(".quick_panel_slot")?.className).not.toContain(
+      "w-0",
+    );
+
+    await click("common.app_name_calendar");
+    expect(container.querySelector(".quick_panel_slot")?.className).toContain(
+      "w-0",
+    );
+    expect(open_state("calendar_panel")).toBe("0");
+  });
+
   it("never lets a quick panel size the row itself", () => {
     for (const file of [
       "src/components/layout/quick_contacts_panel.tsx",

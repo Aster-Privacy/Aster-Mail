@@ -2793,88 +2793,77 @@ button.press_scale:active {
   }
 }
 
-.calendar_panel_chip {
+.calendar_panel_event {
   position: relative;
-  padding-inline-start: 11px;
-  background-color: var(--chip_fill);
-  transition:
-    background-color 0.12s ease,
-    opacity 0.12s ease;
+  color: var(--calendar_event_text, #ffffff);
+  background-color: var(--cal_color);
+  border-radius: var(--calendar_event_radius, 6px);
+  box-shadow: 0 0 0 1px var(--bg-primary);
+  filter: var(--event_tone, none);
+  transition: filter 0.12s ease;
 }
 
-.calendar_panel_chip::before {
-  content: "";
-  position: absolute;
-  inset-block: 3px;
-  inset-inline-start: 3px;
-  width: 3px;
-  border-radius: 999px;
-  background-color: var(--chip_accent);
+.calendar_panel_event:hover {
+  filter: var(--event_tone, saturate(1)) brightness(0.93);
 }
 
-.calendar_panel_chip:hover {
-  background-color: var(--chip_hover);
-}
-
-.calendar_panel_chip:focus-visible {
+.calendar_panel_event:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 1px;
   z-index: 3;
 }
 
-.calendar_panel_chip_past {
-  opacity: 0.6;
+.calendar_panel_event_past {
+  --event_tone: saturate(0.45);
 }
 
-.calendar_panel_chip_past:hover,
-.calendar_panel_chip_past:focus-visible {
-  opacity: 1;
+.calendar_panel_event_meta {
+  color: color-mix(in srgb, currentColor 82%, transparent);
 }
 
 .calendar_panel_draft {
   z-index: 2;
-  color: var(--text-primary);
-  background-color: color-mix(in srgb, var(--accent-color) 14%, var(--bg-primary));
-  border: 1px dashed color-mix(in srgb, var(--accent-color) 70%, transparent);
+  color: var(--calendar_event_text, #ffffff);
+  background-color: color-mix(in srgb, var(--cal_color) 72%, transparent);
+  border-radius: var(--calendar_event_radius, 6px);
+  box-shadow: 0 0 0 1px var(--bg-primary);
 }
 
-.calendar_panel_quick_create {
-  box-shadow: var(--dropdown-shadow);
-  animation: calendar_panel_rise 0.16s cubic-bezier(0.2, 0, 0, 1);
+.calendar_panel_scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-primary) 18%, transparent)
+    transparent;
 }
 
-.calendar_panel_month {
-  animation: calendar_panel_reveal 0.16s cubic-bezier(0.2, 0, 0, 1);
+.calendar_panel_scroll::-webkit-scrollbar {
+  width: 8px;
 }
 
-@keyframes calendar_panel_rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.calendar_panel_scroll::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
 }
 
-@keyframes calendar_panel_reveal {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.calendar_panel_scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.calendar_panel_scroll::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--text-primary) 18%, transparent);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+.calendar_panel_now_pill {
+  color: var(--accent-fg, #ffffff);
+  background-color: var(--calendar_now_line, var(--accent-color));
+  box-shadow: 0 0 0 2px var(--bg-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .calendar_panel_chip,
-  .calendar_panel_quick_create,
-  .calendar_panel_month {
+  .calendar_panel_event {
     transition: none;
-    animation: none;
   }
 }
 
@@ -4434,15 +4423,33 @@ input:-webkit-autofill:active {
   }
 }
 
+.quick_panel_slot {
+  overflow: hidden;
+  transition:
+    width 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    margin 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 .quick_calendar_panel,
 .quick_contacts_panel,
 .quick_security_panel {
-  animation: quick_settings_slide_in 160ms cubic-bezier(0.32, 0.72, 0, 1);
+  width: calc(min(320px, 78vw) - 0.375rem);
+}
+
+@media (min-width: 48rem) {
+  .quick_calendar_panel,
+  .quick_contacts_panel,
+  .quick_security_panel {
+    width: calc(clamp(272px, 23vw, 320px) - 0.625rem);
+  }
 }
 
 .quick_calendar_panel.quick_panel_closing,
 .quick_contacts_panel.quick_panel_closing,
-.quick_security_panel.quick_panel_closing,
+.quick_security_panel.quick_panel_closing {
+  pointer-events: none;
+}
+
 .quick_settings_panel.quick_panel_closing {
   animation: quick_settings_slide_out 160ms cubic-bezier(0.32, 0.72, 0, 1)
     forwards;
@@ -4461,12 +4468,10 @@ input:-webkit-autofill:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .quick_calendar_panel,
-  .quick_contacts_panel,
-  .quick_security_panel,
-  .quick_calendar_panel.quick_panel_closing,
-  .quick_contacts_panel.quick_panel_closing,
-  .quick_security_panel.quick_panel_closing,
+  .quick_panel_slot {
+    transition: none;
+  }
+
   .quick_settings_panel.quick_panel_closing {
     animation: none;
   }

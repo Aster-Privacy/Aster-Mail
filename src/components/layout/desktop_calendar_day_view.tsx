@@ -61,11 +61,12 @@ import {
 } from "@/components/layout/desktop_calendar_timeline_layout";
 import { safe_color } from "@/components/layout/desktop_calendar_days";
 
-const GUTTER_WIDTH = 48;
+const GUTTER_WIDTH = 64;
 const VISIBLE_ALL_DAY = 2;
 const COMPACT_HEIGHT = 36;
 const ROOMY_HEIGHT = 60;
 const DRAG_THRESHOLD_PX = 4;
+const NOW_LABEL_CLEARANCE_MINUTES = 25;
 
 export interface DraftRange {
   start_minute: number;
@@ -77,12 +78,8 @@ export interface TimelineFormatters {
   hour: Intl.DateTimeFormat;
 }
 
-function chip_fill(color: string): string {
-  return `color-mix(in srgb, ${color} 16%, var(--bg-primary))`;
-}
-
-function chip_hover_fill(color: string): string {
-  return `color-mix(in srgb, ${color} 24%, var(--bg-primary))`;
+function event_color_style(color: string): CSSProperties {
+  return { "--cal_color": color } as CSSProperties;
 }
 
 function event_title(event: DecryptedCalendarEvent, fallback: string): string {
@@ -119,28 +116,25 @@ export function AllDayStrip({ events, color_of, on_open }: AllDayStripProps) {
   return (
     <div
       aria-label={t("calendar.all_day")}
-      className="flex flex-shrink-0 gap-2 border-b border-edge-secondary py-2 pe-3"
+      className="flex flex-shrink-0 border-b border-edge-secondary py-1.5 pe-3"
       data-testid="desktop_calendar_all_day"
       role="group"
     >
-      <span className="w-12 flex-shrink-0 pe-2 pt-[5px] text-end text-[11px] leading-none text-txt-muted">
+      <span
+        className="flex-shrink-0 whitespace-nowrap pe-2 pt-[6px] text-end text-[11px] leading-none text-txt-muted"
+        style={{ width: GUTTER_WIDTH }}
+      >
         {t("calendar.all_day")}
       </span>
-      <ul className="flex min-w-0 flex-1 flex-col gap-1">
+      <ul className="flex min-w-0 flex-1 flex-col gap-0.5">
         {shown.map((event) => {
           const color = color_of(event);
 
           return (
             <li key={`${event.id}-${event.starts_at}`}>
               <button
-                className="calendar_panel_chip flex h-6 w-full min-w-0 items-center gap-1.5 rounded-[6px] pe-2 text-start text-[12px] font-medium text-txt-primary"
-                style={
-                  {
-                    "--chip_fill": chip_fill(color),
-                    "--chip_hover": chip_hover_fill(color),
-                    "--chip_accent": color,
-                  } as CSSProperties
-                }
+                className="calendar_panel_event flex h-6 w-full min-w-0 items-center gap-1.5 px-2 text-start text-[12px] font-semibold"
+                style={event_color_style(color)}
                 title={event_title(event, t("calendar.untitled_event"))}
                 type="button"
                 onClick={() => on_open(event)}
@@ -157,7 +151,7 @@ export function AllDayStrip({ events, color_of, on_open }: AllDayStripProps) {
           <li>
             <button
               aria-expanded={is_expanded}
-              className="flex h-6 items-center rounded-[6px] px-2 text-[12px] font-medium text-txt-secondary hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
+              className="flex h-6 items-center rounded-[6px] px-2 text-[12px] font-medium text-txt-secondary transition-colors duration-150 hover:bg-[var(--aster-hover)] hover:text-txt-primary focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
               type="button"
               onClick={() => set_is_expanded((value) => !value)}
             >
@@ -217,22 +211,16 @@ function TimelineChip({
         top,
         height,
         insetInlineStart: `${column * width}%`,
-        width: `calc(${width}% - 2px)`,
+        width: `calc(${width}% - 1px)`,
       }}
     >
       <button
         aria-label={`${title}, ${range}`}
-        className={`calendar_panel_chip flex h-full w-full min-w-0 overflow-hidden rounded-[6px] pe-1.5 text-start text-txt-primary ${
-          is_compact ? "items-center gap-1.5" : "flex-col py-1"
-        } ${is_past ? "calendar_panel_chip_past" : ""}`}
+        className={`calendar_panel_event flex h-full w-full min-w-0 overflow-hidden px-1.5 text-start ${
+          is_compact ? "items-center gap-1.5" : "flex-col py-[3px]"
+        } ${is_past ? "calendar_panel_event_past" : ""}`}
         data-event-id={event.id}
-        style={
-          {
-            "--chip_fill": chip_fill(color),
-            "--chip_hover": chip_hover_fill(color),
-            "--chip_accent": color,
-          } as CSSProperties
-        }
+        style={event_color_style(color)}
         title={
           location ? `${title}\n${range}\n${location}` : `${title}\n${range}`
         }
@@ -240,7 +228,7 @@ function TimelineChip({
         onClick={() => on_open(event)}
       >
         <span
-          className={`flex min-w-0 items-center gap-1 text-[12px] font-semibold leading-4 ${
+          className={`flex min-w-0 items-center gap-1 text-[12px] font-semibold leading-[15px] ${
             is_compact ? "flex-shrink" : ""
           }`}
         >
@@ -252,7 +240,7 @@ function TimelineChip({
           </span>
         </span>
         <span
-          className={`truncate text-[11px] leading-4 tabular-nums text-txt-secondary ${
+          className={`calendar_panel_event_meta truncate text-[11px] leading-[14px] tabular-nums ${
             is_compact ? "flex-shrink-0" : ""
           }`}
           dir="ltr"
@@ -260,7 +248,7 @@ function TimelineChip({
           {is_compact ? time : range}
         </span>
         {!is_compact && height >= ROOMY_HEIGHT && location && (
-          <span className="truncate text-[11px] leading-4 text-txt-secondary">
+          <span className="calendar_panel_event_meta truncate text-[11px] leading-[14px]">
             {location}
           </span>
         )}
@@ -277,6 +265,8 @@ interface DayTimelineProps {
   scroll_minute: number;
   formatters: TimelineFormatters;
   draft: DraftRange | null;
+  draft_title: string;
+  draft_color: string;
   color_of: (event: DecryptedCalendarEvent) => string;
   on_open: (event: DecryptedCalendarEvent) => void;
   on_draft: (range: DraftRange) => void;
@@ -298,6 +288,8 @@ export function DayTimeline({
   scroll_minute,
   formatters,
   draft,
+  draft_title,
+  draft_color,
   color_of,
   on_open,
   on_draft,
@@ -317,6 +309,10 @@ export function DayTimeline({
     [day, formatters],
   );
   const now_minute = is_today ? clamp_minute(minutes_into_day(now, day)) : -1;
+  const draft_height = draft
+    ? Math.max(18, minute_to_offset(draft.end_minute - draft.start_minute) - 1)
+    : 0;
+  const is_draft_compact = draft_height < COMPACT_HEIGHT;
 
   useLayoutEffect(() => {
     const node = scroll_ref.current;
@@ -436,12 +432,18 @@ export function DayTimeline({
               style={{ top: hour * HOUR_HEIGHT }}
             >
               <span
-                className="-mt-[7px] flex-shrink-0 pe-2 text-end text-[11px] leading-[14px] tabular-nums text-txt-muted"
+                className="relative h-0 flex-shrink-0"
                 style={{ width: GUTTER_WIDTH }}
               >
-                {hour === 0 ? "" : label}
+                {hour > 0 &&
+                  Math.abs(hour * 60 - now_minute) >=
+                    NOW_LABEL_CLEARANCE_MINUTES && (
+                    <span className="absolute end-2 top-0 -translate-y-1/2 whitespace-nowrap text-[11px] leading-none tabular-nums text-txt-muted">
+                      {label}
+                    </span>
+                  )}
               </span>
-              <span className="mt-0 h-px flex-1 bg-[var(--border-secondary)] me-3" />
+              <span className="h-px flex-1 bg-[var(--border-secondary)] me-3" />
             </div>
           ))}
           <div
@@ -472,18 +474,21 @@ export function DayTimeline({
             {draft && (
               <div
                 aria-hidden="true"
-                className="calendar_panel_draft pointer-events-none absolute inset-x-0 flex flex-col overflow-hidden rounded-[6px] px-2 py-1"
+                className={`calendar_panel_draft pointer-events-none absolute inset-x-0 flex overflow-hidden px-1.5 ${
+                  is_draft_compact ? "items-center gap-1.5" : "flex-col py-[3px]"
+                }`}
                 data-testid="desktop_calendar_draft"
                 style={{
+                  ...event_color_style(draft_color),
                   top: minute_to_offset(draft.start_minute),
-                  height: Math.max(
-                    18,
-                    minute_to_offset(draft.end_minute - draft.start_minute) - 2,
-                  ),
+                  height: draft_height,
                 }}
               >
+                <span className="min-w-0 truncate text-[12px] font-semibold leading-[15px]">
+                  {draft_title.trim() || t("calendar.untitled_event")}
+                </span>
                 <span
-                  className="truncate text-[11px] font-medium leading-4 tabular-nums"
+                  className="calendar_panel_event_meta flex-shrink-0 truncate text-[11px] leading-[14px] tabular-nums"
                   dir="ltr"
                 >
                   {format_minute_range(day, draft, formatters)}
@@ -494,24 +499,34 @@ export function DayTimeline({
           {now_minute >= 0 && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute end-3 z-[2] flex items-center"
+              className="pointer-events-none absolute inset-x-0 z-[2] flex h-0 items-center"
               data-testid="desktop_calendar_now_line"
-              style={{
-                top: minute_to_offset(now_minute) - 4,
-                insetInlineStart: GUTTER_WIDTH - 4,
-              }}
+              style={{ top: minute_to_offset(now_minute) }}
             >
               <span
-                className="h-2 w-2 flex-shrink-0 rounded-full"
-                style={{
-                  backgroundColor: NOW_COLOR,
-                  boxShadow: "0 0 0 2px var(--bg-primary)",
-                }}
-              />
-              <span
-                className="h-0.5 flex-1"
-                style={{ backgroundColor: NOW_COLOR }}
-              />
+                className="relative flex h-0 flex-shrink-0 items-center justify-end pe-1"
+                style={{ width: GUTTER_WIDTH }}
+              >
+                <span
+                  className="calendar_panel_now_pill flex h-[18px] items-center whitespace-nowrap rounded-full px-[5px] text-[10px] font-semibold tabular-nums"
+                  dir="ltr"
+                >
+                  {formatters.time.format(now)}
+                </span>
+              </span>
+              <span className="flex h-0 flex-1 items-center me-3">
+                <span
+                  className="-ms-1 h-2 w-2 flex-shrink-0 rounded-full"
+                  style={{
+                    backgroundColor: NOW_COLOR,
+                    boxShadow: "0 0 0 2px var(--bg-primary)",
+                  }}
+                />
+                <span
+                  className="h-0.5 flex-1"
+                  style={{ backgroundColor: NOW_COLOR }}
+                />
+              </span>
             </div>
           )}
         </div>
@@ -528,6 +543,7 @@ interface QuickCreateProps {
   formatters: TimelineFormatters;
   date_label: string;
   on_cancel: () => void;
+  on_title_change?: (title: string) => void;
   on_save: (input: {
     title: string;
     calendar_id: string;
@@ -543,6 +559,7 @@ export function QuickCreate({
   formatters,
   date_label,
   on_cancel,
+  on_title_change,
   on_save,
 }: QuickCreateProps) {
   const { t } = use_i18n();
@@ -577,7 +594,7 @@ export function QuickCreate({
   return (
     <form
       aria-label={t("calendar.new_event")}
-      className="calendar_panel_quick_create absolute inset-x-2 bottom-2 z-20 flex flex-col gap-3 rounded-xl border border-edge-secondary bg-surf-primary p-3"
+      className="calendar_panel_quick_create absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2.5 border-t border-edge-secondary bg-surf-primary px-3 pb-3 pt-2.5"
       data-testid="desktop_calendar_quick_create"
       onSubmit={submit}
     >
@@ -589,7 +606,10 @@ export function QuickCreate({
           maxLength={500}
           placeholder={t("calendar.event_title_placeholder")}
           value={title}
-          onChange={(event) => set_title(event.target.value)}
+          onChange={(event) => {
+            set_title(event.target.value);
+            on_title_change?.(event.target.value);
+          }}
         />
         <p className="flex min-w-0 items-center gap-1.5 px-1 text-[12px] text-txt-secondary">
           <span className="truncate">{date_label}</span>

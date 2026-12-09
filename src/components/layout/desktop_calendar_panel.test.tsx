@@ -867,10 +867,11 @@ describe("DesktopCalendarPanel", () => {
     );
 
     expect(form).not.toBeNull();
-    expect(
+    const draft_block = () =>
       container.querySelector('[data-testid="desktop_calendar_draft"]')
-        ?.textContent,
-    ).toBe("10:00 - 10:30");
+        ?.textContent;
+
+    expect(draft_block()).toBe("calendar.untitled_event10:00 - 10:30");
 
     const input = form?.querySelector("input") as HTMLInputElement;
 
@@ -885,6 +886,8 @@ describe("DesktopCalendarPanel", () => {
       setter?.call(input, "Planning");
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
+
+    expect(draft_block()).toBe("Planning10:00 - 10:30");
     await act(async () => {
       form?.dispatchEvent(
         new Event("submit", { bubbles: true, cancelable: true }),

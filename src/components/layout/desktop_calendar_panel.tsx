@@ -73,6 +73,7 @@ import {
   is_same_day,
   plain_text,
   resolve_event_color,
+  safe_color,
   start_of_day,
   week_start_day_index,
 } from "@/components/layout/desktop_calendar_days";
@@ -378,10 +379,10 @@ function MiniMonth({
   };
 
   return (
-    <div className="px-3 pt-1">
-      <div className="flex items-center gap-1">
+    <div className="px-2 pt-1">
+      <div className="flex items-center gap-0.5">
         <button
-          className="min-w-0 flex-1 truncate rounded-md px-1 py-1 text-start text-[14px] font-medium text-txt-primary hover:bg-surf-hover"
+          className="h-8 min-w-0 flex-1 truncate rounded-[10px] px-2 text-start text-[14px] font-medium text-txt-primary transition-colors duration-150 hover:bg-[var(--aster-hover)] focus:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent-color)]"
           type="button"
           onClick={() => on_select(today)}
         >
@@ -417,7 +418,7 @@ function MiniMonth({
           {rows[0].map((day) => (
             <span
               key={`head-${day.getDay()}`}
-              className="py-1 text-center text-[11px] text-txt-tertiary"
+              className="flex h-7 items-center justify-center text-[10px] font-semibold uppercase tracking-[0.05em] text-txt-secondary"
               role="columnheader"
             >
               {formatters.weekday_short.format(day)}
@@ -425,7 +426,7 @@ function MiniMonth({
           ))}
         </div>
         {rows.map((row) => (
-          <div key={day_key(row[0])} className="grid grid-cols-7" role="row">
+          <div key={day_key(row[0])} className="mt-0.5 grid grid-cols-7" role="row">
             {row.map((day) => {
               const is_selected = is_same_day(day, selected);
               const is_today = is_same_day(day, today);
@@ -450,7 +451,7 @@ function MiniMonth({
                     <span
                       className={`relative flex h-7 w-7 items-center justify-center rounded-[8px] text-[12px] leading-none tabular-nums transition-colors duration-150 ease-out motion-reduce:transition-none ${
                         is_today
-                          ? "bg-[var(--accent-color)] font-semibold text-[var(--accent-color-foreground,#ffffff)]"
+                          ? "bg-[var(--calendar_today_marker_bg,var(--accent-color))] font-semibold text-[var(--accent-color-foreground,#ffffff)]"
                           : is_selected
                             ? "bg-[var(--aster-selected)] font-medium text-txt-primary"
                             : in_month
@@ -680,7 +681,7 @@ function DayNavigator({
         />
       </button>
       <Button
-        className="h-8 flex-shrink-0 px-3"
+        className="h-7 flex-shrink-0 rounded-[8px] px-2.5 text-[13px] font-medium"
         disabled={is_today}
         size="sm"
         variant="outline"
@@ -740,6 +741,7 @@ function AgendaBody({
   const [is_month_open, set_is_month_open] = useState(read_month_open);
   const [draft, set_draft] = useState<DraftRange | null>(null);
   const [is_composing, set_is_composing] = useState(false);
+  const [draft_title, set_draft_title] = useState("");
   const handled_request_ref = useRef(create_request);
   const return_focus_ref = useRef<string | null>(null);
   const week_start = week_start_day_index(preferences.calendar_week_starts_on);
@@ -906,6 +908,7 @@ function AgendaBody({
     [default_calendar_id],
   );
   const cancel_draft = useCallback(() => {
+    set_draft_title("");
     set_draft(null);
     set_is_composing(false);
   }, []);
@@ -926,6 +929,7 @@ function AgendaBody({
         );
 
         if (!result.data) return false;
+        set_draft_title("");
         set_draft(null);
         set_is_composing(false);
         agenda.retry();
@@ -1082,7 +1086,7 @@ function AgendaBody({
       />
       {is_empty_day && (
         <p
-          className="flex-shrink-0 border-b border-edge-secondary px-4 py-2 text-[12px] text-txt-muted"
+          className="flex-shrink-0 px-4 pb-1 pt-2 text-[12px] text-txt-muted"
           data-testid="desktop_calendar_empty_day"
         >
           {t(
@@ -1096,6 +1100,11 @@ function AgendaBody({
         color_of={color_of}
         day={selected}
         draft={draft}
+        draft_color={
+          safe_color(calendars_by_id.get(default_calendar_id)?.color) ??
+          "var(--accent-color)"
+        }
+        draft_title={is_composing ? draft_title : ""}
         formatters={formatters}
         is_today={is_today}
         layout={layout}
@@ -1127,6 +1136,7 @@ function AgendaBody({
           formatters={formatters}
           range={draft}
           on_cancel={cancel_draft}
+          on_title_change={set_draft_title}
           on_save={save_draft}
         />
       )}
