@@ -26,7 +26,10 @@ import { DomainPurchaseFlow } from "./flow";
 
 import { search_purchasable_domains } from "@/services/api/domains";
 
-vi.mock("@/services/api/domains", () => ({
+vi.mock("@/services/api/domains", async (import_original) => ({
+  normalize_domain_input: (
+    await import_original<typeof import("@/services/api/domains")>()
+  ).normalize_domain_input,
   create_domain_checkout: vi.fn(),
   search_purchasable_domains: vi.fn(),
   get_domain_order: vi.fn(async () => ({ data: null })),
@@ -183,5 +186,38 @@ describe("domain purchase search results", () => {
     for (const period of periods) {
       expect(period.textContent).toContain("settings.domain_purchase_per_year");
     }
+  });
+  it("shows where the buyer is in the purchase", async () => {
+    await search_for("example.com");
+
+    const steps = container.querySelector<HTMLElement>(
+      '[data-testid="domain-purchase-steps"]',
+    );
+    const current = steps?.querySelector('[aria-current="step"]');
+
+    expect(steps?.getAttribute("aria-label")).toBe(
+      "settings.domain_purchase_steps_label",
+    );
+    expect(current?.textContent).toBe("settings.domain_purchase_step_choose");
+  });
+
+  it("cleans a pasted web address down to the domain", async () => {
+    await search_for("");
+
+    const input = container.querySelector<HTMLInputElement>("input")!;
+    const paste = new Event("paste", { bubbles: true, cancelable: true });
+
+    Object.assign(paste, {
+      clipboardData: {
+        getData: () => "https://www.Example.com/pricing?ref=1",
+      },
+    });
+    await act(async () => {
+      input.focus();
+      input.dispatchEvent(paste);
+    });
+
+    expect(paste.defaultPrevented).toBe(true);
+    expect(input.value).toBe("example.com");
   });
 });

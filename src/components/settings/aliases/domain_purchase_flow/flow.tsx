@@ -86,6 +86,7 @@ import {
   TURNSTILE_SITE_KEY,
 } from "@/components/auth/turnstile_widget";
 import {
+  normalize_domain_input,
   search_purchasable_domains,
   create_domain_checkout,
   get_domain_order,
@@ -103,6 +104,64 @@ import { ignore_error } from "@/lib/ignore_error";
 
 const CENTERED_STATE =
   "flex flex-col items-center px-2 py-6 text-center @lg:py-8";
+const PURCHASE_STEP_KEYS = [
+  "settings.domain_purchase_step_choose",
+  "settings.domain_purchase_step_checkout",
+  "settings.domain_purchase_step_activate",
+] as const;
+
+function PurchaseSteps({
+  current,
+  label,
+  t,
+  centered = false,
+}: {
+  centered?: boolean;
+  current: number;
+  label: string;
+  t: (key: (typeof PURCHASE_STEP_KEYS)[number]) => string;
+}) {
+  return (
+    <ol
+      aria-label={label}
+      className={`mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] ${
+        centered ? "justify-center" : ""
+      }`}
+      data-testid="domain-purchase-steps"
+    >
+      {PURCHASE_STEP_KEYS.map((key, index) => {
+        const done = index < current;
+        const active = index === current;
+
+        return (
+          <li
+            key={key}
+            aria-current={active ? "step" : undefined}
+            className="flex items-center gap-2"
+          >
+            {index > 0 && (
+              <span aria-hidden="true" className="text-txt-muted">
+                /
+              </span>
+            )}
+            <span
+              className={
+                active
+                  ? "font-medium text-txt-primary"
+                  : done
+                    ? "text-txt-secondary"
+                    : "text-txt-muted"
+              }
+            >
+              {t(key)}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 const STATE_DOMAIN =
   "mt-2 max-w-full break-all text-[28px] font-semibold leading-tight tracking-tight text-txt-primary";
 
@@ -615,160 +674,169 @@ export function DomainPurchaseFlow({
 
   if (view === "progress") {
     return (
-      <Island
-        className="mx-auto w-full max-w-[600px]"
-        data-testid="domain-purchase-progress"
-        padding="lg"
-      >
-        {failed || closed ? (
-          <div className={CENTERED_STATE}>
-            <p className="text-[13px] font-medium text-[var(--color-warning)]">
-              {order?.domain}
-            </p>
-            <p className="mt-2 max-w-[48ch] text-sm text-txt-primary">
-              {closed
-                ? status === "lapsed"
-                  ? t("settings.domain_purchase_order_lapsed")
-                  : t("settings.domain_purchase_order_expired")
-                : t("settings.domain_purchase_refunded")}
-            </p>
-            <div className="mt-6">
-              <Button variant="outline" onClick={on_done}>
-                {t("common.close")}
-              </Button>
-            </div>
-          </div>
-        ) : complete ? (
-          <motion.div
-            animate={{ opacity: 1 }}
-            className={CENTERED_STATE}
-            initial={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-          >
-            <p className="text-[13px] font-medium text-[var(--color-success)]">
-              {t("settings.domain_purchase_step_done")}
-            </p>
-            <p className={STATE_DOMAIN}>{order?.domain}</p>
-            <p className="mt-3 max-w-[48ch] text-sm text-txt-secondary">
-              {t("settings.domain_purchase_done_note")}
-            </p>
-            <p className="mt-2 max-w-[48ch] text-xs leading-relaxed text-txt-muted">
-              {t("settings.domain_purchase_done_warmup")}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-              {on_create_address && (
-                <Button variant="depth" onClick={on_create_address}>
-                  {t("settings.domain_purchase_create_first_address")}
-                </Button>
-              )}
-              <Button
-                variant={on_create_address ? "ghost" : "depth"}
-                onClick={on_done}
-              >
-                {t("common.done")}
-              </Button>
-            </div>
-          </motion.div>
-        ) : !order ? (
-          <div
-            aria-busy="true"
-            className="flex min-h-[180px] items-center justify-center"
-            role="status"
-          >
-            <Spinner className="text-txt-muted" size="md" />
-          </div>
-        ) : awaiting_payment ? (
-          <div className={CENTERED_STATE}>
-            <p className="text-[13px] font-medium text-[var(--color-warning)]">
-              {t("settings.domain_purchase_purchased_awaiting")}
-            </p>
-            <p className={STATE_DOMAIN}>{order.domain}</p>
-            <p className="mt-3 max-w-[48ch] text-sm text-txt-secondary">
-              {t("settings.domain_purchase_awaiting_note")}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-              {checkout_url && (
-                <Button
-                  variant="depth"
-                  onClick={() => void open_payment_url(checkout_url)}
-                >
-                  {t("settings.domain_purchase_open_checkout")}
-                </Button>
-              )}
-              <Button
-                variant={checkout_url ? "outline" : "depth"}
-                onClick={() => {
-                  set_query(order.domain);
-                  set_order(null);
-                  set_checkout_url(null);
-                  set_view("search");
-                }}
-              >
-                {t("settings.domain_purchase_complete_cta")}
-              </Button>
-              <Button variant="ghost" onClick={on_done}>
-                {t("common.close")}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className={CENTERED_STATE}>
-            <p className="text-[13px] font-medium text-[var(--accent-color)]">
-              {t("settings.domain_purchase_setting_up_label")}
-            </p>
-            <p className={STATE_DOMAIN}>{order.domain}</p>
-            <p className="mt-3 max-w-[48ch] text-sm text-txt-secondary">
-              {t("settings.domain_purchase_progress_note")}
-            </p>
-            <ol className="mt-6 space-y-0.5 text-start">
-              {progress_steps.map((step, i) => {
-                const done = i < step_index;
-                const active = i === step_index;
-
-                return (
-                  <li
-                    key={step.key}
-                    aria-current={active ? "step" : undefined}
-                    className="flex items-center gap-3 py-2"
-                  >
-                    <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center">
-                      {done ? (
-                        <CheckIcon
-                          className="h-4 w-4 text-[var(--color-success)]"
-                          strokeWidth={2.5}
-                        />
-                      ) : active ? (
-                        <Spinner
-                          className="text-[var(--accent-color)]"
-                          size="sm"
-                        />
-                      ) : (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]" />
-                      )}
-                    </span>
-                    <span
-                      className={`text-sm ${
-                        done
-                          ? "text-txt-secondary"
-                          : active
-                            ? "font-medium text-txt-primary"
-                            : "text-txt-muted"
-                      }`}
-                    >
-                      {step.label}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-            {slow && (
-              <p className="mt-4 max-w-[48ch] text-xs text-txt-muted">
-                {t("settings.domain_purchase_slow_note")}
-              </p>
-            )}
-          </div>
+      <div className="mx-auto w-full max-w-[600px]">
+        {!failed && !closed && (
+          <PurchaseSteps
+            current={awaiting_payment ? 1 : 2}
+            label={t("settings.domain_purchase_steps_label")}
+            t={t}
+          />
         )}
-      </Island>
+        <Island
+          className="mx-auto w-full max-w-[600px]"
+          data-testid="domain-purchase-progress"
+          padding="lg"
+        >
+          {failed || closed ? (
+            <div className={CENTERED_STATE}>
+              <p className="text-[13px] font-medium text-[var(--color-warning)]">
+                {order?.domain}
+              </p>
+              <p className="mt-2 max-w-[48ch] text-sm text-txt-primary">
+                {closed
+                  ? status === "lapsed"
+                    ? t("settings.domain_purchase_order_lapsed")
+                    : t("settings.domain_purchase_order_expired")
+                  : t("settings.domain_purchase_refunded")}
+              </p>
+              <div className="mt-6">
+                <Button variant="outline" onClick={on_done}>
+                  {t("common.close")}
+                </Button>
+              </div>
+            </div>
+          ) : complete ? (
+            <motion.div
+              animate={{ opacity: 1 }}
+              className={CENTERED_STATE}
+              initial={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <p className="text-[13px] font-medium text-[var(--color-success)]">
+                {t("settings.domain_purchase_step_done")}
+              </p>
+              <p className={STATE_DOMAIN}>{order?.domain}</p>
+              <p className="mt-3 max-w-[48ch] text-sm text-txt-secondary">
+                {t("settings.domain_purchase_done_note")}
+              </p>
+              <p className="mt-2 max-w-[48ch] text-xs leading-relaxed text-txt-muted">
+                {t("settings.domain_purchase_done_warmup")}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                {on_create_address && (
+                  <Button variant="depth" onClick={on_create_address}>
+                    {t("settings.domain_purchase_create_first_address")}
+                  </Button>
+                )}
+                <Button
+                  variant={on_create_address ? "ghost" : "depth"}
+                  onClick={on_done}
+                >
+                  {t("common.done")}
+                </Button>
+              </div>
+            </motion.div>
+          ) : !order ? (
+            <div
+              aria-busy="true"
+              className="flex min-h-[180px] items-center justify-center"
+              role="status"
+            >
+              <Spinner className="text-txt-muted" size="md" />
+            </div>
+          ) : awaiting_payment ? (
+            <div className={CENTERED_STATE}>
+              <p className="text-[13px] font-medium text-[var(--color-warning)]">
+                {t("settings.domain_purchase_purchased_awaiting")}
+              </p>
+              <p className={STATE_DOMAIN}>{order.domain}</p>
+              <p className="mt-3 max-w-[48ch] text-sm text-txt-secondary">
+                {t("settings.domain_purchase_awaiting_note")}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                {checkout_url && (
+                  <Button
+                    variant="depth"
+                    onClick={() => void open_payment_url(checkout_url)}
+                  >
+                    {t("settings.domain_purchase_open_checkout")}
+                  </Button>
+                )}
+                <Button
+                  variant={checkout_url ? "outline" : "depth"}
+                  onClick={() => {
+                    set_query(order.domain);
+                    set_order(null);
+                    set_checkout_url(null);
+                    set_view("search");
+                  }}
+                >
+                  {t("settings.domain_purchase_complete_cta")}
+                </Button>
+                <Button variant="ghost" onClick={on_done}>
+                  {t("common.close")}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className={CENTERED_STATE}>
+              <p className="text-[13px] font-medium text-[var(--accent-color)]">
+                {t("settings.domain_purchase_setting_up_label")}
+              </p>
+              <p className={STATE_DOMAIN}>{order.domain}</p>
+              <p className="mt-3 max-w-[48ch] text-sm text-txt-secondary">
+                {t("settings.domain_purchase_progress_note")}
+              </p>
+              <ol className="mt-6 space-y-0.5 text-start">
+                {progress_steps.map((step, i) => {
+                  const done = i < step_index;
+                  const active = i === step_index;
+
+                  return (
+                    <li
+                      key={step.key}
+                      aria-current={active ? "step" : undefined}
+                      className="flex items-center gap-3 py-2"
+                    >
+                      <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center">
+                        {done ? (
+                          <CheckIcon
+                            className="h-4 w-4 text-[var(--color-success)]"
+                            strokeWidth={2.5}
+                          />
+                        ) : active ? (
+                          <Spinner
+                            className="text-[var(--accent-color)]"
+                            size="sm"
+                          />
+                        ) : (
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]" />
+                        )}
+                      </span>
+                      <span
+                        className={`text-sm ${
+                          done
+                            ? "text-txt-secondary"
+                            : active
+                              ? "font-medium text-txt-primary"
+                              : "text-txt-muted"
+                        }`}
+                      >
+                        {step.label}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+              {slow && (
+                <p className="mt-4 max-w-[48ch] text-xs text-txt-muted">
+                  {t("settings.domain_purchase_slow_note")}
+                </p>
+              )}
+            </div>
+          )}
+        </Island>
+      </div>
     );
   }
 
@@ -804,6 +872,11 @@ export function DomainPurchaseFlow({
 
     return (
       <div className="max-w-[1040px]" data-testid="domain-purchase-checkout">
+        <PurchaseSteps
+          current={1}
+          label={t("settings.domain_purchase_steps_label")}
+          t={t}
+        />
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[13px] font-medium text-[var(--color-success)]">
@@ -1083,6 +1156,12 @@ export function DomainPurchaseFlow({
 
   return (
     <div className={hide_hero ? "w-full" : "mx-auto w-full max-w-[720px]"}>
+      <PurchaseSteps
+        centered={!active_search && !hide_hero}
+        current={0}
+        label={t("settings.domain_purchase_steps_label")}
+        t={t}
+      />
       {!active_search && !hide_hero && (
         <div className="mb-8 pt-4 text-center @lg:pt-10">
           <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-txt-primary @lg:text-[34px]">
@@ -1105,6 +1184,23 @@ export function DomainPurchaseFlow({
           onChange={(e) =>
             set_query(apply_input_transform(e.target, (v) => v.toLowerCase()))
           }
+          onPaste={(e) => {
+            const pasted = e.clipboardData.getData("text");
+            const cleaned = normalize_domain_input(pasted);
+
+            if (!cleaned || cleaned === pasted) return;
+            const target = e.currentTarget;
+            const start = target.selectionStart ?? query.length;
+            const end = target.selectionEnd ?? query.length;
+
+            e.preventDefault();
+            set_query(
+              `${query.slice(0, start)}${cleaned}${query.slice(end)}`.slice(
+                0,
+                253,
+              ),
+            );
+          }}
         />
         {searching && (
           <Spinner

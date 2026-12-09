@@ -40,7 +40,7 @@ export function TopBarLogo({
         data-logo="rail"
         decoding="sync"
         draggable={false}
-        src="/mail_logo.png"
+        src={product === "domains" ? "/logo.png" : "/mail_logo.png"}
       />
       <img
         alt=""

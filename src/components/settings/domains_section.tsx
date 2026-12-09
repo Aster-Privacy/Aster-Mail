@@ -106,6 +106,8 @@ function take_purchase_flag(): boolean {
 type purchase_route_state = {
   domain_purchase_pushed?: boolean;
   open_create_address?: boolean;
+  open_add_domain?: boolean;
+  open_domain_setup?: string;
 } & Record<string, unknown>;
 
 export function DomainsSection({
@@ -359,6 +361,31 @@ export function DomainsSection({
       state: null,
     });
   }, [use_route, route_state?.open_create_address]);
+
+  useEffect(() => {
+    if (!use_route || !route_state?.open_add_domain) return;
+    const current = route_location_ref.current;
+
+    hook.handle_open_add_domain();
+    navigate(`${current.pathname}${current.search}`, {
+      replace: true,
+      state: null,
+    });
+  }, [use_route, route_state?.open_add_domain]);
+
+  const setup_target = use_route ? route_state?.open_domain_setup : undefined;
+
+  useEffect(() => {
+    if (!setup_target || hook.domains_loading) return;
+    const current = route_location_ref.current;
+    const target = hook.domains.find((domain) => domain.id === setup_target);
+
+    navigate(`${current.pathname}${current.search}`, {
+      replace: true,
+      state: null,
+    });
+    if (target) void hook.handle_open_setup(target);
+  }, [setup_target, hook.domains_loading, hook.domains]);
 
   useEffect(() => {
     const open_purchase = () => {
