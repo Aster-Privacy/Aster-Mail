@@ -36,6 +36,12 @@
 # library named in BUNDLE_LIBS below is copied in from the build host when something
 # in the AppDir needs it and the bundler left it out.
 #
+# FreeType is on the excludelist too, but WebKitGTK's Skia is compiled against the
+# build host's FreeType headers. FreeType 2.13 changed the layout of the COLRv1
+# color-stop structures, so with a newer host copy Skia aborts the web process on
+# the first flag or ZWJ emoji it draws. Bundling the build host's FreeType keeps
+# the library and the headers WebKitGTK was compiled against in step.
+#
 # Usage: fix_appimage_libs.sh <path-to-appimage> [more...]
 
 set -euo pipefail
@@ -64,6 +70,7 @@ need() {
 
 BUNDLE_LIBS=(
   "libasound.so.2"
+  "libfreetype.so.6"
 )
 
 need mksquashfs

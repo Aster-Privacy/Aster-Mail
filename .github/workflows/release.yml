@@ -313,6 +313,16 @@ jobs:
             rm -f "$img.orig"
           done
 
+      - name: Check that color emoji render in the AppImage on current Fedora
+        if: startsWith(matrix.leg, 'linux')
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for img in src-tauri/target/release/bundle/appimage/*.AppImage; do
+            bash scripts/appimage_font_smoke.sh "$img"
+          done
+
       - name: Collect the unsigned bundles
         shell: bash
         run: |

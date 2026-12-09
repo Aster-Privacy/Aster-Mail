@@ -112,6 +112,15 @@ jobs:
             bash scripts/fix_appimage_libs.sh "$img"
           done
 
+      - name: Check that color emoji render in the AppImage on current Fedora
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for img in src-tauri/target/release/bundle/appimage/*.AppImage; do
+            bash scripts/appimage_font_smoke.sh "$img"
+          done
+
       - name: Collect the unsigned AppImage
         shell: bash
         run: |
