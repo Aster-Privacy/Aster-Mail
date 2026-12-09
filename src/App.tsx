@@ -111,9 +111,7 @@ const ForgotPasswordPage = lazy_with_retry(
 const GuardVetoPage = lazy_with_retry(
   () => import("@/pages/guard/guard_veto_page"),
 );
-const PublicCancelPage = lazy_with_retry(
-  () => import("@/pages/public_cancel"),
-);
+const PublicCancelPage = lazy_with_retry(() => import("@/pages/public_cancel"));
 const PublicCancelConfirmPage = lazy_with_retry(
   () => import("@/pages/public_cancel/confirm_page"),
 );
@@ -136,6 +134,13 @@ const GiftRedeemPage = lazy_with_retry(() => import("@/pages/gift_redeem"));
 const CryptoInvoicePage = lazy_with_retry(
   () => import("@/pages/crypto_invoice"),
 );
+const DomainsPage = lazy_with_retry(() => import("@/pages/domains"));
+
+const LegacyBuyDomainRedirect = () => {
+  const location = useLocation();
+
+  return <Navigate replace to={`/domains${location.search}`} />;
+};
 const SpecialOfferSuccessModal = lazy_with_retry(() =>
   import("@/components/upgrade/special_offer_success_modal").then((m) => ({
     default: m.SpecialOfferSuccessModal,
@@ -467,7 +472,11 @@ function App() {
       const params = new URLSearchParams(window.location.search);
       const order_id = params.get("domain_order");
 
-      if (order_id && params.get("cancelled") !== "1") {
+      if (
+        order_id &&
+        params.get("cancelled") !== "1" &&
+        !window.location.pathname.startsWith("/domains")
+      ) {
         sessionStorage.setItem("aster_pending_domain_order", order_id);
       }
     } catch (caught) {
@@ -660,6 +669,50 @@ function App() {
                   </ProtectedRoute>
                 }
                 path="/compose"
+              />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <DomainsPage />
+                  </ProtectedRoute>
+                }
+                path="/domains"
+              />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <DomainsPage />
+                  </ProtectedRoute>
+                }
+                path="/domains/manage"
+              />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <DomainsPage />
+                  </ProtectedRoute>
+                }
+                path="/domains/manage/:order_id"
+              />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <DomainsPage />
+                  </ProtectedRoute>
+                }
+                path="/domains/dns"
+              />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <DomainsPage />
+                  </ProtectedRoute>
+                }
+                path="/domains/settings"
+              />
+              <Route
+                element={<LegacyBuyDomainRedirect />}
+                path="/settings/buy_domain"
               />
               <Route
                 element={

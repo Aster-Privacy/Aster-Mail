@@ -1,0 +1,356 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import type { ReactNode } from "react";
+import type { DomainSearchResult } from "@/services/api/domains";
+
+import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { Button, Island, IslandSection, Skeleton } from "@aster/ui";
+
+import {
+  has_whois_privacy,
+  is_purchasable,
+  is_unchecked,
+} from "../domain_results_utils";
+
+import { use_i18n } from "@/lib/i18n/context";
+import { format_domain_price } from "@/services/api/domains";
+
+type result_state_kind = "available" | "taken" | "unchecked";
+
+function result_state(result: DomainSearchResult): result_state_kind {
+  if (is_purchasable(result)) return "available";
+  if (is_unchecked(result)) return "unchecked";
+
+  return "taken";
+}
+
+const STATE_COLOR: Record<result_state_kind, string> = {
+  available: "var(--color-success)",
+  taken: "var(--text-muted)",
+  unchecked: "var(--color-warning)",
+};
+
+function renewal_cents(result: DomainSearchResult) {
+  return result.renewal_price_cents ?? result.price_cents;
+}
+
+function has_intro_price(result: DomainSearchResult) {
+  const renewal = renewal_cents(result);
+
+  return renewal !== null && renewal !== result.price_cents;
+}
+
+const SPOTLIGHT_BODY =
+  "flex flex-col items-center px-2 py-5 text-center @lg:py-8";
+export const HERO_BAND =
+  "mx-2 mt-2 flex min-h-[88px] flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[var(--aster-radius-field)] bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-3 py-4 @lg:px-5";
+const HERO_DOMAIN =
+  "min-w-0 break-all text-[21px] font-bold leading-7 tracking-[-0.02em] @lg:text-[26px] @lg:leading-8";
+export const HERO_PRICE =
+  "text-[26px] font-semibold leading-8 tracking-tight tabular-nums text-txt-primary";
+const HERO_NOTE =
+  "max-w-[64ch] px-5 pb-5 pt-4 text-[13px] leading-5 text-txt-muted @lg:px-7";
+
+export function DomainSearchNotice({
+  title,
+  hint,
+  action,
+  role,
+}: {
+  title: string;
+  hint?: string;
+  action?: ReactNode;
+  role: "alert" | "status";
+}) {
+  return (
+    <Island data-testid="domain-search-notice" padding="lg" role={role}>
+      <div className={SPOTLIGHT_BODY}>
+        <p className="max-w-[48ch] text-[15px] font-medium text-txt-primary">
+          {title}
+        </p>
+        {hint && (
+          <p className="mt-2 max-w-[48ch] text-[13px] text-txt-muted">{hint}</p>
+        )}
+        {action && <div className="mt-5">{action}</div>}
+      </div>
+    </Island>
+  );
+}
+
+export function DomainSpotlight({
+  result,
+  on_select,
+}: {
+  result: DomainSearchResult;
+  on_select: (result: DomainSearchResult) => void;
+}) {
+  const { t } = use_i18n();
+  const state = result_state(result);
+  const intro = has_intro_price(result);
+  const price = format_domain_price(result.price_cents, result.currency);
+  const renewal = format_domain_price(renewal_cents(result), result.currency);
+  const state_label =
+    state === "available"
+      ? t("settings.domain_purchase_status_available")
+      : state === "unchecked"
+        ? t("settings.domain_purchase_unchecked")
+        : t("settings.domain_purchase_taken");
+  const included = [
+    ...(has_whois_privacy(result)
+      ? [t("settings.domain_purchase_summary_whois")]
+      : []),
+    t("settings.domain_purchase_summary_dns"),
+    t("settings.domain_purchase_included_addresses_title"),
+  ];
+
+  return (
+    <Island
+      className="flow-root"
+      data-state={state}
+      data-testid="domain-spotlight"
+      padding="none"
+    >
+      <div className={HERO_BAND}>
+        <p
+          className={`${HERO_DOMAIN} ${
+            state === "available" ? "text-txt-primary" : "text-txt-secondary"
+          }`}
+        >
+          {result.domain}
+        </p>
+        <p
+          className="flex-shrink-0 text-[14px] font-semibold"
+          style={{ color: STATE_COLOR[state] }}
+        >
+          {state_label}
+        </p>
+      </div>
+      {state === "available" ? (
+        <div className="flex flex-col gap-5 px-5 pb-5 pt-5 @lg:px-7 @lg:pb-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+            <div className="min-w-0">
+              <p className={HERO_PRICE}>
+                {intro
+                  ? price
+                  : t("settings.domain_purchase_per_year", { price })}
+              </p>
+              {intro && (
+                <p className="mt-1 text-[13px] leading-5 text-txt-muted">
+                  {t("settings.domain_purchase_first_year_then", {
+                    price: renewal,
+                  })}
+                </p>
+              )}
+            </div>
+            <Button
+              className="w-full @lg:w-auto @lg:min-w-[200px]"
+              size="lg"
+              variant="depth"
+              onClick={() => on_select(result)}
+            >
+              {t("common.continue")}
+            </Button>
+          </div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--aster-island-divider,var(--border-secondary))] pt-4">
+            {included.map((label) => (
+              <li
+                key={label}
+                className="flex items-center gap-2 text-[13px] leading-5 text-txt-secondary"
+              >
+                <CheckCircleIcon
+                  aria-hidden="true"
+                  className="h-[18px] w-[18px] flex-shrink-0"
+                  style={{ color: "var(--accent-blue)" }}
+                />
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className={HERO_NOTE}>
+          {state === "taken"
+            ? t("settings.domain_purchase_taken_note")
+            : t("settings.domain_purchase_unchecked_hint")}
+        </p>
+      )}
+    </Island>
+  );
+}
+
+export function DomainNotOffered({
+  domain,
+  label,
+  note,
+}: {
+  domain: string;
+  label: string;
+  note: string;
+}) {
+  return (
+    <Island className="flow-root" data-testid="domain-spotlight" padding="none">
+      <div className={HERO_BAND}>
+        <p className={`${HERO_DOMAIN} text-txt-secondary`}>{domain}</p>
+        <p className="flex-shrink-0 text-[14px] font-semibold text-txt-muted">
+          {label}
+        </p>
+      </div>
+      <p className={HERO_NOTE}>{note}</p>
+    </Island>
+  );
+}
+
+export function DomainPriceTable({
+  results,
+  on_select,
+  footer,
+  label,
+}: {
+  results: DomainSearchResult[];
+  on_select: (result: DomainSearchResult) => void;
+  footer?: ReactNode;
+  label: string;
+}) {
+  return (
+    <IslandSection divided title={label}>
+      {results.map((result) => (
+        <PriceRow key={result.domain} on_select={on_select} result={result} />
+      ))}
+      {footer}
+    </IslandSection>
+  );
+}
+
+function PriceRow({
+  result,
+  on_select,
+}: {
+  result: DomainSearchResult;
+  on_select: (result: DomainSearchResult) => void;
+}) {
+  const { t } = use_i18n();
+  const state = result_state(result);
+  const available = state === "available";
+
+  return (
+    <div
+      className="flex min-h-[68px] items-center gap-4 border-t border-[var(--aster-island-divider,var(--border-secondary))] px-4 py-3 first:border-t-0"
+      data-state={state}
+      data-testid="domain-price-row"
+      title={
+        state === "unchecked"
+          ? t("settings.domain_purchase_unchecked_hint")
+          : undefined
+      }
+    >
+      <div className="min-w-0 flex-1">
+        <p
+          className={`truncate text-[15px] ${
+            available ? "font-medium text-txt-primary" : "text-txt-secondary"
+          }`}
+        >
+          {result.domain}
+        </p>
+        {available && (
+          <p className="mt-0.5 truncate text-xs tabular-nums text-txt-muted">
+            {t("settings.domain_purchase_renews_at", {
+              price: format_domain_price(
+                renewal_cents(result),
+                result.currency,
+              ),
+            })}
+          </p>
+        )}
+      </div>
+      {available ? (
+        <>
+          <div className="flex-shrink-0 text-end">
+            <p className="text-[15px] font-semibold leading-tight tabular-nums text-txt-primary">
+              {format_domain_price(result.price_cents, result.currency)}
+            </p>
+            <p className="mt-0.5 text-xs text-txt-muted">
+              {has_intro_price(result)
+                ? t("settings.domain_purchase_first_year")
+                : t("settings.domain_purchase_per_year_note")}
+            </p>
+          </div>
+          <Button
+            aria-label={t("settings.domain_purchase_buy_domain", {
+              domain: result.domain,
+            })}
+            className="min-w-[84px] flex-shrink-0"
+            size="md"
+            variant="depth"
+            onClick={() => on_select(result)}
+          >
+            {t("settings.domain_purchase_buy_action")}
+          </Button>
+        </>
+      ) : (
+        <span className="flex-shrink-0 text-[13px] text-txt-muted">
+          {state === "unchecked"
+            ? t("settings.domain_purchase_unchecked")
+            : t("settings.domain_purchase_taken")}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function SearchResultsSkeleton() {
+  return (
+    <div aria-busy="true" className="space-y-8" role="status">
+      <Island className="flow-root" padding="none">
+        <div className={HERO_BAND}>
+          <Skeleton className="h-7 w-64 max-w-full rounded-full" />
+          <Skeleton className="h-3.5 w-20 rounded-full" />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 pb-6 pt-5 @lg:px-7">
+          <div className="space-y-2.5">
+            <Skeleton className="h-6 w-24 rounded-full" />
+            <Skeleton className="h-3 w-44 rounded-full" />
+          </div>
+          <Skeleton className="h-11 w-[200px] max-w-full rounded-full" />
+        </div>
+      </Island>
+      <div>
+        <Skeleton className="mb-3 ms-1 h-3 w-28 rounded-full" />
+        <Island divided>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="flex min-h-[68px] items-center justify-between gap-4 border-t border-[var(--aster-island-divider,var(--border-secondary))] px-4 first:border-t-0"
+            >
+              <div className="space-y-2">
+                <Skeleton
+                  className="h-3.5 rounded-full"
+                  style={{ width: `${120 + (i % 3) * 36}px` }}
+                />
+                <Skeleton className="h-2.5 w-24 rounded-full" />
+              </div>
+              <Skeleton className="h-7 w-28 rounded-full" />
+            </div>
+          ))}
+        </Island>
+      </div>
+    </div>
+  );
+}

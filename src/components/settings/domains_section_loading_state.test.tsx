@@ -21,6 +21,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
 
 import { DomainsSection } from "./domains_section";
 
@@ -37,9 +38,7 @@ vi.mock("@/services/api/billing", () => ({
 }));
 
 vi.mock("@/services/api/client/helpers", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/api/client/helpers")
-  >()),
+  ...(await import_original<typeof import("@/services/api/client/helpers")>()),
   is_tauri_env: () => false,
 }));
 
@@ -95,9 +94,6 @@ vi.mock("@/components/settings/aliases/alias_form", () => ({
 vi.mock("@/components/settings/aliases/domain_setup_wizard", () => ({
   DomainSetupWizard: () => null,
 }));
-vi.mock("@/components/settings/aliases/domain_purchase_modal", () => ({
-  DomainPurchaseModal: () => null,
-}));
 vi.mock("@/components/settings/aliases/domain_card_v2", () => ({
   DomainCardV2: () => null,
 }));
@@ -109,9 +105,6 @@ vi.mock("@/components/settings/aliases/purchased_dns_editor", () => ({
 }));
 vi.mock("@/components/modals/confirmation_modal", () => ({
   ConfirmationModal: () => null,
-}));
-vi.mock("@/components/settings/aliases/purchased_domain_manage_modal", () => ({
-  PurchasedDomainManageModal: () => null,
 }));
 
 declare global {
@@ -160,7 +153,11 @@ describe("domains section loading state", () => {
     mocked_list.mockReturnValue(new Promise(() => {}));
 
     await act(async () => {
-      root.render(<DomainsSection />);
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
     });
 
     expect(loading_boxes()).toHaveLength(2);
@@ -174,7 +171,11 @@ describe("domains section loading state", () => {
     mocked_list.mockReturnValue(new Promise(() => {}));
 
     await act(async () => {
-      root.render(<DomainsSection />);
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
     });
 
     const [domains_box, purchased_box] = Array.from(loading_boxes());
@@ -197,12 +198,20 @@ describe("domains section loading state", () => {
     );
 
     await act(async () => {
-      root.render(<DomainsSection />);
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
     });
 
     hook_state.domains_loading = false;
     await act(async () => {
-      root.render(<DomainsSection />);
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
     });
 
     expect(loading_boxes()).toHaveLength(1);
@@ -233,7 +242,11 @@ describe("domains section loading state", () => {
     hook_state.domains_loading = false;
 
     act(() => {
-      root.render(<DomainsSection />);
+      root.render(
+        <MemoryRouter initialEntries={["/settings/domains"]}>
+          <DomainsSection />
+        </MemoryRouter>,
+      );
     });
     seen_empty_before_response.push(
       visible_text().includes("settings.domain_purchase_purchased_empty"),

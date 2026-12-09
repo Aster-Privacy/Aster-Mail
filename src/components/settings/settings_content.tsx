@@ -52,6 +52,40 @@ import {
   set_persisted_section,
 } from "./settings_content_helpers";
 import { use_settings_content } from "./use_settings_content";
+import {
+  SETTINGS_ASIDE_CLASS,
+  SETTINGS_ASIDE_FILL_CLASS,
+  SETTINGS_BACK_BUTTON_CLASS,
+  SETTINGS_BACK_ICON_CLASS,
+  SETTINGS_BACK_WRAP_CLASS,
+  SETTINGS_BREADCRUMB_LINK_CLASS,
+  SETTINGS_CARD_CLASS,
+  SETTINGS_CARD_HEADER_CLASS,
+  SETTINGS_CARD_HEADER_LEAD_CLASS,
+  SETTINGS_CARD_HEADER_TRAIL_CLASS,
+  SETTINGS_CARD_RADIUS_CLASS,
+  SETTINGS_CARD_TITLE_CLASS,
+  SETTINGS_COLUMN_CLASS,
+  SETTINGS_CONTENT_WRAP_CLASS,
+  SETTINGS_CONTENT_WRAP_PADDING_CLASS,
+  SETTINGS_CRUMB_CHEVRON_CLASS,
+  SETTINGS_CRUMBS_CLASS,
+  SETTINGS_MOBILE_NAV_CLASS,
+  SETTINGS_MOBILE_NAV_ICON_CLASS,
+  SETTINGS_MOBILE_NAV_ITEM_CLASS,
+  SETTINGS_NAV_CLASS,
+  SETTINGS_NAV_GROUP_LABEL_CLASS,
+  SETTINGS_NAV_ICON_CLASS,
+  SETTINGS_NAV_INDICATOR_CLASS,
+  SETTINGS_PAGE_HEADER_CLASS,
+  SETTINGS_PAGE_TITLE_CLASS,
+  SETTINGS_SCROLL_CLASS,
+  SETTINGS_SCROLL_PADDING_CLASS,
+  SETTINGS_SCROLL_STYLE,
+  SETTINGS_SHELL_ROOT_CLASS,
+  settings_nav_item_class,
+  settings_nav_item_color,
+} from "./settings_shell_parts";
 
 import {
   StorageMeter,
@@ -83,9 +117,6 @@ import { is_desktop_runtime } from "@/services/updates/updater";
 import { is_composing } from "@/utils/ime";
 
 export type { SettingsSection } from "./settings_content_helpers";
-
-const BREADCRUMB_LINK_CLASS =
-  "rounded-sm outline-none transition-colors hover:text-txt-primary hover:underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--accent-color)_50%,transparent)]";
 
 function format_hit_crumb(hit: SettingsSearchHit): string {
   return [hit.section_label, hit.crumb]
@@ -229,14 +260,12 @@ function SettingsContentInner(props: SettingsContentProps) {
         ref={(el) => {
           nav_item_refs.current[item.id] = el;
         }}
-        className={`w-full flex items-center gap-2.5 px-2.5 h-[34px] rounded-lg text-[13px] transition-colors duration-150 relative z-[1] font-medium ${is_selected ? "" : "hover:bg-[var(--aster-hover)]"}`}
-        style={{
-          color: is_selected ? "var(--text-primary)" : "var(--text-secondary)",
-        }}
+        className={settings_nav_item_class(is_selected)}
+        style={{ color: settings_nav_item_color(is_selected) }}
         onClick={() => handle_desktop_nav_click(item.id)}
       >
         <item.icon
-          className="w-[17px] h-[17px] flex-shrink-0"
+          className={SETTINGS_NAV_ICON_CLASS}
           style={{ transform: "translateZ(0)" }}
         />
         <span className="truncate">{item.label}</span>
@@ -248,7 +277,7 @@ function SettingsContentInner(props: SettingsContentProps) {
     return (
       <button
         key={item.id}
-        className="w-full flex items-center gap-3 px-4 py-3 text-[15px] transition-colors duration-150 text-txt-primary border-b border-b-edge-primary border border-edge-primary"
+        className={SETTINGS_MOBILE_NAV_ITEM_CLASS}
         onClick={() => {
           set_section(item.id);
           set_persisted_section(item.id);
@@ -257,7 +286,7 @@ function SettingsContentInner(props: SettingsContentProps) {
           on_section_change(item.id);
         }}
       >
-        <item.icon className="w-5 h-5 flex-shrink-0 text-txt-secondary" />
+        <item.icon className={SETTINGS_MOBILE_NAV_ICON_CLASS} />
         <span>{item.label}</span>
       </button>
     );
@@ -265,9 +294,7 @@ function SettingsContentInner(props: SettingsContentProps) {
 
   const render_nav_group = (group: NavGroup, index: number) => (
     <div key={group.id} className={index === 0 ? "" : "mt-5"}>
-      <div className="text-[11px] font-semibold uppercase tracking-[0.06em] px-2.5 mb-1.5 text-txt-muted">
-        {group.label}
-      </div>
+      <div className={SETTINGS_NAV_GROUP_LABEL_CLASS}>{group.label}</div>
       <div className="space-y-0.5">{group.items.map(render_nav_item)}</div>
     </div>
   );
@@ -480,10 +507,10 @@ function SettingsContentInner(props: SettingsContentProps) {
         );
 
   return (
-    <div className="flex w-full h-full overflow-hidden">
+    <div className={SETTINGS_SHELL_ROOT_CLASS}>
       {search_field}
       <aside
-        className={`hidden md:flex flex-col flex-shrink-0 h-full ${is_popup ? "" : "bg-sidebar-bg-custom"}`}
+        className={`${SETTINGS_ASIDE_CLASS} ${is_popup ? "" : SETTINGS_ASIDE_FILL_CLASS}`}
         style={
           is_popup
             ? {
@@ -501,23 +528,21 @@ function SettingsContentInner(props: SettingsContentProps) {
         }
       >
         {!is_popup && (
-          <div className="px-2.5 pt-2 pb-3">
+          <div className={SETTINGS_BACK_WRAP_CLASS}>
             <Button
-              className="w-full !rounded-xl gap-2"
+              className={SETTINGS_BACK_BUTTON_CLASS}
               variant="depth"
               onClick={on_close}
             >
-              <ArrowLeftIcon className="w-[15px] h-[15px] flex-shrink-0 rtl:-scale-x-100" />
+              <ArrowLeftIcon className={SETTINGS_BACK_ICON_CLASS} />
               <span className="truncate">{t("common.back_to_inbox")}</span>
             </Button>
           </div>
         )}
-        <nav
-          className={`min-h-0 flex-1 px-3 pb-6 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_calc(100%-28px),transparent)] ${is_popup ? "pt-4" : "pt-2"}`}
-        >
+        <nav className={`${SETTINGS_NAV_CLASS} ${is_popup ? "pt-4" : "pt-2"}`}>
           <div ref={nav_container_ref} className="relative">
             <div
-              className="pointer-events-none absolute start-0 w-full rounded-lg"
+              className={SETTINGS_NAV_INDICATOR_CLASS}
               style={{
                 top: indicator_style.top,
                 height: indicator_style.height,
@@ -559,16 +584,16 @@ function SettingsContentInner(props: SettingsContentProps) {
       </aside>
 
       <div
-        className={`flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden ${is_popup ? "" : "p-1 md:p-2"}`}
+        className={`${SETTINGS_CONTENT_WRAP_CLASS} ${is_popup ? "" : SETTINGS_CONTENT_WRAP_PADDING_CLASS}`}
       >
         <div
-          className={`flex-1 w-full overflow-hidden flex flex-col min-h-0 transition-colors duration-200 bg-surf-primary ${is_popup ? "" : "rounded-lg md:rounded-xl"}`}
+          className={`${SETTINGS_CARD_CLASS} ${is_popup ? "" : SETTINGS_CARD_RADIUS_CLASS}`}
           {...(is_popup
             ? {}
             : { id: "main-content", role: "main", tabIndex: -1 })}
         >
-          <div className="flex items-center gap-4 px-4 md:px-6 py-3.5 flex-shrink-0 border-b border-b-edge-secondary">
-            <div className="flex items-center gap-3 min-w-0 flex-shrink-0">
+          <div className={SETTINGS_CARD_HEADER_CLASS}>
+            <div className={SETTINGS_CARD_HEADER_LEAD_CLASS}>
               {!show_mobile_nav && (
                 <span className="md:hidden -ms-1.5 inline-flex">
                   <Button
@@ -581,7 +606,7 @@ function SettingsContentInner(props: SettingsContentProps) {
                   </Button>
                 </span>
               )}
-              <h2 className="text-[17px] font-semibold text-txt-primary flex-shrink-0 truncate">
+              <h2 className={SETTINGS_CARD_TITLE_CLASS}>
                 <span className="hidden md:inline">{t("settings.title")}</span>
                 <span className="md:hidden">
                   {show_mobile_nav
@@ -592,7 +617,7 @@ function SettingsContentInner(props: SettingsContentProps) {
               <SettingsSaveIndicator />
             </div>
 
-            <div className="flex flex-1 items-center justify-end">
+            <div className={SETTINGS_CARD_HEADER_TRAIL_CLASS}>
               <Button
                 aria-label={t("common.close")}
                 size="icon"
@@ -605,7 +630,7 @@ function SettingsContentInner(props: SettingsContentProps) {
           </div>
 
           {show_mobile_nav && (
-            <div className="md:hidden flex-1 overflow-y-auto">
+            <div className={SETTINGS_MOBILE_NAV_CLASS}>
               <div className="px-4 pt-3 pb-1">
                 <div className="relative">
                   <MagnifyingGlassIcon
@@ -670,8 +695,8 @@ function SettingsContentInner(props: SettingsContentProps) {
 
           <div
             ref={content_container_ref}
-            className={`${is_popup ? "p-4 md:p-6" : "p-4 md:px-10 md:py-8 xl:px-16 2xl:px-24"} flex-1 overflow-y-auto overflow-x-hidden relative ${show_mobile_nav ? "hidden md:flex" : "flex"} flex-col`}
-            style={{ scrollbarGutter: "stable", overflowAnchor: "none" }}
+            className={`${is_popup ? "p-4 md:p-6" : SETTINGS_SCROLL_PADDING_CLASS} ${SETTINGS_SCROLL_CLASS} ${show_mobile_nav ? "hidden md:flex" : "flex"}`}
+            style={SETTINGS_SCROLL_STYLE}
           >
             {is_suspended && (
               <div
@@ -709,7 +734,7 @@ function SettingsContentInner(props: SettingsContentProps) {
             )}
             <div
               key={section}
-              className={is_popup ? "w-full" : "w-full max-w-[1040px] mx-auto"}
+              className={is_popup ? "w-full" : SETTINGS_COLUMN_CLASS}
               style={
                 is_suspended
                   ? { opacity: 0.4, pointerEvents: "none" }
@@ -717,13 +742,13 @@ function SettingsContentInner(props: SettingsContentProps) {
               }
             >
               {!is_popup && (
-                <div className="hidden md:block mb-7">
+                <div className={SETTINGS_PAGE_HEADER_CLASS}>
                   <nav
                     aria-label={t("settings.title")}
-                    className="mb-2 flex items-center gap-1 text-[12px] text-txt-muted"
+                    className={SETTINGS_CRUMBS_CLASS}
                   >
                     <button
-                      className={BREADCRUMB_LINK_CLASS}
+                      className={SETTINGS_BREADCRUMB_LINK_CLASS}
                       type="button"
                       onClick={() => {
                         const first = nav_items[0]?.items[0];
@@ -733,13 +758,15 @@ function SettingsContentInner(props: SettingsContentProps) {
                     >
                       {t("settings.title")}
                     </button>
-                    <ChevronRightIcon className="h-3 w-3 shrink-0 rtl:-scale-x-100" />
+                    <ChevronRightIcon
+                      className={SETTINGS_CRUMB_CHEVRON_CLASS}
+                    />
                     {get_current_group() &&
                       get_current_group()?.label !==
                         get_current_section_label() && (
                         <>
                           <button
-                            className={BREADCRUMB_LINK_CLASS}
+                            className={SETTINGS_BREADCRUMB_LINK_CLASS}
                             type="button"
                             onClick={() => {
                               const first = get_current_group()?.items[0];
@@ -749,14 +776,16 @@ function SettingsContentInner(props: SettingsContentProps) {
                           >
                             {get_current_group()?.label}
                           </button>
-                          <ChevronRightIcon className="h-3 w-3 shrink-0 rtl:-scale-x-100" />
+                          <ChevronRightIcon
+                            className={SETTINGS_CRUMB_CHEVRON_CLASS}
+                          />
                         </>
                       )}
                     <span aria-current="page" className="text-txt-secondary">
                       {get_current_section_label()}
                     </span>
                   </nav>
-                  <h1 className="text-[26px] font-bold text-txt-primary">
+                  <h1 className={SETTINGS_PAGE_TITLE_CLASS}>
                     {get_current_section_label()}
                   </h1>
                 </div>

@@ -45,7 +45,10 @@ import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { SearchBar } from "@/components/search/search_bar";
 import { WorkspaceSwitcher } from "@/components/layout/workspace_switcher";
 import { AppSwitcher } from "@/components/layout/app_switcher";
-import { TopBarLogo } from "@/components/layout/top_bar_logo";
+import {
+  TopBarLogo,
+  type TopBarProduct,
+} from "@/components/layout/top_bar_logo";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -63,12 +66,15 @@ const PRIVACY_URL = "https://astermail.org/privacy";
 const TERMS_URL = "https://astermail.org/terms";
 
 interface TopBarProps {
+  hide_search?: boolean;
   is_settings_view?: boolean;
+  on_brand_click?: () => void;
   on_mobile_menu_toggle: () => void;
   on_search_result_click?: (id: string) => void;
   on_search_submit?: (query: string) => void;
   on_settings_click: () => void;
   on_shortcuts_click: () => void;
+  product?: TopBarProduct;
   search_context?: string;
 }
 
@@ -119,12 +125,15 @@ function IconButton({
 }
 
 function top_bar_base({
+  hide_search = false,
   is_settings_view = false,
+  on_brand_click,
   on_mobile_menu_toggle,
   on_search_result_click,
   on_search_submit,
   on_settings_click,
   on_shortcuts_click,
+  product = "mail",
   search_context,
 }: TopBarProps) {
   const { t } = use_i18n();
@@ -257,6 +266,9 @@ function top_bar_base({
     (is_tablet || (preferences.sidebar_minimized ?? false));
   const left_cluster_width = is_rail_header ? 64 : sidebar_expanded_width;
 
+  const brand_label =
+    product === "domains" ? t("common.aster_domains") : t("common.aster_mail");
+
   const go_home = useCallback(() => {
     navigate("/");
     window.dispatchEvent(new CustomEvent("astermail:inbox-home"));
@@ -301,15 +313,15 @@ function top_bar_base({
             <Bars3Icon className="w-5 h-5" />
           </IconButton>
         )}
-        <Tooltip delay={1200} tip={t("common.aster_mail")}>
+        <Tooltip delay={1200} tip={brand_label}>
           <button
-            aria-label={t("common.aster_mail")}
+            aria-label={brand_label}
             className="hidden sm:flex min-w-0 items-center select-none overflow-hidden px-2 py-2 -mx-2 rounded-[var(--aster-radius-item)] outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
             data-no-press=""
             type="button"
-            onClick={go_home}
+            onClick={on_brand_click ?? go_home}
           >
-            <TopBarLogo is_rail_header={is_rail_header} />
+            <TopBarLogo is_rail_header={is_rail_header} product={product} />
           </button>
         </Tooltip>
       </div>
@@ -317,7 +329,9 @@ function top_bar_base({
       <div
         className={`flex-1 min-w-0 flex items-center ${is_rail_header ? "ps-2" : "ps-1 md:ps-2"}`}
       >
-        {is_settings_view ? (
+        {hide_search ? (
+          <div className="w-full" />
+        ) : is_settings_view ? (
           <div className="w-full" id="settings_search_slot" />
         ) : (
           <SearchBar

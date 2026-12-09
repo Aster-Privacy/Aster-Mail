@@ -42,9 +42,7 @@ vi.mock("@/services/api/billing", () => ({
 }));
 
 vi.mock("@/services/api/client/helpers", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/api/client/helpers")
-  >()),
+  ...(await import_original<typeof import("@/services/api/client/helpers")>()),
   is_tauri_env: () => false,
 }));
 
@@ -55,23 +53,6 @@ vi.mock("@/components/auth/turnstile_widget", () => ({
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
-}));
-
-vi.mock("@aster/ui", async (import_original) => ({
-  ...(await import_original<typeof import("@aster/ui")>()),
-  Button: ({
-    children,
-    disabled,
-    onClick,
-  }: {
-    children?: unknown;
-    disabled?: boolean;
-    onClick?: () => void;
-  }) => (
-    <button disabled={disabled} onClick={onClick}>
-      {children as never}
-    </button>
-  ),
 }));
 
 declare global {
@@ -103,7 +84,9 @@ function seed_draft() {
 
 async function click_buy() {
   await act(async () => {
-    root.render(<DomainPurchaseFlow on_done={() => {}} on_purchased={() => {}} />);
+    root.render(
+      <DomainPurchaseFlow on_done={() => {}} on_purchased={() => {}} />,
+    );
   });
 
   const buy = Array.from(container.querySelectorAll("button")).find((node) =>

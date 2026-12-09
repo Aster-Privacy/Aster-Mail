@@ -18,11 +18,20 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+export type TopBarProduct = "mail" | "domains";
+
 interface TopBarLogoProps {
   is_rail_header: boolean;
+  product?: TopBarProduct;
 }
 
-export function TopBarLogo({ is_rail_header }: TopBarLogoProps) {
+export function TopBarLogo({
+  is_rail_header,
+  product = "mail",
+}: TopBarLogoProps) {
+  const wordmark_base =
+    product === "domains" ? "/aster_domains_logo" : "/aster_mail_logo";
+
   return (
     <>
       <img
@@ -39,7 +48,7 @@ export function TopBarLogo({ is_rail_header }: TopBarLogoProps) {
         data-logo="wordmark_light"
         decoding="sync"
         draggable={false}
-        src="/aster_mail_logo_light.png"
+        src={`${wordmark_base}_light.png`}
       />
       <img
         alt=""
@@ -47,7 +56,7 @@ export function TopBarLogo({ is_rail_header }: TopBarLogoProps) {
         data-logo="wordmark_dark"
         decoding="sync"
         draggable={false}
-        src="/aster_mail_logo_dark.png"
+        src={`${wordmark_base}_dark.png`}
       />
     </>
   );

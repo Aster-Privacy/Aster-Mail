@@ -34,10 +34,14 @@ export function DomainsSection({
 
   return (
     <div className="flex h-full flex-col">
-      <SettingsHeader on_back={on_back} on_close={on_close} title={t("settings.alias_tab_domains")} />
+      <SettingsHeader
+        on_back={on_back}
+        on_close={on_close}
+        title={t("settings.alias_tab_domains")}
+      />
       <div className="flex-1 overflow-y-auto pb-8">
         <div className="px-4 pt-4">
-          <DomainsContent />
+          <DomainsContent use_route={false} />
         </div>
       </div>
     </div>

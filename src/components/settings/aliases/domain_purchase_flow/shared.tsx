@@ -20,23 +20,35 @@
 //
 import type { ApiErrorCode } from "@/services/api/client";
 
-import {
-  CheckCircleIcon as CheckCircleSolid,
-  ExclamationCircleIcon as ExclamationCircleSolid,
-  XCircleIcon as XCircleSolid,
-} from "@heroicons/react/24/solid";
-import { Badge, Skeleton, Tooltip } from "@aster/ui";
-
-import { is_purchasable, is_unchecked } from "../domain_results_utils";
-
 import { use_i18n } from "@/lib/i18n/context";
-import {
-  format_domain_price,
-  type DomainSearchResult,
-} from "@/services/api/domains";
+import { type DomainSearchResult } from "@/services/api/domains";
 import { ignore_error } from "@/lib/ignore_error";
 
 export type PurchaseView = "search" | "confirm" | "progress";
+
+const OPTION_CARD_CLASS =
+  "flex h-full w-full flex-col items-start rounded-[var(--aster-island-radius,16px)] border-2 bg-[var(--island-bg,color-mix(in_srgb,var(--bg-primary)_96%,#000000))] dark:bg-[var(--island-bg,color-mix(in_srgb,var(--bg-primary)_94.5%,#ffffff))] px-4 py-4 text-start transition-[border-color,background-color] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]";
+
+export function option_card_class(selected: boolean): string {
+  return selected
+    ? `${OPTION_CARD_CLASS} border-[var(--accent-color)]`
+    : `${OPTION_CARD_CLASS} border-transparent hover:bg-[var(--island-bg,color-mix(in_srgb,var(--bg-primary)_92%,#000000))] dark:hover:bg-[var(--island-bg,color-mix(in_srgb,var(--bg-primary)_90%,#ffffff))]`;
+}
+
+export function RadioMark({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+        checked
+          ? "border-[var(--accent-color)] bg-[var(--accent-color)]"
+          : "border-[color-mix(in_srgb,var(--text-primary)_28%,transparent)]"
+      }`}
+    >
+      {checked && <span className="h-2 w-2 rounded-full bg-white" />}
+    </span>
+  );
+}
 
 export const TERMINAL_ORDER_STATUSES = new Set([
   "complete",
@@ -68,6 +80,7 @@ export interface DomainPurchaseFlowProps {
   on_done: () => void;
   on_purchased: () => void;
   on_create_address?: () => void;
+  hide_hero?: boolean;
 }
 
 export const TERMS_LINKS: {
@@ -117,144 +130,22 @@ export function TermsSentence({
         }
 
         return (
-          <button
+          <a
             key={index}
-            className="inline text-start text-txt-muted underline underline-offset-2 decoration-txt-muted/30 transition-colors hover:text-[var(--accent-color)] hover:decoration-current"
-            onClick={() => on_external(link.url)}
+            className="text-txt-muted underline underline-offset-2 decoration-txt-muted/30 transition-colors hover:text-[var(--accent-color)] hover:decoration-current"
+            href={link.url}
+            rel="noopener noreferrer"
+            target="_blank"
+            onClick={(event) => {
+              event.preventDefault();
+              on_external(link.url);
+            }}
           >
             {terms_labels[link.key]}
-          </button>
+          </a>
         );
       })}
     </p>
-  );
-}
-
-export function ResultRow({
-  result,
-  primary,
-  on_select,
-}: {
-  result: DomainSearchResult;
-  primary?: boolean;
-  on_select: (r: DomainSearchResult) => void;
-}) {
-  const { t } = use_i18n();
-  const available = is_purchasable(result);
-  const unchecked = is_unchecked(result);
-
-  return (
-    <button
-      className={`w-full flex items-center justify-between gap-3 px-3 h-[52px] text-start transition-colors rounded-[var(--aster-radius-control)] ${
-        available ? "hover:bg-surf-secondary" : "cursor-default"
-      }`}
-      disabled={!available}
-      title={
-        unchecked ? t("settings.domain_purchase_unchecked_hint") : undefined
-      }
-      onClick={() => on_select(result)}
-    >
-      <span className="flex items-center gap-2.5 min-w-0">
-        {available ? (
-          <CheckCircleSolid
-            className="w-[18px] h-[18px] flex-shrink-0"
-            style={{ color: "var(--color-success)" }}
-          />
-        ) : unchecked ? (
-          <ExclamationCircleSolid
-            className="w-[18px] h-[18px] flex-shrink-0"
-            style={{ color: "var(--color-warning)" }}
-          />
-        ) : (
-          <XCircleSolid
-            className="w-[18px] h-[18px] flex-shrink-0"
-            style={{ color: "var(--color-danger)" }}
-          />
-        )}
-        <span
-          className={`truncate ${
-            available
-              ? primary
-                ? "text-[16px] font-semibold text-txt-primary"
-                : "text-[15px] text-txt-primary"
-              : unchecked
-                ? "text-[15px] text-txt-muted"
-                : "text-[15px] text-txt-muted line-through decoration-[var(--color-danger)]/40"
-          }`}
-        >
-          {result.domain}
-        </span>
-        {available &&
-          result.renewal_price_cents !== null &&
-          result.price_cents !== null &&
-          result.renewal_price_cents > result.price_cents &&
-          Math.round(
-            (1 - result.price_cents / result.renewal_price_cents) * 100,
-          ) >= 5 && (
-            <span className="flex-shrink-0">
-              <Tooltip
-                tip={t("settings.domain_purchase_discount_tooltip", {
-                  price: format_domain_price(
-                    result.renewal_price_cents,
-                    result.currency,
-                  ),
-                })}
-              >
-                <Badge color="green">
-                  -
-                  {Math.round(
-                    (1 - result.price_cents / result.renewal_price_cents) * 100,
-                  )}
-                  %
-                </Badge>
-              </Tooltip>
-            </span>
-          )}
-      </span>
-      {available ? (
-        <span className="flex items-center gap-3 min-w-0">
-          <span className="text-end flex-shrink-0 flex flex-col justify-center leading-tight">
-            <span>
-              <span className="block text-[15px] font-medium text-[var(--accent-color)]">
-                {t("settings.domain_purchase_per_year", {
-                  price: format_domain_price(
-                    result.price_cents,
-                    result.currency,
-                  ),
-                })}
-              </span>
-              {result.renewal_price_cents !== null &&
-                result.renewal_price_cents !== result.price_cents && (
-                  <span className="hidden sm:block text-[11px] text-txt-muted">
-                    {t("settings.domain_purchase_renews_at", {
-                      price: format_domain_price(
-                        result.renewal_price_cents,
-                        result.currency,
-                      ),
-                    })}
-                  </span>
-                )}
-            </span>
-          </span>
-          {primary && (
-            <span className="hidden sm:inline-block px-4 py-1.5 rounded-full text-[13px] font-semibold text-[var(--accent-fg,#ffffff)] bg-[var(--accent-color)]">
-              {t("common.continue")}
-            </span>
-          )}
-        </span>
-      ) : unchecked ? (
-        <span className="text-[13px] font-medium flex-shrink-0 text-txt-muted">
-          {t("settings.domain_purchase_unchecked")}
-        </span>
-      ) : (
-        <span
-          className="text-[13px] font-medium flex-shrink-0"
-          style={{ color: "var(--color-danger)" }}
-        >
-          {t("settings.domain_purchase_taken")}
-        </span>
-      )}
-    </button>
   );
 }
 
@@ -293,26 +184,4 @@ export function write_checkout_draft(draft: checkout_draft | null) {
       caught,
     );
   }
-}
-
-export function SkeletonRows() {
-  return (
-    <div>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <div
-          key={i}
-          className="flex items-center justify-between px-3 h-[52px]"
-        >
-          <div className="flex items-center gap-3">
-            <Skeleton className="w-4 h-4 rounded-full" />
-            <Skeleton
-              className="h-3.5 rounded-full"
-              style={{ width: `${150 + (i % 3) * 40}px` }}
-            />
-          </div>
-          <Skeleton className="h-3.5 w-16 rounded-full" />
-        </div>
-      ))}
-    </div>
-  );
 }

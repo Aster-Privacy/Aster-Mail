@@ -21,35 +21,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 import { DomainsSection } from "./domains_section";
 
-import {
-  list_domain_orders,
-  renew_domain_order,
-} from "@/services/api/domains";
-import { open_payment_url } from "@/services/api/billing";
+import { list_domain_orders } from "@/services/api/domains";
 
 vi.mock("@/services/api/domains", () => ({
   list_domain_orders: vi.fn(),
-  renew_domain_order: vi.fn(),
   cancel_domain_order: vi.fn(async () => ({ data: { success: true } })),
-}));
-
-vi.mock("@/services/api/billing", () => ({
-  open_payment_url: vi.fn(async () => undefined),
-}));
-
-vi.mock("@/services/api/client/helpers", async (import_original) => ({
-  ...(await import_original<
-    typeof import("@/services/api/client/helpers")
-  >()),
-  is_tauri_env: () => false,
-}));
-
-vi.mock("@/components/auth/turnstile_widget", () => ({
-  TURNSTILE_SITE_KEY: "",
-  TurnstileWidget: () => null,
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -97,8 +77,8 @@ vi.mock("@/components/settings/aliases/alias_form", () => ({
 vi.mock("@/components/settings/aliases/domain_setup_wizard", () => ({
   DomainSetupWizard: () => null,
 }));
-vi.mock("@/components/settings/aliases/domain_purchase_modal", () => ({
-  DomainPurchaseModal: () => null,
+vi.mock("@/components/settings/aliases/domain_purchase_flow/page", () => ({
+  DomainPurchasePage: () => null,
 }));
 vi.mock("@/components/settings/aliases/domain_card_v2", () => ({
   DomainCardV2: () => null,
@@ -112,62 +92,41 @@ vi.mock("@/components/settings/aliases/purchased_dns_editor", () => ({
 vi.mock("@/components/modals/confirmation_modal", () => ({
   ConfirmationModal: () => null,
 }));
-vi.mock("@/components/settings/aliases/purchased_domain_manage_modal", () => ({
-  PurchasedDomainManageModal: ({
-    is_open,
-    on_renew,
-  }: {
-    is_open: boolean;
-    on_renew: (auto_renew: boolean, captcha_token?: string) => void;
-  }) =>
-    is_open ? (
-      <button data-testid="renew" onClick={() => on_renew(false, "token")}>
-        renew
-      </button>
-    ) : null,
-}));
-
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const mocked_list = vi.mocked(list_domain_orders);
-const mocked_renew = vi.mocked(renew_domain_order);
-const mocked_open = vi.mocked(open_payment_url);
 
 let container: HTMLDivElement;
 let root: Root;
 
-async function click_renew() {
-  await act(async () => {
-    root.render(<DomainsSection />);
-  });
+function ManagePage() {
+  const location = useLocation();
 
-  const row = Array.from(container.querySelectorAll("div")).find(
-    (node) =>
-      node.firstElementChild?.textContent === "renew-me.org" &&
-      node.className.includes("cursor-pointer"),
+  return (
+    <div data-testid="manage-page">
+      {location.pathname}
+      {location.search}
+    </div>
   );
+}
 
-  expect(row).toBeDefined();
-
+async function render_section() {
   await act(async () => {
-    (row as HTMLElement).click();
-  });
-
-  const renew = container.querySelector<HTMLButtonElement>(
-    '[data-testid="renew"]',
-  );
-
-  expect(renew).not.toBeNull();
-
-  await act(async () => {
-    renew!.click();
+    root.render(
+      <MemoryRouter initialEntries={["/settings/domains"]}>
+        <Routes>
+          <Route element={<DomainsSection />} path="/settings/domains" />
+          <Route element={<ManagePage />} path="/domains/manage/:order_id" />
+        </Routes>
+      </MemoryRouter>,
+    );
   });
 }
 
-describe("domains section renewal checkout redirect", () => {
+describe("domains section manage route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sessionStorage.clear();
@@ -195,27 +154,23 @@ describe("domains section renewal checkout redirect", () => {
     sessionStorage.clear();
   });
 
-  it("opens an https renewal checkout through the payment url opener", async () => {
-    mocked_renew.mockResolvedValue({
-      data: { checkout_url: "https://checkout.stripe.com/c/pay/cs_renew_1" },
-    } as never);
+  it("opens the domain's own page when its row is clicked", async () => {
+    await render_section();
 
-    await click_renew();
-
-    expect(mocked_renew).toHaveBeenCalledWith("order_r1", 1, "token", false);
-    expect(mocked_open).toHaveBeenCalledWith(
-      "https://checkout.stripe.com/c/pay/cs_renew_1",
+    const row = Array.from(container.querySelectorAll("div")).find(
+      (node) =>
+        node.firstElementChild?.textContent === "renew-me.org" &&
+        node.className.includes("cursor-pointer"),
     );
-  });
 
-  it("refuses a renewal checkout url that is not https", async () => {
-    mocked_renew.mockResolvedValue({
-      data: { checkout_url: "javascript:alert(1)" },
-    } as never);
+    expect(row).toBeDefined();
 
-    await click_renew();
+    await act(async () => {
+      (row as HTMLElement).click();
+    });
 
-    expect(mocked_renew).toHaveBeenCalled();
-    expect(mocked_open).not.toHaveBeenCalled();
+    expect(
+      container.querySelector('[data-testid="manage-page"]')?.textContent,
+    ).toBe("/domains/manage/order_r1");
   });
 });

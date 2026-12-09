@@ -21,10 +21,17 @@
 import type { DomainOrder } from "@/services/api/domains";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act } from "react";
+import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
-import { PurchasedDomainManageModal } from "./purchased_domain_manage_modal";
+import {
+  PurchasedDomainManage,
+  PurchasedDomainManageView,
+  type ManageTab,
+} from "./purchased_domain_manage";
+
+import { renew_domain_order } from "@/services/api/domains";
+import { open_payment_url } from "@/services/api/billing";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -40,27 +47,6 @@ vi.mock("@/lib/i18n/context", () => ({
 vi.mock("react-router-dom", () => ({
   useNavigate: () => vi.fn(),
 }));
-
-vi.mock("@/components/ui/modal", () => {
-  const pass = ({ children }: { children?: React.ReactNode }) => (
-    <div>{children}</div>
-  );
-
-  return {
-    Modal: ({
-      is_open,
-      children,
-    }: {
-      is_open: boolean;
-      children: React.ReactNode;
-    }) => (is_open ? <div>{children}</div> : null),
-    ModalHeader: pass,
-    ModalTitle: pass,
-    ModalDescription: pass,
-    ModalBody: pass,
-    ModalFooter: pass,
-  };
-});
 
 vi.mock("@/components/ui/spinner", () => ({
   ButtonSpinner: () => <span data-testid="spinner" />,
@@ -107,11 +93,16 @@ vi.mock("@aster/ui", () => ({
   Island: ({ children }: { children?: React.ReactNode }) => (
     <div>{children}</div>
   ),
+  IslandEmpty: ({ title }: { title?: React.ReactNode }) => (
+    <div data-testid="island-empty">{title}</div>
+  ),
+  Skeleton: () => <div />,
   Switch: () => <input type="checkbox" />,
   Checkbox: () => <input type="checkbox" />,
 }));
 
 vi.mock("@/components/auth/turnstile_widget", () => ({
+  TURNSTILE_SITE_KEY: "",
   TurnstileWidget: () => <div data-testid="turnstile" />,
 }));
 
@@ -127,13 +118,45 @@ vi.mock("@/components/settings/aliases/purchased_dns_editor", () => ({
 
 vi.mock("@/services/api/billing", () => ({
   format_price: () => "$12.00",
+  open_payment_url: vi.fn(async () => undefined),
+}));
+
+vi.mock("@/services/api/client/helpers", () => ({
+  is_tauri_env: () => false,
 }));
 
 vi.mock("@/services/api/domains", () => ({
+  get_domain_order: vi.fn(),
+  renew_domain_order: vi.fn(),
   set_domain_auto_renew: vi.fn(),
 }));
 
 const future = new Date(Date.now() + 200 * 86_400_000).toISOString();
+
+function Harness({
+  order,
+  renewing,
+  captcha_pending,
+  initial_tab,
+}: {
+  order: DomainOrder;
+  renewing: boolean;
+  captcha_pending: boolean;
+  initial_tab: ManageTab;
+}) {
+  const [tab, set_tab] = useState<ManageTab>(initial_tab);
+
+  return (
+    <PurchasedDomainManageView
+      captcha_pending={captcha_pending}
+      on_renew={() => {}}
+      on_tab_change={set_tab}
+      order={order}
+      renewing={renewing}
+      tab={tab}
+    />
+  );
+}
 
 const make_order = (overrides: Partial<DomainOrder> = {}): DomainOrder => ({
   id: "order-1",
@@ -154,7 +177,7 @@ const make_order = (overrides: Partial<DomainOrder> = {}): DomainOrder => ({
   ...overrides,
 });
 
-describe("PurchasedDomainManageModal", () => {
+describe("PurchasedDomainManageView", () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -173,15 +196,16 @@ describe("PurchasedDomainManageModal", () => {
     order: DomainOrder;
     renewing?: boolean;
     captcha_pending?: boolean;
+    tab?: ManageTab;
   }) =>
     act(() => {
       root.render(
-        <PurchasedDomainManageModal
-          is_open
+        <Harness
           captcha_pending={props.captcha_pending ?? false}
-          on_close={() => {}}
-          on_open_setup={() => {}}
-          on_renew={() => {}}
+          initial_tab={
+            props.tab ??
+            (props.order.status === "complete" ? "dns" : "registration")
+          }
           order={props.order}
           renewing={props.renewing ?? false}
         />,
@@ -226,7 +250,7 @@ describe("PurchasedDomainManageModal", () => {
   });
 
   it("never shows the renew icon and spinner together", () => {
-    render({ order: make_order(), renewing: true });
+    render({ order: make_order(), renewing: true, tab: "registration" });
     const renew = container.querySelector(
       '[data-testid="domain-manage-renew"]',
     )!;
@@ -234,7 +258,7 @@ describe("PurchasedDomainManageModal", () => {
     expect(renew.querySelector('[data-testid="spinner"]')).not.toBeNull();
     expect(renew.querySelector('[data-testid="arrow-path-icon"]')).toBeNull();
 
-    render({ order: make_order(), renewing: false });
+    render({ order: make_order(), renewing: false, tab: "registration" });
     const idle = container.querySelector(
       '[data-testid="domain-manage-renew"]',
     )!;
@@ -246,7 +270,7 @@ describe("PurchasedDomainManageModal", () => {
   });
 
   it("shows one support action instead of a button and a duplicate note", () => {
-    render({ order: make_order() });
+    render({ order: make_order(), tab: "registration" });
 
     expect(container.textContent).not.toContain(
       "settings.domain_purchase_manage_support_note",
@@ -263,5 +287,74 @@ describe("PurchasedDomainManageModal", () => {
     expect(
       container.querySelector('[data-testid="inline-dns-editor"]'),
     ).toBeNull();
+  });
+});
+
+describe("PurchasedDomainManage renewal checkout", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+  const mocked_renew = vi.mocked(renew_domain_order);
+  const mocked_open = vi.mocked(open_payment_url);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  const click_renew = async () => {
+    await act(async () => {
+      root.render(
+        <PurchasedDomainManage
+          on_order_change={() => {}}
+          on_refresh={() => {}}
+          on_tab_change={() => {}}
+          order={make_order({
+            id: "order_r1",
+            auto_renew: false,
+            auto_renew_available: true,
+          })}
+          tab="registration"
+        />,
+      );
+    });
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>(
+          '[data-testid="domain-manage-renew"]',
+        )!
+        .click();
+    });
+  };
+
+  it("opens an https renewal checkout through the payment url opener", async () => {
+    mocked_renew.mockResolvedValue({
+      data: { checkout_url: "https://checkout.stripe.com/c/pay/cs_renew_1" },
+    } as never);
+
+    await click_renew();
+
+    expect(mocked_renew).toHaveBeenCalledWith("order_r1", 1, undefined, false);
+    expect(mocked_open).toHaveBeenCalledWith(
+      "https://checkout.stripe.com/c/pay/cs_renew_1",
+    );
+  });
+
+  it("refuses a renewal checkout url that is not https", async () => {
+    mocked_renew.mockResolvedValue({
+      data: { checkout_url: "javascript:alert(1)" },
+    } as never);
+
+    await click_renew();
+
+    expect(mocked_renew).toHaveBeenCalled();
+    expect(mocked_open).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')).not.toBeNull();
   });
 });

@@ -18,65 +18,60 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { DomainPurchaseFlow } from "./domain_purchase_flow";
+import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+
+import { DomainPurchaseFlow } from "./flow";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { InfoPopover } from "@/components/ui/info_popover";
-import {
-  Modal,
-  ModalHeader,
-  ModalTitle,
-  ModalBody,
-} from "@/components/ui/modal";
 
-interface DomainPurchaseModalProps {
-  is_open: boolean;
+interface DomainPurchasePageProps {
   initial_order_id?: string | null;
   initial_query?: string | null;
   on_close: () => void;
   on_purchased: () => void;
   on_create_address?: () => void;
+  hide_header?: boolean;
 }
 
-export function DomainPurchaseModal({
-  is_open,
+export function DomainPurchasePage({
   initial_order_id,
   initial_query,
   on_close,
   on_purchased,
   on_create_address,
-}: DomainPurchaseModalProps) {
+  hide_header = false,
+}: DomainPurchasePageProps) {
   const { t } = use_i18n();
 
-  if (!is_open) return null;
-
   return (
-    <Modal
-      close_on_overlay={false}
-      is_open={is_open}
-      on_close={on_close}
-      size="2xl"
-    >
-      <ModalHeader>
-        <ModalTitle>
-          <span className="flex items-center gap-2">
+    <div className="@container" data-testid="domain-purchase-page">
+      {!hide_header && (
+        <div className="mb-5 flex items-center gap-2 -ms-2">
+          <button
+            aria-label={t("common.back")}
+            className="w-9 h-9 flex-shrink-0 rounded-full flex items-center justify-center text-txt-secondary transition-colors hover:bg-surf-hover hover:text-txt-primary"
+            type="button"
+            onClick={on_close}
+          >
+            <ArrowLeftIcon className="h-[18px] w-[18px] rtl:-scale-x-100" />
+          </button>
+          <h3 className="min-w-0 flex items-center gap-2 text-base font-semibold text-txt-primary">
             {t("settings.domain_purchase_title")}
             <InfoPopover
               description={t("settings.domain_purchase_purchased_info")}
               title={t("settings.domain_purchase_title")}
             />
-          </span>
-        </ModalTitle>
-      </ModalHeader>
-      <ModalBody>
-        <DomainPurchaseFlow
-          initial_order_id={initial_order_id}
-          initial_query={initial_query}
-          on_create_address={on_create_address}
-          on_done={on_close}
-          on_purchased={on_purchased}
-        />
-      </ModalBody>
-    </Modal>
+          </h3>
+        </div>
+      )}
+      <DomainPurchaseFlow
+        initial_order_id={initial_order_id}
+        initial_query={initial_query}
+        on_create_address={on_create_address}
+        on_done={on_close}
+        on_purchased={on_purchased}
+      />
+    </div>
   );
 }
