@@ -26,6 +26,7 @@ import {
 import { api_client } from "@/services/api/client";
 import { is_tauri_env } from "@/services/api/client/helpers";
 import {
+  account_index_routing_enabled,
   app_pathname,
   get_active_account_index,
   is_public_entry_path,
@@ -41,6 +42,7 @@ import {
   read_tab_account_binding,
   set_account_choice_required,
 } from "@/lib/tab_account";
+import { first_signed_in_account_id } from "@/lib/default_account";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { ignore_error } from "@/lib/ignore_error";
 import { clear_expanded_folders } from "@/services/expanded_folders_store";
@@ -53,6 +55,8 @@ import {
   safe_local_keys,
   safe_local_remove,
   safe_local_set,
+  safe_session_get,
+  safe_session_set,
 } from "@/lib/safe_storage";
 
 async function clear_offline_email_cache(
@@ -121,6 +125,7 @@ const SWITCH_TOKEN_KEY_PREFIX = "astermail_switch_token_";
 const SWITCH_TOKEN_EXPIRY_KEY_PREFIX = "astermail_switch_token_exp_";
 const UNLIMITED_ACCOUNTS = -1;
 const PLAN_FLAG_REPAIR_KEY = "astermail_plan_flags_repaired_v1";
+const LAUNCH_DEFAULT_KEY = "astermail_launch_default_applied";
 
 type RosterLoadFailure = "none" | "unavailable" | "undecryptable";
 
@@ -639,7 +644,32 @@ export async function initialize_accounts(): Promise<AccountsData> {
     }
   }
 
+  if (open_default_account_on_launch(data)) {
+    await save_accounts_data(data);
+  }
+
   return data;
+}
+
+function open_default_account_on_launch(data: AccountsData): boolean {
+  if (typeof window === "undefined") return false;
+  if (account_index_routing_enabled()) return false;
+  if (window.opener) return false;
+  if (load_failure !== "none") return false;
+  if (safe_session_get(LAUNCH_DEFAULT_KEY) !== null) return false;
+  if (!safe_session_set(LAUNCH_DEFAULT_KEY, "1")) return false;
+
+  const default_id = first_signed_in_account_id(data.accounts);
+
+  if (!default_id || default_id === data.current_account_id) return false;
+
+  const account = data.accounts.find((a) => a.id === default_id);
+
+  if (!account || !account_session_resumable(account)) return false;
+
+  data.current_account_id = default_id;
+
+  return true;
 }
 
 export async function get_all_accounts(): Promise<StoredAccount[]> {

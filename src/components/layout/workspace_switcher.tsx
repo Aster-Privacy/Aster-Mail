@@ -47,6 +47,7 @@ import { api_client } from "@/services/api/client";
 import { has_stored_session_passphrase } from "@/contexts/auth/session_passphrase";
 import { UNLIMITED_ACCOUNTS } from "@/services/plan_limits";
 import { use_primary_identity } from "@/lib/primary_identity";
+import { first_signed_in_account_id } from "@/lib/default_account";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_bytes, is_official_address } from "@/lib/utils";
 import { ignore_error } from "@/lib/ignore_error";
@@ -134,15 +135,10 @@ export function WorkspaceSwitcher({
     };
   }, [is_open, accounts]);
 
-  const default_account_id = useMemo(() => {
-    const personal = accounts.filter((a) => a.kind !== "shared");
-
-    if (personal.length === 0) return null;
-
-    return personal.reduce((oldest, a) =>
-      a.added_at < oldest.added_at ? a : oldest,
-    ).id;
-  }, [accounts]);
+  const default_account_id = useMemo(
+    () => first_signed_in_account_id(accounts),
+    [accounts],
+  );
 
   useEffect(() => {
     if (!is_open) return;
