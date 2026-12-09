@@ -244,3 +244,63 @@ describe("mobile FamilySection load failure", () => {
     expect(host.textContent).not.toContain("common.retry");
   });
 });
+
+describe("mobile FamilySection invite link copy", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("starts the clipboard write inside the tap, before the link arrives", async () => {
+    const { create_invite_link } = await import("@/services/api/family");
+    let resolve_link!: (value: unknown) => void;
+
+    vi.mocked(create_invite_link).mockReturnValue(
+      new Promise((done) => {
+        resolve_link = done as (value: unknown) => void;
+      }) as ReturnType<typeof create_invite_link>,
+    );
+
+    let written: string | null = null;
+    const write = vi.fn(
+      async (items: { items: Record<string, Promise<Blob>> }[]) => {
+        written = await (await items[0].items["text/plain"]).text();
+      },
+    );
+
+    vi.stubGlobal(
+      "ClipboardItem",
+      class {
+        constructor(readonly items: Record<string, Promise<Blob>>) {}
+      },
+    );
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      clipboard: { write, writeText: vi.fn() },
+    });
+    get_family_group.mockResolvedValue({ data: group, error: null });
+
+    render(<FamilySection on_back={() => {}} on_close={() => {}} />);
+    await act(async () => {});
+
+    const copy = Array.from(host.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("settings.family_invite_copy_link"),
+    );
+
+    expect(copy).toBeDefined();
+    act(() => {
+      copy?.click();
+    });
+
+    expect(write).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolve_link({
+        data: { invite_id: "inv-1", join_url: "https://example.test/join/x" },
+        error: null,
+      });
+    });
+    await act(async () => {});
+
+    expect(written).toBe("https://example.test/join/x");
+  });
+});

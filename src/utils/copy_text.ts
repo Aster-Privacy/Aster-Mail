@@ -55,3 +55,39 @@ export async function copy_text_or_throw(value: string): Promise<void> {
 
   if (!copied) throw new Error("clipboard_unavailable");
 }
+
+function can_write_pending_item(): boolean {
+  return (
+    typeof ClipboardItem !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.clipboard?.write === "function"
+  );
+}
+
+export async function copy_pending_text(
+  pending_value: Promise<string | null>,
+): Promise<boolean> {
+  if (can_write_pending_item()) {
+    const blob = pending_value.then((value) => {
+      if (value === null) throw new Error("clipboard_value_missing");
+
+      return new Blob([value], { type: "text/plain" });
+    });
+
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({ "text/plain": blob }),
+      ]);
+
+      return true;
+    } catch (clipboard_error) {
+      if (import.meta.env.DEV) console.error(clipboard_error);
+    }
+  }
+
+  const value = await pending_value.catch(() => null);
+
+  if (value === null) return false;
+
+  return copy_text(value);
+}

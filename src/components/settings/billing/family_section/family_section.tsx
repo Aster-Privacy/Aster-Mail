@@ -139,7 +139,7 @@ import { RetentionContent } from "./retention";
 import { MemberSecurityView, SecurityContent } from "./security";
 
 import { ignore_error } from "@/lib/ignore_error";
-import { copy_text, copy_text_or_throw } from "@/utils/copy_text";
+import { copy_pending_text, copy_text } from "@/utils/copy_text";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { format_decimal } from "@/lib/utils";
 import { use_sticky_value } from "@/hooks/use_sticky_value";
@@ -613,18 +613,18 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
     }
     set_invite_loading(true);
     try {
-      const res = await create_invite_link(
-        storage,
-        invite_captcha ?? undefined,
+      const request = create_invite_link(storage, invite_captcha ?? undefined);
+      const copied = copy_pending_text(
+        request.then((res) => res.data?.join_url || null),
       );
+      const res = await request;
 
       if (!res.data) throw new Error();
       if (group)
         cache_invite_url(group.id, res.data.invite_id, res.data.join_url);
-      try {
-        await copy_text_or_throw(res.data.join_url);
+      if (await copied) {
         show_toast(t("settings.family_invite_link_copied"), "success");
-      } catch {
+      } else {
         show_toast(t("common.failed_to_copy"), "error");
       }
       invite_storage_edited.current = false;
