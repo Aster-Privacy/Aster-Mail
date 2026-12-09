@@ -558,6 +558,9 @@ export const de = {
     billing_alert_body_days:
       "Ihre Zahlung war nicht erfolgreich. Ihr Zugriff wird in {{days}} Tagen eingeschränkt.",
     billing_alert_action: "Bezahlen",
+    billing_confirm_body:
+      "Ihre Bank möchte, dass Sie Ihre nächste Zahlung bestätigen. Bestätigen Sie sie, damit Ihr Tarif aktiv bleibt.",
+    billing_confirm_action: "Zahlung bestätigen",
     dismiss: "Verwerfen",
     web_sandbox_off_title: "Webinhalte laufen ohne die System-Sandbox",
     web_sandbox_off_body:
@@ -8490,6 +8493,12 @@ export const de = {
       "Ihre Bank unterstützt diese Zahlung nicht. Viele Prepaid-Karten lassen sich nicht für ein Abo verwenden. Versuchen Sie eine Debit- oder Kreditkarte oder bezahlen Sie unten mit Krypto.",
     card_declined_contact_bank:
       "Ihre Bank hat die Zahlung ohne Angabe eines Grundes abgelehnt. Wenden Sie sich an Ihre Bank oder bezahlen Sie unten mit Krypto.",
+    card_declined_authentication_required:
+      "Ihre Bank hat Sie gebeten, die Zahlung zu bestätigen, und sie wurde nicht bestätigt. Versuchen Sie es erneut und bestätigen Sie die Zahlung, wenn Ihre Bank danach fragt, oder bezahlen Sie unten mit Krypto.",
+    card_declined_try_again:
+      "Ihre Bank konnte die Zahlung zu diesem Zeitpunkt nicht verarbeiten. Warten Sie einige Minuten und versuchen Sie es erneut, oder bezahlen Sie unten mit Krypto.",
+    card_declined_limit_exceeded:
+      "Die Zahlung hat das Ausgabenlimit Ihrer Karte überschritten. Bitten Sie Ihre Bank, das Limit zu erhöhen, verwenden Sie eine andere Karte oder bezahlen Sie unten mit Krypto.",
     checkout_decline_insufficient_funds:
       "Ihre Bank hat die Zahlung abgelehnt, weil das Konto nicht gedeckt ist. Es wurde nichts abgebucht. Verwenden Sie eine andere Karte oder Zahlungsmethode.",
     checkout_decline_expired_card:
@@ -8502,6 +8511,8 @@ export const de = {
       "Ihre Bank hat die Zahlung abgelehnt. Es wurde nichts abgebucht. Verwenden Sie eine andere Karte oder Zahlungsmethode, oder bitten Sie Ihre Bank, die Zahlung freizugeben, und versuchen Sie es erneut.",
     checkout_decline_try_again:
       "Ihre Bank konnte die Zahlung gerade nicht verarbeiten. Es wurde nichts abgebucht. Warten Sie einen Moment und versuchen Sie es dann erneut.",
+    checkout_decline_limit_exceeded:
+      "Diese Zahlung überschreitet das Ausgabenlimit Ihrer Karte. Es wurde nichts abgebucht. Bitten Sie Ihre Bank, das Limit zu erhöhen, oder verwenden Sie eine andere Karte oder Zahlungsmethode.",
     checkout_decline_switch_card:
       "Stattdessen mit Karte bezahlen",
     checkout_decline_switch_wallet:

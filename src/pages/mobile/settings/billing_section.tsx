@@ -65,6 +65,7 @@ import {
 } from "@/components/settings/billing/use_pause_status";
 import { ResumeCheckoutCard } from "@/components/settings/billing/resume_checkout_card";
 import { WinBackOfferCard } from "@/components/settings/billing/win_back_offer_card";
+import { YearlySwitchCard } from "@/components/settings/billing/yearly_switch_card";
 import { SpecialOfferBillingCard } from "@/components/settings/billing/special_offer_billing_card";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
@@ -103,6 +104,7 @@ export function BillingSection({
     set_show_addon_method_modal,
     set_addon_method_target,
     preferred_currency,
+    handle_switch_to_yearly,
     handle_currency_change,
     billing_period,
     set_billing_period,
@@ -211,6 +213,11 @@ export function BillingSection({
                 />
                 <SpecialOfferBillingCard
                   plan_code={subscription?.plan.code ?? null}
+                />
+                <YearlySwitchCard
+                  currency={preferred_currency}
+                  offer={subscription?.yearly_switch_offer}
+                  on_switch={handle_switch_to_yearly}
                 />
               </div>
 

@@ -90,6 +90,7 @@ import {
 } from "@/components/settings/billing/billing_layout";
 import { BillingMeter } from "@/components/settings/billing/billing_meter";
 import { change_plan } from "@/services/api/billing";
+import { checkout_error_text } from "@/components/settings/billing/checkout_error_text";
 import {
   list_org_filters,
   get_data_retention,
@@ -465,7 +466,9 @@ export function FamilySection({ is_family_plan }: FamilySectionProps) {
         window.location.reload();
       } else {
         show_toast(
-          server_error_text(res.error, t("settings.failed_save_setting")),
+          res.server_code === "CARD_DECLINED"
+            ? checkout_error_text(t, res.server_code, res.decline_reason)
+            : server_error_text(res.error, t("settings.failed_save_setting")),
           "error",
         );
       }

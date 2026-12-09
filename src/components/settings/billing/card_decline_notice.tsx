@@ -33,6 +33,9 @@ const decline_reason_messages = {
   expired_card: "settings.card_declined_expired_card",
   card_details: "settings.card_declined_card_details",
   card_not_supported: "settings.card_declined_card_not_supported",
+  authentication_required: "settings.card_declined_authentication_required",
+  try_again: "settings.card_declined_try_again",
+  limit_exceeded: "settings.card_declined_limit_exceeded",
   contact_bank: "settings.card_declined_contact_bank",
 } as const;
 
@@ -40,10 +43,13 @@ type DeclineMessageKey =
   (typeof decline_reason_messages)[keyof typeof decline_reason_messages];
 
 export function card_decline_message_key(reason: string): DeclineMessageKey {
-  return (
-    decline_reason_messages[reason as keyof typeof decline_reason_messages] ??
-    decline_reason_messages.contact_bank
-  );
+  if (Object.prototype.hasOwnProperty.call(decline_reason_messages, reason)) {
+    return decline_reason_messages[
+      reason as keyof typeof decline_reason_messages
+    ];
+  }
+
+  return decline_reason_messages.contact_bank;
 }
 
 export function CardDeclineNotice({

@@ -663,6 +663,9 @@ export const es = {
     billing_alert_body_days:
       "Tu pago no se completó. El acceso se limitará en {{days}} días.",
     billing_alert_action: "Pagar",
+    billing_confirm_body:
+      "Tu banco necesita que apruebes tu próximo pago. Apruébalo para mantener tu plan activo.",
+    billing_confirm_action: "Aprobar pago",
     dismiss: "Descartar",
     web_sandbox_off_title: "El contenido web se ejecuta sin el aislamiento del sistema",
     web_sandbox_off_body:
@@ -8574,6 +8577,12 @@ export const es = {
       "Tu banco no admite este pago. Muchas tarjetas prepago no sirven para una suscripción. Prueba con una tarjeta de débito o crédito, o paga con criptomonedas más abajo.",
     card_declined_contact_bank:
       "Tu banco rechazó el pago sin decirnos el motivo. Ponte en contacto con tu banco o paga con criptomonedas más abajo.",
+    card_declined_authentication_required:
+      "Tu banco te pidió que aprobaras el pago y no se aprobó. Vuelve a intentarlo y apruébalo cuando tu banco te lo pida, o paga con criptomonedas abajo.",
+    card_declined_try_again:
+      "Tu banco no pudo procesar el pago en ese momento. Espera unos minutos y vuelve a intentarlo, o paga con criptomonedas abajo.",
+    card_declined_limit_exceeded:
+      "El pago superó el límite de gasto de tu tarjeta. Pide a tu banco que aumente el límite, usa otra tarjeta o paga con criptomonedas abajo.",
     checkout_decline_insufficient_funds:
       "Tu banco rechazó el pago porque la cuenta no tiene fondos suficientes. No se realizó ningún cargo. Prueba con otra tarjeta u otro método de pago.",
     checkout_decline_expired_card:
@@ -8586,6 +8595,8 @@ export const es = {
       "Tu banco rechazó el pago. No se realizó ningún cargo. Prueba con otra tarjeta u otro método de pago, o pide a tu banco que apruebe el pago y vuelve a intentarlo.",
     checkout_decline_try_again:
       "Tu banco no pudo procesar el pago en este momento. No se realizó ningún cargo. Espera un momento y vuelve a intentarlo.",
+    checkout_decline_limit_exceeded:
+      "Este pago supera el límite de gasto de tu tarjeta. No se hizo ningún cargo. Pide a tu banco que aumente el límite o prueba otra tarjeta u otro método de pago.",
     checkout_decline_switch_card:
       "Pagar con tarjeta",
     checkout_decline_switch_wallet:

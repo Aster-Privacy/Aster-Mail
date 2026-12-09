@@ -199,6 +199,8 @@ export default function IndexPage() {
   const committed_view = use_committed_view(state.current_view);
   const { t } = use_i18n();
   const payment_past_due = use_payment_past_due();
+  const has_billing_banner =
+    payment_past_due.is_past_due || payment_past_due.confirm_pay_url !== null;
   const navigate = useNavigate();
   const { section } = useParams<{ section?: string }>();
   const [is_survey_visible, set_is_survey_visible] = useState(false);
@@ -460,7 +462,7 @@ export default function IndexPage() {
       >
         <ConnectionFallbackNotice />
         <LockedDataBanner />
-        {payment_past_due.is_past_due ? (
+        {has_billing_banner ? (
           <PaymentPastDueBanner state={payment_past_due} />
         ) : (
           <NotificationBanner />
@@ -469,21 +471,21 @@ export default function IndexPage() {
         <GuardRescueTopBanner />
         <SurveyBanner on_visibility_change={set_is_survey_visible} />
         <FoundUsPrompt
-          is_suppressed={is_survey_visible || payment_past_due.is_past_due}
+          is_suppressed={is_survey_visible || has_billing_banner}
           on_visibility_change={set_is_found_us_visible}
         />
         <TwoFactorBanner
           is_suppressed={
             is_survey_visible ||
             is_found_us_visible ||
-            payment_past_due.is_past_due
+            has_billing_banner
           }
           on_visibility_change={set_is_two_factor_visible}
         />
         {!is_survey_visible &&
           !is_found_us_visible &&
           !is_two_factor_visible &&
-          !payment_past_due.is_past_due && <ReviewPromptBanner />}
+          !has_billing_banner && <ReviewPromptBanner />}
         <TopBar
           is_settings_view={state.is_settings_route && !settings_popup_mode}
           on_mobile_menu_toggle={handle_mobile_menu_toggle}

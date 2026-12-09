@@ -83,6 +83,7 @@ export interface SubscriptionResponse {
   paid_until?: string | null;
   has_stripe_subscription?: boolean;
   pay_url?: string | null;
+  payment_action_required?: boolean;
   active_discount_description?: string | null;
   pending_offer?: PendingOffer | null;
   last_card_decline?: CardDecline | null;
@@ -581,6 +582,14 @@ export function clear_addon_target(): void {
   }
 }
 
+export function decline_reason_from_details(
+  details?: Record<string, unknown> | null,
+): string | undefined {
+  const reason = details?.reason;
+
+  return typeof reason === "string" && reason.length > 0 ? reason : undefined;
+}
+
 export async function change_plan(
   plan_code: string,
   billing_interval: string = "month",
@@ -592,6 +601,7 @@ export async function change_plan(
   requires_checkout: boolean;
   error?: string;
   server_code?: string;
+  decline_reason?: string;
 }> {
   const response = await api_client.post<{
     plan_code?: string;
@@ -611,6 +621,7 @@ export async function change_plan(
       requires_checkout: false,
       error: response.error || "change_failed",
       server_code: response.server_code,
+      decline_reason: decline_reason_from_details(response.details),
     };
   }
 
@@ -1196,7 +1207,7 @@ export interface PaymentMethodActionResponse {
   success: boolean;
   retry_attempted?: boolean;
   retry_succeeded?: boolean;
-  decline_code?: string | null;
+  decline_reason?: string | null;
 }
 
 export async function set_default_payment_method(payment_method_id: string) {

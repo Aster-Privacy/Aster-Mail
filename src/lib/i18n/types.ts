@@ -1738,6 +1738,8 @@ export interface CommonTranslations {
   billing_alert_body: string;
   billing_alert_body_days: string;
   billing_alert_action: string;
+  billing_confirm_body: string;
+  billing_confirm_action: string;
   dismiss: string;
   web_sandbox_off_title: string;
   web_sandbox_off_body: string;
@@ -7712,12 +7714,16 @@ export interface SettingsTranslations {
   card_declined_card_details: string;
   card_declined_card_not_supported: string;
   card_declined_contact_bank: string;
+  card_declined_authentication_required: string;
+  card_declined_try_again: string;
+  card_declined_limit_exceeded: string;
   checkout_decline_insufficient_funds: string;
   checkout_decline_expired_card: string;
   checkout_decline_card_details: string;
   checkout_decline_card_not_supported: string;
   checkout_decline_contact_bank: string;
   checkout_decline_try_again: string;
+  checkout_decline_limit_exceeded: string;
   checkout_decline_switch_card: string;
   checkout_decline_switch_wallet: string;
   checkout_decline_switch_cashapp: string;

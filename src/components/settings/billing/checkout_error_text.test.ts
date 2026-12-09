@@ -49,4 +49,55 @@ describe("checkout_error_text", () => {
       "settings.checkout_sca_required",
     );
   });
+
+  it("explains a declined card with the reason the bank gave", () => {
+    const t = (key: string) => key;
+
+    expect(checkout_error_text(t, "CARD_DECLINED", "insufficient_funds")).toBe(
+      "settings.checkout_decline_insufficient_funds",
+    );
+    expect(checkout_error_text(t, "CARD_DECLINED", "expired_card")).toBe(
+      "settings.checkout_decline_expired_card",
+    );
+    expect(checkout_error_text(t, "CARD_DECLINED", "card_details")).toBe(
+      "settings.checkout_decline_card_details",
+    );
+    expect(checkout_error_text(t, "CARD_DECLINED", "card_not_supported")).toBe(
+      "settings.checkout_decline_card_not_supported",
+    );
+    expect(
+      checkout_error_text(t, "CARD_DECLINED", "authentication_required"),
+    ).toBe("settings.checkout_sca_required");
+    expect(checkout_error_text(t, "CARD_DECLINED", "try_again")).toBe(
+      "settings.checkout_decline_try_again",
+    );
+    expect(checkout_error_text(t, "CARD_DECLINED", "limit_exceeded")).toBe(
+      "settings.checkout_decline_limit_exceeded",
+    );
+    expect(checkout_error_text(t, "CARD_DECLINED", "contact_bank")).toBe(
+      "settings.checkout_decline_contact_bank",
+    );
+  });
+
+  it("keeps the general decline text when the reason is missing or unknown", () => {
+    const t = (key: string) => key;
+
+    expect(checkout_error_text(t, "CARD_DECLINED")).toBe(
+      "settings.checkout_card_declined",
+    );
+    expect(checkout_error_text(t, "CARD_DECLINED", "lost_card")).toBe(
+      "settings.checkout_card_declined",
+    );
+    expect(checkout_error_text(t, "CARD_DECLINED", "toString")).toBe(
+      "settings.checkout_card_declined",
+    );
+  });
+
+  it("ignores a decline reason on other errors", () => {
+    const t = (key: string) => key;
+
+    expect(checkout_error_text(t, "SCA_REQUIRED", "insufficient_funds")).toBe(
+      "settings.checkout_sca_required",
+    );
+  });
 });

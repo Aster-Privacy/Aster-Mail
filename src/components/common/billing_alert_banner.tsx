@@ -25,7 +25,10 @@ import { StatusBanner } from "@aster/ui";
 
 import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
-import { get_subscription } from "@/services/api/billing";
+import {
+  get_subscription,
+  type SubscriptionResponse,
+} from "@/services/api/billing";
 import { ignore_error } from "@/lib/ignore_error";
 import { open_external } from "@/utils/open_link";
 import { exact_host_https_url, INVOICE_HOSTS } from "@/lib/payment_url";
@@ -50,13 +53,45 @@ export function hosted_pay_url(
   return exact_host_https_url(value, INVOICE_HOSTS)?.toString() ?? null;
 }
 
+export type BillingAlertState =
+  | { kind: "none" }
+  | { kind: "past_due"; grace_days: number | null; pay_url: string | null }
+  | { kind: "confirm_payment"; pay_url: string };
+
+export function billing_alert_state(
+  subscription: Pick<
+    SubscriptionResponse,
+    | "payment_failed_at"
+    | "cancel_at_period_end"
+    | "grace_period_end"
+    | "pay_url"
+    | "payment_action_required"
+  >,
+): BillingAlertState {
+  if (subscription.cancel_at_period_end) return { kind: "none" };
+
+  if (subscription.payment_failed_at) {
+    return {
+      kind: "past_due",
+      grace_days: days_remaining(subscription.grace_period_end),
+      pay_url: hosted_pay_url(subscription.pay_url),
+    };
+  }
+
+  const confirm_url = subscription.payment_action_required
+    ? hosted_pay_url(subscription.pay_url)
+    : null;
+
+  if (confirm_url) return { kind: "confirm_payment", pay_url: confirm_url };
+
+  return { kind: "none" };
+}
+
 export function BillingAlertBanner() {
   const reduce_motion = use_should_reduce_motion();
   const navigate = useNavigate();
   const { t } = use_i18n();
-  const [grace_days, set_grace_days] = useState<number | null>(null);
-  const [is_past_due, set_is_past_due] = useState(false);
-  const [pay_url, set_pay_url] = useState<string | null>(null);
+  const [alert, set_alert] = useState<BillingAlertState>({ kind: "none" });
 
   useEffect(() => {
     let cancelled = false;
@@ -72,21 +107,7 @@ export function BillingAlertBanner() {
         .then((response) => {
           if (cancelled || response.error || !response.data) return;
 
-          const subscription = response.data;
-
-          if (
-            !subscription.payment_failed_at ||
-            subscription.cancel_at_period_end
-          ) {
-            set_is_past_due(false);
-            set_pay_url(null);
-
-            return;
-          }
-
-          set_is_past_due(true);
-          set_grace_days(days_remaining(subscription.grace_period_end));
-          set_pay_url(hosted_pay_url(subscription.pay_url));
+          set_alert(billing_alert_state(response.data));
         })
         .catch((caught) => {
           ignore_error("components/common/billing_alert_banner:load", caught);
@@ -110,6 +131,8 @@ export function BillingAlertBanner() {
     };
   }, []);
 
+  const pay_url = alert.kind === "none" ? null : alert.pay_url;
+
   const handle_pay = () => {
     if (pay_url) {
       open_external(pay_url);
@@ -120,13 +143,31 @@ export function BillingAlertBanner() {
     navigate("/settings/billing");
   };
 
+  if (alert.kind === "confirm_payment") {
+    return (
+      <StatusBanner
+        actions={[
+          { label: t("common.billing_confirm_action"), on_click: handle_pay },
+        ]}
+        icon={ExclamationTriangleIcon}
+        is_visible
+        message={t("common.billing_confirm_body")}
+        reduce_motion={reduce_motion}
+        role="alert"
+        tone="warning"
+      />
+    );
+  }
+
+  const grace_days = alert.kind === "past_due" ? alert.grace_days : null;
+
   return (
     <StatusBanner
       actions={[
         { label: t("common.billing_alert_action"), on_click: handle_pay },
       ]}
       icon={ExclamationTriangleIcon}
-      is_visible={is_past_due}
+      is_visible={alert.kind === "past_due"}
       message={
         grace_days === null
           ? t("common.billing_alert_body")

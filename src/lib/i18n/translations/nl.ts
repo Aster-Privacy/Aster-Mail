@@ -645,6 +645,9 @@ export const nl = {
     billing_alert_body_days:
       "Je betaling is niet gelukt. Je toegang wordt over {{days}} dagen beperkt.",
     billing_alert_action: "Betalen",
+    billing_confirm_body:
+      "Je bank vraagt je om je volgende betaling goed te keuren. Keur deze goed om je abonnement actief te houden.",
+    billing_confirm_action: "Betaling goedkeuren",
     dismiss: "Negeren",
     web_sandbox_off_title: "Webinhoud draait zonder de systeemsandbox",
     web_sandbox_off_body:
@@ -8537,6 +8540,12 @@ export const nl = {
       "Je bank ondersteunt deze betaling niet. Veel prepaidkaarten werken niet voor een abonnement. Probeer een debit- of creditcard of betaal hieronder met crypto.",
     card_declined_contact_bank:
       "Je bank heeft de betaling geweigerd zonder ons een reden te geven. Neem contact op met je bank of betaal hieronder met crypto.",
+    card_declined_authentication_required:
+      "Je bank vroeg je om de betaling goed te keuren, maar die is niet goedgekeurd. Probeer het opnieuw en keur de betaling goed als je bank erom vraagt, of betaal hieronder met crypto.",
+    card_declined_try_again:
+      "Je bank kon de betaling op dat moment niet verwerken. Wacht een paar minuten en probeer het opnieuw, of betaal hieronder met crypto.",
+    card_declined_limit_exceeded:
+      "De betaling was hoger dan de bestedingslimiet van je kaart. Vraag je bank om de limiet te verhogen, gebruik een andere kaart of betaal hieronder met crypto.",
     checkout_decline_insufficient_funds:
       "Je bank heeft de betaling geweigerd omdat er onvoldoende saldo is. Er is niets afgeschreven. Probeer een andere kaart of betaalmethode.",
     checkout_decline_expired_card:
@@ -8549,6 +8558,8 @@ export const nl = {
       "Je bank heeft de betaling geweigerd. Er is niets afgeschreven. Probeer een andere kaart of betaalmethode, of vraag je bank de betaling goed te keuren en probeer het opnieuw.",
     checkout_decline_try_again:
       "Je bank kon de betaling op dit moment niet verwerken. Er is niets afgeschreven. Wacht even en probeer het opnieuw.",
+    checkout_decline_limit_exceeded:
+      "Deze betaling is hoger dan de bestedingslimiet van je kaart. Er is niets afgeschreven. Vraag je bank om de limiet te verhogen, of probeer een andere kaart of betaalmethode.",
     checkout_decline_switch_card:
       "Betaal in plaats daarvan met een kaart",
     checkout_decline_switch_wallet:

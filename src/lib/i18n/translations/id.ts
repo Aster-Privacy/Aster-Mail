@@ -416,6 +416,9 @@ const common_id_additional = {
   billing_alert_body_days:
     "Pembayaran Anda tidak berhasil diproses. Akses Anda akan dibatasi dalam {{days}} hari.",
   billing_alert_action: "Bayar",
+  billing_confirm_body:
+    "Bank Anda meminta Anda menyetujui pembayaran berikutnya. Setujui agar paket Anda tetap aktif.",
+  billing_confirm_action: "Setujui pembayaran",
   dismiss: "Tutup",
   web_sandbox_off_title: "Konten web berjalan tanpa sandbox sistem",
   web_sandbox_off_body:
@@ -13500,6 +13503,12 @@ export const id: Translations = {
       "Bank Anda tidak mendukung pembayaran ini. Banyak kartu prabayar tidak dapat digunakan untuk langganan. Coba kartu debit atau kredit, atau bayar dengan kripto di bawah.",
     card_declined_contact_bank:
       "Bank Anda menolak pembayaran tanpa memberi tahu alasannya. Hubungi bank atau bayar dengan kripto di bawah.",
+    card_declined_authentication_required:
+      "Bank Anda meminta Anda menyetujui pembayaran, tetapi pembayaran tidak disetujui. Coba lagi dan setujui saat bank meminta, atau bayar dengan kripto di bawah.",
+    card_declined_try_again:
+      "Bank Anda tidak dapat memproses pembayaran saat itu. Tunggu beberapa menit lalu coba lagi, atau bayar dengan kripto di bawah.",
+    card_declined_limit_exceeded:
+      "Pembayaran melebihi batas pengeluaran kartu Anda. Minta bank Anda menaikkan batasnya, gunakan kartu lain, atau bayar dengan kripto di bawah.",
     checkout_decline_insufficient_funds:
       "Bank Anda menolak pembayaran karena saldo tidak mencukupi. Tidak ada dana yang ditagih. Coba kartu atau metode pembayaran lain.",
     checkout_decline_expired_card:
@@ -13512,6 +13521,8 @@ export const id: Translations = {
       "Bank Anda menolak pembayaran. Tidak ada dana yang ditagih. Coba kartu atau metode pembayaran lain, atau minta bank menyetujui pembayaran ini lalu coba lagi.",
     checkout_decline_try_again:
       "Bank Anda tidak dapat memproses pembayaran saat ini. Tidak ada dana yang ditagih. Tunggu sebentar, lalu coba lagi.",
+    checkout_decline_limit_exceeded:
+      "Pembayaran ini melebihi batas pengeluaran kartu Anda. Tidak ada yang ditagih. Minta bank Anda menaikkan batasnya, atau coba kartu atau metode pembayaran lain.",
     checkout_decline_switch_card: "Bayar dengan kartu",
     checkout_decline_switch_wallet: "Bayar dengan Apple Pay atau Google Pay",
     checkout_decline_switch_cashapp: "Bayar dengan Cash App",

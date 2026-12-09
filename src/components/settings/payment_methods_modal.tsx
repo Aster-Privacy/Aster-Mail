@@ -369,7 +369,12 @@ export function PaymentMethodsModal({
         return;
       }
 
-      show_toast(t("settings.payment_still_due"), "error");
+      show_toast(
+        result.decline_reason
+          ? checkout_error_text(t, "CARD_DECLINED", result.decline_reason)
+          : t("settings.payment_still_due"),
+        "error",
+      );
     },
     [t],
   );
@@ -530,8 +535,12 @@ export function PaymentMethodsModal({
         if (result.data.retry_succeeded) {
           show_toast(t("settings.payment_retry_succeeded"), "success");
         } else {
-          show_toast(t("settings.payment_retry_failed"), "error");
-          set_add_error(t("settings.payment_retry_failed"));
+          const retry_error = result.data.decline_reason
+            ? checkout_error_text(t, "CARD_DECLINED", result.data.decline_reason)
+            : t("settings.payment_retry_failed");
+
+          show_toast(retry_error, "error");
+          set_add_error(retry_error);
         }
       }
 
