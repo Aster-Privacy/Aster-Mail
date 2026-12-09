@@ -5152,6 +5152,8 @@ html:not(.dark) .sender_logo_light > img {
 .special_offer_hero {
   position: relative;
   overflow: hidden;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
   container-type: inline-size;
   aspect-ratio: 5 / 2;
   background-color: #060a13;
@@ -5185,6 +5187,7 @@ html:not(.dark) .sender_logo_light > img {
 
 .special_offer_panel {
   border-color: transparent !important;
+  border-width: 0 !important;
   contain: paint;
   transform: translateZ(0);
   will-change: transform, opacity;
@@ -7214,6 +7217,8 @@ html:root
 .holiday_offer_hero {
   position: relative;
   overflow: hidden;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
   container-type: inline-size;
   aspect-ratio: 5 / 2;
   background-color: #e9edf8;
