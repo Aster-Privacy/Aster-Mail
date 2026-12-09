@@ -109,6 +109,8 @@ const ERROR_KINDS: Readonly<Record<string, string>> = {
   ChunkLoadError: "chunk_load",
 };
 
+const FEATURE_SEGMENTS = 2;
+
 const CHUNK_LOAD_PATTERN =
   /dynamically imported module|importing a module script failed|failed to load module script/i;
 const FETCH_FAILED_PATTERN =
@@ -321,7 +323,7 @@ export function feature_of_endpoint(endpoint: string): string {
       .filter((segment) => !ID_SEGMENT.test(segment))
       .map((segment) => segment.toLowerCase().replace(/[^a-z0-9_.-]/g, ""))
       .filter(Boolean);
-    const slug = segments.slice(0, 3).join("_").slice(0, 64);
+    const slug = segments.slice(0, FEATURE_SEGMENTS).join("_").slice(0, 64);
 
     return SLUG_PATTERN.test(slug) ? slug : "request";
   } catch {
