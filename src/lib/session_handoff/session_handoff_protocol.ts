@@ -21,7 +21,6 @@
 export const MAIL_WEB_ORIGIN = "https://app.astermail.org";
 export const CALENDAR_WEB_ORIGIN = "https://calendar.astermail.org";
 export const SESSION_BRIDGE_PATH = "/session_bridge.html";
-export const SESSION_APPROVAL_HASH_PREFIX = "#approve=";
 export const SESSION_HANDOFF_PROTOCOL = "aster-session-handoff-2";
 
 const SIBLING_ORIGINS: ReadonlyMap<string, string> = new Map([
@@ -63,6 +62,7 @@ export interface HandoffSession {
 export type HandoffPortRequest =
   | { type: "probe"; grant: string; wait: boolean }
   | { type: "request"; grant: string; user_id: string }
+  | { type: "auto"; user_id: string }
   | { type: "renew"; user_id: string; access_token: string };
 
 export type HandoffBridgeReply =
@@ -161,6 +161,14 @@ export function parse_handoff_port_request(
       user_id: value.user_id,
       access_token: value.access_token,
     };
+  }
+
+  if (
+    value.type === "auto" &&
+    has_only_keys(value, ["protocol", "type", "user_id"]) &&
+    is_handoff_user_id(value.user_id)
+  ) {
+    return { type: "auto", user_id: value.user_id };
   }
 
   if (!is_handoff_grant_id(value.grant)) return null;

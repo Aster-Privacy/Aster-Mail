@@ -23,9 +23,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 const mocks = vi.hoisted(() => ({
   cached_user: null as { user_id: string } | null,
   csrf: "token" as string | null,
-  approved: true,
   lock: null as { enabled: boolean } | null,
   request: vi.fn(async () => null),
+  request_auto: vi.fn(async () => null),
 }));
 
 vi.mock("./vault_decryption", () => ({
@@ -44,18 +44,21 @@ vi.mock("@/services/app_lock_store", () => ({
   get_app_lock_config: () => mocks.lock,
 }));
 vi.mock("@/lib/session_handoff/session_handoff_client", () => ({
-  await_sibling_approval: vi.fn(async () => mocks.approved),
+  AUTO_SIGN_IN_BUDGET_MS: 3000,
   open_bridge_channel: vi.fn(),
   request_sibling_session: mocks.request,
+  request_sibling_session_auto: mocks.request_auto,
 }));
 
 import {
   HANDOFF_GRANT_HASH_PREFIX,
   can_attempt_sibling_handoff,
+  fetch_cookie_user_id,
   last_handoff_grant_refusal,
   mint_panel_handoff_grant,
   obtain_sibling_session,
-  start_sibling_sign_in,
+  pause_sibling_auto_sign_in,
+  resume_sibling_auto_sign_in,
   take_pending_handoff_grant,
 } from "./sibling_session_handoff";
 
@@ -81,14 +84,14 @@ function set_location(url: string) {
 }
 
 const original_location = window.location;
-const original_open = window.open;
+const original_fetch = globalThis.fetch;
 
 beforeEach(() => {
   mocks.cached_user = { user_id: USER_ID };
   mocks.lock = null;
   mocks.csrf = "token";
-  mocks.approved = true;
   mocks.request.mockClear();
+  mocks.request_auto.mockClear();
   window.localStorage.clear();
   window.sessionStorage.clear();
   vi.spyOn(window.history, "replaceState").mockImplementation(() => undefined);
@@ -101,7 +104,7 @@ afterEach(() => {
     configurable: true,
     value: original_location,
   });
-  window.open = original_open;
+  globalThis.fetch = original_fetch;
 });
 
 describe("take_pending_handoff_grant", () => {
@@ -183,42 +186,6 @@ describe("mint_panel_handoff_grant", () => {
   });
 });
 
-describe("start_sibling_sign_in", () => {
-  it("opens the approval window and keeps the grant once approved", async () => {
-    const open = vi.fn(() => ({}) as Window);
-
-    window.open = open;
-
-    expect(await start_sibling_sign_in()).toBe("approved");
-
-    const [url] = open.mock.calls[0] as unknown as [string];
-    const grant = url.split("#approve=")[1];
-
-    expect(url).toBe(`${CALENDAR_WEB_ORIGIN}/session_bridge.html#approve=${grant}`);
-    expect(window.sessionStorage.getItem(PENDING_GRANT_KEY)).toBe(grant);
-  });
-
-  it("reports a blocked window and a refusal", async () => {
-    window.open = vi.fn(() => null);
-    expect(await start_sibling_sign_in()).toBe("blocked");
-
-    window.open = vi.fn(() => ({}) as Window);
-    mocks.approved = false;
-    expect(await start_sibling_sign_in()).toBe("failed");
-    expect(window.sessionStorage.getItem(PENDING_GRANT_KEY)).toBeNull();
-  });
-
-  it("does nothing without the shared session cookie", async () => {
-    const open = vi.fn();
-
-    window.open = open;
-    mocks.csrf = null;
-
-    expect(await start_sibling_sign_in()).toBe("failed");
-    expect(open).not.toHaveBeenCalled();
-  });
-});
-
 describe("obtain_sibling_session", () => {
   it("never asks the sibling without a pending grant", async () => {
     expect(await obtain_sibling_session("/")).toBeNull();
@@ -240,6 +207,104 @@ describe("obtain_sibling_session", () => {
 
     expect(await obtain_sibling_session("/register")).toBeNull();
     expect(mocks.request).not.toHaveBeenCalled();
+  });
+});
+
+describe("automatic sign-in from the other app", () => {
+  it("asks the other app without a grant when automatic sign-in is allowed", async () => {
+    expect(await obtain_sibling_session("/sign-in", undefined, true)).toBeNull();
+    expect(mocks.request).not.toHaveBeenCalled();
+    expect(mocks.request_auto).toHaveBeenCalledTimes(1);
+    expect(mocks.request_auto).toHaveBeenCalledWith(
+      expect.objectContaining({ origin: MAIL_WEB_ORIGIN }),
+    );
+  });
+
+  it("never asks for an account slot that already expects a user", async () => {
+    expect(await obtain_sibling_session("/", USER_ID, true)).toBeNull();
+    expect(mocks.request_auto).not.toHaveBeenCalled();
+  });
+
+  it("never asks without the shared session cookie", async () => {
+    mocks.csrf = null;
+
+    expect(await obtain_sibling_session("/sign-in", undefined, true)).toBeNull();
+    expect(mocks.request_auto).not.toHaveBeenCalled();
+  });
+
+  it("stays signed out after an explicit sign-out until the next sign-in", async () => {
+    pause_sibling_auto_sign_in();
+
+    expect(await obtain_sibling_session("/sign-in", undefined, true)).toBeNull();
+    expect(mocks.request_auto).not.toHaveBeenCalled();
+
+    resume_sibling_auto_sign_in();
+
+    await obtain_sibling_session("/sign-in", undefined, true);
+    expect(mocks.request_auto).toHaveBeenCalledTimes(1);
+  });
+
+  it("tries once per tab in a short window so a failed attempt cannot loop", async () => {
+    await obtain_sibling_session("/sign-in", undefined, true);
+    await obtain_sibling_session("/sign-in", undefined, true);
+
+    expect(mocks.request_auto).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses accounts with an app lock or a shared marker on this device", async () => {
+    await obtain_sibling_session("/sign-in", undefined, true);
+
+    const deps = mocks.request_auto.mock.calls[0] as unknown as [
+      { has_local_lock(user_id: string): boolean },
+    ];
+
+    expect(deps[0].has_local_lock(USER_ID)).toBe(false);
+    mocks.lock = { enabled: true };
+    expect(deps[0].has_local_lock(USER_ID)).toBe(true);
+    mocks.lock = null;
+    window.localStorage.setItem(`astermail_shared_grant_epoch_${USER_ID}`, "1");
+    expect(deps[0].has_local_lock(USER_ID)).toBe(true);
+  });
+});
+
+describe("fetch_cookie_user_id", () => {
+  it("reads the user of the shared session cookie", async () => {
+    const fetch_mock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ user_id: USER_ID }), { status: 200 }),
+    );
+
+    globalThis.fetch = fetch_mock as unknown as typeof fetch;
+
+    expect(await fetch_cookie_user_id()).toBe(USER_ID);
+
+    const [url, init] = fetch_mock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+
+    expect(url.endsWith("/core/v1/auth/me")).toBe(true);
+    expect(init.credentials).toBe("include");
+    expect(init.redirect).toBe("error");
+    expect(new Headers(init.headers).has("Authorization")).toBe(false);
+  });
+
+  it("returns nothing when the server does not confirm a session", async () => {
+    globalThis.fetch = vi.fn(
+      async () => new Response("{}", { status: 401 }),
+    ) as unknown as typeof fetch;
+    expect(await fetch_cookie_user_id()).toBeNull();
+
+    globalThis.fetch = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ user_id: "not-a-user" }), { status: 200 }),
+    ) as unknown as typeof fetch;
+    expect(await fetch_cookie_user_id()).toBeNull();
+
+    globalThis.fetch = vi.fn(async () => {
+      throw new Error("offline");
+    }) as unknown as typeof fetch;
+    expect(await fetch_cookie_user_id()).toBeNull();
   });
 });
 

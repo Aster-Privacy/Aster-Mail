@@ -21,8 +21,9 @@
 import { describe, it, expect, vi } from "vitest";
 
 import {
-  await_sibling_approval,
   request_sibling_session,
+  request_sibling_session_auto,
+  type HandoffAutoDeps,
   type HandoffChannel,
   type HandoffConsumerDeps,
 } from "./session_handoff_client";
@@ -275,51 +276,117 @@ describe("request_sibling_session", () => {
   });
 });
 
-describe("await_sibling_approval", () => {
-  it("waits on the grant through the sibling bridge", async () => {
-    const { channel, sent, close } = fake_channel([available]);
-    const open_channel = vi.fn(async (_origin: string) => channel);
+function make_auto_deps(
+  channel: HandoffChannel | null,
+  overrides: Partial<HandoffAutoDeps> = {},
+) {
+  const open_channel = vi.fn(async (_origin: string) => channel);
+  const deps: HandoffAutoDeps = {
+    origin: MAIL_WEB_ORIGIN,
+    cookie_user_id: async () => USER_ID,
+    has_local_lock: () => false,
+    open_channel,
+    ...overrides,
+  };
 
-    expect(await await_sibling_approval(MAIL_WEB_ORIGIN, GRANT, open_channel)).toBe(
-      true,
-    );
+  return { deps, open_channel };
+}
+
+describe("request_sibling_session_auto", () => {
+  it("signs in with no click when the other app holds the verified session", async () => {
+    const { channel, sent, close } = fake_channel([session_reply]);
+    const { deps, open_channel } = make_auto_deps(channel);
+
+    expect(await request_sibling_session_auto(deps)).toEqual(session);
     expect(open_channel).toHaveBeenCalledWith(CALENDAR_WEB_ORIGIN);
     expect(sent).toEqual([
-      build_handoff_message({ type: "probe", grant: GRANT, wait: true }),
+      build_handoff_message({ type: "auto", user_id: USER_ID }),
     ]);
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it("reports a refusal, a timeout, or a broken channel", async () => {
-    const cases: unknown[][] = [[not_available], []];
+  it("never opens the bridge when the server confirms no session", async () => {
+    const { deps, open_channel } = make_auto_deps(fake_channel([]).channel, {
+      cookie_user_id: async () => null,
+    });
 
-    for (const replies of cases) {
-      const { channel, close } = fake_channel([...replies]);
-
-      expect(
-        await await_sibling_approval(MAIL_WEB_ORIGIN, GRANT, async () => channel),
-      ).toBe(false);
-      expect(close).toHaveBeenCalled();
-    }
-    expect(
-      await await_sibling_approval(MAIL_WEB_ORIGIN, GRANT, async () => null),
-    ).toBe(false);
-    expect(
-      await await_sibling_approval(MAIL_WEB_ORIGIN, GRANT, async () => {
-        throw new Error("frame");
-      }),
-    ).toBe(false);
+    expect(await request_sibling_session_auto(deps)).toBeNull();
+    expect(open_channel).not.toHaveBeenCalled();
   });
 
-  it("refuses an unknown origin or a malformed grant", async () => {
-    const open_channel = vi.fn(async () => fake_channel([available]).channel);
-
-    expect(
-      await await_sibling_approval("https://other.example", GRANT, open_channel),
-    ).toBe(false);
-    expect(await await_sibling_approval(MAIL_WEB_ORIGIN, "x", open_channel)).toBe(
-      false,
+  it("refuses an origin outside the sibling pair", async () => {
+    const { deps, open_channel } = make_auto_deps(
+      fake_channel([session_reply]).channel,
+      { origin: "https://evil.example" },
     );
+
+    expect(await request_sibling_session_auto(deps)).toBeNull();
     expect(open_channel).not.toHaveBeenCalled();
+  });
+
+  it("refuses an account with an app lock on this device", async () => {
+    const { deps, open_channel } = make_auto_deps(
+      fake_channel([session_reply]).channel,
+      { has_local_lock: () => true },
+    );
+
+    expect(await request_sibling_session_auto(deps)).toBeNull();
+    expect(open_channel).not.toHaveBeenCalled();
+  });
+
+  it("refuses a session for a different user than the server confirmed", async () => {
+    const { channel, close } = fake_channel([session_reply]);
+    const { deps } = make_auto_deps(channel, {
+      cookie_user_id: async () => OTHER_ID,
+    });
+
+    expect(await request_sibling_session_auto(deps)).toBeNull();
+    expect(close).toHaveBeenCalled();
+  });
+
+  it("refuses a reply that carries an access token", async () => {
+    const { channel } = fake_channel([
+      build_handoff_message({
+        type: "session",
+        session: { ...session, access_token: TOKEN },
+      }),
+    ]);
+    const { deps } = make_auto_deps(channel);
+
+    expect(await request_sibling_session_auto(deps)).toBeNull();
+  });
+
+  it("returns nothing when the other app is unavailable", async () => {
+    const replies = [build_handoff_message({ type: "unavailable" })];
+    const { deps } = make_auto_deps(fake_channel(replies).channel);
+
+    expect(await request_sibling_session_auto(deps)).toBeNull();
+    expect(
+      await request_sibling_session_auto(make_auto_deps(null).deps),
+    ).toBeNull();
+  });
+
+  it("gives up after the time budget and closes a late channel", async () => {
+    vi.useFakeTimers();
+    try {
+      const { channel, close } = fake_channel([]);
+      let open_late: (value: HandoffChannel | null) => void = () => {};
+      const { deps } = make_auto_deps(null, {
+        open_channel: () =>
+          new Promise((resolve) => {
+            open_late = resolve;
+          }),
+      });
+      const pending = request_sibling_session_auto(deps, 3000);
+
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(await pending).toBeNull();
+
+      open_late(channel);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(close).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

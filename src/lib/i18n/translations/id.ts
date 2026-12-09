@@ -6974,18 +6974,6 @@ export const id: Translations = {
     account_chooser_body:
       "Alamat ini tidak cocok dengan akun yang sedang masuk di perangkat ini. Pilih akun untuk melanjutkan.",
     account_chooser_empty: "Tidak ada akun yang sedang masuk di perangkat ini.",
-    continue_with_app: "Lanjutkan dengan {{app}}",
-    sibling_waiting: "Konfirmasikan proses masuk di jendela yang terbuka.",
-    sibling_popup_blocked:
-      "Jendela konfirmasi diblokir. Izinkan pop-up untuk situs ini, lalu coba lagi.",
-    sibling_failed:
-      "Proses masuk dengan {{app}} tidak selesai. Coba lagi atau masuk dengan kata sandi Anda.",
-    handoff_approve_title: "Masuk ke {{app}}?",
-    handoff_approve_body:
-      "{{app}} meminta untuk masuk sebagai {{email}}. Lanjutkan hanya jika Anda yang memulai proses masuk ini.",
-    handoff_approve_done: "Anda dapat menutup jendela ini.",
-    handoff_approve_signed_out:
-      "Anda belum masuk di sini. Tutup jendela ini dan masuk dengan kata sandi Anda.",
     captcha_load_failed:
       "Pemeriksaan keamanan tidak dapat dimuat. Periksa koneksi atau pemblokir konten Anda, lalu coba lagi.",
     sign_in: "Masuk",

@@ -26,6 +26,7 @@ import {
 } from "@/lib/session_handoff/session_handoff_grant";
 import {
   build_handoff_message,
+  is_handoff_connect_message,
   is_handoff_user_id,
   parse_handoff_port_request,
   parse_handoff_user,
@@ -341,17 +342,11 @@ export async function handle_probe(
   }
 }
 
-export async function handle_request(
+async function read_confirmed_session(
   deps: BridgeDeps,
-  grant_id: string,
-  audience: string,
   user_id: string,
-  replaced_token?: string,
+  access_token: string | null,
 ): Promise<HandoffSession | null> {
-  const grant = take_grant(deps.storage, grant_id, audience, user_id, deps.now());
-
-  if (!grant) return null;
-
   const local = read_local_session(deps.storage, user_id, deps.now());
 
   if (!local) return null;
@@ -359,7 +354,7 @@ export async function handle_request(
   let me: unknown;
 
   try {
-    me = await deps.fetch_current_user(user_id, grant.access_token);
+    me = await deps.fetch_current_user(user_id, access_token);
   } catch {
     return null;
   }
@@ -378,12 +373,41 @@ export async function handle_request(
 
   if (!passphrase) return null;
 
-  const session: HandoffSession = {
+  return {
     user,
     passphrase,
     encrypted_vault: local.encrypted_vault,
     vault_nonce: local.vault_nonce,
   };
+}
+
+export async function handle_auto(
+  deps: BridgeDeps,
+  user_id: string,
+): Promise<HandoffSession | null> {
+  if (!is_handoff_user_id(user_id)) return null;
+
+  return read_confirmed_session(deps, user_id, null);
+}
+
+export async function handle_request(
+  deps: BridgeDeps,
+  grant_id: string,
+  audience: string,
+  user_id: string,
+  replaced_token?: string,
+): Promise<HandoffSession | null> {
+  const grant = take_grant(deps.storage, grant_id, audience, user_id, deps.now());
+
+  if (!grant) return null;
+
+  const session = await read_confirmed_session(
+    deps,
+    user_id,
+    grant.access_token,
+  );
+
+  if (!session) return null;
 
   if (grant.access_token) {
     session.access_token = grant.access_token;
@@ -417,6 +441,12 @@ export async function answer_port_message(
     );
 
     return { type: "probe_result", available };
+  }
+
+  if (request.type === "auto") {
+    const session = await handle_auto(deps, request.user_id);
+
+    return session ? { type: "session", session } : { type: "unavailable" };
   }
 
   if (request.type === "renew") {
@@ -466,4 +496,24 @@ export async function answer_port_message(
 
 export function to_wire(reply: HandoffBridgeReply): object {
   return build_handoff_message(reply);
+}
+
+export interface BridgeConnectEvent {
+  origin: string;
+  source: unknown;
+  ports: ArrayLike<unknown>;
+  data: unknown;
+}
+
+export function accepts_connect_event(
+  event: BridgeConnectEvent,
+  sibling_origin: string | null,
+  parent: unknown,
+): boolean {
+  if (!sibling_origin) return false;
+  if (event.origin !== sibling_origin) return false;
+  if (event.source !== parent) return false;
+  if (event.ports.length !== 1) return false;
+
+  return is_handoff_connect_message(event.data);
 }
