@@ -33,6 +33,7 @@ import { get_vault_from_memory } from "../memory_key_store";
 import { sign_ratchet_prekey_bundle } from "../key_manager_pgp";
 import { load_openpgp } from "../openpgp_loader";
 import { select_published_signing_key } from "../published_signing_key";
+import { invalidate_sender_lookups } from "../sender_lookup_cache";
 import {
   X3DH_VERSION_ACCOUNT_BOUND,
   is_valid_one_time_prekey_id,
@@ -176,6 +177,7 @@ export function note_account_bound_upload(
   uploaded: boolean,
   identity_public: string,
 ): void {
+  if (uploaded) invalidate_sender_lookups();
   if (uploaded && fields.account_signature) {
     mark_account_bound_published(identity_public);
   }

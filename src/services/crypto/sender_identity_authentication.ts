@@ -55,30 +55,20 @@ import {
   write_contact_entry,
   type ContactSlot,
 } from "./contact_entries";
+import { type LookupResult, PeerLookupCache } from "./sender_lookup_cache";
 
-import { drop_expired_entries, trim_map_to_size } from "@/lib/bounded_map";
+import { trim_map_to_size } from "@/lib/bounded_map";
 import { extract_username_from_email } from "@/services/api/keys";
 
 const PUBLISHED_CACHE_TTL_MS = 5 * 60 * 1000;
+const FAILED_LOOKUP_TTL_MS = 30 * 1000;
 
 interface SenderPeer {
   address: string;
   slot: ContactSlot | null;
 }
 
-interface PublishedCacheEntry {
-  identity_key: string | null;
-  timestamp: number;
-}
-
-interface PublishedHistoryCacheEntry {
-  history: PublishedIdentityHistory | null;
-  timestamp: number;
-}
-
 const MAX_PEER_CACHE = 2000;
-const published_cache = new Map<string, PublishedCacheEntry>();
-const published_history_cache = new Map<string, PublishedHistoryCacheEntry>();
 const status_cache = new Map<string, SenderIdentityStatus>();
 const refresh_cache = new Map<string, number>();
 
@@ -87,24 +77,23 @@ interface AddressEntryKeys {
   entries: PublishedIdentityEntry[];
 }
 
-const address_entry_cache = new Map<
-  string,
-  AddressEntryKeys & { timestamp: number }
->();
+const published_lookups = new PeerLookupCache<string | null>(
+  PUBLISHED_CACHE_TTL_MS,
+  FAILED_LOOKUP_TTL_MS,
+  MAX_PEER_CACHE,
+);
+const history_lookups = new PeerLookupCache<PublishedIdentityHistory | null>(
+  PUBLISHED_CACHE_TTL_MS,
+  FAILED_LOOKUP_TTL_MS,
+  MAX_PEER_CACHE,
+);
+const address_entry_lookups = new PeerLookupCache<AddressEntryKeys>(
+  PUBLISHED_CACHE_TTL_MS,
+  FAILED_LOOKUP_TTL_MS,
+  MAX_PEER_CACHE,
+);
 
 function bound_peer_caches(): void {
-  if (address_entry_cache.size > MAX_PEER_CACHE) {
-    drop_expired_entries(address_entry_cache, PUBLISHED_CACHE_TTL_MS);
-    trim_map_to_size(address_entry_cache, MAX_PEER_CACHE);
-  }
-  if (published_cache.size > MAX_PEER_CACHE) {
-    drop_expired_entries(published_cache, PUBLISHED_CACHE_TTL_MS);
-    trim_map_to_size(published_cache, MAX_PEER_CACHE);
-  }
-  if (published_history_cache.size > MAX_PEER_CACHE) {
-    drop_expired_entries(published_history_cache, PUBLISHED_CACHE_TTL_MS);
-    trim_map_to_size(published_history_cache, MAX_PEER_CACHE);
-  }
   trim_map_to_size(status_cache, MAX_PEER_CACHE);
   trim_map_to_size(refresh_cache, MAX_PEER_CACHE);
 }
@@ -179,103 +168,75 @@ async function remember_identity(
 async function resolve_published_identity(
   peer: string,
 ): Promise<string | null> {
-  const cached = published_cache.get(peer);
-
-  if (cached && Date.now() - cached.timestamp < PUBLISHED_CACHE_TTL_MS) {
-    return cached.identity_key;
-  }
-
   const username = extract_username_from_email(peer);
 
   if (!username) return null;
 
-  let identity_key: string | null = null;
+  return published_lookups.get(peer, async () => {
+    try {
+      const identity = await fetch_ratchet_identity(username, peer);
+      const key = identity?.kem_identity_key ?? null;
+      const value = key
+        ? key
+        : ((await fetch_prekey_bundle(username, peer))?.kem_identity_key ??
+          null);
 
-  try {
-    const identity = await fetch_ratchet_identity(username, peer);
-
-    identity_key = identity?.kem_identity_key ?? null;
-
-    if (!identity_key) {
-      const bundle = await fetch_prekey_bundle(username, peer);
-
-      identity_key = bundle?.kem_identity_key ?? null;
+      return { value, failed: false };
+    } catch {
+      return { value: null, failed: true };
     }
-  } catch {
-    identity_key = null;
-  }
-
-  published_cache.set(peer, { identity_key, timestamp: Date.now() });
-  bound_peer_caches();
-
-  return identity_key;
+  });
 }
 
 async function resolve_published_history(
   peer: string,
 ): Promise<PublishedIdentityHistory | null> {
-  const cached = published_history_cache.get(peer);
-
-  if (cached && Date.now() - cached.timestamp < PUBLISHED_CACHE_TTL_MS) {
-    return cached.history;
-  }
-
   const username = extract_username_from_email(peer);
 
   if (!username) return null;
 
-  const history = await fetch_published_identity_history(username, peer).catch(
-    () => null,
-  );
+  return history_lookups.get(peer, async () => {
+    const value = await fetch_published_identity_history(username, peer).catch(
+      () => null,
+    );
 
-  published_history_cache.set(peer, { history, timestamp: Date.now() });
-  bound_peer_caches();
-
-  return history;
+    return { value, failed: value === null };
+  });
 }
 
 async function resolve_address_entry_keys(
   peer: string,
 ): Promise<AddressEntryKeys> {
   const none: AddressEntryKeys = { current: null, entries: [] };
-
-  if (!is_address_identity_mode_enabled()) return none;
-
-  const cached = address_entry_cache.get(peer);
-
-  if (cached && Date.now() - cached.timestamp < PUBLISHED_CACHE_TTL_MS) {
-    return cached;
-  }
-
   const username = extract_username_from_email(peer);
 
-  if (!username) return none;
+  if (!is_address_identity_mode_enabled() || !username) return none;
 
-  let keys = none;
+  return address_entry_lookups.get(
+    peer,
+    async (): Promise<LookupResult<AddressEntryKeys>> => {
+      try {
+        const entry = await fetch_ratchet_identity(username, peer, true);
 
-  try {
-    const entry = await fetch_ratchet_identity(username, peer, true);
+        if (entry?.address_scoped !== true)
+          return { value: none, failed: false };
 
-    if (entry?.address_scoped === true) {
-      const history = await fetch_published_identity_history(
-        username,
-        peer,
-        true,
-      );
+        const history = await fetch_published_identity_history(
+          username,
+          peer,
+          true,
+        );
+        const entries = history?.address_scoped === true ? history.entries : [];
 
-      keys = {
-        current: entry.kem_identity_key || null,
-        entries: history?.address_scoped === true ? history.entries : [],
-      };
-    }
-  } catch {
-    keys = none;
-  }
-
-  address_entry_cache.set(peer, { ...keys, timestamp: Date.now() });
-  bound_peer_caches();
-
-  return keys;
+        return {
+          value: { current: entry.kem_identity_key || null, entries },
+          failed: false,
+        };
+      } catch {
+        return { value: none, failed: true };
+      }
+    },
+  );
 }
 
 function address_entry_keys(keys: AddressEntryKeys): string[] {
@@ -350,11 +311,7 @@ async function resolve_directory_status(
   refresh: boolean,
   received_at: number | null,
 ): Promise<SenderIdentityStatus> {
-  if (refresh) {
-    published_cache.delete(peer.address);
-    published_history_cache.delete(peer.address);
-    address_entry_cache.delete(peer.address);
-  }
+  if (refresh) forget_peer_lookups(peer.address);
 
   const standing = await key_standing(
     peer.address,
@@ -660,10 +617,16 @@ export function note_message_sender_identity(message_key: string): void {
   record_message_sender_identity(message_key, "unverified");
 }
 
+function forget_peer_lookups(peer: string): void {
+  published_lookups.forget(peer);
+  history_lookups.forget(peer);
+  address_entry_lookups.forget(peer);
+}
+
 export function clear_sender_identity_authentication_cache(): void {
-  published_cache.clear();
-  published_history_cache.clear();
+  published_lookups.clear();
+  history_lookups.clear();
+  address_entry_lookups.clear();
   status_cache.clear();
   refresh_cache.clear();
-  address_entry_cache.clear();
 }
