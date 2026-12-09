@@ -834,8 +834,7 @@ export function use_compose_send({
 
       if (is_mixed && email_data.secure_external) {
         show_toast(t("common.password_needs_outside_recipients_only"), "error");
-        last_send_time_ref.current = 0;
-        forget_send(send_fingerprint);
+        void keep_unsent_message();
 
         return;
       }
@@ -846,8 +845,7 @@ export function use_compose_send({
         pgp_recipients.length > 0
       ) {
         show_toast(t("common.expiry_no_pgp"), "error");
-        last_send_time_ref.current = 0;
-        forget_send(send_fingerprint);
+        void keep_unsent_message();
 
         return;
       }
@@ -867,8 +865,7 @@ export function use_compose_send({
         }
 
         if (!key_trusted) {
-          last_send_time_ref.current = 0;
-          forget_send(send_fingerprint);
+          void keep_unsent_message();
 
           return;
         }
@@ -879,8 +876,7 @@ export function use_compose_send({
         );
 
         if (!mixed_consent.proceed) {
-          last_send_time_ref.current = 0;
-          forget_send(send_fingerprint);
+          void keep_unsent_message();
 
           if (mixed_consent.blocked_by)
             show_toast(
@@ -926,8 +922,7 @@ export function use_compose_send({
         }
 
         if (!key_trusted) {
-          last_send_time_ref.current = 0;
-          forget_send(send_fingerprint);
+          void keep_unsent_message();
 
           return;
         }
@@ -954,8 +949,7 @@ export function use_compose_send({
       );
 
       if (!consent.proceed) {
-        last_send_time_ref.current = 0;
-        forget_send(send_fingerprint);
+        void keep_unsent_message();
 
         if (consent.blocked_by) {
           show_toast(consent.message ?? t(consent.blocked_by), "error");
@@ -1161,6 +1155,10 @@ export function use_compose_send({
         preferences.show_encryption_indicators ? lock_scope : null,
         pgp_override,
       );
+    } catch {
+      show_toast(t("common.failed_to_schedule_email"), "error");
+
+      return;
     } finally {
       schedule_gate_pending_ref.current = false;
     }

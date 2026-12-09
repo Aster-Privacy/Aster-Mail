@@ -2265,13 +2265,14 @@ export class ApiClient {
 
           if (guard_result) return guard_result;
 
+          const is_logout = endpoint.includes("/auth/logout");
+
           if (
             response.status === 403 &&
             error_data.code === "CSRF_INVALID" &&
             is_state_changing_method(method) &&
-            !skip_session_refresh &&
+            (!skip_session_refresh || is_logout) &&
             !endpoint.includes("/auth/refresh") &&
-            !endpoint.includes("/auth/logout") &&
             !endpoint.includes("/auth/clear-session")
           ) {
             if (!has_attempted_cookie_resync) {
@@ -2287,7 +2288,7 @@ export class ApiClient {
                 continue;
               }
             }
-            if (!has_attempted_refresh) {
+            if (!has_attempted_refresh && !skip_session_refresh) {
               has_attempted_refresh = true;
               clear_csrf_cache();
               await this.recover_session();
@@ -2305,7 +2306,7 @@ export class ApiClient {
                 }
               }
             }
-            if (!this.is_authenticated_flag) {
+            if (!this.is_authenticated_flag && !is_logout) {
               this.dispatch_session_expired();
             }
           }

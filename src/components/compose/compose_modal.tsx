@@ -91,6 +91,7 @@ export function ComposeModal({
     session_storage_key: "astermail_pending_send",
     init_trigger: is_open,
     load_contacts_trigger: is_open,
+    restore_undo_in_place: is_open,
   });
 
   const is_mobile = useMemo(() => {

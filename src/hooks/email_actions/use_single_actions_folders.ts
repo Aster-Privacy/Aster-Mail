@@ -46,6 +46,7 @@ import {
   adjust_stats_unread,
 } from "@/hooks/use_mail_stats";
 import { remove_email_from_view_cache } from "@/hooks/email_list_cache";
+import { reindex_ids } from "@/services/category_index";
 import { ignore_error } from "@/lib/ignore_error";
 import {
   restore_item_from_trash,
@@ -459,6 +460,7 @@ export function use_single_actions_folders(params: SingleActionsFolderParams) {
                 color: folder.color,
               })),
             });
+            reindex_ids([email.id]);
             emit_mail_changed();
             emit_mail_soft_refresh();
           },

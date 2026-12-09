@@ -157,4 +157,68 @@ describe("csrf cookie resync", () => {
 
     expect(posts.length).toBeLessThanOrEqual(3);
   });
+
+  it("signs out with the current cookie when the sent token is stale", async () => {
+    const sent_tokens: string[] = [];
+
+    set_csrf_token("session-a:1000.stale");
+    set_document_cookie("csrf_token=session-a:2000.current");
+
+    vi.mocked(routed_fetch).mockImplementation(async (_url, init) => {
+      const token = (init?.headers as Record<string, string>)["X-CSRF-Token"];
+
+      sent_tokens.push(token);
+
+      return token === "session-a:2000.current"
+        ? json_response(200, { success: true })
+        : csrf_invalid();
+    });
+
+    const result = await api_client.post<{ success: boolean }>(
+      "/core/v1/auth/logout",
+      {},
+      { skip_session_refresh: true },
+    );
+
+    expect(result.data).toEqual({ success: true });
+    expect(sent_tokens).toEqual([
+      "session-a:1000.stale",
+      "session-a:2000.current",
+    ]);
+  });
+
+  it("refreshes once and signs out when the cookie itself is stale", async () => {
+    set_document_cookie("csrf_token=session-a:1000.same");
+
+    const recover = vi
+      .spyOn(api_client, "recover_session")
+      .mockImplementation(async () => {
+        set_document_cookie("csrf_token=session-a:3000.refreshed");
+
+        return true;
+      });
+
+    vi.mocked(routed_fetch).mockImplementation(async (_url, init) => {
+      const token = (init?.headers as Record<string, string>)["X-CSRF-Token"];
+
+      return token === "session-a:3000.refreshed"
+        ? json_response(200, { success: true })
+        : csrf_invalid();
+    });
+
+    try {
+      const result = await api_client.post<{ success: boolean }>(
+        "/core/v1/auth/logout",
+        {},
+      );
+
+      const urls = vi.mocked(routed_fetch).mock.calls.map((c) => String(c[0]));
+
+      expect(result.data).toEqual({ success: true });
+      expect(recover).toHaveBeenCalledTimes(1);
+      expect(urls.filter((u) => u.includes("/auth/logout"))).toHaveLength(2);
+    } finally {
+      recover.mockRestore();
+    }
+  });
 });

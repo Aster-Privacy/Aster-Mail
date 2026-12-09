@@ -652,6 +652,7 @@ async function rewrap_setting(
   nonce_name: string,
   carried: string[],
   adjust?: PlainAdjust,
+  guard_nonce = false,
 ): Promise<PassResult> {
   const response = await api_client.get<RawRow>(path, { skip_cache: true });
 
@@ -685,6 +686,8 @@ async function rewrap_setting(
       };
 
       for (const name of carried) body[name] = stored[name] === true;
+      if (guard_nonce)
+        body.expected_nonce = text_field(stored, nonce_name) ?? "";
 
       const saved = await api_client.put<{ success?: boolean }>(path, body);
 
@@ -712,6 +715,8 @@ const rewrap_subscriptions: PassHandler = (env) =>
     "encrypted_subscriptions",
     "subscriptions_nonce",
     [],
+    undefined,
+    true,
   );
 
 const rewrap_onboarding: PassHandler = (env) =>

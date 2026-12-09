@@ -48,6 +48,7 @@ import {
   note_conversation_read_intent,
 } from "@/hooks/mark_conversation_read";
 import { remove_email_from_view_cache } from "@/hooks/email_list_cache";
+import { reindex_ids } from "@/services/category_index";
 import {
   begin_read_change,
   clear_flag_intents,
@@ -457,6 +458,7 @@ export function use_single_actions_flags(params: SingleActionsFlagsParams) {
             } else {
               await update_with_metadata(email, original_state);
             }
+            reindex_ids(grouped_ids);
             emit_mail_soft_refresh();
           },
         },
@@ -482,6 +484,7 @@ export function use_single_actions_flags(params: SingleActionsFlagsParams) {
     async (email: InboxEmail): Promise<boolean> => {
       const deltas = compute_unarchive_deltas(email);
 
+      note_flag_intents([email.id], { is_archived: false });
       apply_stat_deltas(deltas);
 
       const success = await execute_single_action(
@@ -505,12 +508,14 @@ export function use_single_actions_flags(params: SingleActionsFlagsParams) {
           action_type: "restore",
           email_ids: [email.id],
           on_undo: async () => {
+            note_flag_intents([email.id], { is_archived: true });
             const undo_result = await api_batch_archive({
               ids: [email.id],
               tier: "hot",
             });
 
             if (undo_result.error || !undo_result.data?.success) {
+              clear_flag_intents([email.id], { is_archived: true });
               throw new Error(
                 undo_result.error || t("common.failed_to_archive_emails"),
               );
@@ -523,9 +528,11 @@ export function use_single_actions_flags(params: SingleActionsFlagsParams) {
       );
 
       if (success) {
+        reindex_ids([email.id]);
         emit_mail_soft_refresh();
       } else {
         revert_stat_deltas(deltas);
+        clear_flag_intents([email.id], { is_archived: false });
       }
 
       return success;
@@ -651,8 +658,12 @@ export function use_single_actions_flags(params: SingleActionsFlagsParams) {
                 is_trashed: false,
               });
 
-              if (undo_result.error) throw new Error("undo trash failed");
+              if (undo_result.error) {
+                clear_flag_intents(grouped_ids, { is_trashed: false });
+                throw new Error("undo trash failed");
+              }
             }
+            reindex_ids(grouped_ids);
             emit_mail_soft_refresh();
           },
         },

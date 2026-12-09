@@ -32,6 +32,11 @@ import {
 } from "@/lib/guard_push";
 import { ignore_error } from "@/lib/ignore_error";
 import {
+  type PushQuietHours,
+  in_quiet_hours,
+  mail_notification_tag,
+} from "@/lib/push_notify_policy";
+import {
   push_fallback_body,
   push_fallback_reaction_body,
 } from "@/lib/push_fallback_strings";
@@ -195,14 +200,28 @@ async function push_has_muted_categories(): Promise<boolean> {
   }
 }
 
-function mail_push_tag(type: unknown, item_id: unknown): string {
-  const base = typeof type === "string" && type ? type : "default";
+async function push_quiet_hours(): Promise<PushQuietHours | null> {
+  try {
+    const cache = await caches.open(PUSH_STRINGS_CACHE);
+    const stored = await cache.match(PUSH_MUTES_URL);
 
-  if (typeof item_id === "string" && /^[0-9a-fA-F-]{8,64}$/.test(item_id)) {
-    return `${base}_${item_id}`;
+    if (!stored) return null;
+    const parsed = (await stored.json()) as { quiet_hours?: unknown };
+    const quiet = parsed.quiet_hours as Partial<PushQuietHours> | undefined;
+
+    if (
+      !quiet ||
+      typeof quiet.enabled !== "boolean" ||
+      typeof quiet.start !== "string" ||
+      typeof quiet.end !== "string"
+    ) {
+      return null;
+    }
+
+    return { enabled: quiet.enabled, start: quiet.start, end: quiet.end };
+  } catch {
+    return null;
   }
-
-  return base;
 }
 
 self.addEventListener("push", (event: PushEvent) => {
@@ -266,17 +285,20 @@ self.addEventListener("push", (event: PushEvent) => {
         if (guard_window_is_watching(clients)) return;
       }
 
+      const quiet =
+        !is_test && in_quiet_hours(await push_quiet_hours(), new Date());
       const safe_url = sanitize_notification_path(data.url);
       const silent =
-        !is_test &&
-        data.type !== "reaction" &&
-        (await push_has_muted_categories());
+        quiet ||
+        (!is_test &&
+          data.type !== "reaction" &&
+          (await push_has_muted_categories()));
       const options: NotificationOptions & { renotify: boolean } = {
         body: await push_notification_body(data.type === "reaction"),
         icon: "/pwa-192x192.png",
         badge: "/favicon-32x32.png",
-        tag: mail_push_tag(data.type, data.item_id),
-        renotify: true,
+        tag: mail_notification_tag(data.type, data.item_id),
+        renotify: !silent,
         data: { url: safe_url },
         ...(silent ? { silent: true } : {}),
       };

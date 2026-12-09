@@ -355,6 +355,32 @@ function build_list_state(
   };
 }
 
+function keep_index_in_step(result: BulkActionResult): BulkActionResult {
+  if (result.failed_ids.length > 0) reindex_ids(result.failed_ids);
+
+  const removal = result.removal;
+
+  if (!removal) return result;
+
+  const failed = new Set(result.failed_ids);
+  const removed_ids = removal.ids.filter((id) => !failed.has(id));
+
+  return {
+    ...result,
+    removal: {
+      ...removal,
+      undo: () => {
+        reindex_ids(removed_ids);
+        removal.undo();
+      },
+      redo: () => {
+        remove_ids(removed_ids);
+        removal.redo();
+      },
+    },
+  };
+}
+
 export function use_category_inbox(
   active_category: EmailCategory,
   page: number,
@@ -1802,13 +1828,7 @@ export function use_category_inbox(
     ): Promise<BulkActionResult> => {
       remove_ids(ids);
 
-      const result = await raw_bulk.bulk_delete(ids, options);
-
-      if (result.failed_ids.length > 0) {
-        reindex_ids(result.failed_ids);
-      }
-
-      return result;
+      return keep_index_in_step(await raw_bulk.bulk_delete(ids, options));
     },
     [raw_bulk],
   );
@@ -1863,7 +1883,7 @@ export function use_category_inbox(
         });
       }
 
-      return result;
+      return keep_index_in_step(result);
     },
     [raw_bulk, state.emails, begin_thread_action],
   );

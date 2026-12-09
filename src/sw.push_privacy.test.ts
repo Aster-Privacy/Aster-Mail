@@ -94,7 +94,7 @@ describe("service worker push content", () => {
     expect(text).not.toContain("analytical");
   });
 
-  it("builds the tag from the type and item id only", async () => {
+  it("tags new mail the same way the open page does", async () => {
     await push({
       type: "new_mail",
       title: "Ada Lovelace",
@@ -103,8 +103,39 @@ describe("service worker push content", () => {
     });
 
     expect(shown[0].options.tag).toBe(
-      "new_mail_4f0c2a8e-91b3-4c4e-9a52-0d3f1e2b7c11",
+      "email-4f0c2a8e-91b3-4c4e-9a52-0d3f1e2b7c11",
     );
+  });
+
+  it("still shows a silent notification during quiet hours", async () => {
+    const quiet_hours = { enabled: true, start: "0:00", end: "0:00" };
+
+    vi.stubGlobal("caches", {
+      open: vi.fn(async () => ({
+        match: vi.fn(async (url: string) =>
+          url === "/__aster_push_mutes"
+            ? new Response(
+                JSON.stringify({ has_muted_categories: false, quiet_hours }),
+              )
+            : undefined,
+        ),
+      })),
+    });
+
+    await push({
+      type: "new_mail",
+      item_id: "4f0c2a8e-91b3-4c4e-9a52-0d3f1e2b7c11",
+    });
+    expect(shown).toHaveLength(1);
+    expect(shown[0].options.silent).toBe(true);
+    expect(shown[0].options.renotify).toBe(false);
+    expect(shown[0].options.tag).toBe(
+      "email-4f0c2a8e-91b3-4c4e-9a52-0d3f1e2b7c11",
+    );
+
+    await push({ type: "test" });
+    expect(shown).toHaveLength(2);
+    expect(shown[1].options.silent).toBeUndefined();
   });
 
   it("ignores an item id that carries text", async () => {
