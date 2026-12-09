@@ -295,7 +295,16 @@ function fake_put(path: string, body: Row): FakeResponse {
     return { data: { success: true } };
   }
   if (path === "/settings/v1/preferences/subscriptions") {
-    Object.assign(h.subscriptions, body);
+    if (
+      body.expected_nonce !== undefined &&
+      body.expected_nonce !== (h.subscriptions.subscriptions_nonce ?? "")
+    ) {
+      return { error: "conflict" };
+    }
+    Object.assign(h.subscriptions, {
+      encrypted_subscriptions: body.encrypted_subscriptions,
+      subscriptions_nonce: body.subscriptions_nonce,
+    });
 
     return { data: { success: true } };
   }
@@ -1747,6 +1756,31 @@ describe("run_retired_key_rewrap", () => {
     expect(summary?.pending).toEqual([PREFERENCES]);
     expect(h.preferences.encrypted_preferences).toBe(newer.encrypted);
     expect(held_contexts()).toContain(PREFERENCES);
+  });
+
+  it("keeps subscriptions another device saved during the move", async () => {
+    const context: AccountDataContext = "astermail-subscriptions-v1";
+    const sealed = await seal(await retired_key(context), '["news"]');
+    const newer = await seal(await identity_key(context), '["news","deals"]');
+
+    await affected_vault();
+    h.subscriptions = {
+      encrypted_subscriptions: sealed.encrypted,
+      subscriptions_nonce: sealed.nonce,
+    };
+    h.on_put = (path) => {
+      if (path !== "/settings/v1/preferences/subscriptions") return;
+      h.subscriptions = {
+        encrypted_subscriptions: newer.encrypted,
+        subscriptions_nonce: newer.nonce,
+      };
+    };
+
+    const summary = await run_retired_key_rewrap(ACCOUNT);
+
+    expect(summary?.pending).toEqual([context]);
+    expect(h.subscriptions.encrypted_subscriptions).toBe(newer.encrypted);
+    expect(held_contexts()).toContain(context);
   });
 
   it("never reseals a draft that opens only under a retired key", async () => {
