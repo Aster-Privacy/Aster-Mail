@@ -53,7 +53,7 @@ export const PASSWORD_MIN_LENGTH = 12;
 export type PasswordRule = "length" | "uppercase" | "lowercase" | "number";
 
 export const PASSWORD_RULE_MESSAGE_KEYS = {
-  length: "auth.password_error_length",
+  length: "auth.password_error_length_register",
   uppercase: "auth.password_error_uppercase",
   lowercase: "auth.password_error_lowercase",
   number: "auth.password_error_number",
@@ -61,7 +61,7 @@ export const PASSWORD_RULE_MESSAGE_KEYS = {
 
 export function validate_password_strength(
   password: string,
-  min_length = 8,
+  min_length = PASSWORD_MIN_LENGTH,
 ): {
   valid: boolean;
   errors: PasswordRule[];
@@ -85,6 +85,27 @@ export function validate_password_strength(
   }
 
   return { valid: errors.length === 0, errors };
+}
+
+export function get_new_password_error(
+  new_password: string,
+  confirm_password: string,
+): TranslationKey | null {
+  if (new_password !== confirm_password) {
+    return "settings.passwords_do_not_match";
+  }
+
+  if (new_password.length > MAX_PASSWORD_LENGTH) {
+    return "settings.password_max_length";
+  }
+
+  const { errors } = validate_password_strength(new_password);
+
+  if (errors.length > 0) {
+    return PASSWORD_RULE_MESSAGE_KEYS[errors[0]];
+  }
+
+  return null;
 }
 
 export async function timing_safe_delay(): Promise<void> {
