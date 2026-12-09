@@ -2066,6 +2066,15 @@ button:focus:not(:focus-visible),
   box-shadow: none;
 }
 
+.aster_segmented_neutral .aster_segmented_option[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  color: var(--text-primary);
+}
+
+.aster_segmented_neutral .aster_segmented_option:focus-visible {
+  outline-color: var(--text-secondary);
+}
+
 @keyframes aster_spin {
   to {
     transform: rotate(360deg);
