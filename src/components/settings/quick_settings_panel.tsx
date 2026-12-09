@@ -166,7 +166,7 @@ function ThemeMini({ mode }: { mode: "light" | "dark" }) {
 function RadioMark({ checked }: { checked: boolean }) {
   return (
     <span
-      className="relative flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-full transition-colors duration-150"
+      className="relative grid h-[18px] w-[18px] flex-shrink-0 place-items-center rounded-full transition-colors duration-150"
       style={{
         boxShadow: checked
           ? "inset 0 0 0 2px var(--quick-link, #3b82f6)"
@@ -175,7 +175,7 @@ function RadioMark({ checked }: { checked: boolean }) {
     >
       {checked && (
         <span
-          className="h-[9px] w-[9px] rounded-full"
+          className="h-2 w-2 rounded-full"
           style={{ backgroundColor: "var(--quick-link, #3b82f6)" }}
         />
       )}

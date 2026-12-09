@@ -49,19 +49,22 @@ interface radio_dot_props {
 function RadioDot({ selected, colors }: radio_dot_props) {
   return (
     <span
-      className="flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-full"
+      aria-hidden="true"
+      className="grid h-[18px] w-[18px] flex-shrink-0 place-items-center rounded-full"
       style={{
-        border: `1.5px solid ${selected ? colors.accent : colors.border_hover}`,
-        transition: "border-color 0.15s ease",
+        backgroundColor: selected ? colors.accent : "transparent",
+        boxShadow: selected
+          ? "none"
+          : `inset 0 0 0 1.5px ${colors.border_hover}`,
+        transition: "background-color 0.15s ease, box-shadow 0.15s ease",
       }}
     >
-      <span
-        className="h-2.5 w-2.5 rounded-full"
-        style={{
-          backgroundColor: selected ? colors.accent : "transparent",
-          transition: "background-color 0.15s ease",
-        }}
-      />
+      {selected && (
+        <span
+          className="h-2 w-2 rounded-full"
+          style={{ backgroundColor: "var(--accent-fg, #ffffff)" }}
+        />
+      )}
     </span>
   );
 }
