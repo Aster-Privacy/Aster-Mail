@@ -1214,6 +1214,7 @@ export const fr = {
       "Impossible de charger le contenu de ce message. Ouvrez-le à nouveau depuis votre boîte de réception. Votre boîte de réception est inchangée.",
     message_temporarily_unavailable:
       "Ce message est temporairement indisponible. Réessayez dans un instant.",
+    show_older_messages: "Afficher les messages plus anciens",
     attachment_temporarily_unavailable:
       "Cette pièce jointe est temporairement indisponible. Réessayez dans un instant.",
     unavailable_try_again: "Réessayer",

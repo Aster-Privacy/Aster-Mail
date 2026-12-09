@@ -119,6 +119,8 @@ import { CATCH_UP_WHILE_LIVE_MS } from "@/services/sync_timing";
 import { use_thread_decrypt_hold } from "@/hooks/use_thread_decrypt_hold";
 import { with_message_read } from "@/components/email/hooks/detail_read_state";
 import { register_open_reader } from "@/hooks/open_reader_registry";
+import { use_thread_older_pages } from "@/components/email/hooks/use_thread_older_pages";
+import { has_new_server_message } from "@/services/thread_older_pages";
 import { use_conversation_catch_up_read } from "@/hooks/use_conversation_catch_up_read";
 import {
   claim_auto_read,
@@ -295,6 +297,16 @@ export function use_email_viewer({
   );
 
   use_thread_draft_removal(email?.thread_token, set_thread_draft);
+  const older_pages = use_thread_older_pages({
+    email_id,
+    thread_token: email?.thread_token,
+    our_email: current_user_email || undefined,
+    is_trashed: !!mail_item?.is_trashed,
+    is_spam: !!mail_item?.is_spam,
+    set_thread_messages,
+  });
+  const { note_newest_page, merge_newest_page } = older_pages;
+
   use_pending_reply_messages({
     thread_token: email?.thread_token,
     email_id,
@@ -555,15 +567,20 @@ export function use_email_viewer({
           },
         );
 
-        if (cancelled || thread_result.messages.length === 0) return;
+        if (cancelled) return;
+        note_newest_page(thread_result.older_cursor, email_id);
+        if (thread_result.messages.length === 0) return;
 
         set_thread_messages((prev) =>
           keep_unchanged_messages(
             prev,
-            reconcile_thread_messages(
+            merge_newest_page(
               prev,
-              thread_result.messages,
-              preloaded.email.id,
+              reconcile_thread_messages(
+                prev,
+                thread_result.messages,
+                preloaded.email.id,
+              ),
             ),
           ),
         );
@@ -1100,10 +1117,18 @@ export function use_email_viewer({
           request_thread(user_email));
 
         if (!cancelled && thread_result) {
+          note_newest_page(thread_result.older_cursor, email_id);
           set_thread_messages((prev) =>
             keep_unchanged_messages(
               prev,
-              merge_loaded_thread(prev, thread_result.messages, single_message),
+              merge_newest_page(
+                prev,
+                merge_loaded_thread(
+                  prev,
+                  thread_result.messages,
+                  single_message,
+                ),
+              ),
             ),
           );
         }
@@ -1189,7 +1214,13 @@ export function use_email_viewer({
         mark_as_read_timeout.current = null;
       }
     };
-  }, [email_id, preferences.mark_as_read_delay, refresh_key]);
+  }, [
+    email_id,
+    preferences.mark_as_read_delay,
+    refresh_key,
+    note_newest_page,
+    merge_newest_page,
+  ]);
 
   useEffect(() => {
     if (!email_id || !error) return;
@@ -1419,13 +1450,17 @@ export function use_email_viewer({
         if (open_thread_token_ref.current !== thread_token) return;
 
         last_thread_fetch_ref.current = Date.now();
+        note_newest_page(thread_result.older_cursor);
         set_thread_messages((prev) =>
           keep_unchanged_messages(
             prev,
-            reconcile_thread_messages(
+            merge_newest_page(
               prev,
-              thread_result.messages,
-              open_email_id_ref.current ?? undefined,
+              reconcile_thread_messages(
+                prev,
+                thread_result.messages,
+                open_email_id_ref.current ?? undefined,
+              ),
             ),
           ),
         );
@@ -1506,6 +1541,8 @@ export function use_email_viewer({
     mail_item?.is_trashed,
     mail_item?.is_spam,
     preferences.conversation_grouping,
+    note_newest_page,
+    merge_newest_page,
   ]);
 
   useEffect(() => {
@@ -1524,9 +1561,7 @@ export function use_email_viewer({
 
       if (preferences.conversation_grouping === false) return;
 
-      const prev_server_count = thread_messages.filter(
-        (m) => !m.is_sending,
-      ).length;
+      const prev_messages = thread_messages;
 
       const delays_ms = REPLY_ARRIVAL_POLL_DELAYS_MS;
       let thread_result: Awaited<
@@ -1565,7 +1600,9 @@ export function use_email_viewer({
 
         last_thread_fetch_ref.current = Date.now();
 
-        if (thread_result.messages.length > prev_server_count) break;
+        if (has_new_server_message(prev_messages, thread_result.messages)) {
+          break;
+        }
       }
 
       if (!still_showing(detail.thread_token, detail.original_email_id)) {
@@ -1574,10 +1611,13 @@ export function use_email_viewer({
 
       if (thread_result.messages.length > 0) {
         set_thread_messages((prev) => {
-          const merged = reconcile_thread_messages(
+          const merged = merge_newest_page(
             prev,
-            thread_result.messages,
-            open_email_id_ref.current ?? undefined,
+            reconcile_thread_messages(
+              prev,
+              thread_result.messages,
+              open_email_id_ref.current ?? undefined,
+            ),
           );
 
           return merged.map((m) =>
@@ -1615,6 +1655,7 @@ export function use_email_viewer({
     mail_item?.is_spam,
     preferences.conversation_grouping,
     still_showing,
+    merge_newest_page,
   ]);
 
   useEffect(() => {
@@ -1799,6 +1840,9 @@ export function use_email_viewer({
     is_pin_loading,
     thread_messages,
     set_thread_messages,
+    has_older_messages: older_pages.has_older_messages,
+    is_loading_older: older_pages.is_loading_older,
+    load_older_messages: older_pages.load_older_messages,
     is_content_current: committed_email_id === email_id,
     pending_thread_count,
     was_preloaded: was_preloaded_ref.current,

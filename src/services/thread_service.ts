@@ -96,6 +96,10 @@ import {
   sent_copy_encryption_scope,
 } from "@/services/crypto/sent_encryption_evidence";
 import { sender_text_alternative } from "@/components/email/plain_view";
+import {
+  THREAD_PAGE_SIZE,
+  older_cursor_from_response,
+} from "@/services/thread_older_pages";
 
 interface DecryptedEnvelope {
   subject: string;
@@ -522,6 +526,7 @@ export async function fetch_and_decrypt_thread_messages(
     is_spam?: boolean;
     limit?: number;
     unchanged_signature?: string;
+    before?: string;
   },
 ): Promise<{
   messages: DecryptedThreadMessage[];
@@ -529,15 +534,23 @@ export async function fetch_and_decrypt_thread_messages(
   truncated: boolean;
   signature?: string;
   unchanged?: boolean;
+  older_cursor?: string | null;
 }> {
   const our_email = await resolve_our_email(our_email_hint);
-  const response = await get_thread_messages(thread_token, options);
+  const response = await get_thread_messages(thread_token, {
+    is_trashed: options?.is_trashed,
+    is_spam: options?.is_spam,
+    newest_first: true,
+    page_size: THREAD_PAGE_SIZE,
+    before: options?.before,
+  });
 
   if (response.error || !response.data) {
     return { messages: [], thread_data: null, truncated: false };
   }
 
   const thread_data = response.data;
+  const older_cursor = older_cursor_from_response(thread_data);
   const signature = thread_response_signature(thread_data, our_email, options);
 
   if (
@@ -550,6 +563,7 @@ export async function fetch_and_decrypt_thread_messages(
       truncated: false,
       signature,
       unchanged: true,
+      older_cursor,
     };
   }
 
@@ -719,6 +733,7 @@ export async function fetch_and_decrypt_thread_messages(
     messages: decrypted_messages,
     thread_data,
     truncated,
+    older_cursor,
     ...(complete && !has_unresolved_reactions(decrypted_messages)
       ? { signature }
       : {}),

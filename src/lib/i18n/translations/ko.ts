@@ -1223,6 +1223,7 @@ export const ko = {
       "이 이메일의 내용을 불러올 수 없습니다. 받은편지함에서 다시 여세요. 받은편지함은 변경되지 않았습니다.",
     message_temporarily_unavailable:
       "이 메시지를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+    show_older_messages: "이전 메시지 표시",
     attachment_temporarily_unavailable:
       "이 첨부 파일을 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
     unavailable_try_again: "다시 시도",

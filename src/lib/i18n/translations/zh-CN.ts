@@ -1022,6 +1022,7 @@ export const zh_CN = {
       "无法加载这封邮件的内容。请从收件箱中重新打开它。您的收件箱未发生变化。",
     message_temporarily_unavailable:
       "此邮件暂时无法使用，请稍后重试。",
+    show_older_messages: "显示较早的消息",
     attachment_temporarily_unavailable:
       "此附件暂时无法使用，请稍后重试。",
     unavailable_try_again: "重试",

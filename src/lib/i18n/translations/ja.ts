@@ -1226,6 +1226,7 @@ export const ja = {
       "このメールの内容を読み込めませんでした。受信箱からもう一度開いてください。受信箱には変更ありません。",
     message_temporarily_unavailable:
       "このメッセージは一時的に利用できません。しばらくしてからもう一度お試しください。",
+    show_older_messages: "以前のメッセージを表示",
     attachment_temporarily_unavailable:
       "この添付ファイルは一時的に利用できません。しばらくしてからもう一度お試しください。",
     unavailable_try_again: "もう一度試す",

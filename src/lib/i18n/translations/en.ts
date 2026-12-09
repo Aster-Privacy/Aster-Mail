@@ -1223,6 +1223,7 @@ export const en: Translations = {
       "Couldn't load the contents of this email. Open it again from your inbox. Your inbox is unchanged.",
     message_temporarily_unavailable:
       "This message is temporarily unavailable. Try again in a moment.",
+    show_older_messages: "Show older messages",
     attachment_temporarily_unavailable:
       "This attachment is temporarily unavailable. Try again in a moment.",
     unavailable_try_again: "Try again",

@@ -78,6 +78,7 @@ import {
   format_snooze_remaining,
   format_snooze_target,
 } from "@/utils/date_format";
+import { has_new_server_message } from "@/services/thread_older_pages";
 import {
   fetch_and_decrypt_thread_messages,
   fetch_and_decrypt_virtual_group,
@@ -1147,9 +1148,7 @@ export function use_popup_viewer({
 
       if (preferences.conversation_grouping === false) return;
 
-      const prev_server_count = thread_messages.filter(
-        (m) => !m.is_sending,
-      ).length;
+      const prev_messages = thread_messages;
 
       const delays_ms = REPLY_ARRIVAL_POLL_DELAYS_MS;
       let thread_result: Awaited<
@@ -1168,7 +1167,9 @@ export function use_popup_viewer({
           user?.email,
         );
 
-        if (thread_result.messages.length > prev_server_count) break;
+        if (has_new_server_message(prev_messages, thread_result.messages)) {
+          break;
+        }
       }
 
       if (!still_showing(detail.thread_token, detail.original_email_id)) {
@@ -1178,7 +1179,10 @@ export function use_popup_viewer({
       if (thread_result.messages.length > 0) {
         set_thread_messages((prev) => {
           const server_ids = new Set(thread_result.messages.map((m) => m.id));
-          const grew = thread_result.messages.length > prev_server_count;
+          const grew = has_new_server_message(
+            prev_messages,
+            thread_result.messages,
+          );
           const still_sending = prev.filter(
             (m) =>
               m.is_sending &&

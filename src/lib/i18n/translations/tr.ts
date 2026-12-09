@@ -1183,6 +1183,7 @@ export const tr = {
       "Bu e-postanın içeriği yüklenemedi. Gelen kutunuzdan yeniden açın. Gelen kutunuzda bir değişiklik olmadı.",
     message_temporarily_unavailable:
       "Bu ileti geçici olarak kullanılamıyor. Birazdan tekrar deneyin.",
+    show_older_messages: "Daha eski mesajları göster",
     attachment_temporarily_unavailable:
       "Bu ek geçici olarak kullanılamıyor. Birazdan tekrar deneyin.",
     unavailable_try_again: "Tekrar dene",

@@ -2300,6 +2300,7 @@ export interface CommonTranslations {
   encryption_vault_not_available: string;
   email_data_missing: string;
   message_temporarily_unavailable: string;
+  show_older_messages: string;
   attachment_temporarily_unavailable: string;
   unavailable_try_again: string;
   later: string;
