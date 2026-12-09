@@ -91,6 +91,7 @@ import { contain_untrusted_html } from "@/lib/untrusted_sources";
 import { is_any_lockdown_active } from "@/services/lockdown_store";
 import { get_current_account } from "@/services/account_manager";
 import {
+  MAX_FRAME_HEIGHT_PX,
   set_cached_iframe_height,
   get_cached_iframe_height,
   email_viewer_measure_width,
@@ -506,7 +507,10 @@ function premeasure_height(
     ? Math.min(content.scrollHeight, content.scrollHeight * content_zoom)
     : 0;
   const height = content
-    ? Math.min(Math.max(rect?.height ?? 0, scaled_scroll_height) + 8, 12000)
+    ? Math.min(
+        Math.max(rect?.height ?? 0, scaled_scroll_height) + 8,
+        MAX_FRAME_HEIGHT_PX,
+      )
     : 0;
 
   measure_container.removeChild(wrapper);

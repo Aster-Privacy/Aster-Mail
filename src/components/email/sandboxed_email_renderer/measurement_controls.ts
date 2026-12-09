@@ -23,6 +23,7 @@ import type { SandboxedEmailRendererProps } from "./renderer";
 
 import {
   FIT_SLACK_PX,
+  MAX_FRAME_HEIGHT_PX,
   body_has_renderable_content,
   fit_natural_width,
   fit_zoom_for,
@@ -64,7 +65,6 @@ export function build_measurement_controls(ctx: measurement_context) {
     set_iframe_height,
   } = ctx;
 
-  const MAX_IFRAME_HEIGHT = 12000;
   const FAST_HEIGHT_SETTLE_MS = 700;
   const FAST_HEIGHT_MIN_DELTA_PX = 24;
 
@@ -249,9 +249,9 @@ export function build_measurement_controls(ctx: measurement_context) {
 
     if (measured <= 0) return;
 
-    const height = Math.min(measured + 8, MAX_IFRAME_HEIGHT);
+    const height = Math.min(measured + 8, MAX_FRAME_HEIGHT_PX);
 
-    sync_clip_overflow(doc, measured + 8 > MAX_IFRAME_HEIGHT);
+    sync_clip_overflow(doc, measured + 8 > MAX_FRAME_HEIGHT_PX);
 
     if (Math.abs(height - last_height) < 2) return;
     last_height = height;
@@ -282,9 +282,12 @@ export function build_measurement_controls(ctx: measurement_context) {
     const immediate_height = measure_decoupled_height();
 
     if (immediate_height > 0) {
-      const clamped = Math.min(immediate_height + 8, MAX_IFRAME_HEIGHT);
+      const clamped = Math.min(immediate_height + 8, MAX_FRAME_HEIGHT_PX);
 
-      sync_clip_overflow(content_doc, immediate_height + 8 > MAX_IFRAME_HEIGHT);
+      sync_clip_overflow(
+        content_doc,
+        immediate_height + 8 > MAX_FRAME_HEIGHT_PX,
+      );
       last_height = clamped;
       if (first_apply_at === 0) first_apply_at = now_ms();
       set_iframe_height(`${clamped}px`);
@@ -320,7 +323,7 @@ export function build_measurement_controls(ctx: measurement_context) {
 
     if (!content_height || content_height <= 0) return;
 
-    const candidate = Math.min(content_height + 8, MAX_IFRAME_HEIGHT);
+    const candidate = Math.min(content_height + 8, MAX_FRAME_HEIGHT_PX);
 
     if (Math.abs(candidate - last_height) < 2) return;
     if (last_height > 0 && candidate > last_height) return;
