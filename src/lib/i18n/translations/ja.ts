@@ -7668,7 +7668,7 @@ export const ja = {
     domain_purchase_col_renewal: "更新料",
     domain_purchase_select: "選択",
     domain_purchase_select_domain: "{{domain}} を選択",
-    domain_purchase_other_endings: "ほかの末尾",
+    domain_purchase_other_endings: "その他の末尾",
     domain_purchase_no_results_hint: "別の単語か、短い名前をお試しください。",
     domain_purchase_included_privacy_desc: "レジストリが許可している場合、氏名と連絡先は公開 WHOIS レコードに掲載されません。",
     domain_purchase_included_dns_desc: "メール用の DNS レコードはすべて Aster が追加します。",
@@ -7691,15 +7691,14 @@ export const ja = {
       "ご利用中のプランのドメイン数の上限に達しました。追加するにはアップグレードしてください。",
     domain_purchase_error_slow_down:
       "現在、ドメインの注文が多すぎます。進行中の注文を完了するか、しばらくお待ちください。",
-    domain_purchase_setting_up_label: "設定中",
+    domain_purchase_setting_up_label: "少々お待ちください。設定しています",
     domain_purchase_progress_title: "{{domain}} を設定中",
     domain_purchase_step_payment: "支払い完了",
-    domain_purchase_step_registering: "NameSilo に登録中",
-    domain_purchase_step_dns: "DNSを設定中",
-    domain_purchase_step_activating: "メールボックスを有効化中",
+    domain_purchase_step_registering: "ドメインを確保しています",
+    domain_purchase_step_dns: "DNS レコードを設定しています",
+    domain_purchase_step_activating: "メールボックスを準備しています",
     domain_purchase_step_done: "ドメイン有効",
-    domain_purchase_done_note:
-      "ドメインの準備ができました。アドレスやエイリアスを作成できます。",
+    domain_purchase_done_note: "このドメインでアドレスを作成できるようになりました。",
     domain_purchase_slow_note:
       "通常より時間がかかっています。バックグラウンドで完了し、メールでお知らせします。",
     domain_purchase_refunded:
@@ -7934,7 +7933,9 @@ export const ja = {
     purchased_dns_managed: "Aster Mail が管理",
     domain_purchase_exact_match: "完全一致",
     domain_purchase_included_with: "含まれるもの:",
-    domain_purchase_done_next: "次のステップ",
+    domain_purchase_done_next: "その他のオプション",
+    domain_purchase_done_eyebrow: "購入が完了しました",
+    domain_purchase_done_renews: "{{date}} まで登録済み",
     domain_purchase_done_address_hint: "you@{{domain}} でメールを送受信できます。",
     domain_purchase_done_dns_hint: "ドメインをウェブサイトに向けるか、ほかのレコードを追加します。",
     domain_purchase_done_registration: "登録情報を表示",
@@ -7971,8 +7972,7 @@ export const ja = {
     domain_purchase_done_warmup:
       "ドメインのDNSがインターネット全体に反映されるまで最大1時間かかることがあり、大手メールプロバイダーは新しいドメインを最初は慎重に扱います。ドメインの実績が増えるにつれて到達率は向上します。",
     domain_purchase_create_first_address: "最初のアドレスを作成",
-    domain_purchase_progress_note:
-      "Aster がドメインを登録し、メールボックスを設定しています。通常は1分ほどで完了します。",
+    domain_purchase_progress_note: "{{domain}} を準備しています。通常は 1 分ほどで完了します。",
     domain_purchase_complete_cta: "購入を完了",
     domain_purchase_open_checkout: "決済ページを再度開く",
     domain_purchase_cancel_payment_title: "この支払いをキャンセルしますか？",

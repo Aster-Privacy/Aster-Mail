@@ -7142,7 +7142,7 @@ export const hi = {
     domain_purchase_col_renewal: "नवीनीकरण",
     domain_purchase_select: "चुनें",
     domain_purchase_select_domain: "{{domain}} चुनें",
-    domain_purchase_other_endings: "अन्य एक्सटेंशन",
+    domain_purchase_other_endings: "और एक्सटेंशन",
     domain_purchase_no_results_hint: "कोई दूसरा शब्द या छोटा नाम आज़माएं।",
     domain_purchase_included_privacy_desc: "जहां रजिस्ट्री अनुमति देती है, वहां आपका नाम और संपर्क विवरण सार्वजनिक WHOIS रिकॉर्ड में नहीं दिखते।",
     domain_purchase_included_dns_desc: "Aster आपके लिए मेल के सभी DNS रिकॉर्ड जोड़ता है।",
@@ -7169,15 +7169,14 @@ export const hi = {
       "डोमेन की खरीद कुछ मिनटों के लिए रुकी हुई है। थोड़ी देर बाद फिर कोशिश करें।",
     domain_purchase_error_not_allowed:
       "यह डोमेन अभी आपके खाते पर उपलब्ध नहीं है। कोई दूसरा नाम आज़माएं या सहायता टीम से संपर्क करें।",
-    domain_purchase_setting_up_label: "सेट किया जा रहा है",
+    domain_purchase_setting_up_label: "एक पल रुकें, हम सब सेट कर रहे हैं",
     domain_purchase_progress_title: "{{domain}} सेट किया जा रहा है",
     domain_purchase_step_payment: "भुगतान मिल गया",
-    domain_purchase_step_registering: "NameSilo पर पंजीकृत किया जा रहा है",
-    domain_purchase_step_dns: "DNS सेट किया जा रहा है",
-    domain_purchase_step_activating: "मेलबॉक्स चालू किए जा रहे हैं",
+    domain_purchase_step_registering: "आपका डोमेन आरक्षित किया जा रहा है",
+    domain_purchase_step_dns: "DNS रिकॉर्ड सेट किए जा रहे हैं",
+    domain_purchase_step_activating: "आपके मेलबॉक्स तैयार किए जा रहे हैं",
     domain_purchase_step_done: "डोमेन चालू है",
-    domain_purchase_done_note:
-      "आपका डोमेन तैयार है। अब आप इस पर पते और एलियास बना सकते हैं।",
+    domain_purchase_done_note: "अब आप इस डोमेन पर पते बना सकते हैं।",
     domain_purchase_slow_note:
       "सामान्य से ज़्यादा समय लग रहा है। हम इसे पृष्ठभूमि में पूरा करेंगे और हो जाने पर आपको ईमेल करेंगे।",
     domain_purchase_refunded:
@@ -7432,7 +7431,9 @@ export const hi = {
     purchased_dns_managed: "Aster Mail द्वारा प्रबंधित",
     domain_purchase_exact_match: "सटीक मिलान",
     domain_purchase_included_with: "शामिल:",
-    domain_purchase_done_next: "अगले कदम",
+    domain_purchase_done_next: "और विकल्प",
+    domain_purchase_done_eyebrow: "खरीदारी पूरी हुई",
+    domain_purchase_done_renews: "{{date}} तक पंजीकृत",
     domain_purchase_done_address_hint: "you@{{domain}} पर ईमेल भेजें और पाएं।",
     domain_purchase_done_dns_hint: "अपने डोमेन को किसी वेबसाइट से जोड़ें या दूसरे रिकॉर्ड जोड़ें।",
     domain_purchase_done_registration: "रजिस्ट्रेशन देखें",
@@ -7467,8 +7468,7 @@ export const hi = {
     domain_purchase_done_warmup:
       "आपके डोमेन का DNS पूरे इंटरनेट पर फैलने में एक घंटे तक लग सकता है, और बड़े मेल प्रदाता नए डोमेन को शुरू में सावधानी से लेते हैं। जैसे-जैसे आपके डोमेन का इतिहास बनता है, डिलीवरी बेहतर होती जाती है।",
     domain_purchase_create_first_address: "अपना पहला पता बनाएं",
-    domain_purchase_progress_note:
-      "Aster आपका डोमेन पंजीकृत कर रहा है और आपके मेलबॉक्स सेट कर रहा है। इसमें आमतौर पर करीब एक मिनट लगता है।",
+    domain_purchase_progress_note: "हम {{domain}} तैयार कर रहे हैं। इसमें आमतौर पर लगभग एक मिनट लगता है।",
     domain_purchase_complete_cta: "खरीद पूरी करें",
     domain_purchase_open_checkout: "चेकआउट फिर से खोलें",
     domain_purchase_cancel_payment_title: "यह भुगतान रद्द करें?",

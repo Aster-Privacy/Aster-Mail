@@ -7831,7 +7831,7 @@ export const pt_br = {
     domain_purchase_col_renewal: "Renovação",
     domain_purchase_select: "Selecionar",
     domain_purchase_select_domain: "Selecionar {{domain}}",
-    domain_purchase_other_endings: "Outras extensões",
+    domain_purchase_other_endings: "Mais extensões",
     domain_purchase_no_results_hint: "Experimente outra palavra ou um nome mais curto.",
     domain_purchase_included_privacy_desc: "Seu nome e seus dados de contato ficam fora do registro WHOIS público sempre que o registro permitir.",
     domain_purchase_included_dns_desc: "A Aster adiciona todos os registros DNS de e-mail para você.",
@@ -7854,15 +7854,14 @@ export const pt_br = {
       "Você atingiu o limite de domínios do seu plano. Faça upgrade para adicionar mais.",
     domain_purchase_error_slow_down:
       "Há pedidos de domínio demais no momento. Conclua ou aguarde os que estão em andamento.",
-    domain_purchase_setting_up_label: "Configurando",
+    domain_purchase_setting_up_label: "Só um momento, estamos configurando tudo",
     domain_purchase_progress_title: "Configurando {{domain}}",
     domain_purchase_step_payment: "Pagamento recebido",
-    domain_purchase_step_registering: "Registrando com a NameSilo",
-    domain_purchase_step_dns: "Configurando DNS",
-    domain_purchase_step_activating: "Ativando caixas de e-mail",
+    domain_purchase_step_registering: "Reservando seu domínio",
+    domain_purchase_step_dns: "Configurando os registros DNS",
+    domain_purchase_step_activating: "Preparando suas caixas de entrada",
     domain_purchase_step_done: "Domínio ativo",
-    domain_purchase_done_note:
-      "Seu domínio está pronto. Agora você pode criar endereços e aliases nele.",
+    domain_purchase_done_note: "Agora você pode criar endereços neste domínio.",
     domain_purchase_slow_note:
       "Está levando mais tempo que o normal. Vamos concluir em segundo plano e avisar você por e-mail.",
     domain_purchase_refunded:
@@ -8117,7 +8116,9 @@ export const pt_br = {
     purchased_dns_managed: "Gerenciado pelo Aster Mail",
     domain_purchase_exact_match: "Correspondência exata",
     domain_purchase_included_with: "Inclui:",
-    domain_purchase_done_next: "Próximos passos",
+    domain_purchase_done_next: "Mais opções",
+    domain_purchase_done_eyebrow: "Compra concluída",
+    domain_purchase_done_renews: "Registrado até {{date}}",
     domain_purchase_done_address_hint: "Envie e receba e-mails em voce@{{domain}}.",
     domain_purchase_done_dns_hint: "Aponte seu domínio para um site ou adicione outros registros.",
     domain_purchase_done_registration: "Ver registro do domínio",
@@ -8153,8 +8154,7 @@ export const pt_br = {
     domain_purchase_done_warmup:
       "O DNS do seu domínio pode levar até uma hora para se propagar pela internet, e os grandes provedores de e-mail tratam domínios novos com cautela no início. A entregabilidade melhora conforme seu domínio ganha histórico.",
     domain_purchase_create_first_address: "Crie seu primeiro endereço",
-    domain_purchase_progress_note:
-      "O Aster está registrando seu domínio e configurando suas caixas de correio. Isso geralmente leva cerca de um minuto.",
+    domain_purchase_progress_note: "Estamos preparando {{domain}}. Isso costuma levar cerca de um minuto.",
     domain_purchase_complete_cta: "Concluir compra",
     domain_purchase_cancel_payment_title: "Cancelar este pagamento?",
     domain_purchase_cancel_payment_message:

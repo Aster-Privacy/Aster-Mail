@@ -6092,15 +6092,14 @@ export const it = {
       "Hai raggiunto il limite di domini del tuo piano. Passa a un piano superiore per aggiungerne altri.",
     domain_purchase_error_slow_down:
       "Troppi ordini di dominio in corso. Completa quelli in sospeso o attendi.",
-    domain_purchase_setting_up_label: "Configurazione in corso",
+    domain_purchase_setting_up_label: "Un momento, stiamo configurando tutto",
     domain_purchase_progress_title: "Configurazione di {{domain}}",
     domain_purchase_step_payment: "Pagamento ricevuto",
-    domain_purchase_step_registering: "Registrazione con NameSilo",
-    domain_purchase_step_dns: "Configurazione DNS",
-    domain_purchase_step_activating: "Attivazione delle caselle",
+    domain_purchase_step_registering: "Prenotazione del tuo dominio",
+    domain_purchase_step_dns: "Configurazione dei record DNS",
+    domain_purchase_step_activating: "Preparazione delle tue caselle di posta",
     domain_purchase_step_done: "Dominio attivo",
-    domain_purchase_done_note:
-      "Il tuo dominio è pronto. Ora puoi creare indirizzi e alias su di esso.",
+    domain_purchase_done_note: "Ora puoi creare indirizzi su questo dominio.",
     domain_purchase_slow_note:
       "Sta richiedendo più tempo del solito. Completeremo in background e ti avviseremo via email.",
     domain_purchase_refunded:
@@ -6354,7 +6353,9 @@ export const it = {
     purchased_dns_managed: "Gestito da Aster Mail",
     domain_purchase_exact_match: "Corrispondenza esatta",
     domain_purchase_included_with: "Incluso:",
-    domain_purchase_done_next: "Passaggi successivi",
+    domain_purchase_done_next: "Altre opzioni",
+    domain_purchase_done_eyebrow: "Acquisto completato",
+    domain_purchase_done_renews: "Registrato fino al {{date}}",
     domain_purchase_done_address_hint: "Invia e ricevi email su tu@{{domain}}.",
     domain_purchase_done_dns_hint: "Collega il dominio a un sito web o aggiungi altri record.",
     domain_purchase_done_registration: "Visualizza registrazione",
@@ -6391,8 +6392,7 @@ export const it = {
     domain_purchase_done_warmup:
       "Il DNS del tuo dominio può impiegare fino a un'ora per propagarsi su internet, e all'inizio i grandi provider di posta trattano con cautela i domini nuovi. La recapitabilità migliora man mano che il dominio costruisce uno storico.",
     domain_purchase_create_first_address: "Crea il tuo primo indirizzo",
-    domain_purchase_progress_note:
-      "Aster sta registrando il tuo dominio e configurando le tue caselle di posta. Di solito ci vuole circa un minuto.",
+    domain_purchase_progress_note: "Stiamo preparando {{domain}}. Di solito ci vuole circa un minuto.",
     domain_purchase_complete_cta: "Completa l'acquisto",
     domain_purchase_open_checkout: "Riapri il pagamento",
     domain_purchase_cancel_payment_title: "Annullare questo pagamento?",

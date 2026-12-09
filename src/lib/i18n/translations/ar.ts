@@ -7802,15 +7802,14 @@ export const ar = {
       "لقد وصلت إلى الحد الأقصى للنطاقات في خطتك. قم بالترقية لإضافة المزيد.",
     domain_purchase_error_slow_down:
       "هناك عدد كبير جدًا من طلبات النطاقات الآن. أكمل الطلبات الجارية أو انتظرها.",
-    domain_purchase_setting_up_label: "جارٍ الإعداد",
+    domain_purchase_setting_up_label: "لحظة، نحن نجهّز كل شيء",
     domain_purchase_progress_title: "جارٍ إعداد {{domain}}",
     domain_purchase_step_payment: "تم استلام الدفعة",
-    domain_purchase_step_registering: "التسجيل لدى NameSilo",
-    domain_purchase_step_dns: "جارٍ إعداد DNS",
-    domain_purchase_step_activating: "جارٍ تفعيل صناديق البريد",
+    domain_purchase_step_registering: "جارٍ حجز نطاقك",
+    domain_purchase_step_dns: "جارٍ إعداد سجلات DNS",
+    domain_purchase_step_activating: "جارٍ تجهيز صناديق بريدك",
     domain_purchase_step_done: "النطاق نشط",
-    domain_purchase_done_note:
-      "نطاقك جاهز. يمكنك الآن إنشاء عناوين وأسماء مستعارة عليه.",
+    domain_purchase_done_note: "يمكنك الآن إنشاء عناوين على هذا النطاق.",
     domain_purchase_slow_note:
       "يستغرق الأمر وقتًا أطول من المعتاد. سننهي الإعداد في الخلفية ونعلمك عبر البريد.",
     domain_purchase_refunded:
@@ -8053,7 +8052,9 @@ export const ar = {
     purchased_dns_managed: "تديره Aster Mail",
     domain_purchase_exact_match: "تطابق تام",
     domain_purchase_included_with: "يشمل:",
-    domain_purchase_done_next: "الخطوات التالية",
+    domain_purchase_done_next: "خيارات أخرى",
+    domain_purchase_done_eyebrow: "اكتمل الشراء",
+    domain_purchase_done_renews: "مسجّل حتى {{date}}",
     domain_purchase_done_address_hint: "أرسل البريد واستقبله على you@{{domain}}.",
     domain_purchase_done_dns_hint: "وجّه نطاقك إلى موقع ويب أو أضف سجلات أخرى.",
     domain_purchase_done_registration: "عرض التسجيل",
@@ -8089,8 +8090,7 @@ export const ar = {
     domain_purchase_done_warmup:
       "قد يستغرق انتشار DNS لنطاقك عبر الإنترنت ما يصل إلى ساعة، ويتعامل كبار مزودي البريد بحذر مع النطاقات الجديدة في البداية. تتحسن قابلية التسليم مع تراكم سجل نطاقك.",
     domain_purchase_create_first_address: "أنشئ عنوانك الأول",
-    domain_purchase_progress_note:
-      "يسجّل Aster نطاقك ويجهّز صناديق البريد. يستغرق ذلك عادةً نحو دقيقة.",
+    domain_purchase_progress_note: "نجهّز {{domain}} الآن. يستغرق ذلك عادةً دقيقة تقريبًا.",
     domain_purchase_complete_cta: "إكمال الشراء",
     domain_purchase_open_checkout: "فتح صفحة الدفع مجددًا",
     domain_purchase_cancel_payment_title: "إلغاء هذه الدفعة؟",

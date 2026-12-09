@@ -7057,7 +7057,7 @@ export const en: Translations = {
     domain_purchase_col_renewal: "Renewal",
     domain_purchase_select: "Select",
     domain_purchase_select_domain: "Select {{domain}}",
-    domain_purchase_other_endings: "Other endings",
+    domain_purchase_other_endings: "More extensions",
     domain_purchase_no_results_hint: "Try a different word or a shorter name.",
     domain_purchase_included_privacy_desc: "Your name and contact details stay out of the public WHOIS record wherever the registry allows it.",
     domain_purchase_included_dns_desc: "Aster adds every mail DNS record for you.",
@@ -7084,15 +7084,14 @@ export const en: Translations = {
       "Domain purchases are paused for a few minutes. Try again shortly.",
     domain_purchase_error_not_allowed:
       "This domain isn't available on your account right now. Try a different name or contact support.",
-    domain_purchase_setting_up_label: "Setting up",
+    domain_purchase_setting_up_label: "Hold on, we're setting it up",
     domain_purchase_progress_title: "Setting up {{domain}}",
     domain_purchase_step_payment: "Payment received",
-    domain_purchase_step_registering: "Registering with NameSilo",
-    domain_purchase_step_dns: "Configuring DNS",
-    domain_purchase_step_activating: "Activating mailboxes",
+    domain_purchase_step_registering: "Reserving your domain",
+    domain_purchase_step_dns: "Setting up DNS records",
+    domain_purchase_step_activating: "Getting your mailboxes ready",
     domain_purchase_step_done: "Domain active",
-    domain_purchase_done_note:
-      "Your domain is ready. You can now create addresses and aliases on it.",
+    domain_purchase_done_note: "You can now create addresses on this domain.",
     domain_purchase_slow_note:
       "Taking longer than usual. We'll finish in the background and email you when it's done.",
     domain_purchase_refunded:
@@ -7349,7 +7348,9 @@ export const en: Translations = {
     purchased_dns_managed: "Managed by Aster Mail",
     domain_purchase_exact_match: "Exact match",
     domain_purchase_included_with: "Included:",
-    domain_purchase_done_next: "Next steps",
+    domain_purchase_done_next: "More options",
+    domain_purchase_done_eyebrow: "Purchase complete",
+    domain_purchase_done_renews: "Registered until {{date}}",
     domain_purchase_done_address_hint: "Send and receive mail at you@{{domain}}.",
     domain_purchase_done_dns_hint: "Point your domain at a website or add other records.",
     domain_purchase_done_registration: "View registration",
@@ -7385,8 +7386,7 @@ export const en: Translations = {
     domain_purchase_done_warmup:
       "It can take up to an hour for your domain's DNS to spread across the internet, and large mail providers treat new domains cautiously at first. Deliverability improves as your domain builds history.",
     domain_purchase_create_first_address: "Create your first address",
-    domain_purchase_progress_note:
-      "Aster is registering your domain and setting up your mailboxes. This usually takes about a minute.",
+    domain_purchase_progress_note: "We're getting {{domain}} ready. This usually takes about a minute.",
     domain_purchase_complete_cta: "Complete purchase",
     domain_purchase_open_checkout: "Open checkout again",
     domain_purchase_cancel_payment_title: "Cancel this payment?",

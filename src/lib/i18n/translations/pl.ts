@@ -7988,7 +7988,7 @@ export const pl = {
     domain_purchase_col_renewal: "Odnowienie",
     domain_purchase_select: "Wybierz",
     domain_purchase_select_domain: "Wybierz {{domain}}",
-    domain_purchase_other_endings: "Inne końcówki",
+    domain_purchase_other_endings: "Więcej rozszerzeń",
     domain_purchase_no_results_hint: "Spróbuj innego słowa lub krótszej nazwy.",
     domain_purchase_included_privacy_desc: "Twoje imię, nazwisko i dane kontaktowe nie trafiają do publicznego rekordu WHOIS, jeśli rejestr na to pozwala.",
     domain_purchase_included_dns_desc: "Aster dodaje za Ciebie wszystkie rekordy DNS poczty.",
@@ -8011,15 +8011,14 @@ export const pl = {
       "Osiągnięto limit domen w Twoim planie. Przejdź na wyższy plan, aby dodać więcej.",
     domain_purchase_error_slow_down:
       "Zbyt wiele zamówień domen naraz. Dokończ trwające lub poczekaj na ich zakończenie.",
-    domain_purchase_setting_up_label: "Konfigurowanie",
+    domain_purchase_setting_up_label: "Chwileczkę, konfigurujemy wszystko",
     domain_purchase_progress_title: "Konfigurowanie {{domain}}",
     domain_purchase_step_payment: "Płatność otrzymana",
-    domain_purchase_step_registering: "Rejestrowanie w NameSilo",
-    domain_purchase_step_dns: "Konfigurowanie DNS",
-    domain_purchase_step_activating: "Aktywowanie skrzynek",
+    domain_purchase_step_registering: "Rezerwujemy Twoją domenę",
+    domain_purchase_step_dns: "Konfigurujemy rekordy DNS",
+    domain_purchase_step_activating: "Przygotowujemy Twoje skrzynki",
     domain_purchase_step_done: "Domena aktywna",
-    domain_purchase_done_note:
-      "Twoja domena jest gotowa. Możesz teraz tworzyć na niej adresy i aliasy.",
+    domain_purchase_done_note: "Możesz teraz tworzyć adresy w tej domenie.",
     domain_purchase_slow_note:
       "Trwa to dłużej niż zwykle. Dokończymy w tle i powiadomimy Cię e-mailem.",
     domain_purchase_refunded:
@@ -8271,7 +8270,9 @@ export const pl = {
     purchased_dns_managed: "Zarządzane przez Aster Mail",
     domain_purchase_exact_match: "Dokładne dopasowanie",
     domain_purchase_included_with: "W zestawie:",
-    domain_purchase_done_next: "Kolejne kroki",
+    domain_purchase_done_next: "Więcej opcji",
+    domain_purchase_done_eyebrow: "Zakup zakończony",
+    domain_purchase_done_renews: "Zarejestrowana do {{date}}",
     domain_purchase_done_address_hint: "Wysyłaj i odbieraj pocztę na adres ty@{{domain}}.",
     domain_purchase_done_dns_hint: "Skieruj domenę na stronę internetową lub dodaj inne rekordy.",
     domain_purchase_done_registration: "Zobacz rejestrację",
@@ -8306,8 +8307,7 @@ export const pl = {
     domain_purchase_done_warmup:
       "Propagacja DNS Twojej domeny w internecie może potrwać do godziny, a duzi dostawcy poczty początkowo ostrożnie traktują nowe domeny. Dostarczalność poprawia się w miarę budowania historii domeny.",
     domain_purchase_create_first_address: "Utwórz pierwszy adres",
-    domain_purchase_progress_note:
-      "Aster rejestruje Twoją domenę i konfiguruje skrzynki pocztowe. Zwykle trwa to około minuty.",
+    domain_purchase_progress_note: "Przygotowujemy {{domain}}. Zwykle trwa to około minuty.",
     domain_purchase_complete_cta: "Dokończ zakup",
     domain_purchase_open_checkout: "Otwórz płatność ponownie",
     domain_purchase_cancel_payment_title: "Anulować tę płatność?",

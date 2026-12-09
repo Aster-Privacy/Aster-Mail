@@ -23,20 +23,11 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 
-import {
-  PurchasedDnsPanel,
-  connected_record_counts,
-  expires_soon,
-  record_found,
-} from "./purchased_domain_panels";
+import { PurchasedDnsPanel, expires_soon } from "./purchased_domain_panels";
 
 import {
-  get_dns_records,
   list_domain_orders,
   list_domains,
-  trigger_verification,
-  type CustomDomain,
-  type DnsRecord,
   type DomainOrder,
 } from "@/services/api/domains";
 
@@ -44,15 +35,7 @@ vi.mock("@/services/api/domains", async (import_original) => ({
   ...(await import_original<typeof import("@/services/api/domains")>()),
   list_domain_orders: vi.fn(),
   list_domains: vi.fn(),
-  get_dns_records: vi.fn(),
-  trigger_verification: vi.fn(),
   set_domain_auto_renew: vi.fn(),
-}));
-
-vi.mock("@/components/settings/aliases/dns_record_rows", () => ({
-  DnsRecordRows: ({ record }: { record: { value: string } }) => (
-    <p data-testid="record-value">{record.value}</p>
-  ),
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -90,24 +73,8 @@ function make_order(overrides: Partial<DomainOrder> = {}): DomainOrder {
   };
 }
 
-function make_domain(overrides: Partial<CustomDomain> = {}): CustomDomain {
-  return {
-    id: "d1",
-    domain_name: "studio-north.com",
-    status: "pending",
-    txt_verified: true,
-    mx_verified: true,
-    spf_verified: false,
-    dkim_verified: false,
-    dmarc_configured: false,
-    ...overrides,
-  } as CustomDomain;
-}
-
 const mocked_orders = vi.mocked(list_domain_orders);
 const mocked_domains = vi.mocked(list_domains);
-const mocked_records = vi.mocked(get_dns_records);
-const mocked_verify = vi.mocked(trigger_verification);
 
 let container: HTMLDivElement;
 let root: Root;
@@ -141,40 +108,11 @@ describe("DNS hub", () => {
     mocked_orders.mockResolvedValue({
       data: { orders: [make_order()] },
     } as never);
-    mocked_domains.mockResolvedValue({
-      data: {
-        domains: [
-          make_domain(),
-          make_domain({ id: "d-owned", domain_name: "lumenfield.net" }),
-          make_domain({ id: "d-shared", is_shared: true } as never),
-        ],
-      },
-    } as never);
   });
 
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
-  });
-
-  it("counts the records a connected domain has in place", () => {
-    expect(connected_record_counts(make_domain())).toEqual({
-      found: 2,
-      total: 5,
-    });
-  });
-
-  it("reads each record's status from the same flags as the summary", () => {
-    const domain = make_domain();
-    const record = (purpose: string, is_verified: boolean) =>
-      ({ purpose, is_verified }) as DnsRecord;
-
-    expect(record_found(domain, record("verification", false))).toBe(true);
-    expect(record_found(domain, record("mx", false))).toBe(true);
-    expect(record_found(domain, record("spf", true))).toBe(false);
-    expect(record_found(domain, record("dkim", true))).toBe(false);
-    expect(record_found(domain, record("dmarc", true))).toBe(false);
-    expect(record_found(domain, record("other", true))).toBe(true);
   });
 
   it("flags a domain that expires within 30 days without auto-renew", () => {
@@ -192,81 +130,31 @@ describe("DNS hub", () => {
     ).toBe(false);
   });
 
-  it("lists connected domains apart from purchased and shared ones", async () => {
+  it("lists only domains bought in the app", async () => {
     await render_panel();
 
     const text = container.textContent ?? "";
 
-    expect(text).toContain("settings.domain_dns_connected_title");
-    expect(text).toContain("studio-north.com");
-    expect(text.match(/lumenfield\.net/g)).toHaveLength(1);
-    expect(text).toContain(
-      'settings.domain_dns_status_partial:{"found":2,"total":5}',
-    );
+    expect(text).toContain("lumenfield.net");
+    expect(mocked_domains).not.toHaveBeenCalled();
+    expect(text).not.toContain("settings.domain_dns_connect_domain");
+    expect(text).not.toContain("settings.domain_dns_connected_title");
     expect(by_test_id("dns-hub-expires-soon")).toBeNull();
   });
 
-  it("shows records and rechecks them for a connected domain", async () => {
-    mocked_records.mockResolvedValue({
-      data: {
-        records: [
-          {
-            record_type: "TXT",
-            host: "@",
-            value: "v=spf1 include:astermail.org ~all",
-            purpose: "spf",
-            is_verified: false,
-          },
-        ],
-        verification_status: "pending",
-      },
-    } as never);
-    mocked_verify.mockResolvedValue({
-      data: {
-        success: true,
-        txt_verified: true,
-        mx_verified: true,
-        spf_verified: true,
-        dkim_verified: true,
-        dmarc_configured: true,
-        status: "verified",
-        message: "",
-      },
-    } as never);
+  it("stacks the actions under the domain so they never crowd the text", async () => {
     await render_panel();
 
-    const toggle = button_with("settings.domain_dns_show_records");
-
-    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-    await act(async () => toggle?.click());
-
-    expect(mocked_records).toHaveBeenCalledWith("d1");
-    expect(by_test_id("connected-dns-records-d1")?.textContent).toContain(
-      "v=spf1 include:astermail.org ~all",
-    );
-    expect(container.textContent).toContain(
-      "settings.domain_dns_record_missing",
-    );
-
-    await act(async () =>
-      button_with("settings.domain_dns_check_records")?.click(),
-    );
-
-    expect(mocked_verify).toHaveBeenCalledWith("d1");
-    expect(container.textContent).toContain("settings.domain_dns_checked");
-    expect(container.textContent).toContain("settings.domain_dns_status_ready");
-    expect(mocked_records).toHaveBeenCalledTimes(2);
+    expect(container.querySelector(".aster_island_row_stacked")).not.toBeNull();
   });
 
-  it("offers a retry when a domain's records fail to load", async () => {
-    mocked_records.mockRejectedValueOnce(new Error("offline"));
+  it("offers only buying when there are no domains", async () => {
+    mocked_orders.mockResolvedValue({ data: { orders: [] } } as never);
     await render_panel();
-    await act(async () =>
-      button_with("settings.domain_dns_show_records")?.click(),
-    );
 
-    expect(container.textContent).toContain(
-      "settings.domain_dns_records_load_failed",
+    expect(button_with("settings.domain_purchase_title")).toBeDefined();
+    expect(container.textContent).not.toContain(
+      "settings.domain_dns_connect_domain",
     );
   });
 
@@ -288,10 +176,10 @@ describe("DNS hub", () => {
   });
 
   it("filters a long list and says when nothing matches", async () => {
-    mocked_domains.mockResolvedValue({
+    mocked_orders.mockResolvedValue({
       data: {
-        domains: Array.from({ length: 6 }, (_, i) =>
-          make_domain({ id: `c${i}`, domain_name: `site-${i}.com` }),
+        orders: Array.from({ length: 6 }, (_, i) =>
+          make_order({ id: `o${i}`, domain: `site-${i}.com` }),
         ),
       },
     } as never);
@@ -313,10 +201,12 @@ describe("DNS hub", () => {
     expect(container.textContent).toContain("settings.domain_dns_filter_empty");
   });
 
-  it("keeps working when the order list request throws", async () => {
+  it("shows a warning when the order list request fails", async () => {
     mocked_orders.mockRejectedValue(new Error("offline"));
     await render_panel();
 
-    expect(container.textContent).toContain("studio-north.com");
+    expect(container.textContent).toContain(
+      "settings.domain_purchase_orders_error",
+    );
   });
 });

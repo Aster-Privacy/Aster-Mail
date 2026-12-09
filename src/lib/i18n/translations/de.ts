@@ -7738,15 +7738,14 @@ export const de = {
       "Sie haben das Domain-Limit Ihres Tarifs erreicht. Führen Sie ein Upgrade durch, um weitere hinzuzufügen.",
     domain_purchase_error_slow_down:
       "Zu viele Domain-Bestellungen gleichzeitig. Schließen Sie die laufenden ab oder warten Sie kurz.",
-    domain_purchase_setting_up_label: "Wird eingerichtet",
+    domain_purchase_setting_up_label: "Einen Moment, wir richten alles ein",
     domain_purchase_progress_title: "{{domain}} wird eingerichtet",
     domain_purchase_step_payment: "Zahlung eingegangen",
-    domain_purchase_step_registering: "Registrierung bei NameSilo",
-    domain_purchase_step_dns: "DNS wird konfiguriert",
-    domain_purchase_step_activating: "Postfächer werden aktiviert",
+    domain_purchase_step_registering: "Ihre Domain wird reserviert",
+    domain_purchase_step_dns: "DNS-Einträge werden eingerichtet",
+    domain_purchase_step_activating: "Ihre Postfächer werden vorbereitet",
     domain_purchase_step_done: "Domain aktiv",
-    domain_purchase_done_note:
-      "Ihre Domain ist bereit. Sie können jetzt Adressen und Aliasse darauf erstellen.",
+    domain_purchase_done_note: "Sie können jetzt Adressen auf dieser Domain erstellen.",
     domain_purchase_slow_note:
       "Dauert länger als üblich. Wir schließen die Einrichtung im Hintergrund ab und benachrichtigen Sie per E-Mail.",
     domain_purchase_refunded:
@@ -8007,7 +8006,9 @@ export const de = {
     purchased_dns_managed: "Von Aster Mail verwaltet",
     domain_purchase_exact_match: "Exakter Treffer",
     domain_purchase_included_with: "Inklusive:",
-    domain_purchase_done_next: "Nächste Schritte",
+    domain_purchase_done_next: "Weitere Optionen",
+    domain_purchase_done_eyebrow: "Kauf abgeschlossen",
+    domain_purchase_done_renews: "Registriert bis {{date}}",
     domain_purchase_done_address_hint: "Senden und empfangen Sie E-Mails unter du@{{domain}}.",
     domain_purchase_done_dns_hint: "Verbinden Sie Ihre Domain mit einer Website oder fügen Sie weitere Einträge hinzu.",
     domain_purchase_done_registration: "Registrierung anzeigen",
@@ -8044,8 +8045,7 @@ export const de = {
     domain_purchase_done_warmup:
       "Es kann bis zu einer Stunde dauern, bis sich das DNS Ihrer Domain im Internet verbreitet, und große E-Mail-Anbieter behandeln neue Domains anfangs vorsichtig. Die Zustellbarkeit verbessert sich, je mehr Verlauf Ihre Domain aufbaut.",
     domain_purchase_create_first_address: "Erste Adresse erstellen",
-    domain_purchase_progress_note:
-      "Aster registriert Ihre Domain und richtet Ihre Postfächer ein. Das dauert in der Regel etwa eine Minute.",
+    domain_purchase_progress_note: "Wir bereiten {{domain}} vor. Das dauert in der Regel etwa eine Minute.",
     domain_purchase_complete_cta: "Kauf abschließen",
     domain_purchase_open_checkout: "Kasse erneut öffnen",
     domain_purchase_cancel_payment_title: "Diese Zahlung abbrechen?",

@@ -6178,6 +6178,8 @@ export interface SettingsTranslations {
   domain_purchase_exact_match: string;
   domain_purchase_included_with: string;
   domain_purchase_done_next: string;
+  domain_purchase_done_eyebrow: string;
+  domain_purchase_done_renews: string;
   domain_purchase_done_address_hint: string;
   domain_purchase_done_dns_hint: string;
   domain_purchase_done_registration: string;

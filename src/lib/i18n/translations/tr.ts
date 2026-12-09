@@ -7781,15 +7781,14 @@ export const tr = {
       "Planınızdaki alan adı sınırına ulaştınız. Daha fazlasını eklemek için yükseltin.",
     domain_purchase_error_slow_down:
       "Şu anda çok fazla alan adı siparişi var. Devam edenleri tamamlayın veya biraz bekleyin.",
-    domain_purchase_setting_up_label: "Ayarlanıyor",
+    domain_purchase_setting_up_label: "Bir saniye, her şeyi hazırlıyoruz",
     domain_purchase_progress_title: "{{domain}} ayarlanıyor",
     domain_purchase_step_payment: "Ödeme alındı",
-    domain_purchase_step_registering: "NameSilo üzerinden kaydediliyor",
-    domain_purchase_step_dns: "DNS yapılandırılıyor",
-    domain_purchase_step_activating: "Posta kutuları etkinleştiriliyor",
+    domain_purchase_step_registering: "Alan adınız ayrılıyor",
+    domain_purchase_step_dns: "DNS kayıtları ayarlanıyor",
+    domain_purchase_step_activating: "Posta kutularınız hazırlanıyor",
     domain_purchase_step_done: "Alan adı etkin",
-    domain_purchase_done_note:
-      "Alan adınız hazır. Artık üzerinde adresler ve takma adlar oluşturabilirsiniz.",
+    domain_purchase_done_note: "Artık bu alan adında adres oluşturabilirsiniz.",
     domain_purchase_slow_note:
       "Normalden uzun sürüyor. Arka planda tamamlayıp e-postayla bildireceğiz.",
     domain_purchase_refunded:
@@ -8043,7 +8042,9 @@ export const tr = {
     purchased_dns_managed: "Aster Mail tarafından yönetilir",
     domain_purchase_exact_match: "Tam eşleşme",
     domain_purchase_included_with: "Dahil:",
-    domain_purchase_done_next: "Sonraki adımlar",
+    domain_purchase_done_next: "Diğer seçenekler",
+    domain_purchase_done_eyebrow: "Satın alma tamamlandı",
+    domain_purchase_done_renews: "{{date}} tarihine kadar kayıtlı",
     domain_purchase_done_address_hint: "you@{{domain}} adresinde e-posta gönderin ve alın.",
     domain_purchase_done_dns_hint: "Alan adınızı bir web sitesine yönlendirin veya başka kayıtlar ekleyin.",
     domain_purchase_done_registration: "Kaydı görüntüle",
@@ -8080,8 +8081,7 @@ export const tr = {
     domain_purchase_done_warmup:
       "Alan adınızın DNS'inin internete yayılması bir saati bulabilir ve büyük e-posta sağlayıcıları yeni alan adlarına başlangıçta temkinli yaklaşır. Alan adınız geçmiş oluşturdukça teslimat oranı iyileşir.",
     domain_purchase_create_first_address: "İlk adresinizi oluşturun",
-    domain_purchase_progress_note:
-      "Aster alan adınızı kaydediyor ve posta kutularınızı kuruyor. Bu genellikle yaklaşık bir dakika sürer.",
+    domain_purchase_progress_note: "{{domain}} hazırlanıyor. Bu genellikle yaklaşık bir dakika sürer.",
     domain_purchase_complete_cta: "Satın almayı tamamla",
     domain_purchase_open_checkout: "Ödemeyi yeniden aç",
     domain_purchase_cancel_payment_title: "Bu ödeme iptal edilsin mi?",

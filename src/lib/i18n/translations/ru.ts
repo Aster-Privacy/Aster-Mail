@@ -8084,15 +8084,14 @@ export const ru = {
       "Вы достигли лимита доменов для вашего тарифа. Перейдите на более высокий тариф, чтобы добавить ещё.",
     domain_purchase_error_slow_down:
       "Сейчас слишком много заказов доменов. Завершите текущие или дождитесь их обработки.",
-    domain_purchase_setting_up_label: "Настройка",
+    domain_purchase_setting_up_label: "Подождите, мы всё настраиваем",
     domain_purchase_progress_title: "Настройка {{domain}}",
     domain_purchase_step_payment: "Платёж получен",
-    domain_purchase_step_registering: "Регистрация в NameSilo",
-    domain_purchase_step_dns: "Настройка DNS",
-    domain_purchase_step_activating: "Активация почтовых ящиков",
+    domain_purchase_step_registering: "Резервируем ваш домен",
+    domain_purchase_step_dns: "Настраиваем DNS-записи",
+    domain_purchase_step_activating: "Готовим ваши почтовые ящики",
     domain_purchase_step_done: "Домен активен",
-    domain_purchase_done_note:
-      "Ваш домен готов. Теперь вы можете создавать на нём адреса и псевдонимы.",
+    domain_purchase_done_note: "Теперь вы можете создавать адреса на этом домене.",
     domain_purchase_slow_note:
       "Это занимает больше времени, чем обычно. Мы завершим настройку в фоновом режиме и сообщим по почте.",
     domain_purchase_refunded:
@@ -8346,7 +8345,9 @@ export const ru = {
     purchased_dns_managed: "Управляется Aster Mail",
     domain_purchase_exact_match: "Точное совпадение",
     domain_purchase_included_with: "Включено:",
-    domain_purchase_done_next: "Дальнейшие шаги",
+    domain_purchase_done_next: "Другие параметры",
+    domain_purchase_done_eyebrow: "Покупка завершена",
+    domain_purchase_done_renews: "Зарегистрирован до {{date}}",
     domain_purchase_done_address_hint: "Отправляйте и получайте почту на адрес you@{{domain}}.",
     domain_purchase_done_dns_hint: "Направьте домен на сайт или добавьте другие записи.",
     domain_purchase_done_registration: "Открыть регистрацию",
@@ -8382,8 +8383,7 @@ export const ru = {
     domain_purchase_done_warmup:
       "Распространение DNS вашего домена по интернету может занять до часа, а крупные почтовые провайдеры поначалу осторожно относятся к новым доменам. Доставляемость улучшается по мере накопления истории домена.",
     domain_purchase_create_first_address: "Создайте свой первый адрес",
-    domain_purchase_progress_note:
-      "Aster регистрирует ваш домен и настраивает почтовые ящики. Обычно это занимает около минуты.",
+    domain_purchase_progress_note: "Готовим {{domain}}. Обычно это занимает около минуты.",
     domain_purchase_complete_cta: "Завершить покупку",
     domain_purchase_open_checkout: "Открыть оплату снова",
     domain_purchase_cancel_payment_title: "Отменить этот платёж?",

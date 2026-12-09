@@ -7663,7 +7663,7 @@ export const ko = {
     domain_purchase_col_renewal: "갱신 가격",
     domain_purchase_select: "선택",
     domain_purchase_select_domain: "{{domain}} 선택",
-    domain_purchase_other_endings: "다른 확장자",
+    domain_purchase_other_endings: "더 많은 확장자",
     domain_purchase_no_results_hint: "다른 단어나 더 짧은 이름을 시도해 보세요.",
     domain_purchase_included_privacy_desc: "레지스트리가 허용하는 경우 이름과 연락처가 공개 WHOIS 기록에 표시되지 않습니다.",
     domain_purchase_included_dns_desc: "Aster가 메일용 DNS 레코드를 모두 추가합니다.",
@@ -7686,15 +7686,14 @@ export const ko = {
       "현재 요금제의 도메인 한도에 도달했습니다. 더 추가하려면 업그레이드해 주세요.",
     domain_purchase_error_slow_down:
       "지금은 도메인 주문이 너무 많습니다. 진행 중인 주문을 완료하거나 잠시 기다려 주세요.",
-    domain_purchase_setting_up_label: "설정 중",
+    domain_purchase_setting_up_label: "잠시만요, 설정하고 있어요",
     domain_purchase_progress_title: "{{domain}} 설정 중",
     domain_purchase_step_payment: "결제 완료",
-    domain_purchase_step_registering: "NameSilo에 등록 중",
-    domain_purchase_step_dns: "DNS 구성 중",
-    domain_purchase_step_activating: "메일함 활성화 중",
+    domain_purchase_step_registering: "도메인을 확보하는 중",
+    domain_purchase_step_dns: "DNS 레코드를 설정하는 중",
+    domain_purchase_step_activating: "메일함을 준비하는 중",
     domain_purchase_step_done: "도메인 활성화됨",
-    domain_purchase_done_note:
-      "도메인이 준비되었습니다. 이제 주소와 별칭을 만들 수 있습니다.",
+    domain_purchase_done_note: "이제 이 도메인에서 주소를 만들 수 있습니다.",
     domain_purchase_slow_note:
       "평소보다 오래 걸리고 있습니다. 백그라운드에서 완료한 후 이메일로 알려드리겠습니다.",
     domain_purchase_refunded:
@@ -7927,7 +7926,9 @@ export const ko = {
     purchased_dns_managed: "Aster Mail에서 관리",
     domain_purchase_exact_match: "정확히 일치",
     domain_purchase_included_with: "포함 항목:",
-    domain_purchase_done_next: "다음 단계",
+    domain_purchase_done_next: "기타 옵션",
+    domain_purchase_done_eyebrow: "구매 완료",
+    domain_purchase_done_renews: "{{date}}까지 등록됨",
     domain_purchase_done_address_hint: "you@{{domain}} 주소로 메일을 주고받으세요.",
     domain_purchase_done_dns_hint: "도메인을 웹사이트에 연결하거나 다른 레코드를 추가하세요.",
     domain_purchase_done_registration: "등록 정보 보기",
@@ -7962,8 +7963,7 @@ export const ko = {
     domain_purchase_done_warmup:
       "도메인의 DNS가 인터넷에 전파되는 데 최대 1시간이 걸릴 수 있으며, 대형 메일 제공업체는 새 도메인을 처음에는 신중하게 다룹니다. 도메인 이력이 쌓일수록 전달률이 좋아집니다.",
     domain_purchase_create_first_address: "첫 주소 만들기",
-    domain_purchase_progress_note:
-      "Aster가 도메인을 등록하고 메일함을 설정하고 있습니다. 보통 1분 정도 걸립니다.",
+    domain_purchase_progress_note: "{{domain}}을(를) 준비하고 있습니다. 보통 1분 정도 걸립니다.",
     domain_purchase_complete_cta: "구매 완료하기",
     domain_purchase_open_checkout: "결제 페이지 다시 열기",
     domain_purchase_cancel_payment_title: "이 결제를 취소할까요?",

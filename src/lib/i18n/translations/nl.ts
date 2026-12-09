@@ -7775,7 +7775,7 @@ export const nl = {
     domain_purchase_col_renewal: "Verlenging",
     domain_purchase_select: "Kiezen",
     domain_purchase_select_domain: "{{domain}} kiezen",
-    domain_purchase_other_endings: "Andere extensies",
+    domain_purchase_other_endings: "Meer extensies",
     domain_purchase_no_results_hint: "Probeer een ander woord of een kortere naam.",
     domain_purchase_included_privacy_desc: "Je naam en contactgegevens staan niet in het openbare WHOIS-record, als het register dat toestaat.",
     domain_purchase_included_dns_desc: "Aster voegt alle DNS-records voor e-mail voor je toe.",
@@ -7798,15 +7798,14 @@ export const nl = {
       "Je hebt de domeinlimiet van je abonnement bereikt. Upgrade om er meer toe te voegen.",
     domain_purchase_error_slow_down:
       "Te veel domeinbestellingen tegelijk. Rond de lopende bestellingen af of wacht even.",
-    domain_purchase_setting_up_label: "Wordt ingesteld",
+    domain_purchase_setting_up_label: "Even geduld, we zetten alles klaar",
     domain_purchase_progress_title: "{{domain}} wordt ingesteld",
     domain_purchase_step_payment: "Betaling ontvangen",
-    domain_purchase_step_registering: "Registreren bij NameSilo",
-    domain_purchase_step_dns: "DNS wordt geconfigureerd",
-    domain_purchase_step_activating: "Postvakken worden geactiveerd",
+    domain_purchase_step_registering: "Je domein wordt gereserveerd",
+    domain_purchase_step_dns: "DNS-records worden ingesteld",
+    domain_purchase_step_activating: "Je mailboxen worden klaargezet",
     domain_purchase_step_done: "Domein actief",
-    domain_purchase_done_note:
-      "Je domein is klaar. Je kunt er nu adressen en aliassen op aanmaken.",
+    domain_purchase_done_note: "Je kunt nu adressen op dit domein aanmaken.",
     domain_purchase_slow_note:
       "Dit duurt langer dan normaal. We ronden het op de achtergrond af en mailen je als het klaar is.",
     domain_purchase_refunded:
@@ -8060,7 +8059,9 @@ export const nl = {
     purchased_dns_managed: "Beheerd door Aster Mail",
     domain_purchase_exact_match: "Exacte overeenkomst",
     domain_purchase_included_with: "Inbegrepen:",
-    domain_purchase_done_next: "Volgende stappen",
+    domain_purchase_done_next: "Meer opties",
+    domain_purchase_done_eyebrow: "Aankoop voltooid",
+    domain_purchase_done_renews: "Geregistreerd tot {{date}}",
     domain_purchase_done_address_hint: "Verstuur en ontvang e-mail op jij@{{domain}}.",
     domain_purchase_done_dns_hint: "Verwijs je domein naar een website of voeg andere records toe.",
     domain_purchase_done_registration: "Registratie bekijken",
@@ -8096,8 +8097,7 @@ export const nl = {
     domain_purchase_done_warmup:
       "Het kan tot een uur duren voordat de DNS van je domein zich over het internet verspreidt, en grote mailproviders behandelen nieuwe domeinen aanvankelijk voorzichtig. De bezorgbaarheid verbetert naarmate je domein een geschiedenis opbouwt.",
     domain_purchase_create_first_address: "Maak je eerste adres",
-    domain_purchase_progress_note:
-      "Aster registreert je domein en stelt je mailboxen in. Dit duurt meestal ongeveer een minuut.",
+    domain_purchase_progress_note: "We maken {{domain}} klaar. Dit duurt meestal ongeveer een minuut.",
     domain_purchase_complete_cta: "Aankoop voltooien",
     domain_purchase_open_checkout: "Betaalpagina opnieuw openen",
     domain_purchase_cancel_payment_title: "Deze betaling annuleren?",

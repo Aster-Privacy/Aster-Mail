@@ -23,7 +23,6 @@ import { motion } from "framer-motion";
 import {
   ArrowPathIcon,
   CheckIcon,
-  ChevronRightIcon,
   MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
 import {
@@ -97,14 +96,12 @@ import {
 } from "@/services/api/domains";
 import type {} from "@/services/api/client";
 import { checked_payment_url } from "@/lib/payment_url";
-import { format_price, open_payment_url } from "@/services/api/billing";
+import { open_payment_url } from "@/services/api/billing";
 import { open_external } from "@/utils/open_link";
 import { is_tauri_env } from "@/services/api/client/helpers";
 import { show_toast } from "@/components/toast/simple_toast";
 import { ignore_error } from "@/lib/ignore_error";
 
-const CENTERED_STATE =
-  "flex flex-col items-center px-2 py-6 text-center @lg:py-8";
 const PURCHASE_STEP_KEYS = [
   "settings.domain_purchase_step_choose",
   "settings.domain_purchase_step_checkout",
@@ -163,9 +160,6 @@ function PurchaseSteps({
   );
 }
 
-const DONE_DIVIDER =
-  "1px solid color-mix(in srgb, var(--text-primary) 8%, transparent)";
-
 function format_done_day(value: string): string {
   return new Date(value).toLocaleDateString(app_locale(), {
     year: "numeric",
@@ -173,9 +167,6 @@ function format_done_day(value: string): string {
     day: "numeric",
   });
 }
-
-const STATE_DOMAIN =
-  "mt-2 max-w-full break-all text-[28px] font-semibold leading-tight tracking-tight text-txt-primary";
 
 export function DomainPurchaseFlow({
   initial_order_id,
@@ -686,165 +677,120 @@ export function DomainPurchaseFlow({
   };
 
   if (view === "progress") {
+    if (complete && order) {
+      const more_options = on_manage
+        ? [
+            {
+              key: "dns",
+              label: t("settings.domain_purchase_manage_dns"),
+              description: t("settings.domain_purchase_done_dns_hint"),
+              action: () => on_manage(order.id, "dns"),
+            },
+            {
+              key: "registration",
+              label: t("settings.domain_purchase_done_registration"),
+              description: order.expires_at
+                ? t("settings.domain_purchase_done_renews", {
+                    date: format_done_day(order.expires_at),
+                  })
+                : t("settings.domain_purchase_done_registration_hint"),
+              action: () => on_manage(order.id, "registration"),
+            },
+          ]
+        : [];
+
+      return (
+        <motion.div
+          animate={{ opacity: 1, transform: "translateY(0px)" }}
+          className="mx-auto w-full max-w-[560px]"
+          data-testid="domain-purchase-done"
+          initial={{ opacity: 0, transform: "translateY(4px)" }}
+          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+        >
+          <IslandSections>
+            <Island padding="lg">
+              <p className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--color-success)]">
+                <CheckIcon aria-hidden="true" className="h-4 w-4" />
+                {t("settings.domain_purchase_done_eyebrow")}
+              </p>
+              <h2 className="mt-2 break-all text-[24px] font-semibold leading-tight tracking-tight text-txt-primary">
+                {order.domain}
+              </h2>
+              <p className="mt-1.5 text-sm text-txt-secondary">
+                {t("settings.domain_purchase_done_note")}
+              </p>
+              <div className="mt-6 flex flex-col gap-2">
+                {on_create_address && (
+                  <Button
+                    className="w-full"
+                    data-testid="domain-purchase-next-address"
+                    size="lg"
+                    variant="depth"
+                    onClick={on_create_address}
+                  >
+                    {t("settings.domain_purchase_create_first_address")}
+                  </Button>
+                )}
+                <Button
+                  className="w-full"
+                  size="lg"
+                  variant={on_create_address ? "ghost" : "depth"}
+                  onClick={on_done}
+                >
+                  {t("common.done")}
+                </Button>
+              </div>
+            </Island>
+            {more_options.length > 0 && (
+              <IslandSection
+                divided
+                title={t("settings.domain_purchase_done_next")}
+              >
+                {more_options.map((option) => (
+                  <IslandRow
+                    key={option.key}
+                    chevron
+                    data-testid={`domain-purchase-next-${option.key}`}
+                    description={option.description}
+                    label={option.label}
+                    on_press={option.action}
+                  />
+                ))}
+              </IslandSection>
+            )}
+          </IslandSections>
+        </motion.div>
+      );
+    }
+
     return (
-      <div className="mx-auto w-full max-w-[600px]">
-        {!failed && !closed && (
-          <PurchaseSteps
-            current={awaiting_payment ? 1 : 2}
-            label={t("settings.domain_purchase_steps_label")}
-            t={t}
-          />
-        )}
+      <div className="mx-auto w-full max-w-[560px]">
         <Island
-          className="mx-auto w-full max-w-[600px]"
+          className="w-full"
           data-testid="domain-purchase-progress"
           padding="lg"
         >
           {failed || closed ? (
-            <div className={CENTERED_STATE}>
-              <p className="text-[13px] font-medium text-[var(--color-warning)]">
+            <div>
+              <h2 className="break-all text-[20px] font-semibold leading-tight text-txt-primary">
                 {order?.domain}
-              </p>
-              <p className="mt-2 max-w-[48ch] text-sm text-txt-primary">
+              </h2>
+              <p className="mt-2 text-sm text-txt-secondary">
                 {closed
                   ? status === "lapsed"
                     ? t("settings.domain_purchase_order_lapsed")
                     : t("settings.domain_purchase_order_expired")
                   : t("settings.domain_purchase_refunded")}
               </p>
-              <div className="mt-6">
-                <Button variant="outline" onClick={on_done}>
-                  {t("common.close")}
-                </Button>
-              </div>
-            </div>
-          ) : complete && order ? (
-            <motion.div
-              animate={{ opacity: 1, transform: "translateY(0px)" }}
-              data-testid="domain-purchase-done"
-              initial={{ opacity: 0, transform: "translateY(4px)" }}
-              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-            >
-              <p className="flex items-center gap-2 text-[13px] font-medium text-[var(--color-success)]">
-                <CheckIcon aria-hidden="true" className="h-4 w-4" />
-                {t("settings.domain_purchase_step_done")}
-              </p>
-              <h2 className="mt-2 break-all text-[28px] font-semibold leading-tight tracking-tight text-txt-primary">
-                {order.domain}
-              </h2>
-              <p className="mt-2 max-w-[52ch] text-sm text-txt-secondary">
-                {t("settings.domain_purchase_done_note")}
-              </p>
-
-              <dl
-                className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 py-4 @lg:grid-cols-3"
-                style={{ borderTop: DONE_DIVIDER, borderBottom: DONE_DIVIDER }}
+              <Button
+                className="mt-6 w-full"
+                size="lg"
+                variant="outline"
+                onClick={on_done}
               >
-                {order.expires_at && (
-                  <div>
-                    <dt className="text-[12px] text-txt-muted">
-                      {t("settings.domain_purchase_manage_expires")}
-                    </dt>
-                    <dd className="mt-0.5 text-[14px] font-medium text-txt-primary">
-                      {format_done_day(order.expires_at)}
-                    </dd>
-                  </div>
-                )}
-                <div>
-                  <dt className="text-[12px] text-txt-muted">
-                    {t("settings.domain_purchase_manage_term")}
-                  </dt>
-                  <dd className="mt-0.5 text-[14px] font-medium text-txt-primary">
-                    {order.years === 1
-                      ? t("settings.domain_purchase_one_year")
-                      : t("settings.domain_purchase_n_years", {
-                          count: order.years,
-                        })}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[12px] text-txt-muted">
-                    {t("settings.domain_purchase_manage_paid")}
-                  </dt>
-                  <dd className="mt-0.5 text-[14px] font-medium tabular-nums text-txt-primary">
-                    {format_price(order.price_cents, order.currency)}
-                  </dd>
-                </div>
-              </dl>
-
-              <h3 className="mt-6 text-[13px] font-semibold text-txt-primary">
-                {t("settings.domain_purchase_done_next")}
-              </h3>
-              <ul className="mt-2">
-                {[
-                  on_create_address && {
-                    key: "address",
-                    title: t("settings.domain_purchase_create_first_address"),
-                    hint: t("settings.domain_purchase_done_address_hint", {
-                      domain: order.domain,
-                    }),
-                    action: on_create_address,
-                  },
-                  on_manage && {
-                    key: "dns",
-                    title: t("settings.domain_purchase_manage_dns"),
-                    hint: t("settings.domain_purchase_done_dns_hint"),
-                    action: () => on_manage(order.id, "dns"),
-                  },
-                  on_manage && {
-                    key: "registration",
-                    title: t("settings.domain_purchase_done_registration"),
-                    hint: t("settings.domain_purchase_done_registration_hint"),
-                    action: () => on_manage(order.id, "registration"),
-                  },
-                ]
-                  .filter(
-                    (
-                      step,
-                    ): step is {
-                      key: string;
-                      title: string;
-                      hint: string;
-                      action: () => void;
-                    } => !!step,
-                  )
-                  .map((step, index) => (
-                    <li
-                      key={step.key}
-                      style={{ borderTop: index > 0 ? DONE_DIVIDER : "none" }}
-                    >
-                      <button
-                        className="group -mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-[var(--aster-radius-control)] px-2 py-3 text-start outline-none transition-[background-color,transform] duration-150 ease-out hover:bg-[var(--aster-field-hover)] active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
-                        data-testid={`domain-purchase-next-${step.key}`}
-                        type="button"
-                        onClick={step.action}
-                      >
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[14px] font-medium text-txt-primary">
-                            {step.title}
-                          </span>
-                          <span className="mt-0.5 block text-[12.5px] text-txt-muted">
-                            {step.hint}
-                          </span>
-                        </span>
-                        <ChevronRightIcon
-                          aria-hidden="true"
-                          className="h-4 w-4 shrink-0 text-txt-muted transition-colors group-hover:text-txt-primary"
-                        />
-                      </button>
-                    </li>
-                  ))}
-              </ul>
-
-              <p className="mt-4 text-xs leading-relaxed text-txt-muted">
-                {t("settings.domain_purchase_done_warmup")}
-              </p>
-              <div className="mt-6 flex justify-end">
-                <Button variant="secondary" onClick={on_done}>
-                  {t("common.done")}
-                </Button>
-              </div>
-            </motion.div>
+                {t("common.close")}
+              </Button>
+            </div>
           ) : !order ? (
             <div
               aria-busy="true"
@@ -854,17 +800,21 @@ export function DomainPurchaseFlow({
               <Spinner className="text-txt-muted" size="md" />
             </div>
           ) : awaiting_payment ? (
-            <div className={CENTERED_STATE}>
+            <div>
               <p className="text-[13px] font-medium text-[var(--color-warning)]">
                 {t("settings.domain_purchase_purchased_awaiting")}
               </p>
-              <p className={STATE_DOMAIN}>{order.domain}</p>
-              <p className="mt-3 max-w-[48ch] text-sm text-txt-secondary">
+              <h2 className="mt-2 break-all text-[24px] font-semibold leading-tight tracking-tight text-txt-primary">
+                {order.domain}
+              </h2>
+              <p className="mt-1.5 text-sm text-txt-secondary">
                 {t("settings.domain_purchase_awaiting_note")}
               </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-6 flex flex-col gap-2">
                 {checkout_url && (
                   <Button
+                    className="w-full"
+                    size="lg"
                     variant="depth"
                     onClick={() => void open_payment_url(checkout_url)}
                   >
@@ -872,6 +822,8 @@ export function DomainPurchaseFlow({
                   </Button>
                 )}
                 <Button
+                  className="w-full"
+                  size="lg"
                   variant={checkout_url ? "outline" : "depth"}
                   onClick={() => {
                     set_query(order.domain);
@@ -882,21 +834,27 @@ export function DomainPurchaseFlow({
                 >
                   {t("settings.domain_purchase_complete_cta")}
                 </Button>
-                <Button variant="ghost" onClick={on_done}>
+                <Button
+                  className="w-full"
+                  size="lg"
+                  variant="ghost"
+                  onClick={on_done}
+                >
                   {t("common.close")}
                 </Button>
               </div>
             </div>
           ) : (
-            <div className={CENTERED_STATE}>
-              <p className="text-[13px] font-medium text-[var(--accent-color)]">
+            <div aria-live="polite">
+              <h2 className="text-[20px] font-semibold leading-tight text-txt-primary">
                 {t("settings.domain_purchase_setting_up_label")}
+              </h2>
+              <p className="mt-1 break-all text-sm text-txt-secondary">
+                {t("settings.domain_purchase_progress_note", {
+                  domain: order.domain,
+                })}
               </p>
-              <p className={STATE_DOMAIN}>{order.domain}</p>
-              <p className="mt-3 max-w-[48ch] text-sm text-txt-secondary">
-                {t("settings.domain_purchase_progress_note")}
-              </p>
-              <ol className="mt-6 space-y-0.5 text-start">
+              <ol className="mt-5">
                 {progress_steps.map((step, i) => {
                   const done = i < step_index;
                   const active = i === step_index;
@@ -938,9 +896,11 @@ export function DomainPurchaseFlow({
                 })}
               </ol>
               {slow && (
-                <p className="mt-4 max-w-[48ch] text-xs text-txt-muted">
-                  {t("settings.domain_purchase_slow_note")}
-                </p>
+                <div className="mt-4">
+                  <SettingNote>
+                    {t("settings.domain_purchase_slow_note")}
+                  </SettingNote>
+                </div>
               )}
             </div>
           )}

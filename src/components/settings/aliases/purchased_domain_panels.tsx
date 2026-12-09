@@ -18,14 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import type {
-  CustomDomain,
-  DnsRecord,
-  DomainOrder,
-} from "@/services/api/domains";
-import type { TranslationKey } from "@/lib/i18n/types";
+import type { DomainOrder } from "@/services/api/domains";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Button,
@@ -38,15 +33,10 @@ import {
 } from "@aster/ui";
 
 import {
-  get_dns_records,
   list_domain_orders,
-  list_domains,
   set_domain_auto_renew,
-  trigger_verification,
 } from "@/services/api/domains";
 import { Input } from "@/components/ui/input";
-import { ButtonSpinner } from "@/components/ui/spinner";
-import { DnsRecordRows } from "@/components/settings/aliases/dns_record_rows";
 import { use_i18n } from "@/lib/i18n/context";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 
@@ -153,254 +143,14 @@ export function expires_soon(order: DomainOrder, now = Date.now()): boolean {
   return Number.isFinite(expires) && expires - now <= EXPIRY_WARNING_MS;
 }
 
-function is_connected(domain: CustomDomain, orders: DomainOrder[]): boolean {
-  if (domain.purchased || domain.is_purchased || domain.is_shared) return false;
-  const name = domain.domain_name.toLowerCase();
-
-  return !orders.some(
-    (order) =>
-      order.custom_domain_id === domain.id ||
-      order.domain.toLowerCase() === name,
-  );
-}
-
-export function connected_record_counts(domain: CustomDomain): {
-  found: number;
-  total: number;
-} {
-  const checks = [
-    domain.txt_verified,
-    domain.mx_verified,
-    domain.spf_verified,
-    domain.dkim_verified,
-    domain.dmarc_configured,
-  ];
-
-  return { found: checks.filter(Boolean).length, total: checks.length };
-}
-
-export function record_found(domain: CustomDomain, record: DnsRecord): boolean {
-  switch (record.purpose) {
-    case "verification":
-      return domain.txt_verified;
-    case "mx":
-      return domain.mx_verified;
-    case "spf":
-      return domain.spf_verified;
-    case "dkim":
-      return domain.dkim_verified;
-    case "dmarc":
-      return domain.dmarc_configured;
-    default:
-      return record.is_verified;
-  }
-}
-
-const PURPOSE_TITLE_KEYS: Record<string, TranslationKey> = {
-  verification: "settings.domain_step_ownership_title",
-  mx: "settings.domain_step_mx_title",
-  spf: "settings.domain_step_spf_title",
-  dkim: "settings.domain_step_dkim_title",
-  dmarc: "settings.domain_step_dmarc_title",
-};
-
-function use_connected_domains() {
-  const [domains, set_domains] = useState<CustomDomain[] | null>(null);
-  const [failed, set_failed] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-
-    list_domains()
-      .then((response) => {
-        if (!active) return;
-        if (response.data) {
-          set_domains(response.data.domains);
-        } else {
-          set_failed(true);
-          set_domains([]);
-        }
-      })
-      .catch(() => {
-        if (!active) return;
-        set_failed(true);
-        set_domains([]);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  return { domains, set_domains, failed };
-}
-
-function ConnectedDomainRecords({
-  domain,
-  on_checked,
-}: {
-  domain: CustomDomain;
-  on_checked: (patch: Partial<CustomDomain>) => void;
-}) {
-  const { t } = use_i18n();
-  const [records, set_records] = useState<DnsRecord[] | null>(null);
-  const [load_failed, set_load_failed] = useState(false);
-  const [checking, set_checking] = useState(false);
-  const [check_message, set_check_message] = useState<string | null>(null);
-  const seq = useRef(0);
-
-  const load = useCallback(async () => {
-    const current = ++seq.current;
-
-    set_load_failed(false);
-    try {
-      const response = await get_dns_records(domain.id);
-
-      if (current !== seq.current) return;
-      if (response.data) {
-        set_records(response.data.records);
-      } else {
-        set_load_failed(true);
-      }
-    } catch {
-      if (current === seq.current) set_load_failed(true);
-    }
-  }, [domain.id]);
-
-  useEffect(() => {
-    void load();
-
-    return () => {
-      seq.current += 1;
-    };
-  }, [load]);
-
-  const check = async () => {
-    if (checking) return;
-    set_checking(true);
-    set_check_message(null);
-    try {
-      const response = await trigger_verification(domain.id);
-
-      if (response.data) {
-        on_checked({
-          status: response.data.status,
-          txt_verified: response.data.txt_verified,
-          mx_verified: response.data.mx_verified,
-          spf_verified: response.data.spf_verified,
-          dkim_verified: response.data.dkim_verified,
-          dmarc_configured: response.data.dmarc_configured,
-        });
-        set_check_message(t("settings.domain_dns_checked"));
-        await load();
-      } else {
-        set_check_message(
-          response.error ?? t("common.something_went_wrong_try_again"),
-        );
-      }
-    } catch {
-      set_check_message(t("common.something_went_wrong_try_again"));
-    } finally {
-      set_checking(false);
-    }
-  };
-
-  if (load_failed) {
-    return (
-      <div className="flex items-center justify-between gap-3 px-4 pb-4">
-        <p className="text-[13px] text-txt-muted" role="alert">
-          {t("settings.domain_dns_records_load_failed")}
-        </p>
-        <Button size="sm" variant="outline" onClick={() => void load()}>
-          {t("common.retry")}
-        </Button>
-      </div>
-    );
-  }
-
-  if (records === null) return <RowsSkeleton />;
-
-  return (
-    <div
-      className="space-y-5 px-4 pb-4"
-      data-testid={`connected-dns-records-${domain.id}`}
-    >
-      {records.map((record, index) => {
-        const title_key = PURPOSE_TITLE_KEYS[record.purpose];
-        const found = record_found(domain, record);
-
-        return (
-          <div
-            key={`${record.purpose}-${record.record_type}-${index}`}
-            className="space-y-3"
-          >
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="text-[13px] font-medium text-txt-primary">
-                {title_key ? t(title_key) : record.record_type}
-              </p>
-              <p
-                className={`flex-shrink-0 text-[12px] ${found ? "text-txt-secondary" : "text-[var(--color-warning)]"}`}
-              >
-                {found
-                  ? t("settings.domain_dns_record_found")
-                  : t("settings.domain_dns_record_missing")}
-              </p>
-            </div>
-            <DnsRecordRows
-              domain={domain.domain_name}
-              provider={null}
-              record={record}
-            />
-          </div>
-        );
-      })}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          disabled={checking}
-          size="sm"
-          variant="depth"
-          onClick={() => void check()}
-        >
-          {checking && (
-            <span className="me-1.5 inline-flex">
-              <ButtonSpinner size="xs" />
-            </span>
-          )}
-          {t("settings.domain_dns_check_records")}
-        </Button>
-        {check_message && (
-          <p aria-live="polite" className="text-[12px] text-txt-muted">
-            {check_message}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export function PurchasedDnsPanel({ on_buy }: { on_buy: () => void }) {
   const { t } = use_i18n();
   const navigate = useNavigate();
   const { orders, failed } = use_registered_orders();
-  const {
-    domains,
-    set_domains,
-    failed: domains_failed,
-  } = use_connected_domains();
   const [filter, set_filter] = useState("");
-  const [open_id, set_open_id] = useState<string | null>(null);
-
-  const connected = useMemo(
-    () =>
-      domains && orders
-        ? domains.filter((domain) => is_connected(domain, orders))
-        : null,
-    [domains, orders],
-  );
 
   const needle = filter.trim().toLowerCase();
-  const show_filter =
-    (orders?.length ?? 0) + (connected?.length ?? 0) >= DOMAIN_FILTER_THRESHOLD;
+  const show_filter = (orders?.length ?? 0) >= DOMAIN_FILTER_THRESHOLD;
   const visible_orders = useMemo(
     () =>
       orders && needle
@@ -408,43 +158,15 @@ export function PurchasedDnsPanel({ on_buy }: { on_buy: () => void }) {
         : orders,
     [orders, needle],
   );
-  const visible_connected = useMemo(
-    () =>
-      connected && needle
-        ? connected.filter((domain) =>
-            domain.domain_name.toLowerCase().includes(needle),
-          )
-        : connected,
-    [connected, needle],
-  );
 
-  const loading = orders === null || connected === null;
-  const nothing_at_all =
-    !loading && orders.length === 0 && connected.length === 0;
-  const filter_empty =
-    !loading &&
-    !nothing_at_all &&
-    needle.length > 0 &&
-    (visible_orders?.length ?? 0) === 0 &&
-    (visible_connected?.length ?? 0) === 0;
-
-  const patch_domain = (id: string, patch: Partial<CustomDomain>) =>
-    set_domains((current) =>
-      current
-        ? current.map((domain) =>
-            domain.id === id ? { ...domain, ...patch } : domain,
-          )
-        : current,
-    );
-
-  const connect_domain = () =>
-    navigate("/domains/manage", {
-      state: { domain_purchase_pushed: true, open_add_domain: true },
+  const open_order = (order: DomainOrder, tab: "dns" | "registration") =>
+    navigate(`/domains/manage/${encodeURIComponent(order.id)}?tab=${tab}`, {
+      state: { domain_purchase_pushed: true },
     });
 
   return (
     <IslandSections>
-      {(failed || domains_failed) && (
+      {failed && (
         <SettingNote tone="warning">
           {t("settings.domain_purchase_orders_error")}
         </SettingNote>
@@ -464,156 +186,71 @@ export function PurchasedDnsPanel({ on_buy }: { on_buy: () => void }) {
           }
         />
       )}
-      {loading ? (
-        <IslandSection divided title={t("settings.domain_purchase_nav_dns")}>
+      <IslandSection
+        divided
+        description={
+          orders && orders.length > 0
+            ? t("settings.domain_purchase_dns_desc")
+            : undefined
+        }
+        title={t("settings.domain_purchase_nav_dns")}
+      >
+        {orders === null ? (
           <RowsSkeleton />
-        </IslandSection>
-      ) : nothing_at_all ? (
-        <IslandSection divided title={t("settings.domain_purchase_nav_dns")}>
-          <IslandEmpty
-            action={
-              <div className="flex flex-wrap justify-center gap-2">
-                <Button variant="depth" onClick={on_buy}>
-                  {t("settings.domain_purchase_title")}
-                </Button>
-                <Button variant="outline" onClick={connect_domain}>
-                  {t("settings.domain_dns_connect_domain")}
-                </Button>
-              </div>
-            }
-            description={t("settings.domain_dns_empty_desc")}
-            title={t("settings.domain_dns_empty_title")}
-          />
-        </IslandSection>
-      ) : filter_empty ? (
-        <IslandSection divided title={t("settings.domain_purchase_nav_dns")}>
+        ) : orders.length === 0 ? (
+          <NoDomains on_buy={on_buy} />
+        ) : visible_orders && visible_orders.length === 0 ? (
           <IslandEmpty title={t("settings.domain_dns_filter_empty")} />
-        </IslandSection>
-      ) : (
-        <>
-          {visible_orders && visible_orders.length > 0 && (
-            <IslandSection
-              divided
-              description={t("settings.domain_purchase_dns_desc")}
-              title={t("settings.domain_purchase_purchased_label")}
-            >
-              {visible_orders.map((order) => (
-                <IslandRow
-                  key={order.id}
-                  description={
-                    expires_soon(order) && order.expires_at ? (
-                      <span
-                        className="text-[var(--color-warning)]"
-                        data-testid="dns-hub-expires-soon"
-                      >
-                        {t("settings.domain_dns_expires_soon", {
-                          date: format_day(order.expires_at),
-                        })}
-                      </span>
-                    ) : (
-                      expires_label(order, t)
-                    )
-                  }
-                  label={order.domain}
-                  trailing={
-                    <div className="flex flex-wrap items-center justify-end gap-2">
-                      {expires_soon(order) && (
-                        <Button
-                          aria-label={`${t("settings.domain_purchase_renew")} ${order.domain}`}
-                          size="sm"
-                          variant="depth"
-                          onClick={() =>
-                            navigate(
-                              `/domains/manage/${encodeURIComponent(order.id)}?tab=registration`,
-                              { state: { domain_purchase_pushed: true } },
-                            )
-                          }
-                        >
-                          {t("settings.domain_purchase_renew")}
-                        </Button>
-                      )}
-                      <Button
-                        aria-label={`${t("settings.domain_purchase_manage_dns")} ${order.domain}`}
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          navigate(
-                            `/domains/manage/${encodeURIComponent(order.id)}?tab=dns`,
-                            { state: { domain_purchase_pushed: true } },
-                          )
-                        }
-                      >
-                        {t("settings.domain_purchase_manage_dns")}
-                      </Button>
-                    </div>
-                  }
-                />
-              ))}
-            </IslandSection>
-          )}
-          {visible_connected && visible_connected.length > 0 && (
-            <IslandSection
-              divided
-              description={t("settings.domain_dns_connected_desc")}
-              title={t("settings.domain_dns_connected_title")}
-            >
-              {visible_connected.map((domain) => {
-                const { found, total } = connected_record_counts(domain);
-                const expanded = open_id === domain.id;
+        ) : (
+          visible_orders?.map((order) => {
+            const lapsing = expires_soon(order) && !!order.expires_at;
 
-                return (
-                  <div key={domain.id}>
-                    <IslandRow
-                      description={
-                        found === total
-                          ? t("settings.domain_dns_status_ready")
-                          : t("settings.domain_dns_status_partial", {
-                              found,
-                              total,
-                            })
-                      }
-                      label={domain.domain_name}
-                      trailing={
-                        <Button
-                          aria-controls={`connected-dns-${domain.id}`}
-                          aria-expanded={expanded}
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            set_open_id(expanded ? null : domain.id)
-                          }
-                        >
-                          {expanded
-                            ? t("settings.domain_dns_hide_records")
-                            : t("settings.domain_dns_show_records")}
-                        </Button>
-                      }
-                    />
-                    {expanded && (
-                      <div id={`connected-dns-${domain.id}`}>
-                        <ConnectedDomainRecords
-                          domain={domain}
-                          on_checked={(patch) => patch_domain(domain.id, patch)}
-                        />
-                      </div>
+            return (
+              <IslandRow
+                key={order.id}
+                description={
+                  lapsing && order.expires_at ? (
+                    <span
+                      className="text-[var(--color-warning)]"
+                      data-testid="dns-hub-expires-soon"
+                    >
+                      {t("settings.domain_dns_expires_soon", {
+                        date: format_day(order.expires_at),
+                      })}
+                    </span>
+                  ) : (
+                    expires_label(order, t)
+                  )
+                }
+                label={order.domain}
+                layout="stacked"
+                trailing={
+                  <div className="flex flex-wrap items-center gap-2">
+                    {lapsing && (
+                      <Button
+                        aria-label={`${t("settings.domain_purchase_renew")} ${order.domain}`}
+                        size="sm"
+                        variant="depth"
+                        onClick={() => open_order(order, "registration")}
+                      >
+                        {t("settings.domain_purchase_renew")}
+                      </Button>
                     )}
+                    <Button
+                      aria-label={`${t("settings.domain_purchase_manage_dns")} ${order.domain}`}
+                      size="sm"
+                      variant="outline"
+                      onClick={() => open_order(order, "dns")}
+                    >
+                      {t("settings.domain_purchase_manage_dns")}
+                    </Button>
                   </div>
-                );
-              })}
-            </IslandSection>
-          )}
-          {!needle && (
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={on_buy}>
-                {t("settings.domain_purchase_title")}
-              </Button>
-              <Button size="sm" variant="outline" onClick={connect_domain}>
-                {t("settings.domain_dns_connect_domain")}
-              </Button>
-            </div>
-          )}
-        </>
-      )}
+                }
+              />
+            );
+          })
+        )}
+      </IslandSection>
     </IslandSections>
   );
 }
