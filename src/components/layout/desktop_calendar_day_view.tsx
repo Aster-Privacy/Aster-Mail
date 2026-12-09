@@ -189,8 +189,8 @@ function TimelineChip({
     MINUTES_PER_DAY,
     Math.max(end_minute, start_minute + MIN_EVENT_MINUTES),
   );
-  const top = minute_to_offset(start_minute);
-  const height = Math.max(18, minute_to_offset(visual_end - start_minute) - 2);
+  const top = minute_to_offset(start_minute) + 1;
+  const height = Math.max(18, minute_to_offset(visual_end - start_minute) - 3);
   const title = event_title(event, t("calendar.untitled_event"));
   const time = formatters.time.format(new Date(event.starts_at));
   const range = format_minute_range(
@@ -274,6 +274,8 @@ interface DayTimelineProps {
   layout: DayLayout;
   scroll_minute: number;
   scroll_token?: number;
+  placeholders?: readonly DraftRange[];
+  bottom_inset?: number;
   formatters: TimelineFormatters;
   draft: DraftRange | null;
   draft_title: string;
@@ -298,6 +300,8 @@ export function DayTimeline({
   layout,
   scroll_minute,
   scroll_token = 0,
+  placeholders,
+  bottom_inset = 0,
   formatters,
   draft,
   draft_title,
@@ -322,7 +326,7 @@ export function DayTimeline({
   );
   const now_minute = is_today ? clamp_minute(minutes_into_day(now, day)) : -1;
   const draft_height = draft
-    ? Math.max(18, minute_to_offset(draft.end_minute - draft.start_minute) - 1)
+    ? Math.max(18, minute_to_offset(draft.end_minute - draft.start_minute) - 3)
     : 0;
   const is_draft_compact = draft_height < COMPACT_HEIGHT;
 
@@ -330,23 +334,41 @@ export function DayTimeline({
     const node = scroll_ref.current;
 
     if (!node) return;
-    node.scrollTop = minute_to_offset(scroll_minute);
+    node.scrollTop = minute_to_offset(Math.floor(scroll_minute / 60) * 60);
   }, [day_key, scroll_token]);
 
-  useEffect(() => {
-    if (!draft) return;
+  const draft_start = draft?.start_minute;
+  const draft_end = draft?.end_minute;
 
+  useEffect(() => {
     const node = scroll_ref.current;
 
-    if (!node) return;
+    if (!node || draft_start === undefined || draft_end === undefined) return;
 
-    const top = minute_to_offset(draft.start_minute);
-    const bottom = minute_to_offset(draft.end_minute);
+    const reveal = () => {
+      const top = minute_to_offset(draft_start);
+      const bottom = minute_to_offset(draft_end);
+      const margin = HOUR_HEIGHT / 2;
 
-    if (top < node.scrollTop || bottom > node.scrollTop + node.clientHeight) {
-      node.scrollTop = Math.max(0, top - HOUR_HEIGHT);
-    }
-  }, [draft?.start_minute]);
+      if (top < node.scrollTop) {
+        node.scrollTop = Math.max(0, top - margin);
+      } else if (bottom > node.scrollTop + node.clientHeight - bottom_inset) {
+        node.scrollTop = Math.min(
+          top - margin,
+          bottom + margin - node.clientHeight + bottom_inset,
+        );
+      }
+    };
+
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(reveal);
+
+    observer.observe(node);
+
+    return () => observer.disconnect();
+  }, [draft_start, draft_end, bottom_inset]);
 
   const minute_at = (client_y: number): number => {
     const rect = area_ref.current?.getBoundingClientRect();
@@ -430,6 +452,7 @@ export function DayTimeline({
       ref={scroll_ref}
       className="calendar_panel_scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
       data-testid="desktop_calendar_timeline"
+      style={bottom_inset > 0 ? { paddingBottom: bottom_inset } : undefined}
     >
       <div
         className="relative"
@@ -450,7 +473,7 @@ export function DayTimeline({
                 {hour > 0 &&
                   Math.abs(hour * 60 - now_minute) >=
                     NOW_LABEL_CLEARANCE_MINUTES && (
-                    <span className="absolute end-2 top-0 -translate-y-1/2 whitespace-nowrap text-[11px] leading-none tabular-nums text-txt-muted">
+                    <span className="absolute end-3 top-0 -translate-y-1/2 whitespace-nowrap text-[11px] leading-none tabular-nums text-txt-muted">
                       {label}
                     </span>
                   )}
@@ -483,6 +506,21 @@ export function DayTimeline({
                 />
               ))}
             </ul>
+            {placeholders?.map((range) => (
+              <span
+                key={range.start_minute}
+                aria-hidden="true"
+                className="calendar_panel_skeleton absolute inset-x-0"
+                data-testid="desktop_calendar_skeleton_block"
+                style={{
+                  top: minute_to_offset(range.start_minute) + 1,
+                  height: Math.max(
+                    18,
+                    minute_to_offset(range.end_minute - range.start_minute) - 3,
+                  ),
+                }}
+              />
+            ))}
             {draft && (
               <div
                 aria-hidden="true"
@@ -494,7 +532,7 @@ export function DayTimeline({
                 data-testid="desktop_calendar_draft"
                 style={{
                   ...event_color_style(draft_color),
-                  top: minute_to_offset(draft.start_minute),
+                  top: minute_to_offset(draft.start_minute) + 1,
                   height: draft_height,
                 }}
               >
@@ -518,11 +556,11 @@ export function DayTimeline({
               style={{ top: minute_to_offset(now_minute) }}
             >
               <span
-                className="relative flex h-0 flex-shrink-0 items-center justify-end pe-1"
+                className="relative h-0 flex-shrink-0"
                 style={{ width: GUTTER_WIDTH }}
               >
                 <span
-                  className="calendar_panel_now_pill flex h-[18px] items-center whitespace-nowrap rounded-full px-[5px] text-[10px] font-semibold tabular-nums"
+                  className="calendar_panel_now_label absolute end-3 top-0 -translate-y-1/2 whitespace-nowrap text-[11px] font-semibold leading-none tabular-nums"
                   dir="ltr"
                 >
                   {formatters.time.format(now)}
@@ -530,7 +568,7 @@ export function DayTimeline({
               </span>
               <span className="flex h-0 flex-1 items-center me-3">
                 <span
-                  className="-ms-1 h-2 w-2 flex-shrink-0 rounded-full"
+                  className="-ms-[5px] h-2.5 w-2.5 flex-shrink-0 rounded-full"
                   style={{
                     backgroundColor: NOW_COLOR,
                     boxShadow: "0 0 0 2px var(--bg-primary)",
@@ -563,6 +601,7 @@ interface QuickCreateProps {
     calendar_id: string;
     range: DraftRange;
   }) => Promise<boolean>;
+  on_height_change?: (height: number) => void;
 }
 
 export function QuickCreate({
@@ -575,9 +614,11 @@ export function QuickCreate({
   on_cancel,
   on_title_change,
   on_save,
+  on_height_change,
 }: QuickCreateProps) {
   const { t } = use_i18n();
   const input_ref = useRef<HTMLInputElement | null>(null);
+  const form_ref = useRef<HTMLFormElement | null>(null);
   const [title, set_title] = useState("");
   const [calendar_id, set_calendar_id] = useState(default_calendar_id);
   const [is_saving, set_is_saving] = useState(false);
@@ -589,6 +630,25 @@ export function QuickCreate({
   useEffect(() => {
     input_ref.current?.focus();
   }, []);
+
+  useLayoutEffect(() => {
+    const node = form_ref.current;
+
+    if (!node || !on_height_change) return;
+
+    const report = () => on_height_change(node.offsetHeight);
+
+    report();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(report);
+
+    observer?.observe(node);
+
+    return () => {
+      observer?.disconnect();
+      on_height_change(0);
+    };
+  }, [on_height_change]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -607,6 +667,7 @@ export function QuickCreate({
 
   return (
     <form
+      ref={form_ref}
       aria-label={t("calendar.new_event")}
       className="calendar_panel_quick_create absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2.5 border-t border-edge-secondary bg-surf-primary px-3 pb-3 pt-2.5"
       data-testid="desktop_calendar_quick_create"

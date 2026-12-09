@@ -470,9 +470,57 @@ describe("DesktopCalendarPanel", () => {
     h.agenda.status = "loading";
     await render();
 
+    const skeleton = container.querySelector<HTMLElement>(
+      '[data-testid="desktop_calendar_skeleton"]',
+    )!;
+
+    expect(skeleton).not.toBeNull();
+    expect(skeleton.hasAttribute("inert")).toBe(true);
     expect(
-      container.querySelector('[data-testid="desktop_calendar_skeleton"]'),
+      skeleton.querySelector('[data-testid="desktop_calendar_day_button"]'),
     ).not.toBeNull();
+    expect(
+      skeleton.querySelector('[data-testid="desktop_calendar_now_line"]'),
+    ).not.toBeNull();
+    expect(
+      skeleton.querySelectorAll(
+        '[data-testid="desktop_calendar_skeleton_block"]',
+      ).length,
+    ).toBe(3);
+    expect(skeleton.querySelector("[data-mini-day]")).toBeNull();
+  });
+
+  it("keeps the month open in the skeleton when the panel remembers it", async () => {
+    localStorage.setItem("aster_calendar_panel_month_open", "1");
+    h.agenda.status = "loading";
+    await render();
+
+    const skeleton = container.querySelector(
+      '[data-testid="desktop_calendar_skeleton"]',
+    )!;
+
+    expect(skeleton.querySelector("[data-mini-day]")).not.toBeNull();
+  });
+
+  it("puts the skeleton blocks inside the day when it is almost over", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 9, 23, 50));
+    h.agenda.status = "loading";
+    await render();
+    vi.useRealTimers();
+
+    const blocks = Array.from(
+      container.querySelectorAll<HTMLElement>(
+        '[data-testid="desktop_calendar_skeleton_block"]',
+      ),
+    );
+
+    expect(blocks).toHaveLength(3);
+    for (const block of blocks) {
+      expect(
+        parseFloat(block.style.top) + parseFloat(block.style.height),
+      ).toBeLessThanOrEqual(48 * 24);
+    }
   });
 
   it("shows an error with a working retry when the load fails", async () => {
