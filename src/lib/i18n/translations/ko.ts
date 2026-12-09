@@ -10741,6 +10741,14 @@ export const ko = {
     verifying_recovery_code: "복구 코드 확인 중...",
     recovery_session_expired:
       "이 복구 세션은 종료되었습니다. 복구를 다시 시작하세요. 계정은 변경되지 않았습니다.",
+    recovery_code_incomplete:
+      "이 코드에 문자가 빠져 있습니다. 저장한 목록에 있는 그대로 전체 코드를 입력하세요.",
+    recovery_already_finished:
+      "이 복구는 이미 완료되었습니다. 다른 창에서 완료되었을 수 있습니다. 새 비밀번호로 로그인하거나 다른 복구 코드를 입력하세요.",
+    recovery_enter_address: "Aster Mail 주소를 입력하세요.",
+    recovery_password_changed: "새 비밀번호가 설정되었습니다.",
+    recovery_codes_lost_body:
+      "이 페이지가 새로 고쳐져 새 복구 코드를 다시 표시할 수 없습니다. 로그인한 후 보안 설정에서 새 복구 코드를 만드세요.",
     recovering_account_data: "계정 데이터 복구 중...",
     generating_new_encryption_keys: "새 암호화 키 생성 중...",
     creating_new_recovery_codes: "새 복구 코드 생성 중...",

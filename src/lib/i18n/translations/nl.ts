@@ -11178,6 +11178,14 @@ export const nl = {
     verifying_recovery_code: "Herstelcode verifiëren...",
     recovery_session_expired:
       "Deze herstelsessie is beëindigd. Start het herstel opnieuw. Je account is ongewijzigd.",
+    recovery_code_incomplete:
+      "Er ontbreken tekens in deze code. Voer de volledige code in zoals die in je opgeslagen lijst staat.",
+    recovery_already_finished:
+      "Dit herstel is al voltooid, mogelijk in een ander venster. Log in met je nieuwe wachtwoord of voer een andere herstelcode in.",
+    recovery_enter_address: "Voer je Aster Mail-adres in.",
+    recovery_password_changed: "Je nieuwe wachtwoord is ingesteld.",
+    recovery_codes_lost_body:
+      "Deze pagina is opnieuw geladen, waardoor je nieuwe herstelcodes niet meer kunnen worden getoond. Maak na het inloggen een nieuwe set herstelcodes aan in je beveiligingsinstellingen.",
     recovering_account_data: "Accountgegevens herstellen...",
     creating_new_recovery_codes: "Nieuwe herstelcodes aanmaken...",
     encrypting_vault_new_password: "Kluis versleutelen met nieuw wachtwoord...",

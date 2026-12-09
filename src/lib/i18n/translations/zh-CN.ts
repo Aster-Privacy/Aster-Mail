@@ -10016,6 +10016,14 @@ export const zh_CN = {
     verifying_recovery_code: "验证恢复代码中...",
     recovery_session_expired:
       "此恢复会话已结束。请重新开始恢复。您的账户未受影响。",
+    recovery_code_incomplete:
+      "此代码缺少字符。请按照已保存列表中的内容输入完整代码。",
+    recovery_already_finished:
+      "此恢复已完成，可能是在另一个窗口中完成的。请使用新密码登录，或输入其他恢复代码。",
+    recovery_enter_address: "请输入你的 Aster Mail 地址。",
+    recovery_password_changed: "你的新密码已设置。",
+    recovery_codes_lost_body:
+      "此页面已重新加载，因此无法再显示新的恢复代码。登录后，请在安全设置中创建一组新的恢复代码。",
     recovering_account_data: "恢复账户数据中...",
     generating_new_encryption_keys: "生成新的加密密钥中...",
     creating_new_recovery_codes: "创建新的恢复代码中...",

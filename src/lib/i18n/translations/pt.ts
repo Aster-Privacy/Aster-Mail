@@ -11309,6 +11309,14 @@ export const pt = {
     verifying_recovery_code: "A verificar o código de recuperação...",
     recovery_session_expired:
       "Esta sessão de recuperação terminou. Inicie novamente a recuperação. A sua conta não foi alterada.",
+    recovery_code_incomplete:
+      "Faltam caracteres neste código. Introduza o código completo tal como aparece na sua lista guardada.",
+    recovery_already_finished:
+      "Esta recuperação já terminou, possivelmente noutra janela. Inicie sessão com a sua nova palavra-passe ou introduza outro código de recuperação.",
+    recovery_enter_address: "Introduza o seu endereço do Aster Mail.",
+    recovery_password_changed: "A sua nova palavra-passe está definida.",
+    recovery_codes_lost_body:
+      "Esta página foi recarregada, por isso os seus novos códigos de recuperação já não podem ser mostrados. Depois de iniciar sessão, crie um novo conjunto de códigos de recuperação nas definições de segurança.",
     recovering_account_data: "A recuperar dados da conta...",
     generating_new_encryption_keys: "A gerar novas chaves de encriptação...",
     creating_new_recovery_codes: "A criar novos códigos de recuperação...",

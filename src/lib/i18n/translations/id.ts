@@ -7396,6 +7396,14 @@ export const id: Translations = {
     verifying_recovery_code: "Memverifikasi kode pemulihan...",
     recovery_session_expired:
       "Sesi pemulihan ini sudah berakhir. Mulai proses pemulihan lagi. Akun Anda tidak berubah.",
+    recovery_code_incomplete:
+      "Kode ini kurang beberapa karakter. Masukkan kode lengkap persis seperti di daftar yang Anda simpan.",
+    recovery_already_finished:
+      "Pemulihan ini sudah selesai, mungkin di jendela lain. Masuk dengan sandi baru Anda, atau masukkan kode pemulihan lain.",
+    recovery_enter_address: "Masukkan alamat Aster Mail Anda.",
+    recovery_password_changed: "Sandi baru Anda sudah diatur.",
+    recovery_codes_lost_body:
+      "Halaman ini dimuat ulang, sehingga kode pemulihan baru Anda tidak dapat ditampilkan lagi. Setelah masuk, buat set kode pemulihan baru di pengaturan keamanan Anda.",
     recovering_account_data: "Memulihkan data akun...",
     generating_new_encryption_keys: "Membuat kunci enkripsi baru...",
     creating_new_recovery_codes: "Membuat kode pemulihan baru...",

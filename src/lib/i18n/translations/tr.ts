@@ -11085,6 +11085,14 @@ export const tr = {
     verifying_recovery_code: "Kurtarma kodu doğrulanıyor...",
     recovery_session_expired:
       "Bu kurtarma oturumu sona erdi. Kurtarmayı yeniden başlatın. Hesabınız değişmedi.",
+    recovery_code_incomplete:
+      "Bu kodda eksik karakterler var. Kodu, kayıtlı listenizde göründüğü gibi eksiksiz girin.",
+    recovery_already_finished:
+      "Bu kurtarma işlemi, belki başka bir pencerede, zaten tamamlandı. Yeni parolanızla oturum açın veya başka bir kurtarma kodu girin.",
+    recovery_enter_address: "Aster Mail adresinizi girin.",
+    recovery_password_changed: "Yeni parolanız ayarlandı.",
+    recovery_codes_lost_body:
+      "Bu sayfa yeniden yüklendi, bu yüzden yeni kurtarma kodlarınız artık gösterilemiyor. Oturum açtıktan sonra güvenlik ayarlarınızdan yeni bir kurtarma kodu seti oluşturun.",
     recovering_account_data: "Hesap verileri kurtarılıyor...",
     generating_new_encryption_keys:
       "Yeni şifreleme anahtarları oluşturuluyor...",

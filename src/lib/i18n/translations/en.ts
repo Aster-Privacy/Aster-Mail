@@ -11085,6 +11085,14 @@ export const en: Translations = {
     verifying_recovery_code: "Verifying recovery code...",
     recovery_session_expired:
       "This recovery session has ended. Start the recovery again. Your account is unchanged.",
+    recovery_code_incomplete:
+      "This code is missing characters. Enter the whole code exactly as it appears in your saved list.",
+    recovery_already_finished:
+      "This recovery is already finished, possibly in another window. Sign in with your new password, or enter a different recovery code.",
+    recovery_enter_address: "Enter your Aster Mail address.",
+    recovery_password_changed: "Your new password is set.",
+    recovery_codes_lost_body:
+      "This page was reloaded, so your new recovery codes can't be shown again. After you sign in, create a new set of recovery codes in your security settings.",
     recovering_account_data: "Recovering account data...",
     generating_new_encryption_keys: "Generating new encryption keys...",
     creating_new_recovery_codes: "Creating new recovery codes...",

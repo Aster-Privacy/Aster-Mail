@@ -10285,6 +10285,11 @@ export interface AuthTranslations {
   recovery_locked_out: string;
   verifying_recovery_code: string;
   recovery_session_expired: string;
+  recovery_code_incomplete: string;
+  recovery_already_finished: string;
+  recovery_enter_address: string;
+  recovery_password_changed: string;
+  recovery_codes_lost_body: string;
   recovering_account_data: string;
   generating_new_encryption_keys: string;
   creating_new_recovery_codes: string;

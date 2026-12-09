@@ -10920,6 +10920,14 @@ export const ja = {
     verifying_recovery_code: "リカバリーコードを確認中...",
     recovery_session_expired:
       "このリカバリーセッションは終了しました。もう一度リカバリーを開始してください。アカウントは変更されていません。",
+    recovery_code_incomplete:
+      "このコードは文字が不足しています。保存したリストに記載されているとおりにコード全体を入力してください。",
+    recovery_already_finished:
+      "このリカバリーはすでに完了しています（別のウインドウで完了した可能性があります）。新しいパスワードでサインインするか、別のリカバリーコードを入力してください。",
+    recovery_enter_address: "Aster Mail のアドレスを入力してください。",
+    recovery_password_changed: "新しいパスワードが設定されました。",
+    recovery_codes_lost_body:
+      "このページが再読み込みされたため、新しいリカバリーコードは再表示できません。サインイン後、セキュリティ設定で新しいリカバリーコードを作成してください。",
     recovering_account_data: "アカウントデータを復旧中...",
     generating_new_encryption_keys: "新しい暗号化キーを生成中...",
     creating_new_recovery_codes: "新しいリカバリーコードを作成中...",

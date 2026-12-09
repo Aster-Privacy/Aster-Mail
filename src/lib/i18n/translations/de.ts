@@ -11513,6 +11513,14 @@ export const de = {
       "Ein Wiederherstellungscode sieht so aus: ASTER-XXXX-XXXX-XXXX-XXXX. Prüfen Sie den Code und geben Sie ihn erneut ein.",
     recovery_session_expired:
       "Diese Wiederherstellungssitzung ist beendet. Starten Sie die Wiederherstellung erneut. Ihr Konto bleibt unverändert.",
+    recovery_code_incomplete:
+      "In diesem Code fehlen Zeichen. Geben Sie den vollständigen Code so ein, wie er in Ihrer gespeicherten Liste steht.",
+    recovery_already_finished:
+      "Diese Wiederherstellung ist bereits abgeschlossen, möglicherweise in einem anderen Fenster. Melden Sie sich mit Ihrem neuen Passwort an oder geben Sie einen anderen Wiederherstellungscode ein.",
+    recovery_enter_address: "Geben Sie Ihre Aster Mail-Adresse ein.",
+    recovery_password_changed: "Ihr neues Passwort ist festgelegt.",
+    recovery_codes_lost_body:
+      "Diese Seite wurde neu geladen, daher können Ihre neuen Wiederherstellungscodes nicht mehr angezeigt werden. Erstellen Sie nach der Anmeldung in Ihren Sicherheitseinstellungen neue Wiederherstellungscodes.",
     generating_new_encryption_keys:
       "Neue Verschlüsselungsschlüssel werden generiert...",
     creating_new_recovery_codes:
