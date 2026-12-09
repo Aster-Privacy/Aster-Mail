@@ -30,6 +30,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { play_iconic_sound } from "@/services/iconic_sounds";
 import { open_message_in_view_mode } from "@/components/toast/toast_action_router";
 import { has_tauri_runtime } from "@/lib/tauri_runtime";
+import { in_quiet_hours, quiet_hours_of } from "@/lib/push_notify_policy";
 import {
   apply_notification_privacy,
   type GenericNotificationContent,
@@ -95,50 +96,14 @@ function get_notification_sound(): HTMLAudioElement {
   return notification_sound;
 }
 
-function parse_time(
-  time_string: string,
-): { hours: number; minutes: number } | null {
-  const match = /^(\d{1,2}):(\d{1,2})$/.exec(time_string);
-
-  if (!match) return null;
-
-  const hours = Number(match[1]);
-  const minutes = Number(match[2]);
-
-  if (hours > 23 || minutes > 59) return null;
-
-  return { hours, minutes };
-}
-
 function is_within_quiet_hours(preferences: UserPreferences): boolean {
-  if (!preferences.quiet_hours_enabled) {
-    return false;
-  }
-
-  const now = new Date();
-  const current_minutes = now.getHours() * 60 + now.getMinutes();
-
-  const start =
-    parse_time(preferences.quiet_hours_start) ??
-    parse_time(DEFAULT_PREFERENCES.quiet_hours_start);
-  const end =
-    parse_time(preferences.quiet_hours_end) ??
-    parse_time(DEFAULT_PREFERENCES.quiet_hours_end);
-
-  if (!start || !end) return false;
-
-  const start_minutes = start.hours * 60 + start.minutes;
-  const end_minutes = end.hours * 60 + end.minutes;
-
-  if (start_minutes === end_minutes) {
-    return true;
-  }
-
-  if (start_minutes < end_minutes) {
-    return current_minutes >= start_minutes && current_minutes < end_minutes;
-  }
-
-  return current_minutes >= start_minutes || current_minutes < end_minutes;
+  return in_quiet_hours(
+    quiet_hours_of(preferences, {
+      start: DEFAULT_PREFERENCES.quiet_hours_start,
+      end: DEFAULT_PREFERENCES.quiet_hours_end,
+    }),
+    new Date(),
+  );
 }
 
 function should_notify(

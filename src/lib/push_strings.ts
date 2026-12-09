@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { PushQuietHours } from "@/lib/push_notify_policy";
 
 const PUSH_STRINGS_CACHE = "aster_push_strings";
 const PUSH_STRINGS_URL = "/__aster_push_strings";
@@ -50,6 +51,7 @@ export async function publish_push_strings(
 
 export async function publish_push_mute_state(
   has_muted_categories: boolean,
+  quiet_hours?: PushQuietHours,
 ): Promise<void> {
   if (typeof caches === "undefined") return;
 
@@ -58,7 +60,7 @@ export async function publish_push_mute_state(
 
     await cache.put(
       PUSH_MUTES_URL,
-      new Response(JSON.stringify({ has_muted_categories }), {
+      new Response(JSON.stringify({ has_muted_categories, quiet_hours }), {
         headers: { "content-type": "application/json" },
       }),
     );

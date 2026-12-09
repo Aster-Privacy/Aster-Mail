@@ -32,6 +32,12 @@ import {
   show_notification,
 } from "@/services/notification_service";
 import {
+  close_push_notifications,
+  mail_notification_tag,
+  quiet_hours_of,
+} from "@/lib/push_notify_policy";
+import { DEFAULT_PREFERENCES } from "@/services/api/preferences";
+import {
   fold_to_active_tab,
   get_arrival_category_state,
   get_arrival_reply_state,
@@ -238,11 +244,30 @@ export function EmailNotificationManager() {
   const has_muted_categories =
     (preferences.muted_notification_categories ?? []).length > 0;
 
+  const quiet_hours_enabled = preferences.quiet_hours_enabled;
+  const quiet_hours_start = preferences.quiet_hours_start;
+  const quiet_hours_end = preferences.quiet_hours_end;
+
   useEffect(() => {
     if (!is_authenticated) return;
 
-    void publish_push_mute_state(has_muted_categories);
-  }, [is_authenticated, has_muted_categories]);
+    void publish_push_mute_state(
+      has_muted_categories,
+      quiet_hours_of(
+        { quiet_hours_enabled, quiet_hours_start, quiet_hours_end },
+        {
+          start: DEFAULT_PREFERENCES.quiet_hours_start,
+          end: DEFAULT_PREFERENCES.quiet_hours_end,
+        },
+      ),
+    );
+  }, [
+    is_authenticated,
+    has_muted_categories,
+    quiet_hours_enabled,
+    quiet_hours_start,
+    quiet_hours_end,
+  ]);
 
   useEffect(() => {
     if (!is_authenticated) {
@@ -307,7 +332,15 @@ export function EmailNotificationManager() {
           ? t("common.new_email_body")
           : t("common.new_emails_body", { count: batch.length });
       const tag =
-        batch.length === 1 ? `email-${newest.email_id}` : "email-burst";
+        batch.length === 1
+          ? mail_notification_tag("new_mail", newest.email_id)
+          : "email-burst";
+
+      if (batch.length > 1) {
+        void close_push_notifications(
+          batch.map((item) => mail_notification_tag("new_mail", item.email_id)),
+        );
+      }
       const silent = batch.every((item) => item.silent);
       const content = build_notification_content(
         batch.length === 1 ? newest.preview : null,
