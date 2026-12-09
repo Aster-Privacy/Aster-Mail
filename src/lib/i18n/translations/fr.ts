@@ -11339,7 +11339,7 @@ export const fr = {
       "Il manque des caractères à ce code. Saisissez le code complet tel qu'il figure dans votre liste enregistrée.",
     recovery_already_finished:
       "Cette récupération est déjà terminée, peut-être dans une autre fenêtre. Connectez-vous avec votre nouveau mot de passe ou saisissez un autre code de récupération.",
-    recovery_enter_address: "Saisissez votre adresse Aster Mail.",
+    recovery_enter_address: "Saisissez votre adresse Aster.",
     recovery_password_changed: "Votre nouveau mot de passe est défini.",
     recovery_codes_lost_body:
       "Cette page a été rechargée, vos nouveaux codes de récupération ne peuvent donc plus être affichés. Une fois connecté, créez une nouvelle série de codes de récupération dans vos réglages de sécurité.",
@@ -11361,7 +11361,7 @@ export const fr = {
     reset_link_sent_title: "Consultez vos e-mails",
     resend_reset_link: "Renvoyer le lien",
     reset_link_sent_desc:
-      "Si ce compte a un e-mail de récupération vérifié, Aster Mail y a envoyé un lien de réinitialisation. Le lien expire dans 30 minutes. Si vous ne voyez pas l'e-mail, vérifiez votre dossier de courrier indésirable.",
+      "Si ce compte a un e-mail de récupération vérifié, Aster y a envoyé un lien de réinitialisation. Le lien expire dans 30 minutes. Si vous ne voyez pas l'e-mail, vérifiez votre dossier de courrier indésirable.",
     sending_reset_link: "Envoi du lien de réinitialisation...",
     reset_your_password: "Réinitialiser votre mot de passe",
     reset_choose_new_password:
@@ -11379,7 +11379,7 @@ export const fr = {
     reset_remember_password:
       "Je me souviens de mon mot de passe",
     reset_lost_everything_warning:
-      "Sans votre mot de passe ni un code de récupération, Aster Mail ne peut pas déverrouiller vos clés de chiffrement. La réinitialisation crée de nouvelles clés, et vos e-mails existants deviennent illisibles, sauf si vous retrouvez plus tard votre ancien mot de passe ou un code de récupération.",
+      "Sans votre mot de passe ni un code de récupération, Aster ne peut pas déverrouiller vos clés de chiffrement. La réinitialisation crée de nouvelles clés, et vos e-mails existants deviennent illisibles, sauf si vous retrouvez plus tard votre ancien mot de passe ou un code de récupération.",
     reset_lost_everything_confirm:
       "Je comprends que mes e-mails existants deviennent illisibles",
     reset_lost_everything_confirm_required:
@@ -11413,17 +11413,17 @@ export const fr = {
     recovery_code_replaced:
       "Ce code provient d'un ancien ensemble que vous avez remplacé. Saisissez un code de votre liste enregistrée la plus récente.",
     try_another_way: "Essayer autrement",
-    recovery_email_label: "Adresse Aster Mail",
+    recovery_email_label: "Adresse Aster",
     recovery_domain_hint:
       "Choisissez le domaine qui correspond à votre compte.",
     recovery_code_label: "Code de récupération",
     recovery_code_hint:
       "Chaque code fonctionne une seule fois. Les codes ressemblent à ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Utiliser une autre adresse",
-    change_account_desc: "Récupérez un autre compte Aster Mail.",
+    change_account_desc: "Récupérez un autre compte Aster.",
     support_step_title: "Contacter le support",
     support_step_desc:
-      "Aster Mail ne peut pas lire vos données chiffrées, donc personne ne peut les déverrouiller sans un code de récupération ou votre e-mail de récupération. Le support peut vérifier votre compte et vous aider pour la suite.",
+      "Aster ne peut pas lire vos données chiffrées, donc personne ne peut les déverrouiller sans un code de récupération ou votre e-mail de récupération. Le support peut vérifier votre compte et vous aider pour la suite.",
     support_email_action: "Écrire au support",
     support_help_center: "Ouvrir le centre d'aide",
     other_ways_title: "Choisissez une méthode de récupération",
@@ -11432,13 +11432,13 @@ export const fr = {
     other_way_code_desc: "Saisissez l'un des codes que vous avez enregistrés.",
     other_way_email_title: "Réinitialiser avec votre e-mail de récupération",
     other_way_email_desc:
-      "Aster Mail envoie un lien à votre e-mail de récupération pour que vous puissiez choisir un nouveau mot de passe.",
+      "Aster envoie un lien à votre e-mail de récupération pour que vous puissiez choisir un nouveau mot de passe.",
     other_way_none_title: "Je n'ai aucun de ces éléments",
     other_way_none_desc:
       "Contactez le support et nous vous aidons pour la suite.",
     reset_account_title: "Réinitialiser avec votre e-mail de récupération",
     reset_account_desc:
-      "Aster Mail envoie un lien à votre e-mail de récupération. Ouvrez-le pour choisir un nouveau mot de passe. Vos anciens e-mails restent chiffrés jusqu'à ce que vous les déverrouilliez avec un code de récupération ou votre ancien mot de passe.",
+      "Aster envoie un lien à votre e-mail de récupération. Ouvrez-le pour choisir un nouveau mot de passe. Vos anciens e-mails restent chiffrés jusqu'à ce que vous les déverrouilliez avec un code de récupération ou votre ancien mot de passe.",
     send_reset_link: "Envoyer le lien de réinitialisation",
     print_codes: "Imprimer",
     codes_copied: "Codes copiés.",
@@ -11528,7 +11528,7 @@ export const fr = {
     install_limit_sign_in: "Se connecter",
     install_limit_upgrade: "Mettre à niveau",
     onboarding_address_label: "Votre adresse Aster",
-    onboarding_address_subtitle: "Choisissez l'adresse avec laquelle vous envoyez et recevez vos e-mails. Vous pourrez en ajouter d'autres plus tard.",
+    onboarding_address_subtitle: "Choisissez votre adresse. Un seul compte Aster pour tous les services Aster.",
     install_limit_sign_in_desc: "Utilisez un compte que vous avez déjà.",
     install_limit_upgrade_desc: "Les forfaits payants vous permettent de créer plus de comptes sur cet appareil. Connectez-vous, puis choisissez un forfait.",
     sign_up_temporarily_unavailable:

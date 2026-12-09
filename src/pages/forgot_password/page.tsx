@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="fixed inset-0 overflow-y-auto transition-colors duration-200 bg-surf-primary">
-      <div className="flex min-h-full items-start justify-center px-5 py-10 sm:items-center sm:py-16">
+      <div className="flex min-h-full items-center justify-center px-5 py-10 sm:py-16">
         <AnimatePresence mode="wait">
           <RecoveryScreens key={flow.step} flow={flow} />
         </AnimatePresence>

@@ -53,6 +53,7 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
 
   return (
     <StepShell
+      centered
       step_key="email"
       subtitle={reg.t("auth.onboarding_address_subtitle")}
       title={reg.t("auth.create_your_account")}
@@ -191,7 +192,7 @@ export const RegisterStepAccount = ({ reg }: RegisterStepAccountProps) => {
         />
       ) : null}
 
-      <p className="mt-5 text-start text-sm text-txt-tertiary">
+      <p className="mt-5 text-center text-sm text-txt-tertiary">
         {reg.t("auth.already_have_account")}{" "}
         <a
           className="font-medium text-[var(--accent-color)] hover:underline"

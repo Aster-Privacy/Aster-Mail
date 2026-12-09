@@ -10745,7 +10745,7 @@ export const ko = {
       "이 코드에 문자가 빠져 있습니다. 저장한 목록에 있는 그대로 전체 코드를 입력하세요.",
     recovery_already_finished:
       "이 복구는 이미 완료되었습니다. 다른 창에서 완료되었을 수 있습니다. 새 비밀번호로 로그인하거나 다른 복구 코드를 입력하세요.",
-    recovery_enter_address: "Aster Mail 주소를 입력하세요.",
+    recovery_enter_address: "Aster 주소를 입력하세요.",
     recovery_password_changed: "새 비밀번호가 설정되었습니다.",
     recovery_codes_lost_body:
       "이 페이지가 새로 고쳐져 새 복구 코드를 다시 표시할 수 없습니다. 로그인한 후 보안 설정에서 새 복구 코드를 만드세요.",
@@ -10762,7 +10762,7 @@ export const ko = {
     reset_link_sent_title: "이메일을 확인하세요",
     resend_reset_link: "링크 다시 보내기",
     reset_link_sent_desc:
-      "이 계정에 인증된 복구 이메일이 있으면 Aster Mail이 재설정 링크를 보냈습니다. 링크는 30분 후에 만료됩니다. 이메일이 보이지 않으면 스팸 폴더를 확인하세요.",
+      "이 계정에 인증된 복구 이메일이 있으면 Aster이 재설정 링크를 보냈습니다. 링크는 30분 후에 만료됩니다. 이메일이 보이지 않으면 스팸 폴더를 확인하세요.",
     sending_reset_link: "재설정 링크 전송 중...",
     reset_your_password: "비밀번호 재설정",
     reset_choose_new_password: "계정의 새 비밀번호를 선택하세요.",
@@ -10779,7 +10779,7 @@ export const ko = {
     reset_remember_password:
       "비밀번호를 기억합니다",
     reset_lost_everything_warning:
-      "비밀번호나 복구 코드가 없으면 Aster Mail이 암호화 키를 잠금 해제할 수 없습니다. 재설정하면 새 키가 생성되며, 나중에 이전 비밀번호나 복구 코드를 찾지 않는 한 기존 메일은 읽을 수 없게 됩니다.",
+      "비밀번호나 복구 코드가 없으면 Aster이 암호화 키를 잠금 해제할 수 없습니다. 재설정하면 새 키가 생성되며, 나중에 이전 비밀번호나 복구 코드를 찾지 않는 한 기존 메일은 읽을 수 없게 됩니다.",
     reset_lost_everything_confirm:
       "기존 메일을 읽을 수 없게 된다는 것을 이해합니다",
     reset_lost_everything_confirm_required:
@@ -10812,16 +10812,16 @@ export const ko = {
     recovery_code_replaced:
       "이 코드는 교체한 이전 세트의 코드입니다. 가장 최근에 저장한 목록에서 코드를 입력하세요.",
     try_another_way: "다른 방법 사용",
-    recovery_email_label: "Aster Mail 주소",
+    recovery_email_label: "Aster 주소",
     recovery_domain_hint: "계정에 해당하는 도메인을 선택하세요.",
     recovery_code_label: "복구 코드",
     recovery_code_hint:
       "각 코드는 한 번만 사용할 수 있습니다. 코드 형식은 ASTER-XXXX-XXXX-XXXX-XXXX입니다.",
     change_account: "다른 주소 사용",
-    change_account_desc: "다른 Aster Mail 계정을 복구합니다.",
+    change_account_desc: "다른 Aster 계정을 복구합니다.",
     support_step_title: "고객 지원에 문의",
     support_step_desc:
-      "Aster Mail은 암호화된 데이터를 읽을 수 없으므로 복구 코드나 복구 이메일 없이는 누구도 잠금을 해제할 수 없습니다. 고객 지원이 계정을 확인하고 다음 단계를 안내합니다.",
+      "Aster은 암호화된 데이터를 읽을 수 없으므로 복구 코드나 복구 이메일 없이는 누구도 잠금을 해제할 수 없습니다. 고객 지원이 계정을 확인하고 다음 단계를 안내합니다.",
     support_email_action: "고객 지원에 이메일 보내기",
     support_help_center: "도움말 센터 열기",
     other_ways_title: "복구 방법 선택",
@@ -10830,12 +10830,12 @@ export const ko = {
     other_way_code_desc: "저장한 코드 중 하나를 입력하세요.",
     other_way_email_title: "복구 이메일로 재설정",
     other_way_email_desc:
-      "Aster Mail이 복구 이메일로 링크를 보내 새 비밀번호를 선택할 수 있게 합니다.",
+      "Aster이 복구 이메일로 링크를 보내 새 비밀번호를 선택할 수 있게 합니다.",
     other_way_none_title: "해당하는 항목이 없음",
     other_way_none_desc: "고객 지원에 문의하면 다음 단계를 안내해 드립니다.",
     reset_account_title: "복구 이메일로 재설정",
     reset_account_desc:
-      "Aster Mail이 복구 이메일로 링크를 보냅니다. 링크를 열어 새 비밀번호를 선택하세요. 이전 메일은 복구 코드나 이전 비밀번호로 잠금을 해제할 때까지 암호화된 상태로 유지됩니다.",
+      "Aster이 복구 이메일로 링크를 보냅니다. 링크를 열어 새 비밀번호를 선택하세요. 이전 메일은 복구 코드나 이전 비밀번호로 잠금을 해제할 때까지 암호화된 상태로 유지됩니다.",
     send_reset_link: "재설정 링크 보내기",
     print_codes: "인쇄",
     codes_copied: "코드를 복사했습니다.",
@@ -10920,7 +10920,7 @@ export const ko = {
     install_limit_sign_in: "로그인",
     install_limit_upgrade: "업그레이드",
     onboarding_address_label: "Aster 주소",
-    onboarding_address_subtitle: "메일을 보내고 받을 주소를 선택하세요. 주소는 나중에 더 추가할 수 있습니다.",
+    onboarding_address_subtitle: "주소를 선택하세요. 하나의 Aster 계정으로 모든 Aster 서비스를 이용할 수 있습니다.",
     install_limit_sign_in_desc: "이미 있는 계정을 사용합니다.",
     install_limit_upgrade_desc: "유료 요금제를 사용하면 이 기기에서 더 많은 계정을 만들 수 있습니다. 로그인한 다음 요금제를 선택하세요.",
     sign_up_temporarily_unavailable:

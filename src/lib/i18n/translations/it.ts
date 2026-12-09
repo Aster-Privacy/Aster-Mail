@@ -11259,7 +11259,7 @@ export const it = {
       "In questo codice mancano dei caratteri. Inserisci il codice completo come appare nel tuo elenco salvato.",
     recovery_already_finished:
       "Questo recupero è già terminato, forse in un'altra finestra. Accedi con la nuova password o inserisci un altro codice di recupero.",
-    recovery_enter_address: "Inserisci il tuo indirizzo Aster Mail.",
+    recovery_enter_address: "Inserisci il tuo indirizzo Aster.",
     recovery_password_changed: "La nuova password è impostata.",
     recovery_codes_lost_body:
       "Questa pagina è stata ricaricata, quindi i nuovi codici di recupero non possono più essere mostrati. Dopo aver effettuato l'accesso, crea un nuovo set di codici di recupero nelle impostazioni di sicurezza.",
@@ -11278,7 +11278,7 @@ export const it = {
     reset_link_sent_title: "Controlla la tua email",
     resend_reset_link: "Invia di nuovo il link",
     reset_link_sent_desc:
-      "Se questo account ha un'email di recupero verificata, Aster Mail vi ha inviato un link di reimpostazione. Il link scade tra 30 minuti. Se non vedi l'email, controlla la cartella spam.",
+      "Se questo account ha un'email di recupero verificata, Aster vi ha inviato un link di reimpostazione. Il link scade tra 30 minuti. Se non vedi l'email, controlla la cartella spam.",
     sending_reset_link: "Invio del link di reimpostazione...",
     reset_your_password: "Reimposta la tua password",
     reset_choose_new_password: "Scegli una nuova password per il tuo account.",
@@ -11295,7 +11295,7 @@ export const it = {
     reset_remember_password:
       "Ricordo la mia password",
     reset_lost_everything_warning:
-      "Senza la password o un codice di recupero, Aster Mail non può sbloccare le tue chiavi di crittografia. Il ripristino crea nuove chiavi e la posta esistente diventa illeggibile, a meno che in seguito tu non ritrovi la password precedente o un codice di recupero.",
+      "Senza la password o un codice di recupero, Aster non può sbloccare le tue chiavi di crittografia. Il ripristino crea nuove chiavi e la posta esistente diventa illeggibile, a meno che in seguito tu non ritrovi la password precedente o un codice di recupero.",
     reset_lost_everything_confirm:
       "Capisco che la mia posta esistente diventa illeggibile",
     reset_lost_everything_confirm_required:
@@ -11329,16 +11329,16 @@ export const it = {
     recovery_code_replaced:
       "Questo codice appartiene a un set precedente che hai sostituito. Inserisci un codice dall'elenco salvato più recente.",
     try_another_way: "Prova in un altro modo",
-    recovery_email_label: "Indirizzo Aster Mail",
+    recovery_email_label: "Indirizzo Aster",
     recovery_domain_hint: "Scegli il dominio del tuo account.",
     recovery_code_label: "Codice di recupero",
     recovery_code_hint:
       "Ogni codice funziona una volta sola. I codici hanno questo formato: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Usa un altro indirizzo",
-    change_account_desc: "Recupera un altro account Aster Mail.",
+    change_account_desc: "Recupera un altro account Aster.",
     support_step_title: "Contatta l'assistenza",
     support_step_desc:
-      "Aster Mail non può leggere i tuoi dati cifrati, quindi nessuno può sbloccarli senza un codice di recupero o la tua email di recupero. L'assistenza può controllare il tuo account e aiutarti con i passaggi successivi.",
+      "Aster non può leggere i tuoi dati cifrati, quindi nessuno può sbloccarli senza un codice di recupero o la tua email di recupero. L'assistenza può controllare il tuo account e aiutarti con i passaggi successivi.",
     support_email_action: "Scrivi all'assistenza",
     support_help_center: "Vai al centro assistenza",
     other_ways_title: "Scegli un metodo di recupero",
@@ -11347,13 +11347,13 @@ export const it = {
     other_way_code_desc: "Inserisci uno dei codici che hai salvato.",
     other_way_email_title: "Reimposta con la tua email di recupero",
     other_way_email_desc:
-      "Aster Mail invia un link alla tua email di recupero per farti scegliere una nuova password.",
+      "Aster invia un link alla tua email di recupero per farti scegliere una nuova password.",
     other_way_none_title: "Non ho nessuna di queste opzioni",
     other_way_none_desc:
       "Contatta l'assistenza e ti aiutiamo con i passaggi successivi.",
     reset_account_title: "Reimposta con la tua email di recupero",
     reset_account_desc:
-      "Aster Mail invia un link alla tua email di recupero. Aprilo per scegliere una nuova password. Le tue email precedenti restano crittografate finché non le sblocchi con un codice di recupero o con la password precedente.",
+      "Aster invia un link alla tua email di recupero. Aprilo per scegliere una nuova password. Le tue email precedenti restano crittografate finché non le sblocchi con un codice di recupero o con la password precedente.",
     send_reset_link: "Invia link di reimpostazione",
     print_codes: "Stampa",
     codes_copied: "Codici copiati.",
@@ -11440,7 +11440,7 @@ export const it = {
     install_limit_sign_in: "Accedi",
     install_limit_upgrade: "Aggiorna",
     onboarding_address_label: "Il tuo indirizzo Aster",
-    onboarding_address_subtitle: "Scegli l'indirizzo con cui invii e ricevi la posta. Puoi aggiungere altri indirizzi in seguito.",
+    onboarding_address_subtitle: "Scegli il tuo indirizzo. Un unico account Aster per tutti i servizi Aster.",
     install_limit_sign_in_desc: "Usa un account che hai già.",
     install_limit_upgrade_desc: "I piani a pagamento ti permettono di creare più account su questo dispositivo. Accedi, poi scegli un piano.",
     sign_up_temporarily_unavailable:

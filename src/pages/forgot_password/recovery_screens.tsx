@@ -169,7 +169,7 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
 
   const account_chip = (allow_change: boolean) =>
     flow.email ? (
-      <div className="mb-5">
+      <div className="mb-5 flex justify-center">
         <AccountChip
           email={flow.email}
           label={t("auth.change_account")}
@@ -211,6 +211,7 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
     children: ReactNode,
   ) => (
     <StepShell
+      centered
       key={step_key}
       step_key={step_key}
       subtitle={subtitle}
@@ -398,7 +399,7 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
           </OnboardingField>
           <OnboardingButton
             className="mt-5"
-            disabled={is_busy}
+            disabled={is_busy || !flow.recovery_code.trim()}
             is_loading={is_busy}
             onClick={() => void run(flow.handle_code_submit)}
           >
@@ -509,16 +510,18 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
         <>
           {account_chip(false)}
           <div className="flex w-full flex-col gap-3">
-            <div>
+            <OnboardingField
+              html_for="recovery_new_password"
+              label={t("auth.new_password_placeholder")}
+            >
               <InputWithEndContent
                 autoFocus
-                aria-label={t("auth.new_password_placeholder")}
                 autoComplete="new-password"
                 end_content={password_toggle(flow.is_password_visible, () =>
                   flow.set_is_password_visible(!flow.is_password_visible),
                 )}
+                id="recovery_new_password"
                 maxLength={128}
-                placeholder={t("auth.new_password_placeholder")}
                 status={flow.error ? "error" : "default"}
                 type={flow.is_password_visible ? "text" : "password"}
                 value={flow.password}
@@ -527,23 +530,29 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
                 }
               />
               <PasswordStrengthIndicator password={flow.password} />
-            </div>
-            <InputWithEndContent
-              aria-label={t("auth.confirm_password_placeholder")}
-              autoComplete="new-password"
-              end_content={password_toggle(flow.is_confirm_visible, () =>
-                flow.set_is_confirm_visible(!flow.is_confirm_visible),
-              )}
-              maxLength={128}
-              placeholder={t("auth.confirm_password_placeholder")}
-              status={flow.error ? "error" : "default"}
-              type={flow.is_confirm_visible ? "text" : "password"}
-              value={flow.confirm_password}
-              onChange={(event) =>
-                flow.set_confirm_password(clamp_password(event.target.value))
-              }
-              onKeyDown={on_enter(() => void run(flow.handle_password_submit))}
-            />
+            </OnboardingField>
+            <OnboardingField
+              html_for="recovery_confirm_password"
+              label={t("auth.confirm_password_placeholder")}
+            >
+              <InputWithEndContent
+                autoComplete="new-password"
+                end_content={password_toggle(flow.is_confirm_visible, () =>
+                  flow.set_is_confirm_visible(!flow.is_confirm_visible),
+                )}
+                id="recovery_confirm_password"
+                maxLength={128}
+                status={flow.error ? "error" : "default"}
+                type={flow.is_confirm_visible ? "text" : "password"}
+                value={flow.confirm_password}
+                onChange={(event) =>
+                  flow.set_confirm_password(clamp_password(event.target.value))
+                }
+                onKeyDown={on_enter(
+                  () => void run(flow.handle_password_submit),
+                )}
+              />
+            </OnboardingField>
           </div>
           {flow.needs_previous_password && (
             <Island className="mt-5 flex flex-col gap-3" padding="md">
