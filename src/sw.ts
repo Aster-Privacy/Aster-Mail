@@ -34,7 +34,8 @@ import { ignore_error } from "@/lib/ignore_error";
 import {
   type PushQuietHours,
   in_quiet_hours,
-  mail_notification_tag,
+  push_notification_tag,
+  sign_in_session_of,
 } from "@/lib/push_notify_policy";
 import {
   push_fallback_body,
@@ -293,11 +294,20 @@ self.addEventListener("push", (event: PushEvent) => {
         (!is_test &&
           data.type !== "reaction" &&
           (await push_has_muted_categories()));
+      const tag = push_notification_tag(data);
+
+      if (sign_in_session_of(data)) {
+        const shown = await self.registration
+          .getNotifications({ tag })
+          .catch(() => []);
+
+        if (shown.length > 0) return;
+      }
       const options: NotificationOptions & { renotify: boolean } = {
         body: await push_notification_body(data.type === "reaction"),
         icon: "/pwa-192x192.png",
         badge: "/favicon-32x32.png",
-        tag: mail_notification_tag(data.type, data.item_id),
+        tag,
         renotify: !silent,
         data: { url: safe_url },
         ...(silent ? { silent: true } : {}),

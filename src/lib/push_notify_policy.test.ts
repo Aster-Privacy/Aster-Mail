@@ -24,6 +24,8 @@ import {
   close_push_notifications,
   in_quiet_hours,
   mail_notification_tag,
+  push_notification_tag,
+  sign_in_session_of,
 } from "@/lib/push_notify_policy";
 
 const ITEM_ID = "0b6f1d1e-8c1a-4b7e-9f3a-2d4c5e6f7a8b";
@@ -35,6 +37,35 @@ describe("push notification policy", () => {
 
   it("tags a new mail push the same way the open page tags it", () => {
     expect(mail_notification_tag("new_mail", ITEM_ID)).toBe(`email-${ITEM_ID}`);
+  });
+
+  it("gives a sign-in alert and its notice mail one shared tag", () => {
+    const session_id = "5d1c2b3a-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+    const alert = { type: "login_alert", session_id, device: "desktop" };
+    const notice_mail = {
+      type: "new_mail",
+      item_id: ITEM_ID,
+      sign_in_notice: { session_id },
+    };
+
+    expect(push_notification_tag(alert)).toBe(`sign_in-${session_id}`);
+    expect(push_notification_tag(notice_mail)).toBe(
+      push_notification_tag(alert),
+    );
+    expect(sign_in_session_of(notice_mail)).toBe(session_id);
+  });
+
+  it("tags ordinary pushes by item", () => {
+    expect(push_notification_tag({ type: "new_mail", item_id: ITEM_ID })).toBe(
+      `email-${ITEM_ID}`,
+    );
+    expect(sign_in_session_of({ type: "new_mail", item_id: ITEM_ID })).toBe(
+      null,
+    );
+    expect(
+      sign_in_session_of({ type: "login_alert", session_id: "not an id" }),
+    ).toBe(null);
+    expect(push_notification_tag(null)).toBe("default");
   });
 
   it("keeps the reaction and fallback tags", () => {
@@ -53,7 +84,10 @@ describe("push notification policy", () => {
     expect(in_quiet_hours(quiet, new Date(2026, 0, 1, 7, 30))).toBe(false);
     expect(in_quiet_hours(quiet, new Date(2026, 0, 1, 12, 0))).toBe(false);
     expect(
-      in_quiet_hours({ ...quiet, enabled: false }, new Date(2026, 0, 1, 23, 15)),
+      in_quiet_hours(
+        { ...quiet, enabled: false },
+        new Date(2026, 0, 1, 23, 15),
+      ),
     ).toBe(false);
     expect(in_quiet_hours(null, new Date(2026, 0, 1, 23, 15))).toBe(false);
   });
@@ -66,10 +100,14 @@ describe("push notification policy", () => {
     };
 
     vi.stubGlobal("navigator", {
-      serviceWorker: { getRegistration: vi.fn().mockResolvedValue(registration) },
+      serviceWorker: {
+        getRegistration: vi.fn().mockResolvedValue(registration),
+      },
     });
 
-    await close_push_notifications([mail_notification_tag("new_mail", ITEM_ID)]);
+    await close_push_notifications([
+      mail_notification_tag("new_mail", ITEM_ID),
+    ]);
 
     expect(replaced.close).toHaveBeenCalledTimes(1);
     expect(unrelated.close).not.toHaveBeenCalled();
