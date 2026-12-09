@@ -986,6 +986,7 @@ async function ensure_loaded(): Promise<boolean> {
       dirty_chunks.clear();
       fully_built = false;
       serving_previous_build = false;
+      session_reconciled = false;
       last_build_ms = 0;
       build_checkpoint = null;
       built_stamp = null;
@@ -2432,8 +2433,9 @@ export function is_serving_previous_build(): boolean {
 
 export function is_index_settled(): boolean {
   if (!fully_built || build_in_progress) return false;
+  if (entries_map.size > 0) return true;
 
-  return entries_map.size > 0 || last_build_ms > 0;
+  return last_build_ms > 0 && session_reconciled;
 }
 
 // True when a build claims to be running but has made no progress for longer
