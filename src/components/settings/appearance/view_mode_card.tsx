@@ -20,13 +20,12 @@
 //
 import { PreviewOption } from "@/components/settings/appearance/app_preview";
 import {
-  ViewMockupPopup,
-  ViewMockupSplit,
-  ViewMockupFullpage,
-} from "@/components/settings/appearance/view_mode_mockups";
+  VIEW_PREVIEW_IMAGES,
+  type ViewPreviewMode,
+} from "@/components/settings/appearance/preview_images";
 
 interface ViewModeCardProps {
-  mode: "popup" | "split" | "fullpage";
+  mode: ViewPreviewMode;
   label: string;
   is_selected: boolean;
   on_select: () => void;
@@ -40,13 +39,11 @@ export function ViewModeCard({
 }: ViewModeCardProps) {
   return (
     <PreviewOption
+      dark_image={VIEW_PREVIEW_IMAGES[mode].dark}
+      image={VIEW_PREVIEW_IMAGES[mode].light}
       is_selected={is_selected}
       label={label}
       on_select={on_select}
-    >
-      {mode === "popup" && <ViewMockupPopup />}
-      {mode === "split" && <ViewMockupSplit />}
-      {mode === "fullpage" && <ViewMockupFullpage />}
-    </PreviewOption>
+    />
   );
 }
