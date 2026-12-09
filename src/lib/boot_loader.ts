@@ -30,13 +30,22 @@ export interface BootLoaderLabels {
   clear_cache: string;
 }
 
-export function boot_root_has_content(doc: Document = document): boolean {
-  const root = doc.getElementById(ROOT_ID);
+function current_document(): Document | undefined {
+  return typeof document === "undefined" ? undefined : document;
+}
+
+export function boot_root_has_content(
+  doc: Document | undefined = current_document(),
+): boolean {
+  const root = doc?.getElementById(ROOT_ID);
 
   return !!root && root.childElementCount > 0;
 }
 
-export function reveal_boot_fallback(doc: Document = document): boolean {
+export function reveal_boot_fallback(
+  doc: Document | undefined = current_document(),
+): boolean {
+  if (!doc) return false;
   const fallback = doc.getElementById(FALLBACK_ID);
 
   if (!fallback || !doc.getElementById(LOADER_ID)) return false;
@@ -47,9 +56,9 @@ export function reveal_boot_fallback(doc: Document = document): boolean {
 
 export function when_boot_root_has_content(
   run: () => void,
-  doc: Document = document,
+  doc: Document | undefined = current_document(),
 ): () => void {
-  if (boot_root_has_content(doc)) {
+  if (!doc || boot_root_has_content(doc)) {
     run();
 
     return () => {};
@@ -82,8 +91,9 @@ function set_text(doc: Document, id: string, text: string): void {
 
 export function localize_boot_loader(
   labels: BootLoaderLabels,
-  doc: Document = document,
+  doc: Document | undefined = current_document(),
 ): void {
+  if (!doc) return;
   const label = doc.getElementById("initial-loader-text");
   const first = label?.firstChild;
 

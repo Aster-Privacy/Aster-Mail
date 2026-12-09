@@ -21,7 +21,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   localize_boot_loader,
@@ -178,5 +178,32 @@ describe("boot loader dismissal", () => {
     expect(
       document.getElementById("initial-loader-hard-reset")!.textContent,
     ).toBe("Vider le cache");
+  });
+});
+
+describe("boot loader without a document", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("does nothing when the document is gone", () => {
+    vi.stubGlobal("document", undefined);
+    let dismissed = 0;
+
+    expect(() =>
+      when_boot_root_has_content(() => {
+        dismissed += 1;
+      }),
+    ).not.toThrow();
+    expect(dismissed).toBe(1);
+    expect(reveal_boot_fallback()).toBe(false);
+    expect(() =>
+      localize_boot_loader({
+        loading: "a",
+        stuck: "b",
+        reload: "c",
+        clear_cache: "d",
+      }),
+    ).not.toThrow();
   });
 });
