@@ -49,7 +49,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_i18n } from "@/lib/i18n/context";
-import { clamp_password } from "@/services/sanitize";
+import { clamp_password, get_new_password_error } from "@/services/sanitize";
 import {
   is_valid_second_factor_code,
   normalize_second_factor_code,
@@ -232,18 +232,13 @@ export function SecuritySection({
 
       return;
     }
-    if (new_password !== confirm_password) {
-      set_pw_error(t("settings.passwords_do_not_match"));
+    const new_password_error = get_new_password_error(
+      new_password,
+      confirm_password,
+    );
 
-      return;
-    }
-    if (new_password.length < 8) {
-      set_pw_error(t("settings.password_min_length"));
-
-      return;
-    }
-    if (new_password.length > 128) {
-      set_pw_error(t("settings.password_max_length"));
+    if (new_password_error) {
+      set_pw_error(t(new_password_error));
 
       return;
     }

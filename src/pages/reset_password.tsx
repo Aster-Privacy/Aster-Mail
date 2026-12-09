@@ -77,6 +77,7 @@ import {
 } from "@/services/crypto/recovery_pdf";
 import {
   clamp_password,
+  PASSWORD_MIN_LENGTH,
   PASSWORD_RULE_MESSAGE_KEYS,
   timing_safe_delay,
   validate_password_strength,
@@ -189,11 +190,9 @@ const PasswordStrengthIndicator = ({ password }: { password: string }) => {
     const suggestions: string[] = [];
 
     if (password.length >= 8) score++;
-    else suggestions.push(t("auth.use_8_characters"));
 
-    if (password.length >= 12) score++;
-    else if (password.length >= 8)
-      suggestions.push(t("auth.try_12_characters"));
+    if (password.length >= PASSWORD_MIN_LENGTH) score++;
+    else suggestions.push(t("auth.password_error_length_register"));
 
     if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
     else suggestions.push(t("auth.mix_case"));

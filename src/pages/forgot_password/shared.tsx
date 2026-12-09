@@ -27,6 +27,7 @@ import { use_should_reduce_motion } from "@/provider";
 import { use_i18n } from "@/lib/i18n/context";
 import { AccountPill } from "@/components/common/account_pill";
 import { get_initials, get_active_locale } from "@/lib/initials";
+import { PASSWORD_MIN_LENGTH } from "@/services/sanitize";
 import {
   get_avatar_color,
   get_avatar_key,
@@ -368,11 +369,9 @@ export const PasswordStrengthIndicator = ({
     const suggestions: string[] = [];
 
     if (password.length >= 8) score++;
-    else suggestions.push(t("auth.use_8_characters"));
 
-    if (password.length >= 12) score++;
-    else if (password.length >= 8)
-      suggestions.push(t("auth.try_12_characters"));
+    if (password.length >= PASSWORD_MIN_LENGTH) score++;
+    else suggestions.push(t("auth.password_error_length_register"));
 
     if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
     else suggestions.push(t("auth.mix_case"));

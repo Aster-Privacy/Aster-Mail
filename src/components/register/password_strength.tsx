@@ -20,6 +20,7 @@
 //
 import { use_i18n } from "@/lib/i18n/context";
 import { compute_password_strength_tier } from "@/services/password_strength_score";
+import { PASSWORD_MIN_LENGTH } from "@/services/sanitize";
 
 interface PasswordStrengthIndicatorProps {
   password: string;
@@ -38,9 +39,8 @@ export function PasswordStrengthIndicator({
     const level = compute_password_strength_tier(password);
     const suggestions: string[] = [];
 
-    if (password.length < 8) suggestions.push(t("auth.use_8_characters"));
-    else if (password.length < 12)
-      suggestions.push(t("auth.try_12_characters"));
+    if (password.length < PASSWORD_MIN_LENGTH)
+      suggestions.push(t("auth.password_error_length_register"));
 
     if (!(/[A-Z]/.test(password) && /[a-z]/.test(password)))
       suggestions.push(t("auth.mix_case"));
