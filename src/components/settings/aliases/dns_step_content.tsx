@@ -23,10 +23,17 @@ import type { DnsProvider } from "@/data/dns_providers";
 import type { StepStatus } from "./dns_checklist";
 import type { DnsRecord } from "@/services/api/domains";
 
-import { DnsRecordCard } from "./dns_record_card";
+import {
+  ArrowPathIcon,
+  CheckCircleIcon,
+  ChevronDownIcon,
+  ExclamationCircleIcon,
+} from "@heroicons/react/24/outline";
+import { SettingNote } from "@aster/ui";
+
+import { DnsRecordRows } from "./dns_record_rows";
 
 import { use_i18n } from "@/lib/i18n/context";
-import { EmailTag } from "@/components/ui/email_tag";
 
 interface WizardStep {
   id: string;
@@ -166,6 +173,52 @@ const STEP_ERROR_TIPS: Record<string, TranslationKey> = {
   dmarc: "settings.error_tip_dmarc",
 };
 
+function StepStatusLine({ status }: { status: StepStatus }) {
+  const { t } = use_i18n();
+
+  if (status === "verified") {
+    return (
+      <span
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent-color)]"
+        data-testid="dns-step-status"
+      >
+        <CheckCircleIcon className="h-4 w-4" />
+        {t("settings.domain_connect_status_found")}
+      </span>
+    );
+  }
+
+  if (status === "failed") {
+    return (
+      <span
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--color-warning,#d97706)]"
+        data-testid="dns-step-status"
+      >
+        <ExclamationCircleIcon className="h-4 w-4" />
+        {t("settings.domain_connect_status_missing")}
+      </span>
+    );
+  }
+
+  if (status === "checking") {
+    return (
+      <span
+        className="inline-flex items-center gap-1.5 text-[13px] text-txt-muted"
+        data-testid="dns-step-status"
+      >
+        <ArrowPathIcon className="h-4 w-4 animate-spin" />
+        {t("settings.domain_connect_status_checking")}
+      </span>
+    );
+  }
+
+  return (
+    <span className="text-[13px] text-txt-muted" data-testid="dns-step-status">
+      {t("settings.domain_connect_status_waiting")}
+    </span>
+  );
+}
+
 export function DnsStepContent({
   step,
   step_index,
@@ -187,101 +240,74 @@ export function DnsStepContent({
     ? provider_instructions.map((key) => t(key))
     : step.instructions;
 
+  const step_label = [
+    t("common.step_x_of_y", { current: step_index + 1, total: total_steps }),
+    step.optional ? t("settings.optional_step") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
-    <div>
-      <div className="mb-4">
-        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-          <span
-            className="text-xs font-medium px-2 py-0.5 rounded"
-            style={{
-              background:
-                "linear-gradient(to bottom, var(--accent-color), var(--accent-mix-b80, #2f68c5))",
-              color: "var(--accent-fg, #ffffff)",
-            }}
-          >
-            {t("common.step_x_of_y", {
-              current: step_index + 1,
-              total: total_steps,
-            })}
-          </span>
-          <span className="text-xs font-medium px-2 py-0.5 rounded bg-surf-tertiary text-txt-muted">
-            {step.subtitle}
-          </span>
-          {step.optional && (
-            <span className="text-xs font-medium px-2 py-0.5 rounded bg-surf-tertiary text-txt-muted">
-              {t("settings.optional_step")}
-            </span>
-          )}
-          {status === "verified" && (
-            <EmailTag
-              icon="check"
-              label={t("common.verified")}
-              size="sm"
-              variant="green"
-            />
-          )}
-          {status === "failed" && (
-            <EmailTag
-              icon="warning"
-              label={t("common.not_detected")}
-              size="sm"
-              variant="red"
-            />
-          )}
+    <div className="space-y-5">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <p className="text-[12px] font-medium text-txt-muted">{step_label}</p>
+          <StepStatusLine status={status} />
         </div>
-        <h4 className="text-base font-semibold text-txt-primary">
+        <h3 className="mt-1 text-[17px] font-semibold leading-6 text-txt-primary">
           {step.title}
-        </h4>
-        <p className="text-sm mt-1 text-txt-muted">{step.description}</p>
-      </div>
-
-      <div className="p-3 rounded-lg mb-4 bg-surf-tertiary border border-edge-secondary">
-        {provider && (
-          <p className="text-xs font-medium mb-2 text-txt-secondary">
-            {t("settings.instructions_for_provider", {
-              provider: provider.name,
-            })}
-          </p>
-        )}
-        <ol className="space-y-1.5">
-          {instructions.map((instruction, i) => (
-            <li key={i} className="flex items-start gap-2">
-              <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-medium mt-0.5 bg-surf-secondary text-txt-muted">
-                {i + 1}
-              </span>
-              <span className="text-sm text-txt-secondary">{instruction}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <div className="space-y-2 mb-4">
-        {records.map((record, index) => (
-          <DnsRecordCard
-            key={index}
-            domain={domain_name}
-            domain_id={domain_id ?? undefined}
-            provider={provider}
-            record={record}
-            on_record_replaced={on_record_replaced}
-          />
-        ))}
+        </h3>
       </div>
 
       {status === "failed" && (
-        <div className="flex items-start gap-2 p-3 rounded-lg text-sm bg-red-600">
-          <div>
-            <p className="font-medium text-white">
-              {t("settings.record_not_detected")}
-            </p>
-            {STEP_ERROR_TIPS[step.id] && (
-              <p className="mt-1 text-xs text-red-100">
-                {t(STEP_ERROR_TIPS[step.id])}
-              </p>
-            )}
-          </div>
-        </div>
+        <SettingNote tone="warning">
+          <span className="block font-medium">
+            {t("settings.record_not_detected")}
+          </span>
+          {STEP_ERROR_TIPS[step.id] && (
+            <span className="mt-0.5 block">{t(STEP_ERROR_TIPS[step.id])}</span>
+          )}
+        </SettingNote>
       )}
+
+      <section>
+        <div className="space-y-3">
+          {records.map((record, index) => (
+            <DnsRecordRows
+              key={`${record.purpose}-${record.record_type}-${index}`}
+              domain={domain_name}
+              domain_id={domain_id ?? undefined}
+              provider={provider}
+              record={record}
+              on_record_replaced={on_record_replaced}
+            />
+          ))}
+        </div>
+      </section>
+
+      <details className="group">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium text-[var(--accent-color)] [&::-webkit-details-marker]:hidden">
+          {provider
+            ? t("settings.instructions_for_provider", {
+                provider: provider.name,
+              })
+            : t("settings.domain_connect_how_to")}
+          <ChevronDownIcon className="h-3.5 w-3.5 flex-shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
+        <ol className="mt-3 space-y-1.5">
+          {instructions.map((instruction, i) => (
+            <li
+              key={i}
+              className="flex items-start gap-2.5 text-[13px] leading-5 text-txt-secondary"
+            >
+              <span className="w-4 flex-shrink-0 text-end tabular-nums text-txt-muted">
+                {i + 1}.
+              </span>
+              <span>{instruction}</span>
+            </li>
+          ))}
+        </ol>
+      </details>
     </div>
   );
 }

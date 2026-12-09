@@ -51,6 +51,9 @@ vi.mock("@/components/ui/modal", () => ({
   ModalTitle: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
+  ModalDescription: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
   ModalBody: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
@@ -59,22 +62,32 @@ vi.mock("@/components/ui/modal", () => ({
   ),
 }));
 
-vi.mock("@aster/ui", () => ({
-  Button: ({
-    children,
-    onClick,
-    disabled,
-  }: {
-    children: React.ReactNode;
-    onClick?: () => void;
-    disabled?: boolean;
-  }) => (
-    <button disabled={disabled} onClick={onClick}>
-      {children}
-    </button>
-  ),
-  Input: () => <input />,
-}));
+vi.mock("@aster/ui", () => {
+  const pass_through = ({ children }: { children?: React.ReactNode }) => (
+    <div>{children}</div>
+  );
+
+  return {
+    PillButton: ({
+      children,
+      onClick,
+      disabled,
+    }: {
+      children: React.ReactNode;
+      onClick?: () => void;
+      disabled?: boolean;
+    }) => (
+      <button disabled={disabled} onClick={onClick}>
+        {children}
+      </button>
+    ),
+    Input: () => <input />,
+    Island: pass_through,
+    SettingNote: pass_through,
+    FieldLabel: pass_through,
+    FieldHint: pass_through,
+  };
+});
 
 vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: React.ReactNode }) => (
@@ -188,7 +201,7 @@ async function open_wizard() {
 async function click_verify() {
   const button = Array.from(container.querySelectorAll("button")).find(
     (candidate) =>
-      candidate.textContent?.includes("settings.verify_all_records"),
+      candidate.textContent?.includes("settings.domain_connect_check_now"),
   );
 
   expect(button).toBeDefined();
@@ -275,8 +288,10 @@ describe("DomainSetupWizard automatic checks", () => {
     await click_verify();
 
     expect(get_domain_health.mock.calls.length).toBeGreaterThan(1);
-    expect(status_of("verification")).toBe("verified");
-    for (const key of CHECKED_KEYS) expect(status_of(key)).toBe("verified");
+    expect(container.textContent).toContain(
+      "settings.domain_connect_done_title",
+    );
+    expect(status_of("verification")).toBeNull();
   });
 
   it("still applies a fresh health result after a manual check", async () => {

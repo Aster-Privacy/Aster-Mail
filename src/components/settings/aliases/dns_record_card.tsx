@@ -31,7 +31,7 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { describe_record_host, type DnsProvider } from "@/data/dns_providers";
 import { DkimShortKeyAction } from "@/components/settings/aliases/dkim_short_key_action";
 
-const CAVEAT_KEYS: Record<string, TranslationKey> = {
+export const CAVEAT_KEYS: Record<string, TranslationKey> = {
   mx_replaces_existing: "common.dns_caveat_mx_replaces_existing",
   spf_single_record_other_senders:
     "common.dns_caveat_spf_single_record_other_senders",
@@ -39,7 +39,7 @@ const CAVEAT_KEYS: Record<string, TranslationKey> = {
   dkim_long_value: "common.dns_caveat_dkim_long_value",
 };
 
-const DNS_TXT_STRING_LIMIT = 255;
+export const DNS_TXT_STRING_LIMIT = 255;
 
 interface DnsRecordCardProps {
   record: DnsRecord;

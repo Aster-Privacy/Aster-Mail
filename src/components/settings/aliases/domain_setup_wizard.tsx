@@ -29,10 +29,15 @@ import {
   ArrowRightIcon,
   ArrowLeftIcon,
   ArrowPathIcon,
-  CheckCircleIcon,
-  ExclamationTriangleIcon,
+  CheckIcon,
 } from "@heroicons/react/24/outline";
-import { Button, Input } from "@aster/ui";
+import {
+  FieldHint,
+  FieldLabel,
+  Input,
+  PillButton,
+  SettingNote,
+} from "@aster/ui";
 
 import {
   DnsChecklist,
@@ -51,6 +56,7 @@ import {
   Modal,
   ModalHeader,
   ModalTitle,
+  ModalDescription,
   ModalBody,
   ModalFooter,
 } from "@/components/ui/modal";
@@ -437,6 +443,13 @@ export function DomainSetupWizard({
   );
   const is_last_step = current_step === wizard_steps.length - 1;
   const is_first_step = current_step === 0;
+  const input_validation = domain_input
+    ? validate_domain_name(domain_input)
+    : null;
+  const input_error =
+    input_validation && !input_validation.valid
+      ? t(input_validation.error_key ?? "settings.invalid_domain")
+      : null;
 
   if (mode === "input") {
     return (
@@ -444,7 +457,7 @@ export function DomainSetupWizard({
         close_on_overlay={false}
         is_open={is_open}
         on_close={on_close}
-        size="xl"
+        size="lg"
       >
         <ModalHeader>
           <ModalTitle>
@@ -452,67 +465,85 @@ export function DomainSetupWizard({
               ? t("settings.domain_limit_reached")
               : t("settings.add_custom_domain")}
           </ModalTitle>
+          {!at_limit && (
+            <ModalDescription>
+              {t("settings.domain_connect_intro")}
+            </ModalDescription>
+          )}
         </ModalHeader>
 
-        <ModalBody>
+        <ModalBody className="space-y-5 px-6">
           {at_limit ? (
-            <div>
-              <p className="text-sm text-txt-secondary mb-4">
+            <div className="space-y-2">
+              <p className="text-[14px] text-txt-secondary">
                 {t("settings.domain_limit_all_used", { count: max_domains })}
               </p>
-              <p className="text-sm text-txt-muted">
+              <p className="text-[13px] text-txt-muted">
                 {t("settings.upgrade_plan_more_domains")}
               </p>
             </div>
           ) : (
-            <div>
-              <label
-                className="text-sm font-medium block mb-2 text-txt-primary"
-                htmlFor="domain-name"
-              >
-                {t("settings.domain_name_label")}
-              </label>
-              <Input
-                autoFocus
-                id="domain-name"
-                placeholder={t("settings.enter_domain_placeholder")}
-                value={domain_input}
-                onChange={(e) =>
-                  set_domain_input(
-                    apply_input_transform(e.target, (v) =>
-                      v.toLowerCase().trim(),
-                    ),
-                  )
-                }
-                onKeyDown={(e) =>
-                  e["key"] === "Enter" && !is_composing(e) && handle_add()
-                }
-              />
-              {domain_input && !validate_domain_name(domain_input).valid && (
-                <p className="text-xs mt-1.5 text-red-500">
-                  {t(
-                    validate_domain_name(domain_input).error_key ??
-                      "settings.invalid_domain",
-                  )}
-                </p>
-              )}
-              <p className="text-xs mt-2 text-txt-muted">
-                {t("settings.domain_without_www_note")}
+            <>
+              <div>
+                <FieldLabel htmlFor="domain-name">
+                  {t("settings.domain_name_label")}
+                </FieldLabel>
+                <Input
+                  autoFocus
+                  aria-invalid={!!input_error}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  id="domain-name"
+                  inputMode="url"
+                  placeholder={t("settings.enter_domain_placeholder")}
+                  size="lg"
+                  spellCheck={false}
+                  status={input_error ? "error" : "default"}
+                  value={domain_input}
+                  onChange={(e) =>
+                    set_domain_input(
+                      apply_input_transform(e.target, (v) =>
+                        v.toLowerCase().trim(),
+                      ),
+                    )
+                  }
+                  onKeyDown={(e) =>
+                    e["key"] === "Enter" && !is_composing(e) && handle_add()
+                  }
+                />
+                {input_error ? (
+                  <p
+                    className="mt-1.5 text-[12px]"
+                    role="alert"
+                    style={{ color: "var(--color-danger, #ef4444)" }}
+                  >
+                    {input_error}
+                  </p>
+                ) : (
+                  <FieldHint className="mt-1.5">
+                    {t("settings.domain_without_www_note")}
+                  </FieldHint>
+                )}
+              </div>
+
+              <p className="text-[13px] text-txt-muted">
+                {t("settings.domain_connect_no_domain")}{" "}
+                <button
+                  className="font-medium text-[var(--accent-color)] hover:underline"
+                  type="button"
+                  onClick={() => {
+                    on_close();
+                    window.dispatchEvent(
+                      new CustomEvent("aster:open-domain-purchase"),
+                    );
+                  }}
+                >
+                  {t("settings.domain_connect_buy_link")}
+                </button>
               </p>
-              <button
-                className="text-xs mt-1.5 font-medium text-[var(--accent-color)] hover:underline transition-colors"
-                type="button"
-                onClick={() => {
-                  on_close();
-                  window.dispatchEvent(
-                    new CustomEvent("aster:open-domain-purchase"),
-                  );
-                }}
-              >
-                {t("settings.domain_purchase_dont_have")}
-              </button>
+
               {turnstile_required && (
-                <div className="flex justify-center mt-4">
+                <div className="flex justify-center">
                   <TurnstileWidget
                     ref={turnstile_ref}
                     on_expire={() => set_captcha_token(null)}
@@ -520,19 +551,19 @@ export function DomainSetupWizard({
                   />
                 </div>
               )}
-            </div>
+            </>
           )}
 
-          {error && <p className="text-sm text-red-500 mt-4">{error}</p>}
+          {error && <SettingNote tone="warning">{error}</SettingNote>}
         </ModalBody>
 
         <ModalFooter>
-          <Button variant={at_limit ? "outline" : "ghost"} onClick={on_close}>
+          <PillButton variant="ghost" onClick={on_close}>
             {t("common.cancel")}
-          </Button>
+          </PillButton>
           {at_limit ? (
-            <Button
-              variant="depth"
+            <PillButton
+              variant="filled"
               onClick={() => {
                 on_close();
                 window.dispatchEvent(
@@ -541,27 +572,25 @@ export function DomainSetupWizard({
               }}
             >
               {t("common.upgrade_plan")}
-            </Button>
+            </PillButton>
           ) : (
-            <Button
+            <PillButton
               disabled={
                 saving ||
                 !domain_input ||
-                !validate_domain_name(domain_input).valid ||
+                !!input_error ||
                 (turnstile_required && !captcha_token)
               }
-              variant="depth"
+              trailing={
+                saving ? undefined : (
+                  <ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />
+                )
+              }
+              variant="filled"
               onClick={handle_add}
             >
-              {saving ? (
-                t("common.adding")
-              ) : (
-                <>
-                  {t("common.continue")}
-                  <ArrowRightIcon className="w-4 h-4 ms-1 rtl:-scale-x-100" />
-                </>
-              )}
-            </Button>
+              {saving ? t("common.adding") : t("common.continue")}
+            </PillButton>
           )}
         </ModalFooter>
       </Modal>
@@ -576,125 +605,152 @@ export function DomainSetupWizard({
     title: s.title,
     record_type: s.record_type,
     status: visible_statuses[i],
+    optional: s.optional,
   }));
 
+  const checklist_props = {
+    active_step: current_step,
+    disabled: is_verifying,
+    on_step_click: set_current_step,
+    steps: checklist_steps,
+  };
+
   return (
-    <Modal is_open={is_open} on_close={on_close} size="2xl">
+    <Modal is_open={is_open} on_close={on_close} size="xl">
       <ModalHeader>
         <ModalTitle>
-          {t("settings.configure_dns_for", { domain: domain_name })}
+          {t("settings.domain_connect_title", { domain: domain_name })}
         </ModalTitle>
       </ModalHeader>
 
-      <ModalBody>
-        <div>
-          <p className="text-[13px] text-txt-muted mb-4">
-            {t("settings.configure_dns_description")}
-          </p>
+      <ModalBody className="px-6">
+        {!all_verified && (
           <div className="mb-4">
-            <DnsChecklist
-              active_step={current_step}
-              disabled={is_verifying}
-              layout="horizontal"
-              on_step_click={set_current_step}
-              steps={checklist_steps}
-            />
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current_step}
-              animate={{ opacity: 1, x: 0 }}
-              exit={reduce_motion ? { opacity: 0 } : { opacity: 0, x: -8 }}
-              initial={reduce_motion ? false : { opacity: 0, x: 8 }}
-              transition={{
-                duration: reduce_motion ? 0 : 0.15,
-                ease: "easeOut",
-              }}
-            >
-              <DnsStepContent
-                domain_id={domain_id}
-                domain_name={domain_name}
-                on_record_replaced={handle_record_replaced}
-                provider={detected_provider}
-                records={step_records}
-                status={visible_statuses[current_step]}
-                step={step}
-                step_index={current_step}
-                total_steps={wizard_steps.length}
-              />
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {verification_message && (
-          <div
-            className="flex items-start gap-2 p-3 rounded-lg text-sm mt-4"
-            style={{
-              backgroundColor: all_verified
-                ? "rgba(22, 163, 74, 0.1)"
-                : "var(--bg-tertiary)",
-              border: `1px solid ${all_verified ? "#16a34a" : "var(--border-secondary)"}`,
-            }}
-          >
-            {all_verified ? (
-              <CheckCircleIcon className="w-5 h-5 flex-shrink-0 text-green-500 mt-0.5" />
-            ) : any_checked ? (
-              <ExclamationTriangleIcon className="w-5 h-5 flex-shrink-0 text-yellow-500 mt-0.5" />
-            ) : null}
-            <div>
-              <p className="text-txt-primary">{verification_message}</p>
-              {!all_verified && any_checked && (
-                <p className="mt-1 text-xs text-txt-muted">
-                  {t("settings.dns_propagation_close_note")}
-                </p>
-              )}
-            </div>
+            <DnsChecklist {...checklist_props} />
           </div>
         )}
+        <div>
+          <div className="min-w-0 space-y-4">
+            {all_verified ? (
+              <div className="flex flex-col items-center px-4 py-10 text-center">
+                <span
+                  className="flex h-12 w-12 items-center justify-center rounded-full"
+                  style={{ backgroundColor: "var(--accent-color)" }}
+                >
+                  <CheckIcon
+                    className="h-6 w-6"
+                    strokeWidth={2.5}
+                    style={{ color: "var(--accent-fg, #ffffff)" }}
+                  />
+                </span>
+                <h3 className="mt-4 text-[17px] font-semibold text-txt-primary">
+                  {t("settings.domain_connect_done_title", {
+                    domain: domain_name,
+                  })}
+                </h3>
+                <p className="mt-1 max-w-sm text-[13px] leading-5 text-txt-muted">
+                  {t("settings.domain_connect_done_body")}
+                </p>
+              </div>
+            ) : (
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={current_step}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  initial={reduce_motion ? false : { opacity: 0 }}
+                  transition={{
+                    duration: reduce_motion ? 0 : 0.12,
+                    ease: "easeOut",
+                  }}
+                >
+                  <DnsStepContent
+                    domain_id={domain_id}
+                    domain_name={domain_name}
+                    on_record_replaced={handle_record_replaced}
+                    provider={detected_provider}
+                    records={step_records}
+                    status={visible_statuses[current_step]}
+                    step={step}
+                    step_index={current_step}
+                    total_steps={wizard_steps.length}
+                  />
+                </motion.div>
+              </AnimatePresence>
+            )}
+
+            {verification_message && !all_verified && (
+              <SettingNote tone="muted">
+                <span className="block">{verification_message}</span>
+                {any_checked && (
+                  <span className="mt-0.5 block">
+                    {t("settings.dns_propagation_close_note")}
+                  </span>
+                )}
+              </SettingNote>
+            )}
+          </div>
+        </div>
       </ModalBody>
 
-      <ModalFooter className="flex-col items-stretch">
-        <Button
-          className="w-full"
-          disabled={is_verifying}
-          variant="depth"
-          onClick={run_verification}
-        >
-          {is_verifying ? (
-            <ArrowPathIcon className="w-4 h-4 me-1.5 animate-spin" />
-          ) : (
-            <ArrowPathIcon className="w-4 h-4 me-1.5" />
-          )}
-          {is_verifying
-            ? t("common.checking")
-            : t("settings.verify_all_records")}
-        </Button>
-        {!all_verified && (
-          <p className="text-xs text-center mt-1.5 text-txt-muted">
-            {t("settings.domain_health_auto_checking")}
+      <ModalFooter className="flex-wrap items-center justify-between gap-3">
+        {all_verified ? (
+          <p className="min-w-0 flex-1 text-[12px] text-txt-muted">
+            {t("settings.domain_connect_saved_note")}
           </p>
+        ) : (
+          <PillButton
+            disabled={is_verifying}
+            leading={
+              <ArrowPathIcon
+                className={`h-4 w-4 ${is_verifying ? "animate-spin" : ""}`}
+              />
+            }
+            variant="ghost"
+            onClick={run_verification}
+          >
+            {is_verifying
+              ? t("common.checking")
+              : t("settings.domain_connect_check_now")}
+          </PillButton>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-y-2 w-full mt-2">
-          <Button
-            disabled={is_first_step || is_verifying}
-            variant="outline"
-            onClick={() => set_current_step((s) => s - 1)}
-          >
-            <ArrowLeftIcon className="w-4 h-4 me-1 rtl:-scale-x-100" />
-            {t("common.previous")}
-          </Button>
-          <p className="order-first w-full text-center text-xs text-txt-muted sm:order-none sm:w-auto sm:flex-1 sm:px-3">
-            {t("common.dns_propagation_note")}
-          </p>
-          <Button
-            disabled={is_last_step || is_verifying}
-            variant="outline"
-            onClick={handle_next}
-          >
-            {t("common.next")}
-            <ArrowRightIcon className="w-4 h-4 ms-1 rtl:-scale-x-100" />
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {all_verified ? (
+            <PillButton variant="filled" onClick={on_close}>
+              {t("common.done")}
+            </PillButton>
+          ) : (
+            <>
+              <PillButton
+                disabled={is_first_step || is_verifying}
+                leading={<ArrowLeftIcon className="h-4 w-4 rtl:-scale-x-100" />}
+                variant="ghost"
+                onClick={() => set_current_step((s) => s - 1)}
+              >
+                {t("common.back")}
+              </PillButton>
+              {is_last_step ? (
+                <PillButton
+                  disabled={is_verifying}
+                  variant="filled"
+                  onClick={on_close}
+                >
+                  {t("settings.domain_connect_finish_later")}
+                </PillButton>
+              ) : (
+                <PillButton
+                  disabled={is_verifying}
+                  trailing={
+                    <ArrowRightIcon className="h-4 w-4 rtl:-scale-x-100" />
+                  }
+                  variant="filled"
+                  onClick={handle_next}
+                >
+                  {t("common.next")}
+                </PillButton>
+              )}
+            </>
+          )}
         </div>
       </ModalFooter>
     </Modal>
