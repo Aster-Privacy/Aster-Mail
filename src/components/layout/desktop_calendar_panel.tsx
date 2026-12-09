@@ -35,7 +35,7 @@ import {
   PlusIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import { Button, Tooltip } from "@aster/ui";
+import { Button, Spinner, Tooltip } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { use_escape_layer } from "@/lib/overlay_layer_stack";
@@ -84,7 +84,6 @@ import {
   initial_scroll_minute,
   layout_day,
   next_draft_start,
-  type DayLayout,
 } from "@/components/layout/desktop_calendar_timeline_layout";
 import {
   AllDayStrip,
@@ -203,91 +202,14 @@ function PanelHeader({ on_close, on_new_event }: PanelHeaderProps) {
   );
 }
 
-const SKELETON_LAYOUT: DayLayout = { all_day: [], timed: [] };
-const SKELETON_EVENT_DAYS: ReadonlySet<string> = new Set();
-const SKELETON_BLOCKS = [
-  { offset: 60, length: 60 },
-  { offset: 150, length: 30 },
-  { offset: 210, length: 90 },
-] as const;
-
-function skeleton_placeholders(scroll_minute: number): DraftRange[] {
-  const base = Math.floor(scroll_minute / 30) * 30;
-
-  return SKELETON_BLOCKS.map(({ offset, length }) => {
-    const start_minute = Math.min(MINUTES_PER_DAY - length, base + offset);
-
-    return { start_minute, end_minute: start_minute + length };
-  });
-}
-
-function ignore() {}
-
-function AgendaSkeleton() {
-  const { language } = use_i18n();
-  const { preferences } = use_preferences();
-  const now = use_now(true);
-  const today = useMemo(() => start_of_day(now), [now]);
-  const [is_month_open] = useState(read_month_open);
-  const week_start = week_start_day_index(preferences.calendar_week_starts_on);
-  const formatters = use_formatters(language, preferences.time_format);
-  const inert_ref = useCallback((node: HTMLDivElement | null) => {
-    node?.setAttribute("inert", "");
-  }, []);
-  const scroll_minute = initial_scroll_minute(
-    SKELETON_LAYOUT,
-    true,
-    now,
-    today,
-  );
-
+function AgendaLoading() {
   return (
     <div
-      ref={inert_ref}
       aria-busy="true"
-      aria-hidden="true"
-      className="relative flex min-h-0 flex-1 flex-col"
-      data-testid="desktop_calendar_skeleton"
+      className="flex flex-1 items-center justify-center"
+      data-testid="desktop_calendar_loading"
     >
-      <DayNavigator
-        formatters={formatters}
-        is_month_open={is_month_open}
-        on_step={ignore}
-        on_today={ignore}
-        on_toggle_month={ignore}
-        selected={today}
-      />
-      {is_month_open && (
-        <div className="flex-shrink-0 pb-2">
-          <MiniMonth
-            anchor={today}
-            event_days={SKELETON_EVENT_DAYS}
-            formatters={formatters}
-            on_anchor_change={ignore}
-            on_select={ignore}
-            selected={today}
-            today={today}
-            week_start={week_start}
-          />
-        </div>
-      )}
-      <div className="h-px flex-shrink-0 bg-[var(--border-secondary)]" />
-      <DayTimeline
-        is_today
-        color_of={() => ""}
-        day={today}
-        draft={null}
-        draft_color=""
-        draft_title=""
-        formatters={formatters}
-        layout={SKELETON_LAYOUT}
-        now={now}
-        on_draft={ignore}
-        on_draft_preview={ignore}
-        on_open={ignore}
-        placeholders={skeleton_placeholders(scroll_minute)}
-        scroll_minute={scroll_minute}
-      />
+      <Spinner size="md" />
     </div>
   );
 }
@@ -1047,7 +969,7 @@ function AgendaBody({
       ?.focus();
   }, [selected_event]);
 
-  if (agenda.status === "loading") return <AgendaSkeleton />;
+  if (agenda.status === "loading") return <AgendaLoading />;
   if (agenda.status === "failed") {
     return (
       <Notice
@@ -1274,7 +1196,7 @@ export function DesktopCalendarPanel({
 
   if (has_opened) {
     if (gate === "loading") {
-      body = <AgendaSkeleton />;
+      body = <AgendaLoading />;
     } else if (gate === "signed_out") {
       body = (
         <Notice

@@ -274,7 +274,6 @@ interface DayTimelineProps {
   layout: DayLayout;
   scroll_minute: number;
   scroll_token?: number;
-  placeholders?: readonly DraftRange[];
   bottom_inset?: number;
   formatters: TimelineFormatters;
   draft: DraftRange | null;
@@ -300,7 +299,6 @@ export function DayTimeline({
   layout,
   scroll_minute,
   scroll_token = 0,
-  placeholders,
   bottom_inset = 0,
   formatters,
   draft,
@@ -506,21 +504,6 @@ export function DayTimeline({
                 />
               ))}
             </ul>
-            {placeholders?.map((range) => (
-              <span
-                key={range.start_minute}
-                aria-hidden="true"
-                className="calendar_panel_skeleton absolute inset-x-0"
-                data-testid="desktop_calendar_skeleton_block"
-                style={{
-                  top: minute_to_offset(range.start_minute) + 1,
-                  height: Math.max(
-                    18,
-                    minute_to_offset(range.end_minute - range.start_minute) - 3,
-                  ),
-                }}
-              />
-            ))}
             {draft && (
               <div
                 aria-hidden="true"

@@ -2855,30 +2855,6 @@ button.press_scale:active {
   background-clip: content-box;
 }
 
-.calendar_panel_skeleton {
-  border-radius: var(--calendar_event_radius, 6px);
-  background-color: color-mix(in srgb, var(--text-primary) 7%, transparent);
-  background-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--text-primary) 6%, transparent) 50%,
-    transparent 100%
-  );
-  background-size: 50% 100%;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  animation: calendar_panel_skeleton_sweep 1.6s ease-in-out infinite;
-}
-
-@keyframes calendar_panel_skeleton_sweep {
-  0% {
-    background-position: -50% 0;
-  }
-  100% {
-    background-position: 150% 0;
-  }
-}
-
 .calendar_panel_now_label {
   color: var(--calendar_now_line, var(--accent-color));
 }
@@ -2886,11 +2862,6 @@ button.press_scale:active {
 @media (prefers-reduced-motion: reduce) {
   .calendar_panel_event {
     transition: none;
-  }
-
-  .calendar_panel_skeleton {
-    animation: none;
-    background-image: none;
   }
 }
 
