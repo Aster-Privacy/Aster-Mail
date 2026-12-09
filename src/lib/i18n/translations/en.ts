@@ -653,6 +653,9 @@ export const en: Translations = {
     billing_alert_body_days:
       "Your payment didn't go through. Your access will be limited in {{days}} days.",
     billing_alert_action: "Pay",
+    billing_confirm_body:
+      "Your bank needs you to approve your next payment. Approve it to keep your plan active.",
+    billing_confirm_action: "Approve payment",
     dismiss: "Dismiss",
     web_sandbox_off_title: "Web content runs without the system sandbox",
     web_sandbox_off_body:
@@ -3954,6 +3957,12 @@ export const en: Translations = {
       "Your bank does not support this payment. Many prepaid cards cannot be used for a subscription. Try a debit or credit card, or pay with crypto below.",
     card_declined_contact_bank:
       "Your bank declined the payment without telling us why. Contact your bank, or pay with crypto below.",
+    card_declined_authentication_required:
+      "Your bank asked you to approve the payment, and it was not approved. Try again and approve it when your bank asks, or pay with crypto below.",
+    card_declined_try_again:
+      "Your bank could not process the payment at the time. Wait a few minutes and try again, or pay with crypto below.",
+    card_declined_limit_exceeded:
+      "The payment was over your card's spending limit. Ask your bank to raise the limit, use another card, or pay with crypto below.",
     checkout_decline_insufficient_funds:
       "Your bank declined the payment because the account does not have enough funds. Nothing was charged. Try another card or payment method.",
     checkout_decline_expired_card:
@@ -3966,6 +3975,8 @@ export const en: Translations = {
       "Your bank declined the payment. Nothing was charged. Try another card or payment method, or ask your bank to approve the payment and try again.",
     checkout_decline_try_again:
       "Your bank could not process the payment right now. Nothing was charged. Wait a moment, then try again.",
+    checkout_decline_limit_exceeded:
+      "This payment is over your card's spending limit. Nothing was charged. Ask your bank to raise the limit, or try another card or payment method.",
     checkout_decline_switch_card:
       "Pay with a card instead",
     checkout_decline_switch_wallet:

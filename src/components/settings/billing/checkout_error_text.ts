@@ -48,10 +48,33 @@ const SERVER_CODE_KEYS: Record<string, TranslationKey> = {
   SPECIAL_OFFER_UNAVAILABLE: "settings.special_offer_unavailable",
 };
 
+const DECLINE_REASON_KEYS: Record<string, TranslationKey> = {
+  insufficient_funds: "settings.checkout_decline_insufficient_funds",
+  expired_card: "settings.checkout_decline_expired_card",
+  card_details: "settings.checkout_decline_card_details",
+  card_not_supported: "settings.checkout_decline_card_not_supported",
+  authentication_required: "settings.checkout_sca_required",
+  try_again: "settings.checkout_decline_try_again",
+  limit_exceeded: "settings.checkout_decline_limit_exceeded",
+  contact_bank: "settings.checkout_decline_contact_bank",
+};
+
 export function checkout_error_text(
   t: Translate,
   server_code?: string | null,
+  decline_reason?: string | null,
 ): string {
+  if (server_code === "CARD_DECLINED" && decline_reason) {
+    const decline_key = Object.prototype.hasOwnProperty.call(
+      DECLINE_REASON_KEYS,
+      decline_reason,
+    )
+      ? DECLINE_REASON_KEYS[decline_reason]
+      : undefined;
+
+    if (decline_key) return t(decline_key);
+  }
+
   const key = server_code
     ? (SERVER_CODE_KEYS[server_code] ?? promo_server_code_key(server_code))
     : undefined;

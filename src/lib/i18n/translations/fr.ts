@@ -663,6 +663,9 @@ export const fr = {
     billing_alert_body_days:
       "Votre paiement n'a pas abouti. Votre accès sera limité dans {{days}} jours.",
     billing_alert_action: "Payer",
+    billing_confirm_body:
+      "Votre banque vous demande d'approuver votre prochain paiement. Approuvez-le pour garder votre forfait actif.",
+    billing_confirm_action: "Approuver le paiement",
     dismiss: "Ignorer",
     web_sandbox_off_title: "Le contenu web s'exécute sans le bac à sable du système",
     web_sandbox_off_body:
@@ -8654,6 +8657,12 @@ export const fr = {
       "Votre banque ne prend pas en charge ce paiement. Beaucoup de cartes prépayées ne peuvent pas servir à un abonnement. Essayez une carte de débit ou de crédit, ou payez en crypto ci-dessous.",
     card_declined_contact_bank:
       "Votre banque a refusé le paiement sans nous en donner la raison. Contactez votre banque ou payez en crypto ci-dessous.",
+    card_declined_authentication_required:
+      "Votre banque vous a demandé d'approuver le paiement, et il n'a pas été approuvé. Réessayez et approuvez-le lorsque votre banque le demande, ou payez en crypto ci-dessous.",
+    card_declined_try_again:
+      "Votre banque n'a pas pu traiter le paiement à ce moment-là. Attendez quelques minutes et réessayez, ou payez en crypto ci-dessous.",
+    card_declined_limit_exceeded:
+      "Le paiement a dépassé le plafond de dépenses de votre carte. Demandez à votre banque d'augmenter le plafond, utilisez une autre carte ou payez en crypto ci-dessous.",
     checkout_decline_insufficient_funds:
       "Votre banque a refusé le paiement car le compte n'est pas suffisamment approvisionné. Aucun montant n'a été débité. Essayez une autre carte ou un autre moyen de paiement.",
     checkout_decline_expired_card:
@@ -8666,6 +8675,8 @@ export const fr = {
       "Votre banque a refusé le paiement. Aucun montant n'a été débité. Essayez une autre carte ou un autre moyen de paiement, ou demandez à votre banque d'autoriser le paiement, puis réessayez.",
     checkout_decline_try_again:
       "Votre banque n'a pas pu traiter le paiement pour le moment. Aucun montant n'a été débité. Patientez un instant, puis réessayez.",
+    checkout_decline_limit_exceeded:
+      "Ce paiement dépasse le plafond de dépenses de votre carte. Aucun montant n'a été débité. Demandez à votre banque d'augmenter le plafond, ou essayez une autre carte ou un autre moyen de paiement.",
     checkout_decline_switch_card:
       "Payer plutôt par carte",
     checkout_decline_switch_wallet:

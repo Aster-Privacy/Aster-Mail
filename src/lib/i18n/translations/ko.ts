@@ -693,6 +693,9 @@ export const ko = {
     billing_alert_body_days:
       "결제가 완료되지 않았습니다. {{days}}일 후에 액세스가 제한됩니다.",
     billing_alert_action: "결제하기",
+    billing_confirm_body:
+      "은행에서 다음 결제 승인을 요청합니다. 요금제를 계속 사용하려면 승인하세요.",
+    billing_confirm_action: "결제 승인",
     dismiss: "닫기",
     web_sandbox_off_title: "웹 콘텐츠가 시스템 샌드박스 없이 실행되고 있습니다",
     web_sandbox_off_body:
@@ -8241,6 +8244,12 @@ export const ko = {
       "은행이 이 결제를 지원하지 않습니다. 선불 카드는 대부분 구독에 사용할 수 없습니다. 체크카드나 신용카드를 사용하거나 아래에서 암호화폐로 결제하세요.",
     card_declined_contact_bank:
       "은행이 이유를 알려주지 않고 결제를 거절했습니다. 은행에 문의하거나 아래에서 암호화폐로 결제하세요.",
+    card_declined_authentication_required:
+      "은행에서 결제 승인을 요청했지만 승인되지 않았습니다. 다시 시도하고 은행에서 요청하면 승인하거나, 아래에서 암호화폐로 결제하세요.",
+    card_declined_try_again:
+      "은행이 당시 결제를 처리하지 못했습니다. 몇 분 후 다시 시도하거나, 아래에서 암호화폐로 결제하세요.",
+    card_declined_limit_exceeded:
+      "결제 금액이 카드 사용 한도를 초과했습니다. 은행에 한도 상향을 요청하거나, 다른 카드를 사용하거나, 아래에서 암호화폐로 결제하세요.",
     checkout_decline_insufficient_funds:
       "계좌 잔액이 부족하여 은행에서 결제를 거절했습니다. 청구된 금액은 없습니다. 다른 카드나 결제 수단을 사용해 보세요.",
     checkout_decline_expired_card:
@@ -8253,6 +8262,8 @@ export const ko = {
       "은행에서 결제를 거절했습니다. 청구된 금액은 없습니다. 다른 카드나 결제 수단을 사용하거나, 은행에 결제 승인을 요청한 후 다시 시도하세요.",
     checkout_decline_try_again:
       "은행에서 지금 결제를 처리할 수 없습니다. 청구된 금액은 없습니다. 잠시 후 다시 시도하세요.",
+    checkout_decline_limit_exceeded:
+      "이 결제는 카드 사용 한도를 초과합니다. 청구된 금액은 없습니다. 은행에 한도 상향을 요청하거나 다른 카드 또는 결제 수단을 사용해 보세요.",
     checkout_decline_switch_card:
       "카드로 결제하기",
     checkout_decline_switch_wallet:

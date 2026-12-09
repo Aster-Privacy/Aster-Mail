@@ -1119,7 +1119,9 @@ export function use_billing_section() {
         }
 
         show_toast(
-          t("settings.payment_failed"),
+          result.server_code === "CARD_DECLINED"
+            ? checkout_error_text(t, result.server_code, result.decline_reason)
+            : t("settings.payment_failed"),
           "error",
           TOAST_DURATION_BILLING_MS,
         );
@@ -1396,6 +1398,15 @@ export function use_billing_section() {
     set_show_crypto_addon_modal(true);
   };
 
+  const handle_switch_to_yearly = (plan_code: string) => {
+    const plan = plans.find((p) => p.code === plan_code);
+
+    if (!plan) return;
+
+    set_plan_change_confirm_target({ plan, interval: "year" });
+    set_show_plan_change_confirm(true);
+  };
+
   const plans_ref = useRef<HTMLDivElement>(null);
   const scroll_to_plans = () => {
     plans_ref.current?.scrollIntoView({ behavior: "smooth" });
@@ -1485,6 +1496,7 @@ export function use_billing_section() {
     set_show_plan_change_confirm,
     plan_change_confirm_target,
     set_plan_change_confirm_target,
+    handle_switch_to_yearly,
     preferred_currency,
     handle_currency_change,
     billing_period,

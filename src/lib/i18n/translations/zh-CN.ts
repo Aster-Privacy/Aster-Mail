@@ -579,6 +579,9 @@ export const zh_CN = {
     billing_alert_body: "您的付款未成功。您的访问权限即将受限。",
     billing_alert_body_days: "您的付款未成功。您的访问权限将在 {{days}} 天后受限。",
     billing_alert_action: "付款",
+    billing_confirm_body:
+      "您的银行需要您批准下一笔付款。请批准付款以保持您的套餐有效。",
+    billing_confirm_action: "批准付款",
     dismiss: "忽略",
     web_sandbox_off_title: "网页内容正在没有系统沙盒的情况下运行",
     web_sandbox_off_body:
@@ -7990,6 +7993,12 @@ export const zh_CN = {
       "银行不支持这笔支付。许多预付卡无法用于订阅。请改用借记卡或信用卡，或在下方使用加密货币支付。",
     card_declined_contact_bank:
       "银行拒绝了这笔支付，且未说明原因。请联系银行，或在下方使用加密货币支付。",
+    card_declined_authentication_required:
+      "您的银行要求您批准这笔付款，但付款未获批准。请重试，并在银行提示时批准，或在下方使用加密货币付款。",
+    card_declined_try_again:
+      "您的银行当时无法处理这笔付款。请等待几分钟后重试，或在下方使用加密货币付款。",
+    card_declined_limit_exceeded:
+      "这笔付款超出了您的银行卡消费限额。请让银行提高限额、使用其他银行卡，或在下方使用加密货币付款。",
     checkout_decline_insufficient_funds:
       "由于账户余额不足，你的银行拒绝了这笔付款。未产生任何扣款。请尝试其他银行卡或付款方式。",
     checkout_decline_expired_card:
@@ -8002,6 +8011,8 @@ export const zh_CN = {
       "你的银行拒绝了这笔付款。未产生任何扣款。请尝试其他银行卡或付款方式，或请银行批准此付款后重试。",
     checkout_decline_try_again:
       "你的银行目前无法处理这笔付款。未产生任何扣款。请稍候片刻后重试。",
+    checkout_decline_limit_exceeded:
+      "这笔付款超出了您的银行卡消费限额。未产生任何扣款。请让银行提高限额，或尝试其他银行卡或付款方式。",
     checkout_decline_switch_card:
       "改用银行卡付款",
     checkout_decline_switch_wallet:

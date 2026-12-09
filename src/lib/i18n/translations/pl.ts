@@ -658,6 +658,9 @@ export const pl = {
     billing_alert_body_days:
       "Twoja płatność się nie powiodła. Dostęp zostanie ograniczony za {{days}} dni.",
     billing_alert_action: "Zapłać",
+    billing_confirm_body:
+      "Twój bank wymaga zatwierdzenia następnej płatności. Zatwierdź ją, aby Twój plan pozostał aktywny.",
+    billing_confirm_action: "Zatwierdź płatność",
     dismiss: "Odrzuć",
     web_sandbox_off_title: "Treści internetowe działają bez piaskownicy systemowej",
     web_sandbox_off_body:
@@ -8721,6 +8724,12 @@ export const pl = {
       "Twój bank nie obsługuje tej płatności. Wielu kart przedpłaconych nie da się użyć do subskrypcji. Spróbuj karty debetowej lub kredytowej albo zapłać kryptowalutą poniżej.",
     card_declined_contact_bank:
       "Bank odrzucił płatność bez podania przyczyny. Skontaktuj się z bankiem lub zapłać kryptowalutą poniżej.",
+    card_declined_authentication_required:
+      "Twój bank poprosił o zatwierdzenie płatności, ale nie została zatwierdzona. Spróbuj ponownie i zatwierdź ją, gdy bank o to poprosi, lub zapłać kryptowalutą poniżej.",
+    card_declined_try_again:
+      "Twój bank nie mógł wtedy przetworzyć płatności. Odczekaj kilka minut i spróbuj ponownie lub zapłać kryptowalutą poniżej.",
+    card_declined_limit_exceeded:
+      "Płatność przekroczyła limit wydatków na Twojej karcie. Poproś bank o podniesienie limitu, użyj innej karty lub zapłać kryptowalutą poniżej.",
     checkout_decline_insufficient_funds:
       "Bank odrzucił płatność, ponieważ na koncie brakuje środków. Nic nie zostało pobrane. Spróbuj innej karty lub metody płatności.",
     checkout_decline_expired_card:
@@ -8733,6 +8742,8 @@ export const pl = {
       "Bank odrzucił płatność. Nic nie zostało pobrane. Spróbuj innej karty lub metody płatności albo poproś bank o zatwierdzenie płatności i spróbuj ponownie.",
     checkout_decline_try_again:
       "Bank nie mógł teraz przetworzyć płatności. Nic nie zostało pobrane. Odczekaj chwilę i spróbuj ponownie.",
+    checkout_decline_limit_exceeded:
+      "Ta płatność przekracza limit wydatków na Twojej karcie. Nic nie zostało pobrane. Poproś bank o podniesienie limitu lub spróbuj innej karty albo metody płatności.",
     checkout_decline_switch_card:
       "Zapłać kartą",
     checkout_decline_switch_wallet:

@@ -79,6 +79,24 @@ describe("card_decline_message_key", () => {
     expect(card_decline_message_key("contact_bank")).toBe(
       "settings.card_declined_contact_bank",
     );
+    expect(card_decline_message_key("authentication_required")).toBe(
+      "settings.card_declined_authentication_required",
+    );
+    expect(card_decline_message_key("try_again")).toBe(
+      "settings.card_declined_try_again",
+    );
+    expect(card_decline_message_key("limit_exceeded")).toBe(
+      "settings.card_declined_limit_exceeded",
+    );
+  });
+
+  it("never treats an object property name as a reason", () => {
+    expect(card_decline_message_key("toString")).toBe(
+      "settings.card_declined_contact_bank",
+    );
+    expect(card_decline_message_key("__proto__")).toBe(
+      "settings.card_declined_contact_bank",
+    );
   });
 
   it("falls back rather than rendering an unknown reason", () => {

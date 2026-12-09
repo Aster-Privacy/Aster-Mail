@@ -648,6 +648,9 @@ export const tr = {
     billing_alert_body_days:
       "Ödemeniz alınamadı. Erişiminiz {{days}} gün içinde kısıtlanacak.",
     billing_alert_action: "Öde",
+    billing_confirm_body:
+      "Bankanız bir sonraki ödemenizi onaylamanızı istiyor. Planınızın etkin kalması için ödemeyi onaylayın.",
+    billing_confirm_action: "Ödemeyi onayla",
     dismiss: "Kapat",
     web_sandbox_off_title: "Web içeriği sistem korumalı alanı olmadan çalışıyor",
     web_sandbox_off_body:
@@ -8475,6 +8478,12 @@ export const tr = {
       "Bankanız bu ödemeyi desteklemiyor. Ön ödemeli kartların çoğu abonelik için kullanılamaz. Banka veya kredi kartı deneyin ya da aşağıdan kripto ile ödeyin.",
     card_declined_contact_bank:
       "Bankanız ödemeyi, nedenini bildirmeden reddetti. Bankanızla iletişime geçin veya aşağıdan kripto ile ödeyin.",
+    card_declined_authentication_required:
+      "Bankanız ödemeyi onaylamanızı istedi ancak ödeme onaylanmadı. Tekrar deneyin ve bankanız sorduğunda onaylayın ya da aşağıdan kripto ile ödeyin.",
+    card_declined_try_again:
+      "Bankanız ödemeyi o sırada işleyemedi. Birkaç dakika bekleyip tekrar deneyin ya da aşağıdan kripto ile ödeyin.",
+    card_declined_limit_exceeded:
+      "Ödeme kartınızın harcama limitini aştı. Bankanızdan limiti artırmasını isteyin, başka bir kart kullanın ya da aşağıdan kripto ile ödeyin.",
     checkout_decline_insufficient_funds:
       "Hesapta yeterli bakiye olmadığı için bankanız ödemeyi reddetti. Herhangi bir ücret alınmadı. Başka bir kart veya ödeme yöntemi deneyin.",
     checkout_decline_expired_card:
@@ -8487,6 +8496,8 @@ export const tr = {
       "Bankanız ödemeyi reddetti. Herhangi bir ücret alınmadı. Başka bir kart veya ödeme yöntemi deneyin ya da bankanızdan ödemeyi onaylamasını isteyip tekrar deneyin.",
     checkout_decline_try_again:
       "Bankanız ödemeyi şu anda işleyemedi. Herhangi bir ücret alınmadı. Biraz bekleyip tekrar deneyin.",
+    checkout_decline_limit_exceeded:
+      "Bu ödeme kartınızın harcama limitini aşıyor. Hiçbir ücret alınmadı. Bankanızdan limiti artırmasını isteyin ya da başka bir kart veya ödeme yöntemi deneyin.",
     checkout_decline_switch_card:
       "Bunun yerine kartla öde",
     checkout_decline_switch_wallet:

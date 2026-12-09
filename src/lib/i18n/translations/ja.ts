@@ -696,6 +696,9 @@ export const ja = {
     billing_alert_body_days:
       "お支払いが完了しませんでした。{{days}}日後にアクセスが制限されます。",
     billing_alert_action: "支払う",
+    billing_confirm_body:
+      "銀行が次回のお支払いの承認を求めています。プランを有効なままにするには承認してください。",
+    billing_confirm_action: "支払いを承認",
     dismiss: "閉じる",
     web_sandbox_off_title: "Web コンテンツはシステムのサンドボックスなしで実行されています",
     web_sandbox_off_body:
@@ -8358,6 +8361,12 @@ export const ja = {
       "銀行がこの決済に対応していません。プリペイドカードの多くはサブスクリプションに使えません。デビットカードまたはクレジットカードを試すか、下の暗号資産でお支払いください。",
     card_declined_contact_bank:
       "銀行が理由を示さずに決済を拒否しました。銀行にお問い合わせいただくか、下の暗号資産でお支払いください。",
+    card_declined_authentication_required:
+      "銀行から支払いの承認を求められましたが、承認されませんでした。もう一度お試しのうえ、銀行から求められたら承認するか、下の暗号資産でお支払いください。",
+    card_declined_try_again:
+      "銀行はその時点で支払いを処理できませんでした。数分待ってからもう一度お試しいただくか、下の暗号資産でお支払いください。",
+    card_declined_limit_exceeded:
+      "支払いがカードの利用限度額を超えました。銀行に限度額の引き上げを依頼するか、別のカードを使うか、下の暗号資産でお支払いください。",
     checkout_decline_insufficient_funds:
       "残高不足のため、銀行が支払いを拒否しました。請求は発生していません。別のカードまたは支払い方法をお試しください。",
     checkout_decline_expired_card:
@@ -8370,6 +8379,8 @@ export const ja = {
       "銀行が支払いを拒否しました。請求は発生していません。別のカードまたは支払い方法を使うか、銀行に支払いの承認を依頼してから、もう一度お試しください。",
     checkout_decline_try_again:
       "銀行は現在この支払いを処理できません。請求は発生していません。しばらく待ってから、もう一度お試しください。",
+    checkout_decline_limit_exceeded:
+      "この支払いはカードの利用限度額を超えています。請求は発生していません。銀行に限度額の引き上げを依頼するか、別のカードまたは支払い方法をお試しください。",
     checkout_decline_switch_card:
       "カードで支払う",
     checkout_decline_switch_wallet:

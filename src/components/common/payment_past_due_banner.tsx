@@ -25,6 +25,7 @@ import { StatusBanner } from "@aster/ui";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { request_payment_method_update } from "@/lib/payment_action";
+import { open_external } from "@/utils/open_link";
 
 interface PaymentPastDueBannerProps {
   state: PaymentPastDueState;
@@ -41,6 +42,27 @@ export function PaymentPastDueBanner({
     );
     request_payment_method_update();
   };
+
+  if (!state.is_past_due && state.confirm_pay_url) {
+    const confirm_pay_url = state.confirm_pay_url;
+
+    return (
+      <StatusBanner
+        actions={[
+          {
+            label: t("common.billing_confirm_action"),
+            on_click: () => open_external(confirm_pay_url),
+          },
+        ]}
+        animated={false}
+        icon={ExclamationTriangleIcon}
+        message={t("common.billing_confirm_body")}
+        role="alert"
+        tone="warning"
+        variant="alert"
+      />
+    );
+  }
 
   if (!state.is_past_due) return null;
 

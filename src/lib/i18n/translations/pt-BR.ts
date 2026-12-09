@@ -560,6 +560,9 @@ export const pt_br = {
     billing_alert_body_days:
       "Seu pagamento não foi concluído. Seu acesso será limitado em {{days}} dias.",
     billing_alert_action: "Pagar",
+    billing_confirm_body:
+      "Seu banco precisa que você aprove o próximo pagamento. Aprove para manter seu plano ativo.",
+    billing_confirm_action: "Aprovar pagamento",
     dismiss: "Dispensar",
     web_sandbox_off_title: "O conteúdo da web está sendo executado sem a sandbox do sistema",
     web_sandbox_off_body:
@@ -8502,6 +8505,12 @@ export const pt_br = {
       "Seu banco não aceita este pagamento. Muitos cartões pré-pagos não podem ser usados em uma assinatura. Tente um cartão de débito ou crédito, ou pague com cripto abaixo.",
     card_declined_contact_bank:
       "Seu banco recusou o pagamento sem informar o motivo. Entre em contato com seu banco ou pague com cripto abaixo.",
+    card_declined_authentication_required:
+      "Seu banco pediu que você aprovasse o pagamento, e ele não foi aprovado. Tente de novo e aprove quando o banco pedir, ou pague com criptomoedas abaixo.",
+    card_declined_try_again:
+      "Seu banco não conseguiu processar o pagamento naquele momento. Aguarde alguns minutos e tente de novo, ou pague com criptomoedas abaixo.",
+    card_declined_limit_exceeded:
+      "O pagamento passou do limite de gastos do seu cartão. Peça ao seu banco para aumentar o limite, use outro cartão ou pague com criptomoedas abaixo.",
     checkout_decline_insufficient_funds:
       "Seu banco recusou o pagamento porque a conta não tem saldo suficiente. Nada foi cobrado. Tente outro cartão ou forma de pagamento.",
     checkout_decline_expired_card:
@@ -8514,6 +8523,8 @@ export const pt_br = {
       "Seu banco recusou o pagamento. Nada foi cobrado. Tente outro cartão ou forma de pagamento, ou peça ao seu banco para liberar o pagamento e tente novamente.",
     checkout_decline_try_again:
       "Seu banco não conseguiu processar o pagamento agora. Nada foi cobrado. Aguarde um momento e tente novamente.",
+    checkout_decline_limit_exceeded:
+      "Este pagamento passa do limite de gastos do seu cartão. Nada foi cobrado. Peça ao seu banco para aumentar o limite ou tente outro cartão ou forma de pagamento.",
     checkout_decline_switch_card:
       "Pagar com cartão",
     checkout_decline_switch_wallet:

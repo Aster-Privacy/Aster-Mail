@@ -58,6 +58,7 @@ import {
   start_hosted_checkout,
   addon_charge_cents,
   change_plan,
+  decline_reason_from_details,
   record_yearly_switch_click,
   read_checkout_target,
   clear_checkout_target,
@@ -1008,7 +1009,7 @@ export function BillingSection() {
 
       if (!result.ok) {
         show_toast(
-          checkout_error_text(t, result.server_code),
+          checkout_error_text(t, result.server_code, result.decline_reason),
           "error",
           TOAST_DURATION_BILLING_MS,
         );
@@ -1273,6 +1274,19 @@ export function BillingSection() {
         await load_data();
       } else if (response.server_code === "discount_ends_on_switch") {
         show_toast(t("settings.yearly_switch_discount_ends"), "error");
+      } else if (
+        response.server_code === "CARD_DECLINED" ||
+        response.server_code === "SCA_REQUIRED"
+      ) {
+        show_toast(
+          checkout_error_text(
+            t,
+            response.server_code,
+            decline_reason_from_details(response.details),
+          ),
+          "error",
+          TOAST_DURATION_BILLING_MS,
+        );
       } else {
         show_toast(t("settings.failed_switch_billing"), "error");
       }

@@ -762,7 +762,7 @@ export function UpgradeModal() {
 
       if (!result.ok) {
         show_toast(
-          checkout_error_text(t, result.server_code),
+          checkout_error_text(t, result.server_code, result.decline_reason),
           "error",
           TOAST_DURATION_BILLING_MS,
         );

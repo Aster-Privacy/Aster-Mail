@@ -658,6 +658,9 @@ export const it = {
     billing_alert_body_days:
       "Il tuo pagamento non è andato a buon fine. L'accesso sarà limitato tra {{days}} giorni.",
     billing_alert_action: "Paga",
+    billing_confirm_body:
+      "La tua banca richiede che tu approvi il prossimo pagamento. Approvalo per mantenere attivo il tuo piano.",
+    billing_confirm_action: "Approva pagamento",
     dismiss: "Ignora",
     web_sandbox_off_title: "I contenuti web vengono eseguiti senza la sandbox di sistema",
     web_sandbox_off_body:
@@ -8583,6 +8586,12 @@ export const it = {
       "La tua banca non supporta questo pagamento. Molte carte prepagate non si possono usare per un abbonamento. Prova con una carta di debito o di credito, oppure paga con crypto qui sotto.",
     card_declined_contact_bank:
       "La tua banca ha rifiutato il pagamento senza dirci il motivo. Contatta la tua banca oppure paga con crypto qui sotto.",
+    card_declined_authentication_required:
+      "La tua banca ti ha chiesto di approvare il pagamento, ma non è stato approvato. Riprova e approvalo quando la banca te lo chiede, oppure paga con criptovalute qui sotto.",
+    card_declined_try_again:
+      "La tua banca non è riuscita a elaborare il pagamento in quel momento. Attendi qualche minuto e riprova, oppure paga con criptovalute qui sotto.",
+    card_declined_limit_exceeded:
+      "Il pagamento ha superato il limite di spesa della tua carta. Chiedi alla tua banca di aumentare il limite, usa un'altra carta oppure paga con criptovalute qui sotto.",
     checkout_decline_insufficient_funds:
       "La tua banca ha rifiutato il pagamento perché il conto non ha fondi sufficienti. Non è stato addebitato nulla. Prova un'altra carta o un altro metodo di pagamento.",
     checkout_decline_expired_card:
@@ -8595,6 +8604,8 @@ export const it = {
       "La tua banca ha rifiutato il pagamento. Non è stato addebitato nulla. Prova un'altra carta o un altro metodo di pagamento, oppure chiedi alla banca di autorizzare il pagamento e riprova.",
     checkout_decline_try_again:
       "La tua banca non è riuscita a elaborare il pagamento in questo momento. Non è stato addebitato nulla. Attendi un momento, poi riprova.",
+    checkout_decline_limit_exceeded:
+      "Questo pagamento supera il limite di spesa della tua carta. Non è stato addebitato nulla. Chiedi alla tua banca di aumentare il limite oppure prova un'altra carta o un altro metodo di pagamento.",
     checkout_decline_switch_card:
       "Paga invece con carta",
     checkout_decline_switch_wallet:
