@@ -32,10 +32,8 @@ import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_should_reduce_motion } from "@/provider";
 import { get_email_domain, get_email_username } from "@/lib/utils";
-import {
-  create_contact_encrypted,
-  delete_contact,
-} from "@/services/api/contacts";
+import { delete_contact } from "@/services/api/contacts";
+import { add_sender_contact } from "@/components/profile/add_sender_contact";
 import {
   ensure_contact_email_index,
   get_cached_contact_id,
@@ -154,7 +152,7 @@ export function SenderProfileModal({
           emails: [email],
           is_favorite: false,
         };
-        const result = await create_contact_encrypted(contact_data);
+        const result = await add_sender_contact(contact_data);
 
         if (result.data) {
           show_toast(t("common.added_to_contacts"), "success");

@@ -71,6 +71,7 @@ import {
 import { parse_csv_records } from "@/utils/contact_utils";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { prepare_imported_avatar } from "@/utils/contact_avatar_image";
+import { contacts_changed_by_import } from "@/components/contacts/contact_import_result";
 
 const PREVIEW_PAGE_SIZE = 60;
 const IMPORT_BATCH_SIZE = 25;
@@ -509,7 +510,7 @@ export function ContactImportModal({
   ]);
 
   const handle_done = useCallback(() => {
-    on_import_complete(import_result?.imported || 0);
+    on_import_complete(contacts_changed_by_import(import_result));
     on_close();
   }, [import_result, on_import_complete, on_close]);
 
@@ -543,8 +544,8 @@ export function ContactImportModal({
 
   const request_close = useCallback(() => {
     if (is_importing) return;
-    if (import_result && import_result.imported > 0) {
-      on_import_complete(import_result.imported);
+    if (contacts_changed_by_import(import_result) > 0) {
+      on_import_complete(contacts_changed_by_import(import_result));
     }
     on_close();
   }, [is_importing, import_result, on_import_complete, on_close]);

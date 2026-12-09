@@ -38,10 +38,8 @@ import {
   get_email_username,
   is_system_address,
 } from "@/lib/utils";
-import {
-  create_contact_encrypted,
-  delete_contact,
-} from "@/services/api/contacts";
+import { delete_contact } from "@/services/api/contacts";
+import { add_sender_contact } from "@/components/profile/add_sender_contact";
 import {
   ensure_contact_email_index,
   get_cached_contact_id,
@@ -180,7 +178,7 @@ export function SenderProfileTrigger({
           emails: [email],
           is_favorite: false,
         };
-        const result = await create_contact_encrypted(contact_data);
+        const result = await add_sender_contact(contact_data);
 
         if (result.data) {
           show_toast(t("common.added_to_contacts"), "success");

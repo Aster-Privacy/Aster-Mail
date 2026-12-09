@@ -29,10 +29,8 @@ import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { ProfileNotesInline } from "@/components/profile/profile_notes_inline";
 import { show_toast } from "@/components/toast/simple_toast";
 import { get_email_username, get_email_domain } from "@/lib/utils";
-import {
-  create_contact_encrypted,
-  delete_contact,
-} from "@/services/api/contacts";
+import { delete_contact } from "@/services/api/contacts";
+import { add_sender_contact } from "@/components/profile/add_sender_contact";
 import { block_sender } from "@/services/api/blocked_senders";
 import {
   ensure_contact_email_index,
@@ -140,7 +138,7 @@ export function ProfileDropdown({
           is_favorite: false,
         };
 
-        const result = await create_contact_encrypted(contact_data);
+        const result = await add_sender_contact(contact_data);
 
         if (result.data) {
           show_toast(t("common.added_to_contacts"), "success");
