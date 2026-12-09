@@ -358,6 +358,13 @@ export function use_editor({
             return;
           }
 
+          const paste_selection = window.getSelection();
+          const paste_range =
+            paste_selection &&
+            paste_selection.rangeCount > 0 &&
+            editor.contains(paste_selection.anchorNode)
+              ? paste_selection.getRangeAt(0).cloneRange()
+              : null;
           const reader = new FileReader();
 
           reader.onerror = () => {
@@ -394,10 +401,32 @@ export function use_editor({
 
               if (
                 selection &&
-                selection.rangeCount > 0 &&
-                editor.contains(selection.anchorNode)
+                paste_range &&
+                editor.contains(paste_range.startContainer)
               ) {
+                const current_range =
+                  selection.rangeCount > 0 &&
+                  editor.contains(selection.anchorNode)
+                    ? selection.getRangeAt(0).cloneRange()
+                    : null;
+                const caret_moved =
+                  current_range !== null &&
+                  (current_range.compareBoundaryPoints(
+                    Range.START_TO_START,
+                    paste_range,
+                  ) !== 0 ||
+                    current_range.compareBoundaryPoints(
+                      Range.END_TO_END,
+                      paste_range,
+                    ) !== 0);
+
+                selection.removeAllRanges();
+                selection.addRange(paste_range);
                 document.execCommand("insertHTML", false, image_html);
+                if (caret_moved && current_range) {
+                  selection.removeAllRanges();
+                  selection.addRange(current_range);
+                }
               } else {
                 editor.insertAdjacentHTML("beforeend", image_html);
               }

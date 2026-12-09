@@ -45,6 +45,7 @@ export interface FailedSendDraftStore {
     vault: EncryptedVault,
   ): Promise<SaveResult>;
   clear_context(context_id: string): void;
+  delete_draft?(context_id: string): Promise<boolean>;
 }
 
 export interface KeptFailedDraft {
@@ -121,6 +122,29 @@ export async function save_failed_send_as_draft(
     }
   };
 
+  const replace_kept = async (
+    result: FailedSendDraftResult,
+  ): Promise<FailedSendDraftResult> => {
+    if (
+      kept_draft &&
+      result.saved &&
+      result.draft &&
+      result.draft.id !== kept_draft.id &&
+      store.delete_draft
+    ) {
+      await discard_failed_send_draft(
+        {
+          load_context: (id, version) => store.load_context(id, version),
+          delete_draft: (context_id) => store.delete_draft!(context_id),
+          clear_context: (context_id) => store.clear_context(context_id),
+        },
+        kept_draft,
+      );
+    }
+
+    return result;
+  };
+
   if (kept_draft) {
     const updated = await save_into(
       store.load_context(
@@ -132,14 +156,16 @@ export async function save_failed_send_as_draft(
       ),
     );
 
-    if (updated.saved) return updated;
+    if (updated.saved) return replace_kept(updated);
   }
 
-  return save_into(
-    store.create_context(
-      draft_type,
-      edit_draft?.reply_to_id,
-      edit_draft?.forward_from_id,
+  return replace_kept(
+    await save_into(
+      store.create_context(
+        draft_type,
+        edit_draft?.reply_to_id,
+        edit_draft?.forward_from_id,
+      ),
     ),
   );
 }

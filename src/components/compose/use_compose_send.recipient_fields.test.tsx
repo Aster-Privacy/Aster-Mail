@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => ({
   send: vi.fn(),
   schedule: vi.fn(),
   toast: vi.fn(),
+  pq_consent: vi.fn(),
 }));
 vi.mock("@/lib/i18n/context", () => ({ use_i18n: () => ({ t: mocks.t }) }));
 vi.mock("@/contexts/preferences_context", () => ({
@@ -76,7 +77,7 @@ vi.mock("@/components/compose/compose_failed_send_draft", () => ({
   save_failed_send_as_draft: vi.fn(),
 }));
 vi.mock("@/services/post_quantum_consent", () => ({
-  ensure_post_quantum_consent: async () => ({ proceed: true }),
+  ensure_post_quantum_consent: mocks.pq_consent,
 }));
 vi.mock("@/components/compose/expiry_plan_gate", () => ({
   find_locked_expiry_feature: () => null,
@@ -108,6 +109,8 @@ beforeEach(() => {
   mocks.schedule.mockReset();
   mocks.schedule.mockResolvedValue({ data: { id: "scheduled-1" } });
   mocks.toast.mockClear();
+  mocks.pq_consent.mockReset();
+  mocks.pq_consent.mockResolvedValue({ proceed: true });
   options = {
     recipients: { to: ["alice@astermail.org"], cc: [], bcc: [] },
     subject: "Report",
@@ -187,4 +190,18 @@ it("does not send or schedule a message with no recipients", async () => {
   });
   expect(mocks.send).not.toHaveBeenCalled();
   expect(mocks.schedule).not.toHaveBeenCalled();
+});
+it("tells you when the scheduled send check cannot finish", async () => {
+  mocks.pq_consent.mockRejectedValue(new TypeError("Failed to fetch"));
+  options.scheduled_time = new Date("2026-10-02T12:00:00Z");
+  await render();
+  await act(async () => {
+    await hook.handle_scheduled_send();
+  });
+  expect(mocks.schedule).not.toHaveBeenCalled();
+  expect(mocks.toast).toHaveBeenCalledWith(
+    "common.failed_to_schedule_email",
+    "error",
+  );
+  expect(options.set_is_scheduling).not.toHaveBeenCalledWith(true);
 });

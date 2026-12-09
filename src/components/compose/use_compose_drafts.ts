@@ -84,6 +84,7 @@ export interface UseComposeDraftsOptions {
   save_timer_ref: React.MutableRefObject<ReturnType<typeof setTimeout> | null>;
   draft_context_id_ref: React.MutableRefObject<string | null>;
   has_pending_attachment_reads?: () => boolean;
+  is_attachment_set_loading?: () => boolean;
   flush_input?: () => void;
   take_pending_message?: () => string | null;
   get_auto_inserted_bodies?: () => string[];
@@ -121,6 +122,7 @@ export function use_compose_drafts({
   save_timer_ref,
   draft_context_id_ref,
   has_pending_attachment_reads,
+  is_attachment_set_loading,
   flush_input,
   take_pending_message,
   get_auto_inserted_bodies,
@@ -129,6 +131,9 @@ export function use_compose_drafts({
   const { preferences } = use_preferences();
 
   const auto_save_drafts = preferences.auto_save_drafts;
+  const is_attachment_set_loading_ref = useRef(is_attachment_set_loading);
+
+  is_attachment_set_loading_ref.current = is_attachment_set_loading;
   const { t } = use_i18n();
   const [draft_status, set_draft_status] = useState<DraftStatus>("idle");
   const [last_saved_time, set_last_saved_time] = useState<Date | null>(null);
@@ -278,6 +283,14 @@ export function use_compose_drafts({
       }
 
       if (is_sending_ref.current || !context_id) {
+        return;
+      }
+
+      if (is_attachment_set_loading_ref.current?.()) {
+        save_timer_ref.current = setTimeout(() => {
+          void run_save(attempt);
+        }, autosave_delay);
+
         return;
       }
 

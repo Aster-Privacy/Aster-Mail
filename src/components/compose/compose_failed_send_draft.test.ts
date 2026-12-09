@@ -119,6 +119,43 @@ describe("a failed send is saved back to Drafts with its attachments", () => {
     expect(store.clear_context).toHaveBeenCalledWith("created");
   });
 
+  it("removes the old copy when the failed send lands in a new draft", async () => {
+    const store = {
+      ...make_store([false, true]),
+      delete_draft: vi.fn(async () => true),
+    };
+
+    await expect(
+      save_failed_send_as_draft(store, vault, failed, {
+        id: "draft_1",
+        version: 2,
+      }),
+    ).resolves.toEqual({ saved: true, draft: { id: "saved_1", version: 4 } });
+
+    expect(store.delete_draft).toHaveBeenCalledTimes(1);
+    expect(store.load_context).toHaveBeenLastCalledWith("draft_1", 2);
+  });
+
+  it("keeps the draft it updated in place", async () => {
+    const store = {
+      ...make_store([true]),
+      delete_draft: vi.fn(async () => true),
+    };
+
+    store.save_draft.mockResolvedValueOnce({
+      success: true,
+      id: "draft_1",
+      version: 3,
+    });
+
+    await save_failed_send_as_draft(store, vault, failed, {
+      id: "draft_1",
+      version: 2,
+    });
+
+    expect(store.delete_draft).not.toHaveBeenCalled();
+  });
+
   it("reports failure when the draft cannot be saved at all", async () => {
     const store = make_store([false]);
 

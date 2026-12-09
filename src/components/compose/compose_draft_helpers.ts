@@ -21,6 +21,7 @@
 import type { Badge } from "@/services/api/user";
 import type { DraftAttachmentData } from "@/services/api/multi_drafts";
 import type { Attachment } from "@/components/compose/compose_shared";
+import type { EditDraftData } from "@/components/compose/compose_shared_core";
 
 import {
   array_buffer_to_base64,
@@ -93,4 +94,17 @@ export function build_badge_html(badges: Badge[]): string {
     .join(" ");
 
   return `<br><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td style="padding:4px 0;">${items}</td></tr></table>`;
+}
+
+export function forward_source_to_load(
+  edit_draft: Pick<
+    EditDraftData,
+    "id" | "draft_type" | "forward_from_id" | "is_restored_send"
+  >,
+): string | undefined {
+  if (edit_draft.draft_type !== "forward") return undefined;
+  if (edit_draft.is_restored_send) return undefined;
+  if (edit_draft.id !== "") return undefined;
+
+  return edit_draft.forward_from_id || undefined;
 }

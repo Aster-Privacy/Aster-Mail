@@ -118,6 +118,7 @@ import {
 import {
   draft_data_to_attachments,
   build_badge_html,
+  forward_source_to_load,
 } from "@/components/compose/compose_draft_helpers";
 import { use_compose_attachments } from "@/components/compose/use_compose_attachments";
 import { use_compose_send } from "@/components/compose/use_compose_send";
@@ -149,6 +150,7 @@ export interface UseComposeOptions {
   load_contacts_trigger?: unknown;
   enable_offline_queue?: boolean;
   enable_ctrl_enter_send?: boolean;
+  restore_undo_in_place?: boolean;
 }
 
 export interface UseComposeReturn {
@@ -284,6 +286,7 @@ export function use_compose({
   load_contacts_trigger,
   enable_offline_queue = false,
   enable_ctrl_enter_send = false,
+  restore_undo_in_place = true,
 }: UseComposeOptions): UseComposeReturn {
   const { t } = use_i18n();
   const { preferences } = use_preferences();
@@ -337,8 +340,17 @@ export function use_compose({
   const [message, set_message] = useState("");
 
   const [show_delete_confirm, set_show_delete_confirm] = useState(false);
-  const [is_loading_forward_attachments, set_is_loading_forward_attachments] =
+  const [is_loading_forward_attachments, set_forward_attachments_state] =
     useState(false);
+  const forward_attachments_loading_ref = useRef(false);
+  const set_is_loading_forward_attachments = useCallback((loading: boolean) => {
+    forward_attachments_loading_ref.current = loading;
+    set_forward_attachments_state(loading);
+  }, []);
+  const is_forward_attachment_set_loading = useCallback(
+    () => forward_attachments_loading_ref.current,
+    [],
+  );
   const [badges, set_badges] = useState<Badge[]>(() => cached_my_badges ?? []);
   const [badges_loaded, set_badges_loaded] = useState(
     () => cached_my_badges !== null,
@@ -571,6 +583,7 @@ export function use_compose({
     save_timer_ref,
     draft_context_id_ref,
     has_pending_attachment_reads: attachment_hook.has_pending_attachment_reads,
+    is_attachment_set_loading: is_forward_attachment_set_loading,
     flush_input: flush_editor_input_now,
     take_pending_message,
     get_auto_inserted_bodies,
@@ -1099,14 +1112,7 @@ export function use_compose({
         draft_hook.set_last_saved_time(new Date(edit_draft.updated_at));
       }
 
-      const has_saved_attachments =
-        !!edit_draft.attachments && edit_draft.attachments.length > 0;
-      const forward_source_id =
-        edit_draft.draft_type === "forward" &&
-        !edit_draft.is_restored_send &&
-        (edit_draft.id === "" || !has_saved_attachments)
-          ? edit_draft.forward_from_id
-          : undefined;
+      const forward_source_id = forward_source_to_load(edit_draft);
 
       if (forward_source_id) {
         const attachments_token = inject_token_ref.current;
@@ -1476,7 +1482,7 @@ export function use_compose({
 
       const data = take_pending_send_stash(session_storage_key);
 
-      if (data) {
+      if (data && restore_undo_in_place) {
         try {
           dispatch_recipients({
             type: "SET",
@@ -1529,7 +1535,12 @@ export function use_compose({
         handle_undo_event as EventListener,
       );
     };
-  }, [send_hook.queued_email_id, session_storage_key, t]);
+  }, [
+    send_hook.queued_email_id,
+    session_storage_key,
+    restore_undo_in_place,
+    t,
+  ]);
 
   const handle_show_delete_confirm = useCallback(
     () => set_show_delete_confirm(true),

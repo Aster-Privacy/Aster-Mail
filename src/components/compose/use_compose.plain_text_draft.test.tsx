@@ -116,7 +116,10 @@ vi.mock("@/services/api/csrf", () => ({ has_csrf_token: () => true }));
 vi.mock("@/components/toast/simple_toast", () => ({ show_toast: vi.fn() }));
 
 import { use_compose, type UseComposeReturn } from "./use_compose";
-import { set_pending_send_stash } from "./pending_send_stash";
+import {
+  has_pending_send_stash,
+  set_pending_send_stash,
+} from "./pending_send_stash";
 
 import { draft_from_undone_send } from "@/components/toast/undone_send_draft";
 import { escape_html } from "@/hooks/editor_utils";
@@ -130,11 +133,18 @@ let root: Root;
 let hook: UseComposeReturn;
 let editor_el: HTMLDivElement | null = null;
 
-function Probe({ edit_draft }: { edit_draft: EditDraftData | null }) {
+function Probe({
+  edit_draft,
+  restore_undo_in_place,
+}: {
+  edit_draft: EditDraftData | null;
+  restore_undo_in_place?: boolean;
+}) {
   hook = use_compose({
     on_close: () => {},
     edit_draft,
     session_storage_key: "compose-plain-draft",
+    restore_undo_in_place,
   });
 
   return (
@@ -304,5 +314,38 @@ describe("undo send", () => {
 
     expect(hook.is_plain_text_mode).toBe(true);
     expect(hook.message).toBe(typed_text);
+  });
+
+  it("leaves a closed compose empty so the reopened window holds the only draft", async () => {
+    mocks.queued_email_id = "queued-3";
+    await act(async () =>
+      root.render(<Probe edit_draft={null} restore_undo_in_place={false} />),
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(10);
+    });
+    set_pending_send_stash("compose-plain-draft", {
+      to_recipients: ["alice@example.com"],
+      cc_recipients: [],
+      bcc_recipients: [],
+      subject: "Notes",
+      message: "<div>Hello</div>",
+    });
+
+    await act(async () => {
+      window.dispatchEvent(
+        new CustomEvent("astermail:undo-send", {
+          detail: { id: "queued-3", pending: {} },
+        }),
+      );
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+
+    expect(hook.subject).toBe("");
+    expect(hook.recipients.to).toEqual([]);
+    expect(has_pending_send_stash("compose-plain-draft")).toBe(false);
+    expect(mocks.save_draft).not.toHaveBeenCalled();
   });
 });
