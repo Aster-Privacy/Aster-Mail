@@ -78,6 +78,10 @@ import { filter_locked_mail_items } from "@/services/locked_folders";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { is_reaction_payload_body } from "@/lib/reaction_payload";
 import { compare_timestamps_asc } from "@/utils/email_timestamp";
+import {
+  settle_within,
+  THREAD_MESSAGE_DECRYPT_DEADLINE_MS,
+} from "@/services/load_deadline";
 import { has_readable_body } from "@/components/email/thread_message_merge";
 import {
   capture_decrypt_readiness,
@@ -531,6 +535,37 @@ function visible_in_order(
     .sort((a, b) => compare_timestamps_asc(a.timestamp, b.timestamp));
 }
 
+export function late_thread_message(
+  msg: ThreadMessageItem,
+  options?: { is_trashed?: boolean; is_spam?: boolean },
+): DecryptedThreadMessage {
+  return {
+    id: msg.id,
+    item_type: msg.item_type as "received" | "sent" | "draft",
+    sender_name: get_active_translations().common.unknown_sender,
+    sender_email: "",
+    subject: get_active_translations().common.message_temporarily_unavailable,
+    body: "",
+    payload_unavailable: true,
+    html_content: undefined,
+    timestamp: msg.created_at,
+    is_read: msg.metadata?.is_read ?? false,
+    is_starred: msg.metadata?.is_starred ?? false,
+    is_deleted: false,
+    is_trashed: resolve_thread_trash_flag(msg.is_trashed, options),
+    is_external: msg.is_external ?? false,
+    system_origin: msg.system_origin,
+    ...thread_recipient_key(msg),
+    send_status: msg.send_status ?? msg.metadata?.send_status,
+    send_error: msg.send_error,
+    encrypted_metadata: msg.encrypted_metadata,
+    metadata_nonce: msg.metadata_nonce,
+    is_spam: msg.is_spam,
+    routing_token: msg.routing_token,
+    reactions: msg.reactions,
+  };
+}
+
 export function report_thread_progress<T extends DecryptedThreadMessage>(
   decrypts: Promise<T>[],
   on_partial?: (partial: ThreadDecryptProgress) => void,
@@ -622,7 +657,7 @@ export async function fetch_and_decrypt_thread_messages(
   const decrypted_messages: DecryptedThreadMessage[] = [];
   const cache_user = our_email ?? "";
 
-  const decrypt_promises = messages_to_decrypt.map(async (msg) => {
+  const decrypt_message = async (msg: ThreadMessageItem) => {
     const payload_unavailable = msg.payload_unavailable === true;
 
     if (payload_unavailable) complete = false;
@@ -754,7 +789,18 @@ export async function fetch_and_decrypt_thread_messages(
       routing_token: msg.routing_token,
       reactions: msg.reactions,
     };
-  });
+  };
+  const decrypt_promises = messages_to_decrypt.map((msg) =>
+    settle_within<DecryptedThreadMessage>(
+      decrypt_message(msg),
+      THREAD_MESSAGE_DECRYPT_DEADLINE_MS,
+      () => {
+        complete = false;
+
+        return late_thread_message(msg, options);
+      },
+    ),
+  );
   const results = await report_thread_progress(
     decrypt_promises,
     options?.on_partial,

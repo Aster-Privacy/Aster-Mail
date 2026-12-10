@@ -94,6 +94,7 @@ import {
   settle_decrypt_success,
 } from "@/services/crypto/decrypt_readiness";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import { arm_load_deadline } from "@/services/load_deadline";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import { use_email_viewer_actions } from "@/components/email/email_viewer_actions";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -276,6 +277,11 @@ export function use_email_viewer({
 
   use_close_when_folder_locked(mail_item, () => on_dismiss_ref.current());
   const [is_loading, set_is_loading] = useState(true);
+  const is_loading_ref = useRef(true);
+
+  useEffect(() => {
+    is_loading_ref.current = is_loading;
+  }, [is_loading]);
   const [error, set_error] = useState<string | null>(null);
   const [decrypt_failure, set_decrypt_failure] = useState<{
     id: string;
@@ -518,6 +524,7 @@ export function use_email_viewer({
       return;
     }
     let cancelled = false;
+    let disarm_load_deadline = () => {};
 
     const commit_preloaded = (preloaded: PreloadedEmail) => {
       set_email(build_preloaded_email(preloaded));
@@ -615,6 +622,12 @@ export function use_email_viewer({
         set_committed_email_id(null);
         was_preloaded_ref.current = false;
         thread_sanitized_ref.current = new Map();
+        is_loading_ref.current = true;
+        disarm_load_deadline = arm_load_deadline(() => {
+          if (cancelled || !is_loading_ref.current) return;
+          set_error(t("common.failed_to_load_email"));
+          set_is_loading(false);
+        });
       }
 
       const preloaded =
@@ -1116,6 +1129,8 @@ export function use_email_viewer({
           set_pending_thread_count(
             Math.max(0, (item.thread_message_count ?? 1) - 1),
           );
+          disarm_load_deadline();
+          set_error(null);
           set_is_loading(false);
           set_committed_email_id(email_id);
           thread_partial.attach((progress) => {
@@ -1183,6 +1198,8 @@ export function use_email_viewer({
       }
 
       if (!cancelled) {
+        disarm_load_deadline();
+        if (!reloading_same_email) set_error(null);
         set_is_loading(false);
         set_committed_email_id(email_id);
         loaded_email_id_ref.current = email_id;
@@ -1230,6 +1247,7 @@ export function use_email_viewer({
 
     return () => {
       cancelled = true;
+      disarm_load_deadline();
       if (mark_as_read_timeout.current !== null) {
         window.clearTimeout(mark_as_read_timeout.current);
         mark_as_read_timeout.current = null;
