@@ -35,7 +35,10 @@ import { ButtonSpinner } from "@/components/ui/spinner";
 import { use_i18n } from "@/lib/i18n/context";
 import { BillingSegmented } from "@/components/settings/billing/billing_segmented";
 import { clamp_password } from "@/services/sanitize";
-import { is_valid_recovery_code } from "@/services/crypto/recovery_key";
+import {
+  is_accepted_recovery_code,
+  is_valid_recovery_code,
+} from "@/services/crypto/recovery_key";
 import { KEY_FILE_MAX_BYTES } from "@/services/crypto/restore_inactive_keys";
 import {
   recover_locked_data,
@@ -99,8 +102,15 @@ export function RecoverDataModal({
 
     if (recovering || !entered_code) return;
 
-    if (!is_valid_recovery_code(entered_code)) {
-      show_toast(t("auth.recovery_codes_start_with_aster"), "error");
+    if (!is_accepted_recovery_code(entered_code)) {
+      show_toast(
+        t(
+          is_valid_recovery_code(entered_code)
+            ? "auth.recovery_code_retired"
+            : "auth.recovery_codes_start_with_aster",
+        ),
+        "error",
+      );
 
       return;
     }

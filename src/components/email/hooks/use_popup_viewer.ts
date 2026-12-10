@@ -91,12 +91,18 @@ import {
   settle_decrypt_success,
 } from "@/services/crypto/decrypt_readiness";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import { arm_load_deadline } from "@/services/load_deadline";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import {
   keep_readable_bodies,
   keep_unchanged_messages,
   merge_loaded_thread,
 } from "@/components/email/thread_message_merge";
+import {
+  create_thread_partial_relay,
+  pending_besides_opened,
+  show_partial_thread,
+} from "@/components/email/thread_partial_relay";
 import { has_passphrase_in_memory } from "@/services/crypto/memory_key_store";
 import {
   await_preloaded_email,
@@ -171,6 +177,11 @@ export function use_popup_viewer({
   const { preferences } = use_preferences();
   const { format_email_detail, format_email_popup } = use_date_format();
   const [email, set_email] = useState<DecryptedEmail | null>(null);
+  const shown_email_ref = useRef<DecryptedEmail | null>(null);
+
+  useEffect(() => {
+    shown_email_ref.current = email;
+  }, [email]);
   const [mail_item, set_mail_item] = useState<MailItem | null>(null);
 
   use_close_when_folder_locked(mail_item, () => on_close_ref.current());
@@ -668,10 +679,12 @@ export function use_popup_viewer({
       set_offline_id(null);
       const should_load_thread =
         preferences.conversation_grouping !== false && !!item.thread_token;
+      const thread_partial = create_thread_partial_relay();
       const request_thread = () =>
         fetch_and_decrypt_thread_messages(item.thread_token!, user?.email, {
           is_trashed: !!item.is_trashed,
           is_spam: !!item.is_spam,
+          on_partial: thread_partial.report,
         }).catch((caught) => {
           ignore_error(
             "components/email/hooks/use_popup_viewer:thread_messages",
@@ -831,11 +844,25 @@ export function use_popup_viewer({
             set_pending_thread_count(
               Math.max(0, (item.thread_message_count ?? 1) - 1),
             );
+            thread_partial.attach((progress) => {
+              if (fetch_seq !== fetch_seq_ref.current) return;
+              set_thread_messages((prev) =>
+                keep_unchanged_messages(
+                  prev,
+                  show_partial_thread(prev, progress, single_message),
+                ),
+              );
+              set_pending_thread_count(
+                pending_besides_opened(progress, single_message.id),
+              );
+            });
           }
           schedule_mark_as_read(response.data, is_read_on_server);
 
           const thread_result = await (early_thread_request ??
             request_thread());
+
+          thread_partial.detach();
 
           if (fetch_seq !== fetch_seq_ref.current) return;
 
@@ -928,6 +955,14 @@ export function use_popup_viewer({
     const was_same_email = requested_email_id_ref.current === email_id;
     const pending = load_popup_email();
     const my_seq = fetch_seq_ref.current;
+    const disarm_load_deadline = was_same_email
+      ? () => {}
+      : arm_load_deadline(() => {
+          if (fetch_seq_ref.current !== my_seq) return;
+          if (shown_email_ref.current) return;
+          requested_email_id_ref.current = null;
+          set_error(t("common.failed_to_load_email"));
+        });
 
     try {
       await pending;
@@ -947,6 +982,8 @@ export function use_popup_viewer({
             : t("common.failed_to_load_email"),
         );
       }
+    } finally {
+      disarm_load_deadline();
     }
 
     if (fetch_seq_ref.current === my_seq) set_pending_thread_count(0);

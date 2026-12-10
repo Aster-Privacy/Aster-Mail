@@ -113,7 +113,10 @@ export async function wipe_signed_out_account(
 
   await with_timeout(api_client.clear_session_cookies(), 2000);
 
-  await with_timeout(storage_remove_account(account_id), 2000);
+  await with_timeout(
+    storage_remove_account(account_id, { keep_vault_open_floor: true }),
+    2000,
+  );
   if (survivor_id) {
     await with_timeout(storage_switch_account(survivor_id), 2000);
   }

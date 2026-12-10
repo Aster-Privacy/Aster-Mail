@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { import_passphrase_material } from "@/services/crypto/session_secret";
 import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 
 import { api_client } from "@/services/api/client";
@@ -109,11 +110,8 @@ async function open_wrapped_key(
 
     if (wrapped.length <= WRAP_SALT_BYTES) return null;
 
-    const material = await crypto.subtle.importKey(
-      "raw",
+    const material = await import_passphrase_material(
       new TextEncoder().encode(passphrase),
-      "PBKDF2",
-      false,
       ["deriveKey"],
     );
     const key = await crypto.subtle.deriveKey(

@@ -32,12 +32,16 @@ import {
 import { update_vault, republish_pgp_key } from "@/services/api/key_rotation";
 import {
   get_vault_from_memory,
-  get_passphrase_from_memory,
+  get_raw_passphrase_from_memory,
   store_vault_in_memory,
   get_vault_owner_id,
   MASTER_KEY_VAULT_FORMAT,
 } from "@/services/crypto/memory_key_store";
 import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
+import {
+  session_password_needed,
+  with_session_password,
+} from "@/services/crypto/session_password_access";
 import { get_current_account } from "@/services/account_manager";
 import { ignore_error } from "@/lib/ignore_error";
 import {
@@ -161,7 +165,17 @@ export async function rekey_pgp_if_needed(
   if (rekey_in_progress) return false;
   if (!user_email) return false;
 
-  if (!get_vault_from_memory() || !get_passphrase_from_memory()) return false;
+  if (!get_vault_from_memory()) return false;
+  if (!get_raw_passphrase_from_memory()) {
+    if (!session_password_needed()) return false;
+
+    const deferred = await with_session_password(
+      () => rekey_pgp_if_needed(user_email, user_name),
+      { interactive: false, defer_key: "pgp_rekey" },
+    );
+
+    return deferred ?? false;
+  }
 
   const owner_user_id = get_vault_owner_id();
 
@@ -182,7 +196,7 @@ export async function rekey_pgp_if_needed(
         freshness.status === "adopted"
           ? freshness.vault
           : get_vault_from_memory();
-      const passphrase = get_passphrase_from_memory();
+      const passphrase = get_raw_passphrase_from_memory();
 
       if (!vault || !passphrase) return false;
 

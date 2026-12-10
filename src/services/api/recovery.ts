@@ -98,6 +98,7 @@ export async function get_verifier_salts(
   const response = await api_client.post<VerifierSalts>(
     "/core/v1/recovery/verifier-salts",
     { email },
+    { public_endpoint: true },
   );
 
   note_code_hash_optional(response.data?.code_hash_optional);
@@ -148,6 +149,7 @@ export async function initiate_recovery(
       ...code_request_body(code_hash, candidates, omit_code_hash),
       email,
     },
+    { public_endpoint: true },
   );
 }
 
@@ -199,6 +201,7 @@ export async function complete_recovery(
       vault_kdf_iterations,
       ...(backup_key_fingerprints?.length ? { backup_key_fingerprints } : {}),
     },
+    { public_endpoint: true },
   );
 }
 
@@ -212,6 +215,7 @@ export async function forgot_password_email(
       username,
       email_domain,
     },
+    { public_endpoint: true },
   );
 }
 
@@ -261,6 +265,7 @@ export async function reset_password_with_token(
       vault_kdf_iterations,
       ...(backup_key_fingerprints?.length ? { backup_key_fingerprints } : {}),
     },
+    { public_endpoint: true },
   );
 }
 
@@ -278,6 +283,7 @@ export async function get_reset_vault(
   return api_client.post<ResetVaultResponse>(
     "/core/v1/recovery/reset-password/vault",
     current_password_hash ? { token, current_password_hash } : { token },
+    { public_endpoint: true },
   );
 }
 
@@ -293,6 +299,11 @@ export interface SaveRecoveryBackupOptions {
   backup_key_fingerprints?: string[];
   vault_key_fingerprints?: string[];
   storage_key_ids?: { current: string; retained: string[] };
+  archived_key_set_rewraps?: {
+    inactive_vault_id: string;
+    recovery_shares: RecoveryShareData[];
+  }[];
+  archived_key_sets_kept?: string[];
 }
 
 export interface ResetSecondFactorStatus {
@@ -315,6 +326,7 @@ export async function get_reset_second_factor_status(
   return api_client.post<ResetSecondFactorStatus>(
     "/core/v1/recovery/reset-password/second-factor/status",
     { token },
+    { public_endpoint: true },
   );
 }
 
@@ -326,6 +338,7 @@ export async function verify_reset_second_factor(
   return api_client.post<{ success: boolean }>(
     "/core/v1/recovery/reset-password/second-factor/verify",
     { token, method, code },
+    { public_endpoint: true },
   );
 }
 
@@ -335,6 +348,7 @@ export async function get_reset_hardware_key_options(
   return api_client.post<WebAuthnAssertionOptions>(
     "/core/v1/recovery/reset-password/second-factor/hardware-key/options",
     { token },
+    { public_endpoint: true },
   );
 }
 
@@ -345,6 +359,7 @@ export async function verify_reset_hardware_key(
   return api_client.post<{ success: boolean }>(
     "/core/v1/recovery/reset-password/second-factor/hardware-key/verify",
     { token, ...assertion },
+    { public_endpoint: true },
   );
 }
 
@@ -448,6 +463,7 @@ export async function initiate_phrase_recovery(
       email,
       verifier_hash,
     },
+    { public_endpoint: true },
   );
 }
 
@@ -486,6 +502,31 @@ export interface InactiveKeySetCodeUnlock {
   encrypted_recovery_key: string;
   recovery_key_nonce: string;
   code_salt: string;
+  code_index?: number;
+}
+
+export interface InactiveKeySetCodeEntry {
+  code_hash: string;
+  candidates: VerifierCandidate[];
+  omit_code_hash: boolean;
+}
+
+export async function unlock_inactive_key_sets_with_codes(
+  entries: readonly InactiveKeySetCodeEntry[],
+): Promise<ApiResponse<{ key_sets: InactiveKeySetCodeUnlock[] }>> {
+  return api_client.post<{ key_sets: InactiveKeySetCodeUnlock[] }>(
+    "/core/v1/recovery/inactive/unlock-with-code",
+    {
+      codes: entries.map((entry) => ({
+        code_hash: "",
+        ...code_request_body(
+          entry.code_hash,
+          entry.candidates,
+          entry.omit_code_hash,
+        ),
+      })),
+    },
+  );
 }
 
 export async function unlock_inactive_key_sets_with_code(

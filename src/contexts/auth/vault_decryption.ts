@@ -55,7 +55,12 @@ import {
   write_vault_merged,
 } from "@/services/crypto/vault_cas_write";
 import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fingerprints";
-import { refuse_rolled_back_vault } from "@/services/crypto/vault_generation";
+import {
+  accept_recovered_vault,
+  refuse_rolled_back_vault,
+  server_reports_new_recovery,
+} from "@/services/crypto/vault_generation";
+import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
 import {
   reset_locked_folder_rekey,
   trigger_locked_folder_rekey,
@@ -505,6 +510,7 @@ export async function decrypt_vault_with_lock(
   vault_nonce: string,
   passphrase: string,
   owner_user_id?: string,
+  server_recovered_write_count?: unknown,
 ): Promise<EncryptedVault | null> {
   const reusable = (): boolean =>
     owner_user_id
@@ -533,9 +539,28 @@ export async function decrypt_vault_with_lock(
       return get_vault_from_memory();
     }
 
-    const vault = await decrypt_vault(encrypted_vault, vault_nonce, passphrase);
+    const new_recovery = server_reports_new_recovery(
+      owner_user_id,
+      server_recovered_write_count,
+    );
+    const vault = await decrypt_vault(
+      encrypted_vault,
+      vault_nonce,
+      passphrase,
+      undefined,
+      true,
+      new_recovery,
+    );
+    const recovered = accept_recovered_vault(
+      owner_user_id,
+      vault,
+      server_recovered_write_count,
+    );
 
-    refuse_rolled_back_vault(owner_user_id, vault);
+    hold_vault_open_floor(owner_user_id, {
+      recovered: recovered || new_recovery,
+    });
+    if (!recovered) refuse_rolled_back_vault(owner_user_id, vault);
     reset_rekey_flag();
     prepare_storage_key_gate();
     await store_vault_in_memory(vault, passphrase, owner_user_id);

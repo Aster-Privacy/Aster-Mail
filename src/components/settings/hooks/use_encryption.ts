@@ -58,6 +58,7 @@ import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { use_sender_aliases } from "@/hooks/use_sender_aliases";
 import { ensure_identity_key_addresses } from "@/services/pgp_uid_service";
+import { with_session_password } from "@/services/crypto/session_password_access";
 import { identity_addresses_for } from "@/utils/address_dots";
 import {
   derive_current_account_proof,
@@ -831,13 +832,19 @@ export function use_encryption() {
             identity_addresses_for(candidate.email).length > 1,
         )
       ) {
-        const key_result = await ensure_identity_key_addresses(
-          chosen.map((candidate) => ({
-            email: candidate.email,
-            name: candidate.name,
-          })),
-          true,
-        ).catch(() => "failed" as const);
+        const key_result = await with_session_password(
+          () =>
+            ensure_identity_key_addresses(
+              chosen.map((candidate) => ({
+                email: candidate.email,
+                name: candidate.name,
+              })),
+              true,
+            ),
+          { interactive: true },
+        )
+          .then((result) => result ?? ("failed" as const))
+          .catch(() => "failed" as const);
 
         if (key_result === "failed") {
           show_toast(t("settings.keyserver_key_update_failed"), "error");

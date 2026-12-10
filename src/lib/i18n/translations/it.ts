@@ -2562,6 +2562,12 @@ export const it = {
       "Ho salvato i miei codici di recupero in un luogo sicuro.",
     recovery_codes_backup_ahead:
       "Non è stato possibile salvare i suoi codici di recupero perché questo dispositivo ha un backup di recupero più recente di quello sul server. Contatti l'assistenza.",
+    recovery_codes_archived_pending:
+      "Impossibile salvare i codici di recupero perché le chiavi precedenti del tuo account sono cambiate durante il salvataggio. Riprova.",
+    recovery_codes_archived_rate_limited:
+      "Il tuo account ha raggiunto il limite di tentativi con i codici di recupero. Attendi 30 minuti, poi riprova.",
+    recovery_codes_archived_kept:
+      "I tuoi codici di recupero attuali non possono aprire alcune chiavi precedenti del tuo account. Per mantenere l'accesso alle email precedenti, ripristina queste chiavi con i codici che hai salvato in passato, poi crea nuovi codici.",
     recovery_codes_save_failed:
       "Non è stato possibile salvare i suoi codici di recupero sul server. Riprovi.",
     recovery_codes_required_save_desc:
@@ -8056,6 +8062,30 @@ export const it = {
       "Blocca i mittenti dal menu del profilo per filtrare le loro email dalla tua posta in arrivo",
     blocked_senders_count: "{{count}} mittente/i bloccato/i",
     blocked_date: "Bloccato il {{date}}",
+    block_dialog_title_sender: "Bloccare {{sender}}?",
+    block_dialog_title_domain: "Bloccare {{domain}}?",
+    block_mode_block: "Blocca completamente",
+    block_mode_block_description: "I messaggi di questo mittente non vengono recapitati. Non compaiono in nessuna cartella, nemmeno in Spam.",
+    block_mode_spam: "Invia in Spam",
+    block_mode_spam_description: "I messaggi di questo mittente finiscono nella cartella Spam.",
+    block_move_existing: "Sposta nel Cestino anche i messaggi esistenti di questo mittente",
+    block_move_existing_count: "Sposta nel Cestino anche {{count}} messaggi esistenti di questo mittente",
+    block_move_existing_count_one: "Sposta nel Cestino anche {{count}} messaggio esistente di questo mittente",
+    block_restore_hint_days: "Puoi ripristinarli dal Cestino per {{count}} giorni.",
+    block_restore_hint_days_one: "Puoi ripristinarli dal Cestino per {{count}} giorno.",
+    block_restore_hint: "Puoi ripristinarli dal Cestino.",
+    block_also_report: "Segnala anche come spam",
+    blocked_senders_mode_description: "La posta dei mittenti e dei domini bloccati non ti viene recapitata, oppure va in Spam, in base all'opzione scelta per ciascuno. Bloccare un dominio blocca anche i suoi sottodomini.",
+    block_default_mode: "Predefinito per i nuovi blocchi",
+    blocked_mode_block_label: "Bloccato completamente",
+    blocked_mode_spam_label: "Inviato in Spam",
+    block_mode_label: "Opzione di blocco",
+    unblock_new_mail_only: "Lo sblocco riguarda solo la nuova posta.",
+    block_moved_to_trash: "{{count}} messaggi spostati nel Cestino",
+    block_moved_to_trash_one: "{{count}} messaggio spostato nel Cestino",
+    block_move_partial: "Non è stato possibile spostare nel Cestino alcuni messaggi esistenti. Riprova più tardi.",
+    block_system_sender_refused: "Non puoi bloccare i messaggi di sistema di Aster.",
+    block_mode_updated: "Opzione di blocco aggiornata",
     snooze_description:
       "Posticipa le iscrizioni indesiderate. Aster filtra automaticamente i mittenti posticipati dalla tua posta in arrivo.",
     active_count: "Attivi ({{count}})",
@@ -11255,11 +11285,23 @@ export const it = {
     recovery_failed:
       "Impossibile completare il recupero dell'account. Ricomincia e riprova. Il tuo account non è cambiato.",
     add_special_characters: "Aggiungi caratteri speciali (!@#$%)",
+    recovery_code_retired:
+      "Questo codice di recupero appartiene a un set precedente che non funziona più. Inserisci un codice del tuo set più recente.",
+    recovery_backup_older:
+      "Questo codice di recupero apre un backup più vecchio delle chiavi del tuo account. Inserisci un codice del tuo set più recente.",
     recovery_codes_start_with_aster:
       "Un codice di recupero ha questo formato: ASTER-XXXX-XXXX-XXXX-XXXX. Controlla il codice e inseriscilo di nuovo.",
     verifying_recovery_code: "Verifica codice di recupero...",
     recovery_session_expired:
       "Questa sessione di recupero è terminata. Avvia di nuovo il recupero. Il tuo account non è cambiato.",
+    recovery_code_incomplete:
+      "In questo codice mancano dei caratteri. Inserisci il codice completo come appare nel tuo elenco salvato.",
+    recovery_already_finished:
+      "Questo recupero è già terminato, forse in un'altra finestra. Accedi con la nuova password o inserisci un altro codice di recupero.",
+    recovery_enter_address: "Inserisci il tuo indirizzo Aster.",
+    recovery_password_changed: "La nuova password è impostata.",
+    recovery_codes_lost_body:
+      "Questa pagina è stata ricaricata, quindi i nuovi codici di recupero non possono più essere mostrati. Dopo aver effettuato l'accesso, crea un nuovo set di codici di recupero nelle impostazioni di sicurezza.",
     recovering_account_data: "Recupero dati dell'account...",
     generating_new_encryption_keys:
       "Generazione nuove chiavi di crittografia...",
@@ -11275,7 +11317,7 @@ export const it = {
     reset_link_sent_title: "Controlla la tua email",
     resend_reset_link: "Invia di nuovo il link",
     reset_link_sent_desc:
-      "Se questo account ha un'email di recupero verificata, Aster Mail vi ha inviato un link di reimpostazione. Il link scade tra 30 minuti. Se non vedi l'email, controlla la cartella spam.",
+      "Se questo account ha un'email di recupero verificata, Aster vi ha inviato un link di reimpostazione. Il link scade tra 30 minuti. Se non vedi l'email, controlla la cartella spam.",
     sending_reset_link: "Invio del link di reimpostazione...",
     reset_your_password: "Reimposta la tua password",
     reset_choose_new_password: "Scegli una nuova password per il tuo account.",
@@ -11292,7 +11334,7 @@ export const it = {
     reset_remember_password:
       "Ricordo la mia password",
     reset_lost_everything_warning:
-      "Senza la password o un codice di recupero, Aster Mail non può sbloccare le tue chiavi di crittografia. Il ripristino crea nuove chiavi e la posta esistente diventa illeggibile, a meno che in seguito tu non ritrovi la password precedente o un codice di recupero.",
+      "Senza la password o un codice di recupero, Aster non può sbloccare le tue chiavi di crittografia. Il ripristino crea nuove chiavi e la posta esistente diventa illeggibile, a meno che in seguito tu non ritrovi la password precedente o un codice di recupero.",
     reset_lost_everything_confirm:
       "Capisco che la mia posta esistente diventa illeggibile",
     reset_lost_everything_confirm_required:
@@ -11326,16 +11368,16 @@ export const it = {
     recovery_code_replaced:
       "Questo codice appartiene a un set precedente che hai sostituito. Inserisci un codice dall'elenco salvato più recente.",
     try_another_way: "Prova in un altro modo",
-    recovery_email_label: "Indirizzo Aster Mail",
+    recovery_email_label: "Indirizzo Aster",
     recovery_domain_hint: "Scegli il dominio del tuo account.",
     recovery_code_label: "Codice di recupero",
     recovery_code_hint:
       "Ogni codice funziona una volta sola. I codici hanno questo formato: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Usa un altro indirizzo",
-    change_account_desc: "Recupera un altro account Aster Mail.",
+    change_account_desc: "Recupera un altro account Aster.",
     support_step_title: "Contatta l'assistenza",
     support_step_desc:
-      "Aster Mail non può leggere i tuoi dati cifrati, quindi nessuno può sbloccarli senza un codice di recupero o la tua email di recupero. L'assistenza può controllare il tuo account e aiutarti con i passaggi successivi.",
+      "Aster non può leggere i tuoi dati cifrati, quindi nessuno può sbloccarli senza un codice di recupero o la tua email di recupero. L'assistenza può controllare il tuo account e aiutarti con i passaggi successivi.",
     support_email_action: "Scrivi all'assistenza",
     support_help_center: "Vai al centro assistenza",
     other_ways_title: "Scegli un metodo di recupero",
@@ -11344,13 +11386,13 @@ export const it = {
     other_way_code_desc: "Inserisci uno dei codici che hai salvato.",
     other_way_email_title: "Reimposta con la tua email di recupero",
     other_way_email_desc:
-      "Aster Mail invia un link alla tua email di recupero per farti scegliere una nuova password.",
+      "Aster invia un link alla tua email di recupero per farti scegliere una nuova password.",
     other_way_none_title: "Non ho nessuna di queste opzioni",
     other_way_none_desc:
       "Contatta l'assistenza e ti aiutiamo con i passaggi successivi.",
     reset_account_title: "Reimposta con la tua email di recupero",
     reset_account_desc:
-      "Aster Mail invia un link alla tua email di recupero. Aprilo per scegliere una nuova password. Le tue email precedenti restano crittografate finché non le sblocchi con un codice di recupero o con la password precedente.",
+      "Aster invia un link alla tua email di recupero. Aprilo per scegliere una nuova password. Le tue email precedenti restano crittografate finché non le sblocchi con un codice di recupero o con la password precedente.",
     send_reset_link: "Invia link di reimpostazione",
     print_codes: "Stampa",
     codes_copied: "Codici copiati.",
@@ -11437,7 +11479,7 @@ export const it = {
     install_limit_sign_in: "Accedi",
     install_limit_upgrade: "Aggiorna",
     onboarding_address_label: "Il tuo indirizzo Aster",
-    onboarding_address_subtitle: "Scegli l'indirizzo con cui invii e ricevi la posta. Puoi aggiungere altri indirizzi in seguito.",
+    onboarding_address_subtitle: "Scegli il tuo indirizzo. Un unico account Aster per tutti i servizi Aster.",
     install_limit_sign_in_desc: "Usa un account che hai già.",
     install_limit_upgrade_desc: "I piani a pagamento ti permettono di creare più account su questo dispositivo. Accedi, poi scegli un piano.",
     sign_up_temporarily_unavailable:

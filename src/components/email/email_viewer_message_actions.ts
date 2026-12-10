@@ -304,8 +304,12 @@ export function use_message_actions(
         adjust_stats_unread(new_read ? -1 : 1);
       }
 
-      if (!new_read && message_id === deps.email_id) {
-        deps.on_dismiss();
+      if (message_id === deps.email_id) {
+        if (deps.keep_open_on_unread) {
+          deps.set_is_read(new_read);
+        } else if (!new_read) {
+          deps.on_dismiss();
+        }
       }
 
       const read_ticket = begin_read_change([message_id]);
@@ -355,6 +359,7 @@ export function use_message_actions(
     [
       deps.thread_messages,
       deps.on_dismiss,
+      deps.keep_open_on_unread,
       deps.mail_item,
       deps.is_read,
       deps.t,

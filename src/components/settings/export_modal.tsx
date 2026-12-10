@@ -209,8 +209,8 @@ export function ExportModal({ is_open, on_close }: ExportModalProps) {
     setTimeout(() => verify_input_ref.current?.focus(), 100);
   }, [step, load_verify_requirements]);
 
-  const handle_reauth_submit = useCallback(() => {
-    if (!verify_passphrase_for_export(passphrase)) {
+  const handle_reauth_submit = useCallback(async () => {
+    if (!(await verify_passphrase_for_export(passphrase))) {
       set_reauth_error(true);
 
       return;

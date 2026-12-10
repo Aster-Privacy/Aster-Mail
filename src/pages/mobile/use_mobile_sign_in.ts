@@ -31,6 +31,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { useTheme } from "@/contexts/theme_context";
 import { use_platform } from "@/hooks/use_platform";
 import { decrypt_vault } from "@/services/crypto/key_manager";
+import { server_reports_new_recovery } from "@/services/crypto/vault_generation";
 import { get_user_info } from "@/services/api/auth";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
 import { type TurnstileWidgetRef } from "@/components/auth/turnstile_widget";
@@ -167,6 +168,12 @@ export function use_mobile_sign_in() {
           totp_response.encrypted_vault,
           totp_response.vault_nonce,
           effective_password,
+          undefined,
+          true,
+          server_reports_new_recovery(
+            totp_response.user_id,
+            totp_response.vault_recovered_write_count,
+          ),
         );
 
         set_status(t("auth.getting_user_info"));

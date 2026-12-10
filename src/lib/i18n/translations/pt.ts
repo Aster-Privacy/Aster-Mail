@@ -2582,6 +2582,12 @@ export const pt = {
       "Guardei os meus códigos de recuperação num local seguro.",
     recovery_codes_backup_ahead:
       "Não foi possível guardar os seus códigos de recuperação porque este dispositivo tem uma cópia de recuperação mais recente do que a do servidor. Contacte o suporte.",
+    recovery_codes_archived_pending:
+      "Não foi possível guardar os seus códigos de recuperação porque chaves antigas da sua conta mudaram durante a gravação. Tente novamente.",
+    recovery_codes_archived_rate_limited:
+      "A sua conta atingiu o limite de tentativas com códigos de recuperação. Aguarde 30 minutos e tente novamente.",
+    recovery_codes_archived_kept:
+      "Os seus códigos de recuperação atuais não conseguem abrir algumas chaves antigas da sua conta. Para manter o acesso aos emails antigos, restaure essas chaves com os códigos que guardou anteriormente e depois crie novos códigos.",
     recovery_codes_save_failed:
       "Não foi possível guardar os seus códigos de recuperação no servidor. Tente novamente.",
     recovery_codes_required_save_desc:
@@ -6722,6 +6728,30 @@ export const pt = {
       "Bloqueie remetentes no menu de perfil para filtrar os e-mails deles da sua caixa de entrada",
     blocked_senders_count: "{{count}} remetente(s) bloqueado(s)",
     blocked_date: "Bloqueado em {{date}}",
+    block_dialog_title_sender: "Bloquear {{sender}}?",
+    block_dialog_title_domain: "Bloquear {{domain}}?",
+    block_mode_block: "Bloquear completamente",
+    block_mode_block_description: "As mensagens deste remetente não são entregues. Não aparecem em nenhuma pasta, nem mesmo em Spam.",
+    block_mode_spam: "Enviar para Spam",
+    block_mode_spam_description: "As mensagens deste remetente vão para a sua pasta Spam.",
+    block_move_existing: "Mover também para o Lixo as mensagens existentes deste remetente",
+    block_move_existing_count: "Mover também para o Lixo {{count}} mensagens existentes deste remetente",
+    block_move_existing_count_one: "Mover também para o Lixo {{count}} mensagem existente deste remetente",
+    block_restore_hint_days: "Pode restaurá-las a partir do Lixo durante {{count}} dias.",
+    block_restore_hint_days_one: "Pode restaurá-las a partir do Lixo durante {{count}} dia.",
+    block_restore_hint: "Pode restaurá-las a partir do Lixo.",
+    block_also_report: "Denunciar também como spam",
+    blocked_senders_mode_description: "O correio de remetentes e domínios bloqueados não lhe é entregue, ou vai para Spam, consoante a opção que escolher para cada um. Bloquear um domínio também bloqueia os seus subdomínios.",
+    block_default_mode: "Predefinição para novos bloqueios",
+    blocked_mode_block_label: "Bloqueado completamente",
+    blocked_mode_spam_label: "Enviado para Spam",
+    block_mode_label: "Opção de bloqueio",
+    unblock_new_mail_only: "Desbloquear afeta apenas o correio novo.",
+    block_moved_to_trash: "{{count}} mensagens movidas para o Lixo",
+    block_moved_to_trash_one: "{{count}} mensagem movida para o Lixo",
+    block_move_partial: "Não foi possível mover algumas mensagens existentes para o Lixo. Tente novamente mais tarde.",
+    block_system_sender_refused: "Não pode bloquear as mensagens de sistema da Aster.",
+    block_mode_updated: "Opção de bloqueio atualizada",
     snooze_description:
       "Adie subscrições indesejadas. O Aster filtra automaticamente os remetentes adiados da sua caixa de entrada.",
     active_count: "Ativos ({{count}})",
@@ -11309,11 +11339,23 @@ export const pt = {
     recovery_failed:
       "Não foi possível concluir a recuperação da sua conta. Recomece e tente novamente. A sua conta não foi alterada.",
     add_special_characters: "Adicione caracteres especiais (!@#$%)",
+    recovery_code_retired:
+      "Este código de recuperação pertence a um conjunto antigo que já não funciona. Introduza um código do seu conjunto mais recente.",
+    recovery_backup_older:
+      "Este código de recuperação abre uma cópia de segurança mais antiga do que as chaves da sua conta. Introduza um código do seu conjunto mais recente.",
     recovery_codes_start_with_aster:
       "Um código de recuperação tem o formato ASTER-XXXX-XXXX-XXXX-XXXX. Verifique o código e introduza-o novamente.",
     verifying_recovery_code: "A verificar o código de recuperação...",
     recovery_session_expired:
       "Esta sessão de recuperação terminou. Inicie novamente a recuperação. A sua conta não foi alterada.",
+    recovery_code_incomplete:
+      "Faltam caracteres neste código. Introduza o código completo tal como aparece na sua lista guardada.",
+    recovery_already_finished:
+      "Esta recuperação já terminou, possivelmente noutra janela. Inicie sessão com a sua nova palavra-passe ou introduza outro código de recuperação.",
+    recovery_enter_address: "Introduza o seu endereço do Aster.",
+    recovery_password_changed: "A sua nova palavra-passe está definida.",
+    recovery_codes_lost_body:
+      "Esta página foi recarregada, por isso os seus novos códigos de recuperação já não podem ser mostrados. Depois de iniciar sessão, crie um novo conjunto de códigos de recuperação nas definições de segurança.",
     recovering_account_data: "A recuperar dados da conta...",
     generating_new_encryption_keys: "A gerar novas chaves de encriptação...",
     creating_new_recovery_codes: "A criar novos códigos de recuperação...",
@@ -11329,7 +11371,7 @@ export const pt = {
     reset_link_sent_title: "Verifique o seu e-mail",
     resend_reset_link: "Reenviar ligação",
     reset_link_sent_desc:
-      "Se esta conta tiver um e-mail de recuperação verificado, o Aster Mail enviou-lhe uma ligação de reposição. A ligação expira dentro de 30 minutos. Se não vir o e-mail, verifique a pasta de spam.",
+      "Se esta conta tiver um e-mail de recuperação verificado, o Aster enviou-lhe uma ligação de reposição. A ligação expira dentro de 30 minutos. Se não vir o e-mail, verifique a pasta de spam.",
     sending_reset_link: "A enviar link de reposição...",
     reset_your_password: "Reponha a sua palavra-passe",
     reset_choose_new_password:
@@ -11347,7 +11389,7 @@ export const pt = {
     reset_remember_password:
       "Lembro-me da minha palavra-passe",
     reset_lost_everything_warning:
-      "Sem a sua palavra-passe ou um código de recuperação, o Aster Mail não consegue desbloquear as suas chaves de encriptação. A reposição cria chaves novas e o correio que já tem fica ilegível, a menos que mais tarde encontre a palavra-passe anterior ou um código de recuperação.",
+      "Sem a sua palavra-passe ou um código de recuperação, o Aster não consegue desbloquear as suas chaves de encriptação. A reposição cria chaves novas e o correio que já tem fica ilegível, a menos que mais tarde encontre a palavra-passe anterior ou um código de recuperação.",
     reset_lost_everything_confirm:
       "Compreendo que o meu correio existente fica ilegível",
     reset_lost_everything_confirm_required:
@@ -11385,16 +11427,16 @@ export const pt = {
     recovery_code_replaced:
       "Este código pertence a um conjunto antigo que substituiu. Introduza um código da sua lista guardada mais recente.",
     try_another_way: "Tentar de outra forma",
-    recovery_email_label: "Endereço do Aster Mail",
+    recovery_email_label: "Endereço do Aster",
     recovery_domain_hint: "Escolha o domínio da sua conta.",
     recovery_code_label: "Código de recuperação",
     recovery_code_hint:
       "Cada código funciona uma vez. Os códigos têm este formato: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Usar outro endereço",
-    change_account_desc: "Recupere outra conta do Aster Mail.",
+    change_account_desc: "Recupere outra conta do Aster.",
     support_step_title: "Falar com o suporte",
     support_step_desc:
-      "O Aster Mail não consegue ler os seus dados encriptados, por isso ninguém os desbloqueia sem um código de recuperação ou o seu email de recuperação. O suporte pode verificar a sua conta e ajudar com os próximos passos.",
+      "O Aster não consegue ler os seus dados encriptados, por isso ninguém os desbloqueia sem um código de recuperação ou o seu email de recuperação. O suporte pode verificar a sua conta e ajudar com os próximos passos.",
     support_email_action: "Enviar email ao suporte",
     support_help_center: "Abrir o centro de ajuda",
     other_ways_title: "Escolha um método de recuperação",
@@ -11403,13 +11445,13 @@ export const pt = {
     other_way_code_desc: "Introduza um dos códigos que guardou.",
     other_way_email_title: "Repor com o seu e-mail de recuperação",
     other_way_email_desc:
-      "O Aster Mail envia uma ligação para o seu e-mail de recuperação para que possa escolher uma nova palavra-passe.",
+      "O Aster envia uma ligação para o seu e-mail de recuperação para que possa escolher uma nova palavra-passe.",
     other_way_none_title: "Não tenho nenhuma destas opções",
     other_way_none_desc:
       "Fale com o suporte e ajudamos com os próximos passos.",
     reset_account_title: "Repor com o seu e-mail de recuperação",
     reset_account_desc:
-      "O Aster Mail envia uma ligação para o seu e-mail de recuperação. Abra-a para escolher uma nova palavra-passe. O seu correio anterior continua encriptado até o desbloquear com um código de recuperação ou a sua palavra-passe anterior.",
+      "O Aster envia uma ligação para o seu e-mail de recuperação. Abra-a para escolher uma nova palavra-passe. O seu correio anterior continua encriptado até o desbloquear com um código de recuperação ou a sua palavra-passe anterior.",
     send_reset_link: "Enviar ligação de reposição",
     print_codes: "Imprimir",
     codes_copied: "Códigos copiados.",
@@ -11494,7 +11536,7 @@ export const pt = {
     install_limit_sign_in: "Iniciar sessão",
     install_limit_upgrade: "Atualizar plano",
     onboarding_address_label: "O seu endereço Aster",
-    onboarding_address_subtitle: "Escolha o endereço com que envia e recebe e-mail. Pode adicionar mais endereços depois.",
+    onboarding_address_subtitle: "Escolha seu endereço. Uma conta Aster para todos os serviços Aster.",
     install_limit_sign_in_desc: "Utilize uma conta que já tenha.",
     install_limit_upgrade_desc: "Os planos pagos permitem criar mais contas neste dispositivo. Inicie sessão e escolha um plano.",
     sign_up_temporarily_unavailable:

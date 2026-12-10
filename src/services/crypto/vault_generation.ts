@@ -351,6 +351,21 @@ function read_recovery_reported(user_id: string): boolean {
   }
 }
 
+export function server_reports_new_recovery(
+  user_id: string | null | undefined,
+  server_recovered_write_count: unknown,
+): boolean {
+  if (!user_id) return false;
+  if (!is_reported_write_count(server_recovered_write_count)) return false;
+
+  const reported = trusted_generation_floor(server_recovered_write_count);
+
+  if (reported === 0) return false;
+  if (!read_recovery_reported(user_id)) return true;
+
+  return reported > read_recovery_seen(user_id);
+}
+
 export function accept_recovered_vault(
   user_id: string | null | undefined,
   vault: GenerationVault,

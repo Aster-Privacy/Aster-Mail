@@ -4882,6 +4882,27 @@ const settings_id_additional = {
     "Blokir pengirim dari menu profil untuk menyaring email mereka dari kotak masuk Anda",
   blocked_senders_count: "{{count}} pengirim diblokir",
   blocked_date: "Diblokir {{date}}",
+  block_dialog_title_sender: "Blokir {{sender}}?",
+  block_dialog_title_domain: "Blokir {{domain}}?",
+  block_mode_block: "Blokir sepenuhnya",
+  block_mode_block_description: "Pesan dari pengirim ini tidak dikirimkan. Pesan tidak muncul di folder mana pun, termasuk Spam.",
+  block_mode_spam: "Kirim ke Spam",
+  block_mode_spam_description: "Pesan dari pengirim ini masuk ke folder Spam Anda.",
+  block_move_existing: "Pindahkan juga pesan yang ada dari pengirim ini ke Sampah",
+  block_move_existing_count: "Pindahkan juga {{count}} pesan yang ada dari pengirim ini ke Sampah",
+  block_restore_hint_days: "Anda dapat memulihkannya dari Sampah selama {{count}} hari.",
+  block_restore_hint: "Anda dapat memulihkannya dari Sampah.",
+  block_also_report: "Laporkan juga sebagai spam",
+  blocked_senders_mode_description: "Email dari pengirim dan domain yang diblokir tidak dikirimkan kepada Anda, atau masuk ke Spam, tergantung opsi yang Anda pilih untuk masing-masing. Memblokir domain juga memblokir subdomainnya.",
+  block_default_mode: "Default untuk blokir baru",
+  blocked_mode_block_label: "Diblokir sepenuhnya",
+  blocked_mode_spam_label: "Dikirim ke Spam",
+  block_mode_label: "Opsi blokir",
+  unblock_new_mail_only: "Membuka blokir hanya berlaku untuk email baru.",
+  block_moved_to_trash: "{{count}} pesan dipindahkan ke Sampah",
+  block_move_partial: "Beberapa pesan yang ada tidak dapat dipindahkan ke Sampah. Coba lagi nanti.",
+  block_system_sender_refused: "Anda tidak dapat memblokir pesan sistem Aster.",
+  block_mode_updated: "Opsi blokir diperbarui",
   snooze_description:
     "Tunda langganan yang tidak diinginkan. Aster otomatis menyaring pengirim yang ditunda dari kotak masuk Anda.",
   active_count: "Aktif ({{count}})",
@@ -7394,11 +7415,23 @@ export const id: Translations = {
     recovery_failed:
       "Pemulihan akun tidak dapat diselesaikan. Mulai dari awal, lalu coba lagi. Akun Anda tidak berubah.",
     add_special_characters: "Tambahkan karakter khusus (!@#$%)",
+    recovery_code_retired:
+      "Kode pemulihan ini berasal dari set lama yang tidak berlaku lagi. Masukkan kode dari set terbaru Anda.",
+    recovery_backup_older:
+      "Kode pemulihan ini membuka cadangan yang lebih lama dari kunci akun Anda. Masukkan kode dari set terbaru Anda.",
     recovery_codes_start_with_aster:
       "Kode pemulihan memiliki format ASTER-XXXX-XXXX-XXXX-XXXX. Periksa kode, lalu masukkan kembali.",
     verifying_recovery_code: "Memverifikasi kode pemulihan...",
     recovery_session_expired:
       "Sesi pemulihan ini sudah berakhir. Mulai proses pemulihan lagi. Akun Anda tidak berubah.",
+    recovery_code_incomplete:
+      "Kode ini kurang beberapa karakter. Masukkan kode lengkap persis seperti di daftar yang Anda simpan.",
+    recovery_already_finished:
+      "Pemulihan ini sudah selesai, mungkin di jendela lain. Masuk dengan sandi baru Anda, atau masukkan kode pemulihan lain.",
+    recovery_enter_address: "Masukkan alamat Aster Anda.",
+    recovery_password_changed: "Sandi baru Anda sudah diatur.",
+    recovery_codes_lost_body:
+      "Halaman ini dimuat ulang, sehingga kode pemulihan baru Anda tidak dapat ditampilkan lagi. Setelah masuk, buat set kode pemulihan baru di pengaturan keamanan Anda.",
     recovering_account_data: "Memulihkan data akun...",
     generating_new_encryption_keys: "Membuat kunci enkripsi baru...",
     creating_new_recovery_codes: "Membuat kode pemulihan baru...",
@@ -7413,7 +7446,7 @@ export const id: Translations = {
     reset_link_sent_title: "Periksa email Anda",
     resend_reset_link: "Kirim ulang tautan",
     reset_link_sent_desc:
-      "Jika akun ini memiliki email pemulihan terverifikasi, Aster Mail telah mengirimkan tautan pengaturan ulang ke alamat tersebut. Tautan berlaku selama 30 menit. Jika email tidak ditemukan, periksa folder spam.",
+      "Jika akun ini memiliki email pemulihan terverifikasi, Aster telah mengirimkan tautan pengaturan ulang ke alamat tersebut. Tautan berlaku selama 30 menit. Jika email tidak ditemukan, periksa folder spam.",
     sending_reset_link: "Mengirim tautan pengaturan ulang...",
     reset_your_password: "Atur ulang kata sandi",
     reset_choose_new_password: "Pilih kata sandi baru untuk akun Anda.",
@@ -7427,7 +7460,7 @@ export const id: Translations = {
     reset_lost_everything: "Saya kehilangan kata sandi dan kode pemulihan",
     reset_remember_password: "Saya masih ingat kata sandi",
     reset_lost_everything_warning:
-      "Tanpa kata sandi atau kode pemulihan, Aster Mail tidak dapat membuka kunci enkripsi Anda. Pengaturan ulang akan membuat kunci baru, dan email yang sudah ada tidak dapat dibaca lagi kecuali Anda menemukan kata sandi lama atau kode pemulihan.",
+      "Tanpa kata sandi atau kode pemulihan, Aster tidak dapat membuka kunci enkripsi Anda. Pengaturan ulang akan membuat kunci baru, dan email yang sudah ada tidak dapat dibaca lagi kecuali Anda menemukan kata sandi lama atau kode pemulihan.",
     reset_lost_everything_confirm:
       "Saya memahami bahwa email yang sudah ada tidak akan dapat dibaca lagi",
     reset_lost_everything_confirm_required:
@@ -7461,16 +7494,16 @@ export const id: Translations = {
     recovery_code_replaced:
       "Kode tersebut berasal dari rangkaian lama yang sudah Anda ganti. Masukkan kode dari daftar terbaru yang Anda simpan.",
     try_another_way: "Coba cara lain",
-    recovery_email_label: "Alamat Aster Mail",
+    recovery_email_label: "Alamat Aster",
     recovery_domain_hint: "Pilih domain yang sesuai dengan akun Anda.",
     recovery_code_label: "Kode pemulihan",
     recovery_code_hint:
       "Setiap kode hanya dapat digunakan sekali. Format kode: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Gunakan alamat lain",
-    change_account_desc: "Pulihkan akun Aster Mail yang berbeda.",
+    change_account_desc: "Pulihkan akun Aster yang berbeda.",
     support_step_title: "Hubungi dukungan",
     support_step_desc:
-      "Aster Mail tidak dapat membaca data terenkripsi Anda, sehingga tidak ada yang dapat membukanya tanpa kode pemulihan atau email pemulihan. Dukungan dapat memeriksa akun Anda dan membantu menjelaskan langkah selanjutnya.",
+      "Aster tidak dapat membaca data terenkripsi Anda, sehingga tidak ada yang dapat membukanya tanpa kode pemulihan atau email pemulihan. Dukungan dapat memeriksa akun Anda dan membantu menjelaskan langkah selanjutnya.",
     support_email_action: "Kirim email ke dukungan",
     support_help_center: "Kunjungi pusat bantuan",
     other_ways_title: "Pilih metode pemulihan",
@@ -7479,13 +7512,13 @@ export const id: Translations = {
     other_way_code_desc: "Masukkan salah satu kode yang Anda simpan.",
     other_way_email_title: "Atur ulang dengan email pemulihan",
     other_way_email_desc:
-      "Aster Mail akan mengirimkan tautan ke email pemulihan agar Anda dapat memilih kata sandi baru.",
+      "Aster akan mengirimkan tautan ke email pemulihan agar Anda dapat memilih kata sandi baru.",
     other_way_none_title: "Saya tidak memiliki satu pun dari opsi ini",
     other_way_none_desc:
       "Hubungi dukungan untuk mendapatkan bantuan selanjutnya.",
     reset_account_title: "Atur ulang dengan email pemulihan",
     reset_account_desc:
-      "Aster Mail akan mengirimkan tautan ke email pemulihan Anda. Buka tautan tersebut untuk memilih kata sandi baru. Email lama tetap terenkripsi sampai Anda membukanya dengan kode pemulihan atau kata sandi sebelumnya.",
+      "Aster akan mengirimkan tautan ke email pemulihan Anda. Buka tautan tersebut untuk memilih kata sandi baru. Email lama tetap terenkripsi sampai Anda membukanya dengan kode pemulihan atau kata sandi sebelumnya.",
     send_reset_link: "Kirim tautan pengaturan ulang",
     print_codes: "Cetak",
     codes_copied: "Kode disalin.",
@@ -11936,6 +11969,12 @@ export const id: Translations = {
       "Simpan kode baru sebelum menutup. Kode hanya ditampilkan sekali.",
     recovery_codes_saved_checkbox:
       "Saya sudah menyimpan kode pemulihan di tempat yang aman.",
+    recovery_codes_archived_pending:
+      "Kode pemulihan Anda tidak dapat disimpan karena kunci lama di akun Anda berubah saat penyimpanan. Coba lagi.",
+    recovery_codes_archived_rate_limited:
+      "Akun Anda telah mencapai batas percobaan kode pemulihan. Tunggu 30 menit, lalu coba lagi.",
+    recovery_codes_archived_kept:
+      "Kode pemulihan Anda saat ini tidak dapat membuka beberapa kunci lama di akun Anda. Agar tetap dapat mengakses email lama, pulihkan kunci tersebut dengan kode yang Anda simpan sebelumnya, lalu buat kode baru.",
     recovery_codes_save_failed:
       "Kode pemulihan Anda tidak dapat disimpan ke server. Coba lagi.",
     recovery_codes_required_save_desc:

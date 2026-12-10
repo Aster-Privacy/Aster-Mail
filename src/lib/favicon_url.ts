@@ -44,8 +44,6 @@ const FAILED_FAVICON = "data:,";
 export const PENDING_FAVICON_SRC = EMPTY_FAVICON;
 export const FAILED_FAVICON_SRC = FAILED_FAVICON;
 
-export const MIN_SENDER_LOGO_PX = 120;
-
 export function is_api_favicon_url(url: string | null | undefined): boolean {
   if (!url) return false;
 

@@ -135,6 +135,7 @@ export interface VaultHistoryEntry {
   encrypted_vault: string;
   vault_nonce: string;
   archived_at: string;
+  vault_kdf_iterations?: number | null;
 }
 
 export async function get_vault_history(): Promise<{

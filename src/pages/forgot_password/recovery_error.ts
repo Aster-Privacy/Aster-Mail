@@ -46,9 +46,30 @@ export function recovery_error_message(
     return t("auth.recovery_code_replaced");
   }
 
+  if (response.server_code === "RECOVERY_VAULT_DOWNGRADE") {
+    return t("auth.recovery_backup_older");
+  }
+
   if (response.server_code === "INVALID_RECOVERY_CODE") {
     return t("auth.invalid_recovery_code");
   }
 
   return t("auth.recovery_failed");
+}
+
+export function is_recovery_session_ended(
+  response: ApiResponse<unknown>,
+): boolean {
+  return response.status === 401;
+}
+
+export function recovery_completion_message(
+  response: ApiResponse<unknown>,
+  t: Translate,
+): string {
+  if (response.server_code === "RECOVERY_CODE_USED") {
+    return t("auth.recovery_already_finished");
+  }
+
+  return recovery_error_message(response, t);
 }

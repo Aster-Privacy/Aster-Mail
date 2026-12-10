@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { import_passphrase_material } from "@/services/crypto/session_secret";
 import type { EncryptedVault } from "./key_manager_core";
 
 import { base64_to_array } from "./base64";
@@ -61,13 +62,9 @@ async function derive_login_salted_key(
   passphrase_bytes: Uint8Array,
   salt: Uint8Array,
 ): Promise<Uint8Array> {
-  const material = await crypto.subtle.importKey(
-    "raw",
-    passphrase_bytes,
-    "PBKDF2",
-    false,
-    ["deriveBits"],
-  );
+  const material = await import_passphrase_material(passphrase_bytes, [
+    "deriveBits",
+  ]);
 
   return new Uint8Array(
     await crypto.subtle.deriveBits(

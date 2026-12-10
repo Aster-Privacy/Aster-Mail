@@ -22,7 +22,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 
 import { RecoveryStep } from "./shared";
-import { recovery_error_message } from "./recovery_error";
+import {
+  is_recovery_session_ended,
+  recovery_completion_message,
+  recovery_error_message,
+} from "./recovery_error";
+import { canonical_recovery_code } from "./recovery_code_input";
 
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -45,6 +50,7 @@ import {
   generate_all_recovery_shares,
   generate_recovery_key,
   hash_recovery_code,
+  is_accepted_recovery_code,
   is_valid_recovery_code,
   VaultBackup,
 } from "@/services/crypto/recovery_key";
@@ -195,19 +201,159 @@ export function sign_in_path_for(
     : "/sign-in";
 }
 
+const SESSION_REFRESH_AFTER_MS = 20 * 60 * 1000;
+
+const TERMINAL_STEPS: ReadonlySet<RecoveryStep> = new Set([
+  "new_codes",
+  "review_security",
+  "guard_held",
+]);
+
+const ADDRESS_STEPS: ReadonlySet<RecoveryStep> = new Set([
+  "other_ways",
+  "code",
+  "reset_email_confirm",
+  "email_sent",
+  "support",
+  "password",
+]);
+
+const RECOVERY_STEPS: ReadonlySet<string> = new Set([
+  "email",
+  "code",
+  "other_ways",
+  "reset_email_confirm",
+  "support",
+  "password",
+  "new_codes",
+  "review_security",
+  "email_sent",
+  "guard_held",
+]);
+
+interface RecoverySession {
+  token: string;
+  issued_at: number;
+  code: string;
+  email: string;
+  vault_backup: VaultBackup;
+  code_salt: string;
+  encrypted_recovery_key: { encrypted_key: string; nonce: string };
+  vault_write_count: number | null;
+  stored_vault_kdf_iterations: number | null;
+  stored_recovery_email: StoredRecoveryEmail | null;
+}
+
+interface RecoveryHistoryState {
+  recovery_step?: unknown;
+  recovery_depth?: unknown;
+  recovery_address?: unknown;
+  recovery_review?: unknown;
+  guard_held_until?: unknown;
+}
+
+function history_state_of(state: unknown): RecoveryHistoryState {
+  return typeof state === "object" && state !== null
+    ? (state as RecoveryHistoryState)
+    : {};
+}
+
+export function read_history_step(state: unknown): RecoveryStep | null {
+  const { recovery_step } = history_state_of(state);
+
+  return typeof recovery_step === "string" && RECOVERY_STEPS.has(recovery_step)
+    ? (recovery_step as RecoveryStep)
+    : null;
+}
+
+function read_history_depth(state: unknown): number {
+  const { recovery_depth } = history_state_of(state);
+
+  return typeof recovery_depth === "number" && recovery_depth > 0
+    ? Math.floor(recovery_depth)
+    : 0;
+}
+
+function read_history_review(state: unknown): RecoveryReviewInfo | null {
+  const { recovery_review } = history_state_of(state);
+
+  if (typeof recovery_review !== "object" || recovery_review === null) {
+    return null;
+  }
+  const value = recovery_review as Record<string, unknown>;
+
+  if (typeof value.codes_remaining !== "number") return null;
+
+  return {
+    codes_remaining: value.codes_remaining,
+    second_factors_removed: value.second_factors_removed === true,
+    recovery_email_kept: value.recovery_email_kept === true,
+    keys_left_locked: value.keys_left_locked === true,
+  };
+}
+
+class RecoverySessionEnded extends Error {}
+
+class RecoveryAlreadyFinished extends Error {}
+
+export interface ResolveStepInput {
+  requested: RecoveryStep;
+  has_address: boolean;
+  has_session: boolean;
+  has_code: boolean;
+  finished_step: RecoveryStep | null;
+}
+
+export function resolve_recovery_step({
+  requested,
+  has_address,
+  has_session,
+  has_code,
+  finished_step,
+}: ResolveStepInput): RecoveryStep {
+  if (finished_step) return finished_step;
+
+  if (requested === "new_codes") return "review_security";
+
+  if (TERMINAL_STEPS.has(requested)) return requested;
+
+  if (ADDRESS_STEPS.has(requested) && !has_address) return "email";
+
+  if (requested === "password" && !has_session && !has_code) return "code";
+
+  return requested;
+}
+
 export function use_recovery_flow() {
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
   const navigate = useNavigate();
   const location = useLocation();
-  const handoff_ref = useRef(read_handoff(location.state));
+  const initial_history = history_state_of(location.state);
+  const handoff_ref = useRef(
+    read_handoff(location.state) ??
+      (typeof initial_history.recovery_address === "string"
+        ? read_handoff({ username: initial_history.recovery_address })
+        : null),
+  );
   const handoff = handoff_ref.current;
-  const is_email_locked = handoff !== null;
+  const is_email_locked = read_handoff(location.state) !== null;
   const { theme } = useTheme();
   const is_dark = theme === "dark";
 
-  const [step, set_step] = useState<RecoveryStep>(
-    handoff ? "other_ways" : "email",
+  const initial_step_ref = useRef<RecoveryStep>(
+    resolve_recovery_step({
+      requested:
+        read_history_step(location.state) ??
+        (handoff ? "other_ways" : "email"),
+      has_address: handoff !== null,
+      has_session: false,
+      has_code: false,
+      finished_step: null,
+    }),
+  );
+  const [step, set_step_state] = useState<RecoveryStep>(
+    initial_step_ref.current,
   );
   const [email, set_email] = useState(
     handoff ? `${handoff.username}@${handoff.email_domain}` : "",
@@ -221,7 +367,9 @@ export function use_recovery_flow() {
   const [confirm_password, set_confirm_password] = useState("");
   const [previous_password, set_previous_password] = useState("");
   const [guard_held_until, set_guard_held_until] = useState<string | null>(
-    null,
+    typeof initial_history.guard_held_until === "string"
+      ? initial_history.guard_held_until
+      : null,
   );
   const [is_previous_visible, set_is_previous_visible] = useState(false);
   const [needs_previous_password, set_needs_previous_password] =
@@ -237,17 +385,156 @@ export function use_recovery_flow() {
   const [copy_success, set_copy_success] = useState(false);
   const [codes_downloaded, set_codes_downloaded] = useState(false);
   const [codes_saved, set_codes_saved] = useState(false);
-  const [review, set_review] = useState<RecoveryReviewInfo>({
-    codes_remaining: RECOVERY_CODE_SET_SIZE,
-    second_factors_removed: true,
-    recovery_email_kept: false,
-    keys_left_locked: false,
-  });
+  const [codes_lost] = useState(
+    read_history_step(location.state) === "new_codes",
+  );
+  const [review, set_review] = useState<RecoveryReviewInfo>(
+    read_history_review(location.state) ?? {
+      codes_remaining: RECOVERY_CODE_SET_SIZE,
+      second_factors_removed: true,
+      recovery_email_kept: false,
+      keys_left_locked: false,
+    },
+  );
   const [recovered_account, set_recovered_account] =
-    useState<RecoveredAccountAddress | null>(null);
+    useState<RecoveredAccountAddress | null>(
+      TERMINAL_STEPS.has(initial_step_ref.current)
+        ? parse_account_address(initial_history.recovery_address)
+        : null,
+    );
   const [resend_cooldown, set_resend_cooldown] = useState(0);
   const [is_resending, set_is_resending] = useState(false);
   const copy_timer_ref = useRef<number | null>(null);
+  const session_ref = useRef<RecoverySession | null>(null);
+  const finished_step_ref = useRef<RecoveryStep | null>(
+    TERMINAL_STEPS.has(initial_step_ref.current)
+      ? initial_step_ref.current
+      : null,
+  );
+  const step_ref = useRef<RecoveryStep>(initial_step_ref.current);
+  const email_ref = useRef(email);
+  const code_ref = useRef(recovery_code);
+  const review_ref = useRef(review);
+  const held_until_ref = useRef(guard_held_until);
+
+  email_ref.current = email;
+  code_ref.current = recovery_code;
+  review_ref.current = review;
+  held_until_ref.current = guard_held_until;
+
+  const history_entry = (
+    next: RecoveryStep,
+    depth: number,
+    address: string,
+  ) => ({
+    ...history_state_of(location.state),
+    ...(handoff && is_email_locked
+      ? { username: handoff.username, email_domain: handoff.email_domain }
+      : {}),
+    recovery_step: next,
+    recovery_depth: depth,
+    recovery_address: address,
+    ...(TERMINAL_STEPS.has(next)
+      ? {
+          recovery_review: review_ref.current,
+          guard_held_until: held_until_ref.current,
+        }
+      : {}),
+  });
+
+  const show_step = (next: RecoveryStep) => {
+    step_ref.current = next;
+    set_step_state(next);
+  };
+
+  const go_to = (
+    next: RecoveryStep,
+    options: { replace?: boolean; address?: string } = {},
+  ) => {
+    if (next === "processing") {
+      show_step(next);
+
+      return;
+    }
+
+    const current_depth = read_history_depth(location.state);
+    const current_step =
+      read_history_step(location.state) ?? initial_step_ref.current;
+    const replace = options.replace === true || current_step === next;
+    const depth = replace ? current_depth : current_depth + 1;
+
+    if (TERMINAL_STEPS.has(next)) {
+      finished_step_ref.current = next;
+    }
+
+    show_step(next);
+    navigate(`${location.pathname}${location.search}`, {
+      replace,
+      state: history_entry(next, depth, options.address ?? email_ref.current),
+    });
+  };
+
+  const set_step = (next: RecoveryStep) => go_to(next);
+
+  const go_back = (fallback: RecoveryStep) => {
+    set_error("");
+
+    if (read_history_depth(location.state) > 0) {
+      navigate(-1);
+
+      return;
+    }
+
+    go_to(fallback, { replace: true });
+  };
+
+  useEffect(() => {
+    const requested =
+      read_history_step(location.state) ?? (handoff ? "other_ways" : "email");
+
+    if (step_ref.current === "processing") return;
+
+    const resolved = resolve_recovery_step({
+      requested,
+      has_address: email_ref.current.length > 0,
+      has_session: session_ref.current !== null,
+      has_code: code_ref.current.trim().length > 0,
+      finished_step: finished_step_ref.current,
+    });
+
+    if (resolved !== requested) {
+      const pushes =
+        finished_step_ref.current !== null && !TERMINAL_STEPS.has(requested);
+      const depth = read_history_depth(location.state);
+
+      navigate(`${location.pathname}${location.search}`, {
+        replace: !pushes,
+        state: history_entry(
+          resolved,
+          pushes ? depth + 1 : depth,
+          email_ref.current,
+        ),
+      });
+    }
+
+    if (resolved !== step_ref.current) {
+      set_error("");
+      show_step(resolved);
+    }
+  }, [location.key]);
+
+  useEffect(() => {
+    if (step !== "new_codes" || codes_saved) return;
+
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", warn);
+
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [step, codes_saved]);
 
   useEffect(() => {
     return () => {
@@ -269,19 +556,6 @@ export function use_recovery_flow() {
     return () => window.clearTimeout(timer);
   }, [resend_cooldown]);
 
-  const [recovery_token, set_recovery_token] = useState("");
-  const [vault_backup, set_vault_backup] = useState<VaultBackup | null>(null);
-  const [code_salt, set_code_salt] = useState("");
-  const [vault_write_count, set_vault_write_count] = useState<number | null>(
-    null,
-  );
-  const [stored_vault_kdf_iterations, set_stored_vault_kdf_iterations] =
-    useState<number | null>(null);
-  const [encrypted_recovery_key_data, set_encrypted_recovery_key_data] =
-    useState<{ encrypted_key: string; nonce: string } | null>(null);
-  const [stored_recovery_email, set_stored_recovery_email] =
-    useState<StoredRecoveryEmail | null>(null);
-
   const resolve_username = (): string | null => {
     const typed = username.trim();
     const at_index = typed.indexOf("@");
@@ -299,7 +573,9 @@ export function use_recovery_flow() {
     );
 
     if (!clean_username) {
-      set_error(t("errors.invalid_username"));
+      set_error(
+        typed ? t("errors.invalid_username") : t("auth.recovery_enter_address"),
+      );
 
       return null;
     }
@@ -313,8 +589,17 @@ export function use_recovery_flow() {
     if (!recovered) return;
     set_recovered_account(recovered);
     set_email(recovered.address);
+    email_ref.current = recovered.address;
     set_username(recovered.username);
     set_email_domain(recovered.email_domain);
+  };
+
+  const change_recovery_code = (value: string) => {
+    if (session_ref.current && session_ref.current.code !== value) {
+      session_ref.current = null;
+    }
+    code_ref.current = value;
+    set_recovery_code(value);
   };
 
   const handle_email_next = () => {
@@ -326,8 +611,14 @@ export function use_recovery_flow() {
       return;
     }
 
-    set_email(`${clean_username}@${email_domain}`);
-    set_step("other_ways");
+    const address = `${clean_username}@${email_domain}`;
+
+    if (address !== email_ref.current) {
+      session_ref.current = null;
+    }
+    set_email(address);
+    email_ref.current = address;
+    go_to("other_ways", { address });
   };
 
   const request_reset_link = async (
@@ -356,26 +647,30 @@ export function use_recovery_flow() {
   const handle_email_reset_link = async () => {
     set_error("");
 
-    const clean_username = resolve_username();
+    const clean_username =
+      sanitize_username(email_ref.current.split("@")[0] ?? "") ||
+      resolve_username();
 
     if (!clean_username) {
       return;
     }
 
-    set_step("processing");
+    const return_step = step_ref.current;
+
+    show_step("processing");
     set_processing_status(t("auth.sending_reset_link"));
 
     const send_error = await request_reset_link(clean_username);
 
     if (send_error) {
       set_error(send_error);
-      set_step("reset_email_confirm");
+      show_step(return_step);
 
       return;
     }
 
     set_resend_cooldown(RESEND_COOLDOWN_SECONDS);
-    set_step("email_sent");
+    go_to("email_sent", { replace: return_step === "reset_email_confirm" });
   };
 
   const handle_resend_reset_link = async () => {
@@ -386,7 +681,7 @@ export function use_recovery_flow() {
     const clean_username = sanitize_username(email.split("@")[0] ?? "");
 
     if (!clean_username) {
-      set_step("email");
+      go_to("email", { replace: true });
 
       return;
     }
@@ -401,101 +696,189 @@ export function use_recovery_flow() {
     set_resend_cooldown(RESEND_COOLDOWN_SECONDS);
   };
 
+  const start_session = async (
+    code: string,
+    address: string,
+  ): Promise<
+    | { session: RecoverySession; account_address: unknown }
+    | { response: Awaited<ReturnType<typeof initiate_recovery>> }
+  > => {
+    const code_hash = await hash_recovery_code(code);
+    let salts: Awaited<ReturnType<typeof get_verifier_salts>> | null = null;
+
+    try {
+      salts = await get_verifier_salts(address);
+    } catch {
+      salts = null;
+    }
+
+    const candidates = await build_verifier_candidates(
+      code_hash,
+      salts?.data?.verifier_salts,
+    );
+    const response = await initiate_recovery(
+      code_hash,
+      address,
+      candidates,
+      candidates.length > 0 && salts?.data?.code_hash_optional === true,
+    );
+
+    if (response.error || !response.data) {
+      return { response };
+    }
+
+    const { encrypted_recovery_email, recovery_email_nonce } = response.data;
+
+    return {
+      account_address: response.data.account_address,
+      session: {
+        token: response.data.recovery_token,
+        issued_at: Date.now(),
+        code,
+        email: address,
+        vault_backup: {
+          encrypted_data: response.data.encrypted_vault_backup,
+          nonce: response.data.vault_backup_nonce,
+          salt: response.data.recovery_key_salt,
+        },
+        code_salt: response.data.code_salt,
+        encrypted_recovery_key: {
+          encrypted_key: response.data.encrypted_recovery_key,
+          nonce: response.data.recovery_key_nonce,
+        },
+        vault_write_count: response.data.vault_write_count ?? null,
+        stored_vault_kdf_iterations: response.data.vault_kdf_iterations ?? null,
+        stored_recovery_email:
+          encrypted_recovery_email && recovery_email_nonce
+            ? {
+                encrypted_email: encrypted_recovery_email,
+                email_nonce: recovery_email_nonce,
+              }
+            : null,
+      },
+    };
+  };
+
+  const read_typed_code = (): string | null => {
+    if (!recovery_code.trim()) {
+      set_error(t("auth.please_enter_recovery_code"));
+
+      return null;
+    }
+
+    const code = canonical_recovery_code(recovery_code);
+
+    if (!code) {
+      set_error(t("auth.recovery_code_incomplete"));
+
+      return null;
+    }
+
+    if (!is_valid_recovery_code(code)) {
+      set_error(t("auth.invalid_recovery_code"));
+
+      return null;
+    }
+
+    return code;
+  };
+
   const handle_code_submit = async () => {
     set_error("");
 
-    const trimmed_code = recovery_code.toUpperCase().trim();
     const trimmed_email = email.trim().toLowerCase();
 
     if (!trimmed_email) {
-      set_error(t("auth.please_enter_email_address"));
-      set_step("email");
+      go_to("email", { replace: true });
+      set_error(t("auth.recovery_enter_address"));
 
       return;
     }
 
-    if (!trimmed_code) {
-      set_error(t("auth.please_enter_recovery_code"));
+    const code = read_typed_code();
+
+    if (!code) return;
+
+    if (!is_accepted_recovery_code(code)) {
+      set_error(t("auth.recovery_code_retired"));
 
       return;
     }
 
-    if (!is_valid_recovery_code(trimmed_code)) {
-      set_error(t("auth.recovery_codes_start_with_aster"));
-
-      return;
-    }
-
-    set_step("processing");
+    show_step("processing");
     set_processing_status(t("auth.verifying_recovery_code"));
 
     try {
-      const code_hash = await hash_recovery_code(trimmed_code);
-      let salts: Awaited<ReturnType<typeof get_verifier_salts>> | null = null;
+      const started = await start_session(code, trimmed_email);
 
-      try {
-        salts = await get_verifier_salts(trimmed_email);
-      } catch {
-        salts = null;
-      }
-
-      const candidates = await build_verifier_candidates(
-        code_hash,
-        salts?.data?.verifier_salts,
-      );
-      const response = await initiate_recovery(
-        code_hash,
-        trimmed_email,
-        candidates,
-        candidates.length > 0 && salts?.data?.code_hash_optional === true,
-      );
-
-      if (response.error || !response.data) {
+      if ("response" in started) {
         await timing_safe_delay();
-        set_error(recovery_error_message(response, t));
-        set_step("code");
+        set_error(recovery_error_message(started.response, t));
+        show_step("code");
 
         return;
       }
 
-      set_vault_backup({
-        encrypted_data: response.data.encrypted_vault_backup,
-        nonce: response.data.vault_backup_nonce,
-        salt: response.data.recovery_key_salt,
-      });
-      set_code_salt(response.data.code_salt);
-      set_vault_write_count(response.data.vault_write_count ?? null);
-      set_stored_vault_kdf_iterations(
-        response.data.vault_kdf_iterations ?? null,
-      );
-      set_encrypted_recovery_key_data({
-        encrypted_key: response.data.encrypted_recovery_key,
-        nonce: response.data.recovery_key_nonce,
-      });
-      set_recovery_token(response.data.recovery_token);
+      session_ref.current = started.session;
+      code_ref.current = code;
+      set_recovery_code(code);
       set_recovered_account(null);
-      adopt_recovered_address(response.data.account_address);
-
-      const { encrypted_recovery_email, recovery_email_nonce } = response.data;
-
-      set_stored_recovery_email(
-        encrypted_recovery_email && recovery_email_nonce
-          ? {
-              encrypted_email: encrypted_recovery_email,
-              email_nonce: recovery_email_nonce,
-            }
-          : null,
-      );
-
-      set_step("password");
+      adopt_recovered_address(started.account_address);
+      go_to("password");
     } catch {
       await timing_safe_delay();
       set_error(t("auth.recovery_failed"));
-      set_step("code");
+      show_step("code");
     }
   };
 
+  const renew_session = async (): Promise<RecoverySession> => {
+    const previous = session_ref.current;
+    const code = previous?.code ?? canonical_recovery_code(code_ref.current);
+    const address = previous?.email ?? email_ref.current.trim().toLowerCase();
+
+    session_ref.current = null;
+
+    if (!code || !address) {
+      throw new RecoverySessionEnded();
+    }
+
+    const started = await start_session(code, address);
+
+    if ("response" in started) {
+      if (started.response.server_code === "RECOVERY_CODE_USED") {
+        throw new RecoveryAlreadyFinished();
+      }
+
+      throw new Error(recovery_error_message(started.response, t));
+    }
+
+    session_ref.current = started.session;
+
+    return started.session;
+  };
+
+  const current_session = async (): Promise<RecoverySession> => {
+    const session = session_ref.current;
+
+    if (session && Date.now() - session.issued_at < SESSION_REFRESH_AFTER_MS) {
+      return session;
+    }
+
+    return renew_session();
+  };
+
+  const clear_secrets = () => {
+    session_ref.current = null;
+    code_ref.current = "";
+    set_recovery_code("");
+    set_password("");
+    set_confirm_password("");
+    set_previous_password("");
+  };
+
   const finish_recovery = async (
+    session: RecoverySession,
     source_vault: EncryptedVault,
     unlocked_keys: Map<string, string>,
     previous: string | null,
@@ -517,8 +900,8 @@ export function use_recovery_flow() {
       unlocked_keys,
       password,
       previous,
-      vault_write_count,
-      email,
+      session.vault_write_count,
+      session.email,
     );
 
     const salt = crypto.getRandomValues(new Uint8Array(32));
@@ -537,15 +920,13 @@ export function use_recovery_flow() {
     set_processing_status(t("auth.creating_new_recovery_codes"));
     const new_codes = generate_recovery_codes(RECOVERY_CODE_SET_SIZE);
 
-    set_new_recovery_codes(new_codes);
-
     vault.recovery_codes = new_codes;
 
     set_processing_status(t("auth.encrypting_vault_new_password"));
     const vault_write = await prepare_vault_write(
       vault,
       password,
-      stored_vault_write_iterations(stored_vault_kdf_iterations),
+      stored_vault_write_iterations(session.stored_vault_kdf_iterations),
       false,
     );
 
@@ -570,7 +951,7 @@ export function use_recovery_flow() {
     clear_recovery_key(new_recovery_key);
 
     const rescued_account_key = await rescue_account_key_from_escrow(
-      recovery_token,
+      session.token,
       old_escrow,
       vault.identity_key,
       password,
@@ -578,10 +959,10 @@ export function use_recovery_flow() {
 
     let new_recovery_email: RecoveryEmailReencryption | undefined;
 
-    if (stored_recovery_email) {
+    if (session.stored_recovery_email) {
       const reencrypted = await reencrypt_recovery_email(
-        stored_recovery_email.encrypted_email,
-        stored_recovery_email.email_nonce,
+        session.stored_recovery_email.encrypted_email,
+        session.stored_recovery_email.email_nonce,
         old_vault,
         vault,
       );
@@ -595,7 +976,7 @@ export function use_recovery_flow() {
     const { response: complete_response } = await vault_write.write(
       (sealed, kdf_field) =>
         complete_recovery(
-          recovery_token,
+          session.token,
           password_hash,
           password_salt,
           sealed.encrypted_vault,
@@ -623,23 +1004,23 @@ export function use_recovery_flow() {
 
     if (held) {
       set_guard_held_until(held.apply_after);
-      set_recovery_code("");
-      set_password("");
-      set_confirm_password("");
-      set_previous_password("");
-      set_recovery_token("");
-      set_vault_backup(null);
-      set_encrypted_recovery_key_data(null);
-      set_step("guard_held");
+      held_until_ref.current = held.apply_after;
+      clear_secrets();
+      go_to("guard_held");
 
       return;
     }
 
     if (complete_response.error || !complete_response.data?.success) {
-      throw new Error(
-        recovery_error_message(complete_response, t) ||
-          t("auth.recovery_failed"),
-      );
+      if (is_recovery_session_ended(complete_response)) {
+        throw new RecoverySessionEnded();
+      }
+
+      if (complete_response.server_code === "RECOVERY_CODE_USED") {
+        throw new RecoveryAlreadyFinished();
+      }
+
+      throw new Error(recovery_completion_message(complete_response, t));
     }
 
     if (new_binding) {
@@ -654,25 +1035,92 @@ export function use_recovery_flow() {
       });
     }
 
-    set_review({
+    const next_review = {
       codes_remaining: new_codes.length,
       second_factors_removed: true,
       recovery_email_kept: new_recovery_email !== undefined,
       keys_left_locked: identity_locked,
-    });
+    };
+
+    review_ref.current = next_review;
+    set_review(next_review);
+    set_new_recovery_codes(new_codes);
     set_codes_saved(false);
     set_codes_downloaded(false);
-    set_recovery_code("");
-    set_password("");
-    set_confirm_password("");
-    set_previous_password("");
+    clear_secrets();
     set_needs_previous_password(false);
     set_previous_password_skipped(false);
-    set_recovery_token("");
-    set_vault_backup(null);
-    set_code_salt("");
-    set_encrypted_recovery_key_data(null);
-    set_step("new_codes");
+    go_to("new_codes");
+  };
+
+  const attempt_recovery = async (
+    session: RecoverySession,
+  ): Promise<"done" | "needs_previous"> => {
+    let recovery_key: Uint8Array | null = null;
+
+    set_processing_status(t("auth.decrypting_vault"));
+
+    try {
+      recovery_key = await decrypt_recovery_key_with_code(
+        {
+          encrypted_key: session.encrypted_recovery_key.encrypted_key,
+          nonce: session.encrypted_recovery_key.nonce,
+          salt: session.code_salt,
+        },
+        session.code,
+      );
+
+      set_processing_status(t("auth.recovering_account_data"));
+      const opened_backup = await open_recovery_backup(
+        session.vault_backup,
+        recovery_key,
+        await stored_user_id_for_email(session.email),
+      );
+      const backup_vault: BackupVault = opened_backup.vault;
+
+      clear_recovery_key(recovery_key);
+      recovery_key = null;
+
+      const unlocked_keys = read_unlocked_keys(backup_vault);
+
+      try {
+        const source_vault = strip_backup_fields(backup_vault);
+        const needs_previous = await recovery_needs_previous_password(
+          source_vault,
+          unlocked_keys,
+        );
+        const asks_previous = needs_previous && !previous_password_skipped;
+
+        if (needs_previous && !needs_previous_password) {
+          set_needs_previous_password(true);
+        }
+
+        if (asks_previous && !previous_password) {
+          if (needs_previous_password) {
+            set_error(t("auth.recovery_previous_password_required"));
+          }
+
+          return "needs_previous";
+        }
+
+        await finish_recovery(
+          session,
+          source_vault,
+          unlocked_keys,
+          asks_previous ? previous_password : null,
+          opened_backup.user_id,
+          opened_backup.generation,
+        );
+
+        return "done";
+      } finally {
+        unlocked_keys.clear();
+      }
+    } finally {
+      if (recovery_key) {
+        clear_recovery_key(recovery_key);
+      }
+    }
   };
 
   const handle_password_submit = async () => {
@@ -698,78 +1146,41 @@ export function use_recovery_flow() {
       return;
     }
 
-    if (!vault_backup || !encrypted_recovery_key_data || !code_salt) {
-      set_error(t("auth.recovery_session_expired"));
-      set_step("email");
-
-      return;
-    }
-
-    set_step("processing");
-    set_processing_status(t("auth.decrypting_vault"));
-
-    let recovery_key: Uint8Array | null = null;
+    show_step("processing");
 
     try {
-      recovery_key = await decrypt_recovery_key_with_code(
-        {
-          encrypted_key: encrypted_recovery_key_data.encrypted_key,
-          nonce: encrypted_recovery_key_data.nonce,
-          salt: code_salt,
-        },
-        recovery_code.toUpperCase().trim(),
-      );
-
-      set_processing_status(t("auth.recovering_account_data"));
-      const opened_backup = await open_recovery_backup(
-        vault_backup,
-        recovery_key,
-        await stored_user_id_for_email(email),
-      );
-      const backup_vault: BackupVault = opened_backup.vault;
-
-      clear_recovery_key(recovery_key);
-      recovery_key = null;
-
-      const unlocked_keys = read_unlocked_keys(backup_vault);
+      let outcome: "done" | "needs_previous";
 
       try {
-        const source_vault = strip_backup_fields(backup_vault);
-        const needs_previous = await recovery_needs_previous_password(
-          source_vault,
-          unlocked_keys,
-        );
-        const asks_previous = needs_previous && !previous_password_skipped;
+        outcome = await attempt_recovery(await current_session());
+      } catch (err) {
+        if (!(err instanceof RecoverySessionEnded)) throw err;
+        session_ref.current = null;
+        outcome = await attempt_recovery(await renew_session());
+      }
 
-        if (needs_previous && !needs_previous_password) {
-          set_needs_previous_password(true);
-        }
-
-        if (asks_previous && !previous_password) {
-          if (needs_previous_password) {
-            set_error(t("auth.recovery_previous_password_required"));
-          }
-          set_step("password");
-
-          return;
-        }
-
-        await finish_recovery(
-          source_vault,
-          unlocked_keys,
-          asks_previous ? previous_password : null,
-          opened_backup.user_id,
-          opened_backup.generation,
-        );
-      } finally {
-        unlocked_keys.clear();
+      if (outcome === "needs_previous") {
+        show_step("password");
       }
     } catch (err) {
-      if (recovery_key) {
-        clear_recovery_key(recovery_key);
+      await timing_safe_delay();
+
+      if (err instanceof RecoveryAlreadyFinished) {
+        clear_secrets();
+        set_error(t("auth.recovery_already_finished"));
+        go_to("code", { replace: true });
+
+        return;
       }
 
-      await timing_safe_delay();
+      if (err instanceof RecoverySessionEnded) {
+        session_ref.current = null;
+        set_error(t("auth.recovery_session_expired"));
+        go_to("code", { replace: true });
+
+        return;
+      }
+
       set_error(
         err instanceof RecoveryPreviousPasswordIncorrect
           ? t("auth.recovery_previous_password_incorrect")
@@ -777,7 +1188,7 @@ export function use_recovery_flow() {
             ? t("auth.recovery_failed")
             : user_facing_error(err, t("auth.recovery_failed")),
       );
-      set_step("password");
+      show_step("password");
     }
   };
 
@@ -837,13 +1248,14 @@ export function use_recovery_flow() {
   const sign_in_path = sign_in_path_for(recovered_account);
 
   const handle_navigate_sign_in = () => {
-    navigate(sign_in_path);
+    navigate(sign_in_path, { replace: true });
   };
 
   const handle_codes_continue = () => {
     set_new_recovery_codes([]);
     set_is_key_visible(false);
-    set_step("review_security");
+    set_codes_saved(true);
+    go_to("review_security", { replace: true });
   };
 
   return {
@@ -853,13 +1265,15 @@ export function use_recovery_flow() {
     is_dark,
     step,
     set_step,
+    go_to,
+    go_back,
     email,
     username,
     set_username,
     email_domain,
     set_email_domain,
     recovery_code,
-    set_recovery_code,
+    set_recovery_code: change_recovery_code,
     password,
     set_password,
     confirm_password,
@@ -887,6 +1301,7 @@ export function use_recovery_flow() {
     codes_downloaded,
     codes_saved,
     set_codes_saved,
+    codes_lost,
     review,
     guard_held_until,
     recovered_address: recovered_account?.address ?? "",

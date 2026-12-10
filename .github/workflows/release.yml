@@ -29,6 +29,30 @@ jobs:
             *) echo "::error::releases run only from main or a v* tag, not $GITHUB_REF"; exit 1 ;;
           esac
 
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the commit is on main and the tag matches the version
+        shell: bash
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_SHA is not on main"; exit 1
+          fi
+          case "$GITHUB_REF" in
+            refs/tags/v*)
+              tag_version="${GITHUB_REF#refs/tags/v}"
+              package_version="$(node -p "require('./package.json').version")"
+              tauri_version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+              if [ "$tag_version" != "$package_version" ] || [ "$tag_version" != "$tauri_version" ]; then
+                echo "::error::tag v$tag_version does not match package.json $package_version and tauri.conf.json $tauri_version"; exit 1
+              fi
+              ;;
+          esac
+
   test:
     needs: ref_gate
     name: Typecheck and test before release

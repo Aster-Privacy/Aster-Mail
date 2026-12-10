@@ -864,6 +864,19 @@ export const ThreadMessagesList = forwardRef<
         return next;
       });
 
+      const last_message = regular_messages[regular_messages.length - 1];
+
+      if (!new_read && msg.id !== last_message?.id) {
+        set_expanded_ids((prev) => {
+          if (!prev.has(msg.id)) return prev;
+          const next = new Set(prev);
+
+          next.delete(msg.id);
+
+          return next;
+        });
+      }
+
       if (on_toggle_message_read) {
         on_toggle_message_read(msg.id, new_read);
 
@@ -916,7 +929,7 @@ export const ThreadMessagesList = forwardRef<
 
       pending_read_updates.current.set(msg.id, timeout);
     },
-    [starred_ids, on_toggle_message_read],
+    [starred_ids, on_toggle_message_read, regular_messages],
   );
 
   const expand_all = useCallback(() => {
@@ -1266,10 +1279,12 @@ export const ThreadMessagesList = forwardRef<
     rows.push({ key: msg.id, node: render_message(msg, idx) });
   });
 
-  if (pending_earlier_count > 0 && regular_messages.length === 1) {
+  if (pending_earlier_count > 0) {
     const is_desc = preferences.conversation_order === "desc";
     const kinds: ("message" | "group")[] =
-      pending_earlier_count + 1 > visible_tail_count + 2
+      regular_messages.length > 1
+        ? ["message"]
+        : pending_earlier_count + 1 > visible_tail_count + 2
         ? is_desc
           ? ["group", "message", "message"]
           : ["message", "group", "message"]

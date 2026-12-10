@@ -75,8 +75,12 @@ vi.mock("@/services/session_timeout_service", () => ({
   clear_session_timeout_data: (id: string) => calls.push(`timeout:${id}`),
 }));
 vi.mock("@/services/account_manager", () => ({
-  remove_account: async (id: string) => {
+  remove_account: async (
+    id: string,
+    options: { keep_vault_open_floor?: boolean } = {},
+  ) => {
     calls.push(`remove:${id}`);
+    if (options.keep_vault_open_floor) calls.push(`keep_floor:${id}`);
 
     return { removed: true, switched_to: null };
   },
@@ -135,6 +139,7 @@ describe("pending sign-out", () => {
     expect(await finish_pending_sign_out()).toBe(true);
     expect(purge_all_local_data).not.toHaveBeenCalled();
     expect(calls).toContain("remove:acct-a");
+    expect(calls).toContain("keep_floor:acct-a");
     expect(calls.some((call) => call.startsWith("switch:"))).toBe(false);
     expect(localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
   });

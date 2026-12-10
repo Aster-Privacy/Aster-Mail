@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { import_passphrase_material } from "@/services/crypto/session_secret";
 import { assert_vault_salt_not_auth_salt } from "./auth_salt_guard";
 import {
   HASH_ALG,
@@ -49,11 +50,13 @@ import {
 import {
   note_own_vault_opened,
   note_own_vault_sealed,
+  own_vault_open_refuses_unbound,
   vault_write_binds,
 } from "./vault_binding";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
+import { vault_retires_format } from "@/services/format_retirement/record";
 
 const VAULT_SCHEME_VERSION = 1;
 const VAULT_AAD_PREFIX = "aster-vault-v";
@@ -70,13 +73,9 @@ async function derive_vault_key(
   iterations: VaultKdfIterations,
   usage: KeyUsage,
 ): Promise<CryptoKey> {
-  const key_material = await crypto.subtle.importKey(
-    "raw",
-    passphrase,
-    "PBKDF2",
-    false,
-    ["deriveKey"],
-  );
+  const key_material = await import_passphrase_material(passphrase, [
+    "deriveKey",
+  ]);
 
   return crypto.subtle.deriveKey(
     {
@@ -97,10 +96,25 @@ interface OpenedVaultBytes {
   bound: boolean;
 }
 
+export class VaultKdfDowngradeRefusedError extends Error {
+  constructor() {
+    super("vault kdf downgrade refused");
+    this.name = "VaultKdfDowngradeRefusedError";
+  }
+}
+
+export class UnboundVaultRefusedError extends Error {
+  constructor() {
+    super("unbound vault refused");
+    this.name = "UnboundVaultRefusedError";
+  }
+}
+
 async function open_vault_with_key(
   key: CryptoKey,
   nonce: Uint8Array,
   ciphertext: Uint8Array,
+  refuse_unbound = false,
 ): Promise<OpenedVaultBytes> {
   try {
     const bytes = await crypto.subtle.decrypt(
@@ -114,12 +128,14 @@ async function open_vault_with_key(
     );
 
     return { bytes, bound: true };
-  } catch {
-    const bytes = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: nonce },
-      key,
-      ciphertext,
-    );
+  } catch (bound_error) {
+    const bytes = await crypto.subtle
+      .decrypt({ name: "AES-GCM", iv: nonce }, key, ciphertext)
+      .catch(() => {
+        throw bound_error;
+      });
+
+    if (refuse_unbound) throw new UnboundVaultRefusedError();
 
     return { bytes, bound: false };
   }
@@ -131,6 +147,7 @@ async function open_vault_bytes(
   passphrase: Uint8Array,
   iterations_hint?: VaultKdfIterations,
   own_vault = true,
+  admit_unbound = false,
 ): Promise<ArrayBuffer> {
   const combined = base64_to_array(encrypted_vault);
   const nonce = base64_to_array(vault_nonce);
@@ -139,6 +156,8 @@ async function open_vault_bytes(
 
   const salt = combined.slice(0, 16);
   const ciphertext = combined.slice(16);
+  const refuse_unbound =
+    own_vault && !admit_unbound && own_vault_open_refuses_unbound();
   let last_error: unknown;
 
   for (const iterations of vault_kdf_attempt_order(
@@ -152,16 +171,22 @@ async function open_vault_bytes(
         iterations,
         "decrypt",
       );
-      const opened = await open_vault_with_key(key, nonce, ciphertext);
+      const opened = await open_vault_with_key(
+        key,
+        nonce,
+        ciphertext,
+        refuse_unbound,
+      );
 
       record_vault_kdf_iterations(encrypted_vault, iterations);
       if (own_vault) {
         note_opened_vault_iterations(iterations);
-        note_own_vault_opened(opened.bound);
+        note_own_vault_opened(opened.bound, iterations);
       }
 
       return opened.bytes;
     } catch (caught) {
+      if (caught instanceof UnboundVaultRefusedError) throw caught;
       last_error = caught;
     }
   }
@@ -192,7 +217,9 @@ export async function encrypt_vault(
 
   zero_uint8_array(passphrase_bytes);
 
-  const bind = vault_write_binds(own_vault);
+  const bind =
+    vault_write_binds(own_vault) ||
+    vault_retires_format(vault, "vault_unbound");
   const algorithm: AesGcmParams = bind
     ? {
         name: "AES-GCM",
@@ -377,6 +404,7 @@ export async function decrypt_vault(
   password: string,
   iterations_hint?: VaultKdfIterations,
   own_vault = true,
+  admit_unbound = false,
 ): Promise<EncryptedVault> {
   const passphrase_bytes = new TextEncoder().encode(password);
   let decrypted: ArrayBuffer;
@@ -388,6 +416,7 @@ export async function decrypt_vault(
       passphrase_bytes,
       iterations_hint,
       own_vault,
+      admit_unbound,
     );
   } finally {
     zero_uint8_array(passphrase_bytes);

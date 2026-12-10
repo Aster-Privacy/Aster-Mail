@@ -45,6 +45,7 @@ import {
   read_recovery_backup_floor,
 } from "@/services/crypto/recovery_backup_floor";
 import { store_encrypted_vault } from "@/contexts/auth/session_passphrase";
+import { show_toast } from "@/components/toast/simple_toast";
 import {
   hash_recovery_code,
   decrypt_recovery_key_with_code,
@@ -55,6 +56,12 @@ import {
   clear_pending_login_enrollment,
   derive_sign_in_proof,
 } from "@/services/crypto/login_proof";
+import {
+  archived_code_move_enabled,
+  release_archived_key_set_unlock,
+  rewrap_archived_key_sets,
+  unlock_archived_key_sets,
+} from "@/services/crypto/archived_key_set_rewrap";
 
 vi.mock("@/services/api/client", () => ({
   api_client: {
@@ -76,6 +83,20 @@ vi.mock("@/services/api/recovery", () => ({
   get_codes_status: vi.fn(),
   save_recovery_backup: vi.fn(),
   verify_codes_step_up: vi.fn(),
+}));
+
+vi.mock("@/services/crypto/archived_key_set_rewrap", () => ({
+  archived_code_move_enabled: vi.fn(() => false),
+  release_archived_key_set_unlock: vi.fn(),
+  unlock_archived_key_sets: vi.fn(async () => ({
+    status: "ready",
+    keys: new Map(),
+    kept: [],
+  })),
+  rewrap_archived_key_sets: vi.fn(async () => ({
+    archived_key_set_rewraps: [],
+    archived_key_sets_kept: [],
+  })),
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -204,7 +225,12 @@ vi.mock("@aster/ui", async (import_original) => ({
 
 const mocked_get = vi.mocked(api_client.get);
 const mocked_save = vi.mocked(save_recovery_backup);
+const mocked_archived_move = vi.mocked(rewrap_archived_key_sets);
+const mocked_archived_unlock = vi.mocked(unlock_archived_key_sets);
+const mocked_archived_enabled = vi.mocked(archived_code_move_enabled);
+const mocked_archived_release = vi.mocked(release_archived_key_set_unlock);
 const mocked_codes_status = vi.mocked(get_codes_status);
+const mocked_toast = vi.mocked(show_toast);
 const mocked_step_up = vi.mocked(verify_codes_step_up);
 const mocked_key_assertion = vi.mocked(step_up_key_assertion_if_enrolled);
 const mocked_vault = vi.mocked(get_vault_from_memory);
@@ -361,6 +387,11 @@ describe("RecoveryCodesModal", () => {
     mocked_key_assertion.mockReset().mockResolvedValue(undefined);
     mocked_vault.mockReset();
     mocked_store_vault.mockClear();
+    mocked_archived_move.mockClear();
+    mocked_archived_unlock.mockClear();
+    mocked_archived_release.mockClear();
+    mocked_toast.mockClear();
+    mocked_archived_enabled.mockReset().mockReturnValue(false);
     on_close.mockReset();
     on_saved.mockReset();
     mocked_vault.mockReturnValue(vault_fixture as never);
@@ -918,6 +949,329 @@ describe("RecoveryCodesModal", () => {
     await wait_until(() =>
       (container.textContent ?? "").includes(
         "settings.recovery_codes_save_failed",
+      ),
+    );
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+  });
+
+  it("sends the archived key set move with the new codes", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_archived_enabled.mockReturnValue(true);
+    mocked_archived_move.mockResolvedValueOnce({
+      archived_key_set_rewraps: [
+        { inactive_vault_id: "set-a", recovery_shares: [] },
+      ],
+      archived_key_sets_kept: [],
+    });
+    mocked_save.mockResolvedValue({ data: { success: true } } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_store_vault.mock.calls.length > 0);
+
+    const options = mocked_save.mock.calls[0][4];
+
+    expect(options?.archived_key_set_rewraps).toEqual([
+      { inactive_vault_id: "set-a", recovery_shares: [] },
+    ]);
+    expect(options?.archived_key_sets_kept).toEqual([]);
+    expect(mocked_archived_release).toHaveBeenCalled();
+  });
+
+  it("with the archived move switched off, sends no archived fields and opens no archived sets", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_save.mockResolvedValue({ data: { success: true } } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_store_vault.mock.calls.length > 0);
+
+    const options = mocked_save.mock.calls[0][4] as Record<string, unknown>;
+
+    expect(mocked_archived_unlock).not.toHaveBeenCalled();
+    expect(mocked_archived_move).not.toHaveBeenCalled();
+    expect("archived_key_set_rewraps" in (options ?? {})).toBe(false);
+    expect("archived_key_sets_kept" in (options ?? {})).toBe(false);
+  });
+
+  it("opens archived sets once across a vault conflict retry", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_archived_enabled.mockReturnValue(true);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "conflict",
+        status: 409,
+        code: "CONFLICT",
+      } as never)
+      .mockResolvedValue({ data: { success: true } } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_store_vault.mock.calls.length > 0);
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(mocked_archived_unlock).toHaveBeenCalledTimes(1);
+    expect(mocked_archived_move).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops the renewal when archived sets hit the attempt limit", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_archived_enabled.mockReturnValue(true);
+    mocked_archived_unlock.mockResolvedValueOnce({ status: "rate_limited" });
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_archived_rate_limited",
+      ),
+    );
+
+    expect(mocked_save).not.toHaveBeenCalled();
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+  });
+
+  it("completes the renewal when an archived set stays under its old codes", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_archived_enabled.mockReturnValue(true);
+    mocked_archived_unlock.mockResolvedValueOnce({
+      status: "ready",
+      keys: new Map(),
+      kept: ["set-b"],
+    });
+    mocked_archived_move.mockResolvedValueOnce({
+      archived_key_set_rewraps: [],
+      archived_key_sets_kept: ["set-b"],
+    });
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_store_vault.mock.calls.length > 0);
+
+    const options = mocked_save.mock.calls[0][4] as Record<string, unknown>;
+
+    expect(mocked_save).toHaveBeenCalledTimes(1);
+    expect(options.archived_key_sets_kept).toEqual(["set-b"]);
+    expect(container.textContent ?? "").not.toContain(
+      "settings.recovery_codes_archived_kept",
+    );
+    expect(mocked_toast).toHaveBeenCalledWith(
+      "settings.recovery_codes_archived_kept",
+      "warning",
+    );
+  });
+
+  it("shows no kept notice when every archived set moves", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_archived_enabled.mockReturnValue(true);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_store_vault.mock.calls.length > 0);
+
+    expect(mocked_toast).not.toHaveBeenCalledWith(
+      "settings.recovery_codes_archived_kept",
+      "warning",
+    );
+  });
+
+  it("stops with a retryable error when archived sets cannot be read", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_archived_enabled.mockReturnValue(true);
+    mocked_archived_unlock.mockResolvedValueOnce({ status: "failed" });
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_save_failed",
+      ),
+    );
+
+    expect(mocked_save).not.toHaveBeenCalled();
+    expect(mocked_store_vault).not.toHaveBeenCalled();
+  });
+
+  it("tells the archived unlock which codes are already used", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_archived_enabled.mockReturnValue(true);
+    mocked_step_up.mockResolvedValue({
+      data: {
+        step_up_token: "step-up-token",
+        expires_at: new Date().toISOString(),
+        codes: [
+          { code_hash: "used-hash", status: "used" },
+          { code_hash: "active-hash", status: "active" },
+        ],
+      },
+    } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_store_vault.mock.calls.length > 0);
+
+    const used = mocked_archived_unlock.mock.calls[0][1] as ReadonlySet<string>;
+
+    expect([...used]).toEqual(["used-hash"]);
+  });
+
+  it("rebuilds the archived key set move once when the server reports pending sets", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_archived_enabled.mockReturnValue(true);
+    mocked_save
+      .mockResolvedValueOnce({
+        error: "pending",
+        status: 409,
+        server_code: "archived_key_sets_pending",
+      } as never)
+      .mockResolvedValue({ data: { success: true } } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() => mocked_store_vault.mock.calls.length > 0);
+
+    expect(mocked_save).toHaveBeenCalledTimes(2);
+    expect(mocked_archived_move).toHaveBeenCalledTimes(2);
+    expect(mocked_archived_unlock).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops after a second pending refusal and shows nothing as saved", async () => {
+    vi.useRealTimers();
+    mocked_get.mockImplementation((async (url: string) =>
+      url.includes("sync-format-readiness")
+        ? { data: { recovery_backup_v2_ready: true } }
+        : {
+            data: {
+              salt: btoa("0123456789abcdef0123456789abcdef"),
+              totp_required: false,
+            },
+          }) as never);
+    mocked_codes_status.mockResolvedValue({
+      data: { verifier_salts: [null, null], backup_generation: 4 },
+    } as never);
+    mocked_archived_enabled.mockReturnValue(true);
+    mocked_save.mockResolvedValue({
+        error: "pending",
+        status: 409,
+        server_code: "archived_key_sets_pending",
+      } as never);
+    render_modal();
+
+    await submit_password("settings.recovery_codes_regenerate");
+    await wait_until(() =>
+      (container.textContent ?? "").includes(
+        "settings.recovery_codes_archived_pending",
       ),
     );
 

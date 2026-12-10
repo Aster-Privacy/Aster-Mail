@@ -44,6 +44,7 @@ import { MobileDrawer } from "@/components/mobile/mobile_drawer";
 import { MobileFab } from "@/components/mobile/mobile_fab";
 import { SimpleToast } from "@/components/toast/simple_toast";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
+import { SessionPasswordPrompt } from "@/components/crypto/session_password_prompt";
 import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
 import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
@@ -69,6 +70,7 @@ import { CheckoutReturnHandler } from "@/components/common/checkout_return_handl
 import { MobileBillingReturnHandler } from "@/pages/mobile/mobile_billing_return_handler";
 import { MobileDomainOrderReturn } from "@/pages/mobile/mobile_domain_order_return";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
+import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
 import {
   SuspendedPage,
@@ -946,7 +948,9 @@ function MobileApp() {
         <UndoSendContainer is_mobile max_visible={1} position="bottom-center" />
         <UndoSendPreviewModal />
         <UnsubscribeConfirmationModal />
+        <BlockSenderDialogHost />
         <KeyTrustChangePrompt />
+        <SessionPasswordPrompt />
         <ErrorBoundary fallback={null}>
           <GuardApprovalHost show_rescue_banner />
           <TotpRequirementWarmup />

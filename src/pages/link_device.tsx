@@ -56,7 +56,7 @@ import {
   take_pending_link_code,
 } from "@/lib/device_link_commitment";
 import {
-  get_passphrase_from_memory,
+  get_raw_passphrase_from_memory,
   get_vault_from_memory,
 } from "@/services/crypto/memory_key_store";
 import { encode_extension_link_keys } from "@/lib/crypto/extension_link_keys";
@@ -81,6 +81,10 @@ import { guard_device_code_action } from "@/services/guard/device_code_approval"
 import { use_guard_step_up } from "@/components/guard/use_guard_step_up";
 import { guard_error_text_or_null } from "@/components/guard/guard_error_text";
 import { held_of } from "@/services/guard/held_outcome";
+import {
+  session_password_needed,
+  with_session_password,
+} from "@/services/crypto/session_password_access";
 
 type PageState =
   | "choose_account"
@@ -102,14 +106,21 @@ interface DeviceInfo {
   keys_digest?: string;
 }
 
-function encode_passphrase_secret(): Uint8Array {
-  const passphrase = get_passphrase_from_memory();
+async function encode_passphrase_secret(): Promise<Uint8Array> {
+  const passphrase = get_raw_passphrase_from_memory();
 
-  if (!passphrase) {
-    throw new Error("vault_locked");
+  if (passphrase) return new TextEncoder().encode(passphrase);
+
+  if (session_password_needed()) {
+    const granted = await with_session_password(
+      async () => encode_passphrase_secret(),
+      { interactive: true },
+    );
+
+    if (granted) return granted;
   }
 
-  return new TextEncoder().encode(passphrase);
+  throw new Error("vault_locked");
 }
 
 function LinkDeviceShell({
@@ -704,7 +715,7 @@ function LinkDeviceFlow({
 
       const secret_bytes = is_extension
         ? encode_extension_link_keys(get_vault_from_memory())
-        : encode_passphrase_secret();
+        : await encode_passphrase_secret();
 
       let envelope: Uint8Array;
 

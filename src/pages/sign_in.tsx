@@ -38,6 +38,7 @@ import {
   decrypt_vault,
   base64_to_array,
 } from "@/services/crypto/key_manager";
+import { server_reports_new_recovery } from "@/services/crypto/vault_generation";
 import { login_user, get_user_salt, get_user_info } from "@/services/api/auth";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
 import {
@@ -596,6 +597,12 @@ export default function SignInPage() {
         response.data.encrypted_vault,
         response.data.vault_nonce,
         signed_in_password,
+        undefined,
+        true,
+        server_reports_new_recovery(
+          response.data.user_id,
+          response.data.vault_recovered_write_count,
+        ),
       );
 
       set_status(t("auth.getting_user_info"));
@@ -783,7 +790,7 @@ export default function SignInPage() {
 
   return (
     <div className="fixed inset-0 overflow-y-auto transition-colors duration-200 bg-surf-primary">
-      <div className="min-h-full flex items-start md:items-center justify-center py-8 md:py-4 px-4">
+      <div className="flex min-h-full items-center justify-center px-5 py-10 sm:py-16">
         <AnimatePresence mode="wait">
           <motion.div
             key="signin"
@@ -820,30 +827,17 @@ export default function SignInPage() {
               )}
 
             <img
-              alt={t("common.aster_mail")}
-              className="h-7 w-auto dark:hidden"
+              alt="Aster"
+              className="h-10 select-none self-center"
               decoding="async"
               draggable={false}
-              height={28}
-              src="/aster_mail_logo_light_84.webp"
-              srcSet="/aster_mail_logo_light_28.webp 1x, /aster_mail_logo_light_56.webp 2x, /aster_mail_logo_light_84.webp 3x"
-              width={139}
-            />
-            <img
-              alt={t("common.aster_mail")}
-              className="h-7 w-auto hidden dark:block"
-              decoding="async"
-              draggable={false}
-              height={28}
-              src="/aster_mail_logo_dark_84.webp"
-              srcSet="/aster_mail_logo_dark_28.webp 1x, /aster_mail_logo_dark_56.webp 2x, /aster_mail_logo_dark_84.webp 3x"
-              width={139}
+              src="/text_logo.png"
             />
 
-            <h1 className="mt-5 text-base font-semibold text-txt-primary">
+            <h1 className="mt-5 w-full text-center text-base font-semibold text-txt-primary">
               {t("auth.sign_in_to_aster")}
             </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-txt-tertiary">
+            <p className="mt-1.5 w-full text-center text-sm leading-relaxed text-txt-tertiary">
               {t("auth.enter_credentials")}
             </p>
 
@@ -1188,14 +1182,17 @@ export default function SignInPage() {
               </Button>
             </form>
 
-            <Button
-              className="w-full mt-3"
-              size="xl"
-              variant="secondary"
-              onClick={() => navigate("/register" + location.search)}
-            >
-              {t("auth.create_account")}
-            </Button>
+            <p className="mt-5 w-full text-center text-sm text-txt-tertiary">
+              {t("auth.dont_have_account")}{" "}
+              <button
+                className="font-medium text-[var(--accent-color)] hover:underline disabled:opacity-50"
+                disabled={is_loading}
+                type="button"
+                onClick={() => navigate("/register" + location.search)}
+              >
+                {t("auth.create_account")}
+              </button>
+            </p>
 
             {!is_adding_account && <SignInAppsRow />}
           </motion.div>

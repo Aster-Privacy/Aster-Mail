@@ -63,7 +63,7 @@ describe("held call sites", () => {
   });
 
   it("shows the recovery wait instead of new codes", () => {
-    const page = source("src/pages/forgot_password/page.tsx");
+    const page = source("src/pages/forgot_password/recovery_screens.tsx");
 
     expect(page).toContain('case "guard_held"');
     expect(page).toContain("guard.recovery_held_body");

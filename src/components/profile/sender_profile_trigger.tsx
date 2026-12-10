@@ -31,6 +31,7 @@ import { ProfileNotesInline } from "@/components/profile/profile_notes_inline";
 import { SenderAddressCopyRow } from "@/components/profile/sender_address_copy_row";
 import { SenderProfileCard } from "@/components/profile/sender_profile_card";
 import { SystemSenderCard } from "@/components/profile/system_sender_card";
+import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import { show_toast } from "@/components/toast/simple_toast";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
@@ -45,7 +46,6 @@ import {
   get_cached_contact_id,
 } from "@/services/contact_email_index";
 import {
-  block_sender,
   unblock_sender,
   check_blocked_senders,
 } from "@/services/api/blocked_senders";
@@ -259,18 +259,9 @@ export function SenderProfileTrigger({
           );
         }
       } else {
-        const result = await block_sender(email, name);
+        const entry = await open_block_sender_dialog({ email, name });
 
-        if (result.data) {
-          show_toast(t("common.blocked_email", { email }), "success");
-          set_is_blocked(true);
-          emit_mail_changed();
-        } else {
-          show_toast(
-            result.error || t("common.something_went_wrong_try_again"),
-            "error",
-          );
-        }
+        if (entry) set_is_blocked(true);
       }
     } catch {
       show_toast(t("common.failed_to_block_sender"), "error");

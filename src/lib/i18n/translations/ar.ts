@@ -2649,6 +2649,12 @@ export const ar = {
     recovery_codes_saved_checkbox: "لقد حفظت رموز الاسترداد في مكان آمن.",
     recovery_codes_backup_ahead:
       "تعذر حفظ رموز الاسترداد لأن لدى هذا الجهاز نسخة احتياطية للاسترداد أحدث من تلك الموجودة على الخادم. تواصل مع الدعم للمساعدة.",
+    recovery_codes_archived_pending:
+      "تعذّر حفظ رموز الاسترداد لأن مفاتيح أقدم في حسابك تغيّرت أثناء الحفظ. حاول مرة أخرى.",
+    recovery_codes_archived_rate_limited:
+      "وصل حسابك إلى الحد الأقصى لمحاولات رموز الاسترداد. انتظر 30 دقيقة، ثم حاول مرة أخرى.",
+    recovery_codes_archived_kept:
+      "لا تستطيع رموز الاسترداد الحالية فتح بعض المفاتيح الأقدم في حسابك. للاحتفاظ بإمكانية الوصول إلى البريد الأقدم، استعد تلك المفاتيح باستخدام الرموز التي حفظتها سابقًا، ثم أنشئ رموزًا جديدة.",
     recovery_codes_save_failed:
       "تعذر حفظ رموز الاسترداد على الخادم. حاول مرة أخرى.",
     recovery_codes_required_save_desc:
@@ -6674,6 +6680,30 @@ export const ar = {
       "احظر المرسلين من قائمة الملف الشخصي لتصفية رسائلهم من صندوق الوارد",
     blocked_senders_count: "{{count}} مرسل محظور",
     blocked_date: "تم الحظر {{date}}",
+    block_dialog_title_sender: "هل تريد حظر {{sender}}؟",
+    block_dialog_title_domain: "هل تريد حظر {{domain}}؟",
+    block_mode_block: "حظر كامل",
+    block_mode_block_description: "لا يتم تسليم الرسائل من هذا المرسل. ولا تظهر في أي مجلد، بما في ذلك البريد العشوائي.",
+    block_mode_spam: "إرسال إلى البريد العشوائي",
+    block_mode_spam_description: "تنتقل الرسائل من هذا المرسل إلى مجلد البريد العشوائي.",
+    block_move_existing: "نقل الرسائل الحالية من هذا المرسل إلى المهملات أيضًا",
+    block_move_existing_count: "نقل الرسائل الحالية من هذا المرسل إلى المهملات أيضًا ({{count}})",
+    block_move_existing_count_one: "نقل الرسائل الحالية من هذا المرسل إلى المهملات أيضًا ({{count}})",
+    block_restore_hint_days: "يمكنك استعادتها من المهملات لمدة {{count}} يوم.",
+    block_restore_hint_days_one: "يمكنك استعادتها من المهملات لمدة {{count}} يوم.",
+    block_restore_hint: "يمكنك استعادتها من المهملات.",
+    block_also_report: "الإبلاغ عنه كبريد عشوائي أيضًا",
+    blocked_senders_mode_description: "لا يتم تسليم البريد من المرسلين والنطاقات المحظورة إليك، أو ينتقل إلى البريد العشوائي، بحسب الخيار الذي تختاره لكل منها. حظر نطاق يحظر أيضًا نطاقاته الفرعية.",
+    block_default_mode: "الإعداد الافتراضي لعمليات الحظر الجديدة",
+    blocked_mode_block_label: "محظور بالكامل",
+    blocked_mode_spam_label: "يُرسل إلى البريد العشوائي",
+    block_mode_label: "خيار الحظر",
+    unblock_new_mail_only: "إلغاء الحظر يؤثر على البريد الجديد فقط.",
+    block_moved_to_trash: "تم نقل {{count}} رسالة إلى المهملات",
+    block_moved_to_trash_one: "تم نقل {{count}} رسالة إلى المهملات",
+    block_move_partial: "تعذر نقل بعض الرسائل الحالية إلى المهملات. حاول مرة أخرى لاحقًا.",
+    block_system_sender_refused: "لا يمكنك حظر رسائل نظام Aster.",
+    block_mode_updated: "تم تحديث خيار الحظر",
     snooze_description:
       "أجّل الاشتراكات غير المرغوبة. يصفّي Aster المرسلين المؤجلين من صندوق الوارد تلقائيًا.",
     active_count: "نشط ({{count}})",
@@ -11007,11 +11037,23 @@ export const ar = {
     recovery_failed:
       "تعذّر إكمال استرداد حسابك. ابدأ من جديد وحاول مرة أخرى. حسابك لم يتغير.",
     add_special_characters: "أضف أحرفًا خاصة (!@#$%)",
+    recovery_code_retired:
+      "رمز الاسترداد هذا من مجموعة أقدم لم تعد تعمل. أدخل رمزًا من أحدث مجموعة لديك.",
+    recovery_backup_older:
+      "يفتح رمز الاسترداد هذا نسخة احتياطية أقدم من مفاتيح حسابك. أدخل رمزًا من أحدث مجموعة لديك.",
     recovery_codes_start_with_aster:
       "يبدو رمز الاسترداد هكذا: ASTER-XXXX-XXXX-XXXX-XXXX. تحقق من الرمز وأدخله مجددًا.",
     verifying_recovery_code: "جارٍ التحقق من رمز الاسترداد...",
     recovery_session_expired:
       "انتهت جلسة الاسترداد هذه. ابدأ الاسترداد مرة أخرى. حسابك لم يتغير.",
+    recovery_code_incomplete:
+      "هذا الرمز ينقصه بعض الأحرف. أدخل الرمز كاملًا كما يظهر في قائمتك المحفوظة.",
+    recovery_already_finished:
+      "اكتمل هذا الاسترداد بالفعل، ربما في نافذة أخرى. سجّل الدخول بكلمة المرور الجديدة، أو أدخل رمز استرداد آخر.",
+    recovery_enter_address: "أدخل عنوان Aster الخاص بك.",
+    recovery_password_changed: "تم تعيين كلمة المرور الجديدة.",
+    recovery_codes_lost_body:
+      "أُعيد تحميل هذه الصفحة، لذلك لا يمكن عرض رموز الاسترداد الجديدة مرة أخرى. بعد تسجيل الدخول، أنشئ مجموعة جديدة من رموز الاسترداد في إعدادات الأمان.",
     recovering_account_data: "جارٍ استرداد بيانات الحساب...",
     generating_new_encryption_keys: "جارٍ إنشاء مفاتيح تشفير جديدة...",
     creating_new_recovery_codes: "جارٍ إنشاء رموز استرداد جديدة...",
@@ -11025,7 +11067,7 @@ export const ar = {
     reset_link_sent_title: "تحقق من بريدك الإلكتروني",
     resend_reset_link: "إعادة إرسال الرابط",
     reset_link_sent_desc:
-      "إذا كان لهذا الحساب بريد استرداد موثّق، فقد أرسل Aster Mail رابط إعادة التعيين إليه. تنتهي صلاحية الرابط خلال 30 دقيقة. إذا لم تجد الرسالة، فتحقق من مجلد البريد العشوائي.",
+      "إذا كان لهذا الحساب بريد استرداد موثّق، فقد أرسل Aster رابط إعادة التعيين إليه. تنتهي صلاحية الرابط خلال 30 دقيقة. إذا لم تجد الرسالة، فتحقق من مجلد البريد العشوائي.",
     sending_reset_link: "جارٍ إرسال رابط إعادة التعيين...",
     reset_your_password: "إعادة تعيين كلمة المرور",
     reset_choose_new_password: "اختر كلمة مرور جديدة لحسابك.",
@@ -11042,7 +11084,7 @@ export const ar = {
     reset_remember_password:
       "أتذكر كلمة المرور",
     reset_lost_everything_warning:
-      "بدون كلمة المرور أو رمز استرداد، لا يمكن لـ Aster Mail فتح مفاتيح التشفير. تؤدي إعادة التعيين إلى إنشاء مفاتيح جديدة، ويصبح بريدك الحالي غير قابل للقراءة ما لم تعثر لاحقًا على كلمة المرور السابقة أو رمز استرداد.",
+      "بدون كلمة المرور أو رمز استرداد، لا يمكن لـ Aster فتح مفاتيح التشفير. تؤدي إعادة التعيين إلى إنشاء مفاتيح جديدة، ويصبح بريدك الحالي غير قابل للقراءة ما لم تعثر لاحقًا على كلمة المرور السابقة أو رمز استرداد.",
     reset_lost_everything_confirm:
       "أفهم أن بريدي الحالي سيصبح غير قابل للقراءة",
     reset_lost_everything_confirm_required:
@@ -11075,16 +11117,16 @@ export const ar = {
     recovery_code_replaced:
       "هذا الرمز من مجموعة أقدم استبدلتها. أدخل رمزًا من أحدث قائمة محفوظة لديك.",
     try_another_way: "جرب طريقة أخرى",
-    recovery_email_label: "عنوان Aster Mail",
+    recovery_email_label: "عنوان Aster",
     recovery_domain_hint: "اختر النطاق الذي يطابق حسابك.",
     recovery_code_label: "رمز الاسترداد",
     recovery_code_hint:
       "يعمل كل رمز مرة واحدة. تبدو الرموز هكذا: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "استخدام عنوان آخر",
-    change_account_desc: "استعد حسابًا آخر في Aster Mail.",
+    change_account_desc: "استعد حسابًا آخر في Aster.",
     support_step_title: "التواصل مع الدعم",
     support_step_desc:
-      "لا يستطيع Aster Mail قراءة بياناتك المشفرة، لذلك لا أحد يفتحها بدون رمز استرداد أو بريد الاسترداد. يمكن للدعم مراجعة حسابك ومساعدتك في الخطوات التالية.",
+      "لا يستطيع Aster قراءة بياناتك المشفرة، لذلك لا أحد يفتحها بدون رمز استرداد أو بريد الاسترداد. يمكن للدعم مراجعة حسابك ومساعدتك في الخطوات التالية.",
     support_email_action: "مراسلة الدعم",
     support_help_center: "فتح مركز المساعدة",
     other_ways_title: "اختر طريقة الاسترداد",
@@ -11093,12 +11135,12 @@ export const ar = {
     other_way_code_desc: "أدخل أحد الرموز التي حفظتها.",
     other_way_email_title: "إعادة التعيين ببريد الاسترداد",
     other_way_email_desc:
-      "يرسل Aster Mail رابطًا إلى بريد الاسترداد لتتمكن من اختيار كلمة مرور جديدة.",
+      "يرسل Aster رابطًا إلى بريد الاسترداد لتتمكن من اختيار كلمة مرور جديدة.",
     other_way_none_title: "لا أملك أيًا من هذه",
     other_way_none_desc: "تواصل مع الدعم وسنساعدك في الخطوات التالية.",
     reset_account_title: "إعادة التعيين ببريد الاسترداد",
     reset_account_desc:
-      "يرسل Aster Mail رابطًا إلى بريد الاسترداد. افتحه لاختيار كلمة مرور جديدة. يبقى بريدك السابق مشفّرًا إلى أن تفتحه برمز استرداد أو بكلمة المرور السابقة.",
+      "يرسل Aster رابطًا إلى بريد الاسترداد. افتحه لاختيار كلمة مرور جديدة. يبقى بريدك السابق مشفّرًا إلى أن تفتحه برمز استرداد أو بكلمة المرور السابقة.",
     send_reset_link: "إرسال رابط إعادة التعيين",
     print_codes: "طباعة",
     codes_copied: "تم نسخ الرموز.",
@@ -11188,7 +11230,7 @@ export const ar = {
     install_limit_sign_in: "تسجيل الدخول",
     install_limit_upgrade: "ترقية",
     onboarding_address_label: "عنوان Aster الخاص بك",
-    onboarding_address_subtitle: "اختر العنوان الذي ترسل وتستقبل به البريد. يمكنك إضافة عناوين أخرى لاحقًا.",
+    onboarding_address_subtitle: "اختر عنوانك. حساب Aster واحد يعمل مع جميع خدمات Aster.",
     install_limit_sign_in_desc: "استخدم حسابًا لديك بالفعل.",
     install_limit_upgrade_desc: "تتيح لك الخطط المدفوعة إنشاء حسابات أكثر على هذا الجهاز. سجّل الدخول ثم اختر خطة.",
     sign_up_temporarily_unavailable:

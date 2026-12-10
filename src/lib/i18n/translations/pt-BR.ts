@@ -2550,6 +2550,12 @@ export const pt_br = {
       "Salvei meus códigos de recuperação em um lugar seguro.",
     recovery_codes_backup_ahead:
       "Não foi possível salvar seus códigos de recuperação porque este dispositivo tem um backup de recuperação mais recente que o do servidor. Entre em contato com o suporte.",
+    recovery_codes_archived_pending:
+      "Não foi possível salvar seus códigos de recuperação porque chaves antigas da sua conta mudaram durante o salvamento. Tente novamente.",
+    recovery_codes_archived_rate_limited:
+      "Sua conta atingiu o limite de tentativas com códigos de recuperação. Aguarde 30 minutos e tente novamente.",
+    recovery_codes_archived_kept:
+      "Seus códigos de recuperação atuais não conseguem abrir algumas chaves antigas da sua conta. Para manter o acesso aos e-mails antigos, restaure essas chaves com os códigos que você salvou antes e depois crie novos códigos.",
     recovery_codes_save_failed:
       "Não foi possível salvar seus códigos de recuperação no servidor. Tente novamente.",
     recovery_codes_required_save_desc:
@@ -6607,6 +6613,30 @@ export const pt_br = {
       "Bloqueie remetentes pelo menu de perfil para filtrar seus e-mails da sua caixa de entrada",
     blocked_senders_count: "{{count}} remetente(s) bloqueado(s)",
     blocked_date: "Bloqueado em {{date}}",
+    block_dialog_title_sender: "Bloquear {{sender}}?",
+    block_dialog_title_domain: "Bloquear {{domain}}?",
+    block_mode_block: "Bloquear completamente",
+    block_mode_block_description: "As mensagens deste remetente não são entregues. Elas não aparecem em nenhuma pasta, nem mesmo em Spam.",
+    block_mode_spam: "Enviar para Spam",
+    block_mode_spam_description: "As mensagens deste remetente vão para sua pasta Spam.",
+    block_move_existing: "Também mover para a Lixeira as mensagens existentes deste remetente",
+    block_move_existing_count: "Também mover para a Lixeira {{count}} mensagens existentes deste remetente",
+    block_move_existing_count_one: "Também mover para a Lixeira {{count}} mensagem existente deste remetente",
+    block_restore_hint_days: "Você pode restaurá-las da Lixeira por {{count}} dias.",
+    block_restore_hint_days_one: "Você pode restaurá-las da Lixeira por {{count}} dia.",
+    block_restore_hint: "Você pode restaurá-las da Lixeira.",
+    block_also_report: "Também denunciar como spam",
+    blocked_senders_mode_description: "E-mails de remetentes e domínios bloqueados não são entregues a você, ou vão para Spam, de acordo com a opção que você escolher para cada um. Bloquear um domínio também bloqueia seus subdomínios.",
+    block_default_mode: "Padrão para novos bloqueios",
+    blocked_mode_block_label: "Bloqueado completamente",
+    blocked_mode_spam_label: "Enviado para Spam",
+    block_mode_label: "Opção de bloqueio",
+    unblock_new_mail_only: "Desbloquear afeta apenas e-mails novos.",
+    block_moved_to_trash: "{{count}} mensagens movidas para a Lixeira",
+    block_moved_to_trash_one: "{{count}} mensagem movida para a Lixeira",
+    block_move_partial: "Não foi possível mover algumas mensagens existentes para a Lixeira. Tente novamente mais tarde.",
+    block_system_sender_refused: "Você não pode bloquear mensagens do sistema da Aster.",
+    block_mode_updated: "Opção de bloqueio atualizada",
     snooze_description:
       "Adie inscrições indesejadas. O Aster filtra automaticamente os remetentes adiados da sua caixa de entrada.",
     active_count: "Ativos ({{count}})",
@@ -11243,11 +11273,23 @@ export const pt_br = {
     recovery_failed:
       "Não foi possível concluir a recuperação da sua conta. Recomece e tente novamente. Sua conta não foi alterada.",
     add_special_characters: "Adicione caracteres especiais (!@#$%)",
+    recovery_code_retired:
+      "Este código de recuperação é de um conjunto antigo que não funciona mais. Digite um código do seu conjunto mais recente.",
+    recovery_backup_older:
+      "Este código de recuperação abre um backup mais antigo que as chaves da sua conta. Digite um código do seu conjunto mais recente.",
     recovery_codes_start_with_aster:
       "Um código de recuperação tem o formato ASTER-XXXX-XXXX-XXXX-XXXX. Confira o código e digite-o novamente.",
     verifying_recovery_code: "Verificando código de recuperação...",
     recovery_session_expired:
       "Esta sessão de recuperação terminou. Inicie a recuperação novamente. Sua conta não foi alterada.",
+    recovery_code_incomplete:
+      "Faltam caracteres neste código. Digite o código completo exatamente como aparece na sua lista salva.",
+    recovery_already_finished:
+      "Esta recuperação já foi concluída, talvez em outra janela. Entre com sua nova senha ou digite outro código de recuperação.",
+    recovery_enter_address: "Digite seu endereço do Aster.",
+    recovery_password_changed: "Sua nova senha está definida.",
+    recovery_codes_lost_body:
+      "Esta página foi recarregada, então seus novos códigos de recuperação não podem mais ser exibidos. Depois de entrar, crie um novo conjunto de códigos de recuperação nas configurações de segurança.",
     recovering_account_data: "Recuperando dados da conta...",
     generating_new_encryption_keys: "Gerando novas chaves de criptografia...",
     creating_new_recovery_codes: "Criando novos códigos de recuperação...",
@@ -11262,7 +11304,7 @@ export const pt_br = {
     reset_link_sent_title: "Verifique seu e-mail",
     resend_reset_link: "Reenviar link",
     reset_link_sent_desc:
-      "Se esta conta tiver um e-mail de recuperação verificado, o Aster Mail enviou um link de redefinição para ele. O link expira em 30 minutos. Se você não encontrar o e-mail, verifique a pasta de spam.",
+      "Se esta conta tiver um e-mail de recuperação verificado, o Aster enviou um link de redefinição para ele. O link expira em 30 minutos. Se você não encontrar o e-mail, verifique a pasta de spam.",
     sending_reset_link: "Enviando link de redefinição...",
     reset_your_password: "Redefina sua senha",
     reset_choose_new_password: "Escolha uma nova senha para sua conta.",
@@ -11279,7 +11321,7 @@ export const pt_br = {
     reset_remember_password:
       "Lembro minha senha",
     reset_lost_everything_warning:
-      "Sem sua senha ou um código de recuperação, o Aster Mail não consegue desbloquear suas chaves de criptografia. A redefinição cria chaves novas, e os e-mails que você já tem ficam ilegíveis, a menos que depois você encontre a senha anterior ou um código de recuperação.",
+      "Sem sua senha ou um código de recuperação, o Aster não consegue desbloquear suas chaves de criptografia. A redefinição cria chaves novas, e os e-mails que você já tem ficam ilegíveis, a menos que depois você encontre a senha anterior ou um código de recuperação.",
     reset_lost_everything_confirm:
       "Entendo que meus e-mails existentes ficarão ilegíveis",
     reset_lost_everything_confirm_required:
@@ -11362,7 +11404,7 @@ export const pt_br = {
     install_limit_sign_in: "Entrar",
     install_limit_upgrade: "Atualizar plano",
     onboarding_address_label: "Seu endereço Aster",
-    onboarding_address_subtitle: "Escolha o endereço que você usa para enviar e receber e-mails. Você pode adicionar mais endereços depois.",
+    onboarding_address_subtitle: "Escolha seu endereço. Uma conta Aster para todos os serviços Aster.",
     install_limit_sign_in_desc: "Use uma conta que você já tem.",
     install_limit_upgrade_desc: "Planos pagos permitem criar mais contas neste dispositivo. Entre e escolha um plano.",
     sign_up_temporarily_unavailable:
@@ -11590,16 +11632,16 @@ export const pt_br = {
     recovery_code_replaced:
       "Este código é de um conjunto antigo que você substituiu. Digite um código da sua lista salva mais recente.",
     try_another_way: "Tentar de outra forma",
-    recovery_email_label: "Endereço do Aster Mail",
+    recovery_email_label: "Endereço do Aster",
     recovery_domain_hint: "Escolha o domínio da sua conta.",
     recovery_code_label: "Código de recuperação",
     recovery_code_hint:
       "Cada código funciona uma vez. Os códigos têm este formato: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Usar outro endereço",
-    change_account_desc: "Recupere outra conta do Aster Mail.",
+    change_account_desc: "Recupere outra conta do Aster.",
     support_step_title: "Falar com o suporte",
     support_step_desc:
-      "O Aster Mail não consegue ler seus dados criptografados, então ninguém consegue desbloqueá-los sem um código de recuperação ou seu e-mail de recuperação. O suporte pode verificar sua conta e ajudar com os próximos passos.",
+      "O Aster não consegue ler seus dados criptografados, então ninguém consegue desbloqueá-los sem um código de recuperação ou seu e-mail de recuperação. O suporte pode verificar sua conta e ajudar com os próximos passos.",
     support_email_action: "Enviar e-mail ao suporte",
     support_help_center: "Abrir o centro de ajuda",
     other_ways_title: "Escolha um método de recuperação",
@@ -11608,13 +11650,13 @@ export const pt_br = {
     other_way_code_desc: "Digite um dos códigos que você salvou.",
     other_way_email_title: "Redefinir com seu e-mail de recuperação",
     other_way_email_desc:
-      "O Aster Mail envia um link para seu e-mail de recuperação para que você escolha uma nova senha.",
+      "O Aster envia um link para seu e-mail de recuperação para que você escolha uma nova senha.",
     other_way_none_title: "Não tenho nenhuma dessas opções",
     other_way_none_desc:
       "Fale com o suporte para receber ajuda com os próximos passos.",
     reset_account_title: "Redefinir com seu e-mail de recuperação",
     reset_account_desc:
-      "O Aster Mail envia um link para seu e-mail de recuperação. Abra o link para escolher uma nova senha. Seus e-mails anteriores continuam criptografados até que você os desbloqueie com um código de recuperação ou sua senha anterior.",
+      "O Aster envia um link para seu e-mail de recuperação. Abra o link para escolher uma nova senha. Seus e-mails anteriores continuam criptografados até que você os desbloqueie com um código de recuperação ou sua senha anterior.",
     send_reset_link: "Enviar link de redefinição",
     print_codes: "Imprimir",
     codes_copied: "Códigos copiados.",

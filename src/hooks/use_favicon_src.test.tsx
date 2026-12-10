@@ -47,7 +47,6 @@ vi.mock("@/lib/favicon_url", () => ({
       : null,
   is_api_favicon_url: (url: string) =>
     url.startsWith("/api/images/v2/favicon/"),
-  MIN_SENDER_LOGO_PX: 120,
   PENDING_FAVICON_SRC: "data:pending",
   FAILED_FAVICON_SRC: "data:,",
 }));
@@ -200,13 +199,12 @@ describe("use_favicon_src", () => {
     expect(fetch_mock.mock.calls[0][1]).toMatchObject({ credentials: "omit" });
   });
 
-  it("shows letters instead of a favicon smaller than the minimum logo size", async () => {
+  it("keeps a 16 px favicon instead of falling back to letters", async () => {
     const fetch_mock = vi.mocked(routed_fetch);
-    const close = vi.fn();
 
     vi.stubGlobal(
       "createImageBitmap",
-      vi.fn(() => Promise.resolve({ width: 32, height: 32, close })),
+      vi.fn(() => Promise.resolve({ width: 16, height: 16, close: vi.fn() })),
     );
     fetch_mock.mockReset();
     fetch_mock.mockResolvedValue(png_response());
@@ -218,12 +216,11 @@ describe("use_favicon_src", () => {
       vi.unstubAllGlobals();
     }
 
-    expect(observed[observed.length - 1]).toBe("data:,");
-    expect(mark_icon_failed).toHaveBeenCalledWith("tiny.example");
-    expect(warm.has("tiny.example")).toBe(false);
+    expect(observed[observed.length - 1]).toBe("blob:tiny.example");
+    expect(mark_icon_failed).not.toHaveBeenCalledWith("tiny.example");
   });
 
-  it("keeps a favicon that meets the minimum logo size", async () => {
+  it("keeps a large favicon", async () => {
     const fetch_mock = vi.mocked(routed_fetch);
 
     vi.stubGlobal(

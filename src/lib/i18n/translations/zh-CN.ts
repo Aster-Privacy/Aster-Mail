@@ -2341,6 +2341,12 @@ export const zh_CN = {
     recovery_codes_saved_checkbox: "我已将恢复代码保存在安全的地方。",
     recovery_codes_backup_ahead:
       "由于此设备上的恢复备份比服务器上的更新，无法保存您的恢复代码。请联系支持团队获取帮助。",
+    recovery_codes_archived_pending:
+      "保存期间你账户中的旧密钥发生了变化，因此无法保存恢复代码。请重试。",
+    recovery_codes_archived_rate_limited:
+      "你的账户已达到恢复代码尝试次数上限。请等待 30 分钟后重试。",
+    recovery_codes_archived_kept:
+      "你当前的恢复代码无法打开账户中的部分旧密钥。要保留对旧邮件的访问权限，请先用之前保存的代码恢复这些密钥，然后再创建新代码。",
     recovery_codes_save_failed: "无法将恢复代码保存到服务器，请重试。",
     recovery_codes_required_save_desc: "请将这些新代码保存在安全的地方。在您于下一步确认之前，当前代码仍然有效。",
     recovery_codes_required_verify_desc: "要开始使用新代码，请输入您的密码。之后，以前的代码将停止使用。",
@@ -6000,6 +6006,27 @@ export const zh_CN = {
     block_senders_hint: "从个人资料菜单中屏蔽发件人，以从收件箱中过滤其邮件",
     blocked_senders_count: "{{count}}个已屏蔽的发件人",
     blocked_date: "屏蔽于{{date}}",
+    block_dialog_title_sender: "要屏蔽 {{sender}} 吗？",
+    block_dialog_title_domain: "要屏蔽 {{domain}} 吗？",
+    block_mode_block: "完全屏蔽",
+    block_mode_block_description: "来自此发件人的邮件不会送达，也不会出现在任何文件夹中，包括垃圾邮件。",
+    block_mode_spam: "移至垃圾邮件",
+    block_mode_spam_description: "来自此发件人的邮件会进入你的垃圾邮件文件夹。",
+    block_move_existing: "同时将此发件人的现有邮件移至废纸篓",
+    block_move_existing_count: "同时将此发件人的 {{count}} 封现有邮件移至废纸篓",
+    block_restore_hint_days: "你可以在 {{count}} 天内从废纸篓恢复它们。",
+    block_restore_hint: "你可以从废纸篓恢复它们。",
+    block_also_report: "同时举报为垃圾邮件",
+    blocked_senders_mode_description: "来自已屏蔽发件人和域名的邮件不会送达给你，或者会进入垃圾邮件，具体取决于你为每一项选择的选项。屏蔽某个域名也会屏蔽其子域名。",
+    block_default_mode: "新屏蔽的默认选项",
+    blocked_mode_block_label: "已完全屏蔽",
+    blocked_mode_spam_label: "移至垃圾邮件",
+    block_mode_label: "屏蔽选项",
+    unblock_new_mail_only: "取消屏蔽只影响新邮件。",
+    block_moved_to_trash: "已将 {{count}} 封邮件移至废纸篓",
+    block_move_partial: "部分现有邮件无法移至废纸篓。请稍后重试。",
+    block_system_sender_refused: "你无法屏蔽 Aster 系统邮件。",
+    block_mode_updated: "屏蔽选项已更新",
     snooze_description:
       "暂停不需要的订阅。Aster 会自动将已暂停的发件人从您的收件箱中过滤掉。",
     active_count: "活跃 ({{count}})",
@@ -10016,11 +10043,23 @@ export const zh_CN = {
     email_address_placeholder: "邮箱地址",
     recovery_failed: "无法完成账户恢复。请重新开始并再试一次。您的账户未受影响。",
     add_special_characters: "添加特殊字符（!@#$%）",
+    recovery_code_retired:
+      "此恢复代码来自已失效的旧代码组。请输入最新一组中的代码。",
+    recovery_backup_older:
+      "此恢复代码打开的备份早于你的帐户密钥。请输入最新一组中的代码。",
     recovery_codes_start_with_aster:
       "恢复代码的格式为 ASTER-XXXX-XXXX-XXXX-XXXX。请检查代码后重新输入。",
     verifying_recovery_code: "验证恢复代码中...",
     recovery_session_expired:
       "此恢复会话已结束。请重新开始恢复。您的账户未受影响。",
+    recovery_code_incomplete:
+      "此代码缺少字符。请按照已保存列表中的内容输入完整代码。",
+    recovery_already_finished:
+      "此恢复已完成，可能是在另一个窗口中完成的。请使用新密码登录，或输入其他恢复代码。",
+    recovery_enter_address: "请输入你的 Aster 地址。",
+    recovery_password_changed: "你的新密码已设置。",
+    recovery_codes_lost_body:
+      "此页面已重新加载，因此无法再显示新的恢复代码。登录后，请在安全设置中创建一组新的恢复代码。",
     recovering_account_data: "恢复账户数据中...",
     generating_new_encryption_keys: "生成新的加密密钥中...",
     creating_new_recovery_codes: "创建新的恢复代码中...",
@@ -10034,7 +10073,7 @@ export const zh_CN = {
     reset_link_sent_title: "查看您的邮箱",
     resend_reset_link: "重新发送链接",
     reset_link_sent_desc:
-      "如果此账户有已验证的恢复邮箱，Aster Mail 已向其发送重置链接。链接将在 30 分钟后失效。如果没有看到邮件，请检查垃圾邮件文件夹。",
+      "如果此账户有已验证的恢复邮箱，Aster 已向其发送重置链接。链接将在 30 分钟后失效。如果没有看到邮件，请检查垃圾邮件文件夹。",
     sending_reset_link: "正在发送重置链接...",
     reset_your_password: "重置您的密码",
     reset_choose_new_password: "为您的账户选择一个新密码。",
@@ -10051,7 +10090,7 @@ export const zh_CN = {
     reset_remember_password:
       "我记得密码",
     reset_lost_everything_warning:
-      "没有密码或恢复码，Aster Mail 无法解锁你的加密密钥。重置会创建新的密钥，除非你之后找到之前的密码或恢复码，否则现有邮件将无法阅读。",
+      "没有密码或恢复码，Aster 无法解锁你的加密密钥。重置会创建新的密钥，除非你之后找到之前的密码或恢复码，否则现有邮件将无法阅读。",
     reset_lost_everything_confirm:
       "我了解现有邮件将无法阅读",
     reset_lost_everything_confirm_required:
@@ -10082,16 +10121,16 @@ export const zh_CN = {
     recovery_code_replaced:
       "该代码属于已被替换的旧代码集。请从最新保存的列表中输入代码。",
     try_another_way: "尝试其他方式",
-    recovery_email_label: "Aster Mail 地址",
+    recovery_email_label: "Aster 地址",
     recovery_domain_hint: "选择与你的账户匹配的域名。",
     recovery_code_label: "恢复代码",
     recovery_code_hint:
       "每个代码只能使用一次。代码格式为 ASTER-XXXX-XXXX-XXXX-XXXX。",
     change_account: "使用其他地址",
-    change_account_desc: "恢复其他 Aster Mail 账户。",
+    change_account_desc: "恢复其他 Aster 账户。",
     support_step_title: "联系支持团队",
     support_step_desc:
-      "Aster Mail 无法读取你的加密数据，因此没有恢复代码或恢复邮箱，任何人都无法解锁。支持团队可以检查你的账户并说明后续步骤。",
+      "Aster 无法读取你的加密数据，因此没有恢复代码或恢复邮箱，任何人都无法解锁。支持团队可以检查你的账户并说明后续步骤。",
     support_email_action: "给支持团队发邮件",
     support_help_center: "打开帮助中心",
     other_ways_title: "选择恢复方式",
@@ -10100,12 +10139,12 @@ export const zh_CN = {
     other_way_code_desc: "输入你保存的其中一个代码。",
     other_way_email_title: "使用恢复邮箱重置",
     other_way_email_desc:
-      "Aster Mail 会向您的恢复邮箱发送一个链接，供您设置新密码。",
+      "Aster 会向您的恢复邮箱发送一个链接，供您设置新密码。",
     other_way_none_title: "这些我都没有",
     other_way_none_desc: "联系支持团队，我们会协助你完成后续步骤。",
     reset_account_title: "使用恢复邮箱重置",
     reset_account_desc:
-      "Aster Mail 会向您的恢复邮箱发送一个链接。打开链接即可设置新密码。在您使用恢复代码或先前的密码解锁之前，之前的邮件会一直保持加密。",
+      "Aster 会向您的恢复邮箱发送一个链接。打开链接即可设置新密码。在您使用恢复代码或先前的密码解锁之前，之前的邮件会一直保持加密。",
     send_reset_link: "发送重置链接",
     print_codes: "打印",
     codes_copied: "已复制代码。",
@@ -10189,7 +10228,7 @@ export const zh_CN = {
     install_limit_sign_in: "登录",
     install_limit_upgrade: "升级",
     onboarding_address_label: "你的 Aster 地址",
-    onboarding_address_subtitle: "选择你用来收发邮件的地址。之后可以添加更多地址。",
+    onboarding_address_subtitle: "选择你的地址。一个 Aster 账户即可使用所有 Aster 服务。",
     install_limit_sign_in_desc: "使用你已有的账户。",
     install_limit_upgrade_desc: "付费方案可让你在此设备上创建更多账户。请先登录，然后选择方案。",
     sign_up_temporarily_unavailable: "注册暂时不可用。请几分钟后再试。",

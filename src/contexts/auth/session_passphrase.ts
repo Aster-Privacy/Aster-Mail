@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { assert_not_session_handle } from "@/services/crypto/session_secret";
 import {
   get_or_create_session_key,
   clear_session_key,
@@ -198,6 +199,7 @@ export async function store_unwrapped_passphrase(
   passphrase: string,
   remember_on_device: boolean = true,
 ): Promise<void> {
+  assert_not_session_handle(passphrase);
   const key = await get_or_create_session_key();
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const encoded = new TextEncoder().encode(passphrase);

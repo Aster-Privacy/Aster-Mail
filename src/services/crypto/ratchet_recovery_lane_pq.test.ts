@@ -702,3 +702,76 @@ describe("classical contact served unsigned post-quantum extras", () => {
     expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
   });
 });
+
+describe("classical fallback before a session starts", () => {
+  beforeEach(reset_harness);
+
+  async function seen_with_signed_post_quantum_key() {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = bundle_for(receiver_vault);
+    expect((await send("one", sender_vault))?.pq_key_id).toBe(-1);
+    dismiss_peer_identity_event(RECIPIENT);
+
+    return { sender_vault, receiver_vault };
+  }
+
+  function without_ratchet_identity(vault: EncryptedVault): EncryptedVault {
+    return {
+      ...vault,
+      ratchet_identity_key: undefined,
+      ratchet_identity_public: undefined,
+    } as unknown as EncryptedVault;
+  }
+
+  async function send_requiring(identity: string) {
+    const vault = make_vault((await generate_ratchet_keys())!);
+
+    h.vault = vault;
+
+    return encrypt_for_ratchet_recipient(
+      SENDER,
+      RECIPIENT,
+      "recipient",
+      "two",
+      vault,
+      undefined,
+      identity,
+    );
+  }
+
+  it("falls back without a sender identity with the switch off", async () => {
+    const { sender_vault } = await seen_with_signed_post_quantum_key();
+
+    await expect(
+      send("two", without_ratchet_identity(sender_vault)),
+    ).resolves.toBeNull();
+  });
+
+  it("refuses the fallback without a sender identity with the switch on", async () => {
+    const { sender_vault } = await seen_with_signed_post_quantum_key();
+
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "1");
+
+    await expect(
+      send("two", without_ratchet_identity(sender_vault)),
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
+  });
+
+  it("falls back when the entry differs from the required identity with the switch off", async () => {
+    await seen_with_signed_post_quantum_key();
+
+    await expect(send_requiring("another-identity")).resolves.toBeNull();
+  });
+
+  it("refuses the fallback when the entry differs from the required identity with the switch on", async () => {
+    await seen_with_signed_post_quantum_key();
+
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "1");
+
+    await expect(send_requiring("another-identity")).rejects.toBeInstanceOf(
+      HandshakeFloorRefusedError,
+    );
+  });
+});

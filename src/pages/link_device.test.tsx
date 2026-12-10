@@ -40,6 +40,10 @@ const h = vi.hoisted(() => ({
   accounts: [] as { id: string; kind?: string; user: { email: string } }[],
   navigate: vi.fn(),
   session: { is_authenticated: true, is_loading: false, has_keys: true },
+  raw: "passphrase" as string | null,
+  session_needed: false,
+  session_prompts: 0,
+  session_bytes: [] as Uint8Array[],
 }));
 
 function encode(length: number, value: number): string {
@@ -105,8 +109,31 @@ vi.mock("@/services/api/client", () => ({
   api_client: { can_persist_session: () => true },
 }));
 
+vi.mock("@/services/crypto/session_password_access", () => ({
+  session_password_needed: () => h.session_needed && h.raw === null,
+  with_session_password: async (
+    run: () => Promise<unknown>,
+    options: { interactive: boolean },
+  ) => {
+    if (!h.session_needed || h.raw !== null) return run();
+    if (!options.interactive) return null;
+    h.session_prompts += 1;
+    const bytes = new TextEncoder().encode("passphrase");
+
+    h.session_bytes.push(bytes);
+    h.raw = new TextDecoder().decode(bytes);
+    try {
+      return await run();
+    } finally {
+      h.raw = null;
+      bytes.fill(0);
+    }
+  },
+}));
+
 vi.mock("@/services/crypto/memory_key_store", () => ({
-  get_passphrase_from_memory: () => "passphrase",
+  get_passphrase_from_memory: () => h.raw,
+  get_raw_passphrase_from_memory: () => h.raw,
   get_vault_from_memory: () => ({ data_kek: "vault" }),
 }));
 
@@ -253,6 +280,10 @@ describe("link device approval", () => {
     h.accounts = [];
     h.navigate.mockReset();
     h.session = { is_authenticated: true, is_loading: false, has_keys: true };
+    h.raw = "passphrase";
+    h.session_needed = false;
+    h.session_prompts = 0;
+    h.session_bytes = [];
     h.verify.mockReset();
     h.confirm.mockReset();
     h.revoke.mockReset();
@@ -487,6 +518,44 @@ describe("link device approval", () => {
     expect(h.seal).toHaveBeenCalledTimes(1);
     expect(h.confirm).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain("auth.link_device_success");
+  });
+
+  it("asks for the password once when linking with the session secret scoped", async () => {
+    h.raw = null;
+    h.session_needed = true;
+    const sealed: string[] = [];
+    let sealed_bytes: Uint8Array | null = null;
+
+    h.seal.mockImplementation(async (secret: Uint8Array) => {
+      sealed.push(new TextDecoder().decode(secret));
+      sealed_bytes = secret;
+
+      return new Uint8Array([1, 2, 3]);
+    });
+    await render_page();
+    await enter_code();
+    await enter_fingerprint("9b16af790a6ae2f255d3");
+    await press_enter_in_fingerprint();
+
+    expect(h.session_prompts).toBe(1);
+    expect(sealed).toEqual(["passphrase"]);
+    expect(h.confirm).toHaveBeenCalledTimes(1);
+    expect(h.session_bytes[0].every((value) => value === 0)).toBe(true);
+    expect(
+      (sealed_bytes as Uint8Array | null)?.every((value) => value === 0),
+    ).toBe(true);
+    expect(h.raw).toBeNull();
+  });
+
+  it("links without asking when the session secret is not scoped", async () => {
+    await render_page();
+    await enter_code();
+    await enter_fingerprint("9b16af790a6ae2f255d3");
+    await press_enter_in_fingerprint();
+
+    expect(h.session_prompts).toBe(0);
+    expect(h.seal).toHaveBeenCalledTimes(1);
+    expect(h.confirm).toHaveBeenCalledTimes(1);
   });
 
   it("blocks approval when the link names a different device", async () => {

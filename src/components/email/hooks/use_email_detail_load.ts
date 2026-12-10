@@ -90,6 +90,11 @@ import { use_compose_manager } from "@/components/compose/compose_manager";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import {
+  arm_load_deadline,
+  PRELOAD_CLAIM_WAIT_MS,
+  settle_within,
+} from "@/services/load_deadline";
+import {
   claim_in_flight_preload,
   is_preloaded_email_fresh,
   peek_preloaded_email,
@@ -105,6 +110,11 @@ import {
   keep_unchanged_messages,
   merge_loaded_thread,
 } from "@/components/email/thread_message_merge";
+import {
+  create_thread_partial_relay,
+  pending_besides_opened,
+  show_partial_thread,
+} from "@/components/email/thread_partial_relay";
 import {
   with_item_read_intent,
   with_message_read,
@@ -154,6 +164,11 @@ export function use_email_detail_load() {
 
   shown_email_id_ref.current = email?.id ?? null;
   const [is_loading, set_is_loading] = useState(true);
+  const is_loading_ref = useRef(true);
+
+  useEffect(() => {
+    is_loading_ref.current = is_loading;
+  }, [is_loading]);
   const [error, set_error] = useState<string | null>(null);
   const [offline_id, set_offline_id] = useState<string | null>(null);
   const [is_sender_dropdown_open, set_is_sender_dropdown_open] =
@@ -584,7 +599,7 @@ export function use_email_detail_load() {
     const in_flight = claim_in_flight_preload(email_id);
 
     if (in_flight) {
-      await in_flight;
+      await settle_within(in_flight, PRELOAD_CLAIM_WAIT_MS, () => undefined);
     }
 
     const cached = peek_preloaded_email(email_id, user?.email);
@@ -865,10 +880,12 @@ export function use_email_detail_load() {
       const thread_token = response.data.thread_token;
       const should_load_thread =
         preferences.conversation_grouping !== false && !!thread_token;
+      const thread_partial = create_thread_partial_relay();
       const thread_options = {
         is_trashed: !!response.data.is_trashed,
         is_spam: !!response.data.is_spam,
         limit: preferences.low_network_mode ? 4 : undefined,
+        on_partial: thread_partial.report,
       };
       const request_thread = () =>
         fetch_and_decrypt_thread_messages(
@@ -1109,10 +1126,24 @@ export function use_email_detail_load() {
             if (is_stale()) return;
             has_loaded_once.current = true;
             set_is_loading(false);
+            thread_partial.attach((progress) => {
+              if (is_stale()) return;
+              set_thread_messages((prev) =>
+                keep_unchanged_messages(
+                  prev,
+                  show_partial_thread(prev, progress, single_message),
+                ),
+              );
+              set_pending_thread_count(
+                pending_besides_opened(progress, single_message.id),
+              );
+            });
           }
 
           const thread_result = await (early_thread_request ??
             request_thread());
+
+          thread_partial.detach();
 
           if (is_stale()) return;
           if (thread_result && thread_result.messages.length > 0) {
@@ -1248,6 +1279,12 @@ export function use_email_detail_load() {
   const fetch_email = useCallback(async () => {
     const pending = load_email();
     const my_seq = load_seq_ref.current;
+    const disarm_load_deadline = arm_load_deadline(() => {
+      if (load_seq_ref.current !== my_seq) return;
+      if (has_loaded_once.current || !is_loading_ref.current) return;
+      set_error(t("common.failed_to_load_email"));
+      set_is_loading(false);
+    });
 
     try {
       await pending;
@@ -1267,6 +1304,8 @@ export function use_email_detail_load() {
         );
       }
       set_is_loading(false);
+    } finally {
+      disarm_load_deadline();
     }
 
     if (load_seq_ref.current === my_seq) set_pending_thread_count(0);

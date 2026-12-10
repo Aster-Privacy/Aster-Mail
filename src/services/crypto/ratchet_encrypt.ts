@@ -117,10 +117,13 @@ import {
   bound_recipient_fields,
   note_handshake_downgrade,
   note_stripped_lane_pq,
+  refuse_classical_fallback,
   same_published_bundle,
   settle_rejected_bundle,
   started_without_one_time_prekey,
   verified_handshake_ceiling,
+  remembered_x3dh_from_bundle,
+  enforce_started_handshake_floor,
   strip_account_binding,
 } from "./handshake_keys/send_binding";
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
@@ -539,6 +542,12 @@ async function start_session_with_fresh_bundle(
     record_peer_identity_event(bundle_peer, "downgraded");
   }
 
+  enforce_started_handshake_floor(
+    bundle_peer,
+    outcome.started.x3dh_version,
+    remembered_version,
+  );
+
   return { started: outcome.started, bundle: outcome.bundle };
 }
 
@@ -552,8 +561,16 @@ async function encrypt_for_ratchet_recipient_unlocked(
   required_recipient_identity?: string,
   local_bundle?: PrekeyBundle,
 ): Promise<RatchetRecipientData | null> {
+  const refuse_fallback = () =>
+    refuse_classical_fallback(
+      (recipient_email ?? recipient_username).toLowerCase(),
+      local_bundle,
+    );
+
   try {
     if (!sender_identity) {
+      await refuse_fallback();
+
       return null;
     }
 
@@ -707,6 +724,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
         required_recipient_identity &&
         bundle.kem_identity_key !== required_recipient_identity
       ) {
+        await refuse_fallback();
+
         return null;
       }
 
@@ -781,7 +800,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
         covers_pq && bundle_verification.owner_pin === "ok",
         advertises_pq,
         resolved_bundle.scoped,
-        covers_pq ? bundle.x3dh_max_version : null,
+        remembered_x3dh_from_bundle(bundle, covers_pq),
         signs_pq,
         bundle_verification.signed_at ?? null,
         resolved_bundle.trust === "endorsed",
@@ -874,6 +893,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
           "no recovery lane keys for recipient; routing via PGP fallback",
         );
       }
+
+      await refuse_fallback();
 
       return null;
     }
@@ -987,6 +1008,8 @@ async function encrypt_for_ratchet_recipient_unlocked(
       err,
       (recipient_email ?? recipient_username).toLowerCase(),
     );
+
+    await refuse_fallback();
 
     return null;
   }

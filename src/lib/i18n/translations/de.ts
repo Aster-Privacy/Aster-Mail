@@ -2530,6 +2530,12 @@ export const de = {
       "Ich habe meine Wiederherstellungscodes an einem sicheren Ort gespeichert.",
     recovery_codes_backup_ahead:
       "Ihre Wiederherstellungscodes konnten nicht gespeichert werden, weil dieses Gerät eine neuere Wiederherstellungssicherung hat als der Server. Wenden Sie sich an den Support.",
+    recovery_codes_archived_pending:
+      "Deine Wiederherstellungscodes konnten nicht gespeichert werden, weil sich ältere Schlüssel deines Kontos während des Speicherns geändert haben. Versuche es erneut.",
+    recovery_codes_archived_rate_limited:
+      "Dein Konto hat das Limit für Versuche mit Wiederherstellungscodes erreicht. Warte 30 Minuten und versuche es dann erneut.",
+    recovery_codes_archived_kept:
+      "Deine aktuellen Wiederherstellungscodes können einige ältere Schlüssel deines Kontos nicht öffnen. Um weiterhin auf ältere E-Mails zuzugreifen, stelle diese Schlüssel mit den Codes wieder her, die du früher gespeichert hast, und erstelle dann neue Codes.",
     recovery_codes_save_failed:
       "Ihre Wiederherstellungscodes konnten nicht auf dem Server gespeichert werden. Versuchen Sie es erneut.",
     recovery_codes_required_save_desc:
@@ -6533,6 +6539,30 @@ export const de = {
       "Blockieren Sie Absender über das Profilmenü, um deren E-Mails aus Ihrem Posteingang zu filtern",
     blocked_senders_count: "{{count}} blockierter/blockierte Absender",
     blocked_date: "Blockiert am {{date}}",
+    block_dialog_title_sender: "{{sender}} blockieren?",
+    block_dialog_title_domain: "{{domain}} blockieren?",
+    block_mode_block: "Vollständig blockieren",
+    block_mode_block_description: "Nachrichten von diesem Absender werden nicht zugestellt. Sie erscheinen in keinem Ordner, auch nicht im Spam.",
+    block_mode_spam: "In den Spam verschieben",
+    block_mode_spam_description: "Nachrichten von diesem Absender landen in deinem Spam-Ordner.",
+    block_move_existing: "Vorhandene Nachrichten von diesem Absender auch in den Papierkorb verschieben",
+    block_move_existing_count: "Auch {{count}} vorhandene Nachrichten von diesem Absender in den Papierkorb verschieben",
+    block_move_existing_count_one: "Auch {{count}} vorhandene Nachricht von diesem Absender in den Papierkorb verschieben",
+    block_restore_hint_days: "Du kannst sie {{count}} Tage lang aus dem Papierkorb wiederherstellen.",
+    block_restore_hint_days_one: "Du kannst sie {{count}} Tag lang aus dem Papierkorb wiederherstellen.",
+    block_restore_hint: "Du kannst sie aus dem Papierkorb wiederherstellen.",
+    block_also_report: "Auch als Spam melden",
+    blocked_senders_mode_description: "E-Mails von blockierten Absendern und Domains werden dir nicht zugestellt oder landen im Spam, je nach der Option, die du für jeden Eintrag wählst. Wenn du eine Domain blockierst, werden auch ihre Subdomains blockiert.",
+    block_default_mode: "Standard für neue Blockierungen",
+    blocked_mode_block_label: "Vollständig blockiert",
+    blocked_mode_spam_label: "In den Spam verschoben",
+    block_mode_label: "Blockieroption",
+    unblock_new_mail_only: "Das Aufheben der Blockierung gilt nur für neue E-Mails.",
+    block_moved_to_trash: "{{count}} Nachrichten in den Papierkorb verschoben",
+    block_moved_to_trash_one: "{{count}} Nachricht in den Papierkorb verschoben",
+    block_move_partial: "Einige vorhandene Nachrichten konnten nicht in den Papierkorb verschoben werden. Versuche es später erneut.",
+    block_system_sender_refused: "Du kannst Systemnachrichten von Aster nicht blockieren.",
+    block_mode_updated: "Blockieroption aktualisiert",
     snooze_description:
       "Stellen Sie unerwünschte Abonnements zurück. Aster filtert zurückgestellte Absender automatisch aus Ihrem Posteingang.",
     active_count: "Aktiv ({{count}})",
@@ -11262,7 +11292,7 @@ export const de = {
     reset_link_sent_title: "Prüfen Sie Ihre E-Mails",
     resend_reset_link: "Link erneut senden",
     reset_link_sent_desc:
-      "Wenn dieses Konto eine bestätigte Wiederherstellungs-E-Mail hat, hat Aster Mail einen Link zum Zurücksetzen dorthin gesendet. Der Link läuft in 30 Minuten ab. Wenn Sie die E-Mail nicht sehen, prüfen Sie Ihren Spam-Ordner.",
+      "Wenn dieses Konto eine bestätigte Wiederherstellungs-E-Mail hat, hat Aster einen Link zum Zurücksetzen dorthin gesendet. Der Link läuft in 30 Minuten ab. Wenn Sie die E-Mail nicht sehen, prüfen Sie Ihren Spam-Ordner.",
     sending_reset_link: "Reset-Link wird gesendet...",
     reset_your_password: "Passwort zurücksetzen",
     reset_choose_new_password: "Wählen Sie ein neues Passwort für Ihr Konto.",
@@ -11279,7 +11309,7 @@ export const de = {
     reset_remember_password:
       "Ich kenne mein Passwort",
     reset_lost_everything_warning:
-      "Ohne dein Passwort oder einen Wiederherstellungscode kann Aster Mail deine Verschlüsselungsschlüssel nicht entsperren. Beim Zurücksetzen werden neue Schlüssel erstellt, und deine vorhandenen E-Mails werden unlesbar, sofern du nicht später dein vorheriges Passwort oder einen Wiederherstellungscode findest.",
+      "Ohne dein Passwort oder einen Wiederherstellungscode kann Aster deine Verschlüsselungsschlüssel nicht entsperren. Beim Zurücksetzen werden neue Schlüssel erstellt, und deine vorhandenen E-Mails werden unlesbar, sofern du nicht später dein vorheriges Passwort oder einen Wiederherstellungscode findest.",
     reset_lost_everything_confirm:
       "Ich verstehe, dass meine vorhandenen E-Mails unlesbar werden",
     reset_lost_everything_confirm_required:
@@ -11320,16 +11350,16 @@ export const de = {
     recovery_code_replaced:
       "Dieser Code stammt aus einem älteren Satz, den Sie ersetzt haben. Geben Sie einen Code aus Ihrer neuesten gespeicherten Liste ein.",
     try_another_way: "Anders versuchen",
-    recovery_email_label: "Aster Mail-Adresse",
+    recovery_email_label: "Aster-Adresse",
     recovery_domain_hint: "Wähle die Domain, die zu deinem Konto passt.",
     recovery_code_label: "Wiederherstellungscode",
     recovery_code_hint:
       "Jeder Code funktioniert einmal. Codes sehen so aus: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Andere Adresse verwenden",
-    change_account_desc: "Stelle ein anderes Aster Mail-Konto wieder her.",
+    change_account_desc: "Stelle ein anderes Aster-Konto wieder her.",
     support_step_title: "Support kontaktieren",
     support_step_desc:
-      "Aster Mail kann deine verschlüsselten Daten nicht lesen. Ohne Wiederherstellungscode oder Wiederherstellungs-E-Mail kann sie niemand entsperren. Der Support prüft dein Konto und hilft dir bei den nächsten Schritten.",
+      "Aster kann deine verschlüsselten Daten nicht lesen. Ohne Wiederherstellungscode oder Wiederherstellungs-E-Mail kann sie niemand entsperren. Der Support prüft dein Konto und hilft dir bei den nächsten Schritten.",
     support_email_action: "Support anschreiben",
     support_help_center: "Hilfe-Center öffnen",
     other_ways_title: "Wiederherstellungsmethode wählen",
@@ -11339,13 +11369,13 @@ export const de = {
     other_way_code_desc: "Geben Sie einen Ihrer gespeicherten Codes ein.",
     other_way_email_title: "Mit Wiederherstellungs-E-Mail zurücksetzen",
     other_way_email_desc:
-      "Aster Mail sendet einen Link an Ihre Wiederherstellungs-E-Mail, damit Sie ein neues Passwort wählen können.",
+      "Aster sendet einen Link an Ihre Wiederherstellungs-E-Mail, damit Sie ein neues Passwort wählen können.",
     other_way_none_title: "Ich habe nichts davon",
     other_way_none_desc:
       "Kontaktiere den Support. Wir helfen dir bei den nächsten Schritten.",
     reset_account_title: "Mit Wiederherstellungs-E-Mail zurücksetzen",
     reset_account_desc:
-      "Aster Mail sendet einen Link an Ihre Wiederherstellungs-E-Mail. Öffnen Sie ihn, um ein neues Passwort zu wählen. Ihre früheren E-Mails bleiben verschlüsselt, bis Sie sie mit einem Wiederherstellungscode oder Ihrem vorherigen Passwort entsperren.",
+      "Aster sendet einen Link an Ihre Wiederherstellungs-E-Mail. Öffnen Sie ihn, um ein neues Passwort zu wählen. Ihre früheren E-Mails bleiben verschlüsselt, bis Sie sie mit einem Wiederherstellungscode oder Ihrem vorherigen Passwort entsperren.",
     send_reset_link: "Link zum Zurücksetzen senden",
     print_codes: "Drucken",
     codes_copied: "Codes kopiert.",
@@ -11456,7 +11486,7 @@ export const de = {
     install_limit_sign_in: "Anmelden",
     install_limit_upgrade: "Erweitern",
     onboarding_address_label: "Deine Aster-Adresse",
-    onboarding_address_subtitle: "Wähle die Adresse, mit der du E-Mails sendest und empfängst. Weitere Adressen kannst du später hinzufügen.",
+    onboarding_address_subtitle: "Wählen Sie Ihre Adresse. Ein Aster-Konto für alle Aster-Dienste.",
     install_limit_sign_in_desc: "Verwende ein Konto, das du bereits hast.",
     install_limit_upgrade_desc: "Mit einem kostenpflichtigen Tarif kannst du auf diesem Gerät weitere Konten erstellen. Melde dich an und wähle dann einen Tarif.",
     sign_up_temporarily_unavailable:
@@ -11514,10 +11544,22 @@ export const de = {
     reset_second_factor_use_key_button: "Mit Sicherheitsschlüssel fortfahren",
     please_enter_recovery_code:
       "Geben Sie einen Ihrer Wiederherstellungscodes ein.",
+    recovery_code_retired:
+      "Dieser Wiederherstellungscode stammt aus einem älteren Satz, der nicht mehr gilt. Geben Sie einen Code aus Ihrem neuesten Satz ein.",
+    recovery_backup_older:
+      "Dieser Wiederherstellungscode öffnet eine Sicherung, die älter als Ihre Kontoschlüssel ist. Geben Sie einen Code aus Ihrem neuesten Satz ein.",
     recovery_codes_start_with_aster:
       "Ein Wiederherstellungscode sieht so aus: ASTER-XXXX-XXXX-XXXX-XXXX. Prüfen Sie den Code und geben Sie ihn erneut ein.",
     recovery_session_expired:
       "Diese Wiederherstellungssitzung ist beendet. Starten Sie die Wiederherstellung erneut. Ihr Konto bleibt unverändert.",
+    recovery_code_incomplete:
+      "In diesem Code fehlen Zeichen. Geben Sie den vollständigen Code so ein, wie er in Ihrer gespeicherten Liste steht.",
+    recovery_already_finished:
+      "Diese Wiederherstellung ist bereits abgeschlossen, möglicherweise in einem anderen Fenster. Melden Sie sich mit Ihrem neuen Passwort an oder geben Sie einen anderen Wiederherstellungscode ein.",
+    recovery_enter_address: "Geben Sie Ihre Aster-Adresse ein.",
+    recovery_password_changed: "Ihr neues Passwort ist festgelegt.",
+    recovery_codes_lost_body:
+      "Diese Seite wurde neu geladen, daher können Ihre neuen Wiederherstellungscodes nicht mehr angezeigt werden. Erstellen Sie nach der Anmeldung in Ihren Sicherheitseinstellungen neue Wiederherstellungscodes.",
     generating_new_encryption_keys:
       "Neue Verschlüsselungsschlüssel werden generiert...",
     creating_new_recovery_codes:
