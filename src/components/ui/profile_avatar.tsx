@@ -20,8 +20,10 @@
 //
 import {
   useMemo,
+  useRef,
   useState,
   useEffect,
+  useLayoutEffect,
   useCallback,
   memo,
   Suspense,
@@ -45,12 +47,9 @@ import {
   get_avatar_key,
   get_contrast_text,
 } from "@/lib/avatar_color";
-import {
-  MIN_SENDER_LOGO_PX,
-  PENDING_FAVICON_SRC,
-  is_api_favicon_url,
-} from "@/lib/favicon_url";
+import { PENDING_FAVICON_SRC, is_api_favicon_url } from "@/lib/favicon_url";
 import { sender_logo_class } from "@/lib/logo_tone";
+import { crisp_logo_px, sender_logo_box_px } from "@/lib/sender_logo_scale";
 import { is_personal_mail_domain } from "@/lib/personal_mail_domains";
 import { get_root_domain, is_official_address } from "@/lib/utils";
 import { use_auth } from "@/contexts/auth_context";
@@ -174,6 +173,8 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   const [contact_photo_error, set_contact_photo_error] = useState(false);
   const [ddg_logo_error, set_ddg_logo_error] = useState(false);
   const [img_loaded, set_img_loaded] = useState(false);
+  const [logo_natural_px, set_logo_natural_px] = useState(0);
+  const logo_img_ref = useRef<HTMLImageElement | null>(null);
   const [prev_email, set_prev_email] = useState(email);
   const [prev_image_url, set_prev_image_url] = useState(resolved_image_url);
   const domain = useMemo(() => (email ? extract_domain(email) : ""), [email]);
@@ -201,6 +202,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     set_image_error(false);
     set_contact_photo_error(false);
     set_img_loaded(false);
+    set_logo_natural_px(0);
     set_ddg_logo_error(domain ? is_icon_failed(domain) : false);
   }
 
@@ -348,15 +350,8 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       const img = e.currentTarget;
 
       if (is_favicon_source) {
-        if (
-          !is_local_logo_source &&
-          Math.min(img.naturalWidth, img.naturalHeight) < MIN_SENDER_LOGO_PX
-        ) {
-          if (domain) mark_icon_failed(domain);
-          set_ddg_logo_error(true);
-
-          return;
-        }
+        logo_img_ref.current = img;
+        set_logo_natural_px(Math.max(img.naturalWidth, img.naturalHeight));
         if (domain) mark_icon_ok(domain);
         if (domain && !low_network) {
           store_favicon_if_api_url(domain, img.src);
@@ -365,7 +360,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       mark_source_loaded(img.src);
       set_img_loaded(true);
     },
-    [is_favicon_source, is_local_logo_source, domain, low_network],
+    [is_favicon_source, domain, low_network],
   );
 
   const show_placeholder = !img_loaded && !loaded_sources.has(actual_src ?? "");
@@ -379,6 +374,31 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   const text_color = avatar_bg ? get_contrast_text(avatar_bg) : undefined;
 
   const pixel_size = String(AVATAR_PIXEL_SIZES[size]);
+  const crisp_px = is_domain_logo
+    ? crisp_logo_px(
+        logo_natural_px,
+        sender_logo_box_px(AVATAR_PIXEL_SIZES[size], !!logo_look?.tile),
+        typeof window === "undefined" ? 1 : window.devicePixelRatio,
+      )
+    : null;
+  const crisp_class =
+    crisp_px === null
+      ? ""
+      : logo_look?.tile
+        ? "sender_logo_crisp sender_logo_crisp_tile"
+        : `${logo_look?.tone === "light" ? "sender_logo_light" : "sender_logo_plate"} sender_logo_crisp`;
+  const avatar_look_class = crisp_class || logo_look_class;
+
+  useLayoutEffect(() => {
+    const img = logo_img_ref.current;
+
+    if (!img) return;
+    if (crisp_px === null) {
+      img.style.removeProperty("--sender_logo_px");
+    } else {
+      img.style.setProperty("--sender_logo_px", `${crisp_px}px`);
+    }
+  }, [crisp_px]);
   const image_attributes = useMemo(() => {
     const attributes: Record<string, string> = {
       ...fetch_priority_attr(is_local_logo_source ? "high" : "low"),
@@ -395,7 +415,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     <ProfileAvatarView
       background_color={avatar_bg}
       className={
-        logo_look_class ? `${logo_look_class} ${className}` : className
+        avatar_look_class ? `${avatar_look_class} ${className}` : className
       }
       email={email}
       image_attributes={image_attributes}

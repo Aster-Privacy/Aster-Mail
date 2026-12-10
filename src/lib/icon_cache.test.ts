@@ -20,8 +20,8 @@
 //
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
-const CURRENT = "aster_icon_cache_v11";
-const RETIRED = "aster_icon_cache_v10";
+const CURRENT = "aster_icon_cache_v12";
+const RETIRED = "aster_icon_cache_v11";
 
 async function load_icon_cache() {
   vi.resetModules();
