@@ -25,7 +25,27 @@ export function subject_length(subject: string): number {
   return Array.from(subject).length;
 }
 
-export function clamp_subject(subject: string): string {
+const CONTROL_CHARACTER = /[\u0000-\u001f\u007f-\u009f]/;
+const LINE_BREAK_RUN = /\s*[\u0000-\u001f\u007f-\u009f][\s\u0000-\u001f\u007f-\u009f]*/g;
+
+export function fold_subject_line_breaks(subject: string): string {
+  if (!CONTROL_CHARACTER.test(subject)) return subject;
+
+  return subject.replace(LINE_BREAK_RUN, " ").trim();
+}
+
+export function with_sendable_subject<T extends { subject?: string }>(
+  email: T,
+): T {
+  if (!email.subject) return email;
+
+  const subject = clamp_subject(email.subject);
+
+  return subject === email.subject ? email : { ...email, subject };
+}
+
+export function clamp_subject(raw_subject: string): string {
+  const subject = fold_subject_line_breaks(raw_subject);
   const characters = Array.from(subject);
 
   if (characters.length <= MAX_SUBJECT_LENGTH) return subject;

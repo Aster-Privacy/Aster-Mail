@@ -89,6 +89,7 @@ import {
   type Attachment,
 } from "@/components/compose/compose_shared_core";
 import { ignore_error } from "@/lib/ignore_error";
+import { with_sendable_subject } from "@/lib/reply_subject";
 import {
   ascii_lower,
   next_char_table,
@@ -112,8 +113,9 @@ export function resolve_client_send_id(
 }
 
 export async function execute_send(
-  email: QueuedEmailInternal,
+  raw_email: QueuedEmailInternal,
 ): Promise<string | undefined> {
+  const email = with_sendable_subject(raw_email);
   const attachment_plans: SealedAttachmentPlan[] = [];
 
   try {
@@ -579,9 +581,10 @@ export async function assert_required_encryption_keys(
 }
 
 export async function execute_external_send(
-  email: EmailParams,
+  raw_email: EmailParams,
   acknowledge_server_readable: boolean = true,
 ): Promise<string | undefined> {
+  const email = with_sendable_subject(raw_email);
   const readiness = check_send_readiness_internal();
 
   if (readiness.ready === false) {

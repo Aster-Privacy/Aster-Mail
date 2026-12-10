@@ -88,6 +88,7 @@ import {
 } from "@/native/offline_queue";
 import { ignore_error } from "@/lib/ignore_error";
 import { prepare_outgoing_html } from "@/lib/outgoing_trailing_blanks";
+import { with_sendable_subject } from "@/lib/reply_subject";
 import { device_traces_erased } from "@/lib/device_erase_latch";
 import { emit_email_sent } from "@/hooks/mail_events";
 import { invalidate_mail_stats } from "@/hooks/use_mail_stats";
@@ -503,7 +504,10 @@ async function prepare_email_for_server_queue(
   const attachment_plans: SealedAttachmentPlan[] = [];
 
   try {
-    return await prepare_email_with_plans(email, attachment_plans);
+    return await prepare_email_with_plans(
+      with_sendable_subject(email),
+      attachment_plans,
+    );
   } finally {
     for (const plan of attachment_plans) {
       wipe_sealed_attachment_plan(plan);
