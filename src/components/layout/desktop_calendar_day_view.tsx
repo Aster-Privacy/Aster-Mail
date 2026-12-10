@@ -61,7 +61,7 @@ import {
 } from "@/components/layout/desktop_calendar_timeline_layout";
 import { safe_color } from "@/components/layout/desktop_calendar_days";
 
-const GUTTER_WIDTH = 64;
+const GUTTER_WIDTH = 76;
 const VISIBLE_ALL_DAY = 2;
 const COMPACT_HEIGHT = 36;
 const ROOMY_HEIGHT = 60;
@@ -132,7 +132,7 @@ export function AllDayStrip({
     >
       {!is_embedded && (
         <span
-          className="flex-shrink-0 whitespace-nowrap pe-2 pt-[6px] text-end text-[11px] leading-none text-txt-muted"
+          className="flex-shrink-0 whitespace-nowrap ps-4 pt-[8px] text-start text-[12px] font-medium leading-none text-txt-muted"
           style={{ width: GUTTER_WIDTH }}
         >
           {t("calendar.all_day")}
@@ -145,7 +145,7 @@ export function AllDayStrip({
           return (
             <li key={`${event.id}-${event.starts_at}`}>
               <button
-                className="calendar_panel_event flex h-7 w-full min-w-0 items-center gap-1.5 px-2.5 text-start text-[12px] font-semibold"
+                className="calendar_panel_event flex h-7 w-full min-w-0 items-center gap-1.5 px-2.5 text-start text-[13px] font-semibold"
                 style={event_color_style(color)}
                 title={event_title(event, t("calendar.untitled_event"))}
                 type="button"
@@ -248,7 +248,7 @@ function TimelineChip({
         onClick={() => on_open(event)}
       >
         <span
-          className={`flex min-w-0 items-center gap-1 text-[12px] font-semibold leading-[15px] ${
+          className={`flex min-w-0 items-center gap-1 text-[13px] font-semibold leading-[17px] ${
             is_compact ? "flex-shrink" : ""
           }`}
         >
@@ -261,7 +261,7 @@ function TimelineChip({
         </span>
         {meta && (
           <span
-            className={`calendar_panel_event_meta truncate text-[11px] leading-[14px] tabular-nums ${
+            className={`calendar_panel_event_meta truncate text-[12px] leading-[15px] tabular-nums ${
               is_compact ? "flex-shrink-0" : ""
             }`}
             dir="ltr"
@@ -270,7 +270,7 @@ function TimelineChip({
           </span>
         )}
         {!is_compact && height >= ROOMY_HEIGHT && location && (
-          <span className="calendar_panel_event_meta truncate text-[11px] leading-[14px]">
+          <span className="calendar_panel_event_meta truncate text-[12px] leading-[15px]">
             {location}
           </span>
         )}
@@ -483,7 +483,7 @@ export function DayTimeline({
                 {hour > 0 &&
                   Math.abs(hour * 60 - now_minute) >=
                     NOW_LABEL_CLEARANCE_MINUTES && (
-                    <span className="absolute end-3 top-0 -translate-y-1/2 whitespace-nowrap text-[10.5px] font-medium leading-none tabular-nums text-txt-muted">
+                    <span className="absolute start-4 top-0 -translate-y-1/2 whitespace-nowrap text-[12px] font-medium leading-none tabular-nums text-txt-muted">
                       {label}
                     </span>
                   )}
@@ -531,11 +531,11 @@ export function DayTimeline({
                   height: draft_height,
                 }}
               >
-                <span className="min-w-0 truncate text-[12px] font-semibold leading-[15px]">
+                <span className="min-w-0 truncate text-[13px] font-semibold leading-[17px]">
                   {draft_title.trim() || t("calendar.untitled_event")}
                 </span>
                 <span
-                  className="calendar_panel_event_meta flex-shrink-0 truncate text-[11px] leading-[14px] tabular-nums"
+                  className="calendar_panel_event_meta flex-shrink-0 truncate text-[12px] leading-[15px] tabular-nums"
                   dir="ltr"
                 >
                   {format_minute_range(day, draft, formatters)}
@@ -555,7 +555,7 @@ export function DayTimeline({
                 style={{ width: GUTTER_WIDTH }}
               >
                 <span
-                  className="calendar_panel_now_label absolute end-3 top-0 -translate-y-1/2 whitespace-nowrap text-[11px] font-semibold leading-none tabular-nums"
+                  className="calendar_panel_now_label absolute start-4 top-0 -translate-y-1/2 whitespace-nowrap text-[12px] font-semibold leading-none tabular-nums"
                   dir="ltr"
                 >
                   {formatters.time.format(now)}
