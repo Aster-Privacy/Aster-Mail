@@ -7399,6 +7399,14 @@ export const id: Translations = {
     verifying_recovery_code: "Memverifikasi kode pemulihan...",
     recovery_session_expired:
       "Sesi pemulihan ini sudah berakhir. Mulai proses pemulihan lagi. Akun Anda tidak berubah.",
+    recovery_code_incomplete:
+      "Kode ini kurang beberapa karakter. Masukkan kode lengkap persis seperti di daftar yang Anda simpan.",
+    recovery_already_finished:
+      "Pemulihan ini sudah selesai, mungkin di jendela lain. Masuk dengan sandi baru Anda, atau masukkan kode pemulihan lain.",
+    recovery_enter_address: "Masukkan alamat Aster Anda.",
+    recovery_password_changed: "Sandi baru Anda sudah diatur.",
+    recovery_codes_lost_body:
+      "Halaman ini dimuat ulang, sehingga kode pemulihan baru Anda tidak dapat ditampilkan lagi. Setelah masuk, buat set kode pemulihan baru di pengaturan keamanan Anda.",
     recovering_account_data: "Memulihkan data akun...",
     generating_new_encryption_keys: "Membuat kunci enkripsi baru...",
     creating_new_recovery_codes: "Membuat kode pemulihan baru...",
@@ -7413,7 +7421,7 @@ export const id: Translations = {
     reset_link_sent_title: "Periksa email Anda",
     resend_reset_link: "Kirim ulang tautan",
     reset_link_sent_desc:
-      "Jika akun ini memiliki email pemulihan terverifikasi, Aster Mail telah mengirimkan tautan pengaturan ulang ke alamat tersebut. Tautan berlaku selama 30 menit. Jika email tidak ditemukan, periksa folder spam.",
+      "Jika akun ini memiliki email pemulihan terverifikasi, Aster telah mengirimkan tautan pengaturan ulang ke alamat tersebut. Tautan berlaku selama 30 menit. Jika email tidak ditemukan, periksa folder spam.",
     sending_reset_link: "Mengirim tautan pengaturan ulang...",
     reset_your_password: "Atur ulang kata sandi",
     reset_choose_new_password: "Pilih kata sandi baru untuk akun Anda.",
@@ -7427,7 +7435,7 @@ export const id: Translations = {
     reset_lost_everything: "Saya kehilangan kata sandi dan kode pemulihan",
     reset_remember_password: "Saya masih ingat kata sandi",
     reset_lost_everything_warning:
-      "Tanpa kata sandi atau kode pemulihan, Aster Mail tidak dapat membuka kunci enkripsi Anda. Pengaturan ulang akan membuat kunci baru, dan email yang sudah ada tidak dapat dibaca lagi kecuali Anda menemukan kata sandi lama atau kode pemulihan.",
+      "Tanpa kata sandi atau kode pemulihan, Aster tidak dapat membuka kunci enkripsi Anda. Pengaturan ulang akan membuat kunci baru, dan email yang sudah ada tidak dapat dibaca lagi kecuali Anda menemukan kata sandi lama atau kode pemulihan.",
     reset_lost_everything_confirm:
       "Saya memahami bahwa email yang sudah ada tidak akan dapat dibaca lagi",
     reset_lost_everything_confirm_required:
@@ -7461,16 +7469,16 @@ export const id: Translations = {
     recovery_code_replaced:
       "Kode tersebut berasal dari rangkaian lama yang sudah Anda ganti. Masukkan kode dari daftar terbaru yang Anda simpan.",
     try_another_way: "Coba cara lain",
-    recovery_email_label: "Alamat Aster Mail",
+    recovery_email_label: "Alamat Aster",
     recovery_domain_hint: "Pilih domain yang sesuai dengan akun Anda.",
     recovery_code_label: "Kode pemulihan",
     recovery_code_hint:
       "Setiap kode hanya dapat digunakan sekali. Format kode: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Gunakan alamat lain",
-    change_account_desc: "Pulihkan akun Aster Mail yang berbeda.",
+    change_account_desc: "Pulihkan akun Aster yang berbeda.",
     support_step_title: "Hubungi dukungan",
     support_step_desc:
-      "Aster Mail tidak dapat membaca data terenkripsi Anda, sehingga tidak ada yang dapat membukanya tanpa kode pemulihan atau email pemulihan. Dukungan dapat memeriksa akun Anda dan membantu menjelaskan langkah selanjutnya.",
+      "Aster tidak dapat membaca data terenkripsi Anda, sehingga tidak ada yang dapat membukanya tanpa kode pemulihan atau email pemulihan. Dukungan dapat memeriksa akun Anda dan membantu menjelaskan langkah selanjutnya.",
     support_email_action: "Kirim email ke dukungan",
     support_help_center: "Kunjungi pusat bantuan",
     other_ways_title: "Pilih metode pemulihan",
@@ -7479,13 +7487,13 @@ export const id: Translations = {
     other_way_code_desc: "Masukkan salah satu kode yang Anda simpan.",
     other_way_email_title: "Atur ulang dengan email pemulihan",
     other_way_email_desc:
-      "Aster Mail akan mengirimkan tautan ke email pemulihan agar Anda dapat memilih kata sandi baru.",
+      "Aster akan mengirimkan tautan ke email pemulihan agar Anda dapat memilih kata sandi baru.",
     other_way_none_title: "Saya tidak memiliki satu pun dari opsi ini",
     other_way_none_desc:
       "Hubungi dukungan untuk mendapatkan bantuan selanjutnya.",
     reset_account_title: "Atur ulang dengan email pemulihan",
     reset_account_desc:
-      "Aster Mail akan mengirimkan tautan ke email pemulihan Anda. Buka tautan tersebut untuk memilih kata sandi baru. Email lama tetap terenkripsi sampai Anda membukanya dengan kode pemulihan atau kata sandi sebelumnya.",
+      "Aster akan mengirimkan tautan ke email pemulihan Anda. Buka tautan tersebut untuk memilih kata sandi baru. Email lama tetap terenkripsi sampai Anda membukanya dengan kode pemulihan atau kata sandi sebelumnya.",
     send_reset_link: "Kirim tautan pengaturan ulang",
     print_codes: "Cetak",
     codes_copied: "Kode disalin.",

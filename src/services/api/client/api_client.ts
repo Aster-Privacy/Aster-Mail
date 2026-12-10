@@ -2076,6 +2076,10 @@ export class ApiClient {
       }
     }
 
+    if (config.public_endpoint) {
+      config = { ...config, skip_session_refresh: true };
+    }
+
     await this.refresh_before_logout(
       endpoint,
       config.method || "GET",
@@ -2096,6 +2100,7 @@ export class ApiClient {
       cache_ttl: _cache_ttl,
       skip_cache: _skip_cache,
       skip_session_refresh = false,
+      public_endpoint = false,
       skip_upgrade_prompt = false,
       folder_unlock_token,
       request_priority,
@@ -2306,7 +2311,7 @@ export class ApiClient {
                 }
               }
             }
-            if (!this.is_authenticated_flag && !is_logout) {
+            if (!this.is_authenticated_flag && !is_logout && !public_endpoint) {
               this.dispatch_session_expired();
             }
           }
@@ -2540,6 +2545,7 @@ export class ApiClient {
 
           if (
             response.status === 401 &&
+            !public_endpoint &&
             error_data.code !== "INVALID_CREDENTIALS" &&
             !endpoint.includes("/auth/switch") &&
             !endpoint.includes("/auth/clear-session")

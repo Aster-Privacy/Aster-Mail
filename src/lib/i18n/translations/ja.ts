@@ -10925,6 +10925,14 @@ export const ja = {
     verifying_recovery_code: "リカバリーコードを確認中...",
     recovery_session_expired:
       "このリカバリーセッションは終了しました。もう一度リカバリーを開始してください。アカウントは変更されていません。",
+    recovery_code_incomplete:
+      "このコードは文字が不足しています。保存したリストに記載されているとおりにコード全体を入力してください。",
+    recovery_already_finished:
+      "このリカバリーはすでに完了しています（別のウインドウで完了した可能性があります）。新しいパスワードでサインインするか、別のリカバリーコードを入力してください。",
+    recovery_enter_address: "Aster のアドレスを入力してください。",
+    recovery_password_changed: "新しいパスワードが設定されました。",
+    recovery_codes_lost_body:
+      "このページが再読み込みされたため、新しいリカバリーコードは再表示できません。サインイン後、セキュリティ設定で新しいリカバリーコードを作成してください。",
     recovering_account_data: "アカウントデータを復旧中...",
     generating_new_encryption_keys: "新しい暗号化キーを生成中...",
     creating_new_recovery_codes: "新しいリカバリーコードを作成中...",
@@ -10939,7 +10947,7 @@ export const ja = {
     reset_link_sent_title: "メールを確認してください",
     resend_reset_link: "リンクを再送信",
     reset_link_sent_desc:
-      "このアカウントに確認済みのリカバリーメールがある場合、Aster Mailがリセット用のリンクを送信しました。リンクは30分で期限切れになります。メールが見つからない場合は、迷惑メールフォルダを確認してください。",
+      "このアカウントに確認済みのリカバリーメールがある場合、Asterがリセット用のリンクを送信しました。リンクは30分で期限切れになります。メールが見つからない場合は、迷惑メールフォルダを確認してください。",
     sending_reset_link: "リセットリンクを送信中...",
     reset_your_password: "パスワードをリセット",
     reset_choose_new_password:
@@ -10957,7 +10965,7 @@ export const ja = {
     reset_remember_password:
       "パスワードを覚えています",
     reset_lost_everything_warning:
-      "パスワードまたは復元コードがないと、Aster Mail は暗号鍵のロックを解除できません。リセットすると新しい鍵が作成され、後で以前のパスワードまたは復元コードが見つからない限り、既存のメールは読めなくなります。",
+      "パスワードまたは復元コードがないと、Aster は暗号鍵のロックを解除できません。リセットすると新しい鍵が作成され、後で以前のパスワードまたは復元コードが見つからない限り、既存のメールは読めなくなります。",
     reset_lost_everything_confirm:
       "既存のメールが読めなくなることを理解しました",
     reset_lost_everything_confirm_required:
@@ -10991,16 +10999,16 @@ export const ja = {
     recovery_code_replaced:
       "このコードは置き換え済みの古いセットのものです。最新の保存したリストからコードを入力してください。",
     try_another_way: "別の方法を試す",
-    recovery_email_label: "Aster Mail のアドレス",
+    recovery_email_label: "Aster のアドレス",
     recovery_domain_hint: "アカウントのドメインを選択してください。",
     recovery_code_label: "リカバリーコード",
     recovery_code_hint:
       "各コードは 1 回だけ使えます。コードの形式は ASTER-XXXX-XXXX-XXXX-XXXX です。",
     change_account: "別のアドレスを使う",
-    change_account_desc: "別の Aster Mail アカウントを復元します。",
+    change_account_desc: "別の Aster アカウントを復元します。",
     support_step_title: "サポートに問い合わせる",
     support_step_desc:
-      "Aster Mail は暗号化されたデータを読み取れないため、リカバリーコードまたは復旧用メールなしで解除できる人はいません。サポートがアカウントを確認し、次の手順を案内します。",
+      "Aster は暗号化されたデータを読み取れないため、リカバリーコードまたは復旧用メールなしで解除できる人はいません。サポートがアカウントを確認し、次の手順を案内します。",
     support_email_action: "サポートにメールする",
     support_help_center: "ヘルプセンターを開く",
     other_ways_title: "リカバリー方法を選択",
@@ -11009,13 +11017,13 @@ export const ja = {
     other_way_code_desc: "保存したコードのいずれかを入力します。",
     other_way_email_title: "リカバリーメールでリセットする",
     other_way_email_desc:
-      "Aster Mailがリカバリーメールにリンクを送信し、新しいパスワードを選択できるようにします。",
+      "Asterがリカバリーメールにリンクを送信し、新しいパスワードを選択できるようにします。",
     other_way_none_title: "どれも持っていない",
     other_way_none_desc:
       "サポートにお問い合わせください。次の手順をご案内します。",
     reset_account_title: "リカバリーメールでリセットする",
     reset_account_desc:
-      "Aster Mailがリカバリーメールにリンクを送信します。リンクを開いて新しいパスワードを選択してください。以前のメールは、リカバリーコードまたは以前のパスワードでロックを解除するまで暗号化されたままです。",
+      "Asterがリカバリーメールにリンクを送信します。リンクを開いて新しいパスワードを選択してください。以前のメールは、リカバリーコードまたは以前のパスワードでロックを解除するまで暗号化されたままです。",
     send_reset_link: "リセットリンクを送信",
     print_codes: "印刷",
     codes_copied: "コードをコピーしました。",
@@ -11100,7 +11108,7 @@ export const ja = {
     install_limit_sign_in: "サインイン",
     install_limit_upgrade: "アップグレード",
     onboarding_address_label: "Aster アドレス",
-    onboarding_address_subtitle: "メールの送受信に使うアドレスを選んでください。アドレスは後から追加できます。",
+    onboarding_address_subtitle: "アドレスを選んでください。1 つの Aster アカウントで、すべての Aster サービスを利用できます。",
     install_limit_sign_in_desc: "既存のアカウントを使用します。",
     install_limit_upgrade_desc: "有料プランでは、このデバイスでさらにアカウントを作成できます。サインインしてからプランを選んでください。",
     sign_up_temporarily_unavailable: "現在、新規登録を一時的にご利用いただけません。数分後にもう一度お試しください。",

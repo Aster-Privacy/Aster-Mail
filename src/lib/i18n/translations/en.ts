@@ -11004,7 +11004,7 @@ export const en: Translations = {
     install_limit_sign_in: "Sign in to an account",
     install_limit_upgrade: "Upgrade an account",
     onboarding_address_label: "Your Aster address",
-    onboarding_address_subtitle: "Choose the address you use to send and receive mail. You can add more addresses later.",
+    onboarding_address_subtitle: "Choose your address. One Aster account works across all Aster services.",
     install_limit_sign_in_desc: "Use an account you already have.",
     install_limit_upgrade_desc: "Paid plans let you create more accounts on this device. Sign in, then choose a plan.",
     sign_up_temporarily_unavailable:
@@ -11090,6 +11090,14 @@ export const en: Translations = {
     verifying_recovery_code: "Verifying recovery code...",
     recovery_session_expired:
       "This recovery session has ended. Start the recovery again. Your account is unchanged.",
+    recovery_code_incomplete:
+      "This code is missing characters. Enter the whole code exactly as it appears in your saved list.",
+    recovery_already_finished:
+      "This recovery is already finished, possibly in another window. Sign in with your new password, or enter a different recovery code.",
+    recovery_enter_address: "Enter your Aster address.",
+    recovery_password_changed: "Your new password is set.",
+    recovery_codes_lost_body:
+      "This page was reloaded, so your new recovery codes can't be shown again. After you sign in, create a new set of recovery codes in your security settings.",
     recovering_account_data: "Recovering account data...",
     generating_new_encryption_keys: "Generating new encryption keys...",
     creating_new_recovery_codes: "Creating new recovery codes...",
@@ -11104,7 +11112,7 @@ export const en: Translations = {
     reset_link_sent_title: "Check your email",
     resend_reset_link: "Resend link",
     reset_link_sent_desc:
-      "If this account has a verified recovery email, Aster Mail sent a reset link to it. The link expires in 30 minutes. If you don't see the email, check your spam folder.",
+      "If this account has a verified recovery email, Aster sent a reset link to it. The link expires in 30 minutes. If you don't see the email, check your spam folder.",
     sending_reset_link: "Sending reset link...",
     reset_your_password: "Reset your password",
     reset_choose_new_password: "Choose a new password for your account.",
@@ -11121,7 +11129,7 @@ export const en: Translations = {
     reset_remember_password:
       "I remember my password",
     reset_lost_everything_warning:
-      "Without your password or a recovery code, Aster Mail can't unlock your encryption keys. Resetting creates new keys, and the mail you already have becomes unreadable unless you later find your previous password or a recovery code.",
+      "Without your password or a recovery code, Aster can't unlock your encryption keys. Resetting creates new keys, and the mail you already have becomes unreadable unless you later find your previous password or a recovery code.",
     reset_lost_everything_confirm:
       "I understand that my existing mail becomes unreadable",
     reset_lost_everything_confirm_required:
@@ -11142,7 +11150,7 @@ export const en: Translations = {
     enter_recovery_code_desc:
       "Enter one of the recovery codes you saved when you created your account.",
     create_new_password: "Create new password",
-    choose_strong_password: "Choose a strong password for your account",
+    choose_strong_password: "Choose a strong password for your account.",
     recovering_your_account: "Recovering your account",
     please_dont_close:
       "Keep this window open while Aster recovers your account.",
@@ -11155,16 +11163,16 @@ export const en: Translations = {
     recovery_code_replaced:
       "That code is from an older set that you replaced. Enter a code from your newest saved list.",
     try_another_way: "Try another way",
-    recovery_email_label: "Aster Mail address",
+    recovery_email_label: "Aster address",
     recovery_domain_hint: "Pick the domain that matches your account.",
     recovery_code_label: "Recovery code",
     recovery_code_hint:
       "Each code works once. Codes look like ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Use a different address",
-    change_account_desc: "Recover a different Aster Mail account.",
+    change_account_desc: "Recover a different Aster account.",
     support_step_title: "Contact support",
     support_step_desc:
-      "Aster Mail cannot read your encrypted data, so no one can unlock it without a recovery code or your recovery email. Support can check your account and help you with what comes next.",
+      "Aster cannot read your encrypted data, so no one can unlock it without a recovery code or your recovery email. Support can check your account and help you with what comes next.",
     support_email_action: "Email support",
     support_help_center: "Visit the help center",
     other_ways_title: "Choose a recovery method",
@@ -11173,12 +11181,12 @@ export const en: Translations = {
     other_way_code_desc: "Enter one of the codes you saved.",
     other_way_email_title: "Reset with your recovery email",
     other_way_email_desc:
-      "Aster Mail sends a link to your recovery email so you can choose a new password.",
-    other_way_none_title: "I do not have any of these",
+      "Aster sends a link to your recovery email so you can choose a new password.",
+    other_way_none_title: "I don't have any of these",
     other_way_none_desc: "Contact support for help with what comes next.",
     reset_account_title: "Reset with your recovery email",
     reset_account_desc:
-      "Aster Mail sends a link to your recovery email. Open it to choose a new password. Your earlier mail stays encrypted until you unlock it with a recovery code or your previous password.",
+      "Aster sends a link to your recovery email. Open it to choose a new password. Your earlier mail stays encrypted until you unlock it with a recovery code or your previous password.",
     send_reset_link: "Send reset link",
     print_codes: "Print",
     codes_copied: "Codes copied.",

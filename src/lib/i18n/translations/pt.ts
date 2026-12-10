@@ -11314,6 +11314,14 @@ export const pt = {
     verifying_recovery_code: "A verificar o código de recuperação...",
     recovery_session_expired:
       "Esta sessão de recuperação terminou. Inicie novamente a recuperação. A sua conta não foi alterada.",
+    recovery_code_incomplete:
+      "Faltam caracteres neste código. Introduza o código completo tal como aparece na sua lista guardada.",
+    recovery_already_finished:
+      "Esta recuperação já terminou, possivelmente noutra janela. Inicie sessão com a sua nova palavra-passe ou introduza outro código de recuperação.",
+    recovery_enter_address: "Introduza o seu endereço do Aster.",
+    recovery_password_changed: "A sua nova palavra-passe está definida.",
+    recovery_codes_lost_body:
+      "Esta página foi recarregada, por isso os seus novos códigos de recuperação já não podem ser mostrados. Depois de iniciar sessão, crie um novo conjunto de códigos de recuperação nas definições de segurança.",
     recovering_account_data: "A recuperar dados da conta...",
     generating_new_encryption_keys: "A gerar novas chaves de encriptação...",
     creating_new_recovery_codes: "A criar novos códigos de recuperação...",
@@ -11329,7 +11337,7 @@ export const pt = {
     reset_link_sent_title: "Verifique o seu e-mail",
     resend_reset_link: "Reenviar ligação",
     reset_link_sent_desc:
-      "Se esta conta tiver um e-mail de recuperação verificado, o Aster Mail enviou-lhe uma ligação de reposição. A ligação expira dentro de 30 minutos. Se não vir o e-mail, verifique a pasta de spam.",
+      "Se esta conta tiver um e-mail de recuperação verificado, o Aster enviou-lhe uma ligação de reposição. A ligação expira dentro de 30 minutos. Se não vir o e-mail, verifique a pasta de spam.",
     sending_reset_link: "A enviar link de reposição...",
     reset_your_password: "Reponha a sua palavra-passe",
     reset_choose_new_password:
@@ -11347,7 +11355,7 @@ export const pt = {
     reset_remember_password:
       "Lembro-me da minha palavra-passe",
     reset_lost_everything_warning:
-      "Sem a sua palavra-passe ou um código de recuperação, o Aster Mail não consegue desbloquear as suas chaves de encriptação. A reposição cria chaves novas e o correio que já tem fica ilegível, a menos que mais tarde encontre a palavra-passe anterior ou um código de recuperação.",
+      "Sem a sua palavra-passe ou um código de recuperação, o Aster não consegue desbloquear as suas chaves de encriptação. A reposição cria chaves novas e o correio que já tem fica ilegível, a menos que mais tarde encontre a palavra-passe anterior ou um código de recuperação.",
     reset_lost_everything_confirm:
       "Compreendo que o meu correio existente fica ilegível",
     reset_lost_everything_confirm_required:
@@ -11385,16 +11393,16 @@ export const pt = {
     recovery_code_replaced:
       "Este código pertence a um conjunto antigo que substituiu. Introduza um código da sua lista guardada mais recente.",
     try_another_way: "Tentar de outra forma",
-    recovery_email_label: "Endereço do Aster Mail",
+    recovery_email_label: "Endereço do Aster",
     recovery_domain_hint: "Escolha o domínio da sua conta.",
     recovery_code_label: "Código de recuperação",
     recovery_code_hint:
       "Cada código funciona uma vez. Os códigos têm este formato: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Usar outro endereço",
-    change_account_desc: "Recupere outra conta do Aster Mail.",
+    change_account_desc: "Recupere outra conta do Aster.",
     support_step_title: "Falar com o suporte",
     support_step_desc:
-      "O Aster Mail não consegue ler os seus dados encriptados, por isso ninguém os desbloqueia sem um código de recuperação ou o seu email de recuperação. O suporte pode verificar a sua conta e ajudar com os próximos passos.",
+      "O Aster não consegue ler os seus dados encriptados, por isso ninguém os desbloqueia sem um código de recuperação ou o seu email de recuperação. O suporte pode verificar a sua conta e ajudar com os próximos passos.",
     support_email_action: "Enviar email ao suporte",
     support_help_center: "Abrir o centro de ajuda",
     other_ways_title: "Escolha um método de recuperação",
@@ -11403,13 +11411,13 @@ export const pt = {
     other_way_code_desc: "Introduza um dos códigos que guardou.",
     other_way_email_title: "Repor com o seu e-mail de recuperação",
     other_way_email_desc:
-      "O Aster Mail envia uma ligação para o seu e-mail de recuperação para que possa escolher uma nova palavra-passe.",
+      "O Aster envia uma ligação para o seu e-mail de recuperação para que possa escolher uma nova palavra-passe.",
     other_way_none_title: "Não tenho nenhuma destas opções",
     other_way_none_desc:
       "Fale com o suporte e ajudamos com os próximos passos.",
     reset_account_title: "Repor com o seu e-mail de recuperação",
     reset_account_desc:
-      "O Aster Mail envia uma ligação para o seu e-mail de recuperação. Abra-a para escolher uma nova palavra-passe. O seu correio anterior continua encriptado até o desbloquear com um código de recuperação ou a sua palavra-passe anterior.",
+      "O Aster envia uma ligação para o seu e-mail de recuperação. Abra-a para escolher uma nova palavra-passe. O seu correio anterior continua encriptado até o desbloquear com um código de recuperação ou a sua palavra-passe anterior.",
     send_reset_link: "Enviar ligação de reposição",
     print_codes: "Imprimir",
     codes_copied: "Códigos copiados.",
@@ -11494,7 +11502,7 @@ export const pt = {
     install_limit_sign_in: "Iniciar sessão",
     install_limit_upgrade: "Atualizar plano",
     onboarding_address_label: "O seu endereço Aster",
-    onboarding_address_subtitle: "Escolha o endereço com que envia e recebe e-mail. Pode adicionar mais endereços depois.",
+    onboarding_address_subtitle: "Escolha seu endereço. Uma conta Aster para todos os serviços Aster.",
     install_limit_sign_in_desc: "Utilize uma conta que já tenha.",
     install_limit_upgrade_desc: "Os planos pagos permitem criar mais contas neste dispositivo. Inicie sessão e escolha um plano.",
     sign_up_temporarily_unavailable:

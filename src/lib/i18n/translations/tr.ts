@@ -11090,6 +11090,14 @@ export const tr = {
     verifying_recovery_code: "Kurtarma kodu doğrulanıyor...",
     recovery_session_expired:
       "Bu kurtarma oturumu sona erdi. Kurtarmayı yeniden başlatın. Hesabınız değişmedi.",
+    recovery_code_incomplete:
+      "Bu kodda eksik karakterler var. Kodu, kayıtlı listenizde göründüğü gibi eksiksiz girin.",
+    recovery_already_finished:
+      "Bu kurtarma işlemi, belki başka bir pencerede, zaten tamamlandı. Yeni parolanızla oturum açın veya başka bir kurtarma kodu girin.",
+    recovery_enter_address: "Aster adresinizi girin.",
+    recovery_password_changed: "Yeni parolanız ayarlandı.",
+    recovery_codes_lost_body:
+      "Bu sayfa yeniden yüklendi, bu yüzden yeni kurtarma kodlarınız artık gösterilemiyor. Oturum açtıktan sonra güvenlik ayarlarınızdan yeni bir kurtarma kodu seti oluşturun.",
     recovering_account_data: "Hesap verileri kurtarılıyor...",
     generating_new_encryption_keys:
       "Yeni şifreleme anahtarları oluşturuluyor...",
@@ -11104,7 +11112,7 @@ export const tr = {
     reset_link_sent_title: "E-postanızı kontrol edin",
     resend_reset_link: "Bağlantıyı yeniden gönder",
     reset_link_sent_desc:
-      "Bu hesabın doğrulanmış bir kurtarma e-postası varsa Aster Mail oraya bir sıfırlama bağlantısı gönderdi. Bağlantının süresi 30 dakika içinde dolar. E-postayı görmüyorsanız spam klasörünüzü kontrol edin.",
+      "Bu hesabın doğrulanmış bir kurtarma e-postası varsa Aster oraya bir sıfırlama bağlantısı gönderdi. Bağlantının süresi 30 dakika içinde dolar. E-postayı görmüyorsanız spam klasörünüzü kontrol edin.",
     sending_reset_link: "Sıfırlama bağlantısı gönderiliyor...",
     reset_your_password: "Parolanızı sıfırlayın",
     reset_choose_new_password: "Hesabınız için yeni bir parola seçin.",
@@ -11121,7 +11129,7 @@ export const tr = {
     reset_remember_password:
       "Şifremi hatırlıyorum",
     reset_lost_everything_warning:
-      "Şifreniz veya bir kurtarma kodu olmadan Aster Mail şifreleme anahtarlarınızın kilidini açamaz. Sıfırlama yeni anahtarlar oluşturur ve önceki şifrenizi veya bir kurtarma kodunu daha sonra bulmadığınız sürece mevcut e-postalarınız okunamaz hale gelir.",
+      "Şifreniz veya bir kurtarma kodu olmadan Aster şifreleme anahtarlarınızın kilidini açamaz. Sıfırlama yeni anahtarlar oluşturur ve önceki şifrenizi veya bir kurtarma kodunu daha sonra bulmadığınız sürece mevcut e-postalarınız okunamaz hale gelir.",
     reset_lost_everything_confirm:
       "Mevcut e-postalarımın okunamaz hale geleceğini anlıyorum",
     reset_lost_everything_confirm_required:
@@ -11159,16 +11167,16 @@ export const tr = {
     recovery_code_replaced:
       "Bu kod, değiştirdiğiniz eski bir kümeye ait. En yeni kayıtlı listenizden bir kod girin.",
     try_another_way: "Başka bir yol deneyin",
-    recovery_email_label: "Aster Mail adresi",
+    recovery_email_label: "Aster adresi",
     recovery_domain_hint: "Hesabınıza ait alan adını seçin.",
     recovery_code_label: "Kurtarma kodu",
     recovery_code_hint:
       "Her kod bir kez çalışır. Kodlar şöyle görünür: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Başka bir adres kullan",
-    change_account_desc: "Başka bir Aster Mail hesabını kurtarın.",
+    change_account_desc: "Başka bir Aster hesabını kurtarın.",
     support_step_title: "Destek ile iletişime geçin",
     support_step_desc:
-      "Aster Mail şifreli verilerinizi okuyamaz, bu yüzden kurtarma kodu veya kurtarma e-postanız olmadan kimse bunları açamaz. Destek ekibi hesabınızı kontrol edip sonraki adımlarda yardımcı olabilir.",
+      "Aster şifreli verilerinizi okuyamaz, bu yüzden kurtarma kodu veya kurtarma e-postanız olmadan kimse bunları açamaz. Destek ekibi hesabınızı kontrol edip sonraki adımlarda yardımcı olabilir.",
     support_email_action: "Desteğe e-posta gönder",
     support_help_center: "Yardım merkezini aç",
     other_ways_title: "Bir kurtarma yöntemi seçin",
@@ -11177,13 +11185,13 @@ export const tr = {
     other_way_code_desc: "Kaydettiğiniz kodlardan birini girin.",
     other_way_email_title: "Kurtarma e-postanızla sıfırlayın",
     other_way_email_desc:
-      "Aster Mail, yeni bir parola seçebilmeniz için kurtarma e-postanıza bir bağlantı gönderir.",
+      "Aster, yeni bir parola seçebilmeniz için kurtarma e-postanıza bir bağlantı gönderir.",
     other_way_none_title: "Bunların hiçbiri bende yok",
     other_way_none_desc:
       "Destek ile iletişime geçin, sonraki adımlarda yardımcı olalım.",
     reset_account_title: "Kurtarma e-postanızla sıfırlayın",
     reset_account_desc:
-      "Aster Mail kurtarma e-postanıza bir bağlantı gönderir. Yeni bir parola seçmek için bağlantıyı açın. Önceki postalarınız, bir kurtarma kodu veya önceki parolanızla kilidini açana kadar şifreli kalır.",
+      "Aster kurtarma e-postanıza bir bağlantı gönderir. Yeni bir parola seçmek için bağlantıyı açın. Önceki postalarınız, bir kurtarma kodu veya önceki parolanızla kilidini açana kadar şifreli kalır.",
     send_reset_link: "Sıfırlama bağlantısı gönder",
     print_codes: "Yazdır",
     codes_copied: "Kodlar kopyalandı.",
@@ -11264,7 +11272,7 @@ export const tr = {
     install_limit_sign_in: "Giriş Yap",
     install_limit_upgrade: "Yükselt",
     onboarding_address_label: "Aster adresiniz",
-    onboarding_address_subtitle: "E-posta gönderip aldığınız adresi seçin. Daha sonra başka adresler ekleyebilirsiniz.",
+    onboarding_address_subtitle: "Adresinizi seçin. Tek bir Aster hesabı tüm Aster hizmetlerinde çalışır.",
     install_limit_sign_in_desc: "Zaten sahip olduğunuz bir hesabı kullanın.",
     install_limit_upgrade_desc: "Ücretli planlar bu cihazda daha fazla hesap oluşturmanıza olanak tanır. Oturum açın, ardından bir plan seçin.",
     sign_up_temporarily_unavailable:

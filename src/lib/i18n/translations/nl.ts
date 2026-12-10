@@ -11183,6 +11183,14 @@ export const nl = {
     verifying_recovery_code: "Herstelcode verifiëren...",
     recovery_session_expired:
       "Deze herstelsessie is beëindigd. Start het herstel opnieuw. Je account is ongewijzigd.",
+    recovery_code_incomplete:
+      "Er ontbreken tekens in deze code. Voer de volledige code in zoals die in je opgeslagen lijst staat.",
+    recovery_already_finished:
+      "Dit herstel is al voltooid, mogelijk in een ander venster. Log in met je nieuwe wachtwoord of voer een andere herstelcode in.",
+    recovery_enter_address: "Voer je Aster-adres in.",
+    recovery_password_changed: "Je nieuwe wachtwoord is ingesteld.",
+    recovery_codes_lost_body:
+      "Deze pagina is opnieuw geladen, waardoor je nieuwe herstelcodes niet meer kunnen worden getoond. Maak na het inloggen een nieuwe set herstelcodes aan in je beveiligingsinstellingen.",
     recovering_account_data: "Accountgegevens herstellen...",
     creating_new_recovery_codes: "Nieuwe herstelcodes aanmaken...",
     encrypting_vault_new_password: "Kluis versleutelen met nieuw wachtwoord...",
@@ -11196,7 +11204,7 @@ export const nl = {
     reset_link_sent_title: "Controleer je e-mail",
     resend_reset_link: "Link opnieuw sturen",
     reset_link_sent_desc:
-      "Als dit account een geverifieerde herstel-e-mail heeft, heeft Aster Mail daar een link naartoe gestuurd. De link verloopt over 30 minuten. Zie je de e-mail niet, controleer dan je spammap.",
+      "Als dit account een geverifieerde herstel-e-mail heeft, heeft Aster daar een link naartoe gestuurd. De link verloopt over 30 minuten. Zie je de e-mail niet, controleer dan je spammap.",
     sending_reset_link: "Resetlink verzenden...",
     reset_your_password: "Stel je wachtwoord opnieuw in",
     reset_choose_new_password: "Kies een nieuw wachtwoord voor je account.",
@@ -11213,7 +11221,7 @@ export const nl = {
     reset_remember_password:
       "Ik weet mijn wachtwoord",
     reset_lost_everything_warning:
-      "Zonder je wachtwoord of een herstelcode kan Aster Mail je versleutelingssleutels niet ontgrendelen. Bij het resetten worden nieuwe sleutels gemaakt en wordt je bestaande e-mail onleesbaar, tenzij je later je vorige wachtwoord of een herstelcode terugvindt.",
+      "Zonder je wachtwoord of een herstelcode kan Aster je versleutelingssleutels niet ontgrendelen. Bij het resetten worden nieuwe sleutels gemaakt en wordt je bestaande e-mail onleesbaar, tenzij je later je vorige wachtwoord of een herstelcode terugvindt.",
     reset_lost_everything_confirm:
       "Ik begrijp dat mijn bestaande e-mail onleesbaar wordt",
     reset_lost_everything_confirm_required:
@@ -11247,16 +11255,16 @@ export const nl = {
     recovery_code_replaced:
       "Deze code hoort bij een oudere set die je hebt vervangen. Voer een code in uit je nieuwste opgeslagen lijst.",
     try_another_way: "Probeer het anders",
-    recovery_email_label: "Aster Mail-adres",
+    recovery_email_label: "Aster-adres",
     recovery_domain_hint: "Kies het domein dat bij je account hoort.",
     recovery_code_label: "Herstelcode",
     recovery_code_hint:
       "Elke code werkt één keer. Codes zien er zo uit: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Een ander adres gebruiken",
-    change_account_desc: "Herstel een ander Aster Mail-account.",
+    change_account_desc: "Herstel een ander Aster-account.",
     support_step_title: "Contact opnemen met support",
     support_step_desc:
-      "Aster Mail kan je versleutelde gegevens niet lezen, dus niemand kan ze ontgrendelen zonder een herstelcode of je herstel-e-mail. Support kan je account controleren en je helpen met de volgende stappen.",
+      "Aster kan je versleutelde gegevens niet lezen, dus niemand kan ze ontgrendelen zonder een herstelcode of je herstel-e-mail. Support kan je account controleren en je helpen met de volgende stappen.",
     support_email_action: "Support mailen",
     support_help_center: "Naar het helpcentrum",
     other_ways_title: "Kies een herstelmethode",
@@ -11265,13 +11273,13 @@ export const nl = {
     other_way_code_desc: "Voer een van de codes in die je hebt opgeslagen.",
     other_way_email_title: "Opnieuw instellen met je herstel-e-mail",
     other_way_email_desc:
-      "Aster Mail stuurt een link naar je herstel-e-mail, zodat je een nieuw wachtwoord kunt kiezen.",
+      "Aster stuurt een link naar je herstel-e-mail, zodat je een nieuw wachtwoord kunt kiezen.",
     other_way_none_title: "Ik heb hier niets van",
     other_way_none_desc:
       "Neem contact op met support, dan helpen we je met de volgende stappen.",
     reset_account_title: "Opnieuw instellen met je herstel-e-mail",
     reset_account_desc:
-      "Aster Mail stuurt een link naar je herstel-e-mail. Open de link om een nieuw wachtwoord te kiezen. Je eerdere e-mail blijft versleuteld totdat je die ontgrendelt met een herstelcode of je vorige wachtwoord.",
+      "Aster stuurt een link naar je herstel-e-mail. Open de link om een nieuw wachtwoord te kiezen. Je eerdere e-mail blijft versleuteld totdat je die ontgrendelt met een herstelcode of je vorige wachtwoord.",
     send_reset_link: "Herstellink sturen",
     print_codes: "Afdrukken",
     codes_copied: "Codes gekopieerd.",
@@ -11366,7 +11374,7 @@ export const nl = {
     install_limit_sign_in: "Inloggen",
     install_limit_upgrade: "Upgraden",
     onboarding_address_label: "Je Aster-adres",
-    onboarding_address_subtitle: "Kies het adres waarmee je e-mail verstuurt en ontvangt. Je kunt later meer adressen toevoegen.",
+    onboarding_address_subtitle: "Kies je adres. Eén Aster-account voor alle Aster-diensten.",
     install_limit_sign_in_desc: "Gebruik een account dat je al hebt.",
     install_limit_upgrade_desc: "Met een betaald abonnement kun je meer accounts maken op dit apparaat. Log in en kies daarna een abonnement.",
     sign_up_temporarily_unavailable:

@@ -11440,6 +11440,14 @@ export const pl = {
     verifying_recovery_code: "Weryfikowanie kodu odzyskiwania...",
     recovery_session_expired:
       "Ta sesja odzyskiwania się zakończyła. Rozpocznij odzyskiwanie od nowa. Konto pozostaje bez zmian.",
+    recovery_code_incomplete:
+      "W tym kodzie brakuje znaków. Wpisz cały kod dokładnie tak, jak w zapisanej liście.",
+    recovery_already_finished:
+      "To odzyskiwanie zostało już zakończone, być może w innym oknie. Zaloguj się nowym hasłem lub wpisz inny kod odzyskiwania.",
+    recovery_enter_address: "Wpisz swój adres Aster.",
+    recovery_password_changed: "Nowe hasło zostało ustawione.",
+    recovery_codes_lost_body:
+      "Ta strona została ponownie załadowana, więc nowych kodów odzyskiwania nie można już wyświetlić. Po zalogowaniu utwórz nowy zestaw kodów odzyskiwania w ustawieniach zabezpieczeń.",
     recovering_account_data: "Odzyskiwanie danych konta...",
     generating_new_encryption_keys: "Generowanie nowych kluczy szyfrowania...",
     creating_new_recovery_codes: "Tworzenie nowych kodów odzyskiwania...",
@@ -11454,7 +11462,7 @@ export const pl = {
     reset_link_sent_title: "Sprawdź pocztę",
     resend_reset_link: "Wyślij link ponownie",
     reset_link_sent_desc:
-      "Jeśli to konto ma zweryfikowany adres odzyskiwania, Aster Mail wysłał na niego link do resetowania. Link wygasa po 30 minutach. Jeśli nie widzisz wiadomości, sprawdź folder ze spamem.",
+      "Jeśli to konto ma zweryfikowany adres odzyskiwania, Aster wysłał na niego link do resetowania. Link wygasa po 30 minutach. Jeśli nie widzisz wiadomości, sprawdź folder ze spamem.",
     sending_reset_link: "Wysyłanie linku resetującego...",
     reset_your_password: "Zresetuj swoje hasło",
     reset_choose_new_password: "Wybierz nowe hasło do swojego konta.",
@@ -11471,7 +11479,7 @@ export const pl = {
     reset_remember_password:
       "Pamiętam hasło",
     reset_lost_everything_warning:
-      "Bez hasła lub kodu odzyskiwania Aster Mail nie może odblokować Twoich kluczy szyfrowania. Reset tworzy nowe klucze, a istniejąca poczta stanie się nieczytelna, chyba że później odnajdziesz poprzednie hasło lub kod odzyskiwania.",
+      "Bez hasła lub kodu odzyskiwania Aster nie może odblokować Twoich kluczy szyfrowania. Reset tworzy nowe klucze, a istniejąca poczta stanie się nieczytelna, chyba że później odnajdziesz poprzednie hasło lub kod odzyskiwania.",
     reset_lost_everything_confirm:
       "Rozumiem, że moja istniejąca poczta stanie się nieczytelna",
     reset_lost_everything_confirm_required:
@@ -11504,16 +11512,16 @@ export const pl = {
     recovery_code_replaced:
       "Ten kod pochodzi ze starszego zestawu, który został zastąpiony. Wpisz kod z najnowszej zapisanej listy.",
     try_another_way: "Spróbuj inaczej",
-    recovery_email_label: "Adres Aster Mail",
+    recovery_email_label: "Adres Aster",
     recovery_domain_hint: "Wybierz domenę pasującą do Twojego konta.",
     recovery_code_label: "Kod odzyskiwania",
     recovery_code_hint:
       "Każdy kod działa raz. Kody wyglądają tak: ASTER-XXXX-XXXX-XXXX-XXXX.",
     change_account: "Użyj innego adresu",
-    change_account_desc: "Odzyskaj inne konto Aster Mail.",
+    change_account_desc: "Odzyskaj inne konto Aster.",
     support_step_title: "Skontaktuj się z pomocą",
     support_step_desc:
-      "Aster Mail nie odczytuje Twoich zaszyfrowanych danych, więc nikt ich nie odblokuje bez kodu odzyskiwania ani adresu odzyskiwania. Pomoc techniczna sprawdzi konto i podpowie, co dalej.",
+      "Aster nie odczytuje Twoich zaszyfrowanych danych, więc nikt ich nie odblokuje bez kodu odzyskiwania ani adresu odzyskiwania. Pomoc techniczna sprawdzi konto i podpowie, co dalej.",
     support_email_action: "Napisz do pomocy",
     support_help_center: "Otwórz centrum pomocy",
     other_ways_title: "Wybierz metodę odzyskiwania",
@@ -11522,12 +11530,12 @@ export const pl = {
     other_way_code_desc: "Wpisz jeden z zapisanych kodów.",
     other_way_email_title: "Zresetuj przy użyciu adresu odzyskiwania",
     other_way_email_desc:
-      "Aster Mail wysyła link na Twój adres odzyskiwania, aby można było wybrać nowe hasło.",
+      "Aster wysyła link na Twój adres odzyskiwania, aby można było wybrać nowe hasło.",
     other_way_none_title: "Nie mam żadnej z tych opcji",
     other_way_none_desc: "Skontaktuj się z pomocą, a podpowiemy, co dalej.",
     reset_account_title: "Zresetuj przy użyciu adresu odzyskiwania",
     reset_account_desc:
-      "Aster Mail wysyła link na Twój adres odzyskiwania. Otwórz go, aby wybrać nowe hasło. Twoja wcześniejsza poczta pozostaje zaszyfrowana, dopóki nie odblokujesz jej kodem odzyskiwania lub poprzednim hasłem.",
+      "Aster wysyła link na Twój adres odzyskiwania. Otwórz go, aby wybrać nowe hasło. Twoja wcześniejsza poczta pozostaje zaszyfrowana, dopóki nie odblokujesz jej kodem odzyskiwania lub poprzednim hasłem.",
     send_reset_link: "Wyślij link resetujący",
     print_codes: "Drukuj",
     codes_copied: "Skopiowano kody.",
@@ -11615,7 +11623,7 @@ export const pl = {
     install_limit_sign_in: "Zaloguj się",
     install_limit_upgrade: "Ulepsz",
     onboarding_address_label: "Twój adres Aster",
-    onboarding_address_subtitle: "Wybierz adres, z którego wysyłasz i odbierasz pocztę. Więcej adresów możesz dodać później.",
+    onboarding_address_subtitle: "Wybierz swój adres. Jedno konto Aster do wszystkich usług Aster.",
     install_limit_sign_in_desc: "Użyj konta, które już masz.",
     install_limit_upgrade_desc: "Płatne plany pozwalają utworzyć więcej kont na tym urządzeniu. Zaloguj się, a potem wybierz plan.",
     sign_up_temporarily_unavailable:

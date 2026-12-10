@@ -10021,6 +10021,14 @@ export const zh_CN = {
     verifying_recovery_code: "验证恢复代码中...",
     recovery_session_expired:
       "此恢复会话已结束。请重新开始恢复。您的账户未受影响。",
+    recovery_code_incomplete:
+      "此代码缺少字符。请按照已保存列表中的内容输入完整代码。",
+    recovery_already_finished:
+      "此恢复已完成，可能是在另一个窗口中完成的。请使用新密码登录，或输入其他恢复代码。",
+    recovery_enter_address: "请输入你的 Aster 地址。",
+    recovery_password_changed: "你的新密码已设置。",
+    recovery_codes_lost_body:
+      "此页面已重新加载，因此无法再显示新的恢复代码。登录后，请在安全设置中创建一组新的恢复代码。",
     recovering_account_data: "恢复账户数据中...",
     generating_new_encryption_keys: "生成新的加密密钥中...",
     creating_new_recovery_codes: "创建新的恢复代码中...",
@@ -10034,7 +10042,7 @@ export const zh_CN = {
     reset_link_sent_title: "查看您的邮箱",
     resend_reset_link: "重新发送链接",
     reset_link_sent_desc:
-      "如果此账户有已验证的恢复邮箱，Aster Mail 已向其发送重置链接。链接将在 30 分钟后失效。如果没有看到邮件，请检查垃圾邮件文件夹。",
+      "如果此账户有已验证的恢复邮箱，Aster 已向其发送重置链接。链接将在 30 分钟后失效。如果没有看到邮件，请检查垃圾邮件文件夹。",
     sending_reset_link: "正在发送重置链接...",
     reset_your_password: "重置您的密码",
     reset_choose_new_password: "为您的账户选择一个新密码。",
@@ -10051,7 +10059,7 @@ export const zh_CN = {
     reset_remember_password:
       "我记得密码",
     reset_lost_everything_warning:
-      "没有密码或恢复码，Aster Mail 无法解锁你的加密密钥。重置会创建新的密钥，除非你之后找到之前的密码或恢复码，否则现有邮件将无法阅读。",
+      "没有密码或恢复码，Aster 无法解锁你的加密密钥。重置会创建新的密钥，除非你之后找到之前的密码或恢复码，否则现有邮件将无法阅读。",
     reset_lost_everything_confirm:
       "我了解现有邮件将无法阅读",
     reset_lost_everything_confirm_required:
@@ -10082,16 +10090,16 @@ export const zh_CN = {
     recovery_code_replaced:
       "该代码属于已被替换的旧代码集。请从最新保存的列表中输入代码。",
     try_another_way: "尝试其他方式",
-    recovery_email_label: "Aster Mail 地址",
+    recovery_email_label: "Aster 地址",
     recovery_domain_hint: "选择与你的账户匹配的域名。",
     recovery_code_label: "恢复代码",
     recovery_code_hint:
       "每个代码只能使用一次。代码格式为 ASTER-XXXX-XXXX-XXXX-XXXX。",
     change_account: "使用其他地址",
-    change_account_desc: "恢复其他 Aster Mail 账户。",
+    change_account_desc: "恢复其他 Aster 账户。",
     support_step_title: "联系支持团队",
     support_step_desc:
-      "Aster Mail 无法读取你的加密数据，因此没有恢复代码或恢复邮箱，任何人都无法解锁。支持团队可以检查你的账户并说明后续步骤。",
+      "Aster 无法读取你的加密数据，因此没有恢复代码或恢复邮箱，任何人都无法解锁。支持团队可以检查你的账户并说明后续步骤。",
     support_email_action: "给支持团队发邮件",
     support_help_center: "打开帮助中心",
     other_ways_title: "选择恢复方式",
@@ -10100,12 +10108,12 @@ export const zh_CN = {
     other_way_code_desc: "输入你保存的其中一个代码。",
     other_way_email_title: "使用恢复邮箱重置",
     other_way_email_desc:
-      "Aster Mail 会向您的恢复邮箱发送一个链接，供您设置新密码。",
+      "Aster 会向您的恢复邮箱发送一个链接，供您设置新密码。",
     other_way_none_title: "这些我都没有",
     other_way_none_desc: "联系支持团队，我们会协助你完成后续步骤。",
     reset_account_title: "使用恢复邮箱重置",
     reset_account_desc:
-      "Aster Mail 会向您的恢复邮箱发送一个链接。打开链接即可设置新密码。在您使用恢复代码或先前的密码解锁之前，之前的邮件会一直保持加密。",
+      "Aster 会向您的恢复邮箱发送一个链接。打开链接即可设置新密码。在您使用恢复代码或先前的密码解锁之前，之前的邮件会一直保持加密。",
     send_reset_link: "发送重置链接",
     print_codes: "打印",
     codes_copied: "已复制代码。",
@@ -10189,7 +10197,7 @@ export const zh_CN = {
     install_limit_sign_in: "登录",
     install_limit_upgrade: "升级",
     onboarding_address_label: "你的 Aster 地址",
-    onboarding_address_subtitle: "选择你用来收发邮件的地址。之后可以添加更多地址。",
+    onboarding_address_subtitle: "选择你的地址。一个 Aster 账户即可使用所有 Aster 服务。",
     install_limit_sign_in_desc: "使用你已有的账户。",
     install_limit_upgrade_desc: "付费方案可让你在此设备上创建更多账户。请先登录，然后选择方案。",
     sign_up_temporarily_unavailable: "注册暂时不可用。请几分钟后再试。",
