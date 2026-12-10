@@ -518,6 +518,43 @@ function has_unresolved_reactions(messages: DecryptedThreadMessage[]): boolean {
   );
 }
 
+export interface ThreadDecryptProgress {
+  messages: DecryptedThreadMessage[];
+  pending: number;
+}
+
+function visible_in_order(
+  messages: DecryptedThreadMessage[],
+): DecryptedThreadMessage[] {
+  return messages
+    .filter((msg) => !is_reaction_payload_body(msg.body))
+    .sort((a, b) => compare_timestamps_asc(a.timestamp, b.timestamp));
+}
+
+export function report_thread_progress<T extends DecryptedThreadMessage>(
+  decrypts: Promise<T>[],
+  on_partial?: (partial: ThreadDecryptProgress) => void,
+): Promise<T[]> {
+  if (!on_partial || decrypts.length < 2) return Promise.all(decrypts);
+
+  const settled: T[] = [];
+
+  return Promise.all(
+    decrypts.map((decrypt) =>
+      decrypt.then((result) => {
+        settled.push(result);
+        const pending = decrypts.length - settled.length;
+
+        if (pending > 0) {
+          on_partial({ messages: visible_in_order([...settled]), pending });
+        }
+
+        return result;
+      }),
+    ),
+  );
+}
+
 export async function fetch_and_decrypt_thread_messages(
   thread_token: string,
   our_email_hint?: string,
@@ -527,6 +564,7 @@ export async function fetch_and_decrypt_thread_messages(
     limit?: number;
     unchanged_signature?: string;
     before?: string;
+    on_partial?: (partial: ThreadDecryptProgress) => void;
   },
 ): Promise<{
   messages: DecryptedThreadMessage[];
@@ -717,15 +755,12 @@ export async function fetch_and_decrypt_thread_messages(
       reactions: msg.reactions,
     };
   });
-  const results = await Promise.all(decrypt_promises);
-
-  decrypted_messages.push(
-    ...results.filter((msg) => !is_reaction_payload_body(msg.body)),
+  const results = await report_thread_progress(
+    decrypt_promises,
+    options?.on_partial,
   );
 
-  decrypted_messages.sort((a, b) =>
-    compare_timestamps_asc(a.timestamp, b.timestamp),
-  );
+  decrypted_messages.push(...visible_in_order(results));
 
   await resolve_reaction_emojis(decrypted_messages, our_email);
 

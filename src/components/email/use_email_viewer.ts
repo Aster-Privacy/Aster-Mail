@@ -114,6 +114,11 @@ import {
   keep_unchanged_messages,
   merge_loaded_thread,
 } from "@/components/email/thread_message_merge";
+import {
+  create_thread_partial_relay,
+  pending_besides_opened,
+  show_partial_thread,
+} from "@/components/email/thread_partial_relay";
 import { sync_client } from "@/services/sync_client";
 import { CATCH_UP_WHILE_LIVE_MS } from "@/services/sync_timing";
 import { use_thread_decrypt_hold } from "@/hooks/use_thread_decrypt_hold";
@@ -812,9 +817,11 @@ export function use_email_viewer({
 
       const should_load_thread =
         preferences.conversation_grouping !== false && !!item.thread_token;
+      const thread_partial = create_thread_partial_relay();
       const thread_options = {
         is_trashed: !!item.is_trashed,
         is_spam: !!item.is_spam,
+        on_partial: thread_partial.report,
       };
       const request_thread = (our_email?: string) =>
         fetch_and_decrypt_thread_messages(
@@ -1111,10 +1118,24 @@ export function use_email_viewer({
           );
           set_is_loading(false);
           set_committed_email_id(email_id);
+          thread_partial.attach((progress) => {
+            if (cancelled) return;
+            set_thread_messages((prev) =>
+              keep_unchanged_messages(
+                prev,
+                show_partial_thread(prev, progress, single_message),
+              ),
+            );
+            set_pending_thread_count(
+              pending_besides_opened(progress, single_message.id),
+            );
+          });
         }
 
         const thread_result = await (early_thread_request ??
           request_thread(user_email));
+
+        thread_partial.detach();
 
         if (!cancelled && thread_result) {
           note_newest_page(thread_result.older_cursor, email_id);

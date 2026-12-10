@@ -106,6 +106,11 @@ import {
   merge_loaded_thread,
 } from "@/components/email/thread_message_merge";
 import {
+  create_thread_partial_relay,
+  pending_besides_opened,
+  show_partial_thread,
+} from "@/components/email/thread_partial_relay";
+import {
   with_item_read_intent,
   with_message_read,
   with_read_intents,
@@ -865,10 +870,12 @@ export function use_email_detail_load() {
       const thread_token = response.data.thread_token;
       const should_load_thread =
         preferences.conversation_grouping !== false && !!thread_token;
+      const thread_partial = create_thread_partial_relay();
       const thread_options = {
         is_trashed: !!response.data.is_trashed,
         is_spam: !!response.data.is_spam,
         limit: preferences.low_network_mode ? 4 : undefined,
+        on_partial: thread_partial.report,
       };
       const request_thread = () =>
         fetch_and_decrypt_thread_messages(
@@ -1109,10 +1116,24 @@ export function use_email_detail_load() {
             if (is_stale()) return;
             has_loaded_once.current = true;
             set_is_loading(false);
+            thread_partial.attach((progress) => {
+              if (is_stale()) return;
+              set_thread_messages((prev) =>
+                keep_unchanged_messages(
+                  prev,
+                  show_partial_thread(prev, progress, single_message),
+                ),
+              );
+              set_pending_thread_count(
+                pending_besides_opened(progress, single_message.id),
+              );
+            });
           }
 
           const thread_result = await (early_thread_request ??
             request_thread());
+
+          thread_partial.detach();
 
           if (is_stale()) return;
           if (thread_result && thread_result.messages.length > 0) {

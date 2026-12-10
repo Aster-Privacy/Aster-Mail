@@ -97,6 +97,11 @@ import {
   keep_unchanged_messages,
   merge_loaded_thread,
 } from "@/components/email/thread_message_merge";
+import {
+  create_thread_partial_relay,
+  pending_besides_opened,
+  show_partial_thread,
+} from "@/components/email/thread_partial_relay";
 import { has_passphrase_in_memory } from "@/services/crypto/memory_key_store";
 import {
   await_preloaded_email,
@@ -668,10 +673,12 @@ export function use_popup_viewer({
       set_offline_id(null);
       const should_load_thread =
         preferences.conversation_grouping !== false && !!item.thread_token;
+      const thread_partial = create_thread_partial_relay();
       const request_thread = () =>
         fetch_and_decrypt_thread_messages(item.thread_token!, user?.email, {
           is_trashed: !!item.is_trashed,
           is_spam: !!item.is_spam,
+          on_partial: thread_partial.report,
         }).catch((caught) => {
           ignore_error(
             "components/email/hooks/use_popup_viewer:thread_messages",
@@ -831,11 +838,25 @@ export function use_popup_viewer({
             set_pending_thread_count(
               Math.max(0, (item.thread_message_count ?? 1) - 1),
             );
+            thread_partial.attach((progress) => {
+              if (fetch_seq !== fetch_seq_ref.current) return;
+              set_thread_messages((prev) =>
+                keep_unchanged_messages(
+                  prev,
+                  show_partial_thread(prev, progress, single_message),
+                ),
+              );
+              set_pending_thread_count(
+                pending_besides_opened(progress, single_message.id),
+              );
+            });
           }
           schedule_mark_as_read(response.data, is_read_on_server);
 
           const thread_result = await (early_thread_request ??
             request_thread());
+
+          thread_partial.detach();
 
           if (fetch_seq !== fetch_seq_ref.current) return;
 

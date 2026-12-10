@@ -1266,10 +1266,12 @@ export const ThreadMessagesList = forwardRef<
     rows.push({ key: msg.id, node: render_message(msg, idx) });
   });
 
-  if (pending_earlier_count > 0 && regular_messages.length === 1) {
+  if (pending_earlier_count > 0) {
     const is_desc = preferences.conversation_order === "desc";
     const kinds: ("message" | "group")[] =
-      pending_earlier_count + 1 > visible_tail_count + 2
+      regular_messages.length > 1
+        ? ["message"]
+        : pending_earlier_count + 1 > visible_tail_count + 2
         ? is_desc
           ? ["group", "message", "message"]
           : ["message", "group", "message"]
