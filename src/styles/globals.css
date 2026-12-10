@@ -4537,6 +4537,19 @@ html:not(.dark) .sender_logo_light {
   transform: scale(1.5);
 }
 
+.sender_logo_crisp > img {
+  padding: calc((100% - var(--sender_logo_px, 70%)) / 2);
+  border-radius: 0;
+  image-rendering: pixelated;
+  transform: none;
+}
+
+.sender_logo_crisp_tile > img {
+  clip-path: inset(
+    calc((100% - var(--sender_logo_px, 70%)) / 2) round 9999px
+  );
+}
+
 .plan_galaxy {
   --plan_galaxy_accent: var(--accent-color, #3b82f6);
   position: relative;
