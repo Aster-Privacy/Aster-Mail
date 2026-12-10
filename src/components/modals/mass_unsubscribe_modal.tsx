@@ -701,7 +701,10 @@ export function MassUnsubscribeModal({
                           key={sub.id}
                           className="w-full flex items-center gap-3 px-4 py-2 cursor-pointer select-none transition-colors"
                           style={{ backgroundColor: "transparent" }}
-                          onClick={() => handle_select(index)}
+                          onClick={(e) => {
+                            if ((e.target as Element).closest("label")) return;
+                            handle_select(index);
+                          }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.backgroundColor =
                               "var(--bg-hover)";
@@ -757,7 +760,10 @@ export function MassUnsubscribeModal({
                   <button
                     className="flex items-center gap-3 text-[12px] font-medium"
                     style={{ color: "var(--text-muted)" }}
-                    onClick={handle_select_all}
+                    onClick={(e) => {
+                      if ((e.target as Element).closest("label")) return;
+                      handle_select_all();
+                    }}
                   >
                     <Checkbox
                       checked={all_selected}
