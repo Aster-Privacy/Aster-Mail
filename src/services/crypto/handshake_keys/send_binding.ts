@@ -42,31 +42,42 @@ import {
 } from "./bundle_signing";
 
 export function strip_account_binding(bundle: PrekeyBundle): void {
-  if (!bundle_advertises_account_binding(bundle)) return;
+  if (bundle_advertises_account_binding(bundle)) {
+    bundle.x3dh_max_version = X3DH_VERSION_ONE_TIME_BOUND;
+  }
 
-  bundle.signing_public_key = null;
-  bundle.x3dh_max_version = X3DH_VERSION_ONE_TIME_BOUND;
+  if (bundle.signing_public_key) bundle.signing_public_key = null;
 }
 
 export async function account_binding_verdict(
   bundle: PrekeyBundle,
   owner_public_key: string | null,
 ): Promise<string | null> {
-  if (!owner_public_key || !bundle.account_signature) return null;
+  if (
+    !owner_public_key ||
+    !bundle.account_signature ||
+    !bundle.signing_public_key
+  ) {
+    return null;
+  }
 
-  const verification = await verify_ratchet_prekey_bundle_detailed(
-    bundle.account_signature,
-    bundle.kem_identity_key,
-    bundle.signed_prekey,
-    owner_public_key,
-    bundle.pq_kem_public_key ?? null,
-    {
-      signing_public_key: bundle.signing_public_key ?? "",
-      x3dh_max_version: bundle.x3dh_max_version ?? 0,
-    },
-  );
+  try {
+    const verification = await verify_ratchet_prekey_bundle_detailed(
+      bundle.account_signature,
+      bundle.kem_identity_key,
+      bundle.signed_prekey,
+      owner_public_key,
+      bundle.pq_kem_public_key ?? null,
+      {
+        signing_public_key: bundle.signing_public_key,
+        x3dh_max_version: X3DH_VERSION_ACCOUNT_BOUND,
+      },
+    );
 
-  return verification.verdict;
+    return verification.verdict;
+  } catch {
+    return null;
+  }
 }
 
 export async function account_handshake_binding(
