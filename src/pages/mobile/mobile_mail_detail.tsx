@@ -48,6 +48,7 @@ import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_c
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
 import { Skeleton } from "@/components/ui/skeleton";
+import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { safe_sender_name } from "@/lib/sender_trust_store";
 import { has_remote_content_grant } from "@/lib/remote_content_grants";
@@ -123,11 +124,6 @@ function MobileMailDetail() {
     set_show_toolbar_customizer,
     subject_expanded,
     set_subject_expanded,
-    show_block_confirm,
-    set_show_block_confirm,
-    blocking_sender,
-    block_target,
-    set_block_target,
     show_snooze_sheet,
     set_show_snooze_sheet,
     set_snooze_target_id,
@@ -170,7 +166,6 @@ function MobileMailDetail() {
     handle_menu_reply_all,
     handle_menu_forward,
     handle_copy_message_id,
-    handle_block_sender,
     handle_snooze,
     handle_load_external_content,
     handle_touch_start,
@@ -503,17 +498,17 @@ function MobileMailDetail() {
         on_archive={is_archived ? handle_archive : handle_menu_archive}
         on_block={() => {
           if (menu_message) {
-            set_block_target({
+            void open_block_sender_dialog({
               email: menu_message.sender_email,
               name:
                 safe_sender_name(
                   menu_message.sender_name,
                   menu_message.sender_email,
                 ) || menu_message.sender_email,
+              is_external: menu_message.is_external,
             });
           }
           set_menu_message(null);
-          setTimeout(() => set_show_block_confirm(true), 100);
         }}
         on_close={() => set_menu_message(null)}
         on_copy_id={handle_copy_message_id}
@@ -630,23 +625,6 @@ function MobileMailDetail() {
         update_preference={update_preference}
       />
 
-      <ConfirmationModal
-        cancel_text={detail.t("common.cancel")}
-        confirm_text={
-          blocking_sender ? detail.t("mail.blocking") : detail.t("mail.block")
-        }
-        is_open={show_block_confirm}
-        message={detail.t("mail.block_sender_confirm_message", {
-          email: block_target?.email || "",
-        })}
-        on_cancel={() => {
-          set_show_block_confirm(false);
-          set_block_target(null);
-        }}
-        on_confirm={handle_block_sender}
-        title={detail.t("mail.block_sender")}
-        variant="danger"
-      />
       <ConfirmationModal
         cancel_text={detail.t("common.cancel")}
         confirm_text={detail.t("mail.delete_permanently")}

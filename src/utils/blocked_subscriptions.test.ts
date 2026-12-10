@@ -82,8 +82,15 @@ describe("blocked senders in the subscriptions list", () => {
     expect(is_sender_in_blocked_index("news@myshop.example", index)).toBe(
       false,
     );
+  });
+
+  it("matches subdomains of a blocked domain", () => {
+    const index = build_blocked_sender_index([
+      { email: "shop.example", is_domain: true },
+    ]);
+
     expect(is_sender_in_blocked_index("news@mail.shop.example", index)).toBe(
-      false,
+      true,
     );
   });
 

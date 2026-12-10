@@ -31,14 +31,14 @@ import { show_toast } from "@/components/toast/simple_toast";
 import { get_email_username, get_email_domain } from "@/lib/utils";
 import { delete_contact } from "@/services/api/contacts";
 import { add_sender_contact } from "@/components/profile/add_sender_contact";
-import { block_sender } from "@/services/api/blocked_senders";
+import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import {
   ensure_contact_email_index,
   get_cached_contact_id,
 } from "@/services/contact_email_index";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
-import { emit_mail_changed, emit_contacts_changed } from "@/hooks/mail_events";
+import { emit_contacts_changed } from "@/hooks/mail_events";
 import { build_sender_mail_query } from "@/utils/contact_mail_search";
 
 interface ProfileDropdownProps {
@@ -181,27 +181,14 @@ export function ProfileDropdown({
   const handle_block_sender = useCallback(async () => {
     if (is_blocking) return;
 
+    set_is_open(false);
     set_is_blocking(true);
     try {
-      const result = await block_sender(email, name);
-
-      if (result.data) {
-        show_toast(t("common.blocked_email", { email }), "success");
-        set_is_open(false);
-        emit_mail_changed();
-      } else {
-        show_toast(
-          result.error || t("common.something_went_wrong_try_again"),
-          "error",
-        );
-      }
-    } catch (error) {
-      if (import.meta.env.DEV) console.error(error);
-      show_toast(t("common.failed_to_block_sender"), "error");
+      await open_block_sender_dialog({ email, name });
     } finally {
       set_is_blocking(false);
     }
-  }, [email, name, is_blocking, t]);
+  }, [email, name, is_blocking]);
 
   const labels = useMemo(
     () => ({

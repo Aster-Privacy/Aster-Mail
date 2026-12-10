@@ -30,6 +30,12 @@ import { user_facing_error } from "@/utils/user_facing_error";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
 import {
+  is_unblockable_target,
+  normalize_block_target,
+  sha256_hex,
+  type BlockTarget,
+} from "@/services/blocking/block_target";
+import {
   get_storage_write_crypto_key,
   get_storage_write_hmac_key,
   sign_with_storage_lookup_keys,
@@ -71,13 +77,51 @@ async function get_blocked_senders_encryption_key(): Promise<CryptoKey> {
   return key;
 }
 
-function sender_token_input(email: string, is_domain: boolean): Uint8Array {
-  const normalized = is_domain
-    ? email.toLowerCase().trim()
-    : normalize_email(email);
+export type BlockMode = "block" | "spam";
+
+export const DEFAULT_BLOCK_MODE: BlockMode = "block";
+
+export function parse_block_mode(source: {
+  mode?: unknown;
+  action?: unknown;
+}): BlockMode {
+  if (source.mode === "block" || source.mode === "spam") return source.mode;
+
+  return source.action === "delete" ? "block" : "spam";
+}
+
+export function block_mode_to_action(mode: BlockMode): "delete" | "spam" {
+  return mode === "block" ? "delete" : "spam";
+}
+
+export function stricter_block_mode(modes: BlockMode[]): BlockMode | null {
+  if (modes.length === 0) return null;
+
+  return modes.includes("block") ? "block" : "spam";
+}
+
+function legacy_normalized(email: string, is_domain: boolean): string {
+  return is_domain ? email.toLowerCase().trim() : normalize_email(email);
+}
+
+function canonical_normalized(email: string, is_domain: boolean): string {
+  const target = normalize_block_target(
+    is_domain && !email.trim().startsWith("@") ? `@${email.trim()}` : email,
+  );
+
+  if (target && target.is_domain === is_domain) return target.value;
+
+  return legacy_normalized(email, is_domain);
+}
+
+function token_input_for(normalized: string, is_domain: boolean): Uint8Array {
   const prefix = is_domain ? "domain:" : "";
 
   return new TextEncoder().encode(prefix + normalized);
+}
+
+function sender_token_input(email: string, is_domain: boolean): Uint8Array {
+  return token_input_for(canonical_normalized(email, is_domain), is_domain);
 }
 
 export async function generate_sender_token(
@@ -98,10 +142,18 @@ export async function generate_sender_lookup_tokens(
   email: string,
   is_domain: boolean = false,
 ): Promise<string[]> {
-  const tokens = await sign_with_storage_lookup_keys(
-    BLOCKED_SENDERS_HMAC_INFO,
-    sender_token_input(email, is_domain),
+  const canonical = canonical_normalized(email, is_domain);
+  const legacy = legacy_normalized(email, is_domain);
+  const inputs = canonical === legacy ? [canonical] : [canonical, legacy];
+  const signed = await Promise.all(
+    inputs.map((normalized) =>
+      sign_with_storage_lookup_keys(
+        BLOCKED_SENDERS_HMAC_INFO,
+        token_input_for(normalized, is_domain),
+      ),
+    ),
   );
+  const tokens = Array.from(new Set(signed.flat()));
 
   if (tokens.length === 0) {
     throw new Error(
@@ -218,6 +270,8 @@ export interface BlockedSenderResponse {
   integrity_hash: string;
   is_domain: boolean;
   action: string;
+  mode?: BlockMode;
+  sender_hash?: string | null;
   created_at: string;
 }
 
@@ -230,7 +284,63 @@ export interface DecryptedBlockedSender {
   blocked_at: string;
   is_domain: boolean;
   action: string;
+  mode: BlockMode;
   created_at: string;
+}
+
+interface HealCandidate {
+  sender_token: string;
+  email: string;
+  is_domain: boolean;
+  sender_hash?: string | null;
+}
+
+const healed_tokens = new Set<string>();
+
+export function reset_blocked_sender_heal_state(): void {
+  healed_tokens.clear();
+}
+
+export async function heal_blocked_senders(
+  candidates: HealCandidate[],
+): Promise<number> {
+  let patched = 0;
+
+  for (const candidate of candidates) {
+    if (healed_tokens.has(candidate.sender_token)) continue;
+
+    const target = normalize_block_target(candidate.email);
+
+    if (!target) continue;
+
+    const expected_hash = await sha256_hex(target.value);
+
+    if (
+      candidate.sender_hash === expected_hash &&
+      candidate.is_domain === target.is_domain
+    ) {
+      continue;
+    }
+
+    healed_tokens.add(candidate.sender_token);
+
+    try {
+      const response = await api_client.patch<BlockedSenderResponse>(
+        "/contacts/v1/blocked_senders",
+        {
+          sender_token: candidate.sender_token,
+          sender_hash: expected_hash,
+          is_domain: target.is_domain,
+        },
+      );
+
+      if (!response.error) patched += 1;
+    } catch {
+      continue;
+    }
+  }
+
+  return patched;
 }
 
 export async function list_blocked_senders(): Promise<
@@ -267,6 +377,7 @@ export async function list_blocked_senders(): Promise<
           blocked_at: data.blocked_at,
           is_domain: item.is_domain,
           action: item.action,
+          mode: parse_block_mode(item),
           created_at: item.created_at,
         };
       }),
@@ -293,9 +404,25 @@ export async function list_blocked_senders(): Promise<
         blocked_at: item.created_at,
         is_domain: item.is_domain,
         action: item.action,
+        mode: parse_block_mode(item),
         created_at: item.created_at,
       });
     });
+
+    const hash_by_token = new Map(
+      wire_items.map((item) => [item.sender_token, item.sender_hash]),
+    );
+
+    void heal_blocked_senders(
+      decrypted
+        .filter((entry) => !entry.is_unreadable && entry.email)
+        .map((entry) => ({
+          sender_token: entry.sender_token,
+          email: entry.email,
+          is_domain: entry.is_domain,
+          sender_hash: hash_by_token.get(entry.sender_token),
+        })),
+    ).catch(() => undefined);
 
     return { data: decrypted };
   } catch (err) {
@@ -308,29 +435,53 @@ export async function list_blocked_senders(): Promise<
   }
 }
 
+function resolve_block_target(
+  email: string,
+  is_domain: boolean,
+): BlockTarget | null {
+  const trimmed = email.trim();
+  const input = is_domain && !trimmed.startsWith("@") ? `@${trimmed}` : trimmed;
+  const target = normalize_block_target(input);
+
+  if (!target || target.is_domain !== is_domain) return null;
+
+  return target;
+}
+
 export async function block_sender(
   email: string,
   name?: string,
-  action: "spam" | "delete" = "spam",
+  mode?: BlockMode,
   is_domain: boolean = false,
 ): Promise<ApiResponse<DecryptedBlockedSender>> {
+  const translations = get_active_translations();
+
   try {
-    const sender_token = await generate_sender_token(email, is_domain);
-    const normalized = is_domain
-      ? email.toLowerCase().trim()
-      : normalize_email(email);
-    const hash_buffer = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(normalized),
+    const target = resolve_block_target(email, is_domain);
+
+    if (!target) {
+      return {
+        error: is_domain
+          ? translations.common.please_enter_valid_domain
+          : translations.common.please_enter_valid_email,
+      };
+    }
+
+    if (is_unblockable_target(target)) {
+      return { error: translations.settings.block_system_sender_refused };
+    }
+
+    const sender_token = await generate_sender_token(
+      target.value,
+      target.is_domain,
     );
-    const sender_hash = Array.from(new Uint8Array(hash_buffer))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
+    const sender_hash = await sha256_hex(target.value);
+    const resolved_mode = mode ?? (await get_default_block_mode());
     const block_data: BlockedSenderData = {
-      email: normalized,
+      email: target.value,
       name,
       blocked_at: new Date().toISOString(),
-      is_domain,
+      is_domain: target.is_domain,
     };
     const { encrypted_sender_data, sender_data_nonce, integrity_hash } =
       await encrypt_block_data(block_data);
@@ -343,16 +494,15 @@ export async function block_sender(
         encrypted_sender_data,
         sender_data_nonce,
         integrity_hash,
-        is_domain,
-        action,
+        is_domain: target.is_domain,
+        action: block_mode_to_action(resolved_mode),
+        mode: resolved_mode,
       },
     );
 
     if (response.error || !response.data) {
       return {
-        error:
-          response.error ||
-          get_active_translations().common.failed_to_block_sender,
+        error: response.error || translations.common.failed_to_block_sender,
       };
     }
 
@@ -367,14 +517,94 @@ export async function block_sender(
         blocked_at: block_data.blocked_at,
         is_domain: response.data.is_domain,
         action: response.data.action,
+        mode: parse_block_mode(response.data),
         created_at: response.data.created_at,
       },
     };
   } catch (err) {
     return {
+      error: user_facing_error(err, translations.common.failed_to_block_sender),
+    };
+  }
+}
+
+export async function set_blocked_sender_mode(
+  sender_token: string,
+  mode: BlockMode,
+): Promise<ApiResponse<BlockMode>> {
+  try {
+    const response = await api_client.patch<BlockedSenderResponse>(
+      "/contacts/v1/blocked_senders",
+      { sender_token, mode },
+    );
+
+    if (response.error || !response.data) {
+      return {
+        error:
+          response.error ||
+          get_active_translations().common.something_went_wrong_try_again,
+      };
+    }
+
+    announce_blocked_senders_changed();
+
+    return { data: parse_block_mode(response.data) };
+  } catch (err) {
+    return {
       error: user_facing_error(
         err,
-        get_active_translations().common.failed_to_block_sender,
+        get_active_translations().common.something_went_wrong_try_again,
+      ),
+    };
+  }
+}
+
+let cached_default_mode: BlockMode | null = null;
+
+export function reset_default_block_mode_cache(): void {
+  cached_default_mode = null;
+}
+
+export async function get_default_block_mode(): Promise<BlockMode> {
+  if (cached_default_mode) return cached_default_mode;
+
+  try {
+    const response = await api_client.get<{ default_mode?: unknown }>(
+      "/contacts/v1/blocked_senders/preferences",
+    );
+    const value = response.data?.default_mode;
+
+    if (value === "block" || value === "spam") {
+      cached_default_mode = value;
+
+      return value;
+    }
+  } catch {
+    return DEFAULT_BLOCK_MODE;
+  }
+
+  return DEFAULT_BLOCK_MODE;
+}
+
+export async function set_default_block_mode(
+  mode: BlockMode,
+): Promise<ApiResponse<BlockMode>> {
+  try {
+    const response = await api_client.put<{ default_mode?: unknown }>(
+      "/contacts/v1/blocked_senders/preferences",
+      { default_mode: mode },
+    );
+
+    if (response.error) return { error: response.error };
+
+    cached_default_mode = mode;
+
+    return { data: mode };
+  } catch (err) {
+    return {
+      error: user_facing_error(
+        err,
+        get_active_translations().common.something_went_wrong_try_again,
       ),
     };
   }

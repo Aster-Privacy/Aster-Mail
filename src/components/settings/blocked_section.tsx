@@ -35,7 +35,6 @@ import {
   IslandEmpty,
   IslandSection,
   IslandSections,
-  Radio,
 } from "@aster/ui";
 
 import { safe_sender_name } from "@/lib/sender_trust_store";
@@ -44,25 +43,20 @@ import { use_shift_range_select } from "@/lib/use_shift_range_select";
 import { SettingsSkeleton } from "@/components/settings/settings_skeleton";
 import { Input } from "@/components/ui/input";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
+import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import {
-  Modal,
-  ModalHeader,
-  ModalTitle,
-  ModalDescription,
-  ModalBody,
-  ModalFooter,
-} from "@/components/ui/modal";
+  BlockModeSelect,
+  use_change_entry_mode,
+  use_default_block_mode,
+} from "@/components/settings/block_mode_select";
 import {
   list_blocked_senders,
   unblock_sender_by_token,
   bulk_unblock_senders_by_tokens,
-  block_sender,
   type DecryptedBlockedSender,
 } from "@/services/api/blocked_senders";
 import { show_toast } from "@/components/toast/simple_toast";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
-import { is_composing } from "@/utils/ime";
-import { is_email_shape } from "@/lib/email_shape";
 
 export function BlockedSection() {
   const { t } = use_i18n();
@@ -74,21 +68,28 @@ export function BlockedSection() {
   const [load_error, set_load_error] = useState(false);
   const [is_unblocking, set_is_unblocking] = useState(false);
   const [search_query, set_search_query] = useState("");
-  const [show_add_form, set_show_add_form] = useState(false);
-  const [new_email, set_new_email] = useState("");
-  const [is_domain, set_is_domain] = useState(false);
   const [is_adding, set_is_adding] = useState(false);
   const unblocking_ids = useRef<Set<string>>(new Set());
+  const { default_mode, change_default_mode, is_saving } =
+    use_default_block_mode();
+  const change_entry_mode = use_change_entry_mode(set_blocked_senders);
 
-  const open_add_form = () => {
-    set_new_email("");
-    set_is_domain(false);
-    set_show_add_form(true);
-  };
+  const open_add_dialog = useCallback(async () => {
+    if (is_adding) return;
+    set_is_adding(true);
+    try {
+      const entry = await open_block_sender_dialog({ editable: true });
 
-  const close_add_form = useCallback(() => {
-    set_show_add_form(false);
-  }, []);
+      if (entry) {
+        set_blocked_senders((prev) => [
+          entry,
+          ...prev.filter((s) => s.id !== entry.id),
+        ]);
+      }
+    } finally {
+      set_is_adding(false);
+    }
+  }, [is_adding]);
 
   const fetch_blocked_senders = useCallback(async () => {
     set_load_error(false);
@@ -224,65 +225,6 @@ export function BlockedSection() {
     }
   };
 
-  const handle_add_blocked = async () => {
-    if (is_adding) return;
-
-    let value = new_email.trim();
-
-    if (!value) return;
-
-    if (is_domain) {
-      value = value.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
-    }
-
-    if (value.length > 254) {
-      show_toast(t("common.value_too_long"), "error");
-
-      return;
-    }
-
-    if (is_domain) {
-      const domain_regex =
-        /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.[a-z][a-z0-9-]+$/i;
-
-      if (!domain_regex.test(value) || value.length > 253) {
-        show_toast(t("common.please_enter_valid_domain"), "error");
-
-        return;
-      }
-    } else {
-      if (!is_email_shape(value)) {
-        show_toast(t("common.please_enter_valid_email"), "error");
-
-        return;
-      }
-    }
-
-    set_is_adding(true);
-    try {
-      const result = await block_sender(value, undefined, "spam", is_domain);
-
-      if (result.data) {
-        set_blocked_senders((prev) => [
-          result.data!,
-          ...prev.filter((s) => s.id !== result.data!.id),
-        ]);
-        show_toast(
-          t("common.blocked_email", { email: result.data.email }),
-          "success",
-        );
-        close_add_form();
-      } else {
-        show_toast(
-          result.error || t("common.something_went_wrong_try_again"),
-          "error",
-        );
-      }
-    } finally {
-      set_is_adding(false);
-    }
-  };
-
   const format_date = (date_string: string) => {
     const date = new Date(date_string);
 
@@ -302,19 +244,33 @@ export function BlockedSection() {
     <IslandSections>
       <IslandSection
         bare
-        description={t("settings.blocked_senders_description")}
+        description={t("settings.blocked_senders_mode_description")}
         icon={<NoSymbolIcon />}
         title={t("settings.blocked_senders_title")}
         trailing={
           <Button
             className="gap-2"
-            onClick={() => (show_add_form ? close_add_form() : open_add_form())}
+            disabled={is_adding}
+            onClick={() => void open_add_dialog()}
           >
             <PlusIcon className="w-4 h-4" />
             {t("common.add")}
           </Button>
         }
       >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[13px] font-medium text-txt-primary">
+            {t("settings.block_default_mode")}
+          </span>
+          <BlockModeSelect
+            aria_label={t("settings.block_default_mode")}
+            class_name="w-48"
+            disabled={is_saving}
+            value={default_mode}
+            variant="option"
+            on_change={(mode) => void change_default_mode(mode)}
+          />
+        </div>
         <div className="flex items-center justify-between gap-3">
           <div className="relative flex-1 max-w-xs">
             <MagnifyingGlassIcon className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-txt-muted" />
@@ -342,76 +298,6 @@ export function BlockedSection() {
           )}
         </div>
       </IslandSection>
-
-      <Modal
-        is_open={show_add_form}
-        on_close={close_add_form}
-        show_close_button={false}
-        size="md"
-      >
-        <ModalHeader className="pe-6">
-          <ModalTitle className="text-[15px]">
-            {t("mail.block_sender")}
-          </ModalTitle>
-          <ModalDescription>
-            {t("settings.block_sender_popup_description")}
-          </ModalDescription>
-        </ModalHeader>
-        <ModalBody className="px-6">
-          <div className="flex items-center gap-4 mb-4">
-            <Radio
-              checked={!is_domain}
-              label={t("settings.email_address")}
-              name="blocklist_type"
-              onChange={() => {
-                set_is_domain(false);
-              }}
-            />
-            <Radio
-              checked={is_domain}
-              label={t("settings.entire_domain")}
-              name="blocklist_type"
-              onChange={() => {
-                set_is_domain(true);
-                set_new_email((prev) => {
-                  const at_index = prev.lastIndexOf("@");
-
-                  return at_index >= 0 ? prev.slice(at_index + 1).trim() : prev;
-                });
-              }}
-            />
-          </div>
-          <Input
-            className="w-full"
-            placeholder={
-              is_domain
-                ? t("settings.enter_domain_placeholder")
-                : t("common.enter_email_to_block")
-            }
-            type={is_domain ? "text" : "email"}
-            value={new_email}
-            onChange={(e) => set_new_email(e.target.value)}
-            onKeyDown={(e) => {
-              if (e["key"] === "Enter" && !is_composing(e)) {
-                handle_add_blocked();
-              }
-            }}
-          />
-        </ModalBody>
-        <ModalFooter>
-          <Button variant="ghost" onClick={close_add_form}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            disabled={is_adding || !new_email.trim()}
-            is_loading={is_adding}
-            variant="depth"
-            onClick={handle_add_blocked}
-          >
-            {t("common.block")}
-          </Button>
-        </ModalFooter>
-      </Modal>
 
       {load_error && blocked_senders.length === 0 ? (
         <IslandEmpty
@@ -529,6 +415,15 @@ export function BlockedSection() {
                     date: format_date(sender.blocked_at),
                   })}
                 </span>
+                {!sender.is_unreadable && (
+                  <BlockModeSelect
+                    aria_label={t("settings.block_mode_label")}
+                    class_name="w-44"
+                    value={sender.mode}
+                    variant="status"
+                    on_change={(mode) => void change_entry_mode(sender, mode)}
+                  />
+                )}
                 <Button
                   size="sm"
                   variant="depth_destructive"
@@ -539,6 +434,9 @@ export function BlockedSection() {
               </div>
             </div>
           ))}
+          <p className="px-4 py-2.5 text-[12px] text-txt-muted border-t border-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]">
+            {t("settings.unblock_new_mail_only")}
+          </p>
         </Island>
       )}
     </IslandSections>
