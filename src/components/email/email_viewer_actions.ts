@@ -145,6 +145,7 @@ export interface EmailViewerActionsDeps {
   set_thread_draft: (v: DraftWithContent | null) => void;
   set_view_source_message: (v: DecryptedThreadMessage | null) => void;
   on_dismiss: () => void;
+  keep_open_on_unread?: boolean;
   on_advance?: () => boolean;
   on_reply?: (data: ReplyData) => void;
   on_forward?: (data: ForwardData) => void;
@@ -423,7 +424,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
       if (new_state && is_received) {
         mark_conversation_read(conversation_options);
       }
-      if (!new_state && still_open) {
+      if (!new_state && still_open && !deps.keep_open_on_unread) {
         deps.on_dismiss();
       }
     }
@@ -432,6 +433,7 @@ export function use_email_viewer_actions(deps: EmailViewerActionsDeps) {
     deps.is_read,
     deps.mail_item,
     deps.on_dismiss,
+    deps.keep_open_on_unread,
     deps.preferences_conversation_grouping,
   ]);
 

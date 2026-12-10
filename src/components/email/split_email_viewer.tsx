@@ -151,6 +151,7 @@ export function SplitEmailViewer({
     on_forward,
     use_refresh_listener: !local_email,
     grouped_email_ids,
+    keep_open_on_unread: true,
   });
   const phishing_target = reportable_message(
     viewer.thread_messages,
