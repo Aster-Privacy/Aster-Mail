@@ -147,6 +147,13 @@ describe("domain purchase search results", () => {
     ]);
     expect(rows[0].textContent).toContain("$9");
     expect(rows[1].textContent).toContain("settings.domain_purchase_taken");
+    expect(
+      rows[1].querySelector('[data-testid="domain-state-icon-taken"]'),
+    ).not.toBeNull();
+    expect(rows[0].textContent).toContain("settings.domain_purchase_renews_at");
+    expect(
+      spotlight()?.querySelector('[data-testid="domain-spotlight-facts"]'),
+    ).not.toBeNull();
   });
 
   it("says when the requested ending is not sold", async () => {

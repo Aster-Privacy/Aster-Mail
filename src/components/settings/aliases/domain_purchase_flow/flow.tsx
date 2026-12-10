@@ -18,8 +18,14 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  useCallback,
+  type ChangeEvent,
+} from "react";
 import {
   ArrowPathIcon,
   CheckIcon,
@@ -32,6 +38,7 @@ import {
   IslandSection,
   IslandSections,
   Button,
+  Checkbox,
   SettingNote,
 } from "@aster/ui";
 
@@ -80,6 +87,7 @@ import { use_i18n } from "@/lib/i18n/context";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { CardBrandMarks } from "@/components/settings/billing/payment_brand_marks";
 import { app_locale } from "@/utils/date_format";
+import { format_registry_day } from "@/components/settings/aliases/registry_date";
 import {
   TurnstileWidget,
   type TurnstileWidgetRef,
@@ -160,13 +168,6 @@ function PurchaseSteps({
   );
 }
 
-function format_done_day(value: string): string {
-  return new Date(value).toLocaleDateString(app_locale(), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 
 export function DomainPurchaseFlow({
   initial_order_id,
@@ -228,6 +229,7 @@ export function DomainPurchaseFlow({
   );
   const [years, set_years] = useState(restored_checkout.current?.years ?? 1);
   const [auto_renew, set_auto_renew] = useState(false);
+  const [agreed, set_agreed] = useState(false);
   const [buying, set_buying] = useState(false);
   const [order, set_order] = useState<DomainOrder | null>(null);
   const [order_id, set_order_id] = useState<string | null>(
@@ -481,7 +483,7 @@ export function DomainPurchaseFlow({
   }, [view, order_id, on_purchased]);
 
   const handle_buy = async () => {
-    if (!selected) return;
+    if (!selected || !agreed) return;
     set_buying(true);
     set_error(null);
     try {
@@ -672,6 +674,7 @@ export function DomainPurchaseFlow({
 
   const select_result = (result: DomainSearchResult) => {
     set_selected(result);
+    set_agreed(false);
     set_error(null);
     set_view("confirm");
   };
@@ -691,7 +694,7 @@ export function DomainPurchaseFlow({
               label: t("settings.domain_purchase_done_registration"),
               description: order.expires_at
                 ? t("settings.domain_purchase_done_renews", {
-                    date: format_done_day(order.expires_at),
+                    date: format_registry_day(order.expires_at),
                   })
                 : t("settings.domain_purchase_done_registration_hint"),
               action: () => on_manage(order.id, "registration"),
@@ -700,12 +703,9 @@ export function DomainPurchaseFlow({
         : [];
 
       return (
-        <motion.div
-          animate={{ opacity: 1, transform: "translateY(0px)" }}
+        <div
           className="mx-auto w-full max-w-[560px]"
           data-testid="domain-purchase-done"
-          initial={{ opacity: 0, transform: "translateY(4px)" }}
-          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
         >
           <IslandSections>
             <Island padding="lg">
@@ -759,7 +759,7 @@ export function DomainPurchaseFlow({
               </IslandSection>
             )}
           </IslandSections>
-        </motion.div>
+        </div>
       );
     }
 
@@ -987,7 +987,7 @@ export function DomainPurchaseFlow({
               >
                 <div
                   aria-label={t("settings.domain_purchase_years")}
-                  className="grid grid-cols-1 gap-2 @lg:grid-cols-3"
+                  className="grid grid-cols-3 gap-2"
                   role="radiogroup"
                 >
                   {[1, 2, 3].map((y) => {
@@ -998,14 +998,14 @@ export function DomainPurchaseFlow({
                       <button
                         key={y}
                         aria-checked={active}
-                        className={option_card_class(active)}
+                        className={`${option_card_class(active)} !px-3 !py-3 @lg:!px-4 @lg:!py-4`}
                         data-testid="domain-period-option"
                         role="radio"
                         type="button"
                         onClick={() => set_years(y)}
                       >
                         <span className="flex w-full items-center justify-between gap-3">
-                          <span className="text-[15px] font-semibold leading-6 text-txt-primary">
+                          <span className="text-[13.5px] font-semibold leading-6 text-txt-primary @lg:text-[15px]">
                             {y === 1
                               ? t("settings.domain_purchase_one_year")
                               : t("settings.domain_purchase_n_years", {
@@ -1014,12 +1014,12 @@ export function DomainPurchaseFlow({
                           </span>
                           <RadioMark checked={active} />
                         </span>
-                        <span className={`mt-3 block ${HERO_PRICE}`}>
+                        <span className="mt-2 block text-[17px] font-semibold leading-6 tracking-tight tabular-nums text-txt-primary @lg:mt-3 @lg:text-[26px] @lg:leading-8">
                           {total !== null
                             ? format_domain_price(total, selected.currency)
                             : "\u00a0"}
                         </span>
-                        <span className="mt-0.5 block text-[12.5px] leading-5 tabular-nums text-txt-muted">
+                        <span className="mt-0.5 block text-[11.5px] leading-5 tabular-nums text-txt-muted @lg:text-[12.5px]">
                           {total !== null
                             ? t("settings.domain_purchase_per_year", {
                                 price: format_domain_price(
@@ -1160,9 +1160,43 @@ export function DomainPurchaseFlow({
                   </div>
                 )}
 
+                <div
+                  className="mt-4 rounded-[var(--aster-radius-field)] bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-3.5 py-3"
+                  data-testid="domain-purchase-agreement"
+                >
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <span className="mt-0.5 flex-shrink-0">
+                      <Checkbox
+                        aria-describedby="domain-purchase-agreement-details"
+                        checked={agreed}
+                        data-testid="domain-purchase-agree"
+                        disabled={buying}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                          set_agreed(e.target.checked)
+                        }
+                      />
+                    </span>
+                    <TermsSentence
+                      on_external={set_leave_url}
+                      variant="agreement"
+                    />
+                  </label>
+                  <p
+                    className="mt-2.5 ps-8 text-xs leading-relaxed text-txt-muted"
+                    id="domain-purchase-agreement-details"
+                  >
+                    {t("settings.domain_purchase_agree_details", {
+                      domain: selected.domain,
+                    })}
+                  </p>
+                </div>
+
                 <Button
                   className="mt-4 w-full"
-                  disabled={buying || (turnstile_required && !captcha_token)}
+                  data-testid="domain-purchase-buy"
+                  disabled={
+                    buying || !agreed || (turnstile_required && !captcha_token)
+                  }
                   is_loading={buying}
                   size="lg"
                   variant="depth"
@@ -1175,9 +1209,14 @@ export function DomainPurchaseFlow({
                     ),
                   })}
                 </Button>
-                <div className="mt-3">
-                  <TermsSentence on_external={set_leave_url} />
-                </div>
+                {!agreed && (
+                  <p
+                    className="mt-2 text-center text-xs text-txt-muted"
+                    data-testid="domain-purchase-agree-hint"
+                  >
+                    {t("settings.domain_purchase_agree_required")}
+                  </p>
+                )}
               </div>
             </Island>
           </aside>

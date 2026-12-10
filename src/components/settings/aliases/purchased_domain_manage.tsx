@@ -54,6 +54,7 @@ import { is_tauri_env } from "@/services/api/client/helpers";
 import { checked_payment_url } from "@/lib/payment_url";
 import { escape_html } from "@/hooks/editor_utils";
 import { use_i18n } from "@/lib/i18n/context";
+import { format_registry_day } from "@/components/settings/aliases/registry_date";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 
 const SUPPORT_ADDRESS = "hello@astermail.org";
@@ -95,7 +96,7 @@ export function manage_summary(
   if (!order.expires_at)
     return t("settings.domain_purchase_manage_description");
   const remaining = days_until(order.expires_at);
-  const date = format_day(order.expires_at);
+  const date = format_registry_day(order.expires_at);
 
   if (order.status === "lapsed" || remaining < 0) {
     return t("settings.domain_manage_summary_lapsed", { date });
@@ -212,7 +213,7 @@ export function PurchasedDomainManageView({
   if (order.expires_at) {
     rows.push({
       label: t("settings.domain_purchase_manage_expires"),
-      value: format_day(order.expires_at),
+      value: format_registry_day(order.expires_at),
       danger: is_lapsed,
     });
   }

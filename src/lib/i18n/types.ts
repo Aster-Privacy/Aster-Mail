@@ -5944,6 +5944,16 @@ export interface SettingsTranslations {
   domain_purchase_error_limit: string;
   domain_purchase_error_slow_down: string;
   domain_purchase_setting_up_label: string;
+  domain_purchase_agree_label: string;
+  domain_purchase_agree_details: string;
+  domain_purchase_agree_required: string;
+  domain_purchase_detail_renewal: string;
+  domain_purchase_detail_term: string;
+  domain_purchase_detail_term_value: string;
+  domain_purchase_detail_email: string;
+  domain_purchase_detail_email_value: string;
+  domain_purchase_taken_short: string;
+  domain_purchase_unchecked_short: string;
   domain_purchase_progress_title: string;
   domain_purchase_step_payment: string;
   domain_purchase_step_registering: string;
@@ -6173,6 +6183,7 @@ export interface SettingsTranslations {
   purchased_dns_error_generic: string;
   purchased_dns_load_failed: string;
   purchased_dns_records_count: string;
+  purchased_dns_records_filtered: string;
   purchased_dns_records_count_one?: string;
   purchased_dns_managed: string;
   domain_purchase_exact_match: string;

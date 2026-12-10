@@ -38,7 +38,7 @@ import {
 } from "@/services/api/domains";
 import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
-import { app_locale, get_display_time_zone } from "@/utils/date_format";
+import { format_registry_day } from "@/components/settings/aliases/registry_date";
 
 export const PURCHASED_DOMAINS_SETTINGS_PATH = "/settings/domains";
 
@@ -46,14 +46,6 @@ function is_registered(order: DomainOrder): boolean {
   return order.status === "complete" && order.order_type === "registration";
 }
 
-function format_day(value: string): string {
-  return new Date(value).toLocaleDateString(app_locale(), {
-    timeZone: get_display_time_zone(),
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 
 function use_registered_orders() {
   const [orders, set_orders] = useState<DomainOrder[] | null>(null);
@@ -129,7 +121,7 @@ function expires_label(
   if (!order.expires_at) return undefined;
 
   return t("settings.domain_purchase_purchased_expires", {
-    date: format_day(order.expires_at),
+    date: format_registry_day(order.expires_at),
   });
 }
 
@@ -215,7 +207,7 @@ export function PurchasedDnsPanel({ on_buy }: { on_buy: () => void }) {
                       data-testid="dns-hub-expires-soon"
                     >
                       {t("settings.domain_dns_expires_soon", {
-                        date: format_day(order.expires_at),
+                        date: format_registry_day(order.expires_at),
                       })}
                     </span>
                   ) : (

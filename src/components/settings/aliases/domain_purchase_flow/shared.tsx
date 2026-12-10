@@ -111,18 +111,29 @@ export function use_terms_labels() {
 
 export function TermsSentence({
   on_external,
+  variant = "inline",
 }: {
   on_external: (url: string) => void;
+  variant?: "inline" | "agreement";
 }) {
   const { t } = use_i18n();
   const terms_labels = use_terms_labels();
-  const sentence = t("settings.domain_purchase_terms_inline");
+  const sentence =
+    variant === "agreement"
+      ? t("settings.domain_purchase_agree_label")
+      : t("settings.domain_purchase_terms_inline");
   const parts = sentence.split(
     /(\{\{aster\}\}|\{\{registrar\}\}|\{\{icann\}\})/g,
   );
 
   return (
-    <p className="text-xs leading-relaxed text-txt-muted">
+    <span
+      className={
+        variant === "agreement"
+          ? "text-[13px] leading-5 text-txt-primary"
+          : "block text-xs leading-relaxed text-txt-muted"
+      }
+    >
       {parts.map((part, index) => {
         const link = TERMS_LINKS.find(({ key }) => part === `{{${key}}}`);
 
@@ -133,7 +144,11 @@ export function TermsSentence({
         return (
           <a
             key={index}
-            className="text-txt-muted underline underline-offset-2 decoration-txt-muted/30 transition-colors hover:text-[var(--accent-color)] hover:decoration-current"
+            className={`${
+              variant === "agreement"
+                ? "text-[var(--accent-color)]"
+                : "text-txt-muted"
+            } underline underline-offset-2 decoration-current/30 transition-colors hover:text-[var(--accent-color)] hover:decoration-current`}
             href={link.url}
             rel="noopener noreferrer"
             target="_blank"
@@ -146,7 +161,7 @@ export function TermsSentence({
           </a>
         );
       })}
-    </p>
+    </span>
   );
 }
 

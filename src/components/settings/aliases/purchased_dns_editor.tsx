@@ -70,10 +70,13 @@ import {
   draft_from_record,
   draft_to_input,
   empty_draft,
+  find_conflict,
   format_ttl_parts,
   load_error_key,
   record_content,
   server_error_key,
+  sort_records,
+  strip_quotes,
   validate_draft,
 } from "@/components/settings/aliases/purchased_dns_validation";
 import { use_i18n } from "@/lib/i18n/context";
@@ -81,7 +84,7 @@ import { use_i18n } from "@/lib/i18n/context";
 const ROW_DIVIDER =
   "1px solid color-mix(in srgb, var(--text-primary) 8%, transparent)";
 const GRID =
-  "grid grid-cols-[52px_minmax(0,1fr)_minmax(0,1.3fr)_88px] items-center gap-3 sm:grid-cols-[64px_minmax(0,1fr)_minmax(0,1.7fr)_80px_112px]";
+  "grid grid-cols-[52px_minmax(0,1fr)_88px] items-center gap-3 sm:grid-cols-[64px_minmax(0,1fr)_minmax(0,1.7fr)_80px_112px]";
 const ICON_BUTTON =
   "inline-flex h-8 w-8 items-center justify-center rounded-md text-txt-muted outline-none transition-[background-color,color,transform] duration-150 ease-out hover:bg-[var(--aster-field-hover)] hover:text-txt-primary active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] disabled:opacity-40";
 const TEXT_ACTION =
@@ -188,7 +191,11 @@ export function PurchasedDnsEditor({
   );
 
   const reload = useCallback(async () => {
-    if (!order_id) return;
+    if (!order_id) {
+      set_loading(false);
+
+      return;
+    }
     const seq = ++request_seq.current;
     const response = await list_purchased_dns(order_id);
 
@@ -274,14 +281,7 @@ export function PurchasedDnsEditor({
   const can_edit = !!data && !locked_reason;
   const busy = saving || deleting;
 
-  const all_records = useMemo(() => {
-    const records = data?.records ?? [];
-
-    return [
-      ...records.filter((r) => !r.protected),
-      ...records.filter((r) => r.protected),
-    ];
-  }, [data]);
+  const all_records = useMemo(() => sort_records(data?.records ?? []), [data]);
 
   const has_managed = all_records.some((r) => r.protected);
 
@@ -412,6 +412,23 @@ export function PurchasedDnsEditor({
 
     if (error) {
       set_form_error(error);
+
+      return;
+    }
+    const conflict = find_conflict(
+      editor.draft,
+      data?.records ?? [],
+      domain,
+      editor.mode === "edit" ? editor.record_id : null,
+    );
+
+    if (conflict) {
+      set_form_error(conflict);
+
+      return;
+    }
+    if (editor.mode === "edit" && same_draft(editor.draft, editor.initial)) {
+      close_editor();
 
       return;
     }
@@ -593,30 +610,46 @@ export function PurchasedDnsEditor({
           <span className="font-mono text-[12px] font-semibold text-txt-primary">
             {record.type}
           </span>
-          <span className="min-w-0">
-            <span
-              className="block truncate font-mono text-[12.5px] text-txt-primary"
-              title={record.name}
-            >
-              {record.host}
-            </span>
-            {managed && (
-              <span className="mt-0.5 block truncate text-[11px] text-txt-muted">
-                {t("settings.purchased_dns_managed")}
+          <div className="flex min-w-0 flex-col gap-1 sm:contents">
+            <span className="min-w-0">
+              <span
+                className="block truncate font-mono text-[12.5px] text-txt-primary"
+                title={record.name}
+              >
+                {record.host}
               </span>
-            )}
-          </span>
-          <button
-            aria-expanded={expanded}
-            className={`min-w-0 rounded-sm text-start font-mono text-[12.5px] text-txt-secondary outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] ${
-              expanded ? "whitespace-pre-wrap break-all" : "truncate"
-            }`}
-            title={expanded ? undefined : content}
-            type="button"
-            onClick={() => set_expanded_id(expanded ? null : record.id)}
-          >
-            {content}
-          </button>
+              {managed && (
+                <span className="mt-0.5 block truncate text-[11px] text-txt-muted">
+                  {t("settings.purchased_dns_managed")}
+                </span>
+              )}
+            </span>
+            <button
+              aria-expanded={expanded}
+              data-testid="purchased-dns-content"
+              className={`min-w-0 rounded-sm text-start font-mono text-[12.5px] text-txt-secondary outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] ${
+                expanded ? "whitespace-pre-wrap break-all" : "truncate"
+              }`}
+              title={expanded ? undefined : content}
+              type="button"
+              onClick={() => set_expanded_id(expanded ? null : record.id)}
+            >
+              {record.type === "MX" && record.priority !== undefined ? (
+                <>
+                  <span
+                    className="me-2 tabular-nums text-txt-muted"
+                    data-testid="purchased-dns-priority"
+                    title={t("settings.purchased_dns_field_priority")}
+                  >
+                    {record.priority}
+                  </span>
+                  {record.value}
+                </>
+              ) : (
+                content
+              )}
+            </button>
+          </div>
           <span className="hidden text-[12px] tabular-nums text-txt-muted sm:block">
             {ttl_label(record.ttl)}
           </span>
@@ -658,7 +691,7 @@ export function PurchasedDnsEditor({
 
   const header_row = (
     <div
-      className={`${GRID} px-4 py-2 text-[11px] font-medium uppercase tracking-wide text-txt-muted`}
+      className={`${GRID} px-4 py-2 text-[11px] max-sm:hidden font-medium uppercase tracking-wide text-txt-muted`}
       style={{ borderTop: ROW_DIVIDER }}
     >
       <span>{t("settings.purchased_dns_col_type")}</span>
@@ -745,7 +778,18 @@ export function PurchasedDnsEditor({
       : [...PURCHASED_DNS_TTL_OPTIONS, draft.ttl].sort((a, b) => a - b);
 
     return (
-      <div className="space-y-3" data-testid="purchased-dns-form">
+      <div
+        className="space-y-3"
+        data-testid="purchased-dns-form"
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || saving || e.defaultPrevented) return;
+          if (!e.currentTarget.contains(e.target as Node)) return;
+          if (is_dirty) return;
+          e.preventDefault();
+          e.stopPropagation();
+          close_editor();
+        }}
+      >
         <p className="text-[13px] font-semibold text-txt-primary">
           {editor.mode === "add"
             ? t("settings.purchased_dns_add_title")
@@ -926,7 +970,7 @@ export function PurchasedDnsEditor({
               className="aster_input min-h-[72px] w-full resize-y rounded-[var(--aster-radius-control)] bg-[var(--aster-field-bg)] px-3 py-2 font-mono text-[12px] text-txt-primary outline-none transition-colors placeholder:text-txt-muted focus:bg-[var(--aster-field-hover)]"
               disabled={saving}
               id="pdns-value"
-              maxLength={MAX_TXT_LENGTH + 2}
+              maxLength={MAX_TXT_LENGTH + 128}
               placeholder={VALUE_PLACEHOLDERS.TXT}
               spellCheck={false}
               value={draft.value}
@@ -934,8 +978,15 @@ export function PurchasedDnsEditor({
             />
             <div className="mt-1 flex justify-between gap-2">
               <div className="min-w-0">{field_error("value")}</div>
-              <span className="text-[11px] tabular-nums text-txt-muted">
-                {draft.value.length} / {MAX_TXT_LENGTH}
+              <span
+                className={`shrink-0 text-[11px] tabular-nums ${
+                  strip_quotes(draft.value).length > MAX_TXT_LENGTH
+                    ? "text-[var(--color-danger)]"
+                    : "text-txt-muted"
+                }`}
+                data-testid="purchased-dns-txt-count"
+              >
+                {strip_quotes(draft.value).length} / {MAX_TXT_LENGTH}
               </span>
             </div>
           </div>
@@ -1008,7 +1059,12 @@ export function PurchasedDnsEditor({
             </Button>
             <Button
               className="disabled:opacity-50"
-              disabled={saving}
+              data-testid="purchased-dns-save"
+              disabled={
+                saving ||
+                (editor.mode === "edit" &&
+                  same_draft(editor.draft, editor.initial))
+              }
               variant="depth"
               onClick={() => void save()}
             >
@@ -1113,7 +1169,12 @@ export function PurchasedDnsEditor({
               className="ms-auto text-[12px] tabular-nums text-txt-muted"
               data-testid="purchased-dns-count"
             >
-              {t("settings.purchased_dns_records_count", { count })}
+              {filter.trim() && visible_records.length !== count
+                ? t("settings.purchased_dns_records_filtered", {
+                    shown: visible_records.length,
+                    count,
+                  })
+                : t("settings.purchased_dns_records_count", { count })}
             </span>
             {can_edit && (
               <Button

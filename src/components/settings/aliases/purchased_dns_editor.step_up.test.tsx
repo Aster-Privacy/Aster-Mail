@@ -25,6 +25,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { PurchasedDnsEditor } from "./purchased_dns_editor";
 
 import {
+  add_purchased_dns,
   delete_purchased_dns,
   list_purchased_dns,
   unlock_purchased_dns,
@@ -135,6 +136,7 @@ function make_response(verified: boolean): PurchasedDnsResponse {
 }
 
 const mocked_list = vi.mocked(list_purchased_dns);
+const mocked_add = vi.mocked(add_purchased_dns);
 const mocked_update = vi.mocked(update_purchased_dns);
 const mocked_delete = vi.mocked(delete_purchased_dns);
 const mocked_unlock = vi.mocked(unlock_purchased_dns);
@@ -164,6 +166,21 @@ function button_with(text: string) {
   return Array.from(container.querySelectorAll("button")).find(
     (b) => b.textContent === text,
   );
+}
+
+async function type_value(value: string) {
+  const input = container.querySelector<HTMLInputElement>("#pdns-value");
+
+  expect(input).toBeTruthy();
+  await act(async () => {
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!.set!;
+
+    setter.call(input, value);
+    input!.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 }
 
 async function click(node: HTMLElement | undefined | null) {
@@ -212,6 +229,7 @@ describe("purchased DNS editor step-up", () => {
     await click(button_with("common.edit"));
     expect(by_test_id("purchased-dns-edit-panel")).toBeTruthy();
 
+    await type_value("93.184.216.35");
     await click(button_with("common.save"));
     expect(mocked_update).not.toHaveBeenCalled();
     expect(by_test_id("step-up-confirm")).toBeTruthy();
@@ -236,10 +254,47 @@ describe("purchased DNS editor step-up", () => {
   it("saves without step-up while the domain is already verified", async () => {
     await render_editor(true);
     await click(button_with("common.edit"));
+    await type_value("93.184.216.35");
     await click(button_with("common.save"));
 
     expect(by_test_id("step-up-confirm")).toBeNull();
     expect(mocked_unlock).not.toHaveBeenCalled();
     expect(mocked_update).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps save disabled until the record changes", async () => {
+    await render_editor(true);
+    await click(button_with("common.edit"));
+
+    const save = by_test_id("purchased-dns-save") as HTMLButtonElement;
+
+    expect(save.disabled).toBe(true);
+    await type_value("93.184.216.35");
+    expect(save.disabled).toBe(false);
+    await type_value("93.184.216.34");
+    expect(save.disabled).toBe(true);
+  });
+
+  it("blocks a duplicate record before calling the server", async () => {
+    await render_editor(true);
+    await click(container.querySelector<HTMLElement>("#pdns-add-record"));
+    const host = container.querySelector<HTMLInputElement>("#pdns-host");
+
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!.set!;
+
+      setter.call(host, "WWW");
+      host!.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await type_value("93.184.216.34");
+    await click(button_with("common.save"));
+
+    expect(mocked_add).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(
+      "settings.purchased_dns_error_duplicate",
+    );
   });
 });

@@ -89,11 +89,24 @@ async function click_buy() {
     );
   });
 
-  const buy = Array.from(container.querySelectorAll("button")).find((node) =>
-    node.textContent?.includes("settings.domain_purchase_buy"),
+  const buy = container.querySelector<HTMLButtonElement>(
+    '[data-testid="domain-purchase-buy"]',
   );
 
-  expect(buy).toBeDefined();
+  expect(buy).not.toBeNull();
+  expect(buy!.disabled).toBe(true);
+
+  const agree = container.querySelector<HTMLInputElement>(
+    'input[data-testid="domain-purchase-agree"]',
+  );
+
+  expect(agree).not.toBeNull();
+
+  await act(async () => {
+    agree!.click();
+  });
+
+  expect(buy!.disabled).toBe(false);
 
   await act(async () => {
     buy!.click();
@@ -114,6 +127,30 @@ describe("domain purchase checkout redirect", () => {
     act(() => root.unmount());
     container.remove();
     sessionStorage.clear();
+  });
+
+  it("keeps buy disabled until the terms are accepted", async () => {
+    await act(async () => {
+      root.render(
+        <DomainPurchaseFlow on_done={() => {}} on_purchased={() => {}} />,
+      );
+    });
+
+    const buy = container.querySelector<HTMLButtonElement>(
+      '[data-testid="domain-purchase-buy"]',
+    );
+
+    expect(buy?.disabled).toBe(true);
+    expect(
+      container.querySelector('[data-testid="domain-purchase-agree-hint"]')
+        ?.textContent,
+    ).toBe("settings.domain_purchase_agree_required");
+
+    await act(async () => {
+      buy!.click();
+    });
+
+    expect(mocked_checkout).not.toHaveBeenCalled();
   });
 
   it("opens an https checkout through the payment url opener", async () => {

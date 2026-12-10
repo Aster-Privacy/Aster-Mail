@@ -21,6 +21,11 @@
 import type { ReactNode } from "react";
 import type { DomainSearchResult } from "@/services/api/domains";
 
+import {
+  CheckCircleIcon,
+  ExclamationTriangleIcon,
+  XCircleIcon,
+} from "@heroicons/react/20/solid";
 import { Button, Island, IslandSection, Skeleton } from "@aster/ui";
 
 import {
@@ -43,7 +48,7 @@ function result_state(result: DomainSearchResult): result_state_kind {
 
 const STATE_COLOR: Record<result_state_kind, string> = {
   available: "var(--color-success)",
-  taken: "var(--text-muted)",
+  taken: "var(--color-danger)",
   unchecked: "var(--color-warning)",
 };
 
@@ -94,6 +99,41 @@ export function DomainSearchNotice({
   );
 }
 
+function StateMark({ state }: { state: result_state_kind }) {
+  const Icon =
+    state === "available"
+      ? CheckCircleIcon
+      : state === "taken"
+        ? XCircleIcon
+        : ExclamationTriangleIcon;
+
+  return (
+    <Icon
+      aria-hidden="true"
+      className="h-4 w-4 flex-shrink-0"
+      data-testid={`domain-state-icon-${state}`}
+      style={{ color: STATE_COLOR[state] }}
+    />
+  );
+}
+
+function SpotFact({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[12px] leading-5 text-txt-muted">{label}</dt>
+      <dd className="mt-0.5 flex items-center gap-1.5 text-[13.5px] font-medium leading-5 text-txt-primary">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
 export function DomainSpotlight({
   result,
   on_select,
@@ -112,13 +152,6 @@ export function DomainSpotlight({
     : state === "unchecked"
       ? t("settings.domain_purchase_unchecked")
       : t("settings.domain_purchase_taken");
-  const included = [
-    ...(has_whois_privacy(result)
-      ? [t("settings.domain_purchase_summary_whois")]
-      : []),
-    t("settings.domain_purchase_summary_dns"),
-    t("settings.domain_purchase_included_addresses_title"),
-  ];
 
   return (
     <Island
@@ -127,7 +160,7 @@ export function DomainSpotlight({
       data-testid="domain-spotlight"
       padding="none"
     >
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-5 @lg:px-6">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-5 @lg:px-6 @lg:py-6">
         <div className="min-w-0 flex-1 basis-[240px]">
           <p className="text-[12px] font-medium text-txt-muted">
             {t("settings.domain_purchase_exact_match")}
@@ -140,9 +173,11 @@ export function DomainSpotlight({
             {result.domain}
           </p>
           <p
-            className="mt-1 text-[13px] font-medium"
+            className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium"
+            data-testid="domain-spotlight-state"
             style={{ color: STATE_COLOR[state] }}
           >
+            <StateMark state={state} />
             {state_label}
           </p>
         </div>
@@ -176,16 +211,46 @@ export function DomainSpotlight({
           </div>
         )}
       </div>
-      <p
-        className="px-5 py-3 text-[12.5px] leading-5 text-txt-muted @lg:px-6"
-        style={{ borderTop: SPOT_DIVIDER }}
-      >
-        {available
-          ? `${t("settings.domain_purchase_included_with")} ${included.join(", ")}`
-          : state === "taken"
+      {available ? (
+        <dl
+          className="grid grid-cols-2 gap-x-6 gap-y-4 px-5 py-4 @lg:grid-cols-4 @lg:px-6"
+          data-testid="domain-spotlight-facts"
+          style={{ borderTop: SPOT_DIVIDER }}
+        >
+          <SpotFact label={t("settings.domain_purchase_detail_renewal")}>
+            <span className="tabular-nums">
+              {t("settings.domain_purchase_per_year", { price: renewal })}
+            </span>
+          </SpotFact>
+          <SpotFact label={t("settings.domain_purchase_detail_term")}>
+            {t("settings.domain_purchase_detail_term_value")}
+          </SpotFact>
+          <SpotFact label={t("settings.domain_purchase_summary_whois")}>
+            {has_whois_privacy(result)
+              ? t("settings.domain_purchase_summary_included")
+              : t("settings.domain_purchase_summary_not_available")}
+          </SpotFact>
+          <SpotFact label={t("settings.domain_purchase_detail_email")}>
+            <img
+              alt=""
+              className="h-4 w-4 flex-shrink-0 object-contain"
+              data-testid="domain-spotlight-aster-mark"
+              draggable={false}
+              src="/logo.png"
+            />
+            {t("settings.domain_purchase_detail_email_value")}
+          </SpotFact>
+        </dl>
+      ) : (
+        <p
+          className="px-5 py-3 text-[12.5px] leading-5 text-txt-muted @lg:px-6"
+          style={{ borderTop: SPOT_DIVIDER }}
+        >
+          {state === "taken"
             ? t("settings.domain_purchase_taken_note")
             : t("settings.domain_purchase_unchecked_hint")}
-      </p>
+        </p>
+      )}
     </Island>
   );
 }
@@ -246,6 +311,18 @@ function PriceRow({
   const { t } = use_i18n();
   const state = result_state(result);
   const available = state === "available";
+  const detail = available
+    ? [
+        t("settings.domain_purchase_renews_at", {
+          price: format_domain_price(renewal_cents(result), result.currency),
+        }),
+        ...(has_whois_privacy(result)
+          ? [t("settings.domain_purchase_summary_whois")]
+          : []),
+      ].join(" \u00b7 ")
+    : state === "taken"
+      ? t("settings.domain_purchase_taken_short")
+      : t("settings.domain_purchase_unchecked_short");
 
   return (
     <div
@@ -261,21 +338,14 @@ function PriceRow({
       <div className="min-w-0 flex-1">
         <p
           className={`truncate text-[15px] ${
-            available ? "font-medium text-txt-primary" : "text-txt-secondary"
+            available ? "font-medium text-txt-primary" : "text-txt-muted"
           }`}
         >
           {result.domain}
         </p>
-        {available && (
-          <p className="mt-0.5 truncate text-xs tabular-nums text-txt-muted">
-            {t("settings.domain_purchase_renews_at", {
-              price: format_domain_price(
-                renewal_cents(result),
-                result.currency,
-              ),
-            })}
-          </p>
-        )}
+        <p className="mt-0.5 truncate text-xs tabular-nums text-txt-muted">
+          {detail}
+        </p>
       </div>
       {available ? (
         <>
@@ -302,7 +372,12 @@ function PriceRow({
           </Button>
         </>
       ) : (
-        <span className="flex-shrink-0 text-[13px] text-txt-muted">
+        <span
+          className="flex flex-shrink-0 items-center gap-1.5 text-[13px] font-medium"
+          data-testid="domain-price-row-state"
+          style={{ color: STATE_COLOR[state] }}
+        >
+          <StateMark state={state} />
           {state === "unchecked"
             ? t("settings.domain_purchase_unchecked")
             : t("settings.domain_purchase_taken")}
