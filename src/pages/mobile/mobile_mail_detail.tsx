@@ -68,6 +68,7 @@ import {
 } from "@/components/email/viewer_shared/report_phishing";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
 import { is_spam_reportable } from "@/lib/utils";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 function open_image_loading_settings() {
   open_settings_target({ section: "behavior" });
@@ -661,7 +662,7 @@ function MobileMailDetail() {
   );
 
   return (
-    <SenderLogoBoundary allowed={!detail.mail_item?.is_spam}>
+    <SenderLogoBoundary allowed={sender_logo_auth_ok(detail.mail_item)}>
       {detail_content}
     </SenderLogoBoundary>
   );

@@ -92,6 +92,7 @@ import {
   has_operator,
   toggle_operator,
 } from "@/utils/search_operators";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 const DEBOUNCE_MS = 180;
 const PREVIEW_LIMIT = 5;
@@ -858,7 +859,8 @@ const PreviewRow = memo(function PreviewRow({
         sender_authenticated={!marks_hidden && is_aster_trusted_sender(result)}
         size="sm"
         use_domain_logo={
-          preferences.show_profile_pictures !== false && !result.is_spam
+          preferences.show_profile_pictures !== false &&
+          sender_logo_auth_ok(result)
         }
       />
       <div className="flex-1 min-w-0">

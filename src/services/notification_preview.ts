@@ -24,6 +24,7 @@ import type { UserPreferences } from "@/services/api/preferences";
 import { is_ratchet_body_text } from "@/services/crypto/ratchet_types";
 import { build_category_preview } from "@/lib/category_preview_text";
 import { get_favicon_url } from "@/lib/favicon_url";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 import { get_root_domain } from "@/lib/utils";
 import { envelope_display_sender } from "@/utils/forwarding_alias";
 
@@ -31,6 +32,7 @@ export interface NotificationSenderPreview {
   sender: string;
   subject: string;
   domain: string | null;
+  logo_allowed?: boolean;
 }
 
 export interface NotificationContent {
@@ -45,9 +47,12 @@ type PreviewItem = Pick<
   | "item_type"
   | "encrypted_envelope"
   | "envelope_nonce"
+  | "spf_result"
   | "dkim_result"
   | "dmarc_result"
   | "sender_aligned"
+  | "is_spam"
+  | "phishing_level"
 >;
 
 function sender_domain(email: string): string | null {
@@ -104,17 +109,21 @@ export async function load_notification_preview(
     sender: preview.sender,
     subject: preview.subject,
     domain: sender_domain(email),
+    logo_allowed: sender_logo_auth_ok(item),
   };
 }
 
 function sender_icon(
-  domain: string | null,
+  preview: NotificationSenderPreview,
   preferences: Pick<
     UserPreferences,
     "show_profile_pictures" | "low_network_mode"
   >,
 ): string | undefined {
+  const { domain } = preview;
+
   if (!domain) return undefined;
+  if (preview.logo_allowed === false) return undefined;
   if (preferences.show_profile_pictures === false) return undefined;
   if (preferences.low_network_mode) return undefined;
 
@@ -133,7 +142,7 @@ export function build_notification_content(
 ): NotificationContent {
   if (!preview) return fallback;
 
-  const icon = sender_icon(preview.domain, preferences);
+  const icon = sender_icon(preview, preferences);
 
   return {
     title: preview.sender,

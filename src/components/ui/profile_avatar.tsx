@@ -45,7 +45,13 @@ import {
   get_avatar_key,
   get_contrast_text,
 } from "@/lib/avatar_color";
-import { PENDING_FAVICON_SRC } from "@/lib/favicon_url";
+import {
+  MIN_SENDER_LOGO_PX,
+  PENDING_FAVICON_SRC,
+  is_api_favicon_url,
+} from "@/lib/favicon_url";
+import { sender_logo_class } from "@/lib/logo_tone";
+import { is_personal_mail_domain } from "@/lib/personal_mail_domains";
 import { get_root_domain, is_official_address } from "@/lib/utils";
 import { use_auth } from "@/contexts/auth_context";
 import { use_preferences } from "@/contexts/preferences_context";
@@ -199,7 +205,8 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   }
 
   const is_aster_domain = ASTER_DOMAINS.has(domain);
-  const is_ghost_domain = domain === GHOST_DOMAIN;
+  const is_letters_only_domain =
+    domain === GHOST_DOMAIN || is_personal_mail_domain(domain);
 
   const cached_favicon_src = use_favicon_src(
     domain,
@@ -208,7 +215,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       !!domain &&
       !is_aster_mail &&
       !is_aster_domain &&
-      !is_ghost_domain,
+      !is_letters_only_domain,
   );
 
   const favicon_eligible =
@@ -217,7 +224,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     !!domain &&
     !is_aster_mail &&
     !is_aster_domain &&
-    !is_ghost_domain &&
+    !is_letters_only_domain &&
     !is_icon_failed(domain);
   const [favicon_wait_expired, set_favicon_wait_expired] = useState<
     string | null
@@ -242,7 +249,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       !domain ||
       is_aster_mail ||
       is_aster_domain ||
-      is_ghost_domain ||
+      is_letters_only_domain ||
       ddg_logo_error ||
       is_icon_failed(domain)
     )
@@ -255,7 +262,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
     domain,
     is_aster_mail,
     is_aster_domain,
-    is_ghost_domain,
+    is_letters_only_domain,
     ddg_logo_error,
     cached_favicon_src,
   ]);
@@ -314,21 +321,14 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   const is_favicon_source =
     (!use_contact_photo_src &&
       (actual_src?.startsWith("blob:") ||
-        actual_src?.includes("/api/images/v1/favicon/") ||
+        is_api_favicon_url(actual_src) ||
         actual_src?.includes("/proxy?url="))) ??
     false;
 
   const is_local_logo_source = actual_src === mail_logo_url;
   const is_domain_logo = !!ddg_logo_url && actual_src === ddg_logo_url;
   const logo_look = use_favicon_look(is_domain_logo ? domain : "");
-  const logo_tone = logo_look?.tone;
-  const logo_look_class = !is_domain_logo
-    ? ""
-    : logo_tone === "dark" || logo_tone === "light"
-      ? `sender_logo_${logo_tone}`
-      : logo_look && logo_look.fill > 100
-        ? `sender_logo_fill_${logo_look.fill}`
-        : "";
+  const logo_look_class = is_domain_logo ? sender_logo_class(logo_look) : "";
 
   const profile_hex =
     profile_color || (is_current_user ? user?.profile_color : undefined);
@@ -348,7 +348,10 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       const img = e.currentTarget;
 
       if (is_favicon_source) {
-        if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
+        if (
+          !is_local_logo_source &&
+          Math.min(img.naturalWidth, img.naturalHeight) < MIN_SENDER_LOGO_PX
+        ) {
           if (domain) mark_icon_failed(domain);
           set_ddg_logo_error(true);
 
@@ -362,7 +365,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       mark_source_loaded(img.src);
       set_img_loaded(true);
     },
-    [is_favicon_source, domain, low_network],
+    [is_favicon_source, is_local_logo_source, domain, low_network],
   );
 
   const show_placeholder = !img_loaded && !loaded_sources.has(actual_src ?? "");

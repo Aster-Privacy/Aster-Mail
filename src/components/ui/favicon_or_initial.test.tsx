@@ -72,7 +72,7 @@ afterEach(() => {
 describe("FaviconOrInitial", () => {
   it("shows the initial while a same-origin favicon loads", () => {
     const container = render(
-      <FaviconOrInitial initial="S" src="/api/images/v1/favicon/shop.example" />,
+      <FaviconOrInitial initial="S" src="/api/images/v2/favicon/shop.example" />,
     );
 
     expect(image_sources(container)).toEqual([]);
@@ -82,7 +82,7 @@ describe("FaviconOrInitial", () => {
   it("shows the cookieless blob instead of the api url", () => {
     loaded.value = "blob:local/shop";
     const container = render(
-      <FaviconOrInitial initial="S" src="/api/images/v1/favicon/shop.example" />,
+      <FaviconOrInitial initial="S" src="/api/images/v2/favicon/shop.example" />,
     );
 
     expect(image_sources(container)).toEqual(["blob:local/shop"]);
@@ -93,7 +93,7 @@ describe("FaviconOrInitial", () => {
     const container = render(
       <FaviconOrInitial
         initial="S"
-        src="https://app.astermail.org/api/images/v1/favicon/shop.example"
+        src="https://app.astermail.org/api/images/v2/favicon/shop.example"
       />,
     );
 

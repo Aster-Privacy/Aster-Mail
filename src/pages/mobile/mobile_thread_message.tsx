@@ -110,6 +110,7 @@ import {
 } from "@/components/email/plain_view";
 import { use_plain_view_override } from "@/components/email/plain_view_store";
 import { ForwardedViaLine } from "@/components/email/shared/forwarded_via_line";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 interface SanitizeJob {
   ready?: SanitizeResult;
@@ -148,7 +149,7 @@ export function MobileThreadMessage(
   props: Parameters<typeof MobileThreadMessageContent>[0],
 ) {
   return (
-    <SenderLogoBoundary allowed={props.message.is_spam !== true}>
+    <SenderLogoBoundary allowed={sender_logo_auth_ok(props.message)}>
       <MobileThreadMessageContent {...props} />
     </SenderLogoBoundary>
   );

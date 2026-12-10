@@ -20,8 +20,13 @@
 //
 import { ignore_error } from "@/lib/ignore_error";
 
-const STORAGE_KEY = "aster_icon_cache_v10";
-const RETIRED_STORAGE_KEYS: readonly string[] = ["aster_icon_cache_v9"];
+export const ICON_CACHE_STORAGE_KEY = "aster_icon_cache_v11";
+export const RETIRED_ICON_CACHE_STORAGE_KEYS: readonly string[] = [
+  "aster_icon_cache_v10",
+  "aster_icon_cache_v9",
+];
+const STORAGE_KEY = ICON_CACHE_STORAGE_KEY;
+const RETIRED_STORAGE_KEYS = RETIRED_ICON_CACHE_STORAGE_KEYS;
 const OK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const FAIL_TTL_MS = 6 * 60 * 60 * 1000;
 const MIN_FAIL_TTL_MS = 60 * 1000;
@@ -40,7 +45,19 @@ function entry_ttl(entry: StoredEntry): number {
 
 const memory_cache = new Map<string, StoredEntry>();
 
+function remove_retired_keys(): void {
+  for (const key of RETIRED_STORAGE_KEYS) {
+    try {
+      localStorage.removeItem(key);
+    } catch (caught) {
+      ignore_error("lib/icon_cache:remove_retired_keys", caught);
+    }
+  }
+}
+
 function load_from_storage(): void {
+  remove_retired_keys();
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
 

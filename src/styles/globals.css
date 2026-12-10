@@ -163,7 +163,7 @@
   --accent-blue-hover: #2563eb;
   --avatar-bg: #e5e7eb;
   --avatar-text: #565d6b;
-  --avatar-logo-light-bg: #f4f4f5;
+  --avatar-logo-plate-bg: #ffffff;
   --avatar-logo-dark-bg: #3f3f46;
   --indicator-bg: #ffffff;
   --indicator-border: #e8e8e8;
@@ -4491,17 +4491,17 @@ input:-webkit-autofill:active {
   color: var(--accent-color);
 }
 
-.dark .sender_logo_dark {
-  background-color: var(--avatar-logo-light-bg) !important;
+.sender_logo_plate {
+  background-color: var(--avatar-logo-plate-bg) !important;
 }
 
 html:not(.dark) .sender_logo_light {
   background-color: var(--avatar-logo-dark-bg) !important;
 }
 
-.dark .sender_logo_dark > img,
-html:not(.dark) .sender_logo_light > img {
-  padding: 10%;
+.sender_logo_plate > img,
+.sender_logo_light > img {
+  padding: 12%;
   border-radius: 9999px;
 }
 

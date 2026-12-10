@@ -76,7 +76,7 @@ vi.mock("@/hooks/email_list_helpers", () => ({
 }));
 
 vi.mock("@/lib/favicon_url", () => ({
-  get_favicon_url: (domain: string) => `/api/images/v1/favicon/${domain}`,
+  get_favicon_url: (domain: string) => `/api/images/v2/favicon/${domain}`,
 }));
 
 vi.mock("@/services/api/mail", () => ({
@@ -167,7 +167,7 @@ describe("email notification manager sender preview", () => {
     expect(last_options()).toMatchObject({
       title: "Example Shop",
       body: "Your order has shipped",
-      icon: "/api/images/v1/favicon/example.com",
+      icon: "/api/images/v2/favicon/example.com",
       data: { email_id: "m-shop" },
     });
   });

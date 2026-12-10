@@ -36,9 +36,8 @@ vi.mock("@/lib/icon_cache", () => ({
   is_icon_failed: () => false,
 }));
 
-const { get_favicon_url, PENDING_FAVICON_SRC } = await import(
-  "./favicon_url"
-);
+const { get_favicon_url, is_api_favicon_url, PENDING_FAVICON_SRC } =
+  await import("./favicon_url");
 const { build_merged_preferences, DEFAULT_PREFERENCES } = await import(
   "@/services/api/preferences"
 );
@@ -83,7 +82,47 @@ describe("company logos", () => {
     (await logo_switch()).set_sender_logos_enabled(true);
 
     expect(get_favicon_url("shop.example")).toBe(
-      "/api/images/v1/favicon/shop.example",
+      "/api/images/v2/favicon/shop.example",
     );
+  });
+});
+
+describe("logo requests by sender domain", () => {
+  it("asks the server for the larger logo route", async () => {
+    (await logo_switch()).set_sender_logos_enabled(true);
+
+    expect(get_favicon_url("shop.example")).toBe(
+      "/api/images/v2/favicon/shop.example",
+    );
+  });
+
+  it("never asks for a logo for personal mail providers", async () => {
+    (await logo_switch()).set_sender_logos_enabled(true);
+
+    for (const domain of [
+      "gmail.com",
+      "mail.gmail.com",
+      "hotmail.co.uk",
+      "yahoo.co.jp",
+      "outlook.fr",
+      "gmx.de",
+      "astermail.org",
+    ]) {
+      expect(get_favicon_url(domain)).toBe(PENDING_FAVICON_SRC);
+    }
+  });
+
+  it("recognizes cached logos from both the old and the new route", () => {
+    expect(is_api_favicon_url("/api/images/v2/favicon/shop.example")).toBe(
+      true,
+    );
+    expect(is_api_favicon_url("/api/images/v1/favicon/shop.example")).toBe(
+      true,
+    );
+    expect(
+      is_api_favicon_url("https://app.astermail.org/api/images/v2/favicon/a.b"),
+    ).toBe(true);
+    expect(is_api_favicon_url("blob:local/favicon")).toBe(false);
+    expect(is_api_favicon_url(null)).toBe(false);
   });
 });

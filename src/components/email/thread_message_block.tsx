@@ -273,7 +273,7 @@ export function ThreadMessageBlock(
     content: React.ReactNode,
     reply: React.ReactNode = null,
   ) => (
-    <SenderLogoBoundary allowed={message.is_spam !== true}>
+    <SenderLogoBoundary allowed={sender_logo_auth_ok(message)}>
       <div ref={island_ref} className="overflow-hidden">
         {content}
         {reply}
@@ -1117,3 +1117,4 @@ export type {
   ThreadMessagesListRef,
   ThreadExpandState,
 } from "./thread_messages_list";
+import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
