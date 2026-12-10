@@ -254,6 +254,7 @@ export function use_email_viewer({
   on_edit_draft,
   use_refresh_listener = false,
   grouped_email_ids,
+  keep_open_on_unread = false,
 }: UseEmailViewerOptions) {
   const on_dismiss_ref = useRef(on_dismiss);
 
@@ -430,6 +431,7 @@ export function use_email_viewer({
     set_thread_draft,
     set_view_source_message,
     on_dismiss,
+    keep_open_on_unread,
     on_advance,
     on_reply,
     on_forward,
