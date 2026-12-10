@@ -190,6 +190,12 @@ async function flush(ms = 0): Promise<void> {
   });
 }
 
+async function flush_until(check: () => boolean): Promise<void> {
+  for (let attempt = 0; attempt < 100 && !check(); attempt += 1) {
+    await flush(20);
+  }
+}
+
 function radio(label: string): HTMLElement {
   return Array.from(
     document.querySelectorAll<HTMLElement>('[role="radio"]'),
@@ -227,7 +233,9 @@ describe("BlockSenderDialogHost", () => {
     h.found = [{ id: "m1" }, { id: "m2" }];
 
     void open_block_sender_dialog({ email: "News@Shop.Example" });
-    await flush(50);
+    await flush_until(() =>
+      Boolean(document.body.textContent?.includes("Also move 2 existing")),
+    );
 
     expect(document.querySelector("h2")?.textContent).toBe(
       "Block news@shop.example?",
