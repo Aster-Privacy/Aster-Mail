@@ -170,6 +170,17 @@ export function purify_outgoing_html(html: string): string {
   });
 }
 
+export function purify_quoted_editor_html(html: string): string {
+  if (!html || typeof html !== "string") return "";
+
+  return DOMPurify.sanitize(html, {
+    ADD_ATTR: ["target"],
+    ALLOW_DATA_ATTR: true,
+    ALLOWED_URI_REGEXP: OUTGOING_URI_REGEXP,
+    FORCE_BODY: true,
+  });
+}
+
 export function sanitize_outgoing_html(html: string): string {
   if (!html || typeof html !== "string") return "";
 
