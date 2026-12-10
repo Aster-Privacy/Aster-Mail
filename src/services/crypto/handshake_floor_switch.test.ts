@@ -61,6 +61,7 @@ import {
 } from "./x3dh";
 
 const PEER = "peer@astermail.org";
+const PQ_KEY = btoa(String.fromCharCode(...new Uint8Array(1184).fill(3)));
 
 function floor_of(
   x3dh_version: number,
@@ -92,10 +93,42 @@ beforeEach(() => {
 });
 
 describe("remembered version taken from a bundle with the switch off", () => {
-  it("keeps the advertised version of any covered bundle", () => {
-    expect(remembered_x3dh_from_bundle(unbound, true)).toBe(5);
-    expect(remembered_x3dh_from_bundle({ ...unbound, x3dh_max_version: 3 }, true)).toBe(3);
+  it("remembers no number the account signature does not cover", () => {
+    expect(remembered_x3dh_from_bundle(unbound, true)).toBeNull();
+    expect(
+      remembered_x3dh_from_bundle({ ...unbound, x3dh_max_version: 3 }, true),
+    ).toBeNull();
     expect(remembered_x3dh_from_bundle(bound, true)).toBe(5);
+  });
+
+  it("remembers a transcript bound handshake for a signed post-quantum identity", () => {
+    for (const x3dh_max_version of [2, 3, 4, 5]) {
+      expect(
+        remembered_x3dh_from_bundle(
+          { ...unbound, x3dh_max_version, pq_kem_public_key: PQ_KEY },
+          true,
+        ),
+      ).toBe(2);
+    }
+  });
+
+  it("leaves a legacy recipient without a remembered version", () => {
+    expect(
+      remembered_x3dh_from_bundle(
+        { ...unbound, x3dh_max_version: 1, pq_kem_public_key: PQ_KEY },
+        true,
+      ),
+    ).toBeNull();
+    expect(
+      remembered_x3dh_from_bundle(
+        {
+          ...unbound,
+          x3dh_max_version: undefined,
+          pq_kem_public_key: PQ_KEY,
+        },
+        true,
+      ),
+    ).toBeNull();
   });
 
   it("remembers nothing for a bundle the signature does not cover", () => {
@@ -320,5 +353,34 @@ describe("remembered handshake floor switch on", () => {
     expect(() => enforce_started_handshake_floor(PEER, 4, 4)).not.toThrow();
     expect(() => enforce_started_handshake_floor(PEER, 1, null)).not.toThrow();
     expect(() => enforce_started_handshake_floor(PEER, 5, 9)).not.toThrow();
+  });
+});
+
+describe("contact with a lower bundle while the own report is below account bound", () => {
+  const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
+
+  it("continues without an event or a refusal in both switch states", () => {
+    for (const enforced of [false, true]) {
+      h.enforced = enforced;
+
+      const ceiling = verified_handshake_ceiling(PEER, 5, capped, true, false);
+
+      expect(ceiling).toBe(3);
+      expect(() =>
+        enforce_started_handshake_floor(PEER, 3, ceiling),
+      ).not.toThrow();
+    }
+
+    expect(h.events).toEqual([]);
+  });
+
+  it("records the event once the own report is account bound", () => {
+    expect(verified_handshake_ceiling(PEER, 5, capped, true, true)).toBe(4);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
+  it("keeps the remembered version for an account bound bundle", () => {
+    expect(verified_handshake_ceiling(PEER, 5, bound, true, false)).toBe(5);
+    expect(h.events).toEqual([]);
   });
 });

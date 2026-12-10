@@ -1,0 +1,121 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { sha256 } from "@noble/hashes/sha2.js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  owner: "user-1" as string | null,
+  identity_public: null as string | null,
+}));
+
+vi.mock("@/services/crypto/memory_key_store", async (original) => ({
+  ...(await original<typeof import("@/services/crypto/memory_key_store")>()),
+  get_vault_owner_id: () => h.owner,
+  get_vault_from_memory: () =>
+    h.identity_public ? { ratchet_identity_public: h.identity_public } : null,
+}));
+
+import { report_envelope_capability_if_due } from "@/services/crypto/envelope_capability";
+import { is_account_bound_reported } from "@/services/crypto/handshake_keys/own_version_report";
+
+function identity(fill: number): { public_key: string; fingerprint: string } {
+  const point = new Uint8Array(65).fill(fill);
+
+  point[0] = 4;
+
+  return {
+    public_key: btoa(String.fromCharCode(...point)),
+    fingerprint: btoa(String.fromCharCode(...sha256(point))),
+  };
+}
+
+async function report(
+  user_id: string,
+  fingerprint: string,
+  published: boolean,
+  success = true,
+) {
+  await report_envelope_capability_if_due(user_id, true, {
+    now: () => Date.now(),
+    new_client_id: () => "client",
+    read: (key) => localStorage.getItem(key),
+    write: (key, value) => localStorage.setItem(key, value),
+    post: async () => ({
+      success,
+      min_supported_marker: 4,
+      pq_hybrid_enabled: true,
+      identity_verified: true,
+      pq_identity_attested: true,
+    }),
+    platform: () => "web",
+    identity_fingerprint: async () => fingerprint,
+    pq_identity_fingerprint: async () => null,
+    one_time_prekeys_readable: async () => true,
+    account_bound_published: async () => published,
+  });
+}
+
+const own = identity(9);
+
+beforeEach(() => {
+  localStorage.clear();
+  h.owner = "user-1";
+  h.identity_public = own.public_key;
+});
+
+describe("own account bound report", () => {
+  it("is missing until a report went through", async () => {
+    expect(is_account_bound_reported()).toBe(false);
+
+    await report("user-1", own.fingerprint, true, false);
+    expect(is_account_bound_reported()).toBe(false);
+  });
+
+  it("does not count a lower report", async () => {
+    await report("user-1", own.fingerprint, false);
+    expect(is_account_bound_reported()).toBe(false);
+  });
+
+  it("counts an account bound report for the current keys", async () => {
+    await report("user-1", own.fingerprint, true);
+    expect(is_account_bound_reported()).toBe(true);
+  });
+
+  it("does not count a report for older keys or another account", async () => {
+    await report("user-1", identity(8).fingerprint, true);
+    expect(is_account_bound_reported()).toBe(false);
+
+    await report("user-1", own.fingerprint, true);
+    h.owner = "user-2";
+    expect(is_account_bound_reported()).toBe(false);
+  });
+
+  it("is missing without an account or keys in memory", async () => {
+    await report("user-1", own.fingerprint, true);
+
+    h.owner = null;
+    expect(is_account_bound_reported()).toBe(false);
+
+    h.owner = "user-1";
+    h.identity_public = null;
+    expect(is_account_bound_reported()).toBe(false);
+  });
+});

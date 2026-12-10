@@ -31,9 +31,12 @@ import {
   bundle_advertises_account_binding,
   HANDSHAKE_DOWNGRADE_ERROR,
   minimum_x3dh_version,
+  signed_bundle_x3dh_floor,
   X3DH_READ_VERSION_MAX,
   X3DH_VERSION_ACCOUNT_BOUND,
+  X3DH_VERSION_MAX,
   X3DH_VERSION_ONE_TIME_BOUND,
+  X3DH_VERSION_TRANSCRIPT_BOUND,
   type PrekeyBundle,
 } from "./x3dh";
 
@@ -47,9 +50,13 @@ export class HandshakeFloorRefusedError extends KeyPinUnavailableError {
   }
 }
 
+export function send_handshake_floor(floor: PeerDowngradeFloor): number {
+  return floor.x3dh_send_floor ?? floor.x3dh_version;
+}
+
 export function holds_handshake_floor(floor: PeerDowngradeFloor): boolean {
   return (
-    floor.x3dh_version >= X3DH_VERSION_ACCOUNT_BOUND ||
+    send_handshake_floor(floor) >= X3DH_VERSION_ACCOUNT_BOUND ||
     floor.pq_seen ||
     floor.pq_signed_seen
   );
@@ -109,6 +116,7 @@ export function verified_handshake_ceiling(
   remembered: number,
   bundle: PrekeyBundle,
   verified_by_pin: boolean,
+  own_report_account_bound: boolean = true,
 ): number {
   if (
     !verified_by_pin ||
@@ -117,6 +125,8 @@ export function verified_handshake_ceiling(
   ) {
     return remembered;
   }
+
+  if (!own_report_account_bound) return X3DH_VERSION_MAX;
 
   record_peer_identity_event(peer, "downgraded");
 
@@ -131,15 +141,21 @@ export function remembered_x3dh_from_bundle(
   bundle: PrekeyBundle,
   covers_pq: boolean,
 ): number | null {
-  if (!is_remembered_handshake_floor_enforced()) {
-    return covers_pq ? (bundle.x3dh_max_version ?? null) : null;
+  if (
+    !covers_pq ||
+    typeof bundle.x3dh_max_version !== "number" ||
+    bundle.x3dh_max_version < X3DH_VERSION_TRANSCRIPT_BOUND
+  ) {
+    return null;
   }
 
-  if (!covers_pq || typeof bundle.x3dh_max_version !== "number") return null;
-
-  return bundle_advertises_account_binding(bundle)
-    ? bundle.x3dh_max_version
-    : null;
+  return signed_bundle_x3dh_floor(
+    bundle,
+    covers_pq,
+    bundle_advertises_account_binding(bundle)
+      ? X3DH_VERSION_ACCOUNT_BOUND
+      : null,
+  );
 }
 
 export function enforce_started_handshake_floor(

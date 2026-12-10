@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { EncryptedVault } from "../key_manager_core";
+import type { PeerDowngradeFloor } from "../ratchet_identity_pin";
 
 import { verify_ratchet_prekey_bundle_detailed } from "../key_manager_pgp";
 import {
@@ -28,7 +29,12 @@ import {
   type HandshakeBinding,
   type PrekeyBundle,
 } from "../x3dh";
+import {
+  send_handshake_floor,
+  verified_handshake_ceiling,
+} from "../handshake_version_memory";
 
+import { is_account_bound_reported } from "./own_version_report";
 import {
   fingerprint_to_hex,
   own_owner_fingerprint,
@@ -115,13 +121,28 @@ export function same_published_bundle(
   );
 }
 
+export function send_handshake_ceiling(
+  peer: string,
+  floor: PeerDowngradeFloor,
+  bundle: PrekeyBundle,
+  verified_by_pin: boolean,
+): number {
+  return verified_handshake_ceiling(
+    peer,
+    send_handshake_floor(floor),
+    bundle,
+    verified_by_pin,
+    is_account_bound_reported(),
+  );
+}
+
+export { note_started_handshake } from "./completed_handshake";
 export {
   note_handshake_downgrade,
   note_stripped_lane_pq,
   refuse_classical_fallback,
   settle_rejected_bundle,
   started_without_one_time_prekey,
-  verified_handshake_ceiling,
   remembered_x3dh_from_bundle,
   enforce_started_handshake_floor,
 } from "../handshake_version_memory";

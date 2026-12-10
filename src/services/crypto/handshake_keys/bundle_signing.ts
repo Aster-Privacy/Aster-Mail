@@ -183,15 +183,15 @@ export function note_account_bound_upload(
   }
 }
 
-function identity_marker(identity_public: string): string {
+export function identity_marker(identity_public: string): string {
   return array_to_base64(sha256(base64_to_array(identity_public)));
 }
 
 export function mark_account_bound_published(identity_public: string): void {
   try {
     localStorage.setItem(
-      PUBLISHED_STORAGE_KEY,
-      identity_marker(identity_public),
+      `${PUBLISHED_STORAGE_KEY}_${identity_marker(identity_public)}`,
+      "1",
     );
   } catch {
     return;
@@ -204,9 +204,11 @@ export async function is_account_bound_published(): Promise<boolean> {
   if (!is_handshake_v5_advertised() || !identity_public) return false;
 
   try {
+    const marker = identity_marker(identity_public);
+
     return (
-      localStorage.getItem(PUBLISHED_STORAGE_KEY) ===
-      identity_marker(identity_public)
+      localStorage.getItem(`${PUBLISHED_STORAGE_KEY}_${marker}`) === "1" ||
+      localStorage.getItem(PUBLISHED_STORAGE_KEY) === marker
     );
   } catch {
     return false;

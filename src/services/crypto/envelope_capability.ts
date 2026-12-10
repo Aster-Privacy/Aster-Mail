@@ -242,6 +242,17 @@ const default_deps: EnvelopeCapabilityDeps = {
   account_bound_published: current_account_bound_published,
 };
 
+export function last_reported_x3dh(
+  user_id: string,
+  fingerprint: string,
+): number {
+  const fields = (browser_read(LAST_REPORTED_PREFIX + user_id) ?? "").split(
+    "|",
+  );
+
+  return fields[1] === fingerprint ? Number(fields[8] ?? 0) || 0 : 0;
+}
+
 export async function report_envelope_capability_if_due(
   user_id: string,
   force = false,

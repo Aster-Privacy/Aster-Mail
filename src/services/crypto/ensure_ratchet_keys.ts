@@ -58,6 +58,7 @@ import {
 import { recover_ratchet_keys_from_history_locked } from "./vault_key_recovery";
 import { open_vault_for_write, write_vault_merged } from "./vault_cas_write";
 import { published_bundle_needs_resigning } from "./published_signing_key";
+import { is_account_bound_bundle_current } from "./handshake_keys/account_bound_publication";
 import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
   accept_recovered_vault,
@@ -419,7 +420,10 @@ async function published_bundle_matches_vault(
       pq_kem_public_key: vault.ratchet_pq_identity_public ?? null,
     });
 
-    return !needs_resigning;
+    return (
+      !needs_resigning &&
+      (await is_account_bound_bundle_current(vault, email, signature_field))
+    );
   } catch {
     return null;
   }
