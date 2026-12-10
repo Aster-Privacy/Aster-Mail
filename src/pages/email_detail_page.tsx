@@ -20,17 +20,13 @@
 //
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
 
-import { Button } from "@/components/ui/button";
-import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { Sidebar } from "@/components/layout/sidebar";
 import { ComposeManager } from "@/components/compose/compose_manager";
 import { ConfirmationModal } from "@/components/modals/confirmation_modal";
 import { ForwardModal } from "@/components/modals/forward_modal";
 import { ReplyModal } from "@/components/modals/reply_modal";
 import { ViewSourceModal } from "@/components/modals/view_source_modal";
-import { use_should_reduce_motion } from "@/provider";
 import { use_email_detail } from "@/components/email/hooks/use_email_detail";
 import { EmailDetailHeader } from "@/components/email/email_detail/email_detail_header";
 import { EmailDetailBody } from "@/components/email/email_detail/email_detail_body";
@@ -41,8 +37,6 @@ import {
   use_phishing_reported,
 } from "@/components/email/viewer_shared/report_phishing";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
-import { show_toast } from "@/components/toast/simple_toast";
-import { block_sender } from "@/services/api/blocked_senders";
 import { request_settings_target } from "@/components/settings/settings_content_helpers";
 import { set_pending_settings_anchor } from "@/lib/settings_anchor";
 import { read_settings_navigation } from "@/lib/settings_links";
@@ -54,7 +48,6 @@ import { is_spam_reportable } from "@/lib/utils";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 export default function EmailDetailPage() {
-  const reduce_motion = use_should_reduce_motion();
   const { request_spam, spam_confirm_dialog } = use_spam_confirm();
   const { request_block_sender, block_sender_dialog } =
     use_block_sender_confirm();
@@ -103,22 +96,27 @@ export default function EmailDetailPage() {
     on_compose: () => detail.open_compose(),
   });
 
-  const handle_block_sender_confirm = async () => {
-    detail.set_is_block_sender_modal_open(false);
+  const block_modal_open = detail.is_block_sender_modal_open;
+  const set_block_modal_open = detail.set_is_block_sender_modal_open;
+  const block_candidate = detail.email;
 
-    if (!detail.email) return;
+  useEffect(() => {
+    if (!block_modal_open) return;
 
-    const result = await block_sender(
-      detail.email.sender_email,
-      detail.email.sender,
-    );
+    set_block_modal_open(false);
 
-    if (result.data) {
-      show_toast(detail.t("common.sender_blocked"), "success");
-    } else {
-      show_toast(detail.t("errors.failed_to_block_sender"), "error");
-    }
-  };
+    if (!block_candidate) return;
+
+    request_block_sender({
+      sender_email: block_candidate.sender_email,
+      sender_name: block_candidate.sender,
+    });
+  }, [
+    block_modal_open,
+    set_block_modal_open,
+    block_candidate,
+    request_block_sender,
+  ]);
 
   useEffect(() => {
     const handle_navigate = (e: Event) => {
@@ -270,82 +268,6 @@ export default function EmailDetailPage() {
 
       {spam_confirm_dialog}
       {block_sender_dialog}
-
-      <AnimatePresence>
-        {detail.is_block_sender_modal_open && detail.email && (
-          <motion.div
-            key="block-sender-modal"
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            initial={reduce_motion ? false : { opacity: 0 }}
-            transition={{ duration: reduce_motion ? 0 : 0.15 }}
-          >
-            <div
-              className="fixed inset-0 aster_scrim z-50"
-              role="button"
-              tabIndex={0}
-              onClick={() => detail.set_is_block_sender_modal_open(false)}
-              onKeyDown={(e) => {
-                if (e["key"] === "Enter" || e["key"] === " ") {
-                  e.preventDefault();
-                  detail.set_is_block_sender_modal_open(false);
-                }
-              }}
-            />
-            <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm z-50 px-4 sm:px-0">
-              <motion.div
-                animate={{ opacity: 1, scale: 1 }}
-                className="rounded-[var(--aster-radius-floating)] bg-[var(--aster-floating-bg,var(--modal-bg))] shadow-[var(--aster-floating-shadow)] p-4 sm:p-6"
-                exit={{ opacity: 0, scale: 0.95 }}
-                initial={reduce_motion ? false : { opacity: 0, scale: 0.95 }}
-                transition={{ duration: reduce_motion ? 0 : 0.15 }}
-              >
-                <h2 className="mb-4 text-base sm:text-lg font-semibold text-[var(--text-primary)]">
-                  {detail.t("mail.block_sender")}
-                </h2>
-
-                <div className="flex items-center gap-2 sm:gap-3 mb-4 p-2 sm:p-3 rounded-lg bg-[var(--bg-secondary)]">
-                  <ProfileAvatar
-                    use_domain_logo
-                    email={detail.email.sender_email}
-                    name={detail.email.sender}
-                    size="md"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-xs sm:text-sm text-[var(--text-primary)]">
-                      {detail.email.sender}
-                    </p>
-                    <p className="text-xs text-[var(--text-muted)] truncate">
-                      {detail.email.sender_email}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] mb-4 sm:mb-6">
-                  {detail.t("mail.block_sender_spam_warning")}
-                </p>
-
-                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2 sm:justify-end">
-                  <Button
-                    className="w-full sm:w-auto"
-                    variant="outline"
-                    onClick={() => detail.set_is_block_sender_modal_open(false)}
-                  >
-                    {detail.t("common.cancel")}
-                  </Button>
-                  <Button
-                    className="w-full sm:w-auto"
-                    variant="destructive"
-                    onClick={handle_block_sender_confirm}
-                  >
-                    {detail.t("mail.block_sender")}
-                  </Button>
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <ConfirmationModal
         show_dont_ask_again

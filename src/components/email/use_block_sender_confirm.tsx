@@ -18,12 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 
-import { ConfirmModal } from "@/components/email/inbox/inbox_confirmation_dialog";
-import { use_i18n } from "@/lib/i18n/context";
-import { block_sender } from "@/services/api/blocked_senders";
-import { show_toast } from "@/components/toast/simple_toast";
+import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import { is_spam_reportable } from "@/lib/utils";
 
 export interface BlockSenderTarget {
@@ -35,51 +32,20 @@ export interface BlockSenderTarget {
 
 interface BlockSenderConfirmResult {
   request_block_sender: (target: BlockSenderTarget) => void;
-  block_sender_dialog: React.ReactElement;
+  block_sender_dialog: React.ReactElement | null;
 }
 
 export function use_block_sender_confirm(): BlockSenderConfirmResult {
-  const { t } = use_i18n();
-  const [target, set_target] = useState<BlockSenderTarget | null>(null);
-
   const request_block_sender = useCallback((next: BlockSenderTarget) => {
-    if (next.sender_email && is_spam_reportable(next)) set_target(next);
+    if (!next.sender_email || !is_spam_reportable(next)) return;
+
+    void open_block_sender_dialog({
+      email: next.sender_email,
+      name: next.sender_name,
+      system_origin: next.system_origin,
+      is_external: next.is_external,
+    });
   }, []);
 
-  const handle_cancel = useCallback(() => set_target(null), []);
-
-  const handle_confirm = useCallback(async () => {
-    const current = target;
-
-    set_target(null);
-    if (!current) return;
-
-    const result = await block_sender(
-      current.sender_email,
-      current.sender_name,
-    );
-
-    if (result.data) {
-      show_toast(t("common.sender_blocked"), "success");
-    } else {
-      show_toast(t("errors.failed_to_block_sender"), "error");
-    }
-  }, [target, t]);
-
-  const block_sender_dialog = (
-    <ConfirmModal
-      hide_dont_ask
-      confirm_text={t("mail.block_sender")}
-      confirm_variant="destructive"
-      description={t("mail.block_sender_spam_warning")}
-      dont_ask={false}
-      on_cancel={handle_cancel}
-      on_confirm={() => void handle_confirm()}
-      on_dont_ask_change={() => undefined}
-      show={target !== null}
-      title={t("mail.block_sender")}
-    />
-  );
-
-  return { request_block_sender, block_sender_dialog };
+  return { request_block_sender, block_sender_dialog: null };
 }

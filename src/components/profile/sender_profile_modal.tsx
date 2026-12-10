@@ -38,13 +38,13 @@ import {
   ensure_contact_email_index,
   get_cached_contact_id,
 } from "@/services/contact_email_index";
-import { block_sender } from "@/services/api/blocked_senders";
+import { open_block_sender_dialog } from "@/components/modals/block_sender_dialog_host";
 import {
   allow_sender,
   remove_allowed_sender,
   check_allowed_senders,
 } from "@/services/api/allowed_senders";
-import { emit_mail_changed, emit_contacts_changed } from "@/hooks/mail_events";
+import { emit_contacts_changed } from "@/hooks/mail_events";
 import { build_sender_mail_query } from "@/utils/contact_mail_search";
 
 export interface SenderProfileModalProps {
@@ -219,24 +219,13 @@ export function SenderProfileModal({
     if (is_blocking) return;
     set_is_blocking(true);
     try {
-      const result = await block_sender(email, name);
+      const entry = await open_block_sender_dialog({ email, name });
 
-      if (result.data) {
-        show_toast(t("common.blocked_email", { email }), "success");
-        on_close();
-        emit_mail_changed();
-      } else {
-        show_toast(
-          result.error || t("common.something_went_wrong_try_again"),
-          "error",
-        );
-      }
-    } catch {
-      show_toast(t("common.failed_to_block_sender"), "error");
+      if (entry) on_close();
     } finally {
       set_is_blocking(false);
     }
-  }, [email, name, is_blocking, on_close, t]);
+  }, [email, name, is_blocking, on_close]);
 
   const handle_messages_from = useCallback(() => {
     const search_query = build_sender_mail_query(email);

@@ -66,6 +66,7 @@ import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
 import { CreationTokenPrompt } from "@/components/auth/creation_token_prompt";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
+import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
 import {
   show_checkout_cancelled_upgrade,
   use_upgrade_prompt_events,
@@ -713,6 +714,7 @@ function App() {
       </OverlayBoundary>
       <OverlayBoundary reset_key={pathname}>
         <UnsubscribeConfirmationModal />
+        <BlockSenderDialogHost />
       </OverlayBoundary>
       <KeyTrustChangePrompt />
       <PostQuantumSendPrompt />

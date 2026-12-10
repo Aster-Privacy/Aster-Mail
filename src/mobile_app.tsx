@@ -69,6 +69,7 @@ import { CheckoutReturnHandler } from "@/components/common/checkout_return_handl
 import { MobileBillingReturnHandler } from "@/pages/mobile/mobile_billing_return_handler";
 import { MobileDomainOrderReturn } from "@/pages/mobile/mobile_domain_order_return";
 import { UnsubscribeConfirmationModal } from "@/components/modals/unsubscribe_confirmation_modal";
+import { BlockSenderDialogHost } from "@/components/modals/block_sender_dialog_host";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
 import {
   SuspendedPage,
@@ -946,6 +947,7 @@ function MobileApp() {
         <UndoSendContainer is_mobile max_visible={1} position="bottom-center" />
         <UndoSendPreviewModal />
         <UnsubscribeConfirmationModal />
+        <BlockSenderDialogHost />
         <KeyTrustChangePrompt />
         <ErrorBoundary fallback={null}>
           <GuardApprovalHost show_rescue_banner />

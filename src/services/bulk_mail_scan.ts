@@ -155,3 +155,23 @@ export function scan_encrypted_items(
     on_progress,
   );
 }
+
+export function scan_items_outside_trash(
+  signal?: AbortSignal,
+  on_progress?: ScanProgress,
+  item_cap: number = FULL_MAILBOX_ITEM_CAP,
+): Promise<ScanReceivedResult> {
+  return scan_pages(
+    (cursor) =>
+      list_mail_items({
+        item_type: "all",
+        include_spam: true,
+        include_trash: false,
+        limit: SCAN_PAGE_SIZE,
+        ...(cursor ? { cursor } : {}),
+      }),
+    signal,
+    on_progress,
+    item_cap,
+  );
+}
