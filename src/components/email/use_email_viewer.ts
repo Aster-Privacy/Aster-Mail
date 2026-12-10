@@ -94,6 +94,7 @@ import {
   settle_decrypt_success,
 } from "@/services/crypto/decrypt_readiness";
 import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import { arm_load_deadline } from "@/services/load_deadline";
 import { is_crypto_module_load_error } from "@/services/crypto/openpgp_loader";
 import { use_email_viewer_actions } from "@/components/email/email_viewer_actions";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -114,6 +115,11 @@ import {
   keep_unchanged_messages,
   merge_loaded_thread,
 } from "@/components/email/thread_message_merge";
+import {
+  create_thread_partial_relay,
+  pending_besides_opened,
+  show_partial_thread,
+} from "@/components/email/thread_partial_relay";
 import { sync_client } from "@/services/sync_client";
 import { CATCH_UP_WHILE_LIVE_MS } from "@/services/sync_timing";
 import { use_thread_decrypt_hold } from "@/hooks/use_thread_decrypt_hold";
@@ -272,6 +278,11 @@ export function use_email_viewer({
 
   use_close_when_folder_locked(mail_item, () => on_dismiss_ref.current());
   const [is_loading, set_is_loading] = useState(true);
+  const is_loading_ref = useRef(true);
+
+  useEffect(() => {
+    is_loading_ref.current = is_loading;
+  }, [is_loading]);
   const [error, set_error] = useState<string | null>(null);
   const [decrypt_failure, set_decrypt_failure] = useState<{
     id: string;
@@ -515,6 +526,7 @@ export function use_email_viewer({
       return;
     }
     let cancelled = false;
+    let disarm_load_deadline = () => {};
 
     const commit_preloaded = (preloaded: PreloadedEmail) => {
       set_email(build_preloaded_email(preloaded));
@@ -612,6 +624,12 @@ export function use_email_viewer({
         set_committed_email_id(null);
         was_preloaded_ref.current = false;
         thread_sanitized_ref.current = new Map();
+        is_loading_ref.current = true;
+        disarm_load_deadline = arm_load_deadline(() => {
+          if (cancelled || !is_loading_ref.current) return;
+          set_error(t("common.failed_to_load_email"));
+          set_is_loading(false);
+        });
       }
 
       const preloaded =
@@ -814,9 +832,11 @@ export function use_email_viewer({
 
       const should_load_thread =
         preferences.conversation_grouping !== false && !!item.thread_token;
+      const thread_partial = create_thread_partial_relay();
       const thread_options = {
         is_trashed: !!item.is_trashed,
         is_spam: !!item.is_spam,
+        on_partial: thread_partial.report,
       };
       const request_thread = (our_email?: string) =>
         fetch_and_decrypt_thread_messages(
@@ -1111,12 +1131,28 @@ export function use_email_viewer({
           set_pending_thread_count(
             Math.max(0, (item.thread_message_count ?? 1) - 1),
           );
+          disarm_load_deadline();
+          set_error(null);
           set_is_loading(false);
           set_committed_email_id(email_id);
+          thread_partial.attach((progress) => {
+            if (cancelled) return;
+            set_thread_messages((prev) =>
+              keep_unchanged_messages(
+                prev,
+                show_partial_thread(prev, progress, single_message),
+              ),
+            );
+            set_pending_thread_count(
+              pending_besides_opened(progress, single_message.id),
+            );
+          });
         }
 
         const thread_result = await (early_thread_request ??
           request_thread(user_email));
+
+        thread_partial.detach();
 
         if (!cancelled && thread_result) {
           note_newest_page(thread_result.older_cursor, email_id);
@@ -1164,6 +1200,8 @@ export function use_email_viewer({
       }
 
       if (!cancelled) {
+        disarm_load_deadline();
+        if (!reloading_same_email) set_error(null);
         set_is_loading(false);
         set_committed_email_id(email_id);
         loaded_email_id_ref.current = email_id;
@@ -1211,6 +1249,7 @@ export function use_email_viewer({
 
     return () => {
       cancelled = true;
+      disarm_load_deadline();
       if (mark_as_read_timeout.current !== null) {
         window.clearTimeout(mark_as_read_timeout.current);
         mark_as_read_timeout.current = null;
