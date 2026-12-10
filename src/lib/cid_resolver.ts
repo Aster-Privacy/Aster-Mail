@@ -174,6 +174,103 @@ export function extract_cid_references(html: string): string[] {
 
 const UNSAFE_RESOLVED_URL = /["'<>\s]/;
 
+const CID_ATTRIBUTE_NAMES = CID_ATTRIBUTES.split("|");
+
+const CID_SRCSET_ATTRIBUTE_NAMES = CID_SRCSET_ATTRIBUTES.split("|");
+
+const FULL_DOCUMENT_TAG = /<(?:html|head|body)[\s>/]/i;
+
+interface ParsedMarkup {
+  elements: Element[];
+  serialize: () => string;
+}
+
+function parse_markup(html: string): ParsedMarkup {
+  if (FULL_DOCUMENT_TAG.test(html) && typeof DOMParser !== "undefined") {
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+
+    return {
+      elements: Array.from(parsed.documentElement.querySelectorAll("*")).concat(
+        parsed.documentElement,
+      ),
+      serialize: () => parsed.documentElement.outerHTML,
+    };
+  }
+
+  const template = document.createElement("template");
+
+  template.innerHTML = html;
+
+  return {
+    elements: Array.from(template.content.querySelectorAll("*")),
+    serialize: () => template.innerHTML,
+  };
+}
+
+interface CidAttributeEditor {
+  attribute: (value: string) => string | null;
+  srcset: (value: string) => string | null;
+  css: (css: string) => string;
+}
+
+function edit_cid_markup(html: string, editor: CidAttributeEditor): string {
+  if (!html || typeof document === "undefined") return html;
+
+  const markup = parse_markup(html);
+
+  let changed = false;
+
+  for (const element of markup.elements) {
+    for (const name of CID_ATTRIBUTE_NAMES) {
+      const value = element.getAttribute(name);
+
+      if (value === null) continue;
+
+      const next = editor.attribute(value);
+
+      if (next !== null && next !== value) {
+        element.setAttribute(name, next);
+        changed = true;
+      }
+    }
+
+    for (const name of CID_SRCSET_ATTRIBUTE_NAMES) {
+      const value = element.getAttribute(name);
+
+      if (value === null) continue;
+
+      const next = editor.srcset(value);
+
+      if (next !== null && next !== value) {
+        element.setAttribute(name, next);
+        changed = true;
+      }
+    }
+
+    const style = element.getAttribute("style");
+
+    if (style !== null) {
+      const next = editor.css(style);
+
+      if (next !== style) {
+        element.setAttribute("style", next);
+        changed = true;
+      }
+    }
+
+    if (element.localName === "style" && element.textContent) {
+      const next = editor.css(element.textContent);
+
+      if (next !== element.textContent) {
+        element.textContent = next;
+        changed = true;
+      }
+    }
+  }
+
+  return changed ? markup.serialize() : html;
+}
+
 export function replace_cid_reference(
   html: string,
   cid: string,
@@ -181,81 +278,118 @@ export function replace_cid_reference(
 ): string {
   if (UNSAFE_RESOLVED_URL.test(url)) return html;
 
-  const escaped = escape_regexp(cid);
+  const target = `cid:${cid}`.toLowerCase();
+  const css_pattern = cid_css_url_pattern(escape_regexp(cid));
 
-  return html
-    .replace(
-      cid_attribute_pattern(escaped),
-      (_match, attribute: string, quote: string) =>
-        `${attribute}=${quote}${url}${quote}`,
-    )
-    .replace(
-      cid_css_url_pattern(escaped),
-      (_match, quote: string) => `url(${quote}${url}${quote})`,
-    )
-    .replace(
-      cid_srcset_pattern(),
-      (match, attribute: string, quote: string, value: string) => {
-        const candidates = parse_srcset(value);
-        let changed = false;
+  return edit_cid_markup(html, {
+    attribute: (value) => (value.toLowerCase() === target ? url : null),
+    srcset: (value) => {
+      const candidates = parse_srcset(value);
+      let changed = false;
 
-        const rebuilt = candidates.map((candidate) => {
-          const candidate_id = candidate_cid(candidate.url);
+      const rebuilt = candidates.map((candidate) => {
+        const candidate_id = candidate_cid(candidate.url);
 
-          if (candidate_id === null) return candidate;
+        if (candidate_id === null) return candidate;
 
-          if (candidate_id.toLowerCase() !== cid.toLowerCase()) {
-            return candidate;
-          }
+        if (candidate_id.toLowerCase() !== cid.toLowerCase()) {
+          return candidate;
+        }
 
-          changed = true;
+        changed = true;
 
-          return { url, descriptor: candidate.descriptor };
-        });
+        return { url, descriptor: candidate.descriptor };
+      });
 
-        if (!changed) return match;
-
-        return `${attribute}=${quote}${serialize_srcset(rebuilt)}${quote}`;
-      },
-    );
+      return changed ? serialize_srcset(rebuilt) : null;
+    },
+    css: (css) =>
+      css.replace(
+        css_pattern,
+        (_match, quote: string) => `url(${quote}${url}${quote})`,
+      ),
+  });
 }
 
 export function strip_unresolved_cid_references(
   html: string,
   pending = false,
 ): string {
-  const marker = pending ? ` data-cid-pending="1"` : "";
+  if (!html || typeof document === "undefined") return html;
 
-  return html
-    .replace(
-      new RegExp(
-        `\\b(${CID_ATTRIBUTES})\\s*=\\s*(["'])[^"']*cid:[^"']*\\2`,
-        "gi",
-      ),
-      (_match, attribute: string, quote: string) =>
-        `${attribute}=${quote}${TRANSPARENT_GIF}${quote}${marker}`,
-    )
-    .replace(
-      cid_srcset_pattern(),
-      (match, attribute: string, quote: string, value: string) => {
-        const candidates = parse_srcset(value);
+  const css_pattern = cid_css_url_pattern(`[^"')\\s]+`);
+  const pending_elements: Element[] = [];
 
-        if (!candidates.some(({ url }) => candidate_cid(url) !== null)) {
-          return match;
-        }
+  const markup = parse_markup(html);
 
-        const kept = candidates.filter(
-          ({ url }) => candidate_cid(url) === null,
-        );
+  let changed = false;
 
-        if (kept.length === 0) {
-          return `${attribute}=${quote}${TRANSPARENT_GIF}${quote}${marker}`;
-        }
+  for (const element of markup.elements) {
+    let stripped = false;
 
-        return `${attribute}=${quote}${serialize_srcset(kept)}${quote}${marker}`;
-      },
-    )
-    .replace(cid_css_url_pattern(`[^"')\\s]+`), `url(${TRANSPARENT_GIF})`);
+    for (const name of CID_ATTRIBUTE_NAMES) {
+      const value = element.getAttribute(name);
+
+      if (value === null || !value.toLowerCase().includes("cid:")) continue;
+
+      element.setAttribute(name, TRANSPARENT_GIF);
+      stripped = true;
+    }
+
+    for (const name of CID_SRCSET_ATTRIBUTE_NAMES) {
+      const value = element.getAttribute(name);
+
+      if (value === null) continue;
+
+      const candidates = parse_srcset(value);
+
+      if (!candidates.some(({ url }) => candidate_cid(url) !== null)) continue;
+
+      const kept = candidates.filter(({ url }) => candidate_cid(url) === null);
+
+      element.setAttribute(
+        name,
+        kept.length === 0 ? TRANSPARENT_GIF : serialize_srcset(kept),
+      );
+      stripped = true;
+    }
+
+    const style = element.getAttribute("style");
+
+    if (style !== null) {
+      const next = style.replace(css_pattern, `url(${TRANSPARENT_GIF})`);
+
+      if (next !== style) {
+        element.setAttribute("style", next);
+        changed = true;
+      }
+    }
+
+    if (element.localName === "style" && element.textContent) {
+      const next = element.textContent.replace(
+        css_pattern,
+        `url(${TRANSPARENT_GIF})`,
+      );
+
+      if (next !== element.textContent) {
+        element.textContent = next;
+        changed = true;
+      }
+    }
+
+    if (stripped) {
+      changed = true;
+      pending_elements.push(element);
+    }
+  }
+
+  if (pending) {
+    for (const element of pending_elements) {
+      element.setAttribute("data-cid-pending", "1");
+    }
+  }
+
+  return changed ? markup.serialize() : html;
 }
 
 const is_comma_code = char_set_predicate(",");
