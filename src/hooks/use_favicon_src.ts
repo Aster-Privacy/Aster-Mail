@@ -31,9 +31,7 @@ import {
   is_valid_favicon_domain,
   is_api_favicon_url,
   api_favicon_domain,
-  MIN_SENDER_LOGO_PX,
 } from "@/lib/favicon_url";
-import { read_image_size } from "@/lib/logo_tone";
 import {
   adopt_favicon_blob,
   get_favicon_object_url,
@@ -111,16 +109,6 @@ function is_rate_limited(domain: string): boolean {
   return false;
 }
 
-async function is_large_enough(domain: string, blob: Blob): Promise<boolean> {
-  const size = await read_image_size(blob);
-
-  if (!size) return true;
-  if (Math.min(size.width, size.height) >= MIN_SENDER_LOGO_PX) return true;
-  mark_icon_failed(domain);
-
-  return false;
-}
-
 function load_cookieless_favicon(
   domain: string,
   url: string,
@@ -152,9 +140,8 @@ function load_cookieless_favicon(
 
       return r.blob();
     })
-    .then(async (blob) => {
+    .then((blob) => {
       if (!blob || blob.size > MAX_FAVICON_BYTES) return null;
-      if (!(await is_large_enough(domain, blob))) return null;
       const object_url = adopt_favicon_blob(domain, blob);
 
       cache_favicon_blob(domain, blob).catch((caught) =>
@@ -345,9 +332,8 @@ function fetch_and_cache_favicon(
 
       return r.blob();
     })
-    .then(async (blob) => {
+    .then((blob) => {
       if (!blob || blob.size > MAX_FAVICON_BYTES) return;
-      if (!(await is_large_enough(domain, blob))) return;
 
       return cache_favicon_blob(domain, blob);
     })

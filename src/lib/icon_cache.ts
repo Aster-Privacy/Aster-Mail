@@ -20,8 +20,9 @@
 //
 import { ignore_error } from "@/lib/ignore_error";
 
-export const ICON_CACHE_STORAGE_KEY = "aster_icon_cache_v11";
+export const ICON_CACHE_STORAGE_KEY = "aster_icon_cache_v12";
 export const RETIRED_ICON_CACHE_STORAGE_KEYS: readonly string[] = [
+  "aster_icon_cache_v11",
   "aster_icon_cache_v10",
   "aster_icon_cache_v9",
 ];

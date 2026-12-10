@@ -210,20 +210,50 @@ function load_image(img: HTMLImageElement, width: number, height: number) {
 }
 
 describe("sender logo quality", () => {
-  it("shows letters when the logo is smaller than the minimum size", () => {
+  it("renders a 16 px logo crisply instead of initials", () => {
     const container = render(
-      <ProfileAvatar use_domain_logo email="news@tiny-logo.example" name="Tiny" />,
+      <ProfileAvatar
+        use_domain_logo
+        email="news@tiny-logo.example"
+        name="Tiny"
+      />,
     );
     const img = container.querySelector("img") as HTMLImageElement;
 
-    expect(img.getAttribute("src")).toBe("blob:local/favicon/tiny-logo.example");
-    load_image(img, 32, 32);
+    expect(img.getAttribute("src")).toBe(
+      "blob:local/favicon/tiny-logo.example",
+    );
+    load_image(img, 16, 16);
 
-    expect(container.querySelector("img")).toBeNull();
-    expect(container.textContent).toBe("T");
+    const shown = container.querySelector("img") as HTMLImageElement;
+
+    expect(shown).not.toBeNull();
+    expect(shown.getAttribute("src")).toBe(
+      "blob:local/favicon/tiny-logo.example",
+    );
+    expect(container.textContent).toBe("");
+    expect(shown.parentElement?.className).toContain("sender_logo_crisp");
+    expect(shown.style.getPropertyValue("--sender_logo_px")).toBe("16px");
   });
 
-  it("keeps a logo that meets the minimum size", () => {
+  it("keeps a 32 px icon at a whole multiple of its pixels", () => {
+    const container = render(
+      <ProfileAvatar
+        use_domain_logo
+        email="news@ico-logo.example"
+        name="Ico"
+        size="xl"
+      />,
+    );
+    const img = container.querySelector("img") as HTMLImageElement;
+
+    load_image(img, 32, 32);
+
+    expect(img.parentElement?.className).toContain("sender_logo_crisp");
+    expect(img.style.getPropertyValue("--sender_logo_px")).toBe("64px");
+  });
+
+  it("lets a large logo fill the circle without pixel scaling", () => {
     const container = render(
       <ProfileAvatar
         use_domain_logo
@@ -237,6 +267,9 @@ describe("sender logo quality", () => {
     expect(container.querySelector("img")?.getAttribute("src")).toBe(
       "blob:local/favicon/large-logo.example",
     );
+    expect(
+      container.querySelector("img")?.parentElement?.className,
+    ).not.toContain("sender_logo_crisp");
   });
 
   it("shows letters for personal mail providers and requests no logo", () => {
