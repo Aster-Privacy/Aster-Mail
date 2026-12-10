@@ -20,7 +20,15 @@
 //
 import type { DecryptedThreadMessage } from "@/types/thread";
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+  type Mock,
+} from "vitest";
 import { createElement, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -125,7 +133,9 @@ const thread = [message(1), message(2), message(3)];
 
 let root: Root | null = null;
 let host: HTMLDivElement;
-let on_toggle_message_read: ReturnType<typeof vi.fn>;
+let on_toggle_message_read: Mock<
+  (message_id: string, next_read: boolean) => void
+>;
 
 function render_list() {
   act(() => {
