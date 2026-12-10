@@ -57,6 +57,17 @@ describe("sign-out marker call sites", () => {
     }
   });
 
+  it("keeps the vault open floor when an account signs out", () => {
+    const logout = body_of(
+      provider,
+      "const logout = useCallback(",
+      "const logout_all_handler",
+    );
+
+    expect(logout).not.toContain("clear_vault_open_floor");
+    expect(provider).not.toContain("clear_vault_open_floor");
+  });
+
   it("wipes before the session is released by the browser redirect", () => {
     const logout = body_of(
       provider,

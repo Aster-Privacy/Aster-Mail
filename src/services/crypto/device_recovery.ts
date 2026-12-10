@@ -48,6 +48,7 @@ import { lock_unlocked_pgp_key } from "./key_manager_pgp_keygen";
 import { unlock_private_key } from "./key_manager_pgp_unlocked_cache";
 import {
   get_passphrase_from_memory,
+  get_raw_passphrase_from_memory,
   is_vault_owned_by,
 } from "./memory_key_store";
 import {
@@ -59,6 +60,10 @@ import {
 import { zero_uint8_array } from "./secure_memory";
 import { load_openpgp } from "./openpgp_loader";
 import { with_vault_write_lock } from "./vault_write_lock";
+import {
+  session_password_needed,
+  with_session_password,
+} from "./session_password_access";
 import { decrypt_aes_gcm_bound_or_unbound } from "./aes_gcm_aad_fallback";
 
 const SNAPSHOT_VERSION = 1;
@@ -623,7 +628,7 @@ async function recover_from_snapshots(
     if (!is_vault_owned_by(user_id)) return absorbed_hashes;
 
     const vault = await latest_vault_for_commit();
-    const passphrase = get_passphrase_from_memory();
+    const passphrase = get_raw_passphrase_from_memory();
 
     if (!vault || !passphrase) return absorbed_hashes;
 
@@ -798,6 +803,13 @@ export async function device_recovery_enabled(): Promise<boolean> {
 
 export async function run_device_recovery(user_id: string): Promise<number> {
   if (!(await device_recovery_enabled())) return 0;
+
+  if (!get_raw_passphrase_from_memory() && session_password_needed()) {
+    void with_session_password(() => run_device_recovery(user_id), {
+      interactive: false,
+      defer_key: `device_recovery:${user_id}`,
+    });
+  }
 
   return with_recovery_lock(user_id, 0, () => run_locked(user_id));
 }

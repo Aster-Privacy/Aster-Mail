@@ -2528,6 +2528,12 @@ export const ja = {
       "リカバリーコードを安全な場所に保存しました。",
     recovery_codes_backup_ahead:
       "このデバイスにはサーバーより新しいリカバリーバックアップがあるため、リカバリーコードを保存できませんでした。サポートにお問い合わせください。",
+    recovery_codes_archived_pending:
+      "保存中にアカウントの古いキーが変更されたため、リカバリーコードを保存できませんでした。もう一度お試しください。",
+    recovery_codes_archived_rate_limited:
+      "リカバリーコードの試行回数が上限に達しました。30分待ってから、もう一度お試しください。",
+    recovery_codes_archived_kept:
+      "現在のリカバリーコードでは、アカウントの一部の古いキーを開けません。古いメールへのアクセスを維持するには、以前に保存したコードでそれらのキーを復元してから、新しいコードを作成してください。",
     recovery_codes_save_failed:
       "リカバリーコードをサーバーに保存できませんでした。もう一度お試しください。",
     recovery_codes_required_save_desc:
@@ -10941,6 +10947,10 @@ export const ja = {
     recovery_failed:
       "アカウントを復旧できませんでした。最初からやり直して、もう一度お試しください。アカウントは変更されていません。",
     add_special_characters: "特殊文字を追加してください（!@#$%）",
+    recovery_code_retired:
+      "この復旧コードは、現在は使えない古いセットのものです。最新のセットのコードを入力してください。",
+    recovery_backup_older:
+      "この復元コードで開けるバックアップは、アカウントの鍵より古いものです。最新のセットのコードを入力してください。",
     recovery_codes_start_with_aster:
       "リカバリーコードは ASTER-XXXX-XXXX-XXXX-XXXX の形式です。コードを確認して、もう一度入力してください。",
     verifying_recovery_code: "リカバリーコードを確認中...",

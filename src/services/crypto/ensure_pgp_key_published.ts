@@ -29,13 +29,17 @@ import { is_known_bad_key } from "@/services/crypto/pgp_key_policy";
 import { get_current_account } from "@/services/account_manager";
 import {
   get_vault_from_memory,
-  get_passphrase_from_memory,
+  get_raw_passphrase_from_memory,
   is_vault_owned_by,
 } from "@/services/crypto/memory_key_store";
 import {
   adopt_refreshed_vault,
   fetch_refreshed_vault,
 } from "@/services/crypto/vault_refresh";
+import {
+  session_password_needed,
+  with_session_password,
+} from "@/services/crypto/session_password_access";
 
 const PGP_PRIVATE_KEY_HEADER = "-----BEGIN PGP PRIVATE KEY";
 
@@ -92,8 +96,17 @@ export async function ensure_pgp_key_published(options?: {
     return "skipped";
   }
 
+  if (!get_raw_passphrase_from_memory() && session_password_needed()) {
+    const deferred = await with_session_password(
+      () => ensure_pgp_key_published(options),
+      { interactive: false, defer_key: `pgp_key_publish:${account_id}` },
+    );
+
+    return deferred ?? "skipped";
+  }
+
   const vault = get_vault_from_memory();
-  const passphrase = get_passphrase_from_memory();
+  const passphrase = get_raw_passphrase_from_memory();
 
   if (
     vault &&

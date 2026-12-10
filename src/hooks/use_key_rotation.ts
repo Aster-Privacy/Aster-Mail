@@ -34,9 +34,13 @@ import { get_identity_key_status } from "@/services/api/key_rotation";
 import {
   store_vault_in_memory,
   get_vault_from_memory,
-  get_passphrase_from_memory,
+  get_raw_passphrase_from_memory,
 } from "@/services/crypto/memory_key_store";
 import { store_encrypted_vault } from "@/contexts/auth/session_passphrase";
+import {
+  session_password_needed,
+  with_session_password,
+} from "@/services/crypto/session_password_access";
 import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
 import { sync_vault_with_server } from "@/services/crypto/ensure_ratchet_keys";
 import { plan_rotation_history } from "@/services/crypto/rotation_history";
@@ -289,9 +293,29 @@ export function use_key_rotation(options?: { auto_check?: boolean }) {
     if (pending_rotation_accounts.has(user.id)) return;
     if (!has_pending_identity_rotation(get_vault_from_memory())) return;
 
-    const passphrase = get_passphrase_from_memory();
+    const passphrase = get_raw_passphrase_from_memory();
 
-    if (!passphrase) return;
+    if (!passphrase) {
+      if (!session_password_needed()) return;
+
+      const account_id = user.id;
+
+      void with_session_password(
+        async () => {
+          const granted = get_raw_passphrase_from_memory();
+
+          if (!granted || pending_rotation_accounts.has(account_id)) return;
+          pending_rotation_accounts.add(account_id);
+          await perform_rotation(granted);
+        },
+        {
+          interactive: false,
+          defer_key: `pending_identity_rotation:${account_id}`,
+        },
+      ).catch(() => undefined);
+
+      return;
+    }
 
     pending_rotation_accounts.add(user.id);
     void perform_rotation(passphrase);

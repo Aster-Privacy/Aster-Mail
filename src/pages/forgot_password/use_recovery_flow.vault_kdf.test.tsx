@@ -93,6 +93,7 @@ vi.mock("@/services/crypto/recovery_key", async () => {
 
   return {
     ...actual,
+    is_accepted_recovery_code: () => true,
     is_valid_recovery_code: () => true,
     hash_recovery_code: async () => "code-hash",
     build_verifier_candidates: async () => [],

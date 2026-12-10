@@ -24,7 +24,10 @@ import type { EncryptedVault } from "./key_manager";
 import { sha256 } from "@noble/hashes/sha2.js";
 
 import { base64_to_array } from "./base64";
-import { reset_vault_binding_state } from "./vault_binding";
+import {
+  note_vault_floor_owner,
+  reset_vault_binding_state,
+} from "./vault_binding";
 import { array_to_base64 } from "./key_manager_core";
 import {
   SecureBuffer,
@@ -54,6 +57,19 @@ import {
   prepend_keks_keeping_all,
 } from "./legacy_keks";
 import { pin_vault_generation } from "./vault_generation";
+import {
+  clear_session_secret,
+  drop_active_session_password,
+  establish_session_secret,
+  get_active_session_password,
+  is_session_handle,
+  is_session_handle_bytes,
+  is_session_secret_scoped,
+  remember_session_storage_raw,
+  session_secret_unavailable_error,
+  session_storage_raw,
+  verify_session_secret,
+} from "./session_secret";
 import {
   clear_password_storage_keys,
   note_password_storage_keys,
@@ -377,6 +393,18 @@ export async function derive_encryption_key_from_passphrase(
   passphrase_bytes: Uint8Array,
   kdf_version: number = STORAGE_KDF_VERSION_LEGACY,
 ): Promise<Uint8Array> {
+  if (is_session_handle_bytes(passphrase_bytes)) {
+    const raw = await session_storage_raw(
+      kdf_version >= STORAGE_KDF_VERSION_STRETCHED
+        ? STORAGE_KDF_VERSION_STRETCHED
+        : STORAGE_KDF_VERSION_LEGACY,
+    );
+
+    if (!raw) throw new session_secret_unavailable_error();
+
+    return raw;
+  }
+
   if (kdf_version >= STORAGE_KDF_VERSION_STRETCHED) {
     return derive_stretched_encryption_key(passphrase_bytes);
   }
@@ -555,6 +583,29 @@ function retain_untrusted_raws(encoded: readonly string[]): void {
   raws.forEach((raw) => zero_uint8_array(raw));
 }
 
+async function scope_session_secret(
+  password: string,
+  vault: EncryptedVault,
+): Promise<string> {
+  const handle = await establish_session_secret(password, vault);
+  const password_bytes = new TextEncoder().encode(password);
+  const stretched = derive_encryption_key_from_passphrase(
+    password_bytes,
+    STORAGE_KDF_VERSION_STRETCHED,
+  ).catch(() => null);
+  const legacy = derive_encryption_key_from_passphrase(
+    password_bytes,
+    STORAGE_KDF_VERSION_LEGACY,
+  ).catch(() => null);
+
+  remember_session_storage_raw(STORAGE_KDF_VERSION_STRETCHED, stretched);
+  remember_session_storage_raw(STORAGE_KDF_VERSION_LEGACY, legacy);
+  await Promise.all([stretched, legacy]);
+  zero_uint8_array(password_bytes);
+
+  return handle;
+}
+
 export async function store_vault_in_memory(
   source_vault: EncryptedVault,
   passphrase: string,
@@ -564,8 +615,13 @@ export async function store_vault_in_memory(
   const next_owner_id = owner_user_id ?? previous_owner_id;
   const same_owner =
     previous_owner_id !== null && next_owner_id === previous_owner_id;
+  const scoped = is_session_secret_scoped();
+  const reuse_session_secret = scoped && is_session_handle(passphrase);
 
-  clear_vault_from_memory({ keep_account_keys: same_owner });
+  clear_vault_from_memory({
+    keep_account_keys: same_owner,
+    keep_session_secret: reuse_session_secret,
+  });
 
   const stripped = strip_server_known_keks(
     strip_retired_storage_keks(source_vault),
@@ -574,6 +630,7 @@ export async function store_vault_in_memory(
 
   retain_untrusted_raws(stripped.removed);
   vault_owner_id = next_owner_id;
+  note_vault_floor_owner(next_owner_id);
   if (next_owner_id !== null) {
     last_vault_owner_id = next_owner_id;
     pin_vault_generation(next_owner_id, vault);
@@ -634,10 +691,15 @@ export async function store_vault_in_memory(
     ...(vault.previous_keys ?? []),
     ...(vault.legacy_identity_keys ?? []),
   ]);
-  request_account_key_load(vault, passphrase);
+  const session_secret =
+    scoped && !reuse_session_secret
+      ? await scope_session_secret(passphrase, vault)
+      : passphrase;
+
+  request_account_key_load(vault, session_secret);
 
   secure_passphrase = SecureBuffer.from_string(
-    passphrase,
+    session_secret,
     DEFAULT_AUTO_ZERO_TIMEOUT_MS,
   );
 
@@ -787,7 +849,33 @@ export function get_passphrase_from_memory(): string | null {
   return secure_passphrase.to_string();
 }
 
+export function get_raw_passphrase_from_memory(): string | null {
+  const stored = get_passphrase_from_memory();
+
+  if (stored === null) return null;
+  if (is_session_handle(stored)) return get_active_session_password();
+
+  return stored;
+}
+
+export async function matches_passphrase_in_memory(
+  candidate: string,
+): Promise<boolean> {
+  const stored = get_passphrase_from_memory();
+
+  if (stored === null) return false;
+  if (is_session_handle(stored)) return verify_session_secret(candidate);
+
+  return stored === candidate;
+}
+
 export function clear_passphrase(): void {
+  zero_passphrase_buffer();
+  clear_session_secret();
+  drop_active_session_password();
+}
+
+function zero_passphrase_buffer(): void {
   if (secure_passphrase) {
     secure_passphrase.zero();
     secure_passphrase = null;
@@ -800,14 +888,16 @@ export function clear_passphrase(): void {
 }
 
 export function clear_vault_from_memory(
-  options: { keep_account_keys?: boolean } = {},
+  options: { keep_account_keys?: boolean; keep_session_secret?: boolean } = {},
 ): void {
-  clear_passphrase();
+  zero_passphrase_buffer();
+  if (!options.keep_session_secret) clear_session_secret();
   clear_legacy_keks_from_memory();
   reset_mail_legacy_retirement();
   reset_format_retirements();
   password_v1_kek_id = null;
   if (!options.keep_account_keys) {
+    drop_active_session_password();
     reset_vault_binding_state();
     clear_server_known_keys();
     cancel_account_key_retry();
@@ -951,9 +1041,18 @@ export function extend_passphrase_timeout(): void {
   refresh_session();
 }
 
-function validate_passphrase(entered: string): string | null {
+async function validate_passphrase(entered: string): Promise<string | null> {
   if (!secure_passphrase || secure_passphrase.is_cleared())
     return get_active_translations().errors.session_expired_login;
+
+  if (is_session_handle(secure_passphrase.to_string())) {
+    if (!(await verify_session_secret(entered)))
+      return get_active_translations().errors.incorrect_password;
+    if (!vault_in_memory)
+      return get_active_translations().errors.no_keys_available;
+
+    return null;
+  }
 
   const entered_bytes = new TextEncoder().encode(entered);
   const stored_bytes = secure_passphrase.get_bytes();
@@ -982,8 +1081,10 @@ function validate_passphrase(entered: string): string | null {
   return null;
 }
 
-export function verify_passphrase_for_export(entered: string): boolean {
-  return validate_passphrase(entered) === null;
+export async function verify_passphrase_for_export(
+  entered: string,
+): Promise<boolean> {
+  return (await validate_passphrase(entered)) === null;
 }
 
 const EXPORT_TOKEN_TTL_MS = 5 * 60 * 1000;

@@ -31,6 +31,7 @@ import {
 import {
   get_passphrase_bytes,
   get_passphrase_from_memory,
+  matches_passphrase_in_memory,
   re_trigger_keys_ready,
 } from "./crypto/memory_key_store";
 import { zero_uint8_array } from "./crypto/secure_memory";
@@ -168,7 +169,9 @@ async function recover_sent_mail(
   const current = get_passphrase_from_memory();
 
   if (!current) return { recovered: 0, failed: true };
-  if (current === password) return { recovered: 0, failed: false };
+  if (await matches_passphrase_in_memory(password)) {
+    return { recovered: 0, failed: false };
+  }
 
   const converted = await recover_sent_mail_with_password(account_id, password);
 

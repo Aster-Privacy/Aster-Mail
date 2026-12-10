@@ -4088,6 +4088,12 @@ export const nl = {
       "Ik heb mijn herstelcodes op een veilige plek opgeslagen.",
     recovery_codes_backup_ahead:
       "Je herstelcodes konden niet worden opgeslagen, omdat dit apparaat een nieuwere herstelback-up heeft dan de server. Neem contact op met support.",
+    recovery_codes_archived_pending:
+      "Je herstelcodes konden niet worden opgeslagen, omdat oudere sleutels van je account tijdens het opslaan zijn gewijzigd. Probeer het opnieuw.",
+    recovery_codes_archived_rate_limited:
+      "Je account heeft de limiet voor pogingen met herstelcodes bereikt. Wacht 30 minuten en probeer het dan opnieuw.",
+    recovery_codes_archived_kept:
+      "Je huidige herstelcodes kunnen sommige oudere sleutels van je account niet openen. Als je toegang tot oudere e-mail wilt houden, herstel je die sleutels met de codes die je eerder hebt bewaard en maak je daarna nieuwe codes.",
     recovery_codes_save_failed:
       "Je herstelcodes konden niet op de server worden opgeslagen. Probeer het opnieuw.",
     recovery_codes_required_save_desc:
@@ -11202,6 +11208,10 @@ export const nl = {
     recovery_failed:
       "Kan het herstel van je account niet voltooien. Begin opnieuw en probeer het nog eens. Je account is ongewijzigd.",
     add_special_characters: "Voeg speciale tekens toe (!@#$%)",
+    recovery_code_retired:
+      "Deze herstelcode hoort bij een oudere set die niet meer werkt. Voer een code uit je nieuwste set in.",
+    recovery_backup_older:
+      "Deze herstelcode opent een back-up die ouder is dan je accountsleutels. Voer een code uit je nieuwste set in.",
     recovery_codes_start_with_aster:
       "Een herstelcode ziet er zo uit: ASTER-XXXX-XXXX-XXXX-XXXX. Controleer de code en voer hem opnieuw in.",
     verifying_recovery_code: "Herstelcode verifiëren...",

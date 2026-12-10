@@ -2465,6 +2465,12 @@ export const en: Translations = {
     recovery_codes_saved_checkbox: "I saved my recovery codes in a safe place.",
     recovery_codes_backup_ahead:
       "Your recovery codes could not be saved because this device has a newer recovery backup than the server. Contact support for help.",
+    recovery_codes_archived_pending:
+      "Your recovery codes could not be saved because older keys on your account changed during the save. Try again.",
+    recovery_codes_archived_rate_limited:
+      "Your account has reached the limit for recovery code attempts. Wait 30 minutes, then try again.",
+    recovery_codes_archived_kept:
+      "Your current recovery codes can't open some older keys on your account. To keep access to older mail, restore those keys with the codes you saved earlier, then create new codes.",
     recovery_codes_save_failed:
       "Your recovery codes could not be saved to the server. Try again.",
     recovery_codes_required_save_desc:
@@ -11109,6 +11115,10 @@ export const en: Translations = {
     recovery_failed:
       "Couldn't finish recovering your account. Start over and try again. Your account is unchanged.",
     add_special_characters: "Add special characters (!@#$%)",
+    recovery_code_retired:
+      "This recovery code is from an older set that no longer works. Enter a code from your newest set.",
+    recovery_backup_older:
+      "This recovery code opens a backup that is older than your account keys. Enter a code from your newest set.",
     recovery_codes_start_with_aster:
       "A recovery code looks like ASTER-XXXX-XXXX-XXXX-XXXX. Check the code and enter it again.",
     verifying_recovery_code: "Verifying recovery code...",

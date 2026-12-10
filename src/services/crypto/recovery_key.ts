@@ -28,6 +28,7 @@ import {
   RecoveryBackupStaleError,
   read_recovery_backup_floor,
   type RecoveryBackupBinding,
+  ungenerated_backup_refused,
 } from "./recovery_backup_floor";
 import { is_code_hash_optional } from "./recovery_code_capability";
 import { zero_uint8_array } from "./secure_memory";
@@ -80,6 +81,23 @@ export function is_valid_recovery_code(code: string): boolean {
   }
 
   return segments.slice(1).every((segment) => /^[A-Z0-9]{4}$/.test(segment));
+}
+
+export function short_recovery_codes_refused(): boolean {
+  const raw = (import.meta.env as Record<string, unknown>)
+    .VITE_REFUSE_SHORT_RECOVERY_CODES;
+
+  return raw === "1" || raw === "true";
+}
+
+export function is_accepted_recovery_code(code: string): boolean {
+  if (!is_valid_recovery_code(code)) return false;
+  if (!short_recovery_codes_refused()) return true;
+
+  return (
+    canonicalize_recovery_code(code).split("-").length - 1 ===
+    RECOVERY_CODE_SEGMENT_COUNTS[0]
+  );
 }
 
 export interface VaultBackup {
@@ -387,6 +405,10 @@ export async function open_recovery_backup(
   const opened = await read_vault_backup(backup, recovery_key);
 
   if (expected_user_id && opened.user_id && opened.user_id !== expected_user_id) {
+    throw new RecoveryBackupStaleError();
+  }
+
+  if (opened.generation === 0 && ungenerated_backup_refused()) {
     throw new RecoveryBackupStaleError();
   }
 

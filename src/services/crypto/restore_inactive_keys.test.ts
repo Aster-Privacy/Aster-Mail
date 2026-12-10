@@ -45,6 +45,7 @@ vi.mock("./memory_key_store", () => ({
   store_vault_in_memory: (...args: unknown[]) => store_vault_in_memory(...args),
   get_vault_from_memory: () => get_vault_from_memory(),
   get_passphrase_from_memory: () => get_passphrase_from_memory(),
+  get_raw_passphrase_from_memory: () => get_passphrase_from_memory(),
   get_storage_kdf_version: (vault: { kdf_version?: number }) =>
     vault?.kdf_version === 2 ? 2 : 1,
   derive_encryption_key_from_passphrase: (

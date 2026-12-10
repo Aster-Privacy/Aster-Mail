@@ -3220,6 +3220,9 @@ export interface SettingsTranslations {
   recovery_codes_saved_confirm: string;
   recovery_codes_saved_checkbox: string;
   recovery_codes_backup_ahead: string;
+  recovery_codes_archived_pending: string;
+  recovery_codes_archived_rate_limited: string;
+  recovery_codes_archived_kept: string;
   recovery_codes_save_failed: string;
   recovery_codes_required_save_desc: string;
   recovery_codes_required_verify_desc: string;
@@ -10310,6 +10313,8 @@ export interface AuthTranslations {
   email_address_placeholder: string;
   recovery_failed: string;
   add_special_characters: string;
+  recovery_code_retired: string;
+  recovery_backup_older: string;
   recovery_codes_start_with_aster: string;
   recovery_locked_out: string;
   verifying_recovery_code: string;

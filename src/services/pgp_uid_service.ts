@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { assert_not_session_handle, decrypt_private_key_for_session } from "@/services/crypto/session_secret";
 import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 import type { Key } from "openpgp";
 
@@ -29,10 +30,14 @@ import {
 import { update_vault, republish_pgp_key } from "@/services/api/key_rotation";
 import {
   get_vault_from_memory,
-  get_passphrase_from_memory,
+  get_raw_passphrase_from_memory,
   MASTER_KEY_VAULT_FORMAT,
 } from "@/services/crypto/memory_key_store";
 import { with_vault_write_lock } from "@/services/crypto/vault_write_lock";
+import {
+  session_password_needed,
+  with_session_password,
+} from "@/services/crypto/session_password_access";
 import { get_current_account } from "@/services/account_manager";
 import { ignore_error } from "@/lib/ignore_error";
 import { identity_addresses_for } from "@/utils/address_dots";
@@ -151,7 +156,7 @@ export async function add_addresses_to_identity_key(
 
   const unlocked = private_key.isDecrypted()
     ? private_key
-    : await openpgp.decryptKey({ privateKey: private_key, passphrase });
+    : await decrypt_private_key_for_session(private_key, passphrase);
 
   const expires_at = await unlocked.getExpirationTime();
   const created_at = unlocked.getCreationTime().getTime();
@@ -160,6 +165,7 @@ export async function add_addresses_to_identity_key(
       ? Math.max(0, Math.round((expires_at.getTime() - created_at) / 1000))
       : 0;
 
+  assert_not_session_handle(passphrase);
   const reformatted = await openpgp.reformatKey({
     privateKey: unlocked,
     userIDs:
@@ -220,8 +226,9 @@ export async function renew_identity_key_expiry(
 
     const unlocked = private_key.isDecrypted()
       ? private_key
-      : await openpgp.decryptKey({ privateKey: private_key, passphrase });
+      : await decrypt_private_key_for_session(private_key, passphrase);
 
+    assert_not_session_handle(passphrase);
     const renewed = await openpgp.reformatKey({
       privateKey: unlocked,
       userIDs: user_ids,
@@ -266,6 +273,15 @@ function with_legacy_identity_key(
 }
 
 export async function republish_renewed_identity_key(): Promise<boolean> {
+  if (!get_raw_passphrase_from_memory() && session_password_needed()) {
+    const deferred = await with_session_password(
+      () => republish_renewed_identity_key(),
+      { interactive: false, defer_key: "identity_key_renewal" },
+    );
+
+    return deferred ?? false;
+  }
+
   if ((await run_identity_republish(renew_identity_key_expiry, true)) === "failed") {
     return false;
   }
@@ -394,6 +410,15 @@ async function shared_identity_republish(
 
   if (uid_update_in_flight?.key === key) return uid_update_in_flight.run;
 
+  if (!get_raw_passphrase_from_memory() && session_password_needed()) {
+    const deferred = await with_session_password(
+      () => shared_identity_republish(addresses, placement, always_republish),
+      { interactive: false, defer_key: `identity_republish:${key}` },
+    );
+
+    return deferred ?? "failed";
+  }
+
   const run = run_identity_republish(
     (vault, passphrase) =>
       add_addresses_to_identity_key(vault, passphrase, addresses, placement),
@@ -428,7 +453,7 @@ async function run_identity_republish(
         freshness.status === "adopted"
           ? freshness.vault
           : get_vault_from_memory();
-      const passphrase = get_passphrase_from_memory();
+      const passphrase = get_raw_passphrase_from_memory();
 
       if (!current_vault || !passphrase) return "failed";
 

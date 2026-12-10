@@ -4000,6 +4000,12 @@ export const ko = {
     recovery_codes_saved_checkbox: "복구 코드를 안전한 곳에 저장했습니다.",
     recovery_codes_backup_ahead:
       "이 기기에 서버보다 최신 복구 백업이 있어 복구 코드를 저장하지 못했습니다. 지원팀에 문의하세요.",
+    recovery_codes_archived_pending:
+      "저장하는 동안 계정의 이전 키가 변경되어 복구 코드를 저장할 수 없습니다. 다시 시도하세요.",
+    recovery_codes_archived_rate_limited:
+      "계정의 복구 코드 시도 횟수가 한도에 도달했습니다. 30분 후에 다시 시도하세요.",
+    recovery_codes_archived_kept:
+      "현재 복구 코드로는 계정의 일부 이전 키를 열 수 없습니다. 이전 메일에 계속 접근하려면 이전에 저장한 코드로 해당 키를 복원한 다음 새 코드를 만드세요.",
     recovery_codes_save_failed:
       "복구 코드를 서버에 저장하지 못했습니다. 다시 시도하세요.",
     recovery_codes_required_save_desc:
@@ -10762,6 +10768,10 @@ export const ko = {
     recovery_failed:
       "계정 복구를 완료하지 못했습니다. 처음부터 다시 시도하세요. 계정은 변경되지 않았습니다.",
     add_special_characters: "특수 문자를 추가하세요 (!@#$%)",
+    recovery_code_retired:
+      "이 복구 코드는 더 이상 사용할 수 없는 이전 세트의 코드입니다. 최신 세트의 코드를 입력하세요.",
+    recovery_backup_older:
+      "이 복구 코드로 여는 백업은 계정 키보다 오래되었습니다. 최신 세트의 코드를 입력하세요.",
     recovery_codes_start_with_aster:
       "복구 코드는 ASTER-XXXX-XXXX-XXXX-XXXX 형식입니다. 코드를 확인하고 다시 입력하세요.",
     verifying_recovery_code: "복구 코드 확인 중...",

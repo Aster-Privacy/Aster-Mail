@@ -40,8 +40,10 @@ import { collect_vault_key_fingerprints } from "./vault_key_fingerprints";
 import { collect_storage_key_ids } from "./storage_key_ids";
 import { notify_vault_written } from "./vault_write_events";
 import { merge_lane_replay_maps } from "./lane_replay";
+import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
   accept_recovered_vault,
+  server_reports_new_recovery,
   apply_generation_markers,
   is_rolled_back_vault,
   next_vault_generation,
@@ -507,12 +509,16 @@ export async function fetch_server_vault_snapshot(): Promise<ServerVaultSnapshot
 async function open_snapshot(
   snapshot: { encrypted_vault: string; vault_nonce: string },
   passphrase: string,
+  admit_unbound = false,
 ): Promise<EncryptedVault | null> {
   try {
     return await decrypt_vault(
       snapshot.encrypted_vault,
       snapshot.vault_nonce,
       passphrase,
+      undefined,
+      true,
+      admit_unbound,
     );
   } catch {
     return null;
@@ -630,24 +636,27 @@ async function write_once(
   }
 
   let server: EncryptedVault | null = null;
+  const reported_recovery =
+    fetched.kind === "ok"
+      ? fetched.snapshot.vault_recovered_write_count
+      : undefined;
+  const new_recovery = server_reports_new_recovery(user_id, reported_recovery);
 
   if (fetched.kind === "ok") {
-    server = await open_snapshot(fetched.snapshot, passphrase);
+    server = await open_snapshot(fetched.snapshot, passphrase, new_recovery);
     if (!server) return { status: "failed", error: "vault_unreadable" };
   }
 
-  if (
-    server &&
-    !accept_recovered_vault(
-      user_id,
-      server,
-      fetched.kind === "ok"
-        ? fetched.snapshot.vault_recovered_write_count
-        : undefined,
-    ) &&
-    is_rolled_back_vault(user_id, server)
-  ) {
-    return { status: "failed", error: VAULT_ROLLED_BACK };
+  if (server) {
+    const recovered = accept_recovered_vault(user_id, server, reported_recovery);
+
+    if (!recovered && is_rolled_back_vault(user_id, server)) {
+      return { status: "failed", error: VAULT_ROLLED_BACK };
+    }
+
+    if (recovered || new_recovery) {
+      hold_vault_open_floor(user_id, { recovered: true });
+    }
   }
 
   if (

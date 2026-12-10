@@ -2559,6 +2559,12 @@ export const fr = {
       "J'ai enregistré mes codes de récupération en lieu sûr.",
     recovery_codes_backup_ahead:
       "Vos codes de récupération n'ont pas pu être enregistrés, car cet appareil possède une sauvegarde de récupération plus récente que celle du serveur. Contactez l'assistance.",
+    recovery_codes_archived_pending:
+      "Vos codes de récupération n'ont pas pu être enregistrés, car d'anciennes clés de votre compte ont changé pendant l'enregistrement. Réessayez.",
+    recovery_codes_archived_rate_limited:
+      "Votre compte a atteint la limite de tentatives avec des codes de récupération. Attendez 30 minutes, puis réessayez.",
+    recovery_codes_archived_kept:
+      "Vos codes de récupération actuels ne peuvent pas ouvrir certaines anciennes clés de votre compte. Pour conserver l'accès à vos anciens e-mails, restaurez ces clés avec les codes que vous avez enregistrés auparavant, puis créez de nouveaux codes.",
     recovery_codes_save_failed:
       "Vos codes de récupération n'ont pas pu être enregistrés sur le serveur. Réessayez.",
     recovery_codes_required_save_desc:
@@ -11359,6 +11365,10 @@ export const fr = {
     recovery_failed:
       "Impossible de terminer la récupération de votre compte. Recommencez depuis le début et réessayez. Votre compte est inchangé.",
     add_special_characters: "Ajoutez des caractères spéciaux (!@#$%)",
+    recovery_code_retired:
+      "Ce code de récupération provient d'un ancien jeu qui ne fonctionne plus. Saisissez un code de votre jeu le plus récent.",
+    recovery_backup_older:
+      "Ce code de récupération ouvre une sauvegarde plus ancienne que les clés de votre compte. Saisissez un code de votre série la plus récente.",
     recovery_codes_start_with_aster:
       "Un code de récupération a ce format : ASTER-XXXX-XXXX-XXXX-XXXX. Vérifiez le code et saisissez-le à nouveau.",
     verifying_recovery_code: "Vérification du code de récupération...",

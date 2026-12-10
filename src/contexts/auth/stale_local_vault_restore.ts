@@ -37,6 +37,7 @@ export interface ServerVaultRestoreDeps {
     vault_nonce: string,
     passphrase: string,
     user_id: string,
+    recovered_write_count?: number,
   ) => Promise<EncryptedVault | null>;
   save_local: (
     account_id: string,
@@ -48,8 +49,20 @@ export interface ServerVaultRestoreDeps {
 const default_deps: ServerVaultRestoreDeps = {
   get_passphrase: (account_id) => get_session_passphrase(account_id),
   fetch_vault: () => fetch_latest_vault(),
-  open_vault: (encrypted_vault, vault_nonce, passphrase, user_id) =>
-    decrypt_vault_with_lock(encrypted_vault, vault_nonce, passphrase, user_id),
+  open_vault: (
+    encrypted_vault,
+    vault_nonce,
+    passphrase,
+    user_id,
+    recovered_write_count,
+  ) =>
+    decrypt_vault_with_lock(
+      encrypted_vault,
+      vault_nonce,
+      passphrase,
+      user_id,
+      recovered_write_count,
+    ),
   save_local: (account_id, encrypted_vault, vault_nonce) =>
     store_encrypted_vault(account_id, encrypted_vault, vault_nonce),
 };
@@ -73,7 +86,8 @@ export async function restore_from_server_vault(
 
   if (fetched.kind !== "ok") return false;
 
-  const { encrypted_vault, vault_nonce } = fetched.snapshot;
+  const { encrypted_vault, vault_nonce, vault_recovered_write_count } =
+    fetched.snapshot;
 
   try {
     const vault = await deps.open_vault(
@@ -81,6 +95,7 @@ export async function restore_from_server_vault(
       vault_nonce,
       passphrase,
       user_id,
+      vault_recovered_write_count,
     );
 
     if (!vault) return false;

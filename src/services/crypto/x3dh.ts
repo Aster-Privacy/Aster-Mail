@@ -36,6 +36,7 @@ import { judge_one_time_prekey_offer } from "./one_time_prekey_watch";
 import { complete_p256_private_jwk } from "./p256_jwk";
 import {
   is_pqxdh_transcript_binding_enabled,
+  is_remembered_handshake_floor_enforced,
   is_signed_ratchet_keys_required,
 } from "./crypto_enforcement_policy";
 import { base64url_decode } from "./address_sender_identity";
@@ -379,8 +380,9 @@ export function negotiate_x3dh_version(
 }
 
 export function minimum_x3dh_version(): number {
-  return is_signed_ratchet_keys_required()
-    ? X3DH_VERSION_MAX
+  if (is_signed_ratchet_keys_required()) return X3DH_VERSION_MAX;
+  return is_remembered_handshake_floor_enforced()
+    ? X3DH_VERSION_TRANSCRIPT_BOUND
     : X3DH_VERSION_LEGACY;
 }
 

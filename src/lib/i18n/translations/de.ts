@@ -2530,6 +2530,12 @@ export const de = {
       "Ich habe meine Wiederherstellungscodes an einem sicheren Ort gespeichert.",
     recovery_codes_backup_ahead:
       "Ihre Wiederherstellungscodes konnten nicht gespeichert werden, weil dieses Gerät eine neuere Wiederherstellungssicherung hat als der Server. Wenden Sie sich an den Support.",
+    recovery_codes_archived_pending:
+      "Deine Wiederherstellungscodes konnten nicht gespeichert werden, weil sich ältere Schlüssel deines Kontos während des Speicherns geändert haben. Versuche es erneut.",
+    recovery_codes_archived_rate_limited:
+      "Dein Konto hat das Limit für Versuche mit Wiederherstellungscodes erreicht. Warte 30 Minuten und versuche es dann erneut.",
+    recovery_codes_archived_kept:
+      "Deine aktuellen Wiederherstellungscodes können einige ältere Schlüssel deines Kontos nicht öffnen. Um weiterhin auf ältere E-Mails zuzugreifen, stelle diese Schlüssel mit den Codes wieder her, die du früher gespeichert hast, und erstelle dann neue Codes.",
     recovery_codes_save_failed:
       "Ihre Wiederherstellungscodes konnten nicht auf dem Server gespeichert werden. Versuchen Sie es erneut.",
     recovery_codes_required_save_desc:
@@ -11538,6 +11544,10 @@ export const de = {
     reset_second_factor_use_key_button: "Mit Sicherheitsschlüssel fortfahren",
     please_enter_recovery_code:
       "Geben Sie einen Ihrer Wiederherstellungscodes ein.",
+    recovery_code_retired:
+      "Dieser Wiederherstellungscode stammt aus einem älteren Satz, der nicht mehr gilt. Geben Sie einen Code aus Ihrem neuesten Satz ein.",
+    recovery_backup_older:
+      "Dieser Wiederherstellungscode öffnet eine Sicherung, die älter als Ihre Kontoschlüssel ist. Geben Sie einen Code aus Ihrem neuesten Satz ein.",
     recovery_codes_start_with_aster:
       "Ein Wiederherstellungscode sieht so aus: ASTER-XXXX-XXXX-XXXX-XXXX. Prüfen Sie den Code und geben Sie ihn erneut ein.",
     recovery_session_expired:

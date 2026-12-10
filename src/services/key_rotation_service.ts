@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { decrypt_private_key_for_session } from "@/services/crypto/session_secret";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { user_facing_error } from "@/utils/user_facing_error";
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -104,7 +105,13 @@ export async function verify_vault_password(
 
   if (stored) {
     try {
-      await decrypt_vault(stored.encrypted_vault, stored.vault_nonce, password);
+      await decrypt_vault(
+        stored.encrypted_vault,
+        stored.vault_nonce,
+        password,
+        undefined,
+        false,
+      );
 
       return true;
     } catch {
@@ -115,12 +122,10 @@ export async function verify_vault_password(
   const openpgp = await load_openpgp();
 
   try {
-    await openpgp.decryptKey({
-      ["privateKey" as const]: await openpgp.readPrivateKey({
-        armoredKey: vault.identity_key,
-      }),
-      passphrase: password,
-    });
+    await decrypt_private_key_for_session(
+      await openpgp.readPrivateKey({ armoredKey: vault.identity_key }),
+      password,
+    );
 
     return true;
   } catch {
@@ -170,12 +175,10 @@ async function sign_new_identity_key(
   const openpgp = await load_openpgp();
 
   try {
-    const signing_key = await openpgp.decryptKey({
-      privateKey: await openpgp.readPrivateKey({
-        armoredKey: current_identity_key,
-      }),
-      passphrase: password,
-    });
+    const signing_key = await decrypt_private_key_for_session(
+      await openpgp.readPrivateKey({ armoredKey: current_identity_key }),
+      password,
+    );
 
     const message = await openpgp.createMessage({ binary: new_key_bytes });
     const detached = await openpgp.sign({
@@ -556,12 +559,10 @@ export async function get_decryption_key_for_message(
 
   for (const private_key_armored of keys_to_try) {
     try {
-      const decrypted_key = await openpgp.decryptKey({
-        ["privateKey" as const]: await openpgp.readPrivateKey({
-          armoredKey: private_key_armored,
-        }),
+      const decrypted_key = await decrypt_private_key_for_session(
+        await openpgp.readPrivateKey({ armoredKey: private_key_armored }),
         passphrase,
-      });
+      );
 
       await with_aes_kw_fallback(async () =>
         openpgp.decrypt({
@@ -616,12 +617,10 @@ export async function decrypt_with_key_fallback(
 
   for (let i = 0; i < keys_to_try.length; i++) {
     try {
-      const decrypted_key = await openpgp.decryptKey({
-        ["privateKey" as const]: await openpgp.readPrivateKey({
-          armoredKey: keys_to_try[i],
-        }),
+      const decrypted_key = await decrypt_private_key_for_session(
+        await openpgp.readPrivateKey({ armoredKey: keys_to_try[i] }),
         passphrase,
-      });
+      );
 
       const { data } = await with_aes_kw_fallback(async () =>
         openpgp.decrypt({

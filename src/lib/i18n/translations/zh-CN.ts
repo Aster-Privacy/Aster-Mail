@@ -2341,6 +2341,12 @@ export const zh_CN = {
     recovery_codes_saved_checkbox: "我已将恢复代码保存在安全的地方。",
     recovery_codes_backup_ahead:
       "由于此设备上的恢复备份比服务器上的更新，无法保存您的恢复代码。请联系支持团队获取帮助。",
+    recovery_codes_archived_pending:
+      "保存期间你账户中的旧密钥发生了变化，因此无法保存恢复代码。请重试。",
+    recovery_codes_archived_rate_limited:
+      "你的账户已达到恢复代码尝试次数上限。请等待 30 分钟后重试。",
+    recovery_codes_archived_kept:
+      "你当前的恢复代码无法打开账户中的部分旧密钥。要保留对旧邮件的访问权限，请先用之前保存的代码恢复这些密钥，然后再创建新代码。",
     recovery_codes_save_failed: "无法将恢复代码保存到服务器，请重试。",
     recovery_codes_required_save_desc: "请将这些新代码保存在安全的地方。在您于下一步确认之前，当前代码仍然有效。",
     recovery_codes_required_verify_desc: "要开始使用新代码，请输入您的密码。之后，以前的代码将停止使用。",
@@ -10037,6 +10043,10 @@ export const zh_CN = {
     email_address_placeholder: "邮箱地址",
     recovery_failed: "无法完成账户恢复。请重新开始并再试一次。您的账户未受影响。",
     add_special_characters: "添加特殊字符（!@#$%）",
+    recovery_code_retired:
+      "此恢复代码来自已失效的旧代码组。请输入最新一组中的代码。",
+    recovery_backup_older:
+      "此恢复代码打开的备份早于你的帐户密钥。请输入最新一组中的代码。",
     recovery_codes_start_with_aster:
       "恢复代码的格式为 ASTER-XXXX-XXXX-XXXX-XXXX。请检查代码后重新输入。",
     verifying_recovery_code: "验证恢复代码中...",

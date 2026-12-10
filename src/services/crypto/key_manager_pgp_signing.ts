@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { decrypt_private_key_for_session } from "@/services/crypto/session_secret";
 import {
   build_ratchet_prekey_canonical,
   classify_signed_text,
@@ -161,12 +162,10 @@ export async function sign_cleartext(
 ): Promise<string> {
   const openpgp = await load_openpgp();
 
-  const identity_key = await openpgp.decryptKey({
-    ["privateKey" as const]: await openpgp.readPrivateKey({
-      armoredKey: identity_secret_key,
-    }),
-    passphrase,
-  });
+  const identity_key = await decrypt_private_key_for_session(
+  await openpgp.readPrivateKey({ armoredKey: identity_secret_key }),
+  passphrase,
+);
   const message = await openpgp.createCleartextMessage({ text });
   const signed = await openpgp.sign({
     message,

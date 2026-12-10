@@ -38,6 +38,7 @@ import {
   decrypt_vault,
   base64_to_array,
 } from "@/services/crypto/key_manager";
+import { server_reports_new_recovery } from "@/services/crypto/vault_generation";
 import { login_user, get_user_salt, get_user_info } from "@/services/api/auth";
 import { check_and_replenish_prekeys } from "@/services/crypto/prekey_service";
 import {
@@ -596,6 +597,12 @@ export default function SignInPage() {
         response.data.encrypted_vault,
         response.data.vault_nonce,
         signed_in_password,
+        undefined,
+        true,
+        server_reports_new_recovery(
+          response.data.user_id,
+          response.data.vault_recovered_write_count,
+        ),
       );
 
       set_status(t("auth.getting_user_info"));

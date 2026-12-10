@@ -79,6 +79,7 @@ import {
 } from "@/services/api/primary_address";
 import { normalize_local_part } from "@/services/api/aliases/crypto";
 import { republish_identity_with_new_address } from "@/services/pgp_uid_service";
+import { with_session_password } from "@/services/crypto/session_password_access";
 import { clamp_password } from "@/services/sanitize";
 import { is_composing } from "@/utils/ime";
 import { apply_input_transform } from "@/utils/input_transform";
@@ -706,15 +707,19 @@ export function ChangePrimaryAddressModal({
     set_status(t("settings.address_change_updating_key"));
 
     try {
-      const republished = await with_timeout(
-        republish_identity_with_new_address(
-          confirmed_address,
-          user?.display_name || "",
-        ),
-        REPUBLISH_TIMEOUT_MS,
+      const republished = await with_session_password(
+        () =>
+          with_timeout(
+            republish_identity_with_new_address(
+              confirmed_address,
+              user?.display_name || "",
+            ),
+            REPUBLISH_TIMEOUT_MS,
+          ),
+        { interactive: true },
       );
 
-      set_partial(!republished);
+      set_partial(republished !== true);
     } catch (caught) {
       ignore_error(
         "components/settings/change_primary_address_modal:republish",
@@ -747,15 +752,19 @@ export function ChangePrimaryAddressModal({
     set_retrying(true);
 
     try {
-      const republished = await with_timeout(
-        republish_identity_with_new_address(
-          republish_address_ref.current,
-          user?.display_name || "",
-        ),
-        REPUBLISH_TIMEOUT_MS,
+      const republished = await with_session_password(
+        () =>
+          with_timeout(
+            republish_identity_with_new_address(
+              republish_address_ref.current,
+              user?.display_name || "",
+            ),
+            REPUBLISH_TIMEOUT_MS,
+          ),
+        { interactive: true },
       );
 
-      set_partial(!republished);
+      set_partial(republished !== true);
     } catch (caught) {
       ignore_error(
         "components/settings/change_primary_address_modal:retry_republish",

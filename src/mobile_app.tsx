@@ -44,6 +44,7 @@ import { MobileDrawer } from "@/components/mobile/mobile_drawer";
 import { MobileFab } from "@/components/mobile/mobile_fab";
 import { SimpleToast } from "@/components/toast/simple_toast";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
+import { SessionPasswordPrompt } from "@/components/crypto/session_password_prompt";
 import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
 import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
@@ -949,6 +950,7 @@ function MobileApp() {
         <UnsubscribeConfirmationModal />
         <BlockSenderDialogHost />
         <KeyTrustChangePrompt />
+        <SessionPasswordPrompt />
         <ErrorBoundary fallback={null}>
           <GuardApprovalHost show_rescue_banner />
           <TotpRequirementWarmup />

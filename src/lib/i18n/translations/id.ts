@@ -7415,6 +7415,10 @@ export const id: Translations = {
     recovery_failed:
       "Pemulihan akun tidak dapat diselesaikan. Mulai dari awal, lalu coba lagi. Akun Anda tidak berubah.",
     add_special_characters: "Tambahkan karakter khusus (!@#$%)",
+    recovery_code_retired:
+      "Kode pemulihan ini berasal dari set lama yang tidak berlaku lagi. Masukkan kode dari set terbaru Anda.",
+    recovery_backup_older:
+      "Kode pemulihan ini membuka cadangan yang lebih lama dari kunci akun Anda. Masukkan kode dari set terbaru Anda.",
     recovery_codes_start_with_aster:
       "Kode pemulihan memiliki format ASTER-XXXX-XXXX-XXXX-XXXX. Periksa kode, lalu masukkan kembali.",
     verifying_recovery_code: "Memverifikasi kode pemulihan...",
@@ -11965,6 +11969,12 @@ export const id: Translations = {
       "Simpan kode baru sebelum menutup. Kode hanya ditampilkan sekali.",
     recovery_codes_saved_checkbox:
       "Saya sudah menyimpan kode pemulihan di tempat yang aman.",
+    recovery_codes_archived_pending:
+      "Kode pemulihan Anda tidak dapat disimpan karena kunci lama di akun Anda berubah saat penyimpanan. Coba lagi.",
+    recovery_codes_archived_rate_limited:
+      "Akun Anda telah mencapai batas percobaan kode pemulihan. Tunggu 30 menit, lalu coba lagi.",
+    recovery_codes_archived_kept:
+      "Kode pemulihan Anda saat ini tidak dapat membuka beberapa kunci lama di akun Anda. Agar tetap dapat mengakses email lama, pulihkan kunci tersebut dengan kode yang Anda simpan sebelumnya, lalu buat kode baru.",
     recovery_codes_save_failed:
       "Kode pemulihan Anda tidak dapat disimpan ke server. Coba lagi.",
     recovery_codes_required_save_desc:
