@@ -295,6 +295,7 @@ function use_formatters(language: string, time_format: "12h" | "24h") {
       nav_day: safe({ weekday: "short", month: "short", day: "numeric" }),
       month: safe({ month: "long", year: "numeric" }),
       weekday_short: safe({ weekday: "narrow" }),
+      weekday: safe({ weekday: "short" }),
       short_date: safe({ month: "short", day: "numeric" }),
       full_day: safe({
         weekday: "long",
@@ -1187,25 +1188,55 @@ function AgendaBody({
           />
         </div>
       )}
-      <div className="h-px flex-shrink-0 bg-[var(--border-secondary)]" />
-      <AllDayStrip
-        key={day_key(selected)}
-        color_of={color_of}
-        events={layout.all_day}
-        on_open={open_event}
-      />
-      {is_empty_day && (
-        <p
-          className="flex-shrink-0 px-4 pb-1 pt-2 text-[12px] text-txt-muted"
-          data-testid="desktop_calendar_empty_day"
-        >
-          {t(
-            is_ready
-              ? "calendar.panel_empty_day"
-              : "calendar.panel_no_calendars",
+      <div
+        className="flex flex-shrink-0 items-start border-y border-edge-secondary pb-2.5 pe-3 pt-2"
+        data-testid="desktop_calendar_day_heading"
+      >
+        <div className="flex w-16 flex-shrink-0 flex-col items-center">
+          <span
+            className={`text-[11px] font-semibold uppercase leading-4 tracking-[0.06em] ${
+              is_today ? "text-[var(--accent-color)]" : "text-txt-secondary"
+            }`}
+          >
+            {formatters.weekday.format(selected)}
+          </span>
+          <span
+            className={`mt-0.5 flex h-10 w-10 items-center justify-center rounded-full text-[22px] leading-none tabular-nums ${
+              is_today
+                ? "bg-[var(--calendar_today_marker_bg,var(--accent-color))] font-medium text-[var(--accent-color-foreground,#ffffff)]"
+                : "font-normal text-txt-primary"
+            }`}
+          >
+            {selected.getDate()}
+          </span>
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col justify-center self-stretch pt-0.5">
+          <AllDayStrip
+            key={day_key(selected)}
+            is_embedded
+            color_of={color_of}
+            events={layout.all_day}
+            on_open={open_event}
+          />
+          {is_empty_day && (
+            <p
+              className="text-[13px] leading-5 text-txt-muted"
+              data-testid="desktop_calendar_empty_day"
+            >
+              {t(
+                is_ready
+                  ? "calendar.panel_empty_day"
+                  : "calendar.panel_no_calendars",
+              )}
+            </p>
           )}
-        </p>
-      )}
+          {!is_empty_day && layout.all_day.length === 0 && (
+            <p className="text-[13px] leading-5 text-txt-secondary">
+              {formatters.month.format(selected)}
+            </p>
+          )}
+        </div>
+      </div>
       <DayTimeline
         color_of={color_of}
         day={selected}

@@ -101,9 +101,15 @@ interface AllDayStripProps {
   events: DecryptedCalendarEvent[];
   color_of: (event: DecryptedCalendarEvent) => string;
   on_open: (event: DecryptedCalendarEvent) => void;
+  is_embedded?: boolean;
 }
 
-export function AllDayStrip({ events, color_of, on_open }: AllDayStripProps) {
+export function AllDayStrip({
+  events,
+  color_of,
+  on_open,
+  is_embedded = false,
+}: AllDayStripProps) {
   const { t } = use_i18n();
   const [is_expanded, set_is_expanded] = useState(false);
 
@@ -116,24 +122,30 @@ export function AllDayStrip({ events, color_of, on_open }: AllDayStripProps) {
   return (
     <div
       aria-label={t("calendar.all_day")}
-      className="flex flex-shrink-0 border-b border-edge-secondary py-1.5 pe-3"
+      className={
+        is_embedded
+          ? "flex min-w-0 flex-1"
+          : "flex flex-shrink-0 border-b border-edge-secondary py-1.5 pe-3"
+      }
       data-testid="desktop_calendar_all_day"
       role="group"
     >
-      <span
-        className="flex-shrink-0 whitespace-nowrap pe-2 pt-[6px] text-end text-[11px] leading-none text-txt-muted"
-        style={{ width: GUTTER_WIDTH }}
-      >
-        {t("calendar.all_day")}
-      </span>
-      <ul className="flex min-w-0 flex-1 flex-col gap-0.5">
+      {!is_embedded && (
+        <span
+          className="flex-shrink-0 whitespace-nowrap pe-2 pt-[6px] text-end text-[11px] leading-none text-txt-muted"
+          style={{ width: GUTTER_WIDTH }}
+        >
+          {t("calendar.all_day")}
+        </span>
+      )}
+      <ul className="flex min-w-0 flex-1 flex-col gap-1">
         {shown.map((event) => {
           const color = color_of(event);
 
           return (
             <li key={`${event.id}-${event.starts_at}`}>
               <button
-                className="calendar_panel_event flex h-6 w-full min-w-0 items-center gap-1.5 px-2 text-start text-[12px] font-semibold"
+                className="calendar_panel_event flex h-7 w-full min-w-0 items-center gap-1.5 px-2.5 text-start text-[12px] font-semibold"
                 style={event_color_style(color)}
                 title={event_title(event, t("calendar.untitled_event"))}
                 type="button"
@@ -224,8 +236,8 @@ function TimelineChip({
     >
       <button
         aria-label={`${title}, ${range}`}
-        className={`calendar_panel_event flex h-full w-full min-w-0 overflow-hidden px-1.5 text-start ${
-          is_compact ? "items-center gap-1.5" : "flex-col py-[3px]"
+        className={`calendar_panel_event flex h-full w-full min-w-0 overflow-hidden px-2 text-start ${
+          is_compact ? "items-center gap-1.5" : "flex-col gap-px py-1"
         } ${is_past ? "calendar_panel_event_past" : ""}`}
         data-event-id={event.id}
         style={event_color_style(color)}
@@ -471,12 +483,12 @@ export function DayTimeline({
                 {hour > 0 &&
                   Math.abs(hour * 60 - now_minute) >=
                     NOW_LABEL_CLEARANCE_MINUTES && (
-                    <span className="absolute end-3 top-0 -translate-y-1/2 whitespace-nowrap text-[11px] leading-none tabular-nums text-txt-muted">
+                    <span className="absolute end-3 top-0 -translate-y-1/2 whitespace-nowrap text-[10.5px] font-medium leading-none tabular-nums text-txt-muted">
                       {label}
                     </span>
                   )}
               </span>
-              <span className="h-px flex-1 bg-[var(--border-secondary)] me-3" />
+              <span className="calendar_panel_gridline h-px flex-1 me-3" />
             </div>
           ))}
           <div
@@ -507,10 +519,10 @@ export function DayTimeline({
             {draft && (
               <div
                 aria-hidden="true"
-                className={`calendar_panel_draft pointer-events-none absolute inset-x-0 flex overflow-hidden px-1.5 ${
+                className={`calendar_panel_draft pointer-events-none absolute inset-x-0 flex overflow-hidden px-2 ${
                   is_draft_compact
                     ? "items-center gap-1.5"
-                    : "flex-col py-[3px]"
+                    : "flex-col gap-px py-1"
                 }`}
                 data-testid="desktop_calendar_draft"
                 style={{

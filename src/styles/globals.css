@@ -2794,17 +2794,25 @@ button.press_scale:active {
 }
 
 .calendar_panel_event {
+  --event_fill: 16%;
   position: relative;
-  color: var(--calendar_event_text, #ffffff);
-  background-color: var(--cal_color);
+  color: color-mix(in srgb, var(--cal_color) 62%, var(--text-primary));
+  background-color: color-mix(
+    in srgb,
+    var(--cal_color) var(--event_fill),
+    var(--bg-primary)
+  );
+  border-inline-start: 3px solid var(--cal_color);
   border-radius: var(--calendar_event_radius, 6px);
   box-shadow: 0 0 0 1px var(--bg-primary);
   filter: var(--event_tone, none);
-  transition: filter 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    filter 0.12s ease;
 }
 
 .calendar_panel_event:hover {
-  filter: var(--event_tone, saturate(1)) brightness(0.93);
+  --event_fill: 24%;
 }
 
 .calendar_panel_event:focus-visible {
@@ -2814,19 +2822,26 @@ button.press_scale:active {
 }
 
 .calendar_panel_event_past {
-  --event_tone: saturate(0.45);
+  --event_tone: saturate(0.5) opacity(0.72);
 }
 
 .calendar_panel_event_meta {
-  color: color-mix(in srgb, currentColor 82%, transparent);
+  color: color-mix(in srgb, currentColor 78%, transparent);
+  font-weight: 450;
 }
 
 .calendar_panel_draft {
   z-index: 2;
   color: var(--calendar_event_text, #ffffff);
-  background-color: color-mix(in srgb, var(--cal_color) 72%, transparent);
+  background-color: var(--cal_color);
   border-radius: var(--calendar_event_radius, 6px);
-  box-shadow: 0 0 0 1px var(--bg-primary);
+  box-shadow:
+    0 0 0 1px var(--bg-primary),
+    0 6px 16px -6px color-mix(in srgb, var(--cal_color) 60%, transparent);
+}
+
+.calendar_panel_gridline {
+  background-color: color-mix(in srgb, var(--border-secondary) 70%, transparent);
 }
 
 .calendar_panel_scroll {
