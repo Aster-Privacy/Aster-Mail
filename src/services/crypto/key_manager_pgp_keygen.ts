@@ -18,6 +18,11 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  assert_not_session_handle,
+  decrypt_private_key_for_session,
+  import_passphrase_material,
+} from "@/services/crypto/session_secret";
 import { require_usable_auth_salt } from "./auth_salt_guard";
 import {
   HASH_ALG,
@@ -68,12 +73,10 @@ export async function derive_password_hash(
   const encoder = new TextEncoder();
   const password_data = encoder.encode(clamp_password(password));
 
-  const key_material = await crypto.subtle.importKey(
-    "raw",
+  const key_material = await import_passphrase_material(
     password_data,
-    "PBKDF2",
-    false,
     ["deriveBits"],
+    { clamped: true },
   );
 
   const derived_bits = await crypto.subtle.deriveBits(
@@ -140,6 +143,7 @@ export async function generate_identity_keypair(
 
   const openpgp = await load_openpgp();
 
+  assert_not_session_handle(passphrase);
   const { privateKey, publicKey } = await openpgp.generateKey({
     type: "ecc",
     curve: "ed25519Legacy",
@@ -185,6 +189,7 @@ export async function generate_signed_prekey(
 
   const openpgp = await load_openpgp();
 
+  assert_not_session_handle(passphrase);
   const { privateKey, publicKey } = await openpgp.generateKey({
     type: "ecc",
     curve: "ed25519Legacy",
@@ -201,12 +206,10 @@ export async function generate_signed_prekey(
   pin_fingerprint(key_id, fingerprint, "signed_prekey");
   log_key_usage(key_id, "generate", true, "signed_prekey");
 
-  const identity_key = await openpgp.decryptKey({
-    ["privateKey" as const]: await openpgp.readPrivateKey({
-      armoredKey: identity_secret_key,
-    }),
-    passphrase,
-  });
+  const identity_key = await decrypt_private_key_for_session(
+  await openpgp.readPrivateKey({ armoredKey: identity_secret_key }),
+  passphrase,
+);
 
   const message = await openpgp.createMessage({
     binary: new TextEncoder().encode(publicKey),
@@ -240,10 +243,8 @@ export async function reprotect_pgp_key(
   const read_key = await openpgp.readPrivateKey({
     armoredKey: armored_private_key,
   });
-  const decrypted_key = await openpgp.decryptKey({
-    privateKey: read_key,
-    passphrase: old_passphrase,
-  });
+  const decrypted_key = await decrypt_private_key_for_session(read_key, old_passphrase);
+  assert_not_session_handle(new_passphrase);
   const reencrypted = await openpgp.encryptKey({
     privateKey: decrypted_key,
     passphrase: new_passphrase,
@@ -266,6 +267,7 @@ export async function lock_unlocked_pgp_key(
     throw new Error("lock_unlocked_pgp_key: key is already locked");
   }
 
+  assert_not_session_handle(passphrase);
   const encrypted = await openpgp.encryptKey({
     privateKey: read_key,
     passphrase,
@@ -317,7 +319,7 @@ export async function find_unlockable_private_key(
 
       if (private_key.getFingerprint().toUpperCase() !== wanted) continue;
 
-      await openpgp.decryptKey({ privateKey: private_key, passphrase });
+      await decrypt_private_key_for_session(private_key, passphrase);
 
       return armored;
     } catch {
@@ -374,13 +376,9 @@ export async function prepare_pgp_key_data(
   const salt = generate_random_bytes(16);
 
   const passphrase_bytes = encoder.encode(password);
-  const key_material = await crypto.subtle.importKey(
-    "raw",
-    passphrase_bytes,
-    "PBKDF2",
-    false,
-    ["deriveKey"],
-  );
+  const key_material = await import_passphrase_material(passphrase_bytes, [
+    "deriveKey",
+  ]);
 
   const encryption_key = await crypto.subtle.deriveKey(
     {

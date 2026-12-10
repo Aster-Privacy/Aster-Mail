@@ -57,6 +57,10 @@ import {
 } from "@/services/crypto/legacy_keks";
 import { mark_keks_for_retirement } from "@/services/crypto/retired_storage_keks";
 import {
+  absorb_vault_history_locked,
+  vault_history_absorbed_field,
+} from "@/services/crypto/vault_key_recovery";
+import {
   get_preferences,
   save_preferences,
   derive_preferences_key_raw,
@@ -245,6 +249,9 @@ export async function run_password_change(
 
   const derived_raws: Uint8Array[] = [];
   const committed = await with_vault_write_lock(async () => {
+    const archived_history = await absorb_vault_history_locked(
+      current_password,
+    ).catch(() => null);
     const loaded = await load_password_change_vault(user_id, current_password);
 
     if (loaded.kind === "error") {
@@ -290,6 +297,10 @@ export async function run_password_change(
     });
 
     await upgrade_vault_to_master_key(vault, current_password);
+
+    const history_field = cas_field.expected_vault_sha256
+      ? await vault_history_absorbed_field(vault, archived_history)
+      : {};
 
     old_identity_key = vault.identity_key;
 
@@ -370,6 +381,7 @@ export async function run_password_change(
           ...kept_app_lock_field(user_id),
           ...fingerprint_field,
           ...storage_key_field,
+          ...history_field,
           ...cas_field,
         }),
     );

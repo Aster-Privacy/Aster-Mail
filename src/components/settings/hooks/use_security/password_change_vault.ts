@@ -26,8 +26,10 @@ import {
   decrypt_vault,
   type EncryptedVault,
 } from "@/services/crypto/key_manager";
+import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
 import {
   accept_recovered_vault,
+  server_reports_new_recovery,
   is_rolled_back_vault,
 } from "@/services/crypto/vault_generation";
 
@@ -140,21 +142,30 @@ export async function load_password_change_vault(
   }
 
   try {
+    const new_recovery = server_reports_new_recovery(
+      user_id,
+      response.data?.vault_recovered_write_count,
+    );
     const vault = await decrypt_vault(
       encrypted_vault,
       vault_nonce,
       current_password,
+      undefined,
+      true,
+      new_recovery,
+    );
+    const recovered = accept_recovered_vault(
+      user_id,
+      vault,
+      response.data?.vault_recovered_write_count,
     );
 
-    if (
-      !accept_recovered_vault(
-        user_id,
-        vault,
-        response.data?.vault_recovered_write_count,
-      ) &&
-      is_rolled_back_vault(user_id, vault)
-    ) {
+    if (!recovered && is_rolled_back_vault(user_id, vault)) {
       return { kind: "error", reason: "rolled_back" };
+    }
+
+    if (recovered || new_recovery) {
+      hold_vault_open_floor(user_id, { recovered: true });
     }
 
     const vault_sha256 = response.data?.vault_sha256?.trim() || null;

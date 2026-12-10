@@ -2706,6 +2706,12 @@ export const pl = {
       "Moje kody odzyskiwania są zapisane w bezpiecznym miejscu.",
     recovery_codes_backup_ahead:
       "Nie udało się zapisać kodów odzyskiwania, ponieważ to urządzenie ma nowszą kopię zapasową odzyskiwania niż serwer. Skontaktuj się z pomocą techniczną.",
+    recovery_codes_archived_pending:
+      "Nie udało się zapisać kodów odzyskiwania, ponieważ starsze klucze na Twoim koncie zmieniły się podczas zapisywania. Spróbuj ponownie.",
+    recovery_codes_archived_rate_limited:
+      "Twoje konto osiągnęło limit prób z kodami odzyskiwania. Odczekaj 30 minut, a następnie spróbuj ponownie.",
+    recovery_codes_archived_kept:
+      "Twoje obecne kody odzyskiwania nie otwierają niektórych starszych kluczy na Twoim koncie. Aby zachować dostęp do starszej poczty, przywróć te klucze kodami zapisanymi wcześniej, a następnie utwórz nowe kody.",
     recovery_codes_save_failed:
       "Nie udało się zapisać kodów odzyskiwania na serwerze. Spróbuj ponownie.",
     recovery_codes_required_save_desc:
@@ -11459,6 +11465,10 @@ export const pl = {
     recovery_failed:
       "Nie udało się dokończyć odzyskiwania konta. Zacznij od nowa i spróbuj ponownie. Konto pozostaje bez zmian.",
     add_special_characters: "Dodaj znaki specjalne (!@#$%)",
+    recovery_code_retired:
+      "Ten kod odzyskiwania pochodzi ze starszego zestawu, który już nie działa. Wpisz kod z najnowszego zestawu.",
+    recovery_backup_older:
+      "Ten kod odzyskiwania otwiera kopię zapasową starszą niż klucze Twojego konta. Wpisz kod z najnowszego zestawu.",
     recovery_codes_start_with_aster:
       "Kod odzyskiwania wygląda tak: ASTER-XXXX-XXXX-XXXX-XXXX. Sprawdź kod i wpisz go ponownie.",
     verifying_recovery_code: "Weryfikowanie kodu odzyskiwania...",

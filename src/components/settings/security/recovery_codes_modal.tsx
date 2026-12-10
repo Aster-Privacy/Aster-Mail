@@ -80,6 +80,14 @@ import {
   matches_stored_code,
 } from "@/services/crypto/recovery_key";
 import { build_backup_vault } from "@/services/crypto/backup_unlocked_keys";
+import {
+  archived_code_move_enabled,
+  release_archived_key_set_unlock,
+  rewrap_archived_key_sets,
+  unlock_archived_key_sets,
+  type ArchivedKeySetMove,
+  type ArchivedKeySetUnlock,
+} from "@/services/crypto/archived_key_set_rewrap";
 import { carry_missing_storage_keys } from "@/services/crypto/storage_key_union";
 import { collect_storage_key_ids } from "@/services/crypto/storage_key_ids";
 import { collect_vault_key_fingerprints } from "@/services/crypto/vault_key_fingerprints";
@@ -127,6 +135,15 @@ export type RecoveryCodesModalMode = "show" | "regenerate";
 
 const DEFER_AFTER_REJECTED_ATTEMPTS = 3;
 const MAX_BACKUP_REFUSAL_RETRIES = 1;
+const MAX_ARCHIVED_PENDING_RETRIES = 1;
+const ARCHIVED_KEY_SETS_PENDING = "archived_key_sets_pending";
+
+interface ArchivedUnlockState {
+  unlock: ArchivedKeySetUnlock | null;
+  codes_key: string;
+  stale: boolean;
+  used_hashes: ReadonlySet<string>;
+}
 
 function is_same_code_set(
   stored: readonly string[] | null | undefined,
@@ -338,9 +355,39 @@ export function RecoveryCodesModal({
     passphrase: string,
     new_codes: string[],
     recovery_key: Uint8Array,
+    used_hashes: ReadonlySet<string>,
+  ) => {
+    const archived_state: ArchivedUnlockState = {
+      unlock: null,
+      codes_key: "",
+      stale: false,
+      used_hashes,
+    };
+
+    try {
+      return await save_codes_attempts(
+        step_up_token,
+        passphrase,
+        new_codes,
+        recovery_key,
+        archived_state,
+      );
+    } finally {
+      release_archived_key_set_unlock(archived_state.unlock);
+      archived_state.unlock = null;
+    }
+  };
+
+  const save_codes_attempts = async (
+    step_up_token: string,
+    passphrase: string,
+    new_codes: string[],
+    recovery_key: Uint8Array,
+    archived_state: ArchivedUnlockState,
   ) => {
     let refused_generation: number | null = null;
     let backup_refusals = 0;
+    let archived_pending_refusals = 0;
 
     for (let attempt = 0; attempt <= MAX_VAULT_CONFLICT_RETRIES; attempt++) {
       const latest = await read_latest_vault(passphrase);
@@ -412,6 +459,47 @@ export function RecoveryCodesModal({
         recovery_key,
         context.share_options,
       );
+      let archived_move: ArchivedKeySetMove | null = null;
+
+      if (archived_code_move_enabled()) {
+        const old_codes = latest.vault.recovery_codes ?? [];
+        const codes_key = JSON.stringify([...new Set(old_codes)].sort());
+
+        if (
+          !archived_state.unlock ||
+          archived_state.stale ||
+          archived_state.codes_key !== codes_key
+        ) {
+          release_archived_key_set_unlock(archived_state.unlock);
+          archived_state.unlock = await unlock_archived_key_sets(
+            old_codes,
+            archived_state.used_hashes,
+          );
+          archived_state.codes_key = codes_key;
+          archived_state.stale = false;
+        }
+
+        if (archived_state.unlock.status === "rate_limited") {
+          return {
+            status: "failed" as const,
+            failed: t("settings.recovery_codes_archived_rate_limited"),
+          };
+        }
+
+        if (archived_state.unlock.status === "failed") {
+          return {
+            status: "failed" as const,
+            failed: t("settings.recovery_codes_save_failed"),
+          };
+        }
+
+        archived_move = await rewrap_archived_key_sets(
+          archived_state.unlock,
+          new_codes,
+          new_shares,
+          context.share_options,
+        );
+      }
       const vault_write = await prepare_vault_write(
         updated_vault,
         passphrase,
@@ -431,8 +519,11 @@ export function RecoveryCodesModal({
             encrypted_vault: sealed.encrypted_vault,
             vault_nonce: sealed.vault_nonce,
             vault_format: updated_vault.vault_format,
-            ...(vault_key_fingerprints.length ? { vault_key_fingerprints } : {}),
+            ...(vault_key_fingerprints.length
+              ? { vault_key_fingerprints }
+              : {}),
             ...(storage_key_ids ? { storage_key_ids } : {}),
+            ...(archived_move ?? {}),
             ...(latest.vault_sha256
               ? { expected_vault_sha256: latest.vault_sha256 }
               : {}),
@@ -477,6 +568,18 @@ export function RecoveryCodesModal({
         };
       }
 
+      if (save_response.server_code === ARCHIVED_KEY_SETS_PENDING) {
+        if (archived_pending_refusals >= MAX_ARCHIVED_PENDING_RETRIES) {
+          return {
+            status: "failed" as const,
+            failed: t("settings.recovery_codes_archived_pending"),
+          };
+        }
+        archived_pending_refusals += 1;
+        archived_state.stale = true;
+        continue;
+      }
+
       if (is_vault_conflict(save_response)) continue;
 
       if (
@@ -503,6 +606,7 @@ export function RecoveryCodesModal({
         updated_vault,
         encrypted_vault,
         vault_nonce,
+        archived_kept: (archived_move?.archived_key_sets_kept.length ?? 0) > 0,
       };
     }
 
@@ -512,7 +616,10 @@ export function RecoveryCodesModal({
     };
   };
 
-  const replace_codes = async (step_up_token: string) => {
+  const replace_codes = async (
+    step_up_token: string,
+    used_hashes: ReadonlySet<string>,
+  ) => {
     const passphrase = get_passphrase_from_memory();
 
     if (!passphrase) {
@@ -539,6 +646,7 @@ export function RecoveryCodesModal({
         passphrase,
         new_codes,
         recovery_key,
+        used_hashes,
       );
 
       if (saved.status === "replaced") {
@@ -583,12 +691,17 @@ export function RecoveryCodesModal({
         return;
       }
 
-      const { updated_vault, encrypted_vault, vault_nonce } = saved;
+      const { updated_vault, encrypted_vault, vault_nonce, archived_kept } =
+        saved;
 
       await store_vault_in_memory(updated_vault, passphrase, user?.id);
 
       if (user?.id) {
         store_encrypted_vault(user.id, encrypted_vault, vault_nonce);
+      }
+
+      if (archived_kept) {
+        show_toast(t("settings.recovery_codes_archived_kept"), "warning");
       }
 
       if (is_required) {
@@ -633,7 +746,7 @@ export function RecoveryCodesModal({
       if (!verified) return;
 
       if (is_regenerate) {
-        await replace_codes(verified.token);
+        await replace_codes(verified.token, verified.used_hashes);
       } else {
         await show_existing_codes(verified.used_hashes);
       }

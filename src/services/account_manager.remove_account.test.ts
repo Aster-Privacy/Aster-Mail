@@ -163,6 +163,32 @@ describe("remove_account", () => {
     expect(vi.mocked(clear_search_snapshots).mock.calls).toEqual([["none"]]);
   });
 
+  it("keeps the floor across sign-out", async () => {
+    await reload_accounts_from_storage();
+    localStorage.setItem(`aster_vault_open_floor:${SECOND}`, "{}");
+
+    const result = await remove_account(SECOND, {
+      keep_vault_open_floor: true,
+    });
+
+    expect(result.removed).toBe(true);
+    expect(localStorage.getItem(`aster_vault_open_floor:${SECOND}`)).toBe(
+      "{}",
+    );
+  });
+
+  it("forgets the floor when the account is removed", async () => {
+    await reload_accounts_from_storage();
+    localStorage.setItem(`aster_vault_open_floor:${FIRST}`, "{}");
+    localStorage.setItem(`aster_vault_open_floor:${SECOND}`, "{}");
+
+    const result = await remove_account(SECOND);
+
+    expect(result.removed).toBe(true);
+    expect(localStorage.getItem(`aster_vault_open_floor:${SECOND}`)).toBeNull();
+    expect(localStorage.getItem(`aster_vault_open_floor:${FIRST}`)).toBe("{}");
+  });
+
   it("leaves stored material alone when the account is not on the roster", async () => {
     store_encrypted_vault("someone-else", "vault", "nonce");
 

@@ -2582,6 +2582,12 @@ export const pt = {
       "Guardei os meus códigos de recuperação num local seguro.",
     recovery_codes_backup_ahead:
       "Não foi possível guardar os seus códigos de recuperação porque este dispositivo tem uma cópia de recuperação mais recente do que a do servidor. Contacte o suporte.",
+    recovery_codes_archived_pending:
+      "Não foi possível guardar os seus códigos de recuperação porque chaves antigas da sua conta mudaram durante a gravação. Tente novamente.",
+    recovery_codes_archived_rate_limited:
+      "A sua conta atingiu o limite de tentativas com códigos de recuperação. Aguarde 30 minutos e tente novamente.",
+    recovery_codes_archived_kept:
+      "Os seus códigos de recuperação atuais não conseguem abrir algumas chaves antigas da sua conta. Para manter o acesso aos emails antigos, restaure essas chaves com os códigos que guardou anteriormente e depois crie novos códigos.",
     recovery_codes_save_failed:
       "Não foi possível guardar os seus códigos de recuperação no servidor. Tente novamente.",
     recovery_codes_required_save_desc:
@@ -11333,6 +11339,10 @@ export const pt = {
     recovery_failed:
       "Não foi possível concluir a recuperação da sua conta. Recomece e tente novamente. A sua conta não foi alterada.",
     add_special_characters: "Adicione caracteres especiais (!@#$%)",
+    recovery_code_retired:
+      "Este código de recuperação pertence a um conjunto antigo que já não funciona. Introduza um código do seu conjunto mais recente.",
+    recovery_backup_older:
+      "Este código de recuperação abre uma cópia de segurança mais antiga do que as chaves da sua conta. Introduza um código do seu conjunto mais recente.",
     recovery_codes_start_with_aster:
       "Um código de recuperação tem o formato ASTER-XXXX-XXXX-XXXX-XXXX. Verifique o código e introduza-o novamente.",
     verifying_recovery_code: "A verificar o código de recuperação...",

@@ -61,6 +61,7 @@ import { ActionToast } from "@/components/toast/action_toast";
 import { SimpleToast } from "@/components/toast/simple_toast";
 import { DesktopDownloadNotifier } from "@/native/desktop_download_bridge";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
+import { SessionPasswordPrompt } from "@/components/crypto/session_password_prompt";
 import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
 import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
 import { PostQuantumSendPrompt } from "@/components/compose/post_quantum_send_prompt";
@@ -717,6 +718,7 @@ function App() {
         <BlockSenderDialogHost />
       </OverlayBoundary>
       <KeyTrustChangePrompt />
+      <SessionPasswordPrompt />
       <PostQuantumSendPrompt />
       <CreationTokenPrompt />
       <ErrorBoundary fallback={null}>

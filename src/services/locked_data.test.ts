@@ -56,6 +56,9 @@ vi.mock("./api/recovery", () => ({
 
 vi.mock("./crypto/memory_key_store", () => ({
   get_passphrase_from_memory: () => h.current,
+  get_raw_passphrase_from_memory: () => h.current,
+  matches_passphrase_in_memory: (candidate: string) =>
+    candidate === h.current,
   get_passphrase_bytes: () =>
     h.current === null ? null : new TextEncoder().encode(h.current),
   re_trigger_keys_ready: () => {

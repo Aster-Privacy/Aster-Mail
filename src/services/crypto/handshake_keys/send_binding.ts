@@ -118,7 +118,10 @@ export function same_published_bundle(
 export {
   note_handshake_downgrade,
   note_stripped_lane_pq,
+  refuse_classical_fallback,
   settle_rejected_bundle,
   started_without_one_time_prekey,
   verified_handshake_ceiling,
+  remembered_x3dh_from_bundle,
+  enforce_started_handshake_floor,
 } from "../handshake_version_memory";

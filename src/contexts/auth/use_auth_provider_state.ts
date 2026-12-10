@@ -61,6 +61,7 @@ import {
   re_trigger_keys_ready,
 } from "@/services/crypto/memory_key_store";
 import { refuse_rolled_back_vault } from "@/services/crypto/vault_generation";
+import { hold_vault_open_floor } from "@/services/crypto/vault_open_floor_check";
 import {
   type User,
   type StoredAccount,
@@ -1320,6 +1321,7 @@ export function use_auth_provider_state() {
     async (vault: EncryptedVault, passphrase: string) => {
       const owner_id = state.user?.id ?? state.current_account_id ?? undefined;
 
+      hold_vault_open_floor(owner_id);
       refuse_rolled_back_vault(owner_id, vault);
       await store_vault_in_memory(vault, passphrase, owner_id);
       ensure_level2_storage(state.user?.id ?? state.current_account_id);

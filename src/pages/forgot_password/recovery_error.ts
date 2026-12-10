@@ -46,6 +46,10 @@ export function recovery_error_message(
     return t("auth.recovery_code_replaced");
   }
 
+  if (response.server_code === "RECOVERY_VAULT_DOWNGRADE") {
+    return t("auth.recovery_backup_older");
+  }
+
   if (response.server_code === "INVALID_RECOVERY_CODE") {
     return t("auth.invalid_recovery_code");
   }

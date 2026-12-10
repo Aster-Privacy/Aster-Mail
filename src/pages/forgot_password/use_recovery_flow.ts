@@ -50,6 +50,7 @@ import {
   generate_all_recovery_shares,
   generate_recovery_key,
   hash_recovery_code,
+  is_accepted_recovery_code,
   is_valid_recovery_code,
   VaultBackup,
 } from "@/services/crypto/recovery_key";
@@ -797,6 +798,12 @@ export function use_recovery_flow() {
     const code = read_typed_code();
 
     if (!code) return;
+
+    if (!is_accepted_recovery_code(code)) {
+      set_error(t("auth.recovery_code_retired"));
+
+      return;
+    }
 
     show_step("processing");
     set_processing_status(t("auth.verifying_recovery_code"));

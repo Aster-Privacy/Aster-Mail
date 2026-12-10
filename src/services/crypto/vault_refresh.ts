@@ -30,8 +30,10 @@ import {
 import { carry_displaced_ratchet_keys } from "./ratchet_key_continuity";
 import {
   accept_recovered_vault,
+  server_reports_new_recovery,
   is_rolled_back_vault,
 } from "./vault_generation";
+import { hold_vault_open_floor } from "./vault_open_floor_check";
 import { with_vault_write_lock } from "./vault_write_lock";
 
 import { ignore_error } from "@/lib/ignore_error";
@@ -114,24 +116,31 @@ async function run(): Promise<RefreshedVault | null> {
       return last_result;
     }
 
+    const new_recovery = server_reports_new_recovery(
+      user_id,
+      response.data.vault_recovered_write_count,
+    );
     const vault = await decrypt_vault(
       response.data.encrypted_vault,
       response.data.vault_nonce,
       passphrase,
+      undefined,
+      true,
+      new_recovery,
+    );
+    const recovered = accept_recovered_vault(
+      user_id,
+      vault,
+      response.data.vault_recovered_write_count,
     );
 
-    if (
-      !accept_recovered_vault(
-        user_id,
-        vault,
-        response.data.vault_recovered_write_count,
-      ) &&
-      is_rolled_back_vault(user_id, vault)
-    ) {
+    if (!recovered && is_rolled_back_vault(user_id, vault)) {
       last_failure_at = Date.now();
 
       return last_result;
     }
+
+    hold_vault_open_floor(user_id, { recovered: recovered || new_recovery });
 
     last_result = {
       vault,

@@ -299,6 +299,11 @@ export interface SaveRecoveryBackupOptions {
   backup_key_fingerprints?: string[];
   vault_key_fingerprints?: string[];
   storage_key_ids?: { current: string; retained: string[] };
+  archived_key_set_rewraps?: {
+    inactive_vault_id: string;
+    recovery_shares: RecoveryShareData[];
+  }[];
+  archived_key_sets_kept?: string[];
 }
 
 export interface ResetSecondFactorStatus {
@@ -497,6 +502,31 @@ export interface InactiveKeySetCodeUnlock {
   encrypted_recovery_key: string;
   recovery_key_nonce: string;
   code_salt: string;
+  code_index?: number;
+}
+
+export interface InactiveKeySetCodeEntry {
+  code_hash: string;
+  candidates: VerifierCandidate[];
+  omit_code_hash: boolean;
+}
+
+export async function unlock_inactive_key_sets_with_codes(
+  entries: readonly InactiveKeySetCodeEntry[],
+): Promise<ApiResponse<{ key_sets: InactiveKeySetCodeUnlock[] }>> {
+  return api_client.post<{ key_sets: InactiveKeySetCodeUnlock[] }>(
+    "/core/v1/recovery/inactive/unlock-with-code",
+    {
+      codes: entries.map((entry) => ({
+        code_hash: "",
+        ...code_request_body(
+          entry.code_hash,
+          entry.candidates,
+          entry.omit_code_hash,
+        ),
+      })),
+    },
+  );
 }
 
 export async function unlock_inactive_key_sets_with_code(

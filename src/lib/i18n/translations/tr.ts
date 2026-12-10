@@ -2521,6 +2521,12 @@ export const tr = {
       "Kurtarma kodlarımı güvenli bir yere kaydettim.",
     recovery_codes_backup_ahead:
       "Bu cihazda sunucudakinden daha yeni bir kurtarma yedeği olduğu için kurtarma kodlarınız kaydedilemedi. Yardım için destek ekibiyle iletişime geçin.",
+    recovery_codes_archived_pending:
+      "Kaydetme sırasında hesabınızdaki eski anahtarlar değiştiği için kurtarma kodlarınız kaydedilemedi. Tekrar deneyin.",
+    recovery_codes_archived_rate_limited:
+      "Hesabınız kurtarma kodu deneme sınırına ulaştı. 30 dakika bekleyin, ardından tekrar deneyin.",
+    recovery_codes_archived_kept:
+      "Mevcut kurtarma kodlarınız hesabınızdaki bazı eski anahtarları açamıyor. Eski e-postalarınıza erişimi korumak için bu anahtarları daha önce kaydettiğiniz kodlarla geri yükleyin, ardından yeni kodlar oluşturun.",
     recovery_codes_save_failed:
       "Kurtarma kodlarınız sunucuya kaydedilemedi. Yeniden deneyin.",
     recovery_codes_required_save_desc:
@@ -11109,6 +11115,10 @@ export const tr = {
     recovery_failed:
       "Hesabınızın kurtarılması tamamlanamadı. Baştan başlayıp tekrar deneyin. Hesabınız değişmedi.",
     add_special_characters: "Özel karakterler ekleyin (!@#$%)",
+    recovery_code_retired:
+      "Bu kurtarma kodu artık çalışmayan eski bir sete ait. En yeni setinizdeki bir kodu girin.",
+    recovery_backup_older:
+      "Bu kurtarma kodu, hesap anahtarlarınızdan daha eski bir yedeği açıyor. En yeni setinizdeki bir kodu girin.",
     recovery_codes_start_with_aster:
       "Kurtarma kodları ASTER-XXXX-XXXX-XXXX-XXXX biçimindedir. Kodu kontrol edip yeniden girin.",
     verifying_recovery_code: "Kurtarma kodu doğrulanıyor...",

@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { import_passphrase_material } from "@/services/crypto/session_secret";
 import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64, base64_to_array } from "./base64";
@@ -90,12 +91,10 @@ async function derive_login_hash_ids(
   }
   if (salt.length === 0) return [];
 
-  const material = await crypto.subtle.importKey(
-    "raw",
+  const material = await import_passphrase_material(
     passphrase,
-    "PBKDF2",
-    false,
     ["deriveBits"],
+    { clamped: true },
   );
   const v1 = new Uint8Array(
     await crypto.subtle.deriveBits(

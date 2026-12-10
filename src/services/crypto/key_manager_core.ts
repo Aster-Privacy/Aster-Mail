@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { import_passphrase_material } from "@/services/crypto/session_secret";
 import { array_to_base64 } from "./base64";
 import { HASH_ALG } from "./constants";
 
@@ -454,13 +455,9 @@ export async function derive_key_encryption_key(
   passphrase: Uint8Array,
   salt: Uint8Array,
 ): Promise<CryptoKey> {
-  const key_material = await crypto.subtle.importKey(
-    "raw",
-    passphrase,
-    "PBKDF2",
-    false,
-    ["deriveKey"],
-  );
+  const key_material = await import_passphrase_material(passphrase, [
+    "deriveKey",
+  ]);
 
   return crypto.subtle.deriveKey(
     {

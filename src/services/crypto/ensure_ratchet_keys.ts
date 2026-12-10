@@ -58,8 +58,10 @@ import {
 import { recover_ratchet_keys_from_history_locked } from "./vault_key_recovery";
 import { open_vault_for_write, write_vault_merged } from "./vault_cas_write";
 import { published_bundle_needs_resigning } from "./published_signing_key";
+import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
   accept_recovered_vault,
+  server_reports_new_recovery,
   is_rolled_back_vault,
 } from "./vault_generation";
 
@@ -519,26 +521,36 @@ export async function sync_vault_with_server(): Promise<VaultFreshness> {
   if (!passphrase) return { status: "unverified" };
 
   let server_copy: EncryptedVault;
+  const new_recovery = server_reports_new_recovery(
+    user_id,
+    server_vault.vault_recovered_write_count,
+  );
 
   try {
     server_copy = await decrypt_vault(
       server_vault.encrypted_vault,
       server_vault.vault_nonce,
       passphrase,
+      undefined,
+      true,
+      new_recovery,
     );
   } catch {
     return { status: "unverified" };
   }
 
-  if (
-    !accept_recovered_vault(
-      user_id,
-      server_copy,
-      server_vault.vault_recovered_write_count,
-    ) &&
-    is_rolled_back_vault(user_id, server_copy)
-  ) {
+  const recovered = accept_recovered_vault(
+    user_id,
+    server_copy,
+    server_vault.vault_recovered_write_count,
+  );
+
+  if (!recovered && is_rolled_back_vault(user_id, server_copy)) {
     return { status: "unverified" };
+  }
+
+  if (recovered || new_recovery) {
+    hold_vault_open_floor(user_id, { recovered: true });
   }
 
   const adopted = carry_displaced_ratchet_keys(
