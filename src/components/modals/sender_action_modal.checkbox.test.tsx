@@ -91,7 +91,7 @@ async function flush() {
 async function render_modal() {
   await act(async () => {
     root.render(
-      <SenderActionModal action_type="delete" is_open on_close={() => {}} />,
+      <SenderActionModal is_open action_type="delete" on_close={() => {}} />,
     );
   });
   await flush();
@@ -104,11 +104,22 @@ function sender_rows() {
 }
 
 function click(target: Element) {
+  const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+  const input = target.closest("label")?.querySelector("input");
+  const block_label_activation = (activation: Event) => {
+    activation.preventDefault();
+    activation.stopImmediatePropagation();
+  };
+
+  input?.addEventListener("click", block_label_activation, { capture: true });
   act(() => {
-    target.dispatchEvent(
-      new MouseEvent("click", { bubbles: true, cancelable: true }),
-    );
+    target.dispatchEvent(event);
   });
+  input?.removeEventListener("click", block_label_activation, {
+    capture: true,
+  });
+
+  return event;
 }
 
 function checked_inputs() {
@@ -118,6 +129,9 @@ function checked_inputs() {
 }
 
 beforeEach(() => {
+  (
+    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -129,13 +143,14 @@ afterEach(() => {
 });
 
 describe("SenderActionModal checkboxes", () => {
-  it("selects a sender when the checkbox square itself is clicked", async () => {
+  it("selects a sender once when the checkbox square itself is clicked", async () => {
     await render_modal();
     const [row] = sender_rows();
 
     expect(row).toBeDefined();
-    click(row.querySelector(".aster_checkbox_box")!);
+    const event = click(row.querySelector(".aster_checkbox_box")!);
 
+    expect(event.defaultPrevented).toBe(true);
     expect(checked_inputs()).toBe(1);
   });
 
@@ -148,14 +163,29 @@ describe("SenderActionModal checkboxes", () => {
     expect(checked_inputs()).toBe(1);
   });
 
+  it("lets a click on the checkbox input toggle it without the row", async () => {
+    await render_modal();
+    const [row] = sender_rows();
+    const input = row.querySelector("input")!;
+
+    act(() => {
+      input.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, cancelable: true }),
+      );
+    });
+
+    expect(checked_inputs()).toBe(1);
+  });
+
   it("selects every sender when the select-all checkbox square is clicked", async () => {
     await render_modal();
     const footer = Array.from(document.querySelectorAll("button")).find(
       (button) => button.textContent?.includes("common.select_all"),
     )!;
 
-    click(footer.querySelector(".aster_checkbox_box")!);
+    const event = click(footer.querySelector(".aster_checkbox_box")!);
 
+    expect(event.defaultPrevented).toBe(true);
     expect(checked_inputs()).toBe(3);
   });
 });

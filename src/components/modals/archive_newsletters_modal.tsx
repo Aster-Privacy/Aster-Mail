@@ -32,6 +32,7 @@ import { Button } from "@aster/ui";
 import { Checkbox } from "@aster/ui";
 
 import { FaviconOrInitial } from "@/components/ui/favicon_or_initial";
+import { take_checkbox_row_click } from "@/lib/checkbox_row_click";
 import { use_shift_range_select } from "@/lib/use_shift_range_select";
 import { Modal, ModalBody } from "@/components/ui/modal";
 import { Spinner } from "@/components/ui/spinner";
@@ -584,8 +585,8 @@ export function ArchiveNewslettersModal({
                           className="w-full flex items-center gap-3 px-4 py-2 cursor-pointer select-none transition-colors"
                           style={{ backgroundColor: "transparent" }}
                           onClick={(e) => {
-                            if ((e.target as Element).closest("label")) return;
-                            handle_select(index);
+                            if (take_checkbox_row_click(e))
+                              handle_select(index);
                           }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.backgroundColor =
@@ -645,8 +646,7 @@ export function ArchiveNewslettersModal({
                     className="flex items-center gap-3 text-[12px] font-medium"
                     style={{ color: "var(--text-muted)" }}
                     onClick={(e) => {
-                      if ((e.target as Element).closest("label")) return;
-                      handle_select_all();
+                      if (take_checkbox_row_click(e)) handle_select_all();
                     }}
                   >
                     <Checkbox

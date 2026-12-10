@@ -37,6 +37,7 @@ import { Checkbox } from "@aster/ui";
 import { format_datetime_hint } from "@/utils/date_format";
 import { compute_snooze_target } from "@/utils/snooze_targets";
 import { FaviconOrInitial } from "@/components/ui/favicon_or_initial";
+import { take_checkbox_row_click } from "@/lib/checkbox_row_click";
 import { Spinner } from "@/components/ui/spinner";
 import { CustomSnoozeModal } from "@/components/modals/custom_snooze_modal";
 import {
@@ -489,9 +490,8 @@ export function SnoozeSimilarModal({
                               className="w-full flex items-center gap-3 px-4 py-2.5 transition-colors"
                               style={{ backgroundColor: "transparent" }}
                               onClick={(e) => {
-                                if ((e.target as Element).closest("label"))
-                                  return;
-                                handle_select_sender(sender.email);
+                                if (take_checkbox_row_click(e))
+                                  handle_select_sender(sender.email);
                               }}
                               onMouseEnter={(e) => {
                                 e.currentTarget.style.backgroundColor =
@@ -620,8 +620,7 @@ export function SnoozeSimilarModal({
                       <button
                         className="flex items-center gap-3 text-[12px] font-medium text-txt-muted"
                         onClick={(e) => {
-                          if ((e.target as Element).closest("label")) return;
-                          handle_select_all();
+                          if (take_checkbox_row_click(e)) handle_select_all();
                         }}
                       >
                         <Checkbox
