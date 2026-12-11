@@ -19,15 +19,30 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { EncryptedVault } from "./key_manager";
+import type { RatchetKeySet } from "./key_manager_core";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import * as openpgp from "openpgp";
 
 const state = vi.hoisted(() => ({
   server_vault: null as EncryptedVault | null,
+  sealed: "sealed-1",
   opens: true,
   memory: null as EncryptedVault | null,
+  passphrase: "pass" as string | null,
   stored: [] as EncryptedVault[],
   requests: 0,
+  epoch: 0,
+  owner: "user-own-refresh" as string | null,
+  gate: null as Promise<void> | null,
 }));
 
 vi.mock("../api/client", () => ({
@@ -35,7 +50,11 @@ vi.mock("../api/client", () => ({
     get: vi.fn(async () => {
       state.requests++;
 
-      return { data: { encrypted_vault: "sealed", vault_nonce: "nonce" } };
+      const sealed = state.sealed;
+
+      if (state.gate) await state.gate;
+
+      return { data: { encrypted_vault: sealed, vault_nonce: "nonce" } };
     }),
   },
 }));
@@ -53,20 +72,48 @@ vi.mock("./key_manager", () => ({
 }));
 
 vi.mock("./memory_key_store", () => ({
-  get_passphrase_from_memory: () => "pass",
+  get_passphrase_from_memory: () => state.passphrase,
   get_vault_from_memory: () => state.memory,
+  get_vault_account_epoch: () => state.epoch,
+  is_vault_owned_by: (user_id: string) =>
+    state.owner === null || state.owner === user_id,
   store_vault_in_memory: vi.fn(async (vault: EncryptedVault) => {
     state.stored.push(vault);
     state.memory = vault;
   }),
 }));
 
+import { read_own_identity_keys } from "./own_identity_keys";
 import {
   refresh_own_keys_once,
   reset_own_key_refresh_state,
 } from "./own_key_refresh";
 import { pin_vault_generation } from "./vault_generation";
-import { reset_vault_refresh_state } from "./vault_refresh";
+import {
+  fetch_refreshed_vault,
+  reset_vault_refresh_state,
+} from "./vault_refresh";
+
+interface TestKey {
+  privateKey: string;
+  publicKey: string;
+}
+
+let first_key: TestKey;
+let renewed_key: TestKey;
+let other_key: TestKey;
+let renewed_fingerprint = "";
+let sealed_counter = 1;
+
+async function make_key(date: Date): Promise<TestKey> {
+  return openpgp.generateKey({
+    type: "ecc",
+    curve: "curve25519Legacy",
+    userIDs: [{ email: "owner@astermail.org" }],
+    format: "armored",
+    date,
+  });
+}
 
 function vault_at(generation: number, identity: string): EncryptedVault {
   return {
@@ -76,12 +123,73 @@ function vault_at(generation: number, identity: string): EncryptedVault {
   } as unknown as EncryptedVault;
 }
 
+function ratchet_set(name: string): RatchetKeySet {
+  return {
+    ratchet_identity_key: `${name}-secret`,
+    ratchet_identity_public: `${name}-public`,
+    ratchet_signed_prekey: `${name}-prekey-secret`,
+    ratchet_signed_prekey_public: `${name}-prekey-public`,
+  } as RatchetKeySet;
+}
+
+function own_vault(
+  identity: TestKey,
+  previous: TestKey[],
+  extra: Partial<EncryptedVault> = {},
+): EncryptedVault {
+  return {
+    identity_key: identity.privateKey,
+    previous_keys: previous.map((key) => key.privateKey),
+    vault_generation: 5,
+    ...ratchet_set("live"),
+    ...extra,
+  } as unknown as EncryptedVault;
+}
+
+function hold(vault: EncryptedVault): void {
+  state.memory = vault;
+  pin_vault_generation("user-own-refresh", vault);
+}
+
+function serve(vault: EncryptedVault): void {
+  sealed_counter++;
+  state.sealed = `sealed-${sealed_counter}`;
+  state.server_vault = vault;
+}
+
+function gate(): () => void {
+  let open: () => void = () => {};
+
+  state.gate = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+
+  return open;
+}
+
+beforeAll(async () => {
+  first_key = await make_key(new Date("2024-01-01T00:00:00.000Z"));
+  renewed_key = await make_key(new Date("2025-01-01T00:00:00.000Z"));
+  other_key = await make_key(new Date("2025-06-01T00:00:00.000Z"));
+  renewed_fingerprint = (
+    await openpgp.readKey({ armoredKey: renewed_key.publicKey })
+  )
+    .getFingerprint()
+    .toLowerCase();
+}, 30000);
+
 beforeEach(() => {
   reset_vault_refresh_state();
   reset_own_key_refresh_state();
+  sealed_counter++;
+  state.sealed = `sealed-${sealed_counter}`;
   state.stored = [];
   state.requests = 0;
   state.opens = true;
+  state.passphrase = "pass";
+  state.epoch = 0;
+  state.owner = "user-own-refresh";
+  state.gate = null;
   state.memory = vault_at(5, "current-identity");
   pin_vault_generation("user-own-refresh", state.memory);
 });
@@ -153,5 +261,173 @@ describe("refresh_own_keys_once", () => {
 
     expect(state.requests).toBe(16);
     expect(state.stored).toHaveLength(0);
+  });
+});
+
+describe("own keys renewed elsewhere", () => {
+  it("stores a copy that adds a newer own key", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(true);
+    expect(state.stored).toHaveLength(1);
+    expect(state.stored[0].previous_keys).toEqual([renewed_key.privateKey]);
+    expect((await read_own_identity_keys(state.memory)).current).toBe(
+      renewed_fingerprint,
+    );
+  });
+
+  it("stores a copy whose newer own key took the place of the first", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(renewed_key, [first_key]));
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(true);
+    expect(state.stored).toHaveLength(1);
+    expect(state.stored[0].identity_key).toBe(renewed_key.privateKey);
+    expect((await read_own_identity_keys(state.memory)).current).toBe(
+      renewed_fingerprint,
+    );
+  });
+
+  it("keeps ratchet keys that only the copy in memory holds", async () => {
+    hold(
+      own_vault(first_key, [], {
+        ...ratchet_set("live"),
+        ratchet_signed_prekey: "newer-prekey-secret",
+        ratchet_signed_prekey_public: "newer-prekey-public",
+        ratchet_previous_keys: [ratchet_set("old-1"), ratchet_set("old-2")],
+      }),
+    );
+    serve(
+      own_vault(first_key, [renewed_key], {
+        ratchet_previous_keys: [ratchet_set("old-1")],
+      }),
+    );
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(true);
+    expect(state.stored).toHaveLength(1);
+
+    const kept = state.stored[0].ratchet_previous_keys ?? [];
+
+    expect(kept.map((set) => set.ratchet_signed_prekey).sort()).toEqual([
+      "newer-prekey-secret",
+      "old-1-prekey-secret",
+      "old-2-prekey-secret",
+    ]);
+    expect(state.stored[0].previous_keys).toEqual([renewed_key.privateKey]);
+  });
+
+  it("keeps the copy in memory when it holds more own keys", async () => {
+    hold(own_vault(first_key, [renewed_key]));
+    serve(own_vault(first_key, []));
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(true);
+    expect(state.stored).toHaveLength(0);
+    expect(state.memory?.previous_keys).toEqual([renewed_key.privateKey]);
+  });
+
+  it("does not store a copy that holds other own keys", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(other_key, []));
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(false);
+    expect(state.stored).toHaveLength(0);
+  });
+
+  it("does not store an older copy that adds an own key", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key], { vault_generation: 2 }));
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(false);
+    expect(state.stored).toHaveLength(0);
+  });
+
+  it("does not store a copy while the session is locked", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
+    state.passphrase = null;
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(false);
+    expect(state.stored).toHaveLength(0);
+  });
+});
+
+describe("answers from an earlier request", () => {
+  it("asks again once a new request is allowed", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, []));
+    await fetch_refreshed_vault();
+
+    vi.setSystemTime(Date.now() + 60 * 1000);
+    serve(own_vault(first_key, [renewed_key]));
+
+    for (let index = 0; index < 5; index++) {
+      await refresh_own_keys_once(renewed_fingerprint);
+    }
+
+    expect(state.requests).toBe(1);
+    expect(state.stored).toHaveLength(0);
+
+    vi.setSystemTime(Date.now() + 5 * 60 * 1000);
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(true);
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(true);
+    expect(state.requests).toBe(2);
+    expect(state.stored).toHaveLength(1);
+  });
+});
+
+describe("account changes", () => {
+  it("stores nothing when the account changes during the request", async () => {
+    const open = gate();
+
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
+
+    const pending = refresh_own_keys_once(renewed_fingerprint);
+
+    await vi.waitFor(() => expect(state.requests).toBe(1));
+    state.epoch++;
+    state.owner = "user-next";
+    state.memory = own_vault(other_key, [], ratchet_set("next"));
+    open();
+
+    expect(await pending).toBe(false);
+    expect(state.stored).toHaveLength(0);
+    expect(state.memory?.identity_key).toBe(other_key.privateKey);
+  });
+
+  it("lets the next account ask after the first one used every attempt", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    state.server_vault = vault_at(2, "old-identity");
+
+    for (let index = 0; index < 20; index++) {
+      vi.setSystemTime(Date.now() + 60 * 60 * 1000);
+      await refresh_own_keys_once(`served-${index}`);
+    }
+
+    expect(state.requests).toBe(16);
+
+    state.epoch++;
+    vi.setSystemTime(Date.now() + 60 * 60 * 1000);
+    serve(vault_at(6, "new-identity"));
+
+    expect(await refresh_own_keys_once("served-next")).toBe(true);
+    expect(state.requests).toBe(17);
+  });
+
+  it("lets the next account ask after the saved attempts are cleared", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    state.server_vault = vault_at(2, "old-identity");
+
+    expect(await refresh_own_keys_once("served-a")).toBe(false);
+
+    reset_own_key_refresh_state();
+    vi.setSystemTime(Date.now() + 60 * 60 * 1000);
+    serve(vault_at(6, "new-identity"));
+
+    expect(await refresh_own_keys_once("served-a")).toBe(true);
+    expect(state.requests).toBe(2);
   });
 });

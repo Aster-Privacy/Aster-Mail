@@ -126,12 +126,13 @@ let dropped_own: TestKey;
 let contact_public = "";
 let foreign_public = "";
 
-async function make_key(email: string): Promise<TestKey> {
+async function make_key(email: string, date?: Date): Promise<TestKey> {
   return openpgp.generateKey({
     type: "ecc",
     curve: "curve25519Legacy",
     userIDs: [{ email }],
     format: "armored",
+    ...(date ? { date } : {}),
   });
 }
 
@@ -237,7 +238,7 @@ async function expect_current_own_pins(peer: string): Promise<void> {
 
 beforeAll(async () => {
   own = await make_key(ME);
-  previous_own = await make_key(ME);
+  previous_own = await make_key(ME, new Date("2024-01-01T00:00:00.000Z"));
   dropped_own = await make_key(ME);
   contact_public = (await make_key(CONTACT)).publicKey;
   foreign_public = (await make_key(CONTACT)).publicKey;

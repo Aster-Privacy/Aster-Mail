@@ -41,6 +41,7 @@ export async function read_own_identity_keys(
   if (!vault?.identity_key) return own;
 
   const openpgp = await load_openpgp();
+  let newest_created = 0;
 
   try {
     const key = await openpgp.readPrivateKey({
@@ -50,6 +51,7 @@ export async function read_own_identity_keys(
     own.current = key.getFingerprint().toLowerCase();
     own.public_key = key.toPublic().armor();
     own.fingerprints.add(own.current);
+    newest_created = key.getCreationTime().getTime();
   } catch {
     return own;
   }
@@ -57,8 +59,16 @@ export async function read_own_identity_keys(
   for (const armored of vault.previous_keys ?? []) {
     try {
       const key = await openpgp.readPrivateKey({ armoredKey: armored });
+      const fingerprint = key.getFingerprint().toLowerCase();
+      const created = key.getCreationTime().getTime();
 
-      own.fingerprints.add(key.getFingerprint().toLowerCase());
+      own.fingerprints.add(fingerprint);
+
+      if (created > newest_created) {
+        newest_created = created;
+        own.current = fingerprint;
+        own.public_key = key.toPublic().armor();
+      }
     } catch {
       continue;
     }

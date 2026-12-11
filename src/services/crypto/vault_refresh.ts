@@ -27,6 +27,7 @@ import {
   get_passphrase_from_memory,
   store_vault_in_memory,
 } from "./memory_key_store";
+import { read_own_identity_keys } from "./own_identity_keys";
 import { carry_displaced_ratchet_keys } from "./ratchet_key_continuity";
 import {
   accept_recovered_vault,
@@ -60,6 +61,10 @@ export function reset_vault_refresh_state(): void {
   last_result = null;
   adopted_encrypted_vault = null;
   in_flight = null;
+}
+
+export function last_vault_answer_at(): number {
+  return Math.max(last_success_at, last_failure_at);
 }
 
 export async function fetch_refreshed_vault(): Promise<RefreshedVault | null> {
@@ -177,8 +182,37 @@ function vaults_carry_the_same_identity(
   );
 }
 
+function own_key_texts(vault: EncryptedVault): string[] {
+  return [vault.identity_key, ...(vault.previous_keys ?? [])];
+}
+
+async function compare_own_keys(
+  current: EncryptedVault,
+  refreshed: EncryptedVault,
+): Promise<"held" | "newer" | "unrelated"> {
+  const held_texts = new Set(own_key_texts(current));
+
+  if (own_key_texts(refreshed).every((text) => held_texts.has(text))) {
+    return "held";
+  }
+
+  const held = (await read_own_identity_keys(current)).fingerprints;
+  const offered = (await read_own_identity_keys(refreshed)).fingerprints;
+
+  if (held.size === 0) return "held";
+
+  if (Array.from(offered).every((fingerprint) => held.has(fingerprint))) {
+    return "held";
+  }
+
+  return Array.from(held).every((fingerprint) => offered.has(fingerprint))
+    ? "newer"
+    : "unrelated";
+}
+
 export async function adopt_refreshed_vault(
   refreshed: RefreshedVault,
+  still_wanted?: () => boolean,
 ): Promise<boolean> {
   if (adopted_encrypted_vault === refreshed.encrypted_vault) return true;
 
@@ -197,10 +231,18 @@ export async function adopt_refreshed_vault(
       const current = get_vault_from_memory();
 
       if (current && vaults_carry_the_same_identity(current, refreshed.vault)) {
-        adopted_encrypted_vault = refreshed.encrypted_vault;
+        const own_keys = await compare_own_keys(current, refreshed.vault);
 
-        return true;
+        if (own_keys === "unrelated") return false;
+
+        if (own_keys === "held") {
+          adopted_encrypted_vault = refreshed.encrypted_vault;
+
+          return true;
+        }
       }
+
+      if (still_wanted && !still_wanted()) return false;
 
       await store_vault_in_memory(
         carry_displaced_ratchet_keys(refreshed.vault, current),

@@ -44,6 +44,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
 }));
 
 vi.mock("@/services/crypto/vault_refresh", () => ({
+  last_vault_answer_at: () => Date.now(),
   fetch_refreshed_vault: async () => {
     h.vault_requests++;
 
@@ -70,6 +71,8 @@ vi.mock("@/services/crypto/vault_refresh", () => ({
 vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
+  get_vault_account_epoch: () => 0,
+  is_vault_owned_by: () => true,
   get_vault_from_memory: () => h.vault,
   get_passphrase_from_memory: () => "own key refresh passphrase",
   get_passphrase_bytes: () => new Uint8Array(32).fill(1),
