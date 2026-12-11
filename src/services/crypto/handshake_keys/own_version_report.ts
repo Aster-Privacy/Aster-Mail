@@ -26,6 +26,38 @@ import { X3DH_VERSION_ACCOUNT_BOUND } from "../x3dh";
 import { is_account_bound_starting } from "./account_bound_start";
 import { identity_marker } from "./bundle_signing";
 
+const REPORT_WAIT_MS = 5000;
+
+let report_in_progress: Promise<unknown> | null = null;
+
+export function track_own_report(report: Promise<unknown>): void {
+  const tracked = report
+    .catch(() => undefined)
+    .finally(() => {
+      if (report_in_progress === tracked) report_in_progress = null;
+    });
+
+  report_in_progress = tracked;
+}
+
+export async function settle_own_report(): Promise<void> {
+  const waited = report_in_progress;
+
+  if (!waited || is_account_bound_reported()) return;
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  await Promise.race([
+    waited,
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, REPORT_WAIT_MS);
+    }),
+  ]);
+  clearTimeout(timer);
+
+  if (report_in_progress === waited) report_in_progress = null;
+}
+
 export function is_account_bound_reported(): boolean {
   try {
     const user_id = capture_publish_owner();

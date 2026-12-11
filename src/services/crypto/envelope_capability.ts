@@ -243,6 +243,18 @@ const default_deps: EnvelopeCapabilityDeps = {
   account_bound_published: current_account_bound_published,
 };
 
+let forgotten_reports = 0;
+
+export function forget_reported_capability(user_id: string): void {
+  forgotten_reports += 1;
+
+  try {
+    localStorage.removeItem(LAST_REPORTED_PREFIX + user_id);
+  } catch {
+    return;
+  }
+}
+
 export function last_reported_x3dh(
   user_id: string,
   fingerprint: string,
@@ -269,6 +281,7 @@ export async function report_envelope_capability_if_due(
     }
   };
 
+  const forgotten_before = forgotten_reports;
   const now = deps.now();
   const fingerprint =
     (await deps.identity_fingerprint().catch(() => null)) ?? "";
@@ -345,7 +358,7 @@ export async function report_envelope_capability_if_due(
     )
     .catch(() => null);
 
-  if (result?.success) {
+  if (result?.success && forgotten_before === forgotten_reports) {
     write(
       LAST_REPORTED_PREFIX + user_id,
       `${now}|${fingerprint}|${pq_fingerprint}|${pgp_external_marker}|${address_identity_marker}|${bound_marker}|${stored_key_marker}|${lane_marker}${x3dh_marker ? `|${x3dh_marker}` : ""}`,

@@ -59,6 +59,7 @@ import { recover_ratchet_keys_from_history_locked } from "./vault_key_recovery";
 import { open_vault_for_write, write_vault_merged } from "./vault_cas_write";
 import { published_bundle_needs_resigning } from "./published_signing_key";
 import { is_account_bound_bundle_current } from "./handshake_keys/account_bound_publication";
+import { track_own_report } from "./handshake_keys/own_version_report";
 import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
   accept_recovered_vault,
@@ -211,8 +212,8 @@ export async function ensure_ratchet_keys(): Promise<boolean> {
 
   in_flight = run().finally(() => {
     in_flight = null;
-    void report_capability();
   });
+  track_own_report(in_flight.catch(() => false).then(report_capability));
 
   return in_flight;
 }

@@ -120,6 +120,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64, base64_to_array } from "@/services/crypto/base64";
 import { report_envelope_capability_if_due } from "@/services/crypto/envelope_capability";
+import { track_own_report } from "@/services/crypto/handshake_keys/own_version_report";
 import {
   derive_bundle_signing_key,
   sign_one_time_prekey,
@@ -408,6 +409,30 @@ describe("contact served at version 4 while every own upload and report fails", 
       expect((await send())?.x3dh_v).toBe(5);
       expect(get_peer_identity_event(CONTACT)).toBeNull();
     }
+  });
+
+  it("waits for the report of a new session before it reads the bundle", async () => {
+    h.owner = "user-new-session";
+    localStorage.setItem(`astermail_account_bound_start_${h.owner}`, "0");
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4);
+
+    const account_bound = served(contact, contact_fields, 5, {
+      ec_one_time_prekey: await one_time_key(),
+    });
+
+    track_own_report(
+      new Promise<void>((resolve) =>
+        setTimeout(() => {
+          note_own_report(5);
+          h.bundle = account_bound;
+          resolve();
+        }, 100),
+      ),
+    );
+
+    expect((await send())?.x3dh_v).toBe(5);
+    expect(get_peer_identity_event(CONTACT)).toBeNull();
   });
 });
 

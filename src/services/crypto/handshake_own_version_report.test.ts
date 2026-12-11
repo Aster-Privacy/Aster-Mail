@@ -33,10 +33,15 @@ vi.mock("@/services/crypto/memory_key_store", async (original) => ({
     h.identity_public ? { ratchet_identity_public: h.identity_public } : null,
 }));
 
-import { report_envelope_capability_if_due } from "@/services/crypto/envelope_capability";
+import {
+  forget_reported_capability,
+  report_envelope_capability_if_due,
+} from "@/services/crypto/envelope_capability";
 import {
   is_account_bound_reported,
   is_own_version_settled,
+  settle_own_report,
+  track_own_report,
 } from "@/services/crypto/handshake_keys/own_version_report";
 
 function identity(fill: number): { public_key: string; fingerprint: string } {
@@ -132,6 +137,33 @@ describe("own account bound report", () => {
   });
 });
 
+describe("own report of an earlier session", () => {
+  it("no longer counts after it is forgotten", async () => {
+    await report("user-1", own.fingerprint, true);
+    await report("user-2", own.fingerprint, true);
+
+    forget_reported_capability("user-1");
+    expect(is_account_bound_reported()).toBe(false);
+
+    h.owner = "user-2";
+    expect(is_account_bound_reported()).toBe(true);
+  });
+
+  it("does not count when it finishes after it is forgotten", async () => {
+    let finish = () => {};
+    const until = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const late = report("user-1", own.fingerprint, true, true, until);
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    forget_reported_capability("user-1");
+    finish();
+    await late;
+    expect(is_account_bound_reported()).toBe(false);
+  });
+});
+
 describe("own version that is settled", () => {
   it("is open while the first week runs and no report went through", async () => {
     h.owner = "user-first-week";
@@ -154,5 +186,45 @@ describe("own version that is settled", () => {
   it("is settled without an account in memory", () => {
     h.owner = null;
     expect(is_own_version_settled()).toBe(true);
+  });
+});
+
+describe("waiting for a report in progress", () => {
+  it("ends with the report", async () => {
+    let done = false;
+
+    track_own_report(
+      new Promise<void>((resolve) =>
+        setTimeout(() => {
+          done = true;
+          resolve();
+        }, 30),
+      ),
+    );
+    await settle_own_report();
+    expect(done).toBe(true);
+  });
+
+  it("ends after five seconds and only once when the report never answers", async () => {
+    vi.useFakeTimers();
+    track_own_report(new Promise<void>(() => {}));
+
+    const ended = vi.fn();
+    const waiting = settle_own_report().then(ended);
+
+    await vi.advanceTimersByTimeAsync(4_900);
+    expect(ended).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(200);
+    await waiting;
+    expect(ended).toHaveBeenCalledOnce();
+
+    await settle_own_report();
+  });
+
+  it("does not wait when the report already went through", async () => {
+    await report("user-1", own.fingerprint, true);
+    track_own_report(new Promise<void>(() => {}));
+    await settle_own_report();
+    expect(is_account_bound_reported()).toBe(true);
   });
 });
