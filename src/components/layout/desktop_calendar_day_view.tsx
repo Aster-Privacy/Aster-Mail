@@ -18,6 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import {
+  event_fill_color,
+  event_ink_color,
+} from "@/components/layout/desktop_calendar_colors";
 import type {
   DecryptedCalendar,
   DecryptedCalendarEvent,
@@ -79,7 +83,12 @@ export interface TimelineFormatters {
 }
 
 function event_color_style(color: string): CSSProperties {
-  return { "--cal_color": color } as CSSProperties;
+  const fill = event_fill_color(color);
+
+  return {
+    "--cal_color": fill,
+    "--cal_ink": event_ink_color(fill),
+  } as CSSProperties;
 }
 
 function event_title(event: DecryptedCalendarEvent, fallback: string): string {
@@ -236,7 +245,7 @@ function TimelineChip({
     >
       <button
         aria-label={`${title}, ${range}`}
-        className={`calendar_panel_event flex h-full w-full min-w-0 overflow-hidden px-2 text-start ${
+        className={`calendar_panel_event flex h-full w-full min-w-0 overflow-hidden ps-2 pe-[5px] text-start ${
           is_compact ? "items-center gap-1.5" : "flex-col gap-px py-1"
         } ${is_past ? "calendar_panel_event_past" : ""}`}
         data-event-id={event.id}

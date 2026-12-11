@@ -641,7 +641,7 @@ describe("DesktopCalendarPanel", () => {
       container.querySelectorAll<HTMLElement>("[data-event-id]"),
     ).find((element) => element.textContent?.includes("Club match"));
 
-    expect(match?.getAttribute("style")).toContain("#d81b60");
+    expect(match?.getAttribute("style")).toContain("#b8237a");
 
     await step_days(2);
 
