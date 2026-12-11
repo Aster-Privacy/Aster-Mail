@@ -31,7 +31,6 @@ import {
 } from "../x3dh";
 import { lowest_accepted_handshake } from "../handshake_version_memory";
 
-import { is_own_version_settled } from "./own_version_report";
 import {
   fingerprint_to_hex,
   own_owner_fingerprint,
@@ -142,7 +141,6 @@ export function send_handshake_minimum(
     floor.x3dh_version,
     bundle,
     verified_by_pin,
-    is_own_version_settled(),
   );
 }
 

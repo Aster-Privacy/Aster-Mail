@@ -48,7 +48,10 @@ import {
   lowest_accepted_handshake,
 } from "./handshake_version_memory";
 import { highest_x3dh_seen } from "./ratchet_pin_records";
-import { KeyPinUnavailableError } from "./ratchet_types";
+import {
+  KeyPinUnavailableError,
+  RecipientPinUnreadableError,
+} from "./ratchet_types";
 import { HANDSHAKE_DOWNGRADE_ERROR, type PrekeyBundle } from "./x3dh";
 
 const PEER = "peer@astermail.org";
@@ -122,8 +125,10 @@ describe("recovery lane stripped of its post-quantum key", () => {
     expect(h.events).toEqual([]);
   });
 
-  it("leaves an unreadable pin to the existing pin gate", async () => {
-    await expect(note_stripped_lane_pq(PEER)).resolves.toBeUndefined();
+  it("refuses the send when the remembered floor cannot be read", async () => {
+    await expect(note_stripped_lane_pq(PEER)).rejects.toBeInstanceOf(
+      RecipientPinUnreadableError,
+    );
     expect(h.events).toEqual([]);
   });
 
@@ -218,36 +223,31 @@ describe("capped bundle for an account bound contact", () => {
     signing_public_key: "signing",
   } as PrekeyBundle;
 
-  it("lowers the send ceiling to v4 for a verified bundle and records it", () => {
-    expect(lowest_accepted_handshake(PEER, 5, capped, true, true)).toBe(4);
+  it("holds the remembered v5 floor for a verified bundle and records it", () => {
+    expect(lowest_accepted_handshake(PEER, 5, capped, true)).toBe(5);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("stays quiet only for a proven signing key while the own version is open", () => {
-    expect(lowest_accepted_handshake(PEER, 5, capped, true, false)).toBe(3);
-    expect(h.events).toEqual([]);
-
+  it("holds the floor and records it whether or not the signing key is served", () => {
     expect(
       lowest_accepted_handshake(
         PEER,
         5,
         { ...capped, signing_public_key: null },
         true,
-        false,
       ),
-    ).toBe(4);
+    ).toBe(5);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
   it("keeps the floor for a bundle the pinned signature does not cover", () => {
-    expect(lowest_accepted_handshake(PEER, 5, capped, false, true)).toBe(5);
+    expect(lowest_accepted_handshake(PEER, 5, capped, false)).toBe(5);
     expect(
       lowest_accepted_handshake(
         PEER,
         5,
         { ...capped, x3dh_max_version: 5, signing_public_key: null },
         false,
-        true,
       ),
     ).toBe(5);
     expect(h.events).toEqual([]);
@@ -260,11 +260,10 @@ describe("capped bundle for an account bound contact", () => {
         5,
         { ...capped, x3dh_max_version: 5 },
         true,
-        true,
       ),
     ).toBe(5);
-    expect(lowest_accepted_handshake(PEER, 4, capped, true, true)).toBe(4);
-    expect(lowest_accepted_handshake(PEER, 1, capped, true, true)).toBe(1);
+    expect(lowest_accepted_handshake(PEER, 4, capped, true)).toBe(4);
+    expect(lowest_accepted_handshake(PEER, 1, capped, true)).toBe(1);
     expect(h.events).toEqual([]);
   });
 });

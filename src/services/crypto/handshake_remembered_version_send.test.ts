@@ -301,15 +301,12 @@ describe("contact with a remembered account bound version and no confirmed own r
     state === "missing" ? without_fields : corrupted();
 
   it.each(cases)(
-    "records the event and sends at version %i with the signature %s",
+    "records the event and keeps the ratchet off version %i with the signature %s",
     async (version, state) => {
       await pin_contact(5);
       h.bundle = served(contact, contact_fields, version, changed(state));
 
-      const data = await send();
-
-      expect(data?.pq_ciphertext).toBeDefined();
-      expect(data?.x3dh_v).toBeGreaterThanOrEqual(3);
+      expect(await send()).toBeNull();
       expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
     },
   );
@@ -329,16 +326,17 @@ describe("contact with a remembered account bound version and no confirmed own r
   );
 
   it.each([4, 3])(
-    "sends at version %i without an event when the signature verifies",
+    "records the event and keeps the ratchet off version %i when the signature verifies",
     async (version) => {
       for (const own_report of [undefined, 4]) {
         h.store.clear();
+        clear_ratchet_verification_status();
         await pin_contact(5);
         note_own_report(own_report);
         h.bundle = served(contact, contact_fields, version);
 
-        expect((await send())?.pq_ciphertext).toBeDefined();
-        expect(get_peer_identity_event(CONTACT)).toBeNull();
+        expect(await send()).toBeNull();
+        expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
       }
     },
   );
@@ -366,7 +364,7 @@ describe("contact served at version 4 while every own upload and report fails", 
     drop_sessions();
   }
 
-  it("stays quiet for seven days only", async () => {
+  it("records the event from the first day", async () => {
     h.owner = "user-failing";
     h.report_fails = true;
     await pin_contact(5);
@@ -376,15 +374,11 @@ describe("contact served at version 4 while every own upload and report fails", 
 
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    for (const day of [0, 3, 6]) {
+    for (const day of [0, 3, 8]) {
       await fail_on_day(start, day);
-      expect((await send())?.pq_ciphertext).toBeDefined();
-      expect(get_peer_identity_event(CONTACT)).toBeNull();
+      expect(await send()).toBeNull();
+      expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
     }
-
-    await fail_on_day(start, 8);
-    expect((await send())?.pq_ciphertext).toBeDefined();
-    expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
   });
 
   it("refuses from the first day while the switch is on", async () => {
@@ -412,9 +406,7 @@ describe("contact served at version 4 while every own upload and report fails", 
     const start = Date.now();
 
     vi.useFakeTimers({ toFake: ["Date"] });
-    h.bundle = served(contact, contact_fields, 4);
     await sign_upload(own);
-    expect(await send()).not.toBeNull();
 
     h.bundle = served(contact, contact_fields, 5, {
       ec_one_time_prekey: await one_time_key(),
@@ -475,12 +467,12 @@ describe("contact served at version 4 while every own upload and report fails", 
 });
 
 describe("contact with a remembered account bound version and a confirmed own report", () => {
-  it("still sends with an event", async () => {
+  it("records the event and keeps the ratchet off the lower version", async () => {
     await pin_contact(5);
     note_own_report(5);
     h.bundle = served(contact, contact_fields, 4);
 
-    expect((await send())?.pq_ciphertext).toBeDefined();
+    expect(await send()).toBeNull();
     expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
   });
 });

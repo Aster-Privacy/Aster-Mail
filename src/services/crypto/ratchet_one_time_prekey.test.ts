@@ -568,7 +568,7 @@ describe("first message bound to a one-time prekey", () => {
       get_peer_identity_event("hello"),
     ].map((record) => record?.event);
 
-    expect(events).toContain("downgraded");
+    expect(events).not.toContain("downgraded");
 
     restore(new Map());
     expect(await receive(envelope, receiver_vault, "m-withheld")).toBe(

@@ -44,10 +44,7 @@ import {
   is_signed_ratchet_keys_required,
   is_strict_recipient_bundle_enforced,
 } from "./crypto_enforcement_policy";
-import {
-  record_bundle_verification,
-  record_peer_identity_event,
-} from "./ratchet_verification_status";
+import { record_bundle_verification } from "./ratchet_verification_status";
 import {
   derive_conversation_id,
   get_sync_encryption_key,
@@ -120,7 +117,6 @@ import {
   refuse_classical_fallback,
   same_published_bundle,
   settle_rejected_bundle,
-  started_without_one_time_prekey,
   send_handshake_minimum,
   remembered_x3dh_from_bundle,
   enforce_started_handshake_floor,
@@ -537,10 +533,6 @@ async function start_session_with_fresh_bundle(
     (candidate) => candidate.one_time_prekey_withheld,
     (candidate) => Boolean(candidate.ec_one_time_prekey),
   );
-
-  if (outcome.withheld || started_without_one_time_prekey(outcome.started)) {
-    record_peer_identity_event(bundle_peer, "downgraded");
-  }
 
   enforce_started_handshake_floor(
     bundle_peer,

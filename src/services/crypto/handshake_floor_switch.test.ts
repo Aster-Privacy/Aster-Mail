@@ -23,6 +23,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   enforced: false,
+  speaks_v5: true,
   events: [] as Array<[string, string]>,
   floor: "unreadable" as unknown,
 }));
@@ -40,6 +41,7 @@ vi.mock("./ratchet_verification_status", () => ({
 vi.mock("./crypto_enforcement_policy", async (original) => ({
   ...(await original<typeof import("./crypto_enforcement_policy")>()),
   is_remembered_handshake_floor_enforced: () => h.enforced,
+  is_handshake_v5_advertised: () => h.speaks_v5,
 }));
 
 import {
@@ -88,6 +90,7 @@ const bound = { ...unbound, signing_public_key: "signing" } as PrekeyBundle;
 
 beforeEach(() => {
   h.enforced = false;
+  h.speaks_v5 = true;
   h.events = [];
   h.floor = "unreadable";
 });
@@ -225,11 +228,13 @@ describe("classical fallback for a contact seen with a signed post-quantum key",
     );
   });
 
-  it("keeps the fallback with the switch off when the remembered floor cannot be read", async () => {
+  it("keeps the fallback but refuses a stripped lane with the switch off when the remembered floor cannot be read", async () => {
     h.floor = "unreadable";
 
     await expect(refuse_classical_fallback(PEER)).resolves.toBeUndefined();
-    await expect(note_stripped_lane_pq(PEER)).resolves.toBeUndefined();
+    await expect(note_stripped_lane_pq(PEER)).rejects.toBeInstanceOf(
+      RecipientPinUnreadableError,
+    );
     expect(h.events).toEqual([]);
   });
 
@@ -273,10 +278,18 @@ describe("remembered handshake floor switch off", () => {
     expect(minimum_x3dh_version()).toBe(1);
   });
 
-  it("lowers the send ceiling for a capped bundle", () => {
+  it("holds the remembered v5 floor for a capped bundle", () => {
     const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-    expect(lowest_accepted_handshake(PEER, 5, capped, true, true)).toBe(4);
+    expect(lowest_accepted_handshake(PEER, 5, capped, true)).toBe(5);
+  });
+
+  it("lowers the send ceiling only when this client does not speak v5", () => {
+    const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
+
+    h.speaks_v5 = false;
+    expect(lowest_accepted_handshake(PEER, 5, capped, true)).toBe(4);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
   it("falls back for an unverified downgrade", () => {
@@ -315,7 +328,7 @@ describe("remembered handshake floor switch on", () => {
   it("refuses a capped bundle for an account bound contact", () => {
     const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-    expect(() => lowest_accepted_handshake(PEER, 5, capped, true, true)).toThrow(
+    expect(() => lowest_accepted_handshake(PEER, 5, capped, true)).toThrow(
       HandshakeFloorRefusedError,
     );
     expect(h.events).toEqual([[PEER, "downgraded"]]);
@@ -356,47 +369,39 @@ describe("remembered handshake floor switch on", () => {
   });
 });
 
-describe("contact with a lower bundle while the own report is below account bound", () => {
+describe("contact with a lower bundle for a remembered account bound peer", () => {
   const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-  it("continues without an event with the switch off", () => {
-    const ceiling = lowest_accepted_handshake(PEER, 5, capped, true, false);
+  it("records the event and keeps the floor with the switch off", () => {
+    const ceiling = lowest_accepted_handshake(PEER, 5, capped, true);
 
-    expect(ceiling).toBe(3);
-    expect(() =>
-      enforce_started_handshake_floor(PEER, 3, ceiling),
-    ).not.toThrow();
-    expect(h.events).toEqual([]);
+    expect(ceiling).toBe(5);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
   it("records the event and refuses with the switch on", () => {
     h.enforced = true;
 
-    expect(() =>
-      lowest_accepted_handshake(PEER, 5, capped, true, false),
-    ).toThrow(HandshakeFloorRefusedError);
+    expect(() => lowest_accepted_handshake(PEER, 5, capped, true)).toThrow(
+      HandshakeFloorRefusedError,
+    );
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("records the event and refuses with the switch on when the account signature did not verify", () => {
+  it("keeps the floor when the account signature did not verify", () => {
     const unproven = { ...capped, signing_public_key: null } as PrekeyBundle;
 
-    expect(lowest_accepted_handshake(PEER, 5, unproven, true, false)).toBe(4);
+    expect(lowest_accepted_handshake(PEER, 5, unproven, true)).toBe(5);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
 
     h.enforced = true;
-    expect(() =>
-      lowest_accepted_handshake(PEER, 5, unproven, true, false),
-    ).toThrow(HandshakeFloorRefusedError);
-  });
-
-  it("records the event once the own report is account bound", () => {
-    expect(lowest_accepted_handshake(PEER, 5, capped, true, true)).toBe(4);
-    expect(h.events).toEqual([[PEER, "downgraded"]]);
+    expect(() => lowest_accepted_handshake(PEER, 5, unproven, true)).toThrow(
+      HandshakeFloorRefusedError,
+    );
   });
 
   it("keeps the remembered version for an account bound bundle", () => {
-    expect(lowest_accepted_handshake(PEER, 5, bound, true, false)).toBe(5);
+    expect(lowest_accepted_handshake(PEER, 5, bound, true)).toBe(5);
     expect(h.events).toEqual([]);
   });
 });
