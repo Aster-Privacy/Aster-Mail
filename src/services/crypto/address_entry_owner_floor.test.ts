@@ -44,8 +44,7 @@ vi.mock("./address_lane_keys", () => ({
 }));
 
 vi.mock("./address_sender_identity", () => ({
-  normalize_identity_address: (address: string) =>
-    address.trim().toLowerCase(),
+  normalize_identity_address: (address: string) => address.trim().toLowerCase(),
 }));
 
 vi.mock("./address_entry_owner_binding", () => ({
@@ -96,53 +95,46 @@ beforeEach(() => {
   h.pin = { fingerprint: "pinned-elsewhere", address_rooted: false };
 });
 
-describe("address entry owner key with the remembered floor switch off", () => {
-  it("accepts a new address key signed by an unpinned owner key", async () => {
-    const resolved = await resolve_recipient_bundle("peer", PEER);
+describe.each([false, true])(
+  "address entry owner key, floor %s",
+  (enforced) => {
+    beforeEach(() => {
+      h.enforced = enforced;
+    });
 
-    expect(resolved?.scoped).toBe(true);
-    expect(resolved?.trust).toBe("entry");
-    expect(resolved?.entry.signed_prekey).toBe("scoped-spk");
-  });
-});
+    it("does not let an unpinned owner key replace a remembered address key", async () => {
+      const resolved = await resolve_recipient_bundle("peer", PEER);
 
-describe("address entry owner key with the remembered floor switch on", () => {
-  beforeEach(() => {
-    h.enforced = true;
-  });
+      expect(resolved?.scoped).toBe(false);
+      expect(resolved?.trust).toBe("account");
+      expect(resolved?.entry.signed_prekey).toBe("account-spk");
+    });
 
-  it("does not let an unpinned owner key replace a remembered address key", async () => {
-    const resolved = await resolve_recipient_bundle("peer", PEER);
+    it("refuses the new address key for an address rooted contact", async () => {
+      h.pin = { fingerprint: "pinned-elsewhere", address_rooted: true };
 
-    expect(resolved?.scoped).toBe(false);
-    expect(resolved?.trust).toBe("account");
-    expect(resolved?.entry.signed_prekey).toBe("account-spk");
-  });
+      const resolved = await resolve_recipient_bundle("peer", PEER);
 
-  it("refuses the new address key for an address rooted contact", async () => {
-    h.pin = { fingerprint: "pinned-elsewhere", address_rooted: true };
+      expect(resolved?.trust).toBe("replaced");
+    });
 
-    const resolved = await resolve_recipient_bundle("peer", PEER);
+    it("accepts a new address key signed by the pinned owner key", async () => {
+      h.owner_status = "ok";
 
-    expect(resolved?.trust).toBe("replaced");
-  });
+      const resolved = await resolve_recipient_bundle("peer", PEER);
 
-  it("accepts a new address key signed by the pinned owner key", async () => {
-    h.owner_status = "ok";
+      expect(resolved?.scoped).toBe(true);
+      expect(resolved?.trust).toBe("entry");
+      expect(resolved?.owner_pin).toBe("ok");
+    });
 
-    const resolved = await resolve_recipient_bundle("peer", PEER);
+    it("still accepts an address entry on first contact", async () => {
+      h.pin = null;
 
-    expect(resolved?.scoped).toBe(true);
-    expect(resolved?.trust).toBe("entry");
-    expect(resolved?.owner_pin).toBe("ok");
-  });
+      const resolved = await resolve_recipient_bundle("peer", PEER);
 
-  it("still accepts an address entry on first contact", async () => {
-    h.pin = null;
-
-    const resolved = await resolve_recipient_bundle("peer", PEER);
-
-    expect(resolved?.scoped).toBe(true);
-    expect(resolved?.trust).toBe("entry");
-  });
-});
+      expect(resolved?.scoped).toBe(true);
+      expect(resolved?.trust).toBe("entry");
+    });
+  },
+);
