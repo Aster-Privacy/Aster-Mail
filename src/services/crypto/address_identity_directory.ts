@@ -48,6 +48,7 @@ import {
   fetch_prekey_bundle,
   fetch_ratchet_identity,
 } from "./ratchet_prekey_bundle";
+import { settle_own_report } from "./handshake_keys/own_version_report";
 import { invalidate_sender_lookups } from "./sender_lookup_cache";
 import { type PrekeyBundle } from "./x3dh";
 
@@ -532,11 +533,13 @@ export function resolve_recipient_identity(
   );
 }
 
-export function resolve_recipient_bundle(
+export async function resolve_recipient_bundle(
   username: string,
   email: string | undefined,
   session_identity?: string,
 ): Promise<ResolvedDirectoryEntry<PrekeyBundle> | null> {
+  await settle_own_report();
+
   return resolve_directory_entry(
     username,
     email,

@@ -64,6 +64,7 @@ import {
 } from "./session_confirmation";
 
 import { ensure_ratchet_keys } from "@/services/crypto/ensure_ratchet_keys";
+import { forget_reported_capability } from "@/services/crypto/envelope_capability";
 import { check_recovery_backup_coverage } from "@/services/crypto/recovery_backup_refresh";
 import {
   init_desktop_device_auth,
@@ -192,6 +193,7 @@ export function use_auth_account_state() {
         vault_nonce?: string,
         remember_on_device?: boolean,
         vault_recovered_write_count?: number,
+        same_session?: boolean,
       ) => Promise<void>)
     | null
   >(null);
@@ -224,6 +226,8 @@ export function use_auth_account_state() {
           handoff.passphrase,
           handoff.encrypted_vault,
           handoff.vault_nonce,
+          true,
+          undefined,
           true,
         );
       } catch (caught) {
@@ -1115,6 +1119,7 @@ export function use_auth_account_state() {
       vault_nonce?: string,
       remember_on_device: boolean = true,
       vault_recovered_write_count?: number,
+      same_session: boolean = false,
     ) => {
       const previous_owner_id = get_last_vault_owner_id();
 
@@ -1138,6 +1143,7 @@ export function use_auth_account_state() {
       await store_vault_in_memory(vault, passphrase, user.id);
       api_client.set_expected_user_id(user.id);
       ensure_level2_storage(user.id);
+      if (!same_session) forget_reported_capability(user.id);
       record_password_strength_from_input(passphrase);
 
       try {
@@ -1276,6 +1282,7 @@ export function use_auth_account_state() {
       await store_vault_in_memory(vault, passphrase, user.id);
       api_client.set_expected_user_id(user.id);
       ensure_level2_storage(user.id);
+      forget_reported_capability(user.id);
       record_password_strength_from_input(passphrase);
 
       try {

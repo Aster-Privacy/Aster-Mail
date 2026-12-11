@@ -398,7 +398,19 @@ describe("post-quantum key coverage", () => {
 describe("handshake version pin", () => {
   beforeEach(reset_harness);
 
-  it("keeps the signed handshake version when a later bundle drops it", async () => {
+  it("remembers only the signed version when a bundle claims a higher one", async () => {
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+
+    h.bundle = { ...bundle_for(receiver_vault), x3dh_max_version: 3 };
+
+    expect((await send("one", sender_vault))?.x3dh_v).toBe(3);
+    expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
+      x3dh_version: 2,
+    });
+  });
+
+  it("keeps a stored handshake version when a later bundle drops it", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const next_sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
@@ -406,6 +418,7 @@ describe("handshake version pin", () => {
     h.bundle = { ...bundle_for(receiver_vault), x3dh_max_version: 3 };
 
     expect((await send("one", sender_vault))?.x3dh_v).toBe(3);
+    for (const value of h.store.values()) raise_stored_x3dh_seen(value, 3);
 
     h.bundle = bundle_for(receiver_vault);
 
@@ -435,12 +448,12 @@ describe("handshake version pin", () => {
   });
 });
 
-function raise_stored_x3dh_seen(value: unknown): void {
+function raise_stored_x3dh_seen(value: unknown, version = 5): void {
   if (!value || typeof value !== "object") return;
 
   for (const [key, child] of Object.entries(value)) {
-    if (key === "x3dh_seen") (value as Record<string, unknown>)[key] = 5;
-    else raise_stored_x3dh_seen(child);
+    if (key === "x3dh_seen") (value as Record<string, unknown>)[key] = version;
+    else raise_stored_x3dh_seen(child, version);
   }
 }
 
