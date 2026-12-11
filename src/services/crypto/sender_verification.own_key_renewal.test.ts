@@ -29,6 +29,7 @@ const h = vi.hoisted(() => ({
   sealed: "sealed-1",
   requests: 0,
   stored: 0,
+  own_email: "",
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -60,7 +61,9 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 
 vi.mock("@/services/account_manager", () => ({
   get_current_account_id: async () => "acct-1",
-  get_current_account: async () => ({ user: { id: "acct-1" } }),
+  get_current_account: async () => ({
+    user: { id: "acct-1", email: h.own_email },
+  }),
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -97,7 +100,10 @@ vi.mock("@/services/opportunistic_key_trust", () => ({
   is_recipient_controlled_key: () => false,
 }));
 
-import { check_owner_key_pin } from "@/services/crypto/ratchet_identity_pin";
+import {
+  check_owner_key_pin,
+  lookup_owner_key_pin,
+} from "@/services/crypto/ratchet_identity_pin";
 import {
   resolve_sender_verification_keys,
   settle_sender_verification,
@@ -184,6 +190,7 @@ beforeEach(() => {
   h.sealed = `sealed-${counter}`;
   h.requests = 0;
   h.stored = 0;
+  h.own_email = "";
   h.vault = vault_holding(first_own, []);
   h.server_vault = h.vault;
   localStorage.clear();
@@ -246,5 +253,70 @@ describe("own mail after a key renewal", () => {
 
     expect(await judge(email, stranger)).not.toBe("verified");
     expect(h.stored).toBe(0);
+  });
+});
+
+describe("own mail in a browser that has no saved key for the address", () => {
+  it.each(["first", "renewed"])(
+    "is verified after a renewal elsewhere when signed by the %s key",
+    async (signer) => {
+      const email = own_address(renewed_own, [first_own]);
+
+      h.own_email = email;
+      h.server_vault = vault_holding(first_own, [renewed_own]);
+
+      expect(
+        await judge(email, signer === "first" ? first_own : renewed_own),
+      ).toBe("verified");
+      expect(h.requests).toBe(1);
+      expect(h.stored).toBe(1);
+    },
+  );
+
+  it("is not verified under a key that no copy of the vault holds", async () => {
+    const email = own_address(stranger, [first_own]);
+
+    h.own_email = email;
+    h.server_vault = vault_holding(first_own, [renewed_own]);
+
+    expect(await judge(email, stranger)).not.toBe("verified");
+    expect(await judge(email, first_own)).not.toBe("verified");
+    expect(await lookup_owner_key_pin(email)).toBeNull();
+  });
+
+  it("requests no keys for an address that is not an own address", async () => {
+    const email = own_address(renewed_own, [first_own]);
+
+    h.server_vault = vault_holding(first_own, [renewed_own]);
+
+    expect(await judge(email, first_own)).not.toBe("verified");
+    expect(h.requests).toBe(0);
+  });
+});
+
+describe("own mail while an earlier own key is published", () => {
+  it.each([
+    ["with", true],
+    ["without", false],
+  ])("is verified %s a saved key for the address", async (_label, pinned) => {
+    const email = own_address(first_own, []);
+
+    h.own_email = email;
+    h.vault = vault_holding(first_own, [renewed_own]);
+    h.server_vault = h.vault;
+    if (pinned) await check_owner_key_pin(email, first_own.public_key);
+
+    expect(await judge(email, first_own)).toBe("verified");
+    expect(h.requests).toBe(0);
+  });
+
+  it("is not verified under a contact's address", async () => {
+    const email = own_address(first_own, []);
+
+    h.vault = vault_holding(first_own, [renewed_own]);
+    h.server_vault = h.vault;
+    await check_owner_key_pin(email, stranger.public_key);
+
+    expect(await judge(email, first_own)).not.toBe("verified");
   });
 });

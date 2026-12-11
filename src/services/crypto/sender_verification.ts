@@ -162,16 +162,16 @@ async function is_own_sender(
       !pinned.conflict &&
       own.fingerprints.has(pinned.fingerprint);
 
-    if (served === own.current) {
-      return is_pinned_to_own_key || (await is_known_own_address(sender_email));
+    if (!is_pinned_to_own_key && !(await is_known_own_address(sender_email))) {
+      return false;
     }
 
-    if (!is_pinned_to_own_key) return false;
+    if (own.fingerprints.has(served)) return true;
     if (!(await refresh_own_keys_once(served))) return false;
 
     own = await read_own_identity_keys(get_vault_from_memory());
 
-    return served === own.current;
+    return own.fingerprints.has(served);
   } catch {
     return false;
   }

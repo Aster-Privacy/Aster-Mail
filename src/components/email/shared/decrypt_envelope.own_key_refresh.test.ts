@@ -248,7 +248,7 @@ describe("own mail while an older vault is served", () => {
   for (const count of [undefined, 1]) {
     it(`keeps the newest own key, recovered write count ${count}`, async () => {
       await serve(await device_after_a_renewal(), count);
-      publish(me, first_key);
+      publish(me, other_key, [first_key]);
 
       const opened = await open(await sealed_mail(me, first_key, first_key));
 
@@ -263,7 +263,7 @@ describe("own mail while an older vault is served", () => {
 
   it("still opens mail sealed to the newest key afterwards", async () => {
     await serve(await device_after_a_renewal(), 1);
-    publish(me, first_key);
+    publish(me, other_key, [first_key]);
     await open(await sealed_mail(me, first_key, first_key));
 
     const opened = await open(
@@ -271,6 +271,17 @@ describe("own mail while an older vault is served", () => {
     ).catch(() => null);
 
     expect(opened?.subject).toBe("Sealed");
+  }, 60000);
+
+  it("verifies own mail signed by a held key that is published again", async () => {
+    await serve(await device_after_a_renewal(), 1);
+    publish(me, first_key);
+
+    const opened = await open(await sealed_mail(me, first_key, first_key));
+
+    expect(opened?.sender_verification).toBe("verified");
+    expect(h.requests).toBe(0);
+    expect(get_vault_from_memory()?.identity_key).toBe(renewed_key.private_key);
   }, 60000);
 });
 
