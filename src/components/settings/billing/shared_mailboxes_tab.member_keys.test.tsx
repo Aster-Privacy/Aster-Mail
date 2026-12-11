@@ -424,8 +424,14 @@ function watch_prompt(answer: boolean | (() => boolean)) {
   return prompt;
 }
 
-const know = (email: string) =>
-  check_and_pin_identity(email, new Uint8Array(32).fill(9));
+async function know(email: string) {
+  const status = await check_and_pin_identity(
+    email,
+    btoa(String.fromCharCode(...new Uint8Array(32).fill(9))),
+  );
+
+  expect(status).toBe("first");
+}
 
 let own: Awaited<ReturnType<typeof new_key>>;
 let alice: Awaited<ReturnType<typeof new_key>>;
