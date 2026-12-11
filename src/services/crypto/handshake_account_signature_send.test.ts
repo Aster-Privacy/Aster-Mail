@@ -29,6 +29,7 @@ const h = vi.hoisted(() => ({
   next_bundle: null as unknown,
   owner_signed_key: null as string | null,
   check_throws: false,
+  failed_checks: 0,
   address_entry: false,
   fetched: 0,
   store: new Map<string, unknown>(),
@@ -51,6 +52,10 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
     const account = args[5];
 
     if (account && h.check_throws) throw new Error("check did not finish");
+    if (account && h.failed_checks > 0) {
+      h.failed_checks -= 1;
+      throw new Error("check did not finish");
+    }
 
     return {
       verdict:
@@ -102,7 +107,8 @@ vi.mock(
       ...actual,
       resolve_recipient_identity: async (
         ...args: Parameters<typeof actual.resolve_recipient_identity>
-      ) => (h.address_entry ? null : actual.resolve_recipient_identity(...args)),
+      ) =>
+        h.address_entry ? null : actual.resolve_recipient_identity(...args),
       resolve_recipient_bundle: async (
         ...args: Parameters<typeof actual.resolve_recipient_bundle>
       ) =>
@@ -293,6 +299,7 @@ beforeEach(async () => {
   h.bundle = null;
   h.next_bundle = null;
   h.check_throws = false;
+  h.failed_checks = 0;
   h.address_entry = false;
   h.fetched = 0;
   h.store.clear();
@@ -419,6 +426,21 @@ describe("bundle fetched again for a one-time key", () => {
     expect(h.fetched).toBe(2);
     expect(data?.opk_id).toBe(EC_KEY_ID);
     expect(data?.pq_key_id).toBe(PQ_KEY_ID);
+  });
+
+  it("supplies the one-time key when the first account check did not finish", async () => {
+    h.failed_checks = 1;
+    h.bundle = {
+      ...bundle_for(recipient, 4, own_keys),
+      ec_one_time_prekey: null,
+    };
+    h.next_bundle = bundle_for(recipient, 4, own_keys);
+
+    const data = await send();
+
+    expect(h.fetched).toBe(2);
+    expect(data?.opk_id).toBe(EC_KEY_ID);
+    expect(data?.pq_key_id).toBe(IDENTITY_KEY_ID);
   });
 });
 

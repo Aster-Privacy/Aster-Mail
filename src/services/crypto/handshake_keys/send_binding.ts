@@ -119,6 +119,8 @@ export function same_published_bundle(
   first: PrekeyBundle,
   fresh: PrekeyBundle,
 ): boolean {
+  if (!first.signing_public_key) strip_account_binding(fresh);
+
   return (
     first.kem_identity_key === fresh.kem_identity_key &&
     first.signed_prekey === fresh.signed_prekey &&
