@@ -128,8 +128,8 @@ import {
 } from "./handshake_keys/send_binding";
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
 import {
+  commit_bundle_owner_pin,
   commit_owner_pin_on_reuse,
-  commit_verified_owner_pin,
 } from "./ratchet_owner_pin_reuse";
 import {
   RatchetLookupUnavailableError,
@@ -820,14 +820,13 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw new KeyPinUnavailableError(bundle_peer);
       }
 
-      if (bundle_verification.verdict === "verified") {
-        await commit_verified_owner_pin(
-          bundle_peer,
-          bundle_verification.owner_public_key,
-          bundle.kem_identity_key,
-          recipient_email,
-        );
-      }
+      await commit_bundle_owner_pin(
+        bundle_peer,
+        bundle_verification,
+        bundle.kem_identity_key,
+        recipient_email,
+        identity_pin_status === "first",
+      );
 
       let started: StartedSenderSession;
 

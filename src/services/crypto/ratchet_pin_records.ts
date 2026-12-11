@@ -34,6 +34,7 @@ export interface StoredOwnerKeyPin {
   pinned_at: number;
   hosted?: boolean;
   missing_accepted_at?: number;
+  saved_late?: boolean;
 }
 
 export interface StoredIdentityPin {
@@ -200,6 +201,24 @@ export function load_identity_pin(
   );
 }
 
+export function merge_owner_pins(
+  left: StoredOwnerKeyPin,
+  right: StoredOwnerKeyPin,
+): StoredOwnerKeyPin {
+  const { saved_late: left_late, ...kept } = left;
+
+  if (left_late || right.saved_late) return { ...kept, saved_late: true };
+  if (left_late === false && right.saved_late === false) return left;
+  if (left_late === undefined && right.saved_late === undefined) {
+    return { ...kept, pinned_at: Math.min(left.pinned_at, right.pinned_at) };
+  }
+
+  return {
+    ...kept,
+    pinned_at: left_late === undefined ? left.pinned_at : right.pinned_at,
+  };
+}
+
 export function load_owner_pin(
   slot: ContactSlot,
 ): Promise<ContactRead<StoredOwnerKeyPin>> {
@@ -207,6 +226,7 @@ export function load_owner_pin(
     OWNER_KEY_PIN_PREFIX,
     slot,
     same_fingerprint,
+    merge_owner_pins,
   );
 }
 
