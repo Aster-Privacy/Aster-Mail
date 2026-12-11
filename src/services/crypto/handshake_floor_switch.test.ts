@@ -50,7 +50,7 @@ import {
   refuse_classical_fallback,
   remembered_x3dh_from_bundle,
   settle_rejected_bundle,
-  verified_handshake_ceiling,
+  lowest_accepted_handshake,
 } from "./handshake_version_memory";
 import { RecipientPinUnreadableError } from "./ratchet_types";
 import {
@@ -276,7 +276,7 @@ describe("remembered handshake floor switch off", () => {
   it("lowers the send ceiling for a capped bundle", () => {
     const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-    expect(verified_handshake_ceiling(PEER, 5, capped, true, true)).toBe(4);
+    expect(lowest_accepted_handshake(PEER, 5, capped, true, true)).toBe(4);
   });
 
   it("falls back for an unverified downgrade", () => {
@@ -315,7 +315,7 @@ describe("remembered handshake floor switch on", () => {
   it("refuses a capped bundle for an account bound contact", () => {
     const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-    expect(() => verified_handshake_ceiling(PEER, 5, capped, true, true)).toThrow(
+    expect(() => lowest_accepted_handshake(PEER, 5, capped, true, true)).toThrow(
       HandshakeFloorRefusedError,
     );
     expect(h.events).toEqual([[PEER, "downgraded"]]);
@@ -363,7 +363,7 @@ describe("contact with a lower bundle while the own report is below account boun
     for (const enforced of [false, true]) {
       h.enforced = enforced;
 
-      const ceiling = verified_handshake_ceiling(PEER, 5, capped, true, false);
+      const ceiling = lowest_accepted_handshake(PEER, 5, capped, true, false);
 
       expect(ceiling).toBe(3);
       expect(() =>
@@ -377,22 +377,22 @@ describe("contact with a lower bundle while the own report is below account boun
   it("records the event and refuses with the switch on when the account signature did not verify", () => {
     const unproven = { ...capped, signing_public_key: null } as PrekeyBundle;
 
-    expect(verified_handshake_ceiling(PEER, 5, unproven, true, false)).toBe(4);
+    expect(lowest_accepted_handshake(PEER, 5, unproven, true, false)).toBe(4);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
 
     h.enforced = true;
     expect(() =>
-      verified_handshake_ceiling(PEER, 5, unproven, true, false),
+      lowest_accepted_handshake(PEER, 5, unproven, true, false),
     ).toThrow(HandshakeFloorRefusedError);
   });
 
   it("records the event once the own report is account bound", () => {
-    expect(verified_handshake_ceiling(PEER, 5, capped, true, true)).toBe(4);
+    expect(lowest_accepted_handshake(PEER, 5, capped, true, true)).toBe(4);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
   it("keeps the remembered version for an account bound bundle", () => {
-    expect(verified_handshake_ceiling(PEER, 5, bound, true, false)).toBe(5);
+    expect(lowest_accepted_handshake(PEER, 5, bound, true, false)).toBe(5);
     expect(h.events).toEqual([]);
   });
 });

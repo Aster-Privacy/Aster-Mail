@@ -107,7 +107,7 @@ export async function refuse_classical_fallback(
   throw new HandshakeFloorRefusedError(key);
 }
 
-export function verified_handshake_ceiling(
+export function lowest_accepted_handshake(
   peer: string,
   remembered: number,
   bundle: PrekeyBundle,

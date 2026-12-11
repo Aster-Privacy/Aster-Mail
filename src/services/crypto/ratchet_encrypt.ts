@@ -121,7 +121,7 @@ import {
   same_published_bundle,
   settle_rejected_bundle,
   started_without_one_time_prekey,
-  send_handshake_ceiling,
+  send_handshake_minimum,
   remembered_x3dh_from_bundle,
   enforce_started_handshake_floor,
   strip_account_binding,
@@ -837,7 +837,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw await pin_read_failure(bundle_peer);
       }
 
-      const remembered_version = send_handshake_ceiling(
+      const remembered_version = send_handshake_minimum(
         bundle_peer,
         pinned_floor,
         bundle,

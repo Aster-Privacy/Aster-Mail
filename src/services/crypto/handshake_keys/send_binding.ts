@@ -29,7 +29,7 @@ import {
   type HandshakeBinding,
   type PrekeyBundle,
 } from "../x3dh";
-import { verified_handshake_ceiling } from "../handshake_version_memory";
+import { lowest_accepted_handshake } from "../handshake_version_memory";
 
 import { is_own_version_settled } from "./own_version_report";
 import {
@@ -131,13 +131,13 @@ export function same_published_bundle(
   );
 }
 
-export function send_handshake_ceiling(
+export function send_handshake_minimum(
   peer: string,
   floor: PeerDowngradeFloor,
   bundle: PrekeyBundle,
   verified_by_pin: boolean,
 ): number {
-  return verified_handshake_ceiling(
+  return lowest_accepted_handshake(
     peer,
     floor.x3dh_version,
     bundle,
