@@ -1,0 +1,617 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import type { EncryptedVault } from "@/services/crypto/key_manager";
+
+import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
+import * as openpgp from "openpgp";
+
+const h = vi.hoisted(() => ({
+  vault: null as unknown,
+  bundle: null as unknown,
+  address_bundle: null as unknown,
+  owner: "",
+  store: new Map<string, unknown>(),
+}));
+
+vi.mock("@/services/api/keys", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/api/keys")>()),
+  get_recipient_public_key: async () => ({ data: { public_key: h.owner } }),
+}));
+
+vi.mock("@/services/crypto/memory_key_store", () => ({
+  on_vault_cleared: () => () => {},
+  on_vault_stored: () => () => {},
+  get_vault_account_epoch: () => 0,
+  get_vault_from_memory: () =>
+    h.vault && {
+      data_kek: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
+      ...(h.vault as object),
+    },
+  get_passphrase_from_memory: () => null,
+  get_passphrase_bytes: () => null,
+  get_derived_encryption_key: () => new Uint8Array(32).fill(7),
+  has_vault_in_memory: () => h.vault !== null,
+}));
+
+vi.mock("@/services/crypto/encrypted_storage", async () => ({
+  ...(
+    await import("@/tests/fixtures/storage_name_support")
+  ).storage_name_support(h.store),
+  encrypted_get: vi.fn(async (key: string) =>
+    h.store.has(key) ? JSON.parse(JSON.stringify(h.store.get(key))) : undefined,
+  ),
+  encrypted_set: vi.fn(async (key: string, value: unknown) => {
+    h.store.set(key, JSON.parse(JSON.stringify(value)));
+  }),
+  encrypted_delete: vi.fn(async (key: string) => {
+    h.store.delete(key);
+  }),
+}));
+
+vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
+  get_cached_ratchet_plaintext: vi.fn(async () => null),
+  get_cached_ratchet_sender_key: vi.fn(async () => null),
+  set_cached_ratchet_plaintext: vi.fn(async () => {}),
+}));
+
+vi.mock("@/services/api/client", () => ({
+  api_client: {
+    get: vi.fn(async (url: string) =>
+      url.includes("prekey-bundle") || url.includes("/identity/")
+        ? {
+            data:
+              (url.includes("scope=address") && h.address_bundle) || h.bundle,
+          }
+        : { code: "NOT_FOUND" },
+    ),
+    put: vi.fn(async () => ({ data: { state_version: 1 } })),
+    post: vi.fn(async () => ({ data: { state_version: 1 } })),
+    delete: vi.fn(async () => ({})),
+  },
+}));
+
+import {
+  reset_contact_entry_state,
+  with_contact_lock,
+  write_contact_entry,
+} from "@/services/crypto/contact_entries";
+import { vouch_owner_pin_in_lock } from "@/services/crypto/owner_pin_order";
+import {
+  load_owner_pin,
+  merge_owner_pins,
+  type StoredOwnerKeyPin,
+} from "@/services/crypto/ratchet_pin_records";
+import { address_owner_binding_text } from "@/services/crypto/address_entry_owner_binding";
+import { resolve_recipient_bundle } from "@/services/crypto/address_identity_directory";
+import { sign_address_entry } from "@/services/crypto/address_identity_entry";
+import { compute_hash } from "@/services/crypto/key_manager_core";
+import { base64_to_array } from "@/services/crypto/base64";
+import {
+  sign_cleartext,
+  sign_ratchet_prekey_bundle,
+} from "@/services/crypto/key_manager_pgp_signing";
+import { is_owner_pin_satisfied } from "@/services/crypto/owner_pin_gate";
+import {
+  check_and_pin_identity,
+  check_owner_key_pin,
+  lookup_identity_pin_record,
+  lookup_owner_key_pin,
+  open_pin_contact,
+  owner_key_fingerprint,
+  replace_owner_key_pin,
+  trust_recipient_keys,
+} from "@/services/crypto/ratchet_identity_pin";
+import {
+  snapshot_recipient_keys,
+  trust_recipient_identity,
+} from "@/services/crypto/recipient_identity_check";
+import {
+  encrypt_for_ratchet_recipient,
+  generate_ratchet_keys,
+} from "@/services/crypto/ratchet_manager";
+import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
+import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
+import { settle_sender_verification } from "@/services/crypto/sender_verification";
+import {
+  IDENTITY_PIN_PREFIX,
+  OWNER_KEY_PIN_PREFIX,
+  SAFETY_NUMBER_VERIFIED_PREFIX,
+  reset_storage_name_state,
+} from "@/services/crypto/storage_key_names";
+
+const SENDER = "sender@astermail.org";
+const CONTACT = "contact@astermail.org";
+const PASSPHRASE = "test passphrase";
+
+type Keys = NonNullable<Awaited<ReturnType<typeof generate_ratchet_keys>>>;
+type OwnerKey = { privateKey: string; publicKey: string };
+
+let sender_vault: EncryptedVault;
+let first_owner: OwnerKey;
+let later_owner: OwnerKey;
+let first_keys: Keys;
+let later_keys: Keys;
+
+async function make_owner(): Promise<OwnerKey> {
+  return openpgp.generateKey({
+    type: "ecc",
+    curve: "curve25519Legacy",
+    userIDs: [{ email: CONTACT }],
+    passphrase: PASSPHRASE,
+    format: "armored",
+  });
+}
+
+async function publish(owner: OwnerKey, keys: Keys): Promise<void> {
+  h.owner = owner.publicKey;
+  h.bundle = {
+    kem_identity_key: keys.identity_public,
+    signed_prekey: keys.signed_prekey_public,
+    signed_prekey_signature: await sign_ratchet_prekey_bundle(
+      owner.privateKey,
+      PASSPHRASE,
+      keys.identity_public,
+      keys.signed_prekey_public,
+      keys.pq_identity_public,
+    ),
+    one_time_prekey: null,
+    pq_prekey: null,
+    pq_kem_public_key: keys.pq_identity_public,
+  };
+}
+
+async function send(text: string) {
+  return encrypt_for_ratchet_recipient(
+    SENDER,
+    CONTACT,
+    "contact",
+    text,
+    sender_vault,
+  );
+}
+
+async function expect_refused(text: string): Promise<void> {
+  await expect(send(text)).rejects.toBeInstanceOf(RecipientKeyUntrustedError);
+}
+
+async function settle_mail_signed_by(owner: OwnerKey) {
+  return settle_sender_verification(
+    CONTACT,
+    [owner.publicKey],
+    "verified",
+    async () => false,
+  );
+}
+
+beforeAll(async () => {
+  const keys = (await generate_ratchet_keys())!;
+
+  sender_vault = {
+    identity_key: "",
+    ratchet_identity_key: keys.identity_jwk,
+    ratchet_identity_public: keys.identity_public,
+    ratchet_signed_prekey: keys.signed_prekey_jwk,
+    ratchet_signed_prekey_public: keys.signed_prekey_public,
+    ratchet_pq_identity_key: keys.pq_identity_secret,
+    ratchet_pq_identity_public: keys.pq_identity_public,
+    ratchet_pq_identity_seed: keys.pq_identity_seed,
+  } as unknown as EncryptedVault;
+  first_keys = (await generate_ratchet_keys())!;
+  later_keys = (await generate_ratchet_keys())!;
+  first_owner = await make_owner();
+  later_owner = await make_owner();
+}, 30000);
+
+beforeEach(() => {
+  h.vault = sender_vault;
+  h.bundle = null;
+  h.address_bundle = null;
+  h.owner = "";
+  h.store.clear();
+  reset_storage_name_state();
+  reset_contact_entry_state();
+  clear_ratchet_verification_status();
+});
+
+describe("contact with both keys saved in one first send", () => {
+  it("follows a new identity signed by the saved owner key", async () => {
+    await publish(first_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+
+    await publish(first_owner, later_keys);
+    expect(await send("two")).not.toBeNull();
+  });
+
+  it("refuses a new identity signed by another owner key", async () => {
+    await publish(first_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+
+    await publish(later_owner, later_keys);
+    await expect_refused("two");
+  });
+});
+
+describe("contact whose identity was saved before any owner key", () => {
+  beforeEach(async () => {
+    await check_and_pin_identity(CONTACT, first_keys.identity_public);
+    expect(await lookup_owner_key_pin(CONTACT)).toBeNull();
+  });
+
+  it("stays possible to write to", async () => {
+    await publish(first_owner, first_keys);
+
+    expect(await send("one")).not.toBeNull();
+    expect(await send("two")).not.toBeNull();
+  });
+
+  it("refuses a new identity straight away", async () => {
+    await publish(later_owner, later_keys);
+    await expect_refused("one");
+  });
+
+  it("does not show mail as verified on an owner key nothing here confirms", async () => {
+    expect(await settle_mail_signed_by(later_owner)).toBe("no_keys");
+  });
+
+  it("refuses a new identity after mail signed by the same owner key", async () => {
+    await settle_mail_signed_by(later_owner);
+    await publish(later_owner, later_keys);
+
+    await expect_refused("one");
+  });
+
+  it("refuses a new identity after a send that saved its owner key", async () => {
+    await publish(later_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+    expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({
+      fingerprint: await owner_key_fingerprint(later_owner.publicKey),
+    });
+
+    await publish(later_owner, later_keys);
+    await expect_refused("two");
+  });
+
+  it("does not admit a sender identity other than the saved one", async () => {
+    await publish(later_owner, later_keys);
+
+    expect(
+      await is_owner_pin_satisfied(CONTACT, later_keys.identity_public),
+    ).toBe(false);
+  });
+});
+
+async function publish_address_entry(
+  owner: OwnerKey,
+  keys: Keys,
+): Promise<string> {
+  const entry = sign_address_entry(
+    {
+      identity_key: "",
+      ratchet_identity_key: keys.identity_jwk,
+      ratchet_identity_public: keys.identity_public,
+      ratchet_signed_prekey: keys.signed_prekey_jwk,
+      ratchet_signed_prekey_public: keys.signed_prekey_public,
+      ratchet_pq_identity_key: keys.pq_identity_secret,
+      ratchet_pq_identity_public: keys.pq_identity_public,
+      ratchet_pq_identity_seed: keys.pq_identity_seed,
+    } as unknown as EncryptedVault,
+    CONTACT,
+  )!;
+  const signature = await sign_cleartext(
+    owner.privateKey,
+    PASSPHRASE,
+    address_owner_binding_text(entry.address, entry),
+  );
+
+  await publish(owner, keys);
+  h.address_bundle = {
+    kem_identity_key: entry.kem_identity_key,
+    signed_prekey: entry.signed_prekey,
+    signed_prekey_signature: entry.signed_prekey_signature,
+    pq_kem_public_key: entry.pq_kem_public_key,
+    one_time_prekey: null,
+    pq_prekey: null,
+    owner_signature: signature,
+    address_scoped: true,
+  };
+
+  return entry.kem_identity_key;
+}
+
+async function saved_identity(): Promise<string | null> {
+  const pin = await lookup_identity_pin_record(CONTACT);
+
+  return pin && pin !== "unreadable" ? pin.fingerprint : null;
+}
+
+async function fingerprint_of(identity_key: string): Promise<string> {
+  return compute_hash(base64_to_array(identity_key));
+}
+
+describe("contact published with an address entry", () => {
+  it("saves both keys on first contact and follows the owner key later", async () => {
+    const first = await publish_address_entry(first_owner, first_keys);
+
+    expect(await send("one")).not.toBeNull();
+    expect(await saved_identity()).toBe(await fingerprint_of(first));
+    expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
+
+    const later = await publish_address_entry(first_owner, later_keys);
+
+    expect(await resolve_recipient_bundle("contact", CONTACT)).toMatchObject({
+      scoped: true,
+      trust: "entry",
+      owner_pin: "ok",
+    });
+    expect(await send("two")).not.toBeNull();
+    expect(await saved_identity()).toBe(await fingerprint_of(later));
+  });
+
+  it("keeps the saved identity when no owner key is saved", async () => {
+    await check_and_pin_identity(CONTACT, first_keys.identity_public);
+    await publish_address_entry(later_owner, later_keys);
+
+    await expect_refused("one");
+    expect(await saved_identity()).toBe(
+      await fingerprint_of(first_keys.identity_public),
+    );
+  });
+
+  it("keeps the saved identity when the owner key was saved late", async () => {
+    await check_and_pin_identity(CONTACT, first_keys.identity_public);
+    await publish(later_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+
+    await publish_address_entry(later_owner, later_keys);
+    await expect_refused("two");
+    expect(await saved_identity()).toBe(
+      await fingerprint_of(first_keys.identity_public),
+    );
+  });
+
+  it("keeps a saved address identity when the owner key was saved late", async () => {
+    const first = await publish_address_entry(later_owner, first_keys);
+
+    await check_and_pin_identity(CONTACT, first, false, true, true);
+    expect(await send("one")).not.toBeNull();
+    expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({ late: true });
+
+    await publish_address_entry(later_owner, later_keys);
+    await expect_refused("two");
+    expect(await saved_identity()).toBe(await fingerprint_of(first));
+  });
+
+  it("sends again after the changed address entry is accepted", async () => {
+    const first = await publish_address_entry(later_owner, first_keys);
+
+    await check_and_pin_identity(CONTACT, first, false, true, true);
+    expect(await send("one")).not.toBeNull();
+
+    await publish_address_entry(later_owner, later_keys);
+    await expect_refused("two");
+    await trust_recipient_identity(
+      CONTACT,
+      await snapshot_recipient_keys(CONTACT),
+    );
+    expect(await send("two")).not.toBeNull();
+    expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
+  });
+});
+
+const SAVED_AT = 1_700_000_000_000;
+
+async function place_earlier_pins(gap_ms: number): Promise<void> {
+  const slot = (await open_pin_contact(CONTACT))!;
+
+  await check_and_pin_identity(CONTACT, first_keys.identity_public);
+  const saved = [...h.store.entries()].find(([name]) =>
+    name.startsWith(IDENTITY_PIN_PREFIX),
+  )![1] as Record<string, unknown>;
+
+  await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
+    ...saved,
+    pinned_at: SAVED_AT,
+  });
+  await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
+    fingerprint: await owner_key_fingerprint(later_owner.publicKey),
+    pinned_at: SAVED_AT + gap_ms,
+  });
+}
+
+async function stored_owner_pin(): Promise<StoredOwnerKeyPin | null> {
+  const read = await load_owner_pin((await open_pin_contact(CONTACT))!);
+
+  return read.state === "found" ? read.value : null;
+}
+
+describe("pins saved by an earlier version", () => {
+  it.each([-5_000, 0, 60_000])(
+    "keeps following the owner key saved %i ms after the identity",
+    async (gap_ms) => {
+      await place_earlier_pins(gap_ms);
+      await publish(later_owner, later_keys);
+
+      expect(await send("one")).not.toBeNull();
+      expect((await stored_owner_pin())?.saved_late).toBe(false);
+
+      await publish(later_owner, first_keys);
+      expect(await send("two")).not.toBeNull();
+    },
+  );
+
+  it("asks about a new identity when the owner key was saved much later", async () => {
+    await place_earlier_pins(60_001);
+    await publish(later_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+
+    await publish(later_owner, later_keys);
+    await expect_refused("two");
+    expect(await settle_mail_signed_by(later_owner)).toBe("no_keys");
+  });
+
+  it("keeps following an owner key compared by hand", async () => {
+    await place_earlier_pins(3_600_000);
+    await write_contact_entry(
+      SAFETY_NUMBER_VERIFIED_PREFIX,
+      (await open_pin_contact(CONTACT))!,
+      {
+        contact_fingerprint: await owner_key_fingerprint(later_owner.publicKey),
+      },
+    );
+    await publish(later_owner, later_keys);
+
+    expect(await send("one")).not.toBeNull();
+  });
+
+  it("keeps the late mark when only the identity is confirmed", async () => {
+    await place_earlier_pins(3_600_000);
+    await trust_recipient_keys(CONTACT, later_keys.identity_public, null);
+
+    expect((await stored_owner_pin())?.saved_late).toBe(true);
+    expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({ late: true });
+  });
+});
+
+describe("confirming a contact whose owner key was saved late", () => {
+  beforeEach(async () => {
+    await check_and_pin_identity(CONTACT, first_keys.identity_public);
+    await publish(later_owner, first_keys);
+    expect(await send("one")).not.toBeNull();
+    expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({ late: true });
+  });
+
+  it("sends again after the changed keys are accepted", async () => {
+    await publish(later_owner, later_keys);
+    await expect_refused("two");
+    await trust_recipient_identity(
+      CONTACT,
+      await snapshot_recipient_keys(CONTACT),
+    );
+
+    expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
+    expect(await send("two")).not.toBeNull();
+    expect(await settle_mail_signed_by(later_owner)).toBe("verified");
+  });
+
+  it("clears the mark when the owner key is replaced by the user", async () => {
+    await replace_owner_key_pin(CONTACT, later_owner.publicKey);
+
+    expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
+  });
+
+  it("clears the mark when the owner key is compared by hand", async () => {
+    const slot = (await open_pin_contact(CONTACT))!;
+    const other = await owner_key_fingerprint(first_owner.publicKey);
+    const saved = await owner_key_fingerprint(later_owner.publicKey);
+
+    await with_contact_lock(slot, () => vouch_owner_pin_in_lock(slot, other));
+    expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({ late: true });
+
+    await with_contact_lock(slot, () => vouch_owner_pin_in_lock(slot, saved));
+    expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
+  });
+
+  it("keeps the mark through more mail and more sends", async () => {
+    expect(await settle_mail_signed_by(later_owner)).toBe("no_keys");
+    expect(await send("two")).not.toBeNull();
+    expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({ late: true });
+  });
+});
+
+describe("first sends that overlap", () => {
+  it("keeps both keys from one first contact when two sends start together", async () => {
+    await publish(first_owner, first_keys);
+    const sent = await Promise.allSettled([send("one"), send("two")]);
+
+    expect(sent.some((result) => result.status === "fulfilled")).toBe(true);
+    expect(await lookup_owner_key_pin(CONTACT)).toEqual({
+      fingerprint: await owner_key_fingerprint(first_owner.publicKey),
+      conflict: false,
+    });
+
+    await publish(first_owner, later_keys);
+    expect(await send("three")).not.toBeNull();
+  });
+
+  it("keeps both keys when another tab saves the owner key in between", async () => {
+    const owner_key = first_owner.publicKey;
+
+    expect(
+      await check_and_pin_identity(CONTACT, first_keys.identity_public),
+    ).toBe("first");
+    reset_contact_entry_state();
+    reset_storage_name_state();
+    expect(
+      await check_owner_key_pin(CONTACT, owner_key, first_keys.identity_public),
+    ).toBe("first");
+    expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({ late: true });
+
+    expect(
+      await check_owner_key_pin(
+        CONTACT,
+        owner_key,
+        first_keys.identity_public,
+        true,
+        "first_contact",
+      ),
+    ).toBe("ok");
+    expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
+  });
+
+  it("does not join an owner key another tab saved for another identity", async () => {
+    await check_and_pin_identity(CONTACT, first_keys.identity_public);
+    await check_owner_key_pin(CONTACT, later_owner.publicKey);
+
+    expect(
+      await check_owner_key_pin(
+        CONTACT,
+        later_owner.publicKey,
+        later_keys.identity_public,
+        true,
+        "first_contact",
+      ),
+    ).toBe("unknown");
+    expect(await lookup_owner_key_pin(CONTACT)).toMatchObject({ late: true });
+    expect(await lookup_identity_pin_record(CONTACT)).toMatchObject({
+      rotated: false,
+    });
+  });
+});
+
+describe("copies of one owner pin", () => {
+  const copy = (pinned_at: number, saved_late?: boolean) => ({
+    fingerprint: "AAAA",
+    pinned_at,
+    ...(saved_late === undefined ? {} : { saved_late }),
+  });
+
+  it.each([
+    [copy(1, true), copy(2, false), copy(1, true)],
+    [copy(1, false), copy(2, true), copy(1, true)],
+    [copy(1), copy(2, true), copy(1, true)],
+    [copy(1, false), copy(2, false), copy(1, false)],
+    [copy(5), copy(2), copy(2)],
+    [copy(1, false), copy(9), copy(9)],
+    [copy(9), copy(1, false), copy(9)],
+  ])("keeps the stricter order of %o and %o", (left, right, expected) => {
+    expect(merge_owner_pins(left, right)).toEqual(expected);
+  });
+});
