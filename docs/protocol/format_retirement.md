@@ -53,6 +53,7 @@ Every class defaults to `after_marker`, so nothing is refused until a marker for
 | `device_snapshot_unbound` | `after_marker` | No migrator and no web reader yet. |
 | `inbound_plaintext` | `after_marker` | No migrator, so no marker is written yet. |
 | `inbound_pq_floor` | `after_marker` | None. The class is detect-only, and no client writes it automatically. |
+| `inbound_item_floor` | `accept` | `settle_inbound_floor`, the first time an item-bound envelope (marker `0x08`, `0x09`, or `0x0a`) opens. |
 
 Before you move a class to `after_marker`, every client that writes that class must write the bound form. Before you move a class to `always`, the remaining count for that class must be zero across all accounts.
 
@@ -113,7 +114,7 @@ Failure handling:
 
 ### `inbound_unbound_marker`
 
-- **Stored in:** `mail_items.encrypted_envelope` for received mail. The first byte is the marker: `0x02`, `0x03`, or `0x04` is unbound, and `0x05`, `0x06`, or `0x07` is bound to the owner (backend `services/envelope_encryption.rs`). `0x04`, `0x06`, and `0x07` add ML-KEM-768, and `0x07` also binds the handshake transcript.
+- **Stored in:** `mail_items.encrypted_envelope` for received mail. The first byte is the marker: `0x02`, `0x03`, or `0x04` is unbound, and `0x05`, `0x06`, or `0x07` is bound to the owner (backend `services/envelope_encryption.rs`). `0x04`, `0x06`, and `0x07` add ML-KEM-768, and `0x07` also binds the handshake transcript. `0x08`, `0x09`, and `0x0a` use the same keys as `0x05`, `0x06`, and `0x07`, and also bind the mail item id.
 - **Migrator:** none on the client, because the server owns these envelopes. Removing them requires new mail to use bound markers only and old mail to age out or be wrapped again.
 - **Refusal:** `inbound_gcm_params` in `src/components/email/shared/decrypt_envelope.ts` calls `unbound_gcm` in `src/services/format_retirement/policies.ts`.
 
@@ -122,6 +123,12 @@ Failure handling:
 - **Meaning:** the account has opened at least one bound post-quantum inbound envelope (marker `0x06` or `0x07`). Once that is true, the server writes bound post-quantum envelopes for this account, so an envelope with marker `0x02` to `0x05` is either old mail or a downgrade.
 - **Marker:** detect-only. No client writes the marker automatically. An earlier build wrote it the first time a `0x06` or `0x07` envelope opened, but that one observation on one device said nothing about mail still held for the account, and the marker is account-wide, so `settle_inbound_floor` in `src/components/email/shared/inbound_envelope_floor.ts` no longer records it. An account that already carries the marker keeps it.
 - **Effect:** after the marker, an envelope with marker `0x02` to `0x05` still opens and shows exactly as before. The marker says nothing about whether the sender signed the message, so the client doesn't relabel it; development builds log it instead. The client doesn't refuse these envelopes, because the only date it could compare against is the row's server time, and the server can set that to anything. Refusing would make old mail unreadable. This matches Android and iOS, which open `0x02` the same way as `0x03`. `always` logs every such envelope, and `accept` turns the logging off.
+
+### `inbound_item_floor`
+
+- **Stored in:** `mail_items.encrypted_envelope` for received mail. Markers `0x08`, `0x09`, and `0x0a` authenticate `aster-inbound-v3` || marker || owner id || mail item id || header, so a body opens only under the item it was sealed for. The backend picks the item id with `Uuid::now_v7()` before it seals, and inserts the row with that id. It writes these markers only when every device on the account reports bound envelope version 3.
+- **Marker:** `settle_inbound_floor` in `src/components/email/shared/inbound_envelope_floor.ts` records the class the first time an item-bound envelope opens. The record keeps the time it was written.
+- **Effect:** after the marker, an envelope with marker `0x02` to `0x07` on an item whose id is a UUIDv7 created after the marker time logs a warning and shows the sender as unverified. Older items, and items with ids that carry no time, open as before. With `after_marker` or `always`, those envelopes are refused instead. The server chooses item ids, so it can still pick an id that sorts before the marker; the check covers mail delivered after the floor, not stored mail it reassigns to an older id.
 
 ### `inbound_plaintext`
 

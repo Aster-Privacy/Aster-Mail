@@ -18,19 +18,72 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { is_format_refused } from "@/services/format_retirement/record";
+import {
+  format_retired_at,
+  is_format_refused,
+} from "@/services/format_retirement/record";
+import { note_message_below_floor } from "@/services/crypto/ratchet_verification_status";
 
 const FLOOR_CLASS = "inbound_pq_floor";
+const ITEM_FLOOR_CLASS = "inbound_item_floor";
 const BELOW_FLOOR_MARKERS: ReadonlySet<number> = new Set([
   0x02, 0x03, 0x04, 0x05,
 ]);
+const ITEM_MARKERS: ReadonlySet<number> = new Set([0x08, 0x09, 0x0a]);
+const BELOW_ITEM_FLOOR_MARKERS: ReadonlySet<number> = new Set([
+  0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
+]);
+const UUID_V7 =
+  /^([0-9a-f]{8})-([0-9a-f]{4})-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function opened_below_floor(marker: number): boolean {
   return BELOW_FLOOR_MARKERS.has(marker) && is_format_refused(FLOOR_CLASS);
 }
 
-export function settle_inbound_floor(marker: number): void {
+function item_created_at(mail_item_id: string | undefined): number | null {
+  const match = UUID_V7.exec(mail_item_id ?? "");
+
+  return match ? parseInt(match[1] + match[2], 16) : null;
+}
+
+export function opened_below_item_floor(
+  marker: number,
+  mail_item_id: string | undefined,
+): boolean {
+  const floor_at = format_retired_at(ITEM_FLOOR_CLASS);
+  const created_at = item_created_at(mail_item_id);
+
+  return (
+    BELOW_ITEM_FLOOR_MARKERS.has(marker) &&
+    floor_at !== null &&
+    created_at !== null &&
+    created_at > floor_at
+  );
+}
+
+export function settle_inbound_floor(
+  marker: number,
+  mail_item_id?: string,
+): boolean {
   if (opened_below_floor(marker) && import.meta.env.DEV) {
     console.warn("inbound envelope opened below the account floor", marker);
   }
+
+  if (ITEM_MARKERS.has(marker)) {
+    void import("@/services/format_retirement")
+      .then((retirement) => retirement.record_format_floor(ITEM_FLOOR_CLASS))
+      .catch(() => false);
+
+    return true;
+  }
+
+  if (!mail_item_id || !opened_below_item_floor(marker, mail_item_id)) {
+    return true;
+  }
+
+  console.warn("inbound envelope is not bound to its message");
+  if (is_format_refused(ITEM_FLOOR_CLASS)) return false;
+  note_message_below_floor(mail_item_id);
+
+  return true;
 }

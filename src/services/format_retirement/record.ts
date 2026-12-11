@@ -41,6 +41,7 @@ type RetirementVault = Pick<
 >;
 
 const retired_in_memory = new Set<FormatClassId>();
+const retired_at_in_memory = new Map<FormatClassId, number>();
 
 export function is_format_class_id(raw: unknown): raw is FormatClassId {
   return (
@@ -141,14 +142,25 @@ export function sync_format_retirements(
   vault: RetirementVault | null | undefined,
 ): void {
   retired_in_memory.clear();
+  retired_at_in_memory.clear();
 
   for (const id of FORMAT_CLASS_IDS) {
     if (vault_retires_format(vault, id)) retired_in_memory.add(id);
+    if (!record_has_format(vault, id)) continue;
+
+    const at = Date.parse(vault?.format_retirements?.classes[id]?.at ?? "");
+
+    if (Number.isFinite(at)) retired_at_in_memory.set(id, at);
   }
 }
 
 export function reset_format_retirements(): void {
   retired_in_memory.clear();
+  retired_at_in_memory.clear();
+}
+
+export function format_retired_at(id: FormatClassId): number | null {
+  return retired_at_in_memory.get(id) ?? null;
 }
 
 export function is_format_retired(id: FormatClassId): boolean {

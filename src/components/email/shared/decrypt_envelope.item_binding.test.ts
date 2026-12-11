@@ -1,0 +1,381 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import type { EncryptedVault } from "@/services/crypto/key_manager";
+
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
+
+const h = vi.hoisted(() => ({
+  vault: null as unknown,
+  user_id: "6f1c2a4e-9b3d-4c8e-a1f2-3d4e5f6a7b8c",
+}));
+
+vi.mock("@/services/crypto/memory_key_store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  get_vault_from_memory: () => h.vault,
+  get_passphrase_from_memory: () => "correct horse battery staple",
+  get_passphrase_bytes: () => new Uint8Array(32).fill(1),
+  wait_for_keys_ready: vi.fn(async () => {}),
+}));
+
+vi.mock("@/services/api/client", () => ({
+  api_client: {
+    get: vi.fn(async () => ({ code: "NOT_FOUND" })),
+    put: vi.fn(async () => ({ data: {} })),
+    post: vi.fn(async () => ({ data: {} })),
+    delete: vi.fn(async () => ({})),
+  },
+}));
+
+vi.mock("@/services/account_manager", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  get_current_account: vi.fn(async () => ({ user: { id: h.user_id } })),
+}));
+
+vi.mock("@/services/format_retirement", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  record_format_floor: vi.fn(async () => true),
+}));
+
+import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
+import { clear_vault_from_memory } from "@/services/crypto/memory_key_store";
+import { reset_vault_refresh_state } from "@/services/crypto/vault_refresh";
+import {
+  import_ke_public_key,
+  compute_agreement_bits,
+  derive_aes_key_from_bytes,
+} from "@/services/crypto/key_manager";
+import { array_to_base64 } from "@/services/crypto/base64";
+import { record_format_floor } from "@/services/format_retirement";
+import {
+  reset_format_retirements,
+  sync_format_retirements,
+  with_format_retired,
+} from "@/services/format_retirement/record";
+import {
+  clear_ratchet_verification_status,
+  get_message_sender_identity,
+} from "@/services/crypto/ratchet_verification_status";
+
+const encode = (text: string) => new TextEncoder().encode(text);
+const ECIES_BOUND_INFO = encode("aster-inbound-v2");
+const PQ_BOUND_INFO = encode("aster-inbound-pq-v2");
+const PQ_TRANSCRIPT_LABEL = encode("aster-inbound-pq-v3");
+const BOUND_AAD_LABEL = encode("aster-inbound-v2");
+const ITEM_AAD_LABEL = encode("aster-inbound-v3");
+const FLOOR_AT = Date.UTC(2026, 11, 1);
+
+interface TestIdentity {
+  private_jwk: JsonWebKey;
+  public_raw: Uint8Array;
+  pq_seed_b64: string;
+  pq_public: Uint8Array;
+}
+
+function uuid_bytes(id: string): Uint8Array {
+  const hex = id.replace(/-/g, "");
+
+  return Uint8Array.from({ length: 16 }, (_, i) =>
+    parseInt(hex.slice(i * 2, i * 2 + 2), 16),
+  );
+}
+
+function v7_id(at_ms: number, tail: string): string {
+  const time = at_ms.toString(16).padStart(12, "0");
+
+  return `${time.slice(0, 8)}-${time.slice(8)}-7abc-8def-${tail}`;
+}
+
+function concat(parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let offset = 0;
+
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
+
+  return out;
+}
+
+function b64url_bytes(value: string | undefined): Uint8Array {
+  const b64 = (value ?? "").replace(/-/g, "+").replace(/_/g, "/");
+
+  return Uint8Array.from(
+    atob(b64.padEnd(Math.ceil(b64.length / 4) * 4, "=")),
+    (c) => c.charCodeAt(0),
+  );
+}
+
+async function generate_identity(): Promise<TestIdentity> {
+  const keypair = await crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" },
+    true,
+    ["deriveBits"],
+  );
+  const pq_seed = crypto.getRandomValues(new Uint8Array(64));
+
+  return {
+    private_jwk: await crypto.subtle.exportKey("jwk", keypair.privateKey),
+    public_raw: new Uint8Array(
+      await crypto.subtle.exportKey("raw", keypair.publicKey),
+    ),
+    pq_seed_b64: array_to_base64(pq_seed),
+    pq_public: ml_kem768.keygen(pq_seed).publicKey,
+  };
+}
+
+function make_vault(identity: TestIdentity): EncryptedVault {
+  return {
+    identity_key: "",
+    ratchet_identity_key: JSON.stringify(identity.private_jwk),
+    ratchet_identity_public: array_to_base64(identity.public_raw),
+    ratchet_pq_identity_seed: identity.pq_seed_b64,
+  } as unknown as EncryptedVault;
+}
+
+async function deflate(bytes: Uint8Array): Promise<Uint8Array> {
+  const stream = new Blob([bytes])
+    .stream()
+    .pipeThrough(new CompressionStream("deflate"));
+
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function hkdf_aes(
+  ikm: Uint8Array,
+  salt: Uint8Array,
+  info: Uint8Array,
+): Promise<CryptoKey> {
+  const base = await crypto.subtle.importKey("raw", ikm, "HKDF", false, [
+    "deriveKey",
+  ]);
+
+  return crypto.subtle.deriveKey(
+    { name: "HKDF", hash: "SHA-256", salt, info },
+    base,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt"],
+  );
+}
+
+async function seal(
+  marker: number,
+  subject: string,
+  recipient: TestIdentity,
+  item_id: string | null,
+): Promise<{ encrypted_envelope: string; envelope_nonce: string }> {
+  const owner = uuid_bytes(h.user_id);
+  const eph = await crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" },
+    true,
+    ["deriveBits"],
+  );
+  const eph_raw = new Uint8Array(
+    await crypto.subtle.exportKey("raw", eph.publicKey),
+  );
+  const shared = await compute_agreement_bits(
+    eph.privateKey,
+    await import_ke_public_key(recipient.public_raw),
+  );
+  const is_pq = marker !== 0x05 && marker !== 0x08;
+  const transcript = marker === 0x07 || marker === 0x0a;
+  const header: Uint8Array[] = [eph_raw];
+  let aes_key: CryptoKey;
+
+  if (!is_pq) {
+    aes_key = await derive_aes_key_from_bytes(
+      shared,
+      new Uint8Array(0),
+      ECIES_BOUND_INFO,
+    );
+  } else {
+    const { cipherText, sharedSecret } = ml_kem768.encapsulate(
+      recipient.pq_public,
+    );
+
+    header.push(cipherText);
+    aes_key = transcript
+      ? await hkdf_aes(
+          concat([
+            sharedSecret.slice(0, 32),
+            new Uint8Array(shared),
+            cipherText,
+            eph_raw,
+            new Uint8Array([0x04]),
+            b64url_bytes(recipient.private_jwk.x),
+            b64url_bytes(recipient.private_jwk.y),
+            new Uint8Array(
+              await crypto.subtle.digest("SHA-256", recipient.pq_public),
+            ),
+          ]),
+          PQ_TRANSCRIPT_LABEL,
+          concat([PQ_TRANSCRIPT_LABEL, owner]),
+        )
+      : await hkdf_aes(
+          concat([new Uint8Array(shared), sharedSecret.slice(0, 32)]),
+          new Uint8Array(0),
+          PQ_BOUND_INFO,
+        );
+  }
+
+  const aad = concat([
+    item_id ? ITEM_AAD_LABEL : BOUND_AAD_LABEL,
+    new Uint8Array([marker]),
+    owner,
+    item_id ? uuid_bytes(item_id) : new Uint8Array(0),
+    ...header,
+  ]);
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = new Uint8Array(
+    await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: nonce, additionalData: aad },
+      aes_key,
+      await deflate(encode(JSON.stringify({ subject }))),
+    ),
+  );
+
+  return {
+    encrypted_envelope: array_to_base64(
+      concat([new Uint8Array([marker]), ...header, ciphertext]),
+    ),
+    envelope_nonce: array_to_base64(nonce),
+  };
+}
+
+async function open(
+  sealed: { encrypted_envelope: string; envelope_nonce: string },
+  item_id?: string,
+): Promise<string | undefined> {
+  const result = await decrypt_mail_envelope<{ subject?: string }>(
+    sealed.encrypted_envelope,
+    sealed.envelope_nonce,
+    item_id,
+  );
+
+  return result?.subject;
+}
+
+const item_a = v7_id(FLOOR_AT + 60_000, "00000000000a");
+const item_b = v7_id(FLOOR_AT + 120_000, "00000000000b");
+
+describe("inbound envelopes bound to their mail item", () => {
+  let identity: TestIdentity;
+
+  beforeEach(async () => {
+    clear_vault_from_memory();
+    reset_vault_refresh_state();
+    reset_format_retirements();
+    clear_ratchet_verification_status();
+    vi.mocked(record_format_floor).mockClear();
+    identity = await generate_identity();
+    h.vault = make_vault(identity);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  for (const marker of [0x08, 0x09, 0x0a]) {
+    it(`opens marker ${marker} only for the item it was sealed for`, async () => {
+      const sealed = await seal(marker, `item ${marker}`, identity, item_a);
+
+      expect(await open(sealed, item_a)).toBe(`item ${marker}`);
+      expect(await open(sealed, item_b)).toBeUndefined();
+      expect(await open(sealed)).toBeUndefined();
+    });
+  }
+
+  it("records the account floor once an item-bound envelope opens", async () => {
+    const sealed = await seal(0x08, "first bound", identity, item_a);
+
+    expect(await open(sealed, item_a)).toBe("first bound");
+    await vi.waitFor(() =>
+      expect(record_format_floor).toHaveBeenCalledWith("inbound_item_floor"),
+    );
+  });
+
+  it("refuses an item-bound body relabeled as an older bound marker", async () => {
+    const sealed = await seal(0x08, "relabeled", identity, item_a);
+    const bytes = Uint8Array.from(atob(sealed.encrypted_envelope), (c) =>
+      c.charCodeAt(0),
+    );
+
+    bytes[0] = 0x05;
+
+    expect(
+      await open(
+        { ...sealed, encrypted_envelope: array_to_base64(bytes) },
+        item_a,
+      ),
+    ).toBeUndefined();
+  });
+
+  it("keeps opening older bound markers without a notice before the floor", async () => {
+    for (const marker of [0x05, 0x06, 0x07]) {
+      const sealed = await seal(marker, `older ${marker}`, identity, null);
+
+      expect(await open(sealed, item_b)).toBe(`older ${marker}`);
+    }
+    expect(get_message_sender_identity(item_b)).toBeNull();
+  });
+
+  it("flags an older marker on a message created after the floor", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const before_floor = v7_id(FLOOR_AT - 60_000, "00000000000c");
+
+    sync_format_retirements({
+      format_retirements: with_format_retired(
+        {},
+        "inbound_item_floor",
+        1,
+        FLOOR_AT,
+      ),
+    });
+
+    const sealed = await seal(0x07, "moved body", identity, null);
+
+    expect(await open(sealed, item_b)).toBe("moved body");
+    expect(get_message_sender_identity(item_b)).toBe("unverified");
+    expect(await open(sealed, before_floor)).toBe("moved body");
+    expect(get_message_sender_identity(before_floor)).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses an older marker after the floor when the switch says always", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
+    sync_format_retirements({
+      format_retirements: with_format_retired(
+        {},
+        "inbound_item_floor",
+        1,
+        FLOOR_AT,
+      ),
+    });
+
+    const sealed = await seal(0x05, "refused", identity, null);
+
+    expect(await open(sealed, item_b)).toBeUndefined();
+  });
+});

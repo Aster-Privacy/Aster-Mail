@@ -274,10 +274,29 @@ export function record_message_sender_identity(
   if (previous !== status) notify_message_identity_listeners();
 }
 
+const below_floor_messages = new Set<string>();
+
+export function note_message_below_floor(message_key: string): void {
+  if (!message_key || below_floor_messages.has(message_key)) return;
+
+  below_floor_messages.add(message_key);
+  for (const oldest of below_floor_messages) {
+    if (below_floor_messages.size <= MAX_TRACKED_MESSAGES) break;
+    below_floor_messages.delete(oldest);
+  }
+  notify_message_identity_listeners();
+}
+
 export function get_message_sender_identity(
   message_key: string,
 ): SenderIdentityStatus | null {
-  return message_records.get(message_key) ?? null;
+  const status = message_records.get(message_key) ?? null;
+
+  if (status !== "mismatch" && below_floor_messages.has(message_key)) {
+    return "unverified";
+  }
+
+  return status;
 }
 
 export function mark_repeated_delivery(message_id: string): void {
@@ -500,6 +519,7 @@ export function is_trusted_ratchet_plaintext(
 export function clear_ratchet_verification_status(): void {
   bundle_records.clear();
   message_records.clear();
+  below_floor_messages.clear();
   unauthenticated_plaintexts.clear();
   unconfirmed_sender_plaintexts.clear();
   downgraded_plaintexts.clear();
