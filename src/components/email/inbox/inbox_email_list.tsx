@@ -75,7 +75,6 @@ import { ignore_error } from "@/lib/ignore_error";
 import { MAIL_EVENTS, on_mail_event } from "@/hooks/mail_events";
 import { cn, is_spam_reportable } from "@/lib/utils";
 import { type ListToggleOptions } from "@/lib/list_click_selection";
-import { list_row_intrinsic_height } from "@/lib/list_density";
 import {
   build_selection_snapshot,
   empty_selection_snapshot,
@@ -749,10 +748,6 @@ export function EmailList({
                   <div
                     key={email.id}
                     data-row-email-id={email.id}
-                    style={{
-                      contentVisibility: "auto",
-                      containIntrinsicSize: `auto ${list_row_intrinsic_height(density, preferences.compact_mode ?? false, email.has_attachment)}px`,
-                    }}
                   >
                     {render_email_item(email)}
                   </div>
@@ -766,10 +761,6 @@ export function EmailList({
                   <div
                     key={email.id}
                     data-row-email-id={email.id}
-                    style={{
-                      contentVisibility: "auto",
-                      containIntrinsicSize: `auto ${list_row_intrinsic_height(density, preferences.compact_mode ?? false, email.has_attachment)}px`,
-                    }}
                   >
                     {render_email_item(email)}
                   </div>

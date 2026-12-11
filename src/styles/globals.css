@@ -3801,10 +3801,6 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
   color: var(--accent-color);
 }
 
-.list_scrolling > * {
-  pointer-events: none;
-}
-
 .mail_row_unread {
   background-color: var(--bg-primary);
 }
