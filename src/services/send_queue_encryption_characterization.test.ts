@@ -80,6 +80,11 @@ vi.mock("@/services/api/keys", async (import_original) => {
   };
 });
 
+vi.mock("@/services/crypto/hosted_contact_route", () => ({
+  forget_external_route: vi.fn(async () => undefined),
+  is_external_route_blocked: vi.fn(async () => false),
+}));
+
 vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   check_owner_key_pin: vi.fn(async () => "ok"),
   lookup_owner_key_pin: vi.fn(async () => ({ fingerprint: "pinned", conflict: false })),
