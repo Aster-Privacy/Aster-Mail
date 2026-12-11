@@ -20,7 +20,7 @@
 //
 import type { InboxFilterType } from "@/types/email";
 
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 
 import { use_split_pane } from "@/components/email/inbox/use_split_pane";
 
@@ -60,7 +60,6 @@ export function use_inbox_list_scroll({
   const pending_scope_ref = useRef<string | null>(null);
 
   page_ref.current = scope_page;
-  const scroll_idle_timer_ref = useRef<number | null>(null);
   const handle_list_scroll = useCallback(
     (e: React.UIEvent<HTMLDivElement>): void => {
       const container = e.currentTarget;
@@ -72,28 +71,9 @@ export function use_inbox_list_scroll({
           top: container.scrollTop,
         });
       }
-
-      container.classList.add("list_scrolling");
-
-      if (scroll_idle_timer_ref.current !== null) {
-        window.clearTimeout(scroll_idle_timer_ref.current);
-      }
-
-      scroll_idle_timer_ref.current = window.setTimeout(() => {
-        scroll_idle_timer_ref.current = null;
-        container.classList.remove("list_scrolling");
-      }, 120);
     },
     [],
   );
-
-  useEffect(() => {
-    return () => {
-      if (scroll_idle_timer_ref.current !== null) {
-        window.clearTimeout(scroll_idle_timer_ref.current);
-      }
-    };
-  }, []);
 
   useLayoutEffect(() => {
     if (show_full_email_viewer) return;
