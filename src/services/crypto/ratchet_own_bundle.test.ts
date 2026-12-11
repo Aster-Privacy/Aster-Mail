@@ -30,6 +30,16 @@ const h = vi.hoisted(() => ({
   memory: null as unknown,
   refresh: async (_served: string): Promise<boolean> => false,
   refreshes: [] as string[],
+  own_forms: null as string[] | null,
+  own_forms_fail: false,
+}));
+
+vi.mock("@/services/send_private_bcc", () => ({
+  own_address_forms: async () => {
+    if (h.own_forms_fail) throw new Error("unavailable");
+
+    return new Set(h.own_forms ?? []);
+  },
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -244,9 +254,7 @@ async function expect_nothing_saved(peer: string): Promise<void> {
       own_vault(),
     );
 
-    expect(is_bundle_untrusted(settled)).toBe(
-      verification.owner_public_key !== own.publicKey,
-    );
+    expect(is_bundle_untrusted(settled)).toBe(true);
     expect(stored()).toBe(saved);
   }
 }
@@ -286,6 +294,8 @@ beforeEach(() => {
   h.memory = null;
   h.refresh = async () => false;
   h.refreshes = [];
+  h.own_forms = [ME];
+  h.own_forms_fail = false;
   reset_storage_name_state();
   reset_contact_entry_state();
   clear_ratchet_verification_status();
@@ -329,6 +339,64 @@ describe("own bundle handling for a contact", () => {
     await expect_nothing_saved(CONTACT);
 
     expect(await pins_of(CONTACT)).toEqual({ identity: null, owner: null });
+  });
+
+  it("refuses an unpinned contact served the own keys with a failing signature", async () => {
+    await pins_of(CONTACT);
+
+    const saved = stored();
+    const settled = await settle_own_bundle(
+      CONTACT,
+      OWN_BUNDLE,
+      untrusted(own.publicKey, "tampered"),
+      own_vault(),
+    );
+
+    expect(is_bundle_untrusted(settled)).toBe(true);
+    expect(stored()).toBe(saved);
+  });
+
+  it("refuses a contact with only a verified mark served the own keys", async () => {
+    await mark_hand_verified(CONTACT);
+
+    const saved = stored();
+    const settled = await settle_own_bundle(
+      CONTACT,
+      OWN_BUNDLE,
+      untrusted(own.publicKey, "tampered"),
+      own_vault(),
+    );
+
+    expect(is_bundle_untrusted(settled)).toBe(true);
+    expect(stored()).toBe(saved);
+  });
+
+  it("refuses an unpinned own address while the own addresses are not loaded", async () => {
+    await pins_of(ME);
+    h.own_forms = null;
+
+    const settled = await settle_own_bundle(
+      ME,
+      OWN_BUNDLE,
+      untrusted(own.publicKey, "tampered"),
+      own_vault(),
+    );
+
+    expect(is_bundle_untrusted(settled)).toBe(true);
+  });
+
+  it("refuses an unpinned own address when the own addresses cannot be read", async () => {
+    await pins_of(ME);
+    h.own_forms_fail = true;
+
+    const settled = await settle_own_bundle(
+      ME,
+      OWN_BUNDLE,
+      untrusted(own.publicKey, "tampered"),
+      own_vault(),
+    );
+
+    expect(is_bundle_untrusted(settled)).toBe(true);
   });
 
   it("leaves a pinned contact unchanged when own keys are served for it", async () => {

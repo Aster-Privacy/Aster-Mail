@@ -55,6 +55,21 @@ function is_own_published_bundle(
   );
 }
 
+async function is_known_own_address(pin_id: string): Promise<boolean> {
+  try {
+    const [{ canonical_address_form }, { own_address_forms }] =
+      await Promise.all([
+        import("./address_identity_entry"),
+        import("@/services/send_private_bcc"),
+      ]);
+    const form = canonical_address_form(pin_id);
+
+    return form !== "" && (await own_address_forms("")).has(form);
+  } catch {
+    return false;
+  }
+}
+
 async function refresh_own_identity_pins(
   pin_id: string,
   bundle: PrekeyBundle,
@@ -91,6 +106,7 @@ async function refresh_own_identity_pins(
   }
 
   if (!pinned && (!served || pins.identity_fingerprint)) return verification;
+  if (!pinned && !(await is_known_own_address(pin_id))) return verification;
 
   if (pinned && commit)
     await trust_recipient_keys(
