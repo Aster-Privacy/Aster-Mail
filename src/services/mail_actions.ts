@@ -33,6 +33,7 @@ import {
   ensure_external_key_trust,
   settle_recipient_routes,
 } from "./key_trust_consent";
+import { carries_files } from "./outgoing_files";
 import {
   describe_consent_block,
   ensure_post_quantum_consent,
@@ -384,6 +385,12 @@ export async function send_reply(
   const consent = await ensure_post_quantum_consent(
     reply_recipients,
     params.sender_email || current_user_email,
+    {
+      has_attachments: carries_files({
+        body: params.message,
+        attachments: params.attachments,
+      }),
+    },
   );
 
   if (!consent.proceed) {
@@ -593,6 +600,12 @@ export async function send_forward(
   const consent = await ensure_post_quantum_consent(
     forward_recipients,
     params.sender_email,
+    {
+      has_attachments: carries_files({
+        body: full_body,
+        attachments: params.attachments,
+      }),
+    },
   );
 
   if (!consent.proceed) {

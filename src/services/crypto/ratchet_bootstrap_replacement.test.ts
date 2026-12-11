@@ -34,7 +34,11 @@ const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   binding: "verified" as "verified" | "tampered" | "legacy",
   owner_key: null as string | null,
-  owner_pin: null as { fingerprint: string; conflict: boolean } | null,
+  owner_pin: null as {
+    fingerprint: string;
+    conflict: boolean;
+    late?: true;
+  } | null,
   owner_check: "ok" as "ok" | "changed",
   replay_claim: null as null | "unknown",
 }));
@@ -177,8 +181,22 @@ import {
 } from "@/services/crypto/ratchet_manager";
 import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
-import { SENDER_HISTORY_PREFIX } from "@/services/crypto/storage_key_names";
 import {
+  base64_to_array,
+  compute_hash,
+} from "@/services/crypto/key_manager_core";
+import {
+  check_and_pin_identity,
+  open_pin_contact,
+} from "@/services/crypto/ratchet_identity_pin";
+import { write_contact_entry } from "@/services/crypto/contact_entries";
+import {
+  IDENTITY_PIN_PREFIX,
+  SENDER_HISTORY_PREFIX,
+  SENDER_HISTORY_SOURCE_PREFIX,
+} from "@/services/crypto/storage_key_names";
+import {
+  clear_ratchet_verification_status,
   get_message_sender_identity,
   is_unauthenticated_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
@@ -577,14 +595,41 @@ describe("bootstrap message for an established session", () => {
     expect(result.replaced).toBe(false);
   });
 
-  it("replaces the session for a changed identity of a peer with no owner key pin", async () => {
+  function forget_saved_identity() {
+    for (const key of [...h.store.keys()]) {
+      if (key.startsWith(IDENTITY_PIN_PREFIX)) h.store.delete(key);
+    }
+
+    clear_sender_identity_authentication_cache();
+  }
+
+  it("replaces the session for a changed identity of a peer with no saved identity or owner key", async () => {
     const result = await receive_rotation(() => {
+      forget_saved_identity();
       h.binding = "legacy";
     });
 
     expect(result.opened).toBe("after rotation");
     expect(result.replaced).toBe(true);
   });
+
+  it.each([null, "late"] as const)(
+    "keeps the session for an identity only the directory lists when the owner pin is %s",
+    async (owner) => {
+      const result = await receive_rotation(() => {
+        h.owner_key = "owner-key";
+        h.owner_pin = owner && {
+          fingerprint: "owner-fingerprint",
+          conflict: false,
+          late: true,
+        };
+      });
+
+      expect(result.opened).toBe("after rotation");
+      expect(result.replaced).toBe(false);
+      expect(get_message_sender_identity("m2")).toBe("unverified");
+    },
+  );
 
   function forget_sender_history() {
     for (const key of [...h.store.keys()]) {
@@ -710,7 +755,9 @@ describe("opening message for a new conversation", () => {
     clear_sender_identity_authentication_cache();
   });
 
-  async function open_first(setup: () => void) {
+  async function open_first(
+    setup: (identity_key: string) => void | Promise<void>,
+  ) {
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
     const sender_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -721,7 +768,9 @@ describe("opening message for a new conversation", () => {
     const first = await send("first", sender_vault);
 
     restore(new Map());
-    setup();
+    clear_ratchet_verification_status();
+    h.vault = receiver_vault;
+    await setup(sender_vault.ratchet_identity_public as string);
 
     try {
       const shown = await settle(receive(first, receiver_vault, "m1"));
@@ -757,6 +806,70 @@ describe("opening message for a new conversation", () => {
     expect(get_message_sender_identity("m1")).toBe("unverified");
     expect(result.saved).toBe(false);
   });
+
+  const owner_pins = [
+    ["absent", null],
+    ["late", { fingerprint: "owner-fingerprint", conflict: false, late: true }],
+  ] as const;
+
+  async function place_earlier_identity(identity_key: string) {
+    const slot = await open_pin_contact(SENDER);
+
+    await write_contact_entry(SENDER_HISTORY_PREFIX, slot!, [identity_key]);
+    await write_contact_entry(SENDER_HISTORY_SOURCE_PREFIX, slot!, {
+      [await compute_hash(base64_to_array(identity_key))]: "owner_pin",
+    });
+  }
+
+  it.each(owner_pins)(
+    "adopts a first session from the saved identity when the owner pin is %s",
+    async (_name, owner_pin) => {
+      const result = await open_first(async (identity_key) => {
+        h.owner_key = "owner-key";
+        h.owner_pin = owner_pin;
+        await check_and_pin_identity(SENDER, identity_key);
+      });
+
+      expect(result.shown).toBe("first");
+      expect(result.unauthenticated).toBe(false);
+      expect(get_message_sender_identity("m1")).toBe("unverified");
+      expect(result.saved).toBe(true);
+    },
+  );
+
+  it.each(owner_pins)(
+    "adopts a first session from an earlier identity kept here when the owner pin is %s",
+    async (_name, owner_pin) => {
+      const other = (await generate_ratchet_keys())!.identity_public;
+      const result = await open_first(async (identity_key) => {
+        h.owner_key = "owner-key";
+        h.owner_pin = owner_pin;
+        await check_and_pin_identity(SENDER, other);
+        await place_earlier_identity(identity_key);
+      });
+
+      expect(result.shown).toBe("first");
+      expect(result.unauthenticated).toBe(false);
+      expect(result.saved).toBe(true);
+    },
+  );
+
+  it.each(owner_pins)(
+    "opens without adopting an identity only the directory lists when the owner pin is %s",
+    async (_name, owner_pin) => {
+      const other = (await generate_ratchet_keys())!.identity_public;
+      const result = await open_first(async () => {
+        h.owner_key = "owner-key";
+        h.owner_pin = owner_pin;
+        await check_and_pin_identity(SENDER, other);
+      });
+
+      expect(result.shown).toBe("first");
+      expect(result.unauthenticated).toBe(true);
+      expect(get_message_sender_identity("m1")).toBe("unverified");
+      expect(result.saved).toBe(false);
+    },
+  );
 
   it("adopts a first session whose replay check cannot decide but marks it unauthenticated", async () => {
     const result = await open_first(() => {

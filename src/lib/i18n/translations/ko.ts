@@ -2150,6 +2150,11 @@ export const ko = {
       "{{email}} 계정 키: 이전 {{prior}}, 현재 {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} ID 키: 이전 {{prior}}, 현재 {{current}}.",
+    key_trust_unconfirmed_title: "암호화 키가 확인되지 않음",
+    key_trust_unconfirmed_message:
+      "이 기기에서 {{recipients}}의 암호화 키를 아직 확인하지 않았습니다. 계속하기 전에 다른 방법으로 상대방과 지문을 비교하세요.",
+    key_trust_unconfirmed_detail: "{{email}}의 현재 지문: {{current}}.",
+    key_trust_unconfirmed_confirm: "키 신뢰",
     post_quantum_downgrade_title: "예상된 양자 내성 키 없이 보낼까요?",
     post_quantum_downgrade_message:
       "{{recipients}} 계정은 양자 내성 키를 게시하지만, 이 메시지에 전달된 키 번들에는 양자 내성 키가 없습니다. 서버 문제일 수도 있고 키 조회가 조작되었을 수도 있습니다. 양자 내성 보호를 유지하려면 취소하고 나중에 다시 시도하세요.",
@@ -11403,6 +11408,8 @@ export const ko = {
       "메시지 암호가 너무 약해 메시지를 보내지 않았습니다. 12자 이상을 사용하고 숫자, 기호 또는 대문자와 소문자를 모두 포함하세요.",
     recipient_key_untrusted:
       "수신자의 암호화 키가 변경되어 메시지를 보내지 않았습니다. 보내려면 다른 방법으로 상대방에게 변경 사항을 확인한 다음 새 키 신뢰를 선택하세요.",
+    recipient_key_unconfirmed:
+      "이 기기에서 수신자의 암호화 키를 확인하지 않아 메시지를 보내지 않았습니다. 보내려면 다시 시도하고 다른 방법으로 상대방과 지문을 비교한 다음 키 신뢰를 선택하세요.",
     recipient_handshake_weaker:
       "수신자의 암호화 키가 이전보다 낮은 수준의 보호를 제공하므로 메시지를 보내지 않았습니다. 상대방에게 Aster를 열거나 앱을 업데이트해 달라고 요청한 다음 다시 시도하세요.",
     sent_copy_keys_missing:
@@ -12002,6 +12009,8 @@ export const ko = {
     access_unavailable: "이 공유 메일함은 더 이상 사용할 수 없습니다",
     member_key_untrusted:
       "구성원의 암호화 키가 변경되었거나 확인할 수 없어 액세스가 업데이트되지 않았습니다. 계속하려면 다른 방법으로 해당 구성원과 새 키를 확인하고, 해당 구성원과의 대화에서 새 키 신뢰를 선택한 다음 다시 시도하세요.",
+    member_key_unconfirmed:
+      "이 기기에서 구성원의 암호화 키를 확인하지 않아 액세스 권한을 업데이트하지 않았습니다. 계속하려면 다시 시도하고 다른 방법으로 상대방과 지문을 비교한 다음 키 신뢰를 선택하세요.",
     unknown_member_access:
       "패밀리 요금제의 활성 구성원이 아닌 사람이 이 메일함에 액세스할 수 있어 키가 갱신되지 않았습니다. Aster 지원팀에 문의하세요.",
   },

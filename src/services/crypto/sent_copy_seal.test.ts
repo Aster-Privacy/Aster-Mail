@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
   capability_fetches: 0,
   sender_public_key: "" as string,
   store: new Map<string, unknown>(),
+  own_forms: [] as string[],
   saved_keys_unreadable: false,
 }));
 
@@ -63,6 +64,11 @@ vi.mock("@/services/crypto/encrypted_storage", async (import_original) => ({
   encrypted_delete: vi.fn(async (key: string) => {
     h.store.delete(key);
   }),
+}));
+
+vi.mock("@/services/send_private_bcc", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  own_address_forms: async () => new Set(h.own_forms),
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -106,6 +112,11 @@ import { array_to_base64, base64_to_array } from "./envelope";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import { reset_account_key_capabilities_cache } from "@/services/api/account_key";
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
+import {
+  check_and_pin_identity,
+  check_owner_key_pin,
+  lookup_owner_key_pin,
+} from "@/services/crypto/ratchet_identity_pin";
 import { reset_storage_name_state } from "@/services/crypto/storage_key_names";
 
 const PASSPHRASE = "sent copy passphrase";
@@ -180,6 +191,7 @@ beforeEach(() => {
   h.capability_fetches = 0;
   h.sender_public_key = own_key.public_key;
   h.store.clear();
+  h.own_forms = [];
   h.saved_keys_unreadable = false;
   reset_storage_name_state();
   reset_contact_entry_state();
@@ -208,6 +220,40 @@ describe("seal_sent_envelope", () => {
     expect(opened?.to).toEqual([{ name: "", email: "friend@example.com" }]);
     expect(opened?.sender_verification).toBe("verified");
   });
+
+  it.each([
+    ["no owner key", false],
+    ["an owner key saved later", true],
+  ])(
+    "keeps a sent copy verified when the own address has a saved identity and %s",
+    async (_label, saves_owner_key) => {
+      const own_email = ENVELOPE.from.email;
+
+      h.own_forms = [own_email];
+      expect(
+        await check_and_pin_identity(
+          own_email,
+          array_to_base64(new Uint8Array(32).fill(5)),
+          false,
+        ),
+      ).toBe("first");
+      if (saves_owner_key) {
+        await check_owner_key_pin(own_email, own_key.public_key);
+        expect(await lookup_owner_key_pin(own_email)).toMatchObject({
+          late: true,
+        });
+      } else {
+        expect(await lookup_owner_key_pin(own_email)).toBeNull();
+      }
+
+      const sealed = await seal_own();
+      const opened = await decrypt_mail_envelope<
+        typeof ENVELOPE & { sender_verification?: string }
+      >(sealed.encrypted_envelope, sealed.envelope_nonce);
+
+      expect(opened?.sender_verification).toBe("verified");
+    },
+  );
 
   it("does not mark a sent copy verified while saved keys cannot be read", async () => {
     const sealed = await seal_own();

@@ -1112,6 +1112,14 @@ const common_id_additional = {
     "{{email}} kunci akun: sebelumnya {{prior}}, sekarang {{current}}.",
   key_trust_identity_key_detail:
     "{{email}} kunci identitas: sebelumnya {{prior}}, sekarang {{current}}.",
+  key_trust_unconfirmed_title:
+    "Kunci enkripsi belum dikonfirmasi",
+  key_trust_unconfirmed_message:
+    "Perangkat ini belum mengonfirmasi kunci enkripsi untuk {{recipients}}. Sebelum melanjutkan, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain.",
+  key_trust_unconfirmed_detail:
+    "Sidik jari kunci saat ini untuk {{email}}: {{current}}.",
+  key_trust_unconfirmed_confirm:
+    "Percayai kunci",
   post_quantum_downgrade_title:
     "Kirim tanpa kunci pascakuantum yang diharapkan?",
   post_quantum_downgrade_message:
@@ -6885,6 +6893,8 @@ export const id: Translations = {
     access_unavailable: "Kotak surat bersama ini tidak lagi tersedia",
     member_key_untrusted:
       "Kunci enkripsi anggota berubah atau tidak dapat diperiksa, sehingga aksesnya tidak diperbarui. Untuk melanjutkan, konfirmasikan kunci baru dengannya melalui cara lain, pilih Percayai kunci baru dalam percakapan dengannya, lalu coba lagi.",
+    member_key_unconfirmed:
+      "Perangkat ini belum mengonfirmasi kunci enkripsi anggota, jadi aksesnya tidak diperbarui. Untuk melanjutkan, coba lagi, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain, lalu pilih Percayai kunci.",
     unknown_member_access:
       "Seseorang yang bukan anggota aktif paket keluarga Anda memiliki akses ke kotak surat ini, sehingga kuncinya tidak diperbarui. Hubungi dukungan Aster.",
   },
@@ -7854,6 +7864,8 @@ export const id: Translations = {
       "Kata sandi pesan terlalu lemah, sehingga pesan tidak dikirim. Gunakan setidaknya 12 karakter dan sertakan angka, simbol, atau kombinasi huruf kapital dan huruf kecil.",
     recipient_key_untrusted:
       "Kunci enkripsi penerima berubah, sehingga pesan tidak dikirim. Untuk mengirimnya, konfirmasikan perubahan tersebut dengan penerima melalui cara lain, lalu pilih Percayai kunci baru.",
+    recipient_key_unconfirmed:
+      "Perangkat ini belum mengonfirmasi kunci enkripsi penerima, jadi pesan tidak dikirim. Untuk mengirimnya, coba lagi, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain, lalu pilih Percayai kunci.",
     recipient_handshake_weaker:
       "Kunci enkripsi penerima kini memberikan perlindungan yang lebih lemah daripada sebelumnya, sehingga pesan tidak dikirim. Minta penerima membuka Aster atau memperbarui aplikasinya, lalu coba lagi.",
     recipient_key_unreadable:

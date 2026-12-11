@@ -69,16 +69,21 @@ export function KeyTrustChangePrompt(): React.ReactElement {
       !change.unreadable &&
       !change.missing &&
       !change.own &&
-      !change.now_external,
+      !change.now_external &&
+      !change.unconfirmed,
   );
   const unread = pending.filter(
     (change) => change.unreadable && !change.missing && !change.own,
   );
+  const unconfirmed = pending.filter((change) => change.unconfirmed);
   const only_missing = missing.length > 0 && missing.length === pending.length;
+  const only_unconfirmed =
+    unconfirmed.length > 0 && unconfirmed.length === pending.length;
   const unencrypted = missing.length > 0 || now_external.length > 0;
   let title = t("common.key_trust_change_title");
 
   if (only_missing) title = t("common.key_trust_missing_title");
+  if (only_unconfirmed) title = t("common.key_trust_unconfirmed_title");
   if (now_external.length > 0) title = t("common.key_trust_external_title");
 
   const summary = [
@@ -90,6 +95,11 @@ export function KeyTrustChangePrompt(): React.ReactElement {
     changed.length > 0
       ? t("common.key_trust_change_message", {
           recipients: changed.map((change) => change.email).join(", "),
+        })
+      : "",
+    unconfirmed.length > 0
+      ? t("common.key_trust_unconfirmed_message", {
+          recipients: unconfirmed.map((change) => change.email).join(", "),
         })
       : "",
     unread.length > 0
@@ -117,7 +127,9 @@ export function KeyTrustChangePrompt(): React.ReactElement {
       confirm_text={t(
         unencrypted
           ? "common.key_trust_missing_confirm"
-          : "common.key_trust_change_confirm",
+          : only_unconfirmed
+            ? "common.key_trust_unconfirmed_confirm"
+            : "common.key_trust_change_confirm",
       )}
       confirm_variant="destructive"
       description={details ? `${summary} ${details}` : summary}

@@ -2159,6 +2159,11 @@ export const es = {
       "{{email}} clave de la cuenta: era {{prior}}, ahora {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} clave de identidad: era {{prior}}, ahora {{current}}.",
+    key_trust_unconfirmed_title: "Clave de cifrado sin confirmar",
+    key_trust_unconfirmed_message:
+      "Este dispositivo no ha confirmado la clave de cifrado de {{recipients}}. Antes de continuar, compara la huella con esa persona por otro medio.",
+    key_trust_unconfirmed_detail: "Huella actual de {{email}}: {{current}}.",
+    key_trust_unconfirmed_confirm: "Confiar en la clave",
     post_quantum_downgrade_title:
       "¿Enviar sin las claves poscuánticas esperadas?",
     post_quantum_downgrade_message:
@@ -11875,6 +11880,8 @@ export const es = {
       "La contraseña del mensaje es demasiado débil, así que el mensaje no se envió. Usa al menos 12 caracteres e incluye un número, un símbolo o letras mayúsculas y minúsculas.",
     recipient_key_untrusted:
       "La clave de cifrado de un destinatario cambió, así que el mensaje no se envió. Para enviarlo, confirma el cambio con esa persona por otro medio y elige Confiar en la nueva clave.",
+    recipient_key_unconfirmed:
+      "Este dispositivo no ha confirmado la clave de cifrado de un destinatario, así que el mensaje no se envió. Para enviarlo, inténtalo de nuevo, compara la huella con esa persona por otro medio y luego elige Confiar en la clave.",
     recipient_handshake_weaker:
       "Las claves de cifrado de un destinatario ahora ofrecen menos protección que antes, así que el mensaje no se envió. Pide a esa persona que abra Aster o actualice su app y vuelve a intentarlo.",
     sent_copy_keys_missing:
@@ -12519,6 +12526,8 @@ export const es = {
     access_unavailable: "Este buzón compartido ya no está disponible",
     member_key_untrusted:
       "La clave de cifrado de un miembro cambió o no se pudo comprobar, así que su acceso no se actualizó. Para continuar, confirma la nueva clave con esa persona por otro medio, elige Confiar en la nueva clave en una conversación con ella y vuelve a intentarlo.",
+    member_key_unconfirmed:
+      "Este dispositivo no ha confirmado la clave de cifrado de un miembro, así que su acceso no se actualizó. Para continuar, inténtalo de nuevo, compara la huella con esa persona por otro medio y luego elige Confiar en la clave.",
     unknown_member_access:
       "Alguien que no es miembro activo de tu plan familiar tiene acceso a este buzón, así que sus claves no se renovaron. Contacta con el soporte de Aster.",
   },

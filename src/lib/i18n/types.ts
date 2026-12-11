@@ -758,6 +758,7 @@ export interface SharedMailboxesTranslations {
   delete_confirm_title: string;
   access_unavailable: string;
   member_key_untrusted: string;
+  member_key_unconfirmed: string;
   unknown_member_access: string;
 }
 
@@ -1191,6 +1192,10 @@ export interface CommonTranslations {
   key_trust_external_message: string;
   key_trust_account_key_detail: string;
   key_trust_identity_key_detail: string;
+  key_trust_unconfirmed_title: string;
+  key_trust_unconfirmed_message: string;
+  key_trust_unconfirmed_detail: string;
+  key_trust_unconfirmed_confirm: string;
   post_quantum_downgrade_title: string;
   post_quantum_downgrade_message: string;
   upgrade_tooltip: string;
@@ -10600,6 +10605,7 @@ export interface ErrorTranslations {
   cannot_send_no_recovery_key: string;
   message_password_too_weak: string;
   recipient_key_untrusted: string;
+  recipient_key_unconfirmed: string;
   recipient_handshake_weaker: string;
   recipient_key_unreadable: string;
   sent_copy_keys_missing: string;

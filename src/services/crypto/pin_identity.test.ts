@@ -426,6 +426,29 @@ describe("contacts on other domains", () => {
     );
   });
 
+  it("follows an owner key saved with a hosted contact's first send", async () => {
+    const peer = `member@${CUSTOM_DOMAIN}`;
+    const owner = await make_public_key();
+
+    expect(await check_and_pin_identity(peer, KEY_A)).toBe("first");
+    await check_owner_key_pin(peer, owner, KEY_A, true, "first_contact");
+
+    expect(await check_owner_key_pin(peer, owner, KEY_B)).toBe("ok");
+    expect(await lookup_owner_key_pin(peer)).not.toHaveProperty("late");
+  });
+
+  it("does not follow an owner key saved after a hosted contact's identity", async () => {
+    const peer = `member@${CUSTOM_DOMAIN}`;
+    const owner = await make_public_key();
+
+    expect(await check_and_pin_identity(peer, KEY_A)).toBe("first");
+    expect(await check_owner_key_pin(peer, owner, KEY_A)).toBe("first");
+
+    expect(await check_owner_key_pin(peer, owner, KEY_A)).toBe("first");
+    expect(await check_owner_key_pin(peer, owner, KEY_B)).toBe("unknown");
+    expect(await lookup_owner_key_pin(peer)).toMatchObject({ late: true });
+  });
+
   it("folds nothing for an external address", async () => {
     expect(await check_and_pin_identity("j.doe@example.com", KEY_A)).toBe(
       "first",

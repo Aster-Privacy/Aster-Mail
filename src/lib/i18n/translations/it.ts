@@ -2164,6 +2164,11 @@ export const it = {
       "{{email}} chiave dell'account: prima {{prior}}, ora {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} chiave di identità: prima {{prior}}, ora {{current}}.",
+    key_trust_unconfirmed_title: "Chiave di crittografia non confermata",
+    key_trust_unconfirmed_message:
+      "Questo dispositivo non ha confermato la chiave di crittografia di {{recipients}}. Prima di continuare, confronta l'impronta con questa persona in un altro modo.",
+    key_trust_unconfirmed_detail: "Impronta attuale di {{email}}: {{current}}.",
+    key_trust_unconfirmed_confirm: "Considera attendibile la chiave",
     post_quantum_downgrade_title:
       "Inviare senza le chiavi post-quantistiche previste?",
     post_quantum_downgrade_message:
@@ -11922,6 +11927,8 @@ export const it = {
       "La password del messaggio è troppo debole, quindi il messaggio non è stato inviato. Usa almeno 12 caratteri e includi un numero, un simbolo oppure lettere maiuscole e minuscole.",
     recipient_key_untrusted:
       "La chiave di crittografia di un destinatario è cambiata, quindi il messaggio non è stato inviato. Per inviarlo, conferma la modifica con questa persona in un altro modo, poi scegli Considera attendibile la nuova chiave.",
+    recipient_key_unconfirmed:
+      "Questo dispositivo non ha confermato la chiave di crittografia di un destinatario, quindi il messaggio non è stato inviato. Per inviarlo, riprova, confronta l'impronta con questa persona in un altro modo e poi scegli Considera attendibile la chiave.",
     recipient_handshake_weaker:
       "Le chiavi di crittografia di un destinatario ora offrono meno protezione di prima, quindi il messaggio non è stato inviato. Chiedi a questa persona di aprire Aster o di aggiornare la sua app, poi riprova.",
     sent_copy_keys_missing:
@@ -12576,6 +12583,8 @@ export const it = {
     access_unavailable: "Questa casella condivisa non è più disponibile",
     member_key_untrusted:
       "La chiave di crittografia di un membro è cambiata o non è stato possibile verificarla, quindi il suo accesso non è stato aggiornato. Per continuare, conferma la nuova chiave con questa persona in un altro modo, scegli Considera attendibile la nuova chiave in una conversazione con lei e riprova.",
+    member_key_unconfirmed:
+      "Questo dispositivo non ha confermato la chiave di crittografia di un membro, quindi il suo accesso non è stato aggiornato. Per continuare, riprova, confronta l'impronta con questa persona in un altro modo e poi scegli Considera attendibile la chiave.",
     unknown_member_access:
       "Una persona che non è un membro attivo del tuo piano famiglia ha accesso a questa casella, quindi le sue chiavi non sono state rinnovate. Contatta l'assistenza Aster.",
   },

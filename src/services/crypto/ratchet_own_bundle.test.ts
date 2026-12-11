@@ -605,6 +605,7 @@ describe("own bundle handling for an own address", () => {
     expect(await lookup_owner_key_pin(ME)).toEqual({
       fingerprint: await owner_key_fingerprint(own.publicKey),
       conflict: false,
+      late: true,
     });
     await expect_unchanged(ME);
   });

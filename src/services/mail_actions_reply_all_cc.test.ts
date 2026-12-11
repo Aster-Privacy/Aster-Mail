@@ -64,6 +64,10 @@ vi.mock("./account_manager", () => ({
 
 vi.mock("@/components/compose/compose_shared_core", () => ({
   get_aster_footer: vi.fn(() => ""),
+  extract_inline_images: vi.fn((html: string) => ({
+    processed_html: html,
+    images: [],
+  })),
 }));
 
 vi.mock("@/lib/html_sanitizer", () => ({
@@ -335,6 +339,7 @@ describe("send_reply cc wiring", () => {
       expect(ensure_post_quantum_consent).toHaveBeenCalledWith(
         ["sender@example.com", "archive@example.com"],
         "me@astermail.org",
+        { has_attachments: false },
       );
     },
   );

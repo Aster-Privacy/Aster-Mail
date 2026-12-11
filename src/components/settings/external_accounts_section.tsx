@@ -88,7 +88,7 @@ export function ExternalAccountsSection() {
     if (at_account_limit) return;
 
     has_auto_opened.current = true;
-    open_add_form({ import_existing: true });
+    open_add_form({ import_existing: true, provider: "google" });
     set_gmail_wizard_open(true);
     navigate(location.pathname, { replace: true, state: null });
   }, [

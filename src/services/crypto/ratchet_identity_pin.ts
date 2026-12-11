@@ -76,6 +76,15 @@ import {
   valid_bound_at,
   x3dh_field,
 } from "./ratchet_pin_records";
+import {
+  contradicts_identity_pin,
+  is_identity_pin_absent,
+  known_owner_pin_status,
+  owner_pin_record,
+  settle_owner_pin_order_in_lock,
+  type OwnerPinOrigin,
+  type OwnerPinRecord,
+} from "./owner_pin_order";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
@@ -423,6 +432,7 @@ async function pin_identity_in_lock(
       return "drift";
     }
 
+    await settle_owner_pin_order_in_lock(slot);
     await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       fingerprint,
       verified,
@@ -551,6 +561,9 @@ export async function adopt_endorsed_identity_in_lock(
   const existing = read.value;
 
   if (existing.rotated && existing.fingerprint !== fingerprint) return null;
+  if (existing.fingerprint !== fingerprint) {
+    await settle_owner_pin_order_in_lock(slot);
+  }
 
   await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
     fingerprint,
@@ -665,35 +678,13 @@ export async function owner_key_fingerprint(
   return key.getFingerprint().toLowerCase();
 }
 
-async function contradicts_identity_pin(
-  slot: ContactSlot,
-  pin_id: string,
-  identity_key: string,
-): Promise<boolean> {
-  let read: ContactRead<StoredIdentityPin>;
-
-  try {
-    read = await load_identity_pin(slot);
-  } catch {
-    throw new KeyPinUnavailableError(pin_id);
-  }
-
-  if (!is_settled(read)) throw new RecipientPinUnreadableError(pin_id);
-  if (read.state === "absent") return false;
-  if (read.conflict) return true;
-
-  return (
-    read.value.fingerprint !==
-    (await compute_hash(base64_to_array(identity_key)))
-  );
-}
-
 async function pin_owner_key_in_lock(
   slot: ContactSlot,
   pin_id: string,
   armored_public_key: string,
   identity_key: string | undefined,
   commit: boolean,
+  origin: OwnerPinOrigin,
 ): Promise<OwnerKeyPinStatus> {
   let read: ContactRead<StoredOwnerKeyPin>;
 
@@ -720,14 +711,11 @@ async function pin_owner_key_in_lock(
   if (existing) {
     if (existing.fingerprint !== fingerprint) return "changed";
 
-    if (commit && slot.contact.kind === "hosted" && existing.hosted !== true) {
-      await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
-        ...existing,
-        hosted: true,
-      } satisfies StoredOwnerKeyPin).catch(() => undefined);
-    }
-
-    return "ok";
+    return known_owner_pin_status(slot, pin_id, existing, {
+      identity_key,
+      commit,
+      origin,
+    });
   }
 
   if (
@@ -737,6 +725,9 @@ async function pin_owner_key_in_lock(
     return "unknown";
   }
 
+  const follows_identity = !(await is_identity_pin_absent(slot));
+
+  if (follows_identity && origin === "mail") return "unknown";
   if (!commit) return "first";
 
   let created: boolean;
@@ -746,6 +737,8 @@ async function pin_owner_key_in_lock(
       fingerprint,
       pinned_at: Date.now(),
       ...hosted_field(slot),
+      saved_late:
+        follows_identity && !(identity_key && origin === "first_contact"),
     } satisfies StoredOwnerKeyPin);
   } catch {
     throw new KeyPinUnavailableError(pin_id);
@@ -769,6 +762,7 @@ export async function check_owner_key_pin(
   armored_public_key: string,
   identity_key?: string,
   commit = true,
+  origin: OwnerPinOrigin = "later",
 ): Promise<OwnerKeyPinStatus> {
   if (!pin_id || !armored_public_key) return "unknown";
 
@@ -791,13 +785,14 @@ export async function check_owner_key_pin(
       armored_public_key,
       identity_key,
       commit,
+      origin,
     ),
   );
 }
 
 export async function lookup_owner_key_pin(
   pin_id: string,
-): Promise<{ fingerprint: string; conflict: boolean } | "unreadable" | null> {
+): Promise<OwnerPinRecord | "unreadable" | null> {
   try {
     const slot = await open_pins(pin_id);
 
@@ -808,7 +803,7 @@ export async function lookup_owner_key_pin(
     if (!is_settled(read)) return "unreadable";
     if (read.state === "absent") return null;
 
-    return { fingerprint: read.value.fingerprint, conflict: read.conflict };
+    return await owner_pin_record(slot, read.value, read.conflict);
   } catch {
     return "unreadable";
   }
@@ -1010,6 +1005,7 @@ export async function replace_owner_key_pin(
       fingerprint,
       pinned_at: Date.now(),
       ...hosted_field(slot),
+      saved_late: false,
     } satisfies StoredOwnerKeyPin);
     await mark_contact_reviewed(slot);
   });
@@ -1078,6 +1074,10 @@ export async function trust_recipient_keys(
   if (!slot) throw new KeyPinUnavailableError(pin_id);
 
   await with_contact_lock(slot, async () => {
+    if (!armored_public_key) {
+      await settle_owner_pin_order_in_lock(slot);
+    }
+
     const known = await load_identity_pin(slot).catch(() => null);
     const known_pin = known ? settled_value(known) : null;
     const pq_seen = Boolean(known && settled_value(known)?.pq_seen);
@@ -1121,6 +1121,7 @@ export async function trust_recipient_keys(
         fingerprint: await owner_key_fingerprint(armored_public_key),
         pinned_at: Date.now(),
         ...hosted_field(slot),
+        saved_late: false,
       } satisfies StoredOwnerKeyPin);
     } else {
       const owner = await load_owner_pin(slot).catch(() => null);

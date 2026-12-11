@@ -79,6 +79,11 @@ vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
     return fingerprint ? { fingerprint, conflict: false, owner: true } : null;
   },
   check_owner_key_pin: async () => "ok",
+  lookup_owner_key_pin: async () => ({
+    fingerprint: "fp",
+    conflict: false,
+    late: false,
+  }),
 }));
 
 vi.mock("@/services/api/preferences", () => ({

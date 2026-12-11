@@ -205,6 +205,48 @@ describe("use_external_accounts_form provider presets", () => {
     expect(hook.form_smtp_host).not.toBe("smtp.gmail.com");
   });
 
+  it("fills the Google servers for a work domain when the form is opened for Google", async () => {
+    await act(async () => {
+      hook.open_add_form({ import_existing: true, provider: "google" });
+    });
+    await type_email("person@company.example");
+
+    expect(hook.form_host).toBe("imap.gmail.com");
+    expect(hook.form_port).toBe(993);
+    expect(hook.form_smtp_host).toBe("smtp.gmail.com");
+    expect(hook.form_smtp_port).toBe(587);
+    expect(hook.active_preset?.app_password_url).toBe(
+      "https://myaccount.google.com/apppasswords",
+    );
+  });
+
+  it("keeps the Google servers when the address on a Google form changes domain", async () => {
+    await act(async () => {
+      hook.open_add_form({ import_existing: true, provider: "google" });
+    });
+    await type_email("person@gmail.com");
+    await type_email("person@company.example");
+
+    expect(hook.form_host).toBe("imap.gmail.com");
+    expect(hook.form_smtp_host).toBe("smtp.gmail.com");
+  });
+
+  it("forgets the Google hint once the form is opened normally again", async () => {
+    await act(async () => {
+      hook.open_add_form({ import_existing: true, provider: "google" });
+    });
+    await act(async () => {
+      hook.close_form();
+    });
+    await act(async () => {
+      hook.open_add_form();
+    });
+    await type_email("person@company.example");
+
+    expect(hook.form_host).toBe("");
+    expect(hook.active_preset).toBeNull();
+  });
+
   it("never applies a preset while editing an existing account", async () => {
     get_connection_settings.mockResolvedValue({
       data: {

@@ -251,7 +251,13 @@ export async function check_sender_key_trust(
 
   try {
     for (const key of keys) {
-      const status = await check_owner_key_pin(sender, key);
+      const status = await check_owner_key_pin(
+        sender,
+        key,
+        undefined,
+        true,
+        "mail",
+      );
 
       if (status === "changed") return "changed";
       if (status === "unknown") return "unavailable";

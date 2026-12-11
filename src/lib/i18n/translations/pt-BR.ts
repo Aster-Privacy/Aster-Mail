@@ -2141,6 +2141,12 @@ export const pt_br = {
       "{{email}} chave da conta: era {{prior}}, agora {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} chave de identidade: era {{prior}}, agora {{current}}.",
+    key_trust_unconfirmed_title: "Chave de criptografia não confirmada",
+    key_trust_unconfirmed_message:
+      "Este dispositivo não confirmou a chave de criptografia de {{recipients}}. Antes de continuar, compare a impressão digital com essa pessoa por outro meio.",
+    key_trust_unconfirmed_detail:
+      "Impressão digital atual de {{email}}: {{current}}.",
+    key_trust_unconfirmed_confirm: "Confiar na chave",
     post_quantum_downgrade_title:
       "Enviar sem as chaves pós-quânticas esperadas?",
     post_quantum_downgrade_message:
@@ -11918,6 +11924,8 @@ export const pt_br = {
       "A senha da mensagem é fraca demais, então a mensagem não foi enviada. Use pelo menos 12 caracteres e inclua um número, um símbolo ou letras maiúsculas e minúsculas.",
     recipient_key_untrusted:
       "A chave de criptografia de um destinatário mudou, então a mensagem não foi enviada. Para enviá-la, confirme a mudança com essa pessoa por outro meio e escolha Confiar na nova chave.",
+    recipient_key_unconfirmed:
+      "Este dispositivo não confirmou a chave de criptografia de um destinatário, então a mensagem não foi enviada. Para enviá-la, tente novamente, compare a impressão digital com essa pessoa por outro meio e depois escolha Confiar na chave.",
     recipient_handshake_weaker:
       "As chaves de criptografia de um destinatário agora oferecem menos proteção do que antes, então a mensagem não foi enviada. Peça a essa pessoa para abrir o Aster ou atualizar o app e tente novamente.",
     sent_copy_keys_missing:
@@ -12565,6 +12573,8 @@ export const pt_br = {
     access_unavailable: "Esta caixa compartilhada não está mais disponível",
     member_key_untrusted:
       "A chave de criptografia de um membro mudou ou não pôde ser verificada, então o acesso não foi atualizado. Para continuar, confirme a nova chave com essa pessoa por outro meio, escolha Confiar na nova chave em uma conversa com ela e tente novamente.",
+    member_key_unconfirmed:
+      "Este dispositivo não confirmou a chave de criptografia de um membro, então o acesso dele não foi atualizado. Para continuar, tente novamente, compare a impressão digital com essa pessoa por outro meio e depois escolha Confiar na chave.",
     unknown_member_access:
       "Alguém que não é membro ativo do seu plano familiar tem acesso a esta caixa de correio, então as chaves não foram renovadas. Entre em contato com o suporte da Aster.",
   },
