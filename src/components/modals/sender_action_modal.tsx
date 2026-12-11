@@ -36,6 +36,7 @@ import { Checkbox } from "@aster/ui";
 
 import { Button } from "@/components/ui/button";
 import { FaviconOrInitial } from "@/components/ui/favicon_or_initial";
+import { take_checkbox_row_click } from "@/lib/checkbox_row_click";
 import { yield_to_browser } from "@/lib/scheduling";
 import {
   scan_received_items,
@@ -668,7 +669,10 @@ export function SenderActionModal({
                             key={sender.email}
                             className="w-full flex items-center gap-3 px-4 py-2 cursor-pointer select-none transition-colors"
                             style={{ backgroundColor: "transparent" }}
-                            onClick={() => handle_select(sender.email)}
+                            onClick={(e) => {
+                              if (take_checkbox_row_click(e))
+                                handle_select(sender.email);
+                            }}
                             onMouseEnter={(e) => {
                               e.currentTarget.style.backgroundColor =
                                 "var(--bg-hover)";
@@ -773,7 +777,9 @@ export function SenderActionModal({
               <div className="flex items-center justify-between px-4 py-3 border-t border-edge-secondary">
                 <button
                   className="flex items-center gap-3 text-[12px] font-medium text-txt-muted"
-                  onClick={handle_select_all}
+                  onClick={(e) => {
+                    if (take_checkbox_row_click(e)) handle_select_all();
+                  }}
                 >
                   <Checkbox
                     checked={all_selected}
