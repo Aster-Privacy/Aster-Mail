@@ -1,0 +1,133 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  entries: new Map<string, unknown>(),
+  open: true,
+  read_throws: false,
+}));
+
+vi.mock("../ratchet_identity_pin", () => ({
+  open_pin_contact: async (pin_id: string) =>
+    h.open
+      ? { contact: { id: pin_id }, uid: "user-1", storage_key: null }
+      : null,
+}));
+
+vi.mock("../contact_entries", () => ({
+  read_contact_entry: async (
+    prefix: string,
+    slot: { contact: { id: string } },
+  ) => {
+    if (h.read_throws) throw new Error("store closed");
+
+    const name = `${prefix}${slot.contact.id}`;
+
+    return h.entries.has(name)
+      ? { state: "found", value: h.entries.get(name) }
+      : { state: "absent" };
+  },
+  write_contact_entry: async (
+    prefix: string,
+    slot: { contact: { id: string } },
+    value: unknown,
+  ) => {
+    h.entries.set(`${prefix}${slot.contact.id}`, value);
+  },
+  delete_contact_entry: async (
+    prefix: string,
+    slot: { contact: { id: string } },
+  ) => {
+    h.entries.delete(`${prefix}${slot.contact.id}`);
+  },
+}));
+
+import {
+  clear_ratchet_verification_status,
+  get_peer_identity_event,
+} from "../ratchet_verification_status";
+
+import {
+  forget_handshake_downgrade,
+  note_persistent_downgrade,
+  persist_handshake_downgrade,
+  restore_handshake_downgrade,
+} from "./downgrade_marker";
+
+const PEER = "peer@astermail.org";
+
+beforeEach(() => {
+  h.entries.clear();
+  h.open = true;
+  h.read_throws = false;
+  clear_ratchet_verification_status();
+});
+
+describe("handshake downgrade marker", () => {
+  it("keeps the notice after the in-memory events are cleared", async () => {
+    await persist_handshake_downgrade(" Peer@Astermail.org ");
+    clear_ratchet_verification_status();
+
+    expect(get_peer_identity_event(PEER)).toBeNull();
+    expect(await restore_handshake_downgrade(PEER)).toBe(true);
+    expect(get_peer_identity_event(PEER)?.event).toBe("downgraded");
+  });
+
+  it("records the event at once and stores it for later", async () => {
+    note_persistent_downgrade(PEER);
+
+    expect(get_peer_identity_event(PEER)?.event).toBe("downgraded");
+
+    await vi.waitFor(() => expect(h.entries.size).toBe(1));
+    clear_ratchet_verification_status();
+
+    expect(await restore_handshake_downgrade(PEER)).toBe(true);
+  });
+
+  it("reports nothing for a contact without a stored marker", async () => {
+    expect(await restore_handshake_downgrade(PEER)).toBe(false);
+    expect(get_peer_identity_event(PEER)).toBeNull();
+  });
+
+  it("reports nothing when the store cannot be read or opened", async () => {
+    await persist_handshake_downgrade(PEER);
+    clear_ratchet_verification_status();
+
+    h.read_throws = true;
+    expect(await restore_handshake_downgrade(PEER)).toBe(false);
+
+    h.read_throws = false;
+    h.open = false;
+    expect(await restore_handshake_downgrade(PEER)).toBe(false);
+  });
+
+  it("removes the stored marker and the event when the notice is dismissed", async () => {
+    note_persistent_downgrade(PEER);
+    await vi.waitFor(() => expect(h.entries.size).toBe(1));
+
+    await forget_handshake_downgrade(PEER);
+
+    expect(h.entries.size).toBe(0);
+    expect(get_peer_identity_event(PEER)).toBeNull();
+    expect(await restore_handshake_downgrade(PEER)).toBe(false);
+  });
+});

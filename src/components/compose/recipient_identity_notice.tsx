@@ -33,11 +33,11 @@ import {
 } from "@/services/crypto/recipient_identity_check";
 import { confirm_internal_key_trust } from "@/services/key_trust_consent";
 import { show_toast } from "@/components/toast/simple_toast";
+import { subscribe_peer_identity_events } from "@/services/crypto/ratchet_verification_status";
 import {
-  dismiss_peer_identity_event,
-  get_peer_identity_event,
-  subscribe_peer_identity_events,
-} from "@/services/crypto/ratchet_verification_status";
+  forget_handshake_downgrade,
+  restore_handshake_downgrade,
+} from "@/services/crypto/handshake_keys/downgrade_marker";
 import { is_email_shape } from "@/lib/email_shape";
 
 interface RecipientIdentityNoticeProps {
@@ -93,6 +93,7 @@ export function RecipientIdentityNotice({
       candidates.map(async (email) => ({
         email,
         status: await get_recipient_identity_status(email),
+        downgraded: await restore_handshake_downgrade(email),
       })),
     )
       .then((results) => {
@@ -104,7 +105,7 @@ export function RecipientIdentityNotice({
               return [{ email: entry.email, status: entry.status }];
             }
 
-            return get_peer_identity_event(entry.email)?.event === "downgraded"
+            return entry.downgraded
               ? [{ email: entry.email, status: "downgraded" }]
               : [];
           }),
@@ -185,7 +186,7 @@ export function RecipientIdentityNotice({
                 set_dismissed((prev) => new Set(prev).add(email));
 
                 if (status === "downgraded") {
-                  dismiss_peer_identity_event(email);
+                  forget_handshake_downgrade(email).catch(() => undefined);
 
                   return;
                 }
