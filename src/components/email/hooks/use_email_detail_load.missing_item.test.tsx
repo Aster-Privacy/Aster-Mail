@@ -36,6 +36,10 @@ const h = vi.hoisted(() => ({
   mail_item_error: null as string | null,
   mail_item_code: undefined as string | undefined,
   mail_item_status: undefined as number | undefined,
+  mail_item_gate: null as Promise<void> | null,
+  mail_item_failures_left: Number.POSITIVE_INFINITY,
+  mail_item_requests: 0,
+  payload_unavailable_left: 0,
   navigate: null as unknown as ReturnType<typeof vi.fn>,
   has_thread: true,
   group_response: null as unknown,
@@ -160,8 +164,15 @@ vi.mock("@/services/account_manager", () => ({
 }));
 
 vi.mock("@/services/api/mail", () => ({
-  get_mail_item: async (id: string) =>
-    h.mail_item_error
+  get_mail_item: async (id: string) => {
+    h.mail_item_requests += 1;
+    if (h.mail_item_gate) await h.mail_item_gate;
+
+    const is_unavailable = h.payload_unavailable_left > 0;
+
+    if (is_unavailable) h.payload_unavailable_left -= 1;
+
+    return h.mail_item_error && h.mail_item_failures_left-- > 0
       ? {
           data: null,
           error: h.mail_item_error,
@@ -175,9 +186,17 @@ vi.mock("@/services/api/mail", () => ({
             thread_message_count: h.has_thread ? THREAD_SIZE : 1,
             labels: [],
             folders: [],
+            ...(is_unavailable
+              ? {
+                  payload_unavailable: true,
+                  encrypted_envelope: undefined,
+                  envelope_nonce: undefined,
+                }
+              : {}),
           },
           error: null,
-        },
+        };
+  },
   get_thread_messages: async () => {
     h.thread_requests += 1;
 
@@ -283,7 +302,11 @@ vi.mock("@/hooks/use_mail_stats", () => ({ adjust_stats_unread: vi.fn() }));
 const { use_email_detail_load } =
   await import("@/components/email/hooks/use_email_detail_load");
 
+const { api_client } = await import("@/services/api/client");
+
 type View = {
+  retry_load?: () => void;
+  leave_failed_email?: () => void;
   is_loading: boolean;
   error: string | null;
   messages: DecryptedThreadMessage[];
@@ -309,6 +332,8 @@ function render_detail(): () => View {
     }, [fetch_email]);
 
     latest = {
+      retry_load: view.retry_load,
+      leave_failed_email: view.leave_failed_email,
       is_loading: view.is_loading,
       error: view.error,
       messages: view.thread_messages,
@@ -324,6 +349,12 @@ function render_detail(): () => View {
   });
 
   return () => latest;
+}
+
+async function advance(ms: number): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
 }
 
 async function settle(): Promise<void> {
@@ -348,38 +379,176 @@ describe("opening a message that no longer exists", () => {
     h.mail_item_error = null;
     h.mail_item_code = undefined;
     h.mail_item_status = undefined;
+    h.mail_item_gate = null;
+    h.mail_item_failures_left = Number.POSITIVE_INFINITY;
+    h.mail_item_requests = 0;
+    h.payload_unavailable_left = 0;
     sessionStorage.removeItem("astermail_email_nav");
   });
 
   afterEach(() => {
     act(() => root?.unmount());
     root = null;
+    vi.useRealTimers();
   });
 
   it("leaves the page quietly when the server reports the message is gone", async () => {
+    vi.useFakeTimers();
     h.mail_item_error = "Not found";
     h.mail_item_code = "NOT_FOUND";
     h.mail_item_status = 404;
 
     const view = render_detail();
 
-    await settle();
+    await advance(3_000);
 
     expect(view().error).toBeNull();
     expect(view().is_loading).toBe(false);
     expect(h.navigate).toHaveBeenCalledWith("/", { replace: true });
   });
 
-  it("still shows the error for other failures", async () => {
+  it("shows the error for a failure that a retry can't fix", async () => {
+    h.mail_item_error = "Refused";
+    h.mail_item_code = "FORBIDDEN";
+    h.mail_item_status = 403;
+
+    const view = render_detail();
+
+    await settle();
+
+    expect(view().error).toBe("Refused");
+    expect(h.mail_item_requests).toBe(1);
+    expect(h.navigate).not.toHaveBeenCalled();
+  });
+
+  it("opens the message by itself after a short server failure", async () => {
+    vi.useFakeTimers();
+    h.mail_item_error = "Server error";
+    h.mail_item_code = "SERVER_ERROR";
+    h.mail_item_status = 500;
+    h.mail_item_failures_left = 2;
+
+    const view = render_detail();
+
+    await advance(100);
+    expect(view().error).toBeNull();
+    expect(view().is_loading).toBe(true);
+
+    await advance(6_000);
+    expect(view().error).toBeNull();
+    expect(view().messages.length).toBeGreaterThan(0);
+    expect(h.mail_item_requests).toBe(3);
+  });
+
+  it("stops retrying after a bounded number of attempts and retries on request", async () => {
+    vi.useFakeTimers();
     h.mail_item_error = "Server error";
     h.mail_item_code = "SERVER_ERROR";
     h.mail_item_status = 500;
 
     const view = render_detail();
 
-    await settle();
-
+    await advance(120_000);
     expect(view().error).toBe("Server error");
+    expect(view().is_loading).toBe(false);
+    expect(h.mail_item_requests).toBe(3);
     expect(h.navigate).not.toHaveBeenCalled();
+
+    h.mail_item_error = null;
+    act(() => view().retry_load?.());
+    await advance(100);
+    expect(view().error).toBeNull();
+    expect(view().messages.length).toBeGreaterThan(0);
+  });
+
+  it("opens a message that is reported missing only once", async () => {
+    vi.useFakeTimers();
+    h.mail_item_error = "Not found";
+    h.mail_item_code = "NOT_FOUND";
+    h.mail_item_status = 404;
+    h.mail_item_failures_left = 1;
+
+    const view = render_detail();
+
+    await advance(3_000);
+    expect(h.navigate).not.toHaveBeenCalled();
+    expect(view().error).toBeNull();
+    expect(view().messages.length).toBeGreaterThan(0);
+  });
+
+  it("asks again when the message body is not available yet", async () => {
+    vi.useFakeTimers();
+    h.payload_unavailable_left = 1;
+
+    const view = render_detail();
+
+    await advance(3_000);
+    expect(view().error).toBeNull();
+    expect(view().messages.length).toBeGreaterThan(0);
+  });
+
+  it("does not count the session check at start-up against the message", async () => {
+    vi.useFakeTimers();
+
+    let confirm_session: (confirmed: boolean) => void = () => {};
+    let answer: () => void = () => {};
+
+    void api_client.hold_requests_until(
+      new Promise<boolean>((resolve) => {
+        confirm_session = resolve;
+      }),
+    );
+    h.mail_item_gate = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+
+    const view = render_detail();
+
+    await advance(17_000);
+    expect(view().error).toBeNull();
+    expect(view().is_loading).toBe(true);
+
+    confirm_session(true);
+    await advance(1_000);
+    answer();
+    await advance(100);
+    expect(view().error).toBeNull();
+    expect(view().messages.length).toBeGreaterThan(0);
+  });
+
+  it("shows a message that arrives after the load deadline", async () => {
+    vi.useFakeTimers();
+
+    let answer: () => void = () => {};
+
+    h.mail_item_gate = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+
+    const view = render_detail();
+
+    await advance(16_000);
+    expect(view().error).toBe("common.failed_to_load_email");
+
+    answer();
+    await advance(100);
+    expect(view().error).toBeNull();
+    expect(view().messages.length).toBeGreaterThan(0);
+  });
+
+  it("goes to the inbox when there is no earlier page to go back to", async () => {
+    h.mail_item_error = "Refused";
+    h.mail_item_code = "FORBIDDEN";
+    window.history.replaceState({ idx: 0 }, "");
+
+    const view = render_detail();
+
+    await settle();
+    view().leave_failed_email?.();
+    expect(h.navigate).toHaveBeenCalledWith("/", { replace: true });
+
+    window.history.replaceState({ idx: 2 }, "");
+    view().leave_failed_email?.();
+    expect(h.navigate).toHaveBeenLastCalledWith(-1);
   });
 });

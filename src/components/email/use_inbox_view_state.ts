@@ -62,6 +62,7 @@ import {
   emit_mail_changed,
 } from "@/hooks/mail_events";
 import { REFRESH_STATE_MS } from "@/constants/timings";
+import { report_refresh } from "@/services/inbox_refresh";
 import {
   invalidate_mail_cache,
   patch_all_view_caches,
@@ -93,7 +94,8 @@ export function use_inbox_view_state(props: EmailInboxProps) {
   const { current_view, on_reply, on_forward, on_draft_click } = props;
 
   const { t } = use_i18n();
-  const [search_params, set_search_params] = use_hash_preserving_search_params();
+  const [search_params, set_search_params] =
+    use_hash_preserving_search_params();
   const { user } = use_auth();
   const { preferences, update_preference, save_now } = use_preferences();
   const { stats: mail_stats, has_initialized: mail_stats_ready } =
@@ -379,7 +381,21 @@ export function use_inbox_view_state(props: EmailInboxProps) {
   } = use_snooze();
 
   useEffect(() => {
-    if (is_snoozed_view) fetch_snoozed();
+    if (!is_snoozed_view) return;
+    void fetch_snoozed();
+
+    const handle_refresh_requested = () => report_refresh(fetch_snoozed());
+
+    window.addEventListener(
+      MAIL_EVENTS.REFRESH_REQUESTED,
+      handle_refresh_requested,
+    );
+
+    return () =>
+      window.removeEventListener(
+        MAIL_EVENTS.REFRESH_REQUESTED,
+        handle_refresh_requested,
+      );
   }, [is_snoozed_view, fetch_snoozed]);
 
   const [manual_refresh_active, set_manual_refresh_active] = useState(false);
