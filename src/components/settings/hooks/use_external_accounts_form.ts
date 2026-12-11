@@ -33,6 +33,7 @@ import {
 import {
   get_provider_preset,
   is_preset_host,
+  type ProviderHint,
 } from "@/components/settings/external_accounts/provider_presets";
 import {
   get_advanced_settings,
@@ -78,6 +79,8 @@ export function use_external_accounts_form(t: I18nTranslate) {
   const [form_sync_frequency, set_form_sync_frequency] =
     useState<SyncFrequency>("15m");
   const [form_import_existing, set_form_import_existing] = useState(false);
+  const [form_provider_hint, set_form_provider_hint] =
+    useState<ProviderHint | null>(null);
   const [form_sync_since_date, set_form_sync_since_date] = useState<
     string | null
   >(null);
@@ -269,9 +272,10 @@ export function use_external_accounts_form(t: I18nTranslate) {
   }, [clear_sensitive_form_fields, test_hook.reset_test_state]);
 
   const open_add_form = useCallback(
-    (options?: { import_existing?: boolean }) => {
+    (options?: { import_existing?: boolean; provider?: ProviderHint }) => {
       reset_form();
       set_form_import_existing(options?.import_existing === true);
+      set_form_provider_hint(options?.provider ?? null);
       set_editing_account(null);
       set_show_add_form(true);
       set_form_visible(true);
@@ -286,6 +290,7 @@ export function use_external_accounts_form(t: I18nTranslate) {
     set_form_visible(false);
     set_show_add_form(false);
     set_editing_account(null);
+    set_form_provider_hint(null);
     reset_form();
   }, [reset_form, test_hook.set_is_testing, test_hook.set_is_testing_smtp]);
 
@@ -302,7 +307,7 @@ export function use_external_accounts_form(t: I18nTranslate) {
     (email: string) => {
       if (form_host !== "" && !is_preset_host(form_host)) return;
 
-      const preset = get_provider_preset(email);
+      const preset = get_provider_preset(email, form_provider_hint);
 
       if (!preset) {
         if (form_host === "") return;
@@ -324,7 +329,7 @@ export function use_external_accounts_form(t: I18nTranslate) {
       set_form_smtp_port(preset.smtp_port);
       set_form_smtp_use_tls(preset.use_tls);
     },
-    [form_host, form_protocol],
+    [form_host, form_protocol, form_provider_hint],
   );
 
   const handle_email_change = useCallback(
@@ -620,8 +625,11 @@ export function use_external_accounts_form(t: I18nTranslate) {
   }, [test_hook.available_folders]);
 
   const active_preset = useMemo(
-    () => (editing_account ? null : get_provider_preset(form_email)),
-    [editing_account, form_email],
+    () =>
+      editing_account
+        ? null
+        : get_provider_preset(form_email, form_provider_hint),
+    [editing_account, form_email, form_provider_hint],
   );
 
   return {
