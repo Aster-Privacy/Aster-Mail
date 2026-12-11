@@ -67,6 +67,7 @@ import {
   check_and_pin_identity,
   check_owner_key_pin,
   flag_recipient_untrusted,
+  get_recipient_pin_health,
   lookup_identity_pin_record,
   lookup_owner_key_pin,
   owner_key_fingerprint,
@@ -78,8 +79,11 @@ import {
 } from "@/services/crypto/ratchet_own_bundle";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
 import {
+  forget_stored_names,
+  IDENTITY_PIN_PREFIX,
   reset_storage_name_state,
   SAFETY_NUMBER_VERIFIED_PREFIX,
+  scoped_storage_name,
 } from "@/services/crypto/storage_key_names";
 import {
   open_contact,
@@ -387,6 +391,30 @@ describe("own bundle handling for an own address", () => {
   it("leaves an address pinned to an own key the vault no longer holds", async () => {
     await pin_own(ME, dropped_own.publicKey);
 
+    await expect_unchanged(ME);
+  });
+
+  it("leaves an address unchanged when its saved ratchet keys disagree", async () => {
+    await pin_own(ME, own.publicKey);
+    h.store.set(
+      await scoped_storage_name(
+        IDENTITY_PIN_PREFIX,
+        "acct-1",
+        "m.e@astermail.org",
+      ),
+      {
+        fingerprint: await identity_fingerprint(CONTACT_IDENTITY),
+        verified: false,
+        pinned_at: 1,
+      },
+    );
+    forget_stored_names();
+
+    expect(await get_recipient_pin_health(ME)).toBe("conflict");
+    expect(await lookup_owner_key_pin(ME)).toEqual({
+      fingerprint: await owner_key_fingerprint(own.publicKey),
+      conflict: false,
+    });
     await expect_unchanged(ME);
   });
 

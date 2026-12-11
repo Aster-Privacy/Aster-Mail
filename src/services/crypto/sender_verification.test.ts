@@ -90,7 +90,12 @@ import {
   verify_with_sender_key_history,
 } from "@/services/crypto/sender_verification";
 import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
-import { reset_storage_name_state } from "@/services/crypto/storage_key_names";
+import {
+  OWNER_KEY_PIN_PREFIX,
+  forget_stored_names,
+  reset_storage_name_state,
+  scoped_storage_name,
+} from "@/services/crypto/storage_key_names";
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 
 interface TestKey {
@@ -283,6 +288,68 @@ describe("own signatures", () => {
     expect(await judge(email, own_new, true)).toMatchObject({
       history: "invalid",
       settled: "invalid",
+    });
+  });
+
+  it("does not verify another signer's key listed as an earlier key of the user's address", async () => {
+    const email = next_sender(own_new, [unknown_key]);
+
+    expect(await judge(email, unknown_key, false)).toEqual({
+      history: "no_keys",
+      settled: "no_keys",
+      offered: [[own_new.public_key], [unknown_key.public_key]],
+    });
+
+    await check_owner_key_pin(email, own_new.public_key);
+
+    expect(await judge(email, unknown_key, false)).toMatchObject({
+      history: "no_keys",
+      settled: "no_keys",
+    });
+  });
+
+  it("does not verify the user's earlier key listed for an address that serves another key", async () => {
+    const email = next_sender(second_key, [own_old]);
+
+    expect(await judge(email, own_old, true)).toMatchObject({
+      history: "no_keys",
+      settled: "no_keys",
+    });
+    expect(await lookup_owner_key_pin(email)).toBeNull();
+  });
+
+  it("does not apply the own signature rule when saved keys for the address disagree", async () => {
+    const email = "ab@astermail.org";
+
+    h.published.set(email, {
+      current: own_new.public_key,
+      previous: [own_old.public_key],
+    });
+    await check_owner_key_pin(email, own_new.public_key);
+    h.store.set(
+      await scoped_storage_name(
+        OWNER_KEY_PIN_PREFIX,
+        "acct-1",
+        "a.b@astermail.org",
+      ),
+      {
+        fingerprint: await owner_key_fingerprint(first_key.public_key),
+        pinned_at: 1,
+      },
+    );
+    forget_stored_names();
+
+    expect(await lookup_owner_key_pin(email)).toEqual({
+      fingerprint: await owner_key_fingerprint(own_new.public_key),
+      conflict: true,
+    });
+    expect(await judge(email, own_old, true)).toMatchObject({
+      history: "no_keys",
+      settled: "no_keys",
+    });
+    expect(await judge(email, own_new, true)).toMatchObject({
+      history: "verified",
+      settled: "no_keys",
     });
   });
 

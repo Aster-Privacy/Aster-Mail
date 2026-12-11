@@ -27,6 +27,8 @@ const h = vi.hoisted(() => ({
   capabilities: { data: { format_writes: true } } as unknown,
   capability_fetches: 0,
   sender_public_key: "" as string,
+  store: new Map<string, unknown>(),
+  saved_keys_unreadable: false,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -34,11 +36,32 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_stored: () => () => {},
   get_vault_account_epoch: () => 0,
   get_vault_from_memory: () => h.vault,
+  get_derived_encryption_key: () => new Uint8Array(32).fill(7),
   get_passphrase_from_memory: () => h.passphrase,
   get_passphrase_bytes: () => new Uint8Array(32).fill(1),
   has_vault_in_memory: () => h.vault !== null,
   wait_for_keys_ready: vi.fn(async () => {}),
   store_vault_in_memory: vi.fn(async () => {}),
+}));
+
+vi.mock("@/services/crypto/encrypted_storage", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  ...(
+    await import("@/tests/fixtures/storage_name_support")
+  ).storage_name_support(h.store),
+  encrypted_get: vi.fn(async (key: string) => {
+    if (h.saved_keys_unreadable) throw new Error("read failed");
+
+    return h.store.has(key)
+      ? JSON.parse(JSON.stringify(h.store.get(key)))
+      : null;
+  }),
+  encrypted_set: vi.fn(async (key: string, value: unknown) => {
+    h.store.set(key, JSON.parse(JSON.stringify(value)));
+  }),
+  encrypted_delete: vi.fn(async (key: string) => {
+    h.store.delete(key);
+  }),
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -69,6 +92,7 @@ vi.mock("@/services/api/keys", async (import_original) => ({
 vi.mock("@/services/account_manager", async (import_original) => ({
   ...(await import_original<Record<string, unknown>>()),
   get_current_account: vi.fn(async () => ({ user: { id: "user-1" } })),
+  get_current_account_id: async () => "user-1",
 }));
 
 import {
@@ -80,6 +104,8 @@ import { array_to_base64, base64_to_array } from "./envelope";
 
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import { reset_account_key_capabilities_cache } from "@/services/api/account_key";
+import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
+import { reset_storage_name_state } from "@/services/crypto/storage_key_names";
 
 const PASSPHRASE = "sent copy passphrase";
 
@@ -152,6 +178,10 @@ beforeEach(() => {
   h.capabilities = { data: { format_writes: true } };
   h.capability_fetches = 0;
   h.sender_public_key = own_key.public_key;
+  h.store.clear();
+  h.saved_keys_unreadable = false;
+  reset_storage_name_state();
+  reset_contact_entry_state();
 });
 
 describe("seal_sent_envelope", () => {
@@ -176,6 +206,19 @@ describe("seal_sent_envelope", () => {
     expect(opened?.body_html).toBe("<p>Body text</p>");
     expect(opened?.to).toEqual([{ name: "", email: "friend@example.com" }]);
     expect(opened?.sender_verification).toBe("verified");
+  });
+
+  it("does not mark a sent copy verified while saved keys cannot be read", async () => {
+    const sealed = await seal_own();
+
+    h.saved_keys_unreadable = true;
+
+    const opened = await decrypt_mail_envelope<
+      typeof ENVELOPE & { sender_verification?: string }
+    >(sealed.encrypted_envelope, sealed.envelope_nonce);
+
+    expect(opened?.subject).toBe("Quarterly plan");
+    expect(opened?.sender_verification).toBe("no_keys");
   });
 
   it("still opens after the identity key moves to previous keys", async () => {
