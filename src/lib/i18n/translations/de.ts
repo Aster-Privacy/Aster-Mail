@@ -2066,6 +2066,9 @@ export const de = {
     key_trust_missing_unreadable_detail:
       "{{email}}: Der gespeicherte Schlüssel kann nicht gelesen werden.",
     key_trust_missing_confirm: "Ohne Verschlüsselung senden",
+    key_trust_external_title: "Ohne Ende-zu-Ende-Verschlüsselung senden?",
+    key_trust_external_message:
+      "Auf diesem Gerät ist für {{recipients}} ein Eintrag zur Ende-zu-Ende-Verschlüsselung gespeichert, aber der Server meldet jetzt eine Adresse außerhalb von Aster. Wenn Sie fortfahren, wird diese Nachricht ohne Ende-zu-Ende-Verschlüsselung gesendet und der Server kann sie lesen. Klären Sie das über einen anderen Kanal mit der Empfängerin oder dem Empfänger, bevor Sie senden.",
     key_trust_account_key_detail:
       "{{email}} Kontoschlüssel: vorher {{prior}}, jetzt {{current}}.",
     key_trust_identity_key_detail:

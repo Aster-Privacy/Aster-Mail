@@ -2134,6 +2134,9 @@ export const pt_br = {
     key_trust_missing_unreadable_detail:
       "{{email}}: a chave salva não pode ser lida.",
     key_trust_missing_confirm: "Enviar sem criptografia",
+    key_trust_external_title: "Enviar sem criptografia de ponta a ponta?",
+    key_trust_external_message:
+      "Este dispositivo tem um registro de criptografia de ponta a ponta para {{recipients}}, mas o servidor agora informa um endereço fora do Aster. Se você continuar, esta mensagem será enviada sem criptografia de ponta a ponta, e o servidor poderá lê-la. Confirme com o destinatário por outro canal antes de enviar.",
     key_trust_account_key_detail:
       "{{email}} chave da conta: era {{prior}}, agora {{current}}.",
     key_trust_identity_key_detail:

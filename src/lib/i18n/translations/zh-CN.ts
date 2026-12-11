@@ -1993,6 +1993,9 @@ export const zh_CN = {
     key_trust_missing_detail: "{{email}}：之前为 {{prior}}。",
     key_trust_missing_unreadable_detail: "{{email}}：无法读取已保存的密钥。",
     key_trust_missing_confirm: "不加密发送",
+    key_trust_external_title: "不使用端到端加密发送？",
+    key_trust_external_message:
+      "此设备上有 {{recipients}} 的端到端加密记录，但服务器现在报告该地址不属于 Aster。如果继续，此邮件将在没有端到端加密的情况下发送，服务器可以读取其内容。发送前请通过其他渠道与收件人确认。",
     key_trust_account_key_detail:
       "{{email}} 账户密钥：之前为 {{prior}}，现在为 {{current}}。",
     key_trust_identity_key_detail:

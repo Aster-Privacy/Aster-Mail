@@ -2152,6 +2152,9 @@ export const ru = {
     key_trust_missing_unreadable_detail:
       "{{email}}: сохранённый ключ не удаётся прочитать.",
     key_trust_missing_confirm: "Отправить без шифрования",
+    key_trust_external_title: "Отправить без сквозного шифрования?",
+    key_trust_external_message:
+      "На этом устройстве есть запись о сквозном шифровании для {{recipients}}, но сервер теперь сообщает, что адрес находится вне Aster. Если вы продолжите, это сообщение будет отправлено без сквозного шифрования, и сервер сможет его прочитать. Перед отправкой уточните это у получателя по другому каналу.",
     key_trust_account_key_detail:
       "{{email}} ключ аккаунта: был {{prior}}, теперь {{current}}.",
     key_trust_identity_key_detail:

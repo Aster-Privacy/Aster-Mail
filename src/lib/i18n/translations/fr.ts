@@ -2166,6 +2166,9 @@ export const fr = {
     key_trust_missing_unreadable_detail:
       "{{email}} : la clé enregistrée est illisible.",
     key_trust_missing_confirm: "Envoyer sans chiffrement",
+    key_trust_external_title: "Envoyer sans chiffrement de bout en bout ?",
+    key_trust_external_message:
+      "Cet appareil possède un enregistrement de chiffrement de bout en bout pour {{recipients}}, mais le serveur signale maintenant une adresse extérieure à Aster. Si vous continuez, ce message est envoyé sans chiffrement de bout en bout et le serveur peut le lire. Vérifiez avec le destinataire par un autre canal avant d’envoyer.",
     key_trust_account_key_detail:
       "{{email}} clé du compte : avant {{prior}}, maintenant {{current}}.",
     key_trust_identity_key_detail:

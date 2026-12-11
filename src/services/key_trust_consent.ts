@@ -24,7 +24,15 @@ import {
   is_internal_email,
   type ExternalKeyInfo,
 } from "./api/keys";
-import { is_internal_recipient } from "./recipient_classification";
+import {
+  classify_recipients,
+  held_recipients,
+  is_internal_recipient,
+} from "./recipient_classification";
+import {
+  accept_external_route,
+  is_external_route_accepted,
+} from "./crypto/hosted_contact_route";
 import {
   accept_missing_recipient_key,
   check_owner_key_pin,
@@ -53,6 +61,7 @@ export interface KeyFingerprintChange {
   observed_at: string;
   unreadable?: boolean;
   missing?: boolean;
+  now_external?: boolean;
   own?: boolean;
   fingerprints?: RecipientKeyFingerprint[];
   keys?: RecipientKeySnapshot;
@@ -150,6 +159,9 @@ async function missing_key_change(
   const saved = await find_saved_recipient_key(email);
 
   if (!saved || saved.accepted_missing) return null;
+  if (saved.unreadable && (await is_external_route_accepted(email))) {
+    return null;
+  }
 
   return {
     email,
@@ -313,6 +325,48 @@ export async function ensure_external_key_trust(
 
     throw new KeyTrustCheckError();
   }
+}
+
+function external_route_change(email: string): KeyFingerprintChange {
+  return {
+    email,
+    prior_fingerprint: "",
+    new_fingerprint: "",
+    source: "",
+    observed_at: new Date().toISOString(),
+    now_external: true,
+  };
+}
+
+async function accept_external_routes(
+  held: string[],
+  recipients: string[],
+): Promise<void> {
+  try {
+    for (const email of held) await accept_external_route(email);
+
+    await classify_recipients(recipients, { require_resolved: true });
+
+    for (const email of held) await accept_missing_recipient_key(email);
+  } catch {
+    throw new KeyTrustCheckError();
+  }
+}
+
+export async function settle_recipient_routes(
+  recipients: string[],
+): Promise<boolean> {
+  await classify_recipients(recipients, { require_resolved: true });
+
+  const held = held_recipients(recipients);
+
+  if (held.length === 0) return true;
+  if (!prompt_handler) return false;
+  if (!(await prompt_handler(held.map(external_route_change)))) return false;
+
+  await accept_external_routes(held, recipients);
+
+  return true;
 }
 
 export type InternalKeyTrustResult = "trusted" | "declined" | "unavailable";

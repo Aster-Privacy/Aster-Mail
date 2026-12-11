@@ -2155,6 +2155,9 @@ export const ja = {
     key_trust_missing_detail: "{{email}}: 以前は {{prior}}。",
     key_trust_missing_unreadable_detail: "{{email}}: 保存済みの鍵を読み取れません。",
     key_trust_missing_confirm: "暗号化せずに送信",
+    key_trust_external_title: "エンドツーエンド暗号化なしで送信しますか？",
+    key_trust_external_message:
+      "このデバイスには {{recipients}} のエンドツーエンド暗号化の記録がありますが、サーバーは現在 Aster 外のアドレスと報告しています。続行すると、このメッセージはエンドツーエンド暗号化なしで送信され、サーバーが内容を読み取れます。送信する前に、別の手段で受信者に確認してください。",
     key_trust_account_key_detail:
       "{{email}} のアカウントキー: 以前は {{prior}}、現在は {{current}}。",
     key_trust_identity_key_detail:

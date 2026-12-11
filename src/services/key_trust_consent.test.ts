@@ -50,6 +50,7 @@ vi.mock("@/services/recipient_classification", () => ({
     email.toLowerCase().endsWith("@astermail.org") ||
     h.hosted.has(email.toLowerCase()),
   get_cached_recipient_classification: () => undefined,
+  held_recipients: () => [],
   classify_recipients: async (emails: string[]) =>
     new Map(
       emails.map((email) => [

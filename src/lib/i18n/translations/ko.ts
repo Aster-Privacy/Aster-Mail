@@ -2143,6 +2143,9 @@ export const ko = {
     key_trust_missing_detail: "{{email}}: 이전 {{prior}}.",
     key_trust_missing_unreadable_detail: "{{email}}: 저장된 키를 읽을 수 없습니다.",
     key_trust_missing_confirm: "암호화 없이 보내기",
+    key_trust_external_title: "종단 간 암호화 없이 보낼까요?",
+    key_trust_external_message:
+      "이 기기에 {{recipients}}의 종단 간 암호화 기록이 있지만 서버가 이제 Aster 외부 주소라고 알립니다. 계속하면 이 메시지는 종단 간 암호화 없이 전송되며 서버가 내용을 읽을 수 있습니다. 보내기 전에 다른 경로로 수신자에게 확인하세요.",
     key_trust_account_key_detail:
       "{{email}} 계정 키: 이전 {{prior}}, 현재 {{current}}.",
     key_trust_identity_key_detail:

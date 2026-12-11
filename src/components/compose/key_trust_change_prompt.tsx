@@ -63,13 +63,23 @@ export function KeyTrustChangePrompt(): React.ReactElement {
 
   const missing = pending.filter((change) => change.missing);
   const own = pending.filter((change) => change.own && !change.missing);
+  const now_external = pending.filter((change) => change.now_external);
   const changed = pending.filter(
-    (change) => !change.unreadable && !change.missing && !change.own,
+    (change) =>
+      !change.unreadable &&
+      !change.missing &&
+      !change.own &&
+      !change.now_external,
   );
   const unread = pending.filter(
     (change) => change.unreadable && !change.missing && !change.own,
   );
   const only_missing = missing.length > 0 && missing.length === pending.length;
+  const unencrypted = missing.length > 0 || now_external.length > 0;
+  let title = t("common.key_trust_change_title");
+
+  if (only_missing) title = t("common.key_trust_missing_title");
+  if (now_external.length > 0) title = t("common.key_trust_external_title");
 
   const summary = [
     own.length > 0
@@ -92,6 +102,11 @@ export function KeyTrustChangePrompt(): React.ReactElement {
           recipients: missing.map((change) => change.email).join(", "),
         })
       : "",
+    now_external.length > 0
+      ? t("common.key_trust_external_message", {
+          recipients: now_external.map((change) => change.email).join(", "),
+        })
+      : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -100,7 +115,7 @@ export function KeyTrustChangePrompt(): React.ReactElement {
     <ConfirmModal
       hide_dont_ask
       confirm_text={t(
-        missing.length > 0
+        unencrypted
           ? "common.key_trust_missing_confirm"
           : "common.key_trust_change_confirm",
       )}
@@ -111,11 +126,7 @@ export function KeyTrustChangePrompt(): React.ReactElement {
       on_confirm={() => settle(true)}
       on_dont_ask_change={() => {}}
       show={changes !== null}
-      title={t(
-        only_missing
-          ? "common.key_trust_missing_title"
-          : "common.key_trust_change_title",
-      )}
+      title={title}
     />
   );
 }

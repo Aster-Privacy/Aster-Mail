@@ -2122,6 +2122,9 @@ export const tr = {
     key_trust_missing_unreadable_detail:
       "{{email}}: kayıtlı anahtar okunamıyor.",
     key_trust_missing_confirm: "Şifreleme olmadan gönder",
+    key_trust_external_title: "Uçtan uca şifreleme olmadan gönderilsin mi?",
+    key_trust_external_message:
+      "Bu cihazda {{recipients}} için bir uçtan uca şifreleme kaydı var, ancak sunucu artık adresin Aster dışında olduğunu bildiriyor. Devam ederseniz bu ileti uçtan uca şifreleme olmadan gönderilir ve sunucu iletiyi okuyabilir. Göndermeden önce alıcıyla başka bir kanaldan doğrulayın.",
     key_trust_account_key_detail:
       "{{email}} hesap anahtarı: önceden {{prior}}, şimdi {{current}}.",
     key_trust_identity_key_detail:

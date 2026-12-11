@@ -50,6 +50,7 @@ vi.mock("./reply_send_gate", () => ({
 
 vi.mock("./key_trust_consent", () => ({
   ensure_external_key_trust: vi.fn(async () => true),
+  settle_recipient_routes: vi.fn(async () => true),
 }));
 
 vi.mock("./post_quantum_consent", () => ({

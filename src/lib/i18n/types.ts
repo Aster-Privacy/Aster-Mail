@@ -1187,6 +1187,8 @@ export interface CommonTranslations {
   key_trust_missing_detail: string;
   key_trust_missing_unreadable_detail: string;
   key_trust_missing_confirm: string;
+  key_trust_external_title: string;
+  key_trust_external_message: string;
   key_trust_account_key_detail: string;
   key_trust_identity_key_detail: string;
   post_quantum_downgrade_title: string;

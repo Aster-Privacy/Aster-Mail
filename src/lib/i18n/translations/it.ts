@@ -2157,6 +2157,9 @@ export const it = {
     key_trust_missing_unreadable_detail:
       "{{email}}: la chiave salvata non può essere letta.",
     key_trust_missing_confirm: "Invia senza crittografia",
+    key_trust_external_title: "Inviare senza crittografia end-to-end?",
+    key_trust_external_message:
+      "Questo dispositivo ha un record di crittografia end-to-end per {{recipients}}, ma ora il server segnala un indirizzo esterno ad Aster. Se continui, questo messaggio viene inviato senza crittografia end-to-end e il server può leggerlo. Verifica con il destinatario su un altro canale prima di inviare.",
     key_trust_account_key_detail:
       "{{email}} chiave dell'account: prima {{prior}}, ora {{current}}.",
     key_trust_identity_key_detail:

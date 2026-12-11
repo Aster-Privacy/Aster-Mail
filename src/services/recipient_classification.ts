@@ -21,6 +21,10 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 import { get_recipient_public_key, is_internal_email } from "./api/keys";
+import {
+  forget_external_route,
+  is_external_route_blocked,
+} from "./crypto/hosted_contact_route";
 import { RecipientClassificationUnavailableError } from "./send_queue_types";
 
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -35,9 +39,17 @@ export class RecipientLookupError extends Error {
   }
 }
 
-interface ClassificationEntry {
-  classification: RecipientClassification;
+interface ServerAnswer {
+  answer: RecipientClassification;
   session: number;
+}
+
+interface ClassificationEntry extends ServerAnswer {
+  held: boolean;
+}
+
+function entry_route(entry: ClassificationEntry): RecipientClassification {
+  return entry.held ? "internal" : entry.answer;
 }
 
 function is_dot(code: number): boolean {
@@ -57,6 +69,7 @@ const in_flight = new Map<
 const listeners = new Set<() => void>();
 
 let current_session = 0;
+let oldest_valid_session = 0;
 let version = 0;
 
 function notify(): void {
@@ -90,11 +103,7 @@ function is_lookup_candidate(address: string): boolean {
 }
 
 export function is_internal_recipient(email: string): boolean {
-  if (is_internal_email(email)) return true;
-
-  const entry = entries.get(normalize_recipient_address(email));
-
-  return entry?.classification === "internal";
+  return get_cached_recipient_classification(email) === "internal";
 }
 
 export function get_cached_recipient_classification(
@@ -102,7 +111,15 @@ export function get_cached_recipient_classification(
 ): RecipientClassification | undefined {
   if (is_internal_email(email)) return "internal";
 
-  return entries.get(normalize_recipient_address(email))?.classification;
+  const entry = entries.get(normalize_recipient_address(email));
+
+  return entry && entry_route(entry);
+}
+
+export function held_recipients(emails: readonly string[]): string[] {
+  const addresses = new Set(emails.map(normalize_recipient_address));
+
+  return [...addresses].filter((address) => entries.get(address)?.held);
 }
 
 export function classify_unresolved_recipient(
@@ -154,51 +171,92 @@ async function lookup_classification_once(
   }
 }
 
-function resolve_recipient(
-  email: string,
+function shared_lookup(
+  address: string,
+  session: number,
 ): Promise<RecipientClassification | null> {
-  if (is_internal_email(email)) return Promise.resolve("internal");
-
-  const address = normalize_recipient_address(email);
-
-  if (!is_lookup_candidate(address)) return Promise.resolve("external");
-
-  const cached = entries.get(address);
-
-  if (cached && cached.session === current_session) {
-    return Promise.resolve(cached.classification);
-  }
-
   const pending = in_flight.get(address);
 
-  if (pending && pending.session === current_session) {
-    return pending.promise;
-  }
+  if (pending?.session === session) return pending.promise;
 
-  const session = current_session;
-  const promise = lookup_classification(address).then((result) => {
+  const promise = lookup_classification(address).finally(() => {
     if (in_flight.get(address)?.session === session) {
       in_flight.delete(address);
     }
-
-    const previous = entries.get(address)?.classification;
-
-    if (result === null) return previous ?? null;
-
-    if (session !== current_session) return result;
-
-    entries.set(address, { classification: result, session });
-
-    if (previous !== result) {
-      notify();
-    }
-
-    return result;
   });
 
   in_flight.set(address, { session, promise });
 
   return promise;
+}
+
+async function find_server_answer(
+  address: string,
+): Promise<ServerAnswer | null> {
+  const cached = entries.get(address);
+
+  if (cached?.session === current_session) return cached;
+
+  const session = current_session;
+  const answer = await shared_lookup(address, session);
+
+  return answer ? { answer, session } : (entries.get(address) ?? null);
+}
+
+async function settle_held(
+  address: string,
+  answer: RecipientClassification,
+): Promise<boolean> {
+  if (answer === "external") return is_external_route_blocked(address);
+
+  await forget_external_route(address);
+
+  return false;
+}
+
+function remember_entry(address: string, entry: ClassificationEntry): void {
+  const previous = entries.get(address);
+
+  if (entry.session < oldest_valid_session) return;
+  if (previous && previous.session > entry.session) return;
+
+  entries.set(address, entry);
+
+  if (!previous || entry_route(previous) !== entry_route(entry)) notify();
+}
+
+async function resolve_recipient(
+  email: string,
+): Promise<RecipientClassification | null> {
+  if (is_internal_email(email)) return "internal";
+
+  const address = normalize_recipient_address(email);
+
+  if (!is_lookup_candidate(address)) return "external";
+
+  const cached = entries.get(address);
+
+  if (cached?.session === current_session && cached.answer === "internal") {
+    return "internal";
+  }
+
+  const found = await find_server_answer(address);
+
+  if (!found) return null;
+
+  try {
+    const entry = {
+      answer: found.answer,
+      session: found.session,
+      held: await settle_held(address, found.answer),
+    };
+
+    remember_entry(address, entry);
+
+    return entry_route(entry);
+  } catch {
+    return null;
+  }
 }
 
 export async function classify_recipient(
@@ -219,6 +277,7 @@ export async function classify_recipients(
   emails: readonly string[],
   options: ClassifyRecipientsOptions = {},
 ): Promise<Map<string, RecipientClassification>> {
+  const session = current_session;
   const unique = [
     ...new Set(
       emails
@@ -231,8 +290,12 @@ export async function classify_recipients(
       async (email) => [email, await resolve_recipient(email)] as const,
     ),
   );
+  const outdated = session < oldest_valid_session;
   const unresolved = results
-    .filter(([, result]) => result === null)
+    .filter(
+      ([email, result]) =>
+        result === null || (outdated && !is_internal_email(email)),
+    )
     .map(([email]) => email);
 
   if (unresolved.length > 0) {
@@ -261,6 +324,7 @@ export function begin_recipient_classification_session(): void {
 
 export function clear_recipient_classification_cache(): void {
   current_session += 1;
+  oldest_valid_session = current_session;
   in_flight.clear();
   if (entries.size === 0) return;
   entries.clear();

@@ -2140,6 +2140,9 @@ export const nl = {
     key_trust_missing_unreadable_detail:
       "{{email}}: de opgeslagen sleutel kan niet worden gelezen.",
     key_trust_missing_confirm: "Zonder versleuteling verzenden",
+    key_trust_external_title: "Verzenden zonder end-to-end-versleuteling?",
+    key_trust_external_message:
+      "Dit apparaat heeft een record voor end-to-end-versleuteling voor {{recipients}}, maar de server meldt nu een adres buiten Aster. Als je doorgaat, wordt dit bericht zonder end-to-end-versleuteling verzonden en kan de server het lezen. Controleer dit via een ander kanaal bij de ontvanger voordat je verzendt.",
     key_trust_account_key_detail:
       "{{email}} accountsleutel: was {{prior}}, nu {{current}}.",
     key_trust_identity_key_detail:
