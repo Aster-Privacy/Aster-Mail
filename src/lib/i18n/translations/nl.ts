@@ -1512,6 +1512,16 @@ export const nl = {
       "Een deel van je oudere versleutelde gegevens is vergrendeld.",
     locked_data_banner_action: "Gegevens herstellen",
     locked_data_banner_dismiss: "Sluiten",
+    saved_contact_keys_title:
+      "Aster Mail kan je opgeslagen contactsleutels niet openen",
+    saved_contact_keys_body:
+      "De sleutels die voor je contacten zijn opgeslagen, staan nog op dit apparaat, maar kunnen met deze aanmelding niet worden geopend. Tot ze opengaan, wordt geen enkel contact als geverifieerd weergegeven en kun je geen berichten naar Aster-contacten sturen.",
+    saved_contact_keys_keep_note:
+      "Als je ze bewaart, probeert Aster Mail het opnieuw wanneer je de app weer opent. Als je uitlogt, worden de opgeslagen sleutels verwijderd.",
+    saved_contact_keys_start_over_note:
+      "Als je opnieuw begint, worden de opgeslagen sleutels van dit apparaat verwijderd en moet je je contacten opnieuw verifiëren.",
+    saved_contact_keys_keep: "Sleutels bewaren",
+    saved_contact_keys_start_over: "Opnieuw beginnen",
     external_account_health_banner_reauth:
       "{{email}} synchroniseert niet meer. Log opnieuw in om verder te gaan.",
     external_account_health_banner_failing:

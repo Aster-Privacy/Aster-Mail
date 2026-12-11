@@ -1464,6 +1464,16 @@ export const ar = {
     locked_data_banner_message: "بعض بياناتك المشفّرة الأقدم مقفلة.",
     locked_data_banner_action: "استعادة البيانات",
     locked_data_banner_dismiss: "تجاهل",
+    saved_contact_keys_title:
+      "يتعذر على Aster Mail فتح مفاتيح جهات الاتصال المحفوظة",
+    saved_contact_keys_body:
+      "لا تزال المفاتيح المحفوظة لجهات اتصالك على هذا الجهاز، لكن يتعذر فتحها بتسجيل الدخول هذا. وإلى أن تُفتح، لا تظهر أي جهة اتصال على أنه تم التحقق منها، ولا يمكنك إرسال رسائل إلى جهات اتصال Aster.",
+    saved_contact_keys_keep_note:
+      "إذا احتفظت بها، يعيد Aster Mail المحاولة في المرة التالية التي تفتحه فيها. وإذا سجّلت الخروج، تُحذف المفاتيح المحفوظة.",
+    saved_contact_keys_start_over_note:
+      "إذا بدأت من جديد، تُحذف المفاتيح المحفوظة من هذا الجهاز، وعليك التحقق من جهات اتصالك مرة أخرى.",
+    saved_contact_keys_keep: "الاحتفاظ بالمفاتيح",
+    saved_contact_keys_start_over: "البدء من جديد",
     external_account_health_banner_reauth:
       "توقفت مزامنة {{email}}. سجّل الدخول مجددًا للاستئناف.",
     external_account_health_banner_failing:

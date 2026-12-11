@@ -828,10 +828,58 @@ describe("delete_account_storage", () => {
 
     vault.key = null;
 
-    await tab.names.delete_account_storage(ACCOUNT);
+    await tab.names.delete_account_storage(ACCOUNT, {
+      erase_contact_keys: true,
+    });
 
     expect((await stored_names()).sort()).toEqual(kept.sort());
     expect(kept).toHaveLength(2);
+  });
+
+  it("keeps one account's contact keys unless told to erase them", async () => {
+    const tab = await open_tab();
+
+    await seed_plain_entries(tab);
+    await tab.names.migrate_storage_names(ACCOUNT);
+    await tab.storage.encrypted_set(
+      `ratchet_conversation_index_${ACCOUNT}`,
+      [CONVERSATION],
+      master,
+    );
+
+    const before = await stored_names();
+
+    vault.key = null;
+    await tab.names.delete_account_storage(ACCOUNT);
+
+    const after = await stored_names();
+
+    expect(after).toEqual(before.filter(tab.names.is_contact_key_entry));
+    expect(after).toContain(`storage_name_key_${ACCOUNT}`);
+    expect(after).toHaveLength(6);
+  });
+
+  it("puts every account entry in one group", async () => {
+    const { names } = await open_tab();
+    const groups = [
+      ...names.CONTACT_KEY_PREFIXES,
+      ...names.SESSION_DATA_PREFIXES,
+    ];
+    const declared = Object.entries(names)
+      .filter(([name]) => name.endsWith("_PREFIX"))
+      .map(([, value]) => value as string);
+
+    expect(new Set(groups).size).toBe(groups.length);
+    expect([...groups].sort()).toEqual(declared.sort());
+    for (const prefix of names.CONTACT_KEY_PREFIXES) {
+      expect(names.is_contact_key_entry(`${prefix}${ACCOUNT}_h2_a`)).toBe(true);
+      expect(names.is_contact_key_entry(`${prefix}${PEER}`)).toBe(false);
+    }
+    for (const prefix of names.SESSION_DATA_PREFIXES) {
+      expect(names.is_contact_key_entry(`${prefix}${ACCOUNT}_h1_a`)).toBe(
+        false,
+      );
+    }
   });
 
   it("clears ratchet state for a signed-out account after the vault is gone", async () => {

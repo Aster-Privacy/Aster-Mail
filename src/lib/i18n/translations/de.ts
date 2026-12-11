@@ -1429,6 +1429,16 @@ export const de = {
       "Einige Ihrer älteren verschlüsselten Daten sind gesperrt.",
     locked_data_banner_action: "Daten wiederherstellen",
     locked_data_banner_dismiss: "Schließen",
+    saved_contact_keys_title:
+      "Aster Mail kann Ihre gespeicherten Kontaktschlüssel nicht öffnen",
+    saved_contact_keys_body:
+      "Die für Ihre Kontakte gespeicherten Schlüssel befinden sich noch auf diesem Gerät, lassen sich mit dieser Anmeldung aber nicht öffnen. Bis dahin wird kein Kontakt als verifiziert angezeigt, und Sie können keine Nachrichten an Aster-Kontakte senden.",
+    saved_contact_keys_keep_note:
+      "Wenn Sie die Schlüssel behalten, versucht Aster Mail es beim nächsten Öffnen erneut. Wenn Sie sich abmelden, werden die gespeicherten Schlüssel gelöscht.",
+    saved_contact_keys_start_over_note:
+      "Wenn Sie neu beginnen, werden die gespeicherten Schlüssel von diesem Gerät gelöscht, und Sie müssen Ihre Kontakte erneut verifizieren.",
+    saved_contact_keys_keep: "Schlüssel behalten",
+    saved_contact_keys_start_over: "Neu beginnen",
     external_account_health_banner_reauth:
       "{{email}} wird nicht mehr synchronisiert. Melden Sie sich erneut an, um fortzufahren.",
     external_account_health_banner_failing:

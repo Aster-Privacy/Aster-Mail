@@ -45,6 +45,7 @@ function run_clearer(clear: () => void): void {
 }
 
 export interface SignedOutCacheOptions {
+  erase_contact_keys?: boolean;
   keep_search_snapshots?: boolean;
 }
 
@@ -64,7 +65,9 @@ export async function clear_signed_out_account_caches(
   run_clearer(() => void clear_desktop_notifications());
 
   if (account_id) {
-    await delete_account_storage(account_id).catch((caught) =>
+    await delete_account_storage(account_id, {
+      erase_contact_keys: options.erase_contact_keys,
+    }).catch((caught) =>
       ignore_error(
         "contexts/auth/signed_out_account_caches:account_storage",
         caught,

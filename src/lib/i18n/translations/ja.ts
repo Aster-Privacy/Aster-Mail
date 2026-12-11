@@ -1535,6 +1535,15 @@ export const ja = {
       "以前の暗号化データの一部がロックされています。",
     locked_data_banner_action: "データを復元",
     locked_data_banner_dismiss: "閉じる",
+    saved_contact_keys_title: "保存された連絡先の鍵を Aster Mail で開けません",
+    saved_contact_keys_body:
+      "連絡先用に保存された鍵はこのデバイスに残っていますが、今回のサインインでは開けません。鍵が開くまで、どの連絡先も確認済みとして表示されず、Aster の連絡先にメッセージを送信できません。",
+    saved_contact_keys_keep_note:
+      "鍵を残すと、次に Aster Mail を開いたときにもう一度試します。サインアウトすると、保存された鍵は削除されます。",
+    saved_contact_keys_start_over_note:
+      "最初からやり直すと、保存された鍵がこのデバイスから削除され、連絡先をもう一度確認する必要があります。",
+    saved_contact_keys_keep: "鍵を残す",
+    saved_contact_keys_start_over: "最初からやり直す",
     external_account_health_banner_reauth:
       "{{email}} の同期が停止しました。再開するには再度サインインしてください。",
     external_account_health_banner_failing:

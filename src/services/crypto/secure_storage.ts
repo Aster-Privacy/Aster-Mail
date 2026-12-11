@@ -25,12 +25,15 @@ import {
   clear_vault_from_memory,
 } from "./memory_key_store";
 import {
+  close_database,
   delete_database as delete_encrypted_db,
   encrypted_clear_all,
   encrypted_delete_where,
 } from "./encrypted_storage";
 import { zero_uint8_array } from "./secure_memory";
 import { clear_key_manager_state } from "./key_manager";
+import { OPEN_FLOOR_KEY_PREFIX } from "./vault_binding";
+import { VAULT_HISTORY_KEY_PREFIXES } from "./vault_generation";
 import {
   get_device_wrap_key,
   get_other_device_wrap_keys,
@@ -504,6 +507,12 @@ function should_preserve_local_key(key: string): boolean {
   return PRESERVED_LOCAL_KEY_PREFIXES.some((prefix) => key.startsWith(prefix));
 }
 
+function is_vault_history_key(key: string): boolean {
+  return [...VAULT_HISTORY_KEY_PREFIXES, OPEN_FLOOR_KEY_PREFIX].some((prefix) =>
+    key.startsWith(prefix),
+  );
+}
+
 function overwrite_and_remove_local_key(key: string): void {
   const value = safe_local_get(key);
 
@@ -519,7 +528,7 @@ function overwrite_and_remove_local_key(key: string): void {
   safe_local_remove(key);
 }
 
-export function secure_clear_local_storage(): void {
+export function secure_clear_local_storage(keep_vault_history = false): void {
   for (const key of SENSITIVE_STORAGE_KEYS) {
     overwrite_and_remove_local_key(key);
   }
@@ -527,7 +536,8 @@ export function secure_clear_local_storage(): void {
   const astermail_keys = safe_local_keys().filter(
     (key) =>
       (key.startsWith("astermail_") || key.startsWith("aster_")) &&
-      !should_preserve_local_key(key),
+      !should_preserve_local_key(key) &&
+      !(keep_vault_history && is_vault_history_key(key)),
   );
 
   for (const key of astermail_keys) {
@@ -537,12 +547,31 @@ export function secure_clear_local_storage(): void {
 
 export interface WipeStorageOptions {
   keep_encrypted_entry?: (key: string) => boolean;
+  keep_vault_history?: boolean;
+}
+
+const DELETE_ATTEMPTS = 3;
+
+async function delete_entries_except(
+  keep_entry: (key: string) => boolean,
+): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await encrypted_delete_where((key) => !keep_entry(key));
+
+      return;
+    } catch (error) {
+      if (attempt === DELETE_ATTEMPTS) throw error;
+      close_database();
+    }
+  }
 }
 
 export async function wipe_all_storage(
   options: WipeStorageOptions = {},
 ): Promise<void> {
   const keep_entry = options.keep_encrypted_entry;
+  let delete_error: unknown = null;
 
   clear_vault_from_memory();
 
@@ -578,10 +607,9 @@ export async function wipe_all_storage(
 
   if (keep_entry) {
     try {
-      await encrypted_delete_where((key) => !keep_entry(key));
+      await delete_entries_except(keep_entry);
     } catch (error) {
-      if (import.meta.env.DEV) console.error(error);
-      await encrypted_clear_all().catch(() => undefined);
+      delete_error = error;
     }
   } else {
     try {
@@ -622,7 +650,9 @@ export async function wipe_all_storage(
 
   secure_clear_session_storage();
 
-  secure_clear_local_storage();
+  secure_clear_local_storage(options.keep_vault_history);
+
+  if (delete_error) throw delete_error;
 }
 
 let legacy_device_encryption_key: CryptoKey | null = null;

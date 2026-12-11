@@ -1579,6 +1579,16 @@ export const hi = {
     locked_data_banner_message: "आपका कुछ पुराना एन्क्रिप्टेड डेटा लॉक है।",
     locked_data_banner_action: "डेटा वापस पाएं",
     locked_data_banner_dismiss: "खारिज करें",
+    saved_contact_keys_title:
+      "Aster Mail आपकी सहेजी गई संपर्क कुंजियाँ नहीं खोल पा रहा है",
+    saved_contact_keys_body:
+      "आपके संपर्कों के लिए सहेजी गई कुंजियाँ अब भी इस डिवाइस पर हैं, लेकिन इस साइन-इन से वे नहीं खुल रही हैं। जब तक वे नहीं खुलतीं, कोई भी संपर्क सत्यापित नहीं दिखता और आप Aster संपर्कों को संदेश नहीं भेज सकते।",
+    saved_contact_keys_keep_note:
+      "अगर आप उन्हें रखते हैं, तो अगली बार खोलने पर Aster Mail फिर से कोशिश करता है। अगर आप साइन आउट करते हैं, तो सहेजी गई कुंजियाँ हटा दी जाती हैं।",
+    saved_contact_keys_start_over_note:
+      "अगर आप नए सिरे से शुरू करते हैं, तो सहेजी गई कुंजियाँ इस डिवाइस से हटा दी जाती हैं और आपको अपने संपर्कों को फिर से सत्यापित करना होगा।",
+    saved_contact_keys_keep: "कुंजियाँ रखें",
+    saved_contact_keys_start_over: "नए सिरे से शुरू करें",
     external_account_health_banner_reauth:
       "{{email}} का सिंक रुक गया है। फिर से शुरू करने के लिए दोबारा साइन इन करें।",
     external_account_health_banner_failing:

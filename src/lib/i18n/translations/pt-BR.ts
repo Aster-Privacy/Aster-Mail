@@ -1390,6 +1390,16 @@ export const pt_br = {
       "Alguns dos seus dados criptografados mais antigos estão bloqueados.",
     locked_data_banner_action: "Recuperar dados",
     locked_data_banner_dismiss: "Dispensar",
+    saved_contact_keys_title:
+      "O Aster Mail não consegue abrir suas chaves de contato salvas",
+    saved_contact_keys_body:
+      "As chaves salvas dos seus contatos ainda estão neste dispositivo, mas este login não consegue abri-las. Até que elas sejam abertas, nenhum contato aparece como verificado e você não pode enviar mensagens para contatos Aster.",
+    saved_contact_keys_keep_note:
+      "Se você mantiver as chaves, o Aster Mail tentará de novo na próxima vez que for aberto. Se você sair da conta, as chaves salvas serão excluídas.",
+    saved_contact_keys_start_over_note:
+      "Se você recomeçar, as chaves salvas serão excluídas deste dispositivo e você precisará verificar seus contatos novamente.",
+    saved_contact_keys_keep: "Manter as chaves",
+    saved_contact_keys_start_over: "Recomeçar",
     external_account_health_banner_reauth:
       "{{email}} parou de sincronizar. Entre novamente para retomar.",
     external_account_health_banner_failing:

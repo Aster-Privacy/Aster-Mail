@@ -1325,7 +1325,7 @@ export function use_auth_account_state() {
         const limit_result = await get_account_limit().catch(() => null);
         const device_max = limit_result?.data?.max_accounts;
 
-        await storage_remove_account(user.id);
+        await storage_remove_account(user.id, { keep_vault_open_floor: true });
         clear_vault_from_memory();
         set_is_adding_account(false);
 
@@ -1463,7 +1463,9 @@ export function use_auth_account_state() {
         }
       }
 
-      const result = await storage_remove_account(account_id);
+      const result = await storage_remove_account(account_id, {
+        erase_contact_keys: true,
+      });
 
       if (result.removed) {
         await delete_user_device_snapshots(account_id).catch((caught) =>
@@ -1487,7 +1489,9 @@ export function use_auth_account_state() {
 
         stop_session_timeout();
         clear_vault_from_memory();
-        await clear_signed_out_account_caches(account_id);
+        await clear_signed_out_account_caches(account_id, {
+          erase_contact_keys: true,
+        });
 
         if (result.switched_to) {
           const survivor = result.switched_to;

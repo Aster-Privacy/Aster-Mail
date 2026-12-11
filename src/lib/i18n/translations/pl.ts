@@ -1536,6 +1536,16 @@ export const pl = {
       "Część Twoich starszych zaszyfrowanych danych jest zablokowana.",
     locked_data_banner_action: "Odzyskaj dane",
     locked_data_banner_dismiss: "Zamknij",
+    saved_contact_keys_title:
+      "Aster Mail nie może otworzyć zapisanych kluczy kontaktów",
+    saved_contact_keys_body:
+      "Klucze zapisane dla Twoich kontaktów są nadal na tym urządzeniu, ale to logowanie nie pozwala ich otworzyć. Dopóki się nie otworzą, żaden kontakt nie jest oznaczony jako zweryfikowany i nie możesz wysyłać wiadomości do kontaktów Aster.",
+    saved_contact_keys_keep_note:
+      "Jeśli je zachowasz, Aster Mail spróbuje ponownie przy następnym otwarciu. Jeśli się wylogujesz, zapisane klucze zostaną usunięte.",
+    saved_contact_keys_start_over_note:
+      "Jeśli zaczniesz od nowa, zapisane klucze zostaną usunięte z tego urządzenia i trzeba będzie ponownie zweryfikować kontakty.",
+    saved_contact_keys_keep: "Zachowaj klucze",
+    saved_contact_keys_start_over: "Zacznij od nowa",
     external_account_health_banner_reauth:
       "Konto {{email}} przestało się synchronizować. Zaloguj się ponownie, aby wznowić.",
     external_account_health_banner_failing:

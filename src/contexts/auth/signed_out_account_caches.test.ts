@@ -25,6 +25,7 @@ const hoisted = vi.hoisted(() => ({
   calls: [] as string[],
   snapshot_scopes: [] as unknown[],
   deleted_accounts: [] as string[],
+  delete_options: [] as unknown[],
   image_scopes: [] as unknown[],
 }));
 
@@ -54,8 +55,9 @@ vi.mock("@/lib/favicon_cache_db", () => ({
 }));
 
 vi.mock("@/services/crypto/storage_key_names", () => ({
-  delete_account_storage: async (account_id: string) => {
+  delete_account_storage: async (account_id: string, options?: unknown) => {
     hoisted.deleted_accounts.push(account_id);
+    hoisted.delete_options.push(options);
 
     return 0;
   },
@@ -118,6 +120,7 @@ describe("signing out one account clears its decrypted caches", () => {
     hoisted.calls.length = 0;
     hoisted.snapshot_scopes.length = 0;
     hoisted.deleted_accounts.length = 0;
+    hoisted.delete_options.length = 0;
     hoisted.image_scopes.length = 0;
   });
 
@@ -145,6 +148,18 @@ describe("signing out one account clears its decrypted caches", () => {
     await clear_signed_out_account_caches();
 
     expect(hoisted.deleted_accounts).toEqual(["acct-2"]);
+  });
+
+  it("erases contact keys only when asked", async () => {
+    await clear_signed_out_account_caches("acct-2");
+    await clear_signed_out_account_caches("acct-2", {
+      erase_contact_keys: true,
+    });
+
+    expect(hoisted.delete_options).toEqual([
+      { erase_contact_keys: undefined },
+      { erase_contact_keys: true },
+    ]);
   });
 
   it("keeps clearing when one cache throws", async () => {

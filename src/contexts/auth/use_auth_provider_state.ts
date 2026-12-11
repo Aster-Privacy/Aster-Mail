@@ -633,7 +633,10 @@ export function use_auth_provider_state() {
         }));
         nav_target = "/sign-in";
       } else {
-        await with_timeout(clear_local_auth_data(), SIGN_OUT_WIPE_BUDGET_MS);
+        await with_timeout(
+          clear_local_auth_data({ erase_contact_keys: true }),
+          SIGN_OUT_WIPE_BUDGET_MS,
+        );
         nav_target = "/sign-in";
       }
     } catch (e) {
@@ -732,7 +735,10 @@ export function use_auth_provider_state() {
         1000,
       );
 
-      await with_timeout(clear_local_auth_data(), SIGN_OUT_WIPE_BUDGET_MS);
+      await with_timeout(
+        clear_local_auth_data({ erase_contact_keys: true }),
+        SIGN_OUT_WIPE_BUDGET_MS,
+      );
     } catch (e) {
       safe_log_error(e);
     } finally {

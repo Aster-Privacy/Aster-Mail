@@ -54,6 +54,7 @@ const { stub_module, with_stub, wipe_all_storage, clear_search_index } =
       wipe_all_storage: vi.fn(
         async (_options?: {
           keep_encrypted_entry?: (key: string) => boolean;
+          keep_vault_history?: boolean;
         }) => undefined,
       ),
       clear_search_index: vi.fn(async (_scope?: string) => undefined),
@@ -132,13 +133,18 @@ const STORED_KEYS = [
   "mail_cache_account-1",
 ];
 
+const CONTACT_KEYS = [
+  "ratchet_identity_pin_11111111-2222-4333-8444-555555555555_h2_a",
+  "storage_name_key_11111111-2222-4333-8444-555555555555",
+];
+
 function kept_keys(): string[] {
   const options = wipe_all_storage.mock.calls[0]?.[0];
   const keep = options?.keep_encrypted_entry;
 
   if (!keep) return [];
 
-  return STORED_KEYS.filter((key) => keep(key));
+  return [...STORED_KEYS, ...CONTACT_KEYS].filter((key) => keep(key));
 }
 
 describe("purge_all_local_data search snapshots", () => {
@@ -158,16 +164,42 @@ describe("purge_all_local_data search snapshots", () => {
       "search_index_account-1",
       "search_index_account-1_chunk_0",
       "search_index_account-1_grams_2",
+      ...CONTACT_KEYS,
     ]);
     expect(clear_search_index).toHaveBeenCalledWith("keep");
     expect(clear_search_index).not.toHaveBeenCalledWith("all");
   });
 
-  it("wipes every search snapshot on a normal sign-out", async () => {
+  it("keeps only contact keys when a session ends by itself", async () => {
     await purge_all_local_data({ keep_device_recovery: true });
 
     expect(wipe_all_storage).toHaveBeenCalledTimes(1);
-    expect(kept_keys()).toEqual([]);
+    expect(kept_keys()).toEqual(CONTACT_KEYS);
+    expect(wipe_all_storage.mock.calls[0]?.[0]?.keep_vault_history).toBe(true);
     expect(clear_search_index).toHaveBeenCalledWith("all");
+  });
+
+  it("wipes everything when the user signs out", async () => {
+    await purge_all_local_data({ erase_contact_keys: true });
+
+    expect(wipe_all_storage).toHaveBeenCalledTimes(1);
+    expect(kept_keys()).toEqual([]);
+    expect(wipe_all_storage.mock.calls[0]?.[0]?.keep_vault_history).not.toBe(
+      true,
+    );
+  });
+
+  it("keeps search snapshots without contact keys when asked for both", async () => {
+    await purge_all_local_data({
+      erase_contact_keys: true,
+      keep_search_snapshots: true,
+    });
+
+    expect(kept_keys()).toEqual([
+      "search_index_account-1",
+      "search_index_account-1_chunk_0",
+      "search_index_account-1_grams_2",
+    ]);
+    expect(wipe_all_storage.mock.calls[0]?.[0]?.keep_vault_history).toBe(false);
   });
 });

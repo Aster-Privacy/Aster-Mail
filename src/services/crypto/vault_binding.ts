@@ -24,7 +24,7 @@ import {
   is_format_retired,
 } from "@/services/format_retirement/record";
 
-const OPEN_FLOOR_KEY_PREFIX = "aster_vault_open_floor:";
+export const OPEN_FLOOR_KEY_PREFIX = "aster_vault_open_floor:";
 
 let bound_seen = false;
 let last_open_bound: boolean | null = null;

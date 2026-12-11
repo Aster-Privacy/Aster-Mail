@@ -624,7 +624,7 @@ async function sign_out_one(
     }
   }
 
-  const result = await remove_account(account.id);
+  const result = await remove_account(account.id, { erase_contact_keys: true });
 
   if (!result.removed) return false;
   await clear_account_material(account.id).catch(() => undefined);
@@ -649,7 +649,7 @@ async function handle_sign_out(
     const { purge_all_local_data } =
       await import("@/contexts/auth/purge_local_data");
 
-    await purge_all_local_data();
+    await purge_all_local_data({ erase_contact_keys: true });
 
     return { ok: true, removed: accounts.length };
   }

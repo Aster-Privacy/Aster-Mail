@@ -1497,6 +1497,16 @@ export const tr = {
     locked_data_banner_message: "Eski şifreli verilerinizin bir kısmı kilitli.",
     locked_data_banner_action: "Verileri kurtar",
     locked_data_banner_dismiss: "Kapat",
+    saved_contact_keys_title:
+      "Aster Mail kayıtlı kişi anahtarlarınızı açamıyor",
+    saved_contact_keys_body:
+      "Kişileriniz için kaydedilen anahtarlar hâlâ bu cihazda, ancak bu oturum onları açamıyor. Anahtarlar açılana kadar hiçbir kişi doğrulanmış olarak görünmez ve Aster kişilerine ileti gönderemezsiniz.",
+    saved_contact_keys_keep_note:
+      "Anahtarları saklarsanız Aster Mail bir sonraki açılışta yeniden dener. Oturumu kapatırsanız kayıtlı anahtarlar silinir.",
+    saved_contact_keys_start_over_note:
+      "Baştan başlarsanız kayıtlı anahtarlar bu cihazdan silinir ve kişilerinizi yeniden doğrulamanız gerekir.",
+    saved_contact_keys_keep: "Anahtarları sakla",
+    saved_contact_keys_start_over: "Baştan başla",
     external_account_health_banner_reauth:
       "{{email}} eşitlenmeyi durdurdu. Devam etmek için yeniden oturum açın.",
     external_account_health_banner_failing:

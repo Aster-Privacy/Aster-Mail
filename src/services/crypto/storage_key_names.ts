@@ -62,7 +62,7 @@ export const PQ_RECONCILER_LIMITS_PREFIX = "pq_reconciler_limits_";
 export const SAFETY_NUMBER_VERIFIED_PREFIX = "safety_number_verified_";
 export const EXTERNAL_ROUTE_PREFIX = "ratchet_external_route_";
 
-const SCOPED_PREFIXES: readonly string[] = [
+export const CONTACT_KEY_PREFIXES: readonly string[] = [
   SENDER_HISTORY_PREFIX,
   SENDER_HISTORY_SOURCE_PREFIX,
   WEAK_BOOTSTRAP_FLOOR_PREFIX,
@@ -77,13 +77,21 @@ const SCOPED_PREFIXES: readonly string[] = [
   LANE_SEEN_PREFIX,
   BOOTSTRAP_SEEN_PREFIX,
   PIN_SPELLINGS_PREFIX,
-  RATCHET_STATE_PREFIX,
-  RATCHET_PLAINTEXT_PREFIX,
   RATCHET_SYNC_FLOOR_PREFIX,
-  RATCHET_SYNC_SEALED_PREFIX,
-  PQ_RECONCILER_LIMITS_PREFIX,
   SAFETY_NUMBER_VERIFIED_PREFIX,
   EXTERNAL_ROUTE_PREFIX,
+];
+
+export const SESSION_DATA_PREFIXES: readonly string[] = [
+  RATCHET_STATE_PREFIX,
+  RATCHET_PLAINTEXT_PREFIX,
+  RATCHET_SYNC_SEALED_PREFIX,
+  PQ_RECONCILER_LIMITS_PREFIX,
+];
+
+const SCOPED_PREFIXES: readonly string[] = [
+  ...CONTACT_KEY_PREFIXES,
+  ...SESSION_DATA_PREFIXES,
 ];
 
 const ACCOUNT_EXACT_KEY_PREFIXES: readonly string[] = [
@@ -97,6 +105,8 @@ const CANONICAL_MARKER = "h2_";
 const OPAQUE_NAME = /^h[12]_[A-Za-z0-9_-]{43}$/;
 const ACCOUNT_SCOPED_BODY =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}_/i;
+const ACCOUNT_NAME_KEY =
+  /^storage_name_key_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SWEEP_YIELD_EVERY = 25;
 
 export type ScopedRead<T> =
@@ -146,6 +156,16 @@ function note_stored_name(name: string, present: boolean): void {
       else names.delete(name);
     })
     .catch(() => {});
+}
+
+export function is_contact_key_entry(key: string): boolean {
+  if (ACCOUNT_NAME_KEY.test(key)) return true;
+
+  return CONTACT_KEY_PREFIXES.some(
+    (prefix) =>
+      key.startsWith(prefix) &&
+      ACCOUNT_SCOPED_BODY.test(key.slice(prefix.length)),
+  );
 }
 
 function account_slot(uid: string | null): string {
@@ -221,6 +241,19 @@ async function read_name_key(
   if (await encrypted_has(entry)) throw new StorageNamesUnavailableError();
 
   return null;
+}
+
+export async function contact_keys_unreadable(uid: string): Promise<boolean> {
+  const wrap = await wrapping_key();
+
+  try {
+    await read_name_key(uid, wrap);
+
+    return false;
+  } catch (caught) {
+    if (caught instanceof StorageNamesUnavailableError) return true;
+    throw caught;
+  }
 }
 
 async function load_or_create_name_key(uid: string | null): Promise<CryptoKey> {
@@ -592,7 +625,10 @@ export async function scoped_delete(
   await encrypted_delete(await scoped_storage_name(prefix, uid, rest));
 }
 
-export async function delete_account_storage(uid: string): Promise<number> {
+export async function delete_account_storage(
+  uid: string,
+  options: { erase_contact_keys?: boolean } = {},
+): Promise<number> {
   if (!uid) return 0;
 
   name_keys.delete(uid);
@@ -601,11 +637,15 @@ export async function delete_account_storage(uid: string): Promise<number> {
   unreadable_entries.delete(uid);
   forget_stored_names();
 
-  const scoped = SCOPED_PREFIXES.map((prefix) => `${prefix}${uid}_`);
-  const exact = new Set([
-    ...ACCOUNT_EXACT_KEY_PREFIXES.map((prefix) => `${prefix}${uid}`),
-    name_key_entry(uid),
-  ]);
+  const prefixes = options.erase_contact_keys
+    ? SCOPED_PREFIXES
+    : SESSION_DATA_PREFIXES;
+  const scoped = prefixes.map((prefix) => `${prefix}${uid}_`);
+  const exact = new Set(
+    ACCOUNT_EXACT_KEY_PREFIXES.map((prefix) => `${prefix}${uid}`),
+  );
+
+  if (options.erase_contact_keys) exact.add(name_key_entry(uid));
 
   return encrypted_delete_where(
     (key) => exact.has(key) || scoped.some((start) => key.startsWith(start)),

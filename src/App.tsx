@@ -51,6 +51,7 @@ import {
   SuspensionStatusWatcher,
 } from "@/components/common/suspended_account_gate";
 import { SUSPENDED_PATH } from "@/lib/suspension_state";
+import { KeptContactKeysPrompt } from "@/components/common/kept_contact_keys_prompt";
 import { MailKeyUpgradeGate } from "@/components/common/mail_key_upgrade_gate";
 import { Family2faDialog } from "@/components/common/family_2fa_dialog";
 import { PendingDeletionDialog } from "@/components/common/pending_deletion_dialog";
@@ -748,6 +749,7 @@ function App() {
       </OverlayBoundary>
       <FolderUnlockPrompt />
       <MailKeyUpgradeGate />
+      <KeptContactKeysPrompt />
       <OverlayBoundary reset_key={pathname}>
         <OfflineIndicator position="top" />
       </OverlayBoundary>

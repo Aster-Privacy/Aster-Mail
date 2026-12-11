@@ -40,32 +40,45 @@ const LINEAGE_DOMAIN = "aster-vault-lineage-v1:";
 const MAX_LINEAGE_ENTRIES = 64;
 const MAX_SERVER_WRITE_COUNT = 2 ** 40;
 
+const HISTORY_KEY_PREFIXES = {
+  pin: "astermail_vault_generation_",
+  lineage: "astermail_vault_lineage_",
+  retired: "astermail_vault_retired_lineage_",
+  current: "astermail_vault_current_identity_",
+  ready: "astermail_vault_generation_ready_",
+  recovery_seen: "astermail_vault_recovery_seen_",
+  recovery_reported: "astermail_vault_recovery_reported_",
+};
+
+export const VAULT_HISTORY_KEY_PREFIXES: readonly string[] =
+  Object.values(HISTORY_KEY_PREFIXES);
+
 function pin_key(user_id: string): string {
-  return `astermail_vault_generation_${user_id}`;
+  return `${HISTORY_KEY_PREFIXES.pin}${user_id}`;
 }
 
 function lineage_key(user_id: string): string {
-  return `astermail_vault_lineage_${user_id}`;
+  return `${HISTORY_KEY_PREFIXES.lineage}${user_id}`;
 }
 
 function retired_key(user_id: string): string {
-  return `astermail_vault_retired_lineage_${user_id}`;
+  return `${HISTORY_KEY_PREFIXES.retired}${user_id}`;
 }
 
 function current_key(user_id: string): string {
-  return `astermail_vault_current_identity_${user_id}`;
+  return `${HISTORY_KEY_PREFIXES.current}${user_id}`;
 }
 
 function ready_key(user_id: string): string {
-  return `astermail_vault_generation_ready_${user_id}`;
+  return `${HISTORY_KEY_PREFIXES.ready}${user_id}`;
 }
 
 function recovery_seen_key(user_id: string): string {
-  return `astermail_vault_recovery_seen_${user_id}`;
+  return `${HISTORY_KEY_PREFIXES.recovery_seen}${user_id}`;
 }
 
 function recovery_reported_key(user_id: string): string {
-  return `astermail_vault_recovery_reported_${user_id}`;
+  return `${HISTORY_KEY_PREFIXES.recovery_reported}${user_id}`;
 }
 
 export function vault_generation(vault: GenerationVault): number {

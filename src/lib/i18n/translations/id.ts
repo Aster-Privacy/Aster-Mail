@@ -1340,6 +1340,16 @@ const common_id_additional = {
   locked_data_banner_message: "Sebagian data terenkripsi lama Anda terkunci.",
   locked_data_banner_action: "Pulihkan data",
   locked_data_banner_dismiss: "Tutup",
+  saved_contact_keys_title:
+    "Aster Mail tidak dapat membuka kunci kontak yang tersimpan",
+  saved_contact_keys_body:
+    "Kunci yang tersimpan untuk kontak Anda masih ada di perangkat ini, tetapi tidak dapat dibuka dengan sesi masuk ini. Sampai kunci terbuka, tidak ada kontak yang ditampilkan sebagai terverifikasi, dan Anda tidak dapat mengirim pesan ke kontak Aster.",
+  saved_contact_keys_keep_note:
+    "Jika Anda menyimpannya, Aster Mail mencoba lagi saat aplikasi dibuka berikutnya. Jika Anda keluar dari akun, kunci yang tersimpan akan dihapus.",
+  saved_contact_keys_start_over_note:
+    "Jika Anda memulai dari awal, kunci yang tersimpan akan dihapus dari perangkat ini, dan Anda harus memverifikasi kontak lagi.",
+  saved_contact_keys_keep: "Simpan kunci",
+  saved_contact_keys_start_over: "Mulai dari awal",
   external_account_health_banner_reauth:
     "{{email}} berhenti disinkronkan. Masuk kembali untuk melanjutkan.",
   external_account_health_banner_failing:

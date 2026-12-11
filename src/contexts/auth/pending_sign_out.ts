@@ -101,7 +101,10 @@ export async function wipe_signed_out_account(
 ): Promise<void> {
   stop_session_timeout();
   clear_vault_from_memory();
-  await with_timeout(clear_signed_out_account_caches(account_id), 3000);
+  await with_timeout(
+    clear_signed_out_account_caches(account_id, { erase_contact_keys: true }),
+    3000,
+  );
   await with_timeout(delete_user_device_snapshots(account_id), 2000);
   await with_timeout(delete_category_index_for_account(account_id), 2000);
   clear_stored_encrypted_vault(account_id);
@@ -114,7 +117,10 @@ export async function wipe_signed_out_account(
   await with_timeout(api_client.clear_session_cookies(), 2000);
 
   await with_timeout(
-    storage_remove_account(account_id, { keep_vault_open_floor: true }),
+    storage_remove_account(account_id, {
+      erase_contact_keys: true,
+      keep_vault_open_floor: true,
+    }),
     2000,
   );
   if (survivor_id) {
@@ -130,7 +136,7 @@ export async function run_pending_sign_out(
     if (pending.kind === "account") {
       await wipe_signed_out_account(pending.account_id, pending.survivor_id);
     } else {
-      await purge_all_local_data();
+      await purge_all_local_data({ erase_contact_keys: true });
     }
   } finally {
     clear_pending_sign_out();

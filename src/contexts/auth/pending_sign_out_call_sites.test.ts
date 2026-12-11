@@ -76,7 +76,7 @@ describe("sign-out marker call sites", () => {
     );
 
     expect(logout.indexOf("run_pending_sign_out(")).toBeGreaterThan(0);
-    expect(logout.indexOf("clear_local_auth_data()")).toBeGreaterThan(0);
+    expect(logout.indexOf("clear_local_auth_data({")).toBeGreaterThan(0);
     expect(logout).toContain("SIGN_OUT_FALLBACK_MS");
     expect(logout).not.toContain("}, 6000);");
   });
@@ -115,6 +115,69 @@ describe("sign-out marker call sites", () => {
       /settle_within\(\s*Promise\.resolve\(\)\.then\(logout_user\)/,
     );
     expect(local).not.toMatch(/await logout_user\(\)/);
+  });
+});
+
+describe("contact key call sites", () => {
+  const provider = read("use_auth_provider_state.ts");
+  const account_state = read("use_auth_account_state.ts");
+  const pending = read("pending_sign_out.ts");
+  const bridge = read("../../bridge/account_bridge.ts");
+  const erases = "erase_contact_keys: true";
+
+  function count_in(source: string): number {
+    return source.split(erases).length - 1;
+  }
+
+  it("erases them when the user signs out or removes an account", () => {
+    for (const [source, start, end, expected] of [
+      [
+        provider,
+        "const logout = useCallback(",
+        "const logout_all_handler = useCallback(",
+        1,
+      ],
+      [
+        provider,
+        "const logout_all_handler = useCallback(",
+        "const sign_out_keeping_other_accounts = async (",
+        1,
+      ],
+      [
+        pending,
+        "export async function wipe_signed_out_account(",
+        "export async function run_pending_sign_out(",
+        2,
+      ],
+      [
+        pending,
+        "export async function run_pending_sign_out(",
+        "export async function finish_pending_sign_out(",
+        1,
+      ],
+    ] as const) {
+      expect(count_in(body_of(source, start, end)), start).toBe(expected);
+    }
+
+    expect(bridge).toContain(
+      "await remove_account(account.id, { erase_contact_keys: true })",
+    );
+    expect(bridge).toContain(
+      "await purge_all_local_data({ erase_contact_keys: true })",
+    );
+    expect(account_state).toContain(
+      "await storage_remove_account(account_id, {",
+    );
+  });
+
+  it("keeps them everywhere else", () => {
+    expect(count_in(provider)).toBe(2);
+    expect(count_in(pending)).toBe(3);
+    expect(count_in(bridge)).toBe(2);
+    expect(count_in(account_state)).toBe(2);
+    expect(
+      account_state.indexOf("const result = await storage_remove_account("),
+    ).toBeLessThan(account_state.indexOf(erases));
   });
 });
 
