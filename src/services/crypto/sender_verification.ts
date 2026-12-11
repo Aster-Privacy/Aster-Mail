@@ -26,7 +26,18 @@ import {
   is_internal_email,
 } from "@/services/api/keys";
 import { is_recipient_controlled_key } from "@/services/opportunistic_key_trust";
-import { check_owner_key_pin } from "@/services/crypto/ratchet_identity_pin";
+import { derive_public_keys_from_private } from "@/services/crypto/key_manager_pgp_messages";
+import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
+import {
+  is_known_own_address,
+  read_own_identity_keys,
+} from "@/services/crypto/own_identity_keys";
+import { refresh_own_keys_once } from "@/services/crypto/own_key_refresh";
+import {
+  check_owner_key_pin,
+  lookup_owner_key_pin,
+  owner_key_fingerprint,
+} from "@/services/crypto/ratchet_identity_pin";
 import { record_peer_identity_event } from "@/services/crypto/ratchet_verification_status";
 import { claim_rotation_notice } from "@/services/crypto/rotation_notice";
 
@@ -127,11 +138,62 @@ async function resolve_sender_previous_keys(
   return read_entry(sender_email)?.previous_keys ?? [];
 }
 
+async function is_own_sender(
+  sender_email: string,
+  sender_keys: string[],
+): Promise<boolean> {
+  try {
+    let own = await read_own_identity_keys(get_vault_from_memory());
+
+    if (!own.current || sender_keys.length === 0) return false;
+
+    const served = await owner_key_fingerprint(sender_keys[0]);
+
+    for (const key of sender_keys) {
+      if ((await owner_key_fingerprint(key)) !== served) return false;
+    }
+
+    const pinned = await lookup_owner_key_pin(
+      sender_email.trim().toLowerCase(),
+    );
+    const is_pinned_to_own_key =
+      pinned !== null &&
+      pinned !== "unreadable" &&
+      !pinned.conflict &&
+      own.fingerprints.has(pinned.fingerprint);
+
+    if (!is_pinned_to_own_key && !(await is_known_own_address(sender_email))) {
+      return false;
+    }
+
+    if (own.fingerprints.has(served)) return true;
+    if (!(await refresh_own_keys_once(served))) return false;
+
+    own = await read_own_identity_keys(get_vault_from_memory());
+
+    return own.fingerprints.has(served);
+  } catch {
+    return false;
+  }
+}
+
+export function own_signature_check<Status extends string>(
+  own_private_keys: string[],
+  verify: (keys: string[]) => Promise<Status>,
+): () => Promise<boolean> {
+  return async () => {
+    const own_keys = await derive_public_keys_from_private(own_private_keys);
+
+    return own_keys.length > 0 && (await verify(own_keys)) === "verified";
+  };
+}
+
 export async function verify_with_sender_key_history<Status extends string>(
   sender_email: string,
   sender_keys: string[],
   verify: (keys: string[]) => Promise<Status>,
-): Promise<Status> {
+  is_own_signature: () => Promise<boolean>,
+): Promise<Status | "verified" | "no_keys"> {
   const first = await verify(sender_keys);
 
   if (first === "verified" || sender_keys.length === 0) return first;
@@ -139,10 +201,12 @@ export async function verify_with_sender_key_history<Status extends string>(
   const previous_keys = await resolve_sender_previous_keys(sender_email);
 
   if (previous_keys.length === 0) return first;
+  if ((await verify(previous_keys)) !== "verified") return first;
 
-  const retry = await verify([...sender_keys, ...previous_keys]);
-
-  return retry === "verified" ? retry : first;
+  return (await is_own_sender(sender_email, sender_keys)) &&
+    (await is_own_signature())
+    ? "verified"
+    : "no_keys";
 }
 
 export async function resolve_inline_pgp_sender_keys(
@@ -207,10 +271,17 @@ export async function settle_sender_verification<Status extends string>(
 ): Promise<Status | "no_keys"> {
   if (verification !== "verified") return verification;
 
+  const is_own_mail = async () =>
+    (await is_own_sender(sender_email, keys)) && (await is_own_signature());
+
+  if (await is_known_own_address(sender_email)) {
+    return (await is_own_mail()) ? verification : "no_keys";
+  }
+
   const trust = await check_sender_key_trust(sender_email, keys);
 
   if (trust === "trusted") return verification;
-  if (await is_own_signature()) return verification;
+  if (await is_own_mail()) return verification;
   if (
     trust === "changed" &&
     claim_rotation_notice(sender_email, keys.join("\n"))

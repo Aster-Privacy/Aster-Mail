@@ -20,7 +20,15 @@
 //
 import { type EncryptedVault } from "./key_manager";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
+import { get_vault_from_memory } from "./memory_key_store";
 import {
+  is_known_own_address,
+  read_own_identity_keys,
+} from "./own_identity_keys";
+import { refresh_own_keys_once } from "./own_key_refresh";
+import {
+  owner_key_fingerprint,
+  read_recipient_pins,
   trust_recipient_keys,
   type OwnerKeyPinStatus,
 } from "./ratchet_identity_pin";
@@ -54,19 +62,51 @@ async function refresh_own_identity_pins(
   pin_id: string,
   bundle: PrekeyBundle,
   verification: BundleVerification,
+  vault: EncryptedVault,
   commit: boolean,
 ): Promise<BundleVerification> {
-  if (commit)
+  const served = verification.owner_public_key
+    ? await owner_key_fingerprint(verification.owner_public_key)
+    : null;
+  const pins = await read_recipient_pins(pin_id);
+  const pinned = pins.owner_fingerprint;
+  let own = await read_own_identity_keys(vault);
+
+  if (pins.health !== "settled" || !own.public_key) return verification;
+  if (pinned && !own.fingerprints.has(pinned)) return verification;
+
+  if (served && served !== own.current) {
+    if (!pinned || !(await refresh_own_keys_once(served))) return verification;
+
+    const renewed = get_vault_from_memory();
+
+    if (!renewed || !is_own_published_bundle(bundle, renewed))
+      return verification;
+
+    own = await read_own_identity_keys(renewed);
+
+    if (
+      served !== own.current ||
+      !own.public_key ||
+      !own.fingerprints.has(pinned)
+    )
+      return verification;
+  }
+
+  if (!pinned && (!served || pins.identity_fingerprint)) return verification;
+  if (!pinned && !(await is_known_own_address(pin_id))) return verification;
+
+  if (pinned && commit)
     await trust_recipient_keys(
       pin_id,
       bundle.kem_identity_key,
-      verification.owner_public_key,
+      own.public_key,
       bundle,
     );
 
   return {
     ...verification,
-    owner_pin: verification.owner_public_key ? "ok" : verification.owner_pin,
+    owner_pin: "ok",
     flagged_untrusted: false,
     accepted_by_user: verification.verdict === "tampered",
   };
@@ -82,9 +122,13 @@ export async function settle_own_bundle(
   if (!vault || !is_own_published_bundle(bundle, vault)) return verification;
   if (!is_bundle_untrusted(verification)) return verification;
 
-  return refresh_own_identity_pins(pin_id, bundle, verification, commit).catch(
-    () => verification,
-  );
+  return refresh_own_identity_pins(
+    pin_id,
+    bundle,
+    verification,
+    vault,
+    commit,
+  ).catch(() => verification);
 }
 
 export function is_bundle_untrusted(verification: BundleVerification): boolean {

@@ -61,6 +61,7 @@ import { is_format_refused } from "@/services/format_retirement/record";
 import {
   drop_sender_verification,
   resolve_inline_pgp_sender_keys,
+  own_signature_check,
   settle_sender_verification,
   verify_with_sender_key_history,
 } from "@/services/crypto/sender_verification";
@@ -654,6 +655,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
         const decrypt_pgp_envelope = async (
           envelope_keys: string[],
           use_external_keys = false,
+          before_settling?: () => Promise<unknown>,
         ): Promise<T> => {
           const first_pass = await decrypt_pgp_verifiable_parallel(
             text,
@@ -663,6 +665,8 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
           );
 
           try {
+            await before_settling?.();
+
             return await settle_pgp_envelope(first_pass, envelope_keys);
           } finally {
             first_pass.release();
@@ -683,26 +687,22 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
 
             if (sender_keys.length > 0) {
               const sender_email = parsed.from.email;
+              const is_own_signature = own_signature_check(
+                envelope_keys,
+                async (keys) => (await first_pass.verify(keys)).verification,
+              );
               const verification = await verify_with_sender_key_history(
                 sender_email,
                 sender_keys,
                 async (keys) => (await first_pass.verify(keys)).verification,
+                is_own_signature,
               );
 
               parsed.sender_verification = await settle_sender_verification(
                 sender_email,
                 sender_keys,
                 verification,
-                async () => {
-                  const own_keys =
-                    await derive_public_keys_from_private(envelope_keys);
-
-                  return (
-                    own_keys.length > 0 &&
-                    (await first_pass.verify(own_keys)).verification ===
-                      "verified"
-                  );
-                },
+                is_own_signature,
               );
             } else {
               parsed.sender_verification = "no_keys";
@@ -751,11 +751,9 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
             ).filter((key) => !tried.has(key));
 
             if (refreshed_keys.length > 0) {
-              const healed = await decrypt_pgp_envelope(refreshed_keys);
-
-              await adopt_refreshed_vault(refreshed);
-
-              return healed;
+              return await decrypt_pgp_envelope(refreshed_keys, false, () =>
+                adopt_refreshed_vault(refreshed),
+              );
             }
           }
 
