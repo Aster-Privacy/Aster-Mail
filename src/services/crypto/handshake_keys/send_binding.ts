@@ -29,10 +29,7 @@ import {
   type HandshakeBinding,
   type PrekeyBundle,
 } from "../x3dh";
-import {
-  send_handshake_floor,
-  verified_handshake_ceiling,
-} from "../handshake_version_memory";
+import { verified_handshake_ceiling } from "../handshake_version_memory";
 
 import { is_account_bound_reported } from "./own_version_report";
 import {
@@ -140,14 +137,13 @@ export function send_handshake_ceiling(
 ): number {
   return verified_handshake_ceiling(
     peer,
-    send_handshake_floor(floor),
+    floor.x3dh_version,
     bundle,
     verified_by_pin,
     is_account_bound_reported(),
   );
 }
 
-export { note_started_handshake } from "./completed_handshake";
 export {
   note_handshake_downgrade,
   note_stripped_lane_pq,

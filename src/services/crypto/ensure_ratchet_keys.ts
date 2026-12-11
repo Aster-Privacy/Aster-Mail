@@ -422,7 +422,7 @@ async function published_bundle_matches_vault(
 
     return (
       !needs_resigning &&
-      (await is_account_bound_bundle_current(vault, email, signature_field))
+      (await is_account_bound_bundle_current(vault, signature_field))
     );
   } catch {
     return null;

@@ -20,12 +20,19 @@
 //
 import type { EncryptedVault } from "@/services/crypto/key_manager_core";
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 const h = vi.hoisted(() => ({
   vault: null as unknown,
-  served: null as Record<string, unknown> | null,
-  lookups: 0,
+  requests: 0,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", async (original) => ({
@@ -42,18 +49,16 @@ vi.mock("@/services/crypto/published_signing_key", async (original) => ({
 }));
 
 vi.mock("@/services/api/client", () => ({
-  api_client: {
-    get: async (url: string) => {
-      expect(url).toBe(
-        "/crypto/v1/ratchet/prekey-bundle/owner?email=owner%40astermail.org",
-      );
-      h.lookups += 1;
+  api_client: new Proxy(
+    {},
+    {
+      get: () => async () => {
+        h.requests += 1;
 
-      return h.served
-        ? { data: h.served }
-        : { error: "unavailable", code: "UNKNOWN_ERROR" };
+        return { error: "unavailable", code: "UNKNOWN_ERROR" };
+      },
     },
-  },
+  ),
 }));
 
 import { generate_identity_keypair } from "@/services/crypto/key_manager_pgp";
@@ -61,11 +66,13 @@ import { generate_ratchet_keys } from "@/services/crypto/ratchet_manager";
 import {
   is_account_bound_published,
   mark_account_bound_published,
+  note_account_bound_upload,
   sign_prekey_bundle_upload,
 } from "@/services/crypto/handshake_keys/bundle_signing";
 import {
+  ACCOUNT_BOUND_REFRESH_INTERVAL_MS,
+  ACCOUNT_BOUND_RETRY_INTERVAL_MS,
   is_account_bound_bundle_current,
-  reset_account_bound_bundle_checks,
 } from "@/services/crypto/handshake_keys/account_bound_publication";
 
 const PASSWORD = "publication-passphrase";
@@ -75,7 +82,7 @@ const LEGACY_SLOT = "astermail_handshake_v5_published";
 interface Published {
   vault: EncryptedVault;
   signature: string;
-  served: Record<string, unknown>;
+  account_fields: Record<string, string>;
 }
 
 async function build(identity_key: string): Promise<Published> {
@@ -100,25 +107,15 @@ async function build(identity_key: string): Promise<Published> {
     keys.signed_prekey_public,
   );
 
-  return {
-    vault,
-    signature,
-    served: {
-      kem_identity_key: keys.identity_public,
-      signed_prekey: keys.signed_prekey_public,
-      signed_prekey_signature: signature,
-      pq_kem_public_key: keys.pq_identity_public,
-      x3dh_max_version: 3,
-      ...account_fields,
-    },
-  };
+  return { vault, signature, account_fields };
 }
 
 let own: Published;
 let other: Published;
+let now = Date.now();
 
 function check(signature = own.signature) {
-  return is_account_bound_bundle_current(own.vault, EMAIL, signature);
+  return is_account_bound_bundle_current(own.vault, signature);
 }
 
 beforeAll(async () => {
@@ -132,12 +129,26 @@ beforeAll(async () => {
 }, 120_000);
 
 beforeEach(() => {
+  now += 10 * ACCOUNT_BOUND_REFRESH_INTERVAL_MS;
+  vi.spyOn(Date, "now").mockImplementation(() => now);
   localStorage.clear();
-  reset_account_bound_bundle_checks();
   h.vault = own.vault;
-  h.served = own.served;
-  h.lookups = 0;
+  h.requests = 0;
 });
+
+afterEach(() => {
+  expect(h.requests).toBe(0);
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
+
+function upload(uploaded: boolean): void {
+  note_account_bound_upload(
+    own.account_fields,
+    uploaded,
+    own.vault.ratchet_identity_public!,
+  );
+}
 
 describe("published account bound flag", () => {
   it("is kept for each account on the same browser", async () => {
@@ -156,7 +167,7 @@ describe("published account bound flag", () => {
     expect(await is_account_bound_published()).toBe(false);
   });
 
-  it("still honors the flag written by an earlier build", async () => {
+  it("still honors the flag written by an earlier build and renews it once", async () => {
     mark_account_bound_published(own.vault.ratchet_identity_public!);
 
     const marker = Object.keys(localStorage)
@@ -167,75 +178,64 @@ describe("published account bound flag", () => {
     localStorage.setItem(LEGACY_SLOT, marker);
 
     expect(await is_account_bound_published()).toBe(true);
+    expect(await check()).toBe(false);
+
+    upload(true);
+    expect(await check()).toBe(true);
   });
 });
 
-describe("account bound bundle check on a new browser", () => {
-  it("adopts the stored account signature when the own key made it", async () => {
+describe("account bound bundle check", () => {
+  it("asks for an upload on a browser without the flag", async () => {
+    expect(await check()).toBe(false);
     expect(await is_account_bound_published()).toBe(false);
-    expect(await check()).toBe(true);
+
+    upload(true);
     expect(await is_account_bound_published()).toBe(true);
-    expect(h.lookups).toBe(1);
-  });
-
-  it("does not look again once the flag is set", async () => {
-    mark_account_bound_published(own.vault.ratchet_identity_public!);
-
     expect(await check()).toBe(true);
-    expect(h.lookups).toBe(0);
   });
 
-  it("asks for an upload when the account fields are missing or replaced", async () => {
-    for (const changed of [
-      { account_signature: null },
-      { signing_public_key: null },
-      { signing_public_key: other.served.signing_public_key },
-      { account_signature: other.served.account_signature },
-      { account_signature: own.signature },
-    ]) {
-      reset_account_bound_bundle_checks();
-      h.served = { ...own.served, ...changed };
+  it("asks again once the period has passed and keeps the flag", async () => {
+    upload(true);
 
-      expect(await check()).toBe(false);
-      expect(await is_account_bound_published()).toBe(false);
-    }
+    now += ACCOUNT_BOUND_REFRESH_INTERVAL_MS - 1;
+    expect(await check()).toBe(true);
+
+    now += 1;
+    expect(await check()).toBe(false);
+    expect(await is_account_bound_published()).toBe(true);
   });
 
-  it("looks once per session and keeps asking until an upload sets the flag", async () => {
-    h.served = { ...own.served, account_signature: null };
+  it("asks again when the stored time is ahead of the clock", async () => {
+    upload(true);
+    now -= 60_000;
 
     expect(await check()).toBe(false);
+  });
+
+  it("pauses after a failed upload and then asks again", async () => {
     expect(await check()).toBe(false);
-    expect(h.lookups).toBe(1);
+    upload(false);
     expect(await is_account_bound_published()).toBe(false);
 
-    mark_account_bound_published(own.vault.ratchet_identity_public!);
+    now += ACCOUNT_BOUND_RETRY_INTERVAL_MS - 1;
     expect(await check()).toBe(true);
-    expect(h.lookups).toBe(1);
+
+    now += 1;
+    expect(await check()).toBe(false);
   });
 
   it("leaves a bundle signed by a key it does not hold alone", async () => {
     expect(await check(other.signature)).toBe(true);
-    expect(h.lookups).toBe(0);
     expect(await is_account_bound_published()).toBe(false);
-  });
 
-  it("changes nothing when the lookup fails or returns other keys", async () => {
-    h.served = null;
-    expect(await check()).toBe(true);
-
-    reset_account_bound_bundle_checks();
-    h.served = other.served;
-    expect(await check()).toBe(true);
-    expect(await is_account_bound_published()).toBe(false);
+    now += ACCOUNT_BOUND_RETRY_INTERVAL_MS;
+    expect(await check()).toBe(false);
   });
 
   it("changes nothing while the version is not advertised", async () => {
     vi.stubEnv("VITE_ADVERTISE_HANDSHAKE_V5", "false");
     expect(await check()).toBe(true);
-    vi.unstubAllEnvs();
-
-    expect(h.lookups).toBe(0);
     expect(await is_account_bound_published()).toBe(false);
   });
 });

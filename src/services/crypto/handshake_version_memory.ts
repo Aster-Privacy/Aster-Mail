@@ -50,13 +50,9 @@ export class HandshakeFloorRefusedError extends KeyPinUnavailableError {
   }
 }
 
-export function send_handshake_floor(floor: PeerDowngradeFloor): number {
-  return floor.x3dh_send_floor ?? floor.x3dh_version;
-}
-
 export function holds_handshake_floor(floor: PeerDowngradeFloor): boolean {
   return (
-    send_handshake_floor(floor) >= X3DH_VERSION_ACCOUNT_BOUND ||
+    floor.x3dh_version >= X3DH_VERSION_ACCOUNT_BOUND ||
     floor.pq_seen ||
     floor.pq_signed_seen
   );
@@ -116,7 +112,7 @@ export function verified_handshake_ceiling(
   remembered: number,
   bundle: PrekeyBundle,
   verified_by_pin: boolean,
-  own_report_account_bound: boolean = true,
+  own_report_account_bound: boolean,
 ): number {
   if (
     !verified_by_pin ||
@@ -126,7 +122,9 @@ export function verified_handshake_ceiling(
     return remembered;
   }
 
-  if (!own_report_account_bound) return X3DH_VERSION_MAX;
+  if (!own_report_account_bound && bundle.signing_public_key) {
+    return X3DH_VERSION_MAX;
+  }
 
   record_peer_identity_event(peer, "downgraded");
 

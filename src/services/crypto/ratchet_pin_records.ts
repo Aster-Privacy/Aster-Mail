@@ -44,8 +44,6 @@ export interface StoredIdentityPin {
   pq_signed_seen?: boolean;
   x3dh_seen?: number;
   x3dh_bound_at?: AccountBoundFloors;
-  x3dh_completed?: true;
-  x3dh_advertised?: number;
   rotated?: boolean;
   missing_accepted_at?: number;
   address_rooted?: boolean;
@@ -135,27 +133,6 @@ export function bound_at_field(
   return Object.keys(merged).length > 0 ? { x3dh_bound_at: merged } : {};
 }
 
-export type HandshakeHistory = Pick<
-  StoredIdentityPin,
-  "x3dh_completed" | "x3dh_advertised"
->;
-
-export function handshake_history_fields(
-  ...sources: (HandshakeHistory | null | undefined)[]
-): HandshakeHistory {
-  const advertised = sources.reduce(
-    (highest, source) => highest_x3dh_seen(highest, source?.x3dh_advertised),
-    1,
-  );
-
-  return {
-    ...(sources.some((source) => source?.x3dh_completed === true)
-      ? { x3dh_completed: true as const }
-      : {}),
-    ...(advertised > 1 ? { x3dh_advertised: advertised } : {}),
-  };
-}
-
 export function hosted_field(slot: ContactSlot): { hosted?: true } {
   return slot.contact.kind === "hosted" ? { hosted: true } : {};
 }
@@ -191,7 +168,6 @@ export function merge_identity_pins(
     ),
     ...x3dh_field(highest_x3dh_seen(left.x3dh_seen, right.x3dh_seen)),
     ...bound_at_field(left.x3dh_bound_at, right.x3dh_bound_at),
-    ...handshake_history_fields(left, right),
     ...(left.rotated || right.rotated ? { rotated: true } : {}),
     ...rooted_field(
       Boolean(left.address_rooted) || Boolean(right.address_rooted),

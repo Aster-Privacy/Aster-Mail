@@ -191,10 +191,25 @@ export function mark_account_bound_published(identity_public: string): void {
   try {
     localStorage.setItem(
       `${PUBLISHED_STORAGE_KEY}_${identity_marker(identity_public)}`,
-      "1",
+      String(Date.now()),
     );
   } catch {
     return;
+  }
+}
+
+export function account_bound_published_at(
+  identity_public: string,
+): number | null {
+  try {
+    const marker = identity_marker(identity_public);
+    const stored = localStorage.getItem(`${PUBLISHED_STORAGE_KEY}_${marker}`);
+
+    if (stored !== null) return Number(stored) || 0;
+
+    return localStorage.getItem(PUBLISHED_STORAGE_KEY) === marker ? 0 : null;
+  } catch {
+    return null;
   }
 }
 
@@ -203,16 +218,7 @@ export async function is_account_bound_published(): Promise<boolean> {
 
   if (!is_handshake_v5_advertised() || !identity_public) return false;
 
-  try {
-    const marker = identity_marker(identity_public);
-
-    return (
-      localStorage.getItem(`${PUBLISHED_STORAGE_KEY}_${marker}`) === "1" ||
-      localStorage.getItem(PUBLISHED_STORAGE_KEY) === marker
-    );
-  } catch {
-    return false;
-  }
+  return account_bound_published_at(identity_public) !== null;
 }
 
 export function fingerprint_to_hex(bytes: Uint8Array): string {

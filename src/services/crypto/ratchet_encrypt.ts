@@ -124,7 +124,6 @@ import {
   send_handshake_ceiling,
   remembered_x3dh_from_bundle,
   enforce_started_handshake_floor,
-  note_started_handshake,
   strip_account_binding,
 } from "./handshake_keys/send_binding";
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
@@ -861,7 +860,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       );
 
       started = outcome.started;
-      bundle = await note_started_handshake(bundle_peer, outcome, covers_pq);
+      bundle = outcome.bundle;
 
       ratchet = started.ratchet;
       ephemeral_key_base64 = started.ephemeral_key;

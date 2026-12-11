@@ -19,7 +19,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { EncryptedVault } from "../key_manager_core";
-import type { PrekeyBundle } from "../x3dh";
 
 import {
   derive_public_keys_from_private,
@@ -28,126 +27,67 @@ import {
 import { is_handshake_v5_advertised } from "../crypto_enforcement_policy";
 
 import {
-  account_bound_signature_input,
-  derive_bundle_signing_key,
-  identity_marker,
-  is_account_bound_published,
-  mark_account_bound_published,
+  account_bound_published_at,
   owner_signing_key,
-  type BundleSigningKey,
 } from "./bundle_signing";
 
-import { api_client } from "@/services/api/client";
+export const ACCOUNT_BOUND_REFRESH_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
+export const ACCOUNT_BOUND_RETRY_INTERVAL_MS = 10 * 60 * 1000;
 
-type StoredBundleState = "current" | "outdated" | "unknown";
+const last_attempts = new Map<string, number>();
 
-const session_states = new Map<string, StoredBundleState>();
+function is_within(since: number | null | undefined, period: number): boolean {
+  const elapsed = Date.now() - (since ?? 0);
 
-export function reset_account_bound_bundle_checks(): void {
-  session_states.clear();
+  return elapsed >= 0 && elapsed < period;
 }
 
-async function fetch_stored_bundle(
-  email: string,
-): Promise<PrekeyBundle | null> {
-  const username = email.split("@")[0];
-  const response = await api_client.get<PrekeyBundle>(
-    `/crypto/v1/ratchet/prekey-bundle/${encodeURIComponent(username)}?email=${encodeURIComponent(email)}`,
-  );
-
-  return response.error || !response.data ? null : response.data;
-}
-
-async function read_stored_bundle_state(
+async function is_signed_by_own_key(
   vault: EncryptedVault,
-  email: string,
   signed_prekey_signature: string,
-  signing_key: BundleSigningKey,
-): Promise<StoredBundleState> {
-  const identity_public = vault.ratchet_identity_public ?? "";
-  const signed_prekey = vault.ratchet_signed_prekey_public ?? "";
-  const pq_public = vault.ratchet_pq_identity_public ?? null;
+): Promise<boolean> {
   const [owner_public] = await derive_public_keys_from_private([
     await owner_signing_key(vault),
   ]);
 
-  if (!owner_public) return "unknown";
+  if (!owner_public) return false;
 
   const held = await verify_ratchet_prekey_bundle_detailed(
     signed_prekey_signature,
-    identity_public,
-    signed_prekey,
+    vault.ratchet_identity_public ?? "",
+    vault.ratchet_signed_prekey_public ?? "",
     owner_public,
-    pq_public,
+    vault.ratchet_pq_identity_public ?? null,
   );
 
-  if (held.verdict !== "verified") return "unknown";
-
-  const stored = await fetch_stored_bundle(email);
-
-  if (
-    !stored ||
-    stored.kem_identity_key !== identity_public ||
-    stored.signed_prekey !== signed_prekey ||
-    (stored.pq_kem_public_key ?? null) !== pq_public
-  ) {
-    return "unknown";
-  }
-
-  if (
-    !stored.account_signature ||
-    stored.signing_public_key !== signing_key.public_key
-  ) {
-    return "outdated";
-  }
-
-  const bound = await verify_ratchet_prekey_bundle_detailed(
-    stored.account_signature,
-    identity_public,
-    signed_prekey,
-    owner_public,
-    pq_public,
-    account_bound_signature_input(signing_key),
-  );
-
-  return bound.verdict === "verified" ? "current" : "outdated";
+  return held.verdict === "verified";
 }
 
 export async function is_account_bound_bundle_current(
   vault: EncryptedVault,
-  email: string,
   signed_prekey_signature: string,
 ): Promise<boolean> {
+  const identity_public = vault.ratchet_identity_public;
+
+  if (
+    !identity_public ||
+    !is_handshake_v5_advertised() ||
+    is_within(
+      account_bound_published_at(identity_public),
+      ACCOUNT_BOUND_REFRESH_INTERVAL_MS,
+    ) ||
+    is_within(
+      last_attempts.get(identity_public),
+      ACCOUNT_BOUND_RETRY_INTERVAL_MS,
+    )
+  ) {
+    return true;
+  }
+
+  last_attempts.set(identity_public, Date.now());
+
   try {
-    const identity_public = vault.ratchet_identity_public;
-
-    if (
-      !identity_public ||
-      !is_handshake_v5_advertised() ||
-      (await is_account_bound_published())
-    ) {
-      return true;
-    }
-
-    const signing_key = derive_bundle_signing_key(vault.ratchet_identity_key);
-
-    if (!signing_key) return true;
-
-    const marker = identity_marker(identity_public);
-    const state =
-      session_states.get(marker) ??
-      (await read_stored_bundle_state(
-        vault,
-        email,
-        signed_prekey_signature,
-        signing_key,
-      ));
-
-    session_states.set(marker, state);
-
-    if (state === "current") mark_account_bound_published(identity_public);
-
-    return state !== "outdated";
+    return !(await is_signed_by_own_key(vault, signed_prekey_signature));
   } catch {
     return true;
   }

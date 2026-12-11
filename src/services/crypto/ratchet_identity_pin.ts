@@ -56,7 +56,6 @@ import {
   type AccountBoundFloors,
   bound_at_field,
   bound_floor_key,
-  handshake_history_fields,
   highest_x3dh_seen,
   hosted_field,
   is_hosted_owner_pin,
@@ -77,7 +76,6 @@ import {
   valid_bound_at,
   x3dh_field,
 } from "./ratchet_pin_records";
-import { mark_completed_handshake_in_lock } from "./handshake_keys/completed_handshake";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 
@@ -128,7 +126,7 @@ export interface RecipientBundleBinding {
 type BundleKeys = Pick<
   RecipientBundleBinding,
   "signed_prekey" | "pq_kem_public_key"
-> & { x3dh_max_version?: number | null };
+>;
 
 export type IdentityPinStatus =
   "first" | "ok" | "rotated" | "drift" | "unreadable" | "unknown";
@@ -381,12 +379,11 @@ async function pin_identity_in_lock(
   verified: boolean,
   advertises_pq: boolean,
   address_rooted: boolean,
-  signed_x3dh: number | null,
+  advertised_x3dh: number | null,
   signs_pq: boolean,
   signed_at: number | null,
   endorsed: boolean,
   keys_digest: string | null,
-  x3dh_advertised: number | undefined,
 ): Promise<IdentityPinStatus> {
   let read = await load_identity_pin(slot);
 
@@ -397,8 +394,7 @@ async function pin_identity_in_lock(
       pinned_at: Date.now(),
       pq_seen: advertises_pq,
       ...signed_pq_field(signs_pq),
-      x3dh_seen: highest_x3dh_seen(null, signed_x3dh),
-      ...handshake_history_fields({ x3dh_advertised }),
+      x3dh_seen: highest_x3dh_seen(null, advertised_x3dh),
       ...rooted_field(address_rooted),
       ...signed_at_field(undefined, signed_at),
       ...keys_digest_field(null, keys_digest, signed_at),
@@ -415,8 +411,7 @@ async function pin_identity_in_lock(
   const existing = read.value;
   const pq_seen = Boolean(existing.pq_seen) || advertises_pq;
   const pq_signed_seen = Boolean(existing.pq_signed_seen) || signs_pq;
-  const x3dh_seen = highest_x3dh_seen(existing.x3dh_seen, signed_x3dh);
-  const history = handshake_history_fields(existing, { x3dh_advertised });
+  const x3dh_seen = highest_x3dh_seen(existing.x3dh_seen, advertised_x3dh);
   const rooted = Boolean(existing.address_rooted) || address_rooted;
 
   if (existing.fingerprint !== fingerprint) {
@@ -436,7 +431,6 @@ async function pin_identity_in_lock(
       ...signed_pq_field(pq_signed_seen),
       x3dh_seen,
       ...bound_at_field(existing.x3dh_bound_at),
-      ...history,
       ...(existing.rotated || !endorsed ? { rotated: true } : {}),
       ...rooted_field(rooted),
       ...signed_at_field(existing.signed_at, signed_at),
@@ -463,7 +457,6 @@ async function pin_identity_in_lock(
     pq_seen !== Boolean(existing.pq_seen) ||
     pq_signed_seen !== Boolean(existing.pq_signed_seen) ||
     x3dh_seen !== highest_x3dh_seen(existing.x3dh_seen, null) ||
-    history.x3dh_advertised !== existing.x3dh_advertised ||
     rooted !== Boolean(existing.address_rooted) ||
     signed_at_field(existing.signed_at, signed_at).signed_at !==
       existing.signed_at
@@ -474,7 +467,6 @@ async function pin_identity_in_lock(
       pq_seen,
       ...signed_pq_field(pq_signed_seen),
       x3dh_seen,
-      ...history,
       ...rooted_field(rooted),
       ...signed_at_field(existing.signed_at, signed_at),
       ...latest_keys,
@@ -490,7 +482,7 @@ export async function check_and_pin_identity(
   verified: boolean = false,
   advertises_pq: boolean = false,
   address_rooted: boolean = false,
-  signed_x3dh: number | null = null,
+  advertised_x3dh: number | null = null,
   signs_pq: boolean = false,
   signed_at: number | null = null,
   endorsed: boolean = false,
@@ -521,14 +513,11 @@ export async function check_and_pin_identity(
         verified,
         advertises_pq,
         address_rooted,
-        signed_x3dh,
+        advertised_x3dh,
         signs_pq,
         signed_at,
         endorsed,
         keys_digest,
-        signed_x3dh === null
-          ? undefined
-          : (bundle_keys?.x3dh_max_version ?? undefined),
       ),
     );
   } catch {
@@ -572,7 +561,6 @@ export async function adopt_endorsed_identity_in_lock(
     ...signed_pq_field(existing.pq_signed_seen),
     ...x3dh_field(existing.x3dh_seen),
     ...bound_at_field(existing.x3dh_bound_at),
-    ...handshake_history_fields(existing),
     ...rooted_field(true),
     ...signed_at_field(existing.signed_at, null),
   } satisfies StoredIdentityPin);
@@ -1119,7 +1107,6 @@ export async function trust_recipient_keys(
         ...signed_pq_field(pq_signed_seen),
         ...x3dh_field(x3dh_seen),
         ...bound_at_field(known_pin?.x3dh_bound_at),
-        ...handshake_history_fields(known_pin),
         ...rooted_field(
           address_rooted || (same_key && known_pin?.address_rooted === true),
         ),
@@ -1167,7 +1154,6 @@ export async function trust_recipient_keys(
 
 export interface PeerDowngradeFloor {
   x3dh_version: number;
-  x3dh_send_floor?: number;
   bound_at: AccountBoundFloors;
   pq_seen: boolean;
   pq_signed_seen: boolean;
@@ -1188,15 +1174,9 @@ export async function read_peer_downgrade_floor(
     if (!is_settled(read)) return "unreadable";
 
     const pin = settled_value(read);
-    const x3dh_version = highest_x3dh_seen(
-      pin?.x3dh_seen,
-      pin?.x3dh_advertised,
-    );
-    const x3dh_send_floor = highest_x3dh_seen(pin?.x3dh_seen, null);
 
     return {
-      x3dh_version,
-      ...(x3dh_send_floor < x3dh_version ? { x3dh_send_floor } : {}),
+      x3dh_version: highest_x3dh_seen(pin?.x3dh_seen, null),
       bound_at: merge_bound_floors(pin?.x3dh_bound_at),
       pq_seen: pin?.pq_seen === true,
       pq_signed_seen: pin?.pq_signed_seen === true,
@@ -1256,13 +1236,7 @@ export async function settle_account_bound_opening(
       const floors = merge_bound_floors(existing.x3dh_bound_at);
       const previous = floors[key];
 
-      if (previous !== undefined && previous <= opened_at) {
-        await mark_completed_handshake_in_lock(slot, existing).catch(
-          () => undefined,
-        );
-
-        return "covered";
-      }
+      if (previous !== undefined && previous <= opened_at) return "covered";
 
       floors[key] = opened_at;
 
@@ -1277,7 +1251,6 @@ export async function settle_account_bound_opening(
       await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
         ...existing,
         x3dh_bound_at: floors,
-        x3dh_completed: true,
       } satisfies StoredIdentityPin);
 
       return "recorded";

@@ -219,18 +219,19 @@ describe("capped bundle for an account bound contact", () => {
   } as PrekeyBundle;
 
   it("lowers the send ceiling to v4 for a verified bundle and records it", () => {
-    expect(verified_handshake_ceiling(PEER, 5, capped, true)).toBe(4);
+    expect(verified_handshake_ceiling(PEER, 5, capped, true, true)).toBe(4);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
   it("keeps the floor for a bundle the pinned signature does not cover", () => {
-    expect(verified_handshake_ceiling(PEER, 5, capped, false)).toBe(5);
+    expect(verified_handshake_ceiling(PEER, 5, capped, false, true)).toBe(5);
     expect(
       verified_handshake_ceiling(
         PEER,
         5,
         { ...capped, x3dh_max_version: 5, signing_public_key: null },
         false,
+        true,
       ),
     ).toBe(5);
     expect(h.events).toEqual([]);
@@ -243,10 +244,11 @@ describe("capped bundle for an account bound contact", () => {
         5,
         { ...capped, x3dh_max_version: 5 },
         true,
+        true,
       ),
     ).toBe(5);
-    expect(verified_handshake_ceiling(PEER, 4, capped, true)).toBe(4);
-    expect(verified_handshake_ceiling(PEER, 1, capped, true)).toBe(1);
+    expect(verified_handshake_ceiling(PEER, 4, capped, true, true)).toBe(4);
+    expect(verified_handshake_ceiling(PEER, 1, capped, true, true)).toBe(1);
     expect(h.events).toEqual([]);
   });
 });

@@ -276,7 +276,7 @@ describe("remembered handshake floor switch off", () => {
   it("lowers the send ceiling for a capped bundle", () => {
     const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-    expect(verified_handshake_ceiling(PEER, 5, capped, true)).toBe(4);
+    expect(verified_handshake_ceiling(PEER, 5, capped, true, true)).toBe(4);
   });
 
   it("falls back for an unverified downgrade", () => {
@@ -315,7 +315,7 @@ describe("remembered handshake floor switch on", () => {
   it("refuses a capped bundle for an account bound contact", () => {
     const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-    expect(() => verified_handshake_ceiling(PEER, 5, capped, true)).toThrow(
+    expect(() => verified_handshake_ceiling(PEER, 5, capped, true, true)).toThrow(
       HandshakeFloorRefusedError,
     );
     expect(h.events).toEqual([[PEER, "downgraded"]]);
@@ -372,6 +372,18 @@ describe("contact with a lower bundle while the own report is below account boun
     }
 
     expect(h.events).toEqual([]);
+  });
+
+  it("records the event and refuses with the switch on when the account signature did not verify", () => {
+    const unproven = { ...capped, signing_public_key: null } as PrekeyBundle;
+
+    expect(verified_handshake_ceiling(PEER, 5, unproven, true, false)).toBe(4);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+
+    h.enforced = true;
+    expect(() =>
+      verified_handshake_ceiling(PEER, 5, unproven, true, false),
+    ).toThrow(HandshakeFloorRefusedError);
   });
 
   it("records the event once the own report is account bound", () => {
