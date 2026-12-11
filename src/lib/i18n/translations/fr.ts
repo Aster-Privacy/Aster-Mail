@@ -2170,6 +2170,12 @@ export const fr = {
       "{{email}} clé du compte : avant {{prior}}, maintenant {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} clé d'identité : avant {{prior}}, maintenant {{current}}.",
+    key_trust_unconfirmed_title: "Clé de chiffrement non confirmée",
+    key_trust_unconfirmed_message:
+      "Cet appareil n'a pas confirmé la clé de chiffrement de {{recipients}}. Avant de continuer, comparez l'empreinte avec cette personne par un autre moyen.",
+    key_trust_unconfirmed_detail:
+      "Empreinte actuelle de {{email}} : {{current}}.",
+    key_trust_unconfirmed_confirm: "Faire confiance à la clé",
     post_quantum_downgrade_title:
       "Envoyer sans les clés post-quantiques attendues ?",
     post_quantum_downgrade_message:
@@ -12003,6 +12009,8 @@ export const fr = {
       "Le mot de passe du message est trop faible, le message n'a donc pas été envoyé. Utilisez au moins 12 caractères, avec un chiffre, un symbole ou des majuscules et des minuscules.",
     recipient_key_untrusted:
       "La clé de chiffrement d'un destinataire a changé, le message n'a donc pas été envoyé. Pour l'envoyer, confirmez le changement avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
+    recipient_key_unconfirmed:
+      "Cet appareil n'a pas confirmé la clé de chiffrement d'un destinataire, le message n'a donc pas été envoyé. Pour l'envoyer, réessayez, comparez l'empreinte avec cette personne par un autre moyen, puis choisissez Faire confiance à la clé.",
     recipient_handshake_weaker:
       "Les clés de chiffrement d'un destinataire offrent désormais moins de protection qu'avant, le message n'a donc pas été envoyé. Demandez à cette personne d'ouvrir Aster ou de mettre à jour son app, puis réessayez.",
     sent_copy_keys_missing:
@@ -12651,6 +12659,8 @@ export const fr = {
     access_unavailable: "Cette boîte partagée n'est plus disponible",
     member_key_untrusted:
       "La clé de chiffrement d'un membre a changé ou n'a pas pu être vérifiée, son accès n'a donc pas été mis à jour. Pour continuer, confirmez la nouvelle clé avec ce membre par un autre moyen, choisissez Faire confiance à la nouvelle clé dans une conversation avec lui, puis réessayez.",
+    member_key_unconfirmed:
+      "Cet appareil n'a pas confirmé la clé de chiffrement d'un membre, son accès n'a donc pas été mis à jour. Pour continuer, réessayez, comparez l'empreinte avec cette personne par un autre moyen, puis choisissez Faire confiance à la clé.",
     unknown_member_access:
       "Une personne qui n'est pas membre actif de votre forfait familial a accès à cette boîte, ses clés n'ont donc pas été renouvelées. Contactez l'assistance Aster.",
   },

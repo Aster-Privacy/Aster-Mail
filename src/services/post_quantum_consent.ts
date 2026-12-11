@@ -18,13 +18,18 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { confirm_internal_key_trust } from "./key_trust_consent";
+import {
+  confirm_internal_key_trust,
+  confirm_unconfirmed_keys,
+  type InternalKeyTrustResult,
+} from "./key_trust_consent";
 import { find_unregistered_aster_addresses } from "./recipient_existence";
 import {
   check_post_quantum_status,
   type PostQuantumCoverage,
 } from "./send_queue_encryption";
 import { recipient_not_on_aster_message } from "./send_queue_types";
+import { find_unconfirmed_recipients } from "./unconfirmed_recipient_keys";
 import {
   issue_post_quantum_grant,
   type PostQuantumGrant,
@@ -44,9 +49,14 @@ export interface PostQuantumConsent {
   message?: string;
 }
 
+export interface PostQuantumConsentOptions {
+  has_attachments?: boolean;
+}
+
 export type PostQuantumConsentBlock =
   | "errors.recipient_key_untrusted"
   | "errors.recipient_key_unreadable"
+  | "errors.recipient_key_unconfirmed"
   | "errors.key_trust_check_failed"
   | "errors.recipient_not_on_aster";
 
@@ -55,6 +65,10 @@ export function describe_consent_block(block: PostQuantumConsentBlock): string {
 
   if (block === "errors.recipient_key_untrusted") {
     return errors.recipient_key_untrusted;
+  }
+
+  if (block === "errors.recipient_key_unconfirmed") {
+    return errors.recipient_key_unconfirmed;
   }
 
   return block === "errors.recipient_key_unreadable"
@@ -105,6 +119,15 @@ async function resolve_key_trust(
     sender_email,
   );
 
+  return recheck_after_answer(recipients, sender_email, result, block);
+}
+
+async function recheck_after_answer(
+  recipients: string[],
+  sender_email: string | undefined,
+  result: InternalKeyTrustResult,
+  block: PostQuantumConsentBlock,
+): Promise<PostQuantumCoverage | PostQuantumConsent> {
   if (result === "declined") return BLOCKED;
   if (result === "unavailable") return { ...BLOCKED, blocked_by: block };
 
@@ -112,6 +135,26 @@ async function resolve_key_trust(
   const still_blocked = coverage_block(rechecked);
 
   return still_blocked ? { ...BLOCKED, blocked_by: still_blocked } : rechecked;
+}
+
+async function resolve_attachment_keys(
+  recipients: string[],
+  sender_email: string | undefined,
+  coverage: PostQuantumCoverage,
+): Promise<PostQuantumCoverage | PostQuantumConsent> {
+  const unconfirmed = await find_unconfirmed_recipients(
+    recipients,
+    sender_email ?? "",
+  );
+
+  if (unconfirmed.length === 0) return coverage;
+
+  return recheck_after_answer(
+    recipients,
+    sender_email,
+    await confirm_unconfirmed_keys(unconfirmed),
+    "errors.recipient_key_unconfirmed",
+  );
 }
 
 function is_consent(
@@ -123,6 +166,7 @@ function is_consent(
 export async function ensure_post_quantum_consent(
   recipients: string[],
   sender_email?: string,
+  options: PostQuantumConsentOptions = {},
 ): Promise<PostQuantumConsent> {
   let missing: string[];
   let downgraded: string[];
@@ -130,7 +174,13 @@ export async function ensure_post_quantum_consent(
 
   try {
     const initial = await check_post_quantum_status(recipients, sender_email);
-    const coverage = await resolve_key_trust(recipients, sender_email, initial);
+    const trusted = await resolve_key_trust(recipients, sender_email, initial);
+
+    if (is_consent(trusted)) return trusted;
+
+    const coverage = options.has_attachments
+      ? await resolve_attachment_keys(recipients, sender_email, trusted)
+      : trusted;
 
     if (is_consent(coverage)) return coverage;
 

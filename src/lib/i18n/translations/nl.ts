@@ -2144,6 +2144,12 @@ export const nl = {
       "{{email}} accountsleutel: was {{prior}}, nu {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} identiteitssleutel: was {{prior}}, nu {{current}}.",
+    key_trust_unconfirmed_title: "Versleutelingssleutel niet bevestigd",
+    key_trust_unconfirmed_message:
+      "Dit apparaat heeft de versleutelingssleutel van {{recipients}} niet bevestigd. Vergelijk de vingerafdruk op een andere manier met deze persoon voordat je doorgaat.",
+    key_trust_unconfirmed_detail:
+      "Huidige vingerafdruk van {{email}}: {{current}}.",
+    key_trust_unconfirmed_confirm: "Sleutel vertrouwen",
     post_quantum_downgrade_title:
       "Verzenden zonder de verwachte post-quantumsleutels?",
     post_quantum_downgrade_message:
@@ -11882,6 +11888,8 @@ export const nl = {
       "Het berichtwachtwoord is te zwak, dus het bericht is niet verstuurd. Gebruik minstens 12 tekens met een cijfer, een symbool of hoofdletters en kleine letters.",
     recipient_key_untrusted:
       "De versleutelingssleutel van een ontvanger is gewijzigd, dus het bericht is niet verstuurd. Bevestig de wijziging op een andere manier en kies daarna Nieuwe sleutel vertrouwen.",
+    recipient_key_unconfirmed:
+      "Dit apparaat heeft de versleutelingssleutel van een ontvanger niet bevestigd, dus het bericht is niet verzonden. Als je het wilt verzenden, probeer je het opnieuw, vergelijk je de vingerafdruk op een andere manier met deze persoon en kies je daarna Sleutel vertrouwen.",
     recipient_handshake_weaker:
       "De versleutelingssleutels van een ontvanger bieden nu minder bescherming dan eerst, dus het bericht is niet verstuurd. Vraag de ontvanger Aster te openen of de app bij te werken en probeer het daarna opnieuw.",
     sent_copy_keys_missing:
@@ -12495,6 +12503,8 @@ export const nl = {
     access_unavailable: "Deze gedeelde mailbox is niet meer beschikbaar",
     member_key_untrusted:
       "De versleutelingssleutel van een lid is gewijzigd of kon niet worden gecontroleerd, dus de toegang is niet bijgewerkt. Bevestig de nieuwe sleutel op een andere manier met dit lid, kies Nieuwe sleutel vertrouwen in een gesprek met dit lid en probeer het daarna opnieuw.",
+    member_key_unconfirmed:
+      "Dit apparaat heeft de versleutelingssleutel van een lid niet bevestigd, dus de toegang is niet bijgewerkt. Als je wilt doorgaan, probeer je het opnieuw, vergelijk je de vingerafdruk op een andere manier met deze persoon en kies je daarna Sleutel vertrouwen.",
     unknown_member_access:
       "Iemand die geen actief lid van je gezinsabonnement is, heeft toegang tot deze mailbox, dus de sleutels zijn niet vernieuwd. Neem contact op met Aster-support.",
   },

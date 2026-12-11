@@ -512,9 +512,11 @@ describe("external key trust consent", () => {
         unreadable: true,
       },
     ]);
-    await expect(find_key_fingerprint_changes([settled])).resolves.toMatchObject(
-      [{ email: settled, missing: true, unreadable: true }],
-    );
+    await expect(
+      find_key_fingerprint_changes([settled]),
+    ).resolves.toMatchObject([
+      { email: settled, missing: true, unreadable: true },
+    ]);
   });
 
   it("does not send past an unreadable saved key with no key and no prompt", async () => {
@@ -548,9 +550,9 @@ describe("external key trust consent", () => {
     await check_owner_key_pin(settled, "key");
     h.keyless.add(settled);
 
-    await expect(find_key_fingerprint_changes([settled])).resolves.toMatchObject(
-      [{ email: settled, missing: true }],
-    );
+    await expect(
+      find_key_fingerprint_changes([settled]),
+    ).resolves.toMatchObject([{ email: settled, missing: true }]);
   });
 
   it("does not send past a missing saved key when no prompt can be shown", async () => {
@@ -742,8 +744,64 @@ describe("external key trust consent", () => {
 
     await expect(ensure_external_key_trust([tagged])).resolves.toBe(false);
     expect(seen).toHaveLength(1);
-    expect(seen[0]).toMatchObject({ email: tagged, new_fingerprint: "FP_NEW" });
-    expect(seen[0]?.prior_fingerprint).toMatch(/^[0-9A-F]+$/);
+    expect(seen[0]).toMatchObject({
+      email: tagged,
+      prior_fingerprint: "",
+      new_fingerprint: "FP_NEW",
+      unconfirmed: true,
+    });
+  });
+
+  it("asks once about a key saved after the contact was known", async () => {
+    await check_and_pin_identity(settled, btoa("identity-key-material"));
+    await check_owner_key_pin(settled, "key");
+
+    const seen: KeyFingerprintChange[] = [];
+    let answer = false;
+
+    set_key_trust_prompt_handler(async (pending) => {
+      seen.push(...pending);
+
+      return answer;
+    });
+
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(false);
+    expect(seen).toMatchObject([
+      {
+        email: settled,
+        prior_fingerprint: "",
+        new_fingerprint: "FP_KEY",
+        unconfirmed: true,
+      },
+    ]);
+
+    answer = true;
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
+    expect(seen).toHaveLength(2);
+  });
+
+  it("asks about a tagged address when the contact's key was saved late", async () => {
+    const base = "bob@custom.example";
+    const tagged = "bob+news@custom.example";
+
+    h.hosted.add(base);
+    await check_and_pin_identity(base, btoa("identity-key-material"));
+    await check_owner_key_pin(base, "same");
+    h.public_keys.set(tagged, "same");
+
+    const seen: KeyFingerprintChange[] = [];
+
+    set_key_trust_prompt_handler(async (pending) => {
+      seen.push(...pending);
+
+      return false;
+    });
+
+    await expect(ensure_external_key_trust([tagged])).resolves.toBe(false);
+    expect(seen).toMatchObject([
+      { email: tagged, new_fingerprint: "FP_SAME", unconfirmed: true },
+    ]);
   });
 
   it("asks when a tagged address of a hosted contact has no key now", async () => {

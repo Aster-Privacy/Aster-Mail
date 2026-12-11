@@ -1336,6 +1336,12 @@ export const en: Translations = {
       "{{email}} account key: was {{prior}}, now {{current}}.",
     key_trust_identity_key_detail:
       "{{email}} identity key: was {{prior}}, now {{current}}.",
+    key_trust_unconfirmed_title: "Encryption key not confirmed",
+    key_trust_unconfirmed_message:
+      "This device hasn't confirmed the encryption key for {{recipients}}. Before you continue, compare the fingerprint with them another way.",
+    key_trust_unconfirmed_detail:
+      "Current fingerprint for {{email}}: {{current}}.",
+    key_trust_unconfirmed_confirm: "Trust key",
     post_quantum_downgrade_title:
       "Send without the expected post-quantum keys?",
     post_quantum_downgrade_message:
@@ -11590,6 +11596,8 @@ export const en: Translations = {
       "The message password is too weak, so the message wasn't sent. Use at least 12 characters, and include a number, a symbol, or both uppercase and lowercase letters.",
     recipient_key_untrusted:
       "A recipient's encryption key changed, so the message wasn't sent. To send it, confirm the change with them another way, then choose Trust new key.",
+    recipient_key_unconfirmed:
+      "This device hasn't confirmed a recipient's encryption key, so the message wasn't sent. To send it, try again, compare the fingerprint with them another way, and then choose Trust key.",
     recipient_handshake_weaker:
       "A recipient's encryption keys now offer less protection than before, so the message wasn't sent. Ask them to open Aster or update their app, then try again.",
     sent_copy_keys_missing:
@@ -12221,6 +12229,8 @@ export const en: Translations = {
     access_unavailable: "This shared mailbox is no longer available",
     member_key_untrusted:
       "A member's encryption key changed or couldn't be checked, so their access wasn't updated. To continue, confirm the new key with them another way, choose Trust new key in a conversation with them, and then try again.",
+    member_key_unconfirmed:
+      "This device hasn't confirmed a member's encryption key, so their access wasn't updated. To continue, try again, compare the fingerprint with them another way, and then choose Trust key.",
     unknown_member_access:
       "Someone who isn't an active member of your family plan has access to this mailbox, so its keys weren't renewed. Contact Aster support.",
   },

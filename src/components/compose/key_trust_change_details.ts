@@ -40,6 +40,13 @@ function change_detail(change: KeyFingerprintChange, t: Translate): string {
         });
   }
 
+  if (change.unconfirmed) {
+    return t("common.key_trust_unconfirmed_detail", {
+      email: change.email,
+      current: format_fingerprint(change.new_fingerprint),
+    });
+  }
+
   if (change.unreadable || !change.prior_fingerprint) {
     return t("common.key_trust_unreadable_detail", {
       email: change.email,

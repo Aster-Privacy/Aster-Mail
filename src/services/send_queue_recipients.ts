@@ -38,6 +38,7 @@ import {
   type IdentityPinPresence,
 } from "./crypto/ratchet_identity_pin";
 import { RecipientPinUnreadableError } from "./crypto/ratchet_types";
+import { get_peer_identity_event } from "./crypto/ratchet_verification_status";
 
 import {
   is_ghost_email,
@@ -85,7 +86,7 @@ export async function owner_key_pinned_before_send(
 ): Promise<boolean> {
   const found = await lookup_owner_key_pin(recipient.trim().toLowerCase());
 
-  return found !== null && found !== "unreadable";
+  return found !== null && found !== "unreadable" && !found.late;
 }
 
 export function identity_pin_before_send(
@@ -116,6 +117,14 @@ export async function assert_pgp_fallback_allowed(
       : presence === "unreadable"
         ? errors.recipient_key_unreadable
         : errors.key_trust_check_failed;
+  const pin_id = recipient.trim().toLowerCase();
+
+  if (
+    presence === "present" &&
+    get_peer_identity_event(pin_id)?.event === "downgraded"
+  ) {
+    await flag_recipient_untrusted(pin_id);
+  }
 
   throw create_error("encryption_failed", message);
 }
@@ -159,8 +168,20 @@ export async function assert_owner_key_trusted(
   );
 }
 
+export async function assert_owner_key_confirmed(
+  recipient: string,
+): Promise<void> {
+  if (await owner_key_pinned_before_send(recipient)) return;
+
+  throw create_error(
+    "encryption_failed",
+    get_active_translations().errors.recipient_key_unconfirmed,
+  );
+}
+
 async function fetch_recipient_public_key(
   recipient: string,
+  first_contact: boolean,
 ): Promise<string> {
   const username = await resolve_username_for_key_lookup(recipient);
 
@@ -183,17 +204,25 @@ async function fetch_recipient_public_key(
 
   await assert_owner_key_trusted(recipient, key_response.data.public_key);
 
+  if (!first_contact) await assert_owner_key_confirmed(recipient);
+
   return key_response.data.public_key;
 }
 
 export async function fetch_internal_public_keys(
   recipients: string[],
+  first_contacts: ReadonlySet<string> = new Set(),
 ): Promise<string[]> {
   const internal_recipients = recipients.filter(is_internal_recipient);
   const public_keys: string[] = [];
 
   for (const recipient of internal_recipients) {
-    public_keys.push(await fetch_recipient_public_key(recipient));
+    public_keys.push(
+      await fetch_recipient_public_key(
+        recipient,
+        first_contacts.has(recipient.trim().toLowerCase()),
+      ),
+    );
   }
 
   return public_keys;

@@ -73,6 +73,7 @@ import {
   encrypt_with_private_bcc,
   learn_own_addresses,
 } from "./send_private_bcc";
+import { attachment_first_contacts } from "./unconfirmed_recipient_keys";
 import {
   plan_sealed_attachments,
   wipe_sealed_attachment_plan,
@@ -575,6 +576,11 @@ async function prepare_email_with_plans(
   }
   const sender_email = email.sender_email || current_user.email;
 
+  const first_contacts =
+    all_attachments.length > 0
+      ? await attachment_first_contacts(all_recipients, sender_email)
+      : undefined;
+
   const attachment_plan =
     all_attachments.length > 0
       ? await plan_sealed_attachments(all_attachments)
@@ -692,6 +698,7 @@ async function prepare_email_with_plans(
       client_copies !== undefined,
       attachment_plan?.session_keys,
       sender_email,
+      first_contacts,
     );
   }
 

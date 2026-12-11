@@ -36,10 +36,7 @@ import {
 } from "./address_entry_owner_binding";
 import { normalize_identity_address } from "./address_sender_identity";
 import { base64_to_array, compute_hash } from "./key_manager_core";
-import {
-  is_address_identity_mode_enabled,
-  is_remembered_handshake_floor_enforced,
-} from "./crypto_enforcement_policy";
+import { is_address_identity_mode_enabled } from "./crypto_enforcement_policy";
 import {
   lookup_identity_pin_record,
   type OwnerKeyPinStatus,
@@ -462,10 +459,6 @@ async function classify_scoped_entry(
   }
 
   if (owner_pin === "ok") return verdict("entry");
-
-  if (bound && !is_remembered_handshake_floor_enforced()) {
-    return verdict("entry");
-  }
 
   return { trust: pin.address_rooted ? "replaced" : "account" };
 }
