@@ -31,9 +31,12 @@ import {
   bundle_advertises_account_binding,
   HANDSHAKE_DOWNGRADE_ERROR,
   minimum_x3dh_version,
+  signed_bundle_x3dh_floor,
   X3DH_READ_VERSION_MAX,
   X3DH_VERSION_ACCOUNT_BOUND,
+  X3DH_VERSION_MAX,
   X3DH_VERSION_ONE_TIME_BOUND,
+  X3DH_VERSION_TRANSCRIPT_BOUND,
   type PrekeyBundle,
 } from "./x3dh";
 
@@ -104,11 +107,12 @@ export async function refuse_classical_fallback(
   throw new HandshakeFloorRefusedError(key);
 }
 
-export function verified_handshake_ceiling(
+export function lowest_accepted_handshake(
   peer: string,
   remembered: number,
   bundle: PrekeyBundle,
   verified_by_pin: boolean,
+  own_version_settled: boolean,
 ): number {
   if (
     !verified_by_pin ||
@@ -116,6 +120,14 @@ export function verified_handshake_ceiling(
     bundle_advertises_account_binding(bundle)
   ) {
     return remembered;
+  }
+
+  if (
+    !own_version_settled &&
+    bundle.signing_public_key &&
+    !is_remembered_handshake_floor_enforced()
+  ) {
+    return X3DH_VERSION_MAX;
   }
 
   record_peer_identity_event(peer, "downgraded");
@@ -131,15 +143,21 @@ export function remembered_x3dh_from_bundle(
   bundle: PrekeyBundle,
   covers_pq: boolean,
 ): number | null {
-  if (!is_remembered_handshake_floor_enforced()) {
-    return covers_pq ? (bundle.x3dh_max_version ?? null) : null;
+  if (
+    !covers_pq ||
+    typeof bundle.x3dh_max_version !== "number" ||
+    bundle.x3dh_max_version < X3DH_VERSION_TRANSCRIPT_BOUND
+  ) {
+    return null;
   }
 
-  if (!covers_pq || typeof bundle.x3dh_max_version !== "number") return null;
-
-  return bundle_advertises_account_binding(bundle)
-    ? bundle.x3dh_max_version
-    : null;
+  return signed_bundle_x3dh_floor(
+    bundle,
+    covers_pq,
+    bundle_advertises_account_binding(bundle)
+      ? X3DH_VERSION_ACCOUNT_BOUND
+      : null,
+  );
 }
 
 export function enforce_started_handshake_floor(

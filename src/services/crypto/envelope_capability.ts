@@ -25,6 +25,7 @@ import {
 } from "../api/sync_format_readiness";
 
 import { array_to_base64, base64_to_array } from "./base64";
+import { note_account_bound_start } from "./handshake_keys/account_bound_start";
 import { get_vault_from_memory } from "./memory_key_store";
 import { RECOVERY_LANE_CAPABILITY_VERSION } from "./ratchet_lane_key_store";
 import {
@@ -242,6 +243,29 @@ const default_deps: EnvelopeCapabilityDeps = {
   account_bound_published: current_account_bound_published,
 };
 
+let forgotten_reports = 0;
+
+export function forget_reported_capability(user_id: string): void {
+  forgotten_reports += 1;
+
+  try {
+    localStorage.removeItem(LAST_REPORTED_PREFIX + user_id);
+  } catch {
+    return;
+  }
+}
+
+export function last_reported_x3dh(
+  user_id: string,
+  fingerprint: string,
+): number {
+  const fields = (browser_read(LAST_REPORTED_PREFIX + user_id) ?? "").split(
+    "|",
+  );
+
+  return fields[1] === fingerprint ? Number(fields[8] ?? 0) || 0 : 0;
+}
+
 export async function report_envelope_capability_if_due(
   user_id: string,
   force = false,
@@ -257,6 +281,7 @@ export async function report_envelope_capability_if_due(
     }
   };
 
+  const forgotten_before = forgotten_reports;
   const now = deps.now();
   const fingerprint =
     (await deps.identity_fingerprint().catch(() => null)) ?? "";
@@ -316,6 +341,8 @@ export async function report_envelope_capability_if_due(
     write(CLIENT_ID_KEY, client_id);
   }
 
+  if (x3dh_marker) note_account_bound_start(user_id);
+
   const result = await deps
     .post(
       client_id,
@@ -331,7 +358,7 @@ export async function report_envelope_capability_if_due(
     )
     .catch(() => null);
 
-  if (result?.success) {
+  if (result?.success && forgotten_before === forgotten_reports) {
     write(
       LAST_REPORTED_PREFIX + user_id,
       `${now}|${fingerprint}|${pq_fingerprint}|${pgp_external_marker}|${address_identity_marker}|${bound_marker}|${stored_key_marker}|${lane_marker}${x3dh_marker ? `|${x3dh_marker}` : ""}`,

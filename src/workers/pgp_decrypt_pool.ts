@@ -22,7 +22,6 @@ import type {
   pgp_decrypt_worker_request,
   pgp_decrypt_worker_response,
 } from "./pgp_decrypt_worker";
-
 import type { decrypted_message_result } from "@/services/crypto/key_manager_pgp_messages";
 
 import {
@@ -30,6 +29,7 @@ import {
   decrypt_message_with_any_key,
   type verifiable_decrypted_message,
 } from "@/services/crypto/key_manager_pgp";
+import { report_client_error } from "@/services/error_reporter";
 import { on_vault_cleared } from "@/services/crypto/memory_key_store";
 import {
   get_external_decryption_keys,
@@ -165,6 +165,12 @@ function handle_worker_failure(event: Event | ErrorEvent | MessageEvent): void {
       ? event.message
       : "pgp decrypt worker failed";
 
+  event.preventDefault();
+  report_client_error({
+    feature: "crypto_keys",
+    error_code: "decrypt_worker_failed",
+    severity: "warn",
+  });
   shutdown_pool(message);
 }
 

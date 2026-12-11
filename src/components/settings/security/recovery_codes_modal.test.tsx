@@ -145,7 +145,11 @@ vi.mock("@/services/crypto/key_manager_pgp_vault", async (import_original) => ({
         };
         const field = first === 600000 ? { vault_kdf_iterations: first } : {};
 
-        return { response: await send(sealed, field), sealed, iterations: first };
+        return {
+          response: await send(sealed, field),
+          sealed,
+          iterations: first,
+        };
       },
     }),
   ),
@@ -396,7 +400,10 @@ describe("RecoveryCodesModal", () => {
     on_saved.mockReset();
     mocked_vault.mockReturnValue(vault_fixture as never);
     mocked_get.mockResolvedValue({
-      data: { salt: btoa("0123456789abcdef0123456789abcdef"), totp_required: false },
+      data: {
+        salt: btoa("0123456789abcdef0123456789abcdef"),
+        totp_required: false,
+      },
     } as never);
     mocked_step_up.mockResolvedValue({
       data: {
@@ -408,10 +415,11 @@ describe("RecoveryCodesModal", () => {
     mocked_save.mockResolvedValue({ data: { success: true } } as never);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    vi.useRealTimers();
+    await wait_until(() => container.querySelector("input:disabled") === null);
     act(() => root.unmount());
     container.remove();
-    vi.useRealTimers();
   });
 
   it("asks to confirm before replacing an existing set", () => {
@@ -586,7 +594,10 @@ describe("RecoveryCodesModal", () => {
   it("asks for a 2FA code when the account requires it", async () => {
     vi.useRealTimers();
     mocked_get.mockResolvedValue({
-      data: { salt: btoa("0123456789abcdef0123456789abcdef"), totp_required: true },
+      data: {
+        salt: btoa("0123456789abcdef0123456789abcdef"),
+        totp_required: true,
+      },
     } as never);
     render_modal();
 
@@ -1262,10 +1273,10 @@ describe("RecoveryCodesModal", () => {
     } as never);
     mocked_archived_enabled.mockReturnValue(true);
     mocked_save.mockResolvedValue({
-        error: "pending",
-        status: 409,
-        server_code: "archived_key_sets_pending",
-      } as never);
+      error: "pending",
+      status: 409,
+      server_code: "archived_key_sets_pending",
+    } as never);
     render_modal();
 
     await submit_password("settings.recovery_codes_regenerate");
@@ -1760,9 +1771,7 @@ describe("RecoveryCodesModal", () => {
     for (const call of mocked_save.mock.calls) {
       const shares = call[3];
 
-      expect(
-        shares.map((share) => share.code_verifier),
-      ).toEqual(
+      expect(shares.map((share) => share.code_verifier)).toEqual(
         await Promise.all(
           codes.map(async (code, index) =>
             derive_code_verifier(
@@ -1906,12 +1915,17 @@ describe("RecoveryCodesModal", () => {
   const VECTOR_V1 = "XnL6tFV3TRwDPvUgnnpmj5DRZ1eIsfjyarnjpTeizpI=";
   const VECTOR_V2 = "lt7cv+lGceHuBtBcJAY2A+isJA4gKnKKIDpxk0j9Skk=";
 
-  async function open_totp_step(salt = btoa("0123456789abcdef0123456789abcdef")) {
+  async function open_totp_step(
+    salt = btoa("0123456789abcdef0123456789abcdef"),
+  ) {
     mocked_get.mockResolvedValue({
       data: { salt, totp_required: true, kdf_version: 2 },
     } as never);
     render_modal();
-    await submit_password("settings.recovery_codes_regenerate", VECTOR_PASSWORD);
+    await submit_password(
+      "settings.recovery_codes_regenerate",
+      VECTOR_PASSWORD,
+    );
     await wait_until(
       () => container.querySelector("#codes-totp-code") !== null,
     );
@@ -1933,7 +1947,10 @@ describe("RecoveryCodesModal", () => {
     } as never);
     render_modal();
 
-    await submit_password("settings.recovery_codes_regenerate", VECTOR_PASSWORD);
+    await submit_password(
+      "settings.recovery_codes_regenerate",
+      VECTOR_PASSWORD,
+    );
     await wait_until(() => mocked_step_up.mock.calls.length === 1);
 
     const sign_in_proof = await derive_sign_in_proof(
@@ -1956,7 +1973,10 @@ describe("RecoveryCodesModal", () => {
     } as never);
     render_modal();
 
-    await submit_password("settings.recovery_codes_regenerate", VECTOR_PASSWORD);
+    await submit_password(
+      "settings.recovery_codes_regenerate",
+      VECTOR_PASSWORD,
+    );
     await wait_until(() => mocked_step_up.mock.calls.length === 1);
 
     expect(mocked_step_up.mock.calls[0][0]).toBe(VECTOR_V1);

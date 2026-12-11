@@ -2104,6 +2104,7 @@ export class ApiClient {
       skip_upgrade_prompt = false,
       folder_unlock_token,
       request_priority,
+      silent_statuses,
       ...options
     } = config;
 
@@ -2686,6 +2687,10 @@ export class ApiClient {
           ) {
             await this.delay(retry_delay * (attempt + 1));
             continue;
+          }
+
+          if (silent_statuses?.includes(response.status)) {
+            return last_error;
           }
 
           const reported_feature = feature_of_endpoint(endpoint);
