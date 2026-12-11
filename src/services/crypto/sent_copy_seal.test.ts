@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
   capability_fetches: 0,
   sender_public_key: "" as string,
   store: new Map<string, unknown>(),
+  own_forms: [] as string[],
   saved_keys_unreadable: false,
 }));
 
@@ -63,6 +64,11 @@ vi.mock("@/services/crypto/encrypted_storage", async (import_original) => ({
   encrypted_delete: vi.fn(async (key: string) => {
     h.store.delete(key);
   }),
+}));
+
+vi.mock("@/services/send_private_bcc", async (import_original) => ({
+  ...(await import_original<Record<string, unknown>>()),
+  own_address_forms: async () => new Set(h.own_forms),
 }));
 
 vi.mock("@/services/api/client", () => ({
@@ -185,6 +191,7 @@ beforeEach(() => {
   h.capability_fetches = 0;
   h.sender_public_key = own_key.public_key;
   h.store.clear();
+  h.own_forms = [];
   h.saved_keys_unreadable = false;
   reset_storage_name_state();
   reset_contact_entry_state();
@@ -222,6 +229,7 @@ describe("seal_sent_envelope", () => {
     async (_label, saves_owner_key) => {
       const own_email = ENVELOPE.from.email;
 
+      h.own_forms = [own_email];
       expect(
         await check_and_pin_identity(
           own_email,
