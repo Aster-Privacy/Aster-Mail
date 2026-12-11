@@ -66,6 +66,8 @@ interface EmailDetailBodyProps {
   mail_item: MailItem | null;
   is_loading: boolean;
   error: string | null;
+  on_go_back?: () => void;
+  on_retry?: () => void;
   email_id?: string | null;
   is_offline_copy?: boolean;
   thread_messages: DecryptedThreadMessage[];
@@ -97,6 +99,8 @@ export function EmailDetailBody({
   mail_item,
   is_loading,
   error,
+  on_go_back = () => navigate(-1),
+  on_retry,
   email_id = null,
   is_offline_copy = false,
   thread_messages,
@@ -174,14 +178,26 @@ export function EmailDetailBody({
             <ExclamationCircleIcon className="w-7 h-7 sm:w-8 sm:h-8 text-red-500" />
           </div>
           <div className="text-center">
-            <h3 className="text-sm sm:text-base font-semibold mb-1 text-txt-primary">
-              {t("common.message_not_found" as TranslationKey)}
-            </h3>
+            {on_retry && (
+              <h3 className="text-sm sm:text-base font-semibold mb-1 text-txt-primary">
+                {t("common.couldnt_load" as TranslationKey)}
+              </h3>
+            )}
             <p className="text-xs sm:text-sm text-txt-muted">{error}</p>
           </div>
-          <Button onClick={() => navigate(-1)}>
-            {t("common.go_back" as TranslationKey)}
-          </Button>
+          <div className="flex items-center gap-2">
+            {on_retry && (
+              <Button onClick={on_retry}>
+                {t("common.retry" as TranslationKey)}
+              </Button>
+            )}
+            <Button
+              variant={on_retry ? "outline" : undefined}
+              onClick={on_go_back}
+            >
+              {t("common.go_back" as TranslationKey)}
+            </Button>
+          </div>
           <FailedOpenPendingReplies email_id={email_id} thread_token={null} />
         </div>
       ) : email ? (
@@ -468,9 +484,7 @@ export function EmailDetailBody({
               {t("common.decrypt_try_sign_out" as TranslationKey)}
             </p>
           </div>
-          <Button onClick={() => navigate(-1)}>
-            {t("auth.back_to_inbox")}
-          </Button>
+          <Button onClick={on_go_back}>{t("auth.back_to_inbox")}</Button>
         </div>
       ) : null}
     </div>

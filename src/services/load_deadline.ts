@@ -21,6 +21,7 @@
 export const THREAD_MESSAGE_DECRYPT_DEADLINE_MS = 12_000;
 export const VIEWER_LOAD_DEADLINE_MS = 15_000;
 export const PRELOAD_CLAIM_WAIT_MS = 2_500;
+export const VIEWER_AUTO_RETRY_DELAYS_MS = [1_000, 4_000];
 
 export function settle_within<T>(
   work: Promise<T>,

@@ -34,7 +34,10 @@ import {
 import { get_recipient_hint } from "@/stores/recipient_hint_store";
 import { get_mail_item } from "@/services/api/mail";
 import { is_offline_load_failure } from "@/components/email/hooks/offline_reopen";
-import { is_missing_mail_item } from "@/lib/stale_open_email";
+import {
+  is_missing_mail_item,
+  is_retryable_item_failure,
+} from "@/lib/stale_open_email";
 import {
   fetch_and_decrypt_thread_messages,
   fetch_and_decrypt_virtual_group,
@@ -93,6 +96,7 @@ import {
   arm_load_deadline,
   PRELOAD_CLAIM_WAIT_MS,
   settle_within,
+  VIEWER_AUTO_RETRY_DELAYS_MS,
 } from "@/services/load_deadline";
 import {
   claim_in_flight_preload,
@@ -101,6 +105,7 @@ import {
   preload_email_detail,
 } from "@/components/email/hooks/preload_cache";
 import { request_cache } from "@/services/api/request_cache";
+import { api_client } from "@/services/api/client";
 import { use_email_detail_actions } from "@/components/email/hooks/email_detail_actions";
 import { prefetch_attachment_meta } from "@/services/attachment_meta_cache";
 import { prefetch_attachment_previews } from "@/services/attachment_preview_cache";
@@ -150,6 +155,12 @@ export function use_email_detail_load() {
   }, [email_id]);
   const has_loaded_once = useRef(false);
   const tracked_email_id = useRef<string | undefined>(undefined);
+  const auto_retries_ref = useRef(0);
+  const auto_retry_timer_ref = useRef<
+    ReturnType<typeof setTimeout> | undefined
+  >(undefined);
+  const expired_seq_ref = useRef(0);
+  const fetch_email_ref = useRef<() => Promise<void>>(async () => {});
   const load_seq_ref = useRef(0);
   const [mail_item, set_mail_item] = useState<
     import("@/services/api/mail").MailItem | null
@@ -351,6 +362,23 @@ export function use_email_detail_load() {
   const leave_missing_email = useCallback(() => {
     if (is_popup_window) {
       window.close();
+
+      return;
+    }
+    navigate("/", { replace: true });
+  }, [navigate, is_popup_window]);
+  const leave_failed_email = useCallback(() => {
+    if (is_popup_window) {
+      window.close();
+
+      return;
+    }
+
+    const history_index = (window.history.state as { idx?: number } | null)
+      ?.idx;
+
+    if (typeof history_index === "number" && history_index > 0) {
+      navigate(-1);
 
       return;
     }
@@ -578,9 +606,48 @@ export function use_email_detail_load() {
     const my_seq = ++load_seq_ref.current;
     const is_stale = () => load_seq_ref.current !== my_seq;
 
+    clearTimeout(auto_retry_timer_ref.current);
     set_error(null);
 
     const is_new_open = tracked_email_id.current !== email_id;
+
+    if (is_new_open) {
+      auto_retries_ref.current = 0;
+    }
+
+    const opens_message = is_new_open || auto_retries_ref.current > 0;
+    const shows_nothing = () =>
+      is_new_open || shown_email_id_ref.current !== email_id;
+    const note_loaded = () => {
+      auto_retries_ref.current = 0;
+      set_error(null);
+    };
+    const schedule_auto_retry = (): boolean => {
+      const retry_delay = VIEWER_AUTO_RETRY_DELAYS_MS[auto_retries_ref.current];
+
+      if (
+        retry_delay === undefined ||
+        !shows_nothing() ||
+        expired_seq_ref.current === my_seq ||
+        navigator.onLine === false
+      ) {
+        return false;
+      }
+      auto_retries_ref.current += 1;
+      auto_retry_timer_ref.current = setTimeout(() => {
+        if (!is_stale()) void fetch_email_ref.current();
+      }, retry_delay);
+
+      return true;
+    };
+    const fail_load = (message: string, is_retryable: boolean) => {
+      if (is_retryable && schedule_auto_retry()) return;
+
+      if (opens_message) revert_user_opened_mail(email_id);
+      auto_retries_ref.current = 0;
+      if (shows_nothing()) set_error(message);
+      set_is_loading(false);
+    };
 
     if (is_new_open) {
       tracked_email_id.current = email_id;
@@ -607,6 +674,7 @@ export function use_email_detail_load() {
 
     if (cached && cached.conversation_grouping === current_grouping) {
       if (is_stale()) return;
+      note_loaded();
       set_mail_item(cached.mail_item);
       set_email(cached.email);
       set_thread_messages((prev) =>
@@ -800,6 +868,7 @@ export function use_email_detail_load() {
               labels: ["Draft"],
             };
 
+          note_loaded();
           set_email(decrypted);
           has_loaded_once.current = true;
 
@@ -819,7 +888,7 @@ export function use_email_detail_load() {
 
         if (is_stale()) return;
 
-        if (is_new_open) revert_user_opened_mail(email_id);
+        if (opens_message) revert_user_opened_mail(email_id);
 
         set_error(t("common.email_in_locked_folder"));
         set_is_loading(false);
@@ -829,9 +898,9 @@ export function use_email_detail_load() {
 
       if (is_stale()) return;
 
-      if (is_new_open) revert_user_opened_mail(email_id);
-
       if (is_missing_mail_item(response)) {
+        if (is_new_open && schedule_auto_retry()) return;
+        if (opens_message) revert_user_opened_mail(email_id);
         set_is_loading(false);
         leave_missing_email_ref.current();
 
@@ -839,10 +908,7 @@ export function use_email_detail_load() {
       }
 
       set_offline_id(is_offline_load_failure(response) ? email_id : null);
-      if (is_new_open || shown_email_id_ref.current !== email_id) {
-        set_error(response.error);
-      }
-      set_is_loading(false);
+      fail_load(response.error, is_retryable_item_failure(response));
 
       return;
     }
@@ -865,7 +931,7 @@ export function use_email_detail_load() {
 
             if (is_stale()) return;
 
-            if (is_new_open) revert_user_opened_mail(email_id);
+            if (opens_message) revert_user_opened_mail(email_id);
 
             set_error(t("common.email_in_locked_folder"));
             set_is_loading(false);
@@ -873,6 +939,12 @@ export function use_email_detail_load() {
             return;
           }
         }
+      }
+
+      if (response.data.payload_unavailable === true) {
+        fail_load(t("common.message_temporarily_unavailable"), true);
+
+        return;
       }
 
       set_mail_item(response.data);
@@ -1094,6 +1166,7 @@ export function use_email_detail_load() {
           };
 
         if (is_stale()) return;
+        note_loaded();
         set_email(decrypted);
 
         const single_message = build_single_thread_message(
@@ -1244,8 +1317,10 @@ export function use_email_detail_load() {
       if (!envelope && is_first_load) {
         if (is_stale()) return;
 
-        set_error(t("common.something_went_wrong_try_again"));
-        set_is_loading(false);
+        fail_load(
+          t("common.something_went_wrong_try_again"),
+          !are_keys_ready(),
+        );
 
         return;
       }
@@ -1279,11 +1354,18 @@ export function use_email_detail_load() {
   const fetch_email = useCallback(async () => {
     const pending = load_email();
     const my_seq = load_seq_ref.current;
-    const disarm_load_deadline = arm_load_deadline(() => {
-      if (load_seq_ref.current !== my_seq) return;
-      if (has_loaded_once.current || !is_loading_ref.current) return;
-      set_error(t("common.failed_to_load_email"));
-      set_is_loading(false);
+    let is_settled = false;
+    let disarm_load_deadline = () => {};
+
+    void api_client.wait_until_requests_flow().then(() => {
+      if (is_settled || load_seq_ref.current !== my_seq) return;
+      disarm_load_deadline = arm_load_deadline(() => {
+        if (load_seq_ref.current !== my_seq) return;
+        if (has_loaded_once.current || !is_loading_ref.current) return;
+        expired_seq_ref.current = my_seq;
+        set_error(t("common.failed_to_load_email"));
+        set_is_loading(false);
+      });
     });
 
     try {
@@ -1305,11 +1387,21 @@ export function use_email_detail_load() {
       }
       set_is_loading(false);
     } finally {
+      is_settled = true;
       disarm_load_deadline();
     }
 
     if (load_seq_ref.current === my_seq) set_pending_thread_count(0);
   }, [load_email, t]);
+
+  fetch_email_ref.current = fetch_email;
+
+  useEffect(() => () => clearTimeout(auto_retry_timer_ref.current), []);
+
+  const retry_load = useCallback(() => {
+    tracked_email_id.current = undefined;
+    void fetch_email_ref.current();
+  }, []);
 
   useEffect(() => {
     if (!email_id || offline_id !== email_id) return;
@@ -1388,5 +1480,8 @@ export function use_email_detail_load() {
     toggle_mobile_sidebar,
     actions,
     fetch_email,
+    retry_load:
+      error === t("common.email_in_locked_folder") ? undefined : retry_load,
+    leave_failed_email,
   };
 }

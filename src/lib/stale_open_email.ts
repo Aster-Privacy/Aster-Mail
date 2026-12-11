@@ -34,10 +34,28 @@ export function is_missing_mail_item(
   );
 }
 
+const RETRYABLE_ITEM_CODES = new Set([
+  "NETWORK_ERROR",
+  "TIMEOUT_ERROR",
+  "SERVER_ERROR",
+  "UNAUTHORIZED",
+]);
+const RETRYABLE_ITEM_STATUSES = new Set([408, 425, 429]);
+
+export function is_retryable_item_failure(
+  response: Pick<ApiResponse<unknown>, "code" | "status">,
+): boolean {
+  if (is_missing_mail_item(response)) return false;
+  if (response.code && RETRYABLE_ITEM_CODES.has(response.code)) return true;
+
+  return (
+    typeof response.status === "number" &&
+    (RETRYABLE_ITEM_STATUSES.has(response.status) || response.status >= 500)
+  );
+}
+
 export type WelcomeAutoOpen =
-  | { kind: "wait" }
-  | { kind: "open"; email_id: string }
-  | { kind: "none" };
+  { kind: "wait" } | { kind: "open"; email_id: string } | { kind: "none" };
 
 export function resolve_welcome_auto_open(
   subject_map: Record<string, string>,

@@ -217,6 +217,8 @@ export default function EmailDetailPage() {
               email={detail.email}
               email_id={detail.email_id}
               error={detail.error}
+              on_go_back={detail.leave_failed_email}
+              on_retry={detail.retry_load}
               is_offline_copy={detail.is_offline_copy}
               handle_edit_thread_draft={detail.handle_edit_thread_draft}
               handle_per_message_archive={detail.handle_per_message_archive}
