@@ -2159,6 +2159,12 @@ export const ja = {
       "{{email}} のアカウントキー: 以前は {{prior}}、現在は {{current}}。",
     key_trust_identity_key_detail:
       "{{email}} の ID キー: 以前は {{prior}}、現在は {{current}}。",
+    key_trust_unconfirmed_title: "暗号化鍵が未確認です",
+    key_trust_unconfirmed_message:
+      "このデバイスでは {{recipients}} の暗号化鍵がまだ確認されていません。続ける前に、別の方法で相手とフィンガープリントを照合してください。",
+    key_trust_unconfirmed_detail:
+      "{{email}} の現在のフィンガープリント: {{current}}。",
+    key_trust_unconfirmed_confirm: "鍵を信頼する",
     post_quantum_downgrade_title:
       "想定される耐量子鍵がない状態で送信しますか。",
     post_quantum_downgrade_message:
@@ -11603,6 +11609,8 @@ export const ja = {
       "メッセージのパスワードが弱すぎるため、メッセージは送信されませんでした。12 文字以上で、数字、記号、または大文字と小文字の両方を含めてください。",
     recipient_key_untrusted:
       "受信者の暗号鍵が変更されたため、メッセージは送信されませんでした。送信するには、別の方法で相手に変更を確認してから、「新しい鍵を信頼」を選択してください。",
+    recipient_key_unconfirmed:
+      "このデバイスで受信者の暗号化鍵が確認されていないため、メッセージは送信されませんでした。送信するには、もう一度試し、別の方法で相手とフィンガープリントを照合してから、「鍵を信頼する」を選択してください。",
     recipient_handshake_weaker:
       "受信者の暗号鍵の保護レベルが以前より低くなっているため、メッセージは送信されませんでした。相手に Aster を開くかアプリを更新するよう依頼してから、もう一度お試しください。",
     sent_copy_keys_missing:
@@ -12211,6 +12219,8 @@ export const ja = {
     access_unavailable: "この共有メールボックスは利用できなくなりました",
     member_key_untrusted:
       "メンバーの暗号化キーが変更されたか確認できなかったため、アクセスは更新されませんでした。続行するには、別の方法でそのメンバーと新しい鍵を確認し、そのメンバーとの会話で「新しい鍵を信頼」を選んでから、もう一度お試しください。",
+    member_key_unconfirmed:
+      "このデバイスでメンバーの暗号化鍵が確認されていないため、アクセス権は更新されませんでした。続けるには、もう一度試し、別の方法で相手とフィンガープリントを照合してから、「鍵を信頼する」を選択してください。",
     unknown_member_access:
       "ファミリープランの有効なメンバーではない人がこのメールボックスにアクセスできるため、鍵は更新されませんでした。Aster サポートにお問い合わせください。",
   },

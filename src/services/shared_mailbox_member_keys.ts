@@ -1,0 +1,59 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import { fetch_member_public_key } from "./crypto/shared_mailbox";
+import { confirm_unconfirmed_keys } from "./key_trust_consent";
+import { owner_key_pinned_before_send } from "./send_queue_recipients";
+import {
+  find_unconfirmed_contacts,
+  is_first_contact,
+} from "./unconfirmed_recipient_keys";
+
+import { get_active_translations } from "@/lib/i18n/translations";
+
+function member_key_unconfirmed_error(): Error {
+  return new Error(
+    get_active_translations().shared_mailboxes.member_key_unconfirmed,
+  );
+}
+
+export async function confirm_member_keys(emails: string[]): Promise<boolean> {
+  const result = await confirm_unconfirmed_keys(
+    await find_unconfirmed_contacts(emails, ""),
+  );
+
+  if (result === "unavailable") throw member_key_unconfirmed_error();
+
+  return result === "trusted";
+}
+
+export async function fetch_member_sealing_key(
+  username: string,
+  email: string,
+): Promise<string> {
+  const first_contact = await is_first_contact(email);
+  const public_key = await fetch_member_public_key(username, email);
+
+  if (!first_contact && !(await owner_key_pinned_before_send(email))) {
+    throw member_key_unconfirmed_error();
+  }
+
+  return public_key;
+}

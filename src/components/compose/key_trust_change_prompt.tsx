@@ -64,12 +64,19 @@ export function KeyTrustChangePrompt(): React.ReactElement {
   const missing = pending.filter((change) => change.missing);
   const own = pending.filter((change) => change.own && !change.missing);
   const changed = pending.filter(
-    (change) => !change.unreadable && !change.missing && !change.own,
+    (change) =>
+      !change.unreadable &&
+      !change.missing &&
+      !change.own &&
+      !change.unconfirmed,
   );
   const unread = pending.filter(
     (change) => change.unreadable && !change.missing && !change.own,
   );
+  const unconfirmed = pending.filter((change) => change.unconfirmed);
   const only_missing = missing.length > 0 && missing.length === pending.length;
+  const only_unconfirmed =
+    unconfirmed.length > 0 && unconfirmed.length === pending.length;
 
   const summary = [
     own.length > 0
@@ -80,6 +87,11 @@ export function KeyTrustChangePrompt(): React.ReactElement {
     changed.length > 0
       ? t("common.key_trust_change_message", {
           recipients: changed.map((change) => change.email).join(", "),
+        })
+      : "",
+    unconfirmed.length > 0
+      ? t("common.key_trust_unconfirmed_message", {
+          recipients: unconfirmed.map((change) => change.email).join(", "),
         })
       : "",
     unread.length > 0
@@ -102,7 +114,9 @@ export function KeyTrustChangePrompt(): React.ReactElement {
       confirm_text={t(
         missing.length > 0
           ? "common.key_trust_missing_confirm"
-          : "common.key_trust_change_confirm",
+          : only_unconfirmed
+            ? "common.key_trust_unconfirmed_confirm"
+            : "common.key_trust_change_confirm",
       )}
       confirm_variant="destructive"
       description={details ? `${summary} ${details}` : summary}
@@ -114,7 +128,9 @@ export function KeyTrustChangePrompt(): React.ReactElement {
       title={t(
         only_missing
           ? "common.key_trust_missing_title"
-          : "common.key_trust_change_title",
+          : only_unconfirmed
+            ? "common.key_trust_unconfirmed_title"
+            : "common.key_trust_change_title",
       )}
     />
   );

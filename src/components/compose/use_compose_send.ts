@@ -92,6 +92,7 @@ import {
   type SendActionContext,
 } from "@/components/compose/compose_send_actions";
 import { ensure_external_key_trust } from "@/services/key_trust_consent";
+import { carries_files } from "@/services/outgoing_files";
 import { save_failed_send_as_draft } from "@/components/compose/compose_failed_send_draft";
 import { attachments_to_draft_data } from "@/components/compose/compose_draft_helpers";
 import { sanitize_header_value } from "@/services/pgp_protected_mime";
@@ -873,6 +874,7 @@ export function use_compose_send({
         const mixed_consent = await ensure_post_quantum_consent(
           internal_recipients,
           email_data.sender_email || user?.email,
+          { has_attachments: carries_files(email_data) },
         );
 
         if (!mixed_consent.proceed) {
@@ -946,6 +948,7 @@ export function use_compose_send({
       const consent = await ensure_post_quantum_consent(
         all_recipients,
         email_data.sender_email || user?.email,
+        { has_attachments: carries_files(email_data) },
       );
 
       if (!consent.proceed) {

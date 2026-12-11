@@ -42,6 +42,7 @@ import {
   SELF_COPY_REQUIRED_CODE,
   SelfCopyRequiredError,
 } from "./send_private_bcc";
+import { attachment_first_contacts } from "./unconfirmed_recipient_keys";
 import { read_self_addresses } from "./own_address_registry";
 import { create_sent_envelope } from "./send_queue_envelope";
 import { build_sent_encryption_evidence } from "./crypto/sent_encryption_evidence";
@@ -194,6 +195,11 @@ async function execute_send_with_plans(
     inline_images.length > 0 ? recipient_body : email.body;
   const all_attachments = [...(email.attachments || []), ...inline_attachments];
 
+  const first_contacts =
+    all_attachments.length > 0
+      ? await attachment_first_contacts(all_recipients, sender_email)
+      : undefined;
+
   const attachment_plan =
     all_attachments.length > 0
       ? await plan_sealed_attachments(all_attachments)
@@ -325,6 +331,7 @@ async function execute_send_with_plans(
       client_copies !== undefined,
       attachment_plan?.session_keys,
       sender_email,
+      first_contacts,
     );
   }
 

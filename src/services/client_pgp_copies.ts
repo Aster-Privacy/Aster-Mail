@@ -35,6 +35,7 @@ import {
   type ProtectedMimeAttachment,
 } from "./pgp_protected_mime";
 import { build_signed_mime_payload } from "./send_queue_signed_mime";
+import { assert_owner_key_confirmed } from "./send_queue_recipients";
 import { create_error } from "./send_queue_types";
 import { is_listed_pgp_recipient } from "./recipient_lock_state";
 import {
@@ -283,7 +284,11 @@ async function assert_key_unchanged(
     );
   });
 
-  if (status !== "changed") return;
+  if (status !== "changed") {
+    await assert_owner_key_confirmed(recipient);
+
+    return;
+  }
 
   throw create_error(
     "encryption_failed",

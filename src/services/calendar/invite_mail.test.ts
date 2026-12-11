@@ -35,9 +35,20 @@ interface QueuedEmail {
 }
 
 const queue_email = vi.fn();
+const find_unconfirmed = vi.fn();
+const confirm_keys = vi.fn();
 
 vi.mock("@/services/send_queue", () => ({
   queue_email: (...args: unknown[]) => queue_email(...args),
+}));
+
+vi.mock("@/services/unconfirmed_recipient_keys", () => ({
+  find_unconfirmed_recipients: (...args: unknown[]) =>
+    find_unconfirmed(...args),
+}));
+
+vi.mock("@/services/key_trust_consent", () => ({
+  confirm_unconfirmed_keys: (...args: unknown[]) => confirm_keys(...args),
 }));
 
 const {
@@ -107,6 +118,12 @@ function decode(attachment: { data: ArrayBuffer }): string {
 }
 
 beforeEach(() => {
+  find_unconfirmed.mockReset();
+  find_unconfirmed.mockResolvedValue([]);
+  confirm_keys.mockReset();
+  confirm_keys.mockImplementation(async (addresses: string[]) =>
+    addresses.length === 0 ? "trusted" : "declined",
+  );
   queue_email.mockReset();
   queue_email.mockImplementation((email: QueuedEmail) => {
     queueMicrotask(() => email.on_complete());
@@ -161,7 +178,9 @@ describe("format_invite_range", () => {
   });
 
   it("falls back to the default locale for an invalid language tag", () => {
-    expect(() => format_invite_range(make_event(), "not a locale !!")).not.toThrow();
+    expect(() =>
+      format_invite_range(make_event(), "not a locale !!"),
+    ).not.toThrow();
   });
 });
 
@@ -308,6 +327,31 @@ describe("send_reply", () => {
     expect(ok).toBe(false);
     expect(queue_email).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["declined", false, 0],
+    ["unavailable", false, 0],
+    ["trusted", true, 1],
+  ])(
+    "asks about an unconfirmed organizer key and handles %s",
+    async (answer, sent, queued) => {
+      find_unconfirmed.mockResolvedValue([HOST.email]);
+      confirm_keys.mockResolvedValue(answer);
+
+      const ok = await send_reply({
+        event: make_event(),
+        organizer: HOST,
+        attendee: { email: GUEST.email },
+        response: "accepted",
+        t,
+        language: "en-US",
+      });
+
+      expect(confirm_keys).toHaveBeenCalledWith([HOST.email]);
+      expect(ok).toBe(sent);
+      expect(queue_email).toHaveBeenCalledTimes(queued);
+    },
+  );
 });
 
 describe("header safety", () => {

@@ -30,6 +30,7 @@ import {
 import type { UndoCancelResult } from "./undo_send_manager";
 import { get_or_create_thread_token } from "./thread_service";
 import { ensure_external_key_trust } from "./key_trust_consent";
+import { carries_files } from "./outgoing_files";
 import {
   describe_consent_block,
   ensure_post_quantum_consent,
@@ -370,6 +371,12 @@ export async function send_reply(
   const consent = await ensure_post_quantum_consent(
     [...recipients, ...(cc ?? []), ...(bcc ?? [])],
     params.sender_email || current_user_email,
+    {
+      has_attachments: carries_files({
+        body: params.message,
+        attachments: params.attachments,
+      }),
+    },
   );
 
   if (!consent.proceed) {
@@ -577,6 +584,12 @@ export async function send_forward(
       ...(params.bcc_recipients ?? []),
     ],
     params.sender_email,
+    {
+      has_attachments: carries_files({
+        body: full_body,
+        attachments: params.attachments,
+      }),
+    },
   );
 
   if (!consent.proceed) {
