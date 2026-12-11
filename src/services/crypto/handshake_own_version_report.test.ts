@@ -19,7 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { sha256 } from "@noble/hashes/sha2.js";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   owner: "user-1" as string | null,
@@ -34,7 +34,10 @@ vi.mock("@/services/crypto/memory_key_store", async (original) => ({
 }));
 
 import { report_envelope_capability_if_due } from "@/services/crypto/envelope_capability";
-import { is_account_bound_reported } from "@/services/crypto/handshake_keys/own_version_report";
+import {
+  is_account_bound_reported,
+  is_own_version_settled,
+} from "@/services/crypto/handshake_keys/own_version_report";
 
 function identity(fill: number): { public_key: string; fingerprint: string } {
   const point = new Uint8Array(65).fill(fill);
@@ -52,19 +55,24 @@ async function report(
   fingerprint: string,
   published: boolean,
   success = true,
+  until: Promise<void> = Promise.resolve(),
 ) {
   await report_envelope_capability_if_due(user_id, true, {
     now: () => Date.now(),
     new_client_id: () => "client",
     read: (key) => localStorage.getItem(key),
     write: (key, value) => localStorage.setItem(key, value),
-    post: async () => ({
-      success,
-      min_supported_marker: 4,
-      pq_hybrid_enabled: true,
-      identity_verified: true,
-      pq_identity_attested: true,
-    }),
+    post: async () => {
+      await until;
+
+      return {
+        success,
+        min_supported_marker: 4,
+        pq_hybrid_enabled: true,
+        identity_verified: true,
+        pq_identity_attested: true,
+      };
+    },
     platform: () => "web",
     identity_fingerprint: async () => fingerprint,
     pq_identity_fingerprint: async () => null,
@@ -79,6 +87,10 @@ beforeEach(() => {
   localStorage.clear();
   h.owner = "user-1";
   h.identity_public = own.public_key;
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("own account bound report", () => {
@@ -117,5 +129,30 @@ describe("own account bound report", () => {
     h.owner = "user-1";
     h.identity_public = null;
     expect(is_account_bound_reported()).toBe(false);
+  });
+});
+
+describe("own version that is settled", () => {
+  it("is open while the first week runs and no report went through", async () => {
+    h.owner = "user-first-week";
+    expect(is_own_version_settled()).toBe(false);
+
+    await report(h.owner, own.fingerprint, true);
+    expect(is_own_version_settled()).toBe(true);
+  });
+
+  it("counts the week from a failed account bound report", async () => {
+    const start = Date.now();
+
+    h.owner = "user-failed-report";
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await report(h.owner, own.fingerprint, true, false);
+    vi.setSystemTime(start + 8 * 24 * 60 * 60 * 1000);
+    expect(is_own_version_settled()).toBe(true);
+  });
+
+  it("is settled without an account in memory", () => {
+    h.owner = null;
+    expect(is_own_version_settled()).toBe(true);
   });
 });

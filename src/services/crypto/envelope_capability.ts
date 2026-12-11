@@ -25,6 +25,7 @@ import {
 } from "../api/sync_format_readiness";
 
 import { array_to_base64, base64_to_array } from "./base64";
+import { note_account_bound_start } from "./handshake_keys/account_bound_start";
 import { get_vault_from_memory } from "./memory_key_store";
 import { RECOVERY_LANE_CAPABILITY_VERSION } from "./ratchet_lane_key_store";
 import {
@@ -326,6 +327,8 @@ export async function report_envelope_capability_if_due(
     client_id = deps.new_client_id();
     write(CLIENT_ID_KEY, client_id);
   }
+
+  if (x3dh_marker) note_account_bound_start(user_id);
 
   const result = await deps
     .post(

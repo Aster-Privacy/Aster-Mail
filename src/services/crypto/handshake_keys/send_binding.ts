@@ -31,7 +31,7 @@ import {
 } from "../x3dh";
 import { verified_handshake_ceiling } from "../handshake_version_memory";
 
-import { is_account_bound_reported } from "./own_version_report";
+import { is_own_version_settled } from "./own_version_report";
 import {
   fingerprint_to_hex,
   own_owner_fingerprint,
@@ -140,7 +140,7 @@ export function send_handshake_ceiling(
     floor.x3dh_version,
     bundle,
     verified_by_pin,
-    is_account_bound_reported(),
+    is_own_version_settled(),
   );
 }
 

@@ -223,6 +223,22 @@ describe("capped bundle for an account bound contact", () => {
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
+  it("stays quiet only for a proven signing key while the own version is open", () => {
+    expect(verified_handshake_ceiling(PEER, 5, capped, true, false)).toBe(3);
+    expect(h.events).toEqual([]);
+
+    expect(
+      verified_handshake_ceiling(
+        PEER,
+        5,
+        { ...capped, signing_public_key: null },
+        true,
+        false,
+      ),
+    ).toBe(4);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
   it("keeps the floor for a bundle the pinned signature does not cover", () => {
     expect(verified_handshake_ceiling(PEER, 5, capped, false, true)).toBe(5);
     expect(

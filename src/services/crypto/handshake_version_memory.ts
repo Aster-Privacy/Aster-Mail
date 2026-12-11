@@ -112,7 +112,7 @@ export function verified_handshake_ceiling(
   remembered: number,
   bundle: PrekeyBundle,
   verified_by_pin: boolean,
-  own_report_account_bound: boolean,
+  own_version_settled: boolean,
 ): number {
   if (
     !verified_by_pin ||
@@ -122,7 +122,7 @@ export function verified_handshake_ceiling(
     return remembered;
   }
 
-  if (!own_report_account_bound && bundle.signing_public_key) {
+  if (!own_version_settled && bundle.signing_public_key) {
     return X3DH_VERSION_MAX;
   }
 

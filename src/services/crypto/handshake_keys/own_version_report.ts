@@ -23,6 +23,7 @@ import { get_vault_from_memory } from "../memory_key_store";
 import { capture_publish_owner } from "../publish_owner";
 import { X3DH_VERSION_ACCOUNT_BOUND } from "../x3dh";
 
+import { is_account_bound_starting } from "./account_bound_start";
 import { identity_marker } from "./bundle_signing";
 
 export function is_account_bound_reported(): boolean {
@@ -38,5 +39,19 @@ export function is_account_bound_reported(): boolean {
     );
   } catch {
     return false;
+  }
+}
+
+export function is_own_version_settled(): boolean {
+  try {
+    const user_id = capture_publish_owner();
+
+    return (
+      !user_id ||
+      is_account_bound_reported() ||
+      !is_account_bound_starting(user_id)
+    );
+  } catch {
+    return true;
   }
 }

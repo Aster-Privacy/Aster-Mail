@@ -30,6 +30,7 @@ import {
 } from "../address_sender_identity";
 import { is_handshake_v5_advertised } from "../crypto_enforcement_policy";
 import { get_vault_from_memory } from "../memory_key_store";
+import { capture_publish_owner } from "../publish_owner";
 import { sign_ratchet_prekey_bundle } from "../key_manager_pgp";
 import { load_openpgp } from "../openpgp_loader";
 import { select_published_signing_key } from "../published_signing_key";
@@ -41,6 +42,7 @@ import {
   type OneTimePrekeyKind,
 } from "../x3dh";
 
+import { note_account_bound_start } from "./account_bound_start";
 import { type RatchetPrekeyAccountKeys } from "./prekey_signed_text";
 
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -140,6 +142,14 @@ export async function owner_signing_key(
   return (await select_published_signing_key(vault)) ?? vault.identity_key;
 }
 
+function note_own_account_bound_start(): void {
+  try {
+    note_account_bound_start(capture_publish_owner() ?? "");
+  } catch {
+    return;
+  }
+}
+
 export async function sign_prekey_bundle_upload(
   vault: EncryptedVault,
   passphrase: string,
@@ -162,6 +172,8 @@ export async function sign_prekey_bundle_upload(
     : null;
 
   if (!signing_key) return { signature, account_fields: {} };
+
+  note_own_account_bound_start();
 
   return {
     signature,

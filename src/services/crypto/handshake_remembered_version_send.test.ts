@@ -35,6 +35,8 @@ const h = vi.hoisted(() => ({
   vault: null as unknown,
   bundle: null as unknown,
   owner_public_key: "",
+  owner: "user-1",
+  report_fails: false,
   store: new Map<string, unknown>(),
 }));
 
@@ -64,7 +66,7 @@ vi.mock("@/services/crypto/memory_key_store", () => ({
   on_vault_cleared: () => () => {},
   on_vault_stored: () => () => {},
   get_vault_account_epoch: () => 0,
-  get_vault_owner_id: () => "user-1",
+  get_vault_owner_id: () => h.owner,
   get_vault_from_memory: () =>
     h.vault && {
       data_kek: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
@@ -105,7 +107,11 @@ vi.mock("@/services/api/client", () => ({
         : { code: "NOT_FOUND" },
     ),
     put: vi.fn(async () => ({ data: { state_version: 1 } })),
-    post: vi.fn(async () => ({ data: { state_version: 1 } })),
+    post: vi.fn(async (url: string) =>
+      h.report_fails && url.endsWith("/envelope-capability")
+        ? { error: "Service unavailable", code: "SERVER_ERROR" }
+        : { data: { state_version: 1 } },
+    ),
     delete: vi.fn(async () => ({})),
   },
 }));
@@ -113,6 +119,7 @@ vi.mock("@/services/api/client", () => ({
 import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64, base64_to_array } from "@/services/crypto/base64";
+import { report_envelope_capability_if_due } from "@/services/crypto/envelope_capability";
 import {
   derive_bundle_signing_key,
   sign_one_time_prekey,
@@ -138,6 +145,7 @@ import {
 const OWN = "sender@astermail.org";
 const CONTACT = "recipient@astermail.org";
 const PASSWORD = "remembered-version-passphrase";
+const DAY = 24 * 60 * 60 * 1000;
 
 type Bundle = Record<string, unknown>;
 
@@ -210,13 +218,7 @@ async function send() {
   h.vault = own;
   h.owner_public_key = contact_pgp.public_key;
 
-  return encrypt_for_ratchet_recipient(
-    OWN,
-    CONTACT,
-    "recipient",
-    "hello",
-    own,
-  );
+  return encrypt_for_ratchet_recipient(OWN, CONTACT, "recipient", "hello", own);
 }
 
 async function pin_contact(seen: number) {
@@ -239,7 +241,7 @@ function note_own_report(version?: number) {
   );
 
   localStorage.setItem(
-    "astermail_envelope_capability_reported_user-1",
+    "astermail_envelope_capability_reported_" + h.owner,
     [Date.now(), marker, "", "1", "1", "1", "1", "1", version]
       .filter((part) => part !== undefined)
       .join("|"),
@@ -276,6 +278,8 @@ beforeEach(async () => {
   h.store.clear();
   localStorage.clear();
   clear_ratchet_verification_status();
+  h.owner = "user-1";
+  h.report_fails = false;
   own = await make_vault(own_pgp.secret_key);
   contact = await make_vault(contact_pgp.secret_key);
   contact_fields = await sign_upload(contact);
@@ -283,6 +287,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
 });
 
@@ -337,6 +342,73 @@ describe("contact with a remembered account bound version and no confirmed own r
       }
     },
   );
+});
+
+describe("contact served at version 4 while every own upload and report fails", () => {
+  async function fail_on_day(start: number, day: number) {
+    vi.setSystemTime(start + day * DAY);
+    await sign_upload(own);
+    expect(await report_envelope_capability_if_due(h.owner, true)).toBeNull();
+    drop_sessions();
+  }
+
+  it.each(["false", "true"])(
+    "stays quiet for seven days only with the switch set to %s",
+    async (enforced) => {
+      vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", enforced);
+      h.owner = `user-failing-${enforced}`;
+      h.report_fails = true;
+      await pin_contact(5);
+      h.bundle = served(contact, contact_fields, 4);
+
+      const start = Date.now();
+
+      vi.useFakeTimers({ toFake: ["Date"] });
+
+      for (const day of [0, 3, 6]) {
+        await fail_on_day(start, day);
+        expect((await send())?.pq_ciphertext).toBeDefined();
+        expect(get_peer_identity_event(CONTACT)).toBeNull();
+      }
+
+      await fail_on_day(start, 8);
+
+      if (enforced === "true") {
+        await expect(send()).rejects.toMatchObject({
+          name: "HandshakeFloorRefusedError",
+        });
+      } else {
+        expect((await send())?.pq_ciphertext).toBeDefined();
+      }
+
+      expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
+    },
+  );
+
+  it("shows nothing to an account whose reports go through", async () => {
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
+    h.owner = "user-healthy";
+    await pin_contact(5);
+
+    const start = Date.now();
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    h.bundle = served(contact, contact_fields, 4);
+    await sign_upload(own);
+    expect(await send()).not.toBeNull();
+
+    h.bundle = served(contact, contact_fields, 5, {
+      ec_one_time_prekey: await one_time_key(),
+    });
+
+    for (const day of [1, 8, 30]) {
+      vi.setSystemTime(start + day * DAY);
+      note_own_report(5);
+      drop_sessions();
+      expect((await send())?.x3dh_v).toBe(5);
+      expect(get_peer_identity_event(CONTACT)).toBeNull();
+    }
+  });
 });
 
 describe("contact with a remembered account bound version and a confirmed own report", () => {
