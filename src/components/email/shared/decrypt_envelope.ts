@@ -61,6 +61,7 @@ import { is_format_refused } from "@/services/format_retirement/record";
 import {
   drop_sender_verification,
   resolve_inline_pgp_sender_keys,
+  own_signature_check,
   settle_sender_verification,
   verify_with_sender_key_history,
 } from "@/services/crypto/sender_verification";
@@ -686,16 +687,10 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
 
             if (sender_keys.length > 0) {
               const sender_email = parsed.from.email;
-              const is_own_signature = async () => {
-                const own_keys =
-                  await derive_public_keys_from_private(envelope_keys);
-
-                return (
-                  own_keys.length > 0 &&
-                  (await first_pass.verify(own_keys)).verification ===
-                    "verified"
-                );
-              };
+              const is_own_signature = own_signature_check(
+                envelope_keys,
+                async (keys) => (await first_pass.verify(keys)).verification,
+              );
               const verification = await verify_with_sender_key_history(
                 sender_email,
                 sender_keys,

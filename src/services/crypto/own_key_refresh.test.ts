@@ -43,6 +43,9 @@ const state = vi.hoisted(() => ({
   epoch: 0,
   owner: "user-own-refresh" as string | null,
   gate: null as Promise<void> | null,
+  fails: false,
+  on_keys_read: null as (() => void) | null,
+  on_store: null as (() => void) | null,
 }));
 
 vi.mock("../api/client", () => ({
@@ -53,6 +56,7 @@ vi.mock("../api/client", () => ({
       const sealed = state.sealed;
 
       if (state.gate) await state.gate;
+      if (state.fails) return { error: "network" };
 
       return { data: { encrypted_vault: sealed, vault_nonce: "nonce" } };
     }),
@@ -80,8 +84,26 @@ vi.mock("./memory_key_store", () => ({
   store_vault_in_memory: vi.fn(async (vault: EncryptedVault) => {
     state.stored.push(vault);
     state.memory = vault;
+    state.on_store?.();
   }),
 }));
+
+vi.mock("./own_identity_keys", async (import_original) => {
+  const actual = await import_original<typeof import("./own_identity_keys")>();
+
+  return {
+    ...actual,
+    read_own_identity_keys: async (
+      ...args: Parameters<typeof actual.read_own_identity_keys>
+    ) => {
+      const own = await actual.read_own_identity_keys(...args);
+
+      state.on_keys_read?.();
+
+      return own;
+    },
+  };
+});
 
 import { read_own_identity_keys } from "./own_identity_keys";
 import {
@@ -90,9 +112,11 @@ import {
 } from "./own_key_refresh";
 import { pin_vault_generation } from "./vault_generation";
 import {
+  adopt_refreshed_vault,
   fetch_refreshed_vault,
   reset_vault_refresh_state,
 } from "./vault_refresh";
+import { with_vault_write_lock } from "./vault_write_lock";
 
 interface TestKey {
   privateKey: string;
@@ -190,6 +214,9 @@ beforeEach(() => {
   state.epoch = 0;
   state.owner = "user-own-refresh";
   state.gate = null;
+  state.fails = false;
+  state.on_keys_read = null;
+  state.on_store = null;
   state.memory = vault_at(5, "current-identity");
   pin_vault_generation("user-own-refresh", state.memory);
 });
@@ -378,6 +405,115 @@ describe("answers from an earlier request", () => {
   });
 });
 
+describe("requests that bring no vault", () => {
+  it("asks again after a failed request without repeating it at once", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
+    state.fails = true;
+
+    for (let index = 0; index < 5; index++) {
+      expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(false);
+    }
+
+    expect(state.requests).toBe(1);
+
+    state.fails = false;
+    vi.setSystemTime(Date.now() + 10 * 60 * 1000);
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(true);
+    expect(state.requests).toBe(2);
+    expect(state.stored).toHaveLength(1);
+  });
+});
+
+describe("session changes while a copy is taken over", () => {
+  const saved_copy = "astermail_encrypted_vault_user-own-refresh";
+
+  it("stores nothing when the session ends while own keys are compared", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
+
+    const refreshed = await fetch_refreshed_vault();
+
+    state.on_keys_read = () => {
+      state.epoch++;
+    };
+
+    expect(await adopt_refreshed_vault(refreshed!)).toBe(false);
+    expect(state.stored).toHaveLength(0);
+    expect(localStorage.getItem(saved_copy)).toBeNull();
+  });
+
+  it("stores nothing when the session locks while own keys are compared", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
+
+    const refreshed = await fetch_refreshed_vault();
+
+    state.on_keys_read = () => {
+      state.passphrase = null;
+    };
+
+    expect(await adopt_refreshed_vault(refreshed!)).toBe(false);
+    expect(state.stored).toHaveLength(0);
+    expect(localStorage.getItem(saved_copy)).toBeNull();
+  });
+
+  it("saves no copy when the session ends while the vault is stored", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
+
+    const refreshed = await fetch_refreshed_vault();
+
+    state.on_store = () => {
+      state.epoch++;
+    };
+
+    expect(await adopt_refreshed_vault(refreshed!)).toBe(false);
+    expect(localStorage.getItem(saved_copy)).toBeNull();
+  });
+
+  it("stores nothing when the session ends while another vault write runs", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
+
+    const refreshed = await fetch_refreshed_vault();
+    let finish_write = () => {};
+    let mark_started = () => {};
+    const write_started = new Promise<void>((resolve) => {
+      mark_started = resolve;
+    });
+    const other_write = with_vault_write_lock(
+      () =>
+        new Promise<void>((resolve) => {
+          finish_write = resolve;
+          mark_started();
+        }),
+    );
+    const adopted = adopt_refreshed_vault(refreshed!);
+
+    await write_started;
+    state.epoch++;
+    finish_write();
+    await other_write;
+
+    expect(await adopted).toBe(false);
+    expect(state.stored).toHaveLength(0);
+    expect(localStorage.getItem(saved_copy)).toBeNull();
+  });
+
+  it("saves the copy when the session stays the same", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
+
+    expect(await adopt_refreshed_vault((await fetch_refreshed_vault())!)).toBe(
+      true,
+    );
+    expect(localStorage.getItem(saved_copy)).not.toBeNull();
+  });
+});
+
 describe("account changes", () => {
   it("stores nothing when the account changes during the request", async () => {
     const open = gate();
@@ -396,25 +532,6 @@ describe("account changes", () => {
     expect(await pending).toBe(false);
     expect(state.stored).toHaveLength(0);
     expect(state.memory?.identity_key).toBe(other_key.privateKey);
-  });
-
-  it("lets the next account ask after the first one used every attempt", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    state.server_vault = vault_at(2, "old-identity");
-
-    for (let index = 0; index < 20; index++) {
-      vi.setSystemTime(Date.now() + 60 * 60 * 1000);
-      await refresh_own_keys_once(`served-${index}`);
-    }
-
-    expect(state.requests).toBe(16);
-
-    state.epoch++;
-    vi.setSystemTime(Date.now() + 60 * 60 * 1000);
-    serve(vault_at(6, "new-identity"));
-
-    expect(await refresh_own_keys_once("served-next")).toBe(true);
-    expect(state.requests).toBe(17);
   });
 
   it("lets the next account ask after the saved attempts are cleared", async () => {

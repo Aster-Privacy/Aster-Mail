@@ -21,61 +21,52 @@
 import { get_vault_account_epoch, is_vault_owned_by } from "./memory_key_store";
 import {
   adopt_refreshed_vault,
+  count_served_vaults,
   fetch_refreshed_vault,
-  last_vault_answer_at,
 } from "./vault_refresh";
 
 const MAX_REFRESH_ATTEMPTS = 16;
 
 const attempts = new Map<string, Promise<boolean>>();
-let attempts_epoch = -1;
 
 export function reset_own_key_refresh_state(): void {
   attempts.clear();
 }
 
-async function refresh_own_keys(): Promise<{
+async function refresh_own_keys(epoch: number): Promise<{
   adopted: boolean;
   answered: boolean;
 }> {
-  const asked_at = Date.now();
-  const epoch = get_vault_account_epoch();
+  const served_before = count_served_vaults();
   let adopted = false;
 
   try {
     const refreshed = await fetch_refreshed_vault();
 
-    if (refreshed) {
-      adopted = await adopt_refreshed_vault(
-        refreshed,
-        () =>
-          get_vault_account_epoch() === epoch &&
-          is_vault_owned_by(refreshed.user_id),
-      );
+    if (
+      refreshed &&
+      get_vault_account_epoch() === epoch &&
+      is_vault_owned_by(refreshed.user_id)
+    ) {
+      adopted = await adopt_refreshed_vault(refreshed);
     }
   } catch {
     adopted = false;
   }
 
-  return { adopted, answered: last_vault_answer_at() >= asked_at };
+  return { adopted, answered: count_served_vaults() > served_before };
 }
 
 export function refresh_own_keys_once(
   served_fingerprint: string,
 ): Promise<boolean> {
   const epoch = get_vault_account_epoch();
-
-  if (epoch !== attempts_epoch) {
-    attempts.clear();
-    attempts_epoch = epoch;
-  }
-
   const known = attempts.get(served_fingerprint);
 
   if (known) return known;
   if (attempts.size >= MAX_REFRESH_ATTEMPTS) return Promise.resolve(false);
 
-  const attempt: Promise<boolean> = refresh_own_keys().then((result) => {
+  const attempt: Promise<boolean> = refresh_own_keys(epoch).then((result) => {
     if (!result.answered && attempts.get(served_fingerprint) === attempt) {
       attempts.delete(served_fingerprint);
     }

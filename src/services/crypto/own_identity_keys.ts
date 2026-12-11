@@ -21,6 +21,8 @@
 import { type EncryptedVault } from "./key_manager";
 import { load_openpgp } from "./openpgp_loader";
 
+const CREATION_CLOCK_TOLERANCE_MS = 5 * 60 * 1000;
+
 type OwnKeySource = Pick<EncryptedVault, "identity_key" | "previous_keys">;
 
 export interface OwnIdentityKeys {
@@ -41,6 +43,7 @@ export async function read_own_identity_keys(
   if (!vault?.identity_key) return own;
 
   const openpgp = await load_openpgp();
+  const latest_accepted = Date.now() + CREATION_CLOCK_TOLERANCE_MS;
   let newest_created = 0;
 
   try {
@@ -64,7 +67,7 @@ export async function read_own_identity_keys(
 
       own.fingerprints.add(fingerprint);
 
-      if (created > newest_created) {
+      if (created > newest_created && created <= latest_accepted) {
         newest_created = created;
         own.current = fingerprint;
         own.public_key = key.toPublic().armor();

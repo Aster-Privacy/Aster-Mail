@@ -44,7 +44,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
 }));
 
 vi.mock("@/services/crypto/vault_refresh", () => ({
-  last_vault_answer_at: () => Date.now(),
+  count_served_vaults: () => h.vault_requests,
   fetch_refreshed_vault: async () => {
     h.vault_requests++;
 

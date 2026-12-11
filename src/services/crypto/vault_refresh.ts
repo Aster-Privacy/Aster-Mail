@@ -23,6 +23,7 @@ import { get_current_account } from "../account_manager";
 
 import { decrypt_vault, type EncryptedVault } from "./key_manager";
 import {
+  get_vault_account_epoch,
   get_vault_from_memory,
   get_passphrase_from_memory,
   store_vault_in_memory,
@@ -54,6 +55,7 @@ let last_failure_at = 0;
 let last_result: RefreshedVault | null = null;
 let adopted_encrypted_vault: string | null = null;
 let in_flight: Promise<RefreshedVault | null> | null = null;
+let served_vault_count = 0;
 
 export function reset_vault_refresh_state(): void {
   last_success_at = 0;
@@ -63,8 +65,8 @@ export function reset_vault_refresh_state(): void {
   in_flight = null;
 }
 
-export function last_vault_answer_at(): number {
-  return Math.max(last_success_at, last_failure_at);
+export function count_served_vaults(): number {
+  return served_vault_count;
 }
 
 export async function fetch_refreshed_vault(): Promise<RefreshedVault | null> {
@@ -120,6 +122,8 @@ async function run(): Promise<RefreshedVault | null> {
 
       return last_result;
     }
+
+    served_vault_count += 1;
 
     const new_recovery = server_reports_new_recovery(
       user_id,
@@ -210,20 +214,37 @@ async function compare_own_keys(
     : "unrelated";
 }
 
+function read_session(): { epoch: number; passphrase: string } | null {
+  try {
+    const passphrase = get_passphrase_from_memory();
+
+    return passphrase ? { epoch: get_vault_account_epoch(), passphrase } : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function adopt_refreshed_vault(
   refreshed: RefreshedVault,
-  still_wanted?: () => boolean,
 ): Promise<boolean> {
   if (adopted_encrypted_vault === refreshed.encrypted_vault) return true;
 
+  const started = read_session();
+
+  if (!started) return false;
+
+  const { epoch, passphrase } = started;
+  const is_same_session = () => {
+    const session = read_session();
+
+    return session?.epoch === epoch && session.passphrase === passphrase;
+  };
+
   return with_vault_write_lock(async () => {
+    if (!is_same_session()) return false;
     if (adopted_encrypted_vault === refreshed.encrypted_vault) return true;
 
     try {
-      const passphrase = get_passphrase_from_memory();
-
-      if (!passphrase) return false;
-
       if (is_rolled_back_vault(refreshed.user_id, refreshed.vault)) {
         return false;
       }
@@ -233,6 +254,7 @@ export async function adopt_refreshed_vault(
       if (current && vaults_carry_the_same_identity(current, refreshed.vault)) {
         const own_keys = await compare_own_keys(current, refreshed.vault);
 
+        if (!is_same_session()) return false;
         if (own_keys === "unrelated") return false;
 
         if (own_keys === "held") {
@@ -242,13 +264,13 @@ export async function adopt_refreshed_vault(
         }
       }
 
-      if (still_wanted && !still_wanted()) return false;
-
       await store_vault_in_memory(
         carry_displaced_ratchet_keys(refreshed.vault, current),
         passphrase,
         refreshed.user_id,
       );
+
+      if (!is_same_session()) return false;
 
       try {
         localStorage.setItem(

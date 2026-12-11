@@ -20,7 +20,9 @@
 //
 import { type EncryptedVault } from "./key_manager";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
+import { get_vault_from_memory } from "./memory_key_store";
 import { read_own_identity_keys } from "./own_identity_keys";
+import { refresh_own_keys_once } from "./own_key_refresh";
 import {
   owner_key_fingerprint,
   read_recipient_pins,
@@ -60,23 +62,37 @@ async function refresh_own_identity_pins(
   vault: EncryptedVault,
   commit: boolean,
 ): Promise<BundleVerification> {
-  const own = await read_own_identity_keys(vault);
-  const served = verification.owner_public_key;
-
-  if (!own.public_key) return verification;
-  if (served && (await owner_key_fingerprint(served)) !== own.current)
-    return verification;
-
+  const served = verification.owner_public_key
+    ? await owner_key_fingerprint(verification.owner_public_key)
+    : null;
   const pins = await read_recipient_pins(pin_id);
+  const pinned = pins.owner_fingerprint;
+  let own = await read_own_identity_keys(vault);
 
-  if (
-    pins.health !== "settled" ||
-    !pins.owner_fingerprint ||
-    !own.fingerprints.has(pins.owner_fingerprint)
-  )
-    return verification;
+  if (pins.health !== "settled" || !own.public_key) return verification;
+  if (pinned && !own.fingerprints.has(pinned)) return verification;
 
-  if (commit)
+  if (served && served !== own.current) {
+    if (!pinned || !(await refresh_own_keys_once(served))) return verification;
+
+    const renewed = get_vault_from_memory();
+
+    if (!renewed || !is_own_published_bundle(bundle, renewed))
+      return verification;
+
+    own = await read_own_identity_keys(renewed);
+
+    if (
+      served !== own.current ||
+      !own.public_key ||
+      !own.fingerprints.has(pinned)
+    )
+      return verification;
+  }
+
+  if (!pinned && (!served || pins.identity_fingerprint)) return verification;
+
+  if (pinned && commit)
     await trust_recipient_keys(
       pin_id,
       bundle.kem_identity_key,

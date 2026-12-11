@@ -51,6 +51,7 @@ vi.mock("./key_manager", () => ({
 
 vi.mock("./memory_key_store", () => ({
   get_passphrase_from_memory: () => "pass",
+  get_vault_account_epoch: () => 0,
   get_vault_from_memory: () => state.memory,
   store_vault_in_memory: vi.fn(async (vault: EncryptedVault) => {
     state.stored.push(vault);

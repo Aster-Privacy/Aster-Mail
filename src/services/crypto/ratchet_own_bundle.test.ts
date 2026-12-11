@@ -27,10 +27,22 @@ import * as openpgp from "openpgp";
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   owner_pin_unreadable: false,
+  memory: null as unknown,
+  refresh: async (_served: string): Promise<boolean> => false,
+  refreshes: [] as string[],
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
   get_derived_encryption_key: () => new Uint8Array(32).fill(7),
+  get_vault_from_memory: () => h.memory,
+}));
+
+vi.mock("@/services/crypto/own_key_refresh", () => ({
+  refresh_own_keys_once: async (served: string) => {
+    h.refreshes.push(served);
+
+    return h.refresh(served);
+  },
 }));
 
 vi.mock("@/services/crypto/encrypted_storage", async () => ({
@@ -219,6 +231,30 @@ async function expect_unchanged(peer: string): Promise<void> {
   }
 }
 
+async function expect_nothing_saved(peer: string): Promise<void> {
+  await pins_of(peer);
+
+  const saved = stored();
+
+  for (const verification of every_verification()) {
+    const settled = await settle_own_bundle(
+      peer,
+      OWN_BUNDLE,
+      verification,
+      own_vault(),
+    );
+
+    expect(is_bundle_untrusted(settled)).toBe(
+      verification.owner_public_key !== own.publicKey,
+    );
+    expect(stored()).toBe(saved);
+  }
+}
+
+function first_key_vault(): EncryptedVault {
+  return { ...own_vault(), identity_key: previous_own.privateKey };
+}
+
 async function pin_own(peer: string, owner_public_key: string): Promise<void> {
   await check_and_pin_identity(peer, STALE_IDENTITY);
   await check_owner_key_pin(peer, owner_public_key);
@@ -247,6 +283,9 @@ beforeAll(async () => {
 beforeEach(() => {
   h.store.clear();
   h.owner_pin_unreadable = false;
+  h.memory = null;
+  h.refresh = async () => false;
+  h.refreshes = [];
   reset_storage_name_state();
   reset_contact_entry_state();
   clear_ratchet_verification_status();
@@ -280,16 +319,27 @@ describe("own bundle handling for a contact", () => {
     expect((await pins_of(CONTACT)).owner).toBeNull();
   });
 
-  it("leaves a contact with only a verified mark unchanged", async () => {
+  it("saves nothing for a contact with only a verified mark", async () => {
     await mark_hand_verified(CONTACT);
 
-    await expect_unchanged(CONTACT);
+    await expect_nothing_saved(CONTACT);
   });
 
-  it("pins nothing for an address this device has never pinned", async () => {
-    await expect_unchanged(CONTACT);
+  it("saves nothing for an address this device has never pinned", async () => {
+    await expect_nothing_saved(CONTACT);
 
     expect(await pins_of(CONTACT)).toEqual({ identity: null, owner: null });
+  });
+
+  it("leaves a pinned contact unchanged when own keys are served for it", async () => {
+    await check_and_pin_identity(CONTACT, CONTACT_IDENTITY, true);
+    await check_owner_key_pin(CONTACT, contact_public);
+    h.memory = own_vault();
+    h.refresh = async () => true;
+
+    await expect_unchanged(CONTACT);
+
+    expect(h.refreshes).toHaveLength(0);
   });
 
   it("leaves an address unchanged when its owner pin cannot be read", async () => {
@@ -365,6 +415,78 @@ describe("own bundle handling for an own address", () => {
     expect(is_bundle_untrusted(settled)).toBe(false);
     expect(settled.accepted_by_user).toBe(true);
     await expect_current_own_pins(ME);
+  });
+
+  it("accepts the current own key for an own address without a saved pin", async () => {
+    await pins_of(ME);
+
+    const saved = stored();
+    const settled = await settle_own_bundle(
+      ME,
+      OWN_BUNDLE,
+      untrusted(own.publicKey, "tampered"),
+      own_vault(),
+    );
+
+    expect(is_bundle_untrusted(settled)).toBe(false);
+    expect(stored()).toBe(saved);
+    expect(h.refreshes).toHaveLength(0);
+  });
+
+  it("settles onto an own key that a refresh of the saved keys brings", async () => {
+    await pin_own(ME, previous_own.publicKey);
+    h.refresh = async () => {
+      h.memory = own_vault();
+
+      return true;
+    };
+
+    const settled = await settle_own_bundle(
+      ME,
+      OWN_BUNDLE,
+      untrusted(own.publicKey),
+      first_key_vault(),
+    );
+
+    expect(is_bundle_untrusted(settled)).toBe(false);
+    expect(h.refreshes).toHaveLength(1);
+    await expect_current_own_pins(ME);
+  });
+
+  it("stays untrusted when a refresh does not bring the served key", async () => {
+    await pin_own(ME, previous_own.publicKey);
+
+    const before = await pins_of(ME);
+
+    for (const refresh of [
+      async () => false,
+      async () => {
+        h.memory = first_key_vault();
+
+        return true;
+      },
+      async () => {
+        h.memory = { ...own_vault(), ratchet_identity_public: STALE_IDENTITY };
+
+        return true;
+      },
+    ]) {
+      h.memory = null;
+      h.refresh = refresh;
+
+      const verification = untrusted(own.publicKey);
+
+      expect(
+        await settle_own_bundle(
+          ME,
+          OWN_BUNDLE,
+          verification,
+          first_key_vault(),
+        ),
+      ).toBe(verification);
+    }
+
+    expect(await pins_of(ME)).toEqual(before);
   });
 
   it("never pins an owner key other than the current own key", async () => {

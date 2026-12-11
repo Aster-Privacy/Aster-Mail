@@ -81,6 +81,28 @@ describe("read_own_identity_keys", () => {
     expect(own.fingerprints.size).toBe(3);
   });
 
+  it("keeps the first key beside a key dated later than now", async () => {
+    const day = 24 * 60 * 60 * 1000;
+    const later = await make_key(new Date(Date.now() + 30 * day));
+    const own = await read_own_identity_keys({
+      identity_key: renewed.privateKey,
+      previous_keys: [later.privateKey, first.privateKey],
+    });
+
+    expect(own.current).toBe(await fingerprint_of(renewed));
+    expect(own.fingerprints.has(await fingerprint_of(later))).toBe(true);
+  });
+
+  it("names a newer key dated within the clock tolerance", async () => {
+    const near = await make_key(new Date(Date.now() + 60 * 1000));
+    const own = await read_own_identity_keys({
+      identity_key: renewed.privateKey,
+      previous_keys: [near.privateKey],
+    });
+
+    expect(own.current).toBe(await fingerprint_of(near));
+  });
+
   it("keeps the first key when another key is equally new", async () => {
     const own = await read_own_identity_keys({
       identity_key: first.privateKey,

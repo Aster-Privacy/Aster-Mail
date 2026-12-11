@@ -26,6 +26,7 @@ import {
   is_internal_email,
 } from "@/services/api/keys";
 import { is_recipient_controlled_key } from "@/services/opportunistic_key_trust";
+import { derive_public_keys_from_private } from "@/services/crypto/key_manager_pgp_messages";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { read_own_identity_keys } from "@/services/crypto/own_identity_keys";
 import { refresh_own_keys_once } from "@/services/crypto/own_key_refresh";
@@ -168,6 +169,17 @@ async function is_own_sender(
   } catch {
     return false;
   }
+}
+
+export function own_signature_check<Status extends string>(
+  own_private_keys: string[],
+  verify: (keys: string[]) => Promise<Status>,
+): () => Promise<boolean> {
+  return async () => {
+    const own_keys = await derive_public_keys_from_private(own_private_keys);
+
+    return own_keys.length > 0 && (await verify(own_keys)) === "verified";
+  };
 }
 
 export async function verify_with_sender_key_history<Status extends string>(
