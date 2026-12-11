@@ -683,26 +683,28 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
 
             if (sender_keys.length > 0) {
               const sender_email = parsed.from.email;
+              const is_own_signature = async () => {
+                const own_keys =
+                  await derive_public_keys_from_private(envelope_keys);
+
+                return (
+                  own_keys.length > 0 &&
+                  (await first_pass.verify(own_keys)).verification ===
+                    "verified"
+                );
+              };
               const verification = await verify_with_sender_key_history(
                 sender_email,
                 sender_keys,
                 async (keys) => (await first_pass.verify(keys)).verification,
+                is_own_signature,
               );
 
               parsed.sender_verification = await settle_sender_verification(
                 sender_email,
                 sender_keys,
                 verification,
-                async () => {
-                  const own_keys =
-                    await derive_public_keys_from_private(envelope_keys);
-
-                  return (
-                    own_keys.length > 0 &&
-                    (await first_pass.verify(own_keys)).verification ===
-                      "verified"
-                  );
-                },
+                is_own_signature,
               );
             } else {
               parsed.sender_verification = "no_keys";

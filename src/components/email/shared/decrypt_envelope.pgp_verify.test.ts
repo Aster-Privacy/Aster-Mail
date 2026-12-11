@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
   previous_sender_keys: new Map<string, string[]>(),
   pin_status: "ok" as "first" | "ok" | "changed" | "unknown",
   pin_checks: [] as string[],
+  pinned: null as { fingerprint: string; conflict: boolean } | null,
   identity_events: [] as string[],
 }));
 
@@ -38,6 +39,7 @@ vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
 
     return h.pin_status;
   },
+  lookup_owner_key_pin: async () => h.pinned,
 }));
 
 vi.mock(
@@ -155,6 +157,12 @@ async function encrypt_to_own(
   })) as string;
 }
 
+async function fingerprint_of(key: TestKey): Promise<string> {
+  return (await openpgp.readKey({ armoredKey: key.public_key }))
+    .getFingerprint()
+    .toLowerCase();
+}
+
 async function open(armored: string) {
   return decrypt_mail_envelope<{
     subject?: string;
@@ -180,6 +188,7 @@ beforeEach(() => {
   h.passphrase = PASSPHRASE;
   h.pin_status = "ok";
   h.pin_checks = [];
+  h.pinned = null;
   h.identity_events = [];
   vi.restoreAllMocks();
 });
@@ -460,7 +469,7 @@ describe("decrypt_mail_envelope pgp signature verification", () => {
     expect(opened?.sender_verification).toBeUndefined();
   });
 
-  it("verifies a copy signed by a key the sender rotated to", async () => {
+  it("does not verify a copy signed by a key the sender no longer publishes", async () => {
     const email = next_sender(other_key.public_key);
 
     h.previous_sender_keys.set(email, [rotated_key.public_key]);
@@ -469,8 +478,46 @@ describe("decrypt_mail_envelope pgp signature verification", () => {
       await encrypt_to_own(envelope_for(email), rotated_key),
     );
 
+    expect(opened?.subject).toBe("Signed copy");
+    expect(opened?.sender_verification).toBe("no_keys");
+  });
+
+  it("does not verify your own copy shown as from a contact", async () => {
+    h.pin_status = "changed";
+    h.pinned = {
+      fingerprint: await fingerprint_of(other_key),
+      conflict: false,
+    };
+
+    const email = next_sender(own_key.public_key);
+    const opened = await open(
+      await encrypt_to_own(envelope_for(email), own_key),
+    );
+
+    expect(opened?.subject).toBe("Signed copy");
+    expect(opened?.sender_verification).toBe("no_keys");
+  });
+
+  it("keeps your own sent copy verified after your key changes", async () => {
+    h.vault = {
+      identity_key: rotated_key.private_key,
+      previous_keys: [own_key.private_key],
+      signed_prekey: "",
+      signed_prekey_private: "",
+      recovery_codes: [],
+    };
+    h.pin_status = "changed";
+    h.pinned = { fingerprint: await fingerprint_of(own_key), conflict: false };
+
+    const email = next_sender(rotated_key.public_key);
+
+    h.previous_sender_keys.set(email, [own_key.public_key]);
+
+    const opened = await open(
+      await encrypt_to_own(envelope_for(email), own_key),
+    );
+
     expect(opened?.sender_verification).toBe("verified");
-    expect(h.pin_checks).toEqual([email]);
   });
 
   it("flags a copy signed by a key outside the sender's key history", async () => {

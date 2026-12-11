@@ -768,6 +768,14 @@ async function judge_sender_signature(
 
     if (sender_keys.length === 0) return "no_keys";
 
+    const is_own_signature = async () => {
+      const own_keys = await derive_public_keys_from_private(own_private_keys);
+
+      return (
+        own_keys.length > 0 && (await evidence.verify(own_keys)) === "verified"
+      );
+    };
+
     return await settle_sender_verification(
       sender_email,
       sender_keys,
@@ -775,16 +783,9 @@ async function judge_sender_signature(
         sender_email,
         sender_keys,
         evidence.verify,
+        is_own_signature,
       ),
-      async () => {
-        const own_keys =
-          await derive_public_keys_from_private(own_private_keys);
-
-        return (
-          own_keys.length > 0 &&
-          (await evidence.verify(own_keys)) === "verified"
-        );
-      },
+      is_own_signature,
     );
   } catch {
     return "unknown";
