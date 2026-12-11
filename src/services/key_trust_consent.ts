@@ -38,7 +38,6 @@ import {
 } from "./crypto/ratchet_identity_pin";
 import {
   RecipientKeysChangedError,
-  base64_to_hex,
   describe_recipient_identity_change,
   trust_recipient_identity,
   type RecipientKeyFingerprint,
