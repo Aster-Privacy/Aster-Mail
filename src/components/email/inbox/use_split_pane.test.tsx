@@ -28,6 +28,18 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { resolve_list_width, use_split_pane } from "./use_split_pane";
 
+const runtime = vi.hoisted(() => ({ desktop: false, platform: "unknown" }));
+
+vi.mock("@/native/invoke_bridge", async (original) => ({
+  ...(await original<typeof import("@/native/invoke_bridge")>()),
+  is_desktop: () => runtime.desktop,
+}));
+
+vi.mock("@/lib/utils", async (original) => ({
+  ...(await original<typeof import("@/lib/utils")>()),
+  detect_platform: () => runtime.platform,
+}));
+
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
 }
@@ -187,6 +199,19 @@ function ControlledProbe({
       >
         <div ref={pane.list_panel_ref} />
       </div>
+      <div ref={pane.detail_panel_ref}>
+        <iframe
+          ref={(node) => {
+            if (node) {
+              node.getBoundingClientRect = () =>
+                ({ width: 700, height: 400 }) as DOMRect;
+            }
+          }}
+          data-message-frame=""
+          style={{ width: "100%" }}
+          title="message"
+        />
+      </div>
     </div>
   );
 }
@@ -300,6 +325,9 @@ describe("use_split_pane resizing", () => {
     act(() => root?.unmount());
     root = null;
     latest_pane = null;
+    document.body.replaceChildren();
+    runtime.desktop = false;
+    runtime.platform = "unknown";
     column_width = 800;
     container_width = 1600;
     vi.unstubAllGlobals();
@@ -372,4 +400,41 @@ describe("use_split_pane resizing", () => {
     expect(saved_value(on_save, "split_pane_ratio")).toBe(0);
     expect(latest_pane?.list_column_ref.current?.style.width).toBe("680px");
   });
+
+  it.each([
+    { desktop: true, platform: "linux", during: "700px" },
+    { desktop: true, platform: "windows", during: "100%" },
+    { desktop: false, platform: "linux", during: "100%" },
+  ])(
+    "sets the message width to $during while dragging ($platform, desktop $desktop)",
+    ({ desktop, platform, during }) => {
+      vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+      runtime.desktop = desktop;
+      runtime.platform = platform;
+      mount_controlled({ saved_ratio: 0.5 });
+      const frame = document.querySelector<HTMLIFrameElement>(
+        "iframe[data-message-frame]",
+      );
+
+      act(() =>
+        latest_pane?.handle_drag_start({
+          button: 0,
+          clientX: 500,
+          clientY: 0,
+          preventDefault: () => {},
+        } as unknown as ReactMouseEvent),
+      );
+      act(() => {
+        window.dispatchEvent(
+          new MouseEvent("mousemove", { clientX: 560, clientY: 0 }),
+        );
+      });
+      expect(frame?.style.width).toBe(during);
+
+      act(() => {
+        window.dispatchEvent(new MouseEvent("mouseup"));
+      });
+      expect(frame?.style.width).toBe("100%");
+    },
+  );
 });
