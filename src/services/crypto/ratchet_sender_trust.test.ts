@@ -701,6 +701,18 @@ describe("sender trust for ratchet mail", () => {
     expect(result.trusted).toBe(false);
   });
 
+  it("keeps a confirmed sender verified when only an unsigned number was higher", async () => {
+    const result = await fresh_bootstrap(
+      "older handshake",
+      () => {},
+      { x3dh_max_version: 3 },
+      true,
+    );
+
+    expect(result.status).toBe("verified");
+    expect(result.trusted).toBe(true);
+  });
+
   it("shows a classical bootstrap from a post-quantum peer as unverified", async () => {
     const result = await fresh_bootstrap("classical restart", ({ receiver_vault }) => {
       publish("hello", receiver_vault, { pq_kem_public_key: null });
