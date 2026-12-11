@@ -21,7 +21,10 @@
 import { type EncryptedVault } from "./key_manager";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import { get_vault_from_memory } from "./memory_key_store";
-import { read_own_identity_keys } from "./own_identity_keys";
+import {
+  is_known_own_address,
+  read_own_identity_keys,
+} from "./own_identity_keys";
 import { refresh_own_keys_once } from "./own_key_refresh";
 import {
   owner_key_fingerprint,
@@ -53,21 +56,6 @@ function is_own_published_bundle(
     (bundle.pq_kem_public_key ?? null) ===
       (vault.ratchet_pq_identity_public ?? null)
   );
-}
-
-async function is_known_own_address(pin_id: string): Promise<boolean> {
-  try {
-    const [{ canonical_address_form }, { own_address_forms }] =
-      await Promise.all([
-        import("./address_identity_entry"),
-        import("@/services/send_private_bcc"),
-      ]);
-    const form = canonical_address_form(pin_id);
-
-    return form !== "" && (await own_address_forms("")).has(form);
-  } catch {
-    return false;
-  }
 }
 
 async function refresh_own_identity_pins(

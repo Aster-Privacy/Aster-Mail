@@ -19,11 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { get_vault_account_epoch, is_vault_owned_by } from "./memory_key_store";
-import {
-  adopt_refreshed_vault,
-  count_served_vaults,
-  fetch_refreshed_vault,
-} from "./vault_refresh";
+import { adopt_own_key_vault, fetch_vault_for_own_keys } from "./vault_refresh";
 
 const MAX_REFRESH_ATTEMPTS = 16;
 
@@ -37,24 +33,18 @@ async function refresh_own_keys(epoch: number): Promise<{
   adopted: boolean;
   answered: boolean;
 }> {
-  const served_before = count_served_vaults();
-  let adopted = false;
-
   try {
-    const refreshed = await fetch_refreshed_vault();
-
-    if (
-      refreshed &&
+    const { answered, refreshed } = await fetch_vault_for_own_keys();
+    const adopted =
+      refreshed !== null &&
       get_vault_account_epoch() === epoch &&
-      is_vault_owned_by(refreshed.user_id)
-    ) {
-      adopted = await adopt_refreshed_vault(refreshed);
-    }
-  } catch {
-    adopted = false;
-  }
+      is_vault_owned_by(refreshed.user_id) &&
+      (await adopt_own_key_vault(refreshed));
 
-  return { adopted, answered: count_served_vaults() > served_before };
+    return { adopted, answered };
+  } catch {
+    return { adopted: false, answered: false };
+  }
 }
 
 export function refresh_own_keys_once(

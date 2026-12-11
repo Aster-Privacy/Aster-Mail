@@ -119,6 +119,10 @@ import {
 } from "@/services/crypto/ratchet_manager";
 import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
 import {
+  snapshot_recipient_keys,
+  trust_recipient_identity,
+} from "@/services/crypto/recipient_identity_check";
+import {
   check_and_pin_identity,
   check_owner_key_pin,
   lookup_owner_key_pin,
@@ -268,5 +272,43 @@ describe("sending to an own address after a key renewal elsewhere", () => {
       fingerprint: await owner_key_fingerprint(contact_key.publicKey),
     });
     expect(h.refreshes).toHaveLength(0);
+  });
+});
+
+describe("an own address saved with a key that is not an own key", () => {
+  async function own_address_saved_with(saved: TestKey) {
+    const vault = await make_vault(renewed_key.privateKey);
+
+    h.vault = vault;
+    h.bundles.set("me", bundle_of(vault));
+    h.owner_keys.set("me", renewed_key.publicKey);
+    await check_owner_key_pin(ME, saved.publicKey);
+
+    return vault;
+  }
+
+  for (const saved of ["an earlier own key", "the key of a contact"]) {
+    it(`refuses the own address saved with ${saved} until the shown keys are accepted`, async () => {
+      const vault = await own_address_saved_with(
+        saved === "an earlier own key" ? first_key : contact_key,
+      );
+
+      await expect(send(ME, vault)).rejects.toBeInstanceOf(
+        RecipientKeyUntrustedError,
+      );
+
+      await trust_recipient_identity(ME, await snapshot_recipient_keys(ME));
+
+      expect(await send(ME, vault)).not.toBeNull();
+      expect(await lookup_owner_key_pin(ME)).toMatchObject({
+        fingerprint: await owner_key_fingerprint(renewed_key.publicKey),
+      });
+    });
+  }
+
+  it("sends to the own address saved with the current own key", async () => {
+    const vault = await own_address_saved_with(renewed_key);
+
+    expect(await send(ME, vault)).not.toBeNull();
   });
 });

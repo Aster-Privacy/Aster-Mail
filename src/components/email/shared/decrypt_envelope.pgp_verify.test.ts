@@ -30,6 +30,7 @@ const h = vi.hoisted(() => ({
   pin_checks: [] as string[],
   pinned: null as { fingerprint: string; conflict: boolean } | null,
   identity_events: [] as string[],
+  own_email: "",
 }));
 
 vi.mock("@/services/crypto/ratchet_identity_pin", async (import_original) => ({
@@ -86,7 +87,9 @@ vi.mock("@/services/api/keys", async (import_original) => ({
 
 vi.mock("@/services/account_manager", async (import_original) => ({
   ...(await import_original<Record<string, unknown>>()),
-  get_current_account: vi.fn(async () => ({ user: { id: "user-1" } })),
+  get_current_account: vi.fn(async () => ({
+    user: { id: "user-1", email: h.own_email },
+  })),
 }));
 
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
@@ -180,6 +183,7 @@ beforeAll(async () => {
 }, 30000);
 
 beforeEach(() => {
+  h.own_email = "";
   h.vault = {
     identity_key: own_key.private_key,
     previous_keys: [],
@@ -451,6 +455,9 @@ describe("decrypt_mail_envelope pgp signature verification", () => {
     h.pin_status = "changed";
 
     const email = next_sender(own_key.public_key);
+
+    h.own_email = email;
+
     const opened = await open(
       await encrypt_to_own(envelope_for(email), own_key),
     );

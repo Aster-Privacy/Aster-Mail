@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
   published: new Map<string, { current: string; previous: string[] }>(),
   owner_pin_read: "ok" as "ok" | "throws",
   vault: null as { identity_key: string; previous_keys: string[] } | null,
+  own_email: "",
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -58,6 +59,9 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 
 vi.mock("@/services/account_manager", () => ({
   get_current_account_id: async () => "acct-1",
+  get_current_account: async () => ({
+    user: { id: "acct-1", email: h.own_email },
+  }),
 }));
 
 vi.mock("@/services/api/keys", () => ({
@@ -179,6 +183,7 @@ beforeAll(async () => {
 }, 30000);
 
 beforeEach(() => {
+  h.own_email = "";
   h.store.clear();
   h.published.clear();
   h.owner_pin_read = "ok";
@@ -261,10 +266,29 @@ describe("own signatures", () => {
   it("keeps the user's own sent mail verified when nothing is saved for the address", async () => {
     const email = next_sender(own_new, [own_old]);
 
+    h.own_email = email;
+
     expect(await judge(email, own_old, true)).toMatchObject({
       history: "verified",
       settled: "verified",
     });
+  });
+
+  it("does not verify own keys under an address that is not an own address", async () => {
+    const email = next_sender(own_new, [own_old]);
+
+    expect((await judge(email, own_old, true)).settled).not.toBe("verified");
+  });
+
+  it("saves nothing for an own address that publishes a key the vault lacks", async () => {
+    const email = next_sender(first_key, []);
+
+    h.own_email = email;
+
+    expect(await judge(email, first_key, true)).toMatchObject({
+      settled: "no_keys",
+    });
+    expect(await lookup_owner_key_pin(email)).toBeNull();
   });
 
   it("does not verify the user's own message shown as from a contact", async () => {

@@ -79,3 +79,18 @@ export async function read_own_identity_keys(
 
   return own;
 }
+
+export async function is_known_own_address(address: string): Promise<boolean> {
+  try {
+    const [{ canonical_address_form }, { own_address_forms }] =
+      await Promise.all([
+        import("./address_identity_entry"),
+        import("@/services/send_private_bcc"),
+      ]);
+    const form = canonical_address_form(address);
+
+    return form !== "" && (await own_address_forms("")).has(form);
+  } catch {
+    return false;
+  }
+}

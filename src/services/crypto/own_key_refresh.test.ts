@@ -112,8 +112,10 @@ import {
 } from "./own_key_refresh";
 import { pin_vault_generation } from "./vault_generation";
 import {
+  adopt_own_key_vault,
   adopt_refreshed_vault,
   fetch_refreshed_vault,
+  fetch_vault_for_own_keys,
   reset_vault_refresh_state,
 } from "./vault_refresh";
 import { with_vault_write_lock } from "./vault_write_lock";
@@ -228,14 +230,18 @@ afterEach(() => {
 
 describe("refresh_own_keys_once", () => {
   it("adopts a newer vault", async () => {
-    state.server_vault = vault_at(6, "new-identity");
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key], ratchet_set("renewed")));
 
     expect(await refresh_own_keys_once("served-a")).toBe(true);
-    expect(state.stored).toEqual([state.server_vault]);
+    expect(state.stored).toHaveLength(1);
+    expect(state.stored[0].ratchet_identity_public).toBe("renewed-public");
+    expect(state.stored[0].previous_keys).toEqual([renewed_key.privateKey]);
   });
 
   it("shares one request between concurrent callers", async () => {
-    state.server_vault = vault_at(6, "new-identity");
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
 
     expect(
       await Promise.all([
@@ -348,9 +354,33 @@ describe("own keys renewed elsewhere", () => {
     hold(own_vault(first_key, [renewed_key]));
     serve(own_vault(first_key, []));
 
-    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(true);
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(false);
     expect(state.stored).toHaveLength(0);
     expect(state.memory?.previous_keys).toEqual([renewed_key.privateKey]);
+  });
+
+  it("does not store a copy with other ratchet keys that holds other own keys", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(other_key, [], ratchet_set("renewed")));
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(false);
+    expect(state.stored).toHaveLength(0);
+  });
+
+  it("does not store a copy with other ratchet keys that dropped an own key", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(renewed_key, [], ratchet_set("renewed")));
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(false);
+    expect(state.stored).toHaveLength(0);
+  });
+
+  it("does not store a copy with other ratchet keys that adds no own key", async () => {
+    hold(own_vault(renewed_key, [first_key]));
+    serve(own_vault(first_key, [], ratchet_set("renewed")));
+
+    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(false);
+    expect(state.stored).toHaveLength(0);
   });
 
   it("does not store a copy that holds other own keys", async () => {
@@ -379,29 +409,26 @@ describe("own keys renewed elsewhere", () => {
   });
 });
 
-describe("answers from an earlier request", () => {
-  it("asks again once a new request is allowed", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+describe("a vault fetched while unreadable mail is retried", () => {
+  it("is not reused for the own keys", async () => {
     hold(own_vault(first_key, []));
     serve(own_vault(first_key, []));
     await fetch_refreshed_vault();
-
-    vi.setSystemTime(Date.now() + 60 * 1000);
     serve(own_vault(first_key, [renewed_key]));
 
-    for (let index = 0; index < 5; index++) {
-      await refresh_own_keys_once(renewed_fingerprint);
-    }
-
-    expect(state.requests).toBe(1);
-    expect(state.stored).toHaveLength(0);
-
-    vi.setSystemTime(Date.now() + 5 * 60 * 1000);
-
-    expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(true);
     expect(await refresh_own_keys_once(renewed_fingerprint)).toBe(true);
     expect(state.requests).toBe(2);
     expect(state.stored).toHaveLength(1);
+  });
+
+  it("is left alone when it carries the ratchet keys in memory", async () => {
+    hold(own_vault(first_key, []));
+    serve(own_vault(first_key, [renewed_key]));
+
+    expect(await adopt_refreshed_vault((await fetch_refreshed_vault())!)).toBe(
+      true,
+    );
+    expect(state.stored).toHaveLength(0);
   });
 });
 
@@ -434,13 +461,13 @@ describe("session changes while a copy is taken over", () => {
     hold(own_vault(first_key, []));
     serve(own_vault(first_key, [renewed_key]));
 
-    const refreshed = await fetch_refreshed_vault();
+    const { refreshed } = await fetch_vault_for_own_keys();
 
     state.on_keys_read = () => {
       state.epoch++;
     };
 
-    expect(await adopt_refreshed_vault(refreshed!)).toBe(false);
+    expect(await adopt_own_key_vault(refreshed!)).toBe(false);
     expect(state.stored).toHaveLength(0);
     expect(localStorage.getItem(saved_copy)).toBeNull();
   });
@@ -449,13 +476,13 @@ describe("session changes while a copy is taken over", () => {
     hold(own_vault(first_key, []));
     serve(own_vault(first_key, [renewed_key]));
 
-    const refreshed = await fetch_refreshed_vault();
+    const { refreshed } = await fetch_vault_for_own_keys();
 
     state.on_keys_read = () => {
       state.passphrase = null;
     };
 
-    expect(await adopt_refreshed_vault(refreshed!)).toBe(false);
+    expect(await adopt_own_key_vault(refreshed!)).toBe(false);
     expect(state.stored).toHaveLength(0);
     expect(localStorage.getItem(saved_copy)).toBeNull();
   });
@@ -464,13 +491,13 @@ describe("session changes while a copy is taken over", () => {
     hold(own_vault(first_key, []));
     serve(own_vault(first_key, [renewed_key]));
 
-    const refreshed = await fetch_refreshed_vault();
+    const { refreshed } = await fetch_vault_for_own_keys();
 
     state.on_store = () => {
       state.epoch++;
     };
 
-    expect(await adopt_refreshed_vault(refreshed!)).toBe(false);
+    expect(await adopt_own_key_vault(refreshed!)).toBe(false);
     expect(localStorage.getItem(saved_copy)).toBeNull();
   });
 
@@ -478,7 +505,7 @@ describe("session changes while a copy is taken over", () => {
     hold(own_vault(first_key, []));
     serve(own_vault(first_key, [renewed_key]));
 
-    const refreshed = await fetch_refreshed_vault();
+    const { refreshed } = await fetch_vault_for_own_keys();
     let finish_write = () => {};
     let mark_started = () => {};
     const write_started = new Promise<void>((resolve) => {
@@ -491,7 +518,7 @@ describe("session changes while a copy is taken over", () => {
           mark_started();
         }),
     );
-    const adopted = adopt_refreshed_vault(refreshed!);
+    const adopted = adopt_own_key_vault(refreshed!);
 
     await write_started;
     state.epoch++;
@@ -507,9 +534,9 @@ describe("session changes while a copy is taken over", () => {
     hold(own_vault(first_key, []));
     serve(own_vault(first_key, [renewed_key]));
 
-    expect(await adopt_refreshed_vault((await fetch_refreshed_vault())!)).toBe(
-      true,
-    );
+    const { refreshed } = await fetch_vault_for_own_keys();
+
+    expect(await adopt_own_key_vault(refreshed!)).toBe(true);
     expect(localStorage.getItem(saved_copy)).not.toBeNull();
   });
 });
@@ -536,13 +563,14 @@ describe("account changes", () => {
 
   it("lets the next account ask after the saved attempts are cleared", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    state.server_vault = vault_at(2, "old-identity");
+    hold(own_vault(first_key, []));
+    serve(vault_at(2, "old-identity"));
 
     expect(await refresh_own_keys_once("served-a")).toBe(false);
 
     reset_own_key_refresh_state();
     vi.setSystemTime(Date.now() + 60 * 60 * 1000);
-    serve(vault_at(6, "new-identity"));
+    serve(own_vault(first_key, [renewed_key]));
 
     expect(await refresh_own_keys_once("served-a")).toBe(true);
     expect(state.requests).toBe(2);
