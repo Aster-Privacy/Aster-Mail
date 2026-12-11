@@ -28,6 +28,7 @@ import {
 import { is_recipient_controlled_key } from "@/services/opportunistic_key_trust";
 import { get_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { read_own_identity_keys } from "@/services/crypto/own_identity_keys";
+import { refresh_own_keys_once } from "@/services/crypto/own_key_refresh";
 import {
   check_owner_key_pin,
   lookup_owner_key_pin,
@@ -138,24 +139,32 @@ async function is_own_sender(
   sender_keys: string[],
 ): Promise<boolean> {
   try {
-    const own = await read_own_identity_keys(get_vault_from_memory());
+    let own = await read_own_identity_keys(get_vault_from_memory());
 
     if (!own.current || sender_keys.length === 0) return false;
 
+    const served = await owner_key_fingerprint(sender_keys[0]);
+
     for (const key of sender_keys) {
-      if ((await owner_key_fingerprint(key)) !== own.current) return false;
+      if ((await owner_key_fingerprint(key)) !== served) return false;
     }
 
     const pinned = await lookup_owner_key_pin(
       sender_email.trim().toLowerCase(),
     );
 
-    if (pinned === "unreadable") return false;
+    if (pinned === "unreadable" || pinned?.conflict) return false;
 
-    return (
-      pinned === null ||
-      (!pinned.conflict && own.fingerprints.has(pinned.fingerprint))
-    );
+    if (served !== own.current) {
+      if (!pinned || !own.fingerprints.has(pinned.fingerprint)) return false;
+      if (!(await refresh_own_keys_once(served))) return false;
+
+      own = await read_own_identity_keys(get_vault_from_memory());
+
+      if (served !== own.current) return false;
+    }
+
+    return pinned === null || own.fingerprints.has(pinned.fingerprint);
   } catch {
     return false;
   }

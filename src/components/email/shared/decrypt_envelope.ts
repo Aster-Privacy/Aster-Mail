@@ -654,6 +654,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
         const decrypt_pgp_envelope = async (
           envelope_keys: string[],
           use_external_keys = false,
+          before_settling?: () => Promise<unknown>,
         ): Promise<T> => {
           const first_pass = await decrypt_pgp_verifiable_parallel(
             text,
@@ -663,6 +664,8 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
           );
 
           try {
+            await before_settling?.();
+
             return await settle_pgp_envelope(first_pass, envelope_keys);
           } finally {
             first_pass.release();
@@ -753,11 +756,9 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
             ).filter((key) => !tried.has(key));
 
             if (refreshed_keys.length > 0) {
-              const healed = await decrypt_pgp_envelope(refreshed_keys);
-
-              await adopt_refreshed_vault(refreshed);
-
-              return healed;
+              return await decrypt_pgp_envelope(refreshed_keys, false, () =>
+                adopt_refreshed_vault(refreshed),
+              );
             }
           }
 
