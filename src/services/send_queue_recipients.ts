@@ -38,6 +38,7 @@ import {
   type IdentityPinPresence,
 } from "./crypto/ratchet_identity_pin";
 import { RecipientPinUnreadableError } from "./crypto/ratchet_types";
+import { get_peer_identity_event } from "./crypto/ratchet_verification_status";
 
 import {
   is_ghost_email,
@@ -85,7 +86,7 @@ export async function owner_key_pinned_before_send(
 ): Promise<boolean> {
   const found = await lookup_owner_key_pin(recipient.trim().toLowerCase());
 
-  return found !== null && found !== "unreadable";
+  return found !== null && found !== "unreadable" && !found.late;
 }
 
 export function identity_pin_before_send(
@@ -116,6 +117,14 @@ export async function assert_pgp_fallback_allowed(
       : presence === "unreadable"
         ? errors.recipient_key_unreadable
         : errors.key_trust_check_failed;
+  const pin_id = recipient.trim().toLowerCase();
+
+  if (
+    presence === "present" &&
+    get_peer_identity_event(pin_id)?.event === "downgraded"
+  ) {
+    await flag_recipient_untrusted(pin_id);
+  }
 
   throw create_error("encryption_failed", message);
 }
