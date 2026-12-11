@@ -93,7 +93,7 @@ export async function is_late_owner_pin(
   if (identity?.state === "absent") return false;
   if (
     identity?.state === "found" &&
-    owner.pinned_at - identity.value.pinned_at <= SAME_CONTACT_MS
+    Math.abs(owner.pinned_at - identity.value.pinned_at) <= SAME_CONTACT_MS
   ) {
     return false;
   }

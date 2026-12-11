@@ -457,15 +457,18 @@ describe("pins saved by an earlier version", () => {
     },
   );
 
-  it("asks about a new identity when the owner key was saved much later", async () => {
-    await place_earlier_pins(60_001);
-    await publish(later_owner, first_keys);
-    expect(await send("one")).not.toBeNull();
+  it.each([60_001, -60_001, -3_600_000])(
+    "asks about a new identity when the owner key was saved %i ms after it",
+    async (gap_ms) => {
+      await place_earlier_pins(gap_ms);
+      await publish(later_owner, first_keys);
+      expect(await send("one")).not.toBeNull();
 
-    await publish(later_owner, later_keys);
-    await expect_refused("two");
-    expect(await settle_mail_signed_by(later_owner)).toBe("no_keys");
-  });
+      await publish(later_owner, later_keys);
+      await expect_refused("two");
+      expect(await settle_mail_signed_by(later_owner)).toBe("no_keys");
+    },
+  );
 
   it("keeps following an owner key compared by hand", async () => {
     await place_earlier_pins(3_600_000);
@@ -609,8 +612,8 @@ describe("copies of one owner pin", () => {
     [copy(1), copy(2, true), copy(1, true)],
     [copy(1, false), copy(2, false), copy(1, false)],
     [copy(5), copy(2), copy(2)],
-    [copy(1, false), copy(9), copy(9)],
-    [copy(9), copy(1, false), copy(9)],
+    [copy(1, false), copy(9), copy(1, false)],
+    [copy(9), copy(1, false), copy(1, false)],
   ])("keeps the stricter order of %o and %o", (left, right, expected) => {
     expect(merge_owner_pins(left, right)).toEqual(expected);
   });
