@@ -331,16 +331,29 @@ describe("contact with a remembered account bound version and no confirmed own r
   it.each([4, 3])(
     "sends at version %i without an event when the signature verifies",
     async (version) => {
-      for (const enforced of ["false", "true"]) {
-        vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", enforced);
+      for (const own_report of [undefined, 4]) {
         h.store.clear();
         await pin_contact(5);
-        note_own_report(enforced === "true" ? 4 : undefined);
+        note_own_report(own_report);
         h.bundle = served(contact, contact_fields, version);
 
         expect((await send())?.pq_ciphertext).toBeDefined();
         expect(get_peer_identity_event(CONTACT)).toBeNull();
       }
+    },
+  );
+
+  it.each([4, 3])(
+    "refuses version %i when the signature verifies while the switch is on",
+    async (version) => {
+      vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
+      await pin_contact(5);
+      h.bundle = served(contact, contact_fields, version);
+
+      await expect(send()).rejects.toMatchObject({
+        name: "HandshakeFloorRefusedError",
+      });
+      expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
     },
   );
 });
@@ -353,41 +366,46 @@ describe("contact served at version 4 while every own upload and report fails", 
     drop_sessions();
   }
 
-  it.each(["false", "true"])(
-    "stays quiet for seven days only with the switch set to %s",
-    async (enforced) => {
-      vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", enforced);
-      h.owner = `user-failing-${enforced}`;
-      h.report_fails = true;
-      await pin_contact(5);
-      h.bundle = served(contact, contact_fields, 4);
+  it("stays quiet for seven days only", async () => {
+    h.owner = "user-failing";
+    h.report_fails = true;
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4);
 
-      const start = Date.now();
+    const start = Date.now();
 
-      vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({ toFake: ["Date"] });
 
-      for (const day of [0, 3, 6]) {
-        await fail_on_day(start, day);
-        expect((await send())?.pq_ciphertext).toBeDefined();
-        expect(get_peer_identity_event(CONTACT)).toBeNull();
-      }
+    for (const day of [0, 3, 6]) {
+      await fail_on_day(start, day);
+      expect((await send())?.pq_ciphertext).toBeDefined();
+      expect(get_peer_identity_event(CONTACT)).toBeNull();
+    }
 
-      await fail_on_day(start, 8);
+    await fail_on_day(start, 8);
+    expect((await send())?.pq_ciphertext).toBeDefined();
+    expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
+  });
 
-      if (enforced === "true") {
-        await expect(send()).rejects.toMatchObject({
-          name: "HandshakeFloorRefusedError",
-        });
-      } else {
-        expect((await send())?.pq_ciphertext).toBeDefined();
-      }
+  it("refuses from the first day while the switch is on", async () => {
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
+    h.owner = "user-failing-enforced";
+    h.report_fails = true;
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4);
 
-      expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
-    },
-  );
+    const start = Date.now();
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await fail_on_day(start, 0);
+
+    await expect(send()).rejects.toMatchObject({
+      name: "HandshakeFloorRefusedError",
+    });
+    expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
+  });
 
   it("shows nothing to an account whose reports go through", async () => {
-    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
     h.owner = "user-healthy";
     await pin_contact(5);
 
@@ -402,6 +420,8 @@ describe("contact served at version 4 while every own upload and report fails", 
       ec_one_time_prekey: await one_time_key(),
     });
 
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
+
     for (const day of [1, 8, 30]) {
       vi.setSystemTime(start + day * DAY);
       note_own_report(5);
@@ -409,6 +429,24 @@ describe("contact served at version 4 while every own upload and report fails", 
       expect((await send())?.x3dh_v).toBe(5);
       expect(get_peer_identity_event(CONTACT)).toBeNull();
     }
+  });
+
+  it("sends at version 5 once the report goes through while the switch is on", async () => {
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
+    h.owner = "user-late-report";
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4);
+
+    await expect(send()).rejects.toMatchObject({
+      name: "HandshakeFloorRefusedError",
+    });
+
+    h.bundle = served(contact, contact_fields, 5, {
+      ec_one_time_prekey: await one_time_key(),
+    });
+    note_own_report(5);
+
+    expect((await send())?.x3dh_v).toBe(5);
   });
 
   it("waits for the report of a new session before it reads the bundle", async () => {

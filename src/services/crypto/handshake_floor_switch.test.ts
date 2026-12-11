@@ -359,19 +359,23 @@ describe("remembered handshake floor switch on", () => {
 describe("contact with a lower bundle while the own report is below account bound", () => {
   const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-  it("continues without an event or a refusal in both switch states", () => {
-    for (const enforced of [false, true]) {
-      h.enforced = enforced;
+  it("continues without an event with the switch off", () => {
+    const ceiling = lowest_accepted_handshake(PEER, 5, capped, true, false);
 
-      const ceiling = lowest_accepted_handshake(PEER, 5, capped, true, false);
-
-      expect(ceiling).toBe(3);
-      expect(() =>
-        enforce_started_handshake_floor(PEER, 3, ceiling),
-      ).not.toThrow();
-    }
-
+    expect(ceiling).toBe(3);
+    expect(() =>
+      enforce_started_handshake_floor(PEER, 3, ceiling),
+    ).not.toThrow();
     expect(h.events).toEqual([]);
+  });
+
+  it("records the event and refuses with the switch on", () => {
+    h.enforced = true;
+
+    expect(() =>
+      lowest_accepted_handshake(PEER, 5, capped, true, false),
+    ).toThrow(HandshakeFloorRefusedError);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
   it("records the event and refuses with the switch on when the account signature did not verify", () => {

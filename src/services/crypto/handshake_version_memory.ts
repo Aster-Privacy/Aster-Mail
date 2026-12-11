@@ -122,7 +122,11 @@ export function lowest_accepted_handshake(
     return remembered;
   }
 
-  if (!own_version_settled && bundle.signing_public_key) {
+  if (
+    !own_version_settled &&
+    bundle.signing_public_key &&
+    !is_remembered_handshake_floor_enforced()
+  ) {
     return X3DH_VERSION_MAX;
   }
 
