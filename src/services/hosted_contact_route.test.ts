@@ -260,12 +260,14 @@ const original = {
   timestamp: new Date(0).toISOString(),
 };
 
+const callbacks = { on_complete: () => {}, on_cancel: () => {} };
+
 function reply() {
-  return send_reply({ original, message: "reply" }, {}, 0);
+  return send_reply({ original, message: "reply" }, callbacks, 0);
 }
 
 function forward(recipients: string[]) {
-  return send_forward({ original, message: "fyi", recipients }, {}, 0);
+  return send_forward({ original, message: "fyi", recipients }, callbacks, 0);
 }
 
 beforeEach(() => {
