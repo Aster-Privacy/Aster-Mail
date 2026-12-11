@@ -50,7 +50,7 @@ export interface UseEmailListReturn {
     page: number,
     limit: number,
     options?: FetchPageOptions,
-  ) => Promise<void>;
+  ) => Promise<unknown>;
   is_page_cached: (page: number, limit: number) => boolean;
   load_more: () => Promise<void>;
   update_email: (id: string, updates: Partial<InboxEmail>) => void;

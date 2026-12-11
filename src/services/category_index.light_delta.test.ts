@@ -20,7 +20,7 @@
 //
 import type { MailItem } from "@/services/api/mail";
 
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 vi.mock("@/services/crypto/secure_storage", () => ({
   secure_encrypt: async (s: string) => s,
@@ -440,4 +440,99 @@ describe.each([300, 1_000])("light delta refresh at %i ms RTT", (rtt) => {
     expect(max_in_flight_ids).toBe(1);
     expect(calls.filter((c) => c.kind !== "ids" && c.envelopes)).toEqual([]);
   }, 60_000);
+});
+
+describe("new mail when a request stalls or fails", () => {
+  type ListParams = { ids?: string[]; include_envelope?: boolean };
+
+  let state: ServerState;
+
+  function intercept(
+    matches: (params: ListParams) => boolean,
+    answer: () => Promise<unknown>,
+  ): void {
+    const serve_normally = list_mail_items.getMockImplementation()!;
+    let used = false;
+
+    list_mail_items.mockImplementation((params: ListParams = {}) => {
+      if (used || !matches(params)) return serve_normally(params);
+      used = true;
+
+      return answer();
+    });
+  }
+
+  beforeEach(async () => {
+    install_fake_idb();
+    idb_data.clear();
+    localStorage.clear();
+    list_mail_items.mockReset();
+    sync_mail_items.mockReset();
+    serve(mailbox(0));
+    await clear_category_index();
+    start_event_listeners();
+    state = mailbox(40);
+    await prime(state);
+    state.items.set("m40", make_item(40));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  });
+
+  afterEach(async () => {
+    await vi.advanceTimersByTimeAsync(60_000);
+    vi.useRealTimers();
+  });
+
+  it("brings new mail in on the next refresh while an older batch hangs", async () => {
+    intercept(
+      (params) => !!params.ids,
+      () => new Promise(() => {}),
+    );
+    void sync_recent(false, true);
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(get_index_entries(["m40"])).toHaveLength(0);
+
+    void sync_recent(false, true);
+    await vi.advanceTimersByTimeAsync(1_500);
+
+    state.items.set("m41", make_item(41));
+    void sync_recent(false, true);
+    await vi.advanceTimersByTimeAsync(3_000);
+
+    expect(get_index_entries(["m41"])).toHaveLength(1);
+  });
+
+  it("fetches a failed batch again without another refresh", async () => {
+    intercept(
+      (params) => !!params.ids,
+      async () => ({ error: "unavailable" }),
+    );
+    void sync_recent(false, true);
+    await vi.advanceTimersByTimeAsync(4_000);
+
+    expect(get_index_entries(["m40"])).toHaveLength(1);
+  });
+
+  it("gives up on a hung batch and fetches it again", async () => {
+    intercept(
+      (params) => !!params.ids,
+      () => new Promise(() => {}),
+    );
+    void sync_recent(false, true);
+    await vi.advanceTimersByTimeAsync(14_000);
+
+    expect(get_index_entries(["m40"])).toHaveLength(1);
+  });
+
+  it("reports a failed check and repeats it within seconds", async () => {
+    intercept(
+      (params) => !params.ids,
+      async () => ({ error: "unavailable" }),
+    );
+    const outcome = sync_recent(false, true);
+
+    await vi.advanceTimersByTimeAsync(6_000);
+
+    expect(get_index_entries(["m40"])).toHaveLength(1);
+    expect((await outcome).ok).toBe(false);
+  });
 });

@@ -70,7 +70,7 @@ interface UseEmailListBulkParams {
         page: number,
         limit: number,
         options?: FetchPageOptions,
-      ) => Promise<void>)
+      ) => Promise<unknown>)
     | null
   >;
   page_ref?: MutableRefObject<number>;

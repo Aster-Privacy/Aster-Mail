@@ -214,7 +214,7 @@ export function schedule_list_snapshot(
 export async function read_list_snapshot(
   scope: string,
   owner: string,
-  signature: string,
+  signature: string | ((saved_signature: string) => boolean),
   format_options: FormatOptions,
 ): Promise<ListSnapshot | null> {
   try {
@@ -243,7 +243,12 @@ export async function read_list_snapshot(
       await secure_decrypt(encrypted),
     ) as StoredSnapshot;
 
-    if (stored.owner !== owner || stored.signature !== signature) return null;
+    const matches =
+      typeof signature === "function"
+        ? signature(stored.signature)
+        : stored.signature === signature;
+
+    if (stored.owner !== owner || !matches) return null;
     if (stored.preview_version !== LIST_SNAPSHOT_PREVIEW_VERSION) return null;
     if (!Array.isArray(stored.emails) || stored.emails.length === 0) {
       return null;

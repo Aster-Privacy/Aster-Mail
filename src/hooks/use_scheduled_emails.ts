@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { report_refresh } from "@/services/inbox_refresh";
 import type { InboxEmail, MailItemType } from "@/types/email";
 import type { TranslationKey } from "@/lib/i18n/types";
 
@@ -420,11 +421,13 @@ export function use_scheduled_emails(
     ],
   );
 
-  const fetch_scheduled = useCallback(async () => {
+  const fetch_scheduled = useCallback(async (): Promise<
+    boolean | undefined
+  > => {
     if (!get_vault_from_memory()) {
       set_is_loading(false);
 
-      return;
+      return undefined;
     }
 
     abort_ref.current?.abort();
@@ -472,7 +475,7 @@ export function use_scheduled_emails(
           set_error(t("common.failed_to_load_scheduled_emails"));
         }
 
-        return;
+        return timed_out && is_current() ? false : undefined;
       }
 
       if (result && result.failed && has_loaded_ref.current) {
@@ -490,10 +493,14 @@ export function use_scheduled_emails(
       } else {
         set_error(t("common.failed_to_load_scheduled_emails"));
       }
+
+      return !!result && !result.failed && result.unloaded_ids.length === 0;
     } catch {
       if (is_current()) {
         set_error(t("common.failed_to_load_scheduled_emails"));
       }
+
+      return is_current() ? false : undefined;
     } finally {
       clearTimeout(timeout_id);
       if (is_current()) set_is_loading(false);
@@ -642,17 +649,29 @@ export function use_scheduled_emails(
       }
     };
 
+    const handle_refresh_requested = () => {
+      if (has_keys) report_refresh(fetch_scheduled());
+    };
+
+    window.addEventListener(
+      MAIL_EVENTS.REFRESH_REQUESTED,
+      handle_refresh_requested,
+    );
     window.addEventListener(MAIL_EVENTS.EMAIL_SENT, handle_change);
     window.addEventListener(MAIL_EVENTS.MAIL_STATS_STALE, handle_change);
     document.addEventListener("visibilitychange", handle_visibility);
 
     return () => {
       unsub_scheduled();
+      window.removeEventListener(
+        MAIL_EVENTS.REFRESH_REQUESTED,
+        handle_refresh_requested,
+      );
       window.removeEventListener(MAIL_EVENTS.EMAIL_SENT, handle_change);
       window.removeEventListener(MAIL_EVENTS.MAIL_STATS_STALE, handle_change);
       document.removeEventListener("visibilitychange", handle_visibility);
     };
-  }, [is_active, has_keys, refresh]);
+  }, [is_active, has_keys, refresh, fetch_scheduled]);
 
   useEffect(() => {
     if (has_keys && !is_loading && has_loaded_ref.current) {

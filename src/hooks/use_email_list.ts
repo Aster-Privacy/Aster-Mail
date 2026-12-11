@@ -398,7 +398,7 @@ export function use_email_list(
         page: number,
         limit: number,
         options?: FetchPageOptions,
-      ) => Promise<void>)
+      ) => Promise<boolean | undefined>)
     | null
   >(null);
   const silent_fetch_ref = useRef<(() => Promise<void>) | null>(null);
@@ -454,15 +454,15 @@ export function use_email_list(
       page: number,
       limit: number,
       options?: FetchPageOptions,
-    ): Promise<void> => {
+    ): Promise<boolean | undefined> => {
       const force = options?.force;
       const silent = options?.silent;
 
-      if (!is_mail_view) return;
+      if (!is_mail_view) return undefined;
       if (!has_passphrase_in_memory()) {
         main_effect_fetched_ref.current = false;
 
-        return;
+        return undefined;
       }
 
       const fetch_view = list_key;
@@ -476,7 +476,7 @@ export function use_email_list(
         last.page === page &&
         now - last.time < 2000
       ) {
-        return;
+        return true;
       }
 
       const cached_page = page_cache_ref.current.get(page);
@@ -517,7 +517,7 @@ export function use_email_list(
           };
         });
 
-        return;
+        return true;
       }
 
       abort_ref.current?.abort();
@@ -597,9 +597,7 @@ export function use_email_list(
           );
 
         const load_page_in_time = () =>
-          within_deadline(load_page(), LIST_LOAD_DEADLINE_MS).catch(
-            () => null,
-          );
+          within_deadline(load_page(), LIST_LOAD_DEADLINE_MS).catch(() => null);
 
         let result = await load_page_in_time();
 
@@ -627,13 +625,13 @@ export function use_email_list(
             }));
           }
 
-          return;
+          return undefined;
         }
 
         if (!result) {
           settle_failed_load();
 
-          return;
+          return false;
         }
 
         const elapsed = Date.now() - start;
@@ -642,7 +640,9 @@ export function use_email_list(
           await new Promise((r) => setTimeout(r, MIN_SKELETON_MS - elapsed));
         }
 
-        if (signal.aborted || committed_view_ref.current !== fetch_view) return;
+        if (signal.aborted || committed_view_ref.current !== fetch_view) {
+          return undefined;
+        }
 
         const keeps_left_rows =
           silent === true &&
@@ -786,8 +786,13 @@ export function use_email_list(
             });
           }
         }
+
+        return true;
       } catch {
-        if (!signal.aborted) settle_failed_load();
+        if (signal.aborted) return undefined;
+        settle_failed_load();
+
+        return false;
       } finally {
         if (abort_ref.current?.signal === signal) {
           fetch_in_flight_ref.current = false;

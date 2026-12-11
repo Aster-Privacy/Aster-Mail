@@ -125,6 +125,12 @@ const CHANGE_SYNC_MAX_PAGES = 10;
 const CHANGE_SYNC_OVERLAP_MS = 10_000;
 const ENVELOPE_FETCH_BATCH = 25;
 const NEW_ITEM_WAIT_MS = 700;
+const SYNC_JOIN_MAX_AGE_MS = 2_000;
+const ENVELOPE_JOIN_MAX_AGE_MS = 2_000;
+const ENVELOPE_FETCH_DEADLINE_MS = 10_000;
+const MAX_ENVELOPE_FETCH_RUNS = 3;
+const MAX_ENVELOPE_RETRIES = 5;
+const ENVELOPE_RETRY_BASE_MS = 2_000;
 const INDEX_READY_TIMEOUT_MS = 300000;
 const INDEX_READY_POLL_MS = 500;
 const FUTURE_NEW_SKEW_MS = 15 * 60 * 1000;
@@ -3231,19 +3237,35 @@ function has_arrival_baseline(): boolean {
   );
 }
 
+export interface SyncOutcome {
+  ok: boolean;
+  arrivals: Promise<boolean>;
+}
+
+function failed_sync(): SyncOutcome {
+  return { ok: false, arrivals: Promise.resolve(false) };
+}
+
 let recent_sync: {
-  promise: Promise<void>;
+  promise: Promise<SyncOutcome>;
   notify_new: boolean;
   force: boolean;
   token: number;
+  started_at: number;
 } | null = null;
+let sync_run_seq = 0;
+let applied_sync_seq = 0;
 
 // Cheap incremental sync: only the newest page, never the whole mailbox.
 // This is what runs on routine mail changes, so it stays O(page) even with
 // a million messages. Deletions are handled by the event listeners.
-export function sync_recent(notify_new = false, force = false): Promise<void> {
+export function sync_recent(
+  notify_new = false,
+  force = false,
+): Promise<SyncOutcome> {
   if (
     recent_sync &&
+    (!force || now_ms() - recent_sync.started_at < SYNC_JOIN_MAX_AGE_MS) &&
     recent_sync.token === build_token &&
     (recent_sync.notify_new || !notify_new) &&
     (recent_sync.force || !force)
@@ -3255,26 +3277,40 @@ export function sync_recent(notify_new = false, force = false): Promise<void> {
     if (recent_sync?.promise === promise) recent_sync = null;
   });
 
-  recent_sync = { promise, notify_new, force, token: build_token };
+  recent_sync = {
+    promise,
+    notify_new,
+    force,
+    token: build_token,
+    started_at: now_ms(),
+  };
 
   return promise;
+}
+
+function note_sync_failure(): void {
+  resync_failures += 1;
+  if (resync_failures >= MAX_RESYNC_FAILURES) return;
+  resync_skip_throttle = true;
+  schedule_resync();
 }
 
 async function run_sync_recent(
   notify_new: boolean,
   force: boolean,
-): Promise<void> {
-  if (build_in_progress && !force) return;
-  if (!has_vault_in_memory()) return;
+): Promise<SyncOutcome> {
+  if (build_in_progress && !force) return failed_sync();
+  if (!has_vault_in_memory()) return failed_sync();
 
   prune_expired_suppressions();
 
   const baseline_token = has_arrival_baseline() ? build_token : -1;
   const ok = await ensure_loaded();
 
-  if (!ok) return;
+  if (!ok) return failed_sync();
 
   const token = build_token;
+  const run_seq = ++sync_run_seq;
   const announce_new = notify_new && baseline_token === token;
 
   try {
@@ -3294,14 +3330,17 @@ async function run_sync_recent(
       BUILD_FETCH_DEADLINE_MS,
     );
 
-    if (token !== build_token) return;
+    if (token !== build_token) return failed_sync();
     if (!response?.data) {
-      resync_failures += 1;
-      if (resync_failures < MAX_RESYNC_FAILURES) schedule_resync();
+      note_sync_failure();
 
-      return;
+      return failed_sync();
     }
     resync_failures = 0;
+    if (run_seq < applied_sync_seq) {
+      return { ok: true, arrivals: envelope_fetch_idle() };
+    }
+    applied_sync_seq = run_seq;
 
     const items = response.data.items;
 
@@ -3318,7 +3357,7 @@ async function run_sync_recent(
       if (ts > index_newest_ts) index_newest_ts = ts;
     }
 
-    if (token !== build_token) return;
+    if (token !== build_token) return failed_sync();
 
     const index_had_entries = entries_map.size > 0;
     const page_was_full = items.length >= BUILD_DECRYPT_CHUNK;
@@ -3334,7 +3373,7 @@ async function run_sync_recent(
 
     const { upserts, removals, fetch_ids } = await split_light_items(items);
 
-    if (token !== build_token) return;
+    if (token !== build_token) return failed_sync();
 
     const unindexed_ids = announce_new
       ? upserts
@@ -3429,14 +3468,14 @@ async function run_sync_recent(
 
     const server_changes = await apply_server_changes(token);
 
-    if (token !== build_token) return;
+    if (token !== build_token) return failed_sync();
 
     if (fetch_ids.length > 0) {
       await with_deadline(
         arrivals.then(() => true),
         NEW_ITEM_WAIT_MS,
       );
-      if (token !== build_token) return;
+      if (token !== build_token) return failed_sync();
     }
 
     if (server_changes.changed) {
@@ -3458,7 +3497,7 @@ async function run_sync_recent(
       fully_built = false;
       void build_index({ force: true });
 
-      return;
+      return { ok: true, arrivals };
     }
 
     if (
@@ -3475,15 +3514,16 @@ async function run_sync_recent(
       fully_built = false;
       void build_index({ force: true });
 
-      return;
+      return { ok: true, arrivals };
     }
 
     void rebuild_if_index_lags_server().catch(() => undefined);
-  } catch {
-    resync_failures += 1;
-    if (resync_failures < MAX_RESYNC_FAILURES) schedule_resync();
 
-    return;
+    return { ok: true, arrivals };
+  } catch {
+    note_sync_failure();
+
+    return failed_sync();
   }
 }
 
@@ -3660,13 +3700,39 @@ interface EnvelopeFetchRequest {
 }
 
 const envelope_fetch_queue = new Map<string, EnvelopeFetchRequest>();
-let envelope_fetch_run: Promise<void> | null = null;
+interface EnvelopeFetchRun {
+  promise: Promise<boolean>;
+  started_at: number;
+}
+
+const envelope_fetch_runs: EnvelopeFetchRun[] = [];
+let envelope_retry_timer: ReturnType<typeof setTimeout> | null = null;
+let envelope_retry_attempts = 0;
+
+function clear_envelope_retry(): void {
+  if (envelope_retry_timer) clearTimeout(envelope_retry_timer);
+  envelope_retry_timer = null;
+  envelope_retry_attempts = 0;
+}
+
+function schedule_envelope_retry(): void {
+  if (envelope_retry_timer) return;
+  if (envelope_retry_attempts >= MAX_ENVELOPE_RETRIES) return;
+
+  const delay = ENVELOPE_RETRY_BASE_MS * 2 ** envelope_retry_attempts;
+
+  envelope_retry_attempts += 1;
+  envelope_retry_timer = setTimeout(() => {
+    envelope_retry_timer = null;
+    void start_envelope_fetch();
+  }, delay);
+}
 
 function queue_envelope_fetch(
   ids: string[],
   token: number,
   announce: boolean,
-): Promise<void> {
+): Promise<boolean> {
   for (const id of ids) {
     if (is_recently_removed(id)) continue;
     const prior = envelope_fetch_queue.get(id);
@@ -3677,20 +3743,38 @@ function queue_envelope_fetch(
     });
   }
 
-  if (envelope_fetch_run) return envelope_fetch_run;
-  if (envelope_fetch_queue.size === 0) return Promise.resolve();
-
-  const run = drain_envelope_fetch().finally(() => {
-    if (envelope_fetch_run === run) envelope_fetch_run = null;
-  });
-
-  envelope_fetch_run = run;
-
-  return run;
+  return start_envelope_fetch();
 }
 
-export function envelope_fetch_idle(): Promise<void> {
-  return envelope_fetch_run ?? Promise.resolve();
+function start_envelope_fetch(): Promise<boolean> {
+  const newest = envelope_fetch_runs.at(-1);
+
+  if (
+    newest &&
+    (envelope_fetch_queue.size === 0 ||
+      envelope_fetch_runs.length >= MAX_ENVELOPE_FETCH_RUNS ||
+      now_ms() - newest.started_at < ENVELOPE_JOIN_MAX_AGE_MS)
+  ) {
+    return newest.promise;
+  }
+  if (envelope_fetch_queue.size === 0) return Promise.resolve(true);
+
+  const run: EnvelopeFetchRun = {
+    promise: drain_envelope_fetch().finally(() => {
+      const position = envelope_fetch_runs.indexOf(run);
+
+      if (position >= 0) envelope_fetch_runs.splice(position, 1);
+    }),
+    started_at: now_ms(),
+  };
+
+  envelope_fetch_runs.push(run);
+
+  return run.promise;
+}
+
+export function envelope_fetch_idle(): Promise<boolean> {
+  return envelope_fetch_runs.at(-1)?.promise ?? Promise.resolve(true);
 }
 
 function next_envelope_batch(): [string, boolean][] {
@@ -3709,17 +3793,18 @@ function next_envelope_batch(): [string, boolean][] {
   return batch;
 }
 
-async function drain_envelope_fetch(): Promise<void> {
+async function drain_envelope_fetch(): Promise<boolean> {
   for (;;) {
     const batch = next_envelope_batch();
 
-    if (batch.length === 0) return;
+    if (batch.length === 0) return true;
 
     const token = build_token;
     const fetched_at = now_ms();
-    const response = await list_mail_items({
+    const request = list_mail_items({
       ids: batch.map(([id]) => id),
     }).catch(() => null);
+    const response = await with_deadline(request, ENVELOPE_FETCH_DEADLINE_MS);
 
     if (token !== build_token) continue;
     if (!response?.data) {
@@ -3728,46 +3813,66 @@ async function drain_envelope_fetch(): Promise<void> {
           envelope_fetch_queue.set(id, { token, announce });
         }
       }
+      schedule_envelope_retry();
+      void request.then((late) =>
+        late?.data
+          ? apply_envelope_batch(batch, late.data.items, token, fetched_at)
+          : undefined,
+      );
 
-      return;
+      return false;
     }
 
-    const wanted = new Map(batch);
-    const items = (response.data.items ?? []).filter(
-      (item) =>
-        wanted.has(item.id) &&
-        item.item_type === "received" &&
-        carries_envelope(item) &&
-        !is_recently_removed(item.id),
-    );
+    clear_envelope_retry();
+    await apply_envelope_batch(batch, response.data.items, token, fetched_at);
+  }
+}
 
-    if (items.length === 0) continue;
+async function apply_envelope_batch(
+  batch: [string, boolean][],
+  response_items: MailItem[] | undefined,
+  token: number,
+  fetched_at: number,
+): Promise<void> {
+  if (token !== build_token) return;
 
-    const { upserts, removals } = await entries_from_items(items, "decoded");
+  const wanted = new Map(batch);
+  const items = (response_items ?? []).filter(
+    (item) =>
+      wanted.has(item.id) &&
+      item.item_type === "received" &&
+      carries_envelope(item) &&
+      !is_recently_removed(item.id),
+  );
 
-    if (token !== build_token) continue;
+  if (items.length === 0) return;
 
-    const announce_ids = upserts
-      .filter((e) => wanted.get(e.id) === true && !entries_map.has(e.id))
-      .map((e) => e.id);
-    let changed = apply_upsert(upserts, fetched_at);
+  const { upserts, removals } = await entries_from_items(items, "decoded");
 
-    for (const id of removals) {
-      if (entries_map.delete(id)) {
-        mark_dirty(id);
-        changed = true;
-      }
+  if (token !== build_token) return;
+
+  for (const item of items) envelope_fetch_queue.delete(item.id);
+
+  const announce_ids = upserts
+    .filter((e) => wanted.get(e.id) === true && !entries_map.has(e.id))
+    .map((e) => e.id);
+  let changed = apply_upsert(upserts, fetched_at);
+
+  for (const id of removals) {
+    if (entries_map.delete(id)) {
+      mark_dirty(id);
+      changed = true;
     }
+  }
 
-    announce_arrivals(
-      announce_ids.filter((id) => entries_map.get(id)?.is_read === false),
-    );
+  announce_arrivals(
+    announce_ids.filter((id) => entries_map.get(id)?.is_read === false),
+  );
 
-    if (changed) {
-      schedule_persist();
-      notify();
-      publish_inbox_unread();
-    }
+  if (changed) {
+    schedule_persist();
+    notify();
+    publish_inbox_unread();
   }
 }
 
@@ -4321,6 +4426,9 @@ export function clear_category_index_memory(): void {
   build_in_progress = false;
   build_capped = false;
   resync_failures = 0;
+  clear_envelope_retry();
+  envelope_fetch_queue.clear();
+  envelope_fetch_runs.length = 0;
   entries_map = new Map();
   clear_all_read_intents();
   clear_removed_items();

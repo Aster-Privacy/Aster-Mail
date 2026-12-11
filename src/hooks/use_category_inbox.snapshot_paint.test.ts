@@ -252,7 +252,7 @@ describe("use_category_inbox snapshot first paint", () => {
     act(() => root.unmount());
   });
 
-  it("asks for the snapshot of the exact page it is about to fetch", async () => {
+  it("accepts a saved list of the same page that has older rows", async () => {
     const { root } = render_hook();
 
     await flush();
@@ -263,8 +263,12 @@ describe("use_category_inbox snapshot first paint", () => {
 
     expect(scope).toBe("category:primary");
     expect(owner).toBe("a@b.c");
-    expect(signature).toContain("id1,id2");
-    expect(signature.startsWith("primary:0:")).toBe(true);
+    const saved = (category: string, page: number) =>
+      `${category}:${page}:g1~iso~24h:10:id2,id9`;
+
+    expect(signature(saved("primary", 0))).toBe(true);
+    expect(signature(saved("primary", 1))).toBe(false);
+    expect(signature(saved("social", 0))).toBe(false);
 
     act(() => root.unmount());
   });
@@ -303,7 +307,7 @@ describe("use_category_inbox snapshot first paint", () => {
 
     expect(scope).toBe("category:primary");
     expect(owner).toBe("a@b.c");
-    expect(signature).toBe(mocks.read_list_snapshot.mock.calls[0][2]);
+    expect(mocks.read_list_snapshot.mock.calls[0][2](signature)).toBe(true);
     expect(rows.map((email: { subject: string }) => email.subject)).toEqual([
       "server one",
       "server two",
