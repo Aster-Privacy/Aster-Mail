@@ -284,6 +284,18 @@ function restore(state: Map<string, unknown>) {
   }
 }
 
+function store_handshake_version(
+  state: Map<string, unknown>,
+  version: number,
+): void {
+  const before = JSON.stringify([...state]);
+  const after = before.replace(/"x3dh_seen":\d+/g, `"x3dh_seen":${version}`);
+
+  expect(after).not.toBe(before);
+
+  for (const [key, value] of JSON.parse(after)) state.set(key, value);
+}
+
 async function send(body: string, sender_vault: EncryptedVault) {
   h.vault = sender_vault;
 
@@ -439,6 +451,7 @@ describe("sender trust for ratchet mail", () => {
     setup: (vaults: {
       receiver_vault: EncryptedVault;
       sender_vault: EncryptedVault;
+      receiver_store: Map<string, unknown>;
     }) => void = () => {},
     sender_extra: Record<string, unknown> = {},
     confirmed = false,
@@ -679,13 +692,25 @@ describe("sender trust for ratchet mail", () => {
   it("shows an older handshake from a confirmed identity as unverified", async () => {
     const result = await fresh_bootstrap(
       "older handshake",
-      () => {},
-      { x3dh_max_version: 3 },
+      ({ receiver_store }) => store_handshake_version(receiver_store, 3),
+      {},
       true,
     );
 
     expect(result.status).toBe("unverified");
     expect(result.trusted).toBe(false);
+  });
+
+  it("keeps a confirmed sender verified when only an unsigned number was higher", async () => {
+    const result = await fresh_bootstrap(
+      "older handshake",
+      () => {},
+      { x3dh_max_version: 3 },
+      true,
+    );
+
+    expect(result.status).toBe("verified");
+    expect(result.trusted).toBe(true);
   });
 
   it("shows a classical bootstrap from a post-quantum peer as unverified", async () => {
@@ -732,8 +757,8 @@ describe("sender trust for ratchet mail", () => {
   it("shows a bootstrap below the remembered handshake version as unverified", async () => {
     const result = await fresh_bootstrap(
       "older handshake",
-      () => {},
-      { x3dh_max_version: 3 },
+      ({ receiver_store }) => store_handshake_version(receiver_store, 3),
+      {},
     );
 
     expect(result.status).toBe("unverified");

@@ -45,7 +45,7 @@ import {
   note_stripped_lane_pq,
   settle_rejected_bundle,
   started_without_one_time_prekey,
-  verified_handshake_ceiling,
+  lowest_accepted_handshake,
 } from "./handshake_version_memory";
 import { highest_x3dh_seen } from "./ratchet_pin_records";
 import { KeyPinUnavailableError } from "./ratchet_types";
@@ -219,18 +219,35 @@ describe("capped bundle for an account bound contact", () => {
   } as PrekeyBundle;
 
   it("lowers the send ceiling to v4 for a verified bundle and records it", () => {
-    expect(verified_handshake_ceiling(PEER, 5, capped, true)).toBe(4);
+    expect(lowest_accepted_handshake(PEER, 5, capped, true, true)).toBe(4);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
+  it("stays quiet only for a proven signing key while the own version is open", () => {
+    expect(lowest_accepted_handshake(PEER, 5, capped, true, false)).toBe(3);
+    expect(h.events).toEqual([]);
+
+    expect(
+      lowest_accepted_handshake(
+        PEER,
+        5,
+        { ...capped, signing_public_key: null },
+        true,
+        false,
+      ),
+    ).toBe(4);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
   it("keeps the floor for a bundle the pinned signature does not cover", () => {
-    expect(verified_handshake_ceiling(PEER, 5, capped, false)).toBe(5);
+    expect(lowest_accepted_handshake(PEER, 5, capped, false, true)).toBe(5);
     expect(
-      verified_handshake_ceiling(
+      lowest_accepted_handshake(
         PEER,
         5,
         { ...capped, x3dh_max_version: 5, signing_public_key: null },
         false,
+        true,
       ),
     ).toBe(5);
     expect(h.events).toEqual([]);
@@ -238,15 +255,16 @@ describe("capped bundle for an account bound contact", () => {
 
   it("leaves account bound bundles and older contacts alone", () => {
     expect(
-      verified_handshake_ceiling(
+      lowest_accepted_handshake(
         PEER,
         5,
         { ...capped, x3dh_max_version: 5 },
         true,
+        true,
       ),
     ).toBe(5);
-    expect(verified_handshake_ceiling(PEER, 4, capped, true)).toBe(4);
-    expect(verified_handshake_ceiling(PEER, 1, capped, true)).toBe(1);
+    expect(lowest_accepted_handshake(PEER, 4, capped, true, true)).toBe(4);
+    expect(lowest_accepted_handshake(PEER, 1, capped, true, true)).toBe(1);
     expect(h.events).toEqual([]);
   });
 });

@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { EncryptedVault } from "../key_manager_core";
+import type { PeerDowngradeFloor } from "../ratchet_identity_pin";
 
 import { verify_ratchet_prekey_bundle_detailed } from "../key_manager_pgp";
 import {
@@ -28,7 +29,9 @@ import {
   type HandshakeBinding,
   type PrekeyBundle,
 } from "../x3dh";
+import { lowest_accepted_handshake } from "../handshake_version_memory";
 
+import { is_own_version_settled } from "./own_version_report";
 import {
   fingerprint_to_hex,
   own_owner_fingerprint,
@@ -36,31 +39,42 @@ import {
 } from "./bundle_signing";
 
 export function strip_account_binding(bundle: PrekeyBundle): void {
-  if (!bundle_advertises_account_binding(bundle)) return;
+  if (bundle_advertises_account_binding(bundle)) {
+    bundle.x3dh_max_version = X3DH_VERSION_ONE_TIME_BOUND;
+  }
 
-  bundle.signing_public_key = null;
-  bundle.x3dh_max_version = X3DH_VERSION_ONE_TIME_BOUND;
+  if (bundle.signing_public_key) bundle.signing_public_key = null;
 }
 
 export async function account_binding_verdict(
   bundle: PrekeyBundle,
   owner_public_key: string | null,
 ): Promise<string | null> {
-  if (!owner_public_key || !bundle.account_signature) return null;
+  if (
+    !owner_public_key ||
+    !bundle.account_signature ||
+    !bundle.signing_public_key
+  ) {
+    return null;
+  }
 
-  const verification = await verify_ratchet_prekey_bundle_detailed(
-    bundle.account_signature,
-    bundle.kem_identity_key,
-    bundle.signed_prekey,
-    owner_public_key,
-    bundle.pq_kem_public_key ?? null,
-    {
-      signing_public_key: bundle.signing_public_key ?? "",
-      x3dh_max_version: bundle.x3dh_max_version ?? 0,
-    },
-  );
+  try {
+    const verification = await verify_ratchet_prekey_bundle_detailed(
+      bundle.account_signature,
+      bundle.kem_identity_key,
+      bundle.signed_prekey,
+      owner_public_key,
+      bundle.pq_kem_public_key ?? null,
+      {
+        signing_public_key: bundle.signing_public_key,
+        x3dh_max_version: X3DH_VERSION_ACCOUNT_BOUND,
+      },
+    );
 
-  return verification.verdict;
+    return verification.verdict;
+  } catch {
+    return null;
+  }
 }
 
 export async function account_handshake_binding(
@@ -105,6 +119,8 @@ export function same_published_bundle(
   first: PrekeyBundle,
   fresh: PrekeyBundle,
 ): boolean {
+  if (!first.signing_public_key) strip_account_binding(fresh);
+
   return (
     first.kem_identity_key === fresh.kem_identity_key &&
     first.signed_prekey === fresh.signed_prekey &&
@@ -115,13 +131,27 @@ export function same_published_bundle(
   );
 }
 
+export function send_handshake_minimum(
+  peer: string,
+  floor: PeerDowngradeFloor,
+  bundle: PrekeyBundle,
+  verified_by_pin: boolean,
+): number {
+  return lowest_accepted_handshake(
+    peer,
+    floor.x3dh_version,
+    bundle,
+    verified_by_pin,
+    is_own_version_settled(),
+  );
+}
+
 export {
   note_handshake_downgrade,
   note_stripped_lane_pq,
   refuse_classical_fallback,
   settle_rejected_bundle,
   started_without_one_time_prekey,
-  verified_handshake_ceiling,
   remembered_x3dh_from_bundle,
   enforce_started_handshake_floor,
 } from "../handshake_version_memory";

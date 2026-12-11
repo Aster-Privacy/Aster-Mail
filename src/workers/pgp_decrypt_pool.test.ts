@@ -27,6 +27,12 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
   decrypt_message_with_any_key: vi.fn(),
 }));
 
+vi.mock("@/services/error_reporter", async (import_original) => ({
+  ...(await import_original<typeof import("@/services/error_reporter")>()),
+  report_client_error: vi.fn(),
+}));
+
+import { report_client_error } from "@/services/error_reporter";
 import { decrypt_message_with_any_key } from "@/services/crypto/key_manager_pgp";
 
 class fake_worker {
@@ -103,7 +109,7 @@ describe("decrypt_pgp_message_parallel", () => {
     const first = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
     const worker = fake_worker.instances[0];
 
-    worker.onerror?.({ message: "boom" } as ErrorEvent);
+    worker.onerror?.(new ErrorEvent("error", { message: "boom" }));
 
     await expect(first).resolves.toBe("fallback");
     expect(fake_worker.instances.every((w) => w.terminated)).toBe(true);
@@ -117,12 +123,34 @@ describe("decrypt_pgp_message_parallel", () => {
     expect(decrypt_message_with_any_key).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps a worker failure off the page and names it once", async () => {
+    vi.mocked(report_client_error).mockClear();
+
+    const { decrypt_pgp_message_parallel } = await load_pool();
+    const promise = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
+    const event = new ErrorEvent("error", {
+      message: "boom",
+      cancelable: true,
+    });
+
+    fake_worker.instances[0].onerror?.(event);
+
+    await expect(promise).resolves.toBe("fallback");
+    expect(event.defaultPrevented).toBe(true);
+    expect(report_client_error).toHaveBeenCalledTimes(1);
+    expect(report_client_error).toHaveBeenCalledWith({
+      feature: "crypto_keys",
+      error_code: "decrypt_worker_failed",
+      severity: "warn",
+    });
+  });
+
   it("falls back in-thread on messageerror", async () => {
     const { decrypt_pgp_message_parallel } = await load_pool();
     const promise = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
     const worker = fake_worker.instances[0];
 
-    worker.onmessageerror?.({ data: null } as MessageEvent);
+    worker.onmessageerror?.(new MessageEvent("messageerror"));
 
     await expect(promise).resolves.toBe("fallback");
   });
@@ -141,9 +169,8 @@ describe("decrypt_pgp_message_parallel", () => {
 
   it("terminates every worker and drops pending work when the vault is cleared", async () => {
     const { decrypt_pgp_message_parallel } = await load_pool();
-    const { clear_vault_from_memory } = await import(
-      "@/services/crypto/memory_key_store"
-    );
+    const { clear_vault_from_memory } =
+      await import("@/services/crypto/memory_key_store");
     const pending = decrypt_pgp_message_parallel("cipher", ["key"], "pass");
     const before = [...fake_worker.instances];
 
@@ -159,9 +186,8 @@ describe("decrypt_pgp_message_parallel", () => {
 
   it("terminates the workers when the vault is cleared for the same owner", async () => {
     const { decrypt_pgp_message_parallel } = await load_pool();
-    const { clear_vault_from_memory } = await import(
-      "@/services/crypto/memory_key_store"
-    );
+    const { clear_vault_from_memory } =
+      await import("@/services/crypto/memory_key_store");
 
     void decrypt_pgp_message_parallel("cipher", ["key"], "pass").catch(
       () => undefined,
@@ -176,9 +202,8 @@ describe("decrypt_pgp_message_parallel", () => {
 
   it("starts fresh workers for the next unlock after a vault clear", async () => {
     const { decrypt_pgp_message_parallel } = await load_pool();
-    const { clear_vault_from_memory } = await import(
-      "@/services/crypto/memory_key_store"
-    );
+    const { clear_vault_from_memory } =
+      await import("@/services/crypto/memory_key_store");
 
     void decrypt_pgp_message_parallel("cipher", ["key"], "pass").catch(
       () => undefined,
