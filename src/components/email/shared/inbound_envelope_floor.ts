@@ -134,11 +134,14 @@ export function opened_below_item_floor(
   mail_item_id: string | undefined,
 ): boolean {
   return (
-    BELOW_ITEM_FLOOR_MARKERS.has(marker) && created_after_floor(mail_item_id)
+    BELOW_ITEM_FLOOR_MARKERS.has(marker) &&
+    created_after_item_floor(mail_item_id)
   );
 }
 
-function created_after_floor(mail_item_id: string | undefined): boolean {
+export function created_after_item_floor(
+  mail_item_id: string | undefined,
+): boolean {
   const created_at = item_created_at(mail_item_id);
 
   if (created_at === null) return false;
@@ -177,7 +180,7 @@ async function record_item_floor(mail_item_id?: string): Promise<void> {
 }
 
 export function settle_unbound_body(mail_item_id?: string): void {
-  if (mail_item_id && created_after_floor(mail_item_id)) {
+  if (mail_item_id && created_after_item_floor(mail_item_id)) {
     settle_unbound(mail_item_id);
   }
 }
@@ -190,6 +193,14 @@ export function settle_server_readable_body(
     return false;
   }
   settle_unbound_body(mail_item_id);
+
+  return true;
+}
+
+export function settle_server_derivable_body(mail_item_id?: string): boolean {
+  if (!mail_item_id || !created_after_item_floor(mail_item_id)) return true;
+  if (is_format_refused("inbound_plaintext")) return false;
+  settle_unbound(mail_item_id);
 
   return true;
 }

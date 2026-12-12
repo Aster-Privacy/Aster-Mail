@@ -68,6 +68,7 @@ import {
   stored_envelope_write_binding,
 } from "./stored_envelope_write";
 import { open_vouched_login_salted_envelope } from "./vouched_login_salt_envelope";
+import { is_legacy_unverified } from "./sent_encryption_evidence";
 import { zero_uint8_array } from "./secure_memory";
 
 export const MAIL_LEGACY_MIGRATION_PAGE_SIZE = 50;
@@ -459,8 +460,26 @@ export function classify_rewrap_response(
   return "failed";
 }
 
+function is_own_authored(item: Partial<Pick<MailItem, "item_type">>): boolean {
+  return item.item_type === "sent" || item.item_type === "draft";
+}
+
+async function is_new_server_readable(
+  item: Pick<MailItem, "id"> & Partial<Pick<MailItem, "item_type">>,
+  data: object,
+): Promise<boolean> {
+  if (!is_legacy_unverified(data) || is_own_authored(item)) return false;
+
+  const floor =
+    await import("@/components/email/shared/inbound_envelope_floor");
+
+  return floor.created_after_item_floor(item.id);
+}
+
 export async function migrate_item_envelope(
-  item: Pick<MailItem, "id"> & EnvelopeFields,
+  item: Pick<MailItem, "id"> &
+    Partial<Pick<MailItem, "item_type">> &
+    EnvelopeFields,
   vault: EncryptedVault,
   passphrase: Uint8Array,
   deps: Pick<MailLegacyMigrationDeps, "rewrap">,
@@ -469,6 +488,7 @@ export async function migrate_item_envelope(
 
   if (state.kind === "unreadable") return "unreadable";
   if (state.kind !== "legacy") return "skipped";
+  if (await is_new_server_readable(item, state.data)) return "skipped";
 
   const expected_envelope_sha256 = await safe_sha256_hex(
     item.encrypted_envelope,
@@ -715,7 +735,7 @@ export async function migrate_attachment_meta(
 
 function may_hold_ios_attachment_meta(item: MailItem): boolean {
   return (
-    (item.item_type === "sent" || item.item_type === "draft") &&
+    is_own_authored(item) &&
     (item.has_attachments === true || (item.attachment_count ?? 0) > 0)
   );
 }

@@ -56,6 +56,7 @@ import { register_envelope_attachment_keys } from "@/services/crypto/inbound_att
 import { normalize_envelope_from } from "@/services/crypto/envelope_normalize";
 import { decrypt_legacy_ios_mail_envelope } from "@/services/crypto/legacy_ios_envelope";
 import { drop_sender_verification } from "@/services/crypto/sender_verification";
+import { is_legacy_unverified } from "@/services/crypto/sent_encryption_evidence";
 
 export async function try_decrypt_with_identity_key(
   encrypted: string | Uint8Array,
@@ -200,9 +201,21 @@ export async function decrypt_envelope_for_search(
   item_id: string,
   item_type: string,
 ): Promise<DecryptedEnvelope | null> {
-  const envelope = drop_sender_verification(
-    await open_search_envelope(encrypted, nonce, item_id, item_type),
+  const opened = await open_search_envelope(
+    encrypted,
+    nonce,
+    item_id,
+    item_type,
   );
+
+  if (opened && is_legacy_unverified(opened)) {
+    const floor =
+      await import("@/components/email/shared/inbound_envelope_floor");
+
+    if (!floor.settle_server_derivable_body(item_id)) return null;
+  }
+
+  const envelope = drop_sender_verification(opened);
 
   register_envelope_attachment_keys(item_id, envelope);
 

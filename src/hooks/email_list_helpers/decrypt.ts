@@ -57,6 +57,7 @@ import { register_envelope_attachment_keys } from "@/services/crypto/inbound_att
 import { decrypt_legacy_ios_mail_envelope } from "@/services/crypto/legacy_ios_envelope";
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
 import { drop_sender_verification } from "@/services/crypto/sender_verification";
+import { is_legacy_unverified } from "@/services/crypto/sent_encryption_evidence";
 import { is_deadline_exceeded, within_deadline } from "@/lib/deadline";
 import {
   capture_decrypt_readiness,
@@ -307,7 +308,32 @@ async function settles_server_readable_body(
   return settle_server_readable_body(text, mail_item_id);
 }
 
+async function settles_server_derivable_body(
+  mail_item_id?: string,
+): Promise<boolean> {
+  const { settle_server_derivable_body } =
+    await import("@/components/email/shared/inbound_envelope_floor");
+
+  return settle_server_derivable_body(mail_item_id);
+}
+
 async function open_envelope(
+  encrypted: string,
+  nonce: string,
+  mail_item_id?: string,
+): Promise<EnvelopeAttempt> {
+  const attempt = await open_envelope_attempt(encrypted, nonce, mail_item_id);
+
+  if (!attempt.envelope || !is_legacy_unverified(attempt.envelope)) {
+    return attempt;
+  }
+
+  return (await settles_server_derivable_body(mail_item_id))
+    ? attempt
+    : EXHAUSTED_ATTEMPT;
+}
+
+async function open_envelope_attempt(
   encrypted: string,
   nonce: string,
   mail_item_id?: string,

@@ -25,6 +25,7 @@ import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
 import {
   settle_inbound_floor,
+  settle_server_derivable_body,
   settle_server_readable_body,
 } from "./inbound_envelope_floor";
 
@@ -650,6 +651,22 @@ function drop_plaintext_trust_claims<Envelope>(envelope: Envelope): Envelope {
 }
 
 export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
+  encrypted_envelope: string,
+  envelope_nonce: string,
+  mail_item_id?: string,
+): Promise<T | null> {
+  const opened = await open_mail_envelope<T>(
+    encrypted_envelope,
+    envelope_nonce,
+    mail_item_id,
+  );
+
+  if (!opened || !is_legacy_unverified(opened)) return opened;
+
+  return settle_server_derivable_body(mail_item_id) ? opened : null;
+}
+
+async function open_mail_envelope<T>(
   encrypted_envelope: string,
   envelope_nonce: string,
   mail_item_id?: string,
