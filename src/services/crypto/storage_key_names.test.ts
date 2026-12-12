@@ -961,3 +961,52 @@ describe("delete_account_storage", () => {
     ).toEqual([]);
   });
 });
+
+describe("plain names that repeat the account scope", () => {
+  it("never reads or deletes the account's own entry for a longer name", async () => {
+    const tab = await open_tab();
+    const own = `ratchet_state_${ACCOUNT}_${CONVERSATION}`;
+
+    await tab.storage.encrypted_set(own, ratchet_state("live"), master);
+
+    expect(
+      await tab.names.scoped_get(
+        "ratchet_state_",
+        ACCOUNT,
+        `${ACCOUNT}_${CONVERSATION}`,
+        master,
+      ),
+    ).toBeNull();
+    await tab.names.scoped_delete(
+      "ratchet_state_",
+      ACCOUNT,
+      `${ACCOUNT}_${CONVERSATION}`,
+      { include_unscoped: true },
+    );
+
+    expect(await stored_names()).toContain(own);
+    expect(
+      await tab.names.scoped_get(
+        "ratchet_state_",
+        ACCOUNT,
+        CONVERSATION,
+        master,
+      ),
+    ).toEqual(ratchet_state("live"));
+  });
+
+  it("lists no plain name that belongs to a different entry", async () => {
+    const tab = await open_tab();
+    const names = await tab.names.legacy_storage_names(
+      "ratchet_identity_pin_",
+      ACCOUNT,
+      `${ACCOUNT}_${PEER}`,
+      master,
+    );
+
+    expect(names).not.toContain(`ratchet_identity_pin_${ACCOUNT}_${PEER}`);
+    expect(names).toContain(
+      `ratchet_identity_pin_${ACCOUNT}_${ACCOUNT}_${PEER}`,
+    );
+  });
+});

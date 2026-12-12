@@ -264,8 +264,116 @@ describe("canonical pin id", () => {
     expect(external).toEqual({
       id: "j.doe@example.com",
       kind: "external",
-      spellings: ["j.doe@example.com"],
+      address: "j.doe@example.com",
+      spellings: ["j.doe@example.com", "j.doe@example.com."],
+      former_ids: ["j.doe@example.com."],
     });
+  });
+
+  it("names one contact for every spelling of the same address", () => {
+    for (const spelling of [
+      "j.doe+shop@custom.example.",
+      " J.Doe+Shop@CUSTOM.EXAMPLE. ",
+      "Jane <j.doe+shop@custom.example.>",
+      "j.doe+shop@custom\uff0eexample",
+    ]) {
+      expect(canonical_pin_id(spelling, "hosted")).toBe("j.doe@custom.example");
+      expect(canonical_pin_id(spelling, "external")).toBe(
+        "j.doe+shop@custom.example",
+      );
+    }
+    expect(canonical_pin_id("A.B+x@AsterMail.org.", "builtin")).toBe(PLAIN);
+    expect(canonical_pin_id("j.doe@b\u00fccher.example", "external")).toBe(
+      "j.doe@xn--bcher-kva.example",
+    );
+  });
+
+  it("refuses an address it cannot name safely", () => {
+    for (const spelling of [
+      "j.doe@custom.example..",
+      "j.doe@custom..example",
+      "j.doe@custom\u200b.example",
+      "j.doe@1.2.3.4",
+      "j.doe@0x7f.1",
+      "j doe@custom.example",
+    ]) {
+      expect(() => canonical_pin_id(spelling, "external")).toThrow();
+      expect(() => describe_pin_contact(spelling, "hosted")).toThrow();
+    }
+  });
+
+  it("lists the Unicode spelling of an international domain as an earlier name", () => {
+    const contact = describe_pin_contact(
+      "dana@xn--bcher-kva.example",
+      "hosted",
+    );
+
+    expect(contact.id).toBe("dana@xn--bcher-kva.example");
+    expect(contact.former_ids).toEqual(
+      expect.arrayContaining([
+        "dana@b\u00fccher.example",
+        "dana@b\u00fccher.example.",
+      ]),
+    );
+    expect(describe_pin_contact("dana@b\u00fccher.example", "hosted").id).toBe(
+      "dana@xn--bcher-kva.example",
+    );
+  });
+
+  it("lists only spellings that name the same contact", () => {
+    for (const kind of ["builtin", "hosted", "external"] as const) {
+      const contact = describe_pin_contact(
+        "acct-1_dana+x@customer.example",
+        kind,
+      );
+
+      for (const spelling of [...contact.spellings, ...contact.former_ids]) {
+        expect(canonical_pin_id(spelling, kind)).toBe(contact.id);
+      }
+    }
+  });
+
+  it("keeps the tag of the address that arrived", () => {
+    for (const kind of ["builtin", "hosted", "external"] as const) {
+      const domain = kind === "builtin" ? "astermail.org" : "customer.example";
+
+      expect(
+        describe_pin_contact(` D.Ana+News@${domain.toUpperCase()}. `, kind)
+          .address,
+      ).toBe(
+        kind === "builtin" ? `dana+news@${domain}` : `d.ana+news@${domain}`,
+      );
+    }
+  });
+
+  it("lists the decomposed spelling of an accented address", () => {
+    for (const kind of ["hosted", "external"] as const) {
+      const contact = describe_pin_contact("r\u00e9my@customer.example", kind);
+
+      expect(contact.former_ids).toContain("re\u0301my@customer.example");
+      expect(contact.spellings).toContain("re\u0301my@customer.example");
+      expect(describe_pin_contact("re\u0301my@customer.example", kind).id).toBe(
+        contact.id,
+      );
+    }
+  });
+
+  it("refuses an address written with a look-alike at sign", async () => {
+    for (const address of [
+      "dana\uff20customer.example",
+      "dana\ufe6bcustomer.example",
+    ]) {
+      expect(() => describe_pin_contact(address, "hosted")).toThrow();
+      expect(await resolve_pin_contact(address)).toBeNull();
+    }
+  });
+
+  it("classifies a built-in address written with a trailing dot as built-in", async () => {
+    const contact = await resolve_pin_contact("A.B+x@AsterMail.org.");
+
+    expect(contact?.kind).toBe("builtin");
+    expect(contact?.id).toBe(PLAIN);
+    expect(await resolve_pin_contact("j.doe@custom.example..")).toBeNull();
   });
 
   it("classifies a contact by the domain it is delivered through", async () => {
@@ -332,14 +440,25 @@ describe("identity pin across address variants", () => {
     expect(await get_recipient_pin_health(DOTTED)).toBe("settled");
   });
 
-  it("finds a tagged pin saved under a readable name from the plain address", async () => {
+  it("keeps a tagged pin saved under a readable name for the tagged address", async () => {
     const readable_name = place(
       `${IDENTITY_PIN_PREFIX}acct-1_${TAGGED}`,
       await identity_pin(KEY_A),
     );
 
-    expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("drift");
-    expect(await check_and_pin_identity(PLAIN, KEY_A)).toBe("ok");
+    expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("first");
+    expect(h.store.has(readable_name)).toBe(true);
+    expect(await check_and_pin_identity(TAGGED, KEY_B)).toBe("drift");
+  });
+
+  it("moves a readable pin saved under the exact tagged address", async () => {
+    const readable_name = place(
+      `${IDENTITY_PIN_PREFIX}acct-1_${TAGGED}`,
+      await identity_pin(KEY_A),
+    );
+
+    expect(await check_and_pin_identity(VARIANT, KEY_B)).toBe("drift");
+    expect(await check_and_pin_identity(VARIANT, KEY_A)).toBe("ok");
     expect(h.store.has(readable_name)).toBe(false);
   });
 

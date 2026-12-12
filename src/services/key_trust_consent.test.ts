@@ -476,6 +476,119 @@ describe("external key trust consent", () => {
     );
   });
 
+  it("asks the key lookup again when it leaves out a recipient", async () => {
+    const partial = async () => ({
+      data: [
+        {
+          email: settled,
+          found: true,
+          public_key: "key",
+          fingerprint: "ffff",
+          source: "wkd",
+          expires_at: null,
+          will_encrypt: true,
+          fingerprint_change: null,
+        },
+      ],
+    });
+
+    vi.mocked(discover_external_keys_batch)
+      .mockImplementationOnce(partial)
+      .mockImplementationOnce(partial);
+
+    await expect(ensure_external_key_trust([settled, rotated])).resolves.toBe(
+      true,
+    );
+    expect(discover_external_keys_batch).toHaveBeenCalledTimes(2);
+    expect(await pinned_fingerprint(settled)).toBe("fp_key");
+  });
+
+  it("accepts a key lookup that answers in a different case", async () => {
+    vi.mocked(discover_external_keys_batch).mockResolvedValueOnce({
+      data: [
+        {
+          email: "Settled@Example.com",
+          found: true,
+          public_key: "key",
+          fingerprint: "ffff",
+          source: "wkd",
+          expires_at: null,
+          will_encrypt: true,
+          fingerprint_change: null,
+        },
+      ],
+    });
+
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
+  });
+
+  it("ignores a key lookup entry for an address that was not asked about", async () => {
+    const stranger = "dave@other.example";
+    const entry = (email: string, public_key: string) => ({
+      email,
+      found: true,
+      public_key,
+      fingerprint: "ffff",
+      source: "wkd",
+      expires_at: null,
+      will_encrypt: true,
+      fingerprint_change: null,
+    });
+
+    await check_owner_key_pin(stranger, "old");
+    vi.mocked(discover_external_keys_batch)
+      .mockResolvedValueOnce({
+        data: [entry(settled, "key"), entry(stranger, "planted")],
+      })
+      .mockResolvedValueOnce({
+        data: [entry(settled, "key"), entry(stranger, "planted")],
+      });
+
+    const prompted: string[] = [];
+
+    set_key_trust_prompt_handler(async (pending) => {
+      prompted.push(...pending.map((change) => change.email));
+
+      return true;
+    });
+
+    await expect(find_key_fingerprint_changes([settled])).resolves.toEqual([]);
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
+    expect(prompted).toEqual([]);
+    expect(await pinned_fingerprint(stranger)).toBe("fp_old");
+    expect(await pinned_fingerprint(settled)).toBe("fp_key");
+  });
+
+  it("confirms only the keys shown in an accepted prompt", async () => {
+    const base = "dave@custom.example";
+    const tagged = "dave+x@custom.example";
+
+    h.hosted.add(base);
+    await check_owner_key_pin(settled, "key");
+    h.public_keys.set(settled, "swapped");
+    h.public_keys.set(tagged, "planted");
+
+    const seen: string[] = [];
+
+    set_key_trust_prompt_handler(async (pending) => {
+      seen.push(...pending.map((entry) => entry.email));
+
+      return true;
+    });
+
+    await expect(ensure_external_key_trust([settled, tagged])).resolves.toBe(
+      true,
+    );
+    expect(seen).toEqual([settled]);
+    expect(await pinned_fingerprint(tagged)).toBe("fp_planted");
+
+    await check_owner_key_pin(base, "real");
+    seen.length = 0;
+
+    await expect(ensure_external_key_trust([tagged])).resolves.toBe(true);
+    expect(seen).toEqual([tagged]);
+  });
+
   it("pins each external key on its first trusted send", async () => {
     await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
     expect(await pinned_fingerprint(settled)).toBe("fp_key");

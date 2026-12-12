@@ -713,6 +713,12 @@ async function pin_owner_key_in_lock(
   if (existing) {
     if (existing.fingerprint !== fingerprint) return "changed";
 
+    if (existing.confirmed !== true) {
+      const shadow = await unconfirmed_pin_shadow(pin_id, slot, fingerprint);
+
+      if (shadow) return shadow;
+    }
+
     return known_owner_pin_status(slot, pin_id, existing, {
       identity_key,
       commit,
@@ -730,6 +736,11 @@ async function pin_owner_key_in_lock(
   const follows_identity = !(await is_identity_pin_absent(slot));
 
   if (follows_identity && origin === "mail") return "unknown";
+
+  const shadow = await unconfirmed_pin_shadow(pin_id, slot, fingerprint);
+
+  if (shadow) return shadow;
+
   if (!commit) return "first";
 
   let created: boolean;
@@ -816,6 +827,67 @@ export type SavedKeyLookup =
   | "unreadable"
   | null;
 
+async function hosted_counterpart(
+  email: string,
+  slot: ContactSlot,
+): Promise<SavedKeyLookup> {
+  const hosted = await open_contact_as(email, "hosted");
+
+  if (hosted.contact.id === slot.contact.id) return null;
+
+  const hosted_owner = await load_owner_pin(hosted);
+  const hosted_identity = await load_identity_pin(hosted);
+
+  if (!is_settled(hosted_owner) || !is_settled(hosted_identity)) {
+    return "unreadable";
+  }
+
+  if (
+    hosted_owner.state === "found" &&
+    is_hosted_owner_pin(hosted_owner, hosted_identity)
+  ) {
+    return {
+      fingerprint: hosted_owner.value.fingerprint,
+      conflict: hosted_owner.conflict,
+      owner: true,
+    };
+  }
+
+  if (hosted_identity.state === "found") {
+    return {
+      fingerprint: hosted_identity.value.fingerprint,
+      conflict: hosted_identity.conflict,
+      owner: false,
+    };
+  }
+
+  return null;
+}
+
+function hosted_key_shadow(
+  counterpart: SavedKeyLookup,
+  fingerprint: string,
+): "unknown" | "changed" | null {
+  if (counterpart === null) return null;
+  if (counterpart === "unreadable" || !counterpart.owner) return "unknown";
+
+  return counterpart.conflict || counterpart.fingerprint !== fingerprint
+    ? "changed"
+    : null;
+}
+
+async function unconfirmed_pin_shadow(
+  pin_id: string,
+  slot: ContactSlot,
+  fingerprint: string,
+): Promise<"unknown" | "changed" | null> {
+  const counterpart = await hosted_counterpart(pin_id, slot).catch(
+    () => "unreadable" as const,
+  );
+
+  return hosted_key_shadow(counterpart, fingerprint);
+}
+
 export async function lookup_saved_key(email: string): Promise<SavedKeyLookup> {
   try {
     const direct = await open_pins(email);
@@ -826,45 +898,25 @@ export async function lookup_saved_key(email: string): Promise<SavedKeyLookup> {
 
     if (!is_settled(direct_owner)) return "unreadable";
 
-    if (direct_owner.state === "found") {
-      return {
-        fingerprint: direct_owner.value.fingerprint,
-        conflict: direct_owner.conflict,
-        owner: true,
-      };
-    }
+    const counterpart = await hosted_counterpart(email, direct);
 
-    const hosted = await open_contact_as(email, "hosted");
+    if (direct_owner.state !== "found") return counterpart;
 
-    if (hosted.contact.id === direct.contact.id) return null;
+    const saved = {
+      fingerprint: direct_owner.value.fingerprint,
+      conflict: direct_owner.conflict,
+      owner: true,
+    };
 
-    const hosted_owner = await load_owner_pin(hosted);
-    const hosted_identity = await load_identity_pin(hosted);
+    if (direct_owner.value.confirmed === true) return saved;
 
-    if (!is_settled(hosted_owner) || !is_settled(hosted_identity)) {
-      return "unreadable";
-    }
+    const shadow = hosted_key_shadow(counterpart, saved.fingerprint);
 
-    if (
-      hosted_owner.state === "found" &&
-      is_hosted_owner_pin(hosted_owner, hosted_identity)
-    ) {
-      return {
-        fingerprint: hosted_owner.value.fingerprint,
-        conflict: hosted_owner.conflict,
-        owner: true,
-      };
-    }
+    if (!shadow) return saved;
+    if (counterpart === "unreadable") return "unreadable";
+    if (shadow === "unknown") return counterpart;
 
-    if (hosted_identity.state === "found") {
-      return {
-        fingerprint: hosted_identity.value.fingerprint,
-        conflict: hosted_identity.conflict,
-        owner: false,
-      };
-    }
-
-    return null;
+    return { ...saved, conflict: true };
   } catch {
     return "unreadable";
   }
@@ -1016,6 +1068,7 @@ export async function replace_owner_key_pin(
       pinned_at: Date.now(),
       ...hosted_field(slot),
       saved_late: false,
+      confirmed: true,
     } satisfies StoredOwnerKeyPin);
     await mark_contact_reviewed(slot);
   });
