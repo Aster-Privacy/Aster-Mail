@@ -76,7 +76,7 @@ import {
 } from "@/hooks/use_sender_trust";
 import { reply_to_header_value } from "@/utils/reply_to";
 import { show_toast } from "@/components/toast/simple_toast";
-import { format_bytes } from "@/lib/utils";
+import { format_bytes, has_sender_identity_doubt } from "@/lib/utils";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { shows_end_to_end } from "@/services/crypto/sent_encryption_evidence";
 import {
@@ -102,7 +102,7 @@ function sheet_sender(
   if (!message) return { name: "", plain: false };
 
   const trust =
-    message.item_type === "received"
+    message.item_type === "received" || has_sender_identity_doubt(message)
       ? sender_trust_for({
           ...message,
           reply_to: reply_to_header_value(message.raw_headers),

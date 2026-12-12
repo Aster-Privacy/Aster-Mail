@@ -206,7 +206,10 @@ export function EmailViewerContent({
     ],
   );
 
-  const is_system = is_system_email(email);
+  const is_system = is_system_email({
+    ...email,
+    sender_identity: message_sender_identity,
+  });
   const is_plain_text = !raw_content || !has_rich_html(raw_content);
   const is_literal_plain_text = !raw_content || !is_html_content(raw_content);
 
@@ -687,7 +690,6 @@ export function EmailViewerContent({
             </p>
           )}
           {!peer_identity_event &&
-            !is_system &&
             (message_sender_identity === "unverified" ||
               message_sender_identity === "mismatch") && (
               <p

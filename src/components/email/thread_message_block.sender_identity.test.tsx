@@ -200,23 +200,40 @@ describe("ThreadMessageBlock sender identity notice", () => {
     expect(notice()?.textContent).toBe("mail.sender_identity_mismatch");
   });
 
-  it("shows nothing for verified, sent, or system messages", () => {
+  it("shows nothing for a verified message or one without a status", () => {
     record_message_sender_identity(base_message.id, "verified");
     render_block(base_message);
     expect(notice()).toBe(null);
 
-    render_block({
-      ...base_message,
-      item_type: "sent",
-      sender_identity: "unverified",
-    });
+    render_block({ ...base_message, item_type: "sent" });
     expect(notice()).toBe(null);
 
+    render_block({ ...base_message, system_origin: true });
+    expect(notice()).toBe(null);
+  });
+
+  it("shows the notice whatever the server says the message is", () => {
     render_block({
       ...base_message,
       system_origin: true,
       sender_identity: "unverified",
     });
-    expect(notice()).toBe(null);
+    expect(notice()?.textContent).toBe("mail.sender_identity_unverified");
+
+    for (const item_type of ["sent", "draft", "scheduled", "inbound", ""]) {
+      render_block({
+        ...base_message,
+        item_type: item_type as DecryptedThreadMessage["item_type"],
+        sender_identity: "unverified",
+      });
+      expect(notice()?.textContent).toBe("mail.sender_identity_unverified");
+    }
+  });
+
+  it("shows a live key mismatch on a message the server marks as system", () => {
+    render_block({ ...base_message, system_origin: true });
+    act(() => record_message_sender_identity(base_message.id, "mismatch"));
+
+    expect(notice()?.textContent).toBe("mail.sender_identity_mismatch");
   });
 });

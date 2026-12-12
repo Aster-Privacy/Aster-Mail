@@ -31,6 +31,10 @@ import {
   type SenderTrustContext,
 } from "@/lib/sender_trust_store";
 import { ensure_contact_email_index } from "@/services/contact_email_index";
+import {
+  has_sender_identity_doubt,
+  is_aster_trusted_sender,
+} from "@/lib/utils";
 
 export interface SenderTrustMessage {
   sender_name?: string | null;
@@ -49,6 +53,7 @@ export interface SenderTrustMessage {
   sender_verification?: string | null;
   item_type?: string | null;
   e2e_sender_bound?: boolean | null;
+  sender_identity?: string | null;
 }
 
 export interface SenderTrustOverrides {
@@ -89,15 +94,21 @@ export function sender_trust_input(
     aligned === true ||
     (aligned === undefined && (unrecorded || dmarc === "pass"));
   const drop_auth = is_rewritten && carrier_trusted;
+  const identity_doubt = has_sender_identity_doubt(message);
   const unbound_internal =
     message.is_external === false &&
     message.e2e_sender_bound === false &&
-    message.system_origin !== true &&
-    message.sender_verification !== "verified";
-  const drop_verified = is_rewritten || unbound_internal;
+    message.sender_verification !== "verified" &&
+    !is_aster_trusted_sender({
+      sender_email: actual_email,
+      system_origin: message.system_origin ?? undefined,
+      is_external: message.is_external ?? undefined,
+    });
+  const drop_verified = is_rewritten || unbound_internal || identity_doubt;
   const actual_key = actual_email.trim().toLowerCase();
   const own_outgoing =
     !is_rewritten &&
+    !identity_doubt &&
     OWN_OUTGOING_TYPES.has(message.item_type ?? "") &&
     actual_key !== "" &&
     context.own_addresses.some(
@@ -229,6 +240,7 @@ export function use_sender_trust(
     sender_verification,
     item_type,
     e2e_sender_bound,
+    sender_identity,
   } = message;
   const { shown_name, shown_email } = overrides;
 
@@ -253,6 +265,7 @@ export function use_sender_trust(
             sender_verification,
             item_type,
             e2e_sender_bound,
+            sender_identity,
           },
           context,
           { shown_name, shown_email },
@@ -276,6 +289,7 @@ export function use_sender_trust(
       sender_verification,
       item_type,
       e2e_sender_bound,
+      sender_identity,
       shown_name,
       shown_email,
     ],

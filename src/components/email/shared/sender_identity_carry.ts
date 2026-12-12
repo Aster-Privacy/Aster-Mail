@@ -108,3 +108,20 @@ export function sender_identity_field(
 ): Pick<DecryptedThreadMessage, "sender_identity"> {
   return kind ? { sender_identity: kind } : {};
 }
+
+export function invite_sender_proof(
+  messages: readonly Pick<
+    DecryptedThreadMessage,
+    "id" | "sender_identity" | "sent_encryption_scope"
+  >[],
+  email: { id: string; sent_encryption_scope?: string },
+): { sender_identity?: string; sent_encryption_scope?: string } {
+  const entry = messages.find((message) => message.id === email.id);
+
+  return {
+    sender_identity: entry?.sender_identity,
+    sent_encryption_scope: entry
+      ? entry.sent_encryption_scope
+      : email.sent_encryption_scope,
+  };
+}

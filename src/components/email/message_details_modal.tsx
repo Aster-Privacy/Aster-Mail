@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/modal";
 import { EncryptionInfoDropdown } from "@/components/common/encryption_info_dropdown";
 import { shows_end_to_end } from "@/services/crypto/sent_encryption_evidence";
-import { format_bytes } from "@/lib/utils";
+import { format_bytes, has_sender_identity_doubt } from "@/lib/utils";
 import { use_i18n } from "@/lib/i18n/context";
 import { forwarding_address } from "@/utils/forwarding_alias";
 import { use_date_format } from "@/hooks/use_date_format";
@@ -88,7 +88,8 @@ export function MessageDetailsModal({
     () => get_message_id(message.raw_headers),
     [message.raw_headers],
   );
-  const is_received = message.item_type === "received";
+  const is_received =
+    message.item_type === "received" || has_sender_identity_doubt(message);
   const evaluated_trust = use_sender_trust({
     ...message,
     e2e_sender_bound: !!message.e2e_sender_bound,

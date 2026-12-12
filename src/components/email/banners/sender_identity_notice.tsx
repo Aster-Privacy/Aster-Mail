@@ -36,10 +36,7 @@ import {
   type SenderIdentityNoticeKind,
 } from "@/components/email/shared/sender_identity_carry";
 
-type NoticeMessage = Pick<
-  DecryptedThreadMessage,
-  "id" | "item_type" | "system_origin" | "sender_identity"
->;
+type NoticeMessage = Pick<DecryptedThreadMessage, "id" | "sender_identity">;
 
 export { subscribe_message_sender_identity };
 
@@ -77,9 +74,7 @@ export function SenderIdentityNotice({
   );
   const kind = sender_identity_notice_kind(message.sender_identity, live);
 
-  if (!kind || message.item_type !== "received" || message.system_origin) {
-    return null;
-  }
+  if (!kind) return null;
 
   const mismatch = kind === "mismatch";
   const Icon = mismatch ? ShieldExclamationIcon : InformationCircleIcon;

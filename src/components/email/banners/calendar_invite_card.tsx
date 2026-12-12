@@ -54,6 +54,7 @@ import {
   prefetch_attachment_meta,
 } from "@/services/attachment_meta_cache";
 import { get_mail_item } from "@/services/api/mail";
+import { as_sent_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
 import { get_message_sender_identity } from "@/services/crypto/ratchet_verification_status";
 import {
   live_sender_identity_reader,
@@ -125,6 +126,7 @@ interface CalendarInviteCardProps {
   body?: string;
   html_content?: string;
   sender_identity?: string;
+  sent_encryption_scope?: string;
   className?: string;
 }
 
@@ -291,6 +293,7 @@ export function CalendarInviteCard({
   attachments,
   has_attachment,
   sender_identity,
+  sent_encryption_scope,
   className,
 }: CalendarInviteCardProps) {
   const { t, language } = use_i18n();
@@ -336,6 +339,10 @@ export function CalendarInviteCard({
     live_identity,
   );
   const sender_trusted = provenance.trusted && !identity_notice;
+  const proven_own_copy =
+    is_own_copy &&
+    !identity_notice &&
+    as_sent_encryption_scope(sent_encryption_scope) !== undefined;
   const trusted_sender = sender_trusted ? sender_email : undefined;
 
   useEffect(() => {
@@ -597,10 +604,10 @@ export function CalendarInviteCard({
   const show_unverified =
     !sender_trusted &&
     message.method !== "REPLY" &&
-    !(is_own_copy && is_self_organizer);
+    !(proven_own_copy && is_self_organizer);
   const organizer_mismatch =
     message.method !== "REPLY" &&
-    !is_own_copy &&
+    !proven_own_copy &&
     organizer !== null &&
     organizer_differs_from_sender(message, sender_email, self_email);
   const show_organizer_mismatch = organizer_mismatch && !show_unverified;

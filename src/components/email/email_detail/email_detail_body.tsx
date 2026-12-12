@@ -41,6 +41,7 @@ import { ExpirationCountdown } from "@/components/email/expiration_countdown";
 import { UnsubscribeBanner } from "@/components/email/unsubscribe_banner";
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
 import { SendFailureBanner } from "@/components/email/banners/send_failure_banner";
+import { invite_sender_proof } from "@/components/email/shared/sender_identity_carry";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
@@ -297,10 +298,7 @@ export function EmailDetailBody({
             has_attachment={email.has_attachment}
             html_content={email.html_content}
             sender_email={email.sender_email}
-            sender_identity={
-              thread_messages.find((entry) => entry.id === email.id)
-                ?.sender_identity
-            }
+            {...invite_sender_proof(thread_messages, email)}
           />
 
           {extraction?.has_purchase_details && extraction.purchase && (

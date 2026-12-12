@@ -57,7 +57,11 @@ import {
   move_leading_footer_to_end,
 } from "@/components/email/message_body_parts";
 import { renderable_html_part } from "@/lib/message_markup";
-import { is_aster_trusted_sender, is_system_email } from "@/lib/utils";
+import {
+  has_sender_identity_doubt,
+  is_aster_trusted_sender,
+  is_system_email,
+} from "@/lib/utils";
 import {
   effective_remote_image_mode,
   resolve_remote_content_preferences,
@@ -311,7 +315,8 @@ function MobileThreadMessageContent({
     { shown_name: raw_sender_name, shown_email: show_sender_email },
   );
   const sender_trust =
-    message.item_type === "received" && !is_own_message
+    (message.item_type === "received" || has_sender_identity_doubt(message)) &&
+    !is_own_message
       ? evaluated_trust
       : null;
   const marks_hidden = sender_trust?.show_identity_marks === false;
