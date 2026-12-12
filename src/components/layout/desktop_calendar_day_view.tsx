@@ -65,7 +65,7 @@ import {
 } from "@/components/layout/desktop_calendar_timeline_layout";
 import { safe_color } from "@/components/layout/desktop_calendar_days";
 
-const GUTTER_WIDTH = 76;
+const GUTTER_WIDTH = 84;
 const VISIBLE_ALL_DAY = 2;
 const COMPACT_HEIGHT = 36;
 const ROOMY_HEIGHT = 60;
