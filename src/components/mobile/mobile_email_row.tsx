@@ -549,7 +549,14 @@ export const MobileEmailRow = memo(function MobileEmailRow(
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           {!email.is_read && (
-            <span className="sr-only">{t("mail.unread")}</span>
+            <>
+              <span className="sr-only">{t("mail.unread")}</span>
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent-color,#3b82f6)]"
+                data-testid="mobile-row-unread-dot"
+              />
+            </>
           )}
           <span
             className={`min-w-0 flex-1 truncate text-[15px] leading-tight ${
@@ -605,7 +612,14 @@ export const MobileEmailRow = memo(function MobileEmailRow(
             </span>
           )}
 
-          <span className="shrink-0 text-[12px] tabular-nums text-[var(--text-muted)]">
+          <span
+            className={`shrink-0 text-[12px] tabular-nums ${
+              !email.is_read
+                ? "font-semibold text-[var(--accent-color,#3b82f6)]"
+                : "text-[var(--text-muted)]"
+            }`}
+            data-testid="mobile-row-time"
+          >
             {format_email_list(new Date(timestamp))}
           </span>
         </div>
