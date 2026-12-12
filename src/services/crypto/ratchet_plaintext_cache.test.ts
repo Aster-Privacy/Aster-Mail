@@ -54,6 +54,7 @@ vi.mock("@/services/account_manager", () => ({
 import {
   get_cached_ratchet_delivery,
   get_cached_ratchet_plaintext,
+  get_cached_ratchet_sender_key,
   is_cached_plaintext_foreign,
   mark_cached_downgraded,
   read_cached_opening,
@@ -312,7 +313,9 @@ describe("ratchet plaintext cache sender binding", () => {
     await set_cached_ratchet_plaintext("k1", "checked body", false, ALICE);
     clear_ratchet_verification_status();
 
-    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("checked body");
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe(
+      "checked body",
+    );
     expect(is_unconfirmed_sender_plaintext("checked body")).toBe(false);
   });
 
@@ -484,5 +487,22 @@ describe("ratchet plaintext cache sealed bytes binding", () => {
     await set_cached_ratchet_plaintext("k1", "legacy body", true, bound);
 
     expect(await get_cached_ratchet_delivery("k1", ALICE)).toBeNull();
+  });
+
+  it("keeps the stored sender key when the text is written again without one", async () => {
+    const bound = await bind_delivery(ALICE, SEALED);
+
+    await set_cached_ratchet_plaintext(
+      "k1",
+      "real body",
+      false,
+      bound,
+      false,
+      "sender-key",
+    );
+    await set_cached_ratchet_plaintext("k1", "real body", false, ALICE);
+
+    expect(await get_cached_ratchet_sender_key("k1", ALICE)).toBe("sender-key");
+    expect(await get_cached_ratchet_delivery("k1", ALICE)).toBe(bound.delivery);
   });
 });

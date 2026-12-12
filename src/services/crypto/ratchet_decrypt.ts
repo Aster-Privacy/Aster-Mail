@@ -361,6 +361,7 @@ interface RatchetSessionPlaintext {
   key_standing?: SenderKeyStanding;
   session_bound?: boolean;
   session_created_at?: number;
+  lane?: boolean;
 }
 
 async function sender_continuity(
@@ -602,31 +603,14 @@ async function attempt_ratchet_decrypt(
   const binding: PlaintextBinding = { sender: sender_email, conversation_id };
   const bound = await bind_delivery(binding, data);
 
-  if (dedupe_key) {
-    const cached = await get_cached_ratchet_plaintext(dedupe_key, bound);
+  const from_cache = async (): Promise<RatchetDecryptAttempt | null> => {
+    const cached = dedupe_key
+      ? await get_cached_ratchet_plaintext(dedupe_key, bound)
+      : null;
 
-    if (cached !== null) {
-      return settle_cached_plaintext(
-        our_email,
-        account_email,
-        data,
-        cached,
-        dedupe_key,
-        message_id,
-        sender_email,
-        vault,
-        binding,
-        sent_at,
-      );
-    }
-  }
-
-  return run_serialized_for_conversation(conversation_id, async () => {
-    if (dedupe_key) {
-      const cached = await get_cached_ratchet_plaintext(dedupe_key, bound);
-
-      if (cached !== null) {
-        return settle_cached_plaintext(
+    return cached === null || !dedupe_key
+      ? null
+      : settle_cached_plaintext(
           our_email,
           account_email,
           data,
@@ -638,8 +622,15 @@ async function attempt_ratchet_decrypt(
           binding,
           sent_at,
         );
-      }
-    }
+  };
+  const early = await from_cache();
+
+  if (early !== null) return early;
+
+  return run_serialized_for_conversation(conversation_id, async () => {
+    const settled = await from_cache();
+
+    if (settled !== null) return settled;
 
     let decrypted: RatchetSessionPlaintext | null = null;
     let decrypt_error: unknown = null;
@@ -851,7 +842,7 @@ async function attempt_ratchet_decrypt(
           dedupe_key,
           plaintext,
           false,
-          bound,
+          binding,
           unconfirmed_sender,
           undefined,
           opening,
@@ -861,7 +852,7 @@ async function attempt_ratchet_decrypt(
           dedupe_key,
           plaintext,
           false,
-          bound,
+          decrypted.lane ? binding : bound,
           unconfirmed_sender,
           identity_key,
           opening,
@@ -2316,6 +2307,7 @@ async function trusted_lane_plaintext(
     weak_bootstrap: false,
     account_unbound,
     first_contact: false,
+    lane: true,
     ...(unconfirmed_key ? { key_standing } : {}),
   };
 }

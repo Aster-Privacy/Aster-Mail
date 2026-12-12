@@ -46,6 +46,8 @@ const h = vi.hoisted(() => ({
   sender_key_override: null as string | null,
   queued: [] as string[],
   queued_seen: new Set<string>(),
+  escrow: null as unknown,
+  escrow_verified: null as string | null,
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -117,7 +119,7 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
 
       h.cache.set(key, {
         plaintext,
-        sender_key: sender_key ?? null,
+        sender_key: sender_key ?? h.cache.get(key)?.sender_key ?? null,
         ...(delivery ? { delivery } : {}),
       });
     },
@@ -128,8 +130,8 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
 
 vi.mock("@/services/crypto/message_escrow", () => ({
   upload_to_escrow: vi.fn(async () => {}),
-  fetch_from_escrow: vi.fn(async () => null),
-  fetch_verified_from_escrow: vi.fn(async () => null),
+  fetch_from_escrow: vi.fn(async () => h.escrow),
+  fetch_verified_from_escrow: vi.fn(async () => h.escrow_verified),
 }));
 
 vi.mock("@/services/crypto/ensure_ratchet_keys", () => ({
@@ -205,6 +207,11 @@ import {
   is_trusted_ratchet_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 import { set_trust_own_addresses } from "@/lib/sender_trust_store";
+import { encode_ratchet_header_ad } from "@/services/crypto/handshake_encoding";
+import { derive_key_commitment } from "@/services/crypto/ratchet_key_commitment";
+import { seal_unbound_recovery_lane } from "@/services/crypto/ratchet_recovery_lane";
+import { derive_conversation_id } from "@/services/crypto/ratchet_conversation";
+import { array_to_base64 } from "@/services/crypto/base64";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -322,6 +329,57 @@ function restore_state(snapshot: Map<string, unknown>) {
 
 const shown = new Map<string, string | null>();
 
+async function forge_lane(
+  envelope_json: string,
+  receiver_vault: EncryptedVault,
+  sender_vault: EncryptedVault,
+  body: string,
+): Promise<Reshape> {
+  const parsed = parse_ratchet_envelope(envelope_json)!;
+  const entry = parsed.recipients[RECIPIENT];
+  const message_key = crypto.getRandomValues(new Uint8Array(32));
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.importKey(
+    "raw",
+    message_key,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt"],
+  );
+  const ciphertext = await crypto.subtle.encrypt(
+    {
+      name: "AES-GCM",
+      iv: nonce,
+      additionalData: encode_ratchet_header_ad(entry.header)!,
+    },
+    key,
+    new TextEncoder().encode(body),
+  );
+  const kc = await derive_key_commitment(message_key);
+  const recovery = await seal_unbound_recovery_lane(
+    array_to_base64(message_key),
+    await derive_conversation_id(RECIPIENT, SENDER),
+    sender_vault.ratchet_identity_public!,
+    {
+      identity_public: receiver_vault.ratchet_identity_public!,
+      pq_identity_public: receiver_vault.ratchet_pq_identity_public,
+    },
+  );
+
+  return (envelope) => {
+    const target = envelope.recipients[RECIPIENT];
+
+    target.ciphertext = array_to_base64(new Uint8Array(ciphertext));
+    target.nonce = array_to_base64(nonce);
+    target.kc = kc;
+    target.recovery = recovery;
+  };
+}
+
+function cached_deliveries(): (string | undefined)[] {
+  return [...h.cache.values()].map((entry) => entry.delivery);
+}
+
 async function view(
   envelope_json: string,
   vault: EncryptedVault,
@@ -357,6 +415,8 @@ describe("repeated deliveries of one message", () => {
     h.sender_key_override = null;
     h.queued = [];
     h.queued_seen = new Set();
+    h.escrow = null;
+    h.escrow_verified = null;
     shown.clear();
     localStorage.clear();
     clear_prekey_consumed_memory();
@@ -1095,4 +1155,108 @@ describe("repeated deliveries of one message", () => {
       }
     }
   }, 120_000);
+
+  it("records nothing when a lane without sender proof is upgraded from escrow", async () => {
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "pay the invoice",
+    ]);
+
+    expect(await open(envelopes[0], receiver_vault, "item-1")).toBe(
+      "pay the invoice",
+    );
+
+    const recorded = h.queued.length;
+    const deliveries = cached_deliveries();
+    const sender_keys = [...h.cache.values()].map((entry) => entry.sender_key);
+
+    expect(recorded).toBeGreaterThan(0);
+    expect(sender_keys.every((key) => key !== null)).toBe(true);
+
+    h.escrow_verified = "pay the invoice";
+
+    for (let round = 0; round < 3; round++) {
+      const forged = await forge_lane(
+        envelopes[0],
+        receiver_vault,
+        sender_vault,
+        `forged ${round}`,
+      );
+
+      expect(await open(envelopes[0], receiver_vault, "item-1", forged)).toBe(
+        "pay the invoice",
+      );
+      expect(is_repeated_delivery("item-1")).toBe(false);
+    }
+
+    expect(h.queued.length).toBe(recorded);
+    expect(cached_deliveries()).toEqual(deliveries);
+    expect([...h.cache.values()].map((entry) => entry.sender_key)).toEqual(
+      sender_keys,
+    );
+  });
+
+  it("records nothing for a lane without sender proof under a new item", async () => {
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "first note",
+      "pay the invoice",
+    ]);
+
+    await open(envelopes[0], receiver_vault, "item-0");
+
+    const recorded = h.queued.length;
+
+    h.escrow_verified = "pay the invoice";
+
+    const forged = await forge_lane(
+      envelopes[1],
+      receiver_vault,
+      sender_vault,
+      "forged body",
+    );
+
+    await open(envelopes[1], receiver_vault, "item-1", forged);
+
+    expect(h.queued.length).toBe(recorded);
+    expect(cached_deliveries().filter(Boolean).length).toBe(1);
+  });
+
+  it("records nothing when the text comes from the escrow fallback", async () => {
+    const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
+
+    expect(await open(envelopes[0], receiver_vault, "item-1")).toBe(
+      "pay the invoice",
+    );
+
+    const recorded = h.queued.length;
+    const deliveries = cached_deliveries();
+
+    h.escrow = {
+      plaintext: "pay the invoice",
+      verified: true,
+      unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: false,
+    };
+
+    const changed = await open(
+      envelopes[0],
+      receiver_vault,
+      "item-1",
+      (envelope) => {
+        const target = envelope.recipients[RECIPIENT];
+        const bytes = Uint8Array.from(atob(target.ciphertext), (c) =>
+          c.charCodeAt(0),
+        );
+
+        bytes[0] ^= 1;
+        target.ciphertext = btoa(String.fromCharCode(...bytes));
+        Reflect.deleteProperty(target, "recovery");
+      },
+    );
+
+    expect(changed).toBe("pay the invoice");
+    expect(is_repeated_delivery("item-1")).toBe(false);
+    expect(h.queued.length).toBe(recorded);
+    expect(cached_deliveries()).toEqual(deliveries);
+  });
 });

@@ -366,28 +366,25 @@ export async function set_cached_ratchet_plaintext(
       return;
     }
 
-    const kept: CachedOpening =
-      existing && !is_foreign_entry(existing, binding)
-        ? {
-            downgraded: opening.downgraded || existing.downgraded === true,
-            account_unbound:
-              opening.account_unbound || existing.account_unbound === true,
-            ...(valid_sent_at(existing.sent_at) !== undefined
-              ? {
-                  sent_at: existing.sent_at,
-                  server_sent_at: existing.server_sent_at,
-                }
-              : {
-                  sent_at: opening.sent_at,
-                  server_sent_at: opening.server_sent_at,
-                }),
-          }
-        : opening;
-    const delivery =
-      binding?.delivery ??
-      (existing && !is_foreign_entry(existing, binding)
-        ? existing.delivery
-        : undefined);
+    const own =
+      existing && !is_foreign_entry(existing, binding) ? existing : null;
+    const kept: CachedOpening = own
+      ? {
+          downgraded: opening.downgraded || own.downgraded === true,
+          account_unbound:
+            opening.account_unbound || own.account_unbound === true,
+          ...(valid_sent_at(own.sent_at) !== undefined
+            ? {
+                sent_at: own.sent_at,
+                server_sent_at: own.server_sent_at,
+              }
+            : {
+                sent_at: opening.sent_at,
+                server_sent_at: opening.server_sent_at,
+              }),
+        }
+      : opening;
+    const delivery = binding?.delivery ?? own?.delivery;
 
     await scoped_set(
       RATCHET_PLAINTEXT_PREFIX,
@@ -398,7 +395,7 @@ export async function set_cached_ratchet_plaintext(
         unauthenticated,
         binding,
         unconfirmed_sender,
-        sender_identity_key,
+        sender_identity_key ?? own?.sender_identity_key,
         kept,
         delivery,
       ),

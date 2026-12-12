@@ -183,10 +183,46 @@ describe("replay sync", () => {
     expect(h.writes).toHaveLength(1);
 
     await vi.advanceTimersByTimeAsync(
-      REPLAY_FLUSH_DELAY_MS * (MAX_REPLAY_FLUSH_ATTEMPTS + 3),
+      REPLAY_FLUSH_DELAY_MS *
+        MAX_REPLAY_FLUSH_ATTEMPTS *
+        (MAX_REPLAY_FLUSH_ATTEMPTS + 1),
     );
 
     expect(h.writes).toHaveLength(MAX_REPLAY_FLUSH_ATTEMPTS);
     expect(sync.pending()).toEqual(["one"]);
+  });
+
+  it("backs off when the same entries are queued again after failed writes", async () => {
+    vi.useFakeTimers();
+
+    const sync = create_replay_sync<string[]>(
+      (primary, secondary) => [...new Set([...primary, ...secondary])],
+      (vault, batch) => ({ ...vault, noted: batch }) as typeof vault,
+      (held, batch) => batch.every((entry) => held.includes(entry)),
+    );
+
+    h.status = "conflict";
+    sync.queue(["one"]);
+
+    for (let access = 0; access < MAX_REPLAY_FLUSH_ATTEMPTS * 4; access += 1) {
+      await vi.advanceTimersByTimeAsync(REPLAY_FLUSH_DELAY_MS);
+      sync.queue(["one"]);
+    }
+
+    await vi.advanceTimersByTimeAsync(
+      REPLAY_FLUSH_DELAY_MS *
+        MAX_REPLAY_FLUSH_ATTEMPTS *
+        (MAX_REPLAY_FLUSH_ATTEMPTS + 1),
+    );
+
+    expect(h.writes).toHaveLength(MAX_REPLAY_FLUSH_ATTEMPTS);
+
+    sync.queue(["two"]);
+    h.status = "written";
+    await vi.advanceTimersByTimeAsync(REPLAY_FLUSH_DELAY_MS);
+
+    expect(h.writes).toHaveLength(MAX_REPLAY_FLUSH_ATTEMPTS + 1);
+    expect(h.writes[h.writes.length - 1].next.noted).toEqual(["two", "one"]);
+    expect(sync.pending()).toBeNull();
   });
 });

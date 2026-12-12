@@ -32,6 +32,7 @@ const sync = create_replay_sync<string[]>(
       DELIVERY_LOG_VAULT_LIMIT,
     ),
   }),
+  (held, batch) => batch.every((entry) => held.includes(entry)),
 );
 
 export function vault_delivery_log(): unknown {

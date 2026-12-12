@@ -51,6 +51,7 @@ function is_owned_by(vault: EncryptedVault, owner: string): boolean {
 export function create_replay_sync<T>(
   merge: (primary: T, secondary: T) => T,
   apply: (vault: EncryptedVault, batch: T) => EncryptedVault,
+  covers: (held: T, batch: T) => boolean = () => false,
 ): ReplaySync<T> {
   let held: PendingReplay<T> | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -59,10 +60,13 @@ export function create_replay_sync<T>(
   const schedule = (): void => {
     if (timer !== null) return;
 
-    timer = setTimeout(() => {
-      timer = null;
-      void flush();
-    }, REPLAY_FLUSH_DELAY_MS);
+    timer = setTimeout(
+      () => {
+        timer = null;
+        void flush();
+      },
+      REPLAY_FLUSH_DELAY_MS * (attempts + 1),
+    );
   };
 
   const requeue = (taken: PendingReplay<T>): void => {
@@ -82,13 +86,15 @@ export function create_replay_sync<T>(
     if (!vault) return;
 
     const owner = vault_owner(vault);
+    const current = held && held.owner === owner ? held : null;
 
-    held =
-      held && held.owner === owner
-        ? { owner, batch: merge(batch, held.batch) }
-        : { owner, batch };
-    attempts = 0;
-    schedule();
+    if (!current || !covers(current.batch, batch)) attempts = 0;
+
+    held = current
+      ? { owner, batch: merge(batch, current.batch) }
+      : { owner, batch };
+
+    if (attempts < MAX_REPLAY_FLUSH_ATTEMPTS) schedule();
   };
 
   const flush = async (): Promise<boolean> => {
