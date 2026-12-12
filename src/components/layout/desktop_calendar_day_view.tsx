@@ -475,7 +475,7 @@ export function DayTimeline({
     >
       <div
         className="relative"
-        style={{ height: HOUR_HEIGHT * 24 + 16, paddingTop: 8 }}
+        style={{ height: HOUR_HEIGHT * 24 + 28, paddingTop: 10 }}
       >
         <div className="relative" style={{ height: HOUR_HEIGHT * 24 }}>
           {hours.map(({ hour, label }) => (
@@ -500,6 +500,15 @@ export function DayTimeline({
               <span className="calendar_panel_gridline h-px flex-1 me-3" />
             </div>
           ))}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 flex"
+            data-testid="desktop_calendar_day_end"
+            style={{ top: HOUR_HEIGHT * 24 }}
+          >
+            <span className="flex-shrink-0" style={{ width: GUTTER_WIDTH }} />
+            <span className="calendar_panel_gridline h-px flex-1 me-3" />
+          </div>
           <div
             ref={area_ref}
             aria-label={t("calendar.panel_timeline_hint")}

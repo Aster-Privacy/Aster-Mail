@@ -176,4 +176,18 @@ describe("DayTimeline draft visibility", () => {
 
     expect(scroller().scrollTop).toBeLessThanOrEqual(6 * HOUR);
   });
+
+  it("closes the day with a line at midnight and room below it", async () => {
+    await render(null);
+
+    const day_end = document.querySelector<HTMLElement>(
+      '[data-testid="desktop_calendar_day_end"]',
+    );
+    const track = scroller().firstElementChild as HTMLElement;
+
+    expect(day_end?.style.top).toBe(`${24 * HOUR}px`);
+    expect(parseFloat(track.style.height)).toBeGreaterThan(
+      24 * HOUR + parseFloat(track.style.paddingTop),
+    );
+  });
 });
