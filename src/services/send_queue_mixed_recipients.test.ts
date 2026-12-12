@@ -73,6 +73,11 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   identity_pin_presence: vi.fn(async () => "present"),
 }));
 
+vi.mock("@/services/crypto/hosted_contact_route", () => ({
+  forget_external_route: vi.fn(async () => undefined),
+  is_external_route_blocked: vi.fn(async () => false),
+}));
+
 vi.mock("@/services/crypto/key_manager", () => ({
   encrypt_message_multi: vi.fn(async () => "PGP-CIPHERTEXT"),
 }));

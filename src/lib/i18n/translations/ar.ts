@@ -2070,6 +2070,9 @@ export const ar = {
     key_trust_missing_unreadable_detail:
       "{{email}}: تعذرت قراءة المفتاح المحفوظ.",
     key_trust_missing_confirm: "الإرسال بدون تشفير",
+    key_trust_external_title: "هل تريد الإرسال بدون تشفير تام بين الطرفين؟",
+    key_trust_external_message:
+      "يوجد على هذا الجهاز سجل تشفير تام بين الطرفين لـ {{recipients}}، لكن الخادم يفيد الآن بأن العنوان خارج Aster. إذا تابعت، ستُرسل هذه الرسالة بدون تشفير تام بين الطرفين، ويمكن للخادم قراءتها. تحقق مع المُستلِم عبر قناة أخرى قبل الإرسال.",
     key_trust_account_key_detail:
       "{{email}} مفتاح الحساب: كان {{prior}}، والآن {{current}}.",
     key_trust_identity_key_detail:

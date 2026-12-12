@@ -2152,6 +2152,9 @@ export const es = {
     key_trust_missing_unreadable_detail:
       "{{email}}: la clave guardada no se puede leer.",
     key_trust_missing_confirm: "Enviar sin cifrado",
+    key_trust_external_title: "¿Enviar sin cifrado de extremo a extremo?",
+    key_trust_external_message:
+      "Este dispositivo tiene un registro de cifrado de extremo a extremo para {{recipients}}, pero el servidor indica ahora una dirección externa a Aster. Si continúas, este mensaje se envía sin cifrado de extremo a extremo y el servidor puede leerlo. Compruébalo con el destinatario por otro canal antes de enviar.",
     key_trust_account_key_detail:
       "{{email}} clave de la cuenta: era {{prior}}, ahora {{current}}.",
     key_trust_identity_key_detail:

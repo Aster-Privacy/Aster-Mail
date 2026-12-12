@@ -1342,6 +1342,9 @@ export const hi = {
     key_trust_missing_unreadable_detail:
       "{{email}}: सहेजी गई कुंजी पढ़ी नहीं जा सकती।",
     key_trust_missing_confirm: "एन्क्रिप्शन के बिना भेजें",
+    key_trust_external_title: "एंड-टू-एंड एन्क्रिप्शन के बिना भेजें?",
+    key_trust_external_message:
+      "इस डिवाइस पर {{recipients}} का एंड-टू-एंड एन्क्रिप्शन रिकॉर्ड है, लेकिन सर्वर अब इस पते को Aster से बाहर का बता रहा है। अगर आप जारी रखते हैं, तो यह संदेश एंड-टू-एंड एन्क्रिप्शन के बिना भेजा जाएगा और सर्वर इसे पढ़ सकता है। भेजने से पहले किसी दूसरे माध्यम से प्राप्तकर्ता से पुष्टि करें।",
     key_trust_account_key_detail:
       "{{email}} खाता कुंजी: पहले {{prior}}, अब {{current}}।",
     key_trust_identity_key_detail:

@@ -1105,6 +1105,9 @@ const common_id_additional = {
   key_trust_missing_unreadable_detail:
     "{{email}}: kunci tersimpan tidak dapat dibaca.",
   key_trust_missing_confirm: "Kirim tanpa enkripsi",
+  key_trust_external_title: "Kirim tanpa enkripsi ujung ke ujung?",
+  key_trust_external_message:
+    "Perangkat ini memiliki catatan enkripsi ujung ke ujung untuk {{recipients}}, tetapi server kini melaporkan alamat di luar Aster. Jika Anda melanjutkan, pesan ini akan dikirim tanpa enkripsi ujung ke ujung, dan server dapat membacanya. Periksa dengan penerima melalui saluran lain sebelum mengirim.",
   key_trust_account_key_detail:
     "{{email}} kunci akun: sebelumnya {{prior}}, sekarang {{current}}.",
   key_trust_identity_key_detail:

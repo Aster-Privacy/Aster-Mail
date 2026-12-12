@@ -2172,6 +2172,9 @@ export const pl = {
     key_trust_missing_unreadable_detail:
       "{{email}}: zapisanego klucza nie można odczytać.",
     key_trust_missing_confirm: "Wyślij bez szyfrowania",
+    key_trust_external_title: "Wysłać bez szyfrowania end-to-end?",
+    key_trust_external_message:
+      "Na tym urządzeniu jest zapis szyfrowania end-to-end dla {{recipients}}, ale serwer zgłasza teraz adres spoza Aster. Jeśli kontynuujesz, ta wiadomość zostanie wysłana bez szyfrowania end-to-end, a serwer będzie mógł ją odczytać. Przed wysłaniem potwierdź to z odbiorcą innym kanałem.",
     key_trust_account_key_detail:
       "{{email}} klucz konta: wcześniej {{prior}}, teraz {{current}}.",
     key_trust_identity_key_detail:

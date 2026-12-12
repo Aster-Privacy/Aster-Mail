@@ -1332,6 +1332,9 @@ export const en: Translations = {
     key_trust_missing_unreadable_detail:
       "{{email}}: the saved key can't be read.",
     key_trust_missing_confirm: "Send without encryption",
+    key_trust_external_title: "Send without end-to-end encryption?",
+    key_trust_external_message:
+      "This device has an end-to-end encryption record for {{recipients}}, but the server now reports an address outside Aster. If you continue, this message is sent without end-to-end encryption, and the server can read it. Check with the recipient over another channel before you send.",
     key_trust_account_key_detail:
       "{{email}} account key: was {{prior}}, now {{current}}.",
     key_trust_identity_key_detail:

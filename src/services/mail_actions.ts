@@ -29,7 +29,10 @@ import {
 } from "./send_queue";
 import type { UndoCancelResult } from "./undo_send_manager";
 import { get_or_create_thread_token } from "./thread_service";
-import { ensure_external_key_trust } from "./key_trust_consent";
+import {
+  ensure_external_key_trust,
+  settle_recipient_routes,
+} from "./key_trust_consent";
 import { carries_files } from "./outgoing_files";
 import {
   describe_consent_block,
@@ -245,12 +248,13 @@ async function blocked_by_send_policy(
   return { success: false, error };
 }
 
-async function blocked_by_key_trust(
+async function blocked_by_consent(
+  ask: (recipients: string[]) => Promise<boolean>,
   recipients: string[],
   callbacks: MailActionCallbacks,
 ): Promise<MailActionResult | null> {
   try {
-    if (await ensure_external_key_trust(recipients)) return null;
+    if (await ask(recipients)) return null;
   } catch (err) {
     const error =
       err instanceof Error
@@ -353,23 +357,33 @@ export async function send_reply(
     }
   }
 
+  const reply_recipients = [...recipients, ...(cc ?? []), ...(bcc ?? [])];
+  const reply_unrouted = await blocked_by_consent(
+    settle_recipient_routes,
+    reply_recipients,
+    callbacks,
+  );
+
+  if (reply_unrouted) return reply_unrouted;
+
   const reply_blocked = await blocked_by_send_policy(
-    [...recipients, ...(cc ?? []), ...(bcc ?? [])],
+    reply_recipients,
     params.require_encryption,
     callbacks,
   );
 
   if (reply_blocked) return reply_blocked;
 
-  const reply_untrusted = await blocked_by_key_trust(
-    [...recipients, ...(cc ?? []), ...(bcc ?? [])],
+  const reply_untrusted = await blocked_by_consent(
+    ensure_external_key_trust,
+    reply_recipients,
     callbacks,
   );
 
   if (reply_untrusted) return reply_untrusted;
 
   const consent = await ensure_post_quantum_consent(
-    [...recipients, ...(cc ?? []), ...(bcc ?? [])],
+    reply_recipients,
     params.sender_email || current_user_email,
     {
       has_attachments: carries_files({
@@ -554,35 +568,37 @@ export async function send_forward(
 
   const delay_seconds = Math.max(0, undo_send_delay_ms) / 1000;
 
+  const forward_recipients = [
+    ...params.recipients,
+    ...(params.cc_recipients ?? []),
+    ...(params.bcc_recipients ?? []),
+  ];
+  const forward_unrouted = await blocked_by_consent(
+    settle_recipient_routes,
+    forward_recipients,
+    callbacks,
+  );
+
+  if (forward_unrouted) return forward_unrouted;
+
   const forward_blocked = await blocked_by_send_policy(
-    [
-      ...params.recipients,
-      ...(params.cc_recipients ?? []),
-      ...(params.bcc_recipients ?? []),
-    ],
+    forward_recipients,
     params.require_encryption,
     callbacks,
   );
 
   if (forward_blocked) return forward_blocked;
 
-  const forward_untrusted = await blocked_by_key_trust(
-    [
-      ...params.recipients,
-      ...(params.cc_recipients ?? []),
-      ...(params.bcc_recipients ?? []),
-    ],
+  const forward_untrusted = await blocked_by_consent(
+    ensure_external_key_trust,
+    forward_recipients,
     callbacks,
   );
 
   if (forward_untrusted) return forward_untrusted;
 
   const consent = await ensure_post_quantum_consent(
-    [
-      ...params.recipients,
-      ...(params.cc_recipients ?? []),
-      ...(params.bcc_recipients ?? []),
-    ],
+    forward_recipients,
     params.sender_email,
     {
       has_attachments: carries_files({

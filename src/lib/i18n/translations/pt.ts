@@ -2169,6 +2169,9 @@ export const pt = {
     key_trust_missing_unreadable_detail:
       "{{email}}: a chave guardada não pode ser lida.",
     key_trust_missing_confirm: "Enviar sem encriptação",
+    key_trust_external_title: "Enviar sem encriptação ponto a ponto?",
+    key_trust_external_message:
+      "Este dispositivo tem um registo de encriptação ponto a ponto para {{recipients}}, mas o servidor indica agora um endereço fora do Aster. Se continuar, esta mensagem é enviada sem encriptação ponto a ponto e o servidor pode lê-la. Confirme com o destinatário por outro canal antes de enviar.",
     key_trust_account_key_detail:
       "{{email}} chave da conta: era {{prior}}, agora {{current}}.",
     key_trust_identity_key_detail:
