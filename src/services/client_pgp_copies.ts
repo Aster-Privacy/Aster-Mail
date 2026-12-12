@@ -28,6 +28,8 @@ import { with_aes_kw_fallback } from "./crypto/webcrypto_aes_kw";
 import {
   check_owner_key_pin,
   find_saved_recipient_key,
+  lookup_saved_key,
+  owner_key_fingerprint,
 } from "./crypto/ratchet_identity_pin";
 import {
   KeyPinUnavailableError,
@@ -267,25 +269,54 @@ async function encrypt_entity_for(
   }
 }
 
+async function matches_saved_key(
+  pin_id: string,
+  public_key: string,
+): Promise<boolean> {
+  const saved = await lookup_saved_key(pin_id);
+
+  if (saved === "unreadable") {
+    throw create_error(
+      "encryption_failed",
+      get_active_translations().errors.recipient_key_unreadable,
+    );
+  }
+
+  if (!saved) return true;
+  if (saved.conflict || !saved.owner) return false;
+
+  const delivered = await owner_key_fingerprint(public_key).catch(() => null);
+
+  return delivered === saved.fingerprint;
+}
+
 async function assert_key_unchanged(
   recipient: string,
   public_key: string,
 ): Promise<void> {
-  const status = await check_owner_key_pin(
-    recipient.trim().toLowerCase(),
-    public_key,
-  ).catch((caught) => {
-    if (!(caught instanceof KeyPinUnavailableError)) throw caught;
+  const pin_id = recipient.trim().toLowerCase();
 
-    const errors = get_active_translations().errors;
-
+  if (!(await matches_saved_key(pin_id, public_key))) {
     throw create_error(
       "encryption_failed",
-      caught instanceof RecipientPinUnreadableError
-        ? errors.recipient_key_unreadable
-        : errors.key_trust_check_failed,
+      get_active_translations().errors.recipient_key_untrusted,
     );
-  });
+  }
+
+  const status = await check_owner_key_pin(pin_id, public_key).catch(
+    (caught) => {
+      if (!(caught instanceof KeyPinUnavailableError)) throw caught;
+
+      const errors = get_active_translations().errors;
+
+      throw create_error(
+        "encryption_failed",
+        caught instanceof RecipientPinUnreadableError
+          ? errors.recipient_key_unreadable
+          : errors.key_trust_check_failed,
+      );
+    },
+  );
 
   if (status !== "changed") {
     await assert_owner_key_confirmed(recipient);

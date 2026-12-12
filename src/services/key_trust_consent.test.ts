@@ -476,6 +476,52 @@ describe("external key trust consent", () => {
     );
   });
 
+  it("asks the key lookup again when it leaves out a recipient", async () => {
+    const partial = async () => ({
+      data: [
+        {
+          email: settled,
+          found: true,
+          public_key: "key",
+          fingerprint: "ffff",
+          source: "wkd",
+          expires_at: null,
+          will_encrypt: true,
+          fingerprint_change: null,
+        },
+      ],
+    });
+
+    vi.mocked(discover_external_keys_batch)
+      .mockImplementationOnce(partial)
+      .mockImplementationOnce(partial);
+
+    await expect(ensure_external_key_trust([settled, rotated])).resolves.toBe(
+      true,
+    );
+    expect(discover_external_keys_batch).toHaveBeenCalledTimes(2);
+    expect(await pinned_fingerprint(settled)).toBe("fp_key");
+  });
+
+  it("accepts a key lookup that answers in a different case", async () => {
+    vi.mocked(discover_external_keys_batch).mockResolvedValueOnce({
+      data: [
+        {
+          email: "Settled@Example.com",
+          found: true,
+          public_key: "key",
+          fingerprint: "ffff",
+          source: "wkd",
+          expires_at: null,
+          will_encrypt: true,
+          fingerprint_change: null,
+        },
+      ],
+    });
+
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
+  });
+
   it("pins each external key on its first trusted send", async () => {
     await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
     expect(await pinned_fingerprint(settled)).toBe("fp_key");

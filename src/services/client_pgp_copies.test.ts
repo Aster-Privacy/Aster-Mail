@@ -369,6 +369,108 @@ describe("build_client_pgp_copies", () => {
     });
   });
 
+  it("stops a locked send to a tagged address when the contact's saved key differs", async () => {
+    const { get_active_translations } = await import("@/lib/i18n/translations");
+
+    discover.mockResolvedValue({
+      data: [key_info("bob+news@example.org", bob)],
+    });
+    pin_status.mockResolvedValue("first");
+    key_fingerprint.mockResolvedValue("served");
+    saved_key.mockImplementation(async (email: string) =>
+      email === "bob+news@example.org"
+        ? { fingerprint: "contact", conflict: false, owner: true }
+        : null,
+    );
+
+    await expect(
+      build_client_pgp_copies(
+        params({
+          outside_recipients: ["bob+news@example.org"],
+          to: ["bob+news@example.org"],
+          force_pgp: true,
+        }),
+      ),
+    ).rejects.toMatchObject({
+      type: "encryption_failed",
+      message: get_active_translations().errors.recipient_key_untrusted,
+    });
+    expect(pin_status).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      "only a saved identity",
+      { fingerprint: "id", conflict: false, owner: false },
+    ],
+    ["two saved keys", { fingerprint: "served", conflict: true, owner: true }],
+  ])("stops a locked send when the contact has %s", async (_name, saved) => {
+    discover.mockResolvedValue({
+      data: [key_info("bob+news@example.org", bob)],
+    });
+    key_fingerprint.mockResolvedValue("served");
+    saved_key.mockResolvedValue(saved);
+
+    await expect(
+      build_client_pgp_copies(
+        params({
+          outside_recipients: ["bob+news@example.org"],
+          to: ["bob+news@example.org"],
+          force_pgp: true,
+        }),
+      ),
+    ).rejects.toMatchObject({ type: "encryption_failed" });
+    expect(pin_status).not.toHaveBeenCalled();
+  });
+
+  it("stops a locked send when the contact's saved key cannot be read", async () => {
+    const { get_active_translations } = await import("@/lib/i18n/translations");
+
+    discover.mockResolvedValue({
+      data: [key_info("bob+news@example.org", bob)],
+    });
+    saved_key.mockResolvedValue("unreadable");
+
+    await expect(
+      build_client_pgp_copies(
+        params({
+          outside_recipients: ["bob+news@example.org"],
+          to: ["bob+news@example.org"],
+          force_pgp: true,
+        }),
+      ),
+    ).rejects.toMatchObject({
+      type: "encryption_failed",
+      message: get_active_translations().errors.recipient_key_unreadable,
+    });
+  });
+
+  it("sends a locked copy to a tagged address when the contact's saved key matches", async () => {
+    discover.mockResolvedValue({
+      data: [key_info("bob+news@example.org", bob)],
+    });
+    key_fingerprint.mockResolvedValue("contact");
+    saved_key.mockResolvedValue({
+      fingerprint: "contact",
+      conflict: false,
+      owner: true,
+    });
+
+    const copies = await build_client_pgp_copies(
+      params({
+        outside_recipients: ["bob+news@example.org"],
+        to: ["bob+news@example.org"],
+        force_pgp: true,
+      }),
+    );
+
+    expect(Object.keys(copies ?? {})).toEqual(["bob+news@example.org"]);
+    expect(pin_status).toHaveBeenCalledWith(
+      "bob+news@example.org",
+      bob.public_key,
+    );
+  });
+
   it("stops the send with a readable message when the saved keys cannot be opened", async () => {
     const { KeyPinUnavailableError } = await import("./crypto/ratchet_types");
     const { get_active_translations } = await import("@/lib/i18n/translations");

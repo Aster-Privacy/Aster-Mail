@@ -260,6 +260,19 @@ async function pin_external_keys(
   return settled.every(Boolean);
 }
 
+function answers_every(
+  requested: string[],
+  response: Awaited<ReturnType<typeof discover_external_keys_batch>>,
+): boolean {
+  if (response.error || !response.data) return false;
+
+  const answered = new Set(
+    response.data.map((key_info) => key_info.email.trim().toLowerCase()),
+  );
+
+  return requested.every((email) => answered.has(email));
+}
+
 async function review_key_trust(recipients: string[]): Promise<KeyTrustReview> {
   const addressed = [
     ...new Set(
@@ -285,7 +298,7 @@ async function review_key_trust(recipients: string[]): Promise<KeyTrustReview> {
 
   let response = await discover_external_keys_batch(external);
 
-  if (response.error || !response.data) {
+  if (!answers_every(external, response)) {
     await new Promise((resolve) => setTimeout(resolve, KEY_TRUST_RETRY_MS));
     response = await discover_external_keys_batch(external);
   }
