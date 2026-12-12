@@ -877,6 +877,7 @@ export interface SavedRecipientKey {
 interface SavedKeySources {
   sources: SavedKeySource[];
   unreadable: boolean;
+  direct_readable: boolean;
 }
 
 interface SavedKeySource {
@@ -931,24 +932,31 @@ async function saved_key_sources(email: string): Promise<SavedKeySources> {
     }
   }
 
-  return { sources, unreadable };
+  return {
+    sources,
+    unreadable,
+    direct_readable: direct_owner.state === "found",
+  };
 }
 
 export async function find_saved_recipient_key(
   email: string,
 ): Promise<SavedRecipientKey | null> {
-  const { sources, unreadable } = await saved_key_sources(email);
+  const { sources, unreadable, direct_readable } =
+    await saved_key_sources(email);
 
   if (sources.length === 0 && !unreadable) return null;
+
+  const usable = direct_readable || !unreadable;
 
   return {
     fingerprint: sources[0]?.value.fingerprint ?? "",
     accepted_missing:
-      !unreadable &&
+      usable &&
       sources.every(
         (source) => typeof source.value.missing_accepted_at === "number",
       ),
-    unreadable,
+    unreadable: !usable,
   };
 }
 

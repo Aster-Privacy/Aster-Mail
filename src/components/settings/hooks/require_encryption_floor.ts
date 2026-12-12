@@ -24,3 +24,10 @@ export function require_encryption_after_server_load(
 ): boolean {
   return local === true || server === true;
 }
+
+export function encrypt_emails_after_server_load(
+  local: boolean | undefined,
+  server: boolean | undefined,
+): boolean {
+  return require_encryption_after_server_load(local, server);
+}

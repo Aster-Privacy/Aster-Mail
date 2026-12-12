@@ -42,7 +42,10 @@ import { base64_to_array } from "@/services/crypto/key_manager";
 import { DEFAULT_KEYSERVERS } from "@/components/settings/encryption/encryption_settings_form";
 import { trigger_download } from "@/utils/download_blob";
 import { use_preferences } from "@/contexts/preferences_context";
-import { require_encryption_after_server_load } from "@/components/settings/hooks/require_encryption_floor";
+import {
+  encrypt_emails_after_server_load,
+  require_encryption_after_server_load,
+} from "@/components/settings/hooks/require_encryption_floor";
 import {
   publish_key_to_wkd,
   unpublish_key_from_wkd,
@@ -391,14 +394,13 @@ export function use_encryption() {
             true,
           );
         }
-        if (
-          enc_response.data.encrypt_by_default !== preferences.encrypt_emails
-        ) {
-          update_preference(
-            "encrypt_emails",
-            enc_response.data.encrypt_by_default,
-            true,
-          );
+        const encrypt_emails_next = encrypt_emails_after_server_load(
+          preferences.encrypt_emails,
+          enc_response.data.encrypt_by_default,
+        );
+
+        if (encrypt_emails_next !== preferences.encrypt_emails) {
+          update_preference("encrypt_emails", encrypt_emails_next, true);
         }
         const require_encryption_next = require_encryption_after_server_load(
           preferences.require_encryption,

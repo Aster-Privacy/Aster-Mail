@@ -978,3 +978,118 @@ describe("build_client_pgp_copies", () => {
     ).resolves.toContain("Quarterly numbers");
   });
 });
+
+describe("build_client_pgp_copies with a saved recipient key", () => {
+  const bob_saved = async (email: string) =>
+    email === "bob@example.org"
+      ? { fingerprint: "FP_BOB", accepted_missing: false, unreadable: false }
+      : null;
+
+  async function trust_check_message(): Promise<string> {
+    const { get_active_translations } = await import("@/lib/i18n/translations");
+
+    return get_active_translations().errors.key_trust_check_failed;
+  }
+
+  it("stops the send for a saved key left out while encryption is off", async () => {
+    saved_recipient_key.mockImplementation(bob_saved);
+    discover.mockResolvedValue({
+      data: [
+        key_info("pal@example.com", pal),
+        key_info("bob@example.org", null),
+      ],
+    });
+
+    await expect(
+      build_client_pgp_copies(params({ encrypt_by_default: false })),
+    ).rejects.toMatchObject({ type: "encryption_failed" });
+
+    cached_preferences.mockReturnValue({ encrypt_emails: false });
+    await expect(
+      build_client_pgp_copies(params({ encrypt_by_default: undefined })),
+    ).rejects.toMatchObject({ type: "encryption_failed" });
+  });
+
+  it("encrypts to the saved key while encryption is off", async () => {
+    saved_recipient_key.mockImplementation(bob_saved);
+    discover.mockResolvedValue({ data: [key_info("bob@example.org", bob)] });
+
+    const copies = await build_client_pgp_copies(
+      params({
+        encrypt_by_default: false,
+        outside_recipients: ["Bob@Example.org"],
+      }),
+    );
+
+    expect(copies && Object.keys(copies)).toEqual(["Bob@Example.org"]);
+    expect(await decrypt_with(copies!["Bob@Example.org"], bob)).toContain(
+      "Subject: Quarterly numbers",
+    );
+  });
+
+  it("stops the send when another recipient has no key", async () => {
+    saved_recipient_key.mockImplementation(bob_saved);
+
+    for (const pal_info of [
+      key_info("pal@example.com", null),
+      key_info("pal@example.com", pal, {
+        source: "keyserver",
+        will_encrypt: false,
+      }),
+    ]) {
+      discover.mockResolvedValue({
+        data: [pal_info, key_info("bob@example.org", bob)],
+      });
+      await expect(build_client_pgp_copies(params())).rejects.toMatchObject({
+        type: "encryption_failed",
+        message: await trust_check_message(),
+      });
+    }
+
+    discover.mockResolvedValue({ data: [key_info("bob@example.org", bob)] });
+    await expect(build_client_pgp_copies(params())).rejects.toMatchObject({
+      type: "encryption_failed",
+    });
+  });
+
+  it("stops the send for oversized attachments when a recipient has a saved key", async () => {
+    saved_recipient_key.mockImplementation(bob_saved);
+
+    await expect(
+      build_client_pgp_copies(
+        params({ attachments: [attachment(12 * 1024 * 1024)] }),
+      ),
+    ).rejects.toMatchObject({ type: "encryption_failed" });
+    expect(discover).not.toHaveBeenCalled();
+  });
+
+  it("keeps the send without copies when no recipient has a saved key", async () => {
+    discover.mockResolvedValue({
+      data: [
+        key_info("pal@example.com", null),
+        key_info("bob@example.org", bob),
+      ],
+    });
+    expect(
+      await build_client_pgp_copies(params({ encrypt_by_default: false })),
+    ).toBeUndefined();
+  });
+
+  it("keeps the send without copies once the sender accepted every missing key", async () => {
+    saved_recipient_key.mockResolvedValue({
+      fingerprint: "FP_BOB",
+      accepted_missing: true,
+      unreadable: false,
+    });
+    discover.mockResolvedValue({
+      data: [
+        key_info("pal@example.com", null),
+        key_info("bob@example.org", null),
+      ],
+    });
+
+    expect(
+      await build_client_pgp_copies(params({ encrypt_by_default: false })),
+    ).toBeUndefined();
+  });
+});

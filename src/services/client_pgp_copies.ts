@@ -340,12 +340,6 @@ async function opportunistic_key_saved(
   return (await external_key_trust(recipient, public_key)) === "pinned";
 }
 
-function sender_turned_off_encryption(setting: boolean | undefined): boolean {
-  if (typeof setting === "boolean") return !setting;
-
-  return get_cached_preferences()?.encrypt_emails === false;
-}
-
 function trust_error(
   key: "key_trust_check_failed" | "recipient_key_untrusted",
 ) {
@@ -370,18 +364,30 @@ function single_answer(
   return agreed ? first : undefined;
 }
 
+async function has_saved_pin(address: string): Promise<boolean> {
+  const saved = await find_saved_recipient_key(address).catch(() => null);
+
+  return !!saved && !saved.unreadable && !saved.accepted_missing;
+}
+
+async function any_saved_pin(recipients: string[]): Promise<boolean> {
+  for (const recipient of recipients) {
+    if (await has_saved_pin(recipient.trim().toLowerCase())) return true;
+  }
+
+  return false;
+}
+
 async function saved_pin_key(
   recipient: string,
   entries: ExternalKeyInfo[],
   params: ClientPgpCopyParams,
 ): Promise<string | null> {
   if (params.force_pgp === false) return null;
-  if (sender_turned_off_encryption(params.encrypt_by_default)) return null;
 
   const address = recipient.trim().toLowerCase();
-  const saved = await find_saved_recipient_key(address).catch(() => null);
 
-  if (!saved || saved.unreadable || saved.accepted_missing) return null;
+  if (!(await has_saved_pin(address))) return null;
 
   const delivered = entries.map((entry) =>
     entry.found && entry.public_key ? entry.public_key : null,
@@ -428,7 +434,11 @@ async function build_copies_for(
   const total_attachment_bytes = attachment_bytes(params.attachments);
 
   if (total_attachment_bytes > MAX_COPY_ATTACHMENT_BYTES) {
-    return copy_failure(explicit, listed, true);
+    return copy_failure(
+      explicit,
+      listed || (await any_saved_pin(recipients)),
+      true,
+    );
   }
 
   let discovered: ExternalKeyInfo[] | undefined;
@@ -496,7 +506,13 @@ async function build_copies_for(
     dropped = true;
   }
 
-  if (dropped) return copy_failure(listed, listed, false);
+  if (dropped) {
+    if (await any_saved_pin(recipients)) {
+      throw trust_error("key_trust_check_failed");
+    }
+
+    return copy_failure(listed, listed, false);
+  }
 
   for (const { recipient, public_key } of keys) {
     await assert_key_unchanged(recipient, public_key);
@@ -516,13 +532,17 @@ async function build_copies_for(
     if (!armored || !armored.includes("-----BEGIN PGP MESSAGE-----")) {
       return copy_failure(true, listed, false);
     }
-    if (armored.length > per_copy_limit) {
-      return copy_failure(explicit, listed, true);
+    if (
+      armored.length > per_copy_limit ||
+      total_bytes + armored.length > MAX_TOTAL_COPY_BYTES
+    ) {
+      return copy_failure(
+        explicit,
+        listed || (await any_saved_pin(recipients)),
+        true,
+      );
     }
     total_bytes += armored.length;
-    if (total_bytes > MAX_TOTAL_COPY_BYTES) {
-      return copy_failure(explicit, listed, true);
-    }
     copies[recipient] = armored;
   }
 
