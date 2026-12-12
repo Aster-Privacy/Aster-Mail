@@ -153,6 +153,8 @@ import {
   dismiss_peer_identity_event,
   get_peer_identity_event,
   subscribe_peer_identity_events,
+  is_downgraded_plaintext,
+  is_unconfirmed_sender_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 
 const OWN = "sender@astermail.org";
@@ -849,5 +851,64 @@ describe("message opened after a higher version was served", () => {
       ),
     ).toBe("genuine");
     expect(weak_sessions()).toEqual([false]);
+  });
+});
+
+describe("account bound start opened without a one-time prekey", () => {
+  async function contact_start_without_one_time_prekey() {
+    h.store.clear();
+    h.vault = contact;
+    h.owner_public_key = own_pgp.public_key;
+    h.bundle = served(own, await sign_upload(own), 5);
+
+    const data = await encrypt_for_ratchet_recipient(
+      CONTACT,
+      OWN,
+      "sender",
+      "no one-time key",
+      contact,
+    );
+
+    expect(data?.x3dh_v).toBe(5);
+    expect(data?.opk_id).toBeUndefined();
+
+    const envelope = build_ratchet_envelope(contact.ratchet_identity_public!, {
+      [OWN]: data!,
+    });
+
+    h.store.clear();
+    localStorage.clear();
+    clear_ratchet_verification_status();
+    await forget_handshake_downgrade(CONTACT);
+    h.vault = own;
+    h.owner_public_key = contact_pgp.public_key;
+    h.bundle = served(contact, contact_fields, 5);
+
+    return parse_ratchet_envelope(envelope)!;
+  }
+
+  it("opens as unconfirmed without a downgrade", async () => {
+    const envelope = await contact_start_without_one_time_prekey();
+    const plaintext = await decrypt_ratchet_message(
+      OWN,
+      CONTACT,
+      envelope,
+      own,
+      "no-otk-1",
+    );
+
+    expect(plaintext).toBe("no one-time key");
+    expect(weak_sessions()).toEqual([true]);
+    expect(is_unconfirmed_sender_plaintext(plaintext!, "no-otk-1")).toBe(true);
+    expect(is_downgraded_plaintext(plaintext!, "no-otk-1")).toBe(false);
+    expect(get_peer_identity_event(CONTACT)).toBeNull();
+    expect(await read_peer_downgrade_floor(CONTACT)).not.toMatchObject({
+      x3dh_version: 5,
+    });
+
+    clear_ratchet_verification_status();
+    await restore_handshake_downgrade(CONTACT);
+
+    expect(get_peer_identity_event(CONTACT)).toBeNull();
   });
 });
