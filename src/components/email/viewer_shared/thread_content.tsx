@@ -257,6 +257,10 @@ export function ViewerThreadContent({
         email_id={email.id}
         html_content={email.html_content}
         sender_email={email.sender_email}
+        sender_identity={
+          thread_messages.find((entry) => entry.id === email.id)
+            ?.sender_identity
+        }
       />
       <div className="px-2.5 pb-4">
         {on_load_older && (

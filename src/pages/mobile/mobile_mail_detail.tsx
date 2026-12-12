@@ -368,6 +368,10 @@ function MobileMailDetail() {
           has_attachment={email.has_attachment}
           html_content={email.html_content}
           sender_email={email.sender_email}
+          sender_identity={
+            display_messages.find((entry) => entry.id === email.id)
+              ?.sender_identity
+          }
         />
 
         <Island className="mx-3 mt-1 mb-6 overflow-hidden">

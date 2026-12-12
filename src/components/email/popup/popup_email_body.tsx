@@ -338,6 +338,10 @@ export function PopupEmailBody({
             email_id={email.id}
             html_content={email.html_content}
             sender_email={email.sender_email}
+            sender_identity={
+              thread_messages.find((entry) => entry.id === email.id)
+                ?.sender_identity
+            }
           />
 
           <PopupEmailHeader

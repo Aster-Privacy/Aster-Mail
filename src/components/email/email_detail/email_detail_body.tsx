@@ -297,6 +297,10 @@ export function EmailDetailBody({
             has_attachment={email.has_attachment}
             html_content={email.html_content}
             sender_email={email.sender_email}
+            sender_identity={
+              thread_messages.find((entry) => entry.id === email.id)
+                ?.sender_identity
+            }
           />
 
           {extraction?.has_purchase_details && extraction.purchase && (

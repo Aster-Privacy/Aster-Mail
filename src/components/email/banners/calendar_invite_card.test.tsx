@@ -701,10 +701,55 @@ describe("CalendarInviteCard", () => {
     record_message_sender_identity("mail-23", "mismatch");
 
     await render(
-      <CalendarInviteCard {...attached(request("uid-23"))} email_id="mail-23" />,
+      <CalendarInviteCard
+        {...attached(request("uid-23"))}
+        email_id="mail-23"
+      />,
     );
 
     expect(mail_item_provenance).toHaveBeenCalledWith(item, "mismatch");
+  });
+
+  it("treats a sender the client could not confirm as unverified", async () => {
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-24"))}
+        email_id="mail-24"
+        sender_identity="unverified"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+  });
+
+  it("treats a live unconfirmed sender record as unverified", async () => {
+    record_message_sender_identity("mail-25", "unverified");
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-25"))}
+        email_id="mail-25"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+  });
+
+  it("keeps a trusted sender without a sender identity record", async () => {
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-26"))}
+        email_id="mail-26"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).toBeNull();
   });
 
   it("ignores calendar text in the message body", async () => {
