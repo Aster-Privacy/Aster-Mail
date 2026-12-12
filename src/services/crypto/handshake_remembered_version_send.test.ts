@@ -489,30 +489,51 @@ describe("version remembered from a served bundle", () => {
     });
   });
 
-  it.each([5, 4, 3])(
-    "is not the served number %i when the account signature is missing",
-    async (version) => {
+  it.each([
+    [5, 4],
+    [4, 4],
+    [3, 3],
+  ])(
+    "is capped below account bound for served number %i when the account signature is missing",
+    async (version, remembered) => {
       h.bundle = served(contact, contact_fields, version, without_fields);
 
       expect(await send()).not.toBeNull();
       expect(await read_peer_downgrade_floor(CONTACT)).toMatchObject({
-        x3dh_version: 2,
+        x3dh_version: remembered,
       });
     },
   );
 
-  it.each([4, 3])(
-    "starts at version 2 again after version %i was served once",
-    async (version) => {
+  it.each([
+    [4, "downgraded"],
+    [3, undefined],
+  ])(
+    "holds version 3 when version 2 follows version %i",
+    async (version, event) => {
       h.bundle = served(contact, contact_fields, version, without_fields);
       expect((await send())?.x3dh_v).toBe(3);
 
       drop_sessions();
       h.bundle = served(contact, contact_fields, 2, without_fields);
-      expect((await send())?.x3dh_v).toBe(2);
-      expect(get_peer_identity_event(CONTACT)).toBeNull();
+      expect((await send())?.x3dh_v).toBe(3);
+      expect(get_peer_identity_event(CONTACT)?.event).toBe(event);
     },
   );
+});
+
+describe("session started below a floor learned later", () => {
+  it("starts a new session at the remembered version", async () => {
+    h.bundle = served(contact, contact_fields, 3, without_fields);
+    expect((await send())?.x3dh_v).toBe(3);
+
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 5, {
+      ec_one_time_prekey: await one_time_key(),
+    });
+
+    expect((await send())?.x3dh_v).toBe(5);
+  });
 });
 
 describe("message opened after a higher version was served", () => {

@@ -24,6 +24,7 @@ const h = vi.hoisted(() => ({
   entries: new Map<string, unknown>(),
   open: true,
   read_throws: false,
+  failed_writes: 0,
 }));
 
 vi.mock("../ratchet_identity_pin", () => ({
@@ -51,6 +52,11 @@ vi.mock("../contact_entries", () => ({
     slot: { contact: { id: string } },
     value: unknown,
   ) => {
+    if (h.failed_writes > 0) {
+      h.failed_writes -= 1;
+      throw new Error("quota");
+    }
+
     h.entries.set(`${prefix}${slot.contact.id}`, value);
   },
   delete_contact_entry: async (
@@ -79,6 +85,7 @@ beforeEach(() => {
   h.entries.clear();
   h.open = true;
   h.read_throws = false;
+  h.failed_writes = 0;
   clear_ratchet_verification_status();
 });
 
@@ -129,5 +136,26 @@ describe("handshake downgrade marker", () => {
     expect(h.entries.size).toBe(0);
     expect(get_peer_identity_event(PEER)).toBeNull();
     expect(await restore_handshake_downgrade(PEER)).toBe(false);
+  });
+
+  it("retries a failed write before the send goes on", async () => {
+    h.failed_writes = 2;
+
+    expect(await note_persistent_downgrade(PEER)).toBe(true);
+    expect(h.entries.size).toBe(1);
+  });
+
+  it("keeps the notice and writes it later when every write fails", async () => {
+    h.failed_writes = 10;
+
+    expect(await note_persistent_downgrade(PEER)).toBe(false);
+    expect(h.entries.size).toBe(0);
+
+    clear_ratchet_verification_status();
+    h.failed_writes = 0;
+
+    expect(await restore_handshake_downgrade(PEER)).toBe(true);
+    expect(get_peer_identity_event(PEER)?.event).toBe("downgraded");
+    expect(h.entries.size).toBe(1);
   });
 });

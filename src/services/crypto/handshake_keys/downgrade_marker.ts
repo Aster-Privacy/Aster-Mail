@@ -44,24 +44,58 @@ function marker_peer(peer: string): string {
   return peer.trim().toLowerCase();
 }
 
-export async function persist_handshake_downgrade(peer: string): Promise<void> {
-  const slot = await open_pin_contact(marker_peer(peer));
+const MARKER_WRITE_ATTEMPTS = 3;
+const unsaved_markers = new Set<string>();
 
-  if (!slot) return;
+async function write_marker(key: string): Promise<boolean> {
+  const slot = await open_pin_contact(key);
+
+  if (!slot) return false;
 
   await write_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot, {
     marked_at: Date.now(),
   } satisfies StoredDowngradeMarker);
+
+  return true;
 }
 
-export function note_persistent_downgrade(peer: string): void {
+export async function persist_handshake_downgrade(
+  peer: string,
+): Promise<boolean> {
+  const key = marker_peer(peer);
+
+  for (let attempt = 0; attempt < MARKER_WRITE_ATTEMPTS; attempt += 1) {
+    if (await write_marker(key).catch(() => false)) {
+      unsaved_markers.delete(key);
+
+      return true;
+    }
+  }
+
+  unsaved_markers.add(key);
+
+  return false;
+}
+
+export function note_persistent_downgrade(peer: string): Promise<boolean> {
   record_peer_identity_event(peer, "downgraded");
-  persist_handshake_downgrade(peer).catch(() => undefined);
+
+  return persist_handshake_downgrade(peer);
 }
 
 export async function restore_handshake_downgrade(
   peer: string,
 ): Promise<boolean> {
+  if (unsaved_markers.has(marker_peer(peer))) {
+    if (!get_peer_identity_event(peer)) {
+      record_peer_identity_event(peer, "downgraded");
+    }
+
+    await persist_handshake_downgrade(peer);
+
+    return true;
+  }
+
   if (get_peer_identity_event(peer)?.event === "downgraded") return true;
 
   try {
@@ -88,6 +122,8 @@ export async function restore_handshake_downgrade(
 }
 
 export async function forget_handshake_downgrade(peer: string): Promise<void> {
+  unsaved_markers.delete(marker_peer(peer));
+
   if (get_peer_identity_event(peer)?.event === "downgraded") {
     dismiss_peer_identity_event(peer);
   }

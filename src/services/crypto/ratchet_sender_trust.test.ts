@@ -692,7 +692,7 @@ describe("sender trust for ratchet mail", () => {
   it("shows an older handshake from a confirmed identity as unverified", async () => {
     const result = await fresh_bootstrap(
       "older handshake",
-      ({ receiver_store }) => store_handshake_version(receiver_store, 3),
+      ({ receiver_store }) => store_handshake_version(receiver_store, 5),
       {},
       true,
     );

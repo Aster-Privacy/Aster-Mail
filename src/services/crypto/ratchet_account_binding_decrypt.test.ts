@@ -285,6 +285,7 @@ import {
 } from "@/services/crypto/sender_identity_authentication";
 import { array_to_base64 } from "@/services/crypto/base64";
 import { X3DH_VERSION_ACCOUNT_BOUND } from "@/services/crypto/x3dh";
+import { restore_handshake_downgrade } from "@/services/crypto/handshake_keys/downgrade_marker";
 import { clear_prekey_consumed_memory } from "@/services/crypto/prekey_consumed_log";
 import { set_trust_own_addresses } from "@/lib/sender_trust_store";
 import {
@@ -819,6 +820,9 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(get_message_sender_identity("floor-2")).toBe("unverified");
     expect(get_peer_identity_event(SENDER)?.event).toBe("downgraded");
     expect(await floors()).toEqual({ [RECIPIENT]: 1000 });
+
+    clear_ratchet_verification_status();
+    expect(await restore_handshake_downgrade(SENDER)).toBe(true);
   });
 
   it("finds our address listed twice only when case is ignored", () => {

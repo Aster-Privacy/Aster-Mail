@@ -120,6 +120,8 @@ import {
   send_handshake_minimum,
   remembered_x3dh_from_bundle,
   enforce_started_handshake_floor,
+  reused_session_below_floor,
+  account_binding_stripped,
   strip_account_binding,
 } from "./handshake_keys/send_binding";
 import { start_with_fresh_bundle_once } from "./one_time_prekey_watch";
@@ -534,9 +536,9 @@ async function start_session_with_fresh_bundle(
     (candidate) => Boolean(candidate.ec_one_time_prekey),
   );
 
-  enforce_started_handshake_floor(
+  await enforce_started_handshake_floor(
     bundle_peer,
-    outcome.started.x3dh_version,
+    outcome,
     remembered_version,
   );
 
@@ -660,6 +662,11 @@ async function encrypt_for_ratchet_recipient_unlocked(
               ));
           }
 
+          recipient_changed ||= await reused_session_below_floor(
+            bootstrap,
+            (recipient_email ?? recipient_username).toLowerCase(),
+          );
+
           if (!recipient_changed) {
             await commit_owner_pin_on_reuse(
               identity ?? resolved_bundle,
@@ -775,7 +782,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
           console.warn("ratchet prekey bundle failed verification");
         }
 
-        settle_rejected_bundle(bundle_peer, floor, {
+        await settle_rejected_bundle(bundle_peer, floor, {
           downgraded: pq_downgraded,
           verified:
             pq_refused &&
@@ -828,7 +835,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
         throw await pin_read_failure(bundle_peer);
       }
 
-      const remembered_version = send_handshake_minimum(
+      const remembered_version = await send_handshake_minimum(
         bundle_peer,
         pinned_floor,
         bundle,
@@ -995,7 +1002,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
       console.warn("ratchet encrypt failed; routing via PGP fallback", err);
     }
 
-    note_handshake_downgrade(
+    await note_handshake_downgrade(
       err,
       (recipient_email ?? recipient_username).toLowerCase(),
     );
@@ -1098,8 +1105,9 @@ export async function recipient_post_quantum_status(
 
   note_identity(bundle.kem_identity_key);
 
+  const peer = (recipient_email ?? recipient_username).toLowerCase();
   const verification = await settle_own_bundle(
-    (recipient_email ?? recipient_username).toLowerCase(),
+    peer,
     bundle,
     await verify_recipient_bundle(
       bundle,
@@ -1112,9 +1120,7 @@ export async function recipient_post_quantum_status(
   );
 
   if (is_bundle_untrusted(verification)) {
-    await flag_recipient_untrusted(
-      (recipient_email ?? recipient_username).toLowerCase(),
-    );
+    await flag_recipient_untrusted(peer);
 
     return "untrusted";
   }
@@ -1125,7 +1131,9 @@ export async function recipient_post_quantum_status(
     !is_bundle_verification_rejected(verification) &&
     bundle_has_signed_pq_identity(bundle, covers_pq)
   ) {
-    return "supported";
+    return (await account_binding_stripped(peer, bundle))
+      ? "downgraded"
+      : "supported";
   }
 
   const vouched =
@@ -1133,7 +1141,6 @@ export async function recipient_post_quantum_status(
 
   if (!vouched) return "unsupported";
 
-  const peer = (recipient_email ?? recipient_username).toLowerCase();
   const signs_pq = bundle_has_signed_pq_identity(bundle, covers_pq);
 
   if (bundle_is_downgraded(bundle)) return "downgraded";

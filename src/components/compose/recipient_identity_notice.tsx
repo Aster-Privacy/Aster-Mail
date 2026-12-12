@@ -179,6 +179,28 @@ export function RecipientIdentityNotice({
                 { email },
               )}
             </span>
+            {status === "downgraded" && (
+              <button
+                className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary"
+                type="button"
+                onClick={() => {
+                  confirm_internal_key_trust([email])
+                    .then(async (result) => {
+                      if (result === "trusted") {
+                        await forget_handshake_downgrade(email).catch(
+                          () => undefined,
+                        );
+                      }
+                    })
+                    .catch(() => {
+                      show_toast(t("mail.trust_new_key_failed"), "error");
+                    })
+                    .finally(() => set_event_tick((v) => v + 1));
+                }}
+              >
+                {t("mail.trust_new_key")}
+              </button>
+            )}
             <button
               className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary"
               type="button"

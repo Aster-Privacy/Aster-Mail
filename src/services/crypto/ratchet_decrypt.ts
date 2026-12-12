@@ -149,6 +149,7 @@ import {
 } from "./x3dh";
 import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
 import { opened_below_handshake_floor } from "./handshake_version_memory";
+import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
 import {
   discard_used_one_time_prekey,
   published_owner_fingerprint,
@@ -793,7 +794,7 @@ async function attempt_ratchet_decrypt(
 
       if (downgraded) {
         mark_downgraded_plaintext(plaintext, dedupe_key ?? message_id ?? "");
-        record_peer_identity_event(sender_email, "downgraded");
+        await note_persistent_downgrade(sender_email);
       }
 
       if (
@@ -1444,7 +1445,7 @@ async function init_receiver_from_bootstrap(
   const pq_missing = pq_absent && !floor_unreadable && floor.pq_seen;
 
   if (pq_missing) {
-    record_peer_identity_event(sender_email, "downgraded");
+    await note_persistent_downgrade(sender_email);
   }
 
   const weak_bootstrap =

@@ -67,14 +67,14 @@ beforeEach(() => {
 });
 
 describe("account bound contact served a lower version", () => {
-  it("keeps the remembered version and records it when the account signature is served", () => {
-    expect(lowest_accepted_handshake(PEER, 5, served_v4, true)).toBe(5);
+  it("keeps the remembered version and records it when the account signature is served", async () => {
+    expect(await lowest_accepted_handshake(PEER, 5, served_v4, true)).toBe(5);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("keeps the remembered version and records it when the signing key is withheld", () => {
+  it("keeps the remembered version and records it when the signing key is withheld", async () => {
     expect(
-      lowest_accepted_handshake(
+      await lowest_accepted_handshake(
         PEER,
         5,
         { ...served_v4, signing_public_key: null, account_signature: null },
@@ -84,10 +84,10 @@ describe("account bound contact served a lower version", () => {
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("never settles on the transcript bound handshake for an account bound contact", () => {
+  it("never settles on the transcript bound handshake for an account bound contact", async () => {
     for (const version of [4, 3, 2]) {
       h.events = [];
-      const ceiling = lowest_accepted_handshake(
+      const ceiling = await lowest_accepted_handshake(
         PEER,
         5,
         { ...served_v4, x3dh_max_version: version },

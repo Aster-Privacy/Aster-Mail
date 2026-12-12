@@ -72,6 +72,7 @@ import {
   lookup_owner_key_pin,
   is_recipient_bundle_accepted,
   is_recipient_flagged_untrusted,
+  read_peer_downgrade_floor,
   trust_recipient_keys,
   get_identity_change,
   reset_identity_pin,
@@ -86,6 +87,10 @@ import {
   reset_storage_name_state,
 } from "@/services/crypto/storage_key_names";
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
+import {
+  note_persistent_downgrade,
+  restore_handshake_downgrade,
+} from "@/services/crypto/handshake_keys/downgrade_marker";
 
 const KEY_A = btoa("identity-key-aaaaaaaaaaaaaaaaaaaaaaaa");
 const KEY_B = btoa("identity-key-bbbbbbbbbbbbbbbbbbbbbbbb");
@@ -494,6 +499,33 @@ describe("owner key pin", () => {
       false,
     );
   });
+
+  it.each([
+    [true, false],
+    [false, true],
+  ])(
+    "resets the remembered handshake when the user confirms is %s",
+    async (confirmed, kept) => {
+      await check_and_pin_identity("alice", KEY_A, true, true, false, 5, true);
+      await note_persistent_downgrade("alice");
+      clear_ratchet_verification_status();
+
+      await trust_recipient_keys(
+        "alice",
+        KEY_A,
+        owner_a,
+        null,
+        false,
+        confirmed,
+      );
+
+      const floor = await read_peer_downgrade_floor("alice");
+
+      expect(floor !== "unreadable" && floor.x3dh_version === 5).toBe(kept);
+      expect(floor !== "unreadable" && floor.pq_signed_seen).toBe(kept);
+      expect(await restore_handshake_downgrade("alice")).toBe(kept);
+    },
+  );
 
   it("clears the owner pin and flag on reset", async () => {
     await check_owner_key_pin("alice", owner_a);

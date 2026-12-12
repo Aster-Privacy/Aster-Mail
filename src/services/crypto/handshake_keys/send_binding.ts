@@ -135,7 +135,7 @@ export function send_handshake_minimum(
   floor: PeerDowngradeFloor,
   bundle: PrekeyBundle,
   verified_by_pin: boolean,
-): number {
+): Promise<number> {
   return lowest_accepted_handshake(
     peer,
     floor.x3dh_version,
@@ -152,4 +152,6 @@ export {
   started_without_one_time_prekey,
   remembered_x3dh_from_bundle,
   enforce_started_handshake_floor,
+  reused_session_below_floor,
+  account_binding_stripped,
 } from "../handshake_version_memory";

@@ -398,7 +398,7 @@ describe("post-quantum key coverage", () => {
 describe("handshake version pin", () => {
   beforeEach(reset_harness);
 
-  it("remembers only the signed version when a bundle claims a higher one", async () => {
+  it("remembers an unsigned claimed version below account bound", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -406,7 +406,7 @@ describe("handshake version pin", () => {
 
     expect((await send("one", sender_vault))?.x3dh_v).toBe(3);
     expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
-      x3dh_version: 2,
+      x3dh_version: 3,
     });
   });
 

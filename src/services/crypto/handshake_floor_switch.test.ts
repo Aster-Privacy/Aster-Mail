@@ -50,7 +50,9 @@ import {
   note_handshake_downgrade,
   note_stripped_lane_pq,
   refuse_classical_fallback,
+  account_binding_stripped,
   remembered_x3dh_from_bundle,
+  reused_session_below_floor,
   settle_rejected_bundle,
   lowest_accepted_handshake,
 } from "./handshake_version_memory";
@@ -78,6 +80,10 @@ function floor_of(
   };
 }
 
+function started(fields: { x3dh_version?: number }, advertised: number | null) {
+  return { started: fields, bundle: { x3dh_max_version: advertised } };
+}
+
 const unbound = {
   kem_identity_key: "ik",
   signed_prekey: "spk",
@@ -96,22 +102,27 @@ beforeEach(() => {
 });
 
 describe("remembered version taken from a bundle with the switch off", () => {
-  it("remembers no number the account signature does not cover", () => {
-    expect(remembered_x3dh_from_bundle(unbound, true)).toBeNull();
+  it("remembers an unbound bundle at no more than the one-time bound handshake", () => {
+    expect(remembered_x3dh_from_bundle(unbound, true)).toBe(4);
     expect(
       remembered_x3dh_from_bundle({ ...unbound, x3dh_max_version: 3 }, true),
-    ).toBeNull();
+    ).toBe(3);
     expect(remembered_x3dh_from_bundle(bound, true)).toBe(5);
   });
 
   it("remembers a transcript bound handshake for a signed post-quantum identity", () => {
-    for (const x3dh_max_version of [2, 3, 4, 5]) {
+    for (const [x3dh_max_version, remembered] of [
+      [2, 2],
+      [3, 3],
+      [4, 4],
+      [5, 4],
+    ]) {
       expect(
         remembered_x3dh_from_bundle(
           { ...unbound, x3dh_max_version, pq_kem_public_key: PQ_KEY },
           true,
         ),
-      ).toBe(2);
+      ).toBe(remembered);
     }
   });
 
@@ -137,7 +148,10 @@ describe("remembered version taken from a bundle with the switch off", () => {
   it("remembers nothing for a bundle the signature does not cover", () => {
     expect(remembered_x3dh_from_bundle(bound, false)).toBeNull();
     expect(
-      remembered_x3dh_from_bundle({ ...unbound, x3dh_max_version: undefined }, true),
+      remembered_x3dh_from_bundle(
+        { ...unbound, x3dh_max_version: undefined },
+        true,
+      ),
     ).toBeNull();
   });
 });
@@ -147,11 +161,17 @@ describe("remembered version taken from a bundle with the switch on", () => {
     h.enforced = true;
   });
 
-  it("remembers only a version the account signature covers", () => {
-    expect(remembered_x3dh_from_bundle(unbound, true)).toBeNull();
-    expect(remembered_x3dh_from_bundle({ ...unbound, x3dh_max_version: 9 }, true)).toBeNull();
-    expect(remembered_x3dh_from_bundle({ ...unbound, x3dh_max_version: 4 }, true)).toBeNull();
-    expect(remembered_x3dh_from_bundle({ ...unbound, x3dh_max_version: 3 }, true)).toBeNull();
+  it("remembers the account bound version only for a bound bundle", () => {
+    expect(remembered_x3dh_from_bundle(unbound, true)).toBe(4);
+    expect(
+      remembered_x3dh_from_bundle({ ...unbound, x3dh_max_version: 9 }, true),
+    ).toBe(4);
+    expect(
+      remembered_x3dh_from_bundle({ ...unbound, x3dh_max_version: 4 }, true),
+    ).toBe(4);
+    expect(
+      remembered_x3dh_from_bundle({ ...unbound, x3dh_max_version: 3 }, true),
+    ).toBe(3);
   });
 
   it("remembers the advertised version of a bound bundle", () => {
@@ -161,7 +181,10 @@ describe("remembered version taken from a bundle with the switch on", () => {
   it("remembers nothing for a bundle the signature does not cover", () => {
     expect(remembered_x3dh_from_bundle(bound, false)).toBeNull();
     expect(
-      remembered_x3dh_from_bundle({ ...bound, x3dh_max_version: undefined }, true),
+      remembered_x3dh_from_bundle(
+        { ...bound, x3dh_max_version: undefined },
+        true,
+      ),
     ).toBeNull();
   });
 });
@@ -172,12 +195,12 @@ describe("classical fallback for a contact seen with a signed post-quantum key",
 
     await expect(refuse_classical_fallback(PEER)).resolves.toBeUndefined();
     await expect(note_stripped_lane_pq(PEER)).resolves.toBeUndefined();
-    expect(() =>
+    await expect(
       settle_rejected_bundle(PEER, floor_of(1, true, true), {
         downgraded: false,
         verified: false,
       }),
-    ).not.toThrow();
+    ).resolves.toBeUndefined();
   });
 
   it("refuses the fallback with the switch on", async () => {
@@ -190,12 +213,12 @@ describe("classical fallback for a contact seen with a signed post-quantum key",
     await expect(note_stripped_lane_pq(PEER)).rejects.toBeInstanceOf(
       HandshakeFloorRefusedError,
     );
-    expect(() =>
+    await expect(
       settle_rejected_bundle(PEER, floor_of(1, true, true), {
         downgraded: false,
         verified: false,
       }),
-    ).toThrow(HandshakeFloorRefusedError);
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
   });
 
   it("keeps the fallback with the switch on for other contacts", async () => {
@@ -251,24 +274,28 @@ describe("classical fallback for a contact seen with a signed post-quantum key",
 describe("handshake refused for a remembered account bound contact", () => {
   const downgrade = new Error(HANDSHAKE_DOWNGRADE_ERROR);
 
-  it("only records the event with the switch off", () => {
-    expect(() => note_handshake_downgrade(downgrade, PEER)).not.toThrow();
+  it("only records the event with the switch off", async () => {
+    await expect(
+      note_handshake_downgrade(downgrade, PEER),
+    ).resolves.toBeUndefined();
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("refuses the send with the switch on", () => {
+  it("refuses the send with the switch on", async () => {
     h.enforced = true;
 
-    expect(() => note_handshake_downgrade(downgrade, PEER)).toThrow(
-      HandshakeFloorRefusedError,
-    );
+    await expect(
+      note_handshake_downgrade(downgrade, PEER),
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("ignores unrelated failures with the switch on", () => {
+  it("ignores unrelated failures with the switch on", async () => {
     h.enforced = true;
 
-    expect(() => note_handshake_downgrade(new Error("other"), PEER)).not.toThrow();
+    await expect(
+      note_handshake_downgrade(new Error("other"), PEER),
+    ).resolves.toBeUndefined();
     expect(h.events).toEqual([]);
   });
 });
@@ -278,31 +305,33 @@ describe("remembered handshake floor switch off", () => {
     expect(minimum_x3dh_version()).toBe(1);
   });
 
-  it("holds the remembered v5 floor for a capped bundle", () => {
+  it("holds the remembered v5 floor for a capped bundle", async () => {
     const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-    expect(lowest_accepted_handshake(PEER, 5, capped, true)).toBe(5);
+    expect(await lowest_accepted_handshake(PEER, 5, capped, true)).toBe(5);
   });
 
-  it("lowers the send ceiling only when this client does not speak v5", () => {
+  it("lowers the send ceiling only when this client does not speak v5", async () => {
     const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
     h.speaks_v5 = false;
-    expect(lowest_accepted_handshake(PEER, 5, capped, true)).toBe(4);
+    expect(await lowest_accepted_handshake(PEER, 5, capped, true)).toBe(4);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("falls back for an unverified downgrade", () => {
-    expect(() =>
+  it("falls back for an unverified downgrade", async () => {
+    await expect(
       settle_rejected_bundle(PEER, floor_of(1, true), {
         downgraded: true,
         verified: false,
       }),
-    ).not.toThrow();
+    ).resolves.toBeUndefined();
   });
 
-  it("allows a start below the remembered version", () => {
-    expect(() => enforce_started_handshake_floor(PEER, 3, 5)).not.toThrow();
+  it("allows a start below the remembered version", async () => {
+    await expect(
+      enforce_started_handshake_floor(PEER, started({ x3dh_version: 3 }, 5), 5),
+    ).resolves.toBeUndefined();
   });
 });
 
@@ -315,93 +344,220 @@ describe("remembered handshake floor switch on", () => {
     expect(minimum_x3dh_version()).toBe(2);
   });
 
-  it("still starts with a transcript bound contact on first contact", () => {
-    const transcript_bound = { ...unbound, x3dh_max_version: 2 } as PrekeyBundle;
+  it("still starts with a transcript bound contact on first contact", async () => {
+    const transcript_bound = {
+      ...unbound,
+      x3dh_max_version: 2,
+    } as PrekeyBundle;
     const remembered = remembered_x3dh_from_bundle(transcript_bound, true);
 
     expect(negotiate_x3dh_version(2, remembered)).toBe(2);
-    expect(() =>
-      enforce_started_handshake_floor(PEER, 2, remembered),
-    ).not.toThrow();
+    await expect(
+      enforce_started_handshake_floor(
+        PEER,
+        started({ x3dh_version: 2 }, remembered),
+        remembered,
+      ),
+    ).resolves.toBeUndefined();
   });
 
-  it("refuses a capped bundle for an account bound contact", () => {
+  it("refuses a capped bundle for an account bound contact", async () => {
     const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-    expect(() => lowest_accepted_handshake(PEER, 5, capped, true)).toThrow(
-      HandshakeFloorRefusedError,
-    );
+    await expect(
+      lowest_accepted_handshake(PEER, 5, capped, true),
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("refuses the fallback for a peer seen with a post-quantum key", () => {
-    expect(() =>
+  it("refuses the fallback for a peer seen with a post-quantum key", async () => {
+    await expect(
       settle_rejected_bundle(PEER, floor_of(1, true), {
         downgraded: true,
         verified: false,
       }),
-    ).toThrow(HandshakeFloorRefusedError);
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
   });
 
-  it("still falls back for a peer that holds no floor", () => {
-    expect(() =>
+  it("still falls back for a peer that holds no floor", async () => {
+    await expect(
       settle_rejected_bundle(PEER, floor_of(1), {
         downgraded: true,
         verified: false,
       }),
-    ).not.toThrow();
+    ).resolves.toBeUndefined();
   });
 
-  it("refuses a start below the remembered version", () => {
-    expect(() => enforce_started_handshake_floor(PEER, 3, 5)).toThrow(
-      HandshakeFloorRefusedError,
-    );
-    expect(() => enforce_started_handshake_floor(PEER, undefined, 2)).toThrow(
-      HandshakeFloorRefusedError,
-    );
+  it("refuses a start below the remembered version", async () => {
+    await expect(
+      enforce_started_handshake_floor(PEER, started({ x3dh_version: 3 }, 5), 5),
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
+    await expect(
+      enforce_started_handshake_floor(PEER, started({}, 2), 2),
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
   });
 
-  it("allows a start at or above the remembered version", () => {
-    expect(() => enforce_started_handshake_floor(PEER, 5, 5)).not.toThrow();
-    expect(() => enforce_started_handshake_floor(PEER, 4, 4)).not.toThrow();
-    expect(() => enforce_started_handshake_floor(PEER, 1, null)).not.toThrow();
-    expect(() => enforce_started_handshake_floor(PEER, 5, 9)).not.toThrow();
+  it("allows a start at or above the remembered version", async () => {
+    await expect(
+      enforce_started_handshake_floor(PEER, started({ x3dh_version: 5 }, 5), 5),
+    ).resolves.toBeUndefined();
+    await expect(
+      enforce_started_handshake_floor(PEER, started({ x3dh_version: 4 }, 4), 4),
+    ).resolves.toBeUndefined();
+    await expect(
+      enforce_started_handshake_floor(
+        PEER,
+        started({ x3dh_version: 1 }, 1),
+        null,
+      ),
+    ).resolves.toBeUndefined();
+    await expect(
+      enforce_started_handshake_floor(PEER, started({ x3dh_version: 5 }, 9), 9),
+    ).resolves.toBeUndefined();
   });
 });
 
 describe("contact with a lower bundle for a remembered account bound peer", () => {
   const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-  it("records the event and keeps the floor with the switch off", () => {
-    const ceiling = lowest_accepted_handshake(PEER, 5, capped, true);
+  it("records the event and keeps the floor with the switch off", async () => {
+    const ceiling = await lowest_accepted_handshake(PEER, 5, capped, true);
 
     expect(ceiling).toBe(5);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("records the event and refuses with the switch on", () => {
+  it("records the event and refuses with the switch on", async () => {
     h.enforced = true;
 
-    expect(() => lowest_accepted_handshake(PEER, 5, capped, true)).toThrow(
-      HandshakeFloorRefusedError,
-    );
+    await expect(
+      lowest_accepted_handshake(PEER, 5, capped, true),
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("keeps the floor when the account signature did not verify", () => {
+  it("keeps the floor when the account signature did not verify", async () => {
     const unproven = { ...capped, signing_public_key: null } as PrekeyBundle;
 
-    expect(lowest_accepted_handshake(PEER, 5, unproven, true)).toBe(5);
+    expect(await lowest_accepted_handshake(PEER, 5, unproven, true)).toBe(5);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
 
     h.enforced = true;
-    expect(() => lowest_accepted_handshake(PEER, 5, unproven, true)).toThrow(
-      HandshakeFloorRefusedError,
-    );
+    await expect(
+      lowest_accepted_handshake(PEER, 5, unproven, true),
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
   });
 
-  it("keeps the remembered version for an account bound bundle", () => {
-    expect(lowest_accepted_handshake(PEER, 5, bound, true)).toBe(5);
+  it("keeps the remembered version for an account bound bundle", async () => {
+    expect(await lowest_accepted_handshake(PEER, 5, bound, true)).toBe(5);
     expect(h.events).toEqual([]);
+  });
+});
+
+describe("contact remembered below the account bound handshake", () => {
+  beforeEach(() => {
+    h.enforced = false;
+    h.events = [];
+  });
+
+  it("stays quiet when a version 4 contact starts at 3 without a one time key", async () => {
+    for (const enforced of [false, true]) {
+      h.enforced = enforced;
+
+      await expect(
+        enforce_started_handshake_floor(
+          PEER,
+          started({ x3dh_version: 3 }, 4),
+          4,
+        ),
+      ).resolves.toBeUndefined();
+    }
+
+    expect(h.events).toEqual([]);
+  });
+
+  it("notes a lowered advertised version for a version 4 contact", async () => {
+    for (const enforced of [false, true]) {
+      h.enforced = enforced;
+      h.events = [];
+
+      await expect(
+        enforce_started_handshake_floor(
+          PEER,
+          started({ x3dh_version: 3 }, 3),
+          4,
+        ),
+      ).resolves.toBeUndefined();
+      expect(h.events).toEqual([[PEER, "downgraded"]]);
+    }
+  });
+
+  it("refuses a version 4 contact pushed to version 2 while the switch is on", async () => {
+    h.enforced = true;
+
+    await expect(
+      enforce_started_handshake_floor(PEER, started({ x3dh_version: 2 }, 2), 4),
+    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
+  it("keeps a version 4 contact quiet when it still starts at version 4", async () => {
+    await expect(
+      enforce_started_handshake_floor(PEER, started({ x3dh_version: 4 }, 4), 4),
+    ).resolves.toBeUndefined();
+    expect(h.events).toEqual([]);
+  });
+});
+
+describe("reused session below the remembered floor", () => {
+  it("drops a session started below the floor", async () => {
+    h.floor = floor_of(5);
+    expect(await reused_session_below_floor({ x3dh_version: 3 }, PEER)).toBe(
+      true,
+    );
+    expect(await reused_session_below_floor({ x3dh_version: 5 }, PEER)).toBe(
+      false,
+    );
+
+    h.floor = floor_of(4);
+    expect(await reused_session_below_floor({ x3dh_version: 3 }, PEER)).toBe(
+      false,
+    );
+    expect(await reused_session_below_floor({ x3dh_version: 2 }, PEER)).toBe(
+      true,
+    );
+    expect(await reused_session_below_floor({}, PEER)).toBe(true);
+  });
+
+  it("keeps the session when there is no floor or bootstrap to compare", async () => {
+    h.floor = "unreadable";
+    expect(await reused_session_below_floor({ x3dh_version: 1 }, PEER)).toBe(
+      false,
+    );
+
+    h.floor = floor_of(5);
+    expect(await reused_session_below_floor(null, PEER)).toBe(false);
+  });
+});
+
+describe("bundle without the remembered account binding", () => {
+  it("is stripped for an account bound contact", async () => {
+    h.floor = floor_of(5);
+
+    expect(await account_binding_stripped(PEER, unbound)).toBe(true);
+    expect(
+      await account_binding_stripped(PEER, {
+        ...bound,
+        x3dh_max_version: 5,
+      } as PrekeyBundle),
+    ).toBe(false);
+  });
+
+  it("is not stripped for a contact remembered below version 5", async () => {
+    h.floor = floor_of(4);
+    expect(await account_binding_stripped(PEER, unbound)).toBe(false);
+
+    h.floor = "unreadable";
+    expect(await account_binding_stripped(PEER, unbound)).toBe(false);
   });
 });

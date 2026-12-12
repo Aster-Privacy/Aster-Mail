@@ -37,6 +37,7 @@ import {
   signed_bundle_x3dh_floor,
   X3DH_READ_VERSION_MAX,
   X3DH_VERSION_ACCOUNT_BOUND,
+  X3DH_VERSION_KEY_BOUND,
   X3DH_VERSION_ONE_TIME_BOUND,
   X3DH_VERSION_TRANSCRIPT_BOUND,
   type PrekeyBundle,
@@ -60,16 +61,16 @@ export function holds_handshake_floor(floor: PeerDowngradeFloor): boolean {
   );
 }
 
-export function settle_rejected_bundle(
+export async function settle_rejected_bundle(
   peer: string,
   floor: PeerDowngradeFloor,
   rejection: { downgraded: boolean; verified: boolean },
-): void {
+): Promise<void> {
   const held = holds_handshake_floor(floor);
 
   if (!rejection.downgraded && !held) return;
 
-  note_persistent_downgrade(peer);
+  await note_persistent_downgrade(peer);
 
   if (held && is_remembered_handshake_floor_enforced()) {
     throw new HandshakeFloorRefusedError(peer);
@@ -80,9 +81,12 @@ export function settle_rejected_bundle(
   }
 }
 
-export function note_handshake_downgrade(err: unknown, peer: string): void {
+export async function note_handshake_downgrade(
+  err: unknown,
+  peer: string,
+): Promise<void> {
   if (err instanceof Error && err.message === HANDSHAKE_DOWNGRADE_ERROR) {
-    note_persistent_downgrade(peer);
+    await note_persistent_downgrade(peer);
 
     if (is_remembered_handshake_floor_enforced()) {
       throw new HandshakeFloorRefusedError(peer);
@@ -104,17 +108,17 @@ export async function refuse_classical_fallback(
   if (floor === "unreadable") throw new RecipientPinUnreadableError(key);
   if (!floor.pq_signed_seen) return;
 
-  note_persistent_downgrade(key);
+  await note_persistent_downgrade(key);
 
   throw new HandshakeFloorRefusedError(key);
 }
 
-export function lowest_accepted_handshake(
+export async function lowest_accepted_handshake(
   peer: string,
   remembered: number,
   bundle: PrekeyBundle,
   verified_by_pin: boolean,
-): number {
+): Promise<number> {
   if (
     !verified_by_pin ||
     remembered < X3DH_VERSION_ACCOUNT_BOUND ||
@@ -123,7 +127,7 @@ export function lowest_accepted_handshake(
     return remembered;
   }
 
-  note_persistent_downgrade(peer);
+  await note_persistent_downgrade(peer);
 
   if (is_remembered_handshake_floor_enforced()) {
     throw new HandshakeFloorRefusedError(peer);
@@ -151,24 +155,71 @@ export function remembered_x3dh_from_bundle(
     covers_pq,
     bundle_advertises_account_binding(bundle)
       ? X3DH_VERSION_ACCOUNT_BOUND
-      : null,
+      : Math.min(
+          Math.floor(bundle.x3dh_max_version),
+          X3DH_VERSION_ONE_TIME_BOUND,
+        ),
   );
 }
 
-export function enforce_started_handshake_floor(
+export function floor_without_one_time_prekey(remembered: number): number {
+  return remembered === X3DH_VERSION_ONE_TIME_BOUND
+    ? X3DH_VERSION_KEY_BOUND
+    : Math.min(remembered, X3DH_READ_VERSION_MAX);
+}
+
+export async function enforce_started_handshake_floor(
   peer: string,
-  started_version: number | undefined,
+  outcome: {
+    started: { x3dh_version?: number };
+    bundle: { x3dh_max_version?: number | null };
+  },
   remembered: number | null,
-): void {
-  if (!is_remembered_handshake_floor_enforced() || remembered === null) return;
+): Promise<void> {
+  if (remembered === null) return;
 
-  const floor = Math.min(remembered, X3DH_READ_VERSION_MAX);
+  const version = outcome.started.x3dh_version ?? 1;
+  const ceiling = Math.min(remembered, X3DH_READ_VERSION_MAX);
+  const hard_floor = floor_without_one_time_prekey(remembered);
+  const lowered = (outcome.bundle.x3dh_max_version ?? 1) < ceiling;
 
-  if ((started_version ?? 1) >= floor) return;
+  if (version >= ceiling) return;
+  if (version >= hard_floor && !lowered) return;
 
-  note_persistent_downgrade(peer);
+  await note_persistent_downgrade(peer);
 
-  throw new HandshakeFloorRefusedError(peer);
+  if (version < hard_floor && is_remembered_handshake_floor_enforced()) {
+    throw new HandshakeFloorRefusedError(peer);
+  }
+}
+
+export async function reused_session_below_floor(
+  bootstrap: { x3dh_version?: number } | null | undefined,
+  peer: string,
+): Promise<boolean> {
+  const floor = await read_peer_downgrade_floor(peer).catch(() => null);
+
+  if (!bootstrap || !floor || floor === "unreadable") return false;
+
+  return (
+    (bootstrap.x3dh_version ?? 1) <
+    floor_without_one_time_prekey(floor.x3dh_version)
+  );
+}
+
+export async function account_binding_stripped(
+  peer: string,
+  bundle: PrekeyBundle,
+): Promise<boolean> {
+  if (bundle_advertises_account_binding(bundle)) return false;
+
+  const floor = await read_peer_downgrade_floor(peer).catch(() => null);
+
+  return (
+    !!floor &&
+    floor !== "unreadable" &&
+    floor.x3dh_version >= X3DH_VERSION_ACCOUNT_BOUND
+  );
 }
 
 export async function note_stripped_lane_pq(
@@ -186,7 +237,7 @@ export async function note_stripped_lane_pq(
 
   if (!floor.pq_seen && !floor.pq_signed_seen) return;
 
-  note_persistent_downgrade(key);
+  await note_persistent_downgrade(key);
 
   if (floor.pq_signed_seen && is_remembered_handshake_floor_enforced()) {
     throw new HandshakeFloorRefusedError(key);
@@ -217,7 +268,10 @@ export function is_below_remembered_x3dh(
   received: number | undefined,
   remembered: number,
 ): boolean {
-  const floor = Math.min(remembered, X3DH_READ_VERSION_MAX);
+  const floor =
+    remembered >= X3DH_VERSION_ACCOUNT_BOUND
+      ? Math.min(remembered, X3DH_READ_VERSION_MAX)
+      : Math.min(remembered, X3DH_VERSION_TRANSCRIPT_BOUND);
 
   return (received ?? 1) < Math.max(floor, minimum_x3dh_version());
 }
