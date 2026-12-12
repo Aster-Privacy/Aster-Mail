@@ -23,8 +23,6 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import {
   ArrowDownTrayIcon,
   ClipboardDocumentIcon,
-  EyeIcon,
-  EyeSlashIcon,
   PrinterIcon,
 } from "@heroicons/react/24/outline";
 
@@ -43,6 +41,7 @@ import {
 } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { use_i18n } from "@/lib/i18n/context";
+import { RecoveryCodeList } from "@/components/common/recovery_code_list";
 import { use_auth } from "@/contexts/auth_context";
 import { api_client } from "@/services/api/client";
 import { base64_to_array } from "@/services/crypto/base64";
@@ -183,7 +182,6 @@ export function RecoveryCodesModal({
   const [is_working, set_is_working] = useState(false);
   const [codes, set_codes] = useState<DisplayCode[]>([]);
   const [codes_unavailable, set_codes_unavailable] = useState(false);
-  const [are_codes_visible, set_are_codes_visible] = useState(false);
   const [saved_checkbox, set_saved_checkbox] = useState(false);
   const [can_defer, set_can_defer] = useState(false);
   const rejected_attempts_ref = useRef(0);
@@ -206,7 +204,6 @@ export function RecoveryCodesModal({
       set_is_working(false);
       set_codes([]);
       set_codes_unavailable(false);
-      set_are_codes_visible(false);
       set_saved_checkbox(false);
     } else {
       set_codes([]);
@@ -978,23 +975,6 @@ export function RecoveryCodesModal({
                 <div className="flex items-center justify-end">
                   <div className="flex items-center gap-1">
                     <button
-                      aria-label={
-                        are_codes_visible
-                          ? t("common.hide")
-                          : t("settings.recovery_codes_show")
-                      }
-                      aria-pressed={are_codes_visible}
-                      className="p-1.5 rounded-[var(--aster-radius-control)] transition-colors hover:opacity-80 text-txt-muted"
-                      type="button"
-                      onClick={() => set_are_codes_visible(!are_codes_visible)}
-                    >
-                      {are_codes_visible ? (
-                        <EyeSlashIcon className="w-4 h-4" />
-                      ) : (
-                        <EyeIcon className="w-4 h-4" />
-                      )}
-                    </button>
-                    <button
                       aria-label={t("auth.copy_codes")}
                       className="p-1.5 rounded transition-colors hover:opacity-80 text-txt-muted"
                       type="button"
@@ -1004,32 +984,7 @@ export function RecoveryCodesModal({
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {codes.map((entry, index) => (
-                    <div
-                      key={entry.code}
-                      className="rounded-lg px-3 py-2.5 border flex items-center gap-2 bg-surf-tertiary border-edge-secondary"
-                    >
-                      <span className="text-xs text-txt-muted w-5 text-end shrink-0">
-                        {index + 1}.
-                      </span>
-                      <span
-                        className={`text-xs font-mono break-all ${
-                          entry.used
-                            ? "line-through text-txt-muted"
-                            : "text-txt-primary"
-                        }`}
-                        style={{
-                          filter: are_codes_visible ? "none" : "blur(4px)",
-                          transition: "filter 0.2s ease",
-                          userSelect: are_codes_visible ? "text" : "none",
-                        }}
-                      >
-                        {entry.code}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <RecoveryCodeList codes={codes} />
                 <div className="flex flex-wrap justify-center gap-2">
                   <Button variant="secondary" onClick={handle_download_pdf}>
                     <ArrowDownTrayIcon className="w-4 h-4 me-2" />
