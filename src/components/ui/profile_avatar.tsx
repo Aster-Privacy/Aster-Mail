@@ -185,9 +185,7 @@ export const ProfileAvatar = memo(function ProfileAvatar({
       (SYSTEM_LOCAL_PARTS.has(normalized_email.split("@")[0]) &&
         ASTER_DOMAINS.has(domain)) ||
       is_official_address(normalized_email));
-  const contact_photo = use_contact_photo(
-    low_network || is_aster_mail ? null : email,
-  );
+  const contact_photo = use_contact_photo(low_network ? null : email);
   const [prev_contact_photo, set_prev_contact_photo] = useState(contact_photo);
   const use_contact_photo_src = !!contact_photo && !contact_photo_error;
 
@@ -302,8 +300,8 @@ export const ProfileAvatar = memo(function ProfileAvatar({
   ]);
 
   const error_handler = useMemo(() => {
-    if (is_aster_mail) return undefined;
     if (use_contact_photo_src) return handle_contact_photo_error;
+    if (is_aster_mail) return undefined;
     if (resolved_image_url && !image_error) return handle_image_error;
     if (ddg_logo_url && !ddg_logo_error) return handle_ddg_logo_error;
 
