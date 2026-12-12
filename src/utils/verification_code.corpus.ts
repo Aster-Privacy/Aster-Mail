@@ -1130,4 +1130,58 @@ export const VERIFICATION_CODE_CASES: VerificationCodeCase[] = [
     sender: null,
     expected: null,
   },
+  {
+    subject: "[NamesLink] Dear User, Please check your code",
+    body: "Dear User 87109272,\nYour verification code is: 547279",
+    sender: "security@nameslink.com",
+    expected: "547279",
+  },
+  {
+    subject: "Your code",
+    body: "Dear Jordan 87109272, your verification code is 547279",
+    sender: "no-reply@example.com",
+    expected: "547279",
+  },
+  {
+    subject: "Your code",
+    body: "User ID: 55512345\nYour verification code is 902114",
+    sender: "no-reply@example.com",
+    expected: "902114",
+  },
+  {
+    subject: "Your code",
+    body: "Username 66123456\nYour code: 445566",
+    sender: "no-reply@example.com",
+    expected: "445566",
+  },
+  {
+    subject: "验证码",
+    body: "尊敬的用户 87109272：\n您的验证码是：547279，10分钟内有效。",
+    sender: "no-reply@example.cn",
+    expected: "547279",
+  },
+  {
+    subject: "Your code",
+    body: "Call 55512345 if this was not you. Your code is 448812",
+    sender: "no-reply@example.com",
+    expected: "448812",
+  },
+  {
+    subject: "Your code",
+    body: "Your code is 482913, sent on 2026-12-12",
+    sender: "no-reply@example.com",
+    expected: "482913",
+  },
+  {
+    subject: "Your code",
+    body: "Your code: 482913\nYour code: 551204",
+    sender: "no-reply@example.com",
+    expected: null,
+  },
+  {
+    subject: "Dear user",
+    body: "Dear User 87109272,\nPlease check your account.",
+    sender: "security@example.com",
+    expected: null,
+  },
 ];
