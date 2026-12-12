@@ -51,6 +51,7 @@ interface QueuedTransaction {
 export interface TransactionalIndexedDb {
   factory: IDBFactory;
   keys: (store_name: string) => string[];
+  entry: (store_name: string, key: string) => unknown;
   abort_next_write: () => void;
   write_commits: () => number;
   idle: () => Promise<void>;
@@ -234,6 +235,8 @@ export function create_transactional_indexed_db(): TransactionalIndexedDb {
     keys: (store_name: string) => [
       ...(committed.get(store_name)?.keys() ?? []),
     ],
+    entry: (store_name: string, key: string) =>
+      structuredClone(committed.get(store_name)?.get(key)),
     abort_next_write: () => {
       abort_pending = true;
     },

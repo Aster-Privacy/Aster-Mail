@@ -464,8 +464,7 @@ export function use_auth_provider_state() {
 
   const clear_local_auth_data = useCallback(
     async (options?: PurgeOptions) => {
-      await purge_all_local_data(options);
-      clear_pending_sign_out();
+      if (await purge_all_local_data(options)) clear_pending_sign_out();
 
       set_state({
         user: null,
@@ -633,7 +632,10 @@ export function use_auth_provider_state() {
         }));
         nav_target = "/sign-in";
       } else {
-        await with_timeout(clear_local_auth_data(), SIGN_OUT_WIPE_BUDGET_MS);
+        await with_timeout(
+          clear_local_auth_data({ erase_contact_keys: true }),
+          SIGN_OUT_WIPE_BUDGET_MS,
+        );
         nav_target = "/sign-in";
       }
     } catch (e) {
@@ -732,7 +734,10 @@ export function use_auth_provider_state() {
         1000,
       );
 
-      await with_timeout(clear_local_auth_data(), SIGN_OUT_WIPE_BUDGET_MS);
+      await with_timeout(
+        clear_local_auth_data({ erase_contact_keys: true }),
+        SIGN_OUT_WIPE_BUDGET_MS,
+      );
     } catch (e) {
       safe_log_error(e);
     } finally {

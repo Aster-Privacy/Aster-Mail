@@ -1567,6 +1567,20 @@ export const en: Translations = {
     locked_data_banner_message: "Some of your older encrypted data is locked.",
     locked_data_banner_action: "Recover data",
     locked_data_banner_dismiss: "Dismiss",
+    saved_contact_keys_title: "Aster Mail can't open your saved contact keys",
+    saved_contact_keys_body:
+      "The keys saved for your contacts are still on this device, but this sign-in can't open them. Until they open, no contact shows as verified, and you can't send messages to Aster contacts.",
+    saved_contact_keys_start_over_note:
+      "If you start over, the saved keys are deleted from this device, and you have to verify your contacts again.",
+    saved_contact_keys_keep: "Keep saved keys",
+    saved_contact_keys_start_over: "Start over",
+    saved_contact_keys_account: "These saved keys belong to {{email}}.",
+    saved_contact_keys_retry_note:
+      "If you keep them, Aster Mail tries again the next time you open it.",
+    saved_contact_keys_not_you_note:
+      "If you didn't reset your password, keep the saved keys. Signing out of this account deletes them from this device.",
+    saved_contact_keys_remove_note:
+      "To stop using these keys, remove this account from this device. Removing the account deletes its saved keys.",
     external_account_health_banner_reauth:
       "{{email}} stopped syncing. Sign in again to resume.",
     external_account_health_banner_failing:

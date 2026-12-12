@@ -1103,6 +1103,7 @@ export async function switch_account(
 async function clear_account_key_storage(
   account_id: string,
   forget_vault_open_floor: boolean,
+  erase_contact_keys: boolean,
 ): Promise<void> {
   if (forget_vault_open_floor) {
     try {
@@ -1124,9 +1125,22 @@ async function clear_account_key_storage(
       "@/services/crypto/storage_key_names"
     );
 
-    await delete_account_storage(account_id);
+    await delete_account_storage(account_id, { erase_contact_keys });
   } catch (caught) {
     ignore_error("services/account_manager:clear_account_key_storage", caught);
+  }
+
+  if (erase_contact_keys) {
+    try {
+      const { erase_account_contact_history } =
+        await import("@/services/crypto/account_contact_history");
+
+      erase_account_contact_history(account_id, {
+        keep_open_floor: !forget_vault_open_floor,
+      });
+    } catch (caught) {
+      ignore_error("services/account_manager:clear_contact_history", caught);
+    }
   }
 
   try {
@@ -1143,7 +1157,10 @@ async function clear_account_key_storage(
 
 export async function remove_account(
   account_id: string,
-  options: { keep_vault_open_floor?: boolean } = {},
+  options: {
+    erase_contact_keys?: boolean;
+    keep_vault_open_floor?: boolean;
+  } = {},
 ): Promise<{ removed: boolean; switched_to: StoredAccount | null }> {
   const outcome = await serialize_account_write(async () => {
     const data = await get_accounts_data_async();
@@ -1186,7 +1203,11 @@ export async function remove_account(
 
   revoke_post_quantum_grants();
   await clear_account_session_material(account_id);
-  await clear_account_key_storage(account_id, !options.keep_vault_open_floor);
+  await clear_account_key_storage(
+    account_id,
+    !options.keep_vault_open_floor,
+    options.erase_contact_keys === true,
+  );
   clear_expanded_folders(account_id);
   clear_expanded_tags(account_id);
   await clear_offline_email_cache(account_id);

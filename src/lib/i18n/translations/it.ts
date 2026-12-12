@@ -1508,6 +1508,22 @@ export const it = {
       "Alcuni dei tuoi dati cifrati meno recenti sono bloccati.",
     locked_data_banner_action: "Recupera dati",
     locked_data_banner_dismiss: "Ignora",
+    saved_contact_keys_title:
+      "Aster Mail non riesce ad aprire le chiavi dei contatti salvate",
+    saved_contact_keys_body:
+      "Le chiavi salvate per i tuoi contatti sono ancora su questo dispositivo, ma questo accesso non riesce ad aprirle. Finché non si aprono, nessun contatto risulta verificato e non puoi inviare messaggi ai contatti Aster.",
+    saved_contact_keys_start_over_note:
+      "Se ricominci da capo, le chiavi salvate vengono eliminate da questo dispositivo e devi verificare di nuovo i tuoi contatti.",
+    saved_contact_keys_keep: "Conserva le chiavi",
+    saved_contact_keys_start_over: "Ricomincia da capo",
+    saved_contact_keys_account:
+      "Queste chiavi salvate appartengono a {{email}}.",
+    saved_contact_keys_retry_note:
+      "Se le conservi, Aster Mail riprova la prossima volta che lo apri.",
+    saved_contact_keys_not_you_note:
+      "Se non hai reimpostato la password, conserva le chiavi salvate. Se esci da questo account, vengono eliminate da questo dispositivo.",
+    saved_contact_keys_remove_note:
+      "Per non usare più queste chiavi, rimuovi questo account da questo dispositivo. La rimozione dell'account elimina le sue chiavi salvate.",
     external_account_health_banner_reauth:
       "{{email}} non si sincronizza più. Accedi di nuovo per riprendere.",
     external_account_health_banner_failing:

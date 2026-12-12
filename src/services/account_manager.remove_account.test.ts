@@ -133,7 +133,7 @@ describe("remove_account", () => {
       key_entries.set(`storage_name_key_${account}`, 1);
     }
 
-    const result = await remove_account(FIRST);
+    const result = await remove_account(FIRST, { erase_contact_keys: true });
 
     expect(result.removed).toBe(true);
 
@@ -141,6 +141,28 @@ describe("remove_account", () => {
 
     expect(left.filter((key) => key.includes(FIRST))).toEqual([]);
     expect(left.filter((key) => key.includes(SECOND))).toHaveLength(9);
+  });
+
+  it("keeps contact keys unless told to erase them", async () => {
+    const kept = [
+      `ratchet_identity_pin_${FIRST}_h1_cccc`,
+      `storage_name_key_${FIRST}`,
+    ];
+
+    key_entries.clear();
+    for (const name of [
+      ...kept,
+      `ratchet_state_${FIRST}_h1_aaaa`,
+      `ratchet_plaintext_${FIRST}_h1_bbbb`,
+      `ratchet_conversation_index_${FIRST}`,
+    ]) {
+      key_entries.set(name, 1);
+    }
+
+    await reload_accounts_from_storage();
+    await remove_account(FIRST);
+
+    expect([...key_entries.keys()]).toEqual(kept);
   });
 
   it("deletes only the removed account's saved search index", async () => {

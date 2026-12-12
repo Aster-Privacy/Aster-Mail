@@ -24,6 +24,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   apply_generation_markers,
+  confirm_vault_owner,
   is_rolled_back_vault,
   pin_vault_generation,
   read_vault_generation_pin,
@@ -90,7 +91,7 @@ describe("vault generation pin", () => {
       ...at(4),
       vault_generation_ready: true,
     } as EncryptedVault);
-    pin_vault_generation(USER_ID, at(undefined, "identity-b"));
+    confirm_vault_owner(USER_ID, at(undefined, "identity-b"));
 
     const written = at(1, "identity-b");
 
@@ -118,12 +119,21 @@ describe("vault generation pin", () => {
 
     expect(is_rolled_back_vault(USER_ID, reset)).toBe(false);
 
-    pin_vault_generation(USER_ID, reset);
+    confirm_vault_owner(USER_ID, reset);
 
     expect(read_vault_generation_pin(USER_ID)).toBe(0);
     expect(is_rolled_back_vault(USER_ID, at(undefined, "identity-a"))).toBe(
       true,
     );
+  });
+
+  it("keeps the saved history when a vault with new keys is not proven", () => {
+    pin_vault_generation(USER_ID, at(4));
+    pin_vault_generation(USER_ID, at(undefined, "identity-b"));
+
+    expect(read_vault_generation_pin(USER_ID)).toBe(4);
+    expect(is_rolled_back_vault(USER_ID, at(4))).toBe(false);
+    expect(is_rolled_back_vault(USER_ID, at(3))).toBe(true);
   });
 
   it("refuses an older vault holding an identity the account rotated away from", () => {

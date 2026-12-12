@@ -45,6 +45,7 @@ import {
   should_attempt_boot_handoff,
   type SiblingSessionLogin,
 } from "./sibling_session_handoff";
+import { fetch_handoff_recovery_count } from "./handoff_recovery_count";
 import { purge_all_local_data } from "./purge_local_data";
 import {
   AUTH_VERIFY_TIMEOUT_MS,
@@ -64,6 +65,7 @@ import {
 } from "./session_confirmation";
 
 import { ensure_ratchet_keys } from "@/services/crypto/ensure_ratchet_keys";
+import { retry_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
 import { forget_reported_capability } from "@/services/crypto/envelope_capability";
 import { check_recovery_backup_coverage } from "@/services/crypto/recovery_backup_refresh";
 import {
@@ -227,7 +229,10 @@ export function use_auth_account_state() {
           handoff.encrypted_vault,
           handoff.vault_nonce,
           true,
-          undefined,
+          await fetch_handoff_recovery_count(
+            handoff.user.id,
+            handoff.encrypted_vault,
+          ),
           true,
         );
       } catch (caught) {
@@ -302,7 +307,7 @@ export function use_auth_account_state() {
 
       if (all_accounts.length > 1 && affected) {
         try {
-          await clear_signed_out_account_caches();
+          await clear_signed_out_account_caches(affected.id);
         } catch (e) {
           safe_log_error(e);
         }
@@ -369,7 +374,7 @@ export function use_auth_account_state() {
 
       if (accounts_storage_unreadable()) {
         try {
-          await clear_signed_out_account_caches();
+          await clear_signed_out_account_caches(affected?.id ?? null);
         } catch (e) {
           safe_log_error(e);
         }
@@ -449,6 +454,9 @@ export function use_auth_account_state() {
       try {
         await finish_pending_sign_out().catch((caught) =>
           ignore_error("contexts/auth/use_auth_account_state:init", caught),
+        );
+        await retry_pending_contact_cleanup().catch((caught) =>
+          ignore_error("contexts/auth/use_auth_account_state:cleanup", caught),
         );
         const data = await initialize_accounts();
 
@@ -1325,7 +1333,7 @@ export function use_auth_account_state() {
         const limit_result = await get_account_limit().catch(() => null);
         const device_max = limit_result?.data?.max_accounts;
 
-        await storage_remove_account(user.id);
+        await storage_remove_account(user.id, { keep_vault_open_floor: true });
         clear_vault_from_memory();
         set_is_adding_account(false);
 
@@ -1463,7 +1471,9 @@ export function use_auth_account_state() {
         }
       }
 
-      const result = await storage_remove_account(account_id);
+      const result = await storage_remove_account(account_id, {
+        erase_contact_keys: true,
+      });
 
       if (result.removed) {
         await delete_user_device_snapshots(account_id).catch((caught) =>
@@ -1487,7 +1497,9 @@ export function use_auth_account_state() {
 
         stop_session_timeout();
         clear_vault_from_memory();
-        await clear_signed_out_account_caches(account_id);
+        await clear_signed_out_account_caches(account_id, {
+          erase_contact_keys: true,
+        });
 
         if (result.switched_to) {
           const survivor = result.switched_to;

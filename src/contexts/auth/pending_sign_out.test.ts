@@ -21,6 +21,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls = vi.hoisted(() => [] as string[]);
+const owners = vi.hoisted(() => ({
+  proven: new Set<string>(),
+  caches_cleared: true,
+}));
+
+vi.mock("@/services/crypto/vault_generation", async (import_original) => ({
+  ...(await import_original<
+    typeof import("@/services/crypto/vault_generation")
+  >()),
+  vault_owner_proven: (id: string) => owners.proven.has(id),
+}));
 
 vi.mock("./purge_local_data", () => ({
   purge_all_local_data: vi.fn(async () => {
@@ -30,9 +41,14 @@ vi.mock("./purge_local_data", () => ({
   }),
 }));
 vi.mock("./signed_out_account_caches", () => ({
-  clear_signed_out_account_caches: vi.fn(async (id: string) => {
-    calls.push(`caches:${id}`);
-  }),
+  clear_signed_out_account_caches: vi.fn(
+    async (id: string, options: { erase_contact_keys?: boolean } = {}) => {
+      calls.push(`caches:${id}`);
+      if (options.erase_contact_keys) calls.push(`erase_keys:${id}`);
+
+      return owners.caches_cleared;
+    },
+  ),
 }));
 vi.mock("./session_passphrase", () => ({
   clear_stored_encrypted_vault: (id: string) => calls.push(`vault:${id}`),
@@ -77,9 +93,13 @@ vi.mock("@/services/session_timeout_service", () => ({
 vi.mock("@/services/account_manager", () => ({
   remove_account: async (
     id: string,
-    options: { keep_vault_open_floor?: boolean } = {},
+    options: {
+      keep_vault_open_floor?: boolean;
+      erase_contact_keys?: boolean;
+    } = {},
   ) => {
     calls.push(`remove:${id}`);
+    if (options.erase_contact_keys) calls.push(`remove_keys:${id}`);
     if (options.keep_vault_open_floor) calls.push(`keep_floor:${id}`);
 
     return { removed: true, switched_to: null };
@@ -101,9 +121,13 @@ import {
 } from "./pending_sign_out";
 import { purge_all_local_data } from "./purge_local_data";
 
+import { read_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
+
 describe("pending sign-out", () => {
   beforeEach(() => {
     calls.length = 0;
+    owners.proven.clear();
+    owners.caches_cleared = true;
     localStorage.clear();
     vi.mocked(purge_all_local_data).mockClear();
   });
@@ -166,6 +190,9 @@ describe("pending sign-out", () => {
 
     expect(await finish_pending_sign_out()).toBe(true);
     expect(calls).toEqual(["purge_all"]);
+    expect(purge_all_local_data).toHaveBeenCalledWith({
+      erase_contact_keys: true,
+    });
     expect(localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
   });
 
@@ -218,6 +245,82 @@ describe("pending sign-out", () => {
     release();
     await running;
     expect(localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
+  });
+
+  it.each([
+    ["was proven", true],
+    ["was never proven", false],
+  ])(
+    "deletes saved contact keys when the user signs out and the vault %s",
+    async (_label, proven) => {
+      if (proven) owners.proven.add("acct-a");
+      mark_sign_out_pending({
+        kind: "account",
+        account_id: "acct-a",
+        survivor_id: null,
+      });
+
+      expect(await finish_pending_sign_out()).toBe(true);
+      expect(calls).toContain("erase_keys:acct-a");
+      expect(calls).toContain("remove_keys:acct-a");
+    },
+  );
+
+  it("erases every account on the device when every account signs out", async () => {
+    owners.proven.add("acct-a");
+    mark_sign_out_pending({ kind: "all" });
+
+    expect(read_pending_sign_out()).toEqual({ kind: "all" });
+    expect(await finish_pending_sign_out()).toBe(true);
+    expect(purge_all_local_data).toHaveBeenCalledWith({
+      erase_contact_keys: true,
+    });
+  });
+
+  it("erases every account when an older marker names only some", async () => {
+    localStorage.setItem(
+      PENDING_SIGN_OUT_KEY,
+      JSON.stringify({ kind: "all", erase_ids: ["acct-a"] }),
+    );
+
+    expect(await finish_pending_sign_out()).toBe(true);
+    expect(purge_all_local_data).toHaveBeenCalledWith({
+      erase_contact_keys: true,
+    });
+  });
+
+  it("keeps the marker while deleting stored data fails", async () => {
+    owners.proven.add("acct-a");
+    owners.caches_cleared = false;
+    mark_sign_out_pending({
+      kind: "account",
+      account_id: "acct-a",
+      survivor_id: null,
+    });
+
+    await finish_pending_sign_out();
+    expect(read_pending_sign_out()).toMatchObject({
+      kind: "account",
+      account_id: "acct-a",
+      attempts: 1,
+    });
+  });
+
+  it("hands a repeated failure to the contact cleanup", async () => {
+    owners.proven.add("acct-a");
+    owners.caches_cleared = false;
+    mark_sign_out_pending({
+      kind: "account",
+      account_id: "acct-a",
+      survivor_id: null,
+    });
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await finish_pending_sign_out();
+    }
+
+    expect(read_pending_sign_out()).toBeNull();
+    expect(read_pending_contact_cleanup()).toEqual({ "acct-a": true });
   });
 
   it("clears the marker on request", () => {

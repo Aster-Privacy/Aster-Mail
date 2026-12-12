@@ -45,13 +45,16 @@ function run_clearer(clear: () => void): void {
 }
 
 export interface SignedOutCacheOptions {
+  erase_contact_keys?: boolean;
   keep_search_snapshots?: boolean;
 }
 
 export async function clear_signed_out_account_caches(
   account_id?: string | null,
   options: SignedOutCacheOptions = {},
-): Promise<void> {
+): Promise<boolean> {
+  let stored_cleared = true;
+
   run_clearer(() => lock_all_folders());
   run_clearer(() => clear_escrow_miss_cache());
   run_clearer(() => clear_billing_cache());
@@ -64,12 +67,15 @@ export async function clear_signed_out_account_caches(
   run_clearer(() => void clear_desktop_notifications());
 
   if (account_id) {
-    await delete_account_storage(account_id).catch((caught) =>
+    await delete_account_storage(account_id, {
+      erase_contact_keys: options.erase_contact_keys,
+    }).catch((caught) => {
+      stored_cleared = false;
       ignore_error(
         "contexts/auth/signed_out_account_caches:account_storage",
         caught,
-      ),
-    );
+      );
+    });
   }
 
   await clear_remote_image_cache(account_id).catch((caught) =>
@@ -83,10 +89,12 @@ export async function clear_signed_out_account_caches(
   if (options.keep_search_snapshots && account_id) {
     await clear_account_scoped_caches("none");
 
-    return;
+    return stored_cleared;
   }
 
   await clear_account_scoped_caches(
     account_id ? { account_id } : "current_account",
   );
+
+  return stored_cleared;
 }

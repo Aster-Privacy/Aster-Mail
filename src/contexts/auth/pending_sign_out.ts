@@ -27,6 +27,7 @@ import {
 } from "./session_passphrase";
 
 import { api_client } from "@/services/api/client";
+import { note_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
 import { clear_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { delete_user_device_snapshots } from "@/services/crypto/device_recovery_store";
 import { delete_category_index_for_account } from "@/services/category_index";
@@ -49,10 +50,12 @@ import {
 } from "@/lib/safe_storage";
 
 export const PENDING_SIGN_OUT_KEY = "aster_pending_sign_out";
+export const PENDING_SIGN_OUT_ATTEMPTS = 3;
 
-export type PendingSignOut =
+export type PendingSignOut = { attempts?: number } & (
   | { kind: "all" }
-  | { kind: "account"; account_id: string; survivor_id: string | null };
+  | { kind: "account"; account_id: string; survivor_id: string | null }
+);
 
 export function mark_sign_out_pending(pending: PendingSignOut): void {
   safe_local_set(PENDING_SIGN_OUT_KEY, JSON.stringify(pending));
@@ -74,8 +77,14 @@ export function read_pending_sign_out(): PendingSignOut | null {
   try {
     const parsed: unknown = JSON.parse(raw);
 
-    if (typeof parsed !== "object" || parsed === null) return { kind: "all" };
+    if (typeof parsed !== "object" || parsed === null) {
+      return { kind: "all" };
+    }
     const record = parsed as Record<string, unknown>;
+    const attempts =
+      typeof record.attempts === "number" && record.attempts > 0
+        ? Math.floor(record.attempts)
+        : undefined;
 
     if (
       record.kind === "account" &&
@@ -86,22 +95,27 @@ export function read_pending_sign_out(): PendingSignOut | null {
         kind: "account",
         account_id: record.account_id,
         survivor_id: record.survivor_id,
+        ...(attempts ? { attempts } : {}),
       };
     }
+
+    return { kind: "all", ...(attempts ? { attempts } : {}) };
   } catch {
     return { kind: "all" };
   }
-
-  return { kind: "all" };
 }
 
 export async function wipe_signed_out_account(
   account_id: string,
   survivor_id: string | null,
-): Promise<void> {
+  erase_contact_keys: boolean = true,
+): Promise<boolean> {
   stop_session_timeout();
   clear_vault_from_memory();
-  await with_timeout(clear_signed_out_account_caches(account_id), 3000);
+  const cleared = await with_timeout(
+    clear_signed_out_account_caches(account_id, { erase_contact_keys }),
+    3000,
+  );
   await with_timeout(delete_user_device_snapshots(account_id), 2000);
   await with_timeout(delete_category_index_for_account(account_id), 2000);
   clear_stored_encrypted_vault(account_id);
@@ -114,27 +128,51 @@ export async function wipe_signed_out_account(
   await with_timeout(api_client.clear_session_cookies(), 2000);
 
   await with_timeout(
-    storage_remove_account(account_id, { keep_vault_open_floor: true }),
+    storage_remove_account(account_id, {
+      erase_contact_keys,
+      keep_vault_open_floor: true,
+    }),
     2000,
   );
   if (survivor_id) {
     await with_timeout(storage_switch_account(survivor_id), 2000);
   }
   api_client.clear_in_memory_token();
+
+  return cleared === true;
 }
 
 export async function run_pending_sign_out(
   pending: PendingSignOut,
-): Promise<void> {
-  try {
-    if (pending.kind === "account") {
-      await wipe_signed_out_account(pending.account_id, pending.survivor_id);
-    } else {
-      await purge_all_local_data();
-    }
-  } finally {
+): Promise<boolean> {
+  const done =
+    pending.kind === "account"
+      ? await wipe_signed_out_account(pending.account_id, pending.survivor_id)
+      : await purge_all_local_data({ erase_contact_keys: true });
+
+  if (done) {
     clear_pending_sign_out();
+
+    return true;
   }
+
+  const attempts = (pending.attempts ?? 0) + 1;
+
+  if (attempts < PENDING_SIGN_OUT_ATTEMPTS) {
+    safe_local_set(
+      PENDING_SIGN_OUT_KEY,
+      JSON.stringify({ ...pending, attempts }),
+    );
+
+    return false;
+  }
+
+  clear_pending_sign_out();
+  if (pending.kind === "account") {
+    note_pending_contact_cleanup(pending.account_id, true);
+  }
+
+  return false;
 }
 
 export async function finish_pending_sign_out(): Promise<boolean> {

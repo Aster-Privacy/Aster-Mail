@@ -1287,6 +1287,20 @@ export const zh_CN = {
     locked_data_banner_message: "您的部分较早的加密数据已锁定。",
     locked_data_banner_action: "恢复数据",
     locked_data_banner_dismiss: "关闭",
+    saved_contact_keys_title: "Aster Mail 无法打开您保存的联系人密钥",
+    saved_contact_keys_body:
+      "为联系人保存的密钥仍在此设备上，但本次登录无法打开这些密钥。在密钥打开之前，所有联系人都不会显示为已验证，您也无法向 Aster 联系人发送邮件。",
+    saved_contact_keys_start_over_note:
+      "如果重新开始，保存的密钥将从此设备中删除，您需要重新验证联系人。",
+    saved_contact_keys_keep: "保留密钥",
+    saved_contact_keys_start_over: "重新开始",
+    saved_contact_keys_account: "这些已保存的密钥属于 {{email}}。",
+    saved_contact_keys_retry_note:
+      "如果保留这些密钥，Aster Mail 会在你下次打开时再次尝试。",
+    saved_contact_keys_not_you_note:
+      "如果你没有重置密码，请保留已保存的密钥。退出此账户会将它们从此设备中删除。",
+    saved_contact_keys_remove_note:
+      "若要停止使用这些密钥，请从此设备中移除此账户。移除账户会删除其已保存的密钥。",
     external_account_health_banner_reauth:
       "{{email}} 已停止同步。请重新登录以恢复。",
     external_account_health_banner_failing: "{{email}} 已超过一天未同步。",
