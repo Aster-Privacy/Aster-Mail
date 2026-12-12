@@ -559,6 +559,36 @@ describe("external key trust consent", () => {
     expect(await pinned_fingerprint(settled)).toBe("fp_key");
   });
 
+  it("confirms only the keys shown in an accepted prompt", async () => {
+    const base = "dave@custom.example";
+    const tagged = "dave+x@custom.example";
+
+    h.hosted.add(base);
+    await check_owner_key_pin(settled, "key");
+    h.public_keys.set(settled, "swapped");
+    h.public_keys.set(tagged, "planted");
+
+    const seen: string[] = [];
+
+    set_key_trust_prompt_handler(async (pending) => {
+      seen.push(...pending.map((entry) => entry.email));
+
+      return true;
+    });
+
+    await expect(ensure_external_key_trust([settled, tagged])).resolves.toBe(
+      true,
+    );
+    expect(seen).toEqual([settled]);
+    expect(await pinned_fingerprint(tagged)).toBe("fp_planted");
+
+    await check_owner_key_pin(base, "real");
+    seen.length = 0;
+
+    await expect(ensure_external_key_trust([tagged])).resolves.toBe(true);
+    expect(seen).toEqual([tagged]);
+  });
+
   it("pins each external key on its first trusted send", async () => {
     await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
     expect(await pinned_fingerprint(settled)).toBe("fp_key");

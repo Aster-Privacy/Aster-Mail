@@ -80,6 +80,7 @@ vi.mock("@/services/recipient_classification", async (import_original) => ({
 
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
 import {
+  check_and_pin_identity,
   check_owner_key_pin,
   lookup_saved_key,
   replace_owner_key_pin,
@@ -146,5 +147,43 @@ describe("a tagged address the server reports as outside", () => {
       conflict: false,
       owner: true,
     });
+  });
+
+  it("does not save a key from received mail when the contact has only a saved identity key", async () => {
+    await check_and_pin_identity(contact, "aWRlbnRpdHk=");
+
+    expect(
+      await check_owner_key_pin(tagged, "forged", undefined, true, "mail"),
+    ).toBe("unknown");
+    expect(await lookup_saved_key(tagged)).toMatchObject({ owner: false });
+  });
+
+  it("treats an older unconfirmed key as unconfirmed when the contact has only a saved identity key", async () => {
+    await check_owner_key_pin(tagged, "forged", undefined, true, "mail");
+    await check_and_pin_identity(contact, "aWRlbnRpdHk=");
+
+    expect(await lookup_saved_key(tagged)).toMatchObject({ owner: false });
+    expect(
+      await check_owner_key_pin(tagged, "forged", undefined, true, "mail"),
+    ).toBe("unknown");
+  });
+
+  it("does not verify received mail with an earlier saved key that differs from the contact's saved key", async () => {
+    await check_owner_key_pin(tagged, "forged", undefined, true, "mail");
+    await check_owner_key_pin(contact, "key");
+
+    expect(
+      await check_owner_key_pin(tagged, "forged", undefined, true, "mail"),
+    ).toBe("changed");
+  });
+
+  it("verifies received mail with a tagged key the user accepted", async () => {
+    await check_owner_key_pin(tagged, "forged", undefined, true, "mail");
+    await check_owner_key_pin(contact, "key");
+    await replace_owner_key_pin(tagged, "forged");
+
+    expect(
+      await check_owner_key_pin(tagged, "forged", undefined, true, "mail"),
+    ).toBe("ok");
   });
 });

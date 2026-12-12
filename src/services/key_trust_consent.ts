@@ -238,15 +238,15 @@ async function restore_missing_key_checks(emails: string[]): Promise<void> {
 
 async function pin_external_keys(
   keys: ExternalKeyInfo[],
-  replace: boolean,
+  shown: Set<string> = new Set(),
 ): Promise<boolean> {
   const settled = await Promise.all(
     keys.map(async (key_info) => {
       if (!key_info.found || !key_info.public_key) return true;
 
-      const email = key_info.email.toLowerCase();
+      const email = key_info.email.trim().toLowerCase();
 
-      if (replace) {
+      if (shown.has(email)) {
         await replace_owner_key_pin(email, key_info.public_key);
 
         return true;
@@ -359,7 +359,7 @@ export async function ensure_external_key_trust(
     const review = await review_key_trust(recipients);
 
     if (review.changes.length === 0) {
-      return await pin_external_keys(review.keys, false);
+      return await pin_external_keys(review.keys);
     }
 
     if (!prompt_handler) return false;
@@ -368,17 +368,19 @@ export async function ensure_external_key_trust(
 
     if (!trusted) return false;
 
-    await pin_external_keys(review.keys, true);
+    const shown = new Set(
+      review.changes.map((change) => change.email.trim().toLowerCase()),
+    );
+
+    if (!(await pin_external_keys(review.keys, shown))) return false;
 
     for (const change of review.changes) {
       if (change.missing) await accept_missing_recipient_key(change.email);
     }
 
-    const shown = new Set(review.changes.map((change) => change.email));
-
     await Promise.all(
       review.server_changes
-        .filter((change) => shown.has(change.email))
+        .filter((change) => shown.has(change.email.trim().toLowerCase()))
         .map((change) =>
           acknowledge_external_key_fingerprint_change(
             change.email,

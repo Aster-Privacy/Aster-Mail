@@ -713,6 +713,12 @@ async function pin_owner_key_in_lock(
   if (existing) {
     if (existing.fingerprint !== fingerprint) return "changed";
 
+    if (existing.confirmed !== true) {
+      const shadow = await unconfirmed_pin_shadow(pin_id, slot, fingerprint);
+
+      if (shadow) return shadow;
+    }
+
     return known_owner_pin_status(slot, pin_id, existing, {
       identity_key,
       commit,
@@ -731,13 +737,9 @@ async function pin_owner_key_in_lock(
 
   if (follows_identity && origin === "mail") return "unknown";
 
-  const counterpart = await hosted_counterpart(pin_id, slot).catch(
-    () => "unreadable" as const,
-  );
+  const shadow = await unconfirmed_pin_shadow(pin_id, slot, fingerprint);
 
-  if (shadows_hosted_key(counterpart, fingerprint)) {
-    return counterpart === "unreadable" ? "unknown" : "changed";
-  }
+  if (shadow) return shadow;
 
   if (!commit) return "first";
 
@@ -862,17 +864,28 @@ async function hosted_counterpart(
   return null;
 }
 
-function shadows_hosted_key(
+function hosted_key_shadow(
   counterpart: SavedKeyLookup,
   fingerprint: string,
-): boolean {
-  if (counterpart === null) return false;
-  if (counterpart === "unreadable") return true;
+): "unknown" | "changed" | null {
+  if (counterpart === null) return null;
+  if (counterpart === "unreadable" || !counterpart.owner) return "unknown";
 
-  return (
-    counterpart.owner &&
-    (counterpart.conflict || counterpart.fingerprint !== fingerprint)
+  return counterpart.conflict || counterpart.fingerprint !== fingerprint
+    ? "changed"
+    : null;
+}
+
+async function unconfirmed_pin_shadow(
+  pin_id: string,
+  slot: ContactSlot,
+  fingerprint: string,
+): Promise<"unknown" | "changed" | null> {
+  const counterpart = await hosted_counterpart(pin_id, slot).catch(
+    () => "unreadable" as const,
   );
+
+  return hosted_key_shadow(counterpart, fingerprint);
 }
 
 export async function lookup_saved_key(email: string): Promise<SavedKeyLookup> {
@@ -895,14 +908,13 @@ export async function lookup_saved_key(email: string): Promise<SavedKeyLookup> {
       owner: true,
     };
 
-    if (
-      direct_owner.value.confirmed === true ||
-      !shadows_hosted_key(counterpart, saved.fingerprint)
-    ) {
-      return saved;
-    }
+    if (direct_owner.value.confirmed === true) return saved;
 
+    const shadow = hosted_key_shadow(counterpart, saved.fingerprint);
+
+    if (!shadow) return saved;
     if (counterpart === "unreadable") return "unreadable";
+    if (shadow === "unknown") return counterpart;
 
     return { ...saved, conflict: true };
   } catch {
