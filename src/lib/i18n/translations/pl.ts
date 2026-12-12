@@ -1546,6 +1546,13 @@ export const pl = {
       "Jeśli zaczniesz od nowa, zapisane klucze zostaną usunięte z tego urządzenia i trzeba będzie ponownie zweryfikować kontakty.",
     saved_contact_keys_keep: "Zachowaj klucze",
     saved_contact_keys_start_over: "Zacznij od nowa",
+    saved_contact_keys_account: "Te zapisane klucze należą do {{email}}.",
+    saved_contact_keys_retry_note:
+      "Jeśli je zachowasz, Aster Mail spróbuje ponownie przy następnym otwarciu.",
+    saved_contact_keys_not_you_note:
+      "Jeśli nie resetowałeś hasła, zachowaj zapisane klucze i wyloguj się.",
+    saved_contact_keys_remove_note:
+      "Aby przestać używać tych kluczy, usuń to konto z tego urządzenia. Usunięcie konta usuwa jego zapisane klucze.",
     external_account_health_banner_reauth:
       "Konto {{email}} przestało się synchronizować. Zaloguj się ponownie, aby wznowić.",
     external_account_health_banner_failing:

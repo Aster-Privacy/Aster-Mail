@@ -29,10 +29,36 @@ import {
   vault_open_floor_enabled,
   write_vault_open_floor,
 } from "./vault_binding";
+import { vault_history_writable } from "./vault_generation";
 import { VAULT_KDF_ITERATIONS_LEVEL2 } from "./vault_level2";
 
 export interface VaultOpenFloorOptions {
   recovered?: boolean;
+}
+
+interface HeldFloor {
+  recovered: boolean;
+  strong_kdf: boolean;
+  bound: boolean;
+}
+
+const held_floors = new Map<string, HeldFloor>();
+
+function write_floor(user_id: string, held: HeldFloor): void {
+  const floor = { strong_kdf: held.strong_kdf, bound: held.bound };
+
+  if (held.recovered) {
+    write_vault_open_floor(user_id, floor);
+  } else {
+    raise_vault_open_floor(user_id, floor);
+  }
+}
+
+export function apply_held_vault_open_floor(user_id: string): void {
+  const held = held_floors.get(user_id);
+
+  held_floors.delete(user_id);
+  if (held && vault_history_writable(user_id)) write_floor(user_id, held);
 }
 
 export function hold_vault_open_floor(
@@ -47,23 +73,28 @@ export function hold_vault_open_floor(
 
   const strong_kdf = opened.iterations >= VAULT_KDF_ITERATIONS_LEVEL2;
   const floor = read_vault_open_floor(user_id);
+  const held = {
+    recovered: options.recovered === true,
+    strong_kdf,
+    bound: opened.bound,
+  };
 
-  if (options.recovered) {
-    write_vault_open_floor(user_id, {
-      strong_kdf,
-      bound: opened.bound,
-    });
+  if (!held.recovered) {
+    if (floor.strong_kdf && !strong_kdf) {
+      throw new VaultKdfDowngradeRefusedError();
+    }
+
+    if (floor.bound && !opened.bound) {
+      throw new UnboundVaultRefusedError();
+    }
+  }
+
+  if (!vault_history_writable(user_id)) {
+    held_floors.set(user_id, held);
 
     return;
   }
 
-  if (floor.strong_kdf && !strong_kdf) {
-    throw new VaultKdfDowngradeRefusedError();
-  }
-
-  if (floor.bound && !opened.bound) {
-    throw new UnboundVaultRefusedError();
-  }
-
-  raise_vault_open_floor(user_id, { strong_kdf, bound: opened.bound });
+  held_floors.delete(user_id);
+  write_floor(user_id, held);
 }

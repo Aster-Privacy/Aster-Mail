@@ -32,8 +32,7 @@ import {
 } from "./encrypted_storage";
 import { zero_uint8_array } from "./secure_memory";
 import { clear_key_manager_state } from "./key_manager";
-import { OPEN_FLOOR_KEY_PREFIX } from "./vault_binding";
-import { VAULT_HISTORY_KEY_PREFIXES } from "./vault_generation";
+import { is_contact_history_key } from "./account_contact_history";
 import {
   get_device_wrap_key,
   get_other_device_wrap_keys,
@@ -484,6 +483,7 @@ const PRESERVED_LOCAL_KEYS: ReadonlySet<string> = new Set([
   "aster_onion_mail_url",
   "aster_sw_reset_v1",
   "aster_onboarding_install_app_done",
+  "aster_pending_contact_cleanup",
 ]);
 
 const ERROR_REPORT_CHOICE_KEY = "aster_error_reports";
@@ -507,10 +507,12 @@ function should_preserve_local_key(key: string): boolean {
   return PRESERVED_LOCAL_KEY_PREFIXES.some((prefix) => key.startsWith(prefix));
 }
 
-function is_vault_history_key(key: string): boolean {
-  return [...VAULT_HISTORY_KEY_PREFIXES, OPEN_FLOOR_KEY_PREFIX].some((prefix) =>
-    key.startsWith(prefix),
-  );
+export type KeepVaultHistory = boolean | ((key: string) => boolean);
+
+function keeps_history_key(keep: KeepVaultHistory, key: string): boolean {
+  if (!is_contact_history_key(key)) return false;
+
+  return typeof keep === "function" ? keep(key) : keep;
 }
 
 function overwrite_and_remove_local_key(key: string): void {
@@ -528,7 +530,9 @@ function overwrite_and_remove_local_key(key: string): void {
   safe_local_remove(key);
 }
 
-export function secure_clear_local_storage(keep_vault_history = false): void {
+export function secure_clear_local_storage(
+  keep_vault_history: KeepVaultHistory = false,
+): void {
   for (const key of SENSITIVE_STORAGE_KEYS) {
     overwrite_and_remove_local_key(key);
   }
@@ -537,7 +541,7 @@ export function secure_clear_local_storage(keep_vault_history = false): void {
     (key) =>
       (key.startsWith("astermail_") || key.startsWith("aster_")) &&
       !should_preserve_local_key(key) &&
-      !(keep_vault_history && is_vault_history_key(key)),
+      !keeps_history_key(keep_vault_history, key),
   );
 
   for (const key of astermail_keys) {
@@ -547,7 +551,7 @@ export function secure_clear_local_storage(keep_vault_history = false): void {
 
 export interface WipeStorageOptions {
   keep_encrypted_entry?: (key: string) => boolean;
-  keep_vault_history?: boolean;
+  keep_vault_history?: KeepVaultHistory;
 }
 
 const DELETE_ATTEMPTS = 3;

@@ -37,7 +37,16 @@ const session = vi.hoisted(() => ({ account: "" }));
 
 vi.mock("@/services/account_manager", () => ({
   get_current_account_id: async () => session.account,
-  get_all_accounts: async () => [{ id: FIRST }, { id: SECOND }],
+  get_all_accounts: async () => [
+    {
+      id: "11111111-2222-4333-8444-555555555555",
+      user: { email: "first@astermail.org" },
+    },
+    {
+      id: "66666666-7777-4888-8999-aaaaaaaaaaaa",
+      user: { email: "second@astermail.org" },
+    },
+  ],
   accounts_storage_unreadable: () => false,
 }));
 vi.mock("./account_key_loader", () => ({
@@ -46,8 +55,12 @@ vi.mock("./account_key_loader", () => ({
 
 const { decrypt_vault, encrypt_vault } =
   await import("./key_manager_pgp_vault");
-const { clear_vault_from_memory, store_vault_in_memory } =
-  await import("./memory_key_store");
+const {
+  clear_vault_from_memory,
+  get_vault_from_memory,
+  store_vault_in_memory,
+} = await import("./memory_key_store");
+const { vault_owner_proven } = await import("./vault_generation");
 const { notify_account_keys_added } = await import("./account_key_events");
 const storage = await import("./encrypted_storage");
 const names = await import("./storage_key_names");
@@ -160,7 +173,7 @@ async function expect_contacts_closed(): Promise<void> {
 
 type SignIn = () => Promise<void>;
 
-const UNOPENED: [string, () => Promise<[SignIn, SignIn]>][] = [
+const UNOPENED: [string, () => Promise<[SignIn, SignIn]>, boolean][] = [
   [
     "another account's vault under this account's id",
     async () => {
@@ -172,6 +185,7 @@ const UNOPENED: [string, () => Promise<[SignIn, SignIn]>][] = [
         () => sign_in(FIRST, foreign, "password-b"),
       ];
     },
+    false,
   ],
   [
     "an older vault with the same password",
@@ -184,6 +198,7 @@ const UNOPENED: [string, () => Promise<[SignIn, SignIn]>][] = [
         () => sign_in(FIRST, older, "same"),
       ];
     },
+    false,
   ],
   [
     "the same identity with a new storage key",
@@ -196,8 +211,23 @@ const UNOPENED: [string, () => Promise<[SignIn, SignIn]>][] = [
         () => sign_in(FIRST, after, "password-a"),
       ];
     },
+    true,
   ],
 ];
+
+function history_snapshot(account: string): Record<string, string | null> {
+  const snapshot: Record<string, string | null> = {};
+
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+
+    if (key && key.endsWith(account) && !key.startsWith("astermail_kept_")) {
+      snapshot[key] = localStorage.getItem(key);
+    }
+  }
+
+  return snapshot;
+}
 
 beforeAll(async () => {
   genuine_key = await make_public_key();
@@ -256,7 +286,7 @@ describe("a session that ends without the user's choice", () => {
   });
 });
 
-describe.each(UNOPENED)("saved keys and %s", (_name, prepare) => {
+describe.each(UNOPENED)("saved keys and %s", (_name, prepare, offered) => {
   let first: SignIn;
   let second: SignIn;
 
@@ -297,7 +327,12 @@ describe.each(UNOPENED)("saved keys and %s", (_name, prepare) => {
     await first();
 
     expect(await pins.check_owner_key_pin(PEER, other_key)).toBe("changed");
-    expect(await pins.check_owner_key_pin(PEER, genuine_key)).toBe("ok");
+    expect(await pins.check_owner_key_pin(PEER, genuine_key)).not.toBe(
+      "changed",
+    );
+    expect(await pins.lookup_owner_key_pin(PEER)).toEqual(
+      expect.objectContaining({ fingerprint: expect.any(String) }),
+    );
     await expect_no_prompt();
   });
 
@@ -331,12 +366,57 @@ describe.each(UNOPENED)("saved keys and %s", (_name, prepare) => {
     await second();
     await expect_prompt();
 
+    if (!offered) {
+      const kept_entries = await saved_entries(FIRST);
+
+      expect(kept.kept_contact_keys_offer_start_over()).toBe(false);
+      expect(await kept.start_over_contact_keys()).toBe(false);
+      expect(kept.are_kept_contact_keys_waiting()).toBe(true);
+      expect(await saved_entries(FIRST)).toEqual(kept_entries);
+      expect(await saved_entries(SECOND)).toEqual(untouched);
+
+      return;
+    }
+
+    expect(kept.kept_contact_keys_offer_start_over()).toBe(true);
     expect(await kept.start_over_contact_keys()).toBe(true);
     expect(kept.are_kept_contact_keys_waiting()).toBe(false);
     expect(await saved_entries(SECOND)).toEqual(untouched);
     expect(await pins.check_owner_key_pin(PEER, other_key)).toBe("first");
     await expect_no_prompt();
   });
+
+  it("still signs in and keeps the vault open while the question waits", async () => {
+    clear_vault_from_memory();
+    await second();
+    await expect_prompt();
+
+    expect(get_vault_from_memory()).not.toBeNull();
+    expect(kept.kept_contact_keys_owner_address()).toBe("first@astermail.org");
+  });
+
+  it.runIf(!offered)(
+    "leaves the account's history alone so the right vault still opens",
+    async () => {
+      const history = history_snapshot(FIRST);
+
+      expect(Object.keys(history).length).toBeGreaterThan(0);
+
+      clear_vault_from_memory();
+      await second();
+      await expect_prompt();
+
+      expect(history_snapshot(FIRST)).toEqual(history);
+
+      kept.keep_saved_contact_keys();
+      clear_vault_from_memory();
+      await first();
+
+      await expect_no_prompt();
+      expect(vault_owner_proven(FIRST)).toBe(true);
+      expect(await pins.check_owner_key_pin(PEER, other_key)).toBe("changed");
+    },
+  );
 });
 
 describe("the question about saved keys", () => {

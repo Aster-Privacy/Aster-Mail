@@ -1545,6 +1545,14 @@ export const fr = {
       "Si vous recommencez à zéro, les clés enregistrées sont supprimées de cet appareil et vous devez vérifier à nouveau vos contacts.",
     saved_contact_keys_keep: "Conserver les clés",
     saved_contact_keys_start_over: "Recommencer à zéro",
+    saved_contact_keys_account:
+      "Ces clés enregistrées appartiennent à {{email}}.",
+    saved_contact_keys_retry_note:
+      "Si vous les conservez, Aster Mail réessaie à la prochaine ouverture.",
+    saved_contact_keys_not_you_note:
+      "Si vous n'avez pas réinitialisé votre mot de passe, conservez les clés enregistrées et déconnectez-vous.",
+    saved_contact_keys_remove_note:
+      "Pour ne plus utiliser ces clés, supprimez ce compte de cet appareil. La suppression du compte efface ses clés enregistrées.",
     external_account_health_banner_reauth:
       "{{email}} ne se synchronise plus. Reconnectez-vous pour reprendre.",
     external_account_health_banner_failing:

@@ -145,12 +145,6 @@ describe("contact key call sites", () => {
       ],
       [
         pending,
-        "export async function wipe_signed_out_account(",
-        "export async function run_pending_sign_out(",
-        2,
-      ],
-      [
-        pending,
         "export async function run_pending_sign_out(",
         "export async function finish_pending_sign_out(",
         1,
@@ -159,8 +153,20 @@ describe("contact key call sites", () => {
       expect(count_in(body_of(source, start, end)), start).toBe(expected);
     }
 
+    expect(pending).toContain(
+      "erase_contact_keys: boolean = vault_owner_proven(account_id),",
+    );
+    expect(
+      body_of(
+        pending,
+        "export async function wipe_signed_out_account(",
+        "export async function run_pending_sign_out(",
+      ),
+    ).toContain(
+      "clear_signed_out_account_caches(account_id, { erase_contact_keys })",
+    );
     expect(bridge).toContain(
-      "await remove_account(account.id, { erase_contact_keys: true })",
+      "await remove_account(account.id, {\n    erase_contact_keys: vault_owner_proven(account.id),\n  })",
     );
     expect(bridge).toContain(
       "await purge_all_local_data({ erase_contact_keys: true })",
@@ -172,8 +178,8 @@ describe("contact key call sites", () => {
 
   it("keeps them everywhere else", () => {
     expect(count_in(provider)).toBe(2);
-    expect(count_in(pending)).toBe(3);
-    expect(count_in(bridge)).toBe(2);
+    expect(count_in(pending)).toBe(1);
+    expect(count_in(bridge)).toBe(1);
     expect(count_in(account_state)).toBe(2);
     expect(
       account_state.indexOf("const result = await storage_remove_account("),
@@ -233,5 +239,38 @@ describe("account memory clearers", () => {
       "clear_account_memory_stores();",
     );
     expect(read("auth_helpers.ts")).toContain("clear_account_memory_stores();");
+  });
+});
+
+describe("account session call sites", () => {
+  const account_state = read("use_auth_account_state.ts");
+
+  it("clears the stored data of the account whose session ended", () => {
+    expect(account_state).not.toContain("clear_signed_out_account_caches()");
+    expect(account_state).toContain(
+      "await clear_signed_out_account_caches(affected.id);",
+    );
+    expect(account_state).toContain(
+      "await clear_signed_out_account_caches(affected?.id ?? null);",
+    );
+  });
+
+  it("finishes contact cleanup left from an earlier start", () => {
+    const pending = account_state.indexOf("await finish_pending_sign_out()");
+    const retry = account_state.indexOf(
+      "await retry_pending_contact_cleanup()",
+    );
+
+    expect(pending).toBeGreaterThan(0);
+    expect(retry).toBeGreaterThan(pending);
+    expect(retry).toBeLessThan(
+      account_state.indexOf("await initialize_accounts()", pending),
+    );
+  });
+
+  it("passes the reported recovery count with a session handed over", () => {
+    expect(account_state).toContain(
+      "await fetch_handoff_recovery_count(\n            handoff.user.id,\n            handoff.encrypted_vault,\n          )",
+    );
   });
 });

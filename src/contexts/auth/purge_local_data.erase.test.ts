@@ -497,3 +497,94 @@ describe("an ordinary sign-out", () => {
     expect(wipe.calls).not.toContain("erase_device_pairing");
   });
 });
+
+describe("signing out every account", () => {
+  const FIRST = "11111111-2222-4333-8444-555555555555";
+  const SECOND = "66666666-7777-4888-8999-aaaaaaaaaaaa";
+
+  type WipeOptions = {
+    keep_encrypted_entry?: (key: string) => boolean;
+    keep_vault_history?: boolean | ((key: string) => boolean);
+  };
+
+  function keeps_history(options: WipeOptions, key: string): boolean {
+    const keep = options.keep_vault_history;
+
+    return typeof keep === "function" ? keep(key) : keep === true;
+  }
+
+  async function wipe_options(
+    erase_account_ids: string[],
+  ): Promise<WipeOptions> {
+    let seen: WipeOptions = {};
+
+    wipe.behavior.set("wipe_all_storage", (options) => {
+      seen = (options ?? {}) as WipeOptions;
+    });
+
+    const purge = await load();
+
+    await purge.purge_all_local_data({
+      erase_contact_keys: true,
+      erase_account_ids,
+    });
+
+    return seen;
+  }
+
+  beforeEach(() => {
+    wipe.calls.length = 0;
+    wipe.behavior.clear();
+  });
+
+  it("deletes saved contact keys only for the accounts it names", async () => {
+    const options = await wipe_options([SECOND]);
+
+    expect(options.keep_encrypted_entry?.(`storage_name_key_${FIRST}`)).toBe(
+      true,
+    );
+    expect(options.keep_encrypted_entry?.(`storage_name_key_${SECOND}`)).toBe(
+      false,
+    );
+    expect(keeps_history(options, `astermail_vault_lineage_${FIRST}`)).toBe(
+      true,
+    );
+    expect(keeps_history(options, `astermail_vault_lineage_${SECOND}`)).toBe(
+      false,
+    );
+  });
+
+  it("keeps every account's saved contact keys when none is proven", async () => {
+    const options = await wipe_options([]);
+
+    for (const uid of [FIRST, SECOND]) {
+      expect(options.keep_encrypted_entry?.(`storage_name_key_${uid}`)).toBe(
+        true,
+      );
+      expect(keeps_history(options, `astermail_vault_lineage_${uid}`)).toBe(
+        true,
+      );
+      expect(
+        keeps_history(options, `astermail_account_bound_start_${uid}`),
+      ).toBe(true);
+    }
+  });
+
+  it("erases everything when this device is erased", async () => {
+    let seen: unknown = "unset";
+
+    wipe.behavior.set("wipe_all_storage", (options) => {
+      seen = options;
+    });
+    wipe.behavior.set("erase_device_traces", async () => CLEAN_TRACES);
+    wipe.behavior.set("erase_session_storage_traces", () => []);
+    wipe.behavior.set("erase_local_storage_traces", () => []);
+    wipe.behavior.set("get_current_account", async () => null);
+
+    const purge = await load();
+
+    await purge.erase_device_data();
+
+    expect(seen).toBeUndefined();
+  });
+});

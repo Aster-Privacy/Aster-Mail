@@ -27,6 +27,7 @@ const hoisted = vi.hoisted(() => ({
   deleted_accounts: [] as string[],
   delete_options: [] as unknown[],
   image_scopes: [] as unknown[],
+  delete_fails: false,
 }));
 
 vi.mock("@/lib/remote_image_cache", () => ({
@@ -58,6 +59,8 @@ vi.mock("@/services/crypto/storage_key_names", () => ({
   delete_account_storage: async (account_id: string, options?: unknown) => {
     hoisted.deleted_accounts.push(account_id);
     hoisted.delete_options.push(options);
+
+    if (hoisted.delete_fails) throw new Error("blocked");
 
     return 0;
   },
@@ -122,6 +125,7 @@ describe("signing out one account clears its decrypted caches", () => {
     hoisted.deleted_accounts.length = 0;
     hoisted.delete_options.length = 0;
     hoisted.image_scopes.length = 0;
+    hoisted.delete_fails = false;
   });
 
   it("clears every cache a full sign-out clears", async () => {
@@ -163,9 +167,18 @@ describe("signing out one account clears its decrypted caches", () => {
   });
 
   it("keeps clearing when one cache throws", async () => {
-    await expect(clear_signed_out_account_caches()).resolves.toBeUndefined();
+    await expect(clear_signed_out_account_caches()).resolves.toBe(true);
 
     expect(hoisted.calls[0]).toBe("lock_all_folders");
+    expect(hoisted.calls).toContain("clear_account_scoped_caches");
+  });
+
+  it("reports when the account's stored data could not be deleted", async () => {
+    hoisted.delete_fails = true;
+
+    await expect(clear_signed_out_account_caches("acct-2")).resolves.toBe(
+      false,
+    );
     expect(hoisted.calls).toContain("clear_account_scoped_caches");
   });
 

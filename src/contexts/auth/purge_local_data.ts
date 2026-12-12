@@ -32,7 +32,13 @@ import { logout_user } from "@/services/api/auth";
 import { purge_favicon_cache } from "@/lib/favicon_cache_db";
 import { clear_icon_cache } from "@/lib/icon_cache";
 import { wipe_all_storage } from "@/services/crypto/secure_storage";
-import { is_contact_key_entry } from "@/services/crypto/storage_key_names";
+import {
+  is_account_contact_key_entry,
+  is_contact_key_entry,
+} from "@/services/crypto/storage_key_names";
+import { proven_vault_owners } from "@/services/crypto/vault_generation";
+import { note_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
+import { is_account_contact_history_key } from "@/services/crypto/account_contact_history";
 import { delete_guard_database } from "@/services/crypto/guard_key_store";
 import { GUARD_RESCUE_STORAGE_KEY } from "@/services/guard/guard_rescue_storage";
 import {
@@ -88,6 +94,7 @@ import { has_tauri_runtime } from "@/lib/tauri_runtime";
 
 export interface PurgeLocalDataOptions {
   erase_contact_keys?: boolean;
+  erase_account_ids?: readonly string[];
   erase_device_traces?: boolean;
   keep_device_recovery?: boolean;
   keep_search_snapshots?: boolean;
@@ -249,23 +256,43 @@ async function resolve_kept_snapshot_account(
   return settle_within(get_current_account_id(), DEVICE_ID_CAPTURE_TIMEOUT_MS);
 }
 
+function belongs_to_any(
+  ids: readonly string[],
+  matches: (key: string, uid: string) => boolean,
+): (key: string) => boolean {
+  return (key) => ids.some((uid) => matches(key, uid));
+}
+
 function storage_steps_keeping(
   account_id: string | null,
-  erase_contact_keys: boolean,
+  erase_ids: readonly string[],
 ): readonly WipeStep[] {
-  if (erase_contact_keys && !account_id) return STORAGE_STEPS;
+  const erases_contact = belongs_to_any(
+    erase_ids,
+    is_account_contact_key_entry,
+  );
+  const erases_history = belongs_to_any(
+    erase_ids,
+    is_account_contact_history_key,
+  );
 
   return [
     ["account_storage", () => storage_logout_all()],
     [
       "secure_storage",
-      () =>
-        wipe_all_storage({
-          keep_encrypted_entry: (key) =>
-            (!erase_contact_keys && is_contact_key_entry(key)) ||
-            (account_id !== null && snapshot_belongs_to(key, account_id)),
-          keep_vault_history: !erase_contact_keys,
-        }),
+      async () => {
+        try {
+          await wipe_all_storage({
+            keep_encrypted_entry: (key) =>
+              (is_contact_key_entry(key) && !erases_contact(key)) ||
+              (account_id !== null && snapshot_belongs_to(key, account_id)),
+            keep_vault_history: (key) => !erases_history(key),
+          });
+        } catch (caught) {
+          for (const uid of erase_ids) note_pending_contact_cleanup(uid, true);
+          throw caught;
+        }
+      },
     ],
   ];
 }
@@ -273,7 +300,7 @@ function storage_steps_keeping(
 async function sign_out_locally(
   keep_device_recovery: boolean,
   keep_search_snapshots: boolean,
-  erase_contact_keys: boolean,
+  erase_ids: readonly string[],
 ): Promise<boolean> {
   const failed: string[] = [];
   const kept_account_id = await resolve_kept_snapshot_account(
@@ -288,10 +315,7 @@ async function sign_out_locally(
     REMOTE_RELEASE_TIMEOUT_MS,
   );
 
-  await run_steps(
-    storage_steps_keeping(kept_account_id, erase_contact_keys),
-    failed,
-  );
+  await run_steps(storage_steps_keeping(kept_account_id, erase_ids), failed);
   await clear_local_caches(kept_account_id !== null);
   await run_steps(STORE_STEPS, failed);
   if (!keep_device_recovery) {
@@ -469,9 +493,13 @@ export async function purge_all_local_data(
 ): Promise<boolean> {
   if (options.erase_device_traces) return (await erase_device_data()).complete;
 
+  const erase_ids = options.erase_contact_keys
+    ? (options.erase_account_ids ?? proven_vault_owners())
+    : [];
+
   return sign_out_locally(
     options.keep_device_recovery === true,
     options.keep_search_snapshots === true,
-    options.erase_contact_keys === true,
+    erase_ids,
   );
 }

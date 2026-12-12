@@ -464,8 +464,7 @@ export function use_auth_provider_state() {
 
   const clear_local_auth_data = useCallback(
     async (options?: PurgeOptions) => {
-      await purge_all_local_data(options);
-      clear_pending_sign_out();
+      if (await purge_all_local_data(options)) clear_pending_sign_out();
 
       set_state({
         user: null,

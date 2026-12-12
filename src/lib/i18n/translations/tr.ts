@@ -1507,6 +1507,13 @@ export const tr = {
       "Baştan başlarsanız kayıtlı anahtarlar bu cihazdan silinir ve kişilerinizi yeniden doğrulamanız gerekir.",
     saved_contact_keys_keep: "Anahtarları sakla",
     saved_contact_keys_start_over: "Baştan başla",
+    saved_contact_keys_account: "Bu kayıtlı anahtarlar {{email}} hesabına ait.",
+    saved_contact_keys_retry_note:
+      "Anahtarları tutarsanız Aster Mail bir sonraki açılışta yeniden dener.",
+    saved_contact_keys_not_you_note:
+      "Parolanızı sıfırlamadıysanız kayıtlı anahtarları tutun ve oturumu kapatın.",
+    saved_contact_keys_remove_note:
+      "Bu anahtarları artık kullanmamak için bu hesabı bu cihazdan kaldırın. Hesabı kaldırmak kayıtlı anahtarlarını siler.",
     external_account_health_banner_reauth:
       "{{email}} eşitlenmeyi durdurdu. Devam etmek için yeniden oturum açın.",
     external_account_health_banner_failing:

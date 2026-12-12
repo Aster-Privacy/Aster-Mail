@@ -32,6 +32,8 @@ import { use_i18n } from "@/lib/i18n/context";
 import {
   are_kept_contact_keys_waiting,
   keep_saved_contact_keys,
+  kept_contact_keys_offer_start_over,
+  kept_contact_keys_owner_address,
   start_over_contact_keys,
   subscribe_kept_contact_keys,
   watch_kept_contact_keys,
@@ -42,6 +44,14 @@ export function KeptContactKeysPrompt(): React.ReactElement {
   const is_open = useSyncExternalStore(
     subscribe_kept_contact_keys,
     are_kept_contact_keys_waiting,
+  );
+  const offers_start_over = useSyncExternalStore(
+    subscribe_kept_contact_keys,
+    kept_contact_keys_offer_start_over,
+  );
+  const owner_address = useSyncExternalStore(
+    subscribe_kept_contact_keys,
+    kept_contact_keys_owner_address,
   );
   const [is_deleting, set_is_deleting] = useState(false);
   const [has_failed, set_has_failed] = useState(false);
@@ -66,18 +76,34 @@ export function KeptContactKeysPrompt(): React.ReactElement {
       </ModalHeader>
       <ModalBody>
         <div className="space-y-3 text-sm text-txt-secondary">
+          {owner_address && (
+            <p className="font-medium text-txt-primary">
+              {t("common.saved_contact_keys_account", {
+                email: owner_address,
+              })}
+            </p>
+          )}
           <p>{t("common.saved_contact_keys_body")}</p>
-          <p>{t("common.saved_contact_keys_keep_note")}</p>
-          <p>{t("common.saved_contact_keys_start_over_note")}</p>
+          <p>{t("common.saved_contact_keys_retry_note")}</p>
+          {offers_start_over ? (
+            <>
+              <p>{t("common.saved_contact_keys_start_over_note")}</p>
+              <p>{t("common.saved_contact_keys_not_you_note")}</p>
+            </>
+          ) : (
+            <p>{t("common.saved_contact_keys_remove_note")}</p>
+          )}
           {has_failed && (
             <p className="text-red-500">{t("common.something_went_wrong")}</p>
           )}
         </div>
       </ModalBody>
       <ModalFooter>
-        <Button disabled={is_deleting} variant="outline" onClick={start_over}>
-          {t("common.saved_contact_keys_start_over")}
-        </Button>
+        {offers_start_over && (
+          <Button disabled={is_deleting} variant="outline" onClick={start_over}>
+            {t("common.saved_contact_keys_start_over")}
+          </Button>
+        )}
         <Button autoFocus disabled={is_deleting} variant="depth" onClick={keep}>
           {t("common.saved_contact_keys_keep")}
         </Button>

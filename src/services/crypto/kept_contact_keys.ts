@@ -20,6 +20,11 @@
 //
 import { on_account_keys_added } from "./account_key_events";
 import {
+  kept_contact_keys_address,
+  kept_contact_keys_proven,
+  note_kept_contact_keys,
+} from "./kept_contact_key_marker";
+import {
   get_vault_owner_id,
   on_keys_ready,
   on_vault_cleared,
@@ -27,9 +32,19 @@ import {
   wait_for_account_key_load,
 } from "./memory_key_store";
 import {
-  contact_keys_unreadable,
+  contact_key_state,
   delete_account_storage,
+  name_key_created_here,
+  type ContactKeyState,
 } from "./storage_key_names";
+import {
+  apply_pending_recovery,
+  can_start_over_contact_keys,
+  confirm_vault_owner,
+  has_pending_recovery,
+  vault_owner_proven,
+} from "./vault_generation";
+import { apply_held_vault_open_floor } from "./vault_open_floor_check";
 
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -39,15 +54,40 @@ const listeners = new Set<() => void>();
 let vault_session = 0;
 let is_waiting = false;
 let is_dismissed = false;
+let can_start_over = false;
+let waiting_address: string | null = null;
 
-function set_waiting(next: boolean): void {
-  if (is_waiting === next) return;
-  is_waiting = next;
+function notify(): void {
   listeners.forEach((listener) => listener());
+}
+
+function set_waiting(next: boolean, uid?: string): void {
+  const offer = next && !!uid && can_start_over_contact_keys(uid);
+  const address = next && uid ? kept_contact_keys_address(uid) : null;
+
+  if (
+    is_waiting === next &&
+    can_start_over === offer &&
+    waiting_address === address
+  ) {
+    return;
+  }
+  is_waiting = next;
+  can_start_over = offer;
+  waiting_address = address;
+  notify();
 }
 
 export function are_kept_contact_keys_waiting(): boolean {
   return is_waiting;
+}
+
+export function kept_contact_keys_offer_start_over(): boolean {
+  return is_waiting && can_start_over;
+}
+
+export function kept_contact_keys_owner_address(): string | null {
+  return is_waiting ? waiting_address : null;
 }
 
 export function subscribe_kept_contact_keys(listener: () => void): () => void {
@@ -58,23 +98,72 @@ export function subscribe_kept_contact_keys(listener: () => void): () => void {
   };
 }
 
-async function stay_unreadable(uid: string): Promise<boolean> {
-  if (!(await contact_keys_unreadable(uid))) return false;
+async function settled_state(uid: string): Promise<ContactKeyState> {
+  const first = await contact_key_state(uid);
+
+  if (first !== "unreadable") return first;
   await wait_for_account_key_load(KEY_LOAD_WAIT_MS);
 
-  return contact_keys_unreadable(uid);
+  return contact_key_state(uid);
+}
+
+async function account_address(uid: string): Promise<string | null> {
+  try {
+    const { get_all_accounts } = await import("@/services/account_manager");
+    const account = (await get_all_accounts()).find(
+      (entry) => entry.id === uid,
+    );
+
+    return account?.user?.email?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+async function note_proven_owner(uid: string): Promise<void> {
+  apply_held_vault_open_floor(uid);
+  note_kept_contact_keys(uid, {
+    address: await account_address(uid),
+    unproven: false,
+  });
+}
+
+async function settle_ownership(
+  uid: string,
+  state: ContactKeyState,
+): Promise<void> {
+  if (
+    state === "readable" &&
+    !name_key_created_here(uid) &&
+    kept_contact_keys_proven(uid)
+  ) {
+    if (!apply_pending_recovery(uid)) confirm_vault_owner(uid);
+  } else if (state === "absent" && has_pending_recovery(uid)) {
+    apply_pending_recovery(uid);
+  }
+
+  if (vault_owner_proven(uid) && state !== "unreadable") {
+    await note_proven_owner(uid);
+  }
 }
 
 async function check_kept_contact_keys(): Promise<void> {
   const uid = get_vault_owner_id();
   const session = vault_session;
 
-  if (!uid || is_dismissed) return;
+  if (!uid) return;
 
   try {
-    const unreadable = await stay_unreadable(uid);
+    const state = await settled_state(uid);
 
-    if (session === vault_session && !is_dismissed) set_waiting(unreadable);
+    if (session !== vault_session) return;
+    await settle_ownership(uid, state);
+    if (session !== vault_session) return;
+    if (state !== "unreadable") {
+      set_waiting(false);
+    } else if (!is_dismissed) {
+      set_waiting(true, uid);
+    }
   } catch (caught) {
     ignore_error("services/crypto/kept_contact_keys:check", caught);
   }
@@ -105,13 +194,20 @@ export async function start_over_contact_keys(): Promise<boolean> {
   const session = vault_session;
 
   if (!uid || !is_waiting) return false;
+  if (!can_start_over_contact_keys(uid)) {
+    set_waiting(true, uid);
+
+    return false;
+  }
 
   try {
-    const unreadable = await contact_keys_unreadable(uid);
+    const state = await contact_key_state(uid);
 
     if (session !== vault_session) return false;
-    if (unreadable) {
+    if (state === "unreadable") {
       await delete_account_storage(uid, { erase_contact_keys: true });
+      if (!apply_pending_recovery(uid)) confirm_vault_owner(uid);
+      apply_held_vault_open_floor(uid);
     }
   } catch (caught) {
     ignore_error("services/crypto/kept_contact_keys:start_over", caught);

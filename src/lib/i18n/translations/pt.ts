@@ -1410,6 +1410,13 @@ export const pt = {
       "Se recomeçar, as chaves guardadas são eliminadas deste dispositivo e tem de verificar novamente os seus contactos.",
     saved_contact_keys_keep: "Manter as chaves",
     saved_contact_keys_start_over: "Recomeçar",
+    saved_contact_keys_account: "Estas chaves guardadas pertencem a {{email}}.",
+    saved_contact_keys_retry_note:
+      "Se mantiver as chaves, o Aster Mail tenta novamente na próxima vez que o abrir.",
+    saved_contact_keys_not_you_note:
+      "Se não redefiniu a sua palavra-passe, mantenha as chaves guardadas e termine a sessão.",
+    saved_contact_keys_remove_note:
+      "Para deixar de usar estas chaves, remova esta conta deste dispositivo. Ao remover a conta, as chaves guardadas são eliminadas.",
     external_account_health_banner_reauth:
       "{{email}} deixou de sincronizar. Inicie sessão novamente para retomar.",
     external_account_health_banner_failing:

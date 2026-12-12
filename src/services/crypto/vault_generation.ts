@@ -23,6 +23,10 @@ import type { EncryptedVault } from "./key_manager_core";
 import { sha256 } from "@noble/hashes/sha2.js";
 
 import { array_to_base64 } from "./base64";
+import {
+  has_kept_contact_keys,
+  KEPT_CONTACT_KEYS_PREFIX,
+} from "./kept_contact_key_marker";
 
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -50,8 +54,23 @@ const HISTORY_KEY_PREFIXES = {
   recovery_reported: "astermail_vault_recovery_reported_",
 };
 
-export const VAULT_HISTORY_KEY_PREFIXES: readonly string[] =
-  Object.values(HISTORY_KEY_PREFIXES);
+export const VAULT_HISTORY_KEY_PREFIXES: readonly string[] = [
+  ...Object.values(HISTORY_KEY_PREFIXES),
+  KEPT_CONTACT_KEYS_PREFIX,
+];
+
+export type VaultOwnership = "lineage" | "fresh" | "unproven";
+
+interface PendingRecovery {
+  vault: GenerationVault;
+  count: number;
+}
+
+const proven_owners = new Map<string, string>();
+const unproven_vaults = new Map<string, GenerationVault>();
+const pending_recoveries = new Map<string, PendingRecovery>();
+const history_blocked = new Set<string>();
+const last_vaults = new Map<string, GenerationVault>();
 
 function pin_key(user_id: string): string {
   return `${HISTORY_KEY_PREFIXES.pin}${user_id}`;
@@ -141,6 +160,82 @@ function read_lineage(user_id: string): string[] {
   return read_fingerprints(lineage_key(user_id));
 }
 
+function read_lineage_strictly(user_id: string): string[] | null {
+  try {
+    const stored = localStorage.getItem(lineage_key(user_id));
+
+    if (stored === null) return [];
+
+    const parsed: unknown = JSON.parse(stored);
+
+    return Array.isArray(parsed) &&
+      parsed.every((entry) => typeof entry === "string")
+      ? parsed
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function vault_ownership(
+  user_id: string,
+  vault: GenerationVault,
+): VaultOwnership {
+  const lineage = read_lineage_strictly(user_id);
+
+  if (lineage === null) return "unproven";
+  if (vault_fingerprints(vault).some((id) => lineage.includes(id))) {
+    return "lineage";
+  }
+  if (lineage.length === 0 && !has_kept_contact_keys(user_id)) return "fresh";
+
+  return "unproven";
+}
+
+function identity_of(vault: GenerationVault): string {
+  return vault.identity_key ? identity_fingerprint(vault.identity_key) : "";
+}
+
+function is_proven_owner(user_id: string, vault: GenerationVault): boolean {
+  const proven = proven_owners.get(user_id);
+
+  if (proven !== undefined && proven === identity_of(vault)) return true;
+
+  return vault_ownership(user_id, vault) !== "unproven";
+}
+
+function note_ownership(user_id: string, vault: GenerationVault): boolean {
+  const proven = is_proven_owner(user_id, vault);
+
+  if (proven) {
+    history_blocked.delete(user_id);
+    unproven_vaults.delete(user_id);
+  } else {
+    history_blocked.add(user_id);
+    unproven_vaults.set(user_id, vault);
+  }
+
+  return proven;
+}
+
+export function vault_history_writable(
+  user_id: string | null | undefined,
+): boolean {
+  return !user_id || !history_blocked.has(user_id);
+}
+
+export function has_pending_recovery(user_id: string): boolean {
+  return pending_recoveries.has(user_id);
+}
+
+export function can_start_over_contact_keys(user_id: string): boolean {
+  if (pending_recoveries.has(user_id)) return true;
+
+  const vault = unproven_vaults.get(user_id) ?? last_vaults.get(user_id);
+
+  return !!vault && vault_ownership(user_id, vault) === "lineage";
+}
+
 function read_retired(user_id: string): string[] {
   return read_fingerprints(retired_key(user_id));
 }
@@ -214,6 +309,8 @@ export function pin_vault_generation(
     (id) => !fingerprints.includes(id),
   );
 
+  last_vaults.set(user_id, vault);
+  if (!note_ownership(user_id, vault)) return;
   if (is_retired_identity(user_id, vault)) return;
 
   const retired = union(read_retired(user_id), carried);
@@ -386,6 +483,18 @@ export function accept_recovered_vault(
 ): boolean {
   if (!user_id) return false;
   if (!is_reported_write_count(server_recovered_write_count)) return false;
+  if (!note_ownership(user_id, vault)) {
+    if (!server_reports_new_recovery(user_id, server_recovered_write_count)) {
+      return false;
+    }
+
+    pending_recoveries.set(user_id, {
+      vault,
+      count: trusted_generation_floor(server_recovered_write_count),
+    });
+
+    return true;
+  }
 
   const first_report = !read_recovery_reported(user_id);
   const seen = read_recovery_seen(user_id);
@@ -427,8 +536,14 @@ export function accept_recovered_vault(
 export function rebaseline_recovery_seen(
   user_id: string | null | undefined,
   server_recovered_write_count: unknown,
+  vault?: GenerationVault,
 ): void {
   if (!user_id) return;
+  if (
+    vault ? !is_proven_owner(user_id, vault) : !vault_history_writable(user_id)
+  ) {
+    return;
+  }
   if (!is_reported_write_count(server_recovered_write_count)) return;
   if (!read_recovery_reported(user_id)) return;
   const current = trusted_generation_floor(server_recovered_write_count);
@@ -451,4 +566,80 @@ export function recovered_vault_generation(
       ...vaults.map((vault) => vault_generation(vault)),
     ) + 1
   );
+}
+
+export function apply_pending_recovery(user_id: string): boolean {
+  const pending = pending_recoveries.get(user_id);
+
+  if (!pending) return false;
+
+  const fingerprints = vault_fingerprints(pending.vault);
+  const generation = vault_generation(pending.vault);
+  const replaced = read_lineage(user_id).filter(
+    (id) => !fingerprints.includes(id),
+  );
+  const marker = Math.max(pending.count, read_recovery_seen(user_id));
+
+  write_store({
+    [recovery_reported_key(user_id)]: "1",
+    [recovery_seen_key(user_id)]: marker > 0 ? String(marker) : null,
+    [pin_key(user_id)]: generation > 0 ? String(generation) : null,
+    [lineage_key(user_id)]: JSON.stringify(fingerprints),
+    [retired_key(user_id)]: JSON.stringify(
+      union(read_retired(user_id), replaced).filter(
+        (id) => !fingerprints.includes(id),
+      ),
+    ),
+    [current_key(user_id)]: pending.vault.identity_key
+      ? identity_fingerprint(pending.vault.identity_key)
+      : null,
+  });
+  pending_recoveries.delete(user_id);
+  confirm_vault_owner(user_id, pending.vault);
+
+  return true;
+}
+
+export function confirm_vault_owner(
+  user_id: string,
+  vault?: GenerationVault,
+): void {
+  const owned =
+    vault ?? unproven_vaults.get(user_id) ?? last_vaults.get(user_id);
+
+  if (!owned) return;
+
+  proven_owners.set(user_id, identity_of(owned));
+  pin_vault_generation(user_id, owned);
+}
+
+export function forget_vault_ownership(): void {
+  proven_owners.clear();
+  unproven_vaults.clear();
+  pending_recoveries.clear();
+  history_blocked.clear();
+  last_vaults.clear();
+}
+
+export function vault_owner_proven(user_id: string): boolean {
+  return last_vaults.has(user_id) && !history_blocked.has(user_id);
+}
+
+export function forget_vault_history(user_id: string): void {
+  for (const prefix of VAULT_HISTORY_KEY_PREFIXES) {
+    try {
+      localStorage.removeItem(`${prefix}${user_id}`);
+    } catch {
+      return;
+    }
+  }
+  proven_owners.delete(user_id);
+  unproven_vaults.delete(user_id);
+  pending_recoveries.delete(user_id);
+  history_blocked.delete(user_id);
+  last_vaults.delete(user_id);
+}
+
+export function proven_vault_owners(): string[] {
+  return [...last_vaults.keys()].filter(vault_owner_proven);
 }

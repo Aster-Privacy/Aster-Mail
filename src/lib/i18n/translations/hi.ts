@@ -1589,6 +1589,13 @@ export const hi = {
       "अगर आप नए सिरे से शुरू करते हैं, तो सहेजी गई कुंजियाँ इस डिवाइस से हटा दी जाती हैं और आपको अपने संपर्कों को फिर से सत्यापित करना होगा।",
     saved_contact_keys_keep: "कुंजियाँ रखें",
     saved_contact_keys_start_over: "नए सिरे से शुरू करें",
+    saved_contact_keys_account: "ये सहेजी गई कुंजियाँ {{email}} की हैं।",
+    saved_contact_keys_retry_note:
+      "अगर आप इन्हें रखते हैं, तो Aster Mail अगली बार खोलने पर फिर से कोशिश करता है।",
+    saved_contact_keys_not_you_note:
+      "अगर आपने अपना पासवर्ड रीसेट नहीं किया है, तो सहेजी गई कुंजियाँ रखें और साइन आउट करें।",
+    saved_contact_keys_remove_note:
+      "इन कुंजियों का उपयोग बंद करने के लिए, इस खाते को इस डिवाइस से हटाएँ। खाता हटाने से उसकी सहेजी गई कुंजियाँ मिट जाती हैं।",
     external_account_health_banner_reauth:
       "{{email}} का सिंक रुक गया है। फिर से शुरू करने के लिए दोबारा साइन इन करें।",
     external_account_health_banner_failing:

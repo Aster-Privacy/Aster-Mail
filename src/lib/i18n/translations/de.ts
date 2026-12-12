@@ -1439,6 +1439,14 @@ export const de = {
       "Wenn Sie neu beginnen, werden die gespeicherten Schlüssel von diesem Gerät gelöscht, und Sie müssen Ihre Kontakte erneut verifizieren.",
     saved_contact_keys_keep: "Schlüssel behalten",
     saved_contact_keys_start_over: "Neu beginnen",
+    saved_contact_keys_account:
+      "Diese gespeicherten Schlüssel gehören zu {{email}}.",
+    saved_contact_keys_retry_note:
+      "Wenn Sie die Schlüssel behalten, versucht Aster Mail es beim nächsten Öffnen erneut.",
+    saved_contact_keys_not_you_note:
+      "Wenn Sie Ihr Passwort nicht zurückgesetzt haben, behalten Sie die gespeicherten Schlüssel und melden Sie sich ab.",
+    saved_contact_keys_remove_note:
+      "Um diese Schlüssel nicht mehr zu verwenden, entfernen Sie dieses Konto von diesem Gerät. Dabei werden die gespeicherten Schlüssel gelöscht.",
     external_account_health_banner_reauth:
       "{{email}} wird nicht mehr synchronisiert. Melden Sie sich erneut an, um fortzufahren.",
     external_account_health_banner_failing:

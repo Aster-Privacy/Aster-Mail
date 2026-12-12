@@ -2580,6 +2580,10 @@ export interface CommonTranslations {
   saved_contact_keys_start_over_note: string;
   saved_contact_keys_keep: string;
   saved_contact_keys_start_over: string;
+  saved_contact_keys_account: string;
+  saved_contact_keys_retry_note: string;
+  saved_contact_keys_not_you_note: string;
+  saved_contact_keys_remove_note: string;
   external_account_health_banner_reauth: string;
   external_account_health_banner_failing: string;
   external_account_health_banner_multiple: string;

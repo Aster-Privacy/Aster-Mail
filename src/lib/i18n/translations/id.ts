@@ -1350,6 +1350,13 @@ const common_id_additional = {
     "Jika Anda memulai dari awal, kunci yang tersimpan akan dihapus dari perangkat ini, dan Anda harus memverifikasi kontak lagi.",
   saved_contact_keys_keep: "Simpan kunci",
   saved_contact_keys_start_over: "Mulai dari awal",
+  saved_contact_keys_account: "Kunci tersimpan ini milik {{email}}.",
+  saved_contact_keys_retry_note:
+    "Jika Anda menyimpannya, Aster Mail mencoba lagi saat Anda membukanya berikutnya.",
+  saved_contact_keys_not_you_note:
+    "Jika Anda tidak mengatur ulang kata sandi, simpan kunci tersebut dan keluar.",
+  saved_contact_keys_remove_note:
+    "Untuk berhenti menggunakan kunci ini, hapus akun ini dari perangkat ini. Menghapus akun juga menghapus kunci tersimpannya.",
   external_account_health_banner_reauth:
     "{{email}} berhenti disinkronkan. Masuk kembali untuk melanjutkan.",
   external_account_health_banner_failing:

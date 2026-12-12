@@ -1130,6 +1130,19 @@ async function clear_account_key_storage(
     ignore_error("services/account_manager:clear_account_key_storage", caught);
   }
 
+  if (erase_contact_keys) {
+    try {
+      const { erase_account_contact_history } =
+        await import("@/services/crypto/account_contact_history");
+
+      erase_account_contact_history(account_id, {
+        keep_open_floor: !forget_vault_open_floor,
+      });
+    } catch (caught) {
+      ignore_error("services/account_manager:clear_contact_history", caught);
+    }
+  }
+
   try {
     const { delete_guard_hints_for, delete_guard_record } = await import(
       "@/services/crypto/guard_key_store"

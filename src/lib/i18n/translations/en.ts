@@ -1576,6 +1576,13 @@ export const en: Translations = {
       "If you start over, the saved keys are deleted from this device, and you have to verify your contacts again.",
     saved_contact_keys_keep: "Keep saved keys",
     saved_contact_keys_start_over: "Start over",
+    saved_contact_keys_account: "These saved keys belong to {{email}}.",
+    saved_contact_keys_retry_note:
+      "If you keep them, Aster Mail tries again the next time you open it.",
+    saved_contact_keys_not_you_note:
+      "If you didn't reset your password, keep the saved keys and sign out.",
+    saved_contact_keys_remove_note:
+      "To stop using these keys, remove this account from this device. Removing the account deletes its saved keys.",
     external_account_health_banner_reauth:
       "{{email}} stopped syncing. Sign in again to resume.",
     external_account_health_banner_failing:

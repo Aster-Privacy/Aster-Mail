@@ -24,6 +24,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const store = vi.hoisted(() => ({
   waiting: false,
+  offer: true,
+  address: null as string | null,
   listeners: new Set<() => void>(),
   watch: vi.fn(),
   unwatch: vi.fn(),
@@ -32,11 +34,16 @@ const store = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
-  use_i18n: () => ({ t: (key: string) => key }),
+  use_i18n: () => ({
+    t: (key: string, values?: Record<string, string>) =>
+      values ? `${key}:${Object.values(values).join(",")}` : key,
+  }),
 }));
 vi.mock("@/provider", () => ({ use_should_reduce_motion: () => true }));
 vi.mock("@/services/crypto/kept_contact_keys", () => ({
   are_kept_contact_keys_waiting: () => store.waiting,
+  kept_contact_keys_offer_start_over: () => store.waiting && store.offer,
+  kept_contact_keys_owner_address: () => (store.waiting ? store.address : null),
   subscribe_kept_contact_keys: (listener: () => void) => {
     store.listeners.add(listener);
 
@@ -85,6 +92,8 @@ beforeEach(async () => {
   ).IS_REACT_ACT_ENVIRONMENT = true;
   vi.clearAllMocks();
   store.waiting = false;
+  store.offer = true;
+  store.address = null;
   store.listeners.clear();
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -148,6 +157,39 @@ describe("KeptContactKeysPrompt", () => {
     expect(store.start_over).toHaveBeenCalledTimes(1);
     expect(store.keep).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain("common.something_went_wrong");
+  });
+
+  it("names the account the saved keys belong to", async () => {
+    store.address = "owner@astermail.org";
+    await set_waiting(true);
+
+    expect(document.body.textContent).toContain(
+      "common.saved_contact_keys_account:owner@astermail.org",
+    );
+    expect(document.body.textContent).toContain(
+      "common.saved_contact_keys_not_you_note",
+    );
+    expect(document.body.textContent).not.toContain(
+      "common.saved_contact_keys_keep_note",
+    );
+  });
+
+  it("offers only keeping the keys when starting over is not allowed", async () => {
+    store.offer = false;
+    await set_waiting(true);
+
+    const labels = [...document.querySelectorAll("button")].map(
+      (candidate) => candidate.textContent,
+    );
+
+    expect(labels).toContain("common.saved_contact_keys_keep");
+    expect(labels).not.toContain("common.saved_contact_keys_start_over");
+    expect(document.body.textContent).toContain(
+      "common.saved_contact_keys_remove_note",
+    );
+    expect(document.body.textContent).not.toContain(
+      "common.saved_contact_keys_start_over_note",
+    );
   });
 
   it("stops watching when it unmounts", async () => {

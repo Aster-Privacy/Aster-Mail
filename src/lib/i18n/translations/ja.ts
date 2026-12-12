@@ -1544,6 +1544,13 @@ export const ja = {
       "最初からやり直すと、保存された鍵がこのデバイスから削除され、連絡先をもう一度確認する必要があります。",
     saved_contact_keys_keep: "鍵を残す",
     saved_contact_keys_start_over: "最初からやり直す",
+    saved_contact_keys_account: "保存されたこれらの鍵は {{email}} のものです。",
+    saved_contact_keys_retry_note:
+      "鍵を残すと、次に Aster Mail を開いたときにもう一度試します。",
+    saved_contact_keys_not_you_note:
+      "パスワードをリセットしていない場合は、保存された鍵を残してサインアウトしてください。",
+    saved_contact_keys_remove_note:
+      "これらの鍵の使用をやめるには、このデバイスからこのアカウントを削除してください。アカウントを削除すると、保存された鍵も削除されます。",
     external_account_health_banner_reauth:
       "{{email}} の同期が停止しました。再開するには再度サインインしてください。",
     external_account_health_banner_failing:

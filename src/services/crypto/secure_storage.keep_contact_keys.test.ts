@@ -55,13 +55,13 @@ const CONTACT_ENTRIES = [
   `ratchet_owner_key_pin_${ACCOUNT}_h2_b`,
   `safety_number_verified_${ACCOUNT}_h2_c`,
   `storage_name_key_${ACCOUNT}`,
+  "ratchet_identity_pin_peer@example.org",
+  "storage_name_key",
 ];
 const SESSION_ENTRIES = [
   `ratchet_plaintext_${ACCOUNT}_h1_a`,
   `ratchet_state_${ACCOUNT}_h1_b`,
   `ratchet_conversation_index_${ACCOUNT}`,
-  "ratchet_identity_pin_peer@example.org",
-  "storage_name_key",
   "session_passphrase",
   "draft_1",
 ];
@@ -154,6 +154,17 @@ describe("wipe_all_storage with saved contact keys", () => {
 
     expect(await stored_entries()).toEqual([...CONTACT_ENTRIES].sort());
     expect_session_unreadable();
+  });
+
+  it("keeps contact keys saved before they were filed per account", async () => {
+    await wipe_all_storage(keep_contacts);
+
+    expect(await stored_entries()).toEqual(
+      expect.arrayContaining([
+        "ratchet_identity_pin_peer@example.org",
+        "storage_name_key",
+      ]),
+    );
   });
 
   it("tries again after a failed delete", async () => {

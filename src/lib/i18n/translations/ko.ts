@@ -1541,6 +1541,13 @@ export const ko = {
       "처음부터 다시 시작하면 저장된 키가 이 기기에서 삭제되며 연락처를 다시 확인해야 합니다.",
     saved_contact_keys_keep: "저장된 키 유지",
     saved_contact_keys_start_over: "처음부터 다시 시작",
+    saved_contact_keys_account: "저장된 이 키는 {{email}} 계정의 것입니다.",
+    saved_contact_keys_retry_note:
+      "키를 유지하면 다음에 Aster Mail을 열 때 다시 시도합니다.",
+    saved_contact_keys_not_you_note:
+      "비밀번호를 재설정하지 않았다면 저장된 키를 유지하고 로그아웃하세요.",
+    saved_contact_keys_remove_note:
+      "이 키 사용을 중지하려면 이 기기에서 이 계정을 제거하세요. 계정을 제거하면 저장된 키도 삭제됩니다.",
     external_account_health_banner_reauth:
       "{{email}} 동기화가 중단되었습니다. 다시 로그인하면 재개됩니다.",
     external_account_health_banner_failing:

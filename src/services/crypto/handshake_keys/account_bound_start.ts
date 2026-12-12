@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { vault_history_writable } from "../vault_generation";
+
 export const ACCOUNT_BOUND_START_KEY_PREFIX = "astermail_account_bound_start_";
 export const ACCOUNT_BOUND_START_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -37,6 +39,7 @@ function stored_start(user_id: string): number | null {
 
 function keep_start(user_id: string, time: number): number {
   started.set(user_id, time);
+  if (!vault_history_writable(user_id)) return time;
 
   try {
     localStorage.setItem(
@@ -70,4 +73,13 @@ export function is_account_bound_starting(user_id: string): boolean {
   keep_start(user_id, 0);
 
   return false;
+}
+
+export function forget_account_bound_start(user_id: string): void {
+  started.delete(user_id);
+  try {
+    localStorage.removeItem(`${ACCOUNT_BOUND_START_KEY_PREFIX}${user_id}`);
+  } catch {
+    return;
+  }
 }

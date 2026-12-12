@@ -798,6 +798,60 @@ describe("names of contact entries", () => {
   });
 });
 
+describe("contact entries without their name key", () => {
+  it("reports them as unreadable and never makes a new name key", async () => {
+    const tab = await open_tab();
+
+    await tab.names.scoped_set(
+      "ratchet_identity_pin_",
+      ACCOUNT,
+      PEER,
+      { fingerprint: "pin-a" },
+      master,
+    );
+    await tab.storage.encrypted_delete(`storage_name_key_${ACCOUNT}`);
+
+    const before = await stored_names();
+    const reopened = await open_tab();
+
+    expect(await reopened.names.contact_keys_unreadable(ACCOUNT)).toBe(true);
+    await expect(
+      reopened.names.scoped_storage_name(
+        "ratchet_identity_pin_",
+        ACCOUNT,
+        PEER,
+      ),
+    ).rejects.toThrow("storage names unavailable");
+    expect(await stored_names()).toEqual(before);
+    expect(before).not.toContain(`storage_name_key_${ACCOUNT}`);
+  });
+});
+
+describe("a delete that fails", () => {
+  it("is noted and finished at the next start", async () => {
+    const tab = await open_tab();
+    const cleanup = await import("./pending_contact_cleanup");
+
+    await seed_plain_entries(tab);
+    await tab.names.migrate_storage_names(ACCOUNT);
+    localStorage.removeItem(cleanup.PENDING_CONTACT_CLEANUP_KEY);
+    db.abort_next_write();
+
+    await expect(
+      tab.names.delete_account_storage(ACCOUNT, { erase_contact_keys: true }),
+    ).rejects.toThrow();
+    expect(cleanup.read_pending_contact_cleanup()).toEqual({ [ACCOUNT]: true });
+
+    const restarted = await import("./pending_contact_cleanup");
+
+    expect(await restarted.retry_pending_contact_cleanup()).toBe(0);
+    expect(restarted.read_pending_contact_cleanup()).toEqual({});
+    expect(
+      (await stored_names()).filter((name) => name.includes(ACCOUNT)),
+    ).toEqual([]);
+  });
+});
+
 describe("delete_account_storage", () => {
   it("removes one account's entries without the vault", async () => {
     const tab = await open_tab();
@@ -873,7 +927,7 @@ describe("delete_account_storage", () => {
     expect([...groups].sort()).toEqual(declared.sort());
     for (const prefix of names.CONTACT_KEY_PREFIXES) {
       expect(names.is_contact_key_entry(`${prefix}${ACCOUNT}_h2_a`)).toBe(true);
-      expect(names.is_contact_key_entry(`${prefix}${PEER}`)).toBe(false);
+      expect(names.is_contact_key_entry(`${prefix}${PEER}`)).toBe(true);
     }
     for (const prefix of names.SESSION_DATA_PREFIXES) {
       expect(names.is_contact_key_entry(`${prefix}${ACCOUNT}_h1_a`)).toBe(

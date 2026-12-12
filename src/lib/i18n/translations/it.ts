@@ -1518,6 +1518,14 @@ export const it = {
       "Se ricominci da capo, le chiavi salvate vengono eliminate da questo dispositivo e devi verificare di nuovo i tuoi contatti.",
     saved_contact_keys_keep: "Conserva le chiavi",
     saved_contact_keys_start_over: "Ricomincia da capo",
+    saved_contact_keys_account:
+      "Queste chiavi salvate appartengono a {{email}}.",
+    saved_contact_keys_retry_note:
+      "Se le conservi, Aster Mail riprova la prossima volta che lo apri.",
+    saved_contact_keys_not_you_note:
+      "Se non hai reimpostato la password, conserva le chiavi salvate ed esci.",
+    saved_contact_keys_remove_note:
+      "Per non usare più queste chiavi, rimuovi questo account da questo dispositivo. La rimozione dell'account elimina le sue chiavi salvate.",
     external_account_health_banner_reauth:
       "{{email}} non si sincronizza più. Accedi di nuovo per riprendere.",
     external_account_health_banner_failing:

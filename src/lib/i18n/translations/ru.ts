@@ -1522,6 +1522,13 @@ export const ru = {
       "Если вы начнёте заново, сохранённые ключи будут удалены с этого устройства, и вам придётся снова подтвердить контакты.",
     saved_contact_keys_keep: "Оставить ключи",
     saved_contact_keys_start_over: "Начать заново",
+    saved_contact_keys_account: "Эти сохранённые ключи принадлежат {{email}}.",
+    saved_contact_keys_retry_note:
+      "Если вы их сохраните, Aster Mail попробует снова при следующем открытии.",
+    saved_contact_keys_not_you_note:
+      "Если вы не сбрасывали пароль, сохраните ключи и выйдите из аккаунта.",
+    saved_contact_keys_remove_note:
+      "Чтобы перестать использовать эти ключи, удалите этот аккаунт с этого устройства. При удалении аккаунта его сохранённые ключи удаляются.",
     external_account_health_banner_reauth:
       "Аккаунт {{email}} перестал синхронизироваться. Войдите снова, чтобы продолжить.",
     external_account_health_banner_failing:
