@@ -125,7 +125,7 @@ describe("ratchet header binding at session start", () => {
       expect(state_of(bob).header_bound).toBeUndefined();
     });
 
-    it(`opens unbound ciphertext under a v2 header in a v${x3dh_version} session without a binding`, async () => {
+    it(`refuses unbound ciphertext under a v2 header in a v${x3dh_version} session without a binding`, async () => {
       const { alice, bob } = await make_pair();
 
       alice.set_bootstrap({ ephemeral_key: "eph", x3dh_version });
@@ -135,7 +135,9 @@ describe("ratchet header binding at session start", () => {
       vi.restoreAllMocks();
 
       expect(first.header.v).toBe(2);
-      expect(await bob.decrypt(first)).toBe("one");
+      await expect(bob.decrypt(first)).rejects.toThrow();
+      expect(state_of(bob).header_bound).toBeUndefined();
+      expect(await bob.decrypt(unbound(first))).toBe("one");
       expect(state_of(bob).header_bound).toBeUndefined();
     });
   }

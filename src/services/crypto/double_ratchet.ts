@@ -483,37 +483,17 @@ async function decrypt_with_key(
     };
   }
 
-  try {
-    const plaintext = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: nonce, additionalData: associated_data },
-      key,
-      ciphertext,
-    );
+  const plaintext = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: nonce, additionalData: associated_data },
+    key,
+    ciphertext,
+  );
 
-    return {
-      plaintext: new Uint8Array(plaintext),
-      header_bound: true,
-      key_committed,
-    };
-  } catch (bound_error) {
-    if (unbound === "refuse_unbound") throw bound_error;
-
-    try {
-      const plaintext = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: nonce },
-        key,
-        ciphertext,
-      );
-
-      return {
-        plaintext: new Uint8Array(plaintext),
-        header_bound: false,
-        key_committed,
-      };
-    } catch {
-      throw bound_error;
-    }
-  }
+  return {
+    plaintext: new Uint8Array(plaintext),
+    header_bound: true,
+    key_committed,
+  };
 }
 
 export class InvalidRatchetStateError extends Error {

@@ -88,7 +88,15 @@ async function unbound_copy(
     new TextEncoder().encode(plaintext),
   );
 
-  return { ...message, ciphertext: array_to_base64(new Uint8Array(sealed)) };
+  const header = { ...message.header };
+
+  delete header.v;
+
+  return {
+    ...message,
+    header,
+    ciphertext: array_to_base64(new Uint8Array(sealed)),
+  };
 }
 
 async function valid_serialized(): Promise<SerializedState> {
