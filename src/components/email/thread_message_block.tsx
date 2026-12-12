@@ -88,6 +88,7 @@ import { PriorityBadge } from "@/components/email/priority_badge";
 import { priority_from_headers } from "@/services/mail_priority";
 import { VerifiedSenderBadge } from "@/components/email/verified_sender_badge";
 import { EmailAuthIndicator } from "@/components/email/email_auth_indicator";
+import { SenderIdentityNotice } from "@/components/email/banners/sender_identity_notice";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
 import { RepeatedDeliveryNotice } from "@/components/email/banners/repeated_delivery_notice";
 import { summarize_email_authentication } from "@/utils/email_authentication";
@@ -934,6 +935,7 @@ export function ThreadMessageBlock(
 
       <SenderTrustBanner trust={sender_trust} />
       <RepeatedDeliveryNotice message_id={message.id} />
+      <SenderIdentityNotice message={message} />
 
       <MessageNoticeRow
         external_action={external_action}

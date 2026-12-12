@@ -24,10 +24,13 @@ import type { verifiable_decrypted_message } from "@/services/crypto/key_manager
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
 import {
+  created_after_item_floor,
+  opened_below_item_floor,
   settle_inbound_floor,
   settle_server_derivable_body,
   settle_server_readable_body,
 } from "./inbound_envelope_floor";
+import { settle_envelope_binding } from "./sender_identity_carry";
 
 import { vault_identity_key_materials } from "@/services/crypto/identity_key_materials";
 import { note_if_transient_error } from "@/services/crypto/decrypt_readiness";
@@ -655,21 +658,28 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
   envelope_nonce: string,
   mail_item_id?: string,
 ): Promise<T | null> {
+  const binding = { unbound: false };
   const opened = await open_mail_envelope<T>(
     encrypted_envelope,
     envelope_nonce,
     mail_item_id,
+    binding,
   );
 
-  if (!opened || !is_legacy_unverified(opened)) return opened;
+  if (!opened) return opened;
+  if (is_legacy_unverified(opened)) {
+    if (!settle_server_derivable_body(mail_item_id)) return null;
+    binding.unbound ||= created_after_item_floor(mail_item_id);
+  }
 
-  return settle_server_derivable_body(mail_item_id) ? opened : null;
+  return settle_envelope_binding(opened, binding.unbound);
 }
 
 async function open_mail_envelope<T>(
   encrypted_envelope: string,
   envelope_nonce: string,
-  mail_item_id?: string,
+  mail_item_id: string | undefined,
+  binding: { unbound: boolean },
 ): Promise<T | null> {
   const nonce_bytes = envelope_nonce
     ? base64_to_array(envelope_nonce)
@@ -682,6 +692,7 @@ async function open_mail_envelope<T>(
 
       if (!text.startsWith("-----BEGIN PGP")) {
         if (!settle_server_readable_body(text, mail_item_id)) return null;
+        binding.unbound = created_after_item_floor(mail_item_id);
 
         const parsed_obj = drop_plaintext_trust_claims(
           drop_sender_verification(
@@ -707,6 +718,7 @@ async function open_mail_envelope<T>(
 
       if (vault?.identity_key && pass) {
         settle_server_readable_body(text, mail_item_id);
+        binding.unbound = created_after_item_floor(mail_item_id);
 
         const passphrase = pass;
         const decrypt_pgp_envelope = async (
@@ -946,6 +958,7 @@ async function open_mail_envelope<T>(
         );
 
         await settle_inbound_floor(marker, mail_item_id);
+        binding.unbound = opened_below_item_floor(marker, mail_item_id);
 
         register_envelope_attachment_keys(mail_item_id, parsed_obj);
 

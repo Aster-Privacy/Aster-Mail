@@ -75,6 +75,7 @@ import {
   download_attachment_by_id,
 } from "@/utils/attachment_download";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
+import { SenderIdentityNotice } from "@/components/email/banners/sender_identity_notice";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
 import { RepeatedDeliveryNotice } from "@/components/email/banners/repeated_delivery_notice";
 import {
@@ -747,6 +748,7 @@ function MobileThreadMessageContent({
 
       <SenderTrustBanner className="mx-4 mb-3" trust={sender_trust} />
       <RepeatedDeliveryNotice className="mx-4 mb-3" message_id={message.id} />
+      <SenderIdentityNotice className="mx-4 mb-3" message={message} />
 
       <div className={`overflow-hidden ${is_system ? "pt-2 pb-1" : ""}`}>
         {password_protected ? (
