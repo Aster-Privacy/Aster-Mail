@@ -100,6 +100,8 @@ function ratchet_state(marker: string) {
   };
 }
 
+const CACHED_TEXT = { plaintext: "hello", stored_at: Date.now() };
+
 const PLAIN_ENTRIES: [string, unknown][] = [
   [`ratchet_sender_identity_history_${ACCOUNT}_${PEER}`, ["identity-a"]],
   [`ratchet_identity_pin_${ACCOUNT}_${PEER}`, { fingerprint: "pin-a" }],
@@ -108,7 +110,7 @@ const PLAIN_ENTRIES: [string, unknown][] = [
   [`ratchet_identity_untrusted_${ACCOUNT}_${PEER}`, { flagged_at: 5 }],
   [`ratchet_state_${ACCOUNT}_${CONVERSATION}`, ratchet_state("live")],
   [`ratchet_state_${ACCOUNT}_${CONVERSATION}_archive`, [ratchet_state("old")]],
-  [`ratchet_plaintext_${ACCOUNT}_${MESSAGE}`, { plaintext: "hello" }],
+  [`ratchet_plaintext_${ACCOUNT}_${MESSAGE}`, CACHED_TEXT],
 ];
 
 const SCOPED_LOOKUPS: [string, string, unknown][] = [
@@ -119,7 +121,7 @@ const SCOPED_LOOKUPS: [string, string, unknown][] = [
   ["ratchet_identity_untrusted_", PEER, { flagged_at: 5 }],
   ["ratchet_state_", CONVERSATION, ratchet_state("live")],
   ["ratchet_state_", `${CONVERSATION}_archive`, [ratchet_state("old")]],
-  ["ratchet_plaintext_", MESSAGE, { plaintext: "hello" }],
+  ["ratchet_plaintext_", MESSAGE, CACHED_TEXT],
 ];
 
 async function seed_plain_entries(tab: Tab): Promise<void> {
