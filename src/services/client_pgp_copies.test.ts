@@ -29,11 +29,13 @@ const signed_payload = vi.fn();
 const pin_status = vi.fn();
 const saved_key = vi.fn();
 const owner_pin = vi.fn();
+const saved_recipient_key = vi.fn();
 
 vi.mock("./crypto/ratchet_identity_pin", () => ({
   check_owner_key_pin: (pin_id: string, key: string) => pin_status(pin_id, key),
   lookup_owner_key_pin: (email: string) => owner_pin(email),
   lookup_saved_key: (email: string) => saved_key(email),
+  find_saved_recipient_key: (email: string) => saved_recipient_key(email),
   owner_key_fingerprint: async () => "",
 }));
 
@@ -164,6 +166,8 @@ beforeEach(() => {
   });
   cached_preferences.mockReset();
   cached_preferences.mockReturnValue(null);
+  saved_recipient_key.mockReset();
+  saved_recipient_key.mockResolvedValue(null);
 });
 
 describe("decide_recipient_encryption", () => {
@@ -401,6 +405,40 @@ describe("build_client_pgp_copies", () => {
     expect(await build_client_pgp_copies(params())).toBeUndefined();
 
     discover.mockResolvedValue({ data: [key_info("pal@example.com", pal)] });
+    expect(await build_client_pgp_copies(params())).toBeUndefined();
+  });
+
+  it("stops the send when a saved key is left out at send time", async () => {
+    saved_recipient_key.mockImplementation(async (email: string) =>
+      email === "bob@example.org"
+        ? { fingerprint: "FP_BOB", accepted_missing: false, unreadable: false }
+        : null,
+    );
+
+    discover.mockResolvedValue({ data: [key_info("pal@example.com", pal)] });
+    await expect(build_client_pgp_copies(params())).rejects.toMatchObject({
+      type: "encryption_failed",
+    });
+
+    discover.mockResolvedValue({
+      data: [
+        key_info("pal@example.com", pal),
+        key_info("bob@example.org", null),
+      ],
+    });
+    await expect(build_client_pgp_copies(params())).rejects.toMatchObject({
+      type: "encryption_failed",
+    });
+  });
+
+  it("sends without a copy once the sender accepted the missing key", async () => {
+    saved_recipient_key.mockResolvedValue({
+      fingerprint: "FP_BOB",
+      accepted_missing: true,
+      unreadable: false,
+    });
+    discover.mockResolvedValue({ data: [key_info("pal@example.com", pal)] });
+
     expect(await build_client_pgp_copies(params())).toBeUndefined();
   });
 

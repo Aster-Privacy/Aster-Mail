@@ -25,7 +25,10 @@ import { discover_external_keys_batch } from "./api/keys";
 import { get_cached_preferences } from "./api/preferences";
 import { array_to_base64, base64_to_array } from "./crypto/base64";
 import { with_aes_kw_fallback } from "./crypto/webcrypto_aes_kw";
-import { check_owner_key_pin } from "./crypto/ratchet_identity_pin";
+import {
+  check_owner_key_pin,
+  find_saved_recipient_key,
+} from "./crypto/ratchet_identity_pin";
 import {
   KeyPinUnavailableError,
   RecipientPinUnreadableError,
@@ -337,6 +340,24 @@ async function opportunistic_key_saved(
   return (await external_key_trust(recipient, public_key)) === "pinned";
 }
 
+async function assert_saved_key_kept(
+  recipient: string,
+  info: ExternalKeyInfo | undefined,
+  params: ClientPgpCopyParams,
+): Promise<void> {
+  if (info?.found || params.force_pgp === false) return;
+  if (!resolve_encrypt_by_default(params.encrypt_by_default, info)) return;
+
+  const saved = await find_saved_recipient_key(recipient.toLowerCase());
+
+  if (!saved || saved.unreadable || saved.accepted_missing) return;
+
+  throw create_error(
+    "encryption_failed",
+    get_active_translations().errors.key_trust_check_failed,
+  );
+}
+
 async function build_copies_for(
   recipients: string[],
   params: ClientPgpCopyParams,
@@ -398,6 +419,8 @@ async function build_copies_for(
         get_active_translations().errors.failed_pgp_encrypt,
       );
     }
+    if (decision === "plain")
+      await assert_saved_key_kept(recipient, info, params);
     if (decision !== "encrypt") return copy_failure(listed, listed, false);
     if (
       !explicit &&
