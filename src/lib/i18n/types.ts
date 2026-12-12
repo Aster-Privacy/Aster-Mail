@@ -300,6 +300,8 @@ export interface SettingsKeywordsTranslations {
   compose_from_selected_alias: string;
   undo_send: string;
   enable_undo_send: string;
+  sent_mail: string;
+  save_sent_copies: string;
   confirmations: string;
   spam_filtering_title: string;
   spam_sensitivity: string;
@@ -4191,6 +4193,10 @@ export interface SettingsTranslations {
   password_weak_recommendation: string;
   login_alerts_off_recommendation: string;
   enable_undo_send: string;
+  sent_mail: string;
+  save_sent_copies: string;
+  save_sent_copies_description: string;
+  save_sent_copies_failed: string;
   undo_send_delay_description: string;
   cancellation_period: string;
   cancellation_period_description: string;
