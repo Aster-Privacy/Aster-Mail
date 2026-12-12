@@ -110,6 +110,7 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
+  get_authenticated_ratchet_plaintext: vi.fn(async () => null),
   get_cached_ratchet_plaintext: vi.fn(
     async (key: string) => h.cache.get(key)?.plaintext ?? null,
   ),

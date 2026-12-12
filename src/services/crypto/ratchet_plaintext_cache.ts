@@ -121,6 +121,10 @@ function is_foreign_entry(
   );
 }
 
+function is_authenticated_entry(entry: CachedPlaintext): boolean {
+  return !entry.unauthenticated && typeof entry.sender === "string";
+}
+
 function is_other_delivery(
   entry: CachedPlaintext,
   binding: PlaintextBinding | undefined,
@@ -296,6 +300,28 @@ export async function get_cached_ratchet_plaintext(
   }
 }
 
+export async function get_authenticated_ratchet_plaintext(
+  message_id: string,
+  binding?: PlaintextBinding,
+): Promise<string | null> {
+  if (!message_id || !binding) return null;
+
+  const found = await read_entry(message_id).catch(() => null);
+
+  if (
+    !found ||
+    !is_authenticated_entry(found.entry) ||
+    is_foreign_entry(found.entry, binding)
+  ) {
+    return null;
+  }
+
+  return get_cached_ratchet_plaintext(message_id, {
+    sender: binding.sender,
+    conversation_id: binding.conversation_id,
+  });
+}
+
 export async function get_cached_ratchet_sender_key(
   message_id: string,
   binding?: PlaintextBinding,
@@ -368,6 +394,9 @@ export async function set_cached_ratchet_plaintext(
 
     const own =
       existing && !is_foreign_entry(existing, binding) ? existing : null;
+
+    if (unauthenticated && own && is_authenticated_entry(own)) return;
+
     const kept: CachedOpening = own
       ? {
           downgraded: opening.downgraded || own.downgraded === true,

@@ -45,6 +45,7 @@ import {
   resolve_pq_identity_secret,
 } from "./ratchet_keys";
 import {
+  get_authenticated_ratchet_plaintext,
   get_cached_ratchet_plaintext,
   get_cached_ratchet_sender_key,
   mark_cached_downgraded,
@@ -603,10 +604,10 @@ async function attempt_ratchet_decrypt(
   const binding: PlaintextBinding = { sender: sender_email, conversation_id };
   const bound = await bind_delivery(binding, data);
 
-  const from_cache = async (): Promise<RatchetDecryptAttempt | null> => {
-    const cached = dedupe_key
-      ? await get_cached_ratchet_plaintext(dedupe_key, bound)
-      : null;
+  const from_cache = async (
+    read = get_cached_ratchet_plaintext,
+  ): Promise<RatchetDecryptAttempt | null> => {
+    const cached = dedupe_key ? await read(dedupe_key, bound) : null;
 
     return cached === null || !dedupe_key
       ? null
@@ -670,9 +671,6 @@ async function attempt_ratchet_decrypt(
 
     if (decrypted !== null) {
       forget_skip_limited_conversation(conversation_id);
-    }
-
-    if (decrypted !== null) {
       let plaintext = decrypted.plaintext;
       const lane_plaintext = is_unauthenticated_plaintext(plaintext);
       const bound_identity_key = lane_plaintext
@@ -753,6 +751,10 @@ async function attempt_ratchet_decrypt(
         record_peer_identity_event(sender_email, "unreadable");
 
       if (dedupe_key && lane_plaintext) {
+        const kept = await from_cache(get_authenticated_ratchet_plaintext);
+
+        if (kept) return kept;
+
         plaintext = await prefer_escrowed_plaintext(
           plaintext,
           dedupe_key,
@@ -895,6 +897,12 @@ async function attempt_ratchet_decrypt(
       );
 
       if (escrowed !== null) {
+        const kept = escrowed.verified
+          ? null
+          : await from_cache(get_authenticated_ratchet_plaintext);
+
+        if (kept) return kept;
+
         const escrowed_standing: OpeningStanding = escrowed.downgraded
           ? "downgraded"
           : await judge_opening(

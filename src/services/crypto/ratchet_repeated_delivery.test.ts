@@ -43,6 +43,7 @@ const h = vi.hoisted(() => ({
     { plaintext: string; sender_key: string | null; delivery?: string }
   >(),
   cache_on: false,
+  real_cache: false,
   sender_key_override: null as string | null,
   queued: [] as string[],
   queued_seen: new Set<string>(),
@@ -84,49 +85,66 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
   },
 }));
 
-vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
-  get_cached_ratchet_plaintext: vi.fn(
-    async (key: string, binding?: { delivery?: string }) => {
-      const entry = h.cache_on ? h.cache.get(key) : undefined;
+vi.mock(
+  "@/services/crypto/ratchet_plaintext_cache",
+  async (import_original) => {
+    const real =
+      await import_original<Record<string, (...args: unknown[]) => unknown>>();
+    const fake: Record<string, (...args: never[]) => unknown> = {
+      get_authenticated_ratchet_plaintext: async (key: string) =>
+        h.cache_on ? (h.cache.get(key)?.plaintext ?? null) : null,
+      get_cached_ratchet_plaintext: vi.fn(
+        async (key: string, binding?: { delivery?: string }) => {
+          const entry = h.cache_on ? h.cache.get(key) : undefined;
 
-      if (!entry) return null;
-      if (entry.delivery && binding?.delivery) {
-        if (entry.delivery !== binding.delivery) return null;
-      }
+          if (!entry) return null;
+          if (entry.delivery && binding?.delivery) {
+            if (entry.delivery !== binding.delivery) return null;
+          }
 
-      return entry.plaintext;
-    },
-  ),
-  get_cached_ratchet_delivery: vi.fn(
-    async (key: string) => h.cache.get(key)?.delivery ?? null,
-  ),
-  get_cached_ratchet_sender_key: vi.fn(
-    async (key: string) =>
-      h.sender_key_override ?? h.cache.get(key)?.sender_key ?? null,
-  ),
-  set_cached_ratchet_plaintext: vi.fn(
-    async (
-      key: string,
-      plaintext: string,
-      unauthenticated?: boolean,
-      binding?: { delivery?: string },
-      _unconfirmed?: boolean,
-      sender_key?: string,
-    ) => {
-      if (unauthenticated) return;
+          return entry.plaintext;
+        },
+      ),
+      get_cached_ratchet_delivery: vi.fn(
+        async (key: string) => h.cache.get(key)?.delivery ?? null,
+      ),
+      get_cached_ratchet_sender_key: vi.fn(
+        async (key: string) =>
+          h.sender_key_override ?? h.cache.get(key)?.sender_key ?? null,
+      ),
+      set_cached_ratchet_plaintext: vi.fn(
+        async (
+          key: string,
+          plaintext: string,
+          unauthenticated?: boolean,
+          binding?: { delivery?: string },
+          _unconfirmed?: boolean,
+          sender_key?: string,
+        ) => {
+          if (unauthenticated) return;
 
-      const delivery = binding?.delivery ?? h.cache.get(key)?.delivery;
+          const delivery = binding?.delivery ?? h.cache.get(key)?.delivery;
 
-      h.cache.set(key, {
-        plaintext,
-        sender_key: sender_key ?? h.cache.get(key)?.sender_key ?? null,
-        ...(delivery ? { delivery } : {}),
-      });
-    },
-  ),
-  read_cached_opening: vi.fn(async () => null),
-  mark_cached_downgraded: vi.fn(async () => {}),
-}));
+          h.cache.set(key, {
+            plaintext,
+            sender_key: sender_key ?? h.cache.get(key)?.sender_key ?? null,
+            ...(delivery ? { delivery } : {}),
+          });
+        },
+      ),
+      read_cached_opening: vi.fn(async () => null),
+      mark_cached_downgraded: vi.fn(async () => {}),
+    };
+
+    return Object.fromEntries(
+      Object.entries(fake).map(([name, fake_fn]) => [
+        name,
+        (...args: never[]) =>
+          h.real_cache ? real[name](...args) : fake_fn(...args),
+      ]),
+    );
+  },
+);
 
 vi.mock("@/services/crypto/message_escrow", () => ({
   upload_to_escrow: vi.fn(async () => {}),
@@ -205,6 +223,7 @@ import {
   is_end_to_end_ratchet_plaintext,
   is_repeated_delivery,
   is_trusted_ratchet_plaintext,
+  is_unauthenticated_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
 import { set_trust_own_addresses } from "@/lib/sender_trust_store";
 import { encode_ratchet_header_ad } from "@/services/crypto/handshake_encoding";
@@ -412,6 +431,7 @@ describe("repeated deliveries of one message", () => {
     h.store.clear();
     h.cache.clear();
     h.cache_on = false;
+    h.real_cache = false;
     h.sender_key_override = null;
     h.queued = [];
     h.queued_seen = new Set();
@@ -1258,5 +1278,73 @@ describe("repeated deliveries of one message", () => {
     expect(is_repeated_delivery("item-1")).toBe(false);
     expect(h.queued.length).toBe(recorded);
     expect(cached_deliveries()).toEqual(deliveries);
+  });
+
+  it("keeps and shows the opened text when a forged lane arrives for the same item", async () => {
+    h.real_cache = true;
+
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "pay the invoice",
+    ]);
+
+    expect(await open(envelopes[0], receiver_vault, "item-1")).toBe(
+      "pay the invoice",
+    );
+
+    const forged = await forge_lane(
+      envelopes[0],
+      receiver_vault,
+      sender_vault,
+      "forged body",
+    );
+    const replaced = await open(envelopes[0], receiver_vault, "item-1", forged);
+    const reopened = await open(envelopes[0], receiver_vault, "item-1");
+
+    for (const text of [replaced, reopened]) {
+      expect(text).toBe("pay the invoice");
+      expect(is_unauthenticated_plaintext(text, "item-1")).toBe(false);
+    }
+
+    expect(is_repeated_delivery("item-1")).toBe(false);
+  });
+
+  it("keeps and shows the opened text when the escrow fallback is unverified", async () => {
+    h.real_cache = true;
+
+    const { envelopes, receiver_vault } = await mailbox(["pay the invoice"]);
+
+    expect(await open(envelopes[0], receiver_vault, "item-1")).toBe(
+      "pay the invoice",
+    );
+
+    h.escrow = {
+      plaintext: "forged body",
+      verified: false,
+      unconfirmed_sender: false,
+      downgraded: false,
+      account_unbound: true,
+    };
+
+    const changed = await open(
+      envelopes[0],
+      receiver_vault,
+      "item-1",
+      (envelope) => {
+        const target = envelope.recipients[RECIPIENT];
+        const bytes = Uint8Array.from(atob(target.ciphertext), (c) =>
+          c.charCodeAt(0),
+        );
+
+        bytes[0] ^= 1;
+        target.ciphertext = btoa(String.fromCharCode(...bytes));
+        Reflect.deleteProperty(target, "recovery");
+      },
+    );
+
+    expect(changed).toBe("pay the invoice");
+    expect(is_unauthenticated_plaintext(changed, "item-1")).toBe(false);
+    expect(await open(envelopes[0], receiver_vault, "item-1")).toBe(
+      "pay the invoice",
+    );
   });
 });

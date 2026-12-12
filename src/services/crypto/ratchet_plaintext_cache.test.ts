@@ -52,6 +52,7 @@ vi.mock("@/services/account_manager", () => ({
 }));
 
 import {
+  get_authenticated_ratchet_plaintext,
   get_cached_ratchet_delivery,
   get_cached_ratchet_plaintext,
   get_cached_ratchet_sender_key,
@@ -504,5 +505,54 @@ describe("ratchet plaintext cache sealed bytes binding", () => {
 
     expect(await get_cached_ratchet_sender_key("k1", ALICE)).toBe("sender-key");
     expect(await get_cached_ratchet_delivery("k1", ALICE)).toBe(bound.delivery);
+  });
+
+  it("keeps authenticated text when unverified text is written for the same item", async () => {
+    const bound = await bind_delivery(ALICE, SEALED);
+    const swapped = await bind_delivery(ALICE, SWAPPED);
+
+    await set_cached_ratchet_plaintext(
+      "k1",
+      "real body",
+      false,
+      bound,
+      false,
+      "sender-key",
+    );
+    await set_cached_ratchet_plaintext("k1", "forged body", true, swapped);
+    await set_cached_ratchet_plaintext("k1", "forged body", true, ALICE);
+
+    for (const binding of [bound, ALICE]) {
+      const text = await get_cached_ratchet_plaintext("k1", binding);
+
+      expect(text).toBe("real body");
+      expect(is_unauthenticated_plaintext(text, "k1")).toBe(false);
+    }
+
+    expect(await get_cached_ratchet_delivery("k1", ALICE)).toBe(bound.delivery);
+    expect(await get_cached_ratchet_sender_key("k1", ALICE)).toBe("sender-key");
+  });
+
+  it("still replaces unverified text with newer unverified text", async () => {
+    await set_cached_ratchet_plaintext("k1", "first body", true, ALICE);
+    await set_cached_ratchet_plaintext("k1", "second body", true, ALICE);
+
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("second body");
+  });
+
+  it("returns kept text for other sealed bytes only when it is authenticated", async () => {
+    const bound = await bind_delivery(ALICE, SEALED);
+    const swapped = await bind_delivery(ALICE, SWAPPED);
+    const bob = { sender: "bob@astermail.org", conversation_id: "conv-b" };
+
+    await set_cached_ratchet_plaintext("k1", "real body", false, bound);
+    await set_cached_ratchet_plaintext("k2", "unverified body", true, ALICE);
+
+    expect(await get_authenticated_ratchet_plaintext("k1", swapped)).toBe(
+      "real body",
+    );
+    expect(await get_authenticated_ratchet_plaintext("k1", bob)).toBeNull();
+    expect(await get_authenticated_ratchet_plaintext("k2", ALICE)).toBeNull();
+    expect(await get_authenticated_ratchet_plaintext("k3", ALICE)).toBeNull();
   });
 });
