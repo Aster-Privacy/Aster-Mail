@@ -18,15 +18,22 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
-  CheckCircleIcon,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
   ExclamationTriangleIcon,
   ShieldCheckIcon,
 } from "@heroicons/react/24/outline";
 import { Button } from "@aster/ui";
 
+import { RecoverDataModal } from "@/components/common/recover_data_modal";
 import { Spinner } from "@/components/ui/spinner";
+import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   dismiss_mail_legacy_migration,
@@ -40,6 +47,7 @@ interface MailKeyUpgradeDialogProps {
   progress: MailLegacyMigrationProgress;
   on_retry: () => void;
   on_dismiss: () => void;
+  on_recover?: () => void;
 }
 
 export function is_mail_key_upgrade_blocking(
@@ -57,6 +65,7 @@ export function MailKeyUpgradeDialog({
   progress,
   on_retry,
   on_dismiss,
+  on_recover,
 }: MailKeyUpgradeDialogProps) {
   const { t } = use_i18n();
   const dialog_ref = useRef<HTMLDivElement>(null);
@@ -100,15 +109,11 @@ export function MailKeyUpgradeDialog({
             className="w-10 h-10 rounded-lg flex items-center justify-center"
             style={{ backgroundColor: "var(--bg-tertiary)" }}
           >
-            {failed ? (
+            {failed || done ? (
               <ExclamationTriangleIcon
                 className="w-5 h-5"
+                data-testid="mail-key-upgrade-warning-icon"
                 style={{ color: "var(--color-warning)" }}
-              />
-            ) : done ? (
-              <CheckCircleIcon
-                className="w-5 h-5"
-                style={{ color: "var(--color-success)" }}
               />
             ) : (
               <ShieldCheckIcon
@@ -171,9 +176,20 @@ export function MailKeyUpgradeDialog({
         )}
         <div className="flex justify-end gap-2 mt-5">
           {done ? (
-            <Button variant="depth" onClick={on_dismiss}>
-              {t("common.close")}
-            </Button>
+            on_recover ? (
+              <>
+                <Button variant="outline" onClick={on_dismiss}>
+                  {t("common.close")}
+                </Button>
+                <Button variant="depth" onClick={on_recover}>
+                  {t("common.locked_data_banner_action")}
+                </Button>
+              </>
+            ) : (
+              <Button variant="depth" onClick={on_dismiss}>
+                {t("common.close")}
+              </Button>
+            )
           ) : (
             <>
               <Button variant="outline" onClick={on_dismiss}>
@@ -193,18 +209,37 @@ export function MailKeyUpgradeDialog({
 }
 
 export function MailKeyUpgradeGate() {
+  const { user } = use_auth();
+  const account_id = user?.id ?? null;
+  const [is_recover_open, set_is_recover_open] = useState(false);
   const progress = useSyncExternalStore(
     subscribe_mail_legacy_migration,
     get_mail_legacy_migration_progress,
   );
 
-  if (!is_mail_key_upgrade_blocking(progress)) return null;
+  const open_recover = useCallback(() => {
+    dismiss_mail_legacy_migration();
+    set_is_recover_open(true);
+  }, []);
+  const close_recover = useCallback(() => set_is_recover_open(false), []);
 
   return (
-    <MailKeyUpgradeDialog
-      on_dismiss={dismiss_mail_legacy_migration}
-      on_retry={retry_mail_legacy_migration}
-      progress={progress}
-    />
+    <>
+      {is_mail_key_upgrade_blocking(progress) && (
+        <MailKeyUpgradeDialog
+          on_dismiss={dismiss_mail_legacy_migration}
+          on_recover={account_id ? open_recover : undefined}
+          on_retry={retry_mail_legacy_migration}
+          progress={progress}
+        />
+      )}
+      {account_id && (
+        <RecoverDataModal
+          account_id={account_id}
+          is_open={is_recover_open}
+          on_close={close_recover}
+        />
+      )}
+    </>
   );
 }

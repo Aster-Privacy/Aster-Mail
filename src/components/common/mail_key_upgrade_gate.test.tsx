@@ -43,6 +43,24 @@ const h = vi.hoisted(() => ({
   listeners: new Set<() => void>(),
   retry: vi.fn(),
   dismiss: vi.fn(),
+  user: { id: "account-1" } as { id: string } | null,
+}));
+
+vi.mock("@/contexts/auth_context", () => ({
+  use_auth: () => ({ user: h.user }),
+}));
+
+vi.mock("@/components/common/recover_data_modal", () => ({
+  RecoverDataModal: ({
+    is_open,
+    account_id,
+  }: {
+    is_open: boolean;
+    account_id: string;
+  }) =>
+    is_open ? (
+      <div data-account={account_id} data-testid="recover-data-modal" />
+    ) : null,
 }));
 
 vi.mock("@/lib/i18n/context", () => ({
@@ -85,6 +103,7 @@ describe("MailKeyUpgradeGate", () => {
     h.listeners.clear();
     h.retry.mockClear();
     h.dismiss.mockClear();
+    h.user = { id: "account-1" };
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -170,6 +189,44 @@ describe("MailKeyUpgradeGate", () => {
     );
     act(() => button("common.close")?.click());
     expect(h.dismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a warning, not a success, when messages stay locked", () => {
+    act(() => root.render(<MailKeyUpgradeGate />));
+    publish({ phase: "done", processed: 50, unreadable: 38, forced: true });
+
+    expect(
+      container.querySelector("[data-testid=mail-key-upgrade-warning-icon]"),
+    ).not.toBeNull();
+    expect(
+      container.querySelector("[style*='--color-success']"),
+    ).toBeNull();
+  });
+
+  it("offers data recovery when messages stay locked", () => {
+    act(() => root.render(<MailKeyUpgradeGate />));
+    publish({ phase: "done", processed: 50, unreadable: 38, forced: true });
+
+    expect(
+      container.querySelector("[data-testid=recover-data-modal]"),
+    ).toBeNull();
+    act(() => button("common.locked_data_banner_action")?.click());
+
+    expect(h.dismiss).toHaveBeenCalledTimes(1);
+    expect(
+      container
+        .querySelector("[data-testid=recover-data-modal]")
+        ?.getAttribute("data-account"),
+    ).toBe("account-1");
+  });
+
+  it("only offers to close when no account is signed in", () => {
+    h.user = null;
+    act(() => root.render(<MailKeyUpgradeGate />));
+    publish({ phase: "done", processed: 50, unreadable: 2, forced: true });
+
+    expect(button("common.locked_data_banner_action")).toBeUndefined();
+    expect(button("common.close")).toBeDefined();
   });
 
   it("goes away once the pass is done", () => {

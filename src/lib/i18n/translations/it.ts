@@ -152,11 +152,13 @@ export const it = {
     mail_key_upgrade_failed:
       "Aster Mail non è riuscito a completare l'aggiornamento dei messaggi salvati. La tua posta non è cambiata. Controlla la connessione e riprova.",
     mail_key_upgrade_retry: "Riprova",
-    mail_key_upgrade_done_title: "Posta salvata aggiornata",
+    mail_key_upgrade_done_title: "Parte della posta salvata è ancora bloccata",
     mail_key_upgrade_skipped: "Non è stato ancora possibile aggiornare {count} messaggi.",
     mail_key_upgrade_skipped_one: "Non è stato ancora possibile aggiornare {count} messaggio.",
-    mail_key_upgrade_unreadable: "La tua posta salvata è aggiornata. Aster Mail non è riuscito ad aprire {count} messaggi meno recenti con le tue chiavi, quindi restano invariati.",
-    mail_key_upgrade_unreadable_one: "La tua posta salvata è aggiornata. Aster Mail non è riuscito ad aprire {count} messaggio meno recente con le tue chiavi, quindi resta invariato.",
+    mail_key_upgrade_unreadable:
+      "Aster Mail ha aggiornato la tua posta salvata, ma non è riuscita ad aprire {count} messaggi meno recenti con le tue chiavi attuali. Questi messaggi restano invariati. Per sbloccarli, recupera i tuoi dati con un codice di recupero, una password precedente o un file di chiave.",
+    mail_key_upgrade_unreadable_one:
+      "Aster Mail ha aggiornato la tua posta salvata, ma non è riuscita ad aprire {count} messaggio meno recente con le tue chiavi attuali. Questo messaggio resta invariato. Per sbloccarlo, recupera i tuoi dati con un codice di recupero, una password precedente o un file di chiave.",
     delete_folder_verification_failed:
       "Controlli password e codice, poi riprovi.",
     qr_code: "Codice QR",
@@ -1547,6 +1549,8 @@ export const it = {
       "Quel codice non ha sbloccato alcun dato. Inserisci un codice che hai salvato prima della reimpostazione.",
     recover_data_partial:
       "Una parte delle tue email precedenti è sbloccata. Per sbloccare il resto, inserisci la password precedente.",
+    recover_data_password_partial:
+      "Una parte dei tuoi dati meno recenti è sbloccata. Per sbloccare il resto, prova un'altra password precedente, un codice di recupero o un file di chiave.",
     recover_data_rate_limited: "Troppi tentativi. Attendi 30 minuti e riprova.",
     recover_data_failed:
       "Non è stato possibile sbloccare alcuni dati. Controlla la connessione e riprova.",

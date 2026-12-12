@@ -2597,6 +2597,7 @@ export interface CommonTranslations {
   recover_data_code_description: string;
   recover_data_code_no_match: string;
   recover_data_partial: string;
+  recover_data_password_partial: string;
   recover_data_rate_limited: string;
   recover_data_failed: string;
   recover_data_key_file_label: string;

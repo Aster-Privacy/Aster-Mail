@@ -152,11 +152,14 @@ export const nl = {
     mail_key_upgrade_failed:
       "Aster Mail kon het bijwerken van je opgeslagen berichten niet voltooien. Je e-mail is niet gewijzigd. Controleer je verbinding en probeer het opnieuw.",
     mail_key_upgrade_retry: "Opnieuw proberen",
-    mail_key_upgrade_done_title: "Opgeslagen e-mail bijgewerkt",
+    mail_key_upgrade_done_title:
+      "Een deel van je opgeslagen e-mail is nog vergrendeld",
     mail_key_upgrade_skipped: "{count} berichten konden nog niet worden bijgewerkt.",
     mail_key_upgrade_skipped_one: "{count} bericht kon nog niet worden bijgewerkt.",
-    mail_key_upgrade_unreadable: "Je opgeslagen e-mail is bijgewerkt. Aster Mail kon {count} oudere berichten niet openen met je sleutels, dus die blijven ongewijzigd.",
-    mail_key_upgrade_unreadable_one: "Je opgeslagen e-mail is bijgewerkt. Aster Mail kon {count} ouder bericht niet openen met je sleutels, dus dat blijft ongewijzigd.",
+    mail_key_upgrade_unreadable:
+      "Aster Mail heeft je opgeslagen e-mail bijgewerkt, maar kon {count} oudere berichten niet openen met je huidige sleutels. Die berichten blijven ongewijzigd. Herstel je gegevens met een herstelcode, een vorig wachtwoord of een sleutelbestand om ze te ontgrendelen.",
+    mail_key_upgrade_unreadable_one:
+      "Aster Mail heeft je opgeslagen e-mail bijgewerkt, maar kon {count} ouder bericht niet openen met je huidige sleutels. Dat bericht blijft ongewijzigd. Herstel je gegevens met een herstelcode, een vorig wachtwoord of een sleutelbestand om het te ontgrendelen.",
     delete_folder_verification_failed:
       "Controleer je wachtwoord en code en probeer het opnieuw.",
     qr_code: "QR-code",
@@ -1550,6 +1553,8 @@ export const nl = {
       "Die code heeft geen gegevens ontgrendeld. Voer een code in die je vóór het herstel hebt opgeslagen.",
     recover_data_partial:
       "Een deel van je eerdere e-mail is ontgrendeld. Voer je vorige wachtwoord in om de rest te ontgrendelen.",
+    recover_data_password_partial:
+      "Een deel van je oudere gegevens is ontgrendeld. Probeer een ander vorig wachtwoord, een herstelcode of een sleutelbestand om de rest te ontgrendelen.",
     recover_data_rate_limited:
       "Te veel pogingen. Wacht 30 minuten en probeer het dan opnieuw.",
     recover_data_failed:

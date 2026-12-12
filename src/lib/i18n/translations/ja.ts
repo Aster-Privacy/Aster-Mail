@@ -203,9 +203,10 @@ export const ja = {
     mail_key_upgrade_failed:
       "Aster Mail は保存済みのメッセージの更新を完了できませんでした。メールは変更されていません。接続を確認してから、もう一度お試しください。",
     mail_key_upgrade_retry: "再試行",
-    mail_key_upgrade_done_title: "保存済みメールを更新しました",
+    mail_key_upgrade_done_title: "一部の保存済みメールはまだロックされています",
     mail_key_upgrade_skipped: "{count} 件のメッセージをまだ更新できていません。",
-    mail_key_upgrade_unreadable: "保存済みメールは最新です。Aster Mail はお使いの鍵で {count} 件の古いメッセージを開けなかったため、それらは元のままです。",
+    mail_key_upgrade_unreadable:
+      "Aster Mail は保存済みメールを更新しましたが、現在の鍵では {count} 件の古いメッセージを開けませんでした。これらのメッセージは変更されていません。ロックを解除するには、リカバリーコード、以前のパスワード、または鍵ファイルでデータを復元してください。",
     delete_folder_verification_failed:
       "パスワードとコードを確認して、もう一度お試しください。",
     qr_code: "QRコード",
@@ -1572,6 +1573,8 @@ export const ja = {
       "そのコードではデータのロックを解除できませんでした。リセット前に保存したコードを入力してください。",
     recover_data_partial:
       "以前のメールの一部のロックが解除されました。残りを解除するには、以前のパスワードを入力してください。",
+    recover_data_password_partial:
+      "古いデータの一部のロックを解除しました。残りのロックを解除するには、別の以前のパスワード、リカバリーコード、または鍵ファイルを試してください。",
     recover_data_rate_limited:
       "試行回数が多すぎます。30分待ってから、もう一度お試しください。",
     recover_data_failed:

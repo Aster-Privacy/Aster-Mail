@@ -137,8 +137,21 @@ export function LockedMailNotice({
   const open_modal = useCallback(() => set_is_modal_open(true), []);
   const close_modal = useCallback(() => set_is_modal_open(false), []);
 
+  const recover_modal = account_id ? (
+    <RecoverDataModal
+      account_id={account_id}
+      is_open={is_modal_open}
+      on_close={close_modal}
+    />
+  ) : null;
+
   if (!account_id || !has_archived_keys) {
-    return <p className={text_class_name}>{error}</p>;
+    return (
+      <>
+        <p className={text_class_name}>{error}</p>
+        {recover_modal}
+      </>
+    );
   }
 
   const sealed_before_reset = is_sealed_before_reset(
@@ -160,11 +173,7 @@ export function LockedMailNotice({
       >
         {t("common.locked_data_banner_action")}
       </button>
-      <RecoverDataModal
-        account_id={account_id}
-        is_open={is_modal_open}
-        on_close={close_modal}
-      />
+      {recover_modal}
     </>
   );
 }

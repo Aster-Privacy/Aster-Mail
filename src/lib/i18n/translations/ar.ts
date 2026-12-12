@@ -146,11 +146,13 @@ export const ar = {
     mail_key_upgrade_failed:
       "تعذّر على Aster Mail إكمال تحديث رسائلك المحفوظة. لم يتغير بريدك. تحقق من اتصالك، ثم حاول مرة أخرى.",
     mail_key_upgrade_retry: "إعادة المحاولة",
-    mail_key_upgrade_done_title: "تم تحديث البريد المحفوظ",
+    mail_key_upgrade_done_title: "بعض البريد المحفوظ لا يزال مقفلاً",
     mail_key_upgrade_skipped: "تعذّر تحديث {count} رسالة حتى الآن.",
     mail_key_upgrade_skipped_one: "تعذّر تحديث رسالة واحدة ({count}) حتى الآن.",
-    mail_key_upgrade_unreadable: "بريدك المحفوظ محدَّث. تعذّر على Aster Mail فتح {count} رسالة قديمة بمفاتيحك، لذا تبقى كما هي.",
-    mail_key_upgrade_unreadable_one: "بريدك المحفوظ محدَّث. تعذّر على Aster Mail فتح رسالة قديمة واحدة ({count}) بمفاتيحك، لذا تبقى كما هي.",
+    mail_key_upgrade_unreadable:
+      "حدّث Aster Mail بريدك المحفوظ، لكنه لم يتمكن من فتح {count} من الرسائل الأقدم بمفاتيحك الحالية. تبقى هذه الرسائل دون تغيير. لفتحها، استرد بياناتك باستخدام رمز استرداد أو كلمة مرور سابقة أو ملف مفتاح.",
+    mail_key_upgrade_unreadable_one:
+      "حدّث Aster Mail بريدك المحفوظ، لكنه لم يتمكن من فتح {count} رسالة أقدم بمفاتيحك الحالية. تبقى هذه الرسالة دون تغيير. لفتحها، استرد بياناتك باستخدام رمز استرداد أو كلمة مرور سابقة أو ملف مفتاح.",
     delete_folder_verification_failed:
       "تحقق من كلمة السر والرمز ثم أعد المحاولة.",
     qr_code: "رمز QR",
@@ -1502,6 +1504,8 @@ export const ar = {
       "لم يفتح هذا الرمز أي بيانات. أدخل رمزًا حفظته قبل إعادة التعيين.",
     recover_data_partial:
       "تم فتح جزء من بريدك السابق. لفتح الباقي، أدخل كلمة السر السابقة.",
+    recover_data_password_partial:
+      "تم فتح جزء من بياناتك الأقدم. لفتح الباقي، جرّب كلمة مرور سابقة أخرى أو رمز استرداد أو ملف مفتاح.",
     recover_data_rate_limited:
       "محاولات كثيرة جدًا. انتظر 30 دقيقة ثم حاول مرة أخرى.",
     recover_data_failed:
