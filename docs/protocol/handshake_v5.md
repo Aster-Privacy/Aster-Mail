@@ -118,11 +118,13 @@ A session that a version 5 handshake started stores its `session_binding`. Such 
 ## Negotiation
 
 1. A client advertises version 5 only after its bundle upload with `signing_public_key` and `account_signature` succeeds (`mark_account_bound_published` and `is_account_bound_published`).
-2. A sender uses version 5 only when the recipient bundle advertises it. The sender first checks `account_signature` against the recipient's verified owner key. If the signature is missing or does not verify, if the bundle is address-scoped, or if the peer's trust is downgraded, the sender strips `signing_public_key` and treats the bundle as version 4.
+2. A sender uses version 5 only when the recipient bundle advertises it. The sender first checks `account_signature` against the recipient's verified owner key (`account_binding_verdict` in `src/services/crypto/handshake_keys/send_binding.ts`). It rebuilds the format 3 text with the version field set to the constant `5`, so the served `x3dh_max_version` value is never trusted on its own. If the signature is missing or does not verify, if the bundle is address-scoped, or if the peer's trust is downgraded, the sender strips `signing_public_key` and does not use version 5. The handshake then runs at version 4 when it uses a P-256 one-time prekey, and otherwise at the negotiated version, which `negotiate_x3dh_version` in `x3dh.ts` caps at 3.
 3. At version 5, the sender uses a one-time prekey only when its signature verifies. An unsigned or forged one-time prekey is skipped, and the handshake runs without it.
-4. The sender remembers the highest version it saw from each contact, up to 5. After a version 5 handshake, a bundle that no longer offers a verified version 5 makes the handshake fail with `HANDSHAKE_DOWNGRADE_ERROR`. The client records a downgraded peer event and the send fails with `HandshakeFloorRefusedError`, which the send queue shows as `errors.recipient_handshake_weaker`. The message never falls back to OpenPGP.
-5. A contact holds a floor once the sender has seen version 5 or a post-quantum key from it (`holds_handshake_floor` in `src/services/crypto/handshake_version_memory.ts`). For such a contact, a bundle that fails verification, and any other path that would send over OpenPGP, fails with `HandshakeFloorRefusedError`. A contact without a floor, including every first contact and every contact that only ever offered versions 1 to 4, keeps the OpenPGP fallback.
-6. When a version 5 handshake starts without a one-time prekey, for example because the recipient ran out of them, the sender still sends and records a downgraded peer event.
+4. The sender remembers the highest version it saw from each contact, up to 5. When a contact that reached version 5 is verified by a saved key and now serves a bundle without the account binding, `lowest_accepted_handshake` in `src/services/crypto/handshake_version_memory.ts` decides what happens:
+   - If the bundle still carries `signing_public_key`, the sender accepts version 3, or version 4 with a P-256 one-time prekey, and saves a lasting `lowered` marker for the contact. Compose shows the change, and **Accept change** lowers the remembered version for that contact. When this client does not advertise version 5 itself, the sender accepts the lower version without saving the marker.
+   - If the bundle carries no `signing_public_key`, the sender saves a lasting `unsigned` marker. With `ENFORCE_REMEMBERED_HANDSHAKE_FLOOR` on, the send fails with `HandshakeFloorRefusedError`, which the send queue shows as `errors.recipient_handshake_weaker`. With the switch off, the handshake fails with `HANDSHAKE_DOWNGRADE_ERROR` and the message is sent over OpenPGP instead. An `unsigned` marker can be dismissed but cannot be accepted.
+5. A contact holds a floor once the sender has seen version 5 or a post-quantum key from it (`holds_handshake_floor`). When a bundle from such a contact fails verification, `settle_rejected_bundle` records a downgraded peer event. The send fails with `HandshakeFloorRefusedError` when `ENFORCE_REMEMBERED_HANDSHAKE_FLOOR` is on, or when the contact's saved key verified the bundle and the bundle dropped a signed post-quantum key. In every other case the sender keeps the OpenPGP fallback. `refuse_classical_fallback` also refuses the OpenPGP route for a contact that once served a signed post-quantum key, but only with `ENFORCE_REMEMBERED_HANDSHAKE_FLOOR` on. A contact without a floor, including every first contact and every contact that only ever offered versions 1 to 4, keeps the OpenPGP fallback.
+6. When a version 5 handshake starts without a one-time prekey, for example because the recipient ran out of them or the server did not serve one, the sender sends at version 5 and records nothing. The session loses only the `DH4` term of the first message.
 7. The receiver accepts versions 1 to 4 from any peer. A version 5 bootstrap must carry `ifp`, and `ifp` must match the sender's pinned owner key, or the published owner key when no pin exists. Otherwise the receiver raises `SenderIdentityUnverifiedError` with reason `mismatch`.
 8. The receiver opens a version 5 bootstrap without a one-time prekey, but marks the session as a weak bootstrap, so its messages show an unconfirmed sender.
 
@@ -134,27 +136,31 @@ The receiver keeps an encrypted log of consumed one-time prekey ids per account 
 - Ids that fall out of the 4,096-entry log are kept as tombstones, up to 32,768 ids, and a bootstrap that names one is refused.
 - A server delete that fails after its retries is queued and retried before the next consumption.
 
-## Switch
+## Switches
 
-`ADVERTISE_HANDSHAKE_V5` in `src/services/crypto/crypto_enforcement_policy.ts` is the only switch, read through `is_handshake_v5_advertised`. The default is off. `VITE_ADVERTISE_HANDSHAKE_V5` can turn it on per build.
+Both switches are in `src/services/crypto/crypto_enforcement_policy.ts`.
 
-With the switch off, the client does not derive a bundle signing key, does not sign one-time prekeys, does not upload version 5 bundle fields, and does not advertise version 5. Every read and verify path for version 5 is live regardless of the switch, so a client that never turns it on still accepts version 5 bootstraps and bound headers from peers that do.
+| Switch | Default | Build variable | Effect |
+|---|---|---|---|
+| `ADVERTISE_HANDSHAKE_V5` | On | `VITE_ADVERTISE_HANDSHAKE_V5` (`0` or `false` turns it off) | Publishes and advertises version 5 material, read through `is_handshake_v5_advertised`. |
+| `ENFORCE_REMEMBERED_HANDSHAKE_FLOOR` | Off | `VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR` | Turns a lower or unsigned handshake for a contact with a floor into `HandshakeFloorRefusedError` instead of an OpenPGP send, and raises the lowest version for new sessions to 2. |
 
-## Backend requirements
+With `ADVERTISE_HANDSHAKE_V5` off, the client does not derive a bundle signing key, does not sign one-time prekeys, does not upload version 5 bundle fields, and does not advertise version 5. Every read and verify path for version 5 is live regardless of the switch, so a client that never turns it on still accepts version 5 bootstraps and bound headers from peers that do.
 
-The backend must make these changes before the switch is turned on. Until then, a turned-on client stays inert because the backend caps the version.
+## Backend behavior
 
-1. Store and serve `signing_public_key` and `account_signature` on the prekey bundle, unchanged.
-2. Store and serve the per-key `signature` for EC and PQ one-time prekeys, unchanged, alongside the key it signs.
-3. Stop capping the advertised version: `reported_x3dh_max_version` in `capability.rs`, and `capped_for_requester` and `served_x3dh_version` in `prekeys.rs`, must pass `5` through.
-4. Keep serving PQ one-time prekeys to every requester that advertises version 2 or later.
-5. Treat all of these fields as opaque. The backend never verifies them; clients do.
+1. The backend stores and serves `signing_public_key` and `account_signature` on the prekey bundle, unchanged.
+2. It stores and serves the per-key `signature` for EC and PQ one-time prekeys, unchanged, alongside the key it signs.
+3. It serves `x3dh_max_version` 5 only when the bundle carries both `signing_public_key` and `account_signature` and every active or recently seen device of the account reports version 5. It caps the served value at the requesting session's reported version, or at 4 when that session has no report. Address-scoped bundles carry no one-time prekeys and are capped at 3.
+4. It checks `account_signature` against the uploader's published owner key when the bundle is uploaded. Clients still verify every signature themselves and never rely on this check.
+5. It does not serve PQ one-time prekeys for a bundle whose account signature binds the PQ identity key.
+6. It serves P-256 one-time prekeys only when `X3DH_ONE_TIME_PREKEYS_ENABLED` is set in the backend configuration. The default is off, so a first version 5 handshake runs without `DH4` until that setting is on.
 
 ## Key lifecycle
 
 | Event | What happens |
 |---|---|
-| Signed prekey rotation | The client re-signs the bundle in formats 2 and 3 and uploads both. |
+| Signed prekey rotation | Not active: the client does not rotate the signed prekey. When rotation runs, the client re-signs the bundle in formats 2 and 3 and uploads both. |
 | One-time prekey replenish | Every new EC and PQ one-time prekey is signed at upload. |
 | Bundle signing key change | It changes only when the ratchet identity key changes. The client then re-uploads the bundle and replaces every one-time prekey, because old signatures no longer verify. |
 | New device, password change, recovery | No change. The signing key is derived from the vault, so contacts see nothing new and the client shows no warning. |
@@ -162,7 +168,7 @@ The backend must make these changes before the switch is turned on. Until then, 
 
 ## Deprecation plan
 
-1. Ship: release the client with the switch off, then ship the backend changes above, then turn the switch on.
+1. Ship: done. The client advertises version 5 by default, and the backend serves it as described above.
 2. Measure: the backend counts active accounts whose capability report is below version 5. This step is described here only; it is not built.
 3. Raise the floor: when the count is low enough, a config change raises the minimum accepted version for new sessions.
 4. Remove: once no stored session depends on versions 1 to 4, delete their entries from `HANDSHAKE_VERSIONS` and the format 2 header path.
@@ -172,10 +178,11 @@ The backend must make these changes before the switch is turned on. Until then, 
 - `is_below_remembered_x3dh` compares against the remembered version, up to 5. A peer with several devices that sends from a device that has not upgraded produces a weak bootstrap, and its messages show an unconfirmed sender.
 - An opening without an account binding from a peer with a floor shows as weak or downgraded. Server time never upgrades a downgraded verdict. A session that started before the floor was set stays weak, judged by the local session start time.
 - Messages to your own account use the local bundle, which carries no signing key, so they never use version 5.
-- On first contact, an attacker who controls the server can replay an older bundle with only the format 2 signature, which makes the sender use version 4. The per-contact floor protects every later session.
-- A send to a contact with a floor fails until the contact publishes version 5 or post-quantum keys again. Old messages and sessions still open.
+- On first contact the sender has no saved key and no remembered version, so the server decides what the sender sees. A server can serve an older bundle with only the format 2 signature, withhold one-time prekeys, or serve a different key, and the sender can start at any version down to 1 (2 with `ENFORCE_REMEMBERED_HANDSHAKE_FLOOR` on). The per-contact floor and the saved key protect later sessions, not the first one.
+- One-time prekeys are optional. The server can withhold them, and a version 5 handshake then runs without `DH4`. The session stays at version 5 and keeps the other three DH terms and the KEM secret.
+- With `ENFORCE_REMEMBERED_HANDSHAKE_FLOOR` on, a send to a contact with a floor fails until the contact publishes version 5 or post-quantum keys again. With the switch off, the send goes over OpenPGP and the contact shows a marker. Old messages and sessions still open.
 - Tombstones are capped, so an id evicted beyond 32,768 later consumptions is forgotten.
-- Per-address version 5 entries are not implemented. Address-scoped bundles always run at version 4, so finding 038 is only partly addressed.
+- Per-address version 5 entries are not implemented. Address-scoped bundles carry no one-time prekeys and never run above version 3.
 
 ## Vectors
 
