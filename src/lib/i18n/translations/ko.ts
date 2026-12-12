@@ -202,9 +202,10 @@ export const ko = {
     mail_key_upgrade_failed:
       "Aster Mail이 저장된 메시지 업데이트를 완료하지 못했습니다. 메일은 변경되지 않았습니다. 연결을 확인한 후 다시 시도하세요.",
     mail_key_upgrade_retry: "다시 시도",
-    mail_key_upgrade_done_title: "저장된 메일이 업데이트됨",
+    mail_key_upgrade_done_title: "저장된 메일 일부가 아직 잠겨 있습니다",
     mail_key_upgrade_skipped: "메시지 {count}개를 아직 업데이트하지 못했습니다.",
-    mail_key_upgrade_unreadable: "저장된 메일이 최신 상태입니다. Aster Mail이 사용자의 키로 오래된 메시지 {count}개를 열 수 없어 해당 메시지는 그대로 유지됩니다.",
+    mail_key_upgrade_unreadable:
+      "Aster Mail이 저장된 메일을 업데이트했지만 현재 키로 이전 메시지 {count}개를 열 수 없었습니다. 이 메시지는 변경되지 않습니다. 잠금을 해제하려면 복구 코드, 이전 비밀번호 또는 키 파일로 데이터를 복구하세요.",
     delete_folder_verification_failed:
       "비밀번호와 코드를 확인한 뒤 다시 시도하세요.",
     qr_code: "QR 코드",
@@ -1569,6 +1570,8 @@ export const ko = {
       "해당 코드로 잠금 해제된 데이터가 없습니다. 재설정 전에 저장한 코드를 입력하세요.",
     recover_data_partial:
       "이전 메일의 일부가 잠금 해제되었습니다. 나머지를 잠금 해제하려면 이전 비밀번호를 입력하세요.",
+    recover_data_password_partial:
+      "이전 데이터의 일부가 잠금 해제되었습니다. 나머지를 잠금 해제하려면 다른 이전 비밀번호, 복구 코드 또는 키 파일을 사용해 보세요.",
     recover_data_rate_limited:
       "시도 횟수가 너무 많습니다. 30분 후에 다시 시도하세요.",
     recover_data_failed:

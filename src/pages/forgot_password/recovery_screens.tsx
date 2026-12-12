@@ -64,6 +64,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown_menu";
 import { use_i18n } from "@/lib/i18n/context";
+import { RecoveryCodeList } from "@/components/common/recovery_code_list";
 import { sanitize_username, clamp_password } from "@/services/sanitize";
 import { format_guard_time } from "@/components/guard/guard_waiting_screen";
 import { Spinner } from "@/components/ui/spinner";
@@ -657,32 +658,7 @@ export const RecoveryScreens = ({ flow }: RecoveryScreensProps) => {
         t("auth.save_new_recovery_codes"),
         t("auth.old_codes_invalidated"),
         <>
-          <Island
-            aria-label={t("auth.n_recovery_codes", {
-              count: flow.new_recovery_codes.length,
-            })}
-            as="ol"
-            className="flex flex-col gap-1.5"
-            padding="md"
-          >
-            {flow.new_recovery_codes.map((code, index) => (
-              <li key={code} className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="w-7 flex-shrink-0 font-mono text-[13px] tabular-nums text-txt-muted"
-                >
-                  {index + 1}.
-                </span>
-                <span
-                  className="notranslate min-w-0 flex-1 select-text whitespace-nowrap font-mono text-[15px] font-medium text-txt-primary"
-                  data-testid="recovery-new-code"
-                  translate="no"
-                >
-                  {code}
-                </span>
-              </li>
-            ))}
-          </Island>
+          <RecoveryCodeList codes={flow.new_recovery_codes} test_id="recovery-new-code" />
           <OnboardingNote
             className="mt-3"
             icon={<ExclamationTriangleIcon />}

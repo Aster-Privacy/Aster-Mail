@@ -149,11 +149,13 @@ export const pt = {
     mail_key_upgrade_failed:
       "O Aster Mail não conseguiu concluir a atualização das suas mensagens guardadas. O seu correio não foi alterado. Verifique a ligação e tente novamente.",
     mail_key_upgrade_retry: "Tentar novamente",
-    mail_key_upgrade_done_title: "Correio guardado atualizado",
+    mail_key_upgrade_done_title: "Parte do correio guardado continua bloqueada",
     mail_key_upgrade_skipped: "Ainda não foi possível atualizar {count} mensagens.",
     mail_key_upgrade_skipped_one: "Ainda não foi possível atualizar {count} mensagem.",
-    mail_key_upgrade_unreadable: "O seu correio guardado está atualizado. O Aster Mail não conseguiu abrir {count} mensagens antigas com as suas chaves, por isso ficam como estavam.",
-    mail_key_upgrade_unreadable_one: "O seu correio guardado está atualizado. O Aster Mail não conseguiu abrir {count} mensagem antiga com as suas chaves, por isso fica como estava.",
+    mail_key_upgrade_unreadable:
+      "O Aster Mail atualizou o seu correio guardado, mas não conseguiu abrir {count} mensagens antigas com as suas chaves atuais. Essas mensagens ficam inalteradas. Para as desbloquear, recupere os seus dados com um código de recuperação, uma palavra-passe anterior ou um ficheiro de chave.",
+    mail_key_upgrade_unreadable_one:
+      "O Aster Mail atualizou o seu correio guardado, mas não conseguiu abrir {count} mensagem antiga com as suas chaves atuais. Essa mensagem fica inalterada. Para a desbloquear, recupere os seus dados com um código de recuperação, uma palavra-passe anterior ou um ficheiro de chave.",
     delete_folder_verification_failed:
       "Verifique a sua palavra-passe e o código e tente novamente.",
     qr_code: "Código QR",
@@ -1438,6 +1440,8 @@ export const pt = {
       "Esse código não desbloqueou nenhum dado. Introduza um código que guardou antes da reposição.",
     recover_data_partial:
       "Parte do seu correio anterior está desbloqueada. Para desbloquear o resto, introduza a sua palavra-passe anterior.",
+    recover_data_password_partial:
+      "Parte dos seus dados antigos está desbloqueada. Para desbloquear o resto, experimente outra palavra-passe anterior, um código de recuperação ou um ficheiro de chave.",
     recover_data_rate_limited:
       "Demasiadas tentativas. Aguarde 30 minutos e tente novamente.",
     recover_data_failed:

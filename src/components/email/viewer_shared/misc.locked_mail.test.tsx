@@ -224,6 +224,23 @@ describe("ViewerErrorState for mail locked by a password reset", () => {
     ).toBeUndefined();
   });
 
+  it("keeps the recover dialog open when a recovery clears the archived keys", async () => {
+    const view = await render(true);
+
+    await act(async () => {
+      find_button(view, "common.locked_data_banner_action")!.click();
+    });
+    expect(view.querySelector("[data-testid='recover-modal']")).not.toBeNull();
+
+    h.inactive_key_sets = 0;
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent(LOCKED_DATA_CHANGED_EVENT));
+    });
+
+    expect(view.textContent).toContain("common.failed_to_decrypt_email");
+    expect(view.querySelector("[data-testid='recover-modal']")).not.toBeNull();
+  });
+
   it("reloads the message after a recovery attempt", async () => {
     const on_retry = vi.fn();
 

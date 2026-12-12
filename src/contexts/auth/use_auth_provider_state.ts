@@ -247,7 +247,7 @@ export function use_auth_provider_state() {
 
         if (index === -1) return;
 
-        open_account_by_index(index);
+        open_account_by_index(index, take_post_switch_path());
 
         return;
       }

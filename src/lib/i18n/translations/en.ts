@@ -68,11 +68,13 @@ export const en: Translations = {
     mail_key_upgrade_failed:
       "Aster Mail couldn't finish updating your saved messages. Your mail is unchanged. Check your connection, then try again.",
     mail_key_upgrade_retry: "Try again",
-    mail_key_upgrade_done_title: "Saved mail updated",
+    mail_key_upgrade_done_title: "Some saved mail is still locked",
     mail_key_upgrade_skipped: "{count} messages couldn't be updated yet.",
     mail_key_upgrade_skipped_one: "{count} message couldn't be updated yet.",
-    mail_key_upgrade_unreadable: "Your saved mail is up to date. Aster Mail couldn't open {count} older messages with your keys, so they stay as they were.",
-    mail_key_upgrade_unreadable_one: "Your saved mail is up to date. Aster Mail couldn't open {count} older message with your keys, so it stays as it was.",
+    mail_key_upgrade_unreadable:
+      "Aster Mail updated your saved mail, but it couldn't open {count} older messages with your current keys. Those messages stay unchanged. To unlock them, recover your data with a recovery code, a previous password, or a key file.",
+    mail_key_upgrade_unreadable_one:
+      "Aster Mail updated your saved mail, but it couldn't open {count} older message with your current keys. That message stays unchanged. To unlock it, recover your data with a recovery code, a previous password, or a key file.",
     delete_folder_verification_failed:
       "Check your password and code, then try again.",
     qr_code: "QR code",
@@ -1604,6 +1606,8 @@ export const en: Translations = {
       "That code didn't unlock any data. Enter a code you saved before the reset.",
     recover_data_partial:
       "Some of your earlier mail is unlocked. To unlock the rest, enter your previous password.",
+    recover_data_password_partial:
+      "Some of your older data is unlocked. To unlock the rest, try another previous password, a recovery code, or a key file.",
     recover_data_rate_limited:
       "Too many attempts. Wait 30 minutes, then try again.",
     recover_data_failed:

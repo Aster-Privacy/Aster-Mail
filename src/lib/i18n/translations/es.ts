@@ -165,11 +165,13 @@ export const es = {
     mail_key_upgrade_failed:
       "Aster Mail no pudo terminar de actualizar tus mensajes guardados. Tu correo no ha cambiado. Comprueba tu conexión e inténtalo de nuevo.",
     mail_key_upgrade_retry: "Reintentar",
-    mail_key_upgrade_done_title: "Correo guardado actualizado",
+    mail_key_upgrade_done_title: "Parte del correo guardado sigue bloqueado",
     mail_key_upgrade_skipped: "No se pudieron actualizar {count} mensajes todavía.",
     mail_key_upgrade_skipped_one: "No se pudo actualizar {count} mensaje todavía.",
-    mail_key_upgrade_unreadable: "Tu correo guardado está al día. Aster Mail no pudo abrir {count} mensajes antiguos con tus claves, así que se quedan como estaban.",
-    mail_key_upgrade_unreadable_one: "Tu correo guardado está al día. Aster Mail no pudo abrir {count} mensaje antiguo con tus claves, así que se queda como estaba.",
+    mail_key_upgrade_unreadable:
+      "Aster Mail actualizó tu correo guardado, pero no pudo abrir {count} mensajes antiguos con tus claves actuales. Esos mensajes no cambian. Para desbloquearlos, recupera tus datos con un código de recuperación, una contraseña anterior o un archivo de clave.",
+    mail_key_upgrade_unreadable_one:
+      "Aster Mail actualizó tu correo guardado, pero no pudo abrir {count} mensaje antiguo con tus claves actuales. Ese mensaje no cambia. Para desbloquearlo, recupera tus datos con un código de recuperación, una contraseña anterior o un archivo de clave.",
     delete_folder_verification_failed:
       "Comprueba tu contraseña y el código, y vuelve a intentarlo.",
     qr_code: "Código QR",
@@ -1565,6 +1567,8 @@ export const es = {
       "Ese código no desbloqueó ningún dato. Introduce un código que guardaste antes del restablecimiento.",
     recover_data_partial:
       "Parte de tu correo anterior está desbloqueado. Para desbloquear el resto, introduce tu contraseña anterior.",
+    recover_data_password_partial:
+      "Parte de tus datos antiguos está desbloqueada. Para desbloquear el resto, prueba otra contraseña anterior, un código de recuperación o un archivo de clave.",
     recover_data_rate_limited:
       "Demasiados intentos. Espera 30 minutos y vuelve a intentarlo.",
     recover_data_failed:
