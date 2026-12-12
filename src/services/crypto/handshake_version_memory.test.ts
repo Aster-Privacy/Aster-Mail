@@ -24,6 +24,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   floor: "unreadable" as unknown,
   events: [] as Array<[string, string]>,
+  warned: new Set<string>(),
 }));
 
 vi.mock("./ratchet_identity_pin", () => ({
@@ -33,6 +34,14 @@ vi.mock("./ratchet_identity_pin", () => ({
 vi.mock("./ratchet_verification_status", () => ({
   record_peer_identity_event: (peer: string, kind: string) => {
     h.events.push([peer, kind]);
+  },
+  record_peer_identity_event_once: (peer: string, kind: string) => {
+    if (h.warned.has(`${kind}:${peer}`)) return false;
+
+    h.warned.add(`${kind}:${peer}`);
+    h.events.push([peer, kind]);
+
+    return true;
   },
 }));
 
@@ -70,6 +79,7 @@ function floor_of(
 }
 
 beforeEach(() => {
+  h.warned.clear();
   h.floor = "unreadable";
   h.events = [];
 });

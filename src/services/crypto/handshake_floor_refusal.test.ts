@@ -25,6 +25,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   floor: "unreadable" as unknown,
   events: [] as Array<[string, string]>,
+  warned: new Set<string>(),
 }));
 
 vi.mock("./ratchet_identity_pin", () => ({
@@ -39,6 +40,14 @@ vi.mock("./ratchet_identity_pin", () => ({
 vi.mock("./ratchet_verification_status", () => ({
   record_peer_identity_event: (peer: string, kind: string) => {
     h.events.push([peer, kind]);
+  },
+  record_peer_identity_event_once: (peer: string, kind: string) => {
+    if (h.warned.has(`${kind}:${peer}`)) return false;
+
+    h.warned.add(`${kind}:${peer}`);
+    h.events.push([peer, kind]);
+
+    return true;
   },
   get_peer_identity_event: () => null,
   dismiss_peer_identity_event: () => undefined,
@@ -62,6 +71,7 @@ const served_v4 = {
 } as PrekeyBundle;
 
 beforeEach(() => {
+  h.warned.clear();
   h.floor = "unreadable";
   h.events = [];
 });
@@ -69,6 +79,19 @@ beforeEach(() => {
 describe("account bound contact served a lower version", () => {
   it("accepts the key bound version and records it when the account signature is served", async () => {
     expect(await lowest_accepted_handshake(PEER, 5, served_v4, true)).toBe(3);
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
+  it("records a signed change once per contact", async () => {
+    for (const version of [4, 3, 2]) {
+      await lowest_accepted_handshake(
+        PEER,
+        5,
+        { ...served_v4, x3dh_max_version: version },
+        true,
+      );
+    }
+
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
@@ -87,6 +110,7 @@ describe("account bound contact served a lower version", () => {
   it("never settles on the transcript bound handshake for an account bound contact", async () => {
     for (const version of [4, 3, 2]) {
       h.events = [];
+      h.warned.clear();
       const ceiling = await lowest_accepted_handshake(
         PEER,
         5,

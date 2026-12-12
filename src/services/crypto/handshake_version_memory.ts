@@ -29,8 +29,10 @@ import {
   is_handshake_v5_advertised,
   is_remembered_handshake_floor_enforced,
 } from "./crypto_enforcement_policy";
-import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
-import { record_peer_identity_event } from "./ratchet_verification_status";
+import {
+  note_persistent_downgrade,
+  note_signed_handshake_drop,
+} from "./handshake_keys/downgrade_marker";
 import {
   bundle_advertises_account_binding,
   HANDSHAKE_DOWNGRADE_ERROR,
@@ -114,6 +116,8 @@ export async function refuse_classical_fallback(
   throw new HandshakeFloorRefusedError(key);
 }
 
+const signed_drops = new Set<string>();
+
 export async function lowest_accepted_handshake(
   peer: string,
   remembered: number,
@@ -121,6 +125,10 @@ export async function lowest_accepted_handshake(
   verified_by_pin: boolean,
   own_version_capped = false,
 ): Promise<number> {
+  const key = peer.trim().toLowerCase();
+
+  if (bundle_advertises_account_binding(bundle)) signed_drops.delete(key);
+
   if (
     !verified_by_pin ||
     remembered < X3DH_VERSION_ACCOUNT_BOUND ||
@@ -130,12 +138,15 @@ export async function lowest_accepted_handshake(
   }
 
   if (bundle.signing_public_key) {
-    if (!own_version_capped) record_peer_identity_event(peer, "downgraded");
+    signed_drops.add(key);
+
+    if (!own_version_capped) await note_signed_handshake_drop(key);
 
     return X3DH_VERSION_KEY_BOUND;
   }
 
-  await note_persistent_downgrade(peer);
+  signed_drops.delete(key);
+  await note_persistent_downgrade(peer, "unsigned");
 
   if (is_remembered_handshake_floor_enforced()) {
     throw new HandshakeFloorRefusedError(peer);
@@ -209,10 +220,14 @@ export async function reused_session_below_floor(
 
   if (!bootstrap || !floor || floor === "unreadable") return false;
 
+  const accepted = signed_drops.has(peer.trim().toLowerCase())
+    ? X3DH_VERSION_KEY_BOUND
+    : X3DH_VERSION_ONE_TIME_BOUND;
+
   return (
     (bootstrap.x3dh_version ?? 1) <
     (floor.x3dh_version >= X3DH_VERSION_ACCOUNT_BOUND
-      ? X3DH_VERSION_ONE_TIME_BOUND
+      ? accepted
       : floor_without_one_time_prekey(floor.x3dh_version))
   );
 }

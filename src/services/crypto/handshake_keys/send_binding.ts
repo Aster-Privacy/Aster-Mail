@@ -30,13 +30,13 @@ import {
   type PrekeyBundle,
 } from "../x3dh";
 import { lowest_accepted_handshake } from "../handshake_version_memory";
+import { is_handshake_v5_advertised } from "../crypto_enforcement_policy";
 
 import {
   fingerprint_to_hex,
   own_owner_fingerprint,
   owner_fingerprint_bytes,
 } from "./bundle_signing";
-import { is_account_bound_reported } from "./own_version_report";
 
 export function strip_account_binding(bundle: PrekeyBundle): void {
   if (bundle_advertises_account_binding(bundle)) {
@@ -142,7 +142,7 @@ export function send_handshake_minimum(
     floor.x3dh_version,
     bundle,
     verified_by_pin,
-    !is_account_bound_reported(),
+    !is_handshake_v5_advertised(),
   );
 }
 

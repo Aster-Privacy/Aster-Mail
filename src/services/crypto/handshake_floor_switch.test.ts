@@ -25,6 +25,7 @@ const h = vi.hoisted(() => ({
   enforced: false,
   speaks_v5: true,
   events: [] as Array<[string, string]>,
+  warned: new Set<string>(),
   floor: "unreadable" as unknown,
 }));
 
@@ -35,6 +36,14 @@ vi.mock("./ratchet_identity_pin", () => ({
 vi.mock("./ratchet_verification_status", () => ({
   record_peer_identity_event: (peer: string, kind: string) => {
     h.events.push([peer, kind]);
+  },
+  record_peer_identity_event_once: (peer: string, kind: string) => {
+    if (h.warned.has(`${kind}:${peer}`)) return false;
+
+    h.warned.add(`${kind}:${peer}`);
+    h.events.push([peer, kind]);
+
+    return true;
   },
 }));
 
@@ -95,6 +104,7 @@ const unbound = {
 const bound = { ...unbound, signing_public_key: "signing" } as PrekeyBundle;
 
 beforeEach(() => {
+  h.warned.clear();
   h.enforced = false;
   h.speaks_v5 = true;
   h.events = [];
@@ -440,11 +450,33 @@ describe("contact with a lower bundle for a remembered account bound peer", () =
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("records nothing while this client's own version is capped", async () => {
+  it("records nothing while this client does not speak the account bound version", async () => {
     expect(await lowest_accepted_handshake(PEER, 5, capped, true, true)).toBe(
       3,
     );
     expect(h.events).toEqual([]);
+  });
+
+  it("records one event per contact across repeated sends", async () => {
+    for (let send = 0; send < 4; send += 1) {
+      expect(await lowest_accepted_handshake(PEER, 5, capped, true)).toBe(3);
+    }
+
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
+  it("still records every capped bundle that lost its account signature", async () => {
+    const unproven = { ...capped, signing_public_key: null } as PrekeyBundle;
+
+    await lowest_accepted_handshake(PEER, 5, capped, true);
+    await lowest_accepted_handshake(PEER, 5, unproven, true);
+    await lowest_accepted_handshake(PEER, 5, unproven, true);
+
+    expect(h.events).toEqual([
+      [PEER, "downgraded"],
+      [PEER, "downgraded"],
+      [PEER, "downgraded"],
+    ]);
   });
 
   it("keeps the floor when the account signature did not verify", async () => {
@@ -541,6 +573,59 @@ describe("reused session below the remembered floor", () => {
       true,
     );
     expect(await reused_session_below_floor({}, PEER)).toBe(true);
+  });
+
+  it("keeps a key bound session after a signed drop for an account bound contact", async () => {
+    h.floor = floor_of(5);
+    const signed_drop = { ...bound, x3dh_max_version: 3 } as PrekeyBundle;
+
+    expect(await lowest_accepted_handshake(PEER, 5, signed_drop, true)).toBe(3);
+
+    for (let send = 0; send < 3; send += 1) {
+      expect(await reused_session_below_floor({ x3dh_version: 3 }, PEER)).toBe(
+        false,
+      );
+    }
+
+    expect(await reused_session_below_floor({ x3dh_version: 2 }, PEER)).toBe(
+      true,
+    );
+    expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
+  it("drops the key bound session again once the contact serves the account bound version", async () => {
+    h.floor = floor_of(5);
+    await lowest_accepted_handshake(
+      PEER,
+      5,
+      { ...bound, x3dh_max_version: 3 } as PrekeyBundle,
+      true,
+    );
+    await lowest_accepted_handshake(PEER, 5, bound, true);
+
+    expect(await reused_session_below_floor({ x3dh_version: 3 }, PEER)).toBe(
+      true,
+    );
+  });
+
+  it("drops the key bound session after a capped bundle without the account signature", async () => {
+    h.floor = floor_of(5);
+    await lowest_accepted_handshake(
+      PEER,
+      5,
+      { ...bound, x3dh_max_version: 3 } as PrekeyBundle,
+      true,
+    );
+    await lowest_accepted_handshake(
+      PEER,
+      5,
+      { ...unbound, x3dh_max_version: 3 } as PrekeyBundle,
+      true,
+    );
+
+    expect(await reused_session_below_floor({ x3dh_version: 3 }, PEER)).toBe(
+      true,
+    );
   });
 
   it("keeps the session when there is no floor or bootstrap to compare", async () => {

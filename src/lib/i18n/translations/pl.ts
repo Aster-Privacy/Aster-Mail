@@ -10127,6 +10127,10 @@ export const pl = {
     accept_handshake_change: "Zaakceptuj zmianę",
     accept_handshake_change_failed:
       "Nie udało się zapisać zmiany. Aby spróbować ponownie, wybierz Zaakceptuj zmianę.",
+    recipient_handshake_lowered:
+      "{{email}} używa teraz starszej wersji szyfrowania. Dzieje się tak, gdy ta osoba doda aplikację, taką jak Aster Bridge. Twoje wiadomości nadal są szyfrowane end-to-end i zachowują ochronę postkwantową. Jeśli się tego nie spodziewasz, potwierdź to z tą osobą w inny sposób.",
+    recipient_handshake_unsigned:
+      "Aster nie może zweryfikować podpisu konta na kluczach {{email}}. Zanim wyślesz coś poufnego, potwierdź tożsamość tej osoby w inny sposób.",
     recipient_identity_downgraded:
       "Wiadomości do {{email}} nie mają już ochrony postkwantowej. Jeśli tego nie oczekujesz, potwierdź to z tą osobą w inny sposób.",
     sender_identity_unreadable:

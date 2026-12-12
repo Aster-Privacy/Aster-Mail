@@ -22,9 +22,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   clear_ratchet_verification_status,
+  dismiss_peer_identity_event,
   get_message_sender_identity,
+  get_peer_identity_event,
+  note_unbound_opening,
   record_message_sender_identity,
+  record_peer_identity_event,
+  record_peer_identity_event_once,
   subscribe_message_sender_identity,
+  subscribe_peer_identity_events,
 } from "./ratchet_verification_status";
 
 describe("message sender identity", () => {
@@ -87,5 +93,83 @@ describe("message sender identity", () => {
 
     expect(listener).not.toHaveBeenCalled();
     stop();
+  });
+});
+
+describe("unbound openings from a contact", () => {
+  afterEach(() => {
+    clear_ratchet_verification_status();
+  });
+
+  it("warns once per contact across many openings", () => {
+    const listener = vi.fn();
+    const stop = subscribe_peer_identity_events(listener);
+
+    for (let opening = 0; opening < 5; opening += 1) {
+      note_unbound_opening("Bob@astermail.org");
+    }
+
+    stop();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(get_peer_identity_event("bob@astermail.org")).toMatchObject({
+      event: "downgraded",
+      change: "unsigned",
+    });
+  });
+
+  it("stays dismissed for the rest of the session", () => {
+    note_unbound_opening("bob@astermail.org");
+    dismiss_peer_identity_event("bob@astermail.org");
+    note_unbound_opening("bob@astermail.org");
+
+    expect(get_peer_identity_event("bob@astermail.org")).toBeNull();
+  });
+
+  it("does not hide a post-quantum change that follows", () => {
+    note_unbound_opening("bob@astermail.org");
+    dismiss_peer_identity_event("bob@astermail.org");
+    record_peer_identity_event("bob@astermail.org", "downgraded");
+
+    expect(get_peer_identity_event("bob@astermail.org")).toMatchObject({
+      event: "downgraded",
+    });
+    expect(get_peer_identity_event("bob@astermail.org")?.change).not.toBe(
+      "unsigned",
+    );
+  });
+
+  it("keeps the stronger kind when a weaker one follows", () => {
+    record_peer_identity_event("bob@astermail.org", "downgraded");
+    note_unbound_opening("bob@astermail.org");
+
+    expect(get_peer_identity_event("bob@astermail.org")?.change).not.toBe(
+      "unsigned",
+    );
+  });
+
+  it("does not hide a signed drop seen later in the session", () => {
+    note_unbound_opening("bob@astermail.org");
+    dismiss_peer_identity_event("bob@astermail.org");
+
+    expect(
+      record_peer_identity_event_once(
+        "bob@astermail.org",
+        "downgraded",
+        "lowered",
+      ),
+    ).toBe(true);
+    expect(get_peer_identity_event("bob@astermail.org")?.change).toBe(
+      "lowered",
+    );
+  });
+
+  it("warns again after the session is cleared", () => {
+    note_unbound_opening("bob@astermail.org");
+    clear_ratchet_verification_status();
+    note_unbound_opening("bob@astermail.org");
+
+    expect(get_peer_identity_event("bob@astermail.org")?.change).toBe(
+      "unsigned",
+    );
   });
 });

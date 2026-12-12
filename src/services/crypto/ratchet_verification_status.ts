@@ -31,10 +31,13 @@ export type PeerIdentityEvent =
   | "untrusted"
   | "unreadable";
 
+export type HandshakeChangeKind = "lowered" | "unsigned" | "pq_stripped";
+
 export interface PeerIdentityEventRecord {
   peer: string;
   event: PeerIdentityEvent;
   observed_at: number;
+  change?: HandshakeChangeKind;
 }
 
 export interface BundleVerificationRecord {
@@ -55,6 +58,7 @@ const unconfirmed_sender_plaintexts = new Map<string, Set<string>>();
 const downgraded_plaintexts = new Map<string, Set<string>>();
 const evicted_untrusted_plaintexts = new Set<string>();
 const peer_identity_events = new Map<string, PeerIdentityEventRecord>();
+const warned_peers = new Set<string>();
 const peer_identity_listeners = new Set<() => void>();
 const message_identity_listeners = new Set<() => void>();
 
@@ -107,16 +111,50 @@ export function note_peer_alias(peer: string, canonical_id: string): void {
   evict_oldest(peer_aliases, MAX_TRACKED_ALIASES);
 }
 
+const CHANGE_RANK: Record<HandshakeChangeKind, number> = {
+  lowered: 0,
+  unsigned: 1,
+  pq_stripped: 2,
+};
+
+function change_rank(change: HandshakeChangeKind | undefined): number {
+  return change ? CHANGE_RANK[change] : CHANGE_RANK.pq_stripped;
+}
+
+function merged_change(
+  previous: PeerIdentityEventRecord | undefined,
+  event: PeerIdentityEvent,
+  change: HandshakeChangeKind | undefined,
+): { change?: HandshakeChangeKind } {
+  if (event !== "downgraded") return {};
+
+  const kept =
+    previous?.event === "downgraded" &&
+    change_rank(previous.change) > change_rank(change)
+      ? previous.change
+      : change;
+
+  return kept ? { change: kept } : {};
+}
+
 export function record_peer_identity_event(
   peer: string,
   event: PeerIdentityEvent,
+  change?: HandshakeChangeKind,
 ): void {
   const key = event_key(peer);
 
   if (!key) return;
 
+  const previous = peer_identity_events.get(key);
+
   peer_identity_events.delete(key);
-  peer_identity_events.set(key, { peer: key, event, observed_at: Date.now() });
+  peer_identity_events.set(key, {
+    peer: key,
+    event,
+    observed_at: Date.now(),
+    ...merged_change(previous, event, change),
+  });
 
   evict_oldest(peer_identity_events, MAX_TRACKED_PEERS);
 
@@ -125,6 +163,28 @@ export function record_peer_identity_event(
   }
 
   notify_peer_identity_listeners();
+}
+
+export function record_peer_identity_event_once(
+  peer: string,
+  event: PeerIdentityEvent,
+  change?: HandshakeChangeKind,
+): boolean {
+  const key = event_key(peer);
+
+  const warned = `${event}:${change ?? ""}:${key}`;
+
+  if (!key || warned_peers.has(warned)) return false;
+
+  warned_peers.add(warned);
+  evict_oldest(warned_peers, MAX_TRACKED_PEERS);
+  record_peer_identity_event(key, event, change);
+
+  return true;
+}
+
+export function note_unbound_opening(peer: string): void {
+  record_peer_identity_event_once(peer, "downgraded", "unsigned");
 }
 
 export function get_peer_identity_event(
@@ -151,7 +211,7 @@ export function subscribe_peer_identity_events(
   };
 }
 
-function evict_oldest<K, V>(store: Map<K, V>, limit: number): void {
+function evict_oldest<K, V>(store: Map<K, V> | Set<K>, limit: number): void {
   while (store.size > limit) {
     const oldest = store.keys().next();
 
@@ -398,6 +458,7 @@ export function clear_ratchet_verification_status(): void {
   downgraded_plaintexts.clear();
   evicted_untrusted_plaintexts.clear();
   peer_identity_events.clear();
+  warned_peers.clear();
   notify_peer_identity_listeners();
   notify_message_identity_listeners();
 }

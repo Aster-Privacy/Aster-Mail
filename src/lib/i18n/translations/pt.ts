@@ -9983,6 +9983,10 @@ export const pt = {
     accept_handshake_change: "Aceitar alteração",
     accept_handshake_change_failed:
       "Não foi possível guardar a alteração. Para tentar novamente, escolha Aceitar alteração.",
+    recipient_handshake_lowered:
+      "{{email}} passou a usar uma versão de encriptação anterior, o que acontece quando adiciona uma app como o Aster Bridge. As suas mensagens continuam encriptadas ponto a ponto e mantêm a proteção pós-quântica. Se não estava à espera disto, confirme com essa pessoa por outro meio.",
+    recipient_handshake_unsigned:
+      "O Aster não conseguiu verificar a assinatura da conta nas chaves de {{email}}. Antes de enviar algo confidencial, confirme a identidade dessa pessoa por outro meio.",
     recipient_identity_downgraded:
       "As mensagens para {{email}} já não contam com proteção pós-quântica. Se não esperava isto, confirme com essa pessoa por outro meio.",
     sender_identity_unreadable:

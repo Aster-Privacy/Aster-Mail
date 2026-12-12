@@ -9872,6 +9872,10 @@ export const nl = {
     accept_handshake_change: "Wijziging accepteren",
     accept_handshake_change_failed:
       "De wijziging kon niet worden opgeslagen. Kies Wijziging accepteren om het opnieuw te proberen.",
+    recipient_handshake_lowered:
+      "{{email}} gebruikt nu een eerdere versleutelingsversie. Dat gebeurt wanneer iemand een app zoals Aster Bridge toevoegt. Je berichten blijven end-to-end versleuteld en houden hun post-kwantumbeveiliging. Als je dit niet verwachtte, controleer het dan op een andere manier bij deze persoon.",
+    recipient_handshake_unsigned:
+      "Aster kon de accounthandtekening op de sleutels van {{email}} niet verifiëren. Bevestig hun identiteit op een andere manier voordat je iets gevoeligs verstuurt.",
     recipient_identity_downgraded:
       "Berichten aan {{email}} hebben geen post-quantumbescherming meer. Als je dat niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
     sender_identity_unreadable:

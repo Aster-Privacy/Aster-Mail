@@ -9055,6 +9055,8 @@ export interface MailTranslations {
   sender_identity_downgraded: string;
   accept_handshake_change: string;
   accept_handshake_change_failed: string;
+  recipient_handshake_lowered: string;
+  recipient_handshake_unsigned: string;
   recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
   sender_identity_unverified: string;

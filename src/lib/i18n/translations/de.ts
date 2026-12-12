@@ -9989,6 +9989,10 @@ export const de = {
     accept_handshake_change: "Änderung akzeptieren",
     accept_handshake_change_failed:
       "Die Änderung konnte nicht gespeichert werden. Wählen Sie „Änderung akzeptieren“, um es erneut zu versuchen.",
+    recipient_handshake_lowered:
+      "{{email}} verwendet jetzt eine ältere Verschlüsselungsversion. Das passiert, wenn die Person eine App wie Aster Bridge hinzufügt. Ihre Nachrichten bleiben Ende-zu-Ende-verschlüsselt und behalten den Post-Quanten-Schutz. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
+    recipient_handshake_unsigned:
+      "Aster konnte die Kontosignatur der Schlüssel von {{email}} nicht überprüfen. Bestätigen Sie die Identität dieser Person auf einem anderen Weg, bevor Sie vertrauliche Inhalte senden.",
     recipient_identity_downgraded:
       "Nachrichten an {{email}} sind nicht mehr durch Post-Quanten-Verschlüsselung geschützt. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
     sender_identity_unreadable:

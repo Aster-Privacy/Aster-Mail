@@ -76,6 +76,7 @@ import {
   mark_unconfirmed_sender_plaintext,
   record_message_sender_identity,
   record_peer_identity_event,
+  note_unbound_opening,
   type SenderIdentityStatus,
 } from "./ratchet_verification_status";
 import { claim_rotation_notice } from "./rotation_notice";
@@ -754,9 +755,8 @@ async function attempt_ratchet_decrypt(
         record_peer_identity_event(sender_email, "rotated");
       }
 
-      if (continuity === "unreadable") {
+      if (continuity === "unreadable")
         record_peer_identity_event(sender_email, "unreadable");
-      }
 
       if (dedupe_key && lane_plaintext) {
         plaintext = await prefer_escrowed_plaintext(
@@ -797,7 +797,7 @@ async function attempt_ratchet_decrypt(
 
       if (downgraded) {
         mark_downgraded_plaintext(plaintext, dedupe_key ?? message_id ?? "");
-        record_peer_identity_event(sender_email, "downgraded");
+        note_unbound_opening(sender_email);
       }
       if (proven && pq_stripped.has(data!))
         await note_persistent_downgrade(sender_email);

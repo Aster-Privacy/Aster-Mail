@@ -25,6 +25,7 @@ const h = vi.hoisted(() => ({
   open: true,
   read_throws: false,
   failed_writes: 0,
+  lowered: [] as string[],
 }));
 
 vi.mock("../ratchet_identity_pin", () => ({
@@ -32,6 +33,9 @@ vi.mock("../ratchet_identity_pin", () => ({
     h.open
       ? { contact: { id: pin_id }, uid: "user-1", storage_key: null }
       : null,
+  lower_remembered_handshake: async (pin_id: string) => {
+    h.lowered.push(pin_id);
+  },
 }));
 
 vi.mock("../contact_entries", () => ({
@@ -73,7 +77,10 @@ import {
 } from "../ratchet_verification_status";
 
 import {
+  accept_handshake_change,
   forget_handshake_downgrade,
+  handshake_change_kind,
+  note_signed_handshake_drop,
   note_persistent_downgrade,
   persist_handshake_downgrade,
   restore_handshake_downgrade,
@@ -86,6 +93,7 @@ beforeEach(() => {
   h.open = true;
   h.read_throws = false;
   h.failed_writes = 0;
+  h.lowered = [];
   clear_ratchet_verification_status();
 });
 
@@ -157,5 +165,78 @@ describe("handshake downgrade marker", () => {
     expect(await restore_handshake_downgrade(PEER)).toBe(true);
     expect(get_peer_identity_event(PEER)?.event).toBe("downgraded");
     expect(h.entries.size).toBe(1);
+  });
+});
+
+describe("handshake change kinds", () => {
+  it("restores a signed drop as a change the user can accept", async () => {
+    expect(await note_signed_handshake_drop(PEER)).toBe(true);
+    clear_ratchet_verification_status();
+
+    expect(await restore_handshake_downgrade(PEER)).toBe(true);
+    expect(handshake_change_kind(PEER)).toBe("lowered");
+
+    await accept_handshake_change(PEER);
+
+    expect(h.lowered).toEqual([PEER]);
+    expect(get_peer_identity_event(PEER)).toBeNull();
+  });
+
+  it("warns about a signed drop once per contact until the session is cleared", async () => {
+    expect(await note_signed_handshake_drop(PEER)).toBe(true);
+    expect(await note_signed_handshake_drop(PEER)).toBe(false);
+    expect(await note_signed_handshake_drop(" PEER@astermail.org ")).toBe(
+      false,
+    );
+
+    clear_ratchet_verification_status();
+
+    expect(await note_signed_handshake_drop(PEER)).toBe(true);
+  });
+
+  it("refuses to accept a change that arrived without the account signature", async () => {
+    await note_persistent_downgrade(PEER, "unsigned");
+
+    await expect(accept_handshake_change(PEER)).rejects.toMatchObject({
+      name: "HandshakeChangeUnsignedError",
+    });
+    expect(h.lowered).toEqual([]);
+    expect(get_peer_identity_event(PEER)?.event).toBe("downgraded");
+  });
+
+  it("refuses to accept a stored marker that names no kind", async () => {
+    await persist_handshake_downgrade(PEER);
+    clear_ratchet_verification_status();
+    await restore_handshake_downgrade(PEER);
+
+    expect(handshake_change_kind(PEER)).toBe("pq_stripped");
+    await expect(accept_handshake_change(PEER)).rejects.toMatchObject({
+      name: "HandshakeChangeUnsignedError",
+    });
+  });
+
+  it("keeps the stronger kind when a signed drop follows a stripped signature", async () => {
+    await note_persistent_downgrade(PEER, "unsigned");
+    await note_signed_handshake_drop(PEER);
+
+    expect(handshake_change_kind(PEER)).toBe("unsigned");
+
+    clear_ratchet_verification_status();
+    await restore_handshake_downgrade(PEER);
+
+    expect(handshake_change_kind(PEER)).toBe("unsigned");
+  });
+
+  it("reads a marker stored before kinds existed as a post-quantum change", async () => {
+    await persist_handshake_downgrade(PEER);
+    for (const [name, value] of h.entries) {
+      h.entries.set(name, {
+        marked_at: (value as { marked_at: number }).marked_at,
+      });
+    }
+    clear_ratchet_verification_status();
+
+    expect(await restore_handshake_downgrade(PEER)).toBe(true);
+    expect(handshake_change_kind(PEER)).toBe("pq_stripped");
   });
 });

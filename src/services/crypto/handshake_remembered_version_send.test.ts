@@ -145,7 +145,9 @@ import {
 } from "@/services/crypto/ratchet_manager";
 import {
   clear_ratchet_verification_status,
+  dismiss_peer_identity_event,
   get_peer_identity_event,
+  subscribe_peer_identity_events,
 } from "@/services/crypto/ratchet_verification_status";
 
 const OWN = "sender@astermail.org";
@@ -254,6 +256,16 @@ function note_own_report(version?: number) {
   );
 }
 
+function count_notices(): { count: number; stop: () => void } {
+  const counter = { count: 0, stop: () => {} };
+
+  counter.stop = subscribe_peer_identity_events(() => {
+    if (get_peer_identity_event(CONTACT)) counter.count += 1;
+  });
+
+  return counter;
+}
+
 async function lasting_notice(): Promise<boolean> {
   clear_ratchet_verification_status();
 
@@ -262,7 +274,11 @@ async function lasting_notice(): Promise<boolean> {
 
 function drop_sessions() {
   for (const key of [...h.store.keys()]) {
-    if (!key.startsWith("ratchet_identity_pin_")) h.store.delete(key);
+    if (
+      !key.startsWith("ratchet_identity_pin_") &&
+      !key.startsWith("ratchet_handshake_downgrade_")
+    )
+      h.store.delete(key);
   }
 }
 
@@ -338,7 +354,7 @@ describe("contact with a remembered account bound version and no confirmed own r
   );
 
   it.each([4, 3])(
-    "sends at version %i without an event when the signature verifies",
+    "sends at version %i with a lasting signed change notice whatever the own report says",
     async (version) => {
       for (const own_report of [undefined, 4]) {
         h.store.clear();
@@ -348,11 +364,25 @@ describe("contact with a remembered account bound version and no confirmed own r
         h.bundle = served(contact, contact_fields, version);
 
         expect((await send())?.x3dh_v).toBe(3);
-        expect(get_peer_identity_event(CONTACT)).toBeNull();
-        expect(await lasting_notice()).toBe(false);
+        expect(get_peer_identity_event(CONTACT)).toMatchObject({
+          event: "downgraded",
+          change: "lowered",
+        });
+        expect(await lasting_notice()).toBe(true);
+        expect(get_peer_identity_event(CONTACT)?.change).toBe("lowered");
       }
     },
   );
+
+  it("stays quiet on a build that does not advertise the account bound version", async () => {
+    vi.stubEnv("VITE_ADVERTISE_HANDSHAKE_V5", "false");
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4);
+
+    expect((await send())?.x3dh_v).toBe(3);
+    expect(get_peer_identity_event(CONTACT)).toBeNull();
+    expect(await lasting_notice()).toBe(false);
+  });
 
   it.each([4, 3])(
     "sends at version %i when the signature verifies while the switch is on",
@@ -362,7 +392,7 @@ describe("contact with a remembered account bound version and no confirmed own r
       h.bundle = served(contact, contact_fields, version);
 
       expect((await send())?.x3dh_v).toBe(3);
-      expect(await lasting_notice()).toBe(false);
+      expect(await lasting_notice()).toBe(true);
     },
   );
 });
@@ -375,23 +405,26 @@ describe("contact served at version 4 while every own upload and report fails", 
     drop_sessions();
   }
 
-  it("keeps sending without an event on every day", async () => {
+  it("keeps sending and warns once with a lasting notice across every day", async () => {
     h.owner = "user-failing";
     h.report_fails = true;
     await pin_contact(5);
     h.bundle = served(contact, contact_fields, 4);
 
     const start = Date.now();
+    const notices = count_notices();
 
     vi.useFakeTimers({ toFake: ["Date"] });
 
     for (const day of [0, 3, 8, 30]) {
       await fail_on_day(start, day);
       expect((await send())?.x3dh_v).toBe(3);
-      expect(get_peer_identity_event(CONTACT)).toBeNull();
+      expect(get_peer_identity_event(CONTACT)?.change).toBe("lowered");
     }
 
-    expect(await lasting_notice()).toBe(false);
+    notices.stop();
+    expect(notices.count).toBe(1);
+    expect(await lasting_notice()).toBe(true);
   });
 
   it("keeps sending while the switch is on", async () => {
@@ -407,22 +440,54 @@ describe("contact served at version 4 while every own upload and report fails", 
     await fail_on_day(start, 0);
 
     expect((await send())?.x3dh_v).toBe(3);
-    expect(await lasting_notice()).toBe(false);
+    expect(await lasting_notice()).toBe(true);
   });
 
-  it("flags no contact while the own report is below account bound", async () => {
+  it("flags the contact once while the own report is below account bound or cleared", async () => {
     h.owner = "user-keys-unreadable";
     await pin_contact(5);
     note_own_report();
     h.bundle = served(contact, contact_fields, 4);
 
+    const notices = count_notices();
+
     for (const day of [0, 10, 40]) {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(Date.now() + day * DAY);
       drop_sessions();
+      if (day === 40) localStorage.clear();
       expect((await send())?.x3dh_v).toBe(3);
-      expect(get_peer_identity_event(CONTACT)).toBeNull();
+      expect(get_peer_identity_event(CONTACT)?.change).toBe("lowered");
       vi.useRealTimers();
+    }
+
+    notices.stop();
+    expect(notices.count).toBe(1);
+    expect(await lasting_notice()).toBe(true);
+  });
+
+  it("does not warn again in the same session after the notice is dismissed", async () => {
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4);
+
+    expect((await send())?.x3dh_v).toBe(3);
+    dismiss_peer_identity_event(CONTACT);
+    drop_sessions();
+
+    expect((await send())?.x3dh_v).toBe(3);
+    expect(get_peer_identity_event(CONTACT)).toBeNull();
+  });
+
+  it("keeps a version 3 session after a signed drop instead of starting over", async () => {
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 3);
+
+    expect((await send())?.x3dh_v).toBe(3);
+
+    h.bundle = null;
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      expect((await send().catch(() => null))?.x3dh_v).toBe(3);
     }
   });
 
@@ -493,14 +558,15 @@ describe("contact served at version 4 while every own upload and report fails", 
 });
 
 describe("contact with a remembered account bound version and a confirmed own report", () => {
-  it("still sends with an event and stores no lasting notice", async () => {
+  it("still sends and stores a lasting notice that a signed change raised", async () => {
     await pin_contact(5);
     note_own_report(5);
     h.bundle = served(contact, contact_fields, 4);
 
     expect((await send())?.x3dh_v).toBe(3);
     expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
-    expect(await lasting_notice()).toBe(false);
+    expect(await lasting_notice()).toBe(true);
+    expect(get_peer_identity_event(CONTACT)?.change).toBe("lowered");
   });
 
   it("keeps sending while the switch is on", async () => {
@@ -564,13 +630,10 @@ describe("contact whose signed bundle offers version 4", () => {
 
 describe("accepting a handshake change", () => {
   it("lowers the remembered version and clears the lasting notice", async () => {
-    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
     await pin_contact(5);
-    h.bundle = served(contact, contact_fields, 4, without_fields);
+    h.bundle = served(contact, contact_fields, 4);
 
-    await expect(send()).rejects.toMatchObject({
-      name: "HandshakeFloorRefusedError",
-    });
+    expect((await send())?.x3dh_v).toBe(3);
     expect(await lasting_notice()).toBe(true);
 
     await accept_handshake_change(CONTACT);
@@ -580,6 +643,41 @@ describe("accepting a handshake change", () => {
     });
     expect(await lasting_notice()).toBe(false);
     expect((await send())?.x3dh_v).toBe(3);
+  });
+
+  it("is refused for a change that arrived without the account signature", async () => {
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4, without_fields);
+
+    await expect(send()).rejects.toMatchObject({
+      name: "HandshakeFloorRefusedError",
+    });
+    expect(await lasting_notice()).toBe(true);
+    expect(get_peer_identity_event(CONTACT)?.change).toBe("unsigned");
+
+    await expect(accept_handshake_change(CONTACT)).rejects.toMatchObject({
+      name: "HandshakeChangeUnsignedError",
+    });
+    expect(await read_peer_downgrade_floor(CONTACT)).toMatchObject({
+      x3dh_version: 5,
+    });
+  });
+
+  it("keeps the unsigned change when a signed change follows", async () => {
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4, without_fields);
+    expect(await send()).toBeNull();
+
+    clear_ratchet_verification_status();
+    h.bundle = served(contact, contact_fields, 4);
+    expect((await send())?.x3dh_v).toBe(3);
+
+    expect(await lasting_notice()).toBe(true);
+    expect(get_peer_identity_event(CONTACT)?.change).not.toBe("lowered");
+    await expect(accept_handshake_change(CONTACT)).rejects.toMatchObject({
+      name: "HandshakeChangeUnsignedError",
+    });
   });
 
   it("is not reached by a served bundle", async () => {

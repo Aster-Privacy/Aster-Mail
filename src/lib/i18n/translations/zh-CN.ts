@@ -8818,6 +8818,10 @@ export const zh_CN = {
     accept_handshake_change: "接受更改",
     accept_handshake_change_failed:
       "无法保存此更改。要重试，请选择“接受更改”。",
+    recipient_handshake_lowered:
+      "{{email}} 已切换到较早的加密版本，添加 Aster Bridge 等应用时会出现这种情况。你的邮件仍采用端到端加密，并保留抗量子保护。如果你没有预料到这一变化，请通过其他方式向对方确认。",
+    recipient_handshake_unsigned:
+      "Aster 无法验证 {{email}} 密钥上的帐户签名。发送敏感内容之前，请通过其他方式确认对方的身份。",
     recipient_identity_downgraded:
       "发送给 {{email}} 的邮件不再受后量子保护。如果这不在您的预期之内，请通过其他方式向对方确认。",
     sender_identity_unreadable:

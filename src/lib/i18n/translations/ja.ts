@@ -9640,6 +9640,10 @@ export const ja = {
     accept_handshake_change: "変更を承認",
     accept_handshake_change_failed:
       "変更を保存できませんでした。もう一度試すには、「変更を承認」を選択してください。",
+    recipient_handshake_lowered:
+      "{{email}} は以前の暗号化バージョンに切り替わりました。Aster Bridge などのアプリを追加するとこうなります。メッセージは引き続きエンドツーエンドで暗号化され、耐量子保護も維持されます。心当たりがない場合は、別の方法で本人に確認してください。",
+    recipient_handshake_unsigned:
+      "Aster は {{email}} の鍵のアカウント署名を確認できませんでした。機密性の高い内容を送る前に、別の方法で本人であることを確認してください。",
     recipient_identity_downgraded:
       "{{email}} 宛てのメッセージは耐量子暗号で保護されなくなりました。心当たりがない場合は、別の方法で本人に確認してください。",
     sender_identity_unreadable:

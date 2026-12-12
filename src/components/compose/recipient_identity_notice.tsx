@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { HandshakeChangeKind } from "@/services/crypto/ratchet_verification_status";
+
 import { useEffect, useState } from "react";
 import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
@@ -37,6 +39,7 @@ import { subscribe_peer_identity_events } from "@/services/crypto/ratchet_verifi
 import {
   accept_handshake_change,
   forget_handshake_downgrade,
+  handshake_change_kind,
   restore_handshake_downgrade,
 } from "@/services/crypto/handshake_keys/downgrade_marker";
 import { is_email_shape } from "@/lib/email_shape";
@@ -49,7 +52,14 @@ interface RecipientIdentityNoticeProps {
 interface ChangedRecipient {
   email: string;
   status: Exclude<RecipientIdentityStatus, "unchanged"> | "downgraded";
+  change?: HandshakeChangeKind;
 }
+
+const CHANGE_MESSAGE_KEYS = {
+  lowered: "mail.recipient_handshake_lowered",
+  unsigned: "mail.recipient_handshake_unsigned",
+  pq_stripped: "mail.recipient_identity_downgraded",
+} as const;
 
 export function RecipientIdentityNotice({
   recipients,
@@ -107,7 +117,13 @@ export function RecipientIdentityNotice({
             }
 
             return entry.downgraded
-              ? [{ email: entry.email, status: "downgraded" }]
+              ? [
+                  {
+                    email: entry.email,
+                    status: "downgraded",
+                    change: handshake_change_kind(entry.email),
+                  },
+                ]
               : [];
           }),
         );
@@ -135,7 +151,7 @@ export function RecipientIdentityNotice({
           : "status"
       }
     >
-      {visible.map(({ email, status }) =>
+      {visible.map(({ email, status, change }) =>
         status === "untrusted" ? (
           <div
             key={email}
@@ -175,12 +191,12 @@ export function RecipientIdentityNotice({
             <span className="flex-1 min-w-0 break-words">
               {t(
                 status === "downgraded"
-                  ? "mail.recipient_identity_downgraded"
+                  ? CHANGE_MESSAGE_KEYS[change ?? "pq_stripped"]
                   : "mail.recipient_identity_changed",
                 { email },
               )}
             </span>
-            {status === "downgraded" && (
+            {status === "downgraded" && change === "lowered" && (
               <button
                 className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary"
                 data-testid="recipient-handshake-accept"
