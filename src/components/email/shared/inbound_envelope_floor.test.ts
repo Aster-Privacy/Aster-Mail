@@ -38,6 +38,7 @@ import {
   opened_below_item_floor,
   reset_kept_item_floors,
   settle_inbound_floor,
+  settle_unbound_body,
 } from "./inbound_envelope_floor";
 
 import {
@@ -60,7 +61,22 @@ afterEach(() => {
   globalThis.localStorage.clear();
   owner.id = null;
   recorded.mockClear();
+  vi.useRealTimers();
 });
+
+const NOW = Date.UTC(2026, 11, 12);
+const DAY = 86_400_000;
+
+function v7_at(at_ms: number, tail = "00000000000a"): string {
+  const time = at_ms.toString(16).padStart(12, "0");
+
+  return `${time.slice(0, 8)}-${time.slice(8)}-7abc-8def-${tail}`;
+}
+
+function at_now(): void {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+}
 
 function sync_item_floor(at: number | null): void {
   sync_format_retirements(
@@ -200,5 +216,63 @@ describe("inbound envelope floor", () => {
     await settle_inbound_floor(0x09);
 
     expect(recorded).not.toHaveBeenCalled();
+  });
+
+  it("takes the item floor from the opened message rather than the clock", async () => {
+    at_now();
+    const opened_at = NOW - 2 * 3_600_000;
+
+    await settle_inbound_floor(0x08, v7_at(opened_at));
+
+    expect(item_floor_at()).toBe(opened_at);
+    expect(opened_below_item_floor(0x07, v7_at(opened_at + 60_000))).toBe(true);
+  });
+
+  it("limits how far back an item-bound message can move the floor", async () => {
+    at_now();
+
+    await settle_inbound_floor(0x08, v7_at(NOW - 400 * DAY));
+
+    expect(item_floor_at()).toBe(NOW - 30 * DAY);
+    expect(opened_below_item_floor(0x07, v7_at(NOW - 60 * DAY))).toBe(false);
+  });
+
+  it("refuses a later unbound body from the floor kept on this device when the switch says after_marker", async () => {
+    at_now();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "after_marker");
+
+    await settle_inbound_floor(0x08, v7_at(NOW - 10 * DAY));
+    await settle_inbound_floor(0x08, v7_at(NOW - DAY, "00000000000b"));
+
+    expect(await settle_inbound_floor(0x07, v7_at(NOW - 5 * DAY))).toBe(false);
+    expect(settle_unbound_body(v7_at(NOW - 5 * DAY, "00000000000c"))).toBe(
+      false,
+    );
+  });
+
+  it("opens and flags unbound mail newer than every item-bound message, even when the switch says always", async () => {
+    at_now();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
+
+    await settle_inbound_floor(0x08, v7_at(NOW - 10 * DAY));
+    sync_item_floor(NOW - 10 * DAY);
+
+    expect(await settle_inbound_floor(0x05, v7_at(NOW - DAY))).toBe(true);
+    expect(settle_unbound_body(v7_at(NOW - DAY, "00000000000b"))).toBe(true);
+  });
+
+  it("starts a new kept floor when the floor epoch changes", async () => {
+    at_now();
+    owner.id = "6f1c2a4e-9b3d-4c8e-a1f2-3d4e5f6a7b8c";
+
+    await settle_inbound_floor(0x08, v7_at(NOW - DAY));
+    expect(item_floor_at()).toBe(NOW - DAY);
+
+    vi.stubEnv("VITE_INBOUND_ITEM_FLOOR_EPOCH", "r2");
+    reset_kept_item_floors();
+
+    expect(item_floor_at()).toBeNull();
   });
 });

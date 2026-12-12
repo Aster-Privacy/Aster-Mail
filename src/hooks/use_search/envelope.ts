@@ -221,13 +221,20 @@ async function open_search_envelope(
     try {
       const encrypted_bytes = base64_to_array(encrypted);
       const text = new TextDecoder().decode(encrypted_bytes);
+      const floor =
+        await import("@/components/email/shared/inbound_envelope_floor");
+      const migratable = !floor.is_unbound_body_below_floor(item_id);
+
+      if (!floor.settle_unbound_body(item_id)) return null;
 
       if (!text.startsWith("-----BEGIN PGP")) {
         const parsed = drop_sender_verification(
           JSON.parse(text) as DecryptedEnvelope,
         );
 
-        schedule_legacy_envelope_migration(item_id, item_type, parsed);
+        if (migratable) {
+          schedule_legacy_envelope_migration(item_id, item_type, parsed);
+        }
 
         return parsed;
       }
@@ -254,7 +261,9 @@ async function open_search_envelope(
           JSON.parse(decrypted) as DecryptedEnvelope,
         );
 
-        schedule_legacy_envelope_migration(item_id, item_type, parsed);
+        if (migratable) {
+          schedule_legacy_envelope_migration(item_id, item_type, parsed);
+        }
 
         return parsed;
       };

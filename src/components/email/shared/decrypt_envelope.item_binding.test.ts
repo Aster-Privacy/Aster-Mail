@@ -69,7 +69,11 @@ import {
   clear_envelope_cache,
   decrypt_envelope,
 } from "@/hooks/email_list_helpers/decrypt";
-import { decrypt_envelope_for_search } from "@/hooks/use_search/envelope";
+import {
+  decrypt_envelope_for_search,
+  reset_legacy_migration_state,
+} from "@/hooks/use_search/envelope";
+import { api_client } from "@/services/api/client";
 import { clear_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { reset_vault_refresh_state } from "@/services/crypto/vault_refresh";
 import {
@@ -293,11 +297,27 @@ async function open(
 
 const item_a = v7_id(FLOOR_AT + 60_000, "00000000000a");
 const item_b = v7_id(FLOOR_AT + 120_000, "00000000000b");
+const item_late = v7_id(FLOOR_AT + 600_000, "00000000000e");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(FLOOR_AT + 86_400_000);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 async function arm_item_floor(recipient: TestIdentity): Promise<void> {
   const sealed = await seal(0x08, "armed", recipient, item_a);
 
   expect(await open(sealed, item_a)).toBe("armed");
+}
+
+async function open_later_bound_item(recipient: TestIdentity): Promise<void> {
+  const sealed = await seal(0x09, "later", recipient, item_late);
+
+  expect(await open(sealed, item_late)).toBe("later");
 }
 
 describe("inbound envelopes bound to their mail item", () => {
@@ -390,6 +410,7 @@ describe("inbound envelopes bound to their mail item", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
     await arm_item_floor(identity);
+    await open_later_bound_item(identity);
     sync_format_retirements({
       format_retirements: with_format_retired(
         {},
@@ -402,6 +423,30 @@ describe("inbound envelopes bound to their mail item", () => {
     const sealed = await seal(0x05, "refused", identity, null);
 
     expect(await open(sealed, item_b)).toBeUndefined();
+  });
+
+  it("refuses an older marker after the floor without the vault copy when the switch says after_marker", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "after_marker");
+    await arm_item_floor(identity);
+    await open_later_bound_item(identity);
+
+    const sealed = await seal(0x06, "replayed", identity, null);
+
+    expect(await open(sealed, item_b)).toBeUndefined();
+  });
+
+  it("opens and flags new mail in an older marker after the switch is turned off", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
+    await arm_item_floor(identity);
+    set_vault_item_floor();
+
+    const newer = v7_id(FLOOR_AT + 3_600_000, "00000000000f");
+    const sealed = await seal(0x05, "after rollback", identity, null);
+
+    expect(await open(sealed, newer)).toBe("after rollback");
+    expect(get_message_sender_identity(newer)).toBe("unverified");
   });
 });
 
@@ -514,6 +559,7 @@ describe("unbound bodies on messages created after the floor", () => {
       userIDs: [{ email: "owner@astermail.org" }],
       passphrase: PGP_PASSPHRASE,
       format: "armored",
+      date: new Date(FLOOR_AT - 86_400_000),
     });
 
     pgp_private = privateKey;
@@ -587,6 +633,7 @@ describe("unbound bodies on messages created after the floor", () => {
   it("refuses server-readable and PGP bodies after the floor when the switch says always", async () => {
     vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
     await set_item_floor();
+    await open_later_bound_item(identity);
     const plain = text_base64(JSON.stringify({ subject: "plain" }));
 
     expect(await decrypt_mail_envelope(plain, "", item_b)).toBeNull();
@@ -622,5 +669,66 @@ describe("unbound bodies on messages created after the floor", () => {
       )?.subject,
     ).toBe("own copy");
     expect(get_message_sender_identity(item_b)).toBeNull();
+  });
+
+  it("flags server-readable bodies in the mail list after the floor", async () => {
+    await set_item_floor();
+    clear_envelope_cache();
+    const plain = text_base64(JSON.stringify({ subject: "plain" }));
+
+    expect(
+      ((await decrypt_envelope(plain, "", item_b)) as { subject?: string })
+        ?.subject,
+    ).toBe("plain");
+    expect(get_message_sender_identity(item_b)).toBe("unverified");
+    await decrypt_envelope(plain, "", before_floor);
+    expect(get_message_sender_identity(before_floor)).toBeNull();
+  });
+
+  it("refuses server-readable bodies in the mail list and search when the switch says always", async () => {
+    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
+    await set_item_floor();
+    await open_later_bound_item(identity);
+    clear_envelope_cache();
+    const plain = text_base64(JSON.stringify({ subject: "plain" }));
+
+    expect(await decrypt_envelope(plain, "", item_b)).toBeNull();
+    expect(
+      await decrypt_envelope_for_search(plain, "", item_b, "received"),
+    ).toBeNull();
+  });
+
+  it("flags search bodies after the floor and does not reseal them", async () => {
+    await set_item_floor();
+    const put = vi.mocked(api_client.put);
+    const body = (subject: string) =>
+      text_base64(JSON.stringify({ subject, body_text: "hello" }));
+    const later = v7_id(FLOOR_AT + 240_000, "000000000011");
+    const older = v7_id(FLOOR_AT - 120_000, "000000000012");
+
+    reset_legacy_migration_state();
+    put.mockClear();
+    expect(
+      (
+        (await decrypt_envelope_for_search(
+          body("later"),
+          "",
+          later,
+          "received",
+        )) as { subject?: string } | null
+      )?.subject,
+    ).toBe("later");
+    expect(get_message_sender_identity(later)).toBe("unverified");
+    await decrypt_envelope_for_search(body("older"), "", older, "received");
+    await vi.waitFor(() =>
+      expect(put).toHaveBeenCalledWith(
+        `/mail/v1/messages/${older}/envelope-migrate`,
+        expect.anything(),
+      ),
+    );
+    expect(put).not.toHaveBeenCalledWith(
+      `/mail/v1/messages/${later}/envelope-migrate`,
+      expect.anything(),
+    );
   });
 });
