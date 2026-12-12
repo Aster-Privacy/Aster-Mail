@@ -20,7 +20,6 @@
 //
 import { on_account_keys_added } from "./account_key_events";
 import {
-  kept_contact_keys_address,
   kept_contact_keys_proven,
   note_kept_contact_keys,
 } from "./kept_contact_key_marker";
@@ -66,9 +65,13 @@ function notify(): void {
   listeners.forEach((listener) => listener());
 }
 
-function set_waiting(next: boolean, uid?: string): void {
+function set_waiting(
+  next: boolean,
+  uid?: string,
+  owner_address?: string | null,
+): void {
   const offer = next && !!uid && can_start_over_contact_keys(uid);
-  const address = next && uid ? kept_contact_keys_address(uid) : null;
+  const address = next ? (owner_address ?? waiting_address) : null;
 
   if (
     is_waiting === next &&
@@ -125,13 +128,10 @@ async function account_address(uid: string): Promise<string | null> {
   }
 }
 
-async function note_proven_owner(uid: string): Promise<void> {
+function note_proven_owner(uid: string): void {
   apply_held_vault_open_floor(uid);
   bind_contact_key_owner(uid, get_vault_from_memory());
-  note_kept_contact_keys(uid, {
-    address: await account_address(uid),
-    unproven: false,
-  });
+  note_kept_contact_keys(uid, { unproven: false });
 }
 
 async function settle_ownership(
@@ -150,7 +150,7 @@ async function settle_ownership(
   }
 
   if (vault_owner_proven(uid) && state !== "unreadable") {
-    await note_proven_owner(uid);
+    note_proven_owner(uid);
   }
 }
 
@@ -169,7 +169,10 @@ async function check_kept_contact_keys(): Promise<void> {
     if (state !== "unreadable") {
       set_waiting(false);
     } else if (!is_dismissed) {
-      set_waiting(true, uid);
+      const address = await account_address(uid);
+
+      if (session !== vault_session) return;
+      set_waiting(true, uid, address);
     }
   } catch (caught) {
     ignore_error("services/crypto/kept_contact_keys:check", caught);

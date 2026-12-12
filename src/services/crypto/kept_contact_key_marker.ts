@@ -20,11 +20,10 @@
 //
 export const KEPT_CONTACT_KEYS_PREFIX = "astermail_kept_contact_keys_";
 
-const NO_ADDRESS = "1";
+const PROVEN_MARK = "1";
 const UNPROVEN_MARK = "?";
 
 export interface KeptContactKeysNote {
-  address?: string | null;
   unproven?: boolean;
 }
 
@@ -54,19 +53,6 @@ export function kept_contact_keys_proven(user_id: string): boolean {
   }
 }
 
-export function kept_contact_keys_address(user_id: string): string | null {
-  try {
-    const stored = read_marker(user_id);
-    const address = stored?.startsWith(UNPROVEN_MARK)
-      ? stored.slice(UNPROVEN_MARK.length)
-      : stored;
-
-    return address && address !== NO_ADDRESS ? address : null;
-  } catch {
-    return null;
-  }
-}
-
 export function note_kept_contact_keys(
   user_id: string,
   note: KeptContactKeysNote = {},
@@ -75,12 +61,10 @@ export function note_kept_contact_keys(
     const stored = read_marker(user_id);
     const unproven =
       note.unproven ?? stored?.startsWith(UNPROVEN_MARK) === true;
-    const address =
-      note.address?.trim() || kept_contact_keys_address(user_id) || NO_ADDRESS;
 
     localStorage.setItem(
       marker_key(user_id),
-      `${unproven ? UNPROVEN_MARK : ""}${address}`,
+      unproven ? UNPROVEN_MARK : PROVEN_MARK,
     );
   } catch {
     return;

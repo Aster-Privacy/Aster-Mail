@@ -68,6 +68,9 @@ const names = await import("./storage_key_names");
 const pins = await import("./ratchet_identity_pin");
 const { read_safety_number_state } = await import("./safety_number_status");
 const kept = await import("./kept_contact_keys");
+const { has_kept_contact_keys, kept_contact_keys_proven } =
+  await import("./kept_contact_key_marker");
+const { wipe_all_storage } = await import("./secure_storage");
 
 const FIRST = "11111111-2222-4333-8444-555555555555";
 const SECOND = "66666666-7777-4888-8999-aaaaaaaaaaaa";
@@ -303,6 +306,63 @@ describe("a session that ends without the user's choice", () => {
     await expect_no_prompt();
   });
 });
+
+const INVOLUNTARY_SIGN_OUTS: [string, () => Promise<void>][] = [
+  [
+    "the session ends for every account on this device",
+    () =>
+      wipe_all_storage({
+        keep_encrypted_entry: names.is_contact_key_entry,
+        keep_vault_history: true,
+      }),
+  ],
+  [
+    "this account is signed out and the others stay",
+    async () => {
+      await names.delete_account_storage(FIRST);
+    },
+  ],
+];
+
+function stored_values_naming(address: string): string[] {
+  const found: string[] = [];
+
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index) ?? "";
+    const value = localStorage.getItem(key) ?? "";
+
+    if (`${key}\n${value}`.toLowerCase().includes(address)) found.push(key);
+  }
+
+  return found;
+}
+
+describe.each(INVOLUNTARY_SIGN_OUTS)(
+  "when %s without the user's choice",
+  (_name, sign_out) => {
+    it("leaves no email address in local storage and keeps the saved keys", async () => {
+      const own = await seal(vault("a", 1), "password-a");
+
+      await sign_in(FIRST, own, "password-a");
+      await pin_peer();
+      await expect_no_prompt();
+      expect(kept_contact_keys_proven(FIRST)).toBe(true);
+
+      clear_vault_from_memory();
+      await sign_out();
+      await db.idle();
+
+      expect(stored_values_naming("first@astermail.org")).toEqual([]);
+      expect(has_kept_contact_keys(FIRST)).toBe(true);
+
+      reload_page();
+      await sign_in(FIRST, own, "password-a");
+
+      expect(await pins.check_owner_key_pin(PEER, other_key)).toBe("changed");
+      await expect_no_prompt();
+    });
+  },
+);
 
 describe.each(UNOPENED)("saved keys and %s", (_name, prepare, offered) => {
   let first: SignIn;
