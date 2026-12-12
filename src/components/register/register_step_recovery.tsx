@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { RecoveryCodeList } from "@/components/common/recovery_code_list";
 import type { UseRegistrationReturn } from "@/components/register/hooks/use_registration";
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -81,31 +82,7 @@ export const RegisterStepRecoveryCodes = ({
         </div>
       )}
 
-      <Island
-        aria-label={reg.t("auth.n_recovery_codes", {
-          count: reg.recovery_codes.length,
-        })}
-        as="ol"
-        className="flex flex-col gap-1.5"
-        padding="md"
-      >
-        {reg.recovery_codes.map((code, index) => (
-          <li key={index} className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="w-7 flex-shrink-0 font-mono text-[13px] tabular-nums text-txt-muted"
-            >
-              {index + 1}.
-            </span>
-            <span
-              className="min-w-0 flex-1 select-text whitespace-nowrap font-mono text-[15px] font-medium text-txt-primary notranslate"
-              translate="no"
-            >
-              {code}
-            </span>
-          </li>
-        ))}
-      </Island>
+      <RecoveryCodeList codes={reg.recovery_codes} />
 
       <OnboardingNote
         className="mt-3"

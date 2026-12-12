@@ -1378,6 +1378,8 @@ const common_id_additional = {
     "Kode tersebut tidak dapat membuka data apa pun. Masukkan kode yang Anda simpan sebelum pengaturan ulang.",
   recover_data_partial:
     "Sebagian email lama Anda berhasil dibuka. Untuk membuka sisanya, masukkan kata sandi sebelumnya.",
+  recover_data_password_partial:
+    "Sebagian data lama Anda berhasil dibuka. Untuk membuka sisanya, coba kata sandi sebelumnya yang lain, kode pemulihan, atau file kunci.",
   recover_data_rate_limited:
     "Terlalu banyak percobaan. Tunggu 30 menit, lalu coba lagi.",
   recover_data_failed:
@@ -6478,13 +6480,13 @@ export const id: Translations = {
     mail_key_upgrade_failed:
       "Aster Mail tidak dapat menyelesaikan pembaruan pesan tersimpan Anda. Email Anda tidak berubah. Periksa koneksi, lalu coba lagi.",
     mail_key_upgrade_retry: "Coba lagi",
-    mail_key_upgrade_done_title: "Email tersimpan diperbarui",
+    mail_key_upgrade_done_title: "Sebagian email tersimpan masih terkunci",
     mail_key_upgrade_skipped: "{count} pesan belum dapat diperbarui.",
     mail_key_upgrade_skipped_one: "{count} pesan belum dapat diperbarui.",
     mail_key_upgrade_unreadable:
-      "Email tersimpan Anda sudah diperbarui. Aster Mail tidak dapat membuka {count} pesan lama dengan kunci Anda, jadi pesan tersebut tetap seperti semula.",
+      "Aster Mail memperbarui email tersimpan Anda, tetapi tidak dapat membuka {count} pesan lama dengan kunci Anda saat ini. Pesan tersebut tetap tidak berubah. Untuk membukanya, pulihkan data Anda dengan kode pemulihan, kata sandi sebelumnya, atau file kunci.",
     mail_key_upgrade_unreadable_one:
-      "Email tersimpan Anda sudah diperbarui. Aster Mail tidak dapat membuka {count} pesan lama dengan kunci Anda, jadi pesan tersebut tetap seperti semula.",
+      "Aster Mail memperbarui email tersimpan Anda, tetapi tidak dapat membuka {count} pesan lama dengan kunci Anda saat ini. Pesan tersebut tetap tidak berubah. Untuk membukanya, pulihkan data Anda dengan kode pemulihan, kata sandi sebelumnya, atau file kunci.",
     delete_folder_verification_failed:
       "Periksa kata sandi dan kode Anda, lalu coba lagi.",
     qr_code: "Kode QR",
@@ -10245,6 +10247,8 @@ export const id: Translations = {
       "Pesan dari {{email}} memakai versi enkripsi yang lebih lama. Hal ini terjadi saat mereka mengirim dari aplikasi seperti Aster Bridge. Pesan di antara Anda tetap terenkripsi end-to-end dan tetap memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, pastikan dengan orang tersebut melalui cara lain.",
     recipient_identity_downgraded:
       "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
+    repeated_delivery:
+      "Pesan ini tiba lebih dari satu kali. Jika Anda tidak mengharapkan salinan kedua, konfirmasikan dengan pengirim melalui cara lain.",
     sender_identity_unverified:
       "Pesan ini tidak dapat diverifikasi berasal dari pengirim ini. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     sender_identity_mismatch:

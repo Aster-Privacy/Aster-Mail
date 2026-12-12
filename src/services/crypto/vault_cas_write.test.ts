@@ -119,6 +119,7 @@ vi.mock("./vault_key_fingerprints", () => ({
 }));
 
 import { base64_to_array } from "./base64";
+import { DELIVERY_LOG_VAULT_LIMIT, pack_delivery_entry } from "./delivery_log";
 import { storage_key_id } from "./storage_key_ids";
 import { decrypt_vault, encrypt_vault } from "./key_manager";
 import {
@@ -189,6 +190,15 @@ async function read_server_vault(): Promise<EncryptedVault> {
     server.vault.vault_nonce,
     PASSWORD,
   );
+}
+
+function delivery_record(index: number, time: number, item = index): string {
+  return pack_delivery_entry({
+    k: `k${String(index).padStart(21, "0")}`,
+    m: `m${String(item).padStart(21, "0")}`,
+    s: "s0000001",
+    t: time,
+  });
 }
 
 describe("merge_vault_for_write", () => {
@@ -389,6 +399,56 @@ describe("merge_vault_for_write", () => {
     );
 
     expect(merged.bootstrap_replay).toEqual({ "a@example.com": record });
+  });
+
+  it("keeps both writers' delivery log entries", () => {
+    const local = stale_local_vault();
+    const merged = merge_vault_for_write(
+      { ...random_server_vault(), delivery_log: [delivery_record(1, 10)] },
+      local,
+      { ...local, delivery_log: [delivery_record(2, 12)] },
+    );
+
+    expect(merged.delivery_log).toEqual([
+      delivery_record(1, 10),
+      delivery_record(2, 12),
+    ]);
+  });
+
+  it("keeps the server delivery log when the caller has none", () => {
+    const local = stale_local_vault();
+    const server_log = [delivery_record(1, 9), delivery_record(2, 12)];
+
+    expect(
+      merge_vault_for_write(
+        { ...random_server_vault(), delivery_log: server_log },
+        local,
+        { ...local, identity_key: "identity-3" },
+      ).delivery_log,
+    ).toEqual(server_log);
+  });
+
+  it("keeps the earliest claim of an entry and stays under the vault limit", () => {
+    const local = stale_local_vault();
+    const merged = merge_vault_for_write(
+      {
+        ...random_server_vault(),
+        delivery_log: Array.from(
+          { length: DELIVERY_LOG_VAULT_LIMIT },
+          (_, index) => delivery_record(index, 100 + index),
+        ),
+      },
+      local,
+      {
+        ...local,
+        delivery_log: [delivery_record(0, 50, 7), delivery_record(1, 500, 9)],
+      },
+    );
+
+    expect(merged.delivery_log).toHaveLength(DELIVERY_LOG_VAULT_LIMIT);
+    expect(merged.delivery_log).toContain(delivery_record(0, 50, 7));
+    expect(merged.delivery_log).toContain(delivery_record(1, 101));
+    expect(merged.delivery_log).not.toContain(delivery_record(1, 500, 9));
   });
 
   it("keeps the server prekey seal key over a concurrent local one", () => {

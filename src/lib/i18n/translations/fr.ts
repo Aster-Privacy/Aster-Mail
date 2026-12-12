@@ -165,11 +165,14 @@ export const fr = {
     mail_key_upgrade_failed:
       "Aster Mail n'a pas pu terminer la mise à jour de vos messages enregistrés. Vos e-mails n'ont pas été modifiés. Vérifiez votre connexion, puis réessayez.",
     mail_key_upgrade_retry: "Réessayer",
-    mail_key_upgrade_done_title: "Courrier enregistré mis à jour",
+    mail_key_upgrade_done_title:
+      "Une partie du courrier enregistré reste verrouillée",
     mail_key_upgrade_skipped: "{count} messages n'ont pas encore pu être mis à jour.",
     mail_key_upgrade_skipped_one: "{count} message n'a pas encore pu être mis à jour.",
-    mail_key_upgrade_unreadable: "Votre courrier enregistré est à jour. Aster Mail n'a pas pu ouvrir {count} anciens messages avec vos clés, ils restent donc inchangés.",
-    mail_key_upgrade_unreadable_one: "Votre courrier enregistré est à jour. Aster Mail n'a pas pu ouvrir {count} ancien message avec vos clés, il reste donc inchangé.",
+    mail_key_upgrade_unreadable:
+      "Aster Mail a mis à jour votre courrier enregistré, mais n'a pas pu ouvrir {count} anciens messages avec vos clés actuelles. Ces messages restent inchangés. Pour les déverrouiller, récupérez vos données avec un code de récupération, un ancien mot de passe ou un fichier de clé.",
+    mail_key_upgrade_unreadable_one:
+      "Aster Mail a mis à jour votre courrier enregistré, mais n'a pas pu ouvrir {count} ancien message avec vos clés actuelles. Ce message reste inchangé. Pour le déverrouiller, récupérez vos données avec un code de récupération, un ancien mot de passe ou un fichier de clé.",
     delete_folder_verification_failed:
       "Vérifiez votre mot de passe et votre code, puis réessayez.",
     qr_code: "Code QR",
@@ -1574,6 +1577,8 @@ export const fr = {
       "Ce code n'a déverrouillé aucune donnée. Saisissez un code que vous avez enregistré avant la réinitialisation.",
     recover_data_partial:
       "Une partie de vos anciens e-mails est déverrouillée. Pour déverrouiller le reste, saisissez votre ancien mot de passe.",
+    recover_data_password_partial:
+      "Une partie de vos anciennes données est déverrouillée. Pour déverrouiller le reste, essayez un autre ancien mot de passe, un code de récupération ou un fichier de clé.",
     recover_data_rate_limited:
       "Trop de tentatives. Patientez 30 minutes, puis réessayez.",
     recover_data_failed:
@@ -10019,6 +10024,8 @@ export const fr = {
       "Les messages envoyés à {{email}} ne bénéficient plus de la protection post-quantique. Si vous ne vous y attendiez pas, confirmez-le avec cette personne par un autre moyen.",
     sender_identity_unreadable:
       "La clé de chiffrement enregistrée de cet expéditeur est illisible sur cet appareil, ce message ne peut donc pas être vérifié. Pour vérifier de nouveau ses messages, confirmez la clé avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
+    repeated_delivery:
+      "Ce message est arrivé plus d'une fois. Si vous n'attendiez pas de seconde copie, confirmez-le avec l'expéditeur par un autre moyen.",
     sender_identity_unverified:
       "Impossible de vérifier que ce message provient de cet expéditeur. Si vous ne l'attendiez pas, confirmez-le auprès de cette personne par un autre moyen.",
     sender_identity_mismatch:

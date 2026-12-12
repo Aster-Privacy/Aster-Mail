@@ -161,11 +161,14 @@ export const pl = {
     mail_key_upgrade_failed:
       "Aster Mail nie może dokończyć aktualizacji zapisanych wiadomości. Twoja poczta nie została zmieniona. Sprawdź połączenie i spróbuj ponownie.",
     mail_key_upgrade_retry: "Spróbuj ponownie",
-    mail_key_upgrade_done_title: "Zapisana poczta zaktualizowana",
+    mail_key_upgrade_done_title:
+      "Część zapisanej poczty jest nadal zablokowana",
     mail_key_upgrade_skipped: "Nie udało się jeszcze zaktualizować wiadomości: {count}.",
     mail_key_upgrade_skipped_one: "Nie udało się jeszcze zaktualizować wiadomości: {count}.",
-    mail_key_upgrade_unreadable: "Zapisana poczta jest aktualna. Aster Mail nie mógł otworzyć starszych wiadomości za pomocą Twoich kluczy, więc pozostają bez zmian: {count}.",
-    mail_key_upgrade_unreadable_one: "Zapisana poczta jest aktualna. Aster Mail nie mógł otworzyć starszych wiadomości za pomocą Twoich kluczy, więc pozostają bez zmian: {count}.",
+    mail_key_upgrade_unreadable:
+      "Aster Mail zaktualizował zapisaną pocztę, ale nie mógł otworzyć {count} starszych wiadomości przy użyciu bieżących kluczy. Te wiadomości pozostają bez zmian. Aby je odblokować, odzyskaj dane za pomocą kodu odzyskiwania, poprzedniego hasła lub pliku klucza.",
+    mail_key_upgrade_unreadable_one:
+      "Aster Mail zaktualizował zapisaną pocztę, ale nie mógł otworzyć {count} starszej wiadomości przy użyciu bieżących kluczy. Ta wiadomość pozostaje bez zmian. Aby ją odblokować, odzyskaj dane za pomocą kodu odzyskiwania, poprzedniego hasła lub pliku klucza.",
     delete_folder_verification_failed:
       "Sprawdź hasło i kod, a potem spróbuj ponownie.",
     qr_code: "Kod QR",
@@ -1574,6 +1577,8 @@ export const pl = {
       "Ten kod nie odblokował żadnych danych. Wpisz kod zapisany przed resetowaniem.",
     recover_data_partial:
       "Część wcześniejszej poczty jest odblokowana. Aby odblokować resztę, wpisz poprzednie hasło.",
+    recover_data_password_partial:
+      "Część starszych danych jest odblokowana. Aby odblokować resztę, spróbuj innego poprzedniego hasła, kodu odzyskiwania lub pliku klucza.",
     recover_data_rate_limited:
       "Zbyt wiele prób. Odczekaj 30 minut i spróbuj ponownie.",
     recover_data_failed:
@@ -10143,6 +10148,8 @@ export const pl = {
       "Wiadomości do {{email}} nie mają już ochrony postkwantowej. Jeśli tego nie oczekujesz, potwierdź to z tą osobą w inny sposób.",
     sender_identity_unreadable:
       "Zapisanego klucza szyfrowania tego nadawcy nie można odczytać na tym urządzeniu, więc tej wiadomości nie można zweryfikować. Aby ponownie weryfikować wiadomości od tej osoby, potwierdź z nią klucz w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
+    repeated_delivery:
+      "Ta wiadomość dotarła więcej niż raz. Jeśli nie spodziewasz się drugiej kopii, potwierdź ją u nadawcy w inny sposób.",
     sender_identity_unverified:
       "Nie można zweryfikować, że ta wiadomość pochodzi od tego nadawcy. Jeśli się jej nie spodziewałeś, potwierdź ją z tą osobą w inny sposób.",
     sender_identity_mismatch:

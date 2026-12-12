@@ -67,11 +67,14 @@ export const de = {
     mail_key_upgrade_failed:
       "Aster Mail konnte deine gespeicherten Nachrichten nicht vollständig aktualisieren. Deine E-Mails sind unverändert. Prüfe deine Verbindung und versuche es erneut.",
     mail_key_upgrade_retry: "Erneut versuchen",
-    mail_key_upgrade_done_title: "Gespeicherte E-Mails aktualisiert",
+    mail_key_upgrade_done_title:
+      "Einige gespeicherte E-Mails sind noch gesperrt",
     mail_key_upgrade_skipped: "{count} Nachrichten konnten noch nicht aktualisiert werden.",
     mail_key_upgrade_skipped_one: "{count} Nachricht konnte noch nicht aktualisiert werden.",
-    mail_key_upgrade_unreadable: "Ihre gespeicherten E-Mails sind aktuell. Aster Mail konnte {count} ältere Nachrichten nicht mit Ihren Schlüsseln öffnen, daher bleiben sie unverändert.",
-    mail_key_upgrade_unreadable_one: "Ihre gespeicherten E-Mails sind aktuell. Aster Mail konnte {count} ältere Nachricht nicht mit Ihren Schlüsseln öffnen, daher bleibt sie unverändert.",
+    mail_key_upgrade_unreadable:
+      "Aster Mail hat Ihre gespeicherten E-Mails aktualisiert, konnte aber {count} ältere Nachrichten mit Ihren aktuellen Schlüsseln nicht öffnen. Diese Nachrichten bleiben unverändert. Um sie zu entsperren, stellen Sie Ihre Daten mit einem Wiederherstellungscode, einem früheren Passwort oder einer Schlüsseldatei wieder her.",
+    mail_key_upgrade_unreadable_one:
+      "Aster Mail hat Ihre gespeicherten E-Mails aktualisiert, konnte aber {count} ältere Nachricht mit Ihren aktuellen Schlüsseln nicht öffnen. Diese Nachricht bleibt unverändert. Um sie zu entsperren, stellen Sie Ihre Daten mit einem Wiederherstellungscode, einem früheren Passwort oder einer Schlüsseldatei wieder her.",
     delete_folder_verification_failed:
       "Prüfen Sie Passwort und Code und versuchen Sie es erneut.",
     qr_code: "QR-Code",
@@ -1468,6 +1471,8 @@ export const de = {
       "Dieser Code hat keine Daten entsperrt. Geben Sie einen Code ein, den Sie vor der Zurücksetzung gespeichert haben.",
     recover_data_partial:
       "Ein Teil Ihrer früheren E-Mails ist entsperrt. Um den Rest zu entsperren, geben Sie Ihr vorheriges Passwort ein.",
+    recover_data_password_partial:
+      "Ein Teil Ihrer älteren Daten ist entsperrt. Um den Rest zu entsperren, versuchen Sie ein anderes früheres Passwort, einen Wiederherstellungscode oder eine Schlüsseldatei.",
     recover_data_rate_limited:
       "Zu viele Versuche. Warten Sie 30 Minuten und versuchen Sie es dann erneut.",
     recover_data_failed:
@@ -10005,6 +10010,8 @@ export const de = {
       "Nachrichten an {{email}} sind nicht mehr durch Post-Quanten-Verschlüsselung geschützt. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
     sender_identity_unreadable:
       "Der gespeicherte Verschlüsselungsschlüssel dieses Absenders kann auf diesem Gerät nicht gelesen werden, daher lässt sich diese Nachricht nicht verifizieren. Bestätigen Sie den Schlüssel auf anderem Weg mit dieser Person und wählen Sie dann „Neuem Schlüssel vertrauen“.",
+    repeated_delivery:
+      "Diese Nachricht ist mehr als einmal eingegangen. Wenn Sie keine zweite Kopie erwartet haben, lassen Sie sie sich vom Absender auf anderem Weg bestätigen.",
     sender_identity_unverified:
       "Es lässt sich nicht verifizieren, dass diese Nachricht von diesem Absender stammt. Wenn Sie sie nicht erwartet haben, bestätigen Sie sie auf anderem Weg mit dieser Person.",
     sender_identity_mismatch:

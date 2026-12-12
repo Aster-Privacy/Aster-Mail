@@ -147,11 +147,13 @@ export const pt_br = {
     mail_key_upgrade_failed:
       "O Aster Mail não conseguiu concluir a atualização das suas mensagens salvas. Seus e-mails não foram alterados. Verifique sua conexão e tente novamente.",
     mail_key_upgrade_retry: "Tentar novamente",
-    mail_key_upgrade_done_title: "E-mails salvos atualizados",
+    mail_key_upgrade_done_title: "Parte dos e-mails salvos continua bloqueada",
     mail_key_upgrade_skipped: "Ainda não foi possível atualizar {count} mensagens.",
     mail_key_upgrade_skipped_one: "Ainda não foi possível atualizar {count} mensagem.",
-    mail_key_upgrade_unreadable: "Seus e-mails salvos estão atualizados. O Aster Mail não conseguiu abrir {count} mensagens antigas com suas chaves, então elas ficam como estavam.",
-    mail_key_upgrade_unreadable_one: "Seus e-mails salvos estão atualizados. O Aster Mail não conseguiu abrir {count} mensagem antiga com suas chaves, então ela fica como estava.",
+    mail_key_upgrade_unreadable:
+      "O Aster Mail atualizou seus e-mails salvos, mas não conseguiu abrir {count} mensagens antigas com suas chaves atuais. Essas mensagens continuam iguais. Para desbloqueá-las, recupere seus dados com um código de recuperação, uma senha anterior ou um arquivo de chave.",
+    mail_key_upgrade_unreadable_one:
+      "O Aster Mail atualizou seus e-mails salvos, mas não conseguiu abrir {count} mensagem antiga com suas chaves atuais. Essa mensagem continua igual. Para desbloqueá-la, recupere seus dados com um código de recuperação, uma senha anterior ou um arquivo de chave.",
     delete_folder_verification_failed:
       "Confira sua senha e o código e tente novamente.",
     qr_code: "Código QR",
@@ -1428,6 +1430,8 @@ export const pt_br = {
       "Esse código não desbloqueou nenhum dado. Digite um código que você salvou antes da redefinição.",
     recover_data_partial:
       "Parte dos seus e-mails anteriores está desbloqueada. Para desbloquear o restante, digite sua senha anterior.",
+    recover_data_password_partial:
+      "Parte dos seus dados antigos está desbloqueada. Para desbloquear o restante, tente outra senha anterior, um código de recuperação ou um arquivo de chave.",
     recover_data_rate_limited:
       "Muitas tentativas. Aguarde 30 minutos e tente novamente.",
     recover_data_failed:
@@ -9948,6 +9952,8 @@ export const pt_br = {
       "As mensagens para {{email}} já não contam com proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
     sender_identity_unreadable:
       "A chave de criptografia salva deste remetente não pode ser lida neste dispositivo, então esta mensagem não pode ser verificada. Para voltar a verificar as mensagens dessa pessoa, confirme a chave com ela por outro meio e escolha Confiar na nova chave.",
+    repeated_delivery:
+      "Esta mensagem chegou mais de uma vez. Se você não esperava uma segunda cópia, confirme com o remetente de outra forma.",
     sender_identity_unverified:
       "Não é possível verificar se esta mensagem veio deste remetente. Se você não a esperava, confirme com essa pessoa por outro meio.",
     sender_identity_mismatch:

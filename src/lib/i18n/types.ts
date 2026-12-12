@@ -2599,6 +2599,7 @@ export interface CommonTranslations {
   recover_data_code_description: string;
   recover_data_code_no_match: string;
   recover_data_partial: string;
+  recover_data_password_partial: string;
   recover_data_rate_limited: string;
   recover_data_failed: string;
   recover_data_key_file_label: string;
@@ -9066,6 +9067,7 @@ export interface MailTranslations {
   recipient_handshake_older_opening: string;
   recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
+  repeated_delivery: string;
   sender_identity_unverified: string;
   sender_identity_mismatch: string;
   recipient_identity_changed: string;

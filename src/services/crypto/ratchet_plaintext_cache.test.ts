@@ -52,7 +52,10 @@ vi.mock("@/services/account_manager", () => ({
 }));
 
 import {
+  get_authenticated_ratchet_plaintext,
+  get_cached_ratchet_delivery,
   get_cached_ratchet_plaintext,
+  get_cached_ratchet_sender_key,
   is_cached_plaintext_foreign,
   mark_cached_downgraded,
   read_cached_opening,
@@ -69,6 +72,7 @@ import {
   mark_unauthenticated_plaintext,
   mark_unconfirmed_sender_plaintext,
 } from "./ratchet_verification_status";
+import { bind_delivery } from "./delivery_log";
 import { scoped_storage_name } from "@/services/crypto/storage_key_names";
 
 const HOUR = 60 * 60 * 1000;
@@ -310,7 +314,9 @@ describe("ratchet plaintext cache sender binding", () => {
     await set_cached_ratchet_plaintext("k1", "checked body", false, ALICE);
     clear_ratchet_verification_status();
 
-    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("checked body");
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe(
+      "checked body",
+    );
     expect(is_unconfirmed_sender_plaintext("checked body")).toBe(false);
   });
 
@@ -427,5 +433,126 @@ describe("ratchet plaintext cache sender binding", () => {
     );
 
     expect((await read_cached_opening("k1", ALICE))?.sent_at).toBeUndefined();
+  });
+});
+
+describe("ratchet plaintext cache sealed bytes binding", () => {
+  const ALICE = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+  const SEALED = { nonce: btoa("nonce-one"), ciphertext: btoa("sealed-one") };
+  const SWAPPED = { nonce: btoa("nonce-one"), ciphertext: btoa("sealed-two") };
+
+  beforeEach(() => {
+    h.store.clear();
+    h.state.uid = "acct-a";
+    clear_ratchet_verification_status();
+  });
+
+  it("returns kept text only for the sealed bytes it was opened from", async () => {
+    const bound = await bind_delivery(ALICE, SEALED);
+    const swapped = await bind_delivery(ALICE, SWAPPED);
+
+    expect(bound.delivery).toBeTruthy();
+    expect(swapped.delivery).not.toBe(bound.delivery);
+
+    await set_cached_ratchet_plaintext("k1", "real body", false, bound);
+
+    expect(await get_cached_ratchet_plaintext("k1", bound)).toBe("real body");
+    expect(await get_cached_ratchet_plaintext("k1", swapped)).toBeNull();
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("real body");
+    expect(await get_cached_ratchet_delivery("k1", ALICE)).toBe(bound.delivery);
+  });
+
+  it("keeps the sealed bytes binding when the text is written again without one", async () => {
+    const bound = await bind_delivery(ALICE, SEALED);
+
+    await set_cached_ratchet_plaintext("k1", "real body", false, bound);
+    await set_cached_ratchet_plaintext("k1", "real body", false, ALICE);
+
+    expect(await get_cached_ratchet_delivery("k1", ALICE)).toBe(bound.delivery);
+  });
+
+  it("gives an older entry no sealed bytes binding and never adds one from a later read", async () => {
+    await set_cached_ratchet_plaintext("k1", "older body", false, ALICE);
+
+    const swapped = await bind_delivery(ALICE, SWAPPED);
+
+    expect(await get_cached_ratchet_plaintext("k1", swapped)).toBe(
+      "older body",
+    );
+    expect(await get_cached_ratchet_delivery("k1", ALICE)).toBeNull();
+  });
+
+  it("stores no sealed bytes binding for unauthenticated text", async () => {
+    const bound = await bind_delivery(ALICE, SEALED);
+
+    await set_cached_ratchet_plaintext("k1", "legacy body", true, bound);
+
+    expect(await get_cached_ratchet_delivery("k1", ALICE)).toBeNull();
+  });
+
+  it("keeps the stored sender key when the text is written again without one", async () => {
+    const bound = await bind_delivery(ALICE, SEALED);
+
+    await set_cached_ratchet_plaintext(
+      "k1",
+      "real body",
+      false,
+      bound,
+      false,
+      "sender-key",
+    );
+    await set_cached_ratchet_plaintext("k1", "real body", false, ALICE);
+
+    expect(await get_cached_ratchet_sender_key("k1", ALICE)).toBe("sender-key");
+    expect(await get_cached_ratchet_delivery("k1", ALICE)).toBe(bound.delivery);
+  });
+
+  it("keeps authenticated text when unverified text is written for the same item", async () => {
+    const bound = await bind_delivery(ALICE, SEALED);
+    const swapped = await bind_delivery(ALICE, SWAPPED);
+
+    await set_cached_ratchet_plaintext(
+      "k1",
+      "real body",
+      false,
+      bound,
+      false,
+      "sender-key",
+    );
+    await set_cached_ratchet_plaintext("k1", "forged body", true, swapped);
+    await set_cached_ratchet_plaintext("k1", "forged body", true, ALICE);
+
+    for (const binding of [bound, ALICE]) {
+      const text = await get_cached_ratchet_plaintext("k1", binding);
+
+      expect(text).toBe("real body");
+      expect(is_unauthenticated_plaintext(text, "k1")).toBe(false);
+    }
+
+    expect(await get_cached_ratchet_delivery("k1", ALICE)).toBe(bound.delivery);
+    expect(await get_cached_ratchet_sender_key("k1", ALICE)).toBe("sender-key");
+  });
+
+  it("still replaces unverified text with newer unverified text", async () => {
+    await set_cached_ratchet_plaintext("k1", "first body", true, ALICE);
+    await set_cached_ratchet_plaintext("k1", "second body", true, ALICE);
+
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("second body");
+  });
+
+  it("returns kept text for other sealed bytes only when it is authenticated", async () => {
+    const bound = await bind_delivery(ALICE, SEALED);
+    const swapped = await bind_delivery(ALICE, SWAPPED);
+    const bob = { sender: "bob@astermail.org", conversation_id: "conv-b" };
+
+    await set_cached_ratchet_plaintext("k1", "real body", false, bound);
+    await set_cached_ratchet_plaintext("k2", "unverified body", true, ALICE);
+
+    expect(await get_authenticated_ratchet_plaintext("k1", swapped)).toBe(
+      "real body",
+    );
+    expect(await get_authenticated_ratchet_plaintext("k1", bob)).toBeNull();
+    expect(await get_authenticated_ratchet_plaintext("k2", ALICE)).toBeNull();
+    expect(await get_authenticated_ratchet_plaintext("k3", ALICE)).toBeNull();
   });
 });

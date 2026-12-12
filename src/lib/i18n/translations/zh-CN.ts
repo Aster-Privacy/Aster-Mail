@@ -181,9 +181,10 @@ export const zh_CN = {
     mail_key_upgrade_progress: "已检查 {count} 封邮件",
     mail_key_upgrade_failed: "Aster Mail 未能完成已保存邮件的更新。你的邮件没有任何改动。请检查网络连接，然后重试。",
     mail_key_upgrade_retry: "重试",
-    mail_key_upgrade_done_title: "已保存的邮件已更新",
+    mail_key_upgrade_done_title: "部分已保存的邮件仍处于锁定状态",
     mail_key_upgrade_skipped: "还有 {count} 封邮件未能更新。",
-    mail_key_upgrade_unreadable: "已保存的邮件已是最新。Aster Mail 无法用你的密钥打开 {count} 封较早的邮件，因此这些邮件保持原样。",
+    mail_key_upgrade_unreadable:
+      "Aster Mail 已更新你保存的邮件，但无法用你当前的密钥打开 {count} 封较早的邮件。这些邮件保持不变。要解锁它们，请使用恢复代码、以前的密码或密钥文件恢复你的数据。",
     delete_folder_verification_failed: "请检查密码和验证码，然后重试。",
     qr_code: "二维码",
     profile_picture_removed: "头像已移除",
@@ -1321,6 +1322,8 @@ export const zh_CN = {
       "该代码未解锁任何数据。请输入您在重置前保存的代码。",
     recover_data_partial:
       "您之前的部分邮件已解锁。要解锁其余邮件，请输入先前的密码。",
+    recover_data_password_partial:
+      "你的部分较早数据已解锁。要解锁其余数据，请尝试其他以前的密码、恢复代码或密钥文件。",
     recover_data_rate_limited: "尝试次数过多。请等待 30 分钟后重试。",
     recover_data_failed: "部分数据无法解锁。请检查网络连接后重试。",
     recover_data_key_file_label: "密钥文件",
@@ -8834,6 +8837,8 @@ export const zh_CN = {
       "发送给 {{email}} 的邮件不再受后量子保护。如果这不在您的预期之内，请通过其他方式向对方确认。",
     sender_identity_unreadable:
       "此设备无法读取此发件人的已保存加密密钥，因此无法验证此邮件。要重新验证对方的邮件，请通过其他方式与对方确认密钥，然后选择“信任新密钥”。",
+    repeated_delivery:
+      "这封邮件已送达多次。如果你没有预料到会收到第二份，请通过其他方式向发件人确认。",
     sender_identity_unverified:
       "无法验证此邮件是否来自该发件人。如果你没有预料到这封邮件，请通过其他方式与对方确认。",
     sender_identity_mismatch:

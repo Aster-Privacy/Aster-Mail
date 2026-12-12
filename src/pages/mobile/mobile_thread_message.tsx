@@ -76,6 +76,7 @@ import {
 } from "@/utils/attachment_download";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { SenderTrustBanner } from "@/components/email/banners/sender_trust_banner";
+import { RepeatedDeliveryNotice } from "@/components/email/banners/repeated_delivery_notice";
 import {
   trusted_sender_name,
   use_sender_trust,
@@ -745,6 +746,7 @@ function MobileThreadMessageContent({
       </div>
 
       <SenderTrustBanner className="mx-4 mb-3" trust={sender_trust} />
+      <RepeatedDeliveryNotice className="mx-4 mb-3" message_id={message.id} />
 
       <div className={`overflow-hidden ${is_system ? "pt-2 pb-1" : ""}`}>
         {password_protected ? (

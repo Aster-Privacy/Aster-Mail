@@ -45,13 +45,13 @@ import {
   resolve_pq_identity_secret,
 } from "./ratchet_keys";
 import {
-  get_cached_ratchet_plaintext,
   get_cached_ratchet_sender_key,
   mark_cached_downgraded,
   read_cached_opening,
   set_cached_ratchet_plaintext,
   type PlaintextBinding,
 } from "./ratchet_plaintext_cache";
+import { plaintext_cache_reader } from "./ratchet_cache_reader";
 import { detect_identity_pin_drift } from "./ratchet_prekey_bundle";
 import {
   first_contact_standing,
@@ -62,6 +62,8 @@ import {
   read_peer_downgrade_floor,
 } from "./ratchet_identity_pin";
 import { is_owner_pin_satisfied } from "./owner_pin_gate";
+import { delivered, track_delivery } from "./ratchet_repeated_delivery";
+import { bind_delivery } from "./delivery_log";
 import {
   record_bound_opening,
   settle_answered_floor,
@@ -359,6 +361,7 @@ interface RatchetSessionPlaintext {
   key_standing?: SenderKeyStanding;
   session_bound?: boolean;
   session_created_at?: number;
+  lane?: boolean;
 }
 
 async function sender_continuity(
@@ -598,45 +601,30 @@ async function attempt_ratchet_decrypt(
     : undefined;
   const conversation_id = await derive_conversation_id(our_email, sender_email);
   const binding: PlaintextBinding = { sender: sender_email, conversation_id };
+  const bound = await bind_delivery(binding, data);
 
-  if (dedupe_key) {
-    const cached = await get_cached_ratchet_plaintext(dedupe_key, binding);
+  const from_cache = plaintext_cache_reader(dedupe_key, bound, (cached, key) =>
+    settle_cached_plaintext(
+      our_email,
+      account_email,
+      data,
+      cached,
+      key,
+      message_id,
+      sender_email,
+      vault,
+      binding,
+      sent_at,
+    ),
+  );
+  const early = await from_cache();
 
-    if (cached !== null) {
-      return settle_cached_plaintext(
-        our_email,
-        account_email,
-        data,
-        cached,
-        dedupe_key,
-        message_id,
-        sender_email,
-        vault,
-        binding,
-        sent_at,
-      );
-    }
-  }
+  if (early !== null) return early;
 
   return run_serialized_for_conversation(conversation_id, async () => {
-    if (dedupe_key) {
-      const cached = await get_cached_ratchet_plaintext(dedupe_key, binding);
+    const settled = await from_cache();
 
-      if (cached !== null) {
-        return settle_cached_plaintext(
-          our_email,
-          account_email,
-          data,
-          cached,
-          dedupe_key,
-          message_id,
-          sender_email,
-          vault,
-          binding,
-          sent_at,
-        );
-      }
-    }
+    if (settled !== null) return settled;
 
     let decrypted: RatchetSessionPlaintext | null = null;
     let decrypt_error: unknown = null;
@@ -676,9 +664,6 @@ async function attempt_ratchet_decrypt(
 
     if (decrypted !== null) {
       forget_skip_limited_conversation(conversation_id);
-    }
-
-    if (decrypted !== null) {
       let plaintext = decrypted.plaintext;
       const lane_plaintext = is_unauthenticated_plaintext(plaintext);
       const bound_identity_key = lane_plaintext
@@ -759,6 +744,10 @@ async function attempt_ratchet_decrypt(
         record_peer_identity_event(sender_email, "unreadable");
 
       if (dedupe_key && lane_plaintext) {
+        const kept = await from_cache(true);
+
+        if (kept) return kept;
+
         plaintext = await prefer_escrowed_plaintext(
           plaintext,
           dedupe_key,
@@ -858,7 +847,7 @@ async function attempt_ratchet_decrypt(
           dedupe_key,
           plaintext,
           false,
-          binding,
+          decrypted.lane ? binding : bound,
           unconfirmed_sender,
           identity_key,
           opening,
@@ -901,6 +890,10 @@ async function attempt_ratchet_decrypt(
       );
 
       if (escrowed !== null) {
+        const kept = escrowed.verified ? null : await from_cache(true);
+
+        if (kept) return kept;
+
         const escrowed_standing: OpeningStanding = escrowed.downgraded
           ? "downgraded"
           : await judge_opening(
@@ -968,8 +961,9 @@ export async function decrypt_ratchet_message(
 
   const our_match = resolve_recipient_data(our_email, envelope);
   const our_data = our_match?.data ?? null;
+  const attempt = track_delivery(attempt_ratchet_decrypt);
 
-  const primary = await attempt_ratchet_decrypt(
+  const primary = await attempt(
     our_match?.address ?? our_email,
     our_email,
     sender_email,
@@ -980,14 +974,14 @@ export async function decrypt_ratchet_message(
     sent_at,
   );
 
-  if (primary.plaintext !== null) return primary.plaintext;
+  if (primary.plaintext !== null) return delivered(primary);
   if (is_terminal_refusal(primary.error)) throw primary.error;
 
   if (!our_data && sender_email.toLowerCase() !== our_email.toLowerCase()) {
     const alias_self_match = resolve_recipient_data(sender_email, envelope);
 
     if (alias_self_match) {
-      const fallback = await attempt_ratchet_decrypt(
+      const fallback = await attempt(
         alias_self_match.address,
         our_email,
         sender_email,
@@ -998,7 +992,7 @@ export async function decrypt_ratchet_message(
         sent_at,
       );
 
-      if (fallback.plaintext !== null) return fallback.plaintext;
+      if (fallback.plaintext !== null) return delivered(fallback);
       if (is_terminal_refusal(fallback.error)) {
         throw fallback.error;
       }
@@ -1016,7 +1010,7 @@ export async function decrypt_ratchet_message(
       if (!alias_data) continue;
 
       try {
-        const alias_attempt = await attempt_ratchet_decrypt(
+        const alias_attempt = await attempt(
           address,
           our_email,
           sender_email,
@@ -1027,7 +1021,7 @@ export async function decrypt_ratchet_message(
           sent_at,
         );
 
-        if (alias_attempt.plaintext !== null) return alias_attempt.plaintext;
+        if (alias_attempt.plaintext !== null) return delivered(alias_attempt);
         if (is_terminal_refusal(alias_attempt.error)) {
           throw alias_attempt.error;
         }
@@ -2312,6 +2306,7 @@ async function trusted_lane_plaintext(
     weak_bootstrap: false,
     account_unbound,
     first_contact: false,
+    lane: true,
     ...(unconfirmed_key ? { key_standing } : {}),
   };
 }

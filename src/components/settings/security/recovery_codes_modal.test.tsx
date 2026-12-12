@@ -285,7 +285,7 @@ function has_button(label: string): boolean {
 }
 
 function shown_codes(): string[] {
-  return Array.from(container.querySelectorAll(".font-mono")).map(
+  return Array.from(container.querySelectorAll('[data-testid="recovery-code"]')).map(
     (el) => el.textContent?.trim() ?? "",
   );
 }
@@ -446,7 +446,7 @@ describe("RecoveryCodesModal", () => {
     await submit_password("settings.recovery_codes_regenerate");
     await wait_until(() => mocked_save.mock.calls.length === 1);
     await wait_until(
-      () => container.querySelectorAll(".font-mono").length === 10,
+      () => container.querySelectorAll('[data-testid="recovery-code"]').length === 10,
     );
 
     expect(mocked_step_up).toHaveBeenCalledWith(
@@ -468,7 +468,7 @@ describe("RecoveryCodesModal", () => {
     expect(api_client.put).not.toHaveBeenCalled();
 
     const shown_codes = Array.from(
-      container.querySelectorAll(".font-mono"),
+      container.querySelectorAll('[data-testid="recovery-code"]'),
     ).map((el) => el.textContent?.trim() ?? "");
 
     for (const code of shown_codes) {
@@ -526,7 +526,7 @@ describe("RecoveryCodesModal", () => {
 
     await submit_password("settings.recovery_codes_regenerate");
     await wait_until(
-      () => container.querySelectorAll(".font-mono").length === 10,
+      () => container.querySelectorAll('[data-testid="recovery-code"]').length === 10,
     );
 
     expect(mocked_save).toHaveBeenCalledTimes(2);
@@ -571,7 +571,7 @@ describe("RecoveryCodesModal", () => {
     );
 
     expect(mocked_save).toHaveBeenCalledTimes(4);
-    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-testid="recovery-code"]')).toHaveLength(0);
   });
 
   it("does not save when the step-up fails", async () => {
@@ -694,10 +694,10 @@ describe("RecoveryCodesModal", () => {
 
     await submit_password("settings.recovery_codes_show");
     await wait_until(
-      () => container.querySelectorAll(".font-mono").length === 2,
+      () => container.querySelectorAll('[data-testid="recovery-code"]').length === 2,
     );
 
-    const rendered = Array.from(container.querySelectorAll(".font-mono"));
+    const rendered = Array.from(container.querySelectorAll('[data-testid="recovery-code"]'));
 
     expect(mocked_save).not.toHaveBeenCalled();
     expect(rendered[0].className).not.toContain("line-through");
@@ -907,7 +907,7 @@ describe("RecoveryCodesModal", () => {
 
     await submit_password("settings.recovery_codes_regenerate");
     await wait_until(
-      () => container.querySelectorAll(".font-mono").length === 10,
+      () => container.querySelectorAll('[data-testid="recovery-code"]').length === 10,
     );
 
     expect(mocked_step_up).toHaveBeenCalledTimes(1);
@@ -965,7 +965,7 @@ describe("RecoveryCodesModal", () => {
 
     expect(mocked_save).toHaveBeenCalledTimes(2);
     expect(mocked_store_vault).not.toHaveBeenCalled();
-    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-testid="recovery-code"]')).toHaveLength(0);
   });
 
   it("sends the archived key set move with the new codes", async () => {
@@ -1288,7 +1288,7 @@ describe("RecoveryCodesModal", () => {
 
     expect(mocked_save).toHaveBeenCalledTimes(2);
     expect(mocked_store_vault).not.toHaveBeenCalled();
-    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-testid="recovery-code"]')).toHaveLength(0);
   });
 
   it("says the backup is ahead when a second refusal reports a floor out of reach", async () => {
@@ -1332,7 +1332,7 @@ describe("RecoveryCodesModal", () => {
     expect(mocked_save).toHaveBeenCalledTimes(2);
     expect(mocked_store_vault).not.toHaveBeenCalled();
     expect(read_recovery_backup_floor("user-1")).toBe(3000);
-    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-testid="recovery-code"]')).toHaveLength(0);
   });
 
   it("shows a save error when a second refusal reports a floor within reach", async () => {
@@ -1379,7 +1379,7 @@ describe("RecoveryCodesModal", () => {
     );
     expect(mocked_store_vault).not.toHaveBeenCalled();
     expect(read_recovery_backup_floor("user-1")).toBe(3000);
-    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-testid="recovery-code"]')).toHaveLength(0);
   });
 
   it("does not say the backup is ahead when the server floor is out of range", async () => {
@@ -1426,7 +1426,7 @@ describe("RecoveryCodesModal", () => {
     );
     expect(mocked_store_vault).not.toHaveBeenCalled();
     expect(read_recovery_backup_floor("user-1")).toBe(3000);
-    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-testid="recovery-code"]')).toHaveLength(0);
   });
 
   it("reads a too-far floor from details and says the backup is ahead", async () => {
@@ -1464,7 +1464,7 @@ describe("RecoveryCodesModal", () => {
       "previous_backup_generation",
     );
     expect(read_recovery_backup_floor("user-1")).toBe(3000);
-    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-testid="recovery-code"]')).toHaveLength(0);
   });
 
   it("shows a save error when the server floor leaves no usable generation", async () => {
@@ -1500,7 +1500,7 @@ describe("RecoveryCodesModal", () => {
       (container.querySelector("#codes-current-password") as HTMLInputElement)
         .disabled,
     ).toBe(false);
-    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-testid="recovery-code"]')).toHaveLength(0);
   });
 
   it("rebases a refused backup on the floor the server reports", async () => {
@@ -1580,7 +1580,7 @@ describe("RecoveryCodesModal", () => {
 
     expect(mocked_save).toHaveBeenCalledTimes(1);
     expect(read_recovery_backup_floor("user-1")).toBe(3000);
-    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-testid="recovery-code"]')).toHaveLength(0);
   });
 
   it("stops when a step refusal carries no server floor", async () => {
@@ -1615,7 +1615,7 @@ describe("RecoveryCodesModal", () => {
 
     expect(mocked_save).toHaveBeenCalledTimes(1);
     expect(read_recovery_backup_floor("user-1")).toBe(3000);
-    expect(container.querySelectorAll(".font-mono")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-testid="recovery-code"]')).toHaveLength(0);
   });
 
   it("builds the new shares with the share options the server reports", async () => {

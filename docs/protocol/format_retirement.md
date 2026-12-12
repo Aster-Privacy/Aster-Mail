@@ -38,8 +38,6 @@ Each class has one switch, which takes one of three values:
 
 On web, the switches live in `src/services/format_retirement/switches.ts` as `FORMAT_REFUSAL_DEFAULTS`. You can override a switch at build time with `VITE_FORMAT_REFUSAL_<CLASS_ID_UPPERCASE>`. The older `VITE_REFUSE_UNBOUND_STORED_DATA=true` still means `always` for the five stored unbound classes: `escrow_unbound`, `recovery_lane_unbound`, `recovery_escrow_legacy`, `ratchet_unbound`, and `device_snapshot_unbound`. Every refusal check goes through `is_format_refused(class)` in `record.ts`.
 
-| Class | Default | Reason |
-|---|---|---|
 Every class defaults to `after_marker`, so nothing is refused until a marker for that class is in the account's record.
 
 | Class | Default | Marker written by |

@@ -152,11 +152,13 @@ export const tr = {
     mail_key_upgrade_failed:
       "Aster Mail kayıtlı iletilerinizin güncellenmesini tamamlayamadı. E-postalarınız değişmedi. Bağlantınızı kontrol edip yeniden deneyin.",
     mail_key_upgrade_retry: "Yeniden dene",
-    mail_key_upgrade_done_title: "Kayıtlı postalar güncellendi",
+    mail_key_upgrade_done_title: "Kayıtlı postaların bir kısmı hâlâ kilitli",
     mail_key_upgrade_skipped: "{count} ileti henüz güncellenemedi.",
     mail_key_upgrade_skipped_one: "{count} ileti henüz güncellenemedi.",
-    mail_key_upgrade_unreadable: "Kayıtlı postalarınız güncel. Aster Mail {count} eski iletiyi anahtarlarınızla açamadı, bu nedenle bunlar olduğu gibi kalıyor.",
-    mail_key_upgrade_unreadable_one: "Kayıtlı postalarınız güncel. Aster Mail {count} eski iletiyi anahtarlarınızla açamadı, bu nedenle bu ileti olduğu gibi kalıyor.",
+    mail_key_upgrade_unreadable:
+      "Aster Mail kayıtlı postalarınızı güncelledi ancak {count} eski iletiyi mevcut anahtarlarınızla açamadı. Bu iletiler değişmeden kalır. Kilidini açmak için verilerinizi bir kurtarma kodu, önceki bir parola veya bir anahtar dosyasıyla kurtarın.",
+    mail_key_upgrade_unreadable_one:
+      "Aster Mail kayıtlı postalarınızı güncelledi ancak {count} eski iletiyi mevcut anahtarlarınızla açamadı. Bu ileti değişmeden kalır. Kilidini açmak için verilerinizi bir kurtarma kodu, önceki bir parola veya bir anahtar dosyasıyla kurtarın.",
     delete_folder_verification_failed:
       "Parolanızı ve kodunuzu kontrol edip yeniden deneyin.",
     qr_code: "QR kodu",
@@ -1535,6 +1537,8 @@ export const tr = {
       "Bu kod hiçbir verinin kilidini açmadı. Sıfırlamadan önce kaydettiğiniz bir kod girin.",
     recover_data_partial:
       "Önceki postalarınızın bir kısmının kilidi açıldı. Kalanının kilidini açmak için önceki parolanızı girin.",
+    recover_data_password_partial:
+      "Eski verilerinizin bir kısmının kilidi açıldı. Kalanının kilidini açmak için önceki başka bir parolayı, bir kurtarma kodunu veya bir anahtar dosyasını deneyin.",
     recover_data_rate_limited:
       "Çok fazla deneme yapıldı. 30 dakika bekleyip tekrar deneyin.",
     recover_data_failed:
@@ -9812,6 +9816,8 @@ export const tr = {
       "{{email}} adresine giden mesajlar artık kuantum sonrası korumaya sahip değil. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
     sender_identity_unreadable:
       "Bu gönderenin kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden bu ileti doğrulanamıyor. İletilerini yeniden doğrulamak için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    repeated_delivery:
+      "Bu ileti birden fazla kez ulaştı. İkinci bir kopya beklemiyorsanız göndericiyle başka bir yoldan doğrulayın.",
     sender_identity_unverified:
       "Bu iletinin bu göndericiden geldiği doğrulanamıyor. Beklemiyorsanız bunu kişiyle başka bir yoldan teyit edin.",
     sender_identity_mismatch:
