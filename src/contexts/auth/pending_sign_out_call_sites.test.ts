@@ -153,9 +153,7 @@ describe("contact key call sites", () => {
       expect(count_in(body_of(source, start, end)), start).toBe(expected);
     }
 
-    expect(pending).toContain(
-      "erase_contact_keys: boolean = vault_owner_proven(account_id),",
-    );
+    expect(pending).toContain("erase_contact_keys: boolean = true,");
     expect(
       body_of(
         pending,
@@ -166,7 +164,7 @@ describe("contact key call sites", () => {
       "clear_signed_out_account_caches(account_id, { erase_contact_keys })",
     );
     expect(bridge).toContain(
-      "await remove_account(account.id, {\n    erase_contact_keys: vault_owner_proven(account.id),\n  })",
+      "await remove_account(account.id, {\n    erase_contact_keys: true,\n  })",
     );
     expect(bridge).toContain(
       "await purge_all_local_data({ erase_contact_keys: true })",
@@ -179,7 +177,7 @@ describe("contact key call sites", () => {
   it("keeps them everywhere else", () => {
     expect(count_in(provider)).toBe(2);
     expect(count_in(pending)).toBe(1);
-    expect(count_in(bridge)).toBe(1);
+    expect(count_in(bridge)).toBe(2);
     expect(count_in(account_state)).toBe(2);
     expect(
       account_state.indexOf("const result = await storage_remove_account("),

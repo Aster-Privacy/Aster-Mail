@@ -1501,8 +1501,6 @@ export const tr = {
       "Aster Mail kayıtlı kişi anahtarlarınızı açamıyor",
     saved_contact_keys_body:
       "Kişileriniz için kaydedilen anahtarlar hâlâ bu cihazda, ancak bu oturum onları açamıyor. Anahtarlar açılana kadar hiçbir kişi doğrulanmış olarak görünmez ve Aster kişilerine ileti gönderemezsiniz.",
-    saved_contact_keys_keep_note:
-      "Anahtarları saklarsanız Aster Mail bir sonraki açılışta yeniden dener. Oturumu kapatırsanız kayıtlı anahtarlar silinir.",
     saved_contact_keys_start_over_note:
       "Baştan başlarsanız kayıtlı anahtarlar bu cihazdan silinir ve kişilerinizi yeniden doğrulamanız gerekir.",
     saved_contact_keys_keep: "Anahtarları sakla",
@@ -1511,7 +1509,7 @@ export const tr = {
     saved_contact_keys_retry_note:
       "Anahtarları tutarsanız Aster Mail bir sonraki açılışta yeniden dener.",
     saved_contact_keys_not_you_note:
-      "Parolanızı sıfırlamadıysanız kayıtlı anahtarları tutun ve oturumu kapatın.",
+      "Parolanızı sıfırlamadıysanız kayıtlı anahtarları tutun. Bu hesaptan çıkış yaparsanız anahtarlar bu cihazdan silinir.",
     saved_contact_keys_remove_note:
       "Bu anahtarları artık kullanmamak için bu hesabı bu cihazdan kaldırın. Hesabı kaldırmak kayıtlı anahtarlarını siler.",
     external_account_health_banner_reauth:

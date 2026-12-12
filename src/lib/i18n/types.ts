@@ -2576,7 +2576,6 @@ export interface CommonTranslations {
   locked_data_banner_dismiss: string;
   saved_contact_keys_title: string;
   saved_contact_keys_body: string;
-  saved_contact_keys_keep_note: string;
   saved_contact_keys_start_over_note: string;
   saved_contact_keys_keep: string;
   saved_contact_keys_start_over: string;

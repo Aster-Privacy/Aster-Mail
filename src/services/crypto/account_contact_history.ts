@@ -47,6 +47,29 @@ export function is_account_contact_history_key(
   );
 }
 
+const ACCOUNT_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function stored_contact_history_owners(): string[] {
+  const owners = new Set<string>();
+
+  try {
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      const prefix = key
+        ? CONTACT_HISTORY_PREFIXES.find((entry) => key.startsWith(entry))
+        : undefined;
+      const owner = key && prefix ? key.slice(prefix.length) : "";
+
+      if (ACCOUNT_ID.test(owner)) owners.add(owner);
+    }
+  } catch {
+    return [...owners];
+  }
+
+  return [...owners];
+}
+
 export function erase_account_contact_history(
   user_id: string,
   options: { keep_open_floor?: boolean } = {},

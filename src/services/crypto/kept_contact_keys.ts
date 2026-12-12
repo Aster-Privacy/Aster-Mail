@@ -25,6 +25,11 @@ import {
   note_kept_contact_keys,
 } from "./kept_contact_key_marker";
 import {
+  bind_contact_key_owner,
+  contact_key_owner_bound,
+} from "./kept_contact_key_owner";
+import {
+  get_vault_from_memory,
   get_vault_owner_id,
   on_keys_ready,
   on_vault_cleared,
@@ -122,6 +127,7 @@ async function account_address(uid: string): Promise<string | null> {
 
 async function note_proven_owner(uid: string): Promise<void> {
   apply_held_vault_open_floor(uid);
+  bind_contact_key_owner(uid, get_vault_from_memory());
   note_kept_contact_keys(uid, {
     address: await account_address(uid),
     unproven: false,
@@ -135,7 +141,8 @@ async function settle_ownership(
   if (
     state === "readable" &&
     !name_key_created_here(uid) &&
-    kept_contact_keys_proven(uid)
+    kept_contact_keys_proven(uid) &&
+    contact_key_owner_bound(uid, get_vault_from_memory())
   ) {
     if (!apply_pending_recovery(uid)) confirm_vault_owner(uid);
   } else if (state === "absent" && has_pending_recovery(uid)) {

@@ -124,6 +124,7 @@ vi.mock("@/services/calendar/sync_store", () => stub_module());
 import { purge_all_local_data } from "./purge_local_data";
 
 import { VAULT_HISTORY_KEY_PREFIXES } from "@/services/crypto/vault_generation";
+import { read_pending_contact_cleanup } from "@/services/crypto/pending_contact_cleanup";
 
 const STORED_KEYS = [
   "search_index_account-1",
@@ -164,6 +165,7 @@ describe("purge_all_local_data search snapshots", () => {
   beforeEach(() => {
     wipe_all_storage.mockClear();
     clear_search_index.mockClear();
+    localStorage.clear();
   });
 
   it("keeps the signed-in account's search snapshots when asked", async () => {
@@ -217,5 +219,37 @@ describe("purge_all_local_data search snapshots", () => {
       "search_index_account-1_grams_2",
     ]);
     expect(keeps_history_of(ACCOUNT).some(Boolean)).toBe(false);
+  });
+
+  it("erases every account on the device when the user signs out of all of them", async () => {
+    await purge_all_local_data({ erase_contact_keys: true });
+
+    expect(wipe_all_storage).toHaveBeenCalledTimes(1);
+    expect(kept_keys()).toEqual([]);
+    expect(
+      wipe_all_storage.mock.calls[0]?.[0]?.keep_encrypted_entry?.(
+        `storage_name_key_${OTHER_ACCOUNT}`,
+      ),
+    ).toBe(false);
+    for (const account of [ACCOUNT, OTHER_ACCOUNT]) {
+      expect(keeps_history_of(account).some(Boolean)).toBe(false);
+    }
+  });
+
+  it("leaves a cleanup for every stored account when the wipe fails", async () => {
+    localStorage.setItem(
+      `astermail_kept_contact_keys_${OTHER_ACCOUNT}`,
+      "someone@example.org",
+    );
+    localStorage.setItem(`astermail_vault_lineage_${ACCOUNT}`, "[]");
+    wipe_all_storage.mockRejectedValueOnce(new Error("write refused"));
+
+    expect(await purge_all_local_data({ erase_contact_keys: true })).toBe(
+      false,
+    );
+    expect(read_pending_contact_cleanup()).toEqual({
+      [ACCOUNT]: true,
+      [OTHER_ACCOUNT]: true,
+    });
   });
 });

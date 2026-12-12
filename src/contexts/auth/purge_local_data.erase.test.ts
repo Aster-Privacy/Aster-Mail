@@ -514,7 +514,7 @@ describe("signing out every account", () => {
   }
 
   async function wipe_options(
-    erase_account_ids: string[],
+    erase_account_ids?: string[],
   ): Promise<WipeOptions> {
     let seen: WipeOptions = {};
 
@@ -524,10 +524,11 @@ describe("signing out every account", () => {
 
     const purge = await load();
 
-    await purge.purge_all_local_data({
-      erase_contact_keys: true,
-      erase_account_ids,
-    });
+    await purge.purge_all_local_data(
+      erase_account_ids
+        ? { erase_contact_keys: true, erase_account_ids }
+        : { erase_contact_keys: true },
+    );
 
     return seen;
   }
@@ -554,20 +555,27 @@ describe("signing out every account", () => {
     );
   });
 
-  it("keeps every account's saved contact keys when none is proven", async () => {
-    const options = await wipe_options([]);
+  it("erases every account's saved contact keys when no account is named", async () => {
+    const options = await wipe_options();
 
     for (const uid of [FIRST, SECOND]) {
       expect(options.keep_encrypted_entry?.(`storage_name_key_${uid}`)).toBe(
-        true,
+        false,
       );
+      expect(
+        options.keep_encrypted_entry?.(`ratchet_identity_pin_${uid}_h2_a`),
+      ).toBe(false);
       expect(keeps_history(options, `astermail_vault_lineage_${uid}`)).toBe(
-        true,
+        false,
+      );
+      expect(keeps_history(options, `astermail_kept_contact_keys_${uid}`)).toBe(
+        false,
       );
       expect(
         keeps_history(options, `astermail_account_bound_start_${uid}`),
-      ).toBe(true);
+      ).toBe(false);
     }
+    expect(options.keep_encrypted_entry?.("storage_name_key")).toBe(false);
   });
 
   it("erases everything when this device is erased", async () => {

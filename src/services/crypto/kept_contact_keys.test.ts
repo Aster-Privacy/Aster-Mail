@@ -60,7 +60,8 @@ const {
   get_vault_from_memory,
   store_vault_in_memory,
 } = await import("./memory_key_store");
-const { vault_owner_proven } = await import("./vault_generation");
+const { is_rolled_back_vault, vault_owner_proven } =
+  await import("./vault_generation");
 const { notify_account_keys_added } = await import("./account_key_events");
 const storage = await import("./encrypted_storage");
 const names = await import("./storage_key_names");
@@ -94,6 +95,17 @@ function vault(id: string, kek: number): EncryptedVault {
   } as unknown as EncryptedVault;
 }
 
+function password_only_vault(id: string): EncryptedVault {
+  return {
+    identity_key: `identity-${id}`,
+    previous_keys: [],
+    signed_prekey: "p",
+    signed_prekey_private: "s",
+    recovery_codes: [],
+    vault_format: 1,
+  } as unknown as EncryptedVault;
+}
+
 async function seal(source: EncryptedVault, password: string) {
   const sealed = await encrypt_vault(source, password);
 
@@ -108,6 +120,12 @@ async function sign_in(
 ): Promise<void> {
   session.account = account;
   await store_vault_in_memory(await open(), password, account);
+}
+
+function reload_page(): void {
+  clear_vault_from_memory();
+  storage.close_database();
+  names.reset_storage_name_state();
 }
 
 async function make_public_key(): Promise<string> {
@@ -506,4 +524,49 @@ describe("a second account in the same browser", () => {
     await names.delete_account_storage(SECOND, { erase_contact_keys: true });
     expect(await saved_entries(FIRST)).toEqual(before);
   });
+});
+
+describe("saved keys sealed with a key from the password alone", () => {
+  const LINEAGE = `astermail_vault_lineage_${FIRST}`;
+
+  it.each([
+    ["before the vault moved to its own key", false],
+    ["after the vault moved to its own key", true],
+  ])(
+    "refuse another account's vault with the same password %s",
+    async (_name, upgraded) => {
+      const early = await seal(password_only_vault("a"), "same");
+      const own = await seal(vault("a", 1), "same");
+      const foreign = await seal(vault("b", 2), "same");
+
+      await sign_in(FIRST, early, "same");
+      await pin_peer();
+      await expect_no_prompt();
+      if (upgraded) {
+        reload_page();
+        await sign_in(FIRST, own, "same");
+        await expect_no_prompt();
+        expect(vault_owner_proven(FIRST)).toBe(true);
+      }
+
+      const lineage = localStorage.getItem(LINEAGE);
+
+      expect(lineage).not.toBeNull();
+
+      reload_page();
+      await sign_in(FIRST, foreign, "same");
+      await expect_no_prompt();
+
+      expect(vault_owner_proven(FIRST)).toBe(false);
+      expect(localStorage.getItem(LINEAGE)).toBe(lineage);
+      expect(is_rolled_back_vault(FIRST, await own())).toBe(false);
+
+      reload_page();
+      await sign_in(FIRST, own, "same");
+      await expect_no_prompt();
+
+      expect(vault_owner_proven(FIRST)).toBe(true);
+      expect(await pins.check_owner_key_pin(PEER, other_key)).toBe("changed");
+    },
+  );
 });

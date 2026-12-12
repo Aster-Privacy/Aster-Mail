@@ -690,6 +690,14 @@ export async function scoped_delete(
   await encrypted_delete(await scoped_storage_name(prefix, uid, rest));
 }
 
+export async function stored_contact_key_owners(): Promise<string[]> {
+  const keys = await encrypted_list_keys();
+
+  return keys
+    .filter((key) => ACCOUNT_NAME_KEY.test(key))
+    .map((key) => key.slice(NAME_KEY_ENTRY.length + 1));
+}
+
 export async function delete_account_storage(
   uid: string,
   options: { erase_contact_keys?: boolean } = {},

@@ -1538,8 +1538,6 @@ export const ja = {
     saved_contact_keys_title: "保存された連絡先の鍵を Aster Mail で開けません",
     saved_contact_keys_body:
       "連絡先用に保存された鍵はこのデバイスに残っていますが、今回のサインインでは開けません。鍵が開くまで、どの連絡先も確認済みとして表示されず、Aster の連絡先にメッセージを送信できません。",
-    saved_contact_keys_keep_note:
-      "鍵を残すと、次に Aster Mail を開いたときにもう一度試します。サインアウトすると、保存された鍵は削除されます。",
     saved_contact_keys_start_over_note:
       "最初からやり直すと、保存された鍵がこのデバイスから削除され、連絡先をもう一度確認する必要があります。",
     saved_contact_keys_keep: "鍵を残す",
@@ -1548,7 +1546,7 @@ export const ja = {
     saved_contact_keys_retry_note:
       "鍵を残すと、次に Aster Mail を開いたときにもう一度試します。",
     saved_contact_keys_not_you_note:
-      "パスワードをリセットしていない場合は、保存された鍵を残してサインアウトしてください。",
+      "パスワードをリセットしていない場合は、保存された鍵を残してください。このアカウントからサインアウトすると、鍵はこのデバイスから削除されます。",
     saved_contact_keys_remove_note:
       "これらの鍵の使用をやめるには、このデバイスからこのアカウントを削除してください。アカウントを削除すると、保存された鍵も削除されます。",
     external_account_health_banner_reauth:

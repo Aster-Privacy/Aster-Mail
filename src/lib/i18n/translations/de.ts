@@ -1433,8 +1433,6 @@ export const de = {
       "Aster Mail kann Ihre gespeicherten Kontaktschlüssel nicht öffnen",
     saved_contact_keys_body:
       "Die für Ihre Kontakte gespeicherten Schlüssel befinden sich noch auf diesem Gerät, lassen sich mit dieser Anmeldung aber nicht öffnen. Bis dahin wird kein Kontakt als verifiziert angezeigt, und Sie können keine Nachrichten an Aster-Kontakte senden.",
-    saved_contact_keys_keep_note:
-      "Wenn Sie die Schlüssel behalten, versucht Aster Mail es beim nächsten Öffnen erneut. Wenn Sie sich abmelden, werden die gespeicherten Schlüssel gelöscht.",
     saved_contact_keys_start_over_note:
       "Wenn Sie neu beginnen, werden die gespeicherten Schlüssel von diesem Gerät gelöscht, und Sie müssen Ihre Kontakte erneut verifizieren.",
     saved_contact_keys_keep: "Schlüssel behalten",
@@ -1444,7 +1442,7 @@ export const de = {
     saved_contact_keys_retry_note:
       "Wenn Sie die Schlüssel behalten, versucht Aster Mail es beim nächsten Öffnen erneut.",
     saved_contact_keys_not_you_note:
-      "Wenn Sie Ihr Passwort nicht zurückgesetzt haben, behalten Sie die gespeicherten Schlüssel und melden Sie sich ab.",
+      "Wenn Sie Ihr Passwort nicht zurückgesetzt haben, behalten Sie die gespeicherten Schlüssel. Wenn Sie sich von diesem Konto abmelden, werden sie von diesem Gerät gelöscht.",
     saved_contact_keys_remove_note:
       "Um diese Schlüssel nicht mehr zu verwenden, entfernen Sie dieses Konto von diesem Gerät. Dabei werden die gespeicherten Schlüssel gelöscht.",
     external_account_health_banner_reauth:

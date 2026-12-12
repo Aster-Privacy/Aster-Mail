@@ -31,7 +31,6 @@ vi.mock("@/services/crypto/vault_generation", async (import_original) => ({
     typeof import("@/services/crypto/vault_generation")
   >()),
   vault_owner_proven: (id: string) => owners.proven.has(id),
-  proven_vault_owners: () => [...owners.proven],
 }));
 
 vi.mock("./purge_local_data", () => ({
@@ -137,7 +136,7 @@ describe("pending sign-out", () => {
     mark_sign_out_pending({ kind: "all" });
 
     expect(localStorage.getItem(PENDING_SIGN_OUT_KEY)).not.toBeNull();
-    expect(read_pending_sign_out()).toEqual({ kind: "all", erase_ids: [] });
+    expect(read_pending_sign_out()).toEqual({ kind: "all" });
   });
 
   it("round-trips a single account marker", () => {
@@ -151,7 +150,6 @@ describe("pending sign-out", () => {
       kind: "account",
       account_id: "acct-a",
       survivor_id: "acct-b",
-      erase_contact_keys: false,
     });
   });
 
@@ -172,13 +170,13 @@ describe("pending sign-out", () => {
 
   it("treats an unreadable marker as a full wipe", () => {
     localStorage.setItem(PENDING_SIGN_OUT_KEY, "{not json");
-    expect(read_pending_sign_out()).toEqual({ kind: "all", erase_ids: [] });
+    expect(read_pending_sign_out()).toEqual({ kind: "all" });
 
     localStorage.setItem(
       PENDING_SIGN_OUT_KEY,
       JSON.stringify({ kind: "account", account_id: "" }),
     );
-    expect(read_pending_sign_out()).toEqual({ kind: "all", erase_ids: [] });
+    expect(read_pending_sign_out()).toEqual({ kind: "all" });
   });
 
   it("does nothing at startup without a marker", async () => {
@@ -194,7 +192,6 @@ describe("pending sign-out", () => {
     expect(calls).toEqual(["purge_all"]);
     expect(purge_all_local_data).toHaveBeenCalledWith({
       erase_contact_keys: true,
-      erase_account_ids: [],
     });
     expect(localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
   });
@@ -250,48 +247,45 @@ describe("pending sign-out", () => {
     expect(localStorage.getItem(PENDING_SIGN_OUT_KEY)).toBeNull();
   });
 
-  it("deletes saved contact keys only for an account whose vault is proven", async () => {
-    owners.proven.add("acct-a");
-    mark_sign_out_pending({
-      kind: "account",
-      account_id: "acct-a",
-      survivor_id: "acct-b",
-    });
-    owners.proven.clear();
+  it.each([
+    ["was proven", true],
+    ["was never proven", false],
+  ])(
+    "deletes saved contact keys when the user signs out and the vault %s",
+    async (_label, proven) => {
+      if (proven) owners.proven.add("acct-a");
+      mark_sign_out_pending({
+        kind: "account",
+        account_id: "acct-a",
+        survivor_id: null,
+      });
 
-    expect(await finish_pending_sign_out()).toBe(true);
-    expect(calls).toContain("erase_keys:acct-a");
-    expect(calls).toContain("remove_keys:acct-a");
-  });
+      expect(await finish_pending_sign_out()).toBe(true);
+      expect(calls).toContain("erase_keys:acct-a");
+      expect(calls).toContain("remove_keys:acct-a");
+    },
+  );
 
-  it("keeps saved contact keys when the vault was never proven", async () => {
-    mark_sign_out_pending({
-      kind: "account",
-      account_id: "acct-a",
-      survivor_id: null,
-    });
-
-    expect(await finish_pending_sign_out()).toBe(true);
-    expect(calls).toContain("caches:acct-a");
-    expect(calls).toContain("vault:acct-a");
-    expect(calls).toContain("passphrase:acct-a");
-    expect(calls).toContain("remove:acct-a");
-    expect(calls).not.toContain("erase_keys:acct-a");
-    expect(calls).not.toContain("remove_keys:acct-a");
-  });
-
-  it("names only proven accounts when every account signs out", async () => {
+  it("erases every account on the device when every account signs out", async () => {
     owners.proven.add("acct-a");
     mark_sign_out_pending({ kind: "all" });
 
-    expect(read_pending_sign_out()).toEqual({
-      kind: "all",
-      erase_ids: ["acct-a"],
-    });
+    expect(read_pending_sign_out()).toEqual({ kind: "all" });
     expect(await finish_pending_sign_out()).toBe(true);
     expect(purge_all_local_data).toHaveBeenCalledWith({
       erase_contact_keys: true,
-      erase_account_ids: ["acct-a"],
+    });
+  });
+
+  it("erases every account when an older marker names only some", async () => {
+    localStorage.setItem(
+      PENDING_SIGN_OUT_KEY,
+      JSON.stringify({ kind: "all", erase_ids: ["acct-a"] }),
+    );
+
+    expect(await finish_pending_sign_out()).toBe(true);
+    expect(purge_all_local_data).toHaveBeenCalledWith({
+      erase_contact_keys: true,
     });
   });
 
@@ -308,7 +302,6 @@ describe("pending sign-out", () => {
     expect(read_pending_sign_out()).toMatchObject({
       kind: "account",
       account_id: "acct-a",
-      erase_contact_keys: true,
       attempts: 1,
     });
   });

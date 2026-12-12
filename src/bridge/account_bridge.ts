@@ -77,8 +77,6 @@ import {
 } from "@/lib/i18n/translations";
 import { ask_device_fingerprint } from "./account_bridge_prompt";
 
-import { vault_owner_proven } from "@/services/crypto/vault_generation";
-
 const CHANNEL = "aster_account_link";
 const SUPPORT_SITE_ACTIONS = new Set(["accounts"]);
 const MAX_FAILED_LINKS_PER_TAB = 3;
@@ -627,7 +625,7 @@ async function sign_out_one(
   }
 
   const result = await remove_account(account.id, {
-    erase_contact_keys: vault_owner_proven(account.id),
+    erase_contact_keys: true,
   });
 
   if (!result.removed) return false;

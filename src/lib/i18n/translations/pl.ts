@@ -1540,8 +1540,6 @@ export const pl = {
       "Aster Mail nie może otworzyć zapisanych kluczy kontaktów",
     saved_contact_keys_body:
       "Klucze zapisane dla Twoich kontaktów są nadal na tym urządzeniu, ale to logowanie nie pozwala ich otworzyć. Dopóki się nie otworzą, żaden kontakt nie jest oznaczony jako zweryfikowany i nie możesz wysyłać wiadomości do kontaktów Aster.",
-    saved_contact_keys_keep_note:
-      "Jeśli je zachowasz, Aster Mail spróbuje ponownie przy następnym otwarciu. Jeśli się wylogujesz, zapisane klucze zostaną usunięte.",
     saved_contact_keys_start_over_note:
       "Jeśli zaczniesz od nowa, zapisane klucze zostaną usunięte z tego urządzenia i trzeba będzie ponownie zweryfikować kontakty.",
     saved_contact_keys_keep: "Zachowaj klucze",
@@ -1550,7 +1548,7 @@ export const pl = {
     saved_contact_keys_retry_note:
       "Jeśli je zachowasz, Aster Mail spróbuje ponownie przy następnym otwarciu.",
     saved_contact_keys_not_you_note:
-      "Jeśli nie resetowałeś hasła, zachowaj zapisane klucze i wyloguj się.",
+      "Jeśli nie resetowałeś hasła, zachowaj zapisane klucze. Wylogowanie się z tego konta usuwa je z tego urządzenia.",
     saved_contact_keys_remove_note:
       "Aby przestać używać tych kluczy, usuń to konto z tego urządzenia. Usunięcie konta usuwa jego zapisane klucze.",
     external_account_health_banner_reauth:

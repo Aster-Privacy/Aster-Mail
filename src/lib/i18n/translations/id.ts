@@ -1344,8 +1344,6 @@ const common_id_additional = {
     "Aster Mail tidak dapat membuka kunci kontak yang tersimpan",
   saved_contact_keys_body:
     "Kunci yang tersimpan untuk kontak Anda masih ada di perangkat ini, tetapi tidak dapat dibuka dengan sesi masuk ini. Sampai kunci terbuka, tidak ada kontak yang ditampilkan sebagai terverifikasi, dan Anda tidak dapat mengirim pesan ke kontak Aster.",
-  saved_contact_keys_keep_note:
-    "Jika Anda menyimpannya, Aster Mail mencoba lagi saat aplikasi dibuka berikutnya. Jika Anda keluar dari akun, kunci yang tersimpan akan dihapus.",
   saved_contact_keys_start_over_note:
     "Jika Anda memulai dari awal, kunci yang tersimpan akan dihapus dari perangkat ini, dan Anda harus memverifikasi kontak lagi.",
   saved_contact_keys_keep: "Simpan kunci",
@@ -1354,7 +1352,7 @@ const common_id_additional = {
   saved_contact_keys_retry_note:
     "Jika Anda menyimpannya, Aster Mail mencoba lagi saat Anda membukanya berikutnya.",
   saved_contact_keys_not_you_note:
-    "Jika Anda tidak mengatur ulang kata sandi, simpan kunci tersebut dan keluar.",
+    "Jika Anda tidak mengatur ulang kata sandi, simpan kunci tersebut. Keluar dari akun ini akan menghapusnya dari perangkat ini.",
   saved_contact_keys_remove_note:
     "Untuk berhenti menggunakan kunci ini, hapus akun ini dari perangkat ini. Menghapus akun juga menghapus kunci tersimpannya.",
   external_account_health_banner_reauth:

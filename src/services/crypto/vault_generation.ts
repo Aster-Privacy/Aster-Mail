@@ -27,6 +27,7 @@ import {
   has_kept_contact_keys,
   KEPT_CONTACT_KEYS_PREFIX,
 } from "./kept_contact_key_marker";
+import { KEPT_CONTACT_OWNER_PREFIX } from "./kept_contact_key_owner";
 
 import { ignore_error } from "@/lib/ignore_error";
 
@@ -57,6 +58,7 @@ const HISTORY_KEY_PREFIXES = {
 export const VAULT_HISTORY_KEY_PREFIXES: readonly string[] = [
   ...Object.values(HISTORY_KEY_PREFIXES),
   KEPT_CONTACT_KEYS_PREFIX,
+  KEPT_CONTACT_OWNER_PREFIX,
 ];
 
 export type VaultOwnership = "lineage" | "fresh" | "unproven";
@@ -638,8 +640,4 @@ export function forget_vault_history(user_id: string): void {
   pending_recoveries.delete(user_id);
   history_blocked.delete(user_id);
   last_vaults.delete(user_id);
-}
-
-export function proven_vault_owners(): string[] {
-  return [...last_vaults.keys()].filter(vault_owner_proven);
 }

@@ -1530,8 +1530,6 @@ export const es = {
       "Aster Mail no puede abrir tus claves de contactos guardadas",
     saved_contact_keys_body:
       "Las claves guardadas de tus contactos siguen en este dispositivo, pero este inicio de sesión no puede abrirlas. Hasta que se abran, ningún contacto aparece como verificado y no puedes enviar mensajes a contactos de Aster.",
-    saved_contact_keys_keep_note:
-      "Si las conservas, Aster Mail vuelve a intentarlo la próxima vez que lo abras. Si cierras sesión, las claves guardadas se eliminan.",
     saved_contact_keys_start_over_note:
       "Si empiezas de nuevo, las claves guardadas se eliminan de este dispositivo y tienes que volver a verificar tus contactos.",
     saved_contact_keys_keep: "Conservar las claves",
@@ -1541,7 +1539,7 @@ export const es = {
     saved_contact_keys_retry_note:
       "Si las conservas, Aster Mail lo intentará de nuevo la próxima vez que lo abras.",
     saved_contact_keys_not_you_note:
-      "Si no restableciste tu contraseña, conserva las claves guardadas y cierra sesión.",
+      "Si no restableciste tu contraseña, conserva las claves guardadas. Si cierras sesión en esta cuenta, se eliminan de este dispositivo.",
     saved_contact_keys_remove_note:
       "Para dejar de usar estas claves, quita esta cuenta de este dispositivo. Al quitar la cuenta se eliminan sus claves guardadas.",
     external_account_health_banner_reauth:

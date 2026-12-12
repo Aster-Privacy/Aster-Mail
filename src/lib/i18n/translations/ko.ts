@@ -1535,8 +1535,6 @@ export const ko = {
       "Aster Mail에서 저장된 연락처 키를 열 수 없습니다",
     saved_contact_keys_body:
       "연락처용으로 저장된 키는 이 기기에 그대로 있지만 이번 로그인으로는 열 수 없습니다. 키가 열릴 때까지 어떤 연락처도 확인됨으로 표시되지 않으며 Aster 연락처에 메시지를 보낼 수 없습니다.",
-    saved_contact_keys_keep_note:
-      "키를 유지하면 다음에 Aster Mail을 열 때 다시 시도합니다. 로그아웃하면 저장된 키가 삭제됩니다.",
     saved_contact_keys_start_over_note:
       "처음부터 다시 시작하면 저장된 키가 이 기기에서 삭제되며 연락처를 다시 확인해야 합니다.",
     saved_contact_keys_keep: "저장된 키 유지",
@@ -1545,7 +1543,7 @@ export const ko = {
     saved_contact_keys_retry_note:
       "키를 유지하면 다음에 Aster Mail을 열 때 다시 시도합니다.",
     saved_contact_keys_not_you_note:
-      "비밀번호를 재설정하지 않았다면 저장된 키를 유지하고 로그아웃하세요.",
+      "비밀번호를 재설정하지 않았다면 저장된 키를 유지하세요. 이 계정에서 로그아웃하면 이 기기에서 키가 삭제됩니다.",
     saved_contact_keys_remove_note:
       "이 키 사용을 중지하려면 이 기기에서 이 계정을 제거하세요. 계정을 제거하면 저장된 키도 삭제됩니다.",
     external_account_health_banner_reauth:
