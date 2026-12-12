@@ -165,3 +165,37 @@ describe("detect_verification_code_for_display", () => {
     ).toBeNull();
   });
 });
+
+describe("verification code next to a user number", () => {
+  const subject = "[NamesLink] Dear User, Please check your code";
+  const sender = "security@nameslink.com";
+
+  it("picks the code after the keyword, not the user number", () => {
+    const body = "Dear User 87109272,\nYour verification code is: 547279";
+
+    expect(detect_verification_code_for_display(subject, body, sender)).toBe(
+      "547279",
+    );
+  });
+
+  it("picks the code from the full message", () => {
+    const body =
+      "Dear User 87109272,\n\nYou are performing an operation that requires verification.\n" +
+      "Your verification code is: 547279\n" +
+      "The code is valid for 10 minutes. Do not share it with anyone.\n\nNamesLink";
+
+    expect(detect_verification_code_for_display(subject, body, sender)).toBe(
+      "547279",
+    );
+  });
+
+  it("shows no code when only the user number is present", () => {
+    expect(
+      detect_verification_code_for_display(
+        subject,
+        "Dear User 87109272,\nPlease check your account.",
+        sender,
+      ),
+    ).toBeNull();
+  });
+});
