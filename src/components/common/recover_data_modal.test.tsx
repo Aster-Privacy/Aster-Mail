@@ -133,14 +133,14 @@ function recovery(overrides: Record<string, unknown> = {}) {
 describe("RecoverDataModal", () => {
   let container: HTMLDivElement;
   let root: Root;
-  let on_close: ReturnType<typeof vi.fn>;
+  let on_close: ReturnType<typeof vi.fn<() => void>>;
 
   beforeEach(() => {
     h.toast.mockReset();
     h.recover_with_password.mockReset();
     h.recover_with_code.mockReset();
     h.recover_with_key_file.mockReset();
-    on_close = vi.fn();
+    on_close = vi.fn<() => void>();
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
