@@ -23,6 +23,7 @@ import type { EncryptedVault } from "./crypto/key_manager";
 import { api_client } from "./api/client";
 import { request_cache } from "./api/request_cache";
 import { check_and_replenish_prekeys } from "./crypto/prekey_service";
+import { load_saves_sent_copies } from "./api/sent_copies";
 import { connection_store } from "./routing/connection_store";
 import { resolve_sync_socket_url } from "./routing/sync_socket_url";
 import { open_sync_socket } from "./routing/pinned_sync_socket";
@@ -104,6 +105,7 @@ type ServerMessageType =
   | "contacts_changed"
   | "folders_changed"
   | "tags_changed"
+  | "preferences_changed"
   | "mail_mutation"
   | "guard"
   | "ping"
@@ -373,6 +375,7 @@ class SyncClient {
           this.start_heartbeat();
           this.start_catch_up_timer();
           void check_and_replenish_prekeys();
+          void load_saves_sent_copies();
           if (is_reconnect) {
             this.catch_up_now();
             request_search_index_check();
@@ -765,6 +768,12 @@ class SyncClient {
     if (data.type === "tags_changed") {
       request_cache.invalidate("/mail/v1/tags");
       emit_tags_changed();
+
+      return;
+    }
+
+    if (data.type === "preferences_changed") {
+      void load_saves_sent_copies();
 
       return;
     }

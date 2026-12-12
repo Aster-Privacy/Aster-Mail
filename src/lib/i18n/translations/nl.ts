@@ -4673,6 +4673,12 @@ export const nl = {
     images_only: "Alleen afbeeldingen",
     images_and_trackers: "Afbeeldingen & trackers",
     enable_undo_send: "Verzenden ongedaan maken inschakelen",
+    sent_mail: "Verzonden e-mail",
+    save_sent_copies: "Verzonden e-mail bewaren",
+    save_sent_copies_description:
+      "Bewaar een kopie van elk bericht dat je verstuurt in de map Verzonden. Als deze optie uit staat, bewaart Aster Mail na bezorging geen kopie van berichten.",
+    save_sent_copies_failed:
+      "Kan de instelling voor verzonden e-mail niet bijwerken. Probeer het opnieuw.",
     undo_send_delay_description:
       "Vertraag het verzenden van e-mails zodat je kunt annuleren indien nodig",
     cancellation_period: "Annuleringsperiode",
@@ -13438,6 +13444,8 @@ export const nl = {
     compose_from_selected_alias: "alias, van, afzender, opstellen, nieuw bericht",
     undo_send: "verzenden ongedaan maken, e-mail terughalen, vertraagd verzenden, verzenden annuleren",
     enable_undo_send: "verzenden ongedaan maken, e-mail terughalen, vertraagd verzenden, verzenden annuleren",
+    sent_mail: "verzonden, kopieën van verzonden e-mail, verzonden e-mail bewaren",
+    save_sent_copies: "verzonden, kopieën van verzonden e-mail, verzonden e-mail bewaren",
     confirmations: "bevestigen, eerst vragen, prompt, weet je het zeker, bevestigingen",
     spam_filtering_title: "spam, ongewenste mail, filter, spamfilter",
     spam_sensitivity: "spamniveau, spamgevoeligheid, agressief, laag, gemiddeld, hoog",

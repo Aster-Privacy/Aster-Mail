@@ -41,6 +41,7 @@ import {
   TrashIcon,
   ViewColumnsIcon,
   LanguageIcon,
+  PaperAirplaneIcon,
 } from "@heroicons/react/24/outline";
 
 import { SettingsSaveIndicatorInline } from "../settings_save_indicator";
@@ -125,6 +126,11 @@ import {
   set_default_mail_app,
 } from "@/native/desktop_default_mail";
 import { show_toast } from "@/components/toast/simple_toast";
+import {
+  load_saves_sent_copies,
+  set_saves_sent_copies,
+  use_saves_sent_copies,
+} from "@/services/api/sent_copies";
 import {
   active_reading_pane,
   reading_pane_patch,
@@ -472,6 +478,27 @@ export function BehaviorSection() {
   useEffect(() => {
     if (spam_loaded_ref.current) remember_spam_settings(spam_settings);
   }, [spam_settings]);
+
+  const saves_sent_copies = use_saves_sent_copies();
+  const [sent_copies_busy, set_sent_copies_busy] = useState(false);
+
+  useEffect(() => {
+    void load_saves_sent_copies();
+  }, [current_account_id]);
+
+  const handle_sent_copies_toggle = async () => {
+    if (sent_copies_busy || saves_sent_copies === null) return;
+
+    set_sent_copies_busy(true);
+
+    try {
+      await set_saves_sent_copies(!saves_sent_copies);
+    } catch {
+      show_toast(t("settings.save_sent_copies_failed"), "error");
+    } finally {
+      set_sent_copies_busy(false);
+    }
+  };
 
   const handle_dev_mode_toggle = async () => {
     const vault = get_vault_from_memory();
@@ -1374,6 +1401,20 @@ export function BehaviorSection() {
           </div>
         )}
       </IslandSection>
+
+      {saves_sent_copies !== null && (
+        <IslandSection
+          icon={<PaperAirplaneIcon />}
+          title={t("settings.sent_mail")}
+        >
+          <ToggleSetting
+            description={t("settings.save_sent_copies_description")}
+            enabled={saves_sent_copies}
+            on_toggle={handle_sent_copies_toggle}
+            title={t("settings.save_sent_copies")}
+          />
+        </IslandSection>
+      )}
 
       <IslandSection
         icon={<QuestionMarkCircleIcon />}

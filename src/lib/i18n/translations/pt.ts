@@ -4752,6 +4752,12 @@ export const pt = {
     images_only: "Apenas imagens",
     images_and_trackers: "Imagens e rastreadores",
     enable_undo_send: "Ativar Anular envio",
+    sent_mail: "Correio enviado",
+    save_sent_copies: "Guardar correio enviado",
+    save_sent_copies_description:
+      "Guarde uma cópia de cada mensagem que envia na pasta Enviados. Quando esta opção está desativada, o Aster Mail não guarda nenhuma cópia das mensagens depois de entregues.",
+    save_sent_copies_failed:
+      "Não foi possível atualizar a definição de correio enviado. Tente novamente.",
     undo_send_delay_description:
       "Atrasar o envio de e-mails para que possa anular, se necessário",
     cancellation_period: "Período de cancelamento",
@@ -13563,6 +13569,8 @@ export const pt = {
     compose_from_selected_alias: "escrever a partir do alias selecionado, alias, remetente, de, nova mensagem",
     undo_send: "anular envio, cancelar envio, recuperar email, atrasar envio",
     enable_undo_send: "ativar anular envio, cancelar envio, recuperar email, atrasar envio",
+    sent_mail: "enviados, cópias enviadas, guardar correio enviado",
+    save_sent_copies: "enviados, cópias enviadas, guardar correio enviado",
     confirmations: "confirmações, confirmar, perguntar antes, tem a certeza",
     spam_filtering_title: "filtragem de spam, spam, lixo, filtro, filtro de spam",
     spam_sensitivity: "sensibilidade do spam, nível de spam, agressivo, baixo, médio, alto",

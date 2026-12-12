@@ -4635,6 +4635,12 @@ export const tr = {
     images_only: "Yalnızca görseller",
     images_and_trackers: "Görseller ve izleyiciler",
     enable_undo_send: "Göndermeyi geri almayı etkinleştir",
+    sent_mail: "Gönderilen postalar",
+    save_sent_copies: "Gönderilen postaları kaydet",
+    save_sent_copies_description:
+      "Gönderdiğiniz her iletinin bir kopyasını Gönderilenler klasöründe saklayın. Bu seçenek kapalıyken Aster Mail, iletiler teslim edildikten sonra kopyalarını saklamaz.",
+    save_sent_copies_failed:
+      "Gönderilen posta ayarı güncellenemedi. Tekrar deneyin.",
     undo_send_delay_description:
       "Gerektiğinde geri alabilmeniz için e-posta gönderimini geciktirin",
     cancellation_period: "İptal süresi",
@@ -13305,6 +13311,8 @@ export const tr = {
     compose_from_selected_alias: "seçili takma addan yaz, takma ad, gönderen, yeni ileti",
     undo_send: "göndermeyi geri al, gönderimi iptal et, e-postayı geri çek, gönderme gecikmesi",
     enable_undo_send: "göndermeyi geri almayı etkinleştir, gönderimi iptal et, e-postayı geri çek, gönderme gecikmesi",
+    sent_mail: "gönderilenler, gönderilen kopyaları, gönderilenleri kaydet",
+    save_sent_copies: "gönderilenler, gönderilen kopyaları, gönderilenleri kaydet",
     confirmations: "onaylar, onayla, önce sor, emin misiniz",
     spam_filtering_title: "spam filtreleme, spam, gereksiz posta, filtre, spam filtresi",
     spam_sensitivity: "spam hassasiyeti, spam seviyesi, agresif, düşük, orta, yüksek",

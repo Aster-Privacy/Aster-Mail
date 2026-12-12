@@ -43,6 +43,7 @@ import { clear_external_account_health } from "@/stores/external_account_health_
 import { clear_offer_preferences_cache } from "@/hooks/use_offer_preferences";
 import { clear_source_notify_cache } from "@/hooks/use_source_notify";
 import { clear_product_updates_cache } from "@/services/api/product_updates";
+import { clear_saves_sent_copies_cache } from "@/services/api/sent_copies";
 import { clear_guard_status_cache } from "@/hooks/use_guard_status";
 import { clear_recovery_section_cache } from "@/components/settings/security/recovery_section_cache";
 import { clear_behavior_load_cache } from "@/components/settings/behavior_section/behavior_load_cache";
@@ -75,6 +76,7 @@ const ACCOUNT_MEMORY_CLEARERS: ReadonlyArray<() => void> = [
   () => clear_offer_preferences_cache(),
   () => clear_source_notify_cache(),
   () => clear_product_updates_cache(),
+  () => clear_saves_sent_copies_cache(),
   () => clear_guard_status_cache(),
   () => clear_recovery_section_cache(),
   () => clear_behavior_load_cache(),

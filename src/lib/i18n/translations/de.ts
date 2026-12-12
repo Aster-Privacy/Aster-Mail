@@ -4694,6 +4694,12 @@ export const de = {
     images_only: "Nur Bilder",
     images_and_trackers: "Bilder & Tracker",
     enable_undo_send: "Senden rückgängig machen aktivieren",
+    sent_mail: "Gesendete E-Mails",
+    save_sent_copies: "Gesendete E-Mails speichern",
+    save_sent_copies_description:
+      "Speichere eine Kopie jeder gesendeten Nachricht im Ordner „Gesendet“. Wenn diese Option deaktiviert ist, behält Aster Mail nach der Zustellung keine Kopie.",
+    save_sent_copies_failed:
+      "Die Einstellung für gesendete E-Mails konnte nicht geändert werden. Versuche es erneut.",
     undo_send_delay_description:
       "Senden von E-Mails verzögern, damit Sie es bei Bedarf rückgängig machen können",
     cancellation_period: "Stornierungszeitraum",
@@ -13611,6 +13617,8 @@ export const de = {
     compose_from_selected_alias: "Vom ausgewählten Alias verfassen, Alias, Von, Absender, verfassen, neue Nachricht",
     undo_send: "Senden rückgängig, Senden zurücknehmen, E-Mail zurückrufen, verzögert senden, Senden abbrechen",
     enable_undo_send: "Senden rückgängig aktivieren, Senden zurücknehmen, E-Mail zurückrufen, verzögert senden, Senden abbrechen",
+    sent_mail: "Gesendet, Kopien gesendeter E-Mails, gesendete E-Mails speichern",
+    save_sent_copies: "Gesendet, Kopien gesendeter E-Mails, gesendete E-Mails speichern",
     confirmations: "Bestätigungen, bestätigen, vorher fragen, Nachfrage, bist du sicher",
     spam_filtering_title: "Spamfilter, Spam, Junk, Filter, Spamfilterung",
     spam_sensitivity: "Spam-Empfindlichkeit, Spam-Stufe, Junk-Empfindlichkeit, aggressiv, niedrig, mittel, hoch",

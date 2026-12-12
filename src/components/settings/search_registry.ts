@@ -1514,6 +1514,18 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.undo_send_delay_description",
   },
   {
+    id: "sent_mail",
+    label_key: "settings.sent_mail",
+    section: "behavior",
+  },
+  {
+    id: "save_sent_copies",
+    label_key: "settings.save_sent_copies",
+    section: "behavior",
+    crumb_key: "settings.sent_mail",
+    description_key: "settings.save_sent_copies_description",
+  },
+  {
     id: "confirmations",
     label_key: "settings.confirmations",
     section: "behavior",

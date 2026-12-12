@@ -27,6 +27,7 @@ import { list_mail_items } from "@/services/api/mail";
 import { ignore_error } from "@/lib/ignore_error";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { play_send_settled_sound } from "@/services/iconic_sounds";
+import { sent_copy_expected } from "@/services/api/sent_copies";
 
 export function play_email_sent_sound(): void {
   play_send_settled_sound(false);
@@ -69,13 +70,15 @@ export function show_email_sent_toast(
     sound: "none",
     email_ids: [],
     duration_ms: 5000,
-    actions: [
-      {
-        label: get_active_translations().mail.view_message,
-        on_press: () => {
-          void open_sent_message(sent_id);
-        },
-      },
-    ],
+    actions: sent_copy_expected(sent_id)
+      ? [
+          {
+            label: get_active_translations().mail.view_message,
+            on_press: () => {
+              void open_sent_message(sent_id);
+            },
+          },
+        ]
+      : [],
   });
 }
