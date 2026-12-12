@@ -1193,17 +1193,26 @@ const LOWERED_HANDSHAKE_VERSION = 4;
 
 export async function lower_remembered_handshake(
   pin_id: string,
-): Promise<void> {
+  accepts: (marker: ContactRead<unknown>) => boolean = () => true,
+): Promise<boolean> {
   const slot = pin_id ? await open_pins(pin_id) : null;
 
   if (!slot) throw new KeyPinUnavailableError(pin_id);
 
-  await with_contact_lock(slot, async () => {
+  return with_contact_lock(slot, async () => {
     const read = await load_identity_pin(slot);
 
     if (read.state !== "found" || read.conflict) {
       throw new KeyPinUnavailableError(pin_id);
     }
+
+    const marker = await read_contact_entry<unknown>(
+      HANDSHAKE_DOWNGRADE_PREFIX,
+      slot,
+      () => true,
+    ).catch((): ContactRead<unknown> => ({ state: "unreadable" }));
+
+    if (!accepts(marker)) return false;
 
     const lowered: StoredIdentityPin = { ...read.value };
 
@@ -1220,6 +1229,8 @@ export async function lower_remembered_handshake(
       ),
     } satisfies StoredIdentityPin);
     await delete_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot);
+
+    return true;
   });
 }
 

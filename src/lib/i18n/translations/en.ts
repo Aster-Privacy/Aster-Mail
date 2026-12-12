@@ -9650,6 +9650,8 @@ export const en: Translations = {
       "{{email}} switched to an earlier encryption version, which happens when they add an app like Aster Bridge. Your messages stay end-to-end encrypted and keep post-quantum protection. If you didn't expect this, check with them another way.",
     recipient_handshake_unsigned:
       "Aster couldn't verify the account signature on the keys for {{email}}. Before you send anything sensitive, confirm their identity another way.",
+    recipient_handshake_older_opening:
+      "A message from {{email}} used an earlier encryption version, which happens when they send from an app like Aster Bridge. Messages between you stay end-to-end encrypted and keep post-quantum protection. If you didn't expect this, check with them another way.",
     recipient_identity_downgraded:
       "Messages to {{email}} no longer have post-quantum protection. If you did not expect that, confirm it with them another way.",
     sender_identity_unreadable:

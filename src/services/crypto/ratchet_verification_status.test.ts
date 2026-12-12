@@ -163,6 +163,36 @@ describe("unbound openings from a contact", () => {
     );
   });
 
+  it("names an older opening from a known sender without blaming the signature", () => {
+    note_unbound_opening("bob@astermail.org", true);
+
+    expect(get_peer_identity_event("bob@astermail.org")?.change).toBe(
+      "older_opening",
+    );
+  });
+
+  it("lets an unproven opening outrank an older opening from a known sender", () => {
+    note_unbound_opening("bob@astermail.org", true);
+    note_unbound_opening("bob@astermail.org");
+
+    expect(get_peer_identity_event("bob@astermail.org")?.change).toBe(
+      "unsigned",
+    );
+  });
+
+  it("lets a signed drop outrank an older opening", () => {
+    note_unbound_opening("bob@astermail.org", true);
+    record_peer_identity_event_once(
+      "bob@astermail.org",
+      "downgraded",
+      "lowered",
+    );
+
+    expect(get_peer_identity_event("bob@astermail.org")?.change).toBe(
+      "lowered",
+    );
+  });
+
   it("warns again after the session is cleared", () => {
     note_unbound_opening("bob@astermail.org");
     clear_ratchet_verification_status();

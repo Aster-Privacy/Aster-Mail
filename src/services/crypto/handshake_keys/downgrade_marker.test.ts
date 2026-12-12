@@ -33,12 +33,27 @@ vi.mock("../ratchet_identity_pin", () => ({
     h.open
       ? { contact: { id: pin_id }, uid: "user-1", storage_key: null }
       : null,
-  lower_remembered_handshake: async (pin_id: string) => {
+  lower_remembered_handshake: async (
+    pin_id: string,
+    accepts: (marker: unknown) => boolean = () => true,
+  ) => {
+    const name = `ratchet_handshake_downgrade_${pin_id}`;
+    const marker = h.entries.has(name)
+      ? { state: "found", value: h.entries.get(name) }
+      : { state: "absent" };
+
+    if (!accepts(marker)) return false;
+
     h.lowered.push(pin_id);
+    h.entries.delete(name);
+
+    return true;
   },
 }));
 
 vi.mock("../contact_entries", () => ({
+  with_contact_lock: async (_slot: unknown, task: () => Promise<unknown>) =>
+    task(),
   read_contact_entry: async (
     prefix: string,
     slot: { contact: { id: string } },
@@ -74,6 +89,7 @@ vi.mock("../contact_entries", () => ({
 import {
   clear_ratchet_verification_status,
   get_peer_identity_event,
+  record_peer_identity_event,
 } from "../ratchet_verification_status";
 
 import {
@@ -135,14 +151,27 @@ describe("handshake downgrade marker", () => {
     expect(await restore_handshake_downgrade(PEER)).toBe(false);
   });
 
-  it("removes the stored marker and the event when the notice is dismissed", async () => {
+  it("keeps a dismissed marker quiet without losing its kind", async () => {
     note_persistent_downgrade(PEER);
     await vi.waitFor(() => expect(h.entries.size).toBe(1));
 
     await forget_handshake_downgrade(PEER);
 
-    expect(h.entries.size).toBe(0);
+    expect(h.entries.size).toBe(1);
+    expect([...h.entries.values()][0]).toMatchObject({
+      change: "pq_stripped",
+      dismissed_at: expect.any(Number),
+    });
     expect(get_peer_identity_event(PEER)).toBeNull();
+    expect(await restore_handshake_downgrade(PEER)).toBe(false);
+  });
+
+  it("removes a dismissed signed drop", async () => {
+    await note_signed_handshake_drop(PEER);
+
+    await forget_handshake_downgrade(PEER);
+
+    expect(h.entries.size).toBe(0);
     expect(await restore_handshake_downgrade(PEER)).toBe(false);
   });
 
@@ -238,5 +267,59 @@ describe("handshake change kinds", () => {
 
     expect(await restore_handshake_downgrade(PEER)).toBe(true);
     expect(handshake_change_kind(PEER)).toBe("pq_stripped");
+  });
+});
+
+describe("handshake change kinds shared across tabs", () => {
+  function store_change(change: string, dismissed = false): void {
+    h.entries.set(`ratchet_handshake_downgrade_${PEER}`, {
+      marked_at: 1,
+      change,
+      ...(dismissed ? { dismissed_at: 2 } : {}),
+    });
+  }
+
+  it("refuses to accept when the stored change is stronger than the shown one", async () => {
+    await note_signed_handshake_drop(PEER);
+    store_change("unsigned");
+
+    await expect(accept_handshake_change(PEER)).rejects.toMatchObject({
+      name: "HandshakeChangeUnsignedError",
+    });
+    expect(h.lowered).toEqual([]);
+    expect(h.entries.size).toBe(1);
+    expect(handshake_change_kind(PEER)).toBe("unsigned");
+  });
+
+  it("keeps an unsigned change after it is dismissed and a signed drop follows", async () => {
+    await note_persistent_downgrade(PEER, "unsigned");
+    await forget_handshake_downgrade(PEER);
+    await note_signed_handshake_drop(PEER);
+
+    expect(handshake_change_kind(PEER)).toBe("unsigned");
+    await expect(accept_handshake_change(PEER)).rejects.toMatchObject({
+      name: "HandshakeChangeUnsignedError",
+    });
+    expect(h.lowered).toEqual([]);
+
+    clear_ratchet_verification_status();
+
+    expect(await restore_handshake_downgrade(PEER)).toBe(true);
+    expect(handshake_change_kind(PEER)).toBe("unsigned");
+  });
+
+  it("raises a shown change to the stronger stored kind on restore", async () => {
+    record_peer_identity_event(PEER, "downgraded", "lowered");
+    store_change("pq_stripped");
+
+    expect(await restore_handshake_downgrade(PEER)).toBe(true);
+    expect(handshake_change_kind(PEER)).toBe("pq_stripped");
+  });
+
+  it("stays quiet for a dismissed stored change after a reload", async () => {
+    store_change("unsigned", true);
+
+    expect(await restore_handshake_downgrade(PEER)).toBe(false);
+    expect(get_peer_identity_event(PEER)).toBeNull();
   });
 });

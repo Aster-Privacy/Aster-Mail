@@ -633,6 +633,7 @@ async function encrypt_for_ratchet_recipient_unlocked(
         recipient_changed = await reused_session_below_floor(
           bootstrap,
           (recipient_email ?? recipient_username).toLowerCase(),
+          bundle,
         );
 
         if (advertised) {

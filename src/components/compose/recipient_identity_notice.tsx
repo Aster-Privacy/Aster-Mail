@@ -56,6 +56,7 @@ interface ChangedRecipient {
 }
 
 const CHANGE_MESSAGE_KEYS = {
+  older_opening: "mail.recipient_handshake_older_opening",
   lowered: "mail.recipient_handshake_lowered",
   unsigned: "mail.recipient_handshake_unsigned",
   pq_stripped: "mail.recipient_identity_downgraded",

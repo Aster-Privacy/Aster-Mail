@@ -123,8 +123,10 @@ import { report_envelope_capability_if_due } from "@/services/crypto/envelope_ca
 import { track_own_report } from "@/services/crypto/handshake_keys/own_version_report";
 import {
   accept_handshake_change,
+  forget_handshake_downgrade,
   restore_handshake_downgrade,
 } from "@/services/crypto/handshake_keys/downgrade_marker";
+import { clear_signed_handshake_drops } from "@/services/crypto/handshake_version_memory";
 import {
   derive_bundle_signing_key,
   sign_one_time_prekey,
@@ -306,6 +308,7 @@ beforeEach(async () => {
   h.store.clear();
   localStorage.clear();
   clear_ratchet_verification_status();
+  clear_signed_handshake_drops();
   h.owner = "user-1";
   h.report_fails = false;
   own = await make_vault(own_pgp.secret_key);
@@ -604,6 +607,28 @@ describe("contact whose signed bundle offers version 4", () => {
     h.bundle = null;
 
     expect((await send())?.x3dh_v).toBe(4);
+  });
+
+  it("warns again after a reload instead of reusing the version 4 session", async () => {
+    await pin_contact(5);
+    note_own_report(5);
+    h.bundle = served(contact, contact_fields, 4, {
+      ec_one_time_prekey: await one_time_key(),
+    });
+
+    expect((await send())?.x3dh_v).toBe(4);
+    expect(get_peer_identity_event(CONTACT)?.change).toBe("lowered");
+
+    await forget_handshake_downgrade(CONTACT);
+    clear_ratchet_verification_status();
+    clear_signed_handshake_drops();
+    h.bundle = served(contact, contact_fields, 4, {
+      ec_one_time_prekey: await one_time_key(),
+    });
+
+    expect((await send())?.x3dh_v).toBe(4);
+    expect(get_peer_identity_event(CONTACT)?.change).toBe("lowered");
+    expect(await lasting_notice()).toBe(true);
   });
 
   it("reports post-quantum protection as supported", async () => {

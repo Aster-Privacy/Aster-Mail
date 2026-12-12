@@ -22,6 +22,7 @@ import {
   type RatchetPrekeySignatureFormat,
   type RatchetPrekeyVerdict,
 } from "./key_manager_pgp_signing";
+import { change_rank } from "./handshake_change_rank";
 
 export type SenderIdentityStatus = "verified" | "unverified" | "mismatch";
 
@@ -31,7 +32,11 @@ export type PeerIdentityEvent =
   | "untrusted"
   | "unreadable";
 
-export type HandshakeChangeKind = "lowered" | "unsigned" | "pq_stripped";
+export type HandshakeChangeKind =
+  | "older_opening"
+  | "lowered"
+  | "unsigned"
+  | "pq_stripped";
 
 export interface PeerIdentityEventRecord {
   peer: string;
@@ -111,16 +116,6 @@ export function note_peer_alias(peer: string, canonical_id: string): void {
   evict_oldest(peer_aliases, MAX_TRACKED_ALIASES);
 }
 
-const CHANGE_RANK: Record<HandshakeChangeKind, number> = {
-  lowered: 0,
-  unsigned: 1,
-  pq_stripped: 2,
-};
-
-function change_rank(change: HandshakeChangeKind | undefined): number {
-  return change ? CHANGE_RANK[change] : CHANGE_RANK.pq_stripped;
-}
-
 function merged_change(
   previous: PeerIdentityEventRecord | undefined,
   event: PeerIdentityEvent,
@@ -183,8 +178,12 @@ export function record_peer_identity_event_once(
   return true;
 }
 
-export function note_unbound_opening(peer: string): void {
-  record_peer_identity_event_once(peer, "downgraded", "unsigned");
+export function note_unbound_opening(peer: string, known_sender = false): void {
+  record_peer_identity_event_once(
+    peer,
+    "downgraded",
+    known_sender ? "older_opening" : "unsigned",
+  );
 }
 
 export function get_peer_identity_event(

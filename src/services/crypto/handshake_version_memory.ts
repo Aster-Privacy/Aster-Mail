@@ -118,6 +118,10 @@ export async function refuse_classical_fallback(
 
 const signed_drops = new Set<string>();
 
+export function clear_signed_handshake_drops(): void {
+  signed_drops.clear();
+}
+
 export async function lowest_accepted_handshake(
   peer: string,
   remembered: number,
@@ -215,14 +219,21 @@ export async function enforce_started_handshake_floor(
 export async function reused_session_below_floor(
   bootstrap: { x3dh_version?: number } | null | undefined,
   peer: string,
+  advertised?: PrekeyBundle | null,
 ): Promise<boolean> {
+  const key = peer.trim().toLowerCase();
+
+  if (advertised && bundle_advertises_account_binding(advertised)) {
+    signed_drops.delete(key);
+  }
+
   const floor = await read_peer_downgrade_floor(peer).catch(() => null);
 
   if (!bootstrap || !floor || floor === "unreadable") return false;
 
-  const accepted = signed_drops.has(peer.trim().toLowerCase())
+  const accepted = signed_drops.has(key)
     ? X3DH_VERSION_KEY_BOUND
-    : X3DH_VERSION_ONE_TIME_BOUND;
+    : X3DH_VERSION_ACCOUNT_BOUND;
 
   return (
     (bootstrap.x3dh_version ?? 1) <

@@ -9993,6 +9993,8 @@ export const de = {
       "{{email}} verwendet jetzt eine ältere Verschlüsselungsversion. Das passiert, wenn die Person eine App wie Aster Bridge hinzufügt. Ihre Nachrichten bleiben Ende-zu-Ende-verschlüsselt und behalten den Post-Quanten-Schutz. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
     recipient_handshake_unsigned:
       "Aster konnte die Kontosignatur der Schlüssel von {{email}} nicht überprüfen. Bestätigen Sie die Identität dieser Person auf einem anderen Weg, bevor Sie vertrauliche Inhalte senden.",
+    recipient_handshake_older_opening:
+      "Eine Nachricht von {{email}} verwendet eine ältere Verschlüsselungsversion. Das passiert, wenn die Person aus einer App wie Aster Bridge sendet. Nachrichten zwischen Ihnen bleiben Ende-zu-Ende-verschlüsselt und behalten den Post-Quanten-Schutz. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
     recipient_identity_downgraded:
       "Nachrichten an {{email}} sind nicht mehr durch Post-Quanten-Verschlüsselung geschützt. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
     sender_identity_unreadable:

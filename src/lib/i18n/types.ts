@@ -9057,6 +9057,7 @@ export interface MailTranslations {
   accept_handshake_change_failed: string;
   recipient_handshake_lowered: string;
   recipient_handshake_unsigned: string;
+  recipient_handshake_older_opening: string;
   recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
   sender_identity_unverified: string;

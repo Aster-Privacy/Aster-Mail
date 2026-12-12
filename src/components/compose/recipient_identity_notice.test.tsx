@@ -96,6 +96,8 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
     if (h.refuse_lower) throw new Error("unavailable");
 
     h.lowered.push(email);
+
+    return true;
   }),
   open_pin_contact: vi.fn(async () => null),
 }));
@@ -306,6 +308,23 @@ describe("RecipientIdentityNotice post-quantum downgrade", () => {
     expect(container.textContent).not.toContain(
       "mail.recipient_identity_downgraded",
     );
+  });
+
+  it("describes an older opening from a known sender without an accept button", async () => {
+    h.downgraded.add("dana@astermail.org");
+    h.kinds.set("dana@astermail.org", "older_opening");
+
+    const { container } = await render(["dana@astermail.org"]);
+
+    expect(container.textContent).toContain(
+      "mail.recipient_handshake_older_opening:dana@astermail.org",
+    );
+    expect(container.textContent).not.toContain(
+      "mail.recipient_handshake_unsigned",
+    );
+    expect(
+      container.querySelector('[data-testid="recipient-handshake-accept"]'),
+    ).toBeNull();
   });
 
   it("lowers the remembered version only when the user accepts the change", async () => {

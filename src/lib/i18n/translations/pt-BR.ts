@@ -9936,6 +9936,8 @@ export const pt_br = {
       "{{email}} passou a usar uma versão de criptografia anterior, o que acontece quando a pessoa adiciona um app como o Aster Bridge. Suas mensagens continuam com criptografia de ponta a ponta e mantêm a proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
     recipient_handshake_unsigned:
       "O Aster não conseguiu verificar a assinatura da conta nas chaves de {{email}}. Antes de enviar algo confidencial, confirme a identidade dessa pessoa por outro meio.",
+    recipient_handshake_older_opening:
+      "Uma mensagem de {{email}} usou uma versão de criptografia anterior, o que acontece quando a pessoa envia de um app como o Aster Bridge. As mensagens entre vocês continuam com criptografia de ponta a ponta e mantêm a proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
     recipient_identity_downgraded:
       "As mensagens para {{email}} já não contam com proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
     sender_identity_unreadable:

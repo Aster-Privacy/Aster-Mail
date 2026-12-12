@@ -22,8 +22,12 @@
 import {
   delete_contact_entry,
   read_contact_entry,
+  with_contact_lock,
   write_contact_entry,
+  type ContactRead,
+  type ContactSlot,
 } from "../contact_entries";
+import { stronger_handshake_change } from "../handshake_change_rank";
 import {
   lower_remembered_handshake,
   open_pin_contact,
@@ -40,6 +44,7 @@ import { HANDSHAKE_DOWNGRADE_PREFIX } from "../storage_key_names";
 interface StoredDowngradeMarker {
   marked_at: number;
   change?: HandshakeChangeKind;
+  dismissed_at?: number;
 }
 
 const STORED_CHANGES: readonly HandshakeChangeKind[] = [
@@ -64,13 +69,24 @@ function stored_change(
     : "pq_stripped";
 }
 
-function stronger_change(
-  left: HandshakeChangeKind,
-  right: HandshakeChangeKind,
-): HandshakeChangeKind {
-  return STORED_CHANGES.indexOf(left) > STORED_CHANGES.indexOf(right)
-    ? left
-    : right;
+function read_marker(
+  slot: ContactSlot,
+): Promise<ContactRead<StoredDowngradeMarker>> {
+  return read_contact_entry<StoredDowngradeMarker>(
+    HANDSHAKE_DOWNGRADE_PREFIX,
+    slot,
+    same_marker,
+  ).catch((): ContactRead<StoredDowngradeMarker> => ({ state: "unreadable" }));
+}
+
+function raise_event(peer: string, change: HandshakeChangeKind): void {
+  const event = get_peer_identity_event(peer);
+
+  if (event?.event !== "downgraded" || !event.change) return;
+
+  if (stronger_handshake_change(event.change, change) !== event.change) {
+    record_peer_identity_event(peer, "downgraded", change);
+  }
 }
 
 export class HandshakeChangeUnsignedError extends Error {
@@ -86,27 +102,30 @@ const unsaved_markers = new Map<string, HandshakeChangeKind>();
 async function write_marker(
   key: string,
   change: HandshakeChangeKind,
-): Promise<boolean> {
+): Promise<HandshakeChangeKind | null> {
   const slot = await open_pin_contact(key);
 
-  if (!slot) return false;
+  if (!slot) return null;
 
-  const existing = await read_contact_entry<StoredDowngradeMarker>(
-    HANDSHAKE_DOWNGRADE_PREFIX,
-    slot,
-    same_marker,
-  ).catch(() => ({ state: "unreadable" }) as const);
-  const kept =
-    existing.state === "found"
-      ? stronger_change(stored_change(existing.value), change)
-      : change;
+  return with_contact_lock(slot, async () => {
+    const existing = await read_marker(slot);
+    const kept =
+      existing.state === "absent"
+        ? change
+        : stronger_handshake_change(
+            existing.state === "found"
+              ? stored_change(existing.value)
+              : "pq_stripped",
+            change,
+          );
 
-  await write_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot, {
-    marked_at: Date.now(),
-    change: kept,
-  } satisfies StoredDowngradeMarker);
+    await write_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot, {
+      marked_at: Date.now(),
+      change: kept,
+    } satisfies StoredDowngradeMarker);
 
-  return true;
+    return kept;
+  });
 }
 
 export async function persist_handshake_downgrade(
@@ -115,11 +134,14 @@ export async function persist_handshake_downgrade(
 ): Promise<boolean> {
   const key = marker_peer(peer);
   const pending = unsaved_markers.get(key);
-  const wanted = pending ? stronger_change(pending, change) : change;
+  const wanted = pending ? stronger_handshake_change(pending, change) : change;
 
   for (let attempt = 0; attempt < MARKER_WRITE_ATTEMPTS; attempt += 1) {
-    if (await write_marker(key, wanted).catch(() => false)) {
+    const kept = await write_marker(key, wanted).catch(() => null);
+
+    if (kept) {
       unsaved_markers.delete(key);
+      raise_event(peer, kept);
 
       return true;
     }
@@ -157,6 +179,14 @@ export function handshake_change_kind(peer: string): HandshakeChangeKind {
     : "pq_stripped";
 }
 
+async function open_marker_slot(key: string): Promise<ContactSlot | null> {
+  try {
+    return await open_pin_contact(key);
+  } catch {
+    return null;
+  }
+}
+
 export async function restore_handshake_downgrade(
   peer: string,
 ): Promise<boolean> {
@@ -172,55 +202,97 @@ export async function restore_handshake_downgrade(
     return true;
   }
 
-  if (get_peer_identity_event(peer)?.event === "downgraded") return true;
+  const shown = get_peer_identity_event(peer)?.event === "downgraded";
+  const slot = await open_marker_slot(marker_peer(peer));
+  const marker = slot ? await read_marker(slot) : null;
 
-  let change: HandshakeChangeKind;
+  if (marker?.state !== "found") return shown;
 
-  try {
-    const slot = await open_pin_contact(marker_peer(peer));
+  if (shown) {
+    raise_event(peer, stored_change(marker.value));
 
-    if (!slot) return false;
-
-    const marker = await read_contact_entry<StoredDowngradeMarker>(
-      HANDSHAKE_DOWNGRADE_PREFIX,
-      slot,
-      same_marker,
-    );
-
-    if (marker.state !== "found") return false;
-
-    change = stored_change(marker.value);
-  } catch {
-    return false;
+    return true;
   }
 
-  if (!get_peer_identity_event(peer)) {
-    record_peer_identity_event(peer, "downgraded", change);
-  }
+  if (marker.value.dismissed_at) return false;
+
+  record_peer_identity_event(peer, "downgraded", stored_change(marker.value));
 
   return true;
 }
 
 export async function forget_handshake_downgrade(peer: string): Promise<void> {
-  unsaved_markers.delete(marker_peer(peer));
+  const key = marker_peer(peer);
+  const pending = unsaved_markers.get(key);
+
+  unsaved_markers.delete(key);
 
   if (get_peer_identity_event(peer)?.event === "downgraded") {
     dismiss_peer_identity_event(peer);
   }
 
-  const slot = await open_pin_contact(marker_peer(peer));
+  const slot = await open_marker_slot(key);
+  const handled = slot
+    ? await with_contact_lock(slot, () => dismiss_marker(slot, pending)).catch(
+        () => false,
+      )
+    : false;
 
-  if (slot) await delete_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot);
+  if (!handled && pending && pending !== "lowered") {
+    unsaved_markers.set(key, pending);
+  }
+}
+
+async function dismiss_marker(
+  slot: ContactSlot,
+  pending: HandshakeChangeKind | undefined,
+): Promise<boolean> {
+  const existing = await read_marker(slot);
+
+  if (existing.state !== "found" && existing.state !== "absent") return false;
+
+  const stored = existing.state === "found" ? existing.value : null;
+  const change = stored
+    ? stronger_handshake_change(stored_change(stored), pending ?? "lowered")
+    : (pending ?? "lowered");
+
+  if (change === "lowered") {
+    await delete_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot);
+  } else {
+    await write_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot, {
+      marked_at: stored?.marked_at ?? Date.now(),
+      change,
+      dismissed_at: Date.now(),
+    } satisfies StoredDowngradeMarker);
+  }
+
+  return true;
+}
+
+function accepts_stored_change(
+  pending: HandshakeChangeKind | undefined,
+): (marker: ContactRead<unknown>) => boolean {
+  return (marker) =>
+    marker.state === "found"
+      ? !marker.conflict &&
+        stored_change(marker.value as StoredDowngradeMarker) === "lowered"
+      : marker.state === "absent" && pending === "lowered";
 }
 
 export async function accept_handshake_change(peer: string): Promise<void> {
   const key = marker_peer(peer);
+  const pending = unsaved_markers.get(key);
 
-  if (handshake_change_kind(key) !== "lowered") {
+  if (
+    handshake_change_kind(key) !== "lowered" ||
+    (pending && pending !== "lowered") ||
+    !(await lower_remembered_handshake(key, accepts_stored_change(pending)))
+  ) {
+    await restore_handshake_downgrade(key);
+
     throw new HandshakeChangeUnsignedError(key);
   }
 
-  await lower_remembered_handshake(key);
   unsaved_markers.delete(key);
 
   if (get_peer_identity_event(key)?.event === "downgraded") {

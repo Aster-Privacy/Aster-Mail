@@ -797,7 +797,7 @@ async function attempt_ratchet_decrypt(
 
       if (downgraded) {
         mark_downgraded_plaintext(plaintext, dedupe_key ?? message_id ?? "");
-        note_unbound_opening(sender_email);
+        note_unbound_opening(sender_email, proven);
       }
       if (proven && pq_stripped.has(data!))
         await note_persistent_downgrade(sender_email);

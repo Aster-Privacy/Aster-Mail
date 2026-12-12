@@ -9487,6 +9487,8 @@ export const ko = {
       "{{email}}님이 이전 암호화 버전으로 전환했습니다. Aster Bridge 같은 앱을 추가하면 이렇게 됩니다. 메시지는 계속 종단 간 암호화되며 양자 내성 보호도 유지됩니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
     recipient_handshake_unsigned:
       "Aster에서 {{email}}의 키에 있는 계정 서명을 확인할 수 없습니다. 민감한 내용을 보내기 전에 다른 방법으로 상대방의 신원을 확인하세요.",
+    recipient_handshake_older_opening:
+      "{{email}}님의 메시지가 이전 암호화 버전을 사용했습니다. Aster Bridge 같은 앱에서 보내면 이렇게 됩니다. 주고받는 메시지는 계속 종단 간 암호화되며 양자 내성 보호도 유지됩니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
     recipient_identity_downgraded:
       "{{email}}에게 보내는 메시지에 더 이상 양자 내성 보호가 적용되지 않습니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
     sender_identity_unreadable:

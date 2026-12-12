@@ -10241,6 +10241,8 @@ export const id: Translations = {
       "{{email}} sekarang memakai versi enkripsi yang lebih lama. Hal ini terjadi saat mereka menambahkan aplikasi seperti Aster Bridge. Pesan Anda tetap terenkripsi end-to-end dan tetap memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, pastikan dengan orang tersebut melalui cara lain.",
     recipient_handshake_unsigned:
       "Aster tidak dapat memverifikasi tanda tangan akun pada kunci {{email}}. Sebelum mengirim sesuatu yang sensitif, pastikan identitas mereka melalui cara lain.",
+    recipient_handshake_older_opening:
+      "Pesan dari {{email}} memakai versi enkripsi yang lebih lama. Hal ini terjadi saat mereka mengirim dari aplikasi seperti Aster Bridge. Pesan di antara Anda tetap terenkripsi end-to-end dan tetap memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, pastikan dengan orang tersebut melalui cara lain.",
     recipient_identity_downgraded:
       "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     sender_identity_unverified:

@@ -9800,6 +9800,8 @@ export const tr = {
       "{{email}} artık daha eski bir şifreleme sürümü kullanıyor. Bu, kişi Aster Bridge gibi bir uygulama eklediğinde olur. Mesajlarınız uçtan uca şifreli kalır ve kuantum sonrası korumayı korur. Bunu beklemiyorsanız, bu kişiyle başka bir yoldan doğrulayın.",
     recipient_handshake_unsigned:
       "Aster, {{email}} anahtarlarındaki hesap imzasını doğrulayamadı. Hassas bir şey göndermeden önce bu kişinin kimliğini başka bir yoldan doğrulayın.",
+    recipient_handshake_older_opening:
+      "{{email}} adresinden gelen bir mesaj daha eski bir şifreleme sürümü kullandı. Bu, kişi Aster Bridge gibi bir uygulamadan gönderdiğinde olur. Aranızdaki mesajlar uçtan uca şifreli kalır ve kuantum sonrası korumayı korur. Bunu beklemiyorsanız, bu kişiyle başka bir yoldan doğrulayın.",
     recipient_identity_downgraded:
       "{{email}} adresine giden mesajlar artık kuantum sonrası korumaya sahip değil. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
     sender_identity_unreadable:

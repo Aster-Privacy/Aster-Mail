@@ -60,6 +60,7 @@ import {
   note_stripped_lane_pq,
   refuse_classical_fallback,
   account_binding_stripped,
+  clear_signed_handshake_drops,
   remembered_x3dh_from_bundle,
   reused_session_below_floor,
   settle_rejected_bundle,
@@ -109,6 +110,7 @@ beforeEach(() => {
   h.speaks_v5 = true;
   h.events = [];
   h.floor = "unreadable";
+  clear_signed_handshake_drops();
 });
 
 describe("remembered version taken from a bundle with the switch off", () => {
@@ -559,7 +561,7 @@ describe("reused session below the remembered floor", () => {
       true,
     );
     expect(await reused_session_below_floor({ x3dh_version: 4 }, PEER)).toBe(
-      false,
+      true,
     );
     expect(await reused_session_below_floor({ x3dh_version: 5 }, PEER)).toBe(
       false,
@@ -624,6 +626,43 @@ describe("reused session below the remembered floor", () => {
     );
 
     expect(await reused_session_below_floor({ x3dh_version: 3 }, PEER)).toBe(
+      true,
+    );
+  });
+
+  it("keeps a version 4 session only while a signed drop is fresh", async () => {
+    h.floor = floor_of(5);
+    await lowest_accepted_handshake(
+      PEER,
+      5,
+      { ...bound, x3dh_max_version: 4 } as PrekeyBundle,
+      true,
+    );
+
+    expect(await reused_session_below_floor({ x3dh_version: 4 }, PEER)).toBe(
+      false,
+    );
+
+    clear_signed_handshake_drops();
+
+    expect(await reused_session_below_floor({ x3dh_version: 4 }, PEER)).toBe(
+      true,
+    );
+  });
+
+  it("drops the version 4 session when the served bundle advertises the account bound version", async () => {
+    h.floor = floor_of(5);
+    await lowest_accepted_handshake(
+      PEER,
+      5,
+      { ...bound, x3dh_max_version: 4 } as PrekeyBundle,
+      true,
+    );
+
+    expect(
+      await reused_session_below_floor({ x3dh_version: 4 }, PEER, bound),
+    ).toBe(true);
+    expect(await reused_session_below_floor({ x3dh_version: 4 }, PEER)).toBe(
       true,
     );
   });

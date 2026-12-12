@@ -70,6 +70,10 @@ vi.mock("@/services/crypto/ratchet_verification_status", () => ({
   ),
 }));
 
+vi.mock("@/services/crypto/handshake_version_memory", () => ({
+  clear_signed_handshake_drops: record("clear_signed_handshake_drops"),
+}));
+
 vi.mock("@/services/crypto/sender_identity_authentication", () => ({
   clear_sender_identity_authentication_cache: record(
     "clear_sender_identity_authentication_cache",
@@ -229,6 +233,7 @@ describe("clearing account state held in memory", () => {
       "reset_pending_thread_replies",
       "clear_cancel_password_cache",
       "clear_ratchet_verification_status",
+      "clear_signed_handshake_drops",
       "clear_sender_identity_authentication_cache",
       "reset_own_key_refresh_state",
       "clear_recipient_classification_cache",
