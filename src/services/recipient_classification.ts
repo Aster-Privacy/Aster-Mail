@@ -25,6 +25,7 @@ import {
   forget_external_route,
   is_external_route_blocked,
 } from "./crypto/hosted_contact_route";
+import { canonical_peer_address } from "./crypto/peer_address";
 import { RecipientClassificationUnavailableError } from "./send_queue_types";
 
 import { get_active_translations } from "@/lib/i18n/translations";
@@ -80,7 +81,10 @@ function notify(): void {
 }
 
 export function normalize_recipient_address(email: string): string {
-  return trim_end_while(email.trim().toLowerCase(), is_dot);
+  return (
+    canonical_peer_address(email) ??
+    trim_end_while(email.trim().toLowerCase(), is_dot)
+  );
 }
 
 function lookup_username(address: string): string | null {

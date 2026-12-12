@@ -18,12 +18,22 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { canonical_peer_address } from "./peer_address";
+
 export type PeerKind = "builtin" | "hosted" | "external";
 
 export interface PinContact {
   id: string;
   kind: PeerKind;
   spellings: string[];
+  former_ids: string[];
+}
+
+export class InvalidPeerAddressError extends Error {
+  constructor() {
+    super("invalid peer address");
+    this.name = "InvalidPeerAddressError";
+  }
 }
 
 function split_pin_address(
@@ -42,7 +52,7 @@ function base_local_part(local: string): string {
   return plus === -1 ? local : local.slice(0, plus);
 }
 
-export function canonical_pin_id(raw: string, kind: PeerKind): string {
+function legacy_pin_id(raw: string, kind: PeerKind): string {
   const lowered = raw.trim().toLowerCase();
   const parts = split_pin_address(lowered);
 
@@ -54,6 +64,43 @@ export function canonical_pin_id(raw: string, kind: PeerKind): string {
   if (!local || !parts.domain) return lowered;
 
   return `${local}@${parts.domain}`;
+}
+
+function is_address_like(lowered: string): boolean {
+  return lowered.includes("@") || lowered.includes("<");
+}
+
+export function try_canonical_pin_id(
+  raw: string,
+  kind: PeerKind,
+): string | null {
+  const lowered = raw.trim().toLowerCase();
+
+  if (!is_address_like(lowered)) return lowered;
+
+  const address = canonical_peer_address(raw);
+
+  if (address === null) return null;
+
+  return legacy_pin_id(address, kind);
+}
+
+export function canonical_pin_id(raw: string, kind: PeerKind): string {
+  const id = try_canonical_pin_id(raw, kind);
+
+  if (id === null) throw new InvalidPeerAddressError();
+
+  return id;
+}
+
+function former_pin_ids(raw: string, kind: PeerKind, id: string): string[] {
+  const formers = [legacy_pin_id(raw, kind)];
+
+  if (id.includes("@")) formers.push(`${id}.`);
+
+  return [...new Set(formers)].filter(
+    (former) => former !== "" && former !== id,
+  );
 }
 
 function stored_spellings(raw: string, canonical: string): string[] {
@@ -80,14 +127,20 @@ function stored_spellings(raw: string, canonical: string): string[] {
 
 export function describe_pin_contact(raw: string, kind: PeerKind): PinContact {
   const id = canonical_pin_id(raw, kind);
+  const address = canonical_peer_address(raw);
+  const spellings =
+    kind === "external"
+      ? [id, raw.toLowerCase(), raw.trim().toLowerCase()]
+      : [
+          ...stored_spellings(raw, id),
+          ...(address ? stored_spellings(address, id) : []),
+        ];
 
   return {
     id,
     kind,
-    spellings:
-      kind === "external"
-        ? [...new Set([id, raw.toLowerCase()])].filter(Boolean)
-        : stored_spellings(raw, id),
+    spellings: [...new Set(spellings)].filter(Boolean),
+    former_ids: former_pin_ids(raw, kind, id),
   };
 }
 
@@ -134,10 +187,14 @@ export function dotted_spellings(canonical: string, limit: number): string[] {
 }
 
 export async function resolve_peer_kind(raw: string): Promise<PeerKind | null> {
-  const lowered = raw.trim().toLowerCase();
+  const trimmed = raw.trim().toLowerCase();
 
-  if (!lowered) return null;
-  if (!lowered.includes("@")) return "external";
+  if (!trimmed) return null;
+  if (!is_address_like(trimmed)) return "external";
+
+  const lowered = canonical_peer_address(raw);
+
+  if (lowered === null) return null;
 
   try {
     const { is_internal_email } = await import("@/services/api/keys");
@@ -165,5 +222,7 @@ export async function resolve_pin_contact(
 ): Promise<PinContact | null> {
   const kind = await resolve_peer_kind(raw);
 
-  return kind ? describe_pin_contact(raw, kind) : null;
+  if (!kind || try_canonical_pin_id(raw, kind) === null) return null;
+
+  return describe_pin_contact(raw, kind);
 }

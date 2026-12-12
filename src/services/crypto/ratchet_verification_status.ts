@@ -23,6 +23,7 @@ import {
   type RatchetPrekeyVerdict,
 } from "./key_manager_pgp_signing";
 import { change_rank } from "./handshake_change_rank";
+import { canonical_peer_address } from "./peer_address";
 
 export type SenderIdentityStatus = "verified" | "unverified" | "mismatch";
 
@@ -100,14 +101,18 @@ function notify_peer_identity_listeners(): void {
 const MAX_TRACKED_ALIASES = 2048;
 const peer_aliases = new Map<string, string>();
 
+function peer_key(peer: string): string {
+  return canonical_peer_address(peer) ?? peer.trim().toLowerCase();
+}
+
 function event_key(peer: string): string {
-  const lowered = peer.trim().toLowerCase();
+  const lowered = peer_key(peer);
 
   return peer_aliases.get(lowered) ?? lowered;
 }
 
 export function note_peer_alias(peer: string, canonical_id: string): void {
-  const lowered = peer.trim().toLowerCase();
+  const lowered = peer_key(peer);
 
   if (!lowered || !canonical_id) return;
 

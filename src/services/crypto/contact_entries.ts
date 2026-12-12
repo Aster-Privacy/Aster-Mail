@@ -19,10 +19,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import {
-  canonical_pin_id,
   describe_pin_contact,
   dotted_spellings,
   resolve_pin_contact,
+  try_canonical_pin_id,
   type PeerKind,
   type PinContact,
 } from "./pin_identity";
@@ -168,7 +168,7 @@ async function survey_legacy(
 
       if (
         folds(slot.contact) &&
-        canonical_pin_id(rest, slot.contact.kind) === slot.contact.id
+        try_canonical_pin_id(rest, slot.contact.kind) === slot.contact.id
       ) {
         found.add(name);
       }
@@ -186,8 +186,14 @@ async function survey_legacy(
     }
   }
 
+  for (const former of slot.contact.former_ids) {
+    const name = await canonical_storage_name(prefix, slot.uid, former);
+
+    if (stored.has(name)) found.add(name);
+  }
+
   if (!plain_present && opaque.length === 0) {
-    return [];
+    return [...found];
   }
 
   for (const spelling of slot.contact.spellings) {

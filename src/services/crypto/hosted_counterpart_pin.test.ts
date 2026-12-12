@@ -85,7 +85,13 @@ import {
   lookup_saved_key,
   replace_owner_key_pin,
 } from "@/services/crypto/ratchet_identity_pin";
-import { reset_storage_name_state } from "@/services/crypto/storage_key_names";
+import {
+  IDENTITY_PIN_PREFIX,
+  OWNER_KEY_PIN_PREFIX,
+  canonical_storage_name,
+  forget_stored_names,
+  reset_storage_name_state,
+} from "@/services/crypto/storage_key_names";
 
 const contact = "dana@customer.example";
 const tagged = "dana+news@customer.example";
@@ -185,5 +191,234 @@ describe("a tagged address the server reports as outside", () => {
     expect(
       await check_owner_key_pin(tagged, "forged", undefined, true, "mail"),
     ).toBe("ok");
+  });
+});
+
+const unicode_contact = "dana@b\u00fccher.example";
+const ascii_contact = "dana@xn--bcher-kva.example";
+
+const same_contact_variants: {
+  name: string;
+  address: string;
+  plain: string;
+}[] = [
+  {
+    name: "tagged with a trailing dot",
+    address: "dana+news@customer.example.",
+    plain: tagged,
+  },
+  {
+    name: "untagged with a trailing dot",
+    address: "dana@customer.example.",
+    plain: contact,
+  },
+  {
+    name: "in capitals",
+    address: "DANA+News@Customer.EXAMPLE.",
+    plain: tagged,
+  },
+  {
+    name: "with spaces around it",
+    address: "  dana+news@customer.example.  ",
+    plain: tagged,
+  },
+  {
+    name: "with a display name",
+    address: "Dana <dana+news@customer.example.>",
+    plain: tagged,
+  },
+  {
+    name: "with a full-width dot",
+    address: "dana+news@customer\uff0eexample",
+    plain: tagged,
+  },
+  {
+    name: "with an ideographic full stop",
+    address: "dana@customer\u3002example\u3002",
+    plain: contact,
+  },
+];
+
+const rejected_variants: { name: string; address: string }[] = [
+  { name: "two trailing dots", address: "dana+news@customer.example.." },
+  { name: "an empty label", address: "dana+news@customer..example" },
+  { name: "a leading dot", address: "dana+news@.customer.example" },
+  { name: "a zero-width space", address: "dana+news@custo\u200bmer.example" },
+  { name: "a soft hyphen", address: "dana+news@custo\u00admer.example" },
+  { name: "two at signs", address: "dana@news@customer.example" },
+  { name: "a percent escape", address: "dana+news@customer.ex%61mple" },
+];
+
+describe("another spelling of the contact's address", () => {
+  for (const { name, address, plain } of same_contact_variants) {
+    it(`does not verify received mail from an address ${name} with a different key`, async () => {
+      await check_owner_key_pin(contact, "key");
+
+      expect(
+        await check_owner_key_pin(address, "forged", undefined, true, "mail"),
+      ).toBe("changed");
+      expect(await lookup_saved_key(address)).toMatchObject({
+        fingerprint: "fp_key",
+        owner: true,
+      });
+    });
+
+    it(`treats an address ${name} like its plain form when only an identity key is saved`, async () => {
+      await check_and_pin_identity(contact, "aWRlbnRpdHk=");
+      const plain_result = await check_owner_key_pin(
+        plain,
+        "forged",
+        undefined,
+        true,
+        "mail",
+      );
+      const plain_saved = await lookup_saved_key(plain);
+
+      h.store.clear();
+      reset_storage_name_state();
+      reset_contact_entry_state();
+      await check_and_pin_identity(contact, "aWRlbnRpdHk=");
+
+      expect(
+        await check_owner_key_pin(address, "forged", undefined, true, "mail"),
+      ).toBe(plain_result);
+      expect(await lookup_saved_key(address)).toEqual(plain_saved);
+    });
+
+    it(`does not send to a different key for an address ${name}`, async () => {
+      await check_owner_key_pin(contact, "key");
+
+      expect(await check_owner_key_pin(address, "forged")).toBe("changed");
+      expect(await lookup_saved_key(contact)).toEqual({
+        fingerprint: "fp_key",
+        conflict: false,
+        owner: true,
+      });
+    });
+
+    it(`accepts the contact's own key from an address ${name}`, async () => {
+      await check_owner_key_pin(contact, "key");
+
+      expect(
+        await check_owner_key_pin(address, "key", undefined, true, "mail"),
+      ).not.toBe("changed");
+    });
+  }
+
+  for (const { name, address } of rejected_variants) {
+    it(`never saves a key for an address with ${name}`, async () => {
+      await check_owner_key_pin(contact, "key");
+      const before = [...h.store.keys()].sort();
+
+      await expect(
+        check_owner_key_pin(address, "forged", undefined, true, "mail"),
+      ).rejects.toThrow();
+      await expect(check_owner_key_pin(address, "forged")).rejects.toThrow();
+      expect(await lookup_saved_key(address)).toBe("unreadable");
+      expect([...h.store.keys()].sort()).toEqual(before);
+    });
+  }
+
+  it("matches a contact saved under the Unicode domain from its ASCII form", async () => {
+    h.kinds.set(unicode_contact, "internal");
+    h.kinds.set(ascii_contact, "internal");
+    h.kinds.set("dana+news@xn--bcher-kva.example", "external");
+    await check_owner_key_pin(unicode_contact, "key");
+
+    expect(
+      await check_owner_key_pin(
+        "dana+news@xn--bcher-kva.example",
+        "forged",
+        undefined,
+        true,
+        "mail",
+      ),
+    ).toBe("changed");
+    expect(await check_owner_key_pin(ascii_contact, "forged")).toBe("changed");
+  });
+
+  it("keeps different addresses apart", async () => {
+    await check_owner_key_pin(contact, "key");
+
+    for (const other of [
+      "dan.a@customer.example",
+      "dana@customer.example.net",
+      "dana@sub.customer.example",
+      "dana2@customer.example",
+    ]) {
+      expect(await check_owner_key_pin(other, "other")).toBe("first");
+    }
+    expect(await lookup_saved_key(contact)).toEqual({
+      fingerprint: "fp_key",
+      conflict: false,
+      owner: true,
+    });
+  });
+});
+
+async function move_entry(prefix: string, from: string, to: string) {
+  const source = await canonical_storage_name(prefix, "acct-1", from);
+  const target = await canonical_storage_name(prefix, "acct-1", to);
+
+  if (!h.store.has(source)) return;
+  h.store.set(target, h.store.get(source));
+  h.store.delete(source);
+  forget_stored_names();
+}
+
+describe("a key saved under an earlier spelling", () => {
+  it("is still found after the address form changes", async () => {
+    await check_owner_key_pin(contact, "key");
+    await move_entry(OWNER_KEY_PIN_PREFIX, contact, `${contact}.`);
+
+    expect(await check_owner_key_pin(contact, "key")).toBe("ok");
+    expect(
+      await check_owner_key_pin(tagged, "forged", undefined, true, "mail"),
+    ).toBe("changed");
+  });
+
+  it("is still found when it was saved under the Unicode domain", async () => {
+    h.kinds.set(unicode_contact, "internal");
+    h.kinds.set(ascii_contact, "internal");
+    await check_owner_key_pin(unicode_contact, "key");
+    await move_entry(OWNER_KEY_PIN_PREFIX, ascii_contact, unicode_contact);
+    await move_entry(IDENTITY_PIN_PREFIX, ascii_contact, unicode_contact);
+
+    expect(await check_owner_key_pin(unicode_contact, "key")).toBe("ok");
+    expect(await check_owner_key_pin(unicode_contact, "forged")).toBe(
+      "changed",
+    );
+  });
+
+  it("reports a conflict when an earlier spelling holds a different key", async () => {
+    const name = await canonical_storage_name(
+      OWNER_KEY_PIN_PREFIX,
+      "acct-1",
+      contact,
+    );
+
+    await check_owner_key_pin(contact, "key");
+    const saved = h.store.get(name);
+
+    await move_entry(OWNER_KEY_PIN_PREFIX, contact, `${contact}.`);
+    h.store.delete(
+      await canonical_storage_name(
+        OWNER_KEY_PIN_PREFIX,
+        "acct-1",
+        `${contact}.`,
+      ),
+    );
+    await check_owner_key_pin(contact, "forged");
+    await move_entry(OWNER_KEY_PIN_PREFIX, contact, `${contact}.`);
+    h.store.set(name, saved);
+    forget_stored_names();
+
+    expect(await lookup_saved_key(contact)).toMatchObject({
+      fingerprint: "fp_key",
+      conflict: true,
+    });
+    expect(
+      await check_owner_key_pin(tagged, "forged", undefined, true, "mail"),
+    ).toBe("changed");
   });
 });

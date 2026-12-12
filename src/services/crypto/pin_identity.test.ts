@@ -265,7 +265,48 @@ describe("canonical pin id", () => {
       id: "j.doe@example.com",
       kind: "external",
       spellings: ["j.doe@example.com"],
+      former_ids: ["j.doe@example.com."],
     });
+  });
+
+  it("names one contact for every spelling of the same address", () => {
+    for (const spelling of [
+      "j.doe+shop@custom.example.",
+      " J.Doe+Shop@CUSTOM.EXAMPLE. ",
+      "Jane <j.doe+shop@custom.example.>",
+      "j.doe+shop@custom\uff0eexample",
+    ]) {
+      expect(canonical_pin_id(spelling, "hosted")).toBe("j.doe@custom.example");
+      expect(canonical_pin_id(spelling, "external")).toBe(
+        "j.doe+shop@custom.example",
+      );
+    }
+    expect(canonical_pin_id("A.B+x@AsterMail.org.", "builtin")).toBe(PLAIN);
+    expect(canonical_pin_id("j.doe@b\u00fccher.example", "external")).toBe(
+      "j.doe@xn--bcher-kva.example",
+    );
+  });
+
+  it("refuses an address it cannot name safely", () => {
+    for (const spelling of [
+      "j.doe@custom.example..",
+      "j.doe@custom..example",
+      "j.doe@custom\u200b.example",
+      "j.doe@1.2.3.4",
+      "j.doe@0x7f.1",
+      "j doe@custom.example",
+    ]) {
+      expect(() => canonical_pin_id(spelling, "external")).toThrow();
+      expect(() => describe_pin_contact(spelling, "hosted")).toThrow();
+    }
+  });
+
+  it("classifies a built-in address written with a trailing dot as built-in", async () => {
+    const contact = await resolve_pin_contact("A.B+x@AsterMail.org.");
+
+    expect(contact?.kind).toBe("builtin");
+    expect(contact?.id).toBe(PLAIN);
+    expect(await resolve_pin_contact("j.doe@custom.example..")).toBeNull();
   });
 
   it("classifies a contact by the domain it is delivered through", async () => {
