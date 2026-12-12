@@ -1,0 +1,142 @@
+//
+// Aster Communications Inc.
+//
+// Copyright (c) 2026 Aster Communications Inc.
+//
+// This file is part of this project.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the AGPLv3 as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// AGPLv3 for more details.
+//
+// You should have received a copy of the AGPLv3
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//
+import type { EncryptedVault } from "./key_manager_core";
+
+import { get_vault_from_memory } from "./memory_key_store";
+import { with_vault_write_lock } from "./vault_write_lock";
+
+export const REPLAY_FLUSH_DELAY_MS = 2000;
+export const MAX_REPLAY_FLUSH_ATTEMPTS = 5;
+
+export interface ReplaySync<T> {
+  queue(batch: T): void;
+  pending(): T | null;
+  flush(): Promise<boolean>;
+}
+
+interface PendingReplay<T> {
+  owner: string;
+  batch: T;
+}
+
+function vault_owner(vault: EncryptedVault): string {
+  return typeof vault.identity_key === "string" ? vault.identity_key : "";
+}
+
+function is_owned_by(vault: EncryptedVault, owner: string): boolean {
+  return (
+    vault_owner(vault) === owner ||
+    (owner !== "" && (vault.previous_keys ?? []).includes(owner))
+  );
+}
+
+export function create_replay_sync<T>(
+  merge: (primary: T, secondary: T) => T,
+  apply: (vault: EncryptedVault, batch: T) => EncryptedVault,
+  covers: (held: T, batch: T) => boolean = () => false,
+): ReplaySync<T> {
+  let held: PendingReplay<T> | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let attempts = 0;
+
+  const schedule = (): void => {
+    if (timer !== null) return;
+
+    timer = setTimeout(
+      () => {
+        timer = null;
+        void flush();
+      },
+      REPLAY_FLUSH_DELAY_MS * (attempts + 1),
+    );
+  };
+
+  const requeue = (taken: PendingReplay<T>): void => {
+    if (!held) held = taken;
+    else if (held.owner === taken.owner) {
+      held = { owner: held.owner, batch: merge(held.batch, taken.batch) };
+    }
+
+    attempts += 1;
+
+    if (attempts < MAX_REPLAY_FLUSH_ATTEMPTS) schedule();
+  };
+
+  const queue = (batch: T): void => {
+    const vault = get_vault_from_memory();
+
+    if (!vault) return;
+
+    const owner = vault_owner(vault);
+    const current = held && held.owner === owner ? held : null;
+
+    if (!current || !covers(current.batch, batch)) attempts = 0;
+
+    held = current
+      ? { owner, batch: merge(batch, current.batch) }
+      : { owner, batch };
+
+    if (attempts < MAX_REPLAY_FLUSH_ATTEMPTS) schedule();
+  };
+
+  const flush = async (): Promise<boolean> => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+
+    if (!held) return true;
+
+    const taken = held;
+
+    held = null;
+
+    try {
+      const { write_vault_merged } = await import("./vault_cas_write");
+      const outcome = await with_vault_write_lock(async () => {
+        const vault = get_vault_from_memory();
+
+        if (!vault) return "retry" as const;
+        if (!is_owned_by(vault, taken.owner)) return "dropped" as const;
+
+        const result = await write_vault_merged({
+          next: apply(vault, taken.batch),
+          base: vault,
+        });
+
+        return result.status === "written"
+          ? ("written" as const)
+          : ("retry" as const);
+      });
+
+      if (outcome === "written") attempts = 0;
+      if (outcome === "retry") requeue(taken);
+
+      return outcome === "written";
+    } catch {
+      requeue(taken);
+
+      return false;
+    }
+  };
+
+  return { queue, pending: () => (held ? held.batch : null), flush };
+}

@@ -10010,6 +10010,8 @@ export const de = {
       "Nachrichten an {{email}} sind nicht mehr durch Post-Quanten-Verschlüsselung geschützt. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
     sender_identity_unreadable:
       "Der gespeicherte Verschlüsselungsschlüssel dieses Absenders kann auf diesem Gerät nicht gelesen werden, daher lässt sich diese Nachricht nicht verifizieren. Bestätigen Sie den Schlüssel auf anderem Weg mit dieser Person und wählen Sie dann „Neuem Schlüssel vertrauen“.",
+    repeated_delivery:
+      "Diese Nachricht ist mehr als einmal eingegangen. Wenn Sie keine zweite Kopie erwartet haben, lassen Sie sie sich vom Absender auf anderem Weg bestätigen.",
     sender_identity_unverified:
       "Es lässt sich nicht verifizieren, dass diese Nachricht von diesem Absender stammt. Wenn Sie sie nicht erwartet haben, bestätigen Sie sie auf anderem Weg mit dieser Person.",
     sender_identity_mismatch:

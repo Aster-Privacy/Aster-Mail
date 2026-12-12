@@ -8837,6 +8837,8 @@ export const zh_CN = {
       "发送给 {{email}} 的邮件不再受后量子保护。如果这不在您的预期之内，请通过其他方式向对方确认。",
     sender_identity_unreadable:
       "此设备无法读取此发件人的已保存加密密钥，因此无法验证此邮件。要重新验证对方的邮件，请通过其他方式与对方确认密钥，然后选择“信任新密钥”。",
+    repeated_delivery:
+      "这封邮件已送达多次。如果你没有预料到会收到第二份，请通过其他方式向发件人确认。",
     sender_identity_unverified:
       "无法验证此邮件是否来自该发件人。如果你没有预料到这封邮件，请通过其他方式与对方确认。",
     sender_identity_mismatch:

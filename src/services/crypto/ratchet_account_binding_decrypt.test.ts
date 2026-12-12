@@ -126,6 +126,7 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", async () => {
   >("@/services/crypto/ratchet_verification_status");
 
   return {
+    get_authenticated_ratchet_plaintext: vi.fn(async () => null),
     get_cached_ratchet_plaintext: vi.fn(async (id: string) => {
       const entry = h.cache_on ? h.cache.get(id) : undefined;
 

@@ -9952,6 +9952,8 @@ export const pt_br = {
       "As mensagens para {{email}} já não contam com proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
     sender_identity_unreadable:
       "A chave de criptografia salva deste remetente não pode ser lida neste dispositivo, então esta mensagem não pode ser verificada. Para voltar a verificar as mensagens dessa pessoa, confirme a chave com ela por outro meio e escolha Confiar na nova chave.",
+    repeated_delivery:
+      "Esta mensagem chegou mais de uma vez. Se você não esperava uma segunda cópia, confirme com o remetente de outra forma.",
     sender_identity_unverified:
       "Não é possível verificar se esta mensagem veio deste remetente. Se você não a esperava, confirme com essa pessoa por outro meio.",
     sender_identity_mismatch:

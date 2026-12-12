@@ -9067,6 +9067,7 @@ export interface MailTranslations {
   recipient_handshake_older_opening: string;
   recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
+  repeated_delivery: string;
   sender_identity_unverified: string;
   sender_identity_mismatch: string;
   recipient_identity_changed: string;

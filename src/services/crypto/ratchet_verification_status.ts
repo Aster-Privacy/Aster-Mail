@@ -62,6 +62,7 @@ const unauthenticated_plaintexts = new Map<string, Set<string>>();
 const unconfirmed_sender_plaintexts = new Map<string, Set<string>>();
 const downgraded_plaintexts = new Map<string, Set<string>>();
 const evicted_untrusted_plaintexts = new Set<string>();
+const repeated_deliveries = new Set<string>();
 const peer_identity_events = new Map<string, PeerIdentityEventRecord>();
 const warned_peers = new Set<string>();
 const peer_identity_listeners = new Set<() => void>();
@@ -274,6 +275,46 @@ export function get_message_sender_identity(
   return message_records.get(message_key) ?? null;
 }
 
+export function mark_repeated_delivery(message_id: string): void {
+  if (!message_id) return;
+
+  const known = repeated_deliveries.has(message_id);
+
+  repeated_deliveries.delete(message_id);
+  repeated_deliveries.add(message_id);
+
+  while (repeated_deliveries.size > MAX_TRACKED_MESSAGES) {
+    const oldest = repeated_deliveries.values().next().value;
+
+    if (oldest === undefined) break;
+    repeated_deliveries.delete(oldest);
+  }
+
+  if (!known) notify_message_identity_listeners();
+}
+
+export function clear_repeated_delivery(message_id: string): void {
+  if (repeated_deliveries.delete(message_id)) {
+    notify_message_identity_listeners();
+  }
+}
+
+export function is_repeated_delivery(
+  message_id: string | null | undefined,
+): boolean {
+  return !!message_id && repeated_deliveries.has(message_id);
+}
+
+function is_repeated_item(message_key: string | undefined): boolean {
+  if (!message_key || repeated_deliveries.size === 0) return false;
+
+  for (const id of repeated_deliveries) {
+    if (message_key === id || message_key.startsWith(`${id}:`)) return true;
+  }
+
+  return false;
+}
+
 function plaintext_digest(plaintext: string): string {
   let first = 0x811c9dc5;
   let second = 0x01000193;
@@ -432,6 +473,7 @@ export function is_end_to_end_ratchet_plaintext(
   return (
     !!plaintext &&
     !is_unauthenticated_plaintext(plaintext, message_key) &&
+    !is_repeated_item(message_key) &&
     !was_evicted_untrusted(plaintext)
   );
 }
@@ -445,6 +487,7 @@ export function is_trusted_ratchet_plaintext(
     !is_unauthenticated_plaintext(plaintext, message_key) &&
     !is_unconfirmed_sender_plaintext(plaintext, message_key) &&
     !is_downgraded_plaintext(plaintext, message_key) &&
+    !is_repeated_item(message_key) &&
     !was_evicted_untrusted(plaintext)
   );
 }
@@ -456,6 +499,7 @@ export function clear_ratchet_verification_status(): void {
   unconfirmed_sender_plaintexts.clear();
   downgraded_plaintexts.clear();
   evicted_untrusted_plaintexts.clear();
+  repeated_deliveries.clear();
   peer_identity_events.clear();
   warned_peers.clear();
   notify_peer_identity_listeners();

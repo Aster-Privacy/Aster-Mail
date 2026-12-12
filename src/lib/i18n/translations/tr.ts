@@ -9816,6 +9816,8 @@ export const tr = {
       "{{email}} adresine giden mesajlar artık kuantum sonrası korumaya sahip değil. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
     sender_identity_unreadable:
       "Bu gönderenin kayıtlı şifreleme anahtarı bu cihazda okunamıyor, bu yüzden bu ileti doğrulanamıyor. İletilerini yeniden doğrulamak için anahtarı bu kişiyle başka bir yoldan doğrulayın, ardından Yeni anahtara güven seçeneğini belirleyin.",
+    repeated_delivery:
+      "Bu ileti birden fazla kez ulaştı. İkinci bir kopya beklemiyorsanız göndericiyle başka bir yoldan doğrulayın.",
     sender_identity_unverified:
       "Bu iletinin bu göndericiden geldiği doğrulanamıyor. Beklemiyorsanız bunu kişiyle başka bir yoldan teyit edin.",
     sender_identity_mismatch:
