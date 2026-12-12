@@ -211,17 +211,42 @@ function absent_key_info(email: string): ExternalKeyInfo {
   };
 }
 
+function same_answer(a: ExternalKeyInfo, b: ExternalKeyInfo): boolean {
+  return (
+    has_usable_key(a) === has_usable_key(b) &&
+    (!has_usable_key(a) || a.public_key === b.public_key)
+  );
+}
+
+function one_answer_each(answered: ExternalKeyInfo[]): ExternalKeyInfo[] {
+  const by_email = new Map<string, ExternalKeyInfo>();
+
+  for (const key_info of answered) {
+    const first = by_email.get(key_info.email);
+
+    if (!first) {
+      by_email.set(key_info.email, key_info);
+    } else if (!same_answer(first, key_info)) {
+      throw new KeyTrustCheckError();
+    }
+  }
+
+  return [...by_email.values()];
+}
+
 function with_absent_recipients(
   requested: string[],
   answered: ExternalKeyInfo[],
 ): ExternalKeyInfo[] {
   const wanted = new Set(requested);
-  const asked = answered
-    .map((key_info) => ({
-      ...key_info,
-      email: key_info.email.trim().toLowerCase(),
-    }))
-    .filter((key_info) => wanted.has(key_info.email));
+  const asked = one_answer_each(
+    answered
+      .map((key_info) => ({
+        ...key_info,
+        email: key_info.email.trim().toLowerCase(),
+      }))
+      .filter((key_info) => wanted.has(key_info.email)),
+  );
   const present = new Set(asked.map((key_info) => key_info.email));
 
   return [
@@ -236,9 +261,41 @@ async function restore_missing_key_checks(emails: string[]): Promise<void> {
   );
 }
 
+function shown_key_fingerprints(
+  changes: KeyFingerprintChange[],
+): Map<string, Set<string>> {
+  const shown = new Map<string, Set<string>>();
+
+  for (const change of changes) {
+    if (!change.new_fingerprint) continue;
+
+    const email = change.email.trim().toLowerCase();
+    const fingerprints = shown.get(email) ?? new Set<string>();
+
+    fingerprints.add(change.new_fingerprint.toUpperCase());
+    shown.set(email, fingerprints);
+  }
+
+  return shown;
+}
+
+async function was_shown(
+  shown: Map<string, Set<string>>,
+  email: string,
+  public_key: string,
+): Promise<boolean> {
+  const fingerprints = shown.get(email);
+
+  if (!fingerprints) return false;
+
+  return fingerprints.has(
+    (await owner_key_fingerprint(public_key)).toUpperCase(),
+  );
+}
+
 async function pin_external_keys(
   keys: ExternalKeyInfo[],
-  shown: Set<string> = new Set(),
+  shown: Map<string, Set<string>> = new Map(),
 ): Promise<boolean> {
   const settled = await Promise.all(
     keys.map(async (key_info) => {
@@ -246,7 +303,7 @@ async function pin_external_keys(
 
       const email = key_info.email.trim().toLowerCase();
 
-      if (shown.has(email)) {
+      if (await was_shown(shown, email, key_info.public_key)) {
         await replace_owner_key_pin(email, key_info.public_key);
 
         return true;
@@ -372,7 +429,14 @@ export async function ensure_external_key_trust(
       review.changes.map((change) => change.email.trim().toLowerCase()),
     );
 
-    if (!(await pin_external_keys(review.keys, shown))) return false;
+    if (
+      !(await pin_external_keys(
+        review.keys,
+        shown_key_fingerprints(review.changes),
+      ))
+    ) {
+      return false;
+    }
 
     for (const change of review.changes) {
       if (change.missing) await accept_missing_recipient_key(change.email);
