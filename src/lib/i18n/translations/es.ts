@@ -9897,6 +9897,15 @@ export const es = {
       "La identidad de cifrado de este remitente cambió desde la última vez que intercambiaron mensajes. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     sender_identity_downgraded:
       "Los mensajes de este remitente ya no cuentan con protección poscuántica. Si no lo esperabas, confírmalo con esa persona por otro medio.",
+    accept_handshake_change: "Aceptar cambio",
+    accept_handshake_change_failed:
+      "No se pudo guardar el cambio. Para volver a intentarlo, elige Aceptar cambio.",
+    recipient_handshake_lowered:
+      "{{email}} usa ahora una versión de cifrado anterior, algo que ocurre cuando añade una app como Aster Bridge. Tus mensajes siguen cifrados de extremo a extremo y conservan la protección poscuántica. Si no lo esperabas, confírmalo con esa persona por otro medio.",
+    recipient_handshake_unsigned:
+      "Aster no pudo verificar la firma de la cuenta en las claves de {{email}}. Antes de enviar algo confidencial, confirma su identidad por otro medio.",
+    recipient_handshake_older_opening:
+      "Un mensaje de {{email}} usó una versión de cifrado anterior, algo que ocurre cuando envía desde una app como Aster Bridge. Los mensajes entre ustedes siguen cifrados de extremo a extremo y conservan la protección poscuántica. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     recipient_identity_downgraded:
       "Los mensajes para {{email}} ya no cuentan con protección poscuántica. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     sender_identity_unreadable:

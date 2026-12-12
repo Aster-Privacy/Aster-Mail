@@ -189,7 +189,10 @@ import {
   generate_ratchet_keys,
   encrypt_for_ratchet_recipient,
 } from "@/services/crypto/ratchet_manager";
-import { clear_ratchet_verification_status } from "@/services/crypto/ratchet_verification_status";
+import {
+  clear_ratchet_verification_status,
+  get_peer_identity_event,
+} from "@/services/crypto/ratchet_verification_status";
 
 const SENDER = "sender@astermail.org";
 const RECIPIENT = "recipient@astermail.org";
@@ -318,7 +321,7 @@ describe("account signature on a served bundle", () => {
   it.each([4, 3, 2])(
     "uses the signed post-quantum identity when the signing key is not the owner's at version %i",
     async (version) => {
-      await pin_recipient(5);
+      await pin_recipient(version);
       h.bundle = bundle_for(recipient, version, other_keys);
 
       const data = await send();
@@ -331,10 +334,23 @@ describe("account signature on a served bundle", () => {
   it.each([4, 3, 2])(
     "keeps the signed one-time key of a genuine bundle at version %i",
     async (version) => {
-      await pin_recipient(5);
+      await pin_recipient(version);
       h.bundle = bundle_for(recipient, version, own_keys);
 
       expect((await send())?.pq_key_id).toBe(PQ_KEY_ID);
+    },
+  );
+
+  it.each([4, 3, 2])(
+    "keeps the ratchet on a genuine bundle served at version %i to an account bound contact",
+    async (version) => {
+      await pin_recipient(5);
+      h.bundle = bundle_for(recipient, version, own_keys);
+
+      const data = await send();
+
+      expect(data?.pq_key_id).toBe(PQ_KEY_ID);
+      expect(data?.x3dh_v ?? 5).toBeLessThan(5);
     },
   );
 
@@ -347,8 +363,24 @@ describe("account signature on a served bundle", () => {
     expect(data?.pq_key_id).toBe(PQ_KEY_ID);
   });
 
+  it.each([
+    ["the one-time key", { ec_one_time_prekey: null }],
+    ["both one-time keys", { ec_one_time_prekey: null, pq_prekey: null }],
+  ])(
+    "starts account bound without %s and records nothing for an account bound contact",
+    async (_label, without) => {
+      await pin_recipient(5);
+      h.bundle = { ...bundle_for(recipient, 5, own_keys), ...without };
+
+      const data = await send();
+
+      expect(data?.x3dh_v).toBe(5);
+      expect(get_peer_identity_event(RECIPIENT)).toBeNull();
+    },
+  );
+
   it("uses the signed post-quantum identity when the account fields are missing", async () => {
-    await pin_recipient(5);
+    await pin_recipient(4);
     h.bundle = {
       ...bundle_for(recipient, 4, other_keys),
       signing_public_key: null,
@@ -359,7 +391,7 @@ describe("account signature on a served bundle", () => {
   });
 
   it("uses the signed post-quantum identity when only the account signature is missing", async () => {
-    await pin_recipient(5);
+    await pin_recipient(4);
     h.bundle = {
       ...bundle_for(recipient, 4, other_keys),
       account_signature: null,

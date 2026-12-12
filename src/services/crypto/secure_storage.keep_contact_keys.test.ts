@@ -54,8 +54,12 @@ const CONTACT_ENTRIES = [
   `ratchet_identity_pin_${ACCOUNT}_h2_a`,
   `ratchet_owner_key_pin_${ACCOUNT}_h2_b`,
   `safety_number_verified_${ACCOUNT}_h2_c`,
+  `ratchet_handshake_downgrade_${ACCOUNT}_h2_d`,
+  `ratchet_weak_bootstrap_floor_${ACCOUNT}_h2_e`,
+  `ratchet_sync_floor_${ACCOUNT}_h2_f`,
   `storage_name_key_${ACCOUNT}`,
   "ratchet_identity_pin_peer@example.org",
+  "ratchet_handshake_downgrade_peer@example.org",
   "storage_name_key",
 ];
 const SESSION_ENTRIES = [

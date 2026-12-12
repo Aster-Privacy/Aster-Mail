@@ -398,7 +398,7 @@ describe("post-quantum key coverage", () => {
 describe("handshake version pin", () => {
   beforeEach(reset_harness);
 
-  it("remembers only the signed version when a bundle claims a higher one", async () => {
+  it("remembers an unsigned claimed version below account bound", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
 
@@ -406,7 +406,7 @@ describe("handshake version pin", () => {
 
     expect((await send("one", sender_vault))?.x3dh_v).toBe(3);
     expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
-      x3dh_version: 2,
+      x3dh_version: 3,
     });
   });
 
@@ -474,7 +474,7 @@ async function pin_account_bound_peer(
 describe("account bound contact served a capped bundle", () => {
   beforeEach(reset_harness);
 
-  it("sends a verified v4 bundle through the ratchet and keeps the floor", async () => {
+  it("keeps a verified v4 bundle off the ratchet and keeps the floor", async () => {
     const sender_vault = make_vault((await generate_ratchet_keys())!);
     const next_sender_vault = make_vault((await generate_ratchet_keys())!);
     const receiver_vault = make_vault((await generate_ratchet_keys())!);
@@ -483,14 +483,8 @@ describe("account bound contact served a capped bundle", () => {
 
     h.bundle = { ...bundle_for(receiver_vault), x3dh_max_version: 4 };
 
-    const second = await send("two", next_sender_vault);
-
-    expect(second?.x3dh_v).toBeGreaterThanOrEqual(3);
-    expect(second?.x3dh_v).toBeLessThan(5);
-    expect(second?.pq_ciphertext).toBeTruthy();
-    expect(await receive(second!, next_sender_vault, receiver_vault)).toBe(
-      "two",
-    );
+    expect(await send("two", next_sender_vault)).toBeNull();
+    expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
     expect(await read_peer_downgrade_floor(RECIPIENT)).toMatchObject({
       x3dh_version: 5,
     });

@@ -9053,6 +9053,11 @@ export interface MailTranslations {
   alias_sent_indexing: string;
   sender_identity_rotated: string;
   sender_identity_downgraded: string;
+  accept_handshake_change: string;
+  accept_handshake_change_failed: string;
+  recipient_handshake_lowered: string;
+  recipient_handshake_unsigned: string;
+  recipient_handshake_older_opening: string;
   recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
   sender_identity_unverified: string;

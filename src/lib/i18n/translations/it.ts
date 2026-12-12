@@ -9934,6 +9934,15 @@ export const it = {
       "L'identità di crittografia di questo mittente è cambiata dall'ultimo scambio di messaggi. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
     sender_identity_downgraded:
       "I messaggi di questo mittente non sono più protetti dalla crittografia post-quantistica. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
+    accept_handshake_change: "Accetta modifica",
+    accept_handshake_change_failed:
+      "Impossibile salvare la modifica. Per riprovare, scegli Accetta modifica.",
+    recipient_handshake_lowered:
+      "{{email}} ora usa una versione di crittografia precedente, cosa che succede quando aggiunge un'app come Aster Bridge. I tuoi messaggi restano crittografati end-to-end e mantengono la protezione post-quantistica. Se non te lo aspettavi, verificalo con questa persona in un altro modo.",
+    recipient_handshake_unsigned:
+      "Aster non è riuscito a verificare la firma dell'account sulle chiavi di {{email}}. Prima di inviare qualcosa di riservato, conferma la sua identità in un altro modo.",
+    recipient_handshake_older_opening:
+      "Un messaggio di {{email}} ha usato una versione di crittografia precedente, cosa che succede quando invia da un'app come Aster Bridge. I messaggi tra voi restano crittografati end-to-end e mantengono la protezione post-quantistica. Se non te lo aspettavi, verificalo con questa persona in un altro modo.",
     recipient_identity_downgraded:
       "I messaggi per {{email}} non sono più protetti dalla crittografia post-quantistica. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
     sender_identity_unreadable:

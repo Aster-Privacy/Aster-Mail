@@ -25,8 +25,14 @@ import {
   KeyPinUnavailableError,
   RecipientPinUnreadableError,
 } from "./ratchet_types";
-import { is_remembered_handshake_floor_enforced } from "./crypto_enforcement_policy";
-import { record_peer_identity_event } from "./ratchet_verification_status";
+import {
+  is_handshake_v5_advertised,
+  is_remembered_handshake_floor_enforced,
+} from "./crypto_enforcement_policy";
+import {
+  note_persistent_downgrade,
+  note_signed_handshake_drop,
+} from "./handshake_keys/downgrade_marker";
 import {
   bundle_advertises_account_binding,
   HANDSHAKE_DOWNGRADE_ERROR,
@@ -34,7 +40,7 @@ import {
   signed_bundle_x3dh_floor,
   X3DH_READ_VERSION_MAX,
   X3DH_VERSION_ACCOUNT_BOUND,
-  X3DH_VERSION_MAX,
+  X3DH_VERSION_KEY_BOUND,
   X3DH_VERSION_ONE_TIME_BOUND,
   X3DH_VERSION_TRANSCRIPT_BOUND,
   type PrekeyBundle,
@@ -58,16 +64,16 @@ export function holds_handshake_floor(floor: PeerDowngradeFloor): boolean {
   );
 }
 
-export function settle_rejected_bundle(
+export async function settle_rejected_bundle(
   peer: string,
   floor: PeerDowngradeFloor,
   rejection: { downgraded: boolean; verified: boolean },
-): void {
+): Promise<void> {
   const held = holds_handshake_floor(floor);
 
   if (!rejection.downgraded && !held) return;
 
-  record_peer_identity_event(peer, "downgraded");
+  await note_persistent_downgrade(peer);
 
   if (held && is_remembered_handshake_floor_enforced()) {
     throw new HandshakeFloorRefusedError(peer);
@@ -78,9 +84,12 @@ export function settle_rejected_bundle(
   }
 }
 
-export function note_handshake_downgrade(err: unknown, peer: string): void {
+export async function note_handshake_downgrade(
+  err: unknown,
+  peer: string,
+): Promise<void> {
   if (err instanceof Error && err.message === HANDSHAKE_DOWNGRADE_ERROR) {
-    record_peer_identity_event(peer, "downgraded");
+    await note_persistent_downgrade(peer);
 
     if (is_remembered_handshake_floor_enforced()) {
       throw new HandshakeFloorRefusedError(peer);
@@ -102,18 +111,28 @@ export async function refuse_classical_fallback(
   if (floor === "unreadable") throw new RecipientPinUnreadableError(key);
   if (!floor.pq_signed_seen) return;
 
-  record_peer_identity_event(key, "downgraded");
+  await note_persistent_downgrade(key);
 
   throw new HandshakeFloorRefusedError(key);
 }
 
-export function lowest_accepted_handshake(
+const signed_drops = new Set<string>();
+
+export function clear_signed_handshake_drops(): void {
+  signed_drops.clear();
+}
+
+export async function lowest_accepted_handshake(
   peer: string,
   remembered: number,
   bundle: PrekeyBundle,
   verified_by_pin: boolean,
-  own_version_settled: boolean,
-): number {
+  own_version_capped = false,
+): Promise<number> {
+  const key = peer.trim().toLowerCase();
+
+  if (bundle_advertises_account_binding(bundle)) signed_drops.delete(key);
+
   if (
     !verified_by_pin ||
     remembered < X3DH_VERSION_ACCOUNT_BOUND ||
@@ -122,21 +141,24 @@ export function lowest_accepted_handshake(
     return remembered;
   }
 
-  if (
-    !own_version_settled &&
-    bundle.signing_public_key &&
-    !is_remembered_handshake_floor_enforced()
-  ) {
-    return X3DH_VERSION_MAX;
+  if (bundle.signing_public_key) {
+    signed_drops.add(key);
+
+    if (!own_version_capped) await note_signed_handshake_drop(key);
+
+    return X3DH_VERSION_KEY_BOUND;
   }
 
-  record_peer_identity_event(peer, "downgraded");
+  signed_drops.delete(key);
+  await note_persistent_downgrade(peer, "unsigned");
 
   if (is_remembered_handshake_floor_enforced()) {
     throw new HandshakeFloorRefusedError(peer);
   }
 
-  return X3DH_VERSION_ONE_TIME_BOUND;
+  return is_handshake_v5_advertised()
+    ? remembered
+    : X3DH_VERSION_ONE_TIME_BOUND;
 }
 
 export function remembered_x3dh_from_bundle(
@@ -156,24 +178,86 @@ export function remembered_x3dh_from_bundle(
     covers_pq,
     bundle_advertises_account_binding(bundle)
       ? X3DH_VERSION_ACCOUNT_BOUND
-      : null,
+      : Math.min(
+          Math.floor(bundle.x3dh_max_version),
+          X3DH_VERSION_ONE_TIME_BOUND,
+        ),
   );
 }
 
-export function enforce_started_handshake_floor(
+export function floor_without_one_time_prekey(remembered: number): number {
+  return remembered === X3DH_VERSION_ONE_TIME_BOUND
+    ? X3DH_VERSION_KEY_BOUND
+    : Math.min(remembered, X3DH_READ_VERSION_MAX);
+}
+
+export async function enforce_started_handshake_floor(
   peer: string,
-  started_version: number | undefined,
+  outcome: {
+    started: { x3dh_version?: number };
+    bundle: { x3dh_max_version?: number | null };
+  },
   remembered: number | null,
-): void {
-  if (!is_remembered_handshake_floor_enforced() || remembered === null) return;
+): Promise<void> {
+  if (remembered === null) return;
 
-  const floor = Math.min(remembered, X3DH_READ_VERSION_MAX);
+  const version = outcome.started.x3dh_version ?? 1;
+  const ceiling = Math.min(remembered, X3DH_READ_VERSION_MAX);
+  const hard_floor = floor_without_one_time_prekey(remembered);
+  const lowered = (outcome.bundle.x3dh_max_version ?? 1) < ceiling;
 
-  if ((started_version ?? 1) >= floor) return;
+  if (version >= ceiling) return;
+  if (version >= hard_floor && !lowered) return;
 
-  record_peer_identity_event(peer, "downgraded");
+  await note_persistent_downgrade(peer);
 
-  throw new HandshakeFloorRefusedError(peer);
+  if (version < hard_floor && is_remembered_handshake_floor_enforced()) {
+    throw new HandshakeFloorRefusedError(peer);
+  }
+}
+
+export async function reused_session_below_floor(
+  bootstrap: { x3dh_version?: number } | null | undefined,
+  peer: string,
+  advertised?: PrekeyBundle | null,
+): Promise<boolean> {
+  const key = peer.trim().toLowerCase();
+
+  if (advertised && bundle_advertises_account_binding(advertised)) {
+    signed_drops.delete(key);
+  }
+
+  const floor = await read_peer_downgrade_floor(peer).catch(() => null);
+
+  if (!bootstrap || !floor || floor === "unreadable") return false;
+
+  const accepted = signed_drops.has(key)
+    ? X3DH_VERSION_KEY_BOUND
+    : X3DH_VERSION_ACCOUNT_BOUND;
+
+  return (
+    (bootstrap.x3dh_version ?? 1) <
+    (floor.x3dh_version >= X3DH_VERSION_ACCOUNT_BOUND
+      ? accepted
+      : floor_without_one_time_prekey(floor.x3dh_version))
+  );
+}
+
+export async function account_binding_stripped(
+  peer: string,
+  bundle: PrekeyBundle,
+): Promise<boolean> {
+  if (bundle_advertises_account_binding(bundle) || bundle.signing_public_key) {
+    return false;
+  }
+
+  const floor = await read_peer_downgrade_floor(peer).catch(() => null);
+
+  return (
+    !!floor &&
+    floor !== "unreadable" &&
+    floor.x3dh_version >= X3DH_VERSION_ACCOUNT_BOUND
+  );
 }
 
 export async function note_stripped_lane_pq(
@@ -186,16 +270,12 @@ export async function note_stripped_lane_pq(
   const floor = await read_peer_downgrade_floor(key).catch(() => null);
 
   if (floor === null || floor === "unreadable") {
-    if (is_remembered_handshake_floor_enforced()) {
-      throw new RecipientPinUnreadableError(key);
-    }
-
-    return;
+    throw new RecipientPinUnreadableError(key);
   }
 
   if (!floor.pq_seen && !floor.pq_signed_seen) return;
 
-  record_peer_identity_event(key, "downgraded");
+  await note_persistent_downgrade(key);
 
   if (floor.pq_signed_seen && is_remembered_handshake_floor_enforced()) {
     throw new HandshakeFloorRefusedError(key);
@@ -226,7 +306,10 @@ export function is_below_remembered_x3dh(
   received: number | undefined,
   remembered: number,
 ): boolean {
-  const floor = Math.min(remembered, X3DH_READ_VERSION_MAX);
+  const floor =
+    remembered >= X3DH_VERSION_ACCOUNT_BOUND
+      ? Math.min(remembered, X3DH_READ_VERSION_MAX)
+      : Math.min(remembered, X3DH_VERSION_TRANSCRIPT_BOUND);
 
   return (received ?? 1) < Math.max(floor, minimum_x3dh_version());
 }

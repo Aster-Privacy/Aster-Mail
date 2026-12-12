@@ -21,6 +21,7 @@
 import {
   ACCEPTED_BUNDLE_PREFIX,
   FIRST_CONTACT_PREFIX,
+  HANDSHAKE_DOWNGRADE_PREFIX,
   IDENTITY_CHANGE_PREFIX,
   IDENTITY_PIN_PREFIX,
   IDENTITY_UNTRUSTED_PREFIX,
@@ -167,6 +168,7 @@ const PIN_PREFIXES: readonly string[] = [
   FIRST_CONTACT_PREFIX,
   LANE_SENDER_PIN_PREFIX,
   LANE_KEY_PIN_PREFIX,
+  HANDSHAKE_DOWNGRADE_PREFIX,
 ];
 
 export const MAX_REMEMBERED_IDENTITIES = 12;
@@ -1185,6 +1187,51 @@ export async function read_peer_downgrade_floor(
   } catch {
     return "unreadable";
   }
+}
+
+const LOWERED_HANDSHAKE_VERSION = 4;
+
+export async function lower_remembered_handshake(
+  pin_id: string,
+  accepts: (marker: ContactRead<unknown>) => boolean = () => true,
+): Promise<boolean> {
+  const slot = pin_id ? await open_pins(pin_id) : null;
+
+  if (!slot) throw new KeyPinUnavailableError(pin_id);
+
+  return with_contact_lock(slot, async () => {
+    const read = await load_identity_pin(slot);
+
+    if (read.state !== "found" || read.conflict) {
+      throw new KeyPinUnavailableError(pin_id);
+    }
+
+    const marker = await read_contact_entry<unknown>(
+      HANDSHAKE_DOWNGRADE_PREFIX,
+      slot,
+      () => true,
+    ).catch((): ContactRead<unknown> => ({ state: "unreadable" }));
+
+    if (!accepts(marker)) return false;
+
+    const lowered: StoredIdentityPin = { ...read.value };
+
+    delete lowered.x3dh_seen;
+    delete lowered.x3dh_bound_at;
+
+    await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
+      ...lowered,
+      ...x3dh_field(
+        Math.min(
+          highest_x3dh_seen(read.value.x3dh_seen, null),
+          LOWERED_HANDSHAKE_VERSION,
+        ),
+      ),
+    } satisfies StoredIdentityPin);
+    await delete_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot);
+
+    return true;
+  });
 }
 
 export type BoundOpeningOutcome = "recorded" | "covered" | "refused" | "retry";

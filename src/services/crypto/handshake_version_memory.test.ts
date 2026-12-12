@@ -24,6 +24,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   floor: "unreadable" as unknown,
   events: [] as Array<[string, string]>,
+  warned: new Set<string>(),
 }));
 
 vi.mock("./ratchet_identity_pin", () => ({
@@ -33,6 +34,14 @@ vi.mock("./ratchet_identity_pin", () => ({
 vi.mock("./ratchet_verification_status", () => ({
   record_peer_identity_event: (peer: string, kind: string) => {
     h.events.push([peer, kind]);
+  },
+  record_peer_identity_event_once: (peer: string, kind: string) => {
+    if (h.warned.has(`${kind}:${peer}`)) return false;
+
+    h.warned.add(`${kind}:${peer}`);
+    h.events.push([peer, kind]);
+
+    return true;
   },
 }));
 
@@ -48,7 +57,10 @@ import {
   lowest_accepted_handshake,
 } from "./handshake_version_memory";
 import { highest_x3dh_seen } from "./ratchet_pin_records";
-import { KeyPinUnavailableError } from "./ratchet_types";
+import {
+  KeyPinUnavailableError,
+  RecipientPinUnreadableError,
+} from "./ratchet_types";
 import { HANDSHAKE_DOWNGRADE_ERROR, type PrekeyBundle } from "./x3dh";
 
 const PEER = "peer@astermail.org";
@@ -67,6 +79,7 @@ function floor_of(
 }
 
 beforeEach(() => {
+  h.warned.clear();
   h.floor = "unreadable";
   h.events = [];
 });
@@ -122,8 +135,10 @@ describe("recovery lane stripped of its post-quantum key", () => {
     expect(h.events).toEqual([]);
   });
 
-  it("leaves an unreadable pin to the existing pin gate", async () => {
-    await expect(note_stripped_lane_pq(PEER)).resolves.toBeUndefined();
+  it("refuses the send when the remembered floor cannot be read", async () => {
+    await expect(note_stripped_lane_pq(PEER)).rejects.toBeInstanceOf(
+      RecipientPinUnreadableError,
+    );
     expect(h.events).toEqual([]);
   });
 
@@ -135,41 +150,41 @@ describe("recovery lane stripped of its post-quantum key", () => {
 });
 
 describe("rejected prekey bundle", () => {
-  it("refuses a verified bundle that advertises less than the floor", () => {
+  it("refuses a verified bundle that advertises less than the floor", async () => {
     for (const floor of [
       floor_of(5),
       floor_of(1, true),
       floor_of(1, false, true),
     ]) {
-      expect(() =>
+      await expect(
         settle_rejected_bundle(PEER, floor, {
           downgraded: true,
           verified: true,
         }),
-      ).toThrow(HandshakeFloorRefusedError);
+      ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
     }
     expect(h.events).toHaveLength(3);
   });
 
-  it("records a downgrade and falls back for a bundle that did not verify", () => {
-    expect(() =>
+  it("records a downgrade and falls back for a bundle that did not verify", async () => {
+    await expect(
       settle_rejected_bundle(PEER, floor_of(1, true, true), {
         downgraded: true,
         verified: false,
       }),
-    ).not.toThrow();
-    expect(() =>
+    ).resolves.toBeUndefined();
+    await expect(
       settle_rejected_bundle(PEER, floor_of(5, true), {
         downgraded: false,
         verified: false,
       }),
-    ).not.toThrow();
-    expect(() =>
+    ).resolves.toBeUndefined();
+    await expect(
       settle_rejected_bundle(PEER, floor_of(5, true), {
         downgraded: false,
         verified: true,
       }),
-    ).not.toThrow();
+    ).resolves.toBeUndefined();
     expect(h.events).toEqual([
       [PEER, "downgraded"],
       [PEER, "downgraded"],
@@ -177,34 +192,34 @@ describe("rejected prekey bundle", () => {
     ]);
   });
 
-  it("falls back without a record for a peer that holds no floor", () => {
-    expect(() =>
+  it("falls back without a record for a peer that holds no floor", async () => {
+    await expect(
       settle_rejected_bundle(PEER, floor_of(4), {
         downgraded: false,
         verified: false,
       }),
-    ).not.toThrow();
-    expect(() =>
+    ).resolves.toBeUndefined();
+    await expect(
       settle_rejected_bundle(PEER, floor_of(1), {
         downgraded: true,
         verified: true,
       }),
-    ).not.toThrow();
+    ).resolves.toBeUndefined();
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 });
 
 describe("handshake downgrade during a send", () => {
-  it("records the event and leaves the fallback to the caller", () => {
-    expect(() =>
+  it("records the event and leaves the fallback to the caller", async () => {
+    await expect(
       note_handshake_downgrade(new Error(HANDSHAKE_DOWNGRADE_ERROR), PEER),
-    ).not.toThrow();
+    ).resolves.toBeUndefined();
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("ignores other failures", () => {
-    note_handshake_downgrade(new Error("network"), PEER);
-    note_handshake_downgrade("text", PEER);
+  it("ignores other failures", async () => {
+    await note_handshake_downgrade(new Error("network"), PEER);
+    await note_handshake_downgrade("text", PEER);
     expect(h.events).toEqual([]);
   });
 });
@@ -218,53 +233,47 @@ describe("capped bundle for an account bound contact", () => {
     signing_public_key: "signing",
   } as PrekeyBundle;
 
-  it("lowers the send ceiling to v4 for a verified bundle and records it", () => {
-    expect(lowest_accepted_handshake(PEER, 5, capped, true, true)).toBe(4);
+  it("accepts the key bound version for a signed bundle and records it", async () => {
+    expect(await lowest_accepted_handshake(PEER, 5, capped, true)).toBe(3);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("stays quiet only for a proven signing key while the own version is open", () => {
-    expect(lowest_accepted_handshake(PEER, 5, capped, true, false)).toBe(3);
-    expect(h.events).toEqual([]);
-
+  it("holds the floor and records it whether or not the signing key is served", async () => {
     expect(
-      lowest_accepted_handshake(
+      await lowest_accepted_handshake(
         PEER,
         5,
         { ...capped, signing_public_key: null },
         true,
-        false,
       ),
-    ).toBe(4);
+    ).toBe(5);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("keeps the floor for a bundle the pinned signature does not cover", () => {
-    expect(lowest_accepted_handshake(PEER, 5, capped, false, true)).toBe(5);
+  it("keeps the floor for a bundle the pinned signature does not cover", async () => {
+    expect(await lowest_accepted_handshake(PEER, 5, capped, false)).toBe(5);
     expect(
-      lowest_accepted_handshake(
+      await lowest_accepted_handshake(
         PEER,
         5,
         { ...capped, x3dh_max_version: 5, signing_public_key: null },
         false,
-        true,
       ),
     ).toBe(5);
     expect(h.events).toEqual([]);
   });
 
-  it("leaves account bound bundles and older contacts alone", () => {
+  it("leaves account bound bundles and older contacts alone", async () => {
     expect(
-      lowest_accepted_handshake(
+      await lowest_accepted_handshake(
         PEER,
         5,
         { ...capped, x3dh_max_version: 5 },
         true,
-        true,
       ),
     ).toBe(5);
-    expect(lowest_accepted_handshake(PEER, 4, capped, true, true)).toBe(4);
-    expect(lowest_accepted_handshake(PEER, 1, capped, true, true)).toBe(1);
+    expect(await lowest_accepted_handshake(PEER, 4, capped, true)).toBe(4);
+    expect(await lowest_accepted_handshake(PEER, 1, capped, true)).toBe(1);
     expect(h.events).toEqual([]);
   });
 });
@@ -275,14 +284,21 @@ describe("handshake floor on receive", () => {
     expect(is_below_remembered_x3dh(4, 5)).toBe(true);
     expect(is_below_remembered_x3dh(undefined, 5)).toBe(true);
     expect(is_below_remembered_x3dh(5, 5)).toBe(false);
-    expect(is_below_remembered_x3dh(3, 4)).toBe(true);
   });
+
+  it.each([3, 4])(
+    "keeps an opening unflagged when only an unsigned %i was remembered",
+    (remembered) => {
+      expect(is_below_remembered_x3dh(2, remembered)).toBe(false);
+    },
+  );
 
   it("keeps older peers and first contact unflagged", () => {
     expect(is_below_remembered_x3dh(undefined, 1)).toBe(false);
     expect(is_below_remembered_x3dh(2, 2)).toBe(false);
     expect(is_below_remembered_x3dh(3, 3)).toBe(false);
     expect(is_below_remembered_x3dh(4, 4)).toBe(false);
+    expect(is_below_remembered_x3dh(3, 4)).toBe(false);
   });
 
   it("marks an account bound start without a one-time prekey as weak", () => {

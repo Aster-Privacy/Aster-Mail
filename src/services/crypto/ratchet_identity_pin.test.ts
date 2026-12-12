@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { PrekeyBundle } from "@/services/crypto/x3dh";
+
 import { describe, it, expect, beforeEach, beforeAll, vi } from "vitest";
 import * as openpgp from "openpgp";
 
@@ -72,6 +74,7 @@ import {
   lookup_owner_key_pin,
   is_recipient_bundle_accepted,
   is_recipient_flagged_untrusted,
+  read_peer_downgrade_floor,
   trust_recipient_keys,
   get_identity_change,
   reset_identity_pin,
@@ -86,6 +89,14 @@ import {
   reset_storage_name_state,
 } from "@/services/crypto/storage_key_names";
 import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
+import {
+  note_persistent_downgrade,
+  restore_handshake_downgrade,
+} from "@/services/crypto/handshake_keys/downgrade_marker";
+import {
+  lowest_accepted_handshake,
+  remembered_x3dh_from_bundle,
+} from "@/services/crypto/handshake_version_memory";
 
 const KEY_A = btoa("identity-key-aaaaaaaaaaaaaaaaaaaaaaaa");
 const KEY_B = btoa("identity-key-bbbbbbbbbbbbbbbbbbbbbbbb");
@@ -493,6 +504,43 @@ describe("owner key pin", () => {
     expect(await is_recipient_bundle_accepted("alice", ACCEPTED_BUNDLE)).toBe(
       false,
     );
+  });
+
+  it("keeps the remembered handshake when the user confirms the same key", async () => {
+    await check_and_pin_identity("alice", KEY_A, true, true, false, 5, true);
+    await note_persistent_downgrade("alice");
+    clear_ratchet_verification_status();
+
+    await trust_recipient_keys("alice", KEY_A, owner_a, null, false, true);
+
+    const stripped = {
+      kem_identity_key: KEY_A,
+      x3dh_max_version: 4,
+    } as PrekeyBundle;
+
+    await check_and_pin_identity(
+      "alice",
+      KEY_A,
+      true,
+      true,
+      false,
+      remembered_x3dh_from_bundle(stripped, true),
+      true,
+    );
+    clear_ratchet_verification_status();
+
+    const floor = await read_peer_downgrade_floor("alice");
+
+    expect(floor).toMatchObject({
+      x3dh_version: 5,
+      pq_seen: true,
+      pq_signed_seen: true,
+    });
+    await lowest_accepted_handshake("alice", 5, stripped, true).catch(
+      () => undefined,
+    );
+    expect(get_peer_identity_event("alice")?.event).toBe("downgraded");
+    expect(await restore_handshake_downgrade("alice")).toBe(true);
   });
 
   it("clears the owner pin and flag on reset", async () => {

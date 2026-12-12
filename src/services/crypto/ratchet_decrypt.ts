@@ -76,6 +76,7 @@ import {
   mark_unconfirmed_sender_plaintext,
   record_message_sender_identity,
   record_peer_identity_event,
+  note_unbound_opening,
   type SenderIdentityStatus,
 } from "./ratchet_verification_status";
 import { claim_rotation_notice } from "./rotation_notice";
@@ -149,6 +150,7 @@ import {
 } from "./x3dh";
 import { fingerprint_from_hex } from "./handshake_keys/bundle_signing";
 import { opened_below_handshake_floor } from "./handshake_version_memory";
+import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
 import {
   discard_used_one_time_prekey,
   published_owner_fingerprint,
@@ -294,6 +296,8 @@ export function reset_skip_limited_messages(): void {
 
 const MAX_ESCROW_UPGRADE_MISSES = 2048;
 const escrow_upgrade_misses = new Set<string>();
+const stripped_ratchets = new WeakSet<DoubleRatchet>();
+const pq_stripped = new WeakSet<RatchetRecipientData>();
 
 function note_escrow_upgrade_miss(dedupe_key: string): void {
   escrow_upgrade_misses.add(dedupe_key);
@@ -751,9 +755,8 @@ async function attempt_ratchet_decrypt(
         record_peer_identity_event(sender_email, "rotated");
       }
 
-      if (continuity === "unreadable") {
+      if (continuity === "unreadable")
         record_peer_identity_event(sender_email, "unreadable");
-      }
 
       if (dedupe_key && lane_plaintext) {
         plaintext = await prefer_escrowed_plaintext(
@@ -776,6 +779,7 @@ async function attempt_ratchet_decrypt(
           decrypted.session_created_at,
         );
       const downgraded = standing === "downgraded";
+      const proven = !lane_plaintext && continuity === "known";
       const unconfirmed_sender =
         standing !== "clean" ||
         directory_unconfirmed ||
@@ -793,8 +797,10 @@ async function attempt_ratchet_decrypt(
 
       if (downgraded) {
         mark_downgraded_plaintext(plaintext, dedupe_key ?? message_id ?? "");
-        record_peer_identity_event(sender_email, "downgraded");
+        note_unbound_opening(sender_email, proven);
       }
+      if (proven && pq_stripped.has(data!))
+        await note_persistent_downgrade(sender_email);
 
       if (
         first_contact &&
@@ -1443,10 +1449,6 @@ async function init_receiver_from_bootstrap(
   const pq_absent = !pq_input && !!keys.ratchet_pq_identity_public;
   const pq_missing = pq_absent && !floor_unreadable && floor.pq_seen;
 
-  if (pq_missing) {
-    record_peer_identity_event(sender_email, "downgraded");
-  }
-
   const weak_bootstrap =
     floor_unreadable ||
     pq_absent ||
@@ -1485,6 +1487,7 @@ async function init_receiver_from_bootstrap(
   own_keypair.secret_key.fill(0);
 
   if (weak_bootstrap) ratchet.mark_weak_bootstrap();
+  if (pq_missing) stripped_ratchets.add(ratchet);
 
   return ratchet;
 }
@@ -1791,6 +1794,7 @@ async function decrypt_ratchet_for_recipient(
       }
 
       if (opened === null) return false;
+      if (stripped_ratchets.has(opened.candidate)) pq_stripped.add(data);
 
       plaintext = opened.text;
       ratchet = opened.candidate;

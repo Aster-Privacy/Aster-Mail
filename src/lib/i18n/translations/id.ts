@@ -10234,6 +10234,15 @@ export const id: Translations = {
 
     email_is_clean:
       "Tidak ada elemen pelacakan yang terdeteksi dalam email ini.",
+    accept_handshake_change: "Terima perubahan",
+    accept_handshake_change_failed:
+      "Perubahan tidak dapat disimpan. Untuk mencoba lagi, pilih Terima perubahan.",
+    recipient_handshake_lowered:
+      "{{email}} sekarang memakai versi enkripsi yang lebih lama. Hal ini terjadi saat mereka menambahkan aplikasi seperti Aster Bridge. Pesan Anda tetap terenkripsi end-to-end dan tetap memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, pastikan dengan orang tersebut melalui cara lain.",
+    recipient_handshake_unsigned:
+      "Aster tidak dapat memverifikasi tanda tangan akun pada kunci {{email}}. Sebelum mengirim sesuatu yang sensitif, pastikan identitas mereka melalui cara lain.",
+    recipient_handshake_older_opening:
+      "Pesan dari {{email}} memakai versi enkripsi yang lebih lama. Hal ini terjadi saat mereka mengirim dari aplikasi seperti Aster Bridge. Pesan di antara Anda tetap terenkripsi end-to-end dan tetap memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, pastikan dengan orang tersebut melalui cara lain.",
     recipient_identity_downgraded:
       "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     sender_identity_unverified:

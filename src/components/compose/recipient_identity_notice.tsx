@@ -18,6 +18,8 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import type { HandshakeChangeKind } from "@/services/crypto/ratchet_verification_status";
+
 import { useEffect, useState } from "react";
 import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
@@ -33,11 +35,13 @@ import {
 } from "@/services/crypto/recipient_identity_check";
 import { confirm_internal_key_trust } from "@/services/key_trust_consent";
 import { show_toast } from "@/components/toast/simple_toast";
+import { subscribe_peer_identity_events } from "@/services/crypto/ratchet_verification_status";
 import {
-  dismiss_peer_identity_event,
-  get_peer_identity_event,
-  subscribe_peer_identity_events,
-} from "@/services/crypto/ratchet_verification_status";
+  accept_handshake_change,
+  forget_handshake_downgrade,
+  handshake_change_kind,
+  restore_handshake_downgrade,
+} from "@/services/crypto/handshake_keys/downgrade_marker";
 import { is_email_shape } from "@/lib/email_shape";
 
 interface RecipientIdentityNoticeProps {
@@ -48,7 +52,15 @@ interface RecipientIdentityNoticeProps {
 interface ChangedRecipient {
   email: string;
   status: Exclude<RecipientIdentityStatus, "unchanged"> | "downgraded";
+  change?: HandshakeChangeKind;
 }
+
+const CHANGE_MESSAGE_KEYS = {
+  older_opening: "mail.recipient_handshake_older_opening",
+  lowered: "mail.recipient_handshake_lowered",
+  unsigned: "mail.recipient_handshake_unsigned",
+  pq_stripped: "mail.recipient_identity_downgraded",
+} as const;
 
 export function RecipientIdentityNotice({
   recipients,
@@ -93,6 +105,7 @@ export function RecipientIdentityNotice({
       candidates.map(async (email) => ({
         email,
         status: await get_recipient_identity_status(email),
+        downgraded: await restore_handshake_downgrade(email),
       })),
     )
       .then((results) => {
@@ -104,8 +117,14 @@ export function RecipientIdentityNotice({
               return [{ email: entry.email, status: entry.status }];
             }
 
-            return get_peer_identity_event(entry.email)?.event === "downgraded"
-              ? [{ email: entry.email, status: "downgraded" }]
+            return entry.downgraded
+              ? [
+                  {
+                    email: entry.email,
+                    status: "downgraded",
+                    change: handshake_change_kind(entry.email),
+                  },
+                ]
               : [];
           }),
         );
@@ -133,7 +152,7 @@ export function RecipientIdentityNotice({
           : "status"
       }
     >
-      {visible.map(({ email, status }) =>
+      {visible.map(({ email, status, change }) =>
         status === "untrusted" ? (
           <div
             key={email}
@@ -173,11 +192,33 @@ export function RecipientIdentityNotice({
             <span className="flex-1 min-w-0 break-words">
               {t(
                 status === "downgraded"
-                  ? "mail.recipient_identity_downgraded"
+                  ? CHANGE_MESSAGE_KEYS[change ?? "pq_stripped"]
                   : "mail.recipient_identity_changed",
                 { email },
               )}
             </span>
+            {status === "downgraded" && change === "lowered" && (
+              <button
+                className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary"
+                data-testid="recipient-handshake-accept"
+                type="button"
+                onClick={() => {
+                  accept_handshake_change(email)
+                    .then(() =>
+                      set_dismissed((prev) => new Set(prev).add(email)),
+                    )
+                    .catch(() => {
+                      show_toast(
+                        t("mail.accept_handshake_change_failed"),
+                        "error",
+                      );
+                    })
+                    .finally(() => set_event_tick((v) => v + 1));
+                }}
+              >
+                {t("mail.accept_handshake_change")}
+              </button>
+            )}
             <button
               className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary"
               type="button"
@@ -185,7 +226,7 @@ export function RecipientIdentityNotice({
                 set_dismissed((prev) => new Set(prev).add(email));
 
                 if (status === "downgraded") {
-                  dismiss_peer_identity_event(email);
+                  forget_handshake_downgrade(email).catch(() => undefined);
 
                   return;
                 }

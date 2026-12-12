@@ -35,6 +35,7 @@ const h = vi.hoisted(() => ({
   signed_pq_seen: false,
   pq_seen: false,
   identity_down: false,
+  x3dh_seen: 0,
 }));
 
 vi.mock("../api/keys", () => ({
@@ -49,7 +50,7 @@ vi.mock("./ratchet_identity_pin", async (import_original) => ({
   is_recipient_flagged_untrusted: vi.fn(async () => false),
   is_recipient_bundle_accepted: vi.fn(async () => h.accepted),
   read_peer_downgrade_floor: vi.fn(async () => ({
-    x3dh_version: 0,
+    x3dh_version: h.x3dh_seen,
     bound_at: {},
     pq_seen: h.pq_seen || h.signed_pq_seen,
     pq_signed_seen: h.signed_pq_seen,
@@ -129,6 +130,7 @@ describe("recipient_post_quantum_status", () => {
     h.signed_pq_seen = false;
     h.pq_seen = false;
     h.identity_down = false;
+    h.x3dh_seen = 0;
   });
 
   it("does not report an existing session as lacking post-quantum when the identity lookup fails", async () => {
@@ -168,6 +170,22 @@ describe("recipient_post_quantum_status", () => {
   });
 
   it("reports supported for a verified bundle whose signature covers the post-quantum key", async () => {
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("supported");
+  });
+
+  it("reports downgraded when an account bound contact is served a bundle without its binding", async () => {
+    h.x3dh_seen = 5;
+
+    await expect(
+      recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
+    ).resolves.toBe("downgraded");
+  });
+
+  it("keeps a contact remembered below the account bound handshake supported", async () => {
+    h.x3dh_seen = 4;
+
     await expect(
       recipient_post_quantum_status("a@astermail.org", "b@aster.cx", "b"),
     ).resolves.toBe("supported");
