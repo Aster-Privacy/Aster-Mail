@@ -46,6 +46,11 @@ import { use_i18n } from "@/lib/i18n/context";
 import { SkinToneSwatches } from "@/components/settings/skin_tone_swatches";
 import { normalize_skin_tone } from "@/config/emoji/skin_tones";
 import { show_toast } from "@/components/toast/simple_toast";
+import {
+  load_saves_sent_copies,
+  set_saves_sent_copies,
+  use_saves_sent_copies,
+} from "@/services/api/sent_copies";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { PlanUpgradeButton } from "@/components/common/plan_locked";
 import {
@@ -207,6 +212,27 @@ export function BehaviorSection({
   useEffect(() => {
     if (spam_loaded_ref.current) remember_spam_settings(spam_settings);
   }, [spam_settings]);
+
+  const saves_sent_copies = use_saves_sent_copies();
+  const [sent_copies_busy, set_sent_copies_busy] = useState(false);
+
+  useEffect(() => {
+    void load_saves_sent_copies();
+  }, []);
+
+  const handle_sent_copies_change = async (enabled: boolean) => {
+    if (sent_copies_busy) return;
+
+    set_sent_copies_busy(true);
+
+    try {
+      await set_saves_sent_copies(enabled);
+    } catch {
+      show_toast(t("settings.save_sent_copies_failed"), "error");
+    } finally {
+      set_sent_copies_busy(false);
+    }
+  };
 
   const update_spam_settings = (patch: Partial<SpamSettings>) => {
     const generation = ++spam_generation_ref.current;
@@ -917,6 +943,22 @@ export function BehaviorSection({
             </div>
           )}
         </SettingsGroup>
+
+        {saves_sent_copies !== null && (
+          <SettingsGroup title={t("settings.sent_mail")}>
+            <SettingsRow
+              description={t("settings.save_sent_copies_description")}
+              label={t("settings.save_sent_copies")}
+              trailing={
+                <Switch
+                  checked={saves_sent_copies}
+                  disabled={sent_copies_busy}
+                  onCheckedChange={(v) => void handle_sent_copies_change(v)}
+                />
+              }
+            />
+          </SettingsGroup>
+        )}
 
         <SettingsGroup title={t("settings.signature")}>
           <OptionList

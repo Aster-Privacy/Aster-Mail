@@ -3620,6 +3620,12 @@ export const en: Translations = {
     login_alerts_off_recommendation:
       "Turn on sign-in alerts to get notified whenever a new device signs in to your account.",
     enable_undo_send: "Enable undo send",
+    sent_mail: "Sent mail",
+    save_sent_copies: "Save sent mail",
+    save_sent_copies_description:
+      "Keep a copy of each message you send in the Sent folder. When this is off, Aster Mail keeps no copy of messages after they're delivered.",
+    save_sent_copies_failed:
+      "Couldn't update your sent mail setting. Try again.",
     undo_send_delay_description:
       "Delay sending emails so you can undo if needed",
     cancellation_period: "Cancellation period",
@@ -13143,6 +13149,7 @@ export const en: Translations = {
     compose_from_selected_alias: "alias, from, sender, compose, new message",
     undo_send: "unsend, recall email, delay send, cancel send",
     enable_undo_send: "unsend, recall email, delay send, cancel send",
+    save_sent_copies: "sent folder, sent copies, keep sent mail, save sent, outbox copy",
     confirmations: "confirm, ask before, prompt, are you sure",
     spam_filtering_title: "spam, junk, filter, spam filter",
     spam_sensitivity: "spam level, junk sensitivity, aggressive, low, medium, high",

@@ -4251,6 +4251,12 @@ export const zh_CN = {
     images_only: "仅图片",
     images_and_trackers: "图片和跟踪器",
     enable_undo_send: "启用撤销发送",
+    sent_mail: "已发送邮件",
+    save_sent_copies: "保存已发送邮件",
+    save_sent_copies_description:
+      "在“已发送”文件夹中保留你发送的每封邮件的副本。关闭后，邮件送达后 Aster Mail 不会保留任何副本。",
+    save_sent_copies_failed:
+      "无法更新已发送邮件设置。请重试。",
     undo_send_delay_description: "延迟发送邮件，以便在需要时撤销",
     cancellation_period: "取消期限",
     cancellation_period_description:
@@ -12094,6 +12100,7 @@ export const zh_CN = {
     compose_from_selected_alias: "使用所选别名写信, 别名, 发件人, 写信, 新邮件",
     undo_send: "撤销发送, 撤回邮件, 延迟发送, 取消发送",
     enable_undo_send: "启用撤销发送, 撤回邮件, 延迟发送, 取消发送",
+    save_sent_copies: "已发送, 已发送副本, 保存已发送邮件",
     confirmations: "确认, 操作前询问, 提示, 确认对话框",
     spam_filtering_title: "垃圾邮件过滤, 垃圾邮件, 过滤器, 垃圾邮件过滤器",
     spam_sensitivity: "垃圾邮件灵敏度, 过滤级别, 严格, 低, 中, 高",

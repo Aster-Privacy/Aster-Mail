@@ -4669,6 +4669,12 @@ export const ko = {
     images_only: "이미지만",
     images_and_trackers: "이미지 및 추적기",
     enable_undo_send: "보내기 취소 활성화",
+    sent_mail: "보낸 메일",
+    save_sent_copies: "보낸 메일 저장",
+    save_sent_copies_description:
+      "보낸 모든 메시지의 사본을 보낸 편지함에 보관합니다. 이 옵션을 끄면 Aster Mail은 메시지가 전달된 후 사본을 보관하지 않습니다.",
+    save_sent_copies_failed:
+      "보낸 메일 설정을 업데이트할 수 없습니다. 다시 시도하세요.",
     undo_send_delay_description:
       "필요 시 취소할 수 있도록 이메일 전송을 지연합니다",
     cancellation_period: "취소 기간",
@@ -12920,6 +12926,7 @@ export const ko = {
     compose_from_selected_alias: "선택한 별칭으로 작성, 별칭, 보낸 사람, 발신자, 새 메시지",
     undo_send: "전송 취소, 메일 회수, 지연 전송, 보내기 취소",
     enable_undo_send: "전송 취소 사용, 메일 회수, 지연 전송, 보내기 취소",
+    save_sent_copies: "보낸 편지함, 보낸 메일 사본, 보낸 메일 저장",
     confirmations: "확인, 실행 전에 묻기, 확인 메시지, 정말 하시겠습니까",
     spam_filtering_title: "스팸 필터링, 스팸, 정크 메일, 필터, 스팸 필터",
     spam_sensitivity: "스팸 민감도, 스팸 수준, 엄격, 낮음, 보통, 높음",
