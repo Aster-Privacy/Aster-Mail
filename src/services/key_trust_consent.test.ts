@@ -522,6 +522,43 @@ describe("external key trust consent", () => {
     await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
   });
 
+  it("ignores a key lookup entry for an address that was not asked about", async () => {
+    const stranger = "dave@other.example";
+    const entry = (email: string, public_key: string) => ({
+      email,
+      found: true,
+      public_key,
+      fingerprint: "ffff",
+      source: "wkd",
+      expires_at: null,
+      will_encrypt: true,
+      fingerprint_change: null,
+    });
+
+    await check_owner_key_pin(stranger, "old");
+    vi.mocked(discover_external_keys_batch)
+      .mockResolvedValueOnce({
+        data: [entry(settled, "key"), entry(stranger, "planted")],
+      })
+      .mockResolvedValueOnce({
+        data: [entry(settled, "key"), entry(stranger, "planted")],
+      });
+
+    const prompted: string[] = [];
+
+    set_key_trust_prompt_handler(async (pending) => {
+      prompted.push(...pending.map((change) => change.email));
+
+      return true;
+    });
+
+    await expect(find_key_fingerprint_changes([settled])).resolves.toEqual([]);
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
+    expect(prompted).toEqual([]);
+    expect(await pinned_fingerprint(stranger)).toBe("fp_old");
+    expect(await pinned_fingerprint(settled)).toBe("fp_key");
+  });
+
   it("pins each external key on its first trusted send", async () => {
     await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
     expect(await pinned_fingerprint(settled)).toBe("fp_key");

@@ -216,12 +216,13 @@ function with_absent_recipients(
   answered: ExternalKeyInfo[],
 ): ExternalKeyInfo[] {
   const wanted = new Set(requested);
-  const asked = answered.filter((key_info) =>
-    wanted.has(key_info.email.trim().toLowerCase()),
-  );
-  const present = new Set(
-    asked.map((key_info) => key_info.email.trim().toLowerCase()),
-  );
+  const asked = answered
+    .map((key_info) => ({
+      ...key_info,
+      email: key_info.email.trim().toLowerCase(),
+    }))
+    .filter((key_info) => wanted.has(key_info.email));
+  const present = new Set(asked.map((key_info) => key_info.email));
 
   return [
     ...asked,
