@@ -131,6 +131,10 @@ vi.mock("@/services/thread_service", () => ({
 
 vi.mock("@/components/compose/compose_shared_core", () => ({
   get_aster_footer: vi.fn(() => ""),
+  extract_inline_images: vi.fn((html: string) => ({
+    processed_html: html,
+    images: [],
+  })),
 }));
 
 vi.mock("@/lib/html_sanitizer", () => ({
@@ -219,8 +223,8 @@ async function server_says(email: string, answer: ServerAnswer): Promise<void> {
 async function write_end_to_end(): Promise<void> {
   h.pgp_keys.set(contact, "key");
   await server_says(contact, "internal");
-  await check_and_pin_identity(contact, btoa("identity-key-material"));
   await check_owner_key_pin(contact, "key");
+  await check_and_pin_identity(contact, btoa("identity-key-material"));
 }
 
 function make_unreadable(prefix: string): void {

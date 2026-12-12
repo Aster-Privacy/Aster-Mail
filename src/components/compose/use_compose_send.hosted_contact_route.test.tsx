@@ -178,8 +178,8 @@ beforeEach(async () => {
   reset_contact_entry_state();
   clear_recipient_classification_cache();
   set_key_trust_prompt_handler(null);
-  await check_and_pin_identity(contact, btoa("identity-key-material"));
   await check_owner_key_pin(contact, "key");
+  await check_and_pin_identity(contact, btoa("identity-key-material"));
   mocks.internal_answer = false;
   begin_recipient_classification_session();
   options = {
