@@ -27,6 +27,7 @@ const h = vi.hoisted(() => ({
   synced: undefined as unknown,
   queued: [] as string[][],
   fail_write: false,
+  drop_sync: false,
 }));
 
 vi.mock("./contact_entries", () => {
@@ -71,13 +72,18 @@ vi.mock("./contact_entries", () => {
 vi.mock("./delivery_log_sync", () => ({
   vault_delivery_log: () => h.synced,
   queue_delivery_log: (entries: string[]) => {
+    if (entries.length === 0) return;
+
     h.queued.push(entries);
+
+    if (!h.drop_sync) h.synced = merge_delivery_logs(entries, h.synced);
   },
 }));
 
 import {
   judge_delivery,
   claim_delivery_partner,
+  merge_delivery_logs,
   pack_delivery_entry,
   type DeliveryEntry,
 } from "./delivery_log";
@@ -135,6 +141,7 @@ describe("stored delivery log", () => {
     h.synced = undefined;
     h.queued = [];
     h.fail_write = false;
+    h.drop_sync = false;
   });
 
   it("stores a first opening on this device and queues it for the vault", async () => {
@@ -229,5 +236,42 @@ describe("stored delivery log", () => {
     ]);
 
     expect(claims.sort()).toEqual([false, true]);
+  });
+
+  it("sends an opening again when its vault write was lost", async () => {
+    h.drop_sync = true;
+
+    expect(await open(X, label("m", 1))).toBe("first");
+    expect(h.queued).toEqual([[claimed(X, label("m", 1), 1000)]]);
+
+    h.queued = [];
+
+    expect(await open(X, label("m", 1))).toBe("same_item");
+    expect(h.queued).toEqual([[claimed(X, label("m", 1), 1000)]]);
+
+    h.queued = [];
+    h.drop_sync = false;
+    h.synced = [claimed(X, label("m", 1), 1000)];
+
+    expect(await open(X, label("m", 1))).toBe("same_item");
+    expect(h.queued).toEqual([]);
+  });
+
+  it("sends a stored opening that a stale vault copy lacks", async () => {
+    h.state = "found";
+    h.stored = [claimed(X, label("m", 1), 400)];
+    h.synced = [claimed(Y, label("m", 2), 300)];
+
+    expect(await open(Y, label("m", 2))).toBe("same_item");
+    expect(h.queued).toEqual([[claimed(X, label("m", 1), 400)]]);
+  });
+
+  it("sends the earlier claim when the vault holds a later one for the same entry", async () => {
+    h.state = "found";
+    h.stored = [claimed(X, label("m", 1), 400)];
+    h.synced = [claimed(X, label("m", 2), 900)];
+
+    expect(await open(X, label("m", 2))).toBe("repeat");
+    expect(h.queued).toEqual([[claimed(X, label("m", 1), 400)]]);
   });
 });

@@ -50,6 +50,7 @@ interface CachedPlaintext {
   sender_identity_key?: string;
   sender?: string;
   conversation_id?: string;
+  delivery?: string;
   downgraded?: boolean;
   account_unbound?: boolean;
   sent_at?: number;
@@ -92,6 +93,7 @@ function opening_fields(opening: CachedOpening): CachedOpening {
 export interface PlaintextBinding {
   sender: string;
   conversation_id: string;
+  delivery?: string;
 }
 
 function normalize_binding(binding: PlaintextBinding): PlaintextBinding {
@@ -119,6 +121,17 @@ function is_foreign_entry(
   );
 }
 
+function is_other_delivery(
+  entry: CachedPlaintext,
+  binding: PlaintextBinding | undefined,
+): boolean {
+  return (
+    typeof entry.delivery === "string" &&
+    typeof binding?.delivery === "string" &&
+    entry.delivery !== binding.delivery
+  );
+}
+
 function build_entry(
   plaintext: string,
   unauthenticated: boolean,
@@ -126,6 +139,7 @@ function build_entry(
   unconfirmed_sender: boolean,
   sender_identity_key: string | undefined,
   opening: CachedOpening = {},
+  delivery?: string,
 ): CachedPlaintext {
   const bound = binding ? normalize_binding(binding) : null;
 
@@ -138,6 +152,7 @@ function build_entry(
       : {}),
     ...opening_fields(opening),
     ...(sender_identity_key && !unauthenticated ? { sender_identity_key } : {}),
+    ...(delivery && !unauthenticated ? { delivery } : {}),
     ...(bound
       ? {
           sender: bound.sender,
@@ -247,6 +262,7 @@ export async function get_cached_ratchet_plaintext(
     }
 
     if (is_foreign_entry(entry, binding)) return null;
+    if (is_other_delivery(entry, binding)) return null;
 
     const unbound = typeof entry.sender !== "string";
 
@@ -292,6 +308,24 @@ export async function get_cached_ratchet_sender_key(
     if (Date.now() - found.entry.stored_at > RETENTION_MS) return null;
 
     return found.entry.sender_identity_key ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function get_cached_ratchet_delivery(
+  message_id: string,
+  binding?: PlaintextBinding,
+): Promise<string | null> {
+  if (!message_id) return null;
+  try {
+    const found = await read_entry(message_id);
+
+    if (!found || is_foreign_entry(found.entry, binding)) return null;
+    if (Date.now() - found.entry.stored_at > RETENTION_MS) return null;
+    if (found.entry.unauthenticated) return null;
+
+    return found.entry.delivery ?? null;
   } catch {
     return null;
   }
@@ -349,6 +383,11 @@ export async function set_cached_ratchet_plaintext(
                 }),
           }
         : opening;
+    const delivery =
+      binding?.delivery ??
+      (existing && !is_foreign_entry(existing, binding)
+        ? existing.delivery
+        : undefined);
 
     await scoped_set(
       RATCHET_PLAINTEXT_PREFIX,
@@ -361,6 +400,7 @@ export async function set_cached_ratchet_plaintext(
         unconfirmed_sender,
         sender_identity_key,
         kept,
+        delivery,
       ),
       key,
     );

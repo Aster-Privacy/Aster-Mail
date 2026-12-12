@@ -97,6 +97,15 @@ export function delivery_item(message_id: string): Promise<string> {
   return digest([text_bytes("item"), text_bytes(message_id)], 16);
 }
 
+export async function bind_delivery<T extends object>(
+  binding: T,
+  sealed: { nonce?: unknown; ciphertext?: unknown } | null,
+): Promise<T & { delivery?: string }> {
+  const delivery = sealed ? await delivery_key(sealed) : null;
+
+  return delivery ? { ...binding, delivery } : binding;
+}
+
 export function delivery_sender_tag(
   identity_key: string | null | undefined,
 ): Promise<string> {
@@ -244,6 +253,28 @@ export function merge_delivery_logs(
   }
 
   return write_delivery_log(entries, limit);
+}
+
+export function unsynced_delivery_entries(
+  entries: Map<string, DeliveryEntry>,
+  vault: Map<string, DeliveryEntry>,
+  limit: number = DELIVERY_LOG_VAULT_LIMIT,
+): string[] {
+  const missing = [...entries.values()].filter((entry) => {
+    const held = vault.get(entry.k);
+
+    return !held || held.m !== entry.m || held.t !== entry.t;
+  });
+
+  if (missing.length === 0) return [];
+
+  const merged = new Map(vault);
+
+  for (const entry of missing) settle_delivery_entry(merged, entry);
+
+  const kept = new Set(cap_delivery_log(merged, limit));
+
+  return missing.filter((entry) => kept.has(entry)).map(pack_delivery_entry);
 }
 
 export type DeliveryVerdict = "first" | "same_item" | "partner" | "repeat";

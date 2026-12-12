@@ -31,7 +31,11 @@ import {
   type DeliveryVerdict,
 } from "./delivery_log";
 import { with_delivery_log } from "./delivery_log_store";
-import { get_cached_ratchet_sender_key } from "./ratchet_plaintext_cache";
+import {
+  get_cached_ratchet_delivery,
+  get_cached_ratchet_sender_key,
+  type PlaintextBinding,
+} from "./ratchet_plaintext_cache";
 import {
   clear_repeated_delivery,
   get_message_sender_identity,
@@ -88,6 +92,30 @@ export function delivery_mark_key(
   data: RatchetRecipientData,
 ): string {
   return `${message_id}:${data.header.dh_public}:${data.header.message_number}`;
+}
+
+async function opened_binding(
+  opened: OpenedDelivery,
+  address: string,
+): Promise<PlaintextBinding> {
+  return {
+    sender: opened.sender_email,
+    conversation_id: await derive_conversation_id(address, opened.sender_email),
+  };
+}
+
+async function is_verified_opening(
+  opened: OpenedDelivery,
+  address: string,
+  data: RatchetRecipientData,
+  key: string,
+): Promise<boolean> {
+  const stored = await get_cached_ratchet_delivery(
+    delivery_mark_key(opened.message_id, data),
+    await opened_binding(opened, address),
+  );
+
+  return stored === key;
 }
 
 function is_own_ratchet_key(
@@ -153,7 +181,13 @@ async function opens_as_partner(
       !is_unauthenticated_plaintext(
         opened.plaintext,
         delivery_mark_key(opened.message_id, sibling.data),
-      )
+      ) &&
+      (await is_verified_opening(
+        opened,
+        sibling.address,
+        sibling.data,
+        sibling.key,
+      ))
     );
   } catch {
     return false;
@@ -168,20 +202,19 @@ async function judge_opened_delivery(
   if (!key) return null;
 
   const mark_key = delivery_mark_key(opened.message_id, opened.data);
-  const sender_key = await get_cached_ratchet_sender_key(mark_key, {
-    sender: opened.sender_email,
-    conversation_id: await derive_conversation_id(
-      opened.address,
-      opened.sender_email,
-    ),
-  });
+  const sender_key = await get_cached_ratchet_sender_key(
+    mark_key,
+    await opened_binding(opened, opened.address),
+  );
 
   if (is_own_ratchet_key(opened.vault, sender_key)) return null;
 
   const item = await delivery_item(opened.message_id);
   const sender = await delivery_sender_tag(sender_key);
   const now = (): number => Math.floor(Date.now() / 1000);
-  const record = !is_unauthenticated_plaintext(opened.plaintext, mark_key);
+  const record =
+    !is_unauthenticated_plaintext(opened.plaintext, mark_key) &&
+    (await is_verified_opening(opened, opened.address, opened.data, key));
   const judge = (siblings: Sibling[]) =>
     with_delivery_log((entries) => {
       const judged = judge_delivery({
@@ -198,6 +231,7 @@ async function judge_opened_delivery(
     });
   const first = await judge([]);
 
+  if (!record && first?.verdict === "first") return null;
   if (!first || first.verdict !== "repeat") return first?.verdict ?? null;
 
   const siblings = await sibling_entries(opened, key);

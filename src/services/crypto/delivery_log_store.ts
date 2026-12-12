@@ -28,9 +28,9 @@ import {
 import {
   DELIVERY_LOG_LOCAL_LIMIT,
   merge_delivery_logs,
-  pack_delivery_entry,
   read_delivery_log,
   settle_delivery_entry,
+  unsynced_delivery_entries,
   write_delivery_log,
   type DeliveryEntry,
 } from "./delivery_log";
@@ -60,15 +60,14 @@ export async function with_delivery_log<T>(
         read.state === "found" ? read.value : null,
       );
 
-      for (const entry of read_delivery_log(vault_delivery_log()).values()) {
-        settle_delivery_entry(entries, entry);
-      }
+      const vault = read_delivery_log(vault_delivery_log());
+
+      for (const entry of vault.values()) settle_delivery_entry(entries, entry);
 
       const { result, changed } = task(entries);
+      const writable = read.state === "found" || read.state === "absent";
 
-      if (changed.length === 0) return result;
-
-      if (read.state === "found" || read.state === "absent") {
+      if (changed.length > 0 && writable) {
         await write_contact_entry(
           DELIVERY_LOG_PREFIX,
           slot,
@@ -76,7 +75,7 @@ export async function with_delivery_log<T>(
         );
       }
 
-      queue_delivery_log(changed.map(pack_delivery_entry));
+      queue_delivery_log(unsynced_delivery_entries(entries, vault));
 
       return result;
     });

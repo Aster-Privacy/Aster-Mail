@@ -63,6 +63,7 @@ import {
 } from "./ratchet_identity_pin";
 import { is_owner_pin_satisfied } from "./owner_pin_gate";
 import { delivered, track_delivery } from "./ratchet_repeated_delivery";
+import { bind_delivery } from "./delivery_log";
 import {
   record_bound_opening,
   settle_answered_floor,
@@ -599,9 +600,10 @@ async function attempt_ratchet_decrypt(
     : undefined;
   const conversation_id = await derive_conversation_id(our_email, sender_email);
   const binding: PlaintextBinding = { sender: sender_email, conversation_id };
+  const bound = await bind_delivery(binding, data);
 
   if (dedupe_key) {
-    const cached = await get_cached_ratchet_plaintext(dedupe_key, binding);
+    const cached = await get_cached_ratchet_plaintext(dedupe_key, bound);
 
     if (cached !== null) {
       return settle_cached_plaintext(
@@ -621,7 +623,7 @@ async function attempt_ratchet_decrypt(
 
   return run_serialized_for_conversation(conversation_id, async () => {
     if (dedupe_key) {
-      const cached = await get_cached_ratchet_plaintext(dedupe_key, binding);
+      const cached = await get_cached_ratchet_plaintext(dedupe_key, bound);
 
       if (cached !== null) {
         return settle_cached_plaintext(
@@ -849,7 +851,7 @@ async function attempt_ratchet_decrypt(
           dedupe_key,
           plaintext,
           false,
-          binding,
+          bound,
           unconfirmed_sender,
           undefined,
           opening,
@@ -859,7 +861,7 @@ async function attempt_ratchet_decrypt(
           dedupe_key,
           plaintext,
           false,
-          binding,
+          bound,
           unconfirmed_sender,
           identity_key,
           opening,

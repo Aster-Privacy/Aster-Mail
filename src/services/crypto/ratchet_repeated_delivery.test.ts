@@ -38,10 +38,14 @@ const h = vi.hoisted(() => ({
   vault: null as unknown,
   bundle: null as unknown,
   store: new Map<string, unknown>(),
-  cache: new Map<string, { plaintext: string; sender_key: string | null }>(),
+  cache: new Map<
+    string,
+    { plaintext: string; sender_key: string | null; delivery?: string }
+  >(),
   cache_on: false,
   sender_key_override: null as string | null,
   queued: [] as string[],
+  queued_seen: new Set<string>(),
 }));
 
 vi.mock("@/services/crypto/memory_key_store", () => ({
@@ -79,8 +83,20 @@ vi.mock("@/services/crypto/encrypted_storage", async () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
-  get_cached_ratchet_plaintext: vi.fn(async (key: string) =>
-    h.cache_on ? (h.cache.get(key)?.plaintext ?? null) : null,
+  get_cached_ratchet_plaintext: vi.fn(
+    async (key: string, binding?: { delivery?: string }) => {
+      const entry = h.cache_on ? h.cache.get(key) : undefined;
+
+      if (!entry) return null;
+      if (entry.delivery && binding?.delivery) {
+        if (entry.delivery !== binding.delivery) return null;
+      }
+
+      return entry.plaintext;
+    },
+  ),
+  get_cached_ratchet_delivery: vi.fn(
+    async (key: string) => h.cache.get(key)?.delivery ?? null,
   ),
   get_cached_ratchet_sender_key: vi.fn(
     async (key: string) =>
@@ -91,13 +107,19 @@ vi.mock("@/services/crypto/ratchet_plaintext_cache", () => ({
       key: string,
       plaintext: string,
       unauthenticated?: boolean,
-      _binding?: unknown,
+      binding?: { delivery?: string },
       _unconfirmed?: boolean,
       sender_key?: string,
     ) => {
       if (unauthenticated) return;
 
-      h.cache.set(key, { plaintext, sender_key: sender_key ?? null });
+      const delivery = binding?.delivery ?? h.cache.get(key)?.delivery;
+
+      h.cache.set(key, {
+        plaintext,
+        sender_key: sender_key ?? null,
+        ...(delivery ? { delivery } : {}),
+      });
     },
   ),
   read_cached_opening: vi.fn(async () => null),
@@ -126,7 +148,12 @@ vi.mock("@/services/crypto/delivery_log_sync", async (import_original) => ({
     typeof import("@/services/crypto/delivery_log_sync")
   >()),
   queue_delivery_log: (entries: string[]) => {
-    h.queued.push(...entries);
+    for (const entry of entries) {
+      if (h.queued_seen.has(entry)) continue;
+
+      h.queued_seen.add(entry);
+      h.queued.push(entry);
+    }
   },
 }));
 
@@ -165,6 +192,7 @@ import {
   judge_delivery,
   merge_delivery_logs,
   pack_delivery_entry,
+  delivery_sender_tag,
   read_delivery_log,
 } from "@/services/crypto/delivery_log";
 import { with_delivery_log } from "@/services/crypto/delivery_log_store";
@@ -328,6 +356,7 @@ describe("repeated deliveries of one message", () => {
     h.cache_on = false;
     h.sender_key_override = null;
     h.queued = [];
+    h.queued_seen = new Set();
     shown.clear();
     localStorage.clear();
     clear_prekey_consumed_memory();
@@ -971,5 +1000,99 @@ describe("repeated deliveries of one message", () => {
 
     expect(read_delivery_log(stored).size).toBe(DELIVERY_LOG_LOCAL_LIMIT);
     expect(elapsed / total).toBeLessThan(40);
+  }, 120_000);
+
+  it("records nothing when kept text is served for changed sealed bytes", async () => {
+    const { envelopes, receiver_vault } = await mailbox([
+      "first note",
+      "pay the invoice",
+    ]);
+
+    h.cache_on = true;
+    await open(envelopes[0], receiver_vault, "item-0");
+    await open(envelopes[1], receiver_vault, "item-1");
+
+    const queued = h.queued.length;
+
+    for (let index = 0; index < 3; index++) {
+      expect(
+        await open(envelopes[1], receiver_vault, "item-1", (envelope) => {
+          envelope.recipients[RECIPIENT].ciphertext = btoa(`changed-${index}`);
+        }),
+      ).toBeNull();
+    }
+
+    expect(h.queued.length).toBe(queued);
+    expect(is_repeated_delivery("item-1")).toBe(false);
+  });
+
+  it("still marks a repeat after changed sealed bytes are served for a full log of kept items", async () => {
+    for (const flood of [true, false]) {
+      h.store.clear();
+      h.cache.clear();
+      h.queued = [];
+      h.queued_seen = new Set();
+      reset_contact_entry_state();
+      clear_ratchet_verification_status();
+      clear_prekey_consumed_memory();
+
+      let clock = 1_790_000_000_000;
+      const spy = vi.spyOn(Date, "now").mockImplementation(() => clock);
+
+      try {
+        const { envelopes, receiver_vault, sender_vault } = await mailbox([
+          "first note",
+          "approve the payment",
+        ]);
+
+        h.cache_on = true;
+        await open(envelopes[0], receiver_vault, "item-0");
+        await open(envelopes[1], receiver_vault, "item-1");
+
+        if (flood) {
+          const sender = await delivery_sender_tag(
+            sender_vault.ratchet_identity_public!,
+          );
+          const label = (prefix: string, index: number) =>
+            `${prefix}${String(index).padStart(21, "0")}`;
+
+          clock += 60_000;
+          await with_delivery_log((entries) => {
+            const changed = Array.from(
+              { length: DELIVERY_LOG_LOCAL_LIMIT - 2 },
+              (_, index) => ({
+                k: label("k", index),
+                m: label("m", index),
+                s: sender,
+                t: Math.floor(clock / 1000),
+              }),
+            );
+
+            for (const entry of changed) entries.set(entry.k, entry);
+
+            return { result: null, changed };
+          });
+
+          for (let index = 0; index < 6; index++) {
+            clock += 1000;
+            await open(envelopes[1], receiver_vault, "item-1", (envelope) => {
+              envelope.recipients[RECIPIENT].ciphertext = btoa(
+                `changed-${index}`,
+              );
+            });
+          }
+        }
+
+        clear_ratchet_verification_status();
+        clock += 1000;
+
+        expect(await open(envelopes[1], receiver_vault, "item-2")).toBe(
+          "approve the payment",
+        );
+        expect(is_repeated_delivery("item-2")).toBe(true);
+      } finally {
+        spy.mockRestore();
+      }
+    }
   }, 120_000);
 });

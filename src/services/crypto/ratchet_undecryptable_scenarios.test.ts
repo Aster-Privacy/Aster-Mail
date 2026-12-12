@@ -1536,10 +1536,10 @@ describe("recovery lane trust", () => {
 
     expect(get_cached_ratchet_plaintext).toHaveBeenCalledWith(
       expect.stringContaining("lane-4"),
-      {
+      expect.objectContaining({
         sender: SENDER,
         conversation_id: expect.any(String),
-      },
+      }),
     );
   });
 

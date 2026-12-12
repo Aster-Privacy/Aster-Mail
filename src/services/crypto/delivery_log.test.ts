@@ -34,6 +34,7 @@ import {
   pack_delivery_entry,
   read_delivery_log,
   unpack_delivery_entry,
+  unsynced_delivery_entries,
   write_delivery_log,
   type DeliveryEntry,
 } from "./delivery_log";
@@ -309,6 +310,33 @@ describe("delivery log limit", () => {
         DELIVERY_LOG_LOCAL_LIMIT,
       ),
     ).toBeGreaterThanOrEqual(DELIVERY_LOG_SENDER_FLOOR);
+  });
+});
+
+describe("delivery log entries the vault lacks", () => {
+  it("lists entries the vault lacks or holds a later claim for", () => {
+    const vault = log_of([entry(1, 1, 100), entry(2, 1, 900)]);
+    const local = log_of([
+      entry(1, 1, 100),
+      entry(2, 1, 400),
+      entry(3, 1, 500),
+    ]);
+
+    expect(unsynced_delivery_entries(local, vault).sort()).toEqual(
+      [entry(2, 1, 400), entry(3, 1, 500)].map(pack_delivery_entry).sort(),
+    );
+    expect(unsynced_delivery_entries(vault, vault)).toEqual([]);
+  });
+
+  it("leaves out entries the vault limit would drop at once", () => {
+    const vault = log_of(
+      Array.from({ length: 10 }, (_, index) => entry(index, 1, 1000 + index)),
+    );
+    const local = log_of([entry(50, 1, 5), entry(51, 1, 5000)]);
+
+    expect(unsynced_delivery_entries(local, vault, 10)).toEqual([
+      pack_delivery_entry(entry(51, 1, 5000)),
+    ]);
   });
 });
 
