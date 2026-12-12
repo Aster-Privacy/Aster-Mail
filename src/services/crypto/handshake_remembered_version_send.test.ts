@@ -534,6 +534,16 @@ describe("session started below a floor learned later", () => {
 
     expect((await send())?.x3dh_v).toBe(5);
   });
+
+  it("does not reuse the older session when the server returns nothing", async () => {
+    h.bundle = served(contact, contact_fields, 3, without_fields);
+    expect((await send())?.x3dh_v).toBe(3);
+
+    await pin_contact(5);
+    h.bundle = null;
+
+    expect(await send().catch(() => null)).toBeNull();
+  });
 });
 
 describe("message opened after a higher version was served", () => {

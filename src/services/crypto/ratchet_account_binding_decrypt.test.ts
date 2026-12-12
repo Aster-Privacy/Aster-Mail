@@ -283,7 +283,9 @@ import {
   clear_sender_identity_authentication_cache,
   SenderIdentityUnverifiedError,
 } from "@/services/crypto/sender_identity_authentication";
-import { array_to_base64 } from "@/services/crypto/base64";
+import { array_to_base64, base64_to_array } from "@/services/crypto/base64";
+import { seal_unbound_recovery_lane } from "@/services/crypto/ratchet_recovery_lane";
+import { derive_conversation_id } from "@/services/crypto/ratchet_conversation";
 import { X3DH_VERSION_ACCOUNT_BOUND } from "@/services/crypto/x3dh";
 import { restore_handshake_downgrade } from "@/services/crypto/handshake_keys/downgrade_marker";
 import { clear_prekey_consumed_memory } from "@/services/crypto/prekey_consumed_log";
@@ -1361,6 +1363,49 @@ describe("decrypting an older start after an account bound opening", () => {
 
     expect(again).toBe("first");
     expect(is_downgraded_plaintext(again, "floor-8")).toBe(true);
+  });
+
+  it("stores no notice for a forged recovery copy after a floor exists", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+
+    await seed_floor(sender_vault, RECIPIENT, 1000);
+    h.one_time_secrets.clear();
+
+    const forger = await DoubleRatchet.init_sender(
+      crypto.getRandomValues(new Uint8Array(32)),
+      base64_to_array(await new_one_time_prekey(1)),
+      "forged",
+    );
+    const forged =
+      await forger.encrypt_returning_message_key("forged by server");
+    const recovery = await seal_unbound_recovery_lane(
+      array_to_base64(forged.message_key),
+      await derive_conversation_id(RECIPIENT, SENDER),
+      sender_vault.ratchet_identity_public!,
+      {
+        identity_public: receiver_vault.ratchet_identity_public!,
+        pq_identity_public: receiver_vault.ratchet_pq_identity_public,
+      },
+    );
+    const original = parse_ratchet_envelope(envelope)!.recipients[RECIPIENT];
+    const delivered = build_ratchet_envelope(
+      sender_vault.ratchet_identity_public!,
+      {
+        [RECIPIENT]: {
+          ...original,
+          ...forged.message,
+          x3dh_v: 4,
+          recovery,
+        },
+      },
+    );
+    const opened = await receive(delivered, receiver_vault, "forged-1", 2000);
+
+    expect(opened).toBe("forged by server");
+    expect(is_downgraded_plaintext(opened, "forged-1")).toBe(true);
+    clear_ratchet_verification_status();
+    expect(await restore_handshake_downgrade(SENDER)).toBe(false);
   });
 
   async function remember_post_quantum(sender_vault: EncryptedVault) {

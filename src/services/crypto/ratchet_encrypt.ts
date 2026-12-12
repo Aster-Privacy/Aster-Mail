@@ -630,8 +630,13 @@ async function encrypt_for_ratchet_recipient_unlocked(
 
         const advertised = identity?.entry ?? bundle;
 
+        recipient_changed = await reused_session_below_floor(
+          bootstrap,
+          (recipient_email ?? recipient_username).toLowerCase(),
+        );
+
         if (advertised) {
-          recipient_changed =
+          recipient_changed ||=
             session_identity !== advertised.kem_identity_key ||
             session_lane_lacks_advertised_pq_key(
               bootstrap,
@@ -661,11 +666,6 @@ async function encrypt_for_ratchet_recipient_unlocked(
                 identity ?? resolved_bundle ?? undefined,
               ));
           }
-
-          recipient_changed ||= await reused_session_below_floor(
-            bootstrap,
-            (recipient_email ?? recipient_username).toLowerCase(),
-          );
 
           if (!recipient_changed) {
             await commit_owner_pin_on_reuse(

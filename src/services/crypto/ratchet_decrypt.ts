@@ -295,6 +295,8 @@ export function reset_skip_limited_messages(): void {
 
 const MAX_ESCROW_UPGRADE_MISSES = 2048;
 const escrow_upgrade_misses = new Set<string>();
+const stripped_ratchets = new WeakSet<DoubleRatchet>();
+const pq_stripped = new WeakSet<RatchetRecipientData>();
 
 function note_escrow_upgrade_miss(dedupe_key: string): void {
   escrow_upgrade_misses.add(dedupe_key);
@@ -777,6 +779,7 @@ async function attempt_ratchet_decrypt(
           decrypted.session_created_at,
         );
       const downgraded = standing === "downgraded";
+      const proven = !lane_plaintext && continuity === "known";
       const unconfirmed_sender =
         standing !== "clean" ||
         directory_unconfirmed ||
@@ -795,7 +798,7 @@ async function attempt_ratchet_decrypt(
       if (downgraded) {
         mark_downgraded_plaintext(plaintext, dedupe_key ?? message_id ?? "");
       }
-      if (downgraded || (continuity === "known" && pq_stripped.has(data!))) {
+      if (proven && (downgraded || pq_stripped.has(data!))) {
         await note_persistent_downgrade(sender_email);
       }
 
@@ -1388,9 +1391,6 @@ export async function sender_account_binding(
 
   return responder_binding(initiator, keys);
 }
-
-const stripped_ratchets = new WeakSet<DoubleRatchet>();
-const pq_stripped = new WeakSet<RatchetRecipientData>();
 
 async function init_receiver_from_bootstrap(
   data: RatchetRecipientData,
