@@ -10124,6 +10124,9 @@ export const pl = {
       "Tożsamość szyfrowania tego nadawcy zmieniła się od czasu ostatniej wymiany wiadomości. Jeśli tego nie oczekujesz, potwierdź to z tą osobą w inny sposób.",
     sender_identity_downgraded:
       "Wiadomości tego nadawcy nie mają już ochrony postkwantowej. Jeśli tego nie oczekujesz, potwierdź to z tą osobą w inny sposób.",
+    accept_handshake_change: "Zaakceptuj zmianę",
+    accept_handshake_change_failed:
+      "Nie udało się zapisać zmiany. Aby spróbować ponownie, wybierz Zaakceptuj zmianę.",
     recipient_identity_downgraded:
       "Wiadomości do {{email}} nie mają już ochrony postkwantowej. Jeśli tego nie oczekujesz, potwierdź to z tą osobą w inny sposób.",
     sender_identity_unreadable:

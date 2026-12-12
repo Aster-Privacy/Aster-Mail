@@ -67,8 +67,8 @@ beforeEach(() => {
 });
 
 describe("account bound contact served a lower version", () => {
-  it("keeps the remembered version and records it when the account signature is served", async () => {
-    expect(await lowest_accepted_handshake(PEER, 5, served_v4, true)).toBe(5);
+  it("accepts the key bound version and records it when the account signature is served", async () => {
+    expect(await lowest_accepted_handshake(PEER, 5, served_v4, true)).toBe(3);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
@@ -94,7 +94,7 @@ describe("account bound contact served a lower version", () => {
         true,
       );
 
-      expect(ceiling).toBe(5);
+      expect(ceiling).toBe(3);
       expect(h.events).toEqual([[PEER, "downgraded"]]);
     }
   });

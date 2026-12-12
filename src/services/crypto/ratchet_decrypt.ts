@@ -797,10 +797,10 @@ async function attempt_ratchet_decrypt(
 
       if (downgraded) {
         mark_downgraded_plaintext(plaintext, dedupe_key ?? message_id ?? "");
+        record_peer_identity_event(sender_email, "downgraded");
       }
-      if (proven && (downgraded || pq_stripped.has(data!))) {
+      if (proven && pq_stripped.has(data!))
         await note_persistent_downgrade(sender_email);
-      }
 
       if (
         first_contact &&

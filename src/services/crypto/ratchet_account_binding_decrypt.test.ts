@@ -809,7 +809,7 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(await floors()).toEqual({});
   });
 
-  it("marks an older start sent after an account bound opening as downgraded", async () => {
+  it("marks only the older start sent after an account bound opening as downgraded", async () => {
     const { receiver_vault, sender_vault, envelope } =
       await pinned_first_message();
 
@@ -824,7 +824,7 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(await floors()).toEqual({ [RECIPIENT]: 1000 });
 
     clear_ratchet_verification_status();
-    expect(await restore_handshake_downgrade(SENDER)).toBe(true);
+    expect(await restore_handshake_downgrade(SENDER)).toBe(false);
   });
 
   it("finds our address listed twice only when case is ignored", () => {

@@ -305,14 +305,14 @@ describe("remembered handshake floor switch off", () => {
     expect(minimum_x3dh_version()).toBe(1);
   });
 
-  it("holds the remembered v5 floor for a capped bundle", async () => {
-    const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
+  it("holds the remembered v5 floor for a capped bundle without the account signature", async () => {
+    const capped = { ...unbound, x3dh_max_version: 4 } as PrekeyBundle;
 
     expect(await lowest_accepted_handshake(PEER, 5, capped, true)).toBe(5);
   });
 
   it("lowers the send ceiling only when this client does not speak v5", async () => {
-    const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
+    const capped = { ...unbound, x3dh_max_version: 4 } as PrekeyBundle;
 
     h.speaks_v5 = false;
     expect(await lowest_accepted_handshake(PEER, 5, capped, true)).toBe(4);
@@ -361,13 +361,19 @@ describe("remembered handshake floor switch on", () => {
     ).resolves.toBeUndefined();
   });
 
-  it("refuses a capped bundle for an account bound contact", async () => {
-    const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
+  it("refuses a capped bundle without the account signature for an account bound contact", async () => {
+    const capped = { ...unbound, x3dh_max_version: 4 } as PrekeyBundle;
 
     await expect(
       lowest_accepted_handshake(PEER, 5, capped, true),
     ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
+  it("accepts a capped bundle that carries the account signature", async () => {
+    const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
+
+    expect(await lowest_accepted_handshake(PEER, 5, capped, true)).toBe(3);
   });
 
   it("refuses the fallback for a peer seen with a post-quantum key", async () => {
@@ -420,20 +426,25 @@ describe("remembered handshake floor switch on", () => {
 describe("contact with a lower bundle for a remembered account bound peer", () => {
   const capped = { ...bound, x3dh_max_version: 4 } as PrekeyBundle;
 
-  it("records the event and keeps the floor with the switch off", async () => {
+  it("records the event and accepts the key bound version with the switch off", async () => {
     const ceiling = await lowest_accepted_handshake(PEER, 5, capped, true);
 
-    expect(ceiling).toBe(5);
+    expect(ceiling).toBe(3);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 
-  it("records the event and refuses with the switch on", async () => {
+  it("records the event and still sends with the switch on", async () => {
     h.enforced = true;
 
-    await expect(
-      lowest_accepted_handshake(PEER, 5, capped, true),
-    ).rejects.toBeInstanceOf(HandshakeFloorRefusedError);
+    expect(await lowest_accepted_handshake(PEER, 5, capped, true)).toBe(3);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
+  });
+
+  it("records nothing while this client's own version is capped", async () => {
+    expect(await lowest_accepted_handshake(PEER, 5, capped, true, true)).toBe(
+      3,
+    );
+    expect(h.events).toEqual([]);
   });
 
   it("keeps the floor when the account signature did not verify", async () => {
@@ -515,6 +526,9 @@ describe("reused session below the remembered floor", () => {
     expect(await reused_session_below_floor({ x3dh_version: 3 }, PEER)).toBe(
       true,
     );
+    expect(await reused_session_below_floor({ x3dh_version: 4 }, PEER)).toBe(
+      false,
+    );
     expect(await reused_session_below_floor({ x3dh_version: 5 }, PEER)).toBe(
       false,
     );
@@ -549,6 +563,17 @@ describe("bundle without the remembered account binding", () => {
       await account_binding_stripped(PEER, {
         ...bound,
         x3dh_max_version: 5,
+      } as PrekeyBundle),
+    ).toBe(false);
+  });
+
+  it("is not stripped when the contact's account signature is served", async () => {
+    h.floor = floor_of(5);
+
+    expect(
+      await account_binding_stripped(PEER, {
+        ...bound,
+        x3dh_max_version: 4,
       } as PrekeyBundle),
     ).toBe(false);
   });

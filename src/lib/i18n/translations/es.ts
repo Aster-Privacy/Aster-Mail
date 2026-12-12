@@ -9897,6 +9897,9 @@ export const es = {
       "La identidad de cifrado de este remitente cambió desde la última vez que intercambiaron mensajes. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     sender_identity_downgraded:
       "Los mensajes de este remitente ya no cuentan con protección poscuántica. Si no lo esperabas, confírmalo con esa persona por otro medio.",
+    accept_handshake_change: "Aceptar cambio",
+    accept_handshake_change_failed:
+      "No se pudo guardar el cambio. Para volver a intentarlo, elige Aceptar cambio.",
     recipient_identity_downgraded:
       "Los mensajes para {{email}} ya no cuentan con protección poscuántica. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     sender_identity_unreadable:

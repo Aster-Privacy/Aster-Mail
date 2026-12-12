@@ -223,8 +223,8 @@ describe("capped bundle for an account bound contact", () => {
     signing_public_key: "signing",
   } as PrekeyBundle;
 
-  it("holds the remembered v5 floor for a verified bundle and records it", async () => {
-    expect(await lowest_accepted_handshake(PEER, 5, capped, true)).toBe(5);
+  it("accepts the key bound version for a signed bundle and records it", async () => {
+    expect(await lowest_accepted_handshake(PEER, 5, capped, true)).toBe(3);
     expect(h.events).toEqual([[PEER, "downgraded"]]);
   });
 

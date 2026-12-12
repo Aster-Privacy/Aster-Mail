@@ -122,6 +122,10 @@ import { array_to_base64, base64_to_array } from "@/services/crypto/base64";
 import { report_envelope_capability_if_due } from "@/services/crypto/envelope_capability";
 import { track_own_report } from "@/services/crypto/handshake_keys/own_version_report";
 import {
+  accept_handshake_change,
+  restore_handshake_downgrade,
+} from "@/services/crypto/handshake_keys/downgrade_marker";
+import {
   derive_bundle_signing_key,
   sign_one_time_prekey,
   sign_prekey_bundle_upload,
@@ -137,6 +141,7 @@ import {
   encrypt_for_ratchet_recipient,
   generate_ratchet_keys,
   parse_ratchet_envelope,
+  recipient_post_quantum_status,
 } from "@/services/crypto/ratchet_manager";
 import {
   clear_ratchet_verification_status,
@@ -249,6 +254,12 @@ function note_own_report(version?: number) {
   );
 }
 
+async function lasting_notice(): Promise<boolean> {
+  clear_ratchet_verification_status();
+
+  return restore_handshake_downgrade(CONTACT);
+}
+
 function drop_sessions() {
   for (const key of [...h.store.keys()]) {
     if (!key.startsWith("ratchet_identity_pin_")) h.store.delete(key);
@@ -308,6 +319,7 @@ describe("contact with a remembered account bound version and no confirmed own r
 
       expect(await send()).toBeNull();
       expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
+      expect(await lasting_notice()).toBe(true);
     },
   );
 
@@ -326,7 +338,7 @@ describe("contact with a remembered account bound version and no confirmed own r
   );
 
   it.each([4, 3])(
-    "records the event and keeps the ratchet off version %i when the signature verifies",
+    "sends at version %i without an event when the signature verifies",
     async (version) => {
       for (const own_report of [undefined, 4]) {
         h.store.clear();
@@ -335,23 +347,22 @@ describe("contact with a remembered account bound version and no confirmed own r
         note_own_report(own_report);
         h.bundle = served(contact, contact_fields, version);
 
-        expect(await send()).toBeNull();
-        expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
+        expect((await send())?.x3dh_v).toBe(3);
+        expect(get_peer_identity_event(CONTACT)).toBeNull();
+        expect(await lasting_notice()).toBe(false);
       }
     },
   );
 
   it.each([4, 3])(
-    "refuses version %i when the signature verifies while the switch is on",
+    "sends at version %i when the signature verifies while the switch is on",
     async (version) => {
       vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
       await pin_contact(5);
       h.bundle = served(contact, contact_fields, version);
 
-      await expect(send()).rejects.toMatchObject({
-        name: "HandshakeFloorRefusedError",
-      });
-      expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
+      expect((await send())?.x3dh_v).toBe(3);
+      expect(await lasting_notice()).toBe(false);
     },
   );
 });
@@ -364,7 +375,7 @@ describe("contact served at version 4 while every own upload and report fails", 
     drop_sessions();
   }
 
-  it("records the event from the first day", async () => {
+  it("keeps sending without an event on every day", async () => {
     h.owner = "user-failing";
     h.report_fails = true;
     await pin_contact(5);
@@ -374,14 +385,16 @@ describe("contact served at version 4 while every own upload and report fails", 
 
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    for (const day of [0, 3, 8]) {
+    for (const day of [0, 3, 8, 30]) {
       await fail_on_day(start, day);
-      expect(await send()).toBeNull();
-      expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
+      expect((await send())?.x3dh_v).toBe(3);
+      expect(get_peer_identity_event(CONTACT)).toBeNull();
     }
+
+    expect(await lasting_notice()).toBe(false);
   });
 
-  it("refuses from the first day while the switch is on", async () => {
+  it("keeps sending while the switch is on", async () => {
     vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
     h.owner = "user-failing-enforced";
     h.report_fails = true;
@@ -393,10 +406,24 @@ describe("contact served at version 4 while every own upload and report fails", 
     vi.useFakeTimers({ toFake: ["Date"] });
     await fail_on_day(start, 0);
 
-    await expect(send()).rejects.toMatchObject({
-      name: "HandshakeFloorRefusedError",
-    });
-    expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
+    expect((await send())?.x3dh_v).toBe(3);
+    expect(await lasting_notice()).toBe(false);
+  });
+
+  it("flags no contact while the own report is below account bound", async () => {
+    h.owner = "user-keys-unreadable";
+    await pin_contact(5);
+    note_own_report();
+    h.bundle = served(contact, contact_fields, 4);
+
+    for (const day of [0, 10, 40]) {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(Date.now() + day * DAY);
+      drop_sessions();
+      expect((await send())?.x3dh_v).toBe(3);
+      expect(get_peer_identity_event(CONTACT)).toBeNull();
+      vi.useRealTimers();
+    }
   });
 
   it("shows nothing to an account whose reports go through", async () => {
@@ -429,9 +456,8 @@ describe("contact served at version 4 while every own upload and report fails", 
     await pin_contact(5);
     h.bundle = served(contact, contact_fields, 4);
 
-    await expect(send()).rejects.toMatchObject({
-      name: "HandshakeFloorRefusedError",
-    });
+    expect((await send())?.x3dh_v).toBe(3);
+    drop_sessions();
 
     h.bundle = served(contact, contact_fields, 5, {
       ec_one_time_prekey: await one_time_key(),
@@ -467,13 +493,103 @@ describe("contact served at version 4 while every own upload and report fails", 
 });
 
 describe("contact with a remembered account bound version and a confirmed own report", () => {
-  it("records the event and keeps the ratchet off the lower version", async () => {
+  it("still sends with an event and stores no lasting notice", async () => {
     await pin_contact(5);
     note_own_report(5);
     h.bundle = served(contact, contact_fields, 4);
 
-    expect(await send()).toBeNull();
+    expect((await send())?.x3dh_v).toBe(3);
     expect(get_peer_identity_event(CONTACT)?.event).toBe("downgraded");
+    expect(await lasting_notice()).toBe(false);
+  });
+
+  it("keeps sending while the switch is on", async () => {
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
+    await pin_contact(5);
+    note_own_report(5);
+    h.bundle = served(contact, contact_fields, 4);
+
+    expect((await send())?.x3dh_v).toBe(3);
+  });
+
+  it("refuses when the account signature is missing", async () => {
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
+    await pin_contact(5);
+    note_own_report(5);
+    h.bundle = served(contact, contact_fields, 4, without_fields);
+
+    await expect(send()).rejects.toMatchObject({
+      name: "HandshakeFloorRefusedError",
+    });
+    expect(await lasting_notice()).toBe(true);
+  });
+});
+
+describe("contact whose signed bundle offers version 4", () => {
+  it("reuses a version 4 session when the server returns nothing", async () => {
+    await pin_contact(5);
+    note_own_report(5);
+    h.bundle = served(contact, contact_fields, 4, {
+      ec_one_time_prekey: await one_time_key(),
+    });
+
+    expect((await send())?.x3dh_v).toBe(4);
+
+    h.bundle = null;
+
+    expect((await send())?.x3dh_v).toBe(4);
+  });
+
+  it("reports post-quantum protection as supported", async () => {
+    await pin_contact(5);
+    note_own_report(5);
+    h.bundle = served(contact, contact_fields, 4);
+    h.owner_public_key = contact_pgp.public_key;
+
+    expect(await recipient_post_quantum_status(OWN, CONTACT, "recipient")).toBe(
+      "supported",
+    );
+  });
+
+  it("reports a bundle with the account signature missing as downgraded", async () => {
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4, without_fields);
+    h.owner_public_key = contact_pgp.public_key;
+
+    expect(await recipient_post_quantum_status(OWN, CONTACT, "recipient")).toBe(
+      "downgraded",
+    );
+  });
+});
+
+describe("accepting a handshake change", () => {
+  it("lowers the remembered version and clears the lasting notice", async () => {
+    vi.stubEnv("VITE_ENFORCE_REMEMBERED_HANDSHAKE_FLOOR", "true");
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4, without_fields);
+
+    await expect(send()).rejects.toMatchObject({
+      name: "HandshakeFloorRefusedError",
+    });
+    expect(await lasting_notice()).toBe(true);
+
+    await accept_handshake_change(CONTACT);
+
+    expect(await read_peer_downgrade_floor(CONTACT)).toMatchObject({
+      x3dh_version: 4,
+    });
+    expect(await lasting_notice()).toBe(false);
+    expect((await send())?.x3dh_v).toBe(3);
+  });
+
+  it("is not reached by a served bundle", async () => {
+    await pin_contact(5);
+    h.bundle = served(contact, contact_fields, 4);
+
+    expect(await send()).not.toBeNull();
+    expect(await read_peer_downgrade_floor(CONTACT)).toMatchObject({
+      x3dh_version: 5,
+    });
   });
 });
 

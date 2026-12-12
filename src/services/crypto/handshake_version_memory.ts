@@ -30,6 +30,7 @@ import {
   is_remembered_handshake_floor_enforced,
 } from "./crypto_enforcement_policy";
 import { note_persistent_downgrade } from "./handshake_keys/downgrade_marker";
+import { record_peer_identity_event } from "./ratchet_verification_status";
 import {
   bundle_advertises_account_binding,
   HANDSHAKE_DOWNGRADE_ERROR,
@@ -118,6 +119,7 @@ export async function lowest_accepted_handshake(
   remembered: number,
   bundle: PrekeyBundle,
   verified_by_pin: boolean,
+  own_version_capped = false,
 ): Promise<number> {
   if (
     !verified_by_pin ||
@@ -125,6 +127,12 @@ export async function lowest_accepted_handshake(
     bundle_advertises_account_binding(bundle)
   ) {
     return remembered;
+  }
+
+  if (bundle.signing_public_key) {
+    if (!own_version_capped) record_peer_identity_event(peer, "downgraded");
+
+    return X3DH_VERSION_KEY_BOUND;
   }
 
   await note_persistent_downgrade(peer);
@@ -203,7 +211,9 @@ export async function reused_session_below_floor(
 
   return (
     (bootstrap.x3dh_version ?? 1) <
-    floor_without_one_time_prekey(floor.x3dh_version)
+    (floor.x3dh_version >= X3DH_VERSION_ACCOUNT_BOUND
+      ? X3DH_VERSION_ONE_TIME_BOUND
+      : floor_without_one_time_prekey(floor.x3dh_version))
   );
 }
 
@@ -211,7 +221,9 @@ export async function account_binding_stripped(
   peer: string,
   bundle: PrekeyBundle,
 ): Promise<boolean> {
-  if (bundle_advertises_account_binding(bundle)) return false;
+  if (bundle_advertises_account_binding(bundle) || bundle.signing_public_key) {
+    return false;
+  }
 
   const floor = await read_peer_downgrade_floor(peer).catch(() => null);
 

@@ -8815,6 +8815,9 @@ export const zh_CN = {
       "自上次互发邮件以来，此发件人的加密身份已更改。如果这不在您的预期之内，请通过其他方式向对方确认。",
     sender_identity_downgraded:
       "此发件人的邮件不再受后量子保护。如果这不在您的预期之内，请通过其他方式向对方确认。",
+    accept_handshake_change: "接受更改",
+    accept_handshake_change_failed:
+      "无法保存此更改。要重试，请选择“接受更改”。",
     recipient_identity_downgraded:
       "发送给 {{email}} 的邮件不再受后量子保护。如果这不在您的预期之内，请通过其他方式向对方确认。",
     sender_identity_unreadable:

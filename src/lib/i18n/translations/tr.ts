@@ -9793,6 +9793,9 @@ export const tr = {
       "Bu gönderenin şifreleme kimliği son mesajlaşmanızdan bu yana değişti. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
     sender_identity_downgraded:
       "Bu gönderenin mesajları artık kuantum sonrası korumaya sahip değil. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
+    accept_handshake_change: "Değişikliği kabul et",
+    accept_handshake_change_failed:
+      "Değişiklik kaydedilemedi. Yeniden denemek için Değişikliği kabul et'i seç.",
     recipient_identity_downgraded:
       "{{email}} adresine giden mesajlar artık kuantum sonrası korumaya sahip değil. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
     sender_identity_unreadable:

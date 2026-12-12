@@ -9637,6 +9637,9 @@ export const ja = {
       "この送信者の暗号化 ID は、前回メッセージをやり取りしたときから変更されています。心当たりがない場合は、別の方法で本人に確認してください。",
     sender_identity_downgraded:
       "この送信者のメッセージは耐量子暗号で保護されなくなりました。心当たりがない場合は、別の方法で本人に確認してください。",
+    accept_handshake_change: "変更を承認",
+    accept_handshake_change_failed:
+      "変更を保存できませんでした。もう一度試すには、「変更を承認」を選択してください。",
     recipient_identity_downgraded:
       "{{email}} 宛てのメッセージは耐量子暗号で保護されなくなりました。心当たりがない場合は、別の方法で本人に確認してください。",
     sender_identity_unreadable:

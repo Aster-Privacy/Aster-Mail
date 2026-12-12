@@ -9869,6 +9869,9 @@ export const nl = {
       "De versleutelingsidentiteit van deze afzender is veranderd sinds je voor het laatst berichten hebt uitgewisseld. Als je dat niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
     sender_identity_downgraded:
       "De berichten van deze afzender hebben geen post-quantumbescherming meer. Als je dat niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
+    accept_handshake_change: "Wijziging accepteren",
+    accept_handshake_change_failed:
+      "De wijziging kon niet worden opgeslagen. Kies Wijziging accepteren om het opnieuw te proberen.",
     recipient_identity_downgraded:
       "Berichten aan {{email}} hebben geen post-quantumbescherming meer. Als je dat niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
     sender_identity_unreadable:

@@ -9929,6 +9929,9 @@ export const pt_br = {
       "A identidade de criptografia deste remetente mudou desde a última troca de mensagens. Se você não esperava isso, confirme com essa pessoa por outro meio.",
     sender_identity_downgraded:
       "As mensagens deste remetente já não contam com proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
+    accept_handshake_change: "Aceitar alteração",
+    accept_handshake_change_failed:
+      "Não foi possível salvar a alteração. Para tentar novamente, escolha Aceitar alteração.",
     recipient_identity_downgraded:
       "As mensagens para {{email}} já não contam com proteção pós-quântica. Se você não esperava isso, confirme com essa pessoa por outro meio.",
     sender_identity_unreadable:

@@ -28,6 +28,8 @@ const h = vi.hoisted(() => ({
   untrusted: new Set<string>(),
   trusted: [] as string[],
   acknowledged: [] as string[],
+  lowered: [] as string[],
+  refuse_lower: false,
   reviewed: [] as string[][],
   refuse_review: false,
   toasts: [] as string[],
@@ -89,6 +91,12 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   acknowledge_identity_change: vi.fn(async (email: string) => {
     h.acknowledged.push(email);
   }),
+  lower_remembered_handshake: vi.fn(async (email: string) => {
+    if (h.refuse_lower) throw new Error("unavailable");
+
+    h.lowered.push(email);
+  }),
+  open_pin_contact: vi.fn(async () => null),
 }));
 
 vi.mock("@/services/crypto/ratchet_verification_status", () => ({
@@ -132,6 +140,8 @@ beforeEach(() => {
   h.untrusted = new Set();
   h.trusted = [];
   h.acknowledged = [];
+  h.lowered = [];
+  h.refuse_lower = false;
   h.reviewed = [];
   h.refuse_review = false;
   h.toasts = [];
@@ -292,5 +302,59 @@ describe("RecipientIdentityNotice post-quantum downgrade", () => {
     expect(container.textContent).not.toContain(
       "mail.recipient_identity_downgraded",
     );
+  });
+
+  it("lowers the remembered version only when the user accepts the change", async () => {
+    h.downgraded.add("dana@astermail.org");
+
+    const { container } = await render(["dana@astermail.org"]);
+
+    expect(h.lowered).toEqual([]);
+
+    const button = container.querySelector<HTMLButtonElement>(
+      '[data-testid="recipient-handshake-accept"]',
+    );
+
+    expect(button?.textContent).toBe("mail.accept_handshake_change");
+
+    await act(async () => {
+      button?.click();
+    });
+
+    expect(h.lowered).toEqual(["dana@astermail.org"]);
+    expect(h.downgraded.has("dana@astermail.org")).toBe(false);
+    expect(container.textContent).not.toContain(
+      "mail.recipient_identity_downgraded",
+    );
+  });
+
+  it("keeps the notice and shows an error when the change cannot be saved", async () => {
+    h.downgraded.add("dana@astermail.org");
+    h.refuse_lower = true;
+
+    const { container } = await render(["dana@astermail.org"]);
+
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>(
+          '[data-testid="recipient-handshake-accept"]',
+        )
+        ?.click();
+    });
+
+    expect(h.toasts).toEqual(["mail.accept_handshake_change_failed"]);
+    expect(container.textContent).toContain(
+      "mail.recipient_identity_downgraded:dana@astermail.org",
+    );
+  });
+
+  it("offers no accept button for a changed key", async () => {
+    h.changed.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+
+    expect(
+      container.querySelector('[data-testid="recipient-handshake-accept"]'),
+    ).toBeNull();
   });
 });

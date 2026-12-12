@@ -10234,6 +10234,9 @@ export const id: Translations = {
 
     email_is_clean:
       "Tidak ada elemen pelacakan yang terdeteksi dalam email ini.",
+    accept_handshake_change: "Terima perubahan",
+    accept_handshake_change_failed:
+      "Perubahan tidak dapat disimpan. Untuk mencoba lagi, pilih Terima perubahan.",
     recipient_identity_downgraded:
       "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     sender_identity_unverified:

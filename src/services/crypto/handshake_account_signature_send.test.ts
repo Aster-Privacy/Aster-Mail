@@ -342,13 +342,15 @@ describe("account signature on a served bundle", () => {
   );
 
   it.each([4, 3, 2])(
-    "keeps the ratchet off a genuine bundle served at version %i to an account bound contact",
+    "keeps the ratchet on a genuine bundle served at version %i to an account bound contact",
     async (version) => {
       await pin_recipient(5);
       h.bundle = bundle_for(recipient, version, own_keys);
 
-      expect(await send()).toBeNull();
-      expect(get_peer_identity_event(RECIPIENT)?.event).toBe("downgraded");
+      const data = await send();
+
+      expect(data?.pq_key_id).toBe(PQ_KEY_ID);
+      expect(data?.x3dh_v ?? 5).toBeLessThan(5);
     },
   );
 

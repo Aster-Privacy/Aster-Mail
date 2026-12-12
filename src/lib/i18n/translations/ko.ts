@@ -9480,6 +9480,9 @@ export const ko = {
       "이 발신자의 암호화 ID가 마지막으로 메시지를 주고받은 이후 변경되었습니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
     sender_identity_downgraded:
       "이 발신자의 메시지에 더 이상 양자 내성 보호가 적용되지 않습니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
+    accept_handshake_change: "변경 수락",
+    accept_handshake_change_failed:
+      "변경 사항을 저장하지 못했습니다. 다시 시도하려면 변경 수락을 선택하세요.",
     recipient_identity_downgraded:
       "{{email}}에게 보내는 메시지에 더 이상 양자 내성 보호가 적용되지 않습니다. 예상하지 못한 변경이라면 다른 방법으로 상대방에게 확인하세요.",
     sender_identity_unreadable:

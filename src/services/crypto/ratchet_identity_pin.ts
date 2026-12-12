@@ -1189,6 +1189,40 @@ export async function read_peer_downgrade_floor(
   }
 }
 
+const LOWERED_HANDSHAKE_VERSION = 4;
+
+export async function lower_remembered_handshake(
+  pin_id: string,
+): Promise<void> {
+  const slot = pin_id ? await open_pins(pin_id) : null;
+
+  if (!slot) throw new KeyPinUnavailableError(pin_id);
+
+  await with_contact_lock(slot, async () => {
+    const read = await load_identity_pin(slot);
+
+    if (read.state !== "found" || read.conflict) {
+      throw new KeyPinUnavailableError(pin_id);
+    }
+
+    const lowered: StoredIdentityPin = { ...read.value };
+
+    delete lowered.x3dh_seen;
+    delete lowered.x3dh_bound_at;
+
+    await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
+      ...lowered,
+      ...x3dh_field(
+        Math.min(
+          highest_x3dh_seen(read.value.x3dh_seen, null),
+          LOWERED_HANDSHAKE_VERSION,
+        ),
+      ),
+    } satisfies StoredIdentityPin);
+    await delete_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot);
+  });
+}
+
 export type BoundOpeningOutcome = "recorded" | "covered" | "refused" | "retry";
 
 export async function note_account_bound_opening(

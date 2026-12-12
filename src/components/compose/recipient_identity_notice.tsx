@@ -35,6 +35,7 @@ import { confirm_internal_key_trust } from "@/services/key_trust_consent";
 import { show_toast } from "@/components/toast/simple_toast";
 import { subscribe_peer_identity_events } from "@/services/crypto/ratchet_verification_status";
 import {
+  accept_handshake_change,
   forget_handshake_downgrade,
   restore_handshake_downgrade,
 } from "@/services/crypto/handshake_keys/downgrade_marker";
@@ -179,6 +180,28 @@ export function RecipientIdentityNotice({
                 { email },
               )}
             </span>
+            {status === "downgraded" && (
+              <button
+                className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary"
+                data-testid="recipient-handshake-accept"
+                type="button"
+                onClick={() => {
+                  accept_handshake_change(email)
+                    .then(() =>
+                      set_dismissed((prev) => new Set(prev).add(email)),
+                    )
+                    .catch(() => {
+                      show_toast(
+                        t("mail.accept_handshake_change_failed"),
+                        "error",
+                      );
+                    })
+                    .finally(() => set_event_tick((v) => v + 1));
+                }}
+              >
+                {t("mail.accept_handshake_change")}
+              </button>
+            )}
             <button
               className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary"
               type="button"

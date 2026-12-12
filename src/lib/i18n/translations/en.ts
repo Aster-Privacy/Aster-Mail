@@ -9643,6 +9643,9 @@ export const en: Translations = {
       "This sender's encryption identity changed since you last exchanged messages. If you did not expect that, confirm it with them another way.",
     sender_identity_downgraded:
       "This sender's messages no longer carry post-quantum protection. If you did not expect that, confirm it with them another way.",
+    accept_handshake_change: "Accept change",
+    accept_handshake_change_failed:
+      "The change couldn't be saved. To try again, choose Accept change.",
     recipient_identity_downgraded:
       "Messages to {{email}} no longer have post-quantum protection. If you did not expect that, confirm it with them another way.",
     sender_identity_unreadable:

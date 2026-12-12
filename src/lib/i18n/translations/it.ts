@@ -9934,6 +9934,9 @@ export const it = {
       "L'identità di crittografia di questo mittente è cambiata dall'ultimo scambio di messaggi. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
     sender_identity_downgraded:
       "I messaggi di questo mittente non sono più protetti dalla crittografia post-quantistica. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
+    accept_handshake_change: "Accetta modifica",
+    accept_handshake_change_failed:
+      "Impossibile salvare la modifica. Per riprovare, scegli Accetta modifica.",
     recipient_identity_downgraded:
       "I messaggi per {{email}} non sono più protetti dalla crittografia post-quantistica. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
     sender_identity_unreadable:

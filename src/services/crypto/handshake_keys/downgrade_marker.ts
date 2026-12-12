@@ -24,7 +24,10 @@ import {
   read_contact_entry,
   write_contact_entry,
 } from "../contact_entries";
-import { open_pin_contact } from "../ratchet_identity_pin";
+import {
+  lower_remembered_handshake,
+  open_pin_contact,
+} from "../ratchet_identity_pin";
 import {
   dismiss_peer_identity_event,
   get_peer_identity_event,
@@ -131,4 +134,15 @@ export async function forget_handshake_downgrade(peer: string): Promise<void> {
   const slot = await open_pin_contact(marker_peer(peer));
 
   if (slot) await delete_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot);
+}
+
+export async function accept_handshake_change(peer: string): Promise<void> {
+  const key = marker_peer(peer);
+
+  await lower_remembered_handshake(key);
+  unsaved_markers.delete(key);
+
+  if (get_peer_identity_event(key)?.event === "downgraded") {
+    dismiss_peer_identity_event(key);
+  }
 }
