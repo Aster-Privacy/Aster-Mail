@@ -13491,6 +13491,7 @@ export const pt_br = {
     compose_from_selected_alias: "escrever a partir do alias selecionado, alias, remetente, de, nova mensagem",
     undo_send: "desfazer envio, cancelar envio, recuperar email, atrasar envio",
     enable_undo_send: "ativar desfazer envio, cancelar envio, recuperar email, atrasar envio",
+    sent_mail: "enviados, cópias enviadas, salvar e-mails enviados",
     save_sent_copies: "enviados, cópias enviadas, salvar e-mails enviados",
     confirmations: "confirmações, confirmar, perguntar antes, tem certeza",
     spam_filtering_title: "filtragem de spam, spam, lixo eletrônico, filtro, filtro de spam",

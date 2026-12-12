@@ -11139,6 +11139,10 @@ export const id: Translations = {
       "unsend, recall email, delay send, cancel send",
       "urungkan kirim, tarik kembali email, tunda pengiriman, batalkan pengiriman",
     ),
+    sent_mail: with_id_keywords(
+      "sent folder, sent copies, keep sent mail, save sent, outbox copy",
+      "terkirim, salinan terkirim, simpan email terkirim",
+    ),
     save_sent_copies: with_id_keywords(
       "sent folder, sent copies, keep sent mail, save sent, outbox copy",
       "terkirim, salinan terkirim, simpan email terkirim",

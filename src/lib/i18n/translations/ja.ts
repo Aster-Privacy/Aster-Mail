@@ -13141,6 +13141,7 @@ export const ja = {
     compose_from_selected_alias: "選択したエイリアスから作成, エイリアス, 差出人, 送信者, 新規メッセージ",
     undo_send: "送信取り消し, メールの取り消し, 遅延送信, 送信をキャンセル",
     enable_undo_send: "送信取り消しを有効化, メールの取り消し, 遅延送信, 送信をキャンセル",
+    sent_mail: "送信済み, 送信済みのコピー, 送信済みメールを保存",
     save_sent_copies: "送信済み, 送信済みのコピー, 送信済みメールを保存",
     confirmations: "確認, 実行前に確認, 確認ダイアログ, よろしいですか",
     spam_filtering_title: "迷惑メールフィルタ, 迷惑メール, スパム, フィルタ",

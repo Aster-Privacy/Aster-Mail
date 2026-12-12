@@ -13149,6 +13149,7 @@ export const en: Translations = {
     compose_from_selected_alias: "alias, from, sender, compose, new message",
     undo_send: "unsend, recall email, delay send, cancel send",
     enable_undo_send: "unsend, recall email, delay send, cancel send",
+    sent_mail: "sent folder, sent copies, keep sent mail, save sent, outbox copy",
     save_sent_copies: "sent folder, sent copies, keep sent mail, save sent, outbox copy",
     confirmations: "confirm, ask before, prompt, are you sure",
     spam_filtering_title: "spam, junk, filter, spam filter",

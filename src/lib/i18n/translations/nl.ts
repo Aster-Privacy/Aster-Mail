@@ -13429,6 +13429,7 @@ export const nl = {
     compose_from_selected_alias: "alias, van, afzender, opstellen, nieuw bericht",
     undo_send: "verzenden ongedaan maken, e-mail terughalen, vertraagd verzenden, verzenden annuleren",
     enable_undo_send: "verzenden ongedaan maken, e-mail terughalen, vertraagd verzenden, verzenden annuleren",
+    sent_mail: "verzonden, kopieën van verzonden e-mail, verzonden e-mail bewaren",
     save_sent_copies: "verzonden, kopieën van verzonden e-mail, verzonden e-mail bewaren",
     confirmations: "bevestigen, eerst vragen, prompt, weet je het zeker, bevestigingen",
     spam_filtering_title: "spam, ongewenste mail, filter, spamfilter",

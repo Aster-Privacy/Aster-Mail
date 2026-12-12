@@ -13507,6 +13507,7 @@ export const it = {
     compose_from_selected_alias: "scrivi da alias selezionato, alias, mittente, da, nuovo messaggio",
     undo_send: "annulla invio, richiama email, ritarda invio, interrompi invio",
     enable_undo_send: "attiva annulla invio, richiama email, ritarda invio, interrompi invio",
+    sent_mail: "inviata, copie inviate, salva posta inviata",
     save_sent_copies: "inviata, copie inviate, salva posta inviata",
     confirmations: "conferme, conferma, chiedi prima, sei sicuro",
     spam_filtering_title: "filtro spam, spam, posta indesiderata, filtro",

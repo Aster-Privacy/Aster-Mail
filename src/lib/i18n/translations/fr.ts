@@ -13587,6 +13587,7 @@ export const fr = {
     compose_from_selected_alias: "Rédiger depuis l'alias sélectionné, alias, de, expéditeur, rédiger, nouveau message",
     undo_send: "Annuler l'envoi, rappeler un e-mail, différer l'envoi, annuler l'expédition",
     enable_undo_send: "Activer l'annulation d'envoi, annuler l'envoi, rappeler un e-mail, différer l'envoi",
+    sent_mail: "envoyés, copies envoyées, enregistrer les e-mails envoyés",
     save_sent_copies: "envoyés, copies envoyées, enregistrer les e-mails envoyés",
     confirmations: "Confirmations, confirmer, demander avant, invite, êtes-vous sûr",
     spam_filtering_title: "Filtrage du spam, spam, courrier indésirable, filtre, filtre antispam",

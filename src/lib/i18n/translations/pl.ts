@@ -13680,6 +13680,7 @@ export const pl = {
     compose_from_selected_alias: "alias, od, nadawca, pisanie, nowa wiadomość",
     undo_send: "cofnij wysłanie, wycofaj e-mail, opóźnij wysłanie, anuluj wysłanie",
     enable_undo_send: "cofnij wysłanie, wycofaj e-mail, opóźnij wysłanie, anuluj wysłanie",
+    sent_mail: "wysłane, kopie wysłanych, zapisuj wysłane",
     save_sent_copies: "wysłane, kopie wysłanych, zapisuj wysłane",
     confirmations: "potwierdź, pytaj przed, monit, czy na pewno, potwierdzenia",
     spam_filtering_title: "spam, niechciana poczta, filtr, filtr spamu",

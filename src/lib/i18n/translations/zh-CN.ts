@@ -12100,6 +12100,7 @@ export const zh_CN = {
     compose_from_selected_alias: "使用所选别名写信, 别名, 发件人, 写信, 新邮件",
     undo_send: "撤销发送, 撤回邮件, 延迟发送, 取消发送",
     enable_undo_send: "启用撤销发送, 撤回邮件, 延迟发送, 取消发送",
+    sent_mail: "已发送, 已发送副本, 保存已发送邮件",
     save_sent_copies: "已发送, 已发送副本, 保存已发送邮件",
     confirmations: "确认, 操作前询问, 提示, 确认对话框",
     spam_filtering_title: "垃圾邮件过滤, 垃圾邮件, 过滤器, 垃圾邮件过滤器",

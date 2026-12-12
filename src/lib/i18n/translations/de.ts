@@ -13601,6 +13601,7 @@ export const de = {
     compose_from_selected_alias: "Vom ausgewählten Alias verfassen, Alias, Von, Absender, verfassen, neue Nachricht",
     undo_send: "Senden rückgängig, Senden zurücknehmen, E-Mail zurückrufen, verzögert senden, Senden abbrechen",
     enable_undo_send: "Senden rückgängig aktivieren, Senden zurücknehmen, E-Mail zurückrufen, verzögert senden, Senden abbrechen",
+    sent_mail: "Gesendet, Kopien gesendeter E-Mails, gesendete E-Mails speichern",
     save_sent_copies: "Gesendet, Kopien gesendeter E-Mails, gesendete E-Mails speichern",
     confirmations: "Bestätigungen, bestätigen, vorher fragen, Nachfrage, bist du sicher",
     spam_filtering_title: "Spamfilter, Spam, Junk, Filter, Spamfilterung",

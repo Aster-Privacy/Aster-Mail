@@ -13296,6 +13296,7 @@ export const tr = {
     compose_from_selected_alias: "seçili takma addan yaz, takma ad, gönderen, yeni ileti",
     undo_send: "göndermeyi geri al, gönderimi iptal et, e-postayı geri çek, gönderme gecikmesi",
     enable_undo_send: "göndermeyi geri almayı etkinleştir, gönderimi iptal et, e-postayı geri çek, gönderme gecikmesi",
+    sent_mail: "gönderilenler, gönderilen kopyaları, gönderilenleri kaydet",
     save_sent_copies: "gönderilenler, gönderilen kopyaları, gönderilenleri kaydet",
     confirmations: "onaylar, onayla, önce sor, emin misiniz",
     spam_filtering_title: "spam filtreleme, spam, gereksiz posta, filtre, spam filtresi",

@@ -300,6 +300,7 @@ export interface SettingsKeywordsTranslations {
   compose_from_selected_alias: string;
   undo_send: string;
   enable_undo_send: string;
+  sent_mail: string;
   save_sent_copies: string;
   confirmations: string;
   spam_filtering_title: string;
