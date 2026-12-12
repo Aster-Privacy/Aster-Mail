@@ -99,6 +99,10 @@ export class HandshakeChangeUnsignedError extends Error {
 const MARKER_WRITE_ATTEMPTS = 3;
 const unsaved_markers = new Map<string, HandshakeChangeKind>();
 
+export function clear_unsaved_handshake_markers(): void {
+  unsaved_markers.clear();
+}
+
 async function write_marker(
   key: string,
   change: HandshakeChangeKind,

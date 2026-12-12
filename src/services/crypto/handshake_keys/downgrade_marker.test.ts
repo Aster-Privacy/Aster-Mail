@@ -94,6 +94,7 @@ import {
 
 import {
   accept_handshake_change,
+  clear_unsaved_handshake_markers,
   forget_handshake_downgrade,
   handshake_change_kind,
   note_signed_handshake_drop,
@@ -194,6 +195,24 @@ describe("handshake downgrade marker", () => {
     expect(await restore_handshake_downgrade(PEER)).toBe(true);
     expect(get_peer_identity_event(PEER)?.event).toBe("downgraded");
     expect(h.entries.size).toBe(1);
+  });
+
+  it("forgets an unsaved signed drop when the account switches", async () => {
+    h.failed_writes = 10;
+
+    expect(await note_signed_handshake_drop(PEER)).toBe(false);
+    expect(h.entries.size).toBe(0);
+
+    clear_ratchet_verification_status();
+    clear_unsaved_handshake_markers();
+    h.failed_writes = 0;
+
+    expect(await restore_handshake_downgrade(PEER)).toBe(false);
+    await expect(accept_handshake_change(PEER)).rejects.toMatchObject({
+      name: "HandshakeChangeUnsignedError",
+    });
+    expect(h.entries.size).toBe(0);
+    expect(h.lowered).toEqual([]);
   });
 });
 

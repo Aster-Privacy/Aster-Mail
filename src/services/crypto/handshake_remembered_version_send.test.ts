@@ -34,6 +34,7 @@ import {
 const h = vi.hoisted(() => ({
   vault: null as unknown,
   bundle: null as unknown,
+  identity: null as unknown,
   owner_public_key: "",
   owner: "user-1",
   report_fails: false,
@@ -104,7 +105,9 @@ vi.mock("@/services/api/client", () => ({
     get: vi.fn(async (url: string) =>
       url.includes("prekey-bundle") && h.bundle
         ? { data: h.bundle }
-        : { code: "NOT_FOUND" },
+        : url.includes("/ratchet/identity/recipient") && h.identity
+          ? { data: h.identity }
+          : { code: "NOT_FOUND" },
     ),
     put: vi.fn(async () => ({ data: { state_version: 1 } })),
     post: vi.fn(async (url: string) =>
@@ -311,6 +314,7 @@ beforeEach(async () => {
   clear_signed_handshake_drops();
   h.owner = "user-1";
   h.report_fails = false;
+  h.identity = null;
   own = await make_vault(own_pgp.secret_key);
   contact = await make_vault(contact_pgp.secret_key);
   contact_fields = await sign_upload(contact);
@@ -629,6 +633,23 @@ describe("contact whose signed bundle offers version 4", () => {
     expect((await send())?.x3dh_v).toBe(4);
     expect(get_peer_identity_event(CONTACT)?.change).toBe("lowered");
     expect(await lasting_notice()).toBe(true);
+  });
+
+  it("starts over at version 5 once the identity entry advertises it again", async () => {
+    await pin_contact(5);
+    note_own_report(5);
+    h.bundle = served(contact, contact_fields, 4, {
+      ec_one_time_prekey: await one_time_key(),
+    });
+
+    expect((await send())?.x3dh_v).toBe(4);
+
+    h.bundle = served(contact, contact_fields, 5, {
+      ec_one_time_prekey: await one_time_key(),
+    });
+    h.identity = h.bundle;
+
+    expect((await send())?.x3dh_v).toBe(5);
   });
 
   it("reports post-quantum protection as supported", async () => {
