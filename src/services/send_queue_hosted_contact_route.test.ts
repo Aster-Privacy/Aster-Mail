@@ -136,6 +136,7 @@ import { create_scheduled_email } from "@/services/api/scheduled";
 import { accept_external_route } from "@/services/crypto/hosted_contact_route";
 import { issue_post_quantum_grant } from "@/services/crypto/post_quantum_grant";
 import {
+  accept_missing_recipient_key,
   check_and_pin_identity,
   check_owner_key_pin,
 } from "@/services/crypto/ratchet_identity_pin";
@@ -308,6 +309,7 @@ describe("mail to a known hosted contact the server calls external", () => {
   it("uses the external route on every path after the user agrees", async () => {
     await know_identity();
     await accept_external_route(contact);
+    await accept_missing_recipient_key(contact);
     await server_says("external");
     await undo_send();
     await send_at_once();
