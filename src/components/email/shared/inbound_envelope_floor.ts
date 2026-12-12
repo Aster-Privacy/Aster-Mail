@@ -93,12 +93,13 @@ function keep_floor_at(at: number): void {
 }
 
 export function item_floor_at(): number | null {
-  const from_vault = format_retired_at(ITEM_FLOOR_CLASS);
   const kept = kept_floor_at();
 
-  if (from_vault === null || (kept !== null && kept <= from_vault)) {
-    return kept;
-  }
+  if (kept === null) return null;
+
+  const from_vault = format_retired_at(ITEM_FLOOR_CLASS);
+
+  if (from_vault === null || kept <= from_vault) return kept;
   keep_floor_at(from_vault);
 
   return from_vault;

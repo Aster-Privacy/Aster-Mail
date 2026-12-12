@@ -35,6 +35,7 @@ vi.mock("@/services/crypto/memory_key_store", async (importOriginal) => ({
 import {
   item_floor_at,
   opened_below_floor,
+  opened_below_item_floor,
   reset_kept_item_floors,
   settle_inbound_floor,
 } from "./inbound_envelope_floor";
@@ -141,9 +142,31 @@ describe("inbound envelope floor", () => {
     expect(finished).toBe(true);
   });
 
-  it("keeps the item floor when a later vault drops or raises it", () => {
+  it("does not arm the item floor from the vault alone", () => {
+    const at = Date.UTC(2026, 11, 1);
+    const later_item = "01a22ee7-9a60-7abc-8def-00000000000b";
+
+    sync_item_floor(at);
+
+    expect(item_floor_at()).toBeNull();
+    expect(opened_below_item_floor(0x07, later_item)).toBe(false);
+  });
+
+  it("arms the item floor once this client opens an item-bound envelope", async () => {
+    const at = Date.UTC(2026, 11, 1);
+    const later_item = "01a22ee7-9a60-7abc-8def-00000000000b";
+
+    sync_item_floor(at);
+    await settle_inbound_floor(0x08);
+
+    expect(item_floor_at()).toBe(at);
+    expect(opened_below_item_floor(0x07, later_item)).toBe(true);
+  });
+
+  it("keeps the item floor when a later vault drops or raises it", async () => {
     const at = Date.UTC(2026, 11, 1);
 
+    await settle_inbound_floor(0x08);
     sync_item_floor(at);
     expect(item_floor_at()).toBe(at);
 
@@ -154,10 +177,11 @@ describe("inbound envelope floor", () => {
     expect(item_floor_at()).toBe(at);
   });
 
-  it("keeps the item floor across a reload for the same account", () => {
+  it("keeps the item floor across a reload for the same account", async () => {
     const at = Date.UTC(2026, 11, 1);
 
     owner.id = "6f1c2a4e-9b3d-4c8e-a1f2-3d4e5f6a7b8c";
+    await settle_inbound_floor(0x08);
     sync_item_floor(at);
     expect(item_floor_at()).toBe(at);
 
@@ -170,7 +194,8 @@ describe("inbound envelope floor", () => {
   });
 
   it("does not write the floor again once one is known", async () => {
-    sync_item_floor(Date.UTC(2026, 11, 1));
+    await settle_inbound_floor(0x08);
+    recorded.mockClear();
 
     await settle_inbound_floor(0x09);
 

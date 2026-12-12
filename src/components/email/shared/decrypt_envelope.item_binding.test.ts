@@ -65,6 +65,11 @@ vi.mock("@/services/format_retirement", async (importOriginal) => ({
 }));
 
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
+import {
+  clear_envelope_cache,
+  decrypt_envelope,
+} from "@/hooks/email_list_helpers/decrypt";
+import { decrypt_envelope_for_search } from "@/hooks/use_search/envelope";
 import { clear_vault_from_memory } from "@/services/crypto/memory_key_store";
 import { reset_vault_refresh_state } from "@/services/crypto/vault_refresh";
 import {
@@ -289,6 +294,12 @@ async function open(
 const item_a = v7_id(FLOOR_AT + 60_000, "00000000000a");
 const item_b = v7_id(FLOOR_AT + 120_000, "00000000000b");
 
+async function arm_item_floor(recipient: TestIdentity): Promise<void> {
+  const sealed = await seal(0x08, "armed", recipient, item_a);
+
+  expect(await open(sealed, item_a)).toBe("armed");
+}
+
 describe("inbound envelopes bound to their mail item", () => {
   let identity: TestIdentity;
 
@@ -356,6 +367,7 @@ describe("inbound envelopes bound to their mail item", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const before_floor = v7_id(FLOOR_AT - 60_000, "00000000000c");
 
+    await arm_item_floor(identity);
     sync_format_retirements({
       format_retirements: with_format_retired(
         {},
@@ -377,6 +389,7 @@ describe("inbound envelopes bound to their mail item", () => {
   it("refuses an older marker after the floor when the switch says always", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
+    await arm_item_floor(identity);
     sync_format_retirements({
       format_retirements: with_format_retired(
         {},
@@ -392,9 +405,70 @@ describe("inbound envelopes bound to their mail item", () => {
   });
 });
 
+describe("item-bound envelopes in the mail list and search", () => {
+  let identity: TestIdentity;
+
+  beforeEach(async () => {
+    clear_vault_from_memory();
+    reset_vault_refresh_state();
+    reset_format_retirements();
+    reset_kept_item_floors();
+    clear_ratchet_verification_status();
+    clear_envelope_cache();
+    identity = await generate_identity();
+    h.vault = make_vault(identity);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  for (const marker of [0x08, 0x09, 0x0a]) {
+    it(`opens marker ${marker} in the mail list for its item`, async () => {
+      const sealed = await seal(marker, `list ${marker}`, identity, item_a);
+      const opened = await decrypt_envelope(
+        sealed.encrypted_envelope,
+        sealed.envelope_nonce,
+        item_a,
+      );
+
+      expect((opened as { subject?: string } | null)?.subject).toBe(
+        `list ${marker}`,
+      );
+    });
+
+    it(`opens marker ${marker} for the search index`, async () => {
+      const sealed = await seal(marker, `search ${marker}`, identity, item_a);
+      const opened = await decrypt_envelope_for_search(
+        sealed.encrypted_envelope,
+        sealed.envelope_nonce,
+        item_a,
+        "received",
+      );
+
+      expect((opened as { subject?: string } | null)?.subject).toBe(
+        `search ${marker}`,
+      );
+    });
+  }
+
+  it("does not open an item-bound body in the list for another item", async () => {
+    const sealed = await seal(0x08, "elsewhere", identity, item_a);
+
+    expect(
+      await decrypt_envelope(
+        sealed.encrypted_envelope,
+        sealed.envelope_nonce,
+        item_b,
+      ),
+    ).toBeNull();
+  });
+});
+
 const PGP_PASSPHRASE = "correct horse battery staple";
 
-function set_item_floor(): void {
+function set_vault_item_floor(): void {
   sync_format_retirements({
     format_retirements: with_format_retired(
       {},
@@ -426,6 +500,12 @@ describe("unbound bodies on messages created after the floor", () => {
   const before_floor = v7_id(FLOOR_AT - 60_000, "00000000000d");
   let pgp_private = "";
   let pgp_public = "";
+  let identity: TestIdentity;
+
+  async function set_item_floor(): Promise<void> {
+    await arm_item_floor(identity);
+    set_vault_item_floor();
+  }
 
   beforeAll(async () => {
     const { privateKey, publicKey } = await openpgp.generateKey({
@@ -446,8 +526,9 @@ describe("unbound bodies on messages created after the floor", () => {
     reset_format_retirements();
     reset_kept_item_floors();
     clear_ratchet_verification_status();
+    identity = await generate_identity();
     h.vault = {
-      ...make_vault(await generate_identity()),
+      ...make_vault(identity),
       identity_key: pgp_private,
     };
     vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -470,8 +551,21 @@ describe("unbound bodies on messages created after the floor", () => {
     return text_base64(armored);
   }
 
+  it("does not flag fallback bodies when this client never opened an item-bound body", async () => {
+    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
+    set_vault_item_floor();
+    const plain = text_base64(JSON.stringify({ subject: "plain" }));
+
+    expect(await subject_of(plain, item_b)).toBe("plain");
+    expect(await subject_of(await pgp_sealed("pgp body"), item_a)).toBe(
+      "pgp body",
+    );
+    expect(get_message_sender_identity(item_b)).toBeNull();
+    expect(get_message_sender_identity(item_a)).toBeNull();
+  });
+
   it("flags a server-readable body on a message created after the floor", async () => {
-    set_item_floor();
+    await set_item_floor();
     const plain = text_base64(JSON.stringify({ subject: "plain" }));
 
     expect(await subject_of(plain, item_b)).toBe("plain");
@@ -481,7 +575,7 @@ describe("unbound bodies on messages created after the floor", () => {
   });
 
   it("flags a PGP body on a message created after the floor", async () => {
-    set_item_floor();
+    await set_item_floor();
     const sealed = await pgp_sealed("pgp body");
 
     expect(await subject_of(sealed, item_b)).toBe("pgp body");
@@ -492,7 +586,7 @@ describe("unbound bodies on messages created after the floor", () => {
 
   it("refuses server-readable and PGP bodies after the floor when the switch says always", async () => {
     vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
-    set_item_floor();
+    await set_item_floor();
     const plain = text_base64(JSON.stringify({ subject: "plain" }));
 
     expect(await decrypt_mail_envelope(plain, "", item_b)).toBeNull();
@@ -502,7 +596,7 @@ describe("unbound bodies on messages created after the floor", () => {
   });
 
   it("keeps the floor after the vault copy drops it", async () => {
-    set_item_floor();
+    await set_item_floor();
     await decrypt_mail_envelope(text_base64("{}"), "", before_floor);
     sync_format_retirements({});
     const plain = text_base64(JSON.stringify({ subject: "plain" }));
@@ -512,7 +606,7 @@ describe("unbound bodies on messages created after the floor", () => {
   });
 
   it("does not flag a body sealed with the account passphrase", async () => {
-    set_item_floor();
+    await set_item_floor();
     const sealed = await encrypt_envelope_with_bytes(
       { subject: "own copy" },
       new Uint8Array(32).fill(1),
