@@ -175,7 +175,45 @@ describe("account switch in an installed app window", () => {
   it("routes account switching through the display mode aware helper", () => {
     const body = switch_body();
 
-    expect(body).toContain("open_account_by_index(index)");
+    expect(body).toContain("open_account_by_index(index");
     expect(body).not.toContain("window.open(");
+  });
+
+  it("hands the saved return path to the account switch", () => {
+    expect(switch_body()).toContain(
+      "open_account_by_index(index, take_post_switch_path())",
+    );
+  });
+
+  it("returns to the given path in the same tab in a normal browser window", () => {
+    use_display_mode(null);
+    bind_tab_account("account-a", 0);
+
+    open_account_by_index(1, "/link-device?x=1#v=9B16AF790A6AE2F255D3");
+
+    expect(open_spy).not.toHaveBeenCalled();
+    expect(hard_redirect).toHaveBeenCalledWith(
+      "/u/1/link-device?x=1#v=9B16AF790A6AE2F255D3",
+    );
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(get_tab_account_id()).toBeNull();
+    expect(read_tab_account_binding()).toBeNull();
+  });
+
+  it("drops a stale account prefix from the return path", () => {
+    use_display_mode(null);
+
+    open_account_by_index(2, "/u/0/link-device");
+
+    expect(hard_redirect).toHaveBeenCalledWith("/u/2/link-device");
+  });
+
+  it("opens the account home in a new tab when there is no return path", () => {
+    use_display_mode(null);
+
+    open_account_by_index(1, null);
+
+    expect(open_spy).toHaveBeenCalledWith("/u/1/", "_blank", "noopener");
+    expect(hard_redirect).not.toHaveBeenCalled();
   });
 });

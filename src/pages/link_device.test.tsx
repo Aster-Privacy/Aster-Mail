@@ -39,6 +39,7 @@ const h = vi.hoisted(() => ({
   request_proof: vi.fn(),
   accounts: [] as { id: string; kind?: string; user: { email: string } }[],
   navigate: vi.fn(),
+  switch_to_account: vi.fn(),
   session: { is_authenticated: true, is_loading: false, has_keys: true },
   raw: "passphrase" as string | null,
   session_needed: false,
@@ -64,7 +65,7 @@ vi.mock("@/contexts/auth_context", () => ({
     ...h.session,
     accounts: h.accounts,
     current_account_id: "a1",
-    switch_to_account: vi.fn(),
+    switch_to_account: h.switch_to_account,
     set_is_adding_account: vi.fn(),
     max_account_limit: 3,
     user: { id: "u1", email: "ada@astermail.org", display_name: "Ada" },
@@ -279,6 +280,8 @@ describe("link device approval", () => {
     window.history.replaceState(null, "", "/link-device");
     h.accounts = [];
     h.navigate.mockReset();
+    h.switch_to_account.mockReset();
+    h.switch_to_account.mockResolvedValue(undefined);
     h.session = { is_authenticated: true, is_loading: false, has_keys: true };
     h.raw = "passphrase";
     h.session_needed = false;
@@ -459,6 +462,53 @@ describe("link device approval", () => {
 
     expect(code instanceof HTMLInputElement ? code.value : "").toBe(
       "ABCD-2345",
+    );
+  });
+
+  it("stops the switching spinner when the switch stays on this page", async () => {
+    h.accounts = [
+      { id: "a1", user: { email: "ada@astermail.org" } },
+      { id: "a2", user: { email: "bea@astermail.org" } },
+    ];
+    await render_page();
+
+    const other_row = () =>
+      [...container.querySelectorAll("button")].find((b) =>
+        b.textContent?.includes("bea@astermail.org"),
+      );
+
+    await act(async () => {
+      other_row()?.click();
+    });
+
+    expect(h.switch_to_account).toHaveBeenCalledWith("a2");
+    expect(other_row()?.disabled).toBe(false);
+    expect(button("auth.link_device_use_this_account")?.disabled).toBe(false);
+
+    await act(async () => {
+      button("auth.link_device_use_this_account")?.click();
+    });
+
+    expect(button("auth.link_device_verify_button")).toBeDefined();
+    expect(h.navigate).not.toHaveBeenCalled();
+  });
+
+  it("returns to the link page after a switch to another account", async () => {
+    window.history.replaceState(null, "", "/link-device?x=1");
+    store_commitment(FINGERPRINT);
+    h.accounts = [
+      { id: "a1", user: { email: "ada@astermail.org" } },
+      { id: "a2", user: { email: "bea@astermail.org" } },
+    ];
+    await render_page();
+    await act(async () => {
+      [...container.querySelectorAll("button")]
+        .find((b) => b.textContent?.includes("bea@astermail.org"))
+        ?.click();
+    });
+
+    expect(window.sessionStorage.getItem("aster_post_switch_path")).toBe(
+      "/link-device?x=1#v=9B16AF790A6AE2F255D3",
     );
   });
 

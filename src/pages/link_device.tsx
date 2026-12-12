@@ -352,6 +352,7 @@ function AccountChooser({
 
     try {
       await switch_to_account(account_id);
+      set_switching_id(null);
     } catch {
       set_switching_id(null);
       show_toast(t("settings.switch_failed"), "error");
