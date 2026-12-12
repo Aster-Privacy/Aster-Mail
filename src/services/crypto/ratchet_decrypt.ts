@@ -45,14 +45,13 @@ import {
   resolve_pq_identity_secret,
 } from "./ratchet_keys";
 import {
-  get_authenticated_ratchet_plaintext,
-  get_cached_ratchet_plaintext,
   get_cached_ratchet_sender_key,
   mark_cached_downgraded,
   read_cached_opening,
   set_cached_ratchet_plaintext,
   type PlaintextBinding,
 } from "./ratchet_plaintext_cache";
+import { plaintext_cache_reader } from "./ratchet_cache_reader";
 import { detect_identity_pin_drift } from "./ratchet_prekey_bundle";
 import {
   first_contact_standing,
@@ -604,26 +603,20 @@ async function attempt_ratchet_decrypt(
   const binding: PlaintextBinding = { sender: sender_email, conversation_id };
   const bound = await bind_delivery(binding, data);
 
-  const from_cache = async (
-    read = get_cached_ratchet_plaintext,
-  ): Promise<RatchetDecryptAttempt | null> => {
-    const cached = dedupe_key ? await read(dedupe_key, bound) : null;
-
-    return cached === null || !dedupe_key
-      ? null
-      : settle_cached_plaintext(
-          our_email,
-          account_email,
-          data,
-          cached,
-          dedupe_key,
-          message_id,
-          sender_email,
-          vault,
-          binding,
-          sent_at,
-        );
-  };
+  const from_cache = plaintext_cache_reader(dedupe_key, bound, (cached, key) =>
+    settle_cached_plaintext(
+      our_email,
+      account_email,
+      data,
+      cached,
+      key,
+      message_id,
+      sender_email,
+      vault,
+      binding,
+      sent_at,
+    ),
+  );
   const early = await from_cache();
 
   if (early !== null) return early;
@@ -751,7 +744,7 @@ async function attempt_ratchet_decrypt(
         record_peer_identity_event(sender_email, "unreadable");
 
       if (dedupe_key && lane_plaintext) {
-        const kept = await from_cache(get_authenticated_ratchet_plaintext);
+        const kept = await from_cache(true);
 
         if (kept) return kept;
 
@@ -897,9 +890,7 @@ async function attempt_ratchet_decrypt(
       );
 
       if (escrowed !== null) {
-        const kept = escrowed.verified
-          ? null
-          : await from_cache(get_authenticated_ratchet_plaintext);
+        const kept = escrowed.verified ? null : await from_cache(true);
 
         if (kept) return kept;
 
