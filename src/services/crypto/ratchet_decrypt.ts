@@ -744,7 +744,7 @@ async function attempt_ratchet_decrypt(
         record_peer_identity_event(sender_email, "unreadable");
 
       if (dedupe_key && lane_plaintext) {
-        const kept = await from_cache(true);
+        const kept = await from_cache("kept");
 
         if (kept) return kept;
 
@@ -890,7 +890,7 @@ async function attempt_ratchet_decrypt(
       );
 
       if (escrowed !== null) {
-        const kept = escrowed.verified ? null : await from_cache(true);
+        const kept = escrowed.verified ? null : await from_cache("kept");
 
         if (kept) return kept;
 
@@ -943,7 +943,9 @@ async function attempt_ratchet_decrypt(
       }
     }
 
-    return { plaintext: null, error: decrypt_error };
+    const unverified = await from_cache("any");
+
+    return unverified ?? { plaintext: null, error: decrypt_error };
   });
 }
 

@@ -1541,6 +1541,7 @@ describe("recovery lane trust", () => {
         sender: SENDER,
         conversation_id: expect.any(String),
       }),
+      { skip_unverified: true },
     );
   });
 

@@ -24,18 +24,22 @@ import {
   type PlaintextBinding,
 } from "./ratchet_plaintext_cache";
 
+export type CacheReadMode = "verified" | "kept" | "any";
+
 export function plaintext_cache_reader<T>(
   dedupe_key: string | undefined,
   binding: PlaintextBinding,
   settle: (cached: string, dedupe_key: string) => Promise<T>,
-): (authenticated_only?: boolean) => Promise<T | null> {
-  return async (authenticated_only = false) => {
+): (mode?: CacheReadMode) => Promise<T | null> {
+  return async (mode = "verified") => {
     if (!dedupe_key) return null;
 
-    const read = authenticated_only
-      ? get_authenticated_ratchet_plaintext
-      : get_cached_ratchet_plaintext;
-    const cached = await read(dedupe_key, binding);
+    const cached =
+      mode === "kept"
+        ? await get_authenticated_ratchet_plaintext(dedupe_key, binding)
+        : await get_cached_ratchet_plaintext(dedupe_key, binding, {
+            skip_unverified: mode === "verified",
+          });
 
     return cached === null ? null : settle(cached, dedupe_key);
   };

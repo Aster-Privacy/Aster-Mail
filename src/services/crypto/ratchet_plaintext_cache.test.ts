@@ -556,3 +556,96 @@ describe("ratchet plaintext cache sealed bytes binding", () => {
     expect(await get_authenticated_ratchet_plaintext("k3", ALICE)).toBeNull();
   });
 });
+
+describe("ratchet plaintext cache unverified entries", () => {
+  const ALICE = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+  const START = 1_000_000_000_000;
+
+  function at(time: number): void {
+    vi.spyOn(Date, "now").mockReturnValue(time);
+  }
+
+  async function stored_at(message_id: string): Promise<number> {
+    return (h.store.get(await cache_id(message_id)) as { stored_at: number })
+      .stored_at;
+  }
+
+  beforeEach(() => {
+    h.store.clear();
+    h.state.uid = "acct-a";
+    clear_ratchet_verification_status();
+    at(START);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("never slides the age of unverified text forward when it is read", async () => {
+    await set_cached_ratchet_plaintext("k1", "lane body", true, ALICE);
+
+    for (let day = 2; day <= 90; day += 2) {
+      at(START + day * DAY);
+      expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("lane body");
+      expect(await stored_at("k1")).toBe(START);
+    }
+
+    at(START + 91 * DAY);
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBeNull();
+    expect(h.store.has(await cache_id("k1"))).toBe(false);
+  });
+
+  it("keeps the first age when unverified text is written again", async () => {
+    await set_cached_ratchet_plaintext("k1", "first body", true, ALICE);
+    at(START + 40 * DAY);
+    await set_cached_ratchet_plaintext("k1", "second body", true, ALICE);
+    at(START + 80 * DAY);
+    await set_cached_ratchet_plaintext("k1", "third body", true, ALICE);
+
+    expect(await stored_at("k1")).toBe(START);
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("third body");
+
+    at(START + 91 * DAY);
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBeNull();
+  });
+
+  it("starts a fresh age once authenticated text replaces unverified text", async () => {
+    await set_cached_ratchet_plaintext("k1", "lane body", true, ALICE);
+    at(START + 60 * DAY);
+    await set_cached_ratchet_plaintext("k1", "real body", false, ALICE);
+
+    expect(await stored_at("k1")).toBe(START + 60 * DAY);
+
+    at(START + 62 * DAY);
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("real body");
+    expect(await stored_at("k1")).toBe(START + 62 * DAY);
+  });
+
+  it("still slides the age of authenticated and older entries forward", async () => {
+    await set_cached_ratchet_plaintext("k1", "real body", false, ALICE);
+    await set_cached_ratchet_plaintext("k2", "older body");
+    at(START + 2 * DAY);
+
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("real body");
+    expect(await get_cached_ratchet_plaintext("k2")).toBe("older body");
+    expect(await stored_at("k1")).toBe(START + 2 * DAY);
+    expect(await stored_at("k2")).toBe(START + 2 * DAY);
+  });
+
+  it("lets a read skip unverified text but not authenticated or older entries", async () => {
+    await set_cached_ratchet_plaintext("k1", "lane body", true, ALICE);
+    await set_cached_ratchet_plaintext("k2", "real body", false, ALICE);
+    await set_cached_ratchet_plaintext("k3", "older body");
+
+    const skip = { skip_unverified: true };
+
+    expect(await get_cached_ratchet_plaintext("k1", ALICE, skip)).toBeNull();
+    expect(await get_cached_ratchet_plaintext("k2", ALICE, skip)).toBe(
+      "real body",
+    );
+    expect(await get_cached_ratchet_plaintext("k3", undefined, skip)).toBe(
+      "older body",
+    );
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("lane body");
+  });
+});

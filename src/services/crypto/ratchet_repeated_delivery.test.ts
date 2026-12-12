@@ -1347,4 +1347,71 @@ describe("repeated deliveries of one message", () => {
       "pay the invoice",
     );
   });
+
+  it("opens the sealed bytes when only unverified text was kept for the item", async () => {
+    h.real_cache = true;
+
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "pay the invoice",
+    ]);
+    const forged = await forge_lane(
+      envelopes[0],
+      receiver_vault,
+      sender_vault,
+      "forged body",
+    );
+    const first = await open(envelopes[0], receiver_vault, "item-1", forged);
+
+    expect(first).toBe("forged body");
+    expect(is_unauthenticated_plaintext(first, "item-1")).toBe(true);
+
+    for (let round = 0; round < 2; round++) {
+      const text = await open(envelopes[0], receiver_vault, "item-1");
+
+      expect(text).toBe("pay the invoice");
+      expect(is_unauthenticated_plaintext(text, "item-1")).toBe(false);
+    }
+
+    const again = await open(envelopes[0], receiver_vault, "item-1", forged);
+
+    expect(again).toBe("pay the invoice");
+    expect(is_unauthenticated_plaintext(again, "item-1")).toBe(false);
+  });
+
+  it("still shows kept unverified text when the sealed bytes no longer open", async () => {
+    h.real_cache = true;
+
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "pay the invoice",
+    ]);
+    const forged = await forge_lane(
+      envelopes[0],
+      receiver_vault,
+      sender_vault,
+      "lane body",
+    );
+
+    expect(await open(envelopes[0], receiver_vault, "item-1", forged)).toBe(
+      "lane body",
+    );
+
+    const kept = await open(
+      envelopes[0],
+      receiver_vault,
+      "item-1",
+      (envelope) => {
+        const target = envelope.recipients[RECIPIENT];
+        const bytes = Uint8Array.from(atob(target.ciphertext), (c) =>
+          c.charCodeAt(0),
+        );
+
+        bytes[0] ^= 1;
+        target.ciphertext = btoa(String.fromCharCode(...bytes));
+        Reflect.deleteProperty(target, "recovery");
+      },
+    );
+
+    expect(kept).toBe("lane body");
+    expect(is_unauthenticated_plaintext(kept, "item-1")).toBe(true);
+  });
 });

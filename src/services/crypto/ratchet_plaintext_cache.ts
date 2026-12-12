@@ -125,6 +125,10 @@ function is_authenticated_entry(entry: CachedPlaintext): boolean {
   return !entry.unauthenticated && typeof entry.sender === "string";
 }
 
+function is_unverified_entry(entry: CachedPlaintext): boolean {
+  return entry.unauthenticated === true;
+}
+
 function is_other_delivery(
   entry: CachedPlaintext,
   binding: PlaintextBinding | undefined,
@@ -164,6 +168,12 @@ function build_entry(
         }
       : {}),
   };
+}
+
+function first_stored_at(kept: unknown, now: number): number {
+  return typeof kept === "number" && Number.isFinite(kept)
+    ? Math.min(kept, now)
+    : now;
 }
 
 interface CacheScope {
@@ -246,9 +256,14 @@ export async function is_cached_plaintext_foreign(
   }
 }
 
+export interface CachedPlaintextRead {
+  skip_unverified?: boolean;
+}
+
 export async function get_cached_ratchet_plaintext(
   message_id: string,
   binding?: PlaintextBinding,
+  read: CachedPlaintextRead = {},
 ): Promise<string | null> {
   if (!message_id) return null;
   try {
@@ -267,10 +282,11 @@ export async function get_cached_ratchet_plaintext(
 
     if (is_foreign_entry(entry, binding)) return null;
     if (is_other_delivery(entry, binding)) return null;
+    if (read.skip_unverified && is_unverified_entry(entry)) return null;
 
     const unbound = typeof entry.sender !== "string";
 
-    if (age > REFRESH_AFTER_MS) {
+    if (age > REFRESH_AFTER_MS && !is_unverified_entry(entry)) {
       const refreshed: CachedPlaintext = { ...entry, stored_at: Date.now() };
 
       await scoped_set(
@@ -414,20 +430,25 @@ export async function set_cached_ratchet_plaintext(
         }
       : opening;
     const delivery = binding?.delivery ?? own?.delivery;
+    const entry = build_entry(
+      plaintext,
+      unauthenticated,
+      binding,
+      unconfirmed_sender,
+      sender_identity_key ?? own?.sender_identity_key,
+      kept,
+      delivery,
+    );
+
+    if (unauthenticated && own && is_unverified_entry(own)) {
+      entry.stored_at = first_stored_at(own.stored_at, entry.stored_at);
+    }
 
     await scoped_set(
       RATCHET_PLAINTEXT_PREFIX,
       scope.uid,
       message_id,
-      build_entry(
-        plaintext,
-        unauthenticated,
-        binding,
-        unconfirmed_sender,
-        sender_identity_key ?? own?.sender_identity_key,
-        kept,
-        delivery,
-      ),
+      entry,
       key,
     );
   } catch {
