@@ -33,7 +33,6 @@ import {
 import { base64_to_array, compute_hash } from "./key_manager_core";
 import {
   dismiss_peer_identity_event,
-  get_peer_identity_event,
   note_peer_alias,
   record_peer_identity_event,
 } from "./ratchet_verification_status";
@@ -1081,13 +1080,13 @@ export async function trust_recipient_keys(
       await settle_owner_pin_order_in_lock(slot);
     }
 
-    const reset_floor =
-      confirmed_by_user && (await handshake_downgrade_noted(pin_id, slot));
     const known = await load_identity_pin(slot).catch(() => null);
     const known_pin = known ? settled_value(known) : null;
-    const pq_seen = !reset_floor && Boolean(known_pin?.pq_seen);
-    const pq_signed_seen = !reset_floor && Boolean(known_pin?.pq_signed_seen);
-    const x3dh_seen = reset_floor ? undefined : known_pin?.x3dh_seen;
+    const pq_seen = Boolean(known && settled_value(known)?.pq_seen);
+    const pq_signed_seen = Boolean(
+      known && settled_value(known)?.pq_signed_seen,
+    );
+    const x3dh_seen = known ? settled_value(known)?.x3dh_seen : undefined;
 
     if (accepted_bundle) {
       await write_contact_entry(ACCEPTED_BUNDLE_PREFIX, slot, {
@@ -1109,7 +1108,7 @@ export async function trust_recipient_keys(
         pq_seen,
         ...signed_pq_field(pq_signed_seen),
         ...x3dh_field(x3dh_seen),
-        ...bound_at_field(reset_floor ? undefined : known_pin?.x3dh_bound_at),
+        ...bound_at_field(known_pin?.x3dh_bound_at),
         ...rooted_field(
           address_rooted || (same_key && known_pin?.address_rooted === true),
         ),
@@ -1150,30 +1149,10 @@ export async function trust_recipient_keys(
 
     await delete_contact_entry(IDENTITY_CHANGE_PREFIX, slot);
     await delete_contact_entry(IDENTITY_UNTRUSTED_PREFIX, slot);
-
-    if (reset_floor) {
-      await delete_contact_entry(HANDSHAKE_DOWNGRADE_PREFIX, slot);
-    }
-
     await mark_contact_reviewed(slot);
   });
 
   dismiss_peer_identity_event(pin_id);
-}
-
-async function handshake_downgrade_noted(
-  pin_id: string,
-  slot: ContactSlot,
-): Promise<boolean> {
-  if (get_peer_identity_event(pin_id)?.event === "downgraded") return true;
-
-  const marker = await read_contact_entry(
-    HANDSHAKE_DOWNGRADE_PREFIX,
-    slot,
-    () => true,
-  ).catch(() => null);
-
-  return marker?.state === "found";
 }
 
 export interface PeerDowngradeFloor {

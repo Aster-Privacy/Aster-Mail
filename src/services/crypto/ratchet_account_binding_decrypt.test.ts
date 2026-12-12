@@ -1362,6 +1362,89 @@ describe("decrypting an older start after an account bound opening", () => {
     expect(again).toBe("first");
     expect(is_downgraded_plaintext(again, "floor-8")).toBe(true);
   });
+
+  async function remember_post_quantum(sender_vault: EncryptedVault) {
+    await check_and_pin_identity(
+      SENDER,
+      sender_vault.ratchet_identity_public!,
+      true,
+      true,
+      false,
+      4,
+      true,
+    );
+    expect(await read_peer_downgrade_floor(SENDER)).toMatchObject({
+      pq_seen: true,
+    });
+  }
+
+  it("stores no notice for a start without its post-quantum part that does not open", async () => {
+    const { receiver_vault, sender_vault, envelope } =
+      await pinned_first_message();
+
+    await remember_post_quantum(sender_vault);
+
+    const original = parse_ratchet_envelope(envelope)!.recipients[RECIPIENT];
+
+    expect(original.pq_ciphertext).toBeTruthy();
+
+    const stripped = build_ratchet_envelope(
+      sender_vault.ratchet_identity_public!,
+      {
+        [RECIPIENT]: {
+          ...original,
+          pq_ciphertext: undefined,
+          pq_key_id: undefined,
+          recovery: undefined,
+        },
+      },
+    );
+    const opened = await receive(stripped, receiver_vault, "floor-pq-1").catch(
+      () => null,
+    );
+
+    expect(opened).not.toBe("first");
+    expect(get_peer_identity_event(SENDER)).toBeNull();
+    clear_ratchet_verification_status();
+    expect(await restore_handshake_downgrade(SENDER)).toBe(false);
+  });
+
+  it("stores the notice once a start without its post-quantum part opens", async () => {
+    const receiver_vault = make_vault((await generate_ratchet_keys())!);
+    const sender_vault = make_vault((await generate_ratchet_keys())!);
+
+    await publish("hello", receiver_vault, true);
+    await publish("davidw", sender_vault);
+    (h.directory.get("hello") as DirectoryEntry).bundle.pq_kem_public_key =
+      null;
+    h.vault = sender_vault;
+
+    const data = await encrypt_for_ratchet_recipient(
+      SENDER,
+      RECIPIENT,
+      "hello",
+      "first",
+      sender_vault,
+    );
+
+    expect(data?.pq_ciphertext).toBeFalsy();
+
+    const envelope = build_ratchet_envelope(
+      sender_vault.ratchet_identity_public!,
+      { [RECIPIENT]: data! },
+    );
+
+    restore(new Map());
+    clear_prekey_consumed_memory();
+    h.vault = receiver_vault;
+    await remember_post_quantum(sender_vault);
+
+    expect(await receive(envelope, receiver_vault, "floor-pq-2", 2000)).toBe(
+      "first",
+    );
+    clear_ratchet_verification_status();
+    expect(await restore_handshake_downgrade(SENDER)).toBe(true);
+  });
 });
 
 describe("opening a start that more than one key set accepts", () => {

@@ -108,7 +108,6 @@ vi.mock("@/services/crypto/ratchet_verification_status", () => ({
 
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
 import { get_recipient_identity_status } from "@/services/crypto/recipient_identity_check";
-import { confirm_internal_key_trust } from "@/services/key_trust_consent";
 
 const mounted: Array<{ root: Root; container: HTMLDivElement }> = [];
 
@@ -291,46 +290,6 @@ describe("RecipientIdentityNotice post-quantum downgrade", () => {
     expect(h.downgraded.has("dana@astermail.org")).toBe(false);
     expect(h.acknowledged).toEqual([]);
     expect(container.textContent).not.toContain(
-      "mail.recipient_identity_downgraded",
-    );
-  });
-  it("lets the user trust the current key to clear the downgrade", async () => {
-    h.downgraded.add("dana@astermail.org");
-
-    const { container } = await render(["dana@astermail.org"]);
-    const button = [...container.querySelectorAll("button")].find(
-      (entry) => entry.textContent === "mail.trust_new_key",
-    );
-
-    expect(button).toBeDefined();
-
-    await act(async () => {
-      button?.click();
-    });
-
-    expect(h.reviewed).toEqual([["dana@astermail.org"]]);
-    expect(h.downgraded.has("dana@astermail.org")).toBe(false);
-    expect(h.toasts).toEqual([]);
-    expect(container.textContent).not.toContain(
-      "mail.recipient_identity_downgraded",
-    );
-  });
-
-  it("keeps the downgrade notice when the user declines the review", async () => {
-    h.downgraded.add("dana@astermail.org");
-    vi.mocked(confirm_internal_key_trust).mockResolvedValueOnce("declined");
-
-    const { container } = await render(["dana@astermail.org"]);
-    const button = [...container.querySelectorAll("button")].find(
-      (entry) => entry.textContent === "mail.trust_new_key",
-    );
-
-    await act(async () => {
-      button?.click();
-    });
-
-    expect(h.downgraded.has("dana@astermail.org")).toBe(true);
-    expect(container.textContent).toContain(
       "mail.recipient_identity_downgraded",
     );
   });

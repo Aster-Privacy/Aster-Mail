@@ -794,6 +794,8 @@ async function attempt_ratchet_decrypt(
 
       if (downgraded) {
         mark_downgraded_plaintext(plaintext, dedupe_key ?? message_id ?? "");
+      }
+      if (downgraded || (continuity === "known" && pq_stripped.has(data!))) {
         await note_persistent_downgrade(sender_email);
       }
 
@@ -1387,6 +1389,9 @@ export async function sender_account_binding(
   return responder_binding(initiator, keys);
 }
 
+const stripped_ratchets = new WeakSet<DoubleRatchet>();
+const pq_stripped = new WeakSet<RatchetRecipientData>();
+
 async function init_receiver_from_bootstrap(
   data: RatchetRecipientData,
   sender_identity_key: string,
@@ -1444,10 +1449,6 @@ async function init_receiver_from_bootstrap(
   const pq_absent = !pq_input && !!keys.ratchet_pq_identity_public;
   const pq_missing = pq_absent && !floor_unreadable && floor.pq_seen;
 
-  if (pq_missing) {
-    await note_persistent_downgrade(sender_email);
-  }
-
   const weak_bootstrap =
     floor_unreadable ||
     pq_absent ||
@@ -1486,6 +1487,7 @@ async function init_receiver_from_bootstrap(
   own_keypair.secret_key.fill(0);
 
   if (weak_bootstrap) ratchet.mark_weak_bootstrap();
+  if (pq_missing) stripped_ratchets.add(ratchet);
 
   return ratchet;
 }
@@ -1792,6 +1794,7 @@ async function decrypt_ratchet_for_recipient(
       }
 
       if (opened === null) return false;
+      if (stripped_ratchets.has(opened.candidate)) pq_stripped.add(data);
 
       plaintext = opened.text;
       ratchet = opened.candidate;
