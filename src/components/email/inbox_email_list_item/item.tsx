@@ -69,6 +69,7 @@ import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import { OfficialBadge } from "@/components/email/official_badge";
 import { BadgeChip } from "@/components/ui/badge_chip";
 import { use_peer_profile } from "@/hooks/use_peer_profile";
+import { use_contact_photo } from "@/hooks/use_contact_photo";
 import {
   trusted_sender_name,
   use_sender_trust,
@@ -206,6 +207,11 @@ export const InboxEmailListItem = memo(
       const sender_trust =
         outgoing_names || email.is_outgoing ? null : evaluated_trust;
       const marks_hidden = sender_trust?.show_identity_marks === false;
+      const system_contact_photo = use_contact_photo(
+        is_system_email(email) && !preferences.low_network_mode
+          ? show_sender_email
+          : null,
+      );
       const list_sender_name = trusted_sender_name(
         sender_trust,
         raw_list_name,
@@ -552,7 +558,7 @@ export const InboxEmailListItem = memo(
                     email.is_selected && "opacity-0",
                   )}
                 >
-                  {is_system_email(email) ? (
+                  {is_system_email(email) && !system_contact_photo ? (
                     <img
                       alt={t("common.aster_mail")}
                       className={cn(

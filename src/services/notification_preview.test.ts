@@ -20,7 +20,7 @@
 //
 import type { MailItem } from "@/services/api/mail";
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 
 const ORIGINAL = "order-news@shop.example";
 
@@ -37,6 +37,14 @@ vi.mock("@/hooks/email_list_helpers", () => ({
       },
     ],
   }),
+}));
+
+const contact_photos = vi.hoisted(() => new Map<string, string>());
+
+vi.mock("@/services/contact_photo_cache", () => ({
+  get_contact_photo_src: (email: string) =>
+    contact_photos.get(email.trim().toLowerCase()) ?? null,
+  request_contact_photo: () => undefined,
 }));
 
 vi.mock("@/lib/favicon_url", () => ({
@@ -105,5 +113,43 @@ describe("notification sender logo", () => {
 
       expect(content.icon).toBeUndefined();
     }
+  });
+});
+
+describe("notification contact photo", () => {
+  const PHOTO = "data:image/png;base64,AAAA";
+
+  afterEach(() => {
+    contact_photos.clear();
+  });
+
+  it("uses the saved contact photo before the sender logo", async () => {
+    contact_photos.set(ORIGINAL, PHOTO);
+    const preview = await load_notification_preview(received());
+    const content = build_notification_content(preview, FALLBACK, PREFERENCES);
+
+    expect(content.icon).toBe(PHOTO);
+  });
+
+  it("uses the contact photo even when sender logos are turned off", async () => {
+    contact_photos.set(ORIGINAL, PHOTO);
+    const preview = await load_notification_preview(received());
+    const content = build_notification_content(preview, FALLBACK, {
+      show_profile_pictures: false,
+      low_network_mode: false,
+    });
+
+    expect(content.icon).toBe(PHOTO);
+  });
+
+  it("skips the contact photo in low network mode", async () => {
+    contact_photos.set(ORIGINAL, PHOTO);
+    const preview = await load_notification_preview(received());
+    const content = build_notification_content(preview, FALLBACK, {
+      show_profile_pictures: true,
+      low_network_mode: true,
+    });
+
+    expect(content.icon).toBeUndefined();
   });
 });

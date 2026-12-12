@@ -26,11 +26,16 @@ import { build_category_preview } from "@/lib/category_preview_text";
 import { get_favicon_url } from "@/lib/favicon_url";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 import { get_root_domain } from "@/lib/utils";
+import {
+  get_contact_photo_src,
+  request_contact_photo,
+} from "@/services/contact_photo_cache";
 import { envelope_display_sender } from "@/utils/forwarding_alias";
 
 export interface NotificationSenderPreview {
   sender: string;
   subject: string;
+  email?: string;
   domain: string | null;
   logo_allowed?: boolean;
 }
@@ -104,10 +109,12 @@ export async function load_notification_preview(
   );
 
   if (!preview.sender) return null;
+  if (email) request_contact_photo(email);
 
   return {
     sender: preview.sender,
     subject: preview.subject,
+    ...(email ? { email } : {}),
     domain: sender_domain(email),
     logo_allowed: sender_logo_auth_ok(item),
   };
@@ -122,10 +129,16 @@ function sender_icon(
 ): string | undefined {
   const { domain } = preview;
 
+  if (preferences.low_network_mode) return undefined;
+
+  const contact_photo = preview.email
+    ? get_contact_photo_src(preview.email)
+    : null;
+
+  if (contact_photo) return contact_photo;
   if (!domain) return undefined;
   if (preview.logo_allowed === false) return undefined;
   if (preferences.show_profile_pictures === false) return undefined;
-  if (preferences.low_network_mode) return undefined;
 
   const url = get_favicon_url(domain);
 
