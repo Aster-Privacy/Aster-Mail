@@ -23,6 +23,7 @@ import {
   find_name_address_candidates,
 } from "@/lib/address_scans";
 import { char_set_predicate, trim_edges_while } from "@/lib/linear_trim";
+import { replace_at_sign_lookalikes } from "@/lib/at_sign_lookalikes";
 import trust_data from "@/lib/sender_trust_data.json";
 import { UTS39_CONFUSABLES } from "@/lib/sender_trust_confusables";
 
@@ -1844,7 +1845,7 @@ function embedded_reply_to(
   entry: string,
   is_parsed: boolean,
 ): string | null {
-  const cleaned = clean_text(entry, false).replace(/[\uff20\ufe6b]/g, "@");
+  const cleaned = replace_at_sign_lookalikes(clean_text(entry, false));
   const first = cleaned.indexOf("@");
 
   if (first < 0) return null;

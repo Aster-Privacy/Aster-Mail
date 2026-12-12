@@ -264,7 +264,7 @@ describe("canonical pin id", () => {
     expect(external).toEqual({
       id: "j.doe@example.com",
       kind: "external",
-      spellings: ["j.doe@example.com"],
+      spellings: ["j.doe@example.com", "j.doe@example.com."],
       former_ids: ["j.doe@example.com."],
     });
   });
@@ -298,6 +298,47 @@ describe("canonical pin id", () => {
     ]) {
       expect(() => canonical_pin_id(spelling, "external")).toThrow();
       expect(() => describe_pin_contact(spelling, "hosted")).toThrow();
+    }
+  });
+
+  it("lists the Unicode spelling of an international domain as an earlier name", () => {
+    const contact = describe_pin_contact(
+      "dana@xn--bcher-kva.example",
+      "hosted",
+    );
+
+    expect(contact.id).toBe("dana@xn--bcher-kva.example");
+    expect(contact.former_ids).toEqual(
+      expect.arrayContaining([
+        "dana@b\u00fccher.example",
+        "dana@b\u00fccher.example.",
+      ]),
+    );
+    expect(describe_pin_contact("dana@b\u00fccher.example", "hosted").id).toBe(
+      "dana@xn--bcher-kva.example",
+    );
+  });
+
+  it("lists only spellings that name the same contact", () => {
+    for (const kind of ["builtin", "hosted", "external"] as const) {
+      const contact = describe_pin_contact(
+        "acct-1_dana+x@customer.example",
+        kind,
+      );
+
+      for (const spelling of [...contact.spellings, ...contact.former_ids]) {
+        expect(canonical_pin_id(spelling, kind)).toBe(contact.id);
+      }
+    }
+  });
+
+  it("refuses an address written with a look-alike at sign", async () => {
+    for (const address of [
+      "dana\uff20customer.example",
+      "dana\ufe6bcustomer.example",
+    ]) {
+      expect(() => describe_pin_contact(address, "hosted")).toThrow();
+      expect(await resolve_pin_contact(address)).toBeNull();
     }
   });
 

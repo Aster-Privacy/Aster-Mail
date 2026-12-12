@@ -222,6 +222,30 @@ function plain_name(prefix: string, uid: string | null, rest: string): string {
   return `${prefix}${uid}_${rest}`;
 }
 
+function owned_plain_name(
+  prefix: string,
+  uid: string | null,
+  owner: string | null,
+  rest: string,
+): string | null {
+  const name = plain_name(prefix, owner, rest);
+
+  return plain_rest_of(prefix, uid, name) === rest ? name : null;
+}
+
+function owned_plain_names(
+  prefix: string,
+  uid: string | null,
+  rest: string,
+  include_unscoped: boolean,
+): string[] {
+  const owners = uid && include_unscoped ? [uid, null] : [uid];
+
+  return owners
+    .map((owner) => owned_plain_name(prefix, uid, owner, rest))
+    .filter((name): name is string => name !== null);
+}
+
 function to_base64_url(bytes: Uint8Array): string {
   return array_to_base64(bytes)
     .replace(/\+/g, "-")
@@ -424,26 +448,34 @@ export async function canonical_storage_name(
   return uid ? `${prefix}${uid}_${tag}` : `${prefix}${tag}`;
 }
 
+export async function legacy_opaque_names(
+  prefix: string,
+  uid: string | null,
+  rest: string,
+  storage_key: CryptoKey,
+): Promise<string[]> {
+  const names = [await scoped_storage_name(prefix, uid, rest)];
+  const unscoped = await unscoped_storage_name(prefix, uid, rest, storage_key);
+
+  if (unscoped) names.push(unscoped);
+
+  return names;
+}
+
 export async function legacy_storage_names(
   prefix: string,
   uid: string | null,
   rest: string,
   storage_key: CryptoKey,
 ): Promise<string[]> {
-  const names = [
-    await scoped_storage_name(prefix, uid, rest),
-    plain_name(prefix, uid, rest),
-  ];
+  const [scoped, ...unscoped] = await legacy_opaque_names(
+    prefix,
+    uid,
+    rest,
+    storage_key,
+  );
 
-  if (!uid) return names;
-
-  names.push(plain_name(prefix, null, rest));
-
-  const unscoped = await unscoped_storage_name(prefix, uid, rest, storage_key);
-
-  if (unscoped) names.push(unscoped);
-
-  return names;
+  return [scoped, ...owned_plain_names(prefix, uid, rest, true), ...unscoped];
 }
 
 export async function legacy_opaque_starts(
@@ -549,11 +581,9 @@ async function earlier_names(
   storage_key: CryptoKey,
   include_unscoped: boolean,
 ): Promise<string[]> {
-  const names = [plain_name(prefix, uid, rest)];
+  const names = owned_plain_names(prefix, uid, rest, include_unscoped);
 
   if (!uid || !include_unscoped) return names;
-
-  names.push(plain_name(prefix, null, rest));
 
   try {
     const stored = await encrypted_get<string>(
@@ -582,11 +612,10 @@ export async function scoped_get<T>(
 ): Promise<T | null> {
   const name = await scoped_storage_name(prefix, uid, rest);
   const value = await encrypted_get<T>(name, storage_key);
-  const adopted = await encrypted_move(
-    plain_name(prefix, uid, rest),
-    name,
-    storage_key,
-  );
+  const plain = owned_plain_name(prefix, uid, uid, rest);
+  const adopted = plain
+    ? await encrypted_move(plain, name, storage_key)
+    : "missing";
 
   if (adopted === "moved") return encrypted_get<T>(name, storage_key);
   if (value !== null) return value;
@@ -601,7 +630,7 @@ export async function scoped_get<T>(
           storage_key,
           options.include_unscoped !== false,
         )
-      ).slice(1);
+      ).filter((candidate) => candidate !== plain);
 
   for (const candidate of candidates) {
     const outcome = await encrypted_move(candidate, name, storage_key);
@@ -683,10 +712,13 @@ export async function scoped_delete(
   rest: string,
   options: { include_unscoped?: boolean } = {},
 ): Promise<void> {
-  await encrypted_delete(plain_name(prefix, uid, rest));
-
-  if (uid && options.include_unscoped) {
-    await encrypted_delete(plain_name(prefix, null, rest));
+  for (const plain of owned_plain_names(
+    prefix,
+    uid,
+    rest,
+    options.include_unscoped === true,
+  )) {
+    await encrypted_delete(plain);
   }
 
   await encrypted_delete(await scoped_storage_name(prefix, uid, rest));

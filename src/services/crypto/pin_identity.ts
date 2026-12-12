@@ -18,7 +18,9 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { canonical_peer_address } from "./peer_address";
+import { canonical_peer_address, unicode_address_form } from "./peer_address";
+
+import { has_at_sign_lookalike } from "@/lib/at_sign_lookalikes";
 
 export type PeerKind = "builtin" | "hosted" | "external";
 
@@ -67,7 +69,11 @@ function legacy_pin_id(raw: string, kind: PeerKind): string {
 }
 
 function is_address_like(lowered: string): boolean {
-  return lowered.includes("@") || lowered.includes("<");
+  return (
+    lowered.includes("@") ||
+    lowered.includes("<") ||
+    has_at_sign_lookalike(lowered)
+  );
 }
 
 export function try_canonical_pin_id(
@@ -93,14 +99,31 @@ export function canonical_pin_id(raw: string, kind: PeerKind): string {
   return id;
 }
 
+function same_contact(spelling: string, kind: PeerKind, id: string): boolean {
+  return try_canonical_pin_id(spelling, kind) === id;
+}
+
+function owned_spellings(
+  candidates: string[],
+  kind: PeerKind,
+  id: string,
+): string[] {
+  return [...new Set(candidates)].filter(
+    (spelling) => spelling !== "" && same_contact(spelling, kind, id),
+  );
+}
+
 function former_pin_ids(raw: string, kind: PeerKind, id: string): string[] {
   const formers = [legacy_pin_id(raw, kind)];
 
-  if (id.includes("@")) formers.push(`${id}.`);
+  if (id.includes("@")) {
+    const unicode = unicode_address_form(id);
 
-  return [...new Set(formers)].filter(
-    (former) => former !== "" && former !== id,
-  );
+    formers.push(`${id}.`);
+    if (unicode) formers.push(unicode, `${unicode}.`);
+  }
+
+  return owned_spellings(formers, kind, id).filter((former) => former !== id);
 }
 
 function stored_spellings(raw: string, canonical: string): string[] {
@@ -128,6 +151,7 @@ function stored_spellings(raw: string, canonical: string): string[] {
 export function describe_pin_contact(raw: string, kind: PeerKind): PinContact {
   const id = canonical_pin_id(raw, kind);
   const address = canonical_peer_address(raw);
+  const former_ids = former_pin_ids(raw, kind, id);
   const spellings =
     kind === "external"
       ? [id, raw.toLowerCase(), raw.trim().toLowerCase()]
@@ -139,8 +163,8 @@ export function describe_pin_contact(raw: string, kind: PeerKind): PinContact {
   return {
     id,
     kind,
-    spellings: [...new Set(spellings)].filter(Boolean),
-    former_ids: former_pin_ids(raw, kind, id),
+    spellings: owned_spellings([...spellings, ...former_ids], kind, id),
+    former_ids,
   };
 }
 

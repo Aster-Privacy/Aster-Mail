@@ -20,7 +20,10 @@
 //
 import { describe, expect, it } from "vitest";
 
-import { canonical_peer_address } from "@/services/crypto/peer_address";
+import {
+  canonical_peer_address,
+  unicode_address_form,
+} from "@/services/crypto/peer_address";
 
 describe("canonical peer address", () => {
   it("names one address for every way of writing it", () => {
@@ -100,5 +103,34 @@ describe("canonical peer address", () => {
     ]) {
       expect(canonical_peer_address(spelling)).toBeNull();
     }
+  });
+});
+
+describe("look-alike at signs", () => {
+  it("refuses an address written with one", () => {
+    for (const address of [
+      "dana\uff20customer.example",
+      "dana\ufe6bcustomer.example",
+      "dana@customer\uff20example",
+      "Dana <dana\uff20customer.example>",
+    ]) {
+      expect(canonical_peer_address(address)).toBeNull();
+    }
+  });
+});
+
+describe("unicode address form", () => {
+  it("writes each ASCII-encoded label in Unicode", () => {
+    expect(unicode_address_form("dana@xn--bcher-kva.example")).toBe(
+      "dana@b\u00fccher.example",
+    );
+    expect(
+      unicode_address_form("dana@xn--mnchen-3ya.xn--bcher-kva.example"),
+    ).toBe("dana@m\u00fcnchen.b\u00fccher.example");
+    expect(unicode_address_form("dana@customer.example")).toBe(
+      "dana@customer.example",
+    );
+    expect(unicode_address_form("dana@xn--.example")).toBeNull();
+    expect(unicode_address_form("dana@xn--99999999999.example")).toBeNull();
   });
 });

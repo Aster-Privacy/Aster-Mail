@@ -29,8 +29,8 @@ import {
 import {
   PIN_SPELLINGS_PREFIX,
   canonical_storage_name,
+  legacy_opaque_names,
   legacy_opaque_starts,
-  legacy_storage_names,
   plain_rest_of,
   stored_names,
   stored_read,
@@ -109,10 +109,6 @@ export async function open_contact_as(
   return { contact: describe_pin_contact(raw, kind), uid, storage_key };
 }
 
-function folds(contact: PinContact): boolean {
-  return contact.kind !== "external";
-}
-
 async function dotted_names(
   prefix: string,
   slot: ContactSlot,
@@ -128,7 +124,7 @@ async function dotted_names(
       slot.contact.id,
       DOTTED_SPELLING_LIMIT,
     )) {
-      for (const name of await legacy_storage_names(
+      for (const name of await legacy_opaque_names(
         prefix,
         slot.uid,
         spelling,
@@ -144,19 +140,18 @@ async function dotted_names(
   return known.filter((name) => stored.has(name));
 }
 
+function names_contact(slot: ContactSlot, rest: string): boolean {
+  return try_canonical_pin_id(rest, slot.contact.kind) === slot.contact.id;
+}
+
 async function survey_legacy(
   prefix: string,
   slot: ContactSlot,
 ): Promise<string[]> {
   const stored = await stored_names();
-  const starts = await legacy_opaque_starts(
-    prefix,
-    slot.uid,
-    slot.storage_key,
-  );
+  const starts = await legacy_opaque_starts(prefix, slot.uid, slot.storage_key);
   const found = new Set<string>();
   const opaque: string[] = [];
-  let plain_present = false;
 
   for (const name of stored) {
     if (!name.startsWith(prefix)) continue;
@@ -164,14 +159,7 @@ async function survey_legacy(
     const rest = plain_rest_of(prefix, slot.uid, name);
 
     if (rest) {
-      plain_present = true;
-
-      if (
-        folds(slot.contact) &&
-        try_canonical_pin_id(rest, slot.contact.kind) === slot.contact.id
-      ) {
-        found.add(name);
-      }
+      if (names_contact(slot, rest)) found.add(name);
 
       continue;
     }
@@ -192,12 +180,10 @@ async function survey_legacy(
     if (stored.has(name)) found.add(name);
   }
 
-  if (!plain_present && opaque.length === 0) {
-    return [...found];
-  }
+  if (opaque.length === 0) return [...found];
 
   for (const spelling of slot.contact.spellings) {
-    for (const name of await legacy_storage_names(
+    for (const name of await legacy_opaque_names(
       prefix,
       slot.uid,
       spelling,

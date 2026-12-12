@@ -18,6 +18,10 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { unicode_domain } from "./punycode_label";
+
+import { has_at_sign_lookalike } from "@/lib/at_sign_lookalikes";
+
 const MAX_ADDRESS_LENGTH = 254;
 const MAX_DOMAIN_LENGTH = 253;
 const HIDDEN_OR_SPACE = /[\p{C}\p{Z}\s]/u;
@@ -86,6 +90,8 @@ function canonical_local(local: string): string | null {
 }
 
 export function parse_peer_address(raw: string): PeerAddressParts | null {
+  if (has_at_sign_lookalike(raw)) return null;
+
   const inner = unwrap_brackets(raw.trim());
 
   if (!inner) return null;
@@ -107,4 +113,14 @@ export function canonical_peer_address(raw: string): string | null {
   const parts = parse_peer_address(raw);
 
   return parts ? `${parts.local}@${parts.domain}` : null;
+}
+
+export function unicode_address_form(address: string): string | null {
+  const at = address.lastIndexOf("@");
+
+  if (at === -1) return null;
+
+  const domain = unicode_domain(address.slice(at + 1));
+
+  return domain === null ? null : `${address.slice(0, at)}@${domain}`;
 }
