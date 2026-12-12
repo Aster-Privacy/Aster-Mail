@@ -22,17 +22,14 @@ import {
   format_retired_at,
   is_format_refused,
 } from "@/services/format_retirement/record";
-import { refusal_mode } from "@/services/format_retirement/switches";
 import { note_message_below_floor } from "@/services/crypto/ratchet_verification_status";
 import { get_vault_owner_id } from "@/services/crypto/memory_key_store";
 
 const FLOOR_CLASS = "inbound_pq_floor";
 const ITEM_FLOOR_CLASS = "inbound_item_floor";
-const LATEST_BOUND_KIND = "inbound_item_latest";
 const ITEM_FLOOR_KEY_PREFIX = "aster_format_floor";
 const ITEM_FLOOR_EPOCH_ENV = "VITE_INBOUND_ITEM_FLOOR_EPOCH";
 const FLOOR_LOOKBACK_MS = 30 * 86_400_000;
-const FUTURE_SKEW_MS = 86_400_000;
 const BELOW_FLOOR_MARKERS: ReadonlySet<number> = new Set([
   0x02, 0x03, 0x04, 0x05,
 ]);
@@ -42,6 +39,7 @@ const BELOW_ITEM_FLOOR_MARKERS: ReadonlySet<number> = new Set([
 ]);
 const UUID_V7 =
   /^([0-9a-f]{8})-([0-9a-f]{4})-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const PGP_ARMOR = "-----BEGIN PGP";
 const EPOCH_PATTERN = /^[0-9a-z_-]{1,32}$/i;
 const floors_seen = new Map<string, number>();
 
@@ -127,10 +125,6 @@ export function item_floor_at(): number | null {
   return from_vault;
 }
 
-export function latest_bound_item_at(): number | null {
-  return kept_at(LATEST_BOUND_KIND, Math.max);
-}
-
 export function reset_kept_item_floors(): void {
   floors_seen.clear();
 }
@@ -154,25 +148,9 @@ function created_after_floor(mail_item_id: string | undefined): boolean {
   return floor_at !== null && created_at > floor_at;
 }
 
-function refuses_unbound(mail_item_id: string): boolean {
-  if (refusal_mode(ITEM_FLOOR_CLASS) === "accept") return false;
-
-  const created_at = item_created_at(mail_item_id);
-  const latest = latest_bound_item_at();
-
-  return created_at !== null && latest !== null && created_at < latest;
-}
-
-function settle_unbound(mail_item_id: string): boolean {
+function settle_unbound(mail_item_id: string): void {
   console.warn("inbound envelope is not bound to its message");
-  if (refuses_unbound(mail_item_id)) return false;
   note_message_below_floor(mail_item_id);
-
-  return true;
-}
-
-export function is_unbound_body_below_floor(mail_item_id?: string): boolean {
-  return !!mail_item_id && created_after_floor(mail_item_id);
 }
 
 async function record_item_floor(mail_item_id?: string): Promise<void> {
@@ -187,13 +165,6 @@ async function record_item_floor(mail_item_id?: string): Promise<void> {
       ? now
       : Math.min(Math.max(created_at, now - FLOOR_LOOKBACK_MS), now),
   );
-  if (created_at !== null) {
-    keep_at(
-      LATEST_BOUND_KIND,
-      Math.max,
-      Math.min(created_at, now + FUTURE_SKEW_MS),
-    );
-  }
   if (armed) return;
 
   try {
@@ -205,29 +176,35 @@ async function record_item_floor(mail_item_id?: string): Promise<void> {
   }
 }
 
-export function settle_unbound_body(mail_item_id?: string): boolean {
-  if (!mail_item_id || !created_after_floor(mail_item_id)) return true;
+export function settle_unbound_body(mail_item_id?: string): void {
+  if (mail_item_id && created_after_floor(mail_item_id)) {
+    settle_unbound(mail_item_id);
+  }
+}
 
-  return settle_unbound(mail_item_id);
+export function settle_server_readable_body(
+  text: string,
+  mail_item_id?: string,
+): boolean {
+  if (!text.startsWith(PGP_ARMOR) && is_format_refused("inbound_plaintext")) {
+    return false;
+  }
+  settle_unbound_body(mail_item_id);
+
+  return true;
 }
 
 export async function settle_inbound_floor(
   marker: number,
   mail_item_id?: string,
-): Promise<boolean> {
+): Promise<void> {
   if (opened_below_floor(marker) && import.meta.env.DEV) {
     console.warn("inbound envelope opened below the account floor", marker);
   }
 
   if (ITEM_MARKERS.has(marker)) {
     await record_item_floor(mail_item_id);
-
-    return true;
+  } else if (mail_item_id && opened_below_item_floor(marker, mail_item_id)) {
+    settle_unbound(mail_item_id);
   }
-
-  if (!mail_item_id || !opened_below_item_floor(marker, mail_item_id)) {
-    return true;
-  }
-
-  return settle_unbound(mail_item_id);
 }

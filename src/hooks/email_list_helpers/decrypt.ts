@@ -297,11 +297,14 @@ export async function decrypt_envelope(
   return { ...envelope };
 }
 
-async function settles_unbound_body(mail_item_id?: string): Promise<boolean> {
-  const { settle_unbound_body } =
+async function settles_server_readable_body(
+  text: string,
+  mail_item_id?: string,
+): Promise<boolean> {
+  const { settle_server_readable_body } =
     await import("@/components/email/shared/inbound_envelope_floor");
 
-  return settle_unbound_body(mail_item_id);
+  return settle_server_readable_body(text, mail_item_id);
 }
 
 async function open_envelope(
@@ -316,7 +319,7 @@ async function open_envelope(
       const encrypted_bytes = base64_to_array(encrypted);
       const text = new TextDecoder().decode(encrypted_bytes);
 
-      if (!(await settles_unbound_body(mail_item_id))) {
+      if (!(await settles_server_readable_body(text, mail_item_id))) {
         return EXHAUSTED_ATTEMPT;
       }
 

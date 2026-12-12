@@ -46,6 +46,10 @@ import {
   sync_format_retirements,
   with_format_retired,
 } from "@/services/format_retirement/record";
+import {
+  clear_ratchet_verification_status,
+  get_message_sender_identity,
+} from "@/services/crypto/ratchet_verification_status";
 
 function set_floor(): void {
   sync_format_retirements({
@@ -60,6 +64,7 @@ afterEach(() => {
   reset_kept_item_floors();
   globalThis.localStorage.clear();
   owner.id = null;
+  clear_ratchet_verification_status();
   recorded.mockClear();
   vi.useRealTimers();
 });
@@ -153,7 +158,7 @@ describe("inbound envelope floor", () => {
       return true;
     });
 
-    expect(await settle_inbound_floor(0x08)).toBe(true);
+    await settle_inbound_floor(0x08);
     expect(recorded).toHaveBeenCalledWith("inbound_item_floor");
     expect(finished).toBe(true);
   });
@@ -237,30 +242,38 @@ describe("inbound envelope floor", () => {
     expect(opened_below_item_floor(0x07, v7_at(NOW - 60 * DAY))).toBe(false);
   });
 
-  it("refuses a later unbound body from the floor kept on this device when the switch says after_marker", async () => {
-    at_now();
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "after_marker");
+  for (const mode of ["after_marker", "always"]) {
+    it(`only flags fallback mail between two item-bound messages when the switch says ${mode}`, async () => {
+      at_now();
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", mode);
+      const sealed = v7_at(NOW - 5 * DAY);
+      const plain = v7_at(NOW - 5 * DAY, "00000000000c");
 
-    await settle_inbound_floor(0x08, v7_at(NOW - 10 * DAY));
-    await settle_inbound_floor(0x08, v7_at(NOW - DAY, "00000000000b"));
+      await settle_inbound_floor(0x08, v7_at(NOW - 10 * DAY));
+      await settle_inbound_floor(0x08, v7_at(NOW - DAY, "00000000000b"));
+      await settle_inbound_floor(0x07, sealed);
+      settle_unbound_body(plain);
 
-    expect(await settle_inbound_floor(0x07, v7_at(NOW - 5 * DAY))).toBe(false);
-    expect(settle_unbound_body(v7_at(NOW - 5 * DAY, "00000000000c"))).toBe(
-      false,
-    );
-  });
+      expect(get_message_sender_identity(sealed)).toBe("unverified");
+      expect(get_message_sender_identity(plain)).toBe("unverified");
+    });
+  }
 
   it("opens and flags unbound mail newer than every item-bound message, even when the switch says always", async () => {
     at_now();
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
+    const sealed = v7_at(NOW - DAY);
+    const plain = v7_at(NOW - DAY, "00000000000b");
 
     await settle_inbound_floor(0x08, v7_at(NOW - 10 * DAY));
     sync_item_floor(NOW - 10 * DAY);
+    await settle_inbound_floor(0x05, sealed);
+    settle_unbound_body(plain);
 
-    expect(await settle_inbound_floor(0x05, v7_at(NOW - DAY))).toBe(true);
-    expect(settle_unbound_body(v7_at(NOW - DAY, "00000000000b"))).toBe(true);
+    expect(get_message_sender_identity(sealed)).toBe("unverified");
+    expect(get_message_sender_identity(plain)).toBe("unverified");
   });
 
   it("starts a new kept floor when the floor epoch changes", async () => {

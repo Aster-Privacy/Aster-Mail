@@ -223,20 +223,11 @@ async function open_search_envelope(
       const text = new TextDecoder().decode(encrypted_bytes);
       const floor =
         await import("@/components/email/shared/inbound_envelope_floor");
-      const migratable = !floor.is_unbound_body_below_floor(item_id);
 
-      if (!floor.settle_unbound_body(item_id)) return null;
+      if (!floor.settle_server_readable_body(text, item_id)) return null;
 
       if (!text.startsWith("-----BEGIN PGP")) {
-        const parsed = drop_sender_verification(
-          JSON.parse(text) as DecryptedEnvelope,
-        );
-
-        if (migratable) {
-          schedule_legacy_envelope_migration(item_id, item_type, parsed);
-        }
-
-        return parsed;
+        return drop_sender_verification(JSON.parse(text) as DecryptedEnvelope);
       }
 
       let vault = get_vault_from_memory();
@@ -257,15 +248,10 @@ async function open_search_envelope(
           keys,
           passphrase,
         );
-        const parsed = drop_sender_verification(
+
+        return drop_sender_verification(
           JSON.parse(decrypted) as DecryptedEnvelope,
         );
-
-        if (migratable) {
-          schedule_legacy_envelope_migration(item_id, item_type, parsed);
-        }
-
-        return parsed;
       };
       const pgp_keys = [vault.identity_key, ...(vault.previous_keys ?? [])];
 

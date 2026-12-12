@@ -25,7 +25,7 @@ import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 
 import {
   settle_inbound_floor,
-  settle_unbound_body,
+  settle_server_readable_body,
 } from "./inbound_envelope_floor";
 
 import { vault_identity_key_materials } from "@/services/crypto/identity_key_materials";
@@ -60,7 +60,6 @@ import {
 } from "@/services/crypto/envelope";
 import { decrypt_legacy_ios_mail_envelope } from "@/services/crypto/legacy_ios_envelope";
 import { unbound_gcm } from "@/services/format_retirement/policies";
-import { is_format_refused } from "@/services/format_retirement/record";
 import {
   drop_sender_verification,
   resolve_inline_pgp_sender_keys,
@@ -665,8 +664,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       const text = new TextDecoder().decode(encrypted_bytes);
 
       if (!text.startsWith("-----BEGIN PGP")) {
-        if (is_format_refused("inbound_plaintext")) return null;
-        if (!settle_unbound_body(mail_item_id)) return null;
+        if (!settle_server_readable_body(text, mail_item_id)) return null;
 
         const parsed_obj = drop_plaintext_trust_claims(
           drop_sender_verification(
@@ -691,7 +689,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
       }
 
       if (vault?.identity_key && pass) {
-        if (!settle_unbound_body(mail_item_id)) return null;
+        settle_server_readable_body(text, mail_item_id);
 
         const passphrase = pass;
         const decrypt_pgp_envelope = async (
@@ -930,7 +928,7 @@ export async function decrypt_mail_envelope<T = DecryptedEnvelope>(
           ),
         );
 
-        if (!(await settle_inbound_floor(marker, mail_item_id))) return null;
+        await settle_inbound_floor(marker, mail_item_id);
 
         register_envelope_attachment_keys(mail_item_id, parsed_obj);
 

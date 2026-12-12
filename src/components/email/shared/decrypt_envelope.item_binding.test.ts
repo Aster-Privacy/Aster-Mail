@@ -406,35 +406,23 @@ describe("inbound envelopes bound to their mail item", () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
-  it("refuses an older marker after the floor when the switch says always", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
-    await arm_item_floor(identity);
-    await open_later_bound_item(identity);
-    sync_format_retirements({
-      format_retirements: with_format_retired(
-        {},
-        "inbound_item_floor",
-        1,
-        FLOOR_AT,
-      ),
+  for (const mode of ["always", "after_marker"]) {
+    it(`keeps opening fallback mail after a later item-bound message when the switch says ${mode}`, async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", mode);
+      await arm_item_floor(identity);
+      set_vault_item_floor();
+
+      const fallback = await seal(0x05, "fallback", identity, null);
+      const replayed = await seal(0x06, "replayed", identity, null);
+
+      expect(await open(fallback, item_b)).toBe("fallback");
+      await open_later_bound_item(identity);
+      expect(await open(fallback, item_b)).toBe("fallback");
+      expect(await open(replayed, item_b)).toBe("replayed");
+      expect(get_message_sender_identity(item_b)).toBe("unverified");
     });
-
-    const sealed = await seal(0x05, "refused", identity, null);
-
-    expect(await open(sealed, item_b)).toBeUndefined();
-  });
-
-  it("refuses an older marker after the floor without the vault copy when the switch says after_marker", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "after_marker");
-    await arm_item_floor(identity);
-    await open_later_bound_item(identity);
-
-    const sealed = await seal(0x06, "replayed", identity, null);
-
-    expect(await open(sealed, item_b)).toBeUndefined();
-  });
+  }
 
   it("opens and flags new mail in an older marker after the switch is turned off", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -630,16 +618,52 @@ describe("unbound bodies on messages created after the floor", () => {
     expect(get_message_sender_identity(before_floor)).toBeNull();
   });
 
-  it("refuses server-readable and PGP bodies after the floor when the switch says always", async () => {
-    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
-    await set_item_floor();
-    await open_later_bound_item(identity);
+  for (const mode of ["always", "after_marker"]) {
+    it(`keeps fallback mail readable in the reader, list and search after a later item-bound message when the switch says ${mode}`, async () => {
+      vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", mode);
+      await set_item_floor();
+      clear_envelope_cache();
+      const plain = text_base64(JSON.stringify({ subject: "plain" }));
+      const pgp = await pgp_sealed("pgp");
+
+      expect(await subject_of(plain, item_b)).toBe("plain");
+      expect(await subject_of(pgp, item_b)).toBe("pgp");
+      await open_later_bound_item(identity);
+      clear_envelope_cache();
+
+      expect(await subject_of(plain, item_b)).toBe("plain");
+      expect(await subject_of(pgp, item_b)).toBe("pgp");
+      expect(
+        ((await decrypt_envelope(plain, "", item_b)) as { subject?: string })
+          ?.subject,
+      ).toBe("plain");
+      expect(
+        (
+          (await decrypt_envelope_for_search(
+            plain,
+            "",
+            item_b,
+            "received",
+          )) as {
+            subject?: string;
+          } | null
+        )?.subject,
+      ).toBe("plain");
+      expect(get_message_sender_identity(item_b)).toBe("unverified");
+    });
+  }
+
+  it("refuses server-readable bodies in the reader, list and search when the plaintext switch says always", async () => {
+    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_PLAINTEXT", "always");
+    clear_envelope_cache();
     const plain = text_base64(JSON.stringify({ subject: "plain" }));
 
     expect(await decrypt_mail_envelope(plain, "", item_b)).toBeNull();
+    expect(await decrypt_envelope(plain, "", item_b)).toBeNull();
     expect(
-      await decrypt_mail_envelope(await pgp_sealed("pgp"), "", item_b),
+      await decrypt_envelope_for_search(plain, "", item_b, "received"),
     ).toBeNull();
+    expect(await subject_of(await pgp_sealed("pgp"), item_b)).toBe("pgp");
   });
 
   it("keeps the floor after the vault copy drops it", async () => {
@@ -685,20 +709,7 @@ describe("unbound bodies on messages created after the floor", () => {
     expect(get_message_sender_identity(before_floor)).toBeNull();
   });
 
-  it("refuses server-readable bodies in the mail list and search when the switch says always", async () => {
-    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
-    await set_item_floor();
-    await open_later_bound_item(identity);
-    clear_envelope_cache();
-    const plain = text_base64(JSON.stringify({ subject: "plain" }));
-
-    expect(await decrypt_envelope(plain, "", item_b)).toBeNull();
-    expect(
-      await decrypt_envelope_for_search(plain, "", item_b, "received"),
-    ).toBeNull();
-  });
-
-  it("flags search bodies after the floor and does not reseal them", async () => {
+  it("flags search bodies after the floor and does not reseal server-readable bodies", async () => {
     await set_item_floor();
     const put = vi.mocked(api_client.put);
     const body = (subject: string) =>
@@ -720,15 +731,13 @@ describe("unbound bodies on messages created after the floor", () => {
     ).toBe("later");
     expect(get_message_sender_identity(later)).toBe("unverified");
     await decrypt_envelope_for_search(body("older"), "", older, "received");
-    await vi.waitFor(() =>
-      expect(put).toHaveBeenCalledWith(
-        `/mail/v1/messages/${older}/envelope-migrate`,
-        expect.anything(),
-      ),
+    await decrypt_envelope_for_search(
+      await pgp_sealed("pgp"),
+      "",
+      older,
+      "received",
     );
-    expect(put).not.toHaveBeenCalledWith(
-      `/mail/v1/messages/${later}/envelope-migrate`,
-      expect.anything(),
-    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(put).not.toHaveBeenCalled();
   });
 });
