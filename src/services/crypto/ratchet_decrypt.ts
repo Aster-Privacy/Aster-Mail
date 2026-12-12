@@ -62,6 +62,7 @@ import {
   read_peer_downgrade_floor,
 } from "./ratchet_identity_pin";
 import { is_owner_pin_satisfied } from "./owner_pin_gate";
+import { delivered, track_delivery } from "./ratchet_repeated_delivery";
 import {
   record_bound_opening,
   settle_answered_floor,
@@ -968,8 +969,9 @@ export async function decrypt_ratchet_message(
 
   const our_match = resolve_recipient_data(our_email, envelope);
   const our_data = our_match?.data ?? null;
+  const attempt = track_delivery(attempt_ratchet_decrypt);
 
-  const primary = await attempt_ratchet_decrypt(
+  const primary = await attempt(
     our_match?.address ?? our_email,
     our_email,
     sender_email,
@@ -980,14 +982,14 @@ export async function decrypt_ratchet_message(
     sent_at,
   );
 
-  if (primary.plaintext !== null) return primary.plaintext;
+  if (primary.plaintext !== null) return delivered(primary);
   if (is_terminal_refusal(primary.error)) throw primary.error;
 
   if (!our_data && sender_email.toLowerCase() !== our_email.toLowerCase()) {
     const alias_self_match = resolve_recipient_data(sender_email, envelope);
 
     if (alias_self_match) {
-      const fallback = await attempt_ratchet_decrypt(
+      const fallback = await attempt(
         alias_self_match.address,
         our_email,
         sender_email,
@@ -998,7 +1000,7 @@ export async function decrypt_ratchet_message(
         sent_at,
       );
 
-      if (fallback.plaintext !== null) return fallback.plaintext;
+      if (fallback.plaintext !== null) return delivered(fallback);
       if (is_terminal_refusal(fallback.error)) {
         throw fallback.error;
       }
@@ -1016,7 +1018,7 @@ export async function decrypt_ratchet_message(
       if (!alias_data) continue;
 
       try {
-        const alias_attempt = await attempt_ratchet_decrypt(
+        const alias_attempt = await attempt(
           address,
           our_email,
           sender_email,
@@ -1027,7 +1029,7 @@ export async function decrypt_ratchet_message(
           sent_at,
         );
 
-        if (alias_attempt.plaintext !== null) return alias_attempt.plaintext;
+        if (alias_attempt.plaintext !== null) return delivered(alias_attempt);
         if (is_terminal_refusal(alias_attempt.error)) {
           throw alias_attempt.error;
         }

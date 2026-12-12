@@ -40,6 +40,7 @@ import { collect_vault_key_fingerprints } from "./vault_key_fingerprints";
 import { collect_storage_key_ids } from "./storage_key_ids";
 import { notify_vault_written } from "./vault_write_events";
 import { merge_lane_replay_maps } from "./lane_replay";
+import { DELIVERY_LOG_VAULT_LIMIT, merge_delivery_logs } from "./delivery_log";
 import { hold_vault_open_floor } from "./vault_open_floor_check";
 import {
   accept_recovered_vault,
@@ -313,7 +314,8 @@ export function merge_vault_for_write(
       key === "vault_format" ||
       key === RETIRED_STORAGE_HASHES_FIELD ||
       key === "lane_replay" ||
-      key === "bootstrap_replay"
+      key === "bootstrap_replay" ||
+      key === "delivery_log"
     ) {
       continue;
     }
@@ -424,6 +426,14 @@ export function merge_vault_for_write(
     merged.bootstrap_replay = merge_lane_replay_maps(
       server.bootstrap_replay,
       next.bootstrap_replay,
+    );
+  }
+
+  if (server.delivery_log !== undefined || next.delivery_log !== undefined) {
+    merged.delivery_log = merge_delivery_logs(
+      server.delivery_log,
+      next.delivery_log,
+      DELIVERY_LOG_VAULT_LIMIT,
     );
   }
 

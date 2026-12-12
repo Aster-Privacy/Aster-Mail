@@ -10245,6 +10245,8 @@ export const id: Translations = {
       "Pesan dari {{email}} memakai versi enkripsi yang lebih lama. Hal ini terjadi saat mereka mengirim dari aplikasi seperti Aster Bridge. Pesan di antara Anda tetap terenkripsi end-to-end dan tetap memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, pastikan dengan orang tersebut melalui cara lain.",
     recipient_identity_downgraded:
       "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
+    repeated_delivery:
+      "Pesan ini tiba lebih dari satu kali. Jika Anda tidak mengharapkan salinan kedua, konfirmasikan dengan pengirim melalui cara lain.",
     sender_identity_unverified:
       "Pesan ini tidak dapat diverifikasi berasal dari pengirim ini. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     sender_identity_mismatch:
