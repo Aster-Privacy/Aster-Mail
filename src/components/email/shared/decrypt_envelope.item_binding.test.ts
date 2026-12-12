@@ -20,8 +20,17 @@
 //
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  beforeEach,
+  afterEach,
+  vi,
+} from "vitest";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
+import * as openpgp from "openpgp";
 
 const h = vi.hoisted(() => ({
   vault: null as unknown,
@@ -64,6 +73,8 @@ import {
   derive_aes_key_from_bytes,
 } from "@/services/crypto/key_manager";
 import { array_to_base64 } from "@/services/crypto/base64";
+import { encrypt_envelope_with_bytes } from "@/services/crypto/envelope";
+import { reset_kept_item_floors } from "@/components/email/shared/inbound_envelope_floor";
 import { record_format_floor } from "@/services/format_retirement";
 import {
   reset_format_retirements,
@@ -285,6 +296,7 @@ describe("inbound envelopes bound to their mail item", () => {
     clear_vault_from_memory();
     reset_vault_refresh_state();
     reset_format_retirements();
+    reset_kept_item_floors();
     clear_ratchet_verification_status();
     vi.mocked(record_format_floor).mockClear();
     identity = await generate_identity();
@@ -377,5 +389,144 @@ describe("inbound envelopes bound to their mail item", () => {
     const sealed = await seal(0x05, "refused", identity, null);
 
     expect(await open(sealed, item_b)).toBeUndefined();
+  });
+});
+
+const PGP_PASSPHRASE = "correct horse battery staple";
+
+function set_item_floor(): void {
+  sync_format_retirements({
+    format_retirements: with_format_retired(
+      {},
+      "inbound_item_floor",
+      1,
+      FLOOR_AT,
+    ),
+  });
+}
+
+function text_base64(text: string): string {
+  return array_to_base64(encode(text));
+}
+
+async function subject_of(
+  envelope: string,
+  item_id: string,
+): Promise<string | undefined> {
+  const opened = await decrypt_mail_envelope<{ subject?: string }>(
+    envelope,
+    "",
+    item_id,
+  );
+
+  return opened?.subject;
+}
+
+describe("unbound bodies on messages created after the floor", () => {
+  const before_floor = v7_id(FLOOR_AT - 60_000, "00000000000d");
+  let pgp_private = "";
+  let pgp_public = "";
+
+  beforeAll(async () => {
+    const { privateKey, publicKey } = await openpgp.generateKey({
+      type: "ecc",
+      curve: "curve25519Legacy",
+      userIDs: [{ email: "owner@astermail.org" }],
+      passphrase: PGP_PASSPHRASE,
+      format: "armored",
+    });
+
+    pgp_private = privateKey;
+    pgp_public = publicKey;
+  }, 30000);
+
+  beforeEach(async () => {
+    clear_vault_from_memory();
+    reset_vault_refresh_state();
+    reset_format_retirements();
+    reset_kept_item_floors();
+    clear_ratchet_verification_status();
+    h.vault = {
+      ...make_vault(await generate_identity()),
+      identity_key: pgp_private,
+    };
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  async function pgp_sealed(subject: string): Promise<string> {
+    const armored = (await openpgp.encrypt({
+      message: await openpgp.createMessage({
+        text: JSON.stringify({ subject }),
+      }),
+      encryptionKeys: await openpgp.readKey({ armoredKey: pgp_public }),
+      format: "armored",
+    })) as string;
+
+    return text_base64(armored);
+  }
+
+  it("flags a server-readable body on a message created after the floor", async () => {
+    set_item_floor();
+    const plain = text_base64(JSON.stringify({ subject: "plain" }));
+
+    expect(await subject_of(plain, item_b)).toBe("plain");
+    expect(get_message_sender_identity(item_b)).toBe("unverified");
+    expect(await subject_of(plain, before_floor)).toBe("plain");
+    expect(get_message_sender_identity(before_floor)).toBeNull();
+  });
+
+  it("flags a PGP body on a message created after the floor", async () => {
+    set_item_floor();
+    const sealed = await pgp_sealed("pgp body");
+
+    expect(await subject_of(sealed, item_b)).toBe("pgp body");
+    expect(get_message_sender_identity(item_b)).toBe("unverified");
+    expect(await subject_of(sealed, before_floor)).toBe("pgp body");
+    expect(get_message_sender_identity(before_floor)).toBeNull();
+  });
+
+  it("refuses server-readable and PGP bodies after the floor when the switch says always", async () => {
+    vi.stubEnv("VITE_FORMAT_REFUSAL_INBOUND_ITEM_FLOOR", "always");
+    set_item_floor();
+    const plain = text_base64(JSON.stringify({ subject: "plain" }));
+
+    expect(await decrypt_mail_envelope(plain, "", item_b)).toBeNull();
+    expect(
+      await decrypt_mail_envelope(await pgp_sealed("pgp"), "", item_b),
+    ).toBeNull();
+  });
+
+  it("keeps the floor after the vault copy drops it", async () => {
+    set_item_floor();
+    await decrypt_mail_envelope(text_base64("{}"), "", before_floor);
+    sync_format_retirements({});
+    const plain = text_base64(JSON.stringify({ subject: "plain" }));
+
+    expect(await subject_of(plain, item_b)).toBe("plain");
+    expect(get_message_sender_identity(item_b)).toBe("unverified");
+  });
+
+  it("does not flag a body sealed with the account passphrase", async () => {
+    set_item_floor();
+    const sealed = await encrypt_envelope_with_bytes(
+      { subject: "own copy" },
+      new Uint8Array(32).fill(1),
+    );
+
+    expect(
+      (
+        await decrypt_mail_envelope<{ subject?: string }>(
+          sealed.encrypted,
+          array_to_base64(new Uint8Array([1])),
+          item_b,
+        )
+      )?.subject,
+    ).toBe("own copy");
+    expect(get_message_sender_identity(item_b)).toBeNull();
   });
 });

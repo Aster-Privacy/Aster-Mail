@@ -21,13 +21,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const recorded = vi.hoisted(() => vi.fn(async () => true));
+const owner = vi.hoisted(() => ({ id: null as string | null }));
 
 vi.mock("@/services/format_retirement", () => ({
   record_format_floor: recorded,
 }));
 
+vi.mock("@/services/crypto/memory_key_store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  get_vault_owner_id: () => owner.id,
+}));
+
 import {
+  item_floor_at,
   opened_below_floor,
+  reset_kept_item_floors,
   settle_inbound_floor,
 } from "./inbound_envelope_floor";
 
@@ -47,8 +55,26 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   reset_format_retirements();
+  reset_kept_item_floors();
+  globalThis.localStorage.clear();
+  owner.id = null;
   recorded.mockClear();
 });
+
+function sync_item_floor(at: number | null): void {
+  sync_format_retirements(
+    at === null
+      ? {}
+      : {
+          format_retirements: with_format_retired(
+            {},
+            "inbound_item_floor",
+            1,
+            at,
+          ),
+        },
+  );
+}
 
 describe("inbound envelope floor", () => {
   it("never writes the account floor when a bound post-quantum envelope opens", async () => {
@@ -98,5 +124,56 @@ describe("inbound envelope floor", () => {
     settle_inbound_floor(0x07);
 
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for the floor write before an item-bound envelope settles", async () => {
+    let finished = false;
+
+    recorded.mockImplementationOnce(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      finished = true;
+
+      return true;
+    });
+
+    expect(await settle_inbound_floor(0x08)).toBe(true);
+    expect(recorded).toHaveBeenCalledWith("inbound_item_floor");
+    expect(finished).toBe(true);
+  });
+
+  it("keeps the item floor when a later vault drops or raises it", () => {
+    const at = Date.UTC(2026, 11, 1);
+
+    sync_item_floor(at);
+    expect(item_floor_at()).toBe(at);
+
+    sync_item_floor(null);
+    expect(item_floor_at()).toBe(at);
+
+    sync_item_floor(at + 86_400_000);
+    expect(item_floor_at()).toBe(at);
+  });
+
+  it("keeps the item floor across a reload for the same account", () => {
+    const at = Date.UTC(2026, 11, 1);
+
+    owner.id = "6f1c2a4e-9b3d-4c8e-a1f2-3d4e5f6a7b8c";
+    sync_item_floor(at);
+    expect(item_floor_at()).toBe(at);
+
+    reset_kept_item_floors();
+    sync_item_floor(null);
+    expect(item_floor_at()).toBe(at);
+
+    owner.id = "0b7d3c2a-1e4f-4a5b-8c6d-7e8f9a0b1c2d";
+    expect(item_floor_at()).toBeNull();
+  });
+
+  it("does not write the floor again once one is known", async () => {
+    sync_item_floor(Date.UTC(2026, 11, 1));
+
+    await settle_inbound_floor(0x09);
+
+    expect(recorded).not.toHaveBeenCalled();
   });
 });
