@@ -39,6 +39,8 @@ const h = vi.hoisted(() => ({
   fail_reads: false,
   keyless: new Set<string>(),
   hosted: new Set<string>(),
+  omitted: new Set<string>(),
+  unrequested: [] as string[],
 }));
 
 vi.mock("@/services/account_manager", () => ({
@@ -110,7 +112,10 @@ vi.mock("@/services/api/keys", async (import_original) => {
       if (h.discover_api_error) return { error: "unavailable" };
 
       return {
-        data: emails.map((email) =>
+        data: [
+          ...emails.filter((email) => !h.omitted.has(email)),
+          ...h.unrequested,
+        ].map((email) =>
           h.keyless.has(email)
             ? {
                 email,
@@ -120,7 +125,7 @@ vi.mock("@/services/api/keys", async (import_original) => {
                 source: null,
                 expires_at: null,
                 will_encrypt: false,
-                fingerprint_change: null,
+                fingerprint_change: h.changes.get(email) ?? null,
               }
             : {
                 email,
@@ -205,6 +210,8 @@ describe("external key trust consent", () => {
     h.fail_reads = false;
     h.keyless.clear();
     h.hosted.clear();
+    h.omitted.clear();
+    h.unrequested = [];
     reset_storage_name_state();
     reset_contact_entry_state();
     vi.mocked(discover_external_keys_batch).mockClear();
@@ -230,7 +237,8 @@ describe("external key trust consent", () => {
     expect(discover_external_keys_batch).not.toHaveBeenCalled();
   });
 
-  it("shows the fingerprint of the delivered key in the prompt", async () => {
+  it("shows this device's saved fingerprint, not the server's, in the prompt", async () => {
+    await check_owner_key_pin(rotated, "old");
     h.changes.set(rotated, change);
 
     const seen: string[] = [];
@@ -245,13 +253,14 @@ describe("external key trust consent", () => {
 
     await ensure_external_key_trust([rotated]);
 
-    expect(seen).toEqual([rotated, change.prior_fingerprint, "FP_KEY"]);
+    expect(seen).toEqual([rotated, "FP_OLD", "FP_KEY"]);
     expect(h.acknowledged).toEqual([
       [rotated, change.prior_fingerprint, change.new_fingerprint],
     ]);
   });
 
   it("names both fingerprints in the prompt", async () => {
+    await check_owner_key_pin(rotated, "old");
     h.changes.set(rotated, change);
     h.public_keys.set(rotated, change.new_fingerprint.slice(3));
 
@@ -267,23 +276,171 @@ describe("external key trust consent", () => {
 
     await ensure_external_key_trust([settled, rotated]);
 
+    expect(seen).toEqual([rotated, "FP_OLD", change.new_fingerprint]);
+  });
+
+  it("asks to confirm a reported change when this device saved no key", async () => {
+    h.changes.set(rotated, change);
+
+    const seen: KeyFingerprintChange[] = [];
+
+    set_key_trust_prompt_handler(async (pending) => {
+      seen.push(...pending);
+
+      return true;
+    });
+
+    await expect(ensure_external_key_trust([rotated])).resolves.toBe(true);
     expect(seen).toEqual([
-      rotated,
-      change.prior_fingerprint,
-      change.new_fingerprint,
+      expect.objectContaining({
+        email: rotated,
+        prior_fingerprint: "",
+        new_fingerprint: "FP_KEY",
+        unconfirmed: true,
+      }),
+    ]);
+    expect(await pinned_fingerprint(rotated)).toBe("fp_key");
+    await expect(ensure_external_key_trust([rotated])).resolves.toBe(true);
+    expect(seen).toHaveLength(1);
+  });
+
+  it("does not send past a reported change on a first contact without a prompt", async () => {
+    h.changes.set(rotated, change);
+
+    await expect(ensure_external_key_trust([rotated])).resolves.toBe(false);
+    expect(await pinned_fingerprint(rotated)).toBeNull();
+    expect(h.acknowledged).toEqual([]);
+  });
+
+  it("asks about a saved key the server leaves out of its answer", async () => {
+    await check_owner_key_pin(settled, "key");
+    h.omitted.add(settled);
+
+    const seen: KeyFingerprintChange[] = [];
+
+    set_key_trust_prompt_handler(async (pending) => {
+      seen.push(...pending);
+
+      return false;
+    });
+
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(false);
+    expect(seen).toEqual([
+      expect.objectContaining({
+        email: settled,
+        prior_fingerprint: "FP_KEY",
+        new_fingerprint: "",
+        missing: true,
+      }),
     ]);
   });
 
+  it("reports a saved key the server leaves out to callers that only look for changes", async () => {
+    await check_owner_key_pin(settled, "key");
+    h.omitted.add(settled);
+
+    expect(await find_key_fingerprint_changes([settled])).toEqual([
+      expect.objectContaining({ email: settled, missing: true }),
+    ]);
+  });
+
+  it("ignores keys the server returns for addresses nobody asked about", async () => {
+    h.unrequested = [rotated];
+    h.changes.set(rotated, change);
+
+    let prompts = 0;
+
+    set_key_trust_prompt_handler(async () => {
+      prompts += 1;
+
+      return true;
+    });
+
+    await expect(ensure_external_key_trust([settled])).resolves.toBe(true);
+    expect(prompts).toBe(0);
+    expect(await pinned_fingerprint(rotated)).toBeNull();
+    expect(h.acknowledged).toEqual([]);
+  });
+
+  it("acknowledges only the changes the user was shown", async () => {
+    await check_owner_key_pin(rotated, "old");
+    await check_owner_key_pin(settled, "key");
+    h.changes.set(rotated, change);
+    h.changes.set(settled, change);
+
+    const seen: string[] = [];
+
+    set_key_trust_prompt_handler(async (pending) => {
+      seen.push(...pending.map((entry) => entry.email));
+
+      return true;
+    });
+
+    await expect(ensure_external_key_trust([settled, rotated])).resolves.toBe(
+      true,
+    );
+    expect(seen).toEqual([rotated]);
+    expect(h.acknowledged).toEqual([
+      [rotated, change.prior_fingerprint, change.new_fingerprint],
+    ]);
+  });
+
+  it("does not ask when a reported change matches the key saved on this device", async () => {
+    await check_owner_key_pin(rotated, "key");
+    h.changes.set(rotated, change);
+
+    let prompts = 0;
+
+    set_key_trust_prompt_handler(async () => {
+      prompts += 1;
+
+      return true;
+    });
+
+    await expect(ensure_external_key_trust([rotated])).resolves.toBe(true);
+    expect(prompts).toBe(0);
+  });
+
+  it("asks about a missing saved key even when the server reports a change", async () => {
+    await check_owner_key_pin(rotated, "key");
+    h.keyless.add(rotated);
+    h.changes.set(rotated, change);
+
+    const seen: KeyFingerprintChange[] = [];
+
+    set_key_trust_prompt_handler(async (pending) => {
+      seen.push(...pending);
+
+      return true;
+    });
+
+    await expect(ensure_external_key_trust([rotated])).resolves.toBe(true);
+    expect(seen).toEqual([
+      expect.objectContaining({
+        email: rotated,
+        prior_fingerprint: "FP_KEY",
+        new_fingerprint: "",
+        missing: true,
+      }),
+    ]);
+    await expect(ensure_external_key_trust([rotated])).resolves.toBe(true);
+    expect(seen).toHaveLength(1);
+    expect(await pinned_fingerprint(rotated)).toBe("fp_key");
+  });
+
   it("blocks the send and records nothing when the change is rejected", async () => {
+    await check_owner_key_pin(rotated, "old");
     h.changes.set(rotated, change);
 
     set_key_trust_prompt_handler(async () => false);
 
     await expect(ensure_external_key_trust([rotated])).resolves.toBe(false);
     expect(h.acknowledged).toEqual([]);
+    expect(await pinned_fingerprint(rotated)).toBe("fp_old");
   });
 
   it("acknowledges the change once the user trusts the new key", async () => {
+    await check_owner_key_pin(rotated, "old");
     h.changes.set(rotated, change);
 
     set_key_trust_prompt_handler(async () => true);
@@ -295,6 +452,7 @@ describe("external key trust consent", () => {
   });
 
   it("blocks the send when no prompt can be shown", async () => {
+    await check_owner_key_pin(rotated, "old");
     h.changes.set(rotated, change);
 
     await expect(ensure_external_key_trust([rotated])).resolves.toBe(false);

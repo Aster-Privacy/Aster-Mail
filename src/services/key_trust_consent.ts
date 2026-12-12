@@ -147,23 +147,6 @@ function has_usable_key(key_info: ExternalKeyInfo): boolean {
   return key_info.found && Boolean(key_info.public_key);
 }
 
-async function delivered_fingerprint(
-  key_info: ExternalKeyInfo,
-  reported: string,
-): Promise<string> {
-  if (!key_info.found || !key_info.public_key) return reported;
-
-  try {
-    const delivered = await owner_key_fingerprint(key_info.public_key);
-
-    return delivered === reported.toLowerCase()
-      ? reported
-      : delivered.toUpperCase();
-  } catch {
-    return reported;
-  }
-}
-
 async function missing_key_change(
   key_info: ExternalKeyInfo,
 ): Promise<KeyFingerprintChange | null> {
@@ -186,6 +169,64 @@ async function missing_key_change(
     missing: true,
     ...(saved.unreadable ? { unreadable: true } : {}),
   };
+}
+
+async function reported_change(
+  key_info: ExternalKeyInfo,
+): Promise<KeyFingerprintChange | null> {
+  if (!key_info.fingerprint_change) return null;
+
+  const email = key_info.email.toLowerCase();
+
+  if ((await lookup_saved_key(email)) !== null) return null;
+
+  const observed = {
+    email,
+    prior_fingerprint: "",
+    source: key_info.source ?? "",
+    observed_at: new Date().toISOString(),
+  };
+
+  if (!key_info.found || !key_info.public_key) return null;
+
+  const current = await owner_key_fingerprint(key_info.public_key);
+
+  return {
+    ...observed,
+    new_fingerprint: current.toUpperCase(),
+    unconfirmed: true,
+  };
+}
+
+function absent_key_info(email: string): ExternalKeyInfo {
+  return {
+    email,
+    found: false,
+    public_key: null,
+    fingerprint: null,
+    source: null,
+    expires_at: null,
+    will_encrypt: false,
+    fingerprint_change: null,
+  };
+}
+
+function with_absent_recipients(
+  requested: string[],
+  answered: ExternalKeyInfo[],
+): ExternalKeyInfo[] {
+  const wanted = new Set(requested);
+  const asked = answered.filter((key_info) =>
+    wanted.has(key_info.email.trim().toLowerCase()),
+  );
+  const present = new Set(
+    asked.map((key_info) => key_info.email.trim().toLowerCase()),
+  );
+
+  return [
+    ...asked,
+    ...requested.filter((email) => !present.has(email)).map(absent_key_info),
+  ];
 }
 
 async function restore_missing_key_checks(emails: string[]): Promise<void> {
@@ -251,30 +292,21 @@ async function review_key_trust(recipients: string[]): Promise<KeyTrustReview> {
 
   if (response.error || !response.data) throw new KeyTrustCheckError();
 
+  const entries = with_absent_recipients(external, response.data);
   const changes: KeyFingerprintChange[] = [];
   const server_changes: KeyFingerprintChange[] = [];
 
-  for (const key_info of response.data) {
+  for (const key_info of entries) {
     const change = key_info.fingerprint_change;
 
     if (change) {
-      const server_change = {
+      server_changes.push({
         email: key_info.email.toLowerCase(),
         prior_fingerprint: change.prior_fingerprint,
         new_fingerprint: change.new_fingerprint,
         source: change.source,
         observed_at: change.observed_at,
-      };
-
-      server_changes.push(server_change);
-      changes.push({
-        ...server_change,
-        new_fingerprint: await delivered_fingerprint(
-          key_info,
-          change.new_fingerprint,
-        ),
       });
-      continue;
     }
 
     const local_change = await local_pin_change(key_info);
@@ -284,15 +316,20 @@ async function review_key_trust(recipients: string[]): Promise<KeyTrustReview> {
     const missing_change = await missing_key_change(key_info);
 
     if (missing_change) changes.push(missing_change);
+
+    const server_only =
+      local_change || missing_change ? null : await reported_change(key_info);
+
+    if (server_only) changes.push(server_only);
   }
 
   await restore_missing_key_checks(
-    response.data
+    entries
       .filter(has_usable_key)
       .map((key_info) => key_info.email.toLowerCase()),
   );
 
-  return { changes, server_changes, keys: response.data };
+  return { changes, server_changes, keys: entries };
 }
 
 export async function find_key_fingerprint_changes(
@@ -323,14 +360,18 @@ export async function ensure_external_key_trust(
       if (change.missing) await accept_missing_recipient_key(change.email);
     }
 
+    const shown = new Set(review.changes.map((change) => change.email));
+
     await Promise.all(
-      review.server_changes.map((change) =>
-        acknowledge_external_key_fingerprint_change(
-          change.email,
-          change.prior_fingerprint,
-          change.new_fingerprint,
-        ).catch(() => undefined),
-      ),
+      review.server_changes
+        .filter((change) => shown.has(change.email))
+        .map((change) =>
+          acknowledge_external_key_fingerprint_change(
+            change.email,
+            change.prior_fingerprint,
+            change.new_fingerprint,
+          ).catch(() => undefined),
+        ),
     );
 
     return true;

@@ -87,6 +87,7 @@ vi.mock("@/services/crypto/hosted_contact_route", () => ({
 
 vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
   check_owner_key_pin: vi.fn(async () => "ok"),
+  find_saved_recipient_key: vi.fn(async () => null),
   lookup_owner_key_pin: vi.fn(async () => ({ fingerprint: "pinned", conflict: false })),
   is_recipient_flagged_untrusted: vi.fn(async () => false),
   flag_recipient_untrusted: vi.fn(async () => undefined),
