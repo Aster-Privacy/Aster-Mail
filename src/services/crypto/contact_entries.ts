@@ -21,8 +21,8 @@
 import {
   describe_pin_contact,
   dotted_spellings,
+  names_exact_contact,
   resolve_pin_contact,
-  try_canonical_pin_id,
   type PeerKind,
   type PinContact,
 } from "./pin_identity";
@@ -140,10 +140,6 @@ async function dotted_names(
   return known.filter((name) => stored.has(name));
 }
 
-function names_contact(slot: ContactSlot, rest: string): boolean {
-  return try_canonical_pin_id(rest, slot.contact.kind) === slot.contact.id;
-}
-
 async function survey_legacy(
   prefix: string,
   slot: ContactSlot,
@@ -159,7 +155,7 @@ async function survey_legacy(
     const rest = plain_rest_of(prefix, slot.uid, name);
 
     if (rest) {
-      if (names_contact(slot, rest)) found.add(name);
+      if (names_exact_contact(rest, slot.contact)) found.add(name);
 
       continue;
     }

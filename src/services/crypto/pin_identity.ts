@@ -27,6 +27,7 @@ export type PeerKind = "builtin" | "hosted" | "external";
 export interface PinContact {
   id: string;
   kind: PeerKind;
+  address: string;
   spellings: string[];
   former_ids: string[];
 }
@@ -91,6 +92,31 @@ export function try_canonical_pin_id(
   return legacy_pin_id(address, kind);
 }
 
+function exact_pin_address(raw: string, kind: PeerKind): string | null {
+  const lowered = raw.trim().toLowerCase();
+
+  if (!is_address_like(lowered)) return lowered;
+
+  const address = canonical_peer_address(raw);
+  const parts = address === null ? null : split_pin_address(address);
+
+  if (!parts || kind !== "builtin") return address;
+
+  const base = base_local_part(parts.local);
+  const dotless = base.replace(/\./g, "");
+
+  if (!dotless) return address;
+
+  return `${dotless}${parts.local.slice(base.length)}@${parts.domain}`;
+}
+
+export function names_exact_contact(raw: string, contact: PinContact): boolean {
+  return (
+    try_canonical_pin_id(raw, contact.kind) === contact.id &&
+    exact_pin_address(raw, contact.kind) === contact.address
+  );
+}
+
 export function canonical_pin_id(raw: string, kind: PeerKind): string {
   const id = try_canonical_pin_id(raw, kind);
 
@@ -103,12 +129,19 @@ function same_contact(spelling: string, kind: PeerKind, id: string): boolean {
   return try_canonical_pin_id(spelling, kind) === id;
 }
 
+function with_decomposed(candidates: string[]): string[] {
+  return candidates.flatMap((candidate) => [
+    candidate,
+    candidate.normalize("NFD"),
+  ]);
+}
+
 function owned_spellings(
   candidates: string[],
   kind: PeerKind,
   id: string,
 ): string[] {
-  return [...new Set(candidates)].filter(
+  return [...new Set(with_decomposed(candidates))].filter(
     (spelling) => spelling !== "" && same_contact(spelling, kind, id),
   );
 }
@@ -151,6 +184,7 @@ function stored_spellings(raw: string, canonical: string): string[] {
 export function describe_pin_contact(raw: string, kind: PeerKind): PinContact {
   const id = canonical_pin_id(raw, kind);
   const address = canonical_peer_address(raw);
+  const exact = exact_pin_address(raw, kind) ?? id;
   const former_ids = former_pin_ids(raw, kind, id);
   const spellings =
     kind === "external"
@@ -163,6 +197,7 @@ export function describe_pin_contact(raw: string, kind: PeerKind): PinContact {
   return {
     id,
     kind,
+    address: exact,
     spellings: owned_spellings([...spellings, ...former_ids], kind, id),
     former_ids,
   };

@@ -80,7 +80,13 @@ vi.mock("@/services/recipient_classification", async (import_original) => ({
     new Map(emails.map((email) => [email, h.kinds.get(email) ?? "external"])),
 }));
 
-import { reset_contact_entry_state } from "@/services/crypto/contact_entries";
+import {
+  delete_contact_entry,
+  open_contact_as,
+  read_contact_entry,
+  reset_contact_entry_state,
+  write_contact_entry,
+} from "@/services/crypto/contact_entries";
 import {
   check_and_pin_identity,
   check_owner_key_pin,
@@ -92,6 +98,7 @@ import {
   canonical_storage_name,
   forget_stored_names,
   reset_storage_name_state,
+  scoped_storage_name,
 } from "@/services/crypto/storage_key_names";
 
 const contact = "dana@customer.example";
@@ -318,5 +325,148 @@ describe("an address written with a look-alike at sign", () => {
       ).rejects.toThrow();
       expect([...h.store.keys()].sort()).toEqual(before);
     });
+  }
+});
+
+describe("a key saved under a tagged address", () => {
+  const news = "dana+news@customer.example";
+  const evil = "dana+evil@customer.example";
+  const news_name = `${OWNER_KEY_PIN_PREFIX}acct-1_${news}`;
+
+  async function seed_tagged_plain_pin(): Promise<void> {
+    await check_owner_key_pin(news, "key");
+    await move_to_plain(OWNER_KEY_PIN_PREFIX, news, news_name);
+    reset_storage_name_state();
+    reset_contact_entry_state();
+  }
+
+  function same_pin(left: unknown, right: unknown): boolean {
+    return JSON.stringify(left) === JSON.stringify(right);
+  }
+
+  beforeEach(() => {
+    h.kinds.delete(contact);
+  });
+
+  it("stays with its own address when a sibling tag sends mail", async () => {
+    await seed_tagged_plain_pin();
+
+    await check_owner_key_pin(evil, "evil", undefined, true, "mail");
+
+    expect(h.store.get(news_name)).toMatchObject({
+      fingerprint: "fp_key",
+    });
+    expect(
+      await check_owner_key_pin(news, "evil", undefined, true, "mail"),
+    ).toBe("changed");
+    expect(await lookup_saved_key(news)).toMatchObject({
+      fingerprint: "fp_key",
+    });
+  });
+
+  for (const address of [evil, contact, "DANA+NEWS2@customer.example"]) {
+    it(`is not read through a hosted slot for ${address}`, async () => {
+      await seed_tagged_plain_pin();
+      const slot = await open_contact_as(address, "hosted");
+
+      expect(
+        await read_contact_entry(OWNER_KEY_PIN_PREFIX, slot, same_pin),
+      ).toEqual({ state: "absent" });
+      expect(h.store.get(news_name)).toMatchObject({
+        fingerprint: "fp_key",
+      });
+    });
+  }
+
+  it("is not removed when a sibling tag's key is saved or cleared", async () => {
+    h.store.set(news_name, null);
+    forget_stored_names();
+
+    for (const address of [evil, contact]) {
+      const slot = await open_contact_as(address, "hosted");
+
+      await write_contact_entry(OWNER_KEY_PIN_PREFIX, slot, {
+        fingerprint: "fp_evil",
+      });
+      await delete_contact_entry(OWNER_KEY_PIN_PREFIX, slot);
+    }
+
+    expect(h.store.has(news_name)).toBe(true);
+  });
+
+  for (const kind of ["hosted", "external"] as const) {
+    it(`still moves to the canonical name when ${news} itself is read as ${kind}`, async () => {
+      await seed_tagged_plain_pin();
+      const slot = await open_contact_as(` DANA+NEWS@Customer.Example. `, kind);
+
+      expect(
+        await read_contact_entry(OWNER_KEY_PIN_PREFIX, slot, same_pin),
+      ).toMatchObject({
+        state: "found",
+        value: { fingerprint: "fp_key" },
+        conflict: false,
+      });
+      expect(h.store.has(news_name)).toBe(false);
+    });
+  }
+});
+
+describe("an address with an accented local part", () => {
+  const composed = "r\u00e9my@customer.example";
+  const decomposed = "re\u0301my@customer.example";
+
+  const forms: Array<[string, (address: string) => Promise<string>]> = [
+    ["plain", async (address) => `${OWNER_KEY_PIN_PREFIX}acct-1_${address}`],
+    [
+      "opaque",
+      (address) => scoped_storage_name(OWNER_KEY_PIN_PREFIX, "acct-1", address),
+    ],
+    [
+      "canonical",
+      (address) =>
+        canonical_storage_name(OWNER_KEY_PIN_PREFIX, "acct-1", address),
+    ],
+  ];
+
+  for (const hosted of [false, true]) {
+    for (const [label, name_for] of forms) {
+      for (const [saved, arriving] of [
+        [decomposed, composed],
+        [composed, decomposed],
+      ]) {
+        const spelled = saved === composed ? "composed" : "decomposed";
+
+        it(`finds a ${hosted ? "hosted" : "external"} key under the ${spelled} ${label} name`, async () => {
+          if (hosted) h.kinds.set(composed, "internal");
+          await check_owner_key_pin(composed, "key");
+
+          const source = await canonical_storage_name(
+            OWNER_KEY_PIN_PREFIX,
+            "acct-1",
+            composed,
+          );
+          const target = await name_for(saved);
+
+          if (target !== source) {
+            h.store.set(target, h.store.get(source));
+            h.store.delete(source);
+          }
+          forget_stored_names();
+          reset_storage_name_state();
+          reset_contact_entry_state();
+
+          expect(
+            await check_owner_key_pin(
+              arriving,
+              "forged",
+              undefined,
+              true,
+              "mail",
+            ),
+          ).toBe("changed");
+          expect(await check_owner_key_pin(arriving, "key")).toBe("ok");
+        });
+      }
+    }
   }
 });

@@ -264,6 +264,7 @@ describe("canonical pin id", () => {
     expect(external).toEqual({
       id: "j.doe@example.com",
       kind: "external",
+      address: "j.doe@example.com",
       spellings: ["j.doe@example.com", "j.doe@example.com."],
       former_ids: ["j.doe@example.com."],
     });
@@ -329,6 +330,31 @@ describe("canonical pin id", () => {
       for (const spelling of [...contact.spellings, ...contact.former_ids]) {
         expect(canonical_pin_id(spelling, kind)).toBe(contact.id);
       }
+    }
+  });
+
+  it("keeps the tag of the address that arrived", () => {
+    for (const kind of ["builtin", "hosted", "external"] as const) {
+      const domain = kind === "builtin" ? "astermail.org" : "customer.example";
+
+      expect(
+        describe_pin_contact(` D.Ana+News@${domain.toUpperCase()}. `, kind)
+          .address,
+      ).toBe(
+        kind === "builtin" ? `dana+news@${domain}` : `d.ana+news@${domain}`,
+      );
+    }
+  });
+
+  it("lists the decomposed spelling of an accented address", () => {
+    for (const kind of ["hosted", "external"] as const) {
+      const contact = describe_pin_contact("r\u00e9my@customer.example", kind);
+
+      expect(contact.former_ids).toContain("re\u0301my@customer.example");
+      expect(contact.spellings).toContain("re\u0301my@customer.example");
+      expect(describe_pin_contact("re\u0301my@customer.example", kind).id).toBe(
+        contact.id,
+      );
     }
   });
 
@@ -414,14 +440,25 @@ describe("identity pin across address variants", () => {
     expect(await get_recipient_pin_health(DOTTED)).toBe("settled");
   });
 
-  it("finds a tagged pin saved under a readable name from the plain address", async () => {
+  it("keeps a tagged pin saved under a readable name for the tagged address", async () => {
     const readable_name = place(
       `${IDENTITY_PIN_PREFIX}acct-1_${TAGGED}`,
       await identity_pin(KEY_A),
     );
 
-    expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("drift");
-    expect(await check_and_pin_identity(PLAIN, KEY_A)).toBe("ok");
+    expect(await check_and_pin_identity(PLAIN, KEY_B)).toBe("first");
+    expect(h.store.has(readable_name)).toBe(true);
+    expect(await check_and_pin_identity(TAGGED, KEY_B)).toBe("drift");
+  });
+
+  it("moves a readable pin saved under the exact tagged address", async () => {
+    const readable_name = place(
+      `${IDENTITY_PIN_PREFIX}acct-1_${TAGGED}`,
+      await identity_pin(KEY_A),
+    );
+
+    expect(await check_and_pin_identity(VARIANT, KEY_B)).toBe("drift");
+    expect(await check_and_pin_identity(VARIANT, KEY_A)).toBe("ok");
     expect(h.store.has(readable_name)).toBe(false);
   });
 
