@@ -38,7 +38,6 @@ import {
   scoped_delete,
   scoped_get,
   scoped_set,
-  scoped_storage_name,
 } from "./storage_key_names";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
@@ -324,11 +323,7 @@ async function swap_entry(
   expected: CachedPlaintext | null,
   next: CachedPlaintext | null,
 ): Promise<boolean> {
-  const name = await scoped_storage_name(
-    RATCHET_PLAINTEXT_PREFIX,
-    scope.uid,
-    message_id,
-  );
+  const name = JSON.stringify([scope.uid, message_id]);
 
   return with_plaintext_entry_lock(name, async () => {
     const live = await scoped_get<CachedPlaintext>(
