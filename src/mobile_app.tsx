@@ -45,6 +45,7 @@ import { MobileFab } from "@/components/mobile/mobile_fab";
 import { SimpleToast } from "@/components/toast/simple_toast";
 import { KeyTrustChangePrompt } from "@/components/compose/key_trust_change_prompt";
 import { KeptContactKeysPrompt } from "@/components/common/kept_contact_keys_prompt";
+import { SharedGrantPrompt } from "@/components/settings/billing/shared_grant_prompt";
 import { SessionPasswordPrompt } from "@/components/crypto/session_password_prompt";
 import { GuardApprovalHost } from "@/components/guard/guard_approval_sheet";
 import { TotpRequirementWarmup } from "@/hooks/use_totp_required";
@@ -951,6 +952,7 @@ function MobileApp() {
         <UnsubscribeConfirmationModal />
         <BlockSenderDialogHost />
         <KeyTrustChangePrompt />
+        <SharedGrantPrompt />
         <SessionPasswordPrompt />
         <KeptContactKeysPrompt />
         <ErrorBoundary fallback={null}>

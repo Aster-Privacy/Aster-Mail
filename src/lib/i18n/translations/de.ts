@@ -12713,6 +12713,32 @@ export const de = {
       "Der Verschlüsselungsschlüssel eines Mitglieds hat sich geändert oder konnte nicht geprüft werden, daher wurde sein Zugriff nicht aktualisiert. Bestätigen Sie den neuen Schlüssel auf anderem Weg, wählen Sie in einer Unterhaltung mit dem Mitglied Neuem Schlüssel vertrauen und versuchen Sie es dann erneut.",
     member_key_unconfirmed:
       "Dieses Gerät hat den Verschlüsselungsschlüssel eines Mitglieds nicht bestätigt, daher wurde der Zugriff nicht aktualisiert. Um fortzufahren, versuchen Sie es erneut, vergleichen Sie den Fingerabdruck auf anderem Weg mit der Person und wählen Sie dann „Schlüssel vertrauen“.",
+    granter_key_unconfirmed:
+      "Dieses geteilte Postfach wurde nicht geöffnet, weil sich der Verschlüsselungsschlüssel des Mitglieds, das es freigegeben hat, vor der Prüfung geändert hat. Versuchen Sie es erneut und vergleichen Sie den neuen Fingerabdruck auf anderem Weg mit der Person, bevor Sie annehmen.",
+    granter_prompt_title: "Geteiltes Postfach annehmen?",
+    granter_prompt_message:
+      "{{granter}} hat {{mailbox}} mit Ihnen geteilt. Nehmen Sie es nur an, wenn Sie dieses Postfach von dieser Person erwarten.",
+    granter_prompt_fingerprint:
+      "Fingerabdruck des Verschlüsselungsschlüssels von {{granter}}",
+    granter_prompt_scope:
+      "Vergleichen Sie diesen Fingerabdruck vor dem Annehmen auf anderem Weg mit der Person, zum Beispiel persönlich oder telefonisch. Wenn Sie annehmen, kann dieser Schlüssel auf diesem Gerät Postfächer öffnen, die diese Person mit Ihnen teilt. Wie Ihre E-Mails an diese Person verschlüsselt werden, ändert sich dadurch nicht.",
+    granter_prompt_accept: "Annehmen",
+    granter_prompt_decline: "Ablehnen",
+    granter_declined:
+      "Das geteilte Postfach bleibt geschlossen. Sie können es später in den Einstellungen öffnen.",
+    shared_by: "Geteilt von {{email}}",
+    awaiting_confirmation: "Prüfung nötig",
+    granter_changed_title: "Verschlüsselungsschlüssel geändert",
+    granter_changed_message:
+      "Der Verschlüsselungsschlüssel von {{granter}}, der {{mailbox}} mit Ihnen geteilt hat, hat sich geändert, seit Sie ihn angenommen haben. Das passiert, wenn das Konto zurückgesetzt wird, kann aber auch bedeuten, dass jemand anderes versucht, dieses Postfach zu öffnen. Nehmen Sie den neuen Schlüssel erst an, nachdem Sie ihn auf anderem Weg mit der Person bestätigt haben.",
+    granter_previous_fingerprint: "Bisheriger Fingerabdruck",
+    granter_new_fingerprint: "Neuer Fingerabdruck",
+    granter_changed_accept: "Neuen Schlüssel annehmen",
+    granter_address_warning:
+      "Diese Adresse enthält versteckte oder ungewöhnliche Zeichen. Sie werden hier nicht angezeigt. Prüfen Sie die Adresse daher sorgfältig, bevor Sie annehmen.",
+    granter_access_unverified:
+      "Dieses geteilte Postfach konnte auf diesem Gerät nicht überprüft werden und bleibt daher geschlossen. Versuchen Sie es später erneut oder bitten Sie das Mitglied, es erneut zu teilen.",
+    access_unverified_tag: "Nicht überprüft",
     unknown_member_access:
       "Jemand, der kein aktives Mitglied Ihres Familientarifs ist, hat Zugriff auf dieses Postfach, daher wurden die Schlüssel nicht erneuert. Wenden Sie sich an den Aster-Support.",
   },

@@ -761,6 +761,24 @@ export interface SharedMailboxesTranslations {
   access_unavailable: string;
   member_key_untrusted: string;
   member_key_unconfirmed: string;
+  granter_key_unconfirmed: string;
+  granter_prompt_title: string;
+  granter_prompt_message: string;
+  granter_prompt_fingerprint: string;
+  granter_prompt_scope: string;
+  granter_prompt_accept: string;
+  granter_prompt_decline: string;
+  granter_declined: string;
+  shared_by: string;
+  awaiting_confirmation: string;
+  granter_changed_title: string;
+  granter_changed_message: string;
+  granter_previous_fingerprint: string;
+  granter_new_fingerprint: string;
+  granter_changed_accept: string;
+  granter_address_warning: string;
+  granter_access_unverified: string;
+  access_unverified_tag: string;
   unknown_member_access: string;
 }
 

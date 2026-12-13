@@ -716,6 +716,10 @@ export class ApiClient {
     void this.flush_pending_account_token_writes();
   }
 
+  discard_account_token_writes(account_id: string): void {
+    this.pending_account_token_writes.delete(account_id);
+  }
+
   private token_owner_account_id(): string | null {
     if (this.account_add_in_progress) return null;
 

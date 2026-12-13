@@ -12545,6 +12545,32 @@ export const nl = {
       "De versleutelingssleutel van een lid is gewijzigd of kon niet worden gecontroleerd, dus de toegang is niet bijgewerkt. Bevestig de nieuwe sleutel op een andere manier met dit lid, kies Nieuwe sleutel vertrouwen in een gesprek met dit lid en probeer het daarna opnieuw.",
     member_key_unconfirmed:
       "Dit apparaat heeft de versleutelingssleutel van een lid niet bevestigd, dus de toegang is niet bijgewerkt. Als je wilt doorgaan, probeer je het opnieuw, vergelijk je de vingerafdruk op een andere manier met deze persoon en kies je daarna Sleutel vertrouwen.",
+    granter_key_unconfirmed:
+      "Deze gedeelde mailbox is niet geopend, omdat de versleutelingssleutel van het lid dat de mailbox heeft gedeeld is gewijzigd voordat deze kon worden gecontroleerd. Probeer het opnieuw en vergelijk de nieuwe vingerafdruk op een andere manier met die persoon voordat je accepteert.",
+    granter_prompt_title: "Gedeelde mailbox accepteren?",
+    granter_prompt_message:
+      "{{granter}} heeft {{mailbox}} met je gedeeld. Accepteer alleen als je deze mailbox van deze persoon verwacht.",
+    granter_prompt_fingerprint:
+      "Vingerafdruk van de versleutelingssleutel van {{granter}}",
+    granter_prompt_scope:
+      "Vergelijk deze vingerafdruk voordat je accepteert op een andere manier met de persoon, bijvoorbeeld persoonlijk of telefonisch. Als je accepteert, kan deze sleutel op dit apparaat mailboxen openen die deze persoon met je deelt. Het verandert niet hoe je e-mail aan deze persoon wordt versleuteld.",
+    granter_prompt_accept: "Accepteren",
+    granter_prompt_decline: "Weigeren",
+    granter_declined:
+      "De gedeelde mailbox blijft gesloten. Je kunt hem later openen via Instellingen.",
+    shared_by: "Gedeeld door {{email}}",
+    awaiting_confirmation: "Controle nodig",
+    granter_changed_title: "Versleutelingssleutel gewijzigd",
+    granter_changed_message:
+      "De versleutelingssleutel van {{granter}}, die {{mailbox}} met je heeft gedeeld, is gewijzigd sinds je deze hebt geaccepteerd. Dit gebeurt wanneer het account opnieuw wordt ingesteld, maar het kan ook betekenen dat iemand anders deze mailbox probeert te openen. Accepteer de nieuwe sleutel pas nadat je deze op een andere manier met die persoon hebt bevestigd.",
+    granter_previous_fingerprint: "Vorige vingerafdruk",
+    granter_new_fingerprint: "Nieuwe vingerafdruk",
+    granter_changed_accept: "Nieuwe sleutel accepteren",
+    granter_address_warning:
+      "Dit adres bevat verborgen of ongebruikelijke tekens. Ze worden hier niet getoond, dus controleer het adres zorgvuldig voordat je accepteert.",
+    granter_access_unverified:
+      "Deze gedeelde mailbox kon op dit apparaat niet worden geverifieerd en blijft daarom gesloten. Probeer het later opnieuw of vraag het lid dat hem heeft gedeeld om hem opnieuw te delen.",
+    access_unverified_tag: "Niet geverifieerd",
     unknown_member_access:
       "Iemand die geen actief lid van je gezinsabonnement is, heeft toegang tot deze mailbox, dus de sleutels zijn niet vernieuwd. Neem contact op met Aster-support.",
   },

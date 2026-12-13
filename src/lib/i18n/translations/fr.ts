@@ -12702,6 +12702,32 @@ export const fr = {
       "La clé de chiffrement d'un membre a changé ou n'a pas pu être vérifiée, son accès n'a donc pas été mis à jour. Pour continuer, confirmez la nouvelle clé avec ce membre par un autre moyen, choisissez Faire confiance à la nouvelle clé dans une conversation avec lui, puis réessayez.",
     member_key_unconfirmed:
       "Cet appareil n'a pas confirmé la clé de chiffrement d'un membre, son accès n'a donc pas été mis à jour. Pour continuer, réessayez, comparez l'empreinte avec cette personne par un autre moyen, puis choisissez Faire confiance à la clé.",
+    granter_key_unconfirmed:
+      "Cette boîte aux lettres partagée ne s'est pas ouverte, car la clé de chiffrement du membre qui l'a partagée a changé avant d'avoir pu être vérifiée. Réessayez et comparez la nouvelle empreinte avec cette personne par un autre moyen avant d'accepter.",
+    granter_prompt_title: "Accepter une boîte aux lettres partagée ?",
+    granter_prompt_message:
+      "{{granter}} a partagé {{mailbox}} avec vous. Acceptez uniquement si vous attendez cette boîte aux lettres de cette personne.",
+    granter_prompt_fingerprint:
+      "Empreinte de la clé de chiffrement de {{granter}}",
+    granter_prompt_scope:
+      "Avant d'accepter, comparez cette empreinte avec la personne par un autre moyen, par exemple en personne ou par téléphone. En acceptant, cette clé peut ouvrir sur cet appareil les boîtes aux lettres que cette personne partage avec vous. Cela ne change pas la façon dont vos e-mails à cette personne sont chiffrés.",
+    granter_prompt_accept: "Accepter",
+    granter_prompt_decline: "Refuser",
+    granter_declined:
+      "La boîte aux lettres partagée reste fermée. Vous pourrez l'ouvrir plus tard depuis les Réglages.",
+    shared_by: "Partagée par {{email}}",
+    awaiting_confirmation: "À vérifier",
+    granter_changed_title: "Clé de chiffrement modifiée",
+    granter_changed_message:
+      "La clé de chiffrement de {{granter}}, qui a partagé {{mailbox}} avec vous, a changé depuis que vous l'avez acceptée. Cela arrive quand le compte est réinitialisé, mais cela peut aussi signifier que quelqu'un d'autre essaie d'ouvrir cette boîte aux lettres. Acceptez la nouvelle clé uniquement après l'avoir confirmée avec cette personne par un autre moyen.",
+    granter_previous_fingerprint: "Empreinte précédente",
+    granter_new_fingerprint: "Nouvelle empreinte",
+    granter_changed_accept: "Accepter la nouvelle clé",
+    granter_address_warning:
+      "Cette adresse contient des caractères masqués ou inhabituels. Ils ne sont pas affichés ici, vérifiez donc soigneusement l'adresse avant d'accepter.",
+    granter_access_unverified:
+      "Cette boîte aux lettres partagée n'a pas pu être vérifiée sur cet appareil et reste donc fermée. Réessayez plus tard ou demandez au membre qui l'a partagée de la partager à nouveau.",
+    access_unverified_tag: "Non vérifiée",
     unknown_member_access:
       "Une personne qui n'est pas membre actif de votre forfait familial a accès à cette boîte, ses clés n'ont donc pas été renouvelées. Contactez l'assistance Aster.",
   },

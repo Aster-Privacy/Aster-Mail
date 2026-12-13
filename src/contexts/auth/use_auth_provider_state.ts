@@ -81,7 +81,14 @@ import {
   sign_out_hub_accounts,
   uses_account_hub,
 } from "@/services/account_hub_link";
-import { perform_shared_mailbox_login } from "@/services/shared_mailbox_session";
+import {
+  ensure_shared_grant_access,
+  perform_shared_mailbox_login,
+} from "@/services/shared_mailbox_session";
+import {
+  begin_shared_sign_in,
+  end_shared_sign_in,
+} from "@/services/shared_session_withdrawal";
 import { get_account_limit, link_account_device } from "@/services/api/switch";
 import { sync_client } from "@/services/sync_client";
 import {
@@ -234,6 +241,26 @@ export function use_auth_provider_state() {
 
   const switch_to_account = useCallback(
     async (account_id: string) => {
+      const grant_access = await ensure_shared_grant_access(account_id).catch(
+        () => "unconfirmed" as const,
+      );
+
+      if (grant_access === "declined") {
+        show_toast(t("shared_mailboxes.granter_declined"), "info");
+
+        return;
+      }
+      if (grant_access === "unconfirmed") {
+        show_toast(t("shared_mailboxes.granter_key_unconfirmed"), "error");
+
+        return;
+      }
+      if (grant_access === "unavailable") {
+        show_toast(t("shared_mailboxes.granter_access_unverified"), "error");
+
+        return;
+      }
+
       if (account_index_routing_enabled()) {
         if (account_id === get_tab_account_id()) return;
 
@@ -306,31 +333,47 @@ export function use_auth_provider_state() {
           }
         }
 
-        set_is_adding_account(true);
-        sync_client.disconnect();
-        stop_session_timeout();
-        clear_vault_from_memory();
-        await clear_account_scoped_caches();
+        const shared_switch = target_kind === "shared";
+
+        const switch_mark = shared_switch
+          ? begin_shared_sign_in(target.id)
+          : null;
+
+        let switched: Awaited<ReturnType<typeof storage_switch_account>>;
 
         try {
-          await with_timeout(api_client.prepare_for_account_switch(), 5000);
+          set_is_adding_account(true);
+          sync_client.disconnect();
+          stop_session_timeout();
+          clear_vault_from_memory();
+          await clear_account_scoped_caches();
+
+          try {
+            await with_timeout(api_client.prepare_for_account_switch(), 5000);
+          } catch (e) {
+            safe_log_error(e);
+          }
+
+          api_client.clear_dev_token();
+
+          try {
+            await api_client.clear_session_cookies();
+          } catch (e) {
+            safe_log_error(e);
+          }
+
+          switched = await storage_switch_account(target.id);
         } catch (e) {
-          safe_log_error(e);
+          if (shared_switch) end_shared_sign_in(target.id, switch_mark);
+          throw e;
         }
 
-        api_client.clear_dev_token();
-
-        try {
-          await api_client.clear_session_cookies();
-        } catch (e) {
-          safe_log_error(e);
-        }
-
-        await storage_switch_account(target.id);
         api_client.set_expected_user_id(target.user.id);
 
-        if (target_kind === "shared") {
+        if (shared_switch) {
           try {
+            if (!switched) throw new Error("shared mailbox access withdrawn");
+
             const result = await perform_shared_mailbox_login(
               target.id,
               target.user.email,
@@ -353,6 +396,10 @@ export function use_auth_provider_state() {
             return;
           } catch (e) {
             safe_log_error(e);
+            api_client.clear_auth_data();
+            api_client.discard_account_token_writes(target.id);
+            set_is_adding_account(false);
+            await api_client.clear_session_cookies().catch(() => false);
 
             const message = user_facing_error(e, "");
             const access_gone = /unavailable|no longer|not found/i.test(
@@ -391,6 +438,8 @@ export function use_auth_provider_state() {
             }
 
             return;
+          } finally {
+            end_shared_sign_in(target.id, switch_mark);
           }
         }
 

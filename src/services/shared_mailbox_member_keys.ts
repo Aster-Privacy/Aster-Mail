@@ -28,10 +28,11 @@ import {
 
 import { get_active_translations } from "@/lib/i18n/translations";
 
-function member_key_unconfirmed_error(): Error {
-  return new Error(
-    get_active_translations().shared_mailboxes.member_key_unconfirmed,
-  );
+export class MemberKeyUnconfirmedError extends Error {
+  constructor() {
+    super(get_active_translations().shared_mailboxes.member_key_unconfirmed);
+    this.name = "MemberKeyUnconfirmedError";
+  }
 }
 
 export async function confirm_member_keys(emails: string[]): Promise<boolean> {
@@ -39,12 +40,12 @@ export async function confirm_member_keys(emails: string[]): Promise<boolean> {
     await find_unconfirmed_contacts(emails, ""),
   );
 
-  if (result === "unavailable") throw member_key_unconfirmed_error();
+  if (result === "unavailable") throw new MemberKeyUnconfirmedError();
 
   return result === "trusted";
 }
 
-export async function fetch_member_sealing_key(
+export async function fetch_confirmed_member_key(
   username: string,
   email: string,
 ): Promise<string> {
@@ -52,7 +53,7 @@ export async function fetch_member_sealing_key(
   const public_key = await fetch_member_public_key(username, email);
 
   if (!first_contact && !(await owner_key_pinned_before_send(email))) {
-    throw member_key_unconfirmed_error();
+    throw new MemberKeyUnconfirmedError();
   }
 
   return public_key;

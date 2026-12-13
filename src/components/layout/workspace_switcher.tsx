@@ -46,6 +46,7 @@ import {
 import { api_client } from "@/services/api/client";
 import { has_stored_session_passphrase } from "@/contexts/auth/session_passphrase";
 import { UNLIMITED_ACCOUNTS } from "@/services/plan_limits";
+import { account_row_label } from "@/lib/account_row_label";
 import { use_primary_identity } from "@/lib/primary_identity";
 import { first_signed_in_account_id } from "@/lib/default_account";
 import { use_i18n } from "@/lib/i18n/context";
@@ -311,11 +312,12 @@ export function WorkspaceSwitcher({
     const needs_sign_in = token_backed_sessions
       ? !account_session_resumable(acc)
       : !has_stored_session_passphrase(acc.id);
+    const label = account_row_label(acc, acc_name, t);
 
     return {
       id: acc.id,
-      name: acc_name,
-      email: acc.user.email,
+      name: label.title,
+      email: label.subtitle,
       href: `/?account=${encodeURIComponent(acc.id)}`,
       has_plan_ring: plan_flags[acc.id] === true,
       avatar: (
@@ -327,11 +329,15 @@ export function WorkspaceSwitcher({
           size="sm"
         />
       ),
-      badge: needs_sign_in
-        ? { label: t("auth.session_expired_tag"), muted: true }
-        : acc.id === default_account_id
-          ? { label: t("auth.default_account") }
-          : null,
+      badge: label.awaiting_review
+        ? { label: t("shared_mailboxes.awaiting_confirmation"), muted: true }
+        : label.unverified
+          ? { label: t("shared_mailboxes.access_unverified_tag"), muted: true }
+          : needs_sign_in
+            ? { label: t("auth.session_expired_tag"), muted: true }
+            : acc.id === default_account_id
+              ? { label: t("auth.default_account") }
+              : null,
     };
   });
 
