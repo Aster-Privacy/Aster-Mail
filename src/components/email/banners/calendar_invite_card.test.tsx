@@ -95,6 +95,15 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
   ),
 }));
 
+const is_own_sealed_attachment = vi.fn(
+  async (_row: unknown, _session_key: string) => true,
+);
+
+vi.mock("@/services/crypto/own_sealed_attachment_meta", () => ({
+  is_own_sealed_attachment: (row: unknown, session_key: string) =>
+    is_own_sealed_attachment(row, session_key),
+}));
+
 let calendar_on = true;
 
 vi.mock("@/services/calendar/calendar_availability", () => ({
@@ -826,6 +835,49 @@ describe("CalendarInviteCard", () => {
     expect(
       view.querySelector('[data-testid="calendar-invite-unverified"]'),
     ).not.toBeNull();
+  });
+
+  it("warns on a sealed sent copy whose invite file the client did not seal", async () => {
+    stored_as_sent();
+    is_own_sealed_attachment.mockResolvedValueOnce(false);
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(self_request("uid-42"))}
+        email_id="mail-42"
+        sender_email="me@example.com"
+        sent_encryption_scope="internal"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+    expect(is_own_sealed_attachment).toHaveBeenCalledWith(
+      expect.objectContaining({ mail_item_id: "mail-42", seq_num: 0 }),
+      "session",
+    );
+  });
+
+  it("checks the invite file seal against the key that opened it", async () => {
+    stored_as_sent();
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(self_request("uid-43"))}
+        email_id="mail-43"
+        sender_email="me@example.com"
+        sent_encryption_scope="internal"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).toBeNull();
+    expect(is_own_sealed_attachment).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mail_item_id: "mail-43" }),
+      "session",
+    );
   });
 
   it("ignores a sent encryption scope that is not a known value", async () => {
