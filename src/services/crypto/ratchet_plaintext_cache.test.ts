@@ -73,7 +73,7 @@ import {
   mark_unconfirmed_sender_plaintext,
 } from "./ratchet_verification_status";
 import { bind_delivery } from "./delivery_log";
-import { encrypted_get } from "./encrypted_storage";
+import { encrypted_get, encrypted_set } from "./encrypted_storage";
 
 import { scoped_storage_name } from "@/services/crypto/storage_key_names";
 
@@ -82,6 +82,10 @@ const DAY = 24 * HOUR;
 
 function cache_id(message_id: string): Promise<string> {
   return scoped_storage_name("ratchet_plaintext_", h.state.uid, message_id);
+}
+
+function seen_id(message_id: string): Promise<string> {
+  return cache_id(JSON.stringify(["seen", message_id]));
 }
 
 describe("ratchet plaintext cache durability", () => {
@@ -707,6 +711,7 @@ describe("ratchet plaintext cache unverified entries", () => {
       if (stamp === undefined)
         delete (value as { stored_at?: unknown }).stored_at;
       h.store.set(id, value);
+      h.store.delete(await seen_id(message_id));
     }
 
     await set_cached_ratchet_plaintext("k5", "real body", false, ALICE);
@@ -746,6 +751,7 @@ describe("ratchet plaintext cache unverified entries", () => {
 
     delete (broken as { first_seen?: unknown }).first_seen;
     h.store.set(id, broken);
+    h.store.delete(await seen_id("k1"));
 
     at(START + 10 * DAY);
     await set_cached_ratchet_plaintext("k1", "second body", true, ALICE);
@@ -901,5 +907,199 @@ describe("ratchet plaintext cache unverified entries", () => {
     await set_cached_ratchet_plaintext("k1", "lane body", true, ALICE);
 
     expect(h.store.get(id)).toEqual(real);
+  });
+});
+
+describe("ratchet plaintext cache bindings and first sight", () => {
+  const ALICE = { sender: "alice@astermail.org", conversation_id: "conv-a" };
+  const MALLORY = {
+    sender: "mallory@astermail.org",
+    conversation_id: "conv-m",
+  };
+  const START = 1_000_000_000_000;
+
+  function at(time: number): void {
+    vi.spyOn(Date, "now").mockReturnValue(time);
+  }
+
+  function older_tab_rewrite(id: string, plaintext: string): void {
+    const entry = h.store.get(id) as Record<string, unknown>;
+
+    h.store.set(id, {
+      plaintext,
+      stored_at: Date.now(),
+      unauthenticated: true,
+      sender: entry.sender,
+      conversation_id: entry.conversation_id,
+    });
+  }
+
+  beforeEach(() => {
+    h.store.clear();
+    h.state.uid = "acct-a";
+    clear_ratchet_verification_status();
+    at(START);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("never carries an older entry's opening or keys into a write from the sender it was handed to", async () => {
+    const id = await cache_id("k1");
+
+    h.store.set(id, {
+      plaintext: "older body",
+      stored_at: START,
+      sent_at: START - 30 * DAY,
+      account_unbound: true,
+      sender_identity_key: "older-key",
+      delivery: "older-delivery",
+    });
+
+    expect(await get_cached_ratchet_plaintext("k1", MALLORY)).toBe(
+      "older body",
+    );
+    expect(await read_cached_opening("k1", MALLORY)).toMatchObject({
+      sent_at: undefined,
+    });
+
+    await set_cached_ratchet_plaintext(
+      "k1",
+      "mallory body",
+      false,
+      MALLORY,
+      false,
+      undefined,
+      { account_unbound: true, sent_at: START },
+    );
+
+    expect(await read_cached_opening("k1", MALLORY)).toEqual({
+      downgraded: false,
+      account_unbound: true,
+      sent_at: START,
+    });
+    expect(await get_cached_ratchet_sender_key("k1", MALLORY)).toBeNull();
+    expect(await get_cached_ratchet_delivery("k1", MALLORY)).toBeNull();
+  });
+
+  it("keeps an entry handed to a sender unverified even without its unauthenticated mark", async () => {
+    const id = await cache_id("k1");
+
+    h.store.set(id, { plaintext: "older body", stored_at: START });
+    await get_cached_ratchet_plaintext("k1", MALLORY);
+
+    const claimed = { ...(h.store.get(id) as object) };
+
+    delete (claimed as { unauthenticated?: boolean }).unauthenticated;
+    h.store.set(id, claimed);
+    clear_ratchet_verification_status();
+
+    expect(await get_authenticated_ratchet_plaintext("k1", MALLORY)).toBeNull();
+    expect(await get_cached_ratchet_plaintext("k1", MALLORY)).toBe(
+      "older body",
+    );
+    expect(is_unauthenticated_plaintext("older body", "k1")).toBe(true);
+    expect(is_trusted_ratchet_plaintext("older body", "k1")).toBe(false);
+  });
+
+  it("never inherits a sender key from an entry without a sender", async () => {
+    h.store.set(await cache_id("k1"), {
+      plaintext: "older body",
+      stored_at: START,
+      sender_identity_key: "older-key",
+    });
+
+    await set_cached_ratchet_plaintext("k1", "escrow body", false, ALICE);
+
+    expect(await get_cached_ratchet_sender_key("k1", ALICE)).toBeNull();
+    expect(h.store.get(await cache_id("k1"))).not.toHaveProperty(
+      "sender_identity_key",
+    );
+  });
+
+  it("expires unverified text on time even when an older tab keeps rewriting it", async () => {
+    const id = await cache_id("k1");
+
+    await set_cached_ratchet_plaintext("k1", "escrow body", true, ALICE);
+
+    for (let day = 80; day <= 160; day += 80) {
+      at(START + day * DAY);
+      older_tab_rewrite(id, "escrow body");
+    }
+
+    at(START + 170 * DAY);
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBeNull();
+    expect(h.store.has(id)).toBe(false);
+    expect(h.store.has(await seen_id("k1"))).toBe(false);
+  });
+
+  it("keeps the first sight of text an older tab wrote once a read has seen it", async () => {
+    const id = await cache_id("k1");
+
+    h.store.set(id, {
+      plaintext: "escrow body",
+      stored_at: START,
+      unauthenticated: true,
+      sender: ALICE.sender,
+      conversation_id: ALICE.conversation_id,
+    });
+
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("escrow body");
+
+    for (let day = 30; day <= 90; day += 30) {
+      at(START + day * DAY);
+      older_tab_rewrite(id, "escrow body");
+      await set_cached_ratchet_plaintext("k1", "escrow body", true, ALICE);
+    }
+
+    at(START + 91 * DAY);
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBeNull();
+  });
+
+  it("records first sight once and drops it when authenticated text arrives", async () => {
+    await set_cached_ratchet_plaintext("k1", "lane body", true, ALICE);
+    const seen = await seen_id("k1");
+
+    expect(h.store.has(seen)).toBe(true);
+
+    const writes = vi.mocked(encrypted_set).mock.calls.length;
+
+    for (let day = 1; day <= 10; day += 1) {
+      at(START + day * DAY);
+      expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("lane body");
+    }
+
+    expect(vi.mocked(encrypted_set).mock.calls.length).toBe(writes);
+
+    await set_cached_ratchet_plaintext("k1", "real body", false, ALICE);
+
+    expect(h.store.has(seen)).toBe(false);
+    expect(await get_authenticated_ratchet_plaintext("k1", ALICE)).toBe(
+      "real body",
+    );
+  });
+
+  it("keeps the downgrade mark when another write lands during the swap", async () => {
+    await set_cached_ratchet_plaintext("k1", "body", false, ALICE, false, "k", {
+      account_unbound: true,
+      sent_at: START,
+    });
+    const id = await cache_id("k1");
+    const concurrent = { ...(h.store.get(id) as object), stored_at: START + 1 };
+
+    vi.mocked(encrypted_get).mockImplementationOnce(async (key: string) => {
+      const before = h.store.get(key);
+
+      h.store.set(id, concurrent);
+
+      return before === undefined ? null : JSON.parse(JSON.stringify(before));
+    });
+    await mark_cached_downgraded("k1", ALICE);
+
+    expect(h.store.get(id)).toMatchObject({
+      stored_at: START + 1,
+      downgraded: true,
+    });
   });
 });
