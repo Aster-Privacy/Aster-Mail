@@ -23,8 +23,10 @@ import {
   clear_attachment_keys,
   is_attachment_row_listed,
   is_manifest_listed_row,
+  is_sealed_manifest_row,
   register_attachment_entry,
   register_envelope_attachment_keys,
+  register_sealed_attachment_manifest,
 } from "./inbound_attachment_keys";
 
 beforeEach(() => {
@@ -55,5 +57,37 @@ describe("manifest listed attachment rows", () => {
     expect(is_attachment_row_listed("mail_1", 0)).toBe(true);
     expect(is_manifest_listed_row("mail_1", 0)).toBe(false);
     expect(is_manifest_listed_row("mail_2", 0)).toBe(false);
+  });
+});
+
+describe("sealed manifest attachment rows", () => {
+  it("refuses a row only the delivered key list names", () => {
+    register_envelope_attachment_keys("mail_1", {
+      attachment_keys: [{ seq: 0, key: "key_zero" }],
+    });
+
+    expect(is_manifest_listed_row("mail_1", 0)).toBe(true);
+    expect(is_sealed_manifest_row("mail_1", 0)).toBe(false);
+  });
+
+  it("accepts a row the sealed manifest names", () => {
+    register_envelope_attachment_keys("mail_1", {
+      attachment_keys: [{ seq: 0, key: "key_zero" }],
+    });
+    register_sealed_attachment_manifest("mail_1", [
+      { seq: 0, key: "key_sealed" },
+    ]);
+
+    expect(is_sealed_manifest_row("mail_1", 0)).toBe(true);
+    expect(is_sealed_manifest_row("mail_1", 1)).toBe(false);
+  });
+
+  it("refuses rows again once the sealed manifest is gone", () => {
+    register_sealed_attachment_manifest("mail_1", [
+      { seq: 0, key: "key_sealed" },
+    ]);
+    register_sealed_attachment_manifest("mail_1", undefined);
+
+    expect(is_sealed_manifest_row("mail_1", 0)).toBe(false);
   });
 });

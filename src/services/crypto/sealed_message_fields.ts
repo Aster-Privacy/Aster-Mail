@@ -69,10 +69,12 @@ export function sealed_timestamp(
 export function without_reply_to<Header extends { name: string }>(
   raw_headers: Header[] | undefined,
 ): Header[] | undefined {
-  if (!raw_headers) return raw_headers;
+  if (!Array.isArray(raw_headers)) return undefined;
 
   return raw_headers.filter(
-    (header) => header.name.trim().toLowerCase() !== "reply-to",
+    (header) =>
+      typeof header?.name === "string" &&
+      header.name.trim().toLowerCase() !== "reply-to",
   );
 }
 

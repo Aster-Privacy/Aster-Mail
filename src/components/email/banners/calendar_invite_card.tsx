@@ -57,7 +57,10 @@ import { get_mail_item } from "@/services/api/mail";
 import { as_sent_encryption_scope } from "@/services/crypto/sent_encryption_evidence";
 import { is_own_sealed_attachment } from "@/services/crypto/own_sealed_attachment_meta";
 import { bound_sender_identity } from "@/services/crypto/sender_identity_binding";
-import { is_manifest_listed_row } from "@/services/crypto/inbound_attachment_keys";
+import {
+  is_manifest_listed_row,
+  is_sealed_manifest_row,
+} from "@/services/crypto/inbound_attachment_keys";
 import { use_attachment_keys_version } from "@/hooks/use_attachment_keys_version";
 import {
   live_sender_identity_reader,
@@ -333,6 +336,7 @@ export function CalendarInviteCard({
   const [provenance, set_provenance] = useState(UNTRUSTED_PROVENANCE);
   const [is_own_copy, set_is_own_copy] = useState(false);
   const [invite_seq, set_invite_seq] = useState<number | null>(null);
+  const [sealed_row_required, set_sealed_row_required] = useState(true);
   const [calendar_ok, set_calendar_ok] = useState(false);
   const [stored_answer, set_stored_answer] = useState<InviteAnswer | null>(
     null,
@@ -358,7 +362,10 @@ export function CalendarInviteCard({
   );
   use_attachment_keys_version(email_id);
   const manifest_listed =
-    invite_seq !== null && is_manifest_listed_row(email_id, invite_seq);
+    invite_seq !== null &&
+    (sealed_row_required
+      ? is_sealed_manifest_row(email_id, invite_seq)
+      : is_manifest_listed_row(email_id, invite_seq));
   const sender_trusted =
     provenance.trusted && !identity_notice && manifest_listed;
   const proven_own_copy =
@@ -377,6 +384,7 @@ export function CalendarInviteCard({
     set_provenance(UNTRUSTED_PROVENANCE);
     set_is_own_copy(false);
     set_invite_seq(null);
+    set_sealed_row_required(true);
     set_calendar_ok(false);
     set_stored_answer(null);
     set_optimistic(null);
@@ -434,17 +442,15 @@ export function CalendarInviteCard({
         return;
       }
 
+      const bound_identity = bound_sender_identity({
+        id: email_id,
+        sender_email,
+        sender_identity_digest,
+      });
+
       set_message(parsed);
-      set_provenance(
-        mail_item_provenance(
-          item,
-          bound_sender_identity({
-            id: email_id,
-            sender_email,
-            sender_identity_digest,
-          }),
-        ),
-      );
+      set_provenance(mail_item_provenance(item, bound_identity));
+      set_sealed_row_required(bound_identity === "verified");
       set_invite_seq(attached.seq);
       set_is_own_copy(item?.item_type === "sent" && attached.own_sealed);
       set_calendar_ok(available);

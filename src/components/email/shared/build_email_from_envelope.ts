@@ -37,7 +37,10 @@ import {
   is_ratchet_end_to_end_body,
   is_ratchet_verified_body,
 } from "@/utils/email_crypto";
-import { is_pending_decrypt_body } from "@/utils/undecryptable_body";
+import {
+  is_pending_decrypt_body,
+  RATCHET_UNDECRYPTABLE_SENTINEL,
+} from "@/utils/undecryptable_body";
 import { detect_unsubscribe_info } from "@/utils/unsubscribe_detector";
 import { resolve_forwarding_display } from "@/utils/forwarding_alias";
 import { build_body_preview } from "@/utils/preview_text";
@@ -62,7 +65,11 @@ import {
   sender_identity_field,
   type SenderIdentityNoticeKind,
 } from "@/components/email/shared/sender_identity_carry";
-import { sender_identity_digest } from "@/services/crypto/sender_identity_binding";
+import { normalize_envelope_headers } from "@/services/crypto/envelope_normalize";
+import {
+  forget_message_sender_identity,
+  sender_identity_digest,
+} from "@/services/crypto/sender_identity_binding";
 
 export interface ProcessedEnvelope {
   body_text: string;
@@ -103,6 +110,20 @@ export function raw_envelope_body(
   envelope: DecryptedEnvelope,
   message_id?: string,
 ): ProcessedEnvelope {
+  const raw_text = envelope?.body_text ?? envelope?.text_body;
+
+  if (typeof raw_text === "string" && is_ratchet_envelope(raw_text)) {
+    forget_message_sender_identity(message_id);
+
+    return {
+      body_text: RATCHET_UNDECRYPTABLE_SENTINEL,
+      safe_html: undefined,
+      unsubscribe_info: undefined,
+      e2e_verified: false,
+      e2e_sender_bound: false,
+    };
+  }
+
   return {
     body_text:
       as_displayable(envelope?.body_text) ??
@@ -129,6 +150,8 @@ export async function process_envelope_body(
   origin?: MailOrigin,
 ): Promise<ProcessedEnvelope> {
   try {
+    envelope.raw_headers = normalize_envelope_headers(envelope.raw_headers);
+
     return await resolve_envelope_body(
       envelope,
       user_email,
@@ -142,6 +165,7 @@ export async function process_envelope_body(
       "components/email/shared/build_email_from_envelope:process",
       caught,
     );
+    forget_message_sender_identity(message_id);
 
     return raw_envelope_body(envelope, message_id);
   }

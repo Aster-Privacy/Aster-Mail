@@ -28,6 +28,7 @@ const {
   bind_message_sender_identity,
   bound_sender_identity,
   clear_sender_identity_bindings,
+  forget_sender_identity_on_failure,
   sender_identity_digest,
   with_sender_binding,
 } = await import("./sender_identity_binding");
@@ -140,5 +141,32 @@ describe("sender identity binding", () => {
     expect(
       bound_sender_identity(shown("item-1", friend, first_body)),
     ).toBe(null);
+  });
+
+  it("drops the verified result when building the shown message fails", async () => {
+    bind_message_sender_identity("item-1", friend, first_body);
+    record_message_sender_identity("item-1", "verified");
+
+    await expect(
+      forget_sender_identity_on_failure("item-1", async () => {
+        throw new Error("build failed");
+      }),
+    ).rejects.toThrow("build failed");
+    expect(get_message_sender_identity("item-1")).toBe(null);
+    expect(bound_sender_identity(shown("item-1", friend, first_body))).toBe(
+      null,
+    );
+  });
+
+  it("keeps the verified result when building the shown message succeeds", async () => {
+    bind_message_sender_identity("item-1", friend, first_body);
+    record_message_sender_identity("item-1", "verified");
+
+    await expect(
+      forget_sender_identity_on_failure("item-1", async () => "built"),
+    ).resolves.toBe("built");
+    expect(bound_sender_identity(shown("item-1", friend, first_body))).toBe(
+      "verified",
+    );
   });
 });

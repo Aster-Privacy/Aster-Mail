@@ -123,6 +123,18 @@ export async function with_sender_binding<T>(
   }
 }
 
+export async function forget_sender_identity_on_failure<T>(
+  message_id: string | undefined,
+  run: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await run();
+  } catch (caught) {
+    forget_message_sender_identity(message_id);
+    throw caught;
+  }
+}
+
 export interface BoundIdentitySource {
   id?: unknown;
   sender_email?: string | null;

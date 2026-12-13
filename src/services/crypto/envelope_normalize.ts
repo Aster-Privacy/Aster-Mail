@@ -56,3 +56,23 @@ export function normalize_envelope_recipients(
 
   return result;
 }
+
+export function normalize_envelope_headers(
+  headers: unknown,
+): { name: string; value: string }[] | undefined {
+  if (!Array.isArray(headers)) return undefined;
+
+  return headers.filter(
+    (header): header is { name: string; value: string } =>
+      typeof header === "object" &&
+      header !== null &&
+      typeof header.name === "string" &&
+      typeof header.value === "string",
+  );
+}
+
+export function normalize_raw_headers(record: Record<string, unknown>): void {
+  if (!("raw_headers" in record)) return;
+
+  record.raw_headers = normalize_envelope_headers(record.raw_headers);
+}

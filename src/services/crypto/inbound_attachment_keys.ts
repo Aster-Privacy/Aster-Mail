@@ -517,6 +517,13 @@ export const is_manifest_listed_row = (
   listed_items.has(mail_item_id) &&
   current_entry(mail_item_id, seq) !== undefined;
 
+export const is_sealed_manifest_row = (
+  mail_item_id: string,
+  seq: number,
+): boolean =>
+  sealed_items.has(mail_item_id) &&
+  current_entry(mail_item_id, seq)?.sealed === true;
+
 export const listed_attachment_rows = <
   Row extends { mail_item_id: string; seq_num: number },
 >(

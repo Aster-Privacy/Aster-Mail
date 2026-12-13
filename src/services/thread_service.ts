@@ -94,6 +94,7 @@ import {
 } from "@/services/crypto/decrypt_readiness";
 import {
   forget_message_sender_identity,
+  forget_sender_identity_on_failure,
   sender_identity_digest,
   with_sender_binding,
 } from "@/services/crypto/sender_identity_binding";
@@ -704,7 +705,10 @@ export async function fetch_and_decrypt_thread_messages(
             thread_token,
             cache_user,
             async () => {
-              const decoded = await decode_thread_envelope(msg, our_email);
+              const decoded = await forget_sender_identity_on_failure(
+                msg.id,
+                () => decode_thread_envelope(msg, our_email),
+              );
 
               if (!decoded.cacheable) complete = false;
 
@@ -875,7 +879,7 @@ export async function fetch_and_decrypt_virtual_group(
     response.data.items.filter((item) => !item.is_spam && !item.is_reaction),
   );
 
-  const decrypt_promises = visible_items.map(async (item) => {
+  const decrypt_item = async (item: (typeof visible_items)[number]) => {
     const payload_unavailable = item.payload_unavailable === true;
     const [envelope, decrypted_metadata] = await Promise.all([
       payload_unavailable
@@ -957,9 +961,7 @@ export async function fetch_and_decrypt_virtual_group(
     let pgp_sender_verification: SenderVerificationStatus | undefined;
     let pgp_content_tag: string | undefined;
 
-    const ratchet_env = our_email
-      ? parse_ratchet_envelope(body_content)
-      : null;
+    const ratchet_env = our_email ? parse_ratchet_envelope(body_content) : null;
     const identity_digest = ratchet_env
       ? sender_identity_digest(body_content)
       : undefined;
@@ -1140,7 +1142,11 @@ export async function fetch_and_decrypt_virtual_group(
       dkim_result: item.dkim_result,
       dmarc_result: item.dmarc_result,
     };
-  });
+  };
+
+  const decrypt_promises = visible_items.map((item) =>
+    forget_sender_identity_on_failure(item.id, () => decrypt_item(item)),
+  );
 
   const decrypted = await Promise.all(decrypt_promises);
   const results = decrypted.filter(

@@ -107,12 +107,14 @@ vi.mock("@/services/crypto/own_sealed_attachment_meta", () => ({
 }));
 
 let row_listed = true;
+let row_sealed = true;
 
 vi.mock("@/services/crypto/inbound_attachment_keys", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/inbound_attachment_keys")
   >()),
   is_manifest_listed_row: () => row_listed,
+  is_sealed_manifest_row: () => row_sealed,
 }));
 
 let calendar_on = true;
@@ -294,6 +296,7 @@ async function tap(button: HTMLButtonElement): Promise<void> {
 beforeEach(() => {
   attached_ics = "";
   row_listed = true;
+  row_sealed = true;
   calendar_on = true;
   answers.clear();
   cached_meta.clear();
@@ -827,6 +830,63 @@ describe("CalendarInviteCard", () => {
     );
 
     expect(mail_item_provenance).toHaveBeenCalledWith(item, "verified");
+  });
+
+  it("treats a checked invite file the sealed key list does not name as unverified", async () => {
+    const raw = '{"type":"double_ratchet","header":"d","ciphertext":"d"}';
+
+    row_sealed = false;
+    bind_message_sender_identity("mail-44", "olivia@example.com", raw);
+    record_message_sender_identity("mail-44", "verified");
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-44"))}
+        email_id="mail-44"
+        sender_email="olivia@example.com"
+        sender_identity_digest={sender_identity_digest(raw)}
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).not.toBeNull();
+  });
+
+  it("trusts a checked invite file the sealed key list names", async () => {
+    const raw = '{"type":"double_ratchet","header":"e","ciphertext":"e"}';
+
+    row_listed = false;
+    bind_message_sender_identity("mail-45", "olivia@example.com", raw);
+    record_message_sender_identity("mail-45", "verified");
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-45"))}
+        email_id="mail-45"
+        sender_email="olivia@example.com"
+        sender_identity_digest={sender_identity_digest(raw)}
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).toBeNull();
+  });
+
+  it("keeps the delivered key list for a sender checked by the server", async () => {
+    row_sealed = false;
+
+    const view = await render(
+      <CalendarInviteCard
+        {...attached(request("uid-46"))}
+        email_id="mail-46"
+      />,
+    );
+
+    expect(
+      view.querySelector('[data-testid="calendar-invite-unverified"]'),
+    ).toBeNull();
   });
 
   it("keeps a trusted sender without a sender identity record", async () => {

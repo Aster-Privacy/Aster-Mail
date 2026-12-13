@@ -81,7 +81,10 @@ import {
   is_untrusted_ratchet_body,
   sender_identity_field,
 } from "@/components/email/shared/sender_identity_carry";
-import { sender_identity_digest } from "@/services/crypto/sender_identity_binding";
+import {
+  forget_message_sender_identity,
+  sender_identity_digest,
+} from "@/services/crypto/sender_identity_binding";
 import {
   sanitize_html,
   sanitize_preview_html,
@@ -1000,6 +1003,7 @@ export async function preload_email_detail(
       if (cid_resolved) entry.cid_resolved = cid_resolved;
     } catch (caught) {
       ignore_error("components/email/hooks/preload_cache:task", caught);
+      forget_message_sender_identity(target_id);
     } finally {
       if (preload_in_flight.get(target_id) === task) {
         release_speculative_preload(target_id);
