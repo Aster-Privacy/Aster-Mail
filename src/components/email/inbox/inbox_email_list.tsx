@@ -795,7 +795,7 @@ export function EmailList({
             )}
 
             {date_groups && on_toggle_date_group
-              ? date_groups.map((group) => {
+              ? date_groups.map((group, group_index) => {
                   const collapsed =
                     collapsed_date_groups?.has(group.key) === true;
 
@@ -805,6 +805,9 @@ export function EmailList({
                         avatar_slot_px={date_group_avatar_slot_px}
                         collapsed={collapsed}
                         group={group.key}
+                        is_first={
+                          group_index === 0 && pinned_emails.length === 0
+                        }
                         variant="desktop"
                         on_toggle={on_toggle_date_group}
                       />

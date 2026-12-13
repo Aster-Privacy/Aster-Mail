@@ -85,8 +85,23 @@ describe("MailDateGroupHeader", () => {
     expect(classes(render({ variant: "mobile" }))).toContain("h-9");
   });
 
-  it("has no borders and no background tint", () => {
-    const header = render();
+  it("sits on the read row surface with the row divider on desktop", () => {
+    const header = render({ variant: "desktop" });
+
+    expect(classes(header)).toContain("mail_date_group_header");
+    expect(classes(header)).toContain("border-t");
+    expect(classes(header)).toContain("border-edge-secondary");
+    expect(classes(header)).not.toContain("bg-transparent");
+  });
+
+  it("drops the divider when it is the first row of the list", () => {
+    const header = render({ variant: "desktop", is_first: true });
+
+    expect(classes(header)).toContain("border-t-transparent");
+  });
+
+  it("keeps the mobile header borderless on the list background", () => {
+    const header = render({ variant: "mobile" });
 
     expect(classes(header).filter((c) => /^border/.test(c))).toEqual([]);
     expect(classes(header)).toContain("bg-transparent");

@@ -3813,6 +3813,15 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
   );
 }
 
+.mail_date_group_header {
+  background-color: color-mix(
+    in srgb,
+    var(--bg-secondary, var(--bg-primary)) 55%,
+    var(--bg-primary)
+  );
+}
+
+.mail_date_group_header:hover,
 .mail_row_unread:hover,
 .mail_row_read:hover {
   background-color: var(--bg-hover, var(--bg-secondary, var(--bg-primary)));

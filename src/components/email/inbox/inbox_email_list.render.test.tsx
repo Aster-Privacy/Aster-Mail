@@ -409,16 +409,23 @@ describe("EmailList date headers", () => {
     expect(toggled).toEqual(["today"]);
   });
 
-  it("draws no divider above or below a header", () => {
+  it("draws one row divider above each header and none below it", () => {
     render_grouped([]);
 
     const row = (id: string) =>
       container!.querySelector<HTMLElement>(
         `[data-row-email-id="${id}"] .mail_row`,
       )!;
+    const headers = Array.from(
+      container!.querySelectorAll<HTMLElement>("[data-date-group]"),
+    );
 
-    for (const header of container!.querySelectorAll("[data-date-group]")) {
-      expect(header.className).not.toMatch(/(^|\s)border(-[tb])?(\s|$)/);
+    expect(headers.length).toBeGreaterThan(1);
+    expect(headers[0].className).toContain("border-t-transparent");
+    for (const header of headers.slice(1)) {
+      expect(header.className).toContain("border-edge-secondary");
+      expect(header.className).not.toContain("border-t-transparent");
+      expect(header.className).not.toMatch(/(^|\s)border-b(\s|$)/);
     }
     expect(row("a").className).toContain("border-t-transparent");
     expect(row("c").className).toContain("border-t-transparent");

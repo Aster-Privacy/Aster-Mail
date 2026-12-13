@@ -37,8 +37,8 @@ export const MAIL_DATE_GROUP_CHEVRON_PX = 14;
 export const MAIL_DATE_GROUP_NO_AVATAR_GAP_PX = 8;
 
 const VARIANT_ROW_CLASS: Record<MailDateGroupHeaderVariant, string> = {
-  desktop: "h-8 px-3 sm:px-4",
-  mobile: "h-9 px-4",
+  desktop: "mail_date_group_header h-8 px-3 sm:px-4 border-t border-edge-secondary",
+  mobile: "h-9 px-4 bg-transparent hover:bg-surf-hover",
 };
 
 const VARIANT_AVATAR_GAP_CLASS: Record<MailDateGroupHeaderVariant, string> = {
@@ -52,6 +52,7 @@ interface MailDateGroupHeaderProps {
   on_toggle: (group: MailDateGroupKey) => void;
   variant?: MailDateGroupHeaderVariant;
   avatar_slot_px?: number | null;
+  is_first?: boolean;
   class_name?: string;
 }
 
@@ -88,6 +89,7 @@ export function MailDateGroupHeader({
   on_toggle,
   variant = "desktop",
   avatar_slot_px = null,
+  is_first = false,
   class_name,
 }: MailDateGroupHeaderProps): React.ReactElement {
   const { t } = use_i18n();
@@ -98,8 +100,9 @@ export function MailDateGroupHeader({
     <button
       aria-expanded={!collapsed}
       className={cn(
-        "flex w-full shrink-0 items-center bg-transparent text-start text-txt-secondary transition-colors hover:bg-surf-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40",
+        "flex w-full shrink-0 items-center text-start text-txt-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40",
         VARIANT_ROW_CLASS[variant],
+        is_first && "border-t-transparent",
         has_avatar_column ? VARIANT_AVATAR_GAP_CLASS[variant] : "gap-2",
         class_name,
       )}
