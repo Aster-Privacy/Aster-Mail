@@ -18,11 +18,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { useSyncExternalStore } from "react";
+
 import {
+  has_sender_identity_doubt,
   is_official_address,
   is_official_sender,
   type SenderTrustSource,
 } from "@/lib/utils";
+import {
+  get_message_sender_identity,
+  subscribe_message_sender_identity,
+} from "@/services/crypto/ratchet_verification_status";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   Popover,
@@ -45,9 +52,22 @@ export function OfficialBadge({
 }: OfficialBadgeProps) {
   const { t } = use_i18n();
 
+  const message_id = (sender as { id?: unknown }).id;
+  const checked_identity = useSyncExternalStore(
+    subscribe_message_sender_identity,
+    () =>
+      typeof message_id === "string" && message_id
+        ? get_message_sender_identity(message_id)
+        : null,
+  );
   const earned = address_only
     ? is_official_address(sender.sender_email)
-    : is_official_sender(sender);
+    : is_official_sender({
+        ...sender,
+        sender_identity: has_sender_identity_doubt(sender)
+          ? sender.sender_identity
+          : checked_identity,
+      });
 
   if (!earned) return null;
 

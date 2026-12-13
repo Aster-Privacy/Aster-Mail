@@ -28,7 +28,11 @@ import {
   trust_source_for_display,
 } from "@/lib/utils";
 
-const proven_system = { system_origin: true, is_external: false };
+const proven_system = {
+  system_origin: true,
+  is_external: false,
+  sender_identity: "verified",
+};
 const proven_human = {
   is_external: false,
   sender_verification: "verified" as const,
@@ -143,6 +147,29 @@ describe("is_official_sender", () => {
     expect(
       is_official_sender({ sender_email: "hello@evil.com", ...proven_system }),
     ).toBe(false);
+  });
+
+  it("denies the badge for server system_origin without a client check", () => {
+    for (const sender_identity of [undefined, null, "unverified", "mismatch"]) {
+      expect(
+        is_official_sender({
+          sender_email: "security@astermail.org",
+          system_origin: true,
+          is_external: false,
+          sender_identity,
+        }),
+      ).toBe(false);
+    }
+  });
+
+  it("keeps the badge for internal mail whose signature the client verified", () => {
+    expect(
+      is_official_sender({
+        sender_email: "hello@astermail.org",
+        is_external: false,
+        sender_verification: "verified",
+      }),
+    ).toBe(true);
   });
 
   it("never trusts system_origin that arrives on an external message", () => {

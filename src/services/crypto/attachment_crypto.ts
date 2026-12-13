@@ -19,6 +19,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { Attachment } from "@/components/compose/compose_shared";
+import {
+  sent_attachment_fields,
+  type SentAttachmentOrigin,
+  type SentAttachmentSealing,
+} from "@/services/crypto/own_attachment_binding";
 
 import {
   encrypt_envelope_with_bytes,
@@ -89,6 +94,8 @@ export interface AttachmentMeta {
   content_id?: string;
   is_inline?: boolean;
   size_bytes?: number;
+  origin?: SentAttachmentOrigin;
+  binding?: string;
 }
 
 export interface ResolvedAttachmentMeta {
@@ -251,6 +258,7 @@ export async function encrypt_attachments_for_send(
   private_recipient_keys: Record<string, string[]> = {},
   sealed_copy_recipients: string[] | null = null,
   session_keys: Uint8Array[] | null = null,
+  sealing: SentAttachmentSealing = {},
 ): Promise<EncryptedAttachmentForSend[]> {
   if (session_keys && session_keys.length !== attachments.length) {
     throw new Error("attachment key plan does not match the attachments");
@@ -318,9 +326,13 @@ export async function encrypt_attachments_for_send(
 
       zero_uint8_array(raw_key);
 
+      const own_meta: AttachmentMeta = {
+        ...meta,
+        ...sent_attachment_fields(attachment, sealing),
+      };
       const sealed_meta = own_seal
         ? await seal_sent_envelope(
-            meta,
+            own_meta,
             own_seal.identity_key,
             own_seal.passphrase,
           )
@@ -328,14 +340,14 @@ export async function encrypt_attachments_for_send(
 
       const v2_meta =
         !sealed_meta && meta_kek
-          ? await seal_attachment_meta_v2(meta, meta_kek)
+          ? await seal_attachment_meta_v2(own_meta, meta_kek)
           : null;
 
       const sender_meta = sealed_meta
         ? { encrypted: sealed_meta.encrypted_envelope }
         : v2_meta
           ? { encrypted: v2_meta.encrypted_meta }
-          : await encrypt_envelope_with_bytes(meta, passphrase_bytes);
+          : await encrypt_envelope_with_bytes(own_meta, passphrase_bytes);
 
       const meta_nonce_placeholder = sealed_meta
         ? new Uint8Array(NONCE_LENGTH)

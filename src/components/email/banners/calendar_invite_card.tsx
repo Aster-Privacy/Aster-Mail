@@ -230,6 +230,7 @@ async function read_itip_from_attachments(
         const own_sealed = await is_own_sealed_attachment(
           record,
           meta.session_key,
+          email_id,
         ).catch(() => false);
 
         return { message, own_sealed };
@@ -1244,13 +1245,13 @@ export function CalendarInviteCard({
         has_organizer &&
         !can_respond &&
         !foreign_update && (
-        <>
-          <IslandDivider />
-          <div className="px-4 py-3 text-[12px] text-txt-muted">
-            {t("calendar.invite_card_organizer_self")}
-          </div>
-        </>
-      )}
+          <>
+            <IslandDivider />
+            <div className="px-4 py-3 text-[12px] text-txt-muted">
+              {t("calendar.invite_card_organizer_self")}
+            </div>
+          </>
+        )}
 
       {foreign_update && (
         <>

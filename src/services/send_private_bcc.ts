@@ -44,6 +44,7 @@ import {
 import { derive_own_public_key } from "@/utils/email_crypto";
 import { get_active_translations } from "@/lib/i18n/translations";
 import type { PostQuantumGrant } from "@/services/crypto/post_quantum_grant";
+import type { SentAttachmentSealing } from "@/services/crypto/own_attachment_binding";
 
 export interface PrivateBccEncryption extends EncryptionResult {
   recipient_bodies?: Record<string, string>;
@@ -401,6 +402,7 @@ export async function encrypt_attachments_with_private_bcc(
   session_keys: Uint8Array[] | null = null,
   sender_email: string = "",
   first_contacts: ReadonlySet<string> = new Set(),
+  sealing: SentAttachmentSealing = {},
 ): Promise<EncryptedAttachmentForSend[]> {
   const own_forms = await own_address_forms(sender_email);
   const hidden = hidden_internal_bcc(recipients);
@@ -442,6 +444,7 @@ export async function encrypt_attachments_with_private_bcc(
       sealed_private_keys,
       null,
       session_keys,
+      sealing,
     );
   }
 
@@ -485,5 +488,6 @@ export async function encrypt_attachments_with_private_bcc(
     private_keys,
     split_outside_copy ? shared_internal : null,
     session_keys,
+    sealing,
   );
 }

@@ -45,6 +45,7 @@ import {
 import { attachment_first_contacts } from "./unconfirmed_recipient_keys";
 import { read_self_addresses } from "./own_address_registry";
 import { create_sent_envelope } from "./send_queue_envelope";
+import { new_attachment_binding } from "./crypto/own_attachment_binding";
 import { build_sent_encryption_evidence } from "./crypto/sent_encryption_evidence";
 import { encrypt_with_ephemeral_key } from "./send_queue_ephemeral";
 import {
@@ -302,6 +303,8 @@ async function execute_send_with_plans(
     obscure_subject,
   });
 
+  const attachment_binding =
+    all_attachments.length > 0 ? new_attachment_binding() : undefined;
   const envelope_data = await create_sent_envelope(
     email,
     sender_email,
@@ -311,6 +314,7 @@ async function execute_send_with_plans(
       client_copies,
       internal_copy_is_encrypted,
     }),
+    attachment_binding,
   );
 
   let effective_thread_id = email.thread_id;
@@ -332,6 +336,7 @@ async function execute_send_with_plans(
       attachment_plan?.session_keys,
       sender_email,
       first_contacts,
+      { binding: attachment_binding },
     );
   }
 
@@ -431,10 +436,18 @@ async function create_attachment_with_retry(
 async function store_sent_copy_attachments(
   sent_copy_mail_item_id: string,
   attachments: Attachment[],
+  binding: string | undefined,
 ): Promise<void> {
   try {
-    const encrypted_sender_attachments =
-      await encrypt_attachments_for_send(attachments);
+    const encrypted_sender_attachments = await encrypt_attachments_for_send(
+      attachments,
+      undefined,
+      false,
+      {},
+      null,
+      null,
+      { binding },
+    );
 
     for (let i = 0; i < encrypted_sender_attachments.length; i++) {
       const att = encrypted_sender_attachments[i];
@@ -806,6 +819,8 @@ export async function execute_external_send(
     },
   };
 
+  const attachment_binding =
+    smtp_attachments.length > 0 ? new_attachment_binding() : undefined;
   const envelope_data = await create_sent_envelope(
     internal_email,
     sender_email,
@@ -817,6 +832,7 @@ export async function execute_external_send(
           internal_copy_is_encrypted: true,
         })
       : undefined,
+    attachment_binding,
   );
 
   let external_attachments;
@@ -909,6 +925,7 @@ export async function execute_external_send(
     void store_sent_copy_attachments(
       result.data.mail_item_id,
       smtp_attachments,
+      attachment_binding,
     );
   }
 

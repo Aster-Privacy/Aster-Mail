@@ -82,7 +82,6 @@ vi.mock("@/services/attachment_meta_cache", () => ({
   get_cached_attachment_meta: (id: string) => cached_meta.get(id) ?? null,
 }));
 
-
 vi.mock("@/services/crypto/attachment_crypto", () => ({
   decrypt_attachment_meta: vi.fn(async () => ({
     filename: "invite.ics",
@@ -96,12 +95,15 @@ vi.mock("@/services/crypto/attachment_crypto", () => ({
 }));
 
 const is_own_sealed_attachment = vi.fn(
-  async (_row: unknown, _session_key: string) => true,
+  async (_row: unknown, _session_key: string, _shown_item_id: string) => true,
 );
 
 vi.mock("@/services/crypto/own_sealed_attachment_meta", () => ({
-  is_own_sealed_attachment: (row: unknown, session_key: string) =>
-    is_own_sealed_attachment(row, session_key),
+  is_own_sealed_attachment: (
+    row: unknown,
+    session_key: string,
+    shown_item_id: string,
+  ) => is_own_sealed_attachment(row, session_key, shown_item_id),
 }));
 
 let calendar_on = true;
@@ -481,7 +483,9 @@ describe("CalendarInviteCard", () => {
   it("links only http and https meeting addresses", async () => {
     const safe = await render(
       <CalendarInviteCard
-        {...attached(request("uid-6", ["LOCATION:https://meet.example.com/abc-def"]))}
+        {...attached(
+          request("uid-6", ["LOCATION:https://meet.example.com/abc-def"]),
+        )}
         email_id="mail-6"
       />,
     );
@@ -606,9 +610,9 @@ describe("CalendarInviteCard", () => {
     try {
       const view = await render(
         <CalendarInviteCard
-          {...attached(request("uid-20", [
-            "LOCATION:https://meet.example.com/abc-def",
-          ]))}
+          {...attached(
+            request("uid-20", ["LOCATION:https://meet.example.com/abc-def"]),
+          )}
           email_id="mail-20"
         />,
       );
@@ -856,6 +860,7 @@ describe("CalendarInviteCard", () => {
     expect(is_own_sealed_attachment).toHaveBeenCalledWith(
       expect.objectContaining({ mail_item_id: "mail-42", seq_num: 0 }),
       "session",
+      "mail-42",
     );
   });
 
@@ -877,6 +882,7 @@ describe("CalendarInviteCard", () => {
     expect(is_own_sealed_attachment).toHaveBeenLastCalledWith(
       expect.objectContaining({ mail_item_id: "mail-43" }),
       "session",
+      "mail-43",
     );
   });
 

@@ -78,11 +78,15 @@ const { is_own_sealed_attachment, open_own_sealed_attachment_meta } =
   await import("./own_sealed_attachment_meta");
 const { decrypt_message_verified_with_any_key } =
   await import("./key_manager_pgp_messages");
+const { note_item_attachment_binding, reset_item_attachment_bindings } =
+  await import("./own_attachment_binding");
 
 const INVITE_META = {
   filename: "invite.ics",
   content_type: "text/calendar",
   session_key: "server-key",
+  origin: "own",
+  binding: "bound-1",
 };
 
 function b64(text: string): string {
@@ -107,13 +111,17 @@ describe("open_own_sealed_attachment_meta", () => {
     state.envelope_result = null;
     state.envelope_options = [];
     vi.mocked(decrypt_message_verified_with_any_key).mockClear();
+    reset_item_attachment_bindings();
+    note_item_attachment_binding("sent-1", { attachment_binding: "bound-1" });
   });
 
   it("refuses plaintext metadata the server could have written", async () => {
     const forged = row(b64(JSON.stringify(INVITE_META)));
 
     expect(await open_own_sealed_attachment_meta(forged)).toBeNull();
-    expect(await is_own_sealed_attachment(forged, "server-key")).toBe(false);
+    expect(await is_own_sealed_attachment(forged, "server-key", "sent-1")).toBe(
+      false,
+    );
   });
 
   it("refuses a row whose key comes from a listed manifest", async () => {
@@ -126,15 +134,19 @@ describe("open_own_sealed_attachment_meta", () => {
   it("accepts metadata sealed under the vault key", async () => {
     state.kek_text = JSON.stringify({ ...INVITE_META, session_key: "own" });
 
-    expect(await is_own_sealed_attachment(row("sealed"), "own")).toBe(true);
-    expect(await is_own_sealed_attachment(row("sealed"), "other")).toBe(false);
+    expect(await is_own_sealed_attachment(row("sealed"), "own", "sent-1")).toBe(
+      true,
+    );
+    expect(
+      await is_own_sealed_attachment(row("sealed"), "other", "sent-1"),
+    ).toBe(false);
   });
 
   it("accepts own-key PGP metadata only with a valid own signature", async () => {
     const armored = row(b64("-----BEGIN PGP MESSAGE-----\nxyz"));
 
     state.pgp_plaintext = JSON.stringify({ ...INVITE_META, session_key: "k" });
-    expect(await is_own_sealed_attachment(armored, "k")).toBe(true);
+    expect(await is_own_sealed_attachment(armored, "k", "sent-1")).toBe(true);
     expect(decrypt_message_verified_with_any_key).toHaveBeenCalledWith(
       expect.any(String),
       ["own-secret", "old-secret"],
@@ -143,17 +155,21 @@ describe("open_own_sealed_attachment_meta", () => {
     );
 
     state.verification = "unsigned";
-    expect(await is_own_sealed_attachment(armored, "k")).toBe(false);
+    expect(await is_own_sealed_attachment(armored, "k", "sent-1")).toBe(false);
 
     state.verification = "invalid";
-    expect(await is_own_sealed_attachment(armored, "k")).toBe(false);
+    expect(await is_own_sealed_attachment(armored, "k", "sent-1")).toBe(false);
   });
 
   it("opens passphrase envelopes without legacy keys", async () => {
     state.envelope_result = { ...INVITE_META, session_key: "pass-key" };
 
     expect(
-      await is_own_sealed_attachment(row(b64("\u0001binary")), "pass-key"),
+      await is_own_sealed_attachment(
+        row(b64("\u0001binary")),
+        "pass-key",
+        "sent-1",
+      ),
     ).toBe(true);
     expect(state.envelope_options).toEqual([{ allow_legacy_keys: false }]);
   });
@@ -162,6 +178,8 @@ describe("open_own_sealed_attachment_meta", () => {
     state.kek_text = JSON.stringify({ ...INVITE_META, session_key: "" });
 
     expect(await open_own_sealed_attachment_meta(row("sealed"))).toBeNull();
-    expect(await is_own_sealed_attachment(row("sealed"), "")).toBe(false);
+    expect(await is_own_sealed_attachment(row("sealed"), "", "sent-1")).toBe(
+      false,
+    );
   });
 });

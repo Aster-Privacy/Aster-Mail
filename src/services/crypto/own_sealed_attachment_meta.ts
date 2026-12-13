@@ -34,6 +34,7 @@ import { is_sealed_meta_nonce } from "./attachment_crypto";
 
 import { get_attachment_entry } from "@/services/crypto/inbound_attachment_keys";
 import { decrypt_legacy_ios_mail_envelope } from "@/services/crypto/legacy_ios_envelope";
+import { is_bound_own_meta } from "@/services/crypto/own_attachment_binding";
 
 export interface OwnSealedAttachmentRow {
   encrypted_meta: string;
@@ -177,10 +178,15 @@ export async function open_own_sealed_attachment_meta(
 export async function is_own_sealed_attachment(
   row: OwnSealedAttachmentRow,
   session_key: string,
+  shown_item_id: string,
 ): Promise<boolean> {
-  if (!session_key) return false;
+  if (!session_key || row.mail_item_id !== shown_item_id) return false;
 
   const sealed = await open_own_sealed_attachment_meta(row);
 
-  return sealed !== null && sealed.session_key === session_key;
+  return (
+    sealed !== null &&
+    sealed.session_key === session_key &&
+    is_bound_own_meta(sealed, shown_item_id)
+  );
 }
