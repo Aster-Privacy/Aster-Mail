@@ -708,17 +708,7 @@ export function EmailList({
   const first_row_id = (pinned_emails[0] ?? primary_emails[0])?.id;
   const last_row_id = (primary_emails.at(-1) ?? pinned_emails.at(-1))?.id;
   const grouped = Boolean(date_groups && on_toggle_date_group);
-  const group_first_row_ids = useMemo(
-    () =>
-      new Set(
-        grouped && date_groups
-          ? date_groups.flatMap((group) =>
-              group.items[0] ? [group.items[0].id] : [],
-            )
-          : [],
-      ),
-    [grouped, date_groups],
-  );
+  const first_row_under_header = grouped && pinned_emails.length === 0;
   const date_group_avatar_slot_px =
     show_profile_pictures !== false
       ? list_select_control_layout(
@@ -731,7 +721,8 @@ export function EmailList({
     <InboxEmailListItem
       attachment_previews={attachment_previews.get(email.id)}
       className={cn(
-        (email.id === first_row_id || group_first_row_ids.has(email.id)) &&
+        email.id === first_row_id &&
+          !first_row_under_header &&
           "border-t-transparent",
         email.id === last_row_id && "border-b",
       )}

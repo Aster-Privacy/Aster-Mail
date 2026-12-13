@@ -409,7 +409,7 @@ describe("EmailList date headers", () => {
     expect(toggled).toEqual(["today"]);
   });
 
-  it("draws one row divider above each header and none below it", () => {
+  it("draws a row divider above and below every header but the first", () => {
     render_grouped([]);
 
     const row = (id: string) =>
@@ -427,8 +427,8 @@ describe("EmailList date headers", () => {
       expect(header.className).not.toContain("border-t-transparent");
       expect(header.className).not.toMatch(/(^|\s)border-b(\s|$)/);
     }
-    expect(row("a").className).toContain("border-t-transparent");
-    expect(row("c").className).toContain("border-t-transparent");
+    expect(row("a").className).not.toContain("border-t-transparent");
+    expect(row("c").className).not.toContain("border-t-transparent");
     expect(row("b").className).not.toContain("border-t-transparent");
   });
 
