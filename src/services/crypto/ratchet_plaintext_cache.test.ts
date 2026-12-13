@@ -73,6 +73,8 @@ import {
   mark_unconfirmed_sender_plaintext,
 } from "./ratchet_verification_status";
 import { bind_delivery } from "./delivery_log";
+import { encrypted_get } from "./encrypted_storage";
+
 import { scoped_storage_name } from "@/services/crypto/storage_key_names";
 
 const HOUR = 60 * 60 * 1000;
@@ -216,16 +218,19 @@ describe("ratchet plaintext cache sender binding", () => {
     expect(await get_cached_ratchet_plaintext("k1", MALLORY)).toBeNull();
   });
 
-  it("treats an older entry without a sender as unverified and never binds it", async () => {
+  it("binds an older entry without a sender to its first reader as unverified", async () => {
     await set_cached_ratchet_plaintext("k1", "legacy body");
 
     expect(await get_cached_ratchet_plaintext("k1", MALLORY)).toBe(
       "legacy body",
     );
     expect(is_unauthenticated_plaintext("legacy body")).toBe(true);
-    expect(h.store.get(await cache_id("k1"))).not.toHaveProperty("sender");
-    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("legacy body");
-    expect(is_unauthenticated_plaintext("legacy body")).toBe(true);
+    expect(h.store.get(await cache_id("k1"))).toMatchObject({
+      sender: "mallory@astermail.org",
+      unauthenticated: true,
+    });
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBeNull();
+    expect(await get_authenticated_ratchet_plaintext("k1", MALLORY)).toBeNull();
   });
 
   it("lets an authenticated decrypt bind an older entry", async () => {
@@ -698,6 +703,7 @@ describe("ratchet plaintext cache unverified entries", () => {
       const id = await cache_id(message_id);
       const value = { ...(h.store.get(id) as object), stored_at: stamp };
 
+      delete (value as { first_seen?: unknown }).first_seen;
       if (stamp === undefined)
         delete (value as { stored_at?: unknown }).stored_at;
       h.store.set(id, value);
@@ -733,11 +739,13 @@ describe("ratchet plaintext cache unverified entries", () => {
   it("keeps the first age when unverified text is written over a broken age", async () => {
     await set_cached_ratchet_plaintext("k1", "first body", true, ALICE);
     const id = await cache_id("k1");
-
-    h.store.set(id, {
+    const broken = {
       ...(h.store.get(id) as object),
       stored_at: START + 1000 * DAY,
-    });
+    };
+
+    delete (broken as { first_seen?: unknown }).first_seen;
+    h.store.set(id, broken);
 
     at(START + 10 * DAY);
     await set_cached_ratchet_plaintext("k1", "second body", true, ALICE);
@@ -761,5 +769,137 @@ describe("ratchet plaintext cache unverified entries", () => {
     ).toBeNull();
     expect(await get_cached_ratchet_plaintext("k3")).toBe("older body");
     expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBe("lane body");
+  });
+
+  it("never reports a key or delivery from an older entry without a sender", async () => {
+    h.store.set(await cache_id("k1"), {
+      plaintext: "older body",
+      stored_at: START,
+      sender_identity_key: "older-key",
+      delivery: "older-delivery",
+    });
+
+    expect(await get_cached_ratchet_sender_key("k1", ALICE)).toBeNull();
+    expect(await get_cached_ratchet_delivery("k1", ALICE)).toBeNull();
+    expect(await get_cached_ratchet_delivery("k1")).toBeNull();
+  });
+
+  it("answers an authenticated read from the entry it checked", async () => {
+    await set_cached_ratchet_plaintext("k1", "real body", false, ALICE);
+    const id = await cache_id("k1");
+
+    vi.mocked(encrypted_get).mockImplementationOnce(async (key: string) => {
+      const value = h.store.get(key);
+
+      h.store.set(id, {
+        plaintext: "lane body",
+        stored_at: START,
+        unauthenticated: true,
+        sender: ALICE.sender,
+        conversation_id: ALICE.conversation_id,
+      });
+
+      return JSON.parse(JSON.stringify(value ?? null));
+    });
+
+    expect(await get_authenticated_ratchet_plaintext("k1", ALICE)).not.toBe(
+      "lane body",
+    );
+  });
+
+  it("keeps the first age of unverified text when an older tab refreshes it", async () => {
+    await set_cached_ratchet_plaintext("k1", "lane body", true, ALICE);
+    h.store.set(await cache_id("k2"), {
+      plaintext: "older lane body",
+      stored_at: START,
+      unauthenticated: true,
+      sender: ALICE.sender,
+      conversation_id: ALICE.conversation_id,
+    });
+
+    at(START + DAY);
+    expect(await get_cached_ratchet_plaintext("k2", ALICE)).toBe(
+      "older lane body",
+    );
+
+    at(START + 89 * DAY);
+
+    for (const message_id of ["k1", "k2"]) {
+      const id = await cache_id(message_id);
+
+      h.store.set(id, {
+        ...(h.store.get(id) as object),
+        stored_at: START + 89 * DAY,
+      });
+    }
+
+    at(START + 150 * DAY);
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBeNull();
+    expect(await get_cached_ratchet_plaintext("k2", ALICE)).toBeNull();
+  });
+
+  function land_during_first_read(id: string, value: object): void {
+    vi.mocked(encrypted_get).mockImplementationOnce(async (key: string) => {
+      const before = h.store.get(key);
+
+      h.store.set(id, value);
+
+      return before === undefined ? null : JSON.parse(JSON.stringify(before));
+    });
+  }
+
+  it("keeps a concurrent write when a read repairs an entry", async () => {
+    const id = await cache_id("k1");
+    const real = {
+      plaintext: "real body",
+      stored_at: START,
+      sender: ALICE.sender,
+      conversation_id: ALICE.conversation_id,
+    };
+
+    h.store.set(id, { plaintext: "older body", stored_at: START + 1000 * DAY });
+    land_during_first_read(id, real);
+    await get_cached_ratchet_plaintext("k1", ALICE);
+
+    expect(h.store.get(id)).toEqual(real);
+  });
+
+  it("keeps a concurrent write when a read drops an expired entry", async () => {
+    await set_cached_ratchet_plaintext("k1", "old body", false, ALICE);
+    const id = await cache_id("k1");
+
+    at(START + 91 * DAY);
+    const real = {
+      plaintext: "new body",
+      stored_at: START + 91 * DAY,
+      sender: ALICE.sender,
+      conversation_id: ALICE.conversation_id,
+    };
+
+    land_during_first_read(id, real);
+    expect(await get_cached_ratchet_plaintext("k1", ALICE)).toBeNull();
+    expect(h.store.get(id)).toEqual(real);
+  });
+
+  it("never writes unverified text over authenticated text that lands first", async () => {
+    const id = await cache_id("k1");
+    const real = {
+      plaintext: "real body",
+      stored_at: START,
+      sender: ALICE.sender,
+      conversation_id: ALICE.conversation_id,
+    };
+
+    h.store.set(id, {
+      plaintext: "older lane body",
+      stored_at: START,
+      unauthenticated: true,
+      sender: ALICE.sender,
+      conversation_id: ALICE.conversation_id,
+    });
+    land_during_first_read(id, real);
+    await set_cached_ratchet_plaintext("k1", "lane body", true, ALICE);
+
+    expect(h.store.get(id)).toEqual(real);
   });
 });

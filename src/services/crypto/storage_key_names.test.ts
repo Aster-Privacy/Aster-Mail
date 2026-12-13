@@ -100,7 +100,12 @@ function ratchet_state(marker: string) {
   };
 }
 
-const CACHED_TEXT = { plaintext: "hello", stored_at: Date.now() };
+const CACHED_AT = Date.now();
+const CACHED_TEXT = {
+  plaintext: "hello",
+  stored_at: CACHED_AT,
+  first_seen: CACHED_AT,
+};
 
 const PLAIN_ENTRIES: [string, unknown][] = [
   [`ratchet_sender_identity_history_${ACCOUNT}_${PEER}`, ["identity-a"]],
