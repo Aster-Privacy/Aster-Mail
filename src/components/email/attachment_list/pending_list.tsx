@@ -35,8 +35,17 @@ import {
   build_previewable_image_blob,
   is_previewable_image,
   is_previewable_pdf,
+  is_pdf_content_type,
 } from "@/lib/attachment_utils";
+import { sniff_pdf } from "@/lib/secure_view_attachment_preview";
 import { format_bytes } from "@/lib/utils";
+
+function opens_as_pdf(file: PendingSendAttachment): boolean {
+  if (!is_previewable_pdf(file.content_type, file.filename)) return false;
+  if (is_pdf_content_type(file.content_type)) return true;
+
+  return sniff_pdf(new Uint8Array(file.data));
+}
 
 interface PendingAttachmentListProps {
   mail_item_id: string;
@@ -85,9 +94,7 @@ export function PendingAttachmentList({
       }
     }
 
-    const pdf_files = files.filter((file) =>
-      is_previewable_pdf(file.content_type),
-    );
+    const pdf_files = files.filter((file) => opens_as_pdf(file));
 
     if (pdf_files.length > 0) {
       void (async () => {
@@ -153,7 +160,7 @@ export function PendingAttachmentList({
     const is_image =
       is_previewable_image(file.content_type) && !!preview_urls[file.id];
 
-    if (is_image || is_previewable_pdf(file.content_type)) {
+    if (is_image || opens_as_pdf(file)) {
       set_preview_id(file.id);
 
       return;
@@ -240,17 +247,15 @@ export function PendingAttachmentList({
               t={t}
             />
           )}
-        {preview_file &&
-          pdf_card &&
-          is_previewable_pdf(preview_file.content_type) && (
-            <PdfPreviewModal
-              att={pdf_card}
-              filename={preview_file.filename}
-              local_data={preview_file.data}
-              on_close={() => set_preview_id(null)}
-              reduce_motion={reduce_motion}
-            />
-          )}
+        {preview_file && pdf_card && opens_as_pdf(preview_file) && (
+          <PdfPreviewModal
+            att={pdf_card}
+            filename={preview_file.filename}
+            local_data={preview_file.data}
+            on_close={() => set_preview_id(null)}
+            reduce_motion={reduce_motion}
+          />
+        )}
       </AnimatePresence>
     </>
   );
