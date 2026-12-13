@@ -51,6 +51,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { ignore_error } from "@/lib/ignore_error";
 import { draft_manager } from "@/services/crypto/encrypted_drafts";
 import { compose_instance_storage_key } from "@/components/compose/compose_instance_key";
+import {
+  ComposeForegroundContext,
+  foreground_compose_id,
+} from "@/components/compose/compose_foreground";
 import { selected_alias_from_location } from "@/components/compose/selected_alias";
 import { lazy_on_demand, preload_when_idle } from "@/utils/lazy_with_retry";
 
@@ -301,6 +305,8 @@ export function ComposeManager({
   const { t } = use_translation();
   const container_ref = useRef<HTMLDivElement>(null);
   const [show_scroll_hint, set_show_scroll_hint] = useState(false);
+  const [active_id, set_active_id] = useState<string | null>(null);
+  const foreground_id = foreground_compose_id(instances, active_id);
 
   const handle_load_error = useCallback(
     (id: string) => {
@@ -373,6 +379,8 @@ export function ComposeManager({
               exit={{ opacity: 0 }}
               initial={reduce_motion ? false : { opacity: 0 }}
               transition={{ duration: reduce_motion ? 0 : 0.15 }}
+              onFocusCapture={() => set_active_id(instance.id)}
+              onPointerDownCapture={() => set_active_id(instance.id)}
             >
               <LazyLoadBoundary
                 on_load_error={() => handle_load_error(instance.id)}
@@ -384,19 +392,23 @@ export function ComposeManager({
                     />
                   }
                 >
-                  <ComposeWindow
-                    edit_draft={instance.edit_draft}
-                    initial_attachments={instance.initial_attachments}
-                    initial_from_alias={instance.initial_from_alias}
-                    initial_ghost_mode={instance.initial_ghost_mode}
-                    initial_subject={instance.initial_subject}
-                    initial_to={instance.initial_to}
-                    instance_id={instance.id}
-                    is_minimized={instance.is_minimized}
-                    on_close={() => on_close(instance.id)}
-                    on_draft_cleared={on_draft_cleared}
-                    on_toggle_minimize={() => on_toggle_minimize(instance.id)}
-                  />
+                  <ComposeForegroundContext.Provider
+                    value={instance.id === foreground_id}
+                  >
+                    <ComposeWindow
+                      edit_draft={instance.edit_draft}
+                      initial_attachments={instance.initial_attachments}
+                      initial_from_alias={instance.initial_from_alias}
+                      initial_ghost_mode={instance.initial_ghost_mode}
+                      initial_subject={instance.initial_subject}
+                      initial_to={instance.initial_to}
+                      instance_id={instance.id}
+                      is_minimized={instance.is_minimized}
+                      on_close={() => on_close(instance.id)}
+                      on_draft_cleared={on_draft_cleared}
+                      on_toggle_minimize={() => on_toggle_minimize(instance.id)}
+                    />
+                  </ComposeForegroundContext.Provider>
                 </Suspense>
               </LazyLoadBoundary>
             </motion.div>

@@ -81,6 +81,7 @@ import {
   clear_ratchet_verification_status,
   get_peer_identity_event,
   has_lane_drop,
+  arm_lane_drop,
   mark_lane_drop_seen,
   note_peer_alias,
   note_unbound_opening,
@@ -107,6 +108,11 @@ function send(peer = PEER) {
     { identity_public: inputs.recipient_identity_public },
     inputs.transcript,
   );
+}
+
+function acknowledge_in_compose(peer: string) {
+  mark_lane_drop_seen(peer, "compose-a");
+  arm_lane_drop(peer, "compose-a");
 }
 
 function serve_key_again() {
@@ -193,7 +199,7 @@ describe("a pinned recipient whose lane key goes missing", () => {
     await send();
     expect(has_lane_drop(PEER)).toBe(true);
 
-    mark_lane_drop_seen(PEER);
+    acknowledge_in_compose(PEER);
     serve_key_again();
 
     expect((await send())?.v).toBe(2);
@@ -208,11 +214,34 @@ describe("a pinned recipient whose lane key goes missing", () => {
       expect(await send()).toBeUndefined();
       expect(has_lane_drop(PEER)).toBe(true);
 
-      mark_lane_drop_seen(PEER);
+      acknowledge_in_compose(PEER);
       serve_key_again();
       expect((await send())?.v).toBe(2);
       expect(has_lane_drop(PEER)).toBe(false);
     }
+  });
+
+  it("keeps a notice that was seen in a compose that did not send", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    mark_lane_drop_seen(PEER, "compose-a");
+    arm_lane_drop(PEER, "compose-b");
+    serve_key_again();
+
+    expect((await send())?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(true);
+  });
+
+  it("keeps a notice that was seen but not sent from", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    mark_lane_drop_seen(PEER, "compose-a");
+    serve_key_again();
+
+    expect((await send())?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(true);
   });
 
   it("keeps a notice nobody saw when a later send has the key", async () => {
@@ -249,7 +278,7 @@ describe("a pinned recipient whose lane key goes missing", () => {
     server.lane_key_pins.add(PEER);
     server.lane_key_pins.add(PLUS);
     await send(PEER);
-    mark_lane_drop_seen(PEER);
+    acknowledge_in_compose(PEER);
     server.missing_for.add(PLUS);
     serve_key_again();
 
@@ -319,7 +348,7 @@ describe("a lane drop next to other warnings", () => {
     server.lane_key_pins.add(PEER);
     await send();
 
-    mark_lane_drop_seen(PEER);
+    acknowledge_in_compose(PEER);
     serve_key_again();
 
     expect((await send())?.v).toBe(2);

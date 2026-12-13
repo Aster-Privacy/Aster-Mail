@@ -66,7 +66,14 @@ const evicted_untrusted_plaintexts = new Set<string>();
 const repeated_deliveries = new Set<string>();
 const peer_identity_events = new Map<string, PeerIdentityEventRecord>();
 const warned_peers = new Set<string>();
-const lane_drops = new Map<string, boolean>();
+
+interface LaneDropState {
+  seen_by: Set<string>;
+  armed: boolean;
+}
+
+const MAX_LANE_DROP_VIEWERS = 16;
+const lane_drops = new Map<string, LaneDropState>();
 const peer_identity_listeners = new Set<() => void>();
 const message_identity_listeners = new Set<() => void>();
 
@@ -212,23 +219,33 @@ export function note_lane_drop(peer: string): void {
 
   if (!key) return;
 
-  const fresh = lane_drops.get(key) !== false;
+  const prior = lane_drops.get(key);
+  const fresh = !prior || prior.armed || prior.seen_by.size > 0;
 
   lane_drops.delete(key);
-  lane_drops.set(key, false);
+  lane_drops.set(key, { seen_by: new Set(), armed: false });
   evict_oldest(lane_drops, MAX_TRACKED_PEERS);
 
   if (fresh) notify_peer_identity_listeners();
 }
 
-export function mark_lane_drop_seen(peer: string): void {
-  const key = event_key(peer);
+export function mark_lane_drop_seen(peer: string, viewer: string): void {
+  const state = lane_drops.get(event_key(peer));
 
-  if (lane_drops.get(key) === false) lane_drops.set(key, true);
+  if (!state || !viewer) return;
+
+  state.seen_by.add(viewer);
+  evict_oldest(state.seen_by, MAX_LANE_DROP_VIEWERS);
+}
+
+export function arm_lane_drop(peer: string, viewer: string): void {
+  const state = lane_drops.get(event_key(peer));
+
+  if (state && viewer && state.seen_by.has(viewer)) state.armed = true;
 }
 
 export function settle_lane_drop(peer: string): void {
-  if (lane_drops.get(event_key(peer))) clear_lane_drop(peer);
+  if (lane_drops.get(event_key(peer))?.armed) clear_lane_drop(peer);
 }
 
 export function clear_lane_drop(peer: string): void {

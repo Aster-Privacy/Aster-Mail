@@ -102,6 +102,10 @@ import {
 import vectors from "./recovery_lane_keyed_vectors.json";
 
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
+import {
+  stage_lane_row_viewport,
+  type LaneRowViewport,
+} from "@/tests/lane_row_viewport";
 
 const inputs = vectors.inputs;
 const expected = vectors.expected;
@@ -146,6 +150,19 @@ async function mount_compose(recipients: string[], is_sending = false) {
 
   return entry;
 }
+
+async function start_send(
+  entry: { root: Root; container: HTMLDivElement },
+  recipients: string[],
+) {
+  await act(async () => {
+    entry.root.render(
+      <RecipientIdentityNotice is_sending recipients={recipients} />,
+    );
+  });
+}
+
+let viewport: LaneRowViewport;
 
 function lane_row_text(container: HTMLElement) {
   return container.textContent ?? "";
@@ -197,6 +214,7 @@ beforeEach(() => {
   server.delay_ms_for.clear();
   vi.useFakeTimers({ now: NOW * 1000, toFake: ["Date"] });
   server.recipient_record = expected.record;
+  viewport = stage_lane_row_viewport();
 });
 
 afterEach(() => {
@@ -205,6 +223,7 @@ afterEach(() => {
     entry.container.remove();
   }
   vi.useRealTimers();
+  viewport.restore();
 });
 
 describe("a missing lane key while the compose that raised it is open", () => {
@@ -304,7 +323,26 @@ describe("a missing lane key while the compose that raised it is open", () => {
     expect(has_lane_drop(PEER)).toBe(true);
   });
 
-  it("clears the drop after an open compose showed it and the key returns", async () => {
+  it("keeps the drop when the compose that showed it closed without sending", async () => {
+    use_fake_clock();
+    server.lane_key_pins.add(PEER);
+    server.missing_for.add(PEER);
+
+    expect(await seal(PEER)).toBeUndefined();
+
+    const compose = await mount_compose([PEER]);
+
+    await advance(2_500);
+    expect(lane_row_text(compose.container)).toContain(MISSING);
+    unmount(compose);
+
+    server.missing_for.delete(PEER);
+    clear_vault_from_memory();
+    expect((await seal(PEER))?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(true);
+  });
+
+  it("clears the drop after the compose that showed it sends and the key returns", async () => {
     use_fake_clock();
     server.lane_key_pins.add(PEER);
     server.missing_for.add(PEER);
@@ -316,6 +354,7 @@ describe("a missing lane key while the compose that raised it is open", () => {
     await advance(0);
     expect(lane_row_text(compose.container)).toContain(MISSING);
     await advance(2_500);
+    await start_send(compose, [PEER]);
     unmount(compose);
 
     server.missing_for.delete(PEER);
@@ -327,6 +366,61 @@ describe("a missing lane key while the compose that raised it is open", () => {
 
     await advance(0);
     expect(lane_row_text(later.container)).not.toContain(MISSING);
+  });
+});
+
+describe("a missing lane key shown in a compose other than the one that sends", () => {
+  it("keeps the drop when the only compose showing it is hidden", async () => {
+    use_fake_clock();
+    same_contact();
+    server.delay_ms_for.set(PEER, 10_000);
+
+    const covered = await mount_compose([PEER]);
+
+    covered.container.style.display = "none";
+
+    const sending = await mount_compose([PLUS, PEER], true);
+
+    expect(await seal(PLUS)).toBeUndefined();
+    await advance(0);
+    expect(lane_row_text(sending.container)).toContain(MISSING);
+    expect(lane_row_text(covered.container)).toContain(MISSING);
+
+    const keyed = seal(PEER);
+
+    await advance(10_000);
+    expect((await keyed)?.v).toBe(2);
+    expect(has_lane_drop(PLUS)).toBe(true);
+    expect(has_lane_drop(PEER)).toBe(true);
+    unmount(sending);
+
+    const next = await mount_compose([PEER]);
+
+    await advance(0);
+    expect(lane_row_text(next.container)).toContain(MISSING);
+  });
+
+  it("keeps the drop when a visible idle compose saw it and another compose sends", async () => {
+    use_fake_clock();
+    server.lane_key_pins.add(PEER);
+    server.missing_for.add(PEER);
+
+    expect(await seal(PEER)).toBeUndefined();
+
+    const idle = await mount_compose([PEER]);
+
+    await advance(2_500);
+    expect(lane_row_text(idle.container)).toContain(MISSING);
+
+    const other = await mount_compose([PEER]);
+
+    await advance(0);
+    await start_send(other, [PEER]);
+    server.missing_for.delete(PEER);
+    clear_vault_from_memory();
+    expect((await seal(PEER))?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(true);
+    expect(lane_row_text(idle.container)).toContain(MISSING);
   });
 });
 

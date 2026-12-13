@@ -20,7 +20,7 @@
 //
 import type { HandshakeChangeKind } from "@/services/crypto/ratchet_verification_status";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -35,7 +35,9 @@ import {
 } from "@/services/crypto/recipient_identity_check";
 import { confirm_internal_key_trust } from "@/services/key_trust_consent";
 import { show_toast } from "@/components/toast/simple_toast";
+import { ComposeForegroundContext } from "@/components/compose/compose_foreground";
 import {
+  arm_lane_drop,
   clear_lane_drop,
   has_lane_drop,
   mark_lane_drop_seen,
@@ -56,6 +58,31 @@ interface RecipientIdentityNoticeProps {
 }
 
 const LANE_DROP_SEEN_AFTER_MS = 2000;
+const LANE_DROP_CHECK_MS = 500;
+const LANE_ROW_MIN_RATIO = 0.5;
+
+function lane_row_on_top(row: Element): boolean {
+  if (typeof document.elementFromPoint !== "function") return false;
+
+  const rect = row.getBoundingClientRect();
+
+  if (rect.width <= 0 || rect.height <= 0) return false;
+
+  const hit = document.elementFromPoint(
+    rect.left + rect.width / 2,
+    rect.top + rect.height / 2,
+  );
+
+  return !!hit && row.contains(hit);
+}
+
+function page_in_front(): boolean {
+  return (
+    document.visibilityState === "visible" &&
+    typeof document.hasFocus === "function" &&
+    document.hasFocus()
+  );
+}
 
 interface ChangedRecipient {
   email: string;
@@ -83,6 +110,9 @@ export function RecipientIdentityNotice({
   const [dismissed, set_dismissed] = useState<Set<string>>(() => new Set());
   const [event_tick, set_event_tick] = useState(0);
   const [has_sent, set_has_sent] = useState(false);
+  const viewer = useId();
+  const is_foreground = useContext(ComposeForegroundContext);
+  const notice_ref = useRef<HTMLDivElement>(null);
 
   use_recipient_classification(recipients);
 
@@ -167,37 +197,87 @@ export function RecipientIdentityNotice({
     .join(",");
 
   useEffect(() => {
-    if (is_sending) set_has_sent(true);
-  }, [is_sending]);
+    if (!is_sending) return;
+
+    set_has_sent(true);
+    recipients_key
+      .split(",")
+      .filter(Boolean)
+      .forEach((email) => arm_lane_drop(email, viewer));
+  }, [is_sending, recipients_key, viewer]);
 
   useEffect(() => {
-    if (!seen_lane_key || is_sending || has_sent) return;
+    const rows = notice_ref.current
+      ? [...notice_ref.current.querySelectorAll("[data-lane-drop]")]
+      : [];
 
+    if (
+      !seen_lane_key ||
+      is_sending ||
+      has_sent ||
+      !is_foreground ||
+      rows.length === 0 ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      return;
+    }
+
+    const in_view = new Map<Element, boolean>();
+    let shown_ms = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const restart_timer = () => {
-      clearTimeout(timer);
-      timer = undefined;
-      if (document.visibilityState !== "visible") return;
-      timer = setTimeout(
-        () => seen_lane_key.split(",").forEach(mark_lane_drop_seen),
-        LANE_DROP_SEEN_AFTER_MS,
-      );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) =>
+          in_view.set(
+            entry.target,
+            entry.isIntersecting &&
+              entry.intersectionRatio >= LANE_ROW_MIN_RATIO,
+          ),
+        );
+        if (!rows.every((row) => in_view.get(row))) shown_ms = 0;
+      },
+      { threshold: [0, LANE_ROW_MIN_RATIO, 1] },
+    );
+
+    const reset = () => {
+      shown_ms = 0;
     };
 
-    restart_timer();
-    document.addEventListener("visibilitychange", restart_timer);
+    const check = () => {
+      const shown =
+        page_in_front() &&
+        rows.every((row) => in_view.get(row) && lane_row_on_top(row));
+
+      shown_ms = shown ? shown_ms + LANE_DROP_CHECK_MS : 0;
+      if (shown_ms >= LANE_DROP_SEEN_AFTER_MS) {
+        seen_lane_key
+          .split(",")
+          .forEach((email) => mark_lane_drop_seen(email, viewer));
+
+        return;
+      }
+      timer = setTimeout(check, LANE_DROP_CHECK_MS);
+    };
+
+    rows.forEach((row) => observer.observe(row));
+    timer = setTimeout(check, LANE_DROP_CHECK_MS);
+    document.addEventListener("visibilitychange", reset);
+    window.addEventListener("blur", reset);
 
     return () => {
-      document.removeEventListener("visibilitychange", restart_timer);
+      observer.disconnect();
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", reset);
+      window.removeEventListener("blur", reset);
     };
-  }, [seen_lane_key, event_tick, is_sending, has_sent]);
+  }, [seen_lane_key, event_tick, is_sending, has_sent, is_foreground, viewer]);
 
   if (visible.length === 0) return null;
 
   return (
     <div
+      ref={notice_ref}
       className={`flex flex-col gap-1.5${class_name ? ` ${class_name}` : ""}`}
       data-testid="recipient-identity-notice"
       role={
@@ -238,6 +318,7 @@ export function RecipientIdentityNotice({
           <div
             key={`${status}:${email}`}
             className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-amber-500/10 px-3 py-2 text-xs text-txt-primary"
+            data-lane-drop={status === "lane_dropped" ? "" : undefined}
           >
             <ShieldExclamationIcon
               aria-hidden="true"
