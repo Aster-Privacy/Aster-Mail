@@ -595,6 +595,18 @@ export function BehaviorSection({
               />
             }
           />
+          <SettingsRow
+            description={t("settings.date_headers_description")}
+            label={t("settings.date_headers")}
+            trailing={
+              <Switch
+                checked={preferences.show_date_headers === true}
+                onCheckedChange={(v) =>
+                  update_preference("show_date_headers", v, true)
+                }
+              />
+            }
+          />
           <div className="px-4 py-3.5">
             <span className="block text-[15px] text-[var(--text-primary)]">
               {t("settings.emoji_skin_tone")}

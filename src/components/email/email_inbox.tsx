@@ -138,6 +138,9 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
     filtered_emails,
     pinned_emails,
     primary_emails,
+    all_primary_emails,
+    date_groups,
+    toggle_date_group,
     handle_category_drop,
     empty_state_visible,
     skeleton_visible,
@@ -295,7 +298,9 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                   (current_view === "all" &&
                     preferences.inbox_categories_enabled !== false)
                 }
+                collapsed_date_groups={date_groups.collapsed}
                 current_view={current_view}
+                date_groups={date_groups.groups}
                 density={resolve_list_density(preferences.mail_list_density)}
                 focused_email_id={focused_email_id}
                 folders={viewer_folders}
@@ -322,6 +327,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
                 on_snooze={handle_list_snooze}
                 on_spam={context_menu_actions.handle_spam}
                 on_tag_toggle={context_menu_actions.handle_tag_toggle}
+                on_toggle_date_group={toggle_date_group}
                 on_toggle_pin={context_menu_actions.handle_toggle_pin}
                 on_toggle_read={context_menu_actions.handle_toggle_read}
                 on_toggle_select={selection.handle_toggle_select}
@@ -343,7 +349,7 @@ export function EmailInbox(props: EmailInboxProps): React.ReactElement {
           </div>
           {(skeleton_visible ||
             ((manual_refresh_active || email_state.is_loading_more) &&
-              primary_emails.length === 0)) && (
+              all_primary_emails.length === 0)) && (
             <div className="absolute inset-0 z-10 bg-surf-primary">
               <LoadingState />
             </div>

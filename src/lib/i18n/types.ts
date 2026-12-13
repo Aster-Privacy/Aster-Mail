@@ -69,6 +69,7 @@ export interface TranslationNamespace {
 }
 
 export interface SettingsKeywordsTranslations {
+  date_headers: string;
   theme_dark: string;
   theme_light: string;
   theme_system: string;
@@ -3187,6 +3188,8 @@ export interface SettingsTranslations {
   quick_categories_turned_on: string;
   quick_categories_turned_off: string;
   sender_pictures: string;
+  date_headers: string;
+  date_headers_description: string;
   sender_pictures_description: string;
   sender_logos: string;
   sender_logos_description: string;
@@ -9606,6 +9609,13 @@ export interface MailTranslations {
   filter_last_week: string;
   filter_this_month: string;
   filter_last_month: string;
+  date_group_today: string;
+  date_group_yesterday: string;
+  date_group_this_week: string;
+  date_group_last_week: string;
+  date_group_this_month: string;
+  date_group_last_month: string;
+  date_group_older: string;
   filter_has_attachment: string;
   filter_unread: string;
   filter_starred: string;

@@ -2503,6 +2503,8 @@ export const es = {
     quick_categories_turned_off:
       "Categorías de la bandeja de entrada desactivadas",
     sender_pictures: "Fotos del remitente",
+    date_headers: "Encabezados de fecha",
+    date_headers_description: "Agrupa los correos bajo encabezados como Hoy, Ayer y Semana pasada. Cada encabezado puede contraer su grupo.",
     sender_pictures_description:
       "Muestra la foto o las iniciales del remitente junto a cada mensaje de tu bandeja de entrada.",
     sender_logos: "Logotipos de empresas",
@@ -10374,6 +10376,13 @@ export const es = {
     filter_last_week: "Semana pasada",
     filter_this_month: "Este mes",
     filter_last_month: "Mes pasado",
+    date_group_today: "Hoy",
+    date_group_yesterday: "Ayer",
+    date_group_this_week: "Esta semana",
+    date_group_last_week: "Semana pasada",
+    date_group_this_month: "Este mes",
+    date_group_last_month: "Mes pasado",
+    date_group_older: "Más antiguos",
     filter_has_attachment: "Con adjunto",
     filter_unread: "No leídos",
     filter_starred: "Destacados",
@@ -13244,6 +13253,7 @@ export const es = {
     setup_retry: "Volver a intentarlo",
   },
   settings_keywords: {
+    date_headers: "fecha, encabezados, agrupar, secciones, hoy, ayer, semana, mes, antiguos, contraer",
     theme_dark: "Oscuro, modo oscuro, modo noche, tema",
     theme_light: "Claro, modo claro, tema",
     theme_system: "Sistema, tema del sistema, tema automático, igual que el dispositivo",

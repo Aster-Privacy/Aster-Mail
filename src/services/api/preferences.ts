@@ -287,6 +287,7 @@ export interface UserPreferences {
   learn_from_category_moves: boolean;
   learned_category_senders: LearnedCategorySender[];
   show_message_size: boolean;
+  show_date_headers: boolean;
   show_alias_indicators: boolean;
   show_badges_in_signature: boolean;
   show_aster_branding: boolean;
@@ -1035,6 +1036,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   learn_from_category_moves: true,
   learned_category_senders: [],
   show_message_size: false,
+  show_date_headers: false,
   show_alias_indicators: true,
   show_badges_in_signature: true,
   show_aster_branding: true,
@@ -1245,6 +1247,7 @@ export function build_merged_preferences(
       ? merged.learn_from_category_moves
       : true;
   merged.hide_scrollbars = merged.hide_scrollbars === true;
+  merged.show_date_headers = merged.show_date_headers === true;
   merged.hide_recovery_email_reminder =
     merged.hide_recovery_email_reminder === true;
   merged.enabled_categories = Array.isArray(merged.enabled_categories)

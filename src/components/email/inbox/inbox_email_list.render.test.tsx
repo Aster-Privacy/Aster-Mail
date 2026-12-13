@@ -19,6 +19,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail } from "@/types/email";
+import type { MailDateGroup, MailDateGroupKey } from "@/lib/mail_date_groups";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
@@ -348,5 +349,108 @@ describe("EmailList drag payload", () => {
       "a",
       "b",
     ]);
+  });
+});
+
+describe("EmailList date headers", () => {
+  const a = make_email("a");
+  const b = make_email("b");
+  const c = make_email("c");
+  const groups: MailDateGroup<InboxEmail>[] = [
+    { key: "today", items: [a, b] },
+    { key: "older", items: [c] },
+  ];
+
+  function render_grouped(
+    collapsed: MailDateGroupKey[],
+    on_toggle: (key: MailDateGroupKey) => void = noop,
+  ): void {
+    act(() => {
+      root!.render(
+        <EmailList
+          {...list_props([a, b, c])}
+          collapsed_date_groups={new Set(collapsed)}
+          date_groups={groups}
+          on_toggle_date_group={on_toggle}
+        />,
+      );
+    });
+  }
+
+  function sequence(): string[] {
+    return Array.from(
+      container!.querySelectorAll<HTMLElement>(
+        "[data-date-group], [data-row-email-id]",
+      ),
+    ).map((node) => node.dataset.dateGroup ?? node.dataset.rowEmailId ?? "");
+  }
+
+  it("puts a header above each group of rows", () => {
+    render_grouped([]);
+
+    expect(sequence()).toEqual(["today", "a", "b", "older", "c"]);
+    expect(
+      container!.querySelector('[data-date-group="today"]')!.textContent,
+    ).toBe("mail.date_group_today");
+  });
+
+  it("hides a collapsed group's rows and reports header clicks", () => {
+    const toggled: MailDateGroupKey[] = [];
+
+    render_grouped(["today"], (key) => toggled.push(key));
+
+    expect(sequence()).toEqual(["today", "older", "c"]);
+    const today = container!.querySelector<HTMLButtonElement>(
+      '[data-date-group="today"]',
+    )!;
+
+    expect(today.getAttribute("aria-expanded")).toBe("false");
+    act(() => today.click());
+    expect(toggled).toEqual(["today"]);
+  });
+
+  it("draws no divider above or below a header", () => {
+    render_grouped([]);
+
+    const row = (id: string) =>
+      container!.querySelector<HTMLElement>(
+        `[data-row-email-id="${id}"] .mail_row`,
+      )!;
+
+    for (const header of container!.querySelectorAll("[data-date-group]")) {
+      expect(header.className).not.toMatch(/(^|\s)border(-[tb])?(\s|$)/);
+    }
+    expect(row("a").className).toContain("border-t-transparent");
+    expect(row("c").className).toContain("border-t-transparent");
+    expect(row("b").className).not.toContain("border-t-transparent");
+  });
+
+  it("centers the chevron on the avatar column", () => {
+    render_grouped([]);
+
+    const slot = container!.querySelector<HTMLElement>(
+      '[data-date-group="today"] [data-date-group-slot]',
+    )!;
+
+    expect(slot.style.width).toBe("32px");
+  });
+
+  it("keeps a right-click on a header away from the row menu", () => {
+    render_grouped([]);
+    let reached = 0;
+    const count = () => {
+      reached++;
+    };
+
+    document.body.addEventListener("contextmenu", count);
+    container!
+      .querySelector('[data-date-group="older"]')!
+      .dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
+    expect(reached).toBe(0);
+    container!
+      .querySelector('[data-row-email-id="c"]')!
+      .dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }));
+    expect(reached).toBe(1);
+    document.body.removeEventListener("contextmenu", count);
   });
 });
