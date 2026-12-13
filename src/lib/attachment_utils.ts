@@ -246,8 +246,24 @@ export function is_previewable_image(content_type: string): boolean {
   return PREVIEWABLE_IMAGE_TYPES.has(content_type.toLowerCase());
 }
 
-export function is_previewable_pdf(content_type: string): boolean {
-  return content_type === "application/pdf";
+const GENERIC_BINARY_TYPES = new Set(["", "application/octet-stream"]);
+
+function base_content_type(content_type: string | undefined): string {
+  return (content_type || "").split(";")[0].trim().toLowerCase();
+}
+
+export function is_pdf_content_type(content_type: string | undefined): boolean {
+  return base_content_type(content_type) === "application/pdf";
+}
+
+export function is_previewable_pdf(
+  content_type: string | undefined,
+  filename: string | undefined,
+): boolean {
+  if (is_pdf_content_type(content_type)) return true;
+  if (!GENERIC_BINARY_TYPES.has(base_content_type(content_type))) return false;
+
+  return /^.+\.pdf$/i.test((filename || "").trim());
 }
 
 export function sanitize_download_filename(filename: string): string {

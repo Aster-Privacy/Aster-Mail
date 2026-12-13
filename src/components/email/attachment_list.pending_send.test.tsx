@@ -293,6 +293,49 @@ describe("AttachmentList for a message that is not sent yet", () => {
     expect(download_mock.mock.calls[0][2]).toBe("text/plain");
   });
 
+  it("opens a PDF sent as a generic binary type", async () => {
+    const pdf = new TextEncoder().encode("%PDF-1.4\n%%EOF\n");
+
+    set_pending_send_attachments(OPTIMISTIC_ID, [
+      {
+        ...compose_attachment(
+          "a3",
+          "INVOICE.PDF",
+          "application/octet-stream",
+          pdf.byteLength,
+        ),
+        data: pdf.buffer,
+      },
+    ]);
+
+    await render_list(OPTIMISTIC_ID, true);
+
+    act(() => {
+      card_named("INVOICE.PDF")!.click();
+    });
+    await settle();
+
+    expect(pdf_modal_props.at(-1)?.filename).toBe("INVOICE.PDF");
+    expect(download_mock).not.toHaveBeenCalled();
+  });
+
+  it("downloads a generic binary file named .pdf that is not a PDF", async () => {
+    set_pending_send_attachments(OPTIMISTIC_ID, [
+      compose_attachment("a4", "archive.pdf", "application/octet-stream", 512),
+    ]);
+
+    await render_list(OPTIMISTIC_ID, true);
+
+    act(() => {
+      card_named("archive.pdf")!.click();
+    });
+    await settle();
+
+    expect(pdf_modal_props).toHaveLength(0);
+    expect(download_mock).toHaveBeenCalledTimes(1);
+    expect(download_mock.mock.calls[0][1]).toBe("archive.pdf");
+  });
+
   it("drops the files of an earlier preview when the next one has none", async () => {
     set_pending_send_attachments(UNDO_SEND_PREVIEW_ID, [
       compose_attachment("a1", "scope.pdf", "application/pdf", 2048),

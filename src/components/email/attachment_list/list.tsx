@@ -73,6 +73,7 @@ import {
 import {
   is_previewable_image,
   is_previewable_pdf,
+  is_pdf_content_type,
   build_previewable_image_blob,
 } from "@/lib/attachment_utils";
 import { PdfPreviewModal } from "@/components/email/pdf_preview_modal";
@@ -81,6 +82,7 @@ import { ignore_error } from "@/lib/ignore_error";
 import { format_bytes } from "@/lib/utils";
 import { without_body_inline_images } from "@/lib/cid_resolver";
 import { UNDO_SEND_PREVIEW_ID } from "@/components/email/email_viewer_types";
+import { sniff_pdf } from "@/lib/secure_view_attachment_preview";
 import {
   AttachmentTemporarilyUnavailableError,
   attachment_error_key,
@@ -293,7 +295,7 @@ function ServerAttachmentList({
     ): Promise<void> => {
       const pdf_atts = infos.filter(
         (a) =>
-          is_previewable_pdf(a.content_type) &&
+          is_previewable_pdf(a.content_type, a.filename) &&
           !a.preview_url &&
           !get_cached_preview_url(a.id) &&
           a.encrypted_data &&
@@ -755,6 +757,29 @@ function ServerAttachmentList({
     [show_attachment_error, ensure_attachment_bytes],
   );
 
+  const holds_pdf = useCallback(
+    async (att: DecryptedAttachmentInfo): Promise<boolean> => {
+      if (is_pdf_content_type(att.content_type)) return true;
+
+      const meta = await decrypt_attachment_meta(
+        att.encrypted_meta,
+        att.meta_nonce,
+        att.mail_item_id,
+        att.seq_num,
+      );
+      const data = await decrypt_attachment_data(
+        att.encrypted_data,
+        att.data_nonce,
+        meta.session_key,
+        att.mail_item_id,
+        att.seq_num,
+      );
+
+      return sniff_pdf(new Uint8Array(data));
+    },
+    [],
+  );
+
   const handle_click = useCallback(
     (att: DecryptedAttachmentInfo) => {
       if (is_previewable_image(att.content_type) && att.preview_url) {
@@ -806,9 +831,15 @@ function ServerAttachmentList({
           .catch((error) => {
             show_attachment_error(error, () => handle_click_ref.current?.(att));
           });
-      } else if (is_previewable_pdf(att.content_type)) {
+      } else if (is_previewable_pdf(att.content_type, att.filename)) {
         ensure_attachment_bytes(att)
-          .then((hydrated) => {
+          .then(async (hydrated) => {
+            if (!(await holds_pdf(hydrated))) {
+              handle_download(hydrated);
+
+              return;
+            }
+
             set_preview_state({
               type: "pdf",
               src: "",
@@ -823,7 +854,12 @@ function ServerAttachmentList({
         handle_download(att);
       }
     },
-    [handle_download, ensure_attachment_bytes, show_attachment_error],
+    [
+      handle_download,
+      ensure_attachment_bytes,
+      show_attachment_error,
+      holds_pdf,
+    ],
   );
 
   useEffect(() => {
