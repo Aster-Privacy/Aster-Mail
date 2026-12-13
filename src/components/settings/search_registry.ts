@@ -1459,6 +1459,13 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.relative_dates_description",
   },
   {
+    id: "date_headers",
+    label_key: "settings.date_headers",
+    section: "behavior",
+    crumb_key: "settings.reading_and_conversations",
+    description_key: "settings.date_headers_description",
+  },
+  {
     id: "show_alias_indicators",
     label_key: "settings.show_alias_indicators",
     section: "behavior",

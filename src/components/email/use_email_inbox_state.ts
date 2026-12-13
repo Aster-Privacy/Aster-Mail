@@ -86,6 +86,10 @@ import {
 import type { SystemDropTarget } from "@/lib/system_drop_targets";
 import { build_selection_snapshot } from "@/components/email/inbox/selection_snapshot";
 import { cap_category_unread } from "@/components/email/inbox/cap_category_unread";
+import {
+  use_mail_date_groups,
+  type MailDateGroupKey,
+} from "@/lib/mail_date_groups";
 
 export type {
   ReplyData,
@@ -333,7 +337,27 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     () => filtered_emails.filter((e) => !e.is_pinned),
     [filtered_emails],
   );
-  const primary_emails = all_primary_emails;
+  const date_groups = use_mail_date_groups(
+    all_primary_emails,
+    preferences.show_date_headers === true &&
+      !is_scheduled_view &&
+      !is_snoozed_view,
+    {
+      oldest_first: preferences.inbox_sort_order === "oldest_first",
+      reveal: [active_email_id, split_email_id],
+      scope: `${current_view}|${categories.enabled ? categories.active_category : ""}`,
+    },
+  );
+  const primary_emails = date_groups.visible;
+  const navigable_primary_emails = useMemo(() => {
+    if (primary_emails === all_primary_emails) return all_primary_emails;
+    const shown = new Set(primary_emails.map((e) => e.id));
+
+    return all_primary_emails.filter(
+      (e) =>
+        shown.has(e.id) || e.id === active_email_id || e.id === split_email_id,
+    );
+  }, [primary_emails, all_primary_emails, active_email_id, split_email_id]);
 
   const handle_category_drop = use_category_drop({
     emails: filtered_emails,
@@ -650,6 +674,31 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     ) => void,
   });
 
+  const { groups: date_group_list, collapsed: collapsed_date_groups } =
+    date_groups;
+  const toggle_date_group_base = date_groups.toggle;
+  const toggle_row_select = selection.handle_toggle_select;
+  const select_all_mode = selection.select_all_mode;
+  const toggle_date_group = useCallback(
+    (key: MailDateGroupKey) => {
+      if (!collapsed_date_groups.has(key) && !select_all_mode) {
+        const group = date_group_list?.find((g) => g.key === key);
+
+        for (const email of group?.items ?? []) {
+          if (email.is_selected) toggle_row_select(email.id, { range: false });
+        }
+      }
+      toggle_date_group_base(key);
+    },
+    [
+      collapsed_date_groups,
+      date_group_list,
+      select_all_mode,
+      toggle_date_group_base,
+      toggle_row_select,
+    ],
+  );
+
   const scope_for_view = useMemo((): BulkScopeFilter | null => {
     if (is_folder_view) {
       return folder_view_token
@@ -839,7 +888,7 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     emails: email_state.emails,
     scheduled_emails: scheduled_state.emails,
     pinned_emails,
-    primary_emails,
+    primary_emails: navigable_primary_emails,
     active_email_id,
     split_email_id,
     on_draft_click,
@@ -1224,6 +1273,9 @@ export function use_email_inbox_state(props: EmailInboxProps) {
     filtered_emails,
     pinned_emails,
     primary_emails,
+    all_primary_emails,
+    date_groups,
+    toggle_date_group,
     handle_category_drop,
     empty_state_visible,
     skeleton_visible,

@@ -495,6 +495,13 @@ export function QuickSettingsPanel({
               update_preference("show_email_preview", next, true)
             }
           />
+          <QuickToggle
+            checked={preferences.show_date_headers === true}
+            label={t("settings.date_headers")}
+            on_change={(next) =>
+              update_preference("show_date_headers", next, true)
+            }
+          />
         </QuickSection>
 
         <QuickSection

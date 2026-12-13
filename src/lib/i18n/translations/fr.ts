@@ -2516,6 +2516,8 @@ export const fr = {
     quick_categories_turned_off:
       "Catégories de la boîte de réception désactivées",
     sender_pictures: "Photos des expéditeurs",
+    date_headers: "En-têtes de date",
+    date_headers_description: "Regroupe les e-mails sous des en-têtes comme Aujourd'hui, Hier et La semaine dernière. Chaque en-tête peut réduire son groupe.",
     sender_pictures_description:
       "Affiche la photo ou les initiales de l'expéditeur à côté de chaque message de votre boîte de réception.",
     sender_logos: "Logos des entreprises",
@@ -10486,6 +10488,13 @@ export const fr = {
     filter_this_month: "Ce mois-ci",
     filter_has_attachment: "Avec pièce jointe",
     filter_last_month: "Le mois dernier",
+    date_group_today: "Aujourd'hui",
+    date_group_yesterday: "Hier",
+    date_group_this_week: "Cette semaine",
+    date_group_last_week: "La semaine dernière",
+    date_group_this_month: "Ce mois-ci",
+    date_group_last_month: "Le mois dernier",
+    date_group_older: "Plus anciens",
     filter_unread: "Non lu",
     filter_starred: "Suivi",
     filter_attachments: "Pièces jointes",
@@ -13414,6 +13423,7 @@ export const fr = {
     setup_retry: "Réessayer",
   },
   settings_keywords: {
+    date_headers: "date, en-têtes, regrouper, sections, aujourd'hui, hier, semaine, mois, anciens, réduire",
     theme_dark: "Sombre, mode sombre, mode nuit, thème",
     theme_light: "Clair, mode clair, thème",
     theme_system: "Système, thème du système, thème automatique, comme l'appareil",

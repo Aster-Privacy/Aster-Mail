@@ -19,8 +19,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import type { InboxEmail, EmailCategory } from "@/types/email";
+import type { MailDateGroup, MailDateGroupKey } from "@/lib/mail_date_groups";
 
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import {
+  Fragment,
+  useState,
+  useRef,
+  useEffect,
+  useMemo,
+  useCallback,
+} from "react";
 import {
   ArchiveBoxIcon,
   ArrowPathIcon,
@@ -45,6 +53,11 @@ import {
   MailRowSkeletonList,
 } from "@/components/email/inbox_email_list_item";
 import { EmailContextMenuContent } from "@/components/email/email_context_menu";
+import { MailDateGroupHeader } from "@/components/email/inbox/mail_date_group_header";
+import {
+  is_compact_density,
+  list_select_control_layout,
+} from "@/lib/list_density";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context_menu";
 import { FolderPasswordModal } from "@/components/folders/folder_password_modal";
 import type { TranslationKey } from "@/lib/i18n/types";
@@ -173,6 +186,9 @@ export interface EmailListProps {
   selection_menu?: SelectionMenuScope | null;
   selected_email_id?: string | null;
   focused_email_id?: string | null;
+  date_groups?: MailDateGroup<InboxEmail>[] | null;
+  collapsed_date_groups?: ReadonlySet<MailDateGroupKey>;
+  on_toggle_date_group?: (group: MailDateGroupKey) => void;
 }
 
 export function EmailList({
@@ -214,6 +230,9 @@ export function EmailList({
   categories_enabled,
   selection_menu,
   selected_email_id,
+  date_groups,
+  collapsed_date_groups,
+  on_toggle_date_group,
 }: EmailListProps): React.ReactElement {
   const { user } = use_auth();
   const { t: translate } = use_i18n();
@@ -688,12 +707,23 @@ export function EmailList({
 
   const first_row_id = (pinned_emails[0] ?? primary_emails[0])?.id;
   const last_row_id = (primary_emails.at(-1) ?? pinned_emails.at(-1))?.id;
+  const grouped = Boolean(date_groups && on_toggle_date_group);
+  const first_row_under_header = grouped && pinned_emails.length === 0;
+  const date_group_avatar_slot_px =
+    show_profile_pictures !== false
+      ? list_select_control_layout(
+          is_compact_density(density, preferences.compact_mode ?? false),
+          true,
+        ).slot_px
+      : null;
 
   const render_email_item = (email: InboxEmail) => (
     <InboxEmailListItem
       attachment_previews={attachment_previews.get(email.id)}
       className={cn(
-        email.id === first_row_id && "border-t-transparent",
+        email.id === first_row_id &&
+          !first_row_under_header &&
+          "border-t-transparent",
         email.id === last_row_id && "border-b",
       )}
       current_view={current_view}
@@ -755,18 +785,46 @@ export function EmailList({
               </>
             )}
 
-            {primary_emails.length > 0 && (
-              <>
-                {primary_emails.map((email) => (
-                  <div
-                    key={email.id}
-                    data-row-email-id={email.id}
-                  >
-                    {render_email_item(email)}
-                  </div>
-                ))}
-              </>
-            )}
+            {date_groups && on_toggle_date_group
+              ? date_groups.map((group, group_index) => {
+                  const collapsed =
+                    collapsed_date_groups?.has(group.key) === true;
+
+                  return (
+                    <Fragment key={group.key}>
+                      <MailDateGroupHeader
+                        avatar_slot_px={date_group_avatar_slot_px}
+                        collapsed={collapsed}
+                        group={group.key}
+                        first_row_unread={
+                          !collapsed &&
+                          group.items.length > 0 &&
+                          !group.items[0].is_read
+                        }
+                        is_first={
+                          group_index === 0 && pinned_emails.length === 0
+                        }
+                        variant="desktop"
+                        on_toggle={on_toggle_date_group}
+                      />
+                      {!collapsed &&
+                        group.items.map((email) => (
+                          <div key={email.id} data-row-email-id={email.id}>
+                            {render_email_item(email)}
+                          </div>
+                        ))}
+                    </Fragment>
+                  );
+                })
+              : primary_emails.length > 0 && (
+                  <>
+                    {primary_emails.map((email) => (
+                      <div key={email.id} data-row-email-id={email.id}>
+                        {render_email_item(email)}
+                      </div>
+                    ))}
+                  </>
+                )}
           </div>
         </ContextMenuTrigger>
 

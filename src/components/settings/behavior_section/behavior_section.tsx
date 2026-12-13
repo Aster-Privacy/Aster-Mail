@@ -815,6 +815,23 @@ export function BehaviorSection() {
           title={t("settings.relative_dates")}
         />
 
+        <ToggleSetting
+          description={t("settings.date_headers_description")}
+          enabled={preferences.show_date_headers === true}
+          info={{
+            title: t("settings.date_headers"),
+            description: t("settings.date_headers_description"),
+          }}
+          on_toggle={() =>
+            update_preference(
+              "show_date_headers",
+              preferences.show_date_headers !== true,
+              true,
+            )
+          }
+          title={t("settings.date_headers")}
+        />
+
         <SettingControlRow
           control={
             <SkinToneSwatches
