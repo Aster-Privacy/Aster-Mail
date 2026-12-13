@@ -63,6 +63,7 @@ interface ForwardHeaderProps {
   preferred_id?: string | null;
   on_set_preferred?: (id: string | null) => void;
   lock_scope?: RecipientLockScope;
+  is_sending: boolean;
 }
 
 export function ForwardHeader({
@@ -92,6 +93,7 @@ export function ForwardHeader({
   preferred_id,
   on_set_preferred,
   lock_scope,
+  is_sending,
 }: ForwardHeaderProps) {
   const reveal_forward_field = (target: "to" | "cc" | "bcc") => {
     if (target === "to") return;
@@ -357,6 +359,7 @@ export function ForwardHeader({
 
           <RecipientIdentityNotice
             class_name="px-4 py-2 border-b border-[var(--aster-floating-divider)]"
+            is_sending={is_sending}
             recipients={[...recipients.to, ...recipients.cc, ...recipients.bcc]}
           />
 

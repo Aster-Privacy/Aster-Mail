@@ -187,6 +187,7 @@ export function ReplyModal({
             <ReplyHeader
               contacts={modal.contacts}
               dispatch_recipients={modal.dispatch_recipients}
+              is_sending={modal.is_sending || modal.is_scheduling}
               lock_scope={modal.lock_scope}
               ghost_error={modal.ghost_mode.error}
               ghost_expiry_days={modal.ghost_mode.ghost_expiry_days}

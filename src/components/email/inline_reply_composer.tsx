@@ -597,7 +597,7 @@ export const InlineReplyComposer = forwardRef<
       )}
       <RecipientIdentityNotice
         class_name="py-1.5"
-        is_sending={reply_modal.is_sending}
+        is_sending={reply_modal.is_sending || reply_modal.is_scheduling}
         recipients={reply_all_recipients}
       />
     </div>
@@ -679,7 +679,7 @@ export const InlineReplyComposer = forwardRef<
         {forward_modal.visibility.bcc && render_forward_extra_field("bcc")}
         <RecipientIdentityNotice
           class_name="py-1.5"
-          is_sending={forward_modal.is_sending}
+          is_sending={forward_modal.is_sending || forward_modal.is_scheduling}
           recipients={forward_all_recipients}
         />
       </div>

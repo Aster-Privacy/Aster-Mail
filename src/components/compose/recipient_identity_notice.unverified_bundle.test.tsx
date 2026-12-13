@@ -152,7 +152,9 @@ async function render(recipients: string[]) {
   const root = createRoot(container);
 
   await act(async () => {
-    root.render(<RecipientIdentityNotice recipients={recipients} />);
+    root.render(
+      <RecipientIdentityNotice is_sending={false} recipients={recipients} />,
+    );
   });
   mounted.push({ root, container });
 

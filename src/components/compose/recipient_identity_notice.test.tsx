@@ -142,7 +142,9 @@ async function render(recipients: string[]) {
   const root = createRoot(container);
 
   await act(async () => {
-    root.render(<RecipientIdentityNotice recipients={recipients} />);
+    root.render(
+      <RecipientIdentityNotice is_sending={false} recipients={recipients} />,
+    );
   });
   mounted.push({ root, container });
 
@@ -534,6 +536,52 @@ describe("RecipientIdentityNotice post-quantum downgrade", () => {
 
       expect([...h.seen_lane_drops]).toEqual([]);
     } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("marks a missing lane key as seen only while the tab is visible", async () => {
+    vi.useFakeTimers();
+    const set_visibility = (state: DocumentVisibilityState) => {
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => state,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+
+    try {
+      h.lane_drops.add("alice@astermail.org");
+      set_visibility("hidden");
+
+      await render(["alice@astermail.org"]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+
+      await act(async () => {
+        set_visibility("visible");
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      await act(async () => {
+        set_visibility("hidden");
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+
+      await act(async () => {
+        set_visibility("visible");
+        await vi.advanceTimersByTimeAsync(1900);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+      expect([...h.seen_lane_drops]).toEqual(["alice@astermail.org"]);
+    } finally {
+      set_visibility("visible");
       vi.useRealTimers();
     }
   });

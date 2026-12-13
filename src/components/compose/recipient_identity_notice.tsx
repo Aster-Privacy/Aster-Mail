@@ -52,7 +52,7 @@ import { is_email_shape } from "@/lib/email_shape";
 interface RecipientIdentityNoticeProps {
   recipients: string[];
   class_name?: string;
-  is_sending?: boolean;
+  is_sending: boolean;
 }
 
 const LANE_DROP_SEEN_AFTER_MS = 2000;
@@ -76,7 +76,7 @@ const CHANGE_MESSAGE_KEYS = {
 export function RecipientIdentityNotice({
   recipients,
   class_name,
-  is_sending = false,
+  is_sending,
 }: RecipientIdentityNoticeProps) {
   const { t } = use_i18n();
   const [changed, set_changed] = useState<ChangedRecipient[]>([]);
@@ -173,12 +173,25 @@ export function RecipientIdentityNotice({
   useEffect(() => {
     if (!seen_lane_key || is_sending || has_sent) return;
 
-    const timer = setTimeout(
-      () => seen_lane_key.split(",").forEach(mark_lane_drop_seen),
-      LANE_DROP_SEEN_AFTER_MS,
-    );
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    return () => clearTimeout(timer);
+    const restart_timer = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      if (document.visibilityState !== "visible") return;
+      timer = setTimeout(
+        () => seen_lane_key.split(",").forEach(mark_lane_drop_seen),
+        LANE_DROP_SEEN_AFTER_MS,
+      );
+    };
+
+    restart_timer();
+    document.addEventListener("visibilitychange", restart_timer);
+
+    return () => {
+      document.removeEventListener("visibilitychange", restart_timer);
+      clearTimeout(timer);
+    };
   }, [seen_lane_key, event_tick, is_sending, has_sent]);
 
   if (visible.length === 0) return null;
