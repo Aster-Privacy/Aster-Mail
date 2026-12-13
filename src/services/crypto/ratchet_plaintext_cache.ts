@@ -23,24 +23,29 @@ import {
   get_derived_encryption_key,
   has_vault_in_memory,
 } from "./memory_key_store";
-
 import {
   mark_downgraded_plaintext,
   mark_unauthenticated_plaintext,
   mark_unconfirmed_sender_plaintext,
 } from "./ratchet_verification_status";
 import {
+  same_cached_entry,
+  with_plaintext_entry_lock,
+} from "./ratchet_plaintext_swap";
+import {
   RATCHET_PLAINTEXT_PREFIX,
   delete_scoped_entries,
   scoped_delete,
   scoped_get,
   scoped_set,
+  scoped_storage_name,
 } from "./storage_key_names";
 
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 
 const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
 const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+const SWAP_ATTEMPTS = 3;
 
 interface CachedPlaintext {
   plaintext: string;
@@ -55,6 +60,7 @@ interface CachedPlaintext {
   account_unbound?: boolean;
   sent_at?: number;
   server_sent_at?: number;
+  first_seen?: number;
 }
 
 export interface CachedOpening {
@@ -143,11 +149,61 @@ function entry_since(entry: CachedPlaintext, now: number): number | undefined {
 
   if (!is_unverified_entry(entry)) return stored;
 
-  const seen = valid_stamp(entry.sent_at, now);
+  const stamps = [
+    stored,
+    valid_stamp(entry.sent_at, now),
+    valid_stamp(entry.first_seen, now),
+  ].filter((stamp): stamp is number => stamp !== undefined);
 
-  if (stored === undefined) return seen;
+  return stamps.length > 0 ? Math.min(...stamps) : undefined;
+}
 
-  return seen === undefined ? stored : Math.min(stored, seen);
+function pinned_entry(
+  entry: CachedPlaintext,
+  since: number | undefined,
+  now: number,
+): CachedPlaintext {
+  if (!is_unverified_entry(entry)) return entry;
+
+  const first = since ?? now;
+  const stored = valid_stamp(entry.stored_at, now);
+
+  if (valid_stamp(entry.first_seen, now) === first && stored !== undefined) {
+    return entry;
+  }
+
+  return { ...entry, stored_at: stored ?? first, first_seen: first };
+}
+
+function claimed_entry(
+  entry: CachedPlaintext,
+  binding: PlaintextBinding | undefined,
+): CachedPlaintext {
+  if (typeof entry.sender === "string" || !binding) return entry;
+
+  const bound = normalize_binding(binding);
+  const claimed: CachedPlaintext = {
+    ...entry,
+    unauthenticated: true,
+    sender: bound.sender,
+    conversation_id: bound.conversation_id,
+  };
+
+  delete claimed.sender_identity_key;
+  delete claimed.delivery;
+
+  return claimed;
+}
+
+function is_unusable_entry(
+  entry: CachedPlaintext,
+  binding: PlaintextBinding | undefined,
+): boolean {
+  return (
+    is_unverified_entry(entry) ||
+    is_foreign_entry(entry, binding) ||
+    is_expired_entry(entry, Date.now())
+  );
 }
 
 function is_expired_entry(entry: CachedPlaintext, now: number): boolean {
@@ -261,6 +317,46 @@ async function read_entry(message_id: string): Promise<FoundEntry | null> {
   return entry ? { entry, key, scope } : null;
 }
 
+async function swap_entry(
+  scope: CacheScope,
+  key: CryptoKey,
+  message_id: string,
+  expected: CachedPlaintext | null,
+  next: CachedPlaintext | null,
+): Promise<boolean> {
+  const name = await scoped_storage_name(
+    RATCHET_PLAINTEXT_PREFIX,
+    scope.uid,
+    message_id,
+  );
+
+  return with_plaintext_entry_lock(name, async () => {
+    const live = await scoped_get<CachedPlaintext>(
+      RATCHET_PLAINTEXT_PREFIX,
+      scope.uid,
+      message_id,
+      key,
+      { include_unscoped: false },
+    );
+
+    if (!same_cached_entry(live, expected)) return false;
+
+    if (next) {
+      await scoped_set(
+        RATCHET_PLAINTEXT_PREFIX,
+        scope.uid,
+        message_id,
+        next,
+        key,
+      );
+    } else {
+      await scoped_delete(RATCHET_PLAINTEXT_PREFIX, scope.uid, message_id);
+    }
+
+    return true;
+  });
+}
+
 export async function is_cached_plaintext_foreign(
   message_id: string,
   binding: PlaintextBinding,
@@ -296,32 +392,31 @@ export async function get_cached_ratchet_plaintext(
     const now = Date.now();
     const since = entry_since(entry, now);
 
-    if (is_expired_entry(entry, now)) {
-      await scoped_delete(RATCHET_PLAINTEXT_PREFIX, scope.uid, message_id);
+    if (since !== undefined && now - since > RETENTION_MS) {
+      await swap_entry(scope, key, message_id, entry, null);
 
       return null;
     }
 
-    if (is_foreign_entry(entry, binding)) return null;
-    if (is_other_delivery(entry, binding)) return null;
-    if (read.skip_unverified && is_unverified_entry(entry)) return null;
-
+    const unverified = is_unverified_entry(entry);
+    const pinned = pinned_entry(entry, since, now);
+    const hidden =
+      is_foreign_entry(entry, binding) ||
+      is_other_delivery(entry, binding) ||
+      (read.skip_unverified === true && unverified);
     const stale =
-      since !== undefined &&
-      now - since > REFRESH_AFTER_MS &&
-      !is_unverified_entry(entry);
+      !unverified && (since === undefined || now - since > REFRESH_AFTER_MS);
+    const next = hidden
+      ? pinned
+      : stale
+        ? { ...entry, stored_at: now }
+        : claimed_entry(pinned, binding);
 
-    if (since === undefined || stale) {
-      const refreshed: CachedPlaintext = { ...entry, stored_at: now };
-
-      await scoped_set(
-        RATCHET_PLAINTEXT_PREFIX,
-        scope.uid,
-        message_id,
-        refreshed,
-        key,
-      );
+    if (next !== entry) {
+      await swap_entry(scope, key, message_id, entry, next);
     }
+
+    if (hidden) return null;
 
     if (is_unverified_entry(entry)) {
       mark_unauthenticated_plaintext(entry.plaintext, message_id);
@@ -347,20 +442,11 @@ export async function get_authenticated_ratchet_plaintext(
 ): Promise<string | null> {
   if (!message_id || !binding) return null;
 
-  const found = await read_entry(message_id).catch(() => null);
-
-  if (
-    !found ||
-    !is_authenticated_entry(found.entry) ||
-    is_foreign_entry(found.entry, binding)
-  ) {
-    return null;
-  }
-
-  return get_cached_ratchet_plaintext(message_id, {
-    sender: binding.sender,
-    conversation_id: binding.conversation_id,
-  });
+  return get_cached_ratchet_plaintext(
+    message_id,
+    { sender: binding.sender, conversation_id: binding.conversation_id },
+    { skip_unverified: true },
+  );
 }
 
 export async function get_cached_ratchet_sender_key(
@@ -371,8 +457,7 @@ export async function get_cached_ratchet_sender_key(
   try {
     const found = await read_entry(message_id);
 
-    if (!found || is_foreign_entry(found.entry, binding)) return null;
-    if (is_expired_entry(found.entry, Date.now())) return null;
+    if (!found || is_unusable_entry(found.entry, binding)) return null;
 
     return found.entry.sender_identity_key ?? null;
   } catch {
@@ -388,14 +473,68 @@ export async function get_cached_ratchet_delivery(
   try {
     const found = await read_entry(message_id);
 
-    if (!found || is_foreign_entry(found.entry, binding)) return null;
-    if (is_expired_entry(found.entry, Date.now())) return null;
-    if (found.entry.unauthenticated) return null;
+    if (!found || is_unusable_entry(found.entry, binding)) return null;
 
     return found.entry.delivery ?? null;
   } catch {
     return null;
   }
+}
+
+function next_written_entry(
+  existing: CachedPlaintext | null,
+  plaintext: string,
+  unauthenticated: boolean,
+  binding: PlaintextBinding | undefined,
+  unconfirmed_sender: boolean,
+  sender_identity_key: string | undefined,
+  opening: CachedOpening,
+): CachedPlaintext | null {
+  if (
+    existing &&
+    is_foreign_entry(existing, binding) &&
+    (unauthenticated || !existing.unauthenticated || !binding)
+  ) {
+    return null;
+  }
+
+  const own =
+    existing && !is_foreign_entry(existing, binding) ? existing : null;
+
+  if (unauthenticated && own && is_authenticated_entry(own)) return null;
+
+  const kept: CachedOpening = own
+    ? {
+        downgraded: opening.downgraded || own.downgraded === true,
+        account_unbound:
+          opening.account_unbound || own.account_unbound === true,
+        ...(valid_sent_at(own.sent_at) !== undefined
+          ? { sent_at: own.sent_at, server_sent_at: own.server_sent_at }
+          : {
+              sent_at: opening.sent_at,
+              server_sent_at: opening.server_sent_at,
+            }),
+      }
+    : opening;
+  const entry = build_entry(
+    plaintext,
+    unauthenticated,
+    binding,
+    unconfirmed_sender,
+    sender_identity_key ?? own?.sender_identity_key,
+    kept,
+    binding?.delivery ?? own?.delivery,
+  );
+
+  if (!is_unverified_entry(entry)) return entry;
+
+  if (own && is_unverified_entry(own)) {
+    entry.stored_at = entry_since(own, entry.stored_at) ?? entry.stored_at;
+  }
+
+  entry.first_seen = entry.stored_at;
+
+  return entry;
 }
 
 export async function set_cached_ratchet_plaintext(
@@ -417,65 +556,28 @@ export async function set_cached_ratchet_plaintext(
 
     if (!scope) return;
 
-    const existing = await scoped_get<CachedPlaintext>(
-      RATCHET_PLAINTEXT_PREFIX,
-      scope.uid,
-      message_id,
-      key,
-      { include_unscoped: false },
-    );
+    for (let attempt = 0; attempt < SWAP_ATTEMPTS; attempt += 1) {
+      const existing =
+        (await scoped_get<CachedPlaintext>(
+          RATCHET_PLAINTEXT_PREFIX,
+          scope.uid,
+          message_id,
+          key,
+          { include_unscoped: false },
+        )) ?? null;
+      const entry = next_written_entry(
+        existing,
+        plaintext,
+        unauthenticated,
+        binding,
+        unconfirmed_sender,
+        sender_identity_key,
+        opening,
+      );
 
-    if (
-      existing &&
-      is_foreign_entry(existing, binding) &&
-      (unauthenticated || !existing.unauthenticated || !binding)
-    ) {
-      return;
+      if (!entry) return;
+      if (await swap_entry(scope, key, message_id, existing, entry)) return;
     }
-
-    const own =
-      existing && !is_foreign_entry(existing, binding) ? existing : null;
-
-    if (unauthenticated && own && is_authenticated_entry(own)) return;
-
-    const kept: CachedOpening = own
-      ? {
-          downgraded: opening.downgraded || own.downgraded === true,
-          account_unbound:
-            opening.account_unbound || own.account_unbound === true,
-          ...(valid_sent_at(own.sent_at) !== undefined
-            ? {
-                sent_at: own.sent_at,
-                server_sent_at: own.server_sent_at,
-              }
-            : {
-                sent_at: opening.sent_at,
-                server_sent_at: opening.server_sent_at,
-              }),
-        }
-      : opening;
-    const delivery = binding?.delivery ?? own?.delivery;
-    const entry = build_entry(
-      plaintext,
-      unauthenticated,
-      binding,
-      unconfirmed_sender,
-      sender_identity_key ?? own?.sender_identity_key,
-      kept,
-      delivery,
-    );
-
-    if (unauthenticated && own && is_unverified_entry(own)) {
-      entry.stored_at = entry_since(own, entry.stored_at) ?? entry.stored_at;
-    }
-
-    await scoped_set(
-      RATCHET_PLAINTEXT_PREFIX,
-      scope.uid,
-      message_id,
-      entry,
-      key,
-    );
   } catch {
     /* best-effort */
   }
@@ -519,13 +621,11 @@ export async function mark_cached_downgraded(
 
     if (found.entry.downgraded) return;
 
-    await scoped_set(
-      RATCHET_PLAINTEXT_PREFIX,
-      found.scope.uid,
-      message_id,
-      { ...found.entry, downgraded: true, unconfirmed_sender: true },
-      found.key,
-    );
+    await swap_entry(found.scope, found.key, message_id, found.entry, {
+      ...found.entry,
+      downgraded: true,
+      unconfirmed_sender: true,
+    });
   } catch {
     return;
   }
