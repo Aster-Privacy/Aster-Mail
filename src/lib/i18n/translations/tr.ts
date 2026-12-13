@@ -9827,6 +9827,8 @@ export const tr = {
       "Aster, {{email}} anahtarlarındaki hesap imzasını doğrulayamadı. Hassas bir şey göndermeden önce bu kişinin kimliğini başka bir yoldan doğrulayın.",
     recipient_handshake_older_opening:
       "{{email}} adresinden gelen bir mesaj daha eski bir şifreleme sürümü kullandı. Bu, kişi Aster Bridge gibi bir uygulamadan gönderdiğinde olur. Aranızdaki mesajlar uçtan uca şifreli kalır ve kuantum sonrası korumayı korur. Bunu beklemiyorsanız, bu kişiyle başka bir yoldan doğrulayın.",
+    recipient_lane_key_missing:
+      "Aster, {{email}} için geçerli kurtarma anahtarını bulamıyor, bu nedenle bu kişiye gönderdiğiniz iletiler bir kurtarma kopyası içermiyor. İletiler uçtan uca şifreli kalır. Bunu beklemiyorsanız başka bir yolla kendisiyle doğrulayın.",
     recipient_identity_downgraded:
       "{{email}} adresine giden mesajlar artık kuantum sonrası korumaya sahip değil. Bunu beklemiyorsan, bu kişiyle başka bir yoldan doğrula.",
     sender_identity_unreadable:

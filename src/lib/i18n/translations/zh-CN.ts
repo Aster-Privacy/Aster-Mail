@@ -8844,6 +8844,8 @@ export const zh_CN = {
       "Aster 无法验证 {{email}} 密钥上的帐户签名。发送敏感内容之前，请通过其他方式确认对方的身份。",
     recipient_handshake_older_opening:
       "来自 {{email}} 的一封邮件使用了较早的加密版本，通过 Aster Bridge 等应用发送时会出现这种情况。你们之间的邮件仍采用端到端加密，并保留抗量子保护。如果你没有预料到这一变化，请通过其他方式向对方确认。",
+    recipient_lane_key_missing:
+      "Aster 找不到 {{email}} 当前的恢复密钥，因此你发给对方的邮件不包含恢复副本。邮件仍然是端到端加密的。如果你没有预料到这种情况，请通过其他方式与对方确认。",
     recipient_identity_downgraded:
       "发送给 {{email}} 的邮件不再受后量子保护。如果这不在您的预期之内，请通过其他方式向对方确认。",
     sender_identity_unreadable:

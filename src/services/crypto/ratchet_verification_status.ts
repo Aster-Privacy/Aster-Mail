@@ -66,6 +66,7 @@ const evicted_untrusted_plaintexts = new Set<string>();
 const repeated_deliveries = new Set<string>();
 const peer_identity_events = new Map<string, PeerIdentityEventRecord>();
 const warned_peers = new Set<string>();
+const lane_drops = new Set<string>();
 const peer_identity_listeners = new Set<() => void>();
 const message_identity_listeners = new Set<() => void>();
 
@@ -204,6 +205,26 @@ export function dismiss_peer_identity_event(peer: string): void {
   if (peer_identity_events.delete(event_key(peer))) {
     notify_peer_identity_listeners();
   }
+}
+
+export function note_lane_drop(peer: string): void {
+  const key = event_key(peer);
+
+  if (!key || lane_drops.has(key)) return;
+
+  lane_drops.add(key);
+  evict_oldest(lane_drops, MAX_TRACKED_PEERS);
+  notify_peer_identity_listeners();
+}
+
+export function clear_lane_drop(peer: string): void {
+  if (lane_drops.delete(event_key(peer))) {
+    notify_peer_identity_listeners();
+  }
+}
+
+export function has_lane_drop(peer: string | null | undefined): boolean {
+  return !!peer && lane_drops.has(event_key(peer));
 }
 
 export function subscribe_peer_identity_events(
@@ -527,6 +548,7 @@ export function clear_ratchet_verification_status(): void {
   repeated_deliveries.clear();
   peer_identity_events.clear();
   warned_peers.clear();
+  lane_drops.clear();
   notify_peer_identity_listeners();
   notify_message_identity_listeners();
 }

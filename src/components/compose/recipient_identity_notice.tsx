@@ -35,7 +35,11 @@ import {
 } from "@/services/crypto/recipient_identity_check";
 import { confirm_internal_key_trust } from "@/services/key_trust_consent";
 import { show_toast } from "@/components/toast/simple_toast";
-import { subscribe_peer_identity_events } from "@/services/crypto/ratchet_verification_status";
+import {
+  clear_lane_drop,
+  has_lane_drop,
+  subscribe_peer_identity_events,
+} from "@/services/crypto/ratchet_verification_status";
 import {
   accept_handshake_change,
   forget_handshake_downgrade,
@@ -51,7 +55,10 @@ interface RecipientIdentityNoticeProps {
 
 interface ChangedRecipient {
   email: string;
-  status: Exclude<RecipientIdentityStatus, "unchanged"> | "downgraded";
+  status:
+    | Exclude<RecipientIdentityStatus, "unchanged">
+    | "downgraded"
+    | "lane_dropped";
   change?: HandshakeChangeKind;
 }
 
@@ -113,8 +120,12 @@ export function RecipientIdentityNotice({
 
         set_changed(
           results.flatMap((entry): ChangedRecipient[] => {
+            const lane: ChangedRecipient[] = has_lane_drop(entry.email)
+              ? [{ email: entry.email, status: "lane_dropped" }]
+              : [];
+
             if (entry.status !== "unchanged") {
-              return [{ email: entry.email, status: entry.status }];
+              return [{ email: entry.email, status: entry.status }, ...lane];
             }
 
             return entry.downgraded
@@ -124,8 +135,9 @@ export function RecipientIdentityNotice({
                     status: "downgraded",
                     change: handshake_change_kind(entry.email),
                   },
+                  ...lane,
                 ]
-              : [];
+              : lane;
           }),
         );
       })
@@ -137,7 +149,10 @@ export function RecipientIdentityNotice({
   }, [recipients_key, event_tick]);
 
   const visible = changed.filter(
-    (entry) => entry.status === "untrusted" || !dismissed.has(entry.email),
+    (entry) =>
+      entry.status === "untrusted" ||
+      entry.status === "lane_dropped" ||
+      !dismissed.has(entry.email),
   );
 
   if (visible.length === 0) return null;
@@ -155,7 +170,7 @@ export function RecipientIdentityNotice({
       {visible.map(({ email, status, change }) =>
         status === "untrusted" ? (
           <div
-            key={email}
+            key={`${status}:${email}`}
             className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-red-500/10 px-3 py-2 text-xs text-txt-primary"
             data-testid="recipient-identity-untrusted"
           >
@@ -182,7 +197,7 @@ export function RecipientIdentityNotice({
           </div>
         ) : (
           <div
-            key={email}
+            key={`${status}:${email}`}
             className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-amber-500/10 px-3 py-2 text-xs text-txt-primary"
           >
             <ShieldExclamationIcon
@@ -191,9 +206,11 @@ export function RecipientIdentityNotice({
             />
             <span className="flex-1 min-w-0 break-words">
               {t(
-                status === "downgraded"
-                  ? CHANGE_MESSAGE_KEYS[change ?? "pq_stripped"]
-                  : "mail.recipient_identity_changed",
+                status === "lane_dropped"
+                  ? "mail.recipient_lane_key_missing"
+                  : status === "downgraded"
+                    ? CHANGE_MESSAGE_KEYS[change ?? "pq_stripped"]
+                    : "mail.recipient_identity_changed",
                 { email },
               )}
             </span>
@@ -223,6 +240,12 @@ export function RecipientIdentityNotice({
               className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary"
               type="button"
               onClick={() => {
+                if (status === "lane_dropped") {
+                  clear_lane_drop(email);
+
+                  return;
+                }
+
                 set_dismissed((prev) => new Set(prev).add(email));
 
                 if (status === "downgraded") {

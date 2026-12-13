@@ -9968,6 +9968,8 @@ export const it = {
       "Aster non è riuscito a verificare la firma dell'account sulle chiavi di {{email}}. Prima di inviare qualcosa di riservato, conferma la sua identità in un altro modo.",
     recipient_handshake_older_opening:
       "Un messaggio di {{email}} ha usato una versione di crittografia precedente, cosa che succede quando invia da un'app come Aster Bridge. I messaggi tra voi restano crittografati end-to-end e mantengono la protezione post-quantistica. Se non te lo aspettavi, verificalo con questa persona in un altro modo.",
+    recipient_lane_key_missing:
+      "Aster non trova la chiave di recupero attuale di {{email}}, quindi i tuoi messaggi a questa persona non includono una copia di recupero. Restano crittografati end-to-end. Se non te lo aspettavi, verifica con questa persona in un altro modo.",
     recipient_identity_downgraded:
       "I messaggi per {{email}} non sono più protetti dalla crittografia post-quantistica. Se non te lo aspettavi, confermalo con questa persona in un altro modo.",
     sender_identity_unreadable:

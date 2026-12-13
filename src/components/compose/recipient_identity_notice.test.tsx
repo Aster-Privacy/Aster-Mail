@@ -24,6 +24,7 @@ import { createRoot, type Root } from "react-dom/client";
 
 const h = vi.hoisted(() => ({
   downgraded: new Set<string>(),
+  lane_drops: new Set<string>(),
   kinds: new Map<string, string>(),
   changed: new Set<string>(),
   untrusted: new Set<string>(),
@@ -103,6 +104,11 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_verification_status", () => ({
+  has_lane_drop: (peer: string) => h.lane_drops.has(peer),
+  clear_lane_drop: (peer: string) => {
+    h.lane_drops.delete(peer);
+    h.listeners.forEach((listener) => listener());
+  },
   get_peer_identity_event: (peer: string) =>
     h.downgraded.has(peer)
       ? { event: "downgraded", change: h.kinds.get(peer) }
@@ -141,6 +147,7 @@ async function render(recipients: string[]) {
 
 beforeEach(() => {
   h.downgraded = new Set();
+  h.lane_drops = new Set();
   h.kinds = new Map();
   h.changed = new Set();
   h.untrusted = new Set();
@@ -419,5 +426,59 @@ describe("RecipientIdentityNotice post-quantum downgrade", () => {
     expect(
       container.querySelector('[data-testid="recipient-handshake-accept"]'),
     ).toBeNull();
+  });
+
+  it("shows a missing lane key next to a handshake warning", async () => {
+    h.downgraded.add("alice@astermail.org");
+    h.kinds.set("alice@astermail.org", "older_opening");
+    h.lane_drops.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+    const text = container.textContent ?? "";
+
+    expect(text).toContain(
+      "mail.recipient_handshake_older_opening:alice@astermail.org",
+    );
+    expect(text).toContain(
+      "mail.recipient_lane_key_missing:alice@astermail.org",
+    );
+  });
+
+  it("dismisses only the missing lane key notice", async () => {
+    h.downgraded.add("alice@astermail.org");
+    h.kinds.set("alice@astermail.org", "older_opening");
+    h.lane_drops.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+    const lane_row = [...container.querySelectorAll("div")].find(
+      (row) =>
+        row.querySelector("span")?.textContent ===
+        "mail.recipient_lane_key_missing:alice@astermail.org",
+    );
+
+    await act(async () => {
+      lane_row
+        ?.querySelector("button")
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    const text = container.textContent ?? "";
+
+    expect(h.lane_drops.size).toBe(0);
+    expect(h.downgraded.has("alice@astermail.org")).toBe(true);
+    expect(text).not.toContain("mail.recipient_lane_key_missing");
+    expect(text).toContain(
+      "mail.recipient_handshake_older_opening:alice@astermail.org",
+    );
+  });
+
+  it("shows a missing lane key on its own", async () => {
+    h.lane_drops.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+
+    expect(container.textContent).toBe(
+      "mail.recipient_lane_key_missing:alice@astermail.orgcommon.dismiss",
+    );
   });
 });

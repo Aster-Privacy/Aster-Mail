@@ -9095,6 +9095,7 @@ export interface MailTranslations {
   recipient_handshake_lowered: string;
   recipient_handshake_unsigned: string;
   recipient_handshake_older_opening: string;
+  recipient_lane_key_missing: string;
   recipient_identity_downgraded: string;
   sender_identity_unreadable: string;
   repeated_delivery: string;

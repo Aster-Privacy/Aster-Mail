@@ -116,6 +116,8 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_verification_status", () => ({
+  clear_lane_drop: () => undefined,
+  has_lane_drop: () => false,
   get_peer_identity_event: (peer: string) =>
     h.downgraded.has(peer) ? { event: "downgraded" } : null,
   dismiss_peer_identity_event: (peer: string) => {
