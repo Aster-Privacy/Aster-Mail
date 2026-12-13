@@ -487,11 +487,73 @@ describe("RecipientIdentityNotice post-quantum downgrade", () => {
     );
   });
 
-  it("marks a missing lane key as seen once it is shown", async () => {
-    h.lane_drops.add("alice@astermail.org");
+  it("marks a missing lane key as seen once it stays on screen", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
 
-    await render(["alice@astermail.org", "bob@astermail.org"]);
+      await render(["alice@astermail.org", "bob@astermail.org"]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1900);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
 
-    expect([...h.seen_lane_drops]).toEqual(["alice@astermail.org"]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+      expect([...h.seen_lane_drops]).toEqual(["alice@astermail.org"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("never marks a missing lane key as seen from a compose that sends", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      const { root } = await render(["alice@astermail.org"]);
+      const show = (is_sending: boolean) =>
+        act(async () => {
+          root.render(
+            <RecipientIdentityNotice
+              is_sending={is_sending}
+              recipients={["alice@astermail.org"]}
+            />,
+          );
+        });
+
+      await show(true);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      await show(false);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+
+      expect([...h.seen_lane_drops]).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not mark a missing lane key that closed before it settled", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      const { root } = await render(["alice@astermail.org"]);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(500);
+      });
+      act(() => root.unmount());
+      await vi.advanceTimersByTimeAsync(5000);
+
+      expect([...h.seen_lane_drops]).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
