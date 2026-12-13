@@ -81,6 +81,7 @@ import {
   is_untrusted_ratchet_body,
   sender_identity_field,
 } from "@/components/email/shared/sender_identity_carry";
+import { sender_identity_digest } from "@/services/crypto/sender_identity_binding";
 import {
   sanitize_html,
   sanitize_preview_html,
@@ -629,6 +630,7 @@ export async function preload_email_detail(
         item.id,
         is_untrusted_ratchet_body(resolved_text, body_text, item.id),
       );
+      const identity_digest = sender_identity_digest(resolved_text);
 
       resolved_html = sealed_html_source(resolved_html, ratchet_sealed);
       body_text = pgp_body_source(body_text, resolved_html, resolved_text);
@@ -728,6 +730,7 @@ export async function preload_email_detail(
         e2e_sender_bound,
         e2e_details_sealed,
         sent_encryption_scope,
+        sender_identity_digest: identity_digest,
         sender_verified_domain: item.sender_verified
           ? item.sender_verified_domain
           : undefined,
@@ -793,7 +796,7 @@ export async function preload_email_detail(
         e2e_sender_bound,
         e2e_details_sealed,
         sent_encryption_scope,
-        ...sender_identity_field(sender_identity),
+        ...sender_identity_field(sender_identity, identity_digest),
         sender_verified_domain: item.sender_verified
           ? item.sender_verified_domain
           : undefined,

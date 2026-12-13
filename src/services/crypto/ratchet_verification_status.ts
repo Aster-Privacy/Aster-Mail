@@ -408,6 +408,15 @@ export function get_message_sender_identity(
   return status;
 }
 
+export function forget_verified_message_sender_identity(
+  message_key: string,
+): void {
+  if (message_records.get(message_key) !== "verified") return;
+
+  message_records.delete(message_key);
+  notify_message_identity_listeners();
+}
+
 export function mark_repeated_delivery(message_id: string): void {
   if (!message_id) return;
 

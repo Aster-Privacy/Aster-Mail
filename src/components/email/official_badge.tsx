@@ -26,10 +26,8 @@ import {
   is_official_sender,
   type SenderTrustSource,
 } from "@/lib/utils";
-import {
-  get_message_sender_identity,
-  subscribe_message_sender_identity,
-} from "@/services/crypto/ratchet_verification_status";
+import { subscribe_message_sender_identity } from "@/services/crypto/ratchet_verification_status";
+import { bound_sender_identity } from "@/services/crypto/sender_identity_binding";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   Popover,
@@ -52,13 +50,9 @@ export function OfficialBadge({
 }: OfficialBadgeProps) {
   const { t } = use_i18n();
 
-  const message_id = (sender as { id?: unknown }).id;
   const checked_identity = useSyncExternalStore(
     subscribe_message_sender_identity,
-    () =>
-      typeof message_id === "string" && message_id
-        ? get_message_sender_identity(message_id)
-        : null,
+    () => bound_sender_identity(sender),
   );
   const earned = address_only
     ? is_official_address(sender.sender_email)

@@ -87,6 +87,10 @@ import {
 } from "@/services/crypto/decrypt_readiness";
 
 import { note_undecryptable_signal } from "@/services/crypto/undecryptable_signals";
+import {
+  forget_message_sender_identity,
+  with_sender_binding,
+} from "@/services/crypto/sender_identity_binding";
 
 export {
   RATCHET_UNDECRYPTABLE_SENTINEL,
@@ -117,12 +121,14 @@ export async function try_decrypt_ratchet_body(
   message_id?: string,
   created_at?: string,
 ): Promise<string> {
-  if (!body_text.startsWith("{")) return body_text;
-
   const envelope = parse_ratchet_envelope(body_text);
 
   if (!envelope) {
-    if (body_text.includes('"type":"double_ratchet')) {
+    forget_message_sender_identity(message_id);
+    if (
+      body_text.startsWith("{") &&
+      body_text.includes('"type":"double_ratchet')
+    ) {
       note_undecryptable_signal("unparseable_envelope");
 
       return RATCHET_UNDECRYPTABLE_SENTINEL;
@@ -145,14 +151,16 @@ export async function try_decrypt_ratchet_body(
     return RATCHET_PENDING_SENTINEL;
   }
 
-  return settle_ratchet_attempt(message_id, before, () =>
-    decrypt_ratchet_message(
-      our_email,
-      sender_email,
-      envelope,
-      vault,
-      message_id,
-      server_sent_at(created_at),
+  return with_sender_binding(message_id, sender_email, body_text, () =>
+    settle_ratchet_attempt(message_id, before, () =>
+      decrypt_ratchet_message(
+        our_email,
+        sender_email,
+        envelope,
+        vault,
+        message_id,
+        server_sent_at(created_at),
+      ),
     ),
   );
 }

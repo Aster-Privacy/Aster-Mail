@@ -36,6 +36,7 @@ export const THREAD_CONTENT_FIELDS = [
   "sent_encryption_scope",
   "sender_verification",
   "sender_identity",
+  "sender_identity_digest",
   "decrypted_content_tag",
   "to_recipients",
   "cc_recipients",

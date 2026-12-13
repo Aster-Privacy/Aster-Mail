@@ -93,6 +93,11 @@ import {
   settle_decrypt_failure,
 } from "@/services/crypto/decrypt_readiness";
 import {
+  forget_message_sender_identity,
+  sender_identity_digest,
+  with_sender_binding,
+} from "@/services/crypto/sender_identity_binding";
+import {
   get_message_sender_identity,
   is_end_to_end_ratchet_plaintext,
   is_trusted_ratchet_plaintext,
@@ -169,13 +174,20 @@ async function decrypt_reaction_body(
 
       if (!vault) return null;
 
-      const decrypted = await decrypt_ratchet_message(
-        our_email,
-        envelope.from.email,
-        ratchet_env,
-        vault,
+      const ratchet_vault = vault;
+      const decrypted = await with_sender_binding(
         mail_item_id,
-        server_sent_at(item.created_at),
+        envelope.from.email,
+        body_content,
+        () =>
+          decrypt_ratchet_message(
+            our_email,
+            envelope.from.email,
+            ratchet_env,
+            ratchet_vault,
+            mail_item_id,
+            server_sent_at(item.created_at),
+          ),
       );
 
       if (!decrypted) return null;
@@ -334,9 +346,14 @@ async function decode_thread_envelope(
   let pgp_sender_verification: SenderVerificationStatus | undefined;
   let pgp_content_tag: string | undefined;
 
-  if (our_email && body_content.startsWith("{")) {
-    const ratchet_env = parse_ratchet_envelope(body_content);
+  const ratchet_env = our_email ? parse_ratchet_envelope(body_content) : null;
+  const identity_digest = ratchet_env
+    ? sender_identity_digest(body_content)
+    : undefined;
 
+  if (!ratchet_env) forget_message_sender_identity(msg.id);
+
+  if (our_email) {
     if (ratchet_env) {
       const readiness_before = capture_decrypt_readiness();
       let vault = get_vault_from_memory();
@@ -348,17 +365,20 @@ async function decode_thread_envelope(
 
       if (vault) {
         const ratchet_vault = vault;
-        const decrypted = await settle_ratchet_attempt(
+        const decrypted = await with_sender_binding(
           msg.id,
-          readiness_before,
+          envelope.from.email,
+          body_content,
           () =>
-            decrypt_ratchet_message(
-              our_email,
-              envelope.from.email,
-              ratchet_env,
-              ratchet_vault,
-              msg.id,
-              server_sent_at(msg.created_at),
+            settle_ratchet_attempt(msg.id, readiness_before, () =>
+              decrypt_ratchet_message(
+                our_email,
+                envelope.from.email,
+                ratchet_env,
+                ratchet_vault,
+                msg.id,
+                server_sent_at(msg.created_at),
+              ),
             ),
         );
 
@@ -476,6 +496,7 @@ async function decode_thread_envelope(
     e2e_details_sealed: has_sealed_details(subject_bundle, ratchet_sealed),
     ...sender_identity_field(
       carried_sender_identity(envelope, msg.id, ratchet_untrusted),
+      identity_digest,
     ),
     ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
     ...(pgp_sender_verification
@@ -774,6 +795,7 @@ export async function fetch_and_decrypt_thread_messages(
           content.sender_identity,
           get_message_sender_identity(msg.id),
         ),
+        content.sender_identity_digest,
       ),
       ...(content.sender_verification
         ? { sender_verification: content.sender_verification }
@@ -935,9 +957,16 @@ export async function fetch_and_decrypt_virtual_group(
     let pgp_sender_verification: SenderVerificationStatus | undefined;
     let pgp_content_tag: string | undefined;
 
-    if (our_email && body_content.startsWith("{")) {
-      const ratchet_env = parse_ratchet_envelope(body_content);
+    const ratchet_env = our_email
+      ? parse_ratchet_envelope(body_content)
+      : null;
+    const identity_digest = ratchet_env
+      ? sender_identity_digest(body_content)
+      : undefined;
 
+    if (!ratchet_env) forget_message_sender_identity(item.id);
+
+    if (our_email) {
       if (ratchet_env) {
         const readiness_before = capture_decrypt_readiness();
         let vault = get_vault_from_memory();
@@ -949,17 +978,20 @@ export async function fetch_and_decrypt_virtual_group(
 
         if (vault) {
           const ratchet_vault = vault;
-          const decrypted = await settle_ratchet_attempt(
+          const decrypted = await with_sender_binding(
             item.id,
-            readiness_before,
+            envelope.from.email,
+            body_content,
             () =>
-              decrypt_ratchet_message(
-                our_email,
-                envelope.from.email,
-                ratchet_env,
-                ratchet_vault,
-                item.id,
-                server_sent_at(item.created_at),
+              settle_ratchet_attempt(item.id, readiness_before, () =>
+                decrypt_ratchet_message(
+                  our_email,
+                  envelope.from.email,
+                  ratchet_env,
+                  ratchet_vault,
+                  item.id,
+                  server_sent_at(item.created_at),
+                ),
               ),
           );
 
@@ -1082,6 +1114,7 @@ export async function fetch_and_decrypt_virtual_group(
       e2e_details_sealed: has_sealed_details(subject_bundle, ratchet_sealed),
       ...sender_identity_field(
         carried_sender_identity(envelope, item.id, ratchet_untrusted),
+        identity_digest,
       ),
       ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
       ...(pgp_sender_verification

@@ -52,6 +52,7 @@ export interface MailToEmailOptions {
 export interface ListBodySummary {
   preview: string;
   is_undecryptable: boolean;
+  sender_identity_digest?: string;
 }
 
 const MASKED_PREVIEW = "•••••••••••••••••••••••••••";
@@ -245,6 +246,7 @@ export function mail_to_email(
       : undefined,
     sender_aligned: item.sender_aligned,
     sender_verification: envelope.sender_verification,
+    sender_identity_digest: options.body_summary?.sender_identity_digest,
     folders,
     tags,
     snoozed_until: effective_metadata.snoozed_until,

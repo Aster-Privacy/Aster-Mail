@@ -62,6 +62,17 @@ export interface DecryptedListItem {
   metadata: MailItemMetadata | null;
   body_summary?: ListBodySummary;
   cacheable?: boolean;
+  sender_identity_digest?: string;
+}
+
+function list_body_summary(
+  item_id: string,
+  envelope: DecryptedEnvelope,
+  digest: string | undefined,
+): ListBodySummary {
+  const summary = summarize_list_body(item_id, envelope);
+
+  return digest ? { ...summary, sender_identity_digest: digest } : summary;
 }
 
 interface CacheEntry {
@@ -226,7 +237,11 @@ function store(item: MailItem, user_email: string, result: DecryptedListItem) {
     return;
   }
 
-  const body_summary = summarize_list_body(item.id, envelope);
+  const body_summary = list_body_summary(
+    item.id,
+    envelope,
+    result.sender_identity_digest,
+  );
 
   if (body_summary.is_undecryptable) return;
 
@@ -292,7 +307,16 @@ export async function decrypt_list_item_cached(
     }
   }
 
-  return result;
+  return result.envelope && !result.body_summary
+    ? {
+        ...result,
+        body_summary: list_body_summary(
+          item.id,
+          result.envelope,
+          result.sender_identity_digest,
+        ),
+      }
+    : result;
 }
 
 export function has_reusable_list_items(): boolean {

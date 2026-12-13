@@ -36,6 +36,11 @@ vi.mock("@/components/ui/popover", () => ({
 const { OfficialBadge } = await import("./official_badge");
 const { clear_ratchet_verification_status, record_message_sender_identity } =
   await import("@/services/crypto/ratchet_verification_status");
+const {
+  bind_message_sender_identity,
+  clear_sender_identity_bindings,
+  sender_identity_digest,
+} = await import("@/services/crypto/sender_identity_binding");
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -45,12 +50,23 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
+const sealed_body = '{"type":"double_ratchet","header":"h1","ciphertext":"c1"}';
+const other_body = '{"type":"double_ratchet","header":"h2","ciphertext":"c2"}';
+
 const system_mail = {
   id: "item-1",
   sender_email: "security@astermail.org",
   system_origin: true,
   is_external: false,
+  sender_identity_digest: sender_identity_digest(sealed_body),
 };
+
+function checked(id: string, sender: string, raw: string): void {
+  act(() => {
+    bind_message_sender_identity(id, sender, raw);
+    record_message_sender_identity(id, "verified");
+  });
+}
 
 function render(sender: Record<string, unknown>): void {
   act(() => {
@@ -64,6 +80,7 @@ function badge(): Element | null {
 
 beforeEach(() => {
   clear_ratchet_verification_status();
+  clear_sender_identity_bindings();
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -86,11 +103,39 @@ describe("OfficialBadge", () => {
 
   it("shows the badge once the client check passed for the message", () => {
     render(system_mail);
+    checked("item-1", "security@astermail.org", sealed_body);
+
+    expect(badge()).not.toBeNull();
+  });
+
+  it("gives no badge to a message that only reuses a checked item id", () => {
+    checked("item-1", "friend@astermail.org", sealed_body);
+    render({ ...system_mail, sender_identity_digest: undefined });
+
+    expect(badge()).toBeNull();
+  });
+
+  it("gives no badge when the shown sender is not the checked sender", () => {
+    checked("item-1", "friend@astermail.org", sealed_body);
+    render(system_mail);
+
+    expect(badge()).toBeNull();
+  });
+
+  it("gives no badge when the shown body is not the checked body", () => {
+    checked("item-1", "security@astermail.org", other_body);
+    render(system_mail);
+
+    expect(badge()).toBeNull();
+  });
+
+  it("gives no badge for a verdict recorded without a binding", () => {
     act(() => {
       record_message_sender_identity("item-1", "verified");
     });
+    render(system_mail);
 
-    expect(badge()).not.toBeNull();
+    expect(badge()).toBeNull();
   });
 
   it("does not take a passed check from another message", () => {
@@ -103,9 +148,7 @@ describe("OfficialBadge", () => {
   });
 
   it("keeps a doubt carried on the message over a passed check", () => {
-    act(() => {
-      record_message_sender_identity("item-1", "verified");
-    });
+    checked("item-1", "security@astermail.org", sealed_body);
     render({ ...system_mail, sender_identity: "mismatch" });
 
     expect(badge()).toBeNull();

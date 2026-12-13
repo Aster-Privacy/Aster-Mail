@@ -134,6 +134,7 @@ export interface SenderTrustSource {
   is_external?: boolean;
   sender_verification?: SenderVerificationStatus;
   sender_identity?: string | null;
+  sender_identity_digest?: string;
 }
 
 export function has_sender_identity_doubt(

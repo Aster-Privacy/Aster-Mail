@@ -88,6 +88,7 @@ export interface Email {
   sender_verification?: SenderVerificationStatus;
   sender_verified_domain?: string;
   sender_aligned?: boolean;
+  sender_identity_digest?: string;
   send_status?: string;
   send_error?: string;
 }
@@ -159,6 +160,7 @@ export interface InboxEmail {
   is_external?: boolean;
   system_origin?: boolean;
   sender_verification?: SenderVerificationStatus;
+  sender_identity_digest?: string;
   sender_verified_domain?: string;
   sender_aligned?: boolean;
   is_outgoing?: boolean;
