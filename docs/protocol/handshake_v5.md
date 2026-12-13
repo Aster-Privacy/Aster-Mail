@@ -153,7 +153,7 @@ With `ADVERTISE_HANDSHAKE_V5` off, the client does not derive a bundle signing k
 2. It stores and serves the per-key `signature` for EC and PQ one-time prekeys, unchanged, alongside the key it signs.
 3. It serves `x3dh_max_version` 5 only when the bundle carries both `signing_public_key` and `account_signature` and every active or recently seen device of the account reports version 5. It caps the served value at the requesting session's reported version, or at 4 when that session has no report. Address-scoped bundles carry no one-time prekeys and are capped at 3.
 4. It checks `account_signature` against the uploader's published owner key when the bundle is uploaded. Clients still verify every signature themselves and never rely on this check.
-5. It does not serve PQ one-time prekeys for a bundle whose account signature binds the PQ identity key.
+5. It does not serve PQ one-time prekeys for a bundle whose format 2 owner signature (`signed_prekey_signature`), as verified by the backend, covers the PQ identity key. Every version 5 bundle carries that signature, so a version 5 handshake encapsulates to the PQ identity key and never to a PQ one-time prekey.
 6. It serves P-256 one-time prekeys only when `X3DH_ONE_TIME_PREKEYS_ENABLED` is set in the backend configuration. The default is off, so a first version 5 handshake runs without `DH4` until that setting is on.
 
 ## Key lifecycle
