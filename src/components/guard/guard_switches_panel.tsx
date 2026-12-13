@@ -254,10 +254,13 @@ export function GuardSwitchesPanel({
   );
 
   const recovery_wait_on = (status.switches & GUARD_SWITCH.recovery_wait) !== 0;
+  const pause_active =
+    !!status.paused_until &&
+    new Date(status.paused_until).getTime() > Date.now();
 
   return (
     <>
-      {status.paused_until && (
+      {pause_active && status.paused_until && (
         <div className="px-4 py-3">
           <SettingNote tone="warning">
             {t("guard.switches_paused_until", {
