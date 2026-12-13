@@ -51,6 +51,13 @@ import { forget_totp_required } from "@/services/api/step_up_cache";
 import { forget_own_addresses } from "@/services/own_address_registry";
 import { revoke_post_quantum_grants } from "@/services/crypto/post_quantum_grant";
 import {
+  holds_current_shared_session,
+  shared_sign_in_withdrawn,
+  take_shared_sign_in,
+  withdraw_shared_session,
+  withdrawn_since,
+} from "@/services/shared_session_withdrawal";
+import {
   safe_local_get,
   safe_local_keys,
   safe_local_remove,
@@ -148,6 +155,7 @@ export interface StoredAccount {
   user: User;
   added_at: number;
   kind?: "personal" | "shared";
+  shared_by?: string;
   access_token?: string;
   refresh_token?: string;
   refresh_in_device_store?: boolean;
@@ -869,21 +877,68 @@ export async function repair_stale_plan_flags(): Promise<boolean> {
   });
 }
 
+async function roll_back_current_account(
+  data: AccountsData,
+  dropped: StoredAccount | null,
+  previous_current_id: string | null,
+): Promise<void> {
+  if (dropped) {
+    data.accounts = data.accounts.filter((a) => a !== dropped);
+    note_removed_accounts([dropped.id]);
+  }
+  data.current_account_id =
+    previous_current_id !== null &&
+    data.accounts.some((a) => a.id === previous_current_id)
+      ? previous_current_id
+      : (data.accounts.find((a) => a.kind !== "shared")?.id ?? null);
+  await save_accounts_data(data);
+  if (dropped) await desktop_refresh_remove(dropped.id);
+}
+
 export async function add_account(
   user: User,
-): Promise<{ success: boolean; error?: string }> {
-  const max_accounts = await load_plan_account_limit();
+  shared_sign_in: ReturnType<typeof take_shared_sign_in> = take_shared_sign_in(
+    user.id,
+  ),
+): Promise<{ success: boolean; error?: string; withdrawn?: boolean }> {
+  const withdrawn = () =>
+    shared_sign_in !== null && withdrawn_since(user.id, shared_sign_in.mark);
+  const refuse = () => ({
+    success: false,
+    withdrawn: true,
+    error: get_active_translations().shared_mailboxes.access_unavailable,
+  });
+
+  if (withdrawn()) return refuse();
+
+  const max_accounts = shared_sign_in ? null : await load_plan_account_limit();
 
   return serialize_account_write(async () => {
+    if (withdrawn()) return refuse();
+
     const data = await get_accounts_data_async();
 
+    if (withdrawn()) return refuse();
+
     const existing = data.accounts.find((a) => a.id === user.id);
+    const previous_current_id = data.current_account_id;
 
     if (existing) {
       forget_removed_account(user.id);
       existing.user = merge_user(existing.user, user);
       data.current_account_id = user.id;
       await save_accounts_data(data);
+
+      if (withdrawn()) {
+        await roll_back_current_account(
+          data,
+          existing.kind === "shared" ? existing : null,
+          previous_current_id,
+        );
+
+        return refuse();
+      }
+
       bind_tab_to(data, user.id);
 
       return { success: true };
@@ -894,6 +949,7 @@ export async function add_account(
     ).length;
 
     if (
+      !shared_sign_in &&
       max_accounts !== null &&
       max_accounts !== UNLIMITED_ACCOUNTS &&
       personal_count >= max_accounts
@@ -911,19 +967,30 @@ export async function add_account(
       id: user.id,
       user,
       added_at: Date.now(),
+      ...(shared_sign_in ? { kind: "shared" as const } : {}),
     };
 
     forget_removed_account(user.id);
     data.accounts.push(new_account);
     data.current_account_id = user.id;
     await save_accounts_data(data);
+
+    if (withdrawn()) {
+      await roll_back_current_account(data, new_account, previous_current_id);
+
+      return refuse();
+    }
+
     bind_tab_to(data, user.id);
 
     return { success: true };
   });
 }
 
-export async function upsert_shared_account(user: User): Promise<void> {
+export async function upsert_shared_account(
+  user: User,
+  shared_by: string | null = null,
+): Promise<void> {
   return serialize_account_write(async () => {
     forget_removed_account(user.id);
     const data = await get_accounts_data_async();
@@ -932,12 +999,18 @@ export async function upsert_shared_account(user: User): Promise<void> {
     if (existing) {
       existing.user = merge_user(existing.user, user);
       existing.kind = "shared";
+      if (shared_by) {
+        existing.shared_by = shared_by;
+      } else {
+        delete existing.shared_by;
+      }
     } else {
       data.accounts.push({
         id: user.id,
         user,
         added_at: Date.now(),
         kind: "shared",
+        ...(shared_by ? { shared_by } : {}),
       });
     }
 
@@ -966,6 +1039,9 @@ export async function remove_stale_shared_accounts(
 
     data.accounts = data.accounts.filter((a) => !stale.includes(a));
     note_removed_accounts(stale_ids);
+    for (const id of stale_ids) {
+      withdraw_shared_session(id);
+    }
     await save_accounts_data(data);
 
     for (const id of stale_ids) {
@@ -1081,8 +1157,20 @@ export async function switch_account(
 
     if (!found) return null;
 
+    const previous_current_id = data.current_account_id;
+
     data.current_account_id = account_id;
     await save_accounts_data(data);
+
+    if (
+      found.kind === "shared" &&
+      read_string_list(REMOVED_ACCOUNTS_KEY).includes(account_id)
+    ) {
+      await roll_back_current_account(data, found, previous_current_id);
+
+      return null;
+    }
+
     bind_tab_to(data, account_id);
 
     return found;
@@ -1266,59 +1354,105 @@ export async function update_account_tokens(
 ): Promise<boolean> {
   return serialize_account_write(async () => {
     const data = await get_accounts_data_async();
-    const account = data.accounts.find((a) => a.id === account_id);
+    const index = data.accounts.findIndex((a) => a.id === account_id);
 
-    if (!account) return false;
+    if (index === -1) return false;
 
+    const account = data.accounts[index];
+    const writes_token =
+      access_token !== null ||
+      (refresh_token !== null && refresh_token !== undefined);
+    const withdrawn = () => writes_token && shared_tokens_refused(account);
+
+    if (withdrawn()) return false;
+
+    const next: StoredAccount = { ...account };
     const persist_access = api_client.can_persist_session();
+    let placed_on_device = false;
 
     if (access_token === null || !persist_access) {
-      delete account.access_token;
+      delete next.access_token;
     } else {
-      account.access_token = access_token;
+      next.access_token = access_token;
     }
 
     if (refresh_token === null) {
-      delete account.refresh_token;
-      if (account.refresh_in_device_store) {
-        delete account.refresh_in_device_store;
-        await desktop_refresh_remove(account_id);
-      }
+      delete next.refresh_token;
+      delete next.refresh_in_device_store;
+      await desktop_refresh_remove(account_id);
     } else if (refresh_token !== undefined) {
-      await place_refresh_token(account, refresh_token);
+      placed_on_device = await place_refresh_token(next, refresh_token);
     }
 
+    const undo_device_write = async () => {
+      if (placed_on_device) await desktop_refresh_remove(account_id);
+    };
+
+    if (withdrawn() || data.accounts[index] !== account) {
+      await undo_device_write();
+
+      return false;
+    }
+
+    data.accounts[index] = next;
     await save_accounts_data(data);
+
+    if (withdrawn()) {
+      if (data.accounts[index] === next) data.accounts[index] = account;
+      await undo_device_write();
+      await save_accounts_data(data);
+
+      return false;
+    }
 
     return true;
   });
 }
 
+function shared_tokens_refused(account: StoredAccount): boolean {
+  return (
+    account.kind === "shared" &&
+    (!holds_current_shared_session(account.id) ||
+      shared_sign_in_withdrawn(account.id))
+  );
+}
+
 async function place_refresh_token(
   account: StoredAccount,
   refresh_token: string,
-): Promise<void> {
+): Promise<boolean> {
   if (is_tauri_env() && (await desktop_refresh_set(account.id, refresh_token))) {
     delete account.refresh_token;
     account.refresh_in_device_store = true;
 
-    return;
+    return true;
   }
 
   account.refresh_token = refresh_token;
+
+  return false;
 }
 
 async function adopt_roster_refresh_token(account_id: string): Promise<void> {
   await serialize_account_write(async () => {
     const data = await get_accounts_data_async();
-    const account = data.accounts.find((a) => a.id === account_id);
+    const index = data.accounts.findIndex((a) => a.id === account_id);
+    const account = data.accounts[index];
 
-    if (!account?.refresh_token) return;
+    if (!account?.refresh_token || shared_tokens_refused(account)) return;
 
-    await place_refresh_token(account, account.refresh_token);
-    if (account.refresh_in_device_store) {
-      await save_accounts_data(data);
+    const next: StoredAccount = { ...account };
+
+    if (!(await place_refresh_token(next, account.refresh_token))) return;
+
+    if (shared_tokens_refused(account) || data.accounts[index] !== account) {
+      await desktop_refresh_remove(account_id);
+
+      return;
     }
+
+    data.accounts[index] = next;
+    await save_accounts_data(data);
   });
 }
 

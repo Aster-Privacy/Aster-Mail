@@ -158,6 +158,7 @@ vi.mock("@/services/shared_mailbox_session", () => ({
   sync_shared_mailbox_grants: vi.fn(async () => undefined),
   clear_shared_mailbox_session: vi.fn(async () => undefined),
   cache_shared_mailbox_secret: vi.fn(async () => undefined),
+  ensure_shared_grant_access: vi.fn(async () => "ready"),
 }));
 
 vi.mock("@/contexts/auth/session_passphrase", () => ({

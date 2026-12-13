@@ -11224,6 +11224,30 @@ export const zh_CN = {
       "某位成员的加密密钥已更改或无法检查，因此未更新其访问权限。要继续，请通过其他方式与该成员确认新密钥，在与其的对话中选择“信任新密钥”，然后重试。",
     member_key_unconfirmed:
       "此设备尚未确认成员的加密密钥，因此其访问权限未更新。要继续，请重试，通过其他方式与对方核对指纹，然后选择“信任密钥”。",
+    granter_key_unconfirmed:
+      "此共享邮箱未能打开，因为共享它的成员的加密密钥在核验前发生了变化。请重试，并在接受前通过其他方式与对方核对新的指纹。",
+    granter_prompt_title: "接受共享邮箱？",
+    granter_prompt_message:
+      "{{granter}} 与你共享了 {{mailbox}}。仅当你确实在等待此人共享该邮箱时才接受。",
+    granter_prompt_fingerprint: "{{granter}} 的加密密钥指纹",
+    granter_prompt_scope:
+      "接受之前，请通过其他方式（例如当面或电话）与对方核对此指纹。接受后，此密钥可以在此设备上打开此人与你共享的邮箱。这不会改变你发给此人的邮件的加密方式。",
+    granter_prompt_accept: "接受",
+    granter_prompt_decline: "拒绝",
+    granter_declined: "共享邮箱保持关闭。你可以稍后在设置中打开它。",
+    shared_by: "共享者：{{email}}",
+    awaiting_confirmation: "需要确认",
+    granter_changed_title: "加密密钥已更改",
+    granter_changed_message:
+      "与你共享 {{mailbox}} 的 {{granter}} 的加密密钥在你接受之后发生了变化。重置账户时会出现这种情况，但也可能意味着有其他人正试图打开此邮箱。请先通过其他方式与此人确认新密钥，然后再接受。",
+    granter_previous_fingerprint: "之前的指纹",
+    granter_new_fingerprint: "新指纹",
+    granter_changed_accept: "接受新密钥",
+    granter_address_warning:
+      "此地址包含隐藏或不常见的字符。这些字符不会在此显示，因此请在接受前仔细检查地址。",
+    granter_access_unverified:
+      "无法在此设备上验证此共享邮箱，因此它保持关闭。请稍后重试，或请共享它的成员重新共享。",
+    access_unverified_tag: "未验证",
     unknown_member_access:
       "有不属于你家庭方案活跃成员的人可以访问此邮箱，因此未更新其密钥。请联系 Aster 支持。",
   },

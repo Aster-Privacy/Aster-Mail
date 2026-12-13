@@ -12046,6 +12046,31 @@ export const ko = {
       "구성원의 암호화 키가 변경되었거나 확인할 수 없어 액세스가 업데이트되지 않았습니다. 계속하려면 다른 방법으로 해당 구성원과 새 키를 확인하고, 해당 구성원과의 대화에서 새 키 신뢰를 선택한 다음 다시 시도하세요.",
     member_key_unconfirmed:
       "이 기기에서 구성원의 암호화 키를 확인하지 않아 액세스 권한을 업데이트하지 않았습니다. 계속하려면 다시 시도하고 다른 방법으로 상대방과 지문을 비교한 다음 키 신뢰를 선택하세요.",
+    granter_key_unconfirmed:
+      "이 사서함을 공유한 구성원의 암호화 키가 확인 전에 변경되어 공유 사서함이 열리지 않았습니다. 다시 시도하고, 수락하기 전에 다른 방법으로 해당 사용자와 새 지문을 비교하세요.",
+    granter_prompt_title: "공유 사서함을 수락할까요?",
+    granter_prompt_message:
+      "{{granter}} 님이 {{mailbox}} 사서함을 공유했습니다. 이 사용자에게서 이 사서함을 받을 예정인 경우에만 수락하세요.",
+    granter_prompt_fingerprint: "{{granter}}의 암호화 키 지문",
+    granter_prompt_scope:
+      "수락하기 전에 직접 만나거나 전화하는 등 다른 방법으로 이 지문을 해당 사용자와 비교하세요. 수락하면 이 기기에서 이 키로 이 사용자가 공유하는 사서함을 열 수 있습니다. 이 사용자에게 보내는 메일의 암호화 방식은 바뀌지 않습니다.",
+    granter_prompt_accept: "수락",
+    granter_prompt_decline: "거절",
+    granter_declined:
+      "공유 사서함이 닫힌 상태로 유지됩니다. 나중에 설정에서 열 수 있습니다.",
+    shared_by: "공유한 사용자: {{email}}",
+    awaiting_confirmation: "확인 필요",
+    granter_changed_title: "암호화 키가 변경됨",
+    granter_changed_message:
+      "{{mailbox}} 사서함을 공유한 {{granter}} 님의 암호화 키가 수락한 이후 변경되었습니다. 계정을 재설정하면 이런 일이 생기지만, 다른 사람이 이 사서함을 열려고 한다는 뜻일 수도 있습니다. 다른 방법으로 이 사용자에게 확인한 후에만 새 키를 수락하세요.",
+    granter_previous_fingerprint: "이전 지문",
+    granter_new_fingerprint: "새 지문",
+    granter_changed_accept: "새 키 수락",
+    granter_address_warning:
+      "이 주소에 숨겨진 문자나 일반적이지 않은 문자가 포함되어 있습니다. 여기에는 표시되지 않으므로 수락하기 전에 주소를 꼼꼼히 확인하세요.",
+    granter_access_unverified:
+      "이 기기에서 이 공유 사서함을 확인할 수 없어 닫힌 상태로 유지됩니다. 나중에 다시 시도하거나 공유한 구성원에게 다시 공유해 달라고 요청하세요.",
+    access_unverified_tag: "확인되지 않음",
     unknown_member_access:
       "패밀리 요금제의 활성 구성원이 아닌 사람이 이 메일함에 액세스할 수 있어 키가 갱신되지 않았습니다. Aster 지원팀에 문의하세요.",
   },

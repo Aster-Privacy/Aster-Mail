@@ -12269,6 +12269,31 @@ export const en: Translations = {
       "A member's encryption key changed or couldn't be checked, so their access wasn't updated. To continue, confirm the new key with them another way, choose Trust new key in a conversation with them, and then try again.",
     member_key_unconfirmed:
       "This device hasn't confirmed a member's encryption key, so their access wasn't updated. To continue, try again, compare the fingerprint with them another way, and then choose Trust key.",
+    granter_key_unconfirmed:
+      "This shared mailbox didn't open because the encryption key of the member who shared it changed before it could be checked. Try again, and compare the new fingerprint with them another way before you accept.",
+    granter_prompt_title: "Accept a shared mailbox?",
+    granter_prompt_message:
+      "{{granter}} shared {{mailbox}} with you. Accept only if you expect this mailbox from this person.",
+    granter_prompt_fingerprint: "Encryption key fingerprint for {{granter}}",
+    granter_prompt_scope:
+      "Before you accept, compare this fingerprint with the person another way, such as in person or by phone. Accepting lets this key open mailboxes this person shares with you on this device. It doesn't change how your mail to them is encrypted.",
+    granter_prompt_accept: "Accept",
+    granter_prompt_decline: "Decline",
+    granter_declined:
+      "The shared mailbox stays closed. You can open it later from Settings.",
+    shared_by: "Shared by {{email}}",
+    awaiting_confirmation: "Needs review",
+    granter_changed_title: "Encryption key changed",
+    granter_changed_message:
+      "The encryption key of {{granter}}, who shared {{mailbox}} with you, changed since you accepted it. This happens when they reset their account, but it can also mean that someone else is trying to open this mailbox. Accept the new key only after you confirm it with them another way.",
+    granter_previous_fingerprint: "Previous fingerprint",
+    granter_new_fingerprint: "New fingerprint",
+    granter_changed_accept: "Accept new key",
+    granter_address_warning:
+      "This address contains hidden or unusual characters. They aren't shown here, so check the address carefully before you accept.",
+    granter_access_unverified:
+      "This shared mailbox couldn't be verified on this device, so it stays closed. Try again later, or ask the member who shared it to share it again.",
+    access_unverified_tag: "Not verified",
     unknown_member_access:
       "Someone who isn't an active member of your family plan has access to this mailbox, so its keys weren't renewed. Contact Aster support.",
   },

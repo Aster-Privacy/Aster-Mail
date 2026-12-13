@@ -27,6 +27,7 @@ import { use_auth } from "@/contexts/auth_context";
 import { api_client } from "@/services/api/client";
 import { has_stored_session_passphrase } from "@/contexts/auth/session_passphrase";
 import { UNLIMITED_ACCOUNTS } from "@/services/plan_limits";
+import { account_row_label } from "@/lib/account_row_label";
 import { use_i18n } from "@/lib/i18n/context";
 
 interface MobileAccountListProps {
@@ -103,6 +104,14 @@ export function MobileAccountList({
         const needs_sign_in = token_backed_sessions
           ? !acc.refresh_token
           : !has_stored_session_passphrase(acc.id);
+        const label = account_row_label(acc, acc_name, t);
+        const tag = label.awaiting_review
+          ? t("shared_mailboxes.awaiting_confirmation")
+          : label.unverified
+            ? t("shared_mailboxes.access_unverified_tag")
+            : needs_sign_in
+              ? t("auth.session_expired_tag")
+              : null;
 
         return (
           <button
@@ -120,15 +129,15 @@ export function MobileAccountList({
             />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-medium text-[var(--text-primary)]">
-                {acc_name}
+                {label.title}
               </span>
               <span className="block truncate text-[12px] text-[var(--text-muted)]">
-                {acc.user.email}
+                {label.subtitle}
               </span>
             </span>
-            {needs_sign_in && (
+            {tag && (
               <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
-                {t("auth.session_expired_tag")}
+                {tag}
               </span>
             )}
           </button>

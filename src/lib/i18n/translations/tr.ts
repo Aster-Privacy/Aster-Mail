@@ -12416,6 +12416,32 @@ export const tr = {
       "Bir üyenin şifreleme anahtarı değişti veya doğrulanamadı, bu nedenle erişimi güncellenmedi. Devam etmek için yeni anahtarı bu kişiyle başka bir yoldan doğrulayın, onunla bir konuşmada Yeni anahtara güven seçeneğini belirleyin ve yeniden deneyin.",
     member_key_unconfirmed:
       "Bu cihaz bir üyenin şifreleme anahtarını doğrulamadığı için üyenin erişimi güncellenmedi. Devam etmek için yeniden deneyin, parmak izini bu kişiyle başka bir yoldan karşılaştırın ve ardından Anahtara güven seçeneğini belirleyin.",
+    granter_key_unconfirmed:
+      "Bu ortak posta kutusu açılmadı, çünkü onu paylaşan üyenin şifreleme anahtarı doğrulanamadan değişti. Tekrar deneyin ve kabul etmeden önce yeni parmak izini o kişiyle başka bir yolla karşılaştırın.",
+    granter_prompt_title: "Ortak posta kutusu kabul edilsin mi?",
+    granter_prompt_message:
+      "{{granter}}, {{mailbox}} posta kutusunu sizinle paylaştı. Yalnızca bu posta kutusunu bu kişiden bekliyorsanız kabul edin.",
+    granter_prompt_fingerprint:
+      "{{granter}} için şifreleme anahtarı parmak izi",
+    granter_prompt_scope:
+      "Kabul etmeden önce bu parmak izini kişiyle yüz yüze veya telefonla gibi başka bir yolla karşılaştırın. Kabul ettiğinizde bu anahtar, bu kişinin sizinle paylaştığı posta kutularını bu cihazda açabilir. Bu kişiye gönderdiğiniz postaların nasıl şifrelendiğini değiştirmez.",
+    granter_prompt_accept: "Kabul et",
+    granter_prompt_decline: "Reddet",
+    granter_declined:
+      "Ortak posta kutusu kapalı kalır. Daha sonra Ayarlar'dan açabilirsiniz.",
+    shared_by: "Paylaşan: {{email}}",
+    awaiting_confirmation: "İnceleme gerekli",
+    granter_changed_title: "Şifreleme anahtarı değişti",
+    granter_changed_message:
+      "{{mailbox}} posta kutusunu sizinle paylaşan {{granter}} kişisinin şifreleme anahtarı, kabul ettiğinizden bu yana değişti. Bu, hesap sıfırlandığında olur ancak başka birinin bu posta kutusunu açmaya çalıştığı anlamına da gelebilir. Yeni anahtarı yalnızca bu kişiyle başka bir yoldan doğruladıktan sonra kabul edin.",
+    granter_previous_fingerprint: "Önceki parmak izi",
+    granter_new_fingerprint: "Yeni parmak izi",
+    granter_changed_accept: "Yeni anahtarı kabul et",
+    granter_address_warning:
+      "Bu adres gizli veya alışılmadık karakterler içeriyor. Burada gösterilmezler, bu nedenle kabul etmeden önce adresi dikkatle kontrol edin.",
+    granter_access_unverified:
+      "Bu ortak posta kutusu bu cihazda doğrulanamadı, bu nedenle kapalı kalır. Daha sonra tekrar deneyin veya paylaşan üyeden yeniden paylaşmasını isteyin.",
+    access_unverified_tag: "Doğrulanmadı",
     unknown_member_access:
       "Aile planınızın etkin üyesi olmayan biri bu posta kutusuna erişebiliyor, bu nedenle anahtarları yenilenmedi. Aster destek ekibiyle iletişime geçin.",
   },

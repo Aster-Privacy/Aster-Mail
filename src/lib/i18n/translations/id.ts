@@ -6912,6 +6912,31 @@ export const id: Translations = {
       "Kunci enkripsi anggota berubah atau tidak dapat diperiksa, sehingga aksesnya tidak diperbarui. Untuk melanjutkan, konfirmasikan kunci baru dengannya melalui cara lain, pilih Percayai kunci baru dalam percakapan dengannya, lalu coba lagi.",
     member_key_unconfirmed:
       "Perangkat ini belum mengonfirmasi kunci enkripsi anggota, jadi aksesnya tidak diperbarui. Untuk melanjutkan, coba lagi, bandingkan sidik jari kunci dengan orang tersebut melalui cara lain, lalu pilih Percayai kunci.",
+    granter_key_unconfirmed:
+      "Kotak surat bersama ini tidak dibuka karena kunci enkripsi anggota yang membagikannya berubah sebelum sempat diperiksa. Coba lagi, dan bandingkan sidik jari kunci yang baru dengan orang tersebut melalui cara lain sebelum Anda menerima.",
+    granter_prompt_title: "Terima kotak surat bersama?",
+    granter_prompt_message:
+      "{{granter}} membagikan {{mailbox}} dengan Anda. Terima hanya jika Anda memang menunggu kotak surat ini dari orang tersebut.",
+    granter_prompt_fingerprint: "Sidik jari kunci enkripsi untuk {{granter}}",
+    granter_prompt_scope:
+      "Sebelum menerima, bandingkan sidik jari ini dengan orang tersebut melalui cara lain, misalnya bertemu langsung atau lewat telepon. Dengan menerima, kunci ini dapat membuka kotak surat yang dibagikan orang ini kepada Anda di perangkat ini. Ini tidak mengubah cara email Anda kepada orang tersebut dienkripsi.",
+    granter_prompt_accept: "Terima",
+    granter_prompt_decline: "Tolak",
+    granter_declined:
+      "Kotak surat bersama tetap tertutup. Anda dapat membukanya nanti dari Pengaturan.",
+    shared_by: "Dibagikan oleh {{email}}",
+    awaiting_confirmation: "Perlu ditinjau",
+    granter_changed_title: "Kunci enkripsi berubah",
+    granter_changed_message:
+      "Kunci enkripsi {{granter}}, yang membagikan {{mailbox}} dengan Anda, telah berubah sejak Anda menerimanya. Ini terjadi saat akun diatur ulang, tetapi juga bisa berarti orang lain sedang mencoba membuka kotak surat ini. Terima kunci baru hanya setelah Anda mengonfirmasinya dengan orang tersebut melalui cara lain.",
+    granter_previous_fingerprint: "Sidik jari sebelumnya",
+    granter_new_fingerprint: "Sidik jari baru",
+    granter_changed_accept: "Terima kunci baru",
+    granter_address_warning:
+      "Alamat ini berisi karakter tersembunyi atau tidak biasa. Karakter tersebut tidak ditampilkan di sini, jadi periksa alamat dengan teliti sebelum Anda menerima.",
+    granter_access_unverified:
+      "Kotak surat bersama ini tidak dapat diverifikasi di perangkat ini, jadi tetap tertutup. Coba lagi nanti, atau minta anggota yang membagikannya untuk membagikannya lagi.",
+    access_unverified_tag: "Belum diverifikasi",
     unknown_member_access:
       "Seseorang yang bukan anggota aktif paket keluarga Anda memiliki akses ke kotak surat ini, sehingga kuncinya tidak diperbarui. Hubungi dukungan Aster.",
   },

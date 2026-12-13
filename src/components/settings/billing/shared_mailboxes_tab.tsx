@@ -93,10 +93,11 @@ import {
   sync_shared_mailbox_grants,
   clear_shared_mailbox_session,
   cache_shared_mailbox_secret,
+  ensure_shared_grant_access,
 } from "@/services/shared_mailbox_session";
 import {
   confirm_member_keys,
-  fetch_member_sealing_key,
+  fetch_confirmed_member_key,
 } from "@/services/shared_mailbox_member_keys";
 import { get_session_passphrase } from "@/contexts/auth/session_passphrase";
 import { ignore_error } from "@/lib/ignore_error";
@@ -228,7 +229,7 @@ export function SharedMailboxesTab({
 
       if (!(await confirm_member_keys([email]))) return false;
 
-      const public_key = await fetch_member_sealing_key(username, email);
+      const public_key = await fetch_confirmed_member_key(username, email);
       const wrapped = await seal_grant(
         {
           v: SHARED_MAILBOX_GRANT_VERSION,
@@ -439,7 +440,10 @@ export function SharedMailboxesTab({
           const public_key =
             grantee.member_user_id === my_user_id
               ? await get_own_grant_public_key()
-              : await fetch_member_sealing_key(grantee.username, grantee.email);
+              : await fetch_confirmed_member_key(
+                  grantee.username,
+                  grantee.email,
+                );
           const wrapped = await seal_grant(
             {
               v: SHARED_MAILBOX_GRANT_VERSION,
@@ -602,14 +606,35 @@ export function SharedMailboxesTab({
 
   const handle_open = useCallback(
     async (mailbox: SharedMailboxInfo) => {
-      const synced = await sync_shared_mailbox_grants().catch((caught) => {
-        ignore_error(
-          "components/settings/billing/shared_mailboxes_tab:SharedMailboxesTab",
-          caught,
-        );
+      const sync_grants = () =>
+        sync_shared_mailbox_grants().catch((caught) => {
+          ignore_error(
+            "components/settings/billing/shared_mailboxes_tab:SharedMailboxesTab",
+            caught,
+          );
 
-        return [] as SharedMailboxInfo[];
-      });
+          return [] as SharedMailboxInfo[];
+        });
+      const synced = await sync_grants();
+      const access = await ensure_shared_grant_access(
+        mailbox.mailbox_user_id,
+      ).catch(() => "unconfirmed" as const);
+
+      if (access === "declined") {
+        show_toast(t("shared_mailboxes.granter_declined"), "info");
+
+        return;
+      }
+      if (access === "unconfirmed") {
+        show_toast(t("shared_mailboxes.granter_key_unconfirmed"), "error");
+
+        return;
+      }
+      if (access === "unavailable") {
+        show_toast(t("shared_mailboxes.granter_access_unverified"), "error");
+
+        return;
+      }
 
       if (!synced.some((m) => m.mailbox_user_id === mailbox.mailbox_user_id)) {
         show_toast(t("shared_mailboxes.access_unavailable"), "error");

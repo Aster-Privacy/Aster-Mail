@@ -119,6 +119,7 @@ vi.mock("@/services/pgp_uid_service", () => ({
 vi.mock("@/services/shared_mailbox_session", () => ({
   sync_shared_mailbox_grants: nothing_later,
   clear_shared_mailbox_session: nothing_later,
+  is_shared_session_trusted: async () => true,
 }));
 vi.mock("@/services/api/switch", () => ({
   get_account_limit: async () => ({}),

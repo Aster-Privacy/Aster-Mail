@@ -12565,6 +12565,32 @@ export const es = {
       "La clave de cifrado de un miembro cambió o no se pudo comprobar, así que su acceso no se actualizó. Para continuar, confirma la nueva clave con esa persona por otro medio, elige Confiar en la nueva clave en una conversación con ella y vuelve a intentarlo.",
     member_key_unconfirmed:
       "Este dispositivo no ha confirmado la clave de cifrado de un miembro, así que su acceso no se actualizó. Para continuar, inténtalo de nuevo, compara la huella con esa persona por otro medio y luego elige Confiar en la clave.",
+    granter_key_unconfirmed:
+      "Este buzón compartido no se abrió porque la clave de cifrado del miembro que lo compartió cambió antes de poder comprobarla. Vuelve a intentarlo y compara la nueva huella digital con esa persona por otro medio antes de aceptar.",
+    granter_prompt_title: "¿Aceptar un buzón compartido?",
+    granter_prompt_message:
+      "{{granter}} compartió {{mailbox}} contigo. Acepta solo si esperas este buzón de esta persona.",
+    granter_prompt_fingerprint:
+      "Huella digital de la clave de cifrado de {{granter}}",
+    granter_prompt_scope:
+      "Antes de aceptar, compara esta huella digital con la persona por otro medio, por ejemplo en persona o por teléfono. Al aceptar, esta clave puede abrir en este dispositivo los buzones que esta persona comparta contigo. No cambia cómo se cifra tu correo para esa persona.",
+    granter_prompt_accept: "Aceptar",
+    granter_prompt_decline: "Rechazar",
+    granter_declined:
+      "El buzón compartido sigue cerrado. Puedes abrirlo más tarde desde Ajustes.",
+    shared_by: "Compartido por {{email}}",
+    awaiting_confirmation: "Revisión pendiente",
+    granter_changed_title: "La clave de cifrado cambió",
+    granter_changed_message:
+      "La clave de cifrado de {{granter}}, que compartió {{mailbox}} contigo, cambió desde que la aceptaste. Esto ocurre cuando se restablece la cuenta, pero también puede significar que otra persona intenta abrir este buzón. Acepta la nueva clave solo después de confirmarla con esa persona por otro medio.",
+    granter_previous_fingerprint: "Huella anterior",
+    granter_new_fingerprint: "Nueva huella",
+    granter_changed_accept: "Aceptar nueva clave",
+    granter_address_warning:
+      "Esta dirección contiene caracteres ocultos o poco habituales. No se muestran aquí, así que revisa bien la dirección antes de aceptar.",
+    granter_access_unverified:
+      "No se pudo verificar este buzón compartido en este dispositivo, así que sigue cerrado. Vuelve a intentarlo más tarde o pide al miembro que lo compartió que lo comparta de nuevo.",
+    access_unverified_tag: "Sin verificar",
     unknown_member_access:
       "Alguien que no es miembro activo de tu plan familiar tiene acceso a este buzón, así que sus claves no se renovaron. Contacta con el soporte de Aster.",
   },
