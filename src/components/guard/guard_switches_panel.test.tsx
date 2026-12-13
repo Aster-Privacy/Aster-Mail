@@ -441,6 +441,19 @@ afterEach(() => {
 });
 
 describe("guard switches panel", () => {
+  it("shows the pause note only while the pause lasts", async () => {
+    const device = await create_guard_device(USER_ID, "Firefox on Windows");
+    const ended = new Date(Date.now() - 60_000).toISOString();
+
+    render_panel(make_status({ paused_until: ended }), device);
+    expect(container.textContent).not.toContain("guard.switches_paused_until");
+
+    const later = new Date(Date.now() + 600_000).toISOString();
+
+    render_panel(make_status({ paused_until: later }), device);
+    expect(container.textContent).toContain("guard.switches_paused_until");
+  });
+
   it("shows a held switch-off and keeps the toggle on", async () => {
     const device = await create_guard_device(USER_ID, "Firefox on Windows");
 
