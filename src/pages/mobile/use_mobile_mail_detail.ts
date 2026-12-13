@@ -258,6 +258,7 @@ export function use_mobile_mail_detail() {
           detail.mail_item?.is_external ?? detail.email.is_external ?? true,
         system_origin:
           detail.mail_item?.system_origin ?? detail.email.system_origin,
+        sender_identity: detail.email.sender_identity,
         sender_verified_domain: detail.mail_item?.sender_verified
           ? detail.mail_item.sender_verified_domain
           : undefined,
@@ -1298,6 +1299,7 @@ export function use_mobile_mail_detail() {
           detail.mail_item?.is_external ?? detail.email.is_external ?? true,
         system_origin:
           detail.mail_item?.system_origin ?? detail.email.system_origin,
+        sender_identity: detail.email.sender_identity,
         sender_verified_domain: detail.mail_item?.sender_verified
           ? detail.mail_item.sender_verified_domain
           : undefined,

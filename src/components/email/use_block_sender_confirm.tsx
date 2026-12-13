@@ -28,6 +28,7 @@ export interface BlockSenderTarget {
   sender_name?: string;
   system_origin?: boolean;
   is_external?: boolean;
+  sender_identity?: string | null;
 }
 
 interface BlockSenderConfirmResult {
@@ -44,6 +45,7 @@ export function use_block_sender_confirm(): BlockSenderConfirmResult {
       name: next.sender_name,
       system_origin: next.system_origin,
       is_external: next.is_external,
+      sender_identity: next.sender_identity,
     });
   }, []);
 
