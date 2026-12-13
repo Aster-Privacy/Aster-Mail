@@ -56,6 +56,7 @@ import { register_envelope_attachment_keys } from "@/services/crypto/inbound_att
 import { normalize_envelope_from } from "@/services/crypto/envelope_normalize";
 import { decrypt_legacy_ios_mail_envelope } from "@/services/crypto/legacy_ios_envelope";
 import { drop_sender_verification } from "@/services/crypto/sender_verification";
+import { is_legacy_unverified } from "@/services/crypto/sent_encryption_evidence";
 
 export async function try_decrypt_with_identity_key(
   encrypted: string | Uint8Array,
@@ -200,9 +201,21 @@ export async function decrypt_envelope_for_search(
   item_id: string,
   item_type: string,
 ): Promise<DecryptedEnvelope | null> {
-  const envelope = drop_sender_verification(
-    await open_search_envelope(encrypted, nonce, item_id, item_type),
+  const opened = await open_search_envelope(
+    encrypted,
+    nonce,
+    item_id,
+    item_type,
   );
+
+  if (opened && is_legacy_unverified(opened)) {
+    const floor =
+      await import("@/components/email/shared/inbound_envelope_floor");
+
+    if (!floor.settle_server_derivable_body(item_id)) return null;
+  }
+
+  const envelope = drop_sender_verification(opened);
 
   register_envelope_attachment_keys(item_id, envelope);
 
@@ -221,15 +234,13 @@ async function open_search_envelope(
     try {
       const encrypted_bytes = base64_to_array(encrypted);
       const text = new TextDecoder().decode(encrypted_bytes);
+      const floor =
+        await import("@/components/email/shared/inbound_envelope_floor");
+
+      if (!floor.settle_server_readable_body(text, item_id)) return null;
 
       if (!text.startsWith("-----BEGIN PGP")) {
-        const parsed = drop_sender_verification(
-          JSON.parse(text) as DecryptedEnvelope,
-        );
-
-        schedule_legacy_envelope_migration(item_id, item_type, parsed);
-
-        return parsed;
+        return drop_sender_verification(JSON.parse(text) as DecryptedEnvelope);
       }
 
       let vault = get_vault_from_memory();
@@ -250,13 +261,10 @@ async function open_search_envelope(
           keys,
           passphrase,
         );
-        const parsed = drop_sender_verification(
+
+        return drop_sender_verification(
           JSON.parse(decrypted) as DecryptedEnvelope,
         );
-
-        schedule_legacy_envelope_migration(item_id, item_type, parsed);
-
-        return parsed;
       };
       const pgp_keys = [vault.identity_key, ...(vault.previous_keys ?? [])];
 

@@ -56,6 +56,11 @@ import {
 } from "./thread_decrypt_cache";
 
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
+import {
+  carried_sender_identity,
+  sender_identity_field,
+  stronger_sender_identity,
+} from "@/components/email/shared/sender_identity_carry";
 import { get_active_translations } from "@/lib/i18n/translations";
 import { is_html_content } from "@/lib/html_text";
 import { HASH_ALG } from "@/services/crypto/constants";
@@ -88,6 +93,7 @@ import {
   settle_decrypt_failure,
 } from "@/services/crypto/decrypt_readiness";
 import {
+  get_message_sender_identity,
   is_end_to_end_ratchet_plaintext,
   is_trusted_ratchet_plaintext,
 } from "@/services/crypto/ratchet_verification_status";
@@ -323,6 +329,7 @@ async function decode_thread_envelope(
   let body_decrypted = false;
   let e2e_verified = false;
   let ratchet_sealed = false;
+  let ratchet_untrusted = false;
   let pgp_sender_bound = false;
   let pgp_sender_verification: SenderVerificationStatus | undefined;
   let pgp_content_tag: string | undefined;
@@ -364,6 +371,7 @@ async function decode_thread_envelope(
           body_decrypted = true;
           e2e_verified = is_end_to_end_ratchet_plaintext(decrypted, msg.id);
           ratchet_sealed = is_trusted_ratchet_plaintext(decrypted, msg.id);
+          ratchet_untrusted = !ratchet_sealed;
         } else {
           body_content = decrypted || RATCHET_UNDECRYPTABLE_SENTINEL;
         }
@@ -466,6 +474,9 @@ async function decode_thread_envelope(
     e2e_sender_bound:
       ratchet_sealed || pgp_sender_bound || sent_encryption_scope !== undefined,
     e2e_details_sealed: has_sealed_details(subject_bundle, ratchet_sealed),
+    ...sender_identity_field(
+      carried_sender_identity(envelope, msg.id, ratchet_untrusted),
+    ),
     ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
     ...(pgp_sender_verification
       ? { sender_verification: pgp_sender_verification }
@@ -758,6 +769,12 @@ export async function fetch_and_decrypt_thread_messages(
       e2e_verified: content.e2e_verified,
       e2e_sender_bound: content.e2e_sender_bound,
       e2e_details_sealed: content.e2e_details_sealed,
+      ...sender_identity_field(
+        stronger_sender_identity(
+          content.sender_identity,
+          get_message_sender_identity(msg.id),
+        ),
+      ),
       ...(content.sender_verification
         ? { sender_verification: content.sender_verification }
         : {}),
@@ -913,6 +930,7 @@ export async function fetch_and_decrypt_virtual_group(
     let body_decrypted = false;
     let e2e_verified = false;
     let ratchet_sealed = false;
+    let ratchet_untrusted = false;
     let pgp_sender_bound = false;
     let pgp_sender_verification: SenderVerificationStatus | undefined;
     let pgp_content_tag: string | undefined;
@@ -954,6 +972,7 @@ export async function fetch_and_decrypt_virtual_group(
             body_decrypted = true;
             e2e_verified = is_end_to_end_ratchet_plaintext(decrypted, item.id);
             ratchet_sealed = is_trusted_ratchet_plaintext(decrypted, item.id);
+            ratchet_untrusted = !ratchet_sealed;
           } else {
             body_content = decrypted || RATCHET_UNDECRYPTABLE_SENTINEL;
           }
@@ -1061,6 +1080,9 @@ export async function fetch_and_decrypt_virtual_group(
         pgp_sender_bound ||
         sent_encryption_scope !== undefined,
       e2e_details_sealed: has_sealed_details(subject_bundle, ratchet_sealed),
+      ...sender_identity_field(
+        carried_sender_identity(envelope, item.id, ratchet_untrusted),
+      ),
       ...(sent_encryption_scope ? { sent_encryption_scope } : {}),
       ...(pgp_sender_verification
         ? { sender_verification: pgp_sender_verification }

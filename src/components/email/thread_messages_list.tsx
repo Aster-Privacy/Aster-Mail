@@ -76,6 +76,7 @@ import {
   opened_message_is_collapsed,
 } from "@/components/email/hooks/use_opened_message_anchor";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
+import { has_sender_identity_doubt } from "@/lib/utils";
 import {
   granted_content_types,
   type RemoteContentGrants,
@@ -1193,6 +1194,7 @@ export const ThreadMessagesList = forwardRef<
         is_last_displayed={display_idx === display_messages.length - 1}
         is_own_message={
           (msg.item_type === "sent" || msg.is_external === false) &&
+          !has_sender_identity_doubt(msg) &&
           same_address_ignoring_dots(msg.sender_email, current_user_email)
         }
         is_read={read_ids.has(msg.id)}

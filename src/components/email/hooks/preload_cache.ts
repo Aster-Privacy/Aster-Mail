@@ -77,6 +77,11 @@ import { sent_copy_encryption_scope } from "@/services/crypto/sent_encryption_ev
 import { pgp_body_end_to_end } from "@/services/crypto/internal_sender_authentication";
 import { decrypt_mail_envelope } from "@/components/email/shared/decrypt_envelope";
 import {
+  carried_sender_identity,
+  is_untrusted_ratchet_body,
+  sender_identity_field,
+} from "@/components/email/shared/sender_identity_carry";
+import {
   sanitize_html,
   sanitize_preview_html,
   is_html_content,
@@ -619,6 +624,11 @@ export async function preload_email_detail(
         body_text,
         item.id,
       );
+      const sender_identity = carried_sender_identity(
+        envelope,
+        item.id,
+        is_untrusted_ratchet_body(resolved_text, body_text, item.id),
+      );
 
       resolved_html = sealed_html_source(resolved_html, ratchet_sealed);
       body_text = pgp_body_source(body_text, resolved_html, resolved_text);
@@ -783,6 +793,7 @@ export async function preload_email_detail(
         e2e_sender_bound,
         e2e_details_sealed,
         sent_encryption_scope,
+        ...sender_identity_field(sender_identity),
         sender_verified_domain: item.sender_verified
           ? item.sender_verified_domain
           : undefined,

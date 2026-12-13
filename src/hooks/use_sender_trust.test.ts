@@ -280,6 +280,7 @@ describe("sender_trust_input", () => {
       sender_trust_input(
         {
           ...served,
+          sender_email: "no-reply@astermail.org",
           is_external: false,
           e2e_sender_bound: false,
           system_origin: true,
@@ -298,6 +299,67 @@ describe("sender_trust_input", () => {
         context,
       ).sender_verified,
     ).toBe(true);
+  });
+
+  it("does not let a system flag vouch for a member address that is not sender-bound", () => {
+    const forged = sender_trust_input(
+      {
+        sender_name: "Robin",
+        sender_email: "robin@astermail.org",
+        is_external: false,
+        e2e_sender_bound: false,
+        sender_verified: true,
+        sender_verified_domain: "astermail.org",
+        system_origin: true,
+        item_type: "received",
+      },
+      context,
+    );
+
+    expect(forged.sender_verified).toBe(false);
+    expect(evaluate_sender_trust(forged).show_verified_badge).toBe(false);
+  });
+
+  it("drops verified status for a sender the client could not confirm", () => {
+    const served = {
+      sender_name: "Hello",
+      sender_email: "no-reply@astermail.org",
+      is_external: false,
+      e2e_sender_bound: true,
+      sender_verified: true,
+      sender_verified_domain: "astermail.org",
+      sender_verification: "verified" as const,
+      system_origin: true,
+      item_type: "received",
+    };
+
+    for (const sender_identity of ["unverified", "mismatch"]) {
+      const result = sender_trust_input(
+        { ...served, sender_identity },
+        context,
+      );
+
+      expect(result.sender_verified).toBe(false);
+      expect(result.sender_verified_domain).toBeUndefined();
+      expect(evaluate_sender_trust(result).show_verified_badge).toBe(false);
+    }
+
+    expect(sender_trust_input(served, context).sender_verified).toBe(true);
+  });
+
+  it("does not treat an unconfirmed message as your own outgoing mail", () => {
+    const sent = {
+      sender_name: "Me",
+      sender_email: "me@astermail.org",
+      is_external: true,
+      item_type: "sent",
+    };
+
+    expect(sender_trust_input(sent, context).is_internal).toBe(true);
+    expect(
+      sender_trust_input({ ...sent, sender_identity: "unverified" }, context)
+        .is_internal,
+    ).toBe(false);
   });
 
   it("evaluates the name that is shown, not the stored one", () => {

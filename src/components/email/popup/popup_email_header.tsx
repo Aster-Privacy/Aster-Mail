@@ -29,9 +29,15 @@ import type { MailItem } from "@/services/api/mail";
 import type { DecryptedEmail } from "@/components/email/hooks/use_popup_viewer";
 import type { ExternalContentReport } from "@/lib/html_sanitizer";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useSyncExternalStore } from "react";
 import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
+import {
+  live_sender_identity_reader,
+  no_live_sender_identity,
+  sender_identity_notice_kind,
+  subscribe_message_sender_identity,
+} from "@/components/email/banners/sender_identity_notice";
 import { ProfileAvatar } from "@/components/ui/profile_avatar";
 import {
   CopyableAddress,
@@ -94,7 +100,7 @@ interface PopupEmailHeaderProps {
 
 export function PopupEmailHeader({
   t,
-  email,
+  email: source_email,
   mail_item,
   is_fullscreen,
   thread_messages,
@@ -107,6 +113,18 @@ export function PopupEmailHeader({
   tracking_report,
   label_hints,
 }: PopupEmailHeaderProps) {
+  const live_identity = useSyncExternalStore(
+    subscribe_message_sender_identity,
+    live_sender_identity_reader(source_email.id),
+    no_live_sender_identity,
+  );
+  const identity_kind = sender_identity_notice_kind(
+    source_email.sender_identity,
+    live_identity,
+  );
+  const email = identity_kind
+    ? { ...source_email, sender_identity: identity_kind }
+    : source_email;
   const [show_headers, set_show_headers] = useState(false);
   const auth = use_auth_safe();
   const recipient_labels = build_recipient_summary_labels(
@@ -197,6 +215,7 @@ export function PopupEmailHeader({
     get_tag_by_token,
     email.id,
     email.sender_email,
+    email.sender_identity,
     t,
   ]);
 
@@ -223,6 +242,7 @@ export function PopupEmailHeader({
       sender_verification: email.sender_verification,
       item_type: mail_item?.item_type,
       e2e_sender_bound: !!email.e2e_sender_bound,
+      sender_identity: email.sender_identity,
     },
     { shown_name: raw_sender_name, shown_email: show_sender_email },
   );

@@ -37,6 +37,7 @@ import { Button } from "@aster/ui";
 import { PurchaseDetailsBanner } from "@/components/email/banners/purchase_details_banner";
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 import { ShippingDetailsBanner } from "@/components/email/banners/shipping_details_banner";
+import { invite_sender_proof } from "@/components/email/shared/sender_identity_carry";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { invite_attachment_hints } from "@/services/calendar/invite_detect";
 import { ThreadMessagesList } from "@/components/email/thread_message_block";
@@ -338,6 +339,7 @@ export function PopupEmailBody({
             email_id={email.id}
             html_content={email.html_content}
             sender_email={email.sender_email}
+            {...invite_sender_proof(thread_messages, email)}
           />
 
           <PopupEmailHeader

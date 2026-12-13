@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
   bodies: new Map<string, string>(),
   attachment_keys: new Map<string, unknown>(),
   failing_envelopes: new Set<string>(),
+  unbound_envelopes: new Set<string>(),
   vault_cleared: [] as ((event: { same_owner: boolean }) => void)[],
   gate: null as Promise<void> | null,
   envelope_decrypts: 0,
@@ -55,6 +56,9 @@ vi.mock("@/components/email/shared/decrypt_envelope", () => ({
     if (h.failing_envelopes.has(encrypted)) return null;
 
     return {
+      ...(h.unbound_envelopes.has(encrypted)
+        ? { sender_identity_unbound: true }
+        : {}),
       from: { name: "Sender", email: "sender@example.test" },
       to: [{ name: "Me", email: "me@example.test" }],
       cc: [],
@@ -114,6 +118,8 @@ const {
   HIDDEN_PAGE_PURGE_MS,
 } = await import("./thread_decrypt_cache");
 const { clear_mail_cache } = await import("@/hooks/email_list_cache");
+const { clear_ratchet_verification_status } =
+  await import("./crypto/ratchet_verification_status");
 
 function message(index: number, overrides: Record<string, unknown> = {}) {
   return {
@@ -198,6 +204,7 @@ describe("thread decrypt cache", () => {
     h.bodies.clear();
     h.attachment_keys.clear();
     h.failing_envelopes.clear();
+    h.unbound_envelopes.clear();
     h.envelope_decrypts = 0;
     h.metadata_decrypts = 0;
   });
@@ -211,6 +218,26 @@ describe("thread decrypt cache", () => {
 
     expect(decrypts()).toEqual({ envelope: 0, metadata: 0 });
     expect(cached).toEqual(fresh);
+  });
+
+  it("keeps an unconfirmed sender when a message reopens from the cache after eviction", async () => {
+    h.unbound_envelopes.add("env-2");
+
+    const fresh = await load();
+
+    expect(fresh.find((m) => m.id === "m2")?.sender_identity).toBe(
+      "unverified",
+    );
+    decrypts();
+    clear_ratchet_verification_status();
+
+    const cached = await load();
+
+    expect(decrypts()).toEqual({ envelope: 0, metadata: 0 });
+    expect(cached.find((m) => m.id === "m2")?.sender_identity).toBe(
+      "unverified",
+    );
+    expect(cached.find((m) => m.id === "m1")?.sender_identity).toBeUndefined();
   });
 
   it("decrypts again when the envelope or its nonce changes on the server", async () => {

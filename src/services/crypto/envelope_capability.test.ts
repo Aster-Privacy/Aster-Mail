@@ -361,20 +361,33 @@ describe("report_envelope_capability_if_due", () => {
     expect(helper.posts).toHaveLength(1);
     expect(
       helper.store.get(`astermail_envelope_capability_reported_${user_id}`),
-    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|2|1|2");
+    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|3|1|2");
 
     await report_envelope_capability_if_due(user_id, false, helper.deps);
 
     expect(helper.posts).toHaveLength(1);
   });
 
-  it("advertises transcript-bound envelope support version 2", async () => {
+  it("advertises item-bound envelope support version 3", async () => {
     const { deps, posts } = make_deps();
 
     await report_envelope_capability_if_due(user_id, false, deps);
 
-    expect(ENVELOPE_CAPABILITY_BOUND_VERSION).toBe(2);
-    expect(posts[0].bound_envelope_version).toBe(2);
+    expect(ENVELOPE_CAPABILITY_BOUND_VERSION).toBe(3);
+    expect(posts[0].bound_envelope_version).toBe(3);
+  });
+
+  it("re-reports at once when the stored report predates item-bound envelopes", async () => {
+    const helper = make_deps();
+
+    helper.store.set(
+      `astermail_envelope_capability_reported_${user_id}`,
+      "900|fixed-fingerprint|fixed-pq-fingerprint|1|1|2|1|2",
+    );
+    await report_envelope_capability_if_due(user_id, false, helper.deps);
+
+    expect(helper.posts).toHaveLength(1);
+    expect(helper.posts[0].bound_envelope_version).toBe(3);
   });
 
   it("re-reports at once when the stored report predates transcript-bound envelopes", async () => {
@@ -387,7 +400,7 @@ describe("report_envelope_capability_if_due", () => {
     await report_envelope_capability_if_due(user_id, false, helper.deps);
 
     expect(helper.posts).toHaveLength(1);
-    expect(helper.posts[0].bound_envelope_version).toBe(2);
+    expect(helper.posts[0].bound_envelope_version).toBe(3);
   });
 
   it("re-reports at once when the stored report predates account-bound envelopes", async () => {
@@ -402,7 +415,7 @@ describe("report_envelope_capability_if_due", () => {
     expect(helper.posts).toHaveLength(1);
     expect(
       helper.store.get(`astermail_envelope_capability_reported_${user_id}`),
-    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|2|1|2");
+    ).toBe("1000|fixed-fingerprint|fixed-pq-fingerprint|1|1|3|1|2");
 
     await report_envelope_capability_if_due(user_id, false, helper.deps);
 

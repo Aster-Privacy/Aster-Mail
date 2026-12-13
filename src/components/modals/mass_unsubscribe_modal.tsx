@@ -128,6 +128,7 @@ async function latest_delivery(
   const envelope = await decrypt_mail_envelope<Record<string, unknown>>(
     latest.encrypted_envelope,
     latest.envelope_nonce,
+    latest.id,
   ).catch(() => null);
 
   return build_listed_unsubscribe_delivery(
@@ -148,6 +149,7 @@ async function resolve_unsubscribe_fact(
     const envelope = await decrypt_envelope_local(
       item.encrypted_envelope,
       item.envelope_nonce,
+      item.id,
     );
 
     if (!envelope?.from?.email) return null;
@@ -179,10 +181,12 @@ async function resolve_unsubscribe_fact(
 async function decrypt_envelope_local(
   encrypted: string,
   nonce: string,
+  item_id: string,
 ): Promise<DecryptedEnvelope | null> {
   const raw = await decrypt_mail_envelope<Record<string, unknown>>(
     encrypted,
     nonce,
+    item_id,
   );
 
   if (!raw) return null;

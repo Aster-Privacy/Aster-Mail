@@ -94,10 +94,12 @@ interface DecryptedEnvelope {
 async function decrypt_envelope_local(
   encrypted: string,
   nonce: string,
+  item_id: string,
 ): Promise<DecryptedEnvelope | null> {
   const raw = await decrypt_mail_envelope<Record<string, unknown>>(
     encrypted,
     nonce,
+    item_id,
   );
 
   if (!raw) return null;
@@ -175,6 +177,7 @@ export function ArchiveNewslettersModal({
             const envelope = await decrypt_envelope_local(
               item.encrypted_envelope,
               item.envelope_nonce,
+              item.id,
             );
 
             if (!envelope?.from?.email) continue;

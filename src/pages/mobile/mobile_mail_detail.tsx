@@ -44,6 +44,7 @@ import { use_mobile_mail_detail } from "./use_mobile_mail_detail";
 
 import { build_unsubscribe_delivery } from "@/utils/unsubscribe_delivery";
 import { MobileHeader } from "@/components/mobile/mobile_header";
+import { invite_sender_proof } from "@/components/email/shared/sender_identity_carry";
 import { CalendarInviteCard } from "@/components/email/banners/calendar_invite_card";
 import { VerificationCodeCard } from "@/components/email/banners/verification_code_card";
 import { use_email_extraction } from "@/components/email/hooks/use_email_extraction";
@@ -68,7 +69,7 @@ import {
   use_phishing_reported,
 } from "@/components/email/viewer_shared/report_phishing";
 import { same_address_ignoring_dots } from "@/utils/address_dots";
-import { is_spam_reportable } from "@/lib/utils";
+import { has_sender_identity_doubt, is_spam_reportable } from "@/lib/utils";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
 
 function open_image_loading_settings() {
@@ -186,6 +187,7 @@ function MobileMailDetail() {
     system_origin:
       detail.mail_item?.system_origin ?? detail.email?.system_origin,
     is_external: detail.mail_item?.is_external ?? detail.email?.is_external,
+    sender_identity: detail.email?.sender_identity,
   });
   const can_toggle_spam = !!detail.mail_item?.is_spam || open_mail_reportable;
   const menu_is_reportable =
@@ -368,6 +370,7 @@ function MobileMailDetail() {
           has_attachment={email.has_attachment}
           html_content={email.html_content}
           sender_email={email.sender_email}
+          {...invite_sender_proof(display_messages, email)}
         />
 
         <Island className="mx-3 mt-1 mb-6 overflow-hidden">
@@ -416,6 +419,7 @@ function MobileMailDetail() {
                 is_expanded={expanded_ids.has(msg.id)}
                 is_own_message={
                   (msg.item_type === "sent" || msg.is_external === false) &&
+                  !has_sender_identity_doubt(msg) &&
                   msg.sender_email.toLowerCase() ===
                     detail.current_user_email?.toLowerCase()
                 }
