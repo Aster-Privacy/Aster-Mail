@@ -38,6 +38,7 @@ import { show_toast } from "@/components/toast/simple_toast";
 import {
   clear_lane_drop,
   has_lane_drop,
+  mark_lane_drop_seen,
   subscribe_peer_identity_events,
 } from "@/services/crypto/ratchet_verification_status";
 import {
@@ -154,6 +155,15 @@ export function RecipientIdentityNotice({
       entry.status === "lane_dropped" ||
       !dismissed.has(entry.email),
   );
+
+  const seen_lane_key = visible
+    .filter((entry) => entry.status === "lane_dropped")
+    .map((entry) => entry.email)
+    .join(",");
+
+  useEffect(() => {
+    if (seen_lane_key) seen_lane_key.split(",").forEach(mark_lane_drop_seen);
+  }, [seen_lane_key, event_tick]);
 
   if (visible.length === 0) return null;
 

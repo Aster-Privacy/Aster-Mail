@@ -19,13 +19,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { lookup_lane_key_pin, pin_lane_key } from "./ratchet_lane_sender_pin";
-import { clear_lane_drop, note_lane_drop } from "./ratchet_verification_status";
+import {
+  note_lane_drop,
+  settle_lane_drop,
+} from "./ratchet_verification_status";
 
 export async function note_lane_key_present(
   recipient_email: string,
 ): Promise<void> {
   await pin_lane_key(recipient_email);
-  clear_lane_drop(recipient_email);
+  settle_lane_drop(recipient_email);
 }
 
 export async function long_term_lane_allowed(

@@ -25,6 +25,7 @@ import { createRoot, type Root } from "react-dom/client";
 const h = vi.hoisted(() => ({
   downgraded: new Set<string>(),
   lane_drops: new Set<string>(),
+  seen_lane_drops: new Set<string>(),
   kinds: new Map<string, string>(),
   changed: new Set<string>(),
   untrusted: new Set<string>(),
@@ -105,6 +106,9 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 
 vi.mock("@/services/crypto/ratchet_verification_status", () => ({
   has_lane_drop: (peer: string) => h.lane_drops.has(peer),
+  mark_lane_drop_seen: (peer: string) => {
+    h.seen_lane_drops.add(peer);
+  },
   clear_lane_drop: (peer: string) => {
     h.lane_drops.delete(peer);
     h.listeners.forEach((listener) => listener());
@@ -148,6 +152,7 @@ async function render(recipients: string[]) {
 beforeEach(() => {
   h.downgraded = new Set();
   h.lane_drops = new Set();
+  h.seen_lane_drops = new Set();
   h.kinds = new Map();
   h.changed = new Set();
   h.untrusted = new Set();
@@ -480,5 +485,13 @@ describe("RecipientIdentityNotice post-quantum downgrade", () => {
     expect(container.textContent).toBe(
       "mail.recipient_lane_key_missing:alice@astermail.orgcommon.dismiss",
     );
+  });
+
+  it("marks a missing lane key as seen once it is shown", async () => {
+    h.lane_drops.add("alice@astermail.org");
+
+    await render(["alice@astermail.org", "bob@astermail.org"]);
+
+    expect([...h.seen_lane_drops]).toEqual(["alice@astermail.org"]);
   });
 });

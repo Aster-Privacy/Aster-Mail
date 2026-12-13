@@ -66,7 +66,7 @@ const evicted_untrusted_plaintexts = new Set<string>();
 const repeated_deliveries = new Set<string>();
 const peer_identity_events = new Map<string, PeerIdentityEventRecord>();
 const warned_peers = new Set<string>();
-const lane_drops = new Set<string>();
+const lane_drops = new Map<string, boolean>();
 const peer_identity_listeners = new Set<() => void>();
 const message_identity_listeners = new Set<() => void>();
 
@@ -210,11 +210,25 @@ export function dismiss_peer_identity_event(peer: string): void {
 export function note_lane_drop(peer: string): void {
   const key = event_key(peer);
 
-  if (!key || lane_drops.has(key)) return;
+  if (!key) return;
 
-  lane_drops.add(key);
+  const fresh = lane_drops.get(key) !== false;
+
+  lane_drops.delete(key);
+  lane_drops.set(key, false);
   evict_oldest(lane_drops, MAX_TRACKED_PEERS);
-  notify_peer_identity_listeners();
+
+  if (fresh) notify_peer_identity_listeners();
+}
+
+export function mark_lane_drop_seen(peer: string): void {
+  const key = event_key(peer);
+
+  if (lane_drops.get(key) === false) lane_drops.set(key, true);
+}
+
+export function settle_lane_drop(peer: string): void {
+  if (lane_drops.get(event_key(peer))) clear_lane_drop(peer);
 }
 
 export function clear_lane_drop(peer: string): void {

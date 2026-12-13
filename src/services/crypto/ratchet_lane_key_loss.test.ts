@@ -81,6 +81,8 @@ import {
   clear_ratchet_verification_status,
   get_peer_identity_event,
   has_lane_drop,
+  mark_lane_drop_seen,
+  note_peer_alias,
   note_unbound_opening,
   record_peer_identity_event,
 } from "./ratchet_verification_status";
@@ -186,11 +188,12 @@ describe("a pinned recipient whose lane key goes missing", () => {
     expect(has_lane_drop(" Peer@AsterMail.org ")).toBe(true);
   });
 
-  it("clears the notice once the lane key is back", async () => {
+  it("clears the notice once it was shown and the lane key is back", async () => {
     server.lane_key_pins.add(PEER);
     await send();
     expect(has_lane_drop(PEER)).toBe(true);
 
+    mark_lane_drop_seen(PEER);
     serve_key_again();
 
     expect((await send())?.v).toBe(2);
@@ -205,10 +208,55 @@ describe("a pinned recipient whose lane key goes missing", () => {
       expect(await send()).toBeUndefined();
       expect(has_lane_drop(PEER)).toBe(true);
 
+      mark_lane_drop_seen(PEER);
       serve_key_again();
       expect((await send())?.v).toBe(2);
       expect(has_lane_drop(PEER)).toBe(false);
     }
+  });
+
+  it("keeps a notice nobody saw when a later send has the key", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    serve_key_again();
+    expect((await send())?.v).toBe(2);
+
+    expect(has_lane_drop(PEER)).toBe(true);
+  });
+
+  it("lets a drop win over another address of the same contact in one send", async () => {
+    const PLUS = "peer+x@astermail.org";
+
+    note_peer_alias(PEER, "contact-peer");
+    note_peer_alias(PLUS, "contact-peer");
+    server.lane_key_pins.add(PEER);
+    server.lane_key_pins.add(PLUS);
+    server.missing_for.add(PLUS);
+    serve_key_again();
+
+    expect(await send(PLUS)).toBeUndefined();
+    expect((await send(PEER))?.v).toBe(2);
+    expect(has_lane_drop(PLUS)).toBe(true);
+    expect(has_lane_drop(PEER)).toBe(true);
+  });
+
+  it("lets a drop win in the same send even after an earlier notice was shown", async () => {
+    const PLUS = "peer+x@astermail.org";
+
+    note_peer_alias(PEER, "contact-peer");
+    note_peer_alias(PLUS, "contact-peer");
+    server.lane_key_pins.add(PEER);
+    server.lane_key_pins.add(PLUS);
+    await send(PEER);
+    mark_lane_drop_seen(PEER);
+    server.missing_for.add(PLUS);
+    serve_key_again();
+
+    expect((await send(PEER))?.v).toBe(2);
+    expect(await send(PLUS)).toBeUndefined();
+    expect((await send(PEER))?.v).toBe(2);
+    expect(has_lane_drop(PLUS)).toBe(true);
   });
 
   it("gives each recipient its own notice", async () => {
@@ -271,6 +319,7 @@ describe("a lane drop next to other warnings", () => {
     server.lane_key_pins.add(PEER);
     await send();
 
+    mark_lane_drop_seen(PEER);
     serve_key_again();
 
     expect((await send())?.v).toBe(2);
