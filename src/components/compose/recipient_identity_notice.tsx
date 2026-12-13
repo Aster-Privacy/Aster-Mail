@@ -39,6 +39,7 @@ import { ComposeForegroundContext } from "@/components/compose/compose_foregroun
 import {
   arm_lane_drop,
   clear_lane_drop,
+  disarm_lane_drop,
   has_lane_drop,
   mark_lane_drop_seen,
   subscribe_peer_identity_events,
@@ -58,7 +59,7 @@ interface RecipientIdentityNoticeProps {
 }
 
 const LANE_DROP_SEEN_AFTER_MS = 2000;
-const LANE_DROP_CHECK_MS = 500;
+const LANE_DROP_CHECK_MS = 100;
 const LANE_ROW_MIN_RATIO = 0.5;
 
 function lane_row_on_top(row: Element): boolean {
@@ -199,11 +200,12 @@ export function RecipientIdentityNotice({
   useEffect(() => {
     if (!is_sending) return;
 
+    const armed = recipients_key.split(",").filter(Boolean);
+
     set_has_sent(true);
-    recipients_key
-      .split(",")
-      .filter(Boolean)
-      .forEach((email) => arm_lane_drop(email, viewer));
+    armed.forEach((email) => arm_lane_drop(email, viewer));
+
+    return () => armed.forEach((email) => disarm_lane_drop(email, viewer));
   }, [is_sending, recipients_key, viewer]);
 
   useEffect(() => {
@@ -223,7 +225,7 @@ export function RecipientIdentityNotice({
     }
 
     const in_view = new Map<Element, boolean>();
-    let shown_ms = 0;
+    let shown_ms: number | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const observer = new IntersectionObserver(
@@ -235,13 +237,13 @@ export function RecipientIdentityNotice({
               entry.intersectionRatio >= LANE_ROW_MIN_RATIO,
           ),
         );
-        if (!rows.every((row) => in_view.get(row))) shown_ms = 0;
+        if (!rows.every((row) => in_view.get(row))) shown_ms = null;
       },
       { threshold: [0, LANE_ROW_MIN_RATIO, 1] },
     );
 
     const reset = () => {
-      shown_ms = 0;
+      shown_ms = null;
     };
 
     const check = () => {
@@ -249,8 +251,9 @@ export function RecipientIdentityNotice({
         page_in_front() &&
         rows.every((row) => in_view.get(row) && lane_row_on_top(row));
 
-      shown_ms = shown ? shown_ms + LANE_DROP_CHECK_MS : 0;
-      if (shown_ms >= LANE_DROP_SEEN_AFTER_MS) {
+      if (!shown) shown_ms = null;
+      else shown_ms = shown_ms === null ? 0 : shown_ms + LANE_DROP_CHECK_MS;
+      if (shown_ms !== null && shown_ms >= LANE_DROP_SEEN_AFTER_MS) {
         seen_lane_key
           .split(",")
           .forEach((email) => mark_lane_drop_seen(email, viewer));

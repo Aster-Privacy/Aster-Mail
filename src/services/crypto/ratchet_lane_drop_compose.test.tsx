@@ -162,6 +162,17 @@ async function start_send(
   });
 }
 
+async function end_send(
+  entry: { root: Root; container: HTMLDivElement },
+  recipients: string[],
+) {
+  await act(async () => {
+    entry.root.render(
+      <RecipientIdentityNotice is_sending={false} recipients={recipients} />,
+    );
+  });
+}
+
 let viewport: LaneRowViewport;
 
 function lane_row_text(container: HTMLElement) {
@@ -355,17 +366,92 @@ describe("a missing lane key while the compose that raised it is open", () => {
     expect(lane_row_text(compose.container)).toContain(MISSING);
     await advance(2_500);
     await start_send(compose, [PEER]);
-    unmount(compose);
 
     server.missing_for.delete(PEER);
     clear_vault_from_memory();
     expect((await seal(PEER))?.v).toBe(2);
     expect(has_lane_drop(PEER)).toBe(false);
+    await end_send(compose, [PEER]);
+    unmount(compose);
 
     const later = await mount_compose([PEER]);
 
     await advance(0);
     expect(lane_row_text(later.container)).not.toContain(MISSING);
+  });
+});
+
+describe("a send that ends without sealing to the recipient", () => {
+  async function seen_then_send_ends() {
+    server.lane_key_pins.add(PEER);
+    server.missing_for.add(PEER);
+    expect(await seal(PEER)).toBeUndefined();
+
+    const compose = await mount_compose([PEER]);
+
+    await advance(0);
+    expect(lane_row_text(compose.container)).toContain(MISSING);
+    await advance(2_500);
+    await start_send(compose, [PEER]);
+    await end_send(compose, [PEER]);
+
+    return compose;
+  }
+
+  it("keeps the drop when another compose sends and seals with the key", async () => {
+    use_fake_clock();
+    const shown = await seen_then_send_ends();
+    const other = await mount_compose([PEER]);
+
+    await advance(0);
+    await start_send(other, [PEER]);
+    server.missing_for.delete(PEER);
+    clear_vault_from_memory();
+    expect((await seal(PEER))?.v).toBe(2);
+
+    expect(has_lane_drop(PEER)).toBe(true);
+    expect(lane_row_text(shown.container)).toContain(MISSING);
+  });
+
+  it("keeps the drop when a later seal comes from no compose", async () => {
+    use_fake_clock();
+    await seen_then_send_ends();
+
+    server.missing_for.delete(PEER);
+    clear_vault_from_memory();
+    expect((await seal(PEER))?.v).toBe(2);
+
+    expect(has_lane_drop(PEER)).toBe(true);
+  });
+
+  it("keeps the drop when the sending compose closes before the seal", async () => {
+    use_fake_clock();
+    server.lane_key_pins.add(PEER);
+    server.missing_for.add(PEER);
+    expect(await seal(PEER)).toBeUndefined();
+
+    const compose = await mount_compose([PEER]);
+
+    await advance(2_500);
+    await start_send(compose, [PEER]);
+    unmount(compose);
+
+    server.missing_for.delete(PEER);
+    clear_vault_from_memory();
+    expect((await seal(PEER))?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(true);
+  });
+
+  it("clears the drop when the same compose sends again and seals", async () => {
+    use_fake_clock();
+    const compose = await seen_then_send_ends();
+
+    await start_send(compose, [PEER]);
+    server.missing_for.delete(PEER);
+    clear_vault_from_memory();
+    expect((await seal(PEER))?.v).toBe(2);
+
+    expect(has_lane_drop(PEER)).toBe(false);
   });
 });
 

@@ -82,6 +82,7 @@ import {
   get_peer_identity_event,
   has_lane_drop,
   arm_lane_drop,
+  disarm_lane_drop,
   mark_lane_drop_seen,
   note_peer_alias,
   note_unbound_opening,
@@ -231,6 +232,43 @@ describe("a pinned recipient whose lane key goes missing", () => {
 
     expect((await send())?.v).toBe(2);
     expect(has_lane_drop(PEER)).toBe(true);
+  });
+
+  it("keeps a notice whose send ended before the key came back", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    acknowledge_in_compose(PEER);
+    disarm_lane_drop(PEER, "compose-a");
+    serve_key_again();
+
+    expect((await send())?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(true);
+  });
+
+  it("lets only the compose that armed a notice release it", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    acknowledge_in_compose(PEER);
+    disarm_lane_drop(PEER, "compose-b");
+    serve_key_again();
+
+    expect((await send())?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(false);
+  });
+
+  it("clears the notice when the same compose sends again with the key", async () => {
+    server.lane_key_pins.add(PEER);
+    expect(await send()).toBeUndefined();
+
+    acknowledge_in_compose(PEER);
+    disarm_lane_drop(PEER, "compose-a");
+    arm_lane_drop(PEER, "compose-a");
+    serve_key_again();
+
+    expect((await send())?.v).toBe(2);
+    expect(has_lane_drop(PEER)).toBe(false);
   });
 
   it("keeps a notice that was seen but not sent from", async () => {

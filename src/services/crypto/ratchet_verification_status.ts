@@ -69,7 +69,7 @@ const warned_peers = new Set<string>();
 
 interface LaneDropState {
   seen_by: Set<string>;
-  armed: boolean;
+  armed_by: Set<string>;
 }
 
 const MAX_LANE_DROP_VIEWERS = 16;
@@ -220,10 +220,10 @@ export function note_lane_drop(peer: string): void {
   if (!key) return;
 
   const prior = lane_drops.get(key);
-  const fresh = !prior || prior.armed || prior.seen_by.size > 0;
+  const fresh = !prior || prior.armed_by.size > 0 || prior.seen_by.size > 0;
 
   lane_drops.delete(key);
-  lane_drops.set(key, { seen_by: new Set(), armed: false });
+  lane_drops.set(key, { seen_by: new Set(), armed_by: new Set() });
   evict_oldest(lane_drops, MAX_TRACKED_PEERS);
 
   if (fresh) notify_peer_identity_listeners();
@@ -241,11 +241,15 @@ export function mark_lane_drop_seen(peer: string, viewer: string): void {
 export function arm_lane_drop(peer: string, viewer: string): void {
   const state = lane_drops.get(event_key(peer));
 
-  if (state && viewer && state.seen_by.has(viewer)) state.armed = true;
+  if (state && viewer && state.seen_by.has(viewer)) state.armed_by.add(viewer);
+}
+
+export function disarm_lane_drop(peer: string, viewer: string): void {
+  lane_drops.get(event_key(peer))?.armed_by.delete(viewer);
 }
 
 export function settle_lane_drop(peer: string): void {
-  if (lane_drops.get(event_key(peer))?.armed) clear_lane_drop(peer);
+  if (lane_drops.get(event_key(peer))?.armed_by.size) clear_lane_drop(peer);
 }
 
 export function clear_lane_drop(peer: string): void {
