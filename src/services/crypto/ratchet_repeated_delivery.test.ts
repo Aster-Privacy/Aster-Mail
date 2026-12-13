@@ -1347,4 +1347,143 @@ describe("repeated deliveries of one message", () => {
       "pay the invoice",
     );
   });
+
+  it("opens the sealed bytes when only unverified text was kept for the item", async () => {
+    h.real_cache = true;
+
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "pay the invoice",
+    ]);
+    const forged = await forge_lane(
+      envelopes[0],
+      receiver_vault,
+      sender_vault,
+      "forged body",
+    );
+    const first = await open(envelopes[0], receiver_vault, "item-1", forged);
+
+    expect(first).toBe("forged body");
+    expect(is_unauthenticated_plaintext(first, "item-1")).toBe(true);
+
+    for (let round = 0; round < 2; round++) {
+      const text = await open(envelopes[0], receiver_vault, "item-1");
+
+      expect(text).toBe("pay the invoice");
+      expect(is_unauthenticated_plaintext(text, "item-1")).toBe(false);
+    }
+
+    const again = await open(envelopes[0], receiver_vault, "item-1", forged);
+
+    expect(again).toBe("pay the invoice");
+    expect(is_unauthenticated_plaintext(again, "item-1")).toBe(false);
+  });
+
+  it("still shows kept unverified text when the sealed bytes no longer open", async () => {
+    h.real_cache = true;
+
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "pay the invoice",
+    ]);
+    const forged = await forge_lane(
+      envelopes[0],
+      receiver_vault,
+      sender_vault,
+      "lane body",
+    );
+
+    expect(await open(envelopes[0], receiver_vault, "item-1", forged)).toBe(
+      "lane body",
+    );
+
+    const kept = await open(
+      envelopes[0],
+      receiver_vault,
+      "item-1",
+      (envelope) => {
+        const target = envelope.recipients[RECIPIENT];
+        const bytes = Uint8Array.from(atob(target.ciphertext), (c) =>
+          c.charCodeAt(0),
+        );
+
+        bytes[0] ^= 1;
+        target.ciphertext = btoa(String.fromCharCode(...bytes));
+        Reflect.deleteProperty(target, "recovery");
+      },
+    );
+
+    expect(kept).toBe("lane body");
+    expect(is_unauthenticated_plaintext(kept, "item-1")).toBe(true);
+  });
+
+  function make_older_entry(from: string, to: string): void {
+    for (const [name, value] of h.store) {
+      const entry = value as { plaintext?: string; stored_at?: number };
+
+      if (entry?.plaintext === from) {
+        h.store.set(name, { plaintext: to, stored_at: entry.stored_at });
+      }
+    }
+  }
+
+  function break_sealed_bytes(envelope: RatchetEnvelope): void {
+    const target = envelope.recipients[RECIPIENT];
+    const bytes = Uint8Array.from(atob(target.ciphertext), (c) =>
+      c.charCodeAt(0),
+    );
+
+    bytes[0] ^= 1;
+    target.ciphertext = btoa(String.fromCharCode(...bytes));
+    Reflect.deleteProperty(target, "recovery");
+  }
+
+  it("opens the sealed bytes when only an older entry without a sender was kept", async () => {
+    h.real_cache = true;
+
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "pay the invoice",
+    ]);
+    const forged = await forge_lane(
+      envelopes[0],
+      receiver_vault,
+      sender_vault,
+      "forged body",
+    );
+
+    await open(envelopes[0], receiver_vault, "item-1", forged);
+    make_older_entry("forged body", "older body");
+
+    for (let round = 0; round < 2; round++) {
+      const text = await open(envelopes[0], receiver_vault, "item-1");
+
+      expect(text).toBe("pay the invoice");
+      expect(is_unauthenticated_plaintext(text, "item-1")).toBe(false);
+    }
+  });
+
+  it("still shows an older entry without a sender when the sealed bytes no longer open", async () => {
+    h.real_cache = true;
+
+    const { envelopes, receiver_vault, sender_vault } = await mailbox([
+      "pay the invoice",
+    ]);
+    const forged = await forge_lane(
+      envelopes[0],
+      receiver_vault,
+      sender_vault,
+      "forged body",
+    );
+
+    await open(envelopes[0], receiver_vault, "item-1", forged);
+    make_older_entry("forged body", "older body");
+
+    const kept = await open(
+      envelopes[0],
+      receiver_vault,
+      "item-1",
+      break_sealed_bytes,
+    );
+
+    expect(kept).toBe("older body");
+    expect(is_unauthenticated_plaintext(kept, "item-1")).toBe(true);
+  });
 });

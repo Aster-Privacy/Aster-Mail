@@ -125,6 +125,37 @@ function is_authenticated_entry(entry: CachedPlaintext): boolean {
   return !entry.unauthenticated && typeof entry.sender === "string";
 }
 
+function is_unverified_entry(entry: CachedPlaintext): boolean {
+  return entry.unauthenticated === true || typeof entry.sender !== "string";
+}
+
+function valid_stamp(value: unknown, now: number): number | undefined {
+  return typeof value === "number" &&
+    Number.isFinite(value) &&
+    value > 0 &&
+    value <= now
+    ? value
+    : undefined;
+}
+
+function entry_since(entry: CachedPlaintext, now: number): number | undefined {
+  const stored = valid_stamp(entry.stored_at, now);
+
+  if (!is_unverified_entry(entry)) return stored;
+
+  const seen = valid_stamp(entry.sent_at, now);
+
+  if (stored === undefined) return seen;
+
+  return seen === undefined ? stored : Math.min(stored, seen);
+}
+
+function is_expired_entry(entry: CachedPlaintext, now: number): boolean {
+  const since = entry_since(entry, now);
+
+  return since !== undefined && now - since > RETENTION_MS;
+}
+
 function is_other_delivery(
   entry: CachedPlaintext,
   binding: PlaintextBinding | undefined,
@@ -246,9 +277,14 @@ export async function is_cached_plaintext_foreign(
   }
 }
 
+export interface CachedPlaintextRead {
+  skip_unverified?: boolean;
+}
+
 export async function get_cached_ratchet_plaintext(
   message_id: string,
   binding?: PlaintextBinding,
+  read: CachedPlaintextRead = {},
 ): Promise<string | null> {
   if (!message_id) return null;
   try {
@@ -257,9 +293,10 @@ export async function get_cached_ratchet_plaintext(
     if (!found) return null;
 
     const { entry, key, scope } = found;
-    const age = Date.now() - entry.stored_at;
+    const now = Date.now();
+    const since = entry_since(entry, now);
 
-    if (age > RETENTION_MS) {
+    if (is_expired_entry(entry, now)) {
       await scoped_delete(RATCHET_PLAINTEXT_PREFIX, scope.uid, message_id);
 
       return null;
@@ -267,11 +304,15 @@ export async function get_cached_ratchet_plaintext(
 
     if (is_foreign_entry(entry, binding)) return null;
     if (is_other_delivery(entry, binding)) return null;
+    if (read.skip_unverified && is_unverified_entry(entry)) return null;
 
-    const unbound = typeof entry.sender !== "string";
+    const stale =
+      since !== undefined &&
+      now - since > REFRESH_AFTER_MS &&
+      !is_unverified_entry(entry);
 
-    if (age > REFRESH_AFTER_MS) {
-      const refreshed: CachedPlaintext = { ...entry, stored_at: Date.now() };
+    if (since === undefined || stale) {
+      const refreshed: CachedPlaintext = { ...entry, stored_at: now };
 
       await scoped_set(
         RATCHET_PLAINTEXT_PREFIX,
@@ -282,7 +323,7 @@ export async function get_cached_ratchet_plaintext(
       );
     }
 
-    if (entry.unauthenticated || unbound) {
+    if (is_unverified_entry(entry)) {
       mark_unauthenticated_plaintext(entry.plaintext, message_id);
     }
 
@@ -331,7 +372,7 @@ export async function get_cached_ratchet_sender_key(
     const found = await read_entry(message_id);
 
     if (!found || is_foreign_entry(found.entry, binding)) return null;
-    if (Date.now() - found.entry.stored_at > RETENTION_MS) return null;
+    if (is_expired_entry(found.entry, Date.now())) return null;
 
     return found.entry.sender_identity_key ?? null;
   } catch {
@@ -348,7 +389,7 @@ export async function get_cached_ratchet_delivery(
     const found = await read_entry(message_id);
 
     if (!found || is_foreign_entry(found.entry, binding)) return null;
-    if (Date.now() - found.entry.stored_at > RETENTION_MS) return null;
+    if (is_expired_entry(found.entry, Date.now())) return null;
     if (found.entry.unauthenticated) return null;
 
     return found.entry.delivery ?? null;
@@ -414,20 +455,25 @@ export async function set_cached_ratchet_plaintext(
         }
       : opening;
     const delivery = binding?.delivery ?? own?.delivery;
+    const entry = build_entry(
+      plaintext,
+      unauthenticated,
+      binding,
+      unconfirmed_sender,
+      sender_identity_key ?? own?.sender_identity_key,
+      kept,
+      delivery,
+    );
+
+    if (unauthenticated && own && is_unverified_entry(own)) {
+      entry.stored_at = entry_since(own, entry.stored_at) ?? entry.stored_at;
+    }
 
     await scoped_set(
       RATCHET_PLAINTEXT_PREFIX,
       scope.uid,
       message_id,
-      build_entry(
-        plaintext,
-        unauthenticated,
-        binding,
-        unconfirmed_sender,
-        sender_identity_key ?? own?.sender_identity_key,
-        kept,
-        delivery,
-      ),
+      entry,
       key,
     );
   } catch {
