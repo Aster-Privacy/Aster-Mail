@@ -3821,6 +3821,10 @@ html[data-input-modality="keyboard"] .list_select_control:has(:focus-visible) {
   );
 }
 
+.mail_date_group_header_unread {
+  background-color: var(--bg-primary);
+}
+
 .mail_date_group_header:hover,
 .mail_row_unread:hover,
 .mail_row_read:hover {

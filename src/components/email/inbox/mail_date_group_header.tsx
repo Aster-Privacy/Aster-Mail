@@ -53,6 +53,7 @@ interface MailDateGroupHeaderProps {
   variant?: MailDateGroupHeaderVariant;
   avatar_slot_px?: number | null;
   is_first?: boolean;
+  first_row_unread?: boolean;
   class_name?: string;
 }
 
@@ -90,6 +91,7 @@ export function MailDateGroupHeader({
   variant = "desktop",
   avatar_slot_px = null,
   is_first = false,
+  first_row_unread = false,
   class_name,
 }: MailDateGroupHeaderProps): React.ReactElement {
   const { t } = use_i18n();
@@ -103,6 +105,9 @@ export function MailDateGroupHeader({
         "flex w-full shrink-0 items-center text-start text-txt-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40",
         VARIANT_ROW_CLASS[variant],
         is_first && "border-t-transparent",
+        variant === "desktop" &&
+          first_row_unread &&
+          "mail_date_group_header_unread",
         has_avatar_column ? VARIANT_AVATAR_GAP_CLASS[variant] : "gap-2",
         class_name,
       )}

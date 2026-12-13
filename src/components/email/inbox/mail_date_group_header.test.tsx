@@ -100,6 +100,18 @@ describe("MailDateGroupHeader", () => {
     expect(classes(header)).toContain("border-t-transparent");
   });
 
+  it("switches to the unread row surface when its first row is unread", () => {
+    expect(classes(render({ variant: "desktop" }))).not.toContain(
+      "mail_date_group_header_unread",
+    );
+    expect(
+      classes(render({ variant: "desktop", first_row_unread: true })),
+    ).toContain("mail_date_group_header_unread");
+    expect(
+      classes(render({ variant: "mobile", first_row_unread: true })),
+    ).not.toContain("mail_date_group_header_unread");
+  });
+
   it("keeps the mobile header borderless on the list background", () => {
     const header = render({ variant: "mobile" });
 

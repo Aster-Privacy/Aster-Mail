@@ -432,6 +432,32 @@ describe("EmailList date headers", () => {
     expect(row("b").className).not.toContain("border-t-transparent");
   });
 
+  it("gives each header the surface of the first row below it", () => {
+    act(() => {
+      root!.render(
+        <EmailList
+          {...list_props([make_email("a", { is_read: false }), b, c])}
+          collapsed_date_groups={new Set()}
+          date_groups={[
+            { key: "today", items: [make_email("a", { is_read: false }), b] },
+            { key: "older", items: [c] },
+          ]}
+          on_toggle_date_group={noop}
+        />,
+      );
+    });
+
+    const header = (key: string) =>
+      container!.querySelector<HTMLElement>(`[data-date-group="${key}"]`)!;
+
+    expect(header("today").className).toContain(
+      "mail_date_group_header_unread",
+    );
+    expect(header("older").className).not.toContain(
+      "mail_date_group_header_unread",
+    );
+  });
+
   it("centers the chevron on the avatar column", () => {
     render_grouped([]);
 

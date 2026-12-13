@@ -805,6 +805,11 @@ export function EmailList({
                         avatar_slot_px={date_group_avatar_slot_px}
                         collapsed={collapsed}
                         group={group.key}
+                        first_row_unread={
+                          !collapsed &&
+                          group.items.length > 0 &&
+                          !group.items[0].is_read
+                        }
                         is_first={
                           group_index === 0 && pinned_emails.length === 0
                         }
