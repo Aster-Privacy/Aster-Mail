@@ -40,6 +40,7 @@ import {
   arm_lane_drop,
   clear_lane_drop,
   disarm_lane_drop,
+  forget_lane_drop_viewer,
   has_lane_drop,
   mark_lane_drop_seen,
   subscribe_peer_identity_events,
@@ -210,6 +211,8 @@ export function RecipientIdentityNotice({
 
     return () => armed.forEach((email) => disarm_lane_drop(email, viewer));
   }, [is_sending, recipients_key, viewer]);
+
+  useEffect(() => () => forget_lane_drop_viewer(viewer), [viewer]);
 
   useEffect(() => {
     const rows = notice_ref.current

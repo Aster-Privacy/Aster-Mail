@@ -119,6 +119,7 @@ vi.mock("@/services/crypto/ratchet_verification_status", () => ({
   disarm_lane_drop: (peer: string, viewer: string) => {
     h.disarmed.push([peer, viewer]);
   },
+  forget_lane_drop_viewer: () => undefined,
   clear_lane_drop: (peer: string) => {
     h.lane_drops.delete(peer);
     h.listeners.forEach((listener) => listener());

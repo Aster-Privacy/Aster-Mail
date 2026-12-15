@@ -245,6 +245,12 @@ export function mark_lane_drop_seen(peer: string, viewer: string): void {
   evict_oldest(state.seen_by, MAX_LANE_DROP_VIEWERS);
 }
 
+export function forget_lane_drop_viewer(viewer: string): void {
+  if (!viewer) return;
+
+  for (const state of lane_drops.values()) state.seen_by.delete(viewer);
+}
+
 export function arm_lane_drop(peer: string, viewer: string): void {
   const state = lane_drops.get(event_key(peer));
 
@@ -289,6 +295,7 @@ export function hold_lane_arms(
     lane_arm_holds.delete(viewer);
     for (const peer of hold.pending.values()) disarm_lane_drop(peer, viewer);
   };
+
   timer = setTimeout(release, max_ms);
 
   return release;
