@@ -53,6 +53,11 @@ export interface StoredIdentityPin {
   signed_at?: number;
   keys_digest?: string;
   retired?: string[];
+  confirmed?: true;
+}
+
+export function confirmed_field(confirmed: boolean): { confirmed?: true } {
+  return confirmed ? { confirmed: true } : {};
 }
 
 export function rooted_field(address_rooted: boolean): { address_rooted?: true } {
@@ -183,6 +188,7 @@ export function merge_identity_pins(
       right.signed_at ?? null,
     ),
     ...retired_field(left.fingerprint, left.retired, right.retired),
+    ...confirmed_field(Boolean(left.confirmed) || Boolean(right.confirmed)),
     ...(left.missing_accepted_at && right.missing_accepted_at
       ? {
           missing_accepted_at: Math.max(

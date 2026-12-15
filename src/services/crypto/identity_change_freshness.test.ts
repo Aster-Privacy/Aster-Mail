@@ -324,7 +324,17 @@ describe("identity change freshness", () => {
 
     bob_vault = make_vault((await generate_ratchet_keys())!);
     alice_k1 = make_vault((await generate_ratchet_keys())!);
-    alice_k2 = make_vault((await generate_ratchet_keys())!);
+    alice_k2 = {
+      ...make_vault((await generate_ratchet_keys())!),
+      ratchet_previous_keys: [
+        {
+          ratchet_identity_key: alice_k1.ratchet_identity_key,
+          ratchet_identity_public: alice_k1.ratchet_identity_public,
+          ratchet_signed_prekey: alice_k1.ratchet_signed_prekey,
+          ratchet_signed_prekey_public: alice_k1.ratchet_signed_prekey_public,
+        },
+      ],
+    } as unknown as EncryptedVault;
     serve_account(BOB, bob_vault);
     t0 = Date.now();
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -379,7 +389,7 @@ describe("identity change freshness", () => {
   it("moves a pin with no stored time to an entry signed after the pin", async () => {
     await trust_recipient_keys(
       ALIAS,
-      alice_k1.ratchet_identity_public!,
+      sign_address_entry(alice_k1, ALIAS)!.kem_identity_key,
       owner_public,
       null,
       true,

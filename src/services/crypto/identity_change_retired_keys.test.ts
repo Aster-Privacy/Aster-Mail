@@ -20,6 +20,7 @@
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
 import * as openpgp from "openpgp";
+import { p256 } from "@noble/curves/nist.js";
 import {
   describe,
   it,
@@ -136,12 +137,14 @@ import { clear_ratchet_lookup_misses } from "@/services/crypto/ratchet_prekey_bu
 import { clear_address_identity_directory_state } from "@/services/crypto/address_identity_directory";
 import {
   clear_address_key_set_cache,
+  entry_digest,
   sign_address_entry,
   type SignedAddressEntry,
 } from "@/services/crypto/address_identity_entry";
 import { address_owner_binding_text } from "@/services/crypto/address_entry_owner_binding";
 import { clear_sender_identity_authentication_cache } from "@/services/crypto/sender_identity_authentication";
 import {
+  acknowledge_identity_change,
   check_and_pin_identity,
   lookup_identity_pin_record,
   trust_recipient_keys,
@@ -152,6 +155,8 @@ import { base64_to_array, array_to_base64 } from "@/services/crypto/base64";
 
 const BOB = "bob@astermail.org";
 const ALIAS = "shop@astermail.org";
+const DOTTED = "s.hop@astermail.org";
+const ENDORSEMENT_LABEL = "aster/ratchet/address-endorsement/v1";
 const DAY = 24 * 3600 * 1000;
 
 type Keys = NonNullable<Awaited<ReturnType<typeof generate_ratchet_keys>>>;
@@ -204,8 +209,9 @@ async function make_owner_signed_entry(
   vault: EncryptedVault,
   owner_private: string,
   date: Date,
+  form: string = ALIAS,
 ): Promise<ServedEntry> {
-  const entry = sign_address_entry(vault, ALIAS)!;
+  const entry = sign_address_entry(vault, form)!;
   const key = await openpgp.readPrivateKey({ armoredKey: owner_private });
   const message = await openpgp.createCleartextMessage({
     text: address_owner_binding_text(entry.address, entry),
@@ -234,9 +240,9 @@ async function make_owner_signed_entry(
   };
 }
 
-function serve(served: ServedEntry): void {
+function serve(served: ServedEntry, address: string = ALIAS): void {
   for (const kind of ["prekey-bundle", "identity"]) {
-    h.routes.set(lookup(kind, ALIAS, true), served.wire);
+    h.routes.set(lookup(kind, address, true), served.wire);
   }
   clear_ratchet_lookup_misses();
   clear_address_identity_directory_state();
@@ -244,15 +250,32 @@ function serve(served: ServedEntry): void {
 
 const fp = (key: string) => compute_hash(base64_to_array(key));
 
-async function bob_sends(bob_vault: EncryptedVault, body: string) {
+async function bob_sends(
+  bob_vault: EncryptedVault,
+  body: string,
+  address: string,
+) {
   h.vault = bob_vault;
 
-  return encrypt_for_ratchet_recipient(BOB, ALIAS, "shop", body, bob_vault);
+  return encrypt_for_ratchet_recipient(
+    BOB,
+    address,
+    address.split("@")[0],
+    body,
+    bob_vault,
+  );
 }
 
-async function send_outcome(bob_vault: EncryptedVault, body: string) {
+async function send_outcome(
+  bob_vault: EncryptedVault,
+  body: string,
+  address: string = ALIAS,
+) {
   try {
-    return { sent: (await bob_sends(bob_vault, body)) !== null, error: null };
+    return {
+      sent: (await bob_sends(bob_vault, body, address)) !== null,
+      error: null,
+    };
   } catch (error) {
     return { sent: false, error };
   }
@@ -276,8 +299,10 @@ function find_stored_pin(value: unknown, fingerprint: string): PinView | null {
   return null;
 }
 
-async function pin_now(): Promise<PinView> {
-  const { fingerprint } = (await lookup_identity_pin_record(ALIAS)) as PinView;
+async function pin_now(address: string = ALIAS): Promise<PinView> {
+  const { fingerprint } = (await lookup_identity_pin_record(
+    address,
+  )) as PinView;
 
   for (const value of h.store.values()) {
     const found = find_stored_pin(value, fingerprint);
@@ -286,6 +311,23 @@ async function pin_now(): Promise<PinView> {
   }
 
   return { fingerprint };
+}
+
+function strip_pin_history(value: unknown, fingerprint: string): void {
+  if (!value || typeof value !== "object") return;
+
+  const record = value as Record<string, unknown>;
+
+  if (record.fingerprint === fingerprint && "pinned_at" in record) {
+    record.rotated = true;
+    delete record.retired;
+    delete record.confirmed;
+    delete record.address_rooted;
+  }
+
+  for (const child of Object.values(record)) {
+    strip_pin_history(child, fingerprint);
+  }
 }
 
 function with_previous(
@@ -307,6 +349,46 @@ async function stored_retired(): Promise<string[]> {
   const pin = (await pin_now()) as PinView & { retired?: string[] };
 
   return pin.retired ?? [];
+}
+
+function junk_endorsements(
+  entry: SignedAddressEntry,
+  count: number,
+): Uint8Array {
+  const digest = entry_digest(ENDORSEMENT_LABEL, entry.address, entry);
+  const out = new Uint8Array(count * 129);
+
+  for (let index = 0; index < count; index += 1) {
+    const secret = p256.utils.randomSecretKey();
+
+    out.set(p256.getPublicKey(secret, false), index * 129);
+    out.set(
+      p256.sign(digest, secret, { lowS: true, prehash: false }),
+      index * 129 + 65,
+    );
+  }
+
+  return out;
+}
+
+function with_signature(served: ServedEntry, signature: Uint8Array) {
+  const encoded = array_to_base64(signature);
+
+  return {
+    entry: { ...served.entry, signed_prekey_signature: encoded },
+    wire: { ...served.wire, signed_prekey_signature: encoded },
+  };
+}
+
+function flooded(served: ServedEntry): Uint8Array {
+  const own = base64_to_array(served.entry.signed_prekey_signature);
+  const junk = junk_endorsements(served.entry, 32);
+  const out = new Uint8Array(64 + junk.length);
+
+  out.set(own.subarray(0, 64), 0);
+  out.set(junk, 64);
+
+  return out;
 }
 
 describe("identity change retired keys", () => {
@@ -365,6 +447,18 @@ describe("identity change retired keys", () => {
     vi.useRealTimers();
   });
 
+  async function send_served(
+    served: ServedEntry,
+    vault: EncryptedVault,
+    body: string,
+    address: string = ALIAS,
+  ) {
+    serve_account(address, vault);
+    serve(served, address);
+
+    return send_outcome(bob_vault, body, address);
+  }
+
   async function send_entry(
     vault: EncryptedVault,
     signed: number,
@@ -414,12 +508,7 @@ describe("identity change retired keys", () => {
     const first = await send_entry(alice_k2, t0 + DAY - 60_000, "to k2");
 
     expect(first.sent).toBe(true);
-
-    const k1_entry = sign_address_entry(alice_k1, ALIAS)!;
-
-    expect(await stored_retired()).toContain(
-      await fp(k1_entry.kem_identity_key),
-    );
+    expect(await stored_retired()).toEqual([]);
 
     vi.setSystemTime(t0 + 2 * DAY);
 
@@ -556,7 +645,8 @@ describe("identity change retired keys", () => {
 
     vi.setSystemTime(t0 + DAY);
 
-    const k2_key = sign_address_entry(alice_k2, ALIAS)!.kem_identity_key;
+    const k2_entry = sign_address_entry(alice_k2, ALIAS)!;
+    const k2_key = k2_entry.kem_identity_key;
 
     expect(
       await check_and_pin_identity(
@@ -568,6 +658,8 @@ describe("identity change retired keys", () => {
         null,
         false,
         t0 + DAY - 60_000,
+        false,
+        k2_entry,
       ),
     ).toBe("rotated");
     expect(
@@ -582,5 +674,285 @@ describe("identity change retired keys", () => {
         t0 + DAY,
       ),
     ).toBe("drift");
+  });
+
+  it("lets an honest rotation whose newer entry endorses the pinned key through", async () => {
+    expect((await send_entry(alice_k1, t0 - 2 * DAY, "k1")).sent).toBe(true);
+
+    vi.setSystemTime(t0 + DAY);
+
+    const rotated = await send_entry(alice_k2, t0 + DAY - 60_000, "k2");
+
+    expect(rotated.sent).toBe(true);
+    expect((await pin_now()).fingerprint).toBe(
+      await fp(rotated.served.entry.kem_identity_key),
+    );
+  });
+
+  it("refuses a fresh entry from a stale device after the account key rotated", async () => {
+    await trust_recipient_keys(
+      ALIAS,
+      alice_k1.ratchet_identity_public!,
+      owner_public,
+      null,
+      false,
+      true,
+      t0 - 2 * DAY,
+    );
+    vi.setSystemTime(t0 + DAY);
+    expect(
+      await check_and_pin_identity(
+        ALIAS,
+        alice_k2.ratchet_identity_public!,
+        true,
+        false,
+        false,
+        null,
+        false,
+        t0 + DAY - 60_000,
+      ),
+    ).toBe("rotated");
+
+    vi.setSystemTime(t0 + DAY + 6 * 3600_000);
+
+    const stale = await make_owner_signed_entry(
+      alice_k1,
+      owner_private,
+      new Date(t0 + DAY + 6 * 3600_000 - 60_000),
+    );
+    const outcome = await send_served(stale, alice_k1, "stale");
+
+    expect(outcome.sent).toBe(false);
+    expect(outcome.error).toBeInstanceOf(RecipientKeyUntrustedError);
+    expect((await pin_now()).fingerprint).toBe(
+      await fp(alice_k2.ratchet_identity_public!),
+    );
+  });
+
+  it("refuses a fresh older entry after a first entry served without endorsements", async () => {
+    vi.setSystemTime(t0 + DAY);
+
+    const k2 = await make_owner_signed_entry(
+      alice_k2,
+      owner_private,
+      new Date(t0 + DAY - 60_000),
+    );
+    const stripped = with_signature(
+      k2,
+      base64_to_array(k2.entry.signed_prekey_signature).subarray(0, 64),
+    );
+
+    expect((await send_served(stripped, alice_k2, "k2")).sent).toBe(true);
+
+    vi.setSystemTime(t0 + 2 * DAY);
+
+    const stale = await make_owner_signed_entry(
+      alice_k1,
+      owner_private,
+      new Date(t0 + 2 * DAY - 60_000),
+    );
+    const outcome = await send_served(stale, alice_k1, "stale");
+
+    expect(outcome.sent).toBe(false);
+    expect(outcome.error).toBeInstanceOf(RecipientKeyUntrustedError);
+  });
+
+  it("keeps a replaced key listed when the server floods the entry with endorsements", async () => {
+    expect((await send_entry(alice_k1, t0 - 2 * DAY, "k1")).sent).toBe(true);
+    vi.setSystemTime(t0 + DAY);
+
+    const k2 = await send_entry(alice_k2, t0 + DAY - 60_000, "k2");
+    const k1_fp = await fp(
+      sign_address_entry(alice_k1, ALIAS)!.kem_identity_key,
+    );
+
+    expect(await stored_retired()).toContain(k1_fp);
+
+    for (let round = 0; round < 2; round += 1) {
+      vi.setSystemTime(t0 + DAY + (round + 1) * 3600_000);
+      await check_and_pin_identity(
+        ALIAS,
+        k2.served.entry.kem_identity_key,
+        true,
+        true,
+        true,
+        null,
+        true,
+        t0 + DAY - 60_000,
+        false,
+        with_signature(k2.served, flooded(k2.served)).entry,
+      );
+      await send_served(
+        with_signature(k2.served, flooded(k2.served)),
+        alice_k2,
+        "flood",
+      );
+    }
+
+    expect(await stored_retired()).toEqual([k1_fp]);
+
+    vi.setSystemTime(t0 + DAY + 6 * 3600_000);
+
+    const stale = await send_entry(
+      alice_k1,
+      t0 + DAY + 6 * 3600_000 - 60_000,
+      "stale",
+    );
+
+    expect(stale.sent).toBe(false);
+    expect(stale.error).toBeInstanceOf(RecipientKeyUntrustedError);
+
+    const old = await send_entry(alice_k1, t0 - 2 * DAY, "old");
+
+    expect(old.sent).toBe(false);
+  });
+
+  async function pin_rotated_before_replaced_keys_were_kept(): Promise<void> {
+    await trust_recipient_keys(
+      ALIAS,
+      alice_k1.ratchet_identity_public!,
+      owner_public,
+      null,
+      false,
+      true,
+      t0 - 2 * DAY,
+    );
+    vi.setSystemTime(t0 + DAY);
+    expect(
+      await check_and_pin_identity(
+        ALIAS,
+        alice_k2.ratchet_identity_public!,
+        true,
+        false,
+        false,
+        null,
+        false,
+        t0 + DAY - 60_000,
+      ),
+    ).toBe("rotated");
+
+    const { fingerprint } = await pin_now();
+
+    for (const value of h.store.values()) {
+      strip_pin_history(value, fingerprint);
+    }
+
+    expect(await stored_retired()).toEqual([]);
+    vi.setSystemTime(t0 + 2 * DAY);
+  }
+
+  const account_k1_outcome = () =>
+    check_and_pin_identity(
+      ALIAS,
+      alice_k1.ratchet_identity_public!,
+      true,
+      false,
+      false,
+      null,
+      false,
+      t0 + 2 * DAY - 60_000,
+    );
+
+  it("refuses a stale device entry after a rotation pinned by an earlier build", async () => {
+    await pin_rotated_before_replaced_keys_were_kept();
+
+    const stale = await make_owner_signed_entry(
+      alice_k1,
+      owner_private,
+      new Date(t0 + 2 * DAY - 60_000),
+    );
+    const outcome = await send_served(stale, alice_k1, "stale");
+
+    expect(outcome.sent).toBe(false);
+    expect(outcome.error).toBeInstanceOf(RecipientKeyUntrustedError);
+    expect((await pin_now()).fingerprint).toBe(
+      await fp(alice_k2.ratchet_identity_public!),
+    );
+  });
+
+  it("refuses the replaced account key after a rotation pinned by an earlier build", async () => {
+    await pin_rotated_before_replaced_keys_were_kept();
+
+    expect(await account_k1_outcome()).toBe("drift");
+    expect((await pin_now()).fingerprint).toBe(
+      await fp(alice_k2.ratchet_identity_public!),
+    );
+  });
+
+  it("keeps the replaced key listed after the user acknowledges the change", async () => {
+    await pin_rotated_before_replaced_keys_were_kept();
+    await acknowledge_identity_change(ALIAS);
+
+    const pin = (await pin_now()) as PinView & { rotated?: boolean };
+
+    expect(pin.rotated).toBeUndefined();
+    expect(await stored_retired()).toEqual([
+      await fp(alice_k1.ratchet_identity_public!),
+    ]);
+    expect(await account_k1_outcome()).toBe("drift");
+  });
+
+  it("refuses a fresh stale device entry after the user confirms a key at first contact", async () => {
+    await trust_recipient_keys(
+      ALIAS,
+      alice_k2.ratchet_identity_public!,
+      owner_public,
+      null,
+      false,
+      true,
+      t0,
+    );
+
+    vi.setSystemTime(t0 + DAY);
+
+    const stale = await make_owner_signed_entry(
+      alice_k1,
+      owner_private,
+      new Date(t0 + DAY - 60_000),
+    );
+    const outcome = await send_served(stale, alice_k1, "stale");
+
+    expect(outcome.sent).toBe(false);
+    expect(outcome.error).toBeInstanceOf(RecipientKeyUntrustedError);
+    expect((await pin_now()).fingerprint).toBe(
+      await fp(alice_k2.ratchet_identity_public!),
+    );
+  });
+
+  it("refuses a stale device entry signed for another form of the address", async () => {
+    const dotted = (vault: EncryptedVault, form: string, signed: number) =>
+      make_owner_signed_entry(vault, owner_private, new Date(signed), form);
+
+    expect(
+      (
+        await send_served(
+          await dotted(alice_k1, DOTTED, t0 - 2 * DAY),
+          alice_k1,
+          "k1",
+          DOTTED,
+        )
+      ).sent,
+    ).toBe(true);
+
+    vi.setSystemTime(t0 + DAY);
+
+    const k2 = await dotted(alice_k2, DOTTED, t0 + DAY - 60_000);
+
+    expect((await send_served(k2, alice_k2, "k2", DOTTED)).sent).toBe(true);
+
+    vi.setSystemTime(t0 + DAY + 6 * 3600_000);
+
+    const stale = await dotted(
+      alice_k1,
+      ALIAS,
+      t0 + DAY + 6 * 3600_000 - 60_000,
+    );
+    const outcome = await send_served(stale, alice_k1, "stale", DOTTED);
+
+    expect(outcome.sent).toBe(false);
+    expect(outcome.error).toBeInstanceOf(RecipientKeyUntrustedError);
+    expect((await pin_now(DOTTED)).fingerprint).toBe(
+      await fp(k2.entry.kem_identity_key),
+    );
   });
 });

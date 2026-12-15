@@ -57,6 +57,7 @@ import {
   type AccountBoundFloors,
   bound_at_field,
   bound_floor_key,
+  confirmed_field,
   highest_x3dh_seen,
   hosted_field,
   is_hosted_owner_pin,
@@ -89,8 +90,10 @@ import {
 } from "./owner_pin_order";
 import {
   entry_endorser_fingerprints,
+  is_identity_break,
   is_retired_key,
   replaced_pin_field,
+  with_change_history,
 } from "./retired_identity_keys";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
@@ -416,7 +419,6 @@ async function pin_identity_in_lock(
       ...rooted_field(address_rooted),
       ...signed_at_field(undefined, signed_at),
       ...keys_digest_field(null, keys_digest, signed_at),
-      ...replaced_pin_field(null, fingerprint, endorsers),
     } satisfies StoredIdentityPin);
 
     if (created) return "first";
@@ -427,7 +429,7 @@ async function pin_identity_in_lock(
   if (read.state !== "found") return "unreadable";
   if (read.conflict) return "drift";
 
-  const existing = read.value;
+  let existing = read.value;
   const pq_seen = Boolean(existing.pq_seen) || advertises_pq;
   const pq_signed_seen = Boolean(existing.pq_signed_seen) || signs_pq;
   const x3dh_seen = highest_x3dh_seen(existing.x3dh_seen, advertised_x3dh);
@@ -435,8 +437,13 @@ async function pin_identity_in_lock(
 
   if (existing.fingerprint !== fingerprint) {
     if (!verified && !endorsed) return "drift";
+
+    const change = await load_identity_change(slot).catch(() => null);
+
+    existing = with_change_history(existing, change && settled_value(change));
+
     if (
-      is_retired_key(existing, fingerprint) ||
+      is_identity_break(existing, fingerprint, address_rooted, endorsers) ||
       (endorsed
         ? is_signed_before_pin(existing.signed_at, signed_at)
         : !is_signed_after_pin(existing, signed_at))
@@ -457,7 +464,7 @@ async function pin_identity_in_lock(
       ...rooted_field(rooted),
       ...signed_at_field(existing.signed_at, signed_at),
       ...keys_digest_field(null, keys_digest, signed_at),
-      ...replaced_pin_field(existing, fingerprint, endorsers),
+      ...replaced_pin_field(existing, fingerprint),
     } satisfies StoredIdentityPin);
     await write_contact_entry(IDENTITY_CHANGE_PREFIX, slot, {
       previous_fingerprint: existing.fingerprint,
@@ -473,7 +480,6 @@ async function pin_identity_in_lock(
   if (is_rolled_back_bundle(existing, keys_digest, signed_at)) return "drift";
 
   const latest_keys = keys_digest_field(existing, keys_digest, signed_at);
-  const retired = replaced_pin_field(existing, fingerprint, endorsers);
 
   if (
     (verified && !existing.verified) ||
@@ -483,8 +489,7 @@ async function pin_identity_in_lock(
     x3dh_seen !== highest_x3dh_seen(existing.x3dh_seen, null) ||
     rooted !== Boolean(existing.address_rooted) ||
     signed_at_field(existing.signed_at, signed_at).signed_at !==
-      existing.signed_at ||
-    String(retired.retired) !== String(existing.retired ?? [])
+      existing.signed_at
   ) {
     await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
       ...existing,
@@ -495,7 +500,6 @@ async function pin_identity_in_lock(
       ...rooted_field(rooted),
       ...signed_at_field(existing.signed_at, signed_at),
       ...latest_keys,
-      ...retired,
     } satisfies StoredIdentityPin);
   }
 
@@ -582,6 +586,7 @@ export async function adopt_endorsed_identity_in_lock(
   const existing = read.value;
 
   if (existing.rotated && existing.fingerprint !== fingerprint) return null;
+  if (is_retired_key(existing, fingerprint)) return null;
   if (existing.fingerprint !== fingerprint) {
     await settle_owner_pin_order_in_lock(slot);
   }
@@ -597,6 +602,7 @@ export async function adopt_endorsed_identity_in_lock(
     ...bound_at_field(existing.x3dh_bound_at),
     ...rooted_field(true),
     ...signed_at_field(existing.signed_at, null),
+    ...replaced_pin_field(existing, fingerprint),
   } satisfies StoredIdentityPin);
 
   if (existing.fingerprint === fingerprint) return "ok";
@@ -1162,7 +1168,11 @@ export async function trust_recipient_keys(
     }
 
     const known = await load_identity_pin(slot).catch(() => null);
-    const known_pin = known ? settled_value(known) : null;
+    const change = await load_identity_change(slot).catch(() => null);
+    const known_pin = with_change_history(
+      known ? settled_value(known) : null,
+      change && settled_value(change),
+    );
     const pq_seen = Boolean(known && settled_value(known)?.pq_seen);
     const pq_signed_seen = Boolean(
       known && settled_value(known)?.pq_signed_seen,
@@ -1194,12 +1204,9 @@ export async function trust_recipient_keys(
           address_rooted || (same_key && known_pin?.address_rooted === true),
         ),
         ...signed_at_field(known_pin?.signed_at, signed_at),
-        ...replaced_pin_field(
-          known_pin,
-          fingerprint,
-          accepted_bundle?.kem_identity_key === kem_identity_key
-            ? await entry_endorser_fingerprints(pin_id, accepted_bundle)
-            : [],
+        ...replaced_pin_field(known_pin, fingerprint),
+        ...confirmed_field(
+          confirmed_by_user || (same_key && known_pin?.confirmed === true),
         ),
       } satisfies StoredIdentityPin);
     } else if (!known || worst_health([known]) !== "settled") {
@@ -1484,18 +1491,24 @@ export async function acknowledge_identity_change(
   if (!slot) throw new KeyPinUnavailableError(pin_id);
 
   await with_contact_lock(slot, async () => {
-    await delete_contact_entry(IDENTITY_CHANGE_PREFIX, slot);
-
+    const loaded = await load_identity_change(slot).catch(() => null);
+    const change = loaded && settled_value(loaded);
     const read = await load_identity_pin(slot).catch(() => null);
 
-    if (!read || read.state !== "found" || read.conflict) return;
-    if (!read.value.rotated) return;
+    if (
+      read?.state === "found" &&
+      !read.conflict &&
+      (read.value.rotated || change)
+    ) {
+      const acknowledged: StoredIdentityPin = {
+        ...with_change_history(read.value, change),
+      };
 
-    const acknowledged: StoredIdentityPin = { ...read.value };
+      delete acknowledged.rotated;
+      await write_contact_entry(IDENTITY_PIN_PREFIX, slot, acknowledged);
+    }
 
-    delete acknowledged.rotated;
-
-    await write_contact_entry(IDENTITY_PIN_PREFIX, slot, acknowledged);
+    await delete_contact_entry(IDENTITY_CHANGE_PREFIX, slot);
   });
 
   dismiss_peer_identity_event(pin_id);

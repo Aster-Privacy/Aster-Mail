@@ -21,9 +21,11 @@ import { describe, it, expect } from "vitest";
 
 import {
   RETIRED_KEYS_LIMIT,
+  is_identity_break,
   is_retired_key,
   replaced_pin_field,
   retired_field,
+  with_change_history,
 } from "./retired_identity_keys";
 import { merge_identity_pins } from "./ratchet_pin_records";
 
@@ -47,7 +49,7 @@ describe("retired identity keys", () => {
     expect(retired?.at(-1)).toBe(`k${RETIRED_KEYS_LIMIT + 4}`);
   });
 
-  it("adds the replaced key and the endorsers on a change", () => {
+  it("adds only the replaced key on a change", () => {
     const existing = {
       fingerprint: "k2",
       verified: true,
@@ -55,10 +57,10 @@ describe("retired identity keys", () => {
       retired: ["k0"],
     };
 
-    expect(replaced_pin_field(existing, "k3", ["k1"])).toEqual({
-      retired: ["k0", "k2", "k1"],
+    expect(replaced_pin_field(existing, "k3")).toEqual({
+      retired: ["k0", "k2"],
     });
-    expect(replaced_pin_field(null, "k3", [])).toEqual({});
+    expect(replaced_pin_field(null, "k3")).toEqual({});
     expect(is_retired_key(existing, "k0")).toBe(true);
     expect(is_retired_key({ ...existing, retired: undefined }, "k0")).toBe(
       false,
@@ -77,5 +79,60 @@ describe("retired identity keys", () => {
     );
 
     expect(merged.retired).toEqual(["k1", "k2"]);
+  });
+
+  it("treats an unendorsed entry change as a break once the pin has history", () => {
+    const entry_pin = {
+      fingerprint: "e2",
+      verified: true,
+      pinned_at: 1,
+      address_rooted: true,
+    };
+    const account_pin = { fingerprint: "a2", verified: true, pinned_at: 1 };
+
+    expect(is_identity_break(entry_pin, "e1", true, [])).toBe(true);
+    expect(is_identity_break(entry_pin, "e3", true, ["e2"])).toBe(false);
+    expect(
+      is_identity_break({ ...entry_pin, retired: ["e1"] }, "e1", true, ["e2"]),
+    ).toBe(true);
+    expect(is_identity_break(account_pin, "e1", true, [])).toBe(false);
+    expect(
+      is_identity_break({ ...account_pin, retired: ["a1"] }, "e1", true, []),
+    ).toBe(true);
+    expect(
+      is_identity_break({ ...account_pin, retired: ["a1"] }, "a3", false, []),
+    ).toBe(false);
+    expect(
+      is_identity_break({ ...account_pin, retired: ["a1"] }, "a1", false, []),
+    ).toBe(true);
+  });
+
+  it("counts a rotated or user confirmed pin as history", () => {
+    const account_pin = { fingerprint: "a2", verified: true, pinned_at: 1 };
+
+    expect(
+      is_identity_break({ ...account_pin, rotated: true }, "e1", true, []),
+    ).toBe(true);
+    expect(
+      is_identity_break({ ...account_pin, confirmed: true }, "e1", true, []),
+    ).toBe(true);
+    expect(
+      is_identity_break({ ...account_pin, rotated: true }, "e1", true, ["a2"]),
+    ).toBe(false);
+  });
+
+  it("lists the key a change record replaced", () => {
+    const pin = { fingerprint: "a2", verified: true, pinned_at: 1 };
+    const change = { previous_fingerprint: "a1", fingerprint: "a2" };
+
+    expect(with_change_history(pin, change).retired).toEqual(["a1"]);
+    expect(
+      with_change_history({ ...pin, retired: ["a0"] }, change).retired,
+    ).toEqual(["a0", "a1"]);
+    expect(with_change_history(pin, null)).toBe(pin);
+    expect(with_change_history(null, change)).toBeNull();
+    expect(
+      is_identity_break(with_change_history(pin, change), "a1", false, []),
+    ).toBe(true);
   });
 });

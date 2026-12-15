@@ -78,13 +78,11 @@ export function retired_field(
 export function replaced_pin_field(
   existing: StoredIdentityPin | null | undefined,
   fingerprint: string,
-  endorsers: readonly string[],
 ): { retired?: string[] } {
   return retired_field(
     fingerprint,
     existing?.retired,
     existing ? [existing.fingerprint] : [],
-    endorsers,
   );
 }
 
@@ -95,4 +93,49 @@ export function is_retired_key(
   return (
     Array.isArray(existing.retired) && existing.retired.includes(fingerprint)
   );
+}
+
+type ChangeTrace = { previous_fingerprint?: string } | null | undefined;
+
+export function with_change_history(
+  existing: StoredIdentityPin,
+  change: ChangeTrace,
+): StoredIdentityPin;
+export function with_change_history(
+  existing: StoredIdentityPin | null,
+  change: ChangeTrace,
+): StoredIdentityPin | null;
+export function with_change_history(
+  existing: StoredIdentityPin | null,
+  change: ChangeTrace,
+): StoredIdentityPin | null {
+  const previous = change?.previous_fingerprint;
+
+  if (!existing || typeof previous !== "string" || !previous) return existing;
+
+  return {
+    ...existing,
+    ...retired_field(existing.fingerprint, existing.retired, [previous]),
+  };
+}
+
+export function has_identity_history(existing: StoredIdentityPin): boolean {
+  return (
+    existing.address_rooted === true ||
+    existing.rotated === true ||
+    existing.confirmed === true ||
+    (existing.retired?.length ?? 0) > 0
+  );
+}
+
+export function is_identity_break(
+  existing: StoredIdentityPin,
+  fingerprint: string,
+  address_scoped: boolean,
+  endorsers: readonly string[],
+): boolean {
+  if (is_retired_key(existing, fingerprint)) return true;
+  if (!address_scoped || endorsers.includes(existing.fingerprint)) return false;
+
+  return has_identity_history(existing);
 }

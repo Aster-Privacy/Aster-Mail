@@ -322,6 +322,7 @@ describe("contact whose identity was saved before any owner key", () => {
 async function publish_address_entry(
   owner: OwnerKey,
   keys: Keys,
+  previous: Keys[] = [],
 ): Promise<string> {
   advance_clock();
   const entry = sign_address_entry(
@@ -334,6 +335,12 @@ async function publish_address_entry(
       ratchet_pq_identity_key: keys.pq_identity_secret,
       ratchet_pq_identity_public: keys.pq_identity_public,
       ratchet_pq_identity_seed: keys.pq_identity_seed,
+      ratchet_previous_keys: previous.map((earlier) => ({
+        ratchet_identity_key: earlier.identity_jwk,
+        ratchet_identity_public: earlier.identity_public,
+        ratchet_signed_prekey: earlier.signed_prekey_jwk,
+        ratchet_signed_prekey_public: earlier.signed_prekey_public,
+      })),
     } as unknown as EncryptedVault,
     CONTACT,
   )!;
@@ -376,7 +383,9 @@ describe("contact published with an address entry", () => {
     expect(await saved_identity()).toBe(await fingerprint_of(first));
     expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
 
-    const later = await publish_address_entry(first_owner, later_keys);
+    const later = await publish_address_entry(first_owner, later_keys, [
+      first_keys,
+    ]);
 
     expect(await resolve_recipient_bundle("contact", CONTACT)).toMatchObject({
       scoped: true,

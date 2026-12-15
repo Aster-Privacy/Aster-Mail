@@ -822,7 +822,18 @@ describe("per-address key directory entries", () => {
 
     await send(sender_vault, PRIMARY_EMAIL, HELP_EMAIL, "before", true);
 
-    const rotated_vault = make_vault((await generate_ratchet_keys())!);
+    const rotated_vault = {
+      ...make_vault((await generate_ratchet_keys())!),
+      ratchet_previous_keys: [
+        {
+          ratchet_identity_key: reader_vault.ratchet_identity_key,
+          ratchet_identity_public: reader_vault.ratchet_identity_public,
+          ratchet_signed_prekey: reader_vault.ratchet_signed_prekey,
+          ratchet_signed_prekey_public:
+            reader_vault.ratchet_signed_prekey_public,
+        },
+      ],
+    } as unknown as EncryptedVault;
     const rotated = serve_owner_signed_entry(rotated_vault, genuine_owner);
     const resolved = await resolve_help();
 
