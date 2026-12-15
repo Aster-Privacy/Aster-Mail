@@ -21,11 +21,10 @@
 use tauri::{AppHandle, Manager, WebviewWindow};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
-use windows::Win32::UI::WindowsAndMessaging::{
-    RegisterWindowMessageW, WM_NCDESTROY, WM_SHOWWINDOW,
-};
+use windows::Win32::UI::WindowsAndMessaging::{RegisterWindowMessageW, WINDOWPOS, WM_NCDESTROY};
 
 use crate::boot_guard;
+use crate::window_visibility::{became_visible, shown_action, ShownAction};
 
 const SUBCLASS_ID: usize = 0x4153_4d57;
 
@@ -42,22 +41,13 @@ pub fn is_taskbar_button_created(message: u32) -> bool {
     registered != 0 && message == registered
 }
 
-#[derive(Debug, PartialEq, Eq)]
-pub enum ShownAction {
-    HideAgain,
-    Refresh,
-}
-
-pub fn shown_action(unrequested_during_hidden_start: bool) -> ShownAction {
-    if unrequested_during_hidden_start {
-        ShownAction::HideAgain
+unsafe fn position_flags(lparam: LPARAM) -> u32 {
+    let position = lparam.0 as *const WINDOWPOS;
+    if position.is_null() {
+        0
     } else {
-        ShownAction::Refresh
+        (*position).flags.0
     }
-}
-
-pub fn is_show_message(message: u32, wparam: usize, lparam: isize) -> bool {
-    message == WM_SHOWWINDOW && wparam != 0 && lparam == 0
 }
 
 pub fn watch(window: &WebviewWindow) {
@@ -88,7 +78,7 @@ unsafe extern "system" fn on_message(
     if message == WM_NCDESTROY {
         let _ = RemoveWindowSubclass(hwnd, Some(on_message), SUBCLASS_ID);
         drop(Box::from_raw(data as *mut AppHandle));
-    } else if is_show_message(message, wparam.0, lparam.0) {
+    } else if became_visible(message, position_flags(lparam)) {
         let app = (*(data as *const AppHandle)).clone();
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || handle_shown(&handle));
@@ -150,11 +140,15 @@ mod tests {
     }
 
     #[test]
-    fn reacts_only_to_a_direct_show() {
-        assert!(is_show_message(WM_SHOWWINDOW, 1, 0));
-        assert!(!is_show_message(WM_SHOWWINDOW, 0, 0));
-        assert!(!is_show_message(WM_SHOWWINDOW, 1, 3));
-        assert!(!is_show_message(WM_NCDESTROY, 1, 0));
+    fn reads_the_show_flag_from_a_position_change() {
+        let mut position = WINDOWPOS::default();
+        position.flags.0 = crate::window_visibility::WINDOW_POS_SHOW_FLAG;
+        let lparam = LPARAM(&position as *const WINDOWPOS as isize);
+        assert!(became_visible(
+            windows::Win32::UI::WindowsAndMessaging::WM_WINDOWPOSCHANGED,
+            unsafe { position_flags(lparam) }
+        ));
+        assert_eq!(unsafe { position_flags(LPARAM(0)) }, 0);
     }
 
     #[test]
@@ -162,7 +156,7 @@ mod tests {
         let registered = taskbar_button_created_message();
         assert_ne!(registered, 0);
         assert!(is_taskbar_button_created(registered));
-        assert!(!is_taskbar_button_created(WM_SHOWWINDOW));
+        assert!(!is_taskbar_button_created(WM_NCDESTROY));
         assert!(!is_taskbar_button_created(0));
     }
 }

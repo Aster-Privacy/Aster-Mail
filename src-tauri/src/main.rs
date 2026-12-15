@@ -50,6 +50,8 @@ mod translation_assets;
 mod window_fit;
 #[cfg(windows)]
 mod window_show_watch;
+#[cfg(any(windows, test))]
+mod window_visibility;
 #[cfg(all(unix, not(target_os = "macos")))]
 mod spell_check;
 #[cfg(all(unix, not(target_os = "macos")))]
@@ -1154,13 +1156,19 @@ fn main() {
 
             if start_hidden {
                 boot_guard_state(app).mark_started_hidden();
-                let _ = main_window.hide();
             }
 
             #[cfg(windows)]
             watch_webview_processes(&main_window);
             #[cfg(windows)]
             window_show_watch::watch(&main_window);
+
+            if start_hidden {
+                let _ = main_window.hide();
+                if main_window.is_visible().unwrap_or(false) {
+                    let _ = main_window.hide();
+                }
+            }
             #[cfg(all(unix, not(target_os = "macos")))]
             webview_recovery::watch(&main_window);
             #[cfg(all(unix, not(target_os = "macos")))]
