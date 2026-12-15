@@ -211,6 +211,7 @@ export function use_attachment_previews(
         const decrypt_promises = ids_to_fetch.map(async (mail_id) => {
           const items = listed_attachment_rows(
             response.data!.items[mail_id] || [],
+            mail_id,
           );
 
           if (items.length === 0) {

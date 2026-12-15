@@ -182,7 +182,7 @@ async function expect_added_row_refused(seq: number, file: SealedFile) {
   expect(is_sealed_manifest_row(ITEM, seq)).toBe(false);
   expect(get_attachment_key(ITEM, seq)).toBe("");
   expect(
-    listed_attachment_rows([{ mail_item_id: ITEM, seq_num: seq }]),
+    listed_attachment_rows([{ mail_item_id: ITEM, seq_num: seq }], ITEM),
   ).toHaveLength(0);
   await expect(
     decrypt_attachment_meta(

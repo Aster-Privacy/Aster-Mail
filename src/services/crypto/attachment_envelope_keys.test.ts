@@ -290,7 +290,7 @@ describe("attachments of mail whose envelope lists keys", () => {
     }));
 
     expect(
-      registry.listed_attachment_rows(rows).map((row) => row.seq_num),
+      registry.listed_attachment_rows(rows, "mail-1").map((row) => row.seq_num),
     ).toEqual([0, 2]);
   });
 });
@@ -307,7 +307,7 @@ describe("attachments of mail whose envelope lists no keys", () => {
 
     const rows = [0, 1].map((seq_num) => ({ mail_item_id: "mail-2", seq_num }));
 
-    expect(registry.listed_attachment_rows(rows)).toEqual(rows);
+    expect(registry.listed_attachment_rows(rows, "mail-2")).toEqual(rows);
     expect(registry.has_envelope_attachment_keys("mail-2")).toBe(false);
     expect(registry.has_envelope_attachment_keys("mail-1")).toBe(true);
   });

@@ -126,9 +126,9 @@ const DETAILS_ONLY_SENDERS: Array<[string, Record<string, unknown>]> = [
 
 async function expect_row_kept_in_transit(mail_item_id: string, seq: number) {
   expect(is_attachment_row_listed(mail_item_id, seq)).toBe(true);
-  expect(listed_attachment_rows([{ mail_item_id, seq_num: seq }])).toHaveLength(
-    1,
-  );
+  expect(
+    listed_attachment_rows([{ mail_item_id, seq_num: seq }], mail_item_id),
+  ).toHaveLength(1);
 
   const resolved = await resolve_attachment_meta({
     encrypted_meta: plain_meta("contract.pdf"),
@@ -171,9 +171,9 @@ function manifest_entry(seq: number, key: string) {
 
 async function expect_row_refused(mail_item_id: string, seq: number) {
   expect(is_attachment_row_listed(mail_item_id, seq)).toBe(false);
-  expect(listed_attachment_rows([{ mail_item_id, seq_num: seq }])).toHaveLength(
-    0,
-  );
+  expect(
+    listed_attachment_rows([{ mail_item_id, seq_num: seq }], mail_item_id),
+  ).toHaveLength(0);
 
   const resolved = await resolve_attachment_meta({
     encrypted_meta: plain_meta("invoice.pdf"),

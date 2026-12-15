@@ -60,7 +60,8 @@ import {
 import { get_cached_attachment_meta } from "@/services/attachment_meta_cache";
 import { stored_attachment_encryption } from "./encryption_state";
 import {
-  is_attachment_row_listed,
+  is_attachment_row_shown,
+  is_row_of_mail_item,
   listed_attachment_rows,
 } from "@/services/crypto/inbound_attachment_keys";
 import { without_pgp_mime_placeholders } from "@/lib/pgp_mime_placeholders";
@@ -207,7 +208,7 @@ function ServerAttachmentList({
 
       return cached
         ? build_cards_from_cached_meta(
-            listed_attachment_rows(cached),
+            listed_attachment_rows(cached, mail_item_id),
             t("common.encrypted_attachment"),
           )
         : [];
@@ -247,7 +248,7 @@ function ServerAttachmentList({
       await Promise.all(
         infos.map(async (info) => {
           if (!is_previewable_image(info.content_type)) return;
-          if (get_cached_preview_url(info.id)) return;
+          if (get_cached_preview_url(mail_item_id, info.id)) return;
           if (!info.encrypted_data) return;
 
           try {
@@ -266,6 +267,7 @@ function ServerAttachmentList({
             );
             const blob = build_previewable_image_blob(data, info.content_type);
             const url = set_cached_preview_url(
+              mail_item_id,
               info.id,
               URL.createObjectURL(blob),
             );
@@ -297,7 +299,7 @@ function ServerAttachmentList({
         (a) =>
           is_previewable_pdf(a.content_type, a.filename) &&
           !a.preview_url &&
-          !get_cached_preview_url(a.id) &&
+          !get_cached_preview_url(mail_item_id, a.id) &&
           a.encrypted_data &&
           !pdf_attempted_ref.current.has(a.id),
       );
@@ -369,7 +371,7 @@ function ServerAttachmentList({
             return;
           }
 
-          const url = set_cached_preview_url(att.id, raw_url);
+          const url = set_cached_preview_url(mail_item_id, att.id, raw_url);
 
           set_attachments((prev) =>
             prev.map((a) => (a.id === att.id ? { ...a, preview_url: url } : a)),
@@ -407,7 +409,11 @@ function ServerAttachmentList({
         throw new AttachmentTemporarilyUnavailableError();
       }
 
-      if (!response.data?.encrypted_data) {
+      if (
+        !response.data?.encrypted_data ||
+        !is_row_of_mail_item(response.data.mail_item_id, att.mail_item_id) ||
+        response.data.seq_num !== att.seq_num
+      ) {
         throw new Error("attachment_bytes_unavailable");
       }
 
@@ -452,7 +458,7 @@ function ServerAttachmentList({
       encrypted_data: string,
       data_nonce: string,
     ): Promise<DecryptedAttachmentInfo | null> {
-      if (!is_attachment_row_listed(att.mail_item_id, att.seq_num)) return null;
+      if (!is_attachment_row_shown(att, mail_item_id)) return null;
 
       try {
         const meta = await decrypt_attachment_meta(
@@ -473,7 +479,7 @@ function ServerAttachmentList({
           data_nonce,
           encrypted_meta: att.encrypted_meta,
           meta_nonce: att.meta_nonce,
-          preview_url: get_cached_preview_url(att.id),
+          preview_url: get_cached_preview_url(mail_item_id, att.id),
           content_id: meta.content_id,
         };
       } catch (error) {
@@ -490,7 +496,7 @@ function ServerAttachmentList({
           data_nonce,
           encrypted_meta: att.encrypted_meta,
           meta_nonce: att.meta_nonce,
-          preview_url: get_cached_preview_url(att.id),
+          preview_url: get_cached_preview_url(mail_item_id, att.id),
         };
       }
     }
@@ -550,7 +556,7 @@ function ServerAttachmentList({
 
       if (cached_meta && cached_meta_is_trustworthy) {
         const cards = build_cards_from_cached_meta(
-          listed_attachment_rows(cached_meta),
+          listed_attachment_rows(cached_meta, mail_item_id),
           t("common.encrypted_attachment"),
         );
 
@@ -810,6 +816,7 @@ function ServerAttachmentList({
               hydrated.content_type,
             );
             const url = set_cached_preview_url(
+              mail_item_id,
               att.id,
               URL.createObjectURL(blob),
             );

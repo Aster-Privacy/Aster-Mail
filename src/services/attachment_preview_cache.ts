@@ -60,34 +60,42 @@ function touch<T>(store: Map<string, T>, key: string, value: T): void {
   store.set(key, value);
 }
 
+function preview_key(mail_item_id: string, attachment_id: string): string {
+  return `${mail_item_id.toLowerCase()}/${attachment_id}`;
+}
+
 export function get_cached_preview_url(
+  mail_item_id: string,
   attachment_id: string,
 ): string | undefined {
-  const url = preview_urls.get(attachment_id);
+  const key = preview_key(mail_item_id, attachment_id);
+  const url = preview_urls.get(key);
 
   if (url) {
-    touch(preview_urls, attachment_id, url);
-    preview_touched_at.set(attachment_id, Date.now());
+    touch(preview_urls, key, url);
+    preview_touched_at.set(key, Date.now());
   }
 
   return url;
 }
 
 export function set_cached_preview_url(
+  mail_item_id: string,
   attachment_id: string,
   url: string,
 ): string {
-  const existing = preview_urls.get(attachment_id);
+  const key = preview_key(mail_item_id, attachment_id);
+  const existing = preview_urls.get(key);
 
   if (existing) {
     if (existing !== url) URL.revokeObjectURL(url);
-    touch(preview_urls, attachment_id, existing);
+    touch(preview_urls, key, existing);
 
     return existing;
   }
 
-  touch(preview_urls, attachment_id, url);
-  preview_touched_at.set(attachment_id, Date.now());
+  touch(preview_urls, key, url);
+  preview_touched_at.set(key, Date.now());
   evict_stale_previews();
 
   return url;
@@ -144,7 +152,7 @@ function fetch_records(mail_item_id: string): Promise<MailAttachment[]> {
   ) {
     touch(record_lists, mail_item_id, cached);
 
-    return Promise.resolve(listed_attachment_rows(cached));
+    return Promise.resolve(listed_attachment_rows(cached, mail_item_id));
   }
 
   if (cached) {
@@ -167,7 +175,10 @@ function fetch_records(mail_item_id: string): Promise<MailAttachment[]> {
         return [];
       }
 
-      const records = listed_attachment_rows(response.data.attachments ?? []);
+      const records = listed_attachment_rows(
+        response.data.attachments ?? [],
+        mail_item_id,
+      );
 
       if (records.length > 0) {
         const byte_map = new Map<string, AttachmentBytes>(
@@ -242,7 +253,7 @@ export async function prefetch_attachment_previews(
 
   await Promise.all(
     records.map(async (att) => {
-      if (get_cached_preview_url(att.id)) return;
+      if (get_cached_preview_url(mail_item_id, att.id)) return;
 
       try {
         const meta = await decrypt_attachment_meta(
@@ -263,6 +274,7 @@ export async function prefetch_attachment_previews(
         );
 
         set_cached_preview_url(
+          mail_item_id,
           att.id,
           URL.createObjectURL(
             build_previewable_image_blob(data, meta.content_type),
