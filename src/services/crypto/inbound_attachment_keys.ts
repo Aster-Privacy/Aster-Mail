@@ -302,6 +302,8 @@ export const register_envelope_attachment_keys = (
   envelope: unknown,
   options: AttachmentKeySource = {},
 ): void => {
+  arm_vault_listener();
+
   if (!mail_item_id || typeof envelope !== "object" || envelope === null) {
     return;
   }
@@ -483,6 +485,8 @@ export const register_sealed_attachment_manifest = (
   mail_item_id: string | undefined,
   manifest: unknown,
 ): boolean => {
+  arm_vault_listener();
+
   if (!mail_item_id) return false;
 
   const entries = read_sealed_manifest(manifest);
