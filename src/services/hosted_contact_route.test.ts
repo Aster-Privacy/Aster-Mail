@@ -531,7 +531,8 @@ describe("agreeing to send without end-to-end encryption", () => {
       answer_prompts(true);
 
       await expect(reply()).resolves.toMatchObject({ success: true });
-      expect(h.queue_email).toHaveBeenCalledTimes(1);
+      expect(h.queue_email_to_server).toHaveBeenCalledTimes(1);
+      expect(h.queue_email).not.toHaveBeenCalled();
       expect(is_internal_recipient(contact)).toBe(false);
       expect(prompts).toHaveLength(1);
     },
