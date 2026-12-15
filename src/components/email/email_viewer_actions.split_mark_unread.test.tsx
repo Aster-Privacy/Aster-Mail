@@ -211,12 +211,12 @@ describe("marking mail unread in the split reader", () => {
     expect(mocks.on_dismiss).not.toHaveBeenCalled();
   });
 
-  it("still goes back to the list from the full reader", async () => {
+  it("keeps the conversation open in the full reader too", async () => {
     render_reader(false);
 
     act(() => latest.handle_toggle_message_read("m3", false));
     await settle();
 
-    expect(mocks.on_dismiss).toHaveBeenCalledTimes(1);
+    expect(mocks.on_dismiss).not.toHaveBeenCalled();
   });
 });

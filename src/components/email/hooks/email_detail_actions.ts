@@ -666,12 +666,8 @@ export function use_email_detail_actions(deps: EmailDetailActionsDeps) {
           });
         }
       });
-
-      if (!new_read) {
-        deps.navigate(-1);
-      }
     },
-    [deps.thread_messages, deps.navigate],
+    [deps.thread_messages],
   );
 
   const handle_copy_text = (text: string, label: string) => {
