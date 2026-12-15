@@ -86,13 +86,11 @@ export function without_reply_to<Header extends { name: string }>(
 }
 
 export function sealed_attachment_list(
-  bundle: Pick<SubjectBundle, "attachment_manifest" | "details">,
+  bundle: Pick<SubjectBundle, "attachment_manifest">,
 ): unknown[] | undefined {
-  if (Array.isArray(bundle.attachment_manifest)) {
-    return bundle.attachment_manifest;
-  }
-
-  return bundle.details ? [] : undefined;
+  return Array.isArray(bundle.attachment_manifest)
+    ? bundle.attachment_manifest
+    : undefined;
 }
 
 export function settle_sealed_fields(

@@ -59,6 +59,7 @@ import {
 
 import { stored_attachment_encryption } from "@/components/email/attachment_list/encryption_state";
 import {
+  ASTER_SUBJECT_BUNDLE_PREFIX,
   build_subject_bundle,
   extract_subject_bundle,
 } from "@/utils/email_crypto";
@@ -89,6 +90,73 @@ function raw_file(text: string): string {
 }
 
 const ZERO_NONCE = array_to_base64(new Uint8Array(12));
+
+const SEALED_DETAILS = {
+  v: 1,
+  from_name: "Ana Real",
+  to: [{ name: "", email: "bob@astermail.org" }],
+  cc: [],
+  sent_at: "2026-12-14T10:00:00.000Z",
+};
+
+const DETAILS_ONLY_SENDERS: Array<[string, Record<string, unknown>]> = [
+  [
+    "iOS",
+    {
+      b: "<p>see attached</p>",
+      details: {
+        cc: [],
+        from_name: "Ana Real",
+        sent_at: "2026-12-14T10:00:00.000Z",
+        to: [{ email: "bob@astermail.org", name: "" }],
+        v: 1,
+      },
+      s: "Contract",
+    },
+  ],
+  [
+    "Android 1.0.30",
+    { s: "Contract", b: "<p>see attached</p>", details: SEALED_DETAILS },
+  ],
+  [
+    "Bridge with an unlisted file",
+    { s: "Contract", b: "see attached", details: SEALED_DETAILS },
+  ],
+];
+
+async function expect_row_kept_in_transit(mail_item_id: string, seq: number) {
+  expect(is_attachment_row_listed(mail_item_id, seq)).toBe(true);
+  expect(listed_attachment_rows([{ mail_item_id, seq_num: seq }])).toHaveLength(
+    1,
+  );
+
+  const resolved = await resolve_attachment_meta({
+    encrypted_meta: plain_meta("contract.pdf"),
+    mail_item_id,
+    seq_num: seq,
+  });
+
+  expect(resolved.filename).toBe("contract.pdf");
+  expect(resolved.is_placeholder).toBeFalsy();
+
+  const data = await decrypt_attachment_data(
+    raw_file("%PDF-1.7 contract"),
+    ZERO_NONCE,
+    "",
+    mail_item_id,
+    seq,
+  );
+
+  expect(new TextDecoder().decode(data)).toBe("%PDF-1.7 contract");
+  expect(
+    stored_attachment_encryption({
+      mail_item_id,
+      is_external: false,
+      is_received: true,
+      e2e_verified: true,
+    }).files_e2e_verified,
+  ).toBe(false);
+}
 
 function manifest_entry(seq: number, key: string) {
   return {
@@ -139,8 +207,10 @@ describe("rows outside a sealed attachment list", () => {
     await expect_row_refused(ITEM, 0);
   });
 
-  it("refuses an added row when the sealed bundle has details and no list", async () => {
-    const bundle = { subject: "Hi", body: "", details: DETAILS };
+  it("refuses an added row when the sealed bundle lists no files", async () => {
+    const bundle = extract_subject_bundle(
+      build_subject_bundle("Hi", "<p>hello</p>", [], DETAILS),
+    );
 
     expect(sealed_attachment_list(bundle)).toEqual([]);
     expect(settle_sealed_fields({ subject: "" }, bundle, true, ITEM)).toBe(
@@ -149,6 +219,25 @@ describe("rows outside a sealed attachment list", () => {
 
     await expect_row_refused(ITEM, 0);
   });
+
+  it.each(DETAILS_ONLY_SENDERS)(
+    "keeps the real file when %s seals details and no list",
+    async (_sender, payload) => {
+      const bundle = extract_subject_bundle(
+        ASTER_SUBJECT_BUNDLE_PREFIX + JSON.stringify(payload),
+      );
+
+      expect(bundle.details).toBeDefined();
+      expect(bundle.attachment_manifest).toBeUndefined();
+      expect(sealed_attachment_list(bundle)).toBeUndefined();
+
+      expect(settle_sealed_fields({ subject: "" }, bundle, true, ITEM)).toBe(
+        false,
+      );
+
+      await expect_row_kept_in_transit(ITEM, 0);
+    },
+  );
 
   it("keeps server envelope keys out of a sealed empty list", async () => {
     register_sealed_attachment_manifest(ITEM, []);
