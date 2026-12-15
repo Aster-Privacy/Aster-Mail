@@ -311,7 +311,7 @@ vi.mock("@/services/attachment_rejection", () => ({
 }));
 
 vi.mock("@/services/crypto/attachment_crypto", () => ({
-  prepare_external_attachments: () => [],
+  prepare_external_attachments: (attachments: unknown[]) => attachments,
 }));
 
 vi.mock("@/lib/ignore_error", () => ({ ignore_error: () => undefined }));
@@ -769,6 +769,40 @@ describe("reply modal drafts around a send", () => {
     expect(mocks.create_draft).not.toHaveBeenCalled();
     expect(mocks.update_draft).not.toHaveBeenCalled();
   });
+  it("sends a pasted image from a connected account as an inline part", async () => {
+    const external = {
+      id: "external_1",
+      email: "me@elsewhere.example",
+      type: "external",
+      is_enabled: true,
+      address_hash: "hash_1",
+    };
+
+    mocks.sender_state.options = [external];
+    mocks.sender_state.resolved = { option: external };
+    mocks.send_via_external_account.mockResolvedValue({ data: {} });
+
+    await render_hook(base_props());
+    await type_reply('<p>Look</p><img src="data:image/png;base64,AQID">');
+
+    await act(async () => {
+      await latest!.handle_send();
+    });
+
+    expect(mocks.send_via_external_account).toHaveBeenCalledTimes(1);
+    const call = mocks.send_via_external_account.mock.calls[0];
+    const body = call[5] as string;
+    const attachments = call[6] as {
+      content_id?: string;
+      is_inline?: boolean;
+    }[];
+
+    expect(body).not.toContain("data:image");
+    expect(attachments).toHaveLength(1);
+    expect(attachments[0].is_inline).toBe(true);
+    expect(body).toContain(`cid:${attachments[0].content_id}`);
+  });
+
   it("sends visible text after switching a formatted reply to plain text", async () => {
     mocks.send_reply.mockResolvedValue(queued_send_result());
     await render_hook(base_props());
