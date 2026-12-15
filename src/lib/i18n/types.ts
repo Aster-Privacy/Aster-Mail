@@ -9142,6 +9142,8 @@ export interface MailTranslations {
   recipient_identity_changed: string;
   message_password_requirements: string;
   recipient_identity_untrusted: string;
+  recipient_identity_retired: string;
+  sender_identity_retired: string;
   trust_new_key: string;
   trust_new_key_failed: string;
   encrypted_message_unavailable: string;

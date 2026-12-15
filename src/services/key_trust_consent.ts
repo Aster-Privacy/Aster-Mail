@@ -66,6 +66,7 @@ export interface KeyFingerprintChange {
   now_external?: boolean;
   own?: boolean;
   unconfirmed?: boolean;
+  retired?: boolean;
   fingerprints?: RecipientKeyFingerprint[];
   keys?: RecipientKeySnapshot;
 }
@@ -525,6 +526,7 @@ async function internal_key_change(
     observed_at,
     ...(unreadable ? { unreadable: true } : {}),
     ...(own ? { own: true } : {}),
+    ...(described?.retired ? { retired: true } : {}),
     ...(described && described.fingerprints.length > 1
       ? { fingerprints: described.fingerprints }
       : {}),
@@ -560,19 +562,25 @@ export async function confirm_internal_key_trust(
     ),
   );
 
-  if (!(await prompt_handler(changes))) return "declined";
+  const offered = changes.filter((change) => !change.retired);
+  let refused = offered.length < changes.length;
 
-  if (changes.some((change) => !change.keys)) throw new KeyTrustCheckError();
+  if (offered.length === 0) return "declined";
+  if (!(await prompt_handler(offered))) return "declined";
+
+  if (offered.some((change) => !change.keys)) throw new KeyTrustCheckError();
 
   try {
-    for (const change of changes) {
-      await trust_recipient_identity(change.email, change.keys);
+    for (const change of offered) {
+      const result = await trust_recipient_identity(change.email, change.keys);
+
+      if (result === "retired") refused = true;
     }
   } catch {
     throw new KeyTrustCheckError();
   }
 
-  return "trusted";
+  return refused ? "declined" : "trusted";
 }
 
 async function unconfirmed_key_change(
@@ -592,7 +600,9 @@ async function accept_shown_keys(
 
   for (const change of changes) {
     try {
-      await trust_recipient_identity(change.email, change.keys);
+      const result = await trust_recipient_identity(change.email, change.keys);
+
+      if (result === "retired") throw new KeyTrustCheckError();
     } catch (error) {
       if (!(error instanceof RecipientKeysChangedError)) throw error;
 
@@ -614,6 +624,7 @@ export async function confirm_unconfirmed_keys(
 
       const changes = await Promise.all(pending.map(unconfirmed_key_change));
 
+      if (changes.some((change) => change.retired)) return "declined";
       if (!(await prompt_handler(changes))) return "declined";
 
       pending = await accept_shown_keys(changes);

@@ -32,6 +32,7 @@ const h = vi.hoisted(() => ({
   kinds: new Map<string, string>(),
   changed: new Set<string>(),
   untrusted: new Set<string>(),
+  retired: new Set<string>(),
   trusted: [] as string[],
   acknowledged: [] as string[],
   lowered: [] as string[],
@@ -60,11 +61,13 @@ vi.mock("@/services/recipient_classification", () => ({
 
 vi.mock("@/services/crypto/recipient_identity_check", () => ({
   get_recipient_identity_status: vi.fn(async (email: string) =>
-    h.untrusted.has(email)
-      ? "untrusted"
-      : h.changed.has(email)
-        ? "rotated"
-        : "unchanged",
+    h.retired.has(email)
+      ? "retired"
+      : h.untrusted.has(email)
+        ? "untrusted"
+        : h.changed.has(email)
+          ? "rotated"
+          : "unchanged",
   ),
   trust_recipient_identity: vi.fn(async (email: string) => {
     h.trusted.push(email);
@@ -179,6 +182,7 @@ beforeEach(() => {
   h.kinds = new Map();
   h.changed = new Set();
   h.untrusted = new Set();
+  h.retired = new Set();
   h.trusted = [];
   h.acknowledged = [];
   h.lowered = [];
@@ -268,6 +272,21 @@ describe("RecipientIdentityNotice", () => {
     );
     expect(alert?.textContent).toContain("mail.trust_new_key");
     expect(alert?.textContent).not.toContain("common.dismiss");
+  });
+
+  it("blocks a replaced key with no trust or dismiss button", async () => {
+    h.retired.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+    const alert = container.querySelector('[role="alert"]');
+
+    expect(alert).not.toBeNull();
+    expect(alert?.textContent).toContain(
+      "mail.recipient_identity_retired:alice@astermail.org",
+    );
+    expect(alert?.querySelector("button")).toBeNull();
+    expect(h.reviewed).toEqual([]);
+    expect(h.trusted).toEqual([]);
   });
 
   it("trusts the new key only when the user chooses to", async () => {

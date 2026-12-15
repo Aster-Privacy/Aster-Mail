@@ -91,9 +91,12 @@ import {
 import {
   entry_endorser_fingerprints,
   is_identity_break,
+  is_replaced_key,
   is_retired_key,
   replaced_pin_field,
+  retired_fingerprints,
   with_change_history,
+  type TrustRecipientKeysResult,
 } from "./retired_identity_keys";
 
 import { load_openpgp } from "@/services/crypto/openpgp_loader";
@@ -110,6 +113,7 @@ export interface RecipientPinSnapshot {
   owner_fingerprint: string | null;
   flagged: boolean;
   change: IdentityChangeRecord | null;
+  retired?: string[];
 }
 
 export interface PinnedIdentity {
@@ -583,7 +587,11 @@ export async function adopt_endorsed_identity_in_lock(
 
   if (read.state !== "found" || read.conflict) return null;
 
-  const existing = read.value;
+  const pending = await load_identity_change(slot).catch(() => null);
+  const existing = with_change_history(
+    read.value,
+    pending && settled_value(pending),
+  );
 
   if (existing.rotated && existing.fingerprint !== fingerprint) return null;
   if (is_retired_key(existing, fingerprint)) return null;
@@ -1135,6 +1143,10 @@ export async function read_recipient_pins(
       owner_fingerprint: settled_value(owner)?.fingerprint ?? null,
       flagged: is_flag_raised(flag),
       change: settled_value(change),
+      retired: retired_fingerprints(
+        settled_value(identity),
+        settled_value(change),
+      ),
     };
   } catch {
     return unreadable;
@@ -1157,16 +1169,12 @@ export async function trust_recipient_keys(
   address_rooted: boolean = false,
   confirmed_by_user: boolean = false,
   signed_at: number | null = null,
-): Promise<void> {
+): Promise<TrustRecipientKeysResult> {
   const slot = await open_pins(pin_id);
 
   if (!slot) throw new KeyPinUnavailableError(pin_id);
 
-  await with_contact_lock(slot, async () => {
-    if (!armored_public_key) {
-      await settle_owner_pin_order_in_lock(slot);
-    }
-
+  const result = await with_contact_lock(slot, async () => {
     const known = await load_identity_pin(slot).catch(() => null);
     const change = await load_identity_change(slot).catch(() => null);
     const known_pin = with_change_history(
@@ -1178,6 +1186,17 @@ export async function trust_recipient_keys(
       known && settled_value(known)?.pq_signed_seen,
     );
     const x3dh_seen = known ? settled_value(known)?.x3dh_seen : undefined;
+    const fingerprint = kem_identity_key
+      ? await compute_hash(base64_to_array(kem_identity_key))
+      : null;
+
+    if (fingerprint && is_replaced_key(known_pin, fingerprint)) {
+      return "retired" as const;
+    }
+
+    if (!armored_public_key) {
+      await settle_owner_pin_order_in_lock(slot);
+    }
 
     if (accepted_bundle) {
       await write_contact_entry(ACCEPTED_BUNDLE_PREFIX, slot, {
@@ -1188,8 +1207,7 @@ export async function trust_recipient_keys(
       await delete_contact_entry(ACCEPTED_BUNDLE_PREFIX, slot);
     }
 
-    if (kem_identity_key) {
-      const fingerprint = await compute_hash(base64_to_array(kem_identity_key));
+    if (kem_identity_key && fingerprint) {
       const same_key = known_pin?.fingerprint === fingerprint;
 
       await write_contact_entry(IDENTITY_PIN_PREFIX, slot, {
@@ -1245,9 +1263,13 @@ export async function trust_recipient_keys(
     await delete_contact_entry(IDENTITY_CHANGE_PREFIX, slot);
     await delete_contact_entry(IDENTITY_UNTRUSTED_PREFIX, slot);
     await mark_contact_reviewed(slot);
+
+    return "trusted" as const;
   });
 
-  dismiss_peer_identity_event(pin_id);
+  if (result === "trusted") dismiss_peer_identity_event(pin_id);
+
+  return result;
 }
 
 export interface PeerDowngradeFloor {

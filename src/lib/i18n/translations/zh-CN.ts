@@ -8900,6 +8900,10 @@ export const zh_CN = {
       "请使用至少 12 个字符，并包含数字、符号或大小写字母。",
     recipient_identity_untrusted:
       "{{email}} 的加密密钥已更改，且无法确认新密钥。要发送到此地址，请通过其他方式与对方确认此更改，然后选择“信任新密钥”。",
+    recipient_identity_retired:
+      "为 {{email}} 提供的加密密钥是已被替换的旧密钥，因此无法信任。要发送到此地址，请通过其他方式确认其当前密钥。",
+    sender_identity_retired:
+      "此发件人的加密密钥是已被替换的旧密钥，因此无法信任。请通过其他方式确认其当前密钥。",
     trust_new_key: "信任新密钥",
     trust_new_key_failed:
       "加密密钥已更改或无法检查，因此未将其设为可信。要查看当前密钥，请重试。",

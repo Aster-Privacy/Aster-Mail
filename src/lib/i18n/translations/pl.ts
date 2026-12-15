@@ -10214,6 +10214,10 @@ export const pl = {
       "Użyj co najmniej 12 znaków, w tym cyfry, symbolu lub wielkich i małych liter.",
     recipient_identity_untrusted:
       "Klucz szyfrowania dla {{email}} zmienił się i nie można potwierdzić nowego klucza. Aby wysłać wiadomość na ten adres, potwierdź zmianę z tą osobą w inny sposób, a następnie wybierz Zaufaj nowemu kluczowi.",
+    recipient_identity_retired:
+      "Klucz szyfrowania oferowany dla {{email}} to starszy klucz, który został zastąpiony, więc nie można mu zaufać. Aby wysłać wiadomość na ten adres, potwierdź aktualny klucz w inny sposób.",
+    sender_identity_retired:
+      "Klucz szyfrowania tego nadawcy to starszy klucz, który został zastąpiony, więc nie można mu zaufać. Potwierdź aktualny klucz w inny sposób.",
     trust_new_key: "Zaufaj nowemu kluczowi",
     trust_new_key_failed:
       "Klucz szyfrowania zmienił się lub nie można go było sprawdzić, więc nie został uznany za zaufany. Aby przejrzeć bieżący klucz, spróbuj ponownie.",

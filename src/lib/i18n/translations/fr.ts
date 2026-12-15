@@ -10091,6 +10091,10 @@ export const fr = {
       "Utilisez au moins 12 caractères, avec un chiffre, un symbole ou des majuscules et des minuscules.",
     recipient_identity_untrusted:
       "La clé de chiffrement de {{email}} a changé et la nouvelle clé ne peut pas être confirmée. Pour écrire à cette adresse, confirmez le changement avec cette personne par un autre moyen, puis choisissez Faire confiance à la nouvelle clé.",
+    recipient_identity_retired:
+      "La clé de chiffrement proposée pour {{email}} est une ancienne clé qui a été remplacée, elle ne peut donc pas être approuvée. Pour écrire à cette adresse, confirmez sa clé actuelle par un autre moyen.",
+    sender_identity_retired:
+      "La clé de chiffrement de cet expéditeur est une ancienne clé qui a été remplacée, elle ne peut donc pas être approuvée. Confirmez sa clé actuelle par un autre moyen.",
     trust_new_key: "Faire confiance à la nouvelle clé",
     trust_new_key_failed:
       "La clé de chiffrement a changé ou n'a pas pu être vérifiée. Elle n'a donc pas été approuvée. Pour examiner la clé actuelle, réessayez.",

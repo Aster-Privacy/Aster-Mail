@@ -192,6 +192,7 @@ export function RecipientIdentityNotice({
   const visible = changed.filter(
     (entry) =>
       entry.status === "untrusted" ||
+      entry.status === "retired" ||
       entry.status === "lane_dropped" ||
       !dismissed.has(entry.email),
   );
@@ -290,13 +291,29 @@ export function RecipientIdentityNotice({
       className={`flex flex-col gap-1.5${class_name ? ` ${class_name}` : ""}`}
       data-testid="recipient-identity-notice"
       role={
-        visible.some((entry) => entry.status === "untrusted")
+        visible.some(
+          (entry) => entry.status === "untrusted" || entry.status === "retired",
+        )
           ? "alert"
           : "status"
       }
     >
       {visible.map(({ email, status, change }) =>
-        status === "untrusted" ? (
+        status === "retired" ? (
+          <div
+            key={`${status}:${email}`}
+            className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-red-500/10 px-3 py-2 text-xs text-txt-primary"
+            data-testid="recipient-identity-retired"
+          >
+            <ShieldExclamationIcon
+              aria-hidden="true"
+              className="w-4 h-4 flex-shrink-0 text-red-500"
+            />
+            <span className="flex-1 min-w-0 break-words">
+              {t("mail.recipient_identity_retired", { email })}
+            </span>
+          </div>
+        ) : status === "untrusted" ? (
           <div
             key={`${status}:${email}`}
             className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-red-500/10 px-3 py-2 text-xs text-txt-primary"

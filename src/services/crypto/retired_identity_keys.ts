@@ -95,6 +95,19 @@ export function is_retired_key(
   );
 }
 
+export type TrustRecipientKeysResult = "trusted" | "retired";
+
+export function is_replaced_key(
+  existing: StoredIdentityPin | null | undefined,
+  fingerprint: string,
+): boolean {
+  return (
+    !!existing &&
+    existing.fingerprint !== fingerprint &&
+    is_retired_key(existing, fingerprint)
+  );
+}
+
 type ChangeTrace = { previous_fingerprint?: string } | null | undefined;
 
 export function with_change_history(
@@ -117,6 +130,24 @@ export function with_change_history(
     ...existing,
     ...retired_field(existing.fingerprint, existing.retired, [previous]),
   };
+}
+
+export function retired_fingerprints(
+  existing: StoredIdentityPin | null,
+  change: ChangeTrace,
+): string[] {
+  return with_change_history(existing, change)?.retired ?? [];
+}
+
+export function is_offered_key_retired(
+  pins: { identity_fingerprint: string | null; retired?: string[] },
+  fingerprint: string | null,
+): boolean {
+  return (
+    fingerprint !== null &&
+    fingerprint !== pins.identity_fingerprint &&
+    (pins.retired ?? []).includes(fingerprint)
+  );
 }
 
 export function has_identity_history(existing: StoredIdentityPin): boolean {

@@ -9987,6 +9987,10 @@ export const es = {
       "Usa al menos 12 caracteres e incluye un número, un símbolo o letras mayúsculas y minúsculas.",
     recipient_identity_untrusted:
       "La clave de cifrado de {{email}} cambió y no se puede confirmar la nueva clave. Para enviar a esta dirección, confirma el cambio con esa persona por otro medio y elige Confiar en la nueva clave.",
+    recipient_identity_retired:
+      "La clave de cifrado ofrecida para {{email}} es una clave antigua que fue reemplazada, así que no se puede confiar en ella. Para enviar a esta dirección, confirma su clave actual por otro medio.",
+    sender_identity_retired:
+      "La clave de cifrado de este remitente es una clave antigua que fue reemplazada, así que no se puede confiar en ella. Confirma su clave actual por otro medio.",
     trust_new_key: "Confiar en la nueva clave",
     trust_new_key_failed:
       "La clave de cifrado cambió o no se pudo comprobar, así que no se marcó como de confianza. Para revisar la clave actual, inténtalo de nuevo.",

@@ -10076,6 +10076,10 @@ export const de = {
       "Verwenden Sie mindestens 12 Zeichen mit einer Zahl, einem Sonderzeichen oder Groß- und Kleinbuchstaben.",
     recipient_identity_untrusted:
       "Der Verschlüsselungsschlüssel für {{email}} hat sich geändert, und der neue Schlüssel kann nicht bestätigt werden. Um an diese Adresse zu senden, bestätigen Sie die Änderung auf anderem Weg und wählen Sie dann „Neuem Schlüssel vertrauen“.",
+    recipient_identity_retired:
+      "Der für {{email}} angebotene Verschlüsselungsschlüssel ist ein älterer, bereits ersetzter Schlüssel und kann nicht als vertrauenswürdig eingestuft werden. Um an diese Adresse zu senden, bestätigen Sie den aktuellen Schlüssel auf anderem Weg mit dieser Person.",
+    sender_identity_retired:
+      "Der Verschlüsselungsschlüssel dieses Absenders ist ein älterer, bereits ersetzter Schlüssel und kann nicht als vertrauenswürdig eingestuft werden. Bestätigen Sie den aktuellen Schlüssel auf anderem Weg mit dieser Person.",
     trust_new_key: "Neuem Schlüssel vertrauen",
     trust_new_key_failed:
       "Der Verschlüsselungsschlüssel hat sich geändert oder konnte nicht geprüft werden, daher wurde ihm nicht vertraut. Versuche es erneut, um den aktuellen Schlüssel zu prüfen.",

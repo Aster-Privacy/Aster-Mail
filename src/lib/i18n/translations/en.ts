@@ -9733,6 +9733,10 @@ export const en: Translations = {
       "Use at least 12 characters, and include a number, a symbol, or both uppercase and lowercase letters.",
     recipient_identity_untrusted:
       "The encryption key for {{email}} changed, and the new key can't be confirmed. To send to this address, confirm the change with them another way, then choose Trust new key.",
+    recipient_identity_retired:
+      "The encryption key offered for {{email}} is an older key that was replaced, so it can't be trusted. To send to this address, confirm their current key with them another way.",
+    sender_identity_retired:
+      "This sender's encryption key is an older key that was replaced, so it can't be trusted. Confirm their current key with them another way.",
     trust_new_key: "Trust new key",
     trust_new_key_failed:
       "The encryption key changed or couldn't be checked, so it wasn't trusted. To review the current key, try again.",
