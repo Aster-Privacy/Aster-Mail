@@ -420,6 +420,15 @@ export function get_plan_comparison_rows(
     },
     {
       category: mail,
+      label: t("settings.display_address_title"),
+      tip: t("settings.display_address_locked_description"),
+      free: no,
+      star: no,
+      nova: no,
+      supernova: yes,
+    },
+    {
+      category: mail,
       label: t("settings.mta_sts_plan_feature"),
       tip: t("settings.mta_sts_plan_feature_description"),
       free: no,

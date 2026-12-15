@@ -46,6 +46,43 @@ describe("account switcher row label", () => {
     localStorage.clear();
   });
 
+  it("shows a personal account's display address when one is set", () => {
+    const account: StoredAccount = {
+      id: "own-1",
+      user: {
+        id: "own-1",
+        username: "me",
+        email: "me@astermail.org",
+        display_email: "me@example.com",
+      },
+      added_at: 0,
+    };
+
+    expect(account_row_label(account, "Me", t).subtitle).toBe("me@example.com");
+  });
+
+  it("shows a personal account's Aster address without a display address", () => {
+    const account: StoredAccount = {
+      id: "own-1",
+      user: { id: "own-1", username: "me", email: "me@astermail.org" },
+      added_at: 0,
+    };
+
+    expect(account_row_label(account, "Me", t).subtitle).toBe(
+      "me@astermail.org",
+    );
+  });
+
+  it("ignores a display address on a shared mailbox", () => {
+    const account = shared("alice@astermail.org");
+
+    account.user = { ...account.user, display_email: "spoof@example.com" };
+
+    expect(account_row_label(account, "Team", t).title).toBe(
+      "team@astermail.org",
+    );
+  });
+
   it("shows a shared mailbox's address and who shared it", () => {
     expect(account_row_label(shared("alice@astermail.org"), "Team", t)).toEqual(
       {

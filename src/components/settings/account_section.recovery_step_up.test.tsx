@@ -79,6 +79,9 @@ vi.mock("@/services/api/primary_address", () => ({
   PRIMARY_ADDRESS_FEATURE_KEY: "primary_address",
 }));
 
+vi.mock("@/components/settings/display_address_setting", () => ({
+  DisplayAddressSetting: () => null,
+}));
 vi.mock("@/components/settings/change_primary_address_modal", () => ({
   ChangePrimaryAddressModal: () => null,
 }));

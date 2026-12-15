@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { use_display_sender_id } from "@/lib/display_address_preference";
 import type { Badge } from "@/services/api/user";
 
 import {
@@ -213,6 +214,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     set_selected_sender_state(value);
   }, []);
   const ghost_mode = use_ghost_mode(thread_token, thread_ghost_email);
+  const display_sender_id = use_display_sender_id();
   const [preferred_sender_id, set_preferred_sender_state] = useState<
     string | null
   >(() => get_preferred_sender_id());
@@ -364,6 +366,7 @@ export function use_reply_modal_state(props: UseReplyModalProps) {
     ],
     prefer_external: is_external,
     preferred_sender_id,
+    display_sender_id,
   });
   const resolved_sender_option = resolved_sender?.option ?? null;
 

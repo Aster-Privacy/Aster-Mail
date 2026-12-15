@@ -51,8 +51,13 @@ vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({ preferences: { profile_color: "blue" } }),
 }));
 
+const identity_state: { display: string | null } = { display: null };
+
 vi.mock("@/lib/primary_identity", () => ({
-  use_primary_identity: (email: string) => ({ email }),
+  use_primary_identity: (email: string) => ({
+    email: identity_state.display ?? email,
+    is_custom: identity_state.display !== null,
+  }),
 }));
 
 vi.mock("@/hooks/use_folders", () => ({
@@ -195,6 +200,24 @@ describe("suspension page", () => {
         .querySelector("[data-testid=suspended_start_appeal]")
         ?.getAttribute("href"),
     ).toBe("https://astermail.org/appeal?address=sam%40astermail.org");
+  });
+
+  it("sends the sign-in address to the appeal form when a display address is set", async () => {
+    identity_state.display = "info@example.com";
+    get_mock.mockResolvedValue({ data: SUSPENDED_STATUS });
+
+    try {
+      const element = await render_at("/suspended");
+
+      expect(element.textContent).toContain("info@example.com");
+      expect(
+        element
+          .querySelector("[data-testid=suspended_start_appeal]")
+          ?.getAttribute("href"),
+      ).toBe("https://astermail.org/appeal?address=sam%40astermail.org");
+    } finally {
+      identity_state.display = null;
+    }
   });
 
   it("opens the client-side export from the download button", async () => {

@@ -247,6 +247,7 @@ export const ar = {
     app_you_are_here: "أنت هنا",
     app_description_calendar: "تقويم مشفّر تشفيرًا تامًا",
     aster_account: "حسابي في Aster",
+    signs_in_as: "عنوان Aster: {{email}}",
     workspace_title: "مساحة عمل {{name}} | Aster Mail",
     create_folder: "إنشاء مجلد",
     create_label: "إنشاء تصنيف",
@@ -4911,6 +4912,15 @@ export const ar = {
     default_sender_description:
       "تبدأ الرسائل الجديدة من هذا العنوان. وتستخدم الردود العنوان الذي وصلت إليه الرسالة.",
     default_sender_no_addresses: "لا توجد عناوين أخرى",
+    display_address_title: "عنوان العرض",
+    display_address_description: "اعرض اسمًا مستعارًا أو عنوان نطاق في حسابك.",
+    display_address_info:
+      "اختر الاسم المستعار أو عنوان النطاق الذي يظهره حسابك. ستظل تسجّل الدخول بعنوان Aster الخاص بك. متاح في خطتي Supernova وFamily.",
+    display_address_no_addresses:
+      "أضف اسمًا مستعارًا أو عنوانًا على نطاق مخصص لاختيار عنوان عرض.",
+    display_address_locked_description: "متاح في خطتي Supernova وFamily.",
+    display_address_owner_only:
+      "يمكن لمالك خطة العائلة فقط اختيار عنوان العرض.",
     compose_defaults_title: "التنسيق الافتراضي",
     compose_defaults_description:
       "اختر شكل الرسائل الجديدة والردود والرسائل المحوّلة عند بدء الكتابة.",
@@ -8690,6 +8700,7 @@ export const ar = {
     plan_required_for_early_access: "خطة {{plan}} مطلوبة للوصول المبكر",
     plan_required_for_receipt_tracking: "خطة {{plan}} مطلوبة لتتبع الإيصالات والشحنات",
     plan_required_for_primary_renames: "خطة {{plan}} مطلوبة لتغيير عنوانك الأساسي",
+    plan_required_for_display_address: "يلزم اشتراك {{plan}} لاختيار عنوان عرض",
     plan_required_for_sender_pinning: "خطة {{plan}} مطلوبة لتثبيت المرسِل",
     plan_required_for_reverse_contacts: "خطة {{plan}} مطلوبة لمزيد من جهات الاتصال العكسية",
     upgrade_modal_description_specific:
@@ -13320,6 +13331,7 @@ export const ar = {
     reply_include_quoted: "تضمين النص المقتبس, اقتباس, النص المقتبس, الرسالة الأصلية, رد",
     reply_prefix_subject: "إضافة Re إلى الموضوع, re, بادئة الموضوع, موضوع الرد",
     default_sender_title: "المرسل الافتراضي, عنوان المرسل, الإرسال باسم, اسم مستعار, الهوية",
+    display_address_title: "عنوان العرض, العنوان المعروض, عنوان الحساب, نطاق مخصص, اسم مستعار",
     build_info: "معلومات الإصدار, الإصدار, البناء, رقم البناء",
     session_account: "الجلسة والحساب, الجلسة, معرف الحساب, جلسة التصحيح",
     performance: "الأداء, الذاكرة, السرعة, المقاييس",

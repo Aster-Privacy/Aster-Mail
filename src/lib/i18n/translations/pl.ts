@@ -263,6 +263,7 @@ export const pl = {
     app_you_are_here: "Jesteś tutaj",
     app_description_calendar: "Kalendarz szyfrowany end-to-end",
     aster_account: "Moje konto Aster",
+    signs_in_as: "Adres Aster: {{email}}",
     workspace_title: "Obszar roboczy {{name}} | Aster Mail",
     create_folder: "Utwórz folder",
     create_label: "Utwórz etykietę",
@@ -4970,6 +4971,16 @@ export const pl = {
     default_sender_description:
       "Nowe wiadomości wychodzą z tego adresu. Odpowiedzi używają adresu, na który wiadomość przyszła.",
     default_sender_no_addresses: "Brak innych adresów",
+    display_address_title: "Adres wyświetlany",
+    display_address_description: "Pokazuj na koncie alias lub adres z domeny.",
+    display_address_info:
+      "Wybierz alias lub adres z domeny, który pokazuje Twoje konto. Nadal logujesz się adresem Aster. Dostępne w planach Supernova i Family.",
+    display_address_no_addresses:
+      "Dodaj alias lub adres z własnej domeny, aby wybrać adres wyświetlany.",
+    display_address_locked_description:
+      "Dostępne w planach Supernova i Family.",
+    display_address_owner_only:
+      "Tylko właściciel planu Family może wybrać adres wyświetlany.",
     compose_defaults_title: "Domyślne formatowanie",
     compose_defaults_description:
       "Wybierz, jak wyglądają nowe wiadomości, odpowiedzi i przekazania, gdy zaczynasz pisać.",
@@ -9049,6 +9060,7 @@ export const pl = {
     plan_required_for_early_access: "Wymagany plan {{plan}} do wczesnego dostępu",
     plan_required_for_receipt_tracking: "Wymagany plan {{plan}} do śledzenia paragonów i przesyłek",
     plan_required_for_primary_renames: "Wymagany plan {{plan}} do zmiany adresu głównego",
+    plan_required_for_display_address: "Plan {{plan}} jest wymagany do wyboru adresu wyświetlanego",
     plan_required_for_sender_pinning: "Wymagany plan {{plan}} do przypinania nadawców",
     plan_required_for_reverse_contacts: "Wymagany plan {{plan}}, aby mieć więcej kontaktów zwrotnych",
     upgrade_modal_description_specific:
@@ -13808,6 +13820,7 @@ export const pl = {
     reply_include_quoted: "cytat, cytowany tekst, oryginalna wiadomość, odpowiedź",
     reply_prefix_subject: "re, prefiks tematu, temat odpowiedzi, dodaj Re:",
     default_sender_title: "domyślny nadawca, adres nadawcy, wyślij jako, alias, tożsamość",
+    display_address_title: "adres wyświetlany, adres konta, własna domena, alias",
     build_info: "wersja, kompilacja, wydanie, numer kompilacji",
     session_account: "sesja, identyfikator konta, sesja debugowania",
     performance: "wydajność, pamięć, szybkość, metryki",

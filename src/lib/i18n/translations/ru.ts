@@ -253,6 +253,7 @@ export const ru = {
     app_you_are_here: "Вы здесь",
     app_description_calendar: "Календарь со сквозным шифрованием",
     aster_account: "Мой аккаунт Aster",
+    signs_in_as: "Адрес Aster: {{email}}",
     workspace_title: "Рабочая область {{name}} | Aster Mail",
     create_folder: "Создать папку",
     create_label: "Создать метку",
@@ -4931,6 +4932,17 @@ export const ru = {
     default_sender_description:
       "Новые письма отправляются с этого адреса. В ответах используется адрес, на который пришло письмо.",
     default_sender_no_addresses: "Других адресов нет",
+    display_address_title: "Отображаемый адрес",
+    display_address_description:
+      "Показывайте в аккаунте псевдоним или адрес на домене.",
+    display_address_info:
+      "Выберите псевдоним или адрес на домене, который показывает ваш аккаунт. Вы по-прежнему входите с адресом Aster. Доступно в тарифах Supernova и Family.",
+    display_address_no_addresses:
+      "Добавьте псевдоним или адрес на своем домене, чтобы выбрать отображаемый адрес.",
+    display_address_locked_description:
+      "Доступно в тарифах Supernova и Family.",
+    display_address_owner_only:
+      "Выбрать отображаемый адрес может только владелец тарифа Family.",
     compose_defaults_title: "Форматирование по умолчанию",
     compose_defaults_description:
       "Выберите, как выглядят новые письма, ответы и пересылки, когда вы начинаете их писать.",
@@ -9558,6 +9570,7 @@ export const ru = {
     plan_required_for_early_access: "Нужен тариф {{plan}} для раннего доступа",
     plan_required_for_receipt_tracking: "Нужен тариф {{plan}} для отслеживания чеков и доставок",
     plan_required_for_primary_renames: "Нужен тариф {{plan}} для смены основного адреса",
+    plan_required_for_display_address: "Для выбора отображаемого адреса нужен тариф {{plan}}",
     plan_required_for_sender_pinning: "Нужен тариф {{plan}} для закрепления отправителей",
     plan_required_for_reverse_contacts: "Нужен тариф {{plan}} для большего числа обратных контактов",
     upgrade_perk_aliases: "Больше псевдонимов и пользовательских доменов",
@@ -13779,6 +13792,7 @@ export const ru = {
     reply_include_quoted: "цитата, цитируемый текст, исходное письмо, ответ",
     reply_prefix_subject: "re, префикс темы, тема ответа, добавить Re:",
     default_sender_title: "отправитель по умолчанию, адрес отправителя, отправлять как, псевдоним, личность",
+    display_address_title: "отображаемый адрес, адрес аккаунта, собственный домен, псевдоним",
     build_info: "версия, сборка, выпуск, номер сборки",
     session_account: "сеанс, id аккаунта, отладочный сеанс",
     performance: "производительность, память, скорость, метрики",

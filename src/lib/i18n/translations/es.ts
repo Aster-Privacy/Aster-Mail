@@ -266,6 +266,7 @@ export const es = {
     app_you_are_here: "Estás aquí",
     app_description_calendar: "Calendario con cifrado de extremo a extremo",
     aster_account: "Mi cuenta de Aster",
+    signs_in_as: "Dirección de Aster: {{email}}",
     workspace_title: "Espacio de trabajo de {{name}} | Aster Mail",
     create_folder: "Crear carpeta",
     create_label: "Crear etiqueta",
@@ -4817,6 +4818,17 @@ export const es = {
     default_sender_description:
       "Los mensajes nuevos parten de esta dirección. Las respuestas usan la dirección a la que se envió el mensaje.",
     default_sender_no_addresses: "No hay otras direcciones",
+    display_address_title: "Dirección visible",
+    display_address_description:
+      "Muestra un alias o una dirección de dominio en tu cuenta.",
+    display_address_info:
+      "Elige el alias o la dirección de dominio que muestra tu cuenta. Sigues iniciando sesión con tu dirección de Aster. Disponible en los planes Supernova y Family.",
+    display_address_no_addresses:
+      "Añade un alias o una dirección de un dominio personalizado para elegir una dirección visible.",
+    display_address_locked_description:
+      "Disponible en los planes Supernova y Family.",
+    display_address_owner_only:
+      "Solo la persona titular del plan Family puede elegir una dirección visible.",
     compose_defaults_title: "Formato predeterminado",
     compose_defaults_description:
       "Elige el aspecto de los mensajes nuevos, las respuestas y los reenvíos cuando empiezas a escribir.",
@@ -9431,6 +9443,7 @@ export const es = {
     plan_required_for_early_access: "Plan {{plan}} necesario para el acceso anticipado",
     plan_required_for_receipt_tracking: "Plan {{plan}} necesario para el seguimiento de recibos y envíos",
     plan_required_for_primary_renames: "Plan {{plan}} necesario para cambiar tu dirección principal",
+    plan_required_for_display_address: "Se requiere el plan {{plan}} para elegir una dirección visible",
     plan_required_for_sender_pinning: "Plan {{plan}} necesario para fijar remitentes",
     plan_required_for_reverse_contacts: "Plan {{plan}} necesario para más contactos inversos",
     upgrade_perk_aliases: "Más alias",
@@ -13573,6 +13586,7 @@ export const es = {
     reply_include_quoted: "Incluir texto citado, cita, texto citado, mensaje original, respuesta",
     reply_prefix_subject: "Añadir Re: al asunto, Re, prefijo del asunto, asunto de respuesta",
     default_sender_title: "Remitente predeterminado, dirección del remitente, enviar como, alias, identidad",
+    display_address_title: "dirección visible, dirección mostrada, dirección de la cuenta, dominio personalizado, alias",
     build_info: "Información de compilación, versión, compilación, lanzamiento, número de compilación",
     session_account: "Sesión y cuenta, sesión, ID de cuenta, sesión de depuración",
     performance: "Rendimiento, memoria, velocidad, métricas",

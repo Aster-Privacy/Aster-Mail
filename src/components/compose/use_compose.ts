@@ -18,6 +18,7 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
+import { use_display_sender_id } from "@/lib/display_address_preference";
 import type { MailPriority } from "@/services/mail_priority";
 import type { DecryptedContact } from "@/types/contacts";
 import type { DecryptedRecentRecipient } from "@/types/recent_recipients";
@@ -428,6 +429,7 @@ export function use_compose({
     },
     [set_selected_sender],
   );
+  const display_sender_id = use_display_sender_id();
   const [preferred_sender_id, set_preferred_sender_id_state] = useState<
     string | null
   >(() => get_preferred_sender_id());
@@ -683,6 +685,7 @@ export function use_compose({
       draft_from: edit_draft?.from_email,
       thread_addresses,
       preferred_sender_id,
+      display_sender_id,
       selected_alias: effective_selected_alias,
     });
 
@@ -701,6 +704,7 @@ export function use_compose({
     sender_options,
     selected_sender,
     preferred_sender_id,
+    display_sender_id,
     preferred_sender_ready,
     edit_draft,
     ghost_mode.is_ghost_enabled,

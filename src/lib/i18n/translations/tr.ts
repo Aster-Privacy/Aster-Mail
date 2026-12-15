@@ -254,6 +254,7 @@ export const tr = {
     app_you_are_here: "Buradasınız",
     app_description_calendar: "Uçtan uca şifreli takvim",
     aster_account: "Aster hesabım",
+    signs_in_as: "Aster adresi: {{email}}",
     workspace_title: "{{name}} çalışma alanı | Aster Mail",
     create_folder: "Klasör oluştur",
     create_label: "Etiket oluştur",
@@ -4741,6 +4742,17 @@ export const tr = {
     default_sender_description:
       "Yeni iletiler bu adresten gider. Yanıtlar, iletinin gönderildiği adresi kullanır.",
     default_sender_no_addresses: "Başka adres yok",
+    display_address_title: "Görünen adres",
+    display_address_description:
+      "Hesabınızda bir takma ad veya alan adı adresi gösterin.",
+    display_address_info:
+      "Hesabınızın gösterdiği takma adı veya alan adı adresini seçin. Oturumu yine Aster adresinizle açarsınız. Supernova ve Family planlarında kullanılabilir.",
+    display_address_no_addresses:
+      "Görünen adres seçmek için bir takma ad veya özel alan adı adresi ekleyin.",
+    display_address_locked_description:
+      "Supernova ve Family planlarında kullanılabilir.",
+    display_address_owner_only:
+      "Yalnızca Family planının sahibi bir görünen adres seçebilir.",
     compose_defaults_title: "Varsayılan biçimlendirme",
     compose_defaults_description:
       "Yeni iletilerin, yanıtların ve iletmelerin yazmaya başladığınızda nasıl görüneceğini seçin.",
@@ -8798,6 +8810,7 @@ export const tr = {
     plan_required_for_early_access: "Erken erişim için {{plan}} planı gerekli",
     plan_required_for_receipt_tracking: "Makbuz ve kargo takibi için {{plan}} planı gerekli",
     plan_required_for_primary_renames: "Birincil adresinizi değiştirmek için {{plan}} planı gerekli",
+    plan_required_for_display_address: "Görünen adres seçmek için {{plan}} planı gerekir",
     plan_required_for_sender_pinning: "Gönderen sabitleme için {{plan}} planı gerekli",
     plan_required_for_reverse_contacts: "Daha fazla ters kişi için {{plan}} planı gerekli",
     upgrade_modal_description_specific:
@@ -13424,6 +13437,7 @@ export const tr = {
     reply_include_quoted: "alıntılanan metni ekle, alıntı, alıntılanan metin, orijinal ileti, yanıt",
     reply_prefix_subject: "konuya Re ekle, re, konu öneki, yanıt konusu",
     default_sender_title: "varsayılan gönderen, gönderen adresi, farklı gönder, takma ad, kimlik",
+    display_address_title: "görünen adres, hesap adresi, özel alan adı, takma ad",
     build_info: "derleme bilgisi, sürüm, derleme, yayın, derleme numarası",
     session_account: "oturum ve hesap, oturum, hesap kimliği, hata ayıklama oturumu",
     performance: "performans, bellek, hız, ölçümler",

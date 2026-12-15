@@ -39,6 +39,8 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_preferences } from "@/contexts/preferences_context";
 import { MobileBottomSheet } from "@/components/mobile/mobile_bottom_sheet";
 import { format_bytes } from "@/lib/utils";
+import { copy_text_or_throw } from "@/utils/copy_text";
+import { show_toast } from "@/components/toast/simple_toast";
 import { TagIconPicker } from "@/components/tags/tag_icon_picker";
 import { ColorSwatchRow } from "@/components/ui/color_wheel_picker";
 import { FolderPasswordModal } from "@/components/folders/folder_password_modal";
@@ -78,6 +80,18 @@ export function AccountMenuSheet({
   const { t } = use_i18n();
   const account_email = user?.email ?? "";
   const primary_identity = use_primary_identity(account_email);
+  const shown_email = primary_identity.email || account_email;
+  const shows_aster_address = primary_identity.is_custom && !!account_email;
+
+  const copy_address = async (address: string) => {
+    if (!address) return;
+    try {
+      await copy_text_or_throw(address);
+      show_toast(t("common.address_copied_to_clipboard"), "success");
+    } catch {
+      show_toast(t("common.failed_to_copy"), "error");
+    }
+  };
 
   return (
     <MobileBottomSheet
@@ -86,7 +100,17 @@ export function AccountMenuSheet({
       on_close={on_close}
     >
       <AccountMenuSheetView
-        email={primary_identity.email || account_email}
+        email={shown_email}
+        sign_in_text={
+          shows_aster_address
+            ? t("common.signs_in_as", { email: account_email })
+            : null
+        }
+        copy_label={t("common.copy")}
+        on_copy_email={() => copy_address(shown_email)}
+        on_copy_sign_in={
+          shows_aster_address ? () => copy_address(account_email) : undefined
+        }
         logo_src={mail_logo_url}
         name={user?.display_name ?? user?.username ?? ""}
         settings_label={t("settings.title")}

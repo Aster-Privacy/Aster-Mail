@@ -36,6 +36,7 @@ import { use_preferences } from "@/contexts/preferences_context";
 import {
   account_session_resumable,
   get_all_accounts,
+  set_account_display_email,
 } from "@/services/account_manager";
 import {
   type hub_account,
@@ -48,6 +49,8 @@ import { has_stored_session_passphrase } from "@/contexts/auth/session_passphras
 import { UNLIMITED_ACCOUNTS } from "@/services/plan_limits";
 import { account_row_label } from "@/lib/account_row_label";
 import { use_primary_identity } from "@/lib/primary_identity";
+import { use_display_address_state } from "@/lib/display_address_preference";
+import { use_sender_aliases } from "@/hooks/use_sender_aliases";
 import { first_signed_in_account_id } from "@/lib/default_account";
 import { use_i18n } from "@/lib/i18n/context";
 import { format_bytes, is_official_address } from "@/lib/utils";
@@ -104,6 +107,50 @@ export function WorkspaceSwitcher({
   const account_email = user?.email ?? "";
   const primary_identity = use_primary_identity(account_email);
   const current_user_email = primary_identity.email || account_email;
+  const { loading: senders_loading, sender_options } = use_sender_aliases();
+  const { loaded: display_address_loaded } = use_display_address_state();
+  const normalized_account_email = account_email.trim().toLowerCase();
+  const senders_owner = sender_options
+    .find((o) => o.type === "primary")
+    ?.email.trim()
+    .toLowerCase();
+  const current_account_email = accounts
+    .find((a) => a.id === current_account_id)
+    ?.user.email.trim()
+    .toLowerCase();
+  const identity_is_current =
+    normalized_account_email !== "" &&
+    senders_owner === normalized_account_email &&
+    current_account_email === normalized_account_email;
+  const cached_display_email = primary_identity.is_custom
+    ? primary_identity.email
+    : null;
+  const sign_in_text =
+    primary_identity.is_custom && account_email
+      ? t("common.signs_in_as", { email: account_email })
+      : null;
+
+  useEffect(() => {
+    if (
+      !current_account_id ||
+      senders_loading ||
+      !display_address_loaded ||
+      !identity_is_current
+    ) {
+      return;
+    }
+
+    set_account_display_email(current_account_id, cached_display_email).catch(
+      (caught) =>
+        ignore_error("components/layout/workspace_switcher:display", caught),
+    );
+  }, [
+    current_account_id,
+    senders_loading,
+    display_address_loaded,
+    identity_is_current,
+    cached_display_email,
+  ]);
   const current_display_name =
     user?.display_name || user?.username || current_user_email.split("@")[0];
 
@@ -281,15 +328,28 @@ export function WorkspaceSwitcher({
     await handle_logout();
   }, [other_accounts, remove_account, handle_logout]);
 
-  const copy_account_email = useCallback(async () => {
-    if (!current_user_email) return;
-    try {
-      await copy_text_or_throw(current_user_email);
-      show_toast(t("common.address_copied_to_clipboard"), "success");
-    } catch {
-      show_toast(t("common.failed_to_copy"), "error");
-    }
-  }, [current_user_email, t]);
+  const copy_address = useCallback(
+    async (address: string) => {
+      if (!address) return;
+      try {
+        await copy_text_or_throw(address);
+        show_toast(t("common.address_copied_to_clipboard"), "success");
+      } catch {
+        show_toast(t("common.failed_to_copy"), "error");
+      }
+    },
+    [t],
+  );
+
+  const copy_account_email = useCallback(
+    () => copy_address(current_user_email),
+    [copy_address, current_user_email],
+  );
+
+  const copy_aster_address = useCallback(
+    () => copy_address(account_email),
+    [copy_address, account_email],
+  );
 
   const labels = useMemo(
     () => ({
@@ -375,6 +435,7 @@ export function WorkspaceSwitcher({
       align={align}
       display_name={current_display_name}
       email={current_user_email}
+      sign_in_text={sign_in_text}
       greeting={
         time_greeting ? `${time_greeting}${t("auth.greeting_comma")}` : ""
       }
@@ -400,7 +461,9 @@ export function WorkspaceSwitcher({
       storage_used_text={storage_used_label}
       trigger={trigger}
       on_add_account={handle_add_account}
+      copy_label={t("common.copy")}
       on_copy_email={copy_account_email}
+      on_copy_sign_in={sign_in_text ? copy_aster_address : undefined}
       on_hub_account={handle_hub_account}
       on_manage_account={open_account_settings}
       on_open_change={on_open_change}

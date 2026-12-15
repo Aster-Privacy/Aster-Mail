@@ -250,6 +250,7 @@ export const pt = {
     app_you_are_here: "Está aqui",
     app_description_calendar: "Calendário com encriptação ponto a ponto",
     aster_account: "Minha conta Aster",
+    signs_in_as: "Endereço Aster: {{email}}",
     workspace_title: "Espaço de trabalho de {{name}} | Aster Mail",
     create_folder: "Criar pasta",
     create_label: "Criar etiqueta",
@@ -4856,6 +4857,17 @@ export const pt = {
     default_sender_description:
       "As novas mensagens partem deste endereço. As respostas usam o endereço para o qual a mensagem foi enviada.",
     default_sender_no_addresses: "Sem outros endereços",
+    display_address_title: "Endereço de apresentação",
+    display_address_description:
+      "Mostre um alias ou um endereço de domínio na sua conta.",
+    display_address_info:
+      "Escolha o alias ou o endereço de domínio que a sua conta mostra. Continua a iniciar sessão com o seu endereço Aster. Disponível nos planos Supernova e Family.",
+    display_address_no_addresses:
+      "Adicione um alias ou um endereço de domínio personalizado para escolher um endereço de apresentação.",
+    display_address_locked_description:
+      "Disponível nos planos Supernova e Family.",
+    display_address_owner_only:
+      "Apenas o titular do plano Family pode escolher um endereço de apresentação.",
     compose_defaults_title: "Formatação predefinida",
     compose_defaults_description:
       "Escolha o aspeto das novas mensagens, respostas e reencaminhamentos quando começa a escrever.",
@@ -8971,6 +8983,7 @@ export const pt = {
     plan_required_for_early_access: "Plano {{plan}} necessário para acesso antecipado",
     plan_required_for_receipt_tracking: "Plano {{plan}} necessário para acompanhamento de recibos e envios",
     plan_required_for_primary_renames: "Plano {{plan}} necessário para alterar o seu endereço principal",
+    plan_required_for_display_address: "Plano {{plan}} necessário para escolher um endereço de apresentação",
     plan_required_for_sender_pinning: "Plano {{plan}} necessário para fixar remetentes",
     plan_required_for_reverse_contacts: "Plano {{plan}} necessário para mais contactos inversos",
     upgrade_modal_description_specific:
@@ -13682,6 +13695,7 @@ export const pt = {
     reply_include_quoted: "incluir texto citado, citação, texto citado, mensagem original, resposta",
     reply_prefix_subject: "Re, prefixo do assunto, assunto da resposta, adicionar Re",
     default_sender_title: "remetente predefinido, endereço do remetente, enviar como, alias, identidade",
+    display_address_title: "endereço de apresentação, endereço apresentado, endereço da conta, domínio personalizado, alias",
     build_info: "informações da compilação, versão, compilação, lançamento, número da compilação",
     session_account: "sessão e conta, sessão, ID da conta, sessão de depuração",
     performance: "desempenho, memória, velocidade, métricas",

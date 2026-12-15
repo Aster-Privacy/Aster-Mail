@@ -267,6 +267,7 @@ export const fr = {
     app_you_are_here: "Vous êtes ici",
     app_description_calendar: "Agenda chiffré de bout en bout",
     aster_account: "Mon compte Aster",
+    signs_in_as: "Adresse Aster : {{email}}",
     workspace_title: "Espace de travail de {{name}} | Aster Mail",
     create_folder: "Créer un dossier",
     create_label: "Créer un libellé",
@@ -4855,6 +4856,17 @@ export const fr = {
     default_sender_description:
       "Les nouveaux messages partent de cette adresse. Les réponses utilisent l'adresse à laquelle le message a été envoyé.",
     default_sender_no_addresses: "Aucune autre adresse",
+    display_address_title: "Adresse affichée",
+    display_address_description:
+      "Affichez un alias ou une adresse de domaine sur votre compte.",
+    display_address_info:
+      "Choisissez l'alias ou l'adresse de domaine que votre compte affiche. Vous vous connectez toujours avec votre adresse Aster. Disponible avec les forfaits Supernova et Family.",
+    display_address_no_addresses:
+      "Ajoutez un alias ou une adresse de domaine personnalisé pour choisir une adresse affichée.",
+    display_address_locked_description:
+      "Disponible avec les forfaits Supernova et Family.",
+    display_address_owner_only:
+      "Seul le titulaire du forfait Family peut choisir une adresse affichée.",
     compose_defaults_title: "Mise en forme par défaut",
     compose_defaults_description:
       "Choisissez l'apparence des nouveaux messages, des réponses et des transferts au moment où vous commencez à écrire.",
@@ -9522,6 +9534,7 @@ export const fr = {
     plan_required_for_early_access: "Forfait {{plan}} requis pour l’accès anticipé",
     plan_required_for_receipt_tracking: "Forfait {{plan}} requis pour le suivi des reçus et des livraisons",
     plan_required_for_primary_renames: "Forfait {{plan}} requis pour changer votre adresse principale",
+    plan_required_for_display_address: "Forfait {{plan}} requis pour choisir une adresse affichée",
     plan_required_for_sender_pinning: "Forfait {{plan}} requis pour l’épinglage des expéditeurs",
     plan_required_for_reverse_contacts: "Forfait {{plan}} requis pour plus de contacts inverses",
     upgrade_perk_aliases: "Plus d'alias",
@@ -13717,6 +13730,7 @@ export const fr = {
     reply_include_quoted: "Inclure le texte cité, citation, texte cité, message d'origine, réponse",
     reply_prefix_subject: "Ajouter Re: à l'objet, Re, préfixe de l'objet, objet de la réponse",
     default_sender_title: "Expéditeur par défaut, adresse d'expédition, envoyer en tant que, alias, identité",
+    display_address_title: "adresse affichée, adresse du compte, domaine personnalisé, alias",
     build_info: "Informations de build, version, build, publication, numéro de build",
     session_account: "Session et compte, session, identifiant du compte, session de débogage",
     performance: "Performances, mémoire, vitesse, métriques",

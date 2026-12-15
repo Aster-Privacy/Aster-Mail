@@ -363,6 +363,7 @@ export interface SettingsKeywordsTranslations {
   reply_include_quoted: string;
   reply_prefix_subject: string;
   default_sender_title: string;
+  display_address_title: string;
   build_info: string;
   session_account: string;
   performance: string;
@@ -1291,6 +1292,7 @@ export interface CommonTranslations {
   app_you_are_here: string;
   app_description_calendar: string;
   aster_account: string;
+  signs_in_as: string;
   workspace_title: string;
   create_folder: string;
   create_label: string;
@@ -4305,6 +4307,12 @@ export interface SettingsTranslations {
   default_sender_title: string;
   default_sender_description: string;
   default_sender_no_addresses: string;
+  display_address_title: string;
+  display_address_description: string;
+  display_address_info: string;
+  display_address_no_addresses: string;
+  display_address_locked_description: string;
+  display_address_owner_only: string;
   compose_defaults_title: string;
   compose_defaults_description: string;
   compose_default_font_size: string;
@@ -5669,6 +5677,7 @@ export interface SettingsTranslations {
   plan_required_for_early_access: string;
   plan_required_for_receipt_tracking: string;
   plan_required_for_primary_renames: string;
+  plan_required_for_display_address: string;
   plan_required_for_sender_pinning: string;
   plan_required_for_reverse_contacts: string;
   upgrade_modal_description_specific: string;

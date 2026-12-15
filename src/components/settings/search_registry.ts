@@ -150,6 +150,13 @@ export const SETTINGS_SEARCH_REGISTRY: SearchEntry[] = [
     description_key: "settings.alias_display_name_desc",
   },
   {
+    id: "display_address_title",
+    label_key: "settings.display_address_title",
+    section: "account",
+    crumb_key: "settings_search.profile",
+    description_key: "settings.display_address_description",
+  },
+  {
     id: "common_recovery_email_label",
     label_key: "common.recovery_email_label",
     section: "account",

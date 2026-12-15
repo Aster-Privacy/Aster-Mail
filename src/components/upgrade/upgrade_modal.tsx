@@ -254,6 +254,10 @@ const REQUIRED_FOR_FEATURE: Record<string, RequiredFor> = {
     label_key: "settings.plan_required_for_primary_renames",
     icon: AtSymbolIcon,
   },
+  has_display_address: {
+    label_key: "settings.plan_required_for_display_address",
+    icon: AtSymbolIcon,
+  },
   has_sender_pinning: {
     label_key: "settings.plan_required_for_sender_pinning",
     icon: AtSymbolIcon,
