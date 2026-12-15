@@ -24,6 +24,7 @@ import { is_tauri_env } from "@/services/api/client/helpers";
 import {
   type GiftErrorCode,
   gift_error_code,
+  list_gifts,
   start_gift_checkout,
 } from "@/services/api/gifts";
 import { offer_price_cents } from "@/lib/special_offer";
@@ -107,6 +108,38 @@ export function gift_error_key(code: GiftErrorCode | null): TranslationKey {
   return code ? GIFT_ERROR_KEYS[code] : "settings.gift_error_generic";
 }
 
+const KNOWN_GIFTS_KEY = "aster_gift_checkout_known_ids";
+
+export function remember_known_gift_ids(ids: string[]): void {
+  try {
+    sessionStorage.setItem(KNOWN_GIFTS_KEY, JSON.stringify(ids));
+  } catch {
+    return;
+  }
+}
+
+export function read_known_gift_ids(): string[] | null {
+  try {
+    const raw = sessionStorage.getItem(KNOWN_GIFTS_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+
+    return Array.isArray(parsed) &&
+      parsed.every((value) => typeof value === "string")
+      ? parsed
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function forget_known_gift_ids(): void {
+  try {
+    sessionStorage.removeItem(KNOWN_GIFTS_KEY);
+  } catch {
+    return;
+  }
+}
+
 export interface GiftCheckoutOutcome {
   ok: boolean;
   error_key?: TranslationKey;
@@ -116,11 +149,20 @@ export async function open_gift_checkout(
   plan_code: string,
   term_months: number = GIFT_TERM_MONTHS,
 ): Promise<GiftCheckoutOutcome> {
-  const response = await start_gift_checkout(plan_code, term_months);
+  const [response, known] = await Promise.all([
+    start_gift_checkout(plan_code, term_months),
+    list_gifts().catch(() => null),
+  ]);
   const url = response.data?.url;
 
   if (!url) {
     return { ok: false, error_key: gift_error_key(gift_error_code(response)) };
+  }
+
+  if (known?.data) {
+    remember_known_gift_ids(known.data.map((gift) => gift.id));
+  } else {
+    forget_known_gift_ids();
   }
 
   try {

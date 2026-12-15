@@ -44,14 +44,25 @@ import { format_date } from "@/services/api/billing";
 import { type GiftSummary, list_gifts } from "@/services/api/gifts";
 import {
   GIFT_TERM_MONTHS,
+  forget_known_gift_ids,
   gift_term_label_key,
   gift_term_or_default,
   open_gift_checkout,
+  read_known_gift_ids,
 } from "@/lib/gift_checkout";
 import { use_special_offer_status } from "@/stores/special_offer_status";
 
-const PENDING_GIFT_RETRIES = 4;
+const PENDING_GIFT_RETRIES = 12;
 const PENDING_GIFT_RETRY_MS = 2500;
+
+function has_new_gift(
+  gifts: GiftSummary[],
+  known_ids: string[] | null,
+): boolean {
+  if (!known_ids) return gifts.length > 0;
+
+  return gifts.some((gift) => !known_ids.includes(gift.id));
+}
 
 type load_state =
   | { state: "loading" }
@@ -225,6 +236,9 @@ export default function GiftsPage() {
   const [is_awaiting_new_gift, set_is_awaiting_new_gift] = useState(
     () => !!session_id,
   );
+  const [known_gift_ids] = useState(() =>
+    session_id ? read_known_gift_ids() : null,
+  );
 
   const fetch_gifts = useCallback(async () => {
     const response = await list_gifts();
@@ -238,6 +252,7 @@ export default function GiftsPage() {
 
     handled_return_ref.current = true;
     if (session_id) set_is_awaiting_new_gift(true);
+    forget_known_gift_ids();
     show_toast(
       t(
         session_id
@@ -268,7 +283,11 @@ export default function GiftsPage() {
 
       set_load({ state: "ready", gifts });
       attempts += 1;
-      if (expect_new && gifts.length === 0 && attempts < PENDING_GIFT_RETRIES) {
+      if (
+        expect_new &&
+        !has_new_gift(gifts, known_gift_ids) &&
+        attempts < PENDING_GIFT_RETRIES
+      ) {
         timer = setTimeout(() => void run(), PENDING_GIFT_RETRY_MS);
       }
     };
@@ -279,7 +298,12 @@ export default function GiftsPage() {
       active = false;
       if (timer) clearTimeout(timer);
     };
-  }, [fetch_gifts, reload_count, is_awaiting_new_gift]);
+  }, [fetch_gifts, reload_count, is_awaiting_new_gift, known_gift_ids]);
+
+  const show_pending =
+    load.state === "ready" &&
+    is_awaiting_new_gift &&
+    !has_new_gift(load.gifts, known_gift_ids);
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-surf-primary">
@@ -318,11 +342,10 @@ export default function GiftsPage() {
             divided
             title={t("settings.gift_history_title")}
           >
-            {load.gifts.length === 0 ? (
-              <IslandRow label={t("settings.gift_pending")} />
-            ) : (
-              load.gifts.map((gift) => <GiftRow key={gift.id} gift={gift} />)
-            )}
+            {show_pending && <IslandRow label={t("settings.gift_pending")} />}
+            {load.gifts.map((gift) => (
+              <GiftRow key={gift.id} gift={gift} />
+            ))}
           </IslandSection>
         )}
       </div>

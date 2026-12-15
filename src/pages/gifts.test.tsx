@@ -226,4 +226,67 @@ describe("GiftsPage", () => {
       vi.useRealTimers();
     }
   });
+
+  it("puts the pending gift above a repeat buyer's gifts until it arrives", async () => {
+    const { remember_known_gift_ids } = await import("@/lib/gift_checkout");
+    const gift = (id: string, created_at: string): GiftSummary => ({
+      id,
+      code: `CODE${id}`,
+      plan_code: "nova",
+      status: "ready",
+      created_at,
+      redeemed_at: null,
+      link: `https://example.com/gift/CODE${id}`,
+      term_months: 12,
+    });
+    const earlier = [
+      gift("g1", "2026-12-01T10:00:00Z"),
+      gift("g2", "2026-12-02T10:00:00Z"),
+    ];
+
+    vi.useFakeTimers();
+    try {
+      remember_known_gift_ids(earlier.map((entry) => entry.id));
+      h.gifts = earlier;
+      container = document.createElement("div");
+      document.body.appendChild(container);
+      root = createRoot(container);
+
+      await act(async () => {
+        root.render(
+          <MemoryRouter initialEntries={["/gifts?session_id=cs_test_2"]}>
+            <GiftsPage />
+          </MemoryRouter>,
+        );
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+      const text = container.textContent ?? "";
+
+      expect(text).toContain("settings.gift_pending");
+      expect(text.indexOf("settings.gift_pending")).toBeLessThan(
+        text.indexOf("settings.gift_row_title"),
+      );
+      expect(text.match(/settings\.gift_copy_link/g)).toHaveLength(2);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10000);
+      });
+      expect(container.textContent).toContain("settings.gift_pending");
+
+      h.gifts = [gift("g3", "2026-12-15T10:00:00Z"), ...earlier];
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3000);
+      });
+
+      expect(container.textContent).not.toContain("settings.gift_pending");
+      expect(
+        container.textContent?.match(/settings\.gift_copy_link/g),
+      ).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

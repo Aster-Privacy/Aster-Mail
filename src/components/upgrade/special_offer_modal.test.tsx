@@ -757,4 +757,41 @@ describe("SpecialOfferModal gifts", () => {
       expect(dismissed).not.toHaveBeenCalled();
     },
   );
+
+  it("shows one notice when gifts stop during a paid user's checkout", async () => {
+    const toast_module = await import("@/components/toast/simple_toast");
+    const status_module = await import("@/stores/special_offer_status");
+    const toast = vi.mocked(toast_module.show_toast);
+    const refresh = vi.mocked(status_module.refresh_special_offer_status);
+
+    toast.mockClear();
+    h.plan_code = "nova";
+    h.status = { status: GIFT_STATUS, is_loaded: true };
+    h.open_gift_checkout.mockResolvedValueOnce({
+      ok: false,
+      error_key: "settings.gift_error_unavailable",
+    } as { ok: boolean });
+    refresh.mockImplementationOnce(async () => {
+      h.status = {
+        status: { ...GIFT_STATUS, gifts_enabled: false, gift_plan_codes: [] },
+        is_loaded: true,
+      };
+    });
+    await open_then_mount();
+
+    await click_button_with_text("settings.gift_cta_full");
+    await act(async () => {
+      root.render(<SpecialOfferModal />);
+    });
+
+    const notices = toast.mock.calls.filter(([message]) =>
+      [
+        "settings.gift_error_unavailable",
+        "settings.gift_buy_unavailable",
+      ].includes(message as string),
+    );
+
+    expect(notices).toHaveLength(1);
+    expect(get_special_offer_snapshot().is_open).toBe(false);
+  });
 });

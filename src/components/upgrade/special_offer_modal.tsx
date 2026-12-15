@@ -175,6 +175,7 @@ export function SpecialOfferModal() {
   const { update_preference } = use_preferences();
   const [is_starting_gift, set_is_starting_gift] = useState(false);
   const starting_gift_ref = useRef(false);
+  const gift_unavailable_shown_ref = useRef(false);
   const hero_ref = useRef<HTMLImageElement | null>(null);
   const accepting_ref = useRef(false);
   const starting_checkout_ref = useRef(false);
@@ -280,6 +281,7 @@ export function SpecialOfferModal() {
       set_is_why_open(false);
       set_mode("self");
       set_opened_as_gift(null);
+      gift_unavailable_shown_ref.current = false;
       reset_gift_selection();
 
       return;
@@ -306,7 +308,9 @@ export function SpecialOfferModal() {
   useEffect(() => {
     if (!is_open || !is_gift_only || can_gift) return;
 
-    show_toast(t("settings.gift_buy_unavailable"), "error", 4000);
+    if (!gift_unavailable_shown_ref.current) {
+      show_toast(t("settings.gift_buy_unavailable"), "error", 4000);
+    }
     close_special_offer();
   }, [is_open, is_gift_only, can_gift, t]);
 
@@ -524,6 +528,9 @@ export function SpecialOfferModal() {
       const outcome = await open_gift_checkout(selected_gift_plan, gift_term);
 
       if (!outcome.ok) {
+        if (outcome.error_key === "settings.gift_error_unavailable") {
+          gift_unavailable_shown_ref.current = true;
+        }
         show_toast(
           t(outcome.error_key ?? "settings.gift_error_generic"),
           "error",
