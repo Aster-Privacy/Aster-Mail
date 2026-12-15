@@ -104,6 +104,7 @@ export interface SendActionContext {
     email_data: FailedSendData,
   ) => Promise<{ id: string; version: number } | null>;
   echo_sender?: { name: string; email: string };
+  defer_lane_release?: () => () => void;
 }
 
 interface ReplyEchoData {
@@ -495,10 +496,12 @@ export async function execute_internal_send(
 
     return true;
   } else {
+    const release_lane = ctx.defer_lane_release?.() ?? (() => undefined);
     const email_id = queue_email(
       {
         ...email_data,
         on_complete: (sent_id?: string) => {
+          release_lane();
           settle_reply(sent_id);
           release_queued_draft(ctx, null, true);
           ctx.set_queued_email_id(null);
@@ -509,10 +512,12 @@ export async function execute_internal_send(
           show_email_sent_toast(ctx.t("common.email_sent"), false, sent_id);
         },
         on_cancel: () => {
+          release_lane();
           drop_reply();
           ctx.set_queued_email_id(null);
         },
         on_error: (error: string) => {
+          release_lane();
           drop_reply();
           ctx.set_queued_email_id(null);
           show_toast(error, "error");
@@ -523,6 +528,8 @@ export async function execute_internal_send(
     );
 
     if (email_id === null) {
+      release_lane();
+
       return false;
     }
 

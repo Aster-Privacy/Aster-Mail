@@ -25,7 +25,7 @@ import {
 import type { DecryptedContact } from "@/types/contacts";
 import type { SenderOption } from "@/hooks/use_sender_aliases";
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useId } from "react";
 
 import {
   build_send_fingerprint,
@@ -100,6 +100,7 @@ import { attachments_to_draft_data } from "@/components/compose/compose_draft_he
 import { sanitize_header_value } from "@/services/pgp_protected_mime";
 import { ensure_post_quantum_consent } from "@/services/post_quantum_consent";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
+import { hold_lane_arms } from "@/services/crypto/ratchet_verification_status";
 import {
   find_locked_expiry_feature,
   prompt_expiry_upgrade,
@@ -143,6 +144,7 @@ export interface UseComposeSendReturn {
   queued_email_id: string | null;
   set_queued_email_id: (val: string | null) => void;
   is_sending: boolean;
+  lane_viewer: string;
   handle_send: () => Promise<void>;
   handle_scheduled_send: () => Promise<void>;
   pgp_enabled: boolean;
@@ -190,6 +192,7 @@ export function use_compose_send({
 
   const [queued_email_id, set_queued_email_id] = useState<string | null>(null);
   const [is_sending, set_is_sending] = useState(false);
+  const lane_viewer = useId();
   const [pgp_override, set_pgp_override] = useState<boolean | null>(null);
   const pgp_enabled = pgp_override ?? preferences.encrypt_emails;
   const lock_scope = use_recipient_lock_scope();
@@ -596,6 +599,9 @@ export function use_compose_send({
       }
     };
 
+    const release_lane = hold_lane_arms(lane_viewer);
+    let lane_seals_later = false;
+
     try {
       const pending_draft_id = draft_context_id_ref.current;
 
@@ -770,6 +776,11 @@ export function use_compose_send({
           base_ctx.on_close();
         },
         confirm_draft_deleted,
+        defer_lane_release: () => {
+          lane_seals_later = true;
+
+          return release_lane;
+        },
         on_send_failed: (failed: FailedSendData) => {
           note_kept_draft();
 
@@ -996,11 +1007,13 @@ export function use_compose_send({
       }
       void keep_unsent_message();
     } finally {
+      if (!lane_seals_later) release_lane();
       is_sending_ref.current = false;
       send_lock_started_at_ref.current = 0;
       set_is_sending(false);
     }
   }, [
+    lane_viewer,
     recipients,
     subject,
     message,
@@ -1343,6 +1356,7 @@ export function use_compose_send({
     queued_email_id,
     set_queued_email_id,
     is_sending,
+    lane_viewer,
     handle_send,
     handle_scheduled_send,
     pgp_enabled,

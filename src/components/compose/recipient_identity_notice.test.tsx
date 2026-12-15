@@ -24,6 +24,11 @@ import { createRoot, type Root } from "react-dom/client";
 
 const h = vi.hoisted(() => ({
   downgraded: new Set<string>(),
+  lane_drops: new Set<string>(),
+  seen_lane_drops: new Set<string>(),
+  seen_viewers: new Set<string>(),
+  armed: [] as Array<[string, string]>,
+  disarmed: [] as Array<[string, string]>,
   kinds: new Map<string, string>(),
   changed: new Set<string>(),
   untrusted: new Set<string>(),
@@ -103,6 +108,22 @@ vi.mock("@/services/crypto/ratchet_identity_pin", () => ({
 }));
 
 vi.mock("@/services/crypto/ratchet_verification_status", () => ({
+  has_lane_drop: (peer: string) => h.lane_drops.has(peer),
+  mark_lane_drop_seen: (peer: string, viewer: string) => {
+    h.seen_lane_drops.add(peer);
+    h.seen_viewers.add(viewer);
+  },
+  arm_lane_drop: (peer: string, viewer: string) => {
+    h.armed.push([peer, viewer]);
+  },
+  disarm_lane_drop: (peer: string, viewer: string) => {
+    h.disarmed.push([peer, viewer]);
+  },
+  forget_lane_drop_viewer: () => undefined,
+  clear_lane_drop: (peer: string) => {
+    h.lane_drops.delete(peer);
+    h.listeners.forEach((listener) => listener());
+  },
   get_peer_identity_event: (peer: string) =>
     h.downgraded.has(peer)
       ? { event: "downgraded", change: h.kinds.get(peer) }
@@ -120,9 +141,15 @@ vi.mock("@/services/crypto/ratchet_verification_status", () => ({
 }));
 
 import { RecipientIdentityNotice } from "@/components/compose/recipient_identity_notice";
+import { ComposeForegroundContext } from "@/components/compose/compose_foreground";
 import { get_recipient_identity_status } from "@/services/crypto/recipient_identity_check";
+import {
+  stage_lane_row_viewport,
+  type LaneRowViewport,
+} from "@/tests/lane_row_viewport";
 
 const mounted: Array<{ root: Root; container: HTMLDivElement }> = [];
+let viewport: LaneRowViewport;
 
 async function render(recipients: string[]) {
   const container = document.createElement("div");
@@ -132,7 +159,9 @@ async function render(recipients: string[]) {
   const root = createRoot(container);
 
   await act(async () => {
-    root.render(<RecipientIdentityNotice recipients={recipients} />);
+    root.render(
+      <RecipientIdentityNotice is_sending={false} recipients={recipients} />,
+    );
   });
   mounted.push({ root, container });
 
@@ -141,6 +170,12 @@ async function render(recipients: string[]) {
 
 beforeEach(() => {
   h.downgraded = new Set();
+  h.lane_drops = new Set();
+  h.seen_lane_drops = new Set();
+  h.seen_viewers = new Set();
+  h.armed = [];
+  h.disarmed = [];
+  viewport = stage_lane_row_viewport();
   h.kinds = new Map();
   h.changed = new Set();
   h.untrusted = new Set();
@@ -160,6 +195,7 @@ afterEach(() => {
     act(() => entry.root.unmount());
     entry.container.remove();
   }
+  viewport.restore();
 });
 
 describe("RecipientIdentityNotice", () => {
@@ -419,5 +455,389 @@ describe("RecipientIdentityNotice post-quantum downgrade", () => {
     expect(
       container.querySelector('[data-testid="recipient-handshake-accept"]'),
     ).toBeNull();
+  });
+
+  it("shows a missing lane key next to a handshake warning", async () => {
+    h.downgraded.add("alice@astermail.org");
+    h.kinds.set("alice@astermail.org", "older_opening");
+    h.lane_drops.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+    const text = container.textContent ?? "";
+
+    expect(text).toContain(
+      "mail.recipient_handshake_older_opening:alice@astermail.org",
+    );
+    expect(text).toContain(
+      "mail.recipient_lane_key_missing:alice@astermail.org",
+    );
+  });
+
+  it("dismisses only the missing lane key notice", async () => {
+    h.downgraded.add("alice@astermail.org");
+    h.kinds.set("alice@astermail.org", "older_opening");
+    h.lane_drops.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+    const lane_row = [...container.querySelectorAll("div")].find(
+      (row) =>
+        row.querySelector("span")?.textContent ===
+        "mail.recipient_lane_key_missing:alice@astermail.org",
+    );
+
+    await act(async () => {
+      lane_row
+        ?.querySelector("button")
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    const text = container.textContent ?? "";
+
+    expect(h.lane_drops.size).toBe(0);
+    expect(h.downgraded.has("alice@astermail.org")).toBe(true);
+    expect(text).not.toContain("mail.recipient_lane_key_missing");
+    expect(text).toContain(
+      "mail.recipient_handshake_older_opening:alice@astermail.org",
+    );
+  });
+
+  it("shows a missing lane key on its own", async () => {
+    h.lane_drops.add("alice@astermail.org");
+
+    const { container } = await render(["alice@astermail.org"]);
+
+    expect(container.textContent).toBe(
+      "mail.recipient_lane_key_missing:alice@astermail.orgcommon.dismiss",
+    );
+  });
+
+  it("marks a missing lane key as seen once it stays on screen", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      await render(["alice@astermail.org", "bob@astermail.org"]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1900);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+      expect([...h.seen_lane_drops]).toEqual(["alice@astermail.org"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("never marks a missing lane key as seen from a compose that sends", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      const { root } = await render(["alice@astermail.org"]);
+      const show = (is_sending: boolean) =>
+        act(async () => {
+          root.render(
+            <RecipientIdentityNotice
+              is_sending={is_sending}
+              recipients={["alice@astermail.org"]}
+            />,
+          );
+        });
+
+      await show(true);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      await show(false);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+
+      expect([...h.seen_lane_drops]).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("marks a missing lane key as seen only while the tab is visible", async () => {
+    vi.useFakeTimers();
+    const set_visibility = (state: DocumentVisibilityState) => {
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => state,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+
+    try {
+      h.lane_drops.add("alice@astermail.org");
+      set_visibility("hidden");
+
+      await render(["alice@astermail.org"]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+
+      await act(async () => {
+        set_visibility("visible");
+        await vi.advanceTimersByTimeAsync(1500);
+      });
+      await act(async () => {
+        set_visibility("hidden");
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+
+      await act(async () => {
+        set_visibility("visible");
+        await vi.advanceTimersByTimeAsync(1900);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+      expect([...h.seen_lane_drops]).toEqual(["alice@astermail.org"]);
+    } finally {
+      set_visibility("visible");
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not mark a missing lane key as seen while another window covers it", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      const { container } = await render(["alice@astermail.org"]);
+      const row = container.querySelector("[data-lane-drop]");
+
+      expect(row).not.toBeNull();
+      viewport.cover(row as Element);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+
+      viewport.uncover(row as Element);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1900);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+      expect([...h.seen_lane_drops]).toEqual(["alice@astermail.org"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not mark a missing lane key as seen in a hidden compose", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      const { container } = await render(["alice@astermail.org"]);
+
+      container.style.display = "none";
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not mark a missing lane key as seen while the window has no focus", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+      viewport.set_focus(false);
+
+      await render(["alice@astermail.org"]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not mark a missing lane key as seen in a compose behind another", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      const container = document.createElement("div");
+
+      document.body.appendChild(container);
+      const root = createRoot(container);
+
+      mounted.push({ root, container });
+      await act(async () => {
+        root.render(
+          <ComposeForegroundContext.Provider value={false}>
+            <RecipientIdentityNotice
+              is_sending={false}
+              recipients={["alice@astermail.org"]}
+            />
+          </ComposeForegroundContext.Provider>,
+        );
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect(container.textContent).toContain(
+        "mail.recipient_lane_key_missing",
+      );
+      expect([...h.seen_lane_drops]).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("never marks a missing lane key as seen without an intersection observer", async () => {
+    vi.useFakeTimers();
+    const scope = globalThis as { IntersectionObserver?: unknown };
+    const staged = scope.IntersectionObserver;
+
+    try {
+      h.lane_drops.add("alice@astermail.org");
+      delete scope.IntersectionObserver;
+
+      await render(["alice@astermail.org"]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+    } finally {
+      scope.IntersectionObserver = staged;
+      vi.useRealTimers();
+    }
+  });
+
+  it("acknowledges a seen missing lane key as the compose that sends", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      const { root } = await render(["alice@astermail.org"]);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2100);
+      });
+      expect(h.armed).toEqual([]);
+      await act(async () => {
+        root.render(
+          <RecipientIdentityNotice
+            is_sending
+            recipients={["alice@astermail.org"]}
+          />,
+        );
+      });
+
+      expect(h.armed).toEqual([
+        ["alice@astermail.org", [...h.seen_viewers][0]],
+      ]);
+      expect(h.disarmed).toEqual([]);
+
+      await act(async () => {
+        root.render(
+          <RecipientIdentityNotice
+            is_sending={false}
+            recipients={["alice@astermail.org"]}
+          />,
+        );
+      });
+      expect(h.disarmed).toEqual([
+        ["alice@astermail.org", [...h.seen_viewers][0]],
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("releases the acknowledgment when the sending compose closes", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      const { root } = await render(["alice@astermail.org"]);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2100);
+      });
+      await act(async () => {
+        root.render(
+          <RecipientIdentityNotice
+            is_sending
+            recipients={["alice@astermail.org"]}
+          />,
+        );
+      });
+      act(() => root.unmount());
+
+      expect(h.disarmed).toEqual([
+        ["alice@astermail.org", [...h.seen_viewers][0]],
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not count a briefly covered row toward a seen missing lane key", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      const { container } = await render(["alice@astermail.org"]);
+      const row = container.querySelector("[data-lane-drop]") as Element;
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1520);
+      });
+      viewport.cover(row);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(120);
+      });
+      viewport.uncover(row);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(360);
+      });
+      expect([...h.seen_lane_drops]).toEqual([]);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1800);
+      });
+      expect([...h.seen_lane_drops]).toEqual(["alice@astermail.org"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not mark a missing lane key that closed before it settled", async () => {
+    vi.useFakeTimers();
+    try {
+      h.lane_drops.add("alice@astermail.org");
+
+      const { root } = await render(["alice@astermail.org"]);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(500);
+      });
+      act(() => root.unmount());
+      await vi.advanceTimersByTimeAsync(5000);
+
+      expect([...h.seen_lane_drops]).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

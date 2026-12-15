@@ -9902,6 +9902,8 @@ export const nl = {
       "Aster kon de accounthandtekening op de sleutels van {{email}} niet verifiëren. Bevestig hun identiteit op een andere manier voordat je iets gevoeligs verstuurt.",
     recipient_handshake_older_opening:
       "Een bericht van {{email}} gebruikte een eerdere versleutelingsversie. Dat gebeurt wanneer iemand verstuurt vanuit een app zoals Aster Bridge. Berichten tussen jullie blijven end-to-end versleuteld en houden hun post-kwantumbeveiliging. Als je dit niet verwachtte, controleer het dan op een andere manier bij deze persoon.",
+    recipient_lane_key_missing:
+      "Aster kan de huidige herstelsleutel voor {{email}} niet vinden, dus je berichten aan deze persoon bevatten geen herstelkopie. Ze blijven end-to-end versleuteld. Had je dit niet verwacht? Controleer het dan op een andere manier met deze persoon.",
     recipient_identity_downgraded:
       "Berichten aan {{email}} hebben geen post-quantumbescherming meer. Als je dat niet verwachtte, bevestig het dan op een andere manier met deze persoon.",
     sender_identity_unreadable:

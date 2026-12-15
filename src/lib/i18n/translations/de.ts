@@ -10020,6 +10020,8 @@ export const de = {
       "Aster konnte die Kontosignatur der Schlüssel von {{email}} nicht überprüfen. Bestätigen Sie die Identität dieser Person auf einem anderen Weg, bevor Sie vertrauliche Inhalte senden.",
     recipient_handshake_older_opening:
       "Eine Nachricht von {{email}} verwendet eine ältere Verschlüsselungsversion. Das passiert, wenn die Person aus einer App wie Aster Bridge sendet. Nachrichten zwischen Ihnen bleiben Ende-zu-Ende-verschlüsselt und behalten den Post-Quanten-Schutz. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
+    recipient_lane_key_missing:
+      "Aster findet den aktuellen Wiederherstellungsschlüssel für {{email}} nicht. Ihre Nachrichten an diese Person enthalten deshalb keine Wiederherstellungskopie. Sie bleiben Ende-zu-Ende-verschlüsselt. Wenn Sie das nicht erwartet haben, klären Sie es auf einem anderen Weg mit dieser Person.",
     recipient_identity_downgraded:
       "Nachrichten an {{email}} sind nicht mehr durch Post-Quanten-Verschlüsselung geschützt. Wenn Sie das nicht erwartet haben, bestätigen Sie es auf einem anderen Weg mit dieser Person.",
     sender_identity_unreadable:

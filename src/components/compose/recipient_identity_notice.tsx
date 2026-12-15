@@ -20,7 +20,7 @@
 //
 import type { HandshakeChangeKind } from "@/services/crypto/ratchet_verification_status";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { ShieldExclamationIcon } from "@heroicons/react/24/solid";
 
 import { use_i18n } from "@/lib/i18n/context";
@@ -35,7 +35,16 @@ import {
 } from "@/services/crypto/recipient_identity_check";
 import { confirm_internal_key_trust } from "@/services/key_trust_consent";
 import { show_toast } from "@/components/toast/simple_toast";
-import { subscribe_peer_identity_events } from "@/services/crypto/ratchet_verification_status";
+import { ComposeForegroundContext } from "@/components/compose/compose_foreground";
+import {
+  arm_lane_drop,
+  clear_lane_drop,
+  disarm_lane_drop,
+  forget_lane_drop_viewer,
+  has_lane_drop,
+  mark_lane_drop_seen,
+  subscribe_peer_identity_events,
+} from "@/services/crypto/ratchet_verification_status";
 import {
   accept_handshake_change,
   forget_handshake_downgrade,
@@ -47,11 +56,43 @@ import { is_email_shape } from "@/lib/email_shape";
 interface RecipientIdentityNoticeProps {
   recipients: string[];
   class_name?: string;
+  is_sending: boolean;
+  lane_viewer?: string;
+}
+
+const LANE_DROP_SEEN_AFTER_MS = 2000;
+const LANE_DROP_CHECK_MS = 100;
+const LANE_ROW_MIN_RATIO = 0.5;
+
+function lane_row_on_top(row: Element): boolean {
+  if (typeof document.elementFromPoint !== "function") return false;
+
+  const rect = row.getBoundingClientRect();
+
+  if (rect.width <= 0 || rect.height <= 0) return false;
+
+  const hit = document.elementFromPoint(
+    rect.left + rect.width / 2,
+    rect.top + rect.height / 2,
+  );
+
+  return !!hit && row.contains(hit);
+}
+
+function page_in_front(): boolean {
+  return (
+    document.visibilityState === "visible" &&
+    typeof document.hasFocus === "function" &&
+    document.hasFocus()
+  );
 }
 
 interface ChangedRecipient {
   email: string;
-  status: Exclude<RecipientIdentityStatus, "unchanged"> | "downgraded";
+  status:
+    | Exclude<RecipientIdentityStatus, "unchanged">
+    | "downgraded"
+    | "lane_dropped";
   change?: HandshakeChangeKind;
 }
 
@@ -65,11 +106,18 @@ const CHANGE_MESSAGE_KEYS = {
 export function RecipientIdentityNotice({
   recipients,
   class_name,
+  is_sending,
+  lane_viewer,
 }: RecipientIdentityNoticeProps) {
   const { t } = use_i18n();
   const [changed, set_changed] = useState<ChangedRecipient[]>([]);
   const [dismissed, set_dismissed] = useState<Set<string>>(() => new Set());
   const [event_tick, set_event_tick] = useState(0);
+  const [has_sent, set_has_sent] = useState(false);
+  const own_viewer = useId();
+  const viewer = lane_viewer || own_viewer;
+  const is_foreground = useContext(ComposeForegroundContext);
+  const notice_ref = useRef<HTMLDivElement>(null);
 
   use_recipient_classification(recipients);
 
@@ -113,8 +161,12 @@ export function RecipientIdentityNotice({
 
         set_changed(
           results.flatMap((entry): ChangedRecipient[] => {
+            const lane: ChangedRecipient[] = has_lane_drop(entry.email)
+              ? [{ email: entry.email, status: "lane_dropped" }]
+              : [];
+
             if (entry.status !== "unchanged") {
-              return [{ email: entry.email, status: entry.status }];
+              return [{ email: entry.email, status: entry.status }, ...lane];
             }
 
             return entry.downgraded
@@ -124,8 +176,9 @@ export function RecipientIdentityNotice({
                     status: "downgraded",
                     change: handshake_change_kind(entry.email),
                   },
+                  ...lane,
                 ]
-              : [];
+              : lane;
           }),
         );
       })
@@ -137,13 +190,103 @@ export function RecipientIdentityNotice({
   }, [recipients_key, event_tick]);
 
   const visible = changed.filter(
-    (entry) => entry.status === "untrusted" || !dismissed.has(entry.email),
+    (entry) =>
+      entry.status === "untrusted" ||
+      entry.status === "lane_dropped" ||
+      !dismissed.has(entry.email),
   );
+
+  const seen_lane_key = visible
+    .filter((entry) => entry.status === "lane_dropped")
+    .map((entry) => entry.email)
+    .join(",");
+
+  useEffect(() => {
+    if (!is_sending) return;
+
+    const armed = recipients_key.split(",").filter(Boolean);
+
+    set_has_sent(true);
+    armed.forEach((email) => arm_lane_drop(email, viewer));
+
+    return () => armed.forEach((email) => disarm_lane_drop(email, viewer));
+  }, [is_sending, recipients_key, viewer]);
+
+  useEffect(() => () => forget_lane_drop_viewer(viewer), [viewer]);
+
+  useEffect(() => {
+    const rows = notice_ref.current
+      ? [...notice_ref.current.querySelectorAll("[data-lane-drop]")]
+      : [];
+
+    if (
+      !seen_lane_key ||
+      is_sending ||
+      has_sent ||
+      !is_foreground ||
+      rows.length === 0 ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      return;
+    }
+
+    const in_view = new Map<Element, boolean>();
+    let shown_ms: number | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) =>
+          in_view.set(
+            entry.target,
+            entry.isIntersecting &&
+              entry.intersectionRatio >= LANE_ROW_MIN_RATIO,
+          ),
+        );
+        if (!rows.every((row) => in_view.get(row))) shown_ms = null;
+      },
+      { threshold: [0, LANE_ROW_MIN_RATIO, 1] },
+    );
+
+    const reset = () => {
+      shown_ms = null;
+    };
+
+    const check = () => {
+      const shown =
+        page_in_front() &&
+        rows.every((row) => in_view.get(row) && lane_row_on_top(row));
+
+      if (!shown) shown_ms = null;
+      else shown_ms = shown_ms === null ? 0 : shown_ms + LANE_DROP_CHECK_MS;
+      if (shown_ms !== null && shown_ms >= LANE_DROP_SEEN_AFTER_MS) {
+        seen_lane_key
+          .split(",")
+          .forEach((email) => mark_lane_drop_seen(email, viewer));
+
+        return;
+      }
+      timer = setTimeout(check, LANE_DROP_CHECK_MS);
+    };
+
+    rows.forEach((row) => observer.observe(row));
+    timer = setTimeout(check, LANE_DROP_CHECK_MS);
+    document.addEventListener("visibilitychange", reset);
+    window.addEventListener("blur", reset);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", reset);
+      window.removeEventListener("blur", reset);
+    };
+  }, [seen_lane_key, event_tick, is_sending, has_sent, is_foreground, viewer]);
 
   if (visible.length === 0) return null;
 
   return (
     <div
+      ref={notice_ref}
       className={`flex flex-col gap-1.5${class_name ? ` ${class_name}` : ""}`}
       data-testid="recipient-identity-notice"
       role={
@@ -155,7 +298,7 @@ export function RecipientIdentityNotice({
       {visible.map(({ email, status, change }) =>
         status === "untrusted" ? (
           <div
-            key={email}
+            key={`${status}:${email}`}
             className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-red-500/10 px-3 py-2 text-xs text-txt-primary"
             data-testid="recipient-identity-untrusted"
           >
@@ -182,8 +325,9 @@ export function RecipientIdentityNotice({
           </div>
         ) : (
           <div
-            key={email}
+            key={`${status}:${email}`}
             className="flex items-start gap-2 rounded-[var(--aster-radius-control)] bg-amber-500/10 px-3 py-2 text-xs text-txt-primary"
+            data-lane-drop={status === "lane_dropped" ? "" : undefined}
           >
             <ShieldExclamationIcon
               aria-hidden="true"
@@ -191,9 +335,11 @@ export function RecipientIdentityNotice({
             />
             <span className="flex-1 min-w-0 break-words">
               {t(
-                status === "downgraded"
-                  ? CHANGE_MESSAGE_KEYS[change ?? "pq_stripped"]
-                  : "mail.recipient_identity_changed",
+                status === "lane_dropped"
+                  ? "mail.recipient_lane_key_missing"
+                  : status === "downgraded"
+                    ? CHANGE_MESSAGE_KEYS[change ?? "pq_stripped"]
+                    : "mail.recipient_identity_changed",
                 { email },
               )}
             </span>
@@ -223,6 +369,12 @@ export function RecipientIdentityNotice({
               className="flex-shrink-0 font-medium text-txt-secondary hover:text-txt-primary"
               type="button"
               onClick={() => {
+                if (status === "lane_dropped") {
+                  clear_lane_drop(email);
+
+                  return;
+                }
+
                 set_dismissed((prev) => new Set(prev).add(email));
 
                 if (status === "downgraded") {

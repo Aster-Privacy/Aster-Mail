@@ -235,6 +235,7 @@ export interface UseComposeReturn {
   exec_format_command: (command: string) => void;
   handle_send: () => Promise<void>;
   is_sending: boolean;
+  lane_viewer: string;
   handle_scheduled_send: () => Promise<void>;
   handle_delete_draft: () => Promise<void>;
   handle_show_delete_confirm: () => void;
@@ -1631,6 +1632,7 @@ export function use_compose({
     exec_format_command: editor_hook.exec_format_command,
     handle_send,
     is_sending: send_hook.is_sending,
+    lane_viewer: send_hook.lane_viewer,
     handle_scheduled_send,
     handle_delete_draft: draft_hook.handle_delete_draft,
     handle_show_delete_confirm,

@@ -1115,3 +1115,53 @@ describe("connected account sends carry pasted images as inline parts", () => {
     expect(call[6]).toBeUndefined();
   });
 });
+
+describe("an immediate internal send keeps the lane notice until it seals", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    undo_send_delay_ms = 0;
+  });
+
+  function hand_off_send() {
+    const release = vi.fn();
+    const defer_lane_release = vi.fn(() => release);
+
+    return {
+      release,
+      ctx: make_ctx({ defer_lane_release }),
+      defer_lane_release,
+    };
+  }
+
+  it("holds the notice past the hand-off and releases it once delivered", async () => {
+    queue_email.mockReturnValue("queued_1");
+    const { release, ctx, defer_lane_release } = hand_off_send();
+
+    await expect(execute_internal_send(ctx, email_data)).resolves.toBe(true);
+    expect(defer_lane_release).toHaveBeenCalledTimes(1);
+    expect(release).not.toHaveBeenCalled();
+
+    queue_email.mock.calls[0][0].on_complete("sent_1");
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+
+  it("releases the notice when the queued send fails or is canceled", async () => {
+    for (const end of ["on_error", "on_cancel"] as const) {
+      queue_email.mockClear();
+      queue_email.mockReturnValue("queued_1");
+      const { release, ctx } = hand_off_send();
+
+      await execute_internal_send(ctx, email_data);
+      queue_email.mock.calls[0][0][end]("failed");
+      expect(release).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("releases the notice when the queue refuses the message", async () => {
+    queue_email.mockReturnValue(null);
+    const { release, ctx } = hand_off_send();
+
+    await expect(execute_internal_send(ctx, email_data)).resolves.toBe(false);
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+});

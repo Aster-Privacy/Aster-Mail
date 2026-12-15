@@ -9931,6 +9931,8 @@ export const es = {
       "Aster no pudo verificar la firma de la cuenta en las claves de {{email}}. Antes de enviar algo confidencial, confirma su identidad por otro medio.",
     recipient_handshake_older_opening:
       "Un mensaje de {{email}} usó una versión de cifrado anterior, algo que ocurre cuando envía desde una app como Aster Bridge. Los mensajes entre ustedes siguen cifrados de extremo a extremo y conservan la protección poscuántica. Si no lo esperabas, confírmalo con esa persona por otro medio.",
+    recipient_lane_key_missing:
+      "Aster no encuentra la clave de recuperación actual de {{email}}, así que tus mensajes para esta persona no incluyen una copia de recuperación. Siguen cifrados de extremo a extremo. Si no esperabas esto, confírmalo con esta persona por otro medio.",
     recipient_identity_downgraded:
       "Los mensajes para {{email}} ya no cuentan con protección poscuántica. Si no lo esperabas, confírmalo con esa persona por otro medio.",
     sender_identity_unreadable:

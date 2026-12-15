@@ -66,6 +66,21 @@ const evicted_untrusted_plaintexts = new Set<string>();
 const repeated_deliveries = new Set<string>();
 const peer_identity_events = new Map<string, PeerIdentityEventRecord>();
 const warned_peers = new Set<string>();
+
+interface LaneDropState {
+  seen_by: Set<string>;
+  armed_by: Set<string>;
+}
+
+interface LaneArmHold {
+  count: number;
+  pending: Map<string, string>;
+}
+
+const MAX_LANE_DROP_VIEWERS = 16;
+export const LANE_ARM_HOLD_MS = 120_000;
+const lane_drops = new Map<string, LaneDropState>();
+const lane_arm_holds = new Map<string, LaneArmHold>();
 const peer_identity_listeners = new Set<() => void>();
 const message_identity_listeners = new Set<() => void>();
 
@@ -204,6 +219,100 @@ export function dismiss_peer_identity_event(peer: string): void {
   if (peer_identity_events.delete(event_key(peer))) {
     notify_peer_identity_listeners();
   }
+}
+
+export function note_lane_drop(peer: string): void {
+  const key = event_key(peer);
+
+  if (!key) return;
+
+  const prior = lane_drops.get(key);
+  const fresh = !prior || prior.armed_by.size > 0 || prior.seen_by.size > 0;
+
+  lane_drops.delete(key);
+  lane_drops.set(key, { seen_by: new Set(), armed_by: new Set() });
+  evict_oldest(lane_drops, MAX_TRACKED_PEERS);
+
+  if (fresh) notify_peer_identity_listeners();
+}
+
+export function mark_lane_drop_seen(peer: string, viewer: string): void {
+  const state = lane_drops.get(event_key(peer));
+
+  if (!state || !viewer) return;
+
+  state.seen_by.add(viewer);
+  evict_oldest(state.seen_by, MAX_LANE_DROP_VIEWERS);
+}
+
+export function forget_lane_drop_viewer(viewer: string): void {
+  if (!viewer) return;
+
+  for (const state of lane_drops.values()) state.seen_by.delete(viewer);
+}
+
+export function arm_lane_drop(peer: string, viewer: string): void {
+  const state = lane_drops.get(event_key(peer));
+
+  if (!state || !viewer || !state.seen_by.has(viewer)) return;
+
+  state.armed_by.add(viewer);
+  lane_arm_holds.get(viewer)?.pending.delete(event_key(peer));
+}
+
+export function disarm_lane_drop(peer: string, viewer: string): void {
+  const hold = lane_arm_holds.get(viewer);
+
+  if (hold) {
+    hold.pending.set(event_key(peer), peer);
+
+    return;
+  }
+
+  lane_drops.get(event_key(peer))?.armed_by.delete(viewer);
+}
+
+export function hold_lane_arms(
+  viewer: string | null | undefined,
+  max_ms: number = LANE_ARM_HOLD_MS,
+): () => void {
+  if (!viewer) return () => undefined;
+
+  const hold = lane_arm_holds.get(viewer) ?? { count: 0, pending: new Map() };
+
+  hold.count += 1;
+  lane_arm_holds.set(viewer, hold);
+
+  let released = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const release = () => {
+    if (released) return;
+    released = true;
+    clearTimeout(timer);
+    hold.count -= 1;
+    if (hold.count > 0 || lane_arm_holds.get(viewer) !== hold) return;
+
+    lane_arm_holds.delete(viewer);
+    for (const peer of hold.pending.values()) disarm_lane_drop(peer, viewer);
+  };
+
+  timer = setTimeout(release, max_ms);
+
+  return release;
+}
+
+export function settle_lane_drop(peer: string): void {
+  if (lane_drops.get(event_key(peer))?.armed_by.size) clear_lane_drop(peer);
+}
+
+export function clear_lane_drop(peer: string): void {
+  if (lane_drops.delete(event_key(peer))) {
+    notify_peer_identity_listeners();
+  }
+}
+
+export function has_lane_drop(peer: string | null | undefined): boolean {
+  return !!peer && lane_drops.has(event_key(peer));
 }
 
 export function subscribe_peer_identity_events(
@@ -527,6 +636,8 @@ export function clear_ratchet_verification_status(): void {
   repeated_deliveries.clear();
   peer_identity_events.clear();
   warned_peers.clear();
+  lane_drops.clear();
+  lane_arm_holds.clear();
   notify_peer_identity_listeners();
   notify_message_identity_listeners();
 }

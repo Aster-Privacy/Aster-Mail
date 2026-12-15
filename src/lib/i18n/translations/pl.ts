@@ -10158,6 +10158,8 @@ export const pl = {
       "Aster nie może zweryfikować podpisu konta na kluczach {{email}}. Zanim wyślesz coś poufnego, potwierdź tożsamość tej osoby w inny sposób.",
     recipient_handshake_older_opening:
       "Wiadomość od {{email}} użyła starszej wersji szyfrowania. Dzieje się tak, gdy ta osoba wysyła z aplikacji, takiej jak Aster Bridge. Wiadomości między wami nadal są szyfrowane end-to-end i zachowują ochronę postkwantową. Jeśli się tego nie spodziewasz, potwierdź to z tą osobą w inny sposób.",
+    recipient_lane_key_missing:
+      "Aster nie może znaleźć aktualnego klucza odzyskiwania dla {{email}}, więc Twoje wiadomości do tej osoby nie zawierają kopii odzyskiwania. Pozostają zaszyfrowane end-to-end. Jeśli się tego nie spodziewasz, potwierdź to z tą osobą w inny sposób.",
     recipient_identity_downgraded:
       "Wiadomości do {{email}} nie mają już ochrony postkwantowej. Jeśli tego nie oczekujesz, potwierdź to z tą osobą w inny sposób.",
     sender_identity_unreadable:

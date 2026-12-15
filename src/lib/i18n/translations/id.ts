@@ -10280,6 +10280,8 @@ export const id: Translations = {
       "Aster tidak dapat memverifikasi tanda tangan akun pada kunci {{email}}. Sebelum mengirim sesuatu yang sensitif, pastikan identitas mereka melalui cara lain.",
     recipient_handshake_older_opening:
       "Pesan dari {{email}} memakai versi enkripsi yang lebih lama. Hal ini terjadi saat mereka mengirim dari aplikasi seperti Aster Bridge. Pesan di antara Anda tetap terenkripsi end-to-end dan tetap memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, pastikan dengan orang tersebut melalui cara lain.",
+    recipient_lane_key_missing:
+      "Aster tidak dapat menemukan kunci pemulihan terbaru untuk {{email}}, sehingga pesan Anda kepada mereka tidak menyertakan salinan pemulihan. Pesan tetap terenkripsi end-to-end. Jika Anda tidak mengharapkan ini, konfirmasikan dengan mereka melalui cara lain.",
     recipient_identity_downgraded:
       "Pesan ke {{email}} tidak lagi memiliki perlindungan pasca-kuantum. Jika Anda tidak menduganya, konfirmasikan dengan mereka melalui cara lain.",
     repeated_delivery:

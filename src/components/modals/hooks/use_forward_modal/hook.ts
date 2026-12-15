@@ -25,6 +25,7 @@ import {
   useState,
   useEffect,
   useCallback,
+  useId,
   useRef,
   useReducer,
   useMemo,
@@ -192,6 +193,7 @@ export function use_forward_modal({
   thread_token,
   thread_ghost_email,
 }: UseForwardModalProps) {
+  const lane_viewer = useId();
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
   const { user, vault } = use_auth();
@@ -1126,6 +1128,7 @@ export function use_forward_modal({
         lock_scope,
       },
       {
+        lane_viewer,
         on_complete: (sent_id?: string) => {
           is_sending_ref.current = false;
           send_lock_started_at_ref.current = 0;
@@ -1238,6 +1241,7 @@ export function use_forward_modal({
       }
     }
   }, [
+    lane_viewer,
     lock_scope,
     t,
     commit_pending_recipient_inputs,
@@ -1754,6 +1758,7 @@ export function use_forward_modal({
   const can_send = !is_sending && !is_loading_attachments;
 
   return {
+    lane_viewer,
     lock_scope,
     priority,
     set_priority,

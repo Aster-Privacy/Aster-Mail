@@ -25,8 +25,11 @@ import {
 import { type DoubleRatchet } from "./double_ratchet";
 import { get_vault_from_memory } from "./memory_key_store";
 import { get_sync_encryption_key } from "./ratchet_conversation";
+import {
+  long_term_lane_allowed,
+  note_lane_key_present,
+} from "./ratchet_lane_key_loss";
 import { fetch_recipient_lane_key } from "./ratchet_lane_key_store";
-import { lookup_lane_key_pin, pin_lane_key } from "./ratchet_lane_sender_pin";
 import {
   seal_recovery_lane,
   RecoveryLaneSenderKeyMissingError,
@@ -113,8 +116,8 @@ export async function seal_lane_with_heal(
   );
 
   if (lane_key) {
-    await pin_lane_key(recipient_email);
-  } else if ((await lookup_lane_key_pin(recipient_email)) !== "unpinned") {
+    await note_lane_key_present(recipient_email);
+  } else if (!(await long_term_lane_allowed(recipient_email))) {
     return undefined;
   }
 
