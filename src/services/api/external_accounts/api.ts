@@ -731,6 +731,8 @@ export async function send_via_external_account(
     filename: string;
     content_type: string;
     size_bytes: number;
+    content_id?: string;
+    is_inline?: boolean;
   }[],
   in_reply_to?: string,
   plain_text?: boolean,

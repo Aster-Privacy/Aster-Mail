@@ -138,8 +138,8 @@ import { list_attachments } from "@/services/api/attachments";
 import {
   decrypt_attachment_meta,
   decrypt_attachment_data,
-  prepare_external_attachments,
 } from "@/services/crypto/attachment_crypto";
+import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import { listed_attachment_rows } from "@/services/crypto/inbound_attachment_keys";
 import {
   get_forward_mail_id,
@@ -983,17 +983,21 @@ export function use_forward_modal({
           : "") +
         sanitize_outgoing_html(send_content) +
         get_aster_footer(t, preferences.show_aster_branding);
-      const external_attachments =
-        attachments_ref.current.length > 0
-          ? prepare_external_attachments(attachments_ref.current)
-          : undefined;
+      const { body: external_body, attachments: external_attachments } =
+        prepare_external_account_send(
+          ext_body,
+          attachments_ref.current.filter(
+            (att) => !embedded_attachment_ids.has(att.id),
+          ),
+          is_plain_text_ref.current,
+        );
       const ext_result = await send_via_external_account(
         selected_sender.address_hash,
         send_recipients.to,
         send_recipients.cc,
         send_recipients.bcc,
         subject,
-        ext_body,
+        external_body,
         external_attachments,
         undefined,
         is_plain_text_ref.current,

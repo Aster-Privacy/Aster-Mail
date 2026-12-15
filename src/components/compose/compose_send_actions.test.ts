@@ -1006,3 +1006,112 @@ describe("a sent reply carries the server id to the thread", () => {
     });
   });
 });
+
+describe("connected account sends carry pasted images as inline parts", () => {
+  const pasted_body = '<p>See this</p><img src="data:image/png;base64,AQID">';
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    undo_send_delay_ms = 0;
+    const crypto_module = await import("@/services/crypto/attachment_crypto");
+
+    vi.mocked(crypto_module.prepare_external_attachments).mockImplementation(((
+      attachments: { name: string; content_id?: string; is_inline?: boolean }[],
+    ) =>
+      attachments.map((a) => ({
+        data: "",
+        filename: a.name,
+        content_type: "image/png",
+        size_bytes: 3,
+        content_id: a.content_id,
+        is_inline: a.is_inline,
+      }))) as never);
+  });
+
+  async function sent_call() {
+    const accounts = await import("@/services/api/external_accounts");
+    const send = vi.mocked(accounts.send_via_external_account);
+
+    expect(send).toHaveBeenCalledTimes(1);
+
+    return send.mock.calls[0];
+  }
+
+  it("moves a pasted image out of the body on an immediate send", async () => {
+    const accounts = await import("@/services/api/external_accounts");
+
+    vi.mocked(accounts.send_via_external_account).mockResolvedValue({
+      data: {},
+    } as never);
+
+    await execute_external_account_email_send(make_ctx(), {
+      ...email_data,
+      body: pasted_body,
+      sender_alias_hash: "account_token",
+    });
+
+    const call = await sent_call();
+    const body = call[5] as string;
+    const attachments = call[6] as {
+      content_id?: string;
+      is_inline?: boolean;
+    }[];
+
+    expect(body).not.toContain("data:image");
+    expect(body).toMatch(/cid:img_[^"]+@astermail\.org/);
+    expect(attachments).toHaveLength(1);
+    expect(attachments[0].is_inline).toBe(true);
+    expect(body).toContain(`cid:${attachments[0].content_id}`);
+  });
+
+  it("moves a pasted image out of the body when an undo send goes out", async () => {
+    undo_send_delay_ms = 30000;
+    const accounts = await import("@/services/api/external_accounts");
+
+    vi.mocked(accounts.send_via_external_account).mockResolvedValue({
+      data: {},
+    } as never);
+
+    await execute_external_account_email_send(make_ctx(), {
+      ...email_data,
+      body: pasted_body,
+      sender_alias_hash: "account_token",
+    });
+
+    const pending = undo_send_add.mock.calls[0][0] as {
+      on_send_immediately: () => Promise<void>;
+      timeout_id: number;
+    };
+
+    window.clearTimeout(pending.timeout_id);
+    await pending.on_send_immediately();
+
+    const call = await sent_call();
+    const attachments = call[6] as { is_inline?: boolean }[];
+
+    expect(call[5]).not.toContain("data:image");
+    expect(attachments?.[0]?.is_inline).toBe(true);
+  });
+
+  it("keeps a plain text body unchanged", async () => {
+    const accounts = await import("@/services/api/external_accounts");
+
+    vi.mocked(accounts.send_via_external_account).mockResolvedValue({
+      data: {},
+    } as never);
+
+    await execute_external_account_email_send(
+      make_ctx({ is_plain_text: true }),
+      {
+        ...email_data,
+        body: "plain words",
+        sender_alias_hash: "account_token",
+      },
+    );
+
+    const call = await sent_call();
+
+    expect(call[5]).toBe("plain words");
+    expect(call[6]).toBeUndefined();
+  });
+});

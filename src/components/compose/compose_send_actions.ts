@@ -44,7 +44,7 @@ import {
   execute_external_send,
 } from "@/services/send_queue";
 import { send_via_external_account } from "@/services/api/external_accounts";
-import { prepare_external_attachments } from "@/services/crypto/attachment_crypto";
+import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import { dismiss_toast, show_toast } from "@/components/toast/simple_toast";
 import {
   play_email_sent_sound,
@@ -1001,10 +1001,12 @@ export async function execute_external_account_email_send(
 
   const account_token = email_data.sender_alias_hash;
 
-  const external_attachments =
-    email_data.attachments && email_data.attachments.length > 0
-      ? prepare_external_attachments(email_data.attachments)
-      : undefined;
+  const { body: external_body, attachments: external_attachments } =
+    prepare_external_account_send(
+      email_data.body,
+      email_data.attachments,
+      ctx.is_plain_text,
+    );
 
   if (delay_seconds > 0) {
     const email_id = crypto.randomUUID();
@@ -1018,7 +1020,7 @@ export async function execute_external_account_email_send(
           email_data.cc || [],
           email_data.bcc || [],
           email_data.subject,
-          email_data.body,
+          external_body,
           external_attachments,
           email_data.in_reply_to,
           ctx.is_plain_text,
@@ -1075,7 +1077,7 @@ export async function execute_external_account_email_send(
             email_data.cc || [],
             email_data.bcc || [],
             email_data.subject,
-            email_data.body,
+            external_body,
             external_attachments,
             email_data.in_reply_to,
             ctx.is_plain_text,
@@ -1123,7 +1125,7 @@ export async function execute_external_account_email_send(
       email_data.cc || [],
       email_data.bcc || [],
       email_data.subject,
-      email_data.body,
+      external_body,
       external_attachments,
       email_data.in_reply_to,
       ctx.is_plain_text,

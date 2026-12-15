@@ -116,7 +116,7 @@ import {
   prompt_attachment_upgrade,
 } from "@/services/attachment_rejection";
 import { send_via_external_account } from "@/services/api/external_accounts";
-import { prepare_external_attachments } from "@/services/crypto/attachment_crypto";
+import { prepare_external_account_send } from "@/components/compose/external_account_send_content";
 import {
   editor_plain_text,
   escape_html as escape_plain_text,
@@ -587,17 +587,19 @@ export function use_reply_modal(props: UseReplyModalProps) {
         original_subject,
         resolve_reply_prefix(t("mail.reply_subject_prefix")),
       );
-      const external_attachments =
-        attachments.length > 0
-          ? prepare_external_attachments(attachments)
-          : undefined;
+      const { body: external_body, attachments: external_attachments } =
+        prepare_external_account_send(
+          message_with_signature,
+          attachments,
+          is_plain_text_mode,
+        );
       const ext_result = await send_via_external_account(
         selected_sender.address_hash,
         send_recipients.to,
         send_recipients.cc,
         send_recipients.bcc,
         subject,
-        message_with_signature,
+        external_body,
         external_attachments,
         undefined,
         is_plain_text_mode,
