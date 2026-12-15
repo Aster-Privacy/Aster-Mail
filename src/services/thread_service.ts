@@ -344,6 +344,7 @@ async function decode_thread_envelope(
   let e2e_verified = false;
   let ratchet_sealed = false;
   let ratchet_untrusted = false;
+  let ratchet_opened = false;
   let pgp_sender_bound = false;
   let pgp_sender_verification: SenderVerificationStatus | undefined;
   let pgp_content_tag: string | undefined;
@@ -393,6 +394,7 @@ async function decode_thread_envelope(
           body_decrypted = true;
           e2e_verified = is_end_to_end_ratchet_plaintext(decrypted, msg.id);
           ratchet_sealed = is_trusted_ratchet_plaintext(decrypted, msg.id);
+          ratchet_opened = true;
           ratchet_untrusted = !ratchet_sealed;
         } else {
           body_content = decrypted || RATCHET_UNDECRYPTABLE_SENTINEL;
@@ -453,6 +455,7 @@ async function decode_thread_envelope(
     subject_bundle,
     ratchet_sealed,
     msg.id,
+    ratchet_opened,
   );
 
   const content_is_html = is_html_content(body_content);
@@ -958,6 +961,7 @@ export async function fetch_and_decrypt_virtual_group(
     let e2e_verified = false;
     let ratchet_sealed = false;
     let ratchet_untrusted = false;
+    let ratchet_opened = false;
     let pgp_sender_bound = false;
     let pgp_sender_verification: SenderVerificationStatus | undefined;
     let pgp_content_tag: string | undefined;
@@ -1007,6 +1011,7 @@ export async function fetch_and_decrypt_virtual_group(
             body_decrypted = true;
             e2e_verified = is_end_to_end_ratchet_plaintext(decrypted, item.id);
             ratchet_sealed = is_trusted_ratchet_plaintext(decrypted, item.id);
+            ratchet_opened = true;
             ratchet_untrusted = !ratchet_sealed;
           } else {
             body_content = decrypted || RATCHET_UNDECRYPTABLE_SENTINEL;
@@ -1059,7 +1064,13 @@ export async function fetch_and_decrypt_virtual_group(
       }
     }
 
-    settle_sealed_fields(envelope, subject_bundle, ratchet_sealed, item.id);
+    settle_sealed_fields(
+      envelope,
+      subject_bundle,
+      ratchet_sealed,
+      item.id,
+      ratchet_opened,
+    );
 
     const content_is_html = is_html_content(body_content);
     const html_had_pgp =

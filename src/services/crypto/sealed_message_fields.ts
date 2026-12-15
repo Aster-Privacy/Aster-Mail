@@ -98,21 +98,21 @@ export function settle_sealed_fields(
   bundle: SubjectBundle,
   sealed: boolean,
   mail_item_id?: string,
+  opened_from_ratchet = false,
 ): boolean {
-  if (!sealed) {
-    register_sealed_attachment_manifest(mail_item_id, undefined);
+  const listed = register_sealed_attachment_manifest(
+    mail_item_id,
+    sealed || opened_from_ratchet ? sealed_attachment_list(bundle) : undefined,
+    sealed,
+  );
 
-    return false;
-  }
+  if (!sealed) return listed;
 
   if (bundle.subject !== null) envelope.subject = bundle.subject;
   envelope.raw_headers = without_reply_to(envelope.raw_headers);
   settle_sealed_details(envelope, bundle);
 
-  return register_sealed_attachment_manifest(
-    mail_item_id,
-    sealed_attachment_list(bundle),
-  );
+  return listed;
 }
 
 export function settle_bundle_subject(

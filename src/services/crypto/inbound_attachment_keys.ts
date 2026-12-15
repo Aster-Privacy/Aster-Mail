@@ -48,6 +48,8 @@ const verified_manifests = new Map<
   { seq: number; entry: InboundAttachmentEntry }[]
 >();
 
+const trusted_manifest_items = new Set<string>();
+
 const item_fingerprints = new Map<string, string>();
 
 const entry_fingerprints = new Map<string, string>();
@@ -484,16 +486,21 @@ const apply_sealed_manifest = (
 export const register_sealed_attachment_manifest = (
   mail_item_id: string | undefined,
   manifest: unknown,
+  trusted = true,
 ): boolean => {
   arm_vault_listener();
 
   if (!mail_item_id) return false;
 
   const entries = read_sealed_manifest(manifest);
+  const verified = verified_manifests.get(mail_item_id);
 
-  if (entries === null) {
-    const verified = verified_manifests.get(mail_item_id);
-
+  if (
+    entries === null ||
+    (!trusted &&
+      verified !== undefined &&
+      trusted_manifest_items.has(mail_item_id))
+  ) {
     if (verified === undefined) {
       drop_sealed_entries(mail_item_id);
     } else {
@@ -504,6 +511,11 @@ export const register_sealed_attachment_manifest = (
   }
 
   verified_manifests.set(mail_item_id, entries);
+  if (trusted) {
+    trusted_manifest_items.add(mail_item_id);
+  } else {
+    trusted_manifest_items.delete(mail_item_id);
+  }
   apply_sealed_manifest(mail_item_id, entries);
 
   return true;
@@ -575,6 +587,7 @@ export const clear_attachment_keys = (): void => {
   listed_items.clear();
   sealed_items.clear();
   verified_manifests.clear();
+  trusted_manifest_items.clear();
   item_versions.clear();
   item_fingerprints.clear();
   entry_fingerprints.clear();

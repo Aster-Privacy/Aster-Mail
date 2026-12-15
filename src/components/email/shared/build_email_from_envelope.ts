@@ -34,6 +34,7 @@ import {
   unwrap_bundle_html,
   is_ratchet_envelope,
   is_password_protected_body,
+  is_decrypted_ratchet_body,
   is_ratchet_end_to_end_body,
   is_ratchet_verified_body,
 } from "@/utils/email_crypto";
@@ -210,6 +211,7 @@ async function resolve_envelope_body(
     };
   }
 
+  const ratchet_opened = is_decrypted_ratchet_body(resolved_text, body_text);
   const ratchet_verified = is_ratchet_verified_body(
     resolved_text,
     body_text,
@@ -277,7 +279,13 @@ async function resolve_envelope_body(
     }
   }
 
-  settle_sealed_fields(envelope, bundle, ratchet_verified, message_id);
+  settle_sealed_fields(
+    envelope,
+    bundle,
+    ratchet_verified,
+    message_id,
+    ratchet_opened,
+  );
   const e2e_details_sealed = has_sealed_details(bundle, ratchet_verified);
 
   const pgp_was_decrypted = body_text !== pre_pgp_text;
