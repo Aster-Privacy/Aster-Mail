@@ -39,6 +39,7 @@ import {
 } from "@/lib/compose_deferred_images";
 import { COMPOSE_DEFERRED_SRC_ATTRIBUTE } from "@/lib/compose_deferred_markup";
 import { ensure_cell_placeholders } from "@/lib/signature_table";
+import { clear_editor_when_blank } from "@/lib/editor_blank";
 import { read_compose_editor_html } from "@/lib/editable_quoted_html";
 import { use_compose_image_hydration } from "@/hooks/use_compose_image_hydration";
 import {
@@ -187,6 +188,8 @@ export function use_editor({
   }, [take_pending_input]);
 
   const schedule_input = useCallback(() => {
+    clear_editor_when_blank(editor_ref.current);
+
     if (pending_input_ref.current) return;
 
     const editor = editor_ref.current;
@@ -214,6 +217,7 @@ export function use_editor({
 
     if (!editor) return;
 
+    clear_editor_when_blank(editor);
     ensure_cell_placeholders(editor);
     serialize_editor(editor);
   }, [editor_ref, serialize_editor, take_pending_input]);
