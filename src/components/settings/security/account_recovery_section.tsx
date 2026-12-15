@@ -32,6 +32,10 @@ import { use_i18n } from "@/lib/i18n/context";
 import { SETTINGS_ANCHORS } from "@/lib/settings_links";
 import { CodesStatus, RecoveryMethods } from "@/services/api/recovery";
 import {
+  LOCKED_DATA_CHANGED_EVENT,
+  read_locked_sent_mail,
+} from "@/services/locked_sent_mail_store";
+import {
   RecoveryCodesModal,
   RecoveryCodesModalMode,
 } from "@/components/settings/security/recovery_codes_modal";
@@ -82,6 +86,20 @@ export function AccountRecoverySection({
   );
   const { user } = use_auth();
   const account_id = user?.id ?? null;
+  const [locked_sent_mail, set_locked_sent_mail] = useState(() =>
+    account_id ? read_locked_sent_mail(account_id) : 0,
+  );
+
+  useEffect(() => {
+    if (!account_id) return;
+
+    const refresh = () => set_locked_sent_mail(read_locked_sent_mail(account_id));
+
+    refresh();
+    window.addEventListener(LOCKED_DATA_CHANGED_EVENT, refresh);
+
+    return () => window.removeEventListener(LOCKED_DATA_CHANGED_EVENT, refresh);
+  }, [account_id]);
 
   const fetch_methods = useCallback(async () => {
     try {
@@ -110,7 +128,9 @@ export function AccountRecoverySection({
 
   const has_codes = methods?.has_codes ?? false;
   const has_locked_data =
-    (methods?.inactive_key_sets ?? 0) > 0 || locked_vault_keys;
+    (methods?.inactive_key_sets ?? 0) > 0 ||
+    locked_vault_keys ||
+    locked_sent_mail > 0;
   const has_offline_method = has_codes || (methods?.has_phrase ?? false);
   const remaining = status?.remaining ?? 0;
   const is_low =

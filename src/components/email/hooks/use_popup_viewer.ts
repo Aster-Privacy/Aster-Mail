@@ -51,6 +51,8 @@ import {
 } from "@/hooks/mail_events";
 import { get_external_content_mode } from "@/components/email/viewer_shared";
 import { use_auth } from "@/contexts/auth_context";
+import { is_inline_sentinel } from "@/services/account_data_conversion";
+import { note_password_sealed_failure } from "@/services/locked_sent_mail_store";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_remote_content_grants } from "@/hooks/use_remote_content_grants";
 import { use_i18n } from "@/lib/i18n/context";
@@ -173,6 +175,9 @@ export function use_popup_viewer({
   const local_email =
     email_id === UNDO_SEND_PREVIEW_ID ? incoming_local_email : undefined;
   const { user } = use_auth();
+  const account_id_ref = useRef<string | null>(null);
+
+  account_id_ref.current = user?.id ?? null;
   const { t } = use_i18n();
   const { preferences } = use_preferences();
   const { format_email_detail, format_email_popup } = use_date_format();
@@ -739,6 +744,10 @@ export function use_popup_viewer({
         settle_decrypt_failure(response.data.id, readiness_before) === "pending"
       ) {
         return;
+      }
+
+      if (!envelope && is_inline_sentinel(response.data.envelope_nonce)) {
+        note_password_sealed_failure(account_id_ref.current);
       }
 
       if (!envelope && !is_same_email) {

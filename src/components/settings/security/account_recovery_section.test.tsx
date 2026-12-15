@@ -30,6 +30,7 @@ import {
   get_recovery_methods,
 } from "@/services/api/recovery";
 import { vault_keys_need_previous_password } from "@/services/crypto/restore_inactive_keys";
+import { write_locked_sent_mail } from "@/services/locked_sent_mail_store";
 
 vi.mock("@/services/crypto/restore_inactive_keys", () => ({
   vault_keys_need_previous_password: vi.fn(),
@@ -98,6 +99,7 @@ describe("AccountRecoverySection", () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+    localStorage.clear();
     vi.clearAllMocks();
   });
 
@@ -183,6 +185,28 @@ describe("AccountRecoverySection", () => {
     await render();
 
     expect(container.textContent).toContain("common.recover_data_title");
+    expect(recover_button()).toBeDefined();
+  });
+
+  it("offers to recover data while sent mail is sealed with a previous password", async () => {
+    vi.mocked(get_recovery_methods).mockResolvedValue(methods(0) as never);
+    write_locked_sent_mail("account-1", 2);
+    await render();
+
+    expect(container.textContent).toContain("common.recover_data_title");
+    expect(recover_button()).toBeDefined();
+  });
+
+  it("shows the row once sent mail is found locked after loading", async () => {
+    vi.mocked(get_recovery_methods).mockResolvedValue(methods(0) as never);
+    await render();
+
+    expect(recover_button()).toBeUndefined();
+
+    await act(async () => {
+      write_locked_sent_mail("account-1", 1);
+    });
+
     expect(recover_button()).toBeDefined();
   });
 });

@@ -60,6 +60,8 @@ import { use_i18n } from "@/lib/i18n/context";
 import { use_date_format } from "@/hooks/use_date_format";
 import { use_preferences } from "@/contexts/preferences_context";
 import { use_auth } from "@/contexts/auth_context";
+import { is_inline_sentinel } from "@/services/account_data_conversion";
+import { note_password_sealed_failure } from "@/services/locked_sent_mail_store";
 import {
   type ThreadMessagesListRef,
   type ThreadExpandState,
@@ -272,6 +274,9 @@ export function use_email_viewer({
   const { format_email_detail } = use_date_format();
   const { preferences } = use_preferences();
   const { user } = use_auth();
+  const account_id_ref = useRef<string | null>(null);
+
+  account_id_ref.current = user?.id ?? null;
   const { is_feature_locked } = use_plan_limits();
   const [email, set_email] = useState<DecryptedEmail | null>(null);
   const [mail_item, set_mail_item] = useState<MailItem | null>(null);
@@ -867,6 +872,9 @@ export function use_email_viewer({
         const outcome = settle_decrypt_failure(item.id, readiness_before);
 
         if (outcome === "pending") return;
+        if (is_inline_sentinel(item.envelope_nonce)) {
+          note_password_sealed_failure(account_id_ref.current);
+        }
         if (!cancelled && !reloading_same_email) {
           set_error(t("common.failed_to_decrypt_email"));
           set_decrypt_failure({
