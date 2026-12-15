@@ -20,7 +20,15 @@
 //
 import type { EncryptedVault } from "@/services/crypto/key_manager";
 
-import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  vi,
+} from "vitest";
 import * as openpgp from "openpgp";
 
 const h = vi.hoisted(() => ({
@@ -150,6 +158,7 @@ let first_owner: OwnerKey;
 let later_owner: OwnerKey;
 let first_keys: Keys;
 let later_keys: Keys;
+let third_keys: Keys;
 
 async function make_owner(): Promise<OwnerKey> {
   return openpgp.generateKey({
@@ -161,7 +170,12 @@ async function make_owner(): Promise<OwnerKey> {
   });
 }
 
+function advance_clock(): void {
+  vi.setSystemTime(Date.now() + 2000);
+}
+
 async function publish(owner: OwnerKey, keys: Keys): Promise<void> {
+  advance_clock();
   h.owner = owner.publicKey;
   h.bundle = {
     kem_identity_key: keys.identity_public,
@@ -217,11 +231,17 @@ beforeAll(async () => {
   } as unknown as EncryptedVault;
   first_keys = (await generate_ratchet_keys())!;
   later_keys = (await generate_ratchet_keys())!;
+  third_keys = (await generate_ratchet_keys())!;
   first_owner = await make_owner();
   later_owner = await make_owner();
 }, 30000);
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
   h.vault = sender_vault;
   h.bundle = null;
   h.address_bundle = null;
@@ -302,7 +322,9 @@ describe("contact whose identity was saved before any owner key", () => {
 async function publish_address_entry(
   owner: OwnerKey,
   keys: Keys,
+  previous: Keys[] = [],
 ): Promise<string> {
+  advance_clock();
   const entry = sign_address_entry(
     {
       identity_key: "",
@@ -313,6 +335,12 @@ async function publish_address_entry(
       ratchet_pq_identity_key: keys.pq_identity_secret,
       ratchet_pq_identity_public: keys.pq_identity_public,
       ratchet_pq_identity_seed: keys.pq_identity_seed,
+      ratchet_previous_keys: previous.map((earlier) => ({
+        ratchet_identity_key: earlier.identity_jwk,
+        ratchet_identity_public: earlier.identity_public,
+        ratchet_signed_prekey: earlier.signed_prekey_jwk,
+        ratchet_signed_prekey_public: earlier.signed_prekey_public,
+      })),
     } as unknown as EncryptedVault,
     CONTACT,
   )!;
@@ -355,7 +383,9 @@ describe("contact published with an address entry", () => {
     expect(await saved_identity()).toBe(await fingerprint_of(first));
     expect(await lookup_owner_key_pin(CONTACT)).not.toHaveProperty("late");
 
-    const later = await publish_address_entry(first_owner, later_keys);
+    const later = await publish_address_entry(first_owner, later_keys, [
+      first_keys,
+    ]);
 
     expect(await resolve_recipient_bundle("contact", CONTACT)).toMatchObject({
       scoped: true,
@@ -453,7 +483,7 @@ describe("pins saved by an earlier version", () => {
       expect(await send("one")).not.toBeNull();
       expect((await stored_owner_pin())?.saved_late).toBe(false);
 
-      await publish(later_owner, first_keys);
+      await publish(later_owner, third_keys);
       expect(await send("two")).not.toBeNull();
     },
   );

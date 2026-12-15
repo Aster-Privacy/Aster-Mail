@@ -44,7 +44,7 @@ export async function verify_prekey_signature(
   );
 }
 
-async function verify_prekey_signature_time(
+export async function verify_prekey_signature_time(
   prekey_public: string,
   signature: string,
   identity_public_key: string,

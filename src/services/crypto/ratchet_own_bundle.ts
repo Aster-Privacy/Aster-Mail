@@ -104,6 +104,9 @@ async function refresh_own_identity_pins(
       bundle.kem_identity_key,
       own.public_key,
       bundle,
+      false,
+      false,
+      verification.signed_at ?? null,
     );
 
   return {

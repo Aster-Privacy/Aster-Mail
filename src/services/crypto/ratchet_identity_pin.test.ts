@@ -100,6 +100,17 @@ import {
 
 const KEY_A = btoa("identity-key-aaaaaaaaaaaaaaaaaaaaaaaa");
 const KEY_B = btoa("identity-key-bbbbbbbbbbbbbbbbbbbbbbbb");
+const rotate_to = (pin_id: string, key: string) =>
+  check_and_pin_identity(
+    pin_id,
+    key,
+    true,
+    false,
+    false,
+    null,
+    false,
+    Date.now() + 1000,
+  );
 const ACCEPTED_BUNDLE = {
   kem_identity_key: KEY_A,
   signed_prekey: "signed-prekey",
@@ -166,14 +177,14 @@ describe("ratchet identity pin", () => {
   it("accepts a verified rotation of a verified pin and re-pins", async () => {
     await check_and_pin_identity("alice", KEY_A, true);
 
-    expect(await check_and_pin_identity("alice", KEY_B, true)).toBe("rotated");
+    expect(await rotate_to("alice", KEY_B)).toBe("rotated");
     expect(await check_and_pin_identity("alice", KEY_B, true)).toBe("ok");
   });
 
   it("accepts a verified rotation of an unverified pin", async () => {
     await check_and_pin_identity("alice", KEY_A);
 
-    expect(await check_and_pin_identity("alice", KEY_B, true)).toBe("rotated");
+    expect(await rotate_to("alice", KEY_B)).toBe("rotated");
     expect(await check_and_pin_identity("alice", KEY_B)).toBe("ok");
   });
 
@@ -223,7 +234,7 @@ describe("ratchet identity pin", () => {
 
     expect(await get_identity_change("alice")).toBeNull();
     expect((await get_identity_pin_record("alice"))?.rotated).toBe(false);
-    expect(await check_and_pin_identity("alice", KEY_B, true)).toBe("rotated");
+    expect(await rotate_to("alice", KEY_B)).toBe("rotated");
     expect((await get_identity_pin_record("alice"))?.rotated).toBe(true);
 
     const change = await get_identity_change("alice");
@@ -243,7 +254,7 @@ describe("ratchet identity pin", () => {
 
   it("clears the key change once the sender acknowledges it", async () => {
     await check_and_pin_identity("alice", KEY_A, true);
-    await check_and_pin_identity("alice", KEY_B, true);
+    await rotate_to("alice", KEY_B);
 
     await acknowledge_identity_change("alice");
 

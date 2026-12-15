@@ -69,6 +69,7 @@ export interface DirectoryVerdict {
   trust: DirectoryTrust;
   owner_pin?: OwnerKeyPinStatus;
   owner_public_key?: string;
+  signed_at?: number | null;
 }
 
 export interface ResolvedDirectoryEntry<
@@ -434,7 +435,12 @@ async function classify_scoped_entry(
   const bound = owner_pin === "ok" || owner_pin === "first";
   const verdict = (trust: DirectoryTrust): DirectoryVerdict =>
     bound && owner
-      ? { trust, owner_pin, owner_public_key: owner.owner_public_key }
+      ? {
+          trust,
+          owner_pin,
+          owner_public_key: owner.owner_public_key,
+          signed_at: owner.signed_at,
+        }
       : { trust };
 
   if (pin === null) {

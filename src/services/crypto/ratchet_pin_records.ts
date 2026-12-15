@@ -28,6 +28,7 @@ import {
   type ContactRead,
   type ContactSlot,
 } from "./contact_entries";
+import { retired_field } from "./retired_identity_keys";
 
 export interface StoredOwnerKeyPin {
   fingerprint: string;
@@ -51,6 +52,12 @@ export interface StoredIdentityPin {
   address_rooted?: boolean;
   signed_at?: number;
   keys_digest?: string;
+  retired?: string[];
+  confirmed?: true;
+}
+
+export function confirmed_field(confirmed: boolean): { confirmed?: true } {
+  return confirmed ? { confirmed: true } : {};
 }
 
 export function rooted_field(address_rooted: boolean): { address_rooted?: true } {
@@ -180,6 +187,8 @@ export function merge_identity_pins(
       right.keys_digest ?? null,
       right.signed_at ?? null,
     ),
+    ...retired_field(left.fingerprint, left.retired, right.retired),
+    ...confirmed_field(Boolean(left.confirmed) || Boolean(right.confirmed)),
     ...(left.missing_accepted_at && right.missing_accepted_at
       ? {
           missing_accepted_at: Math.max(
@@ -273,6 +282,19 @@ export function is_rolled_back_bundle(
     existing.keys_digest !== undefined &&
     existing.keys_digest !== keys_digest &&
     is_signed_before_pin(existing.signed_at, signed_at)
+  );
+}
+
+export function is_signed_after_pin(
+  existing: StoredIdentityPin,
+  signed_at: number | null,
+): boolean {
+  const reference = existing.signed_at ?? existing.pinned_at;
+
+  return (
+    signed_at !== null &&
+    typeof reference === "number" &&
+    signed_at > Math.min(reference, Date.now())
   );
 }
 

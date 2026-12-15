@@ -49,6 +49,7 @@ const h = vi.hoisted(() => ({
   owner_key: "",
   served_owner: null as string | null,
   entry_signers: new Map<string, string>(),
+  entry_signed_at: new Map<string, number>(),
 }));
 
 vi.mock("@/services/crypto/address_entry_owner_binding", () => ({
@@ -81,6 +82,7 @@ vi.mock("@/services/crypto/address_entry_owner_binding", () => ({
           false,
         ),
         owner_public_key: owner,
+        signed_at: h.entry_signed_at.get(entry.kem_identity_key) ?? null,
       };
     },
   ),
@@ -422,6 +424,7 @@ describe("per-address key directory entries", () => {
     h.owner_key = genuine_owner;
     h.served_owner = null;
     h.entry_signers.clear();
+    h.entry_signed_at.clear();
     sender_store.clear();
     reader_store.clear();
     reset_vault_refresh_state();
@@ -775,6 +778,10 @@ describe("per-address key directory entries", () => {
     const entry = serve_entry(HELP_EMAIL, vault, true);
 
     h.entry_signers.set(entry.kem_identity_key, owner);
+    h.entry_signed_at.set(
+      entry.kem_identity_key,
+      Date.now() + 1000 + h.entry_signed_at.size,
+    );
     clear_address_identity_directory_state();
 
     return entry;
@@ -815,7 +822,18 @@ describe("per-address key directory entries", () => {
 
     await send(sender_vault, PRIMARY_EMAIL, HELP_EMAIL, "before", true);
 
-    const rotated_vault = make_vault((await generate_ratchet_keys())!);
+    const rotated_vault = {
+      ...make_vault((await generate_ratchet_keys())!),
+      ratchet_previous_keys: [
+        {
+          ratchet_identity_key: reader_vault.ratchet_identity_key,
+          ratchet_identity_public: reader_vault.ratchet_identity_public,
+          ratchet_signed_prekey: reader_vault.ratchet_signed_prekey,
+          ratchet_signed_prekey_public:
+            reader_vault.ratchet_signed_prekey_public,
+        },
+      ],
+    } as unknown as EncryptedVault;
     const rotated = serve_owner_signed_entry(rotated_vault, genuine_owner);
     const resolved = await resolve_help();
 

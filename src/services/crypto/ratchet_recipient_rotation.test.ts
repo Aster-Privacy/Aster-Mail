@@ -34,6 +34,7 @@ const h = vi.hoisted(() => ({
   owner_status: "ok" as "ok" | "changed",
   owner_checks: [] as Array<string | undefined>,
   lookup_status: undefined as number | undefined,
+  signings: 0,
   bundle_verification: {
     verdict: "verified" as "verified" | "legacy",
     format: "v2" as "v1" | "v2",
@@ -45,7 +46,10 @@ vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/key_manager_pgp")
   >()),
-  verify_ratchet_prekey_bundle_detailed: async () => h.bundle_verification,
+  verify_ratchet_prekey_bundle_detailed: async () => ({
+    ...h.bundle_verification,
+    signed_at: Date.now() + 1000 + ++h.signings,
+  }),
 }));
 
 vi.mock("@/services/api/keys", async (import_original) => ({

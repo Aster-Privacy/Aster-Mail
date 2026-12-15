@@ -104,9 +104,10 @@ describe("ratchet identity pin signing time", () => {
     expect(await stored_signed_at("dana")).toBe(T0 + 24 * HOUR_MS);
   });
 
-  it("accepts a newer rotation and a small clock skew", async () => {
+  it("accepts only a rotation signed after the pinned identity", async () => {
     await pin("erin", KEY_A, T0);
-    expect(await pin("erin", KEY_B, T0 - 30 * 60 * 1000)).toBe("rotated");
+    expect(await pin("erin", KEY_B, T0 - 30 * 60 * 1000)).toBe("drift");
+    expect(await pin("erin", KEY_B, T0)).toBe("drift");
     expect(await pin("erin", KEY_C, T0 + HOUR_MS)).toBe("rotated");
     expect(await stored_signed_at("erin")).toBe(T0 + HOUR_MS);
   });
@@ -117,13 +118,15 @@ describe("ratchet identity pin signing time", () => {
     expect(await stored_signed_at("finn")).toBe(T0 + HOUR_MS);
   });
 
-  it("rotates without a signing time only until one is pinned", async () => {
+  it("needs a signing time after the pin date to move a pin that has none", async () => {
     await pin("gale", KEY_A, null);
     expect(await stored_signed_at("gale")).toBeUndefined();
-    expect(await pin("gale", KEY_C, null)).toBe("rotated");
-    expect(await pin("gale", KEY_B, T0)).toBe("rotated");
+    const signed_after_pin = Date.now() + 1000;
+
+    expect(await pin("gale", KEY_C, null)).toBe("drift");
+    expect(await pin("gale", KEY_B, signed_after_pin)).toBe("rotated");
     expect(await pin("gale", KEY_A, null)).toBe("drift");
-    expect(await stored_signed_at("gale")).toBe(T0);
+    expect(await stored_signed_at("gale")).toBe(signed_after_pin);
   });
 
   it("still accepts an endorsed rotation that carries no signing time", async () => {
@@ -152,6 +155,6 @@ describe("ratchet identity pin signing time", () => {
       ...stored,
       signed_at: Date.now() + 365 * 24 * HOUR_MS,
     });
-    expect(await pin("hale", KEY_B, Date.now())).toBe("rotated");
+    expect(await pin("hale", KEY_B, Date.now() + 1000)).toBe("rotated");
   });
 });

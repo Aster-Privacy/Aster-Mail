@@ -244,9 +244,18 @@ describe("sender identity authentication", () => {
   it("does not treat a pin moved by a later send as a known key", async () => {
     await check_and_pin_identity(SENDER, CURRENT_KEY);
 
-    expect(await check_and_pin_identity(SENDER, OTHER_KEY, true)).toBe(
-      "rotated",
-    );
+    expect(
+      await check_and_pin_identity(
+        SENDER,
+        OTHER_KEY,
+        true,
+        false,
+        false,
+        null,
+        false,
+        Date.now() + 1000,
+      ),
+    ).toBe("rotated");
 
     h.current_identity = OTHER_KEY;
 
