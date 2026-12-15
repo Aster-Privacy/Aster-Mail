@@ -25,6 +25,7 @@ import { Button, Tooltip } from "@aster/ui";
 import { show_toast } from "@/components/toast/simple_toast";
 import { gift_campaign_plan_codes } from "@/components/upgrade/gift_plan_picker";
 import { use_preferences } from "@/contexts/preferences_context";
+import { use_in_app_offers_enabled } from "@/hooks/use_offer_preferences";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
 import { use_i18n } from "@/lib/i18n/context";
 import { show_special_offer } from "@/stores/special_offer_store";
@@ -37,8 +38,9 @@ export function is_gift_button_visible(
   > | null,
   plan_code: string | null,
   is_dismissed: boolean,
+  offers_enabled: boolean | null,
 ): boolean {
-  if (is_dismissed) return false;
+  if (is_dismissed || offers_enabled !== true) return false;
   if (plan_code === null || plan_code === "free") return false;
 
   return gift_campaign_plan_codes(status).length > 0;
@@ -48,13 +50,17 @@ export function GiftTopBarButton() {
   const { t } = use_i18n();
   const { plan_code } = use_plan_limits();
   const { status } = use_special_offer_status();
-  const { preferences, update_preference } = use_preferences();
+  const { preferences, update_preference, has_loaded_from_server } =
+    use_preferences();
+  const offers_enabled = use_in_app_offers_enabled();
 
   if (
+    !has_loaded_from_server ||
     !is_gift_button_visible(
       status,
       plan_code,
       preferences.gift_button_dismissed,
+      offers_enabled,
     )
   ) {
     return null;

@@ -718,4 +718,43 @@ describe("SpecialOfferModal gifts", () => {
     );
     expect(get_special_offer_snapshot().is_open).toBe(false);
   });
+
+  it.each([
+    ["gifts turn off", { ...GIFT_STATUS, gifts_enabled: false, gift_plan_codes: [] }],
+    ["the status is gone", null],
+  ])(
+    "never turns a paid user's gift pop-up into the free offer when %s",
+    async (_label, next_status) => {
+      const toast_module = await import("@/components/toast/simple_toast");
+      const status_module = await import("@/stores/special_offer_status");
+      const toast = vi.mocked(toast_module.show_toast);
+      const dismissed = vi.mocked(status_module.record_special_offer_dismissed);
+
+      toast.mockClear();
+      dismissed.mockClear();
+      h.plan_code = "nova";
+      h.status = { status: GIFT_STATUS, is_loaded: true };
+      await open_then_mount();
+
+      h.status = {
+        status: next_status as Partial<SpecialOfferStatus> | null,
+        is_loaded: true,
+      };
+      await act(async () => {
+        root.render(<SpecialOfferModal />);
+      });
+
+      const text = document.body.textContent ?? "";
+
+      expect(text).not.toContain("settings.special_offer_dismiss");
+      expect(text).not.toContain("settings.special_offer_cta");
+      expect(get_special_offer_snapshot().is_open).toBe(false);
+      expect(toast).toHaveBeenCalledWith(
+        "settings.gift_buy_unavailable",
+        "error",
+        4000,
+      );
+      expect(dismissed).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -179,4 +179,51 @@ describe("GiftsPage", () => {
 
     expect(h.open_gift_checkout).toHaveBeenCalledWith("star", 12);
   });
+
+  it("shows the pending gift after checkout and then the real one", async () => {
+    const gifts_module = await import("@/services/api/gifts");
+    const list = vi.mocked(gifts_module.list_gifts);
+    const ready_gift: GiftSummary = {
+      id: "g2",
+      code: "EF56GH78",
+      plan_code: "nova",
+      status: "ready",
+      created_at: "2026-12-15T10:00:00Z",
+      redeemed_at: null,
+      link: "https://example.com/gift/EF56GH78",
+      term_months: 12,
+    };
+
+    vi.useFakeTimers();
+    try {
+      list.mockClear();
+      container = document.createElement("div");
+      document.body.appendChild(container);
+      root = createRoot(container);
+
+      await act(async () => {
+        root.render(
+          <MemoryRouter initialEntries={["/gifts?session_id=cs_test_1"]}>
+            <GiftsPage />
+          </MemoryRouter>,
+        );
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+      expect(container.textContent).toContain("settings.gift_history_title");
+      expect(container.textContent).toContain("settings.gift_pending");
+
+      h.gifts = [ready_gift];
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3000);
+      });
+
+      expect(container.textContent).not.toContain("settings.gift_pending");
+      expect(container.textContent).toContain("settings.gift_copy_link");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

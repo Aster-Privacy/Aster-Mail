@@ -33,6 +33,8 @@ const h = vi.hoisted(() => ({
   plan_code: "nova" as string | null,
   status: null as Partial<SpecialOfferStatus> | null,
   preferences: { gift_button_dismissed: false },
+  has_loaded_from_server: true,
+  offers_enabled: true as boolean | null,
   show_special_offer: vi.fn(),
 }));
 
@@ -47,6 +49,10 @@ vi.mock("@aster/ui", () => ({
 
 vi.mock("@/lib/i18n/context", () => ({
   use_i18n: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock("@/hooks/use_offer_preferences", () => ({
+  use_in_app_offers_enabled: () => h.offers_enabled,
 }));
 
 vi.mock("@/hooks/use_plan_limits", () => ({
@@ -68,6 +74,7 @@ vi.mock("@/components/toast/simple_toast", () => ({
 vi.mock("@/contexts/preferences_context", () => ({
   use_preferences: () => ({
     preferences: h.preferences,
+    has_loaded_from_server: h.has_loaded_from_server,
     update_preference: (key: "gift_button_dismissed", value: boolean) => {
       h.preferences = { ...h.preferences, [key]: value };
     },
@@ -104,18 +111,19 @@ function find_button(text: string): HTMLButtonElement | undefined {
 
 describe("is_gift_button_visible", () => {
   it("shows for a paid user while gifts run", () => {
-    expect(is_gift_button_visible(GIFT_STATUS, "nova", false)).toBe(true);
+    expect(is_gift_button_visible(GIFT_STATUS, "nova", false, true)).toBe(true);
   });
 
   it("stays hidden for free users, after dismissal, or without gifts", () => {
-    expect(is_gift_button_visible(GIFT_STATUS, "free", false)).toBe(false);
-    expect(is_gift_button_visible(GIFT_STATUS, null, false)).toBe(false);
-    expect(is_gift_button_visible(GIFT_STATUS, "nova", true)).toBe(false);
+    expect(is_gift_button_visible(GIFT_STATUS, "free", false, true)).toBe(false);
+    expect(is_gift_button_visible(GIFT_STATUS, null, false, true)).toBe(false);
+    expect(is_gift_button_visible(GIFT_STATUS, "nova", true, true)).toBe(false);
     expect(
       is_gift_button_visible(
         { ...GIFT_STATUS, gifts_enabled: false },
         "nova",
         false,
+        true,
       ),
     ).toBe(false);
     expect(
@@ -123,6 +131,7 @@ describe("is_gift_button_visible", () => {
         { ...GIFT_STATUS, gift_percent_off: 0 },
         "nova",
         false,
+        true,
       ),
     ).toBe(false);
     expect(
@@ -130,9 +139,19 @@ describe("is_gift_button_visible", () => {
         { ...GIFT_STATUS, gift_plan_codes: [] },
         "nova",
         false,
+        true,
       ),
     ).toBe(false);
-    expect(is_gift_button_visible(null, "nova", false)).toBe(false);
+    expect(is_gift_button_visible(null, "nova", false, true)).toBe(false);
+  });
+
+  it("stays hidden when in-app offers are off or unknown", () => {
+    expect(is_gift_button_visible(GIFT_STATUS, "nova", false, false)).toBe(
+      false,
+    );
+    expect(is_gift_button_visible(GIFT_STATUS, "nova", false, null)).toBe(
+      false,
+    );
   });
 });
 
@@ -141,6 +160,8 @@ describe("GiftTopBarButton", () => {
     h.plan_code = "nova";
     h.status = GIFT_STATUS;
     h.preferences = { gift_button_dismissed: false };
+    h.has_loaded_from_server = true;
+    h.offers_enabled = true;
     h.show_special_offer.mockClear();
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -176,6 +197,27 @@ describe("GiftTopBarButton", () => {
     expect(h.preferences.gift_button_dismissed).toBe(true);
     expect(find_button("settings.gift_buy_title")).toBeUndefined();
     expect(container.textContent).toBe("");
+  });
+
+  it("does not render for a user who turned off in-app offers", async () => {
+    h.offers_enabled = false;
+    await render_button();
+
+    expect(container.textContent).toBe("");
+    expect(find_button("settings.gift_buy_title")).toBeUndefined();
+  });
+
+  it("waits for saved preferences before it renders", async () => {
+    h.has_loaded_from_server = false;
+    await render_button();
+
+    expect(container.textContent).toBe("");
+    expect(find_button("settings.gift_buy_title")).toBeUndefined();
+
+    h.has_loaded_from_server = true;
+    await render_button();
+
+    expect(find_button("settings.gift_buy_title")).toBeDefined();
   });
 
   it("does not render for a free user", async () => {

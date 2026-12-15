@@ -171,6 +171,7 @@ export function SpecialOfferModal() {
   const [is_starting_checkout, set_is_starting_checkout] = useState(false);
   const [is_why_open, set_is_why_open] = useState(false);
   const [mode, set_mode] = useState<offer_mode>("self");
+  const [opened_as_gift, set_opened_as_gift] = useState<boolean | null>(null);
   const { update_preference } = use_preferences();
   const [is_starting_gift, set_is_starting_gift] = useState(false);
   const starting_gift_ref = useRef(false);
@@ -200,6 +201,8 @@ export function SpecialOfferModal() {
   const gift_plan_codes =
     is_holiday || is_paid ? gift_campaign_plan_codes(status) : [];
   const gift_selection = use_gift_selection(gift_plan_codes);
+  const can_gift = gift_plan_codes.length > 0;
+  const is_gift_only = opened_as_gift ?? (is_paid && can_gift);
   const reset_gift_selection = gift_selection.reset;
   const plan_codes = useMemo(() => offer_plan_codes(status), [status]);
   const default_plan_code =
@@ -276,6 +279,7 @@ export function SpecialOfferModal() {
       set_is_hero_loaded(false);
       set_is_why_open(false);
       set_mode("self");
+      set_opened_as_gift(null);
       reset_gift_selection();
 
       return;
@@ -292,6 +296,19 @@ export function SpecialOfferModal() {
     set_plan_choice(null);
     set_interval(null);
   }, [is_open, reset_gift_selection]);
+
+  useEffect(() => {
+    if (!is_open || opened_as_gift !== null) return;
+
+    set_opened_as_gift(is_gift_only);
+  }, [is_open, opened_as_gift, is_gift_only]);
+
+  useEffect(() => {
+    if (!is_open || !is_gift_only || can_gift) return;
+
+    show_toast(t("settings.gift_buy_unavailable"), "error", 4000);
+    close_special_offer();
+  }, [is_open, is_gift_only, can_gift, t]);
 
   useEffect(() => {
     set_plan_choice(null);
@@ -344,9 +361,7 @@ export function SpecialOfferModal() {
   const is_seasonal = is_black_friday || is_holiday;
   const fallback_copy = special_offer_copy(status);
   const gift_percent_off = status?.gift_percent_off ?? 0;
-  const can_gift = gift_plan_codes.length > 0;
-  const is_gift_only = is_paid && can_gift;
-  const is_gift_mode = can_gift && (is_gift_only || mode === "gift");
+  const is_gift_mode = is_gift_only || (can_gift && mode === "gift");
   const show_holiday_hero = is_holiday || is_gift_only;
   const gift_term = gift_selection.term;
   const gift_term_label = t(gift_term_label_key(gift_term));

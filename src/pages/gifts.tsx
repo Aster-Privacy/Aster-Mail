@@ -222,6 +222,9 @@ export default function GiftsPage() {
   const session_id = search_params.get("session_id");
   const was_cancelled = search_params.get("gift") === "cancelled";
   const handled_return_ref = useRef(false);
+  const [is_awaiting_new_gift, set_is_awaiting_new_gift] = useState(
+    () => !!session_id,
+  );
 
   const fetch_gifts = useCallback(async () => {
     const response = await list_gifts();
@@ -234,6 +237,7 @@ export default function GiftsPage() {
     if (!session_id && !was_cancelled) return;
 
     handled_return_ref.current = true;
+    if (session_id) set_is_awaiting_new_gift(true);
     show_toast(
       t(
         session_id
@@ -249,7 +253,7 @@ export default function GiftsPage() {
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const expect_new = !!session_id;
+    const expect_new = is_awaiting_new_gift;
     let attempts = 0;
 
     const run = async () => {
@@ -275,7 +279,7 @@ export default function GiftsPage() {
       active = false;
       if (timer) clearTimeout(timer);
     };
-  }, [fetch_gifts, reload_count, session_id]);
+  }, [fetch_gifts, reload_count, is_awaiting_new_gift]);
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-surf-primary">
@@ -301,12 +305,13 @@ export default function GiftsPage() {
             />
           </section>
         )}
-        {load.state === "loading" && session_id && (
+        {load.state === "loading" && is_awaiting_new_gift && (
           <div className="mt-10 flex justify-center">
             <Spinner />
           </div>
         )}
-        {load.state === "ready" && (load.gifts.length > 0 || session_id) && (
+        {load.state === "ready" &&
+          (load.gifts.length > 0 || is_awaiting_new_gift) && (
           <IslandSection
             className="mt-12"
             description={t("settings.gift_page_body")}
