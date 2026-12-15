@@ -13148,6 +13148,7 @@ export const pt_br = {
     switches_paused_until: "Os pedidos de aprovação estão pausados até {{time}} por causa de solicitações recusadas repetidamente.",
     switches_recovery_wait_pending: "A espera de recuperação começa a proteger a recuperação da conta quando o período de espera terminar.",
     switches_no_rescue_code: "Sua conta não tem código de resgate. Sem ele, você não consegue voltar a entrar se perder todos os dispositivos de aprovação.",
+    switches_single_approver: "Apenas um dispositivo pode aprovar entradas. Se você perdê-lo, vai precisar do seu código de resgate para voltar a entrar. Para manter o acesso à sua conta, adicione um segundo dispositivo de aprovação e guarde seu código de resgate em um lugar seguro.",
     rescue_row_title: "Código de resgate",
     rescue_row_body: "Crie um novo código se você perdeu o seu ou acha que outra pessoa o viu.",
     rescue_rotate_button: "Criar novo código",

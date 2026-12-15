@@ -12953,6 +12953,7 @@ export const tr = {
     switches_paused_until: "Tekrarlanan reddedilmiş istekler nedeniyle onay istemleri {{time}} saatine kadar duraklatıldı.",
     switches_recovery_wait_pending: "Kurtarma beklemesi, bekleme süresi sona erdikten sonra hesap kurtarmayı korumaya başlar.",
     switches_no_rescue_code: "Hesabınızın kurtarma kodu yok. Kod olmadan, onaylayan cihazlarınızın tümünü kaybederseniz hesabınıza geri giremezsiniz.",
+    switches_single_approver: "Oturum açma işlemlerini yalnızca bir cihaz onaylayabilir. Bu cihazı kaybederseniz hesabınıza geri girmek için kurtarma kodunuza ihtiyacınız olur. Hesabınıza erişimi korumak için onaylayan ikinci bir cihaz ekleyin ve kurtarma kodunuzu güvenli bir yerde saklayın.",
     rescue_row_title: "Kurtarma kodu",
     rescue_row_body: "Kodunuzu kaybettiyseniz veya başka birinin gördüğünü düşünüyorsanız yeni bir kod oluşturun.",
     rescue_rotate_button: "Yeni kod oluştur",

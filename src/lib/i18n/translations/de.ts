@@ -13259,6 +13259,7 @@ export const de = {
     switches_paused_until: "Bestätigungsanfragen sind wegen wiederholt abgelehnter Anfragen bis {{time}} pausiert.",
     switches_recovery_wait_pending: "Die Wartezeit schützt die Kontowiederherstellung, sobald die Wartefrist abgelaufen ist.",
     switches_no_rescue_code: "Dein Konto hat keinen Rettungscode. Ohne ihn kommst du nicht mehr hinein, wenn du alle bestätigenden Geräte verlierst.",
+    switches_single_approver: "Nur ein Gerät kann Anmeldungen bestätigen. Wenn du es verlierst, brauchst du deinen Rettungscode, um wieder hineinzukommen. Damit du den Zugriff auf dein Konto behältst, füge ein zweites bestätigendes Gerät hinzu und bewahre deinen Rettungscode an einem sicheren Ort auf.",
     rescue_row_title: "Rettungscode",
     rescue_row_body: "Erstelle einen neuen Code, wenn du deinen verloren hast oder glaubst, dass jemand anderes ihn gesehen hat.",
     rescue_rotate_button: "Neuen Code erstellen",

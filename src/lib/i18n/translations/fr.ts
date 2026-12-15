@@ -13246,6 +13246,7 @@ export const fr = {
     switches_paused_until: "Les demandes d'approbation sont en pause jusqu'à {{time}} en raison de refus répétés.",
     switches_recovery_wait_pending: "Le délai de récupération protégera la récupération du compte à la fin de la période d'attente.",
     switches_no_rescue_code: "Votre compte n'a pas de code de secours. Sans lui, vous ne pourrez plus y accéder si vous perdez tous vos appareils d'approbation.",
+    switches_single_approver: "Un seul appareil peut approuver les connexions. Si vous le perdez, vous aurez besoin de votre code de secours pour revenir dans votre compte. Pour garder l'accès à votre compte, ajoutez un deuxième appareil d'approbation et conservez votre code de secours en lieu sûr.",
     rescue_row_title: "Code de secours",
     rescue_row_body: "Créez un nouveau code si vous avez perdu le vôtre ou pensez que quelqu'un d'autre l'a vu.",
     rescue_rotate_button: "Créer un nouveau code",

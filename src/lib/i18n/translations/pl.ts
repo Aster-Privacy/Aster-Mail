@@ -13330,6 +13330,7 @@ export const pl = {
     switches_paused_until: "Prośby o zatwierdzenie są wstrzymane do {{time}} z powodu powtarzających się odrzuconych prób.",
     switches_recovery_wait_pending: "Oczekiwanie przy odzyskiwaniu zacznie chronić konto po zakończeniu okresu oczekiwania.",
     switches_no_rescue_code: "Twoje konto nie ma kodu ratunkowego. Bez niego nie odzyskasz dostępu, jeśli stracisz wszystkie zatwierdzające urządzenia.",
+    switches_single_approver: "Tylko jedno urządzenie może zatwierdzać logowania. Jeśli je zgubisz, do odzyskania dostępu będziesz potrzebować kodu ratunkowego. Aby zachować dostęp do konta, dodaj drugie zatwierdzające urządzenie i przechowuj kod ratunkowy w bezpiecznym miejscu.",
     rescue_row_title: "Kod ratunkowy",
     rescue_row_body: "Utwórz nowy kod, jeśli zgubiłeś swój lub uważasz, że ktoś inny go widział.",
     rescue_rotate_button: "Utwórz nowy kod",
