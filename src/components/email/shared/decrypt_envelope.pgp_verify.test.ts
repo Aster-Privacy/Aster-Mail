@@ -21,6 +21,11 @@
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 import * as openpgp from "openpgp";
 
+vi.mock(
+  "@/services/crypto/own_address_lookup",
+  () => import("@/tests/own_address_lookup_stub"),
+);
+
 const h = vi.hoisted(() => ({
   vault: null as unknown,
   passphrase: "pgp verify passphrase" as string | null,

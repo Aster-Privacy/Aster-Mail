@@ -19,31 +19,50 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
 import { get_vault_account_epoch, is_vault_owned_by } from "./memory_key_store";
-import { adopt_own_key_vault, fetch_vault_for_own_keys } from "./vault_refresh";
+import { reset_own_address_lookup } from "./own_address_lookup";
+import {
+  adopt_own_key_vault_outcome,
+  fetch_vault_for_own_keys,
+  reset_own_key_fetch_state,
+} from "./vault_refresh";
 
 const MAX_REFRESH_ATTEMPTS = 16;
 
 const attempts = new Map<string, Promise<boolean>>();
+let attempts_epoch: number | null = null;
 
 export function reset_own_key_refresh_state(): void {
   attempts.clear();
+  attempts_epoch = null;
+  reset_own_key_fetch_state();
+  reset_own_address_lookup();
 }
 
 async function refresh_own_keys(epoch: number): Promise<{
   adopted: boolean;
-  answered: boolean;
+  settled: boolean;
 }> {
   try {
     const { answered, refreshed } = await fetch_vault_for_own_keys();
-    const adopted =
-      refreshed !== null &&
-      get_vault_account_epoch() === epoch &&
-      is_vault_owned_by(refreshed.user_id) &&
-      (await adopt_own_key_vault(refreshed));
 
-    return { adopted, answered };
+    if (!answered) return { adopted: false, settled: false };
+    if (!refreshed) return { adopted: false, settled: true };
+
+    if (
+      get_vault_account_epoch() !== epoch ||
+      !is_vault_owned_by(refreshed.user_id)
+    ) {
+      return { adopted: false, settled: false };
+    }
+
+    const outcome = await adopt_own_key_vault_outcome(refreshed);
+
+    return {
+      adopted: outcome === "adopted",
+      settled: outcome !== "interrupted",
+    };
   } catch {
-    return { adopted: false, answered: false };
+    return { adopted: false, settled: false };
   }
 }
 
@@ -51,13 +70,19 @@ export function refresh_own_keys_once(
   served_fingerprint: string,
 ): Promise<boolean> {
   const epoch = get_vault_account_epoch();
+
+  if (attempts_epoch !== epoch) {
+    attempts.clear();
+    attempts_epoch = epoch;
+  }
+
   const known = attempts.get(served_fingerprint);
 
   if (known) return known;
   if (attempts.size >= MAX_REFRESH_ATTEMPTS) return Promise.resolve(false);
 
   const attempt: Promise<boolean> = refresh_own_keys(epoch).then((result) => {
-    if (!result.answered && attempts.get(served_fingerprint) === attempt) {
+    if (!result.settled && attempts.get(served_fingerprint) === attempt) {
       attempts.delete(served_fingerprint);
     }
 

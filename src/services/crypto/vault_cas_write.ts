@@ -59,6 +59,13 @@ import { strip_retired_storage_keks } from "./retired_storage_keks";
 import { merge_mail_legacy_retired_marker } from "./mail_legacy_retirement";
 import { merge_folder_key_pins } from "./folder_kdf_pin";
 import {
+  CONFIRMED_OWN_ADDRESS_FIELD,
+  merge_confirmed_own_address_record,
+  merge_own_address_record,
+  OWN_ADDRESS_VAULT_FIELD,
+  type OwnAddressChanges,
+} from "./own_address_vault_merge";
+import {
   missing_same_key_texts,
   with_legacy_identity_texts,
 } from "./identity_key_materials";
@@ -149,6 +156,7 @@ export interface VaultWriteRequest {
   snapshot?: ServerVaultSnapshot;
   max_conflict_retries?: number;
   drop_legacy_keks?: string[];
+  own_address_changes?: OwnAddressChanges;
 }
 
 function without_dropped_keks(
@@ -299,6 +307,7 @@ export function merge_vault_for_write(
   base: EncryptedVault | null,
   next: EncryptedVault,
   owns_storage_key = false,
+  own_address_changes: OwnAddressChanges = {},
 ): EncryptedVault {
   const merged: VaultRecord = { ...(server as unknown as VaultRecord) };
   const next_record = next as unknown as VaultRecord;
@@ -315,7 +324,9 @@ export function merge_vault_for_write(
       key === RETIRED_STORAGE_HASHES_FIELD ||
       key === "lane_replay" ||
       key === "bootstrap_replay" ||
-      key === "delivery_log"
+      key === "delivery_log" ||
+      key === OWN_ADDRESS_VAULT_FIELD ||
+      key === CONFIRMED_OWN_ADDRESS_FIELD
     ) {
       continue;
     }
@@ -438,6 +449,26 @@ export function merge_vault_for_write(
   }
 
   keep_monotonic_fields(merged, server, next);
+
+  const own_addresses = merge_own_address_record(
+    server.proven_own_addresses,
+    base?.proven_own_addresses,
+    next.proven_own_addresses,
+    { removed: own_address_changes.removed },
+  );
+
+  if (own_addresses) merged.proven_own_addresses = own_addresses;
+  else delete merged.proven_own_addresses;
+
+  const confirmed = merge_confirmed_own_address_record(
+    server.confirmed_own_addresses,
+    base?.confirmed_own_addresses,
+    next.confirmed_own_addresses,
+    own_address_changes,
+  );
+
+  if (confirmed) merged.confirmed_own_addresses = confirmed;
+  else delete merged.confirmed_own_addresses;
 
   merged.vault_format = Math.max(
     server.vault_format ?? 1,
@@ -658,7 +689,11 @@ async function write_once(
   }
 
   if (server) {
-    const recovered = accept_recovered_vault(user_id, server, reported_recovery);
+    const recovered = accept_recovered_vault(
+      user_id,
+      server,
+      reported_recovery,
+    );
 
     if (!recovered && is_rolled_back_vault(user_id, server)) {
       return { status: "failed", error: VAULT_ROLLED_BACK };
@@ -686,6 +721,7 @@ async function write_once(
             base,
             request.next,
             request.owns_storage_key === true,
+            request.own_address_changes,
           )
         : request.next,
       request.drop_legacy_keks,

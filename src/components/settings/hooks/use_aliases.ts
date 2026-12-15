@@ -56,6 +56,12 @@ import {
 } from "@/services/api/domains";
 import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import {
+  begin_address_release,
+  release_deleted_alias,
+  release_deleted_domain,
+  release_deleted_domain_address,
+} from "@/services/crypto/own_address_release";
+import {
   custom_domain_skips_delete_wait,
   delete_eligible_at,
 } from "@/components/settings/aliases/alias_delete_wait";
@@ -657,9 +663,13 @@ export function use_aliases() {
     set_alias_delete_confirm({ is_open: false, id: null });
     set_alias_deleting_id(id);
     try {
+      const release = begin_address_release();
       const response = await delete_alias(id);
 
       if (!response.error) {
+        if (deleted_alias?.full_address) {
+          await release_deleted_alias(release, deleted_alias, aliases);
+        }
         set_aliases((prev) => {
           const updated = prev.filter((a) => a.id !== id);
 
@@ -732,6 +742,7 @@ export function use_aliases() {
     set_domain_addr_deleting_id(id);
     try {
       const addr = domain_addresses.find((a) => a.id === id);
+      const release = begin_address_release();
       const response = await delete_domain_address(
         domain_id,
         id,
@@ -739,6 +750,15 @@ export function use_aliases() {
       );
 
       if (!response.error) {
+        if (addr?.local_part) {
+          await release_deleted_domain_address(
+            release,
+            addr,
+            { id: domain_id, domain_name: addr.domain_name },
+            domain_addresses,
+            domains,
+          );
+        }
         set_domain_addresses((prev) => {
           const updated = prev.filter((a) => a.id !== id);
 
@@ -1003,9 +1023,19 @@ export function use_aliases() {
     set_domain_delete_confirm({ is_open: false, id: null });
     set_domain_deleting_id(id);
     try {
+      const deleted_domain = domains.find((d) => d.id === id);
+      const release = begin_address_release();
       const response = await delete_domain(id);
 
       if (!response.error) {
+        if (deleted_domain?.domain_name) {
+          await release_deleted_domain(
+            release,
+            deleted_domain,
+            domain_addresses,
+            domains,
+          );
+        }
         set_domains((prev) => {
           const updated = prev.filter((d) => d.id !== id);
 

@@ -27,6 +27,10 @@ import {
 } from "@/services/crypto/storage_write_key";
 import { zero_uint8_array } from "@/services/crypto/secure_memory";
 import { decrypt_aes_gcm_with_fallback } from "@/services/crypto/legacy_keks";
+import {
+  derive_reseal_mark_key,
+  marked_nonce,
+} from "@/services/crypto/reseal_mark";
 
 import { DecryptedEmailAlias, EmailAlias } from "./types";
 import { parse_websites_payload } from "./website";
@@ -148,6 +152,41 @@ export async function encrypt_alias_field(value: string): Promise<{
   const encoder = new TextEncoder();
   const plaintext = encoder.encode(value);
   const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: nonce },
+    key,
+    plaintext,
+  );
+
+  return {
+    encrypted: array_to_base64(new Uint8Array(ciphertext)),
+    nonce: array_to_base64(nonce),
+  };
+}
+
+export async function encrypt_resealed_alias_field(value: string): Promise<{
+  encrypted: string;
+  nonce: string;
+}> {
+  const key = await get_alias_encryption_key();
+  const raw_key = await load_storage_write_key_bytes();
+
+  if (!raw_key) {
+    throw new Error(
+      get_active_translations().errors.encryption_keys_unavailable,
+    );
+  }
+
+  let mark_key: CryptoKey;
+
+  try {
+    mark_key = await derive_reseal_mark_key(raw_key);
+  } finally {
+    zero_uint8_array(raw_key);
+  }
+
+  const plaintext = new TextEncoder().encode(value);
+  const nonce = await marked_nonce(mark_key, plaintext);
   const ciphertext = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv: nonce },
     key,
@@ -343,6 +382,7 @@ export async function decrypt_alias(
       delivery_folder_token: alias.delivery_folder_token ?? null,
       delivery_label_token: alias.delivery_label_token ?? null,
       decryption_failed: retained_local_part === "",
+      local_part_from_server: retained_local_part !== "",
       orphaned_by_key_rotation:
         retained_local_part === "" && (alias.orphaned_by_key_rotation ?? false),
       is_retained_primary: alias.is_retained_primary ?? false,

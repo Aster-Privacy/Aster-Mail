@@ -23,6 +23,11 @@ import type { EncryptedVault } from "@/services/crypto/key_manager";
 import * as openpgp from "openpgp";
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 
+vi.mock(
+  "@/services/crypto/own_address_lookup",
+  () => import("@/tests/own_address_lookup_stub"),
+);
+
 vi.mock("@/services/crypto/key_manager_pgp", async (import_original) => ({
   ...(await import_original<
     typeof import("@/services/crypto/key_manager_pgp")

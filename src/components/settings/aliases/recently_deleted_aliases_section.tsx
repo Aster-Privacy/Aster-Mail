@@ -47,6 +47,9 @@ import { app_locale, get_display_time_zone } from "@/utils/date_format";
 
 interface DecryptedDeletedAlias {
   id: string;
+  local_part: string;
+  domain: string;
+  alias_address_hash: string;
   full_address: string;
   display_name?: string;
   deleted_at: string;
@@ -131,6 +134,9 @@ export function RecentlyDeletedAliasesSection({
 
         return {
           id: row.id,
+          local_part,
+          domain: row.domain,
+          alias_address_hash: row.alias_address_hash,
           full_address: `${local_part}@${row.domain}`,
           display_name,
           deleted_at: row.deleted_at,
@@ -163,10 +169,12 @@ export function RecentlyDeletedAliasesSection({
   }, [load_deleted, refresh_signal]);
 
   const handle_restore = useCallback(
-    async (deleted_id: string) => {
+    async (deleted: DecryptedDeletedAlias) => {
+      const deleted_id = deleted.id;
+
       set_restoring_id(deleted_id);
       try {
-        const response = await restore_alias(deleted_id);
+        const response = await restore_alias(deleted);
 
         if (response.error) {
           show_toast(
@@ -336,7 +344,7 @@ export function RecentlyDeletedAliasesSection({
                         disabled={restoring_id === alias.id}
                         size="sm"
                         variant="depth"
-                        onClick={() => handle_restore(alias.id)}
+                        onClick={() => handle_restore(alias)}
                       >
                         <ArrowUturnLeftIcon
                           aria-hidden="true"

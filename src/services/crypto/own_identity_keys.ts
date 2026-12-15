@@ -82,14 +82,21 @@ export async function read_own_identity_keys(
 
 export async function is_known_own_address(address: string): Promise<boolean> {
   try {
-    const [{ canonical_address_form }, { own_address_forms }] =
-      await Promise.all([
-        import("./address_identity_entry"),
-        import("@/services/send_private_bcc"),
-      ]);
-    const form = canonical_address_form(address);
+    const { own_address_standing } = await import("./own_address_lookup");
 
-    return form !== "" && (await own_address_forms("")).has(form);
+    return (await own_address_standing(address)) !== "other";
+  } catch {
+    return true;
+  }
+}
+
+export async function is_repairable_own_address(
+  address: string,
+): Promise<boolean> {
+  try {
+    const { own_address_repairable } = await import("./own_address_lookup");
+
+    return await own_address_repairable(address);
   } catch {
     return false;
   }

@@ -21,8 +21,9 @@
 import { type EncryptedVault } from "./key_manager";
 import { verify_ratchet_prekey_bundle_detailed } from "./key_manager_pgp";
 import { get_vault_from_memory } from "./memory_key_store";
+import { refuse_unheld_own_address_key } from "./own_address_served_key";
 import {
-  is_known_own_address,
+  is_repairable_own_address,
   read_own_identity_keys,
 } from "./own_identity_keys";
 import { refresh_own_keys_once } from "./own_key_refresh";
@@ -94,7 +95,8 @@ async function refresh_own_identity_pins(
   }
 
   if (!pinned && (!served || pins.identity_fingerprint)) return verification;
-  if (!pinned && !(await is_known_own_address(pin_id))) return verification;
+  if (!pinned && !(await is_repairable_own_address(pin_id)))
+    return verification;
 
   if (pinned && commit)
     await trust_recipient_keys(
@@ -119,7 +121,12 @@ export async function settle_own_bundle(
   vault: EncryptedVault | null,
   commit = true,
 ): Promise<BundleVerification> {
-  if (!vault || !is_own_published_bundle(bundle, vault)) return verification;
+  if (!vault) return verification;
+
+  if (!is_own_published_bundle(bundle, vault)) {
+    return refuse_unheld_own_address_key(pin_id, verification, vault);
+  }
+
   if (!is_bundle_untrusted(verification)) return verification;
 
   return refresh_own_identity_pins(

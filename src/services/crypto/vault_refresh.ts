@@ -64,6 +64,15 @@ let adopted_encrypted_vault: string | null = null;
 let in_flight: Promise<RefreshedVault | null> | null = null;
 let own_key_failure_at = 0;
 let own_key_in_flight: Promise<ServedVault> | null = null;
+let own_key_epoch: number | null = null;
+
+export type OwnKeyAdoption = "adopted" | "settled" | "interrupted";
+
+export function reset_own_key_fetch_state(): void {
+  own_key_failure_at = 0;
+  own_key_in_flight = null;
+  own_key_epoch = null;
+}
 
 export function reset_vault_refresh_state(): void {
   last_success_at = 0;
@@ -71,8 +80,7 @@ export function reset_vault_refresh_state(): void {
   last_result = null;
   adopted_encrypted_vault = null;
   in_flight = null;
-  own_key_failure_at = 0;
-  own_key_in_flight = null;
+  reset_own_key_fetch_state();
 }
 
 export async function fetch_refreshed_vault(): Promise<RefreshedVault | null> {
@@ -205,6 +213,13 @@ async function open_vault_for_own_keys(): Promise<ServedVault> {
 }
 
 export function fetch_vault_for_own_keys(): Promise<ServedVault> {
+  const epoch = get_vault_account_epoch();
+
+  if (own_key_epoch !== epoch) {
+    reset_own_key_fetch_state();
+    own_key_epoch = epoch;
+  }
+
   if (own_key_in_flight) return own_key_in_flight;
 
   if (Date.now() - own_key_failure_at < FAILURE_RETRY_MS) {
@@ -212,8 +227,10 @@ export function fetch_vault_for_own_keys(): Promise<ServedVault> {
   }
 
   const request = open_vault_for_own_keys().then((served) => {
-    if (!served.answered) own_key_failure_at = Date.now();
-    if (own_key_in_flight === request) own_key_in_flight = null;
+    if (own_key_in_flight === request) {
+      if (!served.answered) own_key_failure_at = Date.now();
+      own_key_in_flight = null;
+    }
 
     return served;
   });
@@ -370,29 +387,37 @@ export async function adopt_refreshed_vault(
 export async function adopt_own_key_vault(
   refreshed: RefreshedVault,
 ): Promise<boolean> {
+  return (await adopt_own_key_vault_outcome(refreshed)) === "adopted";
+}
+
+export async function adopt_own_key_vault_outcome(
+  refreshed: RefreshedVault,
+): Promise<OwnKeyAdoption> {
   const session = watch_session();
 
-  if (!session) return false;
+  if (!session) return "interrupted";
 
-  return with_vault_write_lock(async () => {
+  return with_vault_write_lock(async (): Promise<OwnKeyAdoption> => {
     try {
       const current = get_vault_from_memory();
-      const is_refused = () =>
-        !session.is_unchanged() ||
-        get_vault_from_memory() !== current ||
+      const is_interrupted = () =>
+        !session.is_unchanged() || get_vault_from_memory() !== current;
+      const is_rolled_back = () =>
         is_rolled_back_vault(refreshed.user_id, refreshed.vault);
 
-      if (!current || is_refused()) return false;
+      if (!current || is_interrupted()) return "interrupted";
+      if (is_rolled_back()) return "settled";
 
-      if ((await compare_own_keys(current, refreshed.vault)) !== "newer") {
-        return false;
-      }
+      const comparison = await compare_own_keys(current, refreshed.vault);
 
-      if (is_refused()) return false;
+      if (is_interrupted()) return "interrupted";
+      if (comparison !== "newer" || is_rolled_back()) return "settled";
 
-      return await store_adopted_vault(refreshed, current, session);
+      return (await store_adopted_vault(refreshed, current, session))
+        ? "adopted"
+        : "interrupted";
     } catch {
-      return false;
+      return "settled";
     }
   });
 }

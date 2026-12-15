@@ -28,9 +28,12 @@ import {
   decrypt_alias,
   decrypt_alias_field,
   encrypt_alias_field,
+  encrypt_resealed_alias_field,
 } from "./crypto";
 import { list_all_aliases } from "./list";
 import { EmailAlias, NormalizeAliasResponse } from "./types";
+
+import { held_own_address_check } from "@/services/crypto/reseal_mark";
 export let routing_hash_backfill_done = false;
 let legacy_routing_heal_done = false;
 const ROUTABLE_LOCAL_PART_PATTERN = /^[a-z0-9._+-]{1,64}$/;
@@ -134,6 +137,8 @@ export async function reencrypt_all_aliases(): Promise<void> {
 
   if (error) return;
 
+  const held = await held_own_address_check();
+
   for (const alias of aliases) {
     if (alias.is_random) continue;
 
@@ -142,14 +147,26 @@ export async function reencrypt_all_aliases(): Promise<void> {
 
       if (decrypted.decryption_failed || !decrypted.local_part) continue;
 
-      await reencrypt_alias_local_part(alias.id, decrypted.local_part);
+      if (held(`${decrypted.local_part}@${alias.domain}`)) {
+        const { encrypted, nonce } = await encrypt_alias_field(
+          decrypted.local_part,
+        );
+
+        await api_client.patch(`/addresses/v1/aliases/${alias.id}`, {
+          encrypted_local_part: encrypted,
+          local_part_nonce: nonce,
+        });
+      } else {
+        await reencrypt_alias_local_part(alias.id, decrypted.local_part);
+      }
 
       if (alias.encrypted_display_name && alias.display_name_nonce) {
         const display = await decrypt_alias_field(
           alias.encrypted_display_name,
           alias.display_name_nonce,
         );
-        const { encrypted, nonce } = await encrypt_alias_field(display);
+        const { encrypted, nonce } =
+          await encrypt_resealed_alias_field(display);
 
         await api_client.patch(`/addresses/v1/aliases/${alias.id}`, {
           encrypted_display_name: encrypted,
@@ -162,7 +179,7 @@ export async function reencrypt_all_aliases(): Promise<void> {
           alias.encrypted_note,
           alias.note_nonce,
         );
-        const { encrypted, nonce } = await encrypt_alias_field(note);
+        const { encrypted, nonce } = await encrypt_resealed_alias_field(note);
 
         await api_client.patch(`/addresses/v1/aliases/${alias.id}`, {
           encrypted_note: encrypted,
@@ -176,7 +193,7 @@ export async function reencrypt_all_aliases(): Promise<void> {
           alias.websites_nonce,
         );
         const { encrypted, nonce } =
-          await encrypt_alias_field(websites_payload);
+          await encrypt_resealed_alias_field(websites_payload);
 
         await api_client.patch(`/addresses/v1/aliases/${alias.id}`, {
           encrypted_websites: encrypted,

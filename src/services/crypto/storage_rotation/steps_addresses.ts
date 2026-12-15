@@ -48,6 +48,7 @@ import {
   send_items_splitting,
 } from "./step_helpers";
 import { zero_uint8_array } from "../secure_memory";
+import { held_own_address_check } from "../reseal_mark";
 
 export const ALIAS_HMAC_INFO = "astermail-alias-hmac-v1";
 export const DOMAIN_ADDRESS_HMAC_INFO = "astermail-domain-address-hmac-v1";
@@ -148,10 +149,31 @@ function same_hash(a: string | null | undefined, b: string): boolean {
   return diff === 0;
 }
 
+const held_checks = new WeakMap<
+  ResealStepContext["keys"],
+  Promise<(address: string) => boolean>
+>();
+
+async function owned_before_reseal(
+  ctx: ResealStepContext,
+  plaintext: Uint8Array,
+  domain: string,
+): Promise<boolean> {
+  let held = held_checks.get(ctx.keys);
+
+  if (!held) {
+    held = held_own_address_check();
+    held_checks.set(ctx.keys, held);
+  }
+
+  return (await held)(`${decode_text(plaintext)}@${domain}`);
+}
+
 async function open_local_part(
   ctx: ResealStepContext,
   ciphertext: string,
   nonce: string,
+  domain: string,
 ): Promise<OpenedLocalPart | null> {
   const ct = decode_b64(ciphertext);
   const iv = decode_b64(nonce);
@@ -177,9 +199,17 @@ async function open_local_part(
   }
 
   try {
+    const own_before = await owned_before_reseal(ctx, sealed.plaintext, domain);
+
     return {
       local_part: decode_text(sealed.plaintext),
-      sealed: await seal_under_new(ctx.keys, sealed.plaintext),
+      sealed: await seal_under_new(
+        ctx.keys,
+        sealed.plaintext,
+        undefined,
+        ctx.keys.new_aes,
+        own_before,
+      ),
       changed: true,
     };
   } finally {
@@ -212,6 +242,7 @@ async function build_alias_entry(
       ctx,
       alias.encrypted_local_part,
       alias.local_part_nonce,
+      alias.domain,
     );
   }
 
@@ -290,6 +321,7 @@ async function build_domain_address_entry(
     ctx,
     address.encrypted_local_part,
     address.local_part_nonce,
+    domain_name.toLowerCase(),
   );
 
   if (!opened) return null;
@@ -567,11 +599,7 @@ export const domain_addresses_step: ResealStep = {
 
         if (entry) entries.push(entry);
       }
-      await send_address_entries(
-        ctx,
-        entries,
-        "re_encrypted_domain_addresses",
-      );
+      await send_address_entries(ctx, entries, "re_encrypted_domain_addresses");
     }
 
     progress.done = true;

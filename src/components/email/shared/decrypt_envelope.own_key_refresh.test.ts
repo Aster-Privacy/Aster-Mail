@@ -23,6 +23,11 @@ import type { EncryptedVault } from "@/services/crypto/key_manager";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as openpgp from "openpgp";
 
+vi.mock(
+  "@/services/crypto/own_address_lookup",
+  () => import("@/tests/own_address_lookup_stub"),
+);
+
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   published: new Map<string, { current: string; previous: string[] }>(),

@@ -204,6 +204,8 @@ export interface EncryptedVault {
   prekey_seal_migrated?: boolean;
   folder_pins?: Record<string, { key: string; current: boolean }>;
   format_retirements?: FormatRetirements;
+  proven_own_addresses?: string[];
+  confirmed_own_addresses?: string[];
 }
 
 export interface FormatRetirements {

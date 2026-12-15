@@ -75,7 +75,11 @@ describe("alias reads never raise the upgrade modal", () => {
   it("still raises the modal when a person restores an alias", async () => {
     routed_fetch.mockResolvedValue(plan_limited());
 
-    await restore_alias("alias-1");
+    await restore_alias({
+      id: "alias-1",
+      local_part: "kept",
+      domain: "astermail.org",
+    });
 
     expect(on_plan_limit).toHaveBeenCalledTimes(1);
   });
