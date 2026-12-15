@@ -511,3 +511,16 @@ export function build_plain_preview(value: string | undefined): string {
 export function build_list_preview(value: string): string {
   return truncate_with_ellipsis(value, PREVIEW_SOURCE_CHAR_CAP);
 }
+
+export const COLLAPSED_PREVIEW_CHAR_CAP = 120;
+
+export function build_collapsed_preview(preview_html: string): string {
+  const preheader = /<[a-z!/]/i.test(preview_html)
+    ? extract_preheader_text(preview_html)
+    : "";
+
+  return truncate_with_ellipsis(
+    preheader || html_to_preview_text(preview_html, PREVIEW_SOURCE_CHAR_CAP),
+    COLLAPSED_PREVIEW_CHAR_CAP,
+  );
+}

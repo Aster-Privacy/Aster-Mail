@@ -58,7 +58,6 @@ import {
   has_rich_html,
   plain_text_to_html,
 } from "@/lib/html_sanitizer";
-import { html_to_preview_text } from "@/lib/html_text";
 import {
   html_has_renderable_content,
   readable_text_with_fallback,
@@ -113,7 +112,7 @@ import {
   use_plain_view_override,
 } from "@/components/email/plain_view_store";
 import { run_after_next_paint } from "@/lib/run_after_next_paint";
-import { clip_with_ellipsis } from "@/utils/preview_text";
+import { build_collapsed_preview } from "@/utils/preview_text";
 
 interface SanitizedContent {
   html: string;
@@ -279,14 +278,7 @@ export function use_thread_message_block(props: ThreadMessageBlockProps) {
     return guard_body_step(
       "components/email/use_thread_message_block:collapsed_preview",
       () => {
-        const plain = html_to_preview_text(
-          extract_preview_html(clean_body),
-          600,
-        )
-          .replace(/\s+/g, " ")
-          .trim();
-
-        return clip_with_ellipsis(plain, 120);
+        return build_collapsed_preview(extract_preview_html(clean_body));
       },
       () => "",
     );
