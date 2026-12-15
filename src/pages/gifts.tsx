@@ -161,6 +161,7 @@ function BuyGift() {
         duration_months={GIFT_TERM_MONTHS}
         ends_on={ends_on}
         percent_off={percent_off}
+        show_snow={false}
       />
       <div className="mt-8 max-w-2xl">
         <h1
@@ -319,9 +320,6 @@ export default function GiftsPage() {
             )}
           </IslandSection>
         )}
-        <p className="mt-12 text-[13px] leading-relaxed text-txt-tertiary">
-          {t("settings.gift_support_line")}
-        </p>
       </div>
     </div>
   );

@@ -6724,7 +6724,6 @@ export interface SettingsTranslations {
   gift_features_title: string;
   gift_cta_full: string;
   gift_how_it_works: string;
-  gift_support_line: string;
   gift_page_lead: string;
   gift_history_title: string;
   special_offer_ends_in: string;

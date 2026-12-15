@@ -655,7 +655,6 @@ describe("SpecialOfferModal gifts", () => {
     expect(text).toContain("settings.gift_recipient_benefit");
     expect(text).toContain("settings.gift_cta_full");
     expect(text).toContain("settings.gift_how_it_works");
-    expect(text).not.toContain("settings.gift_support_line");
     expect(text).not.toContain("settings.special_offer_cta");
     expect(text).toContain("usd:5219");
   });

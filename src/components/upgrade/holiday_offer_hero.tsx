@@ -165,6 +165,7 @@ interface HolidayOfferHeroProps {
   on_ready?: () => void;
   class_name?: string;
   ends_on?: string | null;
+  show_snow?: boolean;
 }
 
 export function HolidayOfferHero({
@@ -175,6 +176,7 @@ export function HolidayOfferHero({
   on_ready,
   class_name,
   ends_on,
+  show_snow = true,
 }: HolidayOfferHeroProps) {
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
@@ -222,7 +224,7 @@ export function HolidayOfferHero({
     const canvas = canvas_ref.current;
     const context = canvas?.getContext("2d");
 
-    if (!canvas || !context) return;
+    if (!show_snow || !canvas || !context) return;
 
     context.setTransform(2, 0, 0, 2, 0, 0);
 
@@ -242,7 +244,7 @@ export function HolidayOfferHero({
     frame = requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(frame);
-  }, [is_dark, reduce_motion]);
+  }, [is_dark, reduce_motion, show_snow]);
 
   return (
     <div
@@ -264,12 +266,14 @@ export function HolidayOfferHero({
       >
         <div className="holiday_offer_veil" />
         <div className="holiday_offer_fade" />
-        <canvas
-          ref={canvas_ref}
-          className="holiday_offer_snow"
-          height={STAGE_HEIGHT * 2}
-          width={STAGE_WIDTH * 2}
-        />
+        {show_snow && (
+          <canvas
+            ref={canvas_ref}
+            className="holiday_offer_snow"
+            height={STAGE_HEIGHT * 2}
+            width={STAGE_WIDTH * 2}
+          />
+        )}
         {is_gift ? (
           <div className="holiday_offer_gift_line">
             <p className="holiday_offer_gift_title">

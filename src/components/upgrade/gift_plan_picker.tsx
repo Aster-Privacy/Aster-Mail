@@ -24,6 +24,10 @@ import { IslandRow, IslandSection } from "@aster/ui";
 
 import { Segmented } from "@/components/settings/billing/plan_card";
 import {
+  PLAN_FEATURE_ICONS,
+  type PlanFeatureIcon,
+} from "@/components/settings/billing/plan_feature_icons";
+import {
   FAMILY_PLAN_TIERS,
   PLAN_TIERS,
 } from "@/components/settings/billing/billing_constants";
@@ -120,6 +124,7 @@ function row_label(text: string): string {
 }
 
 export interface GiftFeatureRow {
+  icon: PlanFeatureIcon;
   value?: string;
   label: string;
 }
@@ -129,8 +134,8 @@ export function gift_plan_features(
   t: translate,
 ): GiftFeatureRow[] {
   const shared: GiftFeatureRow[] = [
-    { label: t("settings.f_e2ee") },
-    { label: t("settings.f_zero_knowledge") },
+    { icon: "lock", label: t("settings.f_e2ee") },
+    { icon: "shield", label: t("settings.f_zero_knowledge") },
   ];
 
   if (code === "duo" || code === "family") {
@@ -138,6 +143,7 @@ export function gift_plan_features(
 
     return [
       {
+        icon: "members",
         label: t(
           is_duo
             ? "settings.family_feat_members_2"
@@ -145,6 +151,7 @@ export function gift_plan_features(
         ),
       },
       {
+        icon: "storage",
         label: t(
           is_duo
             ? "settings.family_feat_pool_1tb"
@@ -152,6 +159,7 @@ export function gift_plan_features(
         ),
       },
       {
+        icon: "everything",
         label: t(
           is_duo
             ? "settings.family_feat_everything_nova"
@@ -170,24 +178,28 @@ export function gift_plan_features(
 
   return [
     {
+      icon: "storage",
       value: tier.storage,
       label: row_label(t("settings.plan_f_storage", { value: "" })),
     },
     {
+      icon: "alias",
       value: tier.aliases ?? unlimited,
       label: row_label(t("settings.plan_f_aliases", { value: "" })),
     },
     {
+      icon: "domain",
       value: tier.domains ?? unlimited,
       label: row_label(t("settings.plan_f_domains", { value: "" })),
     },
     {
+      icon: "attachment",
       value: tier.attachments,
       label: row_label(t("settings.attachments_suffix")),
     },
     ...shared,
-    { label: t("settings.plan_f_imap_smtp_bridge") },
-    { label: t("settings.plan_f_support_priority") },
+    { icon: "apps", label: t("settings.plan_f_imap_smtp_bridge") },
+    { icon: "support", label: t("settings.plan_f_support_priority") },
   ];
 }
 
@@ -203,9 +215,18 @@ export function GiftPlanFeatures({ code }: { code: string }) {
       divided
       title={t("settings.gift_features_title", { plan: tier.name })}
     >
-      {rows.map((row) => (
-        <IslandRow key={row.label} label={row.label} value={row.value} />
-      ))}
+      {rows.map((row) => {
+        const Icon = PLAN_FEATURE_ICONS[row.icon];
+
+        return (
+          <IslandRow
+            key={row.label}
+            icon={<Icon aria-hidden="true" />}
+            label={row.label}
+            value={row.value}
+          />
+        );
+      })}
     </IslandSection>
   );
 }

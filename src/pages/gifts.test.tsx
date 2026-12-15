@@ -39,8 +39,18 @@ vi.mock("@/lib/i18n/context", () => ({
 }));
 
 vi.mock("@/components/upgrade/holiday_offer_hero", () => ({
-  HolidayOfferHero: ({ ends_on }: { ends_on?: string | null }) =>
-    ends_on ? <p>{`hero_ends:${ends_on}`}</p> : null,
+  HolidayOfferHero: ({
+    ends_on,
+    show_snow,
+  }: {
+    ends_on?: string | null;
+    show_snow?: boolean;
+  }) => (
+    <p>
+      {ends_on ? `hero_ends:${ends_on} ` : ""}
+      {`hero_snow:${String(show_snow ?? true)}`}
+    </p>
+  ),
 }));
 
 vi.mock("@/components/toast/simple_toast", () => ({
@@ -120,8 +130,12 @@ describe("GiftsPage", () => {
     expect(text).toContain("settings.gift_cta_full");
     expect(text).toContain("plan_f_storage");
     expect(text).not.toContain("settings.gift_how_it_works_title");
-    expect(text).toContain("settings.gift_support_line");
+    expect(text).not.toContain("settings.gift_support_line");
     expect(text).toContain("hero_ends:");
+    expect(text).toContain("hero_snow:false");
+    expect(
+      container.querySelectorAll(".aster_island_row_icon svg").length,
+    ).toBeGreaterThanOrEqual(8);
     expect(text).not.toContain("settings.gift_offer_ends_on");
     expect(text).toContain("settings.gift_how_it_works");
     expect(text).not.toContain("settings.gift_history_title");
@@ -150,9 +164,6 @@ describe("GiftsPage", () => {
     );
     expect(text).toContain("settings.gift_page_body");
     expect(text).toContain("settings.gift_copy_link");
-    expect(text.indexOf("settings.gift_history_title")).toBeLessThan(
-      text.indexOf("settings.gift_support_line"),
-    );
   });
 
   it("starts checkout for the chosen plan and length", async () => {
