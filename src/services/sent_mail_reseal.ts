@@ -20,7 +20,11 @@
 //
 import { emit_refresh_requested } from "@/hooks/mail_events";
 import { list_attachments, update_attachment_meta } from "./api/attachments";
-import { list_encrypted_mail_items, update_mail_item } from "./api/mail";
+import {
+  get_mail_item,
+  list_encrypted_mail_items,
+  update_mail_item,
+} from "./api/mail";
 import {
   array_to_base64,
   base64_to_array,
@@ -104,6 +108,7 @@ interface ListedSentItem {
   envelope_nonce?: string | null;
   has_attachments?: boolean;
   attachment_count?: number;
+  payload_unavailable?: boolean;
 }
 
 function is_inline_sentinel(nonce_b64: string): boolean {
@@ -224,12 +229,50 @@ async function reseal_converted_item_meta(
   }
 }
 
-async function reseal_item(
+function listing_dropped_envelope(item: ListedSentItem): boolean {
+  if (item.payload_unavailable === true) return true;
+  if (item.encrypted_envelope) return false;
+
+  return !!item.envelope_nonce && is_inline_sentinel(item.envelope_nonce);
+}
+
+async function load_full_item(
   item: ListedSentItem,
+): Promise<ListedSentItem | null> {
+  try {
+    const response = await get_mail_item(item.id);
+    const full = response.data;
+
+    if (!full || full.payload_unavailable || !full.encrypted_envelope) {
+      return null;
+    }
+
+    return {
+      ...item,
+      encrypted_envelope: full.encrypted_envelope,
+      envelope_nonce: full.envelope_nonce ?? item.envelope_nonce,
+      payload_unavailable: false,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function reseal_item(
+  listed: ListedSentItem,
   old_bytes: Uint8Array,
   new_bytes: Uint8Array,
   kek: Uint8Array | null,
 ): Promise<"rewritten" | "skipped" | "unreadable" | "failed"> {
+  let item = listed;
+
+  if (listing_dropped_envelope(listed)) {
+    const full = await load_full_item(listed);
+
+    if (!full) return "failed";
+    item = full;
+  }
+
   if (!item.encrypted_envelope || !item.envelope_nonce) {
     return reseal_converted_item_meta(item, old_bytes, new_bytes, kek);
   }

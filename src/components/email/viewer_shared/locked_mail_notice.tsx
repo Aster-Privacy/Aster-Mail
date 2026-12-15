@@ -39,6 +39,7 @@ export interface LockedMailNoticeProps {
 interface PreResetCutoff {
   account_id: string | null;
   has_archived_keys: boolean;
+  has_locked_sent_mail: boolean;
   cutoff: number | null;
 }
 
@@ -46,6 +47,7 @@ const RESET_SEAL_GRACE_MS = 10 * 60 * 1000;
 
 const NO_CUTOFF: Omit<PreResetCutoff, "account_id"> = {
   has_archived_keys: false,
+  has_locked_sent_mail: false,
   cutoff: null,
 };
 
@@ -83,7 +85,12 @@ export function use_pre_reset_cutoff(): PreResetCutoff {
         const status = await get_locked_data_status(account_id);
 
         if (!status || status.inactive_key_sets === 0) {
-          if (!cancelled) set_state(NO_CUTOFF);
+          if (!cancelled) {
+            set_state({
+              ...NO_CUTOFF,
+              has_locked_sent_mail: (status?.locked_sent_mail ?? 0) > 0,
+            });
+          }
 
           return;
         }
@@ -96,6 +103,7 @@ export function use_pre_reset_cutoff(): PreResetCutoff {
         if (cancelled) return;
         set_state({
           has_archived_keys: true,
+          has_locked_sent_mail: status.locked_sent_mail > 0,
           cutoff: identity_cutoff ?? status.latest_retired_at,
         });
       })();
@@ -122,7 +130,8 @@ export function LockedMailNotice({
   on_recovered,
 }: LockedMailNoticeProps): React.ReactElement {
   const { t } = use_i18n();
-  const { account_id, has_archived_keys, cutoff } = use_pre_reset_cutoff();
+  const { account_id, has_archived_keys, has_locked_sent_mail, cutoff } =
+    use_pre_reset_cutoff();
   const [is_modal_open, set_is_modal_open] = useState(false);
 
   useEffect(() => {
@@ -145,7 +154,7 @@ export function LockedMailNotice({
     />
   ) : null;
 
-  if (!account_id || !has_archived_keys) {
+  if (!account_id || (!has_archived_keys && !has_locked_sent_mail)) {
     return (
       <>
         <p className={text_class_name}>{error}</p>
