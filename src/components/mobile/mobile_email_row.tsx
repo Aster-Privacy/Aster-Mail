@@ -90,6 +90,7 @@ import { use_shown_thread_count } from "@/hooks/pending_thread_replies";
 import { use_has_unseen_reaction } from "@/services/unseen_reactions";
 import { AliasDeliveryTag } from "@/components/email/alias_delivery_tag";
 import { sender_logo_auth_ok } from "@/lib/sender_logo_gate";
+import { FORWARDED_VIA_LABEL_CLASS } from "@/components/email/inbox_email_list_item/helpers";
 
 interface MobileEmailRowProps {
   email: InboxEmail;
@@ -571,7 +572,8 @@ export const MobileEmailRow = memo(function MobileEmailRow(
 
           {via_domain && (
             <span
-              className="shrink-0 text-[13px] leading-tight text-[var(--text-muted)]"
+              className={`${FORWARDED_VIA_LABEL_CLASS} text-[13px] leading-tight text-[var(--text-muted)]`}
+              data-testid="row-forwarded-via"
               dir="auto"
             >
               {t("mail.forwarded_via", { address: via_domain })}

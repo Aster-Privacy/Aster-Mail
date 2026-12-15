@@ -36,6 +36,7 @@ import {
 import { Checkbox } from "@aster/ui";
 
 import {
+  FORWARDED_VIA_LABEL_CLASS,
   InboxEmailListItemProps,
   MAIL_ROW_LAYOUT,
   RowActionButton,
@@ -655,8 +656,13 @@ export const InboxEmailListItem = memo(
 
               {via_domain && (
                 <span
-                  className="flex-shrink-0 truncate text-[13px] font-normal text-txt-muted"
+                  className={cn(
+                    FORWARDED_VIA_LABEL_CLASS,
+                    "text-[13px] font-normal text-txt-muted",
+                  )}
+                  data-testid="row-forwarded-via"
                   dir="auto"
+                  title={t("mail.forwarded_via", { address: via_domain })}
                 >
                   {t("mail.forwarded_via", { address: via_domain })}
                 </span>

@@ -154,3 +154,40 @@ describe("InboxEmailListItem text weight", () => {
     expect(element.classList.contains(color)).toBe(true);
   });
 });
+
+describe("InboxEmailListItem forwarded via label", () => {
+  it("lets the via label shrink before the sender name", () => {
+    act(() => {
+      root!.render(
+        <InboxEmailListItem
+          current_view="inbox"
+          density="comfortable"
+          email={
+            {
+              ...email,
+              sender_name: "Grace Hopper",
+              sender_email: "alias+grace=example.com@customdomain.com",
+              display_sender_name: "Grace Hopper",
+              display_sender_email: "grace@example.com",
+            } as InboxEmail
+          }
+          on_email_click={() => {}}
+          on_toggle_select={() => {}}
+          show_email_preview={true}
+          show_profile_pictures={true}
+        />,
+      );
+    });
+
+    const via = container!.querySelector<HTMLElement>(
+      '[data-testid="row-forwarded-via"]',
+    );
+
+    expect(via).not.toBeNull();
+    expect(via!.textContent).toBe("mail.forwarded_via");
+    expect(via!.classList.contains("flex-shrink-0")).toBe(false);
+    expect(via!.classList.contains("min-w-0")).toBe(true);
+    expect(via!.classList.contains("shrink-[1000]")).toBe(true);
+    expect(via!.classList.contains("truncate")).toBe(true);
+  });
+});
