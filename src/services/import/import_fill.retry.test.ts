@@ -67,15 +67,46 @@ describe("store_with_rate_limit_retry", () => {
     expect(wait).toHaveBeenCalledWith(120_000);
   });
 
-  it("does not resend other failures or a cancelled import", async () => {
-    const failed = vi.fn(async () => reply(500));
+  it("sends a batch once more after a server or network failure", async () => {
+    const failed = vi
+      .fn<() => Promise<ApiResponse<number>>>()
+      .mockResolvedValueOnce(reply(503))
+      .mockResolvedValueOnce(reply(200));
     const wait = vi.fn(async () => {});
+
+    const response = await store_with_rate_limit_retry(
+      failed,
+      () => false,
+      wait,
+    );
+
+    expect(response.data).toBe(1);
+    expect(failed).toHaveBeenCalledTimes(2);
+    expect(wait).toHaveBeenCalledTimes(1);
+
+    const offline = vi.fn(async (): Promise<ApiResponse<number>> => ({
+      error: "network",
+    }));
+
+    await store_with_rate_limit_retry(offline, () => false, wait);
+    expect(offline).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not resend a rejected batch or a cancelled import", async () => {
+    const wait = vi.fn(async () => {});
+    const failed = vi.fn(async () => reply(500));
 
     expect(
       (await store_with_rate_limit_retry(failed, () => false, wait)).status,
     ).toBe(500);
-    expect(failed).toHaveBeenCalledTimes(1);
+    expect(failed).toHaveBeenCalledTimes(2);
 
+    const rejected = vi.fn(async () => reply(400));
+
+    await store_with_rate_limit_retry(rejected, () => false, wait);
+    expect(rejected).toHaveBeenCalledTimes(1);
+
+    wait.mockClear();
     const limited = vi.fn(async () => reply(429, 1));
 
     await store_with_rate_limit_retry(limited, () => true, wait);

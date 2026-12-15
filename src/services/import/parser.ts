@@ -36,10 +36,16 @@ export { parse_csv_file } from "./csv_parser";
 export { parse_pst_file } from "./pst_parser";
 export { extract_email_address } from "./mime_utils";
 
-import type { ParsedEmail, ParseResult, ParseProgressCallback } from "./types";
+import type {
+  ImportSkipReason,
+  ParsedEmail,
+  ParseResult,
+  ParseProgressCallback,
+  ParseSkip,
+} from "./types";
 
 import { parse_mbox_file } from "./mbox_parser";
-import { parse_eml_file } from "./eml_parser";
+import { decode_eml_bytes, parse_eml_file } from "./eml_parser";
 import { parse_csv_file } from "./csv_parser";
 import { parse_pst_file } from "./pst_parser";
 import { compute_import_dedupe_hash } from "./dedupe_hash";
@@ -83,7 +89,7 @@ async function read_file_start(file: File, bytes: number): Promise<string> {
   const slice = file.slice(0, bytes);
 
   try {
-    return await slice.text();
+    return decode_eml_bytes(new Uint8Array(await slice.arrayBuffer()));
   } catch {
     return "";
   }
@@ -178,7 +184,9 @@ async function detect_file_format(
   return "unknown";
 }
 
-export function is_valid_email(email: ParsedEmail): boolean {
+export function invalid_email_reason(
+  email: ParsedEmail,
+): ImportSkipReason | null {
   const has_from = email.from.trim().length > 0;
   const has_text = (email.text_body ?? "").trim().length > 0;
   const has_html = (email.html_body ?? "").trim().length > 0;
@@ -186,23 +194,35 @@ export function is_valid_email(email: ParsedEmail): boolean {
   const has_subject = email.subject.trim().length > 0;
   const has_attachments = email.attachments.length > 0;
 
-  if (!has_from) return false;
-  if (!has_body && !has_subject && !has_attachments) return false;
+  if (!has_from) return "missing_sender";
+  if (!has_body && !has_subject && !has_attachments) return "empty_message";
 
-  return true;
+  return null;
+}
+
+export function is_valid_email(email: ParsedEmail): boolean {
+  return invalid_email_reason(email) === null;
 }
 
 function filter_valid_emails(result: ParseResult): ParseResult {
   const valid: ParsedEmail[] = [];
+  const skipped_entries: ParseSkip[] = [...(result.skipped ?? [])];
+  const numbered = result.emails.length > 1;
   let skipped = 0;
 
-  for (const email of result.emails) {
-    if (is_valid_email(email)) {
+  result.emails.forEach((email, index) => {
+    const reason = invalid_email_reason(email);
+
+    if (reason === null) {
       valid.push(email);
-    } else {
-      skipped++;
+
+      return;
     }
-  }
+    skipped++;
+    skipped_entries.push(
+      numbered ? { message_number: index + 1, reason } : { reason },
+    );
+  });
 
   const warnings = [...result.warnings];
 
@@ -222,7 +242,12 @@ function filter_valid_emails(result: ParseResult): ParseResult {
     );
   }
 
-  return { emails: valid, errors: result.errors, warnings };
+  return {
+    emails: valid,
+    errors: result.errors,
+    warnings,
+    skipped: skipped_entries,
+  };
 }
 
 export async function parse_import_file(
@@ -239,6 +264,7 @@ export async function parse_import_file(
         ),
       ],
       warnings: [],
+      skipped: [{ reason: "unrecognized_format" }],
     };
   }
 
@@ -269,6 +295,7 @@ export async function parse_import_file(
           ),
         ],
         warnings: [],
+        skipped: [{ reason: "unrecognized_format" }],
       };
   }
 

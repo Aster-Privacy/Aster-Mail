@@ -44,18 +44,47 @@ export function import_relative_path(file: File): string | undefined {
   return file.webkitRelativePath || undefined;
 }
 
+function has_no_extension(name: string): boolean {
+  const base = name.split(/[\\/]/).pop() ?? name;
+
+  return base.length > 0 && !base.includes(".");
+}
+
 export function is_supported_import_file(name: string): boolean {
   const lower = name.toLowerCase();
 
   return (
     lower === BARE_MBOX_FILE_NAME ||
+    has_no_extension(name) ||
     SUPPORTED_IMPORT_EXTENSIONS.some((ext) => lower.endsWith(ext)) ||
     is_export_sidecar_file(name)
   );
 }
 
 export function filter_supported_files(files: File[]): File[] {
-  return files.filter((file) => is_supported_import_file(file.name));
+  return split_supported_files(files).supported;
+}
+
+export interface SupportedFileSplit {
+  supported: File[];
+  unsupported: File[];
+}
+
+export function split_supported_files(files: File[]): SupportedFileSplit {
+  const supported: File[] = [];
+  const unsupported: File[] = [];
+
+  for (const file of files) {
+    (is_supported_import_file(file.name) ? supported : unsupported).push(file);
+  }
+
+  return { supported, unsupported };
+}
+
+export function import_display_name(file: File): string {
+  const path = import_relative_path(file);
+
+  return path ? path.replace(/^[\\/]+/, "") : file.name;
 }
 
 interface FileSystemEntryLike {
@@ -98,18 +127,18 @@ function entry_to_file(entry: FileSystemEntryLike): Promise<File | null> {
 
 function read_entries_batch(
   reader: FileSystemDirectoryReaderLike,
-): Promise<FileSystemEntryLike[]> {
+): Promise<FileSystemEntryLike[] | null> {
   return new Promise((resolve) => {
     reader.readEntries(
       (entries) => resolve(entries),
-      () => resolve([]),
+      () => resolve(null),
     );
   });
 }
 
 async function read_all_entries(
   reader: FileSystemDirectoryReaderLike,
-): Promise<FileSystemEntryLike[]> {
+): Promise<{ entries: FileSystemEntryLike[]; complete: boolean }> {
   const all: FileSystemEntryLike[] = [];
 
   // readEntries returns a bounded slice per call (100 in Chromium); it must be
@@ -118,16 +147,22 @@ async function read_all_entries(
   for (;;) {
     const batch = await read_entries_batch(reader);
 
+    if (batch === null) return { entries: all, complete: false };
     if (batch.length === 0) break;
     all.push(...batch);
   }
 
-  return all;
+  return { entries: all, complete: true };
+}
+
+function entry_display_name(entry: FileSystemEntryLike): string {
+  return (entry.fullPath ?? "").replace(/^[\\/]+/, "");
 }
 
 async function walk_entry(
   entry: FileSystemEntryLike,
   out: File[],
+  unreadable: string[],
 ): Promise<void> {
   if (entry.isFile) {
     const file = await entry_to_file(entry);
@@ -135,16 +170,20 @@ async function walk_entry(
     if (file) {
       if (entry.fullPath) dropped_relative_paths.set(file, entry.fullPath);
       out.push(file);
+    } else {
+      unreadable.push(entry_display_name(entry));
     }
 
     return;
   }
 
   if (entry.isDirectory && entry.createReader) {
-    const entries = await read_all_entries(entry.createReader());
+    const { entries, complete } = await read_all_entries(entry.createReader());
+
+    if (!complete) unreadable.push(entry_display_name(entry));
 
     for (const child of entries) {
-      await walk_entry(child, out);
+      await walk_entry(child, out, unreadable);
     }
   }
 }
@@ -152,6 +191,7 @@ async function walk_entry(
 export interface CollectedFiles {
   files: File[];
   from_directory: boolean;
+  unreadable: string[];
 }
 
 export async function collect_files_from_data_transfer(
@@ -170,7 +210,7 @@ export async function collect_files_from_data_transfer(
       "function";
 
   if (!supports_entries) {
-    return { files: fallback_files, from_directory: false };
+    return { files: fallback_files, from_directory: false, unreadable: [] };
   }
 
   const entries: FileSystemEntryLike[] = [];
@@ -192,14 +232,15 @@ export async function collect_files_from_data_transfer(
   const from_directory = entries.some((entry) => entry.isDirectory);
 
   if (entries.length === 0) {
-    return { files: fallback_files, from_directory: false };
+    return { files: fallback_files, from_directory: false, unreadable: [] };
   }
 
   const out: File[] = [];
+  const unreadable: string[] = [];
 
   for (const entry of entries) {
-    await walk_entry(entry, out);
+    await walk_entry(entry, out, unreadable);
   }
 
-  return { files: [...out, ...plain_files], from_directory };
+  return { files: [...out, ...plain_files], from_directory, unreadable };
 }

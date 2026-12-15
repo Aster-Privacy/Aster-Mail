@@ -70,6 +70,14 @@ import {
   type ImportCollection,
 } from "@/services/import/import_collection";
 import {
+  IMPORT_SKIP_REASON_KEYS,
+  build_import_report_csv,
+  create_import_outcomes,
+  store_result_outcomes,
+  type ImportSkippedEntry,
+} from "@/services/import/import_report";
+import { trigger_download } from "@/utils/download_blob";
+import {
   encrypt_imported_email,
   type EncryptedImportEmail,
 } from "@/services/import/encrypt";
@@ -118,7 +126,8 @@ import { hold_import_unload_guard } from "@/services/import/unload_guard";
 import { use_i18n } from "@/lib/i18n/context";
 import {
   collect_files_from_data_transfer,
-  filter_supported_files,
+  import_display_name,
+  split_supported_files,
 } from "@/services/import/file_collection";
 import { list_aliases, decrypt_aliases } from "@/services/api/aliases";
 import {
@@ -142,6 +151,8 @@ import { user_facing_error } from "@/utils/user_facing_error";
 import { normalize_address_ignoring_dots } from "@/utils/address_dots";
 import { api_client } from "@/services/api/client";
 import { import_msgid_hash } from "@/services/import/msgid_hash";
+
+const IMPORT_REPORT_FILE_NAME = "aster-import-report.csv";
 
 export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
   const { t } = use_i18n();
@@ -190,6 +201,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
     warnings?: string[];
     failure_reasons?: ImportFailureReason[];
     retry_count?: number;
+    skipped?: ImportSkippedEntry[];
   } | null>(null);
   const last_import_ref = useRef<{
     collection: ImportCollection;
@@ -285,6 +297,14 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
       only_indices: Set<number> | null = null,
     ) => {
       const emails = collection.summaries;
+      const outcomes = create_import_outcomes(collection.sources);
+      const candidate_indices = only_indices
+        ? [...only_indices]
+        : emails.map((_, index) => index);
+      const skipped_report = () => [
+        ...(only_indices ? [] : collection.skipped),
+        ...outcomes.skipped_entries(),
+      ];
 
       last_import_ref.current = {
         collection,
@@ -444,12 +464,14 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
             failed_emails: 0,
           });
 
+          outcomes.fill_missing(candidate_indices, "cancelled");
           set_import_result({
             imported: 0,
             duplicates: 0,
             drafts_skipped: 0,
             invalid: 0,
             failed: 0,
+            skipped: skipped_report(),
           });
           set_step("complete");
         };
@@ -573,6 +595,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
           if (!hash || existing_hashes.has(hash) || seen_hashes.has(hash)) {
             duplicate_count++;
+            outcomes.record(index, "duplicate");
 
             return;
           }
@@ -580,12 +603,17 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
           if (disposition.skip) {
             drafts_skipped_count++;
+            outcomes.record(index, "draft_skipped");
 
             return;
           }
           if (disposition.is_trashed) {
             trash_count++;
-            if (chosen_trash_mode === "skip") return;
+            if (chosen_trash_mode === "skip") {
+              outcomes.record(index, "trash_skipped");
+
+              return;
+            }
           }
 
           seen_hashes.add(hash);
@@ -801,6 +829,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
             failed: 0,
             trash_count,
             trash_mode: chosen_trash_mode,
+            skipped: skipped_report(),
           });
           set_step("complete");
 
@@ -859,6 +888,18 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
             failed_count += outcome.failed;
             too_large_count += outcome.too_large;
+            store_result_outcomes(batch.length, store_response.data).forEach(
+              (result, position) => {
+                const index = batch_indices[position];
+
+                outcomes.record(
+                  index,
+                  result === "duplicate" && fill_indices.has(index)
+                    ? "imported"
+                    : result,
+                );
+              },
+            );
             if (outcome.failed > 0) {
               note_failure("server_rejected", null, outcome.failed);
               for (const index of batch_indices) {
@@ -877,6 +918,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
             note_failure("upload_failed", null, batch.length);
             for (const index of batch_indices) {
               failures.set(index, "upload_failed");
+              outcomes.record(index, "upload_failed");
             }
           }
 
@@ -896,9 +938,11 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
           if (item.status === "invalid") {
             invalid_count++;
+            outcomes.record(item.index, item.reason ?? "empty_message");
           } else if (!item.email || !hash) {
             failed_count++;
             note_failure("read_failed", item.index);
+            outcomes.record(item.index, item.reason ?? "read_failed");
           } else {
             try {
               const email = item.email;
@@ -993,6 +1037,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
 
               if (import_request_fit(encrypted) === "too_large") {
                 too_large_count++;
+                outcomes.record(item.index, "too_large");
               } else {
                 if (
                   should_flush_import_batch(
@@ -1013,6 +1058,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
               if (import.meta.env.DEV) console.error(error);
               failed_count++;
               note_failure("prepare_failed", item.index);
+              outcomes.record(item.index, "encryption_failed");
             }
           }
 
@@ -1029,6 +1075,15 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
         if (!cancel_ref.current && !quota_exceeded) {
           await flush_batch();
         }
+
+        outcomes.fill_missing(
+          indices_to_import,
+          cancel_ref.current
+            ? "cancelled"
+            : quota_exceeded
+              ? "storage_full"
+              : "unconfirmed",
+        );
 
         const final_status = cancel_ref.current ? "cancelled" : "completed";
         const total_duplicates = duplicate_count + store_duplicate_count;
@@ -1081,6 +1136,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
           labels_skipped: skipped_label_count,
           trash_count,
           trash_mode: chosen_trash_mode,
+          skipped: skipped_report(),
         });
         set_step("complete");
 
@@ -1136,18 +1192,43 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
   );
 
   const handle_file_select = useCallback(
-    async (input: FileList | File[] | null, from_folder = false) => {
+    async (
+      input: FileList | File[] | null,
+      from_folder = false,
+      unreadable: string[] = [],
+    ) => {
       if (!input) return;
 
       let files = Array.from(input);
+      const pre_skipped: ImportSkippedEntry[] = unreadable.map((file_name) => ({
+        file_name,
+        reason: "read_failed",
+      }));
 
-      // A folder selection sweeps in unrelated files (.DS_Store, images, etc.);
-      // keep only the ones we can actually parse so a single folder of EMLs
-      // does not fail on the first junk entry.
-      if (from_folder) files = filter_supported_files(files);
+      if (from_folder) {
+        const split = split_supported_files(files);
+
+        files = split.supported;
+        for (const file of split.unsupported) {
+          pre_skipped.push({
+            file_name: import_display_name(file),
+            reason: "unsupported_file",
+          });
+        }
+      }
 
       if (files.length === 0) {
-        if (from_folder) {
+        if (pre_skipped.length > 0) {
+          set_import_result({
+            imported: 0,
+            duplicates: 0,
+            drafts_skipped: 0,
+            invalid: 0,
+            failed: 0,
+            skipped: pre_skipped,
+          });
+          set_step("complete");
+        } else if (from_folder) {
           set_error(t("settings.no_emails_in_file"));
         }
 
@@ -1164,14 +1245,38 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
       const release_unload_guard = hold_import_unload_guard();
 
       try {
-        const collection = await build_import_collection(
+        const built = await build_import_collection(
           files,
           set_progress,
           () => cancel_ref.current,
         );
+        const collection: ImportCollection = {
+          ...built,
+          skipped: [...pre_skipped, ...built.skipped],
+        };
 
         if (cancel_ref.current) {
           set_is_processing(false);
+
+          return;
+        }
+
+        if (
+          collection.summaries.length === 0 &&
+          collection.skipped.length > 0 &&
+          files.length + pre_skipped.length > 1
+        ) {
+          set_import_result({
+            imported: 0,
+            duplicates: 0,
+            drafts_skipped: 0,
+            invalid: 0,
+            failed: 0,
+            skipped: collection.skipped,
+          });
+          set_progress(null);
+          set_is_processing(false);
+          set_step("complete");
 
           return;
         }
@@ -1186,7 +1291,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
         }
 
         if (collection.warnings.length > 0) {
-          set_parse_warnings(collection.warnings.slice(0, 10));
+          set_parse_warnings(collection.warnings);
         }
 
         const effective_source: ImportSource =
@@ -1279,6 +1384,24 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
     }
   }, [process_emails]);
 
+  const handle_download_report = useCallback(() => {
+    const entries = import_result?.skipped ?? [];
+
+    if (entries.length === 0) return;
+
+    const csv = build_import_report_csv(entries, {
+      file: t("settings.import_report_file"),
+      message: t("settings.import_report_message"),
+      reason: t("settings.import_report_reason"),
+      reason_text: (reason) => t(IMPORT_SKIP_REASON_KEYS[reason]),
+    });
+
+    trigger_download(
+      new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }),
+      IMPORT_REPORT_FILE_NAME,
+    );
+  }, [import_result, t]);
+
   const handle_back_from_review = useCallback(() => {
     set_pending_import(null);
     set_trash_mode(DEFAULT_IMPORT_TRASH_MODE);
@@ -1312,8 +1435,8 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
       const dropped_files = Array.from(data_transfer.files ?? []);
 
       collect_files_from_data_transfer(data_transfer)
-        .then(({ files, from_directory }) =>
-          handle_file_select(files, from_directory),
+        .then(({ files, from_directory, unreadable }) =>
+          handle_file_select(files, from_directory, unreadable),
         )
         .catch(() => handle_file_select(dropped_files));
     },
@@ -1735,7 +1858,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                 ))}
                 {(import_result.retry_count ?? 0) > 0 && (
                   <button
-                    className="text-xs font-medium text-accent underline"
+                    className="text-xs font-medium text-brand hover:underline"
                     type="button"
                     onClick={handle_retry_failed}
                   >
@@ -1815,6 +1938,40 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                   <p className="text-xs text-txt-muted mt-2">
                     {t("settings.import_folder_hint")}
                   </p>
+                )}
+                {(import_result.skipped ?? []).length > 0 && (
+                  <div className="mt-3 text-start">
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-txt-primary">
+                        {t("settings.import_skipped_list_title", {
+                          count: import_result.skipped?.length ?? 0,
+                        })}
+                      </p>
+                      <button
+                        className="text-xs font-medium text-brand hover:underline"
+                        type="button"
+                        onClick={handle_download_report}
+                      >
+                        {t("settings.import_download_report")}
+                      </button>
+                    </div>
+                    <ul className="max-h-48 overflow-y-auto rounded-md bg-surf-tertiary p-2 space-y-1">
+                      {(import_result.skipped ?? []).map((entry, i) => (
+                        <li key={i} className="text-xs">
+                          <p className="truncate text-txt-secondary">
+                            {entry.file_name}
+                            {entry.message_number !== undefined &&
+                              ` (${t("settings.import_report_message_number", {
+                                number: entry.message_number,
+                              })})`}
+                          </p>
+                          <p className="text-txt-muted">
+                            {t(IMPORT_SKIP_REASON_KEYS[entry.reason])}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
                 {parse_warnings.length > 0 && (
                   <div className="mt-3 text-start max-h-24 overflow-y-auto rounded-md bg-surf-tertiary p-2">

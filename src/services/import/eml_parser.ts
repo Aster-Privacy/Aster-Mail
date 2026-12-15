@@ -126,9 +126,79 @@ export function parse_eml(
   };
 }
 
+function utf16_to_binary_string(
+  bytes: Uint8Array,
+  little_endian: boolean,
+): string {
+  const units = new Array<string>();
+  const pieces: string[] = [];
+
+  for (let i = 0; i + 1 < bytes.length; i += 2) {
+    const unit = little_endian
+      ? bytes[i] | (bytes[i + 1] << 8)
+      : (bytes[i] << 8) | bytes[i + 1];
+
+    units.push(String.fromCharCode(unit));
+    if (units.length >= 0x8000) {
+      pieces.push(units.join(""));
+      units.length = 0;
+    }
+  }
+  pieces.push(units.join(""));
+
+  return bytes_to_binary_string(new TextEncoder().encode(pieces.join("")));
+}
+
+function looks_like_bomless_utf16(bytes: Uint8Array): "le" | "be" | null {
+  if (bytes.length < 8) return null;
+
+  let le_hits = 0;
+  let be_hits = 0;
+  const pairs = Math.min(64, Math.floor(bytes.length / 2));
+
+  for (let i = 0; i < pairs * 2; i += 2) {
+    if (bytes[i] !== 0 && bytes[i + 1] === 0) le_hits++;
+    if (bytes[i] === 0 && bytes[i + 1] !== 0) be_hits++;
+  }
+
+  if (le_hits >= pairs * 0.9) return "le";
+  if (be_hits >= pairs * 0.9) return "be";
+
+  return null;
+}
+
+export function decode_eml_bytes(bytes: Uint8Array): string {
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return utf16_to_binary_string(bytes.subarray(2), true);
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return utf16_to_binary_string(bytes.subarray(2), false);
+  }
+  if (
+    bytes.length >= 3 &&
+    bytes[0] === 0xef &&
+    bytes[1] === 0xbb &&
+    bytes[2] === 0xbf
+  ) {
+    return bytes_to_binary_string(bytes.subarray(3));
+  }
+
+  const bomless = looks_like_bomless_utf16(bytes);
+
+  if (bomless) return utf16_to_binary_string(bytes, bomless === "le");
+
+  return bytes_to_binary_string(bytes);
+}
+
+const UNREADABLE_HEADER_SAMPLE = 2048;
+
+export function has_unreadable_headers(raw: string): boolean {
+  return raw.slice(0, UNREADABLE_HEADER_SAMPLE).includes("\u0000");
+}
+
 export async function read_eml_text(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
-  const decoded = bytes_to_binary_string(new Uint8Array(buffer));
+  const decoded = decode_eml_bytes(new Uint8Array(buffer));
 
   return file.name.toLowerCase().endsWith(".emlx")
     ? strip_emlx_wrapper(decoded)
@@ -148,11 +218,22 @@ export async function parse_eml_file(file: File): Promise<ParseResult> {
           .replace("{{limit}}", size_limit_mb(MAX_SINGLE_EMAIL_SIZE)),
       ],
       warnings: [],
+      skipped: [{ reason: "too_large" }],
     };
   }
 
   try {
-    const email = parse_eml(await read_eml_text(file));
+    const raw = await read_eml_text(file);
+    const email = parse_eml(raw);
+
+    if (!email.from.trim() && has_unreadable_headers(raw)) {
+      return {
+        emails: [],
+        errors: [],
+        warnings: [],
+        skipped: [{ reason: "unreadable_encoding" }],
+      };
+    }
 
     return { emails: [email], errors: [], warnings: [] };
   } catch (err) {
@@ -167,6 +248,7 @@ export async function parse_eml_file(file: File): Promise<ParseResult> {
         ),
       ],
       warnings: [],
+      skipped: [{ reason: "parse_failed" }],
     };
   }
 }
