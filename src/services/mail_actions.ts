@@ -316,10 +316,7 @@ export function server_queue_seconds(
   if (delay_seconds > 0) return delay_seconds;
   if (pgp_recipients.length > 0) return 1;
 
-  const has_internal = recipients.some((r) => is_internal_recipient(r));
-  const has_external = recipients.some((r) => !is_internal_recipient(r));
-
-  return has_internal && has_external ? 1 : 0;
+  return recipients.some((r) => !is_internal_recipient(r)) ? 1 : 0;
 }
 
 function track_queue_errors(callbacks: MailActionCallbacks) {

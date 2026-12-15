@@ -143,7 +143,7 @@ describe("plain text replies and forwards reach the server queue marked plain", 
       0,
     );
 
-    expect(queue_email.mock.calls[0]![0].is_plain_text).toBe(true);
+    expect(queue_email_to_server.mock.calls[0]![0].is_plain_text).toBe(true);
   });
 
   it("leaves a rich reply unmarked", async () => {
