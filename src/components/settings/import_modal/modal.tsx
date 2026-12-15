@@ -1858,7 +1858,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                 ))}
                 {(import_result.retry_count ?? 0) > 0 && (
                   <button
-                    className="text-xs font-medium text-accent underline"
+                    className="text-xs font-medium text-brand hover:underline"
                     type="button"
                     onClick={handle_retry_failed}
                   >
@@ -1948,7 +1948,7 @@ export function ImportModal({ is_open, on_close, provider }: ImportModalProps) {
                         })}
                       </p>
                       <button
-                        className="text-xs font-medium text-accent underline"
+                        className="text-xs font-medium text-brand hover:underline"
                         type="button"
                         onClick={handle_download_report}
                       >
