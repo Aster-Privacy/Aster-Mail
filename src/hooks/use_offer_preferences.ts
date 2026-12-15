@@ -18,7 +18,13 @@
 // You should have received a copy of the AGPLv3
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { use_i18n } from "@/lib/i18n/context";
 import { show_toast } from "@/components/toast/simple_toast";
@@ -39,9 +45,64 @@ export interface OfferPreferencesState {
 }
 
 let cached_enabled: { value: boolean | null } | null = null;
+let cache_generation = 0;
+let shared_fetch: Promise<void> | null = null;
+const cache_listeners = new Set<() => void>();
+
+function set_cached_enabled(value: boolean) {
+  cached_enabled = { value };
+  for (const listener of cache_listeners) listener();
+}
+
+function subscribe_cached_enabled(listener: () => void) {
+  cache_listeners.add(listener);
+
+  return () => {
+    cache_listeners.delete(listener);
+  };
+}
+
+function cached_enabled_snapshot(): boolean | null {
+  return cached_enabled?.value ?? null;
+}
 
 export function clear_offer_preferences_cache(): void {
   cached_enabled = null;
+  cache_generation += 1;
+  shared_fetch = null;
+  for (const listener of cache_listeners) listener();
+}
+
+function load_shared_offer_preferences(): Promise<void> {
+  if (shared_fetch) return shared_fetch;
+
+  const request_generation = cache_generation;
+  const promise = get_offer_preferences()
+    .then((preferences) => {
+      if (request_generation !== cache_generation) return;
+      if (typeof preferences?.in_app_offers_enabled === "boolean") {
+        set_cached_enabled(preferences.in_app_offers_enabled);
+      }
+    })
+    .catch(() => undefined);
+
+  shared_fetch = promise;
+
+  return promise;
+}
+
+export function use_in_app_offers_enabled(): boolean | null {
+  const value = useSyncExternalStore(
+    subscribe_cached_enabled,
+    cached_enabled_snapshot,
+    cached_enabled_snapshot,
+  );
+
+  useEffect(() => {
+    if (value === null) void load_shared_offer_preferences();
+  }, [value]);
+
+  return value;
 }
 
 function apply_offer_visibility(enabled: boolean) {
@@ -70,7 +131,7 @@ export function use_offer_preferences(): OfferPreferencesState {
       .then((preferences) => {
         const value = preferences?.in_app_offers_enabled ?? null;
 
-        if (value !== null) cached_enabled = { value };
+        if (value !== null) set_cached_enabled(value);
         if (cancelled) return;
         set_enabled(value);
         set_loaded(true);
@@ -96,12 +157,15 @@ export function use_offer_preferences(): OfferPreferencesState {
       set_busy(true);
       set_enabled(next);
 
-      if (!next) suppress_special_offer_status();
+      if (!next) {
+        set_cached_enabled(false);
+        suppress_special_offer_status();
+      }
 
       try {
         const saved = await set_offer_preferences(next);
 
-        cached_enabled = { value: saved.in_app_offers_enabled };
+        set_cached_enabled(saved.in_app_offers_enabled);
         set_enabled(saved.in_app_offers_enabled);
 
         if (saved.in_app_offers_enabled || next) {
@@ -109,6 +173,7 @@ export function use_offer_preferences(): OfferPreferencesState {
         }
       } catch {
         set_enabled(previous);
+        set_cached_enabled(previous);
         show_toast(t("settings.special_offers_save_failed"), "error");
 
         if (previous) apply_offer_visibility(previous);

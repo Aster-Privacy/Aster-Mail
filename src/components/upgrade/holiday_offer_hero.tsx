@@ -160,9 +160,12 @@ function draw_snow(
 interface HolidayOfferHeroProps {
   percent_off: number;
   duration_months: number;
-  plan_name: string;
+  plan_name?: string;
   is_gift: boolean;
   on_ready?: () => void;
+  class_name?: string;
+  ends_on?: string | null;
+  show_snow?: boolean;
 }
 
 export function HolidayOfferHero({
@@ -171,6 +174,9 @@ export function HolidayOfferHero({
   plan_name,
   is_gift,
   on_ready,
+  class_name,
+  ends_on,
+  show_snow = true,
 }: HolidayOfferHeroProps) {
   const { t } = use_i18n();
   const reduce_motion = use_should_reduce_motion();
@@ -218,7 +224,7 @@ export function HolidayOfferHero({
     const canvas = canvas_ref.current;
     const context = canvas?.getContext("2d");
 
-    if (!canvas || !context) return;
+    if (!show_snow || !canvas || !context) return;
 
     context.setTransform(2, 0, 0, 2, 0, 0);
 
@@ -238,12 +244,14 @@ export function HolidayOfferHero({
     frame = requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(frame);
-  }, [is_dark, reduce_motion]);
+  }, [is_dark, reduce_motion, show_snow]);
 
   return (
     <div
       ref={hero_ref}
-      className="holiday_offer_hero"
+      className={
+        class_name ? `holiday_offer_hero ${class_name}` : "holiday_offer_hero"
+      }
       data-dark={is_dark || undefined}
       dir="ltr"
       onDragStart={(event) => event.preventDefault()}
@@ -258,30 +266,43 @@ export function HolidayOfferHero({
       >
         <div className="holiday_offer_veil" />
         <div className="holiday_offer_fade" />
-        <canvas
-          ref={canvas_ref}
-          className="holiday_offer_snow"
-          height={STAGE_HEIGHT * 2}
-          width={STAGE_WIDTH * 2}
-        />
-        <div className="holiday_offer_value">
-          <span className="holiday_offer_big">
-            <span className="holiday_offer_num">{percent_off}</span>
-            <span className="holiday_offer_stack">
-              <span className="holiday_offer_pct">%</span>
-              <span className="holiday_offer_off">
-                {t("settings.holiday_offer_hero_off")}
+        {show_snow && (
+          <canvas
+            ref={canvas_ref}
+            className="holiday_offer_snow"
+            height={STAGE_HEIGHT * 2}
+            width={STAGE_WIDTH * 2}
+          />
+        )}
+        {is_gift ? (
+          <div className="holiday_offer_gift_line">
+            <p className="holiday_offer_gift_title">
+              {t("settings.gift_hero_line", { percent: String(percent_off) })}
+            </p>
+            {ends_on && (
+              <p className="holiday_offer_gift_ends">
+                {t("settings.gift_offer_ends_on", { date: ends_on })}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="holiday_offer_value">
+            <span className="holiday_offer_big">
+              <span className="holiday_offer_num">{percent_off}</span>
+              <span className="holiday_offer_stack">
+                <span className="holiday_offer_pct">%</span>
+                <span className="holiday_offer_off">
+                  {t("settings.holiday_offer_hero_off")}
+                </span>
               </span>
             </span>
-          </span>
-          <span className="holiday_offer_sub">
-            {is_gift
-              ? t("settings.holiday_offer_hero_gift")
-              : t("settings.holiday_offer_hero_first_months", {
-                  months: String(duration_months),
-                })}
-          </span>
-        </div>
+            <span className="holiday_offer_sub">
+              {t("settings.holiday_offer_hero_first_months", {
+                months: String(duration_months),
+              })}
+            </span>
+          </div>
+        )}
       </div>
       <div className="holiday_offer_lockup">
         <img
@@ -290,7 +311,9 @@ export function HolidayOfferHero({
           draggable={false}
           src={is_dark ? special_offer_wordmark_url : text_logo_url}
         />
-        <span className="holiday_offer_plan">{plan_name}</span>
+        {!is_gift && plan_name && (
+          <span className="holiday_offer_plan">{plan_name}</span>
+        )}
       </div>
     </div>
   );

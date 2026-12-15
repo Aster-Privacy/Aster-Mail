@@ -37,6 +37,9 @@ const h = vi.hoisted(() => ({
   method_props: [] as { card_currency?: string }[],
   crypto_props: [] as { preferred_currency?: string }[],
   is_adding_account: false,
+  plan_code: "free" as string | null,
+  update_preference: vi.fn(),
+  open_gift_checkout: vi.fn(async () => ({ ok: true })),
 }));
 
 vi.mock("@/provider", () => ({
@@ -56,8 +59,43 @@ vi.mock("@/contexts/auth_context", () => ({
 }));
 
 vi.mock("@/hooks/use_plan_limits", () => ({
-  use_plan_limits: () => ({ plan_code: "free", refresh: vi.fn() }),
+  use_plan_limits: () => ({ plan_code: h.plan_code, refresh: vi.fn() }),
 }));
+
+vi.mock("@/contexts/preferences_context", () => ({
+  use_preferences: () => ({
+    preferences: { gift_button_dismissed: false },
+    update_preference: h.update_preference,
+  }),
+}));
+
+vi.mock("@/components/upgrade/holiday_offer_hero", async () => {
+  const { useEffect } = await vi.importActual<typeof import("react")>("react");
+
+  return {
+    HolidayOfferHero: ({
+      on_ready,
+      ends_on,
+    }: {
+      on_ready?: () => void;
+      ends_on?: string | null;
+    }) => {
+      useEffect(() => {
+        on_ready?.();
+      }, [on_ready]);
+
+      return ends_on ? <p data-testid="hero_ends">{ends_on}</p> : null;
+    },
+  };
+});
+
+vi.mock("@/lib/gift_checkout", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/gift_checkout")>(
+    "@/lib/gift_checkout",
+  );
+
+  return { ...actual, open_gift_checkout: h.open_gift_checkout };
+});
 
 vi.mock("@/hooks/use_special_offer_checkout", async () => {
   const actual = await vi.importActual<typeof import("@/lib/special_offer")>(
@@ -552,4 +590,208 @@ describe("SpecialOfferModal currency", () => {
       );
     });
   }
+});
+
+const GIFT_STATUS: Partial<SpecialOfferStatus> = {
+  available: false,
+  auto_show: false,
+  shown: false,
+  dismissed: false,
+  plan_code: "nova",
+  percent_off: 40,
+  duration_months: 12,
+  eligible_terms: [],
+  gifts_enabled: true,
+  gift_percent_off: 40,
+  gift_plan_codes: ["star", "nova", "supernova", "duo", "family"],
+};
+
+const HOLIDAY_FREE_STATUS: Partial<SpecialOfferStatus> = {
+  ...GIFT_STATUS,
+  available: true,
+  theme: "holiday",
+  ends_at: "2099-01-04T07:59:59Z",
+  eligible_terms: ["star:year", "nova:year", "nova:month"],
+};
+
+function gift_input(code: string): HTMLInputElement {
+  const input = document.body.querySelector<HTMLInputElement>(
+    `input[name="special_offer_gift_plan"][value="${code}"]`,
+  );
+
+  if (!input) throw new Error(`no gift option ${code}`);
+
+  return input;
+}
+
+describe("SpecialOfferModal gifts", () => {
+  beforeEach(() => {
+    close_special_offer();
+    window.history.pushState({}, "", "/");
+    h.update_preference.mockClear();
+    h.open_gift_checkout.mockClear();
+  });
+
+  afterEach(async () => {
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+    close_special_offer();
+    h.plan_code = "free";
+  });
+
+  it("shows only the gift option to a paid user", async () => {
+    h.plan_code = "nova";
+    h.status = { status: GIFT_STATUS, is_loaded: true };
+    await open_then_mount();
+
+    const text = document.body.textContent ?? "";
+
+    expect(get_special_offer_snapshot().is_open).toBe(true);
+    expect(text).not.toContain("settings.holiday_offer_for_me");
+    expect(text).not.toContain("settings.holiday_offer_as_gift");
+    expect(text).toContain("settings.gift_modal_title");
+    expect(text).toContain("settings.gift_recipient_benefit");
+    expect(text).toContain("settings.gift_cta_full");
+    expect(text).toContain("settings.gift_how_it_works");
+    expect(text).not.toContain("settings.special_offer_cta");
+    expect(text).toContain("usd:5219");
+  });
+
+  it("shows the gift offer end date", async () => {
+    h.plan_code = "nova";
+    h.status = {
+      status: { ...GIFT_STATUS, ends_at: "2099-01-04T07:59:59Z" },
+      is_loaded: true,
+    };
+    await open_then_mount();
+
+    expect(
+      document.body.querySelector('[data-testid="hero_ends"]')?.textContent,
+    ).toBeTruthy();
+    expect(document.body.textContent).not.toContain(
+      "settings.gift_offer_ends_on",
+    );
+  });
+
+  it("keeps both options for a free user", async () => {
+    h.status = { status: HOLIDAY_FREE_STATUS, is_loaded: true };
+    await open_then_mount();
+
+    const text = document.body.textContent ?? "";
+
+    expect(text).toContain("settings.holiday_offer_for_me");
+    expect(text).toContain("settings.holiday_offer_as_gift");
+  });
+
+  it("prices shorter gifts and blocks Star for one month", async () => {
+    h.plan_code = "nova";
+    h.status = { status: GIFT_STATUS, is_loaded: true };
+    await open_then_mount();
+
+    await click_button_with_text("settings.gift_term_3_months");
+    expect(document.body.textContent).toContain("usd:538");
+    expect(gift_input("star").disabled).toBe(false);
+
+    await click_button_with_text("settings.gift_term_1_month");
+    expect(gift_input("star").disabled).toBe(true);
+    expect(gift_input("nova").checked).toBe(true);
+    expect(document.body.textContent).toContain("settings.gift_star_min_term");
+    expect(document.body.textContent).toContain("usd:539");
+
+    await click_button_with_text("settings.gift_cta_full");
+    expect(h.open_gift_checkout).toHaveBeenCalledWith("nova", 1);
+  });
+
+  it("hides the gift button for good from a paid user's pop-up", async () => {
+    h.plan_code = "nova";
+    h.status = { status: GIFT_STATUS, is_loaded: true };
+    await open_then_mount();
+
+    await click_button_with_text("settings.gift_button_dont_show");
+
+    expect(h.update_preference).toHaveBeenCalledWith(
+      "gift_button_dismissed",
+      true,
+      true,
+    );
+    expect(get_special_offer_snapshot().is_open).toBe(false);
+  });
+
+  it.each([
+    ["gifts turn off", { ...GIFT_STATUS, gifts_enabled: false, gift_plan_codes: [] }],
+    ["the status is gone", null],
+  ])(
+    "never turns a paid user's gift pop-up into the free offer when %s",
+    async (_label, next_status) => {
+      const toast_module = await import("@/components/toast/simple_toast");
+      const status_module = await import("@/stores/special_offer_status");
+      const toast = vi.mocked(toast_module.show_toast);
+      const dismissed = vi.mocked(status_module.record_special_offer_dismissed);
+
+      toast.mockClear();
+      dismissed.mockClear();
+      h.plan_code = "nova";
+      h.status = { status: GIFT_STATUS, is_loaded: true };
+      await open_then_mount();
+
+      h.status = {
+        status: next_status as Partial<SpecialOfferStatus> | null,
+        is_loaded: true,
+      };
+      await act(async () => {
+        root.render(<SpecialOfferModal />);
+      });
+
+      const text = document.body.textContent ?? "";
+
+      expect(text).not.toContain("settings.special_offer_dismiss");
+      expect(text).not.toContain("settings.special_offer_cta");
+      expect(get_special_offer_snapshot().is_open).toBe(false);
+      expect(toast).toHaveBeenCalledWith(
+        "settings.gift_buy_unavailable",
+        "error",
+        4000,
+      );
+      expect(dismissed).not.toHaveBeenCalled();
+    },
+  );
+
+  it("shows one notice when gifts stop during a paid user's checkout", async () => {
+    const toast_module = await import("@/components/toast/simple_toast");
+    const status_module = await import("@/stores/special_offer_status");
+    const toast = vi.mocked(toast_module.show_toast);
+    const refresh = vi.mocked(status_module.refresh_special_offer_status);
+
+    toast.mockClear();
+    h.plan_code = "nova";
+    h.status = { status: GIFT_STATUS, is_loaded: true };
+    h.open_gift_checkout.mockResolvedValueOnce({
+      ok: false,
+      error_key: "settings.gift_error_unavailable",
+    } as { ok: boolean });
+    refresh.mockImplementationOnce(async () => {
+      h.status = {
+        status: { ...GIFT_STATUS, gifts_enabled: false, gift_plan_codes: [] },
+        is_loaded: true,
+      };
+    });
+    await open_then_mount();
+
+    await click_button_with_text("settings.gift_cta_full");
+    await act(async () => {
+      root.render(<SpecialOfferModal />);
+    });
+
+    const notices = toast.mock.calls.filter(([message]) =>
+      [
+        "settings.gift_error_unavailable",
+        "settings.gift_buy_unavailable",
+      ].includes(message as string),
+    );
+
+    expect(notices).toHaveLength(1);
+    expect(get_special_offer_snapshot().is_open).toBe(false);
+  });
 });

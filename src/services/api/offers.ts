@@ -33,6 +33,7 @@ export interface SpecialOfferStatus {
   theme?: string | null;
   gifts_enabled?: boolean;
   gift_percent_off?: number | null;
+  gift_ends_at?: string | null;
   gift_plan_codes?: string[];
 }
 

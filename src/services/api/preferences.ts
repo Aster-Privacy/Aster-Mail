@@ -250,6 +250,7 @@ export interface UserPreferences {
   two_factor_prompt_snoozed_until: number;
   special_offer_seen: boolean;
   special_offer_dismissed: boolean;
+  gift_button_dismissed: boolean;
   twin_address_banner_dismissed: boolean;
   locked_data_banner_dismissed: string;
   external_account_health_banner_dismissed: string;
@@ -999,6 +1000,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   two_factor_prompt_snoozed_until: 0,
   special_offer_seen: false,
   special_offer_dismissed: false,
+  gift_button_dismissed: false,
   twin_address_banner_dismissed: false,
   locked_data_banner_dismissed: "",
   external_account_health_banner_dismissed: "",

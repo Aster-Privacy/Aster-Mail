@@ -223,16 +223,22 @@ export interface SegmentedProps<T extends string> {
   value: T;
   options: { id: T; label: string; badge?: string }[];
   on_change: (value: T) => void;
+  class_name?: string;
+  compact?: boolean;
+  neutral?: boolean;
 }
 
 export function Segmented<T extends string>({
   value,
   options,
   on_change,
+  class_name,
+  compact,
+  neutral,
 }: SegmentedProps<T>) {
   return (
     <div
-      className="grid w-full max-w-xs gap-1 rounded-full bg-surf-secondary p-1"
+      className={`grid w-full ${class_name ?? "max-w-xs"} gap-1 rounded-full p-1 ${neutral ? "aster_segmented_neutral" : "bg-surf-secondary"}`}
       style={{
         gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
       }}
@@ -243,13 +249,18 @@ export function Segmented<T extends string>({
         return (
           <button
             key={opt.id}
-            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors focus:outline-none whitespace-nowrap ${
-              active
-                ? "text-[var(--accent-fg,#ffffff)]"
-                : "text-txt-muted hover:text-txt-secondary"
+            className={`${compact ? "px-2" : "px-4"} py-1.5 rounded-full text-sm font-medium transition-colors focus:outline-none whitespace-nowrap ${
+              neutral
+                ? ""
+                : active
+                  ? "text-[var(--accent-fg,#ffffff)]"
+                  : "text-txt-muted hover:text-txt-secondary"
             }`}
+            data-active={active || undefined}
             style={
-              active ? { backgroundColor: "var(--accent-blue)" } : undefined
+              active && !neutral
+                ? { backgroundColor: "var(--accent-blue)" }
+                : undefined
             }
             type="button"
             onClick={() => on_change(opt.id)}

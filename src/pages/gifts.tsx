@@ -21,36 +21,47 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeftIcon, GiftIcon, LinkIcon } from "@heroicons/react/24/outline";
 
+import { IslandRow, IslandSection } from "@aster/ui";
+
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { show_toast } from "@/components/toast/simple_toast";
+import { HolidayOfferHero } from "@/components/upgrade/holiday_offer_hero";
 import {
-  FAMILY_PLAN_TIERS,
-  PLAN_TIERS,
-} from "@/components/settings/billing/billing_constants";
+  GiftPlanFeatures,
+  GiftPlanPicker,
+  gift_campaign_plan_codes,
+  gift_offer_end_date,
+  gift_plan_tier,
+  gift_price_labels,
+  use_gift_selection,
+} from "@/components/upgrade/gift_plan_picker";
 import { use_i18n } from "@/lib/i18n/context";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { public_web_url } from "@/lib/public_origin";
-import { format_price, format_date } from "@/services/api/billing";
+import { format_date } from "@/services/api/billing";
 import { type GiftSummary, list_gifts } from "@/services/api/gifts";
 import {
   GIFT_TERM_MONTHS,
-  gift_price_cents,
+  forget_known_gift_ids,
+  gift_term_label_key,
+  gift_term_or_default,
   open_gift_checkout,
+  read_known_gift_ids,
 } from "@/lib/gift_checkout";
-import { SPECIAL_OFFER_BILLED_CURRENCY } from "@/lib/special_offer";
 import { use_special_offer_status } from "@/stores/special_offer_status";
 
-const GIFT_PLAN_ORDER = ["star", "nova", "supernova", "duo", "family"];
-const PENDING_GIFT_RETRIES = 4;
+const PENDING_GIFT_RETRIES = 12;
 const PENDING_GIFT_RETRY_MS = 2500;
 
-function plan_tier(code: string) {
-  return (
-    PLAN_TIERS.find((tier) => tier.id === code) ??
-    FAMILY_PLAN_TIERS.find((tier) => tier.id === code)
-  );
+function has_new_gift(
+  gifts: GiftSummary[],
+  known_ids: string[] | null,
+): boolean {
+  if (!known_ids) return gifts.length > 0;
+
+  return gifts.some((gift) => !known_ids.includes(gift.id));
 }
 
 type load_state =
@@ -60,7 +71,7 @@ type load_state =
 
 function GiftRow({ gift }: { gift: GiftSummary }) {
   const { t } = use_i18n();
-  const tier = plan_tier(gift.plan_code);
+  const tier = gift_plan_tier(gift.plan_code);
   const status_key =
     gift.status === "ready"
       ? "settings.gift_status_ready"
@@ -78,82 +89,67 @@ function GiftRow({ gift }: { gift: GiftSummary }) {
   };
 
   return (
-    <li className="flex items-center gap-3 py-3">
-      <GiftIcon
-        aria-hidden="true"
-        className="h-5 w-5 shrink-0 text-txt-tertiary"
-      />
-      <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-semibold text-txt-primary">
-          {t("settings.gift_row_title", {
-            plan: tier?.name ?? gift.plan_code,
-            months: String(GIFT_TERM_MONTHS),
-          })}
-        </p>
-        <p className="text-[12px] text-txt-tertiary">
-          {t(status_key)}
-          {" · "}
-          {format_date(gift.redeemed_at ?? gift.created_at)}
-        </p>
-      </div>
-      {gift.status === "ready" && (
-        <button
-          className="aster_btn aster_btn_secondary aster_btn_sm inline-flex items-center gap-1.5"
-          type="button"
-          onClick={() => void copy_link()}
-        >
-          <LinkIcon aria-hidden="true" className="h-4 w-4" />
-          {t("settings.gift_copy_link")}
-        </button>
-      )}
-    </li>
+    <IslandRow
+      description={`${t(status_key)} · ${format_date(
+        gift.redeemed_at ?? gift.created_at,
+      )}`}
+      label={t("settings.gift_row_title", {
+        plan: tier?.name ?? gift.plan_code,
+        term: t(gift_term_label_key(gift_term_or_default(gift.term_months))),
+      })}
+      trailing={
+        gift.status === "ready" ? (
+          <button
+            className="aster_btn aster_btn_secondary aster_btn_sm inline-flex items-center gap-1.5"
+            type="button"
+            onClick={() => void copy_link()}
+          >
+            <LinkIcon aria-hidden="true" className="h-4 w-4" />
+            {t("settings.gift_copy_link")}
+          </button>
+        ) : undefined
+      }
+    />
   );
 }
 
 function BuyGift() {
   const { t } = use_i18n();
   const { status } = use_special_offer_status();
-  const [choice, set_choice] = useState<string | null>(null);
   const [is_starting, set_is_starting] = useState(false);
   const starting_ref = useRef(false);
   const percent_off = status?.gift_percent_off ?? 0;
-  const plan_codes =
-    status?.gifts_enabled && percent_off > 0
-      ? GIFT_PLAN_ORDER.filter((code) =>
-          (status.gift_plan_codes ?? []).includes(code),
-        )
-      : [];
+  const plan_codes = gift_campaign_plan_codes(status);
+  const { term, set_term, selected, select } = use_gift_selection(plan_codes);
+  const ends_on = gift_offer_end_date(status);
 
   if (plan_codes.length === 0) {
     return (
-      <p className="text-[13px] text-txt-secondary">
-        {t("settings.gift_buy_unavailable")}
-      </p>
+      <section>
+        <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-txt-primary">
+          {t("settings.gift_page_title")}
+        </h1>
+        <p className="mt-2 text-[14px] text-txt-secondary">
+          {t("settings.gift_buy_unavailable")}
+        </p>
+      </section>
     );
   }
 
-  const selected =
-    choice && plan_codes.includes(choice) ? choice : plan_codes[0];
-  const selected_tier = plan_tier(selected);
-  const price_for = (code: string) => {
-    const tier = plan_tier(code);
-
-    return tier
-      ? format_price(
-          gift_price_cents(tier.yearly_cents, percent_off),
-          SPECIAL_OFFER_BILLED_CURRENCY,
-        )
-      : "";
-  };
+  const term_label = t(gift_term_label_key(term));
+  const selected_tier = selected ? gift_plan_tier(selected) : undefined;
+  const selected_labels = selected
+    ? gift_price_labels(selected, term, percent_off)
+    : null;
 
   const buy = async () => {
-    if (starting_ref.current) return;
+    if (starting_ref.current || !selected) return;
 
     starting_ref.current = true;
     set_is_starting(true);
 
     try {
-      const outcome = await open_gift_checkout(selected);
+      const outcome = await open_gift_checkout(selected, term);
 
       if (!outcome.ok) {
         show_toast(
@@ -169,81 +165,62 @@ function BuyGift() {
   };
 
   return (
-    <div>
-      <p className="text-[13px] leading-relaxed text-txt-secondary">
-        {t("settings.holiday_gift_body", { percent: String(percent_off) })}
-      </p>
-      <p
-        className="mt-5 text-[13px] font-medium text-txt-secondary"
-        id="gift_page_plan_label"
-      >
-        {t("settings.holiday_gift_choose_plan")}
-      </p>
-      <div
-        aria-labelledby="gift_page_plan_label"
-        className="special_offer_plans mt-2"
-        role="radiogroup"
-      >
-        {plan_codes.map((code) => {
-          const tier = plan_tier(code);
-
-          return (
-            <label
-              key={code}
-              className="special_offer_plan"
-              data-selected={code === selected || undefined}
-            >
-              <input
-                checked={code === selected}
-                className="sr-only"
-                name="gift_page_plan"
-                type="radio"
-                value={code}
-                onChange={() => set_choice(code)}
-              />
-              <span aria-hidden="true" className="special_offer_radio" />
-              <span className="min-w-0 flex-1 text-[14px] font-semibold text-txt-primary">
-                {tier?.name ?? code}
-              </span>
-              {tier && (
-                <span className="flex shrink-0 items-baseline gap-2">
-                  <span className="text-[12px] text-txt-tertiary line-through">
-                    {format_price(
-                      tier.yearly_cents,
-                      SPECIAL_OFFER_BILLED_CURRENCY,
-                    )}
-                  </span>
-                  <span className="text-[14px] font-semibold text-txt-primary">
-                    {price_for(code)}
-                  </span>
-                  <span className="text-[12px] font-medium text-txt-tertiary">
-                    {t("settings.holiday_gift_for_one_year")}
-                  </span>
-                </span>
-              )}
-            </label>
-          );
-        })}
+    <section aria-labelledby="gift_page_headline">
+      <HolidayOfferHero
+        is_gift
+        class_name="gift_page_banner"
+        duration_months={GIFT_TERM_MONTHS}
+        ends_on={ends_on}
+        percent_off={percent_off}
+        show_snow={false}
+      />
+      <div className="mt-8 max-w-2xl">
+        <h1
+          className="text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-txt-primary sm:text-[36px]"
+          id="gift_page_headline"
+        >
+          {t("settings.gift_modal_title")}
+        </h1>
+        <p className="mt-3 text-[16px] leading-[1.6] text-txt-secondary">
+          {t("settings.gift_page_lead")}
+        </p>
       </div>
-      <Button
-        className="mt-4 w-full !h-11 !text-[15px] !font-semibold"
-        disabled={is_starting}
-        is_loading={is_starting}
-        variant="depth"
-        onClick={() => void buy()}
-      >
-        <GiftIcon aria-hidden="true" className="h-[18px] w-[18px]" />
-        {t("settings.holiday_gift_cta", {
-          plan: selected_tier?.name ?? selected,
-          price: price_for(selected),
-        })}
-      </Button>
-      <p className="mt-3 text-center text-[12px] leading-relaxed text-txt-tertiary">
-        {t("settings.holiday_gift_fine_print", {
-          months: String(GIFT_TERM_MONTHS),
-        })}
-      </p>
-    </div>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-10">
+        <div className="min-w-0">
+          <GiftPlanPicker
+            id_prefix="gift_page"
+            on_select={select}
+            on_term_change={set_term}
+            percent_off={percent_off}
+            plan_codes={plan_codes}
+            selected={selected}
+            term={term}
+          />
+          <Button
+            className="mt-5 w-full !h-11 !text-[15px] !font-semibold"
+            disabled={is_starting || !selected}
+            is_loading={is_starting}
+            variant="depth"
+            onClick={() => void buy()}
+          >
+            <GiftIcon aria-hidden="true" className="h-[18px] w-[18px]" />
+            {t("settings.gift_cta_full", {
+              plan: selected_tier?.name ?? selected ?? "",
+              term: term_label,
+              price: selected_labels?.offer ?? "",
+            })}
+          </Button>
+          <p className="mt-2 text-center text-[12px] leading-relaxed text-txt-tertiary">
+            {t("settings.gift_how_it_works")}
+          </p>
+        </div>
+        {selected && (
+          <div className="min-w-0">
+            <GiftPlanFeatures code={selected} />
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -256,6 +233,12 @@ export default function GiftsPage() {
   const session_id = search_params.get("session_id");
   const was_cancelled = search_params.get("gift") === "cancelled";
   const handled_return_ref = useRef(false);
+  const [is_awaiting_new_gift, set_is_awaiting_new_gift] = useState(
+    () => !!session_id,
+  );
+  const [known_gift_ids] = useState(() =>
+    session_id ? read_known_gift_ids() : null,
+  );
 
   const fetch_gifts = useCallback(async () => {
     const response = await list_gifts();
@@ -268,6 +251,8 @@ export default function GiftsPage() {
     if (!session_id && !was_cancelled) return;
 
     handled_return_ref.current = true;
+    if (session_id) set_is_awaiting_new_gift(true);
+    forget_known_gift_ids();
     show_toast(
       t(
         session_id
@@ -283,7 +268,7 @@ export default function GiftsPage() {
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const expect_new = !!session_id;
+    const expect_new = is_awaiting_new_gift;
     let attempts = 0;
 
     const run = async () => {
@@ -298,7 +283,11 @@ export default function GiftsPage() {
 
       set_load({ state: "ready", gifts });
       attempts += 1;
-      if (expect_new && gifts.length === 0 && attempts < PENDING_GIFT_RETRIES) {
+      if (
+        expect_new &&
+        !has_new_gift(gifts, known_gift_ids) &&
+        attempts < PENDING_GIFT_RETRIES
+      ) {
         timer = setTimeout(() => void run(), PENDING_GIFT_RETRY_MS);
       }
     };
@@ -309,11 +298,16 @@ export default function GiftsPage() {
       active = false;
       if (timer) clearTimeout(timer);
     };
-  }, [fetch_gifts, reload_count, session_id]);
+  }, [fetch_gifts, reload_count, is_awaiting_new_gift, known_gift_ids]);
+
+  const show_pending =
+    load.state === "ready" &&
+    is_awaiting_new_gift &&
+    !has_new_gift(load.gifts, known_gift_ids);
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-surf-primary">
-      <div className="mx-auto w-full max-w-lg px-4 py-8">
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         <Link
           className="inline-flex items-center gap-1.5 text-[13px] text-txt-secondary hover:text-txt-primary"
           to="/"
@@ -321,51 +315,39 @@ export default function GiftsPage() {
           <ArrowLeftIcon aria-hidden="true" className="h-4 w-4" />
           {t("settings.gift_back_to_mail")}
         </Link>
-        <h1 className="mt-4 text-[22px] font-semibold tracking-[-0.015em] text-txt-primary">
-          {t("settings.gift_page_title")}
-        </h1>
-        <p className="mt-2 text-[13px] leading-relaxed text-txt-secondary">
-          {t("settings.gift_page_body")}
-        </p>
+        <div className="mt-6">
+          <BuyGift />
+        </div>
 
-        <section className="mt-6">
-          {load.state === "loading" && (
-            <div className="flex justify-center py-6">
-              <Spinner />
-            </div>
-          )}
-          {load.state === "failed" && (
+        {load.state === "failed" && (
+          <section className="mt-10">
             <LoadFailedNotice
               on_retry={() => {
                 set_load({ state: "loading" });
                 set_reload_count((value) => value + 1);
               }}
             />
-          )}
-          {load.state === "ready" &&
-            (load.gifts.length === 0 ? (
-              <p className="text-[13px] text-txt-tertiary">
-                {session_id
-                  ? t("settings.gift_pending")
-                  : t("settings.gift_list_empty")}
-              </p>
-            ) : (
-              <ul className="divide-y divide-edge-secondary">
-                {load.gifts.map((gift) => (
-                  <GiftRow key={gift.id} gift={gift} />
-                ))}
-              </ul>
-            ))}
-        </section>
-
-        <section className="mt-8 border-t border-edge-secondary pt-6">
-          <h2 className="text-[15px] font-semibold text-txt-primary">
-            {t("settings.gift_buy_title")}
-          </h2>
-          <div className="mt-2">
-            <BuyGift />
+          </section>
+        )}
+        {load.state === "loading" && is_awaiting_new_gift && (
+          <div className="mt-10 flex justify-center">
+            <Spinner />
           </div>
-        </section>
+        )}
+        {load.state === "ready" &&
+          (load.gifts.length > 0 || is_awaiting_new_gift) && (
+          <IslandSection
+            className="mt-12"
+            description={t("settings.gift_page_body")}
+            divided
+            title={t("settings.gift_history_title")}
+          >
+            {show_pending && <IslandRow label={t("settings.gift_pending")} />}
+            {load.gifts.map((gift) => (
+              <GiftRow key={gift.id} gift={gift} />
+            ))}
+          </IslandSection>
+        )}
       </div>
     </div>
   );
