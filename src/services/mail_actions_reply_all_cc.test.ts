@@ -279,7 +279,7 @@ describe("send_reply cc wiring", () => {
   it("queues a reply-all with cc as a real cc header", async () => {
     await send_reply({ original, message: "body", reply_all: true }, callbacks);
 
-    const payload = queue_email.mock.calls[0][0];
+    const payload = queue_email_to_server.mock.calls[0][0];
 
     expect(payload.to).toEqual(["sender@example.com"]);
     expect(payload.cc).toEqual(["alice@example.com", "bob@example.com"]);
@@ -288,7 +288,7 @@ describe("send_reply cc wiring", () => {
   it("omits cc entirely on a plain reply", async () => {
     await send_reply({ original, message: "body" }, callbacks);
 
-    const payload = queue_email.mock.calls[0][0];
+    const payload = queue_email_to_server.mock.calls[0][0];
 
     expect(payload.to).toEqual(["sender@example.com"]);
     expect(payload.cc).toBeUndefined();
@@ -322,9 +322,7 @@ describe("send_reply cc wiring", () => {
         delay,
       );
 
-      const payload = delay
-        ? queue_email_to_server.mock.calls[0][0]
-        : queue_email.mock.calls[0][0];
+      const payload = queue_email_to_server.mock.calls[0][0];
       expect(payload.bcc).toEqual(["archive@example.com"]);
       expect(payload.to).toEqual(["sender@example.com"]);
       expect(payload.cc).toBeUndefined();
