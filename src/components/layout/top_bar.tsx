@@ -46,6 +46,7 @@ import { SearchBar } from "@/components/search/search_bar";
 import { WorkspaceSwitcher } from "@/components/layout/workspace_switcher";
 import { AppSwitcher } from "@/components/layout/app_switcher";
 import { TopBarLogo } from "@/components/layout/top_bar_logo";
+import { GiftTopBarButton } from "@/components/layout/gift_top_bar_button";
 import { use_auth } from "@/contexts/auth_context";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_plan_limits } from "@/hooks/use_plan_limits";
@@ -398,6 +399,8 @@ function top_bar_base({
             </Button>
           </Tooltip>
         )}
+
+        {is_paid_plan && <GiftTopBarButton />}
 
         {is_free_plan && !has_special_offer && (
           <Tooltip tip={t("common.upgrade_tooltip")}>

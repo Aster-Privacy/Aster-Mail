@@ -26,32 +26,26 @@ import { Spinner } from "@/components/ui/spinner";
 import { LoadFailedNotice } from "@/components/settings/load_failed_notice";
 import { show_toast } from "@/components/toast/simple_toast";
 import {
-  FAMILY_PLAN_TIERS,
-  PLAN_TIERS,
-} from "@/components/settings/billing/billing_constants";
+  GiftPlanPicker,
+  gift_campaign_plan_codes,
+  gift_plan_tier,
+  gift_price_labels,
+  use_gift_selection,
+} from "@/components/upgrade/gift_plan_picker";
 import { use_i18n } from "@/lib/i18n/context";
 import { copy_text_or_throw } from "@/utils/copy_text";
 import { public_web_url } from "@/lib/public_origin";
-import { format_price, format_date } from "@/services/api/billing";
+import { format_date } from "@/services/api/billing";
 import { type GiftSummary, list_gifts } from "@/services/api/gifts";
 import {
-  GIFT_TERM_MONTHS,
-  gift_price_cents,
+  gift_term_label_key,
+  gift_term_or_default,
   open_gift_checkout,
 } from "@/lib/gift_checkout";
-import { SPECIAL_OFFER_BILLED_CURRENCY } from "@/lib/special_offer";
 import { use_special_offer_status } from "@/stores/special_offer_status";
 
-const GIFT_PLAN_ORDER = ["star", "nova", "supernova", "duo", "family"];
 const PENDING_GIFT_RETRIES = 4;
 const PENDING_GIFT_RETRY_MS = 2500;
-
-function plan_tier(code: string) {
-  return (
-    PLAN_TIERS.find((tier) => tier.id === code) ??
-    FAMILY_PLAN_TIERS.find((tier) => tier.id === code)
-  );
-}
 
 type load_state =
   | { state: "loading" }
@@ -60,7 +54,7 @@ type load_state =
 
 function GiftRow({ gift }: { gift: GiftSummary }) {
   const { t } = use_i18n();
-  const tier = plan_tier(gift.plan_code);
+  const tier = gift_plan_tier(gift.plan_code);
   const status_key =
     gift.status === "ready"
       ? "settings.gift_status_ready"
@@ -87,7 +81,9 @@ function GiftRow({ gift }: { gift: GiftSummary }) {
         <p className="text-[14px] font-semibold text-txt-primary">
           {t("settings.gift_row_title", {
             plan: tier?.name ?? gift.plan_code,
-            months: String(GIFT_TERM_MONTHS),
+            term: t(
+              gift_term_label_key(gift_term_or_default(gift.term_months)),
+            ),
           })}
         </p>
         <p className="text-[12px] text-txt-tertiary">
@@ -113,16 +109,11 @@ function GiftRow({ gift }: { gift: GiftSummary }) {
 function BuyGift() {
   const { t } = use_i18n();
   const { status } = use_special_offer_status();
-  const [choice, set_choice] = useState<string | null>(null);
   const [is_starting, set_is_starting] = useState(false);
   const starting_ref = useRef(false);
   const percent_off = status?.gift_percent_off ?? 0;
-  const plan_codes =
-    status?.gifts_enabled && percent_off > 0
-      ? GIFT_PLAN_ORDER.filter((code) =>
-          (status.gift_plan_codes ?? []).includes(code),
-        )
-      : [];
+  const plan_codes = gift_campaign_plan_codes(status);
+  const { term, set_term, selected, select } = use_gift_selection(plan_codes);
 
   if (plan_codes.length === 0) {
     return (
@@ -132,28 +123,20 @@ function BuyGift() {
     );
   }
 
-  const selected =
-    choice && plan_codes.includes(choice) ? choice : plan_codes[0];
-  const selected_tier = plan_tier(selected);
-  const price_for = (code: string) => {
-    const tier = plan_tier(code);
-
-    return tier
-      ? format_price(
-          gift_price_cents(tier.yearly_cents, percent_off),
-          SPECIAL_OFFER_BILLED_CURRENCY,
-        )
-      : "";
-  };
+  const term_label = t(gift_term_label_key(term));
+  const selected_tier = selected ? gift_plan_tier(selected) : undefined;
+  const selected_labels = selected
+    ? gift_price_labels(selected, term, percent_off)
+    : null;
 
   const buy = async () => {
-    if (starting_ref.current) return;
+    if (starting_ref.current || !selected) return;
 
     starting_ref.current = true;
     set_is_starting(true);
 
     try {
-      const outcome = await open_gift_checkout(selected);
+      const outcome = await open_gift_checkout(selected, term);
 
       if (!outcome.ok) {
         show_toast(
@@ -171,77 +154,35 @@ function BuyGift() {
   return (
     <div>
       <p className="text-[13px] leading-relaxed text-txt-secondary">
-        {t("settings.holiday_gift_body", { percent: String(percent_off) })}
-      </p>
-      <p
-        className="mt-5 text-[13px] font-medium text-txt-secondary"
-        id="gift_page_plan_label"
-      >
-        {t("settings.holiday_gift_choose_plan")}
-      </p>
-      <div
-        aria-labelledby="gift_page_plan_label"
-        className="special_offer_plans mt-2"
-        role="radiogroup"
-      >
-        {plan_codes.map((code) => {
-          const tier = plan_tier(code);
-
-          return (
-            <label
-              key={code}
-              className="special_offer_plan"
-              data-selected={code === selected || undefined}
-            >
-              <input
-                checked={code === selected}
-                className="sr-only"
-                name="gift_page_plan"
-                type="radio"
-                value={code}
-                onChange={() => set_choice(code)}
-              />
-              <span aria-hidden="true" className="special_offer_radio" />
-              <span className="min-w-0 flex-1 text-[14px] font-semibold text-txt-primary">
-                {tier?.name ?? code}
-              </span>
-              {tier && (
-                <span className="flex shrink-0 items-baseline gap-2">
-                  <span className="text-[12px] text-txt-tertiary line-through">
-                    {format_price(
-                      tier.yearly_cents,
-                      SPECIAL_OFFER_BILLED_CURRENCY,
-                    )}
-                  </span>
-                  <span className="text-[14px] font-semibold text-txt-primary">
-                    {price_for(code)}
-                  </span>
-                  <span className="text-[12px] font-medium text-txt-tertiary">
-                    {t("settings.holiday_gift_for_one_year")}
-                  </span>
-                </span>
-              )}
-            </label>
-          );
+        {t("settings.holiday_gift_body", {
+          percent: String(percent_off),
+          term: term_label,
         })}
-      </div>
+      </p>
+      <GiftPlanPicker
+        id_prefix="gift_page"
+        on_select={select}
+        on_term_change={set_term}
+        percent_off={percent_off}
+        plan_codes={plan_codes}
+        selected={selected}
+        term={term}
+      />
       <Button
         className="mt-4 w-full !h-11 !text-[15px] !font-semibold"
-        disabled={is_starting}
+        disabled={is_starting || !selected}
         is_loading={is_starting}
         variant="depth"
         onClick={() => void buy()}
       >
         <GiftIcon aria-hidden="true" className="h-[18px] w-[18px]" />
         {t("settings.holiday_gift_cta", {
-          plan: selected_tier?.name ?? selected,
-          price: price_for(selected),
+          plan: selected_tier?.name ?? selected ?? "",
+          price: selected_labels?.offer ?? "",
         })}
       </Button>
       <p className="mt-3 text-center text-[12px] leading-relaxed text-txt-tertiary">
-        {t("settings.holiday_gift_fine_print", {
-          months: String(GIFT_TERM_MONTHS),
-        })}
+        {t("settings.holiday_gift_fine_print", { term: term_label })}
       </p>
     </div>
   );

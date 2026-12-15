@@ -33,7 +33,11 @@ import {
 } from "@/components/settings/billing/billing_constants";
 import { use_i18n } from "@/lib/i18n/context";
 import { use_auth_safe } from "@/contexts/auth_context";
-import { GIFT_TERM_MONTHS, gift_error_key } from "@/lib/gift_checkout";
+import {
+  gift_error_key,
+  gift_term_label_key,
+  gift_term_or_default,
+} from "@/lib/gift_checkout";
 import {
   type GiftPreview,
   gift_error_code,
@@ -74,6 +78,7 @@ export default function GiftRedeemPage() {
   const [reload_count, set_reload_count] = useState(0);
   const [is_redeeming, set_is_redeeming] = useState(false);
   const [redeemed_plan, set_redeemed_plan] = useState<string | null>(null);
+  const [redeemed_term, set_redeemed_term] = useState<number | null>(null);
   const redeeming_ref = useRef(false);
   const next_path = `/gift/${encodeURIComponent(code)}`;
 
@@ -122,6 +127,7 @@ export default function GiftRedeemPage() {
       const response = await redeem_gift(code);
 
       if (response.data) {
+        set_redeemed_term(response.data.term_months);
         set_redeemed_plan(response.data.plan_code);
 
         return;
@@ -188,7 +194,11 @@ export default function GiftRedeemPage() {
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-txt-secondary">
               {t("settings.gift_redeemed_body", {
-                months: String(GIFT_TERM_MONTHS),
+                term: t(
+                  gift_term_label_key(
+                    gift_term_or_default(redeemed_term ?? ready.term_months),
+                  ),
+                ),
               })}
             </p>
             <Button
@@ -213,7 +223,11 @@ export default function GiftRedeemPage() {
                 ? t(status_error_key)
                 : t("settings.gift_redeem_body", {
                     plan: plan_name(ready.plan_code),
-                    months: String(GIFT_TERM_MONTHS),
+                    term: t(
+                      gift_term_label_key(
+                        gift_term_or_default(ready.term_months),
+                      ),
+                    ),
                   })}
             </p>
 

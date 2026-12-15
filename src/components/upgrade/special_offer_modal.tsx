@@ -42,10 +42,6 @@ import {
 import { create_family_group } from "@/services/api/family";
 import { is_tauri_env } from "@/services/api/client/helpers";
 import { request_cache } from "@/services/api/request_cache";
-import {
-  FAMILY_PLAN_TIERS,
-  PLAN_TIERS,
-} from "@/components/settings/billing/billing_constants";
 import { PlanPaymentMethodModal } from "@/components/settings/billing/plan_payment_method_modal";
 import { CryptoTermModal } from "@/components/settings/billing/crypto_term_modal";
 import { Segmented } from "@/components/settings/billing/plan_card";
@@ -70,10 +66,14 @@ import { SpecialOfferHeroLockup } from "@/components/upgrade/special_offer_hero_
 import { special_offer_copy } from "@/lib/special_offer_copy";
 import { HolidayOfferHero } from "@/components/upgrade/holiday_offer_hero";
 import {
-  GIFT_TERM_MONTHS,
-  gift_price_cents,
-  open_gift_checkout,
-} from "@/lib/gift_checkout";
+  GiftPlanPicker,
+  gift_campaign_plan_codes,
+  gift_plan_tier,
+  gift_price_labels,
+  use_gift_selection,
+} from "@/components/upgrade/gift_plan_picker";
+import { gift_term_label_key, open_gift_checkout } from "@/lib/gift_checkout";
+import { use_preferences } from "@/contexts/preferences_context";
 import {
   can_auto_show_special_offer,
   close_special_offer,
@@ -98,15 +98,6 @@ const BLACK_FRIDAY_THEME = "black_friday";
 const HOLIDAY_THEME = "holiday";
 
 type offer_mode = "self" | "gift";
-
-const GIFT_PLAN_ORDER = ["star", "nova", "supernova", "duo", "family"];
-
-function find_plan_tier(code: string) {
-  return (
-    PLAN_TIERS.find((tier) => tier.id === code) ??
-    FAMILY_PLAN_TIERS.find((tier) => tier.id === code)
-  );
-}
 
 interface OfferCheckoutResult {
   ok: boolean;
@@ -179,7 +170,7 @@ export function SpecialOfferModal() {
   const [is_starting_checkout, set_is_starting_checkout] = useState(false);
   const [is_why_open, set_is_why_open] = useState(false);
   const [mode, set_mode] = useState<offer_mode>("self");
-  const [gift_choice, set_gift_choice] = useState<string | null>(null);
+  const { update_preference } = use_preferences();
   const [is_starting_gift, set_is_starting_gift] = useState(false);
   const starting_gift_ref = useRef(false);
   const hero_ref = useRef<HTMLImageElement | null>(null);
@@ -203,6 +194,12 @@ export function SpecialOfferModal() {
       plan_code,
     });
   const eligible_terms_key = status?.eligible_terms?.join(",") ?? "";
+  const is_paid = plan_code !== null && plan_code !== "free";
+  const is_holiday = status?.theme === HOLIDAY_THEME;
+  const gift_plan_codes =
+    is_holiday || is_paid ? gift_campaign_plan_codes(status) : [];
+  const gift_selection = use_gift_selection(gift_plan_codes);
+  const reset_gift_selection = gift_selection.reset;
   const plan_codes = useMemo(() => offer_plan_codes(status), [status]);
   const default_plan_code =
     status?.plan_code && plan_codes.includes(status.plan_code)
@@ -278,7 +275,7 @@ export function SpecialOfferModal() {
       set_is_hero_loaded(false);
       set_is_why_open(false);
       set_mode("self");
-      set_gift_choice(null);
+      reset_gift_selection();
 
       return;
     }
@@ -293,7 +290,7 @@ export function SpecialOfferModal() {
 
     set_plan_choice(null);
     set_interval(null);
-  }, [is_open]);
+  }, [is_open, reset_gift_selection]);
 
   useEffect(() => {
     set_plan_choice(null);
@@ -334,7 +331,7 @@ export function SpecialOfferModal() {
   );
   const promo_code = useMemo(() => special_offer_promo_code(), []);
   const offer_tier = useMemo(
-    () => find_plan_tier(selected_plan),
+    () => gift_plan_tier(selected_plan),
     [selected_plan],
   );
 
@@ -343,40 +340,21 @@ export function SpecialOfferModal() {
   const is_yearly = interval === "year";
   const term_id = is_yearly ? "yearly" : "monthly";
   const is_black_friday = status?.theme === BLACK_FRIDAY_THEME;
-  const is_holiday = status?.theme === HOLIDAY_THEME;
   const is_seasonal = is_black_friday || is_holiday;
   const fallback_copy = special_offer_copy(status);
   const gift_percent_off = status?.gift_percent_off ?? 0;
-  const gift_plan_codes =
-    is_holiday && status?.gifts_enabled && gift_percent_off > 0
-      ? GIFT_PLAN_ORDER.filter((code) =>
-          (status?.gift_plan_codes ?? []).includes(code),
-        )
-      : [];
   const can_gift = gift_plan_codes.length > 0;
-  const is_gift_mode = can_gift && mode === "gift";
-  const selected_gift_plan =
-    gift_choice && gift_plan_codes.includes(gift_choice)
-      ? gift_choice
-      : (gift_plan_codes[0] ?? null);
+  const is_gift_only = is_paid && can_gift;
+  const is_gift_mode = can_gift && (is_gift_only || mode === "gift");
+  const show_holiday_hero = is_holiday || is_gift_only;
+  const gift_term = gift_selection.term;
+  const gift_term_label = t(gift_term_label_key(gift_term));
+  const selected_gift_plan = gift_selection.selected;
   const selected_gift_tier = selected_gift_plan
-    ? find_plan_tier(selected_gift_plan)
+    ? gift_plan_tier(selected_gift_plan)
     : undefined;
-  const gift_label = (code: string) => {
-    const tier = find_plan_tier(code);
-
-    if (!tier) return null;
-
-    return {
-      offer: format_price(
-        gift_price_cents(tier.yearly_cents, gift_percent_off),
-        SPECIAL_OFFER_BILLED_CURRENCY,
-      ),
-      list: format_price(tier.yearly_cents, SPECIAL_OFFER_BILLED_CURRENCY),
-    };
-  };
   const selected_gift_labels = selected_gift_plan
-    ? gift_label(selected_gift_plan)
+    ? gift_price_labels(selected_gift_plan, gift_term, gift_percent_off)
     : null;
   const hero_plan_name =
     is_gift_mode && selected_gift_tier
@@ -530,7 +508,7 @@ export function SpecialOfferModal() {
     set_is_starting_gift(true);
 
     try {
-      const outcome = await open_gift_checkout(selected_gift_plan);
+      const outcome = await open_gift_checkout(selected_gift_plan, gift_term);
 
       if (!outcome.ok) {
         show_toast(
@@ -552,6 +530,14 @@ export function SpecialOfferModal() {
 
   const dismiss_forever = () => {
     if (accepting_ref.current) return;
+
+    if (is_gift_only) {
+      update_preference("gift_button_dismissed", true, true);
+      close_special_offer();
+      show_toast(t("settings.gift_button_hidden_toast"), "success", 3000);
+
+      return;
+    }
 
     void record_special_offer_dismissed();
     close_special_offer();
@@ -615,7 +601,7 @@ export function SpecialOfferModal() {
         show_close_button={false}
         size="sm"
       >
-        {is_holiday ? (
+        {show_holiday_hero ? (
           <HolidayOfferHero
             duration_months={duration_months}
             is_gift={is_gift_mode}
@@ -645,7 +631,7 @@ export function SpecialOfferModal() {
         <button
           aria-label={t("common.close")}
           className={
-            is_holiday
+            show_holiday_hero
               ? "holiday_offer_close absolute end-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm transition-colors focus:outline-none"
               : "absolute end-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus:outline-none"
           }
@@ -674,7 +660,7 @@ export function SpecialOfferModal() {
                   : t(fallback_copy.title_key, fallback_copy.params)}
           </ModalTitle>
 
-          {can_gift && (
+          {can_gift && !is_gift_only && (
             <div
               aria-label={t("settings.holiday_offer_mode_label")}
               className="holiday_offer_tabs"
@@ -691,12 +677,13 @@ export function SpecialOfferModal() {
             </div>
           )}
 
-          {is_seasonal && (
+          {(is_seasonal || is_gift_mode) && (
             <>
               <p className="mt-2 text-[13px] leading-relaxed text-txt-secondary">
                 {is_gift_mode
                   ? t("settings.holiday_gift_body", {
                       percent: String(gift_percent_off),
+                      term: gift_term_label,
                     })
                   : t(
                       is_holiday
@@ -718,64 +705,15 @@ export function SpecialOfferModal() {
           )}
 
           {is_gift_mode ? (
-            <>
-              <p
-                className="mt-5 text-[13px] font-medium text-txt-secondary"
-                id="special_offer_gift_plan_label"
-              >
-                {t("settings.holiday_gift_choose_plan")}
-              </p>
-              <div
-                aria-labelledby="special_offer_gift_plan_label"
-                className="special_offer_plans mt-2"
-                role="radiogroup"
-              >
-                {gift_plan_codes.map((code) => {
-                  const tier = find_plan_tier(code);
-                  const labels = gift_label(code);
-                  const is_selected = code === selected_gift_plan;
-
-                  return (
-                    <label
-                      key={code}
-                      className="special_offer_plan"
-                      data-selected={is_selected || undefined}
-                    >
-                      <input
-                        checked={is_selected}
-                        className="sr-only"
-                        name="holiday_gift_plan"
-                        type="radio"
-                        value={code}
-                        onChange={() => set_gift_choice(code)}
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="special_offer_radio"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[14px] font-semibold leading-5 text-txt-primary">
-                          {tier?.name ?? code}
-                        </span>
-                      </span>
-                      {labels && (
-                        <span className="flex shrink-0 items-baseline gap-2">
-                          <span className="text-[12px] text-txt-tertiary line-through">
-                            {labels.list}
-                          </span>
-                          <span className="text-[14px] font-semibold text-txt-primary">
-                            {labels.offer}
-                          </span>
-                          <span className="text-[12px] font-medium text-txt-tertiary">
-                            {t("settings.holiday_gift_for_one_year")}
-                          </span>
-                        </span>
-                      )}
-                    </label>
-                  );
-                })}
-              </div>
-            </>
+            <GiftPlanPicker
+              id_prefix="special_offer_gift"
+              on_select={gift_selection.select}
+              on_term_change={gift_selection.set_term}
+              percent_off={gift_percent_off}
+              plan_codes={gift_plan_codes}
+              selected={selected_gift_plan}
+              term={gift_term}
+            />
           ) : (
             <>
               <div
@@ -800,7 +738,7 @@ export function SpecialOfferModal() {
                   role="radiogroup"
                 >
                   {plan_codes.map((code) => {
-                    const tier = find_plan_tier(code);
+                    const tier = gift_plan_tier(code);
                     const covered = offer_checkout.covers(code, interval);
                     const labels = plan_price_labels(code, covered);
                     const is_selected = code === selected_plan;
@@ -894,30 +832,35 @@ export function SpecialOfferModal() {
             </>
           )}
 
-          <div className="mt-4">
-            <button
-              aria-controls="special_offer_why_body"
-              aria-expanded={is_why_open}
-              className="special_offer_why_toggle"
-              type="button"
-              onClick={() => set_is_why_open((open) => !open)}
-            >
-              <InformationCircleIcon
-                aria-hidden="true"
-                className="h-[15px] w-[15px] shrink-0"
-              />
-              <span>{t("settings.special_offer_why_label")}</span>
-              <ChevronDownIcon
-                aria-hidden="true"
-                className="special_offer_why_chevron h-4 w-4"
-              />
-            </button>
-            {is_why_open && (
-              <p className="special_offer_why_body" id="special_offer_why_body">
-                {t("settings.special_offer_why_body")}
-              </p>
-            )}
-          </div>
+          {!is_gift_only && (
+            <div className="mt-4">
+              <button
+                aria-controls="special_offer_why_body"
+                aria-expanded={is_why_open}
+                className="special_offer_why_toggle"
+                type="button"
+                onClick={() => set_is_why_open((open) => !open)}
+              >
+                <InformationCircleIcon
+                  aria-hidden="true"
+                  className="h-[15px] w-[15px] shrink-0"
+                />
+                <span>{t("settings.special_offer_why_label")}</span>
+                <ChevronDownIcon
+                  aria-hidden="true"
+                  className="special_offer_why_chevron h-4 w-4"
+                />
+              </button>
+              {is_why_open && (
+                <p
+                  className="special_offer_why_body"
+                  id="special_offer_why_body"
+                >
+                  {t("settings.special_offer_why_body")}
+                </p>
+              )}
+            </div>
+          )}
 
           {is_gift_mode && selected_gift_tier && selected_gift_labels && (
             <>
@@ -936,7 +879,7 @@ export function SpecialOfferModal() {
               </Button>
               <p className="mt-4 text-center text-[12px] leading-relaxed text-txt-tertiary">
                 {t("settings.holiday_gift_fine_print", {
-                  months: String(GIFT_TERM_MONTHS),
+                  term: gift_term_label,
                 })}
               </p>
             </>
@@ -989,7 +932,11 @@ export function SpecialOfferModal() {
             type="button"
             onClick={dismiss_forever}
           >
-            {t("settings.special_offer_dismiss")}
+            {t(
+              is_gift_only
+                ? "settings.gift_button_dont_show"
+                : "settings.special_offer_dismiss",
+            )}
           </button>
         </div>
       </Modal>

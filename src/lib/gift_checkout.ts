@@ -30,11 +30,66 @@ import { offer_price_cents } from "@/lib/special_offer";
 
 export const GIFT_TERM_MONTHS = 12;
 
-export function gift_price_cents(
+export const GIFT_TERMS = [1, 3, 6, 12] as const;
+
+export type GiftTerm = (typeof GIFT_TERMS)[number];
+
+const GIFT_TERM_LABEL_KEYS: Record<GiftTerm, TranslationKey> = {
+  1: "settings.gift_term_1_month",
+  3: "settings.gift_term_3_months",
+  6: "settings.gift_term_6_months",
+  12: "settings.gift_term_1_year",
+};
+
+export function gift_term_label_key(term_months: number): TranslationKey {
+  return (
+    GIFT_TERM_LABEL_KEYS[term_months as GiftTerm] ??
+    GIFT_TERM_LABEL_KEYS[GIFT_TERM_MONTHS]
+  );
+}
+
+export function gift_term_or_default(term_months?: number | null): GiftTerm {
+  return (GIFT_TERMS as readonly number[]).includes(term_months ?? -1)
+    ? (term_months as GiftTerm)
+    : GIFT_TERM_MONTHS;
+}
+
+export function gift_term_allowed(
+  plan_code: string,
+  term_months: number,
+): boolean {
+  if (!(GIFT_TERMS as readonly number[]).includes(term_months)) return false;
+
+  return !(plan_code === "star" && term_months === 1);
+}
+
+export function gift_term_list_cents(
+  monthly_cents: number,
   yearly_cents: number,
+  term_months: number,
+): number {
+  return term_months === GIFT_TERM_MONTHS
+    ? yearly_cents
+    : monthly_cents * term_months;
+}
+
+export function gift_price_cents(
+  list_cents: number,
   percent_off: number,
 ): number {
-  return offer_price_cents(yearly_cents, percent_off);
+  return offer_price_cents(list_cents, percent_off);
+}
+
+export function gift_term_price_cents(
+  monthly_cents: number,
+  yearly_cents: number,
+  term_months: number,
+  percent_off: number,
+): number {
+  return gift_price_cents(
+    gift_term_list_cents(monthly_cents, yearly_cents, term_months),
+    percent_off,
+  );
 }
 
 const GIFT_ERROR_KEYS: Record<GiftErrorCode, TranslationKey> = {
@@ -59,8 +114,9 @@ export interface GiftCheckoutOutcome {
 
 export async function open_gift_checkout(
   plan_code: string,
+  term_months: number = GIFT_TERM_MONTHS,
 ): Promise<GiftCheckoutOutcome> {
-  const response = await start_gift_checkout(plan_code);
+  const response = await start_gift_checkout(plan_code, term_months);
   const url = response.data?.url;
 
   if (!url) {
