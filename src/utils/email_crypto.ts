@@ -982,7 +982,7 @@ export function build_subject_bundle(
     JSON.stringify({
       s: subject || (existing.subject ?? ""),
       b: existing.body,
-      ...(attachment_manifest.length > 0 ? { attachment_manifest } : {}),
+      attachment_manifest,
       ...(details ? { details: serialize_sealed_details(details) } : {}),
     })
   );

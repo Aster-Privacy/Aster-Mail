@@ -80,8 +80,6 @@ const evict_item = (mail_item_id: string): void => {
   }
 
   item_seqs.delete(mail_item_id);
-  listed_items.delete(mail_item_id);
-  sealed_items.delete(mail_item_id);
   item_versions.delete(mail_item_id);
   item_fingerprints.delete(mail_item_id);
   pending_envelopes.delete(mail_item_id);
@@ -413,7 +411,7 @@ const read_sealed_entry = (
 const read_sealed_manifest = (
   manifest: unknown,
 ): { seq: number; entry: InboundAttachmentEntry }[] | null => {
-  if (!Array.isArray(manifest) || manifest.length === 0) return null;
+  if (!Array.isArray(manifest)) return null;
 
   const entries: { seq: number; entry: InboundAttachmentEntry }[] = [];
 
@@ -449,7 +447,8 @@ const holds_same_manifest = (
 
   const seqs = item_seqs.get(mail_item_id);
 
-  if (seqs === undefined || seqs.size !== entries.length) return false;
+  if (seqs === undefined) return entries.length === 0;
+  if (seqs.size !== entries.length) return false;
 
   return entries.every(({ seq, entry }) =>
     same_sealed_entry(current_entry(mail_item_id, seq), entry),
@@ -480,10 +479,9 @@ export const register_sealed_attachment_manifest = (
     register_attachment_entry(mail_item_id, seq, entry);
   }
 
-  if (!item_seqs.has(mail_item_id)) return false;
-
   sealed_items.add(mail_item_id);
   listed_items.add(mail_item_id);
+  if (entries.length === 0) mark_item_changed(mail_item_id);
 
   return true;
 };

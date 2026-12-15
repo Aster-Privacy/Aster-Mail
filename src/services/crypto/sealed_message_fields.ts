@@ -85,6 +85,16 @@ export function without_reply_to<Header extends { name: string }>(
   );
 }
 
+export function sealed_attachment_list(
+  bundle: Pick<SubjectBundle, "attachment_manifest" | "details">,
+): unknown[] | undefined {
+  if (Array.isArray(bundle.attachment_manifest)) {
+    return bundle.attachment_manifest;
+  }
+
+  return bundle.details ? [] : undefined;
+}
+
 export function settle_sealed_fields(
   envelope: SealedFieldTarget,
   bundle: SubjectBundle,
@@ -103,7 +113,7 @@ export function settle_sealed_fields(
 
   return register_sealed_attachment_manifest(
     mail_item_id,
-    bundle.attachment_manifest,
+    sealed_attachment_list(bundle),
   );
 }
 

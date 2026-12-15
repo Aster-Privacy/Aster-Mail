@@ -105,6 +105,7 @@ import {
 } from "@/services/crypto/ratchet_verification_status";
 import {
   has_sealed_details,
+  sealed_attachment_list,
   settle_sealed_fields,
 } from "@/services/crypto/sealed_message_fields";
 import {
@@ -510,7 +511,7 @@ async function decode_thread_envelope(
     raw_headers: envelope.raw_headers,
     attachment_keys: envelope.attachment_keys,
     ...(attachments_sealed
-      ? { sealed_attachment_manifest: subject_bundle.attachment_manifest }
+      ? { sealed_attachment_manifest: sealed_attachment_list(subject_bundle) }
       : {}),
   };
   const cacheable =
