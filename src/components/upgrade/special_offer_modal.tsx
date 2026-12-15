@@ -67,6 +67,7 @@ import {
 } from "@/lib/special_offer";
 import special_offer_hero_url from "@/assets/special_offer_hero.webp";
 import { SpecialOfferHeroLockup } from "@/components/upgrade/special_offer_hero_lockup";
+import { special_offer_copy } from "@/lib/special_offer_copy";
 import { HolidayOfferHero } from "@/components/upgrade/holiday_offer_hero";
 import {
   GIFT_TERM_MONTHS,
@@ -344,6 +345,7 @@ export function SpecialOfferModal() {
   const is_black_friday = status?.theme === BLACK_FRIDAY_THEME;
   const is_holiday = status?.theme === HOLIDAY_THEME;
   const is_seasonal = is_black_friday || is_holiday;
+  const fallback_copy = special_offer_copy(status);
   const gift_percent_off = status?.gift_percent_off ?? 0;
   const gift_plan_codes =
     is_holiday && status?.gifts_enabled && gift_percent_off > 0
@@ -669,7 +671,7 @@ export function SpecialOfferModal() {
                       percent: String(percent_off),
                       months: String(duration_months),
                     })
-                  : t("settings.special_offer_title")}
+                  : t(fallback_copy.title_key, fallback_copy.params)}
           </ModalTitle>
 
           {can_gift && (

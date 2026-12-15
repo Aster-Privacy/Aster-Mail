@@ -56,6 +56,7 @@ import { show_upgrade_plans } from "@/stores/upgrade_store";
 import { show_special_offer } from "@/stores/special_offer_store";
 import { use_special_offer_status } from "@/stores/special_offer_status";
 import { is_special_offer_pill_visible } from "@/lib/special_offer";
+import { special_offer_copy } from "@/lib/special_offer_copy";
 
 const HELP_CENTER_URL = "https://astermail.org/help";
 const SUPPORT_ADDRESS = "hello@astermail.org";
@@ -134,6 +135,7 @@ function top_bar_base({
   const is_free_plan = plan_code === "free";
   const is_paid_plan = plan_code !== null && plan_code !== "free";
   const { status: special_offer_status } = use_special_offer_status();
+  const special_offer_tip = special_offer_copy(special_offer_status);
   const has_special_offer = is_special_offer_pill_visible(
     special_offer_status,
     plan_code,
@@ -383,14 +385,7 @@ function top_bar_base({
 
         {is_free_plan && has_special_offer && (
           <Tooltip
-            tip={
-              special_offer_status?.theme === "black_friday"
-                ? t("settings.special_offer_black_friday_title", {
-                    percent: String(special_offer_status.percent_off),
-                    months: String(special_offer_status.duration_months),
-                  })
-                : t("settings.special_offer_subtitle")
-            }
+            tip={t(special_offer_tip.tip_key, special_offer_tip.params)}
           >
             <Button
               className="special_offer_pill hidden sm:inline-flex !h-9 !rounded-[var(--aster-radius-control)] !text-[14px] !font-medium !px-5 ms-1 gap-1.5"

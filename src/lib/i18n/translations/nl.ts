@@ -5813,6 +5813,7 @@ export const nl = {
     special_offer_button: "Speciale aanbieding",
     special_offer_title: "Privé-e-mail voor de helft van de prijs",
     special_offer_subtitle: "50% korting op je eerste 12 maanden",
+    special_offer_terms: "{{percent}}% korting op je eerste {{months}} maanden",
     special_offer_price_period: "per maand",
     special_offer_save_badge: "Bespaar {{percent}}%",
     special_offer_unavailable:

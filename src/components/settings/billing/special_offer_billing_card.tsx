@@ -24,11 +24,11 @@ import { use_i18n } from "@/lib/i18n/context";
 import { BillingNotice } from "@/components/settings/billing/billing_layout";
 import { OfferCountdown } from "@/components/upgrade/offer_countdown";
 import {
-  SPECIAL_OFFER_DURATION_MONTHS,
   SPECIAL_OFFER_PERCENT_OFF,
   is_special_offer_available,
   offer_is_live,
 } from "@/lib/special_offer";
+import { special_offer_copy } from "@/lib/special_offer_copy";
 import { show_special_offer } from "@/stores/special_offer_store";
 import { use_special_offer_status } from "@/stores/special_offer_status";
 
@@ -51,26 +51,14 @@ export function SpecialOfferBillingCard({
 
   if (!is_visible) return null;
 
-  const is_black_friday = status?.theme === "black_friday";
-  const offer_params = {
-    percent: String(status?.percent_off ?? SPECIAL_OFFER_PERCENT_OFF),
-    months: String(status?.duration_months ?? SPECIAL_OFFER_DURATION_MONTHS),
-  };
+  const copy = special_offer_copy(status);
 
   return (
     <BillingNotice
-      body={
-        is_black_friday
-          ? t("settings.special_offer_black_friday_body", offer_params)
-          : t("settings.special_offer_subtitle")
-      }
+      body={t(copy.body_key, copy.params)}
       class_name={class_name}
       icon={SparklesIcon}
-      title={
-        is_black_friday
-          ? t("settings.special_offer_black_friday_title", offer_params)
-          : t("settings.special_offer_title")
-      }
+      title={t(copy.title_key, copy.params)}
       tone="neutral"
     >
       <button

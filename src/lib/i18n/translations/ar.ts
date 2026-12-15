@@ -5987,6 +5987,7 @@ export const ar = {
     special_offer_button: "عرض خاص",
     special_offer_title: "بريد خاص بنصف السعر",
     special_offer_subtitle: "خصم 50% على أول 12 شهرًا",
+    special_offer_terms: "خصم {{percent}}% على أول {{months}} شهرًا",
     special_offer_price_period: "شهريًا",
     special_offer_save_badge: "وفّر {{percent}}%",
     special_offer_unavailable:

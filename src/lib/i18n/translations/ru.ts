@@ -6061,6 +6061,7 @@ export const ru = {
     special_offer_button: "Спецпредложение",
     special_offer_title: "Приватная почта за полцены",
     special_offer_subtitle: "Скидка 50% на первые 12 месяцев",
+    special_offer_terms: "Скидка {{percent}}% на первые {{months}} мес.",
     special_offer_price_period: "в месяц",
     special_offer_save_badge: "Экономия {{percent}}%",
     special_offer_unavailable:

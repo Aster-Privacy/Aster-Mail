@@ -6985,6 +6985,7 @@ export const en: Translations = {
     special_offer_button: "Special offer",
     special_offer_title: "Private mail, half the price",
     special_offer_subtitle: "50% off your first 12 months",
+    special_offer_terms: "{{percent}}% off your first {{months}} months",
     special_offer_price_period: "per month",
     special_offer_save_badge: "Save {{percent}}%",
     special_offer_unavailable:

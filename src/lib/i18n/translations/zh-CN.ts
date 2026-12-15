@@ -5352,6 +5352,7 @@ export const zh_CN = {
     special_offer_button: "特别优惠",
     special_offer_title: "私密邮箱，半价体验",
     special_offer_subtitle: "前 12 个月五折",
+    special_offer_terms: "前 {{months}} 个月享 {{percent}}% 折扣",
     special_offer_price_period: "每月",
     special_offer_save_badge: "省 {{percent}}%",
     special_offer_unavailable: "此优惠已结束。你仍可以按常规价格升级。",

@@ -7336,6 +7336,7 @@ export const it = {
     special_offer_button: "Offerta speciale",
     special_offer_title: "Email privata a metà prezzo",
     special_offer_subtitle: "50% di sconto sui primi 12 mesi",
+    special_offer_terms: "{{percent}}% di sconto sui primi {{months}} mesi",
     special_offer_price_period: "al mese",
     special_offer_save_badge: "Risparmia il {{percent}}%",
     special_offer_unavailable:

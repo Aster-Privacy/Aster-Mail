@@ -6632,6 +6632,7 @@ export interface SettingsTranslations {
   special_offer_button: string;
   special_offer_title: string;
   special_offer_subtitle: string;
+  special_offer_terms: string;
   special_offer_price_period: string;
   special_offer_save_badge: string;
   special_offer_unavailable: string;
