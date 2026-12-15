@@ -24,6 +24,11 @@ import type { PrekeyBundle } from "@/services/crypto/x3dh";
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 import * as openpgp from "openpgp";
 
+vi.mock(
+  "@/services/crypto/own_address_lookup",
+  () => import("@/tests/own_address_lookup_stub"),
+);
+
 const h = vi.hoisted(() => ({
   store: new Map<string, unknown>(),
   owner_pin_unreadable: false,

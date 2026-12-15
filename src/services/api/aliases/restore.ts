@@ -75,5 +75,17 @@ export async function restore_orphaned_alias(
     return { status: "failed", message: response.error };
   }
 
+  const { is_system_alias_domain } =
+    await import("@/services/crypto/own_address_form");
+
+  if (is_system_alias_domain(alias.domain)) {
+    const { remember_created_own_address } =
+      await import("@/services/crypto/own_address_memory");
+
+    await remember_created_own_address(`${local_part}@${alias.domain}`).catch(
+      () => undefined,
+    );
+  }
+
   return { status: "restored" };
 }

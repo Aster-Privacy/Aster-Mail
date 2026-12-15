@@ -23,6 +23,11 @@ import type { ExternalKeyInfo } from "@/services/api/keys";
 import * as openpgp from "openpgp";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock(
+  "@/services/crypto/own_address_lookup",
+  () => import("@/tests/own_address_lookup_stub"),
+);
+
 const PASSPHRASE = "inline signature passphrase";
 const OUTSIDE_SENDER = "sender@example.test";
 const ASTER_SENDER = "friend@astermail.org";

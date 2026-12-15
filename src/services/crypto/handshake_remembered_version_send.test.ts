@@ -31,6 +31,11 @@ import {
   vi,
 } from "vitest";
 
+vi.mock(
+  "@/services/crypto/own_address_lookup",
+  () => import("@/tests/own_address_lookup_stub"),
+);
+
 const h = vi.hoisted(() => ({
   vault: null as unknown,
   bundle: null as unknown,

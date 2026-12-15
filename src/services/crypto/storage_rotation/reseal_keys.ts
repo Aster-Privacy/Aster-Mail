@@ -32,6 +32,7 @@ import {
   derive_storage_hmac_key,
   import_storage_aes_key,
 } from "../storage_write_key";
+import { derive_reseal_mark_key, marked_nonce } from "../reseal_mark";
 
 import { HASH_ALG } from "@/services/crypto/constants";
 
@@ -53,6 +54,7 @@ export interface ResealKeys {
   new_aes: CryptoKey;
   new_escrow: CryptoKey;
   old_aes: CryptoKey[];
+  reseal_mark: CryptoKey;
   old_escrow: CryptoKey[];
   untrusted_escrow: CryptoKey[];
   untrusted_envelope: CryptoKey[];
@@ -246,6 +248,7 @@ export async function build_reseal_keys(
   const old_escrow = await Promise.all(
     trusted_raws.map((raw) => derive_escrow_aes_key(raw)),
   );
+  const reseal_mark = await derive_reseal_mark_key(new_raw);
   const untrusted_escrow = await Promise.all(
     untrusted_raws.map((raw) => derive_escrow_aes_key(raw)),
   );
@@ -271,6 +274,7 @@ export async function build_reseal_keys(
     new_aes,
     new_escrow,
     old_aes,
+    reseal_mark,
     old_escrow,
     untrusted_escrow,
     untrusted_envelope,
@@ -435,8 +439,12 @@ export async function seal_under_new(
   plaintext: Uint8Array,
   additional_data?: Uint8Array,
   aes_key: CryptoKey = keys.new_aes,
+  unmarked = false,
 ): Promise<SealedValue> {
-  const nonce = crypto.getRandomValues(new Uint8Array(NONCE_LENGTH));
+  const nonce =
+    aes_key === keys.new_aes && !unmarked
+      ? await marked_nonce(keys.reseal_mark, plaintext)
+      : crypto.getRandomValues(new Uint8Array(NONCE_LENGTH));
   const params: AesGcmParams = additional_data
     ? { name: "AES-GCM", iv: nonce, additionalData: additional_data }
     : { name: "AES-GCM", iv: nonce };

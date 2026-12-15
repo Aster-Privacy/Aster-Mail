@@ -24,6 +24,11 @@ import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as openpgp from "openpgp";
 
+vi.mock(
+  "@/services/crypto/own_address_lookup",
+  () => import("@/tests/own_address_lookup_stub"),
+);
+
 const h = vi.hoisted(() => ({
   vault: null as unknown,
   store: new Map<string, unknown>(),
@@ -117,8 +122,12 @@ vi.mock("@/services/api/client", () => ({
 import {
   encrypt_for_ratchet_recipient,
   generate_ratchet_keys,
+  recipient_post_quantum_status,
 } from "@/services/crypto/ratchet_manager";
-import { RecipientKeyUntrustedError } from "@/services/crypto/ratchet_types";
+import {
+  KeyPinUnavailableError,
+  RecipientKeyUntrustedError,
+} from "@/services/crypto/ratchet_types";
 import {
   snapshot_recipient_keys,
   trust_recipient_identity,
@@ -126,9 +135,11 @@ import {
 import {
   check_and_pin_identity,
   check_owner_key_pin,
+  is_recipient_flagged_untrusted,
   lookup_owner_key_pin,
   owner_key_fingerprint,
 } from "@/services/crypto/ratchet_identity_pin";
+import { own_address_stub } from "@/tests/own_address_lookup_stub";
 
 interface TestKey {
   privateKey: string;
@@ -217,6 +228,9 @@ beforeEach(() => {
   h.owner_keys.clear();
   h.refresh = async () => false;
   h.refreshes = [];
+  own_address_stub.fails = false;
+  own_address_stub.own = [];
+  own_address_stub.unknown = [];
 });
 
 describe("sending to an own address after a key renewal elsewhere", () => {
@@ -311,5 +325,66 @@ describe("an own address saved with a key that is not an own key", () => {
     const vault = await own_address_saved_with(renewed_key);
 
     expect(await send(ME, vault)).not.toBeNull();
+  });
+});
+
+describe("an own address served keys the vault does not hold", () => {
+  it("stops the send and the compose check without marking the address", async () => {
+    const vault = await make_vault(first_key.privateKey);
+
+    h.vault = vault;
+    own_address_stub.own = [ME];
+    h.bundles.set("me", bundle_of(await make_vault(contact_key.privateKey)));
+    h.owner_keys.set("me", contact_key.publicKey);
+
+    await expect(send(ME, vault)).rejects.toBeInstanceOf(
+      KeyPinUnavailableError,
+    );
+    await expect(
+      recipient_post_quantum_status(ME, ME, "me"),
+    ).rejects.toBeInstanceOf(KeyPinUnavailableError);
+    expect(await is_recipient_flagged_untrusted(ME)).toBe(false);
+  });
+});
+
+describe("sending while the own address lookup fails", () => {
+  it("sends to a contact and leaves no mark on the contact", async () => {
+    const vault = await own_address_pinned_to_first_key();
+
+    own_address_stub.fails = true;
+
+    expect(await send(CONTACT, vault)).not.toBeNull();
+    expect(await is_recipient_flagged_untrusted(CONTACT)).toBe(false);
+  });
+
+  it("runs the compose check for a contact", async () => {
+    await own_address_pinned_to_first_key();
+
+    own_address_stub.fails = true;
+
+    expect(
+      await recipient_post_quantum_status(ME, CONTACT, "contact"),
+    ).not.toBe("untrusted");
+    expect(await is_recipient_flagged_untrusted(CONTACT)).toBe(false);
+  });
+});
+
+describe("an own address the lists show but cannot prove", () => {
+  it("stops the send without a mark while the vault never holds the served key", async () => {
+    const vault = await make_vault(first_key.privateKey);
+
+    h.vault = vault;
+    own_address_stub.unknown = [CONTACT];
+    h.bundles.set(
+      "contact",
+      bundle_of(await make_vault(contact_key.privateKey)),
+    );
+    h.owner_keys.set("contact", contact_key.publicKey);
+    h.refresh = async () => true;
+
+    await expect(send(CONTACT, vault)).rejects.toBeInstanceOf(
+      KeyPinUnavailableError,
+    );
+    expect(await is_recipient_flagged_untrusted(CONTACT)).toBe(false);
   });
 });

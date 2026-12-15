@@ -72,6 +72,7 @@ export const PQ_RECONCILER_LIMITS_PREFIX = "pq_reconciler_limits_";
 export const SAFETY_NUMBER_VERIFIED_PREFIX = "safety_number_verified_";
 export const EXTERNAL_ROUTE_PREFIX = "ratchet_external_route_";
 export const HANDSHAKE_DOWNGRADE_PREFIX = "ratchet_handshake_downgrade_";
+export const OWN_ADDRESSES_PREFIX = "own_addresses_";
 
 export const CONTACT_KEY_PREFIXES: readonly string[] = [
   SENDER_HISTORY_PREFIX,
@@ -93,6 +94,7 @@ export const CONTACT_KEY_PREFIXES: readonly string[] = [
   SAFETY_NUMBER_VERIFIED_PREFIX,
   EXTERNAL_ROUTE_PREFIX,
   HANDSHAKE_DOWNGRADE_PREFIX,
+  OWN_ADDRESSES_PREFIX,
 ];
 
 export const SESSION_DATA_PREFIXES: readonly string[] = [

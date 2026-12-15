@@ -405,6 +405,14 @@ on_vault_stored((event) => {
           mail_legacy_migration_deps(owner_id),
         );
         start_format_retirement(owner_id);
+        import("@/services/crypto/own_address_lookup")
+          .then((lookup) => lookup.record_proven_own_addresses())
+          .catch((caught) =>
+            ignore_error(
+              "contexts/auth/vault_decryption:own_addresses",
+              caught,
+            ),
+          );
         import("@/services/api/scheduled")
           .then((scheduled) => scheduled.snapshot_untagged_scheduled())
           .catch((caught) =>

@@ -71,6 +71,11 @@ import { app_locale, get_display_time_zone } from "@/utils/date_format";
 import { INSTANT_ALIAS_DELETE_KEY } from "@/components/settings/hooks/use_aliases";
 import { delete_eligible_at } from "@/components/settings/aliases/alias_delete_wait";
 import {
+  begin_address_release,
+  release_deleted_alias,
+  type OwnAddressReleaseStart,
+} from "@/services/crypto/own_address_release";
+import {
   type AliasSortMode,
   is_alias_sort_mode,
   read_alias_sort_mode,
@@ -538,9 +543,12 @@ export function AliasList({
 
     const ids = Array.from(selected_ids).filter((id) => !too_new_ids.has(id));
     const results: { error?: string }[] = [];
+    const releases = new Map<string, OwnAddressReleaseStart>();
 
     for (let index = 0; index < ids.length; index += BULK_BATCH_SIZE) {
       const batch = ids.slice(index, index + BULK_BATCH_SIZE);
+
+      for (const id of batch) releases.set(id, begin_address_release());
 
       results.push(
         ...(await Promise.all(
@@ -561,6 +569,14 @@ export function AliasList({
     const deleted_ids = new Set(
       ids.filter((_, index) => !results[index].error),
     );
+
+    for (const alias of aliases) {
+      const release = releases.get(alias.id);
+
+      if (release && deleted_ids.has(alias.id) && alias.full_address) {
+        await release_deleted_alias(release, alias, aliases);
+      }
+    }
     const current_path = app_pathname();
     const deleted_current_alias = aliases.some(
       (alias) =>

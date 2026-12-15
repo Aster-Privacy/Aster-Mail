@@ -202,6 +202,122 @@ function delivery_record(index: number, time: number, item = index): string {
 }
 
 describe("merge_vault_for_write", () => {
+  it("keeps own addresses that another device added or removed meanwhile", () => {
+    const base = {
+      ...random_server_vault(),
+      proven_own_addresses: ["a@astermail.org", "b@astermail.org"],
+    } as EncryptedVault;
+    const server_copy = {
+      ...base,
+      proven_own_addresses: ["b@astermail.org", "c@astermail.org"],
+    } as EncryptedVault;
+    const merged = merge_vault_for_write(
+      server_copy,
+      base,
+      {
+        ...base,
+        proven_own_addresses: [
+          "a@astermail.org",
+          "b@astermail.org",
+          "d@astermail.org",
+        ],
+      } as EncryptedVault,
+      false,
+    );
+
+    expect([...(merged.proven_own_addresses ?? [])].sort()).toEqual([
+      "b@astermail.org",
+      "c@astermail.org",
+      "d@astermail.org",
+    ]);
+  });
+
+  it("keeps the server's own addresses when this device writes an older copy", () => {
+    const older = random_server_vault();
+    const server_copy = {
+      ...older,
+      proven_own_addresses: ["a@astermail.org"],
+    } as EncryptedVault;
+    const merged = merge_vault_for_write(
+      server_copy,
+      older,
+      { ...older, identity_key: "identity-2" },
+      false,
+    );
+
+    expect(merged.proven_own_addresses).toEqual(["a@astermail.org"]);
+  });
+
+  it("removes an own address only when the write names it as removed", () => {
+    const stale = {
+      ...random_server_vault(),
+      proven_own_addresses: ["a@astermail.org", "b@astermail.org"],
+    } as EncryptedVault;
+    const server_copy = {
+      ...stale,
+      proven_own_addresses: ["a@astermail.org", "b@astermail.org"],
+    } as EncryptedVault;
+    const without_a = {
+      ...stale,
+      proven_own_addresses: ["b@astermail.org"],
+    } as EncryptedVault;
+
+    expect(
+      merge_vault_for_write(server_copy, stale, without_a, false)
+        .proven_own_addresses,
+    ).toEqual(["a@astermail.org", "b@astermail.org"]);
+    expect(
+      merge_vault_for_write(server_copy, stale, without_a, false, {
+        removed: ["a@astermail.org"],
+      }).proven_own_addresses,
+    ).toEqual(["b@astermail.org"]);
+    expect(
+      merge_vault_for_write(server_copy, stale, without_a, false, {
+        added: ["c@astermail.org"],
+        removed: ["b@astermail.org"],
+      }).proven_own_addresses,
+    ).toEqual(["a@astermail.org"]);
+  });
+
+  it("merges the confirmed own addresses by what the write adds and removes", () => {
+    const stale = {
+      ...random_server_vault(),
+      confirmed_own_addresses: ["a@astermail.org", "b@astermail.org"],
+    } as EncryptedVault;
+    const server_copy = {
+      ...stale,
+      confirmed_own_addresses: [
+        "a@astermail.org",
+        "b@astermail.org",
+        "d@astermail.org",
+      ],
+    } as EncryptedVault;
+    const next = {
+      ...stale,
+      confirmed_own_addresses: ["a@astermail.org", "c@astermail.org"],
+    } as EncryptedVault;
+
+    expect(
+      merge_vault_for_write(server_copy, stale, next, false, {
+        added: ["c@astermail.org"],
+        removed: ["b@astermail.org"],
+      }).confirmed_own_addresses,
+    ).toEqual(["a@astermail.org", "d@astermail.org", "c@astermail.org"]);
+    expect(
+      merge_vault_for_write(server_copy, stale, stale, false)
+        .confirmed_own_addresses,
+    ).toEqual(["a@astermail.org", "b@astermail.org", "d@astermail.org"]);
+  });
+
+  it("leaves out the confirmed own addresses when no copy has them", () => {
+    const vault = random_server_vault();
+
+    expect(
+      "confirmed_own_addresses" in
+        merge_vault_for_write(vault, vault, vault, false),
+    ).toBe(false);
+  });
+
   it("keeps the bound recovery backup marker once any copy has it", () => {
     const marked = {
       ...random_server_vault(),

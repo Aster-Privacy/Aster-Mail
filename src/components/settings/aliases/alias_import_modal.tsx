@@ -724,6 +724,12 @@ export function AliasImportModal({
             const resp = await bulk_create_aliases(
               batch,
               await take_captcha_token(),
+              system_rows
+                .slice(i, i + batch.length)
+                .map(
+                  (row) =>
+                    `${row.local_part.toLowerCase().trim()}@${row.domain}`,
+                ),
             );
 
             if (resp.error) {

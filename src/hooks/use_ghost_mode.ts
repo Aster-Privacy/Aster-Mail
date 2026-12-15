@@ -63,7 +63,15 @@ async function hash_thread_token(token: string): Promise<string> {
   return array_to_base64(new Uint8Array(hash));
 }
 
-async function build_ghost_sender(
+const served_ghost_hashes = new WeakMap<SenderOption, string>();
+
+export function served_ghost_hash(
+  sender: SenderOption | null | undefined,
+): string | undefined {
+  return sender ? served_ghost_hashes.get(sender) : undefined;
+}
+
+export async function build_ghost_sender(
   id: string,
   email: string,
   local_part: string,
@@ -80,6 +88,8 @@ async function build_ghost_sender(
     is_enabled: true,
     address_hash,
   };
+
+  if (stored_hash) served_ghost_hashes.set(sender, stored_hash);
 
   register_ghost_email(email, sender);
 
@@ -341,8 +351,14 @@ export function use_ghost_mode(
         return;
       }
 
+      const [local_part, domain] = (ghost_sender?.email ?? "").split("@");
       const result = await extend_ghost_alias(
-        alias_id,
+        {
+          id: alias_id,
+          local_part: local_part ?? "",
+          domain: domain ?? "",
+          alias_address_hash: served_ghost_hash(ghost_sender),
+        },
         days - ghost_expiry_days,
       );
 
