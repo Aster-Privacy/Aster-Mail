@@ -124,12 +124,12 @@ describe("DayTimeline draft visibility", () => {
 
   it("keeps the draft in view when the timeline gets shorter", async () => {
     await render(null);
-    expect(scroller().scrollTop).toBe(8 * HOUR);
+    expect(scroller().scrollTop).toBe(8 * HOUR - 12);
 
     const draft = { start_minute: 17 * 60 + 30, end_minute: 18 * 60 };
 
     await render(draft);
-    expect(scroller().scrollTop).toBe(8 * HOUR);
+    expect(scroller().scrollTop).toBe(8 * HOUR - 12);
 
     client_height = 300;
     act(() => resize_callbacks.forEach((callback) => callback()));
@@ -160,7 +160,7 @@ describe("DayTimeline draft visibility", () => {
   it("opens on a whole hour so the top label is never cut off", async () => {
     await render(null, 0, 12 * 60 + 10);
 
-    expect(scroller().scrollTop).toBe(12 * HOUR);
+    expect(scroller().scrollTop).toBe(12 * HOUR - 12);
   });
 
   it("follows the scroll target when it changes on the same day", async () => {
@@ -168,7 +168,7 @@ describe("DayTimeline draft visibility", () => {
     expect(scroller().scrollTop).toBe(0);
 
     await render(null, 0, 14 * 60);
-    expect(scroller().scrollTop).toBe(14 * HOUR);
+    expect(scroller().scrollTop).toBe(14 * HOUR - 12);
   });
 
   it("scrolls up to a draft above the visible hours", async () => {

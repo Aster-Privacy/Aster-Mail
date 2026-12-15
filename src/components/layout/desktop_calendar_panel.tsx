@@ -741,7 +741,7 @@ function DayNavigator({
   const { t } = use_i18n();
 
   return (
-    <div className="flex h-11 flex-shrink-0 items-center gap-0.5 ps-3 pe-2">
+    <div className="flex h-11 flex-shrink-0 items-center gap-0.5 ps-4 pe-2">
       <Button
         className="me-1 h-8 flex-shrink-0 px-3 text-[13px] font-medium"
         data-testid="desktop_calendar_today"

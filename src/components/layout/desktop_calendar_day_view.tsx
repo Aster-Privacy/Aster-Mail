@@ -66,6 +66,7 @@ import {
 import { safe_color } from "@/components/layout/desktop_calendar_days";
 
 const GUTTER_WIDTH = 84;
+const LABEL_CLEARANCE = 12;
 const VISIBLE_ALL_DAY = 2;
 const COMPACT_HEIGHT = 36;
 const ROOMY_HEIGHT = 60;
@@ -353,7 +354,10 @@ export function DayTimeline({
     const node = scroll_ref.current;
 
     if (!node) return;
-    node.scrollTop = minute_to_offset(Math.floor(scroll_minute / 60) * 60);
+    node.scrollTop = Math.max(
+      0,
+      minute_to_offset(Math.floor(scroll_minute / 60) * 60) - LABEL_CLEARANCE,
+    );
   }, [day_key, scroll_token, scroll_minute]);
 
   const draft_start = draft?.start_minute;
